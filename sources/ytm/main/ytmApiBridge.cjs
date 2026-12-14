@@ -332,10 +332,23 @@ function createYtmApiBridge({
     return data;
   };
 
-  // Runs a request as the account of the web sign-in. YouTube has two ways to say that it no
-  // longer takes the sign-in: status 401, and an answer given as to a guest. One such answer is
-  // not proof that the sign-in is gone for good, so the account is asked for once more before
-  // the stored sign-in is removed.
+  // A successful guest-shaped response, even from the account endpoint, says how this
+  // request was served, not that the saved sign-in was revoked. An independent HTTP 401
+  // from the account endpoint must corroborate an explicit 401 before erasing the session.
+  // Share an in-flight account check for the exact stored session. Never retry the original
+  // operation (it may have been a write), or treat guest data as personal data.
+  const pendingAccountChecks = new WeakMap();
+  const confirmAccountRefusal = (stored, web) => {
+    const existing = pendingAccountChecks.get(stored);
+    if (existing) return existing;
+    const check = askWeb(web, '/account/accounts_list')
+      .then(() => false, isUnauthorized)
+      .finally(() => pendingAccountChecks.delete(stored));
+    pendingAccountChecks.set(stored, check);
+    return check;
+  };
+
+  // Runs a request as the account of the web sign-in.
   // The listener may sign out or sign in anew while the request is under way, and what the
   // request then learns is not about the stored sign-in. Nor is it handed on: once the stored
   // sign-in is another, or none, the account is not asked for again here, and an answer that
@@ -353,10 +366,10 @@ function createYtmApiBridge({
     } catch (error) {
       if (!isSignedOut(error)) throw error;
       if (webRepo.get() !== stored) throw overtaken();
-      const refusedAgain = await askWeb(web, '/account/accounts_list').then(() => false, isSignedOut);
+      const accountRefused = await confirmAccountRefusal(stored, web);
       if (webRepo.get() !== stored) throw overtaken();
-      if (!refusedAgain) {
-        warn('[Ytm] A request was not answered as the account, the account itself still is; the web sign-in is kept');
+      if (!isUnauthorized(error) || !accountRefused) {
+        warn('[Ytm] A request was not answered as the account; session rejection was not confirmed and the sign-in was kept');
         throw ytmError('unavailable', 'YouTube Music did not answer as the account');
       }
       forgetWeb();
