@@ -23,13 +23,32 @@ async function main() {
   assert.equal(fs.readFileSync(marker, 'utf8'), 'upstream fixture\n');
   const repo = path.resolve(__dirname, '..');
   const appDirectory = process.platform === 'darwin' ? path.join(root, 'source-app') : repo;
-  const instance = await _electron.launch({
+  const launchOptions = {
     cwd: repo,
     executablePath: require('electron'),
     args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost', appDirectory],
     chromiumSandbox: true,
     timeout: 90_000,
-  });
+  };
+  if (process.platform === 'darwin') {
+    try {
+      const probe = await _electron.launch({
+        ...launchOptions, timeout: 20_000,
+        env: { ...process.env, FOLIA_MACOS_CDP_PROBE: '1' },
+      });
+      try {
+        const window = await probe.firstWindow({ timeout: 10_000 });
+        await window.waitForURL('about:blank', { timeout: 10_000 });
+        console.log('PASS macOS loopback: Playwright attached to sandboxed Electron without Folia');
+      } finally {
+        await probe.close();
+      }
+    } catch (error) {
+      // Keep running the actual test: this diagnostic must not replace its result.
+      console.warn('macOS loopback diagnostic did not connect:', error.message);
+    }
+  }
+  const instance = await _electron.launch(launchOptions);
   try {
     const page = await instance.firstWindow({ timeout: 60_000 });
     await page.context().setOffline(true);

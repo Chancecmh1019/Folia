@@ -30,7 +30,19 @@ try {
   assert.equal(fs.readFileSync(path.join(config, 'folia-major', 'preserve.txt'), 'utf8'), 'upstream fixture\n');
 
   console.log('PASS macOS preflight: test app and data paths are disposable');
-  require('../electron/main.cjs');
+  if (process.env.FOLIA_MACOS_CDP_PROBE === '1') {
+    // A separate, disposable Electron process distinguishes runner/DevTools
+    // connectivity from loading Folia. It never starts Folia or its providers.
+    app.setPath('userData', path.join(root, 'probe-user-data'));
+    app.setPath('sessionData', path.join(root, 'probe-session-data'));
+    const { BrowserWindow } = require('electron');
+    app.whenReady().then(async () => {
+      const window = new BrowserWindow({ show: false, webPreferences: { sandbox: true } });
+      await window.loadURL('about:blank');
+    }).catch(error => { console.error(error.message); app.exit(1); });
+  } else {
+    require('../electron/main.cjs');
+  }
 } catch (error) {
   console.error(error.message);
   app.exit(1);
