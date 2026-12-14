@@ -60,7 +60,7 @@ A **stable release requires verified delivery across Windows, macOS, Linux, Andr
 
 **Develop from source:** Node.js 24 or later is required. After cloning this repository, review dependency installation hooks for your environment, then use `npm ci`, `npm run typecheck`, `npm run test:unit`, and `npm run build`. Native packaging requires platform toolchains and must not bypass the current installation safety gate.
 
-Technical references: [Architecture](docs/technical.md) · [Local library](docs/local-library-management.md) · [Folium API](docs/folium/api.md).
+Technical references: [Architecture](docs/technical.en.md) · [Local library](docs/local-library-management.en.md) · [Folium API](docs/folium/api.md).
 
 ## Updates and release notes
 

@@ -192,18 +192,29 @@
     },
     {
       "id": "local-library",
-      "sourceLanguage": "zh-Hans (inherited)",
-      "verifiedSourceRevision": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",
-      "status": "inventory-only",
-      "translations": {},
-      "missingTranslations": [
-        "zh-TW",
-        "en",
-        "ja",
-        "ko"
-      ],
-      "brokenReferences": [],
-      "legacyPath": "docs/local-library-management.md"
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "98b34acc38a89bad8dc5d8dfa659c520d9be5c49",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/local-library-management.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/local-library-management.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/local-library-management.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/local-library-management.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     },
     {
       "id": "folium-api",

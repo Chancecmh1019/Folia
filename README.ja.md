@@ -60,7 +60,7 @@ Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの�
 
 **ソースからの開発：** Node.js 24 以降が必要です。依存関係のインストール処理を確認したうえで、`npm ci`、`npm run typecheck`、`npm run test:unit`、`npm run build` を実行します。ネイティブパッケージには OS ごとのツールチェーンが必要です。現行の安全検証ゲートを回避しないでください。
 
-技術資料：[アーキテクチャ](docs/technical.md) · [ローカルライブラリ](docs/local-library-management.md) · [Folium API](docs/folium/api.md)。
+技術資料：[アーキテクチャ](docs/technical.ja.md) · [ローカルライブラリ](docs/local-library-management.ja.md) · [Folium API](docs/folium/api.md)。
 
 ## 更新とリリースノート
 

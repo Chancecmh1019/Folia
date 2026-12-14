@@ -62,7 +62,7 @@ Folia 將同步歌詞、全螢幕視覺效果與音樂播放整合在同一個�
 
 先查閱[文件索引](docs/README.md)。
 
-技術文件：[架構說明](docs/technical.md) · [本地音樂庫](docs/local-library-management.md) · [Folium API](docs/folium/api.md)。
+技術文件：[架構說明](docs/technical.md) · [本機音樂庫](docs/local-library-management.md) · [Folium API](docs/folium/api.md)。
 
 ## 更新與版本紀錄
 
