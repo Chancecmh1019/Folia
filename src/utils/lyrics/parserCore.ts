@@ -1,6 +1,7 @@
 import { LyricData, Line, Word } from '../../types';
 import type { TimedLyricFormat } from './formatDetection';
 import { annotateLyricLines } from './renderHints';
+import { normalizeLrcLineHead } from './lrcTimestamp';
 import { buildTimedWords, estimateLrcLineEndTime } from './estimatedLineTiming';
 import type { LyricProcessingOptions } from './types';
 import { TTMLParser } from '@applemusic-like-lyrics/ttml';
@@ -316,7 +317,7 @@ const parseTimedTextEntries = (content: string): ParsedTimedEntriesResult => {
     const rawLines = content.replace(/^\uFEFF/, '').split(/\r?\n/);
 
     for (const rawLine of rawLines) {
-        const line = rawLine.trim();
+        const line = normalizeLrcLineHead(rawLine.trim());
         if (!line) {
             continue;
         }
@@ -378,7 +379,7 @@ export const parseLRC = (
     let lastStartTime = Number.NEGATIVE_INFINITY;
 
     for (const rawLine of lrcString.replace(/^\uFEFF/, '').split(/\r?\n/)) {
-        const entry = parseSimpleTimedTextEntry(rawLine);
+        const entry = parseSimpleTimedTextEntry(normalizeLrcLineHead(rawLine));
         if (!entry || entry.text.length === 0) {
             continue;
         }
@@ -821,7 +822,7 @@ export const parseEnhancedLRC = (
     let lastStartTime = Number.NEGATIVE_INFINITY;
 
     for (const rawLine of rawLines) {
-        const line = rawLine.trim();
+        const line = normalizeLrcLineHead(rawLine.trim());
         if (!line) {
             continue;
         }

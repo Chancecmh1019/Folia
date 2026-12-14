@@ -492,3 +492,32 @@ describe('findTranslationsForSortedStartTimes', () => {
             .toEqual([['Hello', '戊'], ['Yeah', undefined]]);
     });
 });
+
+describe('legacy LRC line heads', () => {
+    it('accepts whole seconds and double brackets without changing fractional precision', () => {
+        const lyrics = parseLRC([
+            '[00:01]星光亮起',
+            '[[00:04]]月色',
+            '[[00:06.125]]새벽',
+            '[00:09.25]静かな夜',
+        ].join('\n'));
+        expect(lyrics.lines.map(line => [line.startTime, line.fullText])).toEqual([
+            [1, '星光亮起'], [4, '月色'], [6.125, '새벽'], [9.25, '静かな夜'],
+        ]);
+        expect(lyrics.isWordByWord).toBe(false);
+    });
+
+    it('keeps decimal bracket markers word-timed when the line head uses double brackets', () => {
+        const raw = '[[00:01]]月[00:01.50]明[00:02.00]\n[[00:03]]夜';
+        expect(detectTimedLyricFormat(raw)).toBe('enhanced-lrc');
+        const result = parseEnhancedLRC(raw);
+        expect(result.isWordByWord).toBe(true);
+        expect(result.lines[0]?.words.map(word => word.startTime)).toEqual([1, 1.5]);
+        expect(result.lines.map(line => line.fullText)).toEqual(['月明', '夜']);
+    });
+
+    it('does not accept an unmatched double bracket or rewrite time-like words in plain LRC', () => {
+        const result = parseLRC('[[00:01]破損\n[00:00.40]夜 [00:12] 記號');
+        expect(result.lines.map(line => [line.startTime, line.fullText])).toEqual([[0.4, '夜 [00:12] 記號']]);
+    });
+});
