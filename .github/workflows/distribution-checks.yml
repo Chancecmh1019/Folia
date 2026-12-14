@@ -118,3 +118,38 @@ jobs:
           printf 'upstream fixture\n' >"$XDG_CONFIG_HOME/folia-major/preserve.txt"
           FOLIA_LINUX_PROFILE_TEST_PHASE=write xvfb-run -a ./node_modules/.bin/electron project/check-linux-electron-profile.cjs
           FOLIA_LINUX_PROFILE_TEST_PHASE=read xvfb-run -a ./node_modules/.bin/electron project/check-linux-electron-profile.cjs
+  linux-offline-player:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 18
+    env:
+      ELECTRON: 'true'
+      ELECTRON_DEV: 'false'
+      FOLIA_BUNDLED_SOURCES: ''
+      FOLIA_LYRIC_FALLBACK_PLATFORMS: ''
+      FOLIA_COMMIT_NAME_LOOKUP: 'off'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node node_modules/electron/install.js
+      - run: npm run sources:build
+      - run: npm exec -- vite build
+      - name: Exercise the Folia Linux source app offline with isolated data
+        shell: bash
+        run: |
+          set -euo pipefail
+          export FOLIA_LINUX_PROFILE_TEST_ROOT="$(mktemp -d)"
+          trap 'rm -rf -- "$FOLIA_LINUX_PROFILE_TEST_ROOT"' EXIT
+          export HOME="$FOLIA_LINUX_PROFILE_TEST_ROOT/home"
+          export XDG_CONFIG_HOME="$FOLIA_LINUX_PROFILE_TEST_ROOT/config"
+          export XDG_DATA_HOME="$FOLIA_LINUX_PROFILE_TEST_ROOT/data"
+          export XDG_CACHE_HOME="$FOLIA_LINUX_PROFILE_TEST_ROOT/cache"
+          export XDG_STATE_HOME="$FOLIA_LINUX_PROFILE_TEST_ROOT/state"
+          mkdir -p "$HOME" "$XDG_CONFIG_HOME/folia-major" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_STATE_HOME"
+          printf 'upstream fixture\n' >"$XDG_CONFIG_HOME/folia-major/preserve.txt"
+          xvfb-run -a node project/check-linux-electron-playback.cjs
