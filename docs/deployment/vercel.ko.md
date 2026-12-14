@@ -8,13 +8,11 @@
 
 [Vercel 프로젝트 가져오기](https://vercel.com/new/import)에서 원본 프로젝트가 아닌 **Chancecmh1019/Folia**를 선택하세요. 배포할 브랜치에 [이 배포판의 Vercel 설정](../../vercel.json)이 있는지 확인하세요. 루트는 `public/`이나 `dist/`가 아닌 저장소 루트입니다. Node.js 24 호환 환경을 사용하세요.
 
-두 서비스 모두 Express 서버 진입점을 지정합니다. 프런트엔드는 Vite로 빌드하고 정적 파일은 Vercel CDN에서 제공합니다. 프로젝트 대시보드에서 서비스별 빌드 설정을 덮어쓰지 마세요.
-
 미리 보기 전에 Production Branch를 확인하세요. 연결된 다른 브랜치는 Preview로 빌드됩니다. 처음 가져올 때 **Deploy**를 선택하면 프로덕션 배포가 생성될 수 있으므로, 공개하지 않을 경우 빌드하거나 링크를 공유하기 전에 접근 설정을 확인하세요. [Git 연동](https://vercel.com/docs/git)과 [Vite 공식 문서](https://vercel.com/docs/frameworks/frontend/vite)를 참고하세요.
 
 ## 서비스 및 라우팅
 
-`folia-one`은 공개 서비스입니다. 브라우저는 동일 출처의 `/api/qq`, `/api/qq/…`, `/api/lyric-proxy`를 계속 사용하며, `folia-one`의 서버 함수가 요청을 비공개 `folia-one-api`로 전달합니다. Vercel은 실행 시 `FOLIA_WEB_API_URL`을 주입합니다. 직접 설정하거나 `VITE_*`에 포함하지 마세요. 이 구성은 Windows 배경 화면 도우미, Docker 백엔드, 동기화 서버를 배포하지 않습니다. 유료 AI 기능을 활성화하기 전에 접근을 제한하세요.
+`folia-one`은 Vite로 웹사이트와 가이드를 빌드하고 호스팅합니다. Express 기반의 `folia-one-gateway`는 기존 동일 출처의 QQ, 가사 및 선택적 AI 경로를 처리합니다. QQ 및 가사 요청은 Vercel 실행 시 주입되는 `FOLIA_WEB_API_URL`을 통해 비공개 `folia-one-api`로 전달됩니다. 바인딩을 직접 설정하거나 `VITE_*`에 포함하지 마세요. Windows 배경 화면 도우미, Docker 백엔드, 동기화 서버는 배포하지 않습니다. 유료 AI 기능을 활성화하기 전에 사이트 접근을 제한하세요.
 
 ## 먼저 프런트엔드를 확인하고 음원을 설정
 

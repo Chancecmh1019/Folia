@@ -9,13 +9,17 @@ const root = join(__dirname, '..');
 const config = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
 
 test('Vercel builds both explicit Express entry points and binds the private API', () => {
-  assert.deepEqual(Object.keys(config.services), ['folia-one', 'folia-one-api']);
-  const app = config.services['folia-one'];
+  assert.deepEqual(Object.keys(config.services), ['folia-one', 'folia-one-gateway', 'folia-one-api']);
+  const front = config.services['folia-one'];
+  assert.equal(front.root, '.');
+  assert.equal(front.framework, 'vite');
+  assert.equal(front.outputDirectory, 'dist');
+  assert.equal(front.bindings, undefined);
+  const app = config.services['folia-one-gateway'];
   assert.equal(app.root, 'deploy/vercel/web');
   assert.equal(app.framework, 'express');
   assert.equal(app.installCommand, 'npm --prefix ../../.. ci --ignore-scripts --include=dev');
   assert.equal(app.entrypoint, 'server.js');
-  assert.equal(app.buildCommand, 'npm --prefix ../../.. run build && node prepare-assets.mjs');
   assert.deepEqual(app.bindings, [
     { type: 'service', service: 'folia-one-api', format: 'url', env: 'FOLIA_WEB_API_URL' },
   ]);
@@ -28,8 +32,12 @@ test('Vercel builds both explicit Express entry points and binds the private API
   for (const entry of [app, api]) assert.ok(existsSync(join(root, entry.root, entry.entrypoint)));
 });
 
-test('only the frontend is exposed through Vercel ingress', () => {
-  assert.deepEqual(config.rewrites, [{ source: '/(.*)', destination: { service: 'folia-one' } }]);
+test('only established API paths reach the gateway and the API service is never public', () => {
+  const apiPaths = ['/api/qq', '/api/qq/:path*', '/api/lyric-proxy', '/api/generate-theme', '/api/generate-theme_openai', '/api/segment-lyrics'];
+  assert.deepEqual(config.rewrites, [
+    ...apiPaths.map(source => ({ source, destination: { service: 'folia-one-gateway' } })),
+    { source: '/(.*)', destination: { service: 'folia-one' } },
+  ]);
   for (const page of ['index', 'en', 'ja', 'ko']) {
     assert.ok(existsSync(join(root, 'public/guide', page + '.html')));
   }

@@ -113,6 +113,3 @@ public/nebbia-strokes.json
 .coven/
 # ignore workbuddy
 .workbuddy/
-
-# Generated Vercel web assets; source lives in the root Vite project.
-/deploy/vercel/web/public/

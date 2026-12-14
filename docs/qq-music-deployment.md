@@ -86,7 +86,7 @@ QQ_SESSION_SECRET=<自行產生的隨機金鑰>
 
 環境變數只會套用於新部署。儲存後，到 **Deployments** 重新部署，並開啟 `https://<你的網域>/api/qq/login/channels`。
 
-預期回傳 JSON，且 `channels` 包含 `qq` 與 `wechat`，而非 Folia 首頁。若只看到 `wechat`，請核對後端是否已包含 QQ 網頁登入支援。若回傳 HTML，確認部署來源包含 QQ API 進入點及 `vercel.json` 的 QQ 路由，並確認 `folia-one` 已取得內部 `folia-one-api` 的 binding。端點回應正常仍須另外驗證登入與播放。
+預期回傳 JSON，且 `channels` 包含 `qq` 與 `wechat`，而非 Folia 首頁。若只看到 `wechat`，請核對後端是否已包含 QQ 網頁登入支援。若回傳 HTML，確認部署來源包含 QQ API 進入點及 `vercel.json` 的 QQ 路由，並確認 `folia-one-gateway` 已取得內部 `folia-one-api` 的 binding。端點回應正常仍須另外驗證登入與播放。
 
 ## 方案二：部署到 Cloudflare
 
