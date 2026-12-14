@@ -7,3 +7,5 @@ Reviewed 2026-12-14. Open reports are triage inputs, not reproduced defects in t
 | [#1478](https://github.com/chthollyphile/folia-major/issues/1478) | Lyrics provider error classification | QQ boundary fixed in 8e005b1, verified with synthetic missing metadata, empty success, offline, HTTP error and malformed-body cases. KuGou host behavior and cross-provider UI remain to review. |
 | [#1495](https://github.com/chthollyphile/folia-major/issues/1495) | Provider login reliability | Verify official integration behavior without collecting user credentials. |
 | [#621](https://github.com/chthollyphile/folia-major/issues/621) | Desktop media control | Validate against native playback controls on supported platforms. |
+
+Upstream main remained at 72aba91 at review. [PR #1494](https://github.com/chthollyphile/folia-major/pull/1494) is already in the baseline. [PR #1442](https://github.com/chthollyphile/folia-major/pull/1442) is open; assess stale analysis writes with local fixtures before adoption. [PR #1496](https://github.com/chthollyphile/folia-major/pull/1496) is open and touches wallpaper input, outside the current profile change. No upstream patch was imported.

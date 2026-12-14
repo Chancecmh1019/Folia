@@ -9,3 +9,5 @@ Desktop packaging is stopped while installer and profile identifiers overlap wit
 Published: [Web Preview 1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1) passed [CI](https://github.com/Chancecmh1019/Folia/actions/runs/49273314828) and download checksum verification. It contains the Web front end only.
 
 The next engineering iteration added the requirements register. QQ lyric transport and malformed responses now remain distinct from a confirmed miss; 354 relevant mocked regressions and type checking passed. This provider change is not included in Web Preview 1. No live source, native platform, or performance claims were made.
+
+Desktop profile groundwork: app settings and Chromium data now start in the independent distribution's own namespace. The Windows uninstaller no longer offers to erase application data. Synthetic profile checks and type checking passed; installer identities and real-device coexistence are not yet approved, so installer packaging remains blocked.

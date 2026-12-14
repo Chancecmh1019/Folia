@@ -1,14 +1,14 @@
 {
-  "phase": "provider-reliability-and-requirements",
+  "phase": "desktop-data-isolation",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
   "destinationRepository": "Chancecmh1019/Folia",
   "snapshotDate": "2026-12-14",
   "validation": {
-    "distributionChecks": "5 verified locally",
+    "distributionChecks": "9 focused profile/distribution checks and 45 related Electron/identity tests passed locally; typecheck passed",
     "applicationBuild": "web production build and typecheck passed locally; desktop installers blocked pending identity isolation",
-    "githubActions": "Web milestone passed GitHub CI run 49273314828; next-iteration CI pending",
+    "githubActions": "Previous main passed run 49274849603. Desktop isolation branch CI requested after push.",
     "relatedUpstreamTests": "354 passed locally across QQ core, host adapter and relay suites; no live requests",
     "fullSuite": "previous baseline: 18430 passed, 13 failed, 8 skipped, 5 errors; seven failures also reproduced on untouched upstream",
     "requirementsRegister": "project/REQUIREMENTS.md"
@@ -21,6 +21,6 @@
     "ci": "https://github.com/Chancecmh1019/Folia/actions/runs/49273314828",
     "artifactSha256": "a3698b54302b19fcfbb2b410f00f7b7fd2849c848e1fbbfaa3f38794394a78e6"
   },
-  "next": "Review KuGou host error/fallback behavior, and isolate desktop profile/installer identities before platform checks.",
-  "lastVerifiedCodeCommit": "8e005b17dd1b552e13d2ae6a6bcbcbb4ffd1f9cf"
+  "next": "Separate installer/executable/shortcut IDs, then test coexistence, update and removal with fake profiles on native OS runners before allowing packaging.",
+  "lastVerifiedCodeCommit": "e5b3ecc725862052dd53ab75fb77da19d42b30cf"
 }
