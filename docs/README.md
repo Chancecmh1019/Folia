@@ -10,6 +10,6 @@
 | 音樂與歌詞 | [Folia 音樂資料庫](local-library-management.md)、[Folia 播放清單檔案格式](folia-playlist-file.md)、[歌詞 API](lyric-api.md) · [歌曲筆記備份](song-notes-file.md) |
 | 開發與測試 | [貢獻指南](../CONTRIBUTING.md)、[技術架構](technical.md)、[Folium 模組入門](folium/quickstart.md) · [選擇 Folium API 與進入點](folium/api-guide.md) · [開發 Folium 音源模組](folium/source-start.md) · [開發 Folium 首頁分頁](folium/home-tabs.md) |
 | 發布與安裝 | [發布政策](release-policy.zh-TW.md)、[GitHub Releases](https://github.com/Chancecmh1019/Folia/releases)、[macOS 安全性警示](desktop/macos-app-damaged.md) · [Vercel 部署](deployment/vercel.md) · [Docker](deployment/docker-local.md) · [在本機自架 Folia 同步服務](deployment/sync-local.md) · [桌面桌布模式](desktop/wallpaper.md) |
-| 維護與授權 | [文件覆蓋率](../project/DOCUMENTATION_COVERAGE.json)、[貢獻者](../CONTRIBUTORS.md)、[授權](../LICENSE) |
+| 維護與授權 | [文件覆蓋率](../project/DOCUMENTATION_COVERAGE.json)、[貢獻者](../CONTRIBUTORS.md)、[授權](../LICENSE) · [用戶端日誌](client-logging.md) |
 
 目前已公開的是網頁前端預覽封存檔，不是代管服務，也不包含原生安裝檔。技術文件中尚未完成本地化的頁面會保留原文供查考；翻譯狀態以覆蓋率登錄表為準。文件使用四種語言，與應用程式的五語介面目標不同；簡體中文仍是應用程式介面的目標之一。

@@ -568,6 +568,32 @@
       },
       "missingTranslations": [],
       "brokenReferences": []
+    },
+    {
+      "id": "client-logging",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "27a52dc1ae76db6cf820c0ccbe74126b98665583",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/client-logging.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/client-logging.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/client-logging.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/client-logging.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     }
   ]
 }
