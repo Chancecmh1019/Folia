@@ -116,6 +116,40 @@ describe('usePersonalFmModeController', () => {
         expect(playSong).toHaveBeenCalledWith(SONGS[0], SONGS, true);
     });
 
+    it('keeps the on-air mode until the command palette switch lands', async () => {
+        let release!: (songs: typeof SONGS) => void;
+        omniMock.getPersonalFm.mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+        const { controller, playSong } = createController();
+        const switching = controller.setPersonalFmSelection({ mode: 'FAMILIAR', scene: null });
+        expect(storeMock.selection.mode).toBe('DEFAULT');
+        release(SONGS);
+        await switching;
+        expect(playSong).toHaveBeenCalledWith(SONGS[0], SONGS, true);
+        expect(storeMock.selection.mode).toBe('DEFAULT');
+        takePersonalFmLanding(SONGS)?.();
+        expect(storeMock.selection.mode).toBe('FAMILIAR');
+    });
+
+    it('does not leave a canceled command palette mode in the stored preference', async () => {
+        const { controller, playSong } = createController();
+        playSong.mockImplementation((_song, queue) => { takePersonalFmLanding(queue); });
+        await controller.setPersonalFmSelection({ mode: 'FAMILIAR', scene: null });
+        expect(storeMock.selection.mode).toBe('DEFAULT');
+    });
+
+    it('cancels a pending switch when the listener reselects the playing mode', async () => {
+        let release!: (songs: typeof SONGS) => void;
+        omniMock.getPersonalFm.mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+        const { controller, playSong } = createController();
+        const switching = controller.setPersonalFmSelection({ mode: 'FAMILIAR', scene: null });
+        await controller.setPersonalFmSelection({ mode: 'DEFAULT', scene: null });
+        release(SONGS);
+        await switching;
+        expect(omniMock.getPersonalFm).toHaveBeenCalledTimes(1);
+        expect(playSong).not.toHaveBeenCalled();
+        expect(storeMock.selection.mode).toBe('DEFAULT');
+    });
+
     it('only records the mode when Personal FM is not on air', async () => {
         const { controller, playSong } = createController({ isFmMode: false });
 
@@ -176,7 +210,7 @@ describe('usePersonalFmModeController', () => {
             .mockResolvedValueOnce([]);
         const { controller, render, playSong } = createController();
         const pending = controller.setPersonalFmSelection({ mode: 'FAMILIAR', scene: null });
-        // The render after the first switch, which stored its mode.
+        // The next render sees the still-playing mode, not the pending switch.
         await render().setPersonalFmSelection({ mode: 'EXPLORE', scene: null });
         releaseFirst(SONGS);
         await pending;
