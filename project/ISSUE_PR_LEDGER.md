@@ -14,3 +14,5 @@ Upstream main remained at 72aba91 at review. [PR #1494](https://github.com/chtho
 - **P1/P2 next:** [#1466](https://github.com/chthollyphile/folia-major/issues/1466) Japanese metadata/lyric matching; word-level lyric preference; [#1465](https://github.com/chthollyphile/folia-major/issues/1465) private uploads; verify whether account-specific Mix can be sourced legitimately. These are separate, unverified work items.
 
 - **P2 Mix:** Existing signed-in feed cards opened through the guest-only `mix` path. A synthetic fixture reproduced the mismatch. Issued cards now use the current account route and a session-scoped cache; neither their `RD` prefix nor the account route establishes personalization. Keep Folia Personal FM separate. Real account comparison pending.
+
+- [PR #1199](https://github.com/chthollyphile/folia-major/pull/1199): independently reproduced a home-card request persisting its Personal FM scene before playback and retaining it after supersession. The card now commits its selection at the exact queue landing. Queue restore, Stage, and other mode switches remain separate work. No upstream patch was imported.

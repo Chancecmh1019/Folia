@@ -102,7 +102,7 @@ describe('home radio provider binding', () => {
         expect(await result).toEqual([]);
         expect(selected()).toEqual(familiar);
     });
-    it('discards an earlier catalogue before it can overwrite the newer selection', async () => {
+    it('discards an earlier catalogue without committing either unplayed selection', async () => {
         const pending = deferred<typeof catalog>();
         api.getPersonalFmCatalog.mockReturnValueOnce(pending.promise).mockResolvedValueOnce(catalog);
         const { port } = setup();
@@ -111,7 +111,35 @@ describe('home radio provider binding', () => {
         pending.resolve(catalog);
         expect(await earlier).toEqual([]);
         expect(api.getPersonalFm).toHaveBeenCalledTimes(1);
-        expect(usePersonalFmModeStore.getState().providerSelections.ytm).toEqual({ mode: 'DEFAULT', scene: null });
+        expect(usePersonalFmModeStore.getState().providerSelections.ytm).toBeUndefined();
+    });
+    it('keeps the live FM selection throughout a pending scene and commits it only when playback lands', async () => {
+        usePersonalFmModeStore.setState({ providerSelections: { ytm: explore } });
+        const pending = deferred<SongResult[]>();
+        api.getPersonalFm.mockReturnValueOnce(pending.promise);
+        const { port } = setup();
+        const result = port.getPersonalFm(selection);
+        await vi.waitFor(() => expect(api.getPersonalFm).toHaveBeenCalledWith({ mode: 'SCENE_RCMD', submode: '33' }));
+
+        expect(selected()).toEqual(explore);
+        pending.resolve(songs);
+        const queue = await result;
+        port.playPersonalFm(queue[0], queue);
+        expect(selected()).toEqual(explore);
+        takePersonalFmLanding(queue)?.();
+        expect(selected()).toEqual(selection);
+    });
+    it('does not leave an unplayed scene selected when a pending request is overtaken', async () => {
+        usePersonalFmModeStore.setState({ providerSelections: { ytm: explore } });
+        const pending = deferred<SongResult[]>();
+        api.getPersonalFm.mockReturnValueOnce(pending.promise);
+        const { port } = setup();
+        const result = port.getPersonalFm(selection);
+        await vi.waitFor(() => expect(api.getPersonalFm).toHaveBeenCalled());
+        noteQueueStart();
+        pending.resolve(songs);
+        expect(await result).toEqual([]);
+        expect(selected()).toEqual(explore);
     });
     it('keeps a selected scene and starts its own stream when the provider stays put', async () => {
         const { port } = setup();
