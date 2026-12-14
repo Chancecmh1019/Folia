@@ -542,6 +542,32 @@
       },
       "missingTranslations": [],
       "brokenReferences": []
+    },
+    {
+      "id": "desktop-wallpaper-user-guide",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "b9d4a33e3e9c3b046e8fa03b2836eb454d027b94",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/desktop/wallpaper.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/desktop/wallpaper.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/desktop/wallpaper.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/desktop/wallpaper.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     }
   ]
 }
