@@ -318,7 +318,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                 getLoginTtlMs: () => WEB_LOGIN_TTL_MS,
             }),
             'catalog@1': following(ytmCatalog),
-            'library@1': following(createYtmLibrary(env.store)),
+            'library@1': following(createYtmLibrary(env.store, () => env.translate('uploadsTitle'))),
             // The radio tab (ytmRecommendations.ts): a personal FM made of song radios, and the playlists of the
             // account's music page. No daily songs, which YouTube Music has no counterpart of.
             'recommendations@1': following(ytmRecommendations),

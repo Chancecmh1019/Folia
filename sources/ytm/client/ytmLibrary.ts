@@ -58,7 +58,15 @@ const readOwned = (store: FoliumSourcePageStore | null, userId: string): Set<str
 };
 
 /** The account's lists; `store` keeps which playlists were found to be the account's own. */
-export const createYtmLibrary = (store: FoliumSourcePageStore | null): FoliumSourceLibrary => ({
+export const createYtmLibrary = (store: FoliumSourcePageStore | null, uploadTitle?: () => string): FoliumSourceLibrary => ({
+    async getCloudCollection(user) {
+        if (!user?.id) return null;
+        await requestYtm('verify_upload_owner', { owner: user.id });
+        return {
+            id: `ytm-uploads:${user.id}`, type: 'cloud',
+            name: uploadTitle?.() || 'Uploaded songs', data: { uploadOwner: user.id },
+        };
+    },
     async getUserPlaylists(userId, limit, offset) {
         const page = await libraryPage('user_playlists', 'playlist', limit, offset);
         const owned = readOwned(store, userId);

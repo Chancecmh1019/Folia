@@ -159,34 +159,42 @@ function collectionFromRow(row, allowPrivateAlbums = false) {
   };
 }
 
-// Only the private release's own shelf is a source of tracks. Do not walk
-// sidebar recommendations or reinterpret a malformed response as an empty album.
-function privateAlbumPageOf(data, further) {
+// Two owner-only views use the same shelf shapes, but only an album requires a header.
+function privateTrackPageOf(data, further, album = false) {
   const root = data?.contents?.singleColumnBrowseResultsRenderer ?? data?.contents?.twoColumnBrowseResultsRenderer;
-  const tab = root?.tabs?.find(item => item?.tabRenderer?.selected)?.tabRenderer ?? root?.tabs?.[0]?.tabRenderer;
+  const tabs = Array.isArray(root?.tabs) ? root.tabs : [];
+  const tab = tabs.find(item => item?.tabRenderer?.selected)?.tabRenderer ?? tabs[0]?.tabRenderer;
   const sections = tab?.content?.sectionListRenderer?.contents ?? [];
-  const secondary = root?.secondaryContents?.sectionListRenderer?.contents ?? [];
+  const secondary = album ? root?.secondaryContents?.sectionListRenderer?.contents ?? [] : [];
   const detail = data?.header?.musicDetailHeaderRenderer
     ?? data?.header?.musicResponsiveHeaderRenderer
     ?? sections.find(item => item?.musicResponsiveHeaderRenderer)?.musicResponsiveHeaderRenderer;
+  const entries = [...sections, ...secondary];
+  const libraryShelves = entries.flatMap(item => item?.itemSectionRenderer?.contents ?? []);
   const shelf = further
     ? data?.continuationContents?.musicShelfContinuation
       ?? data?.onResponseReceivedActions?.find(item => Array.isArray(item?.appendContinuationItemsAction?.continuationItems))
         ?.appendContinuationItemsAction
-    : [...sections, ...secondary].find(item => item?.musicShelfRenderer)?.musicShelfRenderer;
+    : [...entries, ...libraryShelves].find(item => item?.musicShelfRenderer)?.musicShelfRenderer;
   const raw = shelf?.contents ?? shelf?.continuationItems;
-  if (!Array.isArray(raw)) return null;
+  if (!Array.isArray(raw)) {
+    // An explicit empty-library message is not a failed parse or a guest answer.
+    const empty = [...entries, ...libraryShelves].some(item => Boolean(item?.messageRenderer));
+    return !album && !further && empty ? { contents: [], name: '', coverUrl: '' } : null;
+  }
   const next = raw.find(item => item?.continuationItemRenderer)?.continuationItemRenderer
     ?.continuationEndpoint?.continuationCommand?.token ?? shelf.continuations?.[0]?.nextContinuationData?.continuation;
   const contents = raw.filter(item => item?.musicResponsiveListItemRenderer);
   const name = textOf(detail?.title).trim();
-  if (!further && !name) return null;
+  if (album && !further && !name) return null;
   return {
     contents, name,
     coverUrl: thumbnailUrl(detail?.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails),
     ...(typeof next === 'string' && next ? { continuation: next } : {}),
   };
 }
+
+const privateAlbumPageOf = (data, further) => privateTrackPageOf(data, further, true);
 
 // The rows of a playlist's page, in the page's order: the song of each and the id the page gives
 // the row itself (YouTube's "set video id"), '' where it gives none or one not written as these
@@ -230,4 +238,4 @@ function playlistCountOf(data) {
   return line === undefined ? undefined : countIn(line);
 }
 
-module.exports = { PRIVATE_ALBUM_ID, privateAlbumPageOf, accountFromList, collectionFromRow, playlistCountOf, playlistOwnershipOf, playlistRowsOf, premiumFromMenu, readGrid, ROW_ID, signedInMarkOf };
+module.exports = { PRIVATE_ALBUM_ID, privateAlbumPageOf, privateTrackPageOf, accountFromList, collectionFromRow, playlistCountOf, playlistOwnershipOf, playlistRowsOf, premiumFromMenu, readGrid, ROW_ID, signedInMarkOf };

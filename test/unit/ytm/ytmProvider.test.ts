@@ -1156,6 +1156,32 @@ describe('YouTube Music catalog and library', () => {
         ]);
     });
 
+    it('exposes a separate owner-bound uploads entry and denies cached rows when that owner changes', async () => {
+        const library = ytmProvider.library!;
+        const catalog = ytmProvider.catalog!;
+        let activeOwner = 'fixture-owner';
+        request.mockImplementation((operation, params) => {
+            if (operation === 'verify_upload_owner') {
+                if (params.owner !== activeOwner) throw ytmRefusal('not-public', 'Account changed');
+                return true;
+            }
+            if (operation === 'user_upload_tracks') {
+                return params.continuation ? { items: [wireSong('upload00002', { privateUpload: true })] }
+                    : { items: [wireSong('upload00001', { privateUpload: true })], continuation: 'upload-next' };
+            }
+            throw new Error('Unexpected public or mutation route');
+        });
+        expect(await library.getCloudCollection!()).toBeNull();
+        const entry = await library.getCloudCollection!({ id: activeOwner, nickname: 'Fixture', avatarUrl: '' });
+        expect(entry).toMatchObject({ providerId: 'ytm', type: 'cloud', id: 'ytm-uploads:fixture-owner' });
+        const first = await catalog.getCloudTracks!(20, 0, entry!);
+        expect(first).toMatchObject({ items: [{ id: 'upload00001' }], nextOffset: 1, hasMore: true });
+        expect(await catalog.getCloudTracks!(20, first.nextOffset, entry!)).toMatchObject({ items: [{ id: 'upload00002' }], hasMore: false });
+        activeOwner = 'new-owner';
+        await expect(catalog.getCloudTracks!(20, first.nextOffset, entry!)).rejects.toMatchObject({ code: 'not-public' });
+        expect(request.mock.calls.filter(([op]) => op === 'user_upload_tracks')).toHaveLength(2);
+    });
+
     it('keeps a private album separate from a same-named catalog album and opens the private track pages', async () => {
         const privateId = 'FEmusic_library_privately_owned_release_detailb_po_albumFixture';
         const privateAlbum = { id: privateId, type: 'album', name: 'Same title', privateUpload: true };

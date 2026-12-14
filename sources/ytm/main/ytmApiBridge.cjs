@@ -19,7 +19,7 @@ const YTM_OPERATIONS = Object.freeze([
   'login_status', 'logout',
   'set_metadata_language',
   'web_login_start', 'web_login_check', 'web_login_open', 'web_login_cancel',
-  'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'song_detail_ja', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'audio',
+  'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'song_detail_ja', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'user_upload_tracks', 'verify_upload_owner', 'audio',
   'explore', 'mix', 'playlist_edit', 'list_save', 'list_saved', 'song_like', 'song_versions', 'played_as',
 ]);
 
@@ -38,6 +38,8 @@ const PAGE_LANGUAGES = Object.freeze({ 'zh-CN': 'zh-CN', en: 'en', in: 'id' });
 const PLAYLISTS_TAB = 'FEmusic_liked_playlists';
 const ALBUMS_TAB = 'FEmusic_liked_albums';
 const PRIVATE_RELEASES_TAB = 'FEmusic_library_privately_owned_releases';
+const PRIVATE_TRACKS_TAB = 'FEmusic_library_privately_owned_tracks';
+const MAX_PRIVATE_TRACK_PAGE_TOKENS = 128;
 // One request changes a playlist by this many songs at most.
 const MAX_EDITED_SONGS = 100;
 // The lists every account has and none has made: its liked music, its liked videos and its
@@ -908,6 +910,15 @@ function createYtmApiBridge({
     },
   });
   // The explore page as the account of the web sign-in (webExplore.cjs).
+  const uploadTrackTokens = new WeakMap();
+  const requireUploadOwner = owner => {
+    const stored = webRepo.get();
+    if (!stored) throw ytmError('auth-required', 'Sign in to YouTube Music');
+    if (typeof owner !== 'string' || owner !== stored.user.id) {
+      throw ytmError('not-public', 'This YouTube Music uploads collection belongs to another account');
+    }
+    return stored;
+  };
   const webExplore = createWebExplore({ browse: body => withWeb(web => browseWeb(web, body)), log, warn });
 
   // An earlier version had a second sign-in: a code typed at Google's device page, answered with
@@ -1133,6 +1144,41 @@ function createYtmApiBridge({
     user_playlists: webLibraryPage(PLAYLISTS_TAB, 'playlist'),
     user_albums: webLibraryPage(ALBUMS_TAB, 'album'),
     user_upload_albums: webLibraryPage(PRIVATE_RELEASES_TAB, 'album', true),
+
+    verify_upload_owner({ owner }) {
+      requireUploadOwner(owner);
+      return true;
+    },
+
+    async user_upload_tracks({ owner, continuation }) {
+      const stored = requireUploadOwner(owner);
+      if (continuation !== undefined && !boundedText(continuation, 8192)) {
+        throw ytmError('invalid-response', 'Invalid private upload page token');
+      }
+      if (continuation && !uploadTrackTokens.get(stored)?.has(continuation)) {
+        throw ytmError('unavailable', 'Reload the current account’s upload collection');
+      }
+      return withWeb(async web => {
+        const { Parser, YTNodes } = await library();
+        const data = await browseWeb(web, continuation ? { continuation } : { browseId: PRIVATE_TRACKS_TAB });
+        const page = webPages.privateTrackPageOf(data, Boolean(continuation));
+        if (!page) throw ytmError('invalid-response', 'YouTube Music upload tracks page could not be read');
+        const items = page.contents.map(raw => {
+          const row = Parser.parseItem(raw, YTNodes.MusicResponsiveListItem);
+          return catalog.songFromPrivateAlbumRow(raw.musicResponsiveListItemRenderer, row, { allowPrivateUploads: true });
+        }).filter(Boolean);
+        if (items.length === 0 && page.contents.length > 0 && !page.continuation) {
+          throw ytmError('invalid-response', 'YouTube Music upload tracks could not be read');
+        }
+        if (page.continuation) {
+          const tokens = uploadTrackTokens.get(stored) ?? new Set();
+          tokens.add(page.continuation);
+          if (tokens.size > MAX_PRIVATE_TRACK_PAGE_TOKENS) tokens.delete(tokens.values().next().value);
+          uploadTrackTokens.set(stored, tokens);
+        }
+        return { items, ...(page.continuation ? { continuation: page.continuation } : {}) };
+      });
+    },
 
     // The shelves YouTube picks for the account, one page of shelves a call: YouTube Music's own
     // home feed and the pages after it (webExplore.cjs). `continuation` is what the answer

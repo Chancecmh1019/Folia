@@ -127,6 +127,23 @@ export const ytmCatalog: FoliumSourceCatalog = {
             durationMs: song.durationMs || resolved.durationMs,
         };
     },
+    async getCloudTracks(limit, offset, collection) {
+        const owner = collection?.data?.uploadOwner;
+        if (typeof owner !== 'string' || collection?.id !== `ytm-uploads:${owner}`) {
+            throw ytmError('not-public', 'Open the current YouTube Music account’s uploads collection');
+        }
+        // A pager may answer from memory. Check the active owner after the
+        // read as well, so a saved card cannot expose a previous account page.
+        await requestYtm('verify_upload_owner', { owner });
+        const page = await trackPager.page(`uploads:${owner}`, offset, limit, async continuation => {
+            const wire = await requestYtm<YtmWirePage<YtmWireSong>>('user_upload_tracks', {
+                owner, ...(continuation ? { continuation } : {}),
+            });
+            return { items: wire.items.map(normalizeYtmSong), continuation: wire.continuation };
+        });
+        await requestYtm('verify_upload_owner', { owner });
+        return page;
+    },
     // A mix (a card of the explore page) has no playlist page; it is read as a queue.
     async getPlaylistTracks(id, limit, offset, collection) {
         const mix = ytmMixOf(collection);

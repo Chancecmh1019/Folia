@@ -9,7 +9,7 @@ import type { FoliumSourceError, FoliumSourceErrorCode, FoliumSourceErrorDetails
 export type YtmOperation =
     | 'login_status' | 'logout' | 'set_metadata_language'
     | 'web_login_start' | 'web_login_check' | 'web_login_cancel' | 'web_login_open'
-    | 'search_songs' | 'search_albums' | 'search_playlists' | 'song_detail' | 'song_detail_en' | 'song_detail_zh' | 'song_detail_ja' | 'lyrics' | 'album' | 'artist' | 'playlist' | 'public_playlist' | 'user_playlists' | 'user_albums' | 'user_upload_albums' | 'audio'
+    | 'search_songs' | 'search_albums' | 'search_playlists' | 'song_detail' | 'song_detail_en' | 'song_detail_zh' | 'song_detail_ja' | 'lyrics' | 'album' | 'artist' | 'playlist' | 'public_playlist' | 'user_playlists' | 'user_albums' | 'user_upload_albums' | 'user_upload_tracks' | 'verify_upload_owner' | 'audio'
     | 'explore' | 'mix' | 'playlist_edit' | 'list_save' | 'list_saved' | 'song_like' | 'song_versions' | 'played_as';
 export type YtmParams = Record<string, string | undefined>;
 // `reason`: the desktop side's own word for why a sign-in failed, where it has one.
@@ -125,7 +125,7 @@ export const ytmError = (code: string | undefined, message: string, reason?: str
 
 const LOCALIZED_READS = new Set<YtmOperation>([
     'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'album', 'artist',
-    'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'explore', 'mix',
+    'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'user_upload_tracks', 'explore', 'mix',
 ]);
 
 export async function requestYtm<T = unknown>(operation: YtmOperation, params: YtmParams = {}): Promise<T> {

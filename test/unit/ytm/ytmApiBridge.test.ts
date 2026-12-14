@@ -1120,6 +1120,46 @@ describe('YouTube Music mixes and public playlists', () => {
         expect(await bridge.request('user_upload_albums')).toMatchObject({ ok: false, error: { code: 'auth-required' } });
     });
 
+    it('reads all uploaded tracks for their active owner and rejects unissued or wrong-owner cursors', async () => {
+        const upload = { musicResponsiveListItemRenderer: { title: 'Private fixture' } };
+        const parsedUpload = { title: 'Private fixture', flex_columns: [{ title: { runs: [{ endpoint: { payload: {
+            videoId: 'upload00001', watchEndpointMusicSupportedConfigs: { watchEndpointMusicConfig: {
+                musicVideoType: 'MUSIC_VIDEO_TYPE_PRIVATELY_OWNED_TRACK',
+            } },
+        } } }] } }] };
+        const shelf = { musicShelfRenderer: { contents: [upload], continuations: [{ nextContinuationData: { continuation: 'private-page-2' } }] } };
+        const page = { ...asTheAccount, contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: {
+            selected: true, content: { sectionListRenderer: { contents: [{ itemSectionRenderer: { contents: [shelf] } }] } },
+        } }] } } };
+        const { bridge, yt } = setup({ web: true, configure: client => {
+            if (client.kind !== 'web') return;
+            client.actions.execute.mockImplementation(async (_endpoint: string, body: { continuation?: string }) => ({
+                data: body.continuation
+                    ? { ...asTheAccount, continuationContents: { musicShelfContinuation: { contents: [upload] } } }
+                    : page,
+            }));
+        } });
+        Object.assign(yt.libraries.Parser, { parseItem: vi.fn(() => parsedUpload) });
+        const owner = storedUser.id;
+        expect(await bridge.request('verify_upload_owner', { owner })).toEqual({ ok: true, data: true });
+        expect(await bridge.request('user_upload_tracks', { owner: 'somebody-else' })).toMatchObject({ ok: false, error: { code: 'not-public' } });
+        expect(await bridge.request('user_upload_tracks', { owner, continuation: 'private-page-2' }))
+            .toMatchObject({ ok: false, error: { code: 'unavailable' } });
+        expect(Object.keys(yt.clients)).toEqual([]);
+        expect(await bridge.request('user_upload_tracks', { owner })).toMatchObject({ ok: true, data: {
+            items: [{ id: 'upload00001', privateUpload: true }], continuation: 'private-page-2',
+        } });
+        expect(yt.clients.web.actions.execute).toHaveBeenLastCalledWith('/browse', expect.objectContaining({
+            browseId: 'FEmusic_library_privately_owned_tracks',
+        }));
+        expect(await bridge.request('user_upload_tracks', { owner, continuation: 'private-page-2' }))
+            .toMatchObject({ ok: true, data: { items: [{ id: 'upload00001', privateUpload: true }] } });
+        expect(Object.keys(yt.clients)).toEqual(['web']);
+        await bridge.request('logout');
+        expect(await bridge.request('user_upload_tracks', { owner, continuation: 'private-page-2' }))
+            .toMatchObject({ ok: false, error: { code: 'auth-required' } });
+    });
+
     it('reads a public playlist as a guest of YouTube Music, a shelf first and then the rows each further page appends', async () => {
         const { bridge, yt } = setup({ web: true });
         const row = (id: string) => ({ type: 'MusicResponsiveListItem', id, title: `Song ${id}`, artists: [{ name: 'Artist', channel_id: 'UCartist' }], duration: { seconds: 60 } });

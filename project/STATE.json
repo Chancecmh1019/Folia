@@ -1,5 +1,5 @@
 {
-  "phase": "ytm-private-upload-album-library",
+  "phase": "ytm-private-upload-cloud-track-view",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
@@ -17,7 +17,8 @@
     "qqDuplicateTiming": "Simulated QQ catalog proves the first matching entry can hide an exact duplicate with authored word timing; wrong editions and transport failures are not substitutes",
     "automaticLyricSourcePolicy": "UI plus mocked selection tests: smart timing, QQ first, QQ only, manual or imported selection, stale results after changing the policy",
     "ytmPrivateUploads": "Pinned SDK and mixed-playlist fixture reproduce lost private item ID and retain the owner-only row across pagination. No live services or private streams used.",
-    "ytmPrivateAlbums": "Authenticated upload album grid, separate ordinary/upload continuations, album details and playlist rows tested with fixtures; guest rejection and same-title separate IDs."
+    "ytmPrivateAlbums": "Authenticated upload album grid, separate ordinary/upload continuations, album details and playlist rows tested with fixtures; guest rejection and same-title separate IDs.",
+    "ytmAllUploads": "Authenticated cloud view and owner-scoped pagination verified with fixtures, including stale cards after account change."
   },
   "release": {
     "tag": "v0.8.4-web.preview.1",
@@ -27,6 +28,6 @@
     "ci": "https://github.com/Chancecmh1019/Folia/actions/runs/49273314828",
     "artifactSha256": "a3698b54302b19fcfbb2b410f00f7b7fd2849c848e1fbbfaa3f38794394a78e6"
   },
-  "next": "Verify upload album browsing in CI, then add the standalone uploaded-tracks view and separate any authorized playback milestone. P0 macOS live auth still open.",
+  "next": "Verify all-uploads browsing in CI and with a permitted owner account when available. Keep native private streaming off without a permitted playback route. Next review the distinction between the provider’s real account Mix and Folia Personal FM.",
   "lastVerifiedCodeCommit": "19c679cd2e3336b49c1f4bab016137fe3a524d18"
 }

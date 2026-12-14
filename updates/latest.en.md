@@ -31,3 +31,5 @@ Lyrics settings now offer Smart, QQ Music first, and QQ Music only for new autom
 Personally uploaded tracks are no longer discarded on owner-authenticated playlist pages when the pinned parser omits the row ID. Mixed and continued pages keep the verified upload ID without exposing it to the guest path. Private tracks open on YouTube Music; Folia-native playback and the standalone uploads library are not yet supported.
 
 Owner-uploaded albums now appear in the album library after saved catalog albums and open their original track pages, including continuation pages. The owner-only reads preserve private recording IDs separately from similarly named catalog albums. No native stream playback or standalone all-uploads track view is included.
+
+A separate Uploaded songs collection now opens the owner’s entire upload library. Its list and continuation cursors are restricted to the active account, including cached results from a previous account. Private recordings still play on the official YouTube Music page, not through a Folia stream.
