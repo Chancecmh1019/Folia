@@ -32,3 +32,26 @@ test('invalid destinations fail closed', () => {
     }), /valid GitHub release repository/);
   }
 });
+
+test('desktop packaging cannot start with the inherited installer and profile identities', () => {
+  const { assertIndependentDesktopIdentity } = require('../build/desktopIdentityGate.cjs');
+  assert.throws(() => assertIndependentDesktopIdentity(manifest), /Desktop packaging blocked/);
+  const isolated = {
+    ...manifest,
+    name: 'chancecmh1019-folia',
+    productName: 'Folia Independent',
+    desktopName: 'chancecmh1019-folia.desktop',
+    build: {
+      ...manifest.build,
+      appId: 'io.github.chancecmh1019.folia',
+      productName: 'Folia Independent',
+      linux: { ...manifest.build.linux, executableName: 'chancecmh1019-folia' },
+    },
+  };
+  assert.doesNotThrow(() => assertIndependentDesktopIdentity(isolated));
+  for (const linux of [undefined, { executableName: 'folia-major' }]) {
+    assert.throws(() => assertIndependentDesktopIdentity({
+      ...isolated, build: { ...isolated.build, linux },
+    }), /Desktop packaging blocked/);
+  }
+});

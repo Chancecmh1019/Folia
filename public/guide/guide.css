@@ -1,0 +1,47 @@
+:root { font-family: system-ui, -apple-system, "Microsoft JhengHei", sans-serif; color: #f1eeee; background: #111016; color-scheme: dark; --muted:#beb7c7; --line:#342a3b; --accent:#f6c0ac; }
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; }
+a { color:inherit; text-underline-offset:.22em; }
+a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+.wrap { width:min(100% - 2rem, 70rem); margin-inline:auto; }
+.skip { position:absolute; top:1rem; left:1rem; z-index:2; padding:.7rem; color:#181218; background:var(--accent); transform:translateY(-180%); }
+.skip:focus { transform:none; }
+.site-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.25rem 1.25rem; min-height:4.75rem; border-bottom:1px solid var(--line); }
+.wordmark { display:inline-flex; align-items:center; gap:.65rem; text-decoration:none; font-weight:800; font-size:1.35rem; min-height:44px; }
+.mark { display:grid; place-items:center; width:1.8rem; aspect-ratio:1; border:1px solid var(--accent); border-radius:50%; color:var(--accent); }
+nav { display:flex; flex-wrap:wrap; gap:0 1rem; }
+nav a { display:inline-flex; align-items:center; min-height:44px; color:var(--muted); text-decoration:none; font-size:.9rem; }
+nav a:hover { color:#fff; }
+.hero { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:clamp(1.5rem,6vw,5rem); align-items:center; padding-block:clamp(3rem,8vw,6.75rem); }
+.eyebrow { color:var(--accent); font-weight:750; letter-spacing:.12em; font-size:.75rem; }
+h1,h2,h3,p { margin-top:0; }
+h1 { font-size:clamp(2.9rem,8.2vw,6.6rem); line-height:1.07; letter-spacing:-.06em; margin-bottom:1.1rem; }
+h2 { font-size:clamp(1.55rem,4vw,2.5rem); letter-spacing:-.04em; }
+h3 { font-size:1.1rem; margin-bottom:.55rem; }
+p,dd { line-height:1.7; overflow-wrap:anywhere; }
+.lede { color:var(--muted); max-width:34ch; font-size:clamp(1rem,2vw,1.22rem); }
+.actions { display:flex; flex-wrap:wrap; gap:.65rem; }
+.actions a { display:inline-flex; align-items:center; min-height:48px; padding:.5rem 1rem; border-radius:.7rem; text-decoration:none; font-weight:700; }
+.primary { background:var(--accent); color:#231720; }
+.secondary { border:1px solid #67596f; }
+.art { position:relative; isolation:isolate; overflow:hidden; aspect-ratio:1.14; border-radius:1rem; border:1px solid #65506b; background:radial-gradient(ellipse at 33% 23%,#d68e71 0,#8f4a64 23%,#4a2d56 51%,#221a34 75%); }
+.orbit { position:absolute; inset:8% 18% 14%; transform:rotate(-16deg); border-radius:50%; background:repeating-radial-gradient(circle at 50% 50%, transparent 0 6px, #f9c2ab4d 7px 8px, #1b102d31 9px 10px); box-shadow:0 0 35px #492640; }
+.grooves { position:absolute; inset:22% -5% 19%; transform:rotate(-16deg); background:repeating-linear-gradient(0deg, transparent 0 18px, #ffdfc133 19px 20px); mask-image:linear-gradient(90deg,transparent,#000,transparent); }
+.art-caption { position:absolute; inset:auto 5% 6%; display:flex; justify-content:space-between; gap:1rem; font-size:clamp(.6rem,2vw,.8rem); letter-spacing:.12em; }
+.section { border-top:1px solid var(--line); padding-block:clamp(2rem,6vw,4rem); scroll-margin-top:1rem; }
+.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+.cards article { border:1px solid var(--line); background:#1c1722; border-radius:.85rem; padding:1.2rem; }
+.cards p,.status dd,footer { color:var(--muted); margin-bottom:0; }
+.status { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:1rem 2rem; }
+dl,dd { margin:0; }
+dl div { padding:.85rem 0; border-bottom:1px solid var(--line); }
+dt { font-weight:750; }
+footer { border-top:1px solid var(--line); padding-block:1.3rem; font-size:.9rem; }
+@media(max-width: 45rem) {
+  .hero,.status,.cards { grid-template-columns:minmax(0,1fr); }
+  .art { aspect-ratio:1.65; }
+  .site-header { padding-block:.35rem; }
+}
+.languages { margin-inline-start:auto; }
+.languages a[aria-current="page"] { color:var(--accent); text-decoration:underline; }
+@media(max-width:45rem) { .languages { margin-inline-start:0; } }

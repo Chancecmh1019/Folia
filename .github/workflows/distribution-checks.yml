@@ -18,3 +18,34 @@ jobs:
         run: |
           node --check electron/main.cjs
           node --test project/distribution.test.cjs
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - name: Check desktop update and build identification logic
+        run: npm run test:unit -- test/unit/electron/updateChannels.test.ts test/unit/electron/updateCheckMirrors.test.ts test/unit/buildIdentity.test.ts
+      - name: Build the web application
+        run: npm run build
+        env:
+          VERCEL_GIT_COMMIT_SHA: '0000000'
+      - name: Install Chromium for layout checks
+        run: npm exec -- playwright install --with-deps chromium
+      - name: Exercise responsive guide and player
+        run: |
+          npm exec -- vite preview --host 127.0.0.1 --port 4173 --strictPort &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          for i in {1..15}; do
+            if curl --fail --silent http://127.0.0.1:4173/guide/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node project/browser-smoke.mjs

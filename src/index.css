@@ -462,3 +462,16 @@ html[data-click-through='active'] body .click-through-interactive * {
     animation: none;
     opacity: 0.9;
 }
+
+
+/* Keep fixed-position player surfaces inside the browser's usable display. Electron is intentionally excluded. */
+.folia-web-shell {
+  inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  min-inline-size: 0;
+}
+@media (max-width: 639px) {
+  .folia-web-shell .folia-home-player-capsule {
+    max-width: min(calc(100% - 56px), 32rem);
+  }
+}

@@ -1,5 +1,7 @@
-# Independent distribution bootstrap
+# Responsive web preview candidate
 
-The repository retains upstream development history and licenses. Inherited workflows are archived outside GitHub's active workflows directory, including release, mirror publication, and automated triage jobs. The desktop update client and packaging configuration use the distribution's release destination; update discovery is disabled until corresponding installers have been verified.
+The web client includes an original responsive getting-started guide in Traditional Chinese, English, Japanese and Korean. The browser shell respects safe-area insets and gives the narrow-screen transport more room without altering the Electron window layout.
 
-Node 24 type checking, the production web build, four distribution checks and 31 related upstream tests passed locally. The full suite is not green: seven observed failures in three provider-sandbox test files also occur on untouched upstream in this environment. That is an observed baseline, not a diagnosis. Native packaging, GitHub Actions, mobile support and device performance are not yet verified. No installer has been released.
+The current checkout no longer carries dormant upstream workflow copies or the unused review-agent style guide; both remain recoverable from upstream Git history. Read-only CI builds and exercises the web client. The web preview release command requires an authenticated GitHub connection, a matching main commit and a green push run, then generates an archive and checksum.
+
+Desktop packaging is stopped while installer and profile identifiers overlap with upstream. Android and iOS native installers are not part of this web milestone.

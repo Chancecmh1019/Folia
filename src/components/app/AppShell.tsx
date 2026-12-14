@@ -215,7 +215,7 @@ const AppShell: React.FC<AppShellProps> = ({
     return (
         <div
             ref={layoutRootRef}
-            className="fixed inset-0 w-full h-full flex flex-col overflow-hidden font-sans transition-colors duration-500"
+            className={`fixed inset-0 flex flex-col overflow-hidden font-sans transition-colors duration-500 ${isElectronWindow ? 'w-full h-full' : 'folia-web-shell'}`}
             style={{
                 ...appStyle,
                 // 左上角有窗口按钮时（自绘的靠左，或带系统红绿灯），墙面左上角那一排（返回、刷新、分区）下移 28px 让开，见 WallBackButton.css。
