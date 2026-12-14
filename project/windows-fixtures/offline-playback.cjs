@@ -85,10 +85,29 @@ async function exerciseOfflinePlayback(page, version) {
 
   await openLibraryAfterOnboarding(page);
   await page.getByRole('button', { name: 'Import Folder', exact: true }).first().click({ timeout: 20_000 });
-  const card = page.locator('[data-folia-card-title]').filter({ hasText: folderName }).first();
-  await card.dblclick({ timeout: 30_000 });
-  await page.getByText(trackName, { exact: true }).first().waitFor({ timeout: 20_000 });
-  await page.getByRole('button', { name: 'Play', exact: true }).first().click({ timeout: 20_000 });
+  // A folder appearing on the carousel proves import created a group, not that
+  // the detail view opened. Use its real keyboard activation and assert the
+  // visible track row, not the first matching node in the transition tree.
+  const cardTitle = page.locator('[data-folia-card-title]').filter({ hasText: folderName });
+  const slider = page.locator('[data-grid3d-slider]').filter({ has: cardTitle, visible: true });
+  const track = page.getByText(trackName, { exact: true }).filter({ visible: true }).first();
+  try {
+    await slider.waitFor({ timeout: 30_000 });
+    console.log('PASS local library displays the imported folder');
+    await slider.press('Enter', { timeout: 5_000 });
+    await track.waitFor({ timeout: 20_000 });
+    console.log('PASS local folder view displays the imported track');
+  } catch (error) {
+    console.error('Folder navigation state:', {
+      folderSliders: await slider.count(),
+      trackNodes: await page.getByText(trackName, { exact: true }).count(),
+      visibleTrackNodes: await track.count(),
+      visibleDialogs: await page.getByRole('dialog').count(),
+      visibleLocalActions: await page.locator('[data-ponder="local-folder-actions"]').filter({ visible: true }).count(),
+    });
+    throw error;
+  }
+  await page.getByRole('button', { name: 'Play', exact: true }).filter({ visible: true }).first().click({ timeout: 20_000 });
   await page.waitForFunction(() => [...document.querySelectorAll('audio[data-playback-deck]')]
     .some(audio => !audio.paused && audio.currentTime > 0.25 && Number.isFinite(audio.duration)),
   undefined, { timeout: 20_000 });
