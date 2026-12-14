@@ -35,8 +35,8 @@ jobs:
         run: npm run test:unit -- test/unit/electron/updateChannels.test.ts test/unit/electron/updateCheckMirrors.test.ts test/unit/buildIdentity.test.ts
       - name: Verify lyric provider failure classification
         run: npm run test:unit -- test/unit/lyrics/qqLyricProvider.test.ts test/unit/onlineMusic/qqProvider.test.ts test/unit/services/lyricProxyRelays.test.ts
-      - name: Check YouTube Music session retention and isolation with fixtures
-        run: npm run test:unit -- test/unit/ytm/ytmWebSignIn.test.ts test/unit/ytm/ytmUltra.test.ts test/unit/ytm/ytmWebWrites.test.ts test/unit/ytm/ytmApiBridge.test.ts
+      - name: Check YouTube Music session and metadata settings with fixtures
+        run: npm run test:unit -- test/unit/ytm/ytmWebSignIn.test.ts test/unit/ytm/ytmUltra.test.ts test/unit/ytm/ytmWebWrites.test.ts test/unit/ytm/ytmApiBridge.test.ts test/unit/ytm/ytmMetadataLanguage.test.ts test/unit/ytm/ytmProvider.test.ts
       - name: Build the web application
         run: npm run build
         env:

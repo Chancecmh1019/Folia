@@ -1,5 +1,6 @@
 import type { FoliumClientApi, FoliumSourceHandle, FoliumSourcePageStore } from '@folia/folium';
-import { connectYtmTransport } from './ytmTransport';
+import { connectYtmTransport, requestYtm } from './ytmTransport';
+import { connectYtmMetadataLanguage, registerYtmMetadataLanguage } from './ytmMetadataLanguage';
 import { connectYtmAccount } from './ytmAccount';
 import { createYtmSource } from './ytmProvider';
 
@@ -10,9 +11,12 @@ import { createYtmSource } from './ytmProvider';
 
 /** client 入口。 */
 export default function activate(folium: FoliumClientApi): void {
+    const metadataLanguage = connectYtmMetadataLanguage(registerYtmMetadataLanguage(folium), language =>
+        requestYtm('set_metadata_language', { language }));
     connectYtmTransport({
         call: <T>(name: string, ...args: unknown[]) => folium.rpc.call<T>(name, ...args),
         error: (code, message, details) => folium.sources.error(code, message, details),
+        metadataLanguage,
     });
     // 页面存储只有主窗口有；别处（导出窗口）register 本身也会抛，这里先不让它抢在前面抛。
     let store: FoliumSourcePageStore | null = null;
@@ -24,6 +28,7 @@ export default function activate(folium: FoliumClientApi): void {
         text: (key, params) => folium.i18n.key(key, params),
         translate: key => folium.i18n.text(key),
         store,
+        metadataLanguage: metadataLanguage.selected,
         isMac: typeof navigator !== 'undefined' && /mac/i.test(navigator.userAgent),
     }));
 }

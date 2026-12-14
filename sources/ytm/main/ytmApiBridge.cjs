@@ -17,6 +17,7 @@ const songVersion = require('./songVersion.cjs');
 
 const YTM_OPERATIONS = Object.freeze([
   'login_status', 'logout',
+  'set_metadata_language',
   'web_login_start', 'web_login_check', 'web_login_open', 'web_login_cancel',
   'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'audio',
   'explore', 'mix', 'playlist_edit', 'list_save', 'list_saved', 'song_like', 'song_versions', 'played_as',
@@ -32,6 +33,7 @@ const MOBILE_BROWSE_URL = 'https://music.youtube.com/youtubei/v1/browse?prettyPr
 const WATCH_URL = 'https://music.youtube.com/youtubei/v1/next?prettyPrint=false';
 const MOBILE_CLIENT = Object.freeze({ clientName: 'ANDROID_MUSIC', clientVersion: '7.21.50' });
 // The app's languages as YouTube names them (`in` is the app's key for Indonesian).
+const METADATA_LANGUAGE_KEY = 'ytm-metadata-language';
 const PAGE_LANGUAGES = Object.freeze({ 'zh-CN': 'zh-CN', en: 'en', in: 'id' });
 const PLAYLISTS_TAB = 'FEmusic_liked_playlists';
 const ALBUMS_TAB = 'FEmusic_liked_albums';
@@ -238,19 +240,25 @@ function createYtmApiBridge({
   };
 
   // Songs, artists and albums are named as YouTube's pages name them, and the two sessions that
-  // read those pages ask for them in the app's language: a song is named the same in a search and
+  // read those pages default to the app's language: a song is named the same in a search and
   // in a playlist, and in the language of the rest of the interface. Each language renames some
   // artists. English romanises Chinese names ("Eason Chan"). zh-CN keeps those, in Simplified
   // characters where YouTube has them so, and gives a few Western acts a Chinese name: 1 of 20
   // tried ("绿洲合唱团" for Oasis), against 4 of 20 in zh-TW, which the app does not have. The
   // lyric sources list an artist under one name; `song_detail_en` and `song_detail_zh` give a
   // lookup the other.
-  const pageLanguage = () => PAGE_LANGUAGES[language()];
+  const metadataLanguage = () => store.get(METADATA_LANGUAGE_KEY) === 'ja' ? 'ja' : 'auto';
+  const pageLanguage = () => metadataLanguage() === 'ja' ? 'ja' : PAGE_LANGUAGES[language()];
 
-  const guestSession = lazySession('guest', async lang => {
+  const guestSession = lazySession('guest', async locale => {
     const { Innertube } = await library();
-    return Innertube.create({ lang, retrieve_player: false, fetch });
-  }, pageLanguage);
+    const japaneseCatalog = locale === 'ja-JP';
+    return Innertube.create({
+      lang: japaneseCatalog ? 'ja' : locale,
+      ...(japaneseCatalog ? { location: 'JP' } : {}),
+      retrieve_player: false, fetch,
+    });
+  }, () => metadataLanguage() === 'ja' ? 'ja-JP' : pageLanguage());
 
   const playerSession = lazySession('player', async () => {
     const { Innertube } = await library();
@@ -970,6 +978,16 @@ function createYtmApiBridge({
       void webSignIn.sweep();
       log(`[Ytm] Signed out${saved ? '' : ' (nobody was signed in)'}`);
       return true;
+    },
+
+    set_metadata_language({ language: preference }) {
+      if (preference !== 'auto' && preference !== 'ja') {
+        throw ytmError('invalid-response', 'Unsupported YouTube Music metadata language');
+      }
+      // A non-secret provider setting. Both audio clients retain their normal
+      // session/region behavior, and account cookies remain in their own store.
+      store.set(METADATA_LANGUAGE_KEY, preference);
+      return preference;
     },
 
     async search_songs(params) {

@@ -82,9 +82,8 @@ const fakeYoutube = (configure: (client: any) => void = () => {}) => {
 };
 
 // `web` is a web sign-in a run before stored, of an account without Premium.
-const setup = ({ web = false, safeStorage = cipher(), configure, sessionLimitMs, language }: {
-    web?: boolean; safeStorage?: Record<string, unknown>; configure?: (client: any) => void; sessionLimitMs?: number; language?: () => string } = {}) => {
-    const store = createStore();
+const setup = ({ web = false, safeStorage = cipher(), configure, sessionLimitMs, language, store = createStore() }: {
+    web?: boolean; safeStorage?: Record<string, unknown>; configure?: (client: any) => void; sessionLimitMs?: number; language?: () => string; store?: ReturnType<typeof createStore> } = {}) => {
     let time = 1_700_000_000_000;
     if (web) createYtmWebSessionRepository({ store, safeStorage, now: () => time, log: vi.fn() }).set({ cookie: COOKIE, userAgent: AGENT, user: storedUser });
     const yt = fakeYoutube(configure);
@@ -675,6 +674,43 @@ describe('YouTube Music desktop bridge', () => {
         appLanguage = 'zh-CN';
         await ask();
         expect(built().slice(5)).toEqual(['guest zh-CN', 'web zh-CN']);
+    });
+
+    it('prefers Japanese metadata without changing the UI locale or playback client', async () => {
+        let appLanguage = 'en';
+        const { bridge, yt, store } = setup({ web: true, language: () => appLanguage, configure: client => {
+            client.music.search.mockResolvedValue({ contents: [] });
+            client.getBasicInfo.mockResolvedValue(playable([addressed(251, 160_000)]));
+        } });
+        const built = () => yt.create.mock.calls.map(([options]: any[]) => [
+            options.cookie ? 'web' : options.retrieve_player ? 'player' : 'guest',
+            options.lang, options.location,
+        ]);
+        const ask = async () => {
+            for (const [operation, params] of [['search_songs', { query: 'x' }], ['user_playlists', {}], ['audio', { id: VIDEO }]] as const) {
+                expect(await bridge.request(operation, params)).toMatchObject({ ok: true });
+            }
+        };
+        await ask();
+        expect(built()).toEqual([['guest', 'en', undefined], ['web', 'en', undefined], ['player', undefined, undefined]]);
+
+        expect(await bridge.request('set_metadata_language', { language: 'ja' })).toEqual({ ok: true, data: 'ja' });
+        await ask();
+        expect(built().slice(3)).toEqual([['guest', 'ja', 'JP'], ['web', 'ja', undefined]]);
+        appLanguage = 'in';
+        await ask();
+        expect(built()).toHaveLength(5);
+
+        const restarted = setup({ store, language: () => appLanguage, configure: client => {
+            client.music.search.mockResolvedValue({ contents: [] });
+        } });
+        expect(await restarted.bridge.request('search_songs', { query: 'x' })).toMatchObject({ ok: true });
+        expect(restarted.yt.create.mock.calls[0][0]).toMatchObject({ lang: 'ja', location: 'JP' });
+
+        expect(await bridge.request('set_metadata_language', { language: 'arbitrary' })).toMatchObject({ ok: false, error: { code: 'invalid-response' } });
+        expect(await bridge.request('set_metadata_language', { language: 'auto' })).toMatchObject({ ok: true });
+        await ask();
+        expect(built().slice(5)).toEqual([['guest', 'id', undefined], ['web', 'id', undefined]]);
     });
 
     it('rebuilds a session that has aged past its player script', async () => {

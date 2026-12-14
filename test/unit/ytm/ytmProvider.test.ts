@@ -20,6 +20,7 @@ import { clearYtmLibraryCache } from '../../../sources/ytm/client/ytmLibrary';
 import { createYtmPager } from '../../../sources/ytm/client/ytmNormalize';
 import { getPlaybackSongKey } from '@/utils/appPlaybackGuards';
 import i18n from '@/i18n/config';
+import { settingsSectionsRegistry } from '@/mods/folium/registries/settingsSections';
 import { answerYtmRequests, hostYtmCollection, hostYtmSong, hostYtmUser, lazyYtmProvider, ytmRefusal } from '../helpers/ytmSource';
 // @builtin-sources
 
@@ -51,6 +52,38 @@ beforeEach(() => {
 });
 
 describe('YouTube Music normalization', () => {
+    it('shows provider-localized names from the real mod setting without changing a recording identity or app language', async () => {
+        const section = settingsSectionsRegistry.get('ytm:metadata')!.def;
+        expect(section.settings).toMatchObject([{ key: 'language', defaultValue: 'auto' }]);
+        let preferred = 'auto';
+        const appLanguage = i18n.language;
+        request.mockImplementation((operation, params) => {
+            if (operation === 'set_metadata_language') {
+                preferred = String(params.language);
+                return preferred;
+            }
+            return { items: [
+                wireSong('m9SMT5ipbxk', { name: preferred === 'ja' ? 'アイドル' : 'Idol' }),
+                wireSong('cover000001', { name: preferred === 'ja' ? 'アイドル（カバー）' : 'Idol (Cover)' }),
+            ] };
+        });
+        const search = () => ytmProvider.search!.searchSongs('idol', 30, 0);
+        const english = await search();
+        try {
+            section.access.set({ language: 'ja' });
+            const japanese = await search();
+            expect(english.items.map(song => song.name)).toEqual(['Idol', 'Idol (Cover)']);
+            expect(japanese.items.map(song => song.name)).toEqual(['アイドル', 'アイドル（カバー）']);
+            expect(japanese.items.map(getPlaybackSongKey)).toEqual(english.items.map(getPlaybackSongKey));
+            expect(getPlaybackSongKey(japanese.items[0])).not.toEqual(getPlaybackSongKey(japanese.items[1]));
+            expect(i18n.language).toBe(appLanguage);
+        } finally {
+            section.access.reset();
+            await search();
+        }
+        expect(preferred).toBe('auto');
+    });
+
     it('gives a song a stable identity and catalog links only where an id is known', () => {
         const song = normalizeYtmSong(wireSong());
         expect(song).toMatchObject({

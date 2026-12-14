@@ -13,6 +13,7 @@ import { ytmMutations } from './ytmMutations';
 import { resetYtmRecommendations, ytmRecommendations } from './ytmRecommendations';
 import { describeYtmLoginFailure, ytmLoginFailure } from './ytmLoginFailure';
 import { describeYtmFailure } from './ytmFailure';
+import type { YtmMetadataLanguage } from './ytmMetadataLanguage';
 
 // sources/ytm/client/ytmProvider.ts
 // The YouTube Music source (what folium.sources.register takes). Sign-in is made in the person's own browser:
@@ -32,6 +33,7 @@ export interface YtmSourceEnv {
     store: FoliumSourcePageStore | null;
     /** Whether the app runs on macOS: a browser there goes on running after its last window is closed. */
     isMac: boolean;
+    metadataLanguage?(): YtmMetadataLanguage;
 }
 
 // How long the window waits for a sign-in in the browser. The main entry ends a browser still open after
@@ -79,16 +81,15 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
         clearYtmLibraryCache();
         forgetYtmMusicPage();
     };
-    // The main entry asks for pages in the app's language, and one read before the language changed names its
-    // songs in the previous one. A mod is told of no change of language: the mod's own `pageLanguage` text is one
-    // word per language (the host makes the Traditional Chinese one of the Simplified one), and every call into
-    // the source first checks it against the one its pages were read in.
-    let pageLanguage = env.translate('pageLanguage');
+    // Keep cached pages only for the effective provider language. In automatic
+    // mode the host's localized marker changes with the interface language.
+    const currentPageLanguage = () => env.metadataLanguage?.() === 'ja' ? 'preferred:ja' : env.translate('pageLanguage');
+    let pageLanguage = currentPageLanguage();
     const checkLanguage = (): void => {
-        const now = env.translate('pageLanguage');
+        const now = currentPageLanguage();
         if (now === pageLanguage) return;
         pageLanguage = now;
-        console.log('[Ytm] The app\'s language changed: the pages read in the previous one are forgotten');
+        console.log('[Ytm] Metadata language changed: the pages read in the previous one are forgotten');
         forgetPages();
     };
     // A capability whose methods check the language first; getters and plain values stay as they are.

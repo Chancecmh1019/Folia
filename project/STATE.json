@@ -1,5 +1,5 @@
 {
-  "phase": "youtube-music-auth-continuity",
+  "phase": "youtube-music-metadata-language",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
@@ -12,7 +12,8 @@
     "relatedUpstreamTests": "418 mocked KuGou/QQ and playback tests for the preceding change; 190 mocked queue, recovery, lyrics and restore tests plus typecheck for stale lyric request handling",
     "fullSuite": "previous baseline: 18430 passed, 13 failed, 8 skipped, 5 errors; seven failures also reproduced on untouched upstream",
     "requirementsRegister": "project/REQUIREMENTS.md",
-    "ytmSession": "157 mocked tests passed, plus typecheck; live macOS and actual service session lifetime unverified"
+    "ytmSession": "157 mocked tests passed, plus typecheck; live macOS and actual service session lifetime unverified",
+    "ytmMetadata": "Mocked renderer/bridge validation covers opt-in Japanese, restart, in-flight requests, unchanged recording identity and distinct cover; live verification pending"
   },
   "release": {
     "tag": "v0.8.4-web.preview.1",
@@ -22,6 +23,6 @@
     "ci": "https://github.com/Chancecmh1019/Folia/actions/runs/49273314828",
     "artifactSha256": "a3698b54302b19fcfbb2b410f00f7b7fd2849c848e1fbbfaa3f38794394a78e6"
   },
-  "next": "Prioritize YouTube Music session continuity and authorized macOS verification. Preserve Windows validation lane without expanding it. Then triage evidence for Japanese metadata and lyrics, high-confidence word sync, private uploads, and account-sourced Mix; reassess broader requirements after each milestone.",
+  "next": "Verify the optional Japanese metadata setting under CI and a permitted client. Then add recording-aware title/artist aliases for lyric matching without weakening thresholds. macOS live session continuity remains unverified.",
   "lastVerifiedCodeCommit": "19c679cd2e3336b49c1f4bab016137fe3a524d18"
 }
