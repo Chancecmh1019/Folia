@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeBuildCommit, parseGitHubRepo, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride } from '../../dev/build/buildIdentity.mjs';
+import { normalizeBuildCommit, parseGitHubRepo, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride, shouldLookupCommitName } from '../../dev/build/buildIdentity.mjs';
 
 // test/unit/buildIdentity.test.ts
 
@@ -90,5 +90,20 @@ describe('resolveDevBuildKindOverride', () => {
         expect(resolveDevBuildKindOverride('build', { FOLIA_DEV_BUILD_KIND: 'official' })).toBeNull();
         expect(resolveDevBuildKindOverride('serve', { FOLIA_DEV_BUILD_KIND: 'trusted' })).toBeNull();
         expect(resolveDevBuildKindOverride('serve', {})).toBeNull();
+    });
+});
+
+describe('shouldLookupCommitName', () => {
+    it('does not disclose the commit nickname lookup by default or when explicitly off', () => {
+        expect(shouldLookupCommitName({}, 'abcdef1')).toBe(false);
+        expect(shouldLookupCommitName({ FOLIA_COMMIT_NAME_LOOKUP: 'off' }, 'abcdef1')).toBe(false);
+        expect(shouldLookupCommitName({ REQUIRE_COMMIT_NAME: 'true' }, 'abcdef1')).toBe(false);
+    });
+
+    it('accepts a real hexadecimal commit only with explicit opt-in', () => {
+        const env = { FOLIA_COMMIT_NAME_LOOKUP: 'on' };
+        expect(shouldLookupCommitName(env, 'abcdef1')).toBe(true);
+        expect(shouldLookupCommitName(env, '0000000')).toBe(false);
+        expect(shouldLookupCommitName(env, 'abcdef1?extra')).toBe(false);
     });
 });

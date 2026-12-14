@@ -7,7 +7,7 @@ import { traditionalLocalePlugin } from './dev/i18n/traditionalLocalePlugin.mjs'
 import { webSourcePlugin } from './dev/sources/webSourcePlugin.mjs';
 import { icuFoliaDataPlugin } from './dev/icuFolia/icuFoliaDataPlugin.mjs';
 import { nebbiaStrokesPlugin } from './dev/nebbia/nebbiaStrokesPlugin.mjs';
-import { normalizeBuildCommit, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride } from './dev/build/buildIdentity.mjs';
+import { normalizeBuildCommit, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride, shouldLookupCommitName } from './dev/build/buildIdentity.mjs';
 import { lyricFallbackPlatformsPlugin, lyricFallbackStampPlugin, resolveLyricFallbackPlatforms } from './dev/build/lyricFallbackPlatforms.mjs';
 import { devLyricProxyPlugin } from './dev/lyricRelay/devLyricProxyPlugin.mjs';
 import { LYRIC_FALLBACK_PLATFORMS } from './shared/lyricRelay.mjs';
@@ -53,12 +53,13 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
 
   let commitSuffix = '';
   const canResolveCommitName = /^[0-9a-f]{7,40}$/i.test(commitHash) && !/^0+$/.test(commitHash);
-  if (canResolveCommitName && process.env.FOLIA_COMMIT_NAME_LOOKUP !== 'off') {
+  if (shouldLookupCommitName(process.env, commitHash)) {
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 2000);
       const res = await fetch(`https://namoe.izuna.top/api/namoe?hash=${commitHash}`, {
-        signal: controller.signal
+        signal: controller.signal,
+        redirect: 'error',
       });
       clearTimeout(timeout);
 

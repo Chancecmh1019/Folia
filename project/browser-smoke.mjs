@@ -8,7 +8,7 @@ const browser = await chromium.launch({
 });
 try {
   for (const [width, height, touch] of [[320, 640, true], [390, 844, true], [834, 1194, true], [1440, 900, false]]) {
-    const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch });
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, serviceWorkers: 'block' });
     // Local product test only: no requests to music accounts, providers or external fonts.
     await context.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin
       ? route.continue() : route.abort());

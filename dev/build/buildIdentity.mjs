@@ -51,6 +51,11 @@ export function normalizeBuildCommit(commitHash) {
   return COMMIT_PATTERN.test(value) ? value.toLowerCase() : 'dev';
 }
 
+// Commit nicknames are optional. Do not disclose build metadata in default build or preview.
+export function shouldLookupCommitName(env, hash) {
+  return env.FOLIA_COMMIT_NAME_LOOKUP === 'on' && COMMIT_PATTERN.test(hash) && !/^0+$/.test(hash);
+}
+
 // 构建类别：
 // - self-hosted：文档里给出的自部署方式——Docker 镜像（gateway.Dockerfile 设了 APP_RELEASE_CHANNEL=docker，
 //   官方 CI 推的镜像也算，因为服务是用户自己托管的）、Vercel、Cloudflare（Pages / Workers Builds）；
