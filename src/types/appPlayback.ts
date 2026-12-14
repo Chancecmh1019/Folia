@@ -10,6 +10,7 @@ import type {
     StageSource,
     StageStatus,
 } from '../types';
+import type { PersonalFmSelection } from './personalFm';
 import type { MediaId } from './onlineMusic';
 
 // Shared playback-specific types extracted from App.tsx.
@@ -143,8 +144,8 @@ export type WindowPlaybackHandoff = {
     activePlaybackContext: 'main' | 'stage';
     mainPlayback: PlaybackSnapshot | null;
     activePlayback: PlaybackSnapshot | null;
-    /** Provider id → the extra radio on air in it, while FM plays: which radio the queue came from. Its mode choice is not carried. */
-    fmStations?: Record<string, string>;
+    /** The station on air for the playback snapshot. Older handoffs contain only its id. */
+    fmStations?: Record<string, string | { id: string; selection: PersonalFmSelection }>;
     stage: WindowPlaybackHandoffStageState;
     nowPlaying: WindowPlaybackHandoffNowPlayingState;
     ui: WindowPlaybackHandoffUiState;

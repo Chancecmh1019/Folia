@@ -110,7 +110,7 @@ Folium 2 起一个平台就是一个**音源模组**：仓库里的放在 `sourc
 - `getPersonalFm(options)` 的 `PersonalFmRequestOptions.station` 带着当前电台；不带就是私人 FM。点电台卡片、在电台里切模式、电台的续歌补批会带；首页 feed、集合页读私人 FM 时不带。
 - 正在播的电台和它的模式选择只放内存（`usePersonalFmModeStore` 的 `stations`），不写存储：换电台、FM 结束、重开都回到电台卡片带的默认。私人 FM 原有的本机记忆（`folia.personalFm.selection`、`folia.personalFm.providerSelections`）不变。
 - 点电台卡片、拿到歌之后才算该电台开播；点私人 FM 卡片（或它的场景卡）拿到歌就让电台下线。FM 没开时电台状态不起作用。
-- 换窗口时（重建主窗口、桌布模式重启）交接资料带着“队列来自哪个电台”（`WindowPlaybackHandoff.fmStations`），模式选择不带，新窗口从默认模式补批。普通关闭再打开不还原 FM，所以不涉及。
+- 换窗口时（重建主窗口、桌布模式重启）交接资料带着“队列来自哪个电台”（`WindowPlaybackHandoff.fmStations`），也带正播放队列已经生效的模式。新窗口只恢复该队列所属的平台；若新目录没有这个场景，再回到默认模式。旧格式只含电台 ID 时按默认处理。普通关闭再打开仍不还原 FM。
 - Bravais 首页直达入口为电台卡片多一种 `fm-station`（图标 `RadioTower`），入口显示卡片自己的名字（`libraryBravaisHome.special.fm-station` 只在卡片没名字时用）；同一个来源里每种只列第一张，平台有多个电台时只有第一个有直达入口。
 
 

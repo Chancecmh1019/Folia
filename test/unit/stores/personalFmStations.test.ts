@@ -114,7 +114,7 @@ describe('what stays stored', () => {
 });
 
 describe('window handoff', () => {
-    it('carries which radio is on air, not the mode chosen in it', () => {
+    it('keeps the accepted radio and its scene when a replacement window has no catalog yet', () => {
         const store = usePersonalFmModeStore.getState();
         expect(captureActiveStations('p')).toBeUndefined();
         store.setStationCatalog('p', 'radio', stationCatalog);
@@ -123,17 +123,34 @@ describe('window handoff', () => {
         store.startStation('q', 'stale', DEFAULT_PERSONAL_FM_SELECTION);
         expect(captureActiveStations(null)).toBeUndefined();
         const carried = JSON.parse(JSON.stringify(captureActiveStations('p')));
-        expect(carried).toEqual({ p: 'radio' });
 
         // The new window starts with an empty memory.
         usePersonalFmModeStore.setState({ stations: {}, stationCatalogs: {} });
-        restoreActiveStations(carried);
-        expect(selectActiveStation(usePersonalFmModeStore.getState(), 'p')).toEqual({ id: 'radio', selection: DEFAULT_PERSONAL_FM_SELECTION });
+        restoreActiveStations(carried, 'p');
+        expect(selectActiveStation(usePersonalFmModeStore.getState(), 'p')).toEqual({ id: 'radio', selection: scene7 });
+        expect(getStationRequestOptions('p')).toEqual({ station: 'radio', mode: 'SCENE_RCMD', submode: '7' });
+        expect(selectActiveStation(usePersonalFmModeStore.getState(), 'q')).toBeNull();
+        expect(localStorage.length).toBe(0);
+        usePersonalFmModeStore.getState().setStationCatalog('p', 'radio', { ...stationCatalog, scenes: [stationCatalog.scenes[1]] });
         expect(getStationRequestOptions('p')).toEqual({ station: 'radio', mode: 'DEFAULT', submode: null });
     });
 
+    it('keeps the legacy station at its default, without restoring another provider', () => {
+        restoreActiveStations({ p: 'radio', q: 'unrelated' }, 'p');
+        expect(getStationRequestOptions('p')).toEqual({ station: 'radio', mode: 'DEFAULT', submode: null });
+        expect(getStationRequestOptions('q')).toBeUndefined();
+    });
+
+    it.each([{ mode: 'UNKNOWN', scene: '7' }, { mode: 'SCENE_RCMD', scene: null }])(
+        'falls back to default for invalid scene data %j',
+        selection => {
+            restoreActiveStations({ p: { id: 'radio', selection } }, 'p');
+            expect(getStationRequestOptions('p')).toEqual({ station: 'radio', mode: 'DEFAULT', submode: null });
+        },
+    );
+
     it.each([undefined, null, [], 'radio', { p: 3 }, { p: '' }])('restores nothing from %j', (stations) => {
-        restoreActiveStations(stations);
+        restoreActiveStations(stations, 'p');
         expect(usePersonalFmModeStore.getState().stations).toEqual({});
     });
 });

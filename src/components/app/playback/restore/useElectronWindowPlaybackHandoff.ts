@@ -331,7 +331,7 @@ export function useElectronWindowPlaybackHandoff({
         if (!queueRewritten) {
             setPlayQueue(restoredQueue);
             setIsFmMode(snapshot.isFmMode);
-            if (snapshot.isFmMode) restoreActiveStations(fmStations);
+            if (snapshot.isFmMode) restoreActiveStations(fmStations, getOnlineProviderIdForSong(snapshot.currentSong));
         } else {
             // Saved again now that a song is current, as the session restore does: the replacement's own save
             // found none, so it kept nothing, and the source's restore saves only on some of its paths.
@@ -454,6 +454,13 @@ export function useElectronWindowPlaybackHandoff({
             return false;
         }
 
+        if (handoff.activePlaybackContext === 'stage') {
+            // Only the old unclaimed mpv track is released. If the listener chose a song while
+            // reading the handoff or while mpv answered, the old Stage must not drop that new play.
+            await releaseTrackLeftInMpv();
+            if (askedSongKeyRef.current !== null) return true;
+        }
+
         setIsPlayerChromeHidden(handoff.ui.playerChromeHidden);
         setShowTransparentWindowBorder(handoff.ui.mainWindowBorderVisible);
         if (handoff.ui.currentView === 'player') {
@@ -462,10 +469,9 @@ export function useElectronWindowPlaybackHandoff({
 
         if (handoff.activePlaybackContext === 'stage') {
             mainPlaybackSnapshotRef.current = handoff.mainPlayback;
-            if (handoff.mainPlayback?.isFmMode) restoreActiveStations(handoff.fmStations);
-            // The Stage plays on the Web engine, and the main song waits in the snapshot until it ends:
-            // a track the old window left playing in mpv is stopped before the Stage sounds.
-            await releaseTrackLeftInMpv();
+            if (handoff.mainPlayback?.isFmMode && handoff.mainPlayback.currentSong) {
+                restoreActiveStations(handoff.fmStations, getOnlineProviderIdForSong(handoff.mainPlayback.currentSong));
+            }
             await restoreStagePlaybackHandoff(handoff);
             return true;
         }

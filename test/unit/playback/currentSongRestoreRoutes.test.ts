@@ -594,7 +594,7 @@ describe('the handoff to a rebuilt window and the current song', () => {
         nowPlaying: { track: null, lyricPayload: null, paused: true, progressMs: 0, progressQuality: 'coarse', displayTimeSec: 0 },
         ui: { currentView: 'home', playerChromeHidden: false, mainWindowBorderVisible: false, transparentModeEnabled: false },
     } as unknown as WindowPlaybackHandoff);
-    const restoreFrom = async (snapshot: PlaybackSnapshot | null, askedMeanwhile: SongResult | null = null, duringTheRead?: () => void) => {
+    const restoreFrom = async (snapshot: PlaybackSnapshot | null, askedMeanwhile: SongResult | null = null, duringTheRead?: () => void, fmStations?: WindowPlaybackHandoff['fmStations']) => {
         const { refs, watch, setLyrics } = watchWithRefs();
         const persistLastPlaybackCache = vi.fn(async (_song: SongResult | null, _queue: SongResult[]) => undefined);
         askForSong(null);
@@ -604,7 +604,7 @@ describe('the handoff to a rebuilt window and the current song', () => {
             // made before this wait would not see it.
             if (askedMeanwhile) askForSong(askedMeanwhile);
             duringTheRead?.();
-            return handoffOf(snapshot);
+            return { ...handoffOf(snapshot), fmStations };
         } } });
         useElectronWindowPlaybackHandoff({
             isElectronWindow: true,
@@ -657,6 +657,26 @@ describe('the handoff to a rebuilt window and the current song', () => {
             'lyrics=null | song=X key=online:bodian:x1',
         ]);
         expect(refs.currentSongRef.current).toBe('online:bodian:x1');
+    });
+
+    it('resumes the same station, queue and time after rebuilding the window', async () => {
+        const { getStationRequestOptions, usePersonalFmModeStore } = await import('@/stores/usePersonalFmModeStore');
+        const before = usePersonalFmModeStore.getState();
+        try {
+            const snapshot = { ...snapshotOf(onlineSong), isFmMode: true, currentTime: 37.25 };
+            const { refs } = await restoreFrom(snapshot, null, undefined, {
+                bodian: { id: 'radio-a', selection: { mode: 'SCENE_RCMD', scene: '7' } },
+                unrelated: 'radio-b',
+            });
+            expect(refs.currentSongRef.current).toBe('online:bodian:x1');
+            expect(refs.pendingResumeTimeRef.current).toBe(37.25);
+            expect(usePlaybackStore.getState().playQueue.map(song => song.id)).toEqual(['x1', 'y1']);
+            expect(usePlaybackStore.getState().playerState).toBe(PlayerState.PAUSED);
+            expect(getStationRequestOptions('bodian')).toEqual({ station: 'radio-a', mode: 'SCENE_RCMD', submode: '7' });
+            expect(getStationRequestOptions('unrelated')).toBeUndefined();
+        } finally {
+            usePersonalFmModeStore.setState({ stations: before.stations, fmRuns: before.fmRuns });
+        }
     });
 
     it('restores nothing over a song that was asked for in the new window meanwhile', async () => {
@@ -1726,7 +1746,7 @@ describe('a new window with nothing to restore stops what an earlier window left
             } as never);
             effectNaming('consumeWindowPlaybackHandoff()')();
             await settle();
-            return { releasedBeforeStage: releasedBeforeStage as string[] | null };
+            return { releasedBeforeStage: () => releasedBeforeStage as string[] | null };
         };
 
         it('no song handed over', async () => {
@@ -1759,8 +1779,26 @@ describe('a new window with nothing to restore stops what an earlier window left
 
         it('the old window was on the Stage: stopped before the Stage plays', async () => {
             const { releasedBeforeStage } = await restoreHandoff(handoffOf(snapshotOf(localSong), 'stage'));
-            expect(releasedBeforeStage).toEqual(['nothing to restore']);
+            expect(releasedBeforeStage()).toEqual(['nothing to restore']);
             expect(env.released).toEqual(['nothing to restore']);
+        });
+
+        it('does not replay an old Stage after the listener picked a new song while reading the handoff', async () => {
+            const { releasedBeforeStage } = await restoreHandoff(handoffOf(snapshotOf(stageSong), 'stage'), otherSong);
+            expect(releasedBeforeStage()).toBeNull();
+            expect(env.released).toEqual(['nothing to restore']);
+        });
+
+        it('does not replay an old Stage after a new play begins during mpv cleanup', async () => {
+            let answer!: () => void;
+            const result = await restoreHandoff(handoffOf(snapshotOf(stageSong), 'stage'), null, () => (
+                new Promise<null>(resolve => { answer = () => resolve(null); })
+            ));
+            expect(result.releasedBeforeStage()).toBeNull();
+            askForSong(otherSong);
+            answer();
+            await settle();
+            expect(result.releasedBeforeStage()).toBeNull();
         });
 
         it('the handed-over song is a Stage song', async () => {

@@ -1,5 +1,5 @@
 {
-  "phase": "fm-accepted-scene",
+  "phase": "desktop-fm-handoff",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
@@ -21,7 +21,8 @@
     "ytmAllUploads": "Authenticated cloud view and owner-scoped pagination verified with fixtures, including stale cards after account change. Distribution and Web CI 49318556476 passed on 49889af47.",
     "ytmAccountMix": "Reproduced a guest queue replacing an account feed Mix; 395 mocked YouTube Music tests and typecheck passed for the account-only route and session-scoped cache. Live cross-account queue comparisons are pending. Distribution and Web CI 49319732180 passed on d88635e8e.",
     "windowsScopedQualification": "Actual installed Windows x64 local-only player, generated WAV/LRC import, playback/seek/lyric/pause and uninstall with synthetic upstream profile preservation passed CI 49304328567 on eb0afd57d; integrated revision pending. Integrated de079a53 passed scoped Windows CI 49322525727 and Distribution/Web CI 49322554854.",
-    "fmAcceptedScene": "Two deterministic failures before the change. All 190 local queue, restore and FM tests passed afterward, plus type checking. Hosted CI and live mode-capable providers are unverified."
+    "fmAcceptedScene": "Two deterministic failures before the change. All 190 local queue, restore and FM tests passed afterward, plus type checking. Hosted CI and live mode-capable providers are unverified. Distribution/Web CI 49338913152 passed on 68330354b.",
+    "desktopFmHandoff": "Three deterministic failures reproduced: lost station scene and two late Stage overrides. 213 local playback and Electron handoff tests passed, with a simulated resumed station, queue, paused state and position at 37.25 seconds. Type checking passed. Native Electron and live provider operation are not included."
   },
   "release": {
     "tag": "v0.8.4-web.preview.1",
@@ -31,6 +32,6 @@
     "ci": "https://github.com/Chancecmh1019/Folia/actions/runs/49273314828",
     "artifactSha256": "a3698b54302b19fcfbb2b410f00f7b7fd2849c848e1fbbfaa3f38794394a78e6"
   },
-  "next": "Check Distribution CI on the scene candidate. Reassess the broader restore/Stage and accepted-versus-pending mode paths from upstream PR #1199; do not label the full PR addressed.",
-  "lastVerifiedCodeCommit": "de079a53d557cbe8b913af35fa3eb407aa3aeffa"
+  "next": "Verify the desktop handoff candidate CI. Evaluate an integrated playable web release candidate, retaining separate native qualification and full application/provider gates.",
+  "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c"
 }

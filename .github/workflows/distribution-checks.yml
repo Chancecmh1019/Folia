@@ -38,7 +38,7 @@ jobs:
       - name: Check YouTube Music session and metadata settings with fixtures
         run: npm run test:unit -- test/unit/ytm/ytmWebSignIn.test.ts test/unit/ytm/ytmUltra.test.ts test/unit/ytm/ytmWebWrites.test.ts test/unit/ytm/ytmApiBridge.test.ts test/unit/ytm/ytmMetadataLanguage.test.ts test/unit/ytm/ytmPrivateUpload.test.ts test/unit/ytm/ytmProvider.test.ts test/unit/lyrics/autoMatchBestLyric.test.ts test/unit/onlinePlayback.test.ts test/unit/prefetchService.test.ts test/unit/services/localMusicLyricsMatch.test.ts test/unit/playback/navidromeLyricMatch.test.ts
       - name: Verify Personal FM scene and queue ownership
-        run: npm run test:unit -- test/unit/library/app/libraryHomePort.test.ts test/unit/playback/personalFmLookahead.test.ts test/unit/playback/queueReplaceRaces.test.ts test/unit/stores/personalFmStations.test.ts test/unit/playback/currentSongRestoreRoutes.test.ts --maxWorkers=2 --hookTimeout=20000
+        run: npm run test:unit -- test/unit/library/app/libraryHomePort.test.ts test/unit/playback/personalFmLookahead.test.ts test/unit/playback/queueReplaceRaces.test.ts test/unit/stores/personalFmStations.test.ts test/unit/playback/currentSongRestoreRoutes.test.ts test/unit/electron/windowPlaybackHandoff.test.ts test/unit/electron/windowRebuildHandoff.test.ts --maxWorkers=2 --hookTimeout=20000
       - name: Build the web application
         run: npm run build
         env:
