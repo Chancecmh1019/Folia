@@ -1119,9 +1119,11 @@ export function usePlaybackQueueController({
             setAudioSrc(audioResult.audioSrc);
         }
 
+        // A replay of the same song has the same key but owns a new lyric load.
+        const isCurrentLyricLoad = () => askedSongKeyRef.current === songKey && startOfAskedSong() === askedStart;
         try {
             await loadOnlineSongLyrics(song, prefetched, userId, {
-                isCurrent: () => askedSongKeyRef.current === songKey,
+                isCurrent: isCurrentLyricLoad,
                 onLyrics: resolvedLyrics => setLyrics(resolvedLyrics),
                 onPureMusicChange: isPureMusic => {
                     setCurrentSong(prev => {
@@ -1146,24 +1148,31 @@ export function usePlaybackQueueController({
                     completeStatusLoading(loadingMessage, t('status.loadingComplete'));
                 },
             });
-            if (askedSongKeyRef.current !== songKey || startOfAskedSong() !== askedStart) cancelStatusLoading(loadingMessage);
+            if (!isCurrentLyricLoad()) {
+                cancelStatusLoading(loadingMessage);
+                return;
+            }
             // The load has ended; a song still asked for that it left without lyrics may get some from a mod
             // (not an item of a kind with no lyrics, plan §4.4).
-            if (askedSongKeyRef.current === songKey && itemTraits(song).lyrics !== 'none') supplyLyricsAfterEmptyLoad();
+            if (itemTraits(song).lyrics !== 'none') supplyLyricsAfterEmptyLoad();
         } catch (error) {
+            if (!isCurrentLyricLoad()) {
+                cancelStatusLoading(loadingMessage);
+                return;
+            }
             console.warn('[App] Lyric fetch failed', error);
             failStatusLoading(loadingMessage, t('status.bestLyricsMatchFailed'));
             setLyrics(null);
             setIsLyricsLoading(false);
-            if (askedSongKeyRef.current === songKey) supplyLyricsAfterEmptyLoad();
+            supplyLyricsAfterEmptyLoad();
         }
 
         try {
             await restoreCachedThemeForSong(song);
-            if (askedSongKeyRef.current !== songKey) return;
         } catch (error) {
             console.warn('Theme load error', error);
         }
+        if (!isCurrentLyricLoad()) return;
 
         // Asked again after the waits above: after a whole-queue write during them, the songs fetched ahead
         // are those around this one in the new queue.

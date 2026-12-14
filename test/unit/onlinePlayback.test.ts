@@ -426,6 +426,30 @@ describe('online QQ lyric candidate plumbing', () => {
         expect(onDone).toHaveBeenCalled();
     });
 
+    it('does not save a lyric override returned by a superseded automatic search', async () => {
+        const lyrics = { lines: [{ startTime: 0, endTime: 1, fullText: 'line', words: [] }], isWordByWord: false };
+        lyricsMock.mockResolvedValue({ lyrics: null, isPureMusic: false });
+        let current = true;
+        let finish: (result: unknown) => void = () => {};
+        autoMatchMock.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+        const onLyrics = vi.fn();
+        const onStateChange = vi.fn();
+        const pending = loadOnlineSongLyrics(song, null, null, {
+            isCurrent: () => current,
+            onLyrics,
+            onStateChange,
+            onDone: vi.fn(),
+        });
+        await vi.waitFor(() => expect(autoMatchMock).toHaveBeenCalledOnce());
+        onStateChange.mockClear();
+        current = false;
+        finish({ lyrics, source: 'qq', id: 'other' });
+        await pending;
+        expect(saveLyricsStateMock).not.toHaveBeenCalled();
+        expect(onStateChange).not.toHaveBeenCalled();
+        expect(onLyrics).not.toHaveBeenCalled();
+    });
+
     it('passes the already-loaded QQ song and lyrics to auto-match as its provider candidate', async () => {
         const qqSong: SongResult = {
             ...song,

@@ -349,6 +349,7 @@ export async function loadOnlineSongLyrics(
                     }
                     : undefined
             });
+            if (!isCurrent()) return;
             if (bestMatch && 'lyrics' in bestMatch && bestMatch.source !== ownProviderId) {
                 const overrideState: OnlineLyricsState = {
                     lyricsSource: 'online',
@@ -359,6 +360,7 @@ export async function loadOnlineSongLyrics(
                     matchedLyricsProviderPlatform: bestMatch.matchedLyricsProviderPlatform,
                 };
                 await saveOnlineLyricsState(song, overrideState);
+                if (!isCurrent()) return;
                 resolvedLyrics = bestMatch.lyrics;
                 finalState = overrideState;
                 onStateChange?.(overrideState);
@@ -369,6 +371,7 @@ export async function loadOnlineSongLyrics(
                 // landed here and had its perfectly good lyrics thrown away as instrumental.
                 const pureMusic = markOnlineLyricsPureMusic(onlineLyricsState);
                 await saveOnlineLyricsState(song, pureMusic);
+                if (!isCurrent()) return;
                 resolvedLyrics = null;
                 finalState = pureMusic;
                 onStateChange?.(pureMusic);

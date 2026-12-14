@@ -75,7 +75,7 @@ const { useEffect } = await import('react');
 const { usePlaybackQueueController } = await import('@/components/app/playback/start/usePlaybackQueueController');
 const { usePlaybackStore } = await import('@/stores/usePlaybackStore');
 const { useStatusMessageStore, dropWaitingStatusLoaders } = await import('@/stores/useStatusMessageStore');
-const { loadOnlineSongAudioSource } = await import('@/services/onlinePlayback');
+const { loadOnlineSongAudioSource, loadOnlineSongLyrics } = await import('@/services/onlinePlayback');
 const { isSongUnavailable } = await import('@/services/onlineMusic/songAvailability');
 const { omni } = await import('@/services/onlineMusic/omni');
 const { loadOnlineLyricsState } = await import('@/utils/onlineLyricsState');
@@ -123,6 +123,7 @@ beforeEach(() => {
     hookRefs.list.length = 0;
     hookStates.list.length = 0;
     loader.mockReset();
+    vi.mocked(loadOnlineSongLyrics).mockReset().mockResolvedValue(undefined);
     vi.mocked(isSongUnavailable).mockReset().mockImplementation(() => false);
     getSongReplacement.mockReset().mockImplementation(async () => null);
     vi.mocked(loadOnlineLyricsState).mockReset().mockImplementation(async () => null);
@@ -562,6 +563,36 @@ describe('skip unplayable songs setting', () => {
 });
 
 describe('stale requests', () => {
+    it.each(['different song', 'same song again'])('does not clear lyrics when an older load rejects after playing a %s', async next => {
+        const pending = deferred<void>();
+        const lyricLoader = vi.mocked(loadOnlineSongLyrics);
+        lyricLoader.mockReturnValueOnce(pending.promise);
+        loader.mockResolvedValue({ kind: 'ok', audioSrc: 'https://cdn.example/audio.mp3' });
+        const queue = controller();
+        const older = queue.playSong(songs[1], songs);
+        await vi.waitFor(() => expect(lyricLoader).toHaveBeenCalledOnce());
+        const olderCallbacks = lyricLoader.mock.calls[0][3];
+        await queue.playSong(next === 'same song again' ? songs[1] : songs[2], songs);
+        expect(lyricLoader).toHaveBeenCalledTimes(2);
+
+        queue.setLyrics.mockClear();
+        pending.reject(new TypeError('old lyric transport failed'));
+        await older;
+        expect(queue.setLyrics).not.toHaveBeenCalled();
+        expect(olderCallbacks.isCurrent()).toBe(false);
+    });
+
+    it('still handles a lyric failure for the currently playing request', async () => {
+        loader.mockResolvedValue({ kind: 'ok', audioSrc: 'https://cdn.example/audio.mp3' });
+        const error = new TypeError('current lyric transport failed');
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        vi.mocked(loadOnlineSongLyrics).mockRejectedValueOnce(error);
+        const queue = controller();
+        await queue.playSong(songs[1], songs);
+        expect(queue.setLyrics).toHaveBeenLastCalledWith(null);
+        expect(warn).toHaveBeenCalledWith('[App] Lyric fetch failed', error);
+    });
+
     it('drops a superseded failure so the newer request keeps its message', async () => {
         const first = deferred<LoaderResult>();
         loader.mockReturnValueOnce(first.promise).mockResolvedValueOnce(unavailable('no-audio'));
