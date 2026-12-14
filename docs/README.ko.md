@@ -1,13 +1,13 @@
 # Folia 문서
 
-[臺灣繁體中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **한국어**
+[繁體中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **한국어**
 
-이 색인은 독립 배포판 [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia)에 적용됩니다. 대만 번체 중국어를 기준으로 영어, 일본어, 한국어 문서는 원문과 같은 디렉터리에 `.en.md`, `.ja.md`, `.ko.md`로 둡니다. 기존 링크가 유지되도록 대만 번체 중국어 릴리스 정책의 경로는 `release-policy.zh-TW.md`로 유지합니다.
+이 색인은 독립 배포판 [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia)에 적용됩니다. 번체 중국어를 기준으로 영어, 일본어, 한국어 문서는 원문과 같은 디렉터리에 `.en.md`, `.ja.md`, `.ko.md`로 둡니다. 기존 링크가 유지되도록 번체 중국어 릴리스 정책의 경로는 `release-policy.zh-TW.md`로 유지합니다.
 
 | 주제 | 문서 |
 | --- | --- |
 | 시작하기 | [프로젝트 소개 및 공개 버전](../README.ko.md), [시작 안내](../public/guide/ko.html) |
-| 음악과 가사 | [로컬 라이브러리](local-library-management.ko.md), [재생목록 형식](folia-playlist-file.md), [가사 API](lyric-api.md) |
+| 음악과 가사 | [로컬 라이브러리](local-library-management.ko.md), [재생목록 형식](folia-playlist-file.ko.md), [가사 API](lyric-api.md) · [음악 메모 백업](song-notes-file.ko.md) |
 | 개발과 테스트 | [기여 안내](../CONTRIBUTING.ko.md), [아키텍처](technical.ko.md), [Folium 시작하기](folium/quickstart.ko.md) |
 | 릴리스와 설치 | [릴리스 정책](release-policy.ko.md), [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases), [macOS 보안 경고](desktop/macos-app-damaged.ko.md) |
 | 유지 관리와 라이선스 | [번역 현황](../project/DOCUMENTATION_COVERAGE.json), [기여자](../CONTRIBUTORS.md), [라이선스](../LICENSE) |

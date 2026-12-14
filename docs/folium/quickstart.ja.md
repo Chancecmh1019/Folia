@@ -1,6 +1,6 @@
 # 最初の Folium モジュールを作る
 
-[臺灣繁體中文](quickstart.md) · [English](quickstart.en.md) · **日本語** · [한국어](quickstart.ko.md)
+[繁體中文](quickstart.md) · [English](quickstart.en.md) · **日本語** · [한국어](quickstart.ko.md)
 
 この例では、ソースコードを取得した作業ディレクトリに、開発とテスト用の歌詞アニメーションモジュールを作成します。ウェブプレビューのアーカイブに開発ツールは含まれず、このデスクトップ開発手順は実行できません。
 

@@ -41,6 +41,8 @@ jobs:
         run: npm run test:unit -- test/unit/lyrics/qqLyricProvider.test.ts test/unit/onlineMusic/qqProvider.test.ts test/unit/services/lyricProxyRelays.test.ts
       - name: Verify localized issue-template compatibility
         run: npm run test:unit -- test/unit/triage
+      - name: Verify published backup examples against production parsers
+        run: npm run test:unit -- test/unit/documentationBackupExamples.test.ts
       - name: Build the web application
         run: npm run build
         env:

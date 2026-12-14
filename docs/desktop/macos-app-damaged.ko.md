@@ -1,6 +1,6 @@
 # macOS에서 Folia 실행이 차단되는 경우
 
-[臺灣繁體中文](macos-app-damaged.md) · [English](macos-app-damaged.en.md) · [日本語](macos-app-damaged.ja.md) · **한국어**
+[繁體中文](macos-app-damaged.md) · [English](macos-app-damaged.en.md) · [日本語](macos-app-damaged.ja.md) · **한국어**
 
 [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia)는 검증된 macOS 패키지를 아직 공개하지 않았습니다. 이 독립 배포판의 DMG 또는 ZIP이라고 소개된 파일을 받았다면 [프로젝트의 GitHub Releases](https://github.com/Chancecmh1019/Folia/releases)에서 버전과 파일명을 확인하세요. 일치하는 파일이 없으면 설치하지 마세요.
 

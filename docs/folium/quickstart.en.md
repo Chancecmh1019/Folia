@@ -1,6 +1,6 @@
 # Develop your first Folium mod
 
-[臺灣繁體中文](quickstart.md) · **English** · [日本語](quickstart.ja.md) · [한국어](quickstart.ko.md)
+[繁體中文](quickstart.md) · **English** · [日本語](quickstart.ja.md) · [한국어](quickstart.ko.md)
 
 This example creates a lyric animation mod in a source checkout for development and testing. The Web preview archive does not include the development tools or run this desktop workflow.
 

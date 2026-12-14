@@ -1,6 +1,6 @@
 # Folia development, architecture, and deployment
 
-[臺灣繁體中文](technical.md) · **English** · [日本語](technical.ja.md) · [한국어](technical.ko.md)
+[繁體中文](technical.md) · **English** · [日本語](technical.ja.md) · [한국어](technical.ko.md)
 
 This document applies to the independent [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) distribution. Check [Folia Releases](https://github.com/Chancecmh1019/Folia/releases) for actual assets. The published preview is an archive of the Web frontend; no stable desktop or mobile installer has been published for this distribution. Upstream release channels, AUR packages, deployment buttons, and download links do not apply here.
 

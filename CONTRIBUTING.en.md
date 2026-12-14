@@ -1,6 +1,6 @@
 # Contributing to Folia
 
-[臺灣繁體中文](CONTRIBUTING.md) · **English** · [日本語](CONTRIBUTING.ja.md) · [한국어](CONTRIBUTING.ko.md)
+[繁體中文](CONTRIBUTING.md) · **English** · [日本語](CONTRIBUTING.ja.md) · [한국어](CONTRIBUTING.ko.md)
 
 This guide applies to the independent [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) distribution. Follow the [upstream project's](https://github.com/chthollyphile/folia-major) own rules when contributing there.
 
@@ -29,6 +29,6 @@ Keep the PR to one subject. Explain the problem, reason for the change, test res
 
 ## Documentation and license
 
-Taiwan Traditional Chinese is authoritative for documentation; English, Japanese, and Korean equivalents are maintained. The application has a different language scope. Do not remove its Simplified Chinese resource. See the [documentation index](docs/README.en.md) and [release policy](docs/release-policy.en.md).
+Traditional Chinese is authoritative for documentation; English, Japanese, and Korean equivalents are maintained. The application has a different language scope. Do not remove its Simplified Chinese resource. See the [documentation index](docs/README.en.md) and [release policy](docs/release-policy.en.md).
 
 Submit only material you have the right to contribute under the [repository license](LICENSE). Preserve original authorship, [contributor records](CONTRIBUTORS.md), and required third-party notices.

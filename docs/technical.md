@@ -1,6 +1,6 @@
 # Folia 開發、架構與部署
 
-**臺灣繁體中文** · [English](technical.en.md) · [日本語](technical.ja.md) · [한국어](technical.ko.md)
+**繁體中文** · [English](technical.en.md) · [日本語](technical.ja.md) · [한국어](technical.ko.md)
 
 本文件適用於 [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) 獨立發行版。以 [Folia Releases](https://github.com/Chancecmh1019/Folia/releases) 核對可用產物：目前已發布的是網頁前端預覽封存檔，未提供本發行版的正式桌面或行動安裝檔。上游發行通道、AUR 套件、部署按鈕與下載連結不適用於本發行版。
 
@@ -50,6 +50,6 @@ npm run preview
 | 本機音樂、轉場與音源整合 | `src/services/localMusicService.ts`、`src/services/automix/`、`sources/` |
 | 桌面程序與封裝 | `electron/`、`build/`、`packaging/` |
 
-文書使用四種語言；應用程式的介面語系另行維護，不因文件改用臺灣繁體中文而移除簡體中文。
+文書使用四種語言；應用程式的介面語系另行維護，不因文件改用繁體中文而移除簡體中文。
 
 舊版 [開發說明快照](https://github.com/Chancecmh1019/Folia/blob/360aeedd3720ed716789c8d6c0cdaa201e1e0f86/docs/technical.md)保留上游整合及 Linux 視窗規則的歷史背景。它不是本發行版的現行下載、更新或部署指引。

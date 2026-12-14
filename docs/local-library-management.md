@@ -1,6 +1,6 @@
 # 管理 Folia 本機音樂庫
 
-**臺灣繁體中文** · [English](local-library-management.en.md) · [日本語](local-library-management.ja.md) · [한국어](local-library-management.ko.md)
+**繁體中文** · [English](local-library-management.en.md) · [日本語](local-library-management.ja.md) · [한국어](local-library-management.ko.md)
 
 Folia 的本機音樂庫會建立歌曲索引，供瀏覽、播放、整理和建立播放清單。掃描不會將原始音檔上傳到 Folia 服務。若開啟線上補全，查詢仍可能將曲名等搜尋資料送到設定的音源。瀏覽器能否匯入及播放依環境而異；[公開的網頁預覽](../README.md#下載與發行狀態)不等於已釋出原生安裝檔。
 

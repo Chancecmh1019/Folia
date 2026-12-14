@@ -48,6 +48,9 @@ for (const [file, { language, group }] of reviewed) {
   try { text = read(file); } catch { report(file, 'file not found'); continue; }
   count.reviewed++;
   if (emoji.test(text)) report(file, 'emoji is not allowed in official documentation');
+  const regionalLabel = /臺灣繁體中文|台灣繁體中文|Traditional Chinese \(Taiwan\)|Taiwan(?:ese)? Traditional Chinese|台湾繁体字中国語|繁体字中国語（台湾）|대만 번체 중국어/iu;
+  if (regionalLabel.test(text)) report(file, 'use Traditional Chinese or 繁體中文 as the display label, without a region');
+
   if (upstreamRelease.test(text)) report(file, 'upstream Releases must not be used as a download source');
   const prose = text.replace(/^```[^\n]*\n[\s\S]*?^```/gm, '').replace(/`[^`\n]*`/g, '')
     .replace(/<!--[\s\S]*?-->/g, '').replace(/\]\([^)]+\)/g, ']').replace(/(?:href|src)="[^"]*"/g, '');

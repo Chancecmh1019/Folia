@@ -1,13 +1,13 @@
 # Folia documentation
 
-[臺灣繁體中文](README.md) · **English** · [日本語](README.ja.md) · [한국어](README.ko.md)
+[繁體中文](README.md) · **English** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-This index applies to the independent [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) distribution. Taiwan Traditional Chinese is the reference language. English, Japanese, and Korean use `.en.md`, `.ja.md`, and `.ko.md` next to the source. The established `release-policy.zh-TW.md` path is retained so existing links stay valid.
+This index applies to the independent [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) distribution. Traditional Chinese is the reference language. English, Japanese, and Korean use `.en.md`, `.ja.md`, and `.ko.md` next to the source. The established `release-policy.zh-TW.md` path is retained so existing links stay valid.
 
 | Topic | Documentation |
 | --- | --- |
 | Getting started | [Project and available releases](../README.en.md), [introductory guide](../public/guide/en.html) |
-| Music and lyrics | [Local library](local-library-management.en.md), [Folia playlist format](folia-playlist-file.md), [lyrics API](lyric-api.md) |
+| Music and lyrics | [Local library](local-library-management.en.md), [Folia playlist format](folia-playlist-file.en.md), [lyrics API](lyric-api.md) · [song notes backup](song-notes-file.en.md) |
 | Development and testing | [Contributing](../CONTRIBUTING.en.md), [architecture](technical.en.md), [Folium quickstart](folium/quickstart.en.md) |
 | Releases and installation | [Release policy](release-policy.en.md), [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases), [macOS security warnings](desktop/macos-app-damaged.en.md) |
 | Maintenance and licensing | [Translation coverage](../project/DOCUMENTATION_COVERAGE.json), [contributors](../CONTRIBUTORS.md), [license](../LICENSE) |

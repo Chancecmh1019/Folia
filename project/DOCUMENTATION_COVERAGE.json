@@ -259,18 +259,29 @@
     },
     {
       "id": "playlist-schema",
-      "sourceLanguage": "zh-Hans (inherited)",
-      "verifiedSourceRevision": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",
-      "status": "inventory-only",
-      "translations": {},
-      "missingTranslations": [
-        "zh-TW",
-        "en",
-        "ja",
-        "ko"
-      ],
-      "brokenReferences": [],
-      "legacyPath": "docs/folia-playlist-file.md"
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "d757aa9c7b96533dac31a2c5d610c6bd030ba5c7",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/folia-playlist-file.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/folia-playlist-file.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/folia-playlist-file.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/folia-playlist-file.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     },
     {
       "id": "lyrics-api",
@@ -286,6 +297,32 @@
       ],
       "brokenReferences": [],
       "legacyPath": "docs/lyric-api.md"
+    },
+    {
+      "id": "song-notes-schema",
+      "brokenReferences": [],
+      "sourceLanguage": "zh-TW",
+      "status": "reviewed",
+      "verifiedSourceRevision": "d757aa9c7b96533dac31a2c5d610c6bd030ba5c7",
+      "missingTranslations": [],
+      "translations": {
+        "zh-TW": {
+          "path": "docs/song-notes-file.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/song-notes-file.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/song-notes-file.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/song-notes-file.ko.md",
+          "status": "reviewed"
+        }
+      }
     }
   ]
 }

@@ -1,6 +1,6 @@
 # When macOS blocks Folia
 
-[臺灣繁體中文](macos-app-damaged.md) · **English** · [日本語](macos-app-damaged.ja.md) · [한국어](macos-app-damaged.ko.md)
+[繁體中文](macos-app-damaged.md) · **English** · [日本語](macos-app-damaged.ja.md) · [한국어](macos-app-damaged.ko.md)
 
 [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) has not published a qualified macOS package. If you receive a DMG or ZIP claiming to be from this independent distribution, check the version and filename against [this project's GitHub Releases](https://github.com/Chancecmh1019/Folia/releases). Do not install it if no matching asset is listed.
 

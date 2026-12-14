@@ -1,6 +1,6 @@
 # Folia の開発、構成、デプロイ
 
-[臺灣繁體中文](technical.md) · [English](technical.en.md) · **日本語** · [한국어](technical.ko.md)
+[繁體中文](technical.md) · [English](technical.en.md) · **日本語** · [한국어](technical.ko.md)
 
 本書は独立配布版 [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) に適用されます。実際に提供されている成果物は [Folia Releases](https://github.com/Chancecmh1019/Folia/releases) で確認してください。公開済みのプレビューはウェブのフロントエンド用アーカイブです。この配布版の安定したデスクトップ・モバイル用インストーラーは未公開です。上流のチャンネル、AUR パッケージ、デプロイボタン、ダウンロード先は本配布版には適用されません。
 

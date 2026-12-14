@@ -1,6 +1,6 @@
 # Folia へのコントリビューション
 
-[臺灣繁體中文](CONTRIBUTING.md) · [English](CONTRIBUTING.en.md) · **日本語** · [한국어](CONTRIBUTING.ko.md)
+[繁體中文](CONTRIBUTING.md) · [English](CONTRIBUTING.en.md) · **日本語** · [한국어](CONTRIBUTING.ko.md)
 
 本ガイドは独立配布版 [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) に適用されます。[上流プロジェクト](https://github.com/chthollyphile/folia-major)へ提案する際は、上流の規則に従ってください。
 
@@ -29,6 +29,6 @@ npm run build
 
 ## 文書とライセンス
 
-台湾繁体字中国語を文書の基準とし、英語、日本語、韓国語を併せて維持します。アプリの言語範囲は別です。簡体字中国語のアプリ用リソースは削除しないでください。[文書索引](docs/README.ja.md)と[リリース方針](docs/release-policy.ja.md)を参照してください。
+繁体字中国語を文書の基準とし、英語、日本語、韓国語を併せて維持します。アプリの言語範囲は別です。簡体字中国語のアプリ用リソースは削除しないでください。[文書索引](docs/README.ja.md)と[リリース方針](docs/release-policy.ja.md)を参照してください。
 
 [リポジトリのライセンス](LICENSE)に基づき、自分が提供する権利を持つ内容のみを提出してください。原作者の表記、[貢献者の記録](CONTRIBUTORS.md)、第三者の必須通知は保持します。

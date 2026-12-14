@@ -1,6 +1,6 @@
 # Manage the Folia local music library
 
-[臺灣繁體中文](local-library-management.md) · **English** · [日本語](local-library-management.ja.md) · [한국어](local-library-management.ko.md)
+[繁體中文](local-library-management.md) · **English** · [日本語](local-library-management.ja.md) · [한국어](local-library-management.ko.md)
 
 Folia indexes local tracks for browsing, playback, organization, and playlists. Scanning does not upload the original audio to a Folia service. If online enrichment is on, searches may still send terms such as track titles to configured providers. Browser import and playback depend on the environment; the [public Web preview](../README.en.md#downloads-and-release-status) is not a released native installer.
 
@@ -40,7 +40,7 @@ If a parent directory is excluded and no longer scanned, an exception for a chil
 
 ## Playlists, data, and troubleshooting
 
-Playlists contain references, not copies. Import shows a preview; for M3U/M3U8, import the audio folders first. Unmatched, ambiguous, and regular Web URLs are not restored as local tracks. M3U8 export retains only local entries; use [Folia playlist JSON](folia-playlist-file.md) for mixed sources. Use the relevant imported root for relative M3U8 paths, or their common parent for multiple roots.
+Playlists contain references, not copies. Import shows a preview; for M3U/M3U8, import the audio folders first. Unmatched, ambiguous, and regular Web URLs are not restored as local tracks. M3U8 export retains only local entries; use [Folia playlist JSON](folia-playlist-file.en.md) for mixed sources. Use the relevant imported root for relative M3U8 paths, or their common parent for multiple roots.
 
 Index, relationship, and cover references are stored locally. The Web app uses OPFS for cover assets, and Electron stores local cover assets under its `userData` directory. Clearing the online cover cache is separate from clearing local cover assets or rebuilding the index. If import is unavailable, check directory picker support. If playback fails after a restart, restore access to the original folder. For a bad match, select a different result or keep local information.
 

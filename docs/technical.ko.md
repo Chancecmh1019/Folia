@@ -1,6 +1,6 @@
 # Folia 개발, 구조 및 배포
 
-[臺灣繁體中文](technical.md) · [English](technical.en.md) · [日本語](technical.ja.md) · **한국어**
+[繁體中文](technical.md) · [English](technical.en.md) · [日本語](technical.ja.md) · **한국어**
 
 이 문서는 독립 배포판 [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia)에 적용됩니다. 실제 산출물은 [Folia Releases](https://github.com/Chancecmh1019/Folia/releases)에서 확인하세요. 공개된 프리뷰는 웹 프런트엔드 아카이브입니다. 이 배포판의 안정 데스크톱 또는 모바일 설치 파일은 공개되지 않았습니다. 원본 프로젝트의 릴리스 채널, AUR 패키지, 배포 버튼과 다운로드 링크는 이 배포판에 적용되지 않습니다.
 

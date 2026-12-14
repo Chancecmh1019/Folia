@@ -1,6 +1,6 @@
 # 參與 Folia 開發
 
-**臺灣繁體中文** · [English](CONTRIBUTING.en.md) · [日本語](CONTRIBUTING.ja.md) · [한국어](CONTRIBUTING.ko.md)
+**繁體中文** · [English](CONTRIBUTING.en.md) · [日本語](CONTRIBUTING.ja.md) · [한국어](CONTRIBUTING.ko.md)
 
 本指南適用於 [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) 獨立發行版。若要向[上游 Folia](https://github.com/chthollyphile/folia-major)提交變更，請遵循該專案的貢獻規則。
 
@@ -29,6 +29,6 @@ npm run build
 
 ## 文件與授權
 
-文件以臺灣繁體中文為主，並維護英文、日文與韓文版本。這和應用程式的語言範圍不同；請勿移除簡體中文介面資源。請查閱[文件索引](docs/README.md)及[發布政策](docs/release-policy.zh-TW.md)。
+文件以繁體中文為主，並維護英文、日文與韓文版本。這和應用程式的語言範圍不同；請勿移除簡體中文介面資源。請查閱[文件索引](docs/README.md)及[發布政策](docs/release-policy.zh-TW.md)。
 
 僅提交您有權提供的內容，並依[本儲存庫授權](LICENSE)提供貢獻。原作者、[貢獻者](CONTRIBUTORS.md)及第三方的授權聲明必須保留。

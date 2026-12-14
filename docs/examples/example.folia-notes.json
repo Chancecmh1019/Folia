@@ -1,0 +1,44 @@
+{
+  "format": "folia-song-notes",
+  "version": 1,
+  "exportedAt": 1790000000000,
+  "tags": [
+    {
+      "name": "Example",
+      "createdAt": 1790000000000
+    }
+  ],
+  "songs": [
+    {
+      "source": "online",
+      "song": {
+        "id": "demo-track",
+        "name": "Example track",
+        "artists": [],
+        "album": {
+          "name": "Example album"
+        },
+        "durationMs": 180000,
+        "sourceRef": {
+          "kind": "online",
+          "providerId": "example",
+          "mediaId": "demo-track"
+        }
+      },
+      "tags": [
+        {
+          "name": "Example",
+          "addedAt": 1790000000000
+        }
+      ],
+      "comments": [
+        {
+          "text": "Example note",
+          "at": 61.5,
+          "createdAt": 1790000000000
+        }
+      ],
+      "updatedAt": 1790000000000
+    }
+  ]
+}

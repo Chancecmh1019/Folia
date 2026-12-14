@@ -1,6 +1,6 @@
 # macOS 阻擋 Folia 時的處理方式
 
-**臺灣繁體中文** · [English](macos-app-damaged.en.md) · [日本語](macos-app-damaged.ja.md) · [한국어](macos-app-damaged.ko.md)
+**繁體中文** · [English](macos-app-damaged.en.md) · [日本語](macos-app-damaged.ja.md) · [한국어](macos-app-damaged.ko.md)
 
 [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) 尚未發布通過驗收的 macOS 安裝套件。若取得聲稱屬於本獨立發行版的 DMG 或 ZIP，先到[本專案的 GitHub Releases](https://github.com/Chancecmh1019/Folia/releases)核對版本與檔名。找不到對應的產物，就不要安裝。
 

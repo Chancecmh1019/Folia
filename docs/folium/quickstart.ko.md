@@ -1,6 +1,6 @@
 # 첫 Folium 모듈 개발하기
 
-[臺灣繁體中文](quickstart.md) · [English](quickstart.en.md) · [日本語](quickstart.ja.md) · **한국어**
+[繁體中文](quickstart.md) · [English](quickstart.en.md) · [日本語](quickstart.ja.md) · **한국어**
 
 이 예제는 소스 작업 디렉터리에 개발과 테스트용 가사 애니메이션 모듈을 만듭니다. 웹 프리뷰 아카이브는 개발 도구를 포함하지 않으며 이 데스크톱 개발 절차를 실행하지 않습니다.
 

@@ -1,6 +1,6 @@
 # 開發第一個 Folium 模組
 
-**臺灣繁體中文** · [English](quickstart.en.md) · [日本語](quickstart.ja.md) · [한국어](quickstart.ko.md)
+**繁體中文** · [English](quickstart.en.md) · [日本語](quickstart.ja.md) · [한국어](quickstart.ko.md)
 
 本範例在原始碼工作目錄下建立一個歌詞動畫模組，供開發與測試使用。網頁預覽封存檔不包含開發工具，也不會執行這個桌面開發流程。
 
