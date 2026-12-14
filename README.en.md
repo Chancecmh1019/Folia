@@ -62,7 +62,7 @@ A **stable release requires verified delivery across Windows, macOS, Linux, Andr
 
 **Develop from source:** Node.js 24 or later is required. After cloning this repository, review dependency installation hooks for your environment, then use `npm ci`, `npm run typecheck`, `npm run test:unit`, and `npm run build`. Native packaging requires platform toolchains and must not bypass the current installation safety gate.
 
-Technical references: [Architecture](docs/technical.md) · [Local library](docs/local-library-management.md) · [Folium API](docs/folium/api.md).
+Technical references: [Architecture](docs/technical.en.md) · [Local library](docs/local-library-management.en.md) · [Folium API](docs/folium/api.md).
 
 ## Updates and release notes
 
@@ -72,7 +72,7 @@ Release information: [GitHub Releases](https://github.com/Chancecmh1019/Folia/re
 
 ## Contributing
 
-Reproducible bug reports, compatibility findings, localization improvements, and tested patches are welcome. Review [CONTRIBUTING.en.md](CONTRIBUTING.en.md) before submitting. External issues, pull requests, attachments, and code are subject to security review. Never disclose cookies, tokens, or other credentials in public reports.
+Reproducible bug reports, compatibility findings, localization improvements, and tested patches are welcome. Review the [contribution guide](CONTRIBUTING.en.md) and [documentation index](docs/README.en.md) before submitting. External issues, pull requests, attachments, and code are subject to security review. Never disclose cookies, tokens, or other credentials in public reports.
 
 Changes should be supported by a clear problem statement, repeatable validation, considered branch integration, and release artifacts where applicable. Planned capabilities are not equivalent to shipped functionality.
 
