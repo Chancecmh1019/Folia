@@ -453,6 +453,32 @@
       },
       "missingTranslations": [],
       "brokenReferences": []
+    },
+    {
+      "id": "sync-local-deployment",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "69c27cb677d2eb292401d8334b03a17d587b618a",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/deployment/sync-local.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/deployment/sync-local.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/deployment/sync-local.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/deployment/sync-local.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     }
   ]
 }
