@@ -97,20 +97,29 @@ test.describe('[bravais] skeleton wall', () => {
         expect(await page.evaluate(() => window.__homeProbe!.runChrome('seam-spine'))).toBe(true);
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home-spine');
         await expect(stage(page)).not.toHaveAttribute('data-bravais-settling', 'true');
-        const world = page.locator('[data-bravais-half="left"]');
-        const transform = () => world.evaluate(node => (node as HTMLElement).style.transform);
-        const before = await transform();
-        const zoomCancelled = await seam(page).evaluate(node => !node.dispatchEvent(new WheelEvent('wheel', {
-            bubbles: true, cancelable: true, deltaX: 12, deltaY: 20, ctrlKey: true,
-        })));
-        expect(zoomCancelled).toBe(false);
-        expect(await transform()).toBe(before);
-        // Two axes follow the existing trackpad path and update the DOM on this input.
-        const wheelCancelled = await seam(page).evaluate(node => !node.dispatchEvent(new WheelEvent('wheel', {
-            bubbles: true, cancelable: true, deltaX: 12, deltaY: 20,
-        })));
-        expect(wheelCancelled).toBe(true);
-        await expect.poll(transform).not.toBe(before);
+        const transform = () => page.locator('[data-bravais-half="left"]').evaluate(node => (node as HTMLElement).style.transform);
+        const zoom = await seam(page).evaluate(node => {
+            const half = document.querySelector<HTMLElement>('[data-bravais-half="left"]');
+            if (!half) throw new Error('Bravais wall is missing');
+            const beforeZoom = half.style.transform;
+            const cancelled = !node.dispatchEvent(new WheelEvent('wheel', {
+                bubbles: true, cancelable: true, deltaX: 12, deltaY: 20, ctrlKey: true,
+            }));
+            // Compare within one browser turn so asynchronous layout settling cannot masquerade as input.
+            return { cancelled, moved: half.style.transform !== beforeZoom };
+        });
+        expect(zoom).toEqual({ cancelled: false, moved: false });
+        const wheel = await seam(page).evaluate(node => {
+            const half = document.querySelector<HTMLElement>('[data-bravais-half="left"]');
+            if (!half) throw new Error('Bravais wall is missing');
+            const before = half.style.transform;
+            const cancelled = !node.dispatchEvent(new WheelEvent('wheel', {
+                bubbles: true, cancelable: true, deltaX: 12, deltaY: 20,
+            }));
+            return { before, cancelled };
+        });
+        expect(wheel.cancelled).toBe(true);
+        await expect.poll(transform).not.toBe(wheel.before);
     });
 
     test('a scrollable seam region keeps native wheel ownership even at its edge', async ({ page }) => {
