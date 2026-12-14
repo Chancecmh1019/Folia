@@ -32,7 +32,7 @@ See the [example environment file](../.env.example) for configuration. Seeing a 
 | `VITE_FOLIA_WEB_SOURCES` | Optional list of external source modules. These run in the browser; load only reviewed and trusted modules. |
 | `GEMINI_API_KEY`, `OPENAI_API_KEY` | Optional server-side keys. Keep them out of `VITE_*`, frontend archives, version control, and public logs. |
 
-See [Web source modules](folium/web-sources.md), the [QQ Music deployment reference](qq-music-deployment.md), and the [Docker technical reference](../deploy/docker/README.md). Those deeper references still need individual review; they do not establish the availability of a hosted source, image, or public service for this distribution.
+See [Web source modules](folium/web-sources.en.md), the [QQ Music deployment reference](qq-music-deployment.md), and the [Docker technical reference](../deploy/docker/README.md). Those deeper references still need individual review; they do not establish the availability of a hosted source, image, or public service for this distribution.
 
 ## Desktop development, integrations, and releases
 

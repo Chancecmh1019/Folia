@@ -32,7 +32,7 @@ npm run preview
 | `VITE_FOLIA_WEB_SOURCES` | 선택적 외부 음원 모듈 목록입니다. 브라우저에서 실행되므로 검토했고 신뢰하는 모듈만 불러오세요. |
 | `GEMINI_API_KEY`, `OPENAI_API_KEY` | 선택적 서버 키입니다. `VITE_*`, 프런트엔드 아카이브, 버전 관리 또는 공개 로그에 포함하지 마세요. |
 
-[웹 음원 모듈](folium/web-sources.md), [QQ Music 배포 참고 자료](qq-music-deployment.md), [Docker 기술 참고 자료](../deploy/docker/README.md)를 참고하세요. 세부 문서는 개별 검토가 필요하며 이 배포판에서 호스팅한 음원, 이미지 또는 공개 서비스가 제공된다는 뜻은 아닙니다.
+[웹 음원 모듈](folium/web-sources.ko.md), [QQ Music 배포 참고 자료](qq-music-deployment.md), [Docker 기술 참고 자료](../deploy/docker/README.md)를 참고하세요. 세부 문서는 개별 검토가 필요하며 이 배포판에서 호스팅한 음원, 이미지 또는 공개 서비스가 제공된다는 뜻은 아닙니다.
 
 ## 데스크톱 개발, 연동 및 릴리스
 

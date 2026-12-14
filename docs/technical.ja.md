@@ -32,7 +32,7 @@ npm run preview
 | `VITE_FOLIA_WEB_SOURCES` | 任意の外部音源モジュール一覧。ブラウザー内で実行されるため、確認済みで信頼できるものだけを読み込みます。 |
 | `GEMINI_API_KEY`、`OPENAI_API_KEY` | 任意のサーバー側キー。`VITE_*`、フロントエンドのアーカイブ、バージョン管理、公開ログに入れないでください。 |
 
-[ウェブ音源モジュール](folium/web-sources.md)、[QQ Music のデプロイ資料](qq-music-deployment.md)、[Docker 技術資料](../deploy/docker/README.md)を参照してください。詳細資料は個別に確認が必要です。本配布版がホストする音源、イメージ、公開サービスが提供済みであることを示すものではありません。
+[ウェブ音源モジュール](folium/web-sources.ja.md)、[QQ Music のデプロイ資料](qq-music-deployment.md)、[Docker 技術資料](../deploy/docker/README.md)を参照してください。詳細資料は個別に確認が必要です。本配布版がホストする音源、イメージ、公開サービスが提供済みであることを示すものではありません。
 
 ## デスクトップ開発、連携、リリース
 

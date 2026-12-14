@@ -43,6 +43,8 @@ jobs:
         run: npm run test:unit -- test/unit/lyrics/qqLyricProvider.test.ts test/unit/onlineMusic/qqProvider.test.ts test/unit/services/lyricProxyRelays.test.ts
       - name: Verify localized issue-template compatibility
         run: npm run test:unit -- test/unit/triage
+      - name: Verify the documented external web source configuration
+        run: npm run test:unit -- test/unit/onlineMusic/documentationWebSources.test.ts test/unit/onlineMusic/externalWebSources.test.ts test/unit/services/lyricFallbackRelay.test.ts test/unit/dedicatus/contracts/lyricFallbackPlatforms.test.ts
       - name: Verify the documented local lyrics API contract
         run: npm run test:unit -- test/unit/electron/lyricApi.test.ts
       - name: Verify published backup examples against production parsers

@@ -375,6 +375,32 @@
       },
       "missingTranslations": [],
       "brokenReferences": []
+    },
+    {
+      "id": "external-web-sources",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "f95e042bfbbc34f38a2dab29e5cf53d471496386",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/folium/web-sources.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/folium/web-sources.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/folium/web-sources.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/folium/web-sources.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     }
   ]
 }
