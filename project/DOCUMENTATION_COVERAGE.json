@@ -166,18 +166,29 @@
     },
     {
       "id": "architecture",
-      "sourceLanguage": "zh-Hans (inherited)",
-      "verifiedSourceRevision": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",
-      "status": "inventory-only",
-      "translations": {},
-      "missingTranslations": [
-        "zh-TW",
-        "en",
-        "ja",
-        "ko"
-      ],
-      "brokenReferences": [],
-      "legacyPath": "docs/technical.md"
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "c612d2c93c20a6da2936385bb9824884b4a7f3e7",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/technical.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/technical.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/technical.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/technical.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     },
     {
       "id": "local-library",
