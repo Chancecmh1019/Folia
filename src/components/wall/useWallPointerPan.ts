@@ -23,19 +23,22 @@ type WallPointerPanOptions = {
     stopPan: () => void;
     containerRef: RefObject<HTMLDivElement | null>;
     reducedMotion: boolean | null;
-    overscan: number;
-    bounds: Bounds;
     cameraRef: MutableRefObject<LatticeCamera>;
-    getWorldBounds: (camera: LatticeCamera, viewport: { width: number; height: number }) => Bounds;
+    /** Omit when the host owns culling after applying its camera constraints. */
+    pointerCull?: {
+        overscan: number;
+        bounds: Bounds;
+        getWorldBounds: (camera: LatticeCamera, viewport: { width: number; height: number }) => Bounds;
+    };
     viewportRef: MutableRefObject<{ width: number; height: number }>;
 };
 
 export const useWallPointerPan = ({
-    applyCamera, animationRef, stopPan, containerRef, reducedMotion, overscan,
-    bounds, cameraRef, getWorldBounds, viewportRef,
+    applyCamera, animationRef, stopPan, containerRef, reducedMotion,
+    cameraRef, pointerCull, viewportRef,
 }: WallPointerPanOptions) => {
-    const boundsRef = useRef(bounds);
-    boundsRef.current = bounds;
+    const cullRef = useRef(pointerCull);
+    cullRef.current = pointerCull;
     const pointerRef = useRef<{
         id: number;
         start: { x: number; y: number };
@@ -51,15 +54,20 @@ export const useWallPointerPan = ({
     // Republishing bounds is what triggers a re-cull, so only do it near the edge of what is culled.
     const updateCamera = useCallback((x: number, y: number) => {
         const next = { ...cameraRef.current, x, y };
-        const visible = getWorldBounds(next, viewportRef.current);
-        const culled = boundsRef.current;
-        const padding = overscan - CULL_EDGE_MARGIN_PX;
+        const cull = cullRef.current;
+        if (!cull) {
+            applyCamera(next);
+            return;
+        }
+        const visible = cull.getWorldBounds(next, viewportRef.current);
+        const culled = cull.bounds;
+        const padding = cull.overscan - CULL_EDGE_MARGIN_PX;
         const nearCullEdge = visible.left < culled.left - padding
             || visible.right > culled.right + padding
             || visible.top < culled.top - padding
             || visible.bottom > culled.bottom + padding;
         applyCamera(next, nearCullEdge);
-    }, [applyCamera, cameraRef, getWorldBounds, overscan, viewportRef]);
+    }, [applyCamera, cameraRef, viewportRef]);
 
     const interrupt = useCallback(() => {
         stopPan();

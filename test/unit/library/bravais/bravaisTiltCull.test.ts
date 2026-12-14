@@ -313,6 +313,33 @@ describe('culling a tilted wall: wiring', () => {
         expect(seen.length).toBeLessThanOrEqual(1 + Math.ceil((800 / view.scale) / (BRAVAIS_OVERSCAN - BRAVAIS_CULL_EDGE_MARGIN)));
     });
 
+    it('does not re-cull when trackpad input is clamped at a finite wall edge', () => {
+        const { fieldRef, frameRef, seen, camera } = mountCamera();
+        const atEdge = { ...frameRef.current.center };
+        const field = fieldRef.current!;
+        act(() => camera().setRange({
+            minX: atEdge.x - 3000, maxX: atEdge.x,
+            minY: atEdge.y - 3000, maxY: atEdge.y,
+            lockedX: false, lockedY: false,
+        }));
+        for (let i = 0; i < 12; i++) {
+            // Two nonzero axes follow the trackpad path rather than wheel easing.
+            act(() => field.dispatchEvent(new WheelEvent('wheel', {
+                deltaX: 800, deltaY: 800, bubbles: true, cancelable: true,
+            })));
+            frame();
+        }
+        expect(frameRef.current.center).toEqual(atEdge);
+        expect(seen).toHaveLength(1);
+        // Panning back inside the allowed range still updates the committed viewport.
+        act(() => field.dispatchEvent(new WheelEvent('wheel', {
+            deltaX: -800, deltaY: -800, bubbles: true, cancelable: true,
+        })));
+        frame();
+        expect(seen).toHaveLength(2);
+        expectScreenCovered(frameRef.current, camera().bounds);
+    });
+
     it('checks the cull while the tilt turns, and culls once more when it lands', () => {
         const frameRef: MutableRefObject<BravaisFrameState> = { current: stateAt({ tiltDeg: 0, tiltTargetDeg: 0 }) };
         const renderFrame = vi.fn();

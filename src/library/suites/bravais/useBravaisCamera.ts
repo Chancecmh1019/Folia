@@ -227,27 +227,19 @@ export const useBravaisCamera = ({
         if (range && settleNow) settle();
     }, [settle]);
 
-    // 拖动与滚轮：wall 的 hook 交回平移相机，换算成视图中心再走同一条 moveTo。
-    const applyCamera = useCallback((next: LatticeCamera, updateBounds?: boolean) => {
+    // Bravais decides culling from the actual constrained camera, not the raw pointer proposal.
+    // At a finite wall edge the input can keep moving while the viewport has not moved at all.
+    const applyCamera = useCallback((next: LatticeCamera) => {
         const view = frameRef.current.view;
-        if (!view) return;
-        moveTo(constrain(viewCenterFromCamera(next, view)), Boolean(updateBounds));
+        if (view) moveTo(constrain(viewCenterFromCamera(next, view)));
     }, [constrain, frameRef, moveTo]);
-    const getWorldBounds = useCallback((camera: LatticeCamera) => {
-        const view = frameRef.current.view;
-        if (!view) return { left: 0, right: 0, top: 0, bottom: 0 };
-        return getVisibleWorldBounds(frameRef.current, viewCenterFromCamera(camera, view)) ?? { left: 0, right: 0, top: 0, bottom: 0 };
-    }, [frameRef]);
     const pointer = useWallPointerPan({
         applyCamera,
         animationRef,
         stopPan: stopCamera,
         containerRef: fieldRef,
         reducedMotion,
-        overscan: BRAVAIS_OVERSCAN,
-        bounds: bounds ?? { left: 0, right: 0, top: 0, bottom: 0 },
         cameraRef,
-        getWorldBounds,
         viewportRef,
     });
 
