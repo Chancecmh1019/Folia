@@ -1,0 +1,74 @@
+name: Folia Integration Build
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: Full commit SHA to verify (must match the selected branch)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: folia-integration-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  web-candidate:
+    if: github.repository == 'Chancecmh1019/Folia' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      EXPECTED_SHA: ${{ inputs.candidate_sha }}
+      FOLIA_COMMIT_NAME_LOOKUP: 'off'
+    steps:
+      - name: Verify immutable revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$EXPECTED_SHA" == "$CANDIDATE_SHA" ]]
+          fi
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Install from lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify candidate code and translations
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          bash project/check-integration-candidate.sh
+      - name: Build the Web application
+        run: npm run build
+      - name: Install Chromium
+        run: npm exec -- playwright install --with-deps chromium
+      - name: Exercise the exact build and Bravais input behavior
+        run: |
+          set -euo pipefail
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4187 --strictPort &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:4187/guide/ >/dev/null; then break; fi
+            sleep 1
+          done
+          FOLIA_SMOKE_URL=http://127.0.0.1:4187 node project/browser-smoke.mjs
+          npm exec -- playwright test --project components --workers 1 test/component/bravaisWall.spec.ts -g 'wheel|fold, spine'
+      - name: Create and verify Web artifact
+        run: bash project/package-web-candidate.sh "$CANDIDATE_SHA" "$RUNNER_TEMP/folia-artifact"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: folia-web-${{ env.CANDIDATE_SHA }}
+          path: ${{ runner.temp }}/folia-artifact/
+          if-no-files-found: error
+          retention-days: 7

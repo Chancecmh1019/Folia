@@ -23,19 +23,25 @@ type WallPointerPanOptions = {
     stopPan: () => void;
     containerRef: RefObject<HTMLDivElement | null>;
     reducedMotion: boolean | null;
-    overscan: number;
-    bounds: Bounds;
     cameraRef: MutableRefObject<LatticeCamera>;
-    getWorldBounds: (camera: LatticeCamera, viewport: { width: number; height: number }) => Bounds;
+    /** Omit when the host owns culling after applying its camera constraints. */
+    pointerCull?: {
+        overscan: number;
+        bounds: Bounds;
+        getWorldBounds: (camera: LatticeCamera, viewport: { width: number; height: number }) => Bounds;
+    };
     viewportRef: MutableRefObject<{ width: number; height: number }>;
+    /** A sibling overlay may start a wheel gesture on the same wall. */
+    wheelOverlayRoot?: RefObject<HTMLElement | null>;
+    shouldRelayOverlayWheel?: (event: WheelEvent) => boolean;
 };
 
 export const useWallPointerPan = ({
-    applyCamera, animationRef, stopPan, containerRef, reducedMotion, overscan,
-    bounds, cameraRef, getWorldBounds, viewportRef,
+    applyCamera, animationRef, stopPan, containerRef, reducedMotion,
+    cameraRef, pointerCull, viewportRef, wheelOverlayRoot, shouldRelayOverlayWheel,
 }: WallPointerPanOptions) => {
-    const boundsRef = useRef(bounds);
-    boundsRef.current = bounds;
+    const cullRef = useRef(pointerCull);
+    cullRef.current = pointerCull;
     const pointerRef = useRef<{
         id: number;
         start: { x: number; y: number };
@@ -51,15 +57,20 @@ export const useWallPointerPan = ({
     // Republishing bounds is what triggers a re-cull, so only do it near the edge of what is culled.
     const updateCamera = useCallback((x: number, y: number) => {
         const next = { ...cameraRef.current, x, y };
-        const visible = getWorldBounds(next, viewportRef.current);
-        const culled = boundsRef.current;
-        const padding = overscan - CULL_EDGE_MARGIN_PX;
+        const cull = cullRef.current;
+        if (!cull) {
+            applyCamera(next);
+            return;
+        }
+        const visible = cull.getWorldBounds(next, viewportRef.current);
+        const culled = cull.bounds;
+        const padding = cull.overscan - CULL_EDGE_MARGIN_PX;
         const nearCullEdge = visible.left < culled.left - padding
             || visible.right > culled.right + padding
             || visible.top < culled.top - padding
             || visible.bottom > culled.bottom + padding;
         applyCamera(next, nearCullEdge);
-    }, [applyCamera, cameraRef, getWorldBounds, overscan, viewportRef]);
+    }, [applyCamera, cameraRef, viewportRef]);
 
     const interrupt = useCallback(() => {
         stopPan();
@@ -143,6 +154,7 @@ export const useWallPointerPan = ({
     useEffect(() => {
         const container = containerRef.current;
         if (!container) return;
+        const overlayRoot = wheelOverlayRoot?.current;
         const classify = createWallWheelClassifier();
         // 交接（翻牌到另一面墙）期间不接滚轮，正在平滑的也停下：交接要按此刻的相机量磁贴位置。
         const inHandoff = () => Boolean(container.closest('[data-wall-handoff]'));
@@ -204,6 +216,7 @@ export const useWallPointerPan = ({
             if (latch && Math.hypot(event.clientX - latch.x, event.clientY - latch.y) > LATCH_MOVE_PX) releaseLatch();
         };
         const onLatchedWheel = (event: WheelEvent) => {
+            if (event.ctrlKey || event.metaKey || event.defaultPrevented) return;
             if (event.target instanceof Node && container.contains(event.target)) return;
             event.stopPropagation();
             onWheel(event);
@@ -242,6 +255,12 @@ export const useWallPointerPan = ({
             wheel.pending = { x: wheel.pending.x - dx, y: wheel.pending.y - dy };
             if (wheel.frame === null) wheel.frame = requestAnimationFrame(tick);
         };
+        const onOverlayWheel = (event: WheelEvent) => {
+            if (event.defaultPrevented || event.ctrlKey || event.metaKey || inHandoff()
+                || !(event.target instanceof Node) || container.contains(event.target)
+                || !shouldRelayOverlayWheel?.(event)) return;
+            onWheel(event);
+        };
         const cancel = () => { pointerRef.current = null; interrupt(); };
         // 只按修饰键（按住 Shift 横向滚动时 Shift 会自动重复 keydown）不算键盘输入，不打断平滑滚动。
         const onKeyDown = (event: KeyboardEvent) => {
@@ -254,10 +273,12 @@ export const useWallPointerPan = ({
         window.addEventListener('pointerup', endOutside);
         window.addEventListener('pointercancel', endOutside);
         container.addEventListener('wheel', onWheel, { passive: false });
+        overlayRoot?.addEventListener('wheel', onOverlayWheel, { passive: false });
         container.addEventListener('keydown', onKeyDown, true);
         window.addEventListener('blur', cancel);
         return () => {
             container.removeEventListener('wheel', onWheel);
+            overlayRoot?.removeEventListener('wheel', onOverlayWheel);
             releaseLatch();
             container.removeEventListener('keydown', onKeyDown, true);
             window.removeEventListener('blur', cancel);
@@ -266,7 +287,7 @@ export const useWallPointerPan = ({
             cancel();
             stopWheel();
         };
-    }, [animationRef, cameraRef, containerRef, interrupt, reducedMotion, stopPan, updateCamera, viewportRef]);
+    }, [animationRef, cameraRef, containerRef, interrupt, reducedMotion, stopPan, updateCamera, viewportRef, wheelOverlayRoot, shouldRelayOverlayWheel]);
 
     return { didDragRef, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onClickCapture };
 };

@@ -65,6 +65,12 @@ describe('prefetchNearbySongs analysis scope', () => {
         expect(await run(bravo)).toEqual({ scope: ['Bravo', 'Charlie'], prefetched: ['Charlie', 'Alpha'] });
     });
 
+    it('drops the active analysis scope when prefetch runtime resets', async () => {
+        expect((await run(bravo)).scope).toEqual(['Bravo', 'Charlie']);
+        clearPrefetchRuntime();
+        expect(setAnalysisScope).toHaveBeenLastCalledWith([]);
+    });
+
     it('scopes only the last track when repeat is off', async () => {
         expect(await run(charlie)).toEqual({ scope: ['Charlie'], prefetched: ['Bravo'] });
     });
