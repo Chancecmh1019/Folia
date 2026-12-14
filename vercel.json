@@ -2,24 +2,23 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "folia-one": {
-      "root": ".",
-      "framework": "vite",
-      "installCommand": "npm ci --ignore-scripts --include=dev",
-      "buildCommand": "npm run build",
-      "outputDirectory": "dist",
+      "root": "deploy/vercel/web",
+      "framework": "express",
+      "entrypoint": "server.js",
+      "installCommand": "npm --prefix ../../.. ci --ignore-scripts --include=dev",
+      "buildCommand": "npm --prefix ../../.. run build && node prepare-assets.mjs",
       "bindings": [
         { "type": "service", "service": "folia-one-api", "format": "url", "env": "FOLIA_WEB_API_URL" }
       ]
     },
     "folia-one-api": {
       "root": "deploy/vercel/web-api",
+      "framework": "express",
+      "entrypoint": "server.js",
       "installCommand": "npm --prefix ../../.. ci --ignore-scripts --include=dev"
     }
   },
   "rewrites": [
-    { "source": "/api/qq", "destination": { "service": "folia-one", "path": "/api/folia-service-gateway" } },
-    { "source": "/api/qq/:path*", "destination": { "service": "folia-one", "path": "/api/folia-service-gateway" } },
-    { "source": "/api/lyric-proxy", "destination": { "service": "folia-one", "path": "/api/folia-service-gateway" } },
     { "source": "/(.*)", "destination": { "service": "folia-one" } }
   ]
 }

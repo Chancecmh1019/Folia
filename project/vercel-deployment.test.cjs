@@ -8,31 +8,28 @@ const { test } = require('node:test');
 const root = join(__dirname, '..');
 const config = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
 
-test('Vercel binds the Vite project to the private Web API from the server only', () => {
+test('Vercel builds both explicit Express entry points and binds the private API', () => {
   assert.deepEqual(Object.keys(config.services), ['folia-one', 'folia-one-api']);
   const app = config.services['folia-one'];
-  assert.equal(app.root, '.');
-  assert.equal(app.framework, 'vite');
-  assert.equal(app.installCommand, 'npm ci --ignore-scripts --include=dev');
-  assert.equal(app.buildCommand, 'npm run build');
-  assert.equal(app.outputDirectory, 'dist');
+  assert.equal(app.root, 'deploy/vercel/web');
+  assert.equal(app.framework, 'express');
+  assert.equal(app.installCommand, 'npm --prefix ../../.. ci --ignore-scripts --include=dev');
+  assert.equal(app.entrypoint, 'server.js');
+  assert.equal(app.buildCommand, 'npm --prefix ../../.. run build && node prepare-assets.mjs');
   assert.deepEqual(app.bindings, [
     { type: 'service', service: 'folia-one-api', format: 'url', env: 'FOLIA_WEB_API_URL' },
   ]);
   for (const k of ['framework', 'runtime', 'installCommand', 'buildCommand', 'outputDirectory']) {
     assert.equal(config[k], undefined);
   }
-  assert.ok(existsSync(join(root, config.services['folia-one-api'].root, 'api/qq.js')));
-  assert.ok(existsSync(join(root, config.services['folia-one-api'].root, 'api/lyric-proxy.js')));
+  const api = config.services['folia-one-api'];
+  assert.equal(api.framework, 'express');
+  assert.equal(api.entrypoint, 'server.js');
+  for (const entry of [app, api]) assert.ok(existsSync(join(root, entry.root, entry.entrypoint)));
 });
 
-test('only QQ and lyric relay requests are dispatched to the application gateway', () => {
-  const rules = config.rewrites;
-  assert.deepEqual(rules.slice(0, -1).map(x => x.source), ['/api/qq', '/api/qq/:path*', '/api/lyric-proxy']);
-  for (const rule of rules.slice(0, -1)) {
-    assert.deepEqual(rule.destination, { service: 'folia-one', path: '/api/folia-service-gateway' });
-  }
-  assert.deepEqual(rules.at(-1), { source: '/(.*)', destination: { service: 'folia-one' } });
+test('only the frontend is exposed through Vercel ingress', () => {
+  assert.deepEqual(config.rewrites, [{ source: '/(.*)', destination: { service: 'folia-one' } }]);
   for (const page of ['index', 'en', 'ja', 'ko']) {
     assert.ok(existsSync(join(root, 'public/guide', page + '.html')));
   }
@@ -93,10 +90,24 @@ test('missing bindings fail closed and are not fetched', async t => {
   assert.equal(result.headers.get('cache-control'), 'no-store');
 });
 
-test('both internal entry points reuse the existing APIs', async () => {
-  for (const name of ['qq', 'lyric-proxy']) {
-    const oldApi = await import('../api/' + name + '.js');
-    const wrapped = await import('../deploy/vercel/web-api/api/' + name + '.js');
-    assert.equal(wrapped.default, oldApi.default);
-  }
+test('both actual service entry points handle normal QQ and lyric checks over HTTP', async t => {
+  const { default: privateApp } = await import('../deploy/vercel/web-api/server.js');
+  const { default: publicApp } = await import('../deploy/vercel/web/server.js');
+  const internal = await withServer(t, privateApp);
+  const externallyVisible = await withServer(t, publicApp);
+  const previous = process.env.FOLIA_WEB_API_URL;
+  process.env.FOLIA_WEB_API_URL = internal;
+  t.after(() => {
+    if (previous === undefined) delete process.env.FOLIA_WEB_API_URL;
+    else process.env.FOLIA_WEB_API_URL = previous;
+  });
+  const qq = await fetch(externallyVisible + '/api/qq/login/channels');
+  assert.equal(qq.status, 200);
+  assert.equal(qq.headers.get('cache-control'), 'private, no-store');
+  assert.ok(Array.isArray((await qq.json()).data.channels));
+  const lyrics = await fetch(externallyVisible + '/api/lyric-proxy');
+  assert.equal(lyrics.status, 400);
+  assert.equal(lyrics.headers.get('x-folia-relay'), 'refused');
+  const nonRoute = await fetch(externallyVisible + '/api/navidrome-preset');
+  assert.equal(nonRoute.status, 404);
 });

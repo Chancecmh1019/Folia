@@ -8,18 +8,13 @@
 
 在 [Vercel 匯入專案](https://vercel.com/new/import)選擇 **Chancecmh1019/Folia**，不要選上游儲存庫。匯入前先確認準備部署的分支已包含[本專案的 Vercel 設定](../../vercel.json)。根目錄為儲存庫根目錄，不是 `public/` 或 `dist/`。使用 Node.js 24 相容環境。設定檔已明確指定下列值：
 
-| 項目 | 設定 |
-| --- | --- |
-| Framework Preset | Vite |
-| Install Command | `npm ci --ignore-scripts --include=dev` |
-| Build Command | `npm run build` |
-| Output Directory | `dist` |
+`folia-one` 與 `folia-one-api` 均明確指定 Express 伺服器入口；網頁仍由 Vite 建置，靜態檔案交給 Vercel CDN。不要在專案面板覆寫個別服務的建置指令。
 
 若要先驗證預覽，請先核對 Production Branch；Vercel 會把其他連線分支建成 Preview。首次建立 Git 專案時，按下 **Deploy** 可能直接建立正式部署。若不準備公開，請先在 Vercel 核對該部署的存取設定，再建置或分享連結。見 [Vercel Git 部署說明](https://vercel.com/docs/git)和 [Vite 設定](https://vercel.com/docs/frameworks/frontend/vite)。
 
 ## 服務與路由
 
-`folia-one` 是公開的 Vite 服務。網頁仍使用同網域的 `/api/qq`、`/api/qq/…` 和 `/api/lyric-proxy`；這些請求由 `folia-one` 的伺服器函式轉送至不公開的 `folia-one-api`。Vercel 在執行時注入 `FOLIA_WEB_API_URL`，不要手動設定，也不要把它放進 `VITE_*`。本配置不部署 Windows 桌布程式、Docker 後端或同步伺服器。啟用付費 AI 功能前，請先限制網站存取。
+`folia-one` 是公開服務。網頁仍使用同網域的 `/api/qq`、`/api/qq/…` 和 `/api/lyric-proxy`；這些請求由 `folia-one` 的伺服器函式轉送至不公開的 `folia-one-api`。Vercel 在執行時注入 `FOLIA_WEB_API_URL`，不要手動設定，也不要把它放進 `VITE_*`。本配置不部署 Windows 桌布程式、Docker 後端或同步伺服器。啟用付費 AI 功能前，請先限制網站存取。
 
 ## 先建置前端，再選擇音源
 

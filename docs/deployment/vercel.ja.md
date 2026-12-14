@@ -8,18 +8,13 @@
 
 [Vercel のインポート画面](https://vercel.com/new/import)で、上流ではなく **Chancecmh1019/Folia** を選びます。対象ブランチに[この配布版の Vercel 設定](../../vercel.json)があることを確認してください。ルートは `public/` や `dist/` ではなくリポジトリのルートです。Node.js 24 と互換性のある環境を使用します。
 
-| 項目 | 値 |
-| --- | --- |
-| Framework Preset | Vite |
-| Install Command | `npm ci --ignore-scripts --include=dev` |
-| Build Command | `npm run build` |
-| Output Directory | `dist` |
+両サービスは Express のエントリーポイントを明示しています。ウェブ版は引き続き Vite でビルドされ、静的ファイルは Vercel の CDN から配信されます。プロジェクト画面で個々のサービスのビルド設定を上書きしないでください。
 
 プレビュー前に Production Branch を確認してください。接続済みの別ブランチは Preview になります。初回インポートで **Deploy** を選ぶと本番デプロイが作成される場合があります。公開しない場合はビルドやリンク共有の前にアクセス設定を確認してください。[Git 連携](https://vercel.com/docs/git)と [Vite の公式資料](https://vercel.com/docs/frameworks/frontend/vite)を参照してください。
 
 ## サービスとルーティング
 
-`folia-one` は公開の Vite サービスです。ブラウザーは同一オリジンの `/api/qq`、`/api/qq/…`、`/api/lyric-proxy` に接続し、`folia-one` のサーバー関数が非公開の `folia-one-api` に転送します。Vercel は実行時に `FOLIA_WEB_API_URL` を設定します。手動で設定したり `VITE_*` に含めたりしないでください。この構成では Windows の壁紙用プログラム、Docker バックエンド、同期サーバーをデプロイしません。有料 AI 機能を有効にする前にアクセスを制限してください。
+`folia-one` は公開サービスです。ブラウザーは同一オリジンの `/api/qq`、`/api/qq/…`、`/api/lyric-proxy` に接続し、`folia-one` のサーバー関数が非公開の `folia-one-api` に転送します。Vercel は実行時に `FOLIA_WEB_API_URL` を設定します。手動で設定したり `VITE_*` に含めたりしないでください。この構成では Windows の壁紙用プログラム、Docker バックエンド、同期サーバーをデプロイしません。有料 AI 機能を有効にする前にアクセスを制限してください。
 
 ## フロントエンドを先に確認する
 

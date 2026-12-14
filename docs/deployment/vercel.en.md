@@ -8,18 +8,13 @@ This configuration is for [Chancecmh1019/Folia](https://github.com/Chancecmh1019
 
 Open [Vercel's project import](https://vercel.com/new/import) and select **Chancecmh1019/Folia**, not upstream. First verify that the branch contains [this distribution's Vercel configuration](../../vercel.json). Select the repository root, not `public/` or `dist/`, and use a Node.js 24-compatible environment.
 
-| Option | Value |
-| --- | --- |
-| Framework Preset | Vite |
-| Install Command | `npm ci --ignore-scripts --include=dev` |
-| Build Command | `npm run build` |
-| Output Directory | `dist` |
+Both services declare Express server entry points. Vite still builds the frontend and Vercel serves its static files through its CDN. Do not override the per-service build settings in the project dashboard.
 
 Check the Production Branch before previewing. Vercel builds other connected branches as Previews. Selecting **Deploy** on the initial import can create a Production Deployment. Verify access settings before building or sharing anything you do not intend to make public. See the [Git integration](https://vercel.com/docs/git) and [Vite docs](https://vercel.com/docs/frameworks/frontend/vite).
 
 ## Services and routing
 
-`folia-one` is the public Vite service. The browser keeps using same-origin `/api/qq`, `/api/qq/…`, and `/api/lyric-proxy`; an app server function forwards these routes to private `folia-one-api`. Vercel injects `FOLIA_WEB_API_URL` at runtime. Do not set it manually or expose it through `VITE_*`. This setup excludes the Windows wallpaper helper, Docker backend, and sync server. Restrict access before enabling paid AI functionality.
+`folia-one` is the public service. The browser keeps using same-origin `/api/qq`, `/api/qq/…`, and `/api/lyric-proxy`; an app server function forwards these routes to private `folia-one-api`. Vercel injects `FOLIA_WEB_API_URL` at runtime. Do not set it manually or expose it through `VITE_*`. This setup excludes the Windows wallpaper helper, Docker backend, and sync server. Restrict access before enabling paid AI functionality.
 
 ## Build the frontend first, then configure providers
 

@@ -16,6 +16,7 @@
   "engines": {
     "node": ">=24.0.0"
   },
+  "workspaces": ["deploy/vercel/web", "deploy/vercel/web-api"],
   "scripts": {
     "dev": "vite",
     "dev:probe": "vite --open /dev-probe.html",
