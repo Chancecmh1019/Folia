@@ -7,9 +7,12 @@
   "snapshotDate": "2026-12-14",
   "validation": {
     "distributionChecks": "verified locally",
-    "applicationBuild": "not verified",
-    "githubActions": "pending first push"
+    "applicationBuild": "web production build and typecheck passed locally; native packaging not verified",
+    "githubActions": "pending first push",
+    "relatedUpstreamTests": "31 passed",
+    "fullSuite": "not green; seven observed failures reproduced on untouched upstream under the same environment"
   },
   "release": null,
-  "next": "Verify the desktop build and isolated application profile, then reproduce playback and lyric-provider failures offline."
+  "next": "Verify the desktop build and isolated application profile, then reproduce playback and lyric-provider failures offline.",
+  "lastVerifiedCodeCommit": "68c42343b6c8fb9fe7ab37989557207218ce725d"
 }
