@@ -21,3 +21,5 @@ Late lyric failures can no longer clear lyrics after switching tracks or replayi
 The Windows qualification run reached the installed app but stopped when an optional startup dialog disappeared before Playwright could click it. The test now rechecks the current UI and continues only after clicking the actual library control. Local Chromium verified the absent, persistent and withdrawn dialog cases and the full offline WAV/LRC flow. The installed Windows rerun remains required; no release or playback change was made.
 
 The following Windows run reached the imported folder card but did not see the track in the detail view. Qualification now enters the folder via its supported keyboard action and checks a visible track before playback. Both local Chromium desktop sizes passed the complete offline flow; Windows installed verification remains pending.
+
+Windows run 7 reached the imported track. Playwright selected the native titlebar Play control instead of the track’s Play button. The scoped track-control test passed the entire offline flow with an obstructed titlebar decoy in Chromium. No player changes or Windows playback acceptance yet.

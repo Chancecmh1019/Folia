@@ -107,7 +107,12 @@ async function exerciseOfflinePlayback(page, version) {
     });
     throw error;
   }
-  await page.getByRole('button', { name: 'Play', exact: true }).filter({ visible: true }).first().click({ timeout: 20_000 });
+  // Desktop also exposes a Play button in the click-through title bar.
+  // Target the imported track's own control, not a global accessible name.
+  const trackTitle = page.locator('[data-folia-card-title]').filter({ hasText: trackName });
+  const trackCard = page.locator('[data-grid-canvas] [data-folia-morph-frame]')
+    .filter({ has: trackTitle, visible: true });
+  await trackCard.locator('button[data-grid-card-play="play"]').click({ timeout: 20_000 });
   await page.waitForFunction(() => [...document.querySelectorAll('audio[data-playback-deck]')]
     .some(audio => !audio.paused && audio.currentTime > 0.25 && Number.isFinite(audio.duration)),
   undefined, { timeout: 20_000 });
