@@ -39,7 +39,7 @@ test('current version and in-app release description match', () => {
   const release = load('src/components/modal/newFeaturesRelease.ts');
   const escaped = manifest.version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   assert.match(guide, new RegExp('USER_GUIDE_AUTO_OPEN_VERSION[^\\n]*= [\\x27\\x22]' + escaped + '[\\x27\\x22]'));
-  const i18nKey = 'releaseNotes.v' + manifest.version.replace(/\\./g, '_');
+  const i18nKey = 'releaseNotes.v' + manifest.version.replace(/\./g, '_');
   assert.ok(release.includes(i18nKey),
     'The in-app release notes must match package.json before changing the distribution version');
 });
@@ -52,7 +52,7 @@ test('project entrypoints are localized and point to this distribution', () => {
     assert.ok(content.includes('AGPL-3.0'), file + ': missing license attribution');
     assert.ok(!content.includes('github.com/chthollyphile/folia-major/releases'),
       file + ': upstream Releases cannot be presented as this distribution');
-    assert.ok(!/[\\u{1F300}-\\u{1FAFF}]/u.test(content), file + ': emoji prohibited in public project documentation');
+    assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(content), file + ': emoji prohibited in public project documentation');
   }
   for (const file of languageReadmes) {
     const content = load(file);
