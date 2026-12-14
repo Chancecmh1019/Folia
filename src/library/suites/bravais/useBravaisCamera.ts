@@ -1,3 +1,4 @@
+import { shouldRelayBravaisSeamWheel } from './bravaisSeamWheel';
 import { animate } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type PointerEvent, type RefObject } from 'react';
 import type { Bounds } from '../../../components/wall/layout';
@@ -98,11 +99,13 @@ export const useBravaisCamera = ({
     frameRef,
     renderFrame,
     fieldRef,
+    rootRef,
     reducedMotion,
 }: {
     frameRef: MutableRefObject<BravaisFrameState>;
     renderFrame: () => void;
     fieldRef: RefObject<HTMLDivElement | null>;
+    rootRef?: RefObject<HTMLElement | null>;
     reducedMotion: boolean;
 }) => {
     // 已裁剪（渲染了 slot）的可见范围；墙渲染它外扩 overscan 的 slot。
@@ -241,6 +244,8 @@ export const useBravaisCamera = ({
         reducedMotion,
         cameraRef,
         viewportRef,
+        wheelOverlayRoot: rootRef,
+        shouldRelayOverlayWheel: shouldRelayBravaisSeamWheel,
     });
 
     useEffect(() => () => {

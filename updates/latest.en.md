@@ -39,3 +39,5 @@ YouTube Music Mix cards from the signed-in feed now open the account's queue ins
 Windows x64 qualification built, installed and ran the actual local-only player in CI. It imported a generated WAV/LRC pair offline, played, sought to the expected lyric, paused, and uninstalled while preserving both fixture profiles. The comparison installation was a fixture, not the original app. [Qualification run](https://github.com/Chancecmh1019/Folia/actions/runs/49304328567). Integration does not ship an installer.
 
 At a finite Bravais library edge, repeated trackpad input no longer rebuilds the visible tile set when the camera stays still. In the regression fixture, 12 redundant culls dropped to zero; normal in-bounds panning continued to cull as needed. Title fitting is unchanged. 381 related local tests and type checking passed; no cross-device FPS improvement is claimed.
+
+A wheel gesture can now begin on the Bravais spine or collapsed tab, not just the tiles. Scrollable areas keep their wheel input at their edge and Ctrl/Command mouse-wheel zoom is unchanged. The failure was reproduced in Chromium before the fix; 381 Bravais unit tests and three Chromium cases passed.

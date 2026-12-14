@@ -1,5 +1,5 @@
 {
-  "phase": "bravais-finite-edge-culling",
+  "phase": "bravais-seam-wheel",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
@@ -21,7 +21,8 @@
     "ytmAllUploads": "Authenticated cloud view and owner-scoped pagination verified with fixtures, including stale cards after account change. Distribution and Web CI 49318556476 passed on 49889af47.",
     "ytmAccountMix": "Reproduced a guest queue replacing an account feed Mix; 395 mocked YouTube Music tests and typecheck passed for the account-only route and session-scoped cache. Live cross-account queue comparisons are pending. Distribution and Web CI 49319732180 passed on d88635e8e.",
     "windowsScopedQualification": "Actual installed Windows x64 local-only player, generated WAV/LRC import, playback/seek/lyric/pause and uninstall with synthetic upstream profile preservation passed CI 49304328567 on eb0afd57d; integrated revision pending. The integrated de079a53 revision passed the exact local-only scope in Windows CI 49322525727 and Distribution/Web CI 49322554854.",
-    "bravaisCull": "Regression observed 12 needless finite-edge culls before and zero after; 381 local tests and typecheck passed. Title correction did not change. Hardware and broad improvement unclaimed."
+    "bravaisCull": "Regression observed 12 needless finite-edge culls before and zero after; 381 local tests and typecheck passed. Title correction did not change. Hardware and broad improvement unclaimed.",
+    "bravaisSeamWheel": "Baseline Chromium ignored a wheel gesture starting on the seam. Scoped relay passes 381 Bravais unit tests, 3 Chromium component tests, and typecheck. Only non-scrollable seam input is rerouted."
   },
   "release": {
     "tag": "v0.8.4-web.preview.1",
@@ -31,6 +32,6 @@
     "ci": "https://github.com/Chancecmh1019/Folia/actions/runs/49273314828",
     "artifactSha256": "a3698b54302b19fcfbb2b410f00f7b7fd2849c848e1fbbfaa3f38794394a78e6"
   },
-  "next": "Verify scoped culling in CI, then profile in-bounds panning across graphics and device conditions. Keep release gates for live providers and production Windows packaging open.",
+  "next": "Verify CI and move to independent FM source/queue restoration reproductions from upstream PR#1199. Preserve native scrolling and zoom; do not release unqualified native packages.",
   "lastVerifiedCodeCommit": "de079a53d557cbe8b913af35fa3eb407aa3aeffa"
 }

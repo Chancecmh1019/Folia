@@ -93,6 +93,48 @@ test.describe('[bravais] skeleton wall', () => {
         expect(names).toEqual(expect.arrayContaining(['Big Playlist', 'Owned Playlist', 'Public Playlist']));
     });
 
+    test('a wheel gesture starting on the spine pans the wall, not browser zoom', async ({ page }) => {
+        expect(await page.evaluate(() => window.__homeProbe!.runChrome('seam-spine'))).toBe(true);
+        await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home-spine');
+        await expect(stage(page)).not.toHaveAttribute('data-bravais-settling', 'true');
+        const world = page.locator('[data-bravais-half="left"]');
+        const transform = () => world.evaluate(node => (node as HTMLElement).style.transform);
+        const before = await transform();
+        const zoomCancelled = await seam(page).evaluate(node => !node.dispatchEvent(new WheelEvent('wheel', {
+            bubbles: true, cancelable: true, deltaX: 12, deltaY: 20, ctrlKey: true,
+        })));
+        expect(zoomCancelled).toBe(false);
+        expect(await transform()).toBe(before);
+        // Two axes follow the existing trackpad path and update the DOM on this input.
+        const wheelCancelled = await seam(page).evaluate(node => !node.dispatchEvent(new WheelEvent('wheel', {
+            bubbles: true, cancelable: true, deltaX: 12, deltaY: 20,
+        })));
+        expect(wheelCancelled).toBe(true);
+        await expect.poll(transform).not.toBe(before);
+    });
+
+    test('a scrollable seam region keeps native wheel ownership even at its edge', async ({ page }) => {
+        const result = await seam(page).evaluate(node => {
+            const readTransform = () => document.querySelector<HTMLElement>('[data-bravais-half="left"]')?.style.transform;
+            const scroll = document.createElement('div');
+            Object.assign(scroll.style, { height: '48px', width: '48px', overflowY: 'auto' });
+            const child = document.createElement('div');
+            child.style.height = '250px';
+            scroll.append(child);
+            node.append(scroll);
+            scroll.scrollTop = scroll.scrollHeight;
+            try {
+                if (scroll.scrollHeight <= scroll.clientHeight) throw new Error('Scroll fixture is not scrollable');
+                const before = readTransform();
+                const cancelled = !child.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 100 }));
+                return { cancelled, sameTransform: readTransform() === before };
+            } finally {
+                scroll.remove();
+            }
+        });
+        expect(result).toEqual({ cancelled: false, sameTransform: true });
+    });
+
     test('opens a playlist in place and the done button flips the wall back', async ({ page }) => {
         const { slot, name } = await openCard(page);
         // 被点的磁贴原地成为新层的第 1 项；缝保持张开，内容翻成完整信息条。
