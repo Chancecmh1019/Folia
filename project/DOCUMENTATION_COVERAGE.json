@@ -594,6 +594,32 @@
       },
       "missingTranslations": [],
       "brokenReferences": []
+    },
+    {
+      "id": "library-suite-selection",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "e6a68f564a6a1eed8c96f24e55b39f97aadc5526",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/library-suite-choice.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/library-suite-choice.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/library-suite-choice.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/library-suite-choice.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     }
   ]
 }

@@ -7,7 +7,7 @@
 | 項目 | 文書 |
 | --- | --- |
 | はじめに | [概要と公開済みの版](../README.ja.md)、[入門ガイド](../public/guide/ja.html) |
-| 音楽と歌詞 | [ローカルライブラリ](local-library-management.ja.md)、[プレイリストの形式](folia-playlist-file.ja.md)、[歌詞 API](lyric-api.ja.md) · [楽曲メモのバックアップ](song-notes-file.ja.md) |
+| 音楽と歌詞 | [ローカルライブラリ](local-library-management.ja.md)、[プレイリストの形式](folia-playlist-file.ja.md)、[歌詞 API](lyric-api.ja.md) · [楽曲メモのバックアップ](song-notes-file.ja.md) · [音楽ライブラリの初期表示とフォールバック](library-suite-choice.ja.md) |
 | 開発とテスト | [コントリビューションガイド](../CONTRIBUTING.ja.md)、[アーキテクチャ](technical.ja.md)、[Folium 入門](folium/quickstart.ja.md) · [Folium API とエントリーポイントの選び方](folium/api-guide.ja.md) · [Folium の音源モジュールを開発する](folium/source-start.ja.md) · [Folium のホームタブを開発する](folium/home-tabs.ja.md) |
 | リリースとインストール | [リリース方針](release-policy.ja.md)、[GitHub Releases](https://github.com/Chancecmh1019/Folia/releases)、[macOS のセキュリティ警告](desktop/macos-app-damaged.ja.md) · [Vercel へのデプロイ](deployment/vercel.ja.md) · [Docker](deployment/docker-local.ja.md) · [Folia 同期サーバーをローカルで運用する](deployment/sync-local.ja.md) · [デスクトップ壁紙モード](desktop/wallpaper.ja.md) |
 | 保守とライセンス | [翻訳状況](../project/DOCUMENTATION_COVERAGE.json)、[貢献者](../CONTRIBUTORS.md)、[ライセンス](../LICENSE) · [クライアントログ](client-logging.ja.md) |

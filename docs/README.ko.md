@@ -7,7 +7,7 @@
 | 주제 | 문서 |
 | --- | --- |
 | 시작하기 | [프로젝트 소개 및 공개 버전](../README.ko.md), [시작 안내](../public/guide/ko.html) |
-| 음악과 가사 | [로컬 라이브러리](local-library-management.ko.md), [재생목록 형식](folia-playlist-file.ko.md), [가사 API](lyric-api.ko.md) · [음악 메모 백업](song-notes-file.ko.md) |
+| 음악과 가사 | [로컬 라이브러리](local-library-management.ko.md), [재생목록 형식](folia-playlist-file.ko.md), [가사 API](lyric-api.ko.md) · [음악 메모 백업](song-notes-file.ko.md) · [음악 라이브러리: 초기 선택과 대체 표시](library-suite-choice.ko.md) |
 | 개발과 테스트 | [기여 안내](../CONTRIBUTING.ko.md), [아키텍처](technical.ko.md), [Folium 시작하기](folium/quickstart.ko.md) · [Folium API 및 진입점 선택](folium/api-guide.ko.md) · [Folium 음원 모드 개발](folium/source-start.ko.md) · [Folium 홈 탭 개발](folium/home-tabs.ko.md) |
 | 릴리스와 설치 | [릴리스 정책](release-policy.ko.md), [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases), [macOS 보안 경고](desktop/macos-app-damaged.ko.md) · [Vercel 배포](deployment/vercel.ko.md) · [Docker](deployment/docker-local.ko.md) · [Folia 동기화 서버 로컬 운영](deployment/sync-local.ko.md) · [데스크톱 배경화면 모드](desktop/wallpaper.ko.md) |
 | 유지 관리와 라이선스 | [번역 현황](../project/DOCUMENTATION_COVERAGE.json), [기여자](../CONTRIBUTORS.md), [라이선스](../LICENSE) · [클라이언트 로그](client-logging.ko.md) |
