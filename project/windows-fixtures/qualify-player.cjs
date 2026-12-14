@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker } = require('./run.cjs');
 const { getFixtureIdentities, buildFixture } = require('./build.cjs');
+const { exerciseOfflinePlayback } = require('./offline-playback.cjs');
 const { qualificationDirectoryName } = require('../../build/desktopIdentityGate.cjs');
 const manifest = require('../../package.json');
 
@@ -111,6 +112,9 @@ async function qualifyPlayer() {
       fs.writeFileSync(path.join(profile, sentry), 'actual packaged-player data');
       assert.equal(older.child.exitCode, null, 'The baseline fixture stopped during the real launch');
       console.log('PASS installed real Folia rendered offline browser shell and used isolated app/session profiles');
+      await exerciseOfflinePlayback(renderer, manifest.version);
+      console.log('PASS installed player imported synthetic WAV/LRC, played, sought, updated the active lyric and paused');
+
     } finally {
       await app.close();
     }
@@ -131,6 +135,7 @@ async function qualifyPlayer() {
     runId: process.env.GITHUB_RUN_ID,
     sha: process.env.GITHUB_SHA,
     installedActualPlayer: true,
+    offlinePlaybackPassed: true,
     passed: true,
   }), { flag: 'wx' });
 }

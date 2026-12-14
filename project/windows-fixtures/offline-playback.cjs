@@ -1,0 +1,106 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { setTimeout: delay } = require('node:timers/promises');
+
+const trackName = 'Folia Offline Qualification';
+const folderName = 'Folia QA Music';
+const cueThree = 2.6;
+const duration = 16;
+
+// Generate a bundled-free deterministic mono PCM WAV, long enough to seek beyond all three cues.
+function generateWave() {
+  const rate = 22050;
+  const bytes = rate * duration * 2;
+  const wave = Buffer.alloc(44 + bytes);
+  wave.write('RIFF'); wave.writeUInt32LE(36 + bytes, 4); wave.write('WAVEfmt ', 8);
+  wave.writeUInt32LE(16, 16); wave.writeUInt16LE(1, 20); wave.writeUInt16LE(1, 22);
+  wave.writeUInt32LE(rate, 24); wave.writeUInt32LE(rate * 2, 28);
+  wave.writeUInt16LE(2, 32); wave.writeUInt16LE(16, 34);
+  wave.write('data', 36); wave.writeUInt32LE(bytes, 40);
+  for (let i = 0; i < bytes / 2; i++) {
+    wave.writeInt16LE(Math.round(Math.sin(2 * Math.PI * 261.63 * i / rate) * 1600), 44 + i * 2);
+  }
+  return wave.toString('base64');
+}
+
+async function exerciseOfflinePlayback(page, version) {
+  // This is a disposable profile. Select a stable UI and decoder without testing preferences here.
+  await page.evaluate(version => {
+    const preferences = {
+      folia_app_language: 'en',
+      folia_last_seen_guide_version: version,
+      folia_last_seen_ponder_onboarding_version: version,
+      library_suite_prompt_seen: 'true',
+      playback_entry_view_chosen: 'true',
+      playback_entry_view: 'player',
+      library_suite: 'grid',
+      folia_hifi_enabled: 'false',
+    };
+    for (const [key, value] of Object.entries(preferences)) localStorage.setItem(key, value);
+  }, version);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+
+  const library = page.locator('[aria-label="Folder"]');
+  const confirm = page.getByTestId('playback-entry-view-prompt-confirm');
+  const next = page.getByTestId('playback-entry-view-prompt-next');
+  await library.or(confirm).or(next).first().waitFor({ timeout: 30_000 });
+  // Skip any owed source setup on the isolated test profile; all choices remain unchecked.
+  for (let i = 0; i < 3; i++) {
+    if (await next.isVisible()) await next.click();
+    else if (await confirm.isVisible()) await confirm.click();
+    else break;
+  }
+
+  // Replace only Chromium's native directory picker; the genuine FileSystemDirectoryHandle
+  // points at an origin-private test directory and works with normal library persistence.
+  await page.evaluate(async ({ wave, trackName, folderName }) => {
+    const root = await navigator.storage.getDirectory();
+    const fixture = await root.getDirectoryHandle(folderName, { create: true });
+    const entries = [
+      ['wav', Uint8Array.from(atob(wave), char => char.charCodeAt(0))],
+      ['lrc', '[00:00.00]Qualification lyric one\n[00:01.20]Qualification lyric two\n[00:02.60]Qualification lyric three\n[00:10.00]Qualification lyric four\n'],
+    ];
+    for (const [suffix, value] of entries) {
+      const file = await fixture.getFileHandle(trackName + '.' + suffix, { create: true });
+      const writable = await file.createWritable();
+      await writable.write(value);
+      await writable.close();
+    }
+    window.showDirectoryPicker = async () => fixture;
+  }, { wave: generateWave(), trackName, folderName });
+
+  await library.click({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Import Folder', exact: true }).first().click({ timeout: 20_000 });
+  const card = page.locator('[data-folia-card-title]').filter({ hasText: folderName }).first();
+  await card.dblclick({ timeout: 30_000 });
+  await page.getByText(trackName, { exact: true }).first().waitFor({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Play', exact: true }).first().click({ timeout: 20_000 });
+  await page.waitForFunction(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+    .some(audio => !audio.paused && audio.currentTime > 0.25 && Number.isFinite(audio.duration)),
+  undefined, { timeout: 20_000 });
+
+  const seek = page.locator('[data-folium-part="progress.track"] input[type=range]').filter({ visible: true }).first();
+  await seek.waitFor({ timeout: 15_000 });
+  const box = await seek.boundingBox();
+  assert(box && box.width > 0, 'Missing enabled seek control');
+  await seek.click({ position: { x: Math.round(box.width * 0.34), y: Math.round(box.height / 2) } });
+  await page.waitForFunction(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+    .some(audio => !audio.paused && audio.currentTime >= 4 && audio.currentTime < 10),
+  undefined, { timeout: 5_000 });
+  await page.locator(`[data-overlap-fit-line="${cueThree}"]`).first().waitFor({ timeout: 4_000 });
+
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+    .some(audio => audio.paused && audio.currentTime >= 4),
+  undefined, { timeout: 4_000 });
+  const clock = () => page.evaluate(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+    .find(audio => audio.paused && audio.currentTime >= 4)?.currentTime ?? null);
+  const before = await clock();
+  await delay(350);
+  const after = await clock();
+  assert(before !== null && after !== null && Math.abs(after - before) <= 0.05, 'Playback clock advanced after pause');
+}
+
+module.exports = { exerciseOfflinePlayback };
