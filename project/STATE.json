@@ -1,5 +1,5 @@
 {
-  "phase": "responsive-web-preview-candidate",
+  "phase": "provider-reliability-and-requirements",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
@@ -8,11 +8,12 @@
   "validation": {
     "distributionChecks": "5 verified locally",
     "applicationBuild": "web production build and typecheck passed locally; desktop installers blocked pending identity isolation",
-    "githubActions": "pending first push",
-    "relatedUpstreamTests": "31 passed",
-    "fullSuite": "previous baseline: 18430 passed, 13 failed, 8 skipped, 5 errors; seven failures also reproduced on untouched upstream"
+    "githubActions": "Web milestone passed GitHub CI run 49273314828; next-iteration CI pending",
+    "relatedUpstreamTests": "354 passed locally across QQ core, host adapter and relay suites; no live requests",
+    "fullSuite": "previous baseline: 18430 passed, 13 failed, 8 skipped, 5 errors; seven failures also reproduced on untouched upstream",
+    "requirementsRegister": "project/REQUIREMENTS.md"
   },
   "release": null,
-  "next": "Push to an authenticated main, inspect CI, then validate packaging identities and coexistence per platform.",
-  "lastVerifiedCodeCommit": "68c42343b6c8fb9fe7ab37989557207218ce725d"
+  "next": "Review KuGou host error/fallback behavior, and isolate desktop profile/installer identities before platform checks.",
+  "lastVerifiedCodeCommit": "8e005b17dd1b552e13d2ae6a6bcbcbb4ffd1f9cf"
 }
