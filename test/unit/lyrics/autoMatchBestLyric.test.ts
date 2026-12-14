@@ -1723,6 +1723,52 @@ describe('autoMatchBestLyric', () => {
         });
     });
 
+    describe('QQ duplicate catalog entries', () => {
+        const base = { name: 'Idol', durationMs: 214000, artists: [{ id: 1, name: 'YOASOBI' }], album: { id: 2, name: 'Idol' } };
+        const lines = { ...base, id: 301, qqMid: 'lines-edition' };
+        const words = { ...base, id: 302, qqMid: 'words-edition', durationMs: 214400 };
+        const live = { ...base, id: 303, qqMid: 'live-edition', name: 'Idol (Live)' };
+
+        beforeEach(() => {
+            cloudSearchMock.mockResolvedValue({ result: { songs: [] } });
+            searchKugouLyricsMock.mockResolvedValue([]);
+        });
+
+        it('checks one exact QQ duplicate when the first only has line timing', async () => {
+            searchQQLyricsMock.mockResolvedValue([lines, live, words]);
+            fetchQQLyricsMock.mockResolvedValueOnce(createLyrics(false)).mockResolvedValueOnce(createLyrics(true));
+            const result = await autoMatchBestLyric('Idol', 'YOASOBI', 214000, { album: 'Idol', preferredSource: 'qq' });
+            expect(result).toMatchObject({ source: 'qq', qqMid: 'words-edition', lyrics: { isWordByWord: true } });
+            expect(fetchQQLyricsMock.mock.calls.map(call => call[0].qqMid)).toEqual(['lines-edition', 'words-edition']);
+        });
+
+        it('keeps usable timing when the optional duplicate fails and does not treat the first request failure as absent lyrics', async () => {
+            searchQQLyricsMock.mockResolvedValue([lines, words]);
+            fetchQQLyricsMock.mockResolvedValueOnce(createLyrics(false)).mockRejectedValueOnce(new Error('offline'));
+            expect(await autoMatchBestLyric('Idol', 'YOASOBI', 214000, { album: 'Idol', preferredSource: 'qq' }))
+                .toMatchObject({ source: 'qq', qqMid: 'lines-edition' });
+            expect(fetchQQLyricsMock).toHaveBeenCalledTimes(2);
+
+            fetchQQLyricsMock.mockClear();
+            fetchQQLyricsMock.mockRejectedValueOnce(new Error('offline'));
+            await autoMatchBestLyric('Idol', 'YOASOBI', 214000, { album: 'Idol', preferredSource: 'qq' });
+            expect(fetchQQLyricsMock.mock.calls.map(call => call[0].qqMid)).toEqual(['lines-edition']);
+        });
+
+        it('does not probe a different album, a live cut, or an unknown duration as an exact QQ duplicate', async () => {
+            searchQQLyricsMock.mockResolvedValue([
+                lines,
+                live,
+                { ...words, durationMs: 0 },
+                { ...words, id: 304, qqMid: 'other-album', album: { id: 3, name: 'Other album' } },
+            ]);
+            fetchQQLyricsMock.mockResolvedValueOnce(createLyrics(false));
+            expect(await autoMatchBestLyric('Idol', 'YOASOBI', 214000, { album: 'Idol', preferredSource: 'qq' }))
+                .toMatchObject({ source: 'qq', qqMid: 'lines-edition' });
+            expect(fetchQQLyricsMock).toHaveBeenCalledTimes(1);
+        });
+    });
+
     describe('with another name for the artist', () => {
         const qqSong = (name: string, artist: string, durationMs: number) => (
             { id: 201, name, durationMs, artists: [{ id: 1, name: artist }], album: { id: 0, name: '' }, qqMid: 'mid123' }

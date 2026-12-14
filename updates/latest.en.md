@@ -23,3 +23,5 @@ YouTube Music session retention (19c679c): HTTP 200 guest-shaped responses no lo
 YouTube Music now offers an independent metadata setting: follow the interface or prefer Japanese when the provider offers a Japanese name. Recording IDs and playback clients stay unchanged. Regression fixtures cover switching, restarting, stale requests, and a cover staying distinct. Japanese display is not guaranteed for every track, and cross-source lyric matching has not changed.
 
 Japanese and English YouTube Music names can now be used as lyric-search aliases only when the source confirms the same recording ID and a close duration. The alias round rejects different take/version markers and missing or mismatched durations, without lowering the scoring threshold or changing manual selections.
+
+QQ lyric matching now makes at most one short extra check for an exact catalog duplicate with the same title, artist, album and nearly identical runtime. It upgrades to verified word timing only, keeps usable line timing on failure, and leaves manually selected lyrics alone. Cloud/live catalog behavior has not yet been verified.

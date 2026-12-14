@@ -31,6 +31,8 @@ import { asksBeforeOwnWordTiming, keepsOwnWordTiming } from './ownWordTiming';
 
 const PROVIDER_SEARCH_TIMEOUT_MS = 3500;
 const SAME_RECORDING_ALIAS_DURATION_SLACK_MS = 4000;
+const QQ_DUPLICATE_DURATION_SLACK_MS = 1000;
+const QQ_DUPLICATE_LYRIC_TIMEOUT_MS = 1500;
 const PROVIDER_LYRIC_TIMEOUT_MS = 5000;
 const AUTO_MATCH_SEARCH_LIMIT = 10;
 const SHOULD_LOG_MATCH_DETAILS = import.meta.env.DEV;
@@ -282,6 +284,7 @@ interface AutoMatchRun {
     // A platform source's search or lyric fetch threw (an upstream refusal, the network, the fallback's gate or breaker)
     // or timed out: what it would have found is not known.
     failed: boolean;
+    qqDuplicateProbed?: boolean;
 }
 
 // What withTimeout answers for a search that did not answer in time: a failure, not "nothing found".
@@ -294,6 +297,17 @@ const TIMED_OUT = Symbol('timed out');
  * Returns the parsed lyrics and matching details, or null if no reliable match is found.
  * `searchesWithoutAlbum`: options.retryWithoutAlbum, for the round under the given title and artist only.
  */
+const strictCredit = (value: string) => value.normalize('NFKC').toLowerCase().trim().replace(/\s+/gu, ' ');
+
+function isExactQqEdition(target: { title: string; artist: string; album?: string; durationMs: number }, song: SongResult): boolean {
+    const length = normalizeLyricMatchDurationMs(song.durationMs);
+    return Boolean(target.album?.trim() && target.artist.trim() && target.title.trim() && target.durationMs > 0 && length > 0
+        && Math.abs(target.durationMs - length) <= QQ_DUPLICATE_DURATION_SLACK_MS
+        && strictCredit(song.name || '') === strictCredit(target.title)
+        && strictCredit(song.artists.map(artist => artist.name).join(', ')) === strictCredit(target.artist)
+        && strictCredit(song.album?.name || '') === strictCredit(target.album));
+}
+
 async function matchUnderArtist(
     title: string,
     artist: string,
@@ -332,6 +346,7 @@ async function matchUnderArtist(
     let sharedChorusSource: LyricProviderSource | null = null;
     let sharedChorusSongId: string | null = null;
     const bestCandidates = new Map<LyricProviderSource, SongResult | null>();
+    let qqDuplicate: SongResult | undefined;
     // Each source's song only a cover's timing takes (selectBestCandidate), asked after everything else.
     const coverTimingCandidates = new Map<LyricProviderSource, SongResult>();
     const songHasLyrics = options.songHasLyrics === true
@@ -414,6 +429,15 @@ async function matchUnderArtist(
                 });
             }
             const pick = selectBestCandidate(source, songs, targetSong);
+            if (source === 'qq' && !options.metadataCandidate && !options.exactMatchOnly
+                && pick.song && isExactQqEdition(targetSong, pick.song)) {
+                const top = pick.song;
+                const key = access.songKey(top);
+                qqDuplicate = songs.slice(0, AUTO_MATCH_SEARCH_LIMIT).find(candidate =>
+                    access.songKey(candidate) !== key && isExactQqEdition(targetSong, candidate)
+                    && Math.abs(normalizeLyricMatchDurationMs(candidate.durationMs) - normalizeLyricMatchDurationMs(top.durationMs))
+                        <= QQ_DUPLICATE_DURATION_SLACK_MS);
+            }
             // The first search's song for a cover's timing stays: the search without the album is the looser one.
             if (!sameRecordingAlias && pick.coverTiming && !coverTimingCandidates.has(source)) coverTimingCandidates.set(source, pick.coverTiming);
             if (pick.song || !access.artistAliases || !artist.trim()) return pick.song;
@@ -437,7 +461,7 @@ async function matchUnderArtist(
     };
 
     // The source's lyrics for `song`: those already in hand when it is the active song, else fetched.
-    const getProcessed = async (source: LyricProviderSource, song: SongResult): Promise<ProviderLyricsResult | null> => {
+    const getProcessed = async (source: LyricProviderSource, song: SongResult, timeoutMs = PROVIDER_LYRIC_TIMEOUT_MS): Promise<ProviderLyricsResult | null> => {
         const access = getLyricSourceAccess(source, 'lyrics', options.fallbackPriority);
         if (providerCandidate?.providerId === source && access.songKey(providerCandidate.song) === access.songKey(song)) {
             return providerCandidate.lyricsResult;
@@ -451,7 +475,7 @@ async function matchUnderArtist(
                         ? activeProviderChorusRanges
                         : sharedChorusRanges,
                 }),
-                PROVIDER_LYRIC_TIMEOUT_MS,
+                timeoutMs,
                 `${source} lyric fetch for ${song.id}`,
                 TIMED_OUT,
             );
@@ -564,11 +588,24 @@ async function matchUnderArtist(
         // is not asked once another source has given lines.
         if (linesOnly && lineByLineFallback) return null;
 
-        const song = await getBestCandidate(source);
+        let song = await getBestCandidate(source);
         if (!song) return null;
         console.log(`[autoMatchBestLyric] Checking ${source} candidate: "${song.name}" by "${song.artists?.map(artist => artist.name).join(', ')}"`);
-        const processed = await getProcessed(source, song);
+        let processed = await getProcessed(source, song);
         if (!processed) return null;
+        // An exact duplicate may have authored word timings that the top
+        // catalog entry lacks. A request failure is not evidence of missing
+        // lyrics, and a weaker recording guess must not replace a usable match.
+        if (source === 'qq' && qqDuplicate && !run.qqDuplicateProbed
+            && !processed.isPureMusic && !processed.lyrics?.isWordByWord) {
+            run.qqDuplicateProbed = true;
+            const duplicate = qqDuplicate;
+            const alternate = await getProcessed(source, duplicate, QQ_DUPLICATE_LYRIC_TIMEOUT_MS).catch(() => null);
+            if (alternate && !alternate.isPureMusic && hasRenderableLyrics(alternate.lyrics) && alternate.lyrics.isWordByWord) {
+                song = duplicate;
+                processed = alternate;
+            }
+        }
 
         const access = getLyricSourceAccess(source);
         if (!linesOnly) {
