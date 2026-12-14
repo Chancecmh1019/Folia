@@ -102,6 +102,13 @@ describe('YouTube Music normalization', () => {
         expect(() => normalizeYtmSong(null)).toThrow('no id');
     });
 
+    it('keeps private uploads out of catalog audio and gives their normal YouTube Music page', async () => {
+        const song = normalizeYtmSong(wireSong('upload00001', { privateUpload: true }));
+        expect(ytmProvider.getSongPageUrl?.(song)).toBe('https://music.youtube.com/watch?v=upload00001');
+        await expect(ytmProvider.playback!.getAudioSource(song, 'standard')).rejects.toMatchObject({ code: 'unsupported' });
+        expect(request).not.toHaveBeenCalled();
+    });
+
     it('marks the liked-music list as the account\'s own and keeps an album\'s playlist id', () => {
         expect(normalizeYtmCollection({ id: 'LM', type: 'playlist', name: 'Liked Music', coverUrl: 'c', trackCount: 4, isLiked: true }))
             .toMatchObject({ providerId: 'ytm', id: 'LM', type: 'playlist', trackCount: 4, isLiked: true, isOwned: true });

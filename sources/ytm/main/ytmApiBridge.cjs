@@ -702,7 +702,7 @@ function createYtmApiBridge({
   // songs are matched song by song, in the page's order: a song is given what the page says of
   // the next row of that song, which may be no id. `trackCount` is the count the first page's
   // header names, where it names one.
-  const playlistPageOf = (page, further, YTNodes, rowIds = [], trackCount) => {
+  const playlistPageOf = (page, further, YTNodes, rowIds = [], trackCount, allowPrivateUploads = false) => {
     const left = [...rowIds];
     const withRow = song => {
       const at = left.findIndex(row => row.videoId === song.id);
@@ -720,7 +720,7 @@ function createYtmApiBridge({
     if (!further && !shelf && trackCount > 0) throw ytmError('invalid-response', 'YouTube Music playlist page has no rows');
     const next = rows.find(row => row?.type === 'ContinuationItem')?.endpoint?.payload?.token ?? shelf?.continuation;
     return {
-      items: rows.map(row => catalog.songFromListItem(row)).filter(Boolean).map(withRow),
+      items: rows.map(row => catalog.songFromListItem(row, { allowPrivateUploads })).filter(Boolean).map(withRow),
       ...(typeof next === 'string' && next ? { continuation: next } : {}),
     };
   };
@@ -1077,7 +1077,7 @@ function createYtmApiBridge({
         const data = await browseWeb(web, params.continuation ? { continuation: params.continuation } : { browseId: `VL${id}` });
         // The first page has the list's header, and with it the song count, where it names one.
         const trackCount = params.continuation ? undefined : webPages.playlistCountOf(data);
-        const page = playlistPageOf(Parser.parseResponse(data), Boolean(params.continuation), YTNodes, webPages.playlistRowsOf(data), trackCount);
+        const page = playlistPageOf(Parser.parseResponse(data), Boolean(params.continuation), YTNodes, webPages.playlistRowsOf(data), trackCount, true);
         const read = { ...page, items: await asShown(page.items) };
         // Of a list's first page only: a long list is read in many.
         if (params.continuation) return read;

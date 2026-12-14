@@ -57,7 +57,7 @@ const PUBLIC_PAGE = 'public ';
 // read: for the account's own playlist, usually private, which has to show a change the account
 // just made (how soon the guest read shows one was not measured). The liked list is never public.
 export const ytmPlaylistTracks = (id: string, limit: number, offset: number, asAccount = false) => trackPager.page(
-    `playlist:${id}`, offset, limit,
+    `playlist:${asAccount ? 'account:' : ''}${id}`, offset, limit,
     async continuation => {
         if (continuation === undefined ? !asAccount && id !== 'LM' : continuation.startsWith(PUBLIC_PAGE)) {
             // The first page falls back to the account's read; a further page has no such read to fall back to.
@@ -107,7 +107,7 @@ export const ytmCatalog: FoliumSourceCatalog = {
     // Rows from playlists carry display names only; the public watch page of the same video names
     // the artist and album by id and has the square cover.
     async resolveSongCatalogRefs(song) {
-        if (!needsCatalogRefs(song)) return song;
+        if (song.kind === 'private-upload' || !needsCatalogRefs(song)) return song;
         const detail = await songDetails.get(song.id).catch(() => null);
         if (!detail) return song;
         const resolved = normalizeYtmSong(detail);

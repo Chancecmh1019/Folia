@@ -24,6 +24,8 @@ export interface YtmWireSong {
     artists: YtmWireArtist[];
     album: { id: string; name: string; coverUrl: string };
     durationMs: number;
+    /** A privately owned upload seen only in an authenticated view. */
+    privateUpload?: true;
     // The id of the song's row in the playlist it was read from as the account (`playlist`).
     setVideoId?: string;
     // The track is a video, and its audio the video's: a music video no song was shown for, or one somebody uploaded.

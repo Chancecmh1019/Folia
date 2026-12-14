@@ -25,6 +25,7 @@ export const normalizeYtmSong = (raw: unknown): FoliumSourceSong => {
         artists: artistsOf(item.artists),
         album: { ...named(albumId, item.album?.name || ''), coverUrl: item.album?.coverUrl || '' },
         durationMs: Math.max(0, Number(item.durationMs) || 0),
+        ...(item.privateUpload === true ? { kind: 'private-upload', variant: 'private-upload' } : {}),
         ...(item.setVideoId ? { row: { id: item.setVideoId } } : {}),
         ...(item.video ? { video: true } : {}),
     };

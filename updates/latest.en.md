@@ -27,3 +27,5 @@ Japanese and English YouTube Music names can now be used as lyric-search aliases
 QQ lyric matching now makes at most one short extra check for an exact catalog duplicate with the same title, artist, album and nearly identical runtime. It upgrades to verified word timing only, keeps usable line timing on failure, and leaves manually selected lyrics alone. Cloud/live catalog behavior has not yet been verified.
 
 Lyrics settings now offer Smart, QQ Music first, and QQ Music only for new automatic searches. An imported or previously saved selection stays untouched. QQ-only permits original lyrics when no reliable QQ replacement is available; it does not search another provider for a replacement.
+
+Personally uploaded tracks are no longer discarded on owner-authenticated playlist pages when the pinned parser omits the row ID. Mixed and continued pages keep the verified upload ID without exposing it to the guest path. Private tracks open on YouTube Music; Folia-native playback and the standalone uploads library are not yet supported.

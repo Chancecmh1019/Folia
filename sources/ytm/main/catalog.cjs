@@ -30,8 +30,41 @@ const yearToTime = value => {
   return Number.isFinite(year) && year > 0 ? Date.UTC(year, 0, 1) : undefined;
 };
 
+const PRIVATE_UPLOAD_KIND = 'MUSIC_VIDEO_TYPE_PRIVATELY_OWNED_TRACK';
+
+function uploadDurationMs(text) {
+  const value = str(text).trim();
+  if (!/^\d+(?::[0-5]\d){1,2}$/.test(value)) return 0;
+  const seconds = value.split(':').reduce((total, part) => total * 60 + Number(part), 0);
+  return Number.isFinite(seconds) && seconds <= 12 * 60 * 60 ? seconds * 1000 : 0;
+}
+
+function privateUploadFromListItem(item, context, watch) {
+  // The current SDK leaves item.id unset for this recognized type. Use the
+  // explicit watch ID, never a library entity ID or an arbitrary menu link.
+  const id = watch.videoId;
+  const name = str(item.title).trim();
+  if (!context.allowPrivateUploads || typeof id !== 'string' || !VIDEO_ID.test(id) || !name
+    || (item.id != null && item.id !== id)) return null;
+  const artist = str(item.flex_columns?.[1]?.title).trim();
+  return {
+    id, name, privateUpload: true,
+    artists: artist ? [{ id: '', name: artist }] : context.artists ?? [],
+    album: {
+      // Keep the display label, but do not advertise an unresolved private album link.
+      id: '', name: str(item.flex_columns?.[2]?.title).trim() || context.albumName || '',
+      coverUrl: thumbnailUrl(item.thumbnail?.contents ?? item.thumbnails) || context.coverUrl || '',
+    },
+    durationMs: uploadDurationMs(item.fixed_columns?.[0]?.title),
+  };
+}
+
 // A song row: search result, album track or an artist's top song. `context` fills what album rows omit.
 function songFromListItem(item, context = {}) {
+  const watch = item?.flex_columns?.[0]?.title?.runs?.[0]?.endpoint?.payload;
+  if (watch?.watchEndpointMusicSupportedConfigs?.watchEndpointMusicConfig?.musicVideoType === PRIVATE_UPLOAD_KIND) {
+    return privateUploadFromListItem(item, context, watch);
+  }
   const id = item?.id;
   if (typeof id !== 'string' || !VIDEO_ID.test(id)) return null;
   const name = str(item.title);
@@ -47,7 +80,7 @@ function songFromListItem(item, context = {}) {
     },
     durationMs: Math.max(0, Number(item.duration?.seconds) || 0) * 1000,
     // (A row's title leads to what it plays, and says what kind of track that is.)
-    ...videoFieldsOf(item.flex_columns?.[0]?.title?.runs?.[0]?.endpoint?.payload),
+    ...videoFieldsOf(watch),
   };
 }
 

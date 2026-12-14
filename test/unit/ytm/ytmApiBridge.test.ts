@@ -1038,6 +1038,47 @@ describe('YouTube Music mixes and public playlists', () => {
         expect(Object.keys(guestOnly.yt.clients)).toEqual(['guest']);
     });
 
+    it('retains the owner’s private upload in a mixed playlist and its continuation, but never in the guest view', async () => {
+        const upload = {
+            title: 'Private fixture',
+            flex_columns: [{ title: { runs: [{ endpoint: { payload: {
+                videoId: 'upload00001', watchEndpointMusicSupportedConfigs: { watchEndpointMusicConfig: {
+                    musicVideoType: 'MUSIC_VIDEO_TYPE_PRIVATELY_OWNED_TRACK',
+                } },
+            } } }] } }, { title: 'Fixture artist' }],
+        };
+        const ordinary = { id: VIDEO, title: 'Catalog fixture' };
+        const { bridge, yt } = setup({ web: true, configure: client => {
+            if (client.kind !== 'web') return;
+            client.actions.execute.mockResolvedValue({ data: { ...asTheAccount, musicPlaylistShelfRenderer: { contents: [
+                { musicResponsiveListItemRenderer: { playlistItemData: { videoId: 'upload00001', playlistSetVideoId: 'private-row' } } },
+            ] } } });
+        } });
+        const first = { contents_memo: { getType: () => [{ contents: [ordinary, upload], continuation: 'page-two' }] } };
+        yt.libraries.Parser.parseResponse.mockReturnValueOnce(first);
+        const owner = await bridge.request('playlist', { id: 'PLfixture01' });
+        expect(owner).toMatchObject({ ok: true, data: { items: [
+            { id: VIDEO, name: 'Catalog fixture' },
+            { id: 'upload00001', name: 'Private fixture', setVideoId: 'private-row', privateUpload: true },
+        ], continuation: 'page-two' } });
+
+        yt.libraries.Parser.parseResponse.mockReturnValueOnce({ on_response_received_actions: [
+            { type: 'AppendContinuationItemsAction', contents: [upload] },
+        ] });
+        expect(await bridge.request('playlist', { id: 'PLfixture01', continuation: 'page-two' }))
+            .toMatchObject({ ok: true, data: { items: [{ id: 'upload00001', privateUpload: true }] } });
+        expect(yt.clients.web.actions.execute).toHaveBeenLastCalledWith('/browse',
+            expect.objectContaining({ continuation: 'page-two', parse: false }));
+
+        await bridge.request('public_playlist', { id: 'PLfixture01' });
+        yt.clients.guest.actions.execute.mockResolvedValueOnce(first);
+        expect(await bridge.request('public_playlist', { id: 'PLfixture01' }))
+            .toMatchObject({ ok: true, data: { items: [{ id: VIDEO }] } });
+        await bridge.request('logout');
+        expect(await bridge.request('playlist', { id: 'PLfixture01' }))
+            .toMatchObject({ ok: false, error: { code: 'auth-required' } });
+    });
+
     it('reads a public playlist as a guest of YouTube Music, a shelf first and then the rows each further page appends', async () => {
         const { bridge, yt } = setup({ web: true });
         const row = (id: string) => ({ type: 'MusicResponsiveListItem', id, title: `Song ${id}`, artists: [{ name: 'Artist', channel_id: 'UCartist' }], duration: { seconds: 60 } });

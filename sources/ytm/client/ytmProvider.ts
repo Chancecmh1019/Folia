@@ -3,7 +3,7 @@ import type {
     FoliumSourceSong, FoliumSourceUser, FoliumText,
 } from '@folia/folium';
 import { noteYtmAccount, ytmHasPremium } from './ytmAccount';
-import { requestYtm } from './ytmTransport';
+import { requestYtm, ytmError } from './ytmTransport';
 import type { YtmWireCollection, YtmWirePage, YtmWireSong, YtmWireWebLoginState } from './ytmTransport';
 import { createYtmPager, normalizeYtmCollection, normalizeYtmSong, normalizeYtmUser } from './ytmNormalize';
 import { clearYtmCatalogCache, ytmCatalog } from './ytmCatalog';
@@ -50,7 +50,7 @@ const aliasTitleKey = (value: string) => value.normalize('NFKC').trim().toLowerC
 async function ytmLyricSearchAlias(song: FoliumSourceSong) {
     // A raw video/upload is not an authenticated correspondence to a catalog recording.
     const durationMs = song.durationMs ?? 0;
-    if (song.video || !song.title.trim() || !Number.isFinite(durationMs) || durationMs <= 0) return null;
+    if (song.video || song.kind === 'private-upload' || !song.title.trim() || !Number.isFinite(durationMs) || durationMs <= 0) return null;
     const detail = await requestYtm<YtmWireSong | null>(
         EAST_ASIAN_TITLE.test(song.title) ? 'song_detail_en' : 'song_detail_ja', { id: song.id },
     );
@@ -100,6 +100,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
     // here. Only the newest attempt becomes `activeLogin`: an earlier one that is answered late and then given
     // up must not cancel the newest one's window.
     let loginStarts = 0;
+    let lastAccountId: string | null | undefined;
 
     const forgetPages = (): void => {
         searchPager.clear();
@@ -108,6 +109,11 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
         clearYtmCatalogCache();
         clearYtmLibraryCache();
         forgetYtmMusicPage();
+    };
+    const accountChanged = (id: string | null): void => {
+        if (lastAccountId === id) return;
+        lastAccountId = id;
+        forgetPages();
     };
     // Keep cached pages only for the effective provider language. In automatic
     // mode the host's localized marker changes with the interface language.
@@ -147,6 +153,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
         shortName: env.text('name.short'),
         mark: { letter: 'Y', color: '#e11d48' },
         describeFailure: describeYtmFailure,
+        itemKinds: { 'private-upload': { lyrics: 'none', likable: false, reported: false } },
         capabilities: {
             // Searching needs no account, but the federated search lists a source with sign-in only once signed
             // in, as it did the built-in provider (crossSource.ts: a platform with auth and no declaration).
@@ -172,7 +179,13 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                     return detail ? normalizeYtmSong(detail) : null;
                 },
                 // A music video a list showed as itself, its song not known in time, is played as that song.
+                getPageUrl: (song: FoliumSourceSong) => song.kind === 'private-upload' && /^[\w-]{11}$/.test(song.id)
+                    ? `https://music.youtube.com/watch?v=${song.id}` : null,
+                getAvailability: (song: FoliumSourceSong) => song.kind === 'private-upload'
+                    ? { state: 'unknown' as const, reason: 'restricted' as const }
+                    : { state: 'unknown' as const },
                 async getPlayedSong(song: FoliumSourceSong) {
+                    if (song.kind === 'private-upload') return null;
                     const { song: played } = await requestYtm<{ song: YtmWireSong | null }>('played_as', { id: song.id });
                     return played && normalizeYtmSong(played);
                 },
@@ -191,6 +204,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                 // be had at 'ultra' is served at 'high': the answer then names that level, so a copy kept of the
                 // song is of the level it was served at.
                 async getAudioSource(song: FoliumSourceSong, quality: FoliumSourceAudioQuality) {
+                    if (song.kind === 'private-upload') throw ytmError('unsupported', 'Open your private upload in YouTube Music to play it');
                     const startedAt = Date.now();
                     const audio = await requestYtm<{ url: string; route: string; itag?: number; bitrate?: number; level?: 'high'; loudnessDb?: number }>('audio', { id: song.id, quality });
                     const served = audio.level ?? quality;
@@ -239,15 +253,18 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                 }),
                 async getLoginStatus() {
                     const user = await requestYtm<FoliumSourceUser | null>('login_status');
+                    accountChanged(user?.id ?? null);
                     noteYtmAccount(user);
                     return user ? normalizeYtmUser(user) : null;
                 },
                 // The quality levels listed depend on the account noted: the note goes with the account.
                 signInRanOut() {
+                    accountChanged(null);
                     noteYtmAccount(null);
                 },
                 async logout() {
                     activeLogin = null;
+                    accountChanged(null);
                     noteYtmAccount(null);
                     forgetPages();
                     resetYtmRecommendations();
@@ -284,6 +301,10 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                     }
                     if (answer.state === 'confirmed') {
                         // The account comes with the confirmation, as `login_status` gives it.
+                        const id = (answer.account as { id?: unknown } | null)?.id;
+                        // Even the same account signed in again may have a changed library view.
+                        if (typeof id === 'string') lastAccountId = id;
+                        forgetPages();
                         noteYtmAccount(answer.account);
                         resetYtmRecommendations();
                     }
