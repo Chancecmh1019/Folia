@@ -479,6 +479,32 @@
       },
       "missingTranslations": [],
       "brokenReferences": []
+    },
+    {
+      "id": "folium-api-guide",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "9364f774c1e8bd5c8af3df7ddc304c81f3d8b0f0",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/folium/api-guide.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/folium/api-guide.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/folium/api-guide.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/folium/api-guide.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     }
   ]
 }
