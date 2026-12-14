@@ -19,7 +19,7 @@ const YTM_OPERATIONS = Object.freeze([
   'login_status', 'logout',
   'set_metadata_language',
   'web_login_start', 'web_login_check', 'web_login_open', 'web_login_cancel',
-  'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'audio',
+  'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'song_detail_ja', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'audio',
   'explore', 'mix', 'playlist_edit', 'list_save', 'list_saved', 'song_like', 'song_versions', 'played_as',
 ]);
 
@@ -1013,9 +1013,10 @@ function createYtmApiBridge({
       return songOfWatchPage(await guest.actions.execute('/next', { videoId: id, client: 'YTMUSIC', parse: true }), id, YTNodes);
     },
 
-    // The same page in English and in Chinese, whatever the app's language is.
+    // The same recording by ID in another language; these reads carry no account.
     song_detail_en: params => songInLanguage(params, 'en'),
     song_detail_zh: params => songInLanguage(params, 'zh-CN'),
+    song_detail_ja: params => songInLanguage(params, 'ja'),
 
     // Line-timed lyrics as LRC text, or null when the track has none.
     async lyrics(params) {

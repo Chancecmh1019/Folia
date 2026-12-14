@@ -5,7 +5,7 @@ import { fetchAmllDbLyrics, getAmllDbMusicIds } from './providers/amllDbProvider
 import { applyChorusRangesByTime } from './chorusEffects';
 import type { ChorusRange } from './chorusEffects';
 import { normalizeLyricMatchDurationMs } from './duration';
-import { AUTO_MATCH_MIN_SCORE, calculateMatchScoreDetails, isCoverSingersRecording, isSameSongTitleVersion, type MatchAliases } from './matchScore';
+import { AUTO_MATCH_MIN_SCORE, calculateMatchScoreDetails, isCoverSingersRecording, isSameSongTitleVersion, isSameTitleVersion, type MatchAliases } from './matchScore';
 import { getMatchArtistAliases, isNearAliasCandidate } from './matchAliases';
 import { buildLyricSearchQuery } from './searchQuery';
 import { metadataIdentityOf } from './metadataIdentity';
@@ -30,6 +30,7 @@ import { asksBeforeOwnWordTiming, keepsOwnWordTiming } from './ownWordTiming';
 // Utility module for preferring word-by-word lyrics while retaining a usable line-by-line fallback.
 
 const PROVIDER_SEARCH_TIMEOUT_MS = 3500;
+const SAME_RECORDING_ALIAS_DURATION_SLACK_MS = 4000;
 const PROVIDER_LYRIC_TIMEOUT_MS = 5000;
 const AUTO_MATCH_SEARCH_LIMIT = 10;
 const SHOULD_LOG_MATCH_DETAILS = import.meta.env.DEV;
@@ -300,6 +301,7 @@ async function matchUnderArtist(
     options: AutoMatchBestLyricOptions,
     run: AutoMatchRun,
     searchesWithoutAlbum = false,
+    sameRecordingAlias = false,
 ): Promise<AutoMatchBestLyricResult> {
     const searchQuery = buildLyricSearchQuery(title, artist, options.album);
     const albumlessQuery = buildLyricSearchQuery(title, artist);
@@ -404,9 +406,16 @@ async function matchUnderArtist(
                     return exactCandidate ?? null;
                 }
             }
+            if (sameRecordingAlias) {
+                songs = songs.filter(song => {
+                    const length = normalizeLyricMatchDurationMs(song.durationMs);
+                    return normalizedDurationMs > 0 && length > 0 && Math.abs(length - normalizedDurationMs) <= SAME_RECORDING_ALIAS_DURATION_SLACK_MS
+                        && isSameTitleVersion(title, song.name || '');
+                });
+            }
             const pick = selectBestCandidate(source, songs, targetSong);
             // The first search's song for a cover's timing stays: the search without the album is the looser one.
-            if (pick.coverTiming && !coverTimingCandidates.has(source)) coverTimingCandidates.set(source, pick.coverTiming);
+            if (!sameRecordingAlias && pick.coverTiming && !coverTimingCandidates.has(source)) coverTimingCandidates.set(source, pick.coverTiming);
             if (pick.song || !access.artistAliases || !artist.trim()) return pick.song;
             // None taken: the candidates whose title and length match while the artist does not are scored again with
             // the other names the source lists for their artists (matchAliases.ts). A cover's timing reads no alias.
@@ -592,6 +601,9 @@ async function matchUnderArtist(
     // selectAmllDbSearchCandidate's. With no artist to check an entry against, nothing is searched. Made once per
     // song (`run`).
     const findAmllDbSearchCandidate = async (): Promise<SongResult | null> => {
+        // An AMLL title search does not report recording duration. In this
+        // alias-only round use AMLL only via an already verified platform ID.
+        if (sameRecordingAlias) return null;
         if (!title.trim() || !artist.trim()) {
             console.log('[autoMatchBestLyric] Skipping AMLLDB search because the title or artist is empty.');
             return null;
@@ -808,9 +820,10 @@ async function matchUnderNames(
         // An original name leaves the bracketed part out, and that may be what said the song is the
         // backing track: the match score keeps such markers apart, the alias would lose them.
         const dropsInstrumental = alias !== null && INSTRUMENTAL_MARKER.test(title) && !INSTRUMENTAL_MARKER.test(alias.title);
-        if (alias && alias.title !== title && !dropsInstrumental) {
+        const ytmAlias = alias?.song.sourceRef?.kind === 'online' && alias.song.sourceRef.providerId === 'ytm';
+        if (alias && alias.title !== title && !dropsInstrumental && (!ytmAlias || isSameTitleVersion(title, alias.title))) {
             console.log(`[autoMatchBestLyric] Searching again as "${alias.title}" by "${alias.artist}"`);
-            const result = await matchUnderArtist(alias.title, alias.artist, durationMs, { ...options, album: alias.album || options.album }, run);
+            const result = await matchUnderArtist(alias.title, alias.artist, durationMs, { ...options, album: alias.album || options.album }, run, false, ytmAlias);
             if (isLastResort(result)) {
                 best ??= result;
             } else if (result && (!best || isLastResort(best) || (!result.isPureMusic && result.lyrics.isWordByWord))) {

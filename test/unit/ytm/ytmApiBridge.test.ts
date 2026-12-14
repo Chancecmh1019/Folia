@@ -214,7 +214,7 @@ describe('YouTube Music desktop bridge', () => {
         expect(Object.keys(yt.clients)).toEqual(['guest']);
     });
 
-    it('reads a track\'s names in English or in Chinese with a request of its own, on no session', async () => {
+    it('reads a track\'s names in English, Chinese, or Japanese with a request of its own, on no session', async () => {
         const { bridge, yt, fetch } = setup();
         const entry = Object.assign(new yt.PlaylistPanelVideo(), { video_id: VIDEO, title: 'Wonderwall', artists: [{ name: 'Oasis', channel_id: 'UCoasis' }], album: { id: 'MPREb_album', name: 'Album' } });
         yt.libraries.Parser.parseResponse.mockReturnValue({ contents_memo: { getType: () => [entry] } });
@@ -228,6 +228,10 @@ describe('YouTube Music desktop bridge', () => {
         fetch.mockResolvedValueOnce(json({}));
         await bridge.request('song_detail_zh', { id: VIDEO });
         expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({ context: { client: { clientName: 'WEB_REMIX', clientVersion: '1.20250219', hl: 'zh-CN' } }, videoId: VIDEO });
+        fetch.mockResolvedValueOnce(json({}));
+        await bridge.request('song_detail_ja', { id: VIDEO });
+        expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({ context: { client: { clientName: 'WEB_REMIX', clientVersion: '1.20250219', hl: 'ja' } }, videoId: VIDEO });
+        expect(fetch.mock.calls[2][1].headers).toEqual({ 'Content-Type': 'application/json' });
         // The sessions that name songs go on asking in the app's language: none was built or touched for this.
         expect(yt.create).not.toHaveBeenCalled();
 
@@ -236,10 +240,10 @@ describe('YouTube Music desktop bridge', () => {
         expect(await bridge.request('song_detail_en', { id: VIDEO })).toEqual({ ok: true, data: null });
         fetch.mockResolvedValueOnce(json({}, 500));
         expect(await bridge.request('song_detail_zh', { id: VIDEO })).toMatchObject({ ok: false, error: { code: 'unavailable' } });
-        for (const operation of ['song_detail_en', 'song_detail_zh']) {
+        for (const operation of ['song_detail_en', 'song_detail_zh', 'song_detail_ja']) {
             expect(await bridge.request(operation, { id: 'nope' })).toMatchObject({ ok: false, error: { code: 'invalid-response' } });
         }
-        expect(fetch).toHaveBeenCalledTimes(4);
+        expect(fetch).toHaveBeenCalledTimes(5);
     });
 
     it('follows an artist\'s full release list and falls back to the carousel when that fails', async () => {

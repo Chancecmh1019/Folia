@@ -1,5 +1,5 @@
 {
-  "phase": "youtube-music-metadata-language",
+  "phase": "youtube-music-recording-aware-lyric-alias",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
@@ -23,6 +23,6 @@
     "ci": "https://github.com/Chancecmh1019/Folia/actions/runs/49273314828",
     "artifactSha256": "a3698b54302b19fcfbb2b410f00f7b7fd2849c848e1fbbfaa3f38794394a78e6"
   },
-  "next": "Verify the optional Japanese metadata setting under CI and a permitted client. Then add recording-aware title/artist aliases for lyric matching without weakening thresholds. macOS live session continuity remains unverified.",
+  "next": "Verify Japanese metadata and recording-aware lyric aliases in CI and a permitted client. Next review the priority path for high-confidence QQ word-synchronized lyrics. macOS live session continuity remains unverified.",
   "lastVerifiedCodeCommit": "19c679cd2e3336b49c1f4bab016137fe3a524d18"
 }

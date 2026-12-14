@@ -1777,6 +1777,37 @@ describe('autoMatchBestLyric', () => {
             expect(alias).toHaveBeenCalledOnce();
         });
 
+        it('uses a YouTube Music Japanese alias without taking a live, cover or unknown-duration candidate', async () => {
+            const song = { id: 'm9SMT5ipbxk', name: 'Idol', durationMs: 214000,
+                artists: [{ id: '', name: 'YOASOBI' }], album: { id: '', name: '' },
+                sourceRef: { kind: 'online' as const, providerId: 'ytm', mediaId: 'm9SMT5ipbxk' } };
+            const searchAlias = async () => ({ song, title: 'アイドル', artist: 'YOASOBI' });
+            const lookalikes = [
+                { ...qqSong('アイドル（ライブ）', 'YOASOBI', 214000), id: 202, qqMid: 'live' },
+                { ...qqSong('アイドル (Cover)', 'Other Singer', 214000), id: 203, qqMid: 'cover' },
+                { ...qqSong('アイドル', 'YOASOBI', 0), id: 204, qqMid: 'unknown' },
+            ];
+            searchQQLyricsMock.mockImplementation(async query => query.includes('アイドル') ? lookalikes : []);
+            fetchQQLyricsMock.mockResolvedValue(createLyrics(true));
+            expect(await autoMatchBestLyric(song.name, 'YOASOBI', song.durationMs, { searchAlias })).toBeNull();
+
+            searchQQLyricsMock.mockImplementation(async query => query.includes('アイドル')
+                ? [...lookalikes, qqSong('アイドル', 'YOASOBI', 214100)] : []);
+            await expect(autoMatchBestLyric(song.name, 'YOASOBI', song.durationMs, { searchAlias }))
+                .resolves.toMatchObject({ source: 'qq', id: 201 });
+        });
+
+        it('does not use a YouTube Music title alias that omits a live-version marker', async () => {
+            const song = { id: 'm9SMT5ipbxk', name: 'Idol (Live)', durationMs: 214000,
+                artists: [{ id: '', name: 'YOASOBI' }], album: { id: '', name: '' },
+                sourceRef: { kind: 'online' as const, providerId: 'ytm', mediaId: 'm9SMT5ipbxk' } };
+            const searchAlias = async () => ({ song, title: 'アイドル', artist: 'YOASOBI' });
+            searchQQLyricsMock.mockImplementation(async query => query.includes('アイドル') ? [qqSong('アイドル', 'YOASOBI', 214000)] : []);
+            fetchQQLyricsMock.mockResolvedValue(createLyrics(true));
+            await expect(autoMatchBestLyric(song.name, 'YOASOBI', song.durationMs, { searchAlias })).resolves.toBeNull();
+            expect(searchQQLyricsMock.mock.calls.some(call => call[0].includes('アイドル'))).toBe(false);
+        });
+
         it('does not trade a backing-track title for its original name', async () => {
             // 「X (伴奏)」 under its original name would match the sung version, of nearly the same length.
             const alias = vi.fn().mockResolvedValueOnce({ song: {} as any, title: '夜に駆ける', artist: 'YOASOBI' });

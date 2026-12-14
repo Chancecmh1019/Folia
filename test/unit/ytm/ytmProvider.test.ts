@@ -762,6 +762,25 @@ describe('YouTube Music provider', () => {
         expect(await ytmProvider.lyrics!.getLyrics(song)).toEqual({ lyrics: null, isPureMusic: false });
     });
 
+    it('uses localized lyrics aliases only for the same provider recording and plausible duration', async () => {
+        const original = normalizeYtmSong(wireSong('m9SMT5ipbxk', { name: 'Idol' }));
+        const alias = ytmProvider.lyrics!.getSearchAlias!;
+        request.mockResolvedValueOnce(wireSong());
+        await expect(alias(original)).resolves.toMatchObject({ title: 'アイドル', artist: 'YOASOBI', album: 'アイドル' });
+        expect(request).toHaveBeenLastCalledWith('song_detail_ja', { id: 'm9SMT5ipbxk' });
+
+        request.mockResolvedValueOnce(wireSong('cover000001'));
+        await expect(alias(original)).resolves.toBeNull();
+        request.mockResolvedValueOnce(wireSong('m9SMT5ipbxk', { durationMs: 236000 }));
+        await expect(alias(original)).resolves.toBeNull();
+        request.mockResolvedValueOnce(wireSong('m9SMT5ipbxk', { artists: [{ id: 'different-artist', name: 'Another singer' }] }));
+        await expect(alias(original)).resolves.toBeNull();
+
+        request.mockResolvedValueOnce(wireSong('m9SMT5ipbxk', { name: 'Idol' }));
+        await expect(alias(normalizeYtmSong(wireSong()))).resolves.toMatchObject({ title: 'Idol', artist: 'YOASOBI' });
+        expect(request).toHaveBeenLastCalledWith('song_detail_en', { id: 'm9SMT5ipbxk' });
+    });
+
     it('gives the artist\'s name from the English page for a name that is not in Latin letters, and from the Chinese page for one that is', async () => {
         const other = (song: unknown) => ytmProvider.lyrics!.getAlternateArtistName!(normalizeYtmSong(song));
         const named = (...names: string[]) => wireSong('rj5wZqReXQE', { artists: names.map(name => ({ id: '', name })) });

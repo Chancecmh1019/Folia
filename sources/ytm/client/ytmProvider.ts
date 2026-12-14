@@ -43,6 +43,34 @@ const WEB_LOGIN_TTL_MS = 12 * 60 * 1000;
 
 // A letter of any script but Latin.
 const NON_LATIN_LETTER = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
+const EAST_ASIAN_TITLE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+
+const aliasTitleKey = (value: string) => value.normalize('NFKC').trim().toLowerCase();
+
+async function ytmLyricSearchAlias(song: FoliumSourceSong) {
+    // A raw video/upload is not an authenticated correspondence to a catalog recording.
+    const durationMs = song.durationMs ?? 0;
+    if (song.video || !song.title.trim() || !Number.isFinite(durationMs) || durationMs <= 0) return null;
+    const detail = await requestYtm<YtmWireSong | null>(
+        EAST_ASIAN_TITLE.test(song.title) ? 'song_detail_en' : 'song_detail_ja', { id: song.id },
+    );
+    const title = detail?.name?.trim();
+    if (!detail || detail.id !== song.id || !title || aliasTitleKey(title) === aliasTitleKey(song.title)
+        || !Number.isFinite(detail.durationMs) || detail.durationMs <= 0 || Math.abs(detail.durationMs - durationMs) > 4000) return null;
+    const originalArtistIds = song.artists.map(artist => artist.id);
+    const alternativeArtistIds = detail.artists.map(artist => artist.id);
+    if (originalArtistIds.length > 0 && alternativeArtistIds.length > 0 && originalArtistIds.every(Boolean)
+        && alternativeArtistIds.every(Boolean)) {
+        const original = new Set(originalArtistIds);
+        const alternative = new Set(alternativeArtistIds);
+        if (original.size !== alternative.size || [...original].some(id => !alternative.has(id))) return null;
+    }
+    const artist = detail.artists.map(item => item.name?.trim()).filter(Boolean).join(', ');
+    if (!artist) return null;
+    const album = detail.album?.name?.trim();
+    return { title, artist, ...(album ? { album } : {}) };
+}
+
 // A line of LRC with its time and some words: the lyrics are timed where there is one.
 const TIMED_LINE = /^[^\S\r\n]*(?:\[\d{1,4}:\d{1,2}(?:[.:]\d{1,3})?\])+[^\S\r\n]*\S/gm;
 
@@ -183,6 +211,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                     console.log(`[Ytm] Own lyrics for ${song.id}: ${timed ? `${timed} timed lines` : 'none'}`);
                     return data && timed ? { main: { format: 'lrc' as const, text: data.mainText } } : null;
                 },
+                getSearchAlias: ytmLyricSearchAlias,
                 // A song is named as the pages of the app's language name it, and each language renames some
                 // artists: the Chinese pages give a few non-Chinese acts a Chinese name ("绿洲合唱团" for Oasis),
                 // the English ones romanise Chinese names ("Eason Chan"). Other sources list an artist under one of
