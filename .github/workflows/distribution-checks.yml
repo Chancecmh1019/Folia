@@ -18,6 +18,8 @@ jobs:
         run: |
           node --check electron/main.cjs
           node --test project/distribution.test.cjs project/desktop-profile.test.cjs
+      - name: Verify release contract and documentation
+        run: node --test project/release-contract.test.cjs
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 20
