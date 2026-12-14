@@ -1,0 +1,29 @@
+{
+  "format": "folia-playlist",
+  "version": 1,
+  "exportedAt": 1790000000000,
+  "playlist": {
+    "name": "Example playlist",
+    "createdAt": 1790000000000,
+    "entries": [
+      {
+        "source": "online",
+        "song": {
+          "id": "demo-track",
+          "name": "Example track",
+          "artists": [],
+          "album": {
+            "name": "Example album"
+          },
+          "durationMs": 180000,
+          "sourceRef": {
+            "kind": "online",
+            "providerId": "example",
+            "mediaId": "demo-track"
+          }
+        },
+        "addedAt": 1790000000000
+      }
+    ]
+  }
+}

@@ -1,0 +1,703 @@
+{
+  "referenceLanguage": "zh-TW",
+  "languages": [
+    "zh-TW",
+    "en",
+    "ja",
+    "ko"
+  ],
+  "baselineInventory": "project/DOCUMENTATION_INVENTORY.json",
+  "documents": [
+    {
+      "id": "overview",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "README.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "README.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "README.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "README.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "documentation-index",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/README.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/README.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/README.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/README.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "contributing",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "CONTRIBUTING.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "CONTRIBUTING.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "CONTRIBUTING.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "CONTRIBUTING.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "web-guide",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "public/guide/index.html",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "public/guide/en.html",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "public/guide/ja.html",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "public/guide/ko.html",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "release-policy",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/release-policy.zh-TW.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/release-policy.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/release-policy.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/release-policy.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "macos-warning",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/desktop/macos-app-damaged.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/desktop/macos-app-damaged.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/desktop/macos-app-damaged.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/desktop/macos-app-damaged.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "architecture",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "c612d2c93c20a6da2936385bb9824884b4a7f3e7",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/technical.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/technical.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/technical.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/technical.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "local-library",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "98b34acc38a89bad8dc5d8dfa659c520d9be5c49",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/local-library-management.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/local-library-management.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/local-library-management.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/local-library-management.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "folium-api",
+      "sourceLanguage": "zh-Hans (inherited)",
+      "verifiedSourceRevision": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",
+      "status": "inventory-only",
+      "translations": {},
+      "missingTranslations": [
+        "zh-TW",
+        "en",
+        "ja",
+        "ko"
+      ],
+      "brokenReferences": [],
+      "legacyPath": "docs/folium/api.md"
+    },
+    {
+      "id": "folium-quickstart",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/folium/quickstart.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/folium/quickstart.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/folium/quickstart.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/folium/quickstart.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "playlist-schema",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "d757aa9c7b96533dac31a2c5d610c6bd030ba5c7",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/folia-playlist-file.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/folia-playlist-file.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/folia-playlist-file.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/folia-playlist-file.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "song-notes-schema",
+      "brokenReferences": [],
+      "sourceLanguage": "zh-TW",
+      "status": "reviewed",
+      "verifiedSourceRevision": "d757aa9c7b96533dac31a2c5d610c6bd030ba5c7",
+      "missingTranslations": [],
+      "translations": {
+        "zh-TW": {
+          "path": "docs/song-notes-file.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/song-notes-file.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/song-notes-file.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/song-notes-file.ko.md",
+          "status": "reviewed"
+        }
+      }
+    },
+    {
+      "id": "vercel-deployment",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "0655e1fede6fea6e6dab6f9e43f4c22fe9d32c25",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/deployment/vercel.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/deployment/vercel.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/deployment/vercel.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/deployment/vercel.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "desktop-lyric-api",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "5f7754018345cf0476b5598360e36eed98cb95f0",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/lyric-api.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/lyric-api.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/lyric-api.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/lyric-api.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "external-web-sources",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "f95e042bfbbc34f38a2dab29e5cf53d471496386",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/folium/web-sources.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/folium/web-sources.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/folium/web-sources.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/folium/web-sources.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "docker-local-deployment",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "03338a702decf88fd082018cae62f4d07e09452d",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/deployment/docker-local.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/deployment/docker-local.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/deployment/docker-local.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/deployment/docker-local.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "qq-music-vercel",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "d671207057c5243c6bc60ec173598b0f02820bd2",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/deployment/qq-vercel.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/deployment/qq-vercel.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/deployment/qq-vercel.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/deployment/qq-vercel.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "sync-local-deployment",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "69c27cb677d2eb292401d8334b03a17d587b618a",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/deployment/sync-local.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/deployment/sync-local.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/deployment/sync-local.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/deployment/sync-local.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "folium-api-guide",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "9364f774c1e8bd5c8af3df7ddc304c81f3d8b0f0",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/folium/api-guide.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/folium/api-guide.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/folium/api-guide.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/folium/api-guide.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "folium-source-starter",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "eaf8504edfa8cdce12f67d73e9cdb26b8cd6ac2d",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/folium/source-start.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/folium/source-start.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/folium/source-start.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/folium/source-start.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "folium-home-tabs",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "3c169af895a85b29922889371989588ae513bf6b",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/folium/home-tabs.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/folium/home-tabs.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/folium/home-tabs.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/folium/home-tabs.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "desktop-wallpaper-user-guide",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "b9d4a33e3e9c3b046e8fa03b2836eb454d027b94",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/desktop/wallpaper.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/desktop/wallpaper.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/desktop/wallpaper.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/desktop/wallpaper.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "client-logging",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "27a52dc1ae76db6cf820c0ccbe74126b98665583",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/client-logging.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/client-logging.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/client-logging.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/client-logging.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "library-suite-selection",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "e6a68f564a6a1eed8c96f24e55b39f97aadc5526",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/library-suite-choice.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/library-suite-choice.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/library-suite-choice.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/library-suite-choice.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "library-navigation-state",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "a4ff00df6c09473b0a9d8d3c2ff4c526baa8ed00",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/library-navigation.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/library-navigation.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/library-navigation.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/library-navigation.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "library-accounts",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "ffd80d103232e24b232d971ca8aad7a035884f5e",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/library-accounts.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/library-accounts.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/library-accounts.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/library-accounts.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    },
+    {
+      "id": "desktop-manual-updates",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "766490124fb862781dfcdab8db46c7d60f643be0",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/desktop/manual-update.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/desktop/manual-update.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/desktop/manual-update.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/desktop/manual-update.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
+    }
+  ]
+}

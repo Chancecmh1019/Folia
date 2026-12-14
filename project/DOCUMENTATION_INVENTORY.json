@@ -1,0 +1,828 @@
+{
+  "commit": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",
+  "methodology": "Initial automated triage only; verify prose and scope manually before translating. Protected rows are inventory categories, not blanket approval to omit other technical documentation.",
+  "totals": {
+    "simplified-signal": 104,
+    "protected-review": 22,
+    "mixed-or-uncertain": 6,
+    "han-no-simplified-signal": 3,
+    "localized-review": 6,
+    "no-han-signal": 21
+  },
+  "files": [
+    {
+      "file": ".github/ISSUE_TEMPLATE/功能建议.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 19
+    },
+    {
+      "file": ".github/ISSUE_TEMPLATE/报告问题.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 52
+    },
+    {
+      "file": ".github/release-candidate-template.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 55
+    },
+    {
+      "file": ".github/release-draft-template.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 55
+    },
+    {
+      "file": ".github/triage/prompts/duplicate-confirm.md",
+      "status": "protected-review",
+      "reason": "automation-prompt-not-public-documentation",
+      "distinctiveCharacters": 37
+    },
+    {
+      "file": ".github/triage/prompts/issue-classify.md",
+      "status": "protected-review",
+      "reason": "automation-prompt-not-public-documentation",
+      "distinctiveCharacters": 146
+    },
+    {
+      "file": ".github/triage/prompts/login-diagnose.md",
+      "status": "protected-review",
+      "reason": "automation-prompt-not-public-documentation",
+      "distinctiveCharacters": 113
+    },
+    {
+      "file": "AGENTS.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 197
+    },
+    {
+      "file": "CLAUDE.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 6
+    },
+    {
+      "file": "CONTRIBUTING.en.md",
+      "status": "mixed-or-uncertain",
+      "language": "en",
+      "distinctiveCharacters": 2
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 172
+    },
+    {
+      "file": "CONTRIBUTORS.md",
+      "status": "protected-review",
+      "reason": "legal-or-contributor-record",
+      "distinctiveCharacters": 16
+    },
+    {
+      "file": "LICENSE",
+      "status": "protected-review",
+      "reason": "legal-or-contributor-record"
+    },
+    {
+      "file": "README.en.md",
+      "status": "han-no-simplified-signal",
+      "language": "en"
+    },
+    {
+      "file": "README.ja.md",
+      "status": "localized-review",
+      "language": "ja",
+      "distinctiveCharacters": 14
+    },
+    {
+      "file": "README.ko.md",
+      "status": "localized-review",
+      "language": "ko"
+    },
+    {
+      "file": "README.md",
+      "status": "mixed-or-uncertain",
+      "distinctiveCharacters": 2
+    },
+    {
+      "file": "build/steamAudio.LICENSE.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "deploy/docker/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 208
+    },
+    {
+      "file": "deploy/docker/qq-api/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 220
+    },
+    {
+      "file": "dev-probe.html",
+      "status": "protected-review",
+      "reason": "runtime-html",
+      "distinctiveCharacters": 10
+    },
+    {
+      "file": "dev/coven/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 156
+    },
+    {
+      "file": "dev/dedicatus/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 228
+    },
+    {
+      "file": "dev/folium/folium-2-member-matrix.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 206
+    },
+    {
+      "file": "dev/folium/folium-2-plan.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 333
+    },
+    {
+      "file": "dev/folium/player-layout-demo/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 97
+    },
+    {
+      "file": "dev/folium/sample-account-console/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 124
+    },
+    {
+      "file": "dev/folium/sample-equalizer-console/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 116
+    },
+    {
+      "file": "dev/folium/sample-home-tab/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 61
+    },
+    {
+      "file": "dev/folium/sample-omni-console/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 115
+    },
+    {
+      "file": "dev/folium/sample-playback-console/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 100
+    },
+    {
+      "file": "dev/folium/sample-remote-actions/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 82
+    },
+    {
+      "file": "dev/folium/sample-source-full/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 49
+    },
+    {
+      "file": "dev/folium/sample-video-source/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 58
+    },
+    {
+      "file": "dev/icuFolia/jieba/LICENSE",
+      "status": "protected-review",
+      "reason": "legal-or-contributor-record"
+    },
+    {
+      "file": "dev/icuFolia/jieba/README.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "dev/mcp/ts-code-map/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 136
+    },
+    {
+      "file": "dev/perf/README.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "dev/perf/app/README.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "dev/perf/page.html",
+      "status": "protected-review",
+      "reason": "runtime-html"
+    },
+    {
+      "file": "dev/probes/bravais-perf/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 205
+    },
+    {
+      "file": "dev/probes/lattice-performance/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 5
+    },
+    {
+      "file": "dev/prototypes/bravais-kinds/index.html",
+      "status": "protected-review",
+      "reason": "runtime-html",
+      "distinctiveCharacters": 78
+    },
+    {
+      "file": "dev/prototypes/bravais/index.html",
+      "status": "protected-review",
+      "reason": "runtime-html",
+      "distinctiveCharacters": 232
+    },
+    {
+      "file": "dev/sources/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 168
+    },
+    {
+      "file": "dev/stemSplit/index.html",
+      "status": "protected-review",
+      "reason": "runtime-html",
+      "distinctiveCharacters": 35
+    },
+    {
+      "file": "docs/CODEMAP.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 71
+    },
+    {
+      "file": "docs/analysis-service-plan.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 210
+    },
+    {
+      "file": "docs/automix-memory-optimization.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 165
+    },
+    {
+      "file": "docs/bodian.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 136
+    },
+    {
+      "file": "docs/chore/known-non-bug-issues.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 102
+    },
+    {
+      "file": "docs/client-logging.md",
+      "status": "mixed-or-uncertain",
+      "distinctiveCharacters": 2
+    },
+    {
+      "file": "docs/desktop/macos-app-damaged.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 99
+    },
+    {
+      "file": "docs/folia-playlist-file.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 152
+    },
+    {
+      "file": "docs/folium/api.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 141
+    },
+    {
+      "file": "docs/folium/contributing.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 267
+    },
+    {
+      "file": "docs/folium/home-tabs.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 114
+    },
+    {
+      "file": "docs/folium/quickstart.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 117
+    },
+    {
+      "file": "docs/folium/sources.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 236
+    },
+    {
+      "file": "docs/folium/web-sources.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 133
+    },
+    {
+      "file": "docs/ku-go-api-docs.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 216
+    },
+    {
+      "file": "docs/library-suites.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 333
+    },
+    {
+      "file": "docs/linux-glyph-cache-fd-leak.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 137
+    },
+    {
+      "file": "docs/local-library-management.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 211
+    },
+    {
+      "file": "docs/lyric-api.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 144
+    },
+    {
+      "file": "docs/ponder-copy.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 313
+    },
+    {
+      "file": "docs/qq-music-deployment.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 219
+    },
+    {
+      "file": "docs/release-policy.en.md",
+      "status": "han-no-simplified-signal",
+      "language": "en"
+    },
+    {
+      "file": "docs/release-policy.ja.md",
+      "status": "localized-review",
+      "language": "ja",
+      "distinctiveCharacters": 15
+    },
+    {
+      "file": "docs/release-policy.ko.md",
+      "status": "localized-review",
+      "language": "ko"
+    },
+    {
+      "file": "docs/release-policy.zh-TW.md",
+      "status": "mixed-or-uncertain",
+      "language": "zh-TW",
+      "distinctiveCharacters": 2
+    },
+    {
+      "file": "docs/song-notes-file.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 95
+    },
+    {
+      "file": "docs/spotify-soloist.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 98
+    },
+    {
+      "file": "docs/technical.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 220
+    },
+    {
+      "file": "docs/wallpaper-mode.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 277
+    },
+    {
+      "file": "index.html",
+      "status": "protected-review",
+      "reason": "runtime-html",
+      "distinctiveCharacters": 40
+    },
+    {
+      "file": "mod-export.html",
+      "status": "protected-review",
+      "reason": "runtime-html"
+    },
+    {
+      "file": "mods/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 361
+    },
+    {
+      "file": "native/folia-mnn/CMakeLists.txt",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "packages/coven/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 236
+    },
+    {
+      "file": "packages/coven/compass/index.html",
+      "status": "protected-review",
+      "reason": "runtime-html",
+      "distinctiveCharacters": 14
+    },
+    {
+      "file": "packages/coven/roles/aeolian-reviewer.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 67
+    },
+    {
+      "file": "packages/coven/roles/aeolian-screen.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 76
+    },
+    {
+      "file": "packages/coven/roles/aeolian-worker-fix.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 44
+    },
+    {
+      "file": "packages/coven/roles/aeolian-worker.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 128
+    },
+    {
+      "file": "packages/coven/roles/evaluator.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 53
+    },
+    {
+      "file": "packages/coven/roles/generator.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 67
+    },
+    {
+      "file": "packages/coven/roles/planner.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 79
+    },
+    {
+      "file": "packages/coven/skill/SKILL.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 162
+    },
+    {
+      "file": "packages/folium-source-kit/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 77
+    },
+    {
+      "file": "packages/lyric-fallback/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 94
+    },
+    {
+      "file": "packaging/linux/README-LINUX.txt",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 67
+    },
+    {
+      "file": "packaging/linux/patches/README.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "packaging/windows/wallpaper-helper/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 94
+    },
+    {
+      "file": "project/ISSUE_PR_LEDGER.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "project/PERFORMANCE_BASELINES.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "project/REQUIREMENTS.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "project/RESEARCH_SOURCES.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "project/ROADMAP.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "public/guide/en.html",
+      "status": "han-no-simplified-signal",
+      "language": "en"
+    },
+    {
+      "file": "public/guide/index.html",
+      "status": "mixed-or-uncertain",
+      "distinctiveCharacters": 2
+    },
+    {
+      "file": "public/guide/ja.html",
+      "status": "localized-review",
+      "language": "ja",
+      "distinctiveCharacters": 3
+    },
+    {
+      "file": "public/guide/ko.html",
+      "status": "localized-review",
+      "language": "ko"
+    },
+    {
+      "file": "public/licenses/tune/ark-pixel-OFL.txt",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "public/licenses/tune/boutique-bitmap-9x9-OFL.txt",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 14
+    },
+    {
+      "file": "public/licenses/tune/fusion-pixel-OFL.txt",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "public/licenses/tune/galmuri-OFL.txt",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "qq-diag.html",
+      "status": "protected-review",
+      "reason": "runtime-html",
+      "distinctiveCharacters": 22
+    },
+    {
+      "file": "shared/ai/SOURCES.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "skills/codebase-navigation/SKILL.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 151
+    },
+    {
+      "file": "skills/coven-supervisor/SKILL.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 96
+    },
+    {
+      "file": "skills/development-workflow/SKILL.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 181
+    },
+    {
+      "file": "skills/file-modularization/SKILL.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 131
+    },
+    {
+      "file": "skills/frontend-runtime-guardrails/SKILL.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 149
+    },
+    {
+      "file": "skills/glossary-alignment/SKILL.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 167
+    },
+    {
+      "file": "skills/kugou-provider-alignment/SKILL.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "skills/online-song-omni-routing/SKILL.md",
+      "status": "mixed-or-uncertain",
+      "distinctiveCharacters": 2
+    },
+    {
+      "file": "skills/prepare-folia-release/SKILL.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "skills/reuse-project-utilities/SKILL.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 136
+    },
+    {
+      "file": "skills/run-desktop/SKILL.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 142
+    },
+    {
+      "file": "skills/settings-feature-integration/SKILL.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 184
+    },
+    {
+      "file": "skills/testing-strategy/SKILL.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 128
+    },
+    {
+      "file": "sources/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 91
+    },
+    {
+      "file": "sources/appleMusic/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 180
+    },
+    {
+      "file": "sources/appleMusic/native/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 174
+    },
+    {
+      "file": "sources/appleMusic/native/windows/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 121
+    },
+    {
+      "file": "sources/bodian/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 92
+    },
+    {
+      "file": "sources/fnmusic/PROTOCOL.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 109
+    },
+    {
+      "file": "sources/fnmusic/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 121
+    },
+    {
+      "file": "sources/kugou/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 130
+    },
+    {
+      "file": "sources/lxmusic/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 195
+    },
+    {
+      "file": "sources/qq/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 175
+    },
+    {
+      "file": "sources/spotify/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 223
+    },
+    {
+      "file": "sources/ytm/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 260
+    },
+    {
+      "file": "src/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 25
+    },
+    {
+      "file": "src/components/scenes/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 146
+    },
+    {
+      "file": "src/components/visualizer/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 411
+    },
+    {
+      "file": "src/components/visualizer/backgrounds/nomand/ascii/livingAscii.LICENSE.txt",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "src/components/visualizer/cappella/avatar/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 54
+    },
+    {
+      "file": "src/components/visualizer/cappella/emo/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 56
+    },
+    {
+      "file": "src/components/visualizer/nebbia/nebbiaRaindrop.LICENSE.txt",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "src/components/visualizer/partita/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 115
+    },
+    {
+      "file": "src/components/visualizer/tempera/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 308
+    },
+    {
+      "file": "src/components/visualizer/tune/fonts/README.md",
+      "status": "no-han-signal"
+    },
+    {
+      "file": "src/mods/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 209
+    },
+    {
+      "file": "src/services/analysis/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 195
+    },
+    {
+      "file": "src/services/automix/MODELS.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 249
+    },
+    {
+      "file": "src/services/automix/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 312
+    },
+    {
+      "file": "src/services/hifi/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 237
+    },
+    {
+      "file": "src/services/onlineMusic/EXPLORE_ADAPTER.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 133
+    },
+    {
+      "file": "src/services/onlineMusic/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 273
+    },
+    {
+      "file": "src/services/onlineMusic/UPSTREAMS.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 87
+    },
+    {
+      "file": "stage-client.html",
+      "status": "protected-review",
+      "reason": "runtime-html",
+      "distinctiveCharacters": 103
+    },
+    {
+      "file": "sync-server/README.md",
+      "status": "simplified-signal",
+      "distinctiveCharacters": 148
+    },
+    {
+      "file": "test/manual/appleMusic/README.md",
+      "status": "protected-review",
+      "reason": "fixture-or-vendored",
+      "distinctiveCharacters": 85
+    },
+    {
+      "file": "test/manual/appleMusic/macos/README.md",
+      "status": "protected-review",
+      "reason": "fixture-or-vendored",
+      "distinctiveCharacters": 97
+    },
+    {
+      "file": "test/manual/bili-livesong/README.md",
+      "status": "protected-review",
+      "reason": "fixture-or-vendored",
+      "distinctiveCharacters": 30
+    },
+    {
+      "file": "test/manual/fakeSourceNetwork/README.md",
+      "status": "protected-review",
+      "reason": "fixture-or-vendored",
+      "distinctiveCharacters": 104
+    },
+    {
+      "file": "test/manual/stage-client/API_SCHEMA.md",
+      "status": "protected-review",
+      "reason": "fixture-or-vendored",
+      "distinctiveCharacters": 160
+    },
+    {
+      "file": "test/manual/stage-client/README.md",
+      "status": "protected-review",
+      "reason": "fixture-or-vendored",
+      "distinctiveCharacters": 143
+    },
+    {
+      "file": "updates/latest.en.md",
+      "status": "no-han-signal",
+      "language": "en"
+    },
+    {
+      "file": "updates/latest.zh-TW.md",
+      "status": "simplified-signal",
+      "language": "zh-TW",
+      "distinctiveCharacters": 3
+    }
+  ]
+}

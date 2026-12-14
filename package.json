@@ -23,6 +23,7 @@
   "engines": {
     "node": ">=24.0.0"
   },
+  "workspaces": ["deploy/vercel/web", "deploy/vercel/web-api"],
   "scripts": {
     "dev": "vite",
     "dev:probe": "vite --open /dev-probe.html",
@@ -221,10 +222,10 @@
         }
       ],
       "icon": "build/icon.png",
-      "artifactName": "${productName}-${version}-${arch}.${ext}"
+      "artifactName": "Folia-${version}-macos-${arch}.${ext}"
     },
     "win": {
-      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "artifactName": "Folia-${version}-windows-${arch}-setup.${ext}",
       "target": [
         "nsis"
       ],
@@ -259,7 +260,7 @@
       ]
     },
     "linux": {
-      "artifactName": "${name}-${version}-linux-${arch}.${ext}",
+      "artifactName": "Folia-${version}-linux-${arch}.${ext}",
       "target": [
         "tar.gz",
         "deb",
