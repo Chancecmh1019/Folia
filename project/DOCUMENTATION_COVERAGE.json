@@ -672,6 +672,32 @@
       },
       "missingTranslations": [],
       "brokenReferences": []
+    },
+    {
+      "id": "desktop-manual-updates",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "129bf22f28ef3c908959fa9638149c6600d5d321",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/desktop/manual-update.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/desktop/manual-update.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/desktop/manual-update.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/desktop/manual-update.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     }
   ]
 }
