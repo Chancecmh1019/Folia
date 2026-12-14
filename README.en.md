@@ -1,3 +1,5 @@
+> **Independent distribution.** Maintained by Chancecmh1019 and based on [the original Folia project by chthollyphile](https://github.com/chthollyphile/folia-major). The original authorship, contributors and AGPL-3.0 terms are preserved. Upstream downloads and badges below do not represent releases of this distribution. See [development status](updates/latest.en.md).
+
 <p align="center">
   <img src="https://github.com/user-attachments/assets/b5d0e863-48be-497b-b0e9-4bd8d8ce9bf0" alt="Folia" width="100%" />
 </p>

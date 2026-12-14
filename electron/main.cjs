@@ -2680,11 +2680,9 @@ const MOD_SYSTEM_ENABLED_SETTING_KEY = 'MOD_SYSTEM_ENABLED';
 const DEFAULT_STAGE_API_PORT = 32107;
 const DEFAULT_OBS_BROWSER_SOURCE_PORT = 32108;
 const DEFAULT_LYRIC_API_PORT = 32109;
-const FOLIA_RELEASES_URL = 'https://github.com/chthollyphile/folia-major/releases';
-const FOLIA_GITHUB_REPOSITORY = {
-  owner: 'chthollyphile',
-  repo: 'folia-major',
-};
+const { distributionConfig } = require('./distribution.cjs');
+const FOLIA_GITHUB_REPOSITORY = distributionConfig.repository;
+const FOLIA_RELEASES_URL = distributionConfig.releasesUrl;
 const WINDOWS_APP_USER_MODEL_ID = 'top.izuna.foliamajor';
 const REMOTE_CONTROL_WINDOW_TITLE = 'Folia Remote';
 const WINDOW_PLAYBACK_HANDOFF_REQUEST_TIMEOUT_MS = 800;
@@ -4010,7 +4008,7 @@ function getPackagedReleaseChannel() {
 function getCurrentReleaseChannel() {
   return resolveReleaseChannel(
     app.getVersion(),
-    store.get(UPDATE_CHANNEL_SETTING_KEY) || getPackagedReleaseChannel(),
+    distributionConfig.releaseChannel(store.get(UPDATE_CHANNEL_SETTING_KEY) || getPackagedReleaseChannel()),
   );
 }
 

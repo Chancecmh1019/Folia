@@ -8,6 +8,7 @@
     "email": "chthollyphile@users.noreply.github.com"
   },
   "private": true,
+  "foliaDistributionUpdatesEnabled": false,
   "version": "0.8.4",
   "license": "AGPL-3.0",
   "type": "module",
@@ -101,8 +102,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "chthollyphile",
-        "repo": "folia-major"
+        "owner": "Chancecmh1019",
+        "repo": "Folia"
       }
     ],
     "files": [

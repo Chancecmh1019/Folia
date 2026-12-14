@@ -1,3 +1,5 @@
+> **獨立維護版本**：本程式庫由 Chancecmh1019 維護，源自 [chthollyphile 的 Folia 專案](https://github.com/chthollyphile/folia-major)，保留原始作者、貢獻者與 AGPL-3.0 授權。下方原專案的下載及徽章不代表本版本已發行。請參閱[維護進度](updates/latest.zh-TW.md)。
+
 <p align="center">
   <img src="https://github.com/user-attachments/assets/b5d0e863-48be-497b-b0e9-4bd8d8ce9bf0" alt="Folia" width="100%" />
 </p>
