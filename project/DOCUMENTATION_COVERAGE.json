@@ -284,21 +284,6 @@
       "brokenReferences": []
     },
     {
-      "id": "lyrics-api",
-      "sourceLanguage": "zh-Hans (inherited)",
-      "verifiedSourceRevision": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",
-      "status": "inventory-only",
-      "translations": {},
-      "missingTranslations": [
-        "zh-TW",
-        "en",
-        "ja",
-        "ko"
-      ],
-      "brokenReferences": [],
-      "legacyPath": "docs/lyric-api.md"
-    },
-    {
       "id": "song-notes-schema",
       "brokenReferences": [],
       "sourceLanguage": "zh-TW",
