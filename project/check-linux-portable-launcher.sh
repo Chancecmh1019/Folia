@@ -19,7 +19,8 @@ export FOLIA_LAUNCHER_RECEIPT="$temp/launched"
 cat >"$app" <<'STUB'
 #!/bin/sh
 set -eu
-printf '%s\n%s\n' "$0" "$#" >"$FOLIA_LAUNCHER_RECEIPT"
+printf '%s\n%s\n' "$0" "$#" >"$FOLIA_LAUNCHER_RECEIPT".tmp
+mv -- "$FOLIA_LAUNCHER_RECEIPT.tmp" "$FOLIA_LAUNCHER_RECEIPT"
 STUB
 chmod +x "$app"
 baseline="$XDG_DATA_HOME/applications/folia-major.desktop"
