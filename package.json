@@ -9,6 +9,13 @@
   },
   "private": true,
   "foliaDistributionUpdatesEnabled": false,
+  "foliaDistribution": {
+    "appId": "io.github.chancecmh1019.folia",
+    "repository": {
+      "owner": "Chancecmh1019",
+      "repo": "Folia"
+    }
+  },
   "version": "0.8.4",
   "license": "AGPL-3.0",
   "type": "module",

@@ -28,9 +28,26 @@ test('explicit future activation preserves channel selection and remains on this
 test('invalid destinations fail closed', () => {
   for (const owner of [undefined, '', '..', 'example.org/path']) {
     assert.throws(() => createDistributionConfig({
-      build: { publish: [{ provider: 'github', owner, repo: 'Folia' }] },
+      foliaDistribution: { repository: { owner, repo: 'Folia' } },
     }), /valid GitHub release repository/);
   }
+});
+
+test('packaged metadata works when electron-builder removes build configuration', () => {
+  const { createDesktopIdentity, desktopIdentity } = require('../electron/desktopIdentity.cjs');
+  const { assertIndependentDesktopIdentity } = require('../build/desktopIdentityGate.cjs');
+  const { build, scripts, devDependencies, ...packaged } = manifest;
+  assert.equal(packaged.build, undefined);
+  assert.deepEqual(createDesktopIdentity(packaged), desktopIdentity);
+  assert.deepEqual(createDistributionConfig(packaged).repository, distributionConfig.repository);
+  assert.equal(createDistributionConfig(packaged).releaseChannel('limo'), 'internal');
+  assert.throws(() => createDesktopIdentity({ ...packaged, foliaDistribution: undefined }), /runtime metadata/);
+  assert.throws(() => assertIndependentDesktopIdentity({
+    ...manifest, foliaDistribution: { ...manifest.foliaDistribution, appId: 'top.izuna.foliamajor' },
+  }), /Desktop packaging blocked/);
+  assert.throws(() => assertIndependentDesktopIdentity({
+    ...manifest, build: { ...manifest.build, publish: [{ provider: 'github', owner: 'chthollyphile', repo: 'folia-major' }] },
+  }), /Desktop packaging blocked/);
 });
 
 test('desktop runtime and portable launcher agree with the independent manifest', () => {

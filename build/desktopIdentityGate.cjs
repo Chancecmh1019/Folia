@@ -22,7 +22,13 @@ function assertIndependentDesktopIdentity(manifest) {
     linuxWindowClass: normalize(build?.linux?.desktop?.entry?.StartupWMClass),
     windowsShortcut: normalize(build?.nsis?.shortcutName),
   };
+  const runtime = manifest?.foliaDistribution;
+  const githubDestination = Array.isArray(build?.publish) && build.publish.length === 1 ? build.publish[0] : null;
   if (Object.keys(expected).some((key) => expected[key] !== observed[key])
+    || runtime?.appId !== build?.appId
+    || runtime?.repository?.owner !== 'Chancecmh1019' || runtime?.repository?.repo !== 'Folia'
+    || githubDestination?.provider !== 'github' || githubDestination?.owner !== runtime.repository.owner
+    || githubDestination?.repo !== runtime.repository.repo
     || normalize(build?.productName) !== expected.productName
     || build?.linux?.syncDesktopName !== true
     || build?.nsis?.deleteAppDataOnUninstall !== false
