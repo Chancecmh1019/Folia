@@ -65,44 +65,28 @@ VITE_QQ_API_BASE=https://qq-api.example.com
 
 ## 方案一：部署到 Vercel
 
-Vercel 适合希望快速上线 Web 版的用户。该方案支持微信扫码和 QQ 扫码（网页登录），不支持 QQ 音乐 App 扫码。
+本節說明如何替 Folia 網頁版加上選填的 QQ 音樂服務。Vercel 方案可使用微信掃碼或 QQ 網頁登入，不支援使用 QQ 音樂 App 掃碼。
 
-### 第 1 步：导入 Folia
+### 第 1 步：匯入 Folia
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/chthollyphile/folia-major)
+依照[本發行版的 Vercel 部署指南](deployment/vercel.md)，匯入 `Chancecmh1019/Folia`，並選擇已包含部署設定的分支。
 
-登录 Vercel，选择自己的 GitHub 账号，然后导入 Folia 仓库。
+### 第 2 步：設定環境變數
 
-### 第 2 步：配置环境变量
-
-在项目的 **Settings → Environment Variables** 中添加：
+在專案的 **Settings → Environment Variables** 新增：
 
 ```env
 VITE_QQ_API_BASE=/api/qq
-QQ_SESSION_SECRET=<刚才生成的随机密钥>
+QQ_SESSION_SECRET=<自行產生的隨機金鑰>
 ```
 
-如果还需要配置其他在线音源或可选功能，请继续按照 [Folia Web 版部署指南](https://folia-site.cielaniska.top/guide/deploy-vercel) 填写对应变量。
+`QQ_SESSION_SECRET` 僅儲存在伺服器端，不可加上 `VITE_` 或寫入儲存庫。
 
 ### 第 3 步：重新部署
 
-环境变量只会进入新的 Deployment。添加变量后，到 **Deployments** 页面重新部署一次。
+環境變數只會套用於新部署。儲存後，到 **Deployments** 重新部署，並開啟 `https://<你的網域>/api/qq/login/channels`。
 
-部署完成后打开：
-
-```text
-https://你的域名/api/qq/login/channels
-```
-
-期望返回 JSON，且 `channels` 是 `qq` 和 `wechat`（后面还有一段 `features`，列出后端实现了哪些功能，这里省略）：
-
-```json
-{"code":200,"data":{"channels":["qq","wechat"],"sessionMode":"sealed","configured":true}}
-```
-
-如果 `channels` 只有 `wechat`，说明后端低于 3.3.3。
-
-如果返回 Folia HTML 页面，不要把 HTTP 200 当作成功，应先检查仓库根目录的 `vercel.json` 是否仍包含 `/api/qq/:path*` rewrite，并确认当前 Deployment 来自包含 QQ serverless 入口的分支。
+預期回傳 JSON，且 `channels` 包含 `qq` 與 `wechat`，而非 Folia 首頁。若只看到 `wechat`，請核對後端是否已包含 QQ 網頁登入支援。若回傳 HTML，確認部署來源包含 QQ API 進入點及 `vercel.json` 的 `/api/qq/:path*` 路由規則。端點回應正常仍須另外驗證登入與播放。
 
 ## 方案二：部署到 Cloudflare
 

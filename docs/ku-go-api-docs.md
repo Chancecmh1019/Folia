@@ -194,6 +194,8 @@ $ set HOST=127.0.0.1 && npm run dev
 
 ## Vercel 部署
 
+下列步驟適用於獨立的酷狗 API 服務，不是 Folia 網頁前端。要部署本發行版的網頁版，請參閱 [Folia 的 Vercel 部署指南](deployment/vercel.md)。
+
 ### 操作方法
 
 1. fork 此项目

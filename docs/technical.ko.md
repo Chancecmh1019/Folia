@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-`npm run preview`는 로컬 확인용입니다. 웹 프런트엔드를 호스팅하려면 검토한 리비전에서 빌드한 `dist/`를 정적 웹으로 제공하세요. 이 단계에서는 음원 서비스나 API가 실행되지 않으며 GitHub Release도 생성되지 않습니다. Vercel API 기능을 사용하려면 [vercel.json](../vercel.json)과 서버 진입점을 별도로 검토하세요. 정적 파일만 업로드해도 활성화되는 기능은 아닙니다.
+`npm run preview`는 로컬 확인용입니다. 정적 웹으로만 제공하려면 빌드한 `dist/` 디렉터리를 배포하세요. GitHub에 연결해 프런트엔드와 기존 API 진입점을 함께 배포하려면 [Vercel 배포 가이드](deployment/vercel.ko.md)를 참고하세요. `dist/`만 업로드하면 API는 활성화되지 않습니다.
 
 ## 음원 및 환경 설정
 

@@ -56,6 +56,8 @@ A **stable release requires verified delivery across Windows, macOS, Linux, Andr
 
 **Try the currently published web preview:** Visit [Web Preview 1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1). Its archive contains a built frontend, not a music-provider backend or a hosted URL.
 
+**Host the web app yourself:** See the [Vercel deployment guide](docs/deployment/vercel.en.md).
+
 **Read the introductory guide:** [繁體中文](public/guide/index.html) · [English](public/guide/en.html) · [日本語](public/guide/ja.html) · [한국어](public/guide/ko.html).
 
 **Develop from source:** Node.js 24 or later is required. After cloning this repository, review dependency installation hooks for your environment, then use `npm ci`, `npm run typecheck`, `npm run test:unit`, and `npm run build`. Native packaging requires platform toolchains and must not bypass the current installation safety gate.

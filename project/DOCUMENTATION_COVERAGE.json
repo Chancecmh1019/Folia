@@ -323,6 +323,32 @@
           "status": "reviewed"
         }
       }
+    },
+    {
+      "id": "vercel-deployment",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "5ef809cb4fdaee6331e6ef4dec093a52f723a950",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/deployment/vercel.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/deployment/vercel.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/deployment/vercel.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/deployment/vercel.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     }
   ]
 }

@@ -56,6 +56,8 @@ Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの�
 
 **公開中の Web プレビュー：** [Web Preview 1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1) から取得できます。音源バックエンドや公開済み Web サイトは含まれません。
 
+**ウェブ版を自分で配信する：** [Vercel デプロイガイド](docs/deployment/vercel.ja.md)をご覧ください。
+
 **入門ガイド：** [繁體中文](public/guide/index.html) · [English](public/guide/en.html) · [日本語](public/guide/ja.html) · [한국어](public/guide/ko.html)。
 
 **ソースからの開発：** Node.js 24 以降が必要です。依存関係のインストール処理を確認したうえで、`npm ci`、`npm run typecheck`、`npm run test:unit`、`npm run build` を実行します。ネイティブパッケージには OS ごとのツールチェーンが必要です。現行の安全検証ゲートを回避しないでください。

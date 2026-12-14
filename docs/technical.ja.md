@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-`npm run preview` はローカル確認用です。ウェブ版を配信するには、確認済みのリビジョンからビルドした `dist/` を静的サイトとして提供します。この操作だけでは、音源サービスや API は起動せず、GitHub Release も作成されません。Vercel の API 機能を利用する場合は、[vercel.json](../vercel.json) とサーバー側のエントリーポイントを別途確認してください。静的ファイルを配置するだけでは有効になりません。
+`npm run preview` はローカル確認用です。 静的サイトとして配信するだけなら、ビルド済みの `dist/` を配置します。 GitHub と連携してフロントエンドと既存 API をデプロイする場合は、[Vercel デプロイガイド](deployment/vercel.ja.md)をご覧ください。`dist/` を配置するだけでは API は有効になりません。
 
 ## 音源と環境設定
 
