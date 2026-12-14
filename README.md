@@ -56,6 +56,8 @@ Folia 將同步歌詞、全螢幕視覺效果與音樂播放整合在同一個�
 
 **體驗目前已發布的網頁預覽：** 前往 [Web Preview 1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1)，下載前端封存檔並依實際部署環境安裝。它不包含音源後端或可直接使用的託管網址。
 
+**自行託管網頁版：** 參閱 [Vercel 部署指南](docs/deployment/vercel.md)。
+
 **閱讀使用指南：** [繁體中文](public/guide/index.html) · [English](public/guide/en.html) · [日本語](public/guide/ja.html) · [한국어](public/guide/ko.html)。
 
 **從原始碼開發：** 專案要求 Node.js 24 或更新版本。Clone 本儲存庫後，依開發環境審核依賴安裝程序，執行 `npm ci`、`npm run typecheck`、`npm run test:unit` 與 `npm run build`。原生封裝可能還需要相應平台的工具鏈；目前不應繞過桌面安裝檔的安全驗收限制。

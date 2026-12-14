@@ -1,0 +1,6 @@
+{
+  "name": "folia-vercel-web-api",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" }
+}

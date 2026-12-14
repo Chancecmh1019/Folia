@@ -56,6 +56,8 @@ Folia는 동기화된 가사, 전체 화면 시각 효과 및 음악 재생을 �
 
 **현재 공개된 웹 미리 보기:** [Web Preview 1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1)에서 받으세요. 압축 파일에는 프런트엔드만 포함되며 음악 제공자 백엔드나 공개 웹사이트는 포함되지 않습니다.
 
+**웹 앱 직접 호스팅:** [Vercel 배포 가이드](docs/deployment/vercel.ko.md)를 참고하세요.
+
 **입문 안내:** [繁體中文](public/guide/index.html) · [English](public/guide/en.html) · [日本語](public/guide/ja.html) · [한국어](public/guide/ko.html).
 
 **소스에서 개발:** Node.js 24 이상이 필요합니다. 의존성 설치 스크립트를 검토한 뒤 `npm ci`, `npm run typecheck`, `npm run test:unit`, `npm run build`를 실행하세요. 네이티브 패키징에는 운영체제별 도구가 필요합니다. 현재 적용된 설치 안전성 검증 절차를 우회하지 마세요.

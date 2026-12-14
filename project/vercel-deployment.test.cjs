@@ -1,0 +1,102 @@
+const assert = require('node:assert/strict');
+const { existsSync, readFileSync } = require('node:fs');
+const { createServer } = require('node:http');
+const { once } = require('node:events');
+const { join } = require('node:path');
+const { test } = require('node:test');
+
+const root = join(__dirname, '..');
+const config = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
+
+test('Vercel binds the Vite project to the private Web API from the server only', () => {
+  assert.deepEqual(Object.keys(config.services), ['folia-one', 'folia-one-api']);
+  const app = config.services['folia-one'];
+  assert.equal(app.root, '.');
+  assert.equal(app.framework, 'vite');
+  assert.equal(app.installCommand, 'npm ci --ignore-scripts --include=dev');
+  assert.equal(app.buildCommand, 'npm run build');
+  assert.equal(app.outputDirectory, 'dist');
+  assert.deepEqual(app.bindings, [
+    { type: 'service', service: 'folia-one-api', format: 'url', env: 'FOLIA_WEB_API_URL' },
+  ]);
+  for (const k of ['framework', 'runtime', 'installCommand', 'buildCommand', 'outputDirectory']) {
+    assert.equal(config[k], undefined);
+  }
+  assert.ok(existsSync(join(root, config.services['folia-one-api'].root, 'api/qq.js')));
+  assert.ok(existsSync(join(root, config.services['folia-one-api'].root, 'api/lyric-proxy.js')));
+});
+
+test('only QQ and lyric relay requests are dispatched to the application gateway', () => {
+  const rules = config.rewrites;
+  assert.deepEqual(rules.slice(0, -1).map(x => x.source), ['/api/qq', '/api/qq/:path*', '/api/lyric-proxy']);
+  for (const rule of rules.slice(0, -1)) {
+    assert.deepEqual(rule.destination, { service: 'folia-one', path: '/api/folia-service-gateway' });
+  }
+  assert.deepEqual(rules.at(-1), { source: '/(.*)', destination: { service: 'folia-one' } });
+  for (const page of ['index', 'en', 'ja', 'ko']) {
+    assert.ok(existsSync(join(root, 'public/guide', page + '.html')));
+  }
+});
+
+async function withServer(t, handler) {
+  const server = createServer(handler).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  return `http://127.0.0.1:${server.address().port}`;
+}
+
+test('public QQ and lyric requests preserve normal paths, status, payload and required headers', async t => {
+  const { createServiceGateway } = await import('../api/folia-service-gateway.js');
+  const calls = [];
+  const upstream = await withServer(t, async (req, res) => {
+    const body = [];
+    for await (const piece of req) body.push(piece);
+    calls.push({ url: req.url, method: req.method, headers: req.headers, body: Buffer.concat(body).toString() });
+    res.writeHead(202, { 'content-type': 'application/json', 'x-folia-relay': 'test' });
+    res.end('{"ok":true}');
+  });
+  const publicUrl = await withServer(t, createServiceGateway({ readBinding: () => upstream }));
+  const qq = await fetch(publicUrl + '/api/qq/login/channels?format=json', {
+    headers: { 'X-QQ-Session': 'test-fixture-session', Cookie: 'test-fixture-cookie' },
+  });
+  assert.equal(qq.status, 202);
+  assert.equal(qq.headers.get('cache-control'), 'private, no-store');
+  assert.deepEqual(await qq.json(), { ok: true });
+  assert.equal(calls[0].url, '/api/qq?format=json&path=%2Flogin%2Fchannels');
+  assert.equal(calls[0].headers['x-qq-session'], 'test-fixture-session');
+  assert.equal(calls[0].headers.cookie, undefined);
+
+  const lyrics = await fetch(publicUrl + '/api/lyric-proxy?use=fallback', {
+    method: 'POST', headers: { 'content-type': 'application/json', 'KG-Rec': 'test', 'X-QQ-Session': 'must-not-forward' },
+    body: '{"test":true}',
+  });
+  assert.equal(lyrics.headers.get('x-folia-relay'), 'test');
+  assert.deepEqual(await lyrics.json(), { ok: true });
+  assert.equal(calls[1].url, '/api/lyric-proxy?use=fallback');
+  assert.equal(calls[1].body, '{"test":true}');
+  assert.equal(calls[1].headers['kg-rec'], 'test');
+  assert.equal(calls[1].headers['x-qq-session'], undefined);
+
+  const unrelated = await fetch(publicUrl + '/api/folia-service-gateway');
+  assert.equal(unrelated.status, 404);
+  assert.equal(calls.length, 2);
+});
+
+test('missing bindings fail closed and are not fetched', async t => {
+  const { createServiceGateway } = await import('../api/folia-service-gateway.js');
+  const publicUrl = await withServer(t, createServiceGateway({
+    readBinding: () => undefined,
+    fetchInternal: () => assert.fail('must not fetch'),
+  }));
+  const result = await fetch(publicUrl + '/api/qq');
+  assert.equal(result.status, 503);
+  assert.equal(result.headers.get('cache-control'), 'no-store');
+});
+
+test('both internal entry points reuse the existing APIs', async () => {
+  for (const name of ['qq', 'lyric-proxy']) {
+    const oldApi = await import('../api/' + name + '.js');
+    const wrapped = await import('../deploy/vercel/web-api/api/' + name + '.js');
+    assert.equal(wrapped.default, oldApi.default);
+  }
+});
