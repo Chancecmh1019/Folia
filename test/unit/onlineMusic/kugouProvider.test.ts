@@ -364,6 +364,43 @@ describe('kugouProvider', () => {
         expect(requestMock).toHaveBeenCalledWith('song_climax', { hash: 'CLIMAX-HASH' });
     });
 
+    it('keeps decoded lyrics when chorus lookup fails and recovers chorus on the next lookup', async () => {
+        const hash = 'CHORUS-RETRY-FIXTURE';
+        let attempts = 0;
+        requestMock.mockImplementation(async (operation: string) => {
+            if (operation === 'search_lyric') return { candidates: [{ id: 'fixture', accesskey: 'fixture-key' }] };
+            if (operation === 'lyric') return { decodeContent: '[1000,1000]<0,1000,0>Test' };
+            if (operation === 'song_climax') {
+                if (++attempts === 1) throw new Error('KuGouApi[operation=song_climax]: fetch failed');
+                return { data: [{ start_time: '1000', end_time: '2000', hash }] };
+            }
+            throw new Error('Unexpected operation');
+        });
+        const song = normalizeKugouSong({ FileHash: hash, FileName: 'Artist - Song', Duration: 180 });
+
+        const result = await kugouProvider.lyrics!.getLyrics(song);
+        expect(result).toMatchObject({
+            mainText: '[1000,1000]<0,1000,0>Test',
+            wordByWordText: '[1000,1000]<0,1000,0>Test',
+            isPureMusic: false,
+        });
+        const expected = [{ startTime: 1, endTime: 2 }];
+        await expect(Promise.all([
+            kugouProvider.lyrics!.getChorusRanges!(hash),
+            kugouProvider.lyrics!.getChorusRanges!(hash.toLowerCase()),
+        ])).resolves.toEqual([expected, expected]);
+        await expect(kugouProvider.lyrics!.getChorusRanges!(hash)).resolves.toEqual(expected);
+        expect(attempts).toBe(2);
+    });
+
+    it('keeps a successful empty chorus reply cached', async () => {
+        requestMock.mockResolvedValue({ status: 1, error_code: 0, data: [] });
+        const hash = 'NO-CHORUS-FIXTURE';
+        await expect(kugouProvider.lyrics!.getChorusRanges!(hash)).resolves.toEqual([]);
+        await expect(kugouProvider.lyrics!.getChorusRanges!(hash)).resolves.toEqual([]);
+        expect(requestMock).toHaveBeenCalledExactlyOnceWith('song_climax', { hash });
+    });
+
     it('loads server-decoded KRC through the provider lyric endpoints', async () => {
         requestMock.mockImplementation(async (operation: string) => {
             if (operation === 'search_lyric') {

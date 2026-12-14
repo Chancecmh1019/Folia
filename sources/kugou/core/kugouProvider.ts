@@ -972,8 +972,11 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
 
         const request = requestKugou('song_climax', { hash })
             .then(parseKugouChorusRanges)
-            .catch((error: unknown) => {
-                console.warn(`[KugouProvider] Failed to fetch chorus ranges for song ${hash}:`, error);
+            .catch(() => {
+                // Optional chorus metadata must not hide working lyrics. A transport failure
+                // is not an empty successful reply, and must not be cached for the session.
+                if (kugouChorusRangesCache.get(hash) === request) kugouChorusRangesCache.delete(hash);
+                console.warn('[KugouProvider] Failed to fetch chorus ranges');
                 return [];
             });
         kugouChorusRangesCache.set(hash, request);
