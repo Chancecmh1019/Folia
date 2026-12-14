@@ -1,5 +1,5 @@
 {
-  "phase": "kugou-chorus-recovery",
+  "phase": "online-lyric-load-ownership",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
@@ -8,8 +8,8 @@
   "validation": {
     "distributionChecks": "11 dependency-free desktop and distribution checks and 48 Electron/identity/build privacy unit tests passed locally; typecheck passed",
     "applicationBuild": "Web build and four loopback Chromium viewport checks passed locally; native packaging remains blocked pending coexistence and uninstall validation",
-    "githubActions": "Desktop identity main e7c283f passed run 49278741160; inspect the KuGou fix push workflow for the current head",
-    "relatedUpstreamTests": "418 targeted mocked tests across KuGou provider/transport/lyrics/bridge, QQ provider and online playback; two new KuGou regressions; typecheck passed",
+    "githubActions": "KuGou recovery main 62ce800 passed run 49280030112; inspect the current head push workflow",
+    "relatedUpstreamTests": "418 mocked KuGou/QQ and playback tests for the preceding change; 190 mocked queue, recovery, lyrics and restore tests plus typecheck for stale lyric request handling",
     "fullSuite": "previous baseline: 18430 passed, 13 failed, 8 skipped, 5 errors; seven failures also reproduced on untouched upstream",
     "requirementsRegister": "project/REQUIREMENTS.md"
   },
@@ -21,6 +21,6 @@
     "ci": "https://github.com/Chancecmh1019/Folia/actions/runs/49273314828",
     "artifactSha256": "a3698b54302b19fcfbb2b410f00f7b7fd2849c848e1fbbfaa3f38794394a78e6"
   },
-  "next": "Keep native packaging blocked until coexistence/install/uninstall is tested. For playback, separate actual lyric-provider failures from an empty reply in the host, including stale song changes and local lyric overrides.",
-  "lastVerifiedCodeCommit": "01ae3dd2afbc4145f6c8e7ec0face09adcbfbccc"
+  "next": "Verify host behavior on current-provider failures separately from missing lyrics; preserve imports and explicit overrides before allowing any alternative source. Keep native packaging gated pending coexistence and uninstall validation.",
+  "lastVerifiedCodeCommit": "a9e8af4381c7aba71a5e2b55c1b1ddeac679a5f0"
 }
