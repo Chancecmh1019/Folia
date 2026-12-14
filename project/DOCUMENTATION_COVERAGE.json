@@ -401,6 +401,32 @@
       },
       "missingTranslations": [],
       "brokenReferences": []
+    },
+    {
+      "id": "docker-local-deployment",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "03338a702decf88fd082018cae62f4d07e09452d",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/deployment/docker-local.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/deployment/docker-local.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/deployment/docker-local.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/deployment/docker-local.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     }
   ]
 }

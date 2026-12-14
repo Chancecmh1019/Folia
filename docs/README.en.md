@@ -9,7 +9,7 @@ This index applies to the independent [Chancecmh1019/Folia](https://github.com/C
 | Getting started | [Project and available releases](../README.en.md), [introductory guide](../public/guide/en.html) |
 | Music and lyrics | [Local library](local-library-management.en.md), [Folia playlist format](folia-playlist-file.en.md), [lyrics API](lyric-api.en.md) · [song notes backup](song-notes-file.en.md) |
 | Development and testing | [Contributing](../CONTRIBUTING.en.md), [architecture](technical.en.md), [Folium quickstart](folium/quickstart.en.md) |
-| Releases and installation | [Release policy](release-policy.en.md), [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases), [macOS security warnings](desktop/macos-app-damaged.en.md) · [Vercel deployment](deployment/vercel.en.md) |
+| Releases and installation | [Release policy](release-policy.en.md), [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases), [macOS security warnings](desktop/macos-app-damaged.en.md) · [Vercel deployment](deployment/vercel.en.md) · [Docker](deployment/docker-local.en.md) |
 | Maintenance and licensing | [Translation coverage](../project/DOCUMENTATION_COVERAGE.json), [contributors](../CONTRIBUTORS.md), [license](../LICENSE) |
 
 The published Web preview is an archive of the frontend. It is not a hosted service and does not contain native installers. Technical links without an English counterpart refer to existing source material; consult the coverage register for translation status. Documentation has four languages. The app targets five interface languages, including Simplified Chinese.

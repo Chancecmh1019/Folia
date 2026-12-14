@@ -9,7 +9,7 @@
 | はじめに | [概要と公開済みの版](../README.ja.md)、[入門ガイド](../public/guide/ja.html) |
 | 音楽と歌詞 | [ローカルライブラリ](local-library-management.ja.md)、[プレイリストの形式](folia-playlist-file.ja.md)、[歌詞 API](lyric-api.ja.md) · [楽曲メモのバックアップ](song-notes-file.ja.md) |
 | 開発とテスト | [コントリビューションガイド](../CONTRIBUTING.ja.md)、[アーキテクチャ](technical.ja.md)、[Folium 入門](folium/quickstart.ja.md) |
-| リリースとインストール | [リリース方針](release-policy.ja.md)、[GitHub Releases](https://github.com/Chancecmh1019/Folia/releases)、[macOS のセキュリティ警告](desktop/macos-app-damaged.ja.md) · [Vercel へのデプロイ](deployment/vercel.ja.md) |
+| リリースとインストール | [リリース方針](release-policy.ja.md)、[GitHub Releases](https://github.com/Chancecmh1019/Folia/releases)、[macOS のセキュリティ警告](desktop/macos-app-damaged.ja.md) · [Vercel へのデプロイ](deployment/vercel.ja.md) · [Docker](deployment/docker-local.ja.md) |
 | 保守とライセンス | [翻訳状況](../project/DOCUMENTATION_COVERAGE.json)、[貢献者](../CONTRIBUTORS.md)、[ライセンス](../LICENSE) |
 
 公開済みのウェブプレビューはフロントエンドのアーカイブです。ホスティングされたサービスやネイティブインストーラーではありません。日本語版がない技術文書へのリンクは既存の原文を参照します。翻訳状況は管理表で確認できます。文書は四言語で、簡体字中国語を含むアプリの五言語対応とは別です。
