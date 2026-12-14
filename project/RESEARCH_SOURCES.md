@@ -5,3 +5,7 @@
 - [actions/checkout](https://github.com/actions/checkout), v6: used for the dependency-free distribution check, pinned to the reviewed tag's commit. Credentials are not persisted in the checkout.
 
 - [Electron app path documentation](https://www.electronjs.org/docs/latest/api/app#appsetpathname-path) specifies creating the destination and setting sessionData before ready. Adopted early override for separate distribution-owned app and session paths. No dependency added.
+
+- [electron-builder configuration](https://www.electron.build/docs/configuration/) and [NSIS options](https://www.electron.build/docs/nsis/): set an independent application ID for macOS and Windows, and a separate Windows shortcut name. The UI does not offer a custom installation folder; silent installation still requires explicit coexistence validation.
+- [MPRIS root interface](https://specifications.freedesktop.org/mpris/latest/Media_Player.html): the Linux media service exposes the independent product name and matching desktop-entry basename under its own bus name. The upstream AUR recipe is retained as historical source, not used for Folia Independent distribution.
+- Vite source audit: the inherited build nickname service took a Git commit hash during configuration of builds and previews. Its lookup now requires explicit opt-in, rejects redirects, and is not needed for Folia distribution builds. Browser smoke checks use local content only and block service workers.

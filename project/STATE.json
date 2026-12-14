@@ -1,14 +1,14 @@
 {
-  "phase": "desktop-data-isolation",
+  "phase": "desktop-package-identity",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
   "destinationRepository": "Chancecmh1019/Folia",
   "snapshotDate": "2026-12-14",
   "validation": {
-    "distributionChecks": "9 focused profile/distribution checks and 45 related Electron/identity tests passed locally; typecheck passed",
-    "applicationBuild": "web production build and typecheck passed locally; desktop installers blocked pending identity isolation",
-    "githubActions": "Previous main passed run 49274849603. Desktop isolation branch CI requested after push.",
+    "distributionChecks": "11 dependency-free desktop and distribution checks and 48 Electron/identity/build privacy unit tests passed locally; typecheck passed",
+    "applicationBuild": "Web build and four loopback Chromium viewport checks passed locally; native packaging remains blocked pending coexistence and uninstall validation",
+    "githubActions": "Prior main 09b1a15 passed run 49277165571; inspect main push workflow for the current head",
     "relatedUpstreamTests": "354 passed locally across QQ core, host adapter and relay suites; no live requests",
     "fullSuite": "previous baseline: 18430 passed, 13 failed, 8 skipped, 5 errors; seven failures also reproduced on untouched upstream",
     "requirementsRegister": "project/REQUIREMENTS.md"
@@ -21,6 +21,6 @@
     "ci": "https://github.com/Chancecmh1019/Folia/actions/runs/49273314828",
     "artifactSha256": "a3698b54302b19fcfbb2b410f00f7b7fd2849c848e1fbbfaa3f38794394a78e6"
   },
-  "next": "Separate installer/executable/shortcut IDs, then test coexistence, update and removal with fake profiles on native OS runners before allowing packaging.",
-  "lastVerifiedCodeCommit": "e5b3ecc725862052dd53ab75fb77da19d42b30cf"
+  "next": "Test coexistence and removal on disposable OS profiles and native runners. Verify Windows NSIS app/shortcut/uninstall identifiers (including silent installs), macOS bundle identity and Linux packaged/portable launcher and MPRIS. Continue to block native releases until corresponding acceptance; meanwhile triage KuGou lyric errors in mock-only host tests.",
+  "lastVerifiedCodeCommit": "41b75b806943924f2cb3d37857cd871b4a757880"
 }
