@@ -24,6 +24,30 @@ function generateWave() {
   return wave.toString('base64');
 }
 
+async function openLibraryAfterOnboarding(page) {
+  const library = page.locator('[aria-label="Folder"]');
+  const prompt = page.getByTestId('playback-entry-view-prompt');
+  const continuePrompt = prompt.getByTestId('playback-entry-view-prompt-next')
+    .or(prompt.getByTestId('playback-entry-view-prompt-confirm'));
+  const deadline = Date.now() + 30_000;
+  let lastTimeout;
+
+  // Electron may rehydrate its preferences after reload and withdraw a prompt
+  // mid-animation. Re-evaluate what is actionable instead of waiting for the
+  // withdrawn control to come back. Only a real click on Folder can succeed.
+  while (Date.now() < deadline) {
+    const action = await prompt.isVisible() ? continuePrompt : library;
+    try {
+      await action.click({ timeout: Math.min(750, Math.max(1, deadline - Date.now())) });
+      if (action === library) return;
+    } catch (error) {
+      if (error.name !== 'TimeoutError') throw error;
+      lastTimeout = error;
+    }
+  }
+  throw new Error('Could not open the library after startup onboarding', { cause: lastTimeout });
+}
+
 async function exerciseOfflinePlayback(page, version) {
   // This is a disposable profile. Select a stable UI and decoder without testing preferences here.
   await page.evaluate(version => {
@@ -40,17 +64,6 @@ async function exerciseOfflinePlayback(page, version) {
     for (const [key, value] of Object.entries(preferences)) localStorage.setItem(key, value);
   }, version);
   await page.reload({ waitUntil: 'domcontentloaded' });
-
-  const library = page.locator('[aria-label="Folder"]');
-  const confirm = page.getByTestId('playback-entry-view-prompt-confirm');
-  const next = page.getByTestId('playback-entry-view-prompt-next');
-  await library.or(confirm).or(next).first().waitFor({ timeout: 30_000 });
-  // Skip any owed source setup on the isolated test profile; all choices remain unchecked.
-  for (let i = 0; i < 3; i++) {
-    if (await next.isVisible()) await next.click();
-    else if (await confirm.isVisible()) await confirm.click();
-    else break;
-  }
 
   // Replace only Chromium's native directory picker; the genuine FileSystemDirectoryHandle
   // points at an origin-private test directory and works with normal library persistence.
@@ -70,7 +83,7 @@ async function exerciseOfflinePlayback(page, version) {
     window.showDirectoryPicker = async () => fixture;
   }, { wave: generateWave(), trackName, folderName });
 
-  await library.click({ timeout: 20_000 });
+  await openLibraryAfterOnboarding(page);
   await page.getByRole('button', { name: 'Import Folder', exact: true }).first().click({ timeout: 20_000 });
   const card = page.locator('[data-folia-card-title]').filter({ hasText: folderName }).first();
   await card.dblclick({ timeout: 30_000 });
@@ -103,4 +116,4 @@ async function exerciseOfflinePlayback(page, version) {
   assert(before !== null && after !== null && Math.abs(after - before) <= 0.05, 'Playback clock advanced after pause');
 }
 
-module.exports = { exerciseOfflinePlayback };
+module.exports = { exerciseOfflinePlayback, openLibraryAfterOnboarding };
