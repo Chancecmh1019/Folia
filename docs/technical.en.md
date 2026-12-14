@@ -38,7 +38,7 @@ See [Web source modules](folium/web-sources.md), the [QQ Music deployment refere
 
 `npm run dev:electron` starts a development environment once its dependencies are installed. It is not an installer. Desktop packaging remains gated by independent identity, data isolation, and coexistence testing. Web checks do not satisfy those requirements. Automatic updates remain disabled. See the [release policy](release-policy.en.md) for qualification and naming, and the [macOS safety guide](desktop/macos-app-damaged.en.md) for security warnings.
 
-Use `npm run stage:client` for the local [Stage API test client](../test/manual/stage-client/README.md). Once enabled, the Electron [lyrics API](lyric-api.md) exposes `GET http://127.0.0.1:32109/v1/lyric` locally. Do not expose an unverified local interface to the Internet. Verify Linux panels and window-manager rules with the installed build and actual runtime identifiers rather than assuming upstream window classes.
+Use `npm run stage:client` for the local [Stage API test client](../test/manual/stage-client/README.md). Once enabled, the Electron [lyrics API](lyric-api.en.md) exposes `GET http://127.0.0.1:32109/v1/lyric` locally. Do not expose an unverified local interface to the Internet. Verify Linux panels and window-manager rules with the installed build and actual runtime identifiers rather than assuming upstream window classes.
 
 ## Where to read the code
 

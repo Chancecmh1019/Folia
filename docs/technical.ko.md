@@ -38,7 +38,7 @@ npm run preview
 
 필요한 의존성을 설치한 후 `npm run dev:electron`으로 개발 환경을 실행할 수 있습니다. 설치 프로그램은 아닙니다. 데스크톱 패키지는 독립 식별자, 데이터 분리와 공존 여부를 검증해야 합니다. 웹 검사로 이 요구 사항을 대신할 수 없습니다. 자동 업데이트는 꺼진 상태입니다. [릴리스 정책](release-policy.ko.md)과 [macOS 보안 경고 지침](desktop/macos-app-damaged.ko.md)을 확인하세요.
 
-`npm run stage:client`로 로컬 [Stage API 테스트 클라이언트](../test/manual/stage-client/README.md)를 열 수 있습니다. Electron [가사 API](lyric-api.md)를 활성화하면 로컬의 `GET http://127.0.0.1:32109/v1/lyric`에 접근할 수 있습니다. 검증되지 않은 로컬 인터페이스를 인터넷에 공개하지 마세요. Linux 패널과 창 관리자 규칙에는 원본 프로젝트의 창 클래스를 그대로 사용하지 말고 실제 빌드와 식별자를 확인하세요.
+`npm run stage:client`로 로컬 [Stage API 테스트 클라이언트](../test/manual/stage-client/README.md)를 열 수 있습니다. Electron [가사 API](lyric-api.ko.md)를 활성화하면 로컬의 `GET http://127.0.0.1:32109/v1/lyric`에 접근할 수 있습니다. 검증되지 않은 로컬 인터페이스를 인터넷에 공개하지 마세요. Linux 패널과 창 관리자 규칙에는 원본 프로젝트의 창 클래스를 그대로 사용하지 말고 실제 빌드와 식별자를 확인하세요.
 
 ## 주요 코드 위치
 

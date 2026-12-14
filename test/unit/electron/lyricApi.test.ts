@@ -110,6 +110,33 @@ describe('desktop lyric API', () => {
         });
     });
 
+    it('returns the documented statuses and headers for local clients', async () => {
+        const port = await getFreePort();
+        const api = createLyricApi({
+            store: createStore(),
+            getMainWindow: () => null,
+            enabledSettingKey: 'TEST_LYRIC_API_ENABLED',
+            port,
+        });
+        activeApis.push(api);
+        await api.setEnabled(true);
+
+        const origin = `http://127.0.0.1:${port}`;
+        const options = await fetch(origin + '/v1/lyric', { method: 'OPTIONS' });
+        expect(options.status).toBe(204);
+        expect(options.headers.get('access-control-allow-methods')).toBe('GET, OPTIONS');
+        expect(await options.text()).toBe('');
+
+        const missing = await fetch(origin + '/not-a-route');
+        expect(missing.status).toBe(404);
+        expect(await missing.json()).toEqual({ error: 'Not found.' });
+
+        const unsupported = await fetch(origin + '/v1/lyric', { method: 'POST' });
+        expect(unsupported.status).toBe(405);
+        expect(unsupported.headers.get('allow')).toBe('GET, OPTIONS');
+        expect(await unsupported.json()).toEqual({ error: 'Method not allowed.' });
+    });
+
     it('adds where a preview clip starts without changing what offset means', async () => {
         const port = await getFreePort();
         const api = createLyricApi({

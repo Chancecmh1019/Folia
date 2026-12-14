@@ -38,7 +38,7 @@ npm run preview
 
 依存関係を準備したうえで `npm run dev:electron` を実行すると開発環境を起動できます。インストーラーではありません。デスクトップのパッケージ化には、独立した識別子、データの分離、共存の検証が必要です。ウェブ版の検証では代替できません。自動更新は無効です。[リリース方針](release-policy.ja.md)と [macOS の安全性ガイド](desktop/macos-app-damaged.ja.md)を参照してください。
 
-`npm run stage:client` でローカルの [Stage API テストクライアント](../test/manual/stage-client/README.md)を開けます。Electron の[歌詞 API](lyric-api.md)を有効にすると、ローカルで `GET http://127.0.0.1:32109/v1/lyric` を利用できます。未検証のローカルインターフェースをインターネットに公開しないでください。Linux のパネルやウィンドウ規則は、上流のウィンドウクラスを流用せず、実際のビルドと識別子で確認してください。
+`npm run stage:client` でローカルの [Stage API テストクライアント](../test/manual/stage-client/README.md)を開けます。Electron の[歌詞 API](lyric-api.ja.md)を有効にすると、ローカルで `GET http://127.0.0.1:32109/v1/lyric` を利用できます。未検証のローカルインターフェースをインターネットに公開しないでください。Linux のパネルやウィンドウ規則は、上流のウィンドウクラスを流用せず、実際のビルドと識別子で確認してください。
 
 ## 主なコードの参照先
 

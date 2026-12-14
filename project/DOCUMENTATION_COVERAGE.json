@@ -349,6 +349,32 @@
       },
       "missingTranslations": [],
       "brokenReferences": []
+    },
+    {
+      "id": "desktop-lyric-api",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "5f7754018345cf0476b5598360e36eed98cb95f0",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/lyric-api.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/lyric-api.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/lyric-api.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/lyric-api.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     }
   ]
 }
