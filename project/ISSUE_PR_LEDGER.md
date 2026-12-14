@@ -4,7 +4,7 @@ Reviewed 2026-12-14. Open reports are triage inputs, not reproduced defects in t
 
 | Reference | Triage | Next verification |
 | --- | --- | --- |
-| [#1478](https://github.com/chthollyphile/folia-major/issues/1478) | Lyrics provider error classification | QQ boundary fixed in 8e005b1, verified with synthetic missing metadata, empty success, offline, HTTP error and malformed-body cases. KuGou host behavior and cross-provider UI remain to review. |
+| [#1478](https://github.com/chthollyphile/folia-major/issues/1478) | Lyrics provider error classification | QQ boundary fixed in 8e005b1, verified with synthetic missing metadata, empty success, offline, HTTP error and malformed-body cases. Related KuGou audit found a separate chorus-cache fault and verified recovery from mocked failure in 01ae3dd. The issue’s host boundary and cross-provider UI remain open. |
 | [#1495](https://github.com/chthollyphile/folia-major/issues/1495) | Provider login reliability | Verify official integration behavior without collecting user credentials. |
 | [#621](https://github.com/chthollyphile/folia-major/issues/621) | Desktop media control | Independent Linux MPRIS name and desktop launcher pass synthetic checks; validate coexistence and playback controls on native platforms. |
 
