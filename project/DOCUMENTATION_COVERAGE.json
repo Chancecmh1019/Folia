@@ -516,6 +516,32 @@
       },
       "missingTranslations": [],
       "brokenReferences": []
+    },
+    {
+      "id": "folium-home-tabs",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "3c169af895a85b29922889371989588ae513bf6b",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/folium/home-tabs.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/folium/home-tabs.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/folium/home-tabs.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/folium/home-tabs.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     }
   ]
 }
