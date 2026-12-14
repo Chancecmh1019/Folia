@@ -116,4 +116,5 @@ jobs:
           export XDG_STATE_HOME="$FOLIA_LINUX_PROFILE_TEST_ROOT/state"
           mkdir -p "$HOME" "$XDG_CONFIG_HOME/folia-major" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_STATE_HOME"
           printf 'upstream fixture\n' >"$XDG_CONFIG_HOME/folia-major/preserve.txt"
-          xvfb-run -a ./node_modules/.bin/electron project/check-linux-electron-profile.cjs
+          FOLIA_LINUX_PROFILE_TEST_PHASE=write xvfb-run -a ./node_modules/.bin/electron project/check-linux-electron-profile.cjs
+          FOLIA_LINUX_PROFILE_TEST_PHASE=read xvfb-run -a ./node_modules/.bin/electron project/check-linux-electron-profile.cjs
