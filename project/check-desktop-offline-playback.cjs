@@ -9,11 +9,15 @@ const { exerciseOfflinePlayback } = require('./windows-fixtures/offline-playback
 const { version } = require('../package.json');
 
 async function main() {
-  assert.equal(process.platform, 'linux');
+  assert.ok(['linux', 'darwin'].includes(process.platform));
   const root = process.env.FOLIA_LINUX_PROFILE_TEST_ROOT;
   assert.ok(root && path.isAbsolute(root) && fs.realpathSync(root) === root);
-  const config = path.join(root, 'config');
-  assert.equal(process.env.XDG_CONFIG_HOME, config);
+  assert.equal(process.env.HOME, path.join(root, 'home'));
+  const config = process.platform === 'darwin'
+    ? path.join(root, 'home', 'Library', 'Application Support')
+    : path.join(root, 'config');
+  if (process.platform === 'linux') assert.equal(process.env.XDG_CONFIG_HOME, config);
+  const expectedPlatform = process.platform;
   const upstreamFixture = path.join(config, 'folia-major');
   const marker = path.join(upstreamFixture, 'preserve.txt');
   assert.equal(fs.readFileSync(marker, 'utf8'), 'upstream fixture\n');
@@ -28,10 +32,10 @@ async function main() {
   try {
     const page = await instance.firstWindow({ timeout: 60_000 });
     await page.context().setOffline(true);
-    await page.waitForFunction(() => location.protocol === 'file:'
-      && window.electron?.platform === 'linux'
+    await page.waitForFunction(platform => location.protocol === 'file:'
+      && window.electron?.platform === platform
       && (document.getElementById('root')?.childElementCount ?? 0) > 0,
-    undefined, { timeout: 60_000 });
+    expectedPlatform, { timeout: 60_000 });
     const observed = await instance.evaluate(({ app }) => ({
       sandboxDisabled: app.commandLine.hasSwitch('no-sandbox'),
       appDataPath: app.getPath('userData'),
@@ -49,7 +53,7 @@ async function main() {
   }
   assert.deepEqual(fs.readdirSync(upstreamFixture), ['preserve.txt']);
   assert.equal(fs.readFileSync(marker, 'utf8'), 'upstream fixture\n');
-  console.log('PASS Linux Folia source app: sandbox, offline WAV/LRC import, playback, seek, active lyrics, pause, isolated profiles');
+  console.log(`PASS ${expectedPlatform}/${process.arch} Folia source app: sandbox, offline WAV/LRC import, playback, seek, active lyrics, pause, isolated profiles`);
 }
 
 main().catch(error => {
