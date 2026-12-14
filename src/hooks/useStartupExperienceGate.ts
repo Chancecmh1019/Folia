@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { USER_GUIDE_AUTO_OPEN_VERSION } from '../components/modal/userGuideContent';
+import { getInstalledReleaseVersion, getReleaseNotes } from '../components/modal/newFeaturesRelease';
 import { skipsStartupExperience } from '../dev/devLaunchFlags';
 import { hasOnboardingLibrarySuiteChoice } from '../library/app/librarySuiteChoice';
 import { requestPlaybackEntryViewPrompt, usePlaybackEntryViewStore } from '../stores/usePlaybackEntryViewStore';
@@ -137,11 +137,11 @@ export const useStartupExperienceGate = () => {
     const isExternalSourcesPromptOpen = useExternalSourcesNoticeStore(state => state.isOpen);
     const [lastSeenReleaseNotesVersion, setLastSeenReleaseNotesVersion] = useState(readLastSeenReleaseNotesVersion);
     const [isReleaseNotesOpen, setIsReleaseNotesOpen] = useState(false);
-    const appVersion = typeof __APP_VERSION__ === 'undefined' ? null : __APP_VERSION__;
+    const appVersion = getInstalledReleaseVersion();
 
     // Dev shortcut (devLaunchFlags.ts): nothing opens and nothing is marked seen, so turning it off brings the sequence back.
     const nextStep = skipsStartupExperience ? null : resolveStartupExperienceStep({
-        isCurrentRelease: Boolean(appVersion && USER_GUIDE_AUTO_OPEN_VERSION === appVersion),
+        isCurrentRelease: Boolean(getReleaseNotes(appVersion)),
         hasSeenPonder: lastSeenPonderVersion !== null,
         hasFinishedThisRelease: Boolean(appVersion && lastSeenPonderVersion === appVersion),
         hasSeenReleaseNotes: Boolean(appVersion && lastSeenReleaseNotesVersion === appVersion),

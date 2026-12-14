@@ -9,6 +9,8 @@ test.beforeEach(async ({ mount }) => {
 test('版本更新按钮打开当前 release notes，并可关闭返回 Help', async ({ page }) => {
     await page.getByTestId('help-release-notes').click();
     await expect(page.getByTestId('release-notes-dialog')).toBeVisible();
+    await expect(page.getByRole('dialog').filter({ has: page.getByTestId('release-notes-dialog') })).toContainText('v0.8.4');
+    await expect(page.getByTestId('release-notes-dialog')).toContainText('independent distribution');
     await page.getByTestId('release-notes-close').click();
     await expect(page.getByTestId('release-notes-dialog')).toHaveCount(0);
 });

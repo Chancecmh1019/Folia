@@ -34,7 +34,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
       - name: Check desktop update and build identification logic
-        run: npm run test:unit -- test/unit/electron/updateChannels.test.ts test/unit/electron/updateCheckMirrors.test.ts test/unit/buildIdentity.test.ts
+        run: npm run test:unit -- test/unit/electron/updateChannels.test.ts test/unit/electron/updateCheckMirrors.test.ts test/unit/buildIdentity.test.ts test/unit/newFeaturesRelease.test.ts test/unit/hooks/startupExperienceGate.test.ts
       - name: Verify lyric provider failure classification
         run: npm run test:unit -- test/unit/lyrics/qqLyricProvider.test.ts test/unit/onlineMusic/qqProvider.test.ts test/unit/services/lyricProxyRelays.test.ts
       - name: Build the web application
@@ -53,3 +53,9 @@ jobs:
             sleep 1
           done
           node project/browser-smoke.mjs
+      - name: Verify current-version release notes in Chromium
+        run: |
+          npm exec -- playwright test --project components --workers 1 test/component/settingsHelpActions.spec.ts -g '版本更新按钮|按 Esc 关闭'
+          npm exec -- playwright test --project e2e --workers 1 test/ui/startupOnboarding.spec.ts -g 'startup displays notes|a fresh install is asked'
+        env:
+          FOLIA_COMMIT_NAME_LOOKUP: 'off'

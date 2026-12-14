@@ -1,6 +1,10 @@
 import { existsSync } from 'fs';
 import { defineConfig } from '@playwright/test';
 
+// CI can have a production preview on 4173; probes are served only by Vite dev.
+const port = process.env.CI ? 4174 : 4173;
+const testOrigin = `http://127.0.0.1:${port}`;
+
 const loopbackNoProxy = '127.0.0.1,localhost,::1';
 process.env.NO_PROXY = process.env.NO_PROXY ? `${process.env.NO_PROXY},${loopbackNoProxy}` : loopbackNoProxy;
 process.env.no_proxy = process.env.no_proxy ? `${process.env.no_proxy},${loopbackNoProxy}` : loopbackNoProxy;
@@ -36,7 +40,7 @@ export default defineConfig({
   // 平铺时为空——所以它不能单独当前缀用。
   snapshotPathTemplate: '{snapshotDir}/{testFileDir}/{testFileName}-snapshots/{arg}{-snapshotSuffix}{ext}',
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: testOrigin,
     // 没钉 folia_app_language 的用例按「跟随系统」走浏览器语言；固定成英文，中文开发机上也是同一套文案。
     locale: 'en-US',
     viewport: {
@@ -63,7 +67,7 @@ export default defineConfig({
       name: 'components',
       testDir: './test/component',
       use: {
-        baseURL: 'http://127.0.0.1:4173/dev-probe.html',
+        baseURL: `${testOrigin}/dev-probe.html`,
         // 应用在 dev 下也注册 service worker（vite.config.ts 的 VitePWA devOptions.enabled）。
         // 不拦住它，缓存响应会盖掉 page.route() 的桩。
         serviceWorkers: 'block',
@@ -83,9 +87,9 @@ export default defineConfig({
     // 首启流程的开发捷径钉成关：startupOnboarding 用例要等它自己弹出来（见 src/dev/devLaunchFlags.ts）。
     // 在线平台只配酷狗：VITE_KUGOU_API_BASE 指向 /__mock_kugou__，由 test/ui/helpers/appFixtures.ts 的 mockKugouApi 应答。
     // QQ 的地址钉成空：.env.local 里配了 QQ 的话，它排在酷狗前面接走本地歌的歌词匹配，请求就发到真的后端去了。
-    command: 'cross-env VITE_LIBRARY_TUI=true VITE_LIBRARY_INITIAL_SUITE=grid VITE_SKIP_STARTUP_EXPERIENCE=false VITE_KUGOU_API_BASE=http://127.0.0.1:4173/__mock_kugou__ VITE_QQ_API_BASE= FOLIA_DEV_BUILD_KIND=official npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: true,
+    command: `cross-env VITE_LIBRARY_TUI=true VITE_LIBRARY_INITIAL_SUITE=grid VITE_SKIP_STARTUP_EXPERIENCE=false VITE_KUGOU_API_BASE=${testOrigin}/__mock_kugou__ VITE_QQ_API_BASE= FOLIA_DEV_BUILD_KIND=official npm run dev -- --host 127.0.0.1 --port ${port} --strictPort`,
+    url: `${testOrigin}/dev-probe.html`,
+    reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
 });
