@@ -1,10 +1,9 @@
 const manifest = require('../package.json');
 
 function createDistributionConfig(packageManifest) {
-  const publish = Array.isArray(packageManifest?.build?.publish)
-    ? packageManifest.build.publish.find((entry) => entry?.provider === 'github')
-    : null;
-  const repository = Object.freeze({ owner: publish?.owner, repo: publish?.repo });
+  // electron-builder strips the build field before Electron reads package.json.
+  const metadata = packageManifest?.foliaDistribution?.repository;
+  const repository = Object.freeze({ owner: metadata?.owner, repo: metadata?.repo });
   const validSlug = /^[a-z0-9_.-]+$/i;
   if (![repository.owner, repository.repo].every((value) => typeof value === 'string' &&
     value !== '.' && value !== '..' && validSlug.test(value))) {

@@ -1,0 +1,70 @@
+name: Windows installer coexistence fixture
+on:
+  push:
+    branches: [engineering/windows-coexistence, engineering/integration-playback]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-coexistence-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  coexistence:
+    if: github.repository == 'Chancecmh1019/Folia'
+    runs-on: windows-2025
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Install pinned tooling
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and exercise synthetic installers without publishing
+        run: node project/windows-fixtures/run.cjs
+
+      - name: Require evidence of completed fixture assertions
+        shell: pwsh
+        run: |
+          $file = Join-Path $env:RUNNER_TEMP 'folia-windows-fixture-result.json'
+          if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw 'Fixture exited without completing its assertions' }
+          $proof = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
+          if ($proof.passed -ne $true -or $proof.installedFixtures -ne 2 -or
+              $proof.runId -ne $env:GITHUB_RUN_ID -or $proof.sha -ne $env:GITHUB_SHA) { throw 'Fixture result did not match this job and revision' }
+  qualify-player:
+    if: github.repository == 'Chancecmh1019/Folia' && github.event_name == 'push'
+    needs: coexistence
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      FOLIA_WINDOWS_QUALIFICATION: '1'
+      FOLIA_BUNDLED_SOURCES: ''
+      FOLIA_LYRIC_FALLBACK_PLATFORMS: ''
+      FOLIA_COMMIT_NAME_LOOKUP: 'off'
+      ELECTRON: 'true'
+      ELECTRON_DEV: 'false'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run sources:build
+      - run: npm exec -- vite build
+      - run: npm run build:wallpaper-helper
+      - name: Build, install, launch and remove the real local-only player
+        run: node project/windows-fixtures/qualify-player.cjs
+      - name: Require evidence for actual installed player
+        shell: pwsh
+        run: |
+          $file = Join-Path $env:RUNNER_TEMP 'folia-windows-player-result.json'
+          if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw 'No installed player validation evidence' }
+          $proof = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
+          if ($proof.passed -ne $true -or $proof.installedActualPlayer -ne $true -or $proof.offlinePlaybackPassed -ne $true -or
+              $proof.runId -ne $env:GITHUB_RUN_ID -or $proof.sha -ne $env:GITHUB_SHA) { throw 'Incorrect player validation receipt' }

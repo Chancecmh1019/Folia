@@ -28,9 +28,26 @@ test('explicit future activation preserves channel selection and remains on this
 test('invalid destinations fail closed', () => {
   for (const owner of [undefined, '', '..', 'example.org/path']) {
     assert.throws(() => createDistributionConfig({
-      build: { publish: [{ provider: 'github', owner, repo: 'Folia' }] },
+      foliaDistribution: { repository: { owner, repo: 'Folia' } },
     }), /valid GitHub release repository/);
   }
+});
+
+test('packaged metadata works when electron-builder removes build configuration', () => {
+  const { createDesktopIdentity, desktopIdentity } = require('../electron/desktopIdentity.cjs');
+  const { assertIndependentDesktopIdentity } = require('../build/desktopIdentityGate.cjs');
+  const { build, scripts, devDependencies, ...packaged } = manifest;
+  assert.equal(packaged.build, undefined);
+  assert.deepEqual(createDesktopIdentity(packaged), desktopIdentity);
+  assert.deepEqual(createDistributionConfig(packaged).repository, distributionConfig.repository);
+  assert.equal(createDistributionConfig(packaged).releaseChannel('limo'), 'internal');
+  assert.throws(() => createDesktopIdentity({ ...packaged, foliaDistribution: undefined }), /runtime metadata/);
+  assert.throws(() => assertIndependentDesktopIdentity({
+    ...manifest, foliaDistribution: { ...manifest.foliaDistribution, appId: 'top.izuna.foliamajor' },
+  }), /Desktop packaging blocked/);
+  assert.throws(() => assertIndependentDesktopIdentity({
+    ...manifest, build: { ...manifest.build, publish: [{ provider: 'github', owner: 'chthollyphile', repo: 'folia-major' }] },
+  }), /Desktop packaging blocked/);
 });
 
 test('desktop runtime and portable launcher agree with the independent manifest', () => {
@@ -70,4 +87,35 @@ test('desktop validation rejects upstream identity, uninstall cleanup and custom
 test('valid manifest still cannot start packaging before native verification', async () => {
   const hook = require('../build/beforePack.cjs').default;
   await assert.rejects(hook({}), /pending native coexistence and uninstall validation/);
+});
+
+test('only isolated Windows x64 qualification may run the native build hook', () => {
+  const { isIsolatedWindowsQualification } = require('../build/desktopIdentityGate.cjs');
+  const ref = 'refs/heads/engineering/windows-coexistence';
+  const env = {
+    GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted',
+    GITHUB_REPOSITORY: 'Chancecmh1019/Folia', GITHUB_REF: ref,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@' + ref,
+    GITHUB_EVENT_NAME: 'push', FOLIA_WINDOWS_QUALIFICATION: '1', RUNNER_TEMP: String.raw`D:\runner\temp`,
+  };
+  const context = {
+    electronPlatformName: 'win32', arch: 1,
+    targets: [{ name: 'nsis' }],
+    outDir: String.raw`D:\runner\temp\folia-player-qualification`,
+    packager: { config: { publish: null }, info: { options: { publish: 'never' } } },
+  };
+  const allowed = (overrideCtx = {}, overrideEnv = {}) => isIsolatedWindowsQualification(
+    { ...context, ...overrideCtx }, { ...env, ...overrideEnv }, 'win32', 'x64',
+  );
+  assert.equal(allowed(), true);
+  assert.equal(isIsolatedWindowsQualification(context, env, 'linux', 'x64'), false);
+  assert.equal(allowed({}, { RUNNER_ENVIRONMENT: 'self-hosted' }), false);
+  assert.equal(allowed({}, { GITHUB_EVENT_NAME: 'pull_request' }), false);
+  assert.equal(allowed({}, { GITHUB_REF: 'refs/heads/main' }), false);
+  assert.equal(allowed({}, { GITHUB_WORKFLOW_REF: undefined }), false);
+  assert.equal(allowed({}, { FOLIA_WINDOWS_QUALIFICATION: undefined }), false);
+  assert.equal(allowed({ targets: [{ name: 'nsis' }, { name: 'zip' }] }), false);
+  assert.equal(allowed({ outDir: String.raw`D:\runner\temp\release` }), false);
+  assert.equal(allowed({ packager: { config: { publish: null }, info: { options: {} } } }), false);
+  assert.equal(allowed({ packager: { ...context.packager, config: {} } }), false);
 });

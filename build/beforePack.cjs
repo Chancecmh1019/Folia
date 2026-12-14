@@ -7,7 +7,7 @@ const ARCH_NAMES = ["ia32", "x64", "armv7l", "arm64", "universal"];
 
 exports.default = async (context) => {
   const { assertIndependentDesktopPackagingReady } = require("./desktopIdentityGate.cjs");
-  assertIndependentDesktopPackagingReady(require("../package.json"));
+  assertIndependentDesktopPackagingReady(require("../package.json"), context);
   const arch = ARCH_NAMES[context.arch];
   if (!arch)
     throw new Error(
