@@ -25,3 +25,5 @@ YouTube Music now offers an independent metadata setting: follow the interface o
 Japanese and English YouTube Music names can now be used as lyric-search aliases only when the source confirms the same recording ID and a close duration. The alias round rejects different take/version markers and missing or mismatched durations, without lowering the scoring threshold or changing manual selections.
 
 QQ lyric matching now makes at most one short extra check for an exact catalog duplicate with the same title, artist, album and nearly identical runtime. It upgrades to verified word timing only, keeps usable line timing on failure, and leaves manually selected lyrics alone. Cloud/live catalog behavior has not yet been verified.
+
+Lyrics settings now offer Smart, QQ Music first, and QQ Music only for new automatic searches. An imported or previously saved selection stays untouched. QQ-only permits original lyrics when no reliable QQ replacement is available; it does not search another provider for a replacement.

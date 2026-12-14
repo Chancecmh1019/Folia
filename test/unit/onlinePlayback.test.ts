@@ -16,6 +16,7 @@ const updatePrefetchedAudioUrlMock = vi.hoisted(() => vi.fn());
 const lyricSettings = vi.hoisted(() => ({
     autoUseBestLyric: true,
     preferredAlternativeLyricSource: 'qq',
+    automaticLyricSourceMode: 'smart' as 'smart' | 'qq-first' | 'qq-only',
     keepProviderWordTiming: true,
 }));
 
@@ -41,6 +42,7 @@ vi.mock('@/services/onlineMusic/omni', () => ({
 afterEach(() => {
     prefersOwnWordByWordMock.mockReturnValue(false);
     lyricSettings.preferredAlternativeLyricSource = 'qq';
+    lyricSettings.automaticLyricSourceMode = 'smart';
     lyricSettings.keepProviderWordTiming = true;
 });
 
@@ -448,6 +450,37 @@ describe('online QQ lyric candidate plumbing', () => {
         expect(saveLyricsStateMock).not.toHaveBeenCalled();
         expect(onStateChange).not.toHaveBeenCalled();
         expect(onLyrics).not.toHaveBeenCalled();
+    });
+
+    it('passes QQ only to a new search but never starts one over an imported selection', async () => {
+        lyricSettings.automaticLyricSourceMode = 'qq-only';
+        const lyrics = { lines: [{ startTime: 0, endTime: 1, fullText: 'line', words: [] }], isWordByWord: false };
+        lyricsMock.mockResolvedValue({ lyrics, isPureMusic: false });
+        autoMatchMock.mockResolvedValue(null);
+        const callbacks = { isCurrent: () => true, onLyrics: vi.fn(), onDone: vi.fn() };
+        await loadOnlineSongLyrics(song, null, null, callbacks);
+        expect(autoMatchMock).toHaveBeenCalledWith('Song', '', 1000, expect.objectContaining({
+            automaticSourceMode: 'qq-only', preferredSource: 'qq',
+        }));
+
+        autoMatchMock.mockClear();
+        loadLyricsStateMock.mockResolvedValue({ lyricsSource: 'imported', importedLyrics: lyrics });
+        await loadOnlineSongLyrics(song, null, null, callbacks);
+        expect(autoMatchMock).not.toHaveBeenCalled();
+        expect(saveLyricsStateMock).not.toHaveBeenCalled();
+    });
+
+    it('does not save an automatic result after switching source modes', async () => {
+        const lyrics = { lines: [{ startTime: 0, endTime: 1, fullText: 'line', words: [] }], isWordByWord: false };
+        lyricsMock.mockResolvedValue({ lyrics, isPureMusic: false });
+        let finish!: (value: unknown) => void;
+        autoMatchMock.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+        const pending = loadOnlineSongLyrics(song, null, null, { isCurrent: () => true, onLyrics: vi.fn(), onDone: vi.fn() });
+        await vi.waitFor(() => expect(autoMatchMock).toHaveBeenCalledOnce());
+        lyricSettings.automaticLyricSourceMode = 'qq-only';
+        finish({ lyrics, source: 'netease', id: 'old-policy' });
+        await pending;
+        expect(saveLyricsStateMock).not.toHaveBeenCalled();
     });
 
     it('passes the already-loaded QQ song and lyrics to auto-match as its provider candidate', async () => {

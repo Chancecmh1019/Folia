@@ -119,6 +119,7 @@ describe('matchLocalSongLyrics', () => {
         expect(autoMatchBestLyric).toHaveBeenCalledWith('Correct title', 'Correct artist', 200000, {
             album: 'Correct album',
             preferredSource: 'amll',
+            automaticSourceMode: 'smart',
             metadataCandidate: { source: 'qq', songId: 'mid-987' },
             exactMatchOnly: false,
             songHasLyrics: false,

@@ -5,6 +5,7 @@ import { isPureMusicLyricText } from '../utils/lyrics/pureMusic';
 import { readCachedPlaybackLyrics } from './onlineMusic/cachedPlaybackLyrics';
 import { loadOnlineLyricsState, markOnlineLyricsPureMusic, resolveOnlineLyrics, resolveOnlineLyricsPureMusic, saveOnlineLyricsState } from '../utils/onlineLyricsState';
 import { autoMatchBestLyric, hasOwnLyricAnswer } from '../utils/lyrics/autoMatchBestLyric';
+import { automaticLyricSourcePreference } from '../utils/lyrics/sourcePriority';
 import { getPlatformLyricSource } from '../utils/lyrics/lyricSources';
 import { settlesOnOwnWordTiming } from '../utils/lyrics/ownWordTiming';
 import { createSafeObjectUrl } from '../utils/blobGuards';
@@ -233,12 +234,14 @@ export async function loadOnlineSongLyrics(
     // timing the song actually has. Any other preferred source is still asked (issue #1127).
     const keepsOwnWordByWord = (candidate: LyricData | null | undefined) => {
         const lyricSettings = useLyricSettingsStore.getState();
+        const { automaticSourceMode, preferredSource } = automaticLyricSourcePreference(lyricSettings);
+        if (automaticSourceMode !== 'smart') return false;
         return settlesOnOwnWordTiming({
             ownSource: getPlatformLyricSource(song.sourceRef?.kind === 'online' ? song.sourceRef.providerId : null)?.id,
             prefersOwn: omni.prefersOwnWordByWordLyrics(song),
             lyrics: candidate,
             keepOwn: lyricSettings.keepProviderWordTiming,
-        }, lyricSettings.preferredAlternativeLyricSource);
+        }, preferredSource);
     };
     if (preferredCachedLyrics && (hasAuthoritativeLyricsSelection || !initialSettingsLyricSettings.autoUseBestLyric)) {
         const cachedText = preferredCachedLyrics.lines.map(line => line.fullText).join('\n');
@@ -261,7 +264,7 @@ export async function loadOnlineSongLyrics(
         const effectiveLyrics = preferredPrefetchedLyrics ?? prefetched.lyrics;
 
   const settingsLyricSettings = useLyricSettingsStore.getState();
-        const shouldAutoMatch = mayMatchOthers && settingsLyricSettings.autoUseBestLyric && !onlineLyricsState?.hasOnlineOverride
+        const shouldAutoMatch = mayMatchOthers && settingsLyricSettings.autoUseBestLyric && !hasAuthoritativeLyricsSelection
             && !keepsOwnWordByWord(effectiveLyrics);
 
         if (!shouldAutoMatch) {
@@ -307,7 +310,7 @@ export async function loadOnlineSongLyrics(
     let finalState = onlineLyricsState;
 
   const settingsLyricSettings = useLyricSettingsStore.getState();
-    const shouldAutoMatch = mayMatchOthers && settingsLyricSettings.autoUseBestLyric && !onlineLyricsState?.hasOnlineOverride
+    const shouldAutoMatch = mayMatchOthers && settingsLyricSettings.autoUseBestLyric && !hasAuthoritativeLyricsSelection
         && !keepsOwnWordByWord(parsedLyrics);
 
     if (shouldAutoMatch) {
@@ -327,9 +330,10 @@ export async function loadOnlineSongLyrics(
             const artistName = metadata.artists.map(a => a.name).join(', ');
             const ownProviderId = song.sourceRef?.kind === 'online' ? song.sourceRef.providerId : null;
             const ownLyricSource = getPlatformLyricSource(ownProviderId);
+            const lyricPreference = automaticLyricSourcePreference(settingsLyricSettings);
             const bestMatch = await autoMatchBestLyric(song.name, artistName, metadata.durationMs, {
                 album: metadata.album?.name,
-                preferredSource: settingsLyricSettings.preferredAlternativeLyricSource,
+                ...lyricPreference,
                 keepOwnWordTiming: settingsLyricSettings.keepProviderWordTiming,
                 alternateArtist: () => omni.getAlternateArtistName(song),
                 searchAlias: () => omni.getLyricSearchAlias(song),
@@ -350,6 +354,14 @@ export async function loadOnlineSongLyrics(
                     : undefined
             });
             if (!isCurrent()) return;
+            if (bestMatch) {
+                const latestSelection = await loadOnlineLyricsState(song);
+                const latestSettings = useLyricSettingsStore.getState();
+                const latest = automaticLyricSourcePreference(latestSettings);
+                if (!isCurrent() || !latestSettings.autoUseBestLyric
+                    || latest.automaticSourceMode !== lyricPreference.automaticSourceMode || latest.preferredSource !== lyricPreference.preferredSource
+                    || latestSelection?.lyricsSource === 'imported' || latestSelection?.hasOnlineOverride) return;
+            }
             if (bestMatch && 'lyrics' in bestMatch && bestMatch.source !== ownProviderId) {
                 const overrideState: OnlineLyricsState = {
                     lyricsSource: 'online',

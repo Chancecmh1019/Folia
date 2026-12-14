@@ -1723,6 +1723,40 @@ describe('autoMatchBestLyric', () => {
         });
     });
 
+    describe('automatic lyric source policy', () => {
+        const title = 'Policy fixture track';
+        const artist = 'Policy fixture artist';
+        const lyricsByQq = { id: 410, qqMid: 'qq-policy', name: title, durationMs: 200000,
+            artists: [{ id: 1, name: artist }], album: { id: 0, name: '' } };
+        const lyricsByNetease = { id: 411, name: title, dt: 200000, ar: [{ id: 1, name: artist }] };
+
+        beforeEach(() => {
+            searchQQLyricsMock.mockResolvedValue([lyricsByQq]);
+            fetchQQLyricsMock.mockResolvedValue(createLyrics(false));
+            cloudSearchMock.mockResolvedValue({ result: { songs: [lyricsByNetease] } });
+            processNeteaseLyricsMock.mockResolvedValue({ lyrics: createLyrics(true) });
+        });
+
+        it('means different things to use smart timing or prefer an accurate QQ result', async () => {
+            const smart = await autoMatchBestLyric(title, artist, 200000, { automaticSourceMode: 'smart', preferredSource: 'qq' });
+            expect(smart).toMatchObject({ source: 'netease', lyrics: { isWordByWord: true } });
+            cloudSearchMock.mockClear();
+            const preferred = await autoMatchBestLyric(title, artist, 200000, { automaticSourceMode: 'qq-first', preferredSource: 'netease' });
+            expect(preferred).toMatchObject({ source: 'qq', lyrics: { isWordByWord: false } });
+            expect(cloudSearchMock).not.toHaveBeenCalled();
+        });
+
+        it('does not fall back outside QQ only and does not override an explicit per-song source', async () => {
+            searchQQLyricsMock.mockResolvedValue([]);
+            expect(await autoMatchBestLyric(title, artist, 200000, { automaticSourceMode: 'qq-only' })).toBeNull();
+            expect(cloudSearchMock).not.toHaveBeenCalled();
+            searchQQLyricsMock.mockClear();
+            expect(await autoMatchBestLyric(title, artist, 200000, { automaticSourceMode: 'qq-only', onlySource: 'netease' }))
+                .toMatchObject({ source: 'netease' });
+            expect(searchQQLyricsMock).not.toHaveBeenCalled();
+        });
+    });
+
     describe('QQ duplicate catalog entries', () => {
         const base = { name: 'Idol', durationMs: 214000, artists: [{ id: 1, name: 'YOASOBI' }], album: { id: 2, name: 'Idol' } };
         const lines = { ...base, id: 301, qqMid: 'lines-edition' };

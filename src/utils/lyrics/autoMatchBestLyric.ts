@@ -9,7 +9,7 @@ import { AUTO_MATCH_MIN_SCORE, calculateMatchScoreDetails, isCoverSingersRecordi
 import { getMatchArtistAliases, isNearAliasCandidate } from './matchAliases';
 import { buildLyricSearchQuery } from './searchQuery';
 import { metadataIdentityOf } from './metadataIdentity';
-import { buildLyricSourceOrder } from './sourcePriority';
+import { buildLyricSourceOrder, type AutomaticLyricSourceMode } from './sourcePriority';
 import { resolveProviderLyricsChorus } from './chorusResolver';
 import { hasRenderableLyrics } from './validity';
 import {
@@ -51,6 +51,7 @@ export interface AutoMatchProviderCandidate {
 export interface AutoMatchBestLyricOptions {
     album?: string;
     preferredSource?: LyricProviderSource;
+    automaticSourceMode?: AutomaticLyricSourceMode;
     metadataCandidate?: LocalSongMetadataLyricCandidate;
     exactMatchOnly?: boolean;
     /**
@@ -356,15 +357,17 @@ async function matchUnderArtist(
 
     // A preferred source that is not on offer (Spotify with no account signed in) counts as none
     // chosen; the song's own platform is always on offer, its lyrics being in hand.
-    const preferredSource = options.preferredSource
-        && (options.preferredSource === providerCandidate?.providerId || isLyricMatchSourceOffered(options.preferredSource))
-        ? options.preferredSource
+    const mode = options.onlySource || options.exactMatchOnly ? 'smart' : options.automaticSourceMode;
+    const requestedSource = mode === 'qq-first' || mode === 'qq-only' ? 'qq' : options.preferredSource;
+    const preferredSource = requestedSource
+        && (requestedSource === providerCandidate?.providerId || isLyricMatchSourceOffered(requestedSource))
+        ? requestedSource
         : undefined;
     const searchOrder = options.onlySource
         ? [options.onlySource]
         : options.exactMatchOnly && options.metadataCandidate
             ? [options.metadataCandidate.source]
-            : buildLyricSourceOrder(preferredSource);
+            : mode === 'qq-only' ? ['qq' as const] : buildLyricSourceOrder(preferredSource);
 
     // A platform source's song for the title and artist: the active song when it is that
     // platform's own, the song picked in the metadata dialog when there is one, else the best of
@@ -610,6 +613,7 @@ async function matchUnderArtist(
         const access = getLyricSourceAccess(source);
         if (!linesOnly) {
             if (processed.isPureMusic) {
+                if ((mode === 'qq-first' || mode === 'qq-only') && songHasLyrics) return null;
                 console.log(`[autoMatchBestLyric] ${source} candidate "${song.name}" is pure music. Skipping alternative lyric sources.`);
                 return { isPureMusic: true, source, id: song.id };
             }
@@ -625,7 +629,8 @@ async function matchUnderArtist(
         const acceptsExactNonWordByWord = options.exactMatchOnly
             && isSelectedMetadataCandidate(source, song, options.metadataCandidate);
         // Asked alone, the source's lyrics are taken as they are: there is no other source to prefer words from.
-        if (!linesOnly && (processed.lyrics.isWordByWord || acceptsExactNonWordByWord || options.onlySource === source)) {
+        if (!linesOnly && (processed.lyrics.isWordByWord || acceptsExactNonWordByWord || options.onlySource === source
+            || (source === 'qq' && (mode === 'qq-first' || mode === 'qq-only')))) {
             console.log(`[autoMatchBestLyric] Found accepted ${source} lyric match!`);
             return match;
         }
@@ -741,7 +746,7 @@ async function matchUnderArtist(
     // say (issue #1127). The rule lives here so every caller - playback, prefetch, a match
     // window - obeys it without repeating it.
     const ownLyrics = providerCandidate?.lyricsResult.lyrics;
-    if (providerCandidate && ownLyrics && keepsOwnWordTiming({
+    if (!options.onlySource && mode !== 'qq-only' && providerCandidate && ownLyrics && keepsOwnWordTiming({
         ownSource: providerCandidate.providerId,
         prefersOwn: getOnlineMusicProvider(providerCandidate.providerId)?.lyrics?.prefersOwnWordByWord === true,
         lyrics: ownLyrics,
@@ -752,8 +757,8 @@ async function matchUnderArtist(
         if (first && first !== providerCandidate.providerId && !getLyricSource(first)?.linesOnly) {
             const preferred = await trySource(first);
             // Its lines, or a pure-music verdict, do not outweigh the words the song has.
-            if (preferred && !preferred.isPureMusic && preferred.lyrics.isWordByWord) {
-                console.log(`[autoMatchBestLyric] Preferred source ${first} has word-level lyrics; taking them over ${providerCandidate.providerId}'s own timing`);
+            if (preferred && !preferred.isPureMusic && (preferred.lyrics.isWordByWord || (mode === 'qq-first' && first === 'qq'))) {
+                console.log(`[autoMatchBestLyric] Preferring ${first} lyrics over ${providerCandidate.providerId}'s own timing as configured`);
                 return preferred;
             }
         }
@@ -848,6 +853,9 @@ async function matchUnderNames(
         && asksBeforeOwnWordTiming(match.source, options.preferredSource);
     // A match on a cover's timing alone is the last resort: another name is still asked first, and it is kept only
     // while none gives anything else.
+    if (match?.source === 'qq' && !options.onlySource && !options.exactMatchOnly
+        && (options.automaticSourceMode === 'qq-first' || options.automaticSourceMode === 'qq-only')
+        && !isLastResort(match)) return match;
     let best = match;
     if (match && (match.isPureMusic || match.lyrics.isWordByWord) && !ownWordsAfterAsking && !isLastResort(match)) return match;
     // The alias comes from the song's own provider, not the active Omni one: the caller asks it,

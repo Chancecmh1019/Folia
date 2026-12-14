@@ -26,3 +26,20 @@ export const migratePreferredLyricSource = (
     if (legacyValue === 'amll' || legacyValue === 'qq' || legacyValue === 'kugou') return legacyValue;
     return DEFAULT_PREFERRED_LYRIC_SOURCE;
 };
+
+export type AutomaticLyricSourceMode = 'smart' | 'qq-first' | 'qq-only';
+
+export function normalizeAutomaticLyricSourceMode(value: unknown): AutomaticLyricSourceMode {
+    return value === 'qq-first' || value === 'qq-only' ? value : 'smart';
+}
+
+export function automaticLyricSourcePreference(settings: {
+    automaticLyricSourceMode?: AutomaticLyricSourceMode;
+    preferredAlternativeLyricSource?: LyricProviderSource;
+}) {
+    const automaticSourceMode = normalizeAutomaticLyricSourceMode(settings.automaticLyricSourceMode);
+    return {
+        automaticSourceMode,
+        preferredSource: automaticSourceMode === 'smart' ? settings.preferredAlternativeLyricSource : 'qq' as const,
+    };
+}

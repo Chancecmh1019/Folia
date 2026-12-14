@@ -1,5 +1,5 @@
 {
-  "phase": "qq-word-timing-qualified-editions",
+  "phase": "automatic-lyric-source-policy",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
@@ -14,7 +14,8 @@
     "requirementsRegister": "project/REQUIREMENTS.md",
     "ytmSession": "157 mocked tests passed, plus typecheck; live macOS and actual service session lifetime unverified",
     "ytmMetadata": "Mocked renderer/bridge validation covers opt-in Japanese, restart, in-flight requests, unchanged recording identity and distinct cover; live verification pending",
-    "qqDuplicateTiming": "Simulated QQ catalog proves the first matching entry can hide an exact duplicate with authored word timing; wrong editions and transport failures are not substitutes"
+    "qqDuplicateTiming": "Simulated QQ catalog proves the first matching entry can hide an exact duplicate with authored word timing; wrong editions and transport failures are not substitutes",
+    "automaticLyricSourcePolicy": "UI plus mocked selection tests: smart timing, QQ first, QQ only, manual or imported selection, stale results after changing the policy"
   },
   "release": {
     "tag": "v0.8.4-web.preview.1",
@@ -24,6 +25,6 @@
     "ci": "https://github.com/Chancecmh1019/Folia/actions/runs/49273314828",
     "artifactSha256": "a3698b54302b19fcfbb2b410f00f7b7fd2849c848e1fbbfaa3f38794394a78e6"
   },
-  "next": "Verify QQ duplicate word timing in CI. Next integrate per-song source policy (smart, QQ-first and QQ-only) without overriding manual/imported lyrics; review private uploads afterwards. No live macOS auth confirmation.",
+  "next": "Verify automatic lyric source policy in CI. Next reproduce private YouTube Music upload listing and authorize only supported playback. macOS live auth confirmation remains open.",
   "lastVerifiedCodeCommit": "19c679cd2e3336b49c1f4bab016137fe3a524d18"
 }

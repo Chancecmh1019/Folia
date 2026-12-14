@@ -5,6 +5,7 @@
  * Handles URL expiration (1200s TTL) and re-prefetches on queue changes.
  */
 
+import { automaticLyricSourcePreference, type AutomaticLyricSourceMode } from '../utils/lyrics/sourcePriority';
 import { ReplayGainInfo, SongResult, LyricData, OnlineLyricsState, type LyricProviderSource } from '../types';
 import { readCachedPlaybackLyrics } from './onlineMusic/cachedPlaybackLyrics';
 import { isPureMusicLyricText } from '../utils/lyrics/pureMusic';
@@ -148,6 +149,7 @@ export interface PrefetchedSongData {
         isPureMusic: boolean;
     } | null;
     lyricPreferenceSource: LyricProviderSource | null;
+    lyricPreferenceMode?: AutomaticLyricSourceMode;
     coverUrl: string | null;
 }
 
@@ -241,7 +243,12 @@ export const getPrefetchedData = (song: SongResult, requiredQuality?: AudioQuali
         cached.replayGain = undefined;
     }
 
-    return touchPrefetchCacheEntry(songKey, cached);
+    touchPrefetchCacheEntry(songKey, cached);
+    const current = useLyricSettingsStore.getState();
+    const { automaticSourceMode, preferredSource } = automaticLyricSourcePreference(current);
+    const staleLyrics = (cached.lyricPreferenceMode ?? 'smart') !== automaticSourceMode
+        || (current.autoUseBestLyric && cached.lyricPreferenceSource !== (preferredSource ?? null));
+    return staleLyrics ? { ...cached, lyrics: null, lyricRaw: null } : cached;
 };
 
 /** 预取到的音源：'CACHED_IN_DB' 表示媒体缓存里已有这首歌，否则是 provider 给的地址与它附带的 ReplayGain。 */
@@ -404,8 +411,10 @@ const prefetchSong = async (
         existing.audioUrl = toSafePlaybackUrl(existing.audioUrl) ?? null;
     }
   const currentSettingsLyricSettings = useLyricSettingsStore.getState();
-    const lyricPreferenceMatches = !currentSettingsLyricSettings.autoUseBestLyric
-        || existing?.lyricPreferenceSource === currentSettingsLyricSettings.preferredAlternativeLyricSource;
+    const currentLyricPreference = automaticLyricSourcePreference(currentSettingsLyricSettings);
+    const lyricPreferenceMatches = (existing?.lyricPreferenceMode ?? 'smart') === currentLyricPreference.automaticSourceMode
+        && (!currentSettingsLyricSettings.autoUseBestLyric
+            || existing?.lyricPreferenceSource === (currentLyricPreference.preferredSource ?? null));
     if (existing && lyricPreferenceMatches && existing.audioUrl && isUrlValid(existing.audioUrlFetchedAt) && (existing.lyrics || existing.lyricRaw?.isPureMusic)) {
         console.log(`[Prefetch] Already cached: ${song.name}`);
         touchPrefetchCacheEntry(songKey, existing);
@@ -425,6 +434,7 @@ const prefetchSong = async (
         lyrics: existing?.lyrics || null,
         lyricRaw: existing?.lyricRaw || null,
         lyricPreferenceSource: existing?.lyricPreferenceSource || null,
+        lyricPreferenceMode: existing?.lyricPreferenceMode,
         coverUrl: existing?.coverUrl || null,
     };
 
@@ -447,7 +457,8 @@ const prefetchSong = async (
     if (!data.lyrics && itemTraits(song).lyrics !== 'none') {
         try {
             // Check IndexedDB cache first
-            const cachedLyrics = await readCachedPlaybackLyrics(song);
+            const cachedLyrics = currentSettingsLyricSettings.autoUseBestLyric && currentLyricPreference.automaticSourceMode !== 'smart'
+                ? null : await readCachedPlaybackLyrics(song);
             if (cachedLyrics) {
                 console.log(`[Prefetch] Lyrics in IndexedDB for: ${song.name}`);
                 data.lyrics = cachedLyrics;
@@ -455,8 +466,9 @@ const prefetchSong = async (
                 // from the cache can never satisfy the "already cached" test at the top of this
                 // function, so every prefetch pass re-enters the whole thing for it.
                 data.lyricPreferenceSource = currentSettingsLyricSettings.autoUseBestLyric
-                    ? currentSettingsLyricSettings.preferredAlternativeLyricSource
+                    ? currentLyricPreference.preferredSource ?? null
                     : null;
+                data.lyricPreferenceMode = currentLyricPreference.automaticSourceMode;
             } else if (!signal.aborted) {
                 const lyricResult = await omni.getLyrics(song, { userId });
                 const processed = {
@@ -484,27 +496,28 @@ const prefetchSong = async (
   const settingsAutomixSettings = useAutomixSettingsStore.getState();
   const settingsLyricSettings = useLyricSettingsStore.getState();
                 const autoUseBest = settingsLyricSettings.autoUseBestLyric;
-                const preferredSource = settingsLyricSettings.preferredAlternativeLyricSource;
+                const lyricPreference = automaticLyricSourcePreference(settingsLyricSettings);
+                const { preferredSource, automaticSourceMode } = lyricPreference;
                 // A provider's own word-level timing is not searched for another source while it
                 // is also the preferred one (the matcher enforces this too; skipping the search
                 // here also avoids the requests). Any other preferred source is still asked.
-                const keepsOwnWordTiming = settlesOnOwnWordTiming({
+                const keepsOwnWordTiming = automaticSourceMode === 'smart' && settlesOnOwnWordTiming({
                     ownSource: getPlatformLyricSource(sourceRef.providerId)?.id,
                     prefersOwn: omni.prefersOwnWordByWordLyrics(song),
                     lyrics: parsedLyrics,
                     keepOwn: settingsLyricSettings.keepProviderWordTiming,
                 }, preferredSource);
-                const shouldAutoMatch = autoUseBest && itemTraits(song).lyrics === 'match' && !onlineLyricsState?.hasOnlineOverride && !keepsOwnWordTiming;
+                const shouldAutoMatch = autoUseBest && itemTraits(song).lyrics === 'match' && onlineLyricsState?.lyricsSource !== 'imported' && !onlineLyricsState?.hasOnlineOverride && !keepsOwnWordTiming;
 
                 if (shouldAutoMatch) {
                     try {
                         const metadata = getProviderSongMetadata(song);
                         const artistName = metadata.artists.map(a => a.name).join(', ');
                         const ownLyricSource = getPlatformLyricSource(sourceRef.providerId);
-                        const bestMatch = await autoMatchBestLyric(song.name, artistName, metadata.durationMs, {
+                        let bestMatch = await autoMatchBestLyric(song.name, artistName, metadata.durationMs, {
                             album: metadata.album?.name,
                             fallbackPriority: 'prefetch',
-                            preferredSource: settingsLyricSettings.preferredAlternativeLyricSource,
+                            ...lyricPreference,
                             keepOwnWordTiming: settingsLyricSettings.keepProviderWordTiming,
                             alternateArtist: () => omni.getAlternateArtistName(song),
                             searchAlias: () => omni.getLyricSearchAlias(song),
@@ -524,6 +537,16 @@ const prefetchSong = async (
                                 } }
                                 : {})
                         });
+                        if (bestMatch) {
+                            const latestSelection = await loadOnlineLyricsState(song);
+                            const latestSettings = useLyricSettingsStore.getState();
+                            const latest = automaticLyricSourcePreference(latestSettings);
+                            if (signal.aborted || !latestSettings.autoUseBestLyric
+                                || latest.automaticSourceMode !== automaticSourceMode || latest.preferredSource !== preferredSource
+                                || latestSelection?.lyricsSource === 'imported' || latestSelection?.hasOnlineOverride) {
+                                bestMatch = null;
+                            }
+                        }
                         if (bestMatch && 'lyrics' in bestMatch && bestMatch.source !== sourceRef.providerId) {
                             const overrideState: OnlineLyricsState = {
                                 lyricsSource: 'online',
@@ -558,7 +581,8 @@ const prefetchSong = async (
                 }
 
                 data.lyrics = finalLyrics;
-                data.lyricPreferenceSource = autoUseBest ? preferredSource : null;
+                data.lyricPreferenceSource = autoUseBest ? preferredSource ?? null : null;
+                data.lyricPreferenceMode = automaticSourceMode;
 
                 if (data.lyrics) {
                     console.log(`[Prefetch] Parsed and processed lyrics for: ${song.name}`);
@@ -618,6 +642,7 @@ export const updatePrefetchedAudioUrl = (
         lyrics: existing?.lyrics || null,
         lyricRaw: existing?.lyricRaw || null,
         lyricPreferenceSource: existing?.lyricPreferenceSource || null,
+        lyricPreferenceMode: existing?.lyricPreferenceMode,
         coverUrl: existing?.coverUrl || null,
     };
 
