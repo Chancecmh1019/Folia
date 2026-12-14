@@ -186,5 +186,11 @@ jobs:
           fixture="$HOME/Library/Application Support/folia-major"
           mkdir -p "$fixture"
           printf 'upstream fixture\n' >"$fixture/preserve.txt"
-          ./node_modules/.bin/electron project/check-macos-profile-root.cjs
+          stage="$FOLIA_LINUX_PROFILE_TEST_ROOT/source-app"
+          mkdir -p "$stage" "$FOLIA_LINUX_PROFILE_TEST_ROOT/logs"
+          ln -s "$PWD/project/check-macos-profile-root.cjs" "$stage/entry.cjs"
+          for component in dist build mods sources node_modules; do
+            ln -s "$PWD/$component" "$stage/$component"
+          done
+          node -e 'const fs=require("node:fs"); const p=require("./package.json"); fs.writeFileSync(process.argv[1], JSON.stringify({...p, main:"entry.cjs"}));' "$stage/package.json"
           node project/check-desktop-offline-playback.cjs

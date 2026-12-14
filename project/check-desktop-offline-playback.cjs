@@ -22,10 +22,11 @@ async function main() {
   const marker = path.join(upstreamFixture, 'preserve.txt');
   assert.equal(fs.readFileSync(marker, 'utf8'), 'upstream fixture\n');
   const repo = path.resolve(__dirname, '..');
+  const appDirectory = process.platform === 'darwin' ? path.join(root, 'source-app') : repo;
   const instance = await _electron.launch({
     cwd: repo,
     executablePath: require('electron'),
-    args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost', repo],
+    args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost', appDirectory],
     chromiumSandbox: true,
     timeout: 90_000,
   });
