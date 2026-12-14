@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 describe('linuxDesktopIntegration', () => {
   const rootDir = path.resolve(__dirname, '../../../');
   const packageJsonPath = path.join(rootDir, 'package.json');
-  const linuxDesktopTemplatePath = path.join(rootDir, 'packaging/linux/folia-major.desktop');
+  const linuxDesktopTemplatePath = path.join(rootDir, 'packaging/linux/chancecmh1019-folia.desktop');
   const aurDesktopPath = path.join(rootDir, 'packaging/aur/folia-major-bin/folia-major.desktop');
   const aurPkgbuildPath = path.join(rootDir, 'packaging/aur/folia-major-bin/PKGBUILD');
   const aurSrcinfoPath = path.join(rootDir, 'packaging/aur/folia-major-bin/.SRCINFO');
@@ -17,16 +17,16 @@ describe('linuxDesktopIntegration', () => {
   it('declares desktopName and syncDesktopName in package.json matching executableName', () => {
     const pkg = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
 
-    expect(pkg.desktopName).toBe('folia-major.desktop');
-    expect(pkg.build?.linux?.executableName).toBe('folia-major');
+    expect(pkg.desktopName).toBe('chancecmh1019-folia.desktop');
+    expect(pkg.build?.linux?.executableName).toBe('chancecmh1019-folia');
     expect(pkg.build?.linux?.syncDesktopName).toBe(true);
-    expect(pkg.build?.linux?.desktop?.entry?.StartupWMClass).toBe('folia-major');
+    expect(pkg.build?.linux?.desktop?.entry?.StartupWMClass).toBe('chancecmh1019-folia');
   });
 
-  it('aligns StartupWMClass to folia-major in portable linux desktop entry', () => {
+  it('aligns StartupWMClass to the independent portable Linux desktop entry', () => {
     const content = fs.readFileSync(linuxDesktopTemplatePath, 'utf8');
 
-    expect(content).toMatch(/^StartupWMClass=folia-major$/m);
+    expect(content).toMatch(/^StartupWMClass=chancecmh1019-folia$/m);
   });
 
   it('aligns StartupWMClass and verifies sha256 checksums in AUR package', () => {

@@ -33,25 +33,41 @@ test('invalid destinations fail closed', () => {
   }
 });
 
-test('desktop packaging cannot start with the inherited installer and profile identities', () => {
+test('desktop runtime and portable launcher agree with the independent manifest', () => {
+  const { desktopIdentity } = require('../electron/desktopIdentity.cjs');
   const { assertIndependentDesktopIdentity } = require('../build/desktopIdentityGate.cjs');
-  assert.throws(() => assertIndependentDesktopIdentity(manifest), /Desktop packaging blocked/);
-  const isolated = {
-    ...manifest,
-    name: 'chancecmh1019-folia',
-    productName: 'Folia Independent',
-    desktopName: 'chancecmh1019-folia.desktop',
-    build: {
-      ...manifest.build,
-      appId: 'io.github.chancecmh1019.folia',
-      productName: 'Folia Independent',
-      linux: { ...manifest.build.linux, executableName: 'chancecmh1019-folia' },
-    },
-  };
-  assert.doesNotThrow(() => assertIndependentDesktopIdentity(isolated));
-  for (const linux of [undefined, { executableName: 'folia-major' }]) {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  assert.doesNotThrow(() => assertIndependentDesktopIdentity(manifest));
+  assert.equal(desktopIdentity.appId, 'io.github.chancecmh1019.folia');
+  assert.equal(desktopIdentity.mprisBusName, 'org.mpris.MediaPlayer2.io.github.chancecmh1019.folia');
+  assert.equal(desktopIdentity.desktopEntry + '.desktop', manifest.desktopName);
+  const entry = manifest.build.extraResources.find(({ to }) => to === 'linux/' + manifest.desktopName);
+  const template = fs.readFileSync(path.join(__dirname, '..', entry.from), 'utf8');
+  assert.ok(template.split(/\r?\n/).includes('Name=' + desktopIdentity.productName));
+  assert.ok(template.split(/\r?\n/).includes('StartupWMClass=' + manifest.build.linux.executableName));
+  const lock = require('../package-lock.json');
+  assert.equal(lock.name, manifest.name);
+  assert.equal(lock.packages[''].name, manifest.name);
+});
+
+test('desktop validation rejects upstream identity, uninstall cleanup and custom install paths', () => {
+  const { assertIndependentDesktopIdentity } = require('../build/desktopIdentityGate.cjs');
+  for (const change of [
+    { appId: 'top.izuna.foliamajor' },
+    { linux: { ...manifest.build.linux, executableName: 'folia-major' } },
+    { nsis: { ...manifest.build.nsis, shortcutName: 'Folia' } },
+    { nsis: { ...manifest.build.nsis, deleteAppDataOnUninstall: true } },
+    { nsis: { ...manifest.build.nsis, allowToChangeInstallationDirectory: true } },
+    { nsis: { ...manifest.build.nsis, guid: 'custom-guid' } },
+  ]) {
     assert.throws(() => assertIndependentDesktopIdentity({
-      ...isolated, build: { ...isolated.build, linux },
+      ...manifest, build: { ...manifest.build, ...change },
     }), /Desktop packaging blocked/);
   }
+});
+
+test('valid manifest still cannot start packaging before native verification', async () => {
+  const hook = require('../build/beforePack.cjs').default;
+  await assert.rejects(hook({}), /pending native coexistence and uninstall validation/);
 });

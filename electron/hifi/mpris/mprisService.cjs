@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const { desktopIdentity } = require('../../desktopIdentity.cjs');
 const { variant } = require('./dbusWire.cjs');
 const { BUS_NAME, BUS_PATH, DbusError } = require('./dbusConnection.cjs');
 
@@ -14,11 +15,11 @@ const PLAYER_INTERFACE = 'org.mpris.MediaPlayer2.Player';
 const PROPERTIES_INTERFACE = 'org.freedesktop.DBus.Properties';
 const INTROSPECTABLE_INTERFACE = 'org.freedesktop.DBus.Introspectable';
 const PEER_INTERFACE = 'org.freedesktop.DBus.Peer';
-const BUS_NAME_BASE = 'org.mpris.MediaPlayer2.folia';
+const BUS_NAME_BASE = desktopIdentity.mprisBusName;
 const NO_TRACK_PATH = '/org/mpris/MediaPlayer2/TrackList/NoTrack';
-const IDENTITY = 'Folia';
+const IDENTITY = desktopIdentity.productName;
 // package.json 的 desktopName 去掉 .desktop。
-const DESKTOP_ENTRY = 'folia-major';
+const DESKTOP_ENTRY = desktopIdentity.desktopEntry;
 const REQUEST_NAME_DO_NOT_QUEUE = 4;
 const REQUEST_NAME_PRIMARY_OWNER = 1;
 const REQUEST_NAME_ALREADY_OWNER = 4;
@@ -298,7 +299,7 @@ const createMprisService = ({
         body,
     });
 
-    // 先要 org.mpris.MediaPlayer2.folia；被占了（另一个 Folia 的 profile）就加上 .instance<pid>。
+    // 先要本发行版专用的总线名；被占了（另一个 Folia 的 profile）就加上 .instance<pid>。
     const requestName = async () => {
         for (const name of [BUS_NAME_BASE, `${BUS_NAME_BASE}.instance${pid}`]) {
             const reply = await busCall('RequestName', 'su', [name, REQUEST_NAME_DO_NOT_QUEUE]);

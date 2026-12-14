@@ -1,7 +1,7 @@
 {
-  "name": "folia-major",
-  "productName": "Folia",
-  "desktopName": "folia-major.desktop",
+  "name": "chancecmh1019-folia",
+  "productName": "Folia Independent",
+  "desktopName": "chancecmh1019-folia.desktop",
   "description": "Lyrics Reimagine",
   "author": {
     "name": "chthollyphile",
@@ -84,8 +84,8 @@
   },
   "build": {
     "extends": "file:build/bundledSources.mjs",
-    "appId": "top.izuna.foliamajor",
-    "productName": "Folia",
+    "appId": "io.github.chancecmh1019.folia",
+    "productName": "Folia Independent",
     "beforePack": "build/beforePack.cjs",
     "afterPack": "build/afterPack.cjs",
     "electronLanguages": [
@@ -163,8 +163,8 @@
         "to": "trayTemplate@2x.png"
       },
       {
-        "from": "packaging/linux/folia-major.desktop",
-        "to": "linux/folia-major.desktop"
+        "from": "packaging/linux/chancecmh1019-folia.desktop",
+        "to": "linux/chancecmh1019-folia.desktop"
       },
       {
         "from": "packaging/linux/README-LINUX.txt",
@@ -234,8 +234,9 @@
     },
     "nsis": {
       "oneClick": false,
+      "shortcutName": "Folia Independent",
       "deleteAppDataOnUninstall": false,
-      "allowToChangeInstallationDirectory": true,
+      "allowToChangeInstallationDirectory": false,
       "installerLanguages": [
         "en_US",
         "zh_CN",
@@ -263,11 +264,11 @@
       },
       "icon": "build/icon.png",
       "category": "AudioVideo",
-      "executableName": "folia-major",
+      "executableName": "chancecmh1019-folia",
       "syncDesktopName": true,
       "desktop": {
         "entry": {
-          "StartupWMClass": "folia-major"
+          "StartupWMClass": "chancecmh1019-folia"
         }
       }
     }
