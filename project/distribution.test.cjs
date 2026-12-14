@@ -71,3 +71,34 @@ test('valid manifest still cannot start packaging before native verification', a
   const hook = require('../build/beforePack.cjs').default;
   await assert.rejects(hook({}), /pending native coexistence and uninstall validation/);
 });
+
+test('only isolated Windows x64 qualification may run the native build hook', () => {
+  const { isIsolatedWindowsQualification } = require('../build/desktopIdentityGate.cjs');
+  const ref = 'refs/heads/engineering/windows-coexistence';
+  const env = {
+    GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted',
+    GITHUB_REPOSITORY: 'Chancecmh1019/Folia', GITHUB_REF: ref,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@' + ref,
+    GITHUB_EVENT_NAME: 'push', FOLIA_WINDOWS_QUALIFICATION: '1', RUNNER_TEMP: String.raw`D:\runner\temp`,
+  };
+  const context = {
+    electronPlatformName: 'win32', arch: 1,
+    targets: [{ name: 'nsis' }],
+    outDir: String.raw`D:\runner\temp\folia-player-qualification`,
+    packager: { config: { publish: null }, info: { options: { publish: 'never' } } },
+  };
+  const allowed = (overrideCtx = {}, overrideEnv = {}) => isIsolatedWindowsQualification(
+    { ...context, ...overrideCtx }, { ...env, ...overrideEnv }, 'win32', 'x64',
+  );
+  assert.equal(allowed(), true);
+  assert.equal(isIsolatedWindowsQualification(context, env, 'linux', 'x64'), false);
+  assert.equal(allowed({}, { RUNNER_ENVIRONMENT: 'self-hosted' }), false);
+  assert.equal(allowed({}, { GITHUB_EVENT_NAME: 'pull_request' }), false);
+  assert.equal(allowed({}, { GITHUB_REF: 'refs/heads/main' }), false);
+  assert.equal(allowed({}, { GITHUB_WORKFLOW_REF: undefined }), false);
+  assert.equal(allowed({}, { FOLIA_WINDOWS_QUALIFICATION: undefined }), false);
+  assert.equal(allowed({ targets: [{ name: 'nsis' }, { name: 'zip' }] }), false);
+  assert.equal(allowed({ outDir: String.raw`D:\runner\temp\release` }), false);
+  assert.equal(allowed({ packager: { config: { publish: null }, info: { options: {} } } }), false);
+  assert.equal(allowed({ packager: { ...context.packager, config: {} } }), false);
+});

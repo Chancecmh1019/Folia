@@ -55,7 +55,7 @@ function expectedProfile(identity) {
   return path.join(fs.realpathSync(process.env.APPDATA), identity.independent ? identity.name : identity.productName);
 }
 
-function validateInstalled(identity) {
+function validateInstalled(identity, version = fixtureVersion) {
   const rows = views.map(view => readRegistry('HKCU', identity.appId, view)).filter(Boolean);
   assert(rows.length, 'No matching per-user uninstall record');
   assert(views.every(view => [false, true].every(uninstall => !readRegistry('HKLM', identity.appId, view, uninstall))),
@@ -66,7 +66,7 @@ function validateInstalled(identity) {
     'Registry points outside the intended fixture directory');
   let uninstall;
   for (const row of rows) {
-    assert.equal(registryValue(row, 'DisplayName'), `${identity.productName} ${fixtureVersion}`);
+    assert.equal(registryValue(row, 'DisplayName'), `${identity.productName} ${version}`);
     const command = registryValue(row, 'QuietUninstallString');
     const match = /^"([^"]+)"\s+\/currentuser\s+\/S$/i.exec(command);
     assert(match, 'Unexpected uninstall command; not executing it');
@@ -182,4 +182,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { guardHostedWindows };
+module.exports = { guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker };
