@@ -40,14 +40,19 @@ async function requestQQ(call: QqMusicuCall, param: Record<string, unknown>): Pr
     const response = await sendQqMusicuPayload(comm, { request: { ...call, param } }, QQ_LYRIC_REQUEST_LIMIT_MS);
     if (response.relay || response.status < 200 || response.status > 299) {
         // The web relay's own answer (refused, failed) says why; it is not QQ's.
-        const said = response.relay ? ` (relay ${response.relay}: ${response.text.slice(0, 200)})` : '';
-        throw new Error(`QQ Music API request failed: ${response.status}${said}`);
+        const status = response.relay ? undefined : response.status;
+        throw qqError('network', `QQ Music request failed: HTTP ${response.status}`, undefined, status);
     }
 
-    const data = fieldsOf(JSON.parse(response.text));
+    let data: Fields | undefined;
+    try {
+        data = fieldsOf(JSON.parse(response.text));
+    } catch {
+        throw qqError('invalid-response', 'QQ Music returned an unreadable response');
+    }
     const request = fieldsOf(data?.request);
     if (data?.code !== 0 || request?.code !== 0) {
-        throw new Error(`QQ Music API error: code ${String(data?.code || request?.code)}`);
+        throw qqError('invalid-response', 'QQ Music did not accept the request');
     }
 
     return fieldsOf(request.data);
@@ -119,7 +124,7 @@ const intervalOf = (durationMs: number | undefined): number => {
 
 /**
  * Fetches and decrypts a song's QQ Music lyrics: the raw QRC (word timing) or LRC, with the translation and the
- * romanization. Null where QQ has none, or the request failed (logged).
+ * romanization. An empty lyric is null; request failures propagate to the caller.
  */
 export async function fetchQQLyrics(song: FoliumSourceSong): Promise<FoliumSourceLyricsResult | null> {
     const songId = qqSongIdNumberOf(song);
@@ -148,31 +153,26 @@ export async function fetchQQLyrics(song: FoliumSourceSong): Promise<FoliumSourc
         type: 0,
     };
 
-    try {
-        const data = await requestQQ(QQ_MUSICU_CALLS.lyrics, param);
-        const encryptedLyricHex = hexOf(data?.lyric);
-        const encryptedTransHex = hexOf(data?.trans);
-        const encryptedRomanizationHex = hexOf(data?.roma);
+    const data = await requestQQ(QQ_MUSICU_CALLS.lyrics, param);
+    const encryptedLyricHex = hexOf(data?.lyric);
+    const encryptedTransHex = hexOf(data?.trans);
+    const encryptedRomanizationHex = hexOf(data?.roma);
 
-        if (!encryptedLyricHex) {
-            return null;
-        }
-
-        const decryptedLyric = await qrcDecrypt(encryptedLyricHex);
-        const decryptedTrans = encryptedTransHex ? await qrcDecrypt(encryptedTransHex) : '';
-        const decryptedRomanization = encryptedRomanizationHex ? await qrcDecrypt(encryptedRomanizationHex) : '';
-
-        const isQrc = detectIsQrc(decryptedLyric);
-        if (!isQrc && !looksLikeLrc(decryptedLyric)) return null;
-        const track = {
-            format: isQrc ? 'qrc' as const : 'lrc' as const,
-            text: decryptedLyric,
-            ...(decryptedTrans ? { translationText: decryptedTrans } : {}),
-            ...(decryptedRomanization ? { romanizationText: decryptedRomanization } : {}),
-        };
-        return isQrc ? { wordByWord: track } : { main: track };
-    } catch (error) {
-        console.error('[QQMusic] Fetch lyrics failed:', error);
+    if (!encryptedLyricHex) {
         return null;
     }
+
+    const decryptedLyric = await qrcDecrypt(encryptedLyricHex);
+    const decryptedTrans = encryptedTransHex ? await qrcDecrypt(encryptedTransHex) : '';
+    const decryptedRomanization = encryptedRomanizationHex ? await qrcDecrypt(encryptedRomanizationHex) : '';
+
+    const isQrc = detectIsQrc(decryptedLyric);
+    if (!isQrc && !looksLikeLrc(decryptedLyric)) return null;
+    const track = {
+        format: isQrc ? 'qrc' as const : 'lrc' as const,
+        text: decryptedLyric,
+        ...(decryptedTrans ? { translationText: decryptedTrans } : {}),
+        ...(decryptedRomanization ? { romanizationText: decryptedRomanization } : {}),
+    };
+    return isQrc ? { wordByWord: track } : { main: track };
 }

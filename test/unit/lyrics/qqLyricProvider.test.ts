@@ -63,6 +63,22 @@ describe('QQ lyric provider', () => {
         expect(lyricRequestBody.request.param).toMatchObject({ roma: 1, roma_t: 0 });
     });
 
+    it('keeps an empty lyric distinct from a transport failure', async () => {
+        const offline = new TypeError('offline');
+        const fetchMock = vi.fn()
+            .mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, request: { code: 0, data: {} } })))
+            .mockRejectedValueOnce(offline)
+            .mockResolvedValueOnce(new Response('', { status: 503 }))
+            .mockResolvedValueOnce(new Response('<html>not JSON</html>'));
+        vi.stubGlobal('fetch', fetchMock);
+
+        await expect(fetchQQLyrics(song)).resolves.toBeNull();
+        await expect(fetchQQLyrics(song)).rejects.toMatchObject({ code: 'network' });
+        await expect(fetchQQLyrics(song)).rejects.toMatchObject({ code: 'network', httpStatus: 503 });
+        await expect(fetchQQLyrics(song)).rejects.toMatchObject({ code: 'invalid-response' });
+        expect(fetchMock).toHaveBeenCalledTimes(4);
+    });
+
     it('keeps QQ lyric searches anonymous', async () => {
         const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
             code: 0,

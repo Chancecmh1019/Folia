@@ -1029,6 +1029,17 @@ describe('qqProvider', () => {
         expect(result).toMatchObject({ isPureMusic: true });
     });
 
+    it('keeps provider lyric failures visible through the host adapter', async () => {
+        fetchQQLyricsMock.mockRejectedValueOnce(new OnlineProviderError('network', 'Test transport failure', 'qq'));
+        await expect(qqProvider.lyrics!.getLyrics(normalizeQqSong(SEARCH_ITEM)))
+            .rejects.toMatchObject({ code: 'network' });
+
+        fetchQQLyricsMock.mockClear();
+        const missingIdentity = normalizeQqSong({ ...SEARCH_ITEM, id: undefined, songid: undefined, songId: undefined });
+        await expect(qqProvider.lyrics!.getLyrics(missingIdentity)).resolves.toMatchObject({ lyrics: null });
+        expect(fetchQQLyricsMock).not.toHaveBeenCalled();
+    });
+
     it('resolves song detail and degrades authenticated playback quality until a URL exists', async () => {
         requestMock
             .mockResolvedValueOnce({ response: { songinfo: { data: { track_info: SEARCH_ITEM } } } })
