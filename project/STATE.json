@@ -1,5 +1,5 @@
 {
-  "phase": "integrated-playback-candidate",
+  "phase": "automix-profile-scope",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
@@ -20,7 +20,8 @@
     "ytmPrivateAlbums": "Authenticated upload album grid, separate ordinary/upload continuations, album details and playlist rows tested with fixtures; guest rejection and same-title separate IDs.",
     "ytmAllUploads": "Authenticated cloud view and owner-scoped pagination verified with fixtures, including stale cards after account change. Distribution and Web CI 49318556476 passed on 49889af47.",
     "ytmAccountMix": "Reproduced a guest queue replacing an account feed Mix; 395 mocked YouTube Music tests and typecheck passed for the account-only route and session-scoped cache. Live cross-account queue comparisons are pending. Distribution and Web CI 49319732180 passed on d88635e8e.",
-    "windowsScopedQualification": "Actual installed Windows x64 local-only player, generated WAV/LRC import, playback/seek/lyric/pause and uninstall with synthetic upstream profile preservation passed CI 49304328567 on eb0afd57d; integrated revision pending."
+    "windowsScopedQualification": "Actual installed Windows x64 local-only player, generated WAV/LRC import, playback/seek/lyric/pause and uninstall with synthetic upstream profile preservation passed CI 49304328567 on eb0afd57d; integrated revision pending.",
+    "automixScope": "Controlled decoder reproduced stale profile write after a song left/re-entered. 497 related local tests and typecheck passed; limited to profile requests and prefetch reset, not the broader unmerged PR."
   },
   "release": {
     "tag": "v0.8.4-web.preview.1",
@@ -30,6 +31,6 @@
     "ci": "https://github.com/Chancecmh1019/Folia/actions/runs/49273314828",
     "artifactSha256": "a3698b54302b19fcfbb2b410f00f7b7fd2849c848e1fbbfaa3f38794394a78e6"
   },
-  "next": "Requalify this exact integration revision in Distribution and Windows CI without publishing. Keep macOS live auth, original Windows coexistence, upgrade and signing open; then prioritize a measured playback performance baseline.",
+  "next": "Verify this branch CI; inspect Automix loop-mode/context replenishment separately. Then reproduce upstream LRC timestamp #1445 and validate QQ local instrumental persistence.",
   "lastVerifiedCodeCommit": "d88635e8e5266018160d4f056152b5802dbc9872"
 }

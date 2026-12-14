@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { TrackProfile } from '@/services/automix/trackProfile';
 import type { SongResult } from '@/types';
 
 // test/unit/automix/clipAnalysis.test.ts
@@ -52,11 +53,16 @@ vi.mock('@/services/onlineMusic/providerRegistry', () => ({
     keepProviderSongAudio: (...args: unknown[]) => keepProviderSongAudio(...args),
 }));
 vi.mock('@/services/analysis/beatThis', () => ({ canRunBeatThis: () => false, analyseBeatGrid: vi.fn() }));
-vi.mock('@/services/automix/analysisOffThread', () => ({ analyseTrackOffThread: vi.fn(), melSpectrogramOffThread: vi.fn() }));
+vi.mock('@/services/automix/analysisOffThread', () => ({
+    analyseTrackOffThread: vi.fn(),
+    measureProgramLoudnessOffThread: vi.fn(async () => null),
+    melSpectrogramOffThread: vi.fn(),
+}));
 
 const { clearTrackProfileRuntime, ensureTrackProfile, getTrackProfile, recordPlayedTail, setAnalysisScope } = await import('@/services/automix/profileService');
 const { ensureStems, setWantedStems, stemWindowKey } = await import('@/services/automix/stems');
 const { refreshModelAvailability } = await import('@/services/analysis/modelAvailability');
+const { analyseTrackOffThread } = await import('@/services/automix/analysisOffThread');
 const { TRACK_PROFILE_VERSION } = await import('@/services/automix/trackProfile');
 const { decodeTrackAtRate, peekTrackBytes, resetTrackBytesForTests } = await import('@/services/analysis/trackBytes');
 const { getPlaybackAnalysisKey } = await import('@/services/playbackRecovery/representationRegistry');
@@ -116,6 +122,40 @@ describe('the automix profile', () => {
         setAnalysisScope([song]);
         await ensureTrackProfile({ song, wantGrid: false, audioUrl, enableMediaCache: true });
     };
+
+    it.each([
+        { leaveScope: true, expected: -11 },
+        { leaveScope: false, expected: -20 },
+    ])('only replaces a running measurement when the song left scope ($leaveScope)', async ({ leaveScope, expected }) => {
+        const song = songOf('scope-reentry');
+        const audioUrl = 'https://cdn.test/scope-reentry.mp3';
+        const completedProfile = {
+            version: TRACK_PROFILE_VERSION, partial: false, duration: 200, leadIn: 0,
+            sectionStart: null, sections: [], vocalStart: null, leadOut: null, bodyOut: null,
+            loudness: -20, bpm: null,
+        } as unknown as TrackProfile;
+        const buffer = {
+            numberOfChannels: 1, sampleRate: 22050, getChannelData: () => new Float32Array(64),
+        } as unknown as AudioBuffer;
+        decode.mockResolvedValueOnce(buffer);
+        if (leaveScope) decode.mockResolvedValueOnce(buffer);
+        let finishOld: (value: TrackProfile) => void = () => undefined;
+        vi.mocked(analyseTrackOffThread).mockImplementationOnce(() => new Promise(resolve => { finishOld = resolve; }));
+        if (leaveScope) vi.mocked(analyseTrackOffThread).mockResolvedValueOnce({ ...completedProfile, loudness: -11 });
+
+        setAnalysisScope([song]);
+        const old = ensureTrackProfile({ song, wantGrid: false, audioUrl, enableMediaCache: true });
+        await vi.waitFor(() => expect(analyseTrackOffThread).toHaveBeenCalledTimes(1));
+        if (leaveScope) setAnalysisScope([]);
+        else setAnalysisScope([song, songOf('scope-neighbour')]);
+        setAnalysisScope([song]);
+        const replacement = ensureTrackProfile({ song, wantGrid: false, audioUrl, enableMediaCache: true });
+        finishOld(completedProfile);
+        await Promise.all([old, replacement]);
+
+        expect(saveToCache).toHaveBeenCalledExactlyOnceWith(profileKey(song), expect.objectContaining({ loudness: expected }));
+        expect(getTrackProfile(song)?.loudness).toBe(expected);
+    });
 
     it('measures and stores the whole song read from its URL', async () => {
         await analyse(songOf('1'), 'https://cdn.test/whole.mp3');
@@ -301,6 +341,8 @@ describe('the automix profile and the shared bytes', () => {
         await new Promise(resolve => setTimeout(resolve, 0));
         expect(peekTrackBytes(getPlaybackAnalysisKey(song))).toBeNull();
         expect(decode).not.toHaveBeenCalled();
+        expect(saveAudioBlob).not.toHaveBeenCalled();
+        expect(saveSongAudioLevel).not.toHaveBeenCalled();
     });
 
     it('decodes a head-only read on its own: a whole-track decode of the key does not join it', async () => {

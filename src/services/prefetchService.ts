@@ -795,6 +795,7 @@ export const clearPrefetchRuntime = (): void => {
     currentPrefetchAbortController = null;
     prefetchCache.clear();
     analysisScopeSongs = [];
+    setAnalysisScope([]);
     clearLyricPrematches();
 };
 
