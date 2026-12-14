@@ -41,7 +41,19 @@ try {
       await window.loadURL('about:blank');
     }).catch(error => { console.error(error.message); app.exit(1); });
   } else {
+    // Fixed messages only: do not publish settings, paths, URLs or credentials
+    // when a hosted startup hangs before Playwright can inspect the browser.
+    const milestone = label => () => console.log(`macOS Folia startup: ${label}`);
+    app.once('will-finish-launching', milestone('will-finish-launching'));
+    app.once('ready', milestone('electron-ready'));
+    app.once('browser-window-created', (_event, window) => {
+      milestone('first-window-created')();
+      window.webContents.once('did-finish-load', milestone('first-window-loaded'));
+      window.webContents.once('render-process-gone', milestone('first-renderer-exited'));
+    });
     require('../electron/main.cjs');
+    milestone('main-module-returned')();
+    setImmediate(milestone('main-event-loop-ticked'));
   }
 } catch (error) {
   console.error(error.message);
