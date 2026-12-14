@@ -59,6 +59,7 @@ async function buildFixture(root, identity) {
         shortcutName: nsis.shortcutName ?? identity.productName,
         allowToChangeInstallationDirectory: nsis.allowToChangeInstallationDirectory ?? false,
         deleteAppDataOnUninstall: nsis.deleteAppDataOnUninstall ?? false,
+        installerLanguages: nsis.installerLanguages ?? ['en_US'],
         runAfterFinish: false,
         ...(isolated ? { include: 'installer.nsh' } : {}),
       },

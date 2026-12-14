@@ -25,3 +25,12 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build and exercise synthetic installers without publishing
         run: node project/windows-fixtures/run.cjs
+
+      - name: Require evidence of completed fixture assertions
+        shell: pwsh
+        run: |
+          $file = Join-Path $env:RUNNER_TEMP 'folia-windows-fixture-result.json'
+          if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw 'Fixture exited without completing its assertions' }
+          $proof = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
+          if ($proof.passed -ne $true -or $proof.installedFixtures -ne 2 -or
+              $proof.runId -ne $env:GITHUB_RUN_ID -or $proof.sha -ne $env:GITHUB_SHA) { throw 'Fixture result did not match this job and revision' }

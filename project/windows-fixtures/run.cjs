@@ -166,6 +166,13 @@ async function verifyCoexistence() {
     // This disposable runner cleans up its own synthetic installed fixtures and profiles.
     await Promise.all(fixtures.map(({ processProbe }) => processProbe.stop()));
   }
+  // A separate CI step requires this receipt even if a build tool exits the process with code 0.
+  fs.writeFileSync(path.join(process.env.RUNNER_TEMP, 'folia-windows-fixture-result.json'), JSON.stringify({
+    runId: process.env.GITHUB_RUN_ID,
+    sha: process.env.GITHUB_SHA,
+    installedFixtures: fixtures.length,
+    passed: true,
+  }), { flag: 'wx' });
 }
 
 if (require.main === module) {
