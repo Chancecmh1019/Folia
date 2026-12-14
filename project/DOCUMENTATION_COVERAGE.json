@@ -505,6 +505,32 @@
       },
       "missingTranslations": [],
       "brokenReferences": []
+    },
+    {
+      "id": "folium-source-starter",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "eaf8504edfa8cdce12f67d73e9cdb26b8cd6ac2d",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/folium/source-start.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/folium/source-start.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/folium/source-start.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/folium/source-start.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     }
   ]
 }
