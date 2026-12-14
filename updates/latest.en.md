@@ -5,3 +5,7 @@ The web client includes an original responsive getting-started guide in Traditio
 The current checkout no longer carries dormant upstream workflow copies or the unused review-agent style guide; both remain recoverable from upstream Git history. Read-only CI builds and exercises the web client. The web preview release command requires an authenticated GitHub connection, a matching main commit and a green push run, then generates an archive and checksum.
 
 Desktop packaging is stopped while installer and profile identifiers overlap with upstream. Android and iOS native installers are not part of this web milestone.
+
+Published: [Web Preview 1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1) passed [CI](https://github.com/Chancecmh1019/Folia/actions/runs/49273314828) and download checksum verification. It contains the Web front end only.
+
+The next engineering iteration added the requirements register. QQ lyric transport and malformed responses now remain distinct from a confirmed miss; 354 relevant mocked regressions and type checking passed. This provider change is not included in Web Preview 1. No live source, native platform, or performance claims were made.

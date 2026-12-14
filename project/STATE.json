@@ -13,7 +13,14 @@
     "fullSuite": "previous baseline: 18430 passed, 13 failed, 8 skipped, 5 errors; seven failures also reproduced on untouched upstream",
     "requirementsRegister": "project/REQUIREMENTS.md"
   },
-  "release": null,
+  "release": {
+    "tag": "v0.8.4-web.preview.1",
+    "target": "14724fe99739f18a4abff5287fce8b9f4f347458",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1",
+    "kind": "web-only prerelease",
+    "ci": "https://github.com/Chancecmh1019/Folia/actions/runs/49273314828",
+    "artifactSha256": "a3698b54302b19fcfbb2b410f00f7b7fd2849c848e1fbbfaa3f38794394a78e6"
+  },
   "next": "Review KuGou host error/fallback behavior, and isolate desktop profile/installer identities before platform checks.",
   "lastVerifiedCodeCommit": "8e005b17dd1b552e13d2ae6a6bcbcbb4ffd1f9cf"
 }
