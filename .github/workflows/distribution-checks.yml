@@ -17,7 +17,7 @@ jobs:
       - name: Check desktop bootstrap and update isolation
         run: |
           node --check electron/main.cjs
-          node --test project/distribution.test.cjs
+          node --test project/distribution.test.cjs project/desktop-profile.test.cjs
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 20

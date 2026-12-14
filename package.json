@@ -234,6 +234,7 @@
     },
     "nsis": {
       "oneClick": false,
+      "deleteAppDataOnUninstall": false,
       "allowToChangeInstallationDirectory": true,
       "installerLanguages": [
         "en_US",
