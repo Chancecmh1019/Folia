@@ -1079,6 +1079,47 @@ describe('YouTube Music mixes and public playlists', () => {
             .toMatchObject({ ok: false, error: { code: 'auth-required' } });
     });
 
+    it('reads an upload album and its continuation only through the account', async () => {
+        const albumId = 'FEmusic_library_privately_owned_release_detailb_po_albumFixture';
+        const rawUpload = { musicResponsiveListItemRenderer: { title: 'Same title' } };
+        const parsedUpload = { title: 'Same title', flex_columns: [{ title: { runs: [{ endpoint: { payload: {
+            videoId: 'upload00001', watchEndpointMusicSupportedConfigs: { watchEndpointMusicConfig: {
+                musicVideoType: 'MUSIC_VIDEO_TYPE_PRIVATELY_OWNED_TRACK',
+            } },
+        } } }] } }, { title: 'Fixture artist' }] };
+        const albumCard = { musicTwoRowItemRenderer: { title: { runs: [{ text: 'Same title',
+            navigationEndpoint: { browseEndpoint: { browseId: albumId } },
+        }] } } };
+        const shelf = { musicShelfRenderer: { contents: [rawUpload], continuations: [{ nextContinuationData: { continuation: 'upload-tracks-2' } }] } };
+        const albumPage = { ...asTheAccount,
+            header: { musicDetailHeaderRenderer: { title: { simpleText: 'Same title' } } },
+            contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: {
+                selected: true, content: { sectionListRenderer: { contents: [shelf] } },
+            } }] } },
+        };
+        const { bridge, yt } = setup({ web: true, configure: client => {
+            if (client.kind !== 'web') return;
+            client.actions.execute.mockImplementation(async (_endpoint: string, body: { browseId?: string; continuation?: string }) => ({
+                data: body.browseId === albumId ? albumPage
+                    : body.continuation === 'upload-tracks-2' ? { ...asTheAccount, continuationContents: { musicShelfContinuation: { contents: [rawUpload] } } }
+                        : { ...asTheAccount, gridRenderer: { items: [albumCard] } },
+            }));
+        } });
+        Object.assign(yt.libraries.Parser, { parseItem: vi.fn(() => parsedUpload) });
+        expect(await bridge.request('user_albums')).toEqual({ ok: true, data: { items: [] } });
+        expect(await bridge.request('user_upload_albums')).toMatchObject({ ok: true, data: { items: [{ id: albumId, privateUpload: true, isOwned: true }] } });
+        expect(await bridge.request('album', { id: albumId })).toMatchObject({ ok: true, data: {
+            collection: { id: albumId, name: 'Same title', privateUpload: true },
+            items: [{ id: 'upload00001', name: 'Same title', privateUpload: true }], continuation: 'upload-tracks-2',
+        } });
+        expect(await bridge.request('album', { id: albumId, continuation: 'upload-tracks-2' }))
+            .toMatchObject({ ok: true, data: { items: [{ id: 'upload00001', privateUpload: true }] } });
+        expect(Object.keys(yt.clients)).toEqual(['web']);
+        await bridge.request('logout');
+        expect(await bridge.request('album', { id: albumId, continuation: 'upload-tracks-2' })).toMatchObject({ ok: false, error: { code: 'auth-required' } });
+        expect(await bridge.request('user_upload_albums')).toMatchObject({ ok: false, error: { code: 'auth-required' } });
+    });
+
     it('reads a public playlist as a guest of YouTube Music, a shelf first and then the rows each further page appends', async () => {
         const { bridge, yt } = setup({ web: true });
         const row = (id: string) => ({ type: 'MusicResponsiveListItem', id, title: `Song ${id}`, artists: [{ name: 'Artist', channel_id: 'UCartist' }], duration: { seconds: 60 } });

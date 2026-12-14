@@ -118,13 +118,20 @@ function playlistOwnershipOf(data) {
 
 // A playlist or album card of the library's tabs, in the shape the renderer is answered in.
 // null for any other card: the playlists tab begins with one that makes a new playlist.
-function collectionFromRow(row) {
-  const browseId = row?.navigationEndpoint?.browseEndpoint?.browseId;
+const PRIVATE_ALBUM_ID = /^FEmusic_library_privately_owned_release_detailb_po_[\w-]{1,80}$/;
+
+function collectionFromRow(row, allowPrivateAlbums = false) {
+  const titleBrowseId = row?.title?.runs?.find(run => typeof run?.navigationEndpoint?.browseEndpoint?.browseId === 'string')
+    ?.navigationEndpoint?.browseEndpoint?.browseId;
+  const browseId = row?.navigationEndpoint?.browseEndpoint?.browseId ?? titleBrowseId;
   const name = textOf(row?.title).trim();
   if (typeof browseId !== 'string' || !name) return null;
   const coverUrl = thumbnailUrl(row.thumbnailRenderer?.musicThumbnailRenderer?.thumbnail?.thumbnails);
   const runs = Array.isArray(row.subtitle?.runs) ? row.subtitle.runs : [];
   const lastWords = String(runs.at(-1)?.text ?? '');
+  if (PRIVATE_ALBUM_ID.test(browseId)) {
+    return allowPrivateAlbums ? { id: browseId, type: 'album', name, coverUrl, privateUpload: true, isOwned: true } : null;
+  }
   if (browseId.startsWith('MPRE')) {
     // The list the album is played as, which is also the id it is saved by.
     const playlistId = row.thumbnailOverlay?.musicItemThumbnailOverlayRenderer?.content?.musicPlayButtonRenderer
@@ -149,6 +156,35 @@ function collectionFromRow(row) {
     ...(id === 'LM' ? { isLiked: true } : {}),
     // Only a playlist the account made has an entry in its menu that edits or deletes it.
     ...(holds(row.menu, ['playlistEditorEndpoint', 'deletePlaylistEndpoint']) ? { isOwned: true } : {}),
+  };
+}
+
+// Only the private release's own shelf is a source of tracks. Do not walk
+// sidebar recommendations or reinterpret a malformed response as an empty album.
+function privateAlbumPageOf(data, further) {
+  const root = data?.contents?.singleColumnBrowseResultsRenderer ?? data?.contents?.twoColumnBrowseResultsRenderer;
+  const tab = root?.tabs?.find(item => item?.tabRenderer?.selected)?.tabRenderer ?? root?.tabs?.[0]?.tabRenderer;
+  const sections = tab?.content?.sectionListRenderer?.contents ?? [];
+  const secondary = root?.secondaryContents?.sectionListRenderer?.contents ?? [];
+  const detail = data?.header?.musicDetailHeaderRenderer
+    ?? data?.header?.musicResponsiveHeaderRenderer
+    ?? sections.find(item => item?.musicResponsiveHeaderRenderer)?.musicResponsiveHeaderRenderer;
+  const shelf = further
+    ? data?.continuationContents?.musicShelfContinuation
+      ?? data?.onResponseReceivedActions?.find(item => Array.isArray(item?.appendContinuationItemsAction?.continuationItems))
+        ?.appendContinuationItemsAction
+    : [...sections, ...secondary].find(item => item?.musicShelfRenderer)?.musicShelfRenderer;
+  const raw = shelf?.contents ?? shelf?.continuationItems;
+  if (!Array.isArray(raw)) return null;
+  const next = raw.find(item => item?.continuationItemRenderer)?.continuationItemRenderer
+    ?.continuationEndpoint?.continuationCommand?.token ?? shelf.continuations?.[0]?.nextContinuationData?.continuation;
+  const contents = raw.filter(item => item?.musicResponsiveListItemRenderer);
+  const name = textOf(detail?.title).trim();
+  if (!further && !name) return null;
+  return {
+    contents, name,
+    coverUrl: thumbnailUrl(detail?.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails),
+    ...(typeof next === 'string' && next ? { continuation: next } : {}),
   };
 }
 
@@ -194,4 +230,4 @@ function playlistCountOf(data) {
   return line === undefined ? undefined : countIn(line);
 }
 
-module.exports = { accountFromList, collectionFromRow, playlistCountOf, playlistOwnershipOf, playlistRowsOf, premiumFromMenu, readGrid, ROW_ID, signedInMarkOf };
+module.exports = { PRIVATE_ALBUM_ID, privateAlbumPageOf, accountFromList, collectionFromRow, playlistCountOf, playlistOwnershipOf, playlistRowsOf, premiumFromMenu, readGrid, ROW_ID, signedInMarkOf };

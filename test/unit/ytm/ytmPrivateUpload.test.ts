@@ -4,7 +4,7 @@ import { YTNodes } from 'youtubei.js';
 import { normalizeYtmSong } from '../../../sources/ytm/client/ytmNormalize';
 
 const require = createRequire(import.meta.url);
-const { songFromListItem } = require('../../../sources/ytm/main/catalog.cjs');
+const { songFromListItem, songFromPrivateAlbumRow } = require('../../../sources/ytm/main/catalog.cjs');
 
 const PRIVATE_VIDEO_KIND = 'MUSIC_VIDEO_TYPE_PRIVATELY_OWNED_TRACK';
 const flex = (text: string, endpoint?: object) => ({
@@ -35,6 +35,22 @@ describe('private uploads in the pinned YouTube Music parser', () => {
         expect(normalizeYtmSong(songFromListItem(entry, { allowPrivateUploads: true }))).toMatchObject({
             id: 'upload00001', kind: 'private-upload', variant: 'private-upload',
         });
+    });
+
+    it('uses a menu ID only when an authenticated album row proves private ownership and the IDs agree', () => {
+        const item = row('UNRECOGNIZED');
+        const ownership = { menuNavigationItemRenderer: { navigationEndpoint: { confirmDialogEndpoint: { content: {
+            confirmDialogRenderer: { confirmButton: { buttonRenderer: { command: {
+                musicDeletePrivatelyOwnedEntityCommand: { entityId: 't_po_fixture' },
+            } } } },
+        } } } } };
+        const queue = { menuServiceItemRenderer: { serviceEndpoint: { queueAddEndpoint: { queueTarget: { videoId: 'upload00001' } } } } };
+        const raw = (items: unknown[], videoId = 'upload00001') => ({ playlistItemData: { videoId }, menu: { menuRenderer: { items } } });
+        const allowed = { allowPrivateUploads: true };
+        expect(songFromPrivateAlbumRow(raw([queue]), item, allowed)).toBeNull();
+        expect(songFromPrivateAlbumRow(raw([ownership, queue], 'upload00002'), item, allowed)).toBeNull();
+        expect(songFromPrivateAlbumRow(raw([ownership, queue]), item, {})).toBeNull();
+        expect(songFromPrivateAlbumRow(raw([ownership, queue]), item, allowed)).toMatchObject({ id: 'upload00001', privateUpload: true });
     });
 
     it('never promotes unknown types and leaves ordinary catalog rows unchanged', () => {

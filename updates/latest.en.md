@@ -29,3 +29,5 @@ QQ lyric matching now makes at most one short extra check for an exact catalog d
 Lyrics settings now offer Smart, QQ Music first, and QQ Music only for new automatic searches. An imported or previously saved selection stays untouched. QQ-only permits original lyrics when no reliable QQ replacement is available; it does not search another provider for a replacement.
 
 Personally uploaded tracks are no longer discarded on owner-authenticated playlist pages when the pinned parser omits the row ID. Mixed and continued pages keep the verified upload ID without exposing it to the guest path. Private tracks open on YouTube Music; Folia-native playback and the standalone uploads library are not yet supported.
+
+Owner-uploaded albums now appear in the album library after saved catalog albums and open their original track pages, including continuation pages. The owner-only reads preserve private recording IDs separately from similarly named catalog albums. No native stream playback or standalone all-uploads track view is included.

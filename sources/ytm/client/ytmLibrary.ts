@@ -24,6 +24,22 @@ const libraryPage = (operation: YtmOperation, type: string, limit: number, offse
     },
 );
 
+// Serve ordinary albums as before; when that grid ends, walk the owner's
+// separate upload grid without reusing either grid's opaque tokens for the other.
+const UPLOAD_PAGE = 'upload ';
+const catalogAlbumPage = (userId: string, limit: number, offset: number) => libraryPager.page(
+    `user-albums:${userId}`, offset, limit,
+    async cursor => {
+        const uploadPage = cursor?.startsWith(UPLOAD_PAGE) === true;
+        const continuation = uploadPage ? cursor!.slice(UPLOAD_PAGE.length) || undefined : cursor;
+        const page = await requestYtm<YtmWirePage<YtmWireCollection>>(uploadPage ? 'user_upload_albums' : 'user_albums', { continuation });
+        return {
+            items: page.items.map(item => normalizeYtmCollection(item, 'album')),
+            continuation: uploadPage ? (page.continuation ? UPLOAD_PAGE + page.continuation : undefined) : page.continuation ?? UPLOAD_PAGE,
+        };
+    },
+);
+
 // The playlists a read of the account's library found to be its own, by account (the page store's `ownedPlaylists`):
 // a later read that cannot tell whether one is (`isOwned` undefined) keeps what was found. The built-in provider
 // read this from the host's account snapshot, which a source mod cannot reach; this is the source's own memory of
@@ -94,5 +110,5 @@ export const createYtmLibrary = (store: FoliumSourcePageStore | null): FoliumSou
         console.log(`[Ytm] Liked songs count: ${count === null ? 'the page names none' : count}`);
         return count;
     },
-    getUserAlbums: (_userId, limit, offset) => libraryPage('user_albums', 'album', limit, offset),
+    getUserAlbums: catalogAlbumPage,
 });

@@ -59,6 +59,26 @@ function privateUploadFromListItem(item, context, watch) {
   };
 }
 
+// Some private-album rows expose the ID in a queue menu. Require the
+// private-entity marker as well as a consistent track ID, only in that context.
+function songFromPrivateAlbumRow(raw, item, context) {
+  const parsed = songFromListItem(item, context);
+  if (parsed?.privateUpload === true) return parsed;
+  if (!context.allowPrivateUploads || item?.id || !item?.title) return null;
+  const entries = Array.isArray(raw?.menu?.menuRenderer?.items) ? raw.menu.menuRenderer.items : [];
+  const ownership = entries.some(entry => {
+    const command = entry?.menuNavigationItemRenderer?.navigationEndpoint?.confirmDialogEndpoint?.content
+      ?.confirmDialogRenderer?.confirmButton?.buttonRenderer?.command?.musicDeletePrivatelyOwnedEntityCommand;
+    return typeof command?.entityId === 'string' && /^t_po_[\w-]{1,100}$/.test(command.entityId);
+  });
+  if (!ownership) return null;
+  const ids = [...new Set(entries.map(entry =>
+    entry?.menuServiceItemRenderer?.serviceEndpoint?.queueAddEndpoint?.queueTarget?.videoId,
+  ).filter(id => typeof id === 'string' && VIDEO_ID.test(id)))];
+  if (ids.length !== 1 || (raw.playlistItemData?.videoId && raw.playlistItemData.videoId !== ids[0])) return null;
+  return privateUploadFromListItem(item, context, { videoId: ids[0] });
+}
+
 // A song row: search result, album track or an artist's top song. `context` fills what album rows omit.
 function songFromListItem(item, context = {}) {
   const watch = item?.flex_columns?.[0]?.title?.runs?.[0]?.endpoint?.payload;
@@ -219,6 +239,6 @@ function lrcFromLyricsPage(page) {
 }
 
 module.exports = {
-  albumFromCard, albumFromPage, albumFromSearchItem, playlistFromSearchItem, artistFromPage, lrcFromLyricsPage, lyricsBrowseId, songFromListItem, songFromQueueItem,
+  albumFromCard, albumFromPage, albumFromSearchItem, playlistFromSearchItem, artistFromPage, lrcFromLyricsPage, lyricsBrowseId, songFromListItem, songFromPrivateAlbumRow, songFromQueueItem,
   thumbnailUrl,
 };

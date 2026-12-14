@@ -1141,16 +1141,46 @@ describe('YouTube Music catalog and library', () => {
                     ? { items: [{ id: 'PLtwo', type: 'playlist', name: 'Two', coverUrl: '' }] }
                     : { items: [{ id: 'LM', type: 'playlist', name: 'Liked Music', coverUrl: '', isLiked: true }], continuation: 'lists-2' };
             }
+            if (operation === 'user_upload_albums') return { items: [] };
             return { items: [{ id: 'MPREb_x', type: 'album', name: 'Album', coverUrl: '', playlistId: 'OLAK5uy_x' }] };
         });
         const library = ytmProvider.library!;
         const first = await library.getUserPlaylists('user', 50, 0);
         expect(first).toMatchObject({ items: [{ id: 'LM', isLiked: true }], nextOffset: 1, hasMore: true });
-        expect(await library.getUserAlbums!('user', 50, 0)).toMatchObject({ items: [{ id: 'MPREb_x', type: 'album' }], total: 1, hasMore: false });
+        expect(await library.getUserAlbums!('user', 50, 0)).toMatchObject({ items: [{ id: 'MPREb_x', type: 'album' }], nextOffset: 1, hasMore: true });
+        expect(await library.getUserAlbums!('user', 50, 1)).toMatchObject({ items: [], total: 1, hasMore: false });
         expect(await library.getUserPlaylists('user', 50, first.nextOffset)).toMatchObject({ items: [{ id: 'PLtwo' }], total: 2, hasMore: false });
         expect(request.mock.calls).toEqual([
-            ['user_playlists', { continuation: undefined }], ['user_albums', { continuation: undefined }], ['user_playlists', { continuation: 'lists-2' }],
+            ['user_playlists', { continuation: undefined }], ['user_albums', { continuation: undefined }],
+            ['user_upload_albums', { continuation: undefined }], ['user_playlists', { continuation: 'lists-2' }],
         ]);
+    });
+
+    it('keeps a private album separate from a same-named catalog album and opens the private track pages', async () => {
+        const privateId = 'FEmusic_library_privately_owned_release_detailb_po_albumFixture';
+        const privateAlbum = { id: privateId, type: 'album', name: 'Same title', privateUpload: true };
+        request.mockImplementation((operation, params) => {
+            if (operation === 'user_albums') return { items: [{ id: 'MPREb_same', type: 'album', name: 'Same title' }] };
+            if (operation === 'user_upload_albums') return { items: [privateAlbum] };
+            if (operation === 'album') {
+                return params.continuation ? { items: [wireSong('upload00002', { privateUpload: true })] }
+                    : { collection: privateAlbum, items: [wireSong('upload00001', { privateUpload: true })], continuation: 'tracks-2' };
+            }
+            throw new Error('Unexpected public or mutation route');
+        });
+        const library = ytmProvider.library!;
+        const catalog = ytmProvider.catalog!;
+        const regular = await library.getUserAlbums!('owner', 30, 0);
+        const uploaded = await library.getUserAlbums!('owner', 30, regular.nextOffset);
+        expect(regular.items).toMatchObject([{ id: 'MPREb_same', name: 'Same title' }]);
+        expect(uploaded.items).toMatchObject([{ id: privateId, name: 'Same title' }]);
+        expect(await catalog.getAlbumDetail!(privateId)).toMatchObject({ id: privateId });
+        const first = await catalog.getAlbumTracks!(privateId, 20, 0);
+        const second = await catalog.getAlbumTracks!(privateId, 20, first.nextOffset);
+        expect(first.items.map(song => song.id)).toEqual(['upload00001']);
+        expect(second.items.map(song => song.id)).toEqual(['upload00002']);
+        expect(await catalog.getSubscriptionStatus!('album', privateId)).toBe(false);
+        expect(request.mock.calls.map(call => call[0])).toEqual(['user_albums', 'user_upload_albums', 'album', 'album', 'album']);
     });
 
     // The built-in provider read the earlier answer from the host's account snapshot; the source keeps it in its

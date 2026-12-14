@@ -9,7 +9,7 @@ import type { FoliumSourceError, FoliumSourceErrorCode, FoliumSourceErrorDetails
 export type YtmOperation =
     | 'login_status' | 'logout' | 'set_metadata_language'
     | 'web_login_start' | 'web_login_check' | 'web_login_cancel' | 'web_login_open'
-    | 'search_songs' | 'search_albums' | 'search_playlists' | 'song_detail' | 'song_detail_en' | 'song_detail_zh' | 'song_detail_ja' | 'lyrics' | 'album' | 'artist' | 'playlist' | 'public_playlist' | 'user_playlists' | 'user_albums' | 'audio'
+    | 'search_songs' | 'search_albums' | 'search_playlists' | 'song_detail' | 'song_detail_en' | 'song_detail_zh' | 'song_detail_ja' | 'lyrics' | 'album' | 'artist' | 'playlist' | 'public_playlist' | 'user_playlists' | 'user_albums' | 'user_upload_albums' | 'audio'
     | 'explore' | 'mix' | 'playlist_edit' | 'list_save' | 'list_saved' | 'song_like' | 'song_versions' | 'played_as';
 export type YtmParams = Record<string, string | undefined>;
 // `reason`: the desktop side's own word for why a sign-in failed, where it has one.
@@ -43,6 +43,7 @@ export interface YtmWireCollection {
     year?: number;
     isLiked?: boolean;
     isOwned?: boolean;
+    privateUpload?: true;
     playlistId?: string;
     // A mix is the queue YouTube makes up for this id, read with the `mix` operation; `videoId`
     // is its first song where the card names one.
@@ -62,6 +63,7 @@ export interface YtmWirePage<T> { items: T[]; continuation?: string }
 // A page of a playlist (`playlist`). The first one carries the song count its header names, where it names one.
 export interface YtmWirePlaylistPage extends YtmWirePage<YtmWireSong> { trackCount?: number }
 export interface YtmWireAlbum { collection: YtmWireCollection; items: YtmWireSong[] }
+export interface YtmWireUploadAlbumPage extends YtmWirePage<YtmWireSong> { collection?: YtmWireCollection }
 export interface YtmWireArtistPage { collection: YtmWireCollection; songs: YtmWireSong[]; albums: YtmWireCollection[] }
 // The sign-in in the person's own browser: one at a time, with no key. `web_login_start` (which
 // fails with `unsupported` where no browser it can open is installed), `web_login_open` and
@@ -123,7 +125,7 @@ export const ytmError = (code: string | undefined, message: string, reason?: str
 
 const LOCALIZED_READS = new Set<YtmOperation>([
     'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'album', 'artist',
-    'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'explore', 'mix',
+    'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'explore', 'mix',
 ]);
 
 export async function requestYtm<T = unknown>(operation: YtmOperation, params: YtmParams = {}): Promise<T> {

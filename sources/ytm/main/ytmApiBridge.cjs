@@ -19,7 +19,7 @@ const YTM_OPERATIONS = Object.freeze([
   'login_status', 'logout',
   'set_metadata_language',
   'web_login_start', 'web_login_check', 'web_login_open', 'web_login_cancel',
-  'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'song_detail_ja', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'audio',
+  'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'song_detail_ja', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'audio',
   'explore', 'mix', 'playlist_edit', 'list_save', 'list_saved', 'song_like', 'song_versions', 'played_as',
 ]);
 
@@ -37,6 +37,7 @@ const METADATA_LANGUAGE_KEY = 'ytm-metadata-language';
 const PAGE_LANGUAGES = Object.freeze({ 'zh-CN': 'zh-CN', en: 'en', in: 'id' });
 const PLAYLISTS_TAB = 'FEmusic_liked_playlists';
 const ALBUMS_TAB = 'FEmusic_liked_albums';
+const PRIVATE_RELEASES_TAB = 'FEmusic_library_privately_owned_releases';
 // One request changes a playlist by this many songs at most.
 const MAX_EDITED_SONGS = 100;
 // The lists every account has and none has made: its liked music, its liked videos and its
@@ -640,12 +641,13 @@ function createYtmApiBridge({
 
   // A tab of the account's library as YouTube Music's web client has it, one page of its grid
   // a call.
-  const webLibraryPage = (tabId, type) => async params => {
+  const webLibraryPage = (tabId, type, privateAlbums = false) => async params => {
     if (params.continuation !== undefined && !boundedText(params.continuation, 8192)) throw ytmError('invalid-response', 'Invalid page token');
     return withWeb(async web => {
       const session = webRepo.get();
       const page = webPages.readGrid(await browseWeb(web, params.continuation ? { continuation: params.continuation } : { browseId: tabId }));
-      const items = page.rows.map(row => webPages.collectionFromRow(row)).filter(item => item?.type === type);
+      const items = page.rows.map(row => webPages.collectionFromRow(row, privateAlbums))
+        .filter(item => item?.type === type && (!privateAlbums || item.privateUpload === true));
       const unknown = type === 'playlist'
         ? items.filter(item => !item.isOwned && item.id.startsWith('PL') && entityId(item.id))
         : [];
@@ -1038,6 +1040,31 @@ function createYtmApiBridge({
 
     async album(params) {
       const id = entityId(params.id);
+      if (id && webPages.PRIVATE_ALBUM_ID.test(id)) {
+        if (params.continuation !== undefined && !boundedText(params.continuation, 8192)) {
+          throw ytmError('invalid-response', 'Invalid private album page token');
+        }
+        return withWeb(async web => {
+          const { Parser, YTNodes } = await library();
+          const data = await browseWeb(web, params.continuation ? { continuation: params.continuation } : { browseId: id });
+          const page = webPages.privateAlbumPageOf(data, Boolean(params.continuation));
+          if (!page) throw ytmError('invalid-response', 'YouTube Music private album page could not be read');
+          const items = page.contents.map(raw => {
+            const row = Parser.parseItem(raw, YTNodes.MusicResponsiveListItem);
+            return catalog.songFromPrivateAlbumRow(raw.musicResponsiveListItemRenderer, row, {
+              allowPrivateUploads: true, albumName: page.name, coverUrl: page.coverUrl,
+            });
+          }).filter(Boolean);
+          if (items.length === 0 && page.contents.length > 0 && !page.continuation) {
+            throw ytmError('invalid-response', 'YouTube Music private album tracks could not be read');
+          }
+          return {
+            ...(params.continuation ? {} : { collection: { id, name: page.name, type: 'album', coverUrl: page.coverUrl, privateUpload: true, isOwned: true } }),
+            items,
+            ...(page.continuation ? { continuation: page.continuation } : {}),
+          };
+        });
+      }
       if (!id?.startsWith('MPRE')) throw ytmError('invalid-response', 'Invalid album id');
       const guest = await guestSession.get();
       const album = catalog.albumFromPage(await guest.music.getAlbum(id), id);
@@ -1105,6 +1132,7 @@ function createYtmApiBridge({
 
     user_playlists: webLibraryPage(PLAYLISTS_TAB, 'playlist'),
     user_albums: webLibraryPage(ALBUMS_TAB, 'album'),
+    user_upload_albums: webLibraryPage(PRIVATE_RELEASES_TAB, 'album', true),
 
     // The shelves YouTube picks for the account, one page of shelves a call: YouTube Music's own
     // home feed and the pages after it (webExplore.cjs). `continuation` is what the answer

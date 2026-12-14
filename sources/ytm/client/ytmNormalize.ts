@@ -47,6 +47,7 @@ export const normalizeYtmCollection = (raw: unknown, type = 'playlist'): FoliumS
     const publishedAt = item.publishedAt ?? (item.year ? Date.UTC(item.year, 0, 1) : undefined);
     const data = {
         ...(item.playlistId ? { playlistId: item.playlistId } : {}),
+        ...(item.privateUpload === true ? { privateUpload: true } : {}),
         ...(item.mix ? { mix: true, ...(item.videoId ? { videoId: item.videoId } : {}) } : {}),
     };
     return {
