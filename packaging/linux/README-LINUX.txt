@@ -16,9 +16,11 @@ Folia Linux 便携版说明
    `__APP_PATH__`  -> `chancecmh1019-folia` 可执行文件的绝对路径
    `__ICON_PATH__` -> `resources/linux/icon.png` 的绝对路径
 
-示例：
-`Exec=/home/yourname/Apps/Folia/chancecmh1019-folia`
-`Icon=/home/yourname/Apps/Folia/resources/linux/icon.png`
+若程式路徑包含空白，`Exec` 的完整路徑須用雙引號括住；`Icon` 是資料欄位，不加雙引號。
+
+範例：
+`Exec="/home/yourname/Apps/Folia Independent/chancecmh1019-folia"`
+`Icon=/home/yourname/Apps/Folia Independent/resources/linux/icon.png`
 
 3. 如果您的桌面环境有要求，请将该 `.desktop` 文件标记为可信或可执行。
 
