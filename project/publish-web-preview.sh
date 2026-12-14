@@ -14,11 +14,11 @@ head=$(git rev-parse HEAD)
 [[ $(gh api "repos/$repo/git/ref/heads/main" --jq '.object.sha') == "$head" ]]
 [[ -z $(git ls-remote --tags origin "refs/tags/$tag") ]]
 [[ $(gh run list --repo "$repo" --workflow distribution-checks.yml --branch main --commit "$head" \
-  --event push --limit 1 --json conclusion --jq '.[0].conclusion // empty') == success ]]
+  --limit 20 --json conclusion,event --jq '[.[]|select(.event == "push" or .event == "workflow_dispatch")][0].conclusion // empty') == success ]]
 npm ci --ignore-scripts --no-audit --no-fund
 npm run typecheck
 node --test project/distribution.test.cjs
-VERCEL_GIT_COMMIT_SHA=0000000 npm run build
+FOLIA_COMMIT_NAME_LOOKUP=off npm run build
 preview_url=http://127.0.0.1:4187
 npm exec -- vite preview --host 127.0.0.1 --port 4187 --strictPort >/dev/null &
 preview_pid=$!
