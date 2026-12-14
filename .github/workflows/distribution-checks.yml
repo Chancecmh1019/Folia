@@ -43,8 +43,13 @@ jobs:
         run: npm run build
         env:
           FOLIA_COMMIT_NAME_LOOKUP: 'off'
-      - name: Install Chromium for layout checks
-        run: npm exec -- playwright install --with-deps chromium
+      # Keep OS package failures separate from browser download failures.
+      - name: Install Chromium system dependencies
+        timeout-minutes: 5
+        run: npm exec -- playwright install-deps chromium
+      - name: Download Chromium for layout checks
+        timeout-minutes: 5
+        run: npm exec -- playwright install chromium
       - name: Exercise responsive guide and player
         run: |
           npm exec -- vite preview --host 127.0.0.1 --port 4173 --strictPort &
