@@ -60,6 +60,8 @@ Folia 將同步歌詞、全螢幕視覺效果與音樂播放整合在同一個�
 
 **從原始碼開發：** 專案要求 Node.js 24 或更新版本。Clone 本儲存庫後，依開發環境審核依賴安裝程序，執行 `npm ci`、`npm run typecheck`、`npm run test:unit` 與 `npm run build`。原生封裝可能還需要相應平台的工具鏈；目前不應繞過桌面安裝檔的安全驗收限制。
 
+先查閱[文件索引](docs/README.md)。
+
 技術文件：[架構說明](docs/technical.md) · [本地音樂庫](docs/local-library-management.md) · [Folium API](docs/folium/api.md)。
 
 ## 更新與版本紀錄

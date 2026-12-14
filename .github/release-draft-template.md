@@ -1,27 +1,20 @@
-## 下载
+# 正式版發布草稿
 
-- Windows：[Folia-Setup-{{VERSION}}.exe](https://github.com/{{REPOSITORY}}/releases/download/{{TAG}}/Folia-Setup-{{VERSION}}.exe)
-- macOS（Apple Silicon）：[Folia-{{VERSION}}-arm64.dmg](https://github.com/{{REPOSITORY}}/releases/download/{{TAG}}/Folia-{{VERSION}}-arm64.dmg)
-- macOS（Intel）：[Folia-{{VERSION}}-x64.dmg](https://github.com/{{REPOSITORY}}/releases/download/{{TAG}}/Folia-{{VERSION}}-x64.dmg)
-- Arch Linux / Manjaro：通过 AUR 安装 `yay -S folia-major-bin`
-- Debian / Ubuntu（x64）：[folia-major-{{VERSION}}-linux-amd64.deb](https://github.com/{{REPOSITORY}}/releases/download/{{TAG}}/folia-major-{{VERSION}}-linux-amd64.deb)
-- Fedora / openSUSE（x64）：[folia-major-{{VERSION}}-linux-x86_64.rpm](https://github.com/{{REPOSITORY}}/releases/download/{{TAG}}/folia-major-{{VERSION}}-linux-x86_64.rpm)
-- 其他 Linux 发行版（x64）：[folia-major-{{VERSION}}-linux-x64.tar.gz](https://github.com/{{REPOSITORY}}/releases/download/{{TAG}}/folia-major-{{VERSION}}-linux-x64.tar.gz)
-- Debian / Ubuntu（ARM64，树莓派等）：[folia-major-{{VERSION}}-linux-arm64.deb](https://github.com/{{REPOSITORY}}/releases/download/{{TAG}}/folia-major-{{VERSION}}-linux-arm64.deb)
-- Fedora / openSUSE（ARM64）：[folia-major-{{VERSION}}-linux-aarch64.rpm](https://github.com/{{REPOSITORY}}/releases/download/{{TAG}}/folia-major-{{VERSION}}-linux-aarch64.rpm)
-- 其他 Linux 发行版（ARM64）：[folia-major-{{VERSION}}-linux-arm64.tar.gz](https://github.com/{{REPOSITORY}}/releases/download/{{TAG}}/folia-major-{{VERSION}}-linux-arm64.tar.gz)
+正式版須完成 Windows、macOS、Linux、Android 和 iOS 驗收。缺少任何一個平台的合格產物時，請停止正式發布；若個別平台已驗證，可改用明確標示範圍的預覽版。
 
-> [!TIP]
-> 如果国内网络从 GitHub Releases 下载较慢，可以使用 [夸克网盘](https://pan.quark.cn/s/6e4c6fa3bc6f) 或 [百度云](https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia) 下载。网盘链接仅提供 Windows 与 Apple silicon 的正式版安装包。
+## 版本與來源
 
-macOS 打开时如果提示“应用已损坏”，这通常是当前 macOS 包未签名 / 未 notarize 导致的 Gatekeeper 拦截，不是安装包本身损坏。解决方法见[这份说明]({{MACOS_UNSIGNED_HELP_URL}})。
+- 版本：`{{VERSION}}`
+- Git 標籤：`{{TAG}}`
+- 來源儲存庫：`{{REPOSITORY}}`（須為 `Chancecmh1019/Folia`）
+- 完整來源提交、各平台 CI 及實際安裝驗收結果：
 
-## 更新说明
+## 下載、校驗及回復
 
-- 初步接入 QQ 音乐 provider，目前提供基础的账号登录、在线搜索与播放能力，支持的功能仍较少，后续版本将继续完善。
-- 新增音频均衡器，可在播放控制面板中调节并保存声音设置。
-- 新增桌面歌词 API，方便外部应用读取当前播放歌曲和同步歌词。
-- 支持为本地单曲导入、显示并持久化自定义封面。
-- Sonnet 可视化现已接入全局字重设置，并包含依赖更新与稳定性修复。
+只附此版本的實際產物、SHA-256、簽署及驗證狀態。逐一核對架構、安裝、更新、回復及解除安裝說明。不要連到上游或第三方安裝檔。
 
-_当我们被美好的事物触动的时候，我们说出的所有话语都是为了赞美它，而不是否定这个世界的其余。_
+## 變更與相容性
+
+補齊經驗證的變更清單、已知限制、資料遷移與回復指引，以及英文與臺灣繁體中文發布說明。
+
+[發布政策](../docs/release-policy.zh-TW.md)

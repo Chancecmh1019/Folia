@@ -49,6 +49,14 @@ describe('extractFacts', () => {
         expect(facts('[FEATURE] 接入', '### 新平台\n希望支持 Tidal', ['enhancement']).providerRequest.isRequest).toBe(true);
     });
 
+    it('parses a Taiwanese report without counting its standard field headings as sections', () => {
+        const body = '**使用環境**\nFolia 版本：0.8.4，Electron 桌面版\n**重現步驟**\n1. 匯入音樂\n**預期與實際結果**\n沒有顯示曲目';
+        const result = facts('[BUG] 匯入後沒有曲目', body, ['bug']);
+        expect(result.version).toBe('0.8.4');
+        expect(result.deployment).toBe('electron');
+        expect(result.structure).toEqual({ listItems: 1, sections: 0 });
+    });
+
     it('counts list items and section headings outside code blocks and the template', () => {
         const body = ['**需求描述**', '### 第一节', '- 一', '- 二', '1. 三', '**粗体小节**', '```', '- 代码里的不算', '```'].join('\n');
         expect(facts('[FEATURE] x', body, ['enhancement']).structure).toEqual({ listItems: 3, sections: 2 });

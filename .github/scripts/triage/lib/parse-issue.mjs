@@ -8,8 +8,14 @@ const QR_TITLE = /^\s*\[QR login\]\s*(\w+)\s+login failed/i;
 const QR_HEADING = '### Folia QR login diagnostics';
 
 // 从模板文件内容里取出可比对的行（去掉 front matter 和空行），用于识别「没改过的模板文字」。
+// Older reports keep their original headings after the public templates are localized.
+const LEGACY_ISSUE_TEMPLATE_HEADINGS = [
+    '**需求描述**', '**建议方案**', '**可替代方案**',
+    '**Bug 描述**', '**重现步骤**', '**报错信息**', '**预期行为**', '**截图**',
+    '**设备环境（请填写以下信息）：**', '**附加背景信息**',
+];
 export function templateLinesFrom(templateSources) {
-    const lines = new Set();
+    const lines = new Set(LEGACY_ISSUE_TEMPLATE_HEADINGS);
     for (const source of templateSources) {
         const body = String(source).replace(/^---\n[\s\S]*?\n---\n/, '');
         for (const line of body.split('\n')) {

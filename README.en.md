@@ -70,7 +70,7 @@ Release information: [GitHub Releases](https://github.com/Chancecmh1019/Folia/re
 
 ## Contributing
 
-Reproducible bug reports, compatibility findings, localization improvements, and tested patches are welcome. Review [CONTRIBUTING.en.md](CONTRIBUTING.en.md) before submitting. External issues, pull requests, attachments, and code are subject to security review. Never disclose cookies, tokens, or other credentials in public reports.
+Reproducible bug reports, compatibility findings, localization improvements, and tested patches are welcome. Review the [contribution guide](CONTRIBUTING.en.md) and [documentation index](docs/README.en.md) before submitting. External issues, pull requests, attachments, and code are subject to security review. Never disclose cookies, tokens, or other credentials in public reports.
 
 Changes should be supported by a clear problem statement, repeatable validation, considered branch integration, and release artifacts where applicable. Planned capabilities are not equivalent to shipped functionality.
 

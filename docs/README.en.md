@@ -1,0 +1,15 @@
+# Folia documentation
+
+[臺灣繁體中文](README.md) · **English** · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+This index applies to the independent [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) distribution. Taiwan Traditional Chinese is the reference language. English, Japanese, and Korean use `.en.md`, `.ja.md`, and `.ko.md` next to the source. The established `release-policy.zh-TW.md` path is retained so existing links stay valid.
+
+| Topic | Documentation |
+| --- | --- |
+| Getting started | [Project and available releases](../README.en.md), [introductory guide](../public/guide/en.html) |
+| Music and lyrics | [Local library](local-library-management.md), [Folia playlist format](folia-playlist-file.md), [lyrics API](lyric-api.md) |
+| Development and testing | [Contributing](../CONTRIBUTING.en.md), [architecture](technical.md), [Folium quickstart](folium/quickstart.en.md) |
+| Releases and installation | [Release policy](release-policy.en.md), [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases), [macOS security warnings](desktop/macos-app-damaged.en.md) |
+| Maintenance and licensing | [Translation coverage](../project/DOCUMENTATION_COVERAGE.json), [contributors](../CONTRIBUTORS.md), [license](../LICENSE) |
+
+The published Web preview is an archive of the frontend. It is not a hosted service and does not contain native installers. Technical links without an English counterpart refer to existing source material; consult the coverage register for translation status. Documentation has four languages. The app targets five interface languages, including Simplified Chinese.
