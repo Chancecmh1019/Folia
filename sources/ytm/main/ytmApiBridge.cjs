@@ -20,7 +20,7 @@ const YTM_OPERATIONS = Object.freeze([
   'set_metadata_language',
   'web_login_start', 'web_login_check', 'web_login_open', 'web_login_cancel',
   'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'song_detail_ja', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'user_upload_tracks', 'verify_upload_owner', 'audio',
-  'explore', 'mix', 'playlist_edit', 'list_save', 'list_saved', 'song_like', 'song_versions', 'played_as',
+  'explore', 'mix', 'verify_account_mix', 'playlist_edit', 'list_save', 'list_saved', 'song_like', 'song_versions', 'played_as',
 ]);
 
 const REVOKE_URL = 'https://www.youtube.com/o/oauth2/revoke';
@@ -919,6 +919,18 @@ function createYtmApiBridge({
     }
     return stored;
   };
+  // Opaque, process-local provenance for Mix cards shown by the account feed.
+  // It is neither a credential nor a claim that a specific shelf is personalized.
+  const accountMixFeeds = new WeakMap();
+  const requireAccountMix = (id, scope) => {
+    const stored = webRepo.get();
+    if (!stored) throw ytmError('auth-required', 'Sign in to YouTube Music');
+    const feed = accountMixFeeds.get(stored);
+    if (!feed || scope !== feed.scope || !feed.ids.has(id)) {
+      throw ytmError('unavailable', 'Reopen the Mix from the current YouTube Music feed');
+    }
+    return stored;
+  };
   const webExplore = createWebExplore({ browse: body => withWeb(web => browseWeb(web, body)), log, warn });
 
   // An earlier version had a second sign-in: a code typed at Google's device page, answered with
@@ -1188,15 +1200,24 @@ function createYtmApiBridge({
       if (params.continuation !== undefined && !boundedText(params.continuation, 8192)) {
         throw ytmError('invalid-response', 'Invalid page token');
       }
+      const stored = webRepo.get();
       const read = await webExplore.page(params.continuation);
       const rows = await pairedRows(read.sections.flatMap(section => section.items.filter(item => item.kind === 'song').map(item => item.song)));
+      if (!stored || stored !== webRepo.get()) throw ytmError('unavailable', 'YouTube Music sign-in changed during the request');
+      const feed = accountMixFeeds.get(stored) ?? { scope: crypto.randomUUID(), ids: new Set() };
+      accountMixFeeds.set(stored, feed);
       // A shelf is a list of its own (oneRowEach): the same song on two shelves stays on both.
       const sections = read.sections.map(section => {
         const isFirst = oneRowEach();
         return {
           ...section,
           items: section.items.flatMap(item => {
-            if (item.kind !== 'song') return [item];
+            if (item.kind !== 'song') {
+              if (!item.collection.mix) return [item];
+              feed.ids.add(item.collection.id);
+              if (feed.ids.size > 256) feed.ids.delete(feed.ids.values().next().value);
+              return [{ ...item, collection: { ...item.collection, accountMixScope: feed.scope } }];
+            }
             const row = rows.shift();
             if (!isFirst(row)) return [];
             // A song shown for a video has a square picture of its own, not the video's wide one.
@@ -1207,19 +1228,30 @@ function createYtmApiBridge({
       return { ...read, sections };
     },
 
-    // A mix has no page: it is the queue YouTube makes up for a list id, here as a guest of
-    // YouTube Music, whose queue names artist and album by id. `videoId` is the mix's first song
-    // where its card names one.
+    verify_account_mix({ id, accountMixScope }) {
+      requireAccountMix(id, accountMixScope);
+      return true;
+    },
+
+    // Mix cards from the signed-in feed keep that account's route. Seeded radio still uses
+    // the guest route. A signed-in error must never silently substitute a guest queue.
     async mix(params) {
       const id = entityId(params.id);
       if (!id) throw ytmError('invalid-response', 'Invalid mix id');
       if (params.videoId !== undefined && !(typeof params.videoId === 'string' && tiles.VIDEO_ID.test(params.videoId))) {
         throw ytmError('invalid-response', 'Invalid track id');
       }
-      const [guest, { YTNodes }] = await Promise.all([guestSession.get(), library()]);
-      const page = await guest.actions.execute('/next', {
-        playlistId: id, ...(params.videoId ? { videoId: params.videoId } : {}), client: 'YTMUSIC', parse: true,
-      });
+      const stored = params.accountMixScope !== undefined ? requireAccountMix(id, params.accountMixScope) : null;
+      const { Parser, YTNodes } = await library();
+      const body = { playlistId: id, ...(params.videoId ? { videoId: params.videoId } : {}) };
+      const page = stored
+        ? await withWeb(async web => {
+          if (webRepo.get() !== stored) throw ytmError('unavailable', 'YouTube Music sign-in changed during the request');
+          const data = await askWeb(web, '/next', body);
+          if (webPages.signedInMarkOf(data) !== '1') throw ytmError('unavailable', 'YouTube Music did not confirm the Mix account');
+          return Parser.parseResponse(data);
+        })
+        : await (await guestSession.get()).actions.execute('/next', { ...body, client: 'YTMUSIC', parse: true });
       const entries = page.contents_memo?.getType(YTNodes.PlaylistPanelVideo) ?? [];
       const rows = await pairedRows(entries.map(entry => catalog.songFromQueueItem(entry)).filter(Boolean));
       // The track the mix was asked with stays that track, as one asked for by its id does
@@ -1229,6 +1261,7 @@ function createYtmApiBridge({
       const seedSong = rows.find(isSeed)?.song.id;
       const items = rows.map(row => (isSeed(row) ? { song: row.video } : row))
         .filter(row => row.song.id !== seedSong).filter(oneRowEach()).map(row => row.song);
+      if (stored && webRepo.get() !== stored) throw ytmError('unavailable', 'YouTube Music sign-in changed during the request');
       log(`[Ytm] Mix ${id}: ${items.length} song(s)`);
       return { items };
     },

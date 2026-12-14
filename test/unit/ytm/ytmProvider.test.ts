@@ -552,6 +552,33 @@ describe('YouTube Music provider', () => {
         expect(request).toHaveBeenLastCalledWith('public_playlist', { id: 'PLfixture01', continuation: undefined });
     });
 
+    it('opens account feed Mix cards without borrowing a guest or previous session queue', async () => {
+        const id = 'RDEMfixture';
+        const card = (accountMixScope: string) => normalizeYtmCollection({
+            id, type: 'playlist', name: 'Mix', coverUrl: '', mix: true, accountMixScope,
+        });
+        const get = ytmProvider.catalog!.getPlaylistTracks!;
+        let active = 'account-A';
+        request.mockImplementation(async (operation, params) => {
+            if (operation === 'verify_account_mix') {
+                if (params.accountMixScope !== active) throw new Error('Old account');
+                return true;
+            }
+            if (operation !== 'mix') throw new Error('Unexpected operation');
+            const song = params.accountMixScope === 'account-A' ? 'onlyAccountA' : params.accountMixScope === 'account-B' ? 'onlyAccountB' : 'guestTrack1';
+            return { items: [tileSong(song), tileSong('secondTrack')] };
+        });
+        const a = card(active);
+        expect((await get(id, 1, 0, a)).items[0].id).toBe('onlyAccountA');
+        expect((await get(id, 1, 1, a)).items[0].id).toBe('secondTrack');
+        expect(request.mock.calls.filter(([op]) => op === 'mix')).toHaveLength(1);
+        active = 'account-B';
+        await expect(get(id, 1, 0, a)).rejects.toThrow('Old account');
+        expect((await get(id, 1, 0, card(active))).items[0].id).toBe('onlyAccountB');
+        const guest = normalizeYtmCollection({ id, type: 'playlist', name: 'Radio', coverUrl: '', mix: true });
+        expect((await get(id, 1, 0, guest)).items[0].id).toBe('guestTrack1');
+    });
+
     it('cuts a later page of a mix from the list its first page came from, however long ago that was', async () => {
         const mix = normalizeYtmCollection({ id: 'RDEMfixture', type: 'playlist', name: 'A mix', coverUrl: '', mix: true });
         const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);

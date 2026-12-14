@@ -33,8 +33,10 @@ const songDetails = createPageCache(id => requestYtm<YtmWireSong | null>('song_d
 // YouTube makes a mix up anew for every request; one answer is kept so that the pages of a mix
 // are pages of the same list. Only a read from the top may replace an answer that has aged.
 const mixPages = createPageCache(key => {
-    const [id, videoId] = key.split(' ');
-    return requestYtm<YtmWirePage<YtmWireSong>>('mix', videoId ? { id, videoId } : { id });
+    const { id, videoId, accountMixScope } = JSON.parse(key) as { id: string; videoId?: string; accountMixScope?: string };
+    return requestYtm<YtmWirePage<YtmWireSong>>('mix', {
+        id, ...(videoId ? { videoId } : {}), ...(accountMixScope === undefined ? {} : { accountMixScope }),
+    });
 });
 const trackPager = createYtmPager<FoliumSourceSong>();
 
@@ -148,7 +150,11 @@ export const ytmCatalog: FoliumSourceCatalog = {
     async getPlaylistTracks(id, limit, offset, collection) {
         const mix = ytmMixOf(collection);
         if (!mix) return ytmPlaylistTracks(id, limit, offset, collection?.isOwned === true);
-        const queue = await mixPages.get(mix.videoId ? `${id} ${mix.videoId}` : id, offset > 0);
+        const scope = mix.accountMixScope;
+        const verify = () => requestYtm('verify_account_mix', { id, accountMixScope: scope });
+        if (scope !== undefined) await verify();
+        const queue = await mixPages.get(JSON.stringify({ id, ...mix }), offset > 0);
+        if (scope !== undefined) await verify();
         return ytmSlicePage(queue.items.map(normalizeYtmSong), offset, limit);
     },
     // The library card already holds everything a playlist page would add.

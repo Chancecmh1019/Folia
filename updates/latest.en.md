@@ -33,3 +33,5 @@ Personally uploaded tracks are no longer discarded on owner-authenticated playli
 Owner-uploaded albums now appear in the album library after saved catalog albums and open their original track pages, including continuation pages. The owner-only reads preserve private recording IDs separately from similarly named catalog albums. No native stream playback or standalone all-uploads track view is included.
 
 A separate Uploaded songs collection now opens the owner’s entire upload library. Its list and continuation cursors are restricted to the active account, including cached results from a previous account. Private recordings still play on the official YouTube Music page, not through a Folia stream.
+
+YouTube Music Mix cards from the signed-in feed now open the account's queue instead of a guest queue. Cached pages cannot cross login sessions; an unconfirmed response is not silently replaced with guest radio. Folia Personal FM is unchanged. The reproduced regression, 395 mocked YouTube Music tests and type checking passed. Real account comparisons and a release are still pending.

@@ -953,6 +953,45 @@ describe('YouTube Music mixes and public playlists', () => {
         expect(unliked.map(([, body]: [string, any]) => body.target.videoId)).toEqual([MUSIC_VIDEO]);
     });
 
+    it('resolves an issued Mix card on the signed-in queue without falling back to a guest', async () => {
+        const id = 'RDEMfixture';
+        const other = 'RDEMunknown';
+        const title = { runs: [{ text: 'Fixture Mix' }] };
+        const shelf = { musicCarouselShelfRenderer: { contents: [{
+            musicTwoRowItemRenderer: { title, navigationEndpoint: { watchPlaylistEndpoint: { playlistId: id } } },
+        }] } };
+        const feed = { ...asTheAccount, contents: { singleColumnBrowseResultsRenderer: { tabs: [{
+            tabRenderer: { content: { sectionListRenderer: { contents: [shelf] } } },
+        }] } } };
+        let queue: unknown = asTheAccount;
+        const { bridge, yt } = setup({ web: true, configure: client => {
+            if (client.kind === 'web') client.actions.execute.mockImplementation(async (endpoint: string) => ({
+                data: endpoint === '/browse' ? feed : endpoint === '/next' ? queue : asTheAccount,
+            }));
+        } });
+        const page = await bridge.request('explore', {});
+        const { accountMixScope } = page.data.sections[0].items[0].collection;
+        expect(accountMixScope).toEqual(expect.any(String));
+        const params = { id, accountMixScope };
+        expect(await bridge.request('verify_account_mix', params)).toEqual({ ok: true, data: true });
+        expect(await bridge.request('mix', { id: other, accountMixScope })).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+        const entry = Object.assign(new yt.PlaylistPanelVideo(), {
+            video_id: VIDEO, title: 'Signed-in queue', artists: [], duration: { seconds: 61 }, thumbnail: [],
+        });
+        yt.libraries.Parser.parseResponse.mockReturnValue({
+            contents_memo: { getType: (type: unknown) => type === yt.PlaylistPanelVideo ? [entry] : [] },
+        });
+        expect(await bridge.request('mix', params)).toMatchObject({ ok: true, data: { items: [{ id: VIDEO, name: 'Signed-in queue' }] } });
+        expect(yt.clients.web.actions.execute).toHaveBeenLastCalledWith('/next', { playlistId: id, client: 'YTMUSIC', parse: false });
+        queue = {};
+        expect(await bridge.request('mix', params)).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+        queue = asAGuest;
+        expect(await bridge.request('mix', params)).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+        expect(Object.keys(yt.clients)).toEqual(['web']);
+        await bridge.request('logout', {});
+        expect(await bridge.request('verify_account_mix', params)).toMatchObject({ ok: false, error: { code: 'auth-required' } });
+    });
+
     it('reads a mix as the guest queue of its list id, with its first song where the card names one', async () => {
         const { bridge, yt, log } = setup({ web: true });
         const entry = Object.assign(new yt.PlaylistPanelVideo(), { video_id: VIDEO, title: 'Queued', artists: [{ name: 'Artist', channel_id: 'UCartist' }], album: { id: 'MPREb_x', name: 'Album' }, duration: { seconds: 61 }, thumbnail: [] });

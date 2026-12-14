@@ -10,7 +10,7 @@ export type YtmOperation =
     | 'login_status' | 'logout' | 'set_metadata_language'
     | 'web_login_start' | 'web_login_check' | 'web_login_cancel' | 'web_login_open'
     | 'search_songs' | 'search_albums' | 'search_playlists' | 'song_detail' | 'song_detail_en' | 'song_detail_zh' | 'song_detail_ja' | 'lyrics' | 'album' | 'artist' | 'playlist' | 'public_playlist' | 'user_playlists' | 'user_albums' | 'user_upload_albums' | 'user_upload_tracks' | 'verify_upload_owner' | 'audio'
-    | 'explore' | 'mix' | 'playlist_edit' | 'list_save' | 'list_saved' | 'song_like' | 'song_versions' | 'played_as';
+    | 'explore' | 'mix' | 'verify_account_mix' | 'playlist_edit' | 'list_save' | 'list_saved' | 'song_like' | 'song_versions' | 'played_as';
 export type YtmParams = Record<string, string | undefined>;
 // `reason`: the desktop side's own word for why a sign-in failed, where it has one.
 export type YtmBridgeResult =
@@ -48,6 +48,7 @@ export interface YtmWireCollection {
     // A mix is the queue YouTube makes up for this id, read with the `mix` operation; `videoId`
     // is its first song where the card names one.
     mix?: boolean;
+    accountMixScope?: string;
     videoId?: string;
 }
 // `wideCoverUrl`: the entry's picture where it is a video still, wider than tall.
