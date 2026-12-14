@@ -19,7 +19,7 @@ Check the Production Branch before previewing. Vercel builds other connected bra
 No provider or AI key is required to check the frontend. An unconfigured provider is not a working playback source.
 
 - KuGou: set `VITE_KUGOU_API_BASE` to a reachable, authorized provider service you manage.
-- QQ Music: use a verified API, or set `VITE_QQ_API_BASE=/api/qq` for the included Vercel handler and store `QQ_SESSION_SECRET` as a server-side secret on Vercel. Verify that `/api/qq/...` reaches the handler rather than the homepage. See the [QQ Music deployment reference](../qq-music-deployment.md).
+- QQ Music: use a verified API, or set `VITE_QQ_API_BASE=/api/qq` for the included Vercel handler and store `QQ_SESSION_SECRET` as a server-side secret on Vercel. Verify that `/api/qq/...` reaches the handler rather than the homepage. See the [QQ Music deployment reference](qq-vercel.en.md).
 - AI is optional. Do not prefix `GEMINI_API_KEY` or `OPENAI_API_KEY` with `VITE_`, commit them, or post them publicly. Load external source modules only from reviewed sources. See the [example environment file](../../.env.example).
 
 ## Verify a deployment

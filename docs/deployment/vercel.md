@@ -19,7 +19,7 @@
 首次驗證可不填音源或 AI 金鑰。基本畫面和指南可以建置，未設定的連線不等於可播放的音源。
 
 - 酷狗：若已有合法授權且自管的服務，可將公開服務位址設為 `VITE_KUGOU_API_BASE`。
-- QQ 音樂：可指向一個已驗證的 API；若選用儲存庫內建的 Vercel 進入點，使用 `VITE_QQ_API_BASE=/api/qq`，並在 Vercel 將 `QQ_SESSION_SECRET` 存為伺服器端機密。檢查 `/api/qq/...` 路由保留給該 API，不以網站首頁回覆。詳見 [QQ 音樂部署參考](../qq-music-deployment.md)。
+- QQ 音樂：可指向一個已驗證的 API；若選用儲存庫內建的 Vercel 進入點，使用 `VITE_QQ_API_BASE=/api/qq`，並在 Vercel 將 `QQ_SESSION_SECRET` 存為伺服器端機密。檢查 `/api/qq/...` 路由保留給該 API，不以網站首頁回覆。詳見 [QQ 音樂部署參考](qq-vercel.md)。
 - AI 功能為選填。`GEMINI_API_KEY`、`OPENAI_API_KEY` 等伺服器端金鑰不加 `VITE_`，也不得貼進 GitHub 或公開記錄。外部音源模組只載入已審查的來源。相關欄位見 [環境設定範例](../../.env.example)。
 
 ## 驗證部署

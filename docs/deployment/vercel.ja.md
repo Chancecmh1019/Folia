@@ -19,7 +19,7 @@
 最初は音源や AI のキーなしで画面とガイドを確認できます。未設定の音源は再生可能とは限りません。
 
 - KuGou：`VITE_KUGOU_API_BASE` には、到達可能で使用権限のある自分のサービスを指定できます。
-- QQ Music：検証済みの API を指定するか、付属の Vercel ハンドラーを使う場合は `VITE_QQ_API_BASE=/api/qq` とし、`QQ_SESSION_SECRET` を Vercel のサーバー側に保存します。`/api/qq/...` がホームではなく API に届くことを確認してください。[QQ Music のデプロイ資料](../qq-music-deployment.md)を参照してください。
+- QQ Music：検証済みの API を指定するか、付属の Vercel ハンドラーを使う場合は `VITE_QQ_API_BASE=/api/qq` とし、`QQ_SESSION_SECRET` を Vercel のサーバー側に保存します。`/api/qq/...` がホームではなく API に届くことを確認してください。[QQ Music のデプロイ資料](qq-vercel.ja.md)を参照してください。
 - AI 機能は任意です。`GEMINI_API_KEY` や `OPENAI_API_KEY` に `VITE_` を付けたり、GitHub や公開ログに記載したりしないでください。外部音源モジュールは確認済みのものだけを読み込みます。[環境設定の例](../../.env.example)を参照してください。
 
 ## デプロイを検証する

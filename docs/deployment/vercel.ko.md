@@ -19,7 +19,7 @@
 처음에는 음원 또는 AI 키 없이 화면과 안내를 확인할 수 있습니다. 설정하지 않은 음원은 재생 가능한 상태가 아닙니다.
 
 - KuGou: 접속 가능하고 사용할 권한이 있는 관리 서비스의 주소를 `VITE_KUGOU_API_BASE`에 지정할 수 있습니다.
-- QQ Music: 검증된 API를 사용하거나, 내장 Vercel 핸들러를 사용할 경우 `VITE_QQ_API_BASE=/api/qq`로 설정하고 `QQ_SESSION_SECRET`을 Vercel의 서버 비밀로 저장하세요. `/api/qq/...`가 홈페이지가 아닌 API로 연결되는지 확인하세요. [QQ Music 배포 참고 자료](../qq-music-deployment.md)를 확인하세요.
+- QQ Music: 검증된 API를 사용하거나, 내장 Vercel 핸들러를 사용할 경우 `VITE_QQ_API_BASE=/api/qq`로 설정하고 `QQ_SESSION_SECRET`을 Vercel의 서버 비밀로 저장하세요. `/api/qq/...`가 홈페이지가 아닌 API로 연결되는지 확인하세요. [QQ Music 배포 참고 자료](qq-vercel.ko.md)를 확인하세요.
 - AI는 선택 사항입니다. `GEMINI_API_KEY`, `OPENAI_API_KEY`에는 `VITE_`를 붙이지 말고 GitHub나 공개 로그에도 올리지 마세요. 외부 음원 모듈은 검토한 소스에서만 불러오세요. [환경 변수 예시](../../.env.example)를 참고하세요.
 
 ## 배포 확인

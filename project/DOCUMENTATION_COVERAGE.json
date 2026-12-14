@@ -427,6 +427,32 @@
       },
       "missingTranslations": [],
       "brokenReferences": []
+    },
+    {
+      "id": "qq-music-vercel",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "d671207057c5243c6bc60ec173598b0f02820bd2",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/deployment/qq-vercel.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/deployment/qq-vercel.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/deployment/qq-vercel.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/deployment/qq-vercel.ko.md",
+          "status": "reviewed"
+        }
+      },
+      "missingTranslations": [],
+      "brokenReferences": []
     }
   ]
 }
