@@ -41,15 +41,18 @@ function assertIndependentDesktopIdentity(manifest) {
 // Public/native release packaging remains closed. This narrowly scoped qualification
 // builds the actual x64 app only as a disposable CI input and only with publishing disabled.
 const { win32 } = require('node:path');
-const qualificationRef = 'refs/heads/engineering/windows-coexistence';
-const qualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@' + qualificationRef;
+const qualificationRefs = new Set([
+  'refs/heads/engineering/windows-coexistence',
+  'refs/heads/engineering/integration-playback',
+]);
+const qualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@';
 const qualificationDirectoryName = 'folia-player-qualification';
 
 function isIsolatedWindowsQualification(context, env, platform = process.platform, arch = process.arch) {
   if (platform !== 'win32' || arch !== 'x64'
     || env.GITHUB_ACTIONS !== 'true' || env.RUNNER_ENVIRONMENT !== 'github-hosted'
-    || env.GITHUB_REPOSITORY !== 'Chancecmh1019/Folia' || env.GITHUB_REF !== qualificationRef
-    || env.GITHUB_WORKFLOW_REF !== qualificationWorkflow || env.GITHUB_EVENT_NAME !== 'push'
+    || env.GITHUB_REPOSITORY !== 'Chancecmh1019/Folia' || !qualificationRefs.has(env.GITHUB_REF)
+    || env.GITHUB_WORKFLOW_REF !== qualificationWorkflow + env.GITHUB_REF || env.GITHUB_EVENT_NAME !== 'push'
     || env.FOLIA_WINDOWS_QUALIFICATION !== '1' || !env.RUNNER_TEMP || !win32.isAbsolute(env.RUNNER_TEMP)) {
     return false;
   }

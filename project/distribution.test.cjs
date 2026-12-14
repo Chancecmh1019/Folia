@@ -108,6 +108,15 @@ test('only isolated Windows x64 qualification may run the native build hook', ()
     { ...context, ...overrideCtx }, { ...env, ...overrideEnv }, 'win32', 'x64',
   );
   assert.equal(allowed(), true);
+  const integrationRef = 'refs/heads/engineering/integration-playback';
+  const workflowAt = (branchRef) => 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@' + branchRef;
+  assert.equal(allowed({}, { GITHUB_REF: integrationRef, GITHUB_WORKFLOW_REF: workflowAt(integrationRef) }), true);
+  assert.equal(allowed({}, { GITHUB_REF: integrationRef }), false);
+  const mainRef = 'refs/heads/main';
+  assert.equal(allowed({}, { GITHUB_REF: mainRef, GITHUB_WORKFLOW_REF: workflowAt(mainRef) }), false);
+  const unrelatedRef = integrationRef + '-other';
+  assert.equal(allowed({}, { GITHUB_REF: unrelatedRef, GITHUB_WORKFLOW_REF: workflowAt(unrelatedRef) }), false);
+  assert.equal(allowed({}, { GITHUB_REF: integrationRef, GITHUB_WORKFLOW_REF: workflowAt(integrationRef), GITHUB_EVENT_NAME: 'workflow_dispatch' }), false);
   assert.equal(isIsolatedWindowsQualification(context, env, 'linux', 'x64'), false);
   assert.equal(allowed({}, { RUNNER_ENVIRONMENT: 'self-hosted' }), false);
   assert.equal(allowed({}, { GITHUB_EVENT_NAME: 'pull_request' }), false);
