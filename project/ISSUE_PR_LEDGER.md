@@ -14,3 +14,5 @@ Upstream main remained at 72aba91 at review. [PR #1494](https://github.com/chtho
 - **P1/P2 next:** [#1466](https://github.com/chthollyphile/folia-major/issues/1466) Japanese metadata/lyric matching; word-level lyric preference; [#1465](https://github.com/chthollyphile/folia-major/issues/1465) private uploads; verify whether account-specific Mix can be sourced legitimately. These are separate, unverified work items.
 
 - **P2 Mix:** Existing signed-in feed cards opened through the guest-only `mix` path. A synthetic fixture reproduced the mismatch. Issued cards now use the current account route and a session-scoped cache; neither their `RD` prefix nor the account route establishes personalization. Keep Folia Personal FM separate. Real account comparison pending.
+
+- **UP#1499:** The public screenshot shows the external player was paused as a foreign track. A loopback Soloist fixture reproduces this branch when a same-track playing snapshot lacks a position and erases the clock before changing tracks. Retain the valid anchor only for the same playing track; preserve explicit seeks and normal foreign-track handling. The original Windows event order is not verified.

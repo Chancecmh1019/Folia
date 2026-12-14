@@ -94,6 +94,7 @@ const VALID_BUILD = { path: '/opt/soloist', state: 'valid', version: '1.0.0', bu
 const setup = ({
     paired = true, exitAtOnce = null as number | null, executable = '/opt/soloist' as string | null, sealed = true, available = true, build = VALID_BUILD as any,
     pairAfterMs = null as number | null, stderr = null as ((key: string) => string) | null,
+    now = Date.now,
 } = {}) => {
     const data = fs.mkdtempSync(path.join(os.tmpdir(), 'folia-soloist-'));
     folders.push(data);
@@ -108,6 +109,7 @@ const setup = ({
         cacheDirectory: () => path.join(data, 'cache'),
         chooseFile: vi.fn(async () => '/downloads/soloist'),
         spawn: fake.spawn,
+        now,
         readBuild: vi.fn(async (file: string) => ({ ...build, path: file })),
         wait: (ms: number) => new Promise(resolve => { setTimeout(resolve, Math.min(ms, 20)); }),
         log: (line: string) => logs.push(line),
@@ -235,6 +237,31 @@ describe('soloist', () => {
         await settle();
         expect(soloist.status()).toMatchObject({ uri: URI, ended: true, positionMs: 200_000 });
         expect(run.commands.at(-1)).toMatchObject({ command: 'pause' });
+        await soloist.shutdown();
+    });
+
+    it.each([
+        { positionMs: 196_000, snapshotPositionMs: null, naturalEnd: true },
+        { positionMs: 60_000, snapshotPositionMs: null, naturalEnd: false },
+        { positionMs: 196_000, snapshotPositionMs: 0, naturalEnd: false },
+    ])('handles a same-track snapshot at $positionMs with anchor $snapshotPositionMs', async ({ positionMs, snapshotPositionMs, naturalEnd }) => {
+        let timestamp = Date.now();
+        const { soloist, spawned } = setup({ now: () => timestamp });
+        const run = await playing(soloist, spawned, { durationMs: 200_000 });
+        run.send({ type: 'position_sync', position: { position_ms: positionMs, timestamp_ms: timestamp, speed: 1 } });
+        await settle();
+        run.send({
+            type: 'playback_state', status: 'playing', item: { uri: URI, duration_ms: 200_000 },
+            ...(snapshotPositionMs === null ? {} : {
+                position: { position_ms: snapshotPositionMs, timestamp_ms: timestamp, speed: 1 },
+            }),
+        });
+        await settle();
+        timestamp += 4000;
+        run.send({ type: 'track_changed', item: { uri: OTHER, duration_ms: 180_000 } });
+        await settle();
+        expect(soloist.status()).toMatchObject({ uri: naturalEnd ? URI : OTHER, ended: naturalEnd });
+        expect(run.commands.some((command: any) => command.command === 'pause')).toBe(naturalEnd);
         await soloist.shutdown();
     });
 
