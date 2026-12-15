@@ -717,6 +717,37 @@ describe('YouTube Music desktop bridge', () => {
         expect(built().slice(5)).toEqual([['guest', 'id', undefined], ['web', 'id', undefined]]);
     });
 
+    it('applies explicit Korean and Chinese only to catalog sessions and follows Traditional Chinese in auto', async () => {
+        const configure = (client: any) => {
+            client.music.search.mockResolvedValue({ contents: [] });
+            client.getBasicInfo.mockResolvedValue(playable([addressed(251, 160_000)]));
+        };
+        const { bridge, yt, store } = setup({ web: true, language: () => 'zh-TW', configure });
+        const ask = async () => {
+            expect(await bridge.request('search_songs', { query: 'x' })).toMatchObject({ ok: true });
+            expect(await bridge.request('user_playlists', {})).toMatchObject({ ok: true });
+            expect(await bridge.request('audio', { id: VIDEO })).toMatchObject({ ok: true });
+        };
+        await ask();
+        for (const language of ['ko', 'zh-CN', 'zh-TW', 'en']) {
+            expect(await bridge.request('set_metadata_language', { language })).toEqual({ ok: true, data: language });
+            await ask();
+        }
+        const built = yt.create.mock.calls.map(([options]: any[]) => [
+            options.cookie ? 'web' : options.retrieve_player ? 'player' : 'guest', options.lang, options.location,
+        ]);
+        expect(built).toEqual([
+            ['guest', 'zh-TW', undefined], ['web', 'zh-TW', undefined], ['player', undefined, undefined],
+            ...['ko', 'zh-CN', 'zh-TW', 'en'].flatMap(language => [
+                ['guest', language, undefined], ['web', language, undefined],
+            ]),
+        ]);
+        expect((await bridge.request('set_metadata_language', { language: 'constructor' })).ok).toBe(false);
+        const restarted = setup({ store, language: () => 'ja', configure });
+        expect(await restarted.bridge.request('search_songs', { query: 'x' })).toMatchObject({ ok: true });
+        expect(restarted.yt.create.mock.calls[0][0]).toMatchObject({ lang: 'en' });
+    });
+
     it('rebuilds a session that has aged past its player script', async () => {
         const { bridge, yt, advance } = setup({ configure: client => { client.music.search.mockResolvedValue({ contents: [] }); } });
         await bridge.request('search_songs', { query: 'x' });

@@ -54,7 +54,9 @@ beforeEach(() => {
 describe('YouTube Music normalization', () => {
     it('shows provider-localized names from the real mod setting without changing a recording identity or app language', async () => {
         const section = settingsSectionsRegistry.get('ytm:metadata')!.def;
-        expect(section.settings).toMatchObject([{ key: 'language', defaultValue: 'auto' }]);
+        expect(section.settings).toMatchObject([{ key: 'language', defaultValue: 'auto', options: [
+            { value: 'auto' }, { value: 'ja' }, { value: 'ko' }, { value: 'zh-TW' }, { value: 'zh-CN' }, { value: 'en' },
+        ] }]);
         let preferred = 'auto';
         const appLanguage = i18n.language;
         request.mockImplementation((operation, params) => {
@@ -62,9 +64,13 @@ describe('YouTube Music normalization', () => {
                 preferred = String(params.language);
                 return preferred;
             }
+            if (operation === 'album') return {
+                collection: { id: 'MPREb_x', type: 'album', coverUrl: '', name: preferred },
+                items: [],
+            };
             return { items: [
-                wireSong('m9SMT5ipbxk', { name: preferred === 'ja' ? 'アイドル' : 'Idol' }),
-                wireSong('cover000001', { name: preferred === 'ja' ? 'アイドル（カバー）' : 'Idol (Cover)' }),
+                wireSong('m9SMT5ipbxk', { name: preferred === 'ja' ? 'アイドル' : preferred === 'ko' ? '아이돌' : 'Idol' }),
+                wireSong('cover000001', { name: preferred === 'ja' ? 'アイドル（カバー）' : preferred === 'ko' ? '아이돌 (커버)' : 'Idol (Cover)' }),
             ] };
         });
         const search = () => ytmProvider.search!.searchSongs('idol', 30, 0);
@@ -76,6 +82,13 @@ describe('YouTube Music normalization', () => {
             expect(japanese.items.map(song => song.name)).toEqual(['アイドル', 'アイドル（カバー）']);
             expect(japanese.items.map(getPlaybackSongKey)).toEqual(english.items.map(getPlaybackSongKey));
             expect(getPlaybackSongKey(japanese.items[0])).not.toEqual(getPlaybackSongKey(japanese.items[1]));
+            section.access.set({ language: 'ko' });
+            expect((await search()).items.map(song => song.name)).toEqual(['아이돌', '아이돌 (커버)']);
+            const album = () => ytmProvider.catalog!.getAlbumDetail!('MPREb_x');
+            expect((await album())?.name).toBe('ko');
+            section.access.set({ language: 'zh-TW' });
+            expect((await album())?.name).toBe('zh-TW');
+            expect((await search()).items.map(song => song.name)).toEqual(['Idol', 'Idol (Cover)']);
             expect(i18n.language).toBe(appLanguage);
         } finally {
             section.access.reset();

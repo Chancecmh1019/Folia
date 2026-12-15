@@ -117,7 +117,10 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
     };
     // Keep cached pages only for the effective provider language. In automatic
     // mode the host's localized marker changes with the interface language.
-    const currentPageLanguage = () => env.metadataLanguage?.() === 'ja' ? 'preferred:ja' : env.translate('pageLanguage');
+    const currentPageLanguage = () => {
+        const selected = env.metadataLanguage?.() ?? 'auto';
+        return selected === 'auto' ? env.translate('pageLanguage') : `preferred:${selected}`;
+    };
     let pageLanguage = currentPageLanguage();
     const checkLanguage = (): void => {
         const now = currentPageLanguage();

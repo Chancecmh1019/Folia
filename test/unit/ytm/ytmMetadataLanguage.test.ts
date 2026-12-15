@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { FoliumSettingAccess, FoliumSourceError } from '@folia/folium';
-import { connectYtmMetadataLanguage } from '../../../sources/ytm/client/ytmMetadataLanguage';
+import { connectYtmMetadataLanguage, metadataLanguageOf } from '../../../sources/ytm/client/ytmMetadataLanguage';
 import { connectYtmTransport, requestYtm, type YtmTransportEnv } from '../../../sources/ytm/client/ytmTransport';
 
 function fixture(initial = 'auto') {
@@ -25,6 +25,12 @@ function fixture(initial = 'auto') {
 }
 
 describe('YouTube Music metadata preference', () => {
+    it('falls back to the app language for an invalid saved setting', () => {
+        for (const value of [null, '', '__proto__', 'constructor', 'jp', 'xx']) {
+            expect(metadataLanguageOf(value)).toBe('auto');
+        }
+    });
+
     it('serializes changes and restores the last selection without blocking playback', async () => {
         const { settings, apply, locale, call } = fixture();
         let release!: () => void;
@@ -52,11 +58,11 @@ describe('YouTube Music metadata preference', () => {
         await expect(requestYtm('song_detail', { id: 'testId00001' })).resolves.toBe('accepted');
     });
 
-    it('reapplies saved Japanese on activation while leaving authentication unchanged', async () => {
-        const { apply, call } = fixture('ja');
+    it.each(['ja', 'ko', 'zh-TW', 'zh-CN', 'en'])('reapplies saved %s on activation while leaving authentication unchanged', async language => {
+        const { apply, call } = fixture(language);
         await expect(requestYtm('login_status')).resolves.toBe('accepted');
         await expect(requestYtm('search_songs', { query: 'x' })).resolves.toBe('accepted');
-        expect(apply.mock.calls).toEqual([['ja']]);
+        expect(apply.mock.calls).toEqual([[language]]);
         expect(call.mock.calls.map(args => args[1])).toEqual(['login_status', 'search_songs']);
     });
 });

@@ -43,3 +43,8 @@ Opening a Personal FM scene no longer changes the current stream while the new s
 A desktop window rebuild now carries the playing station and its accepted scene. If the new catalog no longer offers that scene, the mode falls back to default. A delayed Stage handoff cannot replace a song selected in the new window. 213 simulated playback and Electron handoff checks plus type checking passed; no native installer or live source was tested.
 
 The first integrated candidate combines verified playback, lyric import, and library-wall changes with the desktop handoff stack. Candidate Web artifacts are built and verified from a pinned revision. This is not a published release or a native installer.
+
+
+## Desktop release candidate: YouTube Music catalog language
+
+In desktop settings, choose Auto (follow app language), Japanese, Korean, Traditional Chinese, Simplified Chinese, or English. The choice persists and refreshes catalog pages without changing the app language, account, or audio transport. Localized names depend on what YouTube Music returns. This does not change lyric matching and is not included in Web Preview 2.
