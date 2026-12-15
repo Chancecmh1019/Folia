@@ -12,6 +12,16 @@ const manifest = require('../../package.json');
 const realProject = path.resolve(__dirname, '../..');
 const receipt = 'folia-windows-player-result.json';
 const sentry = 'qualification-sentinel.txt';
+const priorVersion = '0.0.0';
+const priorSentry = 'upgrade-profile-sentinel.txt';
+const priorText = 'Synthetic pre-upgrade independent profile';
+
+function assertPriorData(profile) {
+  assert.equal(fs.readFileSync(path.join(profile, priorSentry), 'utf8'), priorText, 'Independent upgrade lost user data');
+  assert.equal(fs.readFileSync(path.join(profile, 'chromium-session', priorSentry), 'utf8'), priorText,
+    'Independent upgrade lost session data');
+}
+
 
 function printStartupErrorSummary(program, profile) {
   for (const directory of [path.join(path.dirname(program), 'logs'), path.join(profile, 'logs')]) {
@@ -50,6 +60,8 @@ async function qualifyPlayer() {
   assert(!fs.existsSync(output), 'Expected clean player build output directory');
 
   const baselineInstaller = await buildFixture(root, baseline);
+  assert(require('semver').gt(manifest.version, priorVersion), 'Candidate must be newer than the synthetic starting version');
+  const priorInstaller = await buildFixture(root, { ...independent, label: 'independent-prior' }, priorVersion);
   const { build, Platform, Arch } = require('electron-builder');
   const files = await build({
     projectDir: realProject,
@@ -70,8 +82,25 @@ async function qualifyPlayer() {
   const older = launch(baseline, baselineInstalled.program, path.join(root, 'baseline.json'));
   try {
     await older.ready();
+    runInstaller(priorInstaller, ['/S', '/currentuser']);
+    const prior = validateInstalled(independent, priorVersion);
+    const priorProcess = launch(independent, prior.program, path.join(root, 'independent-prior.json'));
+    const priorProfile = expectedProfile(independent);
+    try {
+      await priorProcess.ready();
+      fs.writeFileSync(path.join(priorProfile, priorSentry), priorText, { flag: 'wx' });
+      fs.writeFileSync(path.join(priorProfile, 'chromium-session', priorSentry), priorText, { flag: 'wx' });
+    } finally {
+      await priorProcess.stop();
+    }
     runInstaller(installer, ['/S', '/currentuser']);
     const installed = validateInstalled(independent, manifest.version);
+    assert.equal(installed.program, prior.program, 'Upgrade changed the executable location');
+    assert.equal(installed.shortcut, prior.shortcut, 'Upgrade changed the shortcut location');
+    assertPriorData(priorProfile);
+    assert.equal(older.child.exitCode, null, 'Upgrade interrupted the upstream surrogate');
+    assert.equal(readMarker(baseline), baseline.appId);
+    console.log('PASS upgraded synthetic prior independent NSIS fixture into the real local-only player without losing app or session data');
     const { extractFile } = require('@electron/asar');
     const { createDesktopIdentity } = require('../../electron/desktopIdentity.cjs');
     const { createDistributionConfig } = require('../../electron/distribution.cjs');
@@ -113,6 +142,7 @@ async function qualifyPlayer() {
       assert.equal(older.child.exitCode, null, 'The baseline fixture stopped during the real launch');
       console.log('PASS installed real Folia rendered offline browser shell and used isolated app/session profiles');
       await exerciseOfflinePlayback(renderer, manifest.version);
+      assertPriorData(profile);
       console.log('PASS installed player imported synthetic WAV/LRC, played, sought, updated the active lyric and paused');
 
     } finally {
@@ -123,6 +153,7 @@ async function qualifyPlayer() {
       && views.every(view => [false, true].every(type => !readRegistry('HKCU', independent.appId, view, type))),
       'Packaged player uninstall did not finish');
     assert.equal(fs.readFileSync(path.join(expectedProfile(independent), sentry), 'utf8'), 'actual packaged-player data');
+    assertPriorData(priorProfile);
     assert.equal(older.child.exitCode, null);
     assert.equal(readMarker(baseline), baseline.appId);
     assert(fs.existsSync(baselineInstalled.program) && fs.existsSync(baselineInstalled.shortcut)
@@ -135,6 +166,7 @@ async function qualifyPlayer() {
     runId: process.env.GITHUB_RUN_ID,
     sha: process.env.GITHUB_SHA,
     installedActualPlayer: true,
+    upgradedFromSyntheticIndependent: true,
     offlinePlaybackPassed: true,
     passed: true,
   }), { flag: 'wx' });

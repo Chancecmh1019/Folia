@@ -17,7 +17,7 @@ function getFixtureIdentities() {
   ];
 }
 
-function configureFixture(root, identity) {
+function configureFixture(root, identity, version) {
   const fixture = path.join(root, identity.label);
   fs.mkdirSync(fixture);
   // This is an isolated synthetic app, not Folia with its product packaging gate disabled.
@@ -28,7 +28,7 @@ function configureFixture(root, identity) {
   fs.writeFileSync(path.join(fixture, 'package.json'), JSON.stringify({
     name: identity.name,
     productName: identity.productName,
-    version: fixtureVersion,
+    version,
     description: 'Local Windows installer acceptance fixture. Not for distribution.',
     private: true,
     main: 'main.cjs',
@@ -38,8 +38,8 @@ function configureFixture(root, identity) {
   return fixture;
 }
 
-async function buildFixture(root, identity) {
-  const fixture = configureFixture(root, identity);
+async function buildFixture(root, identity, version = fixtureVersion) {
+  const fixture = configureFixture(root, identity, version);
   const { build, Platform, Arch } = require('electron-builder');
   const isolated = identity.independent;
   const nsis = isolated ? product.build.nsis : {};
