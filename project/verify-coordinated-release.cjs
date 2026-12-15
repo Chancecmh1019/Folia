@@ -9,6 +9,13 @@ const { createReadStream, lstatSync, readFileSync } = require('node:fs');
 const path = require('node:path');
 
 const REQUIRED_TARGETS = Object.freeze(['web', 'windows', 'macos', 'linux', 'android']);
+const DELIVERY = Object.freeze({
+  web: { method: "served-production-build", suffix: /\.tar\.gz$/ },
+  windows: { method: "windows-installer-ui", suffix: /\.exe$/ },
+  macos: { method: "downloaded-dmg-first-launch", suffix: /\.dmg$/ },
+  linux: { method: "system-package-installer", suffix: /\.(?:deb|rpm)$/ },
+  android: { method: "android-package-installer-ui", suffix: /\.apk$/ },
+});
 const SHA = /^[a-f0-9]{40}$/;
 const SHA256 = /^[a-f0-9]{64}$/;
 const PUBLIC_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -30,12 +37,22 @@ function checkManifest(plan, { source, version }) {
     assert.equal(item.publicDistribution, 'verified', target + ': public delivery not verified');
     assert(RUN.test(item.evidence), target + ': GitHub Actions evidence link required');
     assert(Array.isArray(item.files) && item.files.length > 0, target + ': no verified file receipts');
-    for (const { name, sha256 } of item.files) {
+    for (const { name, sha256, directInstall } of item.files) {
       assert(typeof name === 'string' && /^[A-Za-z0-9_.-]+$/.test(name) && name.startsWith(`Folia-${version}-${target}`)
         && ['-', '.'].includes(name[`Folia-${version}-${target}`.length])
         && !/(?:^|[-.])(?:debug|unsigned|simulator)(?:[-.]|$)/i.test(name)
         && !/\.(?:ipa|xcarchive)(?:\.|$)/i.test(name), target + ': invalid public file name');
       assert(SHA256.test(sha256), target + ': invalid checksum for ' + name);
+      const { method, suffix } = DELIVERY[target];
+      assert(suffix.test(name), target + ": unexpected format for direct delivery");
+      // Validate the receipt contract, not the truth of its remote assertions.
+      // Release reviewers still read the underlying run and verify exact assets.
+      assert(directInstall?.method === method && directInstall.result === "passed"
+        && directInstall.sha256 === sha256 && RUN.test(directInstall.evidence)
+        && typeof directInstall.environment === "string" && directInstall.environment.trim(),
+      target + ": exact downloadable artifact needs a passing native installer or served-build receipt");
+      assert(directInstall.userBuildTools === false && directInstall.systemProtectionDisabled === false,
+        target + ": delivery cannot require development tools or weakened system protections");
       assert(!files.has(name), target + ': duplicate file ' + name);
       files.add(name);
     }

@@ -29,3 +29,7 @@ Remote main: `13b87711fac774bbcab551f230907d55714cce62`. Counts are commit ances
 ## Release evidence
 
 Web: build, four Chromium viewports, targeted integration and locale regression checks, commit manifest and SHA-256. Locale checks are not a claim of human review or complete native localization. Native Windows: keep the previously qualified exact local-only scope and installer coexistence gates; no candidate installer without a fresh valid run and the required real-original/upgrade checks. macOS: missing native compatibility/install/signed validation and live session evidence. Linux: native package acceptance not complete. Android: emulator playback has passed for an internal APK; signed distribution remains unverified.
+
+### Downloadable installation receipts
+
+Record a `directInstall` receipt for each public file, with the exact SHA-256, an Actions evidence link, a tested environment, the expected install method and result. Publish only artifacts that users can install with ordinary platform tools. An emulator or hosted clean machine is acceptable when it exercises the same end-user path. Android requires the stock installer UI on the final signed APK; an AAB or a temporary signature is not public evidence. macOS requires first launch from a downloaded image under normal platform protections; a mounted DMG in CI does not by itself qualify. Windows and Linux require their regular installer flows, and the Web package must serve as built. Do not require user build tools or turning off system protection.
