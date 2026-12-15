@@ -2646,6 +2646,7 @@ export default {
     "openCommandPaletteQueue": "Mở hàng đợi trong bảng lệnh",
     "browserFullscreen": "Toàn màn hình",
     "madeBy": "Dự án:",
+    "upstreamProject": "Dự án gốc:",
     "joinCommunity": "Tham gia cộng đồng",
     "communityDiscord": "Máy chủ Discord",
     "communityDiscordHint": "Mở liên kết mời",
@@ -6672,7 +6673,7 @@ export default {
     "copyPrompt": "Sao chép prompt",
     "copyPromptTitle": "1. Sao chép prompt AI",
     "importJsonTitle": "2. Dán kết quả JSON",
-    "prompt": "Tôi đang dùng trình phát nhạc folia-major trên GitHub và gặp sự cố cần hỗ trợ.\n\nHướng dẫn Folia: {{guideUrl}}\nKho mã nguồn Folia: {{repoUrl}}\n\nHãy dùng các tài liệu này làm ngữ cảnh, sau đó giúp tôi hiểu và giải quyết vấn đề được mô tả tiếp theo. Nếu thiếu thông tin, hãy hỏi tôi cần cung cấp thêm gì trước khi đưa ra phỏng đoán không chắc chắn."
+    "prompt": "Tôi đang dùng trình phát nhạc Folia phiên bản độc lập trên GitHub và gặp sự cố cần hỗ trợ.\n\nHướng dẫn Folia: {{guideUrl}}\nKho mã nguồn Folia: {{repoUrl}}\n\nHãy dùng các tài liệu này làm ngữ cảnh, sau đó giúp tôi hiểu và giải quyết vấn đề được mô tả tiếp theo. Nếu thiếu thông tin, hãy hỏi tôi cần cung cấp thêm gì trước khi đưa ra phỏng đoán không chắc chắn."
   },
   "ponder": {
     "openPage": "Khám phá trang này",

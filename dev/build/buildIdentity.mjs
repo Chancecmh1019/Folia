@@ -45,6 +45,21 @@ export function resolveBuildRepo(env, readOriginUrl) {
   return 'unknown';
 }
 
+// Archive-based deployments have no .git directory. A validated source SHA can be supplied
+// by the deployment job; prefer the commit reported by an actual Git-connected build.
+export function resolveSourceCommit(env, readGitCommit) {
+  for (const key of ['VERCEL_GIT_COMMIT_SHA', 'FOLIA_SOURCE_COMMIT']) {
+    const value = String(env[key] ?? '').trim();
+    if (/^[a-f0-9]{40}$/i.test(value) && !/^0+$/.test(value)) return value.slice(0, 7).toLowerCase();
+  }
+  try {
+    const value = normalizeBuildCommit(readGitCommit());
+    return value === 'dev' || /^0+$/.test(value) ? '' : value.slice(0, 7);
+  } catch {
+    return '';
+  }
+}
+
 // UA 里的 commit 只接受十六进制短哈希；拿不到时 vite.config 的兜底值含空格逗号，不能直接放进 UA
 export function normalizeBuildCommit(commitHash) {
   const value = String(commitHash ?? '').trim();
