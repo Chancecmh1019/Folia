@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { _electron } = require('@playwright/test');
+const { statFile } = require('@electron/asar');
 const { exerciseOfflinePlayback } = require('../windows-fixtures/offline-playback.cjs');
 const { version } = require('../../package.json');
 
@@ -14,6 +15,11 @@ async function main() {
   const executable = fs.realpathSync(process.argv[2]);
   const temp = fs.realpathSync(process.env.RUNNER_TEMP);
   assert(executable.startsWith(temp + path.sep) && executable.includes('.app/Contents/MacOS/'));
+  const bundle = executable.split('/Contents/MacOS/')[0];
+  const archive = path.join(bundle, 'Contents', 'Resources', 'app.asar');
+  for (const name of ['dist/index.html', 'electron/preload.cjs', 'electron/main.cjs']) {
+    assert(statFile(archive, name).size > 0, `missing packaged entry: ${name}`);
+  }
   const profile = path.join(fs.realpathSync(process.env.HOME), 'Library', 'Application Support', 'chancecmh1019-folia');
   assert(!fs.existsSync(profile), 'Refusing to use an existing Folia profile');
   const instance = await _electron.launch({
@@ -25,11 +31,43 @@ async function main() {
   });
   try {
     const page = await instance.firstWindow({ timeout: 60_000 });
-    await page.context().setOffline(true);
-    await page.waitForFunction(() => location.protocol === 'file'
-      && window.electron?.platform === 'darwin'
-      && (document.getElementById('root')?.childElementCount ?? 0) > 0,
-    undefined, { timeout: 60_000 });
+    const signals = new Set();
+    const known = /ERR_[A-Z_]+|ReferenceError|TypeError|SyntaxError|Unable to load preload script|Cannot find module/g;
+    const record = (input) => {
+      for (const match of String(input).match(known) ?? []) {
+        if (signals.size < 18) signals.add(match);
+      }
+    };
+    page.on('pageerror', error => { record(error.name); record(error.message); });
+    page.on('console', message => { if (message.type() === 'error') record(message.text()); });
+    page.on('requestfailed', request => record(request.failure()?.errorText));
+    try {
+      // Let the already DNS-isolated file document commit before disabling the
+      // renderer network; all playback assertions still run with offline mode.
+      await page.waitForURL(url => url.protocol === 'file:' && url.pathname.endsWith('/dist/index.html'),
+        { waitUntil: 'domcontentloaded', timeout: 30_000 });
+      await page.context().setOffline(true);
+      await page.waitForFunction(() => location.protocol === 'file'
+        && window.electron?.platform === 'darwin'
+        && (document.getElementById('root')?.childElementCount ?? 0) > 0,
+      undefined, { timeout: 60_000 });
+    } catch (error) {
+      const state = await page.evaluate(() => ({
+        protocol: ['about:', 'file:', 'chrome-error:'].includes(location.protocol) ? location.protocol : 'other',
+        expectedEntry: location.pathname.endsWith('/dist/index.html'),
+        ready: document.readyState,
+        preloadDarwin: window.electron?.platform === 'darwin',
+        splash: Boolean(document.getElementById('app-splash')),
+        rootChildren: document.getElementById('root')?.childElementCount ?? null,
+      })).catch(() => null);
+      const packagedState = await instance.evaluate(({ app, BrowserWindow }) => ({
+        packaged: app.isPackaged,
+        ready: app.isReady(),
+        windows: BrowserWindow.getAllWindows().length,
+      })).catch(() => null);
+      console.error('Packaged macOS startup evidence:', JSON.stringify({ state, packagedState, signals: [...signals] }));
+      throw error;
+    }
     const actual = await instance.evaluate(({ app }) => ({
       packaged: app.isPackaged,
       arch: process.arch,
