@@ -11,23 +11,22 @@ final class LocalAudioPickerTests: XCTestCase {
         XCTAssertTrue(picker.waitForExistence(timeout: 15))
         picker.tap()
 
-        // The document browser can initially open Recents or a previously selected location.
-        let fixtureName = NSPredicate(format: "label == %@ OR label == %@", "FoliaSmoke", "FoliaSmoke.wav")
-        let file = app.staticTexts.containing(fixtureName).firstMatch
+        // Files exposes the selectable document as a cell. Browse may restore
+        // the app folder directly, so don't assume it opens the Locations list.
+        let file = app.cells["FoliaSmoke, wav"].firstMatch
         if !file.waitForExistence(timeout: 3) {
-            let location = app.staticTexts["On My iPhone"].firstMatch
-            if !location.exists {
-                let browse = app.buttons["Browse"].firstMatch
-                XCTAssertTrue(browse.waitForExistence(timeout: 8))
-                browse.tap()
+            let browse = app.buttons["Browse"].firstMatch
+            XCTAssertTrue(browse.waitForExistence(timeout: 8))
+            browse.tap()
+            if !file.waitForExistence(timeout: 5) {
+                let location = app.cells["On My iPhone"].firstMatch
+                if location.exists { location.tap() }
+                let folder = app.cells.containing(.staticText, identifier: "Folia").firstMatch
+                XCTAssertTrue(folder.waitForExistence(timeout: 8), "Files did not show the Folia fixture folder")
+                folder.tap()
             }
-            XCTAssertTrue(location.waitForExistence(timeout: 8))
-            location.tap()
-            let folder = app.staticTexts["Folia"].firstMatch
-            XCTAssertTrue(folder.waitForExistence(timeout: 8))
-            folder.tap()
         }
-        XCTAssertTrue(file.waitForExistence(timeout: 8))
+        XCTAssertTrue(file.waitForExistence(timeout: 8), "Files did not expose the generated WAV")
         file.tap()
 
         let track = app.staticTexts["track-name"]
