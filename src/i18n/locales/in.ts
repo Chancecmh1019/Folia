@@ -938,6 +938,8 @@ export default {
     "stageWaiting": "Menunggu input Stage eksternal",
     "stageActionUnavailable": "Aksi ini tidak tersedia di mode Stage",
     "noPlayableSongs": "Tidak ada lagu yang bisa diputar di daftar ini",
+    "openYtmUpload": "Buka di YouTube Music",
+    "openYtmUploadFailed": "YouTube Music tidak dapat dibuka.",
     "songUnavailableTag": "Tidak Tersedia",
     "songSourceMissingTag": "Sumber tidak aktif",
     "songSourceNotEnabled": "Sumber lagu ini tidak aktif. Lagu bisa diputar lagi setelah sumbernya diaktifkan.",

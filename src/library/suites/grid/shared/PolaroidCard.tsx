@@ -1,3 +1,5 @@
+import { YtmUploadPageAction } from '../../../../components/shared/YtmUploadPageAction';
+import { isYtmPrivateUpload } from '../../../../services/onlineMusic/ytmUploadPage';
 import React, { useMemo } from 'react';
 import { Pencil } from 'lucide-react';
 import type { TFunction } from 'i18next';
@@ -39,6 +41,7 @@ export interface PolaroidCardProps {
     onSelect: () => void;
     onCenter: () => void;
     onAddQueue?: () => void;
+    ytmUploadPageUrl?: string | null;
     /** 收进速记簿；悬浮按钮（指针在卡片上才出现）。 */
     onCollect?: () => void;
     /** 收藏到歌单（应用的歌单选择器，含「我喜欢」）；悬浮按钮。 */
@@ -82,6 +85,7 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
         onSelect,
         onCenter,
         onAddQueue,
+        ytmUploadPageUrl,
         onCollect,
         onSaveToPlaylist,
         mode,
@@ -169,7 +173,7 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                 e.stopPropagation();
                 return;
             }
-            if (openWhenFocusedOnCardClick && isFocused) {
+            if (!isYtmPrivateUpload(item.rawTrack) && openWhenFocusedOnCardClick && isFocused) {
                 onSelect();
                 return;
             }
@@ -276,15 +280,19 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                                     </>
                                 )}
                             </div>
-                            <PolaroidCardActions
-                                mode={mode}
-                                isEditMode={isEditMode}
-                                isUnavailable={isUnavailable}
-                                onSelect={onSelect}
-                                onAddQueue={onAddQueue}
-                                playbackMark={playbackMark}
-                                t={t}
-                            />
+                            {ytmUploadPageUrl && !isEditMode ? (
+                                <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />
+                            ) : (
+                                <PolaroidCardActions
+                                    mode={mode}
+                                    isEditMode={isEditMode}
+                                    isUnavailable={isUnavailable}
+                                    onSelect={onSelect}
+                                    onAddQueue={onAddQueue}
+                                    playbackMark={playbackMark}
+                                    t={t}
+                                />
+                            )}
                         </div>
                     </div>
                 </div>
@@ -367,15 +375,19 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                         </div>
 
                         {/* Right: Buttons in bottom right corner */}
-                        <PolaroidCardActions
-                            mode={mode}
-                            isEditMode={isEditMode}
-                            isUnavailable={isUnavailable}
-                            onSelect={onSelect}
-                            onAddQueue={onAddQueue}
-                            playbackMark={playbackMark}
-                            t={t}
-                        />
+                        {ytmUploadPageUrl && !isEditMode ? (
+                            <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />
+                        ) : (
+                            <PolaroidCardActions
+                                mode={mode}
+                                isEditMode={isEditMode}
+                                isUnavailable={isUnavailable}
+                                onSelect={onSelect}
+                                onAddQueue={onAddQueue}
+                                playbackMark={playbackMark}
+                                t={t}
+                            />
+                        )}
                     </div>
                 </div>
             </div>
@@ -391,6 +403,7 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
             prev.isDaylight === next.isDaylight &&
             prev.theme === next.theme &&
             prev.mode === next.mode &&
+            prev.ytmUploadPageUrl === next.ytmUploadPageUrl &&
             prev.cardWidth === next.cardWidth &&
             prev.cardHeight === next.cardHeight &&
             prev.isEditMode === next.isEditMode &&

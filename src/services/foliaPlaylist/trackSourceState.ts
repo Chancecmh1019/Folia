@@ -1,3 +1,4 @@
+import { isYtmPrivateUpload } from '../onlineMusic/ytmUploadPage';
 import type { TFunction } from 'i18next';
 import type { SongResult, UnifiedSong } from '../../types';
 import { getNavidromeConfig } from '../navidromeService';
@@ -32,7 +33,7 @@ export const isTrackSourceUnavailable = (track: SongResult): boolean => (
 
 /** 一行歌现在播不了：这首歌本身下架了（平台说的），或者它的来源不在。 */
 export const isTrackShownUnplayable = (track: SongResult): boolean => (
-    isSongUnavailable(track) || isTrackSourceUnavailable(track)
+    isYtmPrivateUpload(track) || isSongUnavailable(track) || isTrackSourceUnavailable(track)
 );
 
 const SOURCE_REASON_KEYS: Record<Exclude<FoliaEntryAvailability['state'], 'available'>, string> = {
@@ -46,6 +47,7 @@ const SOURCE_REASON_KEYS: Record<Exclude<FoliaEntryAvailability['state'], 'avail
 export const getTrackUnplayableLabel = (track: SongResult, t: TFunction, unavailableFallback: string): string => {
     const availability = resolveTrackSourceAvailability(track);
     if (availability.state !== 'available') return t(SOURCE_REASON_KEYS[availability.state]);
+    if (isYtmPrivateUpload(track)) return t('status.openYtmUpload');
     return isSongUnavailable(track) ? getSongUnavailableLabel(track, unavailableFallback) : '';
 };
 

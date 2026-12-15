@@ -938,6 +938,8 @@ export default {
     "stageWaiting": "等待连接",
     "stageActionUnavailable": "Stage 模式下不支持这个操作",
     "noPlayableSongs": "列表中没有可播放的歌曲",
+    "openYtmUpload": "在 YouTube Music 打开",
+    "openYtmUploadFailed": "无法打开 YouTube Music。",
     "songUnavailableTag": "已下架",
     "songSourceMissingTag": "音源未启用",
     "songSourceNotEnabled": "这首歌的音源没有启用，启用后才能播放",
