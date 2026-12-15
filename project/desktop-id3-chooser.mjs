@@ -2,10 +2,9 @@
 // and real native file selection; never pass a renderer-supplied path to production IPC.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { _electron } from 'playwright';
 
@@ -14,7 +13,8 @@ if (process.platform !== 'linux' || !process.env.DISPLAY || process.env.GITHUB_A
 }
 
 const dir = await mkdtemp(join(tmpdir(), 'folia-id3-native-'));
-const file = join(dir, 'chosen.mp3');
+const fixtureHome = join(dir, 'fixtures');
+const file = join(fixtureHome, 'chosen.mp3');
 const exec = (name, args) => execFileSync(name, args, { encoding: 'utf8', timeout: 15_000 });
 const native = (...args) => execFileSync('xdotool', args, { encoding: 'utf8', timeout: 1500 });
 async function phase(label, ms, operation) {
@@ -33,8 +33,8 @@ let window;
 async function start() {
     app = await phase('launch real Electron', 50_000, () => _electron.launch({
         args: ['.', '--disable-gpu', `--user-data-dir=${join(dir, 'profile')}`],
-        env: { ...process.env, HOME: dir, XDG_CONFIG_HOME: join(dir, 'config'), XDG_CACHE_HOME: join(dir, 'cache'),
-            ELECTRON_DEV: 'false', GTK_USE_PORTAL: '0', NO_AT_BRIDGE: '0', LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' },
+        env: { ...process.env, HOME: fixtureHome, XDG_CONFIG_HOME: join(dir, 'config'), XDG_CACHE_HOME: join(dir, 'cache'),
+            ELECTRON_DEV: 'false', GTK_USE_PORTAL: '0', LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' },
         timeout: 35_000,
     }));
     window = await phase('open Folia application window', 35_000, () => app.firstWindow({ timeout: 30_000 }));
@@ -58,13 +58,31 @@ async function completeChooser(fileName, { cancel = false, ignoreWindows } = {})
             console.log('[desktop-id3] focused the Open dialog');
             if (cancel) { native('key', '--clearmodifiers', 'Escape'); return focus; }
             native('windowactivate', '--sync', focus);
+            const expected = fileName.endsWith('.bak') ? '.bak' : '.mp3';
+            const visibleFixture = (await readdir(fixtureHome)).filter(name => name.endsWith(expected));
+            assert.deepEqual(visibleFixture, [fileName.split('/').at(-1)], 'The selected dialog has exactly one permitted fixture');
+            const geometry = Object.fromEntries(native('getwindowgeometry', '--shell', focus).trim().split('\n')
+                .map(line => line.split('=')));
+            const x = Number(geometry.X), y = Number(geometry.Y), width = Number(geometry.WIDTH), height = Number(geometry.HEIGHT);
+            console.log(`[desktop-id3] isolated Open dialog geometry ${x}/${y} ${width}x${height}`);
             try {
-                const output = exec('/usr/bin/python3', ['project/desktop-id3-gtk-select.py', fileName]);
-                console.log(output.trim());
+                // The captured 1280×800 GTK chooser opens Home with directory rows before audio.
+                // In a home containing only this format's fixture, the file list's first row
+                // is the intended fixture. Require matching window bounds before clicking.
+                if (x < 0 || x > 350 || y < 0 || y > 35 || width < 900 || height < 730) {
+                    throw new Error('The native dialog did not match the captured isolated 1280×800 layout');
+                }
+                native('mousemove', '320', '103', 'click', '--repeat', '2', '--delay', '115', '1');
+                for (let sample = 0; sample < 30; sample += 1) {
+                    await sleep(150);
+                    try {
+                        if (native('getwindowfocus').trim() !== focus ||
+                            !/^Open(?: File)?$/i.test(native('getwindowname', focus).trim())) return focus;
+                    } catch { return focus; }
+                }
+                throw new Error('The actual native fixture row did not close the Open dialog');
             } catch (error) {
-                if (error.stdout) console.log(error.stdout.trim());
                 try {
-                    // Only the isolated CI display, running with a throwaway profile and generated fixture.
                     const image = execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'x11grab', '-video_size', '1280x800',
                         '-i', process.env.DISPLAY, '-frames:v', '1', '-vf', 'scale=640:-1', '-q:v', '8', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-'],
                         { timeout: 8000, maxBuffer: 180_000 });
@@ -72,14 +90,6 @@ async function completeChooser(fileName, { cancel = false, ignoreWindows } = {})
                 } catch { console.log('[desktop-id3] isolated chooser screenshot unavailable'); }
                 throw error;
             }
-            for (let sample = 0; sample < 30; sample += 1) {
-                await sleep(150);
-                try {
-                    if (native('getwindowfocus').trim() !== focus ||
-                        !/^Open(?: File)?$/i.test(native('getwindowname', focus).trim())) return focus;
-                } catch { return focus; }
-            }
-            throw new Error('The GTK chooser stayed open after its accessibility Open action');
         }
     }
     throw new Error(`The isolated GTK Open dialog did not become active; focused titles: ${[...observed].join(', ').slice(0, 300) || '(none)'}`);
@@ -106,11 +116,7 @@ async function stop() {
 }
 
 try {
-    for (const gtk of ['gtk-3.0', 'gtk-4.0']) {
-        const config = join(dir, 'config', gtk);
-        await mkdir(config, { recursive: true });
-        await writeFile(join(config, 'bookmarks'), `${pathToFileURL(dir)} Folia ID3 fixture\n`);
-    }
+    await mkdir(fixtureHome);
     exec('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=523:sample_rate=44100', '-t', '3',
         '-c:a', 'libmp3lame', '-id3v2_version', '3', '-metadata', 'title=Disk A', '-metadata', 'track=3/12', file]);
     const original = await readFile(file);
@@ -120,13 +126,13 @@ try {
     assert.deepEqual(await readFile(file), original);
     const preview = await nativePreview('choose fixture and read disk preview', () => window.electron.previewId3Writeback({ title: '曲名 B・제목' }), [{ name: file }]);
     assert.equal(preview.displayName, 'chosen.mp3');
-    assert.equal(preview.displayFolder, dir);
+    assert.equal(preview.displayFolder, fixtureHome);
     assert.deepEqual(preview.changes, [{ field: 'title', before: 'Disk A', after: '曲名 B・제목' }]);
     assert.deepEqual(await readFile(file), original);
     const applied = await phase('confirm the write and wait for the backup', 12_000, () => window.evaluate(token => window.electron.applyId3Writeback(token), preview.token));
     assert.equal(tags().title, '曲名 B・제목');
     assert.equal(tags().track, '3/12');
-    const backup = join(dir, applied.backupName);
+    const backup = join(fixtureHome, applied.backupName);
     assert.deepEqual(await readFile(backup), original);
     await stop();
     await start();
