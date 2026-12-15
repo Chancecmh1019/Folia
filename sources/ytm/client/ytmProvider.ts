@@ -43,7 +43,7 @@ const WEB_LOGIN_TTL_MS = 12 * 60 * 1000;
 
 // A letter of any script but Latin.
 const NON_LATIN_LETTER = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
-const EAST_ASIAN_TITLE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+const EAST_ASIAN_TITLE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}\p{Script=Hangul}]/u;
 
 const aliasTitleKey = (value: string) => value.normalize('NFKC').trim().toLowerCase();
 
