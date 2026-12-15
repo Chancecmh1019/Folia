@@ -8187,6 +8187,19 @@ ipcMain.handle('musicbrainz-metadata-cancel', firstParty('musicbrainz-metadata-c
   musicBrainzRequests.get(`${event.sender.id}:${requestId}`)?.abort();
 }));
 
+const id3Writeback = require('./id3WritebackSession.cjs').createId3WritebackSession({
+  chooseFile: async sender => {
+    const ownerWindow = BrowserWindow.fromWebContents(sender);
+    if (!ownerWindow || ownerWindow.isDestroyed()) return null;
+    const result = await dialog.showOpenDialog(ownerWindow, { properties: ['openFile'], filters: [{ name: 'MP3', extensions: ['mp3'] }] });
+    return result.canceled ? null : result.filePaths[0];
+  },
+});
+ipcMain.handle('id3-writeback-preview', firstParty('id3-writeback-preview', (event, patch) => id3Writeback.preview(event.sender, patch)));
+ipcMain.handle('id3-writeback-apply', firstParty('id3-writeback-apply', (event, token) => id3Writeback.apply(event.sender, token)));
+ipcMain.handle('id3-writeback-restore', firstParty('id3-writeback-restore', (event, token) => id3Writeback.restore(event.sender, token)));
+ipcMain.handle('id3-writeback-discard', firstParty('id3-writeback-discard', (event, token) => id3Writeback.discard(event.sender, token)));
+
 // Integrate AI logic locally into Electron
 ipcMain.handle('generate-theme', firstParty('generate-theme', async (event, lyricsText, options = {}) => {
   try {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Id3WritebackAction } from './Id3WritebackAction';
 import type { ManualLibraryDraftPatch } from '../../../services/localLibraryCatalogService';
 
 const fields = ['title', 'artist', 'album', 'track', 'disc'] as const;
@@ -116,6 +117,7 @@ export function LocalMetadataDraft({ current, language, onApply, candidate }: Lo
                         className="rounded bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-40"
                         onClick={() => void apply()}>{action.apply}</button>}
                 </div>
+                {onApply && <Id3WritebackAction patch={patch} disabled={saving || !hasChanges || hasInvalid} language={language} />}
             </div>
         </section>
     );
