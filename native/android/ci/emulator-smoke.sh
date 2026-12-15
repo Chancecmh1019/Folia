@@ -3,6 +3,11 @@
 set -euo pipefail
 : "${RUNNER_TEMP:?Run only on the isolated CI runner}"
 apk=${1:?APK path required}
+package=${2:-io.github.chancecmh1019.folia.dev}
+case "$package" in
+    io.github.chancecmh1019.folia|io.github.chancecmh1019.folia.dev) ;;
+    *) echo "Refusing an unexpected application ID" >&2; exit 1 ;;
+esac
 test -f "$apk"
 test -c /dev/kvm
 sudo chown "$(id -u):$(id -g)" /dev/kvm
@@ -36,4 +41,5 @@ done
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb install "$apk"
-python3 native/android/ci/playback-smoke.py
+adb shell pm path "$package" | grep -F "/base.apk"
+python3 native/android/ci/playback-smoke.py "$package"
