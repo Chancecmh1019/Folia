@@ -4,7 +4,18 @@ import UniformTypeIdentifiers
 
 @main
 struct FoliaApp: App {
-    var body: some Scene { WindowGroup { LocalPlayerView() } }
+    var body: some Scene {
+        WindowGroup {
+            LocalPlayerView()
+#if DEBUG && targetEnvironment(simulator)
+                .task {
+                    if ProcessInfo.processInfo.environment["FOLIA_INTERNAL_AUDIO_SMOKE"] == "1" {
+                        await runInternalAudioSmoke()
+                    }
+                }
+#endif
+        }
+    }
 }
 
 @MainActor
@@ -180,3 +191,47 @@ private struct LocalPlayerView: View {
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 }
+
+
+#if DEBUG && targetEnvironment(simulator)
+// Simulator-only instrumentation. Does not alter the shipping player or the document picker.
+@MainActor
+private func runInternalAudioSmoke() async {
+    let player = LocalPlayer()
+    defer { player.close() }
+    let directory = FileManager.default.temporaryDirectory
+    let source = directory.appendingPathComponent("FoliaSmoke.wav")
+    let receipt = directory.appendingPathComponent("folia-audio-smoke.json")
+    var checks = [String: Bool]()
+
+    player.open(source)
+    checks["opened"] = player.filename == source.lastPathComponent && player.duration > 15 && !player.unavailable
+    player.toggle()
+    checks["playing"] = player.playing
+    try? await Task.sleep(for: .seconds(2))
+    player.tick()
+    let advanced = player.position
+    checks["advanced"] = player.playing && advanced >= 0.5
+    player.pause()
+    let paused = player.position
+    try? await Task.sleep(for: .milliseconds(500))
+    player.tick()
+    checks["paused"] = !player.playing && paused >= advanced && player.position == paused
+    player.seek(10)
+    player.toggle()
+    try? await Task.sleep(for: .milliseconds(700))
+    player.tick()
+    checks["seekResumed"] = player.playing && player.position >= 10
+    player.pause()
+    player.open(directory.appendingPathComponent("nonexistent-test-file.wav"))
+    checks["invalidSourcePreservedSelection"] = player.unavailable && player.filename == source.lastPathComponent
+    player.close()
+    checks["closed"] = player.filename == nil && !player.playing
+    do {
+        let data = try JSONSerialization.data(withJSONObject: checks, options: [.sortedKeys])
+        try data.write(to: receipt, options: [.atomic])
+    } catch {
+        NSLog("Folia simulator audio smoke could not write its receipt: %@", String(describing: error))
+    }
+}
+#endif
