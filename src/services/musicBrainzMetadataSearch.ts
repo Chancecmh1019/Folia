@@ -96,3 +96,16 @@ export async function loadCoverArtArchivePreview(id: string, signal: AbortSignal
         || base64.length > 1_398_104 || !/^[a-z0-9+/]+={0,2}$/i.test(base64)) throw new Error('Invalid cover thumbnail');
     return `data:${mime};base64,${base64}`;
 }
+
+export type CoverArtArchiveSelection = { releaseId: string; url: string };
+
+export function decodeCoverArtArchiveThumbnail({ releaseId, url }: CoverArtArchiveSelection): Blob {
+    if (!uuid(releaseId) || url.length > 1_398_130) throw new Error('Invalid cover selection');
+    const match = /^data:(image\/(?:jpeg|png));base64,([a-z0-9+/]+={0,2})$/i.exec(url);
+    if (!match) throw new Error('Invalid cover selection');
+    const bytes = Uint8Array.from(atob(match[2]), char => char.charCodeAt(0));
+    const mime = match[1].toLowerCase();
+    const magic = mime === 'image/png' ? [137, 80, 78, 71, 13, 10, 26, 10] : [255, 216, 255];
+    if (bytes.length > 1_048_576 || !magic.every((value, index) => value === bytes[index])) throw new Error('Invalid cover selection');
+    return new Blob([bytes], { type: mime });
+}

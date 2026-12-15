@@ -140,6 +140,7 @@ const resolveLocalCollectionCoverUrlFromTracks = (
         .filter((song): song is LocalSong => Boolean(song))
         .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
     const preferredSong = songs.find(song => {
+        if (song.libraryCover && getLocalCoverAssetUrl(song.libraryCover.assetId)) return true;
         const hasEmbeddedCover = Boolean(getLocalCoverAssetUrl(song.localCoverAssetId));
         if (song.useOnlineCover) {
             return song.onlineMetadata?.coverUrl || hasEmbeddedCover;
@@ -152,6 +153,8 @@ const resolveLocalCollectionCoverUrlFromTracks = (
         return tracks.flatMap(track => (track.localRef ? [] : getSongCoverUrl(track) || []))[0];
     }
 
+    const libraryCover = getLocalCoverAssetUrl(preferredSong.libraryCover?.assetId, 512);
+    if (libraryCover) return libraryCover;
     if (preferredSong.useOnlineCover && preferredSong.onlineMetadata?.coverUrl) {
         return preferredSong.onlineMetadata.coverUrl;
     }

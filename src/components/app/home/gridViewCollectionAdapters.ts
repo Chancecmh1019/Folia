@@ -239,6 +239,7 @@ export const resolveFoliaPlaylistTracks = (
 const getLocalGridViewCoverSource = (songs: LocalSong[]): string | undefined => {
     const sortedSongs = [...songs].sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
     const preferredSong = sortedSongs.find(song => {
+        if (song.libraryCover && getLocalCoverAssetUrl(song.libraryCover.assetId)) return true;
         const hasEmbeddedCover = Boolean(getLocalCoverAssetUrl(song.localCoverAssetId));
         if (song.useOnlineCover) {
             return song.onlineMetadata?.coverUrl || hasEmbeddedCover;
@@ -251,6 +252,8 @@ const getLocalGridViewCoverSource = (songs: LocalSong[]): string | undefined => 
     }
 
     const localCoverUrl = getLocalCoverAssetUrl(preferredSong.localCoverAssetId, 512) || undefined;
+    const libraryCover = getLocalCoverAssetUrl(preferredSong.libraryCover?.assetId, 512);
+    if (libraryCover) return libraryCover;
     if (preferredSong.useOnlineCover) {
         return preferredSong.onlineMetadata?.coverUrl || localCoverUrl;
     }

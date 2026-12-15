@@ -3,7 +3,7 @@ import { Check, FileAudio, Loader2, Piano, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { applyManualLibraryDraft } from '../../services/localLibraryCatalogService';
 import { MusicBrainzDraftSearch } from './local-metadata/MusicBrainzDraftSearch';
-import { musicBrainzMetadataAvailable, type MusicBrainzDraftCandidate } from '../../services/musicBrainzMetadataSearch';
+import { musicBrainzMetadataAvailable, type MusicBrainzDraftCandidate, type CoverArtArchiveSelection } from '../../services/musicBrainzMetadataSearch';
 import { LocalMetadataDraft } from './local-metadata/LocalMetadataDraft';
 import type { LocalSong } from '../../types';
 import type { LocalLibraryAssignment } from '../../types/localLibrary';
@@ -58,6 +58,7 @@ const LocalSongMetadataMatchDialogForSong = ({ song, assignment, isDaylight, onC
     const { ready, routes } = useCrossSourceParticipants('metadata');
     const sources = ready as OnlineMetadataSource[];
     const [musicBrainz, setMusicBrainz] = useState(false);
+    const [artPreview, setArtPreview] = useState<{ songId: string; cover: CoverArtArchiveSelection } | null>(null);
     const [mbPicked, setMbPicked] = useState<{ songId: string; candidate: MusicBrainzDraftCandidate } | null>(null);
     const [chosenSource, setSource] = useState<OnlineMetadataSource | null>(null);
     const source: OnlineMetadataSource | undefined = chosenSource && sources.includes(chosenSource) ? chosenSource : sources.at(0);
@@ -101,16 +102,17 @@ const LocalSongMetadataMatchDialogForSong = ({ song, assignment, isDaylight, onC
         ? song.importedMetadata.artistNames.join(', ') || t('localMusic.unknownArtist')
         : currentArtist;
     const keptAlbum = metadataSwitch === false ? song.importedMetadata.albumName || t('localMusic.unknownAlbum') : currentAlbum;
-    const currentCoverUrl = song.useOnlineCover && song.onlineMetadata?.coverUrl
+    const libraryCoverUrl = getLocalCoverAssetUrl(song.libraryCover?.assetId, 512);
+    const currentCoverUrl = libraryCoverUrl || (song.useOnlineCover && song.onlineMetadata?.coverUrl
         ? song.onlineMetadata.coverUrl
-        : localCoverUrl;
+        : localCoverUrl);
     const selectedArtist = selected?.artists.map(artist => artist.name).join(', ') || '';
     const previewTitle = useOnlineMetadata && selected?.title ? selected.title : keptTitle;
     const previewArtist = useOnlineMetadata && selectedArtist ? selectedArtist : keptArtist;
     const previewAlbum = useOnlineMetadata && selected?.album?.name ? selected.album.name : keptAlbum;
-    const previewCoverUrl = useOnlineCover && selected?.coverUrl
+    const previewCoverUrl = libraryCoverUrl || (useOnlineCover && selected?.coverUrl
         ? selected.coverUrl
-        : coverSwitch === false ? localCoverUrl : currentCoverUrl;
+        : coverSwitch === false ? localCoverUrl : currentCoverUrl);
 
     const search = useCallback(async () => {
         const safeQuery = query.trim();
@@ -245,6 +247,9 @@ const LocalSongMetadataMatchDialogForSong = ({ song, assignment, isDaylight, onC
                     <LocalMetadataDraft
                         key={song.id}
                         language={i18n?.resolvedLanguage ?? i18n?.language}
+                        currentCover={currentCoverUrl}
+                        hasLibraryCover={Boolean(song.libraryCover)}
+                        coverPreview={musicBrainz && artPreview?.songId === song.id ? artPreview.cover : undefined}
                         current={{
                             title: currentTitle || song.importedMetadata.title,
                             artist: (shown?.artists ?? song.importedMetadata.artistNames).join('\n'),
@@ -273,6 +278,7 @@ const LocalSongMetadataMatchDialogForSong = ({ song, assignment, isDaylight, onC
                             <span key={item} className="inline-flex items-center gap-1">
                                 <button type="button" onClick={() => {
                                     setMusicBrainz(false);
+                                    setArtPreview(null);
                                     if (item !== source) setSource(item);
                                 }} className={`rounded-full px-4 py-2 text-xs font-bold ${!musicBrainz && source === item ? 'bg-blue-500 text-white' : 'bg-current/10'}`}>
                                     {SOURCE_LABEL_KEYS[item] ? t(SOURCE_LABEL_KEYS[item]) : omni.getProviderLabel(item)}
@@ -291,6 +297,7 @@ const LocalSongMetadataMatchDialogForSong = ({ song, assignment, isDaylight, onC
                         </button>
                     </form>}
                     {musicBrainz && <MusicBrainzDraftSearch key={song.id} query={query} onQuery={setQuery} currentCover={currentCoverUrl}
+                        onCoverPreview={cover => setArtPreview(cover ? { songId: song.id, cover } : null)}
                         onPick={candidate => setMbPicked(candidate ? { songId: song.id, candidate } : null)} />}
                     {!musicBrainz && <div className="min-h-48 shrink-0 space-y-2">
                         {results.map(candidate => (
