@@ -72,10 +72,17 @@ test('project entrypoints are localized and point to this distribution', () => {
   }
 });
 
-test('public-release policy retains all six delivery targets', () => {
+test('retired mobile native sources and workflows are not in the active project', () => {
+  assert.ok(!fs.existsSync(path.join(root, 'native/ios')));
+  const workflows = fs.readdirSync(path.join(root, '.github/workflows'));
+  assert.ok(!workflows.some(name => /^ios[-.]/i.test(name)));
+});
+
+test('public-release policy retains the five coordinated delivery targets', () => {
   for (const file of policyFiles) {
     const content = load(file);
-    for (const platform of ['Web', 'Windows', 'macOS', 'Linux', 'Android', 'iOS']) {
+    assert.doesNotMatch(content, /\b(?:iOS|iPhone|IPA|TestFlight)\b/i, file + ': retired native platform must not be published');
+    for (const platform of ['Web', 'Windows', 'macOS', 'Linux', 'Android']) {
       assert.ok(content.includes(platform), file + ': missing public target ' + platform);
     }
   }
@@ -89,7 +96,7 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
   const version = '1.2.3';
   const directory = fs.mkdtempSync(path.join(tmpdir(), 'folia-release-contract-'));
   const names = { web: 'web.tar.gz', windows: 'windows-x64-setup.exe', macos: 'macos-arm64.dmg',
-    linux: 'linux-x64.deb', android: 'android-arm64.apk', ios: 'ios-arm64.ipa' };
+    linux: 'linux-x64.deb', android: 'android-arm64.apk' };
   const testBytes = Buffer.from('synthetic test artifact only');
   const sha256 = createHash('sha256').update(testBytes).digest('hex');
   const targets = Object.fromEntries(REQUIRED_TARGETS.map(target => {
@@ -101,15 +108,23 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
   const valid = { source, version, channel: 'prerelease', targets };
   try {
     await verifyCoordinatedRelease(valid, { source, version, directory });
+    assert.deepEqual(REQUIRED_TARGETS, ['web', 'windows', 'macos', 'linux', 'android']);
+    assert.throws(() => checkManifest({ ...valid, targets: { ...targets, ios: targets.android } },
+      { source, version }), /Exactly five public targets/);
     for (const target of REQUIRED_TARGETS) {
       const missing = structuredClone(valid);
       delete missing.targets[target];
-      assert.throws(() => checkManifest(missing, { source, version }), /All six public targets/);
+      assert.throws(() => checkManifest(missing, { source, version }), /Exactly five public targets/);
     }
-    assert.throws(() => checkManifest({ ...valid, targets: { ...targets, ios: { ...targets.ios, version: '1.2.4' } } }, { source, version }), /ios: version mismatch/);
+    assert.throws(() => checkManifest({ ...valid, targets: { ...targets, macos: { ...targets.macos, version: '1.2.4' } } }, { source, version }), /macos: version mismatch/);
     assert.throws(() => checkManifest({ ...valid, targets: { ...targets, android: { ...targets.android, source: 'b'.repeat(40) } } }, { source, version }), /android: source mismatch/);
-    assert.throws(() => checkManifest({ ...valid, targets: { ...targets, ios: { ...targets.ios, publicDistribution: 'internal' } } }, { source, version }), /public delivery not verified/);
+    assert.throws(() => checkManifest({ ...valid, targets: { ...targets, windows: { ...targets.windows, publicDistribution: 'internal' } } }, { source, version }), /public delivery not verified/);
     assert.throws(() => checkManifest({ ...valid, targets: { ...targets, android: { ...targets.android, files: [{ name: 'Folia-1.2.3-android-debug.apk', sha256 }] } } }, { source, version }), /invalid public file name/);
+    for (const name of ['Folia-1.2.3-android-arm64.ipa', 'Folia-1.2.3-android-arm64.xcarchive.zip']) {
+      assert.throws(() => checkManifest({ ...valid, targets: {
+        ...targets, android: { ...targets.android, files: [{ name, sha256 }] },
+      } }, { source, version }), /invalid public file name/);
+    }
     fs.appendFileSync(path.join(directory, targets.web.files[0].name), 'changed');
     await assert.rejects(verifyCoordinatedRelease(valid, { source, version, directory }), /checksum mismatch/);
   } finally {

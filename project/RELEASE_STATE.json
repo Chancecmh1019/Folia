@@ -18,18 +18,25 @@
     "Windows": "Synthetic prior profile upgraded to the actual isolated local-only x64 player in CI 49456714154 on 8a0663fd3; official upstream binary coexistence and signing pending.",
     "macOS": "blocked native signing/acceptance and live auth",
     "Linux": "Desktop build passed; native chooser acceptance remains blocked in draft PR #38.",
-    "Android": "native implementation not ready",
-    "iOS": "native implementation and signing not ready"
+    "Android": "native implementation not ready"
   },
   "firstScheduledEvaluationTaipei": "2026-12-15T17:00:00+08:00",
   "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
-  "currentCandidate": {
+  "currentCandidate": null,
+  "cadence": "Daily 17:00 Asia/Taipei: evaluate a joint Web, Windows, macOS, Linux and Android release or defer. No partial publication.",
+  "historicalWebCandidate": {
     "branch": "release/0.0.1-web-preview-3",
     "base": "bb5d2688eb8ce2af7ba58a367ee5a9f8e769f496",
     "sourceVersion": "0.0.1-web.preview.3",
     "scope": "Web frontend only",
     "published": false,
-    "releaseGate": "Exact candidate commit checks, immutable artifact and checksum verification; no native packages."
+    "disposition": "Historical internal Web preview; not eligible for coordinated publication."
   },
-  "cadence": "Daily 17:00 Asia/Taipei: stable, scoped prerelease, or no release."
+  "requiredTargets": [
+    "Web",
+    "Windows",
+    "macOS",
+    "Linux",
+    "Android"
+  ]
 }

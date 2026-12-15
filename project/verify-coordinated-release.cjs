@@ -8,7 +8,7 @@ const { execFileSync } = require('node:child_process');
 const { createReadStream, lstatSync, readFileSync } = require('node:fs');
 const path = require('node:path');
 
-const REQUIRED_TARGETS = Object.freeze(['web', 'windows', 'macos', 'linux', 'android', 'ios']);
+const REQUIRED_TARGETS = Object.freeze(['web', 'windows', 'macos', 'linux', 'android']);
 const SHA = /^[a-f0-9]{40}$/;
 const SHA256 = /^[a-f0-9]{64}$/;
 const PUBLIC_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -20,7 +20,7 @@ function checkManifest(plan, { source, version }) {
   assert.equal(plan.version, version, 'Release manifest version differs from package.json');
   assert.equal(plan.source, source, 'Release source differs from the checked-out revision');
   assert(['stable', 'prerelease'].includes(plan.channel), 'Expected stable or prerelease channel');
-  assert.deepEqual(Object.keys(plan.targets ?? {}).sort(), [...REQUIRED_TARGETS].sort(), 'All six public targets are required');
+  assert.deepEqual(Object.keys(plan.targets ?? {}).sort(), [...REQUIRED_TARGETS].sort(), 'Exactly five public targets are required: Web, Windows, macOS, Linux, Android');
   const files = new Set();
   for (const target of REQUIRED_TARGETS) {
     const item = plan.targets[target];
@@ -33,7 +33,8 @@ function checkManifest(plan, { source, version }) {
     for (const { name, sha256 } of item.files) {
       assert(typeof name === 'string' && /^[A-Za-z0-9_.-]+$/.test(name) && name.startsWith(`Folia-${version}-${target}`)
         && ['-', '.'].includes(name[`Folia-${version}-${target}`.length])
-        && !/(?:^|[-.])(?:debug|unsigned|simulator)(?:[-.]|$)/i.test(name), target + ': invalid public file name');
+        && !/(?:^|[-.])(?:debug|unsigned|simulator)(?:[-.]|$)/i.test(name)
+        && !/\.(?:ipa|xcarchive)(?:\.|$)/i.test(name), target + ': invalid public file name');
       assert(SHA256.test(sha256), target + ': invalid checksum for ' + name);
       assert(!files.has(name), target + ': duplicate file ' + name);
       files.add(name);
@@ -62,7 +63,7 @@ if (require.main === module) {
     const version = require('../package.json').version;
     const source = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: __dirname, encoding: 'utf8' }).trim();
     await verifyCoordinatedRelease(plan, { source, version, directory });
-    console.log('Six-platform manifest and exact package checksums verified. Check platform acceptance evidence before publication.');
+    console.log('Five-platform manifest and exact package checksums verified. Check platform acceptance evidence before publication.');
   }).catch(error => { console.error(error.message); process.exitCode = 1; });
 }
 

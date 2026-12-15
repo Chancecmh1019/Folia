@@ -38,9 +38,8 @@ This distribution focuses on playback reliability, accurate lyric matching, perf
 | macOS | Desktop sources exist; no official installer from this distribution has been published |
 | Linux | Desktop sources exist; no official package from this distribution has been published |
 | Android | Native application development and verification remain outstanding |
-| iOS | Native application development and verification remain outstanding |
 
-A **stable release requires verified delivery across Windows, macOS, Linux, Android, and iOS**. Clearly marked Beta, Dev, and preview releases may contain a subset of validated targets, provided missing platforms are disclosed. See the [release policy](docs/release-policy.en.md).
+Future stable and prerelease versions must deliver **Web, Windows, macOS, Linux, and Android** together, with the same version and source revision. See the [release policy](docs/release-policy.en.md).
 
 ## Capabilities
 
@@ -48,7 +47,7 @@ A **stable release requires verified delivery across Windows, macOS, Linux, Andr
 - **Music sources.** The inherited architecture includes local files, QQ Music, Kugou, Navidrome, and other source integrations. Desktop extensions also include YouTube Music. Availability depends on authorization, service terms, and version.
 - **Local library.** Import local audio and associated lyric files. Advanced storage and native permission behavior require platform-specific verification.
 - **Folium extensions.** Extend supported sources, player experiences, and visual components.
-- **Responsive experience.** A four-language introductory guide has been tested across mobile, tablet, and desktop browser viewports; this does not imply that native Android or iOS apps are complete.
+- **Responsive experience.** A four-language introductory guide has been tested across mobile, tablet, and desktop browser viewports; this does not imply that the native Android app is complete.
 
 <p align="center"><img src="img/visualizer.png" alt="Folia lyrics visualization preview" width="88%"></p>
 
