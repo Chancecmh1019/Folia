@@ -47,7 +47,7 @@ Examples are naming conventions, **not** claims that these versions or packages 
 
 The version in `package.json`, `package-lock.json`, native app manifests, downloadable asset names, Release tag and in-app version display must describe the **same build**. A version bump must update the corresponding localized in-app release notes and startup display. Never display inherited upstream `v0.8.4` features as notes for a newer distribution release.
 
-A release must contain a factual changelog, upgrade notes, known limitations, platform matrix, source commit SHA, artifact hashes and verifiable CI/build references. Publish equivalent **English and Traditional Chinese** release descriptions. Keep the README and four-language introductory documentation consistent with actual release availability.
+A release must contain a factual changelog, upgrade notes, known limitations, platform matrix, source commit SHA, artifact hashes and verifiable CI/build references. Publish GitHub Release descriptions in English only, without a language heading. In-app release notes remain localized. Keep the README and four-language introductory documentation consistent with actual release availability.
 
 ## Update security and migration
 

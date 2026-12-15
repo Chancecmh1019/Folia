@@ -34,12 +34,14 @@ test('a valid-looking mismatched tag is rejected before accessing source or file
   await assert.rejects(verifyCandidate({ tag: 'v0.0.1-web.preview.2', manifestVersion: version,
     expectedSource: () => assert.fail('must not inspect source'), source: sha, dir: '/does-not-exist' }), /does not match package/);
 });
-test('exact candidate renders the same English change titles and Chinese explanations', async t => {
+test('exact candidate renders only the English descriptions with no language heading', async t => {
   const result = await verifyCandidate(fixture(t));
   assert.equal(result.archive, `Folia-${version}-web.tar.gz`);
   assert.match(result.markdown, /fix\(lyrics\):/);
-  assert.match(result.markdown, /保留原有的逐字時間/);
-  assert.match(result.markdown, /不含原生安裝檔/);
+  assert.match(result.markdown, /^## Features$/m);
+  assert.match(result.markdown, /no native installers|without native installers/i);
+  assert.doesNotMatch(result.markdown, /^#{1,6}\s+English\s*$/mi);
+  assert.doesNotMatch(result.markdown, /\p{Script=Han}/u);
 });
 test('rejects different embedded SHA or edited hash receipts', async t => {
   await assert.rejects(verifyCandidate(fixture(t, 'a'.repeat(40))), /Embedded build source does not match/);

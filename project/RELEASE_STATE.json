@@ -1,8 +1,10 @@
 {
   "lastPublished": {
-    "version": "v0.0.1-web.preview.1",
-    "publishedAt": "2026-12-15T01:43:36Z",
-    "sha": "2d535a2d99c27a451b4c0bece3c37d0d2565e8e3"
+    "version": "v0.0.1-web.preview.2",
+    "publishedAt": "2026-12-15T04:26:21Z",
+    "sha": "440fe583e79cbe350ab61e093c9bc34b645010b7",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2",
+    "archiveSha256": "de61cd6d64a38d9b7b63adb8b92db3ae9bce28e814de800cbe636b970f5e32f5"
   },
   "initialCandidate": {
     "branch": "release/integration-20261215",
@@ -25,7 +27,8 @@
     "branch": "release/0.0.1-web-preview-2",
     "sourceVersion": "0.0.1-web.preview.2",
     "scope": "Web only",
-    "published": false
+    "published": true
   },
-  "cadence": "Daily 22:00 Asia/Taipei: stable, scoped prerelease, or no release."
+  "cadence": "Daily 22:00 Asia/Taipei: stable, scoped prerelease, or no release.",
+  "publicReleaseNotes": "English only, without a language heading. In-app notes remain localized."
 }

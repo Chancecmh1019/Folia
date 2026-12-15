@@ -28,16 +28,14 @@ function verifyVersion(tag, manifestVersion) {
 }
 
 function renderNotes(tag, source, release) {
-  const lines = [`# Folia Web Preview · ${tag}`, '', `Source / 來源：[\`${source.slice(0, 12)}\`](${repoUrl}/tree/${source})`, ''];
-  for (const locale of ['en', 'zh-TW']) {
-    lines.push(locale === 'en' ? '## English' : '## 繁體中文', '', release.intro[locale], '');
-    for (const kind of sectionKinds) {
-      const items = release.changes.filter(item => item.kind === kind);
-      if (!items.length) continue;
-      lines.push('### ' + notes.sections[kind][locale], '');
-      for (const item of items) lines.push(`- **\`${item.kind}(${item.scope}):\` ${item.summary}** — ${item.detail[locale]}`);
-      lines.push('');
-    }
+  // Public GitHub release copy is English-only. The app still uses the full localized catalog.
+  const lines = [`# Folia Web Preview · ${tag}`, '', `Source: [\`${source.slice(0, 12)}\`](${repoUrl}/tree/${source})`, '', release.intro.en, ''];
+  for (const kind of sectionKinds) {
+    const items = release.changes.filter(item => item.kind === kind);
+    if (!items.length) continue;
+    lines.push('## ' + notes.sections[kind].en, '');
+    for (const item of items) lines.push(`- **\`${item.kind}(${item.scope}):\` ${item.summary}** — ${item.detail.en}`);
+    lines.push('');
   }
   return lines.join('\n');
 }
