@@ -121,14 +121,17 @@ def main():
     tap(fixture)
     await_node("Ready to play", PACKAGE)
     await_node(FIXTURE, PACKAGE)
-    tap(await_node("Play", PACKAGE))
-    await_node("Playing", PACKAGE)
     start = position()
-    time.sleep(1.4)
-    assert position() > start, "MediaPlayer clock did not advance"
-    tap(await_node("Pause", PACKAGE))
+    # The native player updates the clock while playing. UIAutomator waits for idle before
+    # dumping, so it cannot reliably capture that active view. The same transport button
+    # stays in place; locate it while idle, then inspect the clock after pressing it again.
+    transport = await_node("Play", PACKAGE)
+    tap(transport)
+    time.sleep(3)
+    tap(transport)
     await_node("Paused", PACKAGE)
     before = position()
+    assert before > start, "MediaPlayer clock did not advance before pausing"
     time.sleep(1.4)
     assert position() == before, "Playback clock moved while paused"
     tap(await_node("Playback position", PACKAGE), 0.70)
@@ -139,7 +142,7 @@ def main():
         raise AssertionError("Seeking did not move into the second half of the audio")
 
     tap(await_node("Play", PACKAGE))
-    await_node("Playing", PACKAGE)
+    time.sleep(1.4)
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     adb("shell", "am", "start", "-W", "-n", COMPONENT)
     await_node("Paused", PACKAGE)
