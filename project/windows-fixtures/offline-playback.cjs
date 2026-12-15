@@ -48,7 +48,9 @@ async function openLibraryAfterOnboarding(page) {
   throw new Error('Could not open the library after startup onboarding', { cause: lastTimeout });
 }
 
-async function exerciseOfflinePlayback(page, version) {
+async function exerciseOfflinePlayback(page, version, {
+  waitForMedia = (predicate, timeout) => page.waitForFunction(predicate, undefined, { timeout }),
+} = {}) {
   // This is a disposable profile. Select a stable UI and decoder without testing preferences here.
   await page.evaluate(version => {
     const preferences = {
@@ -113,25 +115,25 @@ async function exerciseOfflinePlayback(page, version) {
   const trackCard = page.locator('[data-grid-canvas] [data-folia-morph-frame]')
     .filter({ has: trackTitle, visible: true });
   await trackCard.locator('button[data-grid-card-play="play"]').click({ timeout: 20_000 });
-  await page.waitForFunction(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+  await waitForMedia(() => [...document.querySelectorAll('audio[data-playback-deck]')]
     .some(audio => !audio.paused && audio.currentTime > 0.25 && Number.isFinite(audio.duration)),
-  undefined, { timeout: 20_000 });
+  20_000);
 
   const seek = page.locator('[data-folium-part="progress.track"] input[type=range]').filter({ visible: true }).first();
   await seek.waitFor({ timeout: 15_000 });
   const box = await seek.boundingBox();
   assert(box && box.width > 0, 'Missing enabled seek control');
   await seek.click({ position: { x: Math.round(box.width * 0.34), y: Math.round(box.height / 2) } });
-  await page.waitForFunction(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+  await waitForMedia(() => [...document.querySelectorAll('audio[data-playback-deck]')]
     .some(audio => !audio.paused && audio.currentTime >= 4 && audio.currentTime < 10),
-  undefined, { timeout: 5_000 });
+  5_000);
   await page.locator(`[data-overlap-fit-line="${cueThree}"]`).first().waitFor({ timeout: 4_000 });
 
   await page.evaluate(() => document.activeElement?.blur());
   await page.keyboard.press('Space');
-  await page.waitForFunction(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+  await waitForMedia(() => [...document.querySelectorAll('audio[data-playback-deck]')]
     .some(audio => audio.paused && audio.currentTime >= 4),
-  undefined, { timeout: 4_000 });
+  4_000);
   const clock = () => page.evaluate(() => [...document.querySelectorAll('audio[data-playback-deck]')]
     .find(audio => audio.paused && audio.currentTime >= 4)?.currentTime ?? null);
   const before = await clock();
