@@ -48,3 +48,7 @@ The first integrated candidate combines verified playback, lyric import, and lib
 ## Desktop release candidate: YouTube Music catalog language
 
 In desktop settings, choose Auto (follow app language), Japanese, Korean, Traditional Chinese, Simplified Chinese, or English. The choice persists and refreshes catalog pages without changing the app language, account, or audio transport. Localized names depend on what YouTube Music returns. This does not change lyric matching and is not included in Web Preview 2.
+
+## Lyric canvas quality presets
+
+Animation and performance settings offer Economy, Balanced and Detail presets for Canvas and WebGL lyric styles. Each changes canvas resolution and anti-aliasing together. Manual adjustments stay available and appear as custom settings; style-specific overrides still take precedence. The settings-flow regression verifies that manual settings persist on reopening. No device performance or release claim.
