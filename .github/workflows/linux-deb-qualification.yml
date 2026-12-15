@@ -1,0 +1,91 @@
+name: Linux Debian installer qualification
+on:
+  push:
+    branches: [engineering/linux-deb-qualification]
+permissions:
+  contents: read
+concurrency:
+  group: linux-deb-qualification-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  installed-player:
+    if: github.repository == 'Chancecmh1019/Folia' && github.event_name == 'push'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    env:
+      FOLIA_LINUX_QUALIFICATION: '1'
+      FOLIA_BUNDLED_SOURCES: ''
+      FOLIA_LYRIC_FALLBACK_PLATFORMS: ''
+      FOLIA_COMMIT_NAME_LOOKUP: 'off'
+      ELECTRON: 'true'
+      ELECTRON_DEV: 'false'
+      ELECTRON_LINUX_PACKAGED_GRAPHICS: 'true'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Install pinned tooling and build a disposable Debian candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y xvfb xauth libgtk-3-0
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run sources:build
+          npm exec -- vite build
+          node project/linux-fixtures/build-deb.cjs
+      - name: Install, exercise and remove the real player with synthetic data
+        run: |
+          set -euo pipefail
+          artifact="$RUNNER_TEMP/folia-deb-qualification/folia-deb-qualification.deb"
+          pkg=chancecmh1019-folia
+          test "$(dpkg-deb -f "$artifact" Package)" = "$pkg"
+          test "$(dpkg-deb -f "$artifact" Architecture)" = amd64
+          if dpkg-query -W "$pkg" >/dev/null 2>&1; then
+            echo "Existing Folia package on runner; refusing qualification"; exit 1
+          fi
+
+          cleanup() { sudo dpkg --remove "$pkg" >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          sudo apt-get install --no-install-recommends -y "$artifact"
+          test "$(dpkg-query -W -f='${db:Status-Status}' "$pkg")" = installed
+          executable="$(dpkg-query -L "$pkg" | awk '/^\/opt\/.*\/chancecmh1019-folia$/ {print}')"
+          launcher="$(dpkg-query -L "$pkg" | awk '/^\/usr\/share\/applications\/chancecmh1019-folia\.desktop$/ {print}')"
+          test -x "$executable"
+          grep -Fx 'StartupWMClass=chancecmh1019-folia' "$launcher"
+
+          root="$(mktemp -d "$RUNNER_TEMP/folia-installed.XXXXXX")"
+          export FOLIA_LINUX_PROFILE_TEST_ROOT="$root" HOME="$root/home" XDG_CONFIG_HOME="$root/config"
+          export XDG_DATA_HOME="$root/data" XDG_CACHE_HOME="$root/cache"
+          mkdir -p "$HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME/folia-major"
+          marker="$XDG_CONFIG_HOME/folia-major/preserve.txt"
+          printf 'upstream fixture\n' > "$marker"
+          baseline="$(sha256sum "$marker")"
+          xvfb-run -a node project/linux-fixtures/verify-deb-playback.cjs "$executable"
+          profile="$XDG_CONFIG_HOME/chancecmh1019-folia"
+          test -d "$profile/chromium-session"
+          printf 'independent fixture\n' > "$profile/preserve.txt"
+          sudo dpkg --remove "$pkg"
+          trap - EXIT
+          test "$(dpkg-query -W -f='${db:Status-Status}' "$pkg" 2>/dev/null || true)" != installed
+          test ! -e "$executable"
+          test ! -e "$launcher"
+          test "$(sha256sum "$marker")" = "$baseline"
+          grep -Fx 'independent fixture' "$profile/preserve.txt"
+
+          out="$RUNNER_TEMP/folia-deb-qualification/evidence"
+          mkdir "$out"
+          printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_COMMIT"
+          cp "$artifact" "$out/"
+          (cd "$out"; sha256sum folia-deb-qualification.deb > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: folia-linux-x64-deb-qualification-${{ github.sha }}
+          path: ${{ runner.temp }}/folia-deb-qualification/evidence/
+          if-no-files-found: error
+          retention-days: 5
