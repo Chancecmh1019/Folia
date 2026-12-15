@@ -1,22 +1,19 @@
 # {{TAG}}
 
-## 發行範圍
+## Release scope
 
-此為預覽版。列出已通過驗收的平台、尚未提供的平台及已知限制。本發行版的驗證以實際產物及測試紀錄為準。
+Web, Windows, macOS, Linux, Android and iOS must all be ready at the same public version and source SHA. Mark the GitHub Release as a prerelease when appropriate. Do not publish an incomplete candidate.
 
-## 下載與驗證
+## Downloads and evidence
 
-僅列出此版本 GitHub Release 實際上傳且可下載的產物。每項需寫明平台、架構、版本、簽署狀態及 SHA-256；尚無產物的平台標示為「未提供」。若有安裝或回復步驟，連到對應版本的說明。
+For each of the six targets, provide a verified delivery link, architecture, common version, signing status, SHA-256 and the matching CI and platform acceptance evidence. Keep unverified builds in CI.
 
-## 驗證紀錄
+- Public version: `{{VERSION}}`
+- Source: `{{SOURCE_COMMIT}}`
+- Offline preflight: `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>`
 
-- 版本：`{{VERSION}}`
-- 基準版本：`{{BASE_VERSION}}`
-- 預覽通道：`{{PRERELEASE_LABEL}}`
-- 對應來源：`{{TARGET_REF}}`（另列完整提交識別碼與 CI 連結）
+## Changes and limitations
 
-## 變更與限制
+Use English for the public GitHub notes. List only verified changes and include relevant installation or recovery instructions.
 
-只列此版本已驗證的變更。發布前補齊英文與繁體中文說明。
-
-[發布政策](../docs/release-policy.zh-TW.md)
+[Release policy](../docs/release-policy.en.md)
