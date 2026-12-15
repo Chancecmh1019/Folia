@@ -225,6 +225,7 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'lyrics_staff_pattern': bundle('lyrics', 'string'),
     'lyrics_staff_policy': bundle('lyrics', 'string'),
     'auto_use_best_lyric': bundle('lyrics', 'boolean'),
+    'automatic_lyric_source_mode_v1': bundle('lyrics', 'string', { note: 'portable automatic lyric source preference; no account or provider credentials' }),
     'lyrics_auto_ai_segmentation': bundle('lyrics', 'boolean', { note: 'runs a paid AI segmentation pass per song; off by default' }),
     'lyrics_keep_provider_word_timing': bundle('lyrics', 'boolean'),
     'preferred_alternative_lyric_source_v2': bundle('lyrics', 'string', { note: 'the versioned key of the fallback lyric source' }),
