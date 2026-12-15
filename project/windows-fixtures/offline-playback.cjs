@@ -25,103 +25,69 @@ function generateWave() {
 }
 
 async function openLibraryAfterOnboarding(page, { keyboardOnboarding = false } = {}) {
+  if (keyboardOnboarding) {
+    const deadline = Date.now() + 60_000;
+    let actedOnStep = null;
+    let folderActivated = false;
+    let evidence = null;
+    while (Date.now() < deadline) {
+      // Packaged CI found Sources in the live DOM, but Locator polling timed out
+      // before sending any key. Read and focus the real controls in one renderer
+      // round trip, with ordinary keyboard input and the existing playback gate.
+      evidence = await page.evaluate(({ actedOnStep, folderActivated }) => {
+        const visible = node => Boolean(node?.isConnected && node.getClientRects().length
+          && getComputedStyle(node).visibility === 'visible');
+        const prompt = [...document.querySelectorAll('[data-testid="playback-entry-view-prompt"]')].find(visible);
+        const step = prompt?.getAttribute('data-onboarding-page') ?? null;
+        const buttons = prompt ? [...prompt.querySelectorAll(
+          'button[data-testid="playback-entry-view-prompt-next"], button[data-testid="playback-entry-view-prompt-confirm"]',
+        )] : [];
+        const folder = document.querySelector('[aria-label="Folder"]');
+        const ready = !prompt && [...document.querySelectorAll('button')].some(button =>
+          visible(button) && !button.disabled
+          && (button.getAttribute('aria-label') ?? button.textContent?.trim()) === 'Import Folder');
+        const target = prompt ? (step && step !== actedOnStep ? buttons.find(visible) : null)
+          : (!folderActivated && !ready && visible(folder) ? folder : null);
+        const actionable = Boolean(target && !target.matches(':disabled, [aria-disabled="true"]'));
+        if (actionable) target.focus();
+        return {
+          ready, prompt: Boolean(prompt), step, buttons: buttons.length,
+          actionable, prepared: Boolean(actionable && document.activeElement === target),
+          focused: document.hasFocus(), folderVisible: visible(folder),
+        };
+      }, { actedOnStep, folderActivated });
+      if (evidence.ready) return;
+      if (!evidence.prompt) actedOnStep = null;
+      if (evidence.prepared) {
+        await page.keyboard.press('Enter');
+        if (evidence.prompt) {
+          actedOnStep = evidence.step;
+          folderActivated = false;
+        } else {
+          folderActivated = true;
+        }
+      }
+      await delay(75);
+    }
+    console.error('Installed library startup evidence:', JSON.stringify({ ...evidence, actedOnStep, folderActivated }));
+    throw new Error('The library did not become actionable after keyboard activation');
+  }
+
   const library = page.locator('[aria-label="Folder"]');
   const prompt = page.getByTestId('playback-entry-view-prompt');
   const continuePrompt = prompt.getByTestId('playback-entry-view-prompt-next')
     .or(prompt.getByTestId('playback-entry-view-prompt-confirm'));
-  const importFolder = page.getByRole('button', { name: 'Import Folder', exact: true }).first();
   const deadline = Date.now() + 30_000;
   let lastTimeout;
-  let folderActivated = false;
-  let actedOnStep = null;
-  let lastAction = null;
-
-  // Electron may rehydrate its preferences after reload and withdraw a prompt
-  // mid-animation. Re-evaluate what is actionable instead of waiting for the
-  // withdrawn control to come back. Exercise the real Folder control.
   while (Date.now() < deadline) {
     const action = await prompt.isVisible() ? continuePrompt : library;
     try {
       const timeout = Math.min(750, Math.max(1, deadline - Date.now()));
-      if (keyboardOnboarding) {
-        if (await importFolder.isVisible()) return;
-        const step = action === continuePrompt
-          ? await prompt.getAttribute("data-onboarding-page", { timeout })
-          : null;
-        if (action === library) {
-          actedOnStep = null;
-          if (folderActivated) {
-            // Sources onboarding can arrive after the packaged renderer mounts.
-            // Keep watching for it without activating a still-opening folder twice.
-            await delay(75);
-            continue;
-          }
-        } else if (actedOnStep !== null && step === actedOnStep) {
-          await delay(75);
-          continue;
-        }
-        await action.waitFor({ state: "visible", timeout });
-        if (!(await action.isEnabled({ timeout }))) {
-          await delay(75);
-          continue;
-        }
-        if (action === library) {
-          await library.press("Enter", { timeout });
-          folderActivated = true;
-        } else {
-          // The real Sources dialog can be visible while mouse hit testing still
-          // targets an overlay. Its enabled native button supports ordinary Enter.
-          // Keep at most one activation per phase; never dismiss via private state.
-          await continuePrompt.focus({ timeout });
-          const focused = await prompt.evaluate(node => {
-            const target = document.activeElement;
-            const kind = target?.getAttribute('data-testid');
-            return node.contains(target) && (kind === 'playback-entry-view-prompt-next'
-              || kind === 'playback-entry-view-prompt-confirm');
-          }, undefined, { timeout });
-          if (!focused) {
-            lastAction = { step, result: 'focus-not-confirmed' };
-            await delay(75);
-            continue;
-          }
-          await page.keyboard.press('Enter');
-          actedOnStep = step;
-          lastAction = { step, result: 'enter-sent' };
-          folderActivated = false;
-        }
-      } else {
-        await action.click({ timeout });
-        if (action === library) return;
-      }
+      await action.click({ timeout });
+      if (action === library) return;
     } catch (error) {
       if (error.name !== 'TimeoutError') throw error;
       lastTimeout = error;
-    }
-  }
-  if (keyboardOnboarding) {
-    try {
-      // A second activation can close the library while it is mounting.
-      await importFolder.waitFor({ state: 'visible', timeout: 20_000 });
-      return;
-    } catch (error) {
-      const rendered = await page.evaluate(() => {
-        const folder = document.querySelector('[aria-label="Folder"]');
-        const phase = document.querySelector('[data-testid="playback-entry-view-prompt"]')?.getAttribute('data-onboarding-page');
-        return {
-          focused: document.hasFocus(),
-          folderPresent: Boolean(folder),
-          folderVisible: Boolean(folder?.getClientRects().length),
-          modalCount: [...document.querySelectorAll('[role="dialog"]')].filter(node => node.getClientRects().length > 0).length,
-          onboardingStep: ['sources', 'library-suite', 'playback-entry-view'].includes(phase) ? phase : null,
-        };
-      }).catch(() => null);
-      console.error('Installed library startup evidence:', JSON.stringify({
-        ...rendered,
-        folderActivated,
-        lastAction,
-        lastTimeout: lastTimeout?.name ?? null,
-      }));
-      throw new Error('The library did not become actionable after keyboard activation', { cause: error });
     }
   }
   throw new Error('Could not open the library after startup onboarding', { cause: lastTimeout });
