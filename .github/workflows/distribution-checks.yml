@@ -19,7 +19,7 @@ jobs:
           node --check electron/main.cjs
           node --test project/distribution.test.cjs project/desktop-profile.test.cjs
       - name: Verify release contract and documentation
-        run: node --test project/release-contract.test.cjs
+        run: node --test project/release-contract.test.cjs project/verify-web-release.test.cjs
       - name: Verify four-language documentation links and coverage reporting
         run: |
           node project/docs-tools/check.mjs

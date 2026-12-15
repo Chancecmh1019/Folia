@@ -82,3 +82,6 @@ Report the comparison range, desktop version, Docker version, changed files, and
 ```
 
 End with the required future commit message: `release: vA.B.C`. Keep the Markdown notes aligned with the in-app cards, while allowing extra user-relevant fixes that do not merit a card.
+
+
+For a Web preview, download the verified Integration Build artifact for the exact revision. From that source checkout, run `node project/verify-web-release.cjs <tag> <source-sha> <candidate-directory> > release-notes.md`. The offline preflight checks the candidate and renders bilingual notes; it never publishes. Review the exact revision's browser evidence and generated notes before any authorized publication. The historical `project/publish-web-preview.sh` entry point refuses to publish.
