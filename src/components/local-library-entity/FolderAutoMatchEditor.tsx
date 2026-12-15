@@ -8,6 +8,7 @@ import { batchAutoMatchLocalSongMetadata, useImportedSnapshotForLocalSong, type 
 import type { OnlineMetadataCandidate } from '../../services/onlineMetadataSearchService';
 import { getLocalSongAutoMatchSettings, useLocalLibrarySettingsStore } from '../../stores/useLocalLibrarySettingsStore';
 import { getLocalSongFieldsToFill, isAnyLocalSongFieldSwitchOn } from '../../utils/localSongFieldPlan';
+import { FolderAlbumBatchEdit } from './FolderAlbumBatchEdit';
 import { FolderSongPicker } from './FolderSongPicker';
 import { folderAutoMatchOutcome, partitionFolderAutoMatchSongs, type FolderAutoMatchOutcome } from './folderAutoMatchStatus';
 
@@ -56,6 +57,7 @@ export const FolderAutoMatchEditor = ({ songs, assignments, isDaylight, onManual
     const blockedReason = !metadataSwitchOn
         ? t('localLibrarySettings.folderMatch.switchesOff')
         : !hasMetadataSource ? t('localLibrarySettings.folderMatch.noSource') : null;
+    const [manualBusy, setManualBusy] = useState(false);
     const [running, setRunning] = useState(false);
     const [restoringLocalInfo, setRestoringLocalInfo] = useState(false);
     const [completed, setCompleted] = useState(0);
@@ -66,7 +68,7 @@ export const FolderAutoMatchEditor = ({ songs, assignments, isDaylight, onManual
     const selectedCount = eligibleSongs.reduce((count, song) => count + Number(selectedSongIds.has(song.id)), 0);
     const allSelected = eligibleSongs.length > 0 && selectedCount === eligibleSongs.length;
     const localInfoCount = songs.length - eligibleSongs.length;
-    const busy = running || restoringLocalInfo;
+    const busy = running || restoringLocalInfo || manualBusy;
 
     useEffect(() => {
         if (selectAllRef.current) {
@@ -153,6 +155,12 @@ export const FolderAutoMatchEditor = ({ songs, assignments, isDaylight, onManual
                     </div>
                 )}
             </div>
+            <FolderAlbumBatchEdit
+                selectedIds={eligibleSongs.filter(song => selectedSongIds.has(song.id)).map(song => song.id)}
+                locked={running || restoringLocalInfo}
+                onBusy={setManualBusy}
+                onChanged={onChanged}
+            />
             {blockedReason && (
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-500">
                     <Info size={14} className="shrink-0" />

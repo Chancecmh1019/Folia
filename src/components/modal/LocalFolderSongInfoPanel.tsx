@@ -5,6 +5,7 @@ import type { LocalSong } from '../../types';
 import type { LocalLibraryAssignment } from '../../types/localLibrary';
 import { notifyLocalSongsPatched } from '../../services/localMusicEvents';
 import { openSettings } from '../../stores/useSettingsModalStore';
+import { FolderDuplicateReview } from '../local-library-entity/FolderDuplicateReview';
 import { FolderAutoMatchEditor } from '../local-library-entity/FolderAutoMatchEditor';
 import { LocalSongMetadataMatchDialog } from './LocalSongMetadataMatchDialog';
 
@@ -44,6 +45,7 @@ export const LocalFolderSongInfoPanel = ({ folderName, songs, assignments, isDay
                     <button type="button" onClick={onClose} className="rounded-full p-2.5 hover:bg-current/10"><X size={21} /></button>
                 </header>
                 <main className="min-h-0 flex-1 overflow-y-auto p-6 custom-scrollbar">
+                    <FolderDuplicateReview songs={songs} onEdit={setManualMatchSong} />
                     <FolderAutoMatchEditor
                         songs={songs}
                         assignments={assignments}
