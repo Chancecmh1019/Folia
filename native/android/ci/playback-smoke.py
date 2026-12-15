@@ -28,7 +28,9 @@ def screen():
 
 
 def find(nodes, label, package=None):
-    return next((n for n in nodes if label in (n.get("text"), n.get("content-desc"))
+    # Android's theme exposes button labels in all caps in the accessibility tree.
+    wanted = label.casefold()
+    return next((n for n in nodes if wanted in (n.get("text", "").casefold(), n.get("content-desc", "").casefold())
                  and (package is None or n.get("package") == package)), None)
 
 
