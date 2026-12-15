@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, FileAudio, Loader2, Piano, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { applyManualLibraryDraft } from '../../services/localLibraryCatalogService';
+import { MusicBrainzDraftSearch } from './local-metadata/MusicBrainzDraftSearch';
+import { musicBrainzMetadataAvailable, type MusicBrainzDraftCandidate } from '../../services/musicBrainzMetadataSearch';
 import { LocalMetadataDraft } from './local-metadata/LocalMetadataDraft';
 import type { LocalSong } from '../../types';
 import type { LocalLibraryAssignment } from '../../types/localLibrary';
@@ -44,13 +47,18 @@ interface LocalSongMetadataMatchDialogProps {
     onChanged: () => Promise<void>;
 }
 
-export const LocalSongMetadataMatchDialog = ({ song, assignment, isDaylight, onClose, onChanged }: LocalSongMetadataMatchDialogProps) => {
+export const LocalSongMetadataMatchDialog = (props: LocalSongMetadataMatchDialogProps) =>
+    <LocalSongMetadataMatchDialogForSong key={props.song.id} {...props} />;
+
+const LocalSongMetadataMatchDialogForSong = ({ song, assignment, isDaylight, onClose, onChanged }: LocalSongMetadataMatchDialogProps) => {
     const { t, i18n } = useTranslation();
     // The sources that can match a local song now (crossSource.ts); one that is not there has no tab. The tab
     // chosen falls back to the first while its source is away, and is the chosen one again once it is back.
     // A source the anonymous fallback answers for is marked 「匿名」 (its details may differ from a signed-in search).
     const { ready, routes } = useCrossSourceParticipants('metadata');
     const sources = ready as OnlineMetadataSource[];
+    const [musicBrainz, setMusicBrainz] = useState(false);
+    const [mbPicked, setMbPicked] = useState<{ songId: string; candidate: MusicBrainzDraftCandidate } | null>(null);
     const [chosenSource, setSource] = useState<OnlineMetadataSource | null>(null);
     const source: OnlineMetadataSource | undefined = chosenSource && sources.includes(chosenSource) ? chosenSource : sources.at(0);
     const [query, setQuery] = useState(() => buildLocalSongMetadataSearchQuery(song));
@@ -81,6 +89,7 @@ export const LocalSongMetadataMatchDialog = ({ song, assignment, isDaylight, onC
     const useOnlineCover = coverSwitch ?? Boolean(song.useOnlineCover);
     const localCoverUrl = getLocalCoverAssetUrl(song.localCoverAssetId, 512);
     const requestIdRef = useRef(0);
+    useEffect(() => () => { requestIdRef.current++; }, []);
     const { ask: askConfirm, dialog: confirmDialog } = useConfirmDialog(isDaylight);
     const target = useMemo(() => buildLocalSongMetadataSearchTarget(song, shown ?? undefined), [song, shown]);
     const currentTitle = song.title;
@@ -131,7 +140,7 @@ export const LocalSongMetadataMatchDialog = ({ song, assignment, isDaylight, onC
     // nothing until it is sent. What the source before found goes first, and its search still under way is dropped.
     const searchedSourceRef = useRef<OnlineMetadataSource | null>(null);
     useEffect(() => {
-        if (!source || !shownRead || searchedSourceRef.current === source) return;
+        if (musicBrainz || !source || !shownRead || searchedSourceRef.current === source) return;
         if (searchedSourceRef.current !== null) {
             requestIdRef.current += 1;
             setResults([]);
@@ -140,7 +149,7 @@ export const LocalSongMetadataMatchDialog = ({ song, assignment, isDaylight, onC
         }
         searchedSourceRef.current = source;
         void search();
-    }, [source, shownRead, search]);
+    }, [source, shownRead, search, musicBrainz]);
     const apply = async () => {
         if (!selected) return;
         const replacesProtectedArtist = selected.artists.length > 0 && ['manual', 'split'].includes(assignment?.artistOrigin || '');
@@ -198,6 +207,7 @@ export const LocalSongMetadataMatchDialog = ({ song, assignment, isDaylight, onC
             setMarkingPureMusic(false);
         }
     };
+    const draftMb = musicBrainz && mbPicked?.songId === song.id ? mbPicked.candidate : null;
     const busy = applying || restoringLocalInfo || markingPureMusic;
     const panelTheme = isDaylight ? 'border-black/10 bg-white text-zinc-900' : 'border-white/10 bg-zinc-950 text-white';
 
@@ -237,26 +247,41 @@ export const LocalSongMetadataMatchDialog = ({ song, assignment, isDaylight, onC
                         language={i18n?.resolvedLanguage ?? i18n?.language}
                         current={{
                             title: currentTitle || song.importedMetadata.title,
-                            artist: (shown?.artists ?? song.importedMetadata.artistNames).join(', '),
+                            artist: (shown?.artists ?? song.importedMetadata.artistNames).join('\n'),
                             album: (shown ? shown.album : song.importedMetadata.albumName) ?? '',
                             track: song.trackNumber == null ? '' : String(song.trackNumber),
                             disc: song.discNumber == null ? '' : String(song.discNumber),
                         }}
+                        candidate={draftMb ? { source: 'MusicBrainz', fields: draftMb.fields } : !musicBrainz && selected ? { source: omni.getProviderLabel(selected.source), fields: {
+                            ...(selected.title ? { title: selected.title } : {}),
+                            ...(selected.artists.length ? { artist: selected.artists.map(artist => artist.name).join('\n') } : {}),
+                            ...(selected.album?.name ? { album: selected.album.name } : {}),
+                        } } : undefined}
+                        onApply={async patch => {
+                            await applyManualLibraryDraft(song.id, patch);
+                            await onChanged();
+                            onClose();
+                        }}
+
                     />
 
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
+                        {musicBrainzMetadataAvailable() && <button type="button" aria-pressed={musicBrainz}
+                            onClick={() => { requestIdRef.current++; setSearching(false); setMusicBrainz(true); }}
+                            className={`rounded-full px-4 py-2 text-xs font-bold ${musicBrainz ? 'bg-blue-500 text-white' : 'bg-current/10'}`}>MusicBrainz</button>}
                         {sources.map(item => (
                             <span key={item} className="inline-flex items-center gap-1">
                                 <button type="button" onClick={() => {
+                                    setMusicBrainz(false);
                                     if (item !== source) setSource(item);
-                                }} className={`rounded-full px-4 py-2 text-xs font-bold ${source === item ? 'bg-blue-500 text-white' : 'bg-current/10'}`}>
+                                }} className={`rounded-full px-4 py-2 text-xs font-bold ${!musicBrainz && source === item ? 'bg-blue-500 text-white' : 'bg-current/10'}`}>
                                     {SOURCE_LABEL_KEYS[item] ? t(SOURCE_LABEL_KEYS[item]) : omni.getProviderLabel(item)}
                                 </button>
                                 <AnonymousSourceTag routes={routes} sourceId={item} isDaylight={isDaylight} className="bg-current/10 opacity-70" />
                             </span>
                         ))}
                     </div>
-                    <form onSubmit={event => { event.preventDefault(); void search(); }} className="flex gap-2">
+                    {!musicBrainz && <form onSubmit={event => { event.preventDefault(); void search(); }} className="flex gap-2">
                         <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-current/10 px-3">
                             <Search size={15} className="opacity-45" />
                             <input type="search" aria-label={t('localMusic.search')} value={query} onChange={event => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none" />
@@ -264,8 +289,10 @@ export const LocalSongMetadataMatchDialog = ({ song, assignment, isDaylight, onC
                         <button type="submit" disabled={searching || !query.trim()} className="rounded-xl bg-blue-500 px-4 text-sm font-bold text-white disabled:opacity-40">
                             {searching ? <Loader2 size={16} className="animate-spin" /> : t('localMusic.search')}
                         </button>
-                    </form>
-                    <div className="min-h-48 shrink-0 space-y-2">
+                    </form>}
+                    {musicBrainz && <MusicBrainzDraftSearch key={song.id} query={query} onQuery={setQuery} currentCover={currentCoverUrl}
+                        onPick={candidate => setMbPicked(candidate ? { songId: song.id, candidate } : null)} />}
+                    {!musicBrainz && <div className="min-h-48 shrink-0 space-y-2">
                         {results.map(candidate => (
                             <button key={`${candidate.source}:${candidate.songId}`} type="button" onClick={() => setSelected(candidate)} className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${selected === candidate ? 'border-blue-500 bg-blue-500/10' : 'border-current/10 hover:bg-current/5'}`}>
                                 <span className="min-w-0 flex-1">
@@ -286,8 +313,8 @@ export const LocalSongMetadataMatchDialog = ({ song, assignment, isDaylight, onC
                                     : searchOutcome === 'failed' ? t('search.error') : t('localMusic.enterMetadataSearch')}
                             </div>
                         )}
-                    </div>
-                    {selected && (
+                    </div>}
+                    {!musicBrainz && selected && (
                         <div className="grid gap-3 sm:grid-cols-2">
                             <div className="rounded-xl border border-current/10 p-3">
                                 <div className="mb-2 text-[11px] font-bold uppercase tracking-wider opacity-45">{t('localMusic.currentSongInfo')}</div>
@@ -349,7 +376,7 @@ export const LocalSongMetadataMatchDialog = ({ song, assignment, isDaylight, onC
                             {t(song.markedPureMusic ? 'localMusic.unmarkPureMusic' : 'localMusic.markPureMusic')}
                         </button>
                     </div>
-                    <button type="button" disabled={!selected || busy} onClick={() => void apply()} className="ml-auto flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 py-3 text-sm font-bold text-white disabled:opacity-35">
+                    <button type="button" disabled={musicBrainz || !selected || busy} onClick={() => void apply()} className="ml-auto flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 py-3 text-sm font-bold text-white disabled:opacity-35">
                         {applying && <Loader2 size={15} className="animate-spin" />}{t('localMusic.applyMetadataMatch')}
                     </button>
                 </div>

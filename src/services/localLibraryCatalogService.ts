@@ -146,6 +146,61 @@ export const applyManualMetadata = async (
   );
 };
 
+export interface ManualLibraryDraftPatch {
+  title?: string;
+  /** Already separate credits; punctuation inside an artist name is part of that name. */
+  artists?: readonly string[];
+  album?: string;
+  trackNumber?: number | null;
+  discNumber?: number | null;
+}
+
+/** Atomically update only approved display fields. Never touches the audio file, the imported snapshot or cover. */
+export const applyManualLibraryDraft = async (songId: string, patch: ManualLibraryDraftPatch): Promise<LocalSong> => {
+  const title = patch.title?.trim();
+  if (patch.title !== undefined && !title) throw new Error('Title is required');
+  for (const number of [patch.trackNumber, patch.discNumber]) {
+    if (number != null && (!Number.isInteger(number) || number < 1 || number > 9999)) throw new Error('Invalid track or disc number');
+  }
+  return await appDatabase.transaction(
+    'rw',
+    [appDatabase.local_music, appDatabase.local_library_entities, appDatabase.local_library_assignments],
+    async () => {
+      const song = await appDatabase.local_music.get(songId);
+      if (!song) throw new Error('Local track is no longer in the library');
+      const next: LocalSong = { ...song };
+      if (title !== undefined) { next.title = title; next.titleOrigin = 'manual-match'; }
+      if (patch.trackNumber !== undefined) next.trackNumber = patch.trackNumber ?? undefined;
+      if (patch.discNumber !== undefined) next.discNumber = patch.discNumber ?? undefined;
+      if (patch.artists !== undefined || patch.album !== undefined) {
+        const current = await appDatabase.local_library_assignments.get(songId);
+        const entities = await appDatabase.local_library_entities.toArray();
+        const assignment = current ?? createLocalLibraryAssignment(
+          songId,
+          resolveEntityNames(entities, 'artist', getImportedArtistNames(song)),
+          resolveEntityNames(entities, 'album', getImportedAlbumName(song) ? [getImportedAlbumName(song)!] : [])[0],
+          'import',
+        );
+        if (patch.artists !== undefined) {
+          assignment.artistEntityIds = resolveEntityNames(entities, 'artist', patch.artists.map(name => name.trim()).filter(Boolean), assignment.artistEntityIds);
+          assignment.artistOrigin = 'manual';
+        }
+        if (patch.album !== undefined) {
+          const album = patch.album.trim();
+          assignment.albumEntityId = album
+            ? resolveEntityNames(entities, 'album', [album], assignment.albumEntityId ? [assignment.albumEntityId] : [])[0]
+            : undefined;
+          assignment.albumOrigin = 'manual';
+        }
+        await appDatabase.local_library_entities.bulkPut(entities);
+        await appDatabase.local_library_assignments.put({ ...assignment, updatedAt: Date.now() });
+      }
+      await appDatabase.local_music.put(sanitizeLocalSongForStorage(next));
+      return next;
+    },
+  );
+};
+
 /**
  * Sets every shown name of the song (title, artists, album) back to the file's, manual ones too, with `songPatch`
  * applied. `forgetOnlineMatch`: "don't use online data", which also forgets the stored online match whatever picked

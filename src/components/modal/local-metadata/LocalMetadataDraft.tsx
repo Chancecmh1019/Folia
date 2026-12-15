@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ManualLibraryDraftPatch } from '../../../services/localLibraryCatalogService';
 
 const fields = ['title', 'artist', 'album', 'track', 'disc'] as const;
 type Field = typeof fields[number];
@@ -17,40 +18,105 @@ const COPY: Record<string, Copy> = {
 
 const invalidNumber = (value: string): boolean => value !== '' && !/^[1-9][0-9]{0,3}$/.test(value);
 
-export function LocalMetadataDraft({ current, language }: { current: LocalMetadataFields; language?: string }) {
+type ImportedDraft = Partial<LocalMetadataFields>;
+
+/** Each supplied candidate field is optional; explicitly typed fields always take precedence. */
+export const buildLibraryDraftPatch = (current: LocalMetadataFields, imported: ImportedDraft, edits: ImportedDraft): ManualLibraryDraftPatch => {
+    const values = { ...current, ...imported, ...edits };
+    const patch: ManualLibraryDraftPatch = {};
+    for (const field of fields) {
+        const value = values[field].trim();
+        if (value === current[field].trim()) continue;
+        if (field === 'title') patch.title = value;
+        if (field === 'artist') patch.artists = value.split('\n').map(name => name.trim()).filter(Boolean);
+        if (field === 'album') patch.album = value;
+        if (field === 'track') patch.trackNumber = value ? Number(value) : null;
+        if (field === 'disc') patch.discNumber = value ? Number(value) : null;
+    }
+    return patch;
+};
+
+export interface LocalMetadataDraftProps {
+    current: LocalMetadataFields;
+    language?: string;
+    onApply?: (patch: ManualLibraryDraftPatch) => Promise<void>;
+    candidate?: { fields: ImportedDraft; source: string };
+}
+
+const APPLY_COPY: Record<string, { import: string; apply: string; note: string; failure: string; credits: string }> = {
+    en: { import: 'Import selected result into draft', apply: 'Apply to Folia library', note: 'Only the Folia library changes. The audio file and original tags are unchanged.', failure: 'Could not update the library.', credits: 'One artist credit per line.' },
+    'zh-TW': { import: '將選取的結果匯入草稿', apply: '套用到 Folia 曲庫', note: '只更新 Folia 曲庫，不會修改音訊檔或原始標籤。', failure: '無法更新曲庫。', credits: '每行填寫一位歌手或團名。' },
+    'zh-CN': { import: '将所选结果导入草稿', apply: '应用到 Folia 曲库', note: '只更新 Folia 曲库，不会修改音频文件或原始标签。', failure: '无法更新曲库。', credits: '每行填写一位歌手或团名。' },
+    ja: { import: '選択した検索結果を下書きに取り込む', apply: 'Folia ライブラリに適用', note: '変更は Folia ライブラリだけに適用されます。音声ファイルと元のタグは変更されません。', failure: 'ライブラリを更新できませんでした。', credits: 'アーティスト名は1行に1つ入力します。' },
+    ko: { import: '선택한 결과를 초안으로 가져오기', apply: 'Folia 보관함에 적용', note: 'Folia 보관함만 변경됩니다. 오디오 파일과 원본 태그는 변경되지 않습니다.', failure: '보관함을 업데이트하지 못했습니다.', credits: '한 줄에 아티스트 한 명을 입력하세요.' },
+};
+
+export function LocalMetadataDraft({ current, language, onApply, candidate }: LocalMetadataDraftProps) {
     const copy = COPY[language ?? 'en'] ?? COPY.en;
-    // Only locally typed fields override the baseline; an asynchronous library read
-    // can fill artist/album without erasing what was already typed.
-    const [edits, setEdits] = useState<Partial<LocalMetadataFields>>({});
+    const action = APPLY_COPY[language ?? 'en'] ?? APPLY_COPY.en;
+    const [edits, setEdits] = useState<ImportedDraft>({});
+    const [imported, setImported] = useState<ImportedDraft>({});
+    const [source, setSource] = useState('');
+    const [opened, setOpened] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState(false);
+    const values = { ...current, ...imported, ...edits };
+    const patch = buildLibraryDraftPatch(current, imported, edits);
+    const hasChanges = Object.keys(patch).length > 0;
     const invalid = (field: Field): boolean => {
-        const value = (edits[field] ?? current[field]).trim();
+        const value = values[field].trim();
         return field === 'title' ? value.length === 0 : field === 'track' || field === 'disc' ? invalidNumber(value) : false;
     };
+    const hasInvalid = fields.some(invalid);
+    const setField = (field: Field, value: string) => setEdits(prev => ({ ...prev, [field]: value }));
+    const apply = async () => {
+        if (!onApply || !hasChanges || hasInvalid || saving) return;
+        setSaving(true);
+        setError(false);
+        try { await onApply(patch); } catch { setError(true); } finally { setSaving(false); }
+    };
     return (
-        <details className="rounded-xl border border-current/15 p-3">
-            <summary className="cursor-pointer rounded text-sm font-semibold focus-visible:outline">{copy.heading}</summary>
-            <p className="my-2 text-xs opacity-75">{copy.note}</p>
-            <div className="grid gap-2 sm:grid-cols-2">
-                {fields.map(field => (
-                    <label key={field} className="grid gap-1 text-sm">
-                        <span>{copy.labels[field]}</span>
-                        <input
-                            aria-invalid={invalid(field)}
-                            inputMode={field === 'track' || field === 'disc' ? 'numeric' : undefined}
-                            className="min-w-0 rounded border border-current/20 bg-transparent p-2 focus-visible:outline"
-                            value={edits[field] ?? current[field]}
-                            onChange={event => setEdits(prev => ({ ...prev, [field]: event.target.value }))}
-                        />
-                    </label>
-                ))}
+        <section className="rounded-xl border border-current/15 p-3">
+            <div className="flex flex-wrap items-center gap-2">
+                <button type="button" aria-expanded={opened} className="rounded text-sm font-semibold focus-visible:outline" onClick={() => setOpened(!opened)}>{copy.heading}</button>
+                {candidate && <button type="button" disabled={saving} className="rounded border border-current/20 px-3 py-1.5 text-sm" onClick={() => {
+                    setImported(candidate.fields);
+                    setSource(candidate.source);
+                    setOpened(true);
+                }}>{action.import} · {candidate.source}</button>}
             </div>
-            {fields.some(invalid) && <p role="status" className="mt-2 text-sm">{copy.invalid}</p>}
-            <dl className="mt-3 grid grid-cols-2 gap-2 break-words text-sm">
-                <div><dt className="font-semibold">{copy.before}</dt>{fields.map(field => <dd key={field}>{copy.labels[field]}: {current[field] || '—'}</dd>)}</div>
-                <div><dt className="font-semibold">{copy.after}</dt>{fields.map(field => <dd key={field}>{copy.labels[field]}: {invalid(field) ? '—' : (edits[field] ?? current[field]).trim() || '—'}</dd>)}</div>
-            </dl>
-            <button type="button" disabled={!Object.keys(edits).length} onClick={() => setEdits({})}
-                className="mt-3 rounded border border-current/20 px-3 py-1.5 text-sm disabled:opacity-40">{copy.reset}</button>
-        </details>
+            <div hidden={!opened}>
+                <p className="my-2 text-xs opacity-75">{onApply ? action.note : copy.note}</p>
+                {source && <p className="mb-2 text-xs">{source}</p>}
+                <div className="grid gap-2 sm:grid-cols-2">
+                    {fields.map(field => (
+                        <label key={field} className="grid gap-1 text-sm">
+                            <span>{copy.labels[field]}</span>
+                            {field === 'artist' ? <textarea rows={2} value={values[field]} disabled={saving}
+                                className="min-w-0 rounded border border-current/20 bg-transparent p-2 focus-visible:outline"
+                                onChange={event => setField(field, event.target.value)} />
+                                : <input aria-invalid={invalid(field)} inputMode={field === 'track' || field === 'disc' ? 'numeric' : undefined}
+                                    className="min-w-0 rounded border border-current/20 bg-transparent p-2 focus-visible:outline"
+                                    value={values[field]} disabled={saving} onChange={event => setField(field, event.target.value)} />}
+                        </label>
+                    ))}
+                </div>
+                <p className="mt-1 text-xs opacity-70">{action.credits}</p>
+                {hasInvalid && <p role="status" className="mt-2 text-sm">{copy.invalid}</p>}
+                {error && <p role="alert" className="mt-2 text-sm">{action.failure}</p>}
+                <dl className="mt-3 grid grid-cols-2 gap-2 whitespace-pre-line break-words text-sm">
+                    <div><dt className="font-semibold">{copy.before}</dt>{fields.map(field => <dd key={field}>{copy.labels[field]}: {current[field] || '—'}</dd>)}</div>
+                    <div><dt className="font-semibold">{copy.after}</dt>{fields.map(field => <dd key={field}>{copy.labels[field]}: {invalid(field) ? '—' : values[field].trim() || '—'}</dd>)}</div>
+                </dl>
+                <div className="mt-3 flex flex-wrap gap-2">
+                    <button type="button" disabled={saving || !Object.keys(edits).length && !Object.keys(imported).length}
+                        onClick={() => { setEdits({}); setImported({}); setSource(''); setError(false); }}
+                        className="rounded border border-current/20 px-3 py-1.5 text-sm disabled:opacity-40">{copy.reset}</button>
+                    {onApply && <button type="button" disabled={saving || !hasChanges || hasInvalid}
+                        className="rounded bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-40"
+                        onClick={() => void apply()}>{action.apply}</button>}
+                </div>
+            </div>
+        </section>
     );
 }

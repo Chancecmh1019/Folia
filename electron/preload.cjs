@@ -197,6 +197,8 @@ contextBridge.exposeInMainWorld('electron', {
     segmentLyrics: (lines) => ipcRenderer.invoke('segment-lyrics', lines),
     testAiConnection: (settings) => ipcRenderer.invoke('ai-test-connection', settings),
     listAiModels: (settings) => ipcRenderer.invoke('ai-list-models', settings),
+    musicBrainzMetadata: (requestId, input) => ipcRenderer.invoke('musicbrainz-metadata', requestId, input),
+    cancelMusicBrainzMetadata: requestId => ipcRenderer.invoke('musicbrainz-metadata-cancel', requestId),
     fetchLyricProxy: (url, init) => ipcRenderer.invoke('lyric-proxy-fetch', url, init),
     getLoginDiagnostics: (providerId) => ipcRenderer.invoke('get-login-diagnostics', providerId),
     runLoginSelfCheck: (providerId) => ipcRenderer.invoke('run-login-self-check', providerId),

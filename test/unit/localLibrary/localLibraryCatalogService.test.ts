@@ -6,6 +6,7 @@ import {
     applyAutoMatchedOnlineMetadata,
     applyMatchedMetadata,
     applyManualMetadata,
+    applyManualLibraryDraft,
     patchLocalSongLyricMatch,
     assignImportedSongs,
     deleteSongAssignment,
@@ -56,6 +57,25 @@ describe('localLibraryCatalogService', () => {
     afterEach(async () => {
         vi.restoreAllMocks();
         await appDatabase.delete();
+    });
+
+    it('persists approved draft fields without changing imported tags, file reference, or cover', async () => {
+        const original = song('draft-song', { localCoverAssetId: 'existing-cover', trackNumber: 7, discNumber: 1 });
+        await assignImportedSongs([original]);
+        const coverBefore = (await appDatabase.local_music.get(original.id))?.localCoverAssetId;
+        await applyManualLibraryDraft(original.id, { title: '手動曲名', artists: ['AC/DC', '김'], album: '別版', trackNumber: 4, discNumber: 2 });
+        appDatabase.close();
+        await appDatabase.open();
+        const saved = await appDatabase.local_music.get(original.id);
+        expect(saved).toMatchObject({ title: '手動曲名', trackNumber: 4, discNumber: 2, filePath: original.filePath });
+        expect(saved?.localCoverAssetId).toBe(coverBefore);
+        expect(saved?.importedMetadata).toEqual(original.importedMetadata);
+        const assignment = await appDatabase.local_library_assignments.get(original.id);
+        const artists = await appDatabase.local_library_entities.bulkGet(assignment!.artistEntityIds);
+        expect(artists.map(item => item?.displayName)).toEqual(['AC/DC', '김']);
+        expect((await appDatabase.local_library_entities.get(assignment!.albumEntityId!))?.displayName).toBe('別版');
+        await expect(applyManualLibraryDraft(original.id, { title: 'No partial write', discNumber: 0 })).rejects.toThrow();
+        expect((await appDatabase.local_music.get(original.id))?.title).toBe('手動曲名');
     });
 
     it('groups same-folder same-name albums even when track artists differ', async () => {
