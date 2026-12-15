@@ -3,10 +3,22 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { setTimeout: delay } = require('node:timers/promises');
 const { _electron } = require('@playwright/test');
 const { statFile } = require('@electron/asar');
 const { exerciseOfflinePlayback } = require('../windows-fixtures/offline-playback.cjs');
 const { version } = require('../../package.json');
+
+// The hosted app window can be occluded while DevTools is still responsive.
+// Poll from Node instead of tying acceptance to Chromium's animation frame scheduler.
+async function pollRenderer(page, predicate, timeout, description) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    if (await page.evaluate(predicate)) return;
+    await delay(75);
+  }
+  throw new Error(`Timed out waiting for ${description}`);
+}
 
 async function main() {
   assert.equal(process.platform, 'darwin');
@@ -47,10 +59,10 @@ async function main() {
       await page.waitForURL(url => url.protocol === 'file:' && url.pathname.endsWith('/dist/index.html'),
         { waitUntil: 'domcontentloaded', timeout: 30_000 });
       await page.context().setOffline(true);
-      await page.waitForFunction(() => location.protocol === 'file'
+      await pollRenderer(page, () => location.protocol === 'file'
         && window.electron?.platform === 'darwin'
         && (document.getElementById('root')?.childElementCount ?? 0) > 0,
-      undefined, { timeout: 60_000 });
+        60_000, 'the bundled Folia renderer');
     } catch (error) {
       const state = await page.evaluate(() => ({
         protocol: ['about:', 'file:', 'chrome-error:'].includes(location.protocol) ? location.protocol : 'other',
@@ -79,7 +91,9 @@ async function main() {
       packaged: true, arch: 'arm64', sandboxDisabled: false,
       userData: profile, sessionData: path.join(profile, 'chromium-session'),
     });
-    await exerciseOfflinePlayback(page, version);
+    await exerciseOfflinePlayback(page, version, {
+      waitForMedia: (predicate, timeout) => pollRenderer(page, predicate, timeout, 'the expected audio state'),
+    });
   } finally {
     await instance.close();
   }
