@@ -77,9 +77,9 @@ jobs:
         run: |
           npm exec -- playwright test --project components --workers 1 test/component/settingsHelpActions.spec.ts -g '版本更新按钮|按 Esc 关闭|English change headings'
           npm exec -- playwright test --project e2e --workers 1 test/ui/startupOnboarding.spec.ts -g 'startup displays notes|a fresh install is asked'
-      - name: Verify mobile search and the Settings Help entry
-        run: npm exec -- playwright test --project e2e --workers 1 test/ui/mobileSearchEntry.spec.ts
         env:
           FOLIA_COMMIT_NAME_LOOKUP: 'off'
+      - name: Verify mobile search and the Settings Help entry
+        run: npm exec -- playwright test --project e2e --workers 1 test/ui/mobileSearchEntry.spec.ts
         env:
           FOLIA_COMMIT_NAME_LOOKUP: 'off'
