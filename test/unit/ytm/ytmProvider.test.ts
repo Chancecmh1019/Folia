@@ -828,6 +828,22 @@ describe('YouTube Music provider', () => {
         expect(request).toHaveBeenLastCalledWith('song_detail_en', { id: 'm9SMT5ipbxk' });
     });
 
+    it.each([
+        ['아이돌', 'Idol'],
+        ['偶像', 'Idol'],
+    ])('uses the English catalog title as a lyric-search alias for %s', async (title, aliasTitle) => {
+        const id = 'm9SMT5ipbxk';
+        const song = normalizeYtmSong(wireSong(id, { name: title }));
+        const alias = ytmProvider.lyrics!.getSearchAlias!;
+        request.mockImplementation((operation) => operation === 'song_detail_en'
+            ? wireSong(id, { name: aliasTitle })
+            : wireSong(id, { name: title }));
+        await expect(alias(song)).resolves.toMatchObject({ title: aliasTitle, artist: 'YOASOBI' });
+        expect(request).toHaveBeenCalledExactlyOnceWith('song_detail_en', { id });
+        request.mockResolvedValueOnce(wireSong('cover000001', { name: aliasTitle }));
+        await expect(alias(song)).resolves.toBeNull();
+    });
+
     it('gives the artist\'s name from the English page for a name that is not in Latin letters, and from the Chinese page for one that is', async () => {
         const other = (song: unknown) => ytmProvider.lyrics!.getAlternateArtistName!(normalizeYtmSong(song));
         const named = (...names: string[]) => wireSong('rj5wZqReXQE', { artists: names.map(name => ({ id: '', name })) });
