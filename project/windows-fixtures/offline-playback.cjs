@@ -152,16 +152,42 @@ async function exerciseOfflinePlayback(page, version, options) {
   await page.locator(`[data-overlap-fit-line="${cueThree}"]`).first().waitFor({ timeout: 4_000 });
 
   await page.evaluate(() => document.activeElement?.blur());
-  await page.keyboard.press('Space');
-  await page.waitForFunction(() => [...document.querySelectorAll('audio[data-playback-deck]')]
-    .some(audio => audio.paused && audio.currentTime >= 4),
-  undefined, { timeout: 4_000 });
+  let shortcutFailure;
+  const intelQualification = options?.keyboardOnboarding === true;
+  try {
+    await page.keyboard.press('Space');
+    await page.waitForFunction(intel => [...document.querySelectorAll('audio[data-playback-deck]')]
+      .some(audio => audio.paused && audio.currentTime >= 4 && (!intel || !audio.ended)),
+    intelQualification, { timeout: 4_000 });
+  } catch (error) {
+    if (!intelQualification || error.name !== 'TimeoutError') throw error;
+    shortcutFailure = error;
+    // Keep the shortcut failure visible. Separately exercise the same track's
+    // accessible Pause button; never count reaching end of track as a pause.
+    const deckState = await page.evaluate(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+      .map(({ paused, ended, currentTime }) => ({ paused, ended, currentTime })));
+    console.log('Intel Space qualification timed out; audio deck state:', JSON.stringify(deckState));
+    const pause = trackCard.locator('button[data-grid-card-play="playing"]');
+    try {
+      await pause.waitFor({ timeout: 10_000 });
+      await pause.press('Enter', { timeout: 10_000 });
+      await page.waitForFunction(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+        .some(audio => audio.paused && !audio.ended && audio.currentTime >= 4),
+      undefined, { timeout: 10_000 });
+    } catch (buttonError) {
+      throw new AggregateError([shortcutFailure, buttonError], 'Intel Space and track Pause checks did not both pass');
+    }
+  }
   const clock = () => page.evaluate(() => [...document.querySelectorAll('audio[data-playback-deck]')]
     .find(audio => audio.paused && audio.currentTime >= 4)?.currentTime ?? null);
   const before = await clock();
   await delay(350);
   const after = await clock();
   assert(before !== null && after !== null && Math.abs(after - before) <= 0.05, 'Playback clock advanced after pause');
+  if (shortcutFailure) {
+    console.log('PASS Intel track Pause button stops the playback clock');
+    throw new Error('The Pause button worked, but Intel Space shortcut qualification did not pass', { cause: shortcutFailure });
+  }
 }
 
 module.exports = { exerciseOfflinePlayback, openLibraryAfterOnboarding };
