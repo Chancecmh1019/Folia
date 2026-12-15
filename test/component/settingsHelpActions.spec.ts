@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures';
 import { APP_VERSION, readExactEnglishReleaseIntro } from '../helpers/appState';
+import { readFileSync } from 'node:fs';
 
 // test/component/settingsHelpActions.spec.ts
 
@@ -183,10 +184,20 @@ test('release notes show English change headings with Traditional Chinese detail
     });
     await page.getByTestId('help-release-notes').click();
     const dialog = page.getByTestId('release-notes-dialog');
-    await expect(dialog.getByRole('heading', { name: '新增功能' })).toBeVisible();
-    await expect(dialog.getByRole('heading', { name: '問題修正' })).toBeVisible();
-    await expect(dialog.getByRole('heading', { name: '發行範圍' })).toBeVisible();
-    await expect(dialog.locator('p[lang="en"]').filter({ hasText: 'fix(lyrics):' })).toContainText('Preserve original timing');
-    await expect(dialog).toContainText('保留原有的逐字時間');
+    const catalog: typeof import('../../src/components/modal/distributionReleaseNotes.json') = JSON.parse(
+        readFileSync(new URL('../../src/components/modal/distributionReleaseNotes.json', import.meta.url), 'utf8'),
+    );
+    const changes = catalog.byVersion[APP_VERSION as keyof typeof catalog.byVersion].changes;
+    expect(changes.length).toBeGreaterThan(0);
+    for (const kind of ['feat', 'fix', 'scope'] as const) {
+        const change = changes.find(entry => entry.kind === kind);
+        if (!change) {
+            await expect(dialog.getByRole('heading', { name: catalog.sections[kind]['zh-TW'] })).toHaveCount(0);
+            continue;
+        }
+        await expect(dialog.getByRole('heading', { name: catalog.sections[kind]['zh-TW'] })).toBeVisible();
+        await expect(dialog.locator('p[lang="en"]').filter({ hasText: `${kind}(${change.scope}):` }).filter({ hasText: change.summary })).toBeVisible();
+        await expect(dialog).toContainText(change.detail['zh-TW']);
+    }
     expect(await dialog.evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(await dialog.evaluate(el => el.clientWidth + 1));
 });

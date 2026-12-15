@@ -16,7 +16,7 @@
       "repo": "Folia"
     }
   },
-  "version": "0.0.1-web.preview.1",
+  "version": "0.0.1-web.preview.2",
   "license": "AGPL-3.0",
   "type": "module",
   "main": "electron/main.cjs",
