@@ -95,14 +95,31 @@ def make_wav(output):
             wav.writeframes(samples.tobytes())
 
 
+def stage_fixture(local):
+    # The package manager may accept installs before emulated shared storage
+    # is writable after boot. Wait for the actual file, not just boot_completed.
+    remote = f"/sdcard/Download/{FIXTURE}"
+    size = os.path.getsize(local)
+    for attempt in range(12):
+        try:
+            adb("shell", "mkdir", "-p", "/sdcard/Download")
+            adb("push", local, remote)
+            if adb("shell", "stat", "-c", "%s", remote) != str(size):
+                raise AssertionError("The emulator WAV has an unexpected size")
+            return
+        except subprocess.CalledProcessError:
+            if attempt == 11:
+                raise
+            time.sleep(2)
+
+
 def main():
     if os.environ.get("ANDROID_SERIAL") != "emulator-5564" or adb("emu", "avd", "name").splitlines()[0] != "folia-smoke":
         raise RuntimeError("Requires the dedicated Folia test emulator")
     with tempfile.TemporaryDirectory() as tmp:
         local = os.path.join(tmp, FIXTURE)
         make_wav(local)
-        adb("shell", "mkdir", "-p", "/sdcard/Download")
-        adb("push", local, f"/sdcard/Download/{FIXTURE}")
+        stage_fixture(local)
 
     adb("shell", "am", "start", "-W", "-n", COMPONENT)
     tap(await_node(LABEL, PACKAGE))
