@@ -5,6 +5,7 @@ import { applyManualLibraryDraft } from '../../services/localLibraryCatalogServi
 import { MusicBrainzDraftSearch } from './local-metadata/MusicBrainzDraftSearch';
 import { musicBrainzMetadataAvailable, type MusicBrainzDraftCandidate, type CoverArtArchiveSelection } from '../../services/musicBrainzMetadataSearch';
 import { LocalMetadataDraft } from './local-metadata/LocalMetadataDraft';
+import { LocalLyricDraft } from './local-metadata/LocalLyricDraft';
 import type { LocalSong } from '../../types';
 import type { LocalLibraryAssignment } from '../../types/localLibrary';
 import { getLocalCoverAssetUrl } from '../../services/localCoverAssetUrl';
@@ -270,6 +271,7 @@ const LocalSongMetadataMatchDialogForSong = ({ song, assignment, isDaylight, onC
 
                     />
 
+                    <LocalLyricDraft song={song} language={i18n?.resolvedLanguage ?? i18n?.language} onChanged={onChanged} />
                     <div className="flex flex-wrap gap-2">
                         {musicBrainzMetadataAvailable() && <button type="button" aria-pressed={musicBrainz}
                             onClick={() => { requestIdRef.current++; setSearching(false); setMusicBrainz(true); }}
