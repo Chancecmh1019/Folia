@@ -1,31 +1,25 @@
-import { FolderCog, LifeBuoy, PanelsLeftBottom, Puzzle, Sparkles, Terminal } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import notes from './distributionReleaseNotes.json';
 
-// src/components/modal/newFeaturesRelease.ts
+type LocalizedNotes = { intro: string; items: readonly string[] };
+type NoteLanguage = keyof typeof notes.unavailable;
+const entries: Readonly<Record<string, Partial<Record<NoteLanguage, LocalizedNotes>>>> = notes.byVersion;
 
-type NewFeatureCard = {
-    id: string;
-    icon: LucideIcon;
+const noteLanguage = (language?: string | null): NoteLanguage => {
+    const value = language?.toLowerCase() ?? '';
+    if (/^zh(?:-|$)/.test(value)) {
+        return /(?:^|-)(?:tw|hk|mo|hant)(?:-|$)/.test(value) ? 'zh-TW' : 'zh-CN';
+    }
+    if (/^ja(?:-|$)/.test(value)) return 'ja';
+    if (/^ko(?:-|$)/.test(value)) return 'ko';
+    return 'en';
 };
 
-type NewFeaturesRelease = {
-    i18nKey: string;
-    /** 重大更新：介绍上方显示「<代号> Update · 重大更新」标签；代号不翻译，文案在 help.majorUpdateLabel。
-     *  servicePack：同一重大更新的热修复版，标签改成「<代号> Update SP<n> · 重大更新」，文案在 help.servicePackLabel。 */
-    majorUpdate?: { codename: string; servicePack?: number };
-    features: NewFeatureCard[];
+/** Match the complete embedded version; a beta is not its stable counterpart. */
+export const getReleaseNotes = (version: string | null | undefined, language?: string | null): LocalizedNotes | null => {
+    if (!version || !Object.hasOwn(entries, version)) return null;
+    const entry = entries[version];
+    return entry[noteLanguage(language)] ?? entry.en ?? null;
 };
 
-// Defines the current release's cards; their localized text lives under i18nKey in every locale.
-export const NEW_FEATURES_RELEASE: NewFeaturesRelease = {
-    i18nKey: 'releaseNotes.v0_8_4',
-    majorUpdate: { codename: 'Fresco', servicePack: 1 },
-    features: [
-        { id: 'communitySources', icon: Puzzle },
-        { id: 'lyricFallback', icon: LifeBuoy },
-        { id: 'localLibrary', icon: FolderCog },
-        { id: 'tune', icon: Terminal },
-        { id: 'bravaisHome', icon: PanelsLeftBottom },
-        { id: 'moreDetails', icon: Sparkles },
-    ],
-};
+export const getMissingReleaseNotesMessage = (language?: string | null): string => notes.unavailable[noteLanguage(language)];
+export const getInstalledReleaseVersion = (): string | null => typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : null;

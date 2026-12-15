@@ -97,7 +97,7 @@ const {
   getUpdateProviderConfig,
   resolveReleaseChannel,
 } = require('./updateChannels.cjs');
-const { discoverUpdateVersion, settleWithin } = require('./updateCheckMirrors.cjs');
+const { discoverIndependentUpdateVersion, settleWithin } = require('./updateCheckMirrors.cjs');
 const { readNetRequestText } = require('./netRequestText.cjs');
 const { bindSafeNetFetch } = require('./safeNetFetch.cjs');
 
@@ -4371,9 +4371,14 @@ async function checkForUpdates({ manual = false } = {}) {
     updater.autoDownload = getAutoUpdateEnabled();
     await runUpdaterCheck(updater);
   } catch (error) {
-    // GitHub could not be read: the public proxies can still say whether there is a new version.
-    console.warn('[Updater] GitHub update check failed, asking the mirrors', error);
-    return checkForManualUpdateAvailability({ githubError: error });
+    // The independent release path fails closed instead of consulting public mirrors.
+    setUpdateState({
+      status: 'error',
+      error: error instanceof Error ? error.message : String(error),
+      lastCheckedAt: Date.now(),
+      downloadProgress: null,
+      githubFailed: true,
+    });
   }
 
   return getUpdateStatus();
@@ -4397,9 +4402,8 @@ function readUpdateMetadataText(url, signal) {
   });
 }
 
-// Finds the newest version without the updater: from GitHub, then from the public proxies when GitHub
-// cannot be read. `githubError` says the updater has just failed to read GitHub, which is not tried again.
-async function checkForManualUpdateAvailability({ githubError = null } = {}) {
+// Finds the newest version without the updater, only through this distribution's GitHub release path.
+async function checkForManualUpdateAvailability() {
   const releaseChannel = getCurrentReleaseChannel();
   const discovery = getUpdateDiscoveryConfig(releaseChannel, FOLIA_GITHUB_REPOSITORY);
   if (!discovery) {
@@ -4414,7 +4418,7 @@ async function checkForManualUpdateAvailability({ githubError = null } = {}) {
     const ses = session.fromPartition('folia-update-check');
     await ses.setProxy({ mode: 'system' });
     await ses.forceReloadProxyConfig();
-    found = await discoverUpdateVersion({ githubUrl: discovery.url, readText: readUpdateMetadataText, githubError });
+    found = await discoverIndependentUpdateVersion({ githubUrl: discovery.url, readText: readUpdateMetadataText });
   } catch (error) {
     setUpdateState({
       status: 'error',
@@ -4437,7 +4441,7 @@ async function checkForManualUpdateAvailability({ githubError = null } = {}) {
     lastCheckedAt: Date.now(),
     downloadProgress: null,
     checkedVia: found.via,
-    githubFailed: found.via === 'mirror',
+    githubFailed: false,
   });
 
   return getUpdateStatus();

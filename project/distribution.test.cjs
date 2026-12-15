@@ -25,6 +25,25 @@ test('explicit future activation preserves channel selection and remains on this
     /^https:\/\/github\.com\/Chancecmh1019\/Folia\/releases\/download\//);
 });
 
+test('independent discovery requests only the repository metadata, with no mirror fallback', async () => {
+  const { discoverIndependentUpdateVersion } = require('../electron/updateCheckMirrors.cjs');
+  const calls = [];
+  const githubUrl = getUpdateDiscoveryConfig(resolveReleaseChannel(manifest.version, 'realeco'), distributionConfig.repository).url;
+  const record = async (url) => { calls.push(url); return 'version: 0.8.5'; };
+  assert.deepEqual(await discoverIndependentUpdateVersion({ githubUrl, readText: record }), { version: '0.8.5', via: 'github' });
+  await assert.rejects(discoverIndependentUpdateVersion({
+    githubUrl, readText: async (url) => { calls.push(url); throw new Error('offline'); },
+  }), /offline/);
+  for (const url of [
+    githubUrl.replace('Chancecmh1019/Folia', 'chthollyphile/folia-major'),
+    githubUrl.replace('github.com', 'mirror.example'),
+    githubUrl + '?variant=preview',
+  ]) {
+    await assert.rejects(discoverIndependentUpdateVersion({ githubUrl: url, readText: record }), /Chancecmh1019/);
+  }
+  assert.deepEqual(calls, [githubUrl, githubUrl]);
+});
+
 test('invalid destinations fail closed', () => {
   for (const owner of [undefined, '', '..', 'example.org/path']) {
     assert.throws(() => createDistributionConfig({

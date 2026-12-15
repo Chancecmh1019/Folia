@@ -34,14 +34,17 @@ test('download artifacts have consistent public naming, without changing isolate
   assert.equal(build.nsis.deleteAppDataOnUninstall, false);
 });
 
-test('current version and in-app release description match', () => {
-  const guide = load('src/components/modal/userGuideContent.ts');
-  const release = load('src/components/modal/newFeaturesRelease.ts');
-  const escaped = manifest.version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  assert.match(guide, new RegExp('USER_GUIDE_AUTO_OPEN_VERSION[^\\n]*= [\\x27\\x22]' + escaped + '[\\x27\\x22]'));
-  const i18nKey = 'releaseNotes.v' + manifest.version.replace(/\./g, '_');
-  assert.ok(release.includes(i18nKey),
-    'The in-app release notes must match package.json before changing the distribution version');
+test('the exact application version has complete localized release notes', () => {
+  const entries = JSON.parse(load('src/components/modal/distributionReleaseNotes.json'));
+  const release = entries.byVersion[manifest.version];
+  assert.ok(release, 'Write notes for the exact package.json version, including any prerelease suffix');
+  const expectedLanguages = ['en', 'zh-TW', 'zh-CN', 'ja', 'ko'];
+  for (const locale of expectedLanguages) {
+    assert.ok(release[locale]?.intro.trim(), locale + ': missing release introduction');
+    assert.ok(release[locale].items.length > 0 && release[locale].items.every(item => item.trim()),
+      locale + ': missing release details');
+    assert.ok(entries.unavailable[locale]?.trim(), locale + ': missing unavailable state');
+  }
 });
 
 test('project entrypoints are localized and point to this distribution', () => {
