@@ -203,7 +203,9 @@ function createAiCredentialStore({ store, safeStorage, platform = process.platfo
     if (hasOpenAIKey && typeof store.get(OPENAI_API_KEY_ENDPOINT_KEY) !== 'string') {
       store.set(OPENAI_API_KEY_ENDPOINT_KEY, openAIEndpointOf(store.get('OPENAI_API_URL')));
     }
-    if (!canEncrypt()) {
+    // Do not initialize OS credential storage during startup unless there
+    // is a legacy plaintext key to migrate. Sealed keys are read on demand.
+    if (!AI_CREDENTIAL_KEYS.some(readPlain) || !canEncrypt()) {
       return;
     }
     for (const key of AI_CREDENTIAL_KEYS) {
