@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { installBaseState, mockKugouApi, openApp } from './helpers/appFixtures';
-import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY } from '../helpers/appState';
+import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY, readExactEnglishReleaseIntro } from '../helpers/appState';
 
 // test/ui/startupOnboarding.spec.ts
 // 首启引导的两页提问（2026-10-10）：第 1 页选资料库界面（只有 Grid / Bravais，测试构建里可用的 TUI 不出现），
@@ -34,7 +34,7 @@ const runsStartupSequence = (page: Page) => page.evaluate(async (appVersion) => 
 const boot = async (page: Page, seed?: (keys: { guideKey: string; releaseKey: string; appVersion: string }) => void) => {
     await installBaseState(page, { kugouMode: 'guest' });
     if (seed) {
-        await page.addInitScript(seed, { guideKey: GUIDE_VERSION_STORAGE_KEY, releaseKey: RELEASE_NOTES_SEEN_KEY, appVersion: APP_VERSION });
+        await page.addInitScript(seed, { guideKey: GUIDE_VERSION_STORAGE_KEY, releaseKey: RELEASE_NOTES_SEEN_KEY, appVersion: APP_VERSION, readExactEnglishReleaseIntro });
     }
     await mockKugouApi(page);
     await openApp(page);
@@ -97,7 +97,7 @@ test('startup displays notes for the installed release and marks that exact vers
     const dialog = page.getByTestId('release-notes-dialog');
     await expect(dialog).toBeVisible();
     await expect(page.getByRole('dialog').filter({ has: dialog })).toContainText(`v${APP_VERSION}`);
-    await expect(dialog).toContainText('independent distribution');
+    await expect(dialog).toContainText(readExactEnglishReleaseIntro());
     await page.getByTestId('release-notes-close').click();
     await expect.poll(() => storageOf(page, RELEASE_NOTES_SEEN_KEY)).toBe(APP_VERSION);
 });

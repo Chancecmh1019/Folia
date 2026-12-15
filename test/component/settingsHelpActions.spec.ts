@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { APP_VERSION, readExactEnglishReleaseIntro } from '../helpers/appState';
 
 // test/component/settingsHelpActions.spec.ts
 
@@ -9,8 +10,8 @@ test.beforeEach(async ({ mount }) => {
 test('版本更新按钮打开当前 release notes，并可关闭返回 Help', async ({ page }) => {
     await page.getByTestId('help-release-notes').click();
     await expect(page.getByTestId('release-notes-dialog')).toBeVisible();
-    await expect(page.getByRole('dialog').filter({ has: page.getByTestId('release-notes-dialog') })).toContainText('v0.8.4');
-    await expect(page.getByTestId('release-notes-dialog')).toContainText('independent distribution');
+    await expect(page.getByRole('dialog').filter({ has: page.getByTestId('release-notes-dialog') })).toContainText(`v${APP_VERSION}`);
+    await expect(page.getByTestId('release-notes-dialog')).toContainText(readExactEnglishReleaseIntro());
     await page.getByTestId('release-notes-close').click();
     await expect(page.getByTestId('release-notes-dialog')).toHaveCount(0);
 });

@@ -15,6 +15,17 @@ export const APP_VERSION: string = JSON.parse(
     readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8'),
 ).version as string;
 
+/** Read expected release copy independently of the UI resolver. No fallback to older versions. */
+export const readExactEnglishReleaseIntro = (): string => {
+    const file = new URL('../../src/components/modal/distributionReleaseNotes.json', import.meta.url);
+    const data = JSON.parse(readFileSync(fileURLToPath(file), 'utf8'));
+    const intro = data.byVersion?.[APP_VERSION]?.en?.intro;
+    if (typeof intro !== 'string' || !intro.trim()) {
+        throw new Error(`Missing English release notes for ${APP_VERSION}`);
+    }
+    return intro;
+};
+
 /** 对应 src/stores/useSettingsModalStore.ts 的 LAST_SEEN_GUIDE_VERSION_STORAGE_KEY */
 export const GUIDE_VERSION_STORAGE_KEY = 'folia_last_seen_ponder_onboarding_version';
 
