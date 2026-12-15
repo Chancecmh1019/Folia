@@ -12,6 +12,7 @@ const webPages = require('./webPages.cjs');
 const webSaves = require('./webSaves.cjs');
 const { createWebExplore } = require('./webExplore.cjs');
 const songVersion = require('./songVersion.cjs');
+const metadataLanguages = require('../metadataLanguages.json');
 
 // electron/ytm/ytmApiBridge.cjs
 
@@ -34,7 +35,8 @@ const WATCH_URL = 'https://music.youtube.com/youtubei/v1/next?prettyPrint=false'
 const MOBILE_CLIENT = Object.freeze({ clientName: 'ANDROID_MUSIC', clientVersion: '7.21.50' });
 // The app's languages as YouTube names them (`in` is the app's key for Indonesian).
 const METADATA_LANGUAGE_KEY = 'ytm-metadata-language';
-const PAGE_LANGUAGES = Object.freeze({ 'zh-CN': 'zh-CN', en: 'en', in: 'id' });
+const PAGE_LANGUAGES = Object.freeze({ ...metadataLanguages, in: 'id', vi: 'vi' });
+const isMetadataLanguage = value => typeof value === 'string' && Object.hasOwn(metadataLanguages, value);
 const PLAYLISTS_TAB = 'FEmusic_liked_playlists';
 const ALBUMS_TAB = 'FEmusic_liked_albums';
 const PRIVATE_RELEASES_TAB = 'FEmusic_library_privately_owned_releases';
@@ -242,16 +244,18 @@ function createYtmApiBridge({
     };
   };
 
-  // Songs, artists and albums are named as YouTube's pages name them, and the two sessions that
-  // read those pages default to the app's language: a song is named the same in a search and
-  // in a playlist, and in the language of the rest of the interface. Each language renames some
-  // artists. English romanises Chinese names ("Eason Chan"). zh-CN keeps those, in Simplified
-  // characters where YouTube has them so, and gives a few Western acts a Chinese name: 1 of 20
-  // tried ("绿洲合唱团" for Oasis), against 4 of 20 in zh-TW, which the app does not have. The
-  // lyric sources list an artist under one name; `song_detail_en` and `song_detail_zh` give a
-  // lookup the other.
-  const metadataLanguage = () => store.get(METADATA_LANGUAGE_KEY) === 'ja' ? 'ja' : 'auto';
-  const pageLanguage = () => metadataLanguage() === 'ja' ? 'ja' : PAGE_LANGUAGES[language()];
+  // The catalog may explicitly request a language without changing the app's
+  // language, media transport, account cookies, or playback availability.
+  const metadataLanguage = () => {
+    const value = store.get(METADATA_LANGUAGE_KEY);
+    return isMetadataLanguage(value) ? value : 'auto';
+  };
+  const pageLanguage = () => {
+    const selected = metadataLanguage();
+    if (selected !== 'auto') return metadataLanguages[selected];
+    const uiLanguage = language();
+    return Object.hasOwn(PAGE_LANGUAGES, uiLanguage) ? PAGE_LANGUAGES[uiLanguage] : undefined;
+  };
 
   const guestSession = lazySession('guest', async locale => {
     const { Innertube } = await library();
@@ -1006,7 +1010,7 @@ function createYtmApiBridge({
     },
 
     set_metadata_language({ language: preference }) {
-      if (preference !== 'auto' && preference !== 'ja') {
+      if (preference !== 'auto' && !isMetadataLanguage(preference)) {
         throw ytmError('invalid-response', 'Unsupported YouTube Music metadata language');
       }
       // A non-secret provider setting. Both audio clients retain their normal
