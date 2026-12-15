@@ -1,5 +1,9 @@
 # Folia independent distribution changelog
 
+## 0.0.1-web.preview.4
+
+Use Traditional Chinese in music search results and displayed lyrics without changing source metadata, audio files, or timing. Standardize the Chinese Web interface and use an Online Music navigation label while retaining specific provider names in the sign-in menu. Web only.
+
 ## 0.0.1-web.preview.3
 
 ### 繁體中文

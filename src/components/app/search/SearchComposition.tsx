@@ -1,3 +1,4 @@
+import { traditionalMusicText } from "../../../utils/traditionalMusicDisplay";
 import React, { useEffect, useRef, useState } from 'react';
 import type { SearchKind } from '../../../stores/useSearchNavigationStore';
 
@@ -52,7 +53,7 @@ const SearchComposition: React.FC<SearchCompositionProps> = ({ kind, query, sour
                 <div className="search-figure is-bar"><i /></div>
                 <div className="search-figure is-hatch"><i /></div>
                 <div className="search-figure is-dots"><i>· · ·</i></div>
-                {query.trim() && <div className="search-figure is-word"><i>{query.trim()}</i></div>}
+                {query.trim() && <div className="search-figure is-word"><i>{traditionalMusicText(query.trim())}</i></div>}
             </div>
             {sweep > 0 && (
                 <div key={sweep} className="search-sweep">

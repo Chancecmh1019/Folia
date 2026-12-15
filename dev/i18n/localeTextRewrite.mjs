@@ -38,6 +38,9 @@ export const applyTermOverrides = (text) => {
 /** 一段简体文案 → 繁体中文文案。这是整条流水线的唯一入口。 */
 export const toTaiwanTraditional = (text) => applyTermOverrides(toTaiwan(text));
 
+/** Formal address for the generated interface, never for song names or lyrics. */
+export const toFormalTaiwanTraditional = (text) => toTaiwanTraditional(text).replace(/你/g, '您');
+
 /** twp 的输出，不经补词表。仅供测试对照「这条规则到底改了 twp 的什么」。 */
 export { toTaiwan as toTaiwanRaw };
 

@@ -33,9 +33,17 @@ export function flattenLocale(obj: Record<string, any>, prefix = ''): Record<str
 }
 
 const ZH_FALLBACKS: Record<string, string> = flattenLocale(zhCN);
+const ZH_TW_FALLBACKS: Record<string, string> = flattenLocale(zhTW);
 
 export type AppLanguagePreference = 'system' | 'en' | 'zh-CN' | 'zh-TW' | 'in' | 'vi';
 export const APP_LANGUAGE_STORAGE_KEY = 'folia_app_language';
+
+// The hosted distribution has one Chinese presentation locale. The desktop app
+// retains its existing locale choices, and non-Chinese Web preferences still work.
+export const isWebTraditionalChinese = typeof window !== 'undefined' && !window.electron;
+export const normalizeWebLanguagePreference = (preference: AppLanguagePreference): AppLanguagePreference =>
+  isWebTraditionalChinese && preference === 'zh-CN' ? 'zh-TW' : preference;
+
 
 const isSupportedManualLanguage = (value: string | null | undefined): value is Exclude<AppLanguagePreference, 'system'> => (
   value === 'en' || value === 'zh-CN' || value === 'zh-TW' || value === 'in' || value === 'vi'
@@ -55,7 +63,7 @@ const normalizeChineseLanguage = (value: string): 'zh-CN' | 'zh-TW' => {
     return 'zh-TW';
   }
 
-  return 'zh-CN';
+  return isWebTraditionalChinese ? 'zh-TW' : 'zh-CN';
 };
 
 const normalizeSupportedLanguage = (value: string | null | undefined): Exclude<AppLanguagePreference, 'system'> => {
@@ -85,7 +93,7 @@ export const readStoredAppLanguagePreference = (): AppLanguagePreference => {
 
   const saved = localStorage.getItem(APP_LANGUAGE_STORAGE_KEY);
   if (saved === 'system' || isSupportedManualLanguage(saved)) {
-    return saved;
+    return normalizeWebLanguagePreference(saved);
   }
 
   return 'system';
@@ -147,7 +155,7 @@ i18n
     },
     fallbackLng: 'en',
     parseMissingKeyHandler: (key: string, defaultValue?: string): string => (
-      resolveMissingTranslation(ZH_FALLBACKS, key, defaultValue)
+      resolveMissingTranslation((i18n.language || initialLanguagePreference) === 'zh-TW' ? ZH_TW_FALLBACKS : ZH_FALLBACKS, key, defaultValue)
     ),
     supportedLngs: ['en', 'zh-CN', 'zh-TW', 'in', 'vi'],
     lng: initialLanguagePreference === 'system' ? detectSystemLanguage() : initialLanguagePreference,
@@ -182,6 +190,7 @@ pushLocaleToMainProcess(i18n.resolvedLanguage ?? i18n.language);
 export const applyAppLanguagePreference = async (
   preference: AppLanguagePreference
 ): Promise<Exclude<AppLanguagePreference, 'system'>> => {
+  preference = normalizeWebLanguagePreference(preference);
   if (typeof window !== 'undefined') {
     localStorage.setItem(APP_LANGUAGE_STORAGE_KEY, preference);
   }

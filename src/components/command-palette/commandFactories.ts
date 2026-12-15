@@ -214,6 +214,7 @@ export const createAppLanguageCommand = (
     title,
     description,
     keywords,
+    isAvailable: () => preference !== 'zh-CN' || typeof window === 'undefined' || Boolean(window.electron),
     execute: async (_input, context) => {
         await context.settings.setAppLanguagePreference(preference);
         return true;

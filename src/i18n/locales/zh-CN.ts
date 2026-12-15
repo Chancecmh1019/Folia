@@ -2609,7 +2609,7 @@ export default {
     "removeTrackFailed": "移除失败",
     "stage": "舞台",
     "foliaTab": "Folia",
-    "onlineGroup": "在线",
+    "onlineGroup": "线上音乐",
     "onlineTabsLabel": "{{source}} 的页签",
     "noSourcesTitle": "还没有启用在线音源",
     "noSourcesBody": "在「设置 → 音源」里启用一个，它的歌单、推荐和专辑就会出现在这里。",
