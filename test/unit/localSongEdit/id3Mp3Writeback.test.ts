@@ -53,6 +53,41 @@ describe('MP3 ID3 verified write and rollback', () => {
             expect(await readFile(file)).toEqual(original);
         } finally { await rm(dir, { recursive: true, force: true }); }
     });
+    it('recovers a verified backup after restarting, rejecting mismatches without modifying either selection', async () => {
+        const dir = await mkdtemp(join(tmpdir(), 'folia-id3-restart-'));
+        const file = join(dir, 'session.mp3');
+        const owner = Object.assign(new EventEmitter(), { id: 10, isDestroyed: () => false });
+        const nextOwner = Object.assign(new EventEmitter(), { id: 11, isDestroyed: () => false });
+        const { original } = fixture(4);
+        try {
+            await writeFile(file, original);
+            const writeSession = createId3WritebackSession({ chooseFile: async () => file });
+            const proposal = await writeSession.preview(owner, { title: 'Later edit' });
+            const receipt = await writeSession.apply(owner, proposal.token);
+            const backup = join(dir, receipt.backupName);
+            const written = await readFile(file);
+            owner.emit('destroyed');
+            let choice: string | null = null;
+            const next = createId3WritebackSession({ chooseFile: async () => file, chooseBackup: async () => choice });
+            expect(await next.previewRecovery(nextOwner)).toBeNull();
+            choice = file;
+            await expect(next.previewRecovery(nextOwner)).rejects.toThrow('beside this MP3');
+            choice = backup;
+            const recovery = await next.previewRecovery(nextOwner);
+            expect(recovery).toMatchObject({ displayName: 'session.mp3', backupName: receipt.backupName });
+            expect(await readFile(file)).toEqual(written);
+            await expect(next.restore(owner, recovery.restoreToken)).rejects.toThrow('expired');
+            await writeFile(backup, Buffer.from('changed backup'));
+            await expect(next.previewRecovery(nextOwner)).rejects.toThrow('no longer matches');
+            await expect(next.restore(nextOwner, recovery.restoreToken)).rejects.toThrow('checksum');
+            expect(await readFile(file)).toEqual(written);
+            await writeFile(backup, original);
+            await next.restore(nextOwner, recovery.restoreToken);
+            expect(await readFile(file)).toEqual(original);
+            await expect(next.previewRecovery(nextOwner)).rejects.toThrow('no longer matches');
+        } finally { await rm(dir, { recursive: true, force: true }); }
+    });
+
     it('previews embedded tags rather than a library override, and limits write/restore to the chooser window', async () => {
         const dir = await mkdtemp(join(tmpdir(), 'folia-id3-session-'));
         const file = join(dir, 'native-choice.mp3');

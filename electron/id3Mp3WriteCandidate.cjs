@@ -11,7 +11,54 @@ const hash = async (file, start) => {
     return h.digest();
 };
 
-/** Transactional MP3 backend. Keep detached from IPC until native grants and platform qualification are in place. */
+const shaHex = async file => (await hash(file, 0)).toString('hex');
+const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+
+const validBackupPath = (file, backup) =>
+    typeof backup === 'string' && path.dirname(backup) === path.dirname(file)
+    && path.basename(backup).startsWith(path.basename(file) + '.folia-')
+    && /^[a-f0-9-]{36}\.bak$/.test(path.basename(backup).slice(path.basename(file).length + 7));
+
+async function createRecoveryRecord(backup, originalSha256, appliedSha256) {
+    const handle = await fs.open(backup + '.json', 'wx', 0o600);
+    try {
+        await handle.writeFile(JSON.stringify({ version: 1, originalSha256, appliedSha256 }));
+        await handle.sync();
+    } finally { await handle.close(); }
+}
+
+async function readRecoveryRecord(backup) {
+    const name = backup + '.json';
+    const stat = await fs.lstat(name);
+    if (!stat.isFile() || stat.nlink !== 1 || stat.size < 1 || stat.size > 1024) throw new Error('Invalid recovery record');
+    const handle = await fs.open(name, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
+    try {
+        const current = await handle.stat();
+        if (current.ino !== stat.ino || current.dev !== stat.dev || current.size !== stat.size) throw new Error('Recovery record changed');
+        const bytes = Buffer.alloc(stat.size + 1);
+        const read = await handle.read(bytes, 0, bytes.length, 0);
+        if (read.bytesRead !== stat.size) throw new Error('Recovery record changed');
+        const row = JSON.parse(bytes.subarray(0, read.bytesRead).toString('utf8'));
+        if (row?.version !== 1 || !digest(row.originalSha256) || !digest(row.appliedSha256)) throw new Error('Invalid recovery record');
+        return row;
+    } finally { await handle.close(); }
+}
+
+/** Verify both selected files against the receipt before issuing a restart-safe restore authorization. */
+async function prepareMp3Recovery(file, backup) {
+    if (!validBackupPath(file, backup)) throw new Error('Select a Folia backup beside this MP3');
+    const current = await inspectMp3(file);
+    const saved = await fs.lstat(backup);
+    if (!saved.isFile() || saved.nlink !== 1) throw new Error('Invalid backup');
+    const record = await readRecoveryRecord(backup);
+    if (await shaHex(file) !== record.appliedSha256 || await shaHex(backup) !== record.originalSha256) {
+        throw new Error('The MP3 or backup no longer matches this recovery record');
+    }
+    await inspectMp3(file, current.fingerprint);
+    return { backup, originalSha256: record.originalSha256, appliedSha256: record.appliedSha256, appliedFingerprint: current.fingerprint };
+}
+
+/** Transactional MP3 writeback using validated local file grants. */
 async function replaceMp3Tags(file, patch, expectedFingerprint, confirmed) {
     if (confirmed !== true || typeof expectedFingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(expectedFingerprint)) {
         throw new Error('Confirm the exact preview before writing');
@@ -48,10 +95,12 @@ async function replaceMp3Tags(file, patch, expectedFingerprint, confirmed) {
         if (candidate.offset !== tag.length || !timingSafeEqual(audio, await hash(temp, candidate.offset))) {
             throw new Error('MP3 audio payload is not identical; source left untouched');
         }
+        const appliedSha256 = await shaHex(temp);
+        await createRecoveryRecord(backup, original.toString('hex'), appliedSha256);
         await inspectMp3(file, expectedFingerprint);
         // Same-directory rename. Never unlink the input to get around a sharing/locking error.
         await fs.rename(temp, file);
-        return { backup, originalSha256: original.toString('hex'), appliedFingerprint: (await inspectMp3(file)).fingerprint, unchangedAudioSha256: audio.toString('hex') };
+        return { backup, originalSha256: original.toString('hex'), appliedSha256, appliedFingerprint: (await inspectMp3(file)).fingerprint, unchangedAudioSha256: audio.toString('hex') };
     } catch (error) {
         if (tempMade) await fs.unlink(temp).catch(() => {});
         if (backupReady) error.backup = backup;
@@ -62,11 +111,11 @@ async function replaceMp3Tags(file, patch, expectedFingerprint, confirmed) {
 async function restoreMp3Tags(file, receipt, confirmed) {
     if (confirmed !== true || !receipt || !/^[a-f0-9]{64}$/.test(receipt.originalSha256)
         || !/^[a-f0-9]{64}$/.test(receipt.appliedFingerprint)
-        || typeof receipt.backup !== 'string'
-        || path.dirname(receipt.backup) !== path.dirname(file)
-        || !path.basename(receipt.backup).startsWith(path.basename(file) + '.folia-')
-        || !receipt.backup.endsWith('.bak')) throw new Error('Confirm the exact rollback');
+        || !validBackupPath(file, receipt.backup)) throw new Error('Confirm the exact rollback');
     const current = await inspectMp3(file, receipt.appliedFingerprint);
+    if (receipt.appliedSha256 !== undefined && (!digest(receipt.appliedSha256) || await shaHex(file) !== receipt.appliedSha256)) {
+        throw new Error('The MP3 has changed since the verified write');
+    }
     const tmp = path.join(path.dirname(file), `.folia-restore-${randomUUID()}.mp3`);
     let made = false;
     try {
@@ -84,4 +133,4 @@ async function restoreMp3Tags(file, receipt, confirmed) {
     } finally { if (made) await fs.unlink(tmp).catch(() => {}); }
 }
 
-module.exports = { replaceMp3Tags, restoreMp3Tags };
+module.exports = { prepareMp3Recovery, replaceMp3Tags, restoreMp3Tags };

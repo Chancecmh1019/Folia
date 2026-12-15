@@ -199,6 +199,7 @@ contextBridge.exposeInMainWorld('electron', {
     listAiModels: (settings) => ipcRenderer.invoke('ai-list-models', settings),
     musicBrainzMetadata: (requestId, input) => ipcRenderer.invoke('musicbrainz-metadata', requestId, input),
     cancelMusicBrainzMetadata: requestId => ipcRenderer.invoke('musicbrainz-metadata-cancel', requestId),
+    previewId3Recovery: () => ipcRenderer.invoke('id3-recovery-preview'),
     previewId3Writeback: patch => ipcRenderer.invoke('id3-writeback-preview', patch),
     applyId3Writeback: token => ipcRenderer.invoke('id3-writeback-apply', token),
     restoreId3Writeback: token => ipcRenderer.invoke('id3-writeback-restore', token),

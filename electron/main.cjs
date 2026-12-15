@@ -8194,7 +8194,16 @@ const id3Writeback = require('./id3WritebackSession.cjs').createId3WritebackSess
     const result = await dialog.showOpenDialog(ownerWindow, { properties: ['openFile'], filters: [{ name: 'MP3', extensions: ['mp3'] }] });
     return result.canceled ? null : result.filePaths[0];
   },
+  chooseBackup: async (sender, file) => {
+    const ownerWindow = BrowserWindow.fromWebContents(sender);
+    if (!ownerWindow || ownerWindow.isDestroyed()) return null;
+    const result = await dialog.showOpenDialog(ownerWindow, {
+      defaultPath: path.dirname(file), properties: ['openFile'], filters: [{ name: 'Folia backup', extensions: ['bak'] }],
+    });
+    return result.canceled ? null : result.filePaths[0];
+  },
 });
+ipcMain.handle('id3-recovery-preview', firstParty('id3-recovery-preview', event => id3Writeback.previewRecovery(event.sender)));
 ipcMain.handle('id3-writeback-preview', firstParty('id3-writeback-preview', (event, patch) => id3Writeback.preview(event.sender, patch)));
 ipcMain.handle('id3-writeback-apply', firstParty('id3-writeback-apply', (event, token) => id3Writeback.apply(event.sender, token)));
 ipcMain.handle('id3-writeback-restore', firstParty('id3-writeback-restore', (event, token) => id3Writeback.restore(event.sender, token)));

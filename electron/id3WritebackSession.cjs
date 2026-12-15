@@ -2,9 +2,9 @@
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { inspectMp3, planId3Changes } = require('./id3Mp3Preflight.cjs');
-const { replaceMp3Tags, restoreMp3Tags } = require('./id3Mp3WriteCandidate.cjs');
+const { prepareMp3Recovery, replaceMp3Tags, restoreMp3Tags } = require('./id3Mp3WriteCandidate.cjs');
 
-function createId3WritebackSession({ chooseFile, now = Date.now }) {
+function createId3WritebackSession({ chooseFile, chooseBackup, now = Date.now }) {
     const live = new Map();
     const writing = new Set();
     const listening = new WeakSet();
@@ -50,6 +50,17 @@ function createId3WritebackSession({ chooseFile, now = Date.now }) {
             const restoreToken = set(owner, { kind: 'restore', name: p.name, receipt });
             return { backupName: path.basename(receipt.backup), restoreToken };
         },
+        async previewRecovery(owner) {
+            if (!chooseBackup) return null;
+            const name = await chooseFile(owner);
+            if (!name || owner.isDestroyed()) return null;
+            const backup = await chooseBackup(owner, name);
+            if (!backup || owner.isDestroyed()) return null;
+            const receipt = await prepareMp3Recovery(name, backup);
+            if (owner.isDestroyed()) return null;
+            const restoreToken = set(owner, { kind: 'restore', name, receipt });
+            return { restoreToken, displayName: path.basename(name), backupName: path.basename(backup) };
+        },
         async restore(owner, token) {
             const p = ticket(owner, token, 'restore');
             await exclusive(p.name, () => restoreMp3Tags(p.name, p.receipt, true));
@@ -57,7 +68,7 @@ function createId3WritebackSession({ chooseFile, now = Date.now }) {
         },
         discard(owner, token) {
             const p = live.get(keyOf(owner));
-            if (p?.token === token && p.kind === 'preview') live.delete(keyOf(owner));
+            if (p?.token === token && (p.kind === 'preview' || p.kind === 'restore')) live.delete(keyOf(owner));
         },
     };
 }
