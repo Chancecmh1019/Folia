@@ -161,6 +161,18 @@ async function qualifyPlayer() {
       console.log('PASS installed real Folia rendered offline browser shell and used isolated app/session profiles');
       await exerciseOfflinePlayback(renderer, manifest.version, upstream ? {
         keyboardOnboarding: true,
+        prepareNavigation: async page => {
+          // The packaged page committed under coexistence, but the synthetic
+          // reload never emitted DOMContentLoaded on the hosted desktop.
+          // Require a committed document and verify the actual mounted app.
+          await page.reload({ waitUntil: "commit", timeout: 30_000 });
+          await pollPage(page, () => ({
+            localEntry: location.protocol === "file:" && location.pathname.endsWith("/dist/index.html"),
+            rootChildren: document.getElementById("root")?.childElementCount ?? 0,
+            preload: window.electron?.platform === "win32",
+          }), state => state.localEntry && state.rootChildren > 0 && state.preload,
+          45_000, "Packaged playback fixture did not remount after loading preferences");
+        },
         waitForMedia: (predicate, timeout) => pollPage(renderer, predicate, value => value === true, timeout,
           'Expected independent audio state did not occur'),
       } : undefined);
