@@ -357,6 +357,7 @@
       ]
     },
     "0.0.1-web.preview.5": {
+      "compareFrom": "v0.0.1-web.preview.4",
       "intro": {
         "en": "Folia One adds QQ Music account access to the hosted Web preview.",
         "zh-TW": "Folia One 公開網站新增 QQ 音樂帳號連線。",
