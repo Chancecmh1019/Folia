@@ -159,7 +159,7 @@ export const serializeEnhancedLrc = (lyrics: LyricData, options: EnhancedLrcSeri
         if (tagMs > MAX_TIMESTAMP_MS) break;
         previousTagMs = tagMs;
         const lineTag = formatLrcLineTimestamp(tagMs / 1000);
-        const useWordTiming = timing === 'word' && line.words.length > 0;
+        const useWordTiming = timing === 'word' && line.words.length > 0 && line.wordTimingEstimated !== true;
         output.push(`${lineTag}${useWordTiming ? serializeWordTimedBody({ ...line, fullText: text }) : text}`);
 
         const translation = includeTranslation && line.translation ? oneLine(line.translation) : '';

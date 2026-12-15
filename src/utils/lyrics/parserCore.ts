@@ -902,6 +902,7 @@ export const parseEnhancedLRC = (
             startTime: draft.startTime,
             endTime: lineEndTime,
             fullText: draft.fullText,
+            ...(draft.words.length ? {} : { wordTimingEstimated: true }),
             translation: translations[index],
             romanization: romanizations[index]
         };

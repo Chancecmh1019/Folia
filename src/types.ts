@@ -76,6 +76,8 @@ export type LyricChorusOrigin = 'source' | 'text';
 
 export interface Line {
   words: Word[];
+  /** Words are render estimates for this line, not supplied word timestamps. */
+  wordTimingEstimated?: boolean;
   startTime: number;
   endTime: number;
   fullText: string;

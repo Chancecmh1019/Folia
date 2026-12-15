@@ -101,6 +101,20 @@ describe('enhancedLrcSerializer', () => {
         expect(text).not.toContain('<');
     });
 
+    it('preserves which lines supplied word timestamps in a mixed enhanced LRC file', () => {
+        const lyrics = reimport([
+            '[00:01.00]<00:01.000>月<00:01.500>光<00:02.000>',
+            '[00:04.00]다시 만나요',
+            '[00:07.00]<00:07.000>See <00:07.500>you<00:08.500>',
+        ].join('\n'));
+        expect(lyrics.isWordByWord).toBe(true);
+        const text = serializeEnhancedLrc(lyrics);
+        expect(text).toContain('[00:04.00]다시 만나요\n');
+        expect(text).toContain('<00:01.500>光<00:02.000>');
+        expect(text).toContain('<00:07.500>you<00:08.500>');
+        expect(serializeEnhancedLrc(reimport(text))).toBe(text);
+    });
+
     it('exports unflagged lyrics line by line rather than guessing', () => {
         const lyrics = wordTimedLyrics();
         delete lyrics.isWordByWord;
