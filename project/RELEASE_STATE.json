@@ -1,8 +1,8 @@
 {
   "lastPublished": {
-    "version": "v0.8.4-web.preview.1",
-    "publishedAt": "2026-12-14T11:19:40Z",
-    "sha": "14724fe99739f18a4abff5287fce8b9f4f347458"
+    "version": "v0.0.1-web.preview.1",
+    "publishedAt": "2026-12-15T01:43:36Z",
+    "sha": "2d535a2d99c27a451b4c0bece3c37d0d2565e8e3"
   },
   "initialCandidate": {
     "branch": "release/integration-20261215",
@@ -13,7 +13,7 @@
   },
   "platforms": {
     "Web": "requires candidate workflow and artifact checksum",
-    "Windows": "candidate not qualified; older de079a53 local-only x64 synthetic coexistence is not a production gate",
+    "Windows": "Synthetic prior profile upgraded to the actual isolated local-only x64 player in CI 49456714154 on 8a0663fd3; official upstream binary coexistence and signing pending.",
     "macOS": "blocked native signing/acceptance and live auth",
     "Linux": "blocked native acceptance",
     "Android": "native implementation not ready",
@@ -22,8 +22,8 @@
   "firstScheduledEvaluationTaipei": "2026-12-15T22:00:00+08:00",
   "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
   "currentCandidate": {
-    "branch": "release/0.0.1-web-preview-1",
-    "sourceVersion": "0.0.1-web.preview.1",
+    "branch": "release/0.0.1-web-preview-2",
+    "sourceVersion": "0.0.1-web.preview.2",
     "scope": "Web only",
     "published": false
   },

@@ -99,6 +99,69 @@
           }
         }
       ]
+    },
+    "0.0.1-web.preview.2": {
+      "intro": {
+        "en": "This Web preview makes release information easier to find and verify.",
+        "zh-TW": "本次網頁預覽版整理了版本更新、專案資訊與下載包驗證。",
+        "zh-CN": "本次网页预览版整理了版本更新、项目信息与下载包验证。",
+        "ja": "今回のウェブプレビューでは、更新内容、プロジェクト情報、配布ファイルの確認方法を整理しました。",
+        "ko": "이번 웹 미리보기에서는 업데이트 안내, 프로젝트 정보, 배포 파일 검증을 정리했습니다."
+      },
+      "changes": [
+        {
+          "id": "structured-notes",
+          "kind": "feat",
+          "scope": "release",
+          "summary": "Group release notes by feature, fix, and scope",
+          "detail": {
+            "en": "The startup dialog and Help show the installed version with English change headings and explanations in the selected release-note language.",
+            "zh-TW": "啟動畫面與「幫助」都會顯示實際安裝版本的更新內容。每一項先列英文標題，再依介面語言顯示說明。",
+            "zh-CN": "启动时和“帮助”中都会显示实际安装版本的更新内容。每一项先列英文标题，再按界面语言显示说明。",
+            "ja": "起動時とヘルプに、インストール済みバージョンの更新内容を表示します。各項目には英語の見出しと、表示言語に合わせた説明が付きます。",
+            "ko": "시작 화면과 도움말에 설치된 버전의 변경 내용을 표시합니다. 각 항목은 영어 제목과 표시 언어에 맞춘 설명으로 구성됩니다."
+          }
+        },
+        {
+          "id": "independent-help",
+          "kind": "fix",
+          "scope": "help",
+          "summary": "Separate Folia support links from upstream attribution",
+          "detail": {
+            "en": "Help links to the independent project and labels the original separately. Removed upstream Discord and QQ community links; QQ Music was not changed.",
+            "zh-TW": "「幫助」會連到 Folia 獨立專案，上游另行署名。移除了上游的 Discord 與 QQ 社群連結，未更動 QQ 音樂。",
+            "zh-CN": "“帮助”现在链接到 Folia 独立项目，并单独标注上游。移除了上游的 Discord 与 QQ 社群链接，未更改 QQ 音乐。",
+            "ja": "ヘルプは独立プロジェクトを案内し、元のプロジェクトを別に表記します。上流の Discord と QQ コミュニティへのリンクを削除しました。QQ 音楽は変更していません。",
+            "ko": "도움말에서 독립 프로젝트와 원본 프로젝트를 별도로 표시합니다. 업스트림 Discord 및 QQ 커뮤니티 링크를 삭제했으며 QQ 뮤직은 변경하지 않았습니다."
+          }
+        },
+        {
+          "id": "verified-web-download",
+          "kind": "fix",
+          "scope": "packaging",
+          "summary": "Reject mismatched Web release files and version tags",
+          "detail": {
+            "en": "The release check refuses mismatched version tags, source revisions, or archive checksums before publication.",
+            "zh-TW": "發布前會核對版本標籤、原始碼提交與下載檔校驗碼；有任何一項不符，就不能使用該封裝檔發布。",
+            "zh-CN": "发布前会核对版本标签、源代码提交与下载包校验值；任一项不符，就不能使用该包发布。",
+            "ja": "公開前にバージョンタグ、ソースのコミット、配布ファイルのチェックサムを照合し、不一致があれば公開用として扱いません。",
+            "ko": "게시 전에 버전 태그, 소스 커밋 및 다운로드 체크섬을 대조하며 하나라도 일치하지 않으면 배포용으로 사용하지 않습니다."
+          }
+        },
+        {
+          "id": "web-only-download",
+          "kind": "scope",
+          "scope": "release",
+          "summary": "Keep this download Web-only",
+          "detail": {
+            "en": "The archive contains the browser frontend only. It does not include native installers or a hosted music backend. Desktop automatic updates remain disabled.",
+            "zh-TW": "下載檔只包含網頁前端，不提供原生安裝檔或代管音源服務。桌面自動更新仍停用。",
+            "zh-CN": "下载包只包含网页前端，不提供原生安装包或托管音乐服务。桌面自动更新仍禁用。",
+            "ja": "ダウンロードにはウェブ版フロントエンドのみが含まれます。ネイティブインストーラーやホスト型の音楽バックエンドは含まれません。デスクトップの自動更新は引き続き無効です。",
+            "ko": "다운로드에는 웹 프런트엔드만 포함됩니다. 네이티브 설치 프로그램이나 호스팅 음악 백엔드는 포함되지 않으며 데스크톱 자동 업데이트는 계속 비활성화 상태입니다."
+          }
+        }
+      ]
     }
   },
   "unavailable": {
