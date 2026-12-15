@@ -20,7 +20,7 @@ concurrency:
 jobs:
   simulator:
     runs-on: macos-15
-    timeout-minutes: 16
+    timeout-minutes: 22
     env:
       DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
       EXPECTED_SOURCE: ${{ github.sha }}
@@ -88,7 +88,34 @@ jobs:
           shasum -a 256 -c "$dir/FIXTURE_SHA256"
           # Keep the checksum rather than exposing a runner path in downloadable evidence.
           sed -i '' 's|  .*|  FoliaSmoke.wav|' "$dir/FIXTURE_SHA256"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+
+          # Build a separate simulator-only test bundle. Expose its synthetic fixture
+          # through Files without adding file sharing to Folia's normal Info.plist.
+          derived="$RUNNER_TEMP/folia-picker-build"
+          version="$(jq -er '.version' package.json)"
+          cp "$fixture" "$RUNNER_TEMP/FoliaSmoke.wav"
+          xcodebuild -project native/ios/Folia.xcodeproj -scheme FoliaPickerCI \
+            -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$derived" \
+            CODE_SIGNING_ALLOWED=NO MARKETING_VERSION="${version%%-*}" FOLIA_DISTRIBUTION_VERSION="$version" build-for-testing > "$dir/picker-build.log" 2>&1 || {
+              tail -100 "$dir/picker-build.log"; exit 1;
+            }
+          picker_app="$derived/Build/Products/Debug-iphonesimulator/Folia.app"
+          /usr/libexec/PlistBuddy -c 'Add :UIFileSharingEnabled bool true' "$picker_app/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Add :LSSupportsOpeningDocumentsInPlace bool true' "$picker_app/Info.plist"
+          xcrun simctl install "$device" "$picker_app"
+          container="$(xcrun simctl get_app_container "$device" "$bundle" data)"
+          [[ "$container" == */CoreSimulator/Devices/"$device"/data/Containers/Data/Application/* ]]
+          mkdir -p "$container/Documents"
+          cp "$RUNNER_TEMP/FoliaSmoke.wav" "$container/Documents/FoliaSmoke.wav"
+          xcodebuild -project native/ios/Folia.xcodeproj -scheme FoliaPickerCI \
+            -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$derived" \
+            -parallel-testing-enabled NO -resultBundlePath "$dir/FilesPicker.xcresult" \
+            test-without-building > "$dir/picker-test.log" 2>&1 || {
+              tail -100 "$dir/picker-test.log"; exit 1;
+            }
+          test "$(shasum -a 256 "$container/Documents/FoliaSmoke.wav" | cut -d ' ' -f 1)" = "$(cut -d ' ' -f 1 "$dir/FIXTURE_SHA256")"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: folia-ios-simulator-evidence-${{ github.sha }}
           path: ${{ runner.temp }}/folia-ios-smoke/
