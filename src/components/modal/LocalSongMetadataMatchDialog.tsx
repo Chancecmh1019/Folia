@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, FileAudio, Loader2, Piano, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { LocalMetadataDraft } from './local-metadata/LocalMetadataDraft';
 import type { LocalSong } from '../../types';
 import type { LocalLibraryAssignment } from '../../types/localLibrary';
 import { getLocalCoverAssetUrl } from '../../services/localCoverAssetUrl';
@@ -44,7 +45,7 @@ interface LocalSongMetadataMatchDialogProps {
 }
 
 export const LocalSongMetadataMatchDialog = ({ song, assignment, isDaylight, onClose, onChanged }: LocalSongMetadataMatchDialogProps) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     // The sources that can match a local song now (crossSource.ts); one that is not there has no tab. The tab
     // chosen falls back to the first while its source is away, and is the chosen one again once it is back.
     // A source the anonymous fallback answers for is marked 「匿名」 (its details may differ from a signed-in search).
@@ -231,6 +232,18 @@ export const LocalSongMetadataMatchDialog = ({ song, assignment, isDaylight, onC
                     cuts the action row off. It scrolls as one, the result list with it (the list does not scroll on its
                     own, nor shrink to its least height), so a short window has one scrollbar, not two. */}
                 <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5 custom-scrollbar">
+                    <LocalMetadataDraft
+                        key={song.id}
+                        language={i18n?.resolvedLanguage ?? i18n?.language}
+                        current={{
+                            title: currentTitle || song.importedMetadata.title,
+                            artist: (shown?.artists ?? song.importedMetadata.artistNames).join(', '),
+                            album: (shown ? shown.album : song.importedMetadata.albumName) ?? '',
+                            track: song.trackNumber == null ? '' : String(song.trackNumber),
+                            disc: song.discNumber == null ? '' : String(song.discNumber),
+                        }}
+                    />
+
                     <div className="flex gap-2">
                         {sources.map(item => (
                             <span key={item} className="inline-flex items-center gap-1">
@@ -246,7 +259,7 @@ export const LocalSongMetadataMatchDialog = ({ song, assignment, isDaylight, onC
                     <form onSubmit={event => { event.preventDefault(); void search(); }} className="flex gap-2">
                         <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-current/10 px-3">
                             <Search size={15} className="opacity-45" />
-                            <input value={query} onChange={event => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none" />
+                            <input type="search" aria-label={t('localMusic.search')} value={query} onChange={event => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none" />
                         </label>
                         <button type="submit" disabled={searching || !query.trim()} className="rounded-xl bg-blue-500 px-4 text-sm font-bold text-white disabled:opacity-40">
                             {searching ? <Loader2 size={16} className="animate-spin" /> : t('localMusic.search')}

@@ -116,7 +116,7 @@ describe('the metadata match window searches by itself', () => {
         await showRead();
         expect(searches()).toHaveLength(1);
 
-        const input = host!.querySelector('input')!;
+        const input = host!.querySelector('input[type="search"]')!;
         act(() => {
             Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Other text');
             input.dispatchEvent(new Event('input', { bubbles: true }));
