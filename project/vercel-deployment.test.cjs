@@ -109,10 +109,24 @@ test('both actual service entry points handle normal QQ and lyric checks over HT
     if (previous === undefined) delete process.env.FOLIA_WEB_API_URL;
     else process.env.FOLIA_WEB_API_URL = previous;
   });
-  const qq = await fetch(externallyVisible + '/api/qq/login/channels');
-  assert.equal(qq.status, 200);
-  assert.equal(qq.headers.get('cache-control'), 'private, no-store');
-  assert.ok(Array.isArray((await qq.json()).data.channels));
+  const previousSecret = process.env.QQ_SESSION_SECRET;
+  t.after(() => {
+    if (previousSecret === undefined) delete process.env.QQ_SESSION_SECRET;
+    else process.env.QQ_SESSION_SECRET = previousSecret;
+  });
+  delete process.env.QQ_SESSION_SECRET;
+  const readChannels = async () => {
+    const qq = await fetch(externallyVisible + '/api/qq/login/channels');
+    assert.equal(qq.status, 200);
+    assert.equal(qq.headers.get('cache-control'), 'private, no-store');
+    const { data } = await qq.json();
+    assert.deepEqual(new Set(data.channels), new Set(['qq', 'wechat']));
+    return data.configured;
+  };
+  assert.equal(await readChannels(), false);
+  // Random, process-local fixture; never reuse a deployed key.
+  process.env.QQ_SESSION_SECRET = require('node:crypto').randomBytes(32).toString('hex');
+  assert.equal(await readChannels(), true);
   const lyrics = await fetch(externallyVisible + '/api/lyric-proxy');
   assert.equal(lyrics.status, 400);
   assert.equal(lyrics.headers.get('x-folia-relay'), 'refused');

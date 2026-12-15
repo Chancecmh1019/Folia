@@ -355,6 +355,43 @@
           }
         }
       ]
+    },
+    "0.0.1-web.preview.5": {
+      "intro": {
+        "en": "Folia One adds QQ Music account access to the hosted Web preview.",
+        "zh-TW": "Folia One 公開網站新增 QQ 音樂帳號連線。",
+        "zh-CN": "Folia One 公开网站新增 QQ 音乐账号连接。",
+        "ja": "Folia One の公開ウェブ版で QQ 音楽アカウントを連携できます。",
+        "ko": "Folia One 공개 웹에서 QQ 뮤직 계정을 연결할 수 있습니다."
+      },
+      "changes": [
+        {
+          "id": "public-qq-music-sign-in",
+          "kind": "feat",
+          "scope": "web",
+          "summary": "Enable QQ Music account access on Folia One",
+          "detail": {
+            "en": "The hosted site offers optional QQ web sign-in and WeChat QR sign-in. Playback depends on catalog availability and account permissions. Local files do not require sign-in.",
+            "zh-TW": "公開站提供 QQ 網頁登入與微信掃碼，您可自行選擇是否連線。播放依音源與帳號權限而定。本機檔案無須登入。",
+            "zh-CN": "公开站提供 QQ 网页登录与微信扫码，您可自行选择是否连接。播放取决于音源与账号权限。本地文件无需登录。",
+            "ja": "公開サイトでは QQ のウェブログインと WeChat の QR ログインを選択できます。再生は提供状況とアカウント権限に従います。ローカルファイルにログインは不要です。",
+            "ko": "공개 사이트에서 QQ 웹 로그인과 WeChat QR 로그인을 선택할 수 있습니다. 재생은 음원 제공 여부와 계정 권한에 따르며, 로컬 파일은 로그인이 필요하지 않습니다."
+          }
+        },
+        {
+          "id": "web-release-scope",
+          "kind": "scope",
+          "scope": "release",
+          "summary": "Keep the downloadable preview frontend-only",
+          "detail": {
+            "en": "The Web archive contains no native installers or hosted account service. Self-hosted sign-in requires a separately configured server.",
+            "zh-TW": "下載包僅包含 Web 前端，不含原生安裝檔或代管帳號服務。自行部署時，須另行設定伺服器才能登入。",
+            "zh-CN": "下载包仅包含 Web 前端，不含原生安装包或托管账号服务。自行部署时，须另行设置服务器才能登录。",
+            "ja": "ダウンロードにはウェブのフロントエンドのみが含まれます。ネイティブインストーラーや認証サービスは含まれず、セルフホストではサーバーの設定が必要です。",
+            "ko": "다운로드에는 웹 프런트엔드만 포함됩니다. 네이티브 설치 프로그램과 계정 서비스는 포함되지 않으며 자체 호스팅에서 로그인하려면 서버를 별도로 설정해야 합니다."
+          }
+        }
+      ]
     }
   },
   "unavailable": {
