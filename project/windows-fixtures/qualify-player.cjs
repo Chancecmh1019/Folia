@@ -7,6 +7,7 @@ const { guardHostedWindows, validateInstalled, launch, runInstaller, until, read
 const { getFixtureIdentities, buildFixture } = require('./build.cjs');
 const { getGenuineBaseline } = require('./upstream-baseline.cjs');
 const { exerciseOfflinePlayback } = require('./offline-playback.cjs');
+const { setTimeout: delay } = require('node:timers/promises');
 const { qualificationDirectoryName } = require('../../build/desktopIdentityGate.cjs');
 const manifest = require('../../package.json');
 
@@ -32,6 +33,19 @@ function printStartupErrorSummary(program, profile) {
       for (const line of summary) console.error('Packaged startup diagnostic:', line);
     } catch { /* diagnostics must not mask the original failure */ }
   }
+}
+
+// An occluded installed window may not run requestAnimationFrame even when
+// DevTools can read its state. Keep the same acceptance predicates and poll
+// the observable state from Node in the concurrent-app qualification.
+async function pollPage(page, read, accepts, timeout, label) {
+  const deadline = Date.now() + timeout;
+  do {
+    const state = await page.evaluate(read);
+    if (accepts(state)) return state;
+    if (Date.now() >= deadline) throw new Error(`${label}: ${JSON.stringify(state)}`);
+    await delay(75);
+  } while (true);
 }
 
 async function qualifyPlayer() {
@@ -118,9 +132,23 @@ async function qualifyPlayer() {
     }
     try {
       const renderer = await app.firstWindow({ timeout: 90_000 });
-      await renderer.waitForFunction(() => location.protocol === 'file:'
-        && window.electron?.platform === 'win32'
-        && (document.getElementById('root')?.childElementCount ?? 0) > 0, undefined, { timeout: 60_000 });
+      if (upstream) {
+        await renderer.bringToFront();
+        await renderer.waitForURL(url => url.protocol === 'file:' && url.pathname.endsWith('/dist/index.html'),
+          { timeout: 30_000, waitUntil: 'domcontentloaded' });
+        await renderer.context().setOffline(true);
+        const state = await pollPage(renderer, () => ({
+          localEntry: location.protocol === 'file:' && location.pathname.endsWith('/dist/index.html'),
+          packagedPreload: window.electron?.platform === 'win32',
+          rootChildren: document.getElementById('root')?.childElementCount ?? null,
+        }), value => value.localEntry && value.packagedPreload && value.rootChildren > 0,
+        60_000, 'Independent renderer did not become ready with the genuine upstream app open');
+        console.log('Independent renderer startup confirmed:', JSON.stringify(state));
+      } else {
+        await renderer.waitForFunction(() => location.protocol === 'file:'
+          && window.electron?.platform === 'win32'
+          && (document.getElementById('root')?.childElementCount ?? 0) > 0, undefined, { timeout: 60_000 });
+      }
       const real = await app.evaluate(({ app }) => ({
         packaged: app.isPackaged, userData: app.getPath('userData'), sessionData: app.getPath('sessionData'),
       }));
@@ -131,7 +159,10 @@ async function qualifyPlayer() {
       fs.writeFileSync(path.join(profile, sentry), 'actual packaged-player data');
       assert.equal(older.child.exitCode, null, 'The baseline stopped during the independent player launch');
       console.log('PASS installed real Folia rendered offline browser shell and used isolated app/session profiles');
-      await exerciseOfflinePlayback(renderer, manifest.version);
+      await exerciseOfflinePlayback(renderer, manifest.version, upstream ? {
+        waitForMedia: (predicate, timeout) => pollPage(renderer, predicate, value => value === true, timeout,
+          'Expected independent audio state did not occur'),
+      } : undefined);
       console.log('PASS installed player imported synthetic WAV/LRC, played, sought, updated the active lyric and paused');
 
     } finally {

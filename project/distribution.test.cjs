@@ -178,3 +178,30 @@ test('Linux qualification permits only a hosted, internal x64 Debian build', () 
   ]) assert(!allowed(override));
   assert(!isIsolatedLinuxQualification(context, env, 'linux', 'arm64'));
 });
+
+test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build', () => {
+  const { isIsolatedMacQualification } = require('../build/desktopIdentityGate.cjs');
+  const ref = 'refs/heads/engineering/macos-dmg-qualification';
+  const env = {
+    GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted',
+    GITHUB_REPOSITORY: 'Chancecmh1019/Folia', GITHUB_REF: ref,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/macos-dmg-qualification.yml@' + ref,
+    GITHUB_EVENT_NAME: 'push', FOLIA_MACOS_QUALIFICATION: '1', CSC_IDENTITY_AUTO_DISCOVERY: 'false',
+    RUNNER_TEMP: '/runner/temp',
+  };
+  const packager = { config: { publish: null, mac: { identity: '-', notarize: false } }, info: { options: { publish: 'never' } } };
+  const ctx = { electronPlatformName: 'darwin', arch: 3, targets: [{ name: 'dmg' }], outDir: '/runner/temp/folia-dmg-qualification', packager };
+  const allowed = (c = {}, e = {}, arch = 'arm64') => isIsolatedMacQualification({ ...ctx, ...c }, { ...env, ...e }, 'darwin', arch);
+  assert(allowed());
+  assert(!allowed({}, {}, 'x64'));
+  for (const override of [
+    { GITHUB_REF: 'refs/heads/main' }, { GITHUB_EVENT_NAME: 'workflow_dispatch' },
+    { RUNNER_ENVIRONMENT: 'self-hosted' }, { GITHUB_WORKFLOW_REF: undefined },
+    { FOLIA_MACOS_QUALIFICATION: undefined }, { CSC_IDENTITY_AUTO_DISCOVERY: 'true' },
+  ]) assert(!allowed({}, override));
+  for (const override of [
+    { targets: [{ name: 'zip' }] }, { arch: 1 }, { outDir: '/runner/temp/release' },
+    { packager: { ...packager, config: { ...packager.config, mac: { identity: 'Developer ID', notarize: true } } } },
+    { packager: { ...packager, info: { options: { publish: 'always' } } } },
+  ]) assert(!allowed(override));
+});
