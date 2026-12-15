@@ -83,11 +83,31 @@ function isIsolatedLinuxQualification(context, env, platform = process.platform,
     && context.outDir === posix.join(env.RUNNER_TEMP, linuxQualificationDirectoryName);
 }
 
+const macQualificationRef = 'refs/heads/engineering/macos-dmg-qualification';
+const macQualificationDirectoryName = 'folia-dmg-qualification';
+const macQualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/macos-dmg-qualification.yml@' + macQualificationRef;
+
+function isIsolatedMacQualification(context, env, platform = process.platform, arch = process.arch) {
+  const config = context?.packager?.config;
+  return platform === 'darwin' && arch === 'arm64'
+    && env.GITHUB_ACTIONS === 'true' && env.RUNNER_ENVIRONMENT === 'github-hosted'
+    && env.GITHUB_REPOSITORY === 'Chancecmh1019/Folia' && env.GITHUB_REF === macQualificationRef
+    && env.GITHUB_WORKFLOW_REF === macQualificationWorkflow && env.GITHUB_EVENT_NAME === 'push'
+    && env.FOLIA_MACOS_QUALIFICATION === '1' && env.CSC_IDENTITY_AUTO_DISCOVERY === 'false'
+    && typeof env.RUNNER_TEMP === 'string' && posix.isAbsolute(env.RUNNER_TEMP)
+    && context?.electronPlatformName === 'darwin' && context.arch === 3
+    && Array.isArray(context.targets) && context.targets.length === 1 && context.targets[0]?.name === 'dmg'
+    && context.packager?.info?.options?.publish === 'never' && config?.publish === null
+    && config?.mac?.identity === '-' && config?.mac?.notarize === false
+    && context.outDir === posix.join(env.RUNNER_TEMP, macQualificationDirectoryName);
+}
+
 function assertIndependentDesktopPackagingReady(manifest, context, env = process.env) {
   assertIndependentDesktopIdentity(manifest);
-  if (!isIsolatedWindowsQualification(context, env) && !isIsolatedLinuxQualification(context, env)) {
+  if (!isIsolatedWindowsQualification(context, env) && !isIsolatedLinuxQualification(context, env)
+    && !isIsolatedMacQualification(context, env)) {
     throw new Error("Desktop packaging blocked pending native coexistence and uninstall validation.");
   }
 }
 
-module.exports = { assertIndependentDesktopIdentity, assertIndependentDesktopPackagingReady, isIsolatedWindowsQualification, isIsolatedLinuxQualification, qualificationDirectoryName, linuxQualificationDirectoryName };
+module.exports = { assertIndependentDesktopIdentity, assertIndependentDesktopPackagingReady, isIsolatedWindowsQualification, isIsolatedLinuxQualification, qualificationDirectoryName, linuxQualificationDirectoryName, isIsolatedMacQualification, macQualificationDirectoryName };
