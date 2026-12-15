@@ -108,7 +108,7 @@ test('valid manifest still cannot start packaging before native verification', a
   await assert.rejects(hook({}), /pending native coexistence and uninstall validation/);
 });
 
-test('only isolated Windows x64 qualification may run the native build hook', () => {
+test('isolated Windows x64 qualification may run the native build hook', () => {
   const { isIsolatedWindowsQualification } = require('../build/desktopIdentityGate.cjs');
   const ref = 'refs/heads/engineering/windows-coexistence';
   const env = {
@@ -146,4 +146,32 @@ test('only isolated Windows x64 qualification may run the native build hook', ()
   assert.equal(allowed({ outDir: String.raw`D:\runner\temp\release` }), false);
   assert.equal(allowed({ packager: { config: { publish: null }, info: { options: {} } } }), false);
   assert.equal(allowed({ packager: { ...context.packager, config: {} } }), false);
+});
+
+test('Linux qualification permits only a hosted, internal x64 Debian build', () => {
+  const { isIsolatedLinuxQualification } = require('../build/desktopIdentityGate.cjs');
+  const branch = 'refs/heads/engineering/linux-deb-qualification';
+  const env = {
+    GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted',
+    GITHUB_REPOSITORY: 'Chancecmh1019/Folia', GITHUB_REF: branch,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/linux-deb-qualification.yml@' + branch,
+    GITHUB_EVENT_NAME: 'push', FOLIA_LINUX_QUALIFICATION: '1', RUNNER_TEMP: '/runner/temp',
+  };
+  const context = {
+    electronPlatformName: 'linux', arch: 1, targets: [{ name: 'deb' }],
+    outDir: '/runner/temp/folia-deb-qualification',
+    packager: { config: { publish: null }, info: { options: { publish: 'never' } } },
+  };
+  const allowed = (c = {}, e = {}) => isIsolatedLinuxQualification({ ...context, ...c }, { ...env, ...e }, 'linux', 'x64');
+  assert(allowed());
+  for (const override of [
+    { GITHUB_REF: 'refs/heads/main' }, { GITHUB_EVENT_NAME: 'pull_request' },
+    { GITHUB_WORKFLOW_REF: undefined }, { RUNNER_ENVIRONMENT: 'self-hosted' },
+    { FOLIA_LINUX_QUALIFICATION: undefined }, { RUNNER_TEMP: 'relative' },
+  ]) assert(!allowed({}, override));
+  for (const override of [
+    { arch: 3 }, { outDir: '/runner/temp/release' }, { targets: [{ name: 'rpm' }] },
+    { targets: [{ name: 'deb' }, { name: 'rpm' }] }, { packager: { config: { publish: [] } } },
+  ]) assert(!allowed(override));
+  assert(!isIsolatedLinuxQualification(context, env, 'linux', 'arm64'));
 });

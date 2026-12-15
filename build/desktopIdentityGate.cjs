@@ -40,7 +40,7 @@ function assertIndependentDesktopIdentity(manifest) {
 
 // Public/native release packaging remains closed. This narrowly scoped qualification
 // builds the actual x64 app only as a disposable CI input and only with publishing disabled.
-const { win32 } = require('node:path');
+const { posix, win32 } = require('node:path');
 const qualificationRefs = new Set([
   'refs/heads/engineering/windows-coexistence',
   'refs/heads/engineering/integration-playback',
@@ -65,11 +65,29 @@ function isIsolatedWindowsQualification(context, env, platform = process.platfor
     && typeof context.outDir === 'string' && win32.normalize(context.outDir).toLowerCase() === output.toLowerCase();
 }
 
+const linuxQualificationRef = 'refs/heads/engineering/linux-deb-qualification';
+const linuxQualificationDirectoryName = 'folia-deb-qualification';
+const linuxQualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/linux-deb-qualification.yml@' + linuxQualificationRef;
+
+function isIsolatedLinuxQualification(context, env, platform = process.platform, arch = process.arch) {
+  if (platform !== 'linux' || arch !== 'x64'
+    || env.GITHUB_ACTIONS !== 'true' || env.RUNNER_ENVIRONMENT !== 'github-hosted'
+    || env.GITHUB_REPOSITORY !== 'Chancecmh1019/Folia' || env.GITHUB_REF !== linuxQualificationRef
+    || env.GITHUB_WORKFLOW_REF !== linuxQualificationWorkflow || env.GITHUB_EVENT_NAME !== 'push'
+    || env.FOLIA_LINUX_QUALIFICATION !== '1' || !env.RUNNER_TEMP || !posix.isAbsolute(env.RUNNER_TEMP)) {
+    return false;
+  }
+  return context?.electronPlatformName === 'linux' && context.arch === 1
+    && Array.isArray(context.targets) && context.targets.length === 1 && context.targets[0]?.name === 'deb'
+    && context.packager?.info?.options?.publish === 'never' && context.packager?.config?.publish === null
+    && context.outDir === posix.join(env.RUNNER_TEMP, linuxQualificationDirectoryName);
+}
+
 function assertIndependentDesktopPackagingReady(manifest, context, env = process.env) {
   assertIndependentDesktopIdentity(manifest);
-  if (!isIsolatedWindowsQualification(context, env)) {
+  if (!isIsolatedWindowsQualification(context, env) && !isIsolatedLinuxQualification(context, env)) {
     throw new Error("Desktop packaging blocked pending native coexistence and uninstall validation.");
   }
 }
 
-module.exports = { assertIndependentDesktopIdentity, assertIndependentDesktopPackagingReady, isIsolatedWindowsQualification, qualificationDirectoryName };
+module.exports = { assertIndependentDesktopIdentity, assertIndependentDesktopPackagingReady, isIsolatedWindowsQualification, isIsolatedLinuxQualification, qualificationDirectoryName, linuxQualificationDirectoryName };
