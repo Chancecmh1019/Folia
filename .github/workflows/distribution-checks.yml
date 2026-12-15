@@ -10,10 +10,25 @@ jobs:
   distribution:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Classify the exact PR merge snapshot
+        id: scope
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node --test project/docs-tools/ci-scope.test.cjs
+          docs_only="$(node -e 'const e=process.env; console.log(require("./project/docs-tools/ci-scope.cjs").isDocsOnlyPullRequest({event:e.GITHUB_EVENT_NAME,base:e.PR_BASE_SHA,head:e.PR_HEAD_SHA}));')"
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          if [[ "$docs_only" == 'true' ]]; then
+            echo 'Documentation-only PR: link and contract checks still run; web build deferred.' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Check desktop bootstrap and update isolation
         run: |
           node --check electron/main.cjs
@@ -25,6 +40,8 @@ jobs:
           node project/docs-tools/check.mjs
           node --test project/docs-tools/report.test.mjs
   web:
+    needs: distribution
+    if: needs.distribution.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
