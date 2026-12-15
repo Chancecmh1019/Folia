@@ -1,0 +1,28 @@
+plugins {
+    id 'com.android.application' version '8.11.1'
+}
+
+def distributionVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../../package.json')).version
+android {
+    namespace 'io.github.chancecmh1019.folia'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.chancecmh1019.folia'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName distributionVersion
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.dev'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
