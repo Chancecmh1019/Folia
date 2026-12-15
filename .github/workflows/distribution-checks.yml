@@ -155,9 +155,18 @@ jobs:
           xvfb-run -a node project/check-desktop-offline-playback.cjs
   macos-offline-player:
     if: github.repository == 'Chancecmh1019/Folia' && github.event.repository.private == false && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 18
     env:
+      FOLIA_MACOS_EXPECTED_ARCH: ${{ matrix.arch }}
       ELECTRON: 'true'
       ELECTRON_DEV: 'false'
       FOLIA_BUNDLED_SOURCES: ''

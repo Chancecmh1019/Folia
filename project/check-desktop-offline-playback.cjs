@@ -18,6 +18,9 @@ async function main() {
     : path.join(root, 'config');
   if (process.platform === 'linux') assert.equal(process.env.XDG_CONFIG_HOME, config);
   const expectedPlatform = process.platform;
+  const expectedArch = expectedPlatform === 'darwin' ? process.env.FOLIA_MACOS_EXPECTED_ARCH : process.arch;
+  assert.ok(expectedArch);
+  assert.equal(process.arch, expectedArch, 'Test runner must use the requested architecture');
   const upstreamFixture = path.join(config, 'folia-major');
   const marker = path.join(upstreamFixture, 'preserve.txt');
   assert.equal(fs.readFileSync(marker, 'utf8'), 'upstream fixture\n');
@@ -57,12 +60,14 @@ async function main() {
       && (document.getElementById('root')?.childElementCount ?? 0) > 0,
     expectedPlatform, { timeout: 60_000 });
     const observed = await instance.evaluate(({ app }) => ({
+      arch: process.arch,
       sandboxDisabled: app.commandLine.hasSwitch('no-sandbox'),
       appDataPath: app.getPath('userData'),
       sessionPath: app.getPath('sessionData'),
     }));
     const own = path.join(config, 'chancecmh1019-folia');
     assert.deepEqual(observed, {
+      arch: expectedArch,
       sandboxDisabled: false,
       appDataPath: own,
       sessionPath: path.join(own, 'chromium-session'),
