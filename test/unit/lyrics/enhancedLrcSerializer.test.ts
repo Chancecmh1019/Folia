@@ -115,6 +115,18 @@ describe('enhancedLrcSerializer', () => {
         expect(serializeEnhancedLrc(reimport(text))).toBe(text);
     });
 
+    it('does not claim word timing for plain KRC or plain lines in mixed KRC', () => {
+        const plainLine = '[4000,1800]그대는 봄';
+        const estimatedOnly = parseKRC(plainLine);
+        expect(estimatedOnly.isWordByWord).toBe(false);
+        const mixed = parseKRC(['[1000,1000]<0,400,0>這<400,600,0>裡', plainLine].join('\n'));
+        expect(mixed.isWordByWord).toBe(true);
+        const text = serializeEnhancedLrc(mixed);
+        expect(text).toContain('[00:04.00]그대는 봄\n');
+        expect(text).toContain('<00:01.400>裡<00:02.000>');
+        expect(serializeEnhancedLrc(reimport(text))).toBe(text);
+    });
+
     it('exports unflagged lyrics line by line rather than guessing', () => {
         const lyrics = wordTimedLyrics();
         delete lyrics.isWordByWord;

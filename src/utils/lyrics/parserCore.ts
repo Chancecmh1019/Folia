@@ -934,6 +934,7 @@ export const parseKRC = (
         startTime: number;
         endTime: number;
         fullText: string;
+        wordTimingEstimated?: boolean;
     }> = [];
 
     // Decode [language:...] tag from the KRC string itself if available
@@ -1009,7 +1010,8 @@ export const parseKRC = (
 
         // If no word tags but text is present, build timed words
         const trimmedRest = rest.trim();
-        if (words.length === 0 && trimmedRest.length > 0 && !trimmedRest.startsWith('[') && !trimmedRest.startsWith('<')) {
+        const wordTimingEstimated = words.length === 0;
+        if (wordTimingEstimated && trimmedRest.length > 0 && !trimmedRest.startsWith('[') && !trimmedRest.startsWith('<')) {
             words.push(...buildTimedWords(trimmedRest, lineStartTime, lineEndTime));
             fullText = trimmedRest;
         }
@@ -1023,7 +1025,8 @@ export const parseKRC = (
                 words,
                 startTime: lineStartTime,
                 endTime: lineEndTime,
-                fullText
+                fullText,
+                ...(wordTimingEstimated ? { wordTimingEstimated: true } : {})
             });
         }
     }
@@ -1047,7 +1050,7 @@ export const parseKRC = (
         };
     });
 
-    return { lines: finalizeParsedLyricLines(lines, options), isWordByWord: true };
+    return { lines: finalizeParsedLyricLines(lines, options), isWordByWord: sortedRawLines.some(line => line.wordTimingEstimated !== true) };
 };
 
 /**
