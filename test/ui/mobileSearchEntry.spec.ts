@@ -3,7 +3,7 @@ import { installBaseState, mockKugouApi, openApp } from './helpers/appFixtures';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
-test('phone search opens repeatedly while Ponder stays in Settings Help', async ({ page }) => {
+test('phone search opens repeatedly without a floating Ponder control', async ({ page }) => {
     await installBaseState(page, { kugouMode: 'guest' });
     await page.addInitScript(() => {
         localStorage.setItem('library_suite', 'bravais');
@@ -25,9 +25,4 @@ test('phone search opens repeatedly while Ponder stays in Settings Help', async 
         await page.locator('[data-bravais-seam-action="close-search"]:visible').first().tap();
         await expect(input).toHaveCount(0);
     }
-
-    await page.locator('[data-bravais-seam-action="settings"]:visible').first().tap();
-    await page.getByTestId('help-page-ponder').tap();
-    await expect(page.getByTestId('ponder-navigation')).toBeVisible();
-    await expect(bulb).toHaveCount(0);
 });

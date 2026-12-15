@@ -80,6 +80,8 @@ jobs:
         env:
           FOLIA_COMMIT_NAME_LOOKUP: 'off'
       - name: Verify mobile search and the Settings Help entry
-        run: npm exec -- playwright test --project e2e --workers 1 test/ui/mobileSearchEntry.spec.ts
+        run: |
+          npm exec -- playwright test --project e2e --workers 1 test/ui/mobileSearchEntry.spec.ts
+          npm exec -- playwright test --project components --workers 1 test/component/settingsHelpActions.spec.ts -g 'the Ponder entry stays available in Settings Help on touch'
         env:
           FOLIA_COMMIT_NAME_LOOKUP: 'off'
