@@ -7,3 +7,5 @@ The Android module expects JDK 17, the Android 35 SDK and Gradle 8.13. From the 
 For device qualification: install the debug APK, pick a locally stored audio fixture, play it, confirm time advances, seek, pause, and confirm time stops. Switch away from the app to verify playback pauses and does not auto-resume. Confirm a canceled picker does not replace the current track, and that an invalid or unavailable audio document presents an error. Use a device or emulator, not the Web player.
 
 References: [Android MediaPlayer](https://developer.android.com/media/platform/mediaplayer/basics), [document access](https://developer.android.com/training/data-storage/shared/documents-files), [AGP 8.11 compatibility](https://developer.android.com/build/releases/agp-8-11-0-release-notes), [Gradle checksums](https://gradle.org/release-checksums/).
+
+Hosted CI uses the [Google-hosted Maven Central mirror](https://docs.cloud.google.com/docs/buildpacks/java) for Central dependencies. Local builds use Maven Central directly. Android Gradle Plugin artifacts remain on Google's Android repository.

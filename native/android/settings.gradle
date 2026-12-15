@@ -1,15 +1,24 @@
 pluginManagement {
     repositories {
         google()
-        mavenCentral()
-        gradlePluginPortal()
+        // Hosted runners can share an egress IP limited by Maven Central. CI uses Google's
+        // documented public Central mirror, while local builds keep the canonical repository.
+        if (System.getenv('FOLIA_ANDROID_CI_CENTRAL_MIRROR') == '1') {
+            maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+        } else {
+            mavenCentral()
+        }
     }
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
-        mavenCentral()
+        if (System.getenv('FOLIA_ANDROID_CI_CENTRAL_MIRROR') == '1') {
+            maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+        } else {
+            mavenCentral()
+        }
     }
 }
 rootProject.name = 'Folia'
