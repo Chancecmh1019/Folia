@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeBuildCommit, parseGitHubRepo, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride, shouldLookupCommitName } from '../../dev/build/buildIdentity.mjs';
+import { normalizeBuildCommit, parseGitHubRepo, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride, resolveSourceCommit, shouldLookupCommitName } from '../../dev/build/buildIdentity.mjs';
 
 // test/unit/buildIdentity.test.ts
 
@@ -105,5 +105,22 @@ describe('shouldLookupCommitName', () => {
         expect(shouldLookupCommitName(env, 'abcdef1')).toBe(true);
         expect(shouldLookupCommitName(env, '0000000')).toBe(false);
         expect(shouldLookupCommitName(env, 'abcdef1?extra')).toBe(false);
+    });
+});
+
+describe('resolveSourceCommit', () => {
+    const archiveSha = '2d535a2d99c27a451b4c0bece3c37d0d2565e8e3';
+    const connectedSha = '156932dd8deba8ad2a12ecfc32a9546d99f86900';
+
+    it('retains source identity in archives and prefers Git-connected Vercel metadata', () => {
+        const unavailable = vi.fn(noOrigin);
+        expect(resolveSourceCommit({ FOLIA_SOURCE_COMMIT: archiveSha }, unavailable)).toBe('2d535a2');
+        expect(resolveSourceCommit({ FOLIA_SOURCE_COMMIT: archiveSha, VERCEL_GIT_COMMIT_SHA: connectedSha }, unavailable)).toBe('156932d');
+        expect(unavailable).not.toHaveBeenCalled();
+    });
+
+    it('ignores malformed and zero values and omits source when git is absent', () => {
+        expect(resolveSourceCommit({ FOLIA_SOURCE_COMMIT: '0'.repeat(40) }, () => 'a9e8af438')).toBe('a9e8af4');
+        expect(resolveSourceCommit({ VERCEL_GIT_COMMIT_SHA: 'foo' }, noOrigin)).toBe('');
     });
 });

@@ -162,3 +162,14 @@ test('思索教程层有进出场过渡，关掉时先播完退场', async ({ pa
     await expect(page.getByTestId('ponder-stage')).toHaveCSS('opacity', '1', { timeout: 2000 });
     await expectAnimatedExit(page, 'ponder-stage', { key: 'Escape' });
 });
+
+test('the About section separates the distribution from upstream and shows the installed version', async ({ page }) => {
+    const version = page.getByTestId('help-build-version');
+    await expect(version).toContainText(`Folia v${APP_VERSION}`);
+    await expect(version).not.toContainText(/Realeco|unknown|Self-hosted/);
+    await expect(page.getByRole('button', { name: 'Chancecmh1019/Folia' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Discord/ })).toHaveCount(0);
+    await expect(page.getByText('372521584')).toHaveCount(0);
+    await expect(page.getByText('Upstream project:', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'chthollyphile/folia-major' })).toBeVisible();
+});

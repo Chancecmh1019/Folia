@@ -7,7 +7,7 @@ import { traditionalLocalePlugin } from './dev/i18n/traditionalLocalePlugin.mjs'
 import { webSourcePlugin } from './dev/sources/webSourcePlugin.mjs';
 import { icuFoliaDataPlugin } from './dev/icuFolia/icuFoliaDataPlugin.mjs';
 import { nebbiaStrokesPlugin } from './dev/nebbia/nebbiaStrokesPlugin.mjs';
-import { normalizeBuildCommit, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride, shouldLookupCommitName } from './dev/build/buildIdentity.mjs';
+import { normalizeBuildCommit, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride, resolveSourceCommit, shouldLookupCommitName } from './dev/build/buildIdentity.mjs';
 import { lyricFallbackPlatformsPlugin, lyricFallbackStampPlugin, resolveLyricFallbackPlatforms } from './dev/build/lyricFallbackPlatforms.mjs';
 import { devLyricProxyPlugin } from './dev/lyricRelay/devLyricProxyPlugin.mjs';
 import { LYRIC_FALLBACK_PLATFORMS } from './shared/lyricRelay.mjs';
@@ -27,17 +27,8 @@ function isInClaudeFolder(file: string): boolean {
 }
 
 export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig> {
-  let commitHash = '';
-  if (process.env.VERCEL_GIT_COMMIT_SHA) {
-    commitHash = process.env.VERCEL_GIT_COMMIT_SHA.substring(0, 7);
-  } else {
-    try {
-      commitHash = execSync('git rev-parse --short HEAD').toString().trim();
-    } catch (e) {
-      console.warn('Could not get commit hash:', e);
-      commitHash = 'unknown, probably dev version';
-    }
-  }
+  const commitHash = resolveSourceCommit(process.env, () =>
+    execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString());
 
   let gitBranch = '';
   if (process.env.VERCEL_GIT_COMMIT_REF) {
