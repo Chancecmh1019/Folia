@@ -1,3 +1,4 @@
+import { buildTimedWords } from '@/utils/lyrics/estimatedLineTiming';
 import { describe, expect, it } from 'vitest';
 import { buildLineGraphemeTimeline, buildWordGraphemeTimings } from '@/utils/lyrics/graphemeTiming';
 import type { Line, Word } from '@/types';
@@ -6,6 +7,19 @@ import type { Line, Word } from '@/types';
 // Covers pure lyric grapheme timing helpers used by visualizer runtimes.
 
 describe('graphemeTiming', () => {
+    it.each([
+        ['꿈꿈', ['꿈', '꿈']],
+        ['𠮷𠮷', ['𠮷', '𠮷']],
+        ['ｶﾞｶﾞ', ['ｶﾞ', 'ｶﾞ']],
+        ['shinjite', ['shinjite']],
+    ])('estimates timing for the intact characters of %s', (text, expected) => {
+        const words = buildTimedWords(text, 1, 3);
+        expect(words.map(word => word.text)).toEqual(expected);
+        expect(words[0].startTime).toBe(1);
+        expect(words.at(-1)!.endTime).toBeLessThanOrEqual(3);
+        if (words.length > 1) expect(words[1].startTime).toBeGreaterThan(words[0].startTime);
+    });
+
     it('spreads untimed word graphemes evenly across the word duration', () => {
         const word: Word = { text: 'abc', startTime: 0, endTime: 3 };
 

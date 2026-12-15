@@ -35,6 +35,17 @@ describe('buildCjkSemanticLayoutUnits', () => {
         expect(units[0].isSemantic).toBe(true);
     });
 
+    it.each([
+        ['꿈', ['꾸', 'ᆷ']],
+        ['𠮷𠮷', ['𠮷', '𠮷']],
+        ['ｶﾞｶﾞ', ['ｶﾞ', 'ｶﾞ']],
+    ])('keeps a source-defined word together for %s without replacing its timing', (fullText, tokens) => {
+        const words = createTokenWords(tokens);
+        const units = buildCjkSemanticLayoutUnits({ fullText, words, autoWordSegments: [fullText] });
+        expect(units).toHaveLength(1);
+        expect(units[0]).toMatchObject({ text: fullText, words, startTime: 0, endTime: 1.5 });
+    });
+
     it('keeps common Chinese words together for layout', () => {
         const fullText = '编织那没有诗意，却能将你带到现实的神文之诗。';
         const units = buildCjkSemanticLayoutUnits({
