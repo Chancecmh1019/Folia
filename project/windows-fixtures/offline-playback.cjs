@@ -32,6 +32,8 @@ async function openLibraryAfterOnboarding(page, { keyboardOnboarding = false } =
   const importFolder = page.getByRole('button', { name: 'Import Folder', exact: true }).first();
   const deadline = Date.now() + 30_000;
   let lastTimeout;
+  let folderActivated = false;
+  let actedOnStep = null;
 
   // Electron may rehydrate its preferences after reload and withdraw a prompt
   // mid-animation. Re-evaluate what is actionable instead of waiting for the
@@ -42,13 +44,34 @@ async function openLibraryAfterOnboarding(page, { keyboardOnboarding = false } =
       const timeout = Math.min(750, Math.max(1, deadline - Date.now()));
       if (keyboardOnboarding) {
         if (await importFolder.isVisible()) return;
-        await action.waitFor({ state: 'visible', timeout });
+        const step = action === continuePrompt
+          ? await prompt.getAttribute("data-onboarding-page", { timeout })
+          : null;
+        if (action === library) {
+          actedOnStep = null;
+          if (folderActivated) {
+            // Sources onboarding can arrive after the packaged renderer mounts.
+            // Keep watching for it without activating a still-opening folder twice.
+            await delay(75);
+            continue;
+          }
+        } else if (actedOnStep !== null && step === actedOnStep) {
+          await delay(75);
+          continue;
+        }
+        await action.waitFor({ state: "visible", timeout });
         if (!(await action.isEnabled({ timeout }))) {
           await delay(75);
           continue;
         }
-        await action.press('Enter', { timeout });
-        if (action === library) break;
+        if (action === library) {
+          await library.press("Enter", { timeout });
+          folderActivated = true;
+        } else {
+          await continuePrompt.click({ timeout });
+          actedOnStep = step;
+          folderActivated = false;
+        }
       } else {
         await action.click({ timeout });
         if (action === library) return;
