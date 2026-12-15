@@ -72,7 +72,29 @@ async function main() {
       appDataPath: own,
       sessionPath: path.join(own, 'chromium-session'),
     });
-    await exerciseOfflinePlayback(page, version);
+    try {
+      await exerciseOfflinePlayback(page, version);
+    } catch (error) {
+      // Record only allowlisted UI state from the disposable profile; no page
+      // text, account information, URLs or raw HTML go into public CI logs.
+      const state = await page.evaluate(() => {
+        const onboarding = document.querySelector('[data-testid="playback-entry-view-prompt"]');
+        const folder = document.querySelector('[aria-label="Folder"]');
+        const box = folder?.getBoundingClientRect();
+        const hit = box && document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        const phase = onboarding?.getAttribute('data-onboarding-page');
+        return {
+          viewport: [innerWidth, innerHeight],
+          rendererMounted: Boolean(document.getElementById('root')?.firstElementChild),
+          onboarding: ['sources', 'library-suite', 'entry-view'].includes(phase) ? phase : Boolean(onboarding),
+          modalCount: [...document.querySelectorAll('[role="dialog"]')].filter(node => node.getClientRects().length > 0).length,
+          folderPresent: Boolean(folder),
+          folderReceivesPointer: Boolean(hit && folder?.contains(hit)),
+        };
+      }).catch(() => 'renderer state unavailable');
+      console.error('Offline playback failure state:', JSON.stringify(state));
+      throw error;
+    }
   } finally {
     await instance.close();
   }
