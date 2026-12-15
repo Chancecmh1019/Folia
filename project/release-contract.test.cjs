@@ -72,11 +72,47 @@ test('project entrypoints are localized and point to this distribution', () => {
   }
 });
 
-test('stable-release requirements must not be silently reduced to desktop or web targets', () => {
+test('public-release policy retains all six delivery targets', () => {
   for (const file of policyFiles) {
     const content = load(file);
-    for (const platform of ['Windows', 'macOS', 'Linux', 'Android', 'iOS']) {
-      assert.ok(content.includes(platform), file + ': missing stable platform ' + platform);
+    for (const platform of ['Web', 'Windows', 'macOS', 'Linux', 'Android', 'iOS']) {
+      assert.ok(content.includes(platform), file + ': missing public target ' + platform);
     }
+  }
+});
+
+test('coordinated public release rejects a missing platform, mixed revisions or versions, and internal builds', async () => {
+  const { REQUIRED_TARGETS, checkManifest, verifyCoordinatedRelease } = require('./verify-coordinated-release.cjs');
+  const { createHash } = require('node:crypto');
+  const { tmpdir } = require('node:os');
+  const source = 'a'.repeat(40);
+  const version = '1.2.3';
+  const directory = fs.mkdtempSync(path.join(tmpdir(), 'folia-release-contract-'));
+  const names = { web: 'web.tar.gz', windows: 'windows-x64-setup.exe', macos: 'macos-arm64.dmg',
+    linux: 'linux-x64.deb', android: 'android-arm64.apk', ios: 'ios-arm64.ipa' };
+  const testBytes = Buffer.from('synthetic test artifact only');
+  const sha256 = createHash('sha256').update(testBytes).digest('hex');
+  const targets = Object.fromEntries(REQUIRED_TARGETS.map(target => {
+    const name = 'Folia-' + version + '-' + names[target];
+    fs.writeFileSync(path.join(directory, name), testBytes);
+    return [target, { source, version, acceptance: 'passed', publicDistribution: 'verified',
+      evidence: 'https://github.com/Chancecmh1019/Folia/actions/runs/1', files: [{ name, sha256 }] }];
+  }));
+  const valid = { source, version, channel: 'prerelease', targets };
+  try {
+    await verifyCoordinatedRelease(valid, { source, version, directory });
+    for (const target of REQUIRED_TARGETS) {
+      const missing = structuredClone(valid);
+      delete missing.targets[target];
+      assert.throws(() => checkManifest(missing, { source, version }), /All six public targets/);
+    }
+    assert.throws(() => checkManifest({ ...valid, targets: { ...targets, ios: { ...targets.ios, version: '1.2.4' } } }, { source, version }), /ios: version mismatch/);
+    assert.throws(() => checkManifest({ ...valid, targets: { ...targets, android: { ...targets.android, source: 'b'.repeat(40) } } }, { source, version }), /android: source mismatch/);
+    assert.throws(() => checkManifest({ ...valid, targets: { ...targets, ios: { ...targets.ios, publicDistribution: 'internal' } } }, { source, version }), /public delivery not verified/);
+    assert.throws(() => checkManifest({ ...valid, targets: { ...targets, android: { ...targets.android, files: [{ name: 'Folia-1.2.3-android-debug.apk', sha256 }] } } }, { source, version }), /invalid public file name/);
+    fs.appendFileSync(path.join(directory, targets.web.files[0].name), 'changed');
+    await assert.rejects(verifyCoordinatedRelease(valid, { source, version, directory }), /checksum mismatch/);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
   }
 });
