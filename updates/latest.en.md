@@ -56,3 +56,7 @@ Animation and performance settings offer Economy, Balanced and Detail presets fo
 ### Batch editing artist credits
 
 Selected tracks can be assigned ordered artist credits in the existing folder batch editor. The preview displays replacements before applying them, and the last batch can be undone during the same session if its assignments have not changed. The operation changes only the Folia library, not audio files, embedded tags or album assignments. Focused local UI and data tests passed. No native installer or release was produced for this change.
+
+### Batch numbering within one disc
+
+The folder editor can preview consecutive track numbers in the displayed selection order, starting at a chosen number. It rejects mixed-disc selections and can undo the most recent edit if the track numbers have not since changed. The operation is library-only and does not modify audio files, tags or unselected tracks. Focused local UI and persistence tests passed.
