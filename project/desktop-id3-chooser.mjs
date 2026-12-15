@@ -15,7 +15,7 @@ if (process.platform !== 'linux' || !process.env.DISPLAY || process.env.GITHUB_A
 const dir = await mkdtemp(join(tmpdir(), 'folia-id3-native-'));
 const file = join(dir, 'chosen.mp3');
 const exec = (name, args) => execFileSync(name, args, { encoding: 'utf8', timeout: 15_000 });
-const native = (...args) => execFileSync('xdotool', args, { encoding: 'utf8', timeout: 750 });
+const native = (...args) => execFileSync('xdotool', args, { encoding: 'utf8', timeout: args[0] === 'type' ? 5000 : 1500 });
 async function phase(label, ms, operation) {
     console.log(`[desktop-id3] ${label}`);
     let timer;
@@ -56,12 +56,29 @@ async function completeChooser(fileName, { cancel = false, ignoreWindows } = {})
         if (!ignoreWindows.has(focus) && /^Open(?: File)?$/i.test(title)) {
             console.log('[desktop-id3] focused the Open dialog');
             if (cancel) { native('key', '--clearmodifiers', 'Escape'); return focus; }
+            // GTK's location field can consume the first Enter while resolving the path.
+            // Explicitly activate this dialog, select any pre-filled location, and verify it
+            // actually closed before the harness proceeds to the next selection.
+            native('windowactivate', '--sync', focus);
             native('key', '--clearmodifiers', 'ctrl+l');
-            await sleep(150);
-            native('type', '--clearmodifiers', '--', fileName);
-            native('key', '--clearmodifiers', 'Return');
             await sleep(300);
-            return focus;
+            native('key', '--clearmodifiers', 'ctrl+a');
+            native('type', '--clearmodifiers', '--delay', '35', '--', fileName);
+            await sleep(500);
+            const stillOpen = () => {
+                try { return native('getwindowfocus').trim() === focus && /^Open(?: File)?$/i.test(native('getwindowname', focus).trim()); }
+                catch { return false; }
+            };
+            for (let attempt = 1; attempt <= 2; attempt += 1) {
+                if (!stillOpen()) return focus;
+                console.log(`[desktop-id3] confirm typed fixture location, attempt ${attempt}`);
+                native('key', '--clearmodifiers', 'Return');
+                for (let sample = 0; sample < 12; sample += 1) {
+                    await sleep(150);
+                    if (!stillOpen()) return focus;
+                }
+            }
+            throw new Error('The GTK chooser kept its Open window after confirming the selected fixture location');
         }
     }
     throw new Error(`The isolated GTK Open dialog did not become active; focused titles: ${[...observed].join(', ').slice(0, 300) || '(none)'}`);
