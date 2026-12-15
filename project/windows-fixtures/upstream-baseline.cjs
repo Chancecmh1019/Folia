@@ -56,10 +56,15 @@ async function getGenuineBaseline(root, identity) {
           assert(original.packaged, 'Original baseline must be a genuine packaged app');
           assert.equal(original.version, upstreamPin.version);
           assert.equal(path.normalize(original.userData).toLowerCase(), profile.toLowerCase());
-          fs.writeFileSync(path.join(profile, 'fixture-sentinel.txt'), identity.appId, { flag: 'wx' });
+          const marker = path.join(profile, 'fixture-sentinel.txt');
+          try { fs.writeFileSync(marker, identity.appId, { flag: 'wx' }); }
+          catch (error) {
+            if (error.code !== 'EEXIST') throw error;
+            assert.equal(fs.readFileSync(marker, 'utf8'), identity.appId);
+          }
           console.log('PASS genuine upstream entry launched and isolated baseline marker created');
         },
-        async stop() { await app.close(); },
+        async stop() { if (app.process().exitCode === null) await app.close(); },
       };
     },
   };

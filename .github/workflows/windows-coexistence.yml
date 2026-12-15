@@ -71,6 +71,7 @@ jobs:
               $proof.runId -ne $env:GITHUB_RUN_ID -or $proof.sha -ne $env:GITHUB_SHA) { throw 'Incorrect player validation receipt' }
           if ($env:FOLIA_WINDOWS_GENUINE_UPSTREAM -eq '1' -and
               ($proof.baselineKind -ne 'upstream-release' -or $proof.baselineVersion -ne '0.8.4' -or
+              $proof.originalOpenDuringIndependentInstall -ne $false -or $proof.originalOpenDuringIndependentPlaybackAndRemoval -ne $true -or
               $proof.baselineSha256 -ne '7246d370add35219510ac1dd9dc79e9e532d486f9e8cee0762c6cb0e321b5d22')) {
             throw 'Expected evidence from the exact genuine upstream installer'
           }

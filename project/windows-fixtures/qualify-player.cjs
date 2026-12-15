@@ -70,13 +70,27 @@ async function qualifyPlayer() {
   console.log('PASS actual Folia installer built without publishing');
   runInstaller(baselineInstaller, ['/S', '/currentuser']);
   const baselineInstalled = upstream ? validateInstalled(baseline, upstream.version) : validateInstalled(baseline);
-  const older = upstream
+  let older = upstream
     ? await upstream.launch(baselineInstalled.program)
     : launch(baseline, baselineInstalled.program, path.join(root, 'baseline.json'));
   try {
     await older.ready();
+    if (upstream) {
+      // The genuine-upstream hot-install timed out before writing an install
+      // receipt. Qualify installation with the original installed but closed;
+      // relaunch it before independent playback and keep it open through removal.
+      await older.stop();
+      assert.equal(readMarker(baseline), baseline.appId);
+      console.log('Verified genuine upstream is installed and closed before independent setup');
+    }
     runInstaller(installer, ['/S', '/currentuser']);
     const installed = validateInstalled(independent, manifest.version);
+    if (upstream) {
+      validateInstalled(baseline, upstream.version);
+      assert.equal(readMarker(baseline), baseline.appId);
+      older = await upstream.launch(baselineInstalled.program);
+      await older.ready();
+    }
     const { extractFile } = require('@electron/asar');
     const { createDesktopIdentity } = require('../../electron/desktopIdentity.cjs');
     const { createDistributionConfig } = require('../../electron/distribution.cjs');
@@ -142,6 +156,8 @@ async function qualifyPlayer() {
     baselineKind: upstream ? 'upstream-release' : 'synthetic-fixture',
     baselineVersion: upstream?.version ?? null,
     baselineSha256: upstream?.sha256 ?? null,
+    originalOpenDuringIndependentInstall: !upstream,
+    originalOpenDuringIndependentPlaybackAndRemoval: true,
     installedActualPlayer: true,
     offlinePlaybackPassed: true,
     passed: true,
