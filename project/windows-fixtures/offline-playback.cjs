@@ -93,6 +93,40 @@ async function openLibraryAfterOnboarding(page, { keyboardOnboarding = false } =
   throw new Error('Could not open the library after startup onboarding', { cause: lastTimeout });
 }
 
+async function openImportedFolderWithKeyboard(page, { timeout = 30_000 } = {}) {
+  const deadline = Date.now() + timeout;
+  let activated = false;
+  let evidence;
+  do {
+    // An occluded Electron renderer can answer CDP while not scheduling
+    // animation frames. Sample the exact visible UI from Node, not a locator
+    // wait. Enter selects the focused carousel item, so verify its identity.
+    evidence = await page.evaluate(({ folderName, trackName, activated }) => {
+      const visible = node => Boolean(node?.isConnected && node.getClientRects().length
+        && getComputedStyle(node).visibility === 'visible');
+      const titleIs = (node, name) => node.textContent?.trim() === name;
+      const matches = [...document.querySelectorAll('[data-grid3d-slider]')].filter(slider =>
+        visible(slider) && [...(slider.parentElement?.querySelectorAll('h3') ?? [])].some(title =>
+          !slider.contains(title) && visible(title) && titleIs(title, folderName)),
+      );
+      const track = [...document.querySelectorAll('[data-grid-canvas] [data-folia-card-title]')]
+        .some(title => visible(title) && titleIs(title, trackName));
+      const dialog = [...document.querySelectorAll('[role="dialog"], dialog[open]')].some(visible);
+      if (!activated && !dialog && matches.length === 1) matches[0].focus();
+      return { track, dialog, matchingSliders: matches.length, documentFocused: document.hasFocus(),
+        prepared: !activated && !dialog && matches.length === 1 && document.activeElement === matches[0] };
+    }, { folderName, trackName, activated });
+    if (activated && evidence.track && !evidence.dialog) return;
+    if (evidence.prepared) {
+      console.log('PASS local library focuses the imported folder');
+      await page.keyboard.press('Enter');
+      activated = true;
+    }
+    await delay(75);
+  } while (Date.now() < deadline);
+  throw new Error(`Imported folder did not open in the installed library: ${JSON.stringify({ ...evidence, activated })}`);
+}
+
 async function exerciseOfflinePlayback(page, version, {
   keyboardOnboarding = false,
   prepareNavigation = page => page.reload({ waitUntil: "domcontentloaded" }),
@@ -137,24 +171,29 @@ async function exerciseOfflinePlayback(page, version, {
   // A folder appearing on the carousel proves import created a group, not that
   // the detail view opened. Use its real keyboard activation and assert the
   // visible track row, not the first matching node in the transition tree.
-  const cardTitle = page.locator('[data-folia-card-title]').filter({ hasText: folderName });
-  const slider = page.locator('[data-grid3d-slider]').filter({ has: cardTitle, visible: true });
-  const track = page.getByText(trackName, { exact: true }).filter({ visible: true }).first();
-  try {
-    await slider.waitFor({ timeout: 30_000 });
-    console.log('PASS local library displays the imported folder');
-    await slider.press('Enter', { timeout: 5_000 });
-    await track.waitFor({ timeout: 20_000 });
+  if (keyboardOnboarding) {
+    await openImportedFolderWithKeyboard(page);
     console.log('PASS local folder view displays the imported track');
-  } catch (error) {
-    console.error('Folder navigation state:', {
-      folderSliders: await slider.count(),
-      trackNodes: await page.getByText(trackName, { exact: true }).count(),
-      visibleTrackNodes: await track.count(),
-      visibleDialogs: await page.getByRole('dialog').count(),
-      visibleLocalActions: await page.locator('[data-ponder="local-folder-actions"]').filter({ visible: true }).count(),
-    });
-    throw error;
+  } else {
+    const cardTitle = page.locator('[data-folia-card-title]').filter({ hasText: folderName });
+    const slider = page.locator('[data-grid3d-slider]').filter({ has: cardTitle, visible: true });
+    const track = page.getByText(trackName, { exact: true }).filter({ visible: true }).first();
+    try {
+      await slider.waitFor({ timeout: 30_000 });
+      console.log('PASS local library displays the imported folder');
+      await slider.press('Enter', { timeout: 5_000 });
+      await track.waitFor({ timeout: 20_000 });
+      console.log('PASS local folder view displays the imported track');
+    } catch (error) {
+      console.error('Folder navigation state:', {
+        folderSliders: await slider.count(),
+        trackNodes: await page.getByText(trackName, { exact: true }).count(),
+        visibleTrackNodes: await track.count(),
+        visibleDialogs: await page.getByRole('dialog').count(),
+        visibleLocalActions: await page.locator('[data-ponder="local-folder-actions"]').filter({ visible: true }).count(),
+      });
+      throw error;
+    }
   }
   // Desktop also exposes a Play button in the click-through title bar.
   // Target the imported track's own control, not a global accessible name.
@@ -189,4 +228,4 @@ async function exerciseOfflinePlayback(page, version, {
   assert(before !== null && after !== null && Math.abs(after - before) <= 0.05, 'Playback clock advanced after pause');
 }
 
-module.exports = { exerciseOfflinePlayback, openLibraryAfterOnboarding };
+module.exports = { exerciseOfflinePlayback, openLibraryAfterOnboarding, openImportedFolderWithKeyboard };
