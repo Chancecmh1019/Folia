@@ -100,6 +100,20 @@ const persistOneAsset = async (assetId: string, record?: LocalCoverAsset): Promi
   }
 };
 
+/** Persist an explicitly chosen image before allowing a song to reference it. */
+export const saveLibraryCoverBlob = async (blob: Blob): Promise<string> => {
+  const normalized = normalizeLocalCoverBlob(blob);
+  if (!normalized || normalized.size > 1_048_576) throw new Error('Could not prepare the library cover');
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', await normalized.arrayBuffer()));
+  const assetId = `sha256:${Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')}`;
+  const previous = await appDatabase.local_cover_assets.get(assetId);
+  if (previous?.backend && await hasLocalCoverBinary(assetId)) return assetId;
+  const descriptor = toDescriptor(assetId, await writeLocalCoverBinary(assetId, normalized), previous);
+  if (!descriptor) throw new Error('Could not save the library cover');
+  await appDatabase.local_cover_assets.put(descriptor);
+  return assetId;
+};
+
 // Persists large binary payloads with a fixed worker count so Electron IPC copies stay bounded.
 const persistAssetsWithConcurrency = async (
   assetIds: string[],
@@ -149,7 +163,8 @@ export const deleteUnreferencedLocalCoverAssets = async (assetIds: Iterable<stri
   const uniqueIds = Array.from(new Set(Array.from(assetIds).filter(isValidLocalCoverAssetId)));
   for (const assetId of uniqueIds) {
     const remaining = await appDatabase.local_music.where('localCoverAssetId').equals(assetId).count();
-    if (remaining > 0) continue;
+    const libraryRefs = await appDatabase.local_music.where('libraryCover.assetId').equals(assetId).count();
+    if (remaining + libraryRefs > 0) continue;
     await removeLocalCoverBinary(assetId).catch(error => {
       console.warn(`[LocalCoverAsset] Failed to remove ${assetId} from binary storage`, error);
     });

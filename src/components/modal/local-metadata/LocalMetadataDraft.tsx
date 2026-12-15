@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Id3WritebackAction } from './Id3WritebackAction';
+import type { CoverArtArchiveSelection } from '../../../services/musicBrainzMetadataSearch';
 import type { ManualLibraryDraftPatch } from '../../../services/localLibraryCatalogService';
 
 const fields = ['title', 'artist', 'album', 'track', 'disc'] as const;
@@ -41,6 +42,9 @@ export interface LocalMetadataDraftProps {
     current: LocalMetadataFields;
     language?: string;
     onApply?: (patch: ManualLibraryDraftPatch) => Promise<void>;
+    coverPreview?: CoverArtArchiveSelection;
+    hasLibraryCover?: boolean;
+    currentCover?: string | null;
     candidate?: { fields: ImportedDraft; source: string };
 }
 
@@ -52,9 +56,19 @@ const APPLY_COPY: Record<string, { import: string; apply: string; note: string; 
     ko: { import: '선택한 결과를 초안으로 가져오기', apply: 'Folia 보관함에 적용', note: 'Folia 보관함만 변경됩니다. 오디오 파일과 원본 태그는 변경되지 않습니다.', failure: '보관함을 업데이트하지 못했습니다.', credits: '한 줄에 아티스트 한 명을 입력하세요.' },
 };
 
-export function LocalMetadataDraft({ current, language, onApply, candidate }: LocalMetadataDraftProps) {
+const COVER_COPY: Record<string, { choose: string; restore: string; fallback: string; caption: string }> = {
+    en: { choose: 'Use this cover in the library', restore: 'Remove library cover override', fallback: 'Use the previous cover source', caption: 'Cover Art Archive artwork' },
+    'zh-TW': { choose: '在曲庫使用此封面', restore: '移除曲庫自訂封面', fallback: '恢復原先的封面來源', caption: 'Cover Art Archive 封面' },
+    'zh-CN': { choose: '在曲库使用此封面', restore: '移除曲库自定义封面', fallback: '恢复原先的封面来源', caption: 'Cover Art Archive 封面' },
+    ja: { choose: 'ライブラリでこの表紙を使用', restore: 'ライブラリの表紙指定を解除', fallback: '元の表紙ソースを使用', caption: 'Cover Art Archive の表紙' },
+    ko: { choose: '이 표지를 보관함에 사용', restore: '보관함 표지 지정 해제', fallback: '이전 표지 출처 사용', caption: 'Cover Art Archive 표지' },
+};
+
+export function LocalMetadataDraft({ current, language, onApply, candidate, coverPreview, hasLibraryCover, currentCover }: LocalMetadataDraftProps) {
     const copy = COPY[language ?? 'en'] ?? COPY.en;
     const action = APPLY_COPY[language ?? 'en'] ?? APPLY_COPY.en;
+    const art = COVER_COPY[language ?? 'en'] ?? COVER_COPY.en;
+    const [chosenCover, setChosenCover] = useState<CoverArtArchiveSelection | null | undefined>();
     const [edits, setEdits] = useState<ImportedDraft>({});
     const [imported, setImported] = useState<ImportedDraft>({});
     const [source, setSource] = useState('');
@@ -63,6 +77,7 @@ export function LocalMetadataDraft({ current, language, onApply, candidate }: Lo
     const [error, setError] = useState(false);
     const values = { ...current, ...imported, ...edits };
     const patch = buildLibraryDraftPatch(current, imported, edits);
+    if (chosenCover !== undefined) patch.libraryCover = chosenCover;
     const hasChanges = Object.keys(patch).length > 0;
     const invalid = (field: Field): boolean => {
         const value = values[field].trim();
@@ -85,6 +100,11 @@ export function LocalMetadataDraft({ current, language, onApply, candidate }: Lo
                     setSource(candidate.source);
                     setOpened(true);
                 }}>{action.import} · {candidate.source}</button>}
+                {onApply && coverPreview && <button type="button" disabled={saving}
+                    className="rounded border border-current/20 px-3 py-1.5 text-sm" onClick={() => {
+                        setChosenCover(coverPreview);
+                        setOpened(true);
+                    }}>{art.choose}</button>}
             </div>
             <div hidden={!opened}>
                 <p className="my-2 text-xs opacity-75">{onApply ? action.note : copy.note}</p>
@@ -109,9 +129,18 @@ export function LocalMetadataDraft({ current, language, onApply, candidate }: Lo
                     <div><dt className="font-semibold">{copy.before}</dt>{fields.map(field => <dd key={field}>{copy.labels[field]}: {current[field] || '—'}</dd>)}</div>
                     <div><dt className="font-semibold">{copy.after}</dt>{fields.map(field => <dd key={field}>{copy.labels[field]}: {invalid(field) ? '—' : values[field].trim() || '—'}</dd>)}</div>
                 </dl>
+                {chosenCover !== undefined && <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
+                    <figure><figcaption>{copy.before}</figcaption>{currentCover && <img src={currentCover} alt="" className="h-24 w-24 rounded object-contain" />}</figure>
+                    <figure><figcaption>{chosenCover ? art.caption : art.fallback}</figcaption>
+                        {chosenCover && <img src={chosenCover.url} alt={art.caption} className="h-24 w-24 rounded object-contain" />}
+                    </figure>
+                </div>}
                 <div className="mt-3 flex flex-wrap gap-2">
-                    <button type="button" disabled={saving || !Object.keys(edits).length && !Object.keys(imported).length}
-                        onClick={() => { setEdits({}); setImported({}); setSource(''); setError(false); }}
+                    {onApply && hasLibraryCover && <button type="button" disabled={saving || chosenCover === null}
+                        className="rounded border border-current/20 px-3 py-1.5 text-sm disabled:opacity-40"
+                        onClick={() => setChosenCover(null)}>{art.restore}</button>}
+                    <button type="button" disabled={saving || chosenCover === undefined && !Object.keys(edits).length && !Object.keys(imported).length}
+                        onClick={() => { setEdits({}); setImported({}); setSource(''); setError(false); setChosenCover(undefined); }}
                         className="rounded border border-current/20 px-3 py-1.5 text-sm disabled:opacity-40">{copy.reset}</button>
                     {onApply && <button type="button" disabled={saving || !hasChanges || hasInvalid}
                         className="rounded bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-40"

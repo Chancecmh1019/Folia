@@ -306,6 +306,7 @@ const restoreSourceForSong = async (
         const blobUrl = 'blobUrl' in audio ? audio.blobUrl : null;
         songToRestore = audio.localSong;
         const localCoverUrl = getLocalCoverAssetUrl(songToRestore.localCoverAssetId, 1024);
+        const libraryCoverUrl = getLocalCoverAssetUrl(songToRestore.libraryCover?.assetId, 1024);
         const catalog = await getLocalLibraryCatalogSnapshot();
         if (overtaken()) {
             if (blobUrl) URL.revokeObjectURL(blobUrl);
@@ -314,9 +315,9 @@ const restoreSourceForSong = async (
         const restoredSong = applyLocalLibraryEntityDisplay(buildUnifiedLocalSong({
             localSong: songToRestore,
             matchedSong: null,
-            coverUrl: songToRestore.useOnlineCover
+            coverUrl: libraryCoverUrl || (songToRestore.useOnlineCover
                 ? songToRestore.onlineMetadata?.coverUrl || localCoverUrl
-                : localCoverUrl,
+                : localCoverUrl),
             preferOnlineMetadata: false,
         }), catalog);
         replaceShownSong(song, restoredSong);
@@ -346,11 +347,12 @@ const restoreSourceForSong = async (
         setActiveLocalLyricsSource(resolvedLyrics.source);
 
         const cacheKey = `cover_local_${songToRestore.id}`;
-        const cachedCoverUrl = songToRestore.useOnlineCover
+        const cachedCoverUrl = !libraryCoverUrl && songToRestore.useOnlineCover
             ? await getCachedCoverUrl(cacheKey)
             : null;
         if (overtaken()) return 'stale';
-        if (cachedCoverUrl) setCachedCoverUrl(cachedCoverUrl);
+        if (libraryCoverUrl) setCachedCoverUrl(libraryCoverUrl);
+        else if (cachedCoverUrl) setCachedCoverUrl(cachedCoverUrl);
         else if (songToRestore.useOnlineCover && songToRestore.onlineMetadata?.coverUrl) {
             const fetchedCoverUrl = await loadCachedOrFetchCover(cacheKey, songToRestore.onlineMetadata.coverUrl);
             if (overtaken()) return 'stale';

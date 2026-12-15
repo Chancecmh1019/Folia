@@ -26,7 +26,7 @@ export const createArtistResourceDeps = (t: ArtistResourceDeps['t']): ArtistReso
     local: {
         resolveCoverUrl: (song) => {
             const localCoverUrl = getLocalCoverAssetUrl(song.localCoverAssetId, 512);
-            return (song.useOnlineCover ? (song.onlineMetadata?.coverUrl || localCoverUrl) : localCoverUrl) || undefined;
+            return getLocalCoverAssetUrl(song.libraryCover?.assetId, 512) || (song.useOnlineCover ? (song.onlineMetadata?.coverUrl || localCoverUrl) : localCoverUrl) || undefined;
         },
         toTracks: (songs, catalog) => buildLocalQueue(songs, undefined, catalog),
         applyCover: (track, coverUrl) => applyLocalSongCoverDisplay(track, coverUrl),

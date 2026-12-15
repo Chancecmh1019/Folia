@@ -16,7 +16,8 @@ import { appDatabase } from './appDatabase';
 import { createLocalLibraryAssignment, resolveEntityNames } from './localLibraryCatalogInternals';
 import { assignImportedSongs } from './localLibraryImportCatalog';
 import { sanitizeLocalSongForStorage } from './repositories/localSongRepository';
-import { deleteUnreferencedLocalCoverAssets } from './localCoverAssetService';
+import { deleteUnreferencedLocalCoverAssets, saveLibraryCoverBlob } from './localCoverAssetService';
+import { decodeCoverArtArchiveThumbnail, type CoverArtArchiveSelection } from './musicBrainzMetadataSearch';
 
 // src/services/localLibraryCatalogService.ts
 // Applies every song/entity/assignment mutation in a single Dexie transaction.
@@ -153,22 +154,36 @@ export interface ManualLibraryDraftPatch {
   album?: string;
   trackNumber?: number | null;
   discNumber?: number | null;
+  libraryCover?: CoverArtArchiveSelection | null;
 }
 
-/** Atomically update only approved display fields. Never touches the audio file, the imported snapshot or cover. */
+/** Save approved display fields and optional library-only art without touching file tags or imported snapshots. */
 export const applyManualLibraryDraft = async (songId: string, patch: ManualLibraryDraftPatch): Promise<LocalSong> => {
   const title = patch.title?.trim();
   if (patch.title !== undefined && !title) throw new Error('Title is required');
   for (const number of [patch.trackNumber, patch.discNumber]) {
     if (number != null && (!Number.isInteger(number) || number < 1 || number > 9999)) throw new Error('Invalid track or disc number');
   }
-  return await appDatabase.transaction(
+  const cover = patch.libraryCover;
+  let approvedCover: LocalSong['libraryCover'];
+  let previousCoverId: string | undefined;
+  if (cover) {
+    if (!await appDatabase.local_music.get(songId)) throw new Error('Local track is no longer in the library');
+    const assetId = await saveLibraryCoverBlob(decodeCoverArtArchiveThumbnail(cover));
+    approvedCover = { source: 'cover-art-archive', releaseId: cover.releaseId, assetId };
+  }
+  const nextSong = await appDatabase.transaction(
     'rw',
     [appDatabase.local_music, appDatabase.local_library_entities, appDatabase.local_library_assignments],
     async () => {
       const song = await appDatabase.local_music.get(songId);
       if (!song) throw new Error('Local track is no longer in the library');
       const next: LocalSong = { ...song };
+      if (cover !== undefined) {
+        previousCoverId = song.libraryCover?.assetId;
+        if (approvedCover) next.libraryCover = approvedCover;
+        else delete next.libraryCover;
+      }
       if (title !== undefined) { next.title = title; next.titleOrigin = 'manual-match'; }
       if (patch.trackNumber !== undefined) next.trackNumber = patch.trackNumber ?? undefined;
       if (patch.discNumber !== undefined) next.discNumber = patch.discNumber ?? undefined;
@@ -199,6 +214,11 @@ export const applyManualLibraryDraft = async (songId: string, patch: ManualLibra
       return next;
     },
   );
+  if (previousCoverId && previousCoverId !== approvedCover?.assetId) {
+    // The transaction has committed; a cleanup failure must not masquerade as a failed save.
+    await deleteUnreferencedLocalCoverAssets([previousCoverId]).catch(error => console.warn('[Library] Cover cleanup failed', error));
+  }
+  return nextSong;
 };
 
 /**
@@ -303,7 +323,7 @@ const deleteSongRecords = async (songIds: string[]): Promise<void> => {
         assignments.filter(assignment => !deletedSongIdSet.has(assignment.songId)),
         entities,
       );
-      deletedCoverAssetIds = deletedSongs.flatMap(song => song?.localCoverAssetId ? [song.localCoverAssetId] : []);
+      deletedCoverAssetIds = deletedSongs.flatMap(song => [song?.localCoverAssetId, song?.libraryCover?.assetId].filter((id): id is string => Boolean(id)));
 
       await Promise.all([
         appDatabase.local_music.bulkDelete(uniqueSongIds),

@@ -124,6 +124,11 @@ export class AppDatabase extends Dexie {
       else delete song.albumContextKey;
     }));
 
+    // A manually selected cover shares the binary store without replacing an imported cover reference.
+    this.version(1.1).stores({
+      local_music: 'id, localCoverAssetId, albumContextKey, libraryCover.assetId',
+    });
+
     this.on('versionchange', event => {
       this.close();
       if (typeof window !== 'undefined') {

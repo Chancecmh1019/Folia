@@ -114,13 +114,14 @@ export const resolveLocalCollectionPosterFolder = (
 
 /** 用歌曲封面时，一首歌拿哪张图：与自动封面同一条偏好（选了在线封面的先在线，否则先本地）。 */
 export const resolveLocalSongCoverCandidates = (
-    song: Pick<LocalSong, 'useOnlineCover' | 'localCoverAssetId' | 'onlineMetadata'>,
+    song: Pick<LocalSong, 'useOnlineCover' | 'localCoverAssetId' | 'onlineMetadata' | 'libraryCover'>,
     coverAssetUrl: (assetId: string | undefined, size?: number) => string | null,
     size?: number,
 ): string[] => {
     const local = coverAssetUrl(song.localCoverAssetId, size) || undefined;
     const online = song.onlineMetadata?.coverUrl || undefined;
-    const ordered = song.useOnlineCover ? [online, local] : [local, online];
+    const saved = song.libraryCover ? coverAssetUrl(song.libraryCover.assetId, size) : null;
+    const ordered = song.useOnlineCover ? [saved, online, local] : [saved, local, online];
     return ordered.filter((url): url is string => Boolean(url));
 };
 
@@ -147,7 +148,7 @@ export type CollectionCoverSong = {
 
 /** 曲库里的一首歌 → 候选歌。 */
 export const toLocalCoverSong = (
-    song: Pick<LocalSong, 'id' | 'title' | 'useOnlineCover' | 'localCoverAssetId' | 'onlineMetadata'>,
+    song: Pick<LocalSong, 'id' | 'title' | 'useOnlineCover' | 'localCoverAssetId' | 'onlineMetadata' | 'libraryCover'>,
     coverAssetUrl: (assetId: string | undefined, size?: number) => string | null,
     thumbnailSize: number,
 ): CollectionCoverSong => ({
@@ -163,7 +164,7 @@ export const toLocalCoverSong = (
  */
 export const buildFoliaPlaylistCoverSongs = <Song extends { name?: string }>(
     entries: ReadonlyArray<{ key: string; song: Song }>,
-    localSongOf: (entry: { key: string }) => Pick<LocalSong, 'id' | 'title' | 'useOnlineCover' | 'localCoverAssetId' | 'onlineMetadata'> | null | undefined,
+    localSongOf: (entry: { key: string }) => Pick<LocalSong, 'id' | 'title' | 'useOnlineCover' | 'localCoverAssetId' | 'onlineMetadata' | 'libraryCover'> | null | undefined,
     isLocalEntry: (entry: { key: string }) => boolean,
     coverOf: (song: Song) => string | undefined,
     coverAssetUrl: (assetId: string | undefined, size?: number) => string | null,
@@ -198,7 +199,7 @@ export const buildCoverPicks = (songs: readonly CollectionCoverSong[]): LocalSon
  * ——资源按内容寻址，内容相同就是同一个 id——或同一个在线地址）时合成一项。
  */
 export const buildLocalSongCoverPicks = (
-    songs: ReadonlyArray<Pick<LocalSong, 'id' | 'title' | 'useOnlineCover' | 'localCoverAssetId' | 'onlineMetadata'>>,
+    songs: ReadonlyArray<Pick<LocalSong, 'id' | 'title' | 'useOnlineCover' | 'localCoverAssetId' | 'onlineMetadata' | 'libraryCover'>>,
     coverAssetUrl: (assetId: string | undefined, size?: number) => string | null,
     thumbnailSize: number,
 ): LocalSongCoverPick[] => buildCoverPicks(songs.map(song => toLocalCoverSong(song, coverAssetUrl, thumbnailSize)));

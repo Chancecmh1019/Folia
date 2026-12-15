@@ -35,8 +35,8 @@ const assignImportedSongsInTransaction = async (
   );
 
   const songsForStorage = songs.map(song => {
-    const persisted = sanitizeLocalSongForStorage(song);
     const existing = existingSongById.get(song.id) as (LocalSong & { embeddedCover?: unknown }) | undefined;
+    const persisted = sanitizeLocalSongForStorage({ ...song, libraryCover: existing ? existing.libraryCover : song.libraryCover });
     return isBlob(existing?.embeddedCover) && (!song.localCoverAssetId || song.localCoverNeedsAssetMigration)
       ? { ...persisted, embeddedCover: existing.embeddedCover }
       : persisted;

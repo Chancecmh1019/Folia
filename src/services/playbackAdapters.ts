@@ -206,9 +206,9 @@ export function buildLocalPlaybackSong(
     return applyLocalLibraryEntityDisplay(buildUnifiedLocalSong({
         localSong: song,
         matchedSong: null,
-        coverUrl: song.useOnlineCover
+        coverUrl: getLocalCoverAssetUrl(song.libraryCover?.assetId, coverSize) || (song.useOnlineCover
             ? song.onlineMetadata?.coverUrl || localCoverUrl
-            : localCoverUrl,
+            : localCoverUrl),
         preferOnlineMetadata: false,
     }), catalog, catalogIndex);
 }
