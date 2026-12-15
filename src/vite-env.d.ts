@@ -918,6 +918,8 @@ declare global {
       /** Sends "hello" with the unsaved AI settings from the form and reports the reply. Never rejects on connection failures. */
       testAiConnection: (settings: AiConnectionTestPayload) => Promise<AiConnectionTestResult>;
       listAiModels: (settings: AiConnectionTestPayload) => Promise<AiModelListResult>;
+      musicBrainzMetadata?: (requestId: string, input: { operation: 'recording-search' | 'release' | 'front-thumbnail'; query?: string; id?: string }) => Promise<unknown>;
+      cancelMusicBrainzMetadata?: (requestId: string) => Promise<void>;
       fetchLyricProxy: (
         url: string,
         init?: {

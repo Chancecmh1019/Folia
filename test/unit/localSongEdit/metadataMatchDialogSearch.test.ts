@@ -36,6 +36,11 @@ vi.mock('@/services/onlineMetadataSearchService', async (importOriginal) => ({
     ...await importOriginal<typeof OnlineMetadataSearchService>(),
     searchOnlineMetadata: vi.fn(async () => []),
 }));
+const persistDraft = vi.hoisted(() => vi.fn(async () => ({})));
+vi.mock('@/services/localLibraryCatalogService', async importOriginal => ({
+    ...await importOriginal<typeof import('@/services/localLibraryCatalogService')>(),
+    applyManualLibraryDraft: persistDraft,
+}));
 vi.mock('@/services/onlineMusic/omni', () => ({ omni: { getProviderLabel: (id: string) => id } }));
 
 const song = {
@@ -116,7 +121,7 @@ describe('the metadata match window searches by itself', () => {
         await showRead();
         expect(searches()).toHaveLength(1);
 
-        const input = host!.querySelector('input')!;
+        const input = host!.querySelector('input[type="search"]')!;
         act(() => {
             Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Other text');
             input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -194,4 +199,53 @@ describe('the metadata match window says how a search ended', () => {
         expect(text()).not.toContain(i18n.t('localMusic.enterMetadataSearch'));
         error.mockRestore();
     });
+});
+
+it('lets a user pick an edition, import its draft, keep a manual title and approve its cover separately', async () => {
+    const recording = 'fedcba98-7654-4321-abcd-123456789abc';
+    const release = '12345678-1234-4321-abcd-123456789abc';
+    const otherRelease = '2b3c4d5e-1234-4321-abcd-123456789abc';
+    const base64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aTbcAAAAASUVORK5CYII=';
+    const api = vi.fn(async (_: string, input: { operation: string; id?: string }) => {
+        if (input.operation === 'recording-search') return { recordings: [{
+            id: recording, title: '夜明け', 'artist-credit': [{ name: '가수' }],
+            releases: [{ id: release, title: 'Original 1999' }, { id: otherRelease, title: 'Remaster 2026' }],
+        }] };
+        if (input.operation === 'release') return { id: input.id, media: [{ position: 2, tracks: [{ position: 4, recording: { id: recording } }] }] };
+        if (input.id === otherRelease) return { mime: 'image/png', base64 };
+        return null;
+    });
+    await i18n.changeLanguage('en');
+    vi.stubGlobal('electron', { musicBrainzMetadata: api, cancelMusicBrainzMetadata: async () => {} });
+    persistDraft.mockClear();
+    const click = async (part: string) => {
+        const match = [...host!.querySelectorAll('button')].find(node => node.textContent?.includes(part))!;
+        expect(match, part).toBeTruthy();
+        await act(async () => match.click());
+    };
+    try {
+        render();
+        await showRead();
+        await act(async () => button('MusicBrainz').click());
+        await click('Search · MusicBrainz');
+        await click('Original 1999');
+        await click('Preview front cover');
+        expect(text()).toContain('No front cover for this edition.');
+        await click('Remaster 2026');
+        await click('Import selected result into draft');
+        const title = host!.querySelector('input:not([type="search"])')!;
+        act(() => {
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(title, 'Manual title');
+            title.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        await click('Preview front cover');
+        expect(button('Use this cover in the library')).toBeTruthy();
+        expect(persistDraft).not.toHaveBeenCalled();
+        await click('Use this cover in the library');
+        await click('Apply to Folia library');
+        expect(persistDraft).toHaveBeenCalledExactlyOnceWith(song.id, {
+            title: 'Manual title', artists: ['가수'], album: 'Remaster 2026', trackNumber: 4, discNumber: 2,
+            libraryCover: { releaseId: otherRelease, url: `data:image/png;base64,${base64}` },
+        });
+    } finally { vi.unstubAllGlobals(); }
 });

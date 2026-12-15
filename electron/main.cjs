@@ -8168,6 +8168,25 @@ ipcMain.handle('lyric-proxy-fetch', async (event, url, init) => {
   return proxyLyricRequest(url, init);
 });
 
+const fetchMusicBrainzMetadata = require('./musicBrainzMetadata.cjs').createMusicBrainzClient();
+const musicBrainzRequests = new Map();
+ipcMain.handle('musicbrainz-metadata', firstParty('musicbrainz-metadata', async (event, requestId, input) => {
+  if (typeof requestId !== 'string' || !/^[a-z0-9-]{1,80}$/i.test(requestId)) throw new Error('Invalid request ID');
+  const key = `${event.sender.id}:${requestId}`;
+  if (musicBrainzRequests.size >= 10 || musicBrainzRequests.has(key)) throw new Error('Too many metadata requests');
+  const controller = new AbortController();
+  const sender = event.sender;
+  const abort = () => controller.abort();
+  musicBrainzRequests.set(key, controller);
+  sender.once('destroyed', abort);
+  try { return await fetchMusicBrainzMetadata(input, controller.signal); }
+  finally { sender.removeListener('destroyed', abort); musicBrainzRequests.delete(key); }
+}));
+ipcMain.handle('musicbrainz-metadata-cancel', firstParty('musicbrainz-metadata-cancel', (event, requestId) => {
+  if (typeof requestId !== 'string' || requestId.length > 80) return;
+  musicBrainzRequests.get(`${event.sender.id}:${requestId}`)?.abort();
+}));
+
 // Integrate AI logic locally into Electron
 ipcMain.handle('generate-theme', firstParty('generate-theme', async (event, lyricsText, options = {}) => {
   try {

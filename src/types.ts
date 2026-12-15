@@ -1583,6 +1583,8 @@ export interface LocalSong {
   embeddedMetadataVersion?: number;
 
   localCoverAssetId?: string; // Content-addressed preferred local cover stored in local_cover_assets
+  /** Explicit library-only cover; never replaces the file/folder asset or online match. */
+  libraryCover?: { assetId: string; source: 'cover-art-archive'; releaseId: string };
   localCoverSource?: import('./types/localCover').LocalCoverSourceKind;
   localCoverNeedsAssetMigration?: boolean; // Retries local cover hashing/persistence during the next rescan
   albumContextKey?: string; // Derived on every write (sanitizeLocalSongForStorage); indexed folder + imported album key for import grouping
