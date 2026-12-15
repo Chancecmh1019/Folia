@@ -9,7 +9,7 @@ import i18n from '../i18n/config';
 
 
 import { normalizePinnedCommandIds, readPinnedCommandIds, writePinnedCommandIds, type PinnedCommandIds } from './pinnedCommandPreferences';
-import { applyAppLanguagePreference, readStoredAppLanguagePreference, type AppLanguagePreference } from '../i18n/config';
+import { applyAppLanguagePreference, normalizeWebLanguagePreference, readStoredAppLanguagePreference, type AppLanguagePreference } from '../i18n/config';
 import { setStatusMessage } from './useStatusMessageStore';
 import type { SettingsAnchorId } from '../utils/settingsAnchorModel';
 
@@ -113,7 +113,7 @@ export const useSettingsModalStore = create<SettingsModalUiState>((set, get) => 
     })),
     handleSetAppLanguagePreference: async (preference) => {
         await applyAppLanguagePreference(preference);
-        set({ appLanguagePreference: preference });
+        set({ appLanguagePreference: normalizeWebLanguagePreference(preference) });
         const getLanguageLabel = (pref: AppLanguagePreference): string => {
             switch (pref) {
                 case 'zh-CN': return i18n.t('options.appLanguageZhCN', { lng: 'zh-CN' });

@@ -128,7 +128,8 @@ export const useLibraryHomeSources = ({
         return () => { live = false; };
     }, []);
     const noSources = sourcesSettled && providers.length === 0;
-    const onlineLabel = noSources ? t('home.onlineGroup') : online.providerLabel;
+    const onlineLabel = noSources || typeof window !== 'undefined' && !window.electron
+        ? t('home.onlineGroup') : online.providerLabel;
     const groups = useMemo(
         () => resolveHomeGroups({ tabs, active: tab, onlineLabel, rememberedOnlineTab }),
         [onlineLabel, rememberedOnlineTab, tab, tabs],
