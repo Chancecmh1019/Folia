@@ -23,8 +23,31 @@ def adb(*args):
 
 
 def screen():
-    adb("shell", "uiautomator", "dump", "/data/local/tmp/folia-ui.xml")
-    return list(ET.fromstring(adb("shell", "cat", "/data/local/tmp/folia-ui.xml")).iter("node"))
+    path = "/data/local/tmp/folia-ui.xml"
+    # uiautomator can report a null root with exit code zero during activity transitions.
+    # Delete the preceding dump so a failed snapshot cannot be mistaken for the current app.
+    adb("shell", "rm", "-f", path)
+    adb("shell", "uiautomator", "dump", path)
+    # Only a newly created file counts, regardless of the CLI's success message spelling.
+    snapshot = adb("shell", "sh", "-c", f"'if [ -s {path} ]; then cat {path}; fi'")
+    return list(ET.fromstring(snapshot).iter("node")) if snapshot else []
+
+
+def describe(nodes):
+    return [(n.get("package"), n.get("text") or n.get("content-desc"))
+            for n in nodes if n.get("text") or n.get("content-desc")]
+
+
+def await_picker():
+    visible = []
+    for _ in range(12):
+        nodes = screen()
+        if nodes:
+            visible = nodes
+            if any(n.get("package", "").endswith(".documentsui") for n in nodes):
+                return nodes
+        time.sleep(0.4)
+    raise AssertionError(f"DocumentsUI did not become visible; last fresh tree: {describe(visible)}")
 
 
 def find(nodes, label, package=None):
@@ -80,7 +103,7 @@ def main():
 
     adb("shell", "am", "start", "-W", "-n", COMPONENT)
     tap(await_node(LABEL, PACKAGE))
-    picker = screen()
+    picker = await_picker()
     fixture = find(picker, FIXTURE)
     if fixture is None:
         roots = find(picker, "Show roots")
@@ -93,7 +116,7 @@ def main():
                 tap(downloads)
             else:
                 # Device storage itself may be exposed as an explicit root instead of a Downloads root.
-                raise AssertionError("Document picker did not expose a known Downloads navigation path")
+                raise AssertionError(f"No known Downloads navigation path in DocumentsUI: {describe(picker)}")
         fixture = await_node(FIXTURE)
     tap(fixture)
     await_node("Ready to play", PACKAGE)
@@ -121,6 +144,7 @@ def main():
     adb("shell", "am", "start", "-W", "-n", COMPONENT)
     await_node("Paused", PACKAGE)
     tap(await_node(LABEL, PACKAGE))
+    await_picker()
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
     await_node(FIXTURE, PACKAGE)
     await_node("Paused", PACKAGE)
