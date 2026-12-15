@@ -61,18 +61,14 @@ async function completeChooser(fileName, { cancel = false, ignoreWindows } = {})
             const expected = fileName.endsWith('.bak') ? '.bak' : '.mp3';
             const visibleFixture = (await readdir(fixtureHome)).filter(name => name.endsWith(expected));
             assert.deepEqual(visibleFixture, [fileName.split('/').at(-1)], 'The selected dialog has exactly one permitted fixture');
-            const geometry = Object.fromEntries(native('getwindowgeometry', '--shell', focus).trim().split('\n')
-                .map(line => line.split('=')));
-            const x = Number(geometry.X), y = Number(geometry.Y), width = Number(geometry.WIDTH), height = Number(geometry.HEIGHT);
-            console.log(`[desktop-id3] isolated Open dialog geometry ${x}/${y} ${width}x${height}`);
             try {
-                // The captured 1280×800 GTK chooser opens Home with directory rows before audio.
-                // In a home containing only this format's fixture, the file list's first row
-                // is the intended fixture. Require matching window bounds before clicking.
-                if (x < 0 || x > 350 || y < 0 || y > 35 || width < 900 || height < 730) {
-                    throw new Error('The native dialog did not match the captured isolated 1280×800 layout');
-                }
-                native('mousemove', '320', '103', 'click', '--repeat', '2', '--delay', '115', '1');
+                // The previous isolated runner screenshot showed that GTK had already selected
+                // the sole file in Home. Activate the chooser's real default Open control;
+                // returned filename, folder, disk fields and bytes remain asserted below.
+                native('windowactivate', '--sync', focus);
+                assert.equal(native('getwindowfocus').trim(), focus, 'The native dialog must be focused');
+                console.log('[desktop-id3] activate Open on the sole fixture in the chooser');
+                native('key', '--clearmodifiers', 'Return');
                 for (let sample = 0; sample < 30; sample += 1) {
                     await sleep(150);
                     try {
