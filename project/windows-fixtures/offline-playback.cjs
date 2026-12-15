@@ -24,31 +24,65 @@ function generateWave() {
   return wave.toString('base64');
 }
 
-async function openLibraryAfterOnboarding(page) {
+async function openLibraryAfterOnboarding(page, { keyboardOnboarding = false } = {}) {
   const library = page.locator('[aria-label="Folder"]');
   const prompt = page.getByTestId('playback-entry-view-prompt');
   const continuePrompt = prompt.getByTestId('playback-entry-view-prompt-next')
     .or(prompt.getByTestId('playback-entry-view-prompt-confirm'));
+  const importFolder = page.getByRole('button', { name: 'Import Folder', exact: true }).first();
   const deadline = Date.now() + 30_000;
   let lastTimeout;
 
   // Electron may rehydrate its preferences after reload and withdraw a prompt
   // mid-animation. Re-evaluate what is actionable instead of waiting for the
-  // withdrawn control to come back. Only a real click on Folder can succeed.
+  // withdrawn control to come back. Exercise the real Folder control.
   while (Date.now() < deadline) {
     const action = await prompt.isVisible() ? continuePrompt : library;
     try {
-      await action.click({ timeout: Math.min(750, Math.max(1, deadline - Date.now())) });
-      if (action === library) return;
+      const timeout = Math.min(750, Math.max(1, deadline - Date.now()));
+      if (keyboardOnboarding) {
+        if (await importFolder.isVisible()) return;
+        await action.waitFor({ state: 'visible', timeout });
+        if (!(await action.isEnabled({ timeout }))) {
+          await delay(75);
+          continue;
+        }
+        await action.press('Enter', { timeout });
+        if (action === library) break;
+      } else {
+        await action.click({ timeout });
+        if (action === library) return;
+      }
     } catch (error) {
       if (error.name !== 'TimeoutError') throw error;
       lastTimeout = error;
+    }
+  }
+  if (keyboardOnboarding) {
+    try {
+      // A second activation can close the library while it is mounting.
+      await importFolder.waitFor({ state: 'visible', timeout: 20_000 });
+      return;
+    } catch (error) {
+      console.error('Installed library startup evidence:', JSON.stringify(await page.evaluate(() => {
+        const folder = document.querySelector('[aria-label="Folder"]');
+        const phase = document.querySelector('[data-testid="playback-entry-view-prompt"]')?.getAttribute('data-onboarding-page');
+        return {
+          focused: document.hasFocus(),
+          folderPresent: Boolean(folder),
+          folderVisible: Boolean(folder?.getClientRects().length),
+          modalCount: [...document.querySelectorAll('[role="dialog"]')].filter(node => node.getClientRects().length > 0).length,
+          onboardingStep: ['sources', 'library-suite', 'playback-entry-view'].includes(phase) ? phase : null,
+        };
+      }).catch(() => null)));
+      throw new Error('The library did not become actionable after keyboard activation', { cause: error });
     }
   }
   throw new Error('Could not open the library after startup onboarding', { cause: lastTimeout });
 }
 
 async function exerciseOfflinePlayback(page, version, {
+  keyboardOnboarding = false,
   waitForMedia = (predicate, timeout) => page.waitForFunction(predicate, undefined, { timeout }),
 } = {}) {
   // This is a disposable profile. Select a stable UI and decoder without testing preferences here.
@@ -85,7 +119,7 @@ async function exerciseOfflinePlayback(page, version, {
     window.showDirectoryPicker = async () => fixture;
   }, { wave: generateWave(), trackName, folderName });
 
-  await openLibraryAfterOnboarding(page);
+  await openLibraryAfterOnboarding(page, { keyboardOnboarding });
   await page.getByRole('button', { name: 'Import Folder', exact: true }).first().click({ timeout: 20_000 });
   // A folder appearing on the carousel proves import created a group, not that
   // the detail view opened. Use its real keyboard activation and assert the

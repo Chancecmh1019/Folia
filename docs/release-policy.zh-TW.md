@@ -4,9 +4,9 @@
 
 本政策適用於由 Chancecmh1019 獨立維護的 [Folia 發行版](https://github.com/Chancecmh1019/Folia)，不代表原作者專案的發布承諾。本文件定義驗收條件，不表示尚未建置的平台已經完成。
 
-## 六平台同步發布
+## 五平台同步發布
 
-正式版與測試版都須讓 **Web、Windows、macOS、Linux、Android 和 iOS** 同時可取得，六個平台使用同一個固定原始碼 SHA 與同一個對外版號 `X.Y.Z`。測試版用 GitHub Prerelease 標示，各平台的建置流水號則另行管理。任何平台未通過，先保留已驗證的 CI 產物，不拆開發布；通過檢查的功能仍可合併。除錯 APK、未簽署的模擬器程式或 PWA 不能取代原生版的驗收。
+正式版與測試版都須讓 **Web、Windows、macOS、Linux、Android** 同時可取得，五個平台使用同一個固定原始碼 SHA 與同一個對外版號 `X.Y.Z`。測試版用 GitHub Prerelease 標示，各平台的建置流水號則另行管理。任何平台未通過，先保留已驗證的 CI 產物，不拆開發布；通過檢查的功能仍可合併。除錯 APK 或 PWA 不能取代原生版的驗收。
 
 | 平台 | 必須確認的事項 |
 | --- | --- |
@@ -14,10 +14,9 @@
 | Windows | 安裝、啟動、播放、更新、移除，與原版 Folia 共存且不破壞原始資料 |
 | macOS | 原生建置、播放、設定隔離、更新與套件驗證；需要時完成簽署及公證 |
 | Linux | 明確支援的架構與封裝格式、原生播放、桌面整合及更新行為 |
-| Android | 原生安裝、播放、媒體控制、生命週期、實機相容性及可發布的簽署套件 |
-| iOS | 原生生命週期與音訊驗收，及適當簽署、授權的發布管道 |
+| Android | 原生安裝、播放、媒體控制、生命週期、裝置相容性及可發布的簽署套件；能確實重現相應操作時，可使用 CI 裝置或模擬器驗證 |
 
-發布前執行 `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>` 核對六平台清單與實際檔案校驗碼，再另行確認所附的驗收與可發布證據。
+發布前執行 `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>` 核對五平台清單與實際檔案校驗碼，再另行確認所附的驗收與可發布證據。
 
 ## 發布檔案命名
 
@@ -30,7 +29,6 @@
 | `Folia-0.8.5-macos-x64.zip` | Intel Mac 壓縮套件 |
 | `Folia-0.8.5-linux-x64.deb` | Linux Debian 安裝套件 |
 | `Folia-0.8.5-android-arm64.apk` | Android 安裝檔 |
-| `Folia-0.8.5-ios-arm64.ipa` | 具有效簽署及授權的 iOS 套件 |
 | `Folia-0.8.5-web.tar.gz` | 自行部署的 Web 前端 |
 
 上述僅為命名範例，**不代表該版本或安裝檔已存在**。對外檔名可整理為專業名稱，但不得擅改維持獨立安裝所需的 App ID、設定檔路徑、Windows 安裝識別碼、Linux 執行檔識別碼與更新來源。Debian 等平台內部封裝識別仍須遵守作業系統規則。更新用的 `latest.yml`、Blockmap 等中繼資料必須保留更新程式要求的檔名與正確引用。

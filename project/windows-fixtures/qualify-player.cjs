@@ -160,6 +160,7 @@ async function qualifyPlayer() {
       assert.equal(older.child.exitCode, null, 'The baseline stopped during the independent player launch');
       console.log('PASS installed real Folia rendered offline browser shell and used isolated app/session profiles');
       await exerciseOfflinePlayback(renderer, manifest.version, upstream ? {
+        keyboardOnboarding: true,
         waitForMedia: (predicate, timeout) => pollPage(renderer, predicate, value => value === true, timeout,
           'Expected independent audio state did not occur'),
       } : undefined);
