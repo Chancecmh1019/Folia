@@ -1,3 +1,4 @@
+import { hasEastAsianText } from './eastAsianText';
 import type { Word } from '../../types';
 import { splitLyricGraphemes } from './graphemeTiming';
 
@@ -12,7 +13,7 @@ export const buildTimedWords = (text: string, startTime: number, endTime: number
     let totalWeight = 0;
 
     for (const token of rawTokens) {
-        if (/[\u4e00-\u9fa5\u3040-\u30ff\uac00-\ud7af]/.test(token)) {
+        if (hasEastAsianText(token)) {
             // By grapheme, not UTF-16 unit: an emoji or a CJK Extension B character stays one token.
             splitLyricGraphemes(token).forEach(char => {
                 const isPunctuation = /[，。！？、：；"'）]/.test(char);

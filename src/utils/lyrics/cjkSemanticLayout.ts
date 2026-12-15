@@ -1,3 +1,4 @@
+import { hasEastAsianText } from './eastAsianText';
 import type { Line, Word } from '../../types';
 import { hasWordSegmentationOverride, segmentLyricWords } from './wordSegmentation';
 
@@ -59,7 +60,6 @@ interface WordSegment {
     isWordLike?: boolean;
 }
 
-const CJK_REGEX = /[\u4e00-\u9fa5\u3040-\u30ff\uac00-\ud7af]/;
 const APOSTROPHE_ONLY_REGEX = /^['’]\s*$/;
 const CONTRACTION_SUFFIX_REGEX = /^(s|t|m|d|ll|re|ve|em)\s*$/i;
 const DIRECT_CONTRACTION_REGEX = /^['’](s|t|m|d|ll|re|ve|em)\s*$/i;
@@ -68,7 +68,6 @@ const TRAILING_WORD_CHAR_REGEX = /[\p{L}\p{N}]$/u;
 const INLINE_CONTRACTION_REGEX = /[\p{L}\p{N}]+['’](s|t|m|d|ll|re|ve|em)/iu;
 const STICKY_TRAILING_PUNCTUATION_REGEX = /^[,.;:!?，。！？、：；）】》」』〉〕］)}\]"'’”’]+$/u;
 
-const hasCjkText = (text: string) => CJK_REGEX.test(text);
 
 export const createSingleWordLayoutUnits = (words: Word[]): LyricLayoutUnit[] => words.map(word => ({
     text: word.text,
@@ -223,7 +222,7 @@ const mapSegmentsToWords = (segments: WordSegment[], words: Word[]): LyricLayout
             words: segmentWords,
             startTime: firstWord.startTime,
             endTime: lastWord.endTime,
-            isSemantic: isWordLike && hasCjkText(segmentText) && glyphWordCount > 1,
+            isSemantic: isWordLike && hasEastAsianText(segmentText) && glyphWordCount > 1,
         });
     }
 
@@ -247,7 +246,7 @@ export const buildCjkSemanticLayoutUnits = (
     const fallbackUnits = createSingleWordLayoutUnits(line.words);
     // The CJK gate exists because Intl.Segmenter only adds information over parser words for
     // scripts without spaces. A user-supplied split is deliberate in any script, so it skips it.
-    if (!hasCjkText(line.fullText) && !hasWordSegmentationOverride(line)) {
+    if (!hasEastAsianText(line.fullText) && !hasWordSegmentationOverride(line)) {
         return fallbackUnits;
     }
 
