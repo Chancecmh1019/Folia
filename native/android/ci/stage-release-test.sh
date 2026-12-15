@@ -51,7 +51,8 @@ mkdir "$test_dir" "$out"
 "$tools/apksigner" verify --print-certs "$test_dir/folia-ephemeral.apk" > "$out/EMULATOR_TEST_SIGNER.txt"
 unset FOLIA_TEMPORARY_TEST_PASSWORD
 cp "$aab" "$out/Folia-Android-unsigned.aab"
+cp "$apk" "$out/Folia-Android-unsigned.apk"
 printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_COMMIT"
 printf '%s\n' "$version" > "$out/DISTRIBUTION_VERSION"
-printf 'Unsigned AAB; not a public release. Only a temporary, separately signed APK is installed in the CI emulator.\n' > "$out/SCOPE"
-(cd "$out"; sha256sum Folia-Android-unsigned.aab SOURCE_COMMIT > SHA256SUMS.txt)
+printf 'Unsigned APK/AAB; not installable or a public release. The APK is a signing input only. Only a disposable signed copy was installed in the CI emulator.\n' > "$out/SCOPE"
+(cd "$out"; sha256sum Folia-Android-unsigned.apk Folia-Android-unsigned.aab SOURCE_COMMIT DISTRIBUTION_VERSION > SHA256SUMS.txt)
