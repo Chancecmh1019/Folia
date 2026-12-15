@@ -147,7 +147,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
         return wrapped;
     };
 
-    connectYtmExplore(name => env.text('exploreSimilar', { name }));
+    connectYtmExplore(name => env.text('exploreSimilar', { name }), () => env.translate('accountMixLabel'));
 
     return {
         id: 'ytm',

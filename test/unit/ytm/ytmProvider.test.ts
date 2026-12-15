@@ -311,6 +311,25 @@ describe('YouTube Music provider', () => {
         warn.mockRestore();
     });
 
+    it('labels scoped YouTube Music Mix cards, but not guest Mix or ordinary playlists', async () => {
+        const collection = { type: 'playlist', name: 'Same title', coverUrl: '', description: 'Original description' };
+        request.mockResolvedValueOnce({ sections: [{ title: 'For you', items: [
+            { kind: 'collection', collection: { ...collection, id: 'RDEMowned', mix: true, accountMixScope: 'internal-fixture' } },
+            { kind: 'collection', collection: { ...collection, id: 'RDEMguest', mix: true } },
+            { kind: 'collection', collection: { ...collection, id: 'PLordinary', accountMixScope: 'internal-fixture' } },
+        ] }] });
+        const page = await ytmProvider.explore!.getFeed();
+        const cards = page.sections.flatMap(section => section.items).flatMap(item => item.kind === 'collection' ? [item.collection] : []);
+        expect(cards.map(card => card.description)).toEqual([
+            expect.stringMatching(/YouTube Music.*Mix|Mix.*YouTube Music/), 'Original description', 'Original description',
+        ]);
+        expect(cards[0].description).toContain('Original description');
+        expect(cards[0].description).not.toContain('internal-fixture');
+        expect(cards[0].providerData).toMatchObject({ accountMixScope: 'internal-fixture' });
+        const recommended = await ytmProvider.recommendations!.getRecommendedCollections!(10);
+        expect(recommended.map(card => card.description)).toEqual(cards.map(card => card.description));
+    });
+
     it('turns the explore page into sections of songs and cards, each section told apart', async () => {
         const log = vi.spyOn(console, 'log').mockImplementation(() => {});
         request.mockResolvedValueOnce({ continuation: 'page-2', sections: [
