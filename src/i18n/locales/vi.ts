@@ -938,6 +938,8 @@ export default {
     "stageWaiting": "Đang chờ tín hiệu Stage",
     "stageActionUnavailable": "Thao tác không hỗ trợ trong chế độ Stage",
     "noPlayableSongs": "Không có bài hát khả dụng trong danh sách",
+    "openYtmUpload": "Mở trong YouTube Music",
+    "openYtmUploadFailed": "Không thể mở YouTube Music.",
     "songUnavailableTag": "Không khả dụng",
     "songSourceMissingTag": "Nguồn chưa bật",
     "songSourceNotEnabled": "Nguồn của bài này chưa bật. Bật nguồn để phát lại.",

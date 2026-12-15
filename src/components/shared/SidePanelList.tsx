@@ -1,3 +1,4 @@
+import { YtmUploadPageAction } from './YtmUploadPageAction';
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Play, Plus, NotebookPen } from 'lucide-react';
@@ -170,11 +171,12 @@ export const TrackListItem = React.memo<{
     isUnavailable?: boolean;
     isActive?: boolean;
     albumTrackLabel?: string | null;
+    ytmUploadPageUrl?: string | null;
     /** 这一首来自哪里（混合来源的歌单里才给），跟在歌手后面。 */
     sourceLabel?: string;
     /** 播不了的原因（音源已停用之类），跟在最后。 */
     unavailableLabel?: string;
-}>(({ track, index, style, onPlay, onAddToQueue, onCollect, isUnavailable, isActive, albumTrackLabel, sourceLabel, unavailableLabel }) => {
+}>(({ track, index, style, onPlay, onAddToQueue, onCollect, isUnavailable, isActive, albumTrackLabel, sourceLabel, unavailableLabel, ytmUploadPageUrl }) => {
     const { t } = useTranslation();
     const coverUrl = getSongCoverUrl(track) || '';
     const artistName = getSongArtistLabel(track).split(',')[0]?.trim() || 'Unknown Artist';
@@ -188,7 +190,7 @@ export const TrackListItem = React.memo<{
                 onClick={isUnavailable ? undefined : onPlay}
                 className={`flex items-center gap-3 p-2 rounded-lg transition-colors w-full h-full ${
                     isUnavailable 
-                        ? 'opacity-40 cursor-not-allowed' 
+                        ? (ytmUploadPageUrl ? '' : 'opacity-40 cursor-not-allowed')
                         : isActive
                             ? 'bg-black/10 dark:bg-white/10 cursor-pointer group'
                             : 'hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer group'
@@ -222,6 +224,7 @@ export const TrackListItem = React.memo<{
                         {[artistName, sourceLabel, isUnavailable ? unavailableLabel : ''].filter(Boolean).join(' · ')}
                     </div>
                 </div>
+                {ytmUploadPageUrl && <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />}
                 {!isUnavailable && onCollect && (
                     <button
                         onClick={(e) => {

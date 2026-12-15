@@ -938,6 +938,8 @@ export default {
     "stageWaiting": "Waiting for external Stage input",
     "stageActionUnavailable": "This action is unavailable in Stage mode",
     "noPlayableSongs": "No playable songs in this list",
+    "openYtmUpload": "Open in YouTube Music",
+    "openYtmUploadFailed": "Could not open YouTube Music.",
     "songUnavailableTag": "Unavailable",
     "songSourceMissingTag": "Source not enabled",
     "songSourceNotEnabled": "This song's source is not enabled. It plays again once the source is enabled.",
