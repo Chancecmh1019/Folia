@@ -17,7 +17,8 @@ import { createLocalLibraryAssignment, resolveEntityNames } from './localLibrary
 import { assignImportedSongs } from './localLibraryImportCatalog';
 import { sanitizeLocalSongForStorage } from './repositories/localSongRepository';
 import { deleteUnreferencedLocalCoverAssets, saveLibraryCoverBlob } from './localCoverAssetService';
-import { decodeCoverArtArchiveThumbnail, type CoverArtArchiveSelection } from './musicBrainzMetadataSearch';
+import { decodeCoverArtArchiveThumbnail } from './musicBrainzMetadataSearch';
+import { validateLocalSongCover, type LibraryCoverSelection } from './localSongCoverSelection';
 
 // src/services/localLibraryCatalogService.ts
 // Applies every song/entity/assignment mutation in a single Dexie transaction.
@@ -154,7 +155,7 @@ export interface ManualLibraryDraftPatch {
   album?: string;
   trackNumber?: number | null;
   discNumber?: number | null;
-  libraryCover?: CoverArtArchiveSelection | null;
+  libraryCover?: LibraryCoverSelection | null;
 }
 
 /** Save approved display fields and optional library-only art without touching file tags or imported snapshots. */
@@ -169,8 +170,14 @@ export const applyManualLibraryDraft = async (songId: string, patch: ManualLibra
   let previousCoverId: string | undefined;
   if (cover) {
     if (!await appDatabase.local_music.get(songId)) throw new Error('Local track is no longer in the library');
-    const assetId = await saveLibraryCoverBlob(decodeCoverArtArchiveThumbnail(cover));
-    approvedCover = { source: 'cover-art-archive', releaseId: cover.releaseId, assetId };
+    if ('source' in cover) {
+      if (cover.source !== 'local-image') throw new Error('Invalid cover source');
+      const assetId = await saveLibraryCoverBlob(await validateLocalSongCover(cover.image));
+      approvedCover = { source: 'local-image', assetId };
+    } else {
+      const assetId = await saveLibraryCoverBlob(decodeCoverArtArchiveThumbnail(cover));
+      approvedCover = { source: 'cover-art-archive', releaseId: cover.releaseId, assetId };
+    }
   }
   const nextSong = await appDatabase.transaction(
     'rw',

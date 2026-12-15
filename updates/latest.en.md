@@ -60,3 +60,7 @@ Selected tracks can be assigned ordered artist credits in the existing folder ba
 ### Batch numbering within one disc
 
 The folder editor can preview consecutive track numbers in the displayed selection order, starting at a chosen number. It rejects mixed-disc selections and can undo the most recent edit if the track numbers have not since changed. The operation is library-only and does not modify audio files, tags or unselected tracks. Focused local UI and persistence tests passed.
+
+### Local image overrides in the metadata editor
+
+Users can select a PNG or JPEG, compare it with the current cover and apply it to the Folia library. The editor verifies image format, size and decoding before saving. The image stays separate from the original media; removing the override restores the previous cover source. Local component and persistence tests passed with a controlled image decoder. No embedded tag writing or new release is included.
