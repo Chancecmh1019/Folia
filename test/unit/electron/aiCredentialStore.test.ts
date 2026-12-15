@@ -65,6 +65,19 @@ describe('AI credential store', () => {
         expect(reopened.settingsView.get('OPENAI_API_KEY')).toBe('sk-secret-123');
     });
 
+    it('does not access OS credential storage during startup without plaintext keys', () => {
+        const store = createStore({ OPENAI_API_KEY_SEALED: 'fixture' });
+        const safeStorage = createSafeStorage();
+        const credentials = createAiCredentialStore({ store, safeStorage, platform: 'darwin' });
+
+        credentials.migrate();
+
+        expect(safeStorage.isEncryptionAvailable).not.toHaveBeenCalled();
+        expect(safeStorage.decryptString).not.toHaveBeenCalled();
+        expect(store.values.get('OPENAI_API_KEY_SEALED')).toBe('fixture');
+        expect(store.values.get('OPENAI_API_KEY_ENDPOINT')).toEqual(expect.any(String));
+    });
+
     it('migrates plaintext keys written by older versions', () => {
         const store = createStore({ GEMINI_API_KEY: 'gemini-plain', AI_PROVIDER: 'gemini' });
         const credentials = createAiCredentialStore({ store, safeStorage: createSafeStorage(), platform: 'darwin' });
