@@ -1,8 +1,10 @@
 {
   "lastPublished": {
-    "version": "v0.0.1-web.preview.1",
-    "publishedAt": "2026-12-15T01:43:36Z",
-    "sha": "2d535a2d99c27a451b4c0bece3c37d0d2565e8e3"
+    "version": "v0.0.1-web.preview.2",
+    "publishedAt": "2026-12-15T04:26:21Z",
+    "sha": "440fe583e79cbe350ab61e093c9bc34b645010b7",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2",
+    "webSha256": "de61cd6d64a38d9b7b63adb8b92db3ae9bce28e814de800cbe636b970f5e32f5"
   },
   "initialCandidate": {
     "branch": "release/integration-20261215",
@@ -12,20 +14,22 @@
     "published": false
   },
   "platforms": {
-    "Web": "requires candidate workflow and artifact checksum",
+    "Web": "Integrated main artifact 16859176342 is pre-versioning evidence; the exact Preview 3 artifact still needs qualification.",
     "Windows": "Synthetic prior profile upgraded to the actual isolated local-only x64 player in CI 49456714154 on 8a0663fd3; official upstream binary coexistence and signing pending.",
     "macOS": "blocked native signing/acceptance and live auth",
-    "Linux": "blocked native acceptance",
+    "Linux": "Desktop build passed; native chooser acceptance remains blocked in draft PR #38.",
     "Android": "native implementation not ready",
     "iOS": "native implementation and signing not ready"
   },
-  "firstScheduledEvaluationTaipei": "2026-12-15T22:00:00+08:00",
+  "firstScheduledEvaluationTaipei": "2026-12-15T17:00:00+08:00",
   "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
   "currentCandidate": {
-    "branch": "release/0.0.1-web-preview-2",
-    "sourceVersion": "0.0.1-web.preview.2",
-    "scope": "Web only",
-    "published": false
+    "branch": "release/0.0.1-web-preview-3",
+    "base": "bb5d2688eb8ce2af7ba58a367ee5a9f8e769f496",
+    "sourceVersion": "0.0.1-web.preview.3",
+    "scope": "Web frontend only",
+    "published": false,
+    "releaseGate": "Exact candidate commit checks, immutable artifact and checksum verification; no native packages."
   },
-  "cadence": "Daily 22:00 Asia/Taipei: stable, scoped prerelease, or no release."
+  "cadence": "Daily 17:00 Asia/Taipei: stable, scoped prerelease, or no release."
 }
