@@ -33,14 +33,13 @@ Folia는 동기화된 가사, 전체 화면 시각 효과 및 음악 재생을 �
 
 | 대상 | 현재 상태 |
 | --- | --- |
-| Web | [0.8.4 Web Preview 1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1) 공개. 프런트엔드 압축 파일만 제공하며 호스팅된 서비스는 아닙니다 |
+| Web | [v0.0.1-web.preview.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2) 공개. 프런트엔드 압축 파일만 제공하며 호스팅된 서비스는 아닙니다 |
 | Windows | 데스크톱 소스와 검증 워크플로가 있으나 공개 설치 파일은 별도 검증이 필요합니다 |
 | macOS | 데스크톱 소스가 있으며 이 배포판의 설치 파일은 아직 공개되지 않았습니다 |
 | Linux | 데스크톱 소스가 있으며 이 배포판의 패키지는 아직 공개되지 않았습니다 |
 | Android | 네이티브 버전은 개발 및 검증 단계입니다 |
-| iOS | 네이티브 버전은 개발 및 검증 단계입니다 |
 
-**안정 버전은 Windows, macOS, Linux, Android, iOS 전체에 대한 검증된 배포물을 갖춰야 합니다.** Beta, Dev 및 명시적으로 표시된 미리 보기 릴리스는 검증된 일부 플랫폼만 제공할 수 있으며, 누락된 플랫폼을 반드시 안내해야 합니다. 자세한 내용은 [릴리스 정책](docs/release-policy.ko.md)을 확인하세요.
+앞으로 안정 버전과 시험 버전 모두 **Web, Windows, macOS, Linux, Android**를 동일한 버전과 소스 커밋에서 검증하고 함께 배포합니다. 자세한 내용은 [릴리스 정책](docs/release-policy.ko.md)을 확인하세요.
 
 ## 주요 기능
 
@@ -48,13 +47,13 @@ Folia는 동기화된 가사, 전체 화면 시각 효과 및 음악 재생을 �
 - **다양한 음악 소스.** 원본 아키텍처에 로컬 파일, QQ Music, Kugou, Navidrome 등이 포함됩니다. 데스크톱 확장에는 YouTube Music 등이 있습니다. 실제 사용 가능 여부는 인증, 서비스 약관, 버전에 따라 달라집니다.
 - **로컬 라이브러리.** 로컬 오디오와 가사 파일을 가져올 수 있습니다. 고급 기능과 OS 권한 동작은 플랫폼별 검증이 필요합니다.
 - **Folium 확장.** 음악 소스, 재생 화면 및 시각 구성 요소를 확장합니다.
-- **반응형 환경.** 4개 언어 입문 안내서는 모바일·태블릿·데스크톱 브라우저 화면 크기에서 검증되었습니다. Android 또는 iOS 네이티브 앱의 완성을 뜻하지 않습니다.
+- **반응형 환경.** 4개 언어 입문 안내서는 모바일·태블릿·데스크톱 브라우저 화면 크기에서 검증되었습니다. Android 네이티브 앱의 완성을 뜻하지 않습니다.
 
 <p align="center"><img src="img/visualizer.png" alt="Folia 가사 시각화 미리 보기" width="88%"></p>
 
 ## 시작하기
 
-**현재 공개된 웹 미리 보기:** [Web Preview 1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1)에서 받으세요. 압축 파일에는 프런트엔드만 포함되며 음악 제공자 백엔드나 공개 웹사이트는 포함되지 않습니다.
+**현재 공개된 웹 미리 보기:** [v0.0.1-web.preview.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2)에서 받으세요. 압축 파일에는 프런트엔드만 포함되며 음악 제공자 백엔드나 공개 웹사이트는 포함되지 않습니다.
 
 **웹 앱 직접 호스팅:** [Vercel 배포 가이드](docs/deployment/vercel.ko.md)를 참고하세요.
 

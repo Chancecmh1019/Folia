@@ -6,7 +6,7 @@ This policy governs the independently maintained [Chancecmh1019/Folia](https://g
 
 ## Coordinated release requirements
 
-Stable and prerelease publication both require verified public delivery for **Web, Windows, macOS, Linux, Android and iOS** together. All six targets must come from one immutable source SHA and use the same public version `X.Y.Z`. The GitHub prerelease flag identifies a test release; platform-specific build counters are separate. A failing or missing target blocks publication, but passing feature changes may still merge and CI may retain independent internal artifacts. A debug APK, unsigned simulator app or Web/PWA cannot satisfy a native public-delivery requirement.
+Stable and prerelease publication both require verified public delivery for **Web, Windows, macOS, Linux, and Android** together. All five targets must come from one immutable source SHA and use the same public version `X.Y.Z`. The GitHub prerelease flag identifies a test release; platform-specific build counters are separate. A failing or missing target blocks publication, but passing feature changes may still merge and CI may retain independent internal artifacts. A debug APK or Web/PWA cannot satisfy a native public-delivery requirement.
 
 | Target | Required qualifying evidence |
 | --- | --- |
@@ -14,10 +14,9 @@ Stable and prerelease publication both require verified public delivery for **We
 | Windows | Native install, launch, playback, update and uninstall; coexistence and preservation of original Folia data |
 | macOS | Native build, launch, playback, data isolation, update and package verification; signing/notarization where applicable |
 | Linux | Supported package/architecture, native launch and playback, desktop integration and update handling |
-| Android | Native install, audio, media controls, lifecycle, device compatibility and an eligible signed package |
-| iOS | Native lifecycle and audio verification on appropriate devices and an authorized, signed distribution route |
+| Android | Native package installation, audio, media controls, lifecycle, compatibility, and eligible signed distribution; hosted devices or emulators may be used for behaviors they faithfully exercise |
 
-Run `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>` before publication. The offline check verifies the six-target manifest and actual file hashes; review the linked acceptance and delivery evidence separately.
+Run `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>` before publication. The offline check verifies the five-target manifest and actual file hashes; review the linked acceptance and delivery evidence separately.
 
 ## Artifact naming
 
@@ -30,7 +29,6 @@ Names must describe the exact version, platform, architecture, format and channe
 | `Folia-0.8.5-macos-x64.zip` | macOS Intel archive |
 | `Folia-0.8.5-linux-x64.deb` | Linux Debian package |
 | `Folia-0.8.5-android-arm64.apk` | Android device package |
-| `Folia-0.8.5-ios-arm64.ipa` | iOS signed package, only if authorized and valid |
 | `Folia-0.8.5-web.tar.gz` | Self-hosted Web artifact |
 
 Examples are naming conventions, **not** claims that these versions or packages exist. For preview builds, include the exact prerelease version. Native packages with OS-specific conventions (for example Debian package identifiers) may keep required lowercase internal metadata while using professional outward-facing download names. Update metadata such as `latest.yml`, `latest-mac.yml` or architecture-specific blockmaps must retain the filenames and asset references expected by the updater.

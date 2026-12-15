@@ -2,11 +2,11 @@
 
 ## Release scope
 
-Web, Windows, macOS, Linux, Android and iOS must all be ready at the same public version and source SHA. Mark the GitHub Release as a prerelease when appropriate. Do not publish an incomplete candidate.
+Web, Windows, macOS, Linux, and Android must all be ready at the same public version and source SHA. Mark the GitHub Release as a prerelease when appropriate. Do not publish an incomplete candidate.
 
 ## Downloads and evidence
 
-For each of the six targets, provide a verified delivery link, architecture, common version, signing status, SHA-256 and the matching CI and platform acceptance evidence. Keep unverified builds in CI.
+For each of the five targets, provide a verified delivery link, architecture, common version, signing status, SHA-256 and the matching CI and platform acceptance evidence. Keep unverified builds in CI.
 
 - Public version: `{{VERSION}}`
 - Source: `{{SOURCE_COMMIT}}`
