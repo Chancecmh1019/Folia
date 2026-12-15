@@ -19,7 +19,7 @@ export const APP_VERSION: string = JSON.parse(
 export const readExactEnglishReleaseIntro = (): string => {
     const file = new URL('../../src/components/modal/distributionReleaseNotes.json', import.meta.url);
     const data = JSON.parse(readFileSync(fileURLToPath(file), 'utf8'));
-    const intro = data.byVersion?.[APP_VERSION]?.en?.intro;
+    const intro = data.byVersion?.[APP_VERSION]?.intro?.en;
     if (typeof intro !== 'string' || !intro.trim()) {
         throw new Error(`Missing English release notes for ${APP_VERSION}`);
     }

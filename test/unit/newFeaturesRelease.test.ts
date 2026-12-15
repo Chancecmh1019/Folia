@@ -11,12 +11,12 @@ describe('independent release notes', () => {
 
     it.each([
         ['en-US', 'getting-started guide'],
-        ['zh-TW', '臺灣繁體中文'],
+        ['zh-TW', '繁體中文'],
         ['zh-CN', '台湾繁体中文'],
         ['ja-JP', '日本語'],
         ['ko-KR', '한국어'],
     ])('uses the notes for the exact current version in %s', (language, example) => {
-        expect(getReleaseNotes('0.8.4', language)?.items[0]).toContain(example);
+        expect(getReleaseNotes('0.8.4', language)?.sections[0]?.items[0]?.detail).toContain(example);
     });
 
     it('falls back only within the same version and localizes missing notes', () => {
@@ -27,17 +27,26 @@ describe('independent release notes', () => {
 });
 
 describe('bundled release-note data', () => {
-    for (const [version, localized] of Object.entries(catalog.byVersion)) {
-        it(`has an intro and consistent unique items in all five locales for ${version}`, () => {
-            const expected = localized.en.items.length;
-            expect(expected).toBeGreaterThan(0);
+    for (const [version, release] of Object.entries(catalog.byVersion)) {
+        it(`shares English titles and has complete explanations for ${version}`, () => {
+            const picked = getReleaseNotes(version, 'en')!;
+            const titles = picked.sections.flatMap(section => section.items.map(item => [item.id, item.code, item.summary]));
+            expect(new Set(release.changes.map(item => item.id)).size).toBe(release.changes.length);
+            expect(titles).toHaveLength(release.changes.length);
             for (const language of ['en', 'zh-TW', 'zh-CN', 'ja', 'ko'] as const) {
-                const notes = localized[language];
-                expect(notes.intro.trim()).not.toBe('');
-                expect(notes.items).toHaveLength(expected);
-                expect(notes.items.every(item => item.trim())).toBe(true);
-                expect(new Set(notes.items).size).toBe(expected);
+                expect(release.intro[language].trim()).not.toBe('');
+                expect(release.changes.every(item => item.detail[language].trim())).toBe(true);
+                const localized = getReleaseNotes(version, language)!;
+                expect(localized.sections.flatMap(section => section.items.map(item => [item.id, item.code, item.summary]))).toEqual(titles);
+                expect(localized.sections.every(section => section.title.trim())).toBe(true);
             }
         });
     }
+
+    it('separates additions, fixes and limitations in Traditional Chinese', () => {
+        const result = getReleaseNotes('0.0.1-web.preview.1', 'zh-Hant-TW')!;
+        expect(result.sections.map(section => section.title)).toEqual(['新增功能', '問題修正', '發行範圍']);
+        expect(result.sections[1].items[0]).toMatchObject({ code: 'fix(lyrics):', detail: expect.stringContaining('原有的逐字時間') });
+        expect(result.sections[2].items[0].detail).toContain('不含原生安裝檔');
+    });
 });

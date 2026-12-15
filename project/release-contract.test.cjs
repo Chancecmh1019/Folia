@@ -39,9 +39,16 @@ test('the exact application version has complete localized release notes', () =>
   const release = entries.byVersion[manifest.version];
   assert.ok(release, 'Write notes for the exact package.json version, including any prerelease suffix');
   const expectedLanguages = ['en', 'zh-TW', 'zh-CN', 'ja', 'ko'];
+  assert.equal(new Set(release.changes.map(item => item.id)).size, release.changes.length,
+    'Release note item IDs must be unique');
+  for (const item of release.changes) {
+    assert.match(item.scope, /^[a-z][a-z0-9-]*$/);
+    assert.ok(item.summary?.trim(), 'Missing English change title');
+    assert.ok(Object.hasOwn(entries.sections, item.kind), 'Unknown release note section');
+  }
   for (const locale of expectedLanguages) {
-    assert.ok(release[locale]?.intro.trim(), locale + ': missing release introduction');
-    assert.ok(release[locale].items.length > 0 && release[locale].items.every(item => item.trim()),
+    assert.ok(release.intro?.[locale]?.trim(), locale + ': missing release introduction');
+    assert.ok(release.changes.length > 0 && release.changes.every(item => item.detail?.[locale]?.trim()),
       locale + ': missing release details');
     assert.ok(entries.unavailable[locale]?.trim(), locale + ': missing unavailable state');
   }

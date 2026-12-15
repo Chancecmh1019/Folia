@@ -1,78 +1,104 @@
 {
   "byVersion": {
     "0.8.4": {
-      "en": {
-        "intro": "Folia is an independent distribution that retains the original project's source history and attribution.",
-        "items": [
-          "The browser getting-started guide is available in English, Traditional Chinese (Taiwan), Japanese and Korean.",
-          "Desktop automatic updates remain disabled for this distribution. Follow the independent project page for verified packages."
-        ]
+      "intro": {
+        "en": "Folia is an independent distribution that retains the original project's source history and attribution.",
+        "zh-TW": "Folia 是獨立維護的發行版，保留原始專案的程式碼歷史及作者署名。",
+        "zh-CN": "Folia 是独立维护的发行版，保留原项目的源代码历史及作者署名。",
+        "ja": "Folia は独立して保守される配布版です。元のプロジェクトの履歴と作者表記を保持しています。",
+        "ko": "Folia는 독립적으로 유지 관리되는 배포판으로, 원본 프로젝트의 변경 이력과 저작자 표기를 유지합니다."
       },
-      "zh-TW": {
-        "intro": "Folia 是獨立維護的發行版，保留原始專案的程式碼歷史及作者署名。",
-        "items": [
-          "網頁入門指南提供英文、臺灣繁體中文、日文及韓文。",
-          "本發行版仍停用桌面自動更新。已驗證的套件以獨立專案的發布頁為準。"
-        ]
-      },
-      "zh-CN": {
-        "intro": "Folia 是独立维护的发行版，保留原项目的源代码历史及作者署名。",
-        "items": [
-          "网页入门指南提供英文、台湾繁体中文、日文和韩文。",
-          "此发行版仍禁用桌面自动更新。已验证的安装包以独立项目的发布页面为准。"
-        ]
-      },
-      "ja": {
-        "intro": "Folia は独立して保守される配布版です。元のプロジェクトの履歴と作者表記を保持しています。",
-        "items": [
-          "ウェブ版の入門ガイドを英語、繁体字中国語（台湾）、日本語、韓国語で提供しています。",
-          "この配布版ではデスクトップの自動更新を無効にしています。検証済みのパッケージは独立プロジェクトのリリースページをご確認ください。"
-        ]
-      },
-      "ko": {
-        "intro": "Folia는 독립적으로 유지 관리되는 배포판으로, 원본 프로젝트의 변경 이력과 저작자 표기를 유지합니다.",
-        "items": [
-          "웹 시작 안내는 영어, 대만 번체 중국어, 일본어, 한국어로 제공됩니다.",
-          "이 배포판에서는 데스크톱 자동 업데이트를 사용하지 않습니다. 검증된 패키지는 독립 프로젝트의 릴리스 페이지에서 확인할 수 있습니다."
-        ]
-      }
+      "changes": [
+        {
+          "id": "localized-web-guide",
+          "kind": "feat",
+          "scope": "docs",
+          "summary": "Add the web getting-started guide in four languages",
+          "detail": {
+            "en": "The browser getting-started guide is available in English, Traditional Chinese (Taiwan), Japanese and Korean.",
+            "zh-TW": "網頁入門指南提供英文、繁體中文、日文與韓文。",
+            "zh-CN": "网页入门指南提供英文、台湾繁体中文、日文和韩文。",
+            "ja": "ウェブ版の入門ガイドを英語、繁体字中国語（台湾）、日本語、韓国語で提供しています。",
+            "ko": "웹 시작 안내는 영어, 대만 번체 중국어, 일본어, 한국어로 제공됩니다."
+          }
+        },
+        {
+          "id": "desktop-updates-disabled",
+          "kind": "scope",
+          "scope": "desktop",
+          "summary": "Keep automatic updates disabled",
+          "detail": {
+            "en": "Desktop automatic updates remain disabled for this distribution. Follow the independent project page for verified packages.",
+            "zh-TW": "本發行版仍停用桌面自動更新。已驗證的套件以獨立專案的發布頁為準。",
+            "zh-CN": "此发行版仍禁用桌面自动更新。已验证的安装包以独立项目的发布页面为准。",
+            "ja": "この配布版ではデスクトップの自動更新を無効にしています。検証済みのパッケージは独立プロジェクトのリリースページをご確認ください。",
+            "ko": "이 배포판에서는 데스크톱 자동 업데이트를 사용하지 않습니다. 검증된 패키지는 독립 프로젝트의 릴리스 페이지에서 확인할 수 있습니다."
+          }
+        }
+      ]
     },
     "0.0.1-web.preview.1": {
-      "en": {
-        "intro": "First independently versioned Folia Web preview.",
-        "items": [
-          "Mixed-timing lyric exports preserve original word timestamps and keep line-only cues intact. Settings backups retain the automatic lyric source mode.",
-          "Web frontend only; no native installers or hosted music service."
-        ]
+      "intro": {
+        "en": "First independently versioned Folia Web preview.",
+        "zh-TW": "Folia 首個採用獨立版本號的 Web 預覽版。",
+        "zh-CN": "Folia 首个采用独立版本号的 Web 预览版。",
+        "ja": "独立したバージョン番号を採用した Folia の初回ウェブプレビューです。",
+        "ko": "독립 버전 번호를 적용한 Folia의 첫 웹 미리보기입니다."
       },
-      "zh-TW": {
-        "intro": "Folia 首個採用獨立版本號的 Web 預覽版。",
-        "items": [
-          "混合時間軸的歌詞匯出會保留原有逐字時間與逐行歌詞。設定備份可還原自動歌詞來源模式。",
-          "僅提供 Web 前端，不含原生安裝檔或代管音源服務。"
-        ]
-      },
-      "zh-CN": {
-        "intro": "Folia 首个采用独立版本号的 Web 预览版。",
-        "items": [
-          "混合时间轴的歌词导出会保留原有逐字时间与逐行歌词。设置备份可还原自动歌词来源模式。",
-          "仅提供 Web 前端，不含原生安装包或托管音乐服务。"
-        ]
-      },
-      "ja": {
-        "intro": "独立したバージョン番号を採用した Folia の初回ウェブプレビューです。",
-        "items": [
-          "混在する歌詞をエクスポートする際、元の単語単位と行単位のタイミングを保持します。設定のバックアップから歌詞ソースの自動選択モードを復元できます。",
-          "ウェブフロントエンドのみです。ネイティブインストーラーやホスト型音楽サービスは含まれません。"
-        ]
-      },
-      "ko": {
-        "intro": "독립 버전 번호를 적용한 Folia의 첫 웹 미리보기입니다.",
-        "items": [
-          "혼합 가사를 내보낼 때 원래 단어 및 줄 단위 타이밍을 유지합니다. 설정 백업으로 자동 가사 소스 모드를 복원할 수 있습니다.",
-          "웹 프런트엔드만 제공하며 네이티브 설치 프로그램이나 호스팅 음악 서비스는 포함하지 않습니다."
-        ]
-      }
+      "changes": [
+        {
+          "id": "independent-web-version",
+          "kind": "feat",
+          "scope": "web",
+          "summary": "Introduce an independently versioned web preview",
+          "detail": {
+            "en": "This browser build uses the independent Folia release version. The web guide is available in English, Traditional Chinese, Japanese, and Korean.",
+            "zh-TW": "網頁版開始使用 Folia 獨立發行版的版本號。網頁指南提供英文、繁體中文、日文和韓文。",
+            "zh-CN": "网页版开始使用 Folia 独立发行版的版本号。网页指南提供英文、繁体中文、日文和韩文。",
+            "ja": "ウェブ版に Folia 独立配布版のバージョン番号を導入しました。ガイドは英語、繁体字中国語、日本語、韓国語に対応しています。",
+            "ko": "웹 버전에 Folia 독립 배포판의 버전 번호를 도입했습니다. 가이드는 영어, 번체 중국어, 일본어, 한국어로 제공됩니다."
+          }
+        },
+        {
+          "id": "mixed-lyrics-timing",
+          "kind": "fix",
+          "scope": "lyrics",
+          "summary": "Preserve original timing in mixed lyric exports",
+          "detail": {
+            "en": "Exporting lyrics that mix word-timed and line-only cues retains the original word timestamps and does not invent word timings for line-only cues.",
+            "zh-TW": "匯出混合逐字與逐行的歌詞時，保留原有的逐字時間；只有逐行時間的歌詞不會被補上推算的逐字時間。",
+            "zh-CN": "导出混合逐字与逐行的歌词时，保留原有的逐字时间；只有逐行时间的歌词不会被添加推算的逐字时间。",
+            "ja": "単語単位と行単位の歌詞が混在していても、元の単語タイミングを維持し、行単位の歌詞には推定タイミングを追加しません。",
+            "ko": "단어 단위와 줄 단위가 섞인 가사를 내보낼 때 기존 단어 타이밍을 유지하며, 줄 단위 가사에 추정 단어 타이밍을 추가하지 않습니다."
+          }
+        },
+        {
+          "id": "lyric-source-backup",
+          "kind": "fix",
+          "scope": "backup",
+          "summary": "Restore the automatic lyric source preference",
+          "detail": {
+            "en": "A settings backup retains the automatic lyric source mode, so restoring it carries over your chosen policy.",
+            "zh-TW": "設定備份會記住你選的自動歌詞來源模式，還原後不必再選一次。",
+            "zh-CN": "设置备份会保存所选的自动歌词来源模式，恢复后无需重新选择。",
+            "ja": "設定のバックアップに歌詞ソースの自動選択モードが保存され、復元後も選び直す必要がありません。",
+            "ko": "설정 백업에 자동 가사 소스 모드가 저장되어 복원 후 다시 선택할 필요가 없습니다."
+          }
+        },
+        {
+          "id": "web-package-scope",
+          "kind": "scope",
+          "scope": "release",
+          "summary": "Ship the frontend without native installers",
+          "detail": {
+            "en": "Web frontend only; no native installers or hosted music service.",
+            "zh-TW": "僅提供 Web 前端，不含原生安裝檔或代管音源服務。",
+            "zh-CN": "仅提供 Web 前端，不含原生安装包或托管音乐服务。",
+            "ja": "ウェブフロントエンドのみです。ネイティブインストーラーやホスト型音楽サービスは含まれません。",
+            "ko": "웹 프런트엔드만 제공하며 네이티브 설치 프로그램이나 호스팅 음악 서비스는 포함하지 않습니다."
+          }
+        }
+      ]
     }
   },
   "unavailable": {
@@ -81,5 +107,28 @@
     "zh-CN": "目前没有此版本的发布说明。",
     "ja": "このバージョンのリリースノートはありません。",
     "ko": "이 버전의 릴리스 노트가 없습니다."
+  },
+  "sections": {
+    "feat": {
+      "en": "Features",
+      "zh-TW": "新增功能",
+      "zh-CN": "新增功能",
+      "ja": "新機能",
+      "ko": "새로운 기능"
+    },
+    "fix": {
+      "en": "Fixes",
+      "zh-TW": "問題修正",
+      "zh-CN": "问题修复",
+      "ja": "修正",
+      "ko": "문제 수정"
+    },
+    "scope": {
+      "en": "Package scope",
+      "zh-TW": "發行範圍",
+      "zh-CN": "发行范围",
+      "ja": "配布範囲",
+      "ko": "배포 범위"
+    }
   }
 }

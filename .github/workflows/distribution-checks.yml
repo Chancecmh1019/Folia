@@ -75,7 +75,7 @@ jobs:
           node project/browser-smoke.mjs
       - name: Verify current-version release notes in Chromium
         run: |
-          npm exec -- playwright test --project components --workers 1 test/component/settingsHelpActions.spec.ts -g '版本更新按钮|按 Esc 关闭'
+          npm exec -- playwright test --project components --workers 1 test/component/settingsHelpActions.spec.ts -g '版本更新按钮|按 Esc 关闭|English change headings'
           npm exec -- playwright test --project e2e --workers 1 test/ui/startupOnboarding.spec.ts -g 'startup displays notes|a fresh install is asked'
         env:
           FOLIA_COMMIT_NAME_LOOKUP: 'off'

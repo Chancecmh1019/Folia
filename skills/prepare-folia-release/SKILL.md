@@ -34,7 +34,7 @@ Determine the target desktop version before writing. It must be a stable `A.B.C`
 
 ## 3. Update the independent distribution's in-app notes
 
-Add the exact installed version, including any prerelease suffix, to `src/components/modal/distributionReleaseNotes.json`. Fill the introduction and matching factual items in English, Taiwan Traditional Chinese, Simplified Chinese, Japanese, and Korean. Do not overwrite another version or present upstream release notes as a newer independent release. The application and its startup gate read its embedded version rather than a separate version marker.
+Add the exact installed version, including any prerelease suffix, to `src/components/modal/distributionReleaseNotes.json`. Write the introduction and each change explanation in English, Traditional Chinese, Simplified Chinese, Japanese, and Korean. Give every change a unique ID, a section (`feat`, `fix`, or `scope`), a concise area, and a shared English action title. State unavailable packages or services in the scope section. Do not overwrite another version or present upstream release notes as a newer independent release. The application and its startup gate read its embedded version rather than a separate version marker.
 
 For this distribution, use the platform and authorization gates in `docs/release-policy.en.md`. References to upstream channels and packaging below are historical context, not instructions to publish or re-enable inherited automation.
 

@@ -173,3 +173,20 @@ test('the About section separates the distribution from upstream and shows the i
     await expect(page.getByText('Upstream project:', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'chthollyphile/folia-major' })).toBeVisible();
 });
+
+test('release notes show English change headings with Traditional Chinese details on a phone viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(async () => {
+        const path = '/src/i18n/config.ts';
+        const { applyAppLanguagePreference } = await import(path);
+        await applyAppLanguagePreference('zh-TW');
+    });
+    await page.getByTestId('help-release-notes').click();
+    const dialog = page.getByTestId('release-notes-dialog');
+    await expect(dialog.getByRole('heading', { name: '新增功能' })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: '問題修正' })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: '發行範圍' })).toBeVisible();
+    await expect(dialog.locator('p[lang="en"]').filter({ hasText: 'fix(lyrics):' })).toContainText('Preserve original timing');
+    await expect(dialog).toContainText('保留原有的逐字時間');
+    expect(await dialog.evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(await dialog.evaluate(el => el.clientWidth + 1));
+});
