@@ -6,7 +6,7 @@ This policy governs the independently maintained [Chancecmh1019/Folia](https://g
 
 ## Coordinated release requirements
 
-Stable and prerelease publication both require verified public delivery for **Web, Windows, macOS, Linux, and Android** together. All five targets must come from one immutable source SHA and use the same public version `X.Y.Z`. The GitHub prerelease flag identifies a test release; platform-specific build counters are separate. A failing or missing target blocks publication, but passing feature changes may still merge and CI may retain independent internal artifacts. A debug APK or Web/PWA cannot satisfy a native public-delivery requirement.
+Stable releases require verified delivery for **Web, Windows, macOS, Linux, and Android** together, at one immutable source SHA and public version. A GitHub prerelease may include only the platforms whose exact packages passed their respective delivery checks; list omitted platforms explicitly. A debug APK or Web/PWA cannot substitute for native acceptance.
 
 | Target | Required qualifying evidence |
 | --- | --- |
@@ -16,7 +16,7 @@ Stable and prerelease publication both require verified public delivery for **We
 | Linux | Supported package/architecture, native launch and playback, desktop integration and update handling |
 | Android | Native package installation, audio, media controls, lifecycle, compatibility, and eligible signed distribution; hosted devices or emulators may be used for behaviors they faithfully exercise |
 
-Run `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>` before publication. The offline check verifies the five-target manifest and actual file hashes; review the linked acceptance and delivery evidence separately.
+Run `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>` before stable publication. The offline check verifies the five-target manifest and actual file hashes; review the linked acceptance and delivery evidence separately.
 
 ## Artifact naming
 

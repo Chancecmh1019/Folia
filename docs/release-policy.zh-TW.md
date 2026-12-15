@@ -6,7 +6,7 @@
 
 ## 五平台同步發布
 
-正式版與測試版都須讓 **Web、Windows、macOS、Linux、Android** 同時可取得，五個平台使用同一個固定原始碼 SHA 與同一個對外版號 `X.Y.Z`。測試版用 GitHub Prerelease 標示，各平台的建置流水號則另行管理。任何平台未通過，先保留已驗證的 CI 產物，不拆開發布；通過檢查的功能仍可合併。除錯 APK 或 PWA 不能取代原生版的驗收。
+正式版須讓 **Web、Windows、macOS、Linux、Android** 同時可取得，使用同一個固定原始碼 SHA 與對外版本。GitHub 測試版可只發布已通過實際交付驗收的平台，並明列未發行的平台。除錯 APK 或 PWA 不能取代原生版驗收。
 
 | 平台 | 必須確認的事項 |
 | --- | --- |
@@ -16,7 +16,7 @@
 | Linux | 明確支援的架構與封裝格式、原生播放、桌面整合及更新行為 |
 | Android | 原生安裝、播放、媒體控制、生命週期、裝置相容性及可發布的簽署套件；能確實重現相應操作時，可使用 CI 裝置或模擬器驗證 |
 
-發布前執行 `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>` 核對五平台清單與實際檔案校驗碼，再另行確認所附的驗收與可發布證據。
+正式發布前執行 `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>` 核對五平台清單與實際檔案校驗碼，再另行確認所附的驗收與可發布證據。
 
 ## 發布檔案命名
 

@@ -6,11 +6,11 @@
 
 ## 5개 플랫폼 동시 릴리스
 
-안정 버전과 시험 버전 모두 **Web, Windows, macOS, Linux, Android**의 검증된 배포물을 함께 제공합니다. 5개 플랫폼에 동일한 고정 소스 SHA와 공개 버전 `X.Y.Z`를 사용합니다. 시험 버전은 GitHub Prerelease 플래그로 구분하며 플랫폼별 빌드 번호는 별도로 관리합니다. 하나라도 검증되지 않으면 공개하지 않지만 검증을 통과한 변경 사항의 병합 및 내부 CI 산출물 생성은 계속할 수 있습니다. 디버그 APK 또는 PWA는 네이티브 배포 검증을 대신하지 않습니다.
+안정 버전은 **Web, Windows, macOS, Linux, Android**의 검증된 배포물을 동일한 고정 소스 SHA 및 공개 버전으로 함께 제공합니다. GitHub 시험 버전은 실제 배포 검증을 통과한 대상만 포함할 수 있으며, 제외된 대상을 명시합니다. 디버그 APK나 PWA는 네이티브 배포 검증을 대신하지 않습니다.
 
 Web은 프로덕션 빌드와 데스크톱·모바일 브라우저 동작을 검증합니다. Windows, macOS, Linux는 배포 패키지에서 설치, 실행, 재생, 업데이트와 데이터 분리를 확인하고 필요한 서명을 검증합니다. Android는 네이티브 오디오, 수명 주기, 기기 호환성과 적절한 서명 배포 경로를 확인합니다. 해당 동작을 정확히 재현할 수 있다면 CI 기기나 에뮬레이터로도 검증할 수 있습니다.
 
-공개 전에 `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>`로 플랫폼 목록과 배포 파일의 체크섬을 확인하고, 연결된 승인 및 배포 증거도 별도로 확인합니다.
+안정 버전 공개 전에 `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>`로 플랫폼 목록과 배포 파일의 체크섬을 확인하고, 연결된 승인 및 배포 증거도 별도로 확인합니다.
 
 ## 다운로드 파일 이름
 

@@ -7,7 +7,7 @@ const { createHash } = require('node:crypto');
 const { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { verifyCandidate } = require('./verify-web-release.cjs');
+const { verifyCandidate, verifyVersion } = require('./verify-web-release.cjs');
 
 const version = '0.0.1-web.preview.1';
 const tag = 'v' + version;
@@ -34,12 +34,22 @@ test('a valid-looking mismatched tag is rejected before accessing source or file
   await assert.rejects(verifyCandidate({ tag: 'v0.0.1-web.preview.2', manifestVersion: version,
     expectedSource: () => assert.fail('must not inspect source'), source: sha, dir: '/does-not-exist' }), /does not match package/);
 });
-test('exact candidate renders the same English change titles and Chinese explanations', async t => {
+test('public release notes render without a language label or mixed-language body', async t => {
   const result = await verifyCandidate(fixture(t));
   assert.equal(result.archive, `Folia-${version}-web.tar.gz`);
   assert.match(result.markdown, /fix\(lyrics\):/);
-  assert.match(result.markdown, /保留原有的逐字時間/);
-  assert.match(result.markdown, /不含原生安裝檔/);
+  assert.doesNotMatch(result.markdown, /## English|[\u3400-\u9fff]/u);
+});
+test('Preview 3 includes the user-facing Web changes audited since Preview 2', () => {
+  const version = "0.0.1-web.preview.3";
+  const release = verifyVersion("v" + version, version);
+  assert.equal(release.compareFrom, "v0.0.1-web.preview.2");
+  for (const id of ["reviewed-local-metadata", "batch-album-edit", "lyric-library-draft", "duplicate-review",
+    "lyric-canvas-presets", "east-asian-lyric-layout", "lyric-search-retry", "touch-search-no-ponder"]) {
+    const item = release.changes.find(change => change.id === id);
+    assert.ok(item, "Missing reviewed user-facing change: " + id);
+    for (const locale of ["en", "zh-TW", "zh-CN", "ja", "ko"]) assert.ok(item.detail[locale]?.trim());
+  }
 });
 test('rejects different embedded SHA or edited hash receipts', async t => {
   await assert.rejects(verifyCandidate(fixture(t, 'a'.repeat(40))), /Embedded build source does not match/);

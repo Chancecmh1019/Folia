@@ -23,14 +23,14 @@
   "firstScheduledEvaluationTaipei": "2026-12-15T17:00:00+08:00",
   "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
   "currentCandidate": null,
-  "cadence": "Daily 17:00 Asia/Taipei: evaluate a joint Web, Windows, macOS, Linux and Android release or defer. No partial publication.",
+  "cadence": "Daily 17:00 Asia/Taipei: evaluate verified scoped prereleases or a coordinated stable release.",
   "historicalWebCandidate": {
     "branch": "release/0.0.1-web-preview-3",
     "base": "bb5d2688eb8ce2af7ba58a367ee5a9f8e769f496",
     "sourceVersion": "0.0.1-web.preview.3",
     "scope": "Web frontend only",
     "published": false,
-    "disposition": "Historical internal Web preview; not eligible for coordinated publication."
+    "disposition": "The Web-only prerelease is permitted after exact candidate verification and updated release-note coverage; not yet published."
   },
   "requiredTargets": [
     "Web",
