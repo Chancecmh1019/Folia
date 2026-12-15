@@ -33,7 +33,7 @@ Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの�
 
 | 対象 | 現在の状況 |
 | --- | --- |
-| Web | [v0.0.1-web.preview.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2) を公開済み。フロントエンドのアーカイブのみで、公開 Web サービスではありません |
+| Web | [Folia One](https://foliamusic-one.vercel.app/) を利用するか、[v0.0.1-web.preview.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.4) からフロントエンドを取得できます。 |
 | Windows | デスクトップ実装と検証ワークフローあり。一般配布用インストーラーは個別の受け入れ試験が必要 |
 | macOS | デスクトップ実装あり。本配布版のインストーラーは未公開 |
 | Linux | デスクトップ実装あり。本配布版のパッケージは未公開 |
@@ -53,7 +53,7 @@ Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの�
 
 ## はじめに
 
-**公開中の Web プレビュー：** [v0.0.1-web.preview.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2) から取得できます。音源バックエンドや公開済み Web サイトは含まれません。
+**ウェブプレビュー：** [Folia One](https://foliamusic-one.vercel.app/) を開くか、[v0.0.1-web.preview.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.4) からフロントエンドをダウンロードできます。アーカイブには音源バックエンドや認証サービスは含まれません。
 
 **ウェブ版を自分で配信する：** [Vercel デプロイガイド](docs/deployment/vercel.ja.md)をご覧ください。
 
