@@ -111,13 +111,21 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
   const directory = fs.mkdtempSync(path.join(tmpdir(), 'folia-release-contract-'));
   const names = { web: 'web.tar.gz', windows: 'windows-x64-setup.exe', macos: 'macos-arm64.dmg',
     linux: 'linux-x64.deb', android: 'android-arm64.apk' };
+  const methods = { web: "served-production-build", windows: "windows-installer-ui",
+    macos: "downloaded-dmg-first-launch", linux: "system-package-installer",
+    android: "android-package-installer-ui" };
   const testBytes = Buffer.from('synthetic test artifact only');
   const sha256 = createHash('sha256').update(testBytes).digest('hex');
   const targets = Object.fromEntries(REQUIRED_TARGETS.map(target => {
     const name = 'Folia-' + version + '-' + names[target];
     fs.writeFileSync(path.join(directory, name), testBytes);
     return [target, { source, version, acceptance: 'passed', publicDistribution: 'verified',
-      evidence: 'https://github.com/Chancecmh1019/Folia/actions/runs/1', files: [{ name, sha256 }] }];
+      evidence: "https://github.com/Chancecmh1019/Folia/actions/runs/1",
+      files: [{ name, sha256, directInstall: {
+        method: methods[target], result: "passed", sha256,
+        evidence: "https://github.com/Chancecmh1019/Folia/actions/runs/2", environment: "synthetic fixture",
+        userBuildTools: false, systemProtectionDisabled: false,
+      } }] }];
   }));
   const valid = { source, version, channel: 'prerelease', targets };
   try {
@@ -139,6 +147,21 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
         ...targets, android: { ...targets.android, files: [{ name, sha256 }] },
       } }, { source, version }), /invalid public file name/);
     }
+    for (const [target, change, expected] of [
+      ["macos", { method: "mounted-only" }, /exact downloadable artifact/],
+      ["android", { method: "adb-install" }, /exact downloadable artifact/],
+      ["web", { method: "source-build" }, /exact downloadable artifact/],
+      ["android", { sha256: "c".repeat(64) }, /exact downloadable artifact/],
+      ["windows", { userBuildTools: true }, /cannot require development tools/],
+      ["macos", { systemProtectionDisabled: true }, /weakened system protections/],
+    ]) {
+      const invalid = structuredClone(valid);
+      Object.assign(invalid.targets[target].files[0].directInstall, change);
+      assert.throws(() => checkManifest(invalid, { source, version }), expected);
+    }
+    const aab = structuredClone(valid);
+    aab.targets.android.files[0].name = "Folia-1.2.3-android.aab";
+    assert.throws(() => checkManifest(aab, { source, version }), /unexpected format/);
     fs.appendFileSync(path.join(directory, targets.web.files[0].name), 'changed');
     await assert.rejects(verifyCoordinatedRelease(valid, { source, version, directory }), /checksum mismatch/);
   } finally {
