@@ -33,7 +33,7 @@ Folia 將同步歌詞、全螢幕視覺效果與音樂播放整合在同一個�
 
 | 發行目標 | 本發行版狀態 |
 | --- | --- |
-| Web | [0.8.4 Web Preview 1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1) 已發布；僅為前端壓縮包，不是線上託管服務 |
+| Web | [v0.0.1-web.preview.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2) 已發布；僅為前端壓縮包，不是線上託管服務 |
 | Windows | 具備桌面原始碼與測試作業；公開安裝檔須通過個別驗收 |
 | macOS | 具備桌面原始碼；尚未提供本發行版正式安裝檔 |
 | Linux | 具備桌面原始碼；尚未提供本發行版正式安裝套件 |
@@ -53,7 +53,7 @@ Folia 將同步歌詞、全螢幕視覺效果與音樂播放整合在同一個�
 
 ## 開始使用
 
-**體驗目前已發布的網頁預覽：** 前往 [Web Preview 1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1)，下載前端封存檔並依實際部署環境安裝。它不包含音源後端或可直接使用的託管網址。
+**下載目前已發布的網頁預覽：** 前往 [v0.0.1-web.preview.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2)，下載前端封存檔並依實際部署環境安裝。它不包含音源後端或可直接使用的託管網址。
 
 **自行託管網頁版：** 參閱 [Vercel 部署指南](docs/deployment/vercel.md)。
 

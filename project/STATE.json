@@ -25,12 +25,12 @@
     "desktopFmHandoff": "Three deterministic failures reproduced: lost station scene and two late Stage overrides. 213 local playback and Electron handoff tests passed, with a simulated resumed station, queue, paused state and position at 37.25 seconds. Type checking passed. Native Electron and live provider operation are not included."
   },
   "release": {
-    "tag": "v0.8.4-web.preview.1",
-    "target": "14724fe99739f18a4abff5287fce8b9f4f347458",
-    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1",
+    "tag": "v0.0.1-web.preview.2",
+    "target": "440fe583e79cbe350ab61e093c9bc34b645010b7",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2",
     "kind": "web-only prerelease",
-    "ci": "https://github.com/Chancecmh1019/Folia/actions/runs/49273314828",
-    "artifactSha256": "a3698b54302b19fcfbb2b410f00f7b7fd2849c848e1fbbfaa3f38794394a78e6"
+    "publishedAt": "2026-12-15T04:26:21Z",
+    "artifactSha256": "de61cd6d64a38d9b7b63adb8b92db3ae9bce28e814de800cbe636b970f5e32f5"
   },
   "next": "Verify the desktop handoff candidate CI. Evaluate an integrated playable web release candidate, retaining separate native qualification and full application/provider gates.",
   "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c"

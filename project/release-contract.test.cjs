@@ -72,6 +72,20 @@ test('project entrypoints are localized and point to this distribution', () => {
   }
 });
 
+test('all README languages use the verified published release, not the worktree version', () => {
+  const { lastPublished } = JSON.parse(load('project/RELEASE_STATE.json'));
+  assert.match(lastPublished.version, /^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$/);
+  assert.equal(lastPublished.url, `https://github.com/Chancecmh1019/Folia/releases/tag/${lastPublished.version}`);
+  assert.equal(JSON.parse(load('project/STATE.json')).release.tag, lastPublished.version);
+  for (const file of languageReadmes) {
+    const content = load(file);
+    const publishedLinks = content.match(/https:\/\/github\.com\/Chancecmh1019\/Folia\/releases\/tag\/[0-9A-Za-z.-]+/g);
+    assert.deepEqual(publishedLinks, [lastPublished.url, lastPublished.url], file + ': stale release link');
+    assert.equal(content.split(`[${lastPublished.version}](${lastPublished.url})`).length - 1, 2);
+    assert.doesNotMatch(content, /\b(?:iOS|iPhone|IPA|TestFlight)\b/i, file + ': retired native platform');
+  }
+});
+
 test('retired mobile native sources and workflows are not in the active project', () => {
   assert.ok(!fs.existsSync(path.join(root, 'native/ios')));
   const workflows = fs.readdirSync(path.join(root, '.github/workflows'));

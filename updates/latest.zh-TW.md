@@ -6,7 +6,7 @@
 
 桌面安裝檔仍須隔離上游的安裝及資料識別碼，故先阻擋打包。此里程碑不提供 Android 原生安裝檔。
 
-已發布 [網頁預覽版 1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1)，通過 [GitHub CI](https://github.com/Chancecmh1019/Folia/actions/runs/49273314828) 並確認下載檔的 SHA-256。此版本只含網頁前端。
+目前最新公開版本為 [v0.0.1-web.preview.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2)，封存檔只包含 Web 前端。
 
 下一輪另納入需求登錄表，並讓 QQ 歌詞的傳輸失敗與格式錯誤不再被當成無歌詞。354 項相關模擬測試與型別檢查均通過。此修正未納入網頁預覽版 1，未驗證實際音源、原生平台或效能。
 

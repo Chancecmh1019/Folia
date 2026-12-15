@@ -88,8 +88,8 @@ Scope authority: Folia Master Development Directive, Autonomous Iteration Direct
 | I01 | GitHub CI and security checks | Least-privilege jobs with pinned actions, reliable logs, passed required checks before release; extend to platform and SBOM jobs | Repo, Five, Web | A03–A05 | IN_PROGRESS | .github/workflows/distribution-checks.yml | — | Web and distribution jobs passed in run 49273314828 | 14724fe | Full suite and platform lanes outstanding |
 | I02 | Cross-platform packaging and installers | Build and validate declared Windows/macOS/Linux install formats, Android APK/AAB; absence explicitly documented | Native | H01–H04, H06–H07 | BLOCKED | build/, packaging/, .github/workflows/ | — | Desktop prepack guard | 1961434 | Signing/account and native lanes pending |
 | I03 | Artifact management and checksums | Verified SHA-256 matches downloaded artifact; corresponding source available; no ambiguous updates | Repo, Five, Web | I02/I06 by platform | IMPLEMENTED | project/verify-web-release.cjs | — | Published Web archive downloaded and SHA-256 matched | 14724fe | Native artifact pipeline not verified |
-| I04 | Versioning and release integrity | Exact source SHA and immutable unique tag; do not overwrite; keep verified platform scope and status | Repo | I01, I03 | IN_PROGRESS | project/verify-web-release.cjs | — | Web tag v0.8.4-web.preview.1 matched verified source and downloads | 14724fe | Other release lanes not verified |
-| I05 | Web preview | Successful matching CI, rebuild and smoke, download plus checksum confirmed, explicitly web-only | Web | F05, I01, I03, I04 | RELEASED | project/verify-web-release.cjs, Vite config | — | CI 49273314828 passed; v0.8.4-web.preview.1 downloaded and SHA-256 verified | 14724fe | Not a native installer or hosted provider endpoint |
+| I04 | Versioning and release integrity | Exact source SHA and immutable unique tag; do not overwrite; keep verified platform scope and status | Repo | I01, I03 | IN_PROGRESS | project/verify-web-release.cjs | — | Recorded v0.0.1-web.preview.2 source and download checksum match the published release | 440fe58 | Other release lanes not verified |
+| I05 | Web preview | Successful matching CI, rebuild and smoke, download plus checksum confirmed, explicitly web-only | Web | F05, I01, I03, I04 | RELEASED | project/verify-web-release.cjs, Vite config | — | Published v0.0.1-web.preview.2 download and SHA-256 recorded in RELEASE_STATE.json | 440fe58 | Not a native installer or hosted provider endpoint |
 | I06 | Verified GitHub releases and bilingual notes | Verify signed/offline-ready artifacts where promised, real release URL/downloads and truthful bilingual notes | Repo, Five, Web | G03, I02–I05 | IN_PROGRESS | updates/, project/verify-web-release.cjs | — | Verified bilingual Web prerelease and corresponding source | 14724fe | No production or native release claim |
 | I07 | Automatic updates | Signed/versioned update metadata and safe recovery tested; independent feed with no upstream install | Desktop | A07, H07, I02 | BLOCKED | electron/distribution.cjs, project/distribution.test.cjs | — | Inherited update stream disabled | 68c4234 | Enable only after signed installers/security verification |
 
@@ -107,7 +107,7 @@ Scope authority: Folia Master Development Directive, Autonomous Iteration Direct
 
 ## Active verification order
 
-1. I05 completed for the Web only: [v0.8.4-web.preview.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1).
+1. I05 completed for the Web only: [v0.0.1-web.preview.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2).
 2. Protect existing desktop data with H07 coexistence tests before I02 packaging.
 3. Prioritize C01/C02/D06 reliability with synthetic regression coverage before new playback features.
 4. Capture B02–B07 measurements before performance changes; advance H04/H05 as independent native work.
