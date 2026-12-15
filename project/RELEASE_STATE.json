@@ -19,7 +19,13 @@
     "Android": "native implementation not ready",
     "iOS": "native implementation and signing not ready"
   },
-  "nextNormalEligibilityUtc": "2026-12-17T11:19:40Z",
-  "firstScheduledEvaluationTaipei": "2026-12-15T03:17:00+08:00",
-  "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00"
+  "firstScheduledEvaluationTaipei": "2026-12-15T22:00:00+08:00",
+  "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
+  "currentCandidate": {
+    "branch": "release/0.0.1-web-preview-1",
+    "sourceVersion": "0.0.1-web.preview.1",
+    "scope": "Web only",
+    "published": false
+  },
+  "cadence": "Daily 22:00 Asia/Taipei: stable, scoped prerelease, or no release."
 }

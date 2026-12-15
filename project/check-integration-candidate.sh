@@ -5,6 +5,7 @@ node --check electron/main.cjs
 node --test project/distribution.test.cjs project/desktop-profile.test.cjs
 npm run typecheck
 npm run test:unit -- --maxWorkers=2 --hookTimeout=20000 \
+  test/unit/lyrics/enhancedLrcSerializer.test.ts test/unit/lyricExport/lyricExport.test.ts test/unit/settingsTransfer/settingsBundle.test.ts \
   test/unit/i18n test/unit/buildIdentity.test.ts \
   test/unit/electron/windowPlaybackHandoff.test.ts test/unit/electron/windowRebuildHandoff.test.ts \
   test/unit/library/app/libraryHomePort.test.ts test/unit/playback/personalFmLookahead.test.ts \
