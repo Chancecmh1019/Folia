@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="screen_title">로컬 음악</string>
+    <string name="choose_audio">오디오 파일 선택</string>
+    <string name="no_audio">선택한 곡 없음</string>
+    <string name="loading">오디오를 여는 중…</string>
+    <string name="ready">재생 준비 완료</string>
+    <string name="play">재생</string>
+    <string name="pause">일시 정지</string>
+    <string name="playing">재생 중</string>
+    <string name="paused">일시 정지됨</string>
+    <string name="complete">재생 완료</string>
+    <string name="error_audio">이 오디오 파일을 열 수 없습니다. 다른 파일을 선택하세요.</string>
+    <string name="error_picker">파일 선택기를 열 수 없습니다.</string>
+    <string name="error_focus">다른 앱에서 오디오를 사용 중이므로 재생할 수 없습니다.</string>
+    <string name="selected_audio">선택한 오디오</string>
+    <string name="seek">재생 위치</string>
+</resources>

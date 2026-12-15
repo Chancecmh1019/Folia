@@ -1,0 +1,73 @@
+name: Android development candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'native/android/**'
+      - '.github/workflows/android-local-player.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'native/android/**'
+      - '.github/workflows/android-local-player.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: folia-android-development-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      FOLIA_ANDROID_CI_CENTRAL_MIRROR: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and lint local player
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          export JAVA_HOME="${JAVA_HOME_17_X64:?Hosted JDK 17 required}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/aapt"
+          zip="$RUNNER_TEMP/gradle-8.13-bin.zip"
+          curl --proto '=https' --proto-redir '=https' -fLSs --retry 2 \
+            https://services.gradle.org/distributions/gradle-8.13-bin.zip -o "$zip"
+          printf '%s  %s\n' 20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78 "$zip" | sha256sum --check
+          unzip -q "$zip" -d "$RUNNER_TEMP"
+          if ! "$RUNNER_TEMP/gradle-8.13/bin/gradle" --no-daemon -p native/android :app:assembleDebug :app:lintDebug; then
+            find native/android/app/build -name lint-results-debug.txt -type f -exec cat {} + || true
+            exit 1
+          fi
+      - name: Check internal APK identity and origin
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=native/android/app/build/outputs/apk/debug/app-debug.apk
+          version="$(jq -er '.version' package.json)"
+          result="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")"
+          grep -F "package: name='io.github.chancecmh1019.folia.dev'" <<< "$result"
+          grep -F "versionName='$version'" <<< "$result"
+          grep -F "launchable-activity: name='io.github.chancecmh1019.folia.LocalPlayerActivity'" <<< "$result"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
+          dir="$RUNNER_TEMP/folia-android-dev"
+          mkdir "$dir"
+          cp "$apk" "$dir/"
+          printf '%s\n' "$EXPECTED_SOURCE" > "$dir/SOURCE_COMMIT"
+          (cd "$dir"; sha256sum app-debug.apk SOURCE_COMMIT > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: folia-android-internal-${{ github.sha }}
+          path: ${{ runner.temp }}/folia-android-dev/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Install and exercise foreground playback in Android
+        shell: bash
+        run: bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-android-dev/app-debug.apk"

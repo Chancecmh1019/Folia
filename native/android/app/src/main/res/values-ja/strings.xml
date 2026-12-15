@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="screen_title">ローカル音楽</string>
+    <string name="choose_audio">音声ファイルを選択</string>
+    <string name="no_audio">曲が選択されていません</string>
+    <string name="loading">音声を開いています…</string>
+    <string name="ready">再生できます</string>
+    <string name="play">再生</string>
+    <string name="pause">一時停止</string>
+    <string name="playing">再生中</string>
+    <string name="paused">一時停止中</string>
+    <string name="complete">再生終了</string>
+    <string name="error_audio">この音声ファイルを開けません。別のファイルを選択してください。</string>
+    <string name="error_picker">ファイル選択画面を開けません。</string>
+    <string name="error_focus">ほかのアプリが音声を使用しているため、再生できません。</string>
+    <string name="selected_audio">選択した音声</string>
+    <string name="seek">再生位置</string>
+</resources>

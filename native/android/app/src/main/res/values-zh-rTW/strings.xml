@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="screen_title">本機音樂</string>
+    <string name="choose_audio">選擇音訊檔案</string>
+    <string name="no_audio">未選擇曲目</string>
+    <string name="loading">正在開啟音訊…</string>
+    <string name="ready">可以播放</string>
+    <string name="play">播放</string>
+    <string name="pause">暫停</string>
+    <string name="playing">播放中</string>
+    <string name="paused">已暫停</string>
+    <string name="complete">播放完畢</string>
+    <string name="error_audio">無法開啟這個音訊檔案。請選擇其他檔案。</string>
+    <string name="error_picker">無法開啟檔案選擇器。</string>
+    <string name="error_focus">其他應用程式正在使用音訊，暫時無法播放。</string>
+    <string name="selected_audio">已選擇的音訊</string>
+    <string name="seek">播放位置</string>
+</resources>
