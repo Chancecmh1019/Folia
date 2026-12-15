@@ -34,6 +34,7 @@ async function openLibraryAfterOnboarding(page, { keyboardOnboarding = false } =
   let lastTimeout;
   let folderActivated = false;
   let actedOnStep = null;
+  let lastAction = null;
 
   // Electron may rehydrate its preferences after reload and withdraw a prompt
   // mid-animation. Re-evaluate what is actionable instead of waiting for the
@@ -68,8 +69,24 @@ async function openLibraryAfterOnboarding(page, { keyboardOnboarding = false } =
           await library.press("Enter", { timeout });
           folderActivated = true;
         } else {
-          await continuePrompt.click({ timeout });
+          // The real Sources dialog can be visible while mouse hit testing still
+          // targets an overlay. Its enabled native button supports ordinary Enter.
+          // Keep at most one activation per phase; never dismiss via private state.
+          await continuePrompt.focus({ timeout });
+          const focused = await prompt.evaluate(node => {
+            const target = document.activeElement;
+            const kind = target?.getAttribute('data-testid');
+            return node.contains(target) && (kind === 'playback-entry-view-prompt-next'
+              || kind === 'playback-entry-view-prompt-confirm');
+          }, undefined, { timeout });
+          if (!focused) {
+            lastAction = { step, result: 'focus-not-confirmed' };
+            await delay(75);
+            continue;
+          }
+          await page.keyboard.press('Enter');
           actedOnStep = step;
+          lastAction = { step, result: 'enter-sent' };
           folderActivated = false;
         }
       } else {
@@ -87,7 +104,7 @@ async function openLibraryAfterOnboarding(page, { keyboardOnboarding = false } =
       await importFolder.waitFor({ state: 'visible', timeout: 20_000 });
       return;
     } catch (error) {
-      console.error('Installed library startup evidence:', JSON.stringify(await page.evaluate(() => {
+      const rendered = await page.evaluate(() => {
         const folder = document.querySelector('[aria-label="Folder"]');
         const phase = document.querySelector('[data-testid="playback-entry-view-prompt"]')?.getAttribute('data-onboarding-page');
         return {
@@ -97,7 +114,13 @@ async function openLibraryAfterOnboarding(page, { keyboardOnboarding = false } =
           modalCount: [...document.querySelectorAll('[role="dialog"]')].filter(node => node.getClientRects().length > 0).length,
           onboardingStep: ['sources', 'library-suite', 'playback-entry-view'].includes(phase) ? phase : null,
         };
-      }).catch(() => null)));
+      }).catch(() => null);
+      console.error('Installed library startup evidence:', JSON.stringify({
+        ...rendered,
+        folderActivated,
+        lastAction,
+        lastTimeout: lastTimeout?.name ?? null,
+      }));
       throw new Error('The library did not become actionable after keyboard activation', { cause: error });
     }
   }
