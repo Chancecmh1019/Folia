@@ -52,3 +52,7 @@ In desktop settings, choose Auto (follow app language), Japanese, Korean, Tradit
 ## Lyric canvas quality presets
 
 Animation and performance settings offer Economy, Balanced and Detail presets for Canvas and WebGL lyric styles. Each changes canvas resolution and anti-aliasing together. Manual adjustments stay available and appear as custom settings; style-specific overrides still take precedence. The settings-flow regression verifies that manual settings persist on reopening. No device performance or release claim.
+
+### Batch editing artist credits
+
+Selected tracks can be assigned ordered artist credits in the existing folder batch editor. The preview displays replacements before applying them, and the last batch can be undone during the same session if its assignments have not changed. The operation changes only the Folia library, not audio files, embedded tags or album assignments. Focused local UI and data tests passed. No native installer or release was produced for this change.
