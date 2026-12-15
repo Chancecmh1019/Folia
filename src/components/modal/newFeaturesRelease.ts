@@ -1,8 +1,12 @@
 import notes from './distributionReleaseNotes.json';
 
-type LocalizedNotes = { intro: string; items: readonly string[] };
 type NoteLanguage = keyof typeof notes.unavailable;
-const entries: Readonly<Record<string, Partial<Record<NoteLanguage, LocalizedNotes>>>> = notes.byVersion;
+type NoteKind = keyof typeof notes.sections;
+type LocalizedText = Partial<Record<NoteLanguage, string>> & { en: string };
+type Change = { id: string; kind: string; scope: string; summary: string; detail: LocalizedText };
+type ReleaseEntry = { intro: LocalizedText; changes: readonly Change[] };
+const entries: Readonly<Record<string, ReleaseEntry>> = notes.byVersion;
+const categories: readonly NoteKind[] = ['feat', 'fix', 'scope'];
 
 const noteLanguage = (language?: string | null): NoteLanguage => {
     const value = language?.toLowerCase() ?? '';
@@ -14,11 +18,24 @@ const noteLanguage = (language?: string | null): NoteLanguage => {
     return 'en';
 };
 
-/** Match the complete embedded version; a beta is not its stable counterpart. */
-export const getReleaseNotes = (version: string | null | undefined, language?: string | null): LocalizedNotes | null => {
+/** Preserve the installed version and the shared English headings; localize the explanations. */
+export const getReleaseNotes = (version: string | null | undefined, language?: string | null) => {
     if (!version || !Object.hasOwn(entries, version)) return null;
     const entry = entries[version];
-    return entry[noteLanguage(language)] ?? entry.en ?? null;
+    const locale = noteLanguage(language);
+    const localize = (text: LocalizedText) => text[locale] ?? text.en;
+    return {
+        intro: localize(entry.intro),
+        sections: categories.flatMap(kind => {
+            const items = entry.changes.filter(change => change.kind === kind).map(change => ({
+                id: change.id,
+                code: `${change.kind}(${change.scope}):`,
+                summary: change.summary,
+                detail: localize(change.detail),
+            }));
+            return items.length ? [{ kind, title: notes.sections[kind][locale], items }] : [];
+        }),
+    };
 };
 
 export const getMissingReleaseNotesMessage = (language?: string | null): string => notes.unavailable[noteLanguage(language)];
