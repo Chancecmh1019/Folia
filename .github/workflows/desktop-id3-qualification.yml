@@ -55,4 +55,4 @@ jobs:
           xvfb-run -a -s '-screen 0 1280x800x24 -nolisten tcp' sh -ec '
             openbox >/dev/null 2>&1 &
             sleep 1
-            node project/desktop-id3-chooser.mjs'
+            timeout --signal=TERM --kill-after=10s 210s node project/desktop-id3-chooser.mjs'

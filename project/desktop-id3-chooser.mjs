@@ -15,32 +15,46 @@ if (process.platform !== 'linux' || !process.env.DISPLAY || process.env.GITHUB_A
 const dir = await mkdtemp(join(tmpdir(), 'folia-id3-native-'));
 const file = join(dir, 'chosen.mp3');
 const exec = (name, args) => execFileSync(name, args, { encoding: 'utf8', timeout: 15_000 });
-const native = (...args) => exec('xdotool', args);
+const native = (...args) => execFileSync('xdotool', args, { encoding: 'utf8', timeout: 750 });
+async function phase(label, ms, operation) {
+    console.log(`[desktop-id3] ${label}`);
+    let timer;
+    try {
+        return await Promise.race([
+            Promise.resolve().then(operation),
+            new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`Timed out: ${label}`)), ms); }),
+        ]);
+    } finally { clearTimeout(timer); }
+}
 const tags = () => JSON.parse(exec('ffprobe', ['-v', 'error', '-show_entries', 'format_tags', '-of', 'json', file])).format.tags;
 let app;
 let window;
 async function start() {
-    app = await _electron.launch({
+    app = await phase('launch real Electron', 50_000, () => _electron.launch({
         args: ['.', '--disable-gpu', `--user-data-dir=${join(dir, 'profile')}`],
         env: { ...process.env, HOME: dir, XDG_CONFIG_HOME: join(dir, 'config'), XDG_CACHE_HOME: join(dir, 'cache'),
             ELECTRON_DEV: 'false', GTK_USE_PORTAL: '0', LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' },
-        timeout: 45_000,
-    });
-    window = await app.firstWindow({ timeout: 45_000 });
+        timeout: 35_000,
+    }));
+    window = await phase('open Folia application window', 35_000, () => app.firstWindow({ timeout: 30_000 }));
     await window.waitForFunction(() => typeof window.electron?.previewId3Writeback === 'function', undefined, { timeout: 30_000 });
-    await window.bringToFront();
+    await phase('focus the isolated Folia window', 5000, () => window.bringToFront());
 }
 
 async function completeChooser(fileName, { cancel = false, ignoreWindows } = {}) {
-    for (let count = 0; count < 80; count += 1) {
+    const deadline = Date.now() + 12_000;
+    const observed = new Set();
+    while (Date.now() < deadline) {
         await sleep(125);
         let focus;
         let title;
         try {
             focus = native('getwindowfocus').trim();
             title = native('getwindowname', focus).trim();
+            if (title) observed.add(title);
         } catch { continue; }
         if (!ignoreWindows.has(focus) && /^Open(?: File)?$/i.test(title)) {
+            console.log('[desktop-id3] focused the Open dialog');
             if (cancel) { native('key', '--clearmodifiers', 'Escape'); return focus; }
             native('key', '--clearmodifiers', 'ctrl+l');
             await sleep(150);
@@ -50,10 +64,11 @@ async function completeChooser(fileName, { cancel = false, ignoreWindows } = {})
             return focus;
         }
     }
-    throw new Error('The isolated GTK Open dialog did not become active');
+    throw new Error(`The isolated GTK Open dialog did not become active; focused titles: ${[...observed].join(', ').slice(0, 300) || '(none)'}`);
 }
 
-async function nativePreview(operation, entries) {
+async function nativePreview(label, operation, entries) {
+    return phase(label, 30_000, async () => {
     const appWindow = native('getwindowfocus').trim();
     const result = window.evaluate(operation);
     // Attach a rejection handler while driving the OS dialog.
@@ -61,6 +76,15 @@ async function nativePreview(operation, entries) {
     const ignoreWindows = new Set([appWindow]);
     for (const entry of entries) ignoreWindows.add(await completeChooser(entry.name, { ...entry, ignoreWindows }));
     return result;
+    });
+}
+
+async function stop() {
+    if (!app) return;
+    const active = app;
+    app = null;
+    try { await phase('close the isolated Folia process', 8_000, () => active.close()); }
+    catch (error) { active.process().kill(); throw error; }
 }
 
 try {
@@ -68,29 +92,28 @@ try {
         '-c:a', 'libmp3lame', '-id3v2_version', '3', '-metadata', 'title=Disk A', '-metadata', 'track=3/12', file]);
     const original = await readFile(file);
     await start();
-    const cancelled = await nativePreview(() => window.electron.previewId3Writeback({ title: 'Never write' }), [{ cancel: true }]);
+    const cancelled = await nativePreview('cancel MP3 chooser without file writes', () => window.electron.previewId3Writeback({ title: 'Never write' }), [{ cancel: true }]);
     assert.equal(cancelled, null);
     assert.deepEqual(await readFile(file), original);
-    const preview = await nativePreview(() => window.electron.previewId3Writeback({ title: '曲名 B・제목' }), [{ name: file }]);
+    const preview = await nativePreview('choose fixture and read disk preview', () => window.electron.previewId3Writeback({ title: '曲名 B・제목' }), [{ name: file }]);
     assert.equal(preview.displayName, 'chosen.mp3');
     assert.equal(preview.displayFolder, dir);
     assert.deepEqual(preview.changes, [{ field: 'title', before: 'Disk A', after: '曲名 B・제목' }]);
     assert.deepEqual(await readFile(file), original);
-    const applied = await window.evaluate(token => window.electron.applyId3Writeback(token), preview.token);
+    const applied = await phase('confirm the write and wait for the backup', 12_000, () => window.evaluate(token => window.electron.applyId3Writeback(token), preview.token));
     assert.equal(tags().title, '曲名 B・제목');
     assert.equal(tags().track, '3/12');
     const backup = join(dir, applied.backupName);
     assert.deepEqual(await readFile(backup), original);
-    await app.close();
-    app = null;
+    await stop();
     await start();
-    const recovery = await nativePreview(() => window.electron.previewId3Recovery(), [{ name: file }, { name: backup }]);
+    const recovery = await nativePreview('choose exact MP3 and backup after restart', () => window.electron.previewId3Recovery(), [{ name: file }, { name: backup }]);
     assert.equal(recovery.backupName, applied.backupName);
     assert.equal(tags().title, '曲名 B・제목');
-    await window.evaluate(token => window.electron.restoreId3Writeback(token), recovery.restoreToken);
+    await phase('confirm exact restoration', 12_000, () => window.evaluate(token => window.electron.restoreId3Writeback(token), recovery.restoreToken));
     assert.deepEqual(await readFile(file), original);
     console.log('Linux native chooser: cancel, verified preview, explicit write, restart, exact restore');
 } finally {
-    if (app) await app.close().catch(() => {});
+    await stop().catch(error => console.error(error.message));
     await rm(dir, { recursive: true, force: true });
 }
