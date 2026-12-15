@@ -1,0 +1,158 @@
+"""Drive the stock Android picker and Folia UI against a generated local WAV."""
+import array
+import math
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import wave
+import xml.etree.ElementTree as ET
+
+PACKAGE = "io.github.chancecmh1019.folia.dev"
+COMPONENT = PACKAGE + "/io.github.chancecmh1019.folia.LocalPlayerActivity"
+FIXTURE = "FoliaSmoke.wav"
+LABEL = "Choose an audio file"
+CLOCK = re.compile(r"([0-9]+):([0-9]{2}) / 1:00")
+BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
+
+
+def adb(*args):
+    return subprocess.check_output(["adb", *args], timeout=20, text=True).strip()
+
+
+def screen():
+    path = "/data/local/tmp/folia-ui.xml"
+    # uiautomator can report a null root with exit code zero during activity transitions.
+    # Delete the preceding dump so a failed snapshot cannot be mistaken for the current app.
+    adb("shell", "rm", "-f", path)
+    adb("shell", "uiautomator", "dump", path)
+    # Only a newly created file counts, regardless of the CLI's success message spelling.
+    snapshot = adb("shell", "sh", "-c", f"'if [ -s {path} ]; then cat {path}; fi'")
+    return list(ET.fromstring(snapshot).iter("node")) if snapshot else []
+
+
+def describe(nodes):
+    return [(n.get("package"), n.get("text") or n.get("content-desc"))
+            for n in nodes if n.get("text") or n.get("content-desc")]
+
+
+def await_picker():
+    visible = []
+    for _ in range(12):
+        nodes = screen()
+        if nodes:
+            visible = nodes
+            if any(n.get("package", "").endswith(".documentsui") for n in nodes):
+                return nodes
+        time.sleep(0.4)
+    raise AssertionError(f"DocumentsUI did not become visible; last fresh tree: {describe(visible)}")
+
+
+def find(nodes, label, package=None):
+    # Android's theme exposes button labels in all caps in the accessibility tree.
+    wanted = label.casefold()
+    return next((n for n in nodes if wanted in (n.get("text", "").casefold(), n.get("content-desc", "").casefold())
+                 and (package is None or n.get("package") == package)), None)
+
+
+def await_node(label, package=None):
+    nodes = []
+    for _ in range(12):
+        nodes = screen()
+        node = find(nodes, label, package)
+        if node is not None:
+            return node
+        time.sleep(0.4)
+    raise AssertionError(f"Missing {label!r}; visible labels: "
+                         f"{[n.get('text') or n.get('content-desc') for n in nodes if n.get('text') or n.get('content-desc')]}")
+
+
+def tap(node, fraction=0.5):
+    x1, y1, x2, y2 = map(int, BOUNDS.fullmatch(node.get("bounds")).groups())
+    adb("shell", "input", "tap", str(int(x1 + (x2 - x1) * fraction)), str((y1 + y2) // 2))
+
+
+def position():
+    for n in screen():
+        hit = CLOCK.fullmatch(n.get("text", ""))
+        if hit and n.get("package") == PACKAGE:
+            return int(hit[1]) * 60 + int(hit[2])
+    raise AssertionError("The expected 60-second fixture clock is not visible")
+
+
+def make_wav(output):
+    samples = array.array("h", (int(2000 * math.sin(2 * math.pi * 440 * i / 8000)) for i in range(8000)))
+    if sys.byteorder != "little":
+        samples.byteswap()
+    with wave.open(output, "wb") as wav:
+        wav.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+        for _ in range(60):
+            wav.writeframes(samples.tobytes())
+
+
+def main():
+    if os.environ.get("ANDROID_SERIAL") != "emulator-5564" or adb("emu", "avd", "name").splitlines()[0] != "folia-smoke":
+        raise RuntimeError("Requires the dedicated Folia test emulator")
+    with tempfile.TemporaryDirectory() as tmp:
+        local = os.path.join(tmp, FIXTURE)
+        make_wav(local)
+        adb("shell", "mkdir", "-p", "/sdcard/Download")
+        adb("push", local, f"/sdcard/Download/{FIXTURE}")
+
+    adb("shell", "am", "start", "-W", "-n", COMPONENT)
+    tap(await_node(LABEL, PACKAGE))
+    picker = await_picker()
+    fixture = find(picker, FIXTURE)
+    if fixture is None:
+        roots = find(picker, "Show roots")
+        if roots is not None:
+            tap(roots)
+            tap(await_node("Downloads"))
+        else:
+            downloads = find(picker, "Downloads")
+            if downloads is not None:
+                tap(downloads)
+            else:
+                # Device storage itself may be exposed as an explicit root instead of a Downloads root.
+                raise AssertionError(f"No known Downloads navigation path in DocumentsUI: {describe(picker)}")
+        fixture = await_node(FIXTURE)
+    tap(fixture)
+    await_node("Ready to play", PACKAGE)
+    await_node(FIXTURE, PACKAGE)
+    start = position()
+    # The native player updates the clock while playing. UIAutomator waits for idle before
+    # dumping, so it cannot reliably capture that active view. The same transport button
+    # stays in place; locate it while idle, then inspect the clock after pressing it again.
+    transport = await_node("Play", PACKAGE)
+    tap(transport)
+    time.sleep(3)
+    tap(transport)
+    await_node("Paused", PACKAGE)
+    before = position()
+    assert before > start, "MediaPlayer clock did not advance before pausing"
+    time.sleep(1.4)
+    assert position() == before, "Playback clock moved while paused"
+    tap(await_node("Playback position", PACKAGE), 0.70)
+    for _ in range(5):
+        if position() >= 33:
+            break
+    else:
+        raise AssertionError("Seeking did not move into the second half of the audio")
+
+    tap(await_node("Play", PACKAGE))
+    time.sleep(1.4)
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    adb("shell", "am", "start", "-W", "-n", COMPONENT)
+    await_node("Paused", PACKAGE)
+    tap(await_node(LABEL, PACKAGE))
+    await_picker()
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    await_node(FIXTURE, PACKAGE)
+    await_node("Paused", PACKAGE)
+    print("Android emulator passed: APK install, document selection, playback, pause, seek, background pause and picker cancellation.")
+
+
+if __name__ == "__main__":
+    main()

@@ -4,28 +4,20 @@
 
 This policy governs the independently maintained [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) distribution, not releases from the upstream project. It establishes acceptance criteria; it does not assert that any currently missing build is ready.
 
-## Release channels
+## Coordinated release requirements
 
-| Channel | Delivery requirements |
+Stable and prerelease publication both require verified public delivery for **Web, Windows, macOS, Linux, Android and iOS** together. All six targets must come from one immutable source SHA and use the same public version `X.Y.Z`. The GitHub prerelease flag identifies a test release; platform-specific build counters are separate. A failing or missing target blocks publication, but passing feature changes may still merge and CI may retain independent internal artifacts. A debug APK, unsigned simulator app or Web/PWA cannot satisfy a native public-delivery requirement.
+
+| Target | Required qualifying evidence |
 | --- | --- |
-| Stable | All five platform targets must have verified distributable artifacts, platform acceptance, correct versions and checksums. Unavailable platform = no stable release. |
-| Beta / Dev / Preview | Partial platform coverage permitted only with an explicit matrix of available and unavailable assets. Never label a partial build stable. |
+| Web | Production build, hosted or downloadable package, mobile and desktop browser acceptance, and checksums |
+| Windows | Native install, launch, playback, update and uninstall; coexistence and preservation of original Folia data |
+| macOS | Native build, launch, playback, data isolation, update and package verification; signing/notarization where applicable |
+| Linux | Supported package/architecture, native launch and playback, desktop integration and update handling |
+| Android | Native install, audio, media controls, lifecycle, device compatibility and an eligible signed package |
+| iOS | Native lifecycle and audio verification on appropriate devices and an authorized, signed distribution route |
 
-Stable releases use immutable `vMAJOR.MINOR.PATCH` Git tags. Beta and Dev use semantically ordered prerelease identifiers (for example, `v0.8.5-beta.1`) and are published as GitHub prereleases. The existing upstream Realeco/Limo/Cielo channel names are legacy implementation identifiers; they must be mapped and tested before they are presented to users as the independent distribution's stable/beta/dev channels.
-
-## Required stable platform matrix
-
-Every stable release must include independently verified installable/distributable artifacts for **Windows, macOS, Linux, Android and iOS**, plus all update metadata needed by the supported installation methods. A browser/Web package is additionally supported but is not a substitute for a native mobile platform.
-
-| Target | Required qualifying evidence | Typical artifact(s), subject to actual support |
-| --- | --- | --- |
-| Windows | Native install, launch, playback, update and uninstall; coexistence and preservation of original Folia data | x64/arm64 installer as validated |
-| macOS | Intel/Apple silicon native build, launch, playback, user-data isolation, update and package verification; signing/notarization where applicable | DMG, ZIP or other approved native distribution |
-| Linux | Supported architecture and format matrix, installation/portable launch, playback, desktop integration and update handling | DEB, RPM, tar.gz or approved equivalent |
-| Android | Native install, audio, media controls, background lifecycle and device compatibility | Verified APK and/or AAB |
-| iOS | Genuine native build, application lifecycle, audio/media integration and an authorized, appropriately signed distribution | Signed IPA/TestFlight/App Store delivery where available |
-
-Never claim a platform has passed based solely on another platform's browser or mocked tests. Artifact omission, missing credentials, incomplete signing or a failed acceptance criterion blocks **stable** publication. Continue building independently verified platforms as CI artifacts or clearly scoped prereleases without weakening those gates.
+Run `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>` before publication. The offline check verifies the six-target manifest and actual file hashes; review the linked acceptance and delivery evidence separately.
 
 ## Artifact naming
 
@@ -47,7 +39,7 @@ Examples are naming conventions, **not** claims that these versions or packages 
 
 The version in `package.json`, `package-lock.json`, native app manifests, downloadable asset names, Release tag and in-app version display must describe the **same build**. A version bump must update the corresponding localized in-app release notes and startup display. Never display inherited upstream `v0.8.4` features as notes for a newer distribution release.
 
-A release must contain a factual changelog, upgrade notes, known limitations, platform matrix, source commit SHA, artifact hashes and verifiable CI/build references. Publish equivalent **English and Traditional Chinese** release descriptions. Keep the README and four-language introductory documentation consistent with actual release availability.
+A release must contain a factual changelog, upgrade notes, known limitations, platform matrix, source commit SHA, artifact hashes and verifiable CI/build references. Publish GitHub release notes in English only; keep installed release notes localized. Keep the README and four-language introductory documentation consistent with actual release availability.
 
 ## Update security and migration
 

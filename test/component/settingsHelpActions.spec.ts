@@ -201,3 +201,14 @@ test('release notes show English change headings with Traditional Chinese detail
     }
     expect(await dialog.evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(await dialog.evaluate(el => el.clientWidth + 1));
 });
+
+test.describe('phone-width Settings Help', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+    test('the Ponder entry stays available in Settings Help on touch', async ({ page }) => {
+        await page.getByTestId('help-page-ponder').tap();
+        await expect(page.getByTestId('ponder-navigation')).toBeVisible();
+        await expect(page.getByTestId('ponder-stage')).toHaveCount(0);
+        await expect(page.getByTestId('page-ponder-touch-button')).toHaveCount(0);
+    });
+});
