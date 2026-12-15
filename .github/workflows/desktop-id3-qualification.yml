@@ -9,6 +9,7 @@ on:
       - 'electron/preload.cjs'
       - 'src/components/modal/local-metadata/**'
       - 'project/desktop-id3-chooser.mjs'
+      - 'project/desktop-id3-gtk-select.py'
       - '.github/workflows/desktop-id3-qualification.yml'
 permissions:
   contents: read
@@ -42,7 +43,7 @@ jobs:
       - name: Install the isolated Linux display and audio fixture tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth xdotool openbox ffmpeg libgtk-3-0t64
+          sudo apt-get install -y xvfb xauth xdotool openbox ffmpeg libgtk-3-0t64 python3-pyatspi at-spi2-core dbus
       - name: Build Folia desktop from the candidate
         env:
           ELECTRON: 'true'
@@ -52,7 +53,7 @@ jobs:
           ./node_modules/.bin/vite build
       - name: Verify native file selection, confirmed writing and restart recovery
         run: |
-          xvfb-run -a -s '-screen 0 1280x800x24 -nolisten tcp' sh -ec '
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x800x24 -nolisten tcp' sh -ec '
             openbox >/dev/null 2>&1 &
             sleep 1
             timeout --signal=TERM --kill-after=10s 210s node project/desktop-id3-chooser.mjs'
