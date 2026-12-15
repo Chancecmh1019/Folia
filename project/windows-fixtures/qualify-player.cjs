@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker } = require('./run.cjs');
 const { getFixtureIdentities, buildFixture } = require('./build.cjs');
+const { getGenuineBaseline } = require('./upstream-baseline.cjs');
 const { exerciseOfflinePlayback } = require('./offline-playback.cjs');
 const { qualificationDirectoryName } = require('../../build/desktopIdentityGate.cjs');
 const manifest = require('../../package.json');
@@ -49,7 +50,9 @@ async function qualifyPlayer() {
   const output = path.join(runnerTemp, qualificationDirectoryName);
   assert(!fs.existsSync(output), 'Expected clean player build output directory');
 
-  const baselineInstaller = await buildFixture(root, baseline);
+  const genuine = process.env.FOLIA_WINDOWS_GENUINE_UPSTREAM === '1';
+  const upstream = genuine ? await getGenuineBaseline(root, baseline) : null;
+  const baselineInstaller = upstream ? upstream.installer : await buildFixture(root, baseline);
   const { build, Platform, Arch } = require('electron-builder');
   const files = await build({
     projectDir: realProject,
@@ -66,8 +69,10 @@ async function qualifyPlayer() {
   assert(files.some(file => path.resolve(file) === installer) && fs.existsSync(installer), 'Expected real qualification installer');
   console.log('PASS actual Folia installer built without publishing');
   runInstaller(baselineInstaller, ['/S', '/currentuser']);
-  const baselineInstalled = validateInstalled(baseline);
-  const older = launch(baseline, baselineInstalled.program, path.join(root, 'baseline.json'));
+  const baselineInstalled = upstream ? validateInstalled(baseline, upstream.version) : validateInstalled(baseline);
+  const older = upstream
+    ? await upstream.launch(baselineInstalled.program)
+    : launch(baseline, baselineInstalled.program, path.join(root, 'baseline.json'));
   try {
     await older.ready();
     runInstaller(installer, ['/S', '/currentuser']);
@@ -110,7 +115,7 @@ async function qualifyPlayer() {
       assert.equal(path.normalize(real.userData).toLowerCase(), path.normalize(profile).toLowerCase());
       assert.equal(path.normalize(real.sessionData).toLowerCase(), path.join(profile, 'chromium-session').toLowerCase());
       fs.writeFileSync(path.join(profile, sentry), 'actual packaged-player data');
-      assert.equal(older.child.exitCode, null, 'The baseline fixture stopped during the real launch');
+      assert.equal(older.child.exitCode, null, 'The baseline stopped during the independent player launch');
       console.log('PASS installed real Folia rendered offline browser shell and used isolated app/session profiles');
       await exerciseOfflinePlayback(renderer, manifest.version);
       console.log('PASS installed player imported synthetic WAV/LRC, played, sought, updated the active lyric and paused');
@@ -134,6 +139,9 @@ async function qualifyPlayer() {
   fs.writeFileSync(path.join(runnerTemp, receipt), JSON.stringify({
     runId: process.env.GITHUB_RUN_ID,
     sha: process.env.GITHUB_SHA,
+    baselineKind: upstream ? 'upstream-release' : 'synthetic-fixture',
+    baselineVersion: upstream?.version ?? null,
+    baselineSha256: upstream?.sha256 ?? null,
     installedActualPlayer: true,
     offlinePlaybackPassed: true,
     passed: true,

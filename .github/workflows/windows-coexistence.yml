@@ -1,7 +1,7 @@
 name: Windows installer coexistence fixture
 on:
   push:
-    branches: [engineering/windows-coexistence, engineering/integration-playback]
+    branches: [engineering/windows-coexistence, engineering/integration-playback, engineering/windows-upstream-coexistence]
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,6 +41,7 @@ jobs:
     timeout-minutes: 35
     env:
       FOLIA_WINDOWS_QUALIFICATION: '1'
+      FOLIA_WINDOWS_GENUINE_UPSTREAM: ${{ github.ref == 'refs/heads/engineering/windows-upstream-coexistence' && '1' || '0' }}
       FOLIA_BUNDLED_SOURCES: ''
       FOLIA_LYRIC_FALLBACK_PLATFORMS: ''
       FOLIA_COMMIT_NAME_LOOKUP: 'off'
@@ -68,3 +69,15 @@ jobs:
           $proof = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
           if ($proof.passed -ne $true -or $proof.installedActualPlayer -ne $true -or $proof.offlinePlaybackPassed -ne $true -or
               $proof.runId -ne $env:GITHUB_RUN_ID -or $proof.sha -ne $env:GITHUB_SHA) { throw 'Incorrect player validation receipt' }
+          if ($env:FOLIA_WINDOWS_GENUINE_UPSTREAM -eq '1' -and
+              ($proof.baselineKind -ne 'upstream-release' -or $proof.baselineVersion -ne '0.8.4' -or
+              $proof.baselineSha256 -ne '7246d370add35219510ac1dd9dc79e9e532d486f9e8cee0762c6cb0e321b5d22')) {
+            throw 'Expected evidence from the exact genuine upstream installer'
+          }
+      - if: github.ref == 'refs/heads/engineering/windows-upstream-coexistence'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-upstream-coexistence-receipt-${{ github.sha }}
+          path: ${{ runner.temp }}/folia-windows-player-result.json
+          if-no-files-found: error
+          retention-days: 7
