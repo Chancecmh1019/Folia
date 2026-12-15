@@ -51,5 +51,20 @@ jobs:
           trap 'xcrun simctl shutdown "$device" || true' EXIT
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" "$RUNNER_TEMP/folia-ios/Folia.app"
-          xcrun simctl launch "$device" io.github.chancecmh1019.folia.dev
-          xcrun simctl spawn "$device" launchctl list | grep -F "application.io.github.chancecmh1019.folia.dev"
+          launch="$(xcrun simctl launch "$device" io.github.chancecmh1019.folia.dev)"
+          printf '%s\n' "$launch"
+          [[ "$launch" =~ ^io[.]github[.]chancecmh1019[.]folia[.]dev:[[:space:]]+([1-9][0-9]*)$ ]]
+          pid="${BASH_REMATCH[1]}"
+          sleep 3
+          process="$(ps -p "$pid" -o comm=)"
+          [[ "$process" == */Folia.app/Folia ]]
+          dir="$RUNNER_TEMP/folia-ios-smoke"
+          mkdir -p "$dir"
+          xcrun simctl io "$device" screenshot "$dir/simulator.png"
+          printf '%s\n' "$EXPECTED_SOURCE" > "$dir/SOURCE_COMMIT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: folia-ios-simulator-evidence-${{ github.sha }}
+          path: ${{ runner.temp }}/folia-ios-smoke/
+          if-no-files-found: error
+          retention-days: 7
