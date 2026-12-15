@@ -2,9 +2,10 @@
 // and real native file selection; never pass a renderer-supplied path to production IPC.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { _electron } from 'playwright';
 
@@ -57,9 +58,20 @@ async function completeChooser(fileName, { cancel = false, ignoreWindows } = {})
             console.log('[desktop-id3] focused the Open dialog');
             if (cancel) { native('key', '--clearmodifiers', 'Escape'); return focus; }
             native('windowactivate', '--sync', focus);
-            native('key', '--clearmodifiers', 'ctrl+l');
-            const output = exec('/usr/bin/python3', ['project/desktop-id3-gtk-select.py', fileName]);
-            console.log(output.trim());
+            try {
+                const output = exec('/usr/bin/python3', ['project/desktop-id3-gtk-select.py', fileName]);
+                console.log(output.trim());
+            } catch (error) {
+                if (error.stdout) console.log(error.stdout.trim());
+                try {
+                    // Only the isolated CI display, running with a throwaway profile and generated fixture.
+                    const image = execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'x11grab', '-video_size', '1280x800',
+                        '-i', process.env.DISPLAY, '-frames:v', '1', '-vf', 'scale=640:-1', '-q:v', '8', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-'],
+                        { timeout: 8000, maxBuffer: 180_000 });
+                    console.log('[desktop-id3] isolated fixture chooser image (jpeg/base64): ' + image.toString('base64'));
+                } catch { console.log('[desktop-id3] isolated chooser screenshot unavailable'); }
+                throw error;
+            }
             for (let sample = 0; sample < 30; sample += 1) {
                 await sleep(150);
                 try {
@@ -94,6 +106,11 @@ async function stop() {
 }
 
 try {
+    for (const gtk of ['gtk-3.0', 'gtk-4.0']) {
+        const config = join(dir, 'config', gtk);
+        await mkdir(config, { recursive: true });
+        await writeFile(join(config, 'bookmarks'), `${pathToFileURL(dir)} Folia ID3 fixture\n`);
+    }
     exec('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=523:sample_rate=44100', '-t', '3',
         '-c:a', 'libmp3lame', '-id3v2_version', '3', '-metadata', 'title=Disk A', '-metadata', 'track=3/12', file]);
     const original = await readFile(file);

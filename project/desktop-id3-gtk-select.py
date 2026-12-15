@@ -1,6 +1,7 @@
 """Select an isolated CI fixture using Linux accessibility controls, not an IPC mock."""
 import os
 import sys
+import subprocess
 import time
 from collections import deque
 
@@ -41,18 +42,24 @@ def chooser():
     return None
 
 
-def focused_location():
+def named_visible(name):
     dialog = chooser()
     if dialog is None:
         return None
-    for site in nodes(dialog):
-        state = site.getState()
-        if state.contains(pyatspi.STATE_FOCUSED) and state.contains(pyatspi.STATE_EDITABLE):
-            try:
-                return site, site.queryEditableText()
-            except NotImplementedError:
-                continue
+    for node in nodes(dialog):
+        if node.name == name and node.getState().contains(pyatspi.STATE_SHOWING):
+            return node
     return None
+
+
+def click_actual(target, count=1):
+    # The named, showing accessibility cell supplies its current screen coordinates.
+    rect = target.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
+    if rect.width < 2 or rect.height < 2:
+        raise RuntimeError("GTK reported an offscreen fixture cell")
+    x, y = rect.x + rect.width // 2, rect.y + rect.height // 2
+    subprocess.run(["xdotool", "mousemove", "--sync", str(x), str(y), "click", "--repeat", str(count), "1"],
+                   check=True, timeout=2)
 
 
 def open_control():
@@ -72,23 +79,29 @@ def main():
     if (os.environ.get("GITHUB_ACTIONS") != "true" or not os.path.isfile(target)
             or not os.path.basename(os.path.dirname(target)).startswith("folia-id3-native-")):
         raise RuntimeError("Only the generated test fixture can be selected")
-    field, editor = wait_for(focused_location, "a focused editable location field")
-    if not editor.setTextContents(target):
-        raise RuntimeError("GTK declined the exact fixture path")
-    text = field.queryText()
-    if text.getText(0, text.characterCount) != target:
-        raise RuntimeError("The location field did not contain the requested fixture")
-    print("[desktop-id3] accessibility verified the exact native location text", flush=True)
-    button = wait_for(open_control, "an enabled Open control")
-    actions = button.queryAction()
-    for idx in range(actions.nActions):
-        if actions.getName(idx).lower() in ("click", "press", "activate"):
-            if not actions.doAction(idx):
-                raise RuntimeError("GTK declined the native Open action")
-            print("[desktop-id3] activated the native Open control", flush=True)
-            return
-    raise RuntimeError("The GTK Open control did not advertise a click action")
+    name = os.path.basename(target)
+    node = named_visible(name)
+    if node is None:
+        bookmark = wait_for(lambda: named_visible("Folia ID3 fixture"), "the generated folder bookmark")
+        click_actual(bookmark)
+        node = wait_for(lambda: named_visible(name), "the exact generated fixture file row")
+    print("[desktop-id3] found the exact native fixture row", flush=True)
+    click_actual(node)
+    button = wait_for(open_control, "the enabled native Open control")
+    click_actual(button)
+    print("[desktop-id3] clicked the real Open control", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except RuntimeError:
+        dialog = chooser()
+        if dialog is not None:
+            print("[desktop-id3] visible chooser controls:", [
+                (node.getRoleName(), node.name) for node in nodes(dialog, 150)
+                if node.name and node.getState().contains(pyatspi.STATE_SHOWING)
+            ][:30], flush=True)
+        else:
+            print("[desktop-id3] no Open dialog in the AT-SPI tree", flush=True)
+        raise
