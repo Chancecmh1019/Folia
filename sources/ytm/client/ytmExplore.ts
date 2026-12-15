@@ -19,10 +19,21 @@ import type { YtmWireExploreItem, YtmWireExplorePage, YtmWireSong } from './ytmT
 // own. What is noted below as measured was measured on the music page of YouTube's TV client,
 // which the app read while it had the device sign-in; it was not measured again on these pages.
 
+let accountMixLabel = () => 'YouTube Music account Mix';
+
+const exploreCollection = (raw: Parameters<typeof normalizeYtmCollection>[0], type?: string): FoliumSourceCollection => {
+    const collection = normalizeYtmCollection(raw, type);
+    // The signed-in feed supplies a scope only for verified account Mix cards.
+    // Names, playlist IDs and guest Mix cards do not establish that provenance.
+    if (collection.type !== 'playlist' || collection.data?.mix !== true
+        || typeof collection.data.accountMixScope !== 'string' || !collection.data.accountMixScope) return collection;
+    return { ...collection, description: [accountMixLabel(), collection.description].filter(Boolean).join(' · ') };
+};
+
 const toItem = (item: YtmWireExploreItem): FoliumSourceExploreItem => ({
     ...(item.kind === 'song'
         ? { kind: 'song', song: normalizeYtmSong(item.song) }
-        : { kind: 'collection', collection: normalizeYtmCollection(item.collection, item.collection.type), ...(item.collection.mix ? { isMix: true } : {}) }),
+        : { kind: 'collection', collection: exploreCollection(item.collection, item.collection.type), ...(item.collection.mix ? { isMix: true } : {}) }),
     ...(item.wideCoverUrl ? { wideCoverUrl: item.wideCoverUrl } : {}),
 });
 
@@ -178,7 +189,10 @@ const askFirstPage = (listened: YtmSeed[]): Promise<YtmWireExplorePage> => {
 // The heading of a shelf made here, from the mod's own texts (index.ts connects it): "Similar to <song>".
 let similarTo: (name: string) => FoliumText = name => name;
 /** Connects the heading of the shelves made here. */
-export const connectYtmExplore = (heading: (name: string) => FoliumText): void => { similarTo = heading; };
+export const connectYtmExplore = (heading: (name: string) => FoliumText, mixLabel?: () => string): void => {
+    similarTo = heading;
+    if (mixLabel) accountMixLabel = mixLabel;
+};
 
 export const ytmExplore: FoliumSourceExplore = {
     async getFeed(cursor, listened = []) {
@@ -265,7 +279,7 @@ export const ytmMusicPagePlaylists = async (): Promise<FoliumSourceCollection[]>
         if (LISTENING_RECORD_HEADINGS.has(section.title)) continue;
         for (const item of section.items) {
             if (item.kind !== 'collection' || item.collection.type !== 'playlist' || lists.has(item.collection.id)) continue;
-            lists.set(item.collection.id, normalizeYtmCollection(item.collection, 'playlist'));
+            lists.set(item.collection.id, exploreCollection(item.collection, 'playlist'));
         }
     }
     console.log(`[Ytm] Music page playlists: ${lists.size} playlists and mixes on ${page.sections.length} shelves (${atHand ? 'the page as it was last read for the explore page' : 'the page read here'})`);
