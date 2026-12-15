@@ -215,6 +215,13 @@ export const LyricMatchWindow: React.FC<LyricMatchWindowProps> = ({
                                 <div className="flex justify-center items-center h-40">
                                     <LoadingBars className="opacity-50" size={36} />
                                 </div>
+                            ) : search.searchFailed ? (
+                                <div className={`flex h-40 flex-col items-center justify-center gap-2 ${textSecondary}`}>
+                                    <p role="status" className="text-sm">{t('search.error')}</p>
+                                    <button type="button" className="rounded px-3 py-1.5 text-sm underline" onClick={() => void search.retry()}>
+                                        {t('search.retry')}
+                                    </button>
+                                </div>
                             ) : results.length === 0 ? (
                                 <div className={`flex flex-col items-center justify-center h-40 opacity-50 ${textSecondary}`}>
                                     <Music size={40} className="mb-2" />

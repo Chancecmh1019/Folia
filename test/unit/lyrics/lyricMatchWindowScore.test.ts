@@ -49,6 +49,23 @@ describe('the score the lyric match window shows', () => {
         return host.textContent ?? '';
     };
 
+    it('shows Retry rather than No Results when the selected provider fails', () => {
+        const retry = vi.fn();
+        draw({ ...searchWith(undefined), results: [], searchFailed: true, retry });
+        expect(host.querySelector('[role="status"]')?.textContent).toBe('search.error');
+        const button = [...host.querySelectorAll('button')].find(item => item.textContent === 'search.retry');
+        expect(button).toBeDefined();
+        act(() => button!.click());
+        expect(retry).toHaveBeenCalledOnce();
+        expect(host.textContent).not.toContain('localMusic.noResults');
+    });
+
+    it('shows No Results after a successful empty search', () => {
+        const text = draw({ ...searchWith(undefined), results: [], searchFailed: false });
+        expect(text).toContain('localMusic.noResults');
+        expect(text).not.toContain('search.retry');
+    });
+
     it('scores a row with the aliases the results were ranked with', () => {
         expect(draw(searchWith({ artists: new Map([['aimyon', ['あいみょん']]]) }))).toContain('100%');
     });
