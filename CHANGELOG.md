@@ -1,5 +1,25 @@
 # Folia independent distribution changelog
 
+## 0.0.1-web.preview.3
+
+### 繁體中文
+
+新增曲目資料草稿、專輯批次編輯與復原、逐行同步歌詞的曲庫副本，以及疑似重複曲目檢視。這些操作不會修改或刪除音訊檔。本預覽僅提供 Web 前端，沒有原生安裝檔、桌面 MusicBrainz 搜尋或 ID3 寫回，自動更新仍停用。
+
+### English
+
+Adds editable local metadata drafts, reviewed and reversible batch album editing, a line-synchronized library lyric copy, and a possible-duplicate review. These tools do not alter or delete audio files. This preview contains only the Web frontend. It does not include native installers, desktop MusicBrainz search, or physical ID3 editing. Automatic updates remain disabled.
+
+## 0.0.1-web.preview.2
+
+### 繁體中文
+
+改善專案資訊、內建版本說明與下載包核對。僅提供 Web 前端。
+
+### English
+
+Improves project attribution, in-app version notes, and distribution artifact validation. Web frontend only.
+
 ## 0.0.1-web.preview.1
 
 ### 繁體中文
