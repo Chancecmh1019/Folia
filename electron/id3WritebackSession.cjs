@@ -40,7 +40,7 @@ function createId3WritebackSession({ chooseFile, chooseBackup, now = Date.now })
             const changes = planId3Changes(descriptor, patch);
             if (owner.isDestroyed()) throw new Error('Editor closed');
             const token = set(owner, { kind: 'preview', name, patch, fingerprint: descriptor.fingerprint });
-            return { token, displayName: path.basename(name), changes };
+            return { token, displayName: path.basename(name), displayFolder: path.dirname(name), changes };
         },
         async apply(owner, token) {
             const p = ticket(owner, token, 'preview');
@@ -59,7 +59,7 @@ function createId3WritebackSession({ chooseFile, chooseBackup, now = Date.now })
             const receipt = await prepareMp3Recovery(name, backup);
             if (owner.isDestroyed()) return null;
             const restoreToken = set(owner, { kind: 'restore', name, receipt });
-            return { restoreToken, displayName: path.basename(name), backupName: path.basename(backup) };
+            return { restoreToken, displayName: path.basename(name), displayFolder: path.dirname(name), backupName: path.basename(backup) };
         },
         async restore(owner, token) {
             const p = ticket(owner, token, 'restore');

@@ -146,7 +146,7 @@ export function LocalMetadataDraft({ current, language, onApply, candidate, cove
                         className="rounded bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-40"
                         onClick={() => void apply()}>{action.apply}</button>}
                 </div>
-                {onApply && <Id3WritebackAction patch={patch} disabled={saving || !hasChanges || hasInvalid} language={language} />}
+                {onApply && <Id3WritebackAction draft={values} disabled={saving || hasInvalid} language={language} />}
             </div>
         </section>
     );

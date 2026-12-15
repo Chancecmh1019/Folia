@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ManualLibraryDraftPatch } from '../../../services/localLibraryCatalogService';
+import type { LocalMetadataFields } from './LocalMetadataDraft';
 
 type Bridge = NonNullable<Window['electron']>;
 type Preview = NonNullable<Awaited<ReturnType<NonNullable<Bridge['previewId3Writeback']>>>>;
@@ -19,20 +19,37 @@ const RECOVERY_LABELS: Record<string, { choose: string; guide: string; confirm: 
     ko: { choose: 'Folia MP3 백업 복구', guide: '편집한 MP3를 먼저 선택한 다음 같은 폴더의 Folia 백업을 선택하세요.', confirm: '확인된 원본 MP3 복구', cancel: '복구 취소' },
 };
 
-export function id3PatchFromDraft(patch: ManualLibraryDraftPatch): Record<string, string | null> {
-    return {
-        ...(patch.title !== undefined ? { title: patch.title } : {}),
-        ...(patch.artists !== undefined ? { artist: patch.artists.join('; ') || null } : {}),
-        ...(patch.album !== undefined ? { album: patch.album || null } : {}),
-        ...(patch.trackNumber !== undefined ? { track: patch.trackNumber === null ? null : String(patch.trackNumber) } : {}),
-        ...(patch.discNumber !== undefined ? { disc: patch.discNumber === null ? null : String(patch.discNumber) } : {}),
-    };
+const ID3_FIELDS = ['title', 'artist', 'album', 'track', 'disc'] as const;
+type Id3Field = typeof ID3_FIELDS[number];
+
+const FIELD_COPY: Record<string, { select: string; folder: string; labels?: LocalMetadataFields }> = {
+    en: { select: 'Select only the fields to write into the MP3', folder: 'Selected folder' },
+    'zh-TW': { select: '只勾選要寫入 MP3 的欄位', folder: '選取的資料夾' },
+    'zh-CN': { select: '只勾选要写入 MP3 的字段', folder: '所选文件夹' },
+    ja: { select: 'MP3 に書き込む項目だけを選択', folder: '選択したフォルダー', labels: {
+        title: '曲名', artist: 'アーティスト', album: 'アルバム', track: '曲番号', disc: 'ディスク番号',
+    } },
+    ko: { select: 'MP3에 쓸 항목만 선택', folder: '선택한 폴더', labels: {
+        title: '곡 제목', artist: '아티스트', album: '앨범', track: '트랙 번호', disc: '디스크 번호',
+    } },
+};
+
+export function selectedId3Values(draft: LocalMetadataFields, selected: ReadonlySet<Id3Field>): Record<string, string | null> {
+    return Object.fromEntries(ID3_FIELDS.filter(field => selected.has(field)).map(field => {
+        const value = field === 'artist'
+            ? draft[field].split('\n').map(name => name.trim()).filter(Boolean).join('; ')
+            : draft[field].trim();
+        return [field, value || null];
+    }));
 }
 
-export function Id3WritebackAction({ patch, disabled, language }: { patch: ManualLibraryDraftPatch; disabled: boolean; language?: string }) {
+export function Id3WritebackAction({ draft, disabled, language }: { draft: LocalMetadataFields; disabled: boolean; language?: string }) {
     const bridge = window.electron;
     const locale = language === 'zh-TW' ? LABELS.tw : language === 'zh-CN' ? LABELS.cn : LABELS.en;
     const [preview, setPreview] = useState<Preview | null>(null);
+    const fields = FIELD_COPY[language ?? 'en'] ?? FIELD_COPY.en;
+    const names = fields.labels ?? locale;
+    const [selected, setSelected] = useState<Set<Id3Field>>(() => new Set());
     const recoveryLabels = RECOVERY_LABELS[language ?? 'en'] ?? RECOVERY_LABELS.en;
     const [recovery, setRecovery] = useState<Recovery | null>(null);
     const [receipt, setReceipt] = useState<Receipt | null>(null);
@@ -41,7 +58,7 @@ export function Id3WritebackAction({ patch, disabled, language }: { patch: Manua
     const [restored, setRestored] = useState(false);
     const alive = useRef(true);
     const snapshot = useRef<string | null>(null);
-    const values = id3PatchFromDraft(patch);
+    const values = selectedId3Values(draft, selected);
     const key = JSON.stringify(values);
     const latest = useRef(key);
     latest.current = key;
@@ -65,7 +82,23 @@ export function Id3WritebackAction({ patch, disabled, language }: { patch: Manua
     const buttonClass = 'rounded border border-current/20 px-3 py-1.5 text-sm disabled:opacity-40';
     return (
         <div className="mt-3 space-y-2 border-t border-current/10 pt-3">
-            <button type="button" className={buttonClass} disabled={disabled || busy || preview !== null || receipt !== null || recovery !== null}
+            {!preview && !receipt && !recovery && (
+                <fieldset disabled={disabled || busy} className="flex flex-wrap gap-3 text-xs">
+                    <legend className="mb-2">{fields.select}</legend>
+                    {ID3_FIELDS.map(field => <label key={field} className="flex items-center gap-1.5">
+                        <input type="checkbox" checked={selected.has(field)} onChange={event => {
+                            const checked = event.target.checked;
+                            setSelected(previous => {
+                                const next = new Set(previous);
+                                if (checked) next.add(field); else next.delete(field);
+                                return next;
+                            });
+                        }} />
+                        {names[field]}
+                    </label>)}
+                </fieldset>
+            )}
+            <button type="button" className={buttonClass} disabled={disabled || busy || !selected.size || preview !== null || receipt !== null || recovery !== null}
                 onClick={() => void run(async () => {
                     const proposal = await bridge.previewId3Writeback!(values);
                     if (!alive.current || latest.current !== key) {
@@ -88,6 +121,7 @@ export function Id3WritebackAction({ patch, disabled, language }: { patch: Manua
             {recovery && (
                 <div className="space-y-2 rounded-xl border border-amber-500/40 p-3 text-sm">
                     <p className="break-all font-semibold">{recovery.displayName}</p>
+                    <p className="break-all">{fields.folder}: {recovery.displayFolder}</p>
                     <p className="break-all">{locale.backup}: {recovery.backupName}</p>
                     <button type="button" disabled={busy} className={buttonClass} onClick={() => void run(async () => {
                         await bridge.restoreId3Writeback!(recovery.restoreToken);
@@ -102,10 +136,11 @@ export function Id3WritebackAction({ patch, disabled, language }: { patch: Manua
             {preview && snapshot.current === key && (
                 <div className="space-y-2 rounded-xl border border-amber-500/40 p-3 text-sm">
                     <p className="break-all font-semibold">{preview.displayName}</p>
+                    <p className="break-all">{fields.folder}: {preview.displayFolder}</p>
                     <p>{locale.warning}</p>
                     {preview.changes.length ? <div className="grid grid-cols-2 gap-2 whitespace-pre-line break-words">
-                        <div><strong>{locale.before}</strong>{preview.changes.map(change => <p key={change.field}>{locale[change.field as 'title'] ?? change.field}: {change.before ?? '—'}</p>)}</div>
-                        <div><strong>{locale.after}</strong>{preview.changes.map(change => <p key={change.field}>{locale[change.field as 'title'] ?? change.field}: {change.after ?? '—'}</p>)}</div>
+                        <div><strong>{locale.before}</strong>{preview.changes.map(change => <p key={change.field}>{names[change.field as Id3Field] ?? change.field}: {change.before ?? '—'}</p>)}</div>
+                        <div><strong>{locale.after}</strong>{preview.changes.map(change => <p key={change.field}>{names[change.field as Id3Field] ?? change.field}: {change.after ?? '—'}</p>)}</div>
                     </div> : <p>{locale.none}</p>}
                     <div className="flex flex-wrap gap-2">
                         <button type="button" className={buttonClass} disabled={disabled || busy || !preview.changes.length}

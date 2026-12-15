@@ -920,8 +920,8 @@ declare global {
       listAiModels: (settings: AiConnectionTestPayload) => Promise<AiModelListResult>;
       musicBrainzMetadata?: (requestId: string, input: { operation: 'recording-search' | 'release' | 'front-thumbnail'; query?: string; id?: string }) => Promise<unknown>;
       cancelMusicBrainzMetadata?: (requestId: string) => Promise<void>;
-      previewId3Recovery?: () => Promise<null | { restoreToken: string; displayName: string; backupName: string }>;
-      previewId3Writeback?: (patch: Record<string, string | null>) => Promise<null | { token: string; displayName: string; changes: Array<{ field: string; before: string | null; after: string | null }> }>;
+      previewId3Recovery?: () => Promise<null | { restoreToken: string; displayName: string; displayFolder: string; backupName: string }>;
+      previewId3Writeback?: (patch: Record<string, string | null>) => Promise<null | { token: string; displayName: string; displayFolder: string; changes: Array<{ field: string; before: string | null; after: string | null }> }>;
       applyId3Writeback?: (token: string) => Promise<{ backupName: string; restoreToken?: string }>;
       restoreId3Writeback?: (token: string) => Promise<void>;
       discardId3Writeback?: (token: string) => Promise<void>;
