@@ -20,7 +20,7 @@ concurrency:
 jobs:
   compile:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 28
     env:
       FOLIA_ANDROID_CI_CENTRAL_MIRROR: '1'
       EXPECTED_SOURCE: ${{ github.sha }}
@@ -42,7 +42,10 @@ jobs:
             https://services.gradle.org/distributions/gradle-8.13-bin.zip -o "$zip"
           printf '%s  %s\n' 20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78 "$zip" | sha256sum --check
           unzip -q "$zip" -d "$RUNNER_TEMP"
-          "$RUNNER_TEMP/gradle-8.13/bin/gradle" --no-daemon -p native/android :app:assembleDebug :app:lintDebug
+          if ! "$RUNNER_TEMP/gradle-8.13/bin/gradle" --no-daemon -p native/android :app:assembleDebug :app:lintDebug; then
+            find native/android/app/build -name lint-results-debug.txt -type f -exec cat {} + || true
+            exit 1
+          fi
       - name: Check internal APK identity and origin
         shell: bash
         run: |
@@ -65,3 +68,6 @@ jobs:
           path: ${{ runner.temp }}/folia-android-dev/
           if-no-files-found: error
           retention-days: 7
+      - name: Install and exercise foreground playback in Android
+        shell: bash
+        run: bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-android-dev/app-debug.apk"

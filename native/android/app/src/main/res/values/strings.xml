@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Folia</string>
+    <string name="app_name" translatable="false">Folia</string>
     <string name="screen_title">Local music</string>
     <string name="choose_audio">Choose an audio file</string>
     <string name="no_audio">No track selected</string>
@@ -15,6 +15,6 @@
     <string name="error_picker">No file picker is available.</string>
     <string name="error_focus">Audio is unavailable while another app has priority.</string>
     <string name="selected_audio">Selected audio</string>
-    <string name="position">%1$s / %2$s</string>
+    <string name="position" translatable="false">%1$s / %2$s</string>
     <string name="seek">Playback position</string>
 </resources>
