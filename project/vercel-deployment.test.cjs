@@ -33,7 +33,7 @@ test('Vercel builds both explicit Express entry points and binds the private API
 });
 
 test('only established API paths reach the gateway and the API service is never public', () => {
-  const apiPaths = ['/api/qq', '/api/qq/:path*', '/api/lyric-proxy', '/api/generate-theme', '/api/generate-theme_openai', '/api/segment-lyrics'];
+  const apiPaths = ['/api/qq', '/api/qq/:path*', '/api/lyric-proxy', '/api/generate-theme', '/api/generate-theme_openai', '/api/segment-lyrics', '/api/youtube-guest'];
   assert.deepEqual(config.rewrites, [
     ...apiPaths.map(source => ({ source, destination: { service: 'folia-one-gateway' } })),
     { source: '/(.*)', destination: { service: 'folia-one' } },

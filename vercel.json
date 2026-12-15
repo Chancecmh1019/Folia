@@ -67,6 +67,12 @@
       }
     },
     {
+      "source": "/api/youtube-guest",
+      "destination": {
+        "service": "folia-one-gateway"
+      }
+    },
+    {
       "source": "/(.*)",
       "destination": {
         "service": "folia-one"

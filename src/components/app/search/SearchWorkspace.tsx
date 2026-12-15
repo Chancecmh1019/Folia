@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +19,7 @@ import { useCollectionNavigationStore } from '../../../stores/useCollectionNavig
 import { useSearchSources } from './searchSources';
 import { collectToScratchpad } from '../../../stores/useScratchpadStore';
 import { canOpenPlaylistPickerFor, openAddSongsToPlaylist } from '../../../stores/useAddToPlaylistStore';
+import { GuestYouTubePanel, isGuestYouTubeEnabled, useGuestYouTubeLabel } from './GuestYouTubePanel';
 import './search.css';
 
 // src/components/app/search/SearchWorkspace.tsx
@@ -71,6 +72,8 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     hasLocalSongs,
 }) => {
     const { t } = useTranslation();
+    const guestYouTubeLabel = useGuestYouTubeLabel();
+    const [guest, setGuest] = useState(false);
     const {
         searchQuery,
         submittedQuery,
@@ -148,6 +151,8 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [hasCollection, isSearchOpen, onClose]);
 
+    useEffect(() => { if (!isSearchOpen) setGuest(false); }, [isSearchOpen]);
+
     return (
         <AnimatePresence>
             {isSearchOpen && (
@@ -211,6 +216,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                         />
 
                         <div className="search-meta">
+                            {!guest && isGuestYouTubeEnabled() && <button className="search-flat-button" type="button" onClick={() => setGuest(true)}>{guestYouTubeLabel}</button>}
                             <span>{getSourceLabel(searchSourceTab)}</span>
                             {!isSearching && resultCount > 0 && (
                                 <span>{t('search.resultCount', { n: countLabel })}</span>
@@ -218,7 +224,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                         </div>
                     </header>
 
-                    <div className="search-plane mx-auto mt-3 min-h-0 w-full max-w-5xl flex-1">
+                    {guest && isSearchOpen ? <GuestYouTubePanel onClose={() => setGuest(false)} /> : <div className="search-plane mx-auto mt-3 min-h-0 w-full max-w-5xl flex-1">
                         {isSearching ? (
                             <div className="flex h-full items-center justify-center">
                                 <div className="search-loader" role="status" aria-label={t('localMusic.searching')}>
@@ -291,7 +297,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                 )}
                             </div>
                         )}
-                    </div>
+                    </div>}
                 </motion.section>
             )}
         </AnimatePresence>

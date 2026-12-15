@@ -10,7 +10,7 @@ app.disable('x-powered-by');
 const raw = express.raw({ type: () => true, limit: '4mb' });
 const gateway = createServiceGateway();
 
-app.all(['/api/qq', '/api/qq/*path', '/api/lyric-proxy'], raw, gateway);
+app.all(['/api/qq', '/api/qq/*path', '/api/lyric-proxy', '/api/youtube-guest'], raw, gateway);
 app.all('/api/generate-theme', express.json({ limit: '4mb' }), generateTheme);
 app.all('/api/generate-theme_openai', raw, fromFetchHandler(openaiTheme));
 app.all('/api/segment-lyrics', raw, fromFetchHandler(segmentLyrics));

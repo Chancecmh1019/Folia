@@ -14,7 +14,7 @@ const RESPONSE_HEADERS = [
 ];
 
 function serviceRequest(req, target, requestUrl, qq) {
-  target.pathname = qq ? '/api/qq' : '/api/lyric-proxy';
+  target.pathname = qq ? '/api/qq' : requestUrl.pathname;
   target.search = requestUrl.search;
   if (qq) {
     // Never trust a caller-supplied path query; only the original public route sets it.
@@ -37,11 +37,12 @@ export function createServiceGateway({
   return async function foliaServiceGateway(req, res) {
     const requestUrl = new URL(req.url ?? '/', 'http://folia.invalid');
     const qq = requestUrl.pathname === '/api/qq' || requestUrl.pathname.startsWith('/api/qq/');
-    if (!qq && requestUrl.pathname !== '/api/lyric-proxy') {
+    const publicCatalog = requestUrl.pathname === '/api/youtube-guest';
+    if (!qq && requestUrl.pathname !== '/api/lyric-proxy' && !publicCatalog) {
       res.statusCode = 404;
       return res.end('Not found');
     }
-    if (!METHODS.has(req.method)) {
+    if (!METHODS.has(req.method) || (publicCatalog && req.method !== 'GET')) {
       res.statusCode = 405;
       return res.end('Method not allowed');
     }
