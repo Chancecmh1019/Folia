@@ -62,7 +62,7 @@ Folia는 동기화된 가사, 전체 화면 시각 효과 및 음악 재생을 �
 
 **소스에서 개발:** Node.js 24 이상이 필요합니다. 의존성 설치 스크립트를 검토한 뒤 `npm ci`, `npm run typecheck`, `npm run test:unit`, `npm run build`를 실행하세요. 네이티브 패키징에는 운영체제별 도구가 필요합니다. 현재 적용된 설치 안전성 검증 절차를 우회하지 마세요.
 
-기술 문서: [아키텍처](docs/technical.md) · [로컬 라이브러리](docs/local-library-management.md) · [Folium API](docs/folium/api.md).
+기술 문서: [아키텍처](docs/technical.ko.md) · [로컬 라이브러리](docs/local-library-management.ko.md) · [Folium API](docs/folium/api.md).
 
 ## 업데이트 및 릴리스 노트
 
@@ -72,7 +72,7 @@ Folia는 동기화된 가사, 전체 화면 시각 효과 및 음악 재생을 �
 
 ## 기여하기
 
-재현 가능한 버그 보고, 호환성 검증, 번역 개선 및 테스트된 수정 사항을 환영합니다. 제출하기 전에 [CONTRIBUTING.en.md](CONTRIBUTING.en.md)를 확인하세요. 외부 이슈, Pull Request, 첨부 파일 및 코드는 보안 검토 대상입니다. Cookie, Token 등 민감한 인증 정보를 공개하지 마세요.
+재현 가능한 버그 보고, 호환성 검증, 번역 개선 및 테스트된 수정 사항을 환영합니다. 제출하기 전에 [기여 안내](CONTRIBUTING.ko.md)와 [문서 색인](docs/README.ko.md)를 확인하세요. 외부 이슈, Pull Request, 첨부 파일 및 코드는 보안 검토 대상입니다. Cookie, Token 등 민감한 인증 정보를 공개하지 마세요.
 
 모든 변경은 명확한 근거와 반복 가능한 검증을 수반해야 합니다. 계획 단계의 기능을 이미 출시된 기능으로 표시하지 않습니다.
 

@@ -20,6 +20,7 @@ import { clearYtmLibraryCache } from '../../../sources/ytm/client/ytmLibrary';
 import { createYtmPager } from '../../../sources/ytm/client/ytmNormalize';
 import { getPlaybackSongKey } from '@/utils/appPlaybackGuards';
 import i18n from '@/i18n/config';
+import { settingsSectionsRegistry } from '@/mods/folium/registries/settingsSections';
 import { answerYtmRequests, hostYtmCollection, hostYtmSong, hostYtmUser, lazyYtmProvider, ytmRefusal } from '../helpers/ytmSource';
 // @builtin-sources
 
@@ -51,6 +52,38 @@ beforeEach(() => {
 });
 
 describe('YouTube Music normalization', () => {
+    it('shows provider-localized names from the real mod setting without changing a recording identity or app language', async () => {
+        const section = settingsSectionsRegistry.get('ytm:metadata')!.def;
+        expect(section.settings).toMatchObject([{ key: 'language', defaultValue: 'auto' }]);
+        let preferred = 'auto';
+        const appLanguage = i18n.language;
+        request.mockImplementation((operation, params) => {
+            if (operation === 'set_metadata_language') {
+                preferred = String(params.language);
+                return preferred;
+            }
+            return { items: [
+                wireSong('m9SMT5ipbxk', { name: preferred === 'ja' ? 'アイドル' : 'Idol' }),
+                wireSong('cover000001', { name: preferred === 'ja' ? 'アイドル（カバー）' : 'Idol (Cover)' }),
+            ] };
+        });
+        const search = () => ytmProvider.search!.searchSongs('idol', 30, 0);
+        const english = await search();
+        try {
+            section.access.set({ language: 'ja' });
+            const japanese = await search();
+            expect(english.items.map(song => song.name)).toEqual(['Idol', 'Idol (Cover)']);
+            expect(japanese.items.map(song => song.name)).toEqual(['アイドル', 'アイドル（カバー）']);
+            expect(japanese.items.map(getPlaybackSongKey)).toEqual(english.items.map(getPlaybackSongKey));
+            expect(getPlaybackSongKey(japanese.items[0])).not.toEqual(getPlaybackSongKey(japanese.items[1]));
+            expect(i18n.language).toBe(appLanguage);
+        } finally {
+            section.access.reset();
+            await search();
+        }
+        expect(preferred).toBe('auto');
+    });
+
     it('gives a song a stable identity and catalog links only where an id is known', () => {
         const song = normalizeYtmSong(wireSong());
         expect(song).toMatchObject({
@@ -67,6 +100,13 @@ describe('YouTube Music normalization', () => {
         expect(row.artists).toEqual([{ id: '', name: 'YOASOBI', catalogRef: undefined }]);
         expect(() => normalizeYtmSong({})).toThrow('no id');
         expect(() => normalizeYtmSong(null)).toThrow('no id');
+    });
+
+    it('keeps private uploads out of catalog audio and gives their normal YouTube Music page', async () => {
+        const song = normalizeYtmSong(wireSong('upload00001', { privateUpload: true }));
+        expect(ytmProvider.getSongPageUrl?.(song)).toBe('https://music.youtube.com/watch?v=upload00001');
+        await expect(ytmProvider.playback!.getAudioSource(song, 'standard')).rejects.toMatchObject({ code: 'unsupported' });
+        expect(request).not.toHaveBeenCalled();
     });
 
     it('marks the liked-music list as the account\'s own and keeps an album\'s playlist id', () => {
@@ -512,6 +552,33 @@ describe('YouTube Music provider', () => {
         expect(request).toHaveBeenLastCalledWith('public_playlist', { id: 'PLfixture01', continuation: undefined });
     });
 
+    it('opens account feed Mix cards without borrowing a guest or previous session queue', async () => {
+        const id = 'RDEMfixture';
+        const card = (accountMixScope: string) => normalizeYtmCollection({
+            id, type: 'playlist', name: 'Mix', coverUrl: '', mix: true, accountMixScope,
+        });
+        const get = ytmProvider.catalog!.getPlaylistTracks!;
+        let active = 'account-A';
+        request.mockImplementation(async (operation, params) => {
+            if (operation === 'verify_account_mix') {
+                if (params.accountMixScope !== active) throw new Error('Old account');
+                return true;
+            }
+            if (operation !== 'mix') throw new Error('Unexpected operation');
+            const song = params.accountMixScope === 'account-A' ? 'onlyAccountA' : params.accountMixScope === 'account-B' ? 'onlyAccountB' : 'guestTrack1';
+            return { items: [tileSong(song), tileSong('secondTrack')] };
+        });
+        const a = card(active);
+        expect((await get(id, 1, 0, a)).items[0].id).toBe('onlyAccountA');
+        expect((await get(id, 1, 1, a)).items[0].id).toBe('secondTrack');
+        expect(request.mock.calls.filter(([op]) => op === 'mix')).toHaveLength(1);
+        active = 'account-B';
+        await expect(get(id, 1, 0, a)).rejects.toThrow('Old account');
+        expect((await get(id, 1, 0, card(active))).items[0].id).toBe('onlyAccountB');
+        const guest = normalizeYtmCollection({ id, type: 'playlist', name: 'Radio', coverUrl: '', mix: true });
+        expect((await get(id, 1, 0, guest)).items[0].id).toBe('guestTrack1');
+    });
+
     it('cuts a later page of a mix from the list its first page came from, however long ago that was', async () => {
         const mix = normalizeYtmCollection({ id: 'RDEMfixture', type: 'playlist', name: 'A mix', coverUrl: '', mix: true });
         const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
@@ -727,6 +794,25 @@ describe('YouTube Music provider', () => {
         // The cross-source lookup still has to run when YouTube's own lyrics cannot be reached.
         request.mockRejectedValueOnce(new Error('offline'));
         expect(await ytmProvider.lyrics!.getLyrics(song)).toEqual({ lyrics: null, isPureMusic: false });
+    });
+
+    it('uses localized lyrics aliases only for the same provider recording and plausible duration', async () => {
+        const original = normalizeYtmSong(wireSong('m9SMT5ipbxk', { name: 'Idol' }));
+        const alias = ytmProvider.lyrics!.getSearchAlias!;
+        request.mockResolvedValueOnce(wireSong());
+        await expect(alias(original)).resolves.toMatchObject({ title: 'アイドル', artist: 'YOASOBI', album: 'アイドル' });
+        expect(request).toHaveBeenLastCalledWith('song_detail_ja', { id: 'm9SMT5ipbxk' });
+
+        request.mockResolvedValueOnce(wireSong('cover000001'));
+        await expect(alias(original)).resolves.toBeNull();
+        request.mockResolvedValueOnce(wireSong('m9SMT5ipbxk', { durationMs: 236000 }));
+        await expect(alias(original)).resolves.toBeNull();
+        request.mockResolvedValueOnce(wireSong('m9SMT5ipbxk', { artists: [{ id: 'different-artist', name: 'Another singer' }] }));
+        await expect(alias(original)).resolves.toBeNull();
+
+        request.mockResolvedValueOnce(wireSong('m9SMT5ipbxk', { name: 'Idol' }));
+        await expect(alias(normalizeYtmSong(wireSong()))).resolves.toMatchObject({ title: 'Idol', artist: 'YOASOBI' });
+        expect(request).toHaveBeenLastCalledWith('song_detail_en', { id: 'm9SMT5ipbxk' });
     });
 
     it('gives the artist\'s name from the English page for a name that is not in Latin letters, and from the Chinese page for one that is', async () => {
@@ -1082,16 +1168,72 @@ describe('YouTube Music catalog and library', () => {
                     ? { items: [{ id: 'PLtwo', type: 'playlist', name: 'Two', coverUrl: '' }] }
                     : { items: [{ id: 'LM', type: 'playlist', name: 'Liked Music', coverUrl: '', isLiked: true }], continuation: 'lists-2' };
             }
+            if (operation === 'user_upload_albums') return { items: [] };
             return { items: [{ id: 'MPREb_x', type: 'album', name: 'Album', coverUrl: '', playlistId: 'OLAK5uy_x' }] };
         });
         const library = ytmProvider.library!;
         const first = await library.getUserPlaylists('user', 50, 0);
         expect(first).toMatchObject({ items: [{ id: 'LM', isLiked: true }], nextOffset: 1, hasMore: true });
-        expect(await library.getUserAlbums!('user', 50, 0)).toMatchObject({ items: [{ id: 'MPREb_x', type: 'album' }], total: 1, hasMore: false });
+        expect(await library.getUserAlbums!('user', 50, 0)).toMatchObject({ items: [{ id: 'MPREb_x', type: 'album' }], nextOffset: 1, hasMore: true });
+        expect(await library.getUserAlbums!('user', 50, 1)).toMatchObject({ items: [], total: 1, hasMore: false });
         expect(await library.getUserPlaylists('user', 50, first.nextOffset)).toMatchObject({ items: [{ id: 'PLtwo' }], total: 2, hasMore: false });
         expect(request.mock.calls).toEqual([
-            ['user_playlists', { continuation: undefined }], ['user_albums', { continuation: undefined }], ['user_playlists', { continuation: 'lists-2' }],
+            ['user_playlists', { continuation: undefined }], ['user_albums', { continuation: undefined }],
+            ['user_upload_albums', { continuation: undefined }], ['user_playlists', { continuation: 'lists-2' }],
         ]);
+    });
+
+    it('exposes a separate owner-bound uploads entry and denies cached rows when that owner changes', async () => {
+        const library = ytmProvider.library!;
+        const catalog = ytmProvider.catalog!;
+        let activeOwner = 'fixture-owner';
+        request.mockImplementation((operation, params) => {
+            if (operation === 'verify_upload_owner') {
+                if (params.owner !== activeOwner) throw ytmRefusal('not-public', 'Account changed');
+                return true;
+            }
+            if (operation === 'user_upload_tracks') {
+                return params.continuation ? { items: [wireSong('upload00002', { privateUpload: true })] }
+                    : { items: [wireSong('upload00001', { privateUpload: true })], continuation: 'upload-next' };
+            }
+            throw new Error('Unexpected public or mutation route');
+        });
+        expect(await library.getCloudCollection!()).toBeNull();
+        const entry = await library.getCloudCollection!({ id: activeOwner, nickname: 'Fixture', avatarUrl: '' });
+        expect(entry).toMatchObject({ providerId: 'ytm', type: 'cloud', id: 'ytm-uploads:fixture-owner' });
+        const first = await catalog.getCloudTracks!(20, 0, entry!);
+        expect(first).toMatchObject({ items: [{ id: 'upload00001' }], nextOffset: 1, hasMore: true });
+        expect(await catalog.getCloudTracks!(20, first.nextOffset, entry!)).toMatchObject({ items: [{ id: 'upload00002' }], hasMore: false });
+        activeOwner = 'new-owner';
+        await expect(catalog.getCloudTracks!(20, first.nextOffset, entry!)).rejects.toMatchObject({ code: 'not-public' });
+        expect(request.mock.calls.filter(([op]) => op === 'user_upload_tracks')).toHaveLength(2);
+    });
+
+    it('keeps a private album separate from a same-named catalog album and opens the private track pages', async () => {
+        const privateId = 'FEmusic_library_privately_owned_release_detailb_po_albumFixture';
+        const privateAlbum = { id: privateId, type: 'album', name: 'Same title', privateUpload: true };
+        request.mockImplementation((operation, params) => {
+            if (operation === 'user_albums') return { items: [{ id: 'MPREb_same', type: 'album', name: 'Same title' }] };
+            if (operation === 'user_upload_albums') return { items: [privateAlbum] };
+            if (operation === 'album') {
+                return params.continuation ? { items: [wireSong('upload00002', { privateUpload: true })] }
+                    : { collection: privateAlbum, items: [wireSong('upload00001', { privateUpload: true })], continuation: 'tracks-2' };
+            }
+            throw new Error('Unexpected public or mutation route');
+        });
+        const library = ytmProvider.library!;
+        const catalog = ytmProvider.catalog!;
+        const regular = await library.getUserAlbums!('owner', 30, 0);
+        const uploaded = await library.getUserAlbums!('owner', 30, regular.nextOffset);
+        expect(regular.items).toMatchObject([{ id: 'MPREb_same', name: 'Same title' }]);
+        expect(uploaded.items).toMatchObject([{ id: privateId, name: 'Same title' }]);
+        expect(await catalog.getAlbumDetail!(privateId)).toMatchObject({ id: privateId });
+        const first = await catalog.getAlbumTracks!(privateId, 20, 0);
+        const second = await catalog.getAlbumTracks!(privateId, 20, first.nextOffset);
+        expect(first.items.map(song => song.id)).toEqual(['upload00001']);
+        expect(second.items.map(song => song.id)).toEqual(['upload00002']);
+        expect(await catalog.getSubscriptionStatus!('album', privateId)).toBe(false);
+        expect(request.mock.calls.map(call => call[0])).toEqual(['user_albums', 'user_upload_albums', 'album', 'album', 'album']);
     });
 
     // The built-in provider read the earlier answer from the host's account snapshot; the source keeps it in its

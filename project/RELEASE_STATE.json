@@ -1,0 +1,31 @@
+{
+  "lastPublished": {
+    "version": "v0.8.4-web.preview.1",
+    "publishedAt": "2026-12-14T11:19:40Z",
+    "sha": "14724fe99739f18a4abff5287fce8b9f4f347458"
+  },
+  "initialCandidate": {
+    "branch": "release/integration-20261215",
+    "base": "b92927e980d352ca20770be7c79b0e8a5093fadf",
+    "sourceVersion": "0.8.4",
+    "shaEvidence": "Record the immutable workflow head and artifact SOURCE_COMMIT, not a moving branch URL.",
+    "published": false
+  },
+  "platforms": {
+    "Web": "requires candidate workflow and artifact checksum",
+    "Windows": "candidate not qualified; older de079a53 local-only x64 synthetic coexistence is not a production gate",
+    "macOS": "blocked native signing/acceptance and live auth",
+    "Linux": "blocked native acceptance",
+    "Android": "native implementation not ready",
+    "iOS": "native implementation and signing not ready"
+  },
+  "firstScheduledEvaluationTaipei": "2026-12-15T22:00:00+08:00",
+  "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
+  "currentCandidate": {
+    "branch": "release/0.0.1-web-preview-1",
+    "sourceVersion": "0.0.1-web.preview.1",
+    "scope": "Web only",
+    "published": false
+  },
+  "cadence": "Daily 22:00 Asia/Taipei: stable, scoped prerelease, or no release."
+}

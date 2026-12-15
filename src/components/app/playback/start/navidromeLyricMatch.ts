@@ -1,3 +1,4 @@
+import { automaticLyricSourcePreference } from '../../../../utils/lyrics/sourcePriority';
 import type { LyricData, SongResult } from '../../../../types';
 import { getNavidromeMatchCacheKey, type NavidromeConfig, type NavidromeMatchData, type NavidromeSong } from '../../../../types/navidrome';
 import type { LyricSourceFallbackPriority } from '../../../../utils/lyrics/lyricSources';
@@ -100,7 +101,7 @@ const findNavidromeSongLyricMatch = async (
     if (settings.autoUseBestLyric) {
         const bestMatch = await autoMatchBestLyric(title, artist, durationMs, {
             album,
-            preferredSource: settings.preferredAlternativeLyricSource,
+            ...automaticLyricSourcePreference(settings),
             fallbackPriority: priority,
             // The album is the server's tag: a source that finds nothing with it is searched again without it.
             retryWithoutAlbum: true,
@@ -117,6 +118,7 @@ const findNavidromeSongLyricMatch = async (
             };
         }
     }
+    if (settings.autoUseBestLyric && settings.automaticLyricSourceMode === 'qq-only') return { kind: 'none' };
     // Plan §7.1: the first source ready to match, not one named here (navidromeLyricFallback.ts).
     const fallback = await findNavidromeLyricFallback(`${title} ${artist}`.trim(), { title, artist, album, durationMs }, priority);
     if (!fallback) return { kind: 'none' };

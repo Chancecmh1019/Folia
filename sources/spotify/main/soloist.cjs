@@ -219,12 +219,20 @@ function createSoloist({
       case 'auth_state':
         auth = { loggedIn: event.logged_in === true, active: event.is_active === true };
         break;
-      case 'playback_state':
+      case 'playback_state': {
+        // A full state update without an anchor is not a seek to zero. If the same
+        // track is still playing, keep its last position and the original sample time.
+        // A different track or a changed playback state must not inherit that clock.
+        const keepClock = event.position == null && event.status === 'playing' && playback?.status === 'playing'
+          && event.item?.uri && event.item.uri === playback.item?.uri;
         playback = {
-          status: event.status, item: event.item ?? null, position: event.position ?? null, positionAt: now(), volume: event.volume,
+          status: event.status, item: event.item ?? null,
+          position: keepClock ? playback.position : event.position ?? null,
+          positionAt: keepClock ? playback.positionAt : now(), volume: event.volume,
           options: event.options ?? playback?.options,
         };
         break;
+      }
       case 'track_changed': {
         // Another track begins: the position sent for the one before is not its position.
         const changed = event.item?.uri !== playback?.item?.uri;

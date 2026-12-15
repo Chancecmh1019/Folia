@@ -3,7 +3,7 @@ const { BrowserSignInError } = require('./browserSignIn.cjs');
 // electron/ytm/errors.cjs
 
 // The codes the renderer understands (`ProviderErrorCode` in src/types/onlineMusic.ts).
-const CODES = new Set(['auth-required', 'unsupported', 'unavailable', 'not-playable', 'region-restricted', 'network', 'invalid-response']);
+const CODES = new Set(['auth-required', 'not-public', 'unsupported', 'unavailable', 'not-playable', 'region-restricted', 'network', 'invalid-response']);
 
 class YtmError extends Error {
   // `detail` is what the other side said, for the log; the renderer gets the code and the message.

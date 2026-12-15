@@ -1,5 +1,5 @@
 {
-  "phase": "online-lyric-load-ownership",
+  "phase": "desktop-fm-handoff",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
@@ -11,7 +11,18 @@
     "githubActions": "KuGou recovery main 62ce800 passed run 49280030112; inspect the current head push workflow",
     "relatedUpstreamTests": "418 mocked KuGou/QQ and playback tests for the preceding change; 190 mocked queue, recovery, lyrics and restore tests plus typecheck for stale lyric request handling",
     "fullSuite": "previous baseline: 18430 passed, 13 failed, 8 skipped, 5 errors; seven failures also reproduced on untouched upstream",
-    "requirementsRegister": "project/REQUIREMENTS.md"
+    "requirementsRegister": "project/REQUIREMENTS.md",
+    "ytmSession": "157 mocked tests passed, plus typecheck; live macOS and actual service session lifetime unverified",
+    "ytmMetadata": "Mocked renderer/bridge validation covers opt-in Japanese, restart, in-flight requests, unchanged recording identity and distinct cover; live verification pending",
+    "qqDuplicateTiming": "Simulated QQ catalog proves the first matching entry can hide an exact duplicate with authored word timing; wrong editions and transport failures are not substitutes",
+    "automaticLyricSourcePolicy": "UI plus mocked selection tests: smart timing, QQ first, QQ only, manual or imported selection, stale results after changing the policy",
+    "ytmPrivateUploads": "Pinned SDK and mixed-playlist fixture reproduce lost private item ID and retain the owner-only row across pagination. No live services or private streams used.",
+    "ytmPrivateAlbums": "Authenticated upload album grid, separate ordinary/upload continuations, album details and playlist rows tested with fixtures; guest rejection and same-title separate IDs.",
+    "ytmAllUploads": "Authenticated cloud view and owner-scoped pagination verified with fixtures, including stale cards after account change. Distribution and Web CI 49318556476 passed on 49889af47.",
+    "ytmAccountMix": "Reproduced a guest queue replacing an account feed Mix; 395 mocked YouTube Music tests and typecheck passed for the account-only route and session-scoped cache. Live cross-account queue comparisons are pending. Distribution and Web CI 49319732180 passed on d88635e8e.",
+    "windowsScopedQualification": "Actual installed Windows x64 local-only player, generated WAV/LRC import, playback/seek/lyric/pause and uninstall with synthetic upstream profile preservation passed CI 49304328567 on eb0afd57d; integrated revision pending. Integrated de079a53 passed scoped Windows CI 49322525727 and Distribution/Web CI 49322554854.",
+    "fmAcceptedScene": "Two deterministic failures before the change. All 190 local queue, restore and FM tests passed afterward, plus type checking. Hosted CI and live mode-capable providers are unverified. Distribution/Web CI 49338913152 passed on 68330354b.",
+    "desktopFmHandoff": "Three deterministic failures reproduced: lost station scene and two late Stage overrides. 213 local playback and Electron handoff tests passed, with a simulated resumed station, queue, paused state and position at 37.25 seconds. Type checking passed. Native Electron and live provider operation are not included."
   },
   "release": {
     "tag": "v0.8.4-web.preview.1",
@@ -21,6 +32,6 @@
     "ci": "https://github.com/Chancecmh1019/Folia/actions/runs/49273314828",
     "artifactSha256": "a3698b54302b19fcfbb2b410f00f7b7fd2849c848e1fbbfaa3f38794394a78e6"
   },
-  "next": "Verify host behavior on current-provider failures separately from missing lyrics; preserve imports and explicit overrides before allowing any alternative source. Keep native packaging gated pending coexistence and uninstall validation.",
-  "lastVerifiedCodeCommit": "a9e8af4381c7aba71a5e2b55c1b1ddeac679a5f0"
+  "next": "Verify the desktop handoff candidate CI. Evaluate an integrated playable web release candidate, retaining separate native qualification and full application/provider gates.",
+  "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c"
 }

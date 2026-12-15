@@ -93,6 +93,57 @@ test.describe('[bravais] skeleton wall', () => {
         expect(names).toEqual(expect.arrayContaining(['Big Playlist', 'Owned Playlist', 'Public Playlist']));
     });
 
+    test('a wheel gesture starting on the spine pans the wall, not browser zoom', async ({ page }) => {
+        expect(await page.evaluate(() => window.__homeProbe!.runChrome('seam-spine'))).toBe(true);
+        await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home-spine');
+        await expect(stage(page)).not.toHaveAttribute('data-bravais-settling', 'true');
+        const transform = () => page.locator('[data-bravais-half="left"]').evaluate(node => (node as HTMLElement).style.transform);
+        const zoom = await seam(page).evaluate(node => {
+            const half = document.querySelector<HTMLElement>('[data-bravais-half="left"]');
+            if (!half) throw new Error('Bravais wall is missing');
+            const beforeZoom = half.style.transform;
+            const cancelled = !node.dispatchEvent(new WheelEvent('wheel', {
+                bubbles: true, cancelable: true, deltaX: 12, deltaY: 20, ctrlKey: true,
+            }));
+            // Compare within one browser turn so asynchronous layout settling cannot masquerade as input.
+            return { cancelled, moved: half.style.transform !== beforeZoom };
+        });
+        expect(zoom).toEqual({ cancelled: false, moved: false });
+        const wheel = await seam(page).evaluate(node => {
+            const half = document.querySelector<HTMLElement>('[data-bravais-half="left"]');
+            if (!half) throw new Error('Bravais wall is missing');
+            const before = half.style.transform;
+            const cancelled = !node.dispatchEvent(new WheelEvent('wheel', {
+                bubbles: true, cancelable: true, deltaX: 12, deltaY: 20,
+            }));
+            return { before, cancelled };
+        });
+        expect(wheel.cancelled).toBe(true);
+        await expect.poll(transform).not.toBe(wheel.before);
+    });
+
+    test('a scrollable seam region keeps native wheel ownership even at its edge', async ({ page }) => {
+        const result = await seam(page).evaluate(node => {
+            const readTransform = () => document.querySelector<HTMLElement>('[data-bravais-half="left"]')?.style.transform;
+            const scroll = document.createElement('div');
+            Object.assign(scroll.style, { height: '48px', width: '48px', overflowY: 'auto' });
+            const child = document.createElement('div');
+            child.style.height = '250px';
+            scroll.append(child);
+            node.append(scroll);
+            scroll.scrollTop = scroll.scrollHeight;
+            try {
+                if (scroll.scrollHeight <= scroll.clientHeight) throw new Error('Scroll fixture is not scrollable');
+                const before = readTransform();
+                const cancelled = !child.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 100 }));
+                return { cancelled, sameTransform: readTransform() === before };
+            } finally {
+                scroll.remove();
+            }
+        });
+        expect(result).toEqual({ cancelled: false, sameTransform: true });
+    });
+
     test('opens a playlist in place and the done button flips the wall back', async ({ page }) => {
         const { slot, name } = await openCard(page);
         // 被点的磁贴原地成为新层的第 1 项；缝保持张开，内容翻成完整信息条。

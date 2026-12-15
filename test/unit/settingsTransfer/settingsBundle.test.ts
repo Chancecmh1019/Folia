@@ -85,6 +85,24 @@ describe('building a bundle', () => {
         expect(bundle.mods).toBeUndefined();
     });
 
+    it.each(['smart', 'qq-first', 'qq-only'])('restores the explicit %s lyric source mode', async mode => {
+        const key = 'automatic_lyric_source_mode_v1';
+        const preferredKey = 'preferred_alternative_lyric_source_v2';
+        seed({ [key]: mode, [preferredKey]: 'kugou' });
+        const text = serializeSettingsBundle(await buildSettingsBundle());
+        expect(parseSettingsBundle(text).bundle.settings.lyrics).toMatchObject({
+            [key]: mode,
+            [preferredKey]: 'kugou',
+        });
+
+        seed({ [key]: mode === 'smart' ? 'qq-only' : 'smart', automatic_test_unrelated: 'keep' });
+        const plan = planSettingsImport(text);
+        applySettingsImport(plan, ['lyrics']);
+        expect(localStorage.getItem(key)).toBe(mode);
+        expect(localStorage.getItem(preferredKey)).toBe('kugou');
+        expect(localStorage.getItem('automatic_test_unrelated')).toBe('keep');
+    });
+
     it('leaves out a key that belongs to this machine, even when it is stored', async () => {
         seed({ default_theme_daylight: 'true', player_volume: '0.5' });
         const bundle = await buildSettingsBundle();

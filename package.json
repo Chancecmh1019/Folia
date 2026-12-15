@@ -9,14 +9,24 @@
   },
   "private": true,
   "foliaDistributionUpdatesEnabled": false,
-  "version": "0.8.4",
+  "foliaDistribution": {
+    "appId": "io.github.chancecmh1019.folia",
+    "repository": {
+      "owner": "Chancecmh1019",
+      "repo": "Folia"
+    }
+  },
+  "version": "0.0.1-web.preview.1",
   "license": "AGPL-3.0",
   "type": "module",
   "main": "electron/main.cjs",
   "engines": {
     "node": ">=24.0.0"
   },
-  "workspaces": ["deploy/vercel/web", "deploy/vercel/web-api"],
+  "workspaces": [
+    "deploy/vercel/web",
+    "deploy/vercel/web-api"
+  ],
   "scripts": {
     "dev": "vite",
     "dev:probe": "vite --open /dev-probe.html",

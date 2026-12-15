@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
 import type { LyricData } from '@/types';
+import { parseFoliaLyricDocument } from '@/utils/lyrics/foliaLyricDocument';
+import { parseKRC } from '@/utils/lyrics/parserCore';
 
 // test/unit/lyricExport/lyricExport.test.ts
 // Covers the batch lyric export: cache grouping, name resolution order, and archive layout.
@@ -27,7 +29,7 @@ vi.mock('@/services/onlineMusic/omni', () => ({
 const { collectOnlineLyrics, parseOnlineLyricCacheKey } = await import('@/services/lyricExport/collectOnlineLyrics');
 const { resolveExportMetadata } = await import('@/services/lyricExport/resolveExportMetadata');
 const { buildLyricExportArchive, createUniqueNameAllocator } = await import('@/services/lyricExport/buildLyricExportArchive');
-const { buildLyricArchiveFolder, buildLyricFileBaseName } = await import('@/services/lyricExport/lyricExportFiles');
+const { buildLyricArchiveFolder, buildLyricFileBaseName, buildLyricFileContent } = await import('@/services/lyricExport/lyricExportFiles');
 
 const lyrics = (text: string, extra: Partial<LyricData> = {}): LyricData => ({
     isWordByWord: true,
@@ -247,6 +249,24 @@ describe('buildLyricExportArchive', () => {
         expect(allocate('Song', 'lrc')).toBe('Song.lrc');
         expect(allocate('song', 'lrc')).toBe('song (2).lrc');
         expect(allocate('Song', 'fia')).toBe('Song.fia');
+    });
+
+    it('keeps original timing in a single LRC download and a ZIP containing LRC and FIA', async () => {
+        const input = '[1000,1000]<0,400,0>迎<400,600,0>接\n[4000,1800]다시 만나요';
+        const item = { songKey: 'local:mix', lyrics: parseKRC(input), source: 'local' as const, song: { title: 'Mix' } };
+        const options = { includeTranslation: true, includeRomanization: true };
+        const standalone = buildLyricFileContent(item, 'lrc', options);
+        const archive = await buildLyricExportArchive([item], [], ['fia', 'lrc'], options);
+        const files = unzipSync(new Uint8Array(await archive.blob.arrayBuffer()));
+        const [exported] = archive.manifest.exported;
+        const get = (extension: string) => strFromU8(files[exported.files.find(file => file.endsWith(extension))!]);
+
+        expect(get('.lrc')).toBe(standalone);
+        expect(standalone).toContain('[00:01.00]<00:01.000>迎<00:01.400>接<00:02.000>');
+        expect(standalone).toContain('[00:04.00]다시 만나요\n');
+        const reimported = parseFoliaLyricDocument(get('.fia'));
+        expect(reimported?.lines.find(line => line.fullText === '다시 만나요')?.wordTimingEstimated).toBe(true);
+        expect(buildLyricFileContent({ ...item, lyrics: reimported! }, 'lrc', options)).toBe(standalone);
     });
 
     it('writes one folder per format plus a manifest', async () => {

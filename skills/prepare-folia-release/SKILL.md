@@ -32,22 +32,11 @@ Read the implementation behind candidate features. Do not derive release notes f
 
 Determine the target desktop version before writing. It must be a stable `A.B.C` version greater than the base stable version. If the user did not provide it, propose the appropriate SemVer bump and confirm it before modifying files.
 
-## 3. Update NewFeaturesIntro-related files
+## 3. Update the independent distribution's in-app notes
 
-Use the desktop target version consistently:
+Add the exact installed version, including any prerelease suffix, to `src/components/modal/distributionReleaseNotes.json`. Fill the introduction and matching factual items in English, Taiwan Traditional Chinese, Simplified Chinese, Japanese, and Korean. Do not overwrite another version or present upstream release notes as a newer independent release. The application and its startup gate read its embedded version rather than a separate version marker.
 
-1. In `src/components/modal/newFeaturesRelease.ts`:
-   - set `i18nKey` to `releaseNotes.vA_B_C`;
-   - replace the feature cards with the selected release items;
-   - reuse suitable `lucide-react` icons and remove only imports made unused by this edit;
-   - for a major (codenamed) update the user names, set `majorUpdate: { codename: '<Name>' }` so the intro shows the "<Name> Update · major update" label (text in `help.majorUpdateLabel`, codename untranslated), and also name the update in each locale's `intro` (precedent: 0.7.1 Pleiades, 0.7.17 Spica); otherwise remove `majorUpdate`.
-2. In every locale returned by `rg -l '"releaseNotes"' src/i18n/locales`:
-   - add a new `vA_B_C` object without deleting historical releases;
-   - add `intro` plus matching `title` and `description` keys for every card ID;
-   - write in that locale's existing language and tone.
-3. Set `USER_GUIDE_AUTO_OPEN_VERSION` in `src/components/modal/userGuideContent.ts` to `A.B.C`.
-
-Keep card IDs identical across the release definition and all locales. Preserve comments, especially `@note` comments.
+For this distribution, use the platform and authorization gates in `docs/release-policy.en.md`. References to upstream channels and packaging below are historical context, not instructions to publish or re-enable inherited automation.
 
 ## 4. Update release versions
 
@@ -67,7 +56,7 @@ The eventual release commit's complete message must be exactly `release: vA.B.C`
 
 1. Confirm every edited version is plain SemVer and increases from its own previous value.
 2. Confirm `package.json`, both root lockfile version fields, and `realeco-release` match.
-3. Confirm every feature card has text in every locale and `USER_GUIDE_AUTO_OPEN_VERSION` matches the desktop version.
+3. Run `node --test project/release-contract.test.cjs` to require notes for the exact application version in all five languages.
 4. Run:
 
 ```powershell

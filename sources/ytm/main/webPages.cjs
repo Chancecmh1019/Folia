@@ -118,13 +118,20 @@ function playlistOwnershipOf(data) {
 
 // A playlist or album card of the library's tabs, in the shape the renderer is answered in.
 // null for any other card: the playlists tab begins with one that makes a new playlist.
-function collectionFromRow(row) {
-  const browseId = row?.navigationEndpoint?.browseEndpoint?.browseId;
+const PRIVATE_ALBUM_ID = /^FEmusic_library_privately_owned_release_detailb_po_[\w-]{1,80}$/;
+
+function collectionFromRow(row, allowPrivateAlbums = false) {
+  const titleBrowseId = row?.title?.runs?.find(run => typeof run?.navigationEndpoint?.browseEndpoint?.browseId === 'string')
+    ?.navigationEndpoint?.browseEndpoint?.browseId;
+  const browseId = row?.navigationEndpoint?.browseEndpoint?.browseId ?? titleBrowseId;
   const name = textOf(row?.title).trim();
   if (typeof browseId !== 'string' || !name) return null;
   const coverUrl = thumbnailUrl(row.thumbnailRenderer?.musicThumbnailRenderer?.thumbnail?.thumbnails);
   const runs = Array.isArray(row.subtitle?.runs) ? row.subtitle.runs : [];
   const lastWords = String(runs.at(-1)?.text ?? '');
+  if (PRIVATE_ALBUM_ID.test(browseId)) {
+    return allowPrivateAlbums ? { id: browseId, type: 'album', name, coverUrl, privateUpload: true, isOwned: true } : null;
+  }
   if (browseId.startsWith('MPRE')) {
     // The list the album is played as, which is also the id it is saved by.
     const playlistId = row.thumbnailOverlay?.musicItemThumbnailOverlayRenderer?.content?.musicPlayButtonRenderer
@@ -151,6 +158,43 @@ function collectionFromRow(row) {
     ...(holds(row.menu, ['playlistEditorEndpoint', 'deletePlaylistEndpoint']) ? { isOwned: true } : {}),
   };
 }
+
+// Two owner-only views use the same shelf shapes, but only an album requires a header.
+function privateTrackPageOf(data, further, album = false) {
+  const root = data?.contents?.singleColumnBrowseResultsRenderer ?? data?.contents?.twoColumnBrowseResultsRenderer;
+  const tabs = Array.isArray(root?.tabs) ? root.tabs : [];
+  const tab = tabs.find(item => item?.tabRenderer?.selected)?.tabRenderer ?? tabs[0]?.tabRenderer;
+  const sections = tab?.content?.sectionListRenderer?.contents ?? [];
+  const secondary = album ? root?.secondaryContents?.sectionListRenderer?.contents ?? [] : [];
+  const detail = data?.header?.musicDetailHeaderRenderer
+    ?? data?.header?.musicResponsiveHeaderRenderer
+    ?? sections.find(item => item?.musicResponsiveHeaderRenderer)?.musicResponsiveHeaderRenderer;
+  const entries = [...sections, ...secondary];
+  const libraryShelves = entries.flatMap(item => item?.itemSectionRenderer?.contents ?? []);
+  const shelf = further
+    ? data?.continuationContents?.musicShelfContinuation
+      ?? data?.onResponseReceivedActions?.find(item => Array.isArray(item?.appendContinuationItemsAction?.continuationItems))
+        ?.appendContinuationItemsAction
+    : [...entries, ...libraryShelves].find(item => item?.musicShelfRenderer)?.musicShelfRenderer;
+  const raw = shelf?.contents ?? shelf?.continuationItems;
+  if (!Array.isArray(raw)) {
+    // An explicit empty-library message is not a failed parse or a guest answer.
+    const empty = [...entries, ...libraryShelves].some(item => Boolean(item?.messageRenderer));
+    return !album && !further && empty ? { contents: [], name: '', coverUrl: '' } : null;
+  }
+  const next = raw.find(item => item?.continuationItemRenderer)?.continuationItemRenderer
+    ?.continuationEndpoint?.continuationCommand?.token ?? shelf.continuations?.[0]?.nextContinuationData?.continuation;
+  const contents = raw.filter(item => item?.musicResponsiveListItemRenderer);
+  const name = textOf(detail?.title).trim();
+  if (album && !further && !name) return null;
+  return {
+    contents, name,
+    coverUrl: thumbnailUrl(detail?.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails),
+    ...(typeof next === 'string' && next ? { continuation: next } : {}),
+  };
+}
+
+const privateAlbumPageOf = (data, further) => privateTrackPageOf(data, further, true);
 
 // The rows of a playlist's page, in the page's order: the song of each and the id the page gives
 // the row itself (YouTube's "set video id"), '' where it gives none or one not written as these
@@ -194,4 +238,4 @@ function playlistCountOf(data) {
   return line === undefined ? undefined : countIn(line);
 }
 
-module.exports = { accountFromList, collectionFromRow, playlistCountOf, playlistOwnershipOf, playlistRowsOf, premiumFromMenu, readGrid, ROW_ID, signedInMarkOf };
+module.exports = { PRIVATE_ALBUM_ID, privateAlbumPageOf, privateTrackPageOf, accountFromList, collectionFromRow, playlistCountOf, playlistOwnershipOf, playlistRowsOf, premiumFromMenu, readGrid, ROW_ID, signedInMarkOf };

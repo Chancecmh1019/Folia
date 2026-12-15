@@ -51,6 +51,18 @@ async function readFirstUpdateMetadataVersion(urls, readText, timeoutMs) {
   }
 }
 
+// The independent distribution accepts discovery metadata only from its own GitHub release path.
+async function discoverIndependentUpdateVersion({ githubUrl, readText, timeoutMs = UPDATE_METADATA_TIMEOUT_MS }) {
+  const url = new URL(githubUrl);
+  const ownedAsset = /^\/Chancecmh1019\/Folia\/releases\/(?:latest\/download|download\/[A-Za-z0-9._-]+)\/[A-Za-z0-9._-]+\.yml$/;
+  if (url.origin !== 'https://github.com' || url.username || url.password || url.hash || url.search
+      || !ownedAsset.test(url.pathname)) {
+    throw new Error('Release discovery must use Chancecmh1019/Folia on GitHub.');
+  }
+  const { version } = await readFirstUpdateMetadataVersion([url.href], readText, timeoutMs);
+  return { version, via: 'github' };
+}
+
 // Finds the newest version: from GitHub, then from the mirrors when GitHub cannot be read. `githubError`
 // is a failure to read GitHub the caller already had, which skips straight to the mirrors. Resolves to
 // { version, via: 'github' | 'mirror' }; rejects with GitHub's error when no mirror answers either.
@@ -102,6 +114,7 @@ module.exports = {
   UPDATE_CHECK_MIRROR_PREFIXES,
   UPDATE_METADATA_TIMEOUT_MS,
   discoverUpdateVersion,
+  discoverIndependentUpdateVersion,
   getUpdateMetadataMirrorUrls,
   readFirstUpdateMetadataVersion,
   settleWithin,

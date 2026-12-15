@@ -112,3 +112,12 @@ describe('timelineSplitter', () => {
         ].join('\n'));
     });
 });
+
+it('groups whole-second originals with double-bracket translations without rewriting the source text', () => {
+    const raw = '[00:01]星光\n[[00:01]]星明かり\n[[00:05.25]]夜空\n[00:05.25]夜の空';
+    expect(splitCombinedTimeline(raw)).toEqual({
+        main: '[00:01]星光\n[[00:05.25]]夜空',
+        trans: '[[00:01]]星明かり\n[00:05.25]夜の空',
+        romanization: '',
+    });
+});

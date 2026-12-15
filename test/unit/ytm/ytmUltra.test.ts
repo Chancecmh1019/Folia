@@ -479,8 +479,9 @@ describe('YouTube Music desktop bridge at the level ultra', () => {
 
     it('leaves what a guest\'s route planned alone when the web sign-in is removed or another takes its place', async () => {
         // YouTube no longer takes the stored sign-in: the read of its Premium, begun with the
-        // track, is answered as to a guest twice, and the sign-in is removed.
-        const expired = setup({ web: 'non-member', menu: marked('0'), accounts: marked('0') });
+        // track, and its account probe both return HTTP 401, so the sign-in is removed.
+        const refused = () => { throw new Error('Request failed with status code 401'); };
+        const expired = setup({ web: 'non-member', menu: refused, accounts: refused });
         const issued = await expired.bridge.request('audio', { id: VIDEO, quality: 'high' });
         await settled();
         expect(expired.warn).toHaveBeenCalledWith('[Ytm] Google no longer accepts the stored web sign-in; it was removed');

@@ -1,6 +1,7 @@
 import { LyricData, Line, Word } from '../../types';
 import type { TimedLyricFormat } from './formatDetection';
 import { annotateLyricLines } from './renderHints';
+import { normalizeLrcLineHead } from './lrcTimestamp';
 import { buildTimedWords, estimateLrcLineEndTime } from './estimatedLineTiming';
 import type { LyricProcessingOptions } from './types';
 import { TTMLParser } from '@applemusic-like-lyrics/ttml';
@@ -316,7 +317,7 @@ const parseTimedTextEntries = (content: string): ParsedTimedEntriesResult => {
     const rawLines = content.replace(/^\uFEFF/, '').split(/\r?\n/);
 
     for (const rawLine of rawLines) {
-        const line = rawLine.trim();
+        const line = normalizeLrcLineHead(rawLine.trim());
         if (!line) {
             continue;
         }
@@ -378,7 +379,7 @@ export const parseLRC = (
     let lastStartTime = Number.NEGATIVE_INFINITY;
 
     for (const rawLine of lrcString.replace(/^\uFEFF/, '').split(/\r?\n/)) {
-        const entry = parseSimpleTimedTextEntry(rawLine);
+        const entry = parseSimpleTimedTextEntry(normalizeLrcLineHead(rawLine));
         if (!entry || entry.text.length === 0) {
             continue;
         }
@@ -821,7 +822,7 @@ export const parseEnhancedLRC = (
     let lastStartTime = Number.NEGATIVE_INFINITY;
 
     for (const rawLine of rawLines) {
-        const line = rawLine.trim();
+        const line = normalizeLrcLineHead(rawLine.trim());
         if (!line) {
             continue;
         }
@@ -901,6 +902,7 @@ export const parseEnhancedLRC = (
             startTime: draft.startTime,
             endTime: lineEndTime,
             fullText: draft.fullText,
+            ...(draft.words.length ? {} : { wordTimingEstimated: true }),
             translation: translations[index],
             romanization: romanizations[index]
         };
@@ -932,6 +934,7 @@ export const parseKRC = (
         startTime: number;
         endTime: number;
         fullText: string;
+        wordTimingEstimated?: boolean;
     }> = [];
 
     // Decode [language:...] tag from the KRC string itself if available
@@ -1007,7 +1010,8 @@ export const parseKRC = (
 
         // If no word tags but text is present, build timed words
         const trimmedRest = rest.trim();
-        if (words.length === 0 && trimmedRest.length > 0 && !trimmedRest.startsWith('[') && !trimmedRest.startsWith('<')) {
+        const wordTimingEstimated = words.length === 0;
+        if (wordTimingEstimated && trimmedRest.length > 0 && !trimmedRest.startsWith('[') && !trimmedRest.startsWith('<')) {
             words.push(...buildTimedWords(trimmedRest, lineStartTime, lineEndTime));
             fullText = trimmedRest;
         }
@@ -1021,7 +1025,8 @@ export const parseKRC = (
                 words,
                 startTime: lineStartTime,
                 endTime: lineEndTime,
-                fullText
+                fullText,
+                ...(wordTimingEstimated ? { wordTimingEstimated: true } : {})
             });
         }
     }
@@ -1045,7 +1050,7 @@ export const parseKRC = (
         };
     });
 
-    return { lines: finalizeParsedLyricLines(lines, options), isWordByWord: true };
+    return { lines: finalizeParsedLyricLines(lines, options), isWordByWord: sortedRawLines.some(line => line.wordTimingEstimated !== true) };
 };
 
 /**

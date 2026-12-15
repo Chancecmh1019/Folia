@@ -72,7 +72,7 @@ Folia 的在线平台（网易云、QQ 音乐、酷狗……）在 Folium 2 里�
 ## 3. client：注册音源
 
 ```js
-export function activate(folium) {
+export default function activate(folium) {
   const handle = folium.sources.register({
     id: 'main',
     displayName: folium.i18n.key('name.full'),

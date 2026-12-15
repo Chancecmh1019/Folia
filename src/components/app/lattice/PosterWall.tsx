@@ -278,10 +278,8 @@ export default function PosterWall({
         stopPan,
         containerRef,
         reducedMotion,
-        overscan: OVERSCAN,
-        bounds,
         cameraRef,
-        getWorldBounds,
+        pointerCull: { overscan: OVERSCAN, bounds, getWorldBounds },
         viewportRef,
     });
 

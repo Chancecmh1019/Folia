@@ -1,3 +1,4 @@
+import { automaticLyricSourcePreference } from '../utils/lyrics/sourcePriority';
 import type { LocalSong, LyricData, LyricProviderSource } from '../types';
 import { autoMatchBestLyric, type AutoMatchBestLyricResult, type AutoMatchOutcome } from '../utils/lyrics/autoMatchBestLyric';
 import type { LyricSourceFallbackPriority } from '../utils/lyrics/lyricSources';
@@ -104,15 +105,18 @@ const lyricMatchKey = (song: LocalSong) => `local:${song.id}`;
 // fallback (or left out) for lyrics but not for metadata must not be picked here by the metadata list. With a selected
 // identity and no "best lyric" only that identity's platform is asked (exactMatchOnly).
 const localSongLyricSearchAsk = (song: LocalSong, matchContext: LocalSongLyricMatchContext) => {
-    const bestLyric = useLyricSettingsStore.getState().autoUseBestLyric;
+    const lyricSettings = useLyricSettingsStore.getState();
+    const bestLyric = lyricSettings.autoUseBestLyric;
+    const qqOnly = bestLyric && lyricSettings.automaticLyricSourceMode === 'qq-only';
     const { metadataCandidate } = matchContext;
     const ready = participants('lyrics').ready as LyricProviderSource[];
+    if (qqOnly && !ready.includes('qq')) return null;
     const onlySource = !bestLyric && !metadataCandidate ? ready[0] : undefined;
     if (!bestLyric && !metadataCandidate && !onlySource) return null;
     const exactMatchOnly = Boolean(metadataCandidate && !bestLyric);
     const sources: readonly string[] = onlySource
         ? [onlySource]
-        : exactMatchOnly && metadataCandidate ? [metadataCandidate.source] : [...ready].sort();
+        : exactMatchOnly && metadataCandidate ? [metadataCandidate.source] : qqOnly ? ['qq'] : [...ready].sort();
     const ask: LocalLyricSearchAsk = { inputs: localLyricSearchInputs(matchContext, song), sources, bestLyric };
     return { ask, onlySource, exactMatchOnly };
 };
@@ -156,7 +160,7 @@ const prepareLocalSongLyricMatch = async (song: LocalSong): Promise<PreparedLoca
     // A selected metadata identity is authoritative: without "best lyric" only that song's own lyrics are taken.
     const options = {
         album: matchContext.album,
-        preferredSource: shouldUseBestLyric ? lyricSettings.preferredAlternativeLyricSource : undefined,
+        ...(shouldUseBestLyric ? automaticLyricSourcePreference(lyricSettings) : {}),
         metadataCandidate: matchContext.metadataCandidate,
         exactMatchOnly,
         songHasLyrics: hasOwnLyrics(song),
@@ -175,7 +179,7 @@ const prepareLocalSongLyricMatch = async (song: LocalSong): Promise<PreparedLoca
             const epoch = clearEpochOf(song.id);
             // The sources it asks are those taking part when it begins (autoMatchBestLyric reads them then), unless the
             // options keep it to one; a play may begin it a while after preparing (its prematch failed meanwhile).
-            const asked: LocalLyricSearchAsk = onlySource || exactMatchOnly
+            const asked: LocalLyricSearchAsk = onlySource || exactMatchOnly || ('automaticSourceMode' in options && options.automaticSourceMode === 'qq-only')
                 ? ask
                 : { ...ask, sources: [...participants('lyrics').ready].sort() };
             let outcome: AutoMatchOutcome = 'unreached';

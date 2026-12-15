@@ -20,6 +20,10 @@ jobs:
           node --test project/distribution.test.cjs project/desktop-profile.test.cjs
       - name: Verify release contract and documentation
         run: node --test project/release-contract.test.cjs
+      - name: Verify four-language documentation links and coverage reporting
+        run: |
+          node project/docs-tools/check.mjs
+          node --test project/docs-tools/report.test.mjs
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -36,9 +40,23 @@ jobs:
         run: node --test project/vercel-deployment.test.cjs
       - run: npm run typecheck
       - name: Check desktop update and build identification logic
-        run: npm run test:unit -- test/unit/electron/updateChannels.test.ts test/unit/electron/updateCheckMirrors.test.ts test/unit/buildIdentity.test.ts
+        run: npm run test:unit -- test/unit/electron/updateChannels.test.ts test/unit/electron/updateCheckMirrors.test.ts test/unit/buildIdentity.test.ts test/unit/newFeaturesRelease.test.ts test/unit/hooks/startupExperienceGate.test.ts
       - name: Verify lyric provider failure classification
         run: npm run test:unit -- test/unit/lyrics/qqLyricProvider.test.ts test/unit/onlineMusic/qqProvider.test.ts test/unit/services/lyricProxyRelays.test.ts
+      - name: Check YouTube Music session and metadata settings with fixtures
+        run: npm run test:unit -- test/unit/ytm/ytmWebSignIn.test.ts test/unit/ytm/ytmUltra.test.ts test/unit/ytm/ytmWebWrites.test.ts test/unit/ytm/ytmApiBridge.test.ts test/unit/ytm/ytmMetadataLanguage.test.ts test/unit/ytm/ytmPrivateUpload.test.ts test/unit/ytm/ytmProvider.test.ts test/unit/lyrics/autoMatchBestLyric.test.ts test/unit/onlinePlayback.test.ts test/unit/prefetchService.test.ts test/unit/services/localMusicLyricsMatch.test.ts test/unit/playback/navidromeLyricMatch.test.ts
+      - name: Verify Personal FM scene and queue ownership
+        run: npm run test:unit -- test/unit/library/app/libraryHomePort.test.ts test/unit/playback/personalFmLookahead.test.ts test/unit/playback/queueReplaceRaces.test.ts test/unit/stores/personalFmStations.test.ts test/unit/playback/currentSongRestoreRoutes.test.ts test/unit/electron/windowPlaybackHandoff.test.ts test/unit/electron/windowRebuildHandoff.test.ts --maxWorkers=2 --hookTimeout=20000
+      - name: Verify localized issue-template compatibility
+        run: npm run test:unit -- test/unit/triage
+      - name: Check the localized Docker quickstart commands
+        run: npm run test:unit -- test/unit/documentationDockerLocal.test.ts
+      - name: Verify the documented external web source configuration
+        run: npm run test:unit -- test/unit/onlineMusic/documentationWebSources.test.ts test/unit/onlineMusic/externalWebSources.test.ts test/unit/services/lyricFallbackRelay.test.ts test/unit/dedicatus/contracts/lyricFallbackPlatforms.test.ts
+      - name: Verify the documented local lyrics API contract
+        run: npm run test:unit -- test/unit/electron/lyricApi.test.ts
+      - name: Verify published backup examples against production parsers
+        run: npm run test:unit -- test/unit/documentationBackupExamples.test.ts
       - name: Build the web application
         run: npm run build
         env:
@@ -55,3 +73,9 @@ jobs:
             sleep 1
           done
           node project/browser-smoke.mjs
+      - name: Verify current-version release notes in Chromium
+        run: |
+          npm exec -- playwright test --project components --workers 1 test/component/settingsHelpActions.spec.ts -g '版本更新按钮|按 Esc 关闭'
+          npm exec -- playwright test --project e2e --workers 1 test/ui/startupOnboarding.spec.ts -g 'startup displays notes|a fresh install is asked'
+        env:
+          FOLIA_COMMIT_NAME_LOOKUP: 'off'

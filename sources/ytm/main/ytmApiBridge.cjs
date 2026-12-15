@@ -17,9 +17,10 @@ const songVersion = require('./songVersion.cjs');
 
 const YTM_OPERATIONS = Object.freeze([
   'login_status', 'logout',
+  'set_metadata_language',
   'web_login_start', 'web_login_check', 'web_login_open', 'web_login_cancel',
-  'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'audio',
-  'explore', 'mix', 'playlist_edit', 'list_save', 'list_saved', 'song_like', 'song_versions', 'played_as',
+  'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'song_detail_ja', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'user_upload_tracks', 'verify_upload_owner', 'audio',
+  'explore', 'mix', 'verify_account_mix', 'playlist_edit', 'list_save', 'list_saved', 'song_like', 'song_versions', 'played_as',
 ]);
 
 const REVOKE_URL = 'https://www.youtube.com/o/oauth2/revoke';
@@ -32,9 +33,13 @@ const MOBILE_BROWSE_URL = 'https://music.youtube.com/youtubei/v1/browse?prettyPr
 const WATCH_URL = 'https://music.youtube.com/youtubei/v1/next?prettyPrint=false';
 const MOBILE_CLIENT = Object.freeze({ clientName: 'ANDROID_MUSIC', clientVersion: '7.21.50' });
 // The app's languages as YouTube names them (`in` is the app's key for Indonesian).
+const METADATA_LANGUAGE_KEY = 'ytm-metadata-language';
 const PAGE_LANGUAGES = Object.freeze({ 'zh-CN': 'zh-CN', en: 'en', in: 'id' });
 const PLAYLISTS_TAB = 'FEmusic_liked_playlists';
 const ALBUMS_TAB = 'FEmusic_liked_albums';
+const PRIVATE_RELEASES_TAB = 'FEmusic_library_privately_owned_releases';
+const PRIVATE_TRACKS_TAB = 'FEmusic_library_privately_owned_tracks';
+const MAX_PRIVATE_TRACK_PAGE_TOKENS = 128;
 // One request changes a playlist by this many songs at most.
 const MAX_EDITED_SONGS = 100;
 // The lists every account has and none has made: its liked music, its liked videos and its
@@ -238,19 +243,25 @@ function createYtmApiBridge({
   };
 
   // Songs, artists and albums are named as YouTube's pages name them, and the two sessions that
-  // read those pages ask for them in the app's language: a song is named the same in a search and
+  // read those pages default to the app's language: a song is named the same in a search and
   // in a playlist, and in the language of the rest of the interface. Each language renames some
   // artists. English romanises Chinese names ("Eason Chan"). zh-CN keeps those, in Simplified
   // characters where YouTube has them so, and gives a few Western acts a Chinese name: 1 of 20
   // tried ("绿洲合唱团" for Oasis), against 4 of 20 in zh-TW, which the app does not have. The
   // lyric sources list an artist under one name; `song_detail_en` and `song_detail_zh` give a
   // lookup the other.
-  const pageLanguage = () => PAGE_LANGUAGES[language()];
+  const metadataLanguage = () => store.get(METADATA_LANGUAGE_KEY) === 'ja' ? 'ja' : 'auto';
+  const pageLanguage = () => metadataLanguage() === 'ja' ? 'ja' : PAGE_LANGUAGES[language()];
 
-  const guestSession = lazySession('guest', async lang => {
+  const guestSession = lazySession('guest', async locale => {
     const { Innertube } = await library();
-    return Innertube.create({ lang, retrieve_player: false, fetch });
-  }, pageLanguage);
+    const japaneseCatalog = locale === 'ja-JP';
+    return Innertube.create({
+      lang: japaneseCatalog ? 'ja' : locale,
+      ...(japaneseCatalog ? { location: 'JP' } : {}),
+      retrieve_player: false, fetch,
+    });
+  }, () => metadataLanguage() === 'ja' ? 'ja-JP' : pageLanguage());
 
   const playerSession = lazySession('player', async () => {
     const { Innertube } = await library();
@@ -332,10 +343,23 @@ function createYtmApiBridge({
     return data;
   };
 
-  // Runs a request as the account of the web sign-in. YouTube has two ways to say that it no
-  // longer takes the sign-in: status 401, and an answer given as to a guest. One such answer is
-  // not proof that the sign-in is gone for good, so the account is asked for once more before
-  // the stored sign-in is removed.
+  // A successful guest-shaped response, even from the account endpoint, says how this
+  // request was served, not that the saved sign-in was revoked. An independent HTTP 401
+  // from the account endpoint must corroborate an explicit 401 before erasing the session.
+  // Share an in-flight account check for the exact stored session. Never retry the original
+  // operation (it may have been a write), or treat guest data as personal data.
+  const pendingAccountChecks = new WeakMap();
+  const confirmAccountRefusal = (stored, web) => {
+    const existing = pendingAccountChecks.get(stored);
+    if (existing) return existing;
+    const check = askWeb(web, '/account/accounts_list')
+      .then(() => false, isUnauthorized)
+      .finally(() => pendingAccountChecks.delete(stored));
+    pendingAccountChecks.set(stored, check);
+    return check;
+  };
+
+  // Runs a request as the account of the web sign-in.
   // The listener may sign out or sign in anew while the request is under way, and what the
   // request then learns is not about the stored sign-in. Nor is it handed on: once the stored
   // sign-in is another, or none, the account is not asked for again here, and an answer that
@@ -353,10 +377,10 @@ function createYtmApiBridge({
     } catch (error) {
       if (!isSignedOut(error)) throw error;
       if (webRepo.get() !== stored) throw overtaken();
-      const refusedAgain = await askWeb(web, '/account/accounts_list').then(() => false, isSignedOut);
+      const accountRefused = await confirmAccountRefusal(stored, web);
       if (webRepo.get() !== stored) throw overtaken();
-      if (!refusedAgain) {
-        warn('[Ytm] A request was not answered as the account, the account itself still is; the web sign-in is kept');
+      if (!isUnauthorized(error) || !accountRefused) {
+        warn('[Ytm] A request was not answered as the account; session rejection was not confirmed and the sign-in was kept');
         throw ytmError('unavailable', 'YouTube Music did not answer as the account');
       }
       forgetWeb();
@@ -619,12 +643,13 @@ function createYtmApiBridge({
 
   // A tab of the account's library as YouTube Music's web client has it, one page of its grid
   // a call.
-  const webLibraryPage = (tabId, type) => async params => {
+  const webLibraryPage = (tabId, type, privateAlbums = false) => async params => {
     if (params.continuation !== undefined && !boundedText(params.continuation, 8192)) throw ytmError('invalid-response', 'Invalid page token');
     return withWeb(async web => {
       const session = webRepo.get();
       const page = webPages.readGrid(await browseWeb(web, params.continuation ? { continuation: params.continuation } : { browseId: tabId }));
-      const items = page.rows.map(row => webPages.collectionFromRow(row)).filter(item => item?.type === type);
+      const items = page.rows.map(row => webPages.collectionFromRow(row, privateAlbums))
+        .filter(item => item?.type === type && (!privateAlbums || item.privateUpload === true));
       const unknown = type === 'playlist'
         ? items.filter(item => !item.isOwned && item.id.startsWith('PL') && entityId(item.id))
         : [];
@@ -681,7 +706,7 @@ function createYtmApiBridge({
   // songs are matched song by song, in the page's order: a song is given what the page says of
   // the next row of that song, which may be no id. `trackCount` is the count the first page's
   // header names, where it names one.
-  const playlistPageOf = (page, further, YTNodes, rowIds = [], trackCount) => {
+  const playlistPageOf = (page, further, YTNodes, rowIds = [], trackCount, allowPrivateUploads = false) => {
     const left = [...rowIds];
     const withRow = song => {
       const at = left.findIndex(row => row.videoId === song.id);
@@ -699,7 +724,7 @@ function createYtmApiBridge({
     if (!further && !shelf && trackCount > 0) throw ytmError('invalid-response', 'YouTube Music playlist page has no rows');
     const next = rows.find(row => row?.type === 'ContinuationItem')?.endpoint?.payload?.token ?? shelf?.continuation;
     return {
-      items: rows.map(row => catalog.songFromListItem(row)).filter(Boolean).map(withRow),
+      items: rows.map(row => catalog.songFromListItem(row, { allowPrivateUploads })).filter(Boolean).map(withRow),
       ...(typeof next === 'string' && next ? { continuation: next } : {}),
     };
   };
@@ -885,6 +910,27 @@ function createYtmApiBridge({
     },
   });
   // The explore page as the account of the web sign-in (webExplore.cjs).
+  const uploadTrackTokens = new WeakMap();
+  const requireUploadOwner = owner => {
+    const stored = webRepo.get();
+    if (!stored) throw ytmError('auth-required', 'Sign in to YouTube Music');
+    if (typeof owner !== 'string' || owner !== stored.user.id) {
+      throw ytmError('not-public', 'This YouTube Music uploads collection belongs to another account');
+    }
+    return stored;
+  };
+  // Opaque, process-local provenance for Mix cards shown by the account feed.
+  // It is neither a credential nor a claim that a specific shelf is personalized.
+  const accountMixFeeds = new WeakMap();
+  const requireAccountMix = (id, scope) => {
+    const stored = webRepo.get();
+    if (!stored) throw ytmError('auth-required', 'Sign in to YouTube Music');
+    const feed = accountMixFeeds.get(stored);
+    if (!feed || scope !== feed.scope || !feed.ids.has(id)) {
+      throw ytmError('unavailable', 'Reopen the Mix from the current YouTube Music feed');
+    }
+    return stored;
+  };
   const webExplore = createWebExplore({ browse: body => withWeb(web => browseWeb(web, body)), log, warn });
 
   // An earlier version had a second sign-in: a code typed at Google's device page, answered with
@@ -959,6 +1005,16 @@ function createYtmApiBridge({
       return true;
     },
 
+    set_metadata_language({ language: preference }) {
+      if (preference !== 'auto' && preference !== 'ja') {
+        throw ytmError('invalid-response', 'Unsupported YouTube Music metadata language');
+      }
+      // A non-secret provider setting. Both audio clients retain their normal
+      // session/region behavior, and account cookies remain in their own store.
+      store.set(METADATA_LANGUAGE_KEY, preference);
+      return preference;
+    },
+
     async search_songs(params) {
       const shelf = await searchShelfOf(params, 'song');
       const items = await asShown((shelf?.contents ?? []).map(item => catalog.songFromListItem(item)).filter(Boolean));
@@ -982,9 +1038,10 @@ function createYtmApiBridge({
       return songOfWatchPage(await guest.actions.execute('/next', { videoId: id, client: 'YTMUSIC', parse: true }), id, YTNodes);
     },
 
-    // The same page in English and in Chinese, whatever the app's language is.
+    // The same recording by ID in another language; these reads carry no account.
     song_detail_en: params => songInLanguage(params, 'en'),
     song_detail_zh: params => songInLanguage(params, 'zh-CN'),
+    song_detail_ja: params => songInLanguage(params, 'ja'),
 
     // Line-timed lyrics as LRC text, or null when the track has none.
     async lyrics(params) {
@@ -1006,6 +1063,31 @@ function createYtmApiBridge({
 
     async album(params) {
       const id = entityId(params.id);
+      if (id && webPages.PRIVATE_ALBUM_ID.test(id)) {
+        if (params.continuation !== undefined && !boundedText(params.continuation, 8192)) {
+          throw ytmError('invalid-response', 'Invalid private album page token');
+        }
+        return withWeb(async web => {
+          const { Parser, YTNodes } = await library();
+          const data = await browseWeb(web, params.continuation ? { continuation: params.continuation } : { browseId: id });
+          const page = webPages.privateAlbumPageOf(data, Boolean(params.continuation));
+          if (!page) throw ytmError('invalid-response', 'YouTube Music private album page could not be read');
+          const items = page.contents.map(raw => {
+            const row = Parser.parseItem(raw, YTNodes.MusicResponsiveListItem);
+            return catalog.songFromPrivateAlbumRow(raw.musicResponsiveListItemRenderer, row, {
+              allowPrivateUploads: true, albumName: page.name, coverUrl: page.coverUrl,
+            });
+          }).filter(Boolean);
+          if (items.length === 0 && page.contents.length > 0 && !page.continuation) {
+            throw ytmError('invalid-response', 'YouTube Music private album tracks could not be read');
+          }
+          return {
+            ...(params.continuation ? {} : { collection: { id, name: page.name, type: 'album', coverUrl: page.coverUrl, privateUpload: true, isOwned: true } }),
+            items,
+            ...(page.continuation ? { continuation: page.continuation } : {}),
+          };
+        });
+      }
       if (!id?.startsWith('MPRE')) throw ytmError('invalid-response', 'Invalid album id');
       const guest = await guestSession.get();
       const album = catalog.albumFromPage(await guest.music.getAlbum(id), id);
@@ -1045,7 +1127,7 @@ function createYtmApiBridge({
         const data = await browseWeb(web, params.continuation ? { continuation: params.continuation } : { browseId: `VL${id}` });
         // The first page has the list's header, and with it the song count, where it names one.
         const trackCount = params.continuation ? undefined : webPages.playlistCountOf(data);
-        const page = playlistPageOf(Parser.parseResponse(data), Boolean(params.continuation), YTNodes, webPages.playlistRowsOf(data), trackCount);
+        const page = playlistPageOf(Parser.parseResponse(data), Boolean(params.continuation), YTNodes, webPages.playlistRowsOf(data), trackCount, true);
         const read = { ...page, items: await asShown(page.items) };
         // Of a list's first page only: a long list is read in many.
         if (params.continuation) return read;
@@ -1073,6 +1155,42 @@ function createYtmApiBridge({
 
     user_playlists: webLibraryPage(PLAYLISTS_TAB, 'playlist'),
     user_albums: webLibraryPage(ALBUMS_TAB, 'album'),
+    user_upload_albums: webLibraryPage(PRIVATE_RELEASES_TAB, 'album', true),
+
+    verify_upload_owner({ owner }) {
+      requireUploadOwner(owner);
+      return true;
+    },
+
+    async user_upload_tracks({ owner, continuation }) {
+      const stored = requireUploadOwner(owner);
+      if (continuation !== undefined && !boundedText(continuation, 8192)) {
+        throw ytmError('invalid-response', 'Invalid private upload page token');
+      }
+      if (continuation && !uploadTrackTokens.get(stored)?.has(continuation)) {
+        throw ytmError('unavailable', 'Reload the current account’s upload collection');
+      }
+      return withWeb(async web => {
+        const { Parser, YTNodes } = await library();
+        const data = await browseWeb(web, continuation ? { continuation } : { browseId: PRIVATE_TRACKS_TAB });
+        const page = webPages.privateTrackPageOf(data, Boolean(continuation));
+        if (!page) throw ytmError('invalid-response', 'YouTube Music upload tracks page could not be read');
+        const items = page.contents.map(raw => {
+          const row = Parser.parseItem(raw, YTNodes.MusicResponsiveListItem);
+          return catalog.songFromPrivateAlbumRow(raw.musicResponsiveListItemRenderer, row, { allowPrivateUploads: true });
+        }).filter(Boolean);
+        if (items.length === 0 && page.contents.length > 0 && !page.continuation) {
+          throw ytmError('invalid-response', 'YouTube Music upload tracks could not be read');
+        }
+        if (page.continuation) {
+          const tokens = uploadTrackTokens.get(stored) ?? new Set();
+          tokens.add(page.continuation);
+          if (tokens.size > MAX_PRIVATE_TRACK_PAGE_TOKENS) tokens.delete(tokens.values().next().value);
+          uploadTrackTokens.set(stored, tokens);
+        }
+        return { items, ...(page.continuation ? { continuation: page.continuation } : {}) };
+      });
+    },
 
     // The shelves YouTube picks for the account, one page of shelves a call: YouTube Music's own
     // home feed and the pages after it (webExplore.cjs). `continuation` is what the answer
@@ -1082,15 +1200,24 @@ function createYtmApiBridge({
       if (params.continuation !== undefined && !boundedText(params.continuation, 8192)) {
         throw ytmError('invalid-response', 'Invalid page token');
       }
+      const stored = webRepo.get();
       const read = await webExplore.page(params.continuation);
       const rows = await pairedRows(read.sections.flatMap(section => section.items.filter(item => item.kind === 'song').map(item => item.song)));
+      if (!stored || stored !== webRepo.get()) throw ytmError('unavailable', 'YouTube Music sign-in changed during the request');
+      const feed = accountMixFeeds.get(stored) ?? { scope: crypto.randomUUID(), ids: new Set() };
+      accountMixFeeds.set(stored, feed);
       // A shelf is a list of its own (oneRowEach): the same song on two shelves stays on both.
       const sections = read.sections.map(section => {
         const isFirst = oneRowEach();
         return {
           ...section,
           items: section.items.flatMap(item => {
-            if (item.kind !== 'song') return [item];
+            if (item.kind !== 'song') {
+              if (!item.collection.mix) return [item];
+              feed.ids.add(item.collection.id);
+              if (feed.ids.size > 256) feed.ids.delete(feed.ids.values().next().value);
+              return [{ ...item, collection: { ...item.collection, accountMixScope: feed.scope } }];
+            }
             const row = rows.shift();
             if (!isFirst(row)) return [];
             // A song shown for a video has a square picture of its own, not the video's wide one.
@@ -1101,19 +1228,30 @@ function createYtmApiBridge({
       return { ...read, sections };
     },
 
-    // A mix has no page: it is the queue YouTube makes up for a list id, here as a guest of
-    // YouTube Music, whose queue names artist and album by id. `videoId` is the mix's first song
-    // where its card names one.
+    verify_account_mix({ id, accountMixScope }) {
+      requireAccountMix(id, accountMixScope);
+      return true;
+    },
+
+    // Mix cards from the signed-in feed keep that account's route. Seeded radio still uses
+    // the guest route. A signed-in error must never silently substitute a guest queue.
     async mix(params) {
       const id = entityId(params.id);
       if (!id) throw ytmError('invalid-response', 'Invalid mix id');
       if (params.videoId !== undefined && !(typeof params.videoId === 'string' && tiles.VIDEO_ID.test(params.videoId))) {
         throw ytmError('invalid-response', 'Invalid track id');
       }
-      const [guest, { YTNodes }] = await Promise.all([guestSession.get(), library()]);
-      const page = await guest.actions.execute('/next', {
-        playlistId: id, ...(params.videoId ? { videoId: params.videoId } : {}), client: 'YTMUSIC', parse: true,
-      });
+      const stored = params.accountMixScope !== undefined ? requireAccountMix(id, params.accountMixScope) : null;
+      const { Parser, YTNodes } = await library();
+      const body = { playlistId: id, ...(params.videoId ? { videoId: params.videoId } : {}) };
+      const page = stored
+        ? await withWeb(async web => {
+          if (webRepo.get() !== stored) throw ytmError('unavailable', 'YouTube Music sign-in changed during the request');
+          const data = await askWeb(web, '/next', body);
+          if (webPages.signedInMarkOf(data) !== '1') throw ytmError('unavailable', 'YouTube Music did not confirm the Mix account');
+          return Parser.parseResponse(data);
+        })
+        : await (await guestSession.get()).actions.execute('/next', { ...body, client: 'YTMUSIC', parse: true });
       const entries = page.contents_memo?.getType(YTNodes.PlaylistPanelVideo) ?? [];
       const rows = await pairedRows(entries.map(entry => catalog.songFromQueueItem(entry)).filter(Boolean));
       // The track the mix was asked with stays that track, as one asked for by its id does
@@ -1123,6 +1261,7 @@ function createYtmApiBridge({
       const seedSong = rows.find(isSeed)?.song.id;
       const items = rows.map(row => (isSeed(row) ? { song: row.video } : row))
         .filter(row => row.song.id !== seedSong).filter(oneRowEach()).map(row => row.song);
+      if (stored && webRepo.get() !== stored) throw ytmError('unavailable', 'YouTube Music sign-in changed during the request');
       log(`[Ytm] Mix ${id}: ${items.length} song(s)`);
       return { items };
     },

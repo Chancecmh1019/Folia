@@ -1,7 +1,7 @@
 import type { FoliumSourceCatalog, FoliumSourceCollection, FoliumSourceSong } from '@folia/folium';
 import { createYtmPager, normalizeYtmCollection, normalizeYtmSong, ytmMixOf, ytmSlicePage } from './ytmNormalize';
 import { requestYtm, ytmError } from './ytmTransport';
-import type { YtmWireAlbum, YtmWireArtistPage, YtmWirePage, YtmWireSong } from './ytmTransport';
+import type { YtmWireAlbum, YtmWireArtistPage, YtmWirePage, YtmWireSong, YtmWireUploadAlbumPage } from './ytmTransport';
 
 // sources/ytm/client/ytmCatalog.ts
 // Albums, artists, playlists and mixes (`catalog@1`), and the album and playlist ids a save goes by.
@@ -33,8 +33,10 @@ const songDetails = createPageCache(id => requestYtm<YtmWireSong | null>('song_d
 // YouTube makes a mix up anew for every request; one answer is kept so that the pages of a mix
 // are pages of the same list. Only a read from the top may replace an answer that has aged.
 const mixPages = createPageCache(key => {
-    const [id, videoId] = key.split(' ');
-    return requestYtm<YtmWirePage<YtmWireSong>>('mix', videoId ? { id, videoId } : { id });
+    const { id, videoId, accountMixScope } = JSON.parse(key) as { id: string; videoId?: string; accountMixScope?: string };
+    return requestYtm<YtmWirePage<YtmWireSong>>('mix', {
+        id, ...(videoId ? { videoId } : {}), ...(accountMixScope === undefined ? {} : { accountMixScope }),
+    });
 });
 const trackPager = createYtmPager<FoliumSourceSong>();
 
@@ -57,7 +59,7 @@ const PUBLIC_PAGE = 'public ';
 // read: for the account's own playlist, usually private, which has to show a change the account
 // just made (how soon the guest read shows one was not measured). The liked list is never public.
 export const ytmPlaylistTracks = (id: string, limit: number, offset: number, asAccount = false) => trackPager.page(
-    `playlist:${id}`, offset, limit,
+    `playlist:${asAccount ? 'account:' : ''}${id}`, offset, limit,
     async continuation => {
         if (continuation === undefined ? !asAccount && id !== 'LM' : continuation.startsWith(PUBLIC_PAGE)) {
             // The first page falls back to the account's read; a further page has no such read to fall back to.
@@ -77,6 +79,7 @@ export const ytmPlaylistTracks = (id: string, limit: number, offset: number, asA
 );
 
 const isCatalogAlbum = (id: string) => id.startsWith('MPRE');
+const isPrivateUploadAlbum = (id: string) => /^FEmusic_library_privately_owned_release_detailb_po_[\w-]{1,80}$/.test(id);
 const needsCatalogRefs = (song: FoliumSourceSong) => !song.album?.id || song.artists.some(artist => !artist.id);
 
 // A playlist the account is offered to save to its library: one with a page of its own (a mix
@@ -95,6 +98,7 @@ export const isSavableYtmPlaylist = (collection: FoliumSourceCollection): boolea
 // side reads the save button off that page, because the page of the album's list has none
 // (2026-10-09).
 export const ytmAlbumSaveParams = async (id: string): Promise<{ id: string; albumId?: string }> => {
+    if (isPrivateUploadAlbum(id)) throw ytmError('unsupported', 'An uploaded album is already in the personal library');
     if (!isCatalogAlbum(id)) return { id };
     const listId = (await albumPages.get(id)).collection.playlistId;
     if (!listId) throw ytmError('invalid-response', 'YouTube Music album page names no list');
@@ -107,7 +111,7 @@ export const ytmCatalog: FoliumSourceCatalog = {
     // Rows from playlists carry display names only; the public watch page of the same video names
     // the artist and album by id and has the square cover.
     async resolveSongCatalogRefs(song) {
-        if (!needsCatalogRefs(song)) return song;
+        if (song.kind === 'private-upload' || !needsCatalogRefs(song)) return song;
         const detail = await songDetails.get(song.id).catch(() => null);
         if (!detail) return song;
         const resolved = normalizeYtmSong(detail);
@@ -125,26 +129,57 @@ export const ytmCatalog: FoliumSourceCatalog = {
             durationMs: song.durationMs || resolved.durationMs,
         };
     },
+    async getCloudTracks(limit, offset, collection) {
+        const owner = collection?.data?.uploadOwner;
+        if (typeof owner !== 'string' || collection?.id !== `ytm-uploads:${owner}`) {
+            throw ytmError('not-public', 'Open the current YouTube Music account’s uploads collection');
+        }
+        // A pager may answer from memory. Check the active owner after the
+        // read as well, so a saved card cannot expose a previous account page.
+        await requestYtm('verify_upload_owner', { owner });
+        const page = await trackPager.page(`uploads:${owner}`, offset, limit, async continuation => {
+            const wire = await requestYtm<YtmWirePage<YtmWireSong>>('user_upload_tracks', {
+                owner, ...(continuation ? { continuation } : {}),
+            });
+            return { items: wire.items.map(normalizeYtmSong), continuation: wire.continuation };
+        });
+        await requestYtm('verify_upload_owner', { owner });
+        return page;
+    },
     // A mix (a card of the explore page) has no playlist page; it is read as a queue.
     async getPlaylistTracks(id, limit, offset, collection) {
         const mix = ytmMixOf(collection);
         if (!mix) return ytmPlaylistTracks(id, limit, offset, collection?.isOwned === true);
-        const queue = await mixPages.get(mix.videoId ? `${id} ${mix.videoId}` : id, offset > 0);
+        const scope = mix.accountMixScope;
+        const verify = () => requestYtm('verify_account_mix', { id, accountMixScope: scope });
+        if (scope !== undefined) await verify();
+        const queue = await mixPages.get(JSON.stringify({ id, ...mix }), offset > 0);
+        if (scope !== undefined) await verify();
         return ytmSlicePage(queue.items.map(normalizeYtmSong), offset, limit);
     },
     // The library card already holds everything a playlist page would add.
     getPlaylistDetail: async (_id, collection) => collection ?? null,
     async getAlbumTracks(id, limit = 50, offset = 0) {
+        if (isPrivateUploadAlbum(id)) return trackPager.page(`private-album:${id}`, offset, limit, async continuation => {
+            const page = await requestYtm<YtmWireUploadAlbumPage>('album', { id, ...(continuation ? { continuation } : {}) });
+            return { items: page.items.map(normalizeYtmSong), continuation: page.continuation };
+        });
         if (!isCatalogAlbum(id)) return ytmPlaylistTracks(id, limit, offset);
         const album = await albumPages.get(id);
         return ytmSlicePage(album.items.map(normalizeYtmSong), offset, limit);
     },
     async getAlbumDetail(id, collection) {
+        if (isPrivateUploadAlbum(id)) {
+            // Do not reuse a public catalog cache for private metadata.
+            const page = await requestYtm<YtmWireUploadAlbumPage>('album', { id });
+            return page.collection ? normalizeYtmCollection(page.collection, 'album') : null;
+        }
         if (!isCatalogAlbum(id)) return collection ?? null;
         const album = await albumPages.get(id);
         return normalizeYtmCollection(album.collection, 'album');
     },
     async getSubscriptionStatus(type, id, collection) {
+        if (type === 'album' && isPrivateUploadAlbum(id)) return false;
         if (type !== 'album' && !(collection && isSavableYtmPlaylist(collection))) return false;
         const state = await requestYtm<{ saved: boolean }>('list_saved', type === 'album' ? await ytmAlbumSaveParams(id) : { id });
         return state.saved === true;

@@ -1006,17 +1006,51 @@ describe('YouTube Music desktop bridge with a web sign-in', () => {
             expect(endpoints).toEqual(['/browse', '/account/accounts_list']);
             expect(store.get(WEB_SESSION_KEY)).toBeDefined();
             expect((await bridge.request('login_status')).data).toEqual(account);
-            expect(warn).toHaveBeenCalledWith('[Ytm] A request was not answered as the account, the account itself still is; the web sign-in is kept');
+            expect(warn).toHaveBeenCalledWith('[Ytm] A request was not answered as the account; session rejection was not confirmed and the sign-in was kept');
             expect(warn).not.toHaveBeenCalledWith(REMOVED);
             answers.push(gridPage(playlistsTab));
             expect((await bridge.request('user_playlists')).data.items).toHaveLength(3);
         });
 
         it.each([
-            ['two answers given as to a guest', [marked('0'), marked('0')]],
-            ['status 401 twice', [refused, refused]],
-            ['a guest\'s answer and then status 401', [marked('0'), refused]],
-        ])('removes the sign-in after %s', async (_name, answers) => {
+            ['a guest reply twice', marked('0'), marked('0')],
+            ['a guest reply then 401', marked('0'), refused],
+            ['401 then a guest reply', refused, marked('0')],
+            ['an explicitly refused request with an unmarked account response', refused, {}],
+            ['an explicitly refused request with a transient probe error', refused, new Error('fetch failed')],
+        ])('keeps the stored sign-in after %s and can recover on the next successful request', async (_name, initial, probe) => {
+            const { bridge, store, answers, warn } = answering(initial, probe);
+            const sealed = store.get(WEB_SESSION_KEY);
+            expect(await bridge.request('user_playlists')).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+            expect(store.get(WEB_SESSION_KEY)).toBe(sealed);
+            expect((await bridge.request('login_status')).data).toEqual(account);
+            expect(warn).not.toHaveBeenCalledWith(REMOVED);
+            const restarted = createYtmWebSessionRepository({ store, safeStorage: cipher(), log: vi.fn() });
+            expect(restarted.get()?.user.id).toBe(account.id);
+            answers.push(gridPage(playlistsTab));
+            expect((await bridge.request('user_playlists')).data.items).toHaveLength(3);
+        });
+
+        it('shares one in-flight account check for concurrent guest replies', async () => {
+            let finish!: () => void;
+            const pending = new Promise<void>(resolve => { finish = resolve; });
+            const probe = vi.fn(async () => { await pending; return { data: marked('0') }; });
+            const { bridge, store } = setup({ web: true, answer: (_kind, endpoint) =>
+                endpoint === '/account/accounts_list' ? probe() : { data: marked('0') } });
+            const a = bridge.request('user_playlists');
+            const b = bridge.request('user_playlists');
+            await settled();
+            finish();
+            expect(await Promise.all([a, b])).toEqual([
+                { ok: false, error: { code: 'unavailable', message: 'YouTube Music did not answer as the account' } },
+                { ok: false, error: { code: 'unavailable', message: 'YouTube Music did not answer as the account' } },
+            ]);
+            expect(probe).toHaveBeenCalledOnce();
+            expect(store.get(WEB_SESSION_KEY)).toBeDefined();
+        });
+
+        it('removes the sign-in after explicit 401 on both request and account check', async () => {
+            const answers = [refused, refused];
             const { bridge, store, warn, endpoints, yt } = answering(...answers);
             expect(await bridge.request('playlist', { id: 'LM' })).toEqual({ ok: false, error: { code: 'auth-required', message: 'YouTube Music sign-in is no longer valid' } });
             expect(endpoints).toEqual(['/browse', '/account/accounts_list']);
@@ -1037,6 +1071,39 @@ describe('YouTube Music desktop bridge with a web sign-in', () => {
             expect(await other.bridge.request('user_playlists')).toMatchObject({ ok: false, error: { code: 'network' } });
             expect(other.endpoints).toEqual(['/browse']);
             expect(other.store.get(WEB_SESSION_KEY)).toBeDefined();
+        });
+
+        it('does not clear a replacement account when an older 401 account check completes', async () => {
+            let rejectOld!: (reason: unknown) => void;
+            const probe = new Promise<never>((_resolve, reject) => { rejectOld = reject; });
+            let accountChecks = 0;
+            const replacement = marked('1', accountsList([
+                accountItem('Replacement fixture', { isSelected: true, hasChannel: true,
+                    serviceEndpoint: { selectActiveIdentityEndpoint: {
+                        supportedTokens: [{ accountStateToken: { obfuscatedGaiaId: 'replacement-test-id' } }],
+                    } },
+                }),
+            ]));
+            const { bridge, browser, store, warn } = setup({ web: true, answer: (_kind, endpoint) => {
+                if (endpoint === '/browse') throw refused;
+                if (endpoint === '/account/accounts_list') return ++accountChecks === 1 ? probe : { data: replacement };
+                return { data: marked('1') };
+            } });
+            const oldRequest = bridge.request('user_playlists');
+            await settled();
+            expect(accountChecks).toBe(1);
+            await bridge.request('web_login_start');
+            browser.cookies = cookies;
+            browser.windows[0].end('closed');
+            await settled();
+            expect((await bridge.request('web_login_check')).data).toMatchObject({ state: 'confirmed',
+                account: { nickname: 'Replacement fixture' } });
+            const sealedReplacement = store.get(WEB_SESSION_KEY);
+            rejectOld(refused);
+            expect(await oldRequest).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+            expect(store.get(WEB_SESSION_KEY)).toBe(sealedReplacement);
+            expect((await bridge.request('login_status')).data).toMatchObject({ nickname: 'Replacement fixture' });
+            expect(warn).not.toHaveBeenCalledWith(REMOVED);
         });
 
         it('removes nothing when the listener signed out while the request was under way', async () => {

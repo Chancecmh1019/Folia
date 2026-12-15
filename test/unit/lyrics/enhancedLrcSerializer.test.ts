@@ -101,6 +101,32 @@ describe('enhancedLrcSerializer', () => {
         expect(text).not.toContain('<');
     });
 
+    it('preserves which lines supplied word timestamps in a mixed enhanced LRC file', () => {
+        const lyrics = reimport([
+            '[00:01.00]<00:01.000>月<00:01.500>光<00:02.000>',
+            '[00:04.00]다시 만나요',
+            '[00:07.00]<00:07.000>See <00:07.500>you<00:08.500>',
+        ].join('\n'));
+        expect(lyrics.isWordByWord).toBe(true);
+        const text = serializeEnhancedLrc(lyrics);
+        expect(text).toContain('[00:04.00]다시 만나요\n');
+        expect(text).toContain('<00:01.500>光<00:02.000>');
+        expect(text).toContain('<00:07.500>you<00:08.500>');
+        expect(serializeEnhancedLrc(reimport(text))).toBe(text);
+    });
+
+    it('does not claim word timing for plain KRC or plain lines in mixed KRC', () => {
+        const plainLine = '[4000,1800]그대는 봄';
+        const estimatedOnly = parseKRC(plainLine);
+        expect(estimatedOnly.isWordByWord).toBe(false);
+        const mixed = parseKRC(['[1000,1000]<0,400,0>這<400,600,0>裡', plainLine].join('\n'));
+        expect(mixed.isWordByWord).toBe(true);
+        const text = serializeEnhancedLrc(mixed);
+        expect(text).toContain('[00:04.00]그대는 봄\n');
+        expect(text).toContain('<00:01.400>裡<00:02.000>');
+        expect(serializeEnhancedLrc(reimport(text))).toBe(text);
+    });
+
     it('exports unflagged lyrics line by line rather than guessing', () => {
         const lyrics = wordTimedLyrics();
         delete lyrics.isWordByWord;

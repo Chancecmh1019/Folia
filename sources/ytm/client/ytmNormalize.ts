@@ -25,6 +25,7 @@ export const normalizeYtmSong = (raw: unknown): FoliumSourceSong => {
         artists: artistsOf(item.artists),
         album: { ...named(albumId, item.album?.name || ''), coverUrl: item.album?.coverUrl || '' },
         durationMs: Math.max(0, Number(item.durationMs) || 0),
+        ...(item.privateUpload === true ? { kind: 'private-upload', variant: 'private-upload' } : {}),
         ...(item.setVideoId ? { row: { id: item.setVideoId } } : {}),
         ...(item.video ? { video: true } : {}),
     };
@@ -46,7 +47,12 @@ export const normalizeYtmCollection = (raw: unknown, type = 'playlist'): FoliumS
     const publishedAt = item.publishedAt ?? (item.year ? Date.UTC(item.year, 0, 1) : undefined);
     const data = {
         ...(item.playlistId ? { playlistId: item.playlistId } : {}),
-        ...(item.mix ? { mix: true, ...(item.videoId ? { videoId: item.videoId } : {}) } : {}),
+        ...(item.privateUpload === true ? { privateUpload: true } : {}),
+        ...(item.mix ? {
+            mix: true,
+            ...(item.videoId ? { videoId: item.videoId } : {}),
+            ...(item.accountMixScope ? { accountMixScope: item.accountMixScope } : {}),
+        } : {}),
     };
     return {
         id: item.id,
@@ -65,10 +71,14 @@ export const normalizeYtmCollection = (raw: unknown, type = 'playlist'): FoliumS
 };
 
 /** Whether a collection is a mix (a card of the explore page), read as a queue; `videoId` its first song. */
-export const ytmMixOf = (collection?: FoliumSourceCollection): { videoId?: string } | null => {
+export const ytmMixOf = (collection?: FoliumSourceCollection): { videoId?: string; accountMixScope?: string } | null => {
     if (collection?.data?.mix !== true) return null;
     const first = collection.data.videoId;
-    return typeof first === 'string' ? { videoId: first } : {};
+    const scope = collection.data.accountMixScope;
+    return {
+        ...(typeof first === 'string' ? { videoId: first } : {}),
+        ...(typeof scope === 'string' ? { accountMixScope: scope } : {}),
+    };
 };
 
 export const ytmSlicePage = <T>(items: T[], offset: number, limit: number): FoliumSourcePage<T> => {

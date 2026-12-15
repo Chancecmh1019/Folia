@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { DEFAULT_PERSONAL_FM_SELECTION, DEFAULT_PERSONAL_FM_CATALOG, isDefaultPersonalFmSelection, normalizePersonalFmSelection, toPersonalFmRequestOptions } from '../services/onlineMusic/fmModes';
+import { DEFAULT_PERSONAL_FM_SELECTION, DEFAULT_PERSONAL_FM_CATALOG, PERSONAL_FM_MODES, isDefaultPersonalFmSelection, normalizePersonalFmSelection, toPersonalFmRequestOptions } from '../services/onlineMusic/fmModes';
 import type { PersonalFmCatalog, PersonalFmSelection } from '../types/personalFm';
 import type { PersonalFmRequestOptions } from '../types/onlineMusic';
 import { getStoredString, setStoredString } from './storagePrimitives';
@@ -129,18 +129,39 @@ export const getStationRequestOptions = (providerId: string): PersonalFmRequestO
     const active = selectActiveStation(usePersonalFmModeStore.getState(), providerId);
     return active ? toPersonalFmRequestOptions(active.selection, active.id) : undefined;
 };
-/** The extra radio the FM queue on air came from, for a window handoff; undefined when it is the Personal FM. */
-export const captureActiveStations = (providerId: string | null | undefined): Record<string, string> | undefined => {
+/** The station and accepted scene of the queue on air; carried only by the short-lived handoff. */
+export const captureActiveStations = (providerId: string | null | undefined): Record<string, ActivePersonalFmStation> | undefined => {
     const station = providerId ? selectActiveStation(usePersonalFmModeStore.getState(), providerId) : null;
-    return station && providerId ? { [providerId]: station.id } : undefined;
+    return station && providerId ? { [providerId]: station } : undefined;
 };
-/** Puts handed-over radios back on air at their default mode: only which radio the queue came from travels. */
-export const restoreActiveStations = (stations: unknown): void => {
-    if (!stations || typeof stations !== 'object' || Array.isArray(stations)) return;
-    for (const [providerId, station] of Object.entries(stations)) {
-        if (typeof station === 'string' && station && providerId.length < 100) {
-            usePersonalFmModeStore.getState().startStation(providerId, station, DEFAULT_PERSONAL_FM_SELECTION);
+const isHandoffId = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 512;
+const isHandoffObject = (value: unknown): value is Record<string, unknown> => (
+    value !== null && typeof value === 'object' && !Array.isArray(value)
+);
+/** Restore only the snapshot song's provider. Its real catalog may not have arrived yet. */
+export const restoreActiveStations = (stations: unknown, providerId: string | null | undefined): void => {
+    if (!providerId || !isHandoffObject(stations) || !Object.hasOwn(stations, providerId)) return;
+    const station = stations[providerId];
+    const data = isHandoffObject(station) ? station : null;
+    const id = data ? data.id : station;
+    if (!isHandoffId(id)) return;
+
+    const choice = data?.selection;
+    const recognizedMode = isHandoffObject(choice) && PERSONAL_FM_MODES.find(entry => entry.id === choice.mode);
+    let selection = DEFAULT_PERSONAL_FM_SELECTION;
+    if (recognizedMode && isHandoffObject(choice)) {
+        if (recognizedMode.id !== 'SCENE_RCMD') {
+            selection = { mode: recognizedMode.id, scene: null };
+        } else if (isHandoffId(choice.scene)) {
+            selection = { mode: recognizedMode.id, scene: choice.scene };
         }
     }
+    usePersonalFmModeStore.setState(state => {
+        const catalog = selectStationCatalog(state, providerId, id);
+        return {
+            stations: { ...state.stations, [providerId]: { id, selection: catalog ? normalizePersonalFmSelection(selection, catalog) : selection } },
+            fmRuns: { ...state.fmRuns, [providerId]: selectFmRun(state, providerId) + 1 },
+        };
+    });
 };
 export const getPersonalFmRequestOptions = (providerId?: string): PersonalFmRequestOptions => toPersonalFmRequestOptions(getPersonalFmSelection(providerId));

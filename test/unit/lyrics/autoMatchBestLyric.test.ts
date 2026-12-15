@@ -1723,6 +1723,86 @@ describe('autoMatchBestLyric', () => {
         });
     });
 
+    describe('automatic lyric source policy', () => {
+        const title = 'Policy fixture track';
+        const artist = 'Policy fixture artist';
+        const lyricsByQq = { id: 410, qqMid: 'qq-policy', name: title, durationMs: 200000,
+            artists: [{ id: 1, name: artist }], album: { id: 0, name: '' } };
+        const lyricsByNetease = { id: 411, name: title, dt: 200000, ar: [{ id: 1, name: artist }] };
+
+        beforeEach(() => {
+            searchQQLyricsMock.mockResolvedValue([lyricsByQq]);
+            fetchQQLyricsMock.mockResolvedValue(createLyrics(false));
+            cloudSearchMock.mockResolvedValue({ result: { songs: [lyricsByNetease] } });
+            processNeteaseLyricsMock.mockResolvedValue({ lyrics: createLyrics(true) });
+        });
+
+        it('means different things to use smart timing or prefer an accurate QQ result', async () => {
+            const smart = await autoMatchBestLyric(title, artist, 200000, { automaticSourceMode: 'smart', preferredSource: 'qq' });
+            expect(smart).toMatchObject({ source: 'netease', lyrics: { isWordByWord: true } });
+            cloudSearchMock.mockClear();
+            const preferred = await autoMatchBestLyric(title, artist, 200000, { automaticSourceMode: 'qq-first', preferredSource: 'netease' });
+            expect(preferred).toMatchObject({ source: 'qq', lyrics: { isWordByWord: false } });
+            expect(cloudSearchMock).not.toHaveBeenCalled();
+        });
+
+        it('does not fall back outside QQ only and does not override an explicit per-song source', async () => {
+            searchQQLyricsMock.mockResolvedValue([]);
+            expect(await autoMatchBestLyric(title, artist, 200000, { automaticSourceMode: 'qq-only' })).toBeNull();
+            expect(cloudSearchMock).not.toHaveBeenCalled();
+            searchQQLyricsMock.mockClear();
+            expect(await autoMatchBestLyric(title, artist, 200000, { automaticSourceMode: 'qq-only', onlySource: 'netease' }))
+                .toMatchObject({ source: 'netease' });
+            expect(searchQQLyricsMock).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('QQ duplicate catalog entries', () => {
+        const base = { name: 'Idol', durationMs: 214000, artists: [{ id: 1, name: 'YOASOBI' }], album: { id: 2, name: 'Idol' } };
+        const lines = { ...base, id: 301, qqMid: 'lines-edition' };
+        const words = { ...base, id: 302, qqMid: 'words-edition', durationMs: 214400 };
+        const live = { ...base, id: 303, qqMid: 'live-edition', name: 'Idol (Live)' };
+
+        beforeEach(() => {
+            cloudSearchMock.mockResolvedValue({ result: { songs: [] } });
+            searchKugouLyricsMock.mockResolvedValue([]);
+        });
+
+        it('checks one exact QQ duplicate when the first only has line timing', async () => {
+            searchQQLyricsMock.mockResolvedValue([lines, live, words]);
+            fetchQQLyricsMock.mockResolvedValueOnce(createLyrics(false)).mockResolvedValueOnce(createLyrics(true));
+            const result = await autoMatchBestLyric('Idol', 'YOASOBI', 214000, { album: 'Idol', preferredSource: 'qq' });
+            expect(result).toMatchObject({ source: 'qq', qqMid: 'words-edition', lyrics: { isWordByWord: true } });
+            expect(fetchQQLyricsMock.mock.calls.map(call => call[0].qqMid)).toEqual(['lines-edition', 'words-edition']);
+        });
+
+        it('keeps usable timing when the optional duplicate fails and does not treat the first request failure as absent lyrics', async () => {
+            searchQQLyricsMock.mockResolvedValue([lines, words]);
+            fetchQQLyricsMock.mockResolvedValueOnce(createLyrics(false)).mockRejectedValueOnce(new Error('offline'));
+            expect(await autoMatchBestLyric('Idol', 'YOASOBI', 214000, { album: 'Idol', preferredSource: 'qq' }))
+                .toMatchObject({ source: 'qq', qqMid: 'lines-edition' });
+            expect(fetchQQLyricsMock).toHaveBeenCalledTimes(2);
+
+            fetchQQLyricsMock.mockClear();
+            fetchQQLyricsMock.mockRejectedValueOnce(new Error('offline'));
+            await autoMatchBestLyric('Idol', 'YOASOBI', 214000, { album: 'Idol', preferredSource: 'qq' });
+            expect(fetchQQLyricsMock.mock.calls.map(call => call[0].qqMid)).toEqual(['lines-edition']);
+        });
+
+        it('does not probe a different album, a live cut, or an unknown duration as an exact QQ duplicate', async () => {
+            searchQQLyricsMock.mockResolvedValue([
+                lines,
+                live,
+                { ...words, durationMs: 0 },
+                { ...words, id: 304, qqMid: 'other-album', album: { id: 3, name: 'Other album' } },
+            ]);
+            fetchQQLyricsMock.mockResolvedValueOnce(createLyrics(false));
+            expect(await autoMatchBestLyric('Idol', 'YOASOBI', 214000, { album: 'Idol', preferredSource: 'qq' }))
+                .toMatchObject({ source: 'qq', qqMid: 'lines-edition' });
+            expect(fetchQQLyricsMock).toHaveBeenCalledTimes(1);
+        });
+    });
+
     describe('with another name for the artist', () => {
         const qqSong = (name: string, artist: string, durationMs: number) => (
             { id: 201, name, durationMs, artists: [{ id: 1, name: artist }], album: { id: 0, name: '' }, qqMid: 'mid123' }
@@ -1775,6 +1855,37 @@ describe('autoMatchBestLyric', () => {
             const result = await autoMatchBestLyric(song.name, 'YOASOBI', 200000, { searchAlias: alias });
             expect(result).toMatchObject({ source: 'qq', id: 201 });
             expect(alias).toHaveBeenCalledOnce();
+        });
+
+        it('uses a YouTube Music Japanese alias without taking a live, cover or unknown-duration candidate', async () => {
+            const song = { id: 'm9SMT5ipbxk', name: 'Idol', durationMs: 214000,
+                artists: [{ id: '', name: 'YOASOBI' }], album: { id: '', name: '' },
+                sourceRef: { kind: 'online' as const, providerId: 'ytm', mediaId: 'm9SMT5ipbxk' } };
+            const searchAlias = async () => ({ song, title: 'アイドル', artist: 'YOASOBI' });
+            const lookalikes = [
+                { ...qqSong('アイドル（ライブ）', 'YOASOBI', 214000), id: 202, qqMid: 'live' },
+                { ...qqSong('アイドル (Cover)', 'Other Singer', 214000), id: 203, qqMid: 'cover' },
+                { ...qqSong('アイドル', 'YOASOBI', 0), id: 204, qqMid: 'unknown' },
+            ];
+            searchQQLyricsMock.mockImplementation(async query => query.includes('アイドル') ? lookalikes : []);
+            fetchQQLyricsMock.mockResolvedValue(createLyrics(true));
+            expect(await autoMatchBestLyric(song.name, 'YOASOBI', song.durationMs, { searchAlias })).toBeNull();
+
+            searchQQLyricsMock.mockImplementation(async query => query.includes('アイドル')
+                ? [...lookalikes, qqSong('アイドル', 'YOASOBI', 214100)] : []);
+            await expect(autoMatchBestLyric(song.name, 'YOASOBI', song.durationMs, { searchAlias }))
+                .resolves.toMatchObject({ source: 'qq', id: 201 });
+        });
+
+        it('does not use a YouTube Music title alias that omits a live-version marker', async () => {
+            const song = { id: 'm9SMT5ipbxk', name: 'Idol (Live)', durationMs: 214000,
+                artists: [{ id: '', name: 'YOASOBI' }], album: { id: '', name: '' },
+                sourceRef: { kind: 'online' as const, providerId: 'ytm', mediaId: 'm9SMT5ipbxk' } };
+            const searchAlias = async () => ({ song, title: 'アイドル', artist: 'YOASOBI' });
+            searchQQLyricsMock.mockImplementation(async query => query.includes('アイドル') ? [qqSong('アイドル', 'YOASOBI', 214000)] : []);
+            fetchQQLyricsMock.mockResolvedValue(createLyrics(true));
+            await expect(autoMatchBestLyric(song.name, 'YOASOBI', song.durationMs, { searchAlias })).resolves.toBeNull();
+            expect(searchQQLyricsMock.mock.calls.some(call => call[0].includes('アイドル'))).toBe(false);
         });
 
         it('does not trade a backing-track title for its original name', async () => {

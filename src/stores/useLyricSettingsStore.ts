@@ -12,7 +12,7 @@ import i18n from '../i18n/config';
 import { type LocalLyricsPriority, type LyricProviderSource } from '../types';
 import { getLyricProviderPreferenceLabel } from '../utils/lyrics/lyricSourceLabels';
 import { normalizeLocalLyricFormatOrder, type LocalLyricFileFormat } from '../utils/lyrics/localLyricFormatOrder';
-import { DEFAULT_PREFERRED_LYRIC_SOURCE, migratePreferredLyricSource } from '../utils/lyrics/sourcePriority';
+import { DEFAULT_PREFERRED_LYRIC_SOURCE, migratePreferredLyricSource, normalizeAutomaticLyricSourceMode, type AutomaticLyricSourceMode } from '../utils/lyrics/sourcePriority';
 import { DEFAULT_LYRIC_STAFF_ABSORB_MODE, DEFAULT_LYRIC_STAFF_MIN_DWELL_SECONDS, DEFAULT_LYRIC_STAFF_POLICY, LYRIC_STAFF_MIN_DWELL_RANGE, type LyricStaffAbsorbMode, type LyricStaffPolicy } from '../utils/lyrics/staffCreditsPolicy';
 import { getStoredBoolean, getStoredString, removeStoredKey, setStoredBoolean, setStoredString } from './storagePrimitives';
 import { setStatusMessage } from './useStatusMessageStore';
@@ -39,6 +39,7 @@ const readStoredGlobalLyricTimelineOffsetMs = (): number => {
     return clampGlobalLyricTimelineOffsetMs(Number(localStorage.getItem(GLOBAL_LYRIC_TIMELINE_OFFSET_STORAGE_KEY)));
 };
 
+const AUTOMATIC_LYRIC_SOURCE_MODE_KEY = 'automatic_lyric_source_mode_v1';
 const PREFERRED_LYRIC_SOURCE_STORAGE_KEY_V2 = 'preferred_alternative_lyric_source_v2';
 
 export const LOCAL_LYRICS_PRIORITY_STORAGE_KEY = 'local_lyrics_priority';
@@ -125,6 +126,7 @@ const readStoredLyricStaffAbsorbMode = (): LyricStaffAbsorbMode => {
 
 export type LyricSettingsState = {
     autoUseBestLyric: boolean;
+    automaticLyricSourceMode: AutomaticLyricSourceMode;
     preferredAlternativeLyricSource: LyricProviderSource;
     /**
      * Keep a platform's own word-level lyrics (`prefersOwnWordByWord`) over every source but the preferred
@@ -142,6 +144,7 @@ export type LyricSettingsState = {
     lyricStaffPattern: string;
     /** Run AI word segmentation by itself on a song that has none saved yet (issue #960). */
     autoAiLyricSegmentation: boolean;
+    handleSetAutomaticLyricSourceMode: (mode: AutomaticLyricSourceMode) => void;
     handleToggleAutoUseBestLyric: (enable: boolean) => void;
     handleSetPreferredAlternativeLyricSource: (source: LyricProviderSource) => void;
     handleToggleKeepProviderWordTiming: (enable: boolean) => void;
@@ -157,6 +160,7 @@ export type LyricSettingsState = {
 };
 
 export const useLyricSettingsStore = create<LyricSettingsState>((set, get) => ({
+    automaticLyricSourceMode: normalizeAutomaticLyricSourceMode(getStoredString(AUTOMATIC_LYRIC_SOURCE_MODE_KEY, 'smart')),
     autoUseBestLyric: getStoredBoolean('auto_use_best_lyric', true),
     preferredAlternativeLyricSource: readStoredPreferredAlternativeLyricSource(),
     keepProviderWordTiming: getStoredBoolean(KEEP_PROVIDER_WORD_TIMING_KEY, true),
@@ -170,6 +174,11 @@ export const useLyricSettingsStore = create<LyricSettingsState>((set, get) => ({
     lyricStaffPattern: getStoredString('lyrics_staff_pattern', ''),
     // Off by default: every song it runs on is a paid model request.
     autoAiLyricSegmentation: getStoredBoolean(AUTO_AI_LYRIC_SEGMENTATION_KEY, false),
+    handleSetAutomaticLyricSourceMode: (mode) => {
+        const safeMode = normalizeAutomaticLyricSourceMode(mode);
+        setStoredString(AUTOMATIC_LYRIC_SOURCE_MODE_KEY, safeMode);
+        set({ automaticLyricSourceMode: safeMode });
+    },
     handleToggleAutoUseBestLyric: (enable) => {
         setStoredBoolean('auto_use_best_lyric', enable);
         set({ autoUseBestLyric: enable });

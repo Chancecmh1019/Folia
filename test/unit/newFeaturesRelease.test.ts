@@ -1,48 +1,43 @@
 import { describe, expect, it } from 'vitest';
-import en from '../../src/i18n/locales/en';
-import inLocale from '../../src/i18n/locales/in';
-import zhCN from '../../src/i18n/locales/zh-CN';
-import { NEW_FEATURES_RELEASE } from '../../src/components/modal/newFeaturesRelease';
-import { USER_GUIDE_AUTO_OPEN_VERSION } from '../../src/components/modal/userGuideContent';
+import catalog from '../../src/components/modal/distributionReleaseNotes.json';
+import { getReleaseNotes, getMissingReleaseNotesMessage } from '../../src/components/modal/newFeaturesRelease';
 
-// test/unit/newFeaturesRelease.test.ts
-// The release intro reads every card's text by key at render time; a key missing in one locale shows the raw key there.
-
-const LOCALES = { en, in: inLocale, 'zh-CN': zhCN } as Record<string, unknown>;
-
-const lookup = (tree: unknown, path: string): unknown => path.split('.').reduce<unknown>(
-    (node, segment) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[segment] : undefined),
-    tree,
-);
-
-describe('new features release', () => {
-    it.each(Object.keys(LOCALES))('has the intro and every card title / description in %s', (locale) => {
-        const tree = LOCALES[locale];
-        const texts = [
-            `${NEW_FEATURES_RELEASE.i18nKey}.intro`,
-            ...NEW_FEATURES_RELEASE.features.flatMap(feature => [
-                `${NEW_FEATURES_RELEASE.i18nKey}.${feature.id}.title`,
-                `${NEW_FEATURES_RELEASE.i18nKey}.${feature.id}.description`,
-            ]),
-        ];
-        for (const key of texts) {
-            expect(lookup(tree, key), key).toEqual(expect.any(String));
+describe('independent release notes', () => {
+    it('does not reuse an earlier release, stable notes for a beta, or an inherited property', () => {
+        for (const version of [null, '', '0.8.5', '0.8.4-beta.1', '0.8.4-web.preview.1', 'constructor', '__proto__']) {
+            expect(getReleaseNotes(version)).toBeNull();
         }
     });
 
-    it.each(Object.keys(LOCALES))('has the major update label in %s whenever the release names one', (locale) => {
-        if (!NEW_FEATURES_RELEASE.majorUpdate) return;
-        const label = lookup(LOCALES[locale], 'help.majorUpdateLabel');
-        expect(label).toEqual(expect.stringContaining('{{codename}}'));
-        if (!NEW_FEATURES_RELEASE.majorUpdate.servicePack) return;
-        const servicePackLabel = lookup(LOCALES[locale], 'help.servicePackLabel');
-        expect(servicePackLabel).toEqual(expect.stringContaining('{{codename}}'));
-        expect(servicePackLabel).toEqual(expect.stringContaining('{{servicePack}}'));
+    it.each([
+        ['en-US', 'getting-started guide'],
+        ['zh-TW', '臺灣繁體中文'],
+        ['zh-CN', '台湾繁体中文'],
+        ['ja-JP', '日本語'],
+        ['ko-KR', '한국어'],
+    ])('uses the notes for the exact current version in %s', (language, example) => {
+        expect(getReleaseNotes('0.8.4', language)?.items[0]).toContain(example);
     });
 
-    it('uses card ids once each and the release key that matches the auto-open version', () => {
-        const ids = NEW_FEATURES_RELEASE.features.map(feature => feature.id);
-        expect(new Set(ids).size).toBe(ids.length);
-        expect(NEW_FEATURES_RELEASE.i18nKey).toBe(`releaseNotes.v${(USER_GUIDE_AUTO_OPEN_VERSION ?? '').replace(/\./g, '_')}`);
+    it('falls back only within the same version and localizes missing notes', () => {
+        expect(getReleaseNotes('0.8.4', 'fr')).toEqual(getReleaseNotes('0.8.4', 'en'));
+        expect(getMissingReleaseNotesMessage('zh-Hant')).toBe('目前沒有這個版本的發布說明。');
+        expect(getMissingReleaseNotesMessage('ja-JP')).toContain('リリースノート');
     });
+});
+
+describe('bundled release-note data', () => {
+    for (const [version, localized] of Object.entries(catalog.byVersion)) {
+        it(`has an intro and consistent unique items in all five locales for ${version}`, () => {
+            const expected = localized.en.items.length;
+            expect(expected).toBeGreaterThan(0);
+            for (const language of ['en', 'zh-TW', 'zh-CN', 'ja', 'ko'] as const) {
+                const notes = localized[language];
+                expect(notes.intro.trim()).not.toBe('');
+                expect(notes.items).toHaveLength(expected);
+                expect(notes.items.every(item => item.trim())).toBe(true);
+                expect(new Set(notes.items).size).toBe(expected);
+            }
+        });
+    }
 });

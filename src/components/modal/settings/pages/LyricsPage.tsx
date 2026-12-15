@@ -11,7 +11,7 @@ import { openSettings } from '../../../../stores/useSettingsModalStore';
 import { setStatusMessage } from '../../../../stores/useStatusMessageStore';
 import { DEFAULT_LOCAL_LYRIC_FORMAT_ORDER, isSameLocalLyricFormatOrder, type LocalLyricFileFormat } from '../../../../utils/lyrics/localLyricFormatOrder';
 import { getLyricProviderPreferenceLabel } from '../../../../utils/lyrics/lyricSourceLabels';
-import { DEFAULT_PREFERRED_LYRIC_SOURCE, buildLyricSourceOrder } from '../../../../utils/lyrics/sourcePriority';
+import { DEFAULT_PREFERRED_LYRIC_SOURCE, buildLyricSourceOrder, type AutomaticLyricSourceMode } from '../../../../utils/lyrics/sourcePriority';
 import { Button, FoldedGroup, Group, OrderList, Reveal, Row, Select, Toggle, Value, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 import { AnonymousSourceTag } from '../../../shared/AnonymousSourceTag';
 import { LyricFallbackToggleRow } from './sources/LyricFallbackToggleRow';
@@ -30,6 +30,7 @@ const FORMATS: SettingsGroupDef = { id: 'localLyricFormatOrder', titleKey: 'opti
 
 const O = {
     autoBest: option(SOURCE, 'autoUseBestLyric', 'options.autoUseBestLyric'),
+    automaticSourceMode: option(SOURCE, 'automaticLyricSourceMode', 'options.automaticLyricSourceMode'),
     matchPriority: option(SOURCE, 'lyricMatchPriority', 'settings.lyricMatchPriority'),
     keepProviderWordTiming: option(SOURCE, 'keepProviderWordTiming', 'options.keepProviderWordTiming'),
     // The fallback's master switch is in Settings → Sources on the desktop; the web has no such page, so it is here.
@@ -60,6 +61,8 @@ const LyricsPage: React.FC = () => {
     const { onOpenGlobalLyricOffsetSettings, onOpenLyricFilterSettings } = useSettingsPage().viewProps.playback;
     const lyric = useLyricSettingsStore(useShallow(state => ({
         autoBest: state.autoUseBestLyric,
+        automaticSourceMode: state.automaticLyricSourceMode,
+        setAutomaticSourceMode: state.handleSetAutomaticLyricSourceMode,
         preferredSource: state.preferredAlternativeLyricSource,
         keepProviderWordTiming: state.keepProviderWordTiming,
         formatOrder: state.localLyricFormatOrder,
@@ -142,15 +145,28 @@ const LyricsPage: React.FC = () => {
                 <Row option={O.autoBest} note={t(sources.includes('spotify') ? 'options.autoUseBestLyricDescSpotify' : 'options.autoUseBestLyricDesc')}>
                     <Toggle checked={lyric.autoBest} onChange={lyric.setAutoBest} />
                 </Row>
-                <Row option={O.matchPriority} note={t('settings.lyricMatchPriorityDesc')} hint={preferredSkipNote}>
+                <Row option={O.automaticSourceMode} note={t('options.automaticLyricSourceModeDesc')}>
+                    <Select<AutomaticLyricSourceMode>
+                        value={lyric.automaticSourceMode}
+                        onChange={lyric.setAutomaticSourceMode}
+                        disabled={!lyric.autoBest}
+                        options={[
+                            { value: 'smart', label: t('options.automaticLyricSourceSmart') },
+                            { value: 'qq-first', label: t('options.automaticLyricSourceQqFirst') },
+                            { value: 'qq-only', label: t('options.automaticLyricSourceQqOnly') },
+                        ]}
+                    />
+                </Row>
+                <Row option={O.matchPriority} note={t('settings.lyricMatchPriorityDesc')} hint={lyric.automaticSourceMode === 'smart' ? preferredSkipNote : undefined}>
                     <Select
                         value={shownSource}
+                        disabled={!lyric.autoBest || lyric.automaticSourceMode !== 'smart'}
                         options={sources.map(source => ({ value: source, label: getLyricProviderPreferenceLabel(source) }))}
                         onChange={lyric.setPreferredSource}
                     />
                     {/* The source in force answered by the host's anonymous fallback (not its mod): why its results may
                         differ from a signed-in search. */}
-                    <AnonymousSourceTag routes={routes} sourceId={shownSource} className="bg-[var(--st-fill)] text-[color:var(--st-t2)]" />
+                    <AnonymousSourceTag routes={routes} sourceId={lyric.automaticSourceMode === 'smart' ? shownSource : 'qq'} className="bg-[var(--st-fill)] text-[color:var(--st-t2)]" />
                 </Row>
                 <Row option={O.keepProviderWordTiming} note={t('options.keepProviderWordTimingDesc')}>
                     <Toggle checked={lyric.keepProviderWordTiming} onChange={lyric.setKeepProviderWordTiming} />

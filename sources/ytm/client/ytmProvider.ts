@@ -3,7 +3,7 @@ import type {
     FoliumSourceSong, FoliumSourceUser, FoliumText,
 } from '@folia/folium';
 import { noteYtmAccount, ytmHasPremium } from './ytmAccount';
-import { requestYtm } from './ytmTransport';
+import { requestYtm, ytmError } from './ytmTransport';
 import type { YtmWireCollection, YtmWirePage, YtmWireSong, YtmWireWebLoginState } from './ytmTransport';
 import { createYtmPager, normalizeYtmCollection, normalizeYtmSong, normalizeYtmUser } from './ytmNormalize';
 import { clearYtmCatalogCache, ytmCatalog } from './ytmCatalog';
@@ -13,6 +13,7 @@ import { ytmMutations } from './ytmMutations';
 import { resetYtmRecommendations, ytmRecommendations } from './ytmRecommendations';
 import { describeYtmLoginFailure, ytmLoginFailure } from './ytmLoginFailure';
 import { describeYtmFailure } from './ytmFailure';
+import type { YtmMetadataLanguage } from './ytmMetadataLanguage';
 
 // sources/ytm/client/ytmProvider.ts
 // The YouTube Music source (what folium.sources.register takes). Sign-in is made in the person's own browser:
@@ -32,6 +33,7 @@ export interface YtmSourceEnv {
     store: FoliumSourcePageStore | null;
     /** Whether the app runs on macOS: a browser there goes on running after its last window is closed. */
     isMac: boolean;
+    metadataLanguage?(): YtmMetadataLanguage;
 }
 
 // How long the window waits for a sign-in in the browser. The main entry ends a browser still open after
@@ -41,6 +43,34 @@ const WEB_LOGIN_TTL_MS = 12 * 60 * 1000;
 
 // A letter of any script but Latin.
 const NON_LATIN_LETTER = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
+const EAST_ASIAN_TITLE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+
+const aliasTitleKey = (value: string) => value.normalize('NFKC').trim().toLowerCase();
+
+async function ytmLyricSearchAlias(song: FoliumSourceSong) {
+    // A raw video/upload is not an authenticated correspondence to a catalog recording.
+    const durationMs = song.durationMs ?? 0;
+    if (song.video || song.kind === 'private-upload' || !song.title.trim() || !Number.isFinite(durationMs) || durationMs <= 0) return null;
+    const detail = await requestYtm<YtmWireSong | null>(
+        EAST_ASIAN_TITLE.test(song.title) ? 'song_detail_en' : 'song_detail_ja', { id: song.id },
+    );
+    const title = detail?.name?.trim();
+    if (!detail || detail.id !== song.id || !title || aliasTitleKey(title) === aliasTitleKey(song.title)
+        || !Number.isFinite(detail.durationMs) || detail.durationMs <= 0 || Math.abs(detail.durationMs - durationMs) > 4000) return null;
+    const originalArtistIds = song.artists.map(artist => artist.id);
+    const alternativeArtistIds = detail.artists.map(artist => artist.id);
+    if (originalArtistIds.length > 0 && alternativeArtistIds.length > 0 && originalArtistIds.every(Boolean)
+        && alternativeArtistIds.every(Boolean)) {
+        const original = new Set(originalArtistIds);
+        const alternative = new Set(alternativeArtistIds);
+        if (original.size !== alternative.size || [...original].some(id => !alternative.has(id))) return null;
+    }
+    const artist = detail.artists.map(item => item.name?.trim()).filter(Boolean).join(', ');
+    if (!artist) return null;
+    const album = detail.album?.name?.trim();
+    return { title, artist, ...(album ? { album } : {}) };
+}
+
 // A line of LRC with its time and some words: the lyrics are timed where there is one.
 const TIMED_LINE = /^[^\S\r\n]*(?:\[\d{1,4}:\d{1,2}(?:[.:]\d{1,3})?\])+[^\S\r\n]*\S/gm;
 
@@ -70,6 +100,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
     // here. Only the newest attempt becomes `activeLogin`: an earlier one that is answered late and then given
     // up must not cancel the newest one's window.
     let loginStarts = 0;
+    let lastAccountId: string | null | undefined;
 
     const forgetPages = (): void => {
         searchPager.clear();
@@ -79,16 +110,20 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
         clearYtmLibraryCache();
         forgetYtmMusicPage();
     };
-    // The main entry asks for pages in the app's language, and one read before the language changed names its
-    // songs in the previous one. A mod is told of no change of language: the mod's own `pageLanguage` text is one
-    // word per language (the host makes the Traditional Chinese one of the Simplified one), and every call into
-    // the source first checks it against the one its pages were read in.
-    let pageLanguage = env.translate('pageLanguage');
+    const accountChanged = (id: string | null): void => {
+        if (lastAccountId === id) return;
+        lastAccountId = id;
+        forgetPages();
+    };
+    // Keep cached pages only for the effective provider language. In automatic
+    // mode the host's localized marker changes with the interface language.
+    const currentPageLanguage = () => env.metadataLanguage?.() === 'ja' ? 'preferred:ja' : env.translate('pageLanguage');
+    let pageLanguage = currentPageLanguage();
     const checkLanguage = (): void => {
-        const now = env.translate('pageLanguage');
+        const now = currentPageLanguage();
         if (now === pageLanguage) return;
         pageLanguage = now;
-        console.log('[Ytm] The app\'s language changed: the pages read in the previous one are forgotten');
+        console.log('[Ytm] Metadata language changed: the pages read in the previous one are forgotten');
         forgetPages();
     };
     // A capability whose methods check the language first; getters and plain values stay as they are.
@@ -118,6 +153,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
         shortName: env.text('name.short'),
         mark: { letter: 'Y', color: '#e11d48' },
         describeFailure: describeYtmFailure,
+        itemKinds: { 'private-upload': { lyrics: 'none', likable: false, reported: false } },
         capabilities: {
             // Searching needs no account, but the federated search lists a source with sign-in only once signed
             // in, as it did the built-in provider (crossSource.ts: a platform with auth and no declaration).
@@ -143,7 +179,13 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                     return detail ? normalizeYtmSong(detail) : null;
                 },
                 // A music video a list showed as itself, its song not known in time, is played as that song.
+                getPageUrl: (song: FoliumSourceSong) => song.kind === 'private-upload' && /^[\w-]{11}$/.test(song.id)
+                    ? `https://music.youtube.com/watch?v=${song.id}` : null,
+                getAvailability: (song: FoliumSourceSong) => song.kind === 'private-upload'
+                    ? { state: 'unknown' as const, reason: 'restricted' as const }
+                    : { state: 'unknown' as const },
                 async getPlayedSong(song: FoliumSourceSong) {
+                    if (song.kind === 'private-upload') return null;
                     const { song: played } = await requestYtm<{ song: YtmWireSong | null }>('played_as', { id: song.id });
                     return played && normalizeYtmSong(played);
                 },
@@ -162,6 +204,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                 // be had at 'ultra' is served at 'high': the answer then names that level, so a copy kept of the
                 // song is of the level it was served at.
                 async getAudioSource(song: FoliumSourceSong, quality: FoliumSourceAudioQuality) {
+                    if (song.kind === 'private-upload') throw ytmError('unsupported', 'Open your private upload in YouTube Music to play it');
                     const startedAt = Date.now();
                     const audio = await requestYtm<{ url: string; route: string; itag?: number; bitrate?: number; level?: 'high'; loudnessDb?: number }>('audio', { id: song.id, quality });
                     const served = audio.level ?? quality;
@@ -182,6 +225,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                     console.log(`[Ytm] Own lyrics for ${song.id}: ${timed ? `${timed} timed lines` : 'none'}`);
                     return data && timed ? { main: { format: 'lrc' as const, text: data.mainText } } : null;
                 },
+                getSearchAlias: ytmLyricSearchAlias,
                 // A song is named as the pages of the app's language name it, and each language renames some
                 // artists: the Chinese pages give a few non-Chinese acts a Chinese name ("绿洲合唱团" for Oasis),
                 // the English ones romanise Chinese names ("Eason Chan"). Other sources list an artist under one of
@@ -209,15 +253,18 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                 }),
                 async getLoginStatus() {
                     const user = await requestYtm<FoliumSourceUser | null>('login_status');
+                    accountChanged(user?.id ?? null);
                     noteYtmAccount(user);
                     return user ? normalizeYtmUser(user) : null;
                 },
                 // The quality levels listed depend on the account noted: the note goes with the account.
                 signInRanOut() {
+                    accountChanged(null);
                     noteYtmAccount(null);
                 },
                 async logout() {
                     activeLogin = null;
+                    accountChanged(null);
                     noteYtmAccount(null);
                     forgetPages();
                     resetYtmRecommendations();
@@ -254,6 +301,10 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                     }
                     if (answer.state === 'confirmed') {
                         // The account comes with the confirmation, as `login_status` gives it.
+                        const id = (answer.account as { id?: unknown } | null)?.id;
+                        // Even the same account signed in again may have a changed library view.
+                        if (typeof id === 'string') lastAccountId = id;
+                        forgetPages();
                         noteYtmAccount(answer.account);
                         resetYtmRecommendations();
                     }
@@ -267,7 +318,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                 getLoginTtlMs: () => WEB_LOGIN_TTL_MS,
             }),
             'catalog@1': following(ytmCatalog),
-            'library@1': following(createYtmLibrary(env.store)),
+            'library@1': following(createYtmLibrary(env.store, () => env.translate('uploadsTitle'))),
             // The radio tab (ytmRecommendations.ts): a personal FM made of song radios, and the playlists of the
             // account's music page. No daily songs, which YouTube Music has no counterpart of.
             'recommendations@1': following(ytmRecommendations),

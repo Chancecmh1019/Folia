@@ -36,7 +36,7 @@ import {
 // setting: see `downloadRuleOf`.
 
 const profiles = new Map<string, TrackProfile | null>();
-const inFlight = new Set<string>();
+const inFlight = new Map<string, symbol>();
 /**
  * Tracks whose bytes were not reachable this time round.
  *
@@ -127,7 +127,9 @@ let queue: Promise<unknown> = Promise.resolve();
  * cannot play the file - so a scope of analysis keys dropped the one request that reads the transcode,
  * for a track that never left the scope.
  */
-let wanted: ReadonlySet<string> = new Set();
+// Keep a token only while a song stays continuously in scope. Removing and
+// later re-adding the same song must not make an old asynchronous result current.
+let wanted: ReadonlyMap<string, symbol> = new Map();
 
 /**
  * Narrows analysis to these tracks. Anything queued for a track not in the list is dropped when its
@@ -137,7 +139,13 @@ let wanted: ReadonlySet<string> = new Set();
  * it was dropped, for the log), so it is simply measured on a later pass if it comes back into range.
  */
 export const setAnalysisScope = (songs: readonly SongResult[]): void => {
-    wanted = new Set(songs.map(getPlaybackSongKey));
+    const previous = wanted;
+    const next = new Map<string, symbol>();
+    for (const song of songs) {
+        const key = getPlaybackSongKey(song);
+        next.set(key, previous.get(key) ?? next.get(key) ?? Symbol(key));
+    }
+    wanted = next;
 };
 
 /**
@@ -347,7 +355,9 @@ const readBytes = async (
     representation: PlaybackRepresentation | null,
     /** A head-only profile is already stored, so there is nothing a second range request buys. */
     hasStoredPartial: boolean,
+    isCurrent: () => boolean,
 ): Promise<BytesResult> => {
+    const displaced = { skipped: 'the analysis request was replaced' };
     if (representation) {
         try {
             const response = await fetch(representation.url);
@@ -370,10 +380,13 @@ const readBytes = async (
     const copyKey = getSongResourceCacheKey('audio', song);
     const knownCopy = notTheSongCopies.get(copyKey);
     if (knownCopy && await hasCachedSongAudio(song)) return { skipped: knownCopy };
+    if (!isCurrent()) return displaced;
     notTheSongCopies.delete(copyKey);
     const cached = await getCachedSongAudioBlob(song);
+    if (!isCurrent()) return displaced;
     if (cached) {
         const notTheSong = await whyNotTheSong(song, null, cached);
+        if (!isCurrent()) return displaced;
         if (notTheSong) return { skipped: noteNotTheSong(notTheSongCopies, copyKey, `the copy in the media cache is ${notTheSong}`) };
         return { bytes: await cached.arrayBuffer(), partial: false, held: true };
     }
@@ -400,6 +413,7 @@ const readBytes = async (
         // nothing is kept, but a file kept earlier is as free to read as any cached one.
         const ownCache = !isLocal && keepsOwnSongAudio(song);
         const kept = ownCache && await keepWithProvider(song, audioUrl, enableMediaCache);
+        if (!isCurrent()) return displaced;
 
         if (rule === 'library' || (!isLocal && !enableMediaCache && !kept)) {
             // Song caching is off, so the full file would be bandwidth nobody agreed to. Take the
@@ -412,6 +426,7 @@ const readBytes = async (
             const refused = rangeRefusedDownloads.get(downloadKey);
             if (refused) return { skipped: refused };
             const prefix = await readPrefix(audioUrl);
+            if (!isCurrent()) return displaced;
             if ('skipped' in prefix && prefix.skipped === RANGE_REFUSED) {
                 rememberCapped(rangeRefusedDownloads, downloadKey, RANGE_REFUSED);
             }
@@ -422,6 +437,7 @@ const readBytes = async (
         // An error page is a body too: without this check it is saved below as the track's audio.
         if (!response.ok) throw new Error(`audio request failed with status ${response.status}`);
         const blob = await response.blob();
+        if (!isCurrent()) return displaced;
         // A JSON refusal or a truncated body is not audio either: cached, it would stand in for the
         // real track on every later play, and decoded, it would be remembered as a permanent
         // "unsupported" verdict for a track that merely failed to download this once.
@@ -442,6 +458,7 @@ const readBytes = async (
             // so it is not measured either.
             const level = omni.levelOfAudioSource(audioUrl);
             const check = await mayStoreSongAudio(song, audioUrl, blob, false);
+            if (!isCurrent()) return displaced;
             if (!check.store) {
                 console.log(`[Automix] "${song.name}" not saved to the media cache from the analysis read, the file fetched at ${level ?? 'an unknown level'} is ${check.why}`);
                 return { skipped: noteNotTheSong(notTheSongDownloads, downloadKey, `the file fetched is ${check.why}`) };
@@ -472,14 +489,20 @@ export const ensureTrackProfile = async (request: ProfileRequest): Promise<void>
     // The scope is kept by song (see `wanted`): a transcode registering moves `songKey` - which, despite
     // its name, is the analysis key - and not this.
     const scopeKey = getPlaybackSongKey(request.song);
-    if (inFlight.has(songKey)) return;
+    const scope = wanted.get(scopeKey);
+    if (scope === undefined) {
+        noteOutcome(songKey, 'dropped, not the current or the next track when its turn came');
+        return;
+    }
+    if (inFlight.get(songKey) === scope) return;
     if (profiles.has(songKey) && !needsGrid(request, profiles.get(songKey))) {
         // Only asked, never stored from here: this runs on every track change, ahead of the
         // queue that drops the songs a listener skips past, and a download cannot be taken back.
         void keepWithProvider(request.song, request.audioUrl, false);
         return;
     }
-    inFlight.add(songKey);
+    inFlight.set(songKey, scope);
+    const isCurrent = () => wanted.get(scopeKey) === scope && inFlight.get(songKey) === scope;
     const queuedAt = performance.now();
     let profiled: (at: number | null) => void = () => undefined;
 
@@ -489,12 +512,10 @@ export const ensureTrackProfile = async (request: ProfileRequest): Promise<void>
             // Asked here, at the front of the queue, not when this was enqueued - see `wanted`. The
             // listener may have skipped past this track while it was waiting its turn, and the whole
             // point is to not spend a decode and a model pass on where they no longer are.
-            if (!wanted.has(scopeKey)) {
-                noteOutcome(songKey, 'dropped, not the current or the next track when its turn came');
-                return;
-            }
+            if (!isCurrent()) return;
 
             const stored = await getFromCache<TrackProfile>(storageKey(songKey));
+            if (!isCurrent()) return;
             // A whole-file profile names the length of the file it measured. One under half the
             // song was made from a clip (a version before the check above kept them): it is not
             // used, and the song is measured again; a new profile takes its place. A head-only one
@@ -522,7 +543,8 @@ export const ensureTrackProfile = async (request: ProfileRequest): Promise<void>
                 return;
             }
 
-            const result = await readBytes(request, representation, Boolean(usable?.partial));
+            const result = await readBytes(request, representation, Boolean(usable?.partial), isCurrent);
+            if (!isCurrent()) return;
             const bytesAt = performance.now();
             if ('skipped' in result) {
                 if (usable) {
@@ -545,11 +567,6 @@ export const ensureTrackProfile = async (request: ProfileRequest): Promise<void>
             // spectrogram, the beat model - is the expensive part it would be buying for nobody.
             // Asked before the bytes are kept too (from the PR #750 review): a dropped song's bytes would
             // push the current or next song's out of the shared cache.
-            if (!wanted.has(scopeKey)) {
-                noteOutcome(songKey, 'dropped, not the current or the next track when its turn came');
-                return;
-            }
-
             // The whole song, read or downloaded under this file's rules, is kept for 智能动感模式 and
             // the stems (analysis/trackBytes.ts), so neither reads or streams it again. Only kept from
             // here, never taken: this read's download is also the media-cache write above, which a
@@ -568,7 +585,7 @@ export const ensureTrackProfile = async (request: ProfileRequest): Promise<void>
                 } else {
                     const song = request.song;
                     void whyNotTheSong(song, null, new Blob([copy]))
-                        .then((notTheSong) => { if (!notTheSong) giveTrackBytes(songKey, copy); })
+                        .then((notTheSong) => { if (!notTheSong && isCurrent()) giveTrackBytes(songKey, copy); })
                         .catch(() => undefined);
                 }
             }
@@ -579,12 +596,14 @@ export const ensureTrackProfile = async (request: ProfileRequest): Promise<void>
             const buffer = result.partial
                 ? await decodeAtRate(result.bytes, PROFILE_SAMPLE_RATE)
                 : await decodeTrackAtRate(songKey, PROFILE_SAMPLE_RATE, result.bytes, decodeAtRate, 'automix profile', 'own');
+            if (!isCurrent()) return;
             const channels = buffer ? toMidSide(buffer) : null;
             // The volume balance's reading, ahead of the beat model: a whole track is read once, so its
             // loudness is known seconds sooner than the profile it also goes into.
             if (buffer && channels && !result.partial) {
                 const decodedAt = performance.now();
                 const program = await measureProgramLoudnessOffThread(channels.mid, channels.side, buffer.sampleRate);
+                if (!isCurrent()) return;
                 if (program) {
                     const measurement: ProgramMeasurement = {
                         key: songKey, song: request.song, ...program, queuedAt, startedAt, bytesAt, decodedAt,
@@ -604,6 +623,7 @@ export const ensureTrackProfile = async (request: ProfileRequest): Promise<void>
             // leaving it there would make a model-less build pay a second of FFT per track to hand the
             // answer to nobody. `runModel` records whether the model RUNS; what it then answers is
             // separate, and the profile records this one - see `TrackProfile.gridless`.
+            if (!isCurrent()) return;
             const runModel = request.wantGrid && canRunBeatThis();
             // Automix analyses minutes ahead of the transition, so the CPU may stand in for the GPU.
             //
@@ -617,6 +637,7 @@ export const ensureTrackProfile = async (request: ProfileRequest): Promise<void>
                     ? await analyseBeatGrid(await melSpectrogramOffThread(mid), { cpuFallback: true })
                     : await getTrackBeatGrid(songKey, async () => mid, { cpuFallback: true })
                 : null;
+            if (!isCurrent()) return;
             const profile = buffer && channels
                 ? await analyseTrackOffThread(channels.mid, buffer.sampleRate, {
                     partial: result.partial,
@@ -625,7 +646,9 @@ export const ensureTrackProfile = async (request: ProfileRequest): Promise<void>
                     gridless: !runModel,
                 })
                 : null;
+            if (!isCurrent()) return;
             remember(songKey, profile);
+            if (!isCurrent()) return;
             profiled(profile ? performance.now() : null);
             if (profile) {
                 await saveToCache(storageKey(songKey), profile);
@@ -671,11 +694,14 @@ export const ensureTrackProfile = async (request: ProfileRequest): Promise<void>
                 );
             }
         } catch (error) {
-            console.warn('[Automix] track analysis failed', error);
-            remember(songKey, null);
-            profiled(null);
+            if (isCurrent()) {
+                console.warn('[Automix] track analysis failed', error);
+                remember(songKey, null);
+            }
         } finally {
-            inFlight.delete(songKey);
+            // A stale task may finish after a replacement has registered for the same key.
+            if (inFlight.get(songKey) === scope) inFlight.delete(songKey);
+            profiled(null);
         }
     });
 
@@ -773,5 +799,5 @@ export const clearTrackProfileRuntime = () => {
     // What the requests came to goes with the profiles: kept, it would describe a session that is gone.
     outcomes.clear();
     // Nothing is in range until a prefetch pass says so again, which is what a cleared session means.
-    wanted = new Set();
+    wanted = new Map();
 };

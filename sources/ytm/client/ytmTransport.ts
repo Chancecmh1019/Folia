@@ -7,10 +7,10 @@ import type { FoliumSourceError, FoliumSourceErrorCode, FoliumSourceErrorDetails
 // for why a sign-in failed rides on the error as its cause (ytmReasonOf), which ytmLoginFailure.ts reads.
 
 export type YtmOperation =
-    | 'login_status' | 'logout'
+    | 'login_status' | 'logout' | 'set_metadata_language'
     | 'web_login_start' | 'web_login_check' | 'web_login_cancel' | 'web_login_open'
-    | 'search_songs' | 'search_albums' | 'search_playlists' | 'song_detail' | 'song_detail_en' | 'song_detail_zh' | 'lyrics' | 'album' | 'artist' | 'playlist' | 'public_playlist' | 'user_playlists' | 'user_albums' | 'audio'
-    | 'explore' | 'mix' | 'playlist_edit' | 'list_save' | 'list_saved' | 'song_like' | 'song_versions' | 'played_as';
+    | 'search_songs' | 'search_albums' | 'search_playlists' | 'song_detail' | 'song_detail_en' | 'song_detail_zh' | 'song_detail_ja' | 'lyrics' | 'album' | 'artist' | 'playlist' | 'public_playlist' | 'user_playlists' | 'user_albums' | 'user_upload_albums' | 'user_upload_tracks' | 'verify_upload_owner' | 'audio'
+    | 'explore' | 'mix' | 'verify_account_mix' | 'playlist_edit' | 'list_save' | 'list_saved' | 'song_like' | 'song_versions' | 'played_as';
 export type YtmParams = Record<string, string | undefined>;
 // `reason`: the desktop side's own word for why a sign-in failed, where it has one.
 export type YtmBridgeResult =
@@ -24,6 +24,8 @@ export interface YtmWireSong {
     artists: YtmWireArtist[];
     album: { id: string; name: string; coverUrl: string };
     durationMs: number;
+    /** A privately owned upload seen only in an authenticated view. */
+    privateUpload?: true;
     // The id of the song's row in the playlist it was read from as the account (`playlist`).
     setVideoId?: string;
     // The track is a video, and its audio the video's: a music video no song was shown for, or one somebody uploaded.
@@ -41,10 +43,12 @@ export interface YtmWireCollection {
     year?: number;
     isLiked?: boolean;
     isOwned?: boolean;
+    privateUpload?: true;
     playlistId?: string;
     // A mix is the queue YouTube makes up for this id, read with the `mix` operation; `videoId`
     // is its first song where the card names one.
     mix?: boolean;
+    accountMixScope?: string;
     videoId?: string;
 }
 // `wideCoverUrl`: the entry's picture where it is a video still, wider than tall.
@@ -60,6 +64,7 @@ export interface YtmWirePage<T> { items: T[]; continuation?: string }
 // A page of a playlist (`playlist`). The first one carries the song count its header names, where it names one.
 export interface YtmWirePlaylistPage extends YtmWirePage<YtmWireSong> { trackCount?: number }
 export interface YtmWireAlbum { collection: YtmWireCollection; items: YtmWireSong[] }
+export interface YtmWireUploadAlbumPage extends YtmWirePage<YtmWireSong> { collection?: YtmWireCollection }
 export interface YtmWireArtistPage { collection: YtmWireCollection; songs: YtmWireSong[]; albums: YtmWireCollection[] }
 // The sign-in in the person's own browser: one at a time, with no key. `web_login_start` (which
 // fails with `unsupported` where no browser it can open is installed), `web_login_open` and
@@ -75,6 +80,7 @@ export type YtmWireWebLoginState =
 export interface YtmTransportEnv {
     call<T>(name: string, ...args: unknown[]): Promise<T>;
     error(code: FoliumSourceErrorCode, message: string, details?: FoliumSourceErrorDetails): FoliumSourceError;
+    metadataLanguage?: { revision(): number; ready(): Promise<void> };
 }
 
 let env: YtmTransportEnv | null = null;
@@ -118,8 +124,19 @@ export const ytmError = (code: string | undefined, message: string, reason?: str
     return host().error(known, message, { cause });
 };
 
+const LOCALIZED_READS = new Set<YtmOperation>([
+    'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'album', 'artist',
+    'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'user_upload_tracks', 'explore', 'mix',
+]);
+
 export async function requestYtm<T = unknown>(operation: YtmOperation, params: YtmParams = {}): Promise<T> {
     const transport = host();
+    const locale = LOCALIZED_READS.has(operation) ? transport.metadataLanguage : undefined;
+    const revision = locale?.revision();
+    if (locale && revision !== 0) {
+        await locale.ready();
+        if (locale.revision() !== revision) throw ytmError('unavailable', 'YouTube Music metadata language changed; retry the request');
+    }
     const startedAt = Date.now();
     let result: YtmBridgeResult;
     try { result = await transport.call<YtmBridgeResult>('request', operation, params); }
@@ -127,6 +144,7 @@ export async function requestYtm<T = unknown>(operation: YtmOperation, params: Y
         console.warn(`[Ytm] ${operation} did not reach the desktop app`, error);
         throw ytmError('network', 'YouTube Music desktop request failed');
     }
+    if (locale && locale.revision() !== revision) throw ytmError('unavailable', 'YouTube Music metadata language changed; retry the request');
     if (!result.ok) {
         console.warn(`[Ytm] ${operation} failed after ${Date.now() - startedAt}ms: ${result.error.code} (${result.error.message})`);
         throw ytmError(result.error.code, result.error.message, result.error.reason);
