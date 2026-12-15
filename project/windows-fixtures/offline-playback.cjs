@@ -24,7 +24,7 @@ function generateWave() {
   return wave.toString('base64');
 }
 
-async function openLibraryAfterOnboarding(page) {
+async function openLibraryAfterOnboarding(page, { keyboardOnboarding = false } = {}) {
   const library = page.locator('[aria-label="Folder"]');
   const prompt = page.getByTestId('playback-entry-view-prompt');
   const continuePrompt = prompt.getByTestId('playback-entry-view-prompt-next')
@@ -38,8 +38,17 @@ async function openLibraryAfterOnboarding(page) {
   while (Date.now() < deadline) {
     const action = await prompt.isVisible() ? continuePrompt : library;
     try {
-      await action.click({ timeout: Math.min(750, Math.max(1, deadline - Date.now())) });
-      if (action === library) return;
+      const timeout = Math.min(750, Math.max(1, deadline - Date.now()));
+      if (keyboardOnboarding && action === continuePrompt) {
+        // This is the same native button activation as a click. It doesn't
+        // depend on pointer hit-testing while the onboarding panel animates.
+        await action.waitFor({ state: 'visible', timeout });
+        if (await action.isEnabled({ timeout })) await action.press('Enter', { timeout });
+        else await delay(100);
+      } else {
+        await action.click({ timeout });
+        if (action === library) return;
+      }
     } catch (error) {
       if (error.name !== 'TimeoutError') throw error;
       lastTimeout = error;
@@ -48,7 +57,7 @@ async function openLibraryAfterOnboarding(page) {
   throw new Error('Could not open the library after startup onboarding', { cause: lastTimeout });
 }
 
-async function exerciseOfflinePlayback(page, version) {
+async function exerciseOfflinePlayback(page, version, options) {
   // This is a disposable profile. Select a stable UI and decoder without testing preferences here.
   await page.evaluate(version => {
     const preferences = {
@@ -83,7 +92,7 @@ async function exerciseOfflinePlayback(page, version) {
     window.showDirectoryPicker = async () => fixture;
   }, { wave: generateWave(), trackName, folderName });
 
-  await openLibraryAfterOnboarding(page);
+  await openLibraryAfterOnboarding(page, options);
   await page.getByRole('button', { name: 'Import Folder', exact: true }).first().click({ timeout: 20_000 });
   // A folder appearing on the carousel proves import created a group, not that
   // the detail view opened. Use its real keyboard activation and assert the

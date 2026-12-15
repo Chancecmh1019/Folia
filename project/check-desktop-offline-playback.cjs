@@ -73,7 +73,7 @@ async function main() {
       sessionPath: path.join(own, 'chromium-session'),
     });
     try {
-      await exerciseOfflinePlayback(page, version);
+      await exerciseOfflinePlayback(page, version, { keyboardOnboarding: expectedPlatform === 'darwin' && expectedArch === 'x64' });
     } catch (error) {
       // Record only allowlisted UI state from the disposable profile; no page
       // text, account information, URLs or raw HTML go into public CI logs.
@@ -86,7 +86,7 @@ async function main() {
         return {
           viewport: [innerWidth, innerHeight],
           rendererMounted: Boolean(document.getElementById('root')?.firstElementChild),
-          onboarding: ['sources', 'library-suite', 'entry-view'].includes(phase) ? phase : Boolean(onboarding),
+          onboarding: ['sources', 'library-suite', 'playback-entry-view'].includes(phase) ? phase : Boolean(onboarding),
           modalCount: [...document.querySelectorAll('[role="dialog"]')].filter(node => node.getClientRects().length > 0).length,
           folderPresent: Boolean(folder),
           folderReceivesPointer: Boolean(hit && folder?.contains(hit)),
