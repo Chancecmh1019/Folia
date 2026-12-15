@@ -1,0 +1,55 @@
+name: iOS development candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'native/ios/**'
+      - '.github/workflows/ios-local-player.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'native/ios/**'
+      - '.github/workflows/ios-local-player.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: folia-ios-development-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 16
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build the iOS simulator app
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          version="$(jq -er '.version' package.json)"
+          core="${version%%-*}"
+          [[ "$core" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          xcodebuild -project native/ios/Folia.xcodeproj -target Folia -configuration Debug \
+            -sdk iphonesimulator CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/folia-ios" CODE_SIGNING_ALLOWED=NO \
+            MARKETING_VERSION="$core" FOLIA_DISTRIBUTION_VERSION="$version" build
+          info="$RUNNER_TEMP/folia-ios/Folia.app/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$info")" = io.github.chancecmh1019.folia.dev
+          test "$(/usr/libexec/PlistBuddy -c 'Print FoliaDistributionVersion' "$info")" = "$version"
+      - name: Install and launch the simulator app
+        shell: bash
+        run: |
+          set -euo pipefail
+          device="$(xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone")) | .udid] | first')"
+          xcrun simctl boot "$device"
+          trap 'xcrun simctl shutdown "$device" || true' EXIT
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$RUNNER_TEMP/folia-ios/Folia.app"
+          xcrun simctl launch "$device" io.github.chancecmh1019.folia.dev
+          xcrun simctl spawn "$device" launchctl list | grep -F "application.io.github.chancecmh1019.folia.dev"
