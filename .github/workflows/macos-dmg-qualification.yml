@@ -9,11 +9,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  installed-arm64:
+  installed-dmg:
     if: github.repository == 'Chancecmh1019/Folia' && github.event_name == 'push'
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            architecture: arm64
+            target: arm64
+          - runner: macos-15-intel
+            architecture: x86_64
+            target: x64
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
     env:
+      EXPECTED_ARCH: ${{ matrix.architecture }}
+      PACKAGE_ARCH: ${{ matrix.target }}
       FOLIA_MACOS_QUALIFICATION: '1'
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       FOLIA_BUNDLED_SOURCES: ''
@@ -29,11 +41,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - name: Build a disposable arm64 disk image
+      - name: Build a native disposable disk image
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(uname -m)" = arm64
+          test "$(uname -m)" = "$EXPECTED_ARCH"
           npm ci --ignore-scripts --no-audit --no-fund
           npm run sources:build
           npm exec -- vite build
@@ -60,7 +72,7 @@ jobs:
           name="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$info")"
           test -n "$name" && test "$(basename "$name")" = "$name"
           executable="$installed/Contents/MacOS/$name"
-          test "$(lipo -archs "$executable")" = arm64
+          test "$(lipo -archs "$executable")" = "$EXPECTED_ARCH"
           codesign --verify --deep --strict "$installed"
           codesign -dvv "$installed" 2>&1 | grep -F 'Signature=adhoc'
 
@@ -84,13 +96,18 @@ jobs:
 
           out="$RUNNER_TEMP/folia-dmg-qualification/evidence"
           mkdir "$out"
-          cp "$artifact" "$out/"
+          version="$(node -p 'require("./package.json").version')"
+          [[ "$version" =~ ^[0-9][0-9A-Za-z.+-]*$ ]]
+          file="Folia-$version-macos-$PACKAGE_ARCH.dmg"
+          cp "$artifact" "$out/$file"
+          printf '%s\n' "$version" > "$out/DISTRIBUTION_VERSION"
+          printf '%s\n' "$PACKAGE_ARCH" > "$out/ARCHITECTURE"
           printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_COMMIT"
           printf 'Ad-hoc signed CI qualification only; not a notarized release.\n' > "$out/SCOPE"
-          (cd "$out"; shasum -a 256 folia-dmg-qualification.dmg > SHA256SUMS)
+          (cd "$out"; shasum -a 256 "$file" SOURCE_COMMIT DISTRIBUTION_VERSION ARCHITECTURE > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: folia-macos-arm64-dmg-qualification-${{ github.sha }}
+          name: folia-macos-${{ matrix.target }}-dmg-qualification-${{ github.sha }}
           path: ${{ runner.temp }}/folia-dmg-qualification/evidence/
           if-no-files-found: error
           retention-days: 5

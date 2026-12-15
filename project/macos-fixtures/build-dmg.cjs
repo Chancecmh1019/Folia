@@ -8,21 +8,23 @@ const { isIsolatedMacQualification, macQualificationDirectoryName } = require('.
 async function main() {
   const output = path.join(process.env.RUNNER_TEMP, macQualificationDirectoryName);
   const publish = 'never';
+  assert(['arm64', 'x64'].includes(process.arch), 'Expected a native macOS builder');
+  const { build, Platform, Arch } = require('electron-builder');
+  const arch = Arch[process.arch];
   const config = {
     directories: { output },
     publish: null,
     mac: { artifactName: 'folia-dmg-qualification.dmg', identity: '-', notarize: false, publish: null },
   };
   assert(isIsolatedMacQualification({
-    outDir: output, arch: 3, electronPlatformName: 'darwin', targets: [{ name: 'dmg' }],
+    outDir: output, arch, electronPlatformName: 'darwin', targets: [{ name: 'dmg' }],
     packager: { config, info: { options: { publish } } },
   }, process.env), 'macOS qualification requires its exact hosted workflow and target');
   assert(!fs.existsSync(output), 'Expected clean qualification output');
 
-  const { build, Platform, Arch } = require('electron-builder');
   const results = await build({
     projectDir: path.resolve(__dirname, '../..'),
-    targets: Platform.MAC.createTarget('dmg', Arch.arm64),
+    targets: Platform.MAC.createTarget('dmg', arch),
     publish,
     config,
   });

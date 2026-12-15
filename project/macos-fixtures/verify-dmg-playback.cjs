@@ -31,7 +31,9 @@ const readStartup = () => ({
 
 async function main() {
   assert.equal(process.platform, 'darwin');
-  assert.equal(process.arch, 'arm64');
+  const architecture = process.env.PACKAGE_ARCH ?? 'arm64';
+  assert(['arm64', 'x64'].includes(architecture));
+  assert.equal(process.arch, architecture);
   assert.equal(process.env.RUNNER_ENVIRONMENT, 'github-hosted');
   const executable = fs.realpathSync(process.argv[2]);
   const temp = fs.realpathSync(process.env.RUNNER_TEMP);
@@ -90,7 +92,7 @@ async function main() {
       sessionData: app.getPath('sessionData'),
     }));
     assert.deepEqual(actual, {
-      packaged: true, arch: 'arm64', sandboxDisabled: false,
+      packaged: true, arch: architecture, sandboxDisabled: false,
       userData: profile, sessionData: path.join(profile, 'chromium-session'),
     });
     await exerciseOfflinePlayback(page, version, {
@@ -99,7 +101,7 @@ async function main() {
   } finally {
     await instance.close();
   }
-  console.log('PASS installed macOS arm64 app: sandbox, profile isolation, offline import/play/seek/lyrics/pause');
+  console.log(`PASS installed macOS ${architecture} app: sandbox, profile isolation, offline import/play/seek/lyrics/pause`);
 }
 
 main().catch(error => { console.error(error.message); process.exitCode = 1; });
