@@ -45,6 +45,14 @@ async function openLibraryAfterOnboarding(page, { keyboardOnboarding = false } =
         await action.waitFor({ state: 'visible', timeout });
         if (await action.isEnabled({ timeout })) await action.press('Enter', { timeout });
         else await delay(100);
+      } else if (keyboardOnboarding && action === library) {
+        const folderButton = page.getByRole('button', { name: 'Folder', exact: true });
+        await folderButton.waitFor({ state: 'visible', timeout });
+        if (await folderButton.isEnabled({ timeout })) {
+          await folderButton.press('Enter', { timeout });
+          break;
+        }
+        await delay(100);
       } else {
         await action.click({ timeout });
         if (action === library) return;
@@ -53,6 +61,13 @@ async function openLibraryAfterOnboarding(page, { keyboardOnboarding = false } =
       if (error.name !== 'TimeoutError') throw error;
       lastTimeout = error;
     }
+  }
+  if (keyboardOnboarding) {
+    // Do not toggle Folder a second time while the library is mounting.
+    await page.getByRole('button', { name: 'Import Folder', exact: true }).first().waitFor({
+      state: 'visible', timeout: 20_000,
+    });
+    return;
   }
   throw new Error('Could not open the library after startup onboarding', { cause: lastTimeout });
 }
