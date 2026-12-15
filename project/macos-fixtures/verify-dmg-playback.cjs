@@ -11,14 +11,23 @@ const { version } = require('../../package.json');
 
 // The hosted app window can be occluded while DevTools is still responsive.
 // Poll from Node instead of tying acceptance to Chromium's animation frame scheduler.
-async function pollRenderer(page, predicate, timeout, description) {
+async function pollRenderer(page, read, accepts, timeout, description) {
   const deadline = Date.now() + timeout;
-  while (Date.now() < deadline) {
-    if (await page.evaluate(predicate)) return;
+  do {
+    const snapshot = await page.evaluate(read);
+    if (accepts(snapshot)) return snapshot;
+    if (Date.now() >= deadline) throw new Error(`Timed out waiting for ${description}: ${JSON.stringify(snapshot)}`);
     await delay(75);
-  }
-  throw new Error(`Timed out waiting for ${description}`);
+  } while (true);
 }
+
+const readStartup = () => ({
+  localEntry: location.protocol === 'file:' && location.pathname.endsWith('/dist/index.html'),
+  ready: document.readyState,
+  preloadDarwin: window.electron?.platform === 'darwin',
+  splash: Boolean(document.getElementById('app-splash')),
+  rootChildren: document.getElementById('root')?.childElementCount ?? null,
+});
 
 async function main() {
   assert.equal(process.platform, 'darwin');
@@ -59,19 +68,12 @@ async function main() {
       await page.waitForURL(url => url.protocol === 'file:' && url.pathname.endsWith('/dist/index.html'),
         { waitUntil: 'domcontentloaded', timeout: 30_000 });
       await page.context().setOffline(true);
-      await pollRenderer(page, () => location.protocol === 'file'
-        && window.electron?.platform === 'darwin'
-        && (document.getElementById('root')?.childElementCount ?? 0) > 0,
+      const state = await pollRenderer(page, readStartup,
+        value => value.localEntry === true && value.preloadDarwin === true && value.rootChildren > 0,
         60_000, 'the bundled Folia renderer');
+      console.log('Packaged macOS startup confirmed:', JSON.stringify(state));
     } catch (error) {
-      const state = await page.evaluate(() => ({
-        protocol: ['about:', 'file:', 'chrome-error:'].includes(location.protocol) ? location.protocol : 'other',
-        expectedEntry: location.pathname.endsWith('/dist/index.html'),
-        ready: document.readyState,
-        preloadDarwin: window.electron?.platform === 'darwin',
-        splash: Boolean(document.getElementById('app-splash')),
-        rootChildren: document.getElementById('root')?.childElementCount ?? null,
-      })).catch(() => null);
+      const state = await page.evaluate(readStartup).catch(() => null);
       const packagedState = await instance.evaluate(({ app, BrowserWindow }) => ({
         packaged: app.isPackaged,
         ready: app.isReady(),
@@ -92,7 +94,7 @@ async function main() {
       userData: profile, sessionData: path.join(profile, 'chromium-session'),
     });
     await exerciseOfflinePlayback(page, version, {
-      waitForMedia: (predicate, timeout) => pollRenderer(page, predicate, timeout, 'the expected audio state'),
+      waitForMedia: (predicate, timeout) => pollRenderer(page, predicate, value => value === true, timeout, 'the expected audio state'),
     });
   } finally {
     await instance.close();
