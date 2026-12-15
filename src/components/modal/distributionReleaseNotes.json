@@ -165,11 +165,11 @@
     },
     "0.0.1-web.preview.3": {
       "intro": {
-        "en": "This Web preview adds practical tools for organizing a local music library.",
-        "zh-TW": "本次網頁預覽版新增幾項本機曲庫整理工具。",
-        "zh-CN": "本次网页预览版新增几项本地曲库整理工具。",
-        "ja": "このウェブプレビューでは、ローカルライブラリを整理するための機能を追加しました。",
-        "ko": "이번 웹 미리보기에는 로컬 보관함을 정리하는 기능이 추가되었습니다."
+        "en": "This Web preview improves local library editing, synchronized lyrics, and search on touch screens.",
+        "zh-TW": "這次網頁測試版改善本機曲庫整理、同步歌詞和觸控搜尋。",
+        "zh-CN": "本次网页测试版改进本地曲库整理、同步歌词和触控搜索。",
+        "ja": "この Web プレビューでは、ローカルライブラリの編集、同期歌詞、タッチ操作での検索を改善しました。",
+        "ko": "이번 웹 프리뷰는 로컬 보관함 편집, 동기화 가사, 터치 검색을 개선했습니다."
       },
       "changes": [
         {
@@ -225,6 +225,58 @@
           }
         },
         {
+          "id": "lyric-canvas-presets",
+          "kind": "feat",
+          "scope": "lyrics",
+          "summary": "Select a lyric canvas quality preset",
+          "detail": {
+            "en": "Choose a lyric canvas quality preset in Graphics settings without changing the lyric timing.",
+            "zh-TW": "在圖形設定中選擇歌詞畫布的畫質，歌詞時間軸不會改變。",
+            "zh-CN": "在图形设置中选择歌词画布的画质，不改动歌词时间轴。",
+            "ja": "グラフィック設定で歌詞キャンバスの画質を選べます。歌詞のタイミングは変わりません。",
+            "ko": "그래픽 설정에서 가사 캔버스 품질을 선택할 수 있습니다. 가사 타이밍은 바뀌지 않습니다."
+          }
+        },
+        {
+          "id": "east-asian-lyric-layout",
+          "kind": "fix",
+          "scope": "lyrics",
+          "summary": "Keep East Asian lyric text intact",
+          "detail": {
+            "en": "Preserve Japanese, Korean, and Chinese text when wrapping lyrics and estimating display timing.",
+            "zh-TW": "歌詞換行及推算顯示時間時，保留日文、韓文和中文的字形與文字組合。",
+            "zh-CN": "歌词换行及估算显示时间时，保留日语、韩语和中文的字形与文字组合。",
+            "ja": "歌詞の折り返しと表示タイミングの推定で、日本語・韓国語・中国語の文字の組み合わせを保ちます。",
+            "ko": "가사 줄바꿈과 표시 시간 추정 시 일본어·한국어·중국어의 문자 조합을 유지합니다."
+          }
+        },
+        {
+          "id": "lyric-search-retry",
+          "kind": "fix",
+          "scope": "lyrics",
+          "summary": "Distinguish failed searches from no matches",
+          "detail": {
+            "en": "When a configured lyrics source fails during manual search, show the error and offer Retry instead of reporting no matches.",
+            "zh-TW": "手動搜尋時，若已設定的歌詞來源失敗，會顯示錯誤並提供重試，不再當成沒有結果。",
+            "zh-CN": "手动搜索时，若已配置的歌词来源失败，会显示错误并提供重试，不再当作没有结果。",
+            "ja": "手動検索で設定済みの歌詞サービスが失敗した場合、検索結果なしとは区別し、エラーと再試行を表示します。",
+            "ko": "수동 검색 중 설정된 가사 소스가 실패하면 결과 없음과 구분해 오류와 다시 시도를 표시합니다."
+          }
+        },
+        {
+          "id": "touch-search-no-ponder",
+          "kind": "fix",
+          "scope": "search",
+          "summary": "Keep the floating help control out of touch search",
+          "detail": {
+            "en": "The floating Ponder help control no longer appears when opening search on touch devices. Help remains available in Settings.",
+            "zh-TW": "觸控裝置開啟搜尋時不再跳出 Ponder 浮動說明按鈕；說明仍可從設定開啟。",
+            "zh-CN": "触控设备打开搜索时不再出现 Ponder 浮动帮助按钮；仍可从设置打开帮助。",
+            "ja": "タッチ端末で検索を開いても Ponder のフローティングヘルプは表示されません。設定からは引き続き開けます。",
+            "ko": "터치 기기에서 검색을 열 때 Ponder 플로팅 도움말 버튼이 나타나지 않습니다. 도움말은 설정에서 계속 열 수 있습니다."
+          }
+        },
+        {
           "id": "isolated-web-scope",
           "kind": "scope",
           "scope": "release",
@@ -237,7 +289,8 @@
             "ko": "웹 프런트엔드만 제공합니다. 네이티브 설치 프로그램, 호스팅 음악 서비스, 데스크톱 MusicBrainz 검색, ID3 쓰기는 포함하지 않습니다. 자동 업데이트는 비활성화되어 있습니다."
           }
         }
-      ]
+      ],
+      "compareFrom": "v0.0.1-web.preview.2"
     }
   },
   "unavailable": {
