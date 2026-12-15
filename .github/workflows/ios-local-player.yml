@@ -113,6 +113,11 @@ jobs:
             test-without-building > "$dir/picker-test.log" 2>&1 || {
               tail -100 "$dir/picker-test.log"; exit 1;
             }
+          # XCTest may reinstall the app and migrate its container before running.
+          # Resolve the live path again; a missing fixture is still a failure.
+          container="$(xcrun simctl get_app_container "$device" "$bundle" data)"
+          [[ "$container" == */CoreSimulator/Devices/"$device"/data/Containers/Data/Application/* ]]
+          test -s "$container/Documents/FoliaSmoke.wav" || { echo "Files test fixture missing from the active simulator container"; exit 1; }
           test "$(shasum -a 256 "$container/Documents/FoliaSmoke.wav" | cut -d ' ' -f 1)" = "$(cut -d ' ' -f 1 "$dir/FIXTURE_SHA256")"
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
