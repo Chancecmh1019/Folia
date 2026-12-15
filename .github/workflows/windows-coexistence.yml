@@ -1,7 +1,7 @@
 name: Windows installer coexistence fixture
 on:
   push:
-    branches: [engineering/windows-coexistence, engineering/integration-playback]
+    branches: [engineering/windows-coexistence, engineering/integration-playback, engineering/windows-upstream-provenance]
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,8 +9,33 @@ concurrency:
   group: windows-coexistence-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  upstream-provenance:
+    if: github.repository == 'Chancecmh1019/Folia' && github.ref == 'refs/heads/engineering/windows-upstream-provenance'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Verify provenance checks without third-party execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --test project/windows-fixtures/upstream-provenance.test.cjs
+          data=$(mktemp "$RUNNER_TEMP/folia-upstream.XXXXXX")
+          trap 'rm -f -- "$data"' EXIT
+          curl --fail --silent --show-error --location --max-redirs 3 --max-time 120 \
+            --proto '=https' --proto-redir '=https' --max-filesize 249295691 -o "$data" \
+            'https://github.com/chthollyphile/folia-major/releases/download/v0.8.4/Folia-Setup-0.8.4.exe'
+          node project/windows-fixtures/upstream-provenance.cjs "$data" | tee -a "$GITHUB_STEP_SUMMARY"
   coexistence:
-    if: github.repository == 'Chancecmh1019/Folia'
+    if: github.repository == 'Chancecmh1019/Folia' && github.ref != 'refs/heads/engineering/windows-upstream-provenance'
     runs-on: windows-2025
     timeout-minutes: 16
     steps:
