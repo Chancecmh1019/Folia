@@ -40,7 +40,7 @@ This distribution focuses on playback reliability, accurate lyric matching, perf
 | Android | Native application development and verification remain outstanding |
 | iOS | Native development has resumed, starting with local playback; no public installer is available |
 
-Future stable and prerelease versions must deliver **Web, Windows, macOS, Linux, and Android** together, with the same version and source revision. See the [release policy](docs/release-policy.en.md).
+Future stable and prerelease versions must deliver **Web, Windows, macOS, Linux, Android, and iOS** together, with the same version and source revision. See the [release policy](docs/release-policy.en.md).
 
 ## Capabilities
 

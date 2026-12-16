@@ -100,12 +100,12 @@ test('iOS workflows qualify builds without publishing or handling signing creden
   }
 });
 
-test('public-release policy retains the five existing coordinated targets while iOS is in development', () => {
+test('public-release policy requires six coordinated targets without advertising unavailable iOS builds', () => {
   for (const file of policyFiles) {
     const content = load(file);
     assert.match(content, /iOS/, file + ': missing iOS development status');
     assert.doesNotMatch(content, /https?:\/\/[^\s)]+\.ipa\b/i, file + ': unqualified iOS download');
-    for (const platform of ['Web', 'Windows', 'macOS', 'Linux', 'Android']) {
+    for (const platform of ['Web', 'Windows', 'macOS', 'Linux', 'Android', 'iOS']) {
       assert.ok(content.includes(platform), file + ': missing public target ' + platform);
     }
   }
@@ -125,7 +125,7 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
     android: "android-package-installer-ui" };
   const testBytes = Buffer.from('synthetic test artifact only');
   const sha256 = createHash('sha256').update(testBytes).digest('hex');
-  const targets = Object.fromEntries(REQUIRED_TARGETS.map(target => {
+  const targets = Object.fromEntries(REQUIRED_TARGETS.filter(target => target !== 'ios').map(target => {
     const name = 'Folia-' + version + '-' + names[target];
     fs.writeFileSync(path.join(directory, name), testBytes);
     return [target, { source, version, acceptance: 'passed', publicDistribution: 'verified',
@@ -136,16 +136,28 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
         userBuildTools: false, systemProtectionDisabled: false,
       } }] }];
   }));
-  const valid = { source, version, channel: 'prerelease', targets };
+  targets.ios = {
+    source, version, acceptance: 'passed', publicDistribution: 'verified',
+    evidence: 'https://github.com/Chancecmh1019/Folia/actions/runs/3', files: [],
+    appStore: {
+      appId: '123456789', bundleId: 'app.folia.player', storefront: 'tw', status: 'available',
+      url: 'https://apps.apple.com/tw/app/id123456789', buildNumber: '5', marketingVersion: version,
+      signing: 'apple-distribution', submissionSha256: sha256, xcodeMajor: 26, sdkMajor: 26,
+      directInstall: { method: 'ios-app-store-on-device', result: 'passed', buildNumber: '5',
+        evidence: 'https://github.com/Chancecmh1019/Folia/actions/runs/4', environment: 'synthetic test device receipt',
+        userBuildTools: false, systemProtectionDisabled: false },
+    },
+  };
+  const valid = { source, version, channel: 'stable', targets };
   try {
     await verifyCoordinatedRelease(valid, { source, version, directory });
-    assert.deepEqual(REQUIRED_TARGETS, ['web', 'windows', 'macos', 'linux', 'android']);
+    assert.deepEqual(REQUIRED_TARGETS, ['web', 'windows', 'macos', 'linux', 'android', 'ios']);
     assert.throws(() => checkManifest({ ...valid, targets: { ...targets, ios: targets.android } },
-      { source, version }), /Exactly five public targets/);
+      { source, version }), /App Store delivery/);
     for (const target of REQUIRED_TARGETS) {
       const missing = structuredClone(valid);
       delete missing.targets[target];
-      assert.throws(() => checkManifest(missing, { source, version }), /Exactly five public targets/);
+      assert.throws(() => checkManifest(missing, { source, version }), /Exactly six public targets/);
     }
     assert.throws(() => checkManifest({ ...valid, targets: { ...targets, macos: { ...targets.macos, version: '1.2.4' } } }, { source, version }), /macos: version mismatch/);
     assert.throws(() => checkManifest({ ...valid, targets: { ...targets, android: { ...targets.android, source: 'b'.repeat(40) } } }, { source, version }), /android: source mismatch/);
@@ -167,6 +179,19 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
       const invalid = structuredClone(valid);
       Object.assign(invalid.targets[target].files[0].directInstall, change);
       assert.throws(() => checkManifest(invalid, { source, version }), expected);
+    }
+    for (const [change, message] of [
+      [{ storefront: 'us' }, /Taiwan App Store/],
+      [{ marketingVersion: '1.2.4' }, /exact build/],
+      [{ url: 'https://testflight.apple.com/join/123456' }, /canonical Taiwan/],
+      [{ url: 'https://apps.apple.com/tw/app/id987654321' }, /canonical Taiwan/],
+      [{ signing: 'unsigned' }, /signed submission/],
+      [{ sdkMajor: 18 }, /supported Xcode and iOS SDK/],
+      [{ directInstall: { ...targets.ios.appStore.directInstall, buildNumber: '6' } }, /exact build/],
+    ]) {
+      const invalid = structuredClone(valid);
+      Object.assign(invalid.targets.ios.appStore, change);
+      assert.throws(() => checkManifest(invalid, { source, version }), message);
     }
     const aab = structuredClone(valid);
     aab.targets.android.files[0].name = "Folia-1.2.3-android.aab";

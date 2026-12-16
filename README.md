@@ -40,7 +40,7 @@ Folia 將同步歌詞、全螢幕視覺效果與音樂播放整合在同一個�
 | Android | 原生應用程式仍在開發與驗證階段 |
 | iOS | 原生版恢復開發：先驗證本機播放；目前沒有可公開下載的安裝檔 |
 
-未來的正式版與測試版均要求 **Web、Windows、macOS、Linux、Android** 使用相同版本與原始碼修訂，同步通過驗收與發布。完整規範參見[版本與發行政策](docs/release-policy.zh-TW.md)。
+未來的正式版與測試版均要求 **Web、Windows、macOS、Linux、Android、iOS** 使用相同版本與原始碼修訂，同步通過驗收與發布。完整規範參見[版本與發行政策](docs/release-policy.zh-TW.md)。
 
 ## 主要能力
 
