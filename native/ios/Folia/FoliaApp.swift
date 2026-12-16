@@ -697,8 +697,8 @@ private final class RemoteAudioLoader: NSObject, AVAssetResourceLoaderDelegate, 
                 while offset < end {
                     let bytes = try await cache.bytes(at: offset, before: end)
                     let accepted = await withCheckedContinuation { (resume: CheckedContinuation<Bool, Never>) in
-                        queue.async { [self] in
-                            guard !closed, tasks[identity] != nil, !request.isCancelled else {
+                        self.queue.async {
+                            guard !self.closed, self.tasks[identity] != nil, !request.isCancelled else {
                                 resume.resume(returning: false)
                                 return
                             }
