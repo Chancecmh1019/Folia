@@ -13,21 +13,7 @@ final class LocalAudioPickerTests: XCTestCase {
 
         // Files exposes the selectable document as a cell. Browse may restore
         // the app folder directly, so don't assume it opens the Locations list.
-        let file = app.cells["FoliaSmoke, wav"].firstMatch
-        if !file.waitForExistence(timeout: 3) {
-            let browse = app.buttons["Browse"].firstMatch
-            XCTAssertTrue(browse.waitForExistence(timeout: 8))
-            browse.tap()
-            if !file.waitForExistence(timeout: 5) {
-                let location = app.cells["On My iPhone"].firstMatch
-                if location.exists { location.tap() }
-                let folder = app.cells.containing(.staticText, identifier: "Folia").firstMatch
-                XCTAssertTrue(folder.waitForExistence(timeout: 8), "Files did not show the Folia fixture folder")
-                folder.tap()
-            }
-        }
-        XCTAssertTrue(file.waitForExistence(timeout: 8), "Files did not expose the generated WAV")
-        file.tap()
+        selectFixture(in: app)
 
         let track = app.staticTexts["track-name"]
         XCTAssertTrue(track.waitForExistence(timeout: 8))
@@ -58,21 +44,8 @@ final class LocalAudioPickerTests: XCTestCase {
         let save = app.buttons["replace-saved-playlist"]
         makeVisible(save, in: app)
         save.tap()
-        let file = app.cells["FoliaSmoke, wav"].firstMatch
-        if !file.waitForExistence(timeout: 3) {
-            let browse = app.buttons["Browse"].firstMatch
-            XCTAssertTrue(browse.waitForExistence(timeout: 8))
-            browse.tap()
-            if !file.waitForExistence(timeout: 5) {
-                let location = app.cells["On My iPhone"].firstMatch
-                if location.exists { location.tap() }
-                let folder = app.cells.containing(.staticText, identifier: "Folia").firstMatch
-                XCTAssertTrue(folder.waitForExistence(timeout: 8))
-                folder.tap()
-            }
-        }
-        XCTAssertTrue(file.waitForExistence(timeout: 8))
-        file.tap()
+        selectFixture(in: app)
+
         let review = app.staticTexts["review-saved-playlist"]
         if !review.waitForExistence(timeout: 2) {
             let openFiles = app.buttons["Open"].firstMatch
@@ -149,6 +122,39 @@ final class LocalAudioPickerTests: XCTestCase {
         }
         app.buttons["Close"].tap()
         XCTAssertTrue(entry.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func selectFixture(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let wav = app.cells["FoliaSmoke, wav"].firstMatch
+        let browse = app.buttons["Browse"].firstMatch
+        let local = app.cells["DOC.sidebar.item.On My iPhone"].firstMatch
+        let folia = app.cells.matching(NSPredicate(
+            format: "identifier == %@ OR label == %@ OR label BEGINSWITH %@",
+            "Folia", "Folia", "Folia,"
+        )).firstMatch
+        let alreadyInside = app.buttons["Folia, Actions Menu"].firstMatch
+        let deadline = Date().addingTimeInterval(30)
+        var openedBrowse = false, openedLocation = false, openedFolder = false
+        while Date() < deadline {
+            // Files may restore directly to Folia, including after choosing On My iPhone.
+            // Always re-check the target file first before assuming an intermediate screen.
+            if wav.exists && wav.isHittable { wav.tap(); return }
+            if !openedLocation && local.exists && local.isHittable {
+                openedLocation = true
+                local.tap()
+            } else if !openedFolder && folia.exists && folia.isHittable {
+                openedFolder = true
+                folia.tap()
+            } else if !openedBrowse && !openedLocation && !openedFolder &&
+                        !alreadyInside.exists && browse.exists && browse.isHittable {
+                openedBrowse = true
+                browse.tap()
+            } else {
+                Thread.sleep(forTimeInterval: 0.25)
+            }
+        }
+        XCTFail("Files did not expose the generated WAV in the Folia folder", file: file, line: line)
     }
 
     @MainActor
