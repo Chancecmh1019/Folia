@@ -20,11 +20,16 @@ APP = stock.PACKAGE
 ENV = dict(GITHUB_ACTIONS='true', RUNNER_ENVIRONMENT='github-hosted',
            GITHUB_REPOSITORY='Chancecmh1019/Folia', ANDROID_SERIAL=stock.SERIAL)
 
-def node(text, pkg, enabled='true'):
-    return Element('node', text=text, package=pkg, enabled=enabled)
+def node(text, pkg, enabled='true', **kwargs):
+    return Element('node', text=text, package=pkg, enabled=enabled, **kwargs)
+
+def files_settings(source='Files', checked='false'):
+    p = 'com.android.settings'
+    return [node('Install unknown apps', p), node(source, p), node('Allow from this source', p),
+            node('Source switch', p, **{'class': 'android.widget.Switch', 'checkable': 'true', 'checked': checked})]
 
 class StockTest(unittest.TestCase):
-    def run_flow(self, consent=False, data=APK, launchable=True, env=ENV):
+    def run_flow(self, consent=False, data=APK, launchable=True, env=ENV, source="Files"):
         calls, taps = [], []
         with tempfile.TemporaryDirectory() as directory:
             file = Path(directory) / 'fixture.apk'
@@ -40,10 +45,11 @@ class StockTest(unittest.TestCase):
                 if args[:3] == ('shell', 'pm', 'path'):
                     return 'package:/data/app/unique/base.apk'
                 return ''
-            after = ([node('Settings', INSTALLER)] if consent else
-                     [node('Install', INSTALLER), node('Folia' if launchable else 'Different app', INSTALLER)])
-            tree = iter([[node(stock.FIXTURE_APK, FILES)], after])
-            ui = SimpleNamespace(adb=adb, screen=lambda: next(tree), tap=lambda n: taps.append(n.get('text')),
+            install = [node('Install', INSTALLER), node('Folia' if launchable else 'Different app', INSTALLER)]
+            after = [[node('Settings', INSTALLER)], files_settings(source),
+                     files_settings(source, 'true'), [node(stock.FIXTURE_APK, FILES)], install] if consent else [install]
+            tree = iter([[node(stock.FIXTURE_APK, FILES)]] + after)
+            ui = SimpleNamespace(adb=adb, screen=lambda: next(tree, []), tap=lambda n: taps.append(n.get('text')),
                                  await_node=lambda label: node(label, INSTALLER))
             loader = SimpleNamespace(loader=SimpleNamespace(exec_module=lambda _: None))
             with patch.dict('os.environ', env, clear=True), patch.object(stock.importlib.util, 'spec_from_file_location', return_value=loader), patch.object(stock.importlib.util, 'module_from_spec', return_value=ui), patch.object(stock.subprocess, 'check_output', return_value=data), contextlib.redirect_stdout(io.StringIO()):
@@ -89,9 +95,15 @@ class StockTest(unittest.TestCase):
             stock.stage_download(adb, Path("fixture.apk"), "expected", pause=lambda _: self.fail("unexpected retry"))
         self.assertEqual(sum(a[0] == "push" for a in actions), 1)
 
-    def test_consent_fails_closed(self):
+    def test_consent_uses_normal_files_ui(self):
+        calls, taps = self.run_flow(consent=True)
+        self.assertEqual(taps, [stock.FIXTURE_APK, 'Settings', 'Source switch', stock.FIXTURE_APK, 'Install', 'Done'])
+        self.assertIn(('shell', 'input', 'keyevent', 'KEYCODE_BACK'), calls)
+        self.assertFalse(any('appops' in c or c[0] == 'install' for c in calls))
+
+    def test_unknown_source_consent_fails_closed(self):
         with self.assertRaisesRegex(AssertionError, 'per-source consent'):
-            self.run_flow(consent=True)
+            self.run_flow(consent=True, source='Chrome')
 
     def test_unexpected_candidate_rejected(self):
         with self.assertRaisesRegex(AssertionError, 'showing Folia'):

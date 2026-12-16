@@ -1,7 +1,8 @@
 """Verify standard Android installation on a dedicated CI emulator.
 
 The shell only stages the APK and drives Android's Files and Package Installer UI.
-There is deliberately no adb install, AppOps override, or security-setting command.
+Ordinary per-source consent uses on-screen Settings on this disposable image.
+There is no adb install, AppOps override, or global security change.
 """
 import hashlib
 import importlib.util
@@ -17,6 +18,7 @@ SERIAL = "emulator-5564"
 FIXTURE_APK = "FoliaInstallTest.apk"
 FILES = {"com.android.documentsui", "com.google.android.documentsui",
          "com.google.android.apps.nbu.files"}
+SETTINGS = {"com.android.settings"}
 INSTALLERS = {"com.android.packageinstaller", "com.google.android.packageinstaller",
               "com.android.permissioncontroller", "com.google.android.permissioncontroller"}
 
@@ -30,6 +32,41 @@ def unique_control(nodes, label, packages, *, checkable=False):
     if len(choices) > 1:
         raise AssertionError(f"Ambiguous Android system control: {label}")
     return choices[0] if choices else None
+
+
+def files_install_switch(nodes):
+    headings = {"install unknown apps"}
+    names = {"files", "files by google"}
+    labels = {n.get("text", "").casefold() for n in nodes if n.get("package") in SETTINGS}
+    if not (headings & labels and names & labels and "allow from this source" in labels):
+        return None
+    controls = [n for n in nodes if n.get("package") in SETTINGS
+                and n.get("enabled") == "true" and n.get("checkable") == "true"
+                and n.get("class") == "android.widget.Switch"]
+    if len(controls) != 1:
+        return None
+    return controls[0]
+
+
+def confirm_files_source(ui):
+    for _ in range(12):
+        switch = files_install_switch(ui.screen())
+        if switch is None:
+            continue
+        # This must be the first grant on this fresh emulator. Do not toggle an
+        # unidentified switch or accept a system warning from another package.
+        if switch.get("checked") != "false":
+            raise AssertionError("Expected Files permission to start disabled")
+        ui.tap(switch)
+        break
+    else:
+        raise AssertionError("Android requires per-source consent, but Files settings could not be verified")
+    for _ in range(12):
+        switch = files_install_switch(ui.screen())
+        if switch is not None and switch.get("checked") == "true":
+            ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+            return
+    raise AssertionError("Files permission did not become enabled through the standard UI")
 
 
 def installed_path(report):
@@ -103,8 +140,8 @@ def main(apk):
             break
     assert opened, "Downloads did not show the staged APK in system Files"
     accepted = False
-    # No permission change is made automatically. Report a blocked source rather
-    # than injecting an install or silently bypassing the normal warning.
+    consented = False
+    reopened = False
     for _ in range(18):
         tree = ui.screen()
         button = unique_control(tree, "Install", INSTALLERS)
@@ -114,8 +151,17 @@ def main(apk):
             ui.tap(button)
             accepted = True
             break
-        if unique_control(tree, "Settings", INSTALLERS) is not None:
-            raise AssertionError("Android requires ordinary per-source consent before this install")
+        settings = unique_control(tree, "Settings", INSTALLERS)
+        if settings is not None:
+            assert not consented, "Stock installer repeated the per-source confirmation"
+            ui.tap(settings)
+            confirm_files_source(ui)
+            consented = True
+        elif consented and not reopened:
+            row = unique_control(tree, FIXTURE_APK, FILES)
+            if row is not None:
+                ui.tap(row)
+                reopened = True
     assert accepted, "Stock Package Installer did not present an Install confirmation"
     done = ui.await_node("Done")
     assert done.get("package") in INSTALLERS, "Only the system installer can confirm completion"
