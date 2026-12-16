@@ -8,7 +8,7 @@
 
 在 [Vercel 匯入專案](https://vercel.com/new/import)選擇 **Chancecmh1019/Folia**，不要選上游儲存庫。匯入前先確認準備部署的分支已包含[本專案的 Vercel 設定](../../vercel.json)。根目錄為儲存庫根目錄，不是 `public/` 或 `dist/`。使用 Node.js 24 相容環境。設定會從儲存庫讀取，不必另外覆寫。
 
-若要先驗證預覽，請先核對 Production Branch；Vercel 會把其他連線分支建成 Preview。首次建立 Git 專案時，按下 **Deploy** 可能直接建立正式部署。若不準備公開，請先在 Vercel 核對該部署的存取設定，再建置或分享連結。見 [Vercel Git 部署說明](https://vercel.com/docs/git)和 [Vite 設定](https://vercel.com/docs/frameworks/frontend/vite)。
+GitHub 的推送與合併不會自動部署。程式碼驗證由 GitHub Actions 負責。只有在確定需要網站預覽或發布時，才在已連線的 Vercel 專案以完整提交 SHA 建立部署，並確認環境及存取設定。先使用受保護的預覽驗證同一個提交，通過後再依專案流程升為正式部署。首次匯入可能直接部署，請先確認存取設定。見 [Git 部署設定](https://vercel.com/docs/project-configuration/git-configuration)與[升為正式部署](https://vercel.com/docs/deployments/promoting-a-deployment)。
 
 ## 服務與路由
 

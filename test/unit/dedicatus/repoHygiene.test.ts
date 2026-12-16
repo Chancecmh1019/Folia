@@ -99,15 +99,19 @@ describe('D703: rule docs name paths and scripts that exist', () => {
 
 describe('D704: the skill index matches skills/', () => {
     const skill = (name: string, description = 'description: 什么时候读') => `---\nname: ${name}\n${description}\n---\n正文`;
-    const index = (...names: string[]) => `# 规则\n\n## 当前项目内 skills\n\n${names.map(name => `- \`${name}\`：什么时候读`).join('\n')}\n`;
+    const index = (...names: string[]) => `# 规则\n\n## 維護工具索引\n\n${names.map(name => `- [\`${name}\`](../skills/${name}/SKILL.md)`).join('\n')}\n`;
+
+    it('reports a missing index instead of skipping validation', () => {
+        expect(keys(checkSkillIndex(repo({})))).toEqual(['D704:index:missing']);
+    });
 
     it('passes when every skill is listed under its directory name', () => {
-        expect(checkSkillIndex(repo({ 'AGENTS.md': index('one', 'two'), 'skills/one/SKILL.md': skill('one'), 'skills/two/SKILL.md': skill('two') }))).toEqual([]);
+        expect(checkSkillIndex(repo({ 'docs/repository-layout.md': index('one', 'two'), 'skills/one/SKILL.md': skill('one'), 'skills/two/SKILL.md': skill('two') }))).toEqual([]);
     });
 
     it('reports an unlisted skill, a listed one that is gone, a wrong name and a missing description', () => {
         const root = repo({
-            'AGENTS.md': index('one', 'gone'),
+            'docs/repository-layout.md': index('one', 'gone'),
             'skills/one/SKILL.md': skill('uno', 'license: x'),
             'skills/two/SKILL.md': skill('two'),
         });

@@ -310,7 +310,7 @@ packages/folium-source-kit/   纯 TS 的共用函数（exploreReads、listeningR
 ```
 
 - 新的 Dedicatus 规则：`sources/**` 不得 import `src/**`、`electron/**`；宿主只有 `src/services/onlineMusic/web/*` 可以 import `sources/*/core`。`sources/` 只对着 `mods/folium.d.ts` 和 kit 编译。
-- `AGENTS.md` 里「平台的目录名就是 `providerRegistry.ts` 登记的 id」改成 `sources/<id>/`。
+- `docs/repository-layout.md` 里「平台的目录名就是 `providerRegistry.ts` 登记的 id」改成 `sources/<id>/`。
 - 测试仍放 `test/unit/`，路径随搬移批量改。
 
 ### 6.2 构建与打包
@@ -432,7 +432,7 @@ S0–S4 与试点平台（bodian）在集成分支 `folium-2`（从 main 切，�
 | S5 迁移九家 | 顺序见下；每家一组提交：纯搬移 → Core 接缝（三家）→ client → main → 语言表 → 删 `main.cjs` / `preload.cjs` / `vite-env.d.ts` 里对应的块。bodian 随接口交付，其余八家在接口合进 main 之后一家一个 PR（见上「交付」） | 每家迁完桌面实测通过 |
 | S6 `surface` | §4.2、§4.4；`sample-video-source`。不依赖其余八家，排在 netease 之后、appleMusic 之前（见下「剩余阶段的顺序」） | 示范模组能在播放页放视频，切歌、暂停、跳转、窗口重建正常 |
 | S7 网页版 | §8，分两段。骨架（`registerWebSources()`、网页构建改走它）排在 kugou 之前；netease、kugou、qq 各自的 Core 与网页适配随各自的迁移 PR | 网页构建不含 Electron 与模组加载器，三家可用；三家迁移期间网页版一家不缺 |
-| S8 收尾 | 分三段（见下「剩余阶段的顺序」）。接口进 main 之前：注册表顺序、「设置 → 音源」页面。netease 与 qq 迁完之后：开箱引导的勾选（含只用于匹配的三选一和引导里的默认落点）、覆盖机制与上限。最后：不带内置音源的打包形态（`FOLIA_BUNDLED_SOURCES`）；删 `providerRegistry.ts` 的静态 import；文档；`AGENTS.md`；去掉音源接口的「预览」标记（见上「交付」） | §11 全部通过 |
+| S8 收尾 | 分三段（见下「剩余阶段的顺序」）。接口进 main 之前：注册表顺序、「设置 → 音源」页面。netease 与 qq 迁完之后：开箱引导的勾选（含只用于匹配的三选一和引导里的默认落点）、覆盖机制与上限。最后：不带内置音源的打包形态（`FOLIA_BUNDLED_SOURCES`）；删 `providerRegistry.ts` 的静态 import；文档；`docs/repository-layout.md`；去掉音源接口的「预览」标记（见上「交付」） | §11 全部通过 |
 
 **迁移顺序与各自逼出的宿主设施**
 

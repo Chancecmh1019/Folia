@@ -49,7 +49,7 @@ Future stable and prerelease versions must deliver **Web, Windows, macOS, Linux,
 - **Folium extensions.** Extend supported sources, player experiences, and visual components.
 - **Responsive experience.** A four-language introductory guide has been tested across mobile, tablet, and desktop browser viewports; this does not imply that the native Android app is complete.
 
-<p align="center"><img src="img/visualizer.png" alt="Folia lyrics visualization preview" width="88%"></p>
+<p align="center"><img src="docs/media/visualizer.png" alt="Folia lyrics visualization preview" width="88%"></p>
 
 ## Getting started
 
