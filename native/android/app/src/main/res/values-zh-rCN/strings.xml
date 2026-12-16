@@ -32,4 +32,16 @@
     <string name="queue_list_title">播放队列</string>
     <string name="queue_open_description">查看播放队列，%1$s</string>
     <string name="queue_changed">播放队列已更改。请重新打开队列，再选择歌曲。</string>
+    <string name="saved_playlist">已保存的本地播放列表</string>
+    <string name="saved_playlist_open">打开已保存的播放列表</string>
+    <string name="saved_playlist_replace">选择要保存的音频文件</string>
+    <string name="saved_playlist_clear">清除已保存的播放列表</string>
+    <string name="saved_playlist_clear_confirm">要移除已保存的列表并让 Folia 停止访问其中的文件吗？您的音频文件不会被删除。</string>
+    <string name="saved_playlist_replace_confirm">请选择最多 %1$d 个音频文件。更换或清除播放列表前，Folia 只会在此设备上保留所选文件的读取权限，不会修改原始文件。</string>
+    <string name="saved_playlist_cleared">已清除保存的播放列表。</string>
+    <string name="saved_playlist_saved">已在此设备上保存本地播放列表。</string>
+    <string name="saved_playlist_error">Folia 无法完成此播放列表操作。</string>
+    <string name="saved_playlist_empty">您尚未保存本地播放列表。</string>
+    <string name="saved_playlist_missing">部分已保存的文件无法读取。请重新选择文件以恢复访问。</string>
+    <string name="saved_playlist_limit">播放列表最多可保存 %1$d 个音频文件。</string>
 </resources>

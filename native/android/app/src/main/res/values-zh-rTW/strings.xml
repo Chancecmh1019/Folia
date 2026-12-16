@@ -32,4 +32,16 @@
     <string name="queue_list_title">播放佇列</string>
     <string name="queue_open_description">查看播放佇列，%1$s</string>
     <string name="queue_changed">播放佇列已變更。請重新開啟佇列，再選擇歌曲。</string>
+    <string name="saved_playlist">已儲存的本機播放清單</string>
+    <string name="saved_playlist_open">開啟已儲存的播放清單</string>
+    <string name="saved_playlist_replace">選取要儲存的音訊檔案</string>
+    <string name="saved_playlist_clear">清除已儲存的播放清單</string>
+    <string name="saved_playlist_clear_confirm">要移除已儲存的清單，並讓 Folia 停止存取該清單的檔案嗎？您的音訊檔案不會被刪除。</string>
+    <string name="saved_playlist_replace_confirm">請選取最多 %1$d 個音訊檔案。在您更換或清除播放清單前，Folia 只會在這部裝置上保留選取檔案的讀取權限，不會修改原始檔案。</string>
+    <string name="saved_playlist_cleared">已清除儲存的播放清單。</string>
+    <string name="saved_playlist_saved">已將本機播放清單儲存在這部裝置。</string>
+    <string name="saved_playlist_error">Folia 無法完成這項播放清單操作。</string>
+    <string name="saved_playlist_empty">您尚未儲存本機播放清單。</string>
+    <string name="saved_playlist_missing">有些已儲存的檔案無法讀取。請重新選取檔案以恢復存取。</string>
+    <string name="saved_playlist_limit">播放清單最多可儲存 %1$d 個音訊檔案。</string>
 </resources>
