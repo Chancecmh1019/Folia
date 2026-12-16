@@ -1,6 +1,6 @@
 {
   "name": "chancecmh1019-folia",
-  "productName": "Folia Player",
+  "productName": "Folia",
   "desktopName": "chancecmh1019-folia.desktop",
   "description": "Lyrics Reimagine",
   "author": {
@@ -96,7 +96,7 @@
   "build": {
     "extends": "file:build/bundledSources.mjs",
     "appId": "app.folia.player",
-    "productName": "Folia Player",
+    "productName": "Folia",
     "beforePack": "build/beforePack.cjs",
     "afterPack": "build/afterPack.cjs",
     "electronLanguages": [
@@ -191,6 +191,7 @@
       }
     ],
     "mac": {
+      "executableName": "Folia Player",
       "electronLanguages": [
         "en",
         "zh_CN",
@@ -228,6 +229,7 @@
       "artifactName": "Folia-${version}-macos-${arch}.${ext}"
     },
     "win": {
+      "executableName": "Folia Player",
       "artifactName": "Folia-${version}-windows-${arch}-setup.${ext}",
       "target": [
         "nsis"
@@ -245,7 +247,9 @@
     },
     "nsis": {
       "oneClick": false,
-      "shortcutName": "Folia（獨立版）",
+      "shortcutName": "Folia",
+      "menuCategory": "Folia",
+      "createDesktopShortcut": false,
       "deleteAppDataOnUninstall": false,
       "allowToChangeInstallationDirectory": false,
       "installerLanguages": [
