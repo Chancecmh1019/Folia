@@ -638,6 +638,19 @@
           }
         },
         {
+          "id": "mobile-navidrome-playlists",
+          "kind": "feat",
+          "scope": "mobile",
+          "summary": "Browse authorized Navidrome playlists",
+          "detail": {
+            "en": "Browse the playlists available to your authorized Navidrome account, then select a supported track to play. Folia reads playlists without modifying the server. ([#101](https://github.com/Chancecmh1019/Folia/pull/101))",
+            "zh-TW": "瀏覽您有權存取的 Navidrome 播放清單，再選取支援的歌曲開始播放。Folia 只讀取播放清單，不會修改伺服器資料。",
+            "zh-CN": "浏览您有权访问的 Navidrome 播放列表，再选择受支持的歌曲播放。Folia 仅读取播放列表，不会修改服务器数据。",
+            "ja": "利用が許可された Navidrome のプレイリストを参照し、対応する曲を選んで再生できます。Folia はプレイリストを読み取るだけでサーバーの内容は変更しません。",
+            "ko": "접근 권한이 있는 Navidrome 재생 목록을 찾아보고 지원되는 곡을 선택해 재생할 수 있습니다. Folia는 재생 목록을 읽기만 하며 서버 데이터를 변경하지 않습니다."
+          }
+        },
+        {
           "id": "mixed-lyrics-timing",
           "kind": "fix",
           "scope": "lyrics",
