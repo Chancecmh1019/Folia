@@ -59,7 +59,11 @@ def run(binary, scratch):
 
     def http(path, payload=None, headers=None):
         request = urllib.request.Request(base + path, data=payload, headers=headers or {})
-        return opener.open(request, timeout=6)
+        try:
+            return opener.open(request, timeout=6)
+        except urllib.error.HTTPError as failed:
+            # Only our static API path, never the token, form body or response body.
+            raise RuntimeError(f"Local Navidrome {request.get_method()} {path.split('?')[0]} returned HTTP {failed.code}") from None
 
     def json_reply(path, params=None, method="form", headers=None):
         outbound = dict(headers or {})
@@ -98,6 +102,7 @@ def run(binary, scratch):
             raise RuntimeError("Navidrome did not expose HTTPS capabilities")
         names = {entry["name"] for entry in extensions["openSubsonicExtensions"]}
         require({"apiKeyAuthentication", "formPost"}.issubset(names), "Incomplete server capabilities")
+        print("PASS real Navidrome advertised form POST and API-key capabilities.", flush=True)
         credentials = {"username": "folia-ci", "password": secrets.token_urlsafe(27)}
         session = json_reply("/compat/auth/createAdmin", credentials, "json")
         token = session["token"]
@@ -106,6 +111,7 @@ def run(binary, scratch):
         created = json_reply("/compat/api/player", {"name": "Folia CI", "apiKey": player_key}, "json",
                              {"X-ND-Authorization": "Bearer " + token})
         require(bool(created["id"]), "Disposable player was not created")
+        print("PASS real Navidrome issued a disposable player key.", flush=True)
         fields = {"c": "Folia", "v": "1.16.1", "f": "json", "apiKey": player_key}
         catalog = dict(fields, query="FoliaAuthorizedFixture", albumCount=0, artistCount=0, songCount=30)
         for _ in range(24):
@@ -147,7 +153,7 @@ if __name__ == "__main__":
         try:
             with tempfile.TemporaryDirectory(prefix="folia-nv-compat-") as work:
                 run(options.verified_binary, pathlib.Path(work))
-        except urllib.error.HTTPError as failure:
-            raise SystemExit(f"Local compatibility test HTTP error {failure.code}; no response body printed.") from None
+        except RuntimeError as failure:
+            raise SystemExit(str(failure)) from None
     else:
         raise SystemExit("Expected a verified local Navidrome binary.")
