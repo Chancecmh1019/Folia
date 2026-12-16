@@ -1,7 +1,7 @@
 name: Linux Debian installer qualification
 on:
   push:
-    branches: [engineering/linux-deb-qualification]
+    branches: [engineering/linux-deb-qualification, release/0.0.1]
 permissions:
   contents: read
 concurrency:

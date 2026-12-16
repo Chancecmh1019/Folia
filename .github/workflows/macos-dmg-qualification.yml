@@ -1,7 +1,7 @@
 name: macOS disk image qualification
 on:
   push:
-    branches: [engineering/macos-dmg-qualification]
+    branches: [engineering/macos-dmg-qualification, release/0.0.1]
 permissions:
   contents: read
 concurrency:
