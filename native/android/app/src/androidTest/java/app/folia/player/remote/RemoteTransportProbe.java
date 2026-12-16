@@ -46,6 +46,15 @@ public final class RemoteTransportProbe extends Instrumentation {
             require(rows.size() == 1 && "Folia CI".equals(rows.get(0).artist) && rows.get(0).duration == 18,
                 "catalog fields or exclusion rules failed");
             require(live.search("empty", KEY).isEmpty(), "missing track not reported as empty");
+            android.media.MediaMetadata metadata = new TrackCredits(rows.get(0).artist, rows.get(0).album)
+                .metadata(rows.get(0).title, 18_000);
+            require("Folia CI".equals(metadata.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST))
+                && "Local".equals(metadata.getString(android.media.MediaMetadata.METADATA_KEY_ALBUM)),
+                "selected catalog credits were not carried into system metadata");
+            android.media.MediaMetadata local = TrackCredits.EMPTY.metadata("Local file", 20_000);
+            require(!local.containsKey(android.media.MediaMetadata.METADATA_KEY_ARTIST)
+                && !local.containsKey(android.media.MediaMetadata.METADATA_KEY_ALBUM),
+                "empty local credits did not clear catalog metadata");
             expect(OpenSubsonicClient.Failure.AUTHENTICATION, () -> live.search("Native fixture", "bad-fixture-key"));
             OpenSubsonicClient redirected = new OpenSubsonicClient(loopback + "/redirect");
             expect(OpenSubsonicClient.Failure.NETWORK, () -> redirected.search("Native fixture", KEY));

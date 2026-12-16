@@ -26,6 +26,8 @@ struct FoliaApp: App {
 @MainActor
 private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
     @Published private(set) var filename: String?
+    @Published private(set) var catalogArtist = ""
+    @Published private(set) var catalogAlbum = ""
     @Published private(set) var playing = false
     @Published private(set) var duration: TimeInterval = 0
     @Published private(set) var position: TimeInterval = 0
@@ -146,6 +148,8 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
             remotePlaybackID = request
             remotePlayer = AVPlayer(playerItem: item)
             filename = track.title
+            catalogArtist = track.artist
+            catalogAlbum = track.album
             duration = seconds
             position = 0
             unavailable = false
@@ -281,12 +285,15 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
         let remote = MPRemoteCommandCenter.shared()
         remote.previousTrackCommand.isEnabled = queue.indices.contains(queueIndex - 1)
         remote.nextTrackCommand.isEnabled = queue.indices.contains(queueIndex + 1)
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+        var metadata: [String: Any] = [
             MPMediaItemPropertyTitle: filename,
             MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: position,
             MPNowPlayingInfoPropertyPlaybackRate: playing ? 1.0 : 0.0,
         ]
+        if !catalogArtist.isEmpty { metadata[MPMediaItemPropertyArtist] = catalogArtist }
+        if !catalogAlbum.isEmpty { metadata[MPMediaItemPropertyAlbumTitle] = catalogAlbum }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = metadata
     }
 
     private func installRemoteCommands() {
@@ -356,6 +363,8 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
         scopedURL?.stopAccessingSecurityScopedResource()
         scopedURL = nil
         filename = nil
+        catalogArtist = ""
+        catalogAlbum = ""
         duration = 0
         position = 0
     }
@@ -1071,6 +1080,14 @@ private struct LocalPlayerView: View {
                         .accessibilityIdentifier("pick-queue")
                     if let name = player.filename {
                         Text(name).accessibilityIdentifier("track-name")
+                        if !player.catalogArtist.isEmpty {
+                            Text(verbatim: player.catalogArtist).foregroundStyle(.secondary)
+                                .accessibilityIdentifier("track-artist")
+                        }
+                        if !player.catalogAlbum.isEmpty {
+                            Text(verbatim: player.catalogAlbum).foregroundStyle(.secondary)
+                                .accessibilityIdentifier("track-album")
+                        }
                         Slider(
                             value: Binding(get: { draftPosition ?? player.position }, set: { value in
                                 if editingPosition { draftPosition = value }
@@ -1419,6 +1436,10 @@ private func runInternalRemoteSmoke(port: Int) async {
             player.tick()
         }
         checks["nativeRemotePlay"] = player.playing && player.position >= 0.8
+        let remoteMetadata = MPNowPlayingInfoCenter.default().nowPlayingInfo
+        checks["nowPlayingCredits"] = player.catalogArtist == "Folia CI" && player.catalogAlbum == "Local"
+            && remoteMetadata?[MPMediaItemPropertyArtist] as? String == "Folia CI"
+            && remoteMetadata?[MPMediaItemPropertyAlbumTitle] as? String == "Local"
         player.seek(10.5)
         for _ in 0..<55 where player.position < 11 {
             try? await Task.sleep(for: .milliseconds(100))
@@ -1433,6 +1454,11 @@ private func runInternalRemoteSmoke(port: Int) async {
         let local = FileManager.default.temporaryDirectory.appendingPathComponent("FoliaSmoke.wav")
         player.open(local)
         checks["localHandoff"] = player.filename == "FoliaSmoke.wav" && !player.playing
+            && player.catalogArtist.isEmpty && player.catalogAlbum.isEmpty
+        player.play()
+        let localMetadata = MPNowPlayingInfoCenter.default().nowPlayingInfo
+        checks["localCreditsCleared"] = localMetadata?[MPMediaItemPropertyTitle] as? String == "FoliaSmoke.wav"
+            && localMetadata?[MPMediaItemPropertyArtist] == nil && localMetadata?[MPMediaItemPropertyAlbumTitle] == nil
     } catch {
         // Tests use generated audio and a throwaway credential; report only a typed phase.
         if let failure = error as? RemoteLibraryClient.Failure {
