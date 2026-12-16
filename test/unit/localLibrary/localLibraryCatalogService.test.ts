@@ -116,7 +116,7 @@ describe('localLibraryCatalogService', () => {
     it('stores a checked local cover, reopens it, and restores the unchanged embedded cover on removal', async () => {
         const embeddedAsset = 'sha256:' + 'a'.repeat(64);
         const assets = new Map<string, ArrayBuffer>([[embeddedAsset, new ArrayBuffer(8)]]);
-        const bytes = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aTbcAAAAASUVORK5CYII=', 'base64'));
+        const bytes = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAFElEQVR4nGPUD8hjgAEmBiSAwgEAIp4A877FOpwAAAAASUVORK5CYII=', 'base64'));
         const bitmap = { width: 1, height: 1, close: vi.fn() };
         const decode = vi.fn().mockResolvedValue(bitmap);
         vi.stubGlobal('createImageBitmap', decode);

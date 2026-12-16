@@ -64,6 +64,9 @@ jobs:
           FOLIA_COMMIT_NAME_LOOKUP: 'off'
       - name: Install Chromium for layout checks
         run: npm exec -- playwright install --with-deps chromium
+      - name: Verify local PNG/JPEG cover decoding in Chromium
+        if: github.event_name == 'pull_request' && github.head_ref == 'engineering/e03-local-cover' && github.event.pull_request.head.repo.full_name == github.repository
+        run: node project/local-cover-decoder-smoke.cjs
       - name: Exercise responsive guide and player
         run: |
           npm exec -- vite preview --host 127.0.0.1 --port 4173 --strictPort &

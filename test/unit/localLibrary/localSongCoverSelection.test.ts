@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAX_LOCAL_SONG_COVER_BYTES, prepareLocalSongCover } from '@/services/localSongCoverSelection';
 
 const png = () => Uint8Array.from(Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/XV0AAAAASUVORK5CYII=', 'base64',
+    'iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAFElEQVR4nGPUD8hjgAEmBiSAwgEAIp4A877FOpwAAAAASUVORK5CYII=', 'base64',
 ));
 const jpegHeader = (width: number, height: number) => Uint8Array.of(
     0xff, 0xd8, 0xff, 0xc0, 0, 11, 8, height >> 8, height & 255, width >> 8, width & 255, 1, 1, 0x11, 0,
