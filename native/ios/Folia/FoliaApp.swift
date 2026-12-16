@@ -26,6 +26,9 @@ struct FoliaApp: App {
 @MainActor
 private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
     @Published private(set) var filename: String?
+    @Published private(set) var localTagTitle: String?
+    var displayTitle: String? { localTagTitle ?? filename }
+    private var tagTask: Task<Void, Never>?
     @Published private(set) var catalogArtist = ""
     @Published private(set) var catalogAlbum = ""
     @Published private(set) var playing = false
@@ -117,6 +120,7 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
             audio = candidate
             candidate.delegate = self
             filename = url.lastPathComponent
+            readLocalTags(url, for: candidate)
             duration = candidate.duration
             position = 0
             unavailable = false
@@ -125,6 +129,29 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
             if scoped { url.stopAccessingSecurityScopedResource() }
             unavailable = true
             return false
+        }
+    }
+
+    private func readLocalTags(_ url: URL, for owner: AVAudioPlayer) {
+        tagTask = Task { [weak self, weak owner] in
+            // Hold an independent grant across metadata I/O; playback may close first.
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            let asset = AVURLAsset(url: url)
+            guard let tags = try? await asset.load(.commonMetadata), !Task.isCancelled else { return }
+            func read(_ identifier: AVMetadataIdentifier) async -> String {
+                guard let item = AVMetadataItem.metadataItems(from: tags, filteredByIdentifier: identifier).first,
+                      let value = try? await item.load(.stringValue), value.utf16.count <= 512 else { return "" }
+                return value.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            let title = await read(.commonIdentifierTitle)
+            let artist = await read(.commonIdentifierArtist)
+            let album = await read(.commonIdentifierAlbumName)
+            guard !Task.isCancelled, let self, let owner, self.audio === owner else { return }
+            if !title.isEmpty { self.localTagTitle = title }
+            self.catalogArtist = artist
+            self.catalogAlbum = album
+            self.updateNowPlaying()
         }
     }
 
@@ -290,12 +317,12 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
     }
 
     private func updateNowPlaying() {
-        guard !commandTargets.isEmpty, let filename else { return }
+        guard !commandTargets.isEmpty, let displayTitle else { return }
         let remote = MPRemoteCommandCenter.shared()
         remote.previousTrackCommand.isEnabled = queue.indices.contains(queueIndex - 1)
         remote.nextTrackCommand.isEnabled = queue.indices.contains(queueIndex + 1)
         var metadata: [String: Any] = [
-            MPMediaItemPropertyTitle: filename,
+            MPMediaItemPropertyTitle: displayTitle,
             MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: position,
             MPNowPlayingInfoPropertyPlaybackRate: playing ? 1.0 : 0.0,
@@ -372,7 +399,10 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
         remoteUnavailable = false
         scopedURL?.stopAccessingSecurityScopedResource()
         scopedURL = nil
+        tagTask?.cancel()
+        tagTask = nil
         filename = nil
+        localTagTitle = nil
         catalogArtist = ""
         catalogAlbum = ""
         duration = 0
@@ -1226,7 +1256,7 @@ private struct LocalPlayerView: View {
                         .accessibilityIdentifier("pick-audio")
                     Button("Choose files for the queue") { presentPicker(.queue) }
                         .accessibilityIdentifier("pick-queue")
-                    if let name = player.filename {
+                    if let name = player.displayTitle {
                         Text(name).accessibilityIdentifier("track-name")
                         if !player.catalogArtist.isEmpty {
                             Text(verbatim: player.catalogArtist).foregroundStyle(.secondary)
@@ -1604,6 +1634,24 @@ private func runInternalAudioSmoke() async {
         try? await Task.sleep(for: .milliseconds(100))
     }
     checks["queueAutoAdvance"] = player.queueIndex == 1 && player.filename == second.lastPathComponent && player.playing
+    player.close()
+    let tagged = directory.appendingPathComponent("FoliaLocalTags.m4a")
+    player.open(tagged)
+    player.play()
+    player.pause()
+    for _ in 0..<30 where player.displayTitle != "夜空" {
+        try? await Task.sleep(for: .milliseconds(100))
+    }
+    let localTags = MPNowPlayingInfoCenter.default().nowPlayingInfo
+    checks["embeddedTags"] = player.displayTitle == "夜空" && player.catalogArtist == "테스트"
+        && player.catalogAlbum == "星の記録" && localTags?[MPMediaItemPropertyTitle] as? String == "夜空"
+        && localTags?[MPMediaItemPropertyArtist] as? String == "테스트"
+        && localTags?[MPMediaItemPropertyAlbumTitle] as? String == "星の記録"
+    player.open(tagged)
+    player.open(source)
+    try? await Task.sleep(for: .milliseconds(300))
+    checks["embeddedTagsCleared"] = player.displayTitle == source.lastPathComponent
+        && player.catalogArtist.isEmpty && player.catalogAlbum.isEmpty
     player.close()
     checks["closed"] = player.filename == nil && !player.playing && player.lyrics.isEmpty && player.queue.isEmpty
     checks["nowPlayingCleared"] = MPNowPlayingInfoCenter.default().nowPlayingInfo == nil

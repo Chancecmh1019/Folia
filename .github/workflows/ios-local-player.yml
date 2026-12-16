@@ -4,12 +4,14 @@ on:
     branches: [main]
     paths:
       - 'native/ios/**'
+      - 'native/fixtures/**'
       - '.github/workflows/ios-local-player.yml'
       - 'native/android/ci/remote-library-fixture.py'
   push:
     branches: [main]
     paths:
       - 'native/ios/**'
+      - 'native/fixtures/**'
       - '.github/workflows/ios-local-player.yml'
       - 'native/android/ci/remote-library-fixture.py'
   workflow_dispatch:
@@ -86,6 +88,8 @@ jobs:
           printf '%s\n' '[00:01.000]繁體歌詞' '[00:10.000]한국어' > "$temp/FoliaSmoke.lrc"
           cp "$fixture" "$temp/FoliaSmokeSecond.wav"
           shasum -a 256 "$fixture" > "$dir/FIXTURE_SHA256"
+          cp native/fixtures/FoliaLocalTags.m4a "$temp/FoliaLocalTags.m4a"
+          cmp native/fixtures/FoliaLocalTags.m4a "$temp/FoliaLocalTags.m4a"
           xcrun simctl terminate "$device" "$bundle"
           SIMCTL_CHILD_FOLIA_INTERNAL_AUDIO_SMOKE=1 xcrun simctl launch "$device" "$bundle"
           for attempt in {1..30}; do
@@ -94,7 +98,7 @@ jobs:
           done
           cp "$temp/folia-audio-smoke.json" "$dir/audio-smoke.json"
           cat "$dir/audio-smoke.json"
-          jq -e 'keys == ["advanced","closed","invalidLyricsPreserved","invalidSourcePreservedSelection","lyricJumpRejectsInvalidSelection","lyricSeekBackward","lyricSeekForward","nowPlayingCleared","nowPlayingPaused","nowPlayingStarted","opened","paused","playing","queueAutoAdvance","queueInvalidPreserved","queueReady","queueSelection","queueSystemControls","seekResumed"] and all(.[]; . == true)' "$dir/audio-smoke.json"
+          jq -e 'keys == ["advanced","closed","embeddedTags","embeddedTagsCleared","invalidLyricsPreserved","invalidSourcePreservedSelection","lyricJumpRejectsInvalidSelection","lyricSeekBackward","lyricSeekForward","nowPlayingCleared","nowPlayingPaused","nowPlayingStarted","opened","paused","playing","queueAutoAdvance","queueInvalidPreserved","queueReady","queueSelection","queueSystemControls","seekResumed"] and all(.[]; . == true)' "$dir/audio-smoke.json"
           shasum -a 256 -c "$dir/FIXTURE_SHA256"
           # Keep the checksum rather than exposing a runner path in downloadable evidence.
           sed -i '' 's|  .*|  FoliaSmoke.wav|' "$dir/FIXTURE_SHA256"

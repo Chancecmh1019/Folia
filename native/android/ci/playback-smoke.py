@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 import wave
 import xml.etree.ElementTree as ET
 
@@ -356,6 +357,22 @@ def main():
     adb("shell", "cmd", "media_session", "dispatch", "pause")
     await_node("Paused", PACKAGE)
     assert 1 <= position() < 20, "Saved playlist did not restart usable native playback"
+
+    tagged = "FoliaLocalTags.m4a"
+    tagged_path = f"/sdcard/Download/{tagged}"
+    stage_fixture(str(Path(__file__).resolve().parents[2] / "fixtures" / tagged), tagged)
+    original_tags_file = adb("shell", "sha256sum", tagged_path)
+    tap(await_node(LABEL, PACKAGE))
+    tap(choose_fixture(tagged))
+    for label in ("夜空", "테스트", "星の記録"):
+        await_node(label, PACKAGE)
+    assert "夜空" in adb("shell", "dumpsys", "media_session")
+    tap(await_node(LABEL, PACKAGE))
+    tap(choose_fixture())
+    await_node(FIXTURE, PACKAGE)
+    assert all(find(screen(), label, PACKAGE) is None for label in ("夜空", "테스트", "星の記録"))
+    assert adb("shell", "sha256sum", tagged_path) == original_tags_file
+    print("PASS local tags shown, published to Android media session, cleared on switch, and file unchanged.")
 
     # Remove only the second ADB-generated file from the disposable emulator.
     adb("shell", "am", "force-stop", PACKAGE)
