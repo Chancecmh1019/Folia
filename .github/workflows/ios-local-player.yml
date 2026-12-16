@@ -94,7 +94,7 @@ jobs:
           done
           cp "$temp/folia-audio-smoke.json" "$dir/audio-smoke.json"
           cat "$dir/audio-smoke.json"
-          jq -e 'keys == ["advanced","closed","invalidLyricsPreserved","invalidSourcePreservedSelection","lyricSeekBackward","lyricSeekForward","nowPlayingCleared","nowPlayingPaused","nowPlayingStarted","opened","paused","playing","queueAutoAdvance","queueInvalidPreserved","queueReady","queueSelection","queueSystemControls","seekResumed"] and all(.[]; . == true)' "$dir/audio-smoke.json"
+          jq -e 'keys == ["advanced","closed","invalidLyricsPreserved","invalidSourcePreservedSelection","lyricJumpRejectsInvalidSelection","lyricSeekBackward","lyricSeekForward","nowPlayingCleared","nowPlayingPaused","nowPlayingStarted","opened","paused","playing","queueAutoAdvance","queueInvalidPreserved","queueReady","queueSelection","queueSystemControls","seekResumed"] and all(.[]; . == true)' "$dir/audio-smoke.json"
           shasum -a 256 -c "$dir/FIXTURE_SHA256"
           # Keep the checksum rather than exposing a runner path in downloadable evidence.
           sed -i '' 's|  .*|  FoliaSmoke.wav|' "$dir/FIXTURE_SHA256"

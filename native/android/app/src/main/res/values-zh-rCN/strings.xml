@@ -59,4 +59,5 @@
     <string name="remote_library_unsupported">曲库必须支持 API 密钥和表单 POST，原始音频也必须支持分段读取。</string>
     <string name="remote_library_rate">曲库收到过多请求。请稍后重试。</string>
     <string name="remote_library_response">曲库返回了不受支持的目录或音频格式。</string>
+    <string name="browse_lyrics">浏览同步歌词</string>
 </resources>
