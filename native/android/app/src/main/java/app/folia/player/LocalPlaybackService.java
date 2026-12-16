@@ -235,7 +235,9 @@ public final class LocalPlaybackService extends Service {
             .setActions(ready ? PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
                 | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SEEK_TO : 0)
             .setState(state, position(), playing ? 1f : 0f, SystemClock.elapsedRealtime()).build());
-        if (promoted) notifications.notify(NOTIFICATION_ID, notification());
+        // Replace the existing foreground MediaStyle notification; never post a
+        // general notification or request notification permission for local playback.
+        if (promoted) startForeground(NOTIFICATION_ID, notification());
         if (changed != null) changed.run();
     }
 
