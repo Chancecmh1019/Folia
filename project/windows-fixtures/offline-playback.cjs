@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
+const { openImportedFolderByCard } = require('./open-imported-folder.cjs');
 const { pressInstalledImportButton } = require('./import-button.cjs');
 const { observeImport } = require('./import-progress.cjs');
 
@@ -256,10 +257,10 @@ async function exerciseOfflinePlayback(page, version, {
       await page.getByRole('button', { name: 'Import Folder', exact: true }).first().click({ timeout: 20_000 });
     }
     // A folder appearing on the carousel proves import created a group, not that
-    // the detail view opened. Use its real keyboard activation and assert the
-    // visible track row, not the first matching node in the transition tree.
+    // the detail view opened. Activate the exact folder card through normal UI
+    // input and require its visible track before proceeding to playback.
     if (keyboardOnboarding) {
-      await openImportedFolderWithKeyboard(page);
+      await openImportedFolderByCard(page, folderName, trackName);
       console.log('PASS local folder view displays the imported track');
     } else {
       const cardTitle = page.locator('[data-folia-card-title]').filter({ hasText: folderName });

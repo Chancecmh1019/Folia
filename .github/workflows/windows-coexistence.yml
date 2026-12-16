@@ -35,12 +35,16 @@ jobs:
           if ($proof.passed -ne $true -or $proof.installedFixtures -ne 2 -or
               $proof.runId -ne $env:GITHUB_RUN_ID -or $proof.sha -ne $env:GITHUB_SHA) { throw 'Fixture result did not match this job and revision' }
   qualify-player:
-    if: github.repository == 'Chancecmh1019/Folia' && github.event_name == 'push'
+    if: github.repository == 'Chancecmh1019/Folia' && github.event_name == 'push' && github.ref == 'refs/heads/engineering/windows-current-candidate'
     needs: coexistence
     runs-on: windows-2025
     timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: candidate
     env:
       FOLIA_WINDOWS_QUALIFICATION: '1'
+      FOLIA_WINDOWS_RELEASE_SOURCE: bebe5b97fe537307f02b412369fcb75b0a7c1725
       FOLIA_WINDOWS_GENUINE_UPSTREAM: ${{ github.ref == 'refs/heads/engineering/windows-current-candidate' && '1' || '0' }}
       FOLIA_BUNDLED_SOURCES: ''
       FOLIA_LYRIC_FALLBACK_PLATFORMS: ''
@@ -51,15 +55,39 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Check out the unchanged release source separately from the test harness
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: release/0.0.1
+          path: candidate
+          persist-credentials: false
+      - name: Require the pinned source and unchanged packaging allowlist
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -cne $env:FOLIA_WINDOWS_RELEASE_SOURCE) { throw 'Release candidate changed' }
+          if ((git status --porcelain --untracked-files=no)) { throw 'The candidate checkout is not clean' }
+          $manifest = Get-Content package.json -Raw | ConvertFrom-Json
+          if ($manifest.version -cne '0.0.1' -or ($manifest.build.files -join ';') -cne 'dist/**/*;electron/**/*;shared/**/*;package.json;build/miao.png;build/thumbar/*.png') {
+            throw 'Unexpected version or distribution contents'
+          }
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version-file: .nvmrc
+          node-version-file: candidate/.nvmrc
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test project/windows-fixtures/import-progress.test.cjs
       - run: npm run sources:build
       - run: npm exec -- vite build
       - run: npm run build:wallpaper-helper
+      - name: Add only external test inputs after building the unmodified app
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:GITHUB_WORKSPACE 'project/windows-fixtures'
+          foreach ($file in @('offline-playback.cjs', 'open-imported-folder.cjs')) {
+            Copy-Item -LiteralPath (Join-Path $dir $file) -Destination (Join-Path 'project/windows-fixtures' $file)
+          }
+          $changed = @(git diff --name-only HEAD)
+          if ($changed.Count -ne 1 -or $changed[0] -ne 'project/windows-fixtures/offline-playback.cjs') { throw 'A non-test input changed' }
       - name: Build, install, launch and remove the real local-only player
         run: node project/windows-fixtures/qualify-player.cjs
       - name: Require evidence for actual installed player
@@ -68,6 +96,7 @@ jobs:
           $file = Join-Path $env:RUNNER_TEMP 'folia-windows-player-result.json'
           if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw 'No installed player validation evidence' }
           $proof = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
+          if ((git rev-parse HEAD) -cne $env:FOLIA_WINDOWS_RELEASE_SOURCE) { throw 'Release source moved during fixture' }
           if ($proof.passed -ne $true -or $proof.installedActualPlayer -ne $true -or $proof.offlinePlaybackPassed -ne $true -or
               $proof.runId -ne $env:GITHUB_RUN_ID -or $proof.sha -ne $env:GITHUB_SHA) { throw 'Incorrect player validation receipt' }
           if ($env:FOLIA_WINDOWS_GENUINE_UPSTREAM -eq '1' -and
@@ -99,12 +128,13 @@ jobs:
           }
           "$($proof.installerSha256)  $name" | Set-Content -LiteralPath (Join-Path $out.FullName 'SHA256SUMS.txt') -Encoding ASCII
           Copy-Item -LiteralPath $proofPath -Destination $out.FullName
+          $env:FOLIA_WINDOWS_RELEASE_SOURCE | Set-Content -LiteralPath (Join-Path $out.FullName 'SOURCE_COMMIT') -Encoding ASCII
           'Internal Windows qualification only. Local WAV/LRC, genuine upstream coexistence and profile preservation; public download trust not verified.' |
             Set-Content -LiteralPath (Join-Path $out.FullName 'SCOPE.txt') -Encoding ASCII
       - if: github.ref == 'refs/heads/engineering/windows-current-candidate'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: folia-windows-internal-${{ github.sha }}
+          name: folia-windows-exact-${{ env.FOLIA_WINDOWS_RELEASE_SOURCE }}
           path: ${{ runner.temp }}/folia-windows-internal/
           if-no-files-found: error
           retention-days: 3
