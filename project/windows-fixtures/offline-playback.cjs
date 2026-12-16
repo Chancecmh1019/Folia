@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
+const { pressInstalledImportButton } = require('./import-button.cjs');
 
 const trackName = 'Folia Offline Qualification';
 const folderName = 'Folia QA Music';
@@ -96,35 +97,52 @@ async function openLibraryAfterOnboarding(page, { keyboardOnboarding = false } =
 async function openImportedFolderWithKeyboard(page, { timeout = 30_000 } = {}) {
   const deadline = Date.now() + timeout;
   let activated = false;
+  let moved = false;
   let evidence;
   do {
-    // An occluded Electron renderer can answer CDP while not scheduling
-    // animation frames. Sample the exact visible UI from Node, not a locator
-    // wait. Enter selects the focused carousel item, so verify its identity.
-    evidence = await page.evaluate(({ folderName, trackName, activated }) => {
+    // The synthetic import creates two cards: All Songs is initially focused,
+    // and the imported folder is adjacent. Identify the actual folder first,
+    // verify the focused heading, then send one ordinary navigation key.
+    evidence = await page.evaluate(({ folderName, trackName, activated, moved }) => {
       const visible = node => Boolean(node?.isConnected && node.getClientRects().length
         && getComputedStyle(node).visibility === 'visible');
-      const titleIs = (node, name) => node.textContent?.trim() === name;
+      const titleOf = node => node.textContent?.trim() ?? '';
       const matches = [...document.querySelectorAll('[data-grid3d-slider]')].filter(slider =>
-        visible(slider) && [...(slider.parentElement?.querySelectorAll('h3') ?? [])].some(title =>
-          !slider.contains(title) && visible(title) && titleIs(title, folderName)),
+        visible(slider) && [...slider.querySelectorAll('[data-folia-card-title]')].some(title => visible(title) && titleOf(title) === folderName),
       );
+      const slider = matches.length === 1 ? matches[0] : null;
+      const names = slider ? [...slider.querySelectorAll('[data-folia-card-title]')].filter(visible).map(titleOf) : [];
+      const focused = slider ? [...(slider.parentElement?.querySelectorAll('h3') ?? [])].filter(title =>
+        !slider.contains(title) && visible(title)).map(titleOf) : [];
       const track = [...document.querySelectorAll('[data-grid-canvas] [data-folia-card-title]')]
-        .some(title => visible(title) && titleIs(title, trackName));
+        .some(title => visible(title) && titleOf(title) === trackName);
       const dialog = [...document.querySelectorAll('[role="dialog"], dialog[open]')].some(visible);
-      if (!activated && !dialog && matches.length === 1) matches[0].focus();
+      let key = null;
+      if (!activated && !dialog && slider && focused.length === 1) {
+        const current = names.indexOf(focused[0]);
+        const target = names.indexOf(folderName);
+        if (focused[0] === folderName) key = 'Enter';
+        else if (!moved && current >= 0 && Math.abs(target - current) === 1) key = target > current ? 'ArrowRight' : 'ArrowLeft';
+        if (key) slider.focus();
+      }
       return { track, dialog, matchingSliders: matches.length, documentFocused: document.hasFocus(),
-        prepared: !activated && !dialog && matches.length === 1 && document.activeElement === matches[0] };
-    }, { folderName, trackName, activated });
+        cardCount: names.length, focused: focused[0] === folderName ? 'imported-folder' : focused.length === 1 ? 'another-card' : 'unknown',
+        prepared: Boolean(key && document.activeElement === slider), key };
+    }, { folderName, trackName, activated, moved });
     if (activated && evidence.track && !evidence.dialog) return;
-    if (evidence.prepared) {
-      console.log('PASS local library focuses the imported folder');
-      await page.keyboard.press('Enter');
-      activated = true;
+    if (evidence.prepared && evidence.key) {
+      await page.keyboard.press(evidence.key);
+      if (evidence.key === 'Enter') {
+        console.log('PASS activated the verified imported folder card');
+        activated = true;
+      } else {
+        console.log('PASS moved from the current card toward the imported folder');
+        moved = true;
+      }
     }
     await delay(75);
   } while (Date.now() < deadline);
-  throw new Error(`Imported folder did not open in the installed library: ${JSON.stringify({ ...evidence, activated })}`);
+  throw new Error(`Imported folder did not open in the installed library: ${JSON.stringify({ ...evidence, activated, moved })}`);
 }
 
 async function exerciseOfflinePlayback(page, version, {
@@ -163,11 +181,21 @@ async function exerciseOfflinePlayback(page, version, {
       await writable.write(value);
       await writable.close();
     }
-    window.showDirectoryPicker = async () => fixture;
+    window.__foliaQualificationPickerCalls = 0;
+    window.showDirectoryPicker = async () => {
+      window.__foliaQualificationPickerCalls++;
+      return fixture;
+    };
   }, { wave: generateWave(), trackName, folderName });
 
   await openLibraryAfterOnboarding(page, { keyboardOnboarding });
-  await page.getByRole('button', { name: 'Import Folder', exact: true }).first().click({ timeout: 20_000 });
+  if (keyboardOnboarding) {
+    await pressInstalledImportButton(page, {
+      verifyPicker: () => page.evaluate(() => window.__foliaQualificationPickerCalls === 1),
+    });
+  } else {
+    await page.getByRole('button', { name: 'Import Folder', exact: true }).first().click({ timeout: 20_000 });
+  }
   // A folder appearing on the carousel proves import created a group, not that
   // the detail view opened. Use its real keyboard activation and assert the
   // visible track row, not the first matching node in the transition tree.
