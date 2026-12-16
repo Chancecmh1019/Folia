@@ -15,4 +15,8 @@
     <string name="error_focus">다른 앱에서 오디오를 사용 중이므로 재생할 수 없습니다.</string>
     <string name="selected_audio">선택한 오디오</string>
     <string name="seek">재생 위치</string>
+    <string name="release_notes">버전 업데이트</string>
+    <string name="release_notes_title">버전 업데이트 · v%1$s</string>
+    <string name="release_notes_unavailable">설치된 버전에 포함된 업데이트 안내가 없습니다.</string>
+    <string name="release_notes_0_0_1">Android 네이티브 앱은 시스템 파일 선택기로 기기에 저장된 오디오를 열고 로그인 없이 재생할 수 있습니다. 앱을 열어 둔 동안 재생, 일시 정지, 재생 위치 이동을 할 수 있으며 원본 파일은 변경하지 않습니다. 온라인 음악 제공자, 보관함 편집기, 백그라운드 재생은 지원하지 않습니다.</string>
 </resources>
