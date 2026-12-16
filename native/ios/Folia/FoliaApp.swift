@@ -1068,6 +1068,7 @@ private struct LocalPlayerView: View {
     @StateObject private var player = LocalPlayer()
     @State private var picker = false
     @State private var remoteSheet = false
+    @State private var releaseNotes = false
     private struct LyricsSelection: Identifiable {
         let id: UUID
         let timeline: LrcTimeline
@@ -1181,7 +1182,10 @@ private struct LocalPlayerView: View {
                         .accessibilityIdentifier("remote-library")
                 }
                 if let version = Bundle.main.object(forInfoDictionaryKey: "FoliaDistributionVersion") as? String {
+                    Button("Version updates") { releaseNotes = true }
+                        .accessibilityIdentifier("version-updates")
                     Text(verbatim: "Folia \(version)").foregroundStyle(.secondary)
+                        .accessibilityIdentifier("installed-version")
                 }
             }
             .navigationTitle("Local music")
@@ -1206,6 +1210,44 @@ private struct LocalPlayerView: View {
             }
         }
         .sheet(isPresented: $remoteSheet) { RemoteLibrarySheet(player: player) }
+        .sheet(isPresented: $releaseNotes) {
+            NavigationStack {
+                List {
+                    if let version = Bundle.main.object(forInfoDictionaryKey: "FoliaDistributionVersion") as? String {
+                        Text(verbatim: "v\(version)").font(.headline)
+                            .accessibilityIdentifier("version-notes-installed")
+                        if version == "0.0.1" {
+                            Section {
+                                Text("Open audio from your device, queue several tracks, and save one playlist to reopen after restarting Folia. Original audio files are not modified.")
+                            } header: {
+                                Text("Local playback and saved playlists").accessibilityIdentifier("version-notes-topic-1")
+                            }
+                            Section {
+                                Text("Open a separate LRC file for synchronized lyrics. Use system media controls to play, pause, and switch between tracks in the queue. Tap a lyric line to seek to that time without changing whether the track is playing.")
+                            } header: {
+                                Text("Synchronized lyrics and system controls").accessibilityIdentifier("version-notes-topic-2")
+                            }
+                            Section {
+                                Text("Connect to a library you can access, search its catalog, and play supported original audio. Folia does not save the API key.")
+                            } header: {
+                                Text("Authorized Navidrome libraries").accessibilityIdentifier("version-notes-topic-3")
+                            }
+                            Section {
+                                Text("Navidrome support does not include the desktop provider catalog or the desktop library editor.")
+                            } header: {
+                                Text("Mobile scope").accessibilityIdentifier("version-notes-topic-4")
+                            }
+                        } else {
+                            Text("No release notes are bundled for this installed version.")
+                        }
+                    } else {
+                        Text("No release notes are bundled for this installed version.")
+                    }
+                }
+                .navigationTitle("Version updates")
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { releaseNotes = false } } }
+            }
+        }
         .confirmationDialog("Choose files to save", isPresented: $replacePlaylistPrompt, titleVisibility: .visible) {
             Button("Choose audio files") { presentPicker(.savedPlaylist) }
             Button("Cancel", role: .cancel) {}

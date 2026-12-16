@@ -120,6 +120,35 @@ final class LocalAudioPickerTests: XCTestCase {
     }
 
     @MainActor
+    func testReleaseNotesMatchInstalledVersion() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let footer = app.staticTexts["installed-version"]
+        makeVisible(footer, in: app)
+        let installed = footer.label
+        XCTAssertTrue(installed.hasPrefix("Folia "))
+        let version = String(installed.dropFirst("Folia ".count))
+        let entry = app.buttons["version-updates"]
+        makeVisible(entry, in: app)
+        entry.tap()
+
+        let heading = app.staticTexts["version-notes-installed"]
+        XCTAssertTrue(heading.waitForExistence(timeout: 8))
+        XCTAssertEqual(heading.label, "v\(version)")
+        if version == "0.0.1" {
+            let item = app.staticTexts["version-notes-topic-3"]
+            makeVisible(item, in: app)
+            XCTAssertEqual(item.label, "Authorized Navidrome libraries")
+        } else {
+            XCTAssertTrue(app.staticTexts["No release notes are bundled for this installed version."].exists)
+        }
+        app.buttons["Close"].tap()
+        XCTAssertTrue(entry.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     private func makeVisible(_ element: XCUIElement, in app: XCUIApplication, towardTop: Bool = false) {
         for _ in 0..<4 {
             if element.waitForExistence(timeout: 2), element.isHittable { return }
