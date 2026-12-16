@@ -20,7 +20,23 @@ test ! -e "$download" && test ! -L "$download"
 test ! -e "$application" && test ! -L "$application"
 python3 project/macos-fixtures/serve-qualification-dmg.py "$file" 48173 >"$dir/http.log" 2>&1 &
 server=$!
-trap 'kill "$server" 2>/dev/null || true; hdiutil detach "$mount" >/dev/null 2>&1 || true' EXIT
+browser_request=''
+app_request=''
+cleanup() {
+    # Reap only requests that are still child processes of this script.
+    for job in "$browser_request" "$app_request" "$server"; do
+        if [[ -n "$job" ]] && jobs -pr | grep -Fx -- "$job" >/dev/null; then
+            kill "$job" 2>/dev/null || true
+        fi
+    done
+    [[ -z "$browser_request" ]] || wait "$browser_request" 2>/dev/null || true
+    [[ -z "$app_request" ]] || wait "$app_request" 2>/dev/null || true
+    wait "$server" 2>/dev/null || true
+    if [[ -e "$mount/Folia Independent.app" ]]; then
+        hdiutil detach "$mount" >/dev/null 2>&1 || true
+    fi
+}
+trap cleanup EXIT
 ready=false
 for ((i=0; i<12; i++)); do
     if curl -fsS --max-time 1 'http://127.0.0.1:48173/ready' >/dev/null 2>&1; then ready=true; break; fi
@@ -28,7 +44,9 @@ for ((i=0; i<12; i++)); do
 done
 test "$ready" = true
 test -d "/Applications/Google Chrome.app"
-open -a "Google Chrome" 'http://127.0.0.1:48173/candidate.dmg'
+echo 'Requesting a normal Chrome download through LaunchServices.'
+open -a "Google Chrome" 'http://127.0.0.1:48173/candidate.dmg' >"$dir/chrome-open.log" 2>&1 &
+browser_request=$!
 for ((i=0; i<45; i++)); do
     if [[ -f "$download" && ! -L "$download" ]] && xattr -p com.apple.quarantine "$download" >/dev/null 2>&1; then
         downloaded="$(shasum -a 256 "$download" | awk '{print $1}')"
@@ -38,7 +56,10 @@ for ((i=0; i<45; i++)); do
 done
 if [[ "${downloaded:-}" != "$digest" ]]; then
     echo 'No complete Chrome download with its original quarantine attribute; first-open inconclusive.'
-    cat "$dir/http.log"
+    cat "$dir/http.log" "$dir/chrome-open.log"
+    if jobs -pr | grep -Fx -- "$browser_request" >/dev/null; then
+        echo 'LaunchServices browser request was still pending at the download deadline.'
+    fi
     if [[ -f "$download" && ! -L "$download" ]]; then
         stat -f 'Completed-path bytes: %z' "$download"
         if xattr -p com.apple.quarantine "$download" >/dev/null 2>&1; then
@@ -55,10 +76,12 @@ if [[ "${downloaded:-}" != "$digest" ]]; then
 fi
 echo 'Chrome downloaded exact bytes and macOS attached quarantine provenance.'
 cat "$dir/http.log"
+echo "Mounting the downloaded, quarantined disk image read-only."
 hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$download"
 bundle="$mount/Folia Independent.app"
 test -d "$bundle" && test ! -L "$bundle"
 mkdir -p "$HOME/Applications"
+echo "Copying the app without changing its trust attributes."
 ditto "$bundle" "$application"
 if ! xattr -p com.apple.quarantine "$application" >/dev/null 2>&1; then
     echo 'The copied app did not retain quarantine; cannot test a quarantined app through this path.'
@@ -76,7 +99,9 @@ else
 fi
 # LaunchServices, not the executable directly. If a dialog blocks it, report
 # that the runner could not confirm first launch; never accept it automatically.
-open -a "$application"
+echo 'Requesting a normal launch; no exceptions or prompt interactions.'
+open -a "$application" >"$dir/app-open.log" 2>&1 &
+app_request=$!
 for ((i=0; i<20; i++)); do
     if ps -ax -o command= | grep -F -- "$application/Contents/MacOS/$name" | grep -v '[g]rep' >/dev/null; then
         echo 'Expected application executable started via LaunchServices with quarantine present.'
@@ -84,5 +109,6 @@ for ((i=0; i<20; i++)); do
     fi
     sleep 1
 done
+cat "$dir/app-open.log"
 echo 'Normal LaunchServices startup was not confirmed; no exception or trust change was attempted.'
 exit 1
