@@ -8,6 +8,16 @@ case "$package" in
     io.github.chancecmh1019.folia|io.github.chancecmh1019.folia.dev) ;;
     *) echo "Refusing an unexpected application ID" >&2; exit 1 ;;
 esac
+mode=${3:-adb-fixture}
+case "$mode" in
+    adb-fixture) ;;
+    stock-ui-fixture)
+        test "$package" = io.github.chancecmh1019.folia
+        test "${GITHUB_REF:-}" = refs/heads/engineering/android-stock-installer
+        test "$apk" = "$RUNNER_TEMP/folia-android-release-test/folia-ephemeral.apk"
+        ;;
+    *) echo "Unexpected Android qualification mode" >&2; exit 1 ;;
+esac
 test -f "$apk"
 test -c /dev/kvm
 sudo chown "$(id -u):$(id -g)" /dev/kvm
@@ -40,6 +50,10 @@ done
 [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
-adb install "$apk"
+if [[ "$mode" == stock-ui-fixture ]]; then
+    python3 native/android/ci/stock-install-smoke.py "$apk"
+else
+    adb install "$apk"
+fi
 adb shell pm path "$package" | grep -F "/base.apk"
 python3 native/android/ci/playback-smoke.py "$package"

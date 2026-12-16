@@ -7,7 +7,7 @@ on:
       - '.github/workflows/android-local-player.yml'
       - 'package.json'
   push:
-    branches: [main]
+    branches: [main, engineering/android-stock-installer]
     paths:
       - 'native/android/**'
       - '.github/workflows/android-local-player.yml'
@@ -30,6 +30,9 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Check the stock installer test harness
+        shell: bash
+        run: python3 native/android/ci/test-stock-install.py
       - name: Build debug and unsigned release outputs and lint
         shell: bash
         run: |
@@ -75,7 +78,13 @@ jobs:
         run: bash native/android/ci/stage-release-test.sh
       - name: Install and exercise the release-variant test copy
         shell: bash
-        run: bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-android-release-test/folia-ephemeral.apk" io.github.chancecmh1019.folia
+        run: |
+          set -euo pipefail
+          mode=adb-fixture
+          if [[ "$GITHUB_REF" == refs/heads/engineering/android-stock-installer ]]; then
+            mode=stock-ui-fixture
+          fi
+          bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-android-release-test/folia-ephemeral.apk" io.github.chancecmh1019.folia "$mode"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: folia-android-unsigned-release-evidence-${{ github.sha }}

@@ -1,0 +1,116 @@
+"""Verify standard Android installation on a dedicated CI emulator.
+
+The shell only stages the APK and drives Android's Files and Package Installer UI.
+There is deliberately no adb install, AppOps override, or security-setting command.
+"""
+import hashlib
+import importlib.util
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+PACKAGE = "io.github.chancecmh1019.folia"
+SERIAL = "emulator-5564"
+FIXTURE_APK = "FoliaInstallTest.apk"
+FILES = {"com.android.documentsui", "com.google.android.documentsui",
+         "com.google.android.apps.nbu.files"}
+INSTALLERS = {"com.android.packageinstaller", "com.google.android.packageinstaller",
+              "com.android.permissioncontroller", "com.google.android.permissioncontroller"}
+
+
+def unique_control(nodes, label, packages, *, checkable=False):
+    choices = [n for n in nodes if n.get("package") in packages
+               and n.get("enabled") == "true"
+               and label.casefold() in (n.get("text", "").casefold(),
+                                        n.get("content-desc", "").casefold())
+               and (not checkable or n.get("checkable") == "true")]
+    if len(choices) > 1:
+        raise AssertionError(f"Ambiguous Android system control: {label}")
+    return choices[0] if choices else None
+
+
+def installed_path(report):
+    paths = report.splitlines()
+    if len(paths) != 1 or not re.fullmatch(
+        r"package:/data/app/[A-Za-z0-9_./=+~-]+/base\.apk", paths[0]
+    ):
+        raise AssertionError("Expected one installed base APK")
+    path = paths[0].removeprefix("package:")
+    if any(part in {"", ".", ".."} for part in path.split("/")[1:]):
+        raise AssertionError("Unexpected installed package path")
+    return path
+
+
+def check_attribution(listing):
+    prefix = f"package:{PACKAGE} installer="
+    names = [row[len(prefix):] for row in listing.splitlines() if row.startswith(prefix)]
+    if len(names) != 1 or names[0] not in FILES | INSTALLERS:
+        raise AssertionError("Installation was not attributed to Files or Package Installer")
+    return names[0]
+
+
+def main(apk):
+    if (os.environ.get("GITHUB_ACTIONS") != "true"
+            or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"
+            or os.environ.get("GITHUB_REPOSITORY") != "Chancecmh1019/Folia"
+            or os.environ.get("ANDROID_SERIAL") != SERIAL):
+        raise RuntimeError("Requires the dedicated hosted Folia emulator")
+    spec = importlib.util.spec_from_file_location("playback_smoke", Path(__file__).with_name("playback-smoke.py"))
+    ui = importlib.util.module_from_spec(spec)
+    previous = sys.argv
+    try:
+        sys.argv = [previous[0], PACKAGE]
+        spec.loader.exec_module(ui)
+    finally:
+        sys.argv = previous
+    adb = ui.adb
+    assert adb("emu", "avd", "name").splitlines()[0] == "folia-smoke"
+    assert not adb("shell", "pm", "list", "packages", PACKAGE), "Expected a clean emulator"
+    assert apk.is_file() and not apk.is_symlink(), "Expected a local signed test APK"
+    with apk.open("rb") as f:
+        source_hash = hashlib.file_digest(f, "sha256").hexdigest()
+    remote = f"/sdcard/Download/{FIXTURE_APK}"
+    adb("shell", "mkdir", "-p", "/sdcard/Download")
+    adb("push", str(apk), remote)
+    assert adb("shell", "sha256sum", remote).split()[0] == source_hash
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW_DOWNLOADS")
+    opened = False
+    for _ in range(18):
+        tree = ui.screen()
+        row = unique_control(tree, FIXTURE_APK, FILES)
+        if row is not None:
+            ui.tap(row)
+            opened = True
+            break
+    assert opened, "Downloads did not show the staged APK in system Files"
+    accepted = False
+    # No permission change is made automatically. Report a blocked source rather
+    # than injecting an install or silently bypassing the normal warning.
+    for _ in range(18):
+        tree = ui.screen()
+        button = unique_control(tree, "Install", INSTALLERS)
+        if button is not None:
+            assert any(n.get("package") in INSTALLERS and "folia" in n.get("text", "").casefold()
+                       for n in tree), "Installer is not showing Folia"
+            ui.tap(button)
+            accepted = True
+            break
+        if unique_control(tree, "Settings", INSTALLERS) is not None:
+            raise AssertionError("Android requires ordinary per-source consent before this install")
+    assert accepted, "Stock Package Installer did not present an Install confirmation"
+    done = ui.await_node("Done")
+    assert done.get("package") in INSTALLERS, "Only the system installer can confirm completion"
+    ui.tap(done)
+    installer = check_attribution(adb("shell", "pm", "list", "packages", "-i", PACKAGE))
+    path = installed_path(adb("shell", "pm", "path", PACKAGE))
+    data = subprocess.check_output(["adb", "-s", SERIAL, "exec-out", "cat", path], timeout=30)
+    assert hashlib.sha256(data).hexdigest() == source_hash, "Installer did not install the exact APK"
+    print(f"Stock installer accepted the exact APK: {source_hash} ({installer})")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("Usage: stock-install-smoke.py <signed APK>")
+    main(Path(sys.argv[1]))
