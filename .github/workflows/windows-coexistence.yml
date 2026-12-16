@@ -69,3 +69,13 @@ jobs:
           $proof = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
           if ($proof.passed -ne $true -or $proof.installedActualPlayer -ne $true -or $proof.offlinePlaybackPassed -ne $true -or
               $proof.runId -ne $env:GITHUB_RUN_ID -or $proof.sha -ne $env:GITHUB_SHA) { throw 'Incorrect player validation receipt' }
+
+      - name: Retain the verified Windows installer for private manual testing
+        if: github.ref_name == 'engineering/windows-folia-branding'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Folia-windows-x64-manual-${{ github.sha }}
+          path: ${{ runner.temp }}/folia-windows-branding-manual/
+          if-no-files-found: error
+          retention-days: 4
+          compression-level: 0
