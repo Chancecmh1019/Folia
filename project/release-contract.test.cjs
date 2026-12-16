@@ -82,20 +82,29 @@ test('all README languages use the verified published release, not the worktree 
     const publishedLinks = content.match(/https:\/\/github\.com\/Chancecmh1019\/Folia\/releases\/tag\/[0-9A-Za-z.-]+/g);
     assert.deepEqual(publishedLinks, [lastPublished.url, lastPublished.url], file + ': stale release link');
     assert.equal(content.split(`[${lastPublished.version}](${lastPublished.url})`).length - 1, 2);
-    assert.doesNotMatch(content, /\b(?:iOS|iPhone|IPA|TestFlight)\b/i, file + ': retired native platform');
+    const iosRows = content.split('\n').filter(line => line.startsWith('| iOS |'));
+    assert.equal(iosRows.length, 1, file + ': missing or duplicate iOS development status');
+    assert.doesNotMatch(iosRows[0], /\]\(|https?:/i, file + ': an unqualified iOS installer cannot be linked');
   }
 });
 
-test('retired mobile native sources and workflows are not in the active project', () => {
-  assert.ok(!fs.existsSync(path.join(root, 'native/ios')));
+test('iOS workflows qualify builds without publishing or handling signing credentials', () => {
+  assert.ok(fs.existsSync(path.join(root, 'native/ios/Folia.xcodeproj/project.pbxproj')));
   const workflows = fs.readdirSync(path.join(root, '.github/workflows'));
-  assert.ok(!workflows.some(name => /^ios[-.]/i.test(name)));
+  assert.deepEqual(workflows.filter(name => /^ios[-.]/i.test(name)).sort(),
+    ['ios-device-archive.yml', 'ios-local-player.yml']);
+  for (const name of ['ios-local-player.yml', 'ios-device-archive.yml']) {
+    const source = load('.github/workflows/' + name);
+    assert.match(source, /CODE_SIGNING_ALLOWED=NO/);
+    assert.doesNotMatch(source, /secrets\.|contents:\s*write|gh release|pilot upload|notarytool/i);
+  }
 });
 
-test('public-release policy retains the five coordinated delivery targets', () => {
+test('public-release policy retains the five existing coordinated targets while iOS is in development', () => {
   for (const file of policyFiles) {
     const content = load(file);
-    assert.doesNotMatch(content, /\b(?:iOS|iPhone|IPA|TestFlight)\b/i, file + ': retired native platform must not be published');
+    assert.match(content, /iOS/, file + ': missing iOS development status');
+    assert.doesNotMatch(content, /https?:\/\/[^\s)]+\.ipa\b/i, file + ': unqualified iOS download');
     for (const platform of ['Web', 'Windows', 'macOS', 'Linux', 'Android']) {
       assert.ok(content.includes(platform), file + ': missing public target ' + platform);
     }
