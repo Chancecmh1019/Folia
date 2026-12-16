@@ -33,7 +33,7 @@ This distribution focuses on playback reliability, accurate lyric matching, perf
 
 | Target | Distribution status |
 | --- | --- |
-| Web | Try [Folia One](https://foliamusic-one.vercel.app/) or get the frontend archive from [v0.0.1-web.preview.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.4). |
+| Web | Use [Folia One](https://foliamusic-one.vercel.app/) or check [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) for downloads. |
 | Windows | Desktop sources and validation workflows exist; a public installer still requires target-specific acceptance |
 | macOS | Desktop sources exist; no official installer from this distribution has been published |
 | Linux | Desktop sources exist; no official package from this distribution has been published |
@@ -53,7 +53,7 @@ Future stable and prerelease versions must deliver **Web, Windows, macOS, Linux,
 
 ## Getting started
 
-**Web preview:** Open [Folia One](https://foliamusic-one.vercel.app/) or download the frontend archive from [v0.0.1-web.preview.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.4). The archive does not include a music-provider backend or a sign-in service.
+**Web:** Open [Folia One](https://foliamusic-one.vercel.app/). The early preview downloads were retired; check [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) for future downloads.
 
 **Host the web app yourself:** See the [Vercel deployment guide](docs/deployment/vercel.en.md).
 
