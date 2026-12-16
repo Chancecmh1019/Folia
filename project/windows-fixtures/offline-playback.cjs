@@ -260,6 +260,18 @@ async function exerciseOfflinePlayback(page, version, {
     // the detail view opened. Activate the exact folder card through normal UI
     // input and require its visible track before proceeding to playback.
     if (keyboardOnboarding) {
+      if (importTrace) {
+        // Start the navigation deadline after the independent import phase.
+        // The native runner takes >30 s wall-clock to reach the finished phase.
+        const deadline = Date.now() + 60_000;
+        while (!importTrace.phases.some(phase => phase.phase === 'finished' &&
+          phase.count === 1 && phase.total === 1)) {
+          if (Date.now() >= deadline || importTrace.phases.some(phase => phase.phase.endsWith('-error'))) {
+            throw new Error('Expected exactly one persisted track before navigating the installed library');
+          }
+          await delay(100);
+        }
+      }
       await openImportedFolderByCard(page, folderName, trackName);
       console.log('PASS local folder view displays the imported track');
     } else {
