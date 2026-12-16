@@ -1288,6 +1288,314 @@
           }
         }
       }
+    },
+    "Version updates": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本更新"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本更新"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バージョン更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버전 업데이트"
+          }
+        }
+      }
+    },
+    "No release notes are bundled for this installed version.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前沒有這個已安裝版本的內建更新說明。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前没有此已安装版本的内置更新说明。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストール済みバージョンのリリースノートは収録されていません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치된 버전에 포함된 업데이트 안내가 없습니다."
+          }
+        }
+      }
+    },
+    "Local playback and saved playlists": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機播放與已儲存的播放清單"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地播放与已保存的播放列表"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカル再生と保存済みプレイリスト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 재생 및 저장한 재생 목록"
+          }
+        }
+      }
+    },
+    "Open audio from your device, queue several tracks, and save one playlist to reopen after restarting Folia. Original audio files are not modified.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟裝置中的音訊、將多首歌曲加入播放佇列，並儲存一份播放清單。重新開啟 Folia 後仍可使用該清單，原始音訊檔案不會被修改。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设备上的音频，将多首歌曲加入播放队列，并保存一个播放列表供重启后使用。原始音频文件不会被修改。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端末の音声を開き、複数の曲をキューに追加できます。プレイリストは1件保存でき、再起動後も開けます。元の音声ファイルは変更されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기의 오디오를 열고 여러 곡을 대기열에 추가할 수 있습니다. 재생 목록 하나를 저장해 다시 시작한 뒤 열 수 있으며 원본 오디오 파일은 수정하지 않습니다."
+          }
+        }
+      }
+    },
+    "Synchronized lyrics and system controls": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步歌詞與系統媒體控制"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步歌词与系统媒体控制"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同期歌詞とシステムのメディア操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "동기화 가사 및 시스템 미디어 제어"
+          }
+        }
+      }
+    },
+    "Open a separate LRC file for synchronized lyrics. Use system media controls to play, pause, and switch between tracks in the queue. Tap a lyric line to seek to that time without changing whether the track is playing.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟個別的 LRC 檔案即可顯示同步歌詞。使用系統媒體控制播放、暫停，或切換播放佇列中的歌曲。點選歌詞即可跳至對應時間，不會改變播放或暫停狀態。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开单独的 LRC 文件可显示同步歌词。使用系统媒体控制播放、暂停或切换队列中的歌曲。点选歌词即可跳转至对应时间，不会改变播放或暂停状态。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別途 LRC ファイルを開くと同期歌詞を表示できます。システムのメディア操作で再生、一時停止、キュー内の曲の切り替えができます。歌詞の行を選ぶと、再生・一時停止の状態を変えずにその時刻へ移動できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별도의 LRC 파일을 열어 동기화 가사를 확인할 수 있습니다. 시스템 미디어 제어로 재생하거나 일시 정지하고 대기열의 곡을 전환할 수 있습니다.가사 줄을 선택하면 재생 또는 일시 정지 상태를 유지한 채 해당 시각으로 이동합니다."
+          }
+        }
+      }
+    },
+    "Authorized Navidrome libraries": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已授權的 Navidrome 曲庫"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已授权的 Navidrome 曲库"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクセス権のある Navidrome ライブラリ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "접근 권한이 있는 Navidrome 보관함"
+          }
+        }
+      }
+    },
+    "Connect to a library you can access, search its catalog, and play supported original audio. Folia does not save the API key.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線至您有權使用的曲庫，搜尋歌曲並播放支援的原始音訊。Folia 不會儲存 API 金鑰。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接至您有权使用的曲库，搜索歌曲并播放受支持的原始音频。Folia 不会保存 API 密钥。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用を許可されたライブラリに接続し、カタログを検索して対応する元音源を再生できます。Folia は API キーを保存しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용 권한이 있는 보관함에 연결해 카탈로그를 검색하고 지원되는 원본 오디오를 재생할 수 있습니다. Folia는 API 키를 저장하지 않습니다."
+          }
+        }
+      }
+    },
+    "Mobile scope": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行動版功能範圍"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动版功能范围"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モバイル版の対応範囲"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모바일 버전 지원 범위"
+          }
+        }
+      }
+    },
+    "Navidrome support does not include the desktop provider catalog or the desktop library editor.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navidrome 支援不包含桌面版的音樂來源清單或曲庫編輯器。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navidrome 支持不包含桌面版的音乐来源目录或曲库编辑器。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navidrome に対応していますが、デスクトップ版の音源カタログやライブラリエディターは含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navidrome 지원에는 데스크톱 버전의 음원 카탈로그나 보관함 편집기가 포함되지 않습니다."
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫기"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

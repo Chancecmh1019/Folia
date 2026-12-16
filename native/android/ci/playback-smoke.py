@@ -202,10 +202,17 @@ def main():
     tap(await_node("Version updates", PACKAGE))
     await_node(f"Version updates · v{version}", PACKAGE)
     if version == "0.0.1":
-        expected = "Play local audio, import synchronized LRC lyrics, and use Android media controls while playback continues in the background. Folia does not change the original files. Online providers and the desktop library editor are not included."
+        expected = "Local playback and saved playlists\nOpen audio from your device, queue several tracks, and save one playlist to reopen after restarting Folia. Original audio files are not modified.\n\nSynchronized lyrics and system controls\nOpen a separate LRC file for synchronized lyrics. Use system media controls to play, pause, and switch between tracks in the queue. Tap a lyric line to seek to that time without changing whether the track is playing.\n\nAuthorized Navidrome libraries\nConnect to a library you can access, search its catalog, and play supported original audio. Folia does not save the API key.\n\nMobile scope\nNavidrome support does not include the desktop provider catalog or the desktop library editor."
     else:
         expected = "No release notes are bundled for this installed version."
-    await_node(expected, PACKAGE)
+    normalized = " ".join(expected.split())
+    for _ in range(12):
+        if any(node.get("package") == PACKAGE and " ".join(node.get("text", "").split()) == normalized
+               for node in screen()):
+            break
+        time.sleep(0.4)
+    else:
+        raise AssertionError("The installed version did not show the expected notes")
     tap(await_node("OK", PACKAGE))
     print(f"Installed version notes verified for {version}")
     tap(await_node(LABEL, PACKAGE))
