@@ -5,20 +5,20 @@
     },
     "login": {
         "title": "Pindai untuk masuk ke QQ Music",
-        "titleAppScan": "Pindai dengan QQ, WeChat, atau QQ Music",
+        "titleAppScan": "Pindai kode QR untuk masuk ke QQ Music",
         "note": "Pilih metode masuk yang sesuai: pindai QQ atau pindai WeChat",
-        "noteAppScan": "Mendukung 3 cara pindai: QQ, WeChat, dan QQ Music",
-        "noteWithApp": "Pilih metode masuk yang sesuai: pindai QQ atau pindai WeChat, atau gunakan pindai aplikasi QQ Music",
+        "noteAppScan": "Buka salah satu aplikasi yang sudah Anda masuki: QQ, WeChat, atau QQ Music. Ketiganya dapat memindai kode ini.",
+        "noteWithApp": "Pilih aplikasi yang ingin Anda gunakan untuk memindai. QQ dan QQ Music adalah aplikasi yang berbeda.",
         "method": {
-            "mobile": "Pindai QQ",
-            "wechat": "Pindai WeChat",
-            "qqMusic": "Pindai aplikasi QQ Music"
+            "mobile": "Pindai dengan aplikasi QQ",
+            "wechat": "Pindai dengan WeChat",
+            "qqMusic": "Pindai dengan aplikasi QQ Music"
         },
         "case": {
             "restart": "Mulai ulang Folia, lalu coba lagi",
             "deviceLimit": "Buka aplikasi QQ Music, masuk ke Pengaturan, gulir ke paling bawah, ketuk Manajemen Perangkat dan hapus perangkat yang tidak dipakai, lalu pindai lagi",
-            "wrongScanApp": "Untuk memindai dengan aplikasi QQ Music, pilih “Pindai aplikasi QQ Music”, atau pindai kode ini dengan QQ di ponsel",
-            "wrongScanAppMobileOnly": "Pindai QQ di sini hanya bisa dengan QQ di ponsel: pindai kode ini dengan QQ di ponsel",
+            "wrongScanApp": "Pilih opsi aplikasi QQ Music, atau pindai kode ini dengan aplikasi QQ.",
+            "wrongScanAppMobileOnly": "Pindai kode ini dengan aplikasi QQ, bukan QQ Music.",
             "accountBanned": "Akun ini telah diblokir dan tidak bisa masuk",
             "accountRestricted": "Akun ini dibatasi untuk masuk untuk sementara",
             "accountBinding": "Ada masalah pada tautan akun ini: periksa di aplikasi QQ Music"
