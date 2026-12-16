@@ -20,7 +20,7 @@
     <string name="release_notes">Version updates</string>
     <string name="release_notes_title">Version updates · v%1$s</string>
     <string name="release_notes_unavailable">No release notes are bundled for this installed version.</string>
-    <string name="release_notes_0_0_1">The native Android app opens a local audio file through the system picker and plays it without an account. Play, pause and seek are available while the app is open. The original file is not changed. Online providers, the library editor and background playback are not included.</string>
+    <string name="release_notes_0_0_1">Play local audio, import synchronized LRC lyrics, and use Android media controls while playback continues in the background. Folia does not change the original files. Online providers and the desktop library editor are not included.</string>
     <string name="choose_lyrics">Choose a lyric file (LRC)</string>
     <string name="lyrics_optional">Select a UTF-8 LRC file to display synchronized lyrics for the current track.</string>
     <string name="lyrics_loading">Reading lyric file…</string>

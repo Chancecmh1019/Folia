@@ -18,7 +18,7 @@
     <string name="release_notes">版本更新</string>
     <string name="release_notes_title">版本更新 · v%1$s</string>
     <string name="release_notes_unavailable">目前沒有這個已安裝版本的內建更新說明。</string>
-    <string name="release_notes_0_0_1">Android 原生版可透過系統檔案選擇器開啟本機音訊，不必登入。開啟應用程式時可播放、暫停，或跳到指定時間，不會更動原始檔案。本版不包含線上音源、曲庫編輯器或背景播放。</string>
+    <string name="release_notes_0_0_1">可播放本機音訊、匯入同步 LRC 歌詞，並在背景持續播放時使用 Android 系統媒體控制。Folia 不會更動原始檔案。本版不包含線上音源或桌面曲庫編輯器。</string>
     <string name="choose_lyrics">選擇歌詞檔（LRC）</string>
     <string name="lyrics_optional">選擇 UTF-8 編碼的 LRC 檔，即可為目前曲目顯示同步歌詞。</string>
     <string name="lyrics_loading">正在讀取歌詞檔…</string>

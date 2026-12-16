@@ -5,11 +5,13 @@ on:
     paths:
       - 'native/ios/**'
       - '.github/workflows/ios-local-player.yml'
+      - 'package.json'
   push:
     branches: [main]
     paths:
       - 'native/ios/**'
       - '.github/workflows/ios-local-player.yml'
+      - 'package.json'
   workflow_dispatch:
 permissions:
   contents: read
