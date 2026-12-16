@@ -127,7 +127,7 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
         userBuildTools: false, systemProtectionDisabled: false,
       } }] }];
   }));
-  const valid = { source, version, channel: 'prerelease', targets };
+  const valid = { source, version, tag: 'v' + version, channel: 'stable', targets };
   try {
     await verifyCoordinatedRelease(valid, { source, version, directory });
     assert.deepEqual(REQUIRED_TARGETS, ['web', 'windows', 'macos', 'linux', 'android']);
@@ -167,4 +167,42 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
+});
+
+
+test('Dev is the only test channel, uses all targets, and carries forward its series history', () => {
+  const { REQUIRED_TARGETS, checkManifest } = require('./verify-coordinated-release.cjs');
+  const evidence = 'https://github.com/Chancecmh1019/Folia/actions/runs/1';
+  const source = 'a'.repeat(40), sha256 = 'b'.repeat(64), version = '0.0.2-dev.2';
+  const config = { web: ['served-production-build', '.tar.gz'], windows: ['windows-installer-ui', '-x64.exe'],
+    macos: ['downloaded-dmg-first-launch', '-arm64.dmg'], linux: ['system-package-installer', '-x64.deb'],
+    android: ['android-package-installer-ui', '.apk'] };
+  const targets = Object.fromEntries(REQUIRED_TARGETS.map(name => [name, {
+    source, version, acceptance: 'passed', publicDistribution: 'verified', evidence,
+    files: [{ name: 'Folia-' + version + '-' + name + config[name][1], sha256,
+      directInstall: { method: config[name][0], result: 'passed', sha256, evidence, environment: 'fixture',
+        userBuildTools: false, systemProtectionDisabled: false } }],
+  }]));
+  const old = { id: 'local-playback', kind: 'feat' };
+  const notice = { id: 'version-only-build', kind: 'scope', detail: Object.fromEntries(
+    ['en', 'zh-TW', 'zh-CN', 'ja', 'ko'].map(locale => [locale, 'No new functional changes.']),
+  ) };
+  const previous = '0.0.2-dev.1';
+  const repoNotes = { [previous]: { changes: [old] }, [version]: { changes: [old, notice] } };
+  const plan = { source, version, tag: 'v' + version, channel: 'dev', versionOnly: true, targets };
+  const verify = (p = plan, notesByVersion = repoNotes, releaseVersion = version) => checkManifest(p, { source, version: releaseVersion, notesByVersion });
+  assert.doesNotThrow(() => verify());
+  assert.throws(() => verify({ ...plan, tag: 'v0.0.2-beta.2' }), /tag must match/);
+  for (const invalid of ['0.0.2-dev.0', '0.0.2-dev.02', '0.0.2-preview.2', '0.0.2-beta.2']) {
+    assert.throws(() => verify(plan, repoNotes, invalid), /Expected X.Y.Z/);
+  }
+  assert.throws(() => verify({ ...plan, channel: 'stable' }), /channel disagree/);
+  assert.throws(() => verify({ ...plan, targets: { web: targets.web } }), /Exactly five public targets/);
+  assert.throws(() => verify(plan, { [version]: { changes: [old, notice] } }), /Missing localized notes/);
+  assert.throws(() => verify(plan, { ...repoNotes, [version]: { changes: [notice] } }), /carry forward/);
+  assert.throws(() => verify(plan, { ...repoNotes, [version]: { changes: [old] } }), /no-new-changes notice/);
+  const added = { id: 'native-search', kind: 'feat' };
+  assert.throws(() => verify(plan, { ...repoNotes, [version]: { changes: [old, added, notice] } }), /version-only build/);
+  assert.doesNotThrow(() => verify({ ...plan, versionOnly: false }, { ...repoNotes, [version]: { changes: [old, added] } }));
+  assert.doesNotThrow(() => verify({ ...plan, versionOnly: false, devNotesRemoved: [old.id] }, { ...repoNotes, [version]: { changes: [added] } }));
 });
