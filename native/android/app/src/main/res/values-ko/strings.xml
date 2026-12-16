@@ -44,4 +44,19 @@
     <string name="saved_playlist_empty">아직 저장된 로컬 재생목록이 없습니다.</string>
     <string name="saved_playlist_missing">저장된 파일 중 일부를 읽을 수 없습니다. 접근 권한을 복구하려면 파일을 다시 선택해 주세요.</string>
     <string name="saved_playlist_limit">재생목록에 오디오 파일을 최대 %1$d개까지 저장할 수 있습니다.</string>
+    <string name="remote_library">Navidrome 라이브러리</string>
+    <string name="remote_library_description">사용 권한이 있는 Navidrome 라이브러리에 연결하세요. Folia는 서버에 직접 연결하며 API 키를 저장하지 않습니다.</string>
+    <string name="remote_library_server">라이브러리 서버(https://…)</string>
+    <string name="remote_library_key">취소할 수 있는 Navidrome API 키</string>
+    <string name="remote_library_query">곡 제목 또는 아티스트</string>
+    <string name="remote_library_search">라이브러리 검색</string>
+    <string name="remote_library_invalid">HTTPS 서버, 유효한 API 키 및 검색어를 입력해 주세요.</string>
+    <string name="remote_library_empty">이 라이브러리에서 일치하는 곡을 찾지 못했습니다.</string>
+    <string name="remote_library_results">라이브러리 검색 결과</string>
+    <string name="remote_library_result">%1$s · %2$s</string>
+    <string name="remote_library_network">라이브러리에 연결하지 못했거나 오디오를 읽을 수 없습니다.</string>
+    <string name="remote_library_auth">서버에서 API 키를 거부했거나 이 작업을 허용하지 않습니다.</string>
+    <string name="remote_library_unsupported">라이브러리는 API 키와 폼 POST를, 원본 오디오는 바이트 범위 요청을 지원해야 합니다.</string>
+    <string name="remote_library_rate">서버에서 너무 많은 요청을 받았습니다. 잠시 후 다시 시도해 주세요.</string>
+    <string name="remote_library_response">라이브러리에서 지원되지 않는 카탈로그 또는 오디오 응답을 받았습니다.</string>
 </resources>

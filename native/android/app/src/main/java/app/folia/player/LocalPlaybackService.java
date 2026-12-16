@@ -13,6 +13,7 @@ import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaMetadata;
+import android.media.MediaDataSource;
 import android.media.MediaPlayer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
@@ -46,6 +47,7 @@ public final class LocalPlaybackService extends Service {
     private MediaSession session;
     private NotificationManager notifications;
     private MediaPlayer player;
+    private MediaDataSource activeRemote, pendingRemote;
     private Runnable changed;
     private Uri track, lyricFile;
     private LocalTrackQueue<Uri> queue = LocalTrackQueue.empty();
@@ -159,12 +161,25 @@ public final class LocalPlaybackService extends Service {
     }
 
     private void prepare(LocalTrackQueue<Uri> selection, String displayName, int start, boolean autoplay) {
+        prepare(selection, selection.current(), displayName, start, autoplay, null);
+    }
+
+    void openRemote(MediaDataSource source, String displayName) {
+        // Private in-memory identity for the existing player's UI and media session.
+        // It never contains the host, account key, playback URL, or document locator.
+        Uri identity = new Uri.Builder().scheme("folia-remote").authority("session")
+            .appendPath(java.util.UUID.randomUUID().toString()).build();
+        prepare(LocalTrackQueue.empty(), identity, displayName, 0, false, source);
+    }
+
+    private void prepare(LocalTrackQueue<Uri> selection, Uri selected, String displayName, int start,
+                         boolean autoplay, MediaDataSource remote) {
         cancelPending();
-        Uri selected = selection.current();
         final MediaPlayer candidate;
         try { candidate = new MediaPlayer(); }
-        catch (RuntimeException ignored) { rejectSelection(); return; }
+        catch (RuntimeException ignored) { closeRemote(remote); rejectSelection(); return; }
         pending = candidate;
+        pendingRemote = remote;
         pendingAutoplay = autoplay;
         if (!ready) status = R.string.loading;
         publish();
@@ -177,7 +192,11 @@ public final class LocalPlaybackService extends Service {
                 pending = null;
                 pendingAutoplay = false;
                 MediaPlayer previous = player;
+                MediaDataSource previousRemote = activeRemote;
                 player = value;
+                activeRemote = pendingRemote;
+                pendingRemote = null;
+                closeRemote(previousRemote);
                 if (previous != null) previous.release();
                 main.removeCallbacks(expire);
                 queue = selection;
@@ -219,7 +238,8 @@ public final class LocalPlaybackService extends Service {
                 else if (value == player) fail();
                 return true;
             });
-            candidate.setDataSource(this, selected);
+            if (remote == null) candidate.setDataSource(this, selected);
+            else candidate.setDataSource(remote);
             pendingTimeout = () -> { if (pending == candidate) rejectSelection(); };
             main.postDelayed(pendingTimeout, 15_000);
             candidate.prepareAsync();
@@ -234,9 +254,19 @@ public final class LocalPlaybackService extends Service {
     private void cancelPending() {
         clearPendingTimeout();
         MediaPlayer discarded = pending;
+        MediaDataSource discardedRemote = pendingRemote;
         pending = null;
+        pendingRemote = null;
         pendingAutoplay = false;
+        closeRemote(discardedRemote);
         if (discarded != null) discarded.release();
+    }
+
+    private static void closeRemote(MediaDataSource remote) {
+        if (remote != null) {
+            try { remote.close(); }
+            catch (IOException | RuntimeException ignored) { }
+        }
     }
 
     private void rejectSelection() {
@@ -370,7 +400,10 @@ public final class LocalPlaybackService extends Service {
         title = null;
         duration = 0;
         MediaPlayer old = player;
+        MediaDataSource oldRemote = activeRemote;
         player = null;
+        activeRemote = null;
+        closeRemote(oldRemote);
         if (old != null) old.release();
         session.setMetadata(null);
     }

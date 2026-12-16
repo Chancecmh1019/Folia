@@ -46,4 +46,19 @@
     <string name="saved_playlist_empty">There is no saved local playlist yet.</string>
     <string name="saved_playlist_missing">Some saved files are unavailable. Choose the files again to restore access.</string>
     <string name="saved_playlist_limit">Select up to %1$d audio files for the saved playlist.</string>
+    <string name="remote_library">Navidrome library</string>
+    <string name="remote_library_description">Connect to a Navidrome library you are allowed to use. Folia connects directly and does not save your API key.</string>
+    <string name="remote_library_server">Library server (https://…)</string>
+    <string name="remote_library_key">Revocable Navidrome API key</string>
+    <string name="remote_library_query">Song title or artist</string>
+    <string name="remote_library_search">Search the library</string>
+    <string name="remote_library_invalid">Enter an HTTPS server, a valid API key, and a search term.</string>
+    <string name="remote_library_empty">No matching songs in this library.</string>
+    <string name="remote_library_results">Library search results</string>
+    <string name="remote_library_result">%1$s · %2$s</string>
+    <string name="remote_library_network">Folia could not reach the library or read the audio.</string>
+    <string name="remote_library_auth">The server rejected the API key or does not permit this operation.</string>
+    <string name="remote_library_unsupported">The library needs API key and form POST support, with byte ranges for original audio.</string>
+    <string name="remote_library_rate">The library is receiving too many requests. Wait before trying again.</string>
+    <string name="remote_library_response">The library returned an unsupported catalog or audio response.</string>
 </resources>
