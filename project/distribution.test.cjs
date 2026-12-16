@@ -131,6 +131,10 @@ test('isolated Windows x64 qualification may run the native build hook', () => {
   const workflowAt = (branchRef) => 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@' + branchRef;
   assert.equal(allowed({}, { GITHUB_REF: integrationRef, GITHUB_WORKFLOW_REF: workflowAt(integrationRef) }), true);
   assert.equal(allowed({}, { GITHUB_REF: integrationRef }), false);
+  const releaseRef = 'refs/heads/release/0.0.1';
+  assert(allowed({}, { GITHUB_REF: releaseRef, GITHUB_WORKFLOW_REF: workflowAt(releaseRef) }));
+  assert(!allowed({}, { GITHUB_REF: releaseRef, GITHUB_WORKFLOW_REF: workflowAt(releaseRef), GITHUB_EVENT_NAME: 'pull_request' }));
+  assert(!allowed({ packager: { config: { publish: null }, info: { options: { publish: 'always' } } } }, { GITHUB_REF: releaseRef, GITHUB_WORKFLOW_REF: workflowAt(releaseRef) }));
   const mainRef = 'refs/heads/main';
   assert.equal(allowed({}, { GITHUB_REF: mainRef, GITHUB_WORKFLOW_REF: workflowAt(mainRef) }), false);
   const unrelatedRef = integrationRef + '-other';
@@ -164,6 +168,11 @@ test('Linux qualification permits only a hosted, internal x64 Debian build', () 
   };
   const allowed = (c = {}, e = {}) => isIsolatedLinuxQualification({ ...context, ...c }, { ...env, ...e }, 'linux', 'x64');
   assert(allowed());
+  const release = 'refs/heads/release/0.0.1';
+  const ghRelease = { GITHUB_REF: release, GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF.replace(branch, release) };
+  assert(allowed({}, ghRelease));
+  assert(!allowed({}, { ...ghRelease, GITHUB_REF: release + '-other' }));
+  assert(!allowed({}, { ...ghRelease, GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF }));
   for (const override of [
     { GITHUB_REF: 'refs/heads/main' }, { GITHUB_EVENT_NAME: 'pull_request' },
     { GITHUB_WORKFLOW_REF: undefined }, { RUNNER_ENVIRONMENT: 'self-hosted' },
@@ -191,6 +200,11 @@ test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build'
   const allowed = (c = {}, e = {}, arch = 'arm64') => isIsolatedMacQualification({ ...ctx, ...c }, { ...env, ...e }, 'darwin', arch);
   assert(allowed());
   assert(!allowed({}, {}, 'x64'));
+  const release = 'refs/heads/release/0.0.1';
+  const ghRelease = { GITHUB_REF: release, GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF.replace(ref, release) };
+  assert(allowed({}, ghRelease));
+  assert(!allowed({}, { ...ghRelease, GITHUB_REPOSITORY: 'other/Folia' }));
+  assert(!allowed({}, { ...ghRelease, GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF }));
   for (const override of [
     { GITHUB_REF: 'refs/heads/main' }, { GITHUB_EVENT_NAME: 'workflow_dispatch' },
     { RUNNER_ENVIRONMENT: 'self-hosted' }, { GITHUB_WORKFLOW_REF: undefined },
