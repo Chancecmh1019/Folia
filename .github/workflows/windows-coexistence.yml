@@ -44,6 +44,8 @@ jobs:
         working-directory: candidate
     env:
       FOLIA_WINDOWS_QUALIFICATION: '1'
+      # Temporary v0.0.1 owner handoff on this diagnostic branch only.
+      FOLIA_WINDOWS_MANUAL_HANDOFF: '1'
       FOLIA_WINDOWS_RELEASE_SOURCE: bebe5b97fe537307f02b412369fcb75b0a7c1725
       FOLIA_WINDOWS_GENUINE_UPSTREAM: ${{ github.ref == 'refs/heads/engineering/windows-current-candidate' && '1' || '0' }}
       FOLIA_BUNDLED_SOURCES: ''
@@ -98,18 +100,18 @@ jobs:
             Select-Object Name,Status,StartType | ConvertTo-Json -Compress
           $endpoints = @(Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue)
           Write-Output "Present Windows audio endpoints: $($endpoints.Count); OK: $(@($endpoints | Where-Object Status -eq 'OK').Count)"
-      - name: Retain the manually testable installer only when hosted audio output is absent
+      - name: Retain the exercised installer for owner-requested manual playback testing
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $manual = Join-Path $env:RUNNER_TEMP 'folia-windows-manual-test.json'
           if (-not (Test-Path -LiteralPath $manual -PathType Leaf)) { return }
-          $present = @(Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object Class -eq 'AudioEndpoint')
-          if ($present.Count -ne 0) { throw 'Audio output was present; this is not a no-endpoint manual test case' }
           $p = Get-Content -LiteralPath $manual -Raw | ConvertFrom-Json
           if ((git rev-parse HEAD) -cne $env:FOLIA_WINDOWS_RELEASE_SOURCE -or
               $p.scope -cne 'manual-playback-test-only' -or $p.passed -ne $false -or
               $p.offlinePlaybackPassed -ne $false -or $p.installedActualPlayer -ne $true -or
+              $p.ownerRequestedManualHandoff -ne $true -or $p.profileIsolationPassed -ne $true -or
+              $p.uninstallPreservedBothProfiles -ne $true -or $p.originalOpenDuringIndependentInstall -ne $false -or
               $p.runId -ne $env:GITHUB_RUN_ID -or $p.sha -ne $env:GITHUB_SHA -or $p.version -cne '0.0.1' -or
               $p.baselineKind -cne 'upstream-release' -or $p.baselineVersion -cne '0.8.4' -or
               $p.baselineSha256 -cne '7246d370add35219510ac1dd9dc79e9e532d486f9e8cee0762c6cb0e321b5d22' -or
@@ -140,6 +142,7 @@ jobs:
       - name: Require evidence for actual installed player
         shell: pwsh
         run: |
+          if ($env:FOLIA_WIN_MANUAL_STAGED -eq '1') { throw 'Manual-test installer retained; playback has not passed release qualification' }
           $file = Join-Path $env:RUNNER_TEMP 'folia-windows-player-result.json'
           if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw 'No installed player validation evidence' }
           $proof = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
@@ -153,7 +156,7 @@ jobs:
             throw 'Expected evidence from the exact genuine upstream installer'
           }
       - name: Stage the exact exercised installer for internal review
-        if: github.ref == 'refs/heads/engineering/windows-current-candidate'
+        if: env.FOLIA_WIN_MANUAL_STAGED != '1' && github.ref == 'refs/heads/engineering/windows-current-candidate'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'

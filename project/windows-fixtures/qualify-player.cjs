@@ -168,7 +168,9 @@ async function qualifyPlayer() {
       fs.writeFileSync(path.join(profile, sentry), 'actual packaged-player data');
       assert.equal(older.child.exitCode, null, 'The baseline stopped during the independent player launch');
       console.log('PASS installed real Folia rendered offline browser shell and used isolated app/session profiles');
-      await exerciseOfflinePlayback(renderer, manifest.version, upstream ? {
+      if (upstream && process.env.FOLIA_WINDOWS_MANUAL_HANDOFF === '1') {
+        console.log('Owner-requested manual playback handoff; native playback not exercised in this run');
+      } else await exerciseOfflinePlayback(renderer, manifest.version, upstream ? {
         keyboardOnboarding: true,
         traceMedia: true,
         hostedMediaStartup: true,
@@ -221,6 +223,9 @@ async function qualifyPlayer() {
     originalOpenDuringIndependentInstall: !upstream,
     originalOpenDuringIndependentPlaybackAndRemoval: true,
     installedActualPlayer: true,
+    profileIsolationPassed: true,
+    uninstallPreservedBothProfiles: true,
+    ownerRequestedManualHandoff: Boolean(upstream && process.env.FOLIA_WINDOWS_MANUAL_HANDOFF === '1'),
     offlinePlaybackPassed,
     passed: offlinePlaybackPassed,
   };
