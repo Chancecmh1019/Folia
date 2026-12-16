@@ -145,8 +145,49 @@ async function openImportedFolderWithKeyboard(page, { timeout = 30_000 } = {}) {
   throw new Error(`Imported folder did not open in the installed library: ${JSON.stringify({ ...evidence, activated, moved })}`);
 }
 
+async function readMediaFixtureState(page) {
+  return page.evaluate(() => ({
+    visibility: document.visibilityState,
+    focus: document.hasFocus(),
+    decks: [...document.querySelectorAll('audio[data-playback-deck]')].slice(0, 4).map(audio => ({
+      paused: audio.paused,
+      time: Number.isFinite(audio.currentTime) ? Number(audio.currentTime.toFixed(3)) : null,
+      duration: Number.isFinite(audio.duration) ? Number(audio.duration.toFixed(3)) : null,
+      ready: audio.readyState,
+      network: audio.networkState,
+      error: audio.error?.code ?? null,
+      ended: audio.ended,
+      sourceKind: /^(blob:|file:|https?:|data:)/.exec(audio.currentSrc)?.[0] ?? null,
+    })),
+    input: window.__foliaOfflineFixtureEvents?.slice(-16) ?? [],
+  }));
+}
+
+async function beginMediaFixtureTrace(page) {
+  await page.evaluate(() => {
+    const events = [];
+    window.__foliaOfflineFixtureEvents = events;
+    const record = event => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const kind = target.matches('audio[data-playback-deck]') ? 'deck'
+        : target.closest('button[data-grid-card-play="play"]') ? 'play'
+        : target.closest('[data-folium-part="progress.track"]') ? 'seek'
+        : event.type === 'keydown' && event.code === 'Space' ? 'space'
+        : null;
+      if (kind === null) return;
+      events.push({ type: event.type, kind, trusted: event.isTrusted });
+      if (events.length > 16) events.shift();
+    };
+    for (const type of ['click', 'keydown', 'play', 'playing', 'pause', 'seeked', 'error']) {
+      document.addEventListener(type, record, true);
+    }
+  });
+}
+
 async function exerciseOfflinePlayback(page, version, {
   keyboardOnboarding = false,
+  traceMedia = false,
   prepareNavigation = async page => {
     await page.reload({ waitUntil: "domcontentloaded" });
     return page;
@@ -237,32 +278,51 @@ async function exerciseOfflinePlayback(page, version, {
   const trackTitle = page.locator('[data-folia-card-title]').filter({ hasText: trackName });
   const trackCard = page.locator('[data-grid-canvas] [data-folia-morph-frame]')
     .filter({ has: trackTitle, visible: true });
-  await trackCard.locator('button[data-grid-card-play="play"]').click({ timeout: 20_000 });
-  await waitForMedia(() => [...document.querySelectorAll('audio[data-playback-deck]')]
-    .some(audio => !audio.paused && audio.currentTime > 0.25 && Number.isFinite(audio.duration)),
-  20_000);
+  if (traceMedia) await beginMediaFixtureTrace(page);
+  const verifyStep = async (label, action) => {
+    try {
+      await action();
+      if (traceMedia) console.log(`PASS installed playback checkpoint: ${label}`);
+    } catch (error) {
+      if (!traceMedia) throw error;
+      const state = await readMediaFixtureState(page).catch(() => ({ readable: false }));
+      throw new Error(`Installed playback checkpoint failed: ${label}; ${JSON.stringify(state)}; ${error.message}`,
+        { cause: error });
+    }
+  };
+  await verifyStep('start imported audio', async () => {
+    await trackCard.locator('button[data-grid-card-play="play"]').click({ timeout: 20_000 });
+    await waitForMedia(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+      .some(audio => !audio.paused && audio.currentTime > 0.25 && Number.isFinite(audio.duration)),
+    20_000);
+  });
 
-  const seek = page.locator('[data-folium-part="progress.track"] input[type=range]').filter({ visible: true }).first();
-  await seek.waitFor({ timeout: 15_000 });
-  const box = await seek.boundingBox();
-  assert(box && box.width > 0, 'Missing enabled seek control');
-  await seek.click({ position: { x: Math.round(box.width * 0.34), y: Math.round(box.height / 2) } });
-  await waitForMedia(() => [...document.querySelectorAll('audio[data-playback-deck]')]
-    .some(audio => !audio.paused && audio.currentTime >= 4 && audio.currentTime < 10),
-  5_000);
-  await page.locator(`[data-overlap-fit-line="${cueThree}"]`).first().waitFor({ timeout: 4_000 });
+  await verifyStep('seek imported audio', async () => {
+    const seek = page.locator('[data-folium-part="progress.track"] input[type=range]').filter({ visible: true }).first();
+    await seek.waitFor({ timeout: 15_000 });
+    const box = await seek.boundingBox();
+    assert(box && box.width > 0, 'Missing enabled seek control');
+    await seek.click({ position: { x: Math.round(box.width * 0.34), y: Math.round(box.height / 2) } });
+    await waitForMedia(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+      .some(audio => !audio.paused && audio.currentTime >= 4 && audio.currentTime < 10),
+    5_000);
+  });
+  await verifyStep('activate the expected lyric', () =>
+    page.locator(`[data-overlap-fit-line="${cueThree}"]`).first().waitFor({ timeout: 4_000 }));
 
-  await page.evaluate(() => document.activeElement?.blur());
-  await page.keyboard.press('Space');
-  await waitForMedia(() => [...document.querySelectorAll('audio[data-playback-deck]')]
-    .some(audio => audio.paused && audio.currentTime >= 4),
-  4_000);
-  const clock = () => page.evaluate(() => [...document.querySelectorAll('audio[data-playback-deck]')]
-    .find(audio => audio.paused && audio.currentTime >= 4)?.currentTime ?? null);
-  const before = await clock();
-  await delay(350);
-  const after = await clock();
-  assert(before !== null && after !== null && Math.abs(after - before) <= 0.05, 'Playback clock advanced after pause');
+  await verifyStep('pause and stop the playback clock', async () => {
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.keyboard.press('Space');
+    await waitForMedia(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+      .some(audio => audio.paused && audio.currentTime >= 4),
+    4_000);
+    const clock = () => page.evaluate(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+      .find(audio => audio.paused && audio.currentTime >= 4)?.currentTime ?? null);
+    const before = await clock();
+    await delay(350);
+    const after = await clock();
+    assert(before !== null && after !== null && Math.abs(after - before) <= 0.05, 'Playback clock advanced after pause');
+  });
 }
 
 module.exports = { exerciseOfflinePlayback, openLibraryAfterOnboarding, openImportedFolderWithKeyboard };
