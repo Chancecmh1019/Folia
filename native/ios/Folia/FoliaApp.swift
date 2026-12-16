@@ -1080,6 +1080,7 @@ private struct LocalPlayerView: View {
     @State private var playlistBusy = false
     @State private var playlistNotice: LocalizedStringKey?
     @State private var replacePlaylistPrompt = false
+    @State private var launchPlaylistPickerOnDismiss = false
     @State private var clearPlaylistPrompt = false
     @State private var selectionEpoch = UUID()
     @State private var purpose = ImportPurpose.audio
@@ -1248,11 +1249,30 @@ private struct LocalPlayerView: View {
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { releaseNotes = false } } }
             }
         }
-        .confirmationDialog("Choose files to save", isPresented: $replacePlaylistPrompt, titleVisibility: .visible) {
-            Button("Choose audio files") { presentPicker(.savedPlaylist) }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Choose up to 32 audio files. Folia stores references on this device and does not modify the originals.")
+        .sheet(isPresented: $replacePlaylistPrompt, onDismiss: {
+            // The Files importer owns a modal presentation. Wait for the prompt's
+            // actual dismissal instead of asking UIKit to present both at once.
+            guard launchPlaylistPickerOnDismiss else { return }
+            launchPlaylistPickerOnDismiss = false
+            guard scenePhase == .active, !playlistBusy else { return }
+            presentPicker(.savedPlaylist)
+        }) {
+            NavigationStack {
+                Form {
+                    Text("Choose up to 32 audio files. Folia stores references on this device and does not modify the originals.")
+                    Button("Choose audio files") {
+                        launchPlaylistPickerOnDismiss = true
+                        replacePlaylistPrompt = false
+                    }
+                }
+                .navigationTitle("Choose files to save")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { replacePlaylistPrompt = false }
+                            .accessibilityIdentifier("cancel-playlist-import")
+                    }
+                }
+            }
         }
         .confirmationDialog("Clear saved playlist", isPresented: $clearPlaylistPrompt, titleVisibility: .visible) {
             Button("Clear playlist", role: .destructive) { clearSavedPlaylist() }
