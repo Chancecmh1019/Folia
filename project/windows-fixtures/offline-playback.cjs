@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
 const { pressInstalledImportButton } = require('./import-button.cjs');
+const { observeImport } = require('./import-progress.cjs');
 
 const trackName = 'Folia Offline Qualification';
 const folderName = 'Folia QA Music';
@@ -245,38 +246,49 @@ async function exerciseOfflinePlayback(page, version, {
   }, { wave: generateWave(fixtureDuration), trackName, folderName });
 
   await openLibraryAfterOnboarding(page, { keyboardOnboarding });
-  if (keyboardOnboarding) {
-    await pressInstalledImportButton(page, {
-      verifyPicker: () => page.evaluate(() => window.__foliaQualificationPickerCalls === 1),
-    });
-  } else {
-    await page.getByRole('button', { name: 'Import Folder', exact: true }).first().click({ timeout: 20_000 });
-  }
-  // A folder appearing on the carousel proves import created a group, not that
-  // the detail view opened. Use its real keyboard activation and assert the
-  // visible track row, not the first matching node in the transition tree.
-  if (keyboardOnboarding) {
-    await openImportedFolderWithKeyboard(page);
-    console.log('PASS local folder view displays the imported track');
-  } else {
-    const cardTitle = page.locator('[data-folia-card-title]').filter({ hasText: folderName });
-    const slider = page.locator('[data-grid3d-slider]').filter({ has: cardTitle, visible: true });
-    const track = page.getByText(trackName, { exact: true }).filter({ visible: true }).first();
-    try {
-      await slider.waitFor({ timeout: 30_000 });
-      console.log('PASS local library displays the imported folder');
-      await slider.press('Enter', { timeout: 5_000 });
-      await track.waitFor({ timeout: 20_000 });
-      console.log('PASS local folder view displays the imported track');
-    } catch (error) {
-      console.error('Folder navigation state:', {
-        folderSliders: await slider.count(),
-        trackNodes: await page.getByText(trackName, { exact: true }).count(),
-        visibleTrackNodes: await track.count(),
-        visibleDialogs: await page.getByRole('dialog').count(),
-        visibleLocalActions: await page.locator('[data-ponder="local-folder-actions"]').filter({ visible: true }).count(),
+  const importTrace = traceMedia ? observeImport(page) : null;
+  const importAndOpen = async () => {
+    if (keyboardOnboarding) {
+      await pressInstalledImportButton(page, {
+        verifyPicker: () => page.evaluate(() => window.__foliaQualificationPickerCalls === 1),
       });
-      throw error;
+    } else {
+      await page.getByRole('button', { name: 'Import Folder', exact: true }).first().click({ timeout: 20_000 });
+    }
+    // A folder appearing on the carousel proves import created a group, not that
+    // the detail view opened. Use its real keyboard activation and assert the
+    // visible track row, not the first matching node in the transition tree.
+    if (keyboardOnboarding) {
+      await openImportedFolderWithKeyboard(page);
+      console.log('PASS local folder view displays the imported track');
+    } else {
+      const cardTitle = page.locator('[data-folia-card-title]').filter({ hasText: folderName });
+      const slider = page.locator('[data-grid3d-slider]').filter({ has: cardTitle, visible: true });
+      const track = page.getByText(trackName, { exact: true }).filter({ visible: true }).first();
+      try {
+        await slider.waitFor({ timeout: 30_000 });
+        console.log('PASS local library displays the imported folder');
+        await slider.press('Enter', { timeout: 5_000 });
+        await track.waitFor({ timeout: 20_000 });
+        console.log('PASS local folder view displays the imported track');
+      } catch (error) {
+        console.error('Folder navigation state:', {
+          folderSliders: await slider.count(),
+          trackNodes: await page.getByText(trackName, { exact: true }).count(),
+          visibleTrackNodes: await track.count(),
+          visibleDialogs: await page.getByRole('dialog').count(),
+          visibleLocalActions: await page.locator('[data-ponder="local-folder-actions"]').filter({ visible: true }).count(),
+        });
+        throw error;
+      }
+    }
+  };
+  try {
+    await importAndOpen();
+  } finally {
+    if (importTrace) {
+      importTrace.stop();
+      console.log('Installed local import stages:', JSON.stringify(importTrace.phases));
     }
   }
   // Desktop also exposes a Play button in the click-through title bar.
