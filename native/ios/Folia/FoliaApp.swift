@@ -232,10 +232,133 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
     }
 }
 
+/// App-private bookmarks for one explicitly saved, on-device playlist.
+/// External audio is only read; this never copies or edits the original files.
+private actor SavedLocalPlaylist {
+    static let shared = SavedLocalPlaylist()
+    static let limit = 32
+    private static let maxBookmarkSize = 64 * 1024
+    private static let maxRecordSize = 3 * 1024 * 1024
+
+    struct Snapshot: Sendable {
+        let available: [URL]
+        let missing: Int
+    }
+
+    private enum Failure: Error {
+        case invalidSelection, invalidRecord, unavailable
+    }
+
+    func replace(with urls: [URL]) throws {
+        guard !urls.isEmpty, urls.count <= Self.limit, urls.allSatisfy(\.isFileURL) else {
+            throw Failure.invalidSelection
+        }
+        var seen = Set<URL>()
+        let selected = urls.filter { seen.insert($0.standardizedFileURL).inserted }
+        let bookmarks = try selected.map { url in
+            try Self.withAccess(to: url) {
+                // On iOS, the picker has already supplied security-scoped access.
+                // Do not use the macOS-only URL bookmark scope option.
+                let bookmark = try url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
+                guard !bookmark.isEmpty, bookmark.count <= Self.maxBookmarkSize else {
+                    throw Failure.invalidRecord
+                }
+                return bookmark
+            }
+        }
+        try write(bookmarks)
+    }
+
+    func load() throws -> Snapshot {
+        let stored = try read()
+        var available = [URL]()
+        for bookmark in stored {
+            do {
+                var stale = false
+                let url = try URL(resolvingBookmarkData: bookmark, options: [.withoutUI],
+                                  relativeTo: nil, bookmarkDataIsStale: &stale)
+                guard url.isFileURL, !stale else { continue }
+                try Self.withAccess(to: url) {
+                    let coordinator = NSFileCoordinator(filePresenter: nil)
+                    var coordinationError: NSError?
+                    var readable = false
+                    coordinator.coordinate(readingItemAt: url, options: [.withoutChanges],
+                                           error: &coordinationError) { resolved in
+                        if let handle = try? FileHandle(forReadingFrom: resolved) {
+                            try? handle.close()
+                            readable = true
+                        }
+                    }
+                    if let coordinationError { throw coordinationError }
+                    guard readable else { throw Failure.unavailable }
+                }
+                // Preserve the scoped URL returned on resolution. The player owns
+                // a separate balanced scope for the actual playback lifetime.
+                available.append(url)
+            } catch {
+                continue
+            }
+        }
+        return Snapshot(available: available, missing: stored.count - available.count)
+    }
+
+    func clear() throws { try write([]) }
+
+    private func storage() throws -> URL {
+        let folder = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                                 appropriateFor: nil, create: true)
+            .appendingPathComponent("LocalPlaylist", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var localFolder = folder
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try localFolder.setResourceValues(values)
+        return folder.appendingPathComponent("playlist-v1.plist")
+    }
+
+    private func read() throws -> [Data] {
+        let file = try storage()
+        let handle: FileHandle
+        do {
+            handle = try FileHandle(forReadingFrom: file)
+        } catch let error as NSError where error.domain == NSCocoaErrorDomain &&
+                        (error.code == NSFileReadNoSuchFileError || error.code == NSFileNoSuchFileError) {
+            return []
+        }
+        defer { try? handle.close() }
+        guard let bytes = try handle.read(upToCount: Self.maxRecordSize + 1),
+              bytes.count <= Self.maxRecordSize else { throw Failure.invalidRecord }
+        let bookmarks = try PropertyListDecoder().decode([Data].self, from: bytes)
+        guard bookmarks.count <= Self.limit,
+              bookmarks.allSatisfy({ !$0.isEmpty && $0.count <= Self.maxBookmarkSize }) else {
+            throw Failure.invalidRecord
+        }
+        return bookmarks
+    }
+
+    private func write(_ bookmarks: [Data]) throws {
+        let bytes = try PropertyListEncoder().encode(bookmarks)
+        guard bytes.count <= Self.maxRecordSize else { throw Failure.invalidRecord }
+        try bytes.write(to: storage(), options: [.atomic, .completeFileProtection])
+    }
+
+    private static func withAccess<T>(to url: URL, _ read: () throws -> T) rethrows -> T {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        return try read()
+    }
+}
+
 private struct LocalPlayerView: View {
     @StateObject private var player = LocalPlayer()
     @State private var picker = false
-    private enum ImportPurpose: Equatable { case audio, lyrics, queue }
+    @Environment(\.scenePhase) private var scenePhase
+    private enum ImportPurpose: Equatable { case audio, lyrics, queue, savedPlaylist }
+    @State private var playlistBusy = false
+    @State private var playlistNotice: LocalizedStringKey?
+    @State private var replacePlaylistPrompt = false
+    @State private var clearPlaylistPrompt = false
+    @State private var selectionEpoch = UUID()
     @State private var purpose = ImportPurpose.audio
     @State private var draftPosition: TimeInterval?
     @State private var editingPosition = false
@@ -245,9 +368,9 @@ private struct LocalPlayerView: View {
         NavigationStack {
             List {
                 Section {
-                    Button("Choose an audio file") { purpose = .audio; picker = true }
+                    Button("Choose an audio file") { presentPicker(.audio) }
                         .accessibilityIdentifier("pick-audio")
-                    Button("Choose files for the queue") { purpose = .queue; picker = true }
+                    Button("Choose files for the queue") { presentPicker(.queue) }
                         .accessibilityIdentifier("pick-queue")
                     if let name = player.filename {
                         Text(name).accessibilityIdentifier("track-name")
@@ -274,7 +397,7 @@ private struct LocalPlayerView: View {
                             if player.playing { Label("Pause", systemImage: "pause.fill") }
                             else { Label("Play", systemImage: "play.fill") }
                         }.accessibilityIdentifier("playback-toggle")
-                        Button("Choose an LRC file") { purpose = .lyrics; picker = true }
+                        Button("Choose an LRC file") { presentPicker(.lyrics) }
                             .accessibilityIdentifier("pick-lyrics")
                         if !player.lyrics.isEmpty {
                             Text(verbatim: player.activeLyric)
@@ -301,25 +424,51 @@ private struct LocalPlayerView: View {
                         }
                     }
                 }
+                Section("Saved local playlist") {
+                    Button("Open saved playlist", action: openSavedPlaylist)
+                        .accessibilityIdentifier("open-saved-playlist")
+                    Button("Choose files to save") { replacePlaylistPrompt = true }
+                        .accessibilityIdentifier("replace-saved-playlist")
+                    Button("Clear saved playlist", role: .destructive) { clearPlaylistPrompt = true }
+                        .accessibilityIdentifier("clear-saved-playlist")
+                    if let playlistNotice {
+                        Text(playlistNotice).foregroundStyle(.secondary)
+                            .accessibilityIdentifier("saved-playlist-notice")
+                    }
+                }.disabled(playlistBusy)
                 if let version = Bundle.main.object(forInfoDictionaryKey: "FoliaDistributionVersion") as? String {
                     Text(verbatim: "Folia \(version)").foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Local music")
         }
+        .confirmationDialog("Choose files to save", isPresented: $replacePlaylistPrompt, titleVisibility: .visible) {
+            Button("Choose audio files") { presentPicker(.savedPlaylist) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Choose up to 32 audio files. Folia stores references on this device and does not modify the originals.")
+        }
+        .confirmationDialog("Clear saved playlist", isPresented: $clearPlaylistPrompt, titleVisibility: .visible) {
+            Button("Clear playlist", role: .destructive) { clearSavedPlaylist() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Remove the saved playlist? Your audio files will not be deleted.")
+        }
         .fileImporter(isPresented: $picker, allowedContentTypes: purpose == .lyrics ? [.data] : [.audio],
-                      allowsMultipleSelection: purpose == .queue) { result in
+                      allowsMultipleSelection: purpose == .queue || purpose == .savedPlaylist) { result in
             switch result {
             case .success(let urls):
                 switch purpose {
                 case .audio: if let url = urls.first { player.open(url) }
                 case .lyrics: if let url = urls.first { Task { await player.loadLyrics(url) } }
                 case .queue: player.openQueue(urls)
+                case .savedPlaylist: savePlaylist(urls)
                 }
             case .failure(let error):
                 let failure = error as NSError
                 if failure.domain != NSCocoaErrorDomain || failure.code != NSUserCancelledError {
                     if purpose == .lyrics { player.lyricsUnavailable = true }
+                    else if purpose == .savedPlaylist { playlistNotice = "Folia could not complete the playlist operation." }
                     else { player.unavailable = true }
                 }
             }
@@ -345,6 +494,69 @@ private struct LocalPlayerView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Choose a UTF-8 LRC file with line timestamps.")
+        }
+    }
+
+    private func presentPicker(_ newPurpose: ImportPurpose) {
+        if newPurpose == .audio || newPurpose == .queue { selectionEpoch = UUID() }
+        purpose = newPurpose
+        picker = true
+    }
+
+    private func openSavedPlaylist() {
+        guard !playlistBusy else { return }
+        let request = UUID()
+        selectionEpoch = request
+        playlistBusy = true
+        playlistNotice = nil
+        Task { @MainActor in
+            defer { playlistBusy = false }
+            do {
+                let snapshot = try await SavedLocalPlaylist.shared.load()
+                guard scenePhase == .active, selectionEpoch == request else { return }
+                if !snapshot.available.isEmpty { player.openQueue(snapshot.available) }
+                if snapshot.missing > 0 {
+                    playlistNotice = "Some saved files are unavailable. Choose the files again to restore access."
+                } else if snapshot.available.isEmpty {
+                    playlistNotice = "There is no saved local playlist yet."
+                }
+            } catch {
+                playlistNotice = "Folia could not complete the playlist operation."
+            }
+        }
+    }
+
+    private func savePlaylist(_ urls: [URL]) {
+        guard !playlistBusy, !urls.isEmpty else { return }
+        guard urls.count <= SavedLocalPlaylist.limit else {
+            playlistNotice = "Choose up to 32 audio files for the saved playlist."
+            return
+        }
+        playlistBusy = true
+        playlistNotice = nil
+        Task { @MainActor in
+            defer { playlistBusy = false }
+            do {
+                try await SavedLocalPlaylist.shared.replace(with: urls)
+                playlistNotice = "Local playlist saved on this device."
+            } catch {
+                playlistNotice = "Folia could not complete the playlist operation."
+            }
+        }
+    }
+
+    private func clearSavedPlaylist() {
+        guard !playlistBusy else { return }
+        playlistBusy = true
+        playlistNotice = nil
+        Task { @MainActor in
+            defer { playlistBusy = false }
+            do {
+                try await SavedLocalPlaylist.shared.clear()
+                playlistNotice = "Saved playlist cleared."
+            } catch {
+                playlistNotice = "Folia could not complete the playlist operation."
+            }
         }
     }
 
