@@ -220,17 +220,37 @@ def main():
     await_node("第一段", PACKAGE)
     print("PASS stock LRC picker and active lyrics follow a backward seek")
 
-    tap(await_node("Play", PACKAGE))
-    time.sleep(1.4)
+    transport = await_node("Play", PACKAGE)
+    before_background = position()
+    tap(transport)
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    adb("shell", "input", "keyevent", "KEYCODE_SLEEP")
+    time.sleep(5)
+    session = adb("shell", "dumpsys", "media_session")
+    assert "FoliaLocalPlayback" in session and PACKAGE in session, "Folia did not register a native media session"
+    adb("shell", "cmd", "media_session", "dispatch", "pause")
+    adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+    adb("shell", "wm", "dismiss-keyguard")
     adb("shell", "am", "start", "-W", "-n", COMPONENT)
     await_node("Paused", PACKAGE)
+    after_background = position()
+    assert after_background >= before_background + 3, "Playback did not continue while the screen was off"
+    await_node("第一段", PACKAGE)
+
+    # Resume through Android's media dispatcher rather than the app's button.
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    adb("shell", "cmd", "media_session", "dispatch", "play")
+    time.sleep(3)
+    adb("shell", "cmd", "media_session", "dispatch", "pause")
+    adb("shell", "am", "start", "-W", "-n", COMPONENT)
+    await_node("Paused", PACKAGE)
+    assert position() > after_background, "System media play did not resume the same track"
     tap(await_node(LABEL, PACKAGE))
     await_picker()
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
     await_node(FIXTURE, PACKAGE)
     await_node("Paused", PACKAGE)
-    print("Android emulator passed: APK install, document selection, playback, pause, seek, background pause and picker cancellation.")
+    print("PASS background local playback and Android media play/pause preserve the track and lyric clock.")
 
 
 if __name__ == "__main__":

@@ -4,16 +4,17 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Color;
-import android.media.AudioAttributes;
-import android.media.AudioFocusRequest;
 import android.media.AudioManager;
-import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.IBinder;
 import android.os.Looper;
 import android.provider.OpenableColumns;
 import android.view.View;
@@ -31,7 +32,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.Locale;
 
-/** Foreground, read-only playback for a track picked through Android's document chooser. */
+/** Read-only local player UI. The native service owns the transport and media session. */
 public final class LocalPlayerActivity extends Activity {
     private static final int PICK_AUDIO = 41;
     private static final int PICK_LYRIC = 42;
@@ -44,39 +45,45 @@ public final class LocalPlayerActivity extends Activity {
     private TextView lyricLine, lyricStatus;
     private Button pickLyric;
     private final Handler loop = new Handler(Looper.getMainLooper());
-    private final AudioAttributes attributes = new AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
-    private MediaPlayer player;
-    private AudioManager audioManager;
-    private AudioFocusRequest focus;
+    private LocalPlaybackService playback;
+    private final Runnable playbackChanged = this::updatePlayback;
     private TextView name, status, clock;
     private Button transport;
     private SeekBar scrubber;
-    private Uri track;
-    private boolean ready, foreground, dragging, completed;
+    private Uri track, pendingTrack, pendingLyric;
+    private int pendingPosition;
+    private boolean bound, foreground, dragging;
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
-            if (!foreground || !ready || player == null) return;
-            try {
-                drawPosition();
-                if (player.isPlaying()) loop.postDelayed(this, 250);
-            } catch (IllegalStateException ignored) {
-                fail();
-            }
+            if (!foreground || playback == null || !playback.ready()) return;
+            drawPosition();
+            if (playback.playing()) loop.postDelayed(this, 250);
+        }
+    };
+
+    private final ServiceConnection playerConnection = new ServiceConnection() {
+        @Override public void onServiceConnected(ComponentName name, IBinder binder) {
+            playback = ((LocalPlaybackService.LocalBinder) binder).service();
+            playback.observe(playbackChanged);
+            Uri audio = pendingTrack;
+            Uri lyric = pendingLyric;
+            int position = pendingPosition;
+            pendingTrack = pendingLyric = null;
+            if (audio != null && !audio.equals(playback.track())) open(audio, position);
+            updatePlayback();
+            if (audio != null && audio.equals(track) && lyric != null && lyricFile == null) loadLyrics(lyric);
+        }
+
+        @Override public void onServiceDisconnected(ComponentName name) {
+            playback = null;
+            updatePlayback();
         }
     };
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
-        audioManager = getSystemService(AudioManager.class);
-        focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-            .setAudioAttributes(attributes).setWillPauseWhenDucked(true)
-            .setOnAudioFocusChangeListener(value -> {
-                if (value < 0) pausePlayback();
-            }, loop).build();
-
         int padding = Math.round(24 * getResources().getDisplayMetrics().density);
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -139,13 +146,12 @@ public final class LocalPlayerActivity extends Activity {
         lyricLine = line(21);
         layout.addView(lyricLine);
         if (saved != null) {
-            Uri savedTrack = saved.getParcelable("track");
-            if (savedTrack != null) {
-                open(savedTrack, saved.getInt("position"));
-                Uri savedLyric = saved.getParcelable("lyric");
-                if (track != null && savedLyric != null) loadLyrics(savedLyric);
-            }
+            pendingTrack = saved.getParcelable("track");
+            pendingLyric = saved.getParcelable("lyric");
+            pendingPosition = saved.getInt("position");
         }
+        bound = bindService(new Intent(this, LocalPlaybackService.class), playerConnection, Context.BIND_AUTO_CREATE);
+        if (!bound) status.setText(R.string.error_audio);
     }
 
     private void showReleaseNotes() {
@@ -222,9 +228,9 @@ public final class LocalPlayerActivity extends Activity {
                 lyricTimeline = result;
                 shownLyric = Integer.MIN_VALUE;
                 lyricStatus.setText(R.string.lyrics_loaded);
-                if (ready && player != null) {
-                    try { drawPosition(); }
-                    catch (IllegalStateException ignored) { fail(); }
+                if (playback != null && track.equals(playback.track())) {
+                    playback.setLyrics(selected, result);
+                    if (playback.ready()) drawPosition();
                 }
             });
         });
@@ -240,47 +246,14 @@ public final class LocalPlayerActivity extends Activity {
     }
 
     private void open(Uri selected, int start) {
-        dropPlayer();
-        if (!"content".equals(selected.getScheme())) { fail(); return; }
-        track = selected;
-        name.setText(displayName(selected));
-        status.setText(R.string.loading);
-        MediaPlayer candidate = new MediaPlayer();
-        player = candidate;
-        try {
-            candidate.setAudioAttributes(attributes);
-            candidate.setOnPreparedListener(prepared -> {
-                if (prepared != player) return;
-                ready = true;
-                int duration = Math.max(0, prepared.getDuration());
-                scrubber.setMax(duration);
-                scrubber.setEnabled(duration > 0);
-                transport.setEnabled(true);
-                pickLyric.setEnabled(true);
-                status.setText(R.string.ready);
-                if (start > 0) seek(Math.min(start, duration));
-                drawPosition();
-            });
-            candidate.setOnSeekCompleteListener(seeked -> {
-                if (seeked == player && ready) drawPosition();
-            });
-            candidate.setOnCompletionListener(finished -> {
-                if (finished != player) return;
-                completed = true;
-                releaseFocus();
-                transport.setText(R.string.play);
-                status.setText(R.string.complete);
-                drawPosition();
-            });
-            candidate.setOnErrorListener((failed, what, extra) -> {
-                if (failed == player) fail();
-                return true;
-            });
-            candidate.setDataSource(this, selected);
-            candidate.prepareAsync();
-        } catch (IOException | RuntimeException ignored) {
-            fail();
+        if (playback == null) {
+            pendingTrack = selected;
+            pendingPosition = start;
+            pendingLyric = null;
+            return;
         }
+        resetLyrics();
+        playback.open(selected, displayName(selected), start);
     }
 
     private String displayName(Uri selected) {
@@ -294,53 +267,44 @@ public final class LocalPlayerActivity extends Activity {
     }
 
     private void togglePlayback() {
-        if (!foreground || !ready || player == null) return;
-        try {
-            if (player.isPlaying()) { pausePlayback(); return; }
-            if (audioManager.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-                status.setText(R.string.error_focus);
-                return;
-            }
-            if (completed) {
-                player.seekTo(0, MediaPlayer.SEEK_CLOSEST);
-                completed = false;
-            }
-            player.start();
-            status.setText(R.string.playing);
-            transport.setText(R.string.pause);
-            loop.removeCallbacks(tick);
-            loop.post(tick);
-        } catch (IllegalStateException ignored) { fail(); }
-    }
-
-    private void pausePlayback() {
-        loop.removeCallbacks(tick);
-        if (ready && player != null) {
-            try {
-                if (player.isPlaying()) {
-                    player.pause();
-                    status.setText(R.string.paused);
-                }
-                transport.setText(R.string.play);
-                drawPosition();
-            } catch (IllegalStateException ignored) { fail(); }
-        }
-        releaseFocus();
+        if (foreground && playback != null) playback.toggle();
     }
 
     private void seek(int position) {
-        if (!ready || player == null) return;
-        try {
-            player.seekTo(position, MediaPlayer.SEEK_CLOSEST);
-            completed = false;
-        } catch (IllegalStateException ignored) { fail(); }
+        if (playback != null) playback.seek(position);
+    }
+
+    private void updatePlayback() {
+        Uri current = playback == null ? null : playback.track();
+        if (!java.util.Objects.equals(track, current)) {
+            track = current;
+            resetLyrics();
+            dragging = false;
+            scrubber.setProgress(0);
+        }
+        if (playback != null && track != null && lyricFile == null && playback.lyricFile() != null) {
+            lyricFile = playback.lyricFile();
+            lyricTimeline = playback.lyrics();
+            lyricStatus.setText(R.string.lyrics_loaded);
+        }
+        boolean ready = playback != null && playback.ready();
+        name.setText(track == null ? getString(R.string.no_audio) : playback.title());
+        int message = playback == null ? 0 : playback.status();
+        status.setText(message == 0 ? "" : getString(message));
+        transport.setEnabled(ready);
+        transport.setText(ready && playback.playing() ? R.string.pause : R.string.play);
+        scrubber.setMax(ready ? playback.duration() : 0);
+        scrubber.setEnabled(ready && playback.duration() > 0);
+        pickLyric.setEnabled(ready);
+        if (ready) drawPosition(); else clock.setText("");
+        loop.removeCallbacks(tick);
+        if (ready && foreground && playback.playing()) loop.postDelayed(tick, 250);
     }
 
     private void drawPosition() {
-        int duration = Math.max(0, player.getDuration());
-        int position = completed ? duration : Math.max(0, player.getCurrentPosition());
+        int position = playback.position();
         if (!dragging) scrubber.setProgress(position);
-        clock.setText(getString(R.string.position, time(position), time(duration)));
+        clock.setText(getString(R.string.position, time(position), time(playback.duration())));
         int active = lyricTimeline.activeIndex(position);
         if (shownLyric != active) {
             shownLyric = active;
@@ -353,57 +317,42 @@ public final class LocalPlayerActivity extends Activity {
         return String.format(Locale.getDefault(), "%d:%02d", seconds / 60, seconds % 60);
     }
 
-    private void releaseFocus() {
-        if (focus != null) audioManager.abandonAudioFocusRequest(focus);
-    }
-
-    private void dropPlayer() {
-        ready = false;
-        completed = false;
-        dragging = false;
-        loop.removeCallbacks(tick);
-        releaseFocus();
-        MediaPlayer old = player;
-        player = null;
-        if (old != null) old.release();
-        transport.setText(R.string.play);
-        transport.setEnabled(false);
-        scrubber.setProgress(0);
-        scrubber.setEnabled(false);
-        clock.setText("");
+    private void resetLyrics() {
         lyricLoadGeneration++;
         lyricTimeline = LrcTimeline.EMPTY;
         lyricFile = null;
         shownLyric = Integer.MIN_VALUE;
-        pickLyric.setEnabled(false);
         lyricStatus.setText(R.string.lyrics_optional);
         lyricLine.setText("");
     }
 
-    private void fail() {
-        dropPlayer();
-        track = null;
-        status.setText(R.string.error_audio);
+    @Override protected void onResume() {
+        super.onResume();
+        foreground = true;
+        updatePlayback();
     }
-
-    @Override protected void onResume() { super.onResume(); foreground = true; }
 
     @Override protected void onPause() {
         foreground = false;
-        pausePlayback();
+        loop.removeCallbacks(tick);
         super.onPause();
     }
 
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        if (track != null) out.putParcelable("track", track);
-        if (lyricFile != null) out.putParcelable("lyric", lyricFile);
-        if (ready && player != null) out.putInt("position", scrubber.getProgress());
+        Uri audio = track != null ? track : pendingTrack;
+        Uri lyrics = lyricFile != null ? lyricFile : pendingLyric;
+        if (audio != null) out.putParcelable("track", audio);
+        if (lyrics != null) out.putParcelable("lyric", lyrics);
+        out.putInt("position", playback == null ? pendingPosition : playback.position());
     }
 
     @Override protected void onDestroy() {
-        dropPlayer();
+        loop.removeCallbacks(tick);
+        lyricLoadGeneration++;
         lyricReader.shutdownNow();
+        if (playback != null) playback.unobserve(playbackChanged);
+        if (bound) unbindService(playerConnection);
         super.onDestroy();
     }
 }
