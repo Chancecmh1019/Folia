@@ -24,6 +24,7 @@ export const TEST_FILE_READS = [
     { file: 'test/unit/dedicatus/projectRules.test.ts', kind: 'data', reads: '生成物 mods/folium.d.ts，交给 D513 的 experimentalLines 判断哪些声明算实验性' },
     { file: 'test/unit/documentationBackupExamples.test.ts', kind: 'data', reads: '公開文件的播放清單及歌曲筆記範例，驗證實際匯入格式' },
     { file: 'test/unit/documentationDockerLocal.test.ts', kind: 'data', reads: '四語 Docker 指南、Compose 清單及本機繫結的設定值' },
+    { file: 'test/unit/newFeaturesRelease.test.ts', kind: 'data', reads: '正式版 GitHub 說明草稿，逐項比對應用程式內的發布說明' },
     { file: 'test/unit/onlineMusic/documentationWebSources.test.ts', kind: 'data', reads: '四語 Web 音源指南內的設定範例，由應用程式的解析器驗證' },
     { file: 'test/unit/electron/crashLog.test.ts', kind: 'data', reads: '测试里 crashLog 写进临时目录的崩溃报告，核对内容和保留的是最新几份' },
     { file: 'test/unit/electron/debugModule.test.ts', kind: 'data', reads: '测试里调试日志写入器写进临时目录的 runtime / memory 日志，核对内容和脱敏' },
