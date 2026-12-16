@@ -141,6 +141,18 @@ class StockTest(unittest.TestCase):
             stock.unique_control([node('Install', INSTALLER), node('Install', INSTALLER)], 'Install', {INSTALLER})
         self.assertIsNone(stock.unique_control([node('Install', INSTALLER, 'false')], 'Install', {INSTALLER}))
 
+    def test_padded_package_manager_columns_are_recognized(self):
+        listing = f'package:{APP}   \tinstaller={INSTALLER}  '
+        self.assertEqual(stock.check_attribution(listing), INSTALLER)
+        self.assertEqual(stock.summarize_install_provenance(listing, '')['installer'], [INSTALLER])
+
+    def test_ambiguous_and_multiline_package_rows_are_rejected(self):
+        row = f'package:{APP}  installer={INSTALLER}'
+        for listing in (row + '\n' + row, f'package:{APP}\ninstaller={INSTALLER}',
+                        f'package:{APP}.dev installer={INSTALLER}'):
+            with self.assertRaises(AssertionError):
+                stock.check_attribution(listing)
+
     def test_provenance_records_roles_without_accepting_a_missing_installer(self):
         listing = f'package:{APP} installer=null'
         dump = "installerPackageName=null\n  initiatingPackageName=com.google.android.packageinstaller\n"

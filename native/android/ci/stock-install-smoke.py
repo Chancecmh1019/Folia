@@ -111,9 +111,17 @@ def installed_path(report):
     return path
 
 
+def installer_names(listing):
+    # pm aligns columns differently across builds. Accept one exact package row
+    # with horizontal whitespace, never a different package or a multiline pair.
+    pattern = re.compile(
+        rf"package:{re.escape(PACKAGE)}[ \t]+installer=([a-zA-Z0-9_.]{{1,120}})[ \t]*"
+    )
+    return [match[1] for row in listing.splitlines() if (match := pattern.fullmatch(row))]
+
+
 def check_attribution(listing):
-    prefix = f"package:{PACKAGE} installer="
-    names = [row[len(prefix):] for row in listing.splitlines() if row.startswith(prefix)]
+    names = installer_names(listing)
     if len(names) != 1 or names[0] not in FILES | INSTALLERS | {DOWNLOADS}:
         raise AssertionError("Installation was not attributed to Files or Package Installer")
     return names[0]
@@ -121,12 +129,8 @@ def check_attribution(listing):
 
 def summarize_install_provenance(listing, package_dump):
     """Keep only package identifiers from this disposable target's API query."""
-    results = {}
-    for match in re.finditer(
-        rf"^package:{re.escape(PACKAGE)}\s+installer=([a-zA-Z0-9_.]{{1,120}})\s*$",
-        listing, re.MULTILINE,
-    ):
-        results.setdefault("installer", []).append(match[1])
+    names = installer_names(listing)
+    results = {"installer": names} if names else {}
     for match in re.finditer(
         r"^\s*(installerPackageName|initiatingPackageName|originatingPackageName|updateOwnerPackageName)"
         r"\s*=\s*([a-zA-Z0-9_.]{1,120})\s*$",
