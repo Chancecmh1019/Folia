@@ -4,7 +4,9 @@
 
 .lattice-tools {
     /* 面板与上方队列浮岛共用的宽度：两块玻璃左右对齐。 */
-    --wall-tools-panel-width: min(296px, calc(100vw - 32px));
+    --wall-tools-edge-gap: 24px;
+    --wall-tools-safe-bottom: calc(var(--wall-tools-bottom, var(--wall-tools-edge-gap)) + env(safe-area-inset-bottom, 0px));
+    --wall-tools-panel-width: min(296px, calc(100vw - 2 * var(--wall-tools-edge-gap) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
     /* stack 顶部要让出的高度：Electron 自绘标题栏（AppShell 顶上那条 h-8 = 32px，z-[9999]、可拖拽区，会压住并吃掉
        浮岛头部按钮的点击）+ 16px 间距。标题栏高度没有现成的 CSS 变量，这里写死并与 AppShell 的 h-8 对应；
        浏览器与壁纸模式没有标题栏，多留 32px 无妨。 */
@@ -13,8 +15,8 @@
        浮岛打开时给帮助列表算预算用；两面墙都是「小标题 + 一行」，Lattice 实测 267px，留些余量。 */
     --wall-tools-panel-chrome: 300px;
     position: absolute;
-    right: 24px;
-    bottom: 24px;
+    right: calc(var(--wall-tools-edge-gap) + env(safe-area-inset-right, 0px));
+    bottom: var(--wall-tools-safe-bottom);
     z-index: 30;
     color: var(--text-primary, #f7f4ee);
 }
@@ -32,7 +34,7 @@
     right: 0;
     bottom: 64px;
     display: flex;
-    max-height: calc(100vh - var(--wall-tools-bottom, 24px) - 64px - var(--wall-tools-top-reserve));
+    max-height: calc(100vh - var(--wall-tools-safe-bottom) - 64px - var(--wall-tools-top-reserve));
     flex-direction: column-reverse;
     align-items: flex-end;
     gap: 8px;
@@ -49,7 +51,7 @@
 
 .lattice-tools.has-above .lattice-tools-stack {
     bottom: 116px;
-    max-height: calc(100vh - var(--wall-tools-bottom, 24px) - 116px - var(--wall-tools-top-reserve));
+    max-height: calc(100vh - var(--wall-tools-safe-bottom) - 116px - var(--wall-tools-top-reserve));
 }
 
 .lattice-tools-panel {
@@ -477,11 +479,11 @@ button.lattice-tools-slider-icon[aria-pressed="true"] { color: var(--text-accent
 .lattice-tools-stack.has-queue-island .lattice-tools-panel.has-quick-actions .lattice-tools-help ul {
     max-height: min(
         max(150px, calc(100vh - 600px)),
-        max(48px, calc(100vh - var(--wall-tools-bottom, 24px) - 64px - var(--wall-tools-top-reserve)
+        max(48px, calc(100vh - var(--wall-tools-safe-bottom) - 64px - var(--wall-tools-top-reserve)
             - var(--wall-tools-panel-chrome) - 8px - 112px))
     );
 }
 
 @media (max-width: 640px) {
-    .lattice-tools { right: 16px; bottom: 16px; }
+    .lattice-tools { --wall-tools-edge-gap: 16px; }
 }

@@ -664,6 +664,19 @@
           }
         },
         {
+          "id": "touch-wall-tools-inset",
+          "kind": "fix",
+          "scope": "library",
+          "summary": "Keep the wall tools fully reachable on touch screens",
+          "detail": {
+            "en": "The open and close button stays clear of the right and bottom edges and keeps its full touch area.",
+            "zh-TW": "開啟與關閉牆面工具的按鈕會避開螢幕右側和下緣，保留完整的觸控範圍。",
+            "zh-CN": "打开和关闭墙面工具的按钮会避开屏幕右侧和底部边缘，保留完整的触控区域。",
+            "ja": "ウォールツールの開閉ボタンを画面の右端と下端から離し、タップできる範囲全体を確保します。",
+            "ko": "벽면 도구를 열고 닫는 버튼을 화면 오른쪽과 아래 가장자리에서 띄워 전체 터치 영역을 확보했습니다."
+          }
+        },
+        {
           "id": "desktop-updates-disabled",
           "kind": "scope",
           "scope": "desktop",
