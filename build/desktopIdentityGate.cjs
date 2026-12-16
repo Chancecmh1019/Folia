@@ -11,7 +11,7 @@ function assertIndependentDesktopIdentity(manifest) {
     desktopName: 'chancecmh1019-folia.desktop',
     linuxExecutable: 'chancecmh1019-folia',
     linuxWindowClass: 'chancecmh1019-folia',
-    windowsShortcut: 'folia independent',
+    windowsShortcut: 'folia（獨立版）',
   };
   const observed = {
     packageName: normalize(manifest?.name),
@@ -44,6 +44,7 @@ const { posix, win32 } = require('node:path');
 const qualificationRefs = new Set([
   'refs/heads/engineering/windows-coexistence',
   'refs/heads/engineering/integration-playback',
+  'refs/heads/engineering/windows-upstream-parity',
 ]);
 const qualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@';
 const qualificationDirectoryName = 'folia-player-qualification';

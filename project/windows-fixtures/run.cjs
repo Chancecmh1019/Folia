@@ -76,7 +76,7 @@ function validateInstalled(identity, version = fixtureVersion) {
     uninstall = match[1];
   }
   const program = path.join(root, identity.productName + '.exe');
-  const shortcut = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', identity.productName + '.lnk');
+  const shortcut = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', (identity.shortcutName ?? identity.productName) + '.lnk');
   assert(fs.existsSync(program) && fs.existsSync(shortcut), 'Missing fixture executable or Start menu shortcut');
   return { program, shortcut, uninstall };
 }

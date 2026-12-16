@@ -245,14 +245,11 @@
     },
     "nsis": {
       "oneClick": false,
-      "shortcutName": "Folia Independent",
+      "shortcutName": "Folia（獨立版）",
       "deleteAppDataOnUninstall": false,
       "allowToChangeInstallationDirectory": false,
       "installerLanguages": [
-        "en_US",
-        "zh_CN",
-        "id",
-        "vi_VN"
+        "zh_TW"
       ],
       "include": "build/installer.nsh"
     },

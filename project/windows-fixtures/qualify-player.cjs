@@ -36,7 +36,10 @@ function printStartupErrorSummary(program, profile) {
 async function qualifyPlayer() {
   guardHostedWindows();
   assert.equal(process.env.FOLIA_WINDOWS_QUALIFICATION, '1');
-  assert.equal(process.env.FOLIA_BUNDLED_SOURCES, '');
+  const onlineSmoke = process.env.GITHUB_REF === 'refs/heads/engineering/windows-upstream-parity';
+  assert.equal(process.env.FOLIA_WINDOWS_SOURCE_PROFILE ?? 'local-only', onlineSmoke ? 'online-smoke' : 'local-only');
+  assert.equal(process.env.FOLIA_BUNDLED_SOURCES, onlineSmoke ? 'qq,kugou,ytm' : '');
+  assert.equal(process.env.FOLIA_LYRIC_FALLBACK_PLATFORMS, onlineSmoke ? 'qq,kugou,netease' : '');
   const [baseline, independent] = getFixtureIdentities();
 
   for (const identity of [baseline, independent]) {
@@ -58,7 +61,7 @@ async function qualifyPlayer() {
     config: {
       directories: { output },
       publish: null,
-      win: { artifactName: 'folia-player-qualification.exe', signAndEditExecutable: false },
+      win: { artifactName: 'folia-player-qualification.exe', signExecutable: false },
       nsis: { runAfterFinish: false },
     },
   });
@@ -78,6 +81,17 @@ async function qualifyPlayer() {
     const archive = path.join(path.dirname(installed.program), 'resources', 'app.asar');
     const packaged = JSON.parse(extractFile(archive, 'package.json').toString('utf8'));
     assert.equal(createDesktopIdentity(packaged).appId, independent.appId);
+    const builtins = onlineSmoke ? ['kugou', 'qq', 'ytm'] : [];
+    assert.deepEqual(packaged.foliaBundledSources.slice().sort(), builtins);
+    assert.deepEqual(packaged.foliaLyricFallbackPlatforms.slice().sort(),
+      onlineSmoke ? ['kugou', 'netease', 'qq'] : []);
+    if (onlineSmoke) {
+      const builtinsPath = path.join(path.dirname(archive), 'builtin-mods');
+      for (const id of builtins) {
+        assert(fs.existsSync(path.join(builtinsPath, id, 'build.json')), 'Missing installed built-in module: ' + id);
+      }
+      console.log('PASS installed provider resources and lyric fallback allowlist match the online-smoke profile; no live service tested');
+    }
     const runtime = createDistributionConfig(packaged);
     assert.deepEqual(runtime.repository, { owner: 'Chancecmh1019', repo: 'Folia' });
     assert.equal(runtime.releaseChannel('limo'), 'internal');
@@ -102,6 +116,10 @@ async function qualifyPlayer() {
       await renderer.waitForFunction(() => location.protocol === 'file:'
         && window.electron?.platform === 'win32'
         && (document.getElementById('root')?.childElementCount ?? 0) > 0, undefined, { timeout: 60_000 });
+      if (onlineSmoke) {
+        await renderer.waitForFunction(() => document.documentElement.lang === 'zh-TW', undefined, { timeout: 20_000 });
+        console.log('PASS fresh Windows profile renders Traditional Chinese');
+      }
       const real = await app.evaluate(({ app }) => ({
         packaged: app.isPackaged, userData: app.getPath('userData'), sessionData: app.getPath('sessionData'),
       }));

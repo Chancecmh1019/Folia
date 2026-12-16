@@ -1,7 +1,7 @@
 name: Windows installer coexistence fixture
 on:
   push:
-    branches: [engineering/windows-coexistence, engineering/integration-playback]
+    branches: [engineering/windows-coexistence, engineering/integration-playback, engineering/windows-upstream-parity]
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,8 +41,9 @@ jobs:
     timeout-minutes: 35
     env:
       FOLIA_WINDOWS_QUALIFICATION: '1'
-      FOLIA_BUNDLED_SOURCES: ''
-      FOLIA_LYRIC_FALLBACK_PLATFORMS: ''
+      FOLIA_WINDOWS_SOURCE_PROFILE: ${{ github.ref == 'refs/heads/engineering/windows-upstream-parity' && 'online-smoke' || 'local-only' }}
+      FOLIA_BUNDLED_SOURCES: ${{ github.ref == 'refs/heads/engineering/windows-upstream-parity' && 'qq,kugou,ytm' || '' }}
+      FOLIA_LYRIC_FALLBACK_PLATFORMS: ${{ github.ref == 'refs/heads/engineering/windows-upstream-parity' && 'qq,kugou,netease' || '' }}
       FOLIA_COMMIT_NAME_LOOKUP: 'off'
       ELECTRON: 'true'
       ELECTRON_DEV: 'false'
@@ -58,7 +59,7 @@ jobs:
       - run: npm run sources:build
       - run: npm exec -- vite build
       - run: npm run build:wallpaper-helper
-      - name: Build, install, launch and remove the real local-only player
+      - name: Build, install, launch and remove the real player
         run: node project/windows-fixtures/qualify-player.cjs
       - name: Require evidence for actual installed player
         shell: pwsh

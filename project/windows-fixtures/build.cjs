@@ -13,7 +13,7 @@ function getFixtureIdentities() {
   assertIndependentDesktopIdentity(product);
   return [
     { name: 'folia-major', productName: 'Folia', appId: 'top.izuna.foliamajor', label: 'baseline', independent: false },
-    { name: product.name, productName: product.productName, appId: product.build.appId, label: 'independent', independent: true },
+    { name: product.name, productName: product.productName, shortcutName: product.build.nsis.shortcutName, appId: product.build.appId, label: 'independent', independent: true },
   ];
 }
 
