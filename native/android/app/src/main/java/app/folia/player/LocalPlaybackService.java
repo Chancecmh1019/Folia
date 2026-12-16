@@ -17,6 +17,10 @@ import android.media.MediaPlayer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.net.Uri;
+import android.database.Cursor;
+import android.provider.OpenableColumns;
+import java.util.Collections;
+import java.util.List;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
@@ -44,6 +48,12 @@ public final class LocalPlaybackService extends Service {
     private MediaPlayer player;
     private Runnable changed;
     private Uri track, lyricFile;
+    private LocalTrackQueue<Uri> queue = LocalTrackQueue.empty();
+    private MediaPlayer pending;
+    private Runnable pendingTimeout;
+    private boolean pendingAutoplay;
+    List<Uri> queuedTracks() { return queue.tracks(); }
+    int queueIndex() { return queue.index(); }
     private LrcTimeline lyrics = LrcTimeline.EMPTY;
     private String title;
     private int status;
@@ -114,26 +124,81 @@ public final class LocalPlaybackService extends Service {
     }
 
     void open(Uri selected, String displayName, int start) {
-        drop();
-        if (selected == null || !"content".equals(selected.getScheme())) { fail(); return; }
-        track = selected;
-        title = displayName;
-        status = R.string.loading;
+        if (selected == null || !"content".equals(selected.getScheme())) {
+            rejectSelection();
+            return;
+        }
+        prepare(LocalTrackQueue.of(Collections.singletonList(selected)), displayName, start, false);
+    }
+
+    void openQueue(List<Uri> files) {
+        for (Uri file : files) {
+            if (file == null || !"content".equals(file.getScheme())) {
+                rejectSelection();
+                return;
+            }
+        }
+        try {
+            LocalTrackQueue<Uri> selection = LocalTrackQueue.of(files);
+            if (selection.current() == null) { rejectSelection(); return; }
+            prepare(selection, null, 0, false);
+        } catch (IllegalArgumentException ignored) { rejectSelection(); }
+    }
+
+    void selectQueueIndex(int index) {
+        if (index < 0 || index >= queue.tracks().size() || index == queue.index()) return;
+        prepare(queue.select(index), null, 0, playing);
+    }
+
+    private String displayName(Uri uri) {
+        try (Cursor result = getContentResolver().query(uri,
+                 new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (result != null && result.moveToFirst() && !result.isNull(0)) return result.getString(0);
+        } catch (RuntimeException ignored) {}
+        return getString(R.string.selected_audio);
+    }
+
+    private void prepare(LocalTrackQueue<Uri> selection, String displayName, int start, boolean autoplay) {
+        cancelPending();
+        Uri selected = selection.current();
+        final MediaPlayer candidate;
+        try { candidate = new MediaPlayer(); }
+        catch (RuntimeException ignored) { rejectSelection(); return; }
+        pending = candidate;
+        pendingAutoplay = autoplay;
+        if (!ready) status = R.string.loading;
         publish();
-        MediaPlayer candidate = new MediaPlayer();
-        player = candidate;
         try {
             candidate.setAudioAttributes(attributes);
             candidate.setOnPreparedListener(value -> {
-                if (value != player) return;
+                if (value != pending) return;
+                boolean resume = pendingAutoplay;
+                clearPendingTimeout();
+                pending = null;
+                pendingAutoplay = false;
+                MediaPlayer previous = player;
+                player = value;
+                if (previous != null) previous.release();
+                main.removeCallbacks(expire);
+                queue = selection;
+                track = selected;
+                title = displayName == null ? displayName(selected) : displayName;
                 ready = true;
+                playing = completed = false;
+                lyricFile = null;
+                lyrics = LrcTimeline.EMPTY;
                 duration = Math.max(0, value.getDuration());
                 status = R.string.ready;
                 session.setMetadata(new MediaMetadata.Builder()
                     .putString(MediaMetadata.METADATA_KEY_TITLE, title)
                     .putLong(MediaMetadata.METADATA_KEY_DURATION, duration).build());
                 if (start > 0) seek(start);
-                publish();
+                if (resume) play();
+                else {
+                    releaseFocus();
+                    publish();
+                    retainPaused();
+                }
             });
             candidate.setOnSeekCompleteListener(value -> { if (value == player) publish(); });
             candidate.setOnCompletionListener(value -> {
@@ -141,17 +206,47 @@ public final class LocalPlaybackService extends Service {
                 playing = false;
                 completed = true;
                 status = R.string.complete;
+                if (pending == null && queue.canAdvance()) {
+                    prepare(queue.select(queue.index() + 1), null, 0, true);
+                    return;
+                }
                 releaseFocus();
                 publish();
                 retainPaused();
             });
             candidate.setOnErrorListener((value, what, extra) -> {
-                if (value == player) fail();
+                if (value == pending) rejectSelection();
+                else if (value == player) fail();
                 return true;
             });
             candidate.setDataSource(this, selected);
+            pendingTimeout = () -> { if (pending == candidate) rejectSelection(); };
+            main.postDelayed(pendingTimeout, 15_000);
             candidate.prepareAsync();
-        } catch (IOException | RuntimeException ignored) { fail(); }
+        } catch (IOException | RuntimeException ignored) { rejectSelection(); }
+    }
+
+    private void clearPendingTimeout() {
+        if (pendingTimeout != null) main.removeCallbacks(pendingTimeout);
+        pendingTimeout = null;
+    }
+
+    private void cancelPending() {
+        clearPendingTimeout();
+        MediaPlayer discarded = pending;
+        pending = null;
+        pendingAutoplay = false;
+        if (discarded != null) discarded.release();
+    }
+
+    private void rejectSelection() {
+        cancelPending();
+        if (!playing) {
+            releaseFocus();
+            retainPaused();
+        }
+        status = R.string.error_audio;
+        publish();
     }
 
     void toggle() { if (playing) pause(); else play(); }
@@ -189,6 +284,7 @@ public final class LocalPlaybackService extends Service {
     }
 
     private void pause() {
+        pendingAutoplay = false;
         if (!playing || player == null) return;
         try {
             player.pause();
@@ -263,6 +359,8 @@ public final class LocalPlaybackService extends Service {
     }
 
     private void drop() {
+        cancelPending();
+        queue = LocalTrackQueue.empty();
         releaseFocus();
         leaveForeground();
         ready = playing = completed = false;

@@ -26,4 +26,9 @@
     <string name="lyrics_loading">Reading lyric file…</string>
     <string name="lyrics_loaded">Synchronized lyrics are ready.</string>
     <string name="lyrics_failed">Unable to read timed lyrics. Choose a UTF-8 LRC file with line timestamps. The current track is unchanged.</string>
+    <string name="choose_queue">Choose audio files for the queue</string>
+    <string name="queue_previous">Previous track</string>
+    <string name="queue_next">Next track</string>
+    <string name="queue_position">Track %1$d of %2$d</string>
+    <string name="error_queue">Select up to 200 audio files for the queue.</string>
 </resources>

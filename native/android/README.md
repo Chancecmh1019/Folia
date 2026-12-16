@@ -29,3 +29,5 @@ For local qualification: install the debug APK, pick a locally stored audio fixt
 References: [Android MediaPlayer](https://developer.android.com/media/platform/mediaplayer/basics), [document access](https://developer.android.com/training/data-storage/shared/documents-files), [AGP 8.11 compatibility](https://developer.android.com/build/releases/agp-8-11-0-release-notes), [Gradle checksums](https://gradle.org/release-checksums/).
 
 Hosted CI uses the [Google-hosted Maven Central mirror](https://docs.cloud.google.com/docs/buildpacks/java) for Central dependencies. Local builds use Maven Central directly. Android Gradle Plugin artifacts remain on Google's Android repository.
+
+The session queue uses the system multi-file picker and stores no files or long-term URI grants. Previous and Next select queued tracks. Natural completion advances when another track is available. A failed replacement leaves the prior track, queue and lyrics intact.

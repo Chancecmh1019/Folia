@@ -16,6 +16,7 @@ if PACKAGE not in (APP_ID, APP_ID + ".dev"):
     raise RuntimeError("Unexpected Folia application ID for a disposable emulator")
 COMPONENT = PACKAGE + "/app.folia.player.LocalPlayerActivity"
 FIXTURE = "FoliaSmoke.wav"
+SECOND_QUEUE_FIXTURE = "FoliaSmokeSecond.wav"
 LABEL = "Choose an audio file"
 CLOCK = re.compile(r"([0-9]+):([0-9]{2}) / 1:00")
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
@@ -75,6 +76,12 @@ def await_node(label, package=None):
 def tap(node, fraction=0.5):
     x1, y1, x2, y2 = map(int, BOUNDS.fullmatch(node.get("bounds")).groups())
     adb("shell", "input", "tap", str(int(x1 + (x2 - x1) * fraction)), str((y1 + y2) // 2))
+
+
+def long_tap(node):
+    x1, y1, x2, y2 = map(int, BOUNDS.fullmatch(node.get("bounds")).groups())
+    x, y = str((x1 + x2) // 2), str((y1 + y2) // 2)
+    adb("shell", "input", "swipe", x, y, x, y, "700")
 
 
 def wait_picker_state(predicate, attempts=8):
@@ -167,6 +174,7 @@ def main():
         local = os.path.join(tmp, FIXTURE)
         make_wav(local)
         stage_fixture(local)
+        stage_fixture(local, SECOND_QUEUE_FIXTURE)
         lyric_name = "FoliaSmoke.lrc"
         lyric_local = os.path.join(tmp, lyric_name)
         with open(lyric_local, "w", encoding="utf-8") as lyrics:
@@ -249,6 +257,43 @@ def main():
     await_node(FIXTURE, PACKAGE)
     await_node("Paused", PACKAGE)
     print("PASS background local playback and Android media play/pause preserve the track and lyric clock.")
+    tap(await_node("Choose audio files for the queue", PACKAGE))
+    long_tap(choose_fixture())
+    tap(await_node(SECOND_QUEUE_FIXTURE))
+    nodes = await_picker()
+    # Stock DocumentsUI calls this action "Select" on the CI Android image.
+    # Check the selection count before accepting either stock confirmation label.
+    assert any(n.get("package", "").endswith(".documentsui") and
+               n.get("text", "").casefold() == "2 selected" for n in nodes), describe(nodes)
+    opener = next((n for n in nodes if n.get("package", "").endswith(".documentsui") and
+                   any(n.get(key, "").casefold() in {"open", "select"} for key in ("text", "content-desc"))), None)
+    assert opener is not None, f"Stock multi-file picker has no confirmation action: {describe(nodes)}"
+    tap(opener)
+    await_node("Track 1 of 2", PACKAGE)
+    nodes = screen()
+    first = FIXTURE if find(nodes, FIXTURE, PACKAGE) is not None else SECOND_QUEUE_FIXTURE
+    second = SECOND_QUEUE_FIXTURE if first == FIXTURE else FIXTURE
+    await_node(first, PACKAGE)
+    tap(await_node("Next track", PACKAGE))
+    await_node("Track 2 of 2", PACKAGE)
+    await_node(second, PACKAGE)
+    tap(await_node("Previous track", PACKAGE))
+    await_node("Track 1 of 2", PACKAGE)
+    await_node(first, PACKAGE)
+    tap(await_node("Playback position", PACKAGE), 0.98)
+    for _ in range(6):
+        if position() >= 54:
+            break
+    else:
+        raise AssertionError("Queue end fixture was not positioned near completion")
+    tap(await_node("Play", PACKAGE))
+    time.sleep(9)
+    adb("shell", "cmd", "media_session", "dispatch", "pause")
+    await_node("Track 2 of 2", PACKAGE)
+    await_node(second, PACKAGE)
+    await_node("Paused", PACKAGE)
+    assert 0 < position() < 20, "Next queued track did not start after natural completion"
+    print("PASS stock multi-file picker, previous/next, and automatic queue advancement.")
 
 
 if __name__ == "__main__":
