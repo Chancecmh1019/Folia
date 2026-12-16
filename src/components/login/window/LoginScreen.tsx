@@ -231,7 +231,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         <LoginWindow
             isOpen={isOpen}
             onClose={onClose}
-            title={providerId ? t('home.loginToProvider', { provider: label }) : t('login.title')}
+            title={providerId
+                ? t(scene === 'accountless' ? 'home.switchToProvider' : 'home.loginToProvider', { provider: label })
+                : t('login.title')}
             closeTip={t('home.closeLogin')}
             providerId={providerId}
             providerLabel={label}
