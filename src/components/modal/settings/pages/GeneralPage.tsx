@@ -1,4 +1,3 @@
-import { isWebTraditionalChinese } from '../../../../i18n/config';
 import React from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -75,7 +74,6 @@ const GeneralPage: React.FC = () => {
                         value={languagePreference}
                         options={[
                             { value: 'system', label: t('options.appLanguageSystem') },
-                            ...(!isWebTraditionalChinese ? [{ value: 'zh-CN' as const, label: t('options.appLanguageZhCN') }] : []),
                             { value: 'zh-TW', label: t('options.appLanguageZhTW') },
                             { value: 'en', label: t('options.appLanguageEnUS') },
                             { value: 'in', label: t('options.appLanguageInID') },
