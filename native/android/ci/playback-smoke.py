@@ -306,6 +306,22 @@ def main():
     await_node("Paused", PACKAGE)
     assert 0 < position() < 20, "Next queued track did not start after natural completion"
     print("PASS stock multi-file picker, direct selection, previous/next, and automatic queue advancement.")
+    # Exercise real system media callbacks while the queue is active and paused.
+    # A boundary command must leave the current track intact and never wrap.
+    adb("shell", "cmd", "media_session", "dispatch", "next")
+    await_node("Track 2 of 2", PACKAGE)
+    await_node(second, PACKAGE)
+    adb("shell", "cmd", "media_session", "dispatch", "previous")
+    await_node("Track 1 of 2", PACKAGE)
+    await_node(first, PACKAGE)
+    adb("shell", "cmd", "media_session", "dispatch", "previous")
+    await_node("Track 1 of 2", PACKAGE)
+    adb("shell", "cmd", "media_session", "dispatch", "next")
+    await_node("Track 2 of 2", PACKAGE)
+    await_node(second, PACKAGE)
+    await_node("Ready to play", PACKAGE)
+    assert position() <= 1, "A media-key skip unexpectedly started the paused queue"
+    print("PASS Android media session previous/next operate the active queue without wrapping or resuming.")
     path = f"/sdcard/Download/{FIXTURE}"
     before = adb("shell", "sha256sum", path)
     tap(await_node("Saved local playlist", PACKAGE))

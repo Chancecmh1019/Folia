@@ -80,12 +80,19 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
         guard queue.indices.contains(index), index != queueIndex else { return }
         remoteOpen = UUID()
         let wasPlaying = playing
-        guard openTrack(queue[index]) else { return }
+        let retained = !commandTargets.isEmpty
+        guard openTrack(queue[index], retainingControls: retained) else { return }
         queueIndex = index
         if wasPlaying { play() }
+        else if retained { updateNowPlaying() }
     }
 
-    private func openTrack(_ url: URL) -> Bool {
+    func skipQueue(_ direction: Int) {
+        guard direction == -1 || direction == 1 else { return }
+        selectQueueItem(queueIndex + direction)
+    }
+
+    private func openTrack(_ url: URL, retainingControls: Bool = false) -> Bool {
         let scoped = url.startAccessingSecurityScopedResource()
         do {
             let candidate = try AVAudioPlayer(contentsOf: url)
@@ -94,7 +101,7 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
                 unavailable = true
                 return false
             }
-            clearTrack()
+            clearTrack(retainingControls: retainingControls)
             scopedURL = scoped ? url : nil
             audio = candidate
             candidate.delegate = self
@@ -271,6 +278,9 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
 
     private func updateNowPlaying() {
         guard !commandTargets.isEmpty, let filename else { return }
+        let remote = MPRemoteCommandCenter.shared()
+        remote.previousTrackCommand.isEnabled = queue.indices.contains(queueIndex - 1)
+        remote.nextTrackCommand.isEnabled = queue.indices.contains(queueIndex + 1)
         MPNowPlayingInfoCenter.default().nowPlayingInfo = [
             MPMediaItemPropertyTitle: filename,
             MPMediaItemPropertyPlaybackDuration: duration,
@@ -285,6 +295,8 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
         register(center.playCommand) { $0.play() }
         register(center.pauseCommand) { $0.pause() }
         register(center.togglePlayPauseCommand) { $0.toggle() }
+        register(center.previousTrackCommand) { $0.skipQueue(-1) }
+        register(center.nextTrackCommand) { $0.skipQueue(1) }
         let command = center.changePlaybackPositionCommand
         command.isEnabled = true
         let token = command.addTarget { [weak self] event in
@@ -316,9 +328,9 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
         queueIndex = 0
     }
 
-    private func clearTrack() {
-        pause(releaseSession: true)
-        if !commandTargets.isEmpty {
+    private func clearTrack(retainingControls: Bool = false) {
+        pause(releaseSession: !retainingControls)
+        if !retainingControls && !commandTargets.isEmpty {
             for (command, token) in commandTargets {
                 command.removeTarget(token)
                 command.isEnabled = false
@@ -1309,6 +1321,20 @@ private func runInternalAudioSmoke() async {
     checks["queueReady"] = player.queue.count == 2 && player.queueIndex == 0 && !player.playing
     player.openQueue([directory.appendingPathComponent("missing-queue-track.wav")])
     checks["queueInvalidPreserved"] = player.queue.count == 2 && player.queueIndex == 0 && player.filename == source.lastPathComponent
+    player.play()
+    player.pause()
+    let commands = MPRemoteCommandCenter.shared()
+    let enabledAtStart = !commands.previousTrackCommand.isEnabled && commands.nextTrackCommand.isEnabled
+    player.skipQueue(-1)
+    let noWrapAtStart = player.queueIndex == 0
+    player.skipQueue(1)
+    let enabledAtEnd = commands.previousTrackCommand.isEnabled && !commands.nextTrackCommand.isEnabled
+    let stayedPaused = player.queueIndex == 1 && player.filename == second.lastPathComponent && !player.playing
+    player.skipQueue(1)
+    let noWrapAtEnd = player.queueIndex == 1
+    player.skipQueue(-1)
+    checks["queueSystemControls"] = enabledAtStart && enabledAtEnd && noWrapAtStart && noWrapAtEnd
+        && stayedPaused && player.queueIndex == 0 && !player.playing
     player.selectQueueItem(1)
     checks["queueSelection"] = player.queueIndex == 1 && player.filename == second.lastPathComponent && !player.playing
     player.selectQueueItem(0)

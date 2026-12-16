@@ -35,6 +35,9 @@ import java.io.IOException;
 public final class LocalPlaybackService extends Service {
     private static final String CHANNEL = "folia-playback";
     private static final String TOGGLE = "app.folia.player.action.TOGGLE";
+    // Internal immutable notification intents; the service is not exported.
+    private static final String PREVIOUS = "app.folia.player.action.PREVIOUS";
+    private static final String NEXT = "app.folia.player.action.NEXT";
     private static final int NOTIFICATION_ID = 1;
     private static final long PAUSE_RETENTION_MS = 10 * 60 * 1000;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -85,6 +88,8 @@ public final class LocalPlaybackService extends Service {
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { play(); }
             @Override public void onPause() { pause(); }
+            @Override public void onSkipToPrevious() { skip(-1); }
+            @Override public void onSkipToNext() { skip(1); }
             @Override public void onSeekTo(long millis) { seek(millis); }
         }, main);
         IntentFilter filter = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
@@ -97,9 +102,12 @@ public final class LocalPlaybackService extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         // Bound UI promotes the service before starting playback. A notification tap may
         // only act on a session that still exists, never open arbitrary content or revive playback.
-        if (intent != null && TOGGLE.equals(intent.getAction())) {
-            if (promoted && ready) toggle();
-            else stopSelf(startId);
+        String action = intent == null ? null : intent.getAction();
+        if (TOGGLE.equals(action) || PREVIOUS.equals(action) || NEXT.equals(action)) {
+            if (promoted && ready) {
+                if (TOGGLE.equals(action)) toggle();
+                else skip(PREVIOUS.equals(action) ? -1 : 1);
+            } else stopSelf(startId);
         } else if (!promoted) {
             stopSelf(startId);
         }
@@ -340,26 +348,49 @@ public final class LocalPlaybackService extends Service {
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
     }
 
+    private boolean canSkip(int direction) {
+        int current = queue.index();
+        int target = current + direction;
+        return ready && pending == null && current >= 0 && target >= 0 && target < queue.tracks().size();
+    }
+
+    private void skip(int direction) {
+        if (canSkip(direction)) selectQueueIndex(queue.index() + direction);
+    }
+
+    private PendingIntent mediaAction(String action) {
+        return PendingIntent.getService(this, 1,
+            new Intent(this, LocalPlaybackService.class).setAction(action), PendingIntent.FLAG_IMMUTABLE);
+    }
+
     private Notification notification() {
         int icon = playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play;
-        PendingIntent toggle = PendingIntent.getService(this, 1, new Intent(this, LocalPlaybackService.class)
-            .setAction(TOGGLE), PendingIntent.FLAG_IMMUTABLE);
-        return new Notification.Builder(this, CHANNEL)
+        boolean previous = canSkip(-1);
+        boolean next = canSkip(1);
+        Notification.Builder builder = new Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(title)
             .setContentIntent(openApp()).setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setOnlyAlertOnce(true).setOngoing(playing)
-            .addAction(new Notification.Action.Builder(icon,
-                getString(playing ? R.string.pause : R.string.play), toggle).build())
-            .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken())
-                .setShowActionsInCompactView(0)).build();
+            .setOnlyAlertOnce(true).setOngoing(playing);
+        if (previous) builder.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_previous,
+            getString(R.string.queue_previous), mediaAction(PREVIOUS)).build());
+        builder.addAction(new Notification.Action.Builder(icon,
+            getString(playing ? R.string.pause : R.string.play), mediaAction(TOGGLE)).build());
+        if (next) builder.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_next,
+            getString(R.string.queue_next), mediaAction(NEXT)).build());
+        int[] compact = previous && next ? new int[]{0, 1, 2} : previous || next ? new int[]{0, 1} : new int[]{0};
+        return builder.setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken())
+            .setShowActionsInCompactView(compact)).build();
     }
 
     private void publish() {
         int state = ready ? (playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED)
             : (track == null ? PlaybackState.STATE_NONE : PlaybackState.STATE_BUFFERING);
+        long actions = ready ? PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
+            | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SEEK_TO : 0;
+        if (canSkip(-1)) actions |= PlaybackState.ACTION_SKIP_TO_PREVIOUS;
+        if (canSkip(1)) actions |= PlaybackState.ACTION_SKIP_TO_NEXT;
         session.setPlaybackState(new PlaybackState.Builder()
-            .setActions(ready ? PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
-                | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SEEK_TO : 0)
+            .setActions(actions)
             .setState(state, position(), playing ? 1f : 0f, SystemClock.elapsedRealtime()).build());
         // Replace the existing foreground MediaStyle notification; never post a
         // general notification or request notification permission for local playback.
