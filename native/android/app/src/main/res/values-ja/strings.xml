@@ -19,4 +19,9 @@
     <string name="release_notes_title">バージョン更新 · v%1$s</string>
     <string name="release_notes_unavailable">インストール済みバージョンのリリースノートは収録されていません。</string>
     <string name="release_notes_0_0_1">Android ネイティブ版では、端末のファイル選択画面から音声を開き、アカウントなしで聴けます。アプリを開いている間は再生、一時停止、再生位置の変更ができ、元のファイルは変更されません。オンライン音源、ライブラリエディター、バックグラウンド再生には対応していません。</string>
+    <string name="choose_lyrics">歌詞ファイル（LRC）を選択</string>
+    <string name="lyrics_optional">UTF-8 の LRC ファイルを選択すると、現在の曲に同期した歌詞を表示できます。</string>
+    <string name="lyrics_loading">歌詞ファイルを読み込んでいます…</string>
+    <string name="lyrics_loaded">同期歌詞を読み込みました。</string>
+    <string name="lyrics_failed">同期歌詞を読み込めませんでした。行ごとの時刻が入った UTF-8 の LRC ファイルを選択してください。現在の曲は変更されません。</string>
 </resources>

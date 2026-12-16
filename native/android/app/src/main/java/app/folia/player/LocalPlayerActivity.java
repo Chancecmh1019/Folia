@@ -22,12 +22,27 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.Locale;
 
 /** Foreground, read-only playback for a track picked through Android's document chooser. */
 public final class LocalPlayerActivity extends Activity {
     private static final int PICK_AUDIO = 41;
+    private static final int PICK_LYRIC = 42;
+    private static final int MAX_LYRIC_BYTES = 256 * 1024;
+    private final ExecutorService lyricReader = Executors.newSingleThreadExecutor();
+    private LrcTimeline lyricTimeline = LrcTimeline.EMPTY;
+    private Uri lyricFile;
+    private int lyricLoadGeneration;
+    private int shownLyric = Integer.MIN_VALUE;
+    private TextView lyricLine, lyricStatus;
+    private Button pickLyric;
     private final Handler loop = new Handler(Looper.getMainLooper());
     private final AudioAttributes attributes = new AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
@@ -113,9 +128,23 @@ public final class LocalPlayerActivity extends Activity {
         releaseNotes.setText(R.string.release_notes);
         releaseNotes.setOnClickListener(v -> showReleaseNotes());
         layout.addView(releaseNotes);
+        pickLyric = new Button(this);
+        pickLyric.setText(R.string.choose_lyrics);
+        pickLyric.setEnabled(false);
+        pickLyric.setOnClickListener(v -> chooseLyrics());
+        layout.addView(pickLyric);
+        lyricStatus = line(14);
+        lyricStatus.setText(R.string.lyrics_optional);
+        layout.addView(lyricStatus);
+        lyricLine = line(21);
+        layout.addView(lyricLine);
         if (saved != null) {
             Uri savedTrack = saved.getParcelable("track");
-            if (savedTrack != null) open(savedTrack, saved.getInt("position"));
+            if (savedTrack != null) {
+                open(savedTrack, saved.getInt("position"));
+                Uri savedLyric = saved.getParcelable("lyric");
+                if (track != null && savedLyric != null) loadLyrics(savedLyric);
+            }
         }
     }
 
@@ -154,10 +183,59 @@ public final class LocalPlayerActivity extends Activity {
         } catch (ActivityNotFoundException ignored) { status.setText(R.string.error_picker); }
     }
 
+    private void chooseLyrics() {
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), PICK_LYRIC);
+        } catch (ActivityNotFoundException ignored) {
+            lyricStatus.setText(R.string.lyrics_failed);
+        }
+    }
+
+    private LrcTimeline readLyrics(Uri selected) throws IOException {
+        try (InputStream input = getContentResolver().openInputStream(selected);
+             ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+            if (input == null) throw new IOException("No lyric stream");
+            byte[] buffer = new byte[8192];
+            for (int count; (count = input.read(buffer)) != -1;) {
+                if (bytes.size() + count > MAX_LYRIC_BYTES) throw new IOException("Lyric file too large");
+                bytes.write(buffer, 0, count);
+            }
+            return LrcTimeline.parse(StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes.toByteArray())).toString());
+        }
+    }
+
+    private void loadLyrics(Uri selected) {
+        if (track == null || !"content".equals(selected.getScheme())) return;
+        int generation = ++lyricLoadGeneration;
+        lyricStatus.setText(R.string.lyrics_loading);
+        lyricReader.execute(() -> {
+            LrcTimeline loaded;
+            try { loaded = readLyrics(selected); }
+            catch (IOException | RuntimeException ignored) { loaded = LrcTimeline.EMPTY; }
+            LrcTimeline result = loaded;
+            runOnUiThread(() -> {
+                if (generation != lyricLoadGeneration || isFinishing() || isDestroyed()) return;
+                if (result.isEmpty()) { lyricStatus.setText(R.string.lyrics_failed); return; }
+                lyricFile = selected;
+                lyricTimeline = result;
+                shownLyric = Integer.MIN_VALUE;
+                lyricStatus.setText(R.string.lyrics_loaded);
+                if (ready && player != null) {
+                    try { drawPosition(); }
+                    catch (IllegalStateException ignored) { fail(); }
+                }
+            });
+        });
+    }
+
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request == PICK_AUDIO && result == RESULT_OK && data != null && data.getData() != null) {
             open(data.getData(), 0);
+        } else if (request == PICK_LYRIC && result == RESULT_OK && data != null && data.getData() != null) {
+            loadLyrics(data.getData());
         }
     }
 
@@ -178,6 +256,7 @@ public final class LocalPlayerActivity extends Activity {
                 scrubber.setMax(duration);
                 scrubber.setEnabled(duration > 0);
                 transport.setEnabled(true);
+                pickLyric.setEnabled(true);
                 status.setText(R.string.ready);
                 if (start > 0) seek(Math.min(start, duration));
                 drawPosition();
@@ -262,6 +341,11 @@ public final class LocalPlayerActivity extends Activity {
         int position = completed ? duration : Math.max(0, player.getCurrentPosition());
         if (!dragging) scrubber.setProgress(position);
         clock.setText(getString(R.string.position, time(position), time(duration)));
+        int active = lyricTimeline.activeIndex(position);
+        if (shownLyric != active) {
+            shownLyric = active;
+            lyricLine.setText(lyricTimeline.textAt(active));
+        }
     }
 
     private static String time(int millis) {
@@ -287,6 +371,13 @@ public final class LocalPlayerActivity extends Activity {
         scrubber.setProgress(0);
         scrubber.setEnabled(false);
         clock.setText("");
+        lyricLoadGeneration++;
+        lyricTimeline = LrcTimeline.EMPTY;
+        lyricFile = null;
+        shownLyric = Integer.MIN_VALUE;
+        pickLyric.setEnabled(false);
+        lyricStatus.setText(R.string.lyrics_optional);
+        lyricLine.setText("");
     }
 
     private void fail() {
@@ -306,11 +397,13 @@ public final class LocalPlayerActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         if (track != null) out.putParcelable("track", track);
+        if (lyricFile != null) out.putParcelable("lyric", lyricFile);
         if (ready && player != null) out.putInt("position", scrubber.getProgress());
     }
 
     @Override protected void onDestroy() {
         dropPlayer();
+        lyricReader.shutdownNow();
         super.onDestroy();
     }
 }

@@ -19,4 +19,9 @@
     <string name="release_notes_title">버전 업데이트 · v%1$s</string>
     <string name="release_notes_unavailable">설치된 버전에 포함된 업데이트 안내가 없습니다.</string>
     <string name="release_notes_0_0_1">Android 네이티브 앱은 시스템 파일 선택기로 기기에 저장된 오디오를 열고 로그인 없이 재생할 수 있습니다. 앱을 열어 둔 동안 재생, 일시 정지, 재생 위치 이동을 할 수 있으며 원본 파일은 변경하지 않습니다. 온라인 음악 제공자, 보관함 편집기, 백그라운드 재생은 지원하지 않습니다.</string>
+    <string name="choose_lyrics">가사 파일 선택(LRC)</string>
+    <string name="lyrics_optional">UTF-8 LRC 파일을 선택하면 현재 곡에 맞춰 가사를 표시할 수 있습니다.</string>
+    <string name="lyrics_loading">가사 파일을 읽는 중…</string>
+    <string name="lyrics_loaded">동기화 가사를 불러왔습니다.</string>
+    <string name="lyrics_failed">가사를 읽을 수 없습니다. 줄 타임스탬프가 있는 UTF-8 LRC 파일을 선택해 주세요. 현재 곡은 변경되지 않습니다.</string>
 </resources>

@@ -30,6 +30,15 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Verify native LRC timing before building
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="${JAVA_HOME_17_X64:?Hosted JDK 17 required}"
+          output="$(mktemp -d "$RUNNER_TEMP/folia-lrc.XXXXXX")"
+          "$JAVA_HOME/bin/javac" --release 17 -d "$output" \
+            native/android/app/src/main/java/app/folia/player/LrcTimeline.java native/android/ci/LrcTimelineTest.java
+          "$JAVA_HOME/bin/java" -cp "$output" app.folia.player.LrcTimelineTest
       - name: Build debug and unsigned release outputs and lint
         shell: bash
         run: |
