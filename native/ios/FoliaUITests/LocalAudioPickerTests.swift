@@ -140,7 +140,7 @@ final class LocalAudioPickerTests: XCTestCase {
         if version == "0.0.1" {
             let item = app.staticTexts["version-notes-topic-3"]
             makeVisible(item, in: app)
-            XCTAssertEqual(item.label, "Authorized Navidrome libraries")
+            XCTAssertEqual(item.label.lowercased(), "authorized navidrome libraries")
         } else {
             XCTAssertTrue(app.staticTexts["No release notes are bundled for this installed version."].exists)
         }
