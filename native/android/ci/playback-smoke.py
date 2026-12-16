@@ -261,9 +261,13 @@ def main():
     long_tap(choose_fixture())
     tap(await_node(SECOND_QUEUE_FIXTURE))
     nodes = await_picker()
+    # Stock DocumentsUI calls this action "Select" on the CI Android image.
+    # Check the selection count before accepting either stock confirmation label.
+    assert any(n.get("package", "").endswith(".documentsui") and
+               n.get("text", "").casefold() == "2 selected" for n in nodes), describe(nodes)
     opener = next((n for n in nodes if n.get("package", "").endswith(".documentsui") and
-                   (n.get("text", "").casefold() == "open" or n.get("content-desc", "").casefold() == "open")), None)
-    assert opener is not None, f"Stock multi-file picker has no Open action: {describe(nodes)}"
+                   any(n.get(key, "").casefold() in {"open", "select"} for key in ("text", "content-desc"))), None)
+    assert opener is not None, f"Stock multi-file picker has no confirmation action: {describe(nodes)}"
     tap(opener)
     await_node("Track 1 of 2", PACKAGE)
     nodes = screen()
