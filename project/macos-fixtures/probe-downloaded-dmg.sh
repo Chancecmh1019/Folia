@@ -49,7 +49,10 @@ test -x "$browser" && test ! -L "$browser"
 # The previous run never reached the HTTP server: LaunchServices was still
 # pending on starting Chrome. Start the runner's installed browser directly in
 # a clean, headed session. This does not change browser security or app trust.
-codesign --verify --strict "$browser_bundle"
+# Check the installed browser with macOS execution policy and validate its
+# signed main executable. Do not modify the runner image or either quarantine.
+spctl --assess --type execute --verbose=2 "$browser_bundle"
+codesign --verify --strict "$browser"
 echo 'Starting the installed Chrome browser for a normal download.'
 "$browser" --user-data-dir="$dir/chrome-profile" --no-first-run --no-default-browser-check \
     'http://127.0.0.1:48173/candidate.dmg' >"$dir/chrome-open.log" 2>&1 &
