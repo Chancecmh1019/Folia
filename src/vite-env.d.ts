@@ -342,6 +342,10 @@ declare global {
     | 'downloaded'
     | 'unsupported';
 
+  type DevReleaseCheckResult =
+    | { status: 'available'; version: string }
+    | { status: 'latest' | 'unsupported' | 'error' };
+
   interface ElectronUpdateStatus {
     status: ElectronUpdateStatusValue;
     supported: boolean;
@@ -884,6 +888,8 @@ declare global {
       resetCacheDirectory: () => Promise<ElectronCacheDirectoryResult>;
       getUpdateStatus: () => Promise<ElectronUpdateStatus>;
       checkForUpdates: () => Promise<ElectronUpdateStatus>;
+      checkForDevRelease: () => Promise<DevReleaseCheckResult>;
+      openDevRelease: (version: string) => Promise<boolean>;
       markUpdateSeen: (version?: string | null) => Promise<ElectronUpdateStatus>;
       openUpdateReleasePage: (version?: string | null) => Promise<boolean>;
       openExternalUrl: (url: string) => Promise<boolean>;

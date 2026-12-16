@@ -37,6 +37,7 @@ import { PlaybackEntryViewPrompt } from './components/modal/playback-entry-view/
 import { LocalFolderAccessPrompt } from './components/local-folder-access/LocalFolderAccessPrompt';
 import { QishuiRetiredPrompt } from './components/qishui-retired/QishuiRetiredPrompt';
 import { useStartupExperienceGate } from './hooks/useStartupExperienceGate';
+import { useReleaseUpdateNotice } from './hooks/useReleaseUpdateNotice';
 import { useAppDialogsModel } from './components/app/dialogs/useAppDialogsModel';
 import { useHomeModel } from './components/app/home/useHomeModel';
 import { createLyricFilterPatternSaver } from './components/app/home/createLyricFilterPatternSaver';
@@ -327,6 +328,7 @@ export default function App() {
     }, [automixEnabled, transitionMode]);
 
     const startupExperience = useStartupExperienceGate();
+    useReleaseUpdateNotice(!startupExperience.isReleaseNotesOpen);
 
     useEffect(() => initializeSyncCoordinator(), []);
 

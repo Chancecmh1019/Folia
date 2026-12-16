@@ -93,12 +93,12 @@ const { createLocalCoverAssetStore, getLocalCoverAssetDirectory } = require('./l
 const {
   compareVersions,
   getReleaseUrl,
-  getUpdateDiscoveryConfig,
   getUpdateProviderConfig,
   resolveReleaseChannel,
 } = require('./updateChannels.cjs');
-const { discoverIndependentUpdateVersion, settleWithin } = require('./updateCheckMirrors.cjs');
+const { settleWithin } = require('./updateCheckMirrors.cjs');
 const { readNetRequestText } = require('./netRequestText.cjs');
+const { readLatestOwnedStableRelease, readOwnedDevRelease, getOwnedReleaseUrl } = require('./releaseDiscovery.cjs');
 const { bindSafeNetFetch } = require('./safeNetFetch.cjs');
 
 // Electron's net.fetch, except that a status no Response can hold rejects instead of crashing main (safeNetFetch.cjs).
@@ -3998,21 +3998,9 @@ function normalizeVersion(value) {
   return typeof value === 'string' ? value.trim().replace(/^v/i, '') : '';
 }
 
-function getPackagedReleaseChannel() {
-  try {
-    const packageJsonPath = path.join(app.getAppPath(), 'package.json');
-    const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
-    return packageJson.foliaReleaseChannel;
-  } catch {
-    return null;
-  }
-}
-
 function getCurrentReleaseChannel() {
-  return resolveReleaseChannel(
-    app.getVersion(),
-    distributionConfig.releaseChannel(store.get(UPDATE_CHANNEL_SETTING_KEY) || getPackagedReleaseChannel()),
-  );
+  // Older preferences cannot opt anyone into testing builds. Development releases are requested separately.
+  return resolveReleaseChannel(app.getVersion(), distributionConfig.releaseChannel('realeco'));
 }
 
 function normalizeUpdateChannelSelection(value) {
@@ -4021,7 +4009,7 @@ function normalizeUpdateChannelSelection(value) {
 }
 
 function getUpdateCheckSupportReason() {
-  return getCurrentReleaseChannel().updateEnabled ? null : 'channel';
+  return ['win32', 'darwin', 'linux'].includes(process.platform) ? null : 'system';
 }
 
 function isUpdateCheckSupported() {
@@ -4052,7 +4040,7 @@ function getDevUpdatePreviewVersion() {
 function isAutoUpdaterSupported() {
   return (
     process.platform === 'win32' &&
-    isUpdateCheckSupported() &&
+    getCurrentReleaseChannel().updateEnabled &&
     app.isPackaged &&
     process.env.ELECTRON_DEV !== 'true' &&
     process.env.NODE_ENV !== 'development'
@@ -4253,7 +4241,8 @@ function runUpdaterCheck(updater) {
 function configureAutoUpdaterChannel(updater) {
   const releaseChannel = getCurrentReleaseChannel();
   updater.channel = releaseChannel.updaterChannel;
-  updater.allowPrerelease = releaseChannel.allowPrerelease;
+  updater.allowPrerelease = false;
+  updater.allowDowngrade = false;
 
   const providerConfig = getUpdateProviderConfig(releaseChannel, FOLIA_GITHUB_REPOSITORY);
   if (providerConfig) {
@@ -4359,7 +4348,7 @@ async function checkForUpdates({ manual = false } = {}) {
   }
 
   if (!isAutoUpdaterSupported()) {
-    return checkForManualUpdateAvailability();
+    return checkForManualUpdateAvailability(manual);
   }
 
   try {
@@ -4384,67 +4373,82 @@ async function checkForUpdates({ manual = false } = {}) {
   return getUpdateStatus();
 }
 
-// Reads one update metadata file through its own session, so refreshing proxy state cannot interrupt
-// playback, provider requests or other live connections on the default one. Through net.request, not
-// session.fetch: a mirror answering a status outside 200-599 would make Electron's fetch throw out of reach
-// of any catch and take the main process down (netRequestText.cjs).
-function readUpdateMetadataText(url, signal) {
-  return readNetRequestText({
+// Release announcements use the public GitHub API. The updater remains a separate, opt-in path.
+async function getGitHubReleaseReader() {
+  const ses = session.fromPartition('folia-update-check');
+  await ses.setProxy({ mode: 'system' });
+  return (url) => readNetRequestText({
     net: electronNet,
-    session: session.fromPartition('folia-update-check'),
+    session: ses,
     url,
-    headers: {
-      Accept: 'text/yaml, text/plain',
-      'User-Agent': `Folia/${app.getVersion()}`,
-    },
-    signal,
-    maxBytes: 256 * 1024,
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': `Folia/${app.getVersion()}` },
+    signal: AbortSignal.timeout(15000),
+    redirect: 'error',
+    maxBytes: 1024 * 1024,
   });
 }
 
-// Finds the newest version without the updater, only through this distribution's GitHub release path.
-async function checkForManualUpdateAvailability() {
-  const releaseChannel = getCurrentReleaseChannel();
-  const discovery = getUpdateDiscoveryConfig(releaseChannel, FOLIA_GITHUB_REPOSITORY);
-  if (!discovery) {
-    setUpdateState({ status: 'unsupported', error: null, availableVersion: null, downloadProgress: null });
+let previewDiscoveryInFlight = null;
+let selectedDevRelease = null;
+function checkForDevRelease() {
+  if (!isPackagedUpdateRuntime() || !isUpdateCheckSupported()) return { status: 'unsupported' };
+  if (previewDiscoveryInFlight) return previewDiscoveryInFlight;
+  selectedDevRelease = null;
+  previewDiscoveryInFlight = (async () => {
+    try {
+      selectedDevRelease = await readOwnedDevRelease({
+        repository: FOLIA_GITHUB_REPOSITORY,
+        releasesUrl: FOLIA_RELEASES_URL,
+        installedVersion: app.getVersion(),
+        readText: await getGitHubReleaseReader(),
+      });
+      return selectedDevRelease ? { status: 'available', version: selectedDevRelease.version } : { status: 'latest' };
+    } catch {
+      return { status: 'error' };
+    }
+  })().finally(() => { previewDiscoveryInFlight = null; });
+  return previewDiscoveryInFlight;
+}
+
+let manualDiscoveryInFlight = null;
+function checkForManualUpdateAvailability(manual) {
+  if (manualDiscoveryInFlight) return manualDiscoveryInFlight;
+
+  manualDiscoveryInFlight = (async () => {
+    setUpdateState({ status: 'checking', error: null, downloadProgress: null });
+    try {
+      const found = await readLatestOwnedStableRelease({
+        repository: FOLIA_GITHUB_REPOSITORY,
+        releasesUrl: FOLIA_RELEASES_URL,
+        readText: await getGitHubReleaseReader(),
+      });
+      if (!manual && !getUpdateCheckEnabled()) return getUpdateStatus();
+      const hasUpdate = found && compareVersions(found.version, app.getVersion()) > 0;
+      setUpdateState({
+        status: hasUpdate ? 'available' : 'latest',
+        availableVersion: hasUpdate ? found.version : null,
+        updateUrl: hasUpdate ? found.updateUrl : FOLIA_RELEASES_URL,
+        error: null,
+        lastCheckedAt: Date.now(),
+        checkedVia: found?.via ?? null,
+        githubFailed: false,
+      });
+    } catch (error) {
+      if (!manual && !getUpdateCheckEnabled()) return getUpdateStatus();
+      setUpdateState({
+        status: 'error',
+        availableVersion: null,
+        updateUrl: FOLIA_RELEASES_URL,
+        error: error instanceof Error ? error.message : String(error),
+        lastCheckedAt: Date.now(),
+        checkedVia: null,
+        downloadProgress: null,
+        githubFailed: true,
+      });
+    }
     return getUpdateStatus();
-  }
-
-  setUpdateState({ status: 'checking', error: null, downloadProgress: null });
-
-  let found = null;
-  try {
-    const ses = session.fromPartition('folia-update-check');
-    await ses.setProxy({ mode: 'system' });
-    await ses.forceReloadProxyConfig();
-    found = await discoverIndependentUpdateVersion({ githubUrl: discovery.url, readText: readUpdateMetadataText });
-  } catch (error) {
-    setUpdateState({
-      status: 'error',
-      error: error instanceof Error ? error.message : String(error),
-      lastCheckedAt: Date.now(),
-      downloadProgress: null,
-      githubFailed: true,
-    });
-    return getUpdateStatus();
-  }
-
-  const hasUpdate = compareVersions(found.version, app.getVersion()) > 0;
-  setUpdateState({
-    status: hasUpdate ? 'available' : 'latest',
-    availableVersion: hasUpdate ? found.version : null,
-    updateUrl: hasUpdate
-      ? getReleaseUrl(releaseChannel.id, found.version, FOLIA_RELEASES_URL)
-      : FOLIA_RELEASES_URL,
-    error: null,
-    lastCheckedAt: Date.now(),
-    downloadProgress: null,
-    checkedVia: found.via,
-    githubFailed: false,
-  });
-
-  return getUpdateStatus();
+  })().finally(() => { manualDiscoveryInFlight = null; });
+  return manualDiscoveryInFlight;
 }
 
 function markUpdateSeen(version) {
@@ -4460,9 +4464,11 @@ function markUpdateSeen(version) {
 
 async function openUpdateReleasePage(version) {
   const normalizedVersion = normalizeVersion(version || updateState.availableVersion);
-  const url = normalizedVersion
-    ? getReleaseUrl(getCurrentReleaseChannel().id, normalizedVersion, FOLIA_RELEASES_URL)
-    : updateState.updateUrl || FOLIA_RELEASES_URL;
+  const url = !isAutoUpdaterSupported()
+    ? getOwnedReleaseUrl(FOLIA_RELEASES_URL, normalizedVersion)
+    : normalizedVersion
+      ? getReleaseUrl(getCurrentReleaseChannel().id, normalizedVersion, FOLIA_RELEASES_URL)
+      : FOLIA_RELEASES_URL;
 
   await shell.openExternal(url);
   return true;
@@ -7218,6 +7224,16 @@ ipcMain.handle('updates-get-status', () => {
 
 ipcMain.handle('updates-check', firstParty('updates-check', () => {
   return checkForUpdates({ manual: true });
+}));
+
+ipcMain.handle('updates-check-dev', firstParty('updates-check-dev', () => {
+  return checkForDevRelease();
+}));
+
+ipcMain.handle('updates-open-dev-release', firstParty('updates-open-dev-release', async (_event, version) => {
+  if (!selectedDevRelease || selectedDevRelease.version !== version) return false;
+  await shell.openExternal(selectedDevRelease.updateUrl);
+  return true;
 }));
 
 ipcMain.handle('updates-mark-seen', firstParty('updates-mark-seen', (event, version) => {

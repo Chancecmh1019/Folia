@@ -9,7 +9,7 @@ test('desktop and packaging resolve to the independent GitHub release repository
   assert.equal(distributionConfig.releasesUrl, 'https://github.com/Chancecmh1019/Folia/releases');
 });
 
-test('saved preferences cannot enable automatic or manual discovery before release approval', () => {
+test('saved preferences cannot enable installer feeds before release approval', () => {
   for (const selected of ['realeco', 'limo', 'cielo', 'internal', undefined]) {
     const channel = resolveReleaseChannel(manifest.version, distributionConfig.releaseChannel(selected));
     assert.equal(channel.id, 'internal');
@@ -201,4 +201,66 @@ test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build'
     { packager: { ...packager, config: { ...packager.config, mac: { identity: 'Developer ID', notarize: true } } } },
     { packager: { ...packager, info: { options: { publish: 'always' } } } },
   ]) assert(!allowed(override));
+});
+
+test('public release notices use only our published stable GitHub tag and do not expose asset URLs', async () => {
+  const { readLatestOwnedStableRelease, getOwnedReleaseUrl } = require('../electron/releaseDiscovery.cjs');
+  const { repository, releasesUrl } = distributionConfig;
+  const tag = 'v0.0.2';
+  const release = { tag_name: tag, draft: false, prerelease: false, published_at: '2026-12-16T00:00:00Z',
+    html_url: `${releasesUrl}/tag/${tag}`, assets: [{ browser_download_url: 'https://unrelated.invalid/test.exe' }] };
+  const calls = [];
+  const read = (record) => readLatestOwnedStableRelease({ repository, releasesUrl, readText: async (url) => {
+    calls.push(url);
+    return JSON.stringify(record);
+  } });
+  assert.deepEqual(await read(release), { version: '0.0.2', updateUrl: release.html_url, via: 'github' });
+  for (const patch of [
+    { prerelease: true }, { draft: true }, { published_at: null }, { tag_name: 'v0.0.2-dev.2' },
+    { tag_name: 'v00.0.2' }, { tag_name: 'latest' },
+    { html_url: 'https://github.com/chthollyphile/folia-major/releases/tag/v0.0.2' },
+  ]) {
+    await assert.rejects(read({ ...release, ...patch }));
+  }
+  assert.ok(calls.every((url) => url === 'https://api.github.com/repos/Chancecmh1019/Folia/releases/latest'));
+  assert.equal(getOwnedReleaseUrl(releasesUrl, '../issues'), releasesUrl);
+  assert.equal(getOwnedReleaseUrl(releasesUrl, 'v0.0.2'), release.html_url);
+});
+
+test('no public stable means no startup prompt; a network failure is not a current-version result', async () => {
+  const { readLatestOwnedStableRelease } = require('../electron/releaseDiscovery.cjs');
+  for (const statusCode of [404, 403, 429, 500]) {
+    const result = readLatestOwnedStableRelease({ ...distributionConfig, readText: async () => {
+      throw Object.assign(new Error('API unavailable'), { statusCode });
+    } });
+    if (statusCode === 404) assert.equal(await result, null);
+    else await assert.rejects(result, /API unavailable/);
+  }
+});
+
+test('development discovery is explicit, selects the highest newer dev tag and fails closed on foreign release URLs', async () => {
+  const { readOwnedDevRelease } = require('../electron/releaseDiscovery.cjs');
+  const { releasesUrl } = distributionConfig;
+  const entry = (tag_name, patch = {}) => ({
+    tag_name, draft: false, prerelease: true, published_at: '2026-12-16T00:00:00Z',
+    html_url: `${releasesUrl}/tag/${tag_name}`, ...patch,
+  });
+  const reviews = [
+    entry('v0.0.1-dev.1'), entry('v0.0.2-dev.1'), entry('v0.0.2-dev.10'), entry('v0.0.2-dev.2'),
+    entry('v0.0.4-dev.1', { draft: true }),
+    entry('v0.0.5', { prerelease: false }),
+    entry('v0.0.6-dev.1', { html_url: 'https://github.com/chthollyphile/folia-major/releases/tag/v0.0.6-dev.1' }),
+    entry('v0.0.7-web.preview.1'),
+    entry('v0.0.8-dev.1', { published_at: null }),
+    entry('v0.0.9-dev.0'),
+  ];
+  const check = (installedVersion) => readOwnedDevRelease({ ...distributionConfig, installedVersion, readText: async url => {
+    assert.equal(url, 'https://api.github.com/repos/Chancecmh1019/Folia/releases?per_page=50');
+    return JSON.stringify(reviews);
+  } });
+  assert.deepEqual(await check('0.0.1'), {
+    version: '0.0.2-dev.10',
+    updateUrl: `${releasesUrl}/tag/v0.0.2-dev.10`,
+  });
+  assert.equal(await check('0.0.2'), null);
 });
