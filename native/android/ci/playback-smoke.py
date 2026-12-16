@@ -180,9 +180,7 @@ def main():
     tap(await_node("Version updates", PACKAGE))
     await_node(f"Version updates · v{version}", PACKAGE)
     if version == "0.0.1":
-        expected = ("The native Android app opens a local audio file through the system picker and plays it "
-                    "without an account. Play, pause and seek are available while the app is open. The original "
-                    "file is not changed. Online providers, the library editor and background playback are not included.")
+        expected = "Play local audio, import synchronized LRC lyrics, and use Android media controls while playback continues in the background. Folia does not change the original files. Online providers and the desktop library editor are not included."
     else:
         expected = "No release notes are bundled for this installed version."
     await_node(expected, PACKAGE)

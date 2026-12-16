@@ -688,6 +688,19 @@
             "ja": "この配布版ではデスクトップの自動更新を無効にしています。検証済みのパッケージは独立プロジェクトのリリースページをご確認ください。",
             "ko": "이 배포판에서는 데스크톱 자동 업데이트를 사용하지 않습니다. 검증된 패키지는 독립 프로젝트의 릴리스 페이지에서 확인할 수 있습니다."
           }
+        },
+        {
+          "id": "ytm-sign-in-locale",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Keep the catalog language separate from account verification",
+          "detail": {
+            "en": "Account verification follows the original sign-in locale rules, while search retains the selected catalog language. Live account behavior depends on the supported service.",
+            "zh-TW": "帳號驗證沿用原本的登入語言規則，搜尋則保留選定的歌曲目錄語言。真實帳號登入仍以服務實際結果為準。",
+            "zh-CN": "账号验证沿用原有的登录语言规则，搜索仍使用所选的曲目目录语言。真实账号登录以服务实际结果为准。",
+            "ja": "アカウントの確認には従来のロケール規則を適用します。検索には設定したカタログ言語を引き続き使用します。実際のアカウントでの動作はサービス側の状況に依存します。",
+            "ko": "계정 확인에는 원래 로그인 언어 규칙을 사용하고 검색에는 선택한 카탈로그 언어를 유지합니다. 실제 계정 로그인 결과는 서비스 환경에 따라 달라질 수 있습니다."
+          }
         }
       ]
     }
