@@ -5,13 +5,13 @@ on:
     paths:
       - 'native/ios/**'
       - '.github/workflows/ios-local-player.yml'
-      - 'package.json'
+      - 'native/android/ci/remote-library-fixture.py'
   push:
     branches: [main]
     paths:
       - 'native/ios/**'
       - '.github/workflows/ios-local-player.yml'
-      - 'package.json'
+      - 'native/android/ci/remote-library-fixture.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -129,6 +129,67 @@ jobs:
           [[ "$container" == */CoreSimulator/Devices/"$device"/data/Containers/Data/Application/* ]]
           test -s "$container/Documents/FoliaSmoke.wav" || { echo "Files test fixture missing from the active simulator container"; exit 1; }
           test "$(shasum -a 256 "$container/Documents/FoliaSmoke.wav" | cut -d ' ' -f 1)" = "$(cut -d ' ' -f 1 "$dir/FIXTURE_SHA256")"
+          # Use only this job's disposable simulator trust store and synthetic audio.
+          test "${GITHUB_ACTIONS:-}" = true
+          test "${RUNNER_ENVIRONMENT:-}" = github-hosted
+          fixture_root="$(mktemp -d "$RUNNER_TEMP/folia-ios-remote.XXXXXX")"
+          fixture_process=''
+          cleanup_remote() {
+            if [[ -n "$fixture_process" ]]; then kill "$fixture_process" 2>/dev/null || true; fi
+            xcrun simctl shutdown "$device" >/dev/null 2>&1 || true
+            rm -rf -- "$fixture_root"
+          }
+          trap cleanup_remote EXIT
+          umask 077
+          printf '%s\n' '[req]' 'distinguished_name=dn' '[dn]' '[root]' \
+            'basicConstraints=critical,CA:TRUE' 'keyUsage=critical,keyCertSign,cRLSign' > "$fixture_root/ca.cnf"
+          printf '%s\n' '[leaf]' 'basicConstraints=critical,CA:FALSE' \
+            'subjectAltName=IP:127.0.0.1' 'keyUsage=critical,digitalSignature,keyEncipherment' \
+            'extendedKeyUsage=serverAuth' > "$fixture_root/leaf.cnf"
+          openssl req -new -x509 -newkey rsa:2048 -nodes -sha256 -days 1 \
+            -subj /CN=Folia-CI-Ephemeral-Root -config "$fixture_root/ca.cnf" -extensions root \
+            -keyout "$fixture_root/ca.key" -out "$fixture_root/ca.pem" > "$fixture_root/tls.log" 2>&1
+          openssl req -new -newkey rsa:2048 -nodes -sha256 -subj /CN=Folia-CI-Loopback \
+            -keyout "$fixture_root/server.key" -out "$fixture_root/server.csr" >> "$fixture_root/tls.log" 2>&1
+          openssl x509 -req -in "$fixture_root/server.csr" -CA "$fixture_root/ca.pem" \
+            -CAkey "$fixture_root/ca.key" -CAcreateserial -sha256 -days 1 \
+            -extfile "$fixture_root/leaf.cnf" -extensions leaf -out "$fixture_root/server.pem" \
+            >> "$fixture_root/tls.log" 2>&1
+          python3 native/android/ci/remote-library-fixture.py --cert "$fixture_root/server.pem" \
+            --key "$fixture_root/server.key" --port-file "$fixture_root/port" > "$fixture_root/remote.log" 2>&1 &
+          fixture_process=$!
+          for _ in {1..20}; do
+            test ! -s "$fixture_root/port" || break
+            kill -0 "$fixture_process"
+            sleep 0.25
+          done
+          port="$(cat "$fixture_root/port")"
+          [[ "$port" =~ ^[0-9]{4,5}$ ]] && (( port >= 1024 && port < 65536 ))
+          curl -fsS --max-time 5 --cacert "$fixture_root/ca.pem" "https://127.0.0.1:$port/ready" | grep -Fx ready
+          xcrun simctl keychain "$device" add-root-cert "$fixture_root/ca.pem"
+          xcrun simctl terminate "$device" "$bundle" || true
+          mkdir -p "$container/tmp"
+          cp "$RUNNER_TEMP/FoliaSmoke.wav" "$container/tmp/FoliaSmoke.wav"
+          rm -f -- "$container/tmp/folia-remote-smoke.json"
+          SIMCTL_CHILD_FOLIA_INTERNAL_REMOTE_PORT="$port" xcrun simctl launch "$device" "$bundle"
+          for _ in {1..65}; do
+            test ! -s "$container/tmp/folia-remote-smoke.json" || break
+            sleep 1
+          done
+          cp "$container/tmp/folia-remote-smoke.json" "$dir/remote-smoke.json"
+          cat "$dir/remote-smoke.json"
+          if [[ -s "$container/tmp/folia-remote-trace.json" ]]; then
+            cp "$container/tmp/folia-remote-trace.json" "$dir/remote-trace.json"
+            jq -r '.[]' "$dir/remote-trace.json"
+          fi
+          jq -e 'keys == ["audioRanges","capabilities","localHandoff","nativeRemotePause","nativeRemotePlay","nativeRemoteReady","nativeRemoteSeek","rangeCancellation","rangeRecovery","redirectRefused","refused","search"] and all(.[]; . == true)' "$dir/remote-smoke.json"
+          test "$(grep -c '^AUTH_REFUSED$' "$fixture_root/remote.log")" = 1
+          test "$(grep -c '^SLOW_RANGE_START$' "$fixture_root/remote.log")" = 2
+          if grep -q 'UNEXPECTED_REDIRECT' "$fixture_root/remote.log"; then
+            echo "The iOS client followed a redirect" >&2
+            exit 1
+          fi
+          echo 'PASS native iOS authorized remote catalog and playback, negative TLS redirects and local handoff.'
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
