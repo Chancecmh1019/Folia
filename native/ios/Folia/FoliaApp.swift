@@ -1379,7 +1379,7 @@ private struct LocalPlayerView: View {
                                 Text("Synchronized lyrics and system controls").accessibilityIdentifier("version-notes-topic-2")
                             }
                             Section {
-                                Text("Connect to a library you can access, search its catalog, and play supported original audio. Folia does not save the API key.")
+                                Text("Connect to a library you can access, search its catalog, and play supported original audio. Folia does not save the API key. Browse the playlists available to your authorized Navidrome account, then select a supported track to play. Folia reads playlists without modifying the server.")
                             } header: {
                                 Text("Authorized Navidrome libraries").accessibilityIdentifier("version-notes-topic-3")
                             }

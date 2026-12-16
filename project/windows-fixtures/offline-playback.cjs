@@ -38,8 +38,17 @@ async function openLibraryAfterOnboarding(page) {
   while (Date.now() < deadline) {
     const action = await prompt.isVisible() ? continuePrompt : library;
     try {
-      await action.click({ timeout: Math.min(750, Math.max(1, deadline - Date.now())) });
-      if (action === library) return;
+      const remaining = Math.min(4_000, Math.max(1, deadline - Date.now()));
+      if (action === continuePrompt) {
+        // The setup dialog supports keyboard activation; no forced clicks,
+        // fixed coordinates, fixture-store writes or disabling animation.
+        const ready = continuePrompt.filter({ visible: true }).first();
+        await ready.waitFor({ state: 'visible', timeout: remaining });
+        await ready.press('Enter', { timeout: remaining });
+      } else {
+        await library.click({ timeout: remaining });
+        return;
+      }
     } catch (error) {
       if (error.name !== 'TimeoutError') throw error;
       lastTimeout = error;
