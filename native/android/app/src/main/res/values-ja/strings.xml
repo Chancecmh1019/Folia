@@ -29,4 +29,7 @@
     <string name="queue_next">次の曲</string>
     <string name="queue_position">%2$d 曲中 %1$d 曲目</string>
     <string name="error_queue">キューに追加する音声ファイルは 200 個まで選択できます。</string>
+    <string name="queue_list_title">再生キュー</string>
+    <string name="queue_open_description">再生キューを表示、%1$s</string>
+    <string name="queue_changed">再生キューが変わりました。キューを開き直して曲を選択してください。</string>
 </resources>
