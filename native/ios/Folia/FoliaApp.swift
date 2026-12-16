@@ -13,6 +13,10 @@ struct FoliaApp: App {
                     if ProcessInfo.processInfo.environment["FOLIA_INTERNAL_AUDIO_SMOKE"] == "1" {
                         await runInternalAudioSmoke()
                     }
+                    if let text = ProcessInfo.processInfo.environment["FOLIA_INTERNAL_REMOTE_PORT"],
+                       let port = Int(text), (1024...65535).contains(port) {
+                        await runInternalRemoteSmoke(port: port)
+                    }
                 }
 #endif
         }
@@ -27,6 +31,7 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
     @Published private(set) var position: TimeInterval = 0
     @Published var unavailable = false
     @Published var lyricsUnavailable = false
+    @Published var remoteUnavailable = false
     @Published private(set) var lyrics = LrcTimeline()
     private var lyricsRequest = UUID()
 
@@ -50,12 +55,19 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
     @Published private(set) var queueIndex = 0
     private var scopedURL: URL?
     private var audio: AVAudioPlayer?
+    private var remotePlayer: AVPlayer?
+    private var remoteLoader: RemoteAudioLoader?
+    private var remoteObservers = [NSObjectProtocol]()
+    private var remoteOpen = UUID()
+    private var remotePlaybackID: UUID?
+    private var remoteSeek: UUID?
     private var activeSession = false
     private var commandTargets: [(MPRemoteCommand, Any)] = []
 
     func open(_ url: URL) { openQueue([url]) }
 
     func openQueue(_ files: [URL]) {
+        remoteOpen = UUID()
         var seen = Set<URL>()
         let selected = files.filter { $0.isFileURL && seen.insert($0).inserted }
         guard !selected.isEmpty, selected.count <= 200 else { unavailable = true; return }
@@ -66,6 +78,7 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
 
     func selectQueueItem(_ index: Int) {
         guard queue.indices.contains(index), index != queueIndex else { return }
+        remoteOpen = UUID()
         let wasPlaying = playing
         guard openTrack(queue[index]) else { return }
         queueIndex = index
@@ -97,28 +110,86 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
         }
     }
 
+    func openRemote(_ client: RemoteLibraryClient, track: RemoteLibraryClient.Track) async throws {
+        let request = UUID()
+        remoteOpen = request
+        let first = try await client.window(for: track, offset: 0, expecting: nil)
+        guard request == remoteOpen else { throw CancellationError() }
+        try Task.checkCancellation()
+        let candidate = try RemoteAudioLoader(client: client, track: track, initial: first)
+        let asset = candidate.makeAsset()
+        do {
+            let (playable, length) = try await asset.load(.isPlayable, .duration)
+            try Task.checkCancellation()
+            guard request == remoteOpen else { throw CancellationError() }
+            let seconds = length.seconds
+            guard playable, seconds.isFinite, seconds > 0 else { throw RemoteLibraryClient.Failure.unsupported }
+            let item = AVPlayerItem(asset: asset)
+            // A network failure before this point must not replace the local track.
+            clearTrack()
+            queue.removeAll()
+            queueIndex = 0
+            remoteLoader = candidate
+            remotePlaybackID = request
+            remotePlayer = AVPlayer(playerItem: item)
+            filename = track.title
+            duration = seconds
+            position = 0
+            unavailable = false
+            let center = NotificationCenter.default
+            remoteObservers = [
+                center.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) {
+                    [weak self] _ in Task { @MainActor in self?.finishRemote(request, failed: false) }
+                },
+                center.addObserver(forName: .AVPlayerItemFailedToPlayToEndTime, object: item, queue: .main) {
+                    [weak self] _ in Task { @MainActor in self?.finishRemote(request, failed: true) }
+                }
+            ]
+        } catch {
+            candidate.close()
+            if error is CancellationError { throw error }
+            if let failure = error as? RemoteLibraryClient.Failure { throw failure }
+            throw RemoteLibraryClient.Failure.invalidReply
+        }
+    }
+
+    private func finishRemote(_ request: UUID, failed: Bool) {
+        guard remotePlaybackID == request, remotePlayer != nil else { return }
+        pause(releaseSession: true)
+        if failed { remoteUnavailable = true }
+        else {
+            position = duration
+            updateNowPlaying()
+        }
+    }
+
     func toggle() {
         if playing { pause() } else { play() }
     }
 
     func play() {
-        guard !playing, let audio else { return }
+        guard !playing, audio != nil || remotePlayer != nil else { return }
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback)
             try AVAudioSession.sharedInstance().setActive(true)
             activeSession = true
             if position >= duration { seek(0) }
-            guard audio.play() else {
-                pause(releaseSession: true)
-                unavailable = true
-                return
+            if let audio {
+                guard audio.play() else {
+                    pause(releaseSession: true)
+                    unavailable = true
+                    return
+                }
+            } else {
+                remotePlayer?.play()
             }
             playing = true
             installRemoteCommands()
             updateNowPlaying()
         } catch {
             pause(releaseSession: true)
-            unavailable = true
+            if remotePlayer != nil { remoteUnavailable = true }
+            else { unavailable = true }
         }
     }
 
@@ -126,6 +197,13 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
         if playing, let audio {
             audio.pause()
             position = audio.currentTime
+        }
+        if let remotePlayer {
+            remotePlayer.pause()
+            if playing && remoteSeek == nil {
+                let seconds = remotePlayer.currentTime().seconds
+                if seconds.isFinite { position = max(0, min(seconds, duration)) }
+            }
         }
         playing = false
         updateNowPlaying()
@@ -137,12 +215,32 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
 
     func tick() {
         if playing, let audio, audio.isPlaying { position = audio.currentTime }
+        if let remote = remotePlayer {
+            if remote.currentItem?.status == .failed {
+                if playing, let request = remotePlaybackID { finishRemote(request, failed: true) }
+                return
+            }
+            if playing, remoteSeek == nil, remote.timeControlStatus == .playing {
+                let seconds = remote.currentTime().seconds
+                if seconds.isFinite { position = max(0, min(seconds, duration)) }
+            }
+        }
     }
 
     func seek(_ value: TimeInterval) {
-        guard value.isFinite, let audio else { return }
+        guard value.isFinite, audio != nil || remotePlayer != nil else { return }
         position = max(0, min(value, duration))
-        audio.currentTime = position
+        if let audio { audio.currentTime = position }
+        if let remote = remotePlayer {
+            let attempt = UUID()
+            remoteSeek = attempt
+            remote.seek(to: CMTime(seconds: position, preferredTimescale: 1000),
+                        toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+                Task { @MainActor in
+                    if self?.remoteSeek == attempt { self?.remoteSeek = nil }
+                }
+            }
+        }
         updateNowPlaying()
     }
 
@@ -203,6 +301,7 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
     }
 
     func close() {
+        remoteOpen = UUID()
         clearTrack()
         queue.removeAll()
         queueIndex = 0
@@ -224,11 +323,407 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
         audio?.delegate = nil
         audio?.stop()
         audio = nil
+        for observer in remoteObservers { NotificationCenter.default.removeObserver(observer) }
+        remoteObservers.removeAll()
+        remotePlaybackID = nil
+        remoteSeek = nil
+        remotePlayer?.replaceCurrentItem(with: nil)
+        remotePlayer = nil
+        remoteLoader?.close()
+        remoteLoader = nil
+        remoteUnavailable = false
         scopedURL?.stopAccessingSecurityScopedResource()
         scopedURL = nil
         filename = nil
         duration = 0
         position = 0
+    }
+}
+
+/// Native OpenSubsonic transport for a user-operated authorized library.
+/// The key lives only in this session and in POST bodies to the chosen origin.
+private final class RemoteLibraryClient: @unchecked Sendable {
+    enum Failure: Error {
+        case configuration, authentication, unsupported, rateLimit, network, invalidReply
+    }
+
+    struct Track: Sendable {
+        let catalog: UUID
+        let id: String
+        let title: String
+        let artist: String
+        let album: String
+        let seconds: Int
+    }
+
+    struct Window: Sendable {
+        let bytes: Data
+        let offset: Int64
+        let total: Int64
+        let mime: String
+        let validator: String?
+    }
+
+    private final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+        func urlSession(_ session: URLSession, task: URLSessionTask,
+                        willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest,
+                        completionHandler: @escaping (URLRequest?) -> Void) {
+            completionHandler(nil)
+        }
+    }
+
+    static let windowSize = 128 * 1024
+    private static let jsonLimit = 512 * 1024
+    private let base: URLComponents
+    private let apiKey: String
+    private let catalog = UUID()
+    private let session: URLSession
+
+    init(address: String, apiKey: String) throws {
+        guard address.count <= 2048,
+              let url = URLComponents(string: address.trimmingCharacters(in: .whitespacesAndNewlines)),
+              url.scheme?.lowercased() == "https", let host = url.host, !host.isEmpty,
+              url.user == nil, url.password == nil, url.query == nil, url.fragment == nil,
+              url.port.map({ (1...65535).contains($0) }) ?? true,
+              !url.path.split(separator: "/", omittingEmptySubsequences: true).contains(where: { $0 == "." || $0 == ".." }),
+              !apiKey.isEmpty, apiKey.utf8.count <= 240,
+              apiKey.utf8.allSatisfy(Self.allowedFieldByte) else { throw Failure.configuration }
+        base = url
+        self.apiKey = apiKey
+        let config = URLSessionConfiguration.ephemeral
+        config.httpShouldSetCookies = false
+        config.httpCookieStorage = nil
+        config.urlCredentialStorage = nil
+        config.urlCache = nil
+        config.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        config.timeoutIntervalForRequest = 10
+        config.timeoutIntervalForResource = 16
+        config.httpMaximumConnectionsPerHost = 2
+        session = URLSession(configuration: config, delegate: NoRedirect(), delegateQueue: nil)
+    }
+
+    deinit { session.invalidateAndCancel() }
+
+    func confirmSupport() async throws {
+        let envelope = try await json(endpoint: "getOpenSubsonicExtensions", fields: nil)
+        let extensions = (envelope["openSubsonicExtensions"] as? [[String: Any]]) ?? []
+        let names = Set(extensions.prefix(64).compactMap { entry -> String? in
+            guard (entry["versions"] as? [Int])?.prefix(10).contains(1) == true else { return nil }
+            return entry["name"] as? String
+        })
+        guard names.isSuperset(of: ["apiKeyAuthentication", "formPost"]) else { throw Failure.unsupported }
+    }
+
+    func search(_ terms: String) async throws -> [Track] {
+        let query = terms.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty, query.count <= 200 else { throw Failure.configuration }
+        let response = try await json(endpoint: "search3",
+                                      fields: ["query": query, "songCount": "30", "artistCount": "0", "albumCount": "0"])
+        guard let result = response["searchResult3"] as? [String: Any] else { throw Failure.invalidReply }
+        guard let rows = result["song"] as? [[String: Any]] else {
+            if result["song"] == nil || result["song"] is NSNull { return [] }
+            throw Failure.invalidReply
+        }
+        let tracks = rows.prefix(30).compactMap { item -> Track? in
+            guard item["isDir"] as? Bool != true, item["isVideo"] as? Bool != true else { return nil }
+            let id = Self.text(item["id"])
+            let title = Self.text(item["title"])
+            guard !id.isEmpty, !title.isEmpty else { return nil }
+            return Track(catalog: self.catalog, id: id, title: title,
+                         artist: Self.text(item["artist"]), album: Self.text(item["album"]),
+                         seconds: max(0, item["duration"] as? Int ?? 0))
+        }
+        guard rows.isEmpty || !tracks.isEmpty else { throw Failure.invalidReply }
+        return tracks
+    }
+
+    func window(for track: Track, offset: Int64, expecting previous: Window?) async throws -> Window {
+        guard track.catalog == catalog, (0...999_999_999_999).contains(offset) else {
+            throw Failure.configuration
+        }
+        let requestedEnd = offset + Int64(Self.windowSize - 1)
+        var request = try request(endpoint: "stream", fields: ["id": track.id, "format": "raw"])
+        request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
+        request.setValue("bytes=\(offset)-\(requestedEnd)", forHTTPHeaderField: "Range")
+        if let validator = previous?.validator { request.setValue(validator, forHTTPHeaderField: "If-Range") }
+        let (bytes, response) = try await open(request)
+        guard response.statusCode == 206 else { bytes.task.cancel(); throw Failure.unsupported }
+        let parts = response.value(forHTTPHeaderField: "Content-Range")?
+            .split(whereSeparator: { $0 == " " || $0 == "-" || $0 == "/" }) ?? []
+        guard let mime = response.mimeType?.lowercased(), mime.hasPrefix("audio/"),
+              parts.count == 4, parts[0] == "bytes", let start = Int64(parts[1]), let last = Int64(parts[2]),
+              let total = Int64(parts[3]), (1...999_999_999_999).contains(total),
+              start == offset, last == min(total - 1, requestedEnd), last >= start,
+              response.expectedContentLength == last - start + 1,
+              previous.map({ $0.total == total && $0.mime == mime }) ?? true
+        else { bytes.task.cancel(); throw Failure.invalidReply }
+        let etag = response.value(forHTTPHeaderField: "ETag")
+        let validator = etag.flatMap { $0.hasPrefix("W/") ? nil : $0 }
+            ?? response.value(forHTTPHeaderField: "Last-Modified")
+        guard validator.map({ !$0.contains("\r") && !$0.contains("\n") && $0.count <= 128 }) ?? true,
+              previous?.validator == nil || previous?.validator == validator
+        else { bytes.task.cancel(); throw Failure.invalidReply }
+        let expected = Int(last - start + 1)
+        let data = try await Self.collect(bytes, limit: expected)
+        guard data.count == expected else { throw Failure.invalidReply }
+        return Window(bytes: data, offset: start, total: total, mime: mime, validator: validator)
+    }
+
+    private func json(endpoint: String, fields: [String: String]?) async throws -> [String: Any] {
+        let (body, response) = try await open(request(endpoint: endpoint, fields: fields))
+        guard response.mimeType?.lowercased() == "application/json",
+              response.expectedContentLength <= Int64(Self.jsonLimit)
+        else { body.task.cancel(); throw Failure.invalidReply }
+        let data = try await Self.collect(body, limit: Self.jsonLimit)
+        let decoded = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        guard let envelope = decoded?["subsonic-response"] as? [String: Any] else { throw Failure.invalidReply }
+        guard envelope["status"] as? String == "ok" else {
+            let code = (envelope["error"] as? [String: Any])?["code"] as? Int ?? 0
+            if (40...44).contains(code) || code == 50 { throw Failure.authentication }
+            throw Failure.invalidReply
+        }
+        return envelope
+    }
+
+    private func request(endpoint: String, fields: [String: String]?) throws -> URLRequest {
+        var target = base
+        if !target.path.hasSuffix("/") { target.path += "/" }
+        target.path += "rest/" + endpoint
+        if fields == nil { target.queryItems = [URLQueryItem(name: "f", value: "json")] }
+        guard let url = target.url else { throw Failure.configuration }
+        var request = URLRequest(url: url)
+        request.setValue("no-store", forHTTPHeaderField: "Cache-Control")
+        if var form = fields {
+            request.httpMethod = "POST"
+            form.merge(["apiKey": apiKey, "c": "Folia", "v": "1.16.1", "f": "json"]) { old, _ in old }
+            request.httpBody = form.keys.sorted().map { key in
+                "\(Self.encode(key))=\(Self.encode(form[key] ?? ""))"
+            }.joined(separator: "&").data(using: .utf8)
+            request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        }
+        return request
+    }
+
+    private func open(_ request: URLRequest) async throws -> (URLSession.AsyncBytes, HTTPURLResponse) {
+        do {
+            let (bytes, raw) = try await session.bytes(for: request)
+            guard let response = raw as? HTTPURLResponse, response.url == request.url else {
+                bytes.task.cancel()
+                throw Failure.invalidReply
+            }
+            guard (200...299).contains(response.statusCode) else {
+                bytes.task.cancel()
+                switch response.statusCode {
+                case 401, 403: throw Failure.authentication
+                case 429: throw Failure.rateLimit
+                default: throw Failure.network
+                }
+            }
+            return (bytes, response)
+        } catch let known as Failure {
+            throw known
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw Failure.network // Never forward sensitive provider text or errors.
+        }
+    }
+
+    private static func collect(_ bytes: URLSession.AsyncBytes, limit: Int) async throws -> Data {
+        var data = Data()
+        data.reserveCapacity(min(limit, Self.windowSize))
+        do {
+            for try await byte in bytes {
+                guard data.count < limit else {
+                    bytes.task.cancel()
+                    throw Failure.invalidReply
+                }
+                data.append(byte)
+            }
+        } catch let known as Failure {
+            throw known
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw Failure.network
+        }
+        return data
+    }
+
+    private static func text(_ value: Any?) -> String {
+        let text = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return text.count <= 240 ? text : ""
+    }
+
+    private static func allowedFieldByte(_ byte: UInt8) -> Bool {
+        (65...90).contains(byte) || (97...122).contains(byte) || (48...57).contains(byte) || byte == 45 || byte == 95
+    }
+
+    private static func encode(_ text: String) -> String {
+        text.utf8.map { byte in
+            if Self.allowedFieldByte(byte) || byte == 46 || byte == 126 {
+                return String(UnicodeScalar(byte))
+            }
+            return String(format: "%%%02X", byte)
+        }.joined()
+    }
+}
+
+
+/// Keeps one verified cache window and delivers smaller bounded portions to AVFoundation.
+private actor RemoteWindowCache {
+    let client: RemoteLibraryClient
+    let track: RemoteLibraryClient.Track
+    private var cached: RemoteLibraryClient.Window
+    private var invalidated = false
+
+    init(client: RemoteLibraryClient, track: RemoteLibraryClient.Track, initial: RemoteLibraryClient.Window) {
+        self.client = client
+        self.track = track
+        cached = initial
+    }
+
+    func bytes(at offset: Int64, before end: Int64) async throws -> Data {
+        guard !invalidated, offset >= 0, offset < end, end <= cached.total else {
+            throw RemoteLibraryClient.Failure.invalidReply
+        }
+        try Task.checkCancellation()
+        if offset < cached.offset || offset >= cached.offset + Int64(cached.bytes.count) {
+            let previous = cached
+            do {
+                let next = try await client.window(for: track, offset: offset, expecting: previous)
+                try Task.checkCancellation()
+                guard !invalidated, next.total == cached.total, next.mime == cached.mime,
+                      cached.validator == nil || cached.validator == next.validator else {
+                    throw RemoteLibraryClient.Failure.invalidReply
+                }
+                cached = next
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                invalidated = true
+                throw error
+            }
+        }
+        let index = Int(offset - cached.offset)
+        let count = min(Int(end - offset), cached.bytes.count - index)
+        guard count > 0 else { throw RemoteLibraryClient.Failure.invalidReply }
+        return cached.bytes.subdata(in: index ..< index + count)
+    }
+}
+
+private final class RemoteAudioLoader: NSObject, AVAssetResourceLoaderDelegate, @unchecked Sendable {
+    let queue = DispatchQueue(label: "app.folia.player.remote-audio")
+    private let cache: RemoteWindowCache
+    private let type: UTType
+    private let total: Int64
+    // Access only from the delegate queue.
+    private var tasks = [ObjectIdentifier: Task<Void, Never>]()
+    private var closed = false
+
+    init(client: RemoteLibraryClient, track: RemoteLibraryClient.Track,
+         initial: RemoteLibraryClient.Window) throws {
+        let type: UTType?
+        switch initial.mime {
+        case "audio/wav", "audio/wave", "audio/x-wav": type = .wav
+        case "audio/mpeg", "audio/mp3": type = .mp3
+        default: type = UTType(mimeType: initial.mime)
+        }
+        guard let type, type.conforms(to: .audio) else { throw RemoteLibraryClient.Failure.unsupported }
+        self.type = type
+        total = initial.total
+        cache = RemoteWindowCache(client: client, track: track, initial: initial)
+    }
+
+    func makeAsset() -> AVURLAsset {
+        var components = URLComponents()
+        components.scheme = "folia-audio"
+        components.host = "session"
+        let suffix = type.preferredFilenameExtension ?? "audio"
+        components.path = "/\(UUID().uuidString).\(suffix)"
+        // Scheme and host are immutable, and URLComponents escapes any suffix.
+        guard let url = components.url else { preconditionFailure("Invalid internal media identifier") }
+        let asset = AVURLAsset(url: url)
+        asset.resourceLoader.setDelegate(self, queue: queue)
+        return asset
+    }
+
+    func close() {
+        queue.async { [self] in
+            closed = true
+            for task in tasks.values { task.cancel() }
+            tasks.removeAll()
+        }
+    }
+
+    func resourceLoader(_ loader: AVAssetResourceLoader,
+                        didCancel request: AVAssetResourceLoadingRequest) {
+        tasks.removeValue(forKey: ObjectIdentifier(request))?.cancel()
+    }
+
+    func resourceLoader(_ loader: AVAssetResourceLoader,
+                        shouldWaitForLoadingOfRequestedResource request: AVAssetResourceLoadingRequest) -> Bool {
+        guard !closed else { return false }
+        if let info = request.contentInformationRequest {
+            info.contentType = type.identifier
+            info.isByteRangeAccessSupported = true
+            info.contentLength = total
+        }
+        guard let data = request.dataRequest else {
+            request.finishLoading()
+            return true
+        }
+        let start = max(data.requestedOffset, data.currentOffset)
+        let length = Int64(data.requestedLength)
+        guard start >= 0, start <= total, length >= 0, length < Int64.max - start else {
+            request.finishLoading(with: RemoteLibraryClient.Failure.invalidReply)
+            return true
+        }
+        let end = data.requestsAllDataToEndOfResource ? total : min(total, data.requestedOffset + length)
+        guard end >= start else {
+            request.finishLoading(with: RemoteLibraryClient.Failure.invalidReply)
+            return true
+        }
+        let identity = ObjectIdentifier(request)
+        guard tasks[identity] == nil, tasks.count < 4 else {
+            request.finishLoading(with: RemoteLibraryClient.Failure.network)
+            return true
+        }
+        let task = Task { [weak self] in
+            guard let self else { return }
+            do {
+                var offset = start
+                while offset < end {
+                    let bytes = try await cache.bytes(at: offset, before: end)
+                    let accepted = await withCheckedContinuation { (resume: CheckedContinuation<Bool, Never>) in
+                        queue.async { [self] in
+                            guard !closed, tasks[identity] != nil, !request.isCancelled else {
+                                resume.resume(returning: false)
+                                return
+                            }
+                            data.respond(with: bytes)
+                            resume.resume(returning: true)
+                        }
+                    }
+                    if !accepted { throw CancellationError() }
+                    offset += Int64(bytes.count)
+                }
+                finish(identity, request: request, error: nil)
+            } catch {
+                finish(identity, request: request, error: error)
+            }
+        }
+        tasks[identity] = task
+        return true
+    }
+
+    private func finish(_ identity: ObjectIdentifier, request: AVAssetResourceLoadingRequest, error: Error?) {
+        queue.async { [self] in
+            guard tasks.removeValue(forKey: identity) != nil, !closed, !request.isCancelled else { return }
+            if let error { request.finishLoading(with: error) }
+            else { request.finishLoading() }
+        }
     }
 }
 
@@ -349,9 +844,142 @@ private actor SavedLocalPlaylist {
     }
 }
 
+private struct RemoteLibrarySheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject var player: LocalPlayer
+    @State private var address = ""
+    @State private var key = ""
+    @State private var query = ""
+    @State private var client: RemoteLibraryClient?
+    @State private var catalog = [RemoteLibraryClient.Track]()
+    @State private var notice: LocalizedStringKey?
+    @State private var operation: Task<Void, Never>?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Text("Connect to a Navidrome library you are allowed to use. Folia connects directly and does not save your API key.")
+                        .foregroundStyle(.secondary)
+                    TextField("Library server (https://…)", text: $address)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .accessibilityIdentifier("remote-address")
+                    SecureField("Revocable Navidrome API key", text: $key)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .accessibilityIdentifier("remote-key")
+                    TextField("Song title or artist", text: $query)
+                        .accessibilityIdentifier("remote-query")
+                        .onSubmit(search)
+                    Button("Search the library", action: search)
+                        .accessibilityIdentifier("remote-search")
+                }.disabled(operation != nil)
+                if let notice { Text(notice).foregroundStyle(.secondary).accessibilityIdentifier("remote-notice") }
+                if let client, !catalog.isEmpty {
+                    Section("Library search results") {
+                        ForEach(catalog.indices, id: \.self) { index in
+                            let track = catalog[index]
+                            Button {
+                                choose(client, track)
+                            } label: {
+                                VStack(alignment: .leading) {
+                                    Text(verbatim: track.title)
+                                    if !track.artist.isEmpty { Text(verbatim: track.artist).foregroundStyle(.secondary) }
+                                    if !track.album.isEmpty { Text(verbatim: track.album).foregroundStyle(.secondary) }
+                                }
+                            }.accessibilityIdentifier("remote-result-\(index)")
+                        }
+                    }.disabled(operation != nil)
+                }
+                if operation != nil { ProgressView("Loading library audio…") }
+            }
+            .navigationTitle("Navidrome library")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
+        }
+        .onChange(of: address) { _, _ in
+            client = nil
+            catalog = []
+            notice = nil
+        }
+        .onDisappear {
+            operation?.cancel()
+            key = ""
+        }
+    }
+
+    private func search() {
+        guard operation == nil else { return }
+        let inputAddress = address
+        let inputKey = key
+        let terms = query
+        let reusable = client
+        key = ""
+        notice = nil
+        catalog = []
+        operation = Task { @MainActor in
+            defer { operation = nil }
+            do {
+                let session: RemoteLibraryClient
+                if inputKey.isEmpty, let reusable {
+                    session = reusable
+                } else {
+                    session = try RemoteLibraryClient(address: inputAddress, apiKey: inputKey)
+                    try await session.confirmSupport()
+                }
+                let found = try await session.search(terms)
+                try Task.checkCancellation()
+                if found.isEmpty { notice = "No matching songs in this library." }
+                client = session
+                catalog = found
+            } catch is CancellationError {
+                return
+            } catch {
+                client = nil
+                notice = remoteMessage(error)
+            }
+        }
+    }
+
+    private func choose(_ client: RemoteLibraryClient, _ track: RemoteLibraryClient.Track) {
+        guard operation == nil else { return }
+        notice = nil
+        operation = Task { @MainActor in
+            defer { operation = nil }
+            do {
+                try await player.openRemote(client, track: track)
+                try Task.checkCancellation()
+                dismiss()
+            } catch is CancellationError {
+                return
+            } catch {
+                notice = remoteMessage(error)
+            }
+        }
+    }
+
+    private func remoteMessage(_ error: Error) -> LocalizedStringKey {
+        guard let failure = error as? RemoteLibraryClient.Failure else {
+            return "Folia could not reach the library or read the audio."
+        }
+        switch failure {
+        case .configuration: return "Enter an HTTPS server, a valid API key, and a search term."
+        case .authentication: return "The server rejected the API key or does not permit this operation."
+        case .unsupported: return "The library needs API key and form POST support, with byte ranges for original audio."
+        case .rateLimit: return "The library is receiving too many requests. Wait before trying again."
+        case .invalidReply: return "The library returned an unsupported catalog or audio response."
+        case .network: return "Folia could not reach the library or read the audio."
+        }
+    }
+}
+
 private struct LocalPlayerView: View {
     @StateObject private var player = LocalPlayer()
     @State private var picker = false
+    @State private var remoteSheet = false
     @Environment(\.scenePhase) private var scenePhase
     private enum ImportPurpose: Equatable { case audio, lyrics, queue, savedPlaylist }
     @State private var playlistBusy = false
@@ -436,12 +1064,17 @@ private struct LocalPlayerView: View {
                             .accessibilityIdentifier("saved-playlist-notice")
                     }
                 }.disabled(playlistBusy)
+                Section {
+                    Button("Navidrome library") { remoteSheet = true }
+                        .accessibilityIdentifier("remote-library")
+                }
                 if let version = Bundle.main.object(forInfoDictionaryKey: "FoliaDistributionVersion") as? String {
                     Text(verbatim: "Folia \(version)").foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Local music")
         }
+        .sheet(isPresented: $remoteSheet) { RemoteLibrarySheet(player: player) }
         .confirmationDialog("Choose files to save", isPresented: $replacePlaylistPrompt, titleVisibility: .visible) {
             Button("Choose audio files") { presentPicker(.savedPlaylist) }
             Button("Cancel", role: .cancel) {}
@@ -489,6 +1122,11 @@ private struct LocalPlayerView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Choose an available audio file and try again.")
+        }
+        .alert("Cannot play library audio", isPresented: $player.remoteUnavailable) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Folia could not reach the library or read the audio.")
         }
         .alert("Cannot load synchronized lyrics", isPresented: $player.lyricsUnavailable) {
             Button("OK", role: .cancel) {}
@@ -633,4 +1271,70 @@ private func runInternalAudioSmoke() async {
         NSLog("Folia simulator audio smoke could not write its receipt: %@", String(describing: error))
     }
 }
+
+@MainActor
+private func runInternalRemoteSmoke(port: Int) async {
+    let output = FileManager.default.temporaryDirectory.appendingPathComponent("folia-remote-smoke.json")
+    let player = LocalPlayer()
+    defer { player.close() }
+    var checks: [String: Bool] = [:]
+    do {
+        let address = "https://127.0.0.1:\(port)"
+        let library = try RemoteLibraryClient(address: address + "/music", apiKey: "fixture-dev-key")
+        try await library.confirmSupport()
+        checks["capabilities"] = true
+        let tracks = try await library.search("Native fixture")
+        checks["search"] = tracks.count == 1 && tracks.first?.artist == "Folia CI"
+        guard let track = tracks.first else { throw RemoteLibraryClient.Failure.invalidReply }
+        let denied = try RemoteLibraryClient(address: address + "/music", apiKey: "bad-fixture-key")
+        do { _ = try await denied.search("Native fixture") }
+        catch RemoteLibraryClient.Failure.authentication { checks["refused"] = true }
+        let redirected = try RemoteLibraryClient(address: address + "/redirect", apiKey: "fixture-dev-key")
+        do { _ = try await redirected.search("Native fixture") }
+        catch RemoteLibraryClient.Failure.network { checks["redirectRefused"] = true }
+        let start = try await library.window(for: track, offset: 0, expecting: nil)
+        let seekWindow = try await library.window(for: track, offset: 230000, expecting: start)
+        checks["audioRanges"] = start.total == 288044 && seekWindow.offset == 230000 &&
+            start.bytes.prefix(4) == Data([82, 73, 70, 70]) && seekWindow.bytes.count == 58044
+        try await player.openRemote(library, track: track)
+        checks["nativeRemoteReady"] = player.filename == "Native fixture" &&
+            player.duration >= 17.5 && player.duration <= 18.5 && !player.playing
+        player.play()
+        for _ in 0..<50 where player.position < 0.8 {
+            try? await Task.sleep(for: .milliseconds(100))
+            player.tick()
+        }
+        checks["nativeRemotePlay"] = player.playing && player.position >= 0.8
+        player.seek(10.5)
+        for _ in 0..<55 where player.position < 11 {
+            try? await Task.sleep(for: .milliseconds(100))
+            player.tick()
+        }
+        checks["nativeRemoteSeek"] = player.playing && player.position >= 11 && player.position < 17.5
+        player.pause()
+        let paused = player.position
+        try? await Task.sleep(for: .milliseconds(400))
+        player.tick()
+        checks["nativeRemotePause"] = !player.playing && player.position == paused
+        let local = FileManager.default.temporaryDirectory.appendingPathComponent("FoliaSmoke.wav")
+        player.open(local)
+        checks["localHandoff"] = player.filename == "FoliaSmoke.wav" && !player.playing
+    } catch {
+        // Tests use generated audio and a throwaway credential; report only a typed phase.
+        if let failure = error as? RemoteLibraryClient.Failure {
+            let reason: String
+            switch failure {
+            case .configuration: reason = "configuration"
+            case .authentication: reason = "authentication"
+            case .unsupported: reason = "unsupported"
+            case .rateLimit: reason = "rateLimit"
+            case .network: reason = "network"
+            case .invalidReply: reason = "invalidReply"
+            }
+            checks["failed_\(reason)"] = false
+        } else { checks["failed_unclassified"] = false }
+    }
+    if let result = try? JSONEncoder().encode(checks) { try? result.write(to: output, options: .atomic) }
+}
+
 #endif
