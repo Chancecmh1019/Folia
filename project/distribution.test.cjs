@@ -194,6 +194,13 @@ test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build'
   const allowed = (c = {}, e = {}, arch = 'arm64') => isIsolatedMacQualification({ ...ctx, ...c }, { ...env, ...e }, 'darwin', arch);
   assert(allowed());
   assert(!allowed({}, {}, 'x64'));
+  const feedbackRef = 'refs/heads/engineering/macos-feedback-qualification';
+  const feedback = { GITHUB_REF: feedbackRef,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/macos-dmg-qualification.yml@' + feedbackRef };
+  assert(allowed({}, feedback));
+  assert(!allowed({}, { ...feedback, GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF }));
+  assert(!allowed({ targets: [{ name: 'zip' }] }, feedback));
+  assert(!allowed({}, { ...feedback, RUNNER_ENVIRONMENT: 'self-hosted' }));
   for (const override of [
     { GITHUB_REF: 'refs/heads/main' }, { GITHUB_EVENT_NAME: 'workflow_dispatch' },
     { RUNNER_ENVIRONMENT: 'self-hosted' }, { GITHUB_WORKFLOW_REF: undefined },
