@@ -17,6 +17,7 @@ import android.text.InputType;
 import android.view.WindowManager;
 import android.widget.EditText;
 import app.folia.player.remote.OpenSubsonicClient;
+import app.folia.player.remote.TrackCredits;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -71,7 +72,7 @@ public final class LocalPlayerActivity extends Activity {
     private final Handler loop = new Handler(Looper.getMainLooper());
     private LocalPlaybackService playback;
     private final Runnable playbackChanged = this::updatePlayback;
-    private TextView name, status, clock;
+    private TextView name, status, clock, artistCredit, albumCredit;
     private Button transport;
     private SeekBar scrubber;
     private Uri track, pendingTrack, pendingLyric;
@@ -169,6 +170,12 @@ public final class LocalPlayerActivity extends Activity {
         name = line(18);
         name.setText(R.string.no_audio);
         layout.addView(name);
+        artistCredit = line(15);
+        artistCredit.setVisibility(View.GONE);
+        layout.addView(artistCredit);
+        albumCredit = line(15);
+        albumCredit.setVisibility(View.GONE);
+        layout.addView(albumCredit);
         status = line(14);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         layout.addView(status);
@@ -539,7 +546,7 @@ public final class LocalPlayerActivity extends Activity {
                         return;
                     }
                     restoreAudio = restoreLyrics = null;
-                    playback.openRemote(ready, track.title);
+                    playback.openRemote(ready, track.title, new TrackCredits(track.artist, track.album));
                 });
             } catch (OpenSubsonicClient.ServiceException failure) {
                 closeSource(source);
@@ -717,6 +724,9 @@ public final class LocalPlayerActivity extends Activity {
             queuePosition.setContentDescription(getString(R.string.queue_open_description, label));
         }
         name.setText(track == null ? getString(R.string.no_audio) : playback.title());
+        TrackCredits credits = ready ? playback.credits() : TrackCredits.EMPTY;
+        showCredit(artistCredit, credits.artist);
+        showCredit(albumCredit, credits.album);
         int message = playback == null ? 0 : playback.status();
         status.setText(message == 0 ? "" : getString(message));
         transport.setEnabled(ready);
@@ -727,6 +737,11 @@ public final class LocalPlayerActivity extends Activity {
         if (ready) drawPosition(); else clock.setText("");
         loop.removeCallbacks(tick);
         if (ready && foreground && playback.playing()) loop.postDelayed(tick, 250);
+    }
+
+    private static void showCredit(TextView view, String value) {
+        view.setText(value);
+        view.setVisibility(value.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     private void drawPosition() {

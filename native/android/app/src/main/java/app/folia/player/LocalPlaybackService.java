@@ -12,7 +12,7 @@ import android.content.IntentFilter;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
-import android.media.MediaMetadata;
+import app.folia.player.remote.TrackCredits;
 import android.media.MediaDataSource;
 import android.media.MediaPlayer;
 import android.media.session.MediaSession;
@@ -61,6 +61,7 @@ public final class LocalPlaybackService extends Service {
     int queueIndex() { return queue.index(); }
     private LrcTimeline lyrics = LrcTimeline.EMPTY;
     private String title;
+    private TrackCredits credits = TrackCredits.EMPTY;
     private int status;
     private int duration;
     private boolean ready, playing, completed, promoted, hasFocus;
@@ -118,6 +119,7 @@ public final class LocalPlaybackService extends Service {
     void unobserve(Runnable listener) { if (changed == listener) changed = null; }
     Uri track() { return track; }
     String title() { return title; }
+    TrackCredits credits() { return credits; }
     Uri lyricFile() { return lyricFile; }
     LrcTimeline lyrics() { return lyrics; }
     void setLyrics(Uri file, LrcTimeline timeline) { lyricFile = file; lyrics = timeline; }
@@ -169,19 +171,19 @@ public final class LocalPlaybackService extends Service {
     }
 
     private void prepare(LocalTrackQueue<Uri> selection, String displayName, int start, boolean autoplay) {
-        prepare(selection, selection.current(), displayName, start, autoplay, null);
+        prepare(selection, selection.current(), displayName, start, autoplay, null, TrackCredits.EMPTY);
     }
 
-    void openRemote(MediaDataSource source, String displayName) {
+    void openRemote(MediaDataSource source, String displayName, TrackCredits sourceCredits) {
         // Private in-memory identity for the existing player's UI and media session.
         // It never contains the host, account key, playback URL, or document locator.
         Uri identity = new Uri.Builder().scheme("folia-remote").authority("session")
             .appendPath(java.util.UUID.randomUUID().toString()).build();
-        prepare(LocalTrackQueue.empty(), identity, displayName, 0, false, source);
+        prepare(LocalTrackQueue.empty(), identity, displayName, 0, false, source, sourceCredits);
     }
 
     private void prepare(LocalTrackQueue<Uri> selection, Uri selected, String displayName, int start,
-                         boolean autoplay, MediaDataSource remote) {
+                         boolean autoplay, MediaDataSource remote, TrackCredits sourceCredits) {
         cancelPending();
         final MediaPlayer candidate;
         try { candidate = new MediaPlayer(); }
@@ -210,15 +212,14 @@ public final class LocalPlaybackService extends Service {
                 queue = selection;
                 track = selected;
                 title = displayName == null ? displayName(selected) : displayName;
+                credits = sourceCredits;
                 ready = true;
                 playing = completed = false;
                 lyricFile = null;
                 lyrics = LrcTimeline.EMPTY;
                 duration = Math.max(0, value.getDuration());
                 status = R.string.ready;
-                session.setMetadata(new MediaMetadata.Builder()
-                    .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-                    .putLong(MediaMetadata.METADATA_KEY_DURATION, duration).build());
+                session.setMetadata(credits.metadata(title, duration));
                 if (start > 0) seek(start);
                 if (resume) play();
                 else {
@@ -371,6 +372,7 @@ public final class LocalPlaybackService extends Service {
             .setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(title)
             .setContentIntent(openApp()).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setOnlyAlertOnce(true).setOngoing(playing);
+        if (!credits.artist.isEmpty()) builder.setContentText(credits.artist);
         if (previous) builder.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_previous,
             getString(R.string.queue_previous), mediaAction(PREVIOUS)).build());
         builder.addAction(new Notification.Action.Builder(icon,
@@ -429,6 +431,7 @@ public final class LocalPlaybackService extends Service {
         lyricFile = null;
         lyrics = LrcTimeline.EMPTY;
         title = null;
+        credits = TrackCredits.EMPTY;
         duration = 0;
         MediaPlayer old = player;
         MediaDataSource oldRemote = activeRemote;
