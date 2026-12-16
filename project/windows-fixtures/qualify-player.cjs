@@ -117,20 +117,19 @@ async function qualifyPlayer() {
     console.log('PASS installed archive contains valid runtime metadata, updater disabled');
 
     const { _electron } = require('@playwright/test');
-    let app;
-    try {
-      app = await _electron.launch({
-        executablePath: installed.program,
-        args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'],
-        timeout: 90_000,
-      });
-    } catch (error) {
-      // Keep the original test failure. On this fresh disposable runner, report only a
-      // bounded startup error summary from the two app-owned synthetic log folders.
-      printStartupErrorSummary(installed.program, expectedProfile(independent));
-      throw error;
+    async function launchInstalled() {
+      try {
+        return await _electron.launch({
+          executablePath: installed.program,
+          args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'],
+          timeout: 90_000,
+        });
+      } catch (error) {
+        printStartupErrorSummary(installed.program, expectedProfile(independent));
+        throw error;
+      }
     }
-    try {
+    async function observeInstalledWindow(app) {
       const renderer = await app.firstWindow({ timeout: 90_000 });
       if (upstream) {
         await renderer.bringToFront();
@@ -149,6 +148,11 @@ async function qualifyPlayer() {
           && window.electron?.platform === 'win32'
           && (document.getElementById('root')?.childElementCount ?? 0) > 0, undefined, { timeout: 60_000 });
       }
+      return renderer;
+    }
+    let app = await launchInstalled();
+    try {
+      let renderer = await observeInstalledWindow(app);
       const real = await app.evaluate(({ app }) => ({
         packaged: app.isPackaged, userData: app.getPath('userData'), sessionData: app.getPath('sessionData'),
       }));
@@ -161,17 +165,17 @@ async function qualifyPlayer() {
       console.log('PASS installed real Folia rendered offline browser shell and used isolated app/session profiles');
       await exerciseOfflinePlayback(renderer, manifest.version, upstream ? {
         keyboardOnboarding: true,
-        prepareNavigation: async page => {
-          // The packaged page committed under coexistence, but the synthetic
-          // reload never emitted DOMContentLoaded on the hosted desktop.
-          // Require a committed document and verify the actual mounted app.
-          await page.reload({ waitUntil: "commit", timeout: 30_000 });
-          await pollPage(page, () => ({
-            localEntry: location.protocol === "file:" && location.pathname.endsWith("/dist/index.html"),
-            rootChildren: document.getElementById("root")?.childElementCount ?? 0,
-            preload: window.electron?.platform === "win32",
-          }), state => state.localEntry && state.rootChildren > 0 && state.preload,
-          45_000, "Packaged playback fixture did not remount after loading preferences");
+        prepareNavigation: async () => {
+          // Restart only the installed independent app. The original stays open.
+          // This makes preference persistence observable without a DevTools reload.
+          await app.close();
+          app = null;
+          assert.equal(older.child.exitCode, null, 'The original stopped during independent shutdown');
+          app = await launchInstalled();
+          renderer = await observeInstalledWindow(app);
+          assert.equal(older.child.exitCode, null, 'The original stopped during independent relaunch');
+          console.log('PASS installed independent Folia reopened while the genuine upstream stayed active');
+          return renderer;
         },
         waitForMedia: (predicate, timeout) => pollPage(renderer, predicate, value => value === true, timeout,
           'Expected independent audio state did not occur'),
@@ -179,7 +183,7 @@ async function qualifyPlayer() {
       console.log('PASS installed player imported synthetic WAV/LRC, played, sought, updated the active lyric and paused');
 
     } finally {
-      await app.close();
+      await app?.close();
     }
     runInstaller(installed.uninstall, ['/S', '/currentuser']);
     await until(() => !fs.existsSync(installed.program) && !fs.existsSync(installed.shortcut)

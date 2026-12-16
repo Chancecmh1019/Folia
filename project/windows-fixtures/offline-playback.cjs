@@ -147,11 +147,14 @@ async function openImportedFolderWithKeyboard(page, { timeout = 30_000 } = {}) {
 
 async function exerciseOfflinePlayback(page, version, {
   keyboardOnboarding = false,
-  prepareNavigation = page => page.reload({ waitUntil: "domcontentloaded" }),
-  waitForMedia = (predicate, timeout) => page.waitForFunction(predicate, undefined, { timeout }),
+  prepareNavigation = async page => {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    return page;
+  },
+  waitForMedia,
 } = {}) {
   // This is a disposable profile. Select a stable UI and decoder without testing preferences here.
-  await page.evaluate(version => {
+  const preferences = await page.evaluate(version => {
     const preferences = {
       folia_app_language: 'en',
       folia_last_seen_guide_version: version,
@@ -163,8 +166,14 @@ async function exerciseOfflinePlayback(page, version, {
       folia_hifi_enabled: 'false',
     };
     for (const [key, value] of Object.entries(preferences)) localStorage.setItem(key, value);
+    return preferences;
   }, version);
-  await prepareNavigation(page);
+  page = await prepareNavigation(page);
+  waitForMedia ??= (predicate, timeout) => page.waitForFunction(predicate, undefined, { timeout });
+  const restored = await page.evaluate(keys => Object.fromEntries(
+    keys.map(key => [key, localStorage.getItem(key)]),
+  ), Object.keys(preferences));
+  assert.deepEqual(restored, preferences, "Disposable playback preferences did not survive navigation");
 
   // Replace only Chromium's native directory picker; the genuine FileSystemDirectoryHandle
   // points at an origin-private test directory and works with normal library persistence.
