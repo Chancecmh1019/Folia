@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sign:
-    if: github.repository == 'Chancecmh1019/Folia' && github.ref == 'refs/heads/release/0.0.1'
+    if: github.repository == 'Chancecmh1019/Folia' && (github.ref == 'refs/heads/release/0.0.1' || github.ref == 'refs/heads/engineering/0.0.1-round2-manual')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: android-release
@@ -56,9 +56,9 @@ jobs:
           test "$EXPECTED_SOURCE" = "$GITHUB_SHA"
           test "$(jq -er .version package.json)" = '0.0.1'
           run="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")"
-          jq -e --arg sha "$EXPECTED_SOURCE" --arg repo "$GITHUB_REPOSITORY" '
+          jq -e --arg sha "$EXPECTED_SOURCE" --arg repo "$GITHUB_REPOSITORY" --arg branch "$GITHUB_REF_NAME" '
             .head_sha == $sha and .head_repository.full_name == $repo and
-            .event == "push" and .head_branch == "release/0.0.1" and .conclusion == "success" and
+            .event == "push" and .head_branch == $branch and .conclusion == "success" and
             .path == ".github/workflows/android-local-player.yml"' <<< "$run" >/dev/null
           meta="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID")"
           jq -e --arg sha "$EXPECTED_SOURCE" --arg run "$RUN_ID" '
@@ -116,7 +116,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   accept:
-    if: github.repository == 'Chancecmh1019/Folia' && github.ref == 'refs/heads/release/0.0.1'
+    if: github.repository == 'Chancecmh1019/Folia' && (github.ref == 'refs/heads/release/0.0.1' || github.ref == 'refs/heads/engineering/0.0.1-round2-manual')
     needs: sign
     runs-on: ubuntu-24.04
     timeout-minutes: 25

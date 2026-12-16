@@ -3,8 +3,10 @@ package app.folia.player;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.media.AudioAttributes;
@@ -15,6 +17,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.LocaleList;
 import android.provider.OpenableColumns;
 import android.view.View;
 import android.view.WindowInsets;
@@ -51,6 +54,18 @@ public final class LocalPlayerActivity extends Activity {
             }
         }
     };
+
+    @Override protected void attachBaseContext(Context base) {
+        Configuration config = base.getResources().getConfiguration();
+        LocaleList locales = config.getLocales();
+        if (!locales.isEmpty() && "zh".equals(locales.get(0).getLanguage())) {
+            Configuration localized = new Configuration(config);
+            localized.setLocales(new LocaleList(Locale.TAIWAN));
+            super.attachBaseContext(base.createConfigurationContext(localized));
+        } else {
+            super.attachBaseContext(base);
+        }
+    }
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);

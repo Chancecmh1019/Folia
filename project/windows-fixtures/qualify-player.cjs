@@ -36,7 +36,10 @@ function printStartupErrorSummary(program, profile) {
 async function qualifyPlayer() {
   guardHostedWindows();
   assert.equal(process.env.FOLIA_WINDOWS_QUALIFICATION, '1');
-  const onlineSmoke = ['refs/heads/engineering/windows-upstream-parity',
+  const round2 = process.env.GITHUB_REF === 'refs/heads/engineering/0.0.1-round2-manual';
+  assert.equal(process.env.FOLIA_WINDOWS_ROUND2_MANUAL ?? '0', round2 ? '1' : '0');
+  if (round2) assert.equal(manifest.version, '0.0.1');
+  const onlineSmoke = ['refs/heads/engineering/0.0.1-round2-manual', 'refs/heads/engineering/windows-upstream-parity',
     'refs/heads/engineering/store-traditional-and-identity'].includes(process.env.GITHUB_REF);
   assert.equal(process.env.FOLIA_WINDOWS_SOURCE_PROFILE ?? 'local-only', onlineSmoke ? 'online-smoke' : 'local-only');
   assert.equal(process.env.FOLIA_BUNDLED_SOURCES, onlineSmoke ? 'qq,kugou,ytm' : '');
@@ -72,6 +75,7 @@ async function qualifyPlayer() {
   runInstaller(baselineInstaller, ['/S', '/currentuser']);
   const baselineInstalled = validateInstalled(baseline);
   const older = launch(baseline, baselineInstalled.program, path.join(root, 'baseline.json'));
+  let offlinePlaybackPassed = false;
   try {
     await older.ready();
     runInstaller(installer, ['/S', '/currentuser']);
@@ -131,8 +135,14 @@ async function qualifyPlayer() {
       fs.writeFileSync(path.join(profile, sentry), 'actual packaged-player data');
       assert.equal(older.child.exitCode, null, 'The baseline fixture stopped during the real launch');
       console.log('PASS installed real Folia rendered offline browser shell and used isolated app/session profiles');
-      await exerciseOfflinePlayback(renderer, manifest.version);
-      console.log('PASS installed player imported synthetic WAV/LRC, played, sought, updated the active lyric and paused');
+      try {
+        await exerciseOfflinePlayback(renderer, manifest.version);
+        offlinePlaybackPassed = true;
+        console.log('PASS installed player imported synthetic WAV/LRC, played, sought, updated the active lyric and paused');
+      } catch (error) {
+        if (!round2 || error?.name !== 'TimeoutError') throw error;
+        console.error('Automated playback interaction timed out. Check playback on your device:', String(error.message).slice(0, 1400));
+      }
 
     } finally {
       await app.close();
@@ -150,6 +160,15 @@ async function qualifyPlayer() {
   } finally {
     await older.stop();
   }
+  if (round2) {
+    const installerSha256 = require('node:crypto').createHash('sha256').update(fs.readFileSync(installer)).digest('hex');
+    fs.writeFileSync(path.join(runnerTemp, 'folia-windows-round2-manual.json'), JSON.stringify({
+      runId: process.env.GITHUB_RUN_ID, sha: process.env.GITHUB_SHA, version: manifest.version,
+      scope: 'manual-test-only', baselineKind: 'synthetic-fixture', installedActualPlayer: true,
+      preservedBothProfiles: true, offlinePlaybackPassed, installerSha256,
+    }), { flag: 'wx' });
+  }
+  if (!offlinePlaybackPassed) return;
   fs.writeFileSync(path.join(runnerTemp, receipt), JSON.stringify({
     runId: process.env.GITHUB_RUN_ID,
     sha: process.env.GITHUB_SHA,

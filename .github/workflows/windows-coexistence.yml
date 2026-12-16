@@ -1,7 +1,7 @@
 name: Windows installer coexistence fixture
 on:
   push:
-    branches: [engineering/windows-coexistence, engineering/integration-playback, engineering/windows-upstream-parity, engineering/store-traditional-and-identity]
+    branches: [engineering/windows-coexistence, engineering/integration-playback, engineering/windows-upstream-parity, engineering/store-traditional-and-identity, engineering/0.0.1-round2-manual]
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,9 +41,10 @@ jobs:
     timeout-minutes: 35
     env:
       FOLIA_WINDOWS_QUALIFICATION: '1'
-      FOLIA_WINDOWS_SOURCE_PROFILE: ${{ (github.ref == 'refs/heads/engineering/windows-upstream-parity' || github.ref == 'refs/heads/engineering/store-traditional-and-identity') && 'online-smoke' || 'local-only' }}
-      FOLIA_BUNDLED_SOURCES: ${{ (github.ref == 'refs/heads/engineering/windows-upstream-parity' || github.ref == 'refs/heads/engineering/store-traditional-and-identity') && 'qq,kugou,ytm' || '' }}
-      FOLIA_LYRIC_FALLBACK_PLATFORMS: ${{ (github.ref == 'refs/heads/engineering/windows-upstream-parity' || github.ref == 'refs/heads/engineering/store-traditional-and-identity') && 'qq,kugou,netease' || '' }}
+      FOLIA_WINDOWS_ROUND2_MANUAL: ${{ github.ref_name == 'engineering/0.0.1-round2-manual' && '1' || '0' }}
+      FOLIA_WINDOWS_SOURCE_PROFILE: ${{ (github.ref == 'refs/heads/engineering/windows-upstream-parity' || github.ref == 'refs/heads/engineering/store-traditional-and-identity' || github.ref_name == 'engineering/0.0.1-round2-manual') && 'online-smoke' || 'local-only' }}
+      FOLIA_BUNDLED_SOURCES: ${{ (github.ref == 'refs/heads/engineering/windows-upstream-parity' || github.ref == 'refs/heads/engineering/store-traditional-and-identity' || github.ref_name == 'engineering/0.0.1-round2-manual') && 'qq,kugou,ytm' || '' }}
+      FOLIA_LYRIC_FALLBACK_PLATFORMS: ${{ (github.ref == 'refs/heads/engineering/windows-upstream-parity' || github.ref == 'refs/heads/engineering/store-traditional-and-identity' || github.ref_name == 'engineering/0.0.1-round2-manual') && 'qq,kugou,netease' || '' }}
       FOLIA_COMMIT_NAME_LOOKUP: 'off'
       ELECTRON: 'true'
       ELECTRON_DEV: 'false'
@@ -61,6 +62,40 @@ jobs:
       - run: npm run build:wallpaper-helper
       - name: Build, install, launch and remove the real player
         run: node project/windows-fixtures/qualify-player.cjs
+      - name: Stage the exact round-two Windows installer for manual testing
+        if: env.FOLIA_WINDOWS_ROUND2_MANUAL == '1'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $receipt = Join-Path $env:RUNNER_TEMP 'folia-windows-round2-manual.json'
+          $proof = Get-Content -LiteralPath $receipt -Raw | ConvertFrom-Json
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA -or
+              $proof.sha -cne $env:GITHUB_SHA -or $proof.runId -ne $env:GITHUB_RUN_ID -or
+              $proof.version -cne '0.0.1' -or $proof.scope -cne 'manual-test-only' -or
+              $proof.baselineKind -cne 'synthetic-fixture' -or
+              $proof.installedActualPlayer -ne $true -or $proof.preservedBothProfiles -ne $true -or
+              $proof.offlinePlaybackPassed -isnot [bool] -or $proof.installerSha256 -cnotmatch '^[0-9a-f]{64}$') {
+            throw 'Round-two handoff could not verify installation and profile evidence'
+          }
+          $exe = Join-Path $env:RUNNER_TEMP 'folia-player-qualification/folia-player-qualification.exe'
+          $name = 'Folia-0.0.1-windows-x64-round2-manual.exe'
+          $out = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'folia-windows-round2')
+          $dest = Join-Path $out.FullName $name
+          Copy-Item -LiteralPath $exe -Destination $dest
+          if ((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant() -cne $proof.installerSha256) {
+            throw 'Windows installer bytes do not match test evidence'
+          }
+          $env:GITHUB_SHA | Set-Content -LiteralPath (Join-Path $out.FullName 'SOURCE_COMMIT') -Encoding ASCII
+          "$($proof.installerSha256)  $name" | Set-Content -LiteralPath (Join-Path $out.FullName 'SHA256SUMS.txt') -Encoding ASCII
+          Copy-Item -LiteralPath $receipt -Destination $out.FullName
+      - name: Upload the round-two manual tester archive
+        if: env.FOLIA_WINDOWS_ROUND2_MANUAL == '1'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Folia-0.0.1-windows-x64-round2-manual-${{ github.sha }}
+          path: ${{ runner.temp }}/folia-windows-round2/
+          if-no-files-found: error
+          retention-days: 7
       - name: Require evidence for actual installed player
         shell: pwsh
         run: |

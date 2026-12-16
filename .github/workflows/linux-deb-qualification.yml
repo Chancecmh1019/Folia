@@ -1,7 +1,7 @@
 name: Linux Debian installer qualification
 on:
   push:
-    branches: [engineering/linux-deb-qualification]
+    branches: [engineering/linux-deb-qualification, engineering/0.0.1-round2-manual]
 permissions:
   contents: read
 concurrency:
@@ -15,8 +15,8 @@ jobs:
     timeout-minutes: 40
     env:
       FOLIA_LINUX_QUALIFICATION: '1'
-      FOLIA_BUNDLED_SOURCES: ''
-      FOLIA_LYRIC_FALLBACK_PLATFORMS: ''
+      FOLIA_BUNDLED_SOURCES: ${{ github.ref_name == 'engineering/0.0.1-round2-manual' && 'qq,kugou,ytm' || '' }}
+      FOLIA_LYRIC_FALLBACK_PLATFORMS: ${{ github.ref_name == 'engineering/0.0.1-round2-manual' && 'qq,kugou,netease' || '' }}
       FOLIA_COMMIT_NAME_LOOKUP: 'off'
       ELECTRON: 'true'
       ELECTRON_DEV: 'false'
@@ -82,6 +82,7 @@ jobs:
           mkdir "$out"
           printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_COMMIT"
           cp "$artifact" "$out/"
+          node -p "require('./package.json').version" > "$out/DISTRIBUTION_VERSION"
           (cd "$out"; sha256sum folia-deb-qualification.deb > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

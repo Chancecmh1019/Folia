@@ -396,11 +396,11 @@
     },
     "0.0.1": {
       "intro": {
-        "en": "The first stable release consolidates the features and fixes introduced across five Web previews. Availability can vary by platform and music provider.",
-        "zh-TW": "首個正式版整合前五個網頁預覽版的功能與修正。各項功能是否可用，依平台及音源服務而定。",
-        "zh-CN": "首个正式版整合前五个网页预览版的功能与修正。功能是否可用取决于平台及音源服务。",
-        "ja": "初の安定版には、5 回のウェブプレビューで導入した機能と修正がまとめられています。利用できる機能はプラットフォームや音楽サービスによって異なります。",
-        "ko": "첫 정식 버전에는 다섯 차례의 웹 미리보기에서 도입한 기능과 수정 사항이 담겨 있습니다. 사용 가능 여부는 플랫폼과 음악 서비스에 따라 다릅니다."
+        "en": "This is the second manual-test build of v0.0.1. It is not a public release. Features vary by platform; online service behavior still requires live testing.",
+        "zh-TW": "這是 v0.0.1 第二輪手動實測包，尚未公開發布。各平台支援的功能不同，線上服務仍需實際驗證。",
+        "zh-CN": "这是 v0.0.1 第二轮手动测试包，尚未公开发布。各平台支持的功能不同，在线服务仍需实际验证。",
+        "ja": "v0.0.1 の第2回手動テスト用ビルドです。一般公開版ではありません。機能はプラットフォームごとに異なり、オンラインサービスは実環境での確認が必要です。",
+        "ko": "v0.0.1의 두 번째 수동 테스트 빌드입니다. 공개 릴리스가 아니며, 플랫폼별 기능과 온라인 서비스는 별도 확인이 필요합니다."
       },
       "changes": [
         {
@@ -687,6 +687,71 @@
             "zh-CN": "此发行版仍禁用桌面自动更新。已验证的安装包以独立项目的发布页面为准。",
             "ja": "この配布版ではデスクトップの自動更新を無効にしています。検証済みのパッケージは独立プロジェクトのリリースページをご確認ください。",
             "ko": "이 배포판에서는 데스크톱 자동 업데이트를 사용하지 않습니다. 검증된 패키지는 독립 프로젝트의 릴리스 페이지에서 확인할 수 있습니다."
+          }
+        },
+        {
+          "id": "round2-windows-presentation",
+          "kind": "fix",
+          "scope": "windows",
+          "summary": "Restore the original Folia icon and Traditional Chinese installer",
+          "detail": {
+            "en": "The Windows installer and new desktop profiles use Traditional Chinese. The independent shortcut uses the original Folia icon and does not replace the upstream shortcut.",
+            "zh-TW": "Windows 安裝程式與新桌面設定使用繁體中文。獨立版捷徑保留原版圖示，不會取代原版捷徑。",
+            "zh-CN": "Windows 安装程序与新的桌面配置使用繁体中文。独立版快捷方式保留原版图标，不会替换原版快捷方式。",
+            "ja": "Windows インストーラーと新規デスクトップ設定に繁体字中国語を使用します。独立版のショートカットは元のアイコンを使用し、上流版のショートカットは変更しません。",
+            "ko": "Windows 설치 프로그램과 새 데스크톱 프로필은 번체 중국어를 사용합니다. 독립판 바로가기는 기존 아이콘을 사용하며 원본 바로가기를 바꾸지 않습니다."
+          }
+        },
+        {
+          "id": "round2-store-traditional",
+          "kind": "fix",
+          "scope": "store",
+          "summary": "Localize mod listing and readme prose in Traditional Chinese",
+          "detail": {
+            "en": "Chinese descriptions and help appear in Traditional Chinese without changing identifiers, file contents, code examples, or link destinations.",
+            "zh-TW": "模組說明和操作指引以繁體中文呈現，保留原始識別碼、檔案、程式碼範例及連結目的地。",
+            "zh-CN": "模组说明和操作指引以繁体中文显示，保留原始标识、文件、代码示例和链接目标。",
+            "ja": "モジュール説明と操作案内を繁体字中国語で表示します。識別子、元ファイル、コード例、リンク先は変更しません。",
+            "ko": "모듈 설명과 안내를 번체 중국어로 표시합니다. 식별자, 원본 파일, 코드 예제, 링크 대상은 변경하지 않습니다."
+          }
+        },
+        {
+          "id": "round2-package-id",
+          "kind": "fix",
+          "scope": "packaging",
+          "summary": "Adopt app.folia.player without moving older profiles",
+          "detail": {
+            "en": "This test build installs separately. The previous test profile and upstream profile are not moved or deleted.",
+            "zh-TW": "此實測包獨立安裝，不會移動或刪除舊實測版與原版的設定資料。",
+            "zh-CN": "此测试包独立安装，不会移动或删除旧测试版与原版的配置数据。",
+            "ja": "このテスト版は別にインストールされます。前回のテスト版と上流版のプロファイルは移動・削除しません。",
+            "ko": "이 테스트 버전은 별도로 설치되며 이전 테스트 버전과 원본의 프로필은 이동하거나 삭제하지 않습니다."
+          }
+        },
+        {
+          "id": "round2-lumiere-layout",
+          "kind": "fix",
+          "scope": "performance",
+          "summary": "Remove duplicate word lookup in Lumière lyric layout",
+          "detail": {
+            "en": "The lyric layout uses less CPU work for glyph assignment. Resolution, timing and animation are unchanged.",
+            "zh-TW": "Lumière 的歌詞排版減少字形分組運算，解析度、歌詞時間與動畫效果不變。",
+            "zh-CN": "Lumière 歌词排版减少字形分组运算，分辨率、歌词时间和动画效果不变。",
+            "ja": "Lumière の歌詞配置で文字の割り当て処理を削減しました。解像度、タイミング、アニメーションは変わりません。",
+            "ko": "Lumière 가사 배치의 글자 분류 연산을 줄였습니다. 해상도, 타이밍과 애니메이션은 그대로입니다."
+          }
+        },
+        {
+          "id": "round2-desktop-sources",
+          "kind": "fix",
+          "scope": "sources",
+          "summary": "Include desktop music providers in the test candidate",
+          "detail": {
+            "en": "The desktop test build includes QQ Music, Kugou and YouTube Music. A module being included does not verify that its search, login or streaming works on every network.",
+            "zh-TW": "桌面實測包內建 QQ 音樂、酷狗及 YouTube Music。內建不代表每個網路環境下都能搜尋、登入或串流播放。",
+            "zh-CN": "桌面测试包内置 QQ 音乐、酷狗和 YouTube Music。内置不代表每个网络环境都能搜索、登录或流媒体播放。",
+            "ja": "デスクトップテスト版には QQ Music、Kugou、YouTube Music が同梱されます。すべてのネットワークでの検索、ログイン、再生を保証するものではありません。",
+            "ko": "데스크톱 테스트 빌드에는 QQ Music, Kugou, YouTube Music이 포함됩니다. 모든 네트워크에서 검색, 로그인, 스트리밍이 된다는 뜻은 아닙니다."
           }
         }
       ]
