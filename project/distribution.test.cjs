@@ -176,9 +176,9 @@ test('Linux qualification permits only a hosted, internal x64 Debian build', () 
   assert(!isIsolatedLinuxQualification(context, env, 'linux', 'arm64'));
 });
 
-test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build', () => {
+test('macOS qualification permits only matched hosted native ad-hoc DMG builds', () => {
   const { isIsolatedMacQualification } = require('../build/desktopIdentityGate.cjs');
-  const ref = 'refs/heads/engineering/macos-dmg-qualification';
+  const ref = 'refs/heads/engineering/macos-current-matrix';
   const env = {
     GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted',
     GITHUB_REPOSITORY: 'Chancecmh1019/Folia', GITHUB_REF: ref,
@@ -191,6 +191,8 @@ test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build'
   const allowed = (c = {}, e = {}, arch = 'arm64') => isIsolatedMacQualification({ ...ctx, ...c }, { ...env, ...e }, 'darwin', arch);
   assert(allowed());
   assert(!allowed({}, {}, 'x64'));
+  assert(allowed({ arch: 1 }, {}, 'x64'));
+  assert(!allowed({ arch: 1 }, {}, 'ia32'));
   for (const override of [
     { GITHUB_REF: 'refs/heads/main' }, { GITHUB_EVENT_NAME: 'workflow_dispatch' },
     { RUNNER_ENVIRONMENT: 'self-hosted' }, { GITHUB_WORKFLOW_REF: undefined },
