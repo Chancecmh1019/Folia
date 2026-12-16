@@ -8,6 +8,26 @@ case "$package" in
     io.github.chancecmh1019.folia|io.github.chancecmh1019.folia.dev) ;;
     *) echo "Refusing an unexpected application ID" >&2; exit 1 ;;
 esac
+mode=${3:-adb-fixture}
+case "$mode" in
+    adb-fixture) ;;
+    stock-ui-fixture)
+        test "$package" = io.github.chancecmh1019.folia
+        test "${GITHUB_REF:-}" = refs/heads/engineering/android-stock-installer
+        test "$apk" = "$RUNNER_TEMP/folia-android-release-test/folia-ephemeral.apk"
+        ;;
+    stock-ui-release)
+        test "$package" = io.github.chancecmh1019.folia
+        test "${GITHUB_ACTIONS:-}" = true
+        test "${RUNNER_ENVIRONMENT:-}" = github-hosted
+        test "${GITHUB_REPOSITORY:-}" = Chancecmh1019/Folia
+        test "${GITHUB_EVENT_NAME:-}" = workflow_dispatch
+        test "${GITHUB_REF:-}" = refs/heads/release/0.0.1
+        test "${GITHUB_WORKFLOW_REF:-}" = "Chancecmh1019/Folia/.github/workflows/android-release-sign.yml@${GITHUB_REF}"
+        test "$apk" = "$RUNNER_TEMP/folia-signed/Folia-0.0.1-android.apk"
+        ;;
+    *) echo "Unexpected Android qualification mode" >&2; exit 1 ;;
+esac
 test -f "$apk"
 test -c /dev/kvm
 sudo chown "$(id -u):$(id -g)" /dev/kvm
@@ -40,6 +60,10 @@ done
 [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
-adb install "$apk"
+if [[ "$mode" == stock-ui-fixture || "$mode" == stock-ui-release ]]; then
+    python3 native/android/ci/stock-install-smoke.py "$apk"
+else
+    adb install "$apk"
+fi
 adb shell pm path "$package" | grep -F "/base.apk"
 python3 native/android/ci/playback-smoke.py "$package"

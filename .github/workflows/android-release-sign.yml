@@ -1,0 +1,153 @@
+name: Folia Android release signing and installer acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Frozen v0.0.1 source commit
+        required: true
+        type: string
+      unsigned_run_id:
+        description: Successful Android development candidate push run
+        required: true
+        type: string
+      unsigned_artifact_id:
+        description: Unsigned evidence artifact ID from that run
+        required: true
+        type: string
+      unsigned_sha256:
+        description: SHA-256 of the unsigned APK
+        required: true
+        type: string
+      certificate_sha256:
+        description: Owner-approved public signing certificate SHA-256
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: folia-protected-android-release-sign
+  cancel-in-progress: false
+jobs:
+  sign:
+    if: github.repository == 'Chancecmh1019/Folia' && github.ref == 'refs/heads/release/0.0.1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: android-release
+    env:
+      EXPECTED_SOURCE: ${{ inputs.source_sha }}
+      APK_SHA256: ${{ inputs.unsigned_sha256 }}
+      CERT_SHA256: ${{ inputs.certificate_sha256 }}
+      RUN_ID: ${{ inputs.unsigned_run_id }}
+      ARTIFACT_ID: ${{ inputs.unsigned_artifact_id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify the frozen source and fetch only the exact unsigned APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SOURCE" =~ ^[0-9a-f]{40}$ && "$APK_SHA256" =~ ^[0-9a-f]{64}$ && "$CERT_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$RUN_ID" =~ ^[1-9][0-9]*$ && "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$EXPECTED_SOURCE" = "$GITHUB_SHA"
+          test "$(jq -er .version package.json)" = '0.0.1'
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")"
+          jq -e --arg sha "$EXPECTED_SOURCE" --arg repo "$GITHUB_REPOSITORY" '
+            .head_sha == $sha and .head_repository.full_name == $repo and
+            .event == "push" and .head_branch == "release/0.0.1" and .conclusion == "success" and
+            .path == ".github/workflows/android-local-player.yml"' <<< "$run" >/dev/null
+          meta="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID")"
+          jq -e --arg sha "$EXPECTED_SOURCE" --arg run "$RUN_ID" '
+            .name == ("folia-android-unsigned-release-evidence-" + $sha) and .expired == false and
+            (.workflow_run.id | tostring) == $run and .workflow_run.head_sha == $sha and
+            .size_in_bytes > 0 and .size_in_bytes <= 50000000' <<< "$meta" >/dev/null
+          digest="$(jq -er '.digest | select(test("^sha256:[0-9a-f]{64}$")) | sub("^sha256:"; "")' <<< "$meta")"
+          dir="$(mktemp -d "$RUNNER_TEMP/folia-unsigned.XXXXXX")"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$dir/input.zip"
+          printf '%s  %s\n' "$digest" "$dir/input.zip" | sha256sum -c
+          python3 - "$dir" "$EXPECTED_SOURCE" "$APK_SHA256" <<'PY'
+          import hashlib, pathlib, shutil, sys, zipfile
+          directory, source, expected = pathlib.Path(sys.argv[1]), *sys.argv[2:]
+          with zipfile.ZipFile(directory / "input.zip") as archive:
+              for name, limit in [("SOURCE_COMMIT", 100), ("DISTRIBUTION_VERSION", 30), ("Folia-Android-unsigned.apk", 50_000_000)]:
+                  matches = [entry for entry in archive.infolist() if entry.filename == name]
+                  if len(matches) != 1 or not 0 < matches[0].file_size <= limit:
+                      raise SystemExit("Unexpected unsigned artifact structure")
+              if archive.read("SOURCE_COMMIT").decode().strip() != source or archive.read("DISTRIBUTION_VERSION").decode().strip() != "0.0.1":
+                  raise SystemExit("Unsigned artifact revision or version differs")
+              apk = directory / "unsigned.apk"
+              with archive.open("Folia-Android-unsigned.apk") as incoming, apk.open("xb") as output:
+                  shutil.copyfileobj(incoming, output)
+              with apk.open("rb") as source_file:
+                  if hashlib.file_digest(source_file, "sha256").hexdigest() != expected:
+                      raise SystemExit("Unsigned APK differs from the approved checksum")
+          PY
+          printf 'UNSIGNED_PATH=%s\n' "$dir/unsigned.apk" >> "$GITHUB_ENV"
+      - name: Sign the approved APK without exporting the key
+        shell: bash
+        env:
+          APK_KEYSTORE_B64: ${{ secrets.FOLIA_ANDROID_KEYSTORE_B64 }}
+          FOLIA_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.FOLIA_ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${APK_KEYSTORE_B64:?Protected keystore is missing}"
+          : "${FOLIA_ANDROID_KEYSTORE_PASSWORD:?Protected password is missing}"
+          dir="$(mktemp -d "$RUNNER_TEMP/folia-key.XXXXXX")"
+          trap 'rm -rf -- "$dir"' EXIT
+          printf '%s' "$APK_KEYSTORE_B64" | base64 -d > "$dir/keystore.p12"
+          unset APK_KEYSTORE_B64
+          actual="$(keytool -exportcert -alias folia-release -keystore "$dir/keystore.p12" -storetype PKCS12 -storepass:env FOLIA_ANDROID_KEYSTORE_PASSWORD | sha256sum)"
+          test "${actual%% *}" = "$CERT_SHA256"
+          mkdir "$RUNNER_TEMP/folia-signed"
+          bash native/android/ci/sign-release-apk.sh --protected-ci "$UNSIGNED_PATH" "$APK_SHA256" "$dir/keystore.p12" "$CERT_SHA256" 0.0.1 "$RUNNER_TEMP/folia-signed"
+          cd "$RUNNER_TEMP/folia-signed"
+          printf '%s\n' "$EXPECTED_SOURCE" > SOURCE_COMMIT
+          printf '%s\n' "$CERT_SHA256" > CERTIFICATE_SHA256
+          sha256sum Folia-0.0.1-android.apk SOURCE_COMMIT CERTIFICATE_SHA256 > SHA256SUMS.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: folia-android-signed-internal-${{ github.sha }}
+          path: ${{ runner.temp }}/folia-signed/
+          if-no-files-found: error
+          retention-days: 7
+  accept:
+    if: github.repository == 'Chancecmh1019/Folia' && github.ref == 'refs/heads/release/0.0.1'
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Download only this run’s signed installer and verify its exact bytes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CERT_SHA256: ${{ inputs.certificate_sha256 }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/folia-signed"
+          mkdir "$dir"
+          metadata="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts")"
+          artifact="$(jq -er --arg name "folia-android-signed-internal-$GITHUB_SHA" '
+            [.artifacts[] | select(.name == $name and .expired == false)] |
+            if length == 1 then .[0] else error("One signed artifact required") end' <<< "$metadata")"
+          id="$(jq -er '.id | tostring | select(test("^[1-9][0-9]*$"))' <<< "$artifact")"
+          digest="$(jq -er '.digest | select(test("^sha256:[0-9a-f]{64}$")) | sub("^sha256:"; "")' <<< "$artifact")"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$dir/input.zip"
+          printf '%s  %s\n' "$digest" "$dir/input.zip" | sha256sum -c
+          cd "$dir"
+          unzip -q input.zip Folia-0.0.1-android.apk SOURCE_COMMIT CERTIFICATE_SHA256 SHA256SUMS.txt
+          test "$(cat SOURCE_COMMIT)" = "$GITHUB_SHA"
+          test "$(cat CERTIFICATE_SHA256)" = "$CERT_SHA256"
+          sha256sum -c SHA256SUMS.txt
+          actual="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Folia-0.0.1-android.apk | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p')"
+          test "$actual" = "$CERT_SHA256"
+      - name: Install through the stock package installer and verify playback and installed-version notes
+        shell: bash
+        run: bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-signed/Folia-0.0.1-android.apk" io.github.chancecmh1019.folia stock-ui-release

@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
-# Offline APK signing on the signing-key owner's trusted computer.
+# APK signing in a trusted interactive session or the dedicated protected signing workflow.
 # Use only an APK and its SHA-256 from the same verified build receipt.
 set -euo pipefail
 umask 077
 
+ci_sign=false
+if [[ "${1:-}" == --protected-ci ]]; then
+    ci_sign=true
+    shift
+fi
+
 if [[ $# != 6 ]]; then
-    echo "Usage: $0 <unsigned.apk> <unsigned-sha256> <keystore> <certificate-sha256> <version> <output-directory>" >&2
+    echo "Usage: $0 [--protected-ci] <unsigned.apk> <unsigned-sha256> <keystore> <certificate-sha256> <version> <output-directory>" >&2
     exit 2
 fi
 apk=$1
@@ -19,7 +25,25 @@ tools="$ANDROID_HOME/build-tools/35.0.0"
 [[ "$apk_sha" =~ ^[0-9a-f]{64}$ && "$certificate" =~ ^[0-9a-f]{64}$ ]]
 [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
 [[ -f "$apk" && ! -L "$apk" && -f "$keystore" && ! -L "$keystore" && -d "$destination" ]]
-[[ -t 0 ]] || { echo 'Use a trusted interactive terminal for the keystore prompt.' >&2; exit 1; }
+storepass=()
+if "$ci_sign"; then
+    # No ordinary build, fork or arbitrary branch may opt into noninteractive signing.
+    ref="refs/heads/release/$version"
+    [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted \
+       && "${GITHUB_REPOSITORY:-}" == Chancecmh1019/Folia \
+       && "${GITHUB_EVENT_NAME:-}" == workflow_dispatch && "${GITHUB_REF:-}" == "$ref" \
+       && "${GITHUB_WORKFLOW_REF:-}" == "Chancecmh1019/Folia/.github/workflows/android-release-sign.yml@$ref" ]] || {
+        echo 'Refusing noninteractive signing outside the protected Folia release workflow.' >&2
+        exit 1
+    }
+    [[ -n "${FOLIA_ANDROID_KEYSTORE_PASSWORD:-}" ]] || {
+        echo 'The protected signing password is missing.' >&2
+        exit 1
+    }
+    storepass=(--ks-pass env:FOLIA_ANDROID_KEYSTORE_PASSWORD)
+else
+    [[ -t 0 ]] || { echo 'Use a trusted interactive terminal for the keystore prompt.' >&2; exit 1; }
+fi
 file="Folia-$version-android.apk"
 [[ ! -e "$destination/$file" && ! -L "$destination/$file" ]]
 
@@ -38,7 +62,7 @@ if grep -Fxq 'application-debuggable' <<< "$badging" || "$tools/apksigner" verif
     exit 1
 fi
 "$tools/zipalign" -c 4 "$pending/source.apk"
-"$tools/apksigner" sign --ks "$keystore" --ks-key-alias folia-release --v4-signing-enabled false --out "$pending/signed.apk" "$pending/source.apk"
+"$tools/apksigner" sign --ks "$keystore" "${storepass[@]}" --ks-key-alias folia-release --v4-signing-enabled false --out "$pending/signed.apk" "$pending/source.apk"
 "$tools/zipalign" -c 4 "$pending/signed.apk"
 signed="$("$tools/apksigner" verify --print-certs "$pending/signed.apk")"
 fingerprints="$(sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' <<< "$signed")"
