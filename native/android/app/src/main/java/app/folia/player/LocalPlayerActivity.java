@@ -12,6 +12,11 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.media.AudioManager;
+import android.media.MediaDataSource;
+import android.text.InputType;
+import android.view.WindowManager;
+import android.widget.EditText;
+import app.folia.player.remote.OpenSubsonicClient;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -58,6 +63,8 @@ public final class LocalPlayerActivity extends Activity {
     private Button playlistButton;
     private TextView playlistFeedback;
     private int audioSelectionEpoch;
+    private final ExecutorService remoteWorker = Executors.newSingleThreadExecutor();
+    private Button remoteLibrary;
     private List<Uri> pendingQueue;
     private LinearLayout queueControls;
     private Uri restoreLyrics, restoreAudio;
@@ -206,6 +213,10 @@ public final class LocalPlayerActivity extends Activity {
         layout.addView(lyricStatus);
         lyricLine = line(21);
         layout.addView(lyricLine);
+        remoteLibrary = new Button(this);
+        remoteLibrary.setText(R.string.remote_library);
+        remoteLibrary.setOnClickListener(v -> openRemoteLibraryDialog());
+        layout.addView(remoteLibrary);
         if (saved != null) {
             pendingTrack = saved.getParcelable("track");
             pendingLyric = saved.getParcelable("lyric");
@@ -419,6 +430,160 @@ public final class LocalPlayerActivity extends Activity {
         return playback == service && service.ready() && service.queuedTracks().equals(snapshot);
     }
 
+    private void openRemoteLibraryDialog() {
+        LinearLayout fields = new LinearLayout(this);
+        fields.setOrientation(LinearLayout.VERTICAL);
+        int padding = Math.round(20 * getResources().getDisplayMetrics().density);
+        fields.setPadding(padding, 0, padding, 0);
+        TextView notice = new TextView(this);
+        notice.setText(R.string.remote_library_description);
+        fields.addView(notice);
+        EditText address = new EditText(this);
+        address.setSingleLine();
+        address.setHint(R.string.remote_library_server);
+        address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        address.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(2048)});
+        fields.addView(address);
+        EditText key = new EditText(this);
+        key.setSingleLine();
+        key.setHint(R.string.remote_library_key);
+        key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        key.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        key.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        key.setSaveEnabled(false);
+        key.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(240)});
+        fields.addView(key);
+        EditText query = new EditText(this);
+        query.setSingleLine();
+        query.setHint(R.string.remote_library_query);
+        query.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(200)});
+        fields.addView(query);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.addView(fields);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+            .setTitle(R.string.remote_library)
+            .setView(scroll)
+            .setPositiveButton(R.string.remote_library_search, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create();
+        dialog.setOnDismissListener(closed -> key.setText(""));
+        if (dialog.getWindow() != null) dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        dialog.show();
+        if (dialog.getWindow() != null) dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            if (address.length() == 0 || key.length() == 0 || query.getText().toString().trim().isEmpty()) {
+                notice.setText(R.string.remote_library_invalid);
+                return;
+            }
+            String server = address.getText().toString();
+            String secret = key.getText().toString();
+            String terms = query.getText().toString();
+            key.setText("");
+            dialog.dismiss();
+            searchRemoteLibrary(server, secret, terms);
+        });
+    }
+
+    private void searchRemoteLibrary(String server, String key, String query) {
+        int request = ++audioSelectionEpoch;
+        remoteLibrary.setEnabled(false);
+        remoteWorker.execute(() -> {
+            try {
+                OpenSubsonicClient client = new OpenSubsonicClient(server);
+                client.checkSupport();
+                List<OpenSubsonicClient.Track> rows = client.search(query, key);
+                loop.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    remoteLibrary.setEnabled(true);
+                    if (request != audioSelectionEpoch || !foreground) return;
+                    if (rows.isEmpty()) {
+                        showRemoteMessage(R.string.remote_library_empty);
+                        return;
+                    }
+                    String[] labels = new String[rows.size()];
+                    for (int i = 0; i < rows.size(); i++) {
+                        OpenSubsonicClient.Track track = rows.get(i);
+                        labels[i] = track.artist.isEmpty() ? track.title
+                            : getString(R.string.remote_library_result, track.title, track.artist);
+                    }
+                    new AlertDialog.Builder(this)
+                        .setTitle(R.string.remote_library_results)
+                        .setItems(labels, (dialog, selected) -> {
+                            if (request == audioSelectionEpoch && foreground) {
+                                loadRemoteTrack(client, rows.get(selected), key);
+                            }
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+                });
+            } catch (OpenSubsonicClient.ServiceException failure) {
+                remoteFailure(request, remoteMessage(failure));
+            }
+        });
+    }
+
+    private void loadRemoteTrack(OpenSubsonicClient client, OpenSubsonicClient.Track track, String key) {
+        int request = ++audioSelectionEpoch;
+        remoteLibrary.setEnabled(false);
+        remoteWorker.execute(() -> {
+            MediaDataSource source = null;
+            try {
+                source = client.source(track, key);
+                if (source.getSize() <= 0) throw new IOException("Empty remote audio");
+                MediaDataSource ready = source;
+                loop.post(() -> {
+                    if (!isFinishing() && !isDestroyed()) remoteLibrary.setEnabled(true);
+                    if (isFinishing() || isDestroyed() || request != audioSelectionEpoch || !foreground
+                            || playback == null) {
+                        closeSource(ready);
+                        return;
+                    }
+                    restoreAudio = restoreLyrics = null;
+                    playback.openRemote(ready, track.title);
+                });
+            } catch (OpenSubsonicClient.ServiceException failure) {
+                closeSource(source);
+                remoteFailure(request, remoteMessage(failure));
+            } catch (IOException | RuntimeException failure) {
+                closeSource(source);
+                remoteFailure(request, R.string.remote_library_network);
+            }
+        });
+    }
+
+    private static void closeSource(MediaDataSource source) {
+        if (source == null) return;
+        try { source.close(); }
+        catch (IOException | RuntimeException ignored) { }
+    }
+
+    private int remoteMessage(OpenSubsonicClient.ServiceException failure) {
+        switch (failure.failure) {
+            case CONFIGURATION: return R.string.remote_library_invalid;
+            case AUTHENTICATION: return R.string.remote_library_auth;
+            case UNSUPPORTED: return R.string.remote_library_unsupported;
+            case RATE_LIMIT: return R.string.remote_library_rate;
+            case INVALID_REPLY: return R.string.remote_library_response;
+            default: return R.string.remote_library_network;
+        }
+    }
+
+    private void remoteFailure(int request, int message) {
+        loop.post(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            remoteLibrary.setEnabled(true);
+            if (request == audioSelectionEpoch && foreground) showRemoteMessage(message);
+        });
+    }
+
+    private void showRemoteMessage(int message) {
+        new AlertDialog.Builder(this)
+            .setTitle(R.string.remote_library)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .show();
+    }
+
     private void chooseLyrics() {
         try {
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -605,9 +770,11 @@ public final class LocalPlayerActivity extends Activity {
         super.onSaveInstanceState(out);
         Uri audio = track != null ? track : pendingTrack;
         Uri lyrics = lyricFile != null ? lyricFile : pendingLyric;
-        if (audio != null) out.putParcelable("track", audio);
-        if (lyrics != null) out.putParcelable("lyric", lyrics);
-        out.putInt("position", playback == null ? pendingPosition : playback.position());
+        if (audio != null && "content".equals(audio.getScheme())) {
+            out.putParcelable("track", audio);
+            if (lyrics != null) out.putParcelable("lyric", lyrics);
+            out.putInt("position", playback == null ? pendingPosition : playback.position());
+        }
     }
 
     @Override protected void onDestroy() {
@@ -619,6 +786,7 @@ public final class LocalPlayerActivity extends Activity {
         // A started playlist transaction may finish after rotation; its
         // callback checks the Activity lifecycle before touching any view.
         playlistWorker.shutdown();
+        remoteWorker.shutdownNow();
         if (queueDialog != null) queueDialog.dismiss();
         if (playback != null) playback.unobserve(playbackChanged);
         if (bound) unbindService(playerConnection);

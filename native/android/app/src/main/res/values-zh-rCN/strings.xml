@@ -44,4 +44,19 @@
     <string name="saved_playlist_empty">您尚未保存本地播放列表。</string>
     <string name="saved_playlist_missing">部分已保存的文件无法读取。请重新选择文件以恢复访问。</string>
     <string name="saved_playlist_limit">播放列表最多可保存 %1$d 个音频文件。</string>
+    <string name="remote_library">Navidrome 曲库</string>
+    <string name="remote_library_description">请连接您有权使用的 Navidrome 曲库。Folia 会直接连接，不会保存您的 API 密钥。</string>
+    <string name="remote_library_server">曲库服务器（https://…）</string>
+    <string name="remote_library_key">可撤销的 Navidrome API 密钥</string>
+    <string name="remote_library_query">歌曲名称或艺人</string>
+    <string name="remote_library_search">搜索曲库</string>
+    <string name="remote_library_invalid">请输入 HTTPS 服务器、有效的 API 密钥和搜索关键词。</string>
+    <string name="remote_library_empty">此曲库中未找到匹配的歌曲。</string>
+    <string name="remote_library_results">曲库搜索结果</string>
+    <string name="remote_library_result">%1$s・%2$s</string>
+    <string name="remote_library_network">Folia 无法连接曲库，或无法读取音频。</string>
+    <string name="remote_library_auth">服务器拒绝此 API 密钥，或不允许此操作。</string>
+    <string name="remote_library_unsupported">曲库必须支持 API 密钥和表单 POST，原始音频也必须支持分段读取。</string>
+    <string name="remote_library_rate">曲库收到过多请求。请稍后重试。</string>
+    <string name="remote_library_response">曲库返回了不受支持的目录或音频格式。</string>
 </resources>
