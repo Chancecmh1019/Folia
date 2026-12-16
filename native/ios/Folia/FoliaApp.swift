@@ -46,31 +46,54 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
             if lyricsRequest == request { lyricsUnavailable = true }
         }
     }
+    @Published private(set) var queue: [URL] = []
+    @Published private(set) var queueIndex = 0
     private var scopedURL: URL?
     private var audio: AVAudioPlayer?
     private var activeSession = false
     private var commandTargets: [(MPRemoteCommand, Any)] = []
 
-    func open(_ url: URL) {
-        guard url.isFileURL else { unavailable = true; return }
+    func open(_ url: URL) { openQueue([url]) }
+
+    func openQueue(_ files: [URL]) {
+        var seen = Set<URL>()
+        let selected = files.filter { $0.isFileURL && seen.insert($0).inserted }
+        guard !selected.isEmpty, selected.count <= 200 else { unavailable = true; return }
+        guard openTrack(selected[0]) else { return }
+        queue = selected
+        queueIndex = 0
+    }
+
+    func selectQueueItem(_ index: Int) {
+        guard queue.indices.contains(index), index != queueIndex else { return }
+        let wasPlaying = playing
+        guard openTrack(queue[index]) else { return }
+        queueIndex = index
+        if wasPlaying { play() }
+    }
+
+    private func openTrack(_ url: URL) -> Bool {
         let scoped = url.startAccessingSecurityScopedResource()
         do {
             let candidate = try AVAudioPlayer(contentsOf: url)
             guard candidate.duration.isFinite, candidate.duration > 0 else {
                 if scoped { url.stopAccessingSecurityScopedResource() }
                 unavailable = true
-                return
+                return false
             }
-            close()
+            clearTrack()
             scopedURL = scoped ? url : nil
             audio = candidate
             candidate.delegate = self
             filename = url.lastPathComponent
             duration = candidate.duration
             position = 0
+            unavailable = false
+            return true
         } catch {
             if scoped { url.stopAccessingSecurityScopedResource() }
             unavailable = true
+            return false
         }
     }
 
@@ -127,6 +150,11 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
         let finishedPlayer = ObjectIdentifier(player)
         Task { @MainActor [weak self] in
             guard let self, let audio = self.audio, ObjectIdentifier(audio) == finishedPlayer else { return }
+            if flag, self.queue.indices.contains(self.queueIndex + 1) {
+                let nextIndex = self.queueIndex + 1
+                self.selectQueueItem(nextIndex)
+                if self.queueIndex == nextIndex { return }
+            }
             self.playing = false
             self.position = flag ? self.duration : audio.currentTime
             self.pause(releaseSession: true)
@@ -175,6 +203,12 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
     }
 
     func close() {
+        clearTrack()
+        queue.removeAll()
+        queueIndex = 0
+    }
+
+    private func clearTrack() {
         pause(releaseSession: true)
         if !commandTargets.isEmpty {
             for (command, token) in commandTargets {
@@ -201,7 +235,8 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
 private struct LocalPlayerView: View {
     @StateObject private var player = LocalPlayer()
     @State private var picker = false
-    @State private var choosingLyrics = false
+    private enum ImportPurpose: Equatable { case audio, lyrics, queue }
+    @State private var purpose = ImportPurpose.audio
     @State private var draftPosition: TimeInterval?
     @State private var editingPosition = false
     private let tick = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
@@ -210,8 +245,10 @@ private struct LocalPlayerView: View {
         NavigationStack {
             List {
                 Section {
-                    Button("Choose an audio file") { choosingLyrics = false; picker = true }
+                    Button("Choose an audio file") { purpose = .audio; picker = true }
                         .accessibilityIdentifier("pick-audio")
+                    Button("Choose files for the queue") { purpose = .queue; picker = true }
+                        .accessibilityIdentifier("pick-queue")
                     if let name = player.filename {
                         Text(name).accessibilityIdentifier("track-name")
                         Slider(
@@ -237,7 +274,7 @@ private struct LocalPlayerView: View {
                             if player.playing { Label("Pause", systemImage: "pause.fill") }
                             else { Label("Play", systemImage: "play.fill") }
                         }.accessibilityIdentifier("playback-toggle")
-                        Button("Choose an LRC file") { choosingLyrics = true; picker = true }
+                        Button("Choose an LRC file") { purpose = .lyrics; picker = true }
                             .accessibilityIdentifier("pick-lyrics")
                         if !player.lyrics.isEmpty {
                             Text(verbatim: player.activeLyric)
@@ -247,21 +284,42 @@ private struct LocalPlayerView: View {
                         Text("No track selected").foregroundStyle(.secondary)
                     }
                 }
+                if player.queue.count > 1 {
+                    Section("Play queue") {
+                        ForEach(player.queue.indices, id: \.self) { index in
+                            Button {
+                                player.selectQueueItem(index)
+                            } label: {
+                                HStack {
+                                    if index == player.queueIndex {
+                                        Image(systemName: "speaker.fill").accessibilityHidden(true)
+                                    }
+                                    Text(verbatim: player.queue[index].lastPathComponent)
+                                }
+                            }
+                            .accessibilityAddTraits(index == player.queueIndex ? .isSelected : [])
+                        }
+                    }
+                }
                 if let version = Bundle.main.object(forInfoDictionaryKey: "FoliaDistributionVersion") as? String {
                     Text(verbatim: "Folia \(version)").foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Local music")
         }
-        .fileImporter(isPresented: $picker, allowedContentTypes: choosingLyrics ? [.data] : [.audio]) { result in
+        .fileImporter(isPresented: $picker, allowedContentTypes: purpose == .lyrics ? [.data] : [.audio],
+                      allowsMultipleSelection: purpose == .queue) { result in
             switch result {
-            case .success(let url):
-                if choosingLyrics { Task { await player.loadLyrics(url) } }
-                else { player.open(url) }
+            case .success(let urls):
+                switch purpose {
+                case .audio: if let url = urls.first { player.open(url) }
+                case .lyrics: if let url = urls.first { Task { await player.loadLyrics(url) } }
+                case .queue: player.openQueue(urls)
+                }
             case .failure(let error):
                 let failure = error as NSError
                 if failure.domain != NSCocoaErrorDomain || failure.code != NSUserCancelledError {
-                    if choosingLyrics { player.lyricsUnavailable = true }
+                    if purpose == .lyrics { player.lyricsUnavailable = true }
                     else { player.unavailable = true }
                 }
             }
@@ -339,8 +397,22 @@ private func runInternalAudioSmoke() async {
     player.pause()
     player.open(directory.appendingPathComponent("nonexistent-test-file.wav"))
     checks["invalidSourcePreservedSelection"] = player.unavailable && player.filename == source.lastPathComponent
+    let second = directory.appendingPathComponent("FoliaSmokeSecond.wav")
+    player.openQueue([source, source, second])
+    checks["queueReady"] = player.queue.count == 2 && player.queueIndex == 0 && !player.playing
+    player.openQueue([directory.appendingPathComponent("missing-queue-track.wav")])
+    checks["queueInvalidPreserved"] = player.queue.count == 2 && player.queueIndex == 0 && player.filename == source.lastPathComponent
+    player.selectQueueItem(1)
+    checks["queueSelection"] = player.queueIndex == 1 && player.filename == second.lastPathComponent && !player.playing
+    player.selectQueueItem(0)
+    player.seek(max(0, player.duration - 0.25))
+    player.play()
+    for _ in 0..<30 where player.queueIndex == 0 {
+        try? await Task.sleep(for: .milliseconds(100))
+    }
+    checks["queueAutoAdvance"] = player.queueIndex == 1 && player.filename == second.lastPathComponent && player.playing
     player.close()
-    checks["closed"] = player.filename == nil && !player.playing && player.lyrics.isEmpty
+    checks["closed"] = player.filename == nil && !player.playing && player.lyrics.isEmpty && player.queue.isEmpty
     checks["nowPlayingCleared"] = MPNowPlayingInfoCenter.default().nowPlayingInfo == nil
     do {
         let data = try JSONSerialization.data(withJSONObject: checks, options: [.sortedKeys])
