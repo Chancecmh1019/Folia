@@ -1,0 +1,38 @@
+name: macOS downloaded DMG trust probe
+on:
+  push:
+    branches: [engineering/macos-download-trust-probe]
+    paths:
+      - '.github/workflows/macos-download-trust-probe.yml'
+      - 'project/macos-fixtures/probe-downloaded-dmg.sh'
+      - 'project/macos-fixtures/serve-qualification-dmg.py'
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: macos-download-trust-probe
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: github.repository == 'Chancecmh1019/Folia'
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Reuse the verified Apple-silicon engineering package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          zip="$RUNNER_TEMP/folio-tested-dmg.zip"
+          name='Folia-0.0.1-web.preview.5-macos-arm64.dmg'
+          gh api repos/Chancecmh1019/Folia/actions/artifacts/16955993219/zip > "$zip"
+          printf '%s  %s\n' 586bafdff69f3b0e2e0c20791393827dd304a4f9f55a3fae362751e0fabaf8f9 "$zip" | shasum -a 256 --check
+          test "$(unzip -p "$zip" SOURCE_COMMIT)" = 3276497aca8c88c4aa6960f2fb34afa6df622766
+          unzip -p "$zip" "$name" > "$RUNNER_TEMP/$name"
+      - name: Observe the normal downloaded first-open path under default protections
+        shell: bash
+        run: bash project/macos-fixtures/probe-downloaded-dmg.sh "$RUNNER_TEMP/Folia-0.0.1-web.preview.5-macos-arm64.dmg" 67b516ec1ea69bab5564672a98e2c89e9405627d3759daac4a13522740b1ed9b
