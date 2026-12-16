@@ -1,0 +1,291 @@
+package app.folia.player;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.MediaMetadata;
+import android.media.MediaPlayer;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
+import android.net.Uri;
+import android.os.Binder;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.SystemClock;
+
+import java.io.IOException;
+
+/** Owns the only player and exposes transport to the in-app UI and Android media controls. */
+public final class LocalPlaybackService extends Service {
+    private static final String CHANNEL = "folia-playback";
+    private static final String TOGGLE = "app.folia.player.action.TOGGLE";
+    private static final int NOTIFICATION_ID = 1;
+    private static final long PAUSE_RETENTION_MS = 10 * 60 * 1000;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final LocalBinder binder = new LocalBinder();
+    private final Runnable expire = this::leaveForeground;
+    private final AudioAttributes attributes = new AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
+    private AudioManager audio;
+    private AudioFocusRequest focus;
+    private MediaSession session;
+    private NotificationManager notifications;
+    private MediaPlayer player;
+    private Runnable changed;
+    private Uri track, lyricFile;
+    private LrcTimeline lyrics = LrcTimeline.EMPTY;
+    private String title;
+    private int status;
+    private int duration;
+    private boolean ready, playing, completed, promoted, hasFocus;
+    private final BroadcastReceiver noisy = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) pause();
+        }
+    };
+
+    final class LocalBinder extends Binder {
+        LocalPlaybackService service() { return LocalPlaybackService.this; }
+    }
+
+    @Override public void onCreate() {
+        super.onCreate();
+        audio = getSystemService(AudioManager.class);
+        notifications = getSystemService(NotificationManager.class);
+        focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(attributes).setWillPauseWhenDucked(true)
+            .setOnAudioFocusChangeListener(value -> { if (value < 0 && hasFocus) pause(); }, main).build();
+        notifications.createNotificationChannel(new NotificationChannel(
+            CHANNEL, getString(R.string.screen_title), NotificationManager.IMPORTANCE_LOW));
+        session = new MediaSession(this, "FoliaLocalPlayback");
+        session.setSessionActivity(openApp());
+        session.setCallback(new MediaSession.Callback() {
+            @Override public void onPlay() { play(); }
+            @Override public void onPause() { pause(); }
+            @Override public void onSeekTo(long millis) { seek(millis); }
+        }, main);
+        IntentFilter filter = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(noisy, filter, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(noisy, filter);
+    }
+
+    @Override public IBinder onBind(Intent intent) { return binder; }
+
+    @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        // Bound UI promotes the service before starting playback. A notification tap may
+        // only act on a session that still exists, never open arbitrary content or revive playback.
+        if (intent != null && TOGGLE.equals(intent.getAction())) {
+            if (promoted && ready) toggle();
+            else stopSelf(startId);
+        } else if (!promoted) {
+            stopSelf(startId);
+        }
+        return START_NOT_STICKY;
+    }
+
+    void observe(Runnable listener) { changed = listener; }
+    void unobserve(Runnable listener) { if (changed == listener) changed = null; }
+    Uri track() { return track; }
+    String title() { return title; }
+    Uri lyricFile() { return lyricFile; }
+    LrcTimeline lyrics() { return lyrics; }
+    void setLyrics(Uri file, LrcTimeline timeline) { lyricFile = file; lyrics = timeline; }
+    int status() { return status; }
+    int duration() { return duration; }
+    boolean ready() { return ready; }
+    boolean playing() { return playing; }
+
+    int position() {
+        if (!ready || player == null) return 0;
+        if (completed) return duration;
+        try { return Math.max(0, player.getCurrentPosition()); }
+        catch (IllegalStateException ignored) { return 0; }
+    }
+
+    void open(Uri selected, String displayName, int start) {
+        drop();
+        if (selected == null || !"content".equals(selected.getScheme())) { fail(); return; }
+        track = selected;
+        title = displayName;
+        status = R.string.loading;
+        publish();
+        MediaPlayer candidate = new MediaPlayer();
+        player = candidate;
+        try {
+            candidate.setAudioAttributes(attributes);
+            candidate.setOnPreparedListener(value -> {
+                if (value != player) return;
+                ready = true;
+                duration = Math.max(0, value.getDuration());
+                status = R.string.ready;
+                session.setMetadata(new MediaMetadata.Builder()
+                    .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                    .putLong(MediaMetadata.METADATA_KEY_DURATION, duration).build());
+                if (start > 0) seek(start);
+                publish();
+            });
+            candidate.setOnSeekCompleteListener(value -> { if (value == player) publish(); });
+            candidate.setOnCompletionListener(value -> {
+                if (value != player) return;
+                playing = false;
+                completed = true;
+                status = R.string.complete;
+                releaseFocus();
+                publish();
+                retainPaused();
+            });
+            candidate.setOnErrorListener((value, what, extra) -> {
+                if (value == player) fail();
+                return true;
+            });
+            candidate.setDataSource(this, selected);
+            candidate.prepareAsync();
+        } catch (IOException | RuntimeException ignored) { fail(); }
+    }
+
+    void toggle() { if (playing) pause(); else play(); }
+
+    private void play() {
+        if (!ready || player == null || playing) return;
+        main.removeCallbacks(expire);
+        if (!promoted) {
+            try {
+                startService(new Intent(this, LocalPlaybackService.class));
+                startForeground(NOTIFICATION_ID, notification());
+                promoted = true;
+                session.setActive(true);
+            } catch (IllegalStateException | SecurityException ignored) {
+                leaveForeground();
+                status = R.string.error_focus;
+                publish();
+                return;
+            }
+        }
+        if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            status = R.string.error_focus;
+            publish();
+            leaveForeground();
+            return;
+        }
+        hasFocus = true;
+        try {
+            if (completed) seek(0);
+            player.start();
+            playing = true;
+            status = R.string.playing;
+            publish();
+        } catch (IllegalStateException ignored) { fail(); }
+    }
+
+    private void pause() {
+        if (!playing || player == null) return;
+        try {
+            player.pause();
+            playing = false;
+            status = R.string.paused;
+            releaseFocus();
+            publish();
+            retainPaused();
+        } catch (IllegalStateException ignored) { fail(); }
+    }
+
+    void seek(long position) {
+        if (!ready || player == null) return;
+        try {
+            player.seekTo(Math.max(0L, Math.min(position, duration)), MediaPlayer.SEEK_CLOSEST);
+            if (completed) status = R.string.paused;
+            completed = false;
+        } catch (IllegalStateException ignored) { fail(); }
+    }
+
+    private PendingIntent openApp() {
+        return PendingIntent.getActivity(this, 0, new Intent(this, LocalPlayerActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private Notification notification() {
+        int icon = playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play;
+        PendingIntent toggle = PendingIntent.getService(this, 1, new Intent(this, LocalPlaybackService.class)
+            .setAction(TOGGLE), PendingIntent.FLAG_IMMUTABLE);
+        return new Notification.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(title)
+            .setContentIntent(openApp()).setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setOnlyAlertOnce(true).setOngoing(playing)
+            .addAction(new Notification.Action.Builder(icon,
+                getString(playing ? R.string.pause : R.string.play), toggle).build())
+            .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken())
+                .setShowActionsInCompactView(0)).build();
+    }
+
+    private void publish() {
+        int state = ready ? (playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED)
+            : (track == null ? PlaybackState.STATE_NONE : PlaybackState.STATE_BUFFERING);
+        session.setPlaybackState(new PlaybackState.Builder()
+            .setActions(ready ? PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
+                | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SEEK_TO : 0)
+            .setState(state, position(), playing ? 1f : 0f, SystemClock.elapsedRealtime()).build());
+        if (promoted) notifications.notify(NOTIFICATION_ID, notification());
+        if (changed != null) changed.run();
+    }
+
+    private void retainPaused() {
+        main.removeCallbacks(expire);
+        if (promoted) main.postDelayed(expire, PAUSE_RETENTION_MS);
+    }
+
+    private void releaseFocus() {
+        if (!hasFocus) return;
+        hasFocus = false;
+        audio.abandonAudioFocusRequest(focus);
+    }
+
+    private void leaveForeground() {
+        main.removeCallbacks(expire);
+        session.setActive(false);
+        if (promoted) {
+            promoted = false;
+            stopForeground(STOP_FOREGROUND_REMOVE);
+        }
+        stopSelf();
+    }
+
+    private void drop() {
+        releaseFocus();
+        leaveForeground();
+        ready = playing = completed = false;
+        track = null;
+        lyricFile = null;
+        lyrics = LrcTimeline.EMPTY;
+        title = null;
+        duration = 0;
+        MediaPlayer old = player;
+        player = null;
+        if (old != null) old.release();
+        session.setMetadata(null);
+    }
+
+    private void fail() {
+        drop();
+        status = R.string.error_audio;
+        publish();
+    }
+
+    @Override public void onDestroy() {
+        changed = null;
+        unregisterReceiver(noisy);
+        drop();
+        session.release();
+        super.onDestroy();
+    }
+}
