@@ -15,4 +15,8 @@
     <string name="error_focus">ほかのアプリが音声を使用しているため、再生できません。</string>
     <string name="selected_audio">選択した音声</string>
     <string name="seek">再生位置</string>
+    <string name="release_notes">バージョン更新</string>
+    <string name="release_notes_title">バージョン更新 · v%1$s</string>
+    <string name="release_notes_unavailable">インストール済みバージョンのリリースノートは収録されていません。</string>
+    <string name="release_notes_0_0_1">Android ネイティブ版では、端末のファイル選択画面から音声を開き、アカウントなしで聴けます。アプリを開いている間は再生、一時停止、再生位置の変更ができ、元のファイルは変更されません。オンライン音源、ライブラリエディター、バックグラウンド再生には対応していません。</string>
 </resources>

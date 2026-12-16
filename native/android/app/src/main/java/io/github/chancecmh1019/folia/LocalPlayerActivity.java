@@ -1,8 +1,10 @@
 package io.github.chancecmh1019.folia;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.media.AudioAttributes;
@@ -107,10 +109,34 @@ public final class LocalPlayerActivity extends Activity {
         transport.setEnabled(false);
         transport.setOnClickListener(v -> togglePlayback());
         layout.addView(transport);
+        Button releaseNotes = new Button(this);
+        releaseNotes.setText(R.string.release_notes);
+        releaseNotes.setOnClickListener(v -> showReleaseNotes());
+        layout.addView(releaseNotes);
         if (saved != null) {
             Uri savedTrack = saved.getParcelable("track");
             if (savedTrack != null) open(savedTrack, saved.getInt("position"));
         }
+    }
+
+    private void showReleaseNotes() {
+        String installedVersion = null;
+        try {
+            installedVersion = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException ignored) {
+            // Do not substitute release notes when Android cannot resolve the installed version.
+        }
+        String title = installedVersion == null || installedVersion.isEmpty()
+            ? getString(R.string.release_notes)
+            : getString(R.string.release_notes_title, installedVersion);
+        int message = "0.0.1".equals(installedVersion)
+            ? R.string.release_notes_0_0_1
+            : R.string.release_notes_unavailable;
+        new AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .show();
     }
 
     private TextView line(int size) {
