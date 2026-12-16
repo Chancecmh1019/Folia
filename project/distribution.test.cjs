@@ -202,3 +202,22 @@ test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build'
     { packager: { ...packager, info: { options: { publish: 'always' } } } },
   ]) assert(!allowed(override));
 });
+
+test('genuine Windows baseline uses the same exact branch as candidate packaging', () => {
+  const { windowsCurrentCandidateRef } = require('../build/desktopIdentityGate.cjs');
+  const { requireGenuineBaselineRef } = require('./windows-fixtures/upstream-baseline.cjs');
+  const workflow = require('node:fs').readFileSync(
+    require('node:path').join(__dirname, '../.github/workflows/windows-coexistence.yml'), 'utf8');
+  assert(workflow.includes(`github.ref == '${windowsCurrentCandidateRef}'`));
+  const env = {
+    GITHUB_REF: windowsCurrentCandidateRef,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@' + windowsCurrentCandidateRef,
+    GITHUB_EVENT_NAME: 'push',
+  };
+  assert.doesNotThrow(() => requireGenuineBaselineRef(env));
+  for (const patch of [
+    { GITHUB_REF: 'refs/heads/engineering/windows-upstream-coexistence' },
+    { GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF.replace('Chancecmh1019/Folia', 'another/Folia') },
+    { GITHUB_EVENT_NAME: 'pull_request' },
+  ]) assert.throws(() => requireGenuineBaselineRef({ ...env, ...patch }));
+});

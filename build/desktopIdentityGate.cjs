@@ -41,10 +41,11 @@ function assertIndependentDesktopIdentity(manifest) {
 // Public/native release packaging remains closed. This narrowly scoped qualification
 // builds the actual x64 app only as a disposable CI input and only with publishing disabled.
 const { posix, win32 } = require('node:path');
+const windowsCurrentCandidateRef = 'refs/heads/engineering/windows-current-candidate';
 const qualificationRefs = new Set([
   'refs/heads/engineering/windows-coexistence',
   'refs/heads/engineering/integration-playback',
-  'refs/heads/engineering/windows-current-candidate',
+  windowsCurrentCandidateRef,
 ]);
 const qualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@';
 const qualificationDirectoryName = 'folia-player-qualification';
@@ -111,4 +112,4 @@ function assertIndependentDesktopPackagingReady(manifest, context, env = process
   }
 }
 
-module.exports = { assertIndependentDesktopIdentity, assertIndependentDesktopPackagingReady, isIsolatedWindowsQualification, isIsolatedLinuxQualification, qualificationDirectoryName, linuxQualificationDirectoryName, isIsolatedMacQualification, macQualificationDirectoryName };
+module.exports = { windowsCurrentCandidateRef, assertIndependentDesktopIdentity, assertIndependentDesktopPackagingReady, isIsolatedWindowsQualification, isIsolatedLinuxQualification, qualificationDirectoryName, linuxQualificationDirectoryName, isIsolatedMacQualification, macQualificationDirectoryName };

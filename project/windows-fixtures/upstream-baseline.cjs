@@ -6,6 +6,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { guardHostedWindows, expectedProfile } = require('./run.cjs');
+const { windowsCurrentCandidateRef } = require('../../build/desktopIdentityGate.cjs');
 
 // Pin a single official upstream asset. Do not use "latest", fetch setup scripts,
 // or run any command from release notes. This runs only on an isolated CI runner.
@@ -16,12 +17,15 @@ const upstreamPin = Object.freeze({
   sha256: '7246d370add35219510ac1dd9dc79e9e532d486f9e8cee0762c6cb0e321b5d22',
 });
 
+function requireGenuineBaselineRef(env) {
+  assert.equal(env.GITHUB_REF, windowsCurrentCandidateRef);
+  assert.equal(env.GITHUB_WORKFLOW_REF, 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@' + windowsCurrentCandidateRef);
+  assert.equal(env.GITHUB_EVENT_NAME, 'push');
+}
+
 async function getGenuineBaseline(root, identity) {
   guardHostedWindows();
-  const ref = 'refs/heads/engineering/windows-upstream-coexistence';
-  assert.equal(process.env.GITHUB_REF, ref);
-  assert.equal(process.env.GITHUB_WORKFLOW_REF, 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@' + ref);
-  assert.equal(process.env.GITHUB_EVENT_NAME, 'push');
+  requireGenuineBaselineRef(process.env);
   const installer = path.join(root, 'Folia-upstream-' + upstreamPin.version + '.exe');
   execFileSync(path.join(process.env.SystemRoot, 'System32', 'curl.exe'), [
     '--fail', '--silent', '--show-error', '--location', '--proto', '=https', '--proto-redir', '=https',
@@ -70,4 +74,4 @@ async function getGenuineBaseline(root, identity) {
   };
 }
 
-module.exports = { getGenuineBaseline, upstreamPin };
+module.exports = { getGenuineBaseline, requireGenuineBaselineRef, upstreamPin };
