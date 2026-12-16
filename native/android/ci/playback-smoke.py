@@ -77,6 +77,53 @@ def tap(node, fraction=0.5):
     adb("shell", "input", "tap", str(int(x1 + (x2 - x1) * fraction)), str((y1 + y2) // 2))
 
 
+def wait_picker_state(predicate, attempts=8):
+    nodes = []
+    for _ in range(attempts):
+        nodes = screen()
+        if predicate(nodes):
+            return nodes
+        time.sleep(0.4)
+    raise AssertionError(f"DocumentsUI did not reach the expected view: {describe(nodes)}")
+
+
+def open_picker_root(label):
+    nodes = await_picker()
+    # Fresh emulators may start with the drawer open. Toggling Show roots
+    # in that state closes it and a subsequent click can hit the wrong pane.
+    if find(nodes, "Open from") is None:
+        opener = find(nodes, "Show roots")
+        if opener is None:
+            raise AssertionError(f"DocumentsUI has no root control: {describe(nodes)}")
+        tap(opener)
+        wait_picker_state(lambda tree: find(tree, "Open from") is not None)
+    tap(await_node(label))
+    return wait_picker_state(lambda tree: find(tree, "Open from") is None
+                             and find(tree, label) is not None)
+
+
+def choose_fixture():
+    nodes = await_picker()
+    fixture = find(nodes, FIXTURE)
+    if fixture is not None:
+        return fixture
+    nodes = open_picker_root("Downloads")
+    if find(nodes, FIXTURE) is not None:
+        return find(nodes, FIXTURE)
+    # Downloads can be an indexed collection, not a direct view of /sdcard.
+    # Read the same file through the stock device-storage root if indexing
+    # has not yet included the WAV pushed over ADB.
+    try:
+        return await_node(FIXTURE)
+    except AssertionError:
+        model = adb("shell", "getprop", "ro.product.model")
+        if not model:
+            raise AssertionError("No stock device-storage root label")
+        open_picker_root(model)
+        tap(await_node("Download"))
+        return await_node(FIXTURE)
+
+
 def position():
     for n in screen():
         hit = CLOCK.fullmatch(n.get("text", ""))
@@ -137,22 +184,7 @@ def main():
     tap(await_node("OK", PACKAGE))
     print(f"Installed version notes verified for {version}")
     tap(await_node(LABEL, PACKAGE))
-    picker = await_picker()
-    fixture = find(picker, FIXTURE)
-    if fixture is None:
-        roots = find(picker, "Show roots")
-        if roots is not None:
-            tap(roots)
-            tap(await_node("Downloads"))
-        else:
-            downloads = find(picker, "Downloads")
-            if downloads is not None:
-                tap(downloads)
-            else:
-                # Device storage itself may be exposed as an explicit root instead of a Downloads root.
-                raise AssertionError(f"No known Downloads navigation path in DocumentsUI: {describe(picker)}")
-        fixture = await_node(FIXTURE)
-    tap(fixture)
+    tap(choose_fixture())
     await_node("Ready to play", PACKAGE)
     await_node(FIXTURE, PACKAGE)
     start = position()
