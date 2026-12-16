@@ -85,6 +85,22 @@ jobs:
       - name: Check release package and sign only an emulator test copy
         shell: bash
         run: bash native/android/ci/stage-release-test.sh
+      - name: Verify form POST and ranges against a local Navidrome instance
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${RUNNER_ENVIRONMENT}" = github-hosted
+          test "$(uname -m)" = x86_64
+          scratch="$(mktemp -d "$RUNNER_TEMP/folia-navidrome.XXXXXX")"
+          trap 'rm -rf -- "$scratch"' EXIT
+          curl --proto '=https' --proto-redir '=https' --max-time 90 -fLSs \
+            https://github.com/navidrome/navidrome/releases/download/v0.65.0/navidrome_0.65.0_linux_amd64.tar.gz \
+            -o "$scratch/navidrome.tar.gz"
+          printf '%s  %s\n' 27a0509daa301c42a8e2b72acbec5152ac549b53f34f882eb48354c68ee7a3e8 "$scratch/navidrome.tar.gz" | sha256sum --check
+          member="$(tar -tzf "$scratch/navidrome.tar.gz" | grep -Ex '(\./)?navidrome')"
+          tar -xOzf "$scratch/navidrome.tar.gz" "$member" > "$scratch/navidrome"
+          chmod 700 "$scratch/navidrome"
+          python3 native/android/ci/navidrome-compat-probe.py --verified-binary "$scratch/navidrome"
       - name: Install and exercise the release-variant test copy
         shell: bash
         env:

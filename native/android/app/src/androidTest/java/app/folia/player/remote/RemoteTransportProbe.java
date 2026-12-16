@@ -85,10 +85,10 @@ public final class RemoteTransportProbe extends Instrumentation {
                     player.release();
                 }
             }
-            receipt.putString("stream", "PASS TLS validation, synthetic auth/refusal, redirect blocking, bounded original WAV ranges, native seek/play/pause");
+            receipt.putString("folia_result", "PASS TLS validation, synthetic auth/refusal, redirect blocking, bounded original WAV ranges, native seek/play/pause");
             finish(Activity.RESULT_OK, receipt);
         } catch (Throwable failure) {
-            receipt.putString("stream", "FAIL " + failure.getClass().getSimpleName() + ": " + failure.getMessage());
+            receipt.putString("folia_result", "FAIL " + failure.getClass().getSimpleName() + ": " + failure.getMessage());
             finish(Activity.RESULT_CANCELED, receipt);
         } finally {
             HttpsURLConnection.setDefaultSSLSocketFactory(original);

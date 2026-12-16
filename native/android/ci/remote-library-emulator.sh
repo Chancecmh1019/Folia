@@ -32,9 +32,9 @@ adb reverse "tcp:$port" "tcp:$port" >/dev/null
 adb install native/android/app/build/outputs/apk/debug/app-debug.apk
 adb install native/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 cert="$(openssl x509 -in "$scratch/cert.pem" -outform der | base64 -w0)"
-timeout 150 adb shell am instrument -w -e port "$port" -e ca "$cert" \
+timeout 150 adb shell am instrument -r -w -e port "$port" -e ca "$cert" \
     app.folia.player.dev.test/app.folia.player.remote.RemoteTransportProbe | tee "$scratch/result.log"
-grep -F 'INSTRUMENTATION_RESULT: stream=PASS ' "$scratch/result.log"
+grep -F 'INSTRUMENTATION_RESULT: folia_result=PASS ' "$scratch/result.log"
 grep -F 'INSTRUMENTATION_CODE: -1' "$scratch/result.log"
 test "$(grep -c '^AUTH_REFUSED$' "$scratch/fixture.log")" = 1
 if grep -q 'UNEXPECTED_REDIRECT' "$scratch/fixture.log"; then
