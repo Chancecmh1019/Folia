@@ -430,6 +430,18 @@ private final class RemoteLibraryClient: @unchecked Sendable {
         let seconds: Int
     }
 
+    struct Playlist: Sendable {
+        fileprivate let catalog: UUID
+        let id: String
+        let name: String
+        let songCount: Int
+    }
+
+    struct PlaylistRows: Sendable {
+        let tracks: [Track]
+        let truncated: Bool
+    }
+
     struct Window: Sendable {
         let bytes: Data
         let offset: Int64
@@ -495,11 +507,44 @@ private final class RemoteLibraryClient: @unchecked Sendable {
         let response = try await json(endpoint: "search3",
                                       fields: ["query": query, "songCount": "30", "artistCount": "0", "albumCount": "0"])
         guard let result = response["searchResult3"] as? [String: Any] else { throw Failure.invalidReply }
-        guard let rows = result["song"] as? [[String: Any]] else {
-            if result["song"] == nil || result["song"] is NSNull { return [] }
-            throw Failure.invalidReply
+        return try parseTracks(in: result, key: "song", limit: 30)
+    }
+
+    func playlists() async throws -> [Playlist] {
+        let envelope = try await json(endpoint: "getPlaylists", fields: [:])
+        guard let response = envelope["playlists"] as? [String: Any] else { throw Failure.invalidReply }
+        let rows = try Self.optionalRows(in: response, key: "playlist")
+        let choices = rows.prefix(50).compactMap { row -> Playlist? in
+            let id = Self.text(row["id"]), name = Self.text(row["name"])
+            guard !id.isEmpty, !name.isEmpty else { return nil }
+            return Playlist(catalog: catalog, id: id, name: name, songCount: max(0, row["songCount"] as? Int ?? 0))
         }
-        let tracks = rows.prefix(30).compactMap { item -> Track? in
+        guard rows.isEmpty || !choices.isEmpty else { throw Failure.invalidReply }
+        return choices
+    }
+
+    func playlistTracks(for selected: Playlist) async throws -> PlaylistRows {
+        guard selected.catalog == catalog else { throw Failure.configuration }
+        let envelope = try await json(endpoint: "getPlaylist", fields: ["id": selected.id])
+        guard let response = envelope["playlist"] as? [String: Any],
+              Self.text(response["id"]) == selected.id else { throw Failure.invalidReply }
+        let rows = try Self.optionalRows(in: response, key: "entry")
+        return PlaylistRows(tracks: try parseTracks(rows, limit: 100), truncated: rows.count > 100)
+    }
+
+    private static func optionalRows(in result: [String: Any], key: String) throws -> [[String: Any]] {
+        let value = result[key]
+        if value == nil || value is NSNull { return [] }
+        guard let rows = value as? [[String: Any]] else { throw Failure.invalidReply }
+        return rows
+    }
+
+    private func parseTracks(in result: [String: Any], key: String, limit: Int) throws -> [Track] {
+        try parseTracks(Self.optionalRows(in: result, key: key), limit: limit)
+    }
+
+    private func parseTracks(_ rows: [[String: Any]], limit: Int) throws -> [Track] {
+        let tracks = rows.prefix(limit).compactMap { item -> Track? in
             guard item["isDir"] as? Bool != true, item["isVideo"] as? Bool != true else { return nil }
             let id = Self.text(item["id"])
             let title = Self.text(item["title"])
@@ -940,6 +985,9 @@ private struct RemoteLibrarySheet: View {
     @State private var query = ""
     @State private var client: RemoteLibraryClient?
     @State private var catalog = [RemoteLibraryClient.Track]()
+    @State private var playlists = [RemoteLibraryClient.Playlist]()
+    @State private var activePlaylist: String?
+    @State private var playlistLimited = false
     @State private var notice: LocalizedStringKey?
     @State private var operation: Task<Void, Never>?
 
@@ -963,10 +1011,23 @@ private struct RemoteLibrarySheet: View {
                         .onSubmit(search)
                     Button("Search the library", action: search)
                         .accessibilityIdentifier("remote-search")
+                    Button("Browse library playlists", action: loadPlaylists)
+                        .accessibilityIdentifier("remote-playlists")
                 }.disabled(operation != nil)
                 if let notice { Text(notice).foregroundStyle(.secondary).accessibilityIdentifier("remote-notice") }
+                if let client, !playlists.isEmpty {
+                    Section("Library playlists (up to 50)") {
+                        ForEach(playlists.indices, id: \.self) { index in
+                            let playlist = playlists[index]
+                            Button { choosePlaylist(client, playlist) } label: { Text(verbatim: playlist.name) }
+                                .accessibilityIdentifier("remote-playlist-\(index)")
+                        }
+                    }.disabled(operation != nil)
+                }
                 if let client, !catalog.isEmpty {
-                    Section("Library search results") {
+                    Section {
+                        if playlistLimited { Text("Showing tracks from the first 100 playlist entries.") }
+
                         ForEach(catalog.indices, id: \.self) { index in
                             let track = catalog[index]
                             Button {
@@ -979,6 +1040,9 @@ private struct RemoteLibrarySheet: View {
                                 }
                             }.accessibilityIdentifier("remote-result-\(index)")
                         }
+                    } header: {
+                        if let activePlaylist { Text(verbatim: activePlaylist) }
+                        else { Text("Library search results") }
                     }.disabled(operation != nil)
                 }
                 if operation != nil { ProgressView("Loading library audio…") }
@@ -991,6 +1055,9 @@ private struct RemoteLibrarySheet: View {
         .onChange(of: address) { _, _ in
             client = nil
             catalog = []
+            playlists = []
+            activePlaylist = nil
+            playlistLimited = false
             notice = nil
         }
         .onDisappear {
@@ -1008,6 +1075,9 @@ private struct RemoteLibrarySheet: View {
         key = ""
         notice = nil
         catalog = []
+        playlists = []
+        activePlaylist = nil
+        playlistLimited = false
         operation = Task { @MainActor in
             defer { operation = nil }
             do {
@@ -1027,6 +1097,67 @@ private struct RemoteLibrarySheet: View {
                 return
             } catch {
                 client = nil
+                notice = remoteMessage(error)
+            }
+        }
+    }
+
+    private func loadPlaylists() {
+        guard operation == nil else { return }
+        let inputAddress = address
+        let inputKey = key
+        let reusable = client
+        key = ""
+        notice = nil
+        catalog = []
+        playlists = []
+        activePlaylist = nil
+        playlistLimited = false
+        operation = Task { @MainActor in
+            defer { operation = nil }
+            do {
+                let session: RemoteLibraryClient
+                if inputKey.isEmpty, let reusable { session = reusable }
+                else {
+                    guard !inputAddress.isEmpty, !inputKey.isEmpty else {
+                        notice = "Enter an HTTPS server and a valid API key."
+                        return
+                    }
+                    session = try RemoteLibraryClient(address: inputAddress, apiKey: inputKey)
+                    try await session.confirmSupport()
+                }
+                let found = try await session.playlists()
+                try Task.checkCancellation()
+                if found.isEmpty { notice = "This library has no available playlists." }
+                client = session
+                playlists = found
+            } catch is CancellationError {
+                return
+            } catch {
+                client = nil
+                notice = remoteMessage(error)
+            }
+        }
+    }
+
+    private func choosePlaylist(_ client: RemoteLibraryClient, _ playlist: RemoteLibraryClient.Playlist) {
+        guard operation == nil else { return }
+        notice = nil
+        catalog = []
+        activePlaylist = nil
+        playlistLimited = false
+        operation = Task { @MainActor in
+            defer { operation = nil }
+            do {
+                let result = try await client.playlistTracks(for: playlist)
+                try Task.checkCancellation()
+                if result.tracks.isEmpty { notice = "This playlist has no playable songs." }
+                activePlaylist = playlist.name
+                playlistLimited = result.truncated
+                catalog = result.tracks
+            } catch is CancellationError {
+                return
+            } catch {
                 notice = remoteMessage(error)
             }
         }
@@ -1079,8 +1210,7 @@ private struct LocalPlayerView: View {
     private enum ImportPurpose: Equatable { case audio, lyrics, queue, savedPlaylist }
     @State private var playlistBusy = false
     @State private var playlistNotice: LocalizedStringKey?
-    @State private var replacePlaylistPrompt = false
-    @State private var launchPlaylistPickerOnDismiss = false
+    @State private var pendingPlaylistFiles: [URL] = []
     @State private var clearPlaylistPrompt = false
     @State private var selectionEpoch = UUID()
     @State private var purpose = ImportPurpose.audio
@@ -1169,9 +1299,29 @@ private struct LocalPlayerView: View {
                 Section("Saved local playlist") {
                     Button("Open saved playlist", action: openSavedPlaylist)
                         .accessibilityIdentifier("open-saved-playlist")
-                    Button("Choose files to save") { replacePlaylistPrompt = true }
-                        .accessibilityIdentifier("replace-saved-playlist")
-                    Button("Clear saved playlist", role: .destructive) { clearPlaylistPrompt = true }
+                    Button("Choose files to save") {
+                        pendingPlaylistFiles.removeAll()
+                        presentPicker(.savedPlaylist)
+                    }
+                    .accessibilityIdentifier("replace-saved-playlist")
+                    if !pendingPlaylistFiles.isEmpty {
+                        Text("Review the selected files before replacing the saved playlist.")
+                            .accessibilityIdentifier("review-saved-playlist")
+                        Text(verbatim: pendingPlaylistFiles.map(\.lastPathComponent).joined(separator: "\n"))
+                            .foregroundStyle(.secondary)
+                        Button("Save playlist") {
+                            let selected = pendingPlaylistFiles
+                            pendingPlaylistFiles.removeAll()
+                            savePlaylist(selected)
+                        }
+                        .accessibilityIdentifier("confirm-save-playlist")
+                        Button("Cancel", role: .cancel) { pendingPlaylistFiles.removeAll() }
+                            .accessibilityIdentifier("cancel-save-playlist")
+                    }
+                    Button("Clear saved playlist", role: .destructive) {
+                        pendingPlaylistFiles.removeAll()
+                        clearPlaylistPrompt = true
+                    }
                         .accessibilityIdentifier("clear-saved-playlist")
                     if let playlistNotice {
                         Text(playlistNotice).foregroundStyle(.secondary)
@@ -1249,31 +1399,6 @@ private struct LocalPlayerView: View {
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { releaseNotes = false } } }
             }
         }
-        .sheet(isPresented: $replacePlaylistPrompt, onDismiss: {
-            // The Files importer owns a modal presentation. Wait for the prompt's
-            // actual dismissal instead of asking UIKit to present both at once.
-            guard launchPlaylistPickerOnDismiss else { return }
-            launchPlaylistPickerOnDismiss = false
-            guard scenePhase == .active, !playlistBusy else { return }
-            presentPicker(.savedPlaylist)
-        }) {
-            NavigationStack {
-                Form {
-                    Text("Choose up to 32 audio files. Folia stores references on this device and does not modify the originals.")
-                    Button("Choose audio files") {
-                        launchPlaylistPickerOnDismiss = true
-                        replacePlaylistPrompt = false
-                    }
-                }
-                .navigationTitle("Choose files to save")
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { replacePlaylistPrompt = false }
-                            .accessibilityIdentifier("cancel-playlist-import")
-                    }
-                }
-            }
-        }
         .confirmationDialog("Clear saved playlist", isPresented: $clearPlaylistPrompt, titleVisibility: .visible) {
             Button("Clear playlist", role: .destructive) { clearSavedPlaylist() }
             Button("Cancel", role: .cancel) {}
@@ -1288,7 +1413,13 @@ private struct LocalPlayerView: View {
                 case .audio: if let url = urls.first { player.open(url) }
                 case .lyrics: if let url = urls.first { Task { await player.loadLyrics(url) } }
                 case .queue: player.openQueue(urls)
-                case .savedPlaylist: savePlaylist(urls)
+                case .savedPlaylist:
+                    if urls.count > SavedLocalPlaylist.limit {
+                        playlistNotice = "Choose up to 32 audio files for the saved playlist."
+                    } else if !urls.isEmpty {
+                        playlistNotice = nil
+                        pendingPlaylistFiles = urls
+                    }
                 }
             case .failure(let error):
                 let failure = error as NSError
@@ -1498,9 +1629,23 @@ private func runInternalRemoteSmoke(port: Int) async {
         let tracks = try await library.search("Native fixture")
         checks["search"] = tracks.count == 1 && tracks.first?.artist == "Folia CI"
         guard let track = tracks.first else { throw RemoteLibraryClient.Failure.invalidReply }
+        let playlists = try await library.playlists()
+        guard playlists.count == 2, playlists.first?.name == "Authorized fixture" else {
+            throw RemoteLibraryClient.Failure.invalidReply
+        }
+        let playlist = try await library.playlistTracks(for: playlists[0])
+        checks["playlistOrder"] = !playlist.truncated && playlist.tracks.map(\.id) == ["catalog-second", track.id, track.id]
+        let emptyPlaylist = try await library.playlistTracks(for: playlists[1])
+        checks["playlistEmpty"] = emptyPlaylist.tracks.isEmpty
+        let unbound = try RemoteLibraryClient(address: address + "/music", apiKey: "fixture-dev-key")
+        do { _ = try await unbound.playlistTracks(for: playlists[0]) }
+        catch RemoteLibraryClient.Failure.configuration { checks["playlistSession"] = true }
+        guard let selected = playlist.tracks.dropFirst().first else { throw RemoteLibraryClient.Failure.invalidReply }
         let denied = try RemoteLibraryClient(address: address + "/music", apiKey: "bad-fixture-key")
         do { _ = try await denied.search("Native fixture") }
         catch RemoteLibraryClient.Failure.authentication { checks["refused"] = true }
+        do { _ = try await denied.playlists() }
+        catch RemoteLibraryClient.Failure.authentication { checks["playlistRefused"] = true }
         let redirected = try RemoteLibraryClient(address: address + "/redirect", apiKey: "fixture-dev-key")
         do { _ = try await redirected.search("Native fixture") }
         catch RemoteLibraryClient.Failure.network { checks["redirectRefused"] = true }
@@ -1539,7 +1684,7 @@ private func runInternalRemoteSmoke(port: Int) async {
         }
         let reopened = try await sample.bytes(at: 230000, before: 230064)
         checks["rangeRecovery"] = reopened.count == 64
-        try await player.openRemote(library, track: track)
+        try await player.openRemote(library, track: selected)
         checks["nativeRemoteReady"] = player.filename == "Native fixture" &&
             player.duration >= 17.5 && player.duration <= 18.5 && !player.playing
         player.play()

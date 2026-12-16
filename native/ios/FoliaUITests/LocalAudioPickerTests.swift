@@ -58,14 +58,6 @@ final class LocalAudioPickerTests: XCTestCase {
         let save = app.buttons["replace-saved-playlist"]
         makeVisible(save, in: app)
         save.tap()
-        let confirm = app.buttons["Choose audio files"].firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 8))
-        app.buttons["cancel-playlist-import"].tap()
-        makeVisible(save, in: app)
-        XCTAssertFalse(app.cells["FoliaSmoke, wav"].exists, "Cancelling must not open Files")
-        save.tap()
-        XCTAssertTrue(confirm.waitForExistence(timeout: 8))
-        confirm.tap()
         let file = app.cells["FoliaSmoke, wav"].firstMatch
         if !file.waitForExistence(timeout: 3) {
             let browse = app.buttons["Browse"].firstMatch
@@ -81,12 +73,18 @@ final class LocalAudioPickerTests: XCTestCase {
         }
         XCTAssertTrue(file.waitForExistence(timeout: 8))
         file.tap()
-        let notice = app.staticTexts["saved-playlist-notice"]
-        if !notice.waitForExistence(timeout: 2) {
+        let review = app.staticTexts["review-saved-playlist"]
+        if !review.waitForExistence(timeout: 2) {
             let openFiles = app.buttons["Open"].firstMatch
             XCTAssertTrue(openFiles.waitForExistence(timeout: 8), "Files did not expose a selection confirmation")
             openFiles.tap()
         }
+        makeVisible(review, in: app)
+        let notice = app.staticTexts["saved-playlist-notice"]
+        XCTAssertFalse(notice.exists, "Picking alone must not save or replace the playlist")
+        let confirm = app.buttons["confirm-save-playlist"]
+        makeVisible(confirm, in: app)
+        confirm.tap()
         makeVisible(notice, in: app)
         XCTAssertEqual(notice.label, "Local playlist saved on this device.")
         app.terminate()

@@ -60,4 +60,10 @@
     <string name="remote_library_rate">曲庫收到過多請求。請稍後再試。</string>
     <string name="remote_library_response">曲庫傳回了不支援的目錄或音訊格式。</string>
     <string name="browse_lyrics">瀏覽同步歌詞</string>
+    <string name="remote_library_playlists">瀏覽播放清單</string>
+    <string name="remote_library_playlist_connection">請輸入 HTTPS 伺服器位址與有效的 API 金鑰。</string>
+    <string name="remote_library_no_playlists">這個曲庫沒有可用的播放清單。</string>
+    <string name="remote_library_empty_playlist">這份播放清單沒有可播放的歌曲。</string>
+    <string name="remote_library_playlist_limit">%1$s · 顯示前 100 筆項目中的歌曲</string>
+    <string name="remote_library_playlist_list_title">曲庫播放清單（最多 50 份）</string>
 </resources>

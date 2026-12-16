@@ -182,8 +182,8 @@ jobs:
             cp "$container/tmp/folia-remote-trace.json" "$dir/remote-trace.json"
             jq -r '.[]' "$dir/remote-trace.json"
           fi
-          jq -e 'keys == ["audioRanges","capabilities","localCreditsCleared","localHandoff","nativeRemotePause","nativeRemotePlay","nativeRemoteReady","nativeRemoteSeek","nowPlayingCredits","rangeCancellation","rangeRecovery","redirectRefused","refused","search"] and all(.[]; . == true)' "$dir/remote-smoke.json"
-          test "$(grep -c '^AUTH_REFUSED$' "$fixture_root/remote.log")" = 1
+          jq -e 'keys == ["audioRanges","capabilities","localCreditsCleared","localHandoff","nativeRemotePause","nativeRemotePlay","nativeRemoteReady","nativeRemoteSeek","nowPlayingCredits","playlistEmpty","playlistOrder","playlistRefused","playlistSession","rangeCancellation","rangeRecovery","redirectRefused","refused","search"] and all(.[]; . == true)' "$dir/remote-smoke.json"
+          test "$(grep -c '^AUTH_REFUSED$' "$fixture_root/remote.log")" = 2
           test "$(grep -c '^SLOW_RANGE_START$' "$fixture_root/remote.log")" = 2
           if grep -q 'UNEXPECTED_REDIRECT' "$fixture_root/remote.log"; then
             echo "The iOS client followed a redirect" >&2

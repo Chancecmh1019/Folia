@@ -60,4 +60,10 @@
     <string name="remote_library_rate">リクエストが多すぎます。時間をおいてからもう一度お試しください。</string>
     <string name="remote_library_response">ライブラリから未対応のカタログまたは音声の応答が返されました。</string>
     <string name="browse_lyrics">同期歌詞を表示</string>
+    <string name="remote_library_playlists">プレイリストを参照</string>
+    <string name="remote_library_playlist_connection">HTTPS サーバーのアドレスと有効な API キーを入力してください。</string>
+    <string name="remote_library_no_playlists">このライブラリには利用可能なプレイリストがありません。</string>
+    <string name="remote_library_empty_playlist">このプレイリストには再生できる曲がありません。</string>
+    <string name="remote_library_playlist_limit">%1$s · 最初の100項目に含まれる曲</string>
+    <string name="remote_library_playlist_list_title">ライブラリのプレイリスト（最大50件）</string>
 </resources>
