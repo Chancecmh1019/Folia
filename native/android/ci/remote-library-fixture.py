@@ -6,6 +6,7 @@ import math
 import re
 import ssl
 import struct
+import threading
 import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
@@ -26,6 +27,8 @@ def audio():
 
 
 AUDIO = audio()
+SLOW_STARTED = threading.Event()
+SLOW_RELEASED = threading.Event()
 
 
 class Fixture(BaseHTTPRequestHandler):
@@ -43,7 +46,11 @@ class Fixture(BaseHTTPRequestHandler):
         for key, value in (headers or {}).items():
             self.send_header(key, value)
         self.end_headers()
-        self.wfile.write(payload)
+        try:
+            self.wfile.write(payload)
+        except (BrokenPipeError, ConnectionResetError, ssl.SSLEOFError):
+            # A client may cancel a slow test range before its response arrives.
+            return
 
     def okay(self, **fields):
         self.reply(200, json.dumps({"subsonic-response": dict(status="ok", **fields)}).encode(),
@@ -60,6 +67,13 @@ class Fixture(BaseHTTPRequestHandler):
         route = urlsplit(self.path)
         if route.path == "/ready":
             self.ready()
+            return
+        if route.path == "/slow-started":
+            self.reply(200, b"started" if SLOW_STARTED.is_set() else b"pending", "text/plain")
+            return
+        if route.path == "/slow-release":
+            SLOW_RELEASED.set()
+            self.reply(200, b"released", "text/plain")
             return
         if route.path == "/sink":
             print("UNEXPECTED_REDIRECT", flush=True)
@@ -134,6 +148,10 @@ class Fixture(BaseHTTPRequestHandler):
         if validator is not None and validator != tag:
             self.reply(412, b"", "text/plain")
             return
+        if route.path.startswith("/slow-range/") and low > 0:
+            print("SLOW_RANGE_START", flush=True)
+            SLOW_STARTED.set()
+            SLOW_RELEASED.wait(timeout=12)
         print(f"RANGE_OK {low}-{high}", flush=True)
         self.reply(206, AUDIO[low:high + 1], "audio/wav",
                    {"Content-Range": f"bytes {low}-{high}/{len(AUDIO)}", "ETag": tag})

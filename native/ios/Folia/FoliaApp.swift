@@ -568,6 +568,8 @@ private final class RemoteLibraryClient: @unchecked Sendable {
             throw known
         } catch is CancellationError {
             throw CancellationError()
+        } catch let cancelled as URLError where cancelled.code == .cancelled {
+            throw CancellationError()
         } catch {
             throw Failure.network // Never forward sensitive provider text or errors.
         }
@@ -587,6 +589,8 @@ private final class RemoteLibraryClient: @unchecked Sendable {
         } catch let known as Failure {
             throw known
         } catch is CancellationError {
+            throw CancellationError()
+        } catch let cancelled as URLError where cancelled.code == .cancelled {
             throw CancellationError()
         } catch {
             throw Failure.network
@@ -1349,6 +1353,37 @@ private func runInternalRemoteSmoke(port: Int) async {
         let seekWindow = try await library.window(for: track, offset: 230000, expecting: start)
         checks["audioRanges"] = start.total == 288044 && seekWindow.offset == 230000 &&
             start.bytes.prefix(4) == Data([82, 73, 70, 70]) && seekWindow.bytes.count == 58044
+        // AVFoundation cancels speculative loads as the playback head changes.
+        // A cancelled range must not invalidate otherwise reusable source bytes.
+        let slow = try RemoteLibraryClient(address: address + "/slow-range", apiKey: "fixture-dev-key")
+        let slowRows = try await slow.search("Native fixture")
+        guard let slowTrack = slowRows.first else { throw RemoteLibraryClient.Failure.invalidReply }
+        let slowFirst = try await slow.window(for: slowTrack, offset: 0, expecting: nil)
+        let sample = RemoteWindowCache(client: slow, track: slowTrack, initial: slowFirst)
+        let cancelledRead = Task { try await sample.bytes(at: 230000, before: 230064) }
+        guard let started = URL(string: address + "/slow-started"),
+              let release = URL(string: address + "/slow-release") else {
+            cancelledRead.cancel()
+            throw RemoteLibraryClient.Failure.configuration
+        }
+        var startedInFixture = false
+        for _ in 0..<25 {
+            let (probe, _) = try await URLSession.shared.data(from: started)
+            if probe == Data("started".utf8) {
+                startedInFixture = true
+                break
+            }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        cancelledRead.cancel()
+        do { _ = try await cancelledRead.value }
+        catch is CancellationError { checks["rangeCancellation"] = true }
+        let (released, _) = try await URLSession.shared.data(from: release)
+        guard startedInFixture, released == Data("released".utf8) else {
+            throw RemoteLibraryClient.Failure.invalidReply
+        }
+        let reopened = try await sample.bytes(at: 230000, before: 230064)
+        checks["rangeRecovery"] = reopened.count == 64
         try await player.openRemote(library, track: track)
         checks["nativeRemoteReady"] = player.filename == "Native fixture" &&
             player.duration >= 17.5 && player.duration <= 18.5 && !player.playing
