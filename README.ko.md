@@ -40,7 +40,7 @@ Folia는 동기화된 가사, 전체 화면 시각 효과 및 음악 재생을 �
 | Android | 네이티브 버전은 개발 및 검증 단계입니다 |
 | iOS | 로컬 재생 검증부터 네이티브 개발을 재개했으며, 공개 설치 파일은 없습니다 |
 
-앞으로 안정 버전과 시험 버전 모두 **Web, Windows, macOS, Linux, Android**를 동일한 버전과 소스 커밋에서 검증하고 함께 배포합니다. 자세한 내용은 [릴리스 정책](docs/release-policy.ko.md)을 확인하세요.
+앞으로 안정 버전과 시험 버전 모두 **Web, Windows, macOS, Linux, Android, iOS**를 동일한 버전과 소스 커밋에서 검증하고 함께 배포합니다. 자세한 내용은 [릴리스 정책](docs/release-policy.ko.md)을 확인하세요.
 
 ## 주요 기능
 

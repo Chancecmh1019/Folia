@@ -20,10 +20,8 @@ concurrency:
 
 jobs:
   archive-iphoneos:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 15
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -37,6 +35,11 @@ jobs:
           core="${version%%-*}"
           [[ "$core" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$GITHUB_RUN_NUMBER" =~ ^[1-9][0-9]*$ ]]
+
+          xcode="$(xcodebuild -version | sed -n 's/^Xcode //p')"
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+          [[ "$xcode" =~ ^[0-9]+(\.[0-9]+)+$ && "$sdk" =~ ^[0-9]+(\.[0-9]+)+$ ]]
+          (( ${xcode%%.*} >= 26 && ${sdk%%.*} >= 26 ))
 
           arc="$RUNNER_TEMP/Folia.xcarchive"
           xcodebuild -project native/ios/Folia.xcodeproj -scheme FoliaDeviceArchive \
@@ -58,6 +61,7 @@ jobs:
 
           out="$RUNNER_TEMP/folia-ios-device-evidence"
           mkdir "$out"
+          printf 'Xcode %s\niPhoneOS SDK %s\n' "$xcode" "$sdk" > "$out/APPLE_TOOLCHAIN"
           xcrun vtool -show-build "$app/Folia" > "$out/MACHO-BUILD.txt"
           grep -Eq '^[[:space:]]*platform[[:space:]]+IOS[[:space:]]*$' "$out/MACHO-BUILD.txt"
           ditto -c -k --keepParent "$arc" "$out/Folia-iPhoneOS-unsigned.xcarchive.zip"
