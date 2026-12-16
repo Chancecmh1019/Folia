@@ -48,7 +48,7 @@ function registryValue(data, field) {
 }
 
 function installLocation(identity) {
-  return path.join(process.env.LOCALAPPDATA, 'Programs', identity.productName);
+  return path.join(process.env.LOCALAPPDATA, 'Programs', identity.executableName ?? identity.productName);
 }
 
 function expectedProfile(identity) {
@@ -75,8 +75,9 @@ function validateInstalled(identity, version = fixtureVersion) {
       && fs.lstatSync(match[1]).isFile(), 'Uninstaller is not a regular file in the known fixture directory');
     uninstall = match[1];
   }
-  const program = path.join(root, identity.productName + '.exe');
-  const shortcut = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', (identity.shortcutName ?? identity.productName) + '.lnk');
+  const program = path.join(root, (identity.executableName ?? identity.productName) + '.exe');
+  const shortcut = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs',
+    ...(identity.menuCategory ? [identity.menuCategory] : []), (identity.shortcutName ?? identity.productName) + '.lnk');
   assert(fs.existsSync(program) && fs.existsSync(shortcut), 'Missing fixture executable or Start menu shortcut');
   return { program, shortcut, uninstall };
 }

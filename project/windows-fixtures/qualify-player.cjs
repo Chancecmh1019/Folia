@@ -36,10 +36,13 @@ function printStartupErrorSummary(program, profile) {
 async function qualifyPlayer() {
   guardHostedWindows();
   assert.equal(process.env.FOLIA_WINDOWS_QUALIFICATION, '1');
-  const onlineSmoke = ['refs/heads/engineering/windows-upstream-parity',
+  const expandedSmoke = process.env.GITHUB_REF === 'refs/heads/engineering/windows-folia-branding';
+  const onlineSmoke = expandedSmoke || ['refs/heads/engineering/windows-upstream-parity',
     'refs/heads/engineering/store-traditional-and-identity'].includes(process.env.GITHUB_REF);
-  assert.equal(process.env.FOLIA_WINDOWS_SOURCE_PROFILE ?? 'local-only', onlineSmoke ? 'online-smoke' : 'local-only');
-  assert.equal(process.env.FOLIA_BUNDLED_SOURCES, onlineSmoke ? 'qq,kugou,ytm' : '');
+  const sources = expandedSmoke ? 'qq,kugou,ytm,bodian,fnmusic,lxmusic' : onlineSmoke ? 'qq,kugou,ytm' : '';
+  assert.equal(process.env.FOLIA_WINDOWS_SOURCE_PROFILE ?? 'local-only',
+    expandedSmoke ? 'expanded-smoke' : onlineSmoke ? 'online-smoke' : 'local-only');
+  assert.equal(process.env.FOLIA_BUNDLED_SOURCES, sources);
   assert.equal(process.env.FOLIA_LYRIC_FALLBACK_PLATFORMS, onlineSmoke ? 'qq,kugou,netease' : '');
   const [baseline, independent] = getFixtureIdentities();
 
@@ -82,7 +85,8 @@ async function qualifyPlayer() {
     const archive = path.join(path.dirname(installed.program), 'resources', 'app.asar');
     const packaged = JSON.parse(extractFile(archive, 'package.json').toString('utf8'));
     assert.equal(createDesktopIdentity(packaged).appId, independent.appId);
-    const builtins = onlineSmoke ? ['kugou', 'qq', 'ytm'] : [];
+    assert.equal(packaged.productName, 'Folia');
+    const builtins = sources.split(',').filter(Boolean).sort();
     assert.deepEqual(packaged.foliaBundledSources.slice().sort(), builtins);
     assert.deepEqual(packaged.foliaLyricFallbackPlatforms.slice().sort(),
       onlineSmoke ? ['kugou', 'netease', 'qq'] : []);
@@ -91,7 +95,7 @@ async function qualifyPlayer() {
       for (const id of builtins) {
         assert(fs.existsSync(path.join(builtinsPath, id, 'build.json')), 'Missing installed built-in module: ' + id);
       }
-      console.log('PASS installed provider resources and lyric fallback allowlist match the online-smoke profile; no live service tested');
+      console.log('PASS installed provider resources and lyric fallback allowlist match the selected offline fixture profile; no live service tested');
     }
     const runtime = createDistributionConfig(packaged);
     assert.deepEqual(runtime.repository, { owner: 'Chancecmh1019', repo: 'Folia' });

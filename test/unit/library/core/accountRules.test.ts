@@ -257,7 +257,7 @@ describe('where a login diagnostics report goes', () => {
         result: {} as never,
         verdict: { kind, detail: null, proxy: null } as never,
     });
-    const official = { build: 'official' as const, web: false };
+    const official = { web: false };
     // 一开始就失败（start 这一步）与之后的失败。
     const atStart = failureAt('start');
     const later = failureAt('check');
@@ -268,17 +268,17 @@ describe('where a login diagnostics report goes', () => {
     });
 
     it('treats a web build that cannot start or reach its API as a deployment problem', () => {
-        expect(resolveLoginReportRoute({ build: 'unofficial' as const, web: true }, { failure: atStart, selfCheck: null })).toBe('web-deployment');
-        expect(resolveLoginReportRoute({ build: 'self-hosted' as const, web: true }, { failure: later, selfCheck: doneWith('remote-unreachable') })).toBe('web-deployment');
-        expect(resolveLoginReportRoute({ build: 'self-hosted' as const, web: true }, { failure: later, selfCheck: doneWith('network-ok') })).toBe('github');
+        expect(resolveLoginReportRoute({ web: true }, { failure: atStart, selfCheck: null })).toBe('web-deployment');
+        expect(resolveLoginReportRoute({ web: true }, { failure: later, selfCheck: doneWith('remote-unreachable') })).toBe('web-deployment');
+        expect(resolveLoginReportRoute({ web: true }, { failure: later, selfCheck: doneWith('network-ok') })).toBe('github');
     });
 
     it('sends self-hosted failures that are not deployment problems to GitHub', () => {
-        expect(resolveLoginReportRoute({ build: 'self-hosted', web: false }, { failure: later, selfCheck: null })).toBe('github');
+        expect(resolveLoginReportRoute({ web: false }, { failure: later, selfCheck: null })).toBe('github');
     });
 
-    it('never sends unofficial builds to GitHub', () => {
-        expect(resolveLoginReportRoute({ build: 'unofficial' as const, web: false }, { failure: later, selfCheck: null })).toBe('unofficial-build');
-        expect(resolveLoginReportRoute({ build: 'unofficial' as const, web: true }, { failure: later, selfCheck: doneWith('network-ok') })).toBe('unofficial-build');
+    it('routes desktop and reachable Web reports to the Folia issue tracker', () => {
+        expect(resolveLoginReportRoute({ web: false }, { failure: later, selfCheck: null })).toBe('github');
+        expect(resolveLoginReportRoute({ web: true }, { failure: later, selfCheck: doneWith('network-ok') })).toBe('github');
     });
 });

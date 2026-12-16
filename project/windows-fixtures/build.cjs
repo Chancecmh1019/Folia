@@ -13,7 +13,7 @@ function getFixtureIdentities() {
   assertIndependentDesktopIdentity(product);
   return [
     { name: 'folia-major', productName: 'Folia', appId: 'top.izuna.foliamajor', label: 'baseline', independent: false },
-    { name: product.name, productName: product.productName, shortcutName: product.build.nsis.shortcutName, appId: product.build.appId, label: 'independent', independent: true },
+    { name: product.name, productName: product.productName, executableName: product.build.win.executableName, shortcutName: product.build.nsis.shortcutName, menuCategory: product.build.nsis.menuCategory, appId: product.build.appId, label: 'independent', independent: true },
   ];
 }
 
@@ -52,11 +52,13 @@ async function buildFixture(root, identity) {
       electronVersion: require('electron/package.json').version, npmRebuild: false,
       directories: { output: 'output' },
       files: ['main.cjs', 'desktopProfile.cjs', 'package.json'],
-      win: { artifactName: 'coexistence-fixture.exe', signAndEditExecutable: false },
+      win: { artifactName: 'coexistence-fixture.exe', signAndEditExecutable: false,
+        ...(identity.executableName ? { executableName: identity.executableName } : {}) },
       nsis: {
         oneClick: nsis.oneClick ?? false, perMachine: false,
         createDesktopShortcut: false, createStartMenuShortcut: true,
         shortcutName: nsis.shortcutName ?? identity.productName,
+        ...(identity.menuCategory ? { menuCategory: identity.menuCategory } : {}),
         allowToChangeInstallationDirectory: nsis.allowToChangeInstallationDirectory ?? false,
         deleteAppDataOnUninstall: nsis.deleteAppDataOnUninstall ?? false,
         installerLanguages: nsis.installerLanguages ?? ['en_US'],

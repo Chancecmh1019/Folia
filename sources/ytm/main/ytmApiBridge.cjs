@@ -893,12 +893,14 @@ function createYtmApiBridge({
 
   const webSignIn = createYtmWebSignIn({
     browser: browserSignIn, profileDir: signInFolder, browserName, now, log, warn, onLeaving: onSignInWork,
-    // Asked on a session of its own, before anything is stored. An answer that is not marked as
-    // given to a signed-in account means YouTube does not take the cookies.
+    // Confirm a positive signed-in marker before keeping anything. An absent or
+    // contradictory marker is an unverifiable response, not evidence of revocation.
     async accountOf(signIn) {
       const web = await createWebSession(pageLanguage(), signIn);
       const { data } = await web.actions.execute('/account/accounts_list', { client: 'YTMUSIC', parse: false });
-      if (webPages.signedInMarkOf(data) !== '1') throw ytmError('unavailable', 'YouTube Music did not take the sign-in', undefined, SIGN_IN_REASONS.NOT_TAKEN);
+      const marker = webPages.signedInMarkOf(data);
+      if (marker === '0') throw ytmError('unavailable', 'YouTube Music did not take the sign-in', undefined, SIGN_IN_REASONS.NOT_TAKEN);
+      if (marker !== '1') throw ytmError('invalid-response', 'YouTube Music did not confirm the account', undefined, SIGN_IN_REASONS.ACCOUNT_UNVERIFIED);
       const user = webPages.accountFromList(data);
       if (!user) throw ytmError('invalid-response', 'YouTube Music account is missing', undefined, SIGN_IN_REASONS.ACCOUNT_MISSING);
       return user;
