@@ -1,0 +1,62 @@
+name: Android installer UI observation
+on:
+  push:
+    branches: [engineering/android-installer-ui-probe]
+    paths:
+      - '.github/workflows/android-installer-ui-probe.yml'
+      - 'project/android-fixtures/capture-install-source.py'
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: folia-android-installer-ui-probe
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: github.repository == 'Chancecmh1019/Folia'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify the existing internal debug fixture
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/folia-android-probe"
+          mkdir "$d"
+          gh api repos/Chancecmh1019/Folia/actions/artifacts/16957081109/zip >"$d/fixture.zip"
+          printf '%s  %s\n' a95253a837e70fd8f75ee5e1471f6bea2d1b63153dfeb75950c99b28cf61ac61 "$d/fixture.zip" | sha256sum -c
+          (cd "$d"; unzip -q fixture.zip app-debug.apk SOURCE_COMMIT SHA256SUMS.txt; sha256sum -c SHA256SUMS.txt)
+          test "$(cat "$d/SOURCE_COMMIT")" = d55eb8316c74b43ac5715828fe8d4fc17cf2012c
+      - name: Open the stock Settings screen without altering it
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo chown "$(id -u):$(id -g)" /dev/kvm
+          export ANDROID_SERIAL=emulator-5564
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/folia-avd"
+          mkdir "$ANDROID_AVD_HOME"
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-35;google_apis;x86_64'
+          "$tools/sdkmanager" --install emulator platform-tools "$image"
+          printf 'no\n' | "$tools/avdmanager" create avd --name folia-smoke --package "$image" --device pixel_6
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd folia-smoke -port 5564 -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader_indirect >"$RUNNER_TEMP/folia-probe-emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          timeout 180 adb wait-for-device
+          for _ in {1..100}; do
+            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then break; fi
+            kill -0 "$pid"
+            sleep 3
+          done
+          [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          python3 project/android-fixtures/capture-install-source.py "$RUNNER_TEMP/folia-android-probe/app-debug.apk"
