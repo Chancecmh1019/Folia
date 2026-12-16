@@ -34,4 +34,4 @@ App.tsx
   -> CommandPalette / ThemeQuickEditorHost / UserGuideModal
 ```
 
-`App.tsx` 只做组装：新行为放进相邻的 `components/app/*`、hooks、stores、services（规则见根目录 `AGENTS.md`）。
+`App.tsx` 只做组装：新行为放进相邻的 `components/app/*`、hooks、stores、services（规则见根目录 `docs/repository-layout.md`）。

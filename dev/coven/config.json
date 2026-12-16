@@ -107,7 +107,7 @@
     },
     "risk": {
         "r4": [
-            { "prefix": "AGENTS.md", "why": "项目规则" },
+            { "prefix": "docs/repository-layout.md", "why": "项目规则" },
             { "prefix": ".github/workflows/", "why": "CI" },
             { "prefix": "dev/dedicatus/", "why": "检查规则本身" },
             { "prefix": "dev/coven/", "why": "编排本身" },

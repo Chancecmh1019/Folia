@@ -8,7 +8,7 @@
 
 [Vercel のインポート画面](https://vercel.com/new/import)で、上流ではなく **Chancecmh1019/Folia** を選びます。対象ブランチに[この配布版の Vercel 設定](../../vercel.json)があることを確認してください。ルートは `public/` や `dist/` ではなくリポジトリのルートです。Node.js 24 と互換性のある環境を使用します。
 
-プレビュー前に Production Branch を確認してください。接続済みの別ブランチは Preview になります。初回インポートで **Deploy** を選ぶと本番デプロイが作成される場合があります。公開しない場合はビルドやリンク共有の前にアクセス設定を確認してください。[Git 連携](https://vercel.com/docs/git)と [Vite の公式資料](https://vercel.com/docs/frameworks/frontend/vite)を参照してください。
+GitHub へのプッシュやマージでは自動デプロイを行いません。コードは引き続き GitHub Actions で検証します。Web のプレビューやリリースが必要な場合は、接続済みの Vercel プロジェクトでコミットの完全な SHA を指定してデプロイし、環境とアクセス設定を確認してください。同じコミットをアクセス制限のあるプレビューで検証してから本番に昇格させます。初回インポートでは直ちにデプロイされることがあるため、事前にアクセス設定を確認してください。[Git デプロイ設定](https://vercel.com/docs/project-configuration/git-configuration)と[本番への昇格](https://vercel.com/docs/deployments/promoting-a-deployment)を参照してください。
 
 ## サービスとルーティング
 

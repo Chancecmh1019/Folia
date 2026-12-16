@@ -58,12 +58,17 @@ describe('first stable release notes', () => {
             .split('## Downloads and verification')[0]!;
         const expected = [...draft.matchAll(/^- `((?:feat|fix)\([a-z-]+\))`: (.+)$/gm)]
             .map(([, prefix, prose]) => [`${prefix}:`, prose!.split('. ')[0]!.replace(/\.$/, '')]);
-        expect(expected).toHaveLength(17);
+        expect(expected).toHaveLength(20);
+        const expectedEnglish = [...draft.matchAll(/^- `((?:feat|fix)\([a-z-]+\))`: (.+)$/gm)]
+            .map(([, prefix, prose]) => [`${prefix}:`, prose]);
+        const englishChanges = getReleaseNotes('0.0.1', 'en')!.sections
+            .filter(section => section.kind !== 'scope').flatMap(section => section.items);
+        expect(englishChanges.map(({ code, summary, detail }) => [code, `${summary}. ${detail}`])).toEqual(expectedEnglish);
         for (const locale of ['en', 'zh-TW', 'zh-CN', 'ja', 'ko']) {
             const notes = getReleaseNotes('0.0.1', locale)!;
             const changes = notes.sections.filter(section => section.kind !== 'scope').flatMap(section => section.items);
             expect(changes.map(({ code, summary }) => [code, summary])).toEqual(expected);
-            expect(changes).toHaveLength(17);
+            expect(changes).toHaveLength(20);
         }
         expect(getReleaseNotes('0.0.1', 'zh-Hant-TW')?.intro).toContain('首個正式版');
         expect(getReleaseNotes('0.0.1-web.preview.6', 'zh-Hant-TW')).toBeNull();

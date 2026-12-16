@@ -8,7 +8,7 @@ import { missingPackageNotes, setupWorktree } from './setupWorktree.mjs';
 // dev/coven/adapter.mjs
 // Coven 的 Folia 适配层（harness 在 packages/coven/，接口见那里的 README 和 src/adapter.mjs）。
 // 工作从 Dedicatus 来：基线条目（边界、环……）和 ESLint 抑制；验证用 tsc、vitest、Dedicatus；
-// 账本是基线和抑制文件，只减不增；角色提示里的项目规则指向 AGENTS.md 和 skills/。
+// 账本是基线和抑制文件，只减不增；角色提示里的项目规则指向 docs/repository-layout.md 和 skills/。
 
 const BASELINE_FILE = 'dev/dedicatus/baseline.json';
 const SUPPRESSIONS_FILE = 'eslint-suppressions.json';
@@ -293,7 +293,7 @@ const prompts = {
     planner: () => ({
         itemsIntro: 'Dedicatus 基线的 key，或者 `lint:<规则>@<路径前缀>` 形式的 ESLint 抑制',
         reading: [
-            '- `AGENTS.md`：目录、模块边界。',
+            '- `docs/repository-layout.md`：目录、模块边界。',
             '- `skills/file-modularization/SKILL.md`：哪些文件不能挪、怎么挪。',
             '- `skills/development-workflow/SKILL.md`：严重度标准、什么算简单修复。',
             '- `dev/dedicatus/README.md`、`dev/dedicatus/rules.mjs`：每个代码的含义和规则。',
@@ -330,7 +330,7 @@ const prompts = {
         ].join('\n'),
         commitExample: 'refactor(lyrics): 把歌词来源的登录判断交给调用方',
         forbidden: [
-            '- 改 `dev/coven/`、`packages/coven/`、`dev/dedicatus/` 的规则、`AGENTS.md`、`skills/`。',
+            '- 改 `dev/coven/`、`packages/coven/`、`dev/dedicatus/` 的规则、`docs/repository-layout.md`、`skills/`。',
             '- 碰 `.dev-credentials/`。',
             '- 加 `eslint-disable`。',
         ].join('\n'),

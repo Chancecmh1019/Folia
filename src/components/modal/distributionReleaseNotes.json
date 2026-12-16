@@ -534,6 +534,45 @@
           }
         },
         {
+          "id": "ordered-artist-credits",
+          "kind": "feat",
+          "scope": "library",
+          "summary": "Batch edit ordered artist credits",
+          "detail": {
+            "en": "Preview and replace the artist credits on selected tracks in the order shown. The latest batch can be undone while the editor stays open.",
+            "zh-TW": "可預覽並依顯示順序替換所選曲目的演出者名單；保持編輯器開啟即可復原最近一批變更。",
+            "zh-CN": "可预览并按显示顺序替换所选曲目的艺人名单；编辑器保持打开时可撤销最近一批更改。",
+            "ja": "選択した曲のアーティストクレジットを表示順でプレビューし、まとめて置き換えられます。エディターを閉じるまでは直前の変更を取り消せます。",
+            "ko": "선택한 곡의 아티스트 크레딧을 표시 순서대로 미리 보고 일괄 변경할 수 있습니다. 편집기가 열려 있는 동안에는 마지막 변경을 되돌릴 수 있습니다."
+          }
+        },
+        {
+          "id": "track-number-batches",
+          "kind": "feat",
+          "scope": "library",
+          "summary": "Renumber selected tracks in order",
+          "detail": {
+            "en": "Preview consecutive track numbers for selected tracks on the same disc before applying them to the library.",
+            "zh-TW": "可先預覽同一張碟片所選曲目的連續編號，再套用到 Folia 曲庫。",
+            "zh-CN": "可先预览同一张碟片所选曲目的连续编号，再应用到 Folia 曲库。",
+            "ja": "同じディスクの選択曲に割り当てる連番を確認してから、ライブラリに適用できます。",
+            "ko": "같은 디스크에서 선택한 곡에 매길 연속 트랙 번호를 미리 본 뒤 보관함에 적용할 수 있습니다."
+          }
+        },
+        {
+          "id": "local-library-cover",
+          "kind": "feat",
+          "scope": "library",
+          "summary": "Preview and apply local cover artwork",
+          "detail": {
+            "en": "Choose a local image and preview it before saving it as the library cover. Folia does not embed the image in the audio file.",
+            "zh-TW": "可選擇本機圖片，預覽後再設為曲庫封面。Folia 不會將圖片嵌入音訊檔。",
+            "zh-CN": "可选择本地图片，预览后再设为曲库封面。Folia 不会将图片嵌入音频文件。",
+            "ja": "ローカル画像を選び、プレビューしてからライブラリのカバーに設定できます。画像は音声ファイルに埋め込まれません。",
+            "ko": "로컬 이미지를 골라 미리 본 뒤 보관함의 표지로 설정할 수 있습니다. 이미지가 오디오 파일에 삽입되지는 않습니다."
+          }
+        },
+        {
           "id": "mixed-lyrics-timing",
           "kind": "fix",
           "scope": "lyrics",

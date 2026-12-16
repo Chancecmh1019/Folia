@@ -49,7 +49,7 @@ Folia 將同步歌詞、全螢幕視覺效果與音樂播放整合在同一個�
 - **Folium 模組。** 提供可擴充的音源、播放器與視覺模組架構。
 - **跨裝置介面。** 已有可於手機、平板及桌面瀏覽器使用的四語入門指南；這不等同 Android 原生程式已完成。
 
-<p align="center"><img src="img/visualizer.png" alt="Folia 歌詞視覺化介面預覽" width="88%"></p>
+<p align="center"><img src="docs/media/visualizer.png" alt="Folia 歌詞視覺化介面預覽" width="88%"></p>
 
 ## 開始使用
 
