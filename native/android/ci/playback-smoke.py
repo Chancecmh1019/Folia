@@ -319,10 +319,41 @@ def main():
     tap(await_node("Open saved playlist", PACKAGE))
     await_node("Track 1 of 2", PACKAGE)
     await_node(first, PACKAGE)
+    assert position() <= 1, "Reopening a saved playlist must not advance the clock before play"
     tap(await_node("Play", PACKAGE))
     time.sleep(4)
-    tap(await_node("Pause", PACKAGE))
-    assert position() >= 1, "Saved playlist did not restart usable native playback"
+    # UIAutomator waits for UI idle; polling a ticking play clock can block
+    # through the end of the WAV. Pause via the real Android media session.
+    adb("shell", "cmd", "media_session", "dispatch", "pause")
+    await_node("Paused", PACKAGE)
+    assert 1 <= position() < 20, "Saved playlist did not restart usable native playback"
+
+    # Remove only the second ADB-generated file from the disposable emulator.
+    adb("shell", "am", "force-stop", PACKAGE)
+    deleted = f"/sdcard/Download/{SECOND_QUEUE_FIXTURE}"
+    adb("shell", "rm", "-f", deleted)
+    assert adb("shell", "sh", "-c", f"'test ! -e {deleted} && echo missing'") == "missing"
+    adb("shell", "am", "start", "-W", "-n", COMPONENT)
+    tap(await_node("Saved local playlist", PACKAGE))
+    tap(await_node("Open saved playlist", PACKAGE))
+    await_node("Some saved files are unavailable. Choose the files again to restore access.", PACKAGE)
+    await_node(FIXTURE, PACKAGE)
+    assert find(screen(), "Track 1 of 2", PACKAGE) is None, "A missing audio file was queued anyway"
+
+    # Re-pick only the remaining file, replacing the old record explicitly.
+    tap(await_node("Saved local playlist", PACKAGE))
+    tap(await_node("Choose files to save", PACKAGE))
+    tap(await_node("OK", PACKAGE))
+    tap(choose_fixture())
+    await_node("Local playlist saved on this device.", PACKAGE)
+    adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "am", "start", "-W", "-n", COMPONENT)
+    tap(await_node("Saved local playlist", PACKAGE))
+    tap(await_node("Open saved playlist", PACKAGE))
+    await_node(FIXTURE, PACKAGE)
+    visible = screen()
+    assert find(visible, "Track 1 of 2", PACKAGE) is None, "Replacement retained an obsolete entry"
+    assert find(visible, "Some saved files are unavailable. Choose the files again to restore access.", PACKAGE) is None
     tap(await_node("Saved local playlist", PACKAGE))
     tap(await_node("Clear saved playlist", PACKAGE))
     tap(await_node("OK", PACKAGE))
@@ -333,7 +364,7 @@ def main():
     tap(await_node("Open saved playlist", PACKAGE))
     await_node("There is no saved local playlist yet.", PACKAGE)
     assert adb("shell", "sha256sum", path) == before, "Saving or clearing changed the audio fixture"
-    print("PASS stock SAF grant, force-stop playlist reload and playback, clear, and byte-preserved audio.")
+    print("PASS stock SAF grant, force-stop playlist reload and playback, missing-file handling, replacement, clear, and byte-preserved audio.")
 
 
 if __name__ == "__main__":
