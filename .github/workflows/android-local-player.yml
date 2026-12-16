@@ -4,12 +4,14 @@ on:
     branches: [main]
     paths:
       - 'native/android/**'
+      - 'native/fixtures/**'
       - '.github/workflows/android-local-player.yml'
       - 'package.json'
   push:
     branches: [main, engineering/store-traditional-and-identity]
     paths:
       - 'native/android/**'
+      - 'native/fixtures/**'
       - '.github/workflows/android-local-player.yml'
       - 'package.json'
   workflow_dispatch:

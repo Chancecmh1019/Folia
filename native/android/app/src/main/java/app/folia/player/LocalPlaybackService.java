@@ -15,6 +15,7 @@ import android.media.AudioManager;
 import app.folia.player.remote.TrackCredits;
 import android.media.MediaDataSource;
 import android.media.MediaPlayer;
+import android.media.MediaMetadataRetriever;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.net.Uri;
@@ -30,6 +31,9 @@ import android.os.Looper;
 import android.os.SystemClock;
 
 import java.io.IOException;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /** Owns the only player and exposes transport to the in-app UI and Android media controls. */
 public final class LocalPlaybackService extends Service {
@@ -41,6 +45,9 @@ public final class LocalPlaybackService extends Service {
     private static final int NOTIFICATION_ID = 1;
     private static final long PAUSE_RETENTION_MS = 10 * 60 * 1000;
     private final Handler main = new Handler(Looper.getMainLooper());
+    // A single worker and one queued read keep rapid queue changes from piling up.
+    private final ThreadPoolExecutor tagReader = new ThreadPoolExecutor(1, 1, 0L,
+        TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(1), new ThreadPoolExecutor.DiscardOldestPolicy());
     private final LocalBinder binder = new LocalBinder();
     private final Runnable expire = this::leaveForeground;
     private final AudioAttributes attributes = new AudioAttributes.Builder()
@@ -220,6 +227,8 @@ public final class LocalPlaybackService extends Service {
                 duration = Math.max(0, value.getDuration());
                 status = R.string.ready;
                 session.setMetadata(credits.metadata(title, duration));
+                tagReader.getQueue().clear();
+                if (remote == null && "content".equals(selected.getScheme())) readLocalTags(selected, value);
                 if (start > 0) seek(start);
                 if (resume) play();
                 else {
@@ -253,6 +262,39 @@ public final class LocalPlaybackService extends Service {
             main.postDelayed(pendingTimeout, 15_000);
             candidate.prepareAsync();
         } catch (IOException | RuntimeException ignored) { rejectSelection(); }
+    }
+
+    private void readLocalTags(Uri selected, MediaPlayer owner) {
+        tagReader.execute(() -> {
+            final String name, artist, album;
+            try {
+                MediaMetadataRetriever tags = new MediaMetadataRetriever();
+                try {
+                    tags.setDataSource(this, selected);
+                    name = safeTag(tags.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE));
+                    artist = safeTag(tags.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST));
+                    album = safeTag(tags.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM));
+                } finally {
+                    // close() is API 29; release() also supports our API 26 minimum.
+                    tags.release();
+                }
+            } catch (IOException | RuntimeException ignored) {
+                return; // Missing permission or invalid metadata must not interrupt playback.
+            }
+            if (name.isEmpty() && artist.isEmpty() && album.isEmpty()) return;
+            main.post(() -> {
+                if (player != owner || !ready) return; // Only the committed player can receive credits.
+                if (!name.isEmpty()) title = name;
+                credits = new TrackCredits(artist, album);
+                session.setMetadata(credits.metadata(title, duration));
+                publish();
+            });
+        });
+    }
+
+    private static String safeTag(String input) {
+        if (input == null || input.length() > 512) return "";
+        return input.trim();
     }
 
     private void clearPendingTimeout() {
@@ -422,6 +464,7 @@ public final class LocalPlaybackService extends Service {
     }
 
     private void drop() {
+        tagReader.getQueue().clear();
         cancelPending();
         queue = LocalTrackQueue.empty();
         releaseFocus();
@@ -452,6 +495,7 @@ public final class LocalPlaybackService extends Service {
         changed = null;
         unregisterReceiver(noisy);
         drop();
+        tagReader.shutdownNow();
         session.release();
         super.onDestroy();
     }
