@@ -19,6 +19,7 @@ FIXTURE_APK = "FoliaInstallTest.apk"
 FILES = {"com.android.documentsui", "com.google.android.documentsui",
          "com.google.android.apps.nbu.files"}
 SETTINGS = {"com.android.settings"}
+DOWNLOADS = "com.android.providers.downloads"
 INSTALLERS = {"com.android.packageinstaller", "com.google.android.packageinstaller",
               "com.android.permissioncontroller", "com.google.android.permissioncontroller"}
 
@@ -48,9 +49,38 @@ def files_install_switch(nodes):
     return controls[0]
 
 
+def downloads_consent_control(nodes):
+    # Android 15 on this CI image hands ACTION_VIEW_DOWNLOADS to the built-in
+    # Download Manager. Match the screen observed by the no-install probe.
+    labels = {n.get("text", "").casefold() for n in nodes if n.get("package") in SETTINGS}
+    if not {"install unknown apps", "download manager"}.issubset(labels):
+        return None
+    return unique_control(nodes, "Allow from this source", SETTINGS)
+
+
+def downloads_allowed(adb):
+    packages = adb("shell", "pm", "list", "packages", "-s", DOWNLOADS).splitlines()
+    if f"package:{DOWNLOADS}" not in packages:
+        raise AssertionError("Download Manager is not the recognized system package")
+    settings = adb("shell", "cmd", "appops", "get", DOWNLOADS, "REQUEST_INSTALL_PACKAGES")
+    return re.search(r"^REQUEST_INSTALL_PACKAGES:\s+allow(?:;|$)", settings, re.MULTILINE) is not None
+
+
 def confirm_files_source(ui):
     for _ in range(12):
-        switch = files_install_switch(ui.screen())
+        nodes = ui.screen()
+        downloads = downloads_consent_control(nodes)
+        if downloads is not None:
+            if downloads_allowed(ui.adb):
+                raise AssertionError("Expected Download Manager permission to start disabled")
+            ui.tap(downloads)
+            for _ in range(12):
+                if downloads_allowed(ui.adb):
+                    ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                    return
+                time.sleep(0.35)
+            raise AssertionError("Download Manager consent did not change after the stock UI action")
+        switch = files_install_switch(nodes)
         if switch is None:
             continue
         # This must be the first grant on this fresh emulator. Do not toggle an
@@ -81,12 +111,33 @@ def installed_path(report):
     return path
 
 
+def installer_names(listing):
+    # pm aligns columns differently across builds. Accept one exact package row
+    # with horizontal whitespace, never a different package or a multiline pair.
+    pattern = re.compile(
+        rf"package:{re.escape(PACKAGE)}[ \t]+installer=([a-zA-Z0-9_.]{{1,120}})[ \t]*"
+    )
+    return [match[1] for row in listing.splitlines() if (match := pattern.fullmatch(row))]
+
+
 def check_attribution(listing):
-    prefix = f"package:{PACKAGE} installer="
-    names = [row[len(prefix):] for row in listing.splitlines() if row.startswith(prefix)]
-    if len(names) != 1 or names[0] not in FILES | INSTALLERS:
+    names = installer_names(listing)
+    if len(names) != 1 or names[0] not in FILES | INSTALLERS | {DOWNLOADS}:
         raise AssertionError("Installation was not attributed to Files or Package Installer")
     return names[0]
+
+
+def summarize_install_provenance(listing, package_dump):
+    """Keep only package identifiers from this disposable target's API query."""
+    names = installer_names(listing)
+    results = {"installer": names} if names else {}
+    for match in re.finditer(
+        r"^\s*(installerPackageName|initiatingPackageName|originatingPackageName|updateOwnerPackageName)"
+        r"\s*=\s*([a-zA-Z0-9_.]{1,120})\s*$",
+        package_dump, re.MULTILINE,
+    ):
+        results.setdefault(match[1], []).append(match[2])
+    return {key: values[:3] for key, values in results.items()}
 
 
 def stage_download(adb, apk, source_hash, *, attempts=12, pause=time.sleep):
@@ -166,11 +217,23 @@ def main(apk):
     done = ui.await_node("Done")
     assert done.get("package") in INSTALLERS, "Only the system installer can confirm completion"
     ui.tap(done)
-    installer = check_attribution(adb("shell", "pm", "list", "packages", "-i", PACKAGE))
+    listing = adb("shell", "pm", "list", "packages", "-i", PACKAGE)
+    try:
+        package_dump = adb("shell", "dumpsys", "package", PACKAGE)
+    except subprocess.CalledProcessError:
+        package_dump = ""
+    print("System install provenance for the test package:",
+          summarize_install_provenance(listing, package_dump), flush=True)
     path = installed_path(adb("shell", "pm", "path", PACKAGE))
     data = subprocess.check_output(["adb", "-s", SERIAL, "exec-out", "cat", path], timeout=30)
-    assert hashlib.sha256(data).hexdigest() == source_hash, "Installer did not install the exact APK"
+    if hashlib.sha256(data).hexdigest() != source_hash:
+        raise AssertionError("Installer did not install the exact APK")
+    print(f"Installed bytes match the disposable candidate: {source_hash}", flush=True)
+    # Record the independent byte check even when package-manager attribution
+    # is unavailable; that still does not qualify the overall install.
+    installer = check_attribution(listing)
     print(f"Stock installer accepted the exact APK: {source_hash} ({installer})")
+
 
 
 if __name__ == "__main__":

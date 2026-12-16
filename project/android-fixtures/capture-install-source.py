@@ -1,4 +1,4 @@
-"""Observe the normal installation-source Settings screen; never grant access or install."""
+"""Observe the post-consent screen on a fresh CI emulator; do not install the test APK."""
 import hashlib
 import importlib.util
 import json
@@ -39,6 +39,26 @@ def pick(ui, stock, label, packages):
     raise AssertionError(f"Expected {label} in stock UI: {json.dumps(describe(snapshot))}")
 
 
+def observe_after_consent(ui, stock, *, attempts=14, sleep=time.sleep):
+    snapshots = []
+    reopened = False
+    for _ in range(attempts):
+        nodes = ui.screen()
+        # Record distinct observed states only. Never press the Install button.
+        details = describe(nodes)
+        if details and details not in snapshots and len(snapshots) < 6:
+            snapshots.append(details)
+        if stock.unique_control(nodes, 'Install', stock.INSTALLERS) is not None:
+            return True, reopened, snapshots
+        if not reopened:
+            row = stock.unique_control(nodes, stock.FIXTURE_APK, stock.FILES)
+            if row is not None:
+                ui.tap(row)
+                reopened = True
+        sleep(0.55)
+    return False, reopened, snapshots
+
+
 def main(apk):
     expected = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "Chancecmh1019/Folia",
                 "RUNNER_ENVIRONMENT": "github-hosted", "ANDROID_SERIAL": "emulator-5564",
@@ -63,7 +83,12 @@ def main(apk):
         time.sleep(0.6)
     print("System screen after tapping Settings:", json.dumps(describe(nodes), ensure_ascii=True))
     assert any(n.get("package") == "com.android.settings" for n in nodes), "Settings did not open"
-    print("Observed Settings only; no permission changed and no APK installed.")
+    stock.confirm_files_source(ui)
+    visible, reopened, snapshots = observe_after_consent(ui, stock)
+    print("Post-consent UI states:", json.dumps(snapshots, ensure_ascii=True))
+    print(f"Install confirmation visible: {visible}; reopened the same fixture in Downloads: {reopened}")
+    assert not ui.adb("shell", "pm", "list", "packages", "io.github.chancecmh1019.folia")
+    print("Observed ordinary consent on the disposable emulator; the test APK was not installed.")
 
 
 if __name__ == "__main__":
