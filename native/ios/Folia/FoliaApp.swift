@@ -26,6 +26,26 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
     @Published private(set) var duration: TimeInterval = 0
     @Published private(set) var position: TimeInterval = 0
     @Published var unavailable = false
+    @Published var lyricsUnavailable = false
+    @Published private(set) var lyrics = LrcTimeline()
+    private var lyricsRequest = UUID()
+
+    var activeLyric: String { lyrics.text(atMilliseconds: Int((position * 1000).rounded(.down))) }
+
+    func loadLyrics(_ url: URL) async {
+        guard filename != nil else { return }
+        let request = UUID()
+        lyricsRequest = request
+        do {
+            let candidate = try await Task.detached(priority: .userInitiated) { try LrcTimeline.load(from: url) }.value
+            guard lyricsRequest == request else { return }
+            guard !candidate.isEmpty else { lyricsUnavailable = true; return }
+            lyrics = candidate
+            lyricsUnavailable = false
+        } catch {
+            if lyricsRequest == request { lyricsUnavailable = true }
+        }
+    }
     private var scopedURL: URL?
     private var audio: AVAudioPlayer?
     private var activeSession = false
@@ -164,6 +184,9 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
             commandTargets.removeAll()
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         }
+        lyrics = LrcTimeline()
+        lyricsRequest = UUID()
+        lyricsUnavailable = false
         audio?.delegate = nil
         audio?.stop()
         audio = nil
@@ -178,6 +201,7 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
 private struct LocalPlayerView: View {
     @StateObject private var player = LocalPlayer()
     @State private var picker = false
+    @State private var choosingLyrics = false
     @State private var draftPosition: TimeInterval?
     @State private var editingPosition = false
     private let tick = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
@@ -186,7 +210,7 @@ private struct LocalPlayerView: View {
         NavigationStack {
             List {
                 Section {
-                    Button("Choose an audio file") { picker = true }
+                    Button("Choose an audio file") { choosingLyrics = false; picker = true }
                         .accessibilityIdentifier("pick-audio")
                     if let name = player.filename {
                         Text(name).accessibilityIdentifier("track-name")
@@ -213,6 +237,12 @@ private struct LocalPlayerView: View {
                             if player.playing { Label("Pause", systemImage: "pause.fill") }
                             else { Label("Play", systemImage: "play.fill") }
                         }.accessibilityIdentifier("playback-toggle")
+                        Button("Choose an LRC file") { choosingLyrics = true; picker = true }
+                            .accessibilityIdentifier("pick-lyrics")
+                        if !player.lyrics.isEmpty {
+                            Text(verbatim: player.activeLyric)
+                                .accessibilityIdentifier("current-lyric")
+                        }
                     } else {
                         Text("No track selected").foregroundStyle(.secondary)
                     }
@@ -223,13 +253,16 @@ private struct LocalPlayerView: View {
             }
             .navigationTitle("Local music")
         }
-        .fileImporter(isPresented: $picker, allowedContentTypes: [.audio]) { result in
+        .fileImporter(isPresented: $picker, allowedContentTypes: choosingLyrics ? [.data] : [.audio]) { result in
             switch result {
-            case .success(let url): player.open(url)
+            case .success(let url):
+                if choosingLyrics { Task { await player.loadLyrics(url) } }
+                else { player.open(url) }
             case .failure(let error):
                 let failure = error as NSError
                 if failure.domain != NSCocoaErrorDomain || failure.code != NSUserCancelledError {
-                    player.unavailable = true
+                    if choosingLyrics { player.lyricsUnavailable = true }
+                    else { player.unavailable = true }
                 }
             }
         }
@@ -249,6 +282,11 @@ private struct LocalPlayerView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Choose an available audio file and try again.")
+        }
+        .alert("Cannot load synchronized lyrics", isPresented: $player.lyricsUnavailable) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Choose a UTF-8 LRC file with line timestamps.")
         }
     }
 
@@ -285,6 +323,14 @@ private func runInternalAudioSmoke() async {
     try? await Task.sleep(for: .milliseconds(500))
     player.tick()
     checks["paused"] = !player.playing && paused >= advanced && player.position == paused
+    let lyricsSource = directory.appendingPathComponent("FoliaSmoke.lrc")
+    await player.loadLyrics(lyricsSource)
+    player.seek(10)
+    checks["lyricSeekForward"] = player.activeLyric == "한국어"
+    player.seek(1)
+    checks["lyricSeekBackward"] = player.activeLyric == "繁體歌詞"
+    await player.loadLyrics(directory.appendingPathComponent("missing.lrc"))
+    checks["invalidLyricsPreserved"] = player.lyricsUnavailable && player.activeLyric == "繁體歌詞"
     player.seek(10)
     player.toggle()
     try? await Task.sleep(for: .milliseconds(700))
@@ -294,7 +340,7 @@ private func runInternalAudioSmoke() async {
     player.open(directory.appendingPathComponent("nonexistent-test-file.wav"))
     checks["invalidSourcePreservedSelection"] = player.unavailable && player.filename == source.lastPathComponent
     player.close()
-    checks["closed"] = player.filename == nil && !player.playing
+    checks["closed"] = player.filename == nil && !player.playing && player.lyrics.isEmpty
     checks["nowPlayingCleared"] = MPNowPlayingInfoCenter.default().nowPlayingInfo == nil
     do {
         let data = try JSONSerialization.data(withJSONObject: checks, options: [.sortedKeys])
