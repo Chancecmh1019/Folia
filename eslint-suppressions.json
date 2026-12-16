@@ -109,14 +109,6 @@
       "count": 1
     }
   },
-  "benchmark_chorus.js": {
-    "@stylistic/quotes": {
-      "count": 2
-    },
-    "no-useless-assignment": {
-      "count": 1
-    }
-  },
   "build/afterPack.cjs": {
     "@stylistic/indent": {
       "count": 73
@@ -1218,11 +1210,6 @@
   "shared/openAICompatibleRequest.mjs": {
     "@stylistic/indent": {
       "count": 75
-    }
-  },
-  "shared/realecoReleaseMetadata.cjs": {
-    "@stylistic/indent": {
-      "count": 17
     }
   },
   "shared/themeSanitizer.cjs": {
@@ -12291,11 +12278,6 @@
   },
   "test/unit/prefetchService.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
-  "test/unit/realecoReleaseMetadata.test.ts": {
-    "@typescript-eslint/no-require-imports": {
       "count": 1
     }
   },

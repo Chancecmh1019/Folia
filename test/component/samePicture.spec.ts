@@ -9,9 +9,9 @@ import { expect, test } from './fixtures';
 // what has to hold is that the files of one artwork come out alike and two artworks do not.
 
 const ARTWORKS = [
-    '/assets/placeholder_cover.jpg', '/assets/placeholder_cover-2.jpg', '/img/preview-cappella.jpg', '/img/preview-diorama.png',
-    '/img/preview-fume.png', '/img/preview-lumi.png', '/img/preview-pat.png', '/img/preview-pendolo.png', '/img/preview-tilt.png',
-    '/img/visualizer.png', '/mods/k3panel/preview.jpg', '/mods/more-progress-buttons/preview.jpg', '/mods/sample-aurora-visualizer/preview.jpg',
+    '/assets/placeholder_cover.jpg', '/assets/placeholder_cover-2.jpg', '/test/fixtures/artwork-comparison/preview-cappella.jpg', '/test/fixtures/artwork-comparison/preview-diorama.png',
+    '/test/fixtures/artwork-comparison/preview-fume.png', '/test/fixtures/artwork-comparison/preview-lumi.png', '/test/fixtures/artwork-comparison/preview-pat.png', '/test/fixtures/artwork-comparison/preview-pendolo.png', '/test/fixtures/artwork-comparison/preview-tilt.png',
+    '/docs/media/visualizer.png', '/mods/k3panel/preview.jpg', '/mods/more-progress-buttons/preview.jpg', '/mods/sample-aurora-visualizer/preview.jpg',
     '/mods/sample-progress-bar/preview.jpg', '/mods/sample-rickroll/preview.jpg', '/mods/visualizer52hz/preview.jpg',
 ];
 
@@ -60,7 +60,7 @@ test('the files of one artwork look the same, and two artworks do not', async ({
         }
         return {
             pairsOfOne, pairsOfTwo, unlikeFilesOfOne, alikeArtworks,
-            // '/img/preview-fume.png', nearly twice as wide as it is high.
+            // '/test/fixtures/artwork-comparison/preview-fume.png', nearly twice as wide as it is high.
             whole: await picturesLookAlike(artworks[4], files[4][1]),
             squashed: await picturesLookAlike(files[4][0], await (async () => {
                 const picture = new Image();

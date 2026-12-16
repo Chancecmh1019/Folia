@@ -1,5 +1,5 @@
 // dev/dedicatus/checks/notes.mjs
-// D506：`@note` 注释被删除、改写或翻译。AGENTS.md 规定没有明确指令不能动 `@note`，这里拿 diff 机器核对。
+// D506：`@note` 注释被删除、改写或翻译。docs/repository-layout.md 规定没有明确指令不能动 `@note`，这里拿 diff 机器核对。
 // 保护的是整条注释：`@note` 那一行，加上紧跟着的注释续行（多行说明、水印下面配套的那行）。
 // 字符串和文档里提到这个词不算。只是挪了位置（同一行原样出现在新增的行里，哪个文件都算，按出现次数配对）不报。
 // 得到明确指令的改动登记在 `dev/dedicatus/noteApprovals.json`：只认这次 diff 新加的条目（和基点上的表比），

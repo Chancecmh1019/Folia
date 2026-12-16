@@ -8,7 +8,7 @@ This configuration is for [Chancecmh1019/Folia](https://github.com/Chancecmh1019
 
 Open [Vercel's project import](https://vercel.com/new/import) and select **Chancecmh1019/Folia**, not upstream. First verify that the branch contains [this distribution's Vercel configuration](../../vercel.json). Select the repository root, not `public/` or `dist/`, and use a Node.js 24-compatible environment.
 
-Check the Production Branch before previewing. Vercel builds other connected branches as Previews. Selecting **Deploy** on the initial import can create a Production Deployment. Verify access settings before building or sharing anything you do not intend to make public. See the [Git integration](https://vercel.com/docs/git) and [Vite docs](https://vercel.com/docs/frameworks/frontend/vite).
+GitHub pushes and merges do not deploy automatically. GitHub Actions still verifies the code. When a web preview or release is needed, create a deployment for the full commit SHA in the connected Vercel project and check its environment and access settings. Verify that same commit in a protected preview before promoting it to production. The initial Vercel import may deploy immediately; check access settings first. See [Git deployment settings](https://vercel.com/docs/project-configuration/git-configuration) and [promoting a deployment](https://vercel.com/docs/deployments/promoting-a-deployment).
 
 ## Services and routing
 

@@ -49,7 +49,7 @@ Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの�
 - **Folium 拡張。** 音源、再生画面、視覚コンポーネントを拡張できます。
 - **レスポンシブな操作画面。** 4 言語の入門ガイドはスマートフォン、タブレット、デスクトップ相当のブラウザー幅で検証済みです。Android ネイティブ版の完成を意味しません。
 
-<p align="center"><img src="img/visualizer.png" alt="Folia の歌詞ビジュアライザー" width="88%"></p>
+<p align="center"><img src="docs/media/visualizer.png" alt="Folia の歌詞ビジュアライザー" width="88%"></p>
 
 ## はじめに
 

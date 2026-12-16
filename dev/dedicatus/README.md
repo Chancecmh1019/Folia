@@ -36,7 +36,7 @@ Folia 的架构检查和 lint。检查发现的每个问题都带一个代码，
     包名导入的 kit（`@folia/folium-source-kit`）经模块图的别名进图；`sources/` 里对 npm 包的导入不进图，由构建脚本按声明管（`dev/sources/README.md`）。
 - **目录归属存疑**（D190）的例外：用相对路径 `import.meta.glob` 收集同目录文件的注册表挪不了目录，登记在 [`rules.mjs`](rules.mjs) 的 `GLOB_PINNED_REGISTRIES`，指向它们的边不报 D190（现在只有 `tuningRegistry.ts`）。单测核对登记的文件还在用这种 glob。
 - **循环依赖**（D301）：只看模块加载时就会执行的导入。`import type`、只有动态 `import()` 的边不算。
-- **`@note` 注释被改动**（D506）：拿 diff 和比较基点比。AGENTS.md 规定，没有明确指令时不能删除、改写或翻译 `@note` 注释。保护范围是整条注释，包括 `@note` 那一行和紧跟在后面的注释续行。
+- **`@note` 注释被改动**（D506）：拿 diff 和比较基点比。docs/repository-layout.md 规定，没有明确指令时不能删除、改写或翻译 `@note` 注释。保护范围是整条注释，包括 `@note` 那一行和紧跟在后面的注释续行。
   - 得到明确指令的改动登记在 [`noteApprovals.json`](noteApprovals.json)，和改动放在同一个 PR 里：在 `approvals` 里加一条 `{ "file": "<改动后的路径>", "reason": "<改了什么>", "approvedBy": "<谁给的指令，PR 或 issue 链接>" }`，那个文件里的 `@note` 改动就不报 D506。删掉的文件写原路径。
   - 只认这次 diff 新加的条目（和比较基点上的表比；改过任何字段的旧条目也算新加的，审查时一样要看），一条只放行它点名的一个文件；没点名的文件照报。合进 main 以后条目成了基点上的旧条目，不再放行以后的改动，留在表里当记录，嫌长可以清掉。
   - 缺字段的条目不放行，报在登记表上；当前的表读不出 JSON 时也报在登记表上，一个文件都不放行；基点上的表读不出时分不出哪些是新加的，也一个都不放行。
@@ -130,8 +130,8 @@ ESLint 装在隔离环境里，钉住 TypeScript 6.0。原因是 typescript-esli
 | --- | --- | --- |
 | D701 | `test/unit` 下读文件内容（`readFileSync`、`readFile`、`createReadStream`、`?raw`）的测试要登记读的是什么：`data`（清单、语言表、夹具、生成物）、`execute`（取出来执行）、`contract`（登记表和源码对得上）。读源码文本断言“代码是这样写的”不在其中：那样的测试定住的是写法，行为没变也会红，行为变了未必红 | `testFileReads.mjs` |
 | D702 | 登记的模块都有有界穷举模型，模型用 `explore()` 跑真的模块；`test/formal/` 下的模型都登记了 | `formalModels.mjs` |
-| D703 | `AGENTS.md`、`CLAUDE.md`、`CONTRIBUTING.md`、本文件和各 skill 里反引号写的仓库路径、`npm run` 脚本都存在 | `ruleDocs.mjs`（例外写原因） |
-| D704 | `AGENTS.md` 的 skill 索引和 `skills/` 目录一一对应；`SKILL.md` 的 `name` 等于目录名、有 `description` | 无 |
+| D703 | `docs/repository-layout.md`、`CONTRIBUTING.md`、本文件和各 skill 里反引号写的仓库路径、`npm run` 脚本都存在 | `ruleDocs.mjs`（例外写原因） |
+| D704 | `docs/repository-layout.md` 的 skill 索引和 `skills/` 目录一一对应；`SKILL.md` 的 `name` 等于目录名、有 `description` | 无 |
 
 一条架构规矩想写成测试时，先看它属于哪一种，按这个顺序选：
 

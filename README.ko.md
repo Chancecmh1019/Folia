@@ -49,7 +49,7 @@ Folia는 동기화된 가사, 전체 화면 시각 효과 및 음악 재생을 �
 - **Folium 확장.** 음악 소스, 재생 화면 및 시각 구성 요소를 확장합니다.
 - **반응형 환경.** 4개 언어 입문 안내서는 모바일·태블릿·데스크톱 브라우저 화면 크기에서 검증되었습니다. Android 네이티브 앱의 완성을 뜻하지 않습니다.
 
-<p align="center"><img src="img/visualizer.png" alt="Folia 가사 시각화 미리 보기" width="88%"></p>
+<p align="center"><img src="docs/media/visualizer.png" alt="Folia 가사 시각화 미리 보기" width="88%"></p>
 
 ## 시작하기
 

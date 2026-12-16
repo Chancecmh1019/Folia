@@ -8,6 +8,10 @@ const { test } = require('node:test');
 const root = join(__dirname, '..');
 const config = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
 
+test('Git pushes do not schedule Vercel builds; deployments are explicitly promoted', () => {
+  assert.equal(config.git?.deploymentEnabled, false);
+});
+
 test('Vercel builds both explicit Express entry points and binds the private API', () => {
   assert.deepEqual(Object.keys(config.services), ['folia-one', 'folia-one-gateway', 'folia-one-api']);
   const front = config.services['folia-one'];
