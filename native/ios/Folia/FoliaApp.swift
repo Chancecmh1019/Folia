@@ -1,4 +1,5 @@
 import AVFoundation
+import MediaPlayer
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -19,7 +20,7 @@ struct FoliaApp: App {
 }
 
 @MainActor
-private final class LocalPlayer: ObservableObject {
+private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
     @Published private(set) var filename: String?
     @Published private(set) var playing = false
     @Published private(set) var duration: TimeInterval = 0
@@ -28,6 +29,7 @@ private final class LocalPlayer: ObservableObject {
     private var scopedURL: URL?
     private var audio: AVAudioPlayer?
     private var activeSession = false
+    private var commandTargets: [(MPRemoteCommand, Any)] = []
 
     func open(_ url: URL) {
         guard url.isFileURL else { unavailable = true; return }
@@ -42,6 +44,7 @@ private final class LocalPlayer: ObservableObject {
             close()
             scopedURL = scoped ? url : nil
             audio = candidate
+            candidate.delegate = self
             filename = url.lastPathComponent
             duration = candidate.duration
             position = 0
@@ -52,51 +55,116 @@ private final class LocalPlayer: ObservableObject {
     }
 
     func toggle() {
-        guard let audio else { return }
-        if playing { pause(); return }
+        if playing { pause() } else { play() }
+    }
+
+    func play() {
+        guard !playing, let audio else { return }
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback)
             try AVAudioSession.sharedInstance().setActive(true)
             activeSession = true
             if position >= duration { seek(0) }
-            guard audio.play() else { pause(); unavailable = true; return }
+            guard audio.play() else {
+                pause(releaseSession: true)
+                unavailable = true
+                return
+            }
             playing = true
+            installRemoteCommands()
+            updateNowPlaying()
         } catch {
-            pause()
+            pause(releaseSession: true)
             unavailable = true
         }
     }
 
-    func pause() {
+    func pause(releaseSession: Bool = false) {
         if playing, let audio {
             audio.pause()
             position = audio.currentTime
         }
         playing = false
-        if activeSession {
+        updateNowPlaying()
+        if releaseSession && activeSession {
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
             activeSession = false
         }
     }
 
     func tick() {
-        guard playing, let audio else { return }
-        if audio.isPlaying {
-            position = audio.currentTime
-        } else {
-            pause()
-            position = duration
-        }
+        if playing, let audio, audio.isPlaying { position = audio.currentTime }
     }
 
     func seek(_ value: TimeInterval) {
         guard value.isFinite, let audio else { return }
         position = max(0, min(value, duration))
         audio.currentTime = position
+        updateNowPlaying()
+    }
+
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        let finishedPlayer = ObjectIdentifier(player)
+        Task { @MainActor [weak self] in
+            guard let self, let audio = self.audio, ObjectIdentifier(audio) == finishedPlayer else { return }
+            self.playing = false
+            self.position = flag ? self.duration : audio.currentTime
+            self.pause(releaseSession: true)
+            if !flag { self.unavailable = true }
+        }
+    }
+
+    private func updateNowPlaying() {
+        guard !commandTargets.isEmpty, let filename else { return }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+            MPMediaItemPropertyTitle: filename,
+            MPMediaItemPropertyPlaybackDuration: duration,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: position,
+            MPNowPlayingInfoPropertyPlaybackRate: playing ? 1.0 : 0.0,
+        ]
+    }
+
+    private func installRemoteCommands() {
+        guard commandTargets.isEmpty else { return }
+        let center = MPRemoteCommandCenter.shared()
+        register(center.playCommand) { $0.play() }
+        register(center.pauseCommand) { $0.pause() }
+        register(center.togglePlayPauseCommand) { $0.toggle() }
+        let command = center.changePlaybackPositionCommand
+        command.isEnabled = true
+        let token = command.addTarget { [weak self] event in
+            guard let event = event as? MPChangePlaybackPositionCommandEvent, event.positionTime.isFinite else {
+                return .commandFailed
+            }
+            let time = event.positionTime
+            Task { @MainActor [weak self] in self?.seek(time) }
+            return .success
+        }
+        commandTargets.append((command, token))
+    }
+
+    private func register(_ command: MPRemoteCommand, action: @escaping @MainActor (LocalPlayer) -> Void) {
+        command.isEnabled = true
+        let token = command.addTarget { [weak self] _ in
+            Task { @MainActor [weak self] in
+                if let self { action(self) }
+            }
+            return .success
+        }
+        commandTargets.append((command, token))
     }
 
     func close() {
-        pause()
+        pause(releaseSession: true)
+        if !commandTargets.isEmpty {
+            for (command, token) in commandTargets {
+                command.removeTarget(token)
+                command.isEnabled = false
+            }
+            commandTargets.removeAll()
+            MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        }
+        audio?.delegate = nil
         audio?.stop()
         audio = nil
         scopedURL?.stopAccessingSecurityScopedResource()
@@ -109,7 +177,6 @@ private final class LocalPlayer: ObservableObject {
 
 private struct LocalPlayerView: View {
     @StateObject private var player = LocalPlayer()
-    @Environment(\.scenePhase) private var phase
     @State private var picker = false
     @State private var draftPosition: TimeInterval?
     @State private var editingPosition = false
@@ -169,7 +236,7 @@ private struct LocalPlayerView: View {
         .onReceive(tick) { _ in player.tick() }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { note in
             if note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue {
-                player.pause()
+                player.pause(releaseSession: true)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)) { note in
@@ -177,7 +244,6 @@ private struct LocalPlayerView: View {
                 player.pause()
             }
         }
-        .onChange(of: phase) { _, value in if value != .active { player.pause() } }
         .onDisappear { player.close() }
         .alert("Cannot play this audio file", isPresented: $player.unavailable) {
             Button("OK", role: .cancel) {}
@@ -208,12 +274,14 @@ private func runInternalAudioSmoke() async {
     checks["opened"] = player.filename == source.lastPathComponent && player.duration > 15 && !player.unavailable
     player.toggle()
     checks["playing"] = player.playing
+    checks["nowPlayingStarted"] = (MPNowPlayingInfoCenter.default().nowPlayingInfo?[MPNowPlayingInfoPropertyPlaybackRate] as? Double) == 1
     try? await Task.sleep(for: .seconds(2))
     player.tick()
     let advanced = player.position
     checks["advanced"] = player.playing && advanced >= 0.5
     player.pause()
     let paused = player.position
+    checks["nowPlayingPaused"] = (MPNowPlayingInfoCenter.default().nowPlayingInfo?[MPNowPlayingInfoPropertyPlaybackRate] as? Double) == 0
     try? await Task.sleep(for: .milliseconds(500))
     player.tick()
     checks["paused"] = !player.playing && paused >= advanced && player.position == paused
@@ -227,6 +295,7 @@ private func runInternalAudioSmoke() async {
     checks["invalidSourcePreservedSelection"] = player.unavailable && player.filename == source.lastPathComponent
     player.close()
     checks["closed"] = player.filename == nil && !player.playing
+    checks["nowPlayingCleared"] = MPNowPlayingInfoCenter.default().nowPlayingInfo == nil
     do {
         let data = try JSONSerialization.data(withJSONObject: checks, options: [.sortedKeys])
         try data.write(to: receipt, options: [.atomic])
