@@ -474,7 +474,7 @@
           "scope": "lyrics",
           "summary": "Choose lyric-canvas quality in Graphics without changing synchronization",
           "detail": {
-            "en": "Choose a lyric canvas quality preset in Graphics settings without changing the lyric timing.",
+            "en": "Use a lighter preset when the device has limited rendering capacity.",
             "zh-TW": "在圖形設定中選擇歌詞畫布的畫質，歌詞時間軸不會改變。",
             "zh-CN": "在图形设置中选择歌词画布的画质，不改动歌词时间轴。",
             "ja": "グラフィック設定で歌詞キャンバスの画質を選べます。歌詞のタイミングは変わりません。",
@@ -487,7 +487,7 @@
           "scope": "search",
           "summary": "Display Chinese titles, alternate titles, artists, albums and playlist results in Traditional Chinese while retaining provider identifiers and source values",
           "detail": {
-            "en": "Apply Traditional Chinese display to track names, aliases, artist names, albums, and playlist results without changing provider identifiers.",
+            "en": "Playback still uses the original provider entry.",
             "zh-TW": "曲名、別名、藝人、專輯與播放清單使用繁體顯示，不變更音源識別資料。",
             "zh-CN": "曲名、别名、艺人、专辑和播放列表使用繁体显示，不更改音源标识。",
             "ja": "曲名、別名、アーティスト、アルバム、プレイリストを繁体字で表示し、音源の識別情報は保持します。",
@@ -500,7 +500,7 @@
           "scope": "lyrics",
           "summary": "Display Chinese lyrics in Traditional Chinese without modifying the source text or its line and word timing",
           "detail": {
-            "en": "Convert displayed Chinese lyrics without rewriting files or changing line and word timing.",
+            "en": "This is a display preference, not a modification to imported or downloaded lyrics.",
             "zh-TW": "播放時以繁體呈現中文歌詞，不改寫檔案，也不變更逐行或逐字時間。",
             "zh-CN": "播放时以繁体显示中文歌词，不改写文件或更改逐行及逐字时间。",
             "ja": "歌詞ファイルや行・単語のタイミングを変えず、中国語の歌詞を繁体字で表示します。",
@@ -578,7 +578,7 @@
           "scope": "lyrics",
           "summary": "Retain authored line and word timing in mixed LRC and KRC exports; do not add estimated word timestamps to line-only lyrics",
           "detail": {
-            "en": "Exporting lyrics that mix word-timed and line-only cues retains the original word timestamps and does not invent word timings for line-only cues.",
+            "en": "A single export can contain both types of cue.",
             "zh-TW": "匯出混合逐字與逐行的歌詞時，保留原有的逐字時間；只有逐行時間的歌詞不會被補上推算的逐字時間。",
             "zh-CN": "导出混合逐字与逐行的歌词时，保留原有的逐字时间；只有逐行时间的歌词不会被添加推算的逐字时间。",
             "ja": "単語単位と行単位の歌詞が混在していても、元の単語タイミングを維持し、行単位の歌詞には推定タイミングを追加しません。",
@@ -591,7 +591,7 @@
           "scope": "backup",
           "summary": "Restore Smart, QQ Music First and QQ Music Only lyric-source preferences from backups without storing provider credentials",
           "detail": {
-            "en": "A settings backup retains the automatic lyric source mode, so restoring it carries over your chosen policy.",
+            "en": "After restoring settings, the same preference applies to automatic lyric selection.",
             "zh-TW": "可從設定備份還原智慧選擇、QQ 音樂優先或僅用 QQ 音樂等歌詞來源偏好，不會儲存音源登入憑證。",
             "zh-CN": "可从设置备份恢复智能选择、QQ 音乐优先或仅用 QQ 音乐等歌词来源偏好，不会保存音源登录凭据。",
             "ja": "設定のバックアップからスマート、QQ 音楽優先、QQ 音楽のみの歌詞ソース設定を復元できます。サービスのログイン情報は保存されません。",
@@ -617,7 +617,7 @@
           "scope": "packaging",
           "summary": "Reject Web packages that do not match their declared version, source revision or checksum",
           "detail": {
-            "en": "The release check refuses mismatched version tags, source revisions, or archive checksums before publication.",
+            "en": "A package that fails verification is not eligible for publication.",
             "zh-TW": "發布前會核對版本標籤、原始碼提交與下載檔校驗碼；有任何一項不符，就不能使用該封裝檔發布。",
             "zh-CN": "发布前会核对版本标签、源代码提交与下载包校验值；任一项不符，就不能使用该包发布。",
             "ja": "公開前にバージョンタグ、ソースのコミット、配布ファイルのチェックサムを照合し、不一致があれば公開用として扱いません。",
@@ -630,7 +630,7 @@
           "scope": "lyrics",
           "summary": "Preserve Japanese, Korean and Chinese text during layout and display-timing estimation",
           "detail": {
-            "en": "Preserve Japanese, Korean, and Chinese text when wrapping lyrics and estimating display timing.",
+            "en": "Keep source text intact even when characters combine or are represented by multiple code points.",
             "zh-TW": "歌詞換行及推算顯示時間時，保留日文、韓文和中文的字形與文字組合。",
             "zh-CN": "歌词换行及估算显示时间时，保留日语、韩语和中文的字形与文字组合。",
             "ja": "歌詞の折り返しと表示タイミングの推定で、日本語・韓国語・中国語の文字の組み合わせを保ちます。",
@@ -643,7 +643,7 @@
           "scope": "lyrics",
           "summary": "Distinguish a failed provider request from an empty lyric search, with an option to retry",
           "detail": {
-            "en": "When a configured lyrics source fails during manual search, show the error and offer Retry instead of reporting no matches.",
+            "en": "The Retry action keeps the current query and source.",
             "zh-TW": "手動搜尋時，若已設定的歌詞來源失敗，會顯示錯誤並提供重試，不再當成沒有結果。",
             "zh-CN": "手动搜索时，若已配置的歌词来源失败，会显示错误并提供重试，不再当作没有结果。",
             "ja": "手動検索で設定済みの歌詞サービスが失敗した場合、検索結果なしとは区別し、エラーと再試行を表示します。",
@@ -656,7 +656,7 @@
           "scope": "search",
           "summary": "Keep the floating help control out of touch search while leaving Ponder Help accessible in Settings",
           "detail": {
-            "en": "The floating Ponder help control no longer appears when opening search on touch devices. Help remains available in Settings.",
+            "en": "This leaves the search controls unobstructed on touch screens.",
             "zh-TW": "觸控裝置開啟搜尋時不再跳出 Ponder 浮動說明按鈕；說明仍可從設定開啟。",
             "zh-CN": "触控设备打开搜索时不再出现 Ponder 浮动帮助按钮；仍可从设置打开帮助。",
             "ja": "タッチ端末で検索を開いても Ponder のフローティングヘルプは表示されません。設定からは引き続き開けます。",
