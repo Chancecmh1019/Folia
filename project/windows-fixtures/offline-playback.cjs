@@ -50,6 +50,7 @@ async function openLibraryAfterOnboarding(page) {
 
 async function exerciseOfflinePlayback(page, version, {
   waitForMedia = (predicate, timeout) => page.waitForFunction(predicate, undefined, { timeout }),
+  afterFixtureReload = async () => {},
 } = {}) {
   // This is a disposable profile. Select a stable UI and decoder without testing preferences here.
   await page.evaluate(version => {
@@ -66,6 +67,7 @@ async function exerciseOfflinePlayback(page, version, {
     for (const [key, value] of Object.entries(preferences)) localStorage.setItem(key, value);
   }, version);
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await afterFixtureReload();
 
   // Replace only Chromium's native directory picker; the genuine FileSystemDirectoryHandle
   // points at an origin-private test directory and works with normal library persistence.

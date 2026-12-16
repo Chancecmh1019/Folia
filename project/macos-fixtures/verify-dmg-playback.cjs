@@ -95,9 +95,37 @@ async function main() {
       packaged: true, arch: architecture, sandboxDisabled: false,
       userData: profile, sessionData: path.join(profile, 'chromium-session'),
     });
-    await exerciseOfflinePlayback(page, version, {
-      waitForMedia: (predicate, timeout) => pollRenderer(page, predicate, value => value === true, timeout, 'the expected audio state'),
-    });
+    try {
+      await exerciseOfflinePlayback(page, version, {
+        waitForMedia: (predicate, timeout) => pollRenderer(page, predicate, value => value === true, timeout, 'the expected audio state'),
+        afterFixtureReload: () => pollRenderer(page, readStartup,
+          state => state.localEntry && state.ready === 'complete' && state.preloadDarwin &&
+            state.splash === false && state.rootChildren > 0,
+          50_000, 'the packaged renderer to finish its post-reload startup'),
+      });
+    } catch (error) {
+      // The runner uses a new profile and synthetic media only. Do not dump
+      // preference values, paths, URLs, provider data or full DOM text.
+      const renderer = await page.evaluate(() => ({
+        ready: document.readyState,
+        language: document.documentElement.lang,
+        rootChildren: document.getElementById('root')?.childElementCount ?? null,
+        splash: Boolean(document.getElementById('app-splash')),
+        folderTargets: document.querySelectorAll('[aria-label="Folder"]').length,
+        visibleDialogs: [...document.querySelectorAll('[role="dialog"]')]
+          .filter(node => node.getClientRects().length).length,
+        playbackPrompt: Boolean(document.querySelector('[data-testid="playback-entry-view-prompt"]')),
+        size: [window.innerWidth, window.innerHeight],
+        visibility: document.visibilityState,
+        focused: document.hasFocus(),
+        offline: navigator.onLine === false,
+      })).catch(() => null);
+      const window = await instance.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()
+        .slice(0, 4).map(win => ({ visible: win.isVisible(), focused: win.isFocused(), minimized: win.isMinimized(),
+          loading: win.webContents.isLoading(), crashed: win.webContents.isCrashed() }))).catch(() => null);
+      console.error('Packaged macOS playback diagnostics:', JSON.stringify({ renderer, window, signals: [...signals] }));
+      throw error;
+    }
   } finally {
     await instance.close();
   }
