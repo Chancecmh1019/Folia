@@ -10,6 +10,7 @@ import { selectPonderSettingsSnapshot, usePonderStore } from '../../../../stores
 import { useSettingsModalStore } from '../../../../stores/useSettingsModalStore';
 import { Button, Group, Reveal, Row, Segmented, Select, Toggle, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 import { FoundUpdateRow } from './FoundUpdateRow';
+import { DevReleaseRow } from './DevReleaseRow';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/GeneralPage.tsx
@@ -29,7 +30,7 @@ const O = {
     titlebarButtons: option(LAUNCH, 'alwaysShowMainWindowTitlebar', 'options.alwaysShowMainWindowTitlebar'),
     updateCheck: option(UPDATE, 'enableUpdateCheck', 'options.enableUpdateCheck'),
     autoUpdate: option(UPDATE, 'enableAutoUpdate', 'options.enableAutoUpdate'),
-    updateChannel: option(UPDATE, 'updateChannel', 'options.updateChannel'),
+    devRelease: option(UPDATE, 'devRelease', 'options.devRelease'),
     ponderHints: option(PONDER, 'ponderHintVisibility', 'options.ponderHints'),
 };
 
@@ -60,7 +61,6 @@ const GeneralPage: React.FC = () => {
                     ? t('options.appLanguageViVN')
                     : t('options.appLanguageEnUS');
 
-    const isInternalBuild = electronSettings.UPDATE_CHANNEL === 'internal';
     const autoUpdateSupported = Boolean(updateStatus?.autoUpdateSupported);
 
     return (
@@ -136,19 +136,7 @@ const GeneralPage: React.FC = () => {
                             <Toggle checked={electronSettings.ENABLE_AUTO_UPDATE && autoUpdateSupported} onChange={() => void update.onToggleAutoUpdate()} />
                         </Row>
                     </Reveal>
-                    <Row option={O.updateChannel} disabled={isInternalBuild}>
-                        <Select
-                            value={electronSettings.UPDATE_CHANNEL}
-                            options={isInternalBuild
-                                ? [{ value: 'internal', label: t('options.updateChannelInternal') }]
-                                : [
-                                    { value: 'realeco', label: t('options.updateChannelRealeco') },
-                                    { value: 'limo', label: t('options.updateChannelLimo') },
-                                    { value: 'cielo', label: t('options.updateChannelCielo') },
-                                ]}
-                            onChange={channel => void update.onUpdateChannelChange(channel as 'realeco' | 'limo' | 'cielo')}
-                        />
-                    </Row>
+                    <DevReleaseRow option={O.devRelease} />
                 </Group>
             )}
 

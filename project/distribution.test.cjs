@@ -237,3 +237,30 @@ test('no public stable means no startup prompt; a network failure is not a curre
     else await assert.rejects(result, /API unavailable/);
   }
 });
+
+test('development discovery is explicit, selects the highest newer dev tag and fails closed on foreign release URLs', async () => {
+  const { readOwnedDevRelease } = require('../electron/releaseDiscovery.cjs');
+  const { releasesUrl } = distributionConfig;
+  const entry = (tag_name, patch = {}) => ({
+    tag_name, draft: false, prerelease: true, published_at: '2026-12-16T00:00:00Z',
+    html_url: `${releasesUrl}/tag/${tag_name}`, ...patch,
+  });
+  const reviews = [
+    entry('v0.0.1-dev.1'), entry('v0.0.2-dev.1'), entry('v0.0.2-dev.10'), entry('v0.0.2-dev.2'),
+    entry('v0.0.4-dev.1', { draft: true }),
+    entry('v0.0.5', { prerelease: false }),
+    entry('v0.0.6-dev.1', { html_url: 'https://github.com/chthollyphile/folia-major/releases/tag/v0.0.6-dev.1' }),
+    entry('v0.0.7-web.preview.1'),
+    entry('v0.0.8-dev.1', { published_at: null }),
+    entry('v0.0.9-dev.0'),
+  ];
+  const check = (installedVersion) => readOwnedDevRelease({ ...distributionConfig, installedVersion, readText: async url => {
+    assert.equal(url, 'https://api.github.com/repos/Chancecmh1019/Folia/releases?per_page=50');
+    return JSON.stringify(reviews);
+  } });
+  assert.deepEqual(await check('0.0.1'), {
+    version: '0.0.2-dev.10',
+    updateUrl: `${releasesUrl}/tag/v0.0.2-dev.10`,
+  });
+  assert.equal(await check('0.0.2'), null);
+});

@@ -98,7 +98,7 @@ const {
 } = require('./updateChannels.cjs');
 const { settleWithin } = require('./updateCheckMirrors.cjs');
 const { readNetRequestText } = require('./netRequestText.cjs');
-const { readLatestOwnedStableRelease, getOwnedReleaseUrl } = require('./releaseDiscovery.cjs');
+const { readLatestOwnedStableRelease, readOwnedDevRelease, getOwnedReleaseUrl } = require('./releaseDiscovery.cjs');
 const { bindSafeNetFetch } = require('./safeNetFetch.cjs');
 
 // Electron's net.fetch, except that a status no Response can hold rejects instead of crashing main (safeNetFetch.cjs).
@@ -3998,21 +3998,9 @@ function normalizeVersion(value) {
   return typeof value === 'string' ? value.trim().replace(/^v/i, '') : '';
 }
 
-function getPackagedReleaseChannel() {
-  try {
-    const packageJsonPath = path.join(app.getAppPath(), 'package.json');
-    const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
-    return packageJson.foliaReleaseChannel;
-  } catch {
-    return null;
-  }
-}
-
 function getCurrentReleaseChannel() {
-  return resolveReleaseChannel(
-    app.getVersion(),
-    distributionConfig.releaseChannel(store.get(UPDATE_CHANNEL_SETTING_KEY) || getPackagedReleaseChannel()),
-  );
+  // Older preferences cannot opt anyone into testing builds. Development releases are requested separately.
+  return resolveReleaseChannel(app.getVersion(), distributionConfig.releaseChannel('realeco'));
 }
 
 function normalizeUpdateChannelSelection(value) {
@@ -4253,7 +4241,8 @@ function runUpdaterCheck(updater) {
 function configureAutoUpdaterChannel(updater) {
   const releaseChannel = getCurrentReleaseChannel();
   updater.channel = releaseChannel.updaterChannel;
-  updater.allowPrerelease = releaseChannel.allowPrerelease;
+  updater.allowPrerelease = false;
+  updater.allowDowngrade = false;
 
   const providerConfig = getUpdateProviderConfig(releaseChannel, FOLIA_GITHUB_REPOSITORY);
   if (providerConfig) {
@@ -4385,6 +4374,42 @@ async function checkForUpdates({ manual = false } = {}) {
 }
 
 // Release announcements use the public GitHub API. The updater remains a separate, opt-in path.
+async function getGitHubReleaseReader() {
+  const ses = session.fromPartition('folia-update-check');
+  await ses.setProxy({ mode: 'system' });
+  return (url) => readNetRequestText({
+    net: electronNet,
+    session: ses,
+    url,
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': `Folia/${app.getVersion()}` },
+    signal: AbortSignal.timeout(15000),
+    redirect: 'error',
+    maxBytes: 1024 * 1024,
+  });
+}
+
+let previewDiscoveryInFlight = null;
+let selectedDevRelease = null;
+function checkForDevRelease() {
+  if (!isPackagedUpdateRuntime() || !isUpdateCheckSupported()) return { status: 'unsupported' };
+  if (previewDiscoveryInFlight) return previewDiscoveryInFlight;
+  selectedDevRelease = null;
+  previewDiscoveryInFlight = (async () => {
+    try {
+      selectedDevRelease = await readOwnedDevRelease({
+        repository: FOLIA_GITHUB_REPOSITORY,
+        releasesUrl: FOLIA_RELEASES_URL,
+        installedVersion: app.getVersion(),
+        readText: await getGitHubReleaseReader(),
+      });
+      return selectedDevRelease ? { status: 'available', version: selectedDevRelease.version } : { status: 'latest' };
+    } catch {
+      return { status: 'error' };
+    }
+  })().finally(() => { previewDiscoveryInFlight = null; });
+  return previewDiscoveryInFlight;
+}
+
 let manualDiscoveryInFlight = null;
 function checkForManualUpdateAvailability(manual) {
   if (manualDiscoveryInFlight) return manualDiscoveryInFlight;
@@ -4392,20 +4417,10 @@ function checkForManualUpdateAvailability(manual) {
   manualDiscoveryInFlight = (async () => {
     setUpdateState({ status: 'checking', error: null, downloadProgress: null });
     try {
-      const ses = session.fromPartition('folia-update-check');
-      await ses.setProxy({ mode: 'system' });
       const found = await readLatestOwnedStableRelease({
         repository: FOLIA_GITHUB_REPOSITORY,
         releasesUrl: FOLIA_RELEASES_URL,
-        readText: (url) => readNetRequestText({
-          net: electronNet,
-          session: ses,
-          url,
-          headers: { Accept: 'application/vnd.github+json', 'User-Agent': `Folia/${app.getVersion()}` },
-          signal: AbortSignal.timeout(15000),
-          redirect: 'error',
-          maxBytes: 256 * 1024,
-        }),
+        readText: await getGitHubReleaseReader(),
       });
       if (!manual && !getUpdateCheckEnabled()) return getUpdateStatus();
       const hasUpdate = found && compareVersions(found.version, app.getVersion()) > 0;
@@ -7209,6 +7224,16 @@ ipcMain.handle('updates-get-status', () => {
 
 ipcMain.handle('updates-check', firstParty('updates-check', () => {
   return checkForUpdates({ manual: true });
+}));
+
+ipcMain.handle('updates-check-dev', firstParty('updates-check-dev', () => {
+  return checkForDevRelease();
+}));
+
+ipcMain.handle('updates-open-dev-release', firstParty('updates-open-dev-release', async (_event, version) => {
+  if (!selectedDevRelease || selectedDevRelease.version !== version) return false;
+  await shell.openExternal(selectedDevRelease.updateUrl);
+  return true;
 }));
 
 ipcMain.handle('updates-mark-seen', firstParty('updates-mark-seen', (event, version) => {
