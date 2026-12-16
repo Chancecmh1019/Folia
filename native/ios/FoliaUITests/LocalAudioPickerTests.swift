@@ -60,6 +60,11 @@ final class LocalAudioPickerTests: XCTestCase {
         save.tap()
         let confirm = app.buttons["Choose audio files"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 8))
+        app.buttons["cancel-playlist-import"].tap()
+        makeVisible(save, in: app)
+        XCTAssertFalse(app.cells["FoliaSmoke, wav"].exists, "Cancelling must not open Files")
+        save.tap()
+        XCTAssertTrue(confirm.waitForExistence(timeout: 8))
         confirm.tap()
         let file = app.cells["FoliaSmoke, wav"].firstMatch
         if !file.waitForExistence(timeout: 3) {
