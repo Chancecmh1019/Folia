@@ -60,4 +60,10 @@
     <string name="remote_library_rate">曲库收到过多请求。请稍后重试。</string>
     <string name="remote_library_response">曲库返回了不受支持的目录或音频格式。</string>
     <string name="browse_lyrics">浏览同步歌词</string>
+    <string name="remote_library_playlists">浏览播放列表</string>
+    <string name="remote_library_playlist_connection">请输入 HTTPS 服务器地址和有效的 API 密钥。</string>
+    <string name="remote_library_no_playlists">此曲库没有可用的播放列表。</string>
+    <string name="remote_library_empty_playlist">此播放列表没有可播放的歌曲。</string>
+    <string name="remote_library_playlist_limit">%1$s · 显示前 100 项中的歌曲</string>
+    <string name="remote_library_playlist_list_title">曲库播放列表（最多 50 个）</string>
 </resources>

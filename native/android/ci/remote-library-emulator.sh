@@ -36,7 +36,7 @@ timeout 150 adb shell am instrument -r -w -e port "$port" -e ca "$cert" \
     app.folia.player.dev.test/app.folia.player.remote.RemoteTransportProbe | tee "$scratch/result.log"
 grep -F 'INSTRUMENTATION_RESULT: folia_result=PASS ' "$scratch/result.log"
 grep -F 'INSTRUMENTATION_CODE: -1' "$scratch/result.log"
-test "$(grep -c '^AUTH_REFUSED$' "$scratch/fixture.log")" = 1
+test "$(grep -c '^AUTH_REFUSED$' "$scratch/fixture.log")" = 2
 if grep -q 'UNEXPECTED_REDIRECT' "$scratch/fixture.log"; then
     echo "A redirect was followed by the Android client" >&2
     exit 1

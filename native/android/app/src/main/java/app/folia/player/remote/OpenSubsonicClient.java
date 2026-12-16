@@ -57,6 +57,28 @@ public final class OpenSubsonicClient {
         }
     }
 
+    public static final class Playlist {
+        public final String id;
+        public final String name;
+        public final int songCount;
+        private final URI owner;
+        private Playlist(URI owner, String id, String name, int songCount) {
+            this.owner = owner;
+            this.id = id;
+            this.name = name;
+            this.songCount = songCount;
+        }
+    }
+
+    public static final class PlaylistRows {
+        public final List<Track> tracks;
+        public final boolean truncated;
+        private PlaylistRows(List<Track> tracks, boolean truncated) {
+            this.tracks = tracks;
+            this.truncated = truncated;
+        }
+    }
+
     public OpenSubsonicClient(String address) throws ServiceException {
         try {
             if (address == null || address.length() > 2048) throw new URISyntaxException("", "");
@@ -114,13 +136,55 @@ public final class OpenSubsonicClient {
         fields.put("songCount", String.valueOf(MAX_SONGS));
         JSONObject result = json("search3", fields).optJSONObject("searchResult3");
         if (result == null) throw new ServiceException(Failure.INVALID_REPLY);
-        JSONArray songs = result.optJSONArray("song");
-        if (songs == null) {
-            if (result.has("song") && !result.isNull("song")) throw new ServiceException(Failure.INVALID_REPLY);
-            return Collections.emptyList();
+        return parseTracks(result, "song", MAX_SONGS);
+    }
+
+    /** Lists playlists visible to this account. No username override or server writes. */
+    public List<Playlist> playlists(String apiKey) throws ServiceException {
+        JSONObject response = json("getPlaylists", authenticated(apiKey)).optJSONObject("playlists");
+        if (response == null) throw new ServiceException(Failure.INVALID_REPLY);
+        JSONArray rows = optionalArray(response, "playlist");
+        if (rows == null) return Collections.emptyList();
+        List<Playlist> available = new ArrayList<>();
+        for (int i = 0; i < Math.min(50, rows.length()); i++) {
+            JSONObject entry = rows.optJSONObject(i);
+            if (entry == null) continue;
+            String id = text(entry, "id", 240);
+            String name = text(entry, "name", 240);
+            if (id.isEmpty() || name.isEmpty()) continue;
+            available.add(new Playlist(base, id, name, Math.max(0, entry.optInt("songCount", 0))));
         }
+        if (rows.length() > 0 && available.isEmpty()) throw new ServiceException(Failure.INVALID_REPLY);
+        return Collections.unmodifiableList(available);
+    }
+
+    /** Resolves an issued playlist row on the same session and preserves server ordering. */
+    public PlaylistRows playlistTracks(Playlist selected, String apiKey) throws ServiceException {
+        if (selected == null || selected.owner != base) throw new ServiceException(Failure.CONFIGURATION);
+        Map<String, String> fields = authenticated(apiKey);
+        fields.put("id", selected.id);
+        JSONObject response = json("getPlaylist", fields).optJSONObject("playlist");
+        if (response == null || !selected.id.equals(text(response, "id", 240))) {
+            throw new ServiceException(Failure.INVALID_REPLY);
+        }
+        JSONArray rows = optionalArray(response, "entry");
+        if (rows == null) return new PlaylistRows(Collections.emptyList(), false);
+        return new PlaylistRows(parseTracks(response, "entry", 100), rows.length() > 100);
+    }
+
+    private static JSONArray optionalArray(JSONObject result, String key) throws ServiceException {
+        JSONArray rows = result.optJSONArray(key);
+        if (rows == null && result.has(key) && !result.isNull(key)) {
+            throw new ServiceException(Failure.INVALID_REPLY);
+        }
+        return rows;
+    }
+
+    private List<Track> parseTracks(JSONObject result, String key, int limit) throws ServiceException {
+        JSONArray songs = optionalArray(result, key);
+        if (songs == null) return Collections.emptyList();
         List<Track> tracks = new ArrayList<>();
-        for (int i = 0; i < Math.min(MAX_SONGS, songs.length()); i++) {
+        for (int i = 0; i < Math.min(limit, songs.length()); i++) {
             JSONObject item = songs.optJSONObject(i);
             if (item == null || item.optBoolean("isDir", false) || item.optBoolean("isVideo", false)) continue;
             String id = text(item, "id", 240);

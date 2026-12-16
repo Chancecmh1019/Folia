@@ -46,6 +46,19 @@ public final class RemoteTransportProbe extends Instrumentation {
             require(rows.size() == 1 && "Folia CI".equals(rows.get(0).artist) && rows.get(0).duration == 18,
                 "catalog fields or exclusion rules failed");
             require(live.search("empty", KEY).isEmpty(), "missing track not reported as empty");
+            List<OpenSubsonicClient.Playlist> playlists = live.playlists(KEY);
+            require(playlists.size() == 2 && "Authorized fixture".equals(playlists.get(0).name),
+                "authorized playlist was not returned");
+            OpenSubsonicClient.PlaylistRows playlist = live.playlistTracks(playlists.get(0), KEY);
+            require(!playlist.truncated && playlist.tracks.size() == 3
+                && "Other track".equals(playlist.tracks.get(0).title)
+                && playlist.tracks.get(1).id.equals(rows.get(0).id)
+                && playlist.tracks.get(1).id.equals(playlist.tracks.get(2).id),
+                "playlist entry order, duplicates, or video filtering failed");
+            require(live.playlistTracks(playlists.get(1), KEY).tracks.isEmpty(), "empty playlist was not empty");
+            expect(OpenSubsonicClient.Failure.AUTHENTICATION, () -> live.playlists("bad-fixture-key"));
+            OpenSubsonicClient unbound = new OpenSubsonicClient(loopback + "/music");
+            expect(OpenSubsonicClient.Failure.CONFIGURATION, () -> unbound.playlistTracks(playlists.get(0), KEY));
             android.media.MediaMetadata metadata = new TrackCredits(rows.get(0).artist, rows.get(0).album)
                 .metadata(rows.get(0).title, 18_000);
             require("Folia CI".equals(metadata.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST))
@@ -74,7 +87,7 @@ public final class RemoteTransportProbe extends Instrumentation {
                 require(source.readAt(size, buffer, 0, 64) == -1, "remote end-of-file mismatch");
             }
             MediaPlayer player = new MediaPlayer();
-            try (MediaDataSource source = live.source(rows.get(0), KEY)) {
+            try (MediaDataSource source = live.source(playlist.tracks.get(1), KEY)) {
                 try {
                     player.setDataSource(source);
                     player.prepare();
@@ -94,7 +107,7 @@ public final class RemoteTransportProbe extends Instrumentation {
                     player.release();
                 }
             }
-            receipt.putString("folia_result", "PASS TLS validation, synthetic auth/refusal, redirect blocking, bounded original WAV ranges, native seek/play/pause");
+            receipt.putString("folia_result", "PASS TLS validation, synthetic auth/refusal, redirect blocking, bounded original WAV ranges, native seek/play/pause from an authorized playlist");
             finish(Activity.RESULT_OK, receipt);
         } catch (Throwable failure) {
             receipt.putString("folia_result", "FAIL " + failure.getClass().getSimpleName() + ": " + failure.getMessage());
