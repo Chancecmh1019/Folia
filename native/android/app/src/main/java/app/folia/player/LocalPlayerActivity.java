@@ -48,7 +48,10 @@ public final class LocalPlayerActivity extends Activity {
     private int shownLyric = Integer.MIN_VALUE;
     private TextView lyricLine, lyricStatus;
     private Button pickLyric, previous, next;
-    private TextView queuePosition;
+    private Button queuePosition;
+    private final ExecutorService queueReader = Executors.newSingleThreadExecutor();
+    private AlertDialog queueDialog;
+    private int queueRequest;
     private List<Uri> pendingQueue;
     private LinearLayout queueControls;
     private Uri restoreLyrics, restoreAudio;
@@ -145,8 +148,9 @@ public final class LocalPlayerActivity extends Activity {
         queueControls.addView(previous, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         queueControls.addView(next, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         layout.addView(queueControls);
-        queuePosition = line(14);
+        queuePosition = new Button(this);
         queuePosition.setVisibility(View.GONE);
+        queuePosition.setOnClickListener(v -> showQueue());
         layout.addView(queuePosition);
         name = line(18);
         name.setText(R.string.no_audio);
@@ -264,6 +268,46 @@ public final class LocalPlayerActivity extends Activity {
         }
     }
 
+    private void showQueue() {
+        if (playback == null || !playback.ready() || queueDialog != null) return;
+        LocalPlaybackService service = playback;
+        List<Uri> snapshot = new ArrayList<>(service.queuedTracks());
+        if (snapshot.size() < 2) return;
+        int request = ++queueRequest;
+        queuePosition.setEnabled(false);
+        queueReader.execute(() -> {
+            String[] labels = new String[snapshot.size()];
+            for (int i = 0; i < labels.length; i++) {
+                if (Thread.currentThread().isInterrupted()) return;
+                labels[i] = displayName(snapshot.get(i));
+            }
+            loop.post(() -> {
+                if (request != queueRequest || isFinishing() || isDestroyed()) return;
+                queuePosition.setEnabled(true);
+                if (!foreground || !isCurrentQueue(service, snapshot)) return;
+                queueDialog = new AlertDialog.Builder(this)
+                    .setTitle(R.string.queue_list_title)
+                    .setSingleChoiceItems(labels, service.queueIndex(), (dialog, index) -> {
+                        dialog.dismiss();
+                        if (isCurrentQueue(service, snapshot)) {
+                            service.selectQueueIndex(index);
+                        } else {
+                            android.widget.Toast.makeText(this, R.string.queue_changed,
+                                android.widget.Toast.LENGTH_SHORT).show();
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .create();
+                queueDialog.setOnDismissListener(dialog -> queueDialog = null);
+                queueDialog.show();
+            });
+        });
+    }
+
+    private boolean isCurrentQueue(LocalPlaybackService service, List<Uri> snapshot) {
+        return playback == service && service.ready() && service.queuedTracks().equals(snapshot);
+    }
+
     private void chooseLyrics() {
         try {
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -378,7 +422,11 @@ public final class LocalPlayerActivity extends Activity {
         next.setEnabled(ready && index >= 0 && index + 1 < size);
         queueControls.setVisibility(size > 1 ? View.VISIBLE : View.GONE);
         queuePosition.setVisibility(size > 1 ? View.VISIBLE : View.GONE);
-        if (size > 1) queuePosition.setText(getString(R.string.queue_position, index + 1, size));
+        if (size > 1) {
+            String label = getString(R.string.queue_position, index + 1, size);
+            queuePosition.setText(label);
+            queuePosition.setContentDescription(getString(R.string.queue_open_description, label));
+        }
         name.setText(track == null ? getString(R.string.no_audio) : playback.title());
         int message = playback == null ? 0 : playback.status();
         status.setText(message == 0 ? "" : getString(message));
@@ -442,6 +490,9 @@ public final class LocalPlayerActivity extends Activity {
         loop.removeCallbacks(tick);
         lyricLoadGeneration++;
         lyricReader.shutdownNow();
+        queueRequest++;
+        queueReader.shutdownNow();
+        if (queueDialog != null) queueDialog.dismiss();
         if (playback != null) playback.unobserve(playbackChanged);
         if (bound) unbindService(playerConnection);
         super.onDestroy();

@@ -29,4 +29,7 @@
     <string name="queue_next">다음 곡</string>
     <string name="queue_position">%2$d곡 중 %1$d번째</string>
     <string name="error_queue">대기열에 추가할 오디오 파일은 최대 200개까지 선택할 수 있습니다.</string>
+    <string name="queue_list_title">재생 대기열</string>
+    <string name="queue_open_description">재생 대기열 보기, %1$s</string>
+    <string name="queue_changed">재생 대기열이 변경되었습니다. 대기열을 다시 열어 곡을 선택해 주세요.</string>
 </resources>
