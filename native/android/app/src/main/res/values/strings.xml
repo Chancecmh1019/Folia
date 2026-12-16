@@ -21,4 +21,9 @@
     <string name="release_notes_title">Version updates · v%1$s</string>
     <string name="release_notes_unavailable">No release notes are bundled for this installed version.</string>
     <string name="release_notes_0_0_1">The native Android app opens a local audio file through the system picker and plays it without an account. Play, pause and seek are available while the app is open. The original file is not changed. Online providers, the library editor and background playback are not included.</string>
+    <string name="choose_lyrics">Choose a lyric file (LRC)</string>
+    <string name="lyrics_optional">Select a UTF-8 LRC file to display synchronized lyrics for the current track.</string>
+    <string name="lyrics_loading">Reading lyric file…</string>
+    <string name="lyrics_loaded">Synchronized lyrics are ready.</string>
+    <string name="lyrics_failed">Unable to read timed lyrics. Choose a UTF-8 LRC file with line timestamps. The current track is unchanged.</string>
 </resources>

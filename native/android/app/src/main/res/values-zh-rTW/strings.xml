@@ -19,4 +19,9 @@
     <string name="release_notes_title">版本更新 · v%1$s</string>
     <string name="release_notes_unavailable">目前沒有這個已安裝版本的內建更新說明。</string>
     <string name="release_notes_0_0_1">Android 原生版可透過系統檔案選擇器開啟本機音訊，不必登入。開啟應用程式時可播放、暫停，或跳到指定時間，不會更動原始檔案。本版不包含線上音源、曲庫編輯器或背景播放。</string>
+    <string name="choose_lyrics">選擇歌詞檔（LRC）</string>
+    <string name="lyrics_optional">選擇 UTF-8 編碼的 LRC 檔，即可為目前曲目顯示同步歌詞。</string>
+    <string name="lyrics_loading">正在讀取歌詞檔…</string>
+    <string name="lyrics_loaded">同步歌詞已載入。</string>
+    <string name="lyrics_failed">無法讀取同步歌詞。請選擇含逐行時間標記的 UTF-8 LRC 檔。目前曲目不受影響。</string>
 </resources>
