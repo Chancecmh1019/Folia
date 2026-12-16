@@ -1485,34 +1485,6 @@
         }
       }
     },
-    "Connect to a library you can access, search its catalog, and play supported original audio. Folia does not save the API key.": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "連線至您有權使用的曲庫，搜尋歌曲並播放支援的原始音訊。Folia 不會儲存 API 金鑰。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "连接至您有权使用的曲库，搜索歌曲并播放受支持的原始音频。Folia 不会保存 API 密钥。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "利用を許可されたライブラリに接続し、カタログを検索して対応する元音源を再生できます。Folia は API キーを保存しません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사용 권한이 있는 보관함에 연결해 카탈로그를 검색하고 지원되는 원본 오디오를 재생할 수 있습니다. Folia는 API 키를 저장하지 않습니다."
-          }
-        }
-      }
-    },
     "Mobile scope": {
       "localizations": {
         "zh-Hant": {
@@ -1817,6 +1789,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "재생 목록 저장"
+          }
+        }
+      }
+    },
+    "Connect to a library you can access, search its catalog, and play supported original audio. Folia does not save the API key. Browse the playlists available to your authorized Navidrome account, then select a supported track to play. Folia reads playlists without modifying the server.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線至您有權使用的曲庫，搜尋歌曲並播放支援的原始音訊。Folia 不會儲存 API 金鑰。瀏覽您有權存取的 Navidrome 播放清單，再選取支援的歌曲開始播放。Folia 只讀取播放清單，不會修改伺服器資料。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接至您有权使用的曲库，搜索歌曲并播放受支持的原始音频。Folia 不会保存 API 密钥。浏览您有权访问的 Navidrome 播放列表，再选择受支持的歌曲播放。Folia 仅读取播放列表，不会修改服务器数据。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用を許可されたライブラリに接続し、カタログを検索して対応する元音源を再生できます。Folia は API キーを保存しません。利用が許可された Navidrome のプレイリストを参照し、対応する曲を選んで再生できます。Folia はプレイリストを読み取るだけでサーバーの内容は変更しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용 권한이 있는 보관함에 연결해 카탈로그를 검색하고 지원되는 원본 오디오를 재생할 수 있습니다. Folia는 API 키를 저장하지 않습니다. 접근 권한이 있는 Navidrome 재생 목록을 찾아보고 지원되는 곡을 선택해 재생할 수 있습니다. Folia는 재생 목록을 읽기만 하며 서버 데이터를 변경하지 않습니다."
           }
         }
       }
