@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
 const path = require('node:path');
 const { guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker } = require('./run.cjs');
 const { getFixtureIdentities, buildFixture } = require('./build.cjs');
@@ -12,6 +13,31 @@ const manifest = require('../../package.json');
 const realProject = path.resolve(__dirname, '../..');
 const receipt = 'folia-windows-player-result.json';
 const sentry = 'qualification-sentinel.txt';
+
+async function sha256(file) {
+  const digest = createHash('sha256');
+  for await (const chunk of fs.createReadStream(file)) digest.update(chunk);
+  return digest.digest('hex');
+}
+
+// Stage only the exact installer exercised above, after it passes. No Release or tag.
+async function stageVerifiedInstaller(installer, runnerTemp, proof, installerSha256) {
+  assert.match(proof.sha, /^[a-f0-9]{40}$/);
+  assert.match(proof.version, /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
+  assert.match(installerSha256, /^[a-f0-9]{64}$/);
+  const stage = path.join(runnerTemp, 'folia-windows-branding-manual');
+  fs.mkdirSync(stage);
+  const name = `Folia-${proof.version}-windows-x64-manual.exe`;
+  const copy = path.join(stage, name);
+  fs.copyFileSync(installer, copy, fs.constants.COPYFILE_EXCL);
+  assert.equal(await sha256(copy), installerSha256, 'Staged installer differs from tested bytes');
+  fs.writeFileSync(path.join(stage, 'SHA256SUMS.txt'), `${installerSha256}  ${name}\n`, { flag: 'wx' });
+  fs.writeFileSync(path.join(stage, 'SOURCE_COMMIT'), `${proof.sha}\n`, { flag: 'wx' });
+  fs.writeFileSync(path.join(stage, 'DISTRIBUTION_VERSION'), `${proof.version}\n`, { flag: 'wx' });
+  fs.writeFileSync(path.join(stage, 'folia-windows-manual.json'), JSON.stringify({
+    ...proof, scope: 'manual-test-only', baselineKind: 'synthetic-fixture', installerSha256,
+  }, null, 2) + '\n', { flag: 'wx' });
+}
 
 function printStartupErrorSummary(program, profile) {
   for (const directory of [path.join(path.dirname(program), 'logs'), path.join(profile, 'logs')]) {
@@ -71,6 +97,7 @@ async function qualifyPlayer() {
   });
   const installer = path.join(output, 'folia-player-qualification.exe');
   assert(files.some(file => path.resolve(file) === installer) && fs.existsSync(installer), 'Expected real qualification installer');
+  const installerSha256 = expandedSmoke ? await sha256(installer) : null;
   console.log('PASS actual Folia installer built without publishing');
   runInstaller(baselineInstaller, ['/S', '/currentuser']);
   const baselineInstalled = validateInstalled(baseline);
@@ -154,13 +181,17 @@ async function qualifyPlayer() {
   } finally {
     await older.stop();
   }
-  fs.writeFileSync(path.join(runnerTemp, receipt), JSON.stringify({
+  const proof = {
     runId: process.env.GITHUB_RUN_ID,
     sha: process.env.GITHUB_SHA,
+    version: manifest.version,
     installedActualPlayer: true,
     offlinePlaybackPassed: true,
+    preservedBothProfiles: true,
     passed: true,
-  }), { flag: 'wx' });
+  };
+  if (expandedSmoke) await stageVerifiedInstaller(installer, runnerTemp, proof, installerSha256);
+  fs.writeFileSync(path.join(runnerTemp, receipt), JSON.stringify(proof), { flag: 'wx' });
 }
 
 qualifyPlayer().catch(error => {
