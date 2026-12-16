@@ -9,7 +9,6 @@ import { selectPonderSettingsSnapshot, usePonderStore } from '../../../../stores
 import { useSettingsModalStore } from '../../../../stores/useSettingsModalStore';
 import { Button, Group, Reveal, Row, Segmented, Select, Toggle, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 import { FoundUpdateRow } from './FoundUpdateRow';
-import { ChinaDrivesRow } from './ChinaDrivesRow';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/GeneralPage.tsx
@@ -74,7 +73,6 @@ const GeneralPage: React.FC = () => {
                         value={languagePreference}
                         options={[
                             { value: 'system', label: t('options.appLanguageSystem') },
-                            { value: 'zh-CN', label: t('options.appLanguageZhCN') },
                             { value: 'zh-TW', label: t('options.appLanguageZhTW') },
                             { value: 'en', label: t('options.appLanguageEnUS') },
                             { value: 'in', label: t('options.appLanguageInID') },
@@ -116,7 +114,7 @@ const GeneralPage: React.FC = () => {
                     foot={t(autoUpdateSupported ? 'options.autoUpdateGithubNotice' : 'options.updateCheckGithubNotice')}
                 >
                     <FoundUpdateRow />
-                    <ChinaDrivesRow />
+
                     <Row
                         option={O.updateCheck}
                         hint={t(updateStatus?.updateCheckSupportReason === 'channel' ? 'options.updateUnsupportedChannel' : 'options.enableUpdateCheckDesc')}

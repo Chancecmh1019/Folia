@@ -1,0 +1,77 @@
+name: iOS device archive qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'native/ios/**'
+      - '.github/workflows/ios-device-archive.yml'
+      - 'package.json'
+  push:
+    branches: [main]
+    paths:
+      - 'native/ios/**'
+      - '.github/workflows/ios-device-archive.yml'
+      - 'package.json'
+permissions:
+  contents: read
+concurrency:
+  group: folia-ios-device-archive-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  archive-iphoneos:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and verify the unsigned iPhoneOS archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          version="$(jq -er '.version' package.json)"
+          core="${version%%-*}"
+          [[ "$core" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$GITHUB_RUN_NUMBER" =~ ^[1-9][0-9]*$ ]]
+
+          xcode="$(xcodebuild -version | sed -n 's/^Xcode //p')"
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+          [[ "$xcode" =~ ^[0-9]+(\.[0-9]+)+$ && "$sdk" =~ ^[0-9]+(\.[0-9]+)+$ ]]
+          (( ${xcode%%.*} >= 26 && ${sdk%%.*} >= 26 ))
+
+          arc="$RUNNER_TEMP/Folia.xcarchive"
+          xcodebuild -project native/ios/Folia.xcodeproj -scheme FoliaDeviceArchive \
+            -configuration Release -destination 'generic/platform=iOS' -archivePath "$arc" \
+            CODE_SIGNING_ALLOWED=NO ARCHS=arm64 MARKETING_VERSION="$core" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" FOLIA_DISTRIBUTION_VERSION="$version" archive
+
+          app="$arc/Products/Applications/Folia.app"
+          info="$app/Info.plist"
+          app_value() { /usr/libexec/PlistBuddy -c "Print :$1" "$info"; }
+          test "$(app_value CFBundleIdentifier)" = app.folia.player
+          test "$(app_value CFBundleShortVersionString)" = "$core"
+          test "$(app_value CFBundleVersion)" = "$GITHUB_RUN_NUMBER"
+          test "$(app_value FoliaDistributionVersion)" = "$version"
+          test "$(app_value CFBundleSupportedPlatforms:0)" = iPhoneOS
+          test "$(app_value CFBundleExecutable)" = Folia
+          test "$(xcrun lipo -archs "$app/Folia")" = arm64
+          test ! -e "$app/embedded.mobileprovision"
+
+          out="$RUNNER_TEMP/folia-ios-device-evidence"
+          mkdir "$out"
+          printf 'Xcode %s\niPhoneOS SDK %s\n' "$xcode" "$sdk" > "$out/APPLE_TOOLCHAIN"
+          xcrun vtool -show-build "$app/Folia" > "$out/MACHO-BUILD.txt"
+          grep -Eq '^[[:space:]]*platform[[:space:]]+IOS[[:space:]]*$' "$out/MACHO-BUILD.txt"
+          ditto -c -k --keepParent "$arc" "$out/Folia-iPhoneOS-unsigned.xcarchive.zip"
+          printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_COMMIT"
+          printf '%s\n' "$version" > "$out/DISTRIBUTION_VERSION"
+          printf 'Unsigned device archive for build inspection. Not an IPA, installable package, or store release.\n' > "$out/SCOPE"
+          (cd "$out"; shasum -a 256 Folia-iPhoneOS-unsigned.xcarchive.zip > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: folia-ios-device-archive-unsigned-${{ github.sha }}
+          path: ${{ runner.temp }}/folia-ios-device-evidence/
+          if-no-files-found: error
+          retention-days: 7

@@ -1,3 +1,4 @@
+import { localizeMarketText, traditionalMarketText } from './traditionalMarketText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, Boxes, CheckSquare, CircleCheck, CloudOff, Download, ExternalLink, FolderOpen, Power, RefreshCw, Store, TriangleAlert, Upload, X } from 'lucide-react';
@@ -128,16 +129,21 @@ export const ModsWorkbench: React.FC<ModsWorkbenchProps> = ({ classes, isDayligh
         if (selectedModId) setActiveKey(`mod:${selectedModId}`);
     }, [selectedModId]);
 
+    const marketLanguage = i18n.resolvedLanguage ?? i18n.language ?? '';
     const categoryLabel = useCallback((id: string) => {
         const category = catalog?.categories.find((entry) => entry.id === id);
         if (!category) return id === 'other' ? t('mods.view.categoryOther') : id;
-        return i18n.language.startsWith('zh') ? category.label['zh-CN'] : category.label.en;
-    }, [catalog, i18n.language, t]);
+        return marketLanguage.startsWith('zh') ? localizeMarketText(category.label['zh-CN'], marketLanguage) : category.label.en;
+    }, [catalog, marketLanguage, t]);
 
-    const items = useMemo(() => buildModViewItems(mods, catalog, categoryLabel), [mods, catalog, categoryLabel]);
+    const items = useMemo(() => buildModViewItems(mods, catalog, categoryLabel).map((item) => ({
+        ...item,
+        name: localizeMarketText(item.name, marketLanguage),
+        description: item.description === null ? null : localizeMarketText(item.description, marketLanguage),
+    })), [mods, catalog, categoryLabel, marketLanguage]);
     const parsed = useMemo(() => parseModsQuery(query), [query]);
     const searching = !isEmptyModsQuery(parsed);
-    const results = useMemo(() => (searching ? searchModViewItems(items, parsed, sort) : null), [items, parsed, searching, sort]);
+    const results = useMemo(() => (searching ? searchModViewItems(items, parsed, sort, traditionalMarketText) : null), [items, parsed, searching, sort]);
     const sections = useMemo(() => (searching ? null : sectionModViewItems(items, catalog?.categories ?? [], sort)), [items, catalog, searching, sort]);
     const activeItem = items.find((item) => item.key === activeKey) ?? null;
     // Wide, the detail side is never empty while there is anything to show.
@@ -158,7 +164,8 @@ export const ModsWorkbench: React.FC<ModsWorkbenchProps> = ({ classes, isDayligh
             const before = useModsStore.getState().mods.find((mod) => mod.id === modId);
             const answer = await market().install(modId);
             const catalog = market().catalog;
-            const name = catalog?.mods.find((entry) => entry.id === modId)?.name ?? catalog?.awesome.find((entry) => entry.id === modId)?.name ?? modId;
+            const rawName = catalog?.mods.find((entry) => entry.id === modId)?.name ?? catalog?.awesome.find((entry) => entry.id === modId)?.name;
+            const name = rawName ? localizeMarketText(rawName, marketLanguage) : modId;
             // An Awesome-Folia entry, once installed from its release, is shown as the installed mod's line.
             if (answer.ok) setActiveKey((key) => (key === `awesome:${modId}` ? `mod:${modId}` : key));
             report(answer, 'install-failed', before ? t('mods.view.updated', { name }) : t('mods.view.installed', { name }));
@@ -201,7 +208,7 @@ export const ModsWorkbench: React.FC<ModsWorkbenchProps> = ({ classes, isDayligh
                 void useModsStore.getState().openModsDirectory().then((answer) => report(answer, 'open-directory-failed', t('mods.directoryOpened')));
             },
         };
-    }, [report, t, toggleMod]);
+    }, [marketLanguage, report, t, toggleMod]);
 
     const updatable = items.filter((item) => item.hasUpdate).map((item) => item.id);
 

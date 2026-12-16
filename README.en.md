@@ -33,13 +33,14 @@ This distribution focuses on playback reliability, accurate lyric matching, perf
 
 | Target | Distribution status |
 | --- | --- |
-| Web | [v0.0.1-web.preview.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2) is available; frontend archive only, not a hosted service |
+| Web | Use [Folia One](https://foliamusic-one.vercel.app/) or check [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) for downloads. |
 | Windows | Desktop sources and validation workflows exist; a public installer still requires target-specific acceptance |
 | macOS | Desktop sources exist; no official installer from this distribution has been published |
 | Linux | Desktop sources exist; no official package from this distribution has been published |
 | Android | Native application development and verification remain outstanding |
+| iOS | Native development has resumed, starting with local playback; no public installer is available |
 
-Future stable and prerelease versions must deliver **Web, Windows, macOS, Linux, and Android** together, with the same version and source revision. See the [release policy](docs/release-policy.en.md).
+Future stable and prerelease versions must deliver **Web, Windows, macOS, Linux, Android, and iOS** together, with the same version and source revision. See the [release policy](docs/release-policy.en.md).
 
 ## Capabilities
 
@@ -49,11 +50,11 @@ Future stable and prerelease versions must deliver **Web, Windows, macOS, Linux,
 - **Folium extensions.** Extend supported sources, player experiences, and visual components.
 - **Responsive experience.** A four-language introductory guide has been tested across mobile, tablet, and desktop browser viewports; this does not imply that the native Android app is complete.
 
-<p align="center"><img src="img/visualizer.png" alt="Folia lyrics visualization preview" width="88%"></p>
+<p align="center"><img src="docs/media/visualizer.png" alt="Folia lyrics visualization preview" width="88%"></p>
 
 ## Getting started
 
-**Try the currently published web preview:** Visit [v0.0.1-web.preview.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2). Its archive contains a built frontend, not a music-provider backend or a hosted URL.
+**Web:** Open [Folia One](https://foliamusic-one.vercel.app/). The early preview downloads were retired; check [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) for future downloads.
 
 **Host the web app yourself:** See the [Vercel deployment guide](docs/deployment/vercel.en.md).
 

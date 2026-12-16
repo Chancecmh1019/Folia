@@ -20,6 +20,10 @@ const CASE_OF = new Map<string, FoliumSourceLoginCase>([
     ['not-taken', 'refused'],
     ['no-answer', 'no-answer'],
     ['account-missing', 'account-not-read'],
+    ['account-unverified', 'account-not-read'],
+    ['account-lookup-failed', 'account-not-read'],
+    ['browser-read-failed', 'browser-unread'],
+    ['session-save-failed', 'account-not-read'],
 ]);
 
 // A failure as the desktop side tells it: its code, its sentence and, where it has one, its

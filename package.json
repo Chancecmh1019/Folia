@@ -1,6 +1,6 @@
 {
   "name": "chancecmh1019-folia",
-  "productName": "Folia Independent",
+  "productName": "Folia",
   "desktopName": "chancecmh1019-folia.desktop",
   "description": "Lyrics Reimagine",
   "author": {
@@ -10,13 +10,13 @@
   "private": true,
   "foliaDistributionUpdatesEnabled": false,
   "foliaDistribution": {
-    "appId": "io.github.chancecmh1019.folia",
+    "appId": "app.folia.player",
     "repository": {
       "owner": "Chancecmh1019",
       "repo": "Folia"
     }
   },
-  "version": "0.0.1-web.preview.3",
+  "version": "0.0.1",
   "license": "AGPL-3.0",
   "type": "module",
   "main": "electron/main.cjs",
@@ -95,8 +95,8 @@
   },
   "build": {
     "extends": "file:build/bundledSources.mjs",
-    "appId": "io.github.chancecmh1019.folia",
-    "productName": "Folia Independent",
+    "appId": "app.folia.player",
+    "productName": "Folia",
     "beforePack": "build/beforePack.cjs",
     "afterPack": "build/afterPack.cjs",
     "electronLanguages": [
@@ -191,6 +191,7 @@
       }
     ],
     "mac": {
+      "executableName": "Folia Player",
       "electronLanguages": [
         "en",
         "zh_CN",
@@ -228,6 +229,7 @@
       "artifactName": "Folia-${version}-macos-${arch}.${ext}"
     },
     "win": {
+      "executableName": "Folia Player",
       "artifactName": "Folia-${version}-windows-${arch}-setup.${ext}",
       "target": [
         "nsis"
@@ -245,14 +247,13 @@
     },
     "nsis": {
       "oneClick": false,
-      "shortcutName": "Folia Independent",
+      "shortcutName": "Folia",
+      "menuCategory": "Folia",
+      "createDesktopShortcut": false,
       "deleteAppDataOnUninstall": false,
       "allowToChangeInstallationDirectory": false,
       "installerLanguages": [
-        "en_US",
-        "zh_CN",
-        "id",
-        "vi_VN"
+        "zh_TW"
       ],
       "include": "build/installer.nsh"
     },

@@ -75,8 +75,8 @@ test('desktop runtime and portable launcher agree with the independent manifest'
   const fs = require('node:fs');
   const path = require('node:path');
   assert.doesNotThrow(() => assertIndependentDesktopIdentity(manifest));
-  assert.equal(desktopIdentity.appId, 'io.github.chancecmh1019.folia');
-  assert.equal(desktopIdentity.mprisBusName, 'org.mpris.MediaPlayer2.io.github.chancecmh1019.folia');
+  assert.equal(desktopIdentity.appId, 'app.folia.player');
+  assert.equal(desktopIdentity.mprisBusName, 'org.mpris.MediaPlayer2.app.folia.player');
   assert.equal(desktopIdentity.desktopEntry + '.desktop', manifest.desktopName);
   const entry = manifest.build.extraResources.find(({ to }) => to === 'linux/' + manifest.desktopName);
   const template = fs.readFileSync(path.join(__dirname, '..', entry.from), 'utf8');
@@ -92,7 +92,10 @@ test('desktop validation rejects upstream identity, uninstall cleanup and custom
   for (const change of [
     { appId: 'top.izuna.foliamajor' },
     { linux: { ...manifest.build.linux, executableName: 'folia-major' } },
-    { nsis: { ...manifest.build.nsis, shortcutName: 'Folia' } },
+    { win: { ...manifest.build.win, executableName: 'Folia' } },
+    { mac: { ...manifest.build.mac, executableName: 'Folia' } },
+    { nsis: { ...manifest.build.nsis, menuCategory: undefined } },
+    { nsis: { ...manifest.build.nsis, createDesktopShortcut: true } },
     { nsis: { ...manifest.build.nsis, deleteAppDataOnUninstall: true } },
     { nsis: { ...manifest.build.nsis, allowToChangeInstallationDirectory: true } },
     { nsis: { ...manifest.build.nsis, guid: 'custom-guid' } },

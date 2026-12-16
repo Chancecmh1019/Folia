@@ -1,3 +1,4 @@
+import { traditionalDisplayLyrics } from '../../../utils/traditionalMusicDisplay';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DAYLIGHT_THEME, DEFAULT_THEME } from '../../../services/baseThemes';
@@ -72,7 +73,7 @@ export const usePlayerPanelModel = ({
     const lyricTimelineOffsetMs = usePlaybackStore(state => state.lyricTimelineOffsetMs);
     const activePlaybackContext = usePlaybackStore(state => state.activePlaybackContext);
     const displayCoverUrl = usePlaybackStore(selectDisplayCoverUrl);
-    const displayLyrics = usePlaybackStore(selectDisplayLyrics);
+    const displayLyrics = traditionalDisplayLyrics(usePlaybackStore(selectDisplayLyrics));
 
     // 冗余但保留的订阅：`omni.isSongLiked` 走 getState 读账号 store，读不到变化。今天 App 已经
     // 订阅了整张 accounts 表，所以这里其实总会被重渲染带到；

@@ -132,3 +132,30 @@ test('[bravais] the queue island reorders the real queue by drag and plays a son
     await expect(island).toBeVisible();
     await expect(panel(page)).toBeVisible();
 });
+
+test.describe('mobile wall controls', () => {
+    test.use({ isMobile: true, hasTouch: true });
+
+    for (const width of [320, 360]) {
+        test(`the wall tools open and close within a ${width}px touch viewport`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 720 });
+            await boot(page);
+            const button = page.getByRole('button', { name: 'Wall tools', exact: true });
+            const tapInside = async () => {
+                const box = await button.boundingBox();
+                if (!box) throw new Error('Missing wall tools button');
+                expect(box.width).toBeGreaterThanOrEqual(44);
+                expect(box.height).toBeGreaterThanOrEqual(44);
+                expect(box.x + box.width).toBeLessThanOrEqual(width - 16);
+                expect(box.y + box.height).toBeLessThanOrEqual(720 - 16);
+                // The area right of the center is close to the boundary reported by the user.
+                await page.touchscreen.tap(Math.round(box.x + box.width * 0.78), Math.round(box.y + box.height / 2));
+            };
+            await tapInside();
+            await expect(panel(page)).toBeVisible();
+            await expect.poll(async () => (await panel(page).boundingBox())?.x ?? -1).toBeGreaterThanOrEqual(16);
+            await tapInside();
+            await expect(panel(page)).toHaveCount(0);
+        });
+    }
+});

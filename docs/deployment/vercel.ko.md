@@ -8,7 +8,7 @@
 
 [Vercel 프로젝트 가져오기](https://vercel.com/new/import)에서 원본 프로젝트가 아닌 **Chancecmh1019/Folia**를 선택하세요. 배포할 브랜치에 [이 배포판의 Vercel 설정](../../vercel.json)이 있는지 확인하세요. 루트는 `public/`이나 `dist/`가 아닌 저장소 루트입니다. Node.js 24 호환 환경을 사용하세요.
 
-미리 보기 전에 Production Branch를 확인하세요. 연결된 다른 브랜치는 Preview로 빌드됩니다. 처음 가져올 때 **Deploy**를 선택하면 프로덕션 배포가 생성될 수 있으므로, 공개하지 않을 경우 빌드하거나 링크를 공유하기 전에 접근 설정을 확인하세요. [Git 연동](https://vercel.com/docs/git)과 [Vite 공식 문서](https://vercel.com/docs/frameworks/frontend/vite)를 참고하세요.
+GitHub에 푸시하거나 병합해도 자동으로 배포되지 않습니다. 코드 검증은 계속 GitHub Actions에서 진행합니다. 웹 미리보기나 릴리스가 필요할 때는 연결된 Vercel 프로젝트에서 전체 커밋 SHA로 배포를 만들고 환경과 접근 설정을 확인하세요. 보호된 미리보기에서 동일한 커밋을 검증한 후 프로덕션으로 승격합니다. 첫 가져오기에서 즉시 배포될 수 있으므로 접근 설정을 먼저 확인하세요. [Git 배포 설정](https://vercel.com/docs/project-configuration/git-configuration)과 [배포 승격](https://vercel.com/docs/deployments/promoting-a-deployment)을 참고하세요.
 
 ## 서비스 및 라우팅
 

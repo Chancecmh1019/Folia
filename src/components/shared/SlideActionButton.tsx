@@ -34,6 +34,8 @@ export interface SlideActionButtonProps {
      * （胶囊的玻璃就是它的底），也没有左滑那一下（滑轨会横在胶囊上），只剩点按。位置由调用方平移。
      */
     docked?: boolean;
+    /** Touch-first surfaces keep the full target inset, including when docked. */
+    keepTouchTargetVisible?: boolean;
 }
 
 export const SlideActionButton: React.FC<SlideActionButtonProps> = ({
@@ -48,6 +50,7 @@ export const SlideActionButton: React.FC<SlideActionButtonProps> = ({
     accentForeground = '#ffffff',
     disabled = false,
     docked = false,
+    keepTouchTargetVisible = false,
 }) => {
     const [showGuideLine, setShowGuideLine] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
@@ -57,13 +60,16 @@ export const SlideActionButton: React.FC<SlideActionButtonProps> = ({
     const trackEndIconRef = useRef<HTMLDivElement>(null);
     const trackFillRef = useRef<HTMLDivElement>(null);
     const supportsHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const motionClass = docked
-        ? 'translate-x-0 opacity-100 scale-[0.8333] origin-right'
-        : showGuideLine || isDragging
-            ? 'translate-x-0 opacity-100'
-            : supportsHover
-                ? 'translate-x-1/2 opacity-60 group-hover:translate-x-0 group-hover:opacity-100 md:translate-x-0 md:opacity-100 md:hover:scale-105'
-                : 'translate-x-1/2 opacity-60';
+    const fullTouchTarget = keepTouchTargetVisible && !supportsHover;
+    const motionClass = fullTouchTarget
+        ? 'translate-x-0 opacity-100'
+        : docked
+            ? 'translate-x-0 opacity-100 scale-[0.8333] origin-right'
+            : showGuideLine || isDragging
+                ? 'translate-x-0 opacity-100'
+                : supportsHover
+                    ? 'translate-x-1/2 opacity-60 group-hover:translate-x-0 group-hover:opacity-100 md:translate-x-0 md:opacity-100 md:hover:scale-105'
+                    : 'translate-x-1/2 opacity-60';
 
     const setDestinationFeedback = (progress: number) => {
         const icon = trackEndIconRef.current;

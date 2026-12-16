@@ -8,6 +8,7 @@ import {
     countOverrideHits,
     toTaiwanRaw,
     toTaiwanTraditional,
+    toFormalTaiwanTraditional,
 } from '../../../dev/i18n/localeTextRewrite.mjs';
 import { TRADITIONAL_TERM_OVERRIDES } from '../../../dev/i18n/traditionalTerms.mjs';
 
@@ -80,7 +81,7 @@ describe('zh-TW virtual module', () => {
     it('每条文案都等于 toTaiwanTraditional(zh-CN 的对应值)', () => {
         // 插件只换它找到的字符串字面量；哪条值没被找到，就会原样留成简体，在这里对不上。
         const missed = Object.keys(flatZH).filter(key => {
-            const expected = toTaiwanTraditional(String(flatZH[key]));
+            const expected = toFormalTaiwanTraditional(String(flatZH[key]));
             return expected !== flatTW[key];
         });
         expect(
@@ -108,6 +109,7 @@ describe('traditional term overrides', () => {
 
     it('规则不会互相吃掉：按长度降序应用后结果稳定', () => {
         // 「列表 → 清單」不该影响已经含「清單」的文本，重复跑也不该继续变形。
+        expect(toFormalTaiwanTraditional('请检查你的网络设置')).toBe('請檢查您的網路設定');
         const once = toTaiwanTraditional('播放列表与曲目列表');
         expect(once).toBe('播放清單與曲目清單');
         expect(toTaiwanTraditional(once)).toBe(once);

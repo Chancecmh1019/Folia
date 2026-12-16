@@ -1,6 +1,6 @@
 # Windows installer coexistence fixture
 
-This qualification lane creates and installs two locally built synthetic Electron programs in a disposable GitHub-hosted Windows x64 job. One models the original application's package and installer identifiers; it is not the upstream executable. The other uses Folia Independent's production package ID, shortcut, profile initializer, and NSIS include. Neither contains the player, providers, or user content.
+This qualification lane creates and installs two locally built synthetic Electron programs in a disposable GitHub-hosted Windows x64 job. One models the original application's package and installer identifiers; it is not the upstream executable. The other uses the independent Folia distribution's production package ID, shortcut, profile initializer, and NSIS include. Neither contains the player, providers, or user content.
 
 The lane checks per-user registry entries and Start menu shortcuts, simultaneous Electron startup with separate data roots, and removal of only the independent program while preserving both synthetic profiles. It declines to run outside the intended hosted runner, or if the app or profile is already present. No release assets or installer artifacts are uploaded.
 

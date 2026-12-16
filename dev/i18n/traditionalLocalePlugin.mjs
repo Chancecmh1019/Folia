@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseAst } from 'vite';
-import { toTaiwanTraditional } from './localeTextRewrite.mjs';
+import { toFormalTaiwanTraditional } from './localeTextRewrite.mjs';
 
 // dev/i18n/traditionalLocalePlugin.mjs
 // 构建期从 src/i18n/locales/zh-CN.ts 生成繁体中文（台湾惯用词）文案，以 Vite 虚拟模块
@@ -77,7 +77,7 @@ const collectValueLiterals = (node, sink) => {
     }
 };
 
-/** 繁中 locale 模块的源码（JS），每条文案是 zh-CN 对应值的 toTaiwanTraditional。 */
+/** 繁中 locale 模块的源码（JS），每条文案是 zh-CN 对应值的 toFormalTaiwanTraditional。 */
 export const renderTraditionalLocale = () => {
     const source = fs.readFileSync(ZH_LOCALE_PATH, 'utf8');
     const object = findExportedObject(parseAst(source, { lang: 'ts' }));
@@ -92,7 +92,7 @@ export const renderTraditionalLocale = () => {
     const chunks = [];
     let cursor = object.start;
     for (const literal of literals) {
-        chunks.push(source.slice(cursor, literal.start), JSON.stringify(toTaiwanTraditional(literal.value)));
+        chunks.push(source.slice(cursor, literal.start), JSON.stringify(toFormalTaiwanTraditional(literal.value)));
         cursor = literal.end;
     }
     chunks.push(source.slice(cursor, object.end));

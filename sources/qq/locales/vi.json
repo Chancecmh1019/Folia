@@ -5,20 +5,20 @@
     },
     "login": {
         "title": "Quét mã đăng nhập QQ Music",
-        "titleAppScan": "Quét mã bằng ứng dụng QQ, WeChat hoặc QQ Music",
+        "titleAppScan": "Quét mã QR để đăng nhập QQ Music",
         "note": "Chọn phương thức khớp với tài khoản: Quét QQ hoặc Quét WeChat",
-        "noteAppScan": "Hỗ trợ 3 cách quét mã: QQ, WeChat và QQ Music",
-        "noteWithApp": "Vui lòng chọn phương thức đăng nhập khớp với tài khoản: quét mã QQ hoặc WeChat, hoặc quét bằng ứng dụng QQ Music",
+        "noteAppScan": "Mở một ứng dụng bạn đã đăng nhập: QQ, WeChat hoặc QQ Music. Cả ba đều quét được mã này.",
+        "noteWithApp": "Chọn ứng dụng bạn muốn dùng để quét mã. QQ và QQ Music là hai ứng dụng khác nhau.",
         "method": {
-            "mobile": "Quét QQ",
-            "wechat": "Quét WeChat",
+            "mobile": "Quét bằng ứng dụng QQ",
+            "wechat": "Quét bằng WeChat",
             "qqMusic": "Quét bằng ứng dụng QQ Music"
         },
         "case": {
             "restart": "Vui lòng khởi động lại Folia rồi thử lại",
             "deviceLimit": "Vui lòng mở ứng dụng QQ Music, vào «Cài đặt», cuộn xuống dưới cùng chọn «Quản lý thiết bị» và gỡ bỏ các thiết bị không còn dùng, sau đó quét mã lại",
-            "wrongScanApp": "Nếu dùng ứng dụng QQ Music để quét, vui lòng đổi sang «Quét mã bằng ứng dụng QQ Music»; hoặc dùng ứng dụng QQ di động để quét mã này",
-            "wrongScanAppMobileOnly": "Phương thức quét mã QQ ở đây chỉ hỗ trợ QQ di động: vui lòng dùng ứng dụng QQ trên điện thoại để quét mã này",
+            "wrongScanApp": "Chọn tùy chọn ứng dụng QQ Music hoặc dùng ứng dụng QQ để quét mã hiện tại.",
+            "wrongScanAppMobileOnly": "Hãy dùng ứng dụng QQ, không phải QQ Music, để quét mã này.",
             "accountBanned": "Tài khoản này đã bị khóa và không thể đăng nhập",
             "accountRestricted": "Tài khoản này hiện đang bị hạn chế đăng nhập",
             "accountBinding": "Liên kết của tài khoản này gặp sự cố: vui lòng kiểm tra liên kết tài khoản trong ứng dụng QQ Music"

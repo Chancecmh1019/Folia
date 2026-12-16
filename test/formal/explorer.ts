@@ -8,7 +8,7 @@
 // 模块把状态藏起来、观察值只能靠模型自己记账时，一次“按说什么都不该变”的调用若改坏了藏着的状态，会被并回调用前的
 // 状态而不展开：这种模型在观察值里再记上最近一次调用的动作名（见 syncCoordinator 的模型）。
 //
-// 怎么写一个模型、哪些模块必须有模型，见 AGENTS.md 的“形式化检查”和 dev/dedicatus/formalModels.mjs。
+// 怎么写一个模型、哪些模块必须有模型，见 docs/repository-layout.md 的“形式化检查”和 dev/dedicatus/formalModels.mjs。
 
 export interface FormalAction<S> {
     /** 动作的名字。同一个状态下不能重名；重放时按名字找回这个动作。 */

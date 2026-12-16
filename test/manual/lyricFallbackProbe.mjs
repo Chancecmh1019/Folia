@@ -11,7 +11,7 @@ import { LYRIC_FALLBACK_PLATFORMS, relayLyricFallbackRequest } from '../../share
 // - 网易云一首纯音乐（没有歌词）的歌，答的是不是 nolyric 加 pureMusic（netease/lyrics.ts 现在把单独的 nolyric 当「没有歌词」，
 //   不当纯音乐）。
 //
-// 不进 CI（它联网、看平台脸色），发版前跑一下、看一眼（skills/prepare-folia-release）：
+// 不进 CI（它联网、看平台脸色），发版前跑一下、看一眼（docs/release-policy.zh-TW.md）：
 //
 //   npm run manual:lyric-fallback-probe
 //   npm run manual:lyric-fallback-probe -- qq kugou                 只问这几家

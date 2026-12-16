@@ -52,3 +52,15 @@ In desktop settings, choose Auto (follow app language), Japanese, Korean, Tradit
 ## Lyric canvas quality presets
 
 Animation and performance settings offer Economy, Balanced and Detail presets for Canvas and WebGL lyric styles. Each changes canvas resolution and anti-aliasing together. Manual adjustments stay available and appear as custom settings; style-specific overrides still take precedence. The settings-flow regression verifies that manual settings persist on reopening. No device performance or release claim.
+
+### Batch editing artist credits
+
+Selected tracks can be assigned ordered artist credits in the existing folder batch editor. The preview displays replacements before applying them, and the last batch can be undone during the same session if its assignments have not changed. The operation changes only the Folia library, not audio files, embedded tags or album assignments. Focused local UI and data tests passed. No native installer or release was produced for this change.
+
+### Batch numbering within one disc
+
+The folder editor can preview consecutive track numbers in the displayed selection order, starting at a chosen number. It rejects mixed-disc selections and can undo the most recent edit if the track numbers have not since changed. The operation is library-only and does not modify audio files, tags or unselected tracks. Focused local UI and persistence tests passed.
+
+### Local image overrides in the metadata editor
+
+Users can select a PNG or JPEG, compare it with the current cover and apply it to the Folia library. The editor verifies image format, size and decoding before saving. The image stays separate from the original media; removing the override restores the previous cover source. Local component and persistence tests passed with a controlled image decoder. No embedded tag writing or new release is included.

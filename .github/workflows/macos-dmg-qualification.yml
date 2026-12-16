@@ -60,15 +60,17 @@ jobs:
           hdiutil verify "$artifact"
           hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$artifact"
           trap 'hdiutil detach "$mount" >/dev/null 2>&1 || true' EXIT
-          bundle="$mount/Folia Independent.app"
-          installed="$root/install/Folia Independent.app"
+          product_name="$(node -p 'require("./package.json").build.productName')"
+          test "$product_name" = Folia
+          bundle="$mount/$product_name.app"
+          installed="$root/install/$product_name.app"
           test -d "$bundle" && test ! -L "$bundle"
           ditto "$bundle" "$installed"
           hdiutil detach "$mount"
           trap - EXIT
 
           info="$installed/Contents/Info.plist"
-          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$info")" = io.github.chancecmh1019.folia
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$info")" = app.folia.player
           name="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$info")"
           test -n "$name" && test "$(basename "$name")" = "$name"
           executable="$installed/Contents/MacOS/$name"
@@ -78,7 +80,7 @@ jobs:
 
           config="$HOME/Library/Application Support"
           upstream="$config/folia-major"
-          profile="$config/chancecmh1019-folia"
+          profile="$config/folia-player"
           test ! -e "$upstream" && test ! -L "$upstream"
           test ! -e "$profile" && test ! -L "$profile"
           mkdir -p "$config"
@@ -103,7 +105,7 @@ jobs:
           printf '%s\n' "$version" > "$out/DISTRIBUTION_VERSION"
           printf '%s\n' "$PACKAGE_ARCH" > "$out/ARCHITECTURE"
           printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_COMMIT"
-          printf 'Ad-hoc signed CI qualification only; not a notarized release.\n' > "$out/SCOPE"
+          printf 'Hosted ad-hoc DMG qualification only; not notarized and not a quarantined-download install test.\n' > "$out/SCOPE"
           (cd "$out"; shasum -a 256 "$file" SOURCE_COMMIT DISTRIBUTION_VERSION ARCHITECTURE > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
