@@ -187,6 +187,43 @@ async function beginMediaFixtureTrace(page) {
   });
 }
 
+// Diagnostic only: compare the same renderer/audio stack after an assertion
+// has failed. A progressing control can never satisfy the app acceptance.
+async function diagnoseControlAudio(page, timeoutMs = 8_000) {
+  return page.evaluate(async ({ wave, timeoutMs }) => {
+    for (const deck of document.querySelectorAll('audio[data-playback-deck]')) deck.pause();
+    const url = URL.createObjectURL(new Blob(
+      [Uint8Array.from(atob(wave), ch => ch.charCodeAt(0))], { type: 'audio/wav' },
+    ));
+    const audio = document.createElement('audio');
+    const events = [];
+    const started = performance.now();
+    let playError = null;
+    let playResolved = false;
+    for (const type of ['play', 'playing', 'timeupdate', 'error', 'ended']) {
+      audio.addEventListener(type, () => {
+        if (events.length < 20) events.push(type);
+      });
+    }
+    audio.src = url;
+    document.body.append(audio);
+    try {
+      audio.play().then(() => { playResolved = true; }).catch(error => { playError = error.name; });
+      while (performance.now() - started < timeoutMs && audio.currentTime < 0.25
+        && !playError && !audio.error) await new Promise(resolve => setTimeout(resolve, 100));
+      return { advanced: audio.currentTime >= 0.25, currentTime: audio.currentTime,
+        ready: audio.readyState, network: audio.networkState, mediaError: audio.error?.code ?? null,
+        playResolved, playError, events };
+    } finally {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      audio.remove();
+      URL.revokeObjectURL(url);
+    }
+  }, { wave: generateWave(4), timeoutMs });
+}
+
 async function exerciseOfflinePlayback(page, version, {
   keyboardOnboarding = false,
   traceMedia = false,
@@ -317,6 +354,13 @@ async function exerciseOfflinePlayback(page, version, {
     } catch (error) {
       if (!traceMedia) throw error;
       const state = await readMediaFixtureState(page).catch(() => ({ readable: false }));
+      if (label === 'start imported audio') {
+        try {
+          console.log('Independent renderer control WAV:', JSON.stringify(await diagnoseControlAudio(page)));
+        } catch (diagnosticError) {
+          console.error('Independent renderer control could not be observed:', diagnosticError.name);
+        }
+      }
       throw new Error(`Installed playback checkpoint failed: ${label}; ${JSON.stringify(state)}; ${error.message}`,
         { cause: error });
     }
@@ -356,4 +400,4 @@ async function exerciseOfflinePlayback(page, version, {
   });
 }
 
-module.exports = { exerciseOfflinePlayback, openLibraryAfterOnboarding, openImportedFolderWithKeyboard };
+module.exports = { diagnoseControlAudio, exerciseOfflinePlayback, openLibraryAfterOnboarding, openImportedFolderWithKeyboard };

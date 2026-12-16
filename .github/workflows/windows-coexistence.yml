@@ -90,6 +90,14 @@ jobs:
           if ($changed.Count -ne 1 -or $changed[0] -ne 'project/windows-fixtures/offline-playback.cjs') { throw 'A non-test input changed' }
       - name: Build, install, launch and remove the real local-only player
         run: node project/windows-fixtures/qualify-player.cjs
+      - name: Observe Windows audio environment without changing it
+        if: always()
+        shell: pwsh
+        run: |
+          Get-Service -Name Audiosrv,AudioEndpointBuilder -ErrorAction SilentlyContinue |
+            Select-Object Name,Status,StartType | ConvertTo-Json -Compress
+          $endpoints = @(Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue)
+          Write-Output "Present Windows audio endpoints: $($endpoints.Count); OK: $(@($endpoints | Where-Object Status -eq 'OK').Count)"
       - name: Require evidence for actual installed player
         shell: pwsh
         run: |
