@@ -1373,34 +1373,6 @@
         }
       }
     },
-    "Open audio from your device, queue several tracks, and save one playlist to reopen after restarting Folia. Original audio files are not modified.": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開啟裝置中的音訊、將多首歌曲加入播放佇列，並儲存一份播放清單。重新開啟 Folia 後仍可使用該清單，原始音訊檔案不會被修改。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开设备上的音频，将多首歌曲加入播放队列，并保存一个播放列表供重启后使用。原始音频文件不会被修改。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "端末の音声を開き、複数の曲をキューに追加できます。プレイリストは1件保存でき、再起動後も開けます。元の音声ファイルは変更されません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기기의 오디오를 열고 여러 곡을 대기열에 추가할 수 있습니다. 재생 목록 하나를 저장해 다시 시작한 뒤 열 수 있으며 원본 오디오 파일은 수정하지 않습니다."
-          }
-        }
-      }
-    },
     "Synchronized lyrics and system controls": {
       "localizations": {
         "zh-Hant": {
@@ -1817,6 +1789,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "사용 권한이 있는 보관함에 연결해 카탈로그를 검색하고 지원되는 원본 오디오를 재생할 수 있습니다. Folia는 API 키를 저장하지 않습니다. 접근 권한이 있는 Navidrome 재생 목록을 찾아보고 지원되는 곡을 선택해 재생할 수 있습니다. Folia는 재생 목록을 읽기만 하며 서버 데이터를 변경하지 않습니다."
+          }
+        }
+      }
+    },
+    "Open audio from your device, queue several tracks, and save one playlist to reopen after restarting Folia. Original audio files are not modified. Supported local audio files show the embedded title, artist, and album in the player and system media controls. Folia does not write to the source file. Android and iOS use the original Folia mark for their app icons.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟裝置中的音訊、將多首歌曲加入播放佇列，並儲存一份播放清單。重新開啟 Folia 後仍可使用該清單，原始音訊檔案不會被修改。支援的本機音訊檔可在播放器與系統媒體控制顯示內嵌的歌名、演出者和專輯。Folia 不會改寫原始檔案。Android 與 iOS 的應用程式圖示沿用原版 Folia 標誌。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设备上的音频，将多首歌曲加入播放队列，并保存一个播放列表供重启后使用。原始音频文件不会被修改。受支持的本地音频文件可在播放器和系统媒体控件中显示内嵌的歌名、艺人和专辑。Folia 不会改写原始文件。Android 和 iOS 的应用图标沿用原版 Folia 标志。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端末の音声を開き、複数の曲をキューに追加できます。プレイリストは1件保存でき、再起動後も開けます。元の音声ファイルは変更されません。対応するローカル音声ファイルの曲名、アーティスト名、アルバム名をプレーヤーとシステムのメディアコントロールに表示します。元のファイルは変更しません。Android と iOS のアプリアイコンには、オリジナルの Folia マークを使用しています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기의 오디오를 열고 여러 곡을 대기열에 추가할 수 있습니다. 재생 목록 하나를 저장해 다시 시작한 뒤 열 수 있으며 원본 오디오 파일은 수정하지 않습니다. 지원되는 로컬 오디오 파일에 포함된 제목, 아티스트, 앨범을 플레이어와 시스템 미디어 제어에 표시합니다. Folia는 원본 파일을 수정하지 않습니다. Android와 iOS 앱 아이콘에는 원본 Folia 로고를 사용합니다."
           }
         }
       }

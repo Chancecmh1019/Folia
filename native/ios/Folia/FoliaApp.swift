@@ -1397,9 +1397,9 @@ private struct LocalPlayerView: View {
                     if let version = Bundle.main.object(forInfoDictionaryKey: "FoliaDistributionVersion") as? String {
                         Text(verbatim: "v\(version)").font(.headline)
                             .accessibilityIdentifier("version-notes-installed")
-                        if version == "0.0.1" {
+                        if version == "0.0.1" || version == "0.0.1-dev.1" {
                             Section {
-                                Text("Open audio from your device, queue several tracks, and save one playlist to reopen after restarting Folia. Original audio files are not modified.")
+                                Text("Open audio from your device, queue several tracks, and save one playlist to reopen after restarting Folia. Original audio files are not modified. Supported local audio files show the embedded title, artist, and album in the player and system media controls. Folia does not write to the source file. Android and iOS use the original Folia mark for their app icons.")
                             } header: {
                                 Text("Local playback and saved playlists").accessibilityIdentifier("version-notes-topic-1")
                             }

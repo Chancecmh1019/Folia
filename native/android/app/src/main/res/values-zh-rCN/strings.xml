@@ -18,7 +18,7 @@
     <string name="release_notes">版本更新</string>
     <string name="release_notes_title">版本更新 · v%1$s</string>
     <string name="release_notes_unavailable">当前没有此已安装版本的内置更新说明。</string>
-    <string name="release_notes_0_0_1">本地播放与已保存的播放列表\n打开设备上的音频，将多首歌曲加入播放队列，并保存一个播放列表供重启后使用。原始音频文件不会被修改。\n\n同步歌词与系统媒体控制\n打开单独的 LRC 文件可显示同步歌词。使用系统媒体控制播放、暂停或切换队列中的歌曲。点选歌词即可跳转至对应时间，不会改变播放或暂停状态。\n\n已授权的 Navidrome 曲库\n连接至您有权使用的曲库，搜索歌曲并播放受支持的原始音频。Folia 不会保存 API 密钥。浏览您有权访问的 Navidrome 播放列表，再选择受支持的歌曲播放。Folia 仅读取播放列表，不会修改服务器数据。\n\n移动版功能范围\nNavidrome 支持不包含桌面版的音乐来源目录或曲库编辑器。</string>
+    <string name="release_notes_0_0_1">本地播放与已保存的播放列表\n打开设备上的音频，将多首歌曲加入播放队列，并保存一个播放列表供重启后使用。原始音频文件不会被修改。受支持的本地音频文件可在播放器和系统媒体控件中显示内嵌的歌名、艺人和专辑。Folia 不会改写原始文件。Android 和 iOS 的应用图标沿用原版 Folia 标志。\n\n同步歌词与系统媒体控制\n打开单独的 LRC 文件可显示同步歌词。使用系统媒体控制播放、暂停或切换队列中的歌曲。点选歌词即可跳转至对应时间，不会改变播放或暂停状态。\n\n已授权的 Navidrome 曲库\n连接至您有权使用的曲库，搜索歌曲并播放受支持的原始音频。Folia 不会保存 API 密钥。浏览您有权访问的 Navidrome 播放列表，再选择受支持的歌曲播放。Folia 仅读取播放列表，不会修改服务器数据。\n\n移动版功能范围\nNavidrome 支持不包含桌面版的音乐来源目录或曲库编辑器。</string>
     <string name="choose_lyrics">选择歌词文件（LRC）</string>
     <string name="lyrics_optional">选择 UTF-8 编码的 LRC 文件，即可为当前曲目显示同步歌词。</string>
     <string name="lyrics_loading">正在读取歌词文件…</string>

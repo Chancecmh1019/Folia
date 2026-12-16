@@ -113,7 +113,7 @@ final class LocalAudioPickerTests: XCTestCase {
         let heading = app.staticTexts["version-notes-installed"]
         XCTAssertTrue(heading.waitForExistence(timeout: 8))
         XCTAssertEqual(heading.label, "v\(version)")
-        if version == "0.0.1" {
+        if version == "0.0.1" || version == "0.0.1-dev.1" {
             let item = app.staticTexts["version-notes-topic-3"]
             makeVisible(item, in: app)
             XCTAssertEqual(item.label.lowercased(), "authorized navidrome libraries")
