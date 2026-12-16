@@ -119,6 +119,23 @@ def check_attribution(listing):
     return names[0]
 
 
+def summarize_install_provenance(listing, package_dump):
+    """Keep only package identifiers from this disposable target's API query."""
+    results = {}
+    for match in re.finditer(
+        rf"^package:{re.escape(PACKAGE)}\s+installer=([a-zA-Z0-9_.]{{1,120}})\s*$",
+        listing, re.MULTILINE,
+    ):
+        results.setdefault("installer", []).append(match[1])
+    for match in re.finditer(
+        r"^\s*(installerPackageName|initiatingPackageName|originatingPackageName|updateOwnerPackageName)"
+        r"\s*=\s*([a-zA-Z0-9_.]{1,120})\s*$",
+        package_dump, re.MULTILINE,
+    ):
+        results.setdefault(match[1], []).append(match[2])
+    return {key: values[:3] for key, values in results.items()}
+
+
 def stage_download(adb, apk, source_hash, *, attempts=12, pause=time.sleep):
     """Wait for shared storage to accept the fixture after Android boots."""
     remote = f"/sdcard/Download/{FIXTURE_APK}"
@@ -196,11 +213,23 @@ def main(apk):
     done = ui.await_node("Done")
     assert done.get("package") in INSTALLERS, "Only the system installer can confirm completion"
     ui.tap(done)
-    installer = check_attribution(adb("shell", "pm", "list", "packages", "-i", PACKAGE))
+    listing = adb("shell", "pm", "list", "packages", "-i", PACKAGE)
+    try:
+        package_dump = adb("shell", "dumpsys", "package", PACKAGE)
+    except subprocess.CalledProcessError:
+        package_dump = ""
+    print("System install provenance for the test package:",
+          summarize_install_provenance(listing, package_dump), flush=True)
     path = installed_path(adb("shell", "pm", "path", PACKAGE))
     data = subprocess.check_output(["adb", "-s", SERIAL, "exec-out", "cat", path], timeout=30)
-    assert hashlib.sha256(data).hexdigest() == source_hash, "Installer did not install the exact APK"
+    if hashlib.sha256(data).hexdigest() != source_hash:
+        raise AssertionError("Installer did not install the exact APK")
+    print(f"Installed bytes match the disposable candidate: {source_hash}", flush=True)
+    # Record the independent byte check even when package-manager attribution
+    # is unavailable; that still does not qualify the overall install.
+    installer = check_attribution(listing)
     print(f"Stock installer accepted the exact APK: {source_hash} ({installer})")
+
 
 
 if __name__ == "__main__":

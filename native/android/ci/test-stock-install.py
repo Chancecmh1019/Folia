@@ -141,6 +141,20 @@ class StockTest(unittest.TestCase):
             stock.unique_control([node('Install', INSTALLER), node('Install', INSTALLER)], 'Install', {INSTALLER})
         self.assertIsNone(stock.unique_control([node('Install', INSTALLER, 'false')], 'Install', {INSTALLER}))
 
+    def test_provenance_records_roles_without_accepting_a_missing_installer(self):
+        listing = f'package:{APP} installer=null'
+        dump = "installerPackageName=null\n  initiatingPackageName=com.google.android.packageinstaller\n"
+        self.assertEqual(stock.summarize_install_provenance(listing, dump),
+                         dict(installer=['null'], installerPackageName=['null'],
+                              initiatingPackageName=[INSTALLER]))
+        with self.assertRaises(AssertionError):
+            stock.check_attribution(listing)
+
+    def test_provenance_does_not_copy_paths_or_unrelated_output(self):
+        listing = 'package:unrelated.app installer=com.android.shell'
+        dump = '  codePath=/data/app/anything\n  initiatingPackageName=https://private.example\n'
+        self.assertEqual(stock.summarize_install_provenance(listing, dump), {})
+
     def test_reject_traversal_and_splits(self):
         for path in ('package:/data/app/../base.apk',
                      'package:/data/app/app/base.apk\npackage:/data/app/app/split.apk'):
