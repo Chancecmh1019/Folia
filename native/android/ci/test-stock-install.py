@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import io
 from pathlib import Path
+from subprocess import CalledProcessError
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -53,6 +54,40 @@ class StockTest(unittest.TestCase):
         calls, taps = self.run_flow()
         self.assertEqual(taps, [stock.FIXTURE_APK, 'Install', 'Done'])
         self.assertFalse(any(c[0] == 'install' or 'appops' in c for c in calls))
+
+    def test_downloads_not_ready_then_recovers(self):
+        actions = []
+        pauses = []
+        sha = hashlib.sha256(APK).hexdigest()
+        def adb(*args):
+            actions.append(args)
+            if args[0] == "push" and sum(a[0] == "push" for a in actions) == 1:
+                raise CalledProcessError(1, args)
+            if args[:2] == ("shell", "sha256sum"):
+                return sha + "  fixture.apk"
+        stock.stage_download(adb, Path("fixture.apk"), sha, attempts=2, pause=pauses.append)
+        self.assertEqual(pauses, [2])
+        self.assertEqual(sum(a[0] == "push" for a in actions), 2)
+
+    def test_downloads_denied_stops_and_does_not_install(self):
+        actions = []
+        def adb(*args):
+            actions.append(args)
+            if args[0] == "push":
+                raise CalledProcessError(1, args)
+        with self.assertRaises(CalledProcessError):
+            stock.stage_download(adb, Path("fixture.apk"), "", attempts=2, pause=lambda _: None)
+        self.assertEqual(sum(a[0] == "push" for a in actions), 2)
+        self.assertFalse(any(a[:2] == ("shell", "am") for a in actions))
+
+    def test_invalid_download_digest_fails_without_retry(self):
+        actions = []
+        def adb(*args):
+            actions.append(args)
+            return "wrong  fixture.apk"
+        with self.assertRaisesRegex(AssertionError, "does not match"):
+            stock.stage_download(adb, Path("fixture.apk"), "expected", pause=lambda _: self.fail("unexpected retry"))
+        self.assertEqual(sum(a[0] == "push" for a in actions), 1)
 
     def test_consent_fails_closed(self):
         with self.assertRaisesRegex(AssertionError, 'per-source consent'):

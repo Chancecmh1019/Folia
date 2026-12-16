@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
 PACKAGE = "io.github.chancecmh1019.folia"
 SERIAL = "emulator-5564"
@@ -51,6 +52,25 @@ def check_attribution(listing):
     return names[0]
 
 
+def stage_download(adb, apk, source_hash, *, attempts=12, pause=time.sleep):
+    """Wait for shared storage to accept the fixture after Android boots."""
+    remote = f"/sdcard/Download/{FIXTURE_APK}"
+    for attempt in range(attempts):
+        try:
+            adb("shell", "mkdir", "-p", "/sdcard/Download")
+            adb("push", str(apk), remote)
+        except subprocess.CalledProcessError:
+            if attempt + 1 == attempts:
+                raise
+            pause(2)
+            continue
+        digest = adb("shell", "sha256sum", remote).split()
+        if not digest or digest[0] != source_hash:
+            raise AssertionError("Staged APK does not match the test fixture")
+        return
+    raise AssertionError("No permitted staging attempt")
+
+
 def main(apk):
     if (os.environ.get("GITHUB_ACTIONS") != "true"
             or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"
@@ -71,10 +91,7 @@ def main(apk):
     assert apk.is_file() and not apk.is_symlink(), "Expected a local signed test APK"
     with apk.open("rb") as f:
         source_hash = hashlib.file_digest(f, "sha256").hexdigest()
-    remote = f"/sdcard/Download/{FIXTURE_APK}"
-    adb("shell", "mkdir", "-p", "/sdcard/Download")
-    adb("push", str(apk), remote)
-    assert adb("shell", "sha256sum", remote).split()[0] == source_hash
+    stage_download(adb, apk, source_hash)
     adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW_DOWNLOADS")
     opened = False
     for _ in range(18):
