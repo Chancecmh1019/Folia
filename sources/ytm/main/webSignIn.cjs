@@ -263,7 +263,7 @@ function createYtmWebSignIn({
       // A cookie with a character no header may carry is refused here, before the header is
       // used or stored: where a request is made it is refused by an error that quotes it whole.
       if (!isHeaderValue(signIn.cookie)) throw new BrowserSignInError('protocol');
-      step = SIGN_IN_REASONS.ACCOUNT_UNVERIFIED;
+      step = SIGN_IN_REASONS.ACCOUNT_LOOKUP_FAILED;
       const user = await askAccount(signIn);
       // Cancelled, given up or started again while YouTube was asked: nothing is kept.
       if (login.state !== 'waiting') return;
@@ -278,7 +278,7 @@ function createYtmWebSignIn({
       if (!result.reason && result.code === 'invalid-response') {
         const message = step === SIGN_IN_REASONS.BROWSER_READ_FAILED ? 'The sign-in browser did not return a usable response'
           : step === SIGN_IN_REASONS.SESSION_SAVE_FAILED ? 'Folia could not save the YouTube Music sign-in'
-            : 'YouTube Music did not confirm the account';
+            : 'Folia could not read the YouTube Music account response';
         login.failure = { code: result.code, message, reason: step };
         // The exception may contain provider data; emit only safe, fixed text.
         conclude(login, 'error', `failed, ${step}`, warn);

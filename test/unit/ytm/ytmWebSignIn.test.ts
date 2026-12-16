@@ -388,7 +388,7 @@ describe('YouTube Music web sign-in, from the browser window to the stored accou
         browser.windows[0].end('closed');
         await settled();
         expect(flow.check()).toEqual({ state: 'error', code: 'invalid-response',
-            message: 'YouTube Music did not confirm the account', reason: 'account-unverified' });
+            message: 'Folia could not read the YouTube Music account response', reason: 'account-lookup-failed' });
         expect(kept).toEqual([]);
         expect(JSON.stringify([flow.check(), warn.mock.calls])).not.toContain(privateDetail);
     });
@@ -621,12 +621,12 @@ describe('YouTube Music web client answers', () => {
 describe('YouTube Music desktop bridge with a web sign-in', () => {
     // Each `Innertube.create` call yields one client: `web` (it was given a cookie) or `guest`.
     // `answer` is what a client's request is answered with.
-    const fakeYoutube = (answer: (kind: string, endpoint: string, body: any) => unknown) => {
+    const fakeYoutube = (answer: (kind: string, endpoint: string, body: any, options: any) => unknown) => {
         const created: any[] = [];
         class MusicPlaylistShelf {}
         const create = vi.fn(async (options: any) => {
             const kind = options.cookie ? 'web' : 'guest';
-            const client = { kind, options, actions: { execute: vi.fn(async (endpoint: string, body: any) => answer(kind, endpoint, body)) } };
+            const client = { kind, options, actions: { execute: vi.fn(async (endpoint: string, body: any) => answer(kind, endpoint, body, options)) } };
             created.push(client);
             return client;
         });
@@ -634,11 +634,11 @@ describe('YouTube Music desktop bridge with a web sign-in', () => {
             Parser: { setParserErrorHandler: () => {}, parseResponse: (data: any) => data.parsed ?? {} }, YTNodes: { MusicPlaylistShelf } };
         return { created, libraries, MusicPlaylistShelf, of: (kind: string) => created.filter(client => client.kind === kind) };
     };
-    const signedInAnswer = (_kind: string, endpoint: string, _body?: any): unknown => ({ data: endpoint === '/account/accounts_list' ? webAccounts : marked('1') });
+    const signedInAnswer = (_kind: string, endpoint: string, _body?: any, _options?: any): unknown => ({ data: endpoint === '/account/accounts_list' ? webAccounts : marked('1') });
     // `wait` is the bridge's timer: by default one that never runs out. `keychain` is what the
     // bridge's run unseals with: by default the one the stored sign-in was sealed with.
-    const setup = ({ web = false, found = BROWSER as string | null, answer = signedInAnswer, signInFolder = () => FOLDER, wait = () => new Promise<void>(() => {}), keychain, onSignInWork }:
-        { web?: boolean; found?: string | null; answer?: typeof signedInAnswer; signInFolder?: (() => string) | null; wait?: (ms: number) => Promise<void>; keychain?: object; onSignInWork?: (done: Promise<unknown>) => void } = {}) => {
+    const setup = ({ web = false, found = BROWSER as string | null, answer = signedInAnswer, signInFolder = () => FOLDER, wait = () => new Promise<void>(() => {}), keychain, onSignInWork, language }:
+        { web?: boolean; found?: string | null; answer?: typeof signedInAnswer; signInFolder?: (() => string) | null; wait?: (ms: number) => Promise<void>; keychain?: object; onSignInWork?: (done: Promise<unknown>) => void; language?: () => string } = {}) => {
         const store = createStore();
         const safeStorage = cipher();
         const time = 1_700_000_000_000;
@@ -648,7 +648,7 @@ describe('YouTube Music desktop bridge with a web sign-in', () => {
         const browser = fakeBrowser(found);
         const [log, warn, fetch] = [vi.fn(), vi.fn(), vi.fn()];
         const bridge = createYtmApiBridge({ store, safeStorage: keychain ?? safeStorage, fetch, evaluate: vi.fn(), loadLibraries: async () => yt.libraries, log, warn, wait,
-            mintToken: vi.fn(), now: () => clock.ms, browserSignIn: browser, browserName: () => AGENT, ...(signInFolder ? { signInFolder } : {}), ...(onSignInWork ? { onSignInWork } : {}) });
+            mintToken: vi.fn(), now: () => clock.ms, language, browserSignIn: browser, browserName: () => AGENT, ...(signInFolder ? { signInFolder } : {}), ...(onSignInWork ? { onSignInWork } : {}) });
         return { bridge, store, yt, browser, log, warn, fetch, time, clock };
     };
     const account = { id: user.id, nickname: 'Fixture', avatarUrl: 'https://yt3.ggpht.com/a', vipType: 0 };
@@ -710,6 +710,35 @@ describe('YouTube Music desktop bridge with a web sign-in', () => {
         for (const secret of [...SECRETS, 'Fixture']) expect(lines).not.toContain(secret);
         const answers = JSON.stringify([started, confirmed, status]);
         for (const secret of SECRETS) expect(answers).not.toContain(secret);
+    });
+
+    it.each([
+        ['zh-TW', 'auto', undefined],
+        ['en', 'ja', 'en'],
+        ['zh-CN', 'ko', 'zh-CN'],
+        ['in', 'zh-TW', 'id'],
+    ])('keeps upstream account validation for UI %s with catalog preference %s', async (uiLanguage, preference, authLocale) => {
+        const accountLocales: unknown[] = [];
+        const { bridge, browser, store } = setup({
+            language: () => uiLanguage,
+            answer: (kind, endpoint, body, options) => {
+                if (endpoint === '/account/accounts_list') {
+                    accountLocales.push(options.lang);
+                    // Simulate a provider that answers with the account only in the
+                    // original sign-in context. A locale setting is not credentials.
+                    if (options.lang !== authLocale) return { data: accountsList([]) };
+                }
+                return signedInAnswer(kind, endpoint, body, options);
+            },
+        });
+        expect((await bridge.request('set_metadata_language', { language: preference })).ok).toBe(true);
+        await bridge.request('web_login_start');
+        browser.cookies = cookies;
+        browser.windows[0].end('closed');
+        await settled();
+        expect(await bridge.request('web_login_check')).toEqual({ ok: true, data: { state: 'confirmed', account } });
+        expect(accountLocales).toEqual([authLocale]);
+        expect(store.get(WEB_SESSION_KEY)).toEqual(expect.any(String));
     });
 
     it('stores nothing when YouTube does not answer the cookies as a signed-in account', async () => {
