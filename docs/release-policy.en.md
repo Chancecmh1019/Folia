@@ -8,6 +8,8 @@ This policy governs the independently maintained [Chancecmh1019/Folia](https://g
 
 Stable releases require verified delivery for **Web, Windows, macOS, Linux, and Android** together, at one immutable source SHA and public version. A GitHub prerelease may include only the platforms whose exact packages passed their respective delivery checks; list omitted platforms explicitly. A debug APK or Web/PWA cannot substitute for native acceptance.
 
+Native iOS development has resumed but is not yet an approved release target. A simulator build or unsigned device archive is not an installable package. Signing, end-user installation, and platform acceptance are required before iOS joins coordinated releases.
+
 | Target | Required qualifying evidence |
 | --- | --- |
 | Web | Production build, hosted or downloadable package, mobile and desktop browser acceptance, and checksums |
