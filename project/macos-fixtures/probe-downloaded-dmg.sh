@@ -43,9 +43,16 @@ for ((i=0; i<12; i++)); do
     sleep 0.25
 done
 test "$ready" = true
-test -d "/Applications/Google Chrome.app"
-echo 'Requesting a normal Chrome download through LaunchServices.'
-open -a "Google Chrome" 'http://127.0.0.1:48173/candidate.dmg' >"$dir/chrome-open.log" 2>&1 &
+browser_bundle="/Applications/Google Chrome.app"
+browser="$browser_bundle/Contents/MacOS/Google Chrome"
+test -x "$browser" && test ! -L "$browser"
+# The previous run never reached the HTTP server: LaunchServices was still
+# pending on starting Chrome. Start the runner's installed browser directly in
+# a clean, headed session. This does not change browser security or app trust.
+codesign --verify --strict "$browser_bundle"
+echo 'Starting the installed Chrome browser for a normal download.'
+"$browser" --user-data-dir="$dir/chrome-profile" --no-first-run --no-default-browser-check \
+    'http://127.0.0.1:48173/candidate.dmg' >"$dir/chrome-open.log" 2>&1 &
 browser_request=$!
 for ((i=0; i<45; i++)); do
     if [[ -f "$download" && ! -L "$download" ]] && xattr -p com.apple.quarantine "$download" >/dev/null 2>&1; then
@@ -58,7 +65,9 @@ if [[ "${downloaded:-}" != "$digest" ]]; then
     echo 'No complete Chrome download with its original quarantine attribute; first-open inconclusive.'
     cat "$dir/http.log" "$dir/chrome-open.log"
     if jobs -pr | grep -Fx -- "$browser_request" >/dev/null; then
-        echo 'LaunchServices browser request was still pending at the download deadline.'
+        echo 'The Chrome browser process was still active at the download deadline.'
+    else
+        echo 'The Chrome browser process exited before a verified download was observed.'
     fi
     if [[ -f "$download" && ! -L "$download" ]]; then
         stat -f 'Completed-path bytes: %z' "$download"
