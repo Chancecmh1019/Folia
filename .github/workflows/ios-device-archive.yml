@@ -50,6 +50,8 @@ jobs:
           app="$arc/Products/Applications/Folia.app"
           info="$app/Info.plist"
           app_value() { /usr/libexec/PlistBuddy -c "Print :$1" "$info"; }
+          test -s "$app/Assets.car"
+          test "$(app_value 'CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName')" = AppIcon
           test "$(app_value CFBundleIdentifier)" = app.folia.player
           test "$(app_value CFBundleShortVersionString)" = "$core"
           test "$(app_value CFBundleVersion)" = "$GITHUB_RUN_NUMBER"
