@@ -62,9 +62,14 @@ jobs:
           trap 'hdiutil detach "$mount" >/dev/null 2>&1 || true' EXIT
           product_name="$(node -p 'require("./package.json").build.productName')"
           test "$product_name" = Folia
-          bundle="$mount/$product_name.app"
+          binary_name="$(node -p 'require("./package.json").build.mac.executableName')"
+          test "$binary_name" = 'Folia Player'
+          # electron-builder derives its macOS bundle filename from executableName,
+          # while the localized app name remains productName.
+          bundle="$mount/$binary_name.app"
           installed="$root/install/$product_name.app"
-          test -d "$bundle" && test ! -L "$bundle"
+          test -d "$bundle"
+          test ! -L "$bundle"
           ditto "$bundle" "$installed"
           hdiutil detach "$mount"
           trap - EXIT

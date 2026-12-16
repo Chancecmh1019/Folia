@@ -124,7 +124,23 @@ def run(binary, scratch):
         else:
             raise RuntimeError("Disposable library did not index its generated WAV")
         require(found[0]["title"] == "FoliaAuthorizedFixture", "The catalog did not return the generated song")
-        form = urllib.parse.urlencode(dict(fields, id=found[0]["id"], format="raw")).encode("ascii")
+        # Write only to this disposable, loopback-only fixture library. The app
+        # itself only calls getPlaylists/getPlaylist; the write seeds test data.
+        track_id = found[0]["id"]
+        seeded = json_reply("/compat/rest/createPlaylist",
+                            dict(fields, name="Folia authorized fixture", songId=track_id))["subsonic-response"]
+        require(seeded["status"] == "ok", "Could not seed the disposable Navidrome playlist")
+        library_playlists = json_reply("/compat/rest/getPlaylists", fields)["subsonic-response"]
+        require(library_playlists["status"] == "ok", "Navidrome refused authorized playlist enumeration")
+        rows = library_playlists.get("playlists", {}).get("playlist", [])
+        matches = [row for row in rows if row.get("name") == "Folia authorized fixture"]
+        require(len(matches) == 1 and bool(matches[0].get("id")), "Expected one authorized playlist")
+        result = json_reply("/compat/rest/getPlaylist", dict(fields, id=matches[0]["id"]))["subsonic-response"]
+        require(result["status"] == "ok" and result.get("playlist", {}).get("id") == matches[0]["id"]
+                and [row.get("id") for row in result["playlist"].get("entry", [])] == [track_id],
+                "Navidrome playlist did not preserve the source recording")
+        print("PASS real Navidrome authorized playlist enumeration and original recording identity.", flush=True)
+        form = urllib.parse.urlencode(dict(fields, id=track_id, format="raw")).encode("ascii")
         first, last = 140000, 141023
         with http("/compat/rest/stream", form, {"Content-Type": "application/x-www-form-urlencoded",
                                                 "Range": f"bytes={first}-{last}",

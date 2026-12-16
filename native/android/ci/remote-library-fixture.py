@@ -113,6 +113,31 @@ class Fixture(BaseHTTPRequestHandler):
         if route.path.startswith("/limited/"):
             self.reply(429, b"", "text/plain")
             return
+        if route.path.endswith("/rest/getPlaylists"):
+            if "username" in fields:
+                self.reply(400, b"", "text/plain")
+                return
+            self.okay(playlists={"playlist": [
+                {"id": "fixture-playlist", "name": "Authorized fixture", "songCount": 4},
+                {"id": "empty-playlist", "name": "Empty fixture", "songCount": 0},
+            ]})
+            return
+        if route.path.endswith("/rest/getPlaylist"):
+            playlist = fields.get("id")
+            if playlist == ["empty-playlist"]:
+                self.okay(playlist={"id": "empty-playlist", "songCount": 0})
+                return
+            if playlist != ["fixture-playlist"]:
+                self.failed(70)
+                return
+            playable = {"id": TRACK, "title": "Native fixture", "artist": "Folia CI", "album": "Local",
+                        "duration": 18}
+            self.okay(playlist={"id": "fixture-playlist", "entry": [
+                {"id": "catalog-second", "title": "Other track", "duration": 12},
+                {"id": "skip", "title": "Video entry", "isVideo": True},
+                playable, playable,
+            ]})
+            return
         if route.path.endswith("/rest/search3"):
             if fields.get("songCount") != ["30"]:
                 self.reply(400, b"", "text/plain")

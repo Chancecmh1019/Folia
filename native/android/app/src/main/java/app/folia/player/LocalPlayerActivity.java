@@ -476,12 +476,24 @@ public final class LocalPlayerActivity extends Activity {
             .setTitle(R.string.remote_library)
             .setView(scroll)
             .setPositiveButton(R.string.remote_library_search, null)
+            .setNeutralButton(R.string.remote_library_playlists, null)
             .setNegativeButton(android.R.string.cancel, null)
             .create();
         dialog.setOnDismissListener(closed -> key.setText(""));
         if (dialog.getWindow() != null) dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         dialog.show();
         if (dialog.getWindow() != null) dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+            if (address.getText().toString().trim().isEmpty() || key.length() == 0) {
+                notice.setText(R.string.remote_library_playlist_connection);
+                return;
+            }
+            String server = address.getText().toString();
+            String secret = key.getText().toString();
+            key.setText("");
+            dialog.dismiss();
+            listRemotePlaylists(server, secret);
+        });
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             if (address.length() == 0 || key.length() == 0 || query.getText().toString().trim().isEmpty()) {
                 notice.setText(R.string.remote_library_invalid);
@@ -523,6 +535,76 @@ public final class LocalPlayerActivity extends Activity {
                         .setItems(labels, (dialog, selected) -> {
                             if (request == audioSelectionEpoch && foreground) {
                                 loadRemoteTrack(client, rows.get(selected), key);
+                            }
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+                });
+            } catch (OpenSubsonicClient.ServiceException failure) {
+                remoteFailure(request, remoteMessage(failure));
+            }
+        });
+    }
+
+    private void listRemotePlaylists(String server, String key) {
+        int request = ++audioSelectionEpoch;
+        remoteLibrary.setEnabled(false);
+        remoteWorker.execute(() -> {
+            try {
+                OpenSubsonicClient client = new OpenSubsonicClient(server);
+                client.checkSupport();
+                List<OpenSubsonicClient.Playlist> rows = client.playlists(key);
+                loop.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    remoteLibrary.setEnabled(true);
+                    if (request != audioSelectionEpoch || !foreground) return;
+                    if (rows.isEmpty()) {
+                        showRemoteMessage(R.string.remote_library_no_playlists);
+                        return;
+                    }
+                    String[] labels = new String[rows.size()];
+                    for (int i = 0; i < rows.size(); i++) labels[i] = rows.get(i).name;
+                    new AlertDialog.Builder(this).setTitle(R.string.remote_library_playlist_list_title)
+                        .setItems(labels, (dialog, selected) -> {
+                            if (request == audioSelectionEpoch && foreground) {
+                                openRemotePlaylist(client, rows.get(selected), key);
+                            }
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+                });
+            } catch (OpenSubsonicClient.ServiceException failure) {
+                remoteFailure(request, remoteMessage(failure));
+            }
+        });
+    }
+
+    private void openRemotePlaylist(OpenSubsonicClient client, OpenSubsonicClient.Playlist selection, String key) {
+        int request = ++audioSelectionEpoch;
+        remoteLibrary.setEnabled(false);
+        remoteWorker.execute(() -> {
+            try {
+                OpenSubsonicClient.PlaylistRows result = client.playlistTracks(selection, key);
+                loop.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    remoteLibrary.setEnabled(true);
+                    if (request != audioSelectionEpoch || !foreground) return;
+                    if (result.tracks.isEmpty()) {
+                        showRemoteMessage(R.string.remote_library_empty_playlist);
+                        return;
+                    }
+                    String[] labels = new String[result.tracks.size()];
+                    for (int i = 0; i < labels.length; i++) {
+                        OpenSubsonicClient.Track track = result.tracks.get(i);
+                        labels[i] = track.artist.isEmpty() ? track.title
+                            : getString(R.string.remote_library_result, track.title, track.artist);
+                    }
+                    String title = result.truncated ? getString(R.string.remote_library_playlist_limit, selection.name)
+                        : selection.name;
+                    new AlertDialog.Builder(this).setTitle(title)
+                        .setItems(labels, (dialog, index) -> {
+                            if (request == audioSelectionEpoch && foreground) {
+                                loadRemoteTrack(client, result.tracks.get(index), key);
                             }
                         })
                         .setNegativeButton(android.R.string.cancel, null)
