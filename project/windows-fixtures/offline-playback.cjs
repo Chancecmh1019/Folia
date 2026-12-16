@@ -7,10 +7,10 @@ const { pressInstalledImportButton } = require('./import-button.cjs');
 const trackName = 'Folia Offline Qualification';
 const folderName = 'Folia QA Music';
 const cueThree = 2.6;
-const duration = 16;
+const defaultDuration = 16;
 
 // Generate a bundled-free deterministic mono PCM WAV, long enough to seek beyond all three cues.
-function generateWave() {
+function generateWave(duration) {
   const rate = 22050;
   const bytes = rate * duration * 2;
   const wave = Buffer.alloc(44 + bytes);
@@ -188,12 +188,18 @@ async function beginMediaFixtureTrace(page) {
 async function exerciseOfflinePlayback(page, version, {
   keyboardOnboarding = false,
   traceMedia = false,
+  hostedMediaStartup = false,
   prepareNavigation = async page => {
     await page.reload({ waitUntil: "domcontentloaded" });
     return page;
   },
   waitForMedia,
 } = {}) {
+  // Keep the production player untouched. Concurrent hosted Windows showed
+  // trusted playing events and a decoded clock only after a 20 s test deadline.
+  // Preserve the same acceptance predicate, but give that runner enough time
+  // and enough media to observe the next seek without racing the end.
+  const fixtureDuration = hostedMediaStartup ? 60 : defaultDuration;
   // This is a disposable profile. Select a stable UI and decoder without testing preferences here.
   const preferences = await page.evaluate(version => {
     const preferences = {
@@ -236,7 +242,7 @@ async function exerciseOfflinePlayback(page, version, {
       window.__foliaQualificationPickerCalls++;
       return fixture;
     };
-  }, { wave: generateWave(), trackName, folderName });
+  }, { wave: generateWave(fixtureDuration), trackName, folderName });
 
   await openLibraryAfterOnboarding(page, { keyboardOnboarding });
   if (keyboardOnboarding) {
@@ -294,7 +300,7 @@ async function exerciseOfflinePlayback(page, version, {
     await trackCard.locator('button[data-grid-card-play="play"]').click({ timeout: 20_000 });
     await waitForMedia(() => [...document.querySelectorAll('audio[data-playback-deck]')]
       .some(audio => !audio.paused && audio.currentTime > 0.25 && Number.isFinite(audio.duration)),
-    20_000);
+    hostedMediaStartup ? 65_000 : 20_000);
   });
 
   await verifyStep('seek imported audio', async () => {
@@ -302,7 +308,7 @@ async function exerciseOfflinePlayback(page, version, {
     await seek.waitFor({ timeout: 15_000 });
     const box = await seek.boundingBox();
     assert(box && box.width > 0, 'Missing enabled seek control');
-    await seek.click({ position: { x: Math.round(box.width * 0.34), y: Math.round(box.height / 2) } });
+    await seek.click({ position: { x: Math.round(box.width * (defaultDuration * 0.34 / fixtureDuration)), y: Math.round(box.height / 2) } });
     await waitForMedia(() => [...document.querySelectorAll('audio[data-playback-deck]')]
       .some(audio => !audio.paused && audio.currentTime >= 4 && audio.currentTime < 10),
     5_000);

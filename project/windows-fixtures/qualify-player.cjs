@@ -166,6 +166,7 @@ async function qualifyPlayer() {
       await exerciseOfflinePlayback(renderer, manifest.version, upstream ? {
         keyboardOnboarding: true,
         traceMedia: true,
+        hostedMediaStartup: true,
         prepareNavigation: async () => {
           // Restart only the installed independent app. The original stays open.
           // This makes preference persistence observable without a DevTools reload.
