@@ -1,3 +1,4 @@
+import { isProviderStreamOnly } from './onlineMusic/providerRegistry';
 /**
  * Song Prefetch Service
  * 
@@ -271,7 +272,7 @@ export const resolvePrefetchAudioUrl = async (
     const sourceRef = getPlaybackSourceRef(song);
     const providerId = sourceRef.kind === 'online' ? sourceRef.providerId : undefined;
     // The provider's own player fetches what it plays; there is no URL for this app to prefetch.
-    if (!soundsInHost(song)) return null;
+    if (isProviderStreamOnly(song) || !soundsInHost(song)) return null;
     try {
         // A copy fetched at another level than the one asked for does not count: playback will
         // pass it over, so the song gets a URL here like one with no copy.

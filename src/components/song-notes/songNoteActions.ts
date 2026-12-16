@@ -1,4 +1,5 @@
 import i18n from '../../i18n/config';
+import { audiusGuestCopy } from '../../i18n/audiusGuestCopy';
 import type { SongResult } from '../../types';
 import { setStatusMessage } from '../../stores/useStatusMessageStore';
 import { SONG_NOTE_MAX_COMMENTS, SONG_NOTE_MAX_TAGS } from './songNotesModel';
@@ -28,7 +29,9 @@ const report = (error: SongNoteWriteError): void => {
             ? i18n.t('songNotes.tooManyTags', { count: SONG_NOTE_MAX_TAGS })
             : error === 'stage'
                 ? i18n.t('songNotes.stageSong')
-                : i18n.t('songNotes.saveFailed');
+                : error === 'sessionOnly'
+                    ? audiusGuestCopy(i18n.resolvedLanguage ?? i18n.language).notes
+                    : i18n.t('songNotes.saveFailed');
     setStatusMessage({ type: 'error', text });
 };
 

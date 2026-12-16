@@ -1,6 +1,6 @@
 import { removeFromCache, saveToCache } from '../../../services/db';
 import type { SongResult, UnifiedSong } from '../../../types';
-import { isStagePlaybackSong, normalizePlaybackSongSource } from '../../../utils/appPlaybackGuards';
+import { isSessionOnlyPlaybackSong, isStagePlaybackSong, normalizePlaybackSongSource } from '../../../utils/appPlaybackGuards';
 
 // src/components/app/playback/persistPlaybackCache.ts
 
@@ -14,13 +14,13 @@ const sanitizePlaybackSong = (song: SongResult): SongResult => {
 
 // Persists local playback as a lightweight songId reference while excluding Stage snapshots.
 export const persistPlaybackCache = async (song: SongResult | null, queue: SongResult[]) => {
-    if (!song || isStagePlaybackSong(song)) {
+    if (!song || isStagePlaybackSong(song) || isSessionOnlyPlaybackSong(song)) {
         return;
     }
 
     const sanitizedSong = sanitizePlaybackSong(song);
     const sanitizedQueue = queue
-        .filter(queuedSong => !isStagePlaybackSong(queuedSong))
+        .filter(queuedSong => !isStagePlaybackSong(queuedSong) && !isSessionOnlyPlaybackSong(queuedSong))
         .map(sanitizePlaybackSong);
     await Promise.all([
         saveToCache('last_song', sanitizedSong),

@@ -3,7 +3,7 @@ import { getPlaybackSongKey, getPlaybackSourceRef } from '../../utils/appPlaybac
 import { notifyAudioCached, onAudioCached, saveAudioBlob } from '../audioCache';
 import { getFromCache, saveToCache } from '../db';
 import { omni } from '../onlineMusic/omni';
-import { hasProviderKeptSongAudio, keepProviderSongAudio, keepsOwnSongAudio } from '../onlineMusic/providerRegistry';
+import { hasProviderKeptSongAudio, keepProviderSongAudio, keepsOwnSongAudio, isProviderStreamOnly } from '../onlineMusic/providerRegistry';
 import { getCachedSongAudioBlob, hasCachedSongAudio, saveSongAudioLevel } from '../onlineMusic/resourceCache';
 import { getSongResourceCacheKey } from '../onlineMusic/resourceKeys';
 import { isCacheableAudioResponse } from '../playbackRecovery/mediaCacheGuard';
@@ -357,6 +357,7 @@ const readBytes = async (
     hasStoredPartial: boolean,
     isCurrent: () => boolean,
 ): Promise<BytesResult> => {
+    if (isProviderStreamOnly(song)) return { skipped: 'the provider allows active streaming only' };
     const displaced = { skipped: 'the analysis request was replaced' };
     if (representation) {
         try {

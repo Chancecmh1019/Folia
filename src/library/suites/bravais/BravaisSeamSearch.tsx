@@ -5,6 +5,8 @@ import type { BravaisLayer } from './bravaisLayer';
 import { setBravaisSearchOpen } from './bravaisHomeUiStore';
 import BravaisSeamCrumbs from './BravaisSeamCrumbs';
 import BravaisSeamSearchHistory from './BravaisSeamSearchHistory';
+import { AudiusSourceNotice } from '../../../components/app/search/AudiusSourceNotice';
+import { useSearchSources } from '../../../components/app/search/searchSources';
 import { useSearchNavigationStore } from '../../../stores/useSearchNavigationStore';
 
 // src/library/suites/bravais/BravaisSeamSearch.tsx
@@ -17,6 +19,7 @@ import { useSearchNavigationStore } from '../../../stores/useSearchNavigationSto
 const BravaisSeamSearch: React.FC<{ layer: BravaisLayer }> = ({ layer }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const search = layer.seam.home?.search;
+    const { sources } = useSearchSources(false);
     // 历史是全局那一份（useSearchNavigationStore，由 submitSearch 记）：这里只读、删一条、清空。
     const { searchHistory, forgetSearchHistoryQuery, clearSearchHistory } = useSearchNavigationStore(useShallow(state => ({
         searchHistory: state.searchHistory,
@@ -74,6 +77,7 @@ const BravaisSeamSearch: React.FC<{ layer: BravaisLayer }> = ({ layer }) => {
                 </button>
             </form>
             <p className="bravais-search-hint">{search.hint}</p>
+            {sources.includes('audius') && <AudiusSourceNotice />}
             <span className="bravais-form-buttons">
                 <button type="button" className="bravais-chrome-button is-primary" data-bravais-seam-action="submit-search"
                     onClick={() => inputRef.current?.form?.requestSubmit()}>

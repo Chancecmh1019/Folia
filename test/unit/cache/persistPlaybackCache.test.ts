@@ -24,6 +24,16 @@ describe('persistPlaybackCache', () => {
         vi.mocked(saveToCache).mockResolvedValue(undefined);
     });
 
+    it('keeps a session-only song out of the saved anchor and mixed queue without deleting the durable queue', async () => {
+        const qq = song(27, 'Durable', { sourceRef: { kind: 'online', providerId: 'qq', mediaId: '27' } });
+        const guest = song(28, 'Session only', { sourceRef: { kind: 'online', providerId: 'audius', mediaId: '28' } });
+        await persistPlaybackCache(guest, [qq, guest]);
+        expect(saveToCache).not.toHaveBeenCalled();
+        await persistPlaybackCache(qq, [guest, qq]);
+        expect(saveToCache).toHaveBeenCalledWith('last_song', qq);
+        expect(saveToCache).toHaveBeenCalledWith('last_queue', [qq]);
+    });
+
     it('persists a mixed-source queue without discarding local or Navidrome entries', async () => {
         const netease = song(1, 'NetEase');
         const local = song(-1, 'Local', {

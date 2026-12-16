@@ -2,7 +2,7 @@ import type { SongResult } from '../types';
 import { notifyAudioCached, saveAudioBlob } from './audioCache';
 import { saveToCache } from './db';
 import { omni } from './onlineMusic/omni';
-import { hasProviderKeptSongAudio, keepProviderSongAudio, keepsOwnSongAudio } from './onlineMusic/providerRegistry';
+import { hasProviderKeptSongAudio, keepProviderSongAudio, keepsOwnSongAudio, isProviderStreamOnly } from './onlineMusic/providerRegistry';
 import { hasCachedSongAudio, hasCachedSongCover, saveSongAudioLevel } from './onlineMusic/resourceCache';
 import { getSongResourceCacheKey } from './onlineMusic/resourceKeys';
 import { getProviderSongMetadata } from './onlineMusic/songMetadata';
@@ -66,19 +66,20 @@ export const cachePlayedTrackAssets = async (
     // A URL its provider marked as a preview clip is never stored (wholeSongCheck.ts), so it is not
     // downloaded either.
     const previewClip = whyPreviewClip(src);
+    const mayKeepAudio = !isProviderStreamOnly(song);
 
     // Audio needs a source that can actually be refetched: a blob: URL is this session's own handle
     // to bytes that are either already cached or on disk, so there is nothing to fetch and store.
-    if (previewClip) {
+    if (mayKeepAudio && previewClip) {
         console.log(`[Cache] ${getPlaybackSongKey(song)} not stored, the URL it played from is ${previewClip}`);
-    } else if (src && !src.startsWith('blob:') && keepsOwnSongAudio(song)) {
+    } else if (mayKeepAudio && src && !src.startsWith('blob:') && keepsOwnSongAudio(song)) {
         // A provider with a cache of its own keeps the file there; nothing of it is read here.
         if (!await hasProviderKeptSongAudio(song, src) && await keepProviderSongAudio(song, src)) {
             notifyAudioCached(getSongResourceCacheKey('audio', song), src);
             result.audio = true;
             console.log('[Cache] Fully played song kept by its provider:', song.name);
         }
-    } else if (src && !src.startsWith('blob:') && (!await hasCachedSongAudio(song, level) || isCachedSongAudioDistrusted(song))) {
+    } else if (mayKeepAudio && src && !src.startsWith('blob:') && (!await hasCachedSongAudio(song, level) || isCachedSongAudioDistrusted(song))) {
         // A copy that failed to decode in this session (mediaCacheGuard.ts) is written over by this
         // download where it passes, though a copy is there.
         console.log('[Cache] Caching fully played song:', song.name);

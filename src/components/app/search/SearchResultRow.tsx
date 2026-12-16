@@ -5,6 +5,8 @@ import type { UnifiedSong } from '../../../types';
 import type { MediaId } from '../../../types/onlineMusic';
 import { formatSongName } from '../../../utils/songNameFormatter';
 import { getSizedCoverUrl } from '../../../utils/coverUrl';
+import { isSessionOnlyPlaybackSong } from '../../../utils/appPlaybackGuards';
+import { useSessionOnlyArtwork } from './useSessionOnlyArtwork';
 import { traditionalMusicText } from '../../../utils/traditionalMusicDisplay';
 import { getSongTag, isSongUnavailable } from '../../../services/onlineMusic/songAvailability';
 import { canResolveSongCatalogRef } from '../../../services/onlineMusic/catalogRefs';
@@ -50,7 +52,10 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
     const isUnavailable = isSongUnavailable(track);
     const tag = getSongTag(track, { unavailable: t('status.songUnavailableTag'), video: t('status.songVideoTag') });
     const metadata = getProviderSongMetadata(track);
-    const coverUrl = getSizedCoverUrl(metadata.coverUrl, 120);
+    const sessionOnly = isSessionOnlyPlaybackSong(track);
+    const sessionCover = useSessionOnlyArtwork(sessionOnly && track.sourceRef?.kind === 'online'
+        ? track.sourceRef.providerData?.previewArtwork : undefined);
+    const coverUrl = sessionOnly ? sessionCover : getSizedCoverUrl(metadata.coverUrl, 120);
     const artists = metadata.artists;
     const album = metadata.album;
     const canOpenAlbum = Boolean(album?.name && (

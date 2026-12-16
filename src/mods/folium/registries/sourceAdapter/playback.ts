@@ -151,6 +151,7 @@ export const buildPlayback = (
     };
     // Read where the host reads them, so a getter of the source's answers for its account now.
     Object.defineProperties(playback, {
+        streamOnly: { enumerable: true, get: () => audio?.streamOnly === true },
         songDetailsPerRequest: { enumerable: true, get: () => songs?.songsPerRequest },
         counterpartSources: {
             enumerable: true,

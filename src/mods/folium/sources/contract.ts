@@ -564,6 +564,8 @@ export interface FoliumSourceAudio {
 
 /** Folium 2: `playback.audio@1`. */
 export interface FoliumSourceAudioPlayback {
+    /** Play actively only; do not keep or retrieve audio copies or pre-download for analysis. */
+    readonly streamOnly?: boolean;
     /** The address of `song` at `quality` (one of `audioQualityLevels`); null when there is none and nothing to say. */
     getAudioSource(song: FoliumSourceSong, quality: FoliumSourceAudioQuality): Promise<FoliumSourceAudio | null>;
     /** The levels the source tells apart, lowest first; all but `ultra` when left out. May be a getter. */

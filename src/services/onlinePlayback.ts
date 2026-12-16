@@ -11,6 +11,7 @@ import { settlesOnOwnWordTiming } from '../utils/lyrics/ownWordTiming';
 import { createSafeObjectUrl } from '../utils/blobGuards';
 import type { AudioQualityPreference, MediaId, ProviderAudioSource } from '../types/onlineMusic';
 import { omni } from './onlineMusic/omni';
+import { isProviderStreamOnly } from './onlineMusic/providerRegistry';
 import { autoRetryDelaysMs, logOnlineFailure, onlineFailureOf, type OnlineFailure } from './onlineMusic/failure/onlineFailureCase';
 import { noteOnlineRequestCooldown, onlineRequestCooldown } from './onlineMusic/failure/onlineRequestCooldown';
 import { getSongResourceCacheKey } from './onlineMusic/resourceKeys';
@@ -18,7 +19,7 @@ import { deleteCachedSongAudio, getCachedSongAudioBlob, getCachedSongReplayGain 
 import { measureSongAudio, notTheSongWhy } from './wholeSongCheck';
 import { isCachedSongAudioDistrusted } from './playbackRecovery/mediaCacheGuard';
 import { toPlayableAudioUrl } from '../utils/appPlaybackHelpers';
-import { getOnlineProviderIdForSong } from '../utils/appPlaybackGuards';
+import { getOnlineProviderIdForSong, isSessionOnlyPlaybackSong } from '../utils/appPlaybackGuards';
 import { getProviderSongMetadata } from './onlineMusic/songMetadata';
 import { useLyricSettingsStore } from '../stores/useLyricSettingsStore';
 import { useOnlineProviderAccountStore } from '../stores/useOnlineProviderAccountStore';
@@ -73,7 +74,7 @@ export async function loadOnlineSongAudioSource(
     // A copy that failed to decode earlier in this session, or that the caller passes over, is not
     // read; a copy that cannot be read is logged and passed over: the platform is asked instead.
     const readCopy = async (atLevel?: AudioQualityPreference): Promise<Blob | null> => {
-        if (options.bypassMediaCache || isCachedSongAudioDistrusted(song)) return null;
+        if (options.bypassMediaCache || isProviderStreamOnly(song) || isCachedSongAudioDistrusted(song)) return null;
         try {
             return await getCachedSongAudioBlob(song, atLevel);
         } catch (error) {
@@ -123,7 +124,7 @@ export async function loadOnlineSongAudioSource(
     const fromCopy = await playCopy(await readCopy(level));
     if (fromCopy) return fromCopy;
 
-    if (prefetched?.audioUrl && prefetched.audioUrl !== 'CACHED_IN_DB' && isUrlValid(prefetched.audioUrlFetchedAt)) {
+    if (!isProviderStreamOnly(song) && prefetched?.audioUrl && prefetched.audioUrl !== 'CACHED_IN_DB' && isUrlValid(prefetched.audioUrlFetchedAt)) {
         return {
             kind: 'ok',
             audioSrc: prefetched.audioUrl,
@@ -275,8 +276,10 @@ export async function loadOnlineSongLyrics(
                     : (prefetched.lyricRaw?.isPureMusic || isPureMusicLyricText(effectiveText) || isPureMusicLyricText(prefetched.lyricRaw?.mainLrc))
             );
             onLyrics(effectiveLyrics);
-            saveToCache(lyricCacheKey, prefetched.lyrics);
-            saveLyricCacheSongMetadata(song);
+            if (!isSessionOnlyPlaybackSong(song)) {
+                saveToCache(lyricCacheKey, prefetched.lyrics);
+                saveLyricCacheSongMetadata(song);
+            }
             onDone();
             return;
         }
@@ -410,7 +413,9 @@ export async function loadOnlineSongLyrics(
     }
 
     onLyrics(resolvedLyrics);
-    saveToCache(lyricCacheKey, resolvedLyrics);
-    saveLyricCacheSongMetadata(song);
+    if (!isSessionOnlyPlaybackSong(song)) {
+        saveToCache(lyricCacheKey, resolvedLyrics);
+        saveLyricCacheSongMetadata(song);
+    }
     onDone();
 }

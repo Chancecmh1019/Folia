@@ -1,3 +1,4 @@
+import { isSessionOnlyPlaybackSong } from '../../utils/appPlaybackGuards';
 import type { LyricData, SongResult } from '../../types';
 import { savedBeforeChorusOrigin } from '../../utils/lyrics/cachedLyrics';
 import { ensureLyricDataRenderHints, migrateLyricDataRenderHints } from '../../utils/lyrics/renderHints';
@@ -51,6 +52,7 @@ export const readCachedPlaybackLyrics = async (
     song: SongResult,
     { refresh = true }: { refresh?: boolean } = {},
 ): Promise<LyricData | null> => {
+    if (isSessionOnlyPlaybackSong(song)) return null;
     const cached = await getSongCacheWithLegacyMigration<LyricData>('lyric', song, migrateLyricDataRenderHints);
     if (!refresh || !cached || !savedBeforeChorusOrigin(cached)) return cached;
     const state = await loadOnlineLyricsState(song);

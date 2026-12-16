@@ -515,3 +515,22 @@ describe('cachePlayedTrackAssets', () => {
         expect(isCachedSongAudioDistrusted(onlineSong)).toBe(false);
     });
 });
+
+it('never re-fetches or caches active-stream-only provider audio after playback', async () => {
+    const registry = await import('../../../src/services/onlineMusic/providerRegistry');
+    const { isProviderStreamOnly } = registry;
+    expect(typeof isProviderStreamOnly).toBe('function');
+    const policy = vi.spyOn(registry, 'isProviderStreamOnly').mockReturnValue(true);
+    const fetcher = vi.fn();
+    vi.stubGlobal('fetch', fetcher);
+    try {
+        const song = {
+            id: 'W88', name: 'Guest track', album: { coverUrl: '' },
+            sourceRef: { kind: 'online', providerId: 'folium.guest.audius', mediaId: 'W88' },
+        } as unknown as SongResult;
+        expect(await cachePlayedTrackAssets(song, 'https://api.audius.co/v1/tracks/W88/stream'))
+            .toEqual({ audio: false, cover: false });
+        expect(policy).toHaveBeenCalledWith(song);
+        expect(fetcher).not.toHaveBeenCalled();
+    } finally { policy.mockRestore(); vi.unstubAllGlobals(); }
+});

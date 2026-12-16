@@ -111,6 +111,29 @@ const parsed = (text: string) => {
     return result.file;
 };
 
+it('keeps Audius metadata and source references out of backup export and legacy import', () => {
+    const restricted = online('audius', 'audius-fixture');
+    const keep = online('qq', 'allowed-qq');
+    const origin = { sourceId: 'audius', collectionId: 'private-collection-fixture', name: 'Legacy', savedAt: 9 };
+    const exported = serializeFoliaPlaylistFile(playlistOf([
+        entryOf(restricted, 'online:audius:audius-fixture'),
+        entryOf(keep, 'online:qq:allowed-qq', { originalKey: 'online:audius:audius-fixture' }),
+    ], { origin }), []);
+    expect(exported.exportedCount).toBe(1);
+    expect(exported.skippedCount).toBe(1);
+    expect(exported.content).toContain('allowed-qq');
+    expect(exported.content).not.toContain('audius-fixture');
+    expect(exported.content).not.toContain('private-collection-fixture');
+    const legacy = parsed(fileOf([
+        { source: 'online', song: restricted },
+        { source: 'online', song: keep, originalKey: 'online:audius:audius-fixture' },
+    ], { origin }));
+    expect(legacy.entries).toHaveLength(1);
+    expect(legacy.entries[0]).not.toHaveProperty('originalKey');
+    expect(legacy.invalidCount).toBe(1);
+    expect(legacy.origin).toBeUndefined();
+});
+
 describe('serializeFoliaPlaylistFile', () => {
     const exported = serializeFoliaPlaylistFile(MIXED, LIBRARY, { now: 99 });
     const data = JSON.parse(exported.content) as { format: string; version: number; exportedAt: number; playlist: { name: string; origin: unknown; entries: Array<Record<string, unknown>> } };

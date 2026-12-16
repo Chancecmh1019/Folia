@@ -43,6 +43,12 @@ describe('foliaPlaylistEntries', () => {
         expect(folia.entries[1].song).not.toHaveProperty('localData');
     });
 
+    it('rejects session-only songs for durable collections without affecting other entries', () => {
+        const result = appendFoliaPlaylistEntries([], [online('audius', 1), online('qq', 2), local('a')]);
+        expect(result.result).toEqual({ added: 2, duplicates: 0, rejected: 1 });
+        expect(result.entries.map(getFoliaEntrySourceKey)).toEqual(['online:qq', 'local']);
+    });
+
     it('recognizes local entries and names the source of each entry', () => {
         const { entries } = appendFoliaPlaylistEntries([], [online('qq', 2), local('a'), local('b')]);
         expect(entries.map(getFoliaEntryLocalSongId)).toEqual([null, 'a', 'b']);

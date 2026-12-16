@@ -1,3 +1,4 @@
+import { isSessionOnlyPlaybackSong } from '../../utils/appPlaybackGuards';
 import type { SongResult } from '../../types';
 import type { FoliaLyricDocumentSong } from '../../utils/lyrics/foliaLyricDocument';
 import { saveToCache } from '../db';
@@ -40,6 +41,7 @@ export const getLyricCacheMetadataKey = (song: SongResult): string => (
 
 /** Fire-and-forget companion to writing `lyric_<songKey>`; a failure only costs a nicer file name. */
 export const saveLyricCacheSongMetadata = (song: SongResult): void => {
+    if (isSessionOnlyPlaybackSong(song)) return;
     const metadata: LyricCacheSongMetadata = { ...songToExportMetadata(song), songId: song.id };
     void saveToCache(getLyricCacheMetadataKey(song), metadata);
 };

@@ -1,3 +1,4 @@
+import { isSessionOnlyPlaybackSong } from './appPlaybackGuards';
 import { getFromCacheWithMigration, saveToCache } from '../services/db';
 import { getSongResourceCacheKey } from '../services/onlineMusic/resourceKeys';
 import type { OnlineLyricsState, SongResult } from '../types';
@@ -8,6 +9,8 @@ import { isPureMusicLyricText } from './lyrics/pureMusic';
 // src/utils/onlineLyricsState.ts
 
 const ONLINE_LYRICS_STATE_SUFFIX = '_state';
+const sessionLyricsState = new Map<string, OnlineLyricsState>();
+const MAX_SESSION_LYRICS_STATES = 200;
 
 const migrateOnlineLyricsState = (value: OnlineLyricsState): MigrationResult<OnlineLyricsState> => {
     const importedMigration = migrateLyrics(value.importedLyrics);
@@ -28,12 +31,23 @@ export const getOnlineLyricsStateCacheKey = (song: SongResult) =>
 
 export const loadOnlineLyricsState = async (song: SongResult): Promise<OnlineLyricsState | null> => {
     const key = getOnlineLyricsStateCacheKey(song);
+    if (isSessionOnlyPlaybackSong(song)) return sessionLyricsState.get(key) ?? null;
     return getFromCacheWithMigration<OnlineLyricsState>(key, migrateOnlineLyricsState);
 };
 
 export const saveOnlineLyricsState = async (song: SongResult, state: OnlineLyricsState): Promise<void> => {
     const key = getOnlineLyricsStateCacheKey(song);
-    await saveToCache(key, migrateOnlineLyricsState(state).value);
+    const migrated = migrateOnlineLyricsState(state).value;
+    if (isSessionOnlyPlaybackSong(song)) {
+        sessionLyricsState.delete(key);
+        sessionLyricsState.set(key, migrated);
+        if (sessionLyricsState.size > MAX_SESSION_LYRICS_STATES) {
+            const oldest = sessionLyricsState.keys().next().value;
+            if (oldest) sessionLyricsState.delete(oldest);
+        }
+        return;
+    }
+    await saveToCache(key, migrated);
 };
 
 export const resolveOnlineLyrics = (

@@ -1,5 +1,5 @@
 import type { SongResult } from '../../types';
-import { getPlaybackSongKey, isStagePlaybackSong } from '../../utils/appPlaybackGuards';
+import { getPlaybackSongKey, isSessionOnlyPlaybackSong, isStagePlaybackSong } from '../../utils/appPlaybackGuards';
 import { toStoredSongSnapshot } from '../../utils/songSnapshot';
 import { announceSongNotesChange } from './songNotesBroadcast';
 import { songNotesDatabase, type SongNotesDatabase } from './songNotesDatabase';
@@ -24,7 +24,7 @@ import {
 // 写不进去（库打不开、配额满）返回 failed，由界面报错；这里只记日志，不弹提示。
 
 /** conflict：改名改成了另一个已有的标签（界面问过要不要合并，再带 merge 重来）。 */
-export type SongNoteWriteError = 'stage' | 'tooManyComments' | 'tooManyTags' | 'empty' | 'notFound' | 'conflict' | 'failed';
+export type SongNoteWriteError = 'sessionOnly' | 'stage' | 'tooManyComments' | 'tooManyTags' | 'empty' | 'notFound' | 'conflict' | 'failed';
 export type SongNoteResult<T> = { ok: true; value: T } | { ok: false; error: SongNoteWriteError };
 
 /** 一首歌的评论：这一行（没写过就是 null）和它的全部评论（按写的时间）。 */
@@ -137,6 +137,7 @@ export const listSongNoteTags = async (): Promise<SongNoteTag[]> => {
 
 /** 写一条评论。text 可以是空的，只要挂着时刻（图钉按 Esc：只留一道刻痕）。 */
 export const addSongComment = (song: SongResult, input: { text: string; at?: number | null }, now = Date.now()): Promise<SongNoteResult<SongNoteComment>> => {
+    if (isSessionOnlyPlaybackSong(song)) return Promise.resolve(fail('sessionOnly'));
     if (isStagePlaybackSong(song)) return Promise.resolve(fail('stage'));
     const key = getPlaybackSongKey(song);
     const text = normalizeCommentText(input.text);
@@ -187,6 +188,7 @@ export const deleteSongComment = async (id: string, now = Date.now()): Promise<S
 
 /** 给一首歌打一个标签（已经有了就什么都不做）。标签第一次出现时记下它的写法，排在所有标签的最后。 */
 export const addSongTag = (song: SongResult, rawName: string, now = Date.now()): Promise<SongNoteResult<SongNoteTag>> => {
+    if (isSessionOnlyPlaybackSong(song)) return Promise.resolve(fail('sessionOnly'));
     if (isStagePlaybackSong(song)) return Promise.resolve(fail('stage'));
     const name = normalizeTagName(rawName);
     if (!name) return Promise.resolve(fail('empty'));
@@ -363,7 +365,7 @@ export const tagSongs = (
         let skipped = 0;
         const seen = new Set<string>();
         for (const song of songs) {
-            if (isStagePlaybackSong(song)) {
+            if (isStagePlaybackSong(song) || isSessionOnlyPlaybackSong(song)) {
                 skipped += 1;
                 continue;
             }
@@ -477,7 +479,7 @@ export const importSongNotes = (
     }
 
     for (const item of data.songs) {
-        if (isStagePlaybackSong(item.song)) continue;
+        if (isStagePlaybackSong(item.song) || isSessionOnlyPlaybackSong(item.song)) continue;
         const key = getPlaybackSongKey(item.song);
         const row = await db.songs.get(key);
         const tags = [...(row?.tags ?? [])];

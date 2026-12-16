@@ -406,6 +406,7 @@ export interface ForeignSongQuery {
 }
 
 export interface OnlinePlaybackProvider {
+    readonly streamOnly?: boolean;
     /**
      * The song by id, or null where the platform has no song by it. Takes the song's `UnifiedSong.id`
      * and also its `sourceRef.mediaId`; a platform whose two differ accepts both, in its own folder.

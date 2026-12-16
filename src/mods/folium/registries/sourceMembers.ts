@@ -78,6 +78,7 @@ export const FOLIUM_SOURCE_MEMBER_DESTINATIONS = Object.freeze({
         getSongDetails: 'songs@1.getSongs',
         songDetailsPerRequest: 'songs@1.songsPerRequest',
         getAudioSource: 'playback.audio@1.getAudioSource',
+        streamOnly: 'playback.audio@1.streamOnly',
         audioQualityLevels: 'playback.audio@1.audioQualityLevels',
         audioQualityNoticeKey: 'playback.audio@1.audioQualityNotice',
         previewNoticeKey: 'playback.audio@1.previewNotice',

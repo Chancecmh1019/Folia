@@ -77,6 +77,11 @@ export const getOnlineProviderIdForSong = (
     return sourceRef.kind === 'online' ? sourceRef.providerId : null;
 };
 
+// A durable identity check also works before the Web source registers and
+// when old preview data is read with the experimental source switched off.
+export const isSessionOnlyProviderId = (providerId: string | null | undefined): boolean => providerId === 'audius';
+export const isSessionOnlyPlaybackSong = (song: SongResult): boolean => isSessionOnlyProviderId(getOnlineProviderIdForSong(song));
+
 export const isOnlinePlaybackSong = (song: SongResult | null | undefined): boolean => (
     Boolean(song && getPlaybackSourceRef(song).kind === 'online')
 );

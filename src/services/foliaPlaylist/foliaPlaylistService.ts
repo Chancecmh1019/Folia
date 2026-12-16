@@ -19,7 +19,7 @@ import {
     toFoliaCounterparts,
     type FoliaCounterparts,
 } from '../../utils/foliaPlaylistTransfer';
-import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
+import { getPlaybackSongKey, isSessionOnlyPlaybackSong } from '../../utils/appPlaybackGuards';
 import { appDatabase } from '../appDatabase';
 import type { FoliaPlaylistRow } from './foliaPlaylistDatabase';
 import { buildLocalEntrySong, createFoliaPlaylistId } from './foliaPlaylistRows';
@@ -132,7 +132,7 @@ const createWithEntries = (
         createdAt: now,
         updatedAt: now,
         ...(origin ? { origin: cleanOrigin as FoliaPlaylistOrigin } : {}),
-        entries: dedupeByKey(entries),
+        entries: dedupeByKey(entries.filter(entry => !isSessionOnlyPlaybackSong(entry.song))),
     });
 };
 
@@ -248,6 +248,7 @@ const writeFavorite = async (write: FoliaWrite, song: SongResult | null, removeK
 
 // 红心按一下：在不在是在事务里按主键读那一行，所以连按两下一定是一进一出。
 const toggleFavorite = async (write: FoliaWrite, key: string, song: SongResult): Promise<boolean> => {
+    if (isSessionOnlyPlaybackSong(song)) return false;
     const favorite = await favoriteRow();
     if (!favorite) return false;
     const liked = Boolean(await readEntryRow(favorite.id, key));

@@ -435,6 +435,16 @@ describe('restoring the last session and the current song', () => {
         return effectNaming('last_song');
     };
 
+    it('skips a session-only anchor from an old preview rather than reusing its position', async () => {
+        const { refs, watch, setLyrics } = watchWithRefs();
+        const restore = restoreLastSession(refs, setLyrics);
+        env.cache.set('last_song', { ...onlineSong, id: 'guest', sourceRef: { kind: 'online', providerId: 'audius', mediaId: 'guest' } });
+        restore();
+        await settle();
+        expect(watch.take()).toEqual([]);
+        expect(usePlaybackStore.getState().currentSong).toBeNull();
+    });
+
     it('gives up when a song was asked for while the remembered one was being read', async () => {
         const { refs, watch, setLyrics } = watchWithRefs();
         const restore = restoreLastSession(refs, setLyrics);

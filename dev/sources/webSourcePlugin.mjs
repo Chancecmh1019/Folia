@@ -66,39 +66,54 @@ export const webSourceIds = ({ root = SOURCES_DIR, webDir = WEB_DIR, bundled = p
 };
 
 /** `virtual:folia-web-sources` 的代码：每个 id 一行，import 它的 web/<id>.ts 的 registerWebSource。 */
-export const webSourcesModuleCode = (ids, webDir = WEB_DIR) => {
+// Preview-only modules must be absent from the generated production module,
+// not merely disabled after import in the browser.
+export const audiusGuestPreviewEnabled = (mode, env) => mode === 'guest-preview'
+    && env?.VITE_FOLIA_AUDIUS_GUEST_PREVIEW === '1';
+
+export const webSourcesModuleCode = (ids, webDir = WEB_DIR, audiusGuestPreview = false) => {
     const imports = ids.map((id, index) => (
         `import { registerWebSource as register${index} } from ${JSON.stringify(path.join(webDir, `${id}.ts`).replace(/\\/g, '/'))};`
     ));
     const entries = ids.map((id, index) => `    { id: ${JSON.stringify(id)}, register: () => { register${index}(); } },`);
+    if (audiusGuestPreview) {
+        imports.push(`import { audiusGuestPreview } from ${JSON.stringify(path.join(webDir, 'audiusGuestPreview.ts').replaceAll('\\', '/'))};`);
+        entries.push('    audiusGuestPreview,');
+    }
     return [...imports, 'export default [', ...entries, '];', ''].join('\n');
 };
 
-export const webSourcePlugin = ({ root = SOURCES_DIR, bundled = process.env.FOLIA_BUNDLED_SOURCES } = {}) => ({
-    name: 'folia-web-source',
-    enforce: 'pre',
-    resolveId(id) {
-        if (id === WEB_SOURCES_MODULE) return RESOLVED_WEB_SOURCES;
-        return id.startsWith(WEB_SOURCE_MODULE_PREFIX) ? `\0${id}` : null;
-    },
-    load(id) {
-        if (id === RESOLVED_WEB_SOURCES) return webSourcesModuleCode(webSourceIds({ root, bundled }));
-        if (!id.startsWith(RESOLVED_PREFIX)) return null;
-        const source = readWebSourcePackage(id.slice(RESOLVED_PREFIX.length), root);
-        return `export default ${JSON.stringify(source)};\n`;
-    },
-    // 开发版里改了某个音源的 mod.json 或语言表：它的虚拟模块失效，页面整页重载（sources/ 在项目根下，Vite 本来就盯着）。
-    configureServer(server) {
-        server.watcher.on('change', (changed) => {
-            const relative = path.relative(root, changed).split(path.sep);
-            if (relative.length < 2 || relative[0].startsWith('..')) return;
-            if (relative[1] !== 'mod.json' && !(relative.length === 3 && relative[2].endsWith('.json'))) return;
-            const module = server.moduleGraph.getModuleById(`${RESOLVED_PREFIX}${relative[0]}`);
-            if (!module) return;
-            server.moduleGraph.invalidateModule(module);
-            server.ws.send({ type: 'full-reload' });
-        });
-    },
-});
+export const webSourcePlugin = ({ root = SOURCES_DIR, bundled = process.env.FOLIA_BUNDLED_SOURCES } = {}) => {
+    let enableAudiusGuestPreview = false;
+    return {
+        name: 'folia-web-source',
+        enforce: 'pre',
+        configResolved(config) {
+            enableAudiusGuestPreview = audiusGuestPreviewEnabled(config.mode, config.env);
+        },
+        resolveId(id) {
+            if (id === WEB_SOURCES_MODULE) return RESOLVED_WEB_SOURCES;
+            return id.startsWith(WEB_SOURCE_MODULE_PREFIX) ? `\0${id}` : null;
+        },
+        load(id) {
+            if (id === RESOLVED_WEB_SOURCES) return webSourcesModuleCode(webSourceIds({ root, bundled }), WEB_DIR, enableAudiusGuestPreview);
+            if (!id.startsWith(RESOLVED_PREFIX)) return null;
+            const source = readWebSourcePackage(id.slice(RESOLVED_PREFIX.length), root);
+            return `export default ${JSON.stringify(source)};\n`;
+        },
+        // 开发版里改了某个音源的 mod.json 或语言表：它的虚拟模块失效，页面整页重载（sources/ 在项目根下，Vite 本来就盯着）。
+        configureServer(server) {
+            server.watcher.on('change', (changed) => {
+                const relative = path.relative(root, changed).split(path.sep);
+                if (relative.length < 2 || relative[0].startsWith('..')) return;
+                if (relative[1] !== 'mod.json' && !(relative.length === 3 && relative[2].endsWith('.json'))) return;
+                const module = server.moduleGraph.getModuleById(`${RESOLVED_PREFIX}${relative[0]}`);
+                if (!module) return;
+                server.moduleGraph.invalidateModule(module);
+                server.ws.send({ type: 'full-reload' });
+            });
+        },
+    };
+};
 
 export default webSourcePlugin;

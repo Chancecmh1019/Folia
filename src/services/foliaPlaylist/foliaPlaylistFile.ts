@@ -3,7 +3,7 @@ import type { FoliaPlaylist, FoliaPlaylistEntry, FoliaPlaylistOrigin } from '../
 import type { JsonValue } from '../../types/onlineMusic';
 import type { FoliaEntryAvailability, FoliaEntryAvailabilityDeps } from '../../library/core/foliaPlaylist/foliaPlaylist.contract';
 import { resolveFoliaEntryAvailability } from '../../library/core/foliaPlaylist/foliaPlaylistAvailability';
-import { getPlaybackSongKey, getPlaybackSourceRef } from '../../utils/appPlaybackGuards';
+import { getPlaybackSongKey, getPlaybackSourceRef, isSessionOnlyPlaybackSong, isSessionOnlyProviderId } from '../../utils/appPlaybackGuards';
 import { getFoliaEntryLocalSongId } from '../../utils/foliaPlaylistEntries';
 import { buildLocalEntry, buildLocalEntrySong } from './foliaPlaylistRows';
 import { normalizeM3uPath } from './foliaPlaylistM3u';
@@ -311,6 +311,7 @@ export const writeFoliaFileSong = (
     { key, song }: { key: string; song: SongResult },
     localSongsById: ReadonlyMap<string, LocalSong>,
 ): ({ source: 'online' | 'navidrome' | 'local' } & Json) | null => {
+    if (isSessionOnlyPlaybackSong(song)) return null;
     const raw = song as unknown as Json;
     const localSongId = getFoliaEntryLocalSongId({ key });
     if (localSongId !== null) {
@@ -353,7 +354,7 @@ export const serializeFoliaPlaylistFile = (
     const entries = playlist.entries.flatMap((entry): Json[] => {
         const common = {
             addedAt: timestamp(entry.addedAt),
-            ...(typeof entry.originalKey === 'string' && ENTRY_KEY.test(entry.originalKey) ? { originalKey: entry.originalKey } : {}),
+            ...(typeof entry.originalKey === 'string' && ENTRY_KEY.test(entry.originalKey) && !entry.originalKey.startsWith('online:audius:') ? { originalKey: entry.originalKey } : {}),
             ...(entry.fromOrigin === true ? { fromOrigin: true } : {}),
         };
         const written = writeFoliaFileSong(entry, songsById);
@@ -364,7 +365,7 @@ export const serializeFoliaPlaylistFile = (
         const { source, ...rest } = written;
         return [{ source, ...common, ...rest }];
     });
-    const origin = playlist.origin;
+    const origin = isSessionOnlyProviderId(playlist.origin?.sourceId) ? undefined : playlist.origin;
     // 原歌单在音源那边的附带数据（origin.collectionData）不写：里面有只对导出者的账号有意义的目录号、主人 id，
     // 而且音源读歌单时会按它选走哪条路——读的人确认的是「哪家的哪张歌单」，不该再被一份看不见的数据改道。
     const file = {
@@ -381,7 +382,7 @@ export const serializeFoliaPlaylistFile = (
                     collectionId: origin.collectionId,
                     name: origin.name,
                     savedAt: timestamp(origin.savedAt),
-                    ...(origin.playVia ? { playVia: origin.playVia } : {}),
+                    ...(origin.playVia && !isSessionOnlyProviderId(origin.playVia) ? { playVia: origin.playVia } : {}),
                     ...(origin.refreshedAt ? { refreshedAt: timestamp(origin.refreshedAt) } : {}),
                     ...(origin.collectionType === 'album' ? { collectionType: 'album' } : {}),
                 },
@@ -437,10 +438,10 @@ export type FoliaPlaylistFileParse =
 const originOf = (value: unknown): FoliaPlaylistOrigin | undefined => {
     if (!isRecord(value)) return undefined;
     // Navidrome 的出处写的是 'navidrome'，也过得了这个样子。
-    if (typeof value.sourceId !== 'string' || !SOURCE_ID.test(value.sourceId) || value.sourceId === 'local') return undefined;
+    if (typeof value.sourceId !== 'string' || !SOURCE_ID.test(value.sourceId) || value.sourceId === 'local' || isSessionOnlyProviderId(value.sourceId)) return undefined;
     const collectionId = clip(value.collectionId, 512);
     if (!collectionId || collectionId !== value.collectionId) return undefined;
-    const playVia = typeof value.playVia === 'string' && SOURCE_ID.test(value.playVia) ? value.playVia : undefined;
+    const playVia = typeof value.playVia === 'string' && SOURCE_ID.test(value.playVia) && !isSessionOnlyProviderId(value.playVia) ? value.playVia : undefined;
     const refreshedAt = timestamp(value.refreshedAt);
     // 文件里的 collectionData 不读（见写出去那一侧的说明）：出处只有音源 id、歌单 id、是歌单还是专辑。
     return {
@@ -480,7 +481,7 @@ export const readFoliaFileSong = (value: unknown): FoliaFileSong | 'mismatched-i
     if (!isRecord(value) || !isRecord(value.song)) return null;
     if (value.source === 'online') {
         const song = onlineSongOf(value.song);
-        if (!song) return null;
+        if (!song || isSessionOnlyPlaybackSong(song)) return null;
         if (!onlineIdAgrees(value.song.id, song)) return 'mismatched-id';
         return { source: 'online', song };
     }
@@ -510,7 +511,7 @@ const entryOf = (value: unknown): FoliaPlaylistFileEntry | 'mismatched-id' | nul
         ...(record.fromOrigin === true ? { fromOrigin: true as const } : {}),
     };
     if (song.source === 'local') return { ...song, ...common };
-    const originalKey = typeof record.originalKey === 'string' && ENTRY_KEY.test(record.originalKey) ? record.originalKey : undefined;
+    const originalKey = typeof record.originalKey === 'string' && ENTRY_KEY.test(record.originalKey) && !record.originalKey.startsWith('online:audius:') ? record.originalKey : undefined;
     return { ...song, ...common, ...(originalKey ? { originalKey } : {}) };
 };
 

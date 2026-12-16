@@ -398,6 +398,18 @@
     text-transform: uppercase;
 }
 
+.search-source-notice {
+    margin-top: 0.25rem;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.45;
+}
+
+.search-source-notice a {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
 .search-meta::after {
     content: '';
     height: 1px;

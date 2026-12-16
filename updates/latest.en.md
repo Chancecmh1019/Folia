@@ -64,3 +64,5 @@ The folder editor can preview consecutive track numbers in the displayed selecti
 ### Local image overrides in the metadata editor
 
 Users can select a PNG or JPEG, compare it with the current cover and apply it to the Folia library. The editor verifies image format, size and decoding before saving. The image stays separate from the original media; removing the override restores the previous cover source. Local component and persistence tests passed with a controlled image decoder. No embedded tag writing or new release is included.
+
+Guest playback (C11): builders can opt into an isolated Audius Web preview. Public tracks can be searched and played without a source account when the provider permits it. The preview links to the provider's terms and privacy policy; it does not keep Audius tracks in permanent Folia collections. Simulated browsing and playback verified the notice, temporary search artwork and app storage behavior. The public website and GitHub Releases are unchanged.

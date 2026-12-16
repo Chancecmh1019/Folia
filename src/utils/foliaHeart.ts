@@ -1,6 +1,6 @@
 import { omni } from '../services/onlineMusic/omni';
 import type { SongResult } from '../types';
-import { getPlaybackSourceRef } from './appPlaybackGuards';
+import { getPlaybackSourceRef, isSessionOnlyPlaybackSong } from './appPlaybackGuards';
 
 // src/utils/foliaHeart.ts
 // 红心归谁管（Folia 聚合歌单规格 §7、§11 第 4 条），只有这一份判断：
@@ -14,7 +14,7 @@ import { getPlaybackSourceRef } from './appPlaybackGuards';
 
 /** 这首歌的红心进出 Folia 的「我喜欢的音乐」。 */
 export const likesGoToFolia = (song: SongResult | null | undefined): boolean => {
-    if (!song) return false;
+    if (!song || isSessionOnlyPlaybackSong(song)) return false;
     const source = getPlaybackSourceRef(song);
     if (source.kind === 'local') return true;
     return source.kind === 'online'

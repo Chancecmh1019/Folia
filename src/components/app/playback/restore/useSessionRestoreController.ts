@@ -7,7 +7,7 @@ import { prefetchNearbySongs } from '../../../../services/prefetchService';
 import { reportYieldedQueue, wholeQueueWritesSoFar } from '../../../../services/wholeQueueWrites';
 import type { ThemeCacheSongKey } from '../../../../services/themeCache';
 import { restorePlaybackSourceForSong, type RestorePlaybackSourceOutcome } from './restorePlaybackSource';
-import { getPlaybackSongKey, isStagePlaybackSong, normalizePlaybackSongSource } from '../../../../utils/appPlaybackGuards';
+import { getPlaybackSongKey, isSessionOnlyPlaybackSong, isStagePlaybackSong, normalizePlaybackSongSource } from '../../../../utils/appPlaybackGuards';
 import type { LyricData, SongResult, StatusMessage } from '../../../../types';
 import type { AudioQualityPreference, MediaId } from '../../../../types/onlineMusic';
 import { setStatusMessage as setStatusMsg } from '../../../../stores/useStatusMessageStore';
@@ -111,7 +111,11 @@ export function useSessionRestoreController({
                 let lastQueue = await getFromCache<SongResult[]>('last_queue');
 
                 if (lastSong) lastSong = normalizePlaybackSongSource(lastSong);
-                if (lastQueue) lastQueue = lastQueue.map(normalizePlaybackSongSource);
+                if (lastQueue) lastQueue = lastQueue.map(normalizePlaybackSongSource).filter(song => !isSessionOnlyPlaybackSong(song));
+                // Older isolated builds might have stored a session-only anchor. Its
+                // position doesn't belong to another song; skip restoring rather
+                // than seeking a different song with that position.
+                if (lastSong && isSessionOnlyPlaybackSong(lastSong)) return;
 
                 if (isStagePlaybackSong(lastSong) || lastQueue?.some(song => isStagePlaybackSong(song))) {
                     await clearPersistedStagePlaybackCache();

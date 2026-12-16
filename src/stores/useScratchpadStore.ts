@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import i18n from '../i18n/config';
 import type { SongResult } from '../types';
-import { getPlaybackSongKey, getPlaybackSourceRef, isStagePlaybackSong } from '../utils/appPlaybackGuards';
+import { getPlaybackSongKey, getPlaybackSourceRef, isSessionOnlyPlaybackSong, isStagePlaybackSong } from '../utils/appPlaybackGuards';
 import { toStoredSongSnapshot } from '../utils/songSnapshot';
 import { getStoredString, setStoredString } from './storagePrimitives';
 import { setStatusMessage } from './useStatusMessageStore';
@@ -131,7 +131,7 @@ export const parseStoredScratchpad = (raw: string | null): ScratchpadEntry[] => 
         const parsed = JSON.parse(raw) as Partial<StoredScratchpad>;
         if (parsed?.version !== 1 || !Array.isArray(parsed.entries)) return [];
         return parsed.entries.filter((entry): entry is ScratchpadEntry => (
-            Boolean(entry) && typeof entry.key === 'string' && Boolean(entry.song) && typeof entry.addedAt === 'number'
+            Boolean(entry) && typeof entry.key === 'string' && Boolean(entry.song) && !isSessionOnlyPlaybackSong(entry.song) && typeof entry.addedAt === 'number'
         ));
     } catch (error) {
         console.warn('[Scratchpad] stored entries are unreadable, starting empty', error);
@@ -144,7 +144,7 @@ const readEntries = () => parseStoredScratchpad(getStoredString(SCRATCHPAD_STORA
 /** 写存档；写不进去（超配额）时返回 false：界面上的条目这次还在，重启后就没了，要告诉用户。 */
 const writeEntries = (entries: ScratchpadEntry[]): boolean => {
     try {
-        const stored: StoredScratchpad = { version: 1, entries };
+        const stored: StoredScratchpad = { version: 1, entries: entries.filter(entry => !isSessionOnlyPlaybackSong(entry.song)) };
         setStoredString(SCRATCHPAD_STORAGE_KEY, JSON.stringify(stored));
         return true;
     } catch (error) {

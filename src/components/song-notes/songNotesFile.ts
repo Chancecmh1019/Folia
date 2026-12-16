@@ -1,4 +1,5 @@
 import type { LocalSong, SongResult } from '../../types';
+import { isSessionOnlyProviderId } from '../../utils/appPlaybackGuards';
 import { readFoliaFileSong, writeFoliaFileSong, type FoliaFileSong } from '../../services/foliaPlaylist/foliaPlaylistFile';
 import {
     SONG_NOTE_MAX_TEXT,
@@ -220,7 +221,7 @@ const musicNotesSongOf = (value: unknown): MusicNotesSong | null => {
     if (source === 'local') return { kind: 'local', songId: id, ...meta };
     if (!source.startsWith('online:')) return null;
     const providerId = source.slice('online:'.length);
-    return SOURCE_ID.test(providerId) ? { kind: 'online', providerId, mediaId: id, ...meta } : null;
+    return SOURCE_ID.test(providerId) && !isSessionOnlyProviderId(providerId) ? { kind: 'online', providerId, mediaId: id, ...meta } : null;
 };
 
 /** 模组规整标签 key 的写法（trim 后转小写）：它的 tagOrder 用这个 key。 */

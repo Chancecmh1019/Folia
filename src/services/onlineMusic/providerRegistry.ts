@@ -114,6 +114,10 @@ export const getOnlineMusicProviderForSong = (song: SongResult): OnlineMusicProv
 // encrypted where Spotify keeps them, and the desktop side keeps them on disk that way, without
 // their key. Nothing writes such a song to the media cache; its audio is asked of the provider's
 // cache instead, by the URL the song plays from, and a kept file is read by reading that URL.
+export const isProviderStreamOnly = (song: SongResult): boolean => (
+    getOnlineMusicProviderForSong(song)?.playback?.streamOnly === true
+);
+
 export const keepsOwnSongAudio = (song: SongResult): boolean => {
     const playback = getOnlineMusicProviderForSong(song)?.playback;
     return Boolean(playback?.keepAudio && playback.hasKeptAudio);

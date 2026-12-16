@@ -1,6 +1,6 @@
 import type { SongResult } from '../types';
 import type { FoliaPlaylist, FoliaPlaylistAddResult, FoliaPlaylistEntry } from '../types/foliaPlaylist';
-import { getPlaybackSongKey, getPlaybackSourceRef, isStagePlaybackSong } from './appPlaybackGuards';
+import { getPlaybackSongKey, getPlaybackSourceRef, isSessionOnlyPlaybackSong, isStagePlaybackSong } from './appPlaybackGuards';
 import { toStoredSongSnapshot } from './songSnapshot';
 
 // src/utils/foliaPlaylistEntries.ts
@@ -37,7 +37,7 @@ export const appendFoliaPlaylistEntries = (
     const next = [...entries];
     const result: FoliaPlaylistAddResult = { added: 0, duplicates: 0, rejected: 0 };
     for (const song of songs) {
-        if (isStagePlaybackSong(song)) {
+        if (isStagePlaybackSong(song) || isSessionOnlyPlaybackSong(song)) {
             result.rejected += 1;
             continue;
         }

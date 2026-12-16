@@ -1,6 +1,6 @@
 import type { SongResult, UnifiedSong } from '../../../../types';
 import type { OnlineProviderId } from '../../../../types/onlineMusic';
-import { getPlaybackSongKey, getPlaybackSourceRef, normalizePlaybackSongSource } from '../../../../utils/appPlaybackGuards';
+import { getPlaybackSongKey, getPlaybackSourceRef, isSessionOnlyPlaybackSong, normalizePlaybackSongSource } from '../../../../utils/appPlaybackGuards';
 
 // src/components/app/home/explore/recentPlays.ts
 // Folia's own record of the songs played here: each song once, with when it was last played and
@@ -103,7 +103,12 @@ const weightOf = (days: DayCount[], day: number) => days.reduce((sum, [on, count
 // ahead of the clock, which was set back since, holds nothing back.)
 const goesOn = (play: Play, now: number, lengthMs: number) => now >= play.heardAt && now - play.heardAt < lengthMs;
 const store = (plays: Kept): void => {
-    try { storage()?.setItem(STORAGE_KEY, JSON.stringify(plays)); } catch { /* kept for the session */ }
+    const durable: Kept = {};
+    for (const [scope, entries] of Object.entries(plays)) {
+        const allowed = entries.filter(play => !isSessionOnlyPlaybackSong(play.song));
+        if (allowed.length > 0 || entries.length === 0) durable[scope] = allowed;
+    }
+    try { storage()?.setItem(STORAGE_KEY, JSON.stringify(durable)); } catch { /* kept for the session */ }
 };
 // A play as it is kept, from one that was stored: its times no later than `now`, and of its
 // listenings what has the shape written here. A record of before listenings were kept by day has
@@ -133,7 +138,7 @@ const read = (): Kept => {
             isRetimed ||= entries.some(entry => isSong(entry) || (isPlay(entry) && entry.at > now));
             plays[scope] = entries
                 .flatMap((entry): Play[] => (isSong(entry) ? [{ song: entry, at: now, heardAt: 0, days: [] }] : isPlay(entry) ? [keptAs(entry, now)] : []))
-                .filter(play => isKept(play, now))
+                .filter(play => !isSessionOnlyPlaybackSong(play.song) && isKept(play, now))
                 .slice(0, MAX_RECENT_PLAYS);
         }
     } catch { /* nothing usable is stored */ }

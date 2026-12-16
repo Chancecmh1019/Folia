@@ -9,6 +9,7 @@ import {
     deleteSongComment,
     editSongComment,
     getSongNote,
+    importSongNotes,
     listRecentSongNotes,
     listSongNoteTags,
     removeSongTag,
@@ -54,6 +55,22 @@ const unwrap = <T>(result: { ok: true; value: T } | { ok: false; error: string }
 };
 
 describe('comments', () => {
+    it('does not persist comments or tags for an Audius session-only track', async () => {
+        const restricted = { ...song(34), sourceRef: { kind: 'online', providerId: 'audius', mediaId: '34' } } as SongResult;
+        expect(await addSongComment(restricted, { text: 'my guest note' })).toEqual({ ok: false, error: 'sessionOnly' });
+        expect(await addSongTag(restricted, 'guest tag')).toEqual({ ok: false, error: 'sessionOnly' });
+        expect(await database.songs.count()).toBe(0);
+        expect(await database.comments.count()).toBe(0);
+        expect(await database.tags.count()).toBe(0);
+    });
+    it('does not write restricted legacy note imports, while retaining ordinary notes', async () => {
+        const restricted = { ...song(34), sourceRef: { kind: 'online', providerId: 'audius', mediaId: '34' } } as SongResult;
+        const data = { tags: [], comments: [{ text: 'restored note', createdAt: 1 }], updatedAt: 1 };
+        const result = unwrap(await importSongNotes({ tags: [], songs: [{ ...data, song: restricted }, { ...data, song: song(1) }] }));
+        expect(result).toMatchObject({ songsAdded: 1, commentsAdded: 1 });
+        expect(await database.songs.toCollection().primaryKeys()).toEqual([KEY_1]);
+    });
+
     it('writes a comment and keeps a summary row for the song', async () => {
         const written = unwrap(await addSongComment(song(1), { text: '  副歌进来了 ', at: 43.26 }, 1000));
         expect(written).toMatchObject({ songKey: KEY_1, text: '副歌进来了', at: 43.3, createdAt: 1000 });

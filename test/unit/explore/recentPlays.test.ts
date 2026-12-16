@@ -59,6 +59,16 @@ describe('recent plays', () => {
         vi.restoreAllMocks();
     });
 
+    it('shows session-only history while the app is open without serializing it or restoring it later', () => {
+        noteSongPlayed(song('restricted-art-and-title', 'audius'), '');
+        noteSongPlayed(song('permitted', 'qq'), '');
+        expect(idsOf(recentPlaysOf('audius', ''))).toEqual(['restricted-art-and-title']);
+        expect(Object.keys(stored())).toEqual(['qq:']);
+        startAgain();
+        expect(recentPlaysOf('audius', '')).toEqual([]);
+        expect(idsOf(recentPlaysOf('qq', ''))).toEqual(['permitted']);
+    });
+
     it('forgets songs in the scopes it is given, stores that and tells the watchers', () => {
         listen('a');
         listen('b');
