@@ -24,4 +24,9 @@
     <string name="lyrics_loading">歌詞ファイルを読み込んでいます…</string>
     <string name="lyrics_loaded">同期歌詞を読み込みました。</string>
     <string name="lyrics_failed">同期歌詞を読み込めませんでした。行ごとの時刻が入った UTF-8 の LRC ファイルを選択してください。現在の曲は変更されません。</string>
+    <string name="choose_queue">キューに追加する音声ファイルを選択</string>
+    <string name="queue_previous">前の曲</string>
+    <string name="queue_next">次の曲</string>
+    <string name="queue_position">%2$d 曲中 %1$d 曲目</string>
+    <string name="error_queue">キューに追加する音声ファイルは 200 個まで選択できます。</string>
 </resources>

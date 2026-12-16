@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.ClipData;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.ServiceConnection;
@@ -31,11 +32,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.Locale;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Read-only local player UI. The native service owns the transport and media session. */
 public final class LocalPlayerActivity extends Activity {
     private static final int PICK_AUDIO = 41;
     private static final int PICK_LYRIC = 42;
+    private static final int PICK_QUEUE = 43;
     private static final int MAX_LYRIC_BYTES = 256 * 1024;
     private final ExecutorService lyricReader = Executors.newSingleThreadExecutor();
     private LrcTimeline lyricTimeline = LrcTimeline.EMPTY;
@@ -43,7 +47,11 @@ public final class LocalPlayerActivity extends Activity {
     private int lyricLoadGeneration;
     private int shownLyric = Integer.MIN_VALUE;
     private TextView lyricLine, lyricStatus;
-    private Button pickLyric;
+    private Button pickLyric, previous, next;
+    private TextView queuePosition;
+    private List<Uri> pendingQueue;
+    private LinearLayout queueControls;
+    private Uri restoreLyrics, restoreAudio;
     private final Handler loop = new Handler(Looper.getMainLooper());
     private LocalPlaybackService playback;
     private final Runnable playbackChanged = this::updatePlayback;
@@ -70,9 +78,15 @@ public final class LocalPlayerActivity extends Activity {
             Uri lyric = pendingLyric;
             int position = pendingPosition;
             pendingTrack = pendingLyric = null;
-            if (audio != null && !audio.equals(playback.track())) open(audio, position);
+            List<Uri> queued = pendingQueue;
+            pendingQueue = null;
+            if (queued != null) playback.openQueue(queued);
+            else if (audio != null) {
+                restoreLyrics = lyric;
+                restoreAudio = audio;
+                if (!audio.equals(playback.track())) playback.open(audio, displayName(audio), position);
+            }
             updatePlayback();
-            if (audio != null && audio.equals(track) && lyric != null && lyricFile == null) loadLyrics(lyric);
         }
 
         @Override public void onServiceDisconnected(ComponentName name) {
@@ -107,6 +121,33 @@ public final class LocalPlayerActivity extends Activity {
         pick.setText(R.string.choose_audio);
         pick.setOnClickListener(v -> choose());
         layout.addView(pick);
+
+        Button queuePicker = new Button(this);
+        queuePicker.setText(R.string.choose_queue);
+        queuePicker.setOnClickListener(v -> chooseQueue());
+        layout.addView(queuePicker);
+
+        queueControls = new LinearLayout(this);
+        queueControls.setVisibility(View.GONE);
+        queueControls.setOrientation(LinearLayout.HORIZONTAL);
+        previous = new Button(this);
+        previous.setText(R.string.queue_previous);
+        previous.setEnabled(false);
+        previous.setOnClickListener(v -> {
+            if (playback != null) playback.selectQueueIndex(playback.queueIndex() - 1);
+        });
+        next = new Button(this);
+        next.setText(R.string.queue_next);
+        next.setEnabled(false);
+        next.setOnClickListener(v -> {
+            if (playback != null) playback.selectQueueIndex(playback.queueIndex() + 1);
+        });
+        queueControls.addView(previous, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        queueControls.addView(next, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        layout.addView(queueControls);
+        queuePosition = line(14);
+        queuePosition.setVisibility(View.GONE);
+        layout.addView(queuePosition);
         name = line(18);
         name.setText(R.string.no_audio);
         layout.addView(name);
@@ -189,6 +230,40 @@ public final class LocalPlayerActivity extends Activity {
         } catch (ActivityNotFoundException ignored) { status.setText(R.string.error_picker); }
     }
 
+    private void chooseQueue() {
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
+                .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), PICK_QUEUE);
+        } catch (ActivityNotFoundException ignored) { status.setText(R.string.error_picker); }
+    }
+
+    private void acceptQueue(Intent data) {
+        List<Uri> tracks = new ArrayList<>();
+        ClipData clips = data.getClipData();
+        if (clips != null) {
+            if (clips.getItemCount() > 200) { status.setText(R.string.error_queue); return; }
+            for (int i = 0; i < clips.getItemCount(); i++) {
+                Uri uri = clips.getItemAt(i).getUri();
+                if (uri == null || !"content".equals(uri.getScheme())) {
+                    status.setText(R.string.error_queue);
+                    return;
+                }
+                tracks.add(uri);
+            }
+        } else if (data.getData() != null && "content".equals(data.getData().getScheme())) {
+            tracks.add(data.getData());
+        }
+        if (tracks.isEmpty()) { status.setText(R.string.error_queue); return; }
+        if (playback == null) {
+            pendingQueue = tracks;
+            pendingTrack = pendingLyric = null;
+        } else {
+            playback.openQueue(tracks);
+        }
+    }
+
     private void chooseLyrics() {
         try {
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -239,7 +314,11 @@ public final class LocalPlayerActivity extends Activity {
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request == PICK_AUDIO && result == RESULT_OK && data != null && data.getData() != null) {
+            restoreLyrics = restoreAudio = null;
             open(data.getData(), 0);
+        } else if (request == PICK_QUEUE && result == RESULT_OK && data != null) {
+            restoreLyrics = restoreAudio = null;
+            acceptQueue(data);
         } else if (request == PICK_LYRIC && result == RESULT_OK && data != null && data.getData() != null) {
             loadLyrics(data.getData());
         }
@@ -247,12 +326,12 @@ public final class LocalPlayerActivity extends Activity {
 
     private void open(Uri selected, int start) {
         if (playback == null) {
+            pendingQueue = null;
             pendingTrack = selected;
             pendingPosition = start;
             pendingLyric = null;
             return;
         }
-        resetLyrics();
         playback.open(selected, displayName(selected), start);
     }
 
@@ -288,6 +367,18 @@ public final class LocalPlayerActivity extends Activity {
             lyricStatus.setText(R.string.lyrics_loaded);
         }
         boolean ready = playback != null && playback.ready();
+        if (ready && restoreAudio != null && restoreAudio.equals(current)) {
+            Uri pending = restoreLyrics;
+            restoreAudio = restoreLyrics = null;
+            if (pending != null && lyricFile == null) loadLyrics(pending);
+        }
+        int size = playback == null ? 0 : playback.queuedTracks().size();
+        int index = playback == null ? -1 : playback.queueIndex();
+        previous.setEnabled(ready && index > 0);
+        next.setEnabled(ready && index >= 0 && index + 1 < size);
+        queueControls.setVisibility(size > 1 ? View.VISIBLE : View.GONE);
+        queuePosition.setVisibility(size > 1 ? View.VISIBLE : View.GONE);
+        if (size > 1) queuePosition.setText(getString(R.string.queue_position, index + 1, size));
         name.setText(track == null ? getString(R.string.no_audio) : playback.title());
         int message = playback == null ? 0 : playback.status();
         status.setText(message == 0 ? "" : getString(message));

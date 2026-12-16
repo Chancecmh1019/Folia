@@ -24,4 +24,9 @@
     <string name="lyrics_loading">正在读取歌词文件…</string>
     <string name="lyrics_loaded">同步歌词已加载。</string>
     <string name="lyrics_failed">无法读取同步歌词。请选择包含逐行时间标记的 UTF-8 LRC 文件。当前曲目不受影响。</string>
+    <string name="choose_queue">选择要加入队列的音频文件</string>
+    <string name="queue_previous">上一首</string>
+    <string name="queue_next">下一首</string>
+    <string name="queue_position">第 %1$d 首，共 %2$d 首</string>
+    <string name="error_queue">播放队列最多可选择 200 个音频文件。</string>
 </resources>
