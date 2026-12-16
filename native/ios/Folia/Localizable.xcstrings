@@ -1260,6 +1260,34 @@
           }
         }
       }
+    },
+    "Browse synchronized lyrics": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "瀏覽同步歌詞"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览同步歌词"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同期歌詞を表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "동기화 가사 보기"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -59,4 +59,5 @@
     <string name="remote_library_unsupported">API キーとフォーム POST、元の音声ファイルの範囲リクエストに対応するライブラリが必要です。</string>
     <string name="remote_library_rate">リクエストが多すぎます。時間をおいてからもう一度お試しください。</string>
     <string name="remote_library_response">ライブラリから未対応のカタログまたは音声の応答が返されました。</string>
+    <string name="browse_lyrics">同期歌詞を表示</string>
 </resources>

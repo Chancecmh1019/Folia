@@ -54,7 +54,7 @@ public final class LocalPlayerActivity extends Activity {
     private int lyricLoadGeneration;
     private int shownLyric = Integer.MIN_VALUE;
     private TextView lyricLine, lyricStatus;
-    private Button pickLyric, previous, next;
+    private Button pickLyric, browseLyrics, previous, next;
     private Button queuePosition;
     private final ExecutorService queueReader = Executors.newSingleThreadExecutor();
     private AlertDialog queueDialog;
@@ -215,6 +215,11 @@ public final class LocalPlayerActivity extends Activity {
         pickLyric.setEnabled(false);
         pickLyric.setOnClickListener(v -> chooseLyrics());
         layout.addView(pickLyric);
+        browseLyrics = new Button(this);
+        browseLyrics.setText(R.string.browse_lyrics);
+        browseLyrics.setVisibility(View.GONE);
+        browseLyrics.setOnClickListener(v -> showLyrics());
+        layout.addView(browseLyrics);
         lyricStatus = line(14);
         lyricStatus.setText(R.string.lyrics_optional);
         layout.addView(lyricStatus);
@@ -591,6 +596,36 @@ public final class LocalPlayerActivity extends Activity {
             .show();
     }
 
+    private void showLyrics() {
+        if (playback == null || !playback.ready() || track == null || lyricTimeline.isEmpty()) return;
+        Uri owner = track;
+        LrcTimeline timeline = lyricTimeline;
+        List<Integer> rows = new ArrayList<>();
+        int duration = playback.duration();
+        for (int i = 0; i < timeline.cueCount(); i++) {
+            if (timeline.cueStartAt(i) < duration && !timeline.textAt(i).isEmpty()) rows.add(i);
+        }
+        if (rows.isEmpty()) return;
+        List<String> labels = new java.util.AbstractList<String>() {
+            @Override public int size() { return rows.size(); }
+            @Override public String get(int row) {
+                int cue = rows.get(row);
+                return time((int) timeline.cueStartAt(cue)) + "  " + timeline.textAt(cue);
+            }
+        };
+        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
+            this, android.R.layout.simple_list_item_single_choice, labels);
+        new AlertDialog.Builder(this).setTitle(R.string.browse_lyrics)
+            .setSingleChoiceItems(adapter, rows.indexOf(timeline.activeIndex(playback.position())), (dialog, row) -> {
+                dialog.dismiss();
+                if (playback != null && playback.ready() && owner.equals(playback.track()) && lyricTimeline == timeline) {
+                    seek((int) timeline.cueStartAt(rows.get(row)));
+                }
+            })
+            .setNegativeButton(android.R.string.cancel, null)
+            .show();
+    }
+
     private void chooseLyrics() {
         try {
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -630,6 +665,7 @@ public final class LocalPlayerActivity extends Activity {
                 lyricTimeline = result;
                 shownLyric = Integer.MIN_VALUE;
                 lyricStatus.setText(R.string.lyrics_loaded);
+                browseLyrics.setVisibility(View.VISIBLE);
                 if (playback != null && track.equals(playback.track())) {
                     playback.setLyrics(selected, result);
                     if (playback.ready()) drawPosition();
@@ -734,6 +770,7 @@ public final class LocalPlayerActivity extends Activity {
         scrubber.setMax(ready ? playback.duration() : 0);
         scrubber.setEnabled(ready && playback.duration() > 0);
         pickLyric.setEnabled(ready);
+        browseLyrics.setVisibility(ready && !lyricTimeline.isEmpty() ? View.VISIBLE : View.GONE);
         if (ready) drawPosition(); else clock.setText("");
         loop.removeCallbacks(tick);
         if (ready && foreground && playback.playing()) loop.postDelayed(tick, 250);

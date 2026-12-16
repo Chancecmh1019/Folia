@@ -36,6 +36,14 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
     @Published var remoteUnavailable = false
     @Published private(set) var lyrics = LrcTimeline()
     private var lyricsRequest = UUID()
+    @Published private(set) var lyricTrackID = UUID()
+
+    func seekToLyric(at index: Int, for trackID: UUID) {
+        guard trackID == lyricTrackID, (0..<lyrics.cueCount).contains(index) else { return }
+        let time = Double(lyrics.cueStart(at: index)) / 1_000
+        guard time < duration, !lyrics.cueText(at: index).isEmpty else { return }
+        seek(time)
+    }
 
     var activeLyric: String { lyrics.text(atMilliseconds: Int((position * 1000).rounded(.down))) }
 
@@ -47,6 +55,7 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
             let candidate = try await Task.detached(priority: .userInitiated) { try LrcTimeline.load(from: url) }.value
             guard lyricsRequest == request else { return }
             guard !candidate.isEmpty else { lyricsUnavailable = true; return }
+            lyricTrackID = UUID()
             lyrics = candidate
             lyricsUnavailable = false
         } catch {
@@ -346,6 +355,7 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         }
         lyrics = LrcTimeline()
+        lyricTrackID = UUID()
         lyricsRequest = UUID()
         lyricsUnavailable = false
         audio?.delegate = nil
@@ -1058,6 +1068,12 @@ private struct LocalPlayerView: View {
     @StateObject private var player = LocalPlayer()
     @State private var picker = false
     @State private var remoteSheet = false
+    private struct LyricsSelection: Identifiable {
+        let id: UUID
+        let timeline: LrcTimeline
+        let indices: [Int]
+    }
+    @State private var lyricsBrowser: LyricsSelection?
     @Environment(\.scenePhase) private var scenePhase
     private enum ImportPurpose: Equatable { case audio, lyrics, queue, savedPlaylist }
     @State private var playlistBusy = false
@@ -1116,6 +1132,16 @@ private struct LocalPlayerView: View {
                         if !player.lyrics.isEmpty {
                             Text(verbatim: player.activeLyric)
                                 .accessibilityIdentifier("current-lyric")
+                            Button("Browse synchronized lyrics") {
+                                let timeline = player.lyrics
+                                let rows = (0..<timeline.cueCount).filter {
+                                    !timeline.cueText(at: $0).isEmpty &&
+                                        Double(timeline.cueStart(at: $0)) / 1_000 < player.duration
+                                }
+                                guard !rows.isEmpty else { return }
+                                lyricsBrowser = LyricsSelection(id: player.lyricTrackID, timeline: timeline, indices: rows)
+                            }
+                                .accessibilityIdentifier("browse-lyrics")
                         }
                     } else {
                         Text("No track selected").foregroundStyle(.secondary)
@@ -1159,6 +1185,25 @@ private struct LocalPlayerView: View {
                 }
             }
             .navigationTitle("Local music")
+        }
+        .sheet(item: $lyricsBrowser) { snapshot in
+            let timeline = snapshot.timeline
+            NavigationStack {
+                List(snapshot.indices, id: \.self) { index in
+                    Button {
+                        player.seekToLyric(at: index, for: snapshot.id)
+                        lyricsBrowser = nil
+                    } label: {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(verbatim: format(Double(timeline.cueStart(at: index)) / 1_000))
+                                .monospacedDigit().foregroundStyle(.secondary)
+                            Text(verbatim: timeline.cueText(at: index))
+                        }
+                    }
+                }
+                .navigationTitle("Browse synchronized lyrics")
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { lyricsBrowser = nil } } }
+            }
         }
         .sheet(isPresented: $remoteSheet) { RemoteLibrarySheet(player: player) }
         .confirmationDialog("Choose files to save", isPresented: $replacePlaylistPrompt, titleVisibility: .visible) {
@@ -1319,7 +1364,12 @@ private func runInternalAudioSmoke() async {
     checks["paused"] = !player.playing && paused >= advanced && player.position == paused
     let lyricsSource = directory.appendingPathComponent("FoliaSmoke.lrc")
     await player.loadLyrics(lyricsSource)
-    player.seek(10)
+    let lyricOwner = player.lyricTrackID
+    player.seek(1)
+    player.seekToLyric(at: -1, for: lyricOwner)
+    player.seekToLyric(at: 1, for: UUID())
+    checks["lyricJumpRejectsInvalidSelection"] = player.activeLyric == "繁體歌詞"
+    player.seekToLyric(at: 1, for: lyricOwner)
     checks["lyricSeekForward"] = player.activeLyric == "한국어"
     player.seek(1)
     checks["lyricSeekBackward"] = player.activeLyric == "繁體歌詞"

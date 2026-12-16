@@ -11,6 +11,9 @@ struct LrcTimeline: Sendable {
     static let maxBytes = 1_048_576
     private static let maxCues = 8192
     private var cues: [(start: Int, text: String)] = []
+    var cueCount: Int { cues.count }
+    func cueStart(at index: Int) -> Int { cues[index].start }
+    func cueText(at index: Int) -> String { cues[index].text }
     var isEmpty: Bool { cues.isEmpty }
 
     init() {}

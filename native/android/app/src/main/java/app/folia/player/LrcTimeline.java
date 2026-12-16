@@ -63,6 +63,9 @@ final class LrcTimeline {
         return hasText && !cues.isEmpty() ? new LrcTimeline(cues) : EMPTY;
     }
 
+    int cueCount() { return start.length; }
+    long cueStartAt(int index) { return start[index]; }
+
     boolean isEmpty() { return start.length == 0; }
 
     int activeIndex(long positionMs) {

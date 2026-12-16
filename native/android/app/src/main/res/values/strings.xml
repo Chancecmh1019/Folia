@@ -61,4 +61,5 @@
     <string name="remote_library_unsupported">The library needs API key and form POST support, with byte ranges for original audio.</string>
     <string name="remote_library_rate">The library is receiving too many requests. Wait before trying again.</string>
     <string name="remote_library_response">The library returned an unsupported catalog or audio response.</string>
+    <string name="browse_lyrics">Browse synchronized lyrics</string>
 </resources>

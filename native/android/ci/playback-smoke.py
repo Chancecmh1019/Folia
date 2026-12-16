@@ -236,6 +236,12 @@ def main():
     tap(choose_fixture(lyric_name))
     await_node("Synchronized lyrics are ready.", PACKAGE)
     await_node("第二段", PACKAGE)
+    tap(await_node("Browse synchronized lyrics", PACKAGE))
+    tap(await_node("0:30  第二段", PACKAGE))
+    await_node("第二段", PACKAGE)
+    assert 29 <= position() <= 31, "Selecting a timed lyric did not seek to 00:30"
+    await_node("Play", PACKAGE)
+    print("PASS selecting a timed lyric seeks without resuming paused audio")
     tap(await_node("Playback position", PACKAGE), 0.12)
     await_node("第一段", PACKAGE)
     print("PASS stock LRC picker and active lyrics follow a backward seek")

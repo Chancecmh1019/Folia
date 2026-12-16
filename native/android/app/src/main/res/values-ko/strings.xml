@@ -59,4 +59,5 @@
     <string name="remote_library_unsupported">라이브러리는 API 키와 폼 POST를, 원본 오디오는 바이트 범위 요청을 지원해야 합니다.</string>
     <string name="remote_library_rate">서버에서 너무 많은 요청을 받았습니다. 잠시 후 다시 시도해 주세요.</string>
     <string name="remote_library_response">라이브러리에서 지원되지 않는 카탈로그 또는 오디오 응답을 받았습니다.</string>
+    <string name="browse_lyrics">동기화 가사 보기</string>
 </resources>
