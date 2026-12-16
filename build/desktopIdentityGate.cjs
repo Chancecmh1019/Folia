@@ -42,7 +42,9 @@ function assertIndependentDesktopIdentity(manifest) {
 // builds the actual x64 app only as a disposable CI input and only with publishing disabled.
 const { posix, win32 } = require('node:path');
 const firstStableQualificationRef = 'refs/heads/release/0.0.1';
+const windowsCurrentCandidateRef = 'refs/heads/engineering/windows-current-candidate';
 const qualificationRefs = new Set([
+  windowsCurrentCandidateRef,
   firstStableQualificationRef,
   'refs/heads/engineering/windows-coexistence',
   'refs/heads/engineering/integration-playback',
@@ -112,4 +114,4 @@ function assertIndependentDesktopPackagingReady(manifest, context, env = process
   }
 }
 
-module.exports = { assertIndependentDesktopIdentity, assertIndependentDesktopPackagingReady, isIsolatedWindowsQualification, isIsolatedLinuxQualification, qualificationDirectoryName, linuxQualificationDirectoryName, isIsolatedMacQualification, macQualificationDirectoryName };
+module.exports = { firstStableQualificationRef, windowsCurrentCandidateRef, assertIndependentDesktopIdentity, assertIndependentDesktopPackagingReady, isIsolatedWindowsQualification, isIsolatedLinuxQualification, qualificationDirectoryName, linuxQualificationDirectoryName, isIsolatedMacQualification, macQualificationDirectoryName };

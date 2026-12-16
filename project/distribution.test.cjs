@@ -216,3 +216,16 @@ test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build'
     { packager: { ...packager, info: { options: { publish: 'always' } } } },
   ]) assert(!allowed(override));
 });
+
+
+test('the pinned Windows upstream installer requires the exact hosted release workflow identity', () => {
+  const { requireGenuineBaselineRef } = require('./windows-fixtures/upstream-baseline.cjs');
+  const GITHUB_REF = 'refs/heads/release/0.0.1';
+  const workflow = 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@';
+  const env = { GITHUB_REF, GITHUB_WORKFLOW_REF: workflow + GITHUB_REF, GITHUB_EVENT_NAME: 'push' };
+  assert.doesNotThrow(() => requireGenuineBaselineRef(env));
+  assert.throws(() => requireGenuineBaselineRef({ ...env, GITHUB_WORKFLOW_REF: 'other' }));
+  assert.throws(() => requireGenuineBaselineRef({ ...env, GITHUB_EVENT_NAME: 'pull_request' }));
+  const otherRef = GITHUB_REF + '-other';
+  assert.throws(() => requireGenuineBaselineRef({ ...env, GITHUB_REF: otherRef, GITHUB_WORKFLOW_REF: workflow + otherRef }));
+});
