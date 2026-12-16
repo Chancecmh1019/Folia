@@ -7,7 +7,7 @@ on:
       - '.github/workflows/android-local-player.yml'
       - 'package.json'
   push:
-    branches: [main, engineering/store-traditional-and-identity]
+    branches: [main, engineering/store-traditional-and-identity, 'release/0.0.2-dev.1']
     paths:
       - 'native/android/**'
       - '.github/workflows/android-local-player.yml'

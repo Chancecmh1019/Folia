@@ -24,4 +24,5 @@
     <string name="lyrics_loading">歌詞ファイルを読み込んでいます…</string>
     <string name="lyrics_loaded">同期歌詞を読み込みました。</string>
     <string name="lyrics_failed">同期歌詞を読み込めませんでした。行ごとの時刻が入った UTF-8 の LRC ファイルを選択してください。現在の曲は変更されません。</string>
+    <string name="release_notes_0_0_2_dev_1">Android の非公開テスト版です。ローカル音声の再生とシーク、LRC 同期歌詞、バックグラウンド再生、Android のメディア操作に対応します。オンライン音源は含まれません。</string>
 </resources>

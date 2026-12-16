@@ -690,6 +690,30 @@
           }
         }
       ]
+    },
+    "0.0.2-dev.1": {
+      "intro": {
+        "en": "Private Android test build. Local audio playback and seeking, synchronized LRC, background playback, and Android media controls. Online music providers are not included.",
+        "zh-TW": "Android 私人測試版。可播放本機音訊、調整進度、顯示同步 LRC 歌詞，並支援背景播放及 Android 系統媒體控制。本版不包含線上音源。",
+        "zh-CN": "Android 私人测试版。可播放本地音频、调整进度、显示同步 LRC 歌词，并支持后台播放和 Android 系统媒体控制。本版不包含在线音源。",
+        "ja": "Android の非公開テスト版です。ローカル音声の再生とシーク、LRC 同期歌詞、バックグラウンド再生、Android のメディア操作に対応します。オンライン音源は含まれません。",
+        "ko": "Android 비공개 테스트 버전입니다. 로컬 오디오 재생과 탐색, LRC 동기화 가사, 백그라운드 재생, Android 미디어 제어를 지원합니다. 온라인 음원은 포함되지 않습니다."
+      },
+      "changes": [
+        {
+          "id": "native-android-private-test",
+          "kind": "scope",
+          "scope": "android",
+          "summary": "Prepare the first private native Android test build",
+          "detail": {
+            "en": "Private Android test build. Local audio playback and seeking, synchronized LRC, background playback, and Android media controls. Online music providers are not included.",
+            "zh-TW": "Android 私人測試版。可播放本機音訊、調整進度、顯示同步 LRC 歌詞，並支援背景播放及 Android 系統媒體控制。本版不包含線上音源。",
+            "zh-CN": "Android 私人测试版。可播放本地音频、调整进度、显示同步 LRC 歌词，并支持后台播放和 Android 系统媒体控制。本版不包含在线音源。",
+            "ja": "Android の非公開テスト版です。ローカル音声の再生とシーク、LRC 同期歌詞、バックグラウンド再生、Android のメディア操作に対応します。オンライン音源は含まれません。",
+            "ko": "Android 비공개 테스트 버전입니다. 로컬 오디오 재생과 탐색, LRC 동기화 가사, 백그라운드 재생, Android 미디어 제어를 지원합니다. 온라인 음원은 포함되지 않습니다."
+          }
+        }
+      ]
     }
   },
   "unavailable": {

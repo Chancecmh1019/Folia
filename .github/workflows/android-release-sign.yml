@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       source_sha:
-        description: Frozen v0.0.1 source commit
+        description: Frozen v0.0.2-dev.1 source commit
         required: true
         type: string
       unsigned_run_id:
@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sign:
-    if: github.repository == 'Chancecmh1019/Folia' && github.ref == 'refs/heads/release/0.0.1'
+    if: github.repository == 'Chancecmh1019/Folia' && github.ref == 'refs/heads/release/0.0.2-dev.1'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: android-release
@@ -54,11 +54,11 @@ jobs:
           [[ "$RUN_ID" =~ ^[1-9][0-9]*$ && "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$EXPECTED_SOURCE" = "$GITHUB_SHA"
-          test "$(jq -er .version package.json)" = '0.0.1'
+          test "$(jq -er .version package.json)" = '0.0.2-dev.1'
           run="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")"
           jq -e --arg sha "$EXPECTED_SOURCE" --arg repo "$GITHUB_REPOSITORY" '
             .head_sha == $sha and .head_repository.full_name == $repo and
-            .event == "push" and .head_branch == "release/0.0.1" and .conclusion == "success" and
+            .event == "push" and .head_branch == "release/0.0.2-dev.1" and .conclusion == "success" and
             .path == ".github/workflows/android-local-player.yml"' <<< "$run" >/dev/null
           meta="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID")"
           jq -e --arg sha "$EXPECTED_SOURCE" --arg run "$RUN_ID" '
@@ -77,7 +77,7 @@ jobs:
                   matches = [entry for entry in archive.infolist() if entry.filename == name]
                   if len(matches) != 1 or not 0 < matches[0].file_size <= limit:
                       raise SystemExit("Unexpected unsigned artifact structure")
-              if archive.read("SOURCE_COMMIT").decode().strip() != source or archive.read("DISTRIBUTION_VERSION").decode().strip() != "0.0.1":
+              if archive.read("SOURCE_COMMIT").decode().strip() != source or archive.read("DISTRIBUTION_VERSION").decode().strip() != "0.0.2-dev.1":
                   raise SystemExit("Unsigned artifact revision or version differs")
               apk = directory / "unsigned.apk"
               with archive.open("Folia-Android-unsigned.apk") as incoming, apk.open("xb") as output:
@@ -104,11 +104,11 @@ jobs:
           actual="$(keytool -exportcert -alias folia-release -keystore "$dir/keystore.p12" -storetype PKCS12 -storepass:env FOLIA_ANDROID_KEYSTORE_PASSWORD | sha256sum)"
           test "${actual%% *}" = "$CERT_SHA256"
           mkdir "$RUNNER_TEMP/folia-signed"
-          bash native/android/ci/sign-release-apk.sh --protected-ci "$UNSIGNED_PATH" "$APK_SHA256" "$dir/keystore.p12" "$CERT_SHA256" 0.0.1 "$RUNNER_TEMP/folia-signed"
+          bash native/android/ci/sign-release-apk.sh --protected-ci "$UNSIGNED_PATH" "$APK_SHA256" "$dir/keystore.p12" "$CERT_SHA256" 0.0.2-dev.1 "$RUNNER_TEMP/folia-signed"
           cd "$RUNNER_TEMP/folia-signed"
           printf '%s\n' "$EXPECTED_SOURCE" > SOURCE_COMMIT
           printf '%s\n' "$CERT_SHA256" > CERTIFICATE_SHA256
-          sha256sum Folia-0.0.1-android.apk SOURCE_COMMIT CERTIFICATE_SHA256 > SHA256SUMS.txt
+          sha256sum Folia-0.0.2-dev.1-android.apk SOURCE_COMMIT CERTIFICATE_SHA256 > SHA256SUMS.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: folia-android-signed-internal-${{ github.sha }}
@@ -116,7 +116,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   accept:
-    if: github.repository == 'Chancecmh1019/Folia' && github.ref == 'refs/heads/release/0.0.1'
+    if: github.repository == 'Chancecmh1019/Folia' && github.ref == 'refs/heads/release/0.0.2-dev.1'
     needs: sign
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -142,12 +142,12 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$dir/input.zip"
           printf '%s  %s\n' "$digest" "$dir/input.zip" | sha256sum -c
           cd "$dir"
-          unzip -q input.zip Folia-0.0.1-android.apk SOURCE_COMMIT CERTIFICATE_SHA256 SHA256SUMS.txt
+          unzip -q input.zip Folia-0.0.2-dev.1-android.apk SOURCE_COMMIT CERTIFICATE_SHA256 SHA256SUMS.txt
           test "$(cat SOURCE_COMMIT)" = "$GITHUB_SHA"
           test "$(cat CERTIFICATE_SHA256)" = "$CERT_SHA256"
           sha256sum -c SHA256SUMS.txt
-          actual="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Folia-0.0.1-android.apk | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p')"
+          actual="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Folia-0.0.2-dev.1-android.apk | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p')"
           test "$actual" = "$CERT_SHA256"
       - name: Install through the stock package installer and verify playback and installed-version notes
         shell: bash
-        run: bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-signed/Folia-0.0.1-android.apk" app.folia.player stock-ui-release
+        run: bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-signed/Folia-0.0.2-dev.1-android.apk" app.folia.player stock-ui-release

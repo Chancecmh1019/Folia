@@ -23,7 +23,7 @@ destination=$6
 : "${ANDROID_HOME:?Set ANDROID_HOME to the installed Android SDK}"
 tools="$ANDROID_HOME/build-tools/35.0.0"
 [[ "$apk_sha" =~ ^[0-9a-f]{64}$ && "$certificate" =~ ^[0-9a-f]{64}$ ]]
-[[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+[[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ || "$version" == 0.0.2-dev.1 ]]
 [[ -f "$apk" && ! -L "$apk" && -f "$keystore" && ! -L "$keystore" && -d "$destination" ]]
 storepass=()
 if "$ci_sign"; then

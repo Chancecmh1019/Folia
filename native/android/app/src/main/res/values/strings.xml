@@ -26,4 +26,5 @@
     <string name="lyrics_loading">Reading lyric file…</string>
     <string name="lyrics_loaded">Synchronized lyrics are ready.</string>
     <string name="lyrics_failed">Unable to read timed lyrics. Choose a UTF-8 LRC file with line timestamps. The current track is unchanged.</string>
+    <string name="release_notes_0_0_2_dev_1">Private Android test build. Local audio playback and seeking, synchronized LRC, background playback, and Android media controls. Online music providers are not included.</string>
 </resources>

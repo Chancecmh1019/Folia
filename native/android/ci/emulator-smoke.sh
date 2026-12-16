@@ -22,9 +22,9 @@ case "$mode" in
         test "${RUNNER_ENVIRONMENT:-}" = github-hosted
         test "${GITHUB_REPOSITORY:-}" = Chancecmh1019/Folia
         test "${GITHUB_EVENT_NAME:-}" = workflow_dispatch
-        test "${GITHUB_REF:-}" = refs/heads/release/0.0.1
+        test "${GITHUB_REF:-}" = refs/heads/release/0.0.2-dev.1
         test "${GITHUB_WORKFLOW_REF:-}" = "Chancecmh1019/Folia/.github/workflows/android-release-sign.yml@${GITHUB_REF}"
-        test "$apk" = "$RUNNER_TEMP/folia-signed/Folia-0.0.1-android.apk"
+        test "$apk" = "$RUNNER_TEMP/folia-signed/Folia-0.0.2-dev.1-android.apk"
         ;;
     *) echo "Unexpected Android qualification mode" >&2; exit 1 ;;
 esac

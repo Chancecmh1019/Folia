@@ -183,6 +183,8 @@ def main():
         expected = ("The native Android app opens a local audio file through the system picker and plays it "
                     "without an account. Play, pause and seek are available while the app is open. The original "
                     "file is not changed. Online providers, the library editor and background playback are not included.")
+    elif version == "0.0.2-dev.1":
+        expected = "Private Android test build. Local audio playback and seeking, synchronized LRC, background playback, and Android media controls. Online music providers are not included."
     else:
         expected = "No release notes are bundled for this installed version."
     await_node(expected, PACKAGE)

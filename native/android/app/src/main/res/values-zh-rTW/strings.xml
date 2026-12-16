@@ -24,4 +24,5 @@
     <string name="lyrics_loading">正在讀取歌詞檔…</string>
     <string name="lyrics_loaded">同步歌詞已載入。</string>
     <string name="lyrics_failed">無法讀取同步歌詞。請選擇含逐行時間標記的 UTF-8 LRC 檔。目前曲目不受影響。</string>
+    <string name="release_notes_0_0_2_dev_1">Android 私人測試版。可播放本機音訊、調整進度、顯示同步 LRC 歌詞，並支援背景播放及 Android 系統媒體控制。本版不包含線上音源。</string>
 </resources>

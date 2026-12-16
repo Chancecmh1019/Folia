@@ -166,7 +166,9 @@ public final class LocalPlayerActivity extends Activity {
             : getString(R.string.release_notes_title, installedVersion);
         int message = "0.0.1".equals(installedVersion)
             ? R.string.release_notes_0_0_1
-            : R.string.release_notes_unavailable;
+            : "0.0.2-dev.1".equals(installedVersion)
+                ? R.string.release_notes_0_0_2_dev_1
+                : R.string.release_notes_unavailable;
         new AlertDialog.Builder(this)
             .setTitle(title)
             .setMessage(message)
