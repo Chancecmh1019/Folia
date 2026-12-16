@@ -44,6 +44,7 @@ const { posix, win32 } = require('node:path');
 const qualificationRefs = new Set([
   'refs/heads/engineering/windows-coexistence',
   'refs/heads/engineering/integration-playback',
+  'refs/heads/engineering/windows-current-candidate',
 ]);
 const qualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@';
 const qualificationDirectoryName = 'folia-player-qualification';

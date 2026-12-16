@@ -2,10 +2,13 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
 const path = require('node:path');
 const { guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker } = require('./run.cjs');
 const { getFixtureIdentities, buildFixture } = require('./build.cjs');
+const { getGenuineBaseline } = require('./upstream-baseline.cjs');
 const { exerciseOfflinePlayback } = require('./offline-playback.cjs');
+const { setTimeout: delay } = require('node:timers/promises');
 const { qualificationDirectoryName } = require('../../build/desktopIdentityGate.cjs');
 const manifest = require('../../package.json');
 
@@ -33,6 +36,19 @@ function printStartupErrorSummary(program, profile) {
   }
 }
 
+// An occluded installed window may not run requestAnimationFrame even when
+// DevTools can read its state. Keep the same acceptance predicates and poll
+// the observable state from Node in the concurrent-app qualification.
+async function pollPage(page, read, accepts, timeout, label) {
+  const deadline = Date.now() + timeout;
+  do {
+    const state = await page.evaluate(read);
+    if (accepts(state)) return state;
+    if (Date.now() >= deadline) throw new Error(`${label}: ${JSON.stringify(state)}`);
+    await delay(75);
+  } while (true);
+}
+
 async function qualifyPlayer() {
   guardHostedWindows();
   assert.equal(process.env.FOLIA_WINDOWS_QUALIFICATION, '1');
@@ -49,7 +65,9 @@ async function qualifyPlayer() {
   const output = path.join(runnerTemp, qualificationDirectoryName);
   assert(!fs.existsSync(output), 'Expected clean player build output directory');
 
-  const baselineInstaller = await buildFixture(root, baseline);
+  const genuine = process.env.FOLIA_WINDOWS_GENUINE_UPSTREAM === '1';
+  const upstream = genuine ? await getGenuineBaseline(root, baseline) : null;
+  const baselineInstaller = upstream ? upstream.installer : await buildFixture(root, baseline);
   const { build, Platform, Arch } = require('electron-builder');
   const files = await build({
     projectDir: realProject,
@@ -64,14 +82,33 @@ async function qualifyPlayer() {
   });
   const installer = path.join(output, 'folia-player-qualification.exe');
   assert(files.some(file => path.resolve(file) === installer) && fs.existsSync(installer), 'Expected real qualification installer');
+  const hash = createHash('sha256');
+  for await (const chunk of fs.createReadStream(installer)) hash.update(chunk);
+  const installerSha256 = hash.digest('hex');
   console.log('PASS actual Folia installer built without publishing');
   runInstaller(baselineInstaller, ['/S', '/currentuser']);
-  const baselineInstalled = validateInstalled(baseline);
-  const older = launch(baseline, baselineInstalled.program, path.join(root, 'baseline.json'));
+  const baselineInstalled = upstream ? validateInstalled(baseline, upstream.version) : validateInstalled(baseline);
+  let older = upstream
+    ? await upstream.launch(baselineInstalled.program)
+    : launch(baseline, baselineInstalled.program, path.join(root, 'baseline.json'));
   try {
     await older.ready();
+    if (upstream) {
+      // The genuine-upstream hot-install timed out before writing an install
+      // receipt. Qualify installation with the original installed but closed;
+      // relaunch it before independent playback and keep it open through removal.
+      await older.stop();
+      assert.equal(readMarker(baseline), baseline.appId);
+      console.log('Verified genuine upstream is installed and closed before independent setup');
+    }
     runInstaller(installer, ['/S', '/currentuser']);
     const installed = validateInstalled(independent, manifest.version);
+    if (upstream) {
+      validateInstalled(baseline, upstream.version);
+      assert.equal(readMarker(baseline), baseline.appId);
+      older = await upstream.launch(baselineInstalled.program);
+      await older.ready();
+    }
     const { extractFile } = require('@electron/asar');
     const { createDesktopIdentity } = require('../../electron/desktopIdentity.cjs');
     const { createDistributionConfig } = require('../../electron/distribution.cjs');
@@ -84,24 +121,42 @@ async function qualifyPlayer() {
     console.log('PASS installed archive contains valid runtime metadata, updater disabled');
 
     const { _electron } = require('@playwright/test');
-    let app;
-    try {
-      app = await _electron.launch({
-        executablePath: installed.program,
-        args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'],
-        timeout: 90_000,
-      });
-    } catch (error) {
-      // Keep the original test failure. On this fresh disposable runner, report only a
-      // bounded startup error summary from the two app-owned synthetic log folders.
-      printStartupErrorSummary(installed.program, expectedProfile(independent));
-      throw error;
+    async function launchInstalled() {
+      try {
+        return await _electron.launch({
+          executablePath: installed.program,
+          args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'],
+          timeout: 90_000,
+        });
+      } catch (error) {
+        printStartupErrorSummary(installed.program, expectedProfile(independent));
+        throw error;
+      }
     }
-    try {
+    async function observeInstalledWindow(app) {
       const renderer = await app.firstWindow({ timeout: 90_000 });
-      await renderer.waitForFunction(() => location.protocol === 'file:'
-        && window.electron?.platform === 'win32'
-        && (document.getElementById('root')?.childElementCount ?? 0) > 0, undefined, { timeout: 60_000 });
+      if (upstream) {
+        await renderer.bringToFront();
+        await renderer.waitForURL(url => url.protocol === 'file:' && url.pathname.endsWith('/dist/index.html'),
+          { timeout: 30_000, waitUntil: 'domcontentloaded' });
+        await renderer.context().setOffline(true);
+        const state = await pollPage(renderer, () => ({
+          localEntry: location.protocol === 'file:' && location.pathname.endsWith('/dist/index.html'),
+          packagedPreload: window.electron?.platform === 'win32',
+          rootChildren: document.getElementById('root')?.childElementCount ?? null,
+        }), value => value.localEntry && value.packagedPreload && value.rootChildren > 0,
+        60_000, 'Independent renderer did not become ready with the genuine upstream app open');
+        console.log('Independent renderer startup confirmed:', JSON.stringify(state));
+      } else {
+        await renderer.waitForFunction(() => location.protocol === 'file:'
+          && window.electron?.platform === 'win32'
+          && (document.getElementById('root')?.childElementCount ?? 0) > 0, undefined, { timeout: 60_000 });
+      }
+      return renderer;
+    }
+    let app = await launchInstalled();
+    try {
+      let renderer = await observeInstalledWindow(app);
       const real = await app.evaluate(({ app }) => ({
         packaged: app.isPackaged, userData: app.getPath('userData'), sessionData: app.getPath('sessionData'),
       }));
@@ -110,13 +165,31 @@ async function qualifyPlayer() {
       assert.equal(path.normalize(real.userData).toLowerCase(), path.normalize(profile).toLowerCase());
       assert.equal(path.normalize(real.sessionData).toLowerCase(), path.join(profile, 'chromium-session').toLowerCase());
       fs.writeFileSync(path.join(profile, sentry), 'actual packaged-player data');
-      assert.equal(older.child.exitCode, null, 'The baseline fixture stopped during the real launch');
+      assert.equal(older.child.exitCode, null, 'The baseline stopped during the independent player launch');
       console.log('PASS installed real Folia rendered offline browser shell and used isolated app/session profiles');
-      await exerciseOfflinePlayback(renderer, manifest.version);
+      await exerciseOfflinePlayback(renderer, manifest.version, upstream ? {
+        keyboardOnboarding: true,
+        traceMedia: true,
+        hostedMediaStartup: true,
+        prepareNavigation: async () => {
+          // Restart only the installed independent app. The original stays open.
+          // This makes preference persistence observable without a DevTools reload.
+          await app.close();
+          app = null;
+          assert.equal(older.child.exitCode, null, 'The original stopped during independent shutdown');
+          app = await launchInstalled();
+          renderer = await observeInstalledWindow(app);
+          assert.equal(older.child.exitCode, null, 'The original stopped during independent relaunch');
+          console.log('PASS installed independent Folia reopened while the genuine upstream stayed active');
+          return renderer;
+        },
+        waitForMedia: (predicate, timeout) => pollPage(renderer, predicate, value => value === true, timeout,
+          'Expected independent audio state did not occur'),
+      } : undefined);
       console.log('PASS installed player imported synthetic WAV/LRC, played, sought, updated the active lyric and paused');
 
     } finally {
-      await app.close();
+      await app?.close();
     }
     runInstaller(installed.uninstall, ['/S', '/currentuser']);
     await until(() => !fs.existsSync(installed.program) && !fs.existsSync(installed.shortcut)
@@ -134,6 +207,13 @@ async function qualifyPlayer() {
   fs.writeFileSync(path.join(runnerTemp, receipt), JSON.stringify({
     runId: process.env.GITHUB_RUN_ID,
     sha: process.env.GITHUB_SHA,
+    version: manifest.version,
+    installerSha256,
+    baselineKind: upstream ? 'upstream-release' : 'synthetic-fixture',
+    baselineVersion: upstream?.version ?? null,
+    baselineSha256: upstream?.sha256 ?? null,
+    originalOpenDuringIndependentInstall: !upstream,
+    originalOpenDuringIndependentPlaybackAndRemoval: true,
     installedActualPlayer: true,
     offlinePlaybackPassed: true,
     passed: true,
