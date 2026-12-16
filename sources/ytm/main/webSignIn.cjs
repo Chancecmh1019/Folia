@@ -239,6 +239,7 @@ function createYtmWebSignIn({
   const settle = async (login, browserPath, outcome, folderDone) => {
     let cookies = [];
     let failure;
+    let step = SIGN_IN_REASONS.BROWSER_READ_FAILED;
     if (login.state === 'waiting') {
       // 'at-once': nobody closed a window. A running browser holds the folder, or the browser cannot start.
       // 'stopped' is read only where the time for the sign-in ran out (runOut).
@@ -262,17 +263,29 @@ function createYtmWebSignIn({
       // A cookie with a character no header may carry is refused here, before the header is
       // used or stored: where a request is made it is refused by an error that quotes it whole.
       if (!isHeaderValue(signIn.cookie)) throw new BrowserSignInError('protocol');
+      step = SIGN_IN_REASONS.ACCOUNT_UNVERIFIED;
       const user = await askAccount(signIn);
       // Cancelled, given up or started again while YouTube was asked: nothing is kept.
       if (login.state !== 'waiting') return;
+      step = SIGN_IN_REASONS.SESSION_SAVE_FAILED;
       keep({ ...signIn, user });
       login.user = user;
       conclude(login, 'confirmed', 'signed in');
     } catch (error) {
       if (login.state !== 'waiting') return;
       // What the renderer is told of the failure: the code, the sentence and, where there is one, the reason.
-      login.failure = toErrorResult(error).error;
-      conclude(login, 'error', `failed, ${describeError(error)}`, warn);
+      const result = toErrorResult(error).error;
+      if (!result.reason && result.code === 'invalid-response') {
+        const message = step === SIGN_IN_REASONS.BROWSER_READ_FAILED ? 'The sign-in browser did not return a usable response'
+          : step === SIGN_IN_REASONS.SESSION_SAVE_FAILED ? 'Folia could not save the YouTube Music sign-in'
+            : 'YouTube Music did not confirm the account';
+        login.failure = { code: result.code, message, reason: step };
+        // The exception may contain provider data; emit only safe, fixed text.
+        conclude(login, 'error', `failed, ${step}`, warn);
+      } else {
+        login.failure = result;
+        conclude(login, 'error', `failed, ${describeError(error)}`, warn);
+      }
     }
   };
 

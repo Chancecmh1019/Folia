@@ -379,6 +379,20 @@ describe('YouTube Music web sign-in, from the browser window to the stored accou
         expect(JSON.stringify(offline.warn.mock.calls)).not.toContain('private');
     });
 
+    it('reports the account-validation stage without leaking unexpected provider data', async () => {
+        const { flow, browser, kept, accountOf, warn } = signInFlow();
+        const privateDetail = 'fixture-account-email@example.test';
+        accountOf.mockRejectedValue(new TypeError(privateDetail));
+        await flow.start();
+        browser.cookies = cookies;
+        browser.windows[0].end('closed');
+        await settled();
+        expect(flow.check()).toEqual({ state: 'error', code: 'invalid-response',
+            message: 'YouTube Music did not confirm the account', reason: 'account-unverified' });
+        expect(kept).toEqual([]);
+        expect(JSON.stringify([flow.check(), warn.mock.calls])).not.toContain(privateDetail);
+    });
+
     it('asks YouTube who signed in for 45 seconds at most, and a later start waits for none of it', async () => {
         vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
         const { flow, browser, kept, accountOf } = signInFlow();
@@ -702,7 +716,10 @@ describe('YouTube Music desktop bridge with a web sign-in', () => {
         const notTaken = { code: 'unavailable', message: 'YouTube Music did not take the sign-in', reason: 'not-taken' };
         for (const [answer, failure] of [
             [() => ({ data: marked('0', accountsList([accountItem('Fixture')])) }), notTaken],
-            [() => ({ data: accountsList([accountItem('Fixture')]) }), notTaken],
+            [() => ({ data: accountsList([accountItem('Fixture')]) }), { code: 'invalid-response', message: 'YouTube Music did not confirm the account', reason: 'account-unverified' }],
+            [() => ({ data: { responseContext: { serviceTrackingParams: {} } } }), { code: 'invalid-response', message: 'YouTube Music did not confirm the account', reason: 'account-unverified' }],
+            [() => ({ data: marked('1', { actions: {} }) }), { code: 'invalid-response', message: 'YouTube Music account is missing', reason: 'account-missing' }],
+            [() => ({ data: { responseContext: { serviceTrackingParams: [{ service: 'GFEEDBACK', params: [{ key: 'logged_in', value: '1' }, { key: 'logged_in', value: '0' }] }] } } }), { code: 'invalid-response', message: 'YouTube Music did not confirm the account', reason: 'account-unverified' }],
             [() => ({ data: marked('1', accountsList([])) }), { code: 'invalid-response', message: 'YouTube Music account is missing', reason: 'account-missing' }],
         ] as const) {
             const { bridge, store, browser } = setup({ answer });

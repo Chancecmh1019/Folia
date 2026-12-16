@@ -92,7 +92,10 @@ test('desktop validation rejects upstream identity, uninstall cleanup and custom
   for (const change of [
     { appId: 'top.izuna.foliamajor' },
     { linux: { ...manifest.build.linux, executableName: 'folia-major' } },
-    { nsis: { ...manifest.build.nsis, shortcutName: 'Folia' } },
+    { win: { ...manifest.build.win, executableName: 'Folia' } },
+    { mac: { ...manifest.build.mac, executableName: 'Folia' } },
+    { nsis: { ...manifest.build.nsis, menuCategory: undefined } },
+    { nsis: { ...manifest.build.nsis, createDesktopShortcut: true } },
     { nsis: { ...manifest.build.nsis, deleteAppDataOnUninstall: true } },
     { nsis: { ...manifest.build.nsis, allowToChangeInstallationDirectory: true } },
     { nsis: { ...manifest.build.nsis, guid: 'custom-guid' } },
