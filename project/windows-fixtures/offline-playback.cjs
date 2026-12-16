@@ -354,15 +354,24 @@ async function exerciseOfflinePlayback(page, version, {
     } catch (error) {
       if (!traceMedia) throw error;
       const state = await readMediaFixtureState(page).catch(() => ({ readable: false }));
+      let control;
       if (label === 'start imported audio') {
         try {
-          console.log('Independent renderer control WAV:', JSON.stringify(await diagnoseControlAudio(page)));
+          control = await diagnoseControlAudio(page);
+          console.log('Independent renderer control WAV:', JSON.stringify(control));
         } catch (diagnosticError) {
           console.error('Independent renderer control could not be observed:', diagnosticError.name);
         }
       }
-      throw new Error(`Installed playback checkpoint failed: ${label}; ${JSON.stringify(state)}; ${error.message}`,
+      const failure = new Error(`Installed playback checkpoint failed: ${label}; ${JSON.stringify(state)}; ${error.message}`,
         { cause: error });
+      const stalledDeck = state.decks?.some(deck => !deck.paused && deck.ready === 4 &&
+        deck.error === null && deck.time < 0.1 && deck.sourceKind === 'blob:');
+      if (stalledDeck && control?.advanced === false && control.ready === 4 && control.playResolved &&
+        control.mediaError === null && !control.playError && control.events.includes('playing')) {
+        failure.qualificationCode = 'FOLIA_BOTH_AUDIO_CLOCKS_STALLED';
+      }
+      throw failure;
     }
   };
   await verifyStep('start imported audio', async () => {

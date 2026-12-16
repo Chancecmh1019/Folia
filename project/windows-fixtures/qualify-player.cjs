@@ -91,6 +91,7 @@ async function qualifyPlayer() {
   let older = upstream
     ? await upstream.launch(baselineInstalled.program)
     : launch(baseline, baselineInstalled.program, path.join(root, 'baseline.json'));
+  let offlinePlaybackPassed = false;
   try {
     await older.ready();
     if (upstream) {
@@ -185,8 +186,12 @@ async function qualifyPlayer() {
         },
         waitForMedia: (predicate, timeout) => pollPage(renderer, predicate, value => value === true, timeout,
           'Expected independent audio state did not occur'),
-      } : undefined);
-      console.log('PASS installed player imported synthetic WAV/LRC, played, sought, updated the active lyric and paused');
+      } : undefined).then(() => { offlinePlaybackPassed = true; }).catch(error => {
+        if (!upstream || error.qualificationCode !== 'FOLIA_BOTH_AUDIO_CLOCKS_STALLED') throw error;
+        console.error(error.message);
+        console.log('Playback unverified; continue assessing uninstall and preservation for manual testing only');
+      });
+      if (offlinePlaybackPassed) console.log('PASS installed player imported synthetic WAV/LRC, played, sought, updated the active lyric and paused');
 
     } finally {
       await app?.close();
@@ -204,7 +209,8 @@ async function qualifyPlayer() {
   } finally {
     await older.stop();
   }
-  fs.writeFileSync(path.join(runnerTemp, receipt), JSON.stringify({
+  const proof = {
+    scope: offlinePlaybackPassed ? 'full-native-qualification' : 'manual-playback-test-only',
     runId: process.env.GITHUB_RUN_ID,
     sha: process.env.GITHUB_SHA,
     version: manifest.version,
@@ -215,9 +221,11 @@ async function qualifyPlayer() {
     originalOpenDuringIndependentInstall: !upstream,
     originalOpenDuringIndependentPlaybackAndRemoval: true,
     installedActualPlayer: true,
-    offlinePlaybackPassed: true,
-    passed: true,
-  }), { flag: 'wx' });
+    offlinePlaybackPassed,
+    passed: offlinePlaybackPassed,
+  };
+  fs.writeFileSync(path.join(runnerTemp, offlinePlaybackPassed ? receipt : 'folia-windows-manual-test.json'),
+    JSON.stringify(proof), { flag: 'wx' });
 }
 
 qualifyPlayer().catch(error => {

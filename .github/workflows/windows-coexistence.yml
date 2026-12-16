@@ -83,11 +83,11 @@ jobs:
         shell: pwsh
         run: |
           $dir = Join-Path $env:GITHUB_WORKSPACE 'project/windows-fixtures'
-          foreach ($file in @('offline-playback.cjs', 'open-imported-folder.cjs')) {
+          foreach ($file in @('offline-playback.cjs', 'open-imported-folder.cjs', 'qualify-player.cjs')) {
             Copy-Item -LiteralPath (Join-Path $dir $file) -Destination (Join-Path 'project/windows-fixtures' $file)
           }
           $changed = @(git diff --name-only HEAD)
-          if ($changed.Count -ne 1 -or $changed[0] -ne 'project/windows-fixtures/offline-playback.cjs') { throw 'A non-test input changed' }
+          if (($changed -join ';') -cne 'project/windows-fixtures/offline-playback.cjs;project/windows-fixtures/qualify-player.cjs') { throw 'A non-test input changed' }
       - name: Build, install, launch and remove the real local-only player
         run: node project/windows-fixtures/qualify-player.cjs
       - name: Observe Windows audio environment without changing it
@@ -98,6 +98,45 @@ jobs:
             Select-Object Name,Status,StartType | ConvertTo-Json -Compress
           $endpoints = @(Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue)
           Write-Output "Present Windows audio endpoints: $($endpoints.Count); OK: $(@($endpoints | Where-Object Status -eq 'OK').Count)"
+      - name: Retain the manually testable installer only when hosted audio output is absent
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manual = Join-Path $env:RUNNER_TEMP 'folia-windows-manual-test.json'
+          if (-not (Test-Path -LiteralPath $manual -PathType Leaf)) { return }
+          $present = @(Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object Class -eq 'AudioEndpoint')
+          if ($present.Count -ne 0) { throw 'Audio output was present; this is not a no-endpoint manual test case' }
+          $p = Get-Content -LiteralPath $manual -Raw | ConvertFrom-Json
+          if ((git rev-parse HEAD) -cne $env:FOLIA_WINDOWS_RELEASE_SOURCE -or
+              $p.scope -cne 'manual-playback-test-only' -or $p.passed -ne $false -or
+              $p.offlinePlaybackPassed -ne $false -or $p.installedActualPlayer -ne $true -or
+              $p.runId -ne $env:GITHUB_RUN_ID -or $p.sha -ne $env:GITHUB_SHA -or $p.version -cne '0.0.1' -or
+              $p.baselineKind -cne 'upstream-release' -or $p.baselineVersion -cne '0.8.4' -or
+              $p.baselineSha256 -cne '7246d370add35219510ac1dd9dc79e9e532d486f9e8cee0762c6cb0e321b5d22' -or
+              $p.originalOpenDuringIndependentPlaybackAndRemoval -ne $true -or
+              $p.installerSha256 -cnotmatch '^[0-9a-f]{64}$') { throw 'Incorrect manual-test evidence' }
+          $name = 'Folia-0.0.1-windows-x64-manual-test.exe'
+          $src = Join-Path $env:RUNNER_TEMP 'folia-player-qualification/folia-player-qualification.exe'
+          $dir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'folia-windows-manual')
+          $dest = Join-Path $dir.FullName $name
+          Copy-Item -LiteralPath $src -Destination $dest
+          if ((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant() -cne $p.installerSha256) {
+            throw 'Manual-test bytes differ from the tested installer'
+          }
+          "$($p.installerSha256)  $name" | Set-Content (Join-Path $dir.FullName 'SHA256SUMS.txt') -Encoding ASCII
+          $env:FOLIA_WINDOWS_RELEASE_SOURCE | Set-Content (Join-Path $dir.FullName 'SOURCE_COMMIT') -Encoding ASCII
+          Copy-Item -LiteralPath $manual -Destination $dir.FullName
+          'Manual playback testing only. Installation, coexistence, and uninstall were checked; hosted audio was not verified. Not release-ready.' |
+            Set-Content -LiteralPath (Join-Path $dir.FullName 'SCOPE.txt') -Encoding ASCII
+          "FOLIA_WIN_MANUAL_STAGED=1" | Add-Content -LiteralPath $env:GITHUB_ENV
+      - name: Upload internal manual-test evidence without qualifying a release
+        if: env.FOLIA_WIN_MANUAL_STAGED == '1'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Folia-0.0.1-windows-x64-manual-test
+          path: ${{ runner.temp }}/folia-windows-manual/
+          if-no-files-found: error
+          retention-days: 7
       - name: Require evidence for actual installed player
         shell: pwsh
         run: |
