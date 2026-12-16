@@ -32,4 +32,16 @@
     <string name="queue_list_title">再生キュー</string>
     <string name="queue_open_description">再生キューを表示、%1$s</string>
     <string name="queue_changed">再生キューが変わりました。キューを開き直して曲を選択してください。</string>
+    <string name="saved_playlist">保存済みローカルプレイリスト</string>
+    <string name="saved_playlist_open">保存済みプレイリストを開く</string>
+    <string name="saved_playlist_replace">保存する音声ファイルを選択</string>
+    <string name="saved_playlist_clear">保存済みプレイリストを消去</string>
+    <string name="saved_playlist_clear_confirm">プレイリストと Folia のファイルへのアクセス権を削除しますか？音声ファイルは削除されません。</string>
+    <string name="saved_playlist_replace_confirm">音声ファイルを最大 %1$d 件選択してください。プレイリストを変更または消去するまで、Folia はこの端末で選択したファイルへの読み取り権限のみを保持します。元のファイルは変更しません。</string>
+    <string name="saved_playlist_cleared">保存済みプレイリストを消去しました。</string>
+    <string name="saved_playlist_saved">ローカルプレイリストをこの端末に保存しました。</string>
+    <string name="saved_playlist_error">プレイリストの操作を完了できませんでした。</string>
+    <string name="saved_playlist_empty">保存済みのローカルプレイリストはありません。</string>
+    <string name="saved_playlist_missing">保存済みファイルの一部を読み取れません。アクセスを復元するにはファイルを選択し直してください。</string>
+    <string name="saved_playlist_limit">プレイリストに保存できる音声ファイルは最大 %1$d 件です。</string>
 </resources>

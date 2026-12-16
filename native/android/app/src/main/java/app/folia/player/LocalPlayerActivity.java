@@ -40,6 +40,7 @@ public final class LocalPlayerActivity extends Activity {
     private static final int PICK_AUDIO = 41;
     private static final int PICK_LYRIC = 42;
     private static final int PICK_QUEUE = 43;
+    private static final int PICK_SAVED_PLAYLIST = 44;
     private static final int MAX_LYRIC_BYTES = 256 * 1024;
     private final ExecutorService lyricReader = Executors.newSingleThreadExecutor();
     private LrcTimeline lyricTimeline = LrcTimeline.EMPTY;
@@ -52,6 +53,11 @@ public final class LocalPlayerActivity extends Activity {
     private final ExecutorService queueReader = Executors.newSingleThreadExecutor();
     private AlertDialog queueDialog;
     private int queueRequest;
+    private final ExecutorService playlistWorker = Executors.newSingleThreadExecutor();
+    private SavedLocalPlaylist savedPlaylist;
+    private Button playlistButton;
+    private TextView playlistFeedback;
+    private int audioSelectionEpoch;
     private List<Uri> pendingQueue;
     private LinearLayout queueControls;
     private Uri restoreLyrics, restoreAudio;
@@ -130,6 +136,7 @@ public final class LocalPlayerActivity extends Activity {
         queuePicker.setOnClickListener(v -> chooseQueue());
         layout.addView(queuePicker);
 
+
         queueControls = new LinearLayout(this);
         queueControls.setVisibility(View.GONE);
         queueControls.setOrientation(LinearLayout.HORIZONTAL);
@@ -176,6 +183,15 @@ public final class LocalPlayerActivity extends Activity {
         transport.setEnabled(false);
         transport.setOnClickListener(v -> togglePlayback());
         layout.addView(transport);
+        savedPlaylist = new SavedLocalPlaylist(getApplicationContext());
+        playlistButton = new Button(this);
+        playlistButton.setText(R.string.saved_playlist);
+        playlistButton.setOnClickListener(v -> showPlaylistMenu());
+        layout.addView(playlistButton);
+        playlistFeedback = line(14);
+        playlistFeedback.setVisibility(View.GONE);
+        playlistFeedback.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        layout.addView(playlistFeedback);
         Button releaseNotes = new Button(this);
         releaseNotes.setText(R.string.release_notes);
         releaseNotes.setOnClickListener(v -> showReleaseNotes());
@@ -227,6 +243,7 @@ public final class LocalPlayerActivity extends Activity {
     }
 
     private void choose() {
+        audioSelectionEpoch++;
         try {
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
@@ -235,6 +252,7 @@ public final class LocalPlayerActivity extends Activity {
     }
 
     private void chooseQueue() {
+        audioSelectionEpoch++;
         try {
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
@@ -243,29 +261,122 @@ public final class LocalPlayerActivity extends Activity {
         } catch (ActivityNotFoundException ignored) { status.setText(R.string.error_picker); }
     }
 
-    private void acceptQueue(Intent data) {
+    private List<Uri> collectAudio(Intent data, int limit) {
         List<Uri> tracks = new ArrayList<>();
         ClipData clips = data.getClipData();
         if (clips != null) {
-            if (clips.getItemCount() > 200) { status.setText(R.string.error_queue); return; }
+            if (clips.getItemCount() > limit) return java.util.Collections.emptyList();
             for (int i = 0; i < clips.getItemCount(); i++) {
                 Uri uri = clips.getItemAt(i).getUri();
                 if (uri == null || !"content".equals(uri.getScheme())) {
-                    status.setText(R.string.error_queue);
-                    return;
+                    return java.util.Collections.emptyList();
                 }
                 tracks.add(uri);
             }
         } else if (data.getData() != null && "content".equals(data.getData().getScheme())) {
             tracks.add(data.getData());
         }
+        return tracks;
+    }
+
+    private void acceptQueue(Intent data) {
+        List<Uri> tracks = collectAudio(data, 200);
         if (tracks.isEmpty()) { status.setText(R.string.error_queue); return; }
+        openQueue(tracks);
+    }
+
+    private void openQueue(List<Uri> tracks) {
         if (playback == null) {
             pendingQueue = tracks;
             pendingTrack = pendingLyric = null;
         } else {
             playback.openQueue(tracks);
         }
+    }
+
+    private void showPlaylistMenu() {
+        new AlertDialog.Builder(this)
+            .setTitle(R.string.saved_playlist)
+            .setItems(new CharSequence[] { getString(R.string.saved_playlist_open),
+                getString(R.string.saved_playlist_replace), getString(R.string.saved_playlist_clear) },
+                (dialog, index) -> {
+                    if (index == 0) {
+                        int request = ++audioSelectionEpoch;
+                        runPlaylistAction(() -> openSavedPlaylist(request));
+                    }
+                    if (index == 1) confirmChoosePlaylist();
+                    if (index == 2) new AlertDialog.Builder(this)
+                        .setTitle(R.string.saved_playlist_clear)
+                        .setMessage(R.string.saved_playlist_clear_confirm)
+                        .setPositiveButton(android.R.string.ok, (confirm, action) ->
+                            runPlaylistAction(() -> {
+                                savedPlaylist.clear();
+                                onPlaylistUi(() -> notifyPlaylist(R.string.saved_playlist_cleared));
+                            }))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+                })
+            .setNegativeButton(android.R.string.cancel, null)
+            .show();
+    }
+
+    private void confirmChoosePlaylist() {
+        new AlertDialog.Builder(this)
+            .setTitle(R.string.saved_playlist_replace)
+            .setMessage(getString(R.string.saved_playlist_replace_confirm, SavedLocalPlaylist.LIMIT))
+            .setPositiveButton(android.R.string.ok, (dialog, button) -> {
+                try {
+                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
+                        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),
+                        PICK_SAVED_PLAYLIST);
+                } catch (ActivityNotFoundException ignored) { notifyPlaylist(R.string.error_picker); }
+            })
+            .setNegativeButton(android.R.string.cancel, null)
+            .show();
+    }
+
+    private interface PlaylistAction {
+        void run() throws IOException;
+    }
+
+    private void runPlaylistAction(PlaylistAction action) {
+        playlistButton.setEnabled(false);
+        playlistFeedback.setVisibility(View.GONE);
+        playlistWorker.execute(() -> {
+            try {
+                action.run();
+            } catch (IOException | RuntimeException failure) {
+                onPlaylistUi(() -> notifyPlaylist(R.string.saved_playlist_error));
+            } finally {
+                onPlaylistUi(() -> playlistButton.setEnabled(true));
+            }
+        });
+    }
+
+    private void onPlaylistUi(Runnable action) {
+        loop.post(() -> {
+            if (!isFinishing() && !isDestroyed()) action.run();
+        });
+    }
+
+    private void openSavedPlaylist(int request) throws IOException {
+        SavedLocalPlaylist.Snapshot snapshot = savedPlaylist.load();
+        onPlaylistUi(() -> {
+            if (!foreground || request != audioSelectionEpoch) return;
+            if (snapshot.available.isEmpty()) {
+                notifyPlaylist(snapshot.missing == 0 ? R.string.saved_playlist_empty : R.string.saved_playlist_missing);
+                return;
+            }
+            openQueue(snapshot.available);
+            if (snapshot.missing > 0) notifyPlaylist(R.string.saved_playlist_missing);
+        });
+    }
+
+    private void notifyPlaylist(int message) {
+        playlistFeedback.setText(message);
+        playlistFeedback.setVisibility(View.VISIBLE);
     }
 
     private void showQueue() {
@@ -363,6 +474,19 @@ public final class LocalPlayerActivity extends Activity {
         } else if (request == PICK_QUEUE && result == RESULT_OK && data != null) {
             restoreLyrics = restoreAudio = null;
             acceptQueue(data);
+        } else if (request == PICK_SAVED_PLAYLIST && result == RESULT_OK && data != null) {
+            List<Uri> tracks = collectAudio(data, SavedLocalPlaylist.LIMIT);
+            if (tracks.isEmpty()) {
+                android.widget.Toast.makeText(this,
+                    getString(R.string.saved_playlist_limit, SavedLocalPlaylist.LIMIT),
+                    android.widget.Toast.LENGTH_LONG).show();
+            } else {
+                int flags = data.getFlags();
+                runPlaylistAction(() -> {
+                    savedPlaylist.replace(tracks, flags);
+                    onPlaylistUi(() -> notifyPlaylist(R.string.saved_playlist_saved));
+                });
+            }
         } else if (request == PICK_LYRIC && result == RESULT_OK && data != null && data.getData() != null) {
             loadLyrics(data.getData());
         }
@@ -492,6 +616,9 @@ public final class LocalPlayerActivity extends Activity {
         lyricReader.shutdownNow();
         queueRequest++;
         queueReader.shutdownNow();
+        // A started playlist transaction may finish after rotation; its
+        // callback checks the Activity lifecycle before touching any view.
+        playlistWorker.shutdown();
         if (queueDialog != null) queueDialog.dismiss();
         if (playback != null) playback.unobserve(playbackChanged);
         if (bound) unbindService(playerConnection);

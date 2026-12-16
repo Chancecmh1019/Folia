@@ -167,6 +167,20 @@ def stage_fixture(local, filename=FIXTURE):
             time.sleep(2)
 
 
+def select_two_audio_files():
+    long_tap(choose_fixture())
+    tap(await_node(SECOND_QUEUE_FIXTURE))
+    nodes = await_picker()
+    # Stock DocumentsUI calls this action "Select" on the CI Android image.
+    # Check the selection count before accepting either stock confirmation label.
+    assert any(n.get("package", "").endswith(".documentsui") and
+               n.get("text", "").casefold() == "2 selected" for n in nodes), describe(nodes)
+    opener = next((n for n in nodes if n.get("package", "").endswith(".documentsui") and
+                   any(n.get(key, "").casefold() in {"open", "select"} for key in ("text", "content-desc"))), None)
+    assert opener is not None, f"Stock multi-file picker has no confirmation action: {describe(nodes)}"
+    tap(opener)
+
+
 def main():
     if os.environ.get("ANDROID_SERIAL") != "emulator-5564" or adb("emu", "avd", "name").splitlines()[0] != "folia-smoke":
         raise RuntimeError("Requires the dedicated Folia test emulator")
@@ -258,17 +272,7 @@ def main():
     await_node("Paused", PACKAGE)
     print("PASS background local playback and Android media play/pause preserve the track and lyric clock.")
     tap(await_node("Choose audio files for the queue", PACKAGE))
-    long_tap(choose_fixture())
-    tap(await_node(SECOND_QUEUE_FIXTURE))
-    nodes = await_picker()
-    # Stock DocumentsUI calls this action "Select" on the CI Android image.
-    # Check the selection count before accepting either stock confirmation label.
-    assert any(n.get("package", "").endswith(".documentsui") and
-               n.get("text", "").casefold() == "2 selected" for n in nodes), describe(nodes)
-    opener = next((n for n in nodes if n.get("package", "").endswith(".documentsui") and
-                   any(n.get(key, "").casefold() in {"open", "select"} for key in ("text", "content-desc"))), None)
-    assert opener is not None, f"Stock multi-file picker has no confirmation action: {describe(nodes)}"
-    tap(opener)
+    select_two_audio_files()
     await_node("Track 1 of 2", PACKAGE)
     nodes = screen()
     first = FIXTURE if find(nodes, FIXTURE, PACKAGE) is not None else SECOND_QUEUE_FIXTURE
@@ -301,7 +305,66 @@ def main():
     await_node(second, PACKAGE)
     await_node("Paused", PACKAGE)
     assert 0 < position() < 20, "Next queued track did not start after natural completion"
-    print("PASS stock multi-file picker, previous/next, and automatic queue advancement.")
+    print("PASS stock multi-file picker, direct selection, previous/next, and automatic queue advancement.")
+    path = f"/sdcard/Download/{FIXTURE}"
+    before = adb("shell", "sha256sum", path)
+    tap(await_node("Saved local playlist", PACKAGE))
+    tap(await_node("Choose files to save", PACKAGE))
+    tap(await_node("OK", PACKAGE))
+    select_two_audio_files()
+    await_node("Local playlist saved on this device.", PACKAGE)
+    adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "am", "start", "-W", "-n", COMPONENT)
+    tap(await_node("Saved local playlist", PACKAGE))
+    tap(await_node("Open saved playlist", PACKAGE))
+    await_node("Track 1 of 2", PACKAGE)
+    await_node(first, PACKAGE)
+    assert position() <= 1, "Reopening a saved playlist must not advance the clock before play"
+    tap(await_node("Play", PACKAGE))
+    time.sleep(4)
+    # UIAutomator waits for UI idle; polling a ticking play clock can block
+    # through the end of the WAV. Pause via the real Android media session.
+    adb("shell", "cmd", "media_session", "dispatch", "pause")
+    await_node("Paused", PACKAGE)
+    assert 1 <= position() < 20, "Saved playlist did not restart usable native playback"
+
+    # Remove only the second ADB-generated file from the disposable emulator.
+    adb("shell", "am", "force-stop", PACKAGE)
+    deleted = f"/sdcard/Download/{SECOND_QUEUE_FIXTURE}"
+    adb("shell", "rm", "-f", deleted)
+    assert adb("shell", "sh", "-c", f"'test ! -e {deleted} && echo missing'") == "missing"
+    adb("shell", "am", "start", "-W", "-n", COMPONENT)
+    tap(await_node("Saved local playlist", PACKAGE))
+    tap(await_node("Open saved playlist", PACKAGE))
+    await_node("Some saved files are unavailable. Choose the files again to restore access.", PACKAGE)
+    await_node(FIXTURE, PACKAGE)
+    assert find(screen(), "Track 1 of 2", PACKAGE) is None, "A missing audio file was queued anyway"
+
+    # Re-pick only the remaining file, replacing the old record explicitly.
+    tap(await_node("Saved local playlist", PACKAGE))
+    tap(await_node("Choose files to save", PACKAGE))
+    tap(await_node("OK", PACKAGE))
+    tap(choose_fixture())
+    await_node("Local playlist saved on this device.", PACKAGE)
+    adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "am", "start", "-W", "-n", COMPONENT)
+    tap(await_node("Saved local playlist", PACKAGE))
+    tap(await_node("Open saved playlist", PACKAGE))
+    await_node(FIXTURE, PACKAGE)
+    visible = screen()
+    assert find(visible, "Track 1 of 2", PACKAGE) is None, "Replacement retained an obsolete entry"
+    assert find(visible, "Some saved files are unavailable. Choose the files again to restore access.", PACKAGE) is None
+    tap(await_node("Saved local playlist", PACKAGE))
+    tap(await_node("Clear saved playlist", PACKAGE))
+    tap(await_node("OK", PACKAGE))
+    await_node("Saved playlist cleared.", PACKAGE)
+    adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "am", "start", "-W", "-n", COMPONENT)
+    tap(await_node("Saved local playlist", PACKAGE))
+    tap(await_node("Open saved playlist", PACKAGE))
+    await_node("There is no saved local playlist yet.", PACKAGE)
+    assert adb("shell", "sha256sum", path) == before, "Saving or clearing changed the audio fixture"
+    print("PASS stock SAF grant, force-stop playlist reload and playback, missing-file handling, replacement, clear, and byte-preserved audio.")
 
 
 if __name__ == "__main__":

@@ -34,4 +34,16 @@
     <string name="queue_list_title">Playback queue</string>
     <string name="queue_open_description">View playback queue, %1$s</string>
     <string name="queue_changed">The queue changed. Reopen it to select a track.</string>
+    <string name="saved_playlist">Saved local playlist</string>
+    <string name="saved_playlist_open">Open saved playlist</string>
+    <string name="saved_playlist_replace">Choose files to save</string>
+    <string name="saved_playlist_clear">Clear saved playlist</string>
+    <string name="saved_playlist_clear_confirm">Remove the saved list and its Folia file access? Your audio files will not be deleted.</string>
+    <string name="saved_playlist_replace_confirm">Choose up to %1$d audio files. Folia keeps read-only access to these files on this device until you replace or clear the playlist. Existing music files are not changed.</string>
+    <string name="saved_playlist_cleared">Saved playlist cleared.</string>
+    <string name="saved_playlist_saved">Local playlist saved on this device.</string>
+    <string name="saved_playlist_error">Folia could not complete the playlist operation.</string>
+    <string name="saved_playlist_empty">There is no saved local playlist yet.</string>
+    <string name="saved_playlist_missing">Some saved files are unavailable. Choose the files again to restore access.</string>
+    <string name="saved_playlist_limit">Select up to %1$d audio files for the saved playlist.</string>
 </resources>
