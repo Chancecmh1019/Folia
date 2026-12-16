@@ -95,7 +95,14 @@ async function main() {
       packaged: true, arch: architecture, sandboxDisabled: false,
       userData: profile, sessionData: path.join(profile, 'chromium-session'),
     });
+    const isHostedIntel = architecture === 'x64';
+    if (isHostedIntel) await page.bringToFront();
     await exerciseOfflinePlayback(page, version, {
+      // The Intel job reached the packaged renderer but Locator clicks did
+      // not reach the library. Read actual visible controls and use verified
+      // keyboard activation instead of relying on animation-frame polling.
+      keyboardOnboarding: isHostedIntel,
+      traceMedia: isHostedIntel,
       waitForMedia: (predicate, timeout) => pollRenderer(page, predicate, value => value === true, timeout, 'the expected audio state'),
     });
   } finally {

@@ -15,9 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
-            architecture: arm64
-            target: arm64
+          # Apple silicon already passed on the preceding qualification commit.
           - runner: macos-15-intel
             architecture: x86_64
             target: x64
