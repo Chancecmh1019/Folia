@@ -52,7 +52,7 @@ function installLocation(identity) {
 }
 
 function expectedProfile(identity) {
-  return path.join(fs.realpathSync(process.env.APPDATA), identity.independent ? identity.name : identity.productName);
+  return path.join(fs.realpathSync(process.env.APPDATA), identity.independent ? 'folia-player' : identity.productName);
 }
 
 function validateInstalled(identity, version = fixtureVersion) {

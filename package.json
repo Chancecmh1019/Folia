@@ -1,6 +1,6 @@
 {
   "name": "chancecmh1019-folia",
-  "productName": "Folia Independent",
+  "productName": "Folia Player",
   "desktopName": "chancecmh1019-folia.desktop",
   "description": "Lyrics Reimagine",
   "author": {
@@ -10,7 +10,7 @@
   "private": true,
   "foliaDistributionUpdatesEnabled": false,
   "foliaDistribution": {
-    "appId": "io.github.chancecmh1019.folia",
+    "appId": "app.folia.player",
     "repository": {
       "owner": "Chancecmh1019",
       "repo": "Folia"
@@ -95,8 +95,8 @@
   },
   "build": {
     "extends": "file:build/bundledSources.mjs",
-    "appId": "io.github.chancecmh1019.folia",
-    "productName": "Folia Independent",
+    "appId": "app.folia.player",
+    "productName": "Folia Player",
     "beforePack": "build/beforePack.cjs",
     "afterPack": "build/afterPack.cjs",
     "electronLanguages": [

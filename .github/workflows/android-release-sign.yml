@@ -150,4 +150,4 @@ jobs:
           test "$actual" = "$CERT_SHA256"
       - name: Install through the stock package installer and verify playback and installed-version notes
         shell: bash
-        run: bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-signed/Folia-0.0.1-android.apk" io.github.chancecmh1019.folia stock-ui-release
+        run: bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-signed/Folia-0.0.1-android.apk" app.folia.player stock-ui-release

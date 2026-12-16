@@ -203,7 +203,7 @@ export const buildModViewItems = (
 };
 
 /** Whether an item passes every filter and word of the query. */
-export const matchesModsQuery = (item: ModViewItem, query: ModsQuery): boolean => {
+export const matchesModsQuery = (item: ModViewItem, query: ModsQuery, normalizeText: (text: string) => string = (text) => text): boolean => {
     for (const filter of query.filters) {
         switch (filter) {
             case 'installed': if (!item.installed) return false; break;
@@ -218,7 +218,8 @@ export const matchesModsQuery = (item: ModViewItem, query: ModsQuery): boolean =
         }
     }
     if (query.category && (item.category ?? 'other') !== query.category) return false;
-    return query.words.every((word) => item.searchText.includes(word));
+    const haystack = normalizeText(item.searchText);
+    return query.words.every((word) => item.searchText.includes(word) || haystack.includes(normalizeText(word)));
 };
 
 const byName = (a: ModViewItem, b: ModViewItem) => a.name.localeCompare(b.name);
@@ -232,8 +233,8 @@ export const sortModViewItems = (items: readonly ModViewItem[], sort: ModsSort):
  * The search results: one list, the installed ones first, then by the chosen order. A word that is the start
  * of the name ranks above one found elsewhere.
  */
-export const searchModViewItems = (items: readonly ModViewItem[], query: ModsQuery, sort: ModsSort): ModViewItem[] => {
-    const matched = items.filter((item) => matchesModsQuery(item, query));
+export const searchModViewItems = (items: readonly ModViewItem[], query: ModsQuery, sort: ModsSort, normalizeText?: (text: string) => string): ModViewItem[] => {
+    const matched = items.filter((item) => matchesModsQuery(item, query, normalizeText));
     const first = query.words[0];
     const rank = (item: ModViewItem) => (item.installed ? 0 : 2) + (first && item.name.toLowerCase().startsWith(first) ? 0 : 1);
     const order = sort === 'name' ? byName : byUpdated;

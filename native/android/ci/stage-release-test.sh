@@ -15,9 +15,9 @@ version="$(jq -er '.version' package.json)"
 test -s "$apk" && test -s "$aab"
 
 report="$("$tools/aapt" dump badging "$apk")"
-grep -F "package: name='io.github.chancecmh1019.folia'" <<< "$report"
+grep -F "package: name='app.folia.player'" <<< "$report"
 grep -F "versionName='$version'" <<< "$report"
-grep -F "launchable-activity: name='io.github.chancecmh1019.folia.LocalPlayerActivity'" <<< "$report"
+grep -F "launchable-activity: name='app.folia.player.LocalPlayerActivity'" <<< "$report"
 if grep -Fx 'application-debuggable' <<< "$report"; then exit 1; fi
 if "$tools/apksigner" verify "$apk" >/dev/null 2>&1; then
     echo "Expected an unsigned release input; refusing to re-sign" >&2
