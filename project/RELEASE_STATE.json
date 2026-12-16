@@ -5,27 +5,28 @@
     "base": "b92927e980d352ca20770be7c79b0e8a5093fadf",
     "sourceVersion": "0.8.4",
     "shaEvidence": "Record the immutable workflow head and artifact SOURCE_COMMIT, not a moving branch URL.",
-    "published": false
+    "published": false,
+    "historical": true
   },
   "platforms": {
     "Web": "The live site and CI build are distinct from downloadable public Releases. Final common-version verification pending.",
     "Windows": "Internal installer tested in hosted CI. Final shared candidate and live service acceptance pending.",
     "macOS": "Exact downloaded-DMG first launch with normal system protection pending.",
     "Linux": "Hosted Debian installer qualification exists for an earlier engineering candidate. Final shared candidate pending.",
-    "Android": "Earlier signed installer used a different package identifier. Stock installation of signed app.folia.player from the final shared candidate is pending.",
-    "iOS": "Simulator and unsigned device archive qualification exist. Signed App Store build and Taiwan storefront installation evidence pending."
+    "Android": "Native local playlists and authorized Navidrome playback verified in emulator CI. Signed app.folia.player stock installation from the final common candidate is pending.",
+    "iOS": "Native Files, saved playlists and authorized Navidrome playback verified in the simulator. Latest device archive is unsigned; signed App Store distribution and Taiwan storefront installation are pending."
   },
   "firstScheduledEvaluationTaipei": "2026-12-15T17:00:00+08:00",
   "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
   "currentCandidate": null,
-  "cadence": "Daily 17:00 Asia/Taipei: assess public releases only after all six targets share a verified version and source.",
+  "cadence": "Daily 17:00 Asia/Taipei; release sooner when qualified. Stable and Dev both require all six targets from one source SHA and version.",
   "historicalWebCandidate": {
     "branch": "release/0.0.1-web-preview-3",
     "base": "bb5d2688eb8ce2af7ba58a367ee5a9f8e769f496",
     "sourceVersion": "0.0.1-web.preview.3",
     "scope": "Web frontend only",
     "published": false,
-    "disposition": "The Web-only prerelease is permitted after exact candidate verification and updated release-note coverage; not yet published."
+    "disposition": "Historical Web-only candidate; not eligible under the current coordinated publication policy."
   },
   "requiredTargets": [
     "Web",
