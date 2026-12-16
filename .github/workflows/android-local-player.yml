@@ -56,7 +56,7 @@ jobs:
             https://services.gradle.org/distributions/gradle-8.13-bin.zip -o "$zip"
           printf '%s  %s\n' 20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78 "$zip" | sha256sum --check
           unzip -q "$zip" -d "$RUNNER_TEMP"
-          if ! "$RUNNER_TEMP/gradle-8.13/bin/gradle" --no-daemon -p native/android :app:assembleDebug :app:lintDebug :app:assembleRelease :app:bundleRelease; then
+          if ! "$RUNNER_TEMP/gradle-8.13/bin/gradle" --no-daemon -p native/android :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug :app:assembleRelease :app:bundleRelease; then
             find native/android/app/build -name lint-results-debug.txt -type f -exec cat {} + || true
             exit 1
           fi
@@ -87,6 +87,8 @@ jobs:
         run: bash native/android/ci/stage-release-test.sh
       - name: Install and exercise the release-variant test copy
         shell: bash
+        env:
+          FOLIA_ANDROID_REMOTE_PROBE: '1'
         run: bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-android-release-test/folia-ephemeral.apk" app.folia.player
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
