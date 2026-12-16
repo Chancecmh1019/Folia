@@ -1,0 +1,79 @@
+name: Folia v0.0.1 Windows manual-test package
+on:
+  push:
+    branches: [engineering/desktop-test-packages-0.0.1]
+permissions:
+  contents: read
+concurrency:
+  group: folia-windows-0-0-1-manual-test
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == 'Chancecmh1019/Folia' && github.ref == 'refs/heads/engineering/desktop-test-packages-0.0.1'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      SOURCE_COMMIT: bebe5b97fe537307f02b412369fcb75b0a7c1725
+      FOLIA_BUNDLED_SOURCES: ''
+      FOLIA_LYRIC_FALLBACK_PLATFORMS: ''
+      FOLIA_COMMIT_NAME_LOOKUP: 'off'
+      ELECTRON: 'true'
+      ELECTRON_DEV: 'false'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: bebe5b97fe537307f02b412369fcb75b0a7c1725
+          persist-credentials: false
+      - name: Verify exact source and release manifest
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -cne $env:SOURCE_COMMIT -or (git status --porcelain)) { throw 'Wrong or modified source checkout' }
+          $manifest = Get-Content package.json -Raw | ConvertFrom-Json
+          if ($manifest.version -cne '0.0.1' -or ($manifest.build.files -join ';') -cne 'dist/**/*;electron/**/*;shared/**/*;package.json;build/miao.png;build/thumbar/*.png') {
+            throw 'Unexpected source version or package contents'
+          }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run sources:build
+      - run: npm exec -- vite build
+      - run: npm run build:wallpaper-helper
+      - name: Build unsigned Windows x64 NSIS installer without publication
+        shell: pwsh
+        run: |
+          $env:OUT = Join-Path $env:RUNNER_TEMP 'folia-desktop-test-windows-build'
+          @'
+          const {build, Platform, Arch} = require('electron-builder');
+          build({
+            projectDir: process.cwd(),
+            targets: Platform.WINDOWS.createTarget('nsis', Arch.x64),
+            publish: 'never',
+            config: {
+              directories: { output: process.env.OUT },
+              publish: null,
+              win: { artifactName: 'Folia-0.0.1-windows-x64.exe', signAndEditExecutable: false },
+              nsis: { runAfterFinish: false },
+            },
+          }).catch(err => { console.error(err); process.exitCode = 1; });
+          '@ | node -
+          if ($LASTEXITCODE -ne 0) { throw 'Windows package failed' }
+          if ((git rev-parse HEAD) -cne $env:SOURCE_COMMIT -or (git diff --name-only HEAD)) { throw 'Tracked application source changed' }
+          $name = 'Folia-0.0.1-windows-x64.exe'
+          $exe = Join-Path $env:OUT $name
+          if ((Get-Item -LiteralPath $exe).Length -lt 1MB) { throw 'Missing or truncated installer' }
+          $stage = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'folia-desktop-test-windows')
+          Copy-Item -LiteralPath $exe -Destination $stage.FullName
+          $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ((Get-FileHash -LiteralPath (Join-Path $stage.FullName $name) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash) { throw 'Staged hash mismatch' }
+          "$hash  $name" | Set-Content (Join-Path $stage.FullName 'SHA256SUMS.txt') -Encoding ASCII
+          $env:SOURCE_COMMIT | Set-Content (Join-Path $stage.FullName 'SOURCE_COMMIT') -Encoding ASCII
+          'Manual testing only. Unsigned x64 package. No claim of passing installed playback, download trust, or release readiness.' |
+            Set-Content (Join-Path $stage.FullName 'SCOPE.txt') -Encoding ASCII
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Folia-0.0.1-windows-x64-manual-test
+          path: ${{ runner.temp }}/folia-desktop-test-windows/
+          if-no-files-found: error
+          retention-days: 7
