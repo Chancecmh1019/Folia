@@ -36,7 +36,8 @@ function printStartupErrorSummary(program, profile) {
 async function qualifyPlayer() {
   guardHostedWindows();
   assert.equal(process.env.FOLIA_WINDOWS_QUALIFICATION, '1');
-  const onlineSmoke = process.env.GITHUB_REF === 'refs/heads/engineering/windows-upstream-parity';
+  const onlineSmoke = ['refs/heads/engineering/windows-upstream-parity',
+    'refs/heads/engineering/store-traditional-and-identity'].includes(process.env.GITHUB_REF);
   assert.equal(process.env.FOLIA_WINDOWS_SOURCE_PROFILE ?? 'local-only', onlineSmoke ? 'online-smoke' : 'local-only');
   assert.equal(process.env.FOLIA_BUNDLED_SOURCES, onlineSmoke ? 'qq,kugou,ytm' : '');
   assert.equal(process.env.FOLIA_LYRIC_FALLBACK_PLATFORMS, onlineSmoke ? 'qq,kugou,netease' : '');

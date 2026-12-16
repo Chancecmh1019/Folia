@@ -75,8 +75,8 @@ test('desktop runtime and portable launcher agree with the independent manifest'
   const fs = require('node:fs');
   const path = require('node:path');
   assert.doesNotThrow(() => assertIndependentDesktopIdentity(manifest));
-  assert.equal(desktopIdentity.appId, 'io.github.chancecmh1019.folia');
-  assert.equal(desktopIdentity.mprisBusName, 'org.mpris.MediaPlayer2.io.github.chancecmh1019.folia');
+  assert.equal(desktopIdentity.appId, 'app.folia.player');
+  assert.equal(desktopIdentity.mprisBusName, 'org.mpris.MediaPlayer2.app.folia.player');
   assert.equal(desktopIdentity.desktopEntry + '.desktop', manifest.desktopName);
   const entry = manifest.build.extraResources.find(({ to }) => to === 'linux/' + manifest.desktopName);
   const template = fs.readFileSync(path.join(__dirname, '..', entry.from), 'utf8');

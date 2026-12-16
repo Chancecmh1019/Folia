@@ -1,4 +1,4 @@
-package io.github.chancecmh1019.folia;
+package app.folia.player;
 
 import android.app.Activity;
 import android.app.AlertDialog;

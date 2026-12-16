@@ -7,7 +7,7 @@ on:
       - '.github/workflows/android-local-player.yml'
       - 'package.json'
   push:
-    branches: [main]
+    branches: [main, engineering/store-traditional-and-identity]
     paths:
       - 'native/android/**'
       - '.github/workflows/android-local-player.yml'
@@ -55,9 +55,9 @@ jobs:
           apk=native/android/app/build/outputs/apk/debug/app-debug.apk
           version="$(jq -er '.version' package.json)"
           result="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")"
-          grep -F "package: name='io.github.chancecmh1019.folia.dev'" <<< "$result"
+          grep -F "package: name='app.folia.player.dev'" <<< "$result"
           grep -F "versionName='$version'" <<< "$result"
-          grep -F "launchable-activity: name='io.github.chancecmh1019.folia.LocalPlayerActivity'" <<< "$result"
+          grep -F "launchable-activity: name='app.folia.player.LocalPlayerActivity'" <<< "$result"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
           dir="$RUNNER_TEMP/folia-android-dev"
           mkdir "$dir"
@@ -75,7 +75,7 @@ jobs:
         run: bash native/android/ci/stage-release-test.sh
       - name: Install and exercise the release-variant test copy
         shell: bash
-        run: bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-android-release-test/folia-ephemeral.apk" io.github.chancecmh1019.folia
+        run: bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-android-release-test/folia-ephemeral.apk" app.folia.player
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: folia-android-unsigned-release-evidence-${{ github.sha }}

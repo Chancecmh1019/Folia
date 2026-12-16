@@ -29,7 +29,7 @@ test('download artifacts have consistent public naming, without changing isolate
   assert.equal(build.linux.artifactName, 'Folia-${version}-linux-${arch}.${ext}');
   assert.equal(build.publish.find((x) => x.provider === 'github').owner, 'Chancecmh1019');
   assert.equal(build.publish.find((x) => x.provider === 'github').repo, 'Folia');
-  assert.equal(build.appId, 'io.github.chancecmh1019.folia');
+  assert.equal(build.appId, 'app.folia.player');
   assert.equal(manifest.foliaDistributionUpdatesEnabled, false);
   assert.equal(build.nsis.deleteAppDataOnUninstall, false);
 });

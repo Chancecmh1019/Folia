@@ -27,8 +27,12 @@ function fixture(t, ready = false) {
 
 test('sets separate settings and Chromium directories without reading or replacing upstream settings', (t) => {
   const { root, preserved, calls, app } = fixture(t);
+  const oldProfile = path.join(root, 'chancecmh1019-folia');
+  fs.mkdirSync(oldProfile);
+  const oldSettings = path.join(oldProfile, 'config.json');
+  fs.writeFileSync(oldSettings, '{"oldTestBuild":true}');
   const result = configureDesktopProfile(app);
-  const userData = path.join(root, 'chancecmh1019-folia');
+  const userData = path.join(root, 'folia-player');
   const sessionData = path.join(userData, 'chromium-session');
   assert.deepEqual(result, { userData, sessionData });
   assert.deepEqual(calls, [['userData', userData], ['sessionData', sessionData]]);
@@ -37,11 +41,12 @@ test('sets separate settings and Chromium directories without reading or replaci
   assert.deepEqual(configureDesktopProfile(app), result);
   assert.equal(fs.readFileSync(config, 'utf8'), '{"independent":true}');
   assert.equal(fs.readFileSync(preserved, 'utf8'), '{"upstream":true}');
+  assert.equal(fs.readFileSync(oldSettings, 'utf8'), '{"oldTestBuild":true}');
 });
 
 test('rejects a linked profile or linked session directory before accepting either path', (t) => {
   const { root, upstream, preserved, calls, app } = fixture(t);
-  const userData = path.join(root, 'chancecmh1019-folia');
+  const userData = path.join(root, 'folia-player');
   fs.symlinkSync(upstream, userData, 'junction');
   assert.throws(() => configureDesktopProfile(app), /not a regular directory/);
   fs.unlinkSync(userData);

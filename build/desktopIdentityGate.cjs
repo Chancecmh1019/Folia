@@ -6,8 +6,8 @@ function assertIndependentDesktopIdentity(manifest) {
   const normalize = (value) => typeof value === "string" ? value.trim().toLowerCase() : "";
   const expected = {
     packageName: 'chancecmh1019-folia',
-    productName: 'folia independent',
-    appId: 'io.github.chancecmh1019.folia',
+    productName: 'folia player',
+    appId: 'app.folia.player',
     desktopName: 'chancecmh1019-folia.desktop',
     linuxExecutable: 'chancecmh1019-folia',
     linuxWindowClass: 'chancecmh1019-folia',
@@ -45,6 +45,7 @@ const qualificationRefs = new Set([
   'refs/heads/engineering/windows-coexistence',
   'refs/heads/engineering/integration-playback',
   'refs/heads/engineering/windows-upstream-parity',
+  'refs/heads/engineering/store-traditional-and-identity',
 ]);
 const qualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@';
 const qualificationDirectoryName = 'folia-player-qualification';
