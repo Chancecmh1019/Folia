@@ -1210,8 +1210,7 @@ private struct LocalPlayerView: View {
     private enum ImportPurpose: Equatable { case audio, lyrics, queue, savedPlaylist }
     @State private var playlistBusy = false
     @State private var playlistNotice: LocalizedStringKey?
-    @State private var replacePlaylistPrompt = false
-    @State private var launchPlaylistPickerOnDismiss = false
+    @State private var pendingPlaylistFiles: [URL] = []
     @State private var clearPlaylistPrompt = false
     @State private var selectionEpoch = UUID()
     @State private var purpose = ImportPurpose.audio
@@ -1300,9 +1299,29 @@ private struct LocalPlayerView: View {
                 Section("Saved local playlist") {
                     Button("Open saved playlist", action: openSavedPlaylist)
                         .accessibilityIdentifier("open-saved-playlist")
-                    Button("Choose files to save") { replacePlaylistPrompt = true }
-                        .accessibilityIdentifier("replace-saved-playlist")
-                    Button("Clear saved playlist", role: .destructive) { clearPlaylistPrompt = true }
+                    Button("Choose files to save") {
+                        pendingPlaylistFiles.removeAll()
+                        presentPicker(.savedPlaylist)
+                    }
+                    .accessibilityIdentifier("replace-saved-playlist")
+                    if !pendingPlaylistFiles.isEmpty {
+                        Text("Review the selected files before replacing the saved playlist.")
+                            .accessibilityIdentifier("review-saved-playlist")
+                        Text(verbatim: pendingPlaylistFiles.map(\.lastPathComponent).joined(separator: "\n"))
+                            .foregroundStyle(.secondary)
+                        Button("Save playlist") {
+                            let selected = pendingPlaylistFiles
+                            pendingPlaylistFiles.removeAll()
+                            savePlaylist(selected)
+                        }
+                        .accessibilityIdentifier("confirm-save-playlist")
+                        Button("Cancel", role: .cancel) { pendingPlaylistFiles.removeAll() }
+                            .accessibilityIdentifier("cancel-save-playlist")
+                    }
+                    Button("Clear saved playlist", role: .destructive) {
+                        pendingPlaylistFiles.removeAll()
+                        clearPlaylistPrompt = true
+                    }
                         .accessibilityIdentifier("clear-saved-playlist")
                     if let playlistNotice {
                         Text(playlistNotice).foregroundStyle(.secondary)
@@ -1380,31 +1399,6 @@ private struct LocalPlayerView: View {
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { releaseNotes = false } } }
             }
         }
-        .sheet(isPresented: $replacePlaylistPrompt, onDismiss: {
-            // The Files importer owns a modal presentation. Wait for the prompt's
-            // actual dismissal instead of asking UIKit to present both at once.
-            guard launchPlaylistPickerOnDismiss else { return }
-            launchPlaylistPickerOnDismiss = false
-            guard scenePhase == .active, !playlistBusy else { return }
-            presentPicker(.savedPlaylist)
-        }) {
-            NavigationStack {
-                Form {
-                    Text("Choose up to 32 audio files. Folia stores references on this device and does not modify the originals.")
-                    Button("Choose audio files") {
-                        launchPlaylistPickerOnDismiss = true
-                        replacePlaylistPrompt = false
-                    }
-                }
-                .navigationTitle("Choose files to save")
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { replacePlaylistPrompt = false }
-                            .accessibilityIdentifier("cancel-playlist-import")
-                    }
-                }
-            }
-        }
         .confirmationDialog("Clear saved playlist", isPresented: $clearPlaylistPrompt, titleVisibility: .visible) {
             Button("Clear playlist", role: .destructive) { clearSavedPlaylist() }
             Button("Cancel", role: .cancel) {}
@@ -1419,7 +1413,13 @@ private struct LocalPlayerView: View {
                 case .audio: if let url = urls.first { player.open(url) }
                 case .lyrics: if let url = urls.first { Task { await player.loadLyrics(url) } }
                 case .queue: player.openQueue(urls)
-                case .savedPlaylist: savePlaylist(urls)
+                case .savedPlaylist:
+                    if urls.count > SavedLocalPlaylist.limit {
+                        playlistNotice = "Choose up to 32 audio files for the saved playlist."
+                    } else if !urls.isEmpty {
+                        playlistNotice = nil
+                        pendingPlaylistFiles = urls
+                    }
                 }
             case .failure(let error):
                 let failure = error as NSError
