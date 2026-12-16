@@ -72,16 +72,28 @@ test('project entrypoints are localized and point to this distribution', () => {
   }
 });
 
-test('all README languages use the verified published release, not the worktree version', () => {
-  const { lastPublished } = JSON.parse(load('project/RELEASE_STATE.json'));
-  assert.match(lastPublished.version, /^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$/);
-  assert.equal(lastPublished.url, `https://github.com/Chancecmh1019/Folia/releases/tag/${lastPublished.version}`);
-  assert.equal(JSON.parse(load('project/STATE.json')).release.tag, lastPublished.version);
+test('README languages point to current public downloads, never retired tags', () => {
+  const { lastPublished, retiredWebPreviews = [] } = JSON.parse(load('project/RELEASE_STATE.json'));
+  const { release } = JSON.parse(load('project/STATE.json'));
+  const index = 'https://github.com/Chancecmh1019/Folia/releases';
+  if (lastPublished === null) {
+    assert.equal(release, null);
+  } else {
+    assert.match(lastPublished.version, /^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$/);
+    assert.equal(lastPublished.url, `${index}/tag/${lastPublished.version}`);
+    assert.ok(!retiredWebPreviews.some(({ version }) => version === lastPublished.version));
+    assert.equal(release.tag, lastPublished.version);
+  }
   for (const file of languageReadmes) {
     const content = load(file);
-    const publishedLinks = content.match(/https:\/\/github\.com\/Chancecmh1019\/Folia\/releases\/tag\/[0-9A-Za-z.-]+/g);
-    assert.deepEqual(publishedLinks, [lastPublished.url, lastPublished.url], file + ': stale release link');
-    assert.equal(content.split(`[${lastPublished.version}](${lastPublished.url})`).length - 1, 2);
+    const publishedLinks = content.match(/https:\/\/github\.com\/Chancecmh1019\/Folia\/releases\/tag\/[0-9A-Za-z.-]+/g) ?? [];
+    assert.deepEqual(publishedLinks, lastPublished === null ? [] : [lastPublished.url, lastPublished.url], file + ': stale release link');
+    if (lastPublished === null) {
+      assert.ok(content.split(`(${index})`).length >= 3, file + ': no impartial download link');
+      assert.ok(content.includes('https://foliamusic-one.vercel.app/'), file + ': live Web entry absent');
+    } else {
+      assert.equal(content.split(`[${lastPublished.version}](${lastPublished.url})`).length - 1, 2);
+    }
     const iosRows = content.split('\n').filter(line => line.startsWith('| iOS |'));
     assert.equal(iosRows.length, 1, file + ': missing or duplicate iOS development status');
     assert.doesNotMatch(iosRows[0], /\]\(|https?:/i, file + ': an unqualified iOS installer cannot be linked');

@@ -24,14 +24,15 @@
     "fmAcceptedScene": "Two deterministic failures before the change. All 190 local queue, restore and FM tests passed afterward, plus type checking. Hosted CI and live mode-capable providers are unverified. Distribution/Web CI 49338913152 passed on 68330354b.",
     "desktopFmHandoff": "Three deterministic failures reproduced: lost station scene and two late Stage overrides. 213 local playback and Electron handoff tests passed, with a simulated resumed station, queue, paused state and position at 37.25 seconds. Type checking passed. Native Electron and live provider operation are not included."
   },
-  "release": {
+  "release": null,
+  "next": "Verify the desktop handoff candidate CI. Evaluate an integrated playable web release candidate, retaining separate native qualification and full application/provider gates.",
+  "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c",
+  "priorRecordedRelease": {
     "tag": "v0.0.1-web.preview.4",
     "target": "69a4145a0f8c5c05932b7ffc67950a5ea53692c5",
-    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.4",
+    "url": "https://github.com/Chancecmh1019/Folia/commit/69a4145a0f8c5c05932b7ffc67950a5ea53692c5",
     "kind": "web-only prerelease",
     "publishedAt": "2026-12-15T16:07:46Z",
     "artifactSha256": "e6973b1b0f1cefdd4e94b0a3811b120d813c64442d58fc2def182c39aa645915"
-  },
-  "next": "Verify the desktop handoff candidate CI. Evaluate an integrated playable web release candidate, retaining separate native qualification and full application/provider gates.",
-  "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c"
+  }
 }

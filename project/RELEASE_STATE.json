@@ -1,11 +1,5 @@
 {
-  "lastPublished": {
-    "version": "v0.0.1-web.preview.4",
-    "publishedAt": "2026-12-15T16:07:46Z",
-    "sha": "69a4145a0f8c5c05932b7ffc67950a5ea53692c5",
-    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.4",
-    "webSha256": "e6973b1b0f1cefdd4e94b0a3811b120d813c64442d58fc2def182c39aa645915"
-  },
+  "lastPublished": null,
   "initialCandidate": {
     "branch": "release/integration-20261215",
     "base": "b92927e980d352ca20770be7c79b0e8a5093fadf",
@@ -14,16 +8,17 @@
     "published": false
   },
   "platforms": {
-    "Web": "Integrated main artifact 16859176342 is pre-versioning evidence; the exact Preview 3 artifact still needs qualification.",
-    "Windows": "Synthetic prior profile upgraded to the actual isolated local-only x64 player in CI 49456714154 on 8a0663fd3; official upstream binary coexistence and signing pending.",
-    "macOS": "blocked native signing/acceptance and live auth",
-    "Linux": "Desktop build passed; native chooser acceptance remains blocked in draft PR #38.",
-    "Android": "native implementation not ready"
+    "Web": "The live site and CI build are distinct from downloadable public Releases. Final common-version verification pending.",
+    "Windows": "Internal installer tested in hosted CI. Final shared candidate and live service acceptance pending.",
+    "macOS": "Exact downloaded-DMG first launch with normal system protection pending.",
+    "Linux": "Hosted Debian installer qualification exists for an earlier engineering candidate. Final shared candidate pending.",
+    "Android": "Earlier signed installer used a different package identifier. Stock installation of signed app.folia.player from the final shared candidate is pending.",
+    "iOS": "Simulator and unsigned device archive qualification exist. Signed App Store build and Taiwan storefront installation evidence pending."
   },
   "firstScheduledEvaluationTaipei": "2026-12-15T17:00:00+08:00",
   "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
   "currentCandidate": null,
-  "cadence": "Daily 17:00 Asia/Taipei: evaluate verified scoped prereleases or a coordinated stable release.",
+  "cadence": "Daily 17:00 Asia/Taipei: assess public releases only after all six targets share a verified version and source.",
   "historicalWebCandidate": {
     "branch": "release/0.0.1-web-preview-3",
     "base": "bb5d2688eb8ce2af7ba58a367ee5a9f8e769f496",
@@ -37,6 +32,41 @@
     "Windows",
     "macOS",
     "Linux",
-    "Android"
+    "Android",
+    "iOS"
+  ],
+  "priorRecordedPublication": {
+    "version": "v0.0.1-web.preview.4",
+    "publishedAt": "2026-12-15T16:07:46Z",
+    "sha": "69a4145a0f8c5c05932b7ffc67950a5ea53692c5",
+    "url": "https://github.com/Chancecmh1019/Folia/commit/69a4145a0f8c5c05932b7ffc67950a5ea53692c5",
+    "webSha256": "e6973b1b0f1cefdd4e94b0a3811b120d813c64442d58fc2def182c39aa645915"
+  },
+  "retiredWebPreviews": [
+    {
+      "version": "v0.0.1-web.preview.1",
+      "sha": "2d535a2d99c27a451b4c0bece3c37d0d2565e8e3",
+      "sourceUrl": "https://github.com/Chancecmh1019/Folia/commit/2d535a2d99c27a451b4c0bece3c37d0d2565e8e3"
+    },
+    {
+      "version": "v0.0.1-web.preview.2",
+      "sha": "440fe583e79cbe350ab61e093c9bc34b645010b7",
+      "sourceUrl": "https://github.com/Chancecmh1019/Folia/commit/440fe583e79cbe350ab61e093c9bc34b645010b7"
+    },
+    {
+      "version": "v0.0.1-web.preview.3",
+      "sha": "ed1fc07fce6429739511fb587009043aa16a3766",
+      "sourceUrl": "https://github.com/Chancecmh1019/Folia/commit/ed1fc07fce6429739511fb587009043aa16a3766"
+    },
+    {
+      "version": "v0.0.1-web.preview.4",
+      "sha": "69a4145a0f8c5c05932b7ffc67950a5ea53692c5",
+      "sourceUrl": "https://github.com/Chancecmh1019/Folia/commit/69a4145a0f8c5c05932b7ffc67950a5ea53692c5"
+    },
+    {
+      "version": "v0.0.1-web.preview.5",
+      "sha": "148cc02d454aeb23971ffa8d8d17553aa452d701",
+      "sourceUrl": "https://github.com/Chancecmh1019/Folia/commit/148cc02d454aeb23971ffa8d8d17553aa452d701"
+    }
   ]
 }
