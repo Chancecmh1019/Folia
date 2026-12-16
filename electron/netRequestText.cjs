@@ -10,7 +10,7 @@
  * Reads `url` as text. Rejects on a network error, a status outside 200-299, an answer over `maxBytes`, or `signal`
  * aborting. `net` is Electron's `net` module (or a fake with the same `request`), `session` the session to send it on.
  */
-const readNetRequestText = ({ net, session, url, headers = {}, signal, maxBytes = 1024 * 1024 }) => new Promise((resolve, reject) => {
+const readNetRequestText = ({ net, session, url, headers = {}, signal, redirect = 'follow', maxBytes = 1024 * 1024 }) => new Promise((resolve, reject) => {
     const host = (() => {
         try {
             return new URL(url).host;
@@ -40,7 +40,7 @@ const readNetRequestText = ({ net, session, url, headers = {}, signal, maxBytes 
     };
 
     try {
-        request = net.request({ method: 'GET', url, session, redirect: 'follow' });
+        request = net.request({ method: 'GET', url, session, redirect });
         for (const [name, value] of Object.entries(headers)) {
             request.setHeader(name, value);
         }
@@ -53,7 +53,9 @@ const readNetRequestText = ({ net, session, url, headers = {}, signal, maxBytes 
     request.on('response', (response) => {
         const status = Number(response.statusCode);
         if (!(status >= 200 && status < 300)) {
-            finish(new Error(`Request to ${host} failed: ${status} ${response.statusMessage ?? ''}`.trim()));
+            const error = new Error(`Request to ${host} failed: ${status} ${response.statusMessage ?? ''}`.trim());
+            error.statusCode = status;
+            finish(error);
             try {
                 request.abort();
             } catch { /* already finished */ }
