@@ -36,6 +36,11 @@ class StockTest(unittest.TestCase):
             file.write_bytes(APK)
             def adb(*args):
                 calls.append(args)
+                if args[:5] == ("shell", "pm", "list", "packages", "-s"):
+                    return "package:" + stock.DOWNLOADS
+                if args[:4] == ("shell", "cmd", "appops", "get"):
+                    mode = "allow" if "Allow from this source" in taps else "default"
+                    return f"REQUEST_INSTALL_PACKAGES: {mode}; time=+1s"
                 if args[:3] == ('emu', 'avd', 'name'):
                     return 'folia-smoke\nOK'
                 if args[:2] == ('shell', 'sha256sum'):
@@ -99,7 +104,17 @@ class StockTest(unittest.TestCase):
         calls, taps = self.run_flow(consent=True)
         self.assertEqual(taps, [stock.FIXTURE_APK, 'Settings', 'Source switch', stock.FIXTURE_APK, 'Install', 'Done'])
         self.assertIn(('shell', 'input', 'keyevent', 'KEYCODE_BACK'), calls)
-        self.assertFalse(any('appops' in c or c[0] == 'install' for c in calls))
+        self.assertFalse(any(c[:4] == ('shell', 'cmd', 'appops', 'set') or c[0] == 'install' for c in calls))
+
+    def test_download_manager_consent_taps_the_observed_system_control(self):
+        calls, taps = self.run_flow(consent=True, source="Download Manager")
+        self.assertEqual(taps, [stock.FIXTURE_APK, 'Settings', 'Allow from this source', stock.FIXTURE_APK, 'Install', 'Done'])
+        self.assertTrue(any(c[:4] == ('shell', 'cmd', 'appops', 'get') for c in calls))
+        self.assertFalse(any(c[:4] == ('shell', 'cmd', 'appops', 'set') or c[0] == 'install' for c in calls))
+
+    def test_download_manager_must_be_system_package(self):
+        with self.assertRaisesRegex(AssertionError, "recognized system package"):
+            stock.downloads_allowed(lambda *_: "package:com.example.downloads")
 
     def test_unknown_source_consent_fails_closed(self):
         with self.assertRaisesRegex(AssertionError, 'per-source consent'):

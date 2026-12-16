@@ -19,6 +19,7 @@ FIXTURE_APK = "FoliaInstallTest.apk"
 FILES = {"com.android.documentsui", "com.google.android.documentsui",
          "com.google.android.apps.nbu.files"}
 SETTINGS = {"com.android.settings"}
+DOWNLOADS = "com.android.providers.downloads"
 INSTALLERS = {"com.android.packageinstaller", "com.google.android.packageinstaller",
               "com.android.permissioncontroller", "com.google.android.permissioncontroller"}
 
@@ -48,9 +49,38 @@ def files_install_switch(nodes):
     return controls[0]
 
 
+def downloads_consent_control(nodes):
+    # Android 15 on this CI image hands ACTION_VIEW_DOWNLOADS to the built-in
+    # Download Manager. Match the screen observed by the no-install probe.
+    labels = {n.get("text", "").casefold() for n in nodes if n.get("package") in SETTINGS}
+    if not {"install unknown apps", "download manager"}.issubset(labels):
+        return None
+    return unique_control(nodes, "Allow from this source", SETTINGS)
+
+
+def downloads_allowed(adb):
+    packages = adb("shell", "pm", "list", "packages", "-s", DOWNLOADS).splitlines()
+    if f"package:{DOWNLOADS}" not in packages:
+        raise AssertionError("Download Manager is not the recognized system package")
+    settings = adb("shell", "cmd", "appops", "get", DOWNLOADS, "REQUEST_INSTALL_PACKAGES")
+    return re.search(r"^REQUEST_INSTALL_PACKAGES:\s+allow(?:;|$)", settings, re.MULTILINE) is not None
+
+
 def confirm_files_source(ui):
     for _ in range(12):
-        switch = files_install_switch(ui.screen())
+        nodes = ui.screen()
+        downloads = downloads_consent_control(nodes)
+        if downloads is not None:
+            if downloads_allowed(ui.adb):
+                raise AssertionError("Expected Download Manager permission to start disabled")
+            ui.tap(downloads)
+            for _ in range(12):
+                if downloads_allowed(ui.adb):
+                    ui.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                    return
+                time.sleep(0.35)
+            raise AssertionError("Download Manager consent did not change after the stock UI action")
+        switch = files_install_switch(nodes)
         if switch is None:
             continue
         # This must be the first grant on this fresh emulator. Do not toggle an
@@ -84,7 +114,7 @@ def installed_path(report):
 def check_attribution(listing):
     prefix = f"package:{PACKAGE} installer="
     names = [row[len(prefix):] for row in listing.splitlines() if row.startswith(prefix)]
-    if len(names) != 1 or names[0] not in FILES | INSTALLERS:
+    if len(names) != 1 or names[0] not in FILES | INSTALLERS | {DOWNLOADS}:
         raise AssertionError("Installation was not attributed to Files or Package Installer")
     return names[0]
 
