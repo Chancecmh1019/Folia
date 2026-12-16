@@ -9,6 +9,30 @@
   "baselineInventory": "project/DOCUMENTATION_INVENTORY.json",
   "documents": [
     {
+      "id": "repository-layout",
+      "sourceLanguage": "zh-TW",
+      "verifiedSourceRevision": "9814820e819537e8106705e105e866542a7ffcfc",
+      "status": "reviewed",
+      "translations": {
+        "zh-TW": {
+          "path": "docs/repository-layout.md",
+          "status": "reviewed"
+        },
+        "en": {
+          "path": "docs/repository-layout.en.md",
+          "status": "reviewed"
+        },
+        "ja": {
+          "path": "docs/repository-layout.ja.md",
+          "status": "reviewed"
+        },
+        "ko": {
+          "path": "docs/repository-layout.ko.md",
+          "status": "reviewed"
+        }
+      }
+    },
+    {
       "id": "overview",
       "sourceLanguage": "zh-TW",
       "verifiedSourceRevision": "360aeedd3720ed716789c8d6c0cdaa201e1e0f86",

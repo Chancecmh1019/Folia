@@ -6,6 +6,8 @@ The Android module expects JDK 17, the Android 35 SDK and Gradle 8.13. From the 
 
 CI also runs `:app:assembleRelease` and `:app:bundleRelease`. The release variant uses the independent application ID without `.dev`. The workflow verifies the exact manifest/version, confirms the APK is non-debuggable, and checks the APK and the AAB contain the same compiled app code. It signs only a temporary copy of the APK with an ephemeral runner key and drives the stock document picker and playback on the hosted emulator. The test key and emulator-signed APK are never uploaded; the retained unsigned APK, AAB and checksums are signing inputs and verification evidence only. They are not installable downloads.
 
+The **Version updates** dialog reports the installed package version. Its bundled Android notes describe local playback only; different versions without bundled notes do not reuse them. The emulator checks the version and matching notes before testing the file picker and playback.
+
 ### Direct-download signing
 
 Run the signing helper on a trusted computer that can access the persistent Folia release key. Use the verified candidate build receipt for the unsigned APK checksum and a previously verified certificate fingerprint. The key alias is `folia-release`; the Android SDK build tools prompt for the key password interactively. Do not use the debug or temporary CI key, commit a keystore, or place passwords on the command line.

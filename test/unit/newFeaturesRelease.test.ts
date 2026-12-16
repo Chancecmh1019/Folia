@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import catalog from '../../src/components/modal/distributionReleaseNotes.json';
 import { getReleaseNotes, getMissingReleaseNotesMessage } from '../../src/components/modal/newFeaturesRelease';
 
@@ -48,5 +49,29 @@ describe('bundled release-note data', () => {
         expect(result.sections.map(section => section.title)).toEqual(['新增功能', '問題修正', '發行範圍']);
         expect(result.sections[1].items[0]).toMatchObject({ code: 'fix(lyrics):', detail: expect.stringContaining('原有的逐字時間') });
         expect(result.sections[2].items[0].detail).toContain('不含原生安裝檔');
+    });
+});
+
+describe('first stable release notes', () => {
+    it('matches every public draft feature and fix, with the exact installed stable version', () => {
+        const draft = readFileSync(new URL('../../project/release-drafts/v0.0.1.md', import.meta.url), 'utf8')
+            .split('## Downloads and verification')[0]!;
+        const expected = [...draft.matchAll(/^- `((?:feat|fix)\([a-z-]+\))`: (.+)$/gm)]
+            .map(([, prefix, prose]) => [`${prefix}:`, prose!.split('. ')[0]!.replace(/\.$/, '')]);
+        expect(expected).toHaveLength(20);
+        const expectedEnglish = [...draft.matchAll(/^- `((?:feat|fix)\([a-z-]+\))`: (.+)$/gm)]
+            .map(([, prefix, prose]) => [`${prefix}:`, prose]);
+        const englishChanges = getReleaseNotes('0.0.1', 'en')!.sections
+            .filter(section => section.kind !== 'scope').flatMap(section => section.items);
+        expect(englishChanges.map(({ code, summary, detail }) => [code, `${summary}. ${detail}`])).toEqual(expectedEnglish);
+        for (const locale of ['en', 'zh-TW', 'zh-CN', 'ja', 'ko']) {
+            const notes = getReleaseNotes('0.0.1', locale)!;
+            const changes = notes.sections.filter(section => section.kind !== 'scope').flatMap(section => section.items);
+            expect(changes.map(({ code, summary }) => [code, summary])).toEqual(expected);
+            expect(changes).toHaveLength(20);
+        }
+        expect(getReleaseNotes('0.0.1', 'zh-Hant-TW')?.intro).toContain('首個正式版');
+        expect(getReleaseNotes('0.0.1-web.preview.6', 'zh-Hant-TW')).toBeNull();
+        expect(getReleaseNotes('0.0.1-web.preview.5', 'zh-Hant-TW')?.intro).not.toContain('首個正式版');
     });
 });

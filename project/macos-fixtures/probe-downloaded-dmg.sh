@@ -27,7 +27,8 @@ for ((i=0; i<12; i++)); do
     sleep 0.25
 done
 test "$ready" = true
-open -a Safari 'http://127.0.0.1:48173/candidate.dmg'
+test -d "/Applications/Google Chrome.app"
+open -a "Google Chrome" 'http://127.0.0.1:48173/candidate.dmg'
 for ((i=0; i<45; i++)); do
     if [[ -f "$download" && ! -L "$download" ]] && xattr -p com.apple.quarantine "$download" >/dev/null 2>&1; then
         downloaded="$(shasum -a 256 "$download" | awk '{print $1}')"
@@ -36,10 +37,24 @@ for ((i=0; i<45; i++)); do
     sleep 1
 done
 if [[ "${downloaded:-}" != "$digest" ]]; then
-    echo 'No complete Safari download with its original quarantine attribute; first-open inconclusive.'
+    echo 'No complete Chrome download with its original quarantine attribute; first-open inconclusive.'
+    cat "$dir/http.log"
+    if [[ -f "$download" && ! -L "$download" ]]; then
+        stat -f 'Completed-path bytes: %z' "$download"
+        if xattr -p com.apple.quarantine "$download" >/dev/null 2>&1; then
+            echo 'Completed path has a quarantine attribute.'
+        else
+            echo 'Completed path does not have a quarantine attribute.'
+        fi
+    elif [[ -f "$download.crdownload" && ! -L "$download.crdownload" ]]; then
+        stat -f 'Chrome partial-download bytes: %z' "$download.crdownload"
+    else
+        echo 'No exact candidate file or Chrome partial download appeared in Downloads.'
+    fi
     exit 1
 fi
-echo 'Safari downloaded exact bytes and macOS attached quarantine provenance.'
+echo 'Chrome downloaded exact bytes and macOS attached quarantine provenance.'
+cat "$dir/http.log"
 hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$download"
 bundle="$mount/Folia Independent.app"
 test -d "$bundle" && test ! -L "$bundle"

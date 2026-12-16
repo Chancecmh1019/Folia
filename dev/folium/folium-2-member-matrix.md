@@ -477,7 +477,7 @@
 6. **§5.5 末段的 `main.cjs` 平台块行号清单不全**。清单是 `158-205, 367-449, 3850-3929, 5054-5100, 5419-5427, 6430-6432, 6702-6720, 7378-7463`；漏了 `71-86`（平台模块的 `require`）、`2945`（`getNeteasePort`）、`4873-4884`、`4909`、`4966`（Spotify 的缓存文件进媒体缓存预算）、`6245-6246`（销毁 YouTube Music 的沙箱窗口）、`6796`（`qqBackend.stop()`）、`7883`（`appleMusicClient.close()`）；`6467-6468` 只在 §5.4 提到。清单里的 `3850-3929` 和 `preload.cjs:172-198` 各含宿主自己要留的行（第 6 节末尾）。
 7. **§2 第 10 条的测试数只算了渲染侧**。直接 import `src/services/onlineMusic/<id>/` 的测试文件是 94 个，和方案一致；import `electron/<id>/` 的测试文件有 56 个，其中 36 个不在那 94 个里，合起来 130 个。S4 的夹具和 S5 的路径批量改要算上这 36 个。
 8. **§5.3 的「清除数据」清单漏了网易云在系统临时目录的两个文件**（第 6 节）。
-9. **§11 引用的 `local-windows-installer-build` 不在仓库里**。`skills/` 下没有这个 skill，`AGENTS.md` 的 skill 索引里也没有；实施的人按名字找不到它。
+9. **§11 引用的 `local-windows-installer-build` 不在仓库里**。`skills/` 下没有这个 skill，`docs/repository-layout.md` 的 skill 索引里也没有；实施的人按名字找不到它。
 10. **网易云的 FM 模式表在宿主里，§7 的去硬编码表没有这一行**。`src/services/onlineMusic/fmModes.ts:98-100` 的 `DEFAULT_PERSONAL_FM_CATALOG` 是网易云的模式和场景；`omni.getPersonalFmCatalog`（`omni.ts:951-953`）在音源没有 `getPersonalFmCatalog` 时回它。方案 §6.1 把 `fmModes` 整个归进 kit 的共用函数；这张默认表应当搬进网易云的模组、由它实现 `getPersonalFmCatalog`，宿主的默认值改成空。
 11. **§7 的去硬编码表漏了两处**：`src/utils/lyrics/lyricMatchSources.ts:111`（AMLL 候选的副歌写死问 netease）和同文件第 6 行对 `qq/qqLyricProvider` 的直接 import（第 5 节）。
 

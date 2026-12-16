@@ -34,7 +34,7 @@ const TEST_KEEP = new Set([
 const rulesOf = configs => Object.assign({}, ...configs.map(config => config.rules ?? {}));
 /** strictTypeChecked 比 strict 多出来的规则：要类型信息的那些（以及被它们替下来的基础规则）。 */
 const TYPE_AWARE_RULES = Object.keys(rulesOf(tseslint.configs.strictTypeChecked)).filter(rule => !(rule in rulesOf(tseslint.configs.strict)));
-/** 应用自己的代码：日志规则（AGENTS.md 的“日志”一节）只管这里，测试、开发脚本和 CLI 的输出不算日志。 */
+/** 应用自己的代码：日志规则（docs/repository-layout.md 的“日志”一节）只管这里，测试、开发脚本和 CLI 的输出不算日志。 */
 const APP_CODE = ['src/**/*.{ts,tsx,js,mjs,cjs}', 'electron/**/*.{ts,js,mjs,cjs}', 'sources/**/*.{ts,tsx,js,mjs,cjs}', 'packages/folium-source-kit/**/*.ts'];
 const SCRIPTS = ['**/*.{js,cjs,mjs}'];
 
@@ -42,7 +42,7 @@ export default tseslint.config(
     {
         ignores: [
             '**/node_modules/**', 'dist/**', 'release/**', 'coverage/**', 'test-results/**', 'playwright-report/**',
-            // 生成的文件改源头不改它（AGENTS.md）
+            // 生成的文件改源头不改它（docs/repository-layout.md）
             'api/qq.js', 'mods/**', 'docs/**',
             // 已签名的模组和测试夹具：签名覆盖原始字节，不能被 --fix 改动
             'test/fixtures/folium-signature/**',
@@ -62,7 +62,7 @@ export default tseslint.config(
             '@stylistic/eol-last': ['error', 'always'],
             '@stylistic/linebreak-style': ['error', 'unix'],
             '@eslint-community/eslint-comments/require-description': ['error', { ignore: [] }],
-            // `@note Version Control` 水印上方的 eslint-disable 按 AGENTS.md 保留不动：
+            // `@note Version Control` 水印上方的 eslint-disable 按 docs/repository-layout.md 保留不动：
             // 让这条规则只认这一个词条，水印行触发、被上一行的指令抑制，指令就一直“有效”，不会被判为失效（D420）。
             'no-warning-comments': ['error', { terms: ['@note version control'], location: 'start' }],
             // 项目约定规则在 ESLint 里都是 error，旧违规才进得了批量抑制；是否阻断由 Dedicatus 的代码级别决定（D413、D414 是 warning）。

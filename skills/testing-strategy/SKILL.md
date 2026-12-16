@@ -5,7 +5,7 @@ description: Use when deciding whether a change needs a new test, which kind (un
 
 # Testing Strategy
 
-什么样的测试该写、不该写，规则在 `AGENTS.md` 的“测试”和“形式化检查”。这里是怎么选和怎么跑。
+什么样的测试该写、不该写，规则在 `docs/repository-layout.md` 的“测试”和“形式化检查”。这里是怎么选和怎么跑。
 
 ## 写哪一种
 

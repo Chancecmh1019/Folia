@@ -122,6 +122,20 @@ def main():
         stage_fixture(local)
 
     adb("shell", "am", "start", "-W", "-n", COMPONENT)
+    installed = re.search(r"^\s*versionName=(\S+)$", adb("shell", "dumpsys", "package", PACKAGE), flags=re.M)
+    assert installed, "The installed package did not report a version name"
+    version = installed.group(1)
+    tap(await_node("Version updates", PACKAGE))
+    await_node(f"Version updates · v{version}", PACKAGE)
+    if version == "0.0.1":
+        expected = ("The native Android app opens a local audio file through the system picker and plays it "
+                    "without an account. Play, pause and seek are available while the app is open. The original "
+                    "file is not changed. Online providers, the library editor and background playback are not included.")
+    else:
+        expected = "No release notes are bundled for this installed version."
+    await_node(expected, PACKAGE)
+    tap(await_node("OK", PACKAGE))
+    print(f"Installed version notes verified for {version}")
     tap(await_node(LABEL, PACKAGE))
     picker = await_picker()
     fixture = find(picker, FIXTURE)
