@@ -178,6 +178,10 @@ jobs:
           done
           cp "$container/tmp/folia-remote-smoke.json" "$dir/remote-smoke.json"
           cat "$dir/remote-smoke.json"
+          if [[ -s "$container/tmp/folia-remote-trace.json" ]]; then
+            cp "$container/tmp/folia-remote-trace.json" "$dir/remote-trace.json"
+            jq -r '.[]' "$dir/remote-trace.json"
+          fi
           jq -e 'keys == ["audioRanges","capabilities","localHandoff","nativeRemotePause","nativeRemotePlay","nativeRemoteReady","nativeRemoteSeek","redirectRefused","refused","search"] and all(.[]; . == true)' "$dir/remote-smoke.json"
           test "$(grep -c '^AUTH_REFUSED$' "$fixture_root/remote.log")" = 1
           if grep -q 'UNEXPECTED_REDIRECT' "$fixture_root/remote.log"; then

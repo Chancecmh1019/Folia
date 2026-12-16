@@ -118,8 +118,14 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
         try Task.checkCancellation()
         let candidate = try RemoteAudioLoader(client: client, track: track, initial: first)
         let asset = candidate.makeAsset()
+        #if DEBUG && targetEnvironment(simulator)
+        RemoteFixtureTrace.shared.add("start AVURLAsset validation")
+        #endif
         do {
             let (playable, length) = try await asset.load(.isPlayable, .duration)
+            #if DEBUG && targetEnvironment(simulator)
+            RemoteFixtureTrace.shared.add("asset parsed playable=\(playable) finiteDuration=\(length.seconds.isFinite)")
+            #endif
             try Task.checkCancellation()
             guard request == remoteOpen else { throw CancellationError() }
             let seconds = length.seconds
@@ -146,6 +152,9 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
                 }
             ]
         } catch {
+            #if DEBUG && targetEnvironment(simulator)
+            RemoteFixtureTrace.shared.error(error, at: "asset validation")
+            #endif
             candidate.close()
             if error is CancellationError { throw error }
             if let failure = error as? RemoteLibraryClient.Failure { throw failure }
@@ -339,6 +348,40 @@ private final class LocalPlayer: NSObject, ObservableObject, AVAudioPlayerDelega
         position = 0
     }
 }
+
+
+#if DEBUG && targetEnvironment(simulator)
+/// Test-fixture receipt: bounded stage names and AVFoundation numeric codes only.
+private final class RemoteFixtureTrace: @unchecked Sendable {
+    static let shared = RemoteFixtureTrace()
+    private let enabled = ProcessInfo.processInfo.environment["FOLIA_INTERNAL_REMOTE_PORT"] != nil
+    private let lock = NSLock()
+    private var events = [String]()
+
+    func add(_ event: String) {
+        guard enabled else { return }
+        lock.lock()
+        defer { lock.unlock() }
+        if events.count < 100 { events.append(event) }
+    }
+
+    func error(_ error: Error, at stage: String) {
+        let native = error as NSError
+        let frameworks = [AVFoundationErrorDomain, NSOSStatusErrorDomain, NSURLErrorDomain, NSCocoaErrorDomain]
+        add("\(stage) \(frameworks.contains(native.domain) ? native.domain : "internal") \(native.code)")
+        if let underlying = native.userInfo[NSUnderlyingErrorKey] as? NSError {
+            add("\(stage)-underlying \(frameworks.contains(underlying.domain) ? underlying.domain : "internal") \(underlying.code)")
+        }
+    }
+
+    func flush(_ target: URL) {
+        lock.lock()
+        let snapshot = events
+        lock.unlock()
+        if let data = try? JSONEncoder().encode(snapshot) { try? data.write(to: target, options: .atomic) }
+    }
+}
+#endif
 
 /// Native OpenSubsonic transport for a user-operated authorized library.
 /// The key lives only in this session and in POST bodies to the chosen origin.
@@ -676,6 +719,9 @@ private final class RemoteAudioLoader: NSObject, AVAssetResourceLoaderDelegate, 
         }
         let start = max(data.requestedOffset, data.currentOffset)
         let length = Int64(data.requestedLength)
+        #if DEBUG && targetEnvironment(simulator)
+        RemoteFixtureTrace.shared.add("loader window offset=\(start) length=\(length) all=\(data.requestsAllDataToEndOfResource) info=\(request.contentInformationRequest != nil)")
+        #endif
         guard start >= 0, start <= total, length >= 0, length < Int64.max - start else {
             request.finishLoading(with: RemoteLibraryClient.Failure.invalidReply)
             return true
@@ -703,6 +749,9 @@ private final class RemoteAudioLoader: NSObject, AVAssetResourceLoaderDelegate, 
                                 return
                             }
                             data.respond(with: bytes)
+                            #if DEBUG && targetEnvironment(simulator)
+                            RemoteFixtureTrace.shared.add("loader responded bytes=\(bytes.count)")
+                            #endif
                             resume.resume(returning: true)
                         }
                     }
@@ -721,8 +770,12 @@ private final class RemoteAudioLoader: NSObject, AVAssetResourceLoaderDelegate, 
     private func finish(_ identity: ObjectIdentifier, request: AVAssetResourceLoadingRequest, error: Error?) {
         queue.async { [self] in
             guard tasks.removeValue(forKey: identity) != nil, !closed, !request.isCancelled else { return }
-            if let error { request.finishLoading(with: error) }
-            else { request.finishLoading() }
+            if let error {
+                #if DEBUG && targetEnvironment(simulator)
+                RemoteFixtureTrace.shared.error(error, at: "loader finish")
+                #endif
+                request.finishLoading(with: error)
+            } else { request.finishLoading() }
         }
     }
 }
@@ -1334,6 +1387,7 @@ private func runInternalRemoteSmoke(port: Int) async {
             checks["failed_\(reason)"] = false
         } else { checks["failed_unclassified"] = false }
     }
+    RemoteFixtureTrace.shared.flush(output.deletingLastPathComponent().appendingPathComponent("folia-remote-trace.json"))
     if let result = try? JSONEncoder().encode(checks) { try? result.write(to: output, options: .atomic) }
 }
 
