@@ -50,7 +50,10 @@ class StockTest(unittest.TestCase):
                 if args[:3] == ('shell', 'pm', 'path'):
                     return 'package:/data/app/unique/base.apk'
                 return ''
-            install = [node('Install', INSTALLER), node('Folia' if launchable else 'Different app', INSTALLER)]
+            install = [node('Install', INSTALLER, **{'resource-id': 'android:id/button1'}),
+                       node('Folia' if launchable else 'Different app', INSTALLER, **{'resource-id': 'android:id/alertTitle'}),
+                       node('Do you want to install this app?', INSTALLER,
+                            **{'resource-id': 'com.android.packageinstaller:id/install_confirm_question'})]
             after = [[node('Settings', INSTALLER)], files_settings(source),
                      files_settings(source, 'true'), [node(stock.FIXTURE_APK, FILES)], install] if consent else [install]
             tree = iter([[node(stock.FIXTURE_APK, FILES)]] + after)
@@ -140,6 +143,18 @@ class StockTest(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, 'Ambiguous'):
             stock.unique_control([node('Install', INSTALLER), node('Install', INSTALLER)], 'Install', {INSTALLER})
         self.assertIsNone(stock.unique_control([node('Install', INSTALLER, 'false')], 'Install', {INSTALLER}))
+
+    def test_missing_stock_confirmation_reports_the_last_system_screen(self):
+        remaining = iter([0, 1, 2, 3])
+        ui = SimpleNamespace(screen=lambda: [node('Download Manager', 'com.android.settings'),
+                                             node('Private unrelated content', 'other')])
+        try:
+            stock.await_install_confirmation(ui, timeout=3, monotonic=lambda: next(remaining), pause=lambda _: None)
+        except AssertionError as e:
+            self.assertIn('Download Manager', str(e))
+            self.assertNotIn('Private unrelated content', str(e))
+        else:
+            self.fail('The missing confirmation was accepted')
 
     def test_padded_package_manager_columns_are_recognized(self):
         listing = f'package:{APP}   \tinstaller={INSTALLER}  '

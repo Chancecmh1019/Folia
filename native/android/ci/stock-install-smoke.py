@@ -159,6 +159,43 @@ def stage_download(adb, apk, source_hash, *, attempts=12, pause=time.sleep):
     raise AssertionError("No permitted staging attempt")
 
 
+def await_install_confirmation(ui, *, timeout=75, monotonic=time.monotonic, pause=time.sleep):
+    # The API 35 probe found a stock Package Installer dialog after consent and
+    # Back. Wait by elapsed time and record the last real system state if it never appears.
+    consented = False
+    reopened = False
+    labels = []
+    deadline = monotonic() + timeout
+    while monotonic() < deadline:
+        tree = ui.screen()
+        labels = [(n.get("package"), (n.get("text") or n.get("content-desc") or "")[:90])
+                  for n in tree if n.get("package") in (INSTALLERS | FILES | SETTINGS)
+                  and (n.get("text") or n.get("content-desc"))][:18]
+        button = unique_control(tree, "Install", INSTALLERS)
+        if button is not None:
+            package = button.get("package")
+            assert button.get("resource-id") == "android:id/button1", "Unexpected Install control"
+            assert any(n.get("package") == package and n.get("resource-id") == "android:id/alertTitle"
+                       and n.get("text", "").strip().casefold() == "folia" for n in tree), "Installer is not showing Folia"
+            assert any(n.get("package") == package and
+                       n.get("resource-id", "").endswith(":id/install_confirm_question") for n in tree), (
+                           "Installer is not showing the normal confirmation question")
+            return button
+        settings = unique_control(tree, "Settings", INSTALLERS)
+        if settings is not None:
+            assert not consented, "Stock installer repeated the per-source confirmation"
+            ui.tap(settings)
+            confirm_files_source(ui)
+            consented = True
+        elif consented and not reopened:
+            row = unique_control(tree, FIXTURE_APK, FILES)
+            if row is not None:
+                ui.tap(row)
+                reopened = True
+        pause(0.55)
+    raise AssertionError(f"Stock Package Installer confirmation timed out; last system controls: {labels!r}")
+
+
 def main(apk):
     if (os.environ.get("GITHUB_ACTIONS") != "true"
             or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"
@@ -190,30 +227,7 @@ def main(apk):
             opened = True
             break
     assert opened, "Downloads did not show the staged APK in system Files"
-    accepted = False
-    consented = False
-    reopened = False
-    for _ in range(18):
-        tree = ui.screen()
-        button = unique_control(tree, "Install", INSTALLERS)
-        if button is not None:
-            assert any(n.get("package") in INSTALLERS and "folia" in n.get("text", "").casefold()
-                       for n in tree), "Installer is not showing Folia"
-            ui.tap(button)
-            accepted = True
-            break
-        settings = unique_control(tree, "Settings", INSTALLERS)
-        if settings is not None:
-            assert not consented, "Stock installer repeated the per-source confirmation"
-            ui.tap(settings)
-            confirm_files_source(ui)
-            consented = True
-        elif consented and not reopened:
-            row = unique_control(tree, FIXTURE_APK, FILES)
-            if row is not None:
-                ui.tap(row)
-                reopened = True
-    assert accepted, "Stock Package Installer did not present an Install confirmation"
+    ui.tap(await_install_confirmation(ui))
     done = ui.await_node("Done")
     assert done.get("package") in INSTALLERS, "Only the system installer can confirm completion"
     ui.tap(done)
