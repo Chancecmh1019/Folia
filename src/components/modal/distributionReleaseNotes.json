@@ -651,6 +651,32 @@
           }
         },
         {
+          "id": "mobile-embedded-local-tags",
+          "kind": "feat",
+          "scope": "mobile",
+          "summary": "Show embedded local track credits",
+          "detail": {
+            "en": "Supported local audio files show the embedded title, artist, and album in the player and system media controls. Folia does not write to the source file. ([#105](https://github.com/Chancecmh1019/Folia/pull/105))",
+            "zh-TW": "支援的本機音訊檔可在播放器與系統媒體控制顯示內嵌的歌名、演出者和專輯。Folia 不會改寫原始檔案。",
+            "zh-CN": "受支持的本地音频文件可在播放器和系统媒体控件中显示内嵌的歌名、艺人和专辑。Folia 不会改写原始文件。",
+            "ja": "対応するローカル音声ファイルの曲名、アーティスト名、アルバム名をプレーヤーとシステムのメディアコントロールに表示します。元のファイルは変更しません。",
+            "ko": "지원되는 로컬 오디오 파일에 포함된 제목, 아티스트, 앨범을 플레이어와 시스템 미디어 제어에 표시합니다. Folia는 원본 파일을 수정하지 않습니다."
+          }
+        },
+        {
+          "id": "mobile-original-app-icons",
+          "kind": "fix",
+          "scope": "mobile",
+          "summary": "Restore the original Folia app icons",
+          "detail": {
+            "en": "Android and iOS use the original Folia mark for their app icons. ([#104](https://github.com/Chancecmh1019/Folia/pull/104))",
+            "zh-TW": "Android 與 iOS 的應用程式圖示沿用原版 Folia 標誌。",
+            "zh-CN": "Android 和 iOS 的应用图标沿用原版 Folia 标志。",
+            "ja": "Android と iOS のアプリアイコンには、オリジナルの Folia マークを使用しています。",
+            "ko": "Android와 iOS 앱 아이콘에는 원본 Folia 로고를 사용합니다."
+          }
+        },
+        {
           "id": "mixed-lyrics-timing",
           "kind": "fix",
           "scope": "lyrics",
