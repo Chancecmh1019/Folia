@@ -62,6 +62,23 @@ describe('KuGou transports', () => {
         vi.unstubAllGlobals();
     });
 
+    it.each([
+        ['backend search', (transport: KugouTransport) => transport.request('search', { keywords: 'song' })],
+        ['anonymous search', (transport: KugouTransport) => transport.anonymousSearch('song', 1, 20)],
+        ['legacy playback', (transport: KugouTransport) => transport.legacyPlayInfo('B18B946D9B510FC72AB848FA17D06AFB')],
+    ] as const)('classifies a stalled Web %s as unreachable without logging its URL', async (_label, request) => {
+        const deadline = new AbortController();
+        const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(deadline.signal);
+        const fetchMock = vi.fn(async () => { deadline.abort(); throw new Error('private URL must not escape'); });
+        vi.stubGlobal('fetch', fetchMock);
+        const failure = await request(web()).catch((error: unknown) => error);
+        expect(isKugouTimeout(failure)).toBe(true);
+        expect(describeKugouFailure('audio', failure)).toEqual({ case: 'unreachable' });
+        expect((failure as Error).message).not.toContain('private URL');
+        expect(timeout).toHaveBeenCalledWith(20_000);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
     it('sends desktop requests to the main entry without copying credentials into the page store', async () => {
         storage.set('online_provider:kugou:cookie', 'token=legacy;userid=7;dfid=legacy-device');
         storage.set('online_provider:kugou:token', 'legacy');

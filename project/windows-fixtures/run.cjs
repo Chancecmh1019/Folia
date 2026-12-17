@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync, spawn } = require('node:child_process');
+const { execFileSync, spawn, spawnSync } = require('node:child_process');
 const { setTimeout: delay } = require('node:timers/promises');
 const { getFixtureIdentities, buildFixture, fixtureVersion } = require('./build.cjs');
 
@@ -151,8 +151,15 @@ async function verifyCoexistence() {
     const [older, newer] = fixtures;
     assert(older.processProbe.child.exitCode === null && newer.processProbe.child.exitCode === null,
       'Both profile fixtures must stay active simultaneously');
-    assert.throws(() => runInstaller(newer.installed.uninstall, ['/S', '/currentuser']),
-      error => error.status === 2, 'A running Folia installation must not be removed');
+    // NSIS normally re-launches a temporary uninstaller and the parent exits before
+    // the checks are complete. _?= waits for the real result without a detached child.
+    const probe = spawnSync(newer.installed.uninstall,
+      ['/S', '/currentuser', '_?=' + path.dirname(newer.installed.program)], {
+        argv0: '"' + newer.installed.uninstall + '"',
+        windowsVerbatimArguments: true, windowsHide: true, stdio: 'pipe', timeout: 30_000,
+      });
+    assert.ifError(probe.error);
+    assert.equal(probe.status, 2, 'A running Folia installation must not be removed');
     assert(older.processProbe.child.exitCode === null && newer.processProbe.child.exitCode === null,
       'A blocked uninstall must leave both running editions intact');
     assert(fs.existsSync(newer.installed.program), 'A blocked uninstall must leave the executable intact');

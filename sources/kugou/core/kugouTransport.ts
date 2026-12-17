@@ -380,6 +380,21 @@ const readAnonymousSearch = (error: KugouErrorFactory, status: number, bodyText:
 };
 
 /** The web transport: KuGouMusicApi at the configured address, the session in the page store. */
+// Give ordinary Web requests a deadline without interfering with the separate QR
+// cancellation lifecycle. Never echo URLs (which may carry backend session data).
+export const KUGOU_WEB_REQUEST_LIMIT_MS = 20_000;
+const withKugouWebDeadline = async <T>(error: KugouErrorFactory, work: (signal: AbortSignal) => Promise<T>): Promise<T> => {
+    const signal = AbortSignal.timeout(KUGOU_WEB_REQUEST_LIMIT_MS);
+    try {
+        return await work(signal);
+    } catch (failure) {
+        if (signal.aborted) throw error('network', 'KuGou Web request timed out', {
+            cause: new Error('ETIMEDOUT: KuGou Web request deadline elapsed'),
+        });
+        throw failure;
+    }
+};
+
 export const createWebKugouTransport = (env: KugouTransportEnv, web: KugouWebEnv): KugouTransport => {
     const store = env.pageStore('kugou');
     const base = web.apiBase.trim().replace(/\/$/, '');
@@ -496,7 +511,7 @@ export const createWebKugouTransport = (env: KugouTransportEnv, web: KugouWebEnv
         query.set('timestamp', String(Date.now()));
 
         const send = async (signal?: AbortSignal) => {
-            const response = await fetch(`${base}${ENDPOINTS[targetOperation]}?${query}`, { credentials: 'include', ...(signal ? { signal } : {}) });
+            const response = await fetch(`${base}${ENDPOINTS[targetOperation]}?${query}`, { credentials: 'include', cache: 'no-store', ...(signal ? { signal } : {}) });
             if (!response.ok) throw await toKugouWebHttpError(response);
             try {
                 return await response.json() as unknown;
@@ -505,7 +520,8 @@ export const createWebKugouTransport = (env: KugouTransportEnv, web: KugouWebEnv
             }
         };
         // Every request made for a sign-in operation is limited, the device registration it may need too.
-        const responseBody: unknown = await (LOGIN_REQUESTS.has(targetOperation) ? withLoginRequestLimit(send) : send());
+        const responseBody: unknown = await (LOGIN_REQUESTS.has(targetOperation)
+            ? withLoginRequestLimit(send) : withKugouWebDeadline(env.error, send));
         // What a sign-out is answered with is the session that just left: it is not written back.
         if (targetOperation !== 'logout') persistWebSession(targetOperation, responseBody);
         return (responseBody as { body?: unknown } | null | undefined)?.body ?? responseBody;
@@ -525,25 +541,29 @@ export const createWebKugouTransport = (env: KugouTransportEnv, web: KugouWebEnv
         },
         async anonymousSearch(keyword, page, pagesize) {
             const request = buildKugouAnonymousSearch(keyword, page, pagesize, text => web.md5(text));
-            const response = await fetch(web.relayUrl(request.url), { method: 'GET', credentials: 'omit', headers: request.headers });
-            const text = await response.text();
-            // The relay's own refusal or failure says why (its body is the reason); it is not KuGou's answer.
-            const relay = response.headers.get(RELAY_OUTCOME_HEADER);
-            if (relay) throw env.error('network', `KuGou anonymous search failed: ${response.status} (relay ${relay}: ${text.slice(0, 200)})`);
-            return readAnonymousSearch(env.error, response.status, text);
+            return withKugouWebDeadline(env.error, async signal => {
+                const response = await fetch(web.relayUrl(request.url), { method: 'GET', credentials: 'omit', headers: request.headers, signal });
+                const text = await response.text();
+                // The relay's own refusal or failure says why (its body is the reason); it is not KuGou's answer.
+                const relay = response.headers.get(RELAY_OUTCOME_HEADER);
+                if (relay) throw env.error('network', `KuGou anonymous search failed: ${response.status} (relay ${relay}: ${text.slice(0, 200)})`);
+                return readAnonymousSearch(env.error, response.status, text);
+            });
         },
         async legacyPlayInfo(hash) {
             const request = buildKugouLegacyPlayInfo(hash);
-            const response = await fetch(web.relayUrl(request.url), { method: 'GET', credentials: 'omit', headers: request.headers });
-            if (!response.ok) {
-                const status = isLyricProxyOwnAnswer(response) ? undefined : response.status;
-                throw env.error('network', `${KUGOU_LEGACY_PLAY_INFO_FAILED}: ${response.status}`, status === undefined ? undefined : { httpStatus: status });
-            }
-            try {
-                return await response.json() as unknown;
-            } catch (cause) {
-                throw env.error('invalid-response', 'KuGou legacy playInfo returned an unreadable body', { cause });
-            }
+            return withKugouWebDeadline(env.error, async signal => {
+                const response = await fetch(web.relayUrl(request.url), { method: 'GET', credentials: 'omit', headers: request.headers, signal });
+                if (!response.ok) {
+                    const status = isLyricProxyOwnAnswer(response) ? undefined : response.status;
+                    throw env.error('network', `${KUGOU_LEGACY_PLAY_INFO_FAILED}: ${response.status}`, status === undefined ? undefined : { httpStatus: status });
+                }
+                try {
+                    return await response.json() as unknown;
+                } catch (cause) {
+                    throw env.error('invalid-response', 'KuGou legacy playInfo returned an unreadable body', { cause });
+                }
+            });
         },
         hasAuthenticatedSearchSession() {
             const cookie = getWebSessionCookie();

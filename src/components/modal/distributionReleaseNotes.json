@@ -1037,6 +1037,19 @@
       },
       "changes": [
         {
+          "id": "kugou-web-requests-time-out",
+          "kind": "fix",
+          "scope": "web",
+          "summary": "Report stalled KuGou requests instead of waiting indefinitely",
+          "detail": {
+            "en": "Search and playback lookups stop waiting when the Web provider does not respond. This does not enable KuGou playback on sites without an authorized backend.",
+            "zh-TW": "網頁版向酷狗搜尋或取得播放資料時，若音源未回應，會結束等待並顯示連線問題。未設定授權後端的網站不會因此取得酷狗播放功能。",
+            "zh-CN": "网页版向酷狗搜索或获取播放数据时，若音源未响应，会结束等待并显示连接问题。没有配置授权后端的网站不会因此获得酷狗播放功能。",
+            "ja": "KuGou が応答しないときは、Web 版の検索や再生情報の取得を打ち切り、接続エラーを表示します。認可済みのバックエンドは別途必要です。",
+            "ko": "KuGou가 응답하지 않으면 웹 검색과 재생 정보 요청을 종료하고 연결 문제를 표시합니다. 사용 권한이 있는 백엔드는 별도로 필요합니다."
+          }
+        },
+        {
           "id": "windows-preserve-other-processes",
           "kind": "fix",
           "scope": "windows",
