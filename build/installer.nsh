@@ -26,8 +26,9 @@ LangString foliaInstallerCloseLocal 1028 "請關閉此安裝資料夾中的 Foli
   ${orIf} ${FileExists} "$INSTDIR\Folia Player.exe"
     System::Call 'kernel32::SetEnvironmentVariableW(w "FOLIA_INSTALL_CHECK_DIR", w "$INSTDIR") i.r0'
     ${if} $0 == 1
-      ; Pass the directory as data, not as executable PowerShell source.
-      nsExec::Exec /TIMEOUT=15000 `"$PowerShellPath" -NoProfile -NonInteractive -Command "$$root=[IO.Path]::GetFullPath($$env:FOLIA_INSTALL_CHECK_DIR); $$targets=@((Join-Path $$root 'Folia.exe'),(Join-Path $$root 'Folia Player.exe')); foreach ($$p in (Get-Process -Name 'Folia','Folia Player' -ErrorAction SilentlyContinue)) { if (!$$p.Path -or $$targets -contains $$p.Path) { exit 2 } }; exit 0"`
+      ; Pass the directory as data, not as executable PowerShell source. CIM can
+      ; read a 64-bit process path from NSIS; Get-Process.Path can be empty.
+      nsExec::Exec /TIMEOUT=15000 `"$PowerShellPath" -NoProfile -NonInteractive -Command "$$root=[IO.Path]::GetFullPath($$env:FOLIA_INSTALL_CHECK_DIR); $$targets=@((Join-Path $$root 'Folia.exe'),(Join-Path $$root 'Folia Player.exe')); try { $$processes=Get-CimInstance -ClassName Win32_Process -ErrorAction Stop | Where-Object { $$_.Name -in @('Folia.exe','Folia Player.exe') }; foreach ($$p in $$processes) { if (!$$p.ExecutablePath) { exit 3 }; if ($$targets -contains $$p.ExecutablePath) { exit 2 } }; exit 0 } catch { exit 3 }"`
       Pop $R0
       System::Call 'kernel32::SetEnvironmentVariableW(w "FOLIA_INSTALL_CHECK_DIR", p 0)'
     ${else}

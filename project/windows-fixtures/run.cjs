@@ -151,20 +151,25 @@ async function verifyCoexistence() {
     const [older, newer] = fixtures;
     assert(older.processProbe.child.exitCode === null && newer.processProbe.child.exitCode === null,
       'Both profile fixtures must stay active simultaneously');
-    // NSIS normally re-launches a temporary uninstaller and the parent exits before
-    // the checks are complete. _?= waits for the real result without a detached child.
-    const probe = spawnSync(newer.installed.uninstall,
-      ['/S', '/currentuser', '_?=' + path.dirname(newer.installed.program)], {
-        argv0: '"' + newer.installed.uninstall + '"',
-        windowsVerbatimArguments: true, windowsHide: true, stdio: 'pipe', timeout: 30_000,
-      });
-    assert.ifError(probe.error);
-    assert.equal(probe.status, 2, 'A running Folia installation must not be removed');
+    // NSIS's ordinary launcher returns before its child finishes. A validated
+    // copy with _?= supplies an actual return code and can delete the installed copy.
+    const probePath = path.join(root, 'independent-uninstall-probe.exe');
+    fs.copyFileSync(newer.installed.uninstall, probePath, fs.constants.COPYFILE_EXCL);
+    const uninstallerStatus = () => {
+      const result = spawnSync(probePath,
+        ['/S', '/currentuser', '_?=' + path.dirname(newer.installed.program)], {
+          argv0: '"' + probePath + '"',
+          windowsVerbatimArguments: true, windowsHide: true, stdio: 'pipe', timeout: 45_000,
+        });
+      assert.ifError(result.error);
+      return result.status;
+    };
+    assert.equal(uninstallerStatus(), 2, 'A running Folia installation must not be removed');
     assert(older.processProbe.child.exitCode === null && newer.processProbe.child.exitCode === null,
       'A blocked uninstall must leave both running editions intact');
     assert(fs.existsSync(newer.installed.program), 'A blocked uninstall must leave the executable intact');
     await newer.processProbe.stop();
-    runInstaller(newer.installed.uninstall, ['/S', '/currentuser']);
+    assert.equal(uninstallerStatus(), 0, 'Uninstall must succeed after the target closes, even while the other edition is open');
     await until(() => !fs.existsSync(newer.installed.program)
       && !fs.existsSync(newer.installed.shortcut)
       && views.every(view => [false, true].every(uninstall => !readRegistry('HKCU', independent.appId, view, uninstall))),

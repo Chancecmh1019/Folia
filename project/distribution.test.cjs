@@ -118,8 +118,9 @@ test('Windows installer never terminates a process by a shared executable name',
   const check = /!macro customCheckAppRunning([\s\S]*?)!macroend/.exec(installer)?.[1];
   assert.ok(check);
   assert.doesNotMatch(check, /taskkill|Stop-Process|_CHECK_APP_RUNNING/i);
-  assert.match(check, /Get-Process/);
-  assert.match(check, /\$\$targets -contains \$\$p\.Path/);
+  assert.match(check, /Get-CimInstance -ClassName Win32_Process -ErrorAction Stop/);
+  assert.match(check, /\$\$targets -contains \$\$p\.ExecutablePath/);
+  assert.match(check, /if \(!\$\$p\.ExecutablePath\) \{ exit 3 \}/);
   assert.match(check, /SetErrorLevel 2/);
 });
 
