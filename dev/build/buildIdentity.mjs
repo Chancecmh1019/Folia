@@ -60,6 +60,27 @@ export function resolveSourceCommit(env, readGitCommit) {
   }
 }
 
+// Full immutable revision for build receipts and About. A short or absent value
+// cannot identify an exact build; never promote it into a full revision.
+export function resolveFullSourceCommit(env, readGitCommit) {
+  const full = raw => {
+    const value = String(raw ?? '').trim();
+    return /^[a-f0-9]{40}$/i.test(value) && !/^0+$/.test(value) ? value.toLowerCase() : null;
+  };
+  return full(env.VERCEL_GIT_COMMIT_SHA) ?? full(env.FOLIA_SOURCE_COMMIT) ?? (() => {
+    try { return full(readGitCommit()); } catch { return null; }
+  })();
+}
+
+export function resolveWebBuildReceipt(env, version, sourceCommit) {
+  return {
+    version, sourceCommit,
+    platform: 'web',
+    deployment: env.VERCEL === '1' && ['production', 'preview', 'development'].includes(env.VERCEL_ENV)
+      ? env.VERCEL_ENV : 'unspecified',
+  };
+}
+
 // UA 里的 commit 只接受十六进制短哈希；拿不到时 vite.config 的兜底值含空格逗号，不能直接放进 UA
 export function normalizeBuildCommit(commitHash) {
   const value = String(commitHash ?? '').trim();
