@@ -126,3 +126,55 @@ test('follows the exact release tag from signed metadata lookup through installe
   await assert.rejects(stagePublishedWindowsUpdate({ ...options, fetchAsset: async () => new Response(Buffer.alloc(4097)) }), /maximum size/);
   assert.deepEqual(await readdir(stagingRoot), []);
 });
+
+test('install session requires approval, current channel and a verified publisher', async t => {
+  const { mkdtemp, writeFile, rm } = require('node:fs/promises');
+  const { tmpdir } = require('node:os');
+  const { join } = require('node:path');
+  const { createWindowsUpdateSession } = require('../electron/releaseInstallSession.cjs');
+  const root = await mkdtemp(join(tmpdir(), 'folia-install-session-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const path = join(root, base.filename);
+  const asset = verifyInstallManifest(input());
+  let mode = 'release';
+  let answer = false;
+  let publisher = false;
+  let launched = 0;
+  let dialogs = 0;
+  const session = createWindowsUpdateSession({
+    getSelection: () => ({ candidate: { version: base.version }, mode, currentVersion: '0.0.1', enabled: true }),
+    stage: async () => ({ path, asset, dispose: async () => {} }),
+    confirmInstall: async version => { dialogs++; assert.equal(version, base.version); return answer; },
+    verifyPublisher: async () => publisher,
+    launchInstaller: async file => { assert.equal(file, path); launched++; },
+  });
+  await writeFile(path, installer);
+  assert.deepEqual(await session.prepare(), { version: base.version });
+  assert.equal(await session.install(), false);
+  answer = true;
+  assert.equal(await session.install(), false);
+  publisher = true;
+  mode = 'prerelease';
+  assert.equal(await session.install(), false);
+  assert.equal(dialogs, 2);
+  await session.prepare();
+  await writeFile(path, Buffer.alloc(installer.length));
+  await assert.rejects(session.install(), /checksum/);
+  assert.equal(launched, 0);
+  await writeFile(path, installer);
+  assert.equal(await session.install(), true);
+  assert.equal(await session.install(), false);
+  assert.equal(launched, 1);
+});
+
+test('concurrent prepare calls discard stale work and start only one download', async () => {
+  const { createWindowsUpdateSession } = require('../electron/releaseInstallSession.cjs');
+  let downloads = 0;
+  const session = createWindowsUpdateSession({
+    getSelection: () => ({ candidate: { version: base.version }, mode: 'release', currentVersion: '0.0.1', enabled: true }),
+    stage: async () => { downloads++; return { asset: { version: base.version }, dispose: async () => {} }; },
+  });
+  assert.deepEqual(await Promise.all([session.prepare(), session.prepare()]), [null, { version: base.version }]);
+  assert.equal(downloads, 1);
+  await session.reset();
+});
