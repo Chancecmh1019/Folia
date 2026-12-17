@@ -73,11 +73,19 @@ export function createServiceGateway({
         return res.end('Unsupported body type');
       }
     }
+    const disconnect = new AbortController();
+    const onClose = () => { if (!res.writableFinished) disconnect.abort(); };
+    res.once('close', onClose);
     try {
+      if (res.destroyed) return;
       const response = await fetchInternal(plan.target, {
         method: req.method, headers: plan.headers, body, duplex: 'half',
-        redirect: 'manual', signal: AbortSignal.timeout(25_000),
+        redirect: 'manual', signal: AbortSignal.any([disconnect.signal, AbortSignal.timeout(25_000)]),
       });
+      if (disconnect.signal.aborted || res.destroyed) {
+        await response.body?.cancel();
+        return;
+      }
       // The API does not require pass-through redirects. Never expose internal addresses.
       if (response.status >= 300 && response.status < 400 && response.status !== 304) {
         await response.body?.cancel();
@@ -92,8 +100,11 @@ export function createServiceGateway({
       if (response.body) await pipeline(Readable.fromWeb(response.body), res);
       else res.end();
     } catch {
+      if (disconnect.signal.aborted || res.destroyed) return;
       if (res.headersSent) res.destroy();
       else unavailable(502);
+    } finally {
+      res.off('close', onClose);
     }
   };
 }

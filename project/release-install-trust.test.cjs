@@ -67,3 +67,36 @@ test('release producer and installer verifier agree byte-for-byte and reject an 
   await assert.rejects(createSignedWindowsUpdate({ ...releaseInput, trustedKey: unrelated }), /does not match/);
   await assert.rejects(createSignedWindowsUpdate({ ...releaseInput, filename: 'old.exe' }), /versioned Windows/);
 });
+
+test('updater stages only verified bytes and removes truncated or redirected downloads', async t => {
+  const { mkdtemp, readFile, readdir, rm } = require('node:fs/promises');
+  const { tmpdir } = require('node:os');
+  const { join } = require('node:path');
+  const { stageVerifiedWindowsUpdate } = require('../electron/releaseInstallStaging.cjs');
+  const stagingRoot = await mkdtemp(join(tmpdir(), 'folia-update-test-'));
+  t.after(() => rm(stagingRoot, { recursive: true, force: true }));
+  const trust = input();
+  const cdn = 'https://release-assets.githubusercontent.com/fixture';
+  const observed = [];
+  const result = await stageVerifiedWindowsUpdate({ trust, stagingRoot, fetchAsset: async (url, init) => {
+    observed.push(url);
+    assert.equal(init.redirect, 'manual');
+    assert.equal(init.credentials, 'omit');
+    return observed.length === 1 ? Response.redirect(cdn) : new Response(installer);
+  } });
+  assert.equal(observed[1], cdn);
+  assert.deepEqual(await readFile(result.path), installer);
+  await result.dispose();
+  for (const response of [
+    () => new Response(installer.subarray(1)),
+    () => new Response(Buffer.alloc(installer.length)),
+    () => new Response(Buffer.concat([installer, Buffer.from('!')])),
+    () => Response.redirect('https://example.invalid/Folia.exe'),
+  ]) {
+    await assert.rejects(stageVerifiedWindowsUpdate({ trust, stagingRoot, fetchAsset: async () => response() }));
+    assert.deepEqual(await readdir(stagingRoot), []);
+  }
+  await assert.rejects(stageVerifiedWindowsUpdate({
+    trust: { ...trust, signature: Buffer.alloc(64) }, stagingRoot, fetchAsset: async () => assert.fail('unsigned download'),
+  }), /signature/);
+});

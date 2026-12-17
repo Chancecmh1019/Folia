@@ -237,3 +237,22 @@ test('a browser disconnect propagates through the Express adapter to KuGou', { t
   req.destroy();
   await cancelled;
 });
+
+test('disconnecting a browser request cancels its QQ request at the private API boundary', { timeout: 3000 }, async t => {
+  const { createServiceGateway } = await import('../api/folia-service-gateway.js');
+  let start;
+  let end;
+  const started = new Promise(resolve => { start = resolve; });
+  const ended = new Promise(resolve => { end = resolve; });
+  const privateUrl = await withServer(t, (_req, res) => {
+    res.once('close', end);
+    start();
+  });
+  const publicUrl = await withServer(t, createServiceGateway({ readBinding: () => privateUrl }));
+  const req = require('node:http').get(publicUrl + '/api/qq/login/channels');
+  req.on('error', () => {});
+  t.after(() => req.destroy());
+  await started;
+  req.destroy();
+  await ended;
+});
