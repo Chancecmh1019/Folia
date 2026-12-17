@@ -6,11 +6,10 @@ This policy governs the independently maintained [Chancecmh1019/Folia](https://g
 
 ## Coordinated release requirements
 
-Stable and Dev releases require **Web, Windows, macOS, Linux, Android, and iOS** at the same immutable source SHA and public version. For stable iOS, verify normal installation of the exact signed build from the Taiwan App Store. For Dev iOS, verify normal installation of the exact signed build through a shared external TestFlight link. An unsigned archive, simulator build, private invitation, debug APK, or PWA does not satisfy public delivery.
+Stable and Dev releases deliver **Web, Windows, macOS, and Linux** together from the same immutable commit and version. The Web app remains usable in mobile browsers.
 
 Use `vX.Y.Z-dev.N` (positive sequential N) for the public Dev channel. Keep the installed-version notes cumulative and deduplicated within the series, and state explicitly if there are no new functional changes. Do not ship a subset.
 
-Native iOS remains in development and qualification. This policy does not announce an available iOS package.
 
 ## Artifact naming
 
@@ -22,7 +21,6 @@ Names must describe the exact version, platform, architecture, format and channe
 | `Folia-0.8.5-macos-arm64.dmg` | macOS Apple silicon disk image |
 | `Folia-0.8.5-macos-x64.zip` | macOS Intel archive |
 | `Folia-0.8.5-linux-x64.deb` | Linux Debian package |
-| `Folia-0.8.5-android-arm64.apk` | Android device package |
 | `Folia-0.8.5-web.tar.gz` | Self-hosted Web artifact |
 
 Examples are naming conventions, **not** claims that these versions or packages exist. For preview builds, include the exact prerelease version. Native packages with OS-specific conventions (for example Debian package identifiers) may keep required lowercase internal metadata while using professional outward-facing download names. Update metadata such as `latest.yml`, `latest-mac.yml` or architecture-specific blockmaps must retain the filenames and asset references expected by the updater.

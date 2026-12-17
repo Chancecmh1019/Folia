@@ -4,13 +4,12 @@
 
 本政策適用於由 Chancecmh1019 獨立維護的 [Folia 發行版](https://github.com/Chancecmh1019/Folia)，不代表原作者專案的發布承諾。本文件定義驗收條件，不表示尚未建置的平台已經完成。
 
-## 六平台同步發布
+## 四平台同步發布
 
-正式版與 Dev 版都須使用同一個固定原始碼 SHA 與對外版本，同步提供 **Web、Windows、macOS、Linux、Android、iOS**。iOS 正式版須驗證能從臺灣 App Store 正常安裝確切的已簽署建置；Dev 版須驗證能透過對外分享的 TestFlight 連結正常安裝確切的已簽署建置。未簽署封存檔、模擬器建置、私人邀請、除錯 APK 與 PWA 都不能取代公開交付驗收。
+正式版與 Dev 版都須從同一個固定提交，以相同對外版本同步提供 **Web、Windows、macOS、Linux**。手機和平板仍可使用瀏覽器開啟 Web 版。
 
 公開測試僅使用 `vX.Y.Z-dev.N`，N 為依序遞增的正整數。程式內顯示實際安裝版本，累積並去除同系列重複更新；若沒有新的功能變更，須明確說明。不可只發布部分平台。
 
-原生 iOS 仍在開發與驗證。本政策不表示任何 iOS 安裝檔已公開。
 
 ## 發布檔案命名
 
@@ -22,7 +21,6 @@
 | `Folia-0.8.5-macos-arm64.dmg` | Apple silicon 磁碟映像 |
 | `Folia-0.8.5-macos-x64.zip` | Intel Mac 壓縮套件 |
 | `Folia-0.8.5-linux-x64.deb` | Linux Debian 安裝套件 |
-| `Folia-0.8.5-android-arm64.apk` | Android 安裝檔 |
 | `Folia-0.8.5-web.tar.gz` | 自行部署的 Web 前端 |
 
 上述僅為命名範例，**不代表該版本或安裝檔已存在**。對外檔名可整理為專業名稱，但不得擅改維持獨立安裝所需的 App ID、設定檔路徑、Windows 安裝識別碼、Linux 執行檔識別碼與更新來源。Debian 等平台內部封裝識別仍須遵守作業系統規則。更新用的 `latest.yml`、Blockmap 等中繼資料必須保留更新程式要求的檔名與正確引用。

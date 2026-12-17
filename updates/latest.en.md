@@ -4,7 +4,7 @@ The web client includes an original responsive getting-started guide in Traditio
 
 The current checkout no longer carries dormant upstream workflow copies or the unused review-agent style guide; both remain recoverable from upstream Git history. Read-only CI builds and exercises the web client. The web preview release command requires an authenticated GitHub connection, a matching main commit and a green push run, then generates an archive and checksum.
 
-Desktop packaging is stopped while installer and profile identifiers overlap with upstream. Android native installers are not part of this web milestone.
+Desktop packaging is stopped while installer and profile identifiers overlap with upstream.
 
 The earlier Web preview downloads have been retired. Use [Folia One](https://foliamusic-one.vercel.app/) in your browser and check [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) for downloadable builds.
 

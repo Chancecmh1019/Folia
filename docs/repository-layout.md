@@ -10,7 +10,6 @@
 | 網站公開指南與靜態資源 | [公開資源](../public/) |
 | Web API 與部署 | [API 處理器](../api/)、[API TypeScript 原始碼](../api-ts/)、[Vercel 服務](../deploy/vercel/)、[自架環境](../deploy/docker/) |
 | Windows、macOS、Linux | [Electron 主程序與橋接層](../electron/)、[平台封裝](../packaging/)、[建置工具](../build/) |
-| Android | [原生應用程式與驗收](../native/android/)；不使用 Web 介面 |
 | 音源、擴充與共用程式庫 | [音源](../sources/)、[擴充模組](../mods/)、[程式庫](../packages/)、[共享程式](../shared/) |
 | 開發、驗證與發布 | [開發工具](../dev/)、[測試](../test/)、[CI](../.github/workflows/)、[需求與發布驗證](../project/)、[雙語開發更新](../updates/) |
 

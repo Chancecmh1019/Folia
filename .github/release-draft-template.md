@@ -1,6 +1,6 @@
 # Folia 發布草稿
 
-正式版與 Dev 版都須讓 Web、Windows、macOS、Linux、Android、iOS 通過驗收，以同一對外版本與原始碼 SHA 一起發布。Dev 使用 `vX.Y.Z-dev.N`，累積同系列更新並去除重複；只調整版本號時須明列沒有新功能變更。iOS 正式版附已驗證的臺灣 App Store 連結，Dev 版附已驗證的外部 TestFlight 連結，不附 IPA。
+正式版與 Dev 版都須讓 Web、Windows、macOS、Linux 通過驗收，以同一對外版本與原始碼 SHA 一起發布。Dev 使用 `vX.Y.Z-dev.N`，累積同系列更新並去除重複；只調整版本號時須明列沒有新功能變更。
 
 ## 版本與來源
 
