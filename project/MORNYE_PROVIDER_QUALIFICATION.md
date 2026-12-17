@@ -1,0 +1,51 @@
+# Mornye provider qualification
+
+Registry snapshot: [f296e68](https://github.com/mornyeapp/Mornye-Extension/blob/f296e68a18428a94a97df5c65b43efe604abe92f/registry.json), reviewed 2026-12-18 (Asia/Taipei). All 14 packages matched the SHA-256 listed in the registry and the packaged manifests matched their source manifests at that revision. This checks integrity against publisher-declared hashes, not execution, authorization, security, or provider availability. No Mornye extension code was executed or reused in Folia.
+
+| Registry source | Version | Declared capabilities | Qualification boundary |
+| --- | --- | --- | --- |
+| Spotify Web | 1.10.6 | Metadata | No Mornye live result; use Spotify's supported interfaces separately. |
+| Amazon Music | 2.3.21 | Metadata, download | Configurable endpoint; no playback or download qualified. |
+| Apple Music | 1.5.8 | Metadata, lyrics, download | Separate Apple iTunes Search API returned two public catalog records without credentials; that did not test this extension, its lyrics, or MusicKit playback. |
+| SoundCloud | 1.0.16 | Metadata, download | No live extension test; a Folia integration requires authorized SoundCloud API access. |
+| YouTube Music (Spotiflac) | 2.4.9 | Metadata, download | No live extension test; not equivalent to a Folia YouTube Music integration. |
+| Deezer | 1.3.12 | Metadata, download | Configurable endpoint; no playback or download qualified. |
+| Qobuz Web | 1.2.29 | Metadata, download | Configurable endpoint; no playback or download qualified. |
+| TIDAL Web | 1.2.19 | Metadata, download | Configurable endpoint; no playback or download qualified. |
+| Bugs Music | 2.0.7 | Metadata | No live extension test; no playback capability declared. |
+| Melon Music | 2.0.7 | Metadata | No live extension test; no playback capability declared. |
+| Genie Music | 2.0.7 | Metadata | No live extension test; no playback capability declared. |
+| JioSaavn | 1.0.10 | Metadata, download | No live extension test; keep artist-authorized playback separate from download. |
+| Beatport | 1.0.2 | Metadata, download | No live extension test; commerce previews and owned files are separate. |
+| Jellyfin | 1.1.1 | Metadata, lyrics, download | Needs a personal server; no authorized instance has been tested. |
+
+## Session declarations and verification
+
+Six manifests declare both a signed session and a session grant: Amazon Music, Apple Music, Beatport, Deezer, Qobuz Web and TIDAL Web. That is an extension/service protocol, not a Mornye user account. These declarations do not establish which browsing or playback action triggers a challenge. The other eight do not declare a signed session in this snapshot, which is not proof they can play everything without authentication.
+
+## Personal library and human verification
+
+[Mornye-Python OpenSubsonic](https://github.com/mornyeapp/Mornye-Python/blob/0c312873c1dc470dda980d35994b861f2a57a0b5/docs/guide/subsonic.md) is an optional self-hosted library interface, not an account requirement for using Mornye itself. Folia exercises the documented JSON envelope and refuses on-demand synthetic track IDs that could trigger a server-side download. This is verified with fixtures; no live Mornye library has been qualified.
+
+Mornye's [Turnstile test](https://github.com/mornyeapp/Mornye-Python/blob/0c312873c1dc470dda980d35994b861f2a57a0b5/tests/test_solver_turnstile_locate.py) confirms code for handling a challenge exists. It does not show that every extension uses a challenge or that any specific challenge was reached or passed. Folia does not copy the solver. If a permitted provider requires manual verification, record the appearance and successful completion of its official step separately from actual search or playback.
+
+## Live public entry checks · 2026-12-18 (Taipei)
+
+Each registry provider was checked separately against its first-party public entry, without account credentials, with one bounded HTTPS request chain per source. These checks did not execute a Mornye extension or validate its runtime path.
+
+| Source | Live response | What it verifies |
+| --- | --- | --- |
+| Spotify Web | Official oEmbed returned a title (200) | Public embed metadata for a known track, not Spotify search or playback |
+| Amazon Music | Public entry (200) | Website reachable only |
+| Apple Music | iTunes Search returned two tracks for the Taiwan storefront (200) | Public catalog lookup only |
+| SoundCloud | Public entry (200) | Website reachable only |
+| YouTube Music | Unsupported-browser response to the command-line client (200) | Host reachable, not a usable guest player |
+| Deezer | Redirected to the availability notice (200) | No catalog access from this runner |
+| Qobuz | Access denied (403) | No access from this runner; cause not established |
+| TIDAL | Access denied (403) | No access from this runner; cause not established |
+| Bugs | Public entry (200) | Website reachable only |
+| Melon | Public entry (200) | Website reachable only |
+| Genie | Public entry (200) | Website reachable only |
+| JioSaavn | Site unavailable (403) | No access from this runner |
+| Beatport | Cloudflare challenge response (403 with `cf-mitigated: challenge`) | **First-party verification entrance reached**, not solved; not evidence of the Mornye extension's own verification flow |
+| Jellyfin | Official client documentation (200) | Self-hosted service; no library instance tested |
