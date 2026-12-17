@@ -21,6 +21,20 @@ describe('isPureMusicLyricText', () => {
         expect(isPureMusicLyricText(`[00:00.000] ${notice}\n`)).toBe(true);
     });
 
+    it.each(['此歌曲为没有填词的纯音乐', '此歌曲為沒有填詞的純音樂'])(
+        'recognises the complete instrumental notice without a closing greeting: %s',
+        notice => {
+            expect(isPureMusicLyricText(`[00:00.00]${notice}`)).toBe(true);
+            expect(isPureMusicLyricLines([{ fullText: notice }])).toBe(true);
+            expect(isPureMusicLyricText(`[00:00.00]${notice}\n[00:10.00]A real lyric line`)).toBe(false);
+        },
+    );
+
+    it('does not accept a bare title or a paragraph containing an instrumental notice', () => {
+        expect(isPureMusicLyricText('[00:00.00]純音樂')).toBe(false);
+        expect(isPureMusicLyricText('[00:00.00]我知道此歌曲為沒有填詞的純音樂')).toBe(false);
+    });
+
     it('recognises the notice when KRC splits it per character', () => {
         const krc = '[id:$00000000]\n[ti:某曲]\n[0,5000]<0,500,0>纯<500,500,0>音<1000,500,0>乐<1500,500,0>，<2000,500,0>请<2500,500,0>欣<3000,500,0>赏';
         expect(isPureMusicLyricText(krc)).toBe(true);

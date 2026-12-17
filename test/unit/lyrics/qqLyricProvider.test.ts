@@ -79,6 +79,17 @@ describe('QQ lyric provider', () => {
         expect(fetchMock).toHaveBeenCalledTimes(4);
     });
 
+    it('returns an instrumental flag without a lyric track for the QQ notice', async () => {
+        const response = new Response(JSON.stringify({
+            code: 0,
+            request: { code: 0, data: { lyric: 'orig', trans: 'trans' } },
+        }));
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
+        vi.mocked(qrcDecrypt).mockResolvedValueOnce('[00:00.00]此歌曲为没有填词的纯音乐');
+        await expect(fetchQQLyrics(song)).resolves.toEqual({ isPureMusic: true });
+        expect(qrcDecrypt).toHaveBeenCalledTimes(1);
+    });
+
     it('keeps QQ lyric searches anonymous', async () => {
         const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
             code: 0,

@@ -1,6 +1,6 @@
 import type { FoliumSourceLyricsResult, FoliumSourceSong } from '@folia/folium';
 import { qrcDecrypt } from '@folia/folium-source-kit';
-import { qqError } from './qqEnv';
+import { qqEnv, qqError } from './qqEnv';
 import { normalizeQqSong, qqSongIdNumberOf, qqSongMidOf } from './qqNormalize';
 import { QQ_MUSICU_CALLS, type QqMusicuCall } from './qqMusicuCalls';
 import { sendQqMusicuPayload } from './qqTransport';
@@ -163,6 +163,9 @@ export async function fetchQQLyrics(song: FoliumSourceSong): Promise<FoliumSourc
     }
 
     const decryptedLyric = await qrcDecrypt(encryptedLyricHex);
+    // A provider notice is not a lyric track. Return only the semantic flag so
+    // the host cannot store or export the notice as timed content.
+    if (qqEnv().isPureMusicText(decryptedLyric)) return { isPureMusic: true };
     const decryptedTrans = encryptedTransHex ? await qrcDecrypt(encryptedTransHex) : '';
     const decryptedRomanization = encryptedRomanizationHex ? await qrcDecrypt(encryptedRomanizationHex) : '';
 
