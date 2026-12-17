@@ -107,7 +107,7 @@ Scope authority: Folia Master Development Directive, Autonomous Iteration Direct
 
 ## Active verification order
 
-1. I05 completed for the Web only: [v0.0.1-web.preview.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.2).
+1. Historical Web-only packaging evidence for I05: archived preview build v0.0.1-web.preview.2 (retired download; not the coordinated release).
 2. Protect existing desktop data with H07 coexistence tests before I02 packaging.
 3. Prioritize C01/C02/D06 reliability with synthetic regression coverage before new playback features.
 4. Capture B02–B07 measurements before performance changes; advance H04/H05 as independent native work.
