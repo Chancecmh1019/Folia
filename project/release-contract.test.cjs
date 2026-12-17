@@ -267,3 +267,10 @@ test('only the first-party Dev 1 mobile workflows package the exact PR head', ()
     assert.doesNotMatch(workflow, /pull_request_target|\bsecrets\./);
   }
 });
+
+test('Android release-test provenance uses the verified checkout rather than the PR merge SHA', () => {
+  const stage = load('native/android/ci/stage-release-test.sh');
+  assert.match(stage, /git rev-parse HEAD.*EXPECTED_SOURCE/);
+  assert.match(stage, /"\$EXPECTED_SOURCE" > "\$out\/SOURCE_COMMIT"/);
+  assert.doesNotMatch(stage, /\$GITHUB_SHA/);
+});

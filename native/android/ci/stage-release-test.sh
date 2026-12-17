@@ -6,13 +6,22 @@ test "${RUNNER_ENVIRONMENT:-}" = github-hosted
 test "${GITHUB_REPOSITORY:-}" = Chancecmh1019/Folia
 : "${RUNNER_TEMP:?}"
 : "${ANDROID_HOME:?}"
-test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+# The workflow authorizes an exact checkout; for the controlled Dev PR this
+# intentionally differs from GitHub's synthetic PR merge SHA.
+: "${EXPECTED_SOURCE:?Workflow must set the immutable source}"
+if [[ ! "$EXPECTED_SOURCE" =~ ^[0-9a-f]{40}$ || "$(git rev-parse HEAD)" != "$EXPECTED_SOURCE" ]]; then
+    echo 'Android release-test checkout does not match the expected source' >&2
+    exit 1
+fi
 
 tools="$ANDROID_HOME/build-tools/35.0.0"
 apk=native/android/app/build/outputs/apk/release/app-release-unsigned.apk
 aab=native/android/app/build/outputs/bundle/release/app-release.aab
 version="$(jq -er '.version' package.json)"
-test -s "$apk" && test -s "$aab"
+if [[ ! -s "$apk" || ! -s "$aab" ]]; then
+    echo 'Unsigned APK and AAB from this checkout are required' >&2
+    exit 1
+fi
 
 report="$("$tools/aapt" dump badging "$apk")"
 grep -F "package: name='app.folia.player'" <<< "$report"
@@ -54,7 +63,7 @@ mkdir "$test_dir" "$out"
 unset FOLIA_TEMPORARY_TEST_PASSWORD
 cp "$aab" "$out/Folia-Android-unsigned.aab"
 cp "$apk" "$out/Folia-Android-unsigned.apk"
-printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_COMMIT"
+printf '%s\n' "$EXPECTED_SOURCE" > "$out/SOURCE_COMMIT"
 printf '%s\n' "$version" > "$out/DISTRIBUTION_VERSION"
 printf 'Unsigned APK/AAB; not installable or a public release. The APK is a signing input only. Only a disposable signed copy was installed in the CI emulator.\n' > "$out/SCOPE"
 (cd "$out"; sha256sum Folia-Android-unsigned.apk Folia-Android-unsigned.aab SOURCE_COMMIT DISTRIBUTION_VERSION > SHA256SUMS.txt)
