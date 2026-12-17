@@ -222,3 +222,41 @@ describe('navidromeService P0 endpoints', () => {
         expect(profile.capabilities.supportsFormPost).toBe(false);
     });
 });
+
+describe('Mornye-compatible personal OpenSubsonic library', () => {
+    const server = { ...config, serverUrl: 'https://mornye.example/nas', username: 'listener' };
+    const owned = { id: 'library-track-1', title: 'Personal recording', duration: 27 };
+    const remote = { id: 'sp-0123456789ABCDEFGHIJKL', title: 'Requires download' };
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('reads the standard JSON envelope and keeps an existing track on the configured library server', async () => {
+        const fetchMock = vi.fn(async (input: string) => {
+            const url = new URL(input);
+            expect(url.origin).toBe('https://mornye.example');
+            expect(url.searchParams.get('u')).toBe('listener');
+            expect(url.searchParams.get('t')).toMatch(/^[a-f0-9]{32}$/);
+            expect(url.searchParams.get('s')).toMatch(/^[a-f0-9]{16}$/);
+            expect(url.searchParams.get('f')).toBe('json');
+            expect(url.searchParams.has('p')).toBe(false);
+            if (url.pathname.endsWith('/ping')) return okResponse(subsonicOk({ type: 'mornye' }));
+            expect(url.pathname).toBe('/nas/rest/search3');
+            return okResponse(subsonicOk({ type: 'mornye', searchResult3: { song: [owned, remote] } }));
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        await expect(navidromeApi.ping(server)).resolves.toBe(true);
+        await expect(navidromeApi.search(server, 'recording')).resolves.toEqual({ song: [owned] });
+        const stream = new URL(navidromeApi.getStreamUrl(server, owned.id, 'raw'));
+        expect(stream.pathname).toBe('/nas/rest/stream');
+        expect(stream.searchParams.get('id')).toBe(owned.id);
+        expect(stream.searchParams.get('format')).toBe('raw');
+    });
+
+    it('cannot convert a restored on-demand item to a stream URL or fetch its details', async () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+        expect(() => navidromeApi.getStreamUrl(server, remote.id)).toThrow(/not in the personal music library/);
+        await expect(navidromeApi.getSong(server, remote.id)).resolves.toBeNull();
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(new URL(navidromeApi.getStreamUrl(server, 'sp-local')).searchParams.get('id')).toBe('sp-local');
+    });
+});
