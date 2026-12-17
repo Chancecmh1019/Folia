@@ -41,7 +41,7 @@ async function main() {
   for (const name of ['dist/index.html', 'electron/preload.cjs', 'electron/main.cjs']) {
     assert(statFile(archive, name).size > 0, `missing packaged entry: ${name}`);
   }
-  const profile = path.join(fs.realpathSync(process.env.HOME), 'Library', 'Application Support', 'chancecmh1019-folia');
+  const profile = path.join(fs.realpathSync(process.env.HOME), 'Library', 'Application Support', 'folia-player');
   assert(!fs.existsSync(profile), 'Refusing to use an existing Folia profile');
   const instance = await _electron.launch({
     cwd: temp,

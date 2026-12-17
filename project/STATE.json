@@ -30,7 +30,7 @@
   "priorRecordedRelease": {
     "tag": "v0.0.1-web.preview.4",
     "target": "69a4145a0f8c5c05932b7ffc67950a5ea53692c5",
-    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.4",
+    "url": "https://github.com/Chancecmh1019/Folia/commit/69a4145a0f8c5c05932b7ffc67950a5ea53692c5",
     "kind": "web-only prerelease",
     "publishedAt": "2026-12-15T16:07:46Z",
     "artifactSha256": "e6973b1b0f1cefdd4e94b0a3811b120d813c64442d58fc2def182c39aa645915"

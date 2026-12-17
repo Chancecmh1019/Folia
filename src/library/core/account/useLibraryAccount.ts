@@ -16,7 +16,6 @@ import {
     type LibraryLoginReportRoute,
 } from './accountRules';
 import { translateHomeMessage } from '../home/homeSources';
-import { getBuildKind } from '../../../utils/buildProvenance';
 import {
     LOGIN_SELF_CHECK_COPY,
     resolveLoginSelfCheckItemLabel,
@@ -130,9 +129,8 @@ export const translateProviderSwitch = (
     };
 };
 
-// 构建与运行环境在页面生命周期内不变：构建类别由构建期注入，网页版即没有 Electron 桥。
+// The page runs on the Web when there is no Electron bridge.
 const LOGIN_REPORT_ENVIRONMENT: LibraryLoginReportEnvironment = {
-    build: getBuildKind(),
     web: typeof window !== 'undefined' && !window.electron,
 };
 

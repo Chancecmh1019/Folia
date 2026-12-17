@@ -38,8 +38,9 @@ This distribution focuses on playback reliability, accurate lyric matching, perf
 | macOS | Desktop sources exist; no official installer from this distribution has been published |
 | Linux | Desktop sources exist; no official package from this distribution has been published |
 | Android | Native application development and verification remain outstanding |
+| iOS | Native development has resumed, starting with local playback; no public installer is available |
 
-Future stable and prerelease versions must deliver **Web, Windows, macOS, Linux, and Android** together, with the same version and source revision. See the [release policy](docs/release-policy.en.md).
+Future stable and prerelease versions must deliver **Web, Windows, macOS, Linux, Android, and iOS** together, with the same version and source revision. See the [release policy](docs/release-policy.en.md).
 
 ## Capabilities
 

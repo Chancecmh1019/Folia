@@ -16,20 +16,26 @@ const textOf = node => {
 // What an answer says about who asked: '1' for a signed-in account, '0' for nobody. YouTube
 // answers a request whose sign-in it does not take with status 200 and a guest's page, so this
 // mark is what tells the two apart (2026-10-08: '1' on 14 signed-in reads, '0' on a guest's).
+const list = value => Array.isArray(value) ? value : [];
+
 function signedInMarkOf(data) {
-  const feedback = (data?.responseContext?.serviceTrackingParams ?? []).find(service => service?.service === 'GFEEDBACK');
-  const mark = (feedback?.params ?? []).find(param => param?.key === 'logged_in')?.value;
-  return typeof mark === 'string' ? mark : undefined;
+  const marks = list(data?.responseContext?.serviceTrackingParams)
+    .filter(service => service?.service === 'GFEEDBACK')
+    .flatMap(service => list(service?.params))
+    .filter(param => param?.key === 'logged_in')
+    .map(param => param.value);
+  return marks.length && (marks[0] === '1' || marks[0] === '0')
+    && marks.every(mark => mark === marks[0]) ? marks[0] : undefined;
 }
 
 // The account an /account/accounts_list answer names, in the shape a sign-in stores it; null
 // when it names none. The answer also holds the account's e-mail address, which is not read.
 function accountFromList(data) {
   const accounts = [];
-  for (const action of data?.actions ?? []) {
-    for (const section of action?.getMultiPageMenuAction?.menu?.multiPageMenuRenderer?.sections ?? []) {
-      for (const group of section?.accountSectionListRenderer?.contents ?? []) {
-        for (const entry of group?.accountItemSectionRenderer?.contents ?? []) {
+  for (const action of list(data?.actions)) {
+    for (const section of list(action?.getMultiPageMenuAction?.menu?.multiPageMenuRenderer?.sections)) {
+      for (const group of list(section?.accountSectionListRenderer?.contents)) {
+        for (const entry of list(group?.accountItemSectionRenderer?.contents)) {
           if (entry?.accountItem) accounts.push(entry.accountItem);
         }
       }
@@ -38,9 +44,9 @@ function accountFromList(data) {
   const account = accounts.find(item => item.isSelected) ?? accounts[0];
   const nickname = textOf(account?.accountName);
   if (!nickname) return null;
-  const tokens = account.serviceEndpoint?.selectActiveIdentityEndpoint?.supportedTokens ?? [];
+  const tokens = list(account.serviceEndpoint?.selectActiveIdentityEndpoint?.supportedTokens);
   const gaiaId = tokens.map(token => token?.accountStateToken?.obfuscatedGaiaId).find(value => typeof value === 'string' && value);
-  const avatarUrl = account.accountPhoto?.thumbnails?.at(-1)?.url;
+  const avatarUrl = list(account.accountPhoto?.thumbnails).at(-1)?.url;
   return {
     id: publicAccountId(gaiaId ?? (textOf(account.channelHandle) || nickname)),
     nickname,

@@ -9,7 +9,7 @@ import { buildGlyphLine, type GlyphLine } from './glyphLine';
 import { resolveGlyphKeywordColors, type KeywordTints } from './keywordColors';
 import { flowLine, type LineFlow, type TextMeasurer } from './lineWrap';
 import { buildGlyphTimings, type GlyphTiming } from './reveal';
-import { MAX_WORD_SCALE, segmentWords, wordJags, wordScales } from './wordStyle';
+import { MAX_WORD_SCALE, mapGlyphsToWords, segmentWords, wordJags, wordScales } from './wordStyle';
 
 // src/components/visualizer/lumiere/text/windowLines.ts
 // 歌词窗口里的一行：构建时要画字形纹理、用 pretext 量词宽排出四种版式（最贵的一步）、建精灵。
@@ -201,7 +201,7 @@ export const buildLineView = (context: LineBuildContext, lineIndex: number, meta
     const wordSeed = `${context.seed}:${lineIndex}:${line.fullText}`;
     const scales = wordScales(words, wordSeed);
     const jags = wordJags(words, scales, wordSeed);
-    const wordOf = layout.glyphs.map((_, index) => Math.max(0, words.findIndex(word => index >= word.start && index < word.end)));
+    const wordOf = mapGlyphsToWords(layout.glyphs.length, words);
     const glyphScale = (index: number) => scales[wordOf[index]!] ?? 1;
     const glyphJag = (index: number) => (jags[wordOf[index]!] ?? 0) * heroPx;
 

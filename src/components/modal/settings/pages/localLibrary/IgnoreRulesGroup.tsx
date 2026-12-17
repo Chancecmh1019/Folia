@@ -23,7 +23,7 @@ import { IGNORE, O } from './options';
 // for another file, a new one or closing without asking first. A save that would take songs out of the library (and
 // out of playlists) says how many and asks first; one that takes none out goes straight through.
 
-const SYNTAX_DOC_URL = `https://github.com/chthollyphile/folia-major/blob/main/docs/local-library-management.md#${encodeURIComponent('使用-foliaignore-排除内容')}`;
+const SYNTAX_DOC_URL = `https://github.com/Chancecmh1019/Folia/blob/main/docs/local-library-management.md`;
 
 /** `original` is the text as read (or as last saved): the editor has changes of its own while `text` differs. */
 /** `checking`: working out, before a save, which songs it would take out; `saving`: writing and rescanning. */

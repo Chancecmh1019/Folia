@@ -41,7 +41,7 @@ async function main() {
       appDataPath: app.getPath('userData'),
       sessionPath: app.getPath('sessionData'),
     }));
-    const own = path.join(config, 'chancecmh1019-folia');
+    const own = path.join(config, 'folia-player');
     assert.deepEqual(observed, {
       packaged: true,
       sandboxDisabled: false,

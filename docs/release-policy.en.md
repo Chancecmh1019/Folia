@@ -6,17 +6,9 @@ This policy governs the independently maintained [Chancecmh1019/Folia](https://g
 
 ## Coordinated release requirements
 
-Stable releases require verified delivery for **Web, Windows, macOS, Linux, and Android** together, at one immutable source SHA and public version. A GitHub prerelease may include only the platforms whose exact packages passed their respective delivery checks; list omitted platforms explicitly. A debug APK or Web/PWA cannot substitute for native acceptance.
+Stable and public test releases require **Web, Windows, macOS, Linux, Android, and iOS** at the same immutable source SHA and public version. For iOS, verify the exact version and build are accessible and installable on a device from the Taiwan App Store. An unsigned archive, simulator build, beta invitation, debug APK, or PWA does not substitute for public installation acceptance.
 
-| Target | Required qualifying evidence |
-| --- | --- |
-| Web | Production build, hosted or downloadable package, mobile and desktop browser acceptance, and checksums |
-| Windows | Native install, launch, playback, update and uninstall; coexistence and preservation of original Folia data |
-| macOS | Native build, launch, playback, data isolation, update and package verification; signing/notarization where applicable |
-| Linux | Supported package/architecture, native launch and playback, desktop integration and update handling |
-| Android | Native package installation, audio, media controls, lifecycle, compatibility, and eligible signed distribution; hosted devices or emulators may be used for behaviors they faithfully exercise |
-
-Run `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>` before stable publication. The offline check verifies the five-target manifest and actual file hashes; review the linked acceptance and delivery evidence separately.
+Native iOS remains in development and qualification. This policy does not announce an available iOS package.
 
 ## Artifact naming
 

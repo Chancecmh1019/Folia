@@ -3,21 +3,21 @@
 set -euo pipefail
 : "${RUNNER_TEMP:?Run only on the isolated CI runner}"
 apk=${1:?APK path required}
-package=${2:-io.github.chancecmh1019.folia.dev}
+package=${2:-app.folia.player.dev}
 case "$package" in
-    io.github.chancecmh1019.folia|io.github.chancecmh1019.folia.dev) ;;
+    app.folia.player|app.folia.player.dev) ;;
     *) echo "Refusing an unexpected application ID" >&2; exit 1 ;;
 esac
 mode=${3:-adb-fixture}
 case "$mode" in
     adb-fixture) ;;
     stock-ui-fixture)
-        test "$package" = io.github.chancecmh1019.folia
+        test "$package" = app.folia.player
         test "${GITHUB_REF:-}" = refs/heads/engineering/android-stock-installer
         test "$apk" = "$RUNNER_TEMP/folia-android-release-test/folia-ephemeral.apk"
         ;;
     stock-ui-release)
-        test "$package" = io.github.chancecmh1019.folia
+        test "$package" = app.folia.player
         test "${GITHUB_ACTIONS:-}" = true
         test "${RUNNER_ENVIRONMENT:-}" = github-hosted
         test "${GITHUB_REPOSITORY:-}" = Chancecmh1019/Folia
@@ -67,3 +67,13 @@ else
 fi
 adb shell pm path "$package" | grep -F "/base.apk"
 python3 native/android/ci/playback-smoke.py "$package"
+
+# Optional engineering-only test seam. Final signed qualification never
+# installs an instrumentation APK or temporary trust fixture.
+if [[ ${FOLIA_ANDROID_REMOTE_PROBE:-} == 1 ]]; then
+    test "$mode" = adb-fixture
+    test "$package" = app.folia.player
+    test "${GITHUB_ACTIONS:-}" = true
+    test "${RUNNER_ENVIRONMENT:-}" = github-hosted
+    bash native/android/ci/remote-library-emulator.sh
+fi

@@ -1,17 +1,20 @@
 "use strict";
 
-// Desktop installations must not share the upstream installer, executable or profile names.
+// The UI name can match upstream; installer IDs and on-disk destinations cannot.
 function assertIndependentDesktopIdentity(manifest) {
   const build = manifest?.build;
   const normalize = (value) => typeof value === "string" ? value.trim().toLowerCase() : "";
   const expected = {
     packageName: 'chancecmh1019-folia',
-    productName: 'folia independent',
-    appId: 'io.github.chancecmh1019.folia',
+    productName: 'folia',
+    windowsExecutable: 'folia player',
+    macExecutable: 'folia player',
+    appId: 'app.folia.player',
     desktopName: 'chancecmh1019-folia.desktop',
     linuxExecutable: 'chancecmh1019-folia',
     linuxWindowClass: 'chancecmh1019-folia',
-    windowsShortcut: 'folia independent',
+    windowsShortcut: 'folia',
+    windowsMenuCategory: 'folia',
   };
   const observed = {
     packageName: normalize(manifest?.name),
@@ -20,7 +23,10 @@ function assertIndependentDesktopIdentity(manifest) {
     desktopName: normalize(manifest?.desktopName),
     linuxExecutable: normalize(build?.linux?.executableName),
     linuxWindowClass: normalize(build?.linux?.desktop?.entry?.StartupWMClass),
+    windowsExecutable: normalize(build?.win?.executableName),
+    macExecutable: normalize(build?.mac?.executableName),
     windowsShortcut: normalize(build?.nsis?.shortcutName),
+    windowsMenuCategory: normalize(build?.nsis?.menuCategory),
   };
   const runtime = manifest?.foliaDistribution;
   const githubDestination = Array.isArray(build?.publish) && build.publish.length === 1 ? build.publish[0] : null;
@@ -31,6 +37,7 @@ function assertIndependentDesktopIdentity(manifest) {
     || githubDestination?.repo !== runtime.repository.repo
     || normalize(build?.productName) !== expected.productName
     || build?.linux?.syncDesktopName !== true
+    || build?.nsis?.createDesktopShortcut !== false
     || build?.nsis?.deleteAppDataOnUninstall !== false
     || build?.nsis?.allowToChangeInstallationDirectory !== false
     || build?.nsis?.guid != null) {
@@ -44,6 +51,9 @@ const { posix, win32 } = require('node:path');
 const qualificationRefs = new Set([
   'refs/heads/engineering/windows-coexistence',
   'refs/heads/engineering/integration-playback',
+  'refs/heads/engineering/windows-upstream-parity',
+  'refs/heads/engineering/store-traditional-and-identity',
+  'refs/heads/engineering/windows-folia-branding',
 ]);
 const qualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@';
 const qualificationDirectoryName = 'folia-player-qualification';
