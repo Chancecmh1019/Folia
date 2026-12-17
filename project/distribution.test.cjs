@@ -113,6 +113,16 @@ test('both desktop executables use Folia while the Windows install folder stays 
   assert.match(installer, /^!define APP_FILENAME "Folia Player"$/m);
 });
 
+test('Windows installer never terminates a process by a shared executable name', () => {
+  const installer = require('node:fs').readFileSync(require('node:path').join(__dirname, '../build/installer.nsh'), 'utf8');
+  const check = /!macro customCheckAppRunning([\s\S]*?)!macroend/.exec(installer)?.[1];
+  assert.ok(check);
+  assert.doesNotMatch(check, /taskkill|Stop-Process|_CHECK_APP_RUNNING/i);
+  assert.match(check, /Get-Process/);
+  assert.match(check, /\$\$targets -contains \$\$p\.Path/);
+  assert.match(check, /SetErrorLevel 2/);
+});
+
 test('valid manifest still cannot start packaging before native verification', async () => {
   const hook = require('../build/beforePack.cjs').default;
   await assert.rejects(hook({}), /pending native coexistence and uninstall validation/);

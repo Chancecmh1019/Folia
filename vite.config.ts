@@ -7,7 +7,7 @@ import { traditionalLocalePlugin } from './dev/i18n/traditionalLocalePlugin.mjs'
 import { webSourcePlugin } from './dev/sources/webSourcePlugin.mjs';
 import { icuFoliaDataPlugin } from './dev/icuFolia/icuFoliaDataPlugin.mjs';
 import { nebbiaStrokesPlugin } from './dev/nebbia/nebbiaStrokesPlugin.mjs';
-import { normalizeBuildCommit, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride, resolveSourceCommit, shouldLookupCommitName } from './dev/build/buildIdentity.mjs';
+import { normalizeBuildCommit, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride, resolveSourceCommit, resolveFullSourceCommit, resolveWebBuildReceipt, shouldLookupCommitName } from './dev/build/buildIdentity.mjs';
 import { lyricFallbackPlatformsPlugin, lyricFallbackStampPlugin, resolveLyricFallbackPlatforms } from './dev/build/lyricFallbackPlatforms.mjs';
 import { devLyricProxyPlugin } from './dev/lyricRelay/devLyricProxyPlugin.mjs';
 import { LYRIC_FALLBACK_PLATFORMS } from './shared/lyricRelay.mjs';
@@ -27,8 +27,13 @@ function isInClaudeFolder(file: string): boolean {
 }
 
 export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig> {
-  const commitHash = resolveSourceCommit(process.env, () =>
-    execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString());
+  const readGitCommit = () => execSync('git rev-parse HEAD', {
+    cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'],
+  }).toString();
+  const sourceCommit = resolveFullSourceCommit(process.env, readGitCommit);
+  const commitHash = sourceCommit?.slice(0, 7) ?? resolveSourceCommit(process.env, readGitCommit);
+  const appVersion: string = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8')).version;
+  const webReceipt = resolveWebBuildReceipt(process.env, appVersion, sourceCommit);
 
   let gitBranch = '';
   if (process.env.VERCEL_GIT_COMMIT_REF) {
@@ -165,6 +170,15 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       },
     },
     plugins: [
+      {
+        name: 'folia-web-build-receipt',
+        apply: 'build',
+        generateBundle() {
+          if (process.env.ELECTRON !== 'true') {
+            this.emitFile({ type: 'asset', fileName: 'build-info.json', source: JSON.stringify(webReceipt) + '\n' });
+          }
+        },
+      },
       devLyricProxyPlugin(),
       commandPinyinPlugin(),
       traditionalLocalePlugin(),
@@ -234,9 +248,10 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       '__GIT_BRANCH__': JSON.stringify(gitBranch),
       '__BUILD_REPO__': JSON.stringify(buildRepo),
       '__BUILD_COMMIT__': JSON.stringify(buildCommit),
+      '__BUILD_SOURCE_SHA__': JSON.stringify(sourceCommit),
       '__BUILD_KIND__': JSON.stringify(buildKind.kind),
       '__BUILD_HOST__': JSON.stringify(buildKind.host ?? ''),
-      '__APP_VERSION__': JSON.stringify(JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8')).version),
+      '__APP_VERSION__': JSON.stringify(appVersion),
       '__APP_VERSION_LABEL__': JSON.stringify(appVersionLabel),
       '__APP_RELEASE_CHANNEL__': JSON.stringify(appReleaseChannel),
       '__DOCKER_STACK_VERSION__': JSON.stringify(dockerStackVersion),

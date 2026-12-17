@@ -1037,6 +1037,32 @@
       },
       "changes": [
         {
+          "id": "windows-preserve-other-processes",
+          "kind": "fix",
+          "scope": "windows",
+          "summary": "Keep other installations open during setup",
+          "detail": {
+            "en": "The installer no longer terminates a process based on its executable name. Close the installation being updated or removed first.",
+            "zh-TW": "安裝程式不再依執行檔名稱關閉其他程序。更新或解除安裝前，請先關閉要處理的那一份 Folia。",
+            "zh-CN": "安装程序不再按可执行文件名称关闭其他进程。更新或卸载前，请先关闭对应的 Folia。",
+            "ja": "実行ファイル名だけで別のプロセスを停止しません。更新やアンインストールの前に、対象の Folia を終了してください。",
+            "ko": "실행 파일 이름만으로 다른 프로세스를 종료하지 않습니다. 업데이트하거나 제거할 Folia를 먼저 종료하세요."
+          }
+        },
+        {
+          "id": "web-build-revision-receipt",
+          "kind": "fix",
+          "scope": "web",
+          "summary": "Show the full deployed build revision",
+          "detail": {
+            "en": "About displays the complete revision when available. The Web build also exposes its version and source as a machine-readable receipt.",
+            "zh-TW": "「關於」會顯示完整的原始碼修訂；網頁版也提供可驗證版本與來源的建置資訊。",
+            "zh-CN": "「关于」会显示完整的源代码修订；网页版也提供可核验版本与来源的构建信息。",
+            "ja": "取得できる場合は「バージョン情報」に完全なリビジョンを表示します。Web 版には機械可読のビルド情報もあります。",
+            "ko": "확인할 수 있는 경우 정보 화면에 전체 리비전을 표시합니다. 웹 빌드의 버전과 소스도 읽을 수 있습니다."
+          }
+        },
+        {
           "id": "qq-instrumental-notice",
           "kind": "fix",
           "scope": "lyrics",

@@ -151,6 +151,11 @@ async function verifyCoexistence() {
     const [older, newer] = fixtures;
     assert(older.processProbe.child.exitCode === null && newer.processProbe.child.exitCode === null,
       'Both profile fixtures must stay active simultaneously');
+    assert.throws(() => runInstaller(newer.installed.uninstall, ['/S', '/currentuser']),
+      error => error.status === 2, 'A running Folia installation must not be removed');
+    assert(older.processProbe.child.exitCode === null && newer.processProbe.child.exitCode === null,
+      'A blocked uninstall must leave both running editions intact');
+    assert(fs.existsSync(newer.installed.program), 'A blocked uninstall must leave the executable intact');
     await newer.processProbe.stop();
     runInstaller(newer.installed.uninstall, ['/S', '/currentuser']);
     await until(() => !fs.existsSync(newer.installed.program)

@@ -6,27 +6,40 @@
 LangString foliaInstallerInsideInstDir 1033 "The installer is inside the installation folder. Move the installer to another folder, then run it again."
 LangString foliaInstallerInsideInstDir 1028 "安裝程式位於安裝資料夾內：$\r$\n$INSTDIR$\r$\n$\r$\n請先將安裝程式移到其他位置（例如桌面或下載資料夾），再重新執行。"
 
-!ifndef BUILD_UNINSTALLER
-  ; electron-builder's running-app check treats every process whose path
-  ; starts with $INSTDIR as the app, so an installer placed inside the
-  ; installation folder finds itself and hangs while trying to close it.
-  ; Defining customCheckAppRunning skips the template's own include of
-  ; getProcessInfo.nsh and its pid variable, so bring them in here.
-  !include "getProcessInfo.nsh"
-  Var pid
+LangString foliaInstallerCloseLocal 1033 "Close Folia in this installation folder and try again. The installer cannot verify that those files are no longer in use."
+LangString foliaInstallerCloseLocal 1028 "請關閉此安裝資料夾中的 Folia，然後重試。安裝程式無法確認這些檔案已停止使用。"
 
-  !macro customCheckAppRunning
+; With Folia.exe in both editions, the library's image-name fallback is unsafe.
+; Never terminate a process here. If necessary, stop before modifying this installation.
+!macro customCheckAppRunning
+  !ifndef BUILD_UNINSTALLER
     StrLen $R0 "$INSTDIR\"
     StrCpy $R1 "$EXEDIR\" $R0
     ${if} $R1 == "$INSTDIR\"
       MessageBox MB_OK|MB_ICONSTOP "$(foliaInstallerInsideInstDir)" /SD IDOK
+      SetErrorLevel 2
       Quit
     ${endif}
+  !endif
 
-    !insertmacro IS_POWERSHELL_AVAILABLE
-    !insertmacro _CHECK_APP_RUNNING
-  !macroend
-!endif
+  ${if} ${FileExists} "$INSTDIR\Folia.exe"
+  ${orIf} ${FileExists} "$INSTDIR\Folia Player.exe"
+    System::Call 'kernel32::SetEnvironmentVariableW(w "FOLIA_INSTALL_CHECK_DIR", w "$INSTDIR") i.r0'
+    ${if} $0 == 1
+      ; Pass the directory as data, not as executable PowerShell source.
+      nsExec::Exec /TIMEOUT=15000 `"$PowerShellPath" -NoProfile -NonInteractive -Command "$$root=[IO.Path]::GetFullPath($$env:FOLIA_INSTALL_CHECK_DIR); $$targets=@((Join-Path $$root 'Folia.exe'),(Join-Path $$root 'Folia Player.exe')); foreach ($$p in (Get-Process -Name 'Folia','Folia Player' -ErrorAction SilentlyContinue)) { if (!$$p.Path -or $$targets -contains $$p.Path) { exit 2 } }; exit 0"`
+      Pop $R0
+      System::Call 'kernel32::SetEnvironmentVariableW(w "FOLIA_INSTALL_CHECK_DIR", p 0)'
+    ${else}
+      StrCpy $R0 2
+    ${endif}
+    ${if} $R0 != 0
+      MessageBox MB_OK|MB_ICONSTOP "$(foliaInstallerCloseLocal)" /SD IDOK
+      SetErrorLevel 2
+      Quit
+    ${endif}
+  ${endif}
+!macroend
 
 !macro customInstall
   ; Chromium's sandboxed child processes run with a restricted token. When the
