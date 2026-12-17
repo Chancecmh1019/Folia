@@ -6,7 +6,9 @@ This policy governs the independently maintained [Chancecmh1019/Folia](https://g
 
 ## Coordinated release requirements
 
-Stable and public test releases require **Web, Windows, macOS, Linux, Android, and iOS** at the same immutable source SHA and public version. For iOS, verify the exact version and build are accessible and installable on a device from the Taiwan App Store. An unsigned archive, simulator build, beta invitation, debug APK, or PWA does not substitute for public installation acceptance.
+Stable and Dev releases require **Web, Windows, macOS, Linux, Android, and iOS** at the same immutable source SHA and public version. For stable iOS, verify normal installation of the exact signed build from the Taiwan App Store. For Dev iOS, verify normal installation of the exact signed build through a shared external TestFlight link. An unsigned archive, simulator build, private invitation, debug APK, or PWA does not satisfy public delivery.
+
+Use `vX.Y.Z-dev.N` (positive sequential N) for the public Dev channel. Keep the installed-version notes cumulative and deduplicated within the series, and state explicitly if there are no new functional changes. Do not ship a subset.
 
 Native iOS remains in development and qualification. This policy does not announce an available iOS package.
 

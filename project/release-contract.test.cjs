@@ -205,6 +205,45 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
       Object.assign(invalid.targets.ios.appStore, change);
       assert.throws(() => checkManifest(invalid, { source, version }), message);
     }
+    const devVersion = version + '-dev.1';
+    const dev = structuredClone(valid);
+    dev.version = devVersion;
+    dev.channel = 'prerelease';
+    for (const item of Object.values(dev.targets)) {
+      item.version = devVersion;
+      for (const file of item.files) file.name = file.name.replace(version, devVersion);
+    }
+    delete dev.targets.ios.appStore;
+    dev.targets.ios.testFlight = {
+      appId: '123456789', bundleId: 'app.folia.player', status: 'external-available',
+      url: 'https://testflight.apple.com/join/AbCd1234', source,
+      buildNumber: '27', marketingVersion: version, distributionVersion: devVersion,
+      signing: 'apple-distribution', submissionSha256: sha256, xcodeMajor: 26, sdkMajor: 26,
+      evidence: 'https://github.com/Chancecmh1019/Folia/actions/runs/14',
+      directInstall: { method: 'ios-testflight-install', result: 'passed', buildNumber: '27', source, version: devVersion,
+        evidence: 'https://github.com/Chancecmh1019/Folia/actions/runs/15',
+        environment: 'synthetic contract fixture', userBuildTools: false, systemProtectionDisabled: false },
+    };
+    assert.doesNotThrow(() => checkManifest(dev, { source, version: devVersion }));
+    assert.throws(() => checkManifest({ ...dev, channel: 'stable' }, { source, version: devVersion }), /Channel/);
+    assert.throws(() => checkManifest(dev, { source, version: version + '-beta.1' }), /Expected X.Y.Z/);
+    for (const [patch, problem] of [
+      [{ status: 'internal-only' }, /TestFlight build and source/],
+      [{ distributionVersion: version }, /TestFlight build and source/],
+      [{ source: 'b'.repeat(40) }, /TestFlight build and source/],
+      [{ url: 'https://example.org/join/AbCd1234' }, /canonical shareable TestFlight/],
+      [{ signing: 'unsigned' }, /signed TestFlight/],
+      [{ directInstall: { ...dev.targets.ios.testFlight.directInstall, version } }, /normal TestFlight installation/],
+      [{ directInstall: { ...dev.targets.ios.testFlight.directInstall, source: 'b'.repeat(40) } }, /normal TestFlight installation/],
+      [{ directInstall: { ...dev.targets.ios.testFlight.directInstall, method: 'simulator' } }, /normal TestFlight installation/],
+    ]) {
+      const invalid = structuredClone(dev);
+      Object.assign(invalid.targets.ios.testFlight, patch);
+      assert.throws(() => checkManifest(invalid, { source, version: devVersion }), problem);
+    }
+    const wrongAppleLane = structuredClone(dev);
+    wrongAppleLane.targets.ios.appStore = valid.targets.ios.appStore;
+    assert.throws(() => checkManifest(wrongAppleLane, { source, version: devVersion }), /cannot stand in/);
     const aab = structuredClone(valid);
     aab.targets.android.files[0].name = "Folia-1.2.3-android.aab";
     assert.throws(() => checkManifest(aab, { source, version }), /unexpected format/);

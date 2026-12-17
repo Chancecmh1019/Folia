@@ -20,10 +20,12 @@ const DELIVERY = Object.freeze({
 const SHA = /^[a-f0-9]{40}$/;
 const SHA256 = /^[a-f0-9]{64}$/;
 const PUBLIC_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const DEV_VERSION = /^((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))-dev\.([1-9]\d*)$/;
 const RUN = /^https:\/\/github\.com\/Chancecmh1019\/Folia\/actions\/runs\/[1-9]\d*(?:\/job\/[1-9]\d*)?$/;
 
 // The iOS delivery artifact is an installed App Store build, not a GitHub IPA.
 function checkIosDistribution(item) {
+  assert(!item.testFlight, 'ios: TestFlight receipt cannot stand in for the stable App Store');
   const receipt = item.appStore;
   assert(Array.isArray(item.files) && item.files.length === 0,
     'ios: App Store delivery must not include IPA or archive downloads');
@@ -47,12 +49,41 @@ function checkIosDistribution(item) {
     'ios: passing public App Store installation evidence required for the exact build');
 }
 
+// Dev builds have a numeric Apple marketing version and an exact Folia version.
+// Public TestFlight delivery is separate from the stable App Store verification.
+function checkIosTestFlight(item, core) {
+  assert(Array.isArray(item.files) && item.files.length === 0,
+    'ios: TestFlight delivery must not include IPA or archive downloads');
+  assert(!item.appStore, 'ios: stable App Store receipt cannot stand in for TestFlight');
+  const r = item.testFlight;
+  assert(r?.bundleId === 'app.folia.player' && r.status === 'external-available'
+    && typeof r.appId === 'string' && /^[1-9]\d*$/.test(r.appId)
+    && typeof r.buildNumber === 'string' && /^[1-9]\d*$/.test(r.buildNumber)
+    && r.marketingVersion === core && r.distributionVersion === item.version
+    && r.source === item.source && RUN.test(r.evidence),
+    'ios: exact signed TestFlight build and source receipt required');
+  assert(/^https:\/\/testflight\.apple\.com\/join\/[A-Za-z0-9]{8}$/.test(r.url ?? ''),
+    'ios: canonical shareable TestFlight link required');
+  assert(r.signing === 'apple-distribution' && SHA256.test(r.submissionSha256)
+    && Number.isInteger(r.xcodeMajor) && r.xcodeMajor >= 26
+    && Number.isInteger(r.sdkMajor) && r.sdkMajor >= 26,
+    'ios: signed TestFlight submission and supported Xcode and iOS SDK required');
+  const acceptance = r.directInstall;
+  assert(acceptance?.method === 'ios-testflight-install' && acceptance.result === 'passed'
+    && RUN.test(acceptance.evidence) && acceptance.buildNumber === r.buildNumber
+    && acceptance.source === item.source && acceptance.version === item.version
+    && typeof acceptance.environment === 'string' && acceptance.environment.trim()
+    && acceptance.userBuildTools === false && acceptance.systemProtectionDisabled === false,
+    'ios: passing normal TestFlight installation evidence for the exact build required');
+}
+
 function checkManifest(plan, { source, version }) {
-  assert(PUBLIC_VERSION.test(version), 'Expected a common numeric public version X.Y.Z');
+  const dev = DEV_VERSION.exec(version);
+  assert(PUBLIC_VERSION.test(version) || dev, 'Expected X.Y.Z or X.Y.Z-dev.N');
+  assert.equal(plan.channel, dev ? 'prerelease' : 'stable', 'Channel must match the version');
   assert(SHA.test(source), 'Expected the full verified source SHA');
   assert.equal(plan.version, version, 'Release manifest version differs from package.json');
   assert.equal(plan.source, source, 'Release source differs from the checked-out revision');
-  assert(['stable', 'prerelease'].includes(plan.channel), 'Expected stable or prerelease channel');
   assert.deepEqual(Object.keys(plan.targets ?? {}).sort(), [...REQUIRED_TARGETS].sort(), 'Exactly six public targets are required: Web, Windows, macOS, Linux, Android, iOS');
   const files = new Set();
   for (const target of REQUIRED_TARGETS) {
@@ -63,7 +94,8 @@ function checkManifest(plan, { source, version }) {
     assert.equal(item.publicDistribution, 'verified', target + ': public delivery not verified');
     assert(RUN.test(item.evidence), target + ': GitHub Actions evidence link required');
     if (target === 'ios') {
-      checkIosDistribution(item);
+      if (dev) checkIosTestFlight(item, dev[1]);
+      else checkIosDistribution(item);
       continue;
     }
     assert(Array.isArray(item.files) && item.files.length > 0, target + ': no verified file receipts');
