@@ -39,6 +39,22 @@ export const segmentWords = (line: Pick<Line, 'fullText' | 'wordSegments' | 'aut
     return words;
 };
 
+/** Segment boundaries are ordered and non-overlapping. Keep index zero as
+ * the historical fallback for an unassigned glyph, including a trailing gap. */
+export const mapGlyphsToWords = (glyphCount: number, spans: readonly Pick<WordSpan, 'start' | 'end'>[]): number[] => {
+    const wordIndices = new Array<number>(glyphCount);
+    let glyph = 0;
+    for (let index = 0; index < spans.length && glyph < glyphCount; index += 1) {
+        const { start, end } = spans[index]!;
+        const gapEnd = Math.min(start, glyphCount);
+        while (glyph < gapEnd) wordIndices[glyph++] = 0;
+        const spanEnd = Math.min(end, glyphCount);
+        while (glyph < spanEnd) wordIndices[glyph++] = index;
+    }
+    while (glyph < glyphCount) wordIndices[glyph++] = 0;
+    return wordIndices;
+};
+
 /** 常见的虚词、代词与助词：单字时小一号。 */
 const FUNCTION_WORDS = new Set(Array.from('的了在把是我你他她它们和与也就都着过吗呢吧啊呀哦被让给从向到这那之而又很'));
 const MINOR_LATIN = new Set(['a', 'an', 'the', 'of', 'to', 'in', 'on', 'at', 'me', 'my', 'with', 'and', 'or', 'is', 'i', 'you', 'it', 'by', 'for']);

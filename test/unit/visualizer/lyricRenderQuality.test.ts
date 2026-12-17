@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readStoredLyricRenderQuality } from '@/stores/visualizerSettingsPersistence';
 import {
     DEFAULT_LYRIC_RENDER_QUALITY,
+    identifyLyricRenderPreset,
+    LYRIC_RENDER_PRESETS,
     LYRIC_RENDER_QUALITY_STORAGE_KEY,
     normalizeLyricRenderOverride,
     normalizeLyricRenderQuality,
@@ -26,6 +28,19 @@ describe('lyric render quality', () => {
         localStorage.setItem(LYRIC_RENDER_QUALITY_STORAGE_KEY, '{not json');
         expect(readStoredLyricRenderQuality()).toEqual(DEFAULT_LYRIC_RENDER_QUALITY);
         expect(normalizeLyricRenderQuality(null)).toEqual(DEFAULT_LYRIC_RENDER_QUALITY);
+    });
+
+    it.each(Object.entries(LYRIC_RENDER_PRESETS))('recognizes %s after reloading saved settings', (id, preset) => {
+        localStorage.setItem(LYRIC_RENDER_QUALITY_STORAGE_KEY, JSON.stringify(preset));
+        expect(identifyLyricRenderPreset(readStoredLyricRenderQuality())).toBe(id);
+    });
+
+    it('keeps independent adjustments as custom without changing baseline or style overrides', () => {
+        expect(LYRIC_RENDER_PRESETS.balanced).toEqual(DEFAULT_LYRIC_RENDER_QUALITY);
+        expect(identifyLyricRenderPreset({ scale: 1.5, antialias: 'auto' })).toBe('custom');
+        expect(identifyLyricRenderPreset({ scale: 1, antialias: 'off' })).toBe('custom');
+        expect(resolveLyricRenderQuality(LYRIC_RENDER_PRESETS.economy, { scale: 1, antialias: 'on' }))
+            .toEqual({ scale: 1, antialias: 'on' });
     });
 
     it('reads a style override, following the global setting where it says nothing', () => {

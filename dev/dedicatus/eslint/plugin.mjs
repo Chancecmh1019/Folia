@@ -1148,7 +1148,7 @@ const ADDRESS = /^(?:[a-z][\w+.-]*:\/\/\S+|(?:localhost|\d{1,3}(?:\.\d{1,3}){3}|
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * D443：JSX 文本和 title、aria-label、placeholder、alt 里的字面文字尽量走 i18n（t()），每个语言文件一起加（AGENTS.md）。
+ * D443：JSX 文本和 title、aria-label、placeholder、alt 里的字面文字尽量走 i18n（t()），每个语言文件一起加（docs/repository-layout.md）。
  * warning，不阻断。品牌名、产品名、单位写进 allow：文字里去掉它们以后不剩别的字才算没问题（`OpenSubsonic (` 也认）。
  */
 const uiLiteralText = {

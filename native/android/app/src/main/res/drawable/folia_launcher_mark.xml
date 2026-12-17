@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="512" android:viewportHeight="512">
+    <!-- Original Folia glyph from public/icon.svg, scaled into the adaptive mask safe area. -->
+    <group android:pivotX="256" android:pivotY="256" android:scaleX="0.86" android:scaleY="0.86">
+        <path android:fillColor="#FFFFFF" android:pathData="M151,86 H219 Q229,86 229,96 V232 Q229,242 219,242 H151 Q141,242 141,232 V96 Q141,86 151,86 Z M251,86 H381 Q391,86 391,96 V160 Q391,170 381,170 H251 Q241,170 241,160 V96 Q241,86 251,86 Z M151,254 H331 Q341,254 341,264 V324 Q341,334 331,334 H151 Q141,334 141,324 V264 Q141,254 151,254 Z M151,346 H219 Q229,346 229,356 V416 Q229,426 219,426 H151 Q141,426 141,416 V356 Q141,346 151,346 Z" />
+    </group>
+</vector>

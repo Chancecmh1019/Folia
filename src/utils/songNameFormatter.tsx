@@ -1,6 +1,7 @@
 import React from 'react';
 import { SongResult } from '../types';
 import { getProviderSongMetadata } from '../services/onlineMusic/songMetadata';
+import { traditionalMusicText } from './traditionalMusicDisplay';
 
 /**
  * 格式化歌曲名称显示，包含 alia 和 tns 信息
@@ -16,15 +17,15 @@ export const formatSongName = (song: SongResult): React.ReactNode => {
 
   // 如果都没有，只返回歌曲名
   if (!hasAlia && !hasTns) {
-    return <span>{song.name}</span>;
+    return <span>{traditionalMusicText(song.name)}</span>;
   }
 
   // 如果只有 alia，在名字后面用括号显示
   if (hasAlia && !hasTns) {
     return (
       <span>
-        {song.name}
-        <span className="opacity-60 font-normal"> ({aliaText})</span>
+        {traditionalMusicText(song.name)}
+        <span className="opacity-60 font-normal"> ({aliaText === null ? null : traditionalMusicText(aliaText)})</span>
       </span>
     );
   }
@@ -33,8 +34,8 @@ export const formatSongName = (song: SongResult): React.ReactNode => {
   if (!hasAlia && hasTns) {
     return (
       <span>
-        {song.name}
-        <span className="opacity-60 font-normal"> ({tnsText})</span>
+        {traditionalMusicText(song.name)}
+        <span className="opacity-60 font-normal"> ({tnsText === null ? null : traditionalMusicText(tnsText)})</span>
       </span>
     );
   }
@@ -43,10 +44,10 @@ export const formatSongName = (song: SongResult): React.ReactNode => {
   return (
     <span className="block">
       <span>
-        {song.name}
-        <span className="opacity-60 font-normal"> ({aliaText})</span>
+        {traditionalMusicText(song.name)}
+        <span className="opacity-60 font-normal"> ({aliaText === null ? null : traditionalMusicText(aliaText)})</span>
       </span>
-      <span className="block text-xs opacity-50 font-normal mt-0.5">{tnsText}</span>
+      <span className="block text-xs opacity-50 font-normal mt-0.5">{tnsText === null ? null : traditionalMusicText(tnsText)}</span>
     </span>
   );
 };

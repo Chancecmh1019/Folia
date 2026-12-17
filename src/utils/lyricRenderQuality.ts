@@ -16,6 +16,23 @@ export const LYRIC_ANTIALIAS_OVERRIDES = ['global', 'on', 'off'] as const satisf
 export const DEFAULT_LYRIC_RENDER_QUALITY: LyricRenderQuality = { scale: 1, antialias: 'auto' };
 export const DEFAULT_LYRIC_RENDER_OVERRIDE: LyricRenderOverride = { scale: 'global', antialias: 'global' };
 
+/** Presets only change the global canvas defaults, not per-style overrides or motion settings. */
+export const LYRIC_RENDER_PRESETS = {
+    economy: { scale: 0.75, antialias: 'off' },
+    balanced: DEFAULT_LYRIC_RENDER_QUALITY,
+    detail: { scale: 1.5, antialias: 'on' },
+} as const satisfies Record<string, LyricRenderQuality>;
+
+export type LyricRenderPreset = keyof typeof LYRIC_RENDER_PRESETS;
+export const LYRIC_RENDER_PRESET_IDS = ['economy', 'balanced', 'detail'] as const satisfies readonly LyricRenderPreset[];
+
+export const identifyLyricRenderPreset = (quality: LyricRenderQuality): LyricRenderPreset | 'custom' => (
+    LYRIC_RENDER_PRESET_IDS.find(id => {
+        const preset = LYRIC_RENDER_PRESETS[id];
+        return preset.scale === quality.scale && preset.antialias === quality.antialias;
+    }) ?? 'custom'
+);
+
 /** 超采样后的渲染倍率最多到这么大（2 倍屏上再超采样 2 倍会是 4，显存和填充率都吃不消）。 */
 export const MAX_LYRIC_PIXEL_RATIO = 3;
 

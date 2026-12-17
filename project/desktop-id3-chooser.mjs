@@ -67,8 +67,17 @@ async function completeChooser(fileName, { cancel = false, ignoreWindows } = {})
                 // returned filename, folder, disk fields and bytes remain asserted below.
                 native('windowactivate', '--sync', focus);
                 assert.equal(native('getwindowfocus').trim(), focus, 'The native dialog must be focused');
-                console.log('[desktop-id3] activate Open on the sole fixture in the chooser');
-                native('key', '--clearmodifiers', 'Return');
+                // GTK can leave keyboard focus on another child even with the
+                // correct row highlighted. The failed-run screenshot showed the
+                // native Open button at the bottom right of this fixed Xvfb layout.
+                const geometry = Object.fromEntries(native('getwindowgeometry', '--shell', focus)
+                    .trim().split('\n').map(line => line.split('=')));
+                const width = Number(geometry.WIDTH);
+                const height = Number(geometry.HEIGHT);
+                assert(width >= 1000 && width <= 1280 && height >= 650 && height <= 800,
+                    'Unexpected isolated chooser geometry; refuse to guess the native button position');
+                console.log('[desktop-id3] click native Open for the sole fixture');
+                native('mousemove', '--window', focus, String(width - 48), String(height - 27), 'click', '1');
                 for (let sample = 0; sample < 30; sample += 1) {
                     await sleep(150);
                     try {

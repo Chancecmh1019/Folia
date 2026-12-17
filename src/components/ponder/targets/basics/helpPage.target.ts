@@ -167,7 +167,7 @@ const docs: PonderSceneScript = {
     titleKey: 'ponder.scenes.helpPageDocs',
     action: {
         kind: 'openUrl',
-        url: 'https://folia-site.cielaniska.top/guide/',
+        url: 'https://foliamusic-one.vercel.app/guide/',
         labelKey: 'ponder.actions.openDocs',
     },
     anchors: ONBOARDING_ILLUSTRATION,

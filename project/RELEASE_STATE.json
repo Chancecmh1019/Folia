@@ -1,31 +1,73 @@
 {
-  "lastPublished": {
-    "version": "v0.0.1-web.preview.1",
-    "publishedAt": "2026-12-15T01:43:36Z",
-    "sha": "2d535a2d99c27a451b4c0bece3c37d0d2565e8e3"
-  },
+  "lastPublished": null,
   "initialCandidate": {
     "branch": "release/integration-20261215",
     "base": "b92927e980d352ca20770be7c79b0e8a5093fadf",
     "sourceVersion": "0.8.4",
     "shaEvidence": "Record the immutable workflow head and artifact SOURCE_COMMIT, not a moving branch URL.",
-    "published": false
+    "published": false,
+    "historical": true
   },
   "platforms": {
-    "Web": "requires candidate workflow and artifact checksum",
-    "Windows": "Synthetic prior profile upgraded to the actual isolated local-only x64 player in CI 49456714154 on 8a0663fd3; official upstream binary coexistence and signing pending.",
-    "macOS": "blocked native signing/acceptance and live auth",
-    "Linux": "blocked native acceptance",
-    "Android": "native implementation not ready",
-    "iOS": "native implementation and signing not ready"
+    "Web": "The live site and CI build are distinct from downloadable public Releases. Final common-version verification pending.",
+    "Windows": "Internal installer tested in hosted CI. Final shared candidate and live service acceptance pending.",
+    "macOS": "Exact downloaded-DMG first launch with normal system protection pending.",
+    "Linux": "Hosted Debian installer qualification exists for an earlier engineering candidate. Final shared candidate pending.",
+    "Android": "Native local playlists and authorized Navidrome playback verified in emulator CI. Signed app.folia.player stock installation from the final common candidate is pending.",
+    "iOS": "Native Files, saved playlists and authorized Navidrome playback verified in the simulator. Latest device archive is unsigned; signed App Store distribution and Taiwan storefront installation are pending."
   },
-  "firstScheduledEvaluationTaipei": "2026-12-15T22:00:00+08:00",
+  "firstScheduledEvaluationTaipei": "2026-12-15T17:00:00+08:00",
   "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
-  "currentCandidate": {
-    "branch": "release/0.0.1-web-preview-2",
-    "sourceVersion": "0.0.1-web.preview.2",
-    "scope": "Web only",
-    "published": false
+  "currentCandidate": null,
+  "cadence": "Daily 17:00 Asia/Taipei; release sooner when qualified. Stable and Dev both require all six targets from one source SHA and version.",
+  "historicalWebCandidate": {
+    "branch": "release/0.0.1-web-preview-3",
+    "base": "bb5d2688eb8ce2af7ba58a367ee5a9f8e769f496",
+    "sourceVersion": "0.0.1-web.preview.3",
+    "scope": "Web frontend only",
+    "published": false,
+    "disposition": "Historical Web-only candidate; not eligible under the current coordinated publication policy."
   },
-  "cadence": "Daily 22:00 Asia/Taipei: stable, scoped prerelease, or no release."
+  "requiredTargets": [
+    "Web",
+    "Windows",
+    "macOS",
+    "Linux",
+    "Android",
+    "iOS"
+  ],
+  "priorRecordedPublication": {
+    "version": "v0.0.1-web.preview.4",
+    "publishedAt": "2026-12-15T16:07:46Z",
+    "sha": "69a4145a0f8c5c05932b7ffc67950a5ea53692c5",
+    "url": "https://github.com/Chancecmh1019/Folia/commit/69a4145a0f8c5c05932b7ffc67950a5ea53692c5",
+    "webSha256": "e6973b1b0f1cefdd4e94b0a3811b120d813c64442d58fc2def182c39aa645915"
+  },
+  "retiredWebPreviews": [
+    {
+      "version": "v0.0.1-web.preview.1",
+      "sha": "2d535a2d99c27a451b4c0bece3c37d0d2565e8e3",
+      "sourceUrl": "https://github.com/Chancecmh1019/Folia/commit/2d535a2d99c27a451b4c0bece3c37d0d2565e8e3"
+    },
+    {
+      "version": "v0.0.1-web.preview.2",
+      "sha": "440fe583e79cbe350ab61e093c9bc34b645010b7",
+      "sourceUrl": "https://github.com/Chancecmh1019/Folia/commit/440fe583e79cbe350ab61e093c9bc34b645010b7"
+    },
+    {
+      "version": "v0.0.1-web.preview.3",
+      "sha": "ed1fc07fce6429739511fb587009043aa16a3766",
+      "sourceUrl": "https://github.com/Chancecmh1019/Folia/commit/ed1fc07fce6429739511fb587009043aa16a3766"
+    },
+    {
+      "version": "v0.0.1-web.preview.4",
+      "sha": "69a4145a0f8c5c05932b7ffc67950a5ea53692c5",
+      "sourceUrl": "https://github.com/Chancecmh1019/Folia/commit/69a4145a0f8c5c05932b7ffc67950a5ea53692c5"
+    },
+    {
+      "version": "v0.0.1-web.preview.5",
+      "sha": "148cc02d454aeb23971ffa8d8d17553aa452d701",
+      "sourceUrl": "https://github.com/Chancecmh1019/Folia/commit/148cc02d454aeb23971ffa8d8d17553aa452d701"
+    }
+  ]
 }

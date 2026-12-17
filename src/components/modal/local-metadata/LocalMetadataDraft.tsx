@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Id3WritebackAction } from './Id3WritebackAction';
 import type { CoverArtArchiveSelection } from '../../../services/musicBrainzMetadataSearch';
+import { validateLocalSongCover, type LibraryCoverSelection } from '../../../services/localSongCoverSelection';
 import type { ManualLibraryDraftPatch } from '../../../services/localLibraryCatalogService';
 
 const fields = ['title', 'artist', 'album', 'track', 'disc'] as const;
@@ -64,11 +65,45 @@ const COVER_COPY: Record<string, { choose: string; restore: string; fallback: st
     ko: { choose: '이 표지를 보관함에 사용', restore: '보관함 표지 지정 해제', fallback: '이전 표지 출처 사용', caption: 'Cover Art Archive 표지' },
 };
 
+const LOCAL_COVER_COPY = {
+    en: ['Choose a cover image', 'Image from your device', 'Choose a valid PNG or JPEG up to 1 MiB and 2048 × 2048 pixels.'],
+    'zh-TW': ['選擇封面圖片', '裝置上的圖片', '請選擇可正常開啟的 PNG 或 JPEG，不超過 1 MiB 與 2048 × 2048 像素。'],
+    'zh-CN': ['选择封面图片', '设备上的图片', '请选择可正常打开的 PNG 或 JPEG，不超过 1 MiB 和 2048 × 2048 像素。'],
+    ja: ['表紙画像を選択', '端末内の画像', '1 MiB、2048 × 2048 ピクセル以下の有効な PNG または JPEG を選択してください。'],
+    ko: ['표지 이미지 선택', '기기의 이미지', '1 MiB, 2048 × 2048픽셀 이하의 유효한 PNG 또는 JPEG를 선택하세요.'],
+};
+
 export function LocalMetadataDraft({ current, language, onApply, candidate, coverPreview, hasLibraryCover, currentCover }: LocalMetadataDraftProps) {
     const copy = COPY[language ?? 'en'] ?? COPY.en;
     const action = APPLY_COPY[language ?? 'en'] ?? APPLY_COPY.en;
     const art = COVER_COPY[language ?? 'en'] ?? COVER_COPY.en;
-    const [chosenCover, setChosenCover] = useState<CoverArtArchiveSelection | null | undefined>();
+    const [pickCover, localCaption, rejectedCover] = LOCAL_COVER_COPY[language as keyof typeof LOCAL_COVER_COPY] ?? LOCAL_COVER_COPY.en;
+    const [chosenCover, setChosenCover] = useState<LibraryCoverSelection | null | undefined>();
+    const [localUrl, setLocalUrl] = useState<string>();
+    const [coverLoading, setCoverLoading] = useState(false);
+    const [coverError, setCoverError] = useState(false);
+    const request = useRef(0);
+    const localImage = chosenCover && 'source' in chosenCover ? chosenCover.image : null;
+    useEffect(() => () => { request.current++; }, []);
+    useEffect(() => {
+        if (!localImage) { setLocalUrl(undefined); return; }
+        const url = URL.createObjectURL(localImage);
+        setLocalUrl(url);
+        return () => URL.revokeObjectURL(url);
+    }, [localImage]);
+    const selectLocalImage = async (file: File) => {
+        const current = ++request.current;
+        setCoverLoading(true);
+        setCoverError(false);
+        try {
+            const image = await validateLocalSongCover(file);
+            if (current === request.current) setChosenCover({ source: 'local-image', image });
+        } catch {
+            if (current === request.current) setCoverError(true);
+        } finally {
+            if (current === request.current) setCoverLoading(false);
+        }
+    };
     const [edits, setEdits] = useState<ImportedDraft>({});
     const [imported, setImported] = useState<ImportedDraft>({});
     const [source, setSource] = useState('');
@@ -86,7 +121,7 @@ export function LocalMetadataDraft({ current, language, onApply, candidate, cove
     const hasInvalid = fields.some(invalid);
     const setField = (field: Field, value: string) => setEdits(prev => ({ ...prev, [field]: value }));
     const apply = async () => {
-        if (!onApply || !hasChanges || hasInvalid || saving) return;
+        if (!onApply || !hasChanges || hasInvalid || saving || coverLoading) return;
         setSaving(true);
         setError(false);
         try { await onApply(patch); } catch { setError(true); } finally { setSaving(false); }
@@ -100,8 +135,9 @@ export function LocalMetadataDraft({ current, language, onApply, candidate, cove
                     setSource(candidate.source);
                     setOpened(true);
                 }}>{action.import} · {candidate.source}</button>}
-                {onApply && coverPreview && <button type="button" disabled={saving}
+                {onApply && coverPreview && <button type="button" disabled={saving || coverLoading}
                     className="rounded border border-current/20 px-3 py-1.5 text-sm" onClick={() => {
+                        setCoverError(false);
                         setChosenCover(coverPreview);
                         setOpened(true);
                     }}>{art.choose}</button>}
@@ -123,6 +159,17 @@ export function LocalMetadataDraft({ current, language, onApply, candidate, cove
                     ))}
                 </div>
                 <p className="mt-1 text-xs opacity-70">{action.credits}</p>
+                {onApply && <label className="my-2 grid gap-1 text-sm">
+                    <span>{pickCover}</span>
+                    <input type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" disabled={saving}
+                        className="w-full max-w-full text-xs"
+                        onChange={event => {
+                            const file = event.currentTarget.files?.[0];
+                            event.currentTarget.value = '';
+                            if (file) void selectLocalImage(file);
+                        }} />
+                </label>}
+                {coverError && <p role="alert" className="mt-2 text-sm">{rejectedCover}</p>}
                 {hasInvalid && <p role="status" className="mt-2 text-sm">{copy.invalid}</p>}
                 {error && <p role="alert" className="mt-2 text-sm">{action.failure}</p>}
                 <dl className="mt-3 grid grid-cols-2 gap-2 whitespace-pre-line break-words text-sm">
@@ -131,18 +178,19 @@ export function LocalMetadataDraft({ current, language, onApply, candidate, cove
                 </dl>
                 {chosenCover !== undefined && <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
                     <figure><figcaption>{copy.before}</figcaption>{currentCover && <img src={currentCover} alt="" className="h-24 w-24 rounded object-contain" />}</figure>
-                    <figure><figcaption>{chosenCover ? art.caption : art.fallback}</figcaption>
-                        {chosenCover && <img src={chosenCover.url} alt={art.caption} className="h-24 w-24 rounded object-contain" />}
+                    <figure><figcaption>{chosenCover ? localImage ? localCaption : art.caption : art.fallback}</figcaption>
+                        {chosenCover && ('source' in chosenCover ? localUrl && <img src={localUrl} alt={localCaption} className="h-24 w-24 rounded object-contain" />
+                            : <img src={chosenCover.url} alt={art.caption} className="h-24 w-24 rounded object-contain" />)}
                     </figure>
                 </div>}
                 <div className="mt-3 flex flex-wrap gap-2">
-                    {onApply && hasLibraryCover && <button type="button" disabled={saving || chosenCover === null}
+                    {onApply && hasLibraryCover && <button type="button" disabled={saving || coverLoading || chosenCover === null}
                         className="rounded border border-current/20 px-3 py-1.5 text-sm disabled:opacity-40"
-                        onClick={() => setChosenCover(null)}>{art.restore}</button>}
-                    <button type="button" disabled={saving || chosenCover === undefined && !Object.keys(edits).length && !Object.keys(imported).length}
-                        onClick={() => { setEdits({}); setImported({}); setSource(''); setError(false); setChosenCover(undefined); }}
+                        onClick={() => { setCoverError(false); setChosenCover(null); }}>{art.restore}</button>}
+                    <button type="button" disabled={saving || coverLoading || chosenCover === undefined && !Object.keys(edits).length && !Object.keys(imported).length}
+                        onClick={() => { setEdits({}); setImported({}); setSource(''); setError(false); setCoverError(false); setChosenCover(undefined); }}
                         className="rounded border border-current/20 px-3 py-1.5 text-sm disabled:opacity-40">{copy.reset}</button>
-                    {onApply && <button type="button" disabled={saving || !hasChanges || hasInvalid}
+                    {onApply && <button type="button" disabled={saving || coverLoading || !hasChanges || hasInvalid}
                         className="rounded bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-40"
                         onClick={() => void apply()}>{action.apply}</button>}
                 </div>

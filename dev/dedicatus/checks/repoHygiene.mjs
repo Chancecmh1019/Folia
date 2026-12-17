@@ -8,8 +8,8 @@ import { TEST_FILE_READS, TEST_READ_KINDS } from '../testFileReads.mjs';
 // 登记表就是例外的唯一入口，改登记表的 diff 审查时看得见。
 //   D701 单测读文件要登记读的是什么（数据 / 拿来执行 / 契约），不许读源码文本去断言“代码是这样写的”；
 //   D702 登记要有形式化模型的模块，模型文件在、而且真的引了那个模块；test/formal 下的模型都登记了；
-//   D703 规则文档（AGENTS.md、skills、Dedicatus README）里提到的仓库路径和 npm 脚本都还在；
-//   D704 AGENTS.md 的 skill 索引和 skills/ 目录一一对应，frontmatter 的 name 等于目录名。
+//   D703 规则文档（docs/repository-layout.md、skills、Dedicatus README）里提到的仓库路径和 npm 脚本都还在；
+//   D704 docs/repository-layout.md 的 skill 索引和 skills/ 目录一一对应，frontmatter 的 name 等于目录名。
 
 const read = (root, file) => {
     try {
@@ -186,9 +186,11 @@ export function ruleDocFiles(root) {
 export function checkSkillIndex(root) {
     const findings = [];
     const index = read(root, SKILL_INDEX);
-    if (index === null) return findings;
-    const section = index.slice(index.indexOf('## 当前项目内 skills'));
-    const listed = new Set([...section.matchAll(/^- `([\w-]+)`：/gm)].map(match => match[1]));
+    const marker = '## 維護工具索引';
+    const offset = index?.indexOf(marker) ?? -1;
+    if (offset < 0) return [{ code: 'D704', file: SKILL_INDEX, message: '缺少維護工具索引', key: 'D704:index:missing' }];
+    const section = index.slice(offset + marker.length).split(/^## /m)[0];
+    const listed = new Set([...section.matchAll(/^- \[`([\w-]+)`\]\(\.\.\/skills\/\1\/SKILL\.md\)\s*$/gm)].map(match => match[1]));
     const present = new Set();
     for (const file of listFiles(root, SKILLS_DIR)) {
         const match = /^skills\/([^/]+)\/SKILL\.md$/.exec(file);
@@ -200,7 +202,7 @@ export function checkSkillIndex(root) {
         const name = /^name:\s*(.+)$/m.exec(frontmatter)?.[1].trim();
         if (name !== dir) findings.push({ code: 'D704', file, message: `frontmatter 的 name（${name ?? '没有'}）要等于目录名 ${dir}`, key: `D704:${dir}:name` });
         if (!/^description:\s*\S/m.test(frontmatter)) findings.push({ code: 'D704', file, message: 'frontmatter 缺 description：代理靠它决定要不要读这个 skill', key: `D704:${dir}:description` });
-        if (!listed.has(dir)) findings.push({ code: 'D704', file: SKILL_INDEX, message: `skills/${dir} 没列在“当前项目内 skills”里`, key: `D704:${dir}:unlisted` });
+        if (!listed.has(dir)) findings.push({ code: 'D704', file: SKILL_INDEX, message: `skills/${dir} 没列在“維護工具索引”里`, key: `D704:${dir}:unlisted` });
     }
     for (const name of listed) {
         if (!present.has(name)) findings.push({ code: 'D704', file: SKILL_INDEX, message: `索引里的 skill ${name} 没有 skills/${name}/SKILL.md`, key: `D704:${name}:missing` });

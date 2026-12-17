@@ -25,7 +25,8 @@ jobs:
           node project/docs-tools/check.mjs
           node --test project/docs-tools/report.test.mjs
   web:
-    runs-on: ubuntu-latest
+    # Pin the Chromium dependency image instead of inheriting Ubuntu runner upgrades.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -63,6 +64,9 @@ jobs:
           FOLIA_COMMIT_NAME_LOOKUP: 'off'
       - name: Install Chromium for layout checks
         run: npm exec -- playwright install --with-deps chromium
+      - name: Verify local PNG/JPEG cover decoding in Chromium
+        if: github.event_name == 'pull_request' && github.head_ref == 'engineering/e03-local-cover' && github.event.pull_request.head.repo.full_name == github.repository
+        run: node project/local-cover-decoder-smoke.cjs
       - name: Exercise responsive guide and player
         run: |
           npm exec -- vite preview --host 127.0.0.1 --port 4173 --strictPort &
@@ -77,5 +81,12 @@ jobs:
         run: |
           npm exec -- playwright test --project components --workers 1 test/component/settingsHelpActions.spec.ts -g '版本更新按钮|按 Esc 关闭|English change headings'
           npm exec -- playwright test --project e2e --workers 1 test/ui/startupOnboarding.spec.ts -g 'startup displays notes|a fresh install is asked'
+        env:
+          FOLIA_COMMIT_NAME_LOOKUP: 'off'
+      - name: Verify mobile search and the Settings Help entry
+        run: |
+          npm exec -- playwright test --project e2e --workers 1 test/ui/mobileSearchEntry.spec.ts
+          npm exec -- playwright test --project e2e --workers 1 test/ui/bravaisToolsPanel.spec.ts -g 'touch viewport'
+          npm exec -- playwright test --project components --workers 1 test/component/settingsHelpActions.spec.ts -g 'the Ponder entry stays available in Settings Help on touch'
         env:
           FOLIA_COMMIT_NAME_LOOKUP: 'off'

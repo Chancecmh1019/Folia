@@ -5,6 +5,7 @@ import type { UnifiedSong } from '../../../types';
 import type { MediaId } from '../../../types/onlineMusic';
 import { formatSongName } from '../../../utils/songNameFormatter';
 import { getSizedCoverUrl } from '../../../utils/coverUrl';
+import { traditionalMusicText } from '../../../utils/traditionalMusicDisplay';
 import { getSongTag, isSongUnavailable } from '../../../services/onlineMusic/songAvailability';
 import { canResolveSongCatalogRef } from '../../../services/onlineMusic/catalogRefs';
 import { getProviderSongMetadata } from '../../../services/onlineMusic/songMetadata';
@@ -120,7 +121,7 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
                                             onClick={() => onOpenArtist(track, artist.name, artist.id, artist.entityId)}
                                             className="enabled:hover:underline disabled:cursor-default"
                                         >
-                                            {artist.name}
+                                            {traditionalMusicText(artist.name)}
                                         </button>
                                     </React.Fragment>
                                 );
@@ -135,7 +136,7 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
                                     onClick={() => onOpenAlbum(track, album.name, album.id, album.entityId)}
                                     className="max-w-[45%] truncate text-left enabled:hover:underline disabled:cursor-default"
                                 >
-                                    {album.name}
+                                    {traditionalMusicText(album.name)}
                                 </button>
                             </>
                         )}

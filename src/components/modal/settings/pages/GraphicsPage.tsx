@@ -9,7 +9,7 @@ import { useThemeSettingsStore } from '../../../../stores/useThemeSettingsStore'
 import { useVisualizerSettingsStore } from '../../../../stores/useVisualizerSettingsStore';
 import type { LyricAntialias } from '../../../../types';
 import { VISUALIZER_FRAME_RATE_OPTIONS } from '../../../../utils/frameRateLimiter';
-import { LYRIC_RENDER_SCALES } from '../../../../utils/lyricRenderQuality';
+import { identifyLyricRenderPreset, LYRIC_RENDER_PRESET_IDS, LYRIC_RENDER_PRESETS, LYRIC_RENDER_SCALES, type LyricRenderPreset } from '../../../../utils/lyricRenderQuality';
 import { lyricAntialiasChoices, lyricRenderScaleChoices } from '../../../visualizer/renderQuality/LyricRenderQualityRows';
 import { NATIVE_BLUR_SUPPORTED } from '../../../../utils/nativeBlurSupport';
 import { openPerfCheck } from '../../../perfCheck/openPerfCheck';
@@ -24,7 +24,7 @@ import { useSettingsPage } from './settingsPageContext';
 // Linux glow fix, the Windows render GPU), and which parts of the interface play reduced motion.
 
 /** Docs page behind the "Fix lyric animation freeze on Linux" switch. */
-const CHROMIUM_FD_EXHAUSTION_DOCS_URL = 'https://folia-site.cielaniska.top/guide/chromium-fd-exhaustion';
+const CHROMIUM_FD_EXHAUSTION_DOCS_URL = 'https://github.com/Chancecmh1019/Folia/blob/main/docs/linux-glyph-cache-fd-leak.md';
 
 /** The rate the frame-rate cap starts at when it is switched on. */
 const FRAME_RATE_WHEN_SWITCHED_ON = 120;
@@ -45,6 +45,7 @@ const O = {
     nativeBlur: option(PERFORMANCE, 'enablePlayerPageNativeBlur', 'options.enablePlayerPageNativeBlur'),
     frameRate: option(PERFORMANCE, 'visualizerFrameRate', 'options.visualizerFrameRate'),
     frameRateValue: option(PERFORMANCE, 'visualizerFrameRateValue', 'options.visualizerFrameRateValue'),
+    lyricRenderPreset: option(PERFORMANCE, 'lyricRenderPreset', 'options.lyricRenderPreset'),
     lyricRenderScale: option(PERFORMANCE, 'lyricRenderScale', 'options.lyricRenderScale'),
     lyricAntialias: option(PERFORMANCE, 'lyricAntialias', 'options.lyricAntialias'),
     backgroundThrottling: option(PERFORMANCE, 'backgroundThrottling', 'options.backgroundThrottling', { electronOnly: true }),
@@ -102,6 +103,7 @@ const GraphicsPage: React.FC = () => {
     // Native blur can drop frames on some GPUs, so switching it on asks first.
     const [nativeBlurAsking, setNativeBlurAsking] = useState(false);
     const frameRateLimited = visualizer.frameRate !== 'off';
+    const renderPreset = identifyLyricRenderPreset(visualizer.renderQuality);
 
     return (
         <>
@@ -145,6 +147,19 @@ const GraphicsPage: React.FC = () => {
                         />
                     </Row>
                 </Reveal>
+                <Row
+                    option={O.lyricRenderPreset}
+                    hint={renderPreset === 'custom' ? t('options.lyricRenderPresetCustom') : undefined}
+                    note={t('options.lyricRenderPresetDesc')}
+                >
+                    <Segmented<LyricRenderPreset | 'custom'>
+                        value={renderPreset}
+                        options={LYRIC_RENDER_PRESET_IDS.map(value => ({ value, label: t(`options.lyricRenderPreset_${value}`) }))}
+                        onChange={value => {
+                            if (value !== 'custom') visualizer.setRenderQuality(LYRIC_RENDER_PRESETS[value]);
+                        }}
+                    />
+                </Row>
                 <Row option={O.lyricRenderScale} note={t('options.lyricRenderScaleDesc')}>
                     <Segmented
                         value={String(visualizer.renderQuality.scale)}

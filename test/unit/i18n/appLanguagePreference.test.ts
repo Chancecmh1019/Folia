@@ -45,15 +45,15 @@ describe('app language preference', () => {
         storage.set('i18nextLng', 'en');
         if (preference) storage.set('folia_app_language', preference);
         const { default: i18n, readStoredAppLanguagePreference } = await start();
-        expect(readStoredAppLanguagePreference()).toBe('system');
-        expect(i18n.resolvedLanguage).toBe('zh-CN');
-        expect(document.documentElement.lang).toBe('zh-CN');
-        expect(setAppLocale).toHaveBeenCalledWith('zh-CN');
+        expect(readStoredAppLanguagePreference()).toBe(preference ?? 'zh-TW');
+        expect(i18n.resolvedLanguage).toBe('zh-TW');
+        expect(document.documentElement.lang).toBe('zh-TW');
+        expect(setAppLocale).toHaveBeenCalledWith('zh-TW');
         expect(storage.has('i18nextLng')).toBe(false);
         expect(setItem).not.toHaveBeenCalled();
     });
 
-    it.each(['en', 'zh-CN', 'zh-TW', 'in', 'vi'] as const)('keeps an explicit %s over the system language', async preference => {
+    it.each(['en', 'zh-TW', 'in', 'vi'] as const)('keeps an explicit %s over the system language', async preference => {
         storage.set('folia_app_language', preference);
         storage.set('i18nextLng', 'zh-TW');
         const { default: i18n, readStoredAppLanguagePreference } = await start();
@@ -70,10 +70,26 @@ describe('app language preference', () => {
         ['fr-FR', 'en'],
     ])('starts a %s system in %s, the same bundle the follow-system switch picks', async (system, expected) => {
         systemLanguage(system);
+        storage.set('folia_app_language', 'system');
         const { default: i18n, applyAppLanguagePreference } = await start();
         expect(i18n.resolvedLanguage).toBe(expected);
         expect(document.documentElement.lang).toBe(expected);
         await expect(applyAppLanguagePreference('system')).resolves.toBe(expected);
+    });
+
+    it('uses Traditional Chinese for a fresh profile even on an English OS', async () => {
+        systemLanguage('en-US');
+        const { default: i18n } = await start();
+        expect(i18n.resolvedLanguage).toBe('zh-TW');
+    });
+
+    it('maps old Simplified Chinese settings to Traditional Chinese without changing provider locales', async () => {
+        storage.set('folia_app_language', 'zh-CN');
+        const { default: i18n, readStoredAppLanguagePreference, applyAppLanguagePreference } = await start();
+        expect(readStoredAppLanguagePreference()).toBe('zh-TW');
+        expect(i18n.resolvedLanguage).toBe('zh-TW');
+        await expect(applyAppLanguagePreference('zh-CN')).resolves.toBe('zh-TW');
+        expect(storage.get('folia_app_language')).toBe('zh-TW');
     });
 
     it('returns to the system language after a manual switch without saving the detected result', async () => {
@@ -91,9 +107,9 @@ describe('app language preference', () => {
 
     it('follows a changed system language on the next launch', async () => {
         storage.set('folia_app_language', 'system');
-        expect((await start()).default.resolvedLanguage).toBe('zh-CN');
-        systemLanguage('zh-TW');
         expect((await start()).default.resolvedLanguage).toBe('zh-TW');
+        systemLanguage('en-US');
+        expect((await start()).default.resolvedLanguage).toBe('en');
         expect(setItem).not.toHaveBeenCalled();
     });
 });

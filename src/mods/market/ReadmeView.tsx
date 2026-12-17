@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { localizeMarketText, traditionalMarketReadme } from './traditionalMarketText';
 import { openOutsideLink, opensThroughDesktopApp } from '../../utils/system/outsideLink';
 import { parseReadme, type ReadmeBlock, type ReadmeInline } from './readmeMarkdown';
 
@@ -75,17 +77,20 @@ const Block: React.FC<{ block: ReadmeBlock }> = ({ block }) => {
 };
 
 export const ReadmeView: React.FC<{ text: string; base: string | null; imageOrigin: string | null }> = ({ text, base, imageOrigin }) => {
+    const { i18n } = useTranslation();
+    const language = i18n.resolvedLanguage ?? i18n.language ?? '';
     // The reader is bounded, but a README is someone else's text: should it still fail, the text is shown as it is
     // rather than taking the window down with it.
     const blocks = useMemo(() => {
         try {
-            return parseReadme(text, { base, imageOrigin });
+            const parsed = parseReadme(text, { base, imageOrigin });
+            return /^zh-(tw|hant)(-|$)/i.test(language) ? traditionalMarketReadme(parsed) : parsed;
         } catch {
             return null;
         }
-    }, [text, base, imageOrigin]);
+    }, [text, base, imageOrigin, language]);
     if (!blocks) {
-        return <div className="select-text whitespace-pre-wrap break-words text-[13px] leading-[21px] text-[color:var(--st-t1)]">{text}</div>;
+        return <div className="select-text whitespace-pre-wrap break-words text-[13px] leading-[21px] text-[color:var(--st-t1)]">{localizeMarketText(text, language)}</div>;
     }
     return (
         <div className="flex select-text flex-col gap-2.5 break-words text-[13px] leading-[21px] text-[color:var(--st-t1)]">
