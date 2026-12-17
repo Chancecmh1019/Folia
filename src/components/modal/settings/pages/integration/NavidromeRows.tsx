@@ -54,6 +54,7 @@ export const NavidromeRows: React.FC = () => {
                 <Toggle checked={enabled} onChange={onToggleNavidrome} />
             </Row>
             <Reveal when={enabled}>
+                <Row sub notice={t('navidrome.mornyeConnectionHint')} />
                 <Row sub option={O.navidromeUrl}>
                     <TextField type="url" value={url} onChange={setNavidromeUrl} placeholder={t('navidrome.serverUrlPlaceholder')} />
                 </Row>

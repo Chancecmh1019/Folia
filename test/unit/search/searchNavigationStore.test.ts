@@ -5,13 +5,14 @@ import {
     getSearchKinds,
     isLibrarySearchCollection,
     resolveCommandPaletteSearchSource,
+    selectFreshWebSearchSource,
     setLocalSearchCollectionsReader,
     useSearchNavigationStore,
 } from '@/stores/useSearchNavigationStore';
 import { getNavidromeConfig, navidromeApi } from '@/services/navidromeService';
 import { getOnlineMusicProvider } from '@/services/onlineMusic/providerRegistry';
 import type { UnifiedSong } from '@/types';
-import type { OnlineSearchProvider, ProviderCollection } from '@/types/onlineMusic';
+import type { OnlineSearchProvider, ProviderAccountSummary, ProviderCollection } from '@/types/onlineMusic';
 import type { LocalLibraryAssignment, LocalLibraryEntity } from '@/types/localLibrary';
 
 vi.mock('@/services/navidromeService', () => ({
@@ -616,5 +617,23 @@ describe('useSearchNavigationStore', () => {
             useSearchNavigationStore.getState().clearSearchHistory();
             expect(useSearchNavigationStore.getState().searchHistory).toEqual([]);
         });
+    });
+});
+
+describe('fresh Web home online search', () => {
+    const online = (providerId: string, configured: boolean): ProviderAccountSummary => ({
+        providerId, availability: { configured },
+    } as ProviderAccountSummary);
+    const sources = [online('kugou', false), online('qq', true), online('audius', true)];
+    const isGuest = (provider: ProviderAccountSummary) => provider.providerId === 'audius';
+
+    it('chooses the ready guest source instead of an unconfigured implicit default', () => {
+        expect(selectFreshWebSearchSource('kugou', '', sources, isGuest)).toBe('audius');
+    });
+
+    it('retains explicitly selected sources, configured sources, and the notice when no guest source is ready', () => {
+        expect(selectFreshWebSearchSource('kugou', 'kugou', sources, isGuest)).toBe('kugou');
+        expect(selectFreshWebSearchSource('qq', '', sources, isGuest)).toBe('qq');
+        expect(selectFreshWebSearchSource('kugou', '', sources.slice(0, 2), isGuest)).toBe('kugou');
     });
 });

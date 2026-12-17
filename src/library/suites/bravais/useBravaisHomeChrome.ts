@@ -16,7 +16,7 @@ import { useBravaisSeamStore } from './bravaisSeamLevel';
 import { selectBravaisHasCurrentSong } from './bravaisBack';
 import { usePlaybackStore } from '../../../stores/usePlaybackStore';
 import { useUpdateIndicator } from '../../../hooks/useUpdateIndicator';
-import { resolveSearchSource, useSearchNavigationStore } from '../../../stores/useSearchNavigationStore';
+import { resolveHomeOnlineSearchSource, resolveSearchSource, useSearchNavigationStore } from '../../../stores/useSearchNavigationStore';
 
 // src/library/suites/bravais/useBravaisHomeChrome.ts
 // 首页缝里与来源无关的那一部分（设计稿 §10.5）：一级页签（首页两级页签的组：Folia、当前在线音源、本地、Navidrome，后面接
@@ -134,7 +134,7 @@ export const useBravaisHomeChrome = ({
     // 两步必须用同一个来源：在线页签是当前 provider（resolveSearchSource 对在线页签只会回落到网易）。
     const submitSearch = useCallback(async (query: string) => {
         const { tab: current, providerId: activeProviderId, props: host } = latest.current;
-        const sourceTab = isOnlineHomeTab(current) ? activeProviderId : resolveSearchSource(current);
+        const sourceTab = isOnlineHomeTab(current) ? resolveHomeOnlineSearchSource(activeProviderId) : resolveSearchSource(current);
         const didSearch = await useSearchNavigationStore.getState().submitSearch({
             query,
             sourceTab,

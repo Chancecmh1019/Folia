@@ -6021,6 +6021,7 @@ export default {
     "notImage": "That file is not an image Folia can read"
   },
   "navidrome": {
+    "mornyeConnectionHint": "For Mornye-Python, enter your own server address and its separate Subsonic username and password. You do not need a Mornye account. In the web app, use an HTTPS server that allows requests from this Folia site.",
     "title": "Navi",
     "enable": "Connect Navidrome (Experimental)",
     "settings": "Navidrome Settings",
