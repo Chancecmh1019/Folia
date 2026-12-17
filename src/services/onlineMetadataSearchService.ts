@@ -207,8 +207,8 @@ export const isLocalMetadataAutoMatchEnabled = (): boolean => {
 // none taken (no results included) is searched once more without the album before the next source is asked: a long
 // soundtrack title in the query can make a source find nothing. The candidates are still scored against the
 // album. A search that fails is not made again. A source that is not there is passed over, logged once. A source that
-// fails (either search) hands on to the next, except the last, whose failure is the answer; none there at all, or every
-// search answering with none taken, is no match. With every metadata switch off nothing is asked at all: that is the
+// fails (either search) hands on to the next. If no later source supplies a match, retain the failure so a partially
+// unavailable search is not recorded as no-match. No ready sources, or all sources answering with none taken, is no match. With every metadata switch off nothing is asked at all: that is the
 // one place an automatic metadata search starts, so the switches cannot be forgotten by a caller.
 export async function findAutomaticOnlineMetadataCandidate(
     song: LocalSong,
@@ -223,6 +223,7 @@ export async function findAutomaticOnlineMetadataCandidate(
     // The sources searched again without the album, said in one line once the song's search has ended: a library
     // filled in the background would otherwise write a line per source for nearly every soundtrack song.
     const searchedAgain: OnlineMetadataSource[] = [];
+    let failure: { error: unknown } | undefined;
     try {
         for (const [index, source] of sources.entries()) {
             const last = index === sources.length - 1;
@@ -242,10 +243,12 @@ export async function findAutomaticOnlineMetadataCandidate(
                 }
                 if (accepted) return accepted;
             } catch (error) {
-                if (last || (error as Error).name === 'AbortError') throw error;
+                if (last || signal?.aborted || (error instanceof Error && error.name === 'AbortError')) throw error;
+                failure = { error };
                 console.warn(`[LocalMusic] ${source} metadata search failed, falling back to ${sources[index + 1]}:`, error);
             }
         }
+        if (failure) throw failure.error;
         return null;
     } finally {
         if (searchedAgain.length > 0) {

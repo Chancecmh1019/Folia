@@ -17,6 +17,9 @@ const NOTICE_IGNORED_CHARS_PATTERN = /[\s\p{P}\p{S}]+/gu;
 // 以及“此歌曲为没有填词的纯音乐，请您欣赏”这类带前缀的写法（含繁体）。必须整行锚定。
 const NOTICE_PREFIX = '(?:[此本](?:首)?(?:歌曲|曲目|作品|乐曲|曲)?[为是]?)?(?:(?:没有|无)(?:填词|歌词)的)?';
 const PURE_MUSIC_NOTICE_LINE = new RegExp(`^${NOTICE_PREFIX}[纯純]音[乐樂]敬?[请請][您你]?欣[赏賞]$`);
+// QQ also returns this complete notice without the closing greeting. Keep the
+// full sentence anchored so a bare title or an ordinary lyric is not removed.
+const QQ_INSTRUMENTAL_NOTICE_LINE = /^此歌曲[为為][没沒]有填[词詞]的[纯純]音[乐樂]$/u;
 // 标题行常见写法“歌名 - 歌手”。
 const HEADER_LINE_PATTERN = /\s[-–—]\s/;
 const isStaffCreditLine = createStaffCreditMatcher();
@@ -50,9 +53,10 @@ const splitCleanLyricLines = (text?: string | null): string[] => {
         .filter(line => line && !JSON_LINE_PATTERN.test(line));
 };
 
-const isPureMusicNoticeLine = (line: string): boolean => (
-    PURE_MUSIC_NOTICE_LINE.test(line.replace(NOTICE_IGNORED_CHARS_PATTERN, ''))
-);
+const isPureMusicNoticeLine = (line: string): boolean => {
+    const normalized = line.replace(NOTICE_IGNORED_CHARS_PATTERN, '');
+    return PURE_MUSIC_NOTICE_LINE.test(normalized) || QQ_INSTRUMENTAL_NOTICE_LINE.test(normalized);
+};
 
 // 提示语旁边允许出现的非歌词行：制作人员署名、“字段：内容”形状的元数据、“歌名 - 歌手”标题、纯符号占位。
 const isNoticeCompanionLine = (line: string): boolean => {

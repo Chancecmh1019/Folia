@@ -1037,6 +1037,32 @@
       },
       "changes": [
         {
+          "id": "qq-instrumental-notice",
+          "kind": "fix",
+          "scope": "lyrics",
+          "summary": "Keep QQ instrumental notices out of synced lyrics",
+          "detail": {
+            "en": "Treat the complete instrumental notice as a track status, not as a timed lyric. Ordinary lyrics and their timing are unchanged.",
+            "zh-TW": "將 QQ 音樂的完整純音樂提示辨識為曲目狀態，不再當作同步歌詞。一般歌詞與時間軸不變。",
+            "zh-CN": "将 QQ 音乐的完整纯音乐提示识别为曲目状态，不再当作同步歌词。普通歌词和时间轴不变。",
+            "ja": "QQ Music のインストゥルメンタル案内を曲の状態として扱い、同期歌詞には含めません。通常の歌詞とタイミングは変わりません。",
+            "ko": "QQ Music의 연주곡 안내를 곡 상태로 처리하고 동기화 가사에는 넣지 않습니다. 일반 가사와 타이밍은 그대로입니다。"
+          }
+        },
+        {
+          "id": "metadata-incomplete-search",
+          "kind": "fix",
+          "scope": "metadata",
+          "summary": "Distinguish failed lookups from no metadata match",
+          "detail": {
+            "en": "If one source fails and no later source matches, report an incomplete lookup instead of no match. A valid fallback result can still be used.",
+            "zh-TW": "若有音源查詢失敗，且其他音源沒有找到相符的結果，會標示為查詢未完成，而不是「找不到」。其他音源找到的有效結果仍可採用。",
+            "zh-CN": "若有音源查询失败，且其他音源没有找到匹配结果，会标记为查询未完成，而不是「找不到」。其他音源找到的有效结果仍可使用。",
+            "ja": "一部の検索先でエラーが起き、ほかの検索先でも一致しない場合は、該当なしではなく検索未完了として扱います。ほかの検索先で一致した結果は引き続き利用できます。",
+            "ko": "일부 소스에서 오류가 나고 나머지 소스에서도 일치하는 결과를 찾지 못하면, 일치 항목 없음이 아니라 검색 미완료로 처리합니다. 다른 소스의 유효한 결과는 그대로 사용할 수 있습니다."
+          }
+        },
+        {
           "id": "ytm-catalog-preference-access",
           "kind": "fix",
           "scope": "ytm",
@@ -1053,7 +1079,7 @@
           "id": "fresh-profile-directory",
           "kind": "fix",
           "scope": "desktop",
-          "summary": "Isolate new profiles under the publisher directory",
+          "summary": "Keep new Folia profiles separate from upstream",
           "detail": {
             "en": "New installs use folia.app/folia. Existing profiles use their previous location to retain credentials and library paths.",
             "zh-TW": "新安裝使用 folia.app/folia。既有設定檔沿用原位置，保留登入資料及曲庫路徑。",

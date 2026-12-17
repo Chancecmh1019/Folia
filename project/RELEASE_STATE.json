@@ -1,5 +1,19 @@
 {
-  "lastPublished": null,
+  "lastPublished": {
+    "version": "v0.0.1-dev.1",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1",
+    "sha": "fdb624de1dda5c83758d67d23dd4de13f2ecb463",
+    "publishedAt": "2026-12-17T05:23:47Z",
+    "prerelease": true,
+    "assets": [
+      "Folia-0.0.1-dev.1-windows-x64-setup.exe",
+      "Folia-0.0.1-dev.1-macos-arm64.dmg",
+      "Folia-0.0.1-dev.1-linux-x64.deb",
+      "Folia-0.0.1-dev.1-web.tar.gz",
+      "SHA256SUMS.txt"
+    ],
+    "limits": "Publication is verified; it does not establish macOS notarization, real service account acceptance or the deployed Vercel revision."
+  },
   "publicReleaseNotes": "English only, without a language heading. In-app notes remain localized.",
   "initialCandidate": {
     "branch": "release/integration-20261215",
@@ -10,14 +24,30 @@
     "historical": true
   },
   "platforms": {
-    "Web": "The live site and CI build are distinct from downloadable public Releases. Final common-version verification pending.",
-    "Windows": "Internal installer tested in hosted CI. Final shared candidate and live service acceptance pending.",
-    "macOS": "Exact downloaded-DMG first launch with normal system protection pending.",
-    "Linux": "Hosted Debian installer qualification exists for an earlier engineering candidate. Final shared candidate pending."
+    "Web": "Dev.1 downloadable archive confirmed. Vercel Production is separate and must be verified independently.",
+    "Windows": "Dev.1 public x64 installer confirmed; dev.2 hosted installed playback, seek, lyrics, pause and uninstall passed on recorded candidate only.",
+    "macOS": "Dev.1 public arm64 disk image confirmed; notarization and exact downloaded-image first launch are not established.",
+    "Linux": "Dev.1 public x64 DEB confirmed; current candidate evidence is tracked per SHA."
   },
   "firstScheduledEvaluationTaipei": "2026-12-15T17:00:00+08:00",
   "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
-  "currentCandidate": null,
+  "currentCandidate": {
+    "version": "v0.0.1-dev.2",
+    "branch": "release/desktop-0.0.1-dev.2",
+    "sha": "7c8daf91429cfd4cc4c34b235f139769c87f9c4f",
+    "pullRequest": 112,
+    "published": false,
+    "observedAt": "2026-12-17T11:28:12Z",
+    "ci": {
+      "Web": 50039626012,
+      "Windows": 50039615038,
+      "macOS": 50039615006,
+      "Linux": 50039615052,
+      "distribution": 50039625949
+    },
+    "limits": "All four hosted builds pass on this SHA. Windows and Linux install and play synthetic WAV/LRC; macOS mounts/installs/plays on an Apple Silicon runner but normal downloaded first launch remains unverified. Web built archive and Chromium smoke pass; Vercel Production is not updated. Scope corrections after this snapshot require a new candidate and exact evidence.",
+    "supersession": "This SHA is historical when the release branch includes the merged #114 and #115 fixes; its platform results and assets do not qualify the combined revision."
+  },
   "cadence": "Daily 17:00 Asia/Taipei; release sooner when qualified. Stable and Dev require Web, Windows, macOS and Linux from one source SHA and version.",
   "historicalWebCandidate": {
     "branch": "release/0.0.1-web-preview-3",
