@@ -54,7 +54,9 @@ beforeEach(() => {
 describe('YouTube Music normalization', () => {
     it('shows provider-localized names from the real mod setting without changing a recording identity or app language', async () => {
         const section = settingsSectionsRegistry.get('ytm:metadata')!.def;
-        expect(section.settings).toMatchObject([{ key: 'language', defaultValue: 'auto' }]);
+        expect(section.settings).toMatchObject([{ key: 'language', defaultValue: 'auto', options: [
+            { value: 'auto' }, { value: 'ja' }, { value: 'ko' }, { value: 'zh-TW' }, { value: 'zh-CN' }, { value: 'en' },
+        ] }]);
         let preferred = 'auto';
         const appLanguage = i18n.language;
         request.mockImplementation((operation, params) => {
@@ -62,9 +64,13 @@ describe('YouTube Music normalization', () => {
                 preferred = String(params.language);
                 return preferred;
             }
+            if (operation === 'album') return {
+                collection: { id: 'MPREb_x', type: 'album', coverUrl: '', name: preferred },
+                items: [],
+            };
             return { items: [
-                wireSong('m9SMT5ipbxk', { name: preferred === 'ja' ? 'アイドル' : 'Idol' }),
-                wireSong('cover000001', { name: preferred === 'ja' ? 'アイドル（カバー）' : 'Idol (Cover)' }),
+                wireSong('m9SMT5ipbxk', { name: preferred === 'ja' ? 'アイドル' : preferred === 'ko' ? '아이돌' : 'Idol' }),
+                wireSong('cover000001', { name: preferred === 'ja' ? 'アイドル（カバー）' : preferred === 'ko' ? '아이돌 (커버)' : 'Idol (Cover)' }),
             ] };
         });
         const search = () => ytmProvider.search!.searchSongs('idol', 30, 0);
@@ -76,6 +82,13 @@ describe('YouTube Music normalization', () => {
             expect(japanese.items.map(song => song.name)).toEqual(['アイドル', 'アイドル（カバー）']);
             expect(japanese.items.map(getPlaybackSongKey)).toEqual(english.items.map(getPlaybackSongKey));
             expect(getPlaybackSongKey(japanese.items[0])).not.toEqual(getPlaybackSongKey(japanese.items[1]));
+            section.access.set({ language: 'ko' });
+            expect((await search()).items.map(song => song.name)).toEqual(['아이돌', '아이돌 (커버)']);
+            const album = () => ytmProvider.catalog!.getAlbumDetail!('MPREb_x');
+            expect((await album())?.name).toBe('ko');
+            section.access.set({ language: 'zh-TW' });
+            expect((await album())?.name).toBe('zh-TW');
+            expect((await search()).items.map(song => song.name)).toEqual(['Idol', 'Idol (Cover)']);
             expect(i18n.language).toBe(appLanguage);
         } finally {
             section.access.reset();
@@ -296,6 +309,25 @@ describe('YouTube Music provider', () => {
         expect(warn).toHaveBeenLastCalledWith('[Ytm] The liked list gave the same page token twice: 2 songs were read in 2 request(s), the hearts of the others stay as they were');
         log.mockRestore();
         warn.mockRestore();
+    });
+
+    it('labels scoped YouTube Music Mix cards, but not guest Mix or ordinary playlists', async () => {
+        const collection = { type: 'playlist', name: 'Same title', coverUrl: '', description: 'Original description' };
+        request.mockResolvedValueOnce({ sections: [{ title: 'For you', items: [
+            { kind: 'collection', collection: { ...collection, id: 'RDEMowned', mix: true, accountMixScope: 'internal-fixture' } },
+            { kind: 'collection', collection: { ...collection, id: 'RDEMguest', mix: true } },
+            { kind: 'collection', collection: { ...collection, id: 'PLordinary', accountMixScope: 'internal-fixture' } },
+        ] }] });
+        const page = await ytmProvider.explore!.getFeed();
+        const cards = page.sections.flatMap(section => section.items).flatMap(item => item.kind === 'collection' ? [item.collection] : []);
+        expect(cards.map(card => card.description)).toEqual([
+            expect.stringMatching(/YouTube Music.*Mix|Mix.*YouTube Music/), 'Original description', 'Original description',
+        ]);
+        expect(cards[0].description).toContain('Original description');
+        expect(cards[0].description).not.toContain('internal-fixture');
+        expect(cards[0].providerData).toMatchObject({ accountMixScope: 'internal-fixture' });
+        const recommended = await ytmProvider.recommendations!.getRecommendedCollections!(10);
+        expect(recommended.map(card => card.description)).toEqual(cards.map(card => card.description));
     });
 
     it('turns the explore page into sections of songs and cards, each section told apart', async () => {
@@ -813,6 +845,22 @@ describe('YouTube Music provider', () => {
         request.mockResolvedValueOnce(wireSong('m9SMT5ipbxk', { name: 'Idol' }));
         await expect(alias(normalizeYtmSong(wireSong()))).resolves.toMatchObject({ title: 'Idol', artist: 'YOASOBI' });
         expect(request).toHaveBeenLastCalledWith('song_detail_en', { id: 'm9SMT5ipbxk' });
+    });
+
+    it.each([
+        ['아이돌', 'Idol'],
+        ['偶像', 'Idol'],
+    ])('uses the English catalog title as a lyric-search alias for %s', async (title, aliasTitle) => {
+        const id = 'm9SMT5ipbxk';
+        const song = normalizeYtmSong(wireSong(id, { name: title }));
+        const alias = ytmProvider.lyrics!.getSearchAlias!;
+        request.mockImplementation((operation) => operation === 'song_detail_en'
+            ? wireSong(id, { name: aliasTitle })
+            : wireSong(id, { name: title }));
+        await expect(alias(song)).resolves.toMatchObject({ title: aliasTitle, artist: 'YOASOBI' });
+        expect(request).toHaveBeenCalledExactlyOnceWith('song_detail_en', { id });
+        request.mockResolvedValueOnce(wireSong('cover000001', { name: aliasTitle }));
+        await expect(alias(song)).resolves.toBeNull();
     });
 
     it('gives the artist\'s name from the English page for a name that is not in Latin letters, and from the Chinese page for one that is', async () => {

@@ -53,7 +53,7 @@ import { getNavidromeMatchCacheKey, type NavidromeMatchData, type NavidromeSong 
 import { applyQueueAddBehavior } from '../../../../utils/queueAddBehavior';
 import { loadOnlineLyricsState, resolveOnlineLyrics, saveOnlineLyricsState, getOnlineLyricsStateCacheKey } from '../../../../utils/onlineLyricsState';
 import { isSameLocalSongRecord } from '../../../../utils/localSongRecordEquality';
-import { getLocalCoverAssetUrl } from '../../../../services/localCoverAssetUrl';
+import { getLocalCoverAssetUrl, isLocalCoverAssetUrl } from '../../../../services/localCoverAssetUrl';
 import { patchLocalSongLyricMatch } from '../../../../services/localLibraryCatalogService';
 import {
     LOCAL_LYRIC_SEARCH_STOP_EVENT,
@@ -653,9 +653,9 @@ export function useLibraryPlaybackController({
     const resolveLocalMetadataUI = useCallback(async (localData: LocalSong, matchedSong: SongResult | null) => {
         const localCoverUrl = getLocalCoverAssetUrl(localData.localCoverAssetId, 1024);
         const preferOnlineCover = localData.useOnlineCover === true;
-        const coverUrl = preferOnlineCover
+        const coverUrl = getLocalCoverAssetUrl(localData.libraryCover?.assetId, 1024) || (preferOnlineCover
             ? (localData.onlineMetadata?.coverUrl || localCoverUrl || null)
-            : localCoverUrl;
+            : localCoverUrl);
 
         const resolvedLyrics = await resolveLocalSongLyrics(
             localData,
@@ -862,7 +862,9 @@ export function useLibraryPlaybackController({
 
         if (initialMeta.coverUrl) {
             const initialCoverSource = initialMeta.coverUrl;
-            loadCachedOrFetchCover(`cover_local_${preparedLocalSong.id}`, initialCoverSource).then((resolvedCoverUrl) => {
+            const loadCover = isLocalCoverAssetUrl(initialCoverSource)
+                ? Promise.resolve(initialCoverSource) : loadCachedOrFetchCover(`cover_local_${preparedLocalSong.id}`, initialCoverSource);
+            loadCover.then((resolvedCoverUrl) => {
                 // A refresh may have picked another source meanwhile (the record changed): its cover stands.
                 if (askedSongKeyRef.current === initialSongKey && shownCoverSourceRef.current?.source === initialCoverSource) {
                     setManagedCachedCoverUrl(resolvedCoverUrl);
@@ -936,7 +938,9 @@ export function useLibraryPlaybackController({
                 if (updatedMeta.coverUrl && updatedMeta.coverUrl !== initialMeta.coverUrl) {
                     const updatedCoverSource = updatedMeta.coverUrl;
                     shownCoverSourceRef.current = { songKey: initialSongKey, source: updatedCoverSource };
-                    loadCachedOrFetchCover(`cover_local_${updatedLocalSong.id}`, updatedCoverSource).then((resolvedCoverUrl) => {
+                    const loadCover = isLocalCoverAssetUrl(updatedCoverSource)
+                        ? Promise.resolve(updatedCoverSource) : loadCachedOrFetchCover(`cover_local_${updatedLocalSong.id}`, updatedCoverSource);
+                    loadCover.then((resolvedCoverUrl) => {
                         if (askedSongKeyRef.current === initialSongKey && shownCoverSourceRef.current?.source === updatedCoverSource) {
                             setManagedCachedCoverUrl(resolvedCoverUrl);
                         } else if (resolvedCoverUrl && isBlobObjectUrl(resolvedCoverUrl)) {

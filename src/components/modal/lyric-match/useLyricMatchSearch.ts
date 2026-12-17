@@ -69,6 +69,7 @@ export const useLyricMatchSearch = (
     // The aliases the results were ranked with (lyricMatchSources.ts): the window scores each row with them.
     const [aliases, setAliases] = useState<MatchAliases | undefined>(undefined);
     const [isSearching, setIsSearching] = useState(false);
+    const [failedQuery, setFailedQuery] = useState<{ text: string; source: LyricMatchSource } | null>(null);
     const [selectedResult, setSelectedResult] = useState<SongResult | null>(null);
     const requestIdRef = useRef(0);
     const searchedSourceRef = useRef(source);
@@ -84,6 +85,7 @@ export const useLyricMatchSearch = (
             if (anew) {
                 requestIdRef.current += 1;
                 setIsSearching(false);
+                setFailedQuery(null);
                 setResults([]);
                 setAliases(undefined);
                 setSelectedResult(null);
@@ -93,6 +95,7 @@ export const useLyricMatchSearch = (
 
         const requestId = ++requestIdRef.current;
         setIsSearching(true);
+        setFailedQuery(null);
         setResults([]);
         setAliases(undefined);
         setSelectedResult(null);
@@ -106,6 +109,8 @@ export const useLyricMatchSearch = (
             setAliases(found.aliases);
             setSelectedResult(pickResult?.(found.songs) ?? null);
         } catch (error) {
+            if (requestId !== requestIdRef.current) return;
+            setFailedQuery({ text, source: activeSource });
             console.error('[LyricMatch] Search failed:', error);
         } finally {
             if (requestId === requestIdRef.current) {
@@ -124,6 +129,7 @@ export const useLyricMatchSearch = (
             return;
         }
         requestIdRef.current += 1;
+        setFailedQuery(null);
         setResults([]);
         setAliases(undefined);
         setSelectedResult(null);
@@ -154,6 +160,8 @@ export const useLyricMatchSearch = (
         results,
         aliases,
         isSearching,
+        searchFailed: failedQuery?.source === source,
+        retry: () => failedQuery?.source === source ? runSearch(failedQuery.text, source) : undefined,
         selectedResult,
         setSelectedResult,
         /** Searches the text in the box on the source the window is on. */

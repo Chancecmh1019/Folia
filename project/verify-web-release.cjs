@@ -28,13 +28,17 @@ function verifyVersion(tag, manifestVersion) {
 }
 
 function renderNotes(tag, source, release) {
-  // Public GitHub release copy is English-only. The app still uses the full localized catalog.
-  const lines = [`# Folia Web Preview · ${tag}`, '', `Source: [\`${source.slice(0, 12)}\`](${repoUrl}/tree/${source})`, '', release.intro.en, ''];
+  const lines = [`# Folia Web Preview · ${tag}`, '', `Source: [\`${source.slice(0, 12)}\`](${repoUrl}/tree/${source})`, ''];
+  if (release.compareFrom) {
+    assert(webTag.test(release.compareFrom) && release.compareFrom !== tag, 'Invalid previous Web release tag');
+    lines.push(`[Compare with ${release.compareFrom}](${repoUrl}/compare/${release.compareFrom}...${source})`, '');
+  }
+  lines.push(release.intro.en, '');
   for (const kind of sectionKinds) {
     const items = release.changes.filter(item => item.kind === kind);
     if (!items.length) continue;
     lines.push('## ' + notes.sections[kind].en, '');
-    for (const item of items) lines.push(`- **\`${item.kind}(${item.scope}):\` ${item.summary}** — ${item.detail.en}`);
+    for (const item of items) lines.push(`- **\`${item.kind}(${item.scope}):\` ${item.summary}**. ${item.detail.en}`);
     lines.push('');
   }
   return lines.join('\n');

@@ -1,22 +1,48 @@
-# {{TAG}}
+# Folia {{TAG}}
 
-## 發行範圍
+{{INTRO}}
 
-此為預覽版。列出已通過驗收的平台、尚未提供的平台及已知限制。本發行版的驗證以實際產物及測試紀錄為準。
+- Release channel: {{CHANNEL}}
+- Source revision: [`{{SOURCE_COMMIT}}`]({{SOURCE_URL}})
+- Full comparison: [`{{PREVIOUS_TAG}}` → `{{TAG}}`]({{COMPARE_URL}})
 
-## 下載與驗證
+## Features
 
-僅列出此版本 GitHub Release 實際上傳且可下載的產物。每項需寫明平台、架構、版本、簽署狀態及 SHA-256；尚無產物的平台標示為「未提供」。若有安裝或回復步驟，連到對應版本的說明。
+- `feat({{SCOPE}})`: {{USER_VISIBLE_CHANGE}}
 
-## 驗證紀錄
+## Fixes
 
-- 版本：`{{VERSION}}`
-- 基準版本：`{{BASE_VERSION}}`
-- 預覽通道：`{{PRERELEASE_LABEL}}`
-- 對應來源：`{{TARGET_REF}}`（另列完整提交識別碼與 CI 連結）
+- `fix({{SCOPE}})`: {{WHAT_CHANGED_AND_WHY}}
 
-## 變更與限制
+## Downloads and verification
 
-只列此版本已驗證的變更。發布前補齊英文與繁體中文說明。
+| Platform | Architecture | Download | Signing or trust status | SHA-256 |
+| --- | --- | --- | --- | --- |
+| {{PLATFORM}} | {{ARCHITECTURE}} | [{{ARTIFACT_NAME}}]({{VERIFIED_ASSET_URL}}) | {{STATUS}} | {{SHA256}} |
 
-[發布政策](../docs/release-policy.zh-TW.md)
+- [Installation guide]({{INSTALLATION_URL}})
+- [Checksums]({{CHECKSUMS_URL}})
+- [Build and platform verification]({{VERIFICATION_URL}})
+
+## Compatibility and known limitations
+
+{{PLATFORM_SCOPE_PROVIDER_REQUIREMENTS_AND_KNOWN_LIMITATIONS}}
+
+## Upgrade and rollback
+
+{{DATA_PRESERVATION_AND_ROLLBACK_INSTRUCTIONS}}
+
+Folia is an independent distribution of [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major), licensed under AGPL-3.0. Original authorship and source history are retained.
+
+<!-- Maintainer checklist: remove this comment and replace all placeholders before publishing.
+Use English only for the GitHub Release body. Do not add a language heading or use emojis.
+Use plain English after each feat(scope) or fix(scope) prefix. Omit empty sections.
+For the first stable release, fold all relevant shipped preview changes into the body once,
+then add intervening verified changes through the exact candidate. For later releases,
+compare the prior published tag in the same channel. Never treat an unmerged PR as shipped.
+Stable and Dev both require Web, Windows, macOS, Linux, Android, and iOS at one version and source SHA.
+Use only vX.Y.Z-dev.N for Dev. Deduplicate cumulative notes and disclose version-only builds.
+Link the verified Taiwan App Store build for stable iOS, or the verified external TestFlight build for Dev. Do not attach an IPA or publish subsets.
+Use node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory> for either channel.
+Keep the app's localized notes aligned with the exact shipped version.
+-->

@@ -1,3 +1,4 @@
+import { traditionalDisplayLyrics } from '../../../utils/traditionalMusicDisplay';
 import { useMemo } from 'react';
 import { useNowPlayingCardPositioningEntry } from './now-playing-toast/useNowPlayingCardPositioningEntry';
 import { useNowPlayingCardLayoutStore } from './now-playing-toast/nowPlayingCardLayoutStore';
@@ -55,7 +56,7 @@ export const useAppOverlaysModel = (deps: AppOverlaysDeps): AppOverlaysModel => 
     // The held picture, not the live one: a blend keeps song, lyrics, duration and cover describing
     // the same track for its whole length. See the note on `coverUrl` above.
     const displaySong = usePlaybackStore(selectDisplaySong);
-    const displayLyrics = usePlaybackStore(selectDisplayLyrics);
+    const displayLyrics = traditionalDisplayLyrics(usePlaybackStore(selectDisplayLyrics));
     const displayCoverUrl = usePlaybackStore(selectDisplayCoverUrl);
     const displayDuration = usePlaybackStore(selectDisplayDuration);
     const displayPlayerState = usePlaybackStore(selectDisplayPlayerState);

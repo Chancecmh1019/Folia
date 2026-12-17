@@ -59,6 +59,7 @@ import PlaylistSelectionDialog from '../../../../components/shared/PlaylistSelec
 import TextInputDialog from '../../../../components/shared/TextInputDialog';
 import ConfirmDialog from '../../../../components/shared/ConfirmDialog';
 import GridDailyRecommendationControls from './GridDailyRecommendationControls';
+import { getYtmUploadPageUrl, isYtmPrivateUpload } from '../../../../services/onlineMusic/ytmUploadPage';
 import { SidePanelList, TrackListItem } from '../../../../components/shared/SidePanelList';
 import { GridListSearchButton } from '../../../../components/shared/GridListSearchButton';
 import { LocalTrackSortDirectionButton, LocalTrackSortMenu } from '../../../../components/shared/LocalTrackSortMenu';
@@ -1214,6 +1215,7 @@ export const GridView: React.FC<GridViewProps> = ({
                                 sourceLabel={showTrackSource && item.rawTrack ? getTrackSourceLabel(item.rawTrack, t) : undefined}
                                 swappedFromLabel={showTrackSource && item.rawTrack ? getTrackSwappedFromLabel(item.rawTrack, t) || undefined : undefined}
                                 sourceHue={showTrackSource && item.rawTrack ? trackSourceHue(getTrackSourceKey(item.rawTrack)) : undefined}
+                                ytmUploadPageUrl={mode === 'tracks' && item.rawTrack ? getYtmUploadPageUrl(item.rawTrack) : null}
                                 sourcesVersion={sourcesVersion}
                                 isEditMode={isEditMode}
                                 onRemoveTrack={isRemovingTrack ? undefined : () => {
@@ -1231,7 +1233,7 @@ export const GridView: React.FC<GridViewProps> = ({
                                     return () => void mutations?.matchSong(track);
                                 })()}
                                 onSelect={() => {
-                                    if (mode === 'tracks' && onSelectTrack && item.rawTrack) {
+                                    if (mode === 'tracks' && onSelectTrack && item.rawTrack && !isYtmPrivateUpload(item.rawTrack)) {
                                         persistNavigationState(idx);
                                         onSelectTrack(item.rawTrack, contextActionTracks);
                                     } else if (mode === 'collection' && onSelectCollection) {
@@ -1403,7 +1405,7 @@ export const GridView: React.FC<GridViewProps> = ({
 
                 const focusedItem = gridItems[focusedIndex];
                 if (!focusedItem) return;
-                if (mode === 'tracks' && onSelectTrack && focusedItem.rawTrack) {
+                if (mode === 'tracks' && onSelectTrack && focusedItem.rawTrack && !isYtmPrivateUpload(focusedItem.rawTrack)) {
                     e.preventDefault();
                     persistNavigationState(focusedIndex);
                     onSelectTrack(focusedItem.rawTrack, contextActionTracks);
@@ -2347,6 +2349,7 @@ export const GridView: React.FC<GridViewProps> = ({
                             index={index}
                             style={style}
                             isUnavailable={isTrackShownUnplayable(track)}
+                            ytmUploadPageUrl={getYtmUploadPageUrl(track)}
                             // 列表里一行只有一串字：换过来源的在来源后面带同一个记号（悬停说明在卡片上）。
                             sourceLabel={showTrackSource ? `${getTrackSourceLabel(track, t)}${getTrackSwappedFromLabel(track, t) ? ` ${TRACK_SWAPPED_MARK}` : ''}` : undefined}
                             unavailableLabel={getTrackUnplayableLabel(track, t, t('status.songUnavailableTag'))}

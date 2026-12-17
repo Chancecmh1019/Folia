@@ -96,6 +96,28 @@ describe('the search of the lyric match window', () => {
         expect(shown()).toEqual({ results: ['a', 'b'], chosen: null, searching: false });
     });
 
+    it('lets a failed provider search be retried and distinguishes a successful empty result', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        await draw(named);
+        await does(() => lastAsked().fail(new Error('provider unavailable')));
+        expect(search.searchFailed).toBe(true);
+        await does(() => search.retry());
+        expect(lastAsked()).toMatchObject({ source: 'qq', text: OWN_TEXT });
+        await does(() => lastAsked().answer([]));
+        expect(search.searchFailed).toBe(false);
+        expect(search.results).toEqual([]);
+    });
+
+    it('ignores an older provider failure after the listener switches source', async () => {
+        await draw(named);
+        const older = lastAsked();
+        await does(() => search.setSource('kugou'));
+        await does(() => lastAsked().answer([result('current')]));
+        await does(() => older.fail(new Error('stale')));
+        expect(search.searchFailed).toBe(false);
+        expect(search.results.map(item => item.id)).toEqual(['current']);
+    });
+
     // A local file waits for what it shows: its search text and scores are made of it.
     it('searches nothing until the song is ready, then its own text once', async () => {
         await draw(named, { ready: false });

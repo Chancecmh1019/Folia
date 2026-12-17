@@ -43,7 +43,7 @@ const WEB_LOGIN_TTL_MS = 12 * 60 * 1000;
 
 // A letter of any script but Latin.
 const NON_LATIN_LETTER = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
-const EAST_ASIAN_TITLE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+const EAST_ASIAN_TITLE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}\p{Script=Hangul}]/u;
 
 const aliasTitleKey = (value: string) => value.normalize('NFKC').trim().toLowerCase();
 
@@ -117,7 +117,10 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
     };
     // Keep cached pages only for the effective provider language. In automatic
     // mode the host's localized marker changes with the interface language.
-    const currentPageLanguage = () => env.metadataLanguage?.() === 'ja' ? 'preferred:ja' : env.translate('pageLanguage');
+    const currentPageLanguage = () => {
+        const selected = env.metadataLanguage?.() ?? 'auto';
+        return selected === 'auto' ? env.translate('pageLanguage') : `preferred:${selected}`;
+    };
     let pageLanguage = currentPageLanguage();
     const checkLanguage = (): void => {
         const now = currentPageLanguage();
@@ -144,7 +147,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
         return wrapped;
     };
 
-    connectYtmExplore(name => env.text('exploreSimilar', { name }));
+    connectYtmExplore(name => env.text('exploreSimilar', { name }), () => env.translate('accountMixLabel'));
 
     return {
         id: 'ytm',

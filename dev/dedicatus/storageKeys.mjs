@@ -2,7 +2,7 @@
 // D507 的登记表：主进程 electron-store 的键（main:）和平台会话的键（provider:）。
 // 渲染进程的键（web:，localStorage 等）登记在 src/services/settingsTransfer/settingDestinations.ts，在那里同时写明去向
 // （进全部设置文件、进外观配置码，或留在本机）；D507 的检查把两处合起来读。
-// 已经发布的键不改名、不删：改名不会让任何东西失败，只是用户的设置或登录静默丢了（AGENTS.md“存下来的数据”；#1041）。
+// 已经发布的键不改名、不删：改名不会让任何东西失败，只是用户的设置或登录静默丢了（docs/repository-layout.md“存下来的数据”；#1041）。
 // 新加的键追加进来；确实要废弃一个键（并做了迁移），从这里删掉并在提交里写明迁移。
 // 读法在 dev/dedicatus/storageKeys/scanStorageKeys.mjs，检查在 test/unit/dedicatus/contracts/storageKeys.test.ts。
 // 初始名单是 2026-11-08 的现状（297 个），同日补上渲染进程经 saveSettings 写进主进程的 12 个（扫描原先认不出）。

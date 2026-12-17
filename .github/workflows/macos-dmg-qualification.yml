@@ -1,0 +1,115 @@
+name: macOS disk image qualification
+on:
+  push:
+    branches: [engineering/macos-dmg-qualification, engineering/macos-feedback-qualification]
+permissions:
+  contents: read
+concurrency:
+  group: macos-dmg-qualification-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  installed-arm64:
+    if: github.repository == 'Chancecmh1019/Folia' && github.event_name == 'push'
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      FOLIA_MACOS_QUALIFICATION: '1'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      FOLIA_BUNDLED_SOURCES: ${{ github.ref_name == 'engineering/macos-feedback-qualification' && 'qq,kugou,ytm,bodian,fnmusic,lxmusic' || '' }}
+      FOLIA_LYRIC_FALLBACK_PLATFORMS: ${{ github.ref_name == 'engineering/macos-feedback-qualification' && 'qq,kugou,netease' || '' }}
+      FOLIA_COMMIT_NAME_LOOKUP: 'off'
+      ELECTRON: 'true'
+      ELECTRON_DEV: 'false'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Build a disposable arm64 disk image
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(uname -m)" = arm64
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run sources:build
+          npm exec -- vite build
+          node project/macos-fixtures/build-dmg.cjs
+      - name: Mount, copy, launch and remove the packaged app
+        run: |
+          set -euo pipefail
+          artifact="$RUNNER_TEMP/folia-dmg-qualification/folia-dmg-qualification.dmg"
+          root="$(mktemp -d "$RUNNER_TEMP/folia-dmg-test.XXXXXX")"
+          mount="$root/volume"
+          mkdir "$mount" "$root/install"
+          hdiutil verify "$artifact"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$artifact"
+          trap 'hdiutil detach "$mount" >/dev/null 2>&1 || true' EXIT
+          bundle="$mount/Folia Player.app"
+          installed="$root/install/Folia Player.app"
+          test -d "$bundle" && test ! -L "$bundle"
+          ditto "$bundle" "$installed"
+          hdiutil detach "$mount"
+          trap - EXIT
+
+          info="$installed/Contents/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$info")" = app.folia.player
+          name="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$info")"
+          test -n "$name" && test "$(basename "$name")" = "$name"
+          executable="$installed/Contents/MacOS/$name"
+          test "$(lipo -archs "$executable")" = arm64
+          codesign --verify --deep --strict "$installed"
+          codesign -dvv "$installed" 2>&1 | grep -F 'Signature=adhoc'
+
+          if [[ "$GITHUB_REF_NAME" = engineering/macos-feedback-qualification ]]; then
+            test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleDisplayName' "$info")" = Folia
+            node - "$installed/Contents/Resources" <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const { extractFile } = require('@electron/asar');
+          const resources = process.argv[2];
+          const installed = JSON.parse(extractFile(path.join(resources, 'app.asar'), 'package.json').toString());
+          const sources = ['bodian', 'fnmusic', 'kugou', 'lxmusic', 'qq', 'ytm'];
+          assert.equal(installed.foliaDistribution.appId, 'app.folia.player');
+          assert.equal(installed.foliaDistributionUpdatesEnabled, false);
+          assert.deepEqual(installed.foliaBundledSources.slice().sort(), sources);
+          assert.deepEqual(installed.foliaLyricFallbackPlatforms.slice().sort(), ['kugou','netease','qq']);
+          for (const id of sources) assert(fs.statSync(path.join(resources, 'builtin-mods', id, 'build.json')).isFile());
+          console.log('PASS installed Apple Silicon bundle contains all six source modules; no live login tested');
+          NODE
+          fi
+
+          config="$HOME/Library/Application Support"
+          upstream="$config/folia-major"
+          profile="$config/folia-player"
+          test ! -e "$upstream" && test ! -L "$upstream"
+          test ! -e "$profile" && test ! -L "$profile"
+          mkdir -p "$config"
+          mkdir "$upstream"
+          marker="$upstream/preserve.txt"
+          printf 'upstream fixture\n' > "$marker"
+          baseline="$(shasum -a 256 "$marker")"
+          node project/macos-fixtures/verify-dmg-playback.cjs "$executable"
+          test -d "$profile/chromium-session"
+          printf 'independent fixture\n' > "$profile/preserve.txt"
+          rm -r -- "$installed"
+          test ! -e "$installed"
+          test "$(shasum -a 256 "$marker")" = "$baseline"
+          grep -Fx 'independent fixture' "$profile/preserve.txt"
+
+          out="$RUNNER_TEMP/folia-dmg-qualification/evidence"
+          mkdir "$out"
+          cp "$artifact" "$out/"
+          printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_COMMIT"
+          printf 'Ad-hoc signed CI qualification only; not a notarized release.\n' > "$out/SCOPE"
+          (cd "$out"; shasum -a 256 folia-dmg-qualification.dmg > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: folia-macos-arm64-dmg-qualification-${{ github.sha }}
+          path: ${{ runner.temp }}/folia-dmg-qualification/evidence/
+          if-no-files-found: error
+          retention-days: 5

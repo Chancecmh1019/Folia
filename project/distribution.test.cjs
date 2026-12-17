@@ -75,8 +75,8 @@ test('desktop runtime and portable launcher agree with the independent manifest'
   const fs = require('node:fs');
   const path = require('node:path');
   assert.doesNotThrow(() => assertIndependentDesktopIdentity(manifest));
-  assert.equal(desktopIdentity.appId, 'io.github.chancecmh1019.folia');
-  assert.equal(desktopIdentity.mprisBusName, 'org.mpris.MediaPlayer2.io.github.chancecmh1019.folia');
+  assert.equal(desktopIdentity.appId, 'app.folia.player');
+  assert.equal(desktopIdentity.mprisBusName, 'org.mpris.MediaPlayer2.app.folia.player');
   assert.equal(desktopIdentity.desktopEntry + '.desktop', manifest.desktopName);
   const entry = manifest.build.extraResources.find(({ to }) => to === 'linux/' + manifest.desktopName);
   const template = fs.readFileSync(path.join(__dirname, '..', entry.from), 'utf8');
@@ -92,7 +92,10 @@ test('desktop validation rejects upstream identity, uninstall cleanup and custom
   for (const change of [
     { appId: 'top.izuna.foliamajor' },
     { linux: { ...manifest.build.linux, executableName: 'folia-major' } },
-    { nsis: { ...manifest.build.nsis, shortcutName: 'Folia' } },
+    { win: { ...manifest.build.win, executableName: 'Folia' } },
+    { mac: { ...manifest.build.mac, executableName: 'Folia' } },
+    { nsis: { ...manifest.build.nsis, menuCategory: undefined } },
+    { nsis: { ...manifest.build.nsis, createDesktopShortcut: true } },
     { nsis: { ...manifest.build.nsis, deleteAppDataOnUninstall: true } },
     { nsis: { ...manifest.build.nsis, allowToChangeInstallationDirectory: true } },
     { nsis: { ...manifest.build.nsis, guid: 'custom-guid' } },
@@ -108,7 +111,7 @@ test('valid manifest still cannot start packaging before native verification', a
   await assert.rejects(hook({}), /pending native coexistence and uninstall validation/);
 });
 
-test('only isolated Windows x64 qualification may run the native build hook', () => {
+test('isolated Windows x64 qualification may run the native build hook', () => {
   const { isIsolatedWindowsQualification } = require('../build/desktopIdentityGate.cjs');
   const ref = 'refs/heads/engineering/windows-coexistence';
   const env = {
@@ -146,4 +149,66 @@ test('only isolated Windows x64 qualification may run the native build hook', ()
   assert.equal(allowed({ outDir: String.raw`D:\runner\temp\release` }), false);
   assert.equal(allowed({ packager: { config: { publish: null }, info: { options: {} } } }), false);
   assert.equal(allowed({ packager: { ...context.packager, config: {} } }), false);
+});
+
+test('Linux qualification permits only a hosted, internal x64 Debian build', () => {
+  const { isIsolatedLinuxQualification } = require('../build/desktopIdentityGate.cjs');
+  const branch = 'refs/heads/engineering/linux-deb-qualification';
+  const env = {
+    GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted',
+    GITHUB_REPOSITORY: 'Chancecmh1019/Folia', GITHUB_REF: branch,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/linux-deb-qualification.yml@' + branch,
+    GITHUB_EVENT_NAME: 'push', FOLIA_LINUX_QUALIFICATION: '1', RUNNER_TEMP: '/runner/temp',
+  };
+  const context = {
+    electronPlatformName: 'linux', arch: 1, targets: [{ name: 'deb' }],
+    outDir: '/runner/temp/folia-deb-qualification',
+    packager: { config: { publish: null }, info: { options: { publish: 'never' } } },
+  };
+  const allowed = (c = {}, e = {}) => isIsolatedLinuxQualification({ ...context, ...c }, { ...env, ...e }, 'linux', 'x64');
+  assert(allowed());
+  for (const override of [
+    { GITHUB_REF: 'refs/heads/main' }, { GITHUB_EVENT_NAME: 'pull_request' },
+    { GITHUB_WORKFLOW_REF: undefined }, { RUNNER_ENVIRONMENT: 'self-hosted' },
+    { FOLIA_LINUX_QUALIFICATION: undefined }, { RUNNER_TEMP: 'relative' },
+  ]) assert(!allowed({}, override));
+  for (const override of [
+    { arch: 3 }, { outDir: '/runner/temp/release' }, { targets: [{ name: 'rpm' }] },
+    { targets: [{ name: 'deb' }, { name: 'rpm' }] }, { packager: { config: { publish: [] } } },
+  ]) assert(!allowed(override));
+  assert(!isIsolatedLinuxQualification(context, env, 'linux', 'arm64'));
+});
+
+test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build', () => {
+  const { isIsolatedMacQualification } = require('../build/desktopIdentityGate.cjs');
+  const ref = 'refs/heads/engineering/macos-dmg-qualification';
+  const env = {
+    GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted',
+    GITHUB_REPOSITORY: 'Chancecmh1019/Folia', GITHUB_REF: ref,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/macos-dmg-qualification.yml@' + ref,
+    GITHUB_EVENT_NAME: 'push', FOLIA_MACOS_QUALIFICATION: '1', CSC_IDENTITY_AUTO_DISCOVERY: 'false',
+    RUNNER_TEMP: '/runner/temp',
+  };
+  const packager = { config: { publish: null, mac: { identity: '-', notarize: false } }, info: { options: { publish: 'never' } } };
+  const ctx = { electronPlatformName: 'darwin', arch: 3, targets: [{ name: 'dmg' }], outDir: '/runner/temp/folia-dmg-qualification', packager };
+  const allowed = (c = {}, e = {}, arch = 'arm64') => isIsolatedMacQualification({ ...ctx, ...c }, { ...env, ...e }, 'darwin', arch);
+  assert(allowed());
+  assert(!allowed({}, {}, 'x64'));
+  const feedbackRef = 'refs/heads/engineering/macos-feedback-qualification';
+  const feedback = { GITHUB_REF: feedbackRef,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/macos-dmg-qualification.yml@' + feedbackRef };
+  assert(allowed({}, feedback));
+  assert(!allowed({}, { ...feedback, GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF }));
+  assert(!allowed({ targets: [{ name: 'zip' }] }, feedback));
+  assert(!allowed({}, { ...feedback, RUNNER_ENVIRONMENT: 'self-hosted' }));
+  for (const override of [
+    { GITHUB_REF: 'refs/heads/main' }, { GITHUB_EVENT_NAME: 'workflow_dispatch' },
+    { RUNNER_ENVIRONMENT: 'self-hosted' }, { GITHUB_WORKFLOW_REF: undefined },
+    { FOLIA_MACOS_QUALIFICATION: undefined }, { CSC_IDENTITY_AUTO_DISCOVERY: 'true' },
+  ]) assert(!allowed({}, override));
+  for (const override of [
+    { targets: [{ name: 'zip' }] }, { arch: 1 }, { outDir: '/runner/temp/release' },
+    { packager: { ...packager, config: { ...packager.config, mac: { identity: 'Developer ID', notarize: true } } } },
+    { packager: { ...packager, info: { options: { publish: 'always' } } } },
+  ]) assert(!allowed(override));
 });

@@ -4,12 +4,11 @@
 
 /** skill 的目录，和列出它们的索引（“当前项目内 skills”一节）。 */
 export const SKILLS_DIR = 'skills';
-export const SKILL_INDEX = 'AGENTS.md';
+export const SKILL_INDEX = 'docs/repository-layout.md';
 
 /** skill 以外的规则文档。 */
 export const RULE_DOCS = [
-    'AGENTS.md',
-    'CLAUDE.md',
+    'docs/repository-layout.md',
     'CONTRIBUTING.md',
     'dev/dedicatus/README.md',
 ];

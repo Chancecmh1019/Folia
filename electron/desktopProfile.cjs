@@ -5,7 +5,7 @@ const path = require('node:path');
 
 // Distribution-owned namespace. Never use an upstream application or package
 // name as a path, and never copy or migrate the upstream profile implicitly.
-const DESKTOP_PROFILE_DIRECTORY = 'chancecmh1019-folia';
+const DESKTOP_PROFILE_DIRECTORY = 'folia-player';
 const DESKTOP_SESSION_DIRECTORY = 'chromium-session';
 
 function createOwnedChild(parent, name) {

@@ -1,3 +1,4 @@
+import { traditionalDisplayLyrics, traditionalMusicText } from '../../utils/traditionalMusicDisplay';
 import { useCallback, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { PlayerState, type Theme, type VisualizerMode } from '../../types';
@@ -110,7 +111,7 @@ export const useVisualizerRendererModel = ({
     // The held picture throughout: song, lyrics, cover and transport must describe one track for the
     // whole length of a blend.
     const displaySong = usePlaybackStore(selectDisplaySong);
-    const displayLyrics = usePlaybackStore(selectDisplayLyrics);
+    const displayLyrics = traditionalDisplayLyrics(usePlaybackStore(selectDisplayLyrics));
     const displayCoverUrl = usePlaybackStore(selectDisplayCoverUrl);
     const displayPlayerState = usePlaybackStore(selectDisplayPlayerState);
     const displayDuration = usePlaybackStore(selectDisplayDuration);
@@ -126,11 +127,11 @@ export const useVisualizerRendererModel = ({
     const visualizerTunings = useVisualizerTunings();
 
     const songArtist = useMemo(
-        () => (displaySong ? getSongArtistLabel(displaySong) || null : null),
+        () => (displaySong ? traditionalMusicText(getSongArtistLabel(displaySong)) || null : null),
         [displaySong],
     );
     const songAlbum = useMemo(
-        () => (displaySong ? getSongAlbumLabel(displaySong) || null : null),
+        () => (displaySong ? traditionalMusicText(getSongAlbumLabel(displaySong)) || null : null),
         [displaySong],
     );
 
@@ -158,7 +159,7 @@ export const useVisualizerRendererModel = ({
         isDaylight,
         audioPower,
         audioBands,
-        songTitle: displaySong?.name,
+        songTitle: displaySong ? traditionalMusicText(displaySong.name) : undefined,
         songArtist,
         songAlbum,
         coverUrl: displayCoverUrl,

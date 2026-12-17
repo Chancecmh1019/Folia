@@ -2392,13 +2392,8 @@ function normalizeMainLocaleKey(value) {
   if (lowered === 'vi' || lowered.startsWith('vi-')) {
     return 'vi';
   }
-  // Same script/region split the renderer applies in src/i18n/config.ts: an explicit
-  // Hant / TW / HK / MO subtag means traditional, a bare `zh` stays simplified.
   if (lowered.startsWith('zh')) {
-    const subtags = lowered.split('-').slice(1);
-    return subtags.some(tag => tag === 'hant' || tag === 'tw' || tag === 'hk' || tag === 'mo')
-      ? 'zh-TW'
-      : 'zh-CN';
+    return 'zh-TW';
   }
   if (lowered.startsWith('en')) {
     return 'en';
@@ -2406,45 +2401,10 @@ function normalizeMainLocaleKey(value) {
   return null;
 }
 
-// Used before the renderer has ever pushed APP_LOCALE, so a fresh install shows
-// tray and dialog text in the system language instead of hard-defaulting to English.
-// Both Electron locale APIs require `ready`, which every caller here is past.
-function detectSystemLocaleKey() {
-  const candidates = [];
-
-  if (typeof app.getPreferredSystemLanguages === 'function') {
-    try {
-      candidates.push(...app.getPreferredSystemLanguages());
-    } catch (error) {
-      console.warn('[Electron] Failed to read preferred system languages', error);
-    }
-  }
-
-  try {
-    candidates.push(app.getLocale());
-  } catch (error) {
-    console.warn('[Electron] Failed to read app locale', error);
-  }
-
-  for (const candidate of candidates) {
-    const normalized = normalizeMainLocaleKey(candidate);
-    if (normalized) {
-      return normalized;
-    }
-  }
-
-  return 'en';
-}
-
-// The locale key the main process should speak in, honouring the app setting
-// and falling back to the system locale. Split out from getMainLocale so
-// modules with their own dialog copy (the mod loader) can ask for the key.
+// Match a fresh renderer before it has sent its startup locale. Existing
+// supported non-Chinese choices survive; old Simplified Chinese values migrate.
 function getMainLocaleKey() {
-  const stored = store.get(APP_LOCALE_KEY);
-  if (stored === 'zh-CN' || stored === 'zh-TW' || stored === 'en' || stored === 'in' || stored === 'vi') {
-    return stored;
-  }
-  return detectSystemLocaleKey();
+  return normalizeMainLocaleKey(store.get(APP_LOCALE_KEY)) ?? 'zh-TW';
 }
 
 function getMainLocale() {
@@ -6833,11 +6793,12 @@ ipcMain.handle('playback-display-sleep-set-active', (event, active) => {
 });
 
 ipcMain.handle('set-app-locale', firstParty('set-app-locale', (event, localeKey) => {
-  if (localeKey === 'zh-CN' || localeKey === 'zh-TW' || localeKey === 'en' || localeKey === 'in' || localeKey === 'vi') {
-    store.set(APP_LOCALE_KEY, localeKey);
+  const normalized = normalizeMainLocaleKey(localeKey);
+  if (normalized) {
+    store.set(APP_LOCALE_KEY, normalized);
     refreshTrayMenu();
   }
-  return localeKey;
+  return normalized;
 }));
 
 ipcMain.handle('save-settings', firstParty('save-settings', (event, key, value) => {
@@ -8167,6 +8128,47 @@ ipcMain.handle('lyric-proxy-fetch', async (event, url, init) => {
 
   return proxyLyricRequest(url, init);
 });
+
+const fetchMusicBrainzMetadata = require('./musicBrainzMetadata.cjs').createMusicBrainzClient();
+const musicBrainzRequests = new Map();
+ipcMain.handle('musicbrainz-metadata', firstParty('musicbrainz-metadata', async (event, requestId, input) => {
+  if (typeof requestId !== 'string' || !/^[a-z0-9-]{1,80}$/i.test(requestId)) throw new Error('Invalid request ID');
+  const key = `${event.sender.id}:${requestId}`;
+  if (musicBrainzRequests.size >= 10 || musicBrainzRequests.has(key)) throw new Error('Too many metadata requests');
+  const controller = new AbortController();
+  const sender = event.sender;
+  const abort = () => controller.abort();
+  musicBrainzRequests.set(key, controller);
+  sender.once('destroyed', abort);
+  try { return await fetchMusicBrainzMetadata(input, controller.signal); }
+  finally { sender.removeListener('destroyed', abort); musicBrainzRequests.delete(key); }
+}));
+ipcMain.handle('musicbrainz-metadata-cancel', firstParty('musicbrainz-metadata-cancel', (event, requestId) => {
+  if (typeof requestId !== 'string' || requestId.length > 80) return;
+  musicBrainzRequests.get(`${event.sender.id}:${requestId}`)?.abort();
+}));
+
+const id3Writeback = require('./id3WritebackSession.cjs').createId3WritebackSession({
+  chooseFile: async sender => {
+    const ownerWindow = BrowserWindow.fromWebContents(sender);
+    if (!ownerWindow || ownerWindow.isDestroyed()) return null;
+    const result = await dialog.showOpenDialog(ownerWindow, { properties: ['openFile'], filters: [{ name: 'MP3', extensions: ['mp3'] }] });
+    return result.canceled ? null : result.filePaths[0];
+  },
+  chooseBackup: async (sender, file) => {
+    const ownerWindow = BrowserWindow.fromWebContents(sender);
+    if (!ownerWindow || ownerWindow.isDestroyed()) return null;
+    const result = await dialog.showOpenDialog(ownerWindow, {
+      defaultPath: path.dirname(file), properties: ['openFile'], filters: [{ name: 'Folia backup', extensions: ['bak'] }],
+    });
+    return result.canceled ? null : result.filePaths[0];
+  },
+});
+ipcMain.handle('id3-recovery-preview', firstParty('id3-recovery-preview', event => id3Writeback.previewRecovery(event.sender)));
+ipcMain.handle('id3-writeback-preview', firstParty('id3-writeback-preview', (event, patch) => id3Writeback.preview(event.sender, patch)));
+ipcMain.handle('id3-writeback-apply', firstParty('id3-writeback-apply', (event, token) => id3Writeback.apply(event.sender, token)));
+ipcMain.handle('id3-writeback-restore', firstParty('id3-writeback-restore', (event, token) => id3Writeback.restore(event.sender, token)));
+ipcMain.handle('id3-writeback-discard', firstParty('id3-writeback-discard', (event, token) => id3Writeback.discard(event.sender, token)));
 
 // Integrate AI logic locally into Electron
 ipcMain.handle('generate-theme', firstParty('generate-theme', async (event, lyricsText, options = {}) => {

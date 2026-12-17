@@ -3,6 +3,7 @@ import { ArrowUpRight, Disc, ListMusic } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { SearchCollectionResult } from '../../../stores/useSearchNavigationStore';
 import { getSizedCoverUrl } from '../../../utils/coverUrl';
+import { traditionalMusicText } from '../../../utils/traditionalMusicDisplay';
 
 // src/components/app/search/SearchCollectionRow.tsx
 // 搜索结果里的一张专辑或一个歌单：整行是一个按钮，点开集合页。专辑封面后面藏着一张唱片，歌单封面后面错开一层色块（search.css）。
@@ -60,10 +61,10 @@ const SearchCollectionRow: React.FC<SearchCollectionRowProps> = ({ collection, i
                 </span>
                 <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-bold" style={{ color: 'var(--text-primary)' }}>
-                        {collection.name}
+                        {traditionalMusicText(collection.name)}
                     </span>
                     <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                        {byline && <span className="min-w-0 truncate">{byline}</span>}
+                        {byline && <span className="min-w-0 truncate">{traditionalMusicText(byline)}</span>}
                         {details.map((detail, detailIndex) => (
                             <React.Fragment key={detail}>
                                 {(byline || detailIndex > 0) && <span className="shrink-0 opacity-40" aria-hidden="true">/</span>}

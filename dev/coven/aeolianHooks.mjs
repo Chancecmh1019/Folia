@@ -81,7 +81,7 @@ export const aeolianHooks = {
                 '- `sources/README.md` 和 `sources/<id>/README.md`：各音乐平台的能力和限制。',
                 '- `docs/CODEMAP.md`：代码地图，判断是不是缺陷、缺陷在哪时用它定位，再读对应源码。',
                 '- `src/i18n/locales/zh-CN.ts` 里的界面文字：回复里提到设置项时用界面上的原名。',
-                '- 要动手实现时再读 `AGENTS.md`（目录、模块边界、提交和测试的规矩）和 `skills/development-workflow/SKILL.md`（严重度标准、什么算简单修复）。',
+                '- 要动手实现时再读 `docs/repository-layout.md`（目录、模块边界、提交和测试的规矩）和 `skills/development-workflow/SKILL.md`（严重度标准、什么算简单修复）。',
             ].join('\n'),
             knownIssues: knownIssues(),
             replyStyle: [
@@ -102,7 +102,7 @@ export const aeolianHooks = {
             prTitle: '照 Conventional Commits，描述用中文，例如 `fix(lyrics): 歌词来源切换后不再显示旧歌词`',
             extraRules: [
                 '在线音源在 `sources/<id>/`（音源模组），平台的接口变化、登录失效多半在那里修；模组版本号由发布流程管，不要写进范围。',
-                '要改 `dev/coven/`、`packages/coven/`、`dev/dedicatus/` 的规则、`AGENTS.md`、`skills/`、CI 或依赖的，是 R4。',
+                '要改 `dev/coven/`、`packages/coven/`、`dev/dedicatus/` 的规则、`docs/repository-layout.md`、`skills/`、CI 或依赖的，是 R4。',
             ].join('\n'),
             steps: [
                 '- 按 `skills/development-workflow` 的第 1–3 步做：读相关代码 → 改 → 自检。修缺陷先写能复现它的单测，再修到它过。',
@@ -112,7 +112,7 @@ export const aeolianHooks = {
             selfChecks: '`npm run typecheck`、契约里列的单测（`npx vitest run <文件>`）、`npm run dedicatus -- --all`',
             commitExample: 'fix(lyrics): 歌词来源切换后不再显示旧歌词',
             forbidden: [
-                '- 改 `dev/coven/`、`packages/coven/`、`dev/dedicatus/` 的规则、`AGENTS.md`、`skills/`、`.github/`、`package.json`、锁文件。',
+                '- 改 `dev/coven/`、`packages/coven/`、`dev/dedicatus/` 的规则、`docs/repository-layout.md`、`skills/`、`.github/`、`package.json`、锁文件。',
                 '- 碰 `.dev-credentials/`。',
                 '- 加 `eslint-disable`。',
             ].join('\n'),
@@ -120,7 +120,7 @@ export const aeolianHooks = {
         // reviewer：外部 PR 先只读地看（screen）、评审 PR（reviewChecks）、复核 worker 的改动（evaluateChecks）
         reviewer: () => ({
             reading: [
-                '- `AGENTS.md`：目录、模块边界、提交和测试的规矩。',
+                '- `docs/repository-layout.md`：目录、模块边界、提交和测试的规矩。',
                 '- `skills/development-workflow/SKILL.md`：严重度标准。',
                 '- `docs/CODEMAP.md`：模块图。',
             ].join('\n'),

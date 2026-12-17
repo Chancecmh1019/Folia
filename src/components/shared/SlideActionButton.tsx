@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 // src/components/shared/SlideActionButton.tsx
 // The player-style round action button with a second action on a leftward slide: tap the button for
@@ -34,6 +35,8 @@ export interface SlideActionButtonProps {
      * （胶囊的玻璃就是它的底），也没有左滑那一下（滑轨会横在胶囊上），只剩点按。位置由调用方平移。
      */
     docked?: boolean;
+    /** Touch-first surfaces keep the full target inset, including when docked. */
+    keepTouchTargetVisible?: boolean;
 }
 
 export const SlideActionButton: React.FC<SlideActionButtonProps> = ({
@@ -48,6 +51,7 @@ export const SlideActionButton: React.FC<SlideActionButtonProps> = ({
     accentForeground = '#ffffff',
     disabled = false,
     docked = false,
+    keepTouchTargetVisible = false,
 }) => {
     const [showGuideLine, setShowGuideLine] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
@@ -56,14 +60,20 @@ export const SlideActionButton: React.FC<SlideActionButtonProps> = ({
     const buttonRef = useRef<HTMLButtonElement>(null);
     const trackEndIconRef = useRef<HTMLDivElement>(null);
     const trackFillRef = useRef<HTMLDivElement>(null);
-    const supportsHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const motionClass = docked
-        ? 'translate-x-0 opacity-100 scale-[0.8333] origin-right'
-        : showGuideLine || isDragging
-            ? 'translate-x-0 opacity-100'
-            : supportsHover
-                ? 'translate-x-1/2 opacity-60 group-hover:translate-x-0 group-hover:opacity-100 md:translate-x-0 md:opacity-100 md:hover:scale-105'
-                : 'translate-x-1/2 opacity-60';
+    const supportsHover = useMediaQuery('(hover: hover) and (pointer: fine)');
+    // Compact in-app browsers can still advertise a hover-capable pointer.
+    // The wall control must remain fully visible at mobile widths in either case.
+    const needsFullTarget = useMediaQuery('(max-width: 640px), (any-pointer: coarse), (hover: none)');
+    const fullTouchTarget = keepTouchTargetVisible && needsFullTarget;
+    const motionClass = fullTouchTarget
+        ? 'translate-x-0 opacity-100'
+        : docked
+            ? 'translate-x-0 opacity-100 scale-[0.8333] origin-right'
+            : showGuideLine || isDragging
+                ? 'translate-x-0 opacity-100'
+                : supportsHover
+                    ? 'translate-x-1/2 opacity-60 group-hover:translate-x-0 group-hover:opacity-100 md:translate-x-0 md:opacity-100 md:hover:scale-105'
+                    : 'translate-x-1/2 opacity-60';
 
     const setDestinationFeedback = (progress: number) => {
         const icon = trackEndIconRef.current;
@@ -163,7 +173,10 @@ export const SlideActionButton: React.FC<SlideActionButtonProps> = ({
     };
 
     return (
-        <div className={`relative w-12 h-12 transition-all duration-300 transform ${motionClass}`}>
+        <div
+            data-full-touch-target={keepTouchTargetVisible ? '' : undefined}
+            className={`relative w-12 h-12 transition-all duration-300 transform ${motionClass}`}
+        >
             <div
                 style={{ width: '96px', transition: 'opacity 200ms ease-out' }}
                 className={`absolute right-0 top-0 h-12 rounded-full border pointer-events-none z-0 ${showGuideLine || isDragging ? 'opacity-100' : 'opacity-0'} ${isDaylight ? 'border-black/10 bg-black/5' : 'border-white/10 bg-white/5'}`}

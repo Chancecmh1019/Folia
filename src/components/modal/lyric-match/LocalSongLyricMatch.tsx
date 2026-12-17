@@ -91,7 +91,7 @@ const LocalSongLyricMatch: React.FC<LocalSongLyricMatchProps> = ({ song, onClose
 
     const previewCoverUrl = useMemo(() => {
         const localCoverUrl = getLocalCoverAssetUrl(song.localCoverAssetId, 512);
-        const currentCoverUrl = song.useOnlineCover ? song.onlineMetadata?.coverUrl || localCoverUrl : localCoverUrl;
+        const currentCoverUrl = getLocalCoverAssetUrl(song.libraryCover?.assetId, 512) || (song.useOnlineCover ? song.onlineMetadata?.coverUrl || localCoverUrl : localCoverUrl);
         if (coverSwitch === false) return localCoverUrl;
         if (coverSwitch && selectedResult) return getMatchResultCoverUrl(selectedResult, source) || currentCoverUrl;
         return currentCoverUrl;

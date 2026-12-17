@@ -33,14 +33,14 @@ Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの�
 
 | 対象 | 現在の状況 |
 | --- | --- |
-| Web | [0.8.4 Web Preview 1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1) を公開済み。フロントエンドのアーカイブのみで、公開 Web サービスではありません |
+| Web | [Folia One](https://foliamusic-one.vercel.app/) を利用できます。ダウンロードの有無は [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) をご確認ください。 |
 | Windows | デスクトップ実装と検証ワークフローあり。一般配布用インストーラーは個別の受け入れ試験が必要 |
 | macOS | デスクトップ実装あり。本配布版のインストーラーは未公開 |
 | Linux | デスクトップ実装あり。本配布版のパッケージは未公開 |
 | Android | ネイティブ版は開発・検証段階 |
-| iOS | ネイティブ版は開発・検証段階 |
+| iOS | ローカル再生の検証からネイティブ版の開発を再開。インストーラーは未公開 |
 
-**安定版では Windows、macOS、Linux、Android、iOS のすべてについて検証済みの配布物が必要です。** Beta、Dev、および明示されたプレビュー版では一部のプラットフォームのみの提供を認めますが、未対応の対象を明記します。詳細は[リリースポリシー](docs/release-policy.ja.md)をご覧ください。
+今後の安定版とプレリリースは、**Web、Windows、macOS、Linux、Android、iOS** を同じバージョンとソースリビジョンで検証し、同時に配布します。詳細は[リリースポリシー](docs/release-policy.ja.md)をご覧ください。
 
 ## 主な機能
 
@@ -48,13 +48,13 @@ Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの�
 - **複数の音楽ソース。** 上流からローカル音源、QQ Music、Kugou、Navidrome などの構造を継承しています。デスクトップ拡張には YouTube Music なども含まれます。利用可否は認証、サービス規約、バージョンによって異なります。
 - **ローカルライブラリ。** ローカル音声と関連する歌詞ファイルを読み込めます。高度な操作や OS 権限についてはプラットフォーム別の検証が必要です。
 - **Folium 拡張。** 音源、再生画面、視覚コンポーネントを拡張できます。
-- **レスポンシブな操作画面。** 4 言語の入門ガイドはスマートフォン、タブレット、デスクトップ相当のブラウザー幅で検証済みです。Android／iOS ネイティブ版の完成を意味しません。
+- **レスポンシブな操作画面。** 4 言語の入門ガイドはスマートフォン、タブレット、デスクトップ相当のブラウザー幅で検証済みです。Android ネイティブ版の完成を意味しません。
 
-<p align="center"><img src="img/visualizer.png" alt="Folia の歌詞ビジュアライザー" width="88%"></p>
+<p align="center"><img src="docs/media/visualizer.png" alt="Folia の歌詞ビジュアライザー" width="88%"></p>
 
 ## はじめに
 
-**公開中の Web プレビュー：** [Web Preview 1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.8.4-web.preview.1) から取得できます。音源バックエンドや公開済み Web サイトは含まれません。
+**ウェブ版：** [Folia One](https://foliamusic-one.vercel.app/) を開いてください。旧プレビューの配布は終了しました。今後のダウンロードは [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) でご確認ください。
 
 **ウェブ版を自分で配信する：** [Vercel デプロイガイド](docs/deployment/vercel.ja.md)をご覧ください。
 

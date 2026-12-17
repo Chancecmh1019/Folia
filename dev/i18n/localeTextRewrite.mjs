@@ -9,6 +9,7 @@
 // 所以加繁中支持不需要任何新依赖。
 
 import * as OpenCC from 'opencc-js';
+import { MOD_MARKET_COPY } from './modMarketCopy.mjs';
 import { TRADITIONAL_TERM_OVERRIDES } from './traditionalTerms.mjs';
 
 /** cn → twp（繁体中文 + 台湾惯用词）。模块级建一次，转换是纯函数。 */
@@ -37,6 +38,9 @@ export const applyTermOverrides = (text) => {
 
 /** 一段简体文案 → 繁体中文文案。这是整条流水线的唯一入口。 */
 export const toTaiwanTraditional = (text) => applyTermOverrides(toTaiwan(text));
+
+/** Formal address for the generated interface, never for song names or lyrics. */
+export const toFormalTaiwanTraditional = (text) => MOD_MARKET_COPY.get(text) ?? toTaiwanTraditional(text).replace(/你/g, '您');
 
 /** twp 的输出，不经补词表。仅供测试对照「这条规则到底改了 twp 的什么」。 */
 export { toTaiwan as toTaiwanRaw };

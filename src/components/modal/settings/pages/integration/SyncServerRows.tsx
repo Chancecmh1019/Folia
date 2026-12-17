@@ -11,7 +11,7 @@ import { useSyncServer } from './useSyncServer';
 // export and import, the test and the save. The rows stay open while there is something unsaved,
 // so a switch just turned off can still be saved.
 
-const DEPLOY_DOCS_URL = 'https://folia-site.cielaniska.top/guide/deploy-sync';
+const DEPLOY_DOCS_URL = 'https://github.com/Chancecmh1019/Folia/blob/main/docs/deployment/sync-local.md';
 
 export const SyncServerRows: React.FC = () => {
     const { t } = useTranslation();

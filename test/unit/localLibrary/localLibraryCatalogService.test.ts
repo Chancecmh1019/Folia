@@ -6,6 +6,7 @@ import {
     applyAutoMatchedOnlineMetadata,
     applyMatchedMetadata,
     applyManualMetadata,
+    applyManualLibraryDraft,
     patchLocalSongLyricMatch,
     assignImportedSongs,
     deleteSongAssignment,
@@ -56,6 +57,101 @@ describe('localLibraryCatalogService', () => {
     afterEach(async () => {
         vi.restoreAllMocks();
         await appDatabase.delete();
+    });
+
+    it('persists approved draft fields without changing imported tags, file reference, or cover', async () => {
+        const original = song('draft-song', { localCoverAssetId: 'existing-cover', trackNumber: 7, discNumber: 1 });
+        await assignImportedSongs([original]);
+        const coverBefore = (await appDatabase.local_music.get(original.id))?.localCoverAssetId;
+        await applyManualLibraryDraft(original.id, { title: '手動曲名', artists: ['AC/DC', '김'], album: '別版', trackNumber: 4, discNumber: 2 });
+        appDatabase.close();
+        await appDatabase.open();
+        const saved = await appDatabase.local_music.get(original.id);
+        expect(saved).toMatchObject({ title: '手動曲名', trackNumber: 4, discNumber: 2, filePath: original.filePath });
+        expect(saved?.localCoverAssetId).toBe(coverBefore);
+        expect(saved?.importedMetadata).toEqual(original.importedMetadata);
+        const assignment = await appDatabase.local_library_assignments.get(original.id);
+        const artists = await appDatabase.local_library_entities.bulkGet(assignment!.artistEntityIds);
+        expect(artists.map(item => item?.displayName)).toEqual(['AC/DC', '김']);
+        expect((await appDatabase.local_library_entities.get(assignment!.albumEntityId!))?.displayName).toBe('別版');
+        await expect(applyManualLibraryDraft(original.id, { title: 'No partial write', discNumber: 0 })).rejects.toThrow();
+        expect((await appDatabase.local_music.get(original.id))?.title).toBe('手動曲名');
+    });
+
+    it('stores explicitly selected art independently, preserves it on rescan and keeps shared originals on reset', async () => {
+        const assets = new Map<string, number>();
+        const releaseId = '12345678-1234-4321-abcd-123456789abc';
+        const url = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aTbcAAAAASUVORK5CYII=';
+        vi.stubGlobal('window', { electron: {
+            saveLocalCoverAsset: async (id: string, bytes: ArrayBuffer) => { assets.set(id, bytes.byteLength); },
+            hasLocalCoverAsset: async (id: string) => assets.has(id),
+            removeLocalCoverAsset: async (id: string) => assets.delete(id),
+        } });
+        try {
+            const original = song('art-original');
+            await assignImportedSongs([original]);
+            const saved = await applyManualLibraryDraft(original.id, { title: 'Reviewed', libraryCover: { releaseId, url } });
+            const asset = saved.libraryCover!.assetId;
+            expect(assets.get(asset)).toBeGreaterThan(8);
+            expect(saved.libraryCover).toEqual({ releaseId, assetId: asset, source: 'cover-art-archive' });
+            expect(saved.importedMetadata).toEqual(original.importedMetadata);
+            expect(saved.localCoverAssetId).toBeUndefined();
+            appDatabase.close();
+            await appDatabase.open();
+            expect((await appDatabase.local_music.get(original.id))?.libraryCover).toEqual(saved.libraryCover);
+            await assignImportedSongs([original]);
+            expect((await appDatabase.local_music.get(original.id))?.libraryCover).toEqual(saved.libraryCover);
+            await expect(applyManualLibraryDraft(original.id, { title: 'Do not write', libraryCover: { releaseId, url: 'data:image/png;base64,AAAAAAAAAAAA' } })).rejects.toThrow();
+            const sharedOriginal = song('shared-original', { localCoverAssetId: asset, localCoverSource: 'embedded' });
+            await assignImportedSongs([sharedOriginal]);
+            await applyManualLibraryDraft(original.id, { libraryCover: null });
+            expect((await appDatabase.local_music.get(original.id))?.libraryCover).toBeUndefined();
+            expect((await appDatabase.local_music.get(sharedOriginal.id))?.localCoverAssetId).toBe(asset);
+            expect(assets.has(asset)).toBe(true);
+            await deleteSongAssignment(sharedOriginal.id);
+            expect(assets.has(asset)).toBe(false);
+        } finally { vi.unstubAllGlobals(); }
+    });
+
+    it('stores a checked local cover, reopens it, and restores the unchanged embedded cover on removal', async () => {
+        const embeddedAsset = 'sha256:' + 'a'.repeat(64);
+        const assets = new Map<string, ArrayBuffer>([[embeddedAsset, new ArrayBuffer(8)]]);
+        const bytes = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAFElEQVR4nGPUD8hjgAEmBiSAwgEAIp4A877FOpwAAAAASUVORK5CYII=', 'base64'));
+        const bitmap = { width: 1, height: 1, close: vi.fn() };
+        const decode = vi.fn().mockResolvedValue(bitmap);
+        vi.stubGlobal('createImageBitmap', decode);
+        vi.stubGlobal('window', { electron: {
+            saveLocalCoverAsset: async (id: string, value: ArrayBuffer) => { assets.set(id, value); },
+            hasLocalCoverAsset: async (id: string) => assets.has(id),
+            removeLocalCoverAsset: async (id: string) => assets.delete(id),
+        } });
+        try {
+            const original = song('local-cover', { localCoverAssetId: embeddedAsset, localCoverSource: 'embedded' });
+            await assignImportedSongs([original]);
+            const image = new Blob([bytes], { type: 'image/png' });
+            const saved = await applyManualLibraryDraft(original.id, { libraryCover: { source: 'local-image', image } });
+            expect(saved.libraryCover?.source).toBe('local-image');
+            const id = saved.libraryCover!.assetId;
+            expect(new Uint8Array(assets.get(id)!)).toEqual(bytes);
+            expect(bitmap.close).toHaveBeenCalledOnce();
+            appDatabase.close();
+            await appDatabase.open();
+            const reopened = await appDatabase.local_music.get(original.id);
+            expect(reopened?.libraryCover).toEqual({ assetId: id, source: 'local-image' });
+            expect(reopened?.localCoverAssetId).toBe(embeddedAsset);
+            expect(reopened?.filePath).toBe(original.filePath);
+            expect(reopened?.importedMetadata).toEqual(original.importedMetadata);
+
+            decode.mockRejectedValueOnce(new Error('failed to decode'));
+            await expect(applyManualLibraryDraft(original.id, { title: 'must not change', libraryCover: { source: 'local-image', image } })).rejects.toThrow('decode');
+            expect(await appDatabase.local_music.get(original.id)).toEqual(reopened);
+            await applyManualLibraryDraft(original.id, { libraryCover: null });
+            const restored = await appDatabase.local_music.get(original.id);
+            expect(restored?.libraryCover).toBeUndefined();
+            expect(restored?.localCoverAssetId).toBe(embeddedAsset);
+            expect(assets.has(embeddedAsset)).toBe(true);
+            expect(assets.has(id)).toBe(false);
+        } finally { vi.unstubAllGlobals(); }
     });
 
     it('groups same-folder same-name albums even when track artists differ', async () => {

@@ -54,6 +54,14 @@ describe('track source state', () => {
         expect(getTrackUnplayableLabel(online('alpha', '1'), t, 'gone')).toBe('');
     });
 
+    it('does not include private uploads as in-app playable but leaves public catalog songs alone', () => {
+        sources({ ytm: 'on' });
+        const song = online('ytm', 'upload00001', { itemKind: 'private-upload' });
+        expect(isTrackShownUnplayable(song)).toBe(true);
+        expect(getTrackUnplayableLabel(song, t, 'gone')).toBe('status.openYtmUpload');
+        expect(isTrackShownUnplayable(online('ytm', 'catalog0001'))).toBe(false);
+    });
+
     it('a Navidrome song needs a configured server; a local row always counts as there', () => {
         sources({});
         const config = vi.spyOn(navidromeService, 'getNavidromeConfig').mockReturnValue(null);
