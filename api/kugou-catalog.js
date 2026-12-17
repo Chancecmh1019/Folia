@@ -48,10 +48,12 @@ export function createKugouCatalogHandler({
       return reply(503, 'KuGou catalog is not configured');
     }
     const upstreamUrl = new URL(target.pathname + target.search, origin.origin);
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(8000)]);
     try {
+      if (signal.aborted) return reply(408, 'KuGou catalog request cancelled');
       const upstream = await requestCatalog(upstreamUrl, {
         method: 'GET', redirect: 'error', credentials: 'omit',
-        headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000),
+        headers: { Accept: 'application/json' }, signal,
       });
       if (upstream.status === 429) {
         await upstream.body?.cancel();
@@ -81,6 +83,8 @@ export function createKugouCatalogHandler({
         ...(Number.isSafeInteger(payload.data.total) && payload.data.total >= 0 ? { total: payload.data.total } : {}),
       } }, { headers });
     } catch {
+      if (request.signal.aborted) return reply(408, 'KuGou catalog request cancelled');
+      if (signal.aborted) return reply(504, 'KuGou catalog request timed out');
       return reply(502, 'KuGou catalog is unavailable');
     }
   };

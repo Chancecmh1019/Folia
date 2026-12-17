@@ -189,3 +189,26 @@ test('KuGou catalog distinguishes upstream throttling and malformed responses fr
   upstream = new Response('not JSON', { headers: { 'Content-Type': 'text/html' } });
   assert.equal((await handler(request)).status, 502);
 });
+
+test('KuGou cancels an obsolete guest search rather than completing an upstream request', async () => {
+  const { createKugouCatalogHandler } = await import('../api/kugou-catalog.js');
+  const cancel = new AbortController();
+  let calls = 0;
+  let start;
+  const started = new Promise(resolve => { start = resolve; });
+  const handler = createKugouCatalogHandler({
+    readOrigin: () => 'https://catalog.example',
+    requestCatalog: async (_url, { signal }) => {
+      calls++;
+      start();
+      return new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+    },
+  });
+  const request = () => new Request('https://folia.example/api/kugou-catalog/search?keyword=track', { signal: cancel.signal });
+  const pending = handler(request());
+  await started;
+  cancel.abort();
+  assert.equal((await pending).status, 408);
+  assert.equal((await handler(request())).status, 408);
+  assert.equal(calls, 1);
+});
