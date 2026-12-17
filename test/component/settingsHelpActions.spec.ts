@@ -164,15 +164,14 @@ test('思索教程层有进出场过渡，关掉时先播完退场', async ({ pa
     await expectAnimatedExit(page, 'ponder-stage', { key: 'Escape' });
 });
 
-test('the About section separates the distribution from upstream and shows the installed version', async ({ page }) => {
+test('the Folia branding in About hides repository usernames and shows the installed version', async ({ page }) => {
     const version = page.getByTestId('help-build-version');
     await expect(version).toContainText(`Folia v${APP_VERSION}`);
     await expect(version).not.toContainText(/Realeco|unknown|Self-hosted/);
-    await expect(page.getByRole('button', { name: 'Chancecmh1019/Folia' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Folia', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: /Discord/ })).toHaveCount(0);
     await expect(page.getByText('372521584')).toHaveCount(0);
-    await expect(page.getByText('Upstream project:', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'chthollyphile/folia-major' })).toBeVisible();
+    await expect(page.getByText(/Chancecmh1019|chthollyphile\/folia-major/i)).toHaveCount(0);
 });
 
 test('release notes show English change headings with Traditional Chinese details on a phone viewport', async ({ page }) => {

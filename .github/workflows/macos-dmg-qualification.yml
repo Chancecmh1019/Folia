@@ -89,7 +89,7 @@ jobs:
 
           config="$HOME/Library/Application Support"
           upstream="$config/folia-major"
-          profile="$config/chancecmh1019/folia"
+          profile="$config/folia.app/folia"
           test ! -e "$upstream" && test ! -L "$upstream"
           test ! -e "$profile" && test ! -L "$profile"
           mkdir -p "$config"

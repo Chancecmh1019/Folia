@@ -32,7 +32,7 @@ function configureDesktopProfile(app) {
   const legacy = fs.lstatSync(path.join(root, LEGACY_PROFILE_DIRECTORY), { throwIfNoEntry: false });
   const userData = legacy
     ? createOwnedChild(root, LEGACY_PROFILE_DIRECTORY)
-    : createOwnedChild(createOwnedChild(root, 'chancecmh1019'), 'folia');
+    : createOwnedChild(createOwnedChild(root, 'folia.app'), 'folia');
   const sessionData = createOwnedChild(userData, DESKTOP_SESSION_DIRECTORY);
   app.setPath('userData', userData);
   app.setPath('sessionData', sessionData);

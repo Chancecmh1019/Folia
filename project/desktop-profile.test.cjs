@@ -32,7 +32,7 @@ test('sets separate settings and Chromium directories without reading or replaci
   const oldSettings = path.join(oldProfile, 'config.json');
   fs.writeFileSync(oldSettings, '{"oldTestBuild":true}');
   const result = configureDesktopProfile(app);
-  const userData = path.join(root, 'chancecmh1019', 'folia');
+  const userData = path.join(root, 'folia.app', 'folia');
   const sessionData = path.join(userData, 'chromium-session');
   assert.deepEqual(result, { userData, sessionData });
   assert.deepEqual(calls, [['userData', userData], ['sessionData', sessionData]]);

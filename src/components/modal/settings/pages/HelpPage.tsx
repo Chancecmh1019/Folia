@@ -157,7 +157,7 @@ const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onOpenAiHelp, o
                     )}
                 >
                     <Button variant="quiet" onClick={() => openOutsideLink(`https://github.com/${DISTRIBUTION_REPO}`)}>
-                        {DISTRIBUTION_REPO}
+                        Folia
                         <ExternalLink size={12} />
                     </Button>
                 </Row>

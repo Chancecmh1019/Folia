@@ -44,6 +44,10 @@ export const AiHelpPromptModal: React.FC<AiHelpPromptModalProps> = ({
         ].join('\n')
     }), [t]);
 
+    // Keep clickable/copyable destinations intact without printing the repository owner in the app.
+    const preview = prompt.replaceAll(FOLIA_DOCS_URL, t('aiHelp.docsTitle'))
+        .replaceAll(FOLIA_REPOSITORY_URL, 'Folia');
+
     const handleCopyPrompt = async () => {
         try {
             await copyText(prompt);
@@ -90,7 +94,7 @@ export const AiHelpPromptModal: React.FC<AiHelpPromptModalProps> = ({
                 </Group>
                 <Group def={ASK_AI} foot={t('aiHelp.usageHint')}>
                     <pre className="select-text whitespace-pre-wrap break-words px-4 py-3.5 font-mono text-xs leading-[19px] text-[color:var(--st-t1)]">
-                        {prompt}
+                        {preview}
                     </pre>
                 </Group>
             </div>

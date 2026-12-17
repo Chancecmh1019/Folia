@@ -1055,11 +1055,11 @@
           "scope": "desktop",
           "summary": "Isolate new profiles under the publisher directory",
           "detail": {
-            "en": "New installs use chancecmh1019/folia. Existing profiles use their previous location to retain credentials and library paths.",
-            "zh-TW": "新安裝使用 chancecmh1019/folia。既有設定檔沿用原位置，保留登入資料及曲庫路徑。",
-            "zh-CN": "新安装使用 chancecmh1019/folia。现有配置文件沿用原位置，保留登录数据及曲库路径。",
-            "ja": "新規インストールは chancecmh1019/folia を使用します。既存のプロファイルは元の場所で認証情報とライブラリのパスを保持します。",
-            "ko": "새 설치는 chancecmh1019/folia를 사용합니다. 기존 프로필은 로그인 정보와 보관함 경로를 유지하도록 원래 위치를 사용합니다."
+            "en": "New installs use folia.app/folia. Existing profiles use their previous location to retain credentials and library paths.",
+            "zh-TW": "新安裝使用 folia.app/folia。既有設定檔沿用原位置，保留登入資料及曲庫路徑。",
+            "zh-CN": "新安装使用 folia.app/folia。现有配置文件沿用原位置，保留登录数据及曲库路径。",
+            "ja": "新規インストールは folia.app/folia を使用します。既存のプロファイルは元の場所で認証情報とライブラリのパスを保持します。",
+            "ko": "새 설치는 folia.app/folia를 사용합니다. 기존 프로필은 로그인 정보와 보관함 경로를 유지하도록 원래 위치를 사용합니다."
           }
         },
         {

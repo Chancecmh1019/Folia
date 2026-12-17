@@ -52,7 +52,7 @@ function installLocation(identity) {
 }
 
 function expectedProfile(identity) {
-  return path.join(fs.realpathSync(process.env.APPDATA), identity.independent ? 'chancecmh1019/folia' : identity.productName);
+  return path.join(fs.realpathSync(process.env.APPDATA), identity.independent ? 'folia.app/folia' : identity.productName);
 }
 
 function validateInstalled(identity, version = fixtureVersion) {

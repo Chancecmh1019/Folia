@@ -86,7 +86,7 @@ jobs:
           printf 'upstream fixture\n' > "$marker"
           baseline="$(sha256sum "$marker")"
           xvfb-run -a node project/linux-fixtures/verify-deb-playback.cjs "$executable"
-          profile="$XDG_CONFIG_HOME/chancecmh1019/folia"
+          profile="$XDG_CONFIG_HOME/folia.app/folia"
           test -d "$profile/chromium-session"
           printf 'independent fixture\n' > "$profile/preserve.txt"
           sudo dpkg --remove "$pkg"
