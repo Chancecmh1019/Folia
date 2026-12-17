@@ -1,5 +1,115 @@
 // Translation in progress. Do not register before the locale is complete.
 export default {
+  "userGuide": {
+    "title": "Folia へようこそ",
+    "subtitle": "基本操作をご案内します。",
+    "commandPalette": {
+      "title": "コマンドパレット",
+      "desc": "プレーヤー画面で「s」キーを押すと、コマンドパレットが開き、コマンドをすぐに実行できます。"
+    },
+    "executeMode": {
+      "title": "実行モード",
+      "desc": "プレーヤー画面で「:」を押してから「n」や「v」などのキーを1つ押すと、対応するコマンドがすぐに実行されます。"
+    },
+    "typeToSearch": {
+      "title": "入力して検索",
+      "desc": "曲の一覧でキーを押すと、すぐに検索を始められます。"
+    },
+    "posterSearch": {
+      "entryTitle": "ポスターウォールから検索",
+      "entryDesc": "曲のポスターウォールにフォーカスがあるとき、英字・数字・中国語の文字を入力すると、現在の一覧を検索できます。",
+      "escapeTitle": "検索を閉じる",
+      "escapeDesc": "Esc キーを押すと、ポスターウォールの検索パネルが閉じます。"
+    },
+    "theme": {
+      "title": "カラーテーマ",
+      "desc": "Folia のライトテーマとダークテーマの色を設定したり、再生中の曲に合わせて AI でテーマを作成したりできます。",
+      "customDesc": "表示設定またはコマンドパレットから Theme Park を開き、ライト・ダークそれぞれの色を編集して保存できます。",
+      "aiDesc": "AI テーマを設定すると、曲に合わせた配色を作成できます。保存済みの曲別テーマは自動で適用することもできます。"
+    },
+    "clickThrough": {
+      "title": "クリック透過を解除する",
+      "desc": "クリック透過が有効で、ウィンドウの操作ボタンが見えない、または押せない場合は、システムトレイから切り替えられます。",
+      "trayTitle": "トレイアイコンから切り替える",
+      "trayDesc": "システムトレイの Folia アイコンを右クリックし、クリック透過の項目を選んでオン・オフを切り替えてください。",
+      "lockTitle": "ロックボタンから解除する",
+      "lockDesc": "上部のタイトルバーにポインターを移動してロックボタンを表示し、そのボタンをクリックすると、クリック透過を解除できます。"
+    },
+    "gotIt": "確認しました",
+    "showGuide": "ユーザーガイドを表示",
+    "tips": "使い方のヒント",
+    "next": "次へ",
+    "back": "戻る",
+    "page2Title": "コマンドとショートカット",
+    "page2Subtitle": "ショートカットを使って、よりスムーズに操作できます。",
+    "shortcutsPageTitle": "プレーヤーのショートカット",
+    "shortcutsPageSubtitle": "プレーヤー画面で使えるキー操作です。",
+    "commandsPageTitle": "コマンドパレット",
+    "shortcuts": "ショートカット",
+    "commands": "すべてのコマンド",
+    "commandsDesc": "英語、中国語の文字、またはピンインでコマンドを検索して実行できます。",
+    "ready": {
+      "title": "準備ができました",
+      "subtitle": "Folia で音楽をお楽しみください。"
+    }
+  },
+  "help": {
+    "title": "ヘルプ",
+    "navigation": "ナビゲーション",
+    "switchPlaylist": "プレイリストを切り替える",
+    "scrollSwipe": "スクロール／スワイプ",
+    "selectPlaylist": "プレイリストを選択する",
+    "clickTapCenter": "中央をクリック／タップ",
+    "keyboardShortcuts": "キーボードショートカット",
+    "quickActions": "クイック操作",
+    "queueCollage": "再生キューのコラージュ",
+    "playQueue": "再生キュー",
+    "scratchpad": "メモ帳",
+    "navigatePlaylists": "プレイリスト間を移動",
+    "playPause": "再生／一時停止",
+    "playerControls": "プレーヤー画面の操作",
+    "previousTrack": "前の曲",
+    "nextTrack": "次の曲",
+    "seekForward": "5秒進む",
+    "seekBackward": "5秒戻る",
+    "hidePlayerChrome": "進行バーと右下のボタンを非表示にする",
+    "toggleRightPanel": "右パネルの表示を切り替える",
+    "openControlPanel": "操作パネルを開く",
+    "cycleRightPanelTabs": "右パネルで開いているタブを順に切り替える",
+    "openCommandPalette": "コマンドパレットを開く",
+    "openCommandPaletteQueue": "コマンドパレットで再生キューを開く",
+    "browserFullscreen": "全画面表示",
+    "madeBy": "プロジェクト：",
+    "upstreamProject": "上流プロジェクト：",
+    "joinCommunity": "コミュニティに参加",
+    "communityDiscord": "Discord サーバー",
+    "communityDiscordHint": "招待リンクを開く",
+    "joinDiscord": "Discord コミュニティに参加",
+    "communityQq": "QQ の相互サポートグループ",
+    "communityQqHint": "{{number}} · クリックしてコピー",
+    "qqGroupNumberCopied": "グループ番号をコピーしました。",
+    "releaseNotes": "更新内容",
+    "releaseNotesDescription": "このバージョンで変更された内容を確認する",
+    "majorUpdateLabel": "{{codename}} アップデート · 大型更新",
+    "servicePackLabel": "{{codename}} アップデート SP{{servicePack}} · 大型更新",
+    "ponder": "Ponder ヘルプ",
+    "ponderDescription": "Folia の基本操作と使い方を確認する",
+    "version": "バージョン"
+  },
+  "aiHelp": {
+    "openButton": "お困りですか？",
+    "title": "お困りですか？",
+    "docsTitle": "Folia のドキュメントを読む",
+    "openDocs": "ドキュメントを開く",
+    "discordTitle": "Discord コミュニティで質問する",
+    "openDiscord": "参加する",
+    "askAiTitle": "解決しない場合は AI に質問する",
+    "usageHint": "お使いの AI の公式サイトを開き、まず具体的な問題を入力してください。その下にこのプロンプトを貼り付け、質問と一緒に送信してください。",
+    "copyPrompt": "プロンプトをコピー",
+    "copyPromptTitle": "1. AI プロンプトをコピー",
+    "importJsonTitle": "2. JSON の結果を貼り付け",
+    "prompt": "GitHub で公開されている独立系音楽プレーヤー Folia を使用しており、問題の解決を手伝っていただきたいです。\n\nFolia ガイド：{{guideUrl}}\nFolia リポジトリ：{{repoUrl}}\n\nこれらを参考に、次に説明する問題の原因と解決方法を教えてください。情報が足りない場合は、憶測で進めず、何を提供すればよいか先に確認してください。"
+  },
   "sourcesOnboarding": {
     "title": "どのサービスで音楽を聴きますか？",
     "description": "ご利用のサービスを選択してください。選択していないサービスは表示されず、無効にしたサービスはバックグラウンドでも動作しません。何も選択しなくても、ローカルの音楽は再生できます。",

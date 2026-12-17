@@ -1,5 +1,115 @@
 // Translation in progress. Do not register before the locale is complete.
 export default {
+  "userGuide": {
+    "title": "Folia에 오신 것을 환영합니다",
+    "subtitle": "기본 사용 방법을 안내해 드립니다.",
+    "commandPalette": {
+      "title": "명령 팔레트",
+      "desc": "플레이어 화면에서 ‘s’ 키를 누르면 명령 팔레트가 열려 원하는 명령을 빠르게 실행할 수 있습니다."
+    },
+    "executeMode": {
+      "title": "실행 모드",
+      "desc": "플레이어 화면에서 ‘:’ 키를 누른 뒤 ‘n’ 또는 ‘v’처럼 키 하나를 누르면 해당 명령이 바로 실행됩니다."
+    },
+    "typeToSearch": {
+      "title": "바로 검색",
+      "desc": "곡 목록에서 아무 키나 누르면 바로 검색을 시작할 수 있습니다."
+    },
+    "posterSearch": {
+      "entryTitle": "포스터 월에서 검색하기",
+      "entryDesc": "곡 포스터 월에 포커스를 둔 상태에서 영문자, 숫자 또는 한자를 입력하면 현재 목록을 검색합니다.",
+      "escapeTitle": "검색 닫기",
+      "escapeDesc": "Esc 키를 누르면 포스터 월의 검색 패널이 닫힙니다."
+    },
+    "theme": {
+      "title": "색상 테마",
+      "desc": "라이트 및 다크 테마의 색상을 직접 지정하거나, 재생 중인 곡에 어울리는 AI 테마를 생성할 수 있습니다.",
+      "customDesc": "화면 설정 또는 명령 팔레트에서 Theme Park를 열어 라이트 및 다크 테마의 색상을 편집하고 저장하세요.",
+      "aiDesc": "AI 테마를 설정하면 곡에 어울리는 배색을 만들 수 있으며, 저장된 곡별 테마를 자동으로 적용하도록 선택할 수 있습니다."
+    },
+    "clickThrough": {
+      "title": "클릭 통과 해제하기",
+      "desc": "클릭 통과가 켜져 창의 조작 버튼을 볼 수 없거나 누르기 어려우면 시스템 트레이에서 상태를 바꿀 수 있습니다.",
+      "trayTitle": "트레이 아이콘 사용하기",
+      "trayDesc": "시스템 트레이의 Folia 아이콘을 마우스 오른쪽 버튼으로 클릭한 뒤 클릭 통과 항목에서 켜거나 끄세요.",
+      "lockTitle": "잠금 버튼 사용하기",
+      "lockDesc": "상단 제목 표시줄에 마우스를 올린 뒤 표시되는 잠금 버튼을 누르면 클릭 통과를 해제할 수 있습니다."
+    },
+    "gotIt": "확인",
+    "showGuide": "사용자 가이드 보기",
+    "tips": "사용 팁",
+    "next": "다음",
+    "back": "뒤로",
+    "page2Title": "명령 및 단축키",
+    "page2Subtitle": "단축키를 익혀 더 편리하게 사용해 보세요.",
+    "shortcutsPageTitle": "플레이어 단축키",
+    "shortcutsPageSubtitle": "플레이어 화면에서 사용할 수 있는 키 조작입니다.",
+    "commandsPageTitle": "명령 팔레트",
+    "shortcuts": "단축키",
+    "commands": "모든 명령",
+    "commandsDesc": "영어, 한자 또는 병음을 입력해 명령을 찾아 실행할 수 있습니다.",
+    "ready": {
+      "title": "준비가 완료되었습니다",
+      "subtitle": "Folia에서 음악을 즐겨 보세요."
+    }
+  },
+  "help": {
+    "title": "도움말",
+    "navigation": "탐색",
+    "switchPlaylist": "재생목록 전환",
+    "scrollSwipe": "스크롤 또는 스와이프",
+    "selectPlaylist": "재생목록 선택",
+    "clickTapCenter": "가운데 클릭 또는 탭",
+    "keyboardShortcuts": "키보드 단축키",
+    "quickActions": "빠른 동작",
+    "queueCollage": "대기열 콜라주",
+    "playQueue": "재생 대기열",
+    "scratchpad": "메모장",
+    "navigatePlaylists": "재생목록 사이 이동",
+    "playPause": "재생 또는 일시 정지",
+    "playerControls": "플레이어 화면 조작",
+    "previousTrack": "이전 곡",
+    "nextTrack": "다음 곡",
+    "seekForward": "5초 앞으로 이동",
+    "seekBackward": "5초 뒤로 이동",
+    "hidePlayerChrome": "진행 표시줄과 오른쪽 아래 버튼 숨기기",
+    "toggleRightPanel": "오른쪽 패널 전환",
+    "openControlPanel": "제어 패널 열기",
+    "cycleRightPanelTabs": "오른쪽 패널에서 열린 탭 순서대로 전환",
+    "openCommandPalette": "명령 팔레트 열기",
+    "openCommandPaletteQueue": "명령 팔레트에서 대기열 열기",
+    "browserFullscreen": "전체 화면",
+    "madeBy": "프로젝트:",
+    "upstreamProject": "원본 프로젝트:",
+    "joinCommunity": "커뮤니티에 참여하기",
+    "communityDiscord": "Discord 서버",
+    "communityDiscordHint": "초대 링크 열기",
+    "joinDiscord": "Discord 커뮤니티에 참여하기",
+    "communityQq": "QQ 사용자 도움 모임",
+    "communityQqHint": "{{number}} · 클릭하여 복사",
+    "qqGroupNumberCopied": "모임 번호를 복사했습니다.",
+    "releaseNotes": "업데이트 내용",
+    "releaseNotesDescription": "이 버전의 변경 사항을 확인하세요.",
+    "majorUpdateLabel": "{{codename}} 업데이트 · 주요 업데이트",
+    "servicePackLabel": "{{codename}} 업데이트 SP{{servicePack}} · 주요 업데이트",
+    "ponder": "Ponder 도움말",
+    "ponderDescription": "Folia의 기본 조작과 사용 방식을 알아보세요.",
+    "version": "버전"
+  },
+  "aiHelp": {
+    "openButton": "도움이 필요하신가요?",
+    "title": "도움이 필요하신가요?",
+    "docsTitle": "Folia 문서 읽기",
+    "openDocs": "문서 열기",
+    "discordTitle": "Discord 커뮤니티에 질문하기",
+    "openDiscord": "참여",
+    "askAiTitle": "해결되지 않으셨나요? AI에 질문하기",
+    "usageHint": "사용하시는 AI의 공식 사이트를 열고 구체적인 문제를 먼저 작성하세요. 그 아래에 이 프롬프트를 붙여 넣은 뒤 함께 보내 주세요.",
+    "copyPrompt": "프롬프트 복사",
+    "copyPromptTitle": "1. AI 프롬프트 복사",
+    "importJsonTitle": "2. JSON 결과 붙여넣기",
+    "prompt": "GitHub에서 공개된 독립 음악 플레이어 Folia를 사용하고 있습니다. 사용 중 발생한 문제를 해결하고 싶습니다.\n\nFolia 가이드: {{guideUrl}}\nFolia 저장소: {{repoUrl}}\n\n이 자료를 참고해 다음에 설명하는 문제의 원인과 해결 방법을 알려 주세요. 정보가 부족하다면 추측하기 전에 제가 어떤 정보를 제공하면 되는지 먼저 물어봐 주세요."
+  },
   "sourcesOnboarding": {
     "title": "어떤 서비스에서 음악을 들으시나요?",
     "description": "이용하시는 서비스를 선택해 주세요. 선택하지 않은 서비스는 표시되지 않으며, 비활성화된 서비스는 백그라운드에서 실행되지 않습니다. 아무 서비스도 선택하지 않아도 로컬 음악은 재생할 수 있습니다.",
