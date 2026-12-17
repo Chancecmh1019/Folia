@@ -483,15 +483,3 @@ button.lattice-tools-slider-icon[aria-pressed="true"] { color: var(--text-accent
             - var(--wall-tools-panel-chrome) - 8px - 112px))
     );
 }
-
-@media (max-width: 640px), (any-pointer: coarse), (hover: none) {
-    .lattice-tools {
-        --wall-tools-safe-bottom: calc(max(24px, var(--wall-tools-bottom, 24px)) + env(safe-area-inset-bottom, 0px));
-    }
-
-    /* Keep the full touch target inset even when compact docking would move
-       the root outward. Preserve the vertical docking lift, never below 24px. */
-    .lattice-tools.dock-companion--wall-tools.is-docked {
-        translate: min(0px, calc(var(--dock-wall-tools-right) - var(--dock-capsule-right) - 8px)) min(0px, calc(var(--dock-wall-tools-base) - 20px));
-    }
-}

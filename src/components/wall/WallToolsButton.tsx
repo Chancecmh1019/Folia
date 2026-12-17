@@ -93,6 +93,7 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
     const tintEnabled = useLatticeSettingsStore(state => state.latticePosterTintEnabled);
     const handleToggleLatticePosterTint = useLatticeSettingsStore(state => state.handleToggleLatticePosterTint);
     const isWideLayout = useMediaQuery('(min-width: 640px)');
+    const keepInsideViewport = useMediaQuery('(max-width: 640px), (any-pointer: coarse), (hover: none)');
     const bottomPx = usePlayerBottomBarBottomPx(isWideLayout ? 24 : 16);
     // 紧凑档（窗口窄于 960，progress-bar v3）：按钮挂到进度条胶囊的右端（bottomDock.css 平移根节点，面板与浮岛跟着走），
     // 上方那颗定位按钮不画，定位改由胶囊左端的封面按（Lattice / bravais 把定位动作登记进 useBottomDockStore）。
@@ -174,7 +175,15 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
     return (
         <motion.div
             ref={rootRef}
-            style={{ '--wall-tools-bottom': bottomVar } as unknown as MotionStyle}
+            style={{
+                '--wall-tools-bottom': bottomVar,
+                ...(keepInsideViewport ? {
+                    position: 'fixed',
+                    right: 'calc(24px + env(safe-area-inset-right, 0px))',
+                    bottom: 'calc(max(24px, var(--wall-tools-bottom, 24px)) + env(safe-area-inset-bottom, 0px))',
+                    translate: 'none',
+                } : {}),
+            } as unknown as MotionStyle}
             className={`lattice-tools group dock-companion dock-companion--wall-tools ${isDocked ? 'is-docked' : ''} ${above && !isDocked ? 'has-above' : ''} ${isDaylight ? 'is-daylight' : ''}`}
             // 挂在胶囊上时鼠标停在这里胶囊也算悬停；只认鼠标和笔，手指点完补发的 mouseenter 不算。
             onPointerEnter={(event) => { if (isDocked && event.pointerType !== 'touch') holdCompanionHover(); }}

@@ -13,6 +13,19 @@ test.use({ screenshot: 'only-on-failure' });
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const panel = (page: Page) => page.getByRole('menu', { name: 'Wall tools', exact: true });
 const quick = (page: Page, id: string) => panel(page).locator(`[data-wall-tools-quick="${id}"]`);
+const wallAnchorState = (page: Page) => page.getByRole('button', { name: 'Wall tools', exact: true }).evaluate(button => {
+    const root = button.closest('.lattice-tools');
+    if (!root) return null;
+    const style = getComputedStyle(root);
+    const wrapper = getComputedStyle(button.parentElement!);
+    const pick = (node: Element) => {
+        const { x, y, right, bottom } = node.getBoundingClientRect();
+        return { x, y, right, bottom };
+    };
+    return { screen: { width: window.innerWidth, height: window.innerHeight },
+        root: pick(root), button: pick(button), style: { position: style.position, right: style.right,
+            bottom: style.bottom, translate: style.translate, wrapperTranslate: wrapper.translate } };
+});
 
 const boot = async (page: Page) => {
     await installBaseState(page, { kugouMode: 'guest' });
@@ -146,7 +159,7 @@ test.describe('mobile wall controls', () => {
                 if (!box) throw new Error('Missing wall tools button');
                 expect(box.width).toBeGreaterThanOrEqual(44);
                 expect(box.height).toBeGreaterThanOrEqual(44);
-                expect(box.x + box.width).toBeLessThanOrEqual(width - 24);
+                expect(box.x + box.width, JSON.stringify(await wallAnchorState(page))).toBeLessThanOrEqual(width - 24);
                 expect(box.y + box.height).toBeLessThanOrEqual(720 - 24);
                 // The area right of the center is close to the boundary reported by the user.
                 await page.touchscreen.tap(Math.round(box.x + box.width * 0.78), Math.round(box.y + box.height / 2));
@@ -170,7 +183,7 @@ test('narrow fine-pointer touch viewport keeps the wall tools inside the edge', 
     if (!box) throw new Error('Missing wall tools button');
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
-    expect(box.x + box.width).toBeLessThanOrEqual(393 - 24);
+    expect(box.x + box.width, JSON.stringify(await wallAnchorState(page))).toBeLessThanOrEqual(393 - 24);
     expect(box.y + box.height).toBeLessThanOrEqual(720 - 24);
     await page.mouse.click(Math.round(box.x + box.width * 0.82), Math.round(box.y + box.height / 2));
     await expect(panel(page)).toBeVisible();
