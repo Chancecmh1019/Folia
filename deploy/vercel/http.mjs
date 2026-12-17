@@ -5,6 +5,9 @@ const hopByHop = new Set(['connection', 'content-length', 'host', 'keep-alive', 
 
 export function fromFetchHandler(handler) {
   return async (req, res, next) => {
+    const disconnect = new AbortController();
+    const onClose = () => { if (!res.writableFinished) disconnect.abort(); };
+    res.once('close', onClose);
     try {
       const headers = new Headers();
       for (const [key, value] of Object.entries(req.headers)) {
@@ -17,7 +20,12 @@ export function fromFetchHandler(handler) {
       url.pathname = path;
       url.search = search;
       const body = Buffer.isBuffer(req.body) && req.body.length > 0 ? req.body : undefined;
-      const response = await handler(new Request(url, { method: req.method, headers, body }));
+      if (res.destroyed) return;
+      const response = await handler(new Request(url, { method: req.method, headers, body, signal: disconnect.signal }));
+      if (disconnect.signal.aborted || res.destroyed) {
+        await response.body?.cancel();
+        return;
+      }
       res.status(response.status);
       for (const [key, value] of response.headers) {
         if (!hopByHop.has(key) && key !== 'set-cookie') res.setHeader(key, value);
@@ -27,7 +35,9 @@ export function fromFetchHandler(handler) {
       if (response.body) await pipeline(Readable.fromWeb(response.body), res);
       else res.end();
     } catch (error) {
-      next(error);
+      if (!disconnect.signal.aborted && !res.destroyed) next(error);
+    } finally {
+      res.off('close', onClose);
     }
   };
 }

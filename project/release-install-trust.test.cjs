@@ -50,3 +50,20 @@ test('rejects a truncated, oversized, substituted or non-binary installer stream
     await assert.rejects(verifyInstallerBytes(invalid, asset), /Installer|binary/);
   }
 });
+
+test('release producer and installer verifier agree byte-for-byte and reject an unintended key', async () => {
+  const { createSignedWindowsUpdate } = require('./sign-windows-update.cjs');
+  const releaseInput = {
+    version: '0.0.2-dev.1', filename: 'Folia-0.0.2-dev.1-windows-x64-setup.exe',
+    installer: () => [installer.subarray(0, 5), installer.subarray(5)],
+    signingKey: pair.privateKey.export({ format: 'pem', type: 'pkcs8' }), trustedKey: pin,
+  };
+  const manifest = await createSignedWindowsUpdate(releaseInput);
+  const asset = verifyInstallManifest({ ...manifest, candidate: { version: releaseInput.version },
+    publicKey: pin, mode: 'prerelease', platform: 'win32', arch: 'x64' });
+  await verifyInstallerBytes([installer], asset);
+
+  const unrelated = generateKeyPairSync('ed25519').publicKey.export({ format: 'pem', type: 'spki' });
+  await assert.rejects(createSignedWindowsUpdate({ ...releaseInput, trustedKey: unrelated }), /does not match/);
+  await assert.rejects(createSignedWindowsUpdate({ ...releaseInput, filename: 'old.exe' }), /versioned Windows/);
+});

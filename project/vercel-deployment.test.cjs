@@ -212,3 +212,28 @@ test('KuGou cancels an obsolete guest search rather than completing an upstream 
   assert.equal((await handler(request())).status, 408);
   assert.equal(calls, 1);
 });
+
+test('a browser disconnect propagates through the Express adapter to KuGou', { timeout: 3000 }, async t => {
+  const { default: express } = await import('express');
+  const { fromFetchHandler } = await import('../deploy/vercel/http.mjs');
+  const { createKugouCatalogHandler } = await import('../api/kugou-catalog.js');
+  let start;
+  let ended;
+  const started = new Promise(resolve => { start = resolve; });
+  const cancelled = new Promise(resolve => { ended = resolve; });
+  const app = express();
+  app.get('/api/kugou-catalog/search', fromFetchHandler(createKugouCatalogHandler({
+    readOrigin: () => 'https://catalog.example',
+    requestCatalog: async (_url, { signal }) => new Promise((_, reject) => {
+      signal.addEventListener('abort', () => { ended(); reject(signal.reason); }, { once: true });
+      start();
+    }),
+  })));
+  const base = await withServer(t, app);
+  const req = require('node:http').get(base + '/api/kugou-catalog/search?keyword=track');
+  req.on('error', () => {});
+  t.after(() => req.destroy());
+  await started;
+  req.destroy();
+  await cancelled;
+});
