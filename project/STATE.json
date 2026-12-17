@@ -67,8 +67,8 @@
     "integration": [
       {
         "pr": 117,
-        "state": "Prior localization batch passed Web/Distribution (50137157389). Commons candidate and playback commands are ready for validation.",
-        "sha": "39314912d0b68eebcd9788db1dd1657efd41e905"
+        "state": "Single-recording candidate passed Web/Distribution (50147154994). Second reviewed recording and mobile regression tests ready for draft CI.",
+        "sha": "c4389c9c739c393daf5cbc017e4f1a9b8327fc5a"
       },
       {
         "pr": 114,
@@ -140,13 +140,13 @@
       "FOL-19": "Pending: targeted review of obsolete launch paths and stale docs; do not remove references for attribution.",
       "FOL-20": "Partial: specific layout tests exist; no general performance or device acceptance claim.",
       "FOL-21": "Backlog: implement agreed Folium extensions individually, preserving compatibility.",
-      "FOL-22": "Partial: one explicitly reviewed Commons recording passed real Folia Web guest playback locally, opt-in and default off. No hosted deployment or broad catalog verification."
+      "FOL-22": "Partial: two individually reviewed Commons recordings passed real Folia Web guest playback locally, opt-in and default off. No hosted deployment or broad catalog verification."
     },
     "checkpoint": {
       "issue": "FOL-12",
-      "asOf": "2026-12-18T04:11:00+08:00",
-      "codeCommit": "1d2fd7d70132a0b941f929c5805908dc25813227",
-      "tested": "229 focused tests and typecheck passed on the Commons UI candidate; signed-out local Chromium played the verified recording at 1.065s. Japanese and Korean: 3480/7492 keys each, both disabled.",
+      "asOf": "2026-12-18T04:31:00+08:00",
+      "codeCommit": "e473a51406b0ac1c3ca9999ff92d68a3e27db2fc",
+      "tested": "Both reviewed Commons recordings passed actual local guest Folia playback. 12 resolver checks and 3 touch-viewport Chromium checks passed; previous exact draft passed Web/Distribution.",
       "nextAction": "FOL-09/FOL-22: validate the Commons guest candidate on an exact protected Web preview and check keyboard/mobile browser behavior. Continue FOL-12 localization while deployment access waits.",
       "pendingPromotion": "hearthis.at guest search and official player passed hosted preview 41575ddd7da43ff67b532e817c2e6437737fde3c; production promotion is pending identity verification. Do not substitute a later localization SHA."
     }

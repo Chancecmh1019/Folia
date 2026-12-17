@@ -43,7 +43,7 @@ jobs:
       - name: Check desktop update and build identification logic
         run: npm run test:unit -- test/unit/electron/updateChannels.test.ts test/unit/electron/updateCheckMirrors.test.ts test/unit/buildIdentity.test.ts test/unit/newFeaturesRelease.test.ts test/unit/hooks/startupExperienceGate.test.ts
       - name: Verify guest source and locale section contracts
-        run: npm run test:unit -- test/unit/onlineMusic/hearthisWeb.test.ts test/unit/search/searchSources.test.ts test/unit/i18n/eastAsianLocaleCoverage.test.ts
+        run: npm run test:unit -- test/unit/onlineMusic/hearthisWeb.test.ts test/unit/commonsRecordings.test.ts test/unit/search/searchSources.test.ts test/unit/i18n/eastAsianLocaleCoverage.test.ts
       - name: Verify lyric provider failure classification
         run: npm run test:unit -- test/unit/lyrics/qqLyricProvider.test.ts test/unit/onlineMusic/qqProvider.test.ts test/unit/services/lyricProxyRelays.test.ts
       - name: Check YouTube Music session and metadata settings with fixtures
@@ -87,7 +87,7 @@ jobs:
           FOLIA_COMMIT_NAME_LOOKUP: 'off'
       - name: Verify mobile search and the Settings Help entry
         run: |
-          npm exec -- playwright test --project e2e --workers 1 test/ui/mobileSearchEntry.spec.ts
+          npm exec -- playwright test --project e2e --workers 1 test/ui/mobileSearchEntry.spec.ts test/ui/commonsGuest.spec.ts
           npm exec -- playwright test --project e2e --workers 1 test/ui/bravaisToolsPanel.spec.ts -g 'touch viewport'
           npm exec -- playwright test --project components --workers 1 test/component/settingsHelpActions.spec.ts -g 'the Ponder entry stays available in Settings Help on touch'
         env:

@@ -36,6 +36,23 @@ describe('approved Commons recordings', () => {
         expect(call[1]).toMatchObject({ credentials: 'omit', redirect: 'error' });
     });
 
+    it('uses the second recording’s own attribution, file revision and license', async () => {
+        const [track] = searchApprovedCommonsRecordings('柴可夫斯基');
+        expect(track).toMatchObject({ id: '54206371', performer: 'Grégor Monlun', license: 'CC BY 3.0' });
+        expect(track.credit).toContain('Cynthia Wong');
+        const fixture = liveShape();
+        const [page] = fixture.query.pages;
+        page.pageid = 54206371;
+        Object.assign(page.imageinfo[0], {
+            sha1: '6b4e19928f6294c03738185703cfb8af5f92a553',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/7/7f/Serenade_Melancolique_-_Tchaikovsky.ogg',
+        });
+        const resolveWrongLicense = createCommonsRecordingResolver(metadata(fixture));
+        expect(await resolveWrongLicense(track.id)).toBeNull();
+        page.imageinfo[0].extmetadata.LicenseUrl.value = 'https://creativecommons.org/licenses/by/3.0';
+        expect(await createCommonsRecordingResolver(metadata(fixture))(track.id)).toMatchObject({ recording: track });
+    });
+
     it('rejects unapproved recording IDs without a request', async () => {
         const request = metadata();
         expect(await createCommonsRecordingResolver(request)('999')).toBeNull();

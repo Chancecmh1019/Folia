@@ -16,6 +16,19 @@ const approved = [{
     path: '/wikipedia/commons/2/24/Mozart_-_Eine_kleine_Nachtmusik_-_1._Allegro.ogg',
     sha1: 'ef24a6787216716226ece3f97c33c36ec484295b',
     mime: 'application/ogg',
+}, {
+    id: '54206371',
+    title: 'Sérénade mélancolique',
+    performer: 'Grégor Monlun',
+    composer: 'Pyotr Ilyich Tchaikovsky',
+    alias: 'Serenade melancolique Op.26 柴可夫斯基 チャイコフスキー 차이콥스키',
+    credit: 'Performed by Grégor Monlun; recorded and mixed by Cynthia Wong (2010, Concordia University). Composition by Pyotr Ilyich Tchaikovsky.',
+    pageUrl: 'https://commons.wikimedia.org/wiki/File:Serenade_Melancolique_-_Tchaikovsky.ogg',
+    license: 'CC BY 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/3.0',
+    path: '/wikipedia/commons/7/7f/Serenade_Melancolique_-_Tchaikovsky.ogg',
+    sha1: '6b4e19928f6294c03738185703cfb8af5f92a553',
+    mime: 'application/ogg',
 }] as const;
 
 type Approved = (typeof approved)[number];
