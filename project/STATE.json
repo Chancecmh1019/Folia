@@ -130,7 +130,7 @@
       "FOL-09": "Partial: local playback works without sign-in; public catalog/audio rights and guest flows vary by provider; see existing #62.",
       "FOL-10": "Partial: separate YTM private items and account Mix in mocked integration; authorized live test pending.",
       "FOL-11": "Partial: MusicBrainz/artwork and MP3 ID3 flows are present; broader formats and batch/write recovery acceptance are not established.",
-      "FOL-12": "Partial: four fixed autonyms; Japanese and Korean visible but disabled at 4313/7492 keys each. Do not enable them without full validation.",
+      "FOL-12": "Partial: four fixed autonyms; Japanese and Korean visible but disabled at 4366/7492 keys each. Do not enable them without full validation.",
       "FOL-13": "Partial: updated user entry points; not all documentation is equivalently translated.",
       "FOL-14": "Partial: three-service route responds publicly; exact dev.2 release deployment and authorized functions still pending.",
       "FOL-15": "Partial: 7c8daf9 hosted four-platform bundle succeeded; downloaded macOS first open, production deployment and any new SHA are not qualified.",
@@ -144,9 +144,9 @@
     },
     "checkpoint": {
       "issue": "FOL-12",
-      "asOf": "2026-12-18T06:31:00+08:00",
-      "codeCommit": "51e227c3bff76aace65ccb352d52f5edc2e05e9b",
-      "tested": "542 locale tests passed locally. Japanese and Korean: 4313/7492 keys each, both disabled. Two reviewed Commons recordings passed guest playback locally.",
+      "asOf": "2026-12-18T06:51:00+08:00",
+      "codeCommit": "1fe6df1851e47d6397dc2fe1c9a1eb2654877b6e",
+      "tested": "544 locale tests passed locally. Japanese and Korean: 4366/7492 keys each, both disabled. Two reviewed Commons recordings passed guest playback locally.",
       "nextAction": "FOL-12: localize playback display, theme and remaining settings without exposing connection secrets. Protected Commons preview remains independent of existing Production authorization.",
       "pendingPromotion": "hearthis.at guest search and official player passed hosted preview 41575ddd7da43ff67b532e817c2e6437737fde3c; production promotion is pending identity verification. Do not substitute a later localization SHA."
     }

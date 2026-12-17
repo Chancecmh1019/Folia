@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import md5 from 'blueimp-md5';
+import { createKugouCatalogHandler } from '../../../api/kugou-catalog.js';
 import type { FoliumSourcePageStore } from '@folia/folium';
 import { createFoliumSourceError } from '@/mods/folium/sources/errors';
 import { createDesktopKugouTransport, createWebKugouTransport, type KugouTransport } from '../../../sources/kugou/core/kugouTransport';
@@ -604,6 +605,57 @@ describe('protected preview guest catalog', () => {
         } finally {
             fetchMock.mockRestore();
             pageStore('kugou').set('cookie', null);
+        }
+    });
+
+    it('passes the guest search through the real gateway adapter without forwarding Folia session data', async () => {
+        const row = { FileHash: 'PUBLIC_TRACK', FileName: 'Artist - Sample', AlbumName: 'Public Album' };
+        const upstream = vi.fn<typeof fetch>(async () => Response.json(
+            { body: { data: { lists: [row], total: 1 }, cookie: 'upstream-fixture' } },
+            { headers: { 'Set-Cookie': 'upstream-fixture=1' } },
+        ));
+        const gateway = createKugouCatalogHandler({ readOrigin: () => 'https://catalog.example', requestCatalog: upstream });
+        const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, init) => {
+            const request = new Request(new URL(String(path), 'https://folia.example'), init);
+            const response = await gateway(request);
+            expect(response.headers.has('set-cookie')).toBe(false);
+            return response;
+        });
+        pageStore('kugou').set('cookie', 'token=local-test-fixture');
+        try {
+            await expect(create().anonymousSearch('五月天', 2, 15)).resolves.toEqual({ data: { lists: [row], total: 1 } });
+            expect(upstream).toHaveBeenCalledOnce();
+            const [url, init] = upstream.mock.calls[0];
+            const target = new URL(String(url));
+            expect(target.origin + target.pathname).toBe('https://catalog.example/search');
+            expect(Object.fromEntries(target.searchParams)).toEqual({
+                keyword: '五月天', keywords: '五月天', type: 'song', page: '2', pagesize: '15',
+            });
+            expect(init).toMatchObject({ credentials: 'omit', redirect: 'error' });
+            expect(new Headers(init?.headers).has('cookie')).toBe(false);
+        } finally {
+            fetchMock.mockRestore();
+            pageStore('kugou').set('cookie', null);
+        }
+    });
+
+    it.each([
+        { upstreamStatus: 429, gatewayStatus: 429, retryAfterMs: 12000 },
+        { upstreamStatus: 503, gatewayStatus: 502, retryAfterMs: undefined },
+    ])('does not turn upstream $upstreamStatus into an empty result', async ({ upstreamStatus, gatewayStatus, retryAfterMs }) => {
+        const upstream = vi.fn<typeof fetch>(async () => new Response(null, {
+            status: upstreamStatus, headers: { 'Retry-After': '12' },
+        }));
+        const gateway = createKugouCatalogHandler({ readOrigin: () => 'https://catalog.example', requestCatalog: upstream });
+        const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation((path, init) =>
+            gateway(new Request(new URL(String(path), 'https://folia.example'), init)));
+        try {
+            await expect(create().anonymousSearch('song', 1, 20)).rejects.toMatchObject({
+                code: 'network', httpStatus: gatewayStatus, ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
+            });
+            expect(upstream).toHaveBeenCalledOnce();
+        } finally {
+            fetchMock.mockRestore();
         }
     });
 

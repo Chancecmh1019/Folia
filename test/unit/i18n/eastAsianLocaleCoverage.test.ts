@@ -159,3 +159,19 @@ describe.each([['ja', ja], ['ko', ko]] as const)('%s connected playback settings
         }
     });
 });
+
+describe.each([['ja', ja], ['ko', ko]] as const)('%s mod and Smart Beat settings', (_language, bundle) => {
+    it('has localized mod permission and Smart Beat availability notices', () => {
+        const options = bundle.options as Readonly<Record<string, unknown>>;
+        const keys = [
+            'enableModSystemDescSub', 'enableCommunityModsDesc', 'modSecretSessionOnly',
+            'foliumMissingSelection', 'smartBeatDesc_on', 'smartBeatDesc_cached', 'smartBeatDesc_off',
+            'beatFxUnavailable_noGpu', 'beatFxUnavailable_desktopOnly', 'beatEffectNeedsDrums',
+        ] as const;
+        for (const key of keys) {
+            const translated = options[key];
+            expect(typeof translated === 'string' && translated.trim(), key).toBeTruthy();
+            expect(placeholders(translated as string), key).toEqual(placeholders(en.options[key]));
+        }
+    });
+});
