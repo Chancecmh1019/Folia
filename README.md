@@ -33,13 +33,14 @@ Folia 將同步歌詞、全螢幕視覺效果與音樂播放整合在同一個�
 
 | 發行目標 | 本發行版狀態 |
 | --- | --- |
-| Web | 公開網頁：[Folia One](https://foliamusic-one.vercel.app/)；前端下載包：[v0.0.1-web.preview.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.4)。 |
+| Web | 使用 [Folia One](https://foliamusic-one.vercel.app/)，或查看 [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) 是否有下載。 |
 | Windows | 具備桌面原始碼與測試作業；公開安裝檔須通過個別驗收 |
 | macOS | 具備桌面原始碼；尚未提供本發行版正式安裝檔 |
 | Linux | 具備桌面原始碼；尚未提供本發行版正式安裝套件 |
 | Android | 原生應用程式仍在開發與驗證階段 |
+| iOS | 原生版恢復開發：先驗證本機播放；目前沒有可公開下載的安裝檔 |
 
-未來的正式版與測試版均要求 **Web、Windows、macOS、Linux、Android** 使用相同版本與原始碼修訂，同步通過驗收與發布。完整規範參見[版本與發行政策](docs/release-policy.zh-TW.md)。
+未來的正式版與測試版均要求 **Web、Windows、macOS、Linux、Android、iOS** 使用相同版本與原始碼修訂，同步通過驗收與發布。完整規範參見[版本與發行政策](docs/release-policy.zh-TW.md)。
 
 ## 主要能力
 
@@ -53,7 +54,7 @@ Folia 將同步歌詞、全螢幕視覺效果與音樂播放整合在同一個�
 
 ## 開始使用
 
-**網頁版：** 直接開啟 [Folia One](https://foliamusic-one.vercel.app/)，或前往 [v0.0.1-web.preview.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.4) 下載前端封存檔。封存檔不含音源後端或登入服務。
+**網頁版：** 開啟 [Folia One](https://foliamusic-one.vercel.app/)。先前的網頁預覽下載已下架，後續下載請見 [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases)。
 
 **自行託管網頁版：** 參閱 [Vercel 部署指南](docs/deployment/vercel.md)。
 

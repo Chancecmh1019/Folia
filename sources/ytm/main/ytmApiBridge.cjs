@@ -36,6 +36,11 @@ const MOBILE_CLIENT = Object.freeze({ clientName: 'ANDROID_MUSIC', clientVersion
 // The app's languages as YouTube names them (`in` is the app's key for Indonesian).
 const METADATA_LANGUAGE_KEY = 'ytm-metadata-language';
 const PAGE_LANGUAGES = Object.freeze({ ...metadataLanguages, in: 'id', vi: 'vi' });
+// Preserve upstream 0.8.4's account-validation context. Metadata preferences
+// belong to catalog reads, not to the fresh login verification request.
+const SIGN_IN_LANGUAGES = Object.freeze({ 'zh-CN': 'zh-CN', en: 'en', in: 'id' });
+const signInLanguage = locale => Object.hasOwn(SIGN_IN_LANGUAGES, locale)
+  ? SIGN_IN_LANGUAGES[locale] : undefined;
 const isMetadataLanguage = value => typeof value === 'string' && Object.hasOwn(metadataLanguages, value);
 const PLAYLISTS_TAB = 'FEmusic_liked_playlists';
 const ALBUMS_TAB = 'FEmusic_liked_albums';
@@ -893,12 +898,14 @@ function createYtmApiBridge({
 
   const webSignIn = createYtmWebSignIn({
     browser: browserSignIn, profileDir: signInFolder, browserName, now, log, warn, onLeaving: onSignInWork,
-    // Asked on a session of its own, before anything is stored. An answer that is not marked as
-    // given to a signed-in account means YouTube does not take the cookies.
+    // Confirm a positive signed-in marker before keeping anything. An absent or
+    // contradictory marker is an unverifiable response, not evidence of revocation.
     async accountOf(signIn) {
-      const web = await createWebSession(pageLanguage(), signIn);
+      const web = await createWebSession(signInLanguage(language()), signIn);
       const { data } = await web.actions.execute('/account/accounts_list', { client: 'YTMUSIC', parse: false });
-      if (webPages.signedInMarkOf(data) !== '1') throw ytmError('unavailable', 'YouTube Music did not take the sign-in', undefined, SIGN_IN_REASONS.NOT_TAKEN);
+      const marker = webPages.signedInMarkOf(data);
+      if (marker === '0') throw ytmError('unavailable', 'YouTube Music did not take the sign-in', undefined, SIGN_IN_REASONS.NOT_TAKEN);
+      if (marker !== '1') throw ytmError('invalid-response', 'YouTube Music did not confirm the account', undefined, SIGN_IN_REASONS.ACCOUNT_UNVERIFIED);
       const user = webPages.accountFromList(data);
       if (!user) throw ytmError('invalid-response', 'YouTube Music account is missing', undefined, SIGN_IN_REASONS.ACCOUNT_MISSING);
       return user;

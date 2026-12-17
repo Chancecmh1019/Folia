@@ -15,14 +15,16 @@ version="$(jq -er '.version' package.json)"
 test -s "$apk" && test -s "$aab"
 
 report="$("$tools/aapt" dump badging "$apk")"
-grep -F "package: name='io.github.chancecmh1019.folia'" <<< "$report"
+grep -F "package: name='app.folia.player'" <<< "$report"
 grep -F "versionName='$version'" <<< "$report"
-grep -F "launchable-activity: name='io.github.chancecmh1019.folia.LocalPlayerActivity'" <<< "$report"
+grep -F "launchable-activity: name='app.folia.player.LocalPlayerActivity'" <<< "$report"
 if grep -Fx 'application-debuggable' <<< "$report"; then exit 1; fi
 if "$tools/apksigner" verify "$apk" >/dev/null 2>&1; then
     echo "Expected an unsigned release input; refusing to re-sign" >&2
     exit 1
 fi
+installed_manifest="$("$tools/aapt" dump xmltree "$apk" AndroidManifest.xml)"
+grep -E 'android:icon[^=]*=@0x[1-9a-fA-F][0-9a-fA-F]+' <<< "$installed_manifest"
 unzip -tq "$aab"
 aab_entries="$(unzip -Z1 "$aab")"
 grep -Fx 'BundleConfig.pb' <<< "$aab_entries"

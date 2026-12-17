@@ -38,33 +38,14 @@ const ZH_TW_FALLBACKS: Record<string, string> = flattenLocale(zhTW);
 export type AppLanguagePreference = 'system' | 'en' | 'zh-CN' | 'zh-TW' | 'in' | 'vi';
 export const APP_LANGUAGE_STORAGE_KEY = 'folia_app_language';
 
-// The hosted distribution has one Chinese presentation locale. The desktop app
-// retains its existing locale choices, and non-Chinese Web preferences still work.
-export const isWebTraditionalChinese = typeof window !== 'undefined' && !window.electron;
-export const normalizeWebLanguagePreference = (preference: AppLanguagePreference): AppLanguagePreference =>
-  isWebTraditionalChinese && preference === 'zh-CN' ? 'zh-TW' : preference;
-
+// Keep old saved identifiers readable, but present Chinese in Traditional Chinese
+// on both desktop and Web. This does not change any provider's metadata locale.
+export const normalizeAppLanguagePreference = (preference: AppLanguagePreference): AppLanguagePreference =>
+  preference === 'zh-CN' ? 'zh-TW' : preference;
 
 const isSupportedManualLanguage = (value: string | null | undefined): value is Exclude<AppLanguagePreference, 'system'> => (
   value === 'en' || value === 'zh-CN' || value === 'zh-TW' || value === 'in' || value === 'vi'
 );
-
-/*
- * A `zh` tag has to be split into Simplified and Traditional before it can be
- * matched to a bundle. Explicit script and region subtags win; only a bare `zh`
- * falls back to Simplified, so `zh-TW` / `zh-HK` / `zh-Hant` all land on the
- * traditional bundle while `zh-CN` / `zh-SG` / `zh` stay simplified.
- */
-const normalizeChineseLanguage = (value: string): 'zh-CN' | 'zh-TW' => {
-  const lowered = value.toLowerCase();
-  const subtags = lowered.split('-').slice(1);
-
-  if (subtags.some(tag => tag === 'hant' || tag === 'tw' || tag === 'hk' || tag === 'mo')) {
-    return 'zh-TW';
-  }
-
-  return isWebTraditionalChinese ? 'zh-TW' : 'zh-CN';
-};
 
 const normalizeSupportedLanguage = (value: string | null | undefined): Exclude<AppLanguagePreference, 'system'> => {
   if (!value) {
@@ -80,7 +61,7 @@ const normalizeSupportedLanguage = (value: string | null | undefined): Exclude<A
   }
 
   if (value.toLowerCase().startsWith('zh')) {
-    return normalizeChineseLanguage(value);
+    return 'zh-TW';
   }
 
   return 'en';
@@ -88,15 +69,15 @@ const normalizeSupportedLanguage = (value: string | null | undefined): Exclude<A
 
 export const readStoredAppLanguagePreference = (): AppLanguagePreference => {
   if (typeof window === 'undefined') {
-    return 'system';
+    return 'zh-TW';
   }
 
   const saved = localStorage.getItem(APP_LANGUAGE_STORAGE_KEY);
   if (saved === 'system' || isSupportedManualLanguage(saved)) {
-    return normalizeWebLanguagePreference(saved);
+    return normalizeAppLanguagePreference(saved);
   }
 
-  return 'system';
+  return 'zh-TW';
 };
 
 const initialLanguagePreference = readStoredAppLanguagePreference();
@@ -190,7 +171,7 @@ pushLocaleToMainProcess(i18n.resolvedLanguage ?? i18n.language);
 export const applyAppLanguagePreference = async (
   preference: AppLanguagePreference
 ): Promise<Exclude<AppLanguagePreference, 'system'>> => {
-  preference = normalizeWebLanguagePreference(preference);
+  preference = normalizeAppLanguagePreference(preference);
   if (typeof window !== 'undefined') {
     localStorage.setItem(APP_LANGUAGE_STORAGE_KEY, preference);
   }

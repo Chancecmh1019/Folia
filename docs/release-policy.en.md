@@ -6,17 +6,11 @@ This policy governs the independently maintained [Chancecmh1019/Folia](https://g
 
 ## Coordinated release requirements
 
-Stable and Dev releases require verified delivery for **Web, Windows, macOS, Linux, and Android** together, at one immutable source SHA and public version. Do not publish individual platform downloads as a separate release. A debug APK or Web/PWA cannot substitute for native acceptance.
+Stable and Dev releases require **Web, Windows, macOS, Linux, Android, and iOS** at the same immutable source SHA and public version. For stable iOS, verify normal installation of the exact signed build from the Taiwan App Store. For Dev iOS, verify normal installation of the exact signed build through a shared external TestFlight link. An unsigned archive, simulator build, private invitation, debug APK, or PWA does not satisfy public delivery.
 
-| Target | Required qualifying evidence |
-| --- | --- |
-| Web | Production build, hosted or downloadable package, mobile and desktop browser acceptance, and checksums |
-| Windows | Native install, launch, playback, update and uninstall; coexistence and preservation of original Folia data |
-| macOS | Native build, launch, playback, data isolation, update and package verification; signing/notarization where applicable |
-| Linux | Supported package/architecture, native launch and playback, desktop integration and update handling |
-| Android | Native package installation, audio, media controls, lifecycle, compatibility, and eligible signed distribution; hosted devices or emulators may be used for behaviors they faithfully exercise |
+Use `vX.Y.Z-dev.N` (positive sequential N) for the public Dev channel. Keep the installed-version notes cumulative and deduplicated within the series, and state explicitly if there are no new functional changes. Do not ship a subset.
 
-Run `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>` before either channel is published. The offline check validates the five-target manifest and file hashes; review the linked acceptance and delivery evidence separately.
+Native iOS remains in development and qualification. This policy does not announce an available iOS package.
 
 ## Artifact naming
 
@@ -31,13 +25,7 @@ Names must describe the exact version, platform, architecture, format and channe
 | `Folia-0.8.5-android-arm64.apk` | Android device package |
 | `Folia-0.8.5-web.tar.gz` | Self-hosted Web artifact |
 
-Examples are naming conventions, **not** claims that these versions or packages exist. For Dev builds, include the exact Dev version. Native packages with OS-specific conventions (for example Debian package identifiers) may keep required lowercase internal metadata while using professional outward-facing download names. Update metadata such as `latest.yml`, `latest-mac.yml` or architecture-specific blockmaps must retain the filenames and asset references expected by the updater.
-
-## Dev channel and cumulative notes
-
-The only public test channel is **Dev**. Use `vX.Y.Z-dev.N` with positive consecutive numbers in the same series, for example `v0.0.2-dev.1`, `v0.0.2-dev.2` and `v0.0.2-dev.3`. Use the full version in every download name and do not publish separate Web, preview or beta tags. Stable tags have no suffix.
-
-Each Dev build keeps deduplicated, still-applicable changes from earlier Dev builds in its own version series and adds verified new changes. The app shows the exact installed version; a removed change is not described as shipped. An intentionally scheduled version-only Dev may still ship all verified packages. Its What's New page must explicitly state that there are no new functional changes and retain the existing cumulative list. Do not invent fixes or publish a platform subset. Stable remains the default update channel.
+Examples are naming conventions, **not** claims that these versions or packages exist. For preview builds, include the exact prerelease version. Native packages with OS-specific conventions (for example Debian package identifiers) may keep required lowercase internal metadata while using professional outward-facing download names. Update metadata such as `latest.yml`, `latest-mac.yml` or architecture-specific blockmaps must retain the filenames and asset references expected by the updater.
 
 ## Version and release-note integrity
 
@@ -49,7 +37,7 @@ A release must contain a factual changelog, upgrade notes, known limitations, pl
 
 The desktop code already contains GitHub Release discovery, but the independent distribution's update toggle remains **off** (`foliaDistributionUpdatesEnabled: false`). Do not enable it until independent update endpoints, verified update metadata, signatures where required, installation/rollback and original Folia data isolation have been tested end-to-end. Never query the upstream repository as an update authority for this distribution.
 
-Document how channel selection, rollback, skipped Dev releases and unsupported platforms behave. Publishing a release and enabling in-app unattended installation are **separate approvals**.
+Document how channel selection, rollback, skipped prereleases and unsupported platforms behave. Publishing a release and enabling in-app unattended installation are **separate approvals**.
 
 ## Release workflow and concurrency
 

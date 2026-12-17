@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Id3WritebackAction } from './Id3WritebackAction';
 import type { CoverArtArchiveSelection } from '../../../services/musicBrainzMetadataSearch';
 import { validateLocalSongCover, type LibraryCoverSelection } from '../../../services/localSongCoverSelection';
 import type { ManualLibraryDraftPatch } from '../../../services/localLibraryCatalogService';
@@ -193,6 +194,7 @@ export function LocalMetadataDraft({ current, language, onApply, candidate, cove
                         className="rounded bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-40"
                         onClick={() => void apply()}>{action.apply}</button>}
                 </div>
+                {onApply && <Id3WritebackAction draft={values} disabled={saving || hasInvalid} language={language} />}
             </div>
         </section>
     );

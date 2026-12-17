@@ -5,20 +5,20 @@
     },
     "login": {
         "title": "Scan to sign in to QQ Music",
-        "titleAppScan": "Scan with QQ, WeChat, or QQ Music",
+        "titleAppScan": "Scan the QR code to sign in to QQ Music",
         "note": "Choose the sign-in method matching your account: QQ scan or WeChat scan",
-        "noteAppScan": "Supports 3 ways to scan: QQ, WeChat, and QQ Music",
-        "noteWithApp": "Choose the sign-in method matching your account: QQ scan or WeChat scan, or use QQ Music app scan",
+        "noteAppScan": "Open one app you are already signed in to: QQ, WeChat, or QQ Music. Any one can scan this code.",
+        "noteWithApp": "Choose the app you want to scan with. The QQ app and the QQ Music app are different apps.",
         "method": {
-            "mobile": "QQ scan",
-            "wechat": "WeChat scan",
-            "qqMusic": "QQ Music app scan"
+            "mobile": "Scan with the QQ app",
+            "wechat": "Scan with WeChat",
+            "qqMusic": "Scan with the QQ Music app"
         },
         "case": {
             "restart": "Restart Folia, then try again",
             "deviceLimit": "Open the QQ Music app, go to Settings, scroll to the bottom, tap Device Management and remove devices you no longer use, then scan again",
-            "wrongScanApp": "To scan with the QQ Music app, choose “QQ Music app scan” instead, or scan this code with mobile QQ",
-            "wrongScanAppMobileOnly": "QQ scan here works with mobile QQ only: scan this code with mobile QQ",
+            "wrongScanApp": "Choose the QQ Music app option, or scan the current code with the QQ app.",
+            "wrongScanAppMobileOnly": "Scan this code with the QQ app, not the QQ Music app.",
             "accountBanned": "This account has been banned and cannot sign in",
             "accountRestricted": "This account is restricted from signing in for now",
             "accountBinding": "This account's linking has a problem: check it in the QQ Music app"

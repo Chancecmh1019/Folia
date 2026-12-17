@@ -4,13 +4,14 @@ plugins {
 
 def distributionVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../../package.json')).version
 android {
-    namespace 'io.github.chancecmh1019.folia'
+    namespace 'app.folia.player'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'io.github.chancecmh1019.folia'
+        applicationId 'app.folia.player'
         minSdk 26
         targetSdk 35
+        testInstrumentationRunner 'app.folia.player.remote.RemoteTransportProbe'
         versionCode 1
         versionName distributionVersion
     }

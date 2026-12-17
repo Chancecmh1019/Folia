@@ -55,7 +55,7 @@ actual="$(openssl dgst -sha256 -r < "$pending/source.apk")"
 [[ "${actual%% *}" == "$apk_sha" ]] || { echo 'Unsigned APK checksum mismatch.' >&2; exit 1; }
 badging="$("$tools/aapt" dump badging "$pending/source.apk")"
 package="$(grep '^package: ' <<< "$badging")"
-[[ "$package" == "package: name='io.github.chancecmh1019.folia' "* ]]
+[[ "$package" == "package: name='app.folia.player' "* ]]
 [[ " $package " == *" versionName='$version' "* ]]
 if grep -Fxq 'application-debuggable' <<< "$badging" || "$tools/apksigner" verify "$pending/source.apk" >/dev/null 2>&1; then
     echo 'Expected an unsigned, non-debug Folia release APK.' >&2

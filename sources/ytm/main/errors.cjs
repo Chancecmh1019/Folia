@@ -28,6 +28,10 @@ const SIGN_IN_REASONS = Object.freeze({
   FOLDER_IN_USE: 'folder-in-use',
   NOT_TAKEN: 'not-taken',
   ACCOUNT_MISSING: 'account-missing',
+  ACCOUNT_UNVERIFIED: 'account-unverified',
+  ACCOUNT_LOOKUP_FAILED: 'account-lookup-failed',
+  BROWSER_READ_FAILED: 'browser-read-failed',
+  SESSION_SAVE_FAILED: 'session-save-failed',
 });
 
 // Why the browser of the web sign-in gave no cookies (BrowserSignInError's codes), as the

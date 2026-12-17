@@ -1,6 +1,6 @@
 # Folia 發布草稿
 
-正式版與 Dev 版都須讓 Web、Windows、macOS、Linux、Android 全部通過驗收，以同一對外版本與原始碼 SHA 一起發布。測試版只用 `vX.Y.Z-dev.N`，不可分平台另行發布。
+正式版與 Dev 版都須讓 Web、Windows、macOS、Linux、Android、iOS 通過驗收，以同一對外版本與原始碼 SHA 一起發布。Dev 使用 `vX.Y.Z-dev.N`，累積同系列更新並去除重複；只調整版本號時須明列沒有新功能變更。iOS 正式版附已驗證的臺灣 App Store 連結，Dev 版附已驗證的外部 TestFlight 連結，不附 IPA。
 
 ## 版本與來源
 
@@ -19,7 +19,5 @@
 對外 GitHub Release 統一使用[英文發布模板](release-candidate-template.md)，以 `feat(範圍)`、`fix(範圍)` 分類，不加語言標題。首個正式版請核對並去重整合所有既有預覽版的變更，另比對最後一個預覽標籤至候選提交之間的差異；後續版本則比對同一發布管道的前次標籤。
 
 補齊經驗證的變更清單、已知限制、資料遷移與回復指引，以及英文 GitHub 發布說明。程式內版本說明維持多語。
-
-Dev 版以同一版本系列累積仍適用的變更。若只更新版本號，清單須保留並註明本次沒有新功能；不得編造更新項目。
 
 [發布政策](../docs/release-policy.zh-TW.md)

@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 
-PACKAGE = "io.github.chancecmh1019.folia"
+PACKAGE = "app.folia.player"
 SERIAL = "emulator-5564"
 FIXTURE_APK = "FoliaInstallTest.apk"
 FILES = {"com.android.documentsui", "com.google.android.documentsui",
