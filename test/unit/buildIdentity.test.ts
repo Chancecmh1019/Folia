@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeBuildCommit, parseGitHubRepo, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride, resolveSourceCommit, shouldLookupCommitName } from '../../dev/build/buildIdentity.mjs';
+import { normalizeBuildCommit, parseGitHubRepo, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride, resolveSourceCommit, resolveFullSourceCommit, resolveWebBuildReceipt, shouldLookupCommitName } from '../../dev/build/buildIdentity.mjs';
 
 // test/unit/buildIdentity.test.ts
 
@@ -122,5 +122,23 @@ describe('resolveSourceCommit', () => {
     it('ignores malformed and zero values and omits source when git is absent', () => {
         expect(resolveSourceCommit({ FOLIA_SOURCE_COMMIT: '0'.repeat(40) }, () => 'a9e8af438')).toBe('a9e8af4');
         expect(resolveSourceCommit({ VERCEL_GIT_COMMIT_SHA: 'foo' }, noOrigin)).toBe('');
+    });
+});
+
+
+describe('public Web build receipt', () => {
+    const connected = 'a'.repeat(40);
+    const archive = 'b'.repeat(40);
+    it('uses the full Vercel revision, then the verified archive revision, then Git HEAD', () => {
+        expect(resolveFullSourceCommit({ VERCEL_GIT_COMMIT_SHA: connected, FOLIA_SOURCE_COMMIT: archive }, () => '')).toBe(connected);
+        expect(resolveFullSourceCommit({ VERCEL_GIT_COMMIT_SHA: 'a'.repeat(7), FOLIA_SOURCE_COMMIT: archive }, () => connected)).toBe(archive);
+        expect(resolveFullSourceCommit({}, () => connected.toUpperCase() + '\n')).toBe(connected);
+    });
+    it('does not invent a full SHA or include environment secrets', () => {
+        const unknown = resolveFullSourceCommit({ FOLIA_SOURCE_COMMIT: '0'.repeat(40) }, () => 'a9e8af4');
+        expect(unknown).toBeNull();
+        expect(resolveWebBuildReceipt({ VERCEL: '1', VERCEL_ENV: 'production', QQ_SESSION_SECRET: 'should-not-appear' }, '0.0.1-dev.2', unknown))
+            .toEqual({ version: '0.0.1-dev.2', sourceCommit: null, platform: 'web', deployment: 'production' });
+        expect(resolveWebBuildReceipt({ VERCEL_ENV: 'production' }, '0.0.1', connected).deployment).toBe('unspecified');
     });
 });
