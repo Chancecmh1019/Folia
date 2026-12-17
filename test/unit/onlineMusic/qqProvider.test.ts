@@ -11,12 +11,12 @@ const musicuMock = vi.hoisted(() => vi.fn());
 const clearSessionMock = vi.hoisted(() => vi.fn());
 const searchQQSongsMock = vi.hoisted(() => vi.fn());
 const fetchQQLyricsMock = vi.hoisted(() => vi.fn());
-const transportState = vi.hoisted(() => ({ hasSession: true, parked: false }));
+const transportState = vi.hoisted(() => ({ hasSession: true, parked: false, remoteBase: 'https://qq.example.test' as string | null }));
 
 vi.mock('../../../sources/qq/core/qqTransport', async importOriginal => ({
     ...await importOriginal<object>(),
     getQqTransportAvailability: () => ({ configured: true }),
-    getQqRemoteApiBase: () => 'https://qq.example.test',
+    getQqRemoteApiBase: () => transportState.remoteBase,
     hasQqSession: () => transportState.hasSession,
     hasUsableQqSession: () => transportState.hasSession,
     isQqSessionParked: async () => transportState.parked,
@@ -192,6 +192,7 @@ describe('qqProvider', () => {
         searchQQSongsMock.mockReset();
         fetchQQLyricsMock.mockReset();
         transportState.hasSession = true;
+        transportState.remoteBase = 'https://qq.example.test';
         resetQqProviderRuntimeCache();
         // 注册着的模组是桌面版：到 main 入口的 diagnostics 这些调用由替身答（快照缺省是没有）。
         answerQqBackend();
@@ -1000,7 +1001,8 @@ describe('qqProvider', () => {
         expect(qqProvider.getSongPageUrl?.(normalizeQqSong({ ...SEARCH_ITEM, mid: '' }))).toBeNull();
     });
 
-    it('routes search and lyrics through the existing QQ modules', async () => {
+    it('routes unconfigured guest search and lyrics through the existing QQ modules', async () => {
+        transportState.remoteBase = null;
         // 没有会话时搜索走匿名直连；带会话的路径见 qqSearch.test.ts。
         transportState.hasSession = false;
         // 匿名搜歌交回的已经是模组的歌：songmid 作 id，数字 songid 在 data 里。

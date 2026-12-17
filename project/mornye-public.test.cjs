@@ -65,3 +65,26 @@ test('keeps lookup scoped to the requested published song even if upstream retur
   const handler = createMornyePublicHandler({ config, fetcher: async () => wrapped({ song: { id: 'private1', title: 'Secret' } }) });
   assert.equal((await handler(make('song?id=public1'))).status, 404);
 });
+
+test('on-demand mode accepts only remote IDs returned by the dedicated approved source', async () => {
+  const { createMornyePublicHandler, readMornyePublicConfig } = await load();
+  const env = { FOLIA_MORNYE_PUBLIC: 'true', FOLIA_MORNYE_MODE: 'on-demand', FOLIA_MORNYE_ORIGIN: config.origin,
+    FOLIA_MORNYE_API_KEY: 'fixture-only-not-a-real-key-0123456789' };
+  assert.equal(readMornyePublicConfig({ ...env, FOLIA_MORNYE_PUBLIC_TRACK_IDS: 'public1' }), null);
+  const configured = readMornyePublicConfig(env);
+  assert.equal(configured.onDemand, true);
+  assert.equal(configured.ids.size, 0);
+  const id = 'sp-FoliaOwnMusicFixture01';
+  const calls = [];
+  const handler = createMornyePublicHandler({ config: configured, fetcher: async url => {
+    calls.push(url.pathname);
+    if (url.pathname === '/rest/stream.view') return new Response('test', { headers: { 'Content-Type': 'audio/wav' } });
+    return wrapped({ searchResult3: { song: [{ id, title: 'Approved remote track' }, { id: 'private1', title: 'Private file' }] } });
+  } });
+  const result = await handler(make('search?q=approved'));
+  assert.equal((await result.json()).items[0].id, id);
+  assert.deepEqual(calls, ['/rest/search3.view']);
+  assert.equal((await handler(make('audio?id=private1'))).status, 404);
+  assert.equal((await handler(make('audio?id=' + id))).status, 200);
+  assert.deepEqual(calls, ['/rest/search3.view', '/rest/stream.view']);
+});

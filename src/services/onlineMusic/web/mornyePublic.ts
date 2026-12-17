@@ -3,6 +3,7 @@ import type { FoliumSourceSong } from '../../../mods/folium/sources/contract';
 
 const api = '/api/public-library';
 const names = { en: 'Public Library', 'zh-TW': '公共曲庫', ja: '公開ライブラリ', ko: '공개 음악 라이브러리' };
+const onDemandNames = { en: 'Mornye', 'zh-TW': 'Mornye', ja: 'Mornye', ko: 'Mornye' };
 const idPattern = /^(?!sp-)[A-Za-z0-9_-]{1,128}$/;
 type Row = { id: string; title: string; artist?: string; album?: string; durationMs?: number };
 const asSong = (row: Row): FoliumSourceSong => ({
@@ -14,6 +15,9 @@ const asSong = (row: Row): FoliumSourceSong => ({
 
 export function registerMornyePublicSource(): boolean {
     if (typeof window === 'undefined' || window.__FOLIA_RUNTIME_CONFIG__?.mornyePublicLibrary !== true) return false;
+    const onDemand = window.__FOLIA_RUNTIME_CONFIG__?.mornyeOnDemand === true;
+    const labels = onDemand ? onDemandNames : names;
+    const acceptsId = (id: string) => onDemand ? /^sp-[A-Za-z0-9]{22}$/.test(id) : idPattern.test(id);
     const get = async (path: string, params: Record<string, string>) => {
         const response = await fetch(`${api}/${path}?${new URLSearchParams(params)}`, {
             signal: AbortSignal.timeout(7500), credentials: 'omit', redirect: 'error',
@@ -23,16 +27,16 @@ export function registerMornyePublicSource(): boolean {
         return response.json();
     };
     const lookup = async (id: string) => {
-        if (!idPattern.test(id)) return null;
+        if (!acceptsId(id)) return null;
         const data = await get('song', { id });
         return data?.song?.id === id ? asSong(data.song) : null;
     };
     registerFoliumWebSource({
         package: { manifest: { id: 'mornye-public', name: 'Public Library', version: '1.0.0', sources: [
-            { id: 'mornye-public', name: names, requires: ['search@1', 'songs@1', 'playback.audio@1'] },
+            { id: 'mornye-public', name: labels, requires: ['search@1', 'songs@1', 'playback.audio@1'] },
         ] }, locales: {} },
         create: () => ({
-            id: 'mornye-public', displayName: names, mark: { letter: 'F', color: '#367870' },
+            id: 'mornye-public', displayName: labels, mark: { letter: 'F', color: '#367870' },
             capabilities: {
                 'search@1': {
                     access: 'anonymous',

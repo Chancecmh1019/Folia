@@ -1,4 +1,5 @@
 // Public read-only view of an explicitly published library, never a Subsonic proxy.
+const ON_DEMAND_ID = /^sp-[A-Za-z0-9]{22}$/;
 const ID = /^[A-Za-z0-9_-]{1,128}$/;
 const allowedId = id => typeof id === 'string' && ID.test(id) && !id.startsWith('sp-');
 const audioTypes = new Set(['audio/mpeg', 'audio/flac', 'audio/x-flac', 'audio/mp4', 'audio/aac', 'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/webm']);
@@ -11,10 +12,12 @@ export function readMornyePublicConfig(env = process.env) {
     if (env.FOLIA_MORNYE_PUBLIC !== 'true') return null;
     const url = new URL(env.FOLIA_MORNYE_ORIGIN);
     const key = env.FOLIA_MORNYE_API_KEY?.trim();
+    const onDemand = env.FOLIA_MORNYE_MODE === 'on-demand';
+    if (env.FOLIA_MORNYE_MODE && !['library', 'on-demand'].includes(env.FOLIA_MORNYE_MODE)) return null;
     const ids = (env.FOLIA_MORNYE_PUBLIC_TRACK_IDS ?? '').split(',').map(id => id.trim());
     if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.hash || url.search ||
-        !key || ids.length > 1000 || !ids.every(allowedId)) return null;
-    return { origin: url.origin, key, ids: new Set(ids) };
+        !key || (onDemand ? key.length < 32 || !!env.FOLIA_MORNYE_PUBLIC_TRACK_IDS : ids.length > 1000 || !ids.every(allowedId))) return null;
+    return { origin: url.origin, key, ids: new Set(onDemand ? [] : ids), onDemand };
   } catch { return null; }
 }
 
@@ -25,8 +28,9 @@ export function createMornyePublicHandler({ config = readMornyePublicConfig(), f
     url.search = new URLSearchParams({ v: '1.16.1', c: 'Folia', f: 'json', apiKey: config.key, ...args });
     return fetcher(url, { signal, redirect: 'error', credentials: 'omit', headers: range ? { Range: range } : {} });
   };
+  const permits = id => typeof id === 'string' && (config.onDemand ? ON_DEMAND_ID.test(id) : allowedId(id) && config.ids.has(id));
   const project = track => {
-    if (!allowedId(track?.id) || !config.ids.has(track.id) || !clean(track.title)) return null;
+    if (!permits(track?.id) || !clean(track.title)) return null;
     return { id: track.id, title: clean(track.title), artist: clean(track.artist), album: clean(track.album),
       ...(Number.isSafeInteger(track.duration) && track.duration > 0 && track.duration < 86400 ? { durationMs: track.duration * 1000 } : {}) };
   };
@@ -37,7 +41,7 @@ export function createMornyePublicHandler({ config = readMornyePublicConfig(), f
     const action = url.pathname.slice('/api/public-library/'.length);
     if (!url.pathname.startsWith('/api/public-library/') || !['search', 'song', 'audio'].includes(action)) return json(404, { error: 'Not found' });
     const id = url.searchParams.get('id');
-    if (action !== 'search' && (!allowedId(id) || !config.ids.has(id))) return json(404, { error: 'Track not found' });
+    if (action !== 'search' && !permits(id)) return json(404, { error: 'Track not found' });
     try {
       // Bound metadata requests; let the app's connection govern an active audio stream.
       const signal = action === 'audio' ? req.signal : AbortSignal.any([req.signal, AbortSignal.timeout(5000)]);
@@ -45,7 +49,7 @@ export function createMornyePublicHandler({ config = readMornyePublicConfig(), f
         const range = req.headers.get('range');
         if (range && !/^bytes=(?:\d{1,12}-\d{0,12}|-\d{1,12})$/.test(range)) return json(416, { error: 'Invalid range' });
         const headerDeadline = new AbortController();
-        const timer = setTimeout(() => headerDeadline.abort(), 5000);
+        const timer = setTimeout(() => headerDeadline.abort(), config.onDemand ? 35000 : 5000);
         const response = await request('stream', { id, format: 'raw' }, AbortSignal.any([signal, headerDeadline.signal]), range)
           .finally(() => clearTimeout(timer));
         const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();

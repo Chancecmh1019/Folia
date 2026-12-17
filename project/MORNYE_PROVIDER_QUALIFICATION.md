@@ -80,3 +80,9 @@ Production activation checklist:
 4. From a clean visitor session, confirm the source, search by title and artist, start/seek/finish an approved recording, check a private ID returns 404, and verify the production build revision. An unconfigured gateway intentionally responds 503 and does not show the source.
 
 No production catalog, credentials, or hosting are provided by this code.
+
+## On-demand Web mode (separate from a prefilled library)
+
+The [private on-demand backend](../deploy/mornye/README.md) uses Mornye's on-demand interface and searches metadata without acquiring audio. Clicking Play fetches the exact approved remote file, with integrity checks, a size cap, a total cache quota and concurrent requests for the same song sharing one acquisition. It remains separate from the private-library connection and accepts neither generic upstream downloads nor caller-supplied URLs. The possible artist-hosted approved file catalog does not imply open access to consumer streaming services.
+
+Verified with real Mornye 2.3.7 and an isolated artist-origin fixture: authenticated search-to-stream passed in the backend. Two concurrent first plays made exactly one origin request, ranges matched original bytes, and the cached song remained searchable. Chromium (signed out) showed the Mornye source in Folia, found the original four-second test recording, made zero media-origin requests during search, fetched it once on first Play, and played to the end. The fixture media server was separate and the Mornye cache started empty. Production and consumer-service audio remain unverified.
