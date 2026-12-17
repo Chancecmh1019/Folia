@@ -32,7 +32,7 @@ test('sets separate settings and Chromium directories without reading or replaci
   const oldSettings = path.join(oldProfile, 'config.json');
   fs.writeFileSync(oldSettings, '{"oldTestBuild":true}');
   const result = configureDesktopProfile(app);
-  const userData = path.join(root, 'folia-player');
+  const userData = path.join(root, 'chancecmh1019', 'folia');
   const sessionData = path.join(userData, 'chromium-session');
   assert.deepEqual(result, { userData, sessionData });
   assert.deepEqual(calls, [['userData', userData], ['sessionData', sessionData]]);
@@ -42,6 +42,18 @@ test('sets separate settings and Chromium directories without reading or replaci
   assert.equal(fs.readFileSync(config, 'utf8'), '{"independent":true}');
   assert.equal(fs.readFileSync(preserved, 'utf8'), '{"upstream":true}');
   assert.equal(fs.readFileSync(oldSettings, 'utf8'), '{"oldTestBuild":true}');
+});
+
+test('keeps existing credential and library paths when both independent profiles exist', t => {
+  const { root, app } = fixture(t);
+  const next = configureDesktopProfile(app);
+  fs.writeFileSync(path.join(next.userData, 'config.json'), 'new settings');
+  const legacy = path.join(root, 'folia-player');
+  fs.mkdirSync(legacy);
+  fs.writeFileSync(path.join(legacy, 'config.json'), 'old settings');
+  assert.equal(configureDesktopProfile(app).userData, legacy);
+  assert.equal(fs.readFileSync(path.join(legacy, 'config.json'), 'utf8'), 'old settings');
+  assert.equal(fs.readFileSync(path.join(next.userData, 'config.json'), 'utf8'), 'new settings');
 });
 
 test('rejects a linked profile or linked session directory before accepting either path', (t) => {

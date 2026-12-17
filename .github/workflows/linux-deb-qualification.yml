@@ -1,7 +1,7 @@
 name: Linux Debian installer qualification
 on:
   push:
-    branches: [engineering/linux-deb-qualification]
+    branches: [engineering/linux-deb-qualification, release/desktop-0.0.1-dev.2]
 permissions:
   contents: read
 concurrency:
@@ -15,7 +15,8 @@ jobs:
     timeout-minutes: 40
     env:
       FOLIA_LINUX_QUALIFICATION: '1'
-      FOLIA_BUNDLED_SOURCES: ''
+      FOLIA_DESKTOP_DEV_QUALIFICATION: ${{ github.ref_name == 'release/desktop-0.0.1-dev.2' && '0.0.1-dev.2' || '' }}
+      FOLIA_BUNDLED_SOURCES: ${{ github.ref_name == 'release/desktop-0.0.1-dev.2' && 'qq,kugou,ytm,bodian,fnmusic,lxmusic' || '' }}
       FOLIA_LYRIC_FALLBACK_PLATFORMS: ''
       FOLIA_COMMIT_NAME_LOOKUP: 'off'
       ELECTRON: 'true'
@@ -33,6 +34,9 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [[ "$GITHUB_REF_NAME" == release/desktop-0.0.1-dev.2 ]]; then
+            test "$(node -p 'require("./package.json").version')" = "$FOLIA_DESKTOP_DEV_QUALIFICATION"
+          fi
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y xvfb xauth libgtk-3-0
           npm ci --ignore-scripts --no-audit --no-fund
@@ -57,6 +61,21 @@ jobs:
           executable="$(dpkg-query -L "$pkg" | awk '/^\/opt\/.*\/chancecmh1019-folia$/ {print}')"
           launcher="$(dpkg-query -L "$pkg" | awk '/^\/usr\/share\/applications\/chancecmh1019-folia\.desktop$/ {print}')"
           test -x "$executable"
+          if [[ "$GITHUB_REF_NAME" == release/desktop-0.0.1-dev.2 ]]; then
+            node - "$(dirname "$executable")/resources" <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const { extractFile } = require('@electron/asar');
+          const resources = process.argv[2];
+          const manifest = JSON.parse(extractFile(path.join(resources, 'app.asar'), 'package.json'));
+          const expected = ['bodian', 'fnmusic', 'kugou', 'lxmusic', 'qq', 'ytm'];
+          assert.deepEqual(manifest.foliaBundledSources.slice().sort(), expected);
+          for (const id of expected) {
+            assert(fs.statSync(path.join(resources, 'builtin-mods', id, 'build.json')).isFile());
+          }
+          NODE
+          fi
           grep -Fx 'StartupWMClass=chancecmh1019-folia' "$launcher"
 
           root="$(mktemp -d "$RUNNER_TEMP/folia-installed.XXXXXX")"
@@ -67,7 +86,7 @@ jobs:
           printf 'upstream fixture\n' > "$marker"
           baseline="$(sha256sum "$marker")"
           xvfb-run -a node project/linux-fixtures/verify-deb-playback.cjs "$executable"
-          profile="$XDG_CONFIG_HOME/folia-player"
+          profile="$XDG_CONFIG_HOME/chancecmh1019/folia"
           test -d "$profile/chromium-session"
           printf 'independent fixture\n' > "$profile/preserve.txt"
           sudo dpkg --remove "$pkg"

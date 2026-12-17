@@ -16,7 +16,7 @@
       "repo": "Folia"
     }
   },
-  "version": "0.0.1",
+  "version": "0.0.1-dev.2",
   "license": "AGPL-3.0",
   "type": "module",
   "main": "electron/main.cjs",
@@ -253,6 +253,7 @@
       "deleteAppDataOnUninstall": false,
       "allowToChangeInstallationDirectory": false,
       "installerLanguages": [
+        "en_US",
         "zh_TW"
       ],
       "include": "build/installer.nsh"

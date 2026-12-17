@@ -135,6 +135,13 @@ test('isolated Windows x64 qualification may run the native build hook', () => {
   assert.equal(allowed({}, { GITHUB_REF: integrationRef, GITHUB_WORKFLOW_REF: workflowAt(integrationRef) }), true);
   assert.equal(allowed({}, { GITHUB_REF: integrationRef }), false);
   const mainRef = 'refs/heads/main';
+  const devRef = 'refs/heads/release/desktop-0.0.1-dev.2';
+  const dev = { GITHUB_REF: devRef,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@' + devRef };
+  assert(allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.2' }));
+  assert(!allowed({}, dev));
+  assert(!allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.2-dev.1' }));
+  assert(!allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.2', GITHUB_EVENT_NAME: 'pull_request' }));
   assert.equal(allowed({}, { GITHUB_REF: mainRef, GITHUB_WORKFLOW_REF: workflowAt(mainRef) }), false);
   const unrelatedRef = integrationRef + '-other';
   assert.equal(allowed({}, { GITHUB_REF: unrelatedRef, GITHUB_WORKFLOW_REF: workflowAt(unrelatedRef) }), false);
@@ -167,6 +174,13 @@ test('Linux qualification permits only a hosted, internal x64 Debian build', () 
   };
   const allowed = (c = {}, e = {}) => isIsolatedLinuxQualification({ ...context, ...c }, { ...env, ...e }, 'linux', 'x64');
   assert(allowed());
+  const devRef = 'refs/heads/release/desktop-0.0.1-dev.2';
+  const dev = { GITHUB_REF: devRef,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/linux-deb-qualification.yml@' + devRef };
+  assert(allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.2' }));
+  assert(!allowed({}, dev));
+  assert(!allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.2-dev.1' }));
+  assert(!allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.2', GITHUB_EVENT_NAME: 'pull_request' }));
   for (const override of [
     { GITHUB_REF: 'refs/heads/main' }, { GITHUB_EVENT_NAME: 'pull_request' },
     { GITHUB_WORKFLOW_REF: undefined }, { RUNNER_ENVIRONMENT: 'self-hosted' },
@@ -198,6 +212,13 @@ test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build'
   const feedback = { GITHUB_REF: feedbackRef,
     GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/macos-dmg-qualification.yml@' + feedbackRef };
   assert(allowed({}, feedback));
+  const devRef = 'refs/heads/release/desktop-0.0.1-dev.2';
+  const dev = { GITHUB_REF: devRef,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/macos-dmg-qualification.yml@' + devRef };
+  assert(allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.2' }));
+  assert(!allowed({}, dev));
+  assert(!allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.2-dev.1' }));
+  assert(!allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.2', GITHUB_EVENT_NAME: 'pull_request' }));
   assert(!allowed({}, { ...feedback, GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF }));
   assert(!allowed({ targets: [{ name: 'zip' }] }, feedback));
   assert(!allowed({}, { ...feedback, RUNNER_ENVIRONMENT: 'self-hosted' }));
@@ -211,4 +232,34 @@ test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build'
     { packager: { ...packager, config: { ...packager.config, mac: { identity: 'Developer ID', notarize: true } } } },
     { packager: { ...packager, info: { options: { publish: 'always' } } } },
   ]) assert(!allowed(override));
+});
+
+test('Windows Dev qualification retains all six modules only for the exact Dev 2 lane', () => {
+  const { windowsSourceProfile } = require('./windows-fixtures/qualify-player.cjs');
+  const dev = { GITHUB_REF: 'refs/heads/release/desktop-0.0.1-dev.2', FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.2' };
+  assert.deepEqual(windowsSourceProfile(dev), {
+    expandedSmoke: true, onlineSmoke: true, name: 'expanded-smoke',
+    sources: 'qq,kugou,ytm,bodian,fnmusic,lxmusic', lyrics: 'qq,kugou,netease',
+  });
+  assert.equal(windowsSourceProfile({ ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '' }).name, 'local-only');
+  assert.equal(windowsSourceProfile({ ...dev, GITHUB_REF: 'refs/heads/release/0.0.1-dev.2' }).name, 'local-only');
+  assert.equal(windowsSourceProfile({ GITHUB_REF: 'refs/heads/engineering/windows-upstream-parity' }).name, 'online-smoke');
+  assert.equal(windowsSourceProfile({ GITHUB_REF: 'refs/heads/engineering/windows-folia-branding' }).name, 'expanded-smoke');
+});
+
+test('installed playback fixture dismisses a visible version note and setup using the UI before a real library click', async () => {
+  const { openLibraryAfterOnboarding } = require('./windows-fixtures/offline-playback.cjs');
+  const calls = [];
+  const ready = { filter() { return this; }, first() { return this; }, waitFor: async () => {}, press: async (key) => { calls.push(key); } };
+  const notes = { isVisible: async () => calls.length === 0, getByRole() {
+    return { filter() { return this; }, first() { return this; }, click: async () => { calls.push('close'); } };
+  } };
+  const setup = { isVisible: async () => calls.length === 1, getByTestId() { return { or: () => ready }; } };
+  const page = {
+    locator: () => ({ click: async () => { calls.push('library'); } }),
+    getByRole: (_role, opts) => { assert.match('版本更新', opts.name); return notes; },
+    getByTestId: () => setup,
+  };
+  await openLibraryAfterOnboarding(page);
+  assert.deepEqual(calls, ['close', 'Enter', 'library']);
 });

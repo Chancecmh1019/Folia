@@ -7,7 +7,7 @@ const path = require('node:path');
 const { guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker } = require('./run.cjs');
 const { getFixtureIdentities, buildFixture } = require('./build.cjs');
 const { exerciseOfflinePlayback } = require('./offline-playback.cjs');
-const { qualificationDirectoryName } = require('../../build/desktopIdentityGate.cjs');
+const { qualificationDirectoryName, isDevQualification } = require('../../build/desktopIdentityGate.cjs');
 const manifest = require('../../package.json');
 
 const realProject = path.resolve(__dirname, '../..');
@@ -59,17 +59,25 @@ function printStartupErrorSummary(program, profile) {
   }
 }
 
+function windowsSourceProfile(env) {
+  const expandedSmoke = env.GITHUB_REF === 'refs/heads/engineering/windows-folia-branding'
+    || isDevQualification(env);
+  const onlineSmoke = expandedSmoke || ['refs/heads/engineering/windows-upstream-parity',
+    'refs/heads/engineering/store-traditional-and-identity'].includes(env.GITHUB_REF);
+  const sources = expandedSmoke ? 'qq,kugou,ytm,bodian,fnmusic,lxmusic' : onlineSmoke ? 'qq,kugou,ytm' : '';
+  return { expandedSmoke, onlineSmoke, sources,
+    name: expandedSmoke ? 'expanded-smoke' : onlineSmoke ? 'online-smoke' : 'local-only',
+    lyrics: onlineSmoke ? 'qq,kugou,netease' : '',
+  };
+}
+
 async function qualifyPlayer() {
   guardHostedWindows();
   assert.equal(process.env.FOLIA_WINDOWS_QUALIFICATION, '1');
-  const expandedSmoke = process.env.GITHUB_REF === 'refs/heads/engineering/windows-folia-branding';
-  const onlineSmoke = expandedSmoke || ['refs/heads/engineering/windows-upstream-parity',
-    'refs/heads/engineering/store-traditional-and-identity'].includes(process.env.GITHUB_REF);
-  const sources = expandedSmoke ? 'qq,kugou,ytm,bodian,fnmusic,lxmusic' : onlineSmoke ? 'qq,kugou,ytm' : '';
-  assert.equal(process.env.FOLIA_WINDOWS_SOURCE_PROFILE ?? 'local-only',
-    expandedSmoke ? 'expanded-smoke' : onlineSmoke ? 'online-smoke' : 'local-only');
+  const { expandedSmoke, onlineSmoke, sources, name, lyrics } = windowsSourceProfile(process.env);
+  assert.equal(process.env.FOLIA_WINDOWS_SOURCE_PROFILE ?? 'local-only', name);
   assert.equal(process.env.FOLIA_BUNDLED_SOURCES, sources);
-  assert.equal(process.env.FOLIA_LYRIC_FALLBACK_PLATFORMS, onlineSmoke ? 'qq,kugou,netease' : '');
+  assert.equal(process.env.FOLIA_LYRIC_FALLBACK_PLATFORMS, lyrics);
   const [baseline, independent] = getFixtureIdentities();
 
   for (const identity of [baseline, independent]) {
@@ -194,7 +202,9 @@ async function qualifyPlayer() {
   fs.writeFileSync(path.join(runnerTemp, receipt), JSON.stringify(proof), { flag: 'wx' });
 }
 
-qualifyPlayer().catch(error => {
+if (require.main === module) qualifyPlayer().catch(error => {
   console.error(error.message);
   process.exitCode = 1;
 });
+
+module.exports = { windowsSourceProfile };
