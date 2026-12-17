@@ -38,7 +38,7 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Verify Vercel routes and service binding
-        run: node --test project/vercel-deployment.test.cjs
+        run: node --test project/vercel-deployment.test.cjs project/mornye-public.test.cjs
       - run: npm run typecheck
       - name: Check desktop update and build identification logic
         run: npm run test:unit -- test/unit/electron/updateChannels.test.ts test/unit/electron/updateCheckMirrors.test.ts test/unit/buildIdentity.test.ts test/unit/newFeaturesRelease.test.ts test/unit/hooks/startupExperienceGate.test.ts

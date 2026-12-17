@@ -30,6 +30,7 @@ declare global {
       aiProvider?: 'gemini' | 'openai';
       /** Public same-origin prefixes only; never include credentials or keys. */
       kugouGuestCatalog?: boolean;
+      mornyePublicLibrary?: boolean;
       musicApiBases?: Partial<Record<'qq' | 'kugou', string>>;
       /** Docker gateway 注入 'docker'；其他部署不带这个字段。 */
       deployment?: 'docker';

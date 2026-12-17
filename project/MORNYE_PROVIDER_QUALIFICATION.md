@@ -67,3 +67,16 @@ A separate read-only request to each official search page with the same query re
 ## Separate Web catalog verification: QQ Music
 
 The public Folia production catalog responded to a guest song search for `五月天` with HTTP 200 and track rows. A local Folia browser candidate then selected QQ Music and searched without authenticating. A temporary test harness forwarded only the catalog search request to that same live route; the UI returned 20 real matches and rendered `步步` with artist, album and duration. It did not mock the catalog, request a login, or validate a playable stream. The candidate change is not deployed as part of that test. This is separate from the Mornye extensions.
+
+## Public Folia Web library
+
+The Vercel gateway offers a separate, opt-in, anonymous **Public Library** source. It returns only the minimum song metadata and streams original supported audio with single HTTP byte ranges. It does not expose the upstream administration UI, URL proxy, downloads, live metadata-search extensions, or Subsonic credentials. It excludes Mornye's on-demand IDs even if one is mistakenly added to the publication list. Personal OpenSubsonic connections remain independent.
+
+Production activation checklist:
+
+1. Provision a **dedicated** Mornye instance with persistent storage and HTTPS; point it at a collection expressly approved for public playback. Disable on-demand downloads. Restrict access to the admin interface and disable or redact API-key query strings in upstream and reverse-proxy logs.
+2. Add server-only `FOLIA_MORNYE_ORIGIN` (an HTTPS origin), `FOLIA_MORNYE_API_KEY` (a dedicated instance key), and `FOLIA_MORNYE_PUBLIC_TRACK_IDS` (explicit comma-separated publication list, max 1,000) to the gateway. Do not set browser or Vite environment variables containing credentials.
+3. Set platform rate/traffic limits on `/api/public-library/*` before enabling `FOLIA_MORNYE_PUBLIC=true` for that gateway. Use a separate Preview collection during qualification. Only the enablement flag is emitted to the browser.
+4. From a clean visitor session, confirm the source, search by title and artist, start/seek/finish an approved recording, check a private ID returns 404, and verify the production build revision. An unconfigured gateway intentionally responds 503 and does not show the source.
+
+No production catalog, credentials, or hosting are provided by this code.
