@@ -40,8 +40,9 @@ Use plain English after each feat(scope) or fix(scope) prefix. Omit empty sectio
 For the first stable release, fold all relevant shipped preview changes into the body once,
 then add intervening verified changes through the exact candidate. For later releases,
 compare the prior published tag in the same channel. Never treat an unmerged PR as shipped.
-Stable releases require Web, Windows, macOS, Linux and Android at one version and source SHA.
-A scoped prerelease must disclose omissions. Publish only actual, verified downloads.
-Use node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory> for the stable preflight.
+Stable and Dev both require Web, Windows, macOS, Linux, Android, and iOS at one version and source SHA.
+Use only vX.Y.Z-dev.N for Dev. Deduplicate cumulative notes and disclose version-only builds.
+Link the verified Taiwan App Store build for stable iOS, or the verified external TestFlight build for Dev. Do not attach an IPA or publish subsets.
+Use node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory> for either channel.
 Keep the app's localized notes aligned with the exact shipped version.
 -->
