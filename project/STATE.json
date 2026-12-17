@@ -31,7 +31,7 @@
     "kind": "prerelease",
     "publishedAt": "2026-12-17T05:23:47Z"
   },
-  "next": "FOL-12: Translate the remaining library transfer dialogs (foliaPlaylistFile and foliaTransfer), then verify the coherent batch. While release identity is pending, qualify eligible Web audio using permissioned samples.",
+  "next": "FOL-12: Translate settings and command palette entries for local metadata and playback; preserve argument names, shortcut gestures and explanation of file-write safeguards.",
   "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c",
   "priorRecordedRelease": {
     "tag": "v0.0.1-web.preview.4",
@@ -67,8 +67,8 @@
     "integration": [
       {
         "pr": 117,
-        "state": "Prior head passed Web and distribution checks (50129524328); verify the Bravais, library TUI and wall controls batch on its exact new head.",
-        "sha": "fb6b98a94190ae7a615bd0bacc4356c3944eddc3"
+        "state": "Prior localization batch passed Web and distribution checks (50133104910); playlist transfer and library onboarding work is ready for CI.",
+        "sha": "d49482d0da360e07d09ed2934b78941b49d0d246"
       },
       {
         "pr": 114,
@@ -130,7 +130,7 @@
       "FOL-09": "Partial: local playback works without sign-in; public catalog/audio rights and guest flows vary by provider; see existing #62.",
       "FOL-10": "Partial: separate YTM private items and account Mix in mocked integration; authorized live test pending.",
       "FOL-11": "Partial: MusicBrainz/artwork and MP3 ID3 flows are present; broader formats and batch/write recovery acceptance are not established.",
-      "FOL-12": "Partial: four fixed autonyms; Japanese and Korean visible but disabled at 3229/7487 keys each. Do not enable them without full validation.",
+      "FOL-12": "Partial: four fixed autonyms; Japanese and Korean visible but disabled at 3389/7487 keys each. Do not enable them without full validation.",
       "FOL-13": "Partial: updated user entry points; not all documentation is equivalently translated.",
       "FOL-14": "Partial: three-service route responds publicly; exact dev.2 release deployment and authorized functions still pending.",
       "FOL-15": "Partial: 7c8daf9 hosted four-platform bundle succeeded; downloaded macOS first open, production deployment and any new SHA are not qualified.",
@@ -144,10 +144,10 @@
     },
     "checkpoint": {
       "issue": "FOL-12",
-      "asOf": "2026-12-18T03:01:00+08:00",
-      "codeCommit": "af0ea3af39a583ddaaa6b2d18807ee6d5033780d",
-      "tested": "200 localization tests passed locally. Japanese and Korean: 3229/7487 keys each; translated strings preserve parameter names.",
-      "nextAction": "Translate the remaining library transfer dialogs (foliaPlaylistFile and foliaTransfer), then verify the coherent batch. While release identity is pending, qualify eligible Web audio using permissioned samples.",
+      "asOf": "2026-12-18T03:21:00+08:00",
+      "codeCommit": "64734ac78fa0f1df475303e6f08e09bcf41b6b96",
+      "tested": "216 localization tests passed locally. Japanese and Korean: 3389/7487 keys each; all translated interpolation variables remain valid.",
+      "nextAction": "Translate settings and command palette entries for local metadata and playback; preserve argument names, shortcut gestures and explanation of file-write safeguards.",
       "pendingPromotion": "hearthis.at guest search and official player passed hosted preview 41575ddd7da43ff67b532e817c2e6437737fde3c; production promotion is pending identity verification. Do not substitute a later localization SHA."
     }
   }
