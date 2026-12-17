@@ -1,7 +1,7 @@
 name: Windows installer coexistence fixture
 on:
   push:
-    branches: [engineering/windows-coexistence, engineering/integration-playback, engineering/windows-upstream-parity, engineering/store-traditional-and-identity, engineering/windows-folia-branding]
+    branches: [engineering/windows-coexistence, engineering/integration-playback, engineering/windows-upstream-parity, engineering/store-traditional-and-identity, engineering/windows-folia-branding, release/desktop-0.0.1-dev.1]
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,9 +41,10 @@ jobs:
     timeout-minutes: 35
     env:
       FOLIA_WINDOWS_QUALIFICATION: '1'
-      FOLIA_WINDOWS_SOURCE_PROFILE: ${{ github.ref_name == 'engineering/windows-folia-branding' && 'expanded-smoke' || (github.ref == 'refs/heads/engineering/windows-upstream-parity' || github.ref == 'refs/heads/engineering/store-traditional-and-identity') && 'online-smoke' || 'local-only' }}
-      FOLIA_BUNDLED_SOURCES: ${{ github.ref_name == 'engineering/windows-folia-branding' && 'qq,kugou,ytm,bodian,fnmusic,lxmusic' || (github.ref == 'refs/heads/engineering/windows-upstream-parity' || github.ref == 'refs/heads/engineering/store-traditional-and-identity') && 'qq,kugou,ytm' || '' }}
-      FOLIA_LYRIC_FALLBACK_PLATFORMS: ${{ (github.ref_name == 'engineering/windows-folia-branding' || github.ref == 'refs/heads/engineering/windows-upstream-parity' || github.ref == 'refs/heads/engineering/store-traditional-and-identity') && 'qq,kugou,netease' || '' }}
+      FOLIA_DESKTOP_DEV_QUALIFICATION: ${{ github.ref_name == 'release/desktop-0.0.1-dev.1' && '0.0.1-dev.1' || '' }}
+      FOLIA_WINDOWS_SOURCE_PROFILE: ${{ (github.ref_name == 'engineering/windows-folia-branding' || github.ref_name == 'release/desktop-0.0.1-dev.1') && 'expanded-smoke' || (github.ref == 'refs/heads/engineering/windows-upstream-parity' || github.ref == 'refs/heads/engineering/store-traditional-and-identity') && 'online-smoke' || 'local-only' }}
+      FOLIA_BUNDLED_SOURCES: ${{ (github.ref_name == 'engineering/windows-folia-branding' || github.ref_name == 'release/desktop-0.0.1-dev.1') && 'qq,kugou,ytm,bodian,fnmusic,lxmusic' || (github.ref == 'refs/heads/engineering/windows-upstream-parity' || github.ref == 'refs/heads/engineering/store-traditional-and-identity') && 'qq,kugou,ytm' || '' }}
+      FOLIA_LYRIC_FALLBACK_PLATFORMS: ${{ ((github.ref_name == 'engineering/windows-folia-branding' || github.ref_name == 'release/desktop-0.0.1-dev.1') || github.ref == 'refs/heads/engineering/windows-upstream-parity' || github.ref == 'refs/heads/engineering/store-traditional-and-identity') && 'qq,kugou,netease' || '' }}
       FOLIA_COMMIT_NAME_LOOKUP: 'off'
       ELECTRON: 'true'
       ELECTRON_DEV: 'false'
@@ -55,6 +56,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+      - name: Check the exact Dev checkout before building
+        if: github.ref_name == 'release/desktop-0.0.1-dev.1'
+        shell: pwsh
+        run: |
+          $head = git rev-parse HEAD
+          $version = node -p 'require("./package.json").version'
+          if ($head -ne $env:GITHUB_SHA -or $version -ne $env:FOLIA_DESKTOP_DEV_QUALIFICATION) {
+            throw 'Desktop Dev qualification requires the expected source and version'
+          }
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run sources:build
       - run: npm exec -- vite build
@@ -71,7 +81,7 @@ jobs:
               $proof.runId -ne $env:GITHUB_RUN_ID -or $proof.sha -ne $env:GITHUB_SHA) { throw 'Incorrect player validation receipt' }
 
       - name: Retain the verified Windows installer for private manual testing
-        if: github.ref_name == 'engineering/windows-folia-branding'
+        if: (github.ref_name == 'engineering/windows-folia-branding' || github.ref_name == 'release/desktop-0.0.1-dev.1')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Folia-windows-x64-manual-${{ github.sha }}

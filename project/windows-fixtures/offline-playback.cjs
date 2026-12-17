@@ -29,6 +29,8 @@ async function openLibraryAfterOnboarding(page) {
   const prompt = page.getByTestId('playback-entry-view-prompt');
   const continuePrompt = prompt.getByTestId('playback-entry-view-prompt-next')
     .or(prompt.getByTestId('playback-entry-view-prompt-confirm'));
+  const notes = page.getByRole('dialog', { name: /^(?:Version updates|What's New|版本更新)$/i });
+  const closeNotes = notes.getByRole('button', { name: /^(?:Close|關閉)$/i }).filter({ visible: true }).first();
   const deadline = Date.now() + 30_000;
   let lastTimeout;
 
@@ -36,16 +38,57 @@ async function openLibraryAfterOnboarding(page) {
   // mid-animation. Re-evaluate what is actionable instead of waiting for the
   // withdrawn control to come back. Only a real click on Folder can succeed.
   while (Date.now() < deadline) {
-    const action = await prompt.isVisible() ? continuePrompt : library;
+    const action = await notes.isVisible() ? closeNotes : await prompt.isVisible() ? continuePrompt : library;
     try {
-      await action.click({ timeout: Math.min(750, Math.max(1, deadline - Date.now())) });
-      if (action === library) return;
+      const remaining = Math.min(4_000, Math.max(1, deadline - Date.now()));
+      if (action === closeNotes) {
+        await closeNotes.click({ timeout: remaining });
+      } else if (action === continuePrompt) {
+        // The setup dialog supports keyboard activation; no forced clicks,
+        // fixed coordinates, fixture-store writes or disabling animation.
+        const ready = continuePrompt.filter({ visible: true }).first();
+        await ready.waitFor({ state: 'visible', timeout: remaining });
+        await ready.press('Enter', { timeout: remaining });
+      } else {
+        await library.click({ timeout: remaining });
+        return;
+      }
     } catch (error) {
       if (error.name !== 'TimeoutError') throw error;
       lastTimeout = error;
     }
   }
-  throw new Error('Could not open the library after startup onboarding', { cause: lastTimeout });
+  // Preserve Playwright's last actionability reason (hidden/disabled/stability/interception).
+  // Also sample the live element, without focusing it or dispatching an artificial action.
+  const target = await page.evaluate(() => {
+    const element = document.querySelector('[aria-label="Folder"]');
+    const context = {
+      language: document.documentElement.lang,
+      setupPage: document.querySelector('[data-onboarding-page]')?.getAttribute('data-onboarding-page') ?? null,
+      visibleDialogs: [...document.querySelectorAll('[role="dialog"]')].filter(node => node.getClientRects().length)
+        .map(node => node.getAttribute('data-testid') ?? node.getAttribute('aria-labelledby') ?? '<unnamed>').slice(0, 8),
+    };
+    if (!element) return { ...context, target: null };
+    const box = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    const describe = node => node && ({
+      tag: node.tagName,
+      role: node.getAttribute('role'),
+      marker: node.getAttribute('data-home-group') ?? node.getAttribute('data-bravais-tab'),
+      inert: Boolean(node.closest('[inert]')),
+    });
+    return {
+      ...context,
+      bounds: [box.x, box.y, box.width, box.height].map(Math.round),
+      disabled: element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true',
+      pointerEvents: getComputedStyle(element).pointerEvents,
+      target: describe(element),
+      hit: describe(hit),
+      hitInsideTarget: Boolean(hit && element.contains(hit)),
+    };
+  }).catch(() => null);
+  console.error('Folder actionability:', JSON.stringify(target));
+  throw new Error(`Could not open the library after startup onboarding: ${lastTimeout?.message ?? 'no action completion'}`, { cause: lastTimeout });
 }
 
 async function exerciseOfflinePlayback(page, version, {
