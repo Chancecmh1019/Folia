@@ -11,7 +11,8 @@ const placeholders = (text: string) => (text.match(/\{\{[^}]+\}\}/g) ?? []).sort
 describe.each([['ja', ja], ['ko', ko]] as const)('%s translated interface sections', (_language, bundle) => {
     const sections = ['search', 'player', 'queue', 'settings', 'perfCheck', 'account', 'login', 'failure',
         'lyricExport', 'lyricFile', 'lyricSegmentation', 'animation', 'listeningRank', 'lyricProvider', 'globalLyricOffset', 'lyricFilter', 'replayGain', 'playbackEntryView',
-        'playlist', 'foliaPlaylist', 'foliaPlaylistOrder', 'localPlaylistOrder', 'localCollectionCover', 'localMusic', 'localFolderAccess', 'ui', 'home', 'status', 'notifications', 'remote', 'sourcesSettings', 'navidrome', 'sourcesOnboarding', 'externalSources', 'recommendationPreferences', 'userGuide', 'help', 'aiHelp', 'theme', 'personalFmMode', 'lyricStaff'] as const;
+        'playlist', 'foliaPlaylist', 'foliaPlaylistOrder', 'localPlaylistOrder', 'localCollectionCover', 'localMusic', 'localFolderAccess', 'ui', 'home', 'status', 'notifications', 'remote', 'sourcesSettings', 'navidrome', 'sourcesOnboarding', 'externalSources', 'recommendationPreferences', 'userGuide', 'help', 'aiHelp', 'theme', 'personalFmMode', 'lyricStaff',
+        'libraryBravais', 'libraryBravaisHome', 'libraryBravaisCollection', 'libraryTui', 'wallTools'] as const;
     it.each(sections)('has every %s label and preserves its interpolation variables', section => {
         const original = flattenLocale(en[section]);
         const translated = flattenLocale(bundle[section]);
