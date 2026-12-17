@@ -1,0 +1,71 @@
+name: Diagnose distribution trust of the exact Folia Dev 1 disk image
+on:
+  push:
+    branches: [engineering/dev1-macos-trust]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: folia-exact-macos-dev1-trust-check
+  cancel-in-progress: false
+jobs:
+  inspect-trust:
+    if: github.repository == 'Chancecmh1019/Folia' && github.ref == 'refs/heads/engineering/dev1-macos-trust'
+    runs-on: macos-15
+    timeout-minutes: 10
+    env:
+      CANDIDATE: fdb624de1dda5c83758d67d23dd4de13f2ecb463
+      BUILD_RUN: '49965313544'
+      ARTIFACT: '17075902567'
+      ARCHIVE_SHA: 460b7e9d2dde715f4c674a2a7ae86d9a5d32035db33d9d3dac6bd7c61d4e6307
+      DISK_SHA: 5d4a16b3f8779e6cc0bfdc72d9369061a1d337e0a41233efc7ab3c440713aef1
+    steps:
+      - name: Download and verify original CI bytes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN")"
+          jq -e --arg sha "$CANDIDATE" '
+            .head_sha == $sha and .conclusion == "success" and .event == "push" and
+            .path == ".github/workflows/macos-dmg-qualification.yml"
+          ' <<<"$run" >/dev/null
+          meta="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT")"
+          jq -e --arg sha "$CANDIDATE" --arg run "$BUILD_RUN" --arg hash "$ARCHIVE_SHA" '
+            (.workflow_run.id | tostring) == $run and .workflow_run.head_sha == $sha and
+            .expired == false and .digest == ("sha256:" + $hash)
+          ' <<<"$meta" >/dev/null
+          cd "$RUNNER_TEMP"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > folia-trust.zip
+          printf '%s  folia-trust.zip\n' "$ARCHIVE_SHA" | shasum -a 256 -c
+          test "$(unzip -p folia-trust.zip SOURCE_COMMIT | tr -d '\r\n')" = "$CANDIDATE"
+          test "$(zipinfo -1 folia-trust.zip | grep -Fxc folia-dmg-qualification.dmg)" = 1
+          unzip -p folia-trust.zip folia-dmg-qualification.dmg > folia-trust.dmg
+          printf '%s  folia-trust.dmg\n' "$DISK_SHA" | shasum -a 256 -c
+      - name: Run read-only Apple distribution checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          cd "$RUNNER_TEMP"
+          mount="$(mktemp -d "$RUNNER_TEMP/folia-trust-mount.XXXXXX")"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$RUNNER_TEMP/folia-trust.dmg"
+          trap 'hdiutil detach "$mount" >/dev/null' EXIT
+          test -d "$mount/Folia Player.app"
+          sw_vers
+          spctl --status
+          codesign --verify --deep --strict "$mount/Folia Player.app"
+          codesign -dvv "$mount/Folia Player.app"
+          set +e
+          xcrun stapler validate "$RUNNER_TEMP/folia-trust.dmg"
+          stapler_status=$?
+          syspolicy_check distribution "$mount/Folia Player.app"
+          policy_status=$?
+          set -e
+          {
+            echo '### Folia macOS distribution diagnostics'
+            printf 'Candidate: `%s`\n\nDMG SHA-256: `%s`\n\n' "$CANDIDATE" "$DISK_SHA"
+            printf 'Stapler validation exit: %s; pre-distribution assessment exit: %s.\n\n' "$stapler_status" "$policy_status"
+            echo 'This is a diagnostic of the exact candidate bytes, not a browser or Finder first-launch acceptance test.'
+          } >> "$GITHUB_STEP_SUMMARY"
