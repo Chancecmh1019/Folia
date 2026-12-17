@@ -8,6 +8,8 @@ import {
     acceptsAutomaticMetadataCandidate,
     findAutomaticOnlineMetadataCandidate,
     searchOnlineMetadata,
+    searchManualOnlineMetadata,
+    buildLocalSongMetadataSearchTarget,
 } from '@/services/onlineMetadataSearchService';
 import { useLocalLibrarySettingsStore } from '@/stores/useLocalLibrarySettingsStore';
 import { matchLocalSongLyrics } from '@/services/localLyricsMatch';
@@ -117,6 +119,37 @@ describe('onlineMetadataSearchService', () => {
         });
         expect(searchQq).toHaveBeenCalledWith('custom user text', 10, 0);
         expect(searchKugou).not.toHaveBeenCalled();
+    });
+
+    it('finds the same recording manually and automatically when the album makes the default search empty', async () => {
+        const local = {
+            ...song, title: '夜に駆ける',
+            importedMetadata: { ...song.importedMetadata, title: '夜に駆ける', artistNames: ['YOASOBI'] },
+        };
+        searchQq.mockImplementation(async query => results(query.includes('Target Album') ? [] : [
+            { ...qqSong, name: '夜に駆ける', artists: [{ id: 7, name: 'YOASOBI' }] },
+        ]));
+        const target = buildLocalSongMetadataSearchTarget(local);
+        const [manual] = await searchManualOnlineMetadata('qq', target);
+        expect(manual).toMatchObject({ songId: 'qq-mid', titleMatched: true, artistMatched: true });
+        const automatic = await findAutomaticOnlineMetadataCandidate(local);
+        expect(automatic?.songId).toBe(manual.songId);
+        expect(automatic?.score).toBe(manual.score);
+        expect(searchQq).toHaveBeenCalledTimes(4);
+        expect(searchKugou).not.toHaveBeenCalled();
+    });
+
+    it('does not broaden a custom query, even if it matches the suggested text', async () => {
+        await expect(searchManualOnlineMetadata('qq', buildLocalSongMetadataSearchTarget(song),
+            'Target Song - Target Artist - Target Album')).resolves.toEqual([]);
+        expect(searchQq).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not treat a failed catalog request as a successful empty result', async () => {
+        const failure = new Error('provider offline');
+        searchQq.mockRejectedValue(failure);
+        await expect(searchManualOnlineMetadata('qq', buildLocalSongMetadataSearchTarget(song))).rejects.toBe(failure);
+        expect(searchQq).toHaveBeenCalledTimes(1);
     });
 
     // #1391：本地标题和歌手都有，在线只有同名不同歌手的结果 → 不采纳。

@@ -3,11 +3,10 @@ import { fileURLToPath } from 'url';
 import { type ConfigEnv, type UserConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { commandPinyinPlugin } from './dev/pinyin/commandPinyinPlugin.mjs';
-import { traditionalLocalePlugin } from './dev/i18n/traditionalLocalePlugin.mjs';
 import { webSourcePlugin } from './dev/sources/webSourcePlugin.mjs';
 import { icuFoliaDataPlugin } from './dev/icuFolia/icuFoliaDataPlugin.mjs';
 import { nebbiaStrokesPlugin } from './dev/nebbia/nebbiaStrokesPlugin.mjs';
-import { normalizeBuildCommit, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride, resolveSourceCommit, resolveFullSourceCommit, resolveWebBuildReceipt, shouldLookupCommitName } from './dev/build/buildIdentity.mjs';
+import { normalizeBuildCommit, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride, resolveSourceCommit, resolveFullSourceCommit, resolveWebBuildReceipt } from './dev/build/buildIdentity.mjs';
 import { lyricFallbackPlatformsPlugin, lyricFallbackStampPlugin, resolveLyricFallbackPlatforms } from './dev/build/lyricFallbackPlatforms.mjs';
 import { devLyricProxyPlugin } from './dev/lyricRelay/devLyricProxyPlugin.mjs';
 import { LYRIC_FALLBACK_PLATFORMS } from './shared/lyricRelay.mjs';
@@ -45,32 +44,6 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       console.warn('Could not get git branch:', e);
       gitBranch = 'unknown';
     }
-  }
-
-  let commitSuffix = '';
-  const canResolveCommitName = /^[0-9a-f]{7,40}$/i.test(commitHash) && !/^0+$/.test(commitHash);
-  if (shouldLookupCommitName(process.env, commitHash)) {
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 2000);
-      const res = await fetch(`https://namoe.izuna.top/api/namoe?hash=${commitHash}`, {
-        signal: controller.signal,
-        redirect: 'error',
-      });
-      clearTimeout(timeout);
-
-      if (res.ok) {
-        const data = await res.json() as { name?: string };
-        if (data?.name) {
-          commitSuffix = `/${data.name}`;
-        }
-      }
-    } catch (e) {
-      // Ignore errors during fetch to prevent build failure
-    }
-  }
-  if (process.env.REQUIRE_COMMIT_NAME === 'true' && canResolveCommitName && !commitSuffix) {
-    throw new Error(`Could not resolve the commit name for ${commitHash}`);
   }
 
   // 请求 AMLL 官方 API 时 UA 里的构建身份，见 dev/build/buildIdentity.mjs
@@ -181,7 +154,6 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       },
       devLyricProxyPlugin(),
       commandPinyinPlugin(),
-      traditionalLocalePlugin(),
       webSourcePlugin(),
       icuFoliaDataPlugin(),
       nebbiaStrokesPlugin(),
@@ -244,7 +216,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       })
     ],
     define: {
-      '__COMMIT_HASH__': JSON.stringify(commitHash + commitSuffix),
+      '__COMMIT_HASH__': JSON.stringify(commitHash),
       '__GIT_BRANCH__': JSON.stringify(gitBranch),
       '__BUILD_REPO__': JSON.stringify(buildRepo),
       '__BUILD_COMMIT__': JSON.stringify(buildCommit),

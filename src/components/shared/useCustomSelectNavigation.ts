@@ -86,9 +86,10 @@ export const useCustomSelectNavigation = ({
     const close = useCallback(() => setIsOpen(false), []);
 
     const select = useCallback((nextValue: string) => {
+        if (!options.some(option => option.value === nextValue && !option.disabled)) return;
         onChange(nextValue);
         setIsOpen(false);
-    }, [onChange]);
+    }, [onChange, options]);
 
     // 每次打开都从当前选中项开始高亮，打字查找重新开始。用键盘打开时把它滚进视野：长列表里当前项
     // 可能在视口以下，虚拟化分支里那一行甚至还没渲染。
@@ -159,6 +160,11 @@ export const useCustomSelectNavigation = ({
             if (!event.repeat) {
                 const option = options[activeIndex];
                 // 停在当前值上只收起，不报告没变的值（见文件头）。
+                if (option?.disabled) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    return;
+                }
                 if (option && option.value !== value) select(option.value);
                 else close();
             }

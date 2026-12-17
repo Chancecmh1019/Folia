@@ -26,3 +26,24 @@ test('phone search opens repeatedly without a floating Ponder control', async ({
         await expect(input).toHaveCount(0);
     }
 });
+
+
+test('phone search distinguishes a missing Web backend from empty results', async ({ page }) => {
+    await installBaseState(page, { kugouMode: 'guest' });
+    await page.addInitScript(() => {
+        localStorage.setItem('library_suite', 'bravais');
+        localStorage.setItem('active_online_provider_id', 'qq');
+    });
+    await mockKugouApi(page);
+    await page.route('**/api/lyric-proxy?*', route => route.fulfill({
+        json: { code: 0, request: { code: 0, data: { body: { item_song: [] } } } },
+    }));
+    await openApp(page);
+
+    await page.locator('[data-bravais-seam-action="search"]:visible').first().tap();
+    await page.locator('input[name="bravais-search"]:visible').fill('test song');
+    await page.locator('[data-bravais-seam-action="submit-search"]:visible').tap();
+    await expect(page.getByTestId('web-search-source-notice')).toContainText('no backend set up');
+    await expect(page.locator('.search-field input')).toHaveValue('test song');
+    await expect(page.locator('.search-plane .search-void + p')).toHaveCount(0);
+});

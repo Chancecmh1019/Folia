@@ -12,6 +12,7 @@ function createDistributionConfig(packageManifest) {
   const updatesEnabled = packageManifest.foliaDistributionUpdatesEnabled === true;
   return Object.freeze({
     repository,
+    releaseDiscoveryEnabled: packageManifest?.foliaDistributionReleaseDiscoveryEnabled === true,
     releasesUrl: `https://github.com/${repository.owner}/${repository.repo}/releases`,
     releaseChannel: (requestedChannel) => updatesEnabled ? requestedChannel : 'internal',
   });

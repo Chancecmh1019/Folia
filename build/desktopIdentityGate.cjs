@@ -7,8 +7,8 @@ function assertIndependentDesktopIdentity(manifest) {
   const expected = {
     packageName: 'chancecmh1019-folia',
     productName: 'folia',
-    windowsExecutable: 'folia player',
-    macExecutable: 'folia player',
+    windowsExecutable: 'folia',
+    macExecutable: 'folia',
     appId: 'app.folia.player',
     desktopName: 'chancecmh1019-folia.desktop',
     linuxExecutable: 'chancecmh1019-folia',

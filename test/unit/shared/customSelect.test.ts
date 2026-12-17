@@ -541,3 +541,29 @@ describe('stepCustomSelectIndex', () => {
         expect(stepCustomSelectIndex(0, 1, 0)).toBe(-1);
     });
 });
+
+it('shows disabled language options but does not select them by mouse or keyboard', () => {
+    const { trigger, options, onChange } = renderSelect({
+        value: 'en',
+        options: [
+            { value: 'zh-TW', label: '繁體中文' },
+            { value: 'en', label: 'English' },
+            { value: 'ja', label: '日本語', disabled: true },
+            { value: 'ko', label: '한국어', disabled: true },
+        ],
+    });
+    press(trigger, 'Enter');
+    expect(options().map(option => option.textContent)).toEqual(['繁體中文', 'English', '日本語', '한국어']);
+    for (const option of options().slice(2)) {
+        expect(option.disabled).toBe(true);
+        expect(option.getAttribute('aria-disabled')).toBe('true');
+        mouseClick(option);
+        press(trigger, 'ArrowDown');
+        press(trigger, 'Enter');
+        expect(onChange).not.toHaveBeenCalled();
+        expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    }
+    press(trigger, 'Home');
+    press(trigger, 'Enter');
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('zh-TW');
+});

@@ -7321,30 +7321,6 @@
       "count": 13012
     }
   },
-  "src/i18n/locales/in.ts": {
-    "@stylistic/indent": {
-      "count": 6702
-    },
-    "@stylistic/quotes": {
-      "count": 13180
-    }
-  },
-  "src/i18n/locales/vi.ts": {
-    "@stylistic/indent": {
-      "count": 6702
-    },
-    "@stylistic/quotes": {
-      "count": 13180
-    }
-  },
-  "src/i18n/locales/zh-CN.ts": {
-    "@stylistic/indent": {
-      "count": 6702
-    },
-    "@stylistic/quotes": {
-      "count": 13180
-    }
-  },
   "src/i18n/missingTranslation.ts": {
     "@stylistic/indent": {
       "count": 3

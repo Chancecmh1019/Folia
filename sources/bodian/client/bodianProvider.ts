@@ -88,7 +88,7 @@ function bodianSongAvailability(): (song: FoliumSourceSong) => FoliumSourceSongA
 export const createBodianSource = (env: BodianSourceEnv): FoliumSourceDef => ({
     id: 'bodian',
     // The full name stays as the built-in provider wrote it, in every language; the short one is the mod's own.
-    displayName: '波点音乐',
+    displayName: '波點音樂',
     shortName: env.text('name.short'),
     mark: { letter: '波', color: '#0d9488' },
     describeFailure: describeBodianFailure,

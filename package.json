@@ -9,6 +9,7 @@
   },
   "private": true,
   "foliaDistributionUpdatesEnabled": false,
+  "foliaDistributionReleaseDiscoveryEnabled": true,
   "foliaDistribution": {
     "appId": "app.folia.player",
     "repository": {
@@ -16,7 +17,7 @@
       "repo": "Folia"
     }
   },
-  "version": "0.0.1",
+  "version": "0.0.1-dev.2",
   "license": "AGPL-3.0",
   "type": "module",
   "main": "electron/main.cjs",
@@ -101,10 +102,9 @@
     "afterPack": "build/afterPack.cjs",
     "electronLanguages": [
       "en-US",
-      "zh-CN",
       "zh-TW",
-      "id",
-      "vi"
+      "ja",
+      "ko"
     ],
     "generateUpdatesFilesForAllChannels": true,
     "directories": {
@@ -191,13 +191,12 @@
       }
     ],
     "mac": {
-      "executableName": "Folia Player",
+      "executableName": "Folia",
       "electronLanguages": [
         "en",
-        "zh_CN",
         "zh_TW",
-        "id",
-        "vi"
+        "ja",
+        "ko"
       ],
       "extraResources": [
         {
@@ -229,7 +228,7 @@
       "artifactName": "Folia-${version}-macos-${arch}.${ext}"
     },
     "win": {
-      "executableName": "Folia Player",
+      "executableName": "Folia",
       "artifactName": "Folia-${version}-windows-${arch}-setup.${ext}",
       "target": [
         "nsis"

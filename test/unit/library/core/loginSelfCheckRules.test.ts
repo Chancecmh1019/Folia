@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import en from '@/i18n/locales/en';
-import inLocale from '@/i18n/locales/in';
-import zh from '@/i18n/locales/zh-CN';
+import zh from '@/i18n/locales/zh-TW';
 import {
     LOGIN_SELF_CHECK_COPY,
     resolveLoginSelfCheckItemLabel,
@@ -181,7 +180,7 @@ describe('login self-check items and copy', () => {
             LOGIN_SELF_CHECK_COPY.failedKey,
             'home.qrDiagnosticsDisclosure',
         ];
-        for (const locale of [en, zh, inLocale]) {
+        for (const locale of [en, zh]) {
             const home = (locale as unknown as { home: Record<string, unknown> }).home;
             for (const key of keys) expect(home[key.replace(/^home\./, '')], key).toBeTruthy();
         }

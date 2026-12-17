@@ -18,7 +18,9 @@ GitHub 的推送與合併不會自動部署。程式碼驗證由 GitHub Actions 
 
 首次驗證可不填音源或 AI 金鑰。基本畫面和指南可以建置，未設定的連線不等於可播放的音源。
 
-- 酷狗：若已有合法授權且自管的服務，可將公開服務位址設為 `VITE_KUGOU_API_BASE`。
+以伺服器端環境變數 `FOLIA_KUGOU_CATALOG_ORIGIN` 可為受保護預覽接上您有權使用的酷狗目錄服務（僅填 HTTPS 來源，不含路徑、憑據或查詢參數）。`GET /api/kugou-catalog/search` 支援歌曲、專輯及公開歌單查詢。此端點不傳送帳號憑據，也不包含登入、播放或歌詞；請勿將它設為完整音源的 `VITE_KUGOU_API_BASE`。 在同一個預覽中設定 `VITE_KUGOU_GUEST_CATALOG=true`，重建後即可從既有酷狗搜尋頁使用這個訪客目錄；未開啟時不會使用。已設定完整音源時，完整音源仍優先。
+
+- 酷狗：若已有合法授權且自管的服務，可將公開服務位址設為 `VITE_KUGOU_API_BASE`。 若已由網站管理者在同網域提供經授權的酷狗服務，可在 `/runtime-config.js` 的 `musicApiBases.kugou` 指定路徑，例如 `/api/kugou`，不必重建前端。此選項只接上已有的服務，不會建立酷狗後端；請勿在公開設定填寫金鑰或帳密。
 - QQ 音樂：可指向一個已驗證的 API；若選用儲存庫內建的 Vercel 進入點，使用 `VITE_QQ_API_BASE=/api/qq`，並在 Vercel 將 `QQ_SESSION_SECRET` 存為伺服器端機密。檢查 `/api/qq/...` 路由保留給該 API，不以網站首頁回覆。詳見 [QQ 音樂部署參考](qq-vercel.md)。
 - AI 功能為選填。`GEMINI_API_KEY`、`OPENAI_API_KEY` 等伺服器端金鑰不加 `VITE_`，也不得貼進 GitHub 或公開記錄。外部音源模組只載入已審查的來源。相關欄位見 [環境設定範例](../../.env.example)。
 

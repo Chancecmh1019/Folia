@@ -28,6 +28,8 @@ declare global {
   interface Window {
     __FOLIA_RUNTIME_CONFIG__?: {
       aiProvider?: 'gemini' | 'openai';
+      /** Public same-origin prefixes only; never include credentials or keys. */
+      musicApiBases?: Partial<Record<'qq' | 'kugou', string>>;
       /** Docker gateway 注入 'docker'；其他部署不带这个字段。 */
       deployment?: 'docker';
       /** 部署者配置的外部网页音源（gateway 按 FOLIA_EXTRA_SOURCES 生成）；读法见 services/onlineMusic/web/externalWebSourceConfig.ts。 */

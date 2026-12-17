@@ -21,7 +21,6 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..',
  * 那时把这一行删掉。
  */
 const TABLE_PLACES: [string[], string][] = [
-    [['electron/main.cjs'], 'mainLocale'],
     [['electron/modSystem/approval.cjs'], 'TRUST_DIALOG_LOCALE'],
     [['electron/modSystem/safeStart.cjs'], 'SAFE_START_LOCALE'],
     [['sources/spotify/main/signIn.cjs'], 'PAGE_TEXT'],
@@ -87,5 +86,20 @@ describe.each(TABLES)('%s %s', (file, name) => {
             .map(key => ({ key, expected: toTaiwanTraditional(render(zhCN[key])), actual: zhTW[key] === undefined ? undefined : render(zhTW[key]) }))
             .filter(({ expected, actual }) => expected !== actual);
         expect(drifted, `${file} 的 ${name}['zh-TW'] 要按 toTaiwanTraditional(zh-CN) 改写`).toEqual([]);
+    });
+});
+
+describe('Folia native application locale coverage', () => {
+    const table = readTable('electron/main.cjs', 'mainLocale');
+    const placeholders = (value: string) => (value.match(/\{[^}]+\}/g) ?? []).sort();
+    it('ships only the four intended native UI catalogs', () => {
+        expect(Object.keys(table).sort()).toEqual(['en', 'ja', 'ko', 'zh-TW']);
+    });
+    it.each(['zh-TW', 'ja', 'ko'])('provides each English menu/dialog key and interpolates it in %s', lang => {
+        expect(Object.keys(table[lang]).sort()).toEqual(Object.keys(table.en).sort());
+        for (const [key, value] of Object.entries(table.en)) {
+            expect(render(table[lang][key]).trim(), key).not.toBe('');
+            expect(placeholders(render(table[lang][key])), key).toEqual(placeholders(render(value)));
+        }
     });
 });

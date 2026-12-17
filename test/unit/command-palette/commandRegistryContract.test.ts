@@ -4,10 +4,7 @@ import { getCommandPrimaryTerm } from '../../../src/components/command-palette/s
 import { PINYIN_BY_PHRASE } from 'virtual:folia-command-pinyin';
 import { assertExecuteShortcutsArePrefixFree } from '../../../src/components/command-palette/executeShortcuts';
 import en from '../../../src/i18n/locales/en';
-import zhCN from '../../../src/i18n/locales/zh-CN';
-import zhTW from 'virtual:folia-locale-zh-TW';
-import id from '../../../src/i18n/locales/in';
-import vi from '../../../src/i18n/locales/vi';
+import zhTW from '@/i18n/locales/zh-TW';
 import { buildSuiteChromeCommands } from '../../../src/components/command-palette/commands/suiteChromeCommands';
 import { listLibrarySuites } from '../../../src/library/registry';
 import { findKeywordOffenders, findUntranslatedCommands, listStaticCommands } from './commandContractChecks';
@@ -20,7 +17,7 @@ import { findKeywordOffenders, findUntranslatedCommands, listStaticCommands } fr
 // them itself from the registry. No shipped suite declares any yet; the same checks run over a fixture
 // suite in suiteChromeCommands.test.ts.
 
-const LOCALES = { en, 'zh-CN': zhCN, 'zh-TW': zhTW, in: id, vi } as const;
+const LOCALES = { en, 'zh-TW': zhTW } as const;
 
 // The chrome commands every available suite declares, built the way the app installs them
 // (library/app/installLibrarySuiteChromeCommands), checked alongside the static list.
@@ -115,7 +112,7 @@ describe('command palette registry contract', () => {
         // 迁移从此自我保持：谁再往 keywords 里手写一份能被生成出来的拼音，这条就会红。
         // 规则本体（含「照抄标题只对纯 ASCII 关键词成立」的理由）搬到了 commandContractChecks 的
         // findKeywordOffenders，好让外观动作的夹具跑同一套检查。
-        const offenders = findKeywordOffenders(CONTRACT_COMMANDS, LOCALES, zhCN, PINYIN_BY_PHRASE);
+        const offenders = findKeywordOffenders(CONTRACT_COMMANDS, LOCALES, zhTW, PINYIN_BY_PHRASE);
 
         expect(offenders).toEqual([]);
     });

@@ -1,16 +1,13 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './locales/en.ts';
-import zhCN from './locales/zh-CN.ts';
-import zhTW from 'virtual:folia-locale-zh-TW';
-import ind from './locales/in.ts';
-import vi from './locales/vi.ts';
+import zhTW from './locales/zh-TW';
 import { resolveMissingTranslation } from './missingTranslation';
 import { isPerfCheckSurface } from '../utils/appSurface';
 
 /*
- * Chinese fallback for keys the active locale does not contain.
- * zh-CN is flattened when this module loads into one dotted-key map, which
+ * Traditional Chinese fallback for keys the active locale does not contain.
+ * The Traditional Chinese bundle is flattened when this module loads into one dotted-key map, which
  * parseMissingKeyHandler reads through resolveMissingTranslation. A repeated
  * path keeps the position of its first write and the value of its last write.
  * Arrays are indexed (`items.0`); empty objects add no keys; other leaves
@@ -32,51 +29,32 @@ export function flattenLocale(obj: Record<string, any>, prefix = ''): Record<str
   return result;
 }
 
-const ZH_FALLBACKS: Record<string, string> = flattenLocale(zhCN);
 const ZH_TW_FALLBACKS: Record<string, string> = flattenLocale(zhTW);
 
-export type AppLanguagePreference = 'system' | 'en' | 'zh-CN' | 'zh-TW' | 'in' | 'vi';
+export const SUPPORTED_APP_LANGUAGES = ['en', 'zh-TW'] as const;
+type AppLanguage = typeof SUPPORTED_APP_LANGUAGES[number];
+export type AppLanguagePreference = 'system' | AppLanguage;
 export const APP_LANGUAGE_STORAGE_KEY = 'folia_app_language';
 
-// Keep old saved identifiers readable, but present Chinese in Traditional Chinese
-// on both desktop and Web. This does not change any provider's metadata locale.
-export const normalizeAppLanguagePreference = (preference: AppLanguagePreference): AppLanguagePreference =>
-  preference === 'zh-CN' ? 'zh-TW' : preference;
-
-const isSupportedManualLanguage = (value: string | null | undefined): value is Exclude<AppLanguagePreference, 'system'> => (
-  value === 'en' || value === 'zh-CN' || value === 'zh-TW' || value === 'in' || value === 'vi'
+export const isSupportedManualLanguage = (value: string | null | undefined): value is AppLanguage => (
+  SUPPORTED_APP_LANGUAGES.some(language => language === value)
 );
 
-const normalizeSupportedLanguage = (value: string | null | undefined): Exclude<AppLanguagePreference, 'system'> => {
-  if (!value) {
-    return 'en';
-  }
-
-  if (value === 'in' || value.toLowerCase().startsWith('id')) {
-    return 'in';
-  }
-
-  if (value.toLowerCase() === 'vi' || value.toLowerCase().startsWith('vi-')) {
-    return 'vi';
-  }
-
-  if (value.toLowerCase().startsWith('zh')) {
-    return 'zh-TW';
-  }
-
-  return 'en';
-};
+export const normalizeSupportedLanguage = (value: string | null | undefined): AppLanguage => (
+  /^zh(?:-|_|$)/i.test(value ?? '') ? 'zh-TW' : 'en'
+);
 
 export const readStoredAppLanguagePreference = (): AppLanguagePreference => {
-  if (typeof window === 'undefined') {
-    return 'zh-TW';
-  }
-
-  const saved = localStorage.getItem(APP_LANGUAGE_STORAGE_KEY);
-  if (saved === 'system' || isSupportedManualLanguage(saved)) {
-    return normalizeAppLanguagePreference(saved);
-  }
-
+  if (typeof window === 'undefined') return 'zh-TW';
+  try {
+    const saved = localStorage.getItem(APP_LANGUAGE_STORAGE_KEY);
+    if (saved === 'system' || isSupportedManualLanguage(saved)) return saved;
+    if (saved && /^(?:zh|in|id|vi)(?:-|_|$)/i.test(saved)) {
+      const migrated = normalizeSupportedLanguage(saved);
+      try { localStorage.setItem(APP_LANGUAGE_STORAGE_KEY, migrated); } catch { /* read-only storage */ }
+      return migrated;
+    }
+  } catch { /* storage may be blocked in the browser */ }
   return 'zh-TW';
 };
 
@@ -101,14 +79,12 @@ const syncDocumentLanguage = (value: string | null | undefined) => {
     return;
   }
 
-  document.documentElement.lang = normalizeSupportedLanguage(value);
+  document.documentElement.lang = isSupportedManualLanguage(value) ? value : normalizeSupportedLanguage(value);
 };
 
 /*
  * Startup and the Settings "follow system" switch both go through this, so a system
- * language maps to the same bundle either way (zh-HK -> zh-TW, id-ID -> in). Letting
- * i18next pick at startup used its own best match instead, which sent zh-HK to zh-CN
- * and id to en.
+ * language maps to the same installed bundle either way (including zh-HK → zh-TW).
  */
 const detectSystemLanguage = (): Exclude<AppLanguagePreference, 'system'> => (
   normalizeSupportedLanguage(typeof navigator !== 'undefined' ? (navigator.languages?.[0] ?? navigator.language) : 'en')
@@ -118,27 +94,14 @@ i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: {
-        translation: en
-      },
-      'zh-CN': {
-        translation: zhCN
-      },
-      'zh-TW': {
-        translation: zhTW
-      },
-      in: {
-        translation: ind
-      },
-      vi: {
-        translation: vi
-      }
+      en: { translation: en },
+      'zh-TW': { translation: zhTW },
     },
     fallbackLng: 'en',
     parseMissingKeyHandler: (key: string, defaultValue?: string): string => (
-      resolveMissingTranslation((i18n.language || initialLanguagePreference) === 'zh-TW' ? ZH_TW_FALLBACKS : ZH_FALLBACKS, key, defaultValue)
+      resolveMissingTranslation(ZH_TW_FALLBACKS, key, defaultValue)
     ),
-    supportedLngs: ['en', 'zh-CN', 'zh-TW', 'in', 'vi'],
+    supportedLngs: [...SUPPORTED_APP_LANGUAGES],
     lng: initialLanguagePreference === 'system' ? detectSystemLanguage() : initialLanguagePreference,
     interpolation: {
       escapeValue: false
@@ -157,7 +120,7 @@ const pushLocaleToMainProcess = (value: string | null | undefined) => {
     return;
   }
 
-  void window.electron?.setAppLocale?.(normalizeSupportedLanguage(value));
+  void window.electron?.setAppLocale?.(isSupportedManualLanguage(value) ? value : normalizeSupportedLanguage(value));
 };
 
 i18n.on('languageChanged', lng => {
@@ -171,12 +134,13 @@ pushLocaleToMainProcess(i18n.resolvedLanguage ?? i18n.language);
 export const applyAppLanguagePreference = async (
   preference: AppLanguagePreference
 ): Promise<Exclude<AppLanguagePreference, 'system'>> => {
-  preference = normalizeAppLanguagePreference(preference);
+  const safePreference = preference === 'system' || isSupportedManualLanguage(preference)
+    ? preference : normalizeSupportedLanguage(preference);
   if (typeof window !== 'undefined') {
-    localStorage.setItem(APP_LANGUAGE_STORAGE_KEY, preference);
+    try { localStorage.setItem(APP_LANGUAGE_STORAGE_KEY, safePreference); } catch { /* apply without saving */ }
   }
 
-  const nextLanguage = preference === 'system' ? detectSystemLanguage() : preference;
+  const nextLanguage = safePreference === 'system' ? detectSystemLanguage() : safePreference;
   await i18n.changeLanguage(nextLanguage);
   if (typeof window !== 'undefined') {
     await window.electron?.setAppLocale?.(nextLanguage);

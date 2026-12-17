@@ -1746,6 +1746,26 @@ describe('autoMatchBestLyric', () => {
             expect(cloudSearchMock).not.toHaveBeenCalled();
         });
 
+        it('gives the preferred QQ source the verified alias before accepting fallback word timing', async () => {
+            const aliasTitle = 'Alias fixture track';
+            searchQQLyricsMock.mockImplementation(async query => query.includes(aliasTitle)
+                ? [{ ...lyricsByQq, name: aliasTitle }]
+                : []);
+            const searchAlias = vi.fn().mockResolvedValue({ song: lyricsByQq, title: aliasTitle, artist });
+            const preferred = await autoMatchBestLyric(title, artist, 200000, { automaticSourceMode: 'qq-first', searchAlias });
+            expect(preferred).toMatchObject({ source: 'qq', lyrics: { isWordByWord: false } });
+            expect(searchAlias).toHaveBeenCalledTimes(1);
+            expect(cloudSearchMock).toHaveBeenCalledTimes(1);
+        });
+
+        it('keeps the usable fallback when the preferred QQ source has no alias match', async () => {
+            searchQQLyricsMock.mockResolvedValue([]);
+            const searchAlias = vi.fn().mockResolvedValue({ song: lyricsByQq, title: 'Unmatched alias', artist });
+            const preferred = await autoMatchBestLyric(title, artist, 200000, { automaticSourceMode: 'qq-first', searchAlias });
+            expect(preferred).toMatchObject({ source: 'netease', lyrics: { isWordByWord: true } });
+            expect(cloudSearchMock).toHaveBeenCalledTimes(1);
+        });
+
         it('does not fall back outside QQ only and does not override an explicit per-song source', async () => {
             searchQQLyricsMock.mockResolvedValue([]);
             expect(await autoMatchBestLyric(title, artist, 200000, { automaticSourceMode: 'qq-only' })).toBeNull();

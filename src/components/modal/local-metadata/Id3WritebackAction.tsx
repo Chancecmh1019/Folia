@@ -34,6 +34,16 @@ const FIELD_COPY: Record<string, { select: string; folder: string; labels?: Loca
     } },
 };
 
+const WRITEBACK_COPY: Record<string, [string, string]> = {
+    en: ['Edit MP3 file tags (ID3)', 'To write ID3 tags to the original MP3, open Folia on desktop.'],
+    'zh-TW': ['編輯 MP3 檔案標籤（ID3）', '如要將 ID3 標籤寫回原始 MP3，請使用 Folia 桌面版。'],
+    'zh-CN': ['编辑 MP3 文件标签（ID3）', '如需将 ID3 标签写回原始 MP3，请使用 Folia 桌面版。'],
+    ja: ['MP3 ファイルのタグを編集（ID3）', '元の MP3 に ID3 タグを書き込むには、Folia のデスクトップ版を使用してください。'],
+    ko: ['MP3 파일 태그 편집(ID3)', '원본 MP3에 ID3 태그를 쓰려면 Folia 데스크톱을 사용하세요.'],
+    in: ['Edit tag berkas MP3 (ID3)', 'Gunakan Folia desktop untuk menulis tag ID3 ke MP3 asli.'],
+    vi: ['Sửa thẻ tệp MP3 (ID3)', 'Dùng Folia trên máy tính để ghi thẻ ID3 vào tệp MP3 gốc.'],
+};
+
 export function selectedId3Values(draft: LocalMetadataFields, selected: ReadonlySet<Id3Field>): Record<string, string | null> {
     return Object.fromEntries(ID3_FIELDS.filter(field => selected.has(field)).map(field => {
         const value = field === 'artist'
@@ -73,7 +83,10 @@ export function Id3WritebackAction({ draft, disabled, language }: { draft: Local
         }
     }, [key, preview, bridge]);
 
-    if (!bridge?.previewId3Writeback || !bridge.applyId3Writeback || !bridge.restoreId3Writeback) return null;
+    const [heading, desktopOnly] = WRITEBACK_COPY[language ?? 'en'] ?? WRITEBACK_COPY.en;
+    if (!bridge?.previewId3Writeback || !bridge.applyId3Writeback || !bridge.restoreId3Writeback) {
+        return !bridge ? <p className="mt-3 text-xs opacity-70">{desktopOnly}</p> : null;
+    }
     const run = async (op: () => Promise<void>) => {
         if (busy) return;
         setBusy(true); setError(false);
@@ -82,6 +95,7 @@ export function Id3WritebackAction({ draft, disabled, language }: { draft: Local
     const buttonClass = 'rounded border border-current/20 px-3 py-1.5 text-sm disabled:opacity-40';
     return (
         <div className="mt-3 space-y-2 border-t border-current/10 pt-3">
+            <h4 className="text-sm font-semibold">{heading}</h4>
             {!preview && !receipt && !recovery && (
                 <fieldset disabled={disabled || busy} className="flex flex-wrap gap-3 text-xs">
                     <legend className="mb-2">{fields.select}</legend>

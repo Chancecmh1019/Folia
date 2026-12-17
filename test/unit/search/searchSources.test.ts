@@ -8,7 +8,7 @@ import type { ProviderAccountSummary } from '@/types/onlineMusic';
 // The hook beside the rule reads the Navidrome switch at import; the rule itself is pure.
 vi.mock('@/services/navidromeService', () => ({ getNavidromeConfig: () => null, isNavidromeEnabled: () => false }));
 
-const { resolveSearchSources } = await import('@/components/app/search/searchSources');
+const { getWebSearchNotice, resolveSearchSources, shouldShowSearchNoResults } = await import('@/components/app/search/searchSources');
 
 const provider = (providerId: string, overrides: Partial<ProviderAccountSummary> = {}): ProviderAccountSummary => ({
     providerId,
@@ -60,5 +60,35 @@ describe('search sources', () => {
             .toEqual(['netease', 'kugou', 'local']);
         expect(resolveSearchSources({ providers, activeProviderId: 'qq', hasLocalSongs: false, navidromeReady: false, canSearch }))
             .toEqual(['netease', 'kugou']);
+    });
+});
+
+
+describe('Web search source readiness', () => {
+    it('distinguishes missing service and unsupported browser without blocking guest search', () => {
+        const missing = provider('kugou', { availability: { configured: false, reason: 'not-configured' } });
+        const unsupported = provider('ytm', { availability: { configured: false, reason: 'runtime-unavailable' } });
+        expect(getWebSearchNotice(missing, 'web')).toBe('backend-missing');
+        expect(getWebSearchNotice(unsupported, 'web')).toBe('runtime-unavailable');
+        expect(getWebSearchNotice(missing, 'desktop')).toBeNull();
+        expect(resolveSearchSources({ providers: [missing], activeProviderId: 'kugou', hasLocalSongs: true, navidromeReady: false }))
+            .toEqual(['kugou', 'local']);
+    });
+
+    it('only offers the sign-in hint for a known signed-out account source', () => {
+        expect(getWebSearchNotice(provider('qq'), 'web', 'account')).toBe('sign-in-required');
+        expect(getWebSearchNotice(provider('qq'), 'web', 'anonymous')).toBeNull();
+        expect(getWebSearchNotice(provider('qq', { status: 'unknown' }), 'web', 'account')).toBeNull();
+        expect(getWebSearchNotice(provider('qq', { status: 'authenticated' }), 'web', 'account')).toBeNull();
+        expect(getWebSearchNotice(undefined, 'web')).toBeNull();
+    });
+});
+
+describe('search empty state', () => {
+    it('does not report an unavailable or account-gated catalog as empty', () => {
+        expect(shouldShowSearchNoResults('backend-missing')).toBe(false);
+        expect(shouldShowSearchNoResults('runtime-unavailable')).toBe(false);
+        expect(shouldShowSearchNoResults('sign-in-required')).toBe(false);
+        expect(shouldShowSearchNoResults(undefined)).toBe(true);
     });
 });

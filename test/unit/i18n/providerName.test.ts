@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import en from '@/i18n/locales/en';
-import zhCN from '@/i18n/locales/zh-CN';
-import ind from '@/i18n/locales/in';
-import vi from '@/i18n/locales/vi';
+import ja from '@/i18n/locales/ja';
+import ko from '@/i18n/locales/ko';
+import zhTW from '@/i18n/locales/zh-TW';
 import { listOnlineMusicProviders } from '@/services/onlineMusic/providerRegistry';
 import { listBuiltinSourceDirs } from '../helpers/builtinSources';
 
@@ -37,7 +37,7 @@ describe('provider names in the locale bundles', () => {
     });
 
     it('leaves no provider names in the host bundles', () => {
-        for (const bundle of [en, zhCN, ind, vi]) {
+        for (const bundle of [en, zhTW, ja, ko]) {
             expect(names(bundle)).toEqual({});
         }
     });

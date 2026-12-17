@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import zhCN from '../../../src/i18n/locales/zh-CN';
+import zhTW from '../../../src/i18n/locales/zh-TW';
 import { flattenLocale } from '../../../src/i18n/config';
 
 // test/unit/i18n/flattenLocale.test.ts
@@ -23,8 +23,8 @@ const expectSameMap = (actual: Record<string, string>, expected: Record<string, 
 };
 
 describe('flattenLocale', () => {
-    it('matches the spread implementation on zh-CN, including key order', () => {
-        expectSameMap(flattenLocale(zhCN), flattenLocaleBySpread(zhCN));
+    it('matches the spread implementation on Traditional Chinese, including key order', () => {
+        expectSameMap(flattenLocale(zhTW), flattenLocaleBySpread(zhTW));
     });
 
     it('lets a later nested path overwrite a dotted key without moving it', () => {

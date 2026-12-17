@@ -5,7 +5,7 @@ import { readText } from './sourceText.mjs';
 // D448：src/ 里交给 t() 的每个字面量键，在 zh-CN（打进包里的兜底语言）里都有文案。没有的键会原样出现在界面、
 // 系统媒体面板或提示里（"ui.unknownArtist"）。运行时拼出来的键（拼接、模板串）和自己给了 defaultValue 的调用不查。
 
-export const LOCALE_FILE = 'src/i18n/locales/zh-CN.ts';
+export const LOCALE_FILE = 'src/i18n/locales/zh-TW.ts';
 const LOCALES_DIR = 'src/i18n/locales/';
 const SOURCE = /^src\/.*\.tsx?$/;
 // t('a.b') 或 t('a.b', …)：第一个参数整个是一个字面量，至少带一个点。

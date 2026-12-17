@@ -53,7 +53,7 @@ describe('app language preference', () => {
         expect(setItem).not.toHaveBeenCalled();
     });
 
-    it.each(['en', 'zh-TW', 'in', 'vi'] as const)('keeps an explicit %s over the system language', async preference => {
+    it.each(['en', 'zh-TW'] as const)('keeps an explicit %s over the system language', async preference => {
         storage.set('folia_app_language', preference);
         storage.set('i18nextLng', 'zh-TW');
         const { default: i18n, readStoredAppLanguagePreference } = await start();
@@ -65,8 +65,8 @@ describe('app language preference', () => {
     it.each([
         ['zh-HK', 'zh-TW'],
         ['zh-Hant-TW', 'zh-TW'],
-        ['id-ID', 'in'],
-        ['vi-VN', 'vi'],
+        ['id-ID', 'en'],
+        ['vi-VN', 'en'],
         ['fr-FR', 'en'],
     ])('starts a %s system in %s, the same bundle the follow-system switch picks', async (system, expected) => {
         systemLanguage(system);
@@ -83,13 +83,21 @@ describe('app language preference', () => {
         expect(i18n.resolvedLanguage).toBe('zh-TW');
     });
 
-    it('maps old Simplified Chinese settings to Traditional Chinese without changing provider locales', async () => {
-        storage.set('folia_app_language', 'zh-CN');
-        const { default: i18n, readStoredAppLanguagePreference, applyAppLanguagePreference } = await start();
-        expect(readStoredAppLanguagePreference()).toBe('zh-TW');
-        expect(i18n.resolvedLanguage).toBe('zh-TW');
-        await expect(applyAppLanguagePreference('zh-CN')).resolves.toBe('zh-TW');
-        expect(storage.get('folia_app_language')).toBe('zh-TW');
+    it.each([
+        ['zh-CN', 'zh-TW'],
+        ['zh-Hans', 'zh-TW'],
+        ['in', 'en'],
+        ['id-ID', 'en'],
+        ['vi', 'en'],
+    ])('migrates a retired %s preference to %s without loading its UI bundle', async (legacy, expected) => {
+        storage.set('folia_app_language', legacy);
+        const config = await start();
+        expect(config.default.resolvedLanguage).toBe(expected);
+        expect(document.documentElement.lang).toBe(expected);
+        expect(setAppLocale).toHaveBeenLastCalledWith(expected);
+        expect(storage.get('folia_app_language')).toBe(expected);
+        expect(config.default.hasResourceBundle(legacy, 'translation')).toBe(false);
+        expect((await start()).default.resolvedLanguage).toBe(expected);
     });
 
     it('returns to the system language after a manual switch without saving the detected result', async () => {

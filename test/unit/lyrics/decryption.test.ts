@@ -62,3 +62,25 @@ describe('decryption helpers', () => {
     expect(decoded.format).toBe('lrc');
   });
 });
+
+describe('QRC compressed payload padding', () => {
+  it('reads a complete stream with block padding without treating it as corrupt lyrics', async () => {
+    const { decompressQrcPayload } = await import('../../../packages/folium-source-kit/src/qrcDecrypt');
+    const text = '[00:00.00]Original timing remains unchanged 雨';
+    const zlib = await compressDeflate(text);
+    const padding = 8 - zlib.length % 8;
+    expect(padding).toBeLessThan(8);
+    const padded = new Uint8Array(zlib.length + padding);
+    padded.set(zlib);
+    await expect(decompressQrcPayload(padded)).resolves.toBe(text);
+    padded[zlib.length] = 1;
+    await expect(decompressQrcPayload(padded)).rejects.toThrow();
+  });
+
+  it('rejects a corrupted checksum instead of accepting partial lyric text', async () => {
+    const { decompressQrcPayload } = await import('../../../packages/folium-source-kit/src/qrcDecrypt');
+    const zlib = await compressDeflate('[00:01.00]Do not accept a corrupted line');
+    zlib[zlib.length - 1] ^= 1;
+    await expect(decompressQrcPayload(zlib)).rejects.toThrow();
+  });
+});

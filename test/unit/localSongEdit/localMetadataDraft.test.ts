@@ -29,6 +29,22 @@ describe('local metadata draft', () => {
         } finally { act(() => root.unmount()); }
     });
 
+    it('explains the desktop ID3 boundary while keeping the Web library editor available', () => {
+        const host = document.createElement('div');
+        const root = createRoot(host);
+        try {
+            act(() => root.render(React.createElement(LocalMetadataDraft, {
+                language: 'zh-TW',
+                current: { title: '曲名', artist: '歌手', album: '專輯', track: '', disc: '' },
+                onApply: async () => {},
+            })));
+            act(() => host.querySelector('button')!.click());
+            expect(host.textContent).toContain('套用到 Folia 曲庫');
+            expect(host.textContent).toContain('將 ID3 標籤寫回原始 MP3，請使用 Folia 桌面版');
+            expect(host.textContent).not.toContain('選擇 MP3 並預覽檔案標籤');
+        } finally { act(() => root.unmount()); }
+    });
+
     it('previews valid edits, rejects invalid numbering and resets without mutating library values', async () => {
         const host = document.createElement('div');
         const root = createRoot(host);

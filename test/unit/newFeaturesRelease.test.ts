@@ -13,7 +13,7 @@ describe('independent release notes', () => {
     it.each([
         ['en-US', 'getting-started guide'],
         ['zh-TW', '繁體中文'],
-        ['zh-CN', '台湾繁体中文'],
+        ['zh', '繁體中文'],
         ['ja-JP', '日本語'],
         ['ko-KR', '한국어'],
     ])('uses the notes for the exact current version in %s', (language, example) => {
@@ -34,7 +34,7 @@ describe('bundled release-note data', () => {
             const titles = picked.sections.flatMap(section => section.items.map(item => [item.id, item.code, item.summary]));
             expect(new Set(release.changes.map(item => item.id)).size).toBe(release.changes.length);
             expect(titles).toHaveLength(release.changes.length);
-            for (const language of ['en', 'zh-TW', 'zh-CN', 'ja', 'ko'] as const) {
+            for (const language of ['en', 'zh-TW', 'ja', 'ko'] as const) {
                 expect(release.intro[language].trim()).not.toBe('');
                 expect(release.changes.every(item => item.detail[language].trim())).toBe(true);
                 const localized = getReleaseNotes(version, language)!;
@@ -64,7 +64,7 @@ describe('first stable release notes', () => {
         const englishChanges = getReleaseNotes('0.0.1', 'en')!.sections
             .filter(section => section.kind !== 'scope').flatMap(section => section.items);
         expect(englishChanges.map(({ code, summary, detail }) => [code, `${summary}. ${detail}`])).toEqual(expectedEnglish);
-        for (const locale of ['en', 'zh-TW', 'zh-CN', 'ja', 'ko']) {
+        for (const locale of ['en', 'zh-TW', 'ja', 'ko']) {
             const notes = getReleaseNotes('0.0.1', locale)!;
             const changes = notes.sections.filter(section => section.kind !== 'scope').flatMap(section => section.items);
             expect(changes.map(({ code, summary }) => [code, summary])).toEqual(expected);

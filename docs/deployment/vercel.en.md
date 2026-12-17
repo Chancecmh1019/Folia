@@ -18,7 +18,9 @@ GitHub pushes and merges do not deploy automatically. GitHub Actions still verif
 
 No provider or AI key is required to check the frontend. An unconfigured provider is not a working playback source.
 
-- KuGou: set `VITE_KUGOU_API_BASE` to a reachable, authorized provider service you manage.
+Set the server-only `FOLIA_KUGOU_CATALOG_ORIGIN` to an authorized HTTPS catalog service in a protected preview. Use an origin only, without a path, credentials or query string. `GET /api/kugou-catalog/search` supports song, album and public playlist search. It does not forward account credentials or support sign-in, playback or lyrics. Do not use it as the full provider’s `VITE_KUGOU_API_BASE`. Set `VITE_KUGOU_GUEST_CATALOG=true` and rebuild that same preview to enable the guest catalog in the existing KuGou search view. It is off by default. A configured full provider still takes precedence.
+
+- KuGou: set `VITE_KUGOU_API_BASE` to a reachable, authorized provider service you manage. For an authorized KuGou backend already exposed on this site, set a path such as `/api/kugou` in `musicApiBases.kugou` in `/runtime-config.js` without rebuilding the frontend. This does not provision a backend. Do not include credentials or keys in this public configuration.
 - QQ Music: use a verified API, or set `VITE_QQ_API_BASE=/api/qq` for the included Vercel handler and store `QQ_SESSION_SECRET` as a server-side secret on Vercel. Verify that `/api/qq/...` reaches the handler rather than the homepage. See the [QQ Music deployment reference](qq-vercel.en.md).
 - AI is optional. Do not prefix `GEMINI_API_KEY` or `OPENAI_API_KEY` with `VITE_`, commit them, or post them publicly. Load external source modules only from reviewed sources. See the [example environment file](../../.env.example).
 

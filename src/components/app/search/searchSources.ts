@@ -7,6 +7,7 @@ import { omni } from '../../../services/onlineMusic/omni';
 import { getNavidromeConfig } from '../../../services/navidromeService';
 import { useOnlineProviderAccountStore } from '../../../stores/useOnlineProviderAccountStore';
 import { useLibraryStore } from '../../../stores/useLibraryStore';
+import { isModsBridgeAvailable } from '../../../mods/ipc';
 import { getSourceDeclaration } from '../../../services/onlineMusic/sourceDeclarations';
 
 // src/components/app/search/searchSources.ts
@@ -63,6 +64,27 @@ export const resolveSearchSources = ({
     ];
 };
 
+export type WebSearchNotice = 'backend-missing' | 'runtime-unavailable' | 'sign-in-required';
+
+export function getWebSearchNotice(
+    provider: ProviderAccountSummary | undefined,
+    runtime: 'web' | 'desktop',
+    access?: 'account' | 'anonymous',
+): WebSearchNotice | null {
+    if (runtime !== 'web' || !provider) return null;
+    if (!provider.availability.configured) {
+        return provider.availability.reason === 'runtime-unavailable' ? 'runtime-unavailable' : 'backend-missing';
+    }
+    if ((access ?? (provider.requiresAccount === false ? 'anonymous' : 'account')) === 'account'
+        && provider.status === 'anonymous' && provider.hydration !== 'loading') return 'sign-in-required';
+    return null;
+}
+
+/** Missing infrastructure is not evidence that the catalog contains no matches. */
+export function shouldShowSearchNoResults(notice: WebSearchNotice | undefined): boolean {
+    return notice === undefined;
+}
+
 /** Navidrome 开着，并且存着服务器地址与用户名。 */
 const isNavidromeReady = (enabled: boolean): boolean => {
     if (!enabled) return false;
@@ -77,11 +99,15 @@ const getProviderRegistryVersion = () => omni.getProviderRegistryVersion();
 /**
  * 搜索页此刻的来源与当前平台（存的平台不在了时是回落后的那个）：账户 store 与 provider 注册表（mod 源增删）变了就重排。
  */
-export const useSearchSources = (hasLocalSongs: boolean): { sources: SearchSource[]; activeProviderId: OnlineProviderId } => {
+export const useSearchSources = (hasLocalSongs: boolean): {
+    sources: SearchSource[];
+    activeProviderId: OnlineProviderId;
+    webNotices: ReadonlyMap<SearchSource, WebSearchNotice>;
+} => {
     const storedProviderId = useOnlineProviderAccountStore(state => state.activeProviderId);
     // 这里只看各平台登没登录：点红心、读喜欢列表不改这串字，搜索页不跟着重渲染。
     const signIns = useOnlineProviderAccountStore(state => Object.entries(state.accounts)
-        .map(([providerId, account]) => `${providerId}:${account.status}`)
+        .map(([providerId, account]) => `${providerId}:${account.status}:${account.hydration}`)
         .join('|'));
     const navidromeEnabled = useLibraryStore(state => state.navidromeEnabled);
     const registryVersion = useSyncExternalStore(subscribeProviders, getProviderRegistryVersion);
@@ -91,8 +117,15 @@ export const useSearchSources = (hasLocalSongs: boolean): { sources: SearchSourc
     return useMemo(() => {
         const providers = omni.getProviderSummaries();
         const activeProviderId = resolveActiveProviderId(providers, storedProviderId);
+        const runtime = typeof window !== 'undefined' && isModsBridgeAvailable() ? 'desktop' : 'web';
+        const webNotices = new Map<SearchSource, WebSearchNotice>();
+        for (const provider of providers) {
+            const notice = getWebSearchNotice(provider, runtime, getSourceDeclaration(provider.providerId)?.search?.access);
+            if (notice) webNotices.set(provider.providerId, notice);
+        }
         return {
             activeProviderId,
+            webNotices,
             sources: resolveSearchSources({
                 providers,
                 activeProviderId,
@@ -101,7 +134,7 @@ export const useSearchSources = (hasLocalSongs: boolean): { sources: SearchSourc
                 canSearch: providerId => omni.getProviderSearchKinds(providerId).length > 0,
             }),
         };
-    // signIns 与 registryVersion 只为在它们变了时重读摘要。
+    // Sign-in status, account hydration, and the registry version invalidate the provider summaries.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [signIns, hasLocalSongs, navidromeReady, registryVersion, storedProviderId]);
 };

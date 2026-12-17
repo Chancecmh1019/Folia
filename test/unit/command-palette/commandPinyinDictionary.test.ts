@@ -3,7 +3,7 @@ import { PINYIN_BY_PHRASE, PINYIN_PHRASE_COUNT } from 'virtual:folia-command-pin
 import { COMMAND_PALETTE_COMMANDS } from '../../../src/components/command-palette/commandRegistry';
 import { buildSuiteChromeCommands } from '../../../src/components/command-palette/commands/suiteChromeCommands';
 import { listLibrarySuites } from '../../../src/library/registry';
-import zhCN from '../../../src/i18n/locales/zh-CN';
+import zhTW from '../../../src/i18n/locales/zh-TW';
 
 // test/unit/command-palette/commandPinyinDictionary.test.ts
 // 拼音字典是构建期产物且不签入仓库，所以这里断言的是「覆盖率」而不是字节比对：
@@ -12,7 +12,7 @@ import zhCN from '../../../src/i18n/locales/zh-CN';
 
 const CJK = /[一-鿿㐀-䶿]/;
 
-const localeCommands = (zhCN as any).commandPalette?.commands as Record<
+const localeCommands = (zhTW as any).commandPalette?.commands as Record<
     string,
     { title?: string; description?: string }
 >;
@@ -34,7 +34,7 @@ describe('generated command pinyin dictionary', () => {
         expect(Object.keys(PINYIN_BY_PHRASE)).toHaveLength(PINYIN_PHRASE_COUNT);
     });
 
-    it('covers every zh-CN command title and description', () => {
+    it('covers every Traditional Chinese command title and description', () => {
         const missing: string[] = [];
         staticCommands.forEach(command => {
             const text = localeCommands?.[command.id];
@@ -62,8 +62,8 @@ describe('generated command pinyin dictionary', () => {
     });
 
     it('drops punctuation and keeps runs joined', () => {
-        // 可视化：心象 — 全角冒号不参与拼音，两段直接相连。
-        expect(PINYIN_BY_PHRASE['可视化：心象']).toEqual({ full: 'keshihuaxinxiang', initials: 'kshxx' });
+        // 視覺化：心象 — 全角冒号不参与拼音，两段直接相连。
+        expect(PINYIN_BY_PHRASE['視覺化：心象']).toEqual({ full: 'shijuehuaxinxiang', initials: 'sjhxx' });
     });
 
     it('spells ü as v, the way it is actually typed', () => {
@@ -71,16 +71,16 @@ describe('generated command pinyin dictionary', () => {
         // 当年手写的关键词也是 `guolv`。
         const withU = Object.entries(PINYIN_BY_PHRASE).filter(([, entry]) => entry.full.includes('ü'));
         expect(withU).toEqual([]);
-        if (PINYIN_BY_PHRASE['过滤']) {
-            expect(PINYIN_BY_PHRASE['过滤'].full).toBe('guolv');
+        if (PINYIN_BY_PHRASE['過濾']) {
+            expect(PINYIN_BY_PHRASE['過濾'].full).toBe('guolv');
         }
     });
 
     it('resolves polyphonic characters by phrase, not by first reading', () => {
         // 手写拼音最容易悄悄写错的就是这一类；词组词典才给得对。
         const samples: Array<[string, string]> = [
-            ['音乐', 'yinyue'],
-            ['重复', 'chongfu'],
+            ['音樂', 'yinyue'],
+            ['重複', 'chongfu'],
             ['了解', 'liaojie'],
         ];
 

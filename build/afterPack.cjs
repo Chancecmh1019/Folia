@@ -35,18 +35,11 @@ async function pathExists(candidate) {
   }
 }
 
-/*
- * electron-builder 拿 electronLanguages 里的字符串去比对盘上的文件名，不在连字符和下划线之间换算。
- * Windows/Linux 的 Chromium 语言包叫 locales/zh-CN.pak，所以 build.electronLanguages 写连字符；
- * macOS 的是 zh_CN.lproj，所以 build.mac.electronLanguages 单独写一份下划线的。写错了对应目录会被
- * 当成没人要的语言删掉，Chromium 的 app.getLocale() 落回英文，「跟随系统」也就成了英文，而应用里
- * 没有任何报错。macOS 上应用包里的 .lproj 告诉系统支持哪些语言，Electron 框架里的 locale.pak 才是
- * 真正的翻译，两边都要在。
- */
+// Electron's bundle uses zh_TW.lproj on macOS and zh-TW.pak on Windows/Linux.
 const BUNDLED_LOCALES = {
-  darwin: ['en', 'zh_CN', 'zh_TW', 'id', 'vi'],
-  win32: ['en-US', 'zh-CN', 'zh-TW', 'id', 'vi'],
-  linux: ['en-US', 'zh-CN', 'zh-TW', 'id', 'vi'],
+  darwin: ['en', 'zh_TW', 'ja', 'ko'],
+  win32: ['en-US', 'zh-TW', 'ja', 'ko'],
+  linux: ['en-US', 'zh-TW', 'ja', 'ko'],
 };
 
 async function verifyBundledLocales(context) {

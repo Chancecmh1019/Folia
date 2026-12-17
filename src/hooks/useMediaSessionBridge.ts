@@ -4,6 +4,7 @@ import { PlayerState } from '../types';
 import type { SongResult } from '../types';
 import { getSongAlbumLabel, getSongArtistLabel, getSongCoverUrl } from '../services/onlineMusic/songMetadata';
 import {
+    createMediaSessionPositionState,
     getSupportedMediaSessionArtworkUrl,
     isMediaSessionSourceReady,
     publishMediaSessionTrack,
@@ -160,6 +161,19 @@ export const useMediaSessionBridge = ({
             }
         };
 
+        // Chromium extrapolates from the last position state. A paused seek or speed change may never cause
+        // another "playing" event; resync the clock without replacing metadata or artwork.
+        const updatePosition = () => {
+            if (disposed || !isMediaSessionSourceReady(audio, expectedSource, document.baseURI)) return;
+            const position = createMediaSessionPositionState(audio);
+            if (!position) return;
+            try {
+                navigator.mediaSession.setPositionState(position);
+            } catch (error) {
+                console.warn('[MediaSession] Failed to update position', error);
+            }
+        };
+
         // MediaMetadata rejects Electron's custom protocol, so expose that image through a
         // short-lived blob URL while this track owns the platform media session.
         const prepareUnsupportedArtwork = async () => {
@@ -190,6 +204,8 @@ export const useMediaSessionBridge = ({
         audio.addEventListener('durationchange', publish);
         // Re-publish after playback starts in case Chromium delivered a late clear from the old source.
         audio.addEventListener('playing', publish);
+        audio.addEventListener('seeked', updatePosition);
+        audio.addEventListener('ratechange', updatePosition);
         publish();
         void prepareUnsupportedArtwork();
 
@@ -198,6 +214,8 @@ export const useMediaSessionBridge = ({
             audio.removeEventListener('loadedmetadata', publish);
             audio.removeEventListener('durationchange', publish);
             audio.removeEventListener('playing', publish);
+            audio.removeEventListener('seeked', updatePosition);
+            audio.removeEventListener('ratechange', updatePosition);
             if (disposableArtworkUrl) URL.revokeObjectURL(disposableArtworkUrl);
         };
     }, [audioRef, audioSrc, cachedCoverUrl, currentSong, getDisplayAudioElement, hifiTrackKey, playbackRoute, unknownArtistLabel]);

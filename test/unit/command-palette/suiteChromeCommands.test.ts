@@ -11,8 +11,7 @@ import type { AppView } from '../../../src/stores/useAppViewStore';
 import type { LibrarySuiteChromeHandle } from '../../../src/library/core/suite/suiteChrome.contract';
 import { installLibrarySuiteChromeCommands } from '../../../src/library/app/installLibrarySuiteChromeCommands';
 import en from '../../../src/i18n/locales/en';
-import zhCN from '../../../src/i18n/locales/zh-CN';
-import id from '../../../src/i18n/locales/in';
+import zhTW from '../../../src/i18n/locales/zh-TW';
 import { findKeywordOffenders, findUntranslatedCommands, withCommandText, type CommandText } from './commandContractChecks';
 
 // test/unit/command-palette/suiteChromeCommands.test.ts
@@ -212,43 +211,38 @@ describe('command contract over a fixture suite\'s chrome actions', () => {
             'fixture-wall-seam-spine': { title: 'Seam: spine', description: 'Fold the info strip into a spine' },
             'fixture-wall-locate-playing': { title: 'Locate now playing', description: 'Bring the playing song into view' },
         },
-        'zh-CN': {
-            'fixture-wall-seam-spine': { title: '缝：书脊', description: '把信息条收成书脊' },
-            'fixture-wall-locate-playing': { title: '定位正在播放', description: '把正在播放的歌移进视野' },
-        },
-        in: {
-            'fixture-wall-seam-spine': { title: 'Celah: punggung', description: 'Lipat strip info menjadi punggung' },
-            'fixture-wall-locate-playing': { title: 'Temukan yang diputar', description: 'Tampilkan lagu yang sedang diputar' },
+        'zh-TW': {
+            'fixture-wall-seam-spine': { title: '縫：書脊', description: '把資訊條收成書脊' },
+            'fixture-wall-locate-playing': { title: '定位正在播放', description: '把正在播放的歌移進視野' },
         },
     };
     const LOCALES = {
         en: withCommandText(en, TEXT.en),
-        'zh-CN': withCommandText(zhCN, TEXT['zh-CN']),
-        in: withCommandText(id, TEXT.in),
+        'zh-TW': withCommandText(zhTW, TEXT['zh-TW']),
     };
 
-    it('enumerates the declared actions and finds them translated in all three locales', () => {
+    it('enumerates the declared actions and finds them translated in English and Traditional Chinese', () => {
         for (const locale of Object.values(LOCALES)) {
             expect(findUntranslatedCommands(commands, locale)).toEqual([]);
         }
     });
 
     it('reports an action a locale does not translate', () => {
-        const { 'fixture-wall-locate-playing': _dropped, ...rest } = TEXT['zh-CN'];
-        expect(findUntranslatedCommands(commands, withCommandText(zhCN, rest))).toEqual(['fixture-wall-locate-playing']);
-        expect(findUntranslatedCommands(commands, zhCN)).toEqual(['fixture-wall-seam-spine', 'fixture-wall-locate-playing']);
+        const { 'fixture-wall-locate-playing': _dropped, ...rest } = TEXT['zh-TW'];
+        expect(findUntranslatedCommands(commands, withCommandText(zhTW, rest))).toEqual(['fixture-wall-locate-playing']);
+        expect(findUntranslatedCommands(commands, zhTW)).toEqual(['fixture-wall-seam-spine', 'fixture-wall-locate-playing']);
     });
 
     it('applies the keyword rules to chrome actions too', () => {
         // 夹具的中文不在构建期字典里（插件只扫 src），给一份只含夹具短语的字典。
         const pinyin = { 书脊: { full: 'shuji', initials: 'sj' }, 定位正在播放: { full: 'dingweizhengzaibofang', initials: 'dwzzbf' } };
-        expect(findKeywordOffenders(commands, LOCALES, LOCALES['zh-CN'], pinyin)).toEqual([]);
+        expect(findKeywordOffenders(commands, LOCALES, LOCALES['zh-TW'], pinyin)).toEqual([]);
 
         const sloppy = buildSuiteChromeCommands([{
             id: 'fixture-wall',
             chromeActions: [{ ...WALL.chromeActions![0], keywords: ['seam spine', '书脊', 'shuji', 'Seam: spine'] }],
         }]);
-        expect(findKeywordOffenders(sloppy, LOCALES, LOCALES['zh-CN'], pinyin)).toEqual([
+        expect(findKeywordOffenders(sloppy, LOCALES, LOCALES['zh-TW'], pinyin)).toEqual([
             'fixture-wall-seam-spine: "shuji" is generated pinyin',
             'fixture-wall-seam-spine: "Seam: spine" restates a localized title',
         ]);

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveMissingTranslation } from '../../../src/i18n/missingTranslation';
 import { resolvePlayerControlSlot } from '../../../src/components/floating-player/playerControlSlotActions';
 import en from '../../../src/i18n/locales/en';
-import zhCN from '../../../src/i18n/locales/zh-CN';
+import zhTW from '../../../src/i18n/locales/zh-TW';
 
 // test/unit/i18n/missingTranslation.test.ts
 // Verifies the missing-key fallback order used by the global i18n configuration.
@@ -51,7 +51,7 @@ describe('local library entity translations', () => {
 
     it.each(entityKeys)('defines localMusic.%s in both locales', key => {
         expect(en.localMusic[key]).toBeTruthy();
-        expect(zhCN.localMusic[key]).toBeTruthy();
+        expect(zhTW.localMusic[key]).toBeTruthy();
     });
 
     it.each([
@@ -71,14 +71,14 @@ describe('local library entity translations', () => {
         'splitSelectedAction',
     ] as const)('uses a contextual kind label in localMusic.%s', key => {
         expect(en.localMusic[key]).toContain('{{kind}}');
-        expect(zhCN.localMusic[key]).toContain('{{kind}}');
+        expect(zhTW.localMusic[key]).toContain('{{kind}}');
     });
 });
 
 describe('player and playlist controls translations', () => {
     it('defines playlist.play in both locales', () => {
         expect((en.playlist as Record<string, string>).play).toBe('Play');
-        expect((zhCN.playlist as Record<string, string>).play).toBe('播放');
+        expect((zhTW.playlist as Record<string, string>).play).toBe('播放');
     });
 
     const playerControlKeys = [
@@ -93,12 +93,12 @@ describe('player and playlist controls translations', () => {
 
     it.each(playerControlKeys)('defines player.%s in both locales', key => {
         expect((en.player as Record<string, string>)[key]).toBeTruthy();
-        expect((zhCN.player as Record<string, string>)[key]).toBeTruthy();
+        expect((zhTW.player as Record<string, string>)[key]).toBeTruthy();
     });
 
-    it('defines ui.generateAITheme as 生成AI主题 / Generate AI Theme', () => {
+    it('defines ui.generateAITheme as 生成AI主題 / Generate AI Theme', () => {
         expect(en.ui.generateAITheme).toBe('Generate AI Theme');
-        expect(zhCN.ui.generateAITheme).toBe('生成AI主题');
+        expect(zhTW.ui.generateAITheme).toBe('生成AI主題');
     });
 });
 

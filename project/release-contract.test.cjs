@@ -38,7 +38,7 @@ test('the exact application version has complete localized release notes', () =>
   const entries = JSON.parse(load('src/components/modal/distributionReleaseNotes.json'));
   const release = entries.byVersion[manifest.version];
   assert.ok(release, 'Write notes for the exact package.json version, including any prerelease suffix');
-  const expectedLanguages = ['en', 'zh-TW', 'zh-CN', 'ja', 'ko'];
+  const expectedLanguages = ['en', 'zh-TW', 'ja', 'ko'];
   assert.equal(new Set(release.changes.map(item => item.id)).size, release.changes.length,
     'Release note item IDs must be unique');
   for (const item of release.changes) {

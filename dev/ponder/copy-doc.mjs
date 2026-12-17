@@ -2,7 +2,7 @@
 // dev/ponder/copy-doc.mjs
 // Rewrites the parts of docs/ponder-copy.md that are copies of the code: the text column of
 // section 1, the table of section 2 (lessons, their files, stand-in files, scenes), the dump of
-// section 3 (the ponder block of zh-CN.ts, verbatim) and the table of section 6 (every caption a
+// section 3 (the ponder block of zh-TW.ts, verbatim) and the table of section 6 (every caption a
 // lesson script uses, with the area it points at). The header, the key and file columns of
 // section 1, and sections 4 and 5 are written by hand and are left as they are.
 //
@@ -20,7 +20,7 @@ import { createServer } from 'vite';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DOC_PATH = path.join(ROOT, 'docs', 'ponder-copy.md');
-const LOCALE_PATH = path.join(ROOT, 'src', 'i18n', 'locales', 'zh-CN.ts');
+const LOCALE_PATH = path.join(ROOT, 'src', 'i18n', 'locales', 'zh-TW.ts');
 
 const check = process.argv.includes('--check');
 const killer = setTimeout(() => { console.log('ponder copy-doc: stopped after 100 s'); process.exit(1); }, 100000);
@@ -45,7 +45,7 @@ const cell = text => String(text).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>'
 
 let outOfDate = false;
 try {
-    const zh = (await server.ssrLoadModule('/src/i18n/locales/zh-CN.ts')).default;
+    const zh = (await server.ssrLoadModule('/src/i18n/locales/zh-TW.ts')).default;
     const lookup = key => key.split('.').reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), zh);
     const text = key => (typeof lookup(key) === 'string' ? lookup(key) : `（缺：${key}）`);
 
@@ -110,7 +110,7 @@ try {
     const source = fs.readFileSync(LOCALE_PATH, 'utf8').split(/\r?\n/);
     const first = source.findIndex(line => /^  "?ponder"?: \{/.test(line));
     const last = source.findIndex((line, index) => index > first && /^  \},?$/.test(line));
-    if (first < 0 || last < 0) throw new Error('the ponder block was not found in zh-CN.ts');
+    if (first < 0 || last < 0) throw new Error('the ponder block was not found in zh-TW.ts');
     const dump = source.slice(first, last + 1).join('\n').replace(/,$/, '');
 
     const before = fs.readFileSync(DOC_PATH, 'utf8');
@@ -140,7 +140,7 @@ try {
     ];
     const section3 = [
         lines[s3], '',
-        '下面是当前 zh-CN.ts 中 ponder 对象的完整内容。这里的 key 与源码保持一致，目标 / 场景的具体对应关系见第 2 节；如果要批量改稿，直接在这段里搜索 key 最方便。',
+        '下面是当前 zh-TW.ts 中 ponder 对象的完整内容。这里的 key 与源码保持一致，目标 / 场景的具体对应关系见第 2 节；如果要批量改稿，直接在这段里搜索 key 最方便。',
         '', '```ts', dump, '```', '',
     ];
     const section6 = [

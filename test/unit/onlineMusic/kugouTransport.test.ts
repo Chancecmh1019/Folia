@@ -579,3 +579,42 @@ describe('KuGou transports', () => {
         });
     });
 });
+
+describe('protected preview guest catalog', () => {
+    const create = (apiBase = '') => createWebKugouTransport(
+        { call: () => Promise.reject(new Error('no desktop bridge')), error: createFoliumSourceError, pageStore },
+        { apiBase, guestCatalog: true, md5, relayUrl },
+    );
+
+    it('feeds the existing song and collection search, without cookies or account capabilities', async () => {
+        pageStore('kugou').set('cookie', 'token=private-test-fixture');
+        const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ data: { lists: [] } }));
+        try {
+            const transport = create();
+            await expect(transport.anonymousSearch('海', 1, 20)).resolves.toEqual({ data: { lists: [] } });
+            await transport.request('search', { keywords: 'album', type: 'album', page: 2, pagesize: 15, cookie: 'test-fixture' });
+            const urls = fetchMock.mock.calls.map(([url]) => new URL(String(url), 'https://folia.example'));
+            expect(urls.map(url => url.pathname)).toEqual(['/api/kugou-catalog/search', '/api/kugou-catalog/search']);
+            expect(urls.map(url => url.searchParams.get('keyword'))).toEqual(['海', 'album']);
+            expect(urls[1].searchParams.get('page')).toBe('2');
+            expect(urls.every(url => !url.searchParams.has('cookie'))).toBe(true);
+            expect(fetchMock.mock.calls.every(([, init]) => init?.credentials === 'omit')).toBe(true);
+            await expect(transport.request('login_qr_key')).rejects.toMatchObject({ code: 'unavailable' });
+            expect(transport.getAvailability()).toMatchObject({ configured: false });
+        } finally {
+            fetchMock.mockRestore();
+            pageStore('kugou').set('cookie', null);
+        }
+    });
+
+    it('does not treat an unavailable catalog as an empty search or change a configured provider', async () => {
+        const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(null, { status: 503 }));
+        try {
+            await expect(create().anonymousSearch('song', 1, 20)).rejects.toMatchObject({ code: 'unavailable' });
+            await expect(create('https://authorized.example').request('search', { keyword: 'song' })).rejects.toMatchObject({ code: 'network' });
+            expect(String(fetchMock.mock.calls[1][0])).toMatch(/^https:\/\/authorized\.example\/search\?/);
+        } finally {
+            fetchMock.mockRestore();
+        }
+    });
+});

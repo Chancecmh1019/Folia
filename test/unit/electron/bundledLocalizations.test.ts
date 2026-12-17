@@ -18,8 +18,8 @@ const { verifyBundledLocales } = require('../../../build/afterPack.cjs') as {
     verifyBundledLocales: (context: Context) => Promise<void>;
 };
 const directories: string[] = [];
-const macLocales = ['en', 'zh_CN', 'zh_TW', 'id', 'vi'];
-const pakLocales = ['en-US', 'zh-CN', 'zh-TW', 'id', 'vi'];
+const macLocales = ['en', 'zh_TW', 'ja', 'ko'];
+const pakLocales = ['en-US', 'zh-TW', 'ja', 'ko'];
 
 afterEach(async () => {
     await Promise.all(directories.splice(0).map(directory => rm(directory, { recursive: true, force: true })));
@@ -55,21 +55,21 @@ describe('verifyBundledLocales', () => {
         await expect(verifyBundledLocales(context)).resolves.toBeUndefined();
     });
 
-    it('rejects a mac bundle without zh_CN.lproj', async () => {
+    it('rejects a mac bundle without zh_TW.lproj', async () => {
         const { context, resources } = await bundle('darwin');
-        await rm(path.join(resources, 'zh_CN.lproj'), { recursive: true });
-        await expect(verifyBundledLocales(context)).rejects.toThrow('zh_CN.lproj');
+        await rm(path.join(resources, 'zh_TW.lproj'), { recursive: true });
+        await expect(verifyBundledLocales(context)).rejects.toThrow('zh_TW.lproj');
     });
 
-    it('rejects a mac bundle whose Electron framework lost zh_CN.lproj/locale.pak', async () => {
+    it('rejects a mac bundle whose Electron framework lost zh_TW.lproj/locale.pak', async () => {
         const { context, framework } = await bundle('darwin');
-        await rm(path.join(framework, 'zh_CN.lproj', 'locale.pak'));
-        await expect(verifyBundledLocales(context)).rejects.toThrow(path.join('zh_CN.lproj', 'locale.pak'));
+        await rm(path.join(framework, 'zh_TW.lproj', 'locale.pak'));
+        await expect(verifyBundledLocales(context)).rejects.toThrow(path.join('zh_TW.lproj', 'locale.pak'));
     });
 
-    it.each(['win32', 'linux'])('rejects a %s bundle without zh-CN.pak', async platform => {
+    it.each(['win32', 'linux'])('rejects a %s bundle without zh-TW.pak', async platform => {
         const { context } = await bundle(platform);
-        await rm(path.join(context.appOutDir, 'locales', 'zh-CN.pak'));
-        await expect(verifyBundledLocales(context)).rejects.toThrow('zh-CN.pak');
+        await rm(path.join(context.appOutDir, 'locales', 'zh-TW.pak'));
+        await expect(verifyBundledLocales(context)).rejects.toThrow('zh-TW.pak');
     });
 });

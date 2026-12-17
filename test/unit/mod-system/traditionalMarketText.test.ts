@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseReadme } from '@/mods/market/readmeMarkdown';
 import { localizeMarketText, traditionalMarketReadme, traditionalMarketText } from '@/mods/market/traditionalMarketText';
-import zhTW from 'virtual:folia-locale-zh-TW';
+import zhTW from '@/i18n/locales/zh-TW';
 
 describe('Traditional Chinese mod store', () => {
     it('converts visible vocabulary without altering URLs, inline code or Japanese words', () => {
