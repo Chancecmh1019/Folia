@@ -31,12 +31,14 @@ Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの�
 
 **本配布版の正式な配布元は [Chancecmh1019/Folia Releases](https://github.com/Chancecmh1019/Folia/releases) のみです。** 上流版や第三者のインストーラーは本配布版とは別のものです。
 
+公開済みプレリリース： [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1)
+
 | 対象 | 現在の状況 |
 | --- | --- |
-| Web | [Folia One](https://foliamusic-one.vercel.app/) を利用できます。ダウンロードの有無は [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) をご確認ください。 |
-| Windows | デスクトップ実装と検証ワークフローあり。一般配布用インストーラーは個別の受け入れ試験が必要 |
-| macOS | デスクトップ実装あり。本配布版のインストーラーは未公開 |
-| Linux | デスクトップ実装あり。本配布版のパッケージは未公開 |
+| Web | Web アーカイブ（tar.gz）。[Folia One](https://foliamusic-one.vercel.app/) も利用できます。 |
+| Windows | Windows x64 インストーラー（EXE） |
+| macOS | macOS Apple Silicon ディスクイメージ（DMG）。公証済みとは限りません。 |
+| Linux | Linux x64 パッケージ（DEB） |
 
 今後の安定版とプレリリースは、**Web、Windows、macOS、Linux** を同じバージョンとソースリビジョンで検証し、同時に配布します。詳細は[リリースポリシー](docs/release-policy.ja.md)をご覧ください。
 
@@ -52,7 +54,7 @@ Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの�
 
 ## はじめに
 
-**ウェブ版：** [Folia One](https://foliamusic-one.vercel.app/) を開いてください。旧プレビューの配布は終了しました。今後のダウンロードは [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) でご確認ください。
+**Web 版：** [Folia One](https://foliamusic-one.vercel.app/) を開くか、[v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1) の Web アーカイブをダウンロードしてください。公開サイトとアーカイブのリビジョンは別々に確認してください。
 
 **ウェブ版を自分で配信する：** [Vercel デプロイガイド](docs/deployment/vercel.ja.md)をご覧ください。
 

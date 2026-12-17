@@ -31,12 +31,14 @@ This distribution focuses on playback reliability, accurate lyric matching, perf
 
 **Only [Chancecmh1019/Folia Releases](https://github.com/Chancecmh1019/Folia/releases) are releases of this distribution.** Upstream and third-party installers are separate products and must not be represented as our assets.
 
+Published prerelease: [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1)
+
 | Target | Distribution status |
 | --- | --- |
-| Web | Use [Folia One](https://foliamusic-one.vercel.app/) or check [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) for downloads. |
-| Windows | Desktop sources and validation workflows exist; a public installer still requires target-specific acceptance |
-| macOS | Desktop sources exist; no official installer from this distribution has been published |
-| Linux | Desktop sources exist; no official package from this distribution has been published |
+| Web | Web archive (tar.gz); the [Folia One](https://foliamusic-one.vercel.app/) site is also available. |
+| Windows | Windows x64 installer (EXE) |
+| macOS | macOS Apple Silicon disk image (DMG); notarization is not established |
+| Linux | Linux x64 package (DEB) |
 
 Future stable and prerelease versions must deliver **Web, Windows, macOS, and Linux** together, with the same version and source revision. See the [release policy](docs/release-policy.en.md).
 
@@ -52,7 +54,7 @@ Future stable and prerelease versions must deliver **Web, Windows, macOS, and Li
 
 ## Getting started
 
-**Web:** Open [Folia One](https://foliamusic-one.vercel.app/). The early preview downloads were retired; check [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) for future downloads.
+**Web:** Open [Folia One](https://foliamusic-one.vercel.app/) or download the [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1) Web archive. The live site and the archive may be on different revisions.
 
 **Host the web app yourself:** See the [Vercel deployment guide](docs/deployment/vercel.en.md).
 

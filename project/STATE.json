@@ -1,10 +1,10 @@
 {
-  "phase": "desktop-fm-handoff",
+  "phase": "continuous-engineering",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
   "destinationRepository": "Chancecmh1019/Folia",
-  "snapshotDate": "2026-12-14",
+  "snapshotDate": "2026-12-17",
   "validation": {
     "distributionChecks": "11 dependency-free desktop and distribution checks and 48 Electron/identity/build privacy unit tests passed locally; typecheck passed",
     "applicationBuild": "Web build and four loopback Chromium viewport checks passed locally; native packaging remains blocked pending coexistence and uninstall validation",
@@ -24,8 +24,14 @@
     "fmAcceptedScene": "Two deterministic failures before the change. All 190 local queue, restore and FM tests passed afterward, plus type checking. Hosted CI and live mode-capable providers are unverified. Distribution/Web CI 49338913152 passed on 68330354b.",
     "desktopFmHandoff": "Three deterministic failures reproduced: lost station scene and two late Stage overrides. 213 local playback and Electron handoff tests passed, with a simulated resumed station, queue, paused state and position at 37.25 seconds. Type checking passed. Native Electron and live provider operation are not included."
   },
-  "release": null,
-  "next": "Verify the desktop handoff candidate CI. Evaluate an integrated playable web release candidate, retaining separate native qualification and full application/provider gates.",
+  "release": {
+    "tag": "v0.0.1-dev.1",
+    "target": "fdb624de1dda5c83758d67d23dd4de13f2ecb463",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1",
+    "kind": "prerelease",
+    "publishedAt": "2026-12-17T05:23:47Z"
+  },
+  "next": "FOL-03/FOL-04: check the public Web provider route responses and candidate routing contract, then implement the smallest independently verified correction if needed. Do not change Production as part of diagnosis.",
   "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c",
   "priorRecordedRelease": {
     "tag": "v0.0.1-web.preview.4",
@@ -34,5 +40,76 @@
     "kind": "web-only prerelease",
     "publishedAt": "2026-12-15T16:07:46Z",
     "artifactSha256": "e6973b1b0f1cefdd4e94b0a3811b120d813c64442d58fc2def182c39aa645915"
+  },
+  "activeWork": {
+    "checklistScope": "FOL-01–FOL-22 cross-referenced against REQUIREMENTS.md; maintain this queue rather than mirroring the donor issue index. Later scope decisions take precedence.",
+    "objective": {
+      "id": "FOL-03/FOL-04",
+      "requirements": [
+        "C01",
+        "C02",
+        "I06"
+      ],
+      "outcome": "The Web music source reports the actual availability of its configured backend instead of treating an unavailable source as an empty search.",
+      "branch": null,
+      "pullRequest": null,
+      "acceptance": [
+        "Public QQ channels returns the expected JSON, not SPA HTML.",
+        "Unavailable provider or deployment returns a distinct status without exposing credentials.",
+        "Authorized catalog/playback is recorded separately from route reachability."
+      ]
+    },
+    "verifiedCompleted": [
+      "A07 independent update source/isolation; automatic install remains disabled.",
+      "F05 responsive Web guide.",
+      "D06 synthetic QQ empty/error distinction; cross-provider recovery still open.",
+      "#111 YTM permission merged as 7b2a389da20f7a8f5fc8f6f58c3057c69a5cf7e7 (412 local synthetic tests); real account acceptance remains open.",
+      "#109 native mobile retirement; do not revive FOL-16 or mobile parts of FOL-17.",
+      "FOL-18 verified dev.1 tag, publication and downloads; status/README synchronization proposed separately from packaging."
+    ],
+    "integration": [
+      {
+        "pr": 112,
+        "state": "draft qualification",
+        "sha": "7c8daf91429cfd4cc4c34b235f139769c87f9c4f"
+      },
+      {
+        "pr": 67,
+        "state": "existing startup notification PR; compare with current policy before integration; no automatic installation"
+      },
+      {
+        "pr": 62,
+        "state": "existing draft guest playback candidate; do not duplicate"
+      }
+    ],
+    "historicalCandidates": [
+      110,
+      69,
+      23,
+      22,
+      14
+    ],
+    "externalBlockers": [
+      "FOL-01 and live parts of FOL-02/FOL-10 need authorized provider sessions; do not collect passwords or cookies.",
+      "FOL-15 macOS: a first open of the exact downloaded DMG with normal protection; runner mount/copy is not equivalent."
+    ],
+    "readyQueue": [
+      "FOL-03/FOL-04",
+      "FOL-06: compare manual and batch metadata matching on a disposable fixture",
+      "FOL-07/FOL-08: verify remaining lyric fallback, not the already-covered QQ empty/network case",
+      "FOL-11: preserve existing editor and writeback work; only close missing acceptance"
+    ],
+    "remainingBacklog": [
+      "FOL-05",
+      "FOL-09",
+      "FOL-12",
+      "FOL-13",
+      "FOL-14",
+      "FOL-17 (desktop/Web only)",
+      "FOL-19",
+      "FOL-20",
+      "FOL-21",
+      "FOL-22"
+    ]
   }
 }
