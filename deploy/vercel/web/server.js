@@ -15,11 +15,11 @@ const publicLibrary = readMornyePublicConfig();
 
 app.get('/runtime-config.js', (_req, res) => {
   const flag = process.env.FOLIA_KUGOU_GUEST_CATALOG;
-  const config = { mornyePublicLibrary: !!publicLibrary, mornyeOnDemand: publicLibrary?.onDemand === true,
+  const managedQq = !!parseInternalWebApiBinding(process.env.FOLIA_WEB_API_URL);
+  const config = { qqGuestCatalogOnly: managedQq, mornyePublicLibrary: !!publicLibrary, mornyeOnDemand: publicLibrary?.onDemand === true,
     hearthisGuest: process.env.FOLIA_HEARTHIS_GUEST === 'true', ...(flag === undefined ? {} : {
     kugouGuestCatalog: flag === 'true' && !!parseKugouCatalogOrigin(process.env.FOLIA_KUGOU_CATALOG_ORIGIN),
   }) };
-  const managedQq = !!parseInternalWebApiBinding(process.env.FOLIA_WEB_API_URL);
   // Present only the same-origin public path; never send the private binding URL.
   const qq = managedQq ? '{...previous.musicApiBases, qq: "/api/qq"}' : 'previous.musicApiBases';
   res.type('application/javascript').set('Cache-Control', 'no-store').set('X-Content-Type-Options', 'nosniff')

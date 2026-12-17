@@ -43,6 +43,15 @@ describe('search sources', () => {
             .toEqual(['qq', 'netease', 'kugou', 'folium.mod.source']);
     });
 
+    it('offers the managed Web QQ guest catalog without moving the active playable source', () => {
+        expect(resolveSearchSources({ providers, activeProviderId: 'folium.mod.source', hasLocalSongs: false,
+            navidromeReady: false, qqGuestCatalogOnly: true }))
+            .toEqual(['folium.mod.source', 'netease', 'qq', 'kugou']);
+        const missing = provider('qq', { availability: { configured: false } });
+        expect(resolveSearchSources({ providers: [missing, providers[4]], activeProviderId: 'folium.mod.source',
+            hasLocalSongs: false, navidromeReady: false, qqGuestCatalogOnly: true })).not.toContain('qq');
+    });
+
     it('leaves out the local library without songs and Navidrome that is not set up', () => {
         const sources = resolveSearchSources({ providers, activeProviderId: 'kugou', hasLocalSongs: false, navidromeReady: false });
         expect(sources).not.toContain('local');
@@ -78,6 +87,10 @@ describe('Web search source readiness', () => {
     it('only offers the sign-in hint for a known signed-out account source', () => {
         expect(getWebSearchNotice(provider('qq'), 'web', 'account')).toBe('sign-in-required');
         expect(getWebSearchNotice(provider('qq'), 'web', 'anonymous')).toBeNull();
+        expect(getWebSearchNotice(provider('qq'), 'web', 'account', true)).toBe('playback-sign-in-required');
+        expect(getWebSearchNotice(provider('qq'), 'desktop', 'account', true)).toBeNull();
+        expect(getWebSearchNotice(provider('qq', { status: 'authenticated' }), 'web', 'account', true)).toBeNull();
+        expect(getWebSearchNotice(provider('qq', { availability: { configured: false } }), 'web', 'account', true)).toBe('backend-missing');
         expect(getWebSearchNotice(provider('qq', { status: 'unknown' }), 'web', 'account')).toBeNull();
         expect(getWebSearchNotice(provider('qq', { status: 'authenticated' }), 'web', 'account')).toBeNull();
         expect(getWebSearchNotice(undefined, 'web')).toBeNull();
@@ -89,6 +102,7 @@ describe('search empty state', () => {
         expect(shouldShowSearchNoResults('backend-missing')).toBe(false);
         expect(shouldShowSearchNoResults('runtime-unavailable')).toBe(false);
         expect(shouldShowSearchNoResults('sign-in-required')).toBe(false);
+        expect(shouldShowSearchNoResults('playback-sign-in-required')).toBe(true);
         expect(shouldShowSearchNoResults(undefined)).toBe(true);
     });
 });

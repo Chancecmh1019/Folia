@@ -23,6 +23,7 @@ type SearchSourceAvailability = {
     activeProviderId: OnlineProviderId;
     hasLocalSongs: boolean;
     navidromeReady: boolean;
+    qqGuestCatalogOnly?: boolean;
     /** Whether the platform has a search at all (omni.getProviderSearchKinds); every one has when left out. */
     canSearch?: (providerId: OnlineProviderId) => boolean;
 };
@@ -33,6 +34,7 @@ export const resolveSearchSources = ({
     activeProviderId,
     hasLocalSongs,
     navidromeReady,
+    qqGuestCatalogOnly = false,
     canSearch = () => true,
 }: SearchSourceAvailability): SearchSource[] => {
     const byId = new Map(providers.filter(provider => canSearch(provider.providerId)).map(provider => [provider.providerId, provider]));
@@ -41,8 +43,9 @@ export const resolveSearchSources = ({
             .filter(provider => provider.providerId !== activeProviderId)
             .map(provider => ({
                 sourceId: provider.providerId,
-                access: getSourceDeclaration(provider.providerId)?.search?.access
-                    ?? (provider.requiresAccount === false ? 'anonymous' as const : 'account' as const),
+                access: provider.providerId === 'qq' && qqGuestCatalogOnly ? 'anonymous' as const
+                    : getSourceDeclaration(provider.providerId)?.search?.access
+                        ?? (provider.requiresAccount === false ? 'anonymous' as const : 'account' as const),
                 checksAvailability: true,
             })),
         ({ sourceId }) => {
@@ -64,16 +67,20 @@ export const resolveSearchSources = ({
     ];
 };
 
-export type WebSearchNotice = 'backend-missing' | 'runtime-unavailable' | 'sign-in-required';
+export type WebSearchNotice = 'backend-missing' | 'runtime-unavailable' | 'sign-in-required' | 'playback-sign-in-required';
 
 export function getWebSearchNotice(
     provider: ProviderAccountSummary | undefined,
     runtime: 'web' | 'desktop',
     access?: 'account' | 'anonymous',
+    qqGuestCatalogOnly = false,
 ): WebSearchNotice | null {
     if (runtime !== 'web' || !provider) return null;
     if (!provider.availability.configured) {
         return provider.availability.reason === 'runtime-unavailable' ? 'runtime-unavailable' : 'backend-missing';
+    }
+    if (provider.providerId === 'qq' && qqGuestCatalogOnly) {
+        return provider.status === 'anonymous' && provider.hydration !== 'loading' ? 'playback-sign-in-required' : null;
     }
     if ((access ?? (provider.requiresAccount === false ? 'anonymous' : 'account')) === 'account'
         && provider.status === 'anonymous' && provider.hydration !== 'loading') return 'sign-in-required';
@@ -82,7 +89,7 @@ export function getWebSearchNotice(
 
 /** Missing infrastructure is not evidence that the catalog contains no matches. */
 export function shouldShowSearchNoResults(notice: WebSearchNotice | undefined): boolean {
-    return notice === undefined;
+    return notice === undefined || notice === 'playback-sign-in-required';
 }
 
 /** Navidrome 开着，并且存着服务器地址与用户名。 */
@@ -118,9 +125,10 @@ export const useSearchSources = (hasLocalSongs: boolean): {
         const providers = omni.getProviderSummaries();
         const activeProviderId = resolveActiveProviderId(providers, storedProviderId);
         const runtime = typeof window !== 'undefined' && isModsBridgeAvailable() ? 'desktop' : 'web';
+        const qqGuestCatalogOnly = runtime === 'web' && typeof window !== 'undefined' && window.__FOLIA_RUNTIME_CONFIG__?.qqGuestCatalogOnly === true;
         const webNotices = new Map<SearchSource, WebSearchNotice>();
         for (const provider of providers) {
-            const notice = getWebSearchNotice(provider, runtime, getSourceDeclaration(provider.providerId)?.search?.access);
+            const notice = getWebSearchNotice(provider, runtime, getSourceDeclaration(provider.providerId)?.search?.access, qqGuestCatalogOnly);
             if (notice) webNotices.set(provider.providerId, notice);
         }
         return {
@@ -131,6 +139,7 @@ export const useSearchSources = (hasLocalSongs: boolean): {
                 activeProviderId,
                 hasLocalSongs,
                 navidromeReady,
+                qqGuestCatalogOnly,
                 canSearch: providerId => omni.getProviderSearchKinds(providerId).length > 0,
             }),
         };

@@ -233,6 +233,7 @@ export default {
     "webBackendMissing": "このサイトには、この音源のバックエンドが設定されていません。一部の検索結果は表示されますが、ログインやフル再生は利用できない場合があります。",
     "webRuntimeUnavailable": "この音源はブラウザーでは利用できません。ほかの音源を選んでください。",
     "webSignInRequired": "ログインすると、この音源が提供するすべてのカタログと再生オプションを利用できます。",
+    "webPlaybackSignInRequired": "QQ Music の検索にはログインは不要です。Folia で曲を再生するには、ログインしてください。",
     "placeholder": "曲を検索…",
     "sourceNetease": "NetEase",
     "sourceLocal": "ローカル",

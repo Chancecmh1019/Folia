@@ -306,6 +306,7 @@ test('Vercel runtime config connects QQ to the same-origin gateway only when its
     const window = { __FOLIA_RUNTIME_CONFIG__: { musicApiBases: { kugou: '/api/existing-kugou' } } };
     runInNewContext(script, { window });
     assert.equal(window.__FOLIA_RUNTIME_CONFIG__.musicApiBases.qq, expected);
+    assert.equal(window.__FOLIA_RUNTIME_CONFIG__.qqGuestCatalogOnly, !!expected);
     assert.equal(window.__FOLIA_RUNTIME_CONFIG__.musicApiBases.kugou, '/api/existing-kugou');
     return window.__FOLIA_RUNTIME_CONFIG__.musicApiBases.qq;
   };

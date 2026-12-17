@@ -33,6 +33,7 @@ const WEB_NOTICE_KEYS: Record<WebSearchNotice, string> = {
     'backend-missing': 'search.webBackendMissing',
     'runtime-unavailable': 'search.webRuntimeUnavailable',
     'sign-in-required': 'search.webSignInRequired',
+    'playback-sign-in-required': 'search.webPlaybackSignInRequired',
 };
 
 type SearchWorkspaceProps = {

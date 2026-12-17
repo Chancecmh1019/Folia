@@ -2186,6 +2186,7 @@ export default {
     "webBackendMissing": "此網站尚未為此音源設定後端服務。仍可能顯示部分搜尋結果，但可能無法登入或完整播放。",
     "webRuntimeUnavailable": "瀏覽器無法使用此音源，請選擇其他音源。",
     "webSignInRequired": "請登入，以使用此音源提供的完整曲庫與可播放內容。",
+    "webPlaybackSignInRequired": "您可以免登入搜尋 QQ 音樂。若要在 Folia 播放歌曲，請先登入。",
     "placeholder": "搜尋歌曲...",
     "sourceNetease": "網易雲",
     "sourceLocal": "本地",

@@ -2187,6 +2187,7 @@ export default {
     "webBackendMissing": "This website has no backend set up for this source. Some results may appear, but sign-in and full playback may be unavailable.",
     "webRuntimeUnavailable": "This source is not available in the browser. Choose another source.",
     "webSignInRequired": "Sign in for the full catalog and playback options this source allows.",
+    "webPlaybackSignInRequired": "You can search QQ Music without signing in. Please sign in to play tracks in Folia.",
     "placeholder": "Search songs...",
     "sourceNetease": "NetEase",
     "sourceLocal": "Local",

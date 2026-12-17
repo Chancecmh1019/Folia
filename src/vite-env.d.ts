@@ -33,6 +33,8 @@ declare global {
       mornyePublicLibrary?: boolean;
       mornyeOnDemand?: boolean;
       hearthisGuest?: boolean;
+      /** The managed Web QQ gateway allows guest catalog search, not sign-in-free audio. */
+      qqGuestCatalogOnly?: boolean;
       musicApiBases?: Partial<Record<'qq' | 'kugou', string>>;
       /** Docker gateway 注入 'docker'；其他部署不带这个字段。 */
       deployment?: 'docker';
