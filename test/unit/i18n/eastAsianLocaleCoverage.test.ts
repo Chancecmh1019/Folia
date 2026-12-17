@@ -74,3 +74,40 @@ describe.each([['ja', ja], ['ko', ko]] as const)('%s visual appearance controls'
         expect(placeholders(bundle.options[key])).toEqual(placeholders(en.options[key]));
     });
 });
+
+describe.each([['ja', ja], ['ko', ko]] as const)('%s command palette interaction', (_language, bundle) => {
+    it('covers all scalar labels and preserves executable options', () => {
+        const pattern = /^(placeholder$|showAllCommands$|allCommands$|backToSearch$|destination$|close$|runPinnedCommand$|empty$|syncNotConfigured$|obsCssNoAsset$|run$|recognized$|preview|search|source|picker|queue|volume|sleepTimer|latticePosterTintPlaceholder$|subtitleSettings|gridViewCardsPlaceholder$|reduceMotionPlaceholder$|lyricExportPlaceholder$|fmMode|recommendationPreferencesPlaceholder$|group)/;
+        const translated = bundle.commandPalette as Readonly<Record<string, unknown>>;
+        for (const [key, label] of Object.entries(en.commandPalette)) {
+            if (!pattern.test(key) || typeof label !== 'string') continue;
+            const value = translated[key];
+            expect(typeof value === 'string' && value.trim(), key).toBeTruthy();
+            expect(placeholders(value as string), key).toEqual(placeholders(label));
+            const syntax = (text: string) => (text.match(/--[a-z]+/g) ?? []).sort();
+            expect(syntax(value as string), key).toEqual(syntax(label));
+        }
+    });
+});
+
+describe.each([['ja', ja], ['ko', ko]] as const)('%s library and execute-mode palette help', (_language, bundle) => {
+    it.each(['idlePlaceholders', 'librarySuitePicker', 'libraryWallPicker', 'executeMode', 'syntax'] as const)('covers %s with the same interpolation variables', key => {
+        const base = flattenLocale(en.commandPalette[key]);
+        const translated = flattenLocale(bundle.commandPalette[key]);
+        expect(Object.keys(translated).sort()).toEqual(Object.keys(base).sort());
+        for (const [id, text] of Object.entries(base)) {
+            expect(translated[id].trim(), id).not.toBe('');
+            expect(placeholders(translated[id]), id).toEqual(placeholders(text));
+        }
+    });
+    it('covers all search, navigation and library-wall controls', () => {
+        const commands = bundle.commandPalette.commands as Readonly<Record<string, { title: string; description: string }>>;
+        for (const [id, command] of Object.entries(en.commandPalette.commands)) {
+            if (!/^(search-(current|local|navidrome)$|navigate-|library-suite|library-wall)/.test(id)) continue;
+            expect(commands[id]?.title.trim(), id).toBeTruthy();
+            expect(commands[id]?.description.trim(), id).toBeTruthy();
+            expect(placeholders(commands[id].title)).toEqual(placeholders(command.title));
+            expect(placeholders(commands[id].description)).toEqual(placeholders(command.description));
+        }
+    });
+});

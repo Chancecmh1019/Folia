@@ -3738,7 +3738,219 @@ export default {
     "notConfigured": "설정되지 않음"
   },
   "commandPalette": {
+    "idlePlaceholders": [
+      "글자를 입력하여 사용할 수 있는 명령을 찾아보세요.",
+      "곡, 설정 또는 작업을 검색해 보세요.",
+      "무엇부터 시작할지 모르겠다면 원하는 내용을 입력해 주세요.",
+      "명령 실행, 화면 이동, 재생 제어를 여기서 할 수 있습니다.",
+      "기능이나 명령의 이름을 입력해 보세요."
+    ],
+    "librarySuitePicker": {
+      "active": "사용 중",
+      "switch": "라이브러리를 이 인터페이스로 전환"
+    },
+    "libraryWallPicker": {
+      "active": "사용 중",
+      "windows": "블록당 창 개수: {{count}}",
+      "windowsShare": "각 블록의 {{percent}}%에서 시각화 화면이 보입니다.",
+      "seamStyle": "정보 막대: {{style}}",
+      "seamTheme": "테마 색상 따르기",
+      "seamPrint": "종이와 잉크를 본뜬 고정 고대비 색상",
+      "seamPattern": "테마 색상을 사용한 차분한 패턴"
+    },
+    "executeMode": {
+      "title": "실행 모드",
+      "placeholder": "단축키를 누르면 명령이 바로 실행됩니다.",
+      "unknown": "‘{{keys}}’에 할당된 명령이 없습니다.",
+      "unknownHint": "Esc 키를 눌러 입력을 지운 다음 다른 키를 눌러 보세요."
+    },
+    "syntax": {
+      "hint": "옵션",
+      "queue": {
+        "remove": "일치하는 모든 곡을 재생 대기열에서 제거합니다.",
+        "next": "일치하는 모든 곡을 다음에 재생할 위치로 옮깁니다.",
+        "end": "일치하는 모든 곡을 대기열의 맨 뒤로 옮깁니다."
+      },
+      "sleepTimer": {
+        "on": "취침 타이머를 시작합니다.",
+        "off": "취침 타이머를 취소합니다."
+      },
+      "gridFilter": {
+        "play": "필터에 일치하는 곡을 지금 재생합니다.",
+        "add": "필터에 일치하는 곡을 재생 대기열 끝에 추가합니다."
+      },
+      "lyricSegmentation": {
+        "ai": "설정된 모델로 이 곡의 가사를 분할합니다.",
+        "copySeg": "현재 분할 결과를 복사합니다.",
+        "copyPrompt": "다른 환경에서 실행할 수 있도록 프롬프트와 가사를 복사합니다."
+      }
+    },
+    "placeholder": "명령 또는 검색어 입력…",
+    "showAllCommands": "모든 명령 표시",
+    "allCommands": "모든 명령",
+    "backToSearch": "검색으로 돌아가기",
+    "destination": "명령",
+    "close": "명령 팔레트 닫기",
+    "runPinnedCommand": "고정한 명령 실행: {{command}}",
+    "empty": "일치하는 명령이 없습니다.",
+    "syncNotConfigured": "동기화가 켜져 있지 않습니다. 먼저 연결 설정에서 동기화를 구성하고 켜 주세요.",
+    "obsCssNoAsset": "사용 중인 업로드 OBS 에셋이 없습니다. 먼저 사용자 지정 배경, 인물 이미지, 이모지 또는 아바타를 업로드해 주세요.",
+    "run": "실행",
+    "recognized": "인식됨",
+    "previewSearch": "{{source}}에서 곡 검색: {{query}}",
+    "searchProviderTitle": "{{provider}} 곡 검색",
+    "searchProviderDescription": "{{provider}}에서 곡을 검색합니다.",
+    "sourceEnableTitle": "{{source}} 활성화",
+    "sourceEnableDescription": "{{source}}를 켜고 소스 전환, 로그인 및 검색 화면에 다시 표시합니다.",
+    "sourceMatchingTitle": "{{source}}를 대조에만 사용",
+    "sourceMatchingDescription": "{{source}}를 가사 및 곡 정보 대조에만 사용하고 소스 전환과 검색에는 표시하지 않습니다.",
+    "sourceDisableTitle": "{{source}} 비활성화",
+    "sourceDisableDescription": "{{source}}의 동작을 중지합니다. 저장된 데이터와 목록에 있는 곡은 그대로 유지합니다.",
+    "sourceSwitched": "{{source}}: {{state}}",
+    "previewQueueSearch": "현재 재생 대기열 검색: {{query}}",
+    "previewQueueSearchEmpty": "제목, 아티스트, 앨범 또는 대기열 번호를 입력해 주세요.",
+    "pickerFilterPlaceholder": "입력하여 목록을 좁힌 다음 클릭하거나 Enter 키를 눌러 선택",
+    "pickerCurrent": "현재: {{mode}}",
+    "pickerKeepOpen": "선택한 후에도 열어 두기",
+    "pickerKeepOpenHint": "시각화를 선택한 후에도 명령 팔레트를 열어 두어 여러 모드를 연달아 시험할 수 있습니다.",
+    "queueIndex": "대기열 #{{index}}",
+    "queueFacet": "메타데이터",
+    "queueFacetArtist": "아티스트",
+    "queueFacetAlbum": "앨범",
+    "queueCurrentFacets": "현재 곡의 아티스트 또는 앨범",
+    "queueCurrent": "현재 곡",
+    "queueActionRemove": "일치하는 곡 제거",
+    "queueActionNext": "일치하는 곡을 다음에 재생",
+    "queueActionEnd": "일치하는 곡을 대기열 끝으로 이동",
+    "queueClearAction": "일괄 작업 해제",
+    "queueClearFacet": "아티스트 또는 앨범 필터 해제",
+    "queueBatchPreview": "일치하는 {{count}}곡에 작업을 적용합니다.",
+    "queueBatchNeedsFilter": "일괄 작업을 실행하기 전에 검색어 또는 @ 필터를 추가해 주세요.",
+    "queueBatchSkippedCurrent": "현재 재생 중인 곡은 제외됩니다.",
+    "queueBatchConfirm": "확인",
+    "queueNoMatches": "재생 대기열에서 일치하는 곡을 찾지 못했습니다.",
+    "queueSyntaxHint": "@는 아티스트·앨범 필터에, --는 일괄 작업에 사용합니다.",
+    "queueKeepOpen": "재생한 후에도 열어 두기",
+    "queueKeepOpenHint": "대기열에서 곡을 선택한 후에도 명령 팔레트를 열어 두고 필터를 유지합니다.",
+    "volumeInputPlaceholder": "음량을 0~100 사이의 숫자로 입력",
+    "volumeCurrent": "현재 음량: {{value}}%",
+    "volumeInvalid": "0~100 사이의 숫자를 입력해 주세요.",
+    "volumeSetPreview": "음량을 {{value}}%로 설정",
+    "volumeControlTitle": "재생 음량",
+    "volumeControlHint": "슬라이더를 움직이거나 위에 숫자를 입력해 주세요. 아이콘을 클릭하면 음소거됩니다.",
+    "volumeMutedHint": "음소거 상태입니다. 아이콘을 눌러 음소거를 해제하면 변경 사항이 적용됩니다.",
+    "volumeMute": "음소거",
+    "volumeUnmute": "음소거 해제",
+    "sleepTimerTitle": "취침 타이머",
+    "sleepTimerEnabledHint": "타이머가 {{hours}}시간 {{minutes}}분 후에 종료됩니다.",
+    "sleepTimerZeroHint": "0보다 큰 시간을 선택해 주세요.",
+    "sleepTimerDisabledHint": "타이머를 시작하려면 켜 주세요.",
+    "sleepTimerCountdownHint": "{{time}} 후에 닫힙니다.",
+    "sleepTimerPauseCountdownHint": "{{time}} 후에 재생을 일시 정지합니다.",
+    "sleepTimerHoursLabel": "시간",
+    "sleepTimerMinutesLabel": "분",
+    "sleepTimerInputPlaceholder": "분 단위 시간, --on 또는 --off 입력",
+    "latticePosterTintPlaceholder": "아래 항목에서 조정해 주세요.",
+    "subtitleSettingsPlaceholder": "아래 항목에서 자막을 조정해 주세요.",
+    "subtitleSettingsMore": "추가 설정",
+    "gridViewCardsPlaceholder": "아래 항목에서 조정해 주세요.",
+    "reduceMotionPlaceholder": "아래 항목에서 조정해 주세요.",
+    "lyricExportPlaceholder": "아래에서 내보낼 항목을 선택해 주세요.",
+    "sleepTimerSetPreview": "{{minutes}}분 타이머 시작",
+    "sleepTimerOffPreview": "Enter 키를 눌러 취침 타이머 취소",
+    "sleepTimerUnknownOption": "알 수 없는 옵션: --{{option}}",
+    "sleepTimerConflictingOptions": "--on과 --off는 함께 사용할 수 없습니다.",
+    "sleepTimerInvalidMinutes": "분 단위 시간은 양의 정수 하나로 입력해 주세요.",
+    "sleepTimerMinutesOutOfRange": "1~{{max}}분 사이의 값을 입력해 주세요.",
+    "sleepTimerUnexpectedMinutes": "--off에는 시간을 지정할 수 없습니다.",
+    "sleepTimerDurationRequired": "타이머를 켜기 전에 분 단위 시간을 입력해 주세요.",
+    "fmModeTitle": "개인 맞춤 FM 모드",
+    "fmModeTitleOf": "{{name}} 모드",
+    "fmModeHint": "상황을 선택하면 해당 상황 모드로 바로 전환됩니다.",
+    "fmModeFilterPlaceholder": "모드 및 상황 필터링",
+    "recommendationPreferencesPlaceholder": "아래 항목에서 추천 환경설정을 조정해 주세요.",
+    "sourceCurrent": "현재 음악 소스",
+    "searchHistoryRow": "최근 검색 · {{source}}",
+    "sourceLocal": "로컬 라이브러리",
+    "sourceNavidrome": "Navidrome",
+    "sourceNetease": "NetEase Cloud Music",
+    "groupSearch": "검색",
+    "groupSettings": "설정",
+    "groupNavigation": "탐색",
+    "groupPanel": "패널",
+    "groupPlayback": "재생",
+    "groupVisualizer": "시각화",
+    "groupGrid": "그리드",
+    "groupOther": "명령",
     "commands": {
+      "search-current": {
+        "title": "곡 검색",
+        "description": "현재 음악 소스에서 곡을 검색합니다."
+      },
+      "search-local": {
+        "title": "로컬 음악 검색",
+        "description": "로컬 라이브러리에서 곡을 검색합니다."
+      },
+      "search-navidrome": {
+        "title": "Navidrome 곡 검색",
+        "description": "Navidrome 라이브러리에서 곡을 검색합니다."
+      },
+      "navigate-home": {
+        "title": "홈으로 이동",
+        "description": "홈 화면으로 돌아갑니다."
+      },
+      "navigate-player": {
+        "title": "플레이어로 이동",
+        "description": "플레이어 화면으로 돌아갑니다."
+      },
+      "navigate-lattice": {
+        "title": "Lattice 열기",
+        "description": "재생 대기열을 타일 형태로 모아 봅니다."
+      },
+      "library-suite-picker": {
+        "title": "라이브러리 보기 방식 선택",
+        "description": "라이브러리를 둘러보는 인터페이스를 전환합니다."
+      },
+      "library-wall-look-picker": {
+        "title": "월 투명도 선택",
+        "description": "라이브러리 월 뒤의 시각화 화면이 얼마나 비쳐 보일지 조정합니다."
+      },
+      "library-wall-windows-picker": {
+        "title": "블록당 창 개수 선택",
+        "description": "월의 블록마다 창으로 표시할 타일 수를 정합니다."
+      },
+      "library-wall-home-finite-toggle": {
+        "title": "홈 월 반복 전환",
+        "description": "반복 없이 한 번만 배치하면 월의 가장자리에서 끌기 동작이 멈춥니다."
+      },
+      "library-wall-stack-edges-toggle": {
+        "title": "컬렉션 겹침 가장자리 표시 전환",
+        "description": "앨범, 재생목록, 폴더 타일에 겹친 페이지 가장자리를 표시하거나 숨깁니다."
+      },
+      "library-wall-collection-tilt-toggle": {
+        "title": "컬렉션 월 기울기 전환",
+        "description": "재생목록, 앨범, 아티스트 페이지에서 월을 기울이거나 똑바로 표시합니다."
+      },
+      "library-wall-seam-clear-toggle": {
+        "title": "정보 막대 투명도 전환",
+        "description": "정보 막대를 통해 월 뒤의 시각화 화면이 보이게 합니다."
+      },
+      "library-wall-seam-style-picker": {
+        "title": "정보 막대 스타일 선택",
+        "description": "불투명한 정보 막대의 모양을 선택합니다."
+      },
+      "library-wall-backdrop-lyrics-toggle": {
+        "title": "월 뒤에 가사 표시",
+        "description": "월을 통해 보이는 시각화 화면에 가사를 표시합니다."
+      },
+      "library-wall-backdrop-blur-toggle": {
+        "title": "월 뒤 화면 흐리게",
+        "description": "월을 통해 보이는 시각화 화면을 흐리게 처리합니다."
+      },
+      "library-wall-seam-direction-picker": {
+        "title": "정보 막대 방향 선택",
+        "description": "정보 막대를 세로, 가로 또는 화면 모양에 맞는 방향으로 엽니다."
+      },
       "playback-volume": {
         "title": "음량",
         "description": "재생 음량을 조절합니다."

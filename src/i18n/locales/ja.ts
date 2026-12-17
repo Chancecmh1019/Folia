@@ -3738,7 +3738,219 @@ export default {
     "notConfigured": "未設定"
   },
   "commandPalette": {
+    "idlePlaceholders": [
+      "文字を入力すると、使えるコマンドが見つかります。",
+      "曲、設定、操作を検索してみてください。",
+      "探したい内容を、そのまま入力してください。",
+      "コマンドの実行、画面の移動、再生の操作ができます。",
+      "機能やコマンドの名前を入力してみてください。"
+    ],
+    "librarySuitePicker": {
+      "active": "使用中",
+      "switch": "ライブラリをこのインターフェースに切り替える"
+    },
+    "libraryWallPicker": {
+      "active": "使用中",
+      "windows": "ブロックごとの窓の数：{{count}}",
+      "windowsShare": "各ブロックの {{percent}}% からビジュアライザーが見えます。",
+      "seamStyle": "情報バー：{{style}}",
+      "seamTheme": "テーマの配色に合わせる",
+      "seamPrint": "紙とインクを模した固定の高コントラスト配色",
+      "seamPattern": "テーマの配色を使った控えめな模様"
+    },
+    "executeMode": {
+      "title": "実行モード",
+      "placeholder": "ショートカットキーを押すとコマンドをすぐに実行します。",
+      "unknown": "「{{keys}}」に割り当てられたコマンドがありません。",
+      "unknownHint": "Esc キーで入力を消して、別のキーをお試しください。"
+    },
+    "syntax": {
+      "hint": "オプション",
+      "queue": {
+        "remove": "一致する曲をすべて再生キューから取り除きます。",
+        "next": "一致する曲をすべて次に再生する位置に移動します。",
+        "end": "一致する曲をすべて再生キューの末尾に移動します。"
+      },
+      "sleepTimer": {
+        "on": "スリープタイマーを開始します。",
+        "off": "スリープタイマーを解除します。"
+      },
+      "gridFilter": {
+        "play": "絞り込んだ曲を今すぐ再生します。",
+        "add": "絞り込んだ曲を再生キューの末尾に追加します。"
+      },
+      "lyricSegmentation": {
+        "ai": "設定済みのモデルで、この曲の歌詞を分割します。",
+        "copySeg": "現在の分割結果をコピーします。",
+        "copyPrompt": "別の環境で実行するため、プロンプトと歌詞をコピーします。"
+      }
+    },
+    "placeholder": "コマンドまたは検索語を入力…",
+    "showAllCommands": "すべてのコマンドを表示",
+    "allCommands": "すべてのコマンド",
+    "backToSearch": "検索に戻る",
+    "destination": "コマンド",
+    "close": "コマンドパレットを閉じる",
+    "runPinnedCommand": "固定したコマンドを実行：{{command}}",
+    "empty": "一致するコマンドはありません。",
+    "syncNotConfigured": "同期は有効になっていません。先に接続設定で同期を設定し、有効にしてください。",
+    "obsCssNoAsset": "アップロードした OBS 素材が使用されていません。先にカスタム背景、ポートレート、絵文字、またはアバターをアップロードしてください。",
+    "run": "実行",
+    "recognized": "認識済み",
+    "previewSearch": "{{source}} で曲を検索：{{query}}",
+    "searchProviderTitle": "{{provider}} の曲を検索",
+    "searchProviderDescription": "{{provider}} で曲を検索します。",
+    "sourceEnableTitle": "{{source}} を有効にする",
+    "sourceEnableDescription": "{{source}} を有効にし、切り替え、ログイン、検索に再表示します。",
+    "sourceMatchingTitle": "{{source}} を照合にのみ使用",
+    "sourceMatchingDescription": "{{source}} を歌詞や曲情報の照合に限って使用し、切り替えと検索には表示しません。",
+    "sourceDisableTitle": "{{source}} を無効にする",
+    "sourceDisableDescription": "{{source}} の動作を停止します。保存済みのデータとリスト内の曲はそのまま残ります。",
+    "sourceSwitched": "{{source}}：{{state}}",
+    "previewQueueSearch": "現在の再生キューを検索：{{query}}",
+    "previewQueueSearchEmpty": "曲名、アーティスト、アルバム、またはキュー内の番号を入力してください。",
+    "pickerFilterPlaceholder": "入力して絞り込み、クリックまたは Enter で選択",
+    "pickerCurrent": "現在：{{mode}}",
+    "pickerKeepOpen": "選択後も開いたままにする",
+    "pickerKeepOpenHint": "ビジュアライザーを選んだ後もコマンドパレットを開いたままにし、続けて複数のモードを試せます。",
+    "queueIndex": "キュー #{{index}}",
+    "queueFacet": "メタデータ",
+    "queueFacetArtist": "アーティスト",
+    "queueFacetAlbum": "アルバム",
+    "queueCurrentFacets": "再生中の曲のアーティストまたはアルバム",
+    "queueCurrent": "再生中の曲",
+    "queueActionRemove": "一致する曲を取り除く",
+    "queueActionNext": "一致する曲を次に再生",
+    "queueActionEnd": "一致する曲を末尾に移動",
+    "queueClearAction": "一括操作を解除",
+    "queueClearFacet": "アーティスト／アルバムの絞り込みを解除",
+    "queueBatchPreview": "一致した {{count}} 曲が操作の対象です。",
+    "queueBatchNeedsFilter": "一括操作の前に検索語または @ フィルターを指定してください。",
+    "queueBatchSkippedCurrent": "再生中の曲は対象外です。",
+    "queueBatchConfirm": "確定",
+    "queueNoMatches": "再生キューに一致する曲がありません。",
+    "queueSyntaxHint": "@ でアーティストやアルバムを指定し、-- で一括操作を指定します。",
+    "queueKeepOpen": "再生後も開いたままにする",
+    "queueKeepOpenHint": "再生キューから曲を選んだ後も、コマンドパレットを開いたままにし、絞り込みを保持します。",
+    "volumeInputPlaceholder": "音量を 0～100 の数値で入力",
+    "volumeCurrent": "現在の音量：{{value}}%",
+    "volumeInvalid": "0～100 の数値を入力してください。",
+    "volumeSetPreview": "音量を {{value}}% に設定",
+    "volumeControlTitle": "再生音量",
+    "volumeControlHint": "スライダーを動かすか、上に数値を入力してください。アイコンをクリックするとミュートになります。",
+    "volumeMutedHint": "ミュート中です。アイコンをクリックして解除すると、ここでの変更が反映されます。",
+    "volumeMute": "ミュート",
+    "volumeUnmute": "ミュート解除",
+    "sleepTimerTitle": "スリープタイマー",
+    "sleepTimerEnabledHint": "タイマーは {{hours}} 時間 {{minutes}} 分後に終了します。",
+    "sleepTimerZeroHint": "0 より長い時間を指定してください。",
+    "sleepTimerDisabledHint": "オンにするとタイマーが開始します。",
+    "sleepTimerCountdownHint": "{{time}} 後に閉じます。",
+    "sleepTimerPauseCountdownHint": "{{time}} 後に再生を一時停止します。",
+    "sleepTimerHoursLabel": "時間",
+    "sleepTimerMinutesLabel": "分",
+    "sleepTimerInputPlaceholder": "分数、--on、または --off を入力",
+    "latticePosterTintPlaceholder": "下の項目で調整してください。",
+    "subtitleSettingsPlaceholder": "下の項目で字幕を調整してください。",
+    "subtitleSettingsMore": "その他の設定",
+    "gridViewCardsPlaceholder": "下の項目で調整してください。",
+    "reduceMotionPlaceholder": "下の項目で調整してください。",
+    "lyricExportPlaceholder": "下から書き出す項目を選んでください。",
+    "sleepTimerSetPreview": "{{minutes}} 分のタイマーを開始",
+    "sleepTimerOffPreview": "Enter を押してスリープタイマーを解除",
+    "sleepTimerUnknownOption": "不明なオプション：--{{option}}",
+    "sleepTimerConflictingOptions": "--on と --off は同時に使用できません。",
+    "sleepTimerInvalidMinutes": "分数には正の整数を 1 つ指定してください。",
+    "sleepTimerMinutesOutOfRange": "1～{{max}} 分を指定してください。",
+    "sleepTimerUnexpectedMinutes": "--off に時間は指定できません。",
+    "sleepTimerDurationRequired": "タイマーを開始する前に分数を入力してください。",
+    "fmModeTitle": "パーソナル FM のモード",
+    "fmModeTitleOf": "{{name}} のモード",
+    "fmModeHint": "シーンを選ぶと、シーンモードに直接切り替わります。",
+    "fmModeFilterPlaceholder": "モードやシーンを絞り込む",
+    "recommendationPreferencesPlaceholder": "下の項目でおすすめの設定を調整してください。",
+    "sourceCurrent": "現在の音楽ソース",
+    "searchHistoryRow": "最近の検索 · {{source}}",
+    "sourceLocal": "ローカルライブラリ",
+    "sourceNavidrome": "Navidrome",
+    "sourceNetease": "NetEase Cloud Music",
+    "groupSearch": "検索",
+    "groupSettings": "設定",
+    "groupNavigation": "ナビゲーション",
+    "groupPanel": "パネル",
+    "groupPlayback": "再生",
+    "groupVisualizer": "ビジュアライザー",
+    "groupGrid": "グリッド",
+    "groupOther": "コマンド",
     "commands": {
+      "search-current": {
+        "title": "曲を検索",
+        "description": "現在の音楽ソースで曲を検索します。"
+      },
+      "search-local": {
+        "title": "ローカルの曲を検索",
+        "description": "ローカルライブラリの曲を検索します。"
+      },
+      "search-navidrome": {
+        "title": "Navidrome の曲を検索",
+        "description": "Navidrome ライブラリで曲を検索します。"
+      },
+      "navigate-home": {
+        "title": "ホームへ移動",
+        "description": "ホーム画面に戻ります。"
+      },
+      "navigate-player": {
+        "title": "プレーヤーへ移動",
+        "description": "プレーヤー画面に戻ります。"
+      },
+      "navigate-lattice": {
+        "title": "Lattice を開く",
+        "description": "再生キューをタイルで一覧表示します。"
+      },
+      "library-suite-picker": {
+        "title": "ライブラリの表示形式を選ぶ",
+        "description": "ライブラリの閲覧に使うインターフェースを切り替えます。"
+      },
+      "library-wall-look-picker": {
+        "title": "ウォールの透明度を選ぶ",
+        "description": "ライブラリウォール越しに見えるビジュアライザーの度合いを調整します。"
+      },
+      "library-wall-windows-picker": {
+        "title": "ブロックごとの窓の数を選ぶ",
+        "description": "ウォールの各ブロックで窓にするタイルの数を設定します。"
+      },
+      "library-wall-home-finite-toggle": {
+        "title": "ホームウォールの繰り返しを切り替える",
+        "description": "繰り返さずに 1 回だけ配置すると、ドラッグはウォールの端で止まります。"
+      },
+      "library-wall-stack-edges-toggle": {
+        "title": "コレクションの重なりを表示／非表示",
+        "description": "アルバム、プレイリスト、フォルダーのタイルに重なったページの端を表示するかを切り替えます。"
+      },
+      "library-wall-collection-tilt-toggle": {
+        "title": "コレクションウォールの傾きを切り替える",
+        "description": "プレイリスト、アルバム、アーティストの各ページでウォールを傾けるか、まっすぐ表示するかを切り替えます。"
+      },
+      "library-wall-seam-clear-toggle": {
+        "title": "情報バーの透過を切り替える",
+        "description": "情報バーを透かしてウォールの背後にあるビジュアライザーを表示します。"
+      },
+      "library-wall-seam-style-picker": {
+        "title": "情報バーのスタイルを選ぶ",
+        "description": "不透明な情報バーの外観を選択します。"
+      },
+      "library-wall-backdrop-lyrics-toggle": {
+        "title": "ウォールの背後に歌詞を表示",
+        "description": "ウォール越しに見えるビジュアライザーに歌詞を表示します。"
+      },
+      "library-wall-backdrop-blur-toggle": {
+        "title": "ウォールの背後をぼかす",
+        "description": "ウォール越しに見えるビジュアライザーをぼかします。"
+      },
+      "library-wall-seam-direction-picker": {
+        "title": "情報バーの向きを選ぶ",
+        "description": "情報バーを縦方向、横方向、または画面の形状に合わせた方向で開きます。"
+      },
       "playback-volume": {
         "title": "音量",
         "description": "再生音量を調整します。"
