@@ -6,11 +6,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const requestMock = vi.hoisted(() => vi.fn());
 const searchQQSongsMock = vi.hoisted(() => vi.fn());
-const transportState = vi.hoisted(() => ({ hasSession: true }));
+const transportState = vi.hoisted(() => ({ hasSession: true, remote: null as string | null }));
 
 vi.mock('../../../sources/qq/core/qqTransport', async importOriginal => ({
     ...await importOriginal<object>(),
     hasQqSession: () => transportState.hasSession,
+    getQqRemoteApiBase: () => transportState.remote,
     hasUsableQqSession: () => transportState.hasSession,
     requestQq: requestMock,
 }));
@@ -64,6 +65,7 @@ describe('searchQqSongs', () => {
         requestMock.mockReset();
         searchQQSongsMock.mockReset();
         transportState.hasSession = true;
+        transportState.remote = null;
         // 回退过匿名的关键词记在模块里；不清的话前一条用例的回退会把后一条的后续页送去匿名。
         resetQqSearchFallbackMemory();
     });
@@ -224,6 +226,26 @@ describe('searchQqSongs', () => {
 
         expect(searchQQSongsMock).toHaveBeenCalledWith('海阔天空', 1, 20);
         expect(page.items[0]?.sourceRef).toMatchObject({ providerId: 'qq', mediaId: '003rJSwm3TechU' });
+    });
+
+    it('uses the configured Web public catalog without a session', async () => {
+        transportState.hasSession = false;
+        transportState.remote = '/api/qq';
+        requestMock.mockResolvedValue({ items: [LITE_ITEM], total: 1, more: false });
+        await expect(searchQqSongs('海闊天空', 20, 0)).resolves.toMatchObject({
+            total: 1, items: [{ sourceRef: { providerId: 'qq', mediaId: LITE_ITEM.mid } }],
+        });
+        expect(requestMock).toHaveBeenCalledWith('search', { keyword: '海闊天空', type: 'song', page: 1, limit: 20 });
+        expect(searchQQSongsMock).not.toHaveBeenCalled();
+    });
+
+    it('does not reroute a configured Web guest refusal or empty result', async () => {
+        transportState.hasSession = false;
+        transportState.remote = '/api/qq';
+        requestMock.mockRejectedValueOnce(rejected()).mockResolvedValueOnce({ items: [], total: 0, more: false });
+        await expect(searchQqSongs('擱淺', 20, 0)).rejects.toMatchObject({ code: 'network', httpStatus: 502 });
+        await expect(searchQqSongs('無結果', 20, 0)).resolves.toMatchObject({ items: [], total: 0 });
+        expect(searchQQSongsMock).not.toHaveBeenCalled();
     });
 
     it('searches anonymously without a session and reports a refusal as an error', async () => {
