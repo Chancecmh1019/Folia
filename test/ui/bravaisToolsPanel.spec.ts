@@ -136,7 +136,7 @@ test('[bravais] the queue island reorders the real queue by drag and plays a son
 test.describe('mobile wall controls', () => {
     test.use({ isMobile: true, hasTouch: true });
 
-    for (const width of [320, 360]) {
+    for (const width of [320, 360, 393]) {
         test(`the wall tools open and close within a ${width}px touch viewport`, async ({ page }) => {
             await page.setViewportSize({ width, height: 720 });
             await boot(page);
@@ -146,8 +146,8 @@ test.describe('mobile wall controls', () => {
                 if (!box) throw new Error('Missing wall tools button');
                 expect(box.width).toBeGreaterThanOrEqual(44);
                 expect(box.height).toBeGreaterThanOrEqual(44);
-                expect(box.x + box.width).toBeLessThanOrEqual(width - 16);
-                expect(box.y + box.height).toBeLessThanOrEqual(720 - 16);
+                expect(box.x + box.width).toBeLessThanOrEqual(width - 24);
+                expect(box.y + box.height).toBeLessThanOrEqual(720 - 24);
                 // The area right of the center is close to the boundary reported by the user.
                 await page.touchscreen.tap(Math.round(box.x + box.width * 0.78), Math.round(box.y + box.height / 2));
             };
@@ -158,4 +158,20 @@ test.describe('mobile wall controls', () => {
             await expect(panel(page)).toHaveCount(0);
         });
     }
+});
+
+test('narrow fine-pointer touch viewport keeps the wall tools inside the edge', async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 720 });
+    expect(await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)).toBe(true);
+    await boot(page);
+    const button = page.getByRole('button', { name: 'Wall tools', exact: true });
+    await expect(button).toBeVisible();
+    const box = await button.boundingBox();
+    if (!box) throw new Error('Missing wall tools button');
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x + box.width).toBeLessThanOrEqual(393 - 24);
+    expect(box.y + box.height).toBeLessThanOrEqual(720 - 24);
+    await page.mouse.click(Math.round(box.x + box.width * 0.82), Math.round(box.y + box.height / 2));
+    await expect(panel(page)).toBeVisible();
 });
