@@ -191,7 +191,7 @@
       }
     ],
     "mac": {
-      "executableName": "Folia Player",
+      "executableName": "Folia",
       "electronLanguages": [
         "en",
         "zh_CN",
@@ -229,7 +229,7 @@
       "artifactName": "Folia-${version}-macos-${arch}.${ext}"
     },
     "win": {
-      "executableName": "Folia Player",
+      "executableName": "Folia",
       "artifactName": "Folia-${version}-windows-${arch}-setup.${ext}",
       "target": [
         "nsis"

@@ -92,8 +92,8 @@ test('desktop validation rejects upstream identity, uninstall cleanup and custom
   for (const change of [
     { appId: 'top.izuna.foliamajor' },
     { linux: { ...manifest.build.linux, executableName: 'folia-major' } },
-    { win: { ...manifest.build.win, executableName: 'Folia' } },
-    { mac: { ...manifest.build.mac, executableName: 'Folia' } },
+    { win: { ...manifest.build.win, executableName: 'Folia Player' } },
+    { mac: { ...manifest.build.mac, executableName: 'Folia Player' } },
     { nsis: { ...manifest.build.nsis, menuCategory: undefined } },
     { nsis: { ...manifest.build.nsis, createDesktopShortcut: true } },
     { nsis: { ...manifest.build.nsis, deleteAppDataOnUninstall: true } },
@@ -104,6 +104,13 @@ test('desktop validation rejects upstream identity, uninstall cleanup and custom
       ...manifest, build: { ...manifest.build, ...change },
     }), /Desktop packaging blocked/);
   }
+});
+
+test('both desktop executables use Folia while the Windows install folder stays isolated', () => {
+  assert.equal(manifest.build.win.executableName, 'Folia');
+  assert.equal(manifest.build.mac.executableName, 'Folia');
+  const installer = require('node:fs').readFileSync(require('node:path').join(__dirname, '../build/installer.nsh'), 'utf8');
+  assert.match(installer, /^!define APP_FILENAME "Folia Player"$/m);
 });
 
 test('valid manifest still cannot start packaging before native verification', async () => {

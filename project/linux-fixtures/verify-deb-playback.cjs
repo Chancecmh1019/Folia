@@ -41,7 +41,7 @@ async function main() {
       appDataPath: app.getPath('userData'),
       sessionPath: app.getPath('sessionData'),
     }));
-    const own = path.join(config, 'folia.app/folia');
+    const own = path.join(config, 'Folia');
     assert.deepEqual(observed, {
       packaged: true,
       sandboxDisabled: false,

@@ -44,6 +44,28 @@ test('sets separate settings and Chromium directories without reading or replaci
   assert.equal(fs.readFileSync(oldSettings, 'utf8'), '{"oldTestBuild":true}');
 });
 
+test('fresh profiles use Folia and reopen only the profile we created', (t) => {
+  const { root, upstream, preserved, app } = fixture(t);
+  fs.unlinkSync(preserved);
+  fs.rmdirSync(upstream);
+  const first = configureDesktopProfile(app);
+  assert.equal(first.userData, path.join(root, 'Folia'));
+  assert.equal(first.sessionData, path.join(root, 'Folia', 'chromium-session'));
+  assert.deepEqual(configureDesktopProfile(app), first);
+});
+
+test('an existing namespaced profile stays in place even on a machine without an upstream install', (t) => {
+  const { root, upstream, preserved, app } = fixture(t);
+  fs.unlinkSync(preserved);
+  fs.rmdirSync(upstream);
+  const previous = path.join(root, 'folia.app', 'folia');
+  fs.mkdirSync(previous, { recursive: true });
+  fs.writeFileSync(path.join(previous, 'config.json'), 'existing data');
+  assert.equal(configureDesktopProfile(app).userData, previous);
+  assert.equal(fs.readFileSync(path.join(previous, 'config.json'), 'utf8'), 'existing data');
+  assert.equal(fs.existsSync(upstream), false);
+});
+
 test('keeps existing credential and library paths when both independent profiles exist', t => {
   const { root, app } = fixture(t);
   const next = configureDesktopProfile(app);

@@ -13,7 +13,7 @@ function getFixtureIdentities() {
   assertIndependentDesktopIdentity(product);
   return [
     { name: 'folia-major', productName: 'Folia', appId: 'top.izuna.foliamajor', label: 'baseline', independent: false },
-    { name: product.name, productName: product.productName, executableName: product.build.win.executableName, shortcutName: product.build.nsis.shortcutName, menuCategory: product.build.nsis.menuCategory, appId: product.build.appId, label: 'independent', independent: true },
+    { name: product.name, productName: product.productName, executableName: product.build.win.executableName, installDirectory: 'Folia Player', shortcutName: product.build.nsis.shortcutName, menuCategory: product.build.nsis.menuCategory, appId: product.build.appId, label: 'independent', independent: true },
   ];
 }
 

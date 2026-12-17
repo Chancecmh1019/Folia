@@ -52,8 +52,8 @@ jobs:
           hdiutil verify "$artifact"
           hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$artifact"
           trap 'hdiutil detach "$mount" >/dev/null 2>&1 || true' EXIT
-          bundle="$mount/Folia Player.app"
-          installed="$root/install/Folia Player.app"
+          bundle="$mount/Folia.app"
+          installed="$root/install/Folia.app"
           test -d "$bundle" && test ! -L "$bundle"
           ditto "$bundle" "$installed"
           hdiutil detach "$mount"
@@ -89,7 +89,7 @@ jobs:
 
           config="$HOME/Library/Application Support"
           upstream="$config/folia-major"
-          profile="$config/folia.app/folia"
+          profile="$config/Folia"
           test ! -e "$upstream" && test ! -L "$upstream"
           test ! -e "$profile" && test ! -L "$profile"
           mkdir -p "$config"

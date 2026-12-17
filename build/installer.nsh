@@ -1,3 +1,8 @@
+; Keep the private installation directory distinct and stable across upgrades.
+; PRODUCT_FILENAME still controls the public executable name (Folia.exe).
+!undef APP_FILENAME
+!define APP_FILENAME "Folia Player"
+
 LangString foliaInstallerInsideInstDir 1033 "The installer is inside the installation folder. Move the installer to another folder, then run it again."
 LangString foliaInstallerInsideInstDir 1028 "安裝程式位於安裝資料夾內：$\r$\n$INSTDIR$\r$\n$\r$\n請先將安裝程式移到其他位置（例如桌面或下載資料夾），再重新執行。"
 

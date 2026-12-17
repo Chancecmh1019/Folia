@@ -48,7 +48,7 @@ function registryValue(data, field) {
 }
 
 function installLocation(identity) {
-  return path.join(process.env.LOCALAPPDATA, 'Programs', identity.executableName ?? identity.productName);
+  return path.join(process.env.LOCALAPPDATA, 'Programs', identity.installDirectory ?? identity.executableName ?? identity.productName);
 }
 
 function expectedProfile(identity) {
