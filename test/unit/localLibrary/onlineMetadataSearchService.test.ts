@@ -92,6 +92,25 @@ describe('onlineMetadataSearchService', () => {
         });
     });
 
+    it('reports an incomplete batch search when QQ fails and KuGou finds nothing', async () => {
+        const upstreamFailure = new Error('QQ temporarily unavailable');
+        searchQq.mockRejectedValue(upstreamFailure);
+
+        await expect(findAutomaticOnlineMetadataCandidate(song)).rejects.toBe(upstreamFailure);
+        expect(searchKugou).toHaveBeenCalled();
+    });
+
+    it('still accepts a reliable KuGou match after QQ fails', async () => {
+        searchQq.mockRejectedValue(new Error('QQ temporarily unavailable'));
+        searchKugou.mockResolvedValue(results([{
+            ...qqSong,
+            id: 'recoverable-hash',
+            sourceRef: { kind: 'online', providerId: 'kugou', mediaId: 'recoverable-hash' },
+        }]));
+
+        await expect(findAutomaticOnlineMetadataCandidate(song)).resolves.toMatchObject({ source: 'kugou', songId: 'recoverable-hash' });
+    });
+
     it('passes a manual query only to the selected source', async () => {
         await searchOnlineMetadata('qq', 'custom user text', {
             title: 'Target Song', artist: '', durationMs: 0,
@@ -339,8 +358,9 @@ describe('onlineMetadataSearchService', () => {
 
             it('does not search QQ again when its search fails, and still searches KuGou again', async () => {
                 const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-                searchQq.mockRejectedValue(new Error('network'));
-                await expect(findAutomaticOnlineMetadataCandidate(mainTheme)).resolves.toBeNull();
+                const failure = new Error('network');
+                searchQq.mockRejectedValue(failure);
+                await expect(findAutomaticOnlineMetadataCandidate(mainTheme)).rejects.toBe(failure);
                 expect(queries(searchQq)).toEqual([WITH_ALBUM]);
                 expect(queries(searchKugou)).toEqual([WITH_ALBUM, WITHOUT_ALBUM]);
                 warn.mockRestore();
