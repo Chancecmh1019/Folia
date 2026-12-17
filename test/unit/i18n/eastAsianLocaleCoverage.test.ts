@@ -122,10 +122,10 @@ describe.each([['ja', ja], ['ko', ko]] as const)('%s visualizer picker and rende
             expect(placeholders(actual[key]), key).toEqual(placeholders(base[key]));
         }
     });
-    it('covers every Classic, Partita, Fume, Cappella, Tilt, Claddagh, Pendolo, Sonnet, Diorama, Lumiere and Tempera option', () => {
+    it('covers every Classic, Partita, Fume, Cappella, Tilt, Claddagh, Pendolo, Sonnet, Diorama, Lumiere, Tempera, Hanabi, Metaphor and Machi option', () => {
         const options = bundle.options as Readonly<Record<string, unknown>>;
         for (const [key, value] of Object.entries(en.options)) {
-            if (!/^(classic|partita|fume|cappella|tilt|claddagh|pendolo|sonnet|diorama|lumiere|tempera)/.test(key) || typeof value !== 'string') continue;
+            if (!/^(classic|partita|fume|cappella|tilt|claddagh|pendolo|sonnet|diorama|lumiere|tempera|hanabi|metaphor|machi)/.test(key) || typeof value !== 'string') continue;
             const translated = options[key];
             expect(typeof translated === 'string' && translated.trim(), key).toBeTruthy();
             expect(placeholders(translated as string), key).toEqual(placeholders(value));
