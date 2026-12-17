@@ -27,10 +27,11 @@ jobs:
     timeout-minutes: 32
     env:
       FOLIA_ANDROID_CI_CENTRAL_MIRROR: '1'
-      EXPECTED_SOURCE: ${{ github.sha }}
+      EXPECTED_SOURCE: ${{ (github.event_name == 'pull_request' && github.repository == 'Chancecmh1019/Folia' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'release/0.0.1-dev.1') && github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ env.EXPECTED_SOURCE }}
           persist-credentials: false
       - name: Verify native LRC timing before building
         shell: bash
@@ -80,7 +81,7 @@ jobs:
           (cd "$dir"; sha256sum app-debug.apk SOURCE_COMMIT > SHA256SUMS.txt)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: folia-android-internal-${{ github.sha }}
+          name: folia-android-internal-${{ env.EXPECTED_SOURCE }}
           path: ${{ runner.temp }}/folia-android-dev/
           if-no-files-found: error
           retention-days: 7
@@ -115,7 +116,7 @@ jobs:
         run: bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-android-release-test/folia-ephemeral.apk" app.folia.player
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: folia-android-unsigned-release-evidence-${{ github.sha }}
+          name: folia-android-unsigned-release-evidence-${{ env.EXPECTED_SOURCE }}
           path: ${{ runner.temp }}/folia-android-release-evidence/
           if-no-files-found: error
           retention-days: 7

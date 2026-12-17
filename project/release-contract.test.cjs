@@ -253,3 +253,17 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('only the first-party Dev 1 mobile workflows package the exact PR head', () => {
+  const names = ['android-local-player', 'ios-local-player', 'ios-device-archive'];
+  for (const name of names) {
+    const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', name + '.yml'), 'utf8');
+    const source = workflow.match(/EXPECTED_SOURCE: ([^\n]+)/)?.[1];
+    assert.equal(source, "${{ (github.event_name == 'pull_request' && github.repository == 'Chancecmh1019/Folia' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'release/0.0.1-dev.1') && github.event.pull_request.head.sha || github.sha }}");
+    assert.match(workflow, /ref: \$\{\{ env\.EXPECTED_SOURCE \}\}/);
+    assert.match(workflow, /test "\$\(git rev-parse HEAD\)" = "\$EXPECTED_SOURCE"/);
+    assert.match(workflow, /"\$EXPECTED_SOURCE" > .*SOURCE_COMMIT/);
+    assert.match(workflow, /name: folia-.*-\$\{\{ env\.EXPECTED_SOURCE \}\}/);
+    assert.doesNotMatch(workflow, /pull_request_target|\bsecrets\./);
+  }
+});
