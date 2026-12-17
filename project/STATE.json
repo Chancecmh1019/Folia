@@ -13,7 +13,7 @@
     "fullSuite": "previous baseline: 18430 passed, 13 failed, 8 skipped, 5 errors; seven failures also reproduced on untouched upstream",
     "requirementsRegister": "project/REQUIREMENTS.md",
     "ytmSession": "157 mocked tests passed, plus typecheck; live macOS and actual service session lifetime unverified",
-    "ytmMetadata": "Mocked renderer/bridge validation covers opt-in Japanese, restart, in-flight requests, unchanged recording identity and distinct cover; live verification pending",
+    "ytmMetadata": "412 YTM tests across 20 files passed locally using synthetic service responses. The bridge suite uses the real Folium host store and built-in grants. Removing the single metadata grant reproduced the preference and signed-in Explore failures. Live accounts and published installers remain unverified.",
     "qqDuplicateTiming": "Simulated QQ catalog proves the first matching entry can hide an exact duplicate with authored word timing; wrong editions and transport failures are not substitutes",
     "automaticLyricSourcePolicy": "UI plus mocked selection tests: smart timing, QQ first, QQ only, manual or imported selection, stale results after changing the policy",
     "ytmPrivateUploads": "Pinned SDK and mixed-playlist fixture reproduce lost private item ID and retain the owner-only row across pagination. No live services or private streams used.",

@@ -10,6 +10,9 @@ const { createYtmApiBridge, pickAudioFormat, YTM_OPERATIONS } = require('../../.
 const { publicAccountId, SESSION_KEY } = require('../../../sources/ytm/main/session.cjs');
 const { createYtmWebSessionRepository, WEB_SESSION_KEY } = require('../../../sources/ytm/main/webSignIn.cjs');
 
+const { createSourceApi } = require('../../../electron/modSystem/sourceApi.cjs');
+const { builtinSourceRow } = require('../../../electron/modSystem/builtinSources.cjs');
+
 const VIDEO = 'm9SMT5ipbxk';
 const ALBUM_LIST = 'OLAK5uy_fixturefixturefixturefixturefixture01';
 const errorWords = require('../../../sources/ytm/main/errors.cjs');
@@ -18,9 +21,13 @@ const AGENT = 'Mozilla/5.0 (Test) Chrome/140.0.0.0 Safari/537.36';
 const COOKIE = 'SAPISID=sapisid-private; SID=sid-private';
 const storedUser = { id: publicAccountId(GAIA_ID), nickname: 'Fixture', avatarUrl: 'https://yt3.ggpht.com/a', premium: false };
 
+const sourceStore = (modId: string, values: Map<string, unknown>) => createSourceApi({
+    modId, manifest: {}, sources: [{ sourceId: modId, legacy: builtinSourceRow(modId) }],
+}, { store: values }).members.legacy.store;
+
 const createStore = () => {
     const values = new Map<string, unknown>();
-    return { values, get: (key: string) => values.get(key), set: (key: string, value: unknown) => values.set(key, value), delete: (key: string) => values.delete(key) };
+    return { values, ...sourceStore('ytm', values) };
 };
 const cipher = () => ({ isEncryptionAvailable: () => true,
     encryptString: (text: string) => Buffer.from(Buffer.from(text).map(byte => byte ^ 0xa5)),
@@ -101,6 +108,18 @@ const setup = ({ web = false, safeStorage = cipher(), configure, sessionLimitMs,
 };
 
 describe('YouTube Music desktop bridge', () => {
+    it('isolates the metadata preference and stored accounts between sources', () => {
+        const { store } = setup({ web: true });
+        store.set('ytm-metadata-language', 'ja');
+        const qq = sourceStore('qq', store.values);
+        for (const key of ['ytm-metadata-language', WEB_SESSION_KEY, SESSION_KEY]) {
+            expect(() => qq.get(key)).toThrow(`legacy-key-not-claimed:${key}`);
+            expect(() => qq.set(key, 'changed')).toThrow(`legacy-key-not-claimed:${key}`);
+        }
+        expect(() => store.get('QQ_API_AUTH_SESSION_V1')).toThrow('legacy-key-not-claimed');
+        expect(store.get('ytm-metadata-language')).toBe('ja');
+    });
+
     it('answers only whitelisted operations with object parameters, before loading anything', async () => {
         const { bridge, loadLibraries } = setup();
         // The last five were operations of the device sign-in and of the TV client's explore page.
