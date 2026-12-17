@@ -1,4 +1,4 @@
-name: Diagnose distribution trust of the exact Folia Dev 1 disk image
+name: Compare Folia Dev 1 distribution trust with a clean control
 on:
   push:
     branches: [engineering/dev1-macos-trust]
@@ -57,15 +57,36 @@ jobs:
           spctl --status
           codesign --verify --deep --strict "$mount/Folia Player.app"
           codesign -dvv "$mount/Folia Player.app"
-          set +e
-          xcrun stapler validate "$RUNNER_TEMP/folia-trust.dmg"
-          stapler_status=$?
-          syspolicy_check distribution "$mount/Folia Player.app"
-          policy_status=$?
-          set -e
-          {
-            echo '### Folia macOS distribution diagnostics'
-            printf 'Candidate: `%s`\n\nDMG SHA-256: `%s`\n\n' "$CANDIDATE" "$DISK_SHA"
-            printf 'Stapler validation exit: %s; pre-distribution assessment exit: %s.\n\n' "$stapler_status" "$policy_status"
-            echo 'This is a diagnostic of the exact candidate bytes, not a browser or Finder first-launch acceptance test.'
-          } >> "$GITHUB_STEP_SUMMARY"
+          reference="$RUNNER_TEMP/Folia Trust Control.app"
+          mkdir -p "$reference/Contents/MacOS"
+          printf '#include <stdlib.h>\nint main(void) { return EXIT_SUCCESS; }\n' > "$RUNNER_TEMP/folia-control.c"
+          xcrun clang -Wall -Werror "$RUNNER_TEMP/folia-control.c" -o "$reference/Contents/MacOS/control"
+          cat > "$reference/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+          <key>CFBundleExecutable</key><string>control</string>
+          <key>CFBundleIdentifier</key><string>org.example.foliatrustcontrol</string>
+          <key>CFBundleName</key><string>Folia Trust Control</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>CFBundleVersion</key><string>1</string>
+          </dict></plist>
+          PLIST
+          plutil -lint "$reference/Contents/Info.plist"
+          codesign --force --sign - --options runtime "$reference"
+          codesign --verify --deep --strict "$reference"
+          mkdir -p "$RUNNER_TEMP/trust-assess"
+          folia_copy="$RUNNER_TEMP/trust-assess/Folia Player.app"
+          ditto "$mount/Folia Player.app" "$folia_copy"
+          codesign --verify --deep --strict "$folia_copy"
+          xcrun stapler validate "$RUNNER_TEMP/folia-trust.dmg" || true
+          probe() {
+            local label="$1" app="$2" rc=0
+            echo "===== $label ====="
+            syspolicy_check distribution "$app" || rc=$?
+            printf '%s: exit %s\n' "$label" "$rc" >> "$GITHUB_STEP_SUMMARY"
+          }
+          probe adhoc-control "$reference"
+          probe exact-folia-on-dmg "$mount/Folia Player.app"
+          probe exact-folia-copied-local "$folia_copy"
+          echo "===== XProtect and policy events for this diagnostic ====="
+          /usr/bin/log show --last 3m --info --style compact --predicate '(subsystem == "com.apple.syspolicy" OR process == "XProtectService" OR process == "syspolicyd") AND (eventMessage CONTAINS[c] "xprotect" OR eventMessage CONTAINS[c] "folia")' | tail -n 120 || true
