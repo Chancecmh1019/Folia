@@ -1,10 +1,10 @@
 {
-  "phase": "desktop-fm-handoff",
+  "phase": "continuous-engineering",
   "upstreamRepository": "chthollyphile/folia-major",
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
   "destinationRepository": "Chancecmh1019/Folia",
-  "snapshotDate": "2026-12-14",
+  "snapshotDate": "2026-12-17",
   "validation": {
     "distributionChecks": "11 dependency-free desktop and distribution checks and 48 Electron/identity/build privacy unit tests passed locally; typecheck passed",
     "applicationBuild": "Web build and four loopback Chromium viewport checks passed locally; native packaging remains blocked pending coexistence and uninstall validation",
@@ -24,8 +24,14 @@
     "fmAcceptedScene": "Two deterministic failures before the change. All 190 local queue, restore and FM tests passed afterward, plus type checking. Hosted CI and live mode-capable providers are unverified. Distribution/Web CI 49338913152 passed on 68330354b.",
     "desktopFmHandoff": "Three deterministic failures reproduced: lost station scene and two late Stage overrides. 213 local playback and Electron handoff tests passed, with a simulated resumed station, queue, paused state and position at 37.25 seconds. Type checking passed. Native Electron and live provider operation are not included."
   },
-  "release": null,
-  "next": "Verify the desktop handoff candidate CI. Evaluate an integrated playable web release candidate, retaining separate native qualification and full application/provider gates.",
+  "release": {
+    "tag": "v0.0.1-dev.1",
+    "target": "fdb624de1dda5c83758d67d23dd4de13f2ecb463",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1",
+    "kind": "prerelease",
+    "publishedAt": "2026-12-17T05:23:47Z"
+  },
+  "next": "FOL-07: when PR #114 required checks pass, integrate through main, include its verified scope in dev.2 notes and rebuild the exact combined candidate. While it waits, use the queue and keep the current release gated.",
   "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c",
   "priorRecordedRelease": {
     "tag": "v0.0.1-web.preview.4",
@@ -34,5 +40,102 @@
     "kind": "web-only prerelease",
     "publishedAt": "2026-12-15T16:07:46Z",
     "artifactSha256": "e6973b1b0f1cefdd4e94b0a3811b120d813c64442d58fc2def182c39aa645915"
+  },
+  "activeWork": {
+    "checklistScope": "FOL-01–FOL-22 cross-referenced against REQUIREMENTS.md; maintain this queue rather than mirroring the donor issue index. Later scope decisions take precedence.",
+    "objective": {
+      "id": "FOL-07",
+      "requirements": [
+        "D01–D06"
+      ],
+      "outcome": "QQ instrumental notices are not shown or stored as synchronized lyrics.",
+      "branch": "fix/qq-instrumental-notice",
+      "pullRequest": 114,
+      "acceptance": [
+        "Translate an exact full notice into an instrumental flag without creating a lyric track.",
+        "Do not discard real lyrics, change timings, or conflate empty results with failure."
+      ]
+    },
+    "verifiedCompleted": [
+      "A07 independent update source/isolation; automatic install remains disabled.",
+      "F05 responsive Web guide.",
+      "D06 synthetic QQ empty/error distinction; cross-provider recovery still open.",
+      "#111 YTM permission merged as 7b2a389da20f7a8f5fc8f6f58c3057c69a5cf7e7 (412 local synthetic tests); real account acceptance remains open.",
+      "#109 native mobile retirement; do not revive FOL-16 or mobile parts of FOL-17.",
+      "FOL-18 verified dev.1 tag, publication and downloads; status/README synchronization proposed separately from packaging."
+    ],
+    "integration": [
+      {
+        "pr": 114,
+        "state": "175 focused local tests passed; hosted integration pending",
+        "sha": "6b8e6ecf665c740f4caca98f43363db065cd9248"
+      },
+      {
+        "pr": 112,
+        "state": "draft qualification",
+        "sha": "7c8daf91429cfd4cc4c34b235f139769c87f9c4f"
+      },
+      {
+        "pr": 67,
+        "state": "existing startup notification PR; compare with current policy before integration; no automatic installation"
+      },
+      {
+        "pr": 62,
+        "state": "existing draft guest playback candidate; do not duplicate"
+      }
+    ],
+    "historicalCandidates": [
+      110,
+      69,
+      23,
+      22,
+      14
+    ],
+    "externalBlockers": [
+      "FOL-01 and live parts of FOL-02/FOL-10 need authorized provider sessions; do not collect passwords or cookies.",
+      "FOL-15 macOS: a first open of the exact downloaded DMG with normal protection; runner mount/copy is not equivalent."
+    ],
+    "readyQueue": [
+      "FOL-03/FOL-04: validate authorized Web provider health and diagnose actual failed route",
+      "FOL-06: compare manual and batch metadata matching on a disposable fixture",
+      "FOL-07/FOL-08: remaining lyric fallback independent of the notice case",
+      "FOL-11: preserve existing editor and writeback; address missing acceptance"
+    ],
+    "remainingBacklog": [
+      "FOL-05",
+      "FOL-09",
+      "FOL-12",
+      "FOL-13",
+      "FOL-14",
+      "FOL-17 (desktop/Web only)",
+      "FOL-19",
+      "FOL-20",
+      "FOL-21",
+      "FOL-22"
+    ],
+    "releaseChecklist": {
+      "FOL-01": "Partial: session retention fixtures; macOS authorized session test pending.",
+      "FOL-02": "Partial: desktop source availability and error diagnostics are not completed QR sign-in for each provider.",
+      "FOL-03": "Partial: current public QQ login/channels returns HTTP 200 JSON with configured sealed mode; does not establish dev.2 deployment, authenticated search or playback.",
+      "FOL-04": "Pending: authorized online search and playback and truthful unavailable states across supported sources.",
+      "FOL-05": "Partial: offline transport passes; Spotify queues and system media controls are not verified end-to-end.",
+      "FOL-06": "Pending: reproduce manual-versus-batch disparity with a disposable song fixture before changing matching policy.",
+      "FOL-07": "Partial: QQ error versus empty already covered; reproduced the exact instrumental notice; #114 fixes that case, not all provider error/fallback issues.",
+      "FOL-08": "Partial: source selection and word timing have focused coverage; real alternate editions and fallback require acceptance.",
+      "FOL-09": "Partial: local playback works without sign-in; public catalog/audio rights and guest flows vary by provider; see existing #62.",
+      "FOL-10": "Partial: separate YTM private items and account Mix in mocked integration; authorized live test pending.",
+      "FOL-11": "Partial: MusicBrainz/artwork and MP3 ID3 flows are present; broader formats and batch/write recovery acceptance are not established.",
+      "FOL-12": "Pending: the main UI locale list still lacks Japanese and Korean; version-note translations do not supply full UI coverage.",
+      "FOL-13": "Partial: updated user entry points; not all documentation is equivalently translated.",
+      "FOL-14": "Partial: three-service route responds publicly; exact dev.2 release deployment and authorized functions still pending.",
+      "FOL-15": "Partial: 7c8daf9 hosted four-platform bundle succeeded; downloaded macOS first open, production deployment and any new SHA are not qualified.",
+      "FOL-16": "Out of scope: native mobile retired in #109; do not reopen without a new explicit scope change.",
+      "FOL-17": "Optional desktop/Web preference sync only; native mobile out of scope, no provider credential transfer.",
+      "FOL-18": "Records reconciled against public dev.1 tag/assets; see this PR and RELEASE_STATE.json.",
+      "FOL-19": "Pending: targeted review of obsolete launch paths and stale docs; do not remove references for attribution.",
+      "FOL-20": "Partial: specific layout tests exist; no general performance or device acceptance claim.",
+      "FOL-21": "Backlog: implement agreed Folium extensions individually, preserving compatibility.",
+      "FOL-22": "Backlog: source additions depend on authorized access and working playback, not merely presence in upstream issues."
+    }
   }
 }
