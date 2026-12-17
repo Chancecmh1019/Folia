@@ -74,12 +74,12 @@ describe('a source registered by the helper', () => {
         expect(calls).toEqual([['search', '晴天']]);
     });
 
-    it('names it from its own locale files, zh-TW generated from zh-CN', async () => {
+    it('uses a Traditional Chinese source label from the legacy catalog without selecting Simplified Chinese', async () => {
         registered = await registerBuiltinSources({ root: FIXTURES });
         const summary = omni.getProviderSummaries().find((entry) => entry.providerId === SOURCE);
         expect(summary?.shortNameKey).toBeTruthy();
         const key = summary?.shortNameKey ?? '';
-        expect(i18n.t(key, { lng: 'zh-CN' })).toBe('构建夹具');
+        expect(i18n.t(key, { lng: 'zh-CN' })).toBe('Build fixture');
         expect(i18n.t(key, { lng: 'zh-TW' })).toBe('構建夾具');
         expect(i18n.t(key, { lng: 'en' })).toBe('Build fixture');
     });

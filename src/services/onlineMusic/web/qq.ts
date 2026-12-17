@@ -15,7 +15,7 @@ const getWebApiBase = (): string => resolveBundledWebApiBase(
     typeof window === 'undefined' ? undefined : window.__FOLIA_RUNTIME_CONFIG__?.musicApiBases?.qq,
     (import.meta.env.MODE !== 'test' ? import.meta.env.VITE_QQ_API_BASE : undefined)
         ?? (typeof process !== 'undefined' ? process.env.VITE_QQ_API_BASE : undefined),
-    typeof window === 'undefined' ? undefined : window.location.protocol,
+    typeof window === 'undefined' ? undefined : window.location?.protocol,
 );
 
 /** Registers the source on the web; hands back its host ids. */
