@@ -246,3 +246,20 @@ test('Windows Dev qualification retains all six modules only for the exact Dev 1
   assert.equal(windowsSourceProfile({ GITHUB_REF: 'refs/heads/engineering/windows-upstream-parity' }).name, 'online-smoke');
   assert.equal(windowsSourceProfile({ GITHUB_REF: 'refs/heads/engineering/windows-folia-branding' }).name, 'expanded-smoke');
 });
+
+test('installed playback fixture dismisses a visible version note and setup using the UI before a real library click', async () => {
+  const { openLibraryAfterOnboarding } = require('./windows-fixtures/offline-playback.cjs');
+  const calls = [];
+  const ready = { filter() { return this; }, first() { return this; }, waitFor: async () => {}, press: async (key) => { calls.push(key); } };
+  const notes = { isVisible: async () => calls.length === 0, getByRole() {
+    return { filter() { return this; }, first() { return this; }, click: async () => { calls.push('close'); } };
+  } };
+  const setup = { isVisible: async () => calls.length === 1, getByTestId() { return { or: () => ready }; } };
+  const page = {
+    locator: () => ({ click: async () => { calls.push('library'); } }),
+    getByRole: (_role, opts) => { assert.match('版本更新', opts.name); return notes; },
+    getByTestId: () => setup,
+  };
+  await openLibraryAfterOnboarding(page);
+  assert.deepEqual(calls, ['close', 'Enter', 'library']);
+});
