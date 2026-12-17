@@ -6,17 +6,11 @@ This policy governs the independently maintained [Chancecmh1019/Folia](https://g
 
 ## Coordinated release requirements
 
-Stable releases require verified delivery for **Web, Windows, macOS, Linux, and Android** together, at one immutable source SHA and public version. A GitHub prerelease may include only the platforms whose exact packages passed their respective delivery checks; list omitted platforms explicitly. A debug APK or Web/PWA cannot substitute for native acceptance.
+Stable and Dev releases require **Web, Windows, macOS, Linux, Android, and iOS** at the same immutable source SHA and public version. For stable iOS, verify normal installation of the exact signed build from the Taiwan App Store. For Dev iOS, verify normal installation of the exact signed build through a shared external TestFlight link. An unsigned archive, simulator build, private invitation, debug APK, or PWA does not satisfy public delivery.
 
-| Target | Required qualifying evidence |
-| --- | --- |
-| Web | Production build, hosted or downloadable package, mobile and desktop browser acceptance, and checksums |
-| Windows | Native install, launch, playback, update and uninstall; coexistence and preservation of original Folia data |
-| macOS | Native build, launch, playback, data isolation, update and package verification; signing/notarization where applicable |
-| Linux | Supported package/architecture, native launch and playback, desktop integration and update handling |
-| Android | Native package installation, audio, media controls, lifecycle, compatibility, and eligible signed distribution; hosted devices or emulators may be used for behaviors they faithfully exercise |
+Use `vX.Y.Z-dev.N` (positive sequential N) for the public Dev channel. Keep the installed-version notes cumulative and deduplicated within the series, and state explicitly if there are no new functional changes. Do not ship a subset.
 
-Run `node project/verify-coordinated-release.cjs <manifest.json> <candidate-directory>` before stable publication. The offline check verifies the five-target manifest and actual file hashes; review the linked acceptance and delivery evidence separately.
+Native iOS remains in development and qualification. This policy does not announce an available iOS package.
 
 ## Artifact naming
 

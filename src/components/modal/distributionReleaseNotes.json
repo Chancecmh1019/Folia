@@ -573,6 +573,110 @@
           }
         },
         {
+          "id": "android-local-queue-library",
+          "kind": "feat",
+          "scope": "android",
+          "summary": "Open tracks through the system file picker, browse a multi-file queue, and save one local playlist for reopening after restart",
+          "detail": {
+            "en": "Saving the list does not modify or delete audio files. Android media controls support playback and track selection when a queue is active. ([#89](https://github.com/Chancecmh1019/Folia/pull/89), [#90](https://github.com/Chancecmh1019/Folia/pull/90), [#91](https://github.com/Chancecmh1019/Folia/pull/91), [#96](https://github.com/Chancecmh1019/Folia/pull/96))",
+            "zh-TW": "使用 Android 系統檔案選擇器開啟歌曲、瀏覽多首歌曲的佇列，並儲存一份播放清單供重啟後使用。系統媒體控制可播放、暫停與切換佇列；原始音訊檔案不會被修改。",
+            "zh-CN": "使用 Android 系统文件选择器打开歌曲、浏览多首歌曲的队列，并保存一个播放列表供重启后使用。系统媒体控制支持播放、暂停和切换队列；原始音频文件不会被修改。",
+            "ja": "Android のファイル選択画面から曲を開き、複数曲のキューを参照し、再起動後に開けるプレイリストを1件保存できます。システム操作で再生、一時停止、曲の切り替えができ、元の音声は変更しません。",
+            "ko": "Android 시스템 파일 선택기에서 곡을 열고 여러 곡의 대기열을 확인하며, 다시 시작한 뒤 열 수 있는 재생 목록 하나를 저장할 수 있습니다. 시스템 제어로 재생, 일시 정지, 곡 전환이 가능하며 원본 오디오는 변경되지 않습니다."
+          }
+        },
+        {
+          "id": "android-import-lrc",
+          "kind": "feat",
+          "scope": "android",
+          "summary": "Import a local LRC file for line-synchronized lyrics",
+          "detail": {
+            "en": "**Version updates** identifies the installed version.",
+            "zh-TW": "從本機匯入 LRC 檔案以顯示逐行同步歌詞。「版本更新」會標示實際安裝版本。",
+            "zh-CN": "从本地导入 LRC 文件可显示逐行同步歌词。“版本更新”会标明实际安装版本。",
+            "ja": "ローカルの LRC ファイルを読み込み、行単位の同期歌詞を表示できます。「バージョン更新」には実際にインストールしたバージョンが表示されます。",
+            "ko": "로컬 LRC 파일을 불러와 줄 단위 동기화 가사를 표시할 수 있습니다. ‘버전 업데이트’에는 실제 설치된 버전이 표시됩니다."
+          }
+        },
+        {
+          "id": "ios-local-library",
+          "kind": "feat",
+          "scope": "ios",
+          "summary": "Open local audio through Files, import a local line-synchronized LRC file, browse a playback queue, and save one local playlist",
+          "detail": {
+            "en": "The app integrates system Now Playing controls for background playback and track selection. ([#86](https://github.com/Chancecmh1019/Folia/pull/86), [#92](https://github.com/Chancecmh1019/Folia/pull/92), [#96](https://github.com/Chancecmh1019/Folia/pull/96))",
+            "zh-TW": "透過「檔案」開啟本機音訊、匯入逐行同步的 LRC 歌詞、瀏覽播放佇列並儲存一份本機播放清單。可用系統的「播放中」控制在背景播放及切換曲目。",
+            "zh-CN": "通过“文件”打开本地音频、导入逐行同步的 LRC 歌词、浏览播放队列并保存一个本地播放列表。系统“正在播放”控制支持后台播放和切换曲目。",
+            "ja": "「ファイル」から音声を開き、行単位の LRC 歌詞の読み込み、再生キューの参照、ローカルプレイリスト1件の保存ができます。システムの「再生中」からバックグラウンド再生を操作し、曲を切り替えられます。",
+            "ko": "파일 앱에서 오디오를 열고 줄 단위 LRC 가사를 가져오며, 대기열을 보고 로컬 재생 목록 하나를 저장할 수 있습니다. 시스템 ‘지금 재생 중’으로 백그라운드 재생과 곡 전환을 제어합니다."
+          }
+        },
+        {
+          "id": "mobile-synchronized-lyric-navigation",
+          "kind": "feat",
+          "scope": "mobile",
+          "summary": "Browse a local LRC file’s synchronized cues and select a line to jump without resuming paused playback",
+          "detail": {
+            "en": "([#98](https://github.com/Chancecmh1019/Folia/pull/98))",
+            "zh-TW": "Android 和 iOS 可瀏覽本機 LRC 的同步歌詞。點選一句即可跳至對應的播放時間，原本暫停的歌曲不會開始播放。",
+            "zh-CN": "Android 和 iOS 可浏览本地 LRC 的同步歌词。点选一句即可跳到对应的播放时间，原本暂停的歌曲不会开始播放。",
+            "ja": "Android と iOS ではローカル LRC の同期歌詞を一覧表示できます。行を選ぶと一時停止を維持したまま、その時刻に移動できます。",
+            "ko": "Android와 iOS에서 로컬 LRC 동기화 가사를 볼 수 있습니다. 줄을 선택하면 해당 시각으로 이동하며, 일시 정지한 곡의 재생은 시작되지 않습니다."
+          }
+        },
+        {
+          "id": "mobile-authorized-navidrome",
+          "kind": "feat",
+          "scope": "mobile",
+          "summary": "Connect to an authorized Navidrome library with an HTTPS address and a revocable API key, search its catalog, and play compatible original audio",
+          "detail": {
+            "en": "The app does not save the API key. The player and system Now Playing metadata display available artist and album information. This does not add YouTube Music, QQ Music, or a public guest catalog to the mobile apps. ([#93](https://github.com/Chancecmh1019/Folia/pull/93), [#94](https://github.com/Chancecmh1019/Folia/pull/94), [#97](https://github.com/Chancecmh1019/Folia/pull/97))",
+            "zh-TW": "Android 和 iOS 可使用 HTTPS 位址及可撤銷的 API 金鑰連線至已授權曲庫，搜尋並播放支援的原始音訊。播放器與系統媒體資訊會顯示可用的演出者與專輯。Folia 不儲存金鑰；這項功能不包含 YouTube Music、QQ 音樂或公開訪客曲庫。",
+            "zh-CN": "Android 和 iOS 可通过 HTTPS 地址和可撤销的 API 密钥连接已授权的曲库，搜索并播放受支持的原始音频。播放器与系统媒体信息会显示可用的艺人和专辑。Folia 不保存密钥；此功能不含 YouTube Music、QQ 音乐或公开访客曲库。",
+            "ja": "Android と iOS では HTTPS アドレスと失効可能な API キーで、利用を許可されたライブラリを検索し、対応する元音源を再生できます。プレーヤーとシステムにアーティストとアルバムを表示し、キーは保存しません。YouTube Music、QQ 音楽、公開ゲストカタログは含まれません。",
+            "ko": "Android와 iOS에서 HTTPS 주소와 폐기 가능한 API 키로 허가된 보관함에 연결해 검색하고 지원되는 원본 오디오를 재생할 수 있습니다. 플레이어와 시스템에 아티스트와 앨범을 표시하며, 키는 저장하지 않습니다. YouTube Music, QQ Music, 공개 게스트 카탈로그는 포함되지 않습니다."
+          }
+        },
+        {
+          "id": "mobile-navidrome-playlists",
+          "kind": "feat",
+          "scope": "mobile",
+          "summary": "Browse authorized Navidrome playlists",
+          "detail": {
+            "en": "Browse the playlists available to your authorized Navidrome account, then select a supported track to play. Folia reads playlists without modifying the server. ([#101](https://github.com/Chancecmh1019/Folia/pull/101))",
+            "zh-TW": "瀏覽您有權存取的 Navidrome 播放清單，再選取支援的歌曲開始播放。Folia 只讀取播放清單，不會修改伺服器資料。",
+            "zh-CN": "浏览您有权访问的 Navidrome 播放列表，再选择受支持的歌曲播放。Folia 仅读取播放列表，不会修改服务器数据。",
+            "ja": "利用が許可された Navidrome のプレイリストを参照し、対応する曲を選んで再生できます。Folia はプレイリストを読み取るだけでサーバーの内容は変更しません。",
+            "ko": "접근 권한이 있는 Navidrome 재생 목록을 찾아보고 지원되는 곡을 선택해 재생할 수 있습니다. Folia는 재생 목록을 읽기만 하며 서버 데이터를 변경하지 않습니다."
+          }
+        },
+        {
+          "id": "mobile-embedded-local-tags",
+          "kind": "feat",
+          "scope": "mobile",
+          "summary": "Show embedded local track credits",
+          "detail": {
+            "en": "Supported local audio files show the embedded title, artist, and album in the player and system media controls. Folia does not write to the source file. ([#105](https://github.com/Chancecmh1019/Folia/pull/105))",
+            "zh-TW": "支援的本機音訊檔可在播放器與系統媒體控制顯示內嵌的歌名、演出者和專輯。Folia 不會改寫原始檔案。",
+            "zh-CN": "受支持的本地音频文件可在播放器和系统媒体控件中显示内嵌的歌名、艺人和专辑。Folia 不会改写原始文件。",
+            "ja": "対応するローカル音声ファイルの曲名、アーティスト名、アルバム名をプレーヤーとシステムのメディアコントロールに表示します。元のファイルは変更しません。",
+            "ko": "지원되는 로컬 오디오 파일에 포함된 제목, 아티스트, 앨범을 플레이어와 시스템 미디어 제어에 표시합니다. Folia는 원본 파일을 수정하지 않습니다."
+          }
+        },
+        {
+          "id": "mobile-original-app-icons",
+          "kind": "fix",
+          "scope": "mobile",
+          "summary": "Restore the original Folia app icons",
+          "detail": {
+            "en": "Android and iOS use the original Folia mark for their app icons. ([#104](https://github.com/Chancecmh1019/Folia/pull/104))",
+            "zh-TW": "Android 與 iOS 的應用程式圖示沿用原版 Folia 標誌。",
+            "zh-CN": "Android 和 iOS 的应用图标沿用原版 Folia 标志。",
+            "ja": "Android と iOS のアプリアイコンには、オリジナルの Folia マークを使用しています。",
+            "ko": "Android와 iOS 앱 아이콘에는 원본 Folia 로고를 사용합니다."
+          }
+        },
+        {
           "id": "mixed-lyrics-timing",
           "kind": "fix",
           "scope": "lyrics",
@@ -687,6 +791,19 @@
             "zh-CN": "此发行版仍禁用桌面自动更新。已验证的安装包以独立项目的发布页面为准。",
             "ja": "この配布版ではデスクトップの自動更新を無効にしています。検証済みのパッケージは独立プロジェクトのリリースページをご確認ください。",
             "ko": "이 배포판에서는 데스크톱 자동 업데이트를 사용하지 않습니다. 검증된 패키지는 독립 프로젝트의 릴리스 페이지에서 확인할 수 있습니다."
+          }
+        },
+        {
+          "id": "ytm-sign-in-locale",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Keep the catalog language separate from account verification",
+          "detail": {
+            "en": "Account verification follows the original sign-in locale rules, while search retains the selected catalog language. Live account behavior depends on the supported service.",
+            "zh-TW": "帳號驗證沿用原本的登入語言規則，搜尋則保留選定的歌曲目錄語言。真實帳號登入仍以服務實際結果為準。",
+            "zh-CN": "账号验证沿用原有的登录语言规则，搜索仍使用所选的曲目目录语言。真实账号登录以服务实际结果为准。",
+            "ja": "アカウントの確認には従来のロケール規則を適用します。検索には設定したカタログ言語を引き続き使用します。実際のアカウントでの動作はサービス側の状況に依存します。",
+            "ko": "계정 확인에는 원래 로그인 언어 규칙을 사용하고 검색에는 선택한 카탈로그 언어를 유지합니다. 실제 계정 로그인 결과는 서비스 환경에 따라 달라질 수 있습니다."
           }
         }
       ]

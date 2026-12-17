@@ -23,6 +23,8 @@ if "$tools/apksigner" verify "$apk" >/dev/null 2>&1; then
     echo "Expected an unsigned release input; refusing to re-sign" >&2
     exit 1
 fi
+installed_manifest="$("$tools/aapt" dump xmltree "$apk" AndroidManifest.xml)"
+grep -E 'android:icon[^=]*=@0x[1-9a-fA-F][0-9a-fA-F]+' <<< "$installed_manifest"
 unzip -tq "$aab"
 aab_entries="$(unzip -Z1 "$aab")"
 grep -Fx 'BundleConfig.pb' <<< "$aab_entries"

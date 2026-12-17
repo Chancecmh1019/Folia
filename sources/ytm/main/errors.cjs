@@ -29,6 +29,7 @@ const SIGN_IN_REASONS = Object.freeze({
   NOT_TAKEN: 'not-taken',
   ACCOUNT_MISSING: 'account-missing',
   ACCOUNT_UNVERIFIED: 'account-unverified',
+  ACCOUNT_LOOKUP_FAILED: 'account-lookup-failed',
   BROWSER_READ_FAILED: 'browser-read-failed',
   SESSION_SAVE_FAILED: 'session-save-failed',
 });

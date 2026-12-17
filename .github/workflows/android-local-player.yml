@@ -4,12 +4,14 @@ on:
     branches: [main]
     paths:
       - 'native/android/**'
+      - 'native/fixtures/**'
       - '.github/workflows/android-local-player.yml'
       - 'package.json'
   push:
     branches: [main, engineering/store-traditional-and-identity]
     paths:
       - 'native/android/**'
+      - 'native/fixtures/**'
       - '.github/workflows/android-local-player.yml'
       - 'package.json'
   workflow_dispatch:
@@ -39,6 +41,9 @@ jobs:
           "$JAVA_HOME/bin/javac" --release 17 -d "$output" \
             native/android/app/src/main/java/app/folia/player/LrcTimeline.java native/android/ci/LrcTimelineTest.java
           "$JAVA_HOME/bin/java" -cp "$output" app.folia.player.LrcTimelineTest
+          "$JAVA_HOME/bin/javac" --release 17 -d "$output" \
+            native/android/app/src/main/java/app/folia/player/LocalTrackQueue.java native/android/ci/LocalTrackQueueTest.java
+          "$JAVA_HOME/bin/java" -ea -cp "$output" app.folia.player.LocalTrackQueueTest
       - name: Build debug and unsigned release outputs and lint
         shell: bash
         run: |
@@ -53,7 +58,7 @@ jobs:
             https://services.gradle.org/distributions/gradle-8.13-bin.zip -o "$zip"
           printf '%s  %s\n' 20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78 "$zip" | sha256sum --check
           unzip -q "$zip" -d "$RUNNER_TEMP"
-          if ! "$RUNNER_TEMP/gradle-8.13/bin/gradle" --no-daemon -p native/android :app:assembleDebug :app:lintDebug :app:assembleRelease :app:bundleRelease; then
+          if ! "$RUNNER_TEMP/gradle-8.13/bin/gradle" --no-daemon -p native/android :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug :app:assembleRelease :app:bundleRelease; then
             find native/android/app/build -name lint-results-debug.txt -type f -exec cat {} + || true
             exit 1
           fi
@@ -82,8 +87,31 @@ jobs:
       - name: Check release package and sign only an emulator test copy
         shell: bash
         run: bash native/android/ci/stage-release-test.sh
+      - name: Verify form POST and ranges against a local Navidrome instance
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${RUNNER_ENVIRONMENT}" = github-hosted
+          test "$(uname -m)" = x86_64
+          scratch="$(mktemp -d "$RUNNER_TEMP/folia-navidrome.XXXXXX")"
+          trap 'rm -rf -- "$scratch"' EXIT
+          curl --proto '=https' --proto-redir '=https' --max-time 90 -fLSs \
+            https://github.com/navidrome/navidrome/releases/download/v0.65.0/navidrome_0.65.0_linux_amd64.tar.gz \
+            -o "$scratch/navidrome.tar.gz"
+          printf '%s  %s\n' 27a0509daa301c42a8e2b72acbec5152ac549b53f34f882eb48354c68ee7a3e8 "$scratch/navidrome.tar.gz" | sha256sum --check
+          member="$(tar -tzf "$scratch/navidrome.tar.gz" | grep -Ex '(\./)?navidrome')"
+          tar -xOzf "$scratch/navidrome.tar.gz" "$member" > "$scratch/navidrome"
+          chmod 700 "$scratch/navidrome"
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install --no-install-recommends -y ffmpeg
+          fi
+          command -v ffmpeg
+          python3 native/android/ci/navidrome-compat-probe.py --verified-binary "$scratch/navidrome"
       - name: Install and exercise the release-variant test copy
         shell: bash
+        env:
+          FOLIA_ANDROID_REMOTE_PROBE: '1'
         run: bash native/android/ci/emulator-smoke.sh "$RUNNER_TEMP/folia-android-release-test/folia-ephemeral.apk" app.folia.player
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

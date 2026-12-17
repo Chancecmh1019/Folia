@@ -1,0 +1,58 @@
+name: Desktop ID3 qualification
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'electron/id3*.cjs'
+      - 'electron/main.cjs'
+      - 'electron/preload.cjs'
+      - 'src/components/modal/local-metadata/**'
+      - 'project/desktop-id3-chooser.mjs'
+      - '.github/workflows/desktop-id3-qualification.yml'
+permissions:
+  contents: read
+concurrency:
+  group: desktop-id3-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  linux-native-chooser:
+    if: github.repository == 'Chancecmh1019/Folia' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'engineering/e04-id3-verified-writeback'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Verify candidate revision
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+      - name: Install locked dependencies and the pinned Electron runtime
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node node_modules/electron/install.js
+      - name: Install the isolated Linux display and audio fixture tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth xdotool openbox ffmpeg libgtk-3-0t64 dbus
+      - name: Build Folia desktop from the candidate
+        env:
+          ELECTRON: 'true'
+          FOLIA_COMMIT_NAME_LOOKUP: 'off'
+        run: |
+          node dev/sources/build.mjs
+          ./node_modules/.bin/vite build
+      - name: Verify native file selection, confirmed writing and restart recovery
+        run: |
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x800x24 -nolisten tcp' sh -ec '
+            openbox >/dev/null 2>&1 &
+            sleep 1
+            timeout --signal=TERM --kill-after=10s 210s node project/desktop-id3-chooser.mjs'

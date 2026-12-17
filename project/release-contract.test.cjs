@@ -72,31 +72,52 @@ test('project entrypoints are localized and point to this distribution', () => {
   }
 });
 
-test('all README languages use the verified published release, not the worktree version', () => {
-  const { lastPublished } = JSON.parse(load('project/RELEASE_STATE.json'));
-  assert.match(lastPublished.version, /^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$/);
-  assert.equal(lastPublished.url, `https://github.com/Chancecmh1019/Folia/releases/tag/${lastPublished.version}`);
-  assert.equal(JSON.parse(load('project/STATE.json')).release.tag, lastPublished.version);
+test('README languages point to current public downloads, never retired tags', () => {
+  const { lastPublished, retiredWebPreviews = [] } = JSON.parse(load('project/RELEASE_STATE.json'));
+  const { release } = JSON.parse(load('project/STATE.json'));
+  const index = 'https://github.com/Chancecmh1019/Folia/releases';
+  if (lastPublished === null) {
+    assert.equal(release, null);
+  } else {
+    assert.match(lastPublished.version, /^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$/);
+    assert.equal(lastPublished.url, `${index}/tag/${lastPublished.version}`);
+    assert.ok(!retiredWebPreviews.some(({ version }) => version === lastPublished.version));
+    assert.equal(release.tag, lastPublished.version);
+  }
   for (const file of languageReadmes) {
     const content = load(file);
-    const publishedLinks = content.match(/https:\/\/github\.com\/Chancecmh1019\/Folia\/releases\/tag\/[0-9A-Za-z.-]+/g);
-    assert.deepEqual(publishedLinks, [lastPublished.url, lastPublished.url], file + ': stale release link');
-    assert.equal(content.split(`[${lastPublished.version}](${lastPublished.url})`).length - 1, 2);
-    assert.doesNotMatch(content, /\b(?:iOS|iPhone|IPA|TestFlight)\b/i, file + ': retired native platform');
+    const publishedLinks = content.match(/https:\/\/github\.com\/Chancecmh1019\/Folia\/releases\/tag\/[0-9A-Za-z.-]+/g) ?? [];
+    assert.deepEqual(publishedLinks, lastPublished === null ? [] : [lastPublished.url, lastPublished.url], file + ': stale release link');
+    if (lastPublished === null) {
+      assert.ok(content.split(`(${index})`).length >= 3, file + ': no impartial download link');
+      assert.ok(content.includes('https://foliamusic-one.vercel.app/'), file + ': live Web entry absent');
+    } else {
+      assert.equal(content.split(`[${lastPublished.version}](${lastPublished.url})`).length - 1, 2);
+    }
+    const iosRows = content.split('\n').filter(line => line.startsWith('| iOS |'));
+    assert.equal(iosRows.length, 1, file + ': missing or duplicate iOS development status');
+    assert.doesNotMatch(iosRows[0], /\]\(|https?:/i, file + ': an unqualified iOS installer cannot be linked');
   }
 });
 
-test('retired mobile native sources and workflows are not in the active project', () => {
-  assert.ok(!fs.existsSync(path.join(root, 'native/ios')));
+test('iOS workflows qualify builds without publishing or handling signing credentials', () => {
+  assert.ok(fs.existsSync(path.join(root, 'native/ios/Folia.xcodeproj/project.pbxproj')));
   const workflows = fs.readdirSync(path.join(root, '.github/workflows'));
-  assert.ok(!workflows.some(name => /^ios[-.]/i.test(name)));
+  assert.deepEqual(workflows.filter(name => /^ios[-.]/i.test(name)).sort(),
+    ['ios-device-archive.yml', 'ios-local-player.yml']);
+  for (const name of ['ios-local-player.yml', 'ios-device-archive.yml']) {
+    const source = load('.github/workflows/' + name);
+    assert.match(source, /CODE_SIGNING_ALLOWED=NO/);
+    assert.doesNotMatch(source, /secrets\.|contents:\s*write|gh release|pilot upload|notarytool/i);
+  }
 });
 
-test('public-release policy retains the five coordinated delivery targets', () => {
+test('public-release policy requires six coordinated targets without advertising unavailable iOS builds', () => {
   for (const file of policyFiles) {
     const content = load(file);
-    assert.doesNotMatch(content, /\b(?:iOS|iPhone|IPA|TestFlight)\b/i, file + ': retired native platform must not be published');
-    for (const platform of ['Web', 'Windows', 'macOS', 'Linux', 'Android']) {
+    assert.match(content, /iOS/, file + ': missing iOS development status');
+    assert.doesNotMatch(content, /https?:\/\/[^\s)]+\.ipa\b/i, file + ': unqualified iOS download');
+    for (const platform of ['Web', 'Windows', 'macOS', 'Linux', 'Android', 'iOS']) {
       assert.ok(content.includes(platform), file + ': missing public target ' + platform);
     }
   }
@@ -116,7 +137,7 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
     android: "android-package-installer-ui" };
   const testBytes = Buffer.from('synthetic test artifact only');
   const sha256 = createHash('sha256').update(testBytes).digest('hex');
-  const targets = Object.fromEntries(REQUIRED_TARGETS.map(target => {
+  const targets = Object.fromEntries(REQUIRED_TARGETS.filter(target => target !== 'ios').map(target => {
     const name = 'Folia-' + version + '-' + names[target];
     fs.writeFileSync(path.join(directory, name), testBytes);
     return [target, { source, version, acceptance: 'passed', publicDistribution: 'verified',
@@ -127,16 +148,28 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
         userBuildTools: false, systemProtectionDisabled: false,
       } }] }];
   }));
-  const valid = { source, version, channel: 'prerelease', targets };
+  targets.ios = {
+    source, version, acceptance: 'passed', publicDistribution: 'verified',
+    evidence: 'https://github.com/Chancecmh1019/Folia/actions/runs/3', files: [],
+    appStore: {
+      appId: '123456789', bundleId: 'app.folia.player', storefront: 'tw', status: 'available',
+      url: 'https://apps.apple.com/tw/app/id123456789', buildNumber: '5', marketingVersion: version,
+      signing: 'apple-distribution', submissionSha256: sha256, xcodeMajor: 26, sdkMajor: 26,
+      directInstall: { method: 'ios-app-store-on-device', result: 'passed', buildNumber: '5',
+        evidence: 'https://github.com/Chancecmh1019/Folia/actions/runs/4', environment: 'synthetic test device receipt',
+        userBuildTools: false, systemProtectionDisabled: false },
+    },
+  };
+  const valid = { source, version, channel: 'stable', targets };
   try {
     await verifyCoordinatedRelease(valid, { source, version, directory });
-    assert.deepEqual(REQUIRED_TARGETS, ['web', 'windows', 'macos', 'linux', 'android']);
+    assert.deepEqual(REQUIRED_TARGETS, ['web', 'windows', 'macos', 'linux', 'android', 'ios']);
     assert.throws(() => checkManifest({ ...valid, targets: { ...targets, ios: targets.android } },
-      { source, version }), /Exactly five public targets/);
+      { source, version }), /App Store delivery/);
     for (const target of REQUIRED_TARGETS) {
       const missing = structuredClone(valid);
       delete missing.targets[target];
-      assert.throws(() => checkManifest(missing, { source, version }), /Exactly five public targets/);
+      assert.throws(() => checkManifest(missing, { source, version }), /Exactly six public targets/);
     }
     assert.throws(() => checkManifest({ ...valid, targets: { ...targets, macos: { ...targets.macos, version: '1.2.4' } } }, { source, version }), /macos: version mismatch/);
     assert.throws(() => checkManifest({ ...valid, targets: { ...targets, android: { ...targets.android, source: 'b'.repeat(40) } } }, { source, version }), /android: source mismatch/);
@@ -159,6 +192,58 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
       Object.assign(invalid.targets[target].files[0].directInstall, change);
       assert.throws(() => checkManifest(invalid, { source, version }), expected);
     }
+    for (const [change, message] of [
+      [{ storefront: 'us' }, /Taiwan App Store/],
+      [{ marketingVersion: '1.2.4' }, /exact build/],
+      [{ url: 'https://testflight.apple.com/join/123456' }, /canonical Taiwan/],
+      [{ url: 'https://apps.apple.com/tw/app/id987654321' }, /canonical Taiwan/],
+      [{ signing: 'unsigned' }, /signed submission/],
+      [{ sdkMajor: 18 }, /supported Xcode and iOS SDK/],
+      [{ directInstall: { ...targets.ios.appStore.directInstall, buildNumber: '6' } }, /exact build/],
+    ]) {
+      const invalid = structuredClone(valid);
+      Object.assign(invalid.targets.ios.appStore, change);
+      assert.throws(() => checkManifest(invalid, { source, version }), message);
+    }
+    const devVersion = version + '-dev.1';
+    const dev = structuredClone(valid);
+    dev.version = devVersion;
+    dev.channel = 'prerelease';
+    for (const item of Object.values(dev.targets)) {
+      item.version = devVersion;
+      for (const file of item.files) file.name = file.name.replace(version, devVersion);
+    }
+    delete dev.targets.ios.appStore;
+    dev.targets.ios.testFlight = {
+      appId: '123456789', bundleId: 'app.folia.player', status: 'external-available',
+      url: 'https://testflight.apple.com/join/AbCd1234', source,
+      buildNumber: '27', marketingVersion: version, distributionVersion: devVersion,
+      signing: 'apple-distribution', submissionSha256: sha256, xcodeMajor: 26, sdkMajor: 26,
+      evidence: 'https://github.com/Chancecmh1019/Folia/actions/runs/14',
+      directInstall: { method: 'ios-testflight-install', result: 'passed', buildNumber: '27', source, version: devVersion,
+        evidence: 'https://github.com/Chancecmh1019/Folia/actions/runs/15',
+        environment: 'synthetic contract fixture', userBuildTools: false, systemProtectionDisabled: false },
+    };
+    assert.doesNotThrow(() => checkManifest(dev, { source, version: devVersion }));
+    assert.throws(() => checkManifest({ ...dev, channel: 'stable' }, { source, version: devVersion }), /Channel/);
+    assert.throws(() => checkManifest(dev, { source, version: version + '-beta.1' }), /Expected X.Y.Z/);
+    for (const [patch, problem] of [
+      [{ status: 'internal-only' }, /TestFlight build and source/],
+      [{ distributionVersion: version }, /TestFlight build and source/],
+      [{ source: 'b'.repeat(40) }, /TestFlight build and source/],
+      [{ url: 'https://example.org/join/AbCd1234' }, /canonical shareable TestFlight/],
+      [{ signing: 'unsigned' }, /signed TestFlight/],
+      [{ directInstall: { ...dev.targets.ios.testFlight.directInstall, version } }, /normal TestFlight installation/],
+      [{ directInstall: { ...dev.targets.ios.testFlight.directInstall, source: 'b'.repeat(40) } }, /normal TestFlight installation/],
+      [{ directInstall: { ...dev.targets.ios.testFlight.directInstall, method: 'simulator' } }, /normal TestFlight installation/],
+    ]) {
+      const invalid = structuredClone(dev);
+      Object.assign(invalid.targets.ios.testFlight, patch);
+      assert.throws(() => checkManifest(invalid, { source, version: devVersion }), problem);
+    }
+    const wrongAppleLane = structuredClone(dev);
+    wrongAppleLane.targets.ios.appStore = valid.targets.ios.appStore;
+    assert.throws(() => checkManifest(wrongAppleLane, { source, version: devVersion }), /cannot stand in/);
     const aab = structuredClone(valid);
     aab.targets.android.files[0].name = "Folia-1.2.3-android.aab";
     assert.throws(() => checkManifest(aab, { source, version }), /unexpected format/);

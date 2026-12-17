@@ -67,3 +67,13 @@ else
 fi
 adb shell pm path "$package" | grep -F "/base.apk"
 python3 native/android/ci/playback-smoke.py "$package"
+
+# Optional engineering-only test seam. Final signed qualification never
+# installs an instrumentation APK or temporary trust fixture.
+if [[ ${FOLIA_ANDROID_REMOTE_PROBE:-} == 1 ]]; then
+    test "$mode" = adb-fixture
+    test "$package" = app.folia.player
+    test "${GITHUB_ACTIONS:-}" = true
+    test "${RUNNER_ENVIRONMENT:-}" = github-hosted
+    bash native/android/ci/remote-library-emulator.sh
+fi

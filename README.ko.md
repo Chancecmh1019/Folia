@@ -33,13 +33,14 @@ Folia는 동기화된 가사, 전체 화면 시각 효과 및 음악 재생을 �
 
 | 대상 | 현재 상태 |
 | --- | --- |
-| Web | [Folia One](https://foliamusic-one.vercel.app/)을 열거나 [v0.0.1-web.preview.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.4)에서 프런트엔드 압축 파일을 받을 수 있습니다. |
+| Web | [Folia One](https://foliamusic-one.vercel.app/)을 이용할 수 있습니다. 다운로드 제공 여부는 [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases)에서 확인하세요. |
 | Windows | 데스크톱 소스와 검증 워크플로가 있으나 공개 설치 파일은 별도 검증이 필요합니다 |
 | macOS | 데스크톱 소스가 있으며 이 배포판의 설치 파일은 아직 공개되지 않았습니다 |
 | Linux | 데스크톱 소스가 있으며 이 배포판의 패키지는 아직 공개되지 않았습니다 |
 | Android | 네이티브 버전은 개발 및 검증 단계입니다 |
+| iOS | 로컬 재생 검증부터 네이티브 개발을 재개했으며, 공개 설치 파일은 없습니다 |
 
-앞으로 안정 버전과 시험 버전 모두 **Web, Windows, macOS, Linux, Android**를 동일한 버전과 소스 커밋에서 검증하고 함께 배포합니다. 자세한 내용은 [릴리스 정책](docs/release-policy.ko.md)을 확인하세요.
+앞으로 안정 버전과 시험 버전 모두 **Web, Windows, macOS, Linux, Android, iOS**를 동일한 버전과 소스 커밋에서 검증하고 함께 배포합니다. 자세한 내용은 [릴리스 정책](docs/release-policy.ko.md)을 확인하세요.
 
 ## 주요 기능
 
@@ -53,7 +54,7 @@ Folia는 동기화된 가사, 전체 화면 시각 효과 및 음악 재생을 �
 
 ## 시작하기
 
-**웹 미리 보기:** [Folia One](https://foliamusic-one.vercel.app/)을 열거나 [v0.0.1-web.preview.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-web.preview.4)에서 프런트엔드 압축 파일을 받으세요. 압축 파일에는 음원 제공자 백엔드나 로그인 서비스가 포함되지 않습니다.
+**웹 버전:** [Folia One](https://foliamusic-one.vercel.app/)을 여세요. 이전 미리 보기의 배포는 종료되었습니다. 향후 다운로드는 [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases)에서 확인하세요.
 
 **웹 앱 직접 호스팅:** [Vercel 배포 가이드](docs/deployment/vercel.ko.md)를 참고하세요.
 
