@@ -94,15 +94,16 @@ function isIsolatedLinuxQualification(context, env, platform = process.platform,
 }
 
 const macQualificationRef = 'refs/heads/engineering/macos-dmg-qualification';
+const macFeedbackQualificationRef = 'refs/heads/engineering/macos-feedback-qualification';
 const macQualificationDirectoryName = 'folia-dmg-qualification';
-const macQualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/macos-dmg-qualification.yml@' + macQualificationRef;
+const macQualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/macos-dmg-qualification.yml@';
 
 function isIsolatedMacQualification(context, env, platform = process.platform, arch = process.arch) {
   const config = context?.packager?.config;
   return platform === 'darwin' && arch === 'arm64'
     && env.GITHUB_ACTIONS === 'true' && env.RUNNER_ENVIRONMENT === 'github-hosted'
-    && env.GITHUB_REPOSITORY === 'Chancecmh1019/Folia' && env.GITHUB_REF === macQualificationRef
-    && env.GITHUB_WORKFLOW_REF === macQualificationWorkflow && env.GITHUB_EVENT_NAME === 'push'
+    && env.GITHUB_REPOSITORY === 'Chancecmh1019/Folia' && [macQualificationRef, macFeedbackQualificationRef].includes(env.GITHUB_REF)
+    && env.GITHUB_WORKFLOW_REF === macQualificationWorkflow + env.GITHUB_REF && env.GITHUB_EVENT_NAME === 'push'
     && env.FOLIA_MACOS_QUALIFICATION === '1' && env.CSC_IDENTITY_AUTO_DISCOVERY === 'false'
     && typeof env.RUNNER_TEMP === 'string' && posix.isAbsolute(env.RUNNER_TEMP)
     && context?.electronPlatformName === 'darwin' && context.arch === 3
