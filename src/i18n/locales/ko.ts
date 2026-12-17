@@ -347,6 +347,11 @@ export default {
     "openHearthisPlayer": "hearthis.at 플레이어 열기",
     "hearthisPlayerNote": "재생은 hearthis.at에서 제공됩니다. 게시자가 이 사이트에서의 재생을 허용하지 않은 경우 hearthis.at에서 들어 주세요.",
     "openHearthisPage": "hearthis.at에서 열기",
+    "openCommonsPlayer": "라이선스가 확인된 녹음 열기",
+    "commonsPlayerNote": "녹음의 출처와 재사용 조건은 Wikimedia Commons에서 확인할 수 있습니다.",
+    "commonsLoading": "녹음과 라이선스를 확인하는 중입니다…",
+    "commonsUnavailable": "여기서 재생할 수 없습니다. Wikimedia Commons에서 원본 녹음과 라이선스를 확인해 주세요.",
+    "openCommonsPage": "원본 녹음 및 제작진 정보 보기",
     "placeholder": "곡 검색…",
     "sourceNetease": "NetEase",
     "sourceLocal": "로컬",
@@ -3580,5 +3585,181 @@ export default {
   "libraryBravaisAccount": {
     "notSignedIn": "로그인하지 않음",
     "notConfigured": "설정되지 않음"
+  },
+  "commandPalette": {
+    "commands": {
+      "playback-volume": {
+        "title": "음량",
+        "description": "재생 음량을 조절합니다."
+      },
+      "playback-fm-mode": {
+        "title": "개인 맞춤 FM 모드",
+        "description": "개인 맞춤 FM의 모드 또는 상황을 전환합니다."
+      },
+      "playback-station-mode": {
+        "title": "라디오 모드",
+        "description": "현재 재생 중인 라디오의 모드 또는 상황을 전환합니다."
+      },
+      "playback-recommendation-preferences": {
+        "title": "추천 환경설정",
+        "description": "추천에 반영되는 계정의 환경설정을 조정합니다."
+      },
+      "provider-playback-setup": {
+        "title": "음악 서비스 재생 설정",
+        "description": "현재 음악 서비스의 재생 설정 점검 목록을 엽니다."
+      },
+      "settings-playback": {
+        "title": "재생 설정",
+        "description": "재생 방식 관련 설정을 엽니다."
+      },
+      "playback-replaygain-off": {
+        "title": "ReplayGain 끄기",
+        "description": "ReplayGain 음량 보정 없이 재생합니다."
+      },
+      "playback-replaygain-track": {
+        "title": "ReplayGain: 트랙 모드",
+        "description": "곡마다 ReplayGain 음량 보정을 적용합니다."
+      },
+      "playback-replaygain-album": {
+        "title": "ReplayGain: 앨범 모드",
+        "description": "앨범 단위로 ReplayGain 음량 보정을 적용합니다."
+      },
+      "playback-replaygain-auto": {
+        "title": "ReplayGain: 자동 음량 균형",
+        "description": "각 곡의 음량을 측정하고 큰 곡의 음량을 낮춰 균형을 맞춥니다."
+      },
+      "playback-equalizer": {
+        "title": "오디오 효과",
+        "description": "이퀄라이저와 효과 체인을 엽니다."
+      },
+      "playback-sound-preset-flat": {
+        "title": "사운드: 플랫",
+        "description": "이퀄라이저와 모든 오디오 효과를 해제합니다."
+      },
+      "playback-sound-preset-lofi": {
+        "title": "사운드: 로파이",
+        "description": "주파수 대역을 줄이고 거친 질감과 흔들림, 레코드 잡음을 더합니다."
+      },
+      "playback-sound-preset-radio": {
+        "title": "사운드: 라디오",
+        "description": "좁은 주파수 대역과 모노에 가까운 방송 음색을 적용합니다."
+      },
+      "playback-sound-preset-hall": {
+        "title": "사운드: 홀",
+        "description": "넓은 스테레오 음장과 공연장 같은 잔향을 더합니다."
+      },
+      "playback-sound-preset-vocal": {
+        "title": "사운드: 보컬",
+        "description": "목소리 대역을 강조하고 음량 편차를 줄입니다."
+      },
+      "playback-sound-preset-bass": {
+        "title": "사운드: 저음 강화",
+        "description": "저음을 강화하여 풍성함과 타격감을 더합니다."
+      },
+      "playback-sound-preset-custom1": {
+        "title": "사운드: 사용자 지정 1",
+        "description": "첫 번째로 저장한 사용자 지정 사운드를 적용합니다."
+      },
+      "playback-sound-preset-custom2": {
+        "title": "사운드: 사용자 지정 2",
+        "description": "두 번째로 저장한 사용자 지정 사운드를 적용합니다."
+      },
+      "playback-sound-mod-curve-release": {
+        "title": "사운드: 내 설정으로 돌아가기",
+        "description": "확장 기능이 적용한 이퀄라이저 곡선을 해제합니다."
+      },
+      "settings-playback-entry-view": {
+        "title": "재생 시 열리는 화면",
+        "description": "재생 버튼을 눌렀을 때 열리는 화면의 설정으로 이동합니다."
+      },
+      "playback-entry-view-player": {
+        "title": "재생 시: 시각화 화면 열기",
+        "description": "재생하면 플레이어와 시각화 화면이 열립니다."
+      },
+      "playback-entry-view-lattice": {
+        "title": "재생 시: Lattice 열기",
+        "description": "재생하면 대기열을 모아 볼 수 있는 Lattice가 열립니다."
+      },
+      "playback-entry-view-stay": {
+        "title": "재생 시: 현재 화면 유지",
+        "description": "곡만 재생하며 화면은 전환하지 않습니다."
+      },
+      "playback-play": {
+        "title": "재생",
+        "description": "일시 정지된 재생을 계속합니다."
+      },
+      "playback-pause": {
+        "title": "일시 정지",
+        "description": "현재 재생 중인 곡을 일시 정지합니다."
+      },
+      "playback-toggle": {
+        "title": "재생 / 일시 정지",
+        "description": "재생 중이면 일시 정지하고, 일시 정지 중이면 재생합니다."
+      },
+      "playback-next": {
+        "title": "다음 곡",
+        "description": "다음 곡을 재생합니다."
+      },
+      "playback-prev": {
+        "title": "이전 곡",
+        "description": "이전 곡을 재생합니다."
+      },
+      "playback-loop": {
+        "title": "반복 모드 전환",
+        "description": "반복 재생 모드를 변경합니다."
+      },
+      "playback-like": {
+        "title": "현재 곡에 좋아요 표시",
+        "description": "현재 곡을 좋아요 목록에 추가하거나, 이미 추가했다면 목록에서 제거합니다."
+      },
+      "playback-add-to-playlist": {
+        "title": "재생목록에 추가",
+        "description": "현재 곡을 선택한 재생목록에 추가합니다."
+      },
+      "playback-mute": {
+        "title": "음소거 전환",
+        "description": "재생 음량을 음소거하거나 음소거를 해제합니다."
+      },
+      "playback-volume-up": {
+        "title": "음량 높이기",
+        "description": "음량을 5% 높입니다."
+      },
+      "playback-volume-down": {
+        "title": "음량 낮추기",
+        "description": "음량을 5% 낮춥니다."
+      },
+      "playback-shuffle": {
+        "title": "재생 대기열 섞기",
+        "description": "현재 재생 대기열의 순서를 무작위로 섞습니다."
+      },
+      "playback-clear-queue": {
+        "title": "재생 대기열 비우기",
+        "description": "현재 재생 대기열에서 모든 곡을 제거합니다."
+      },
+      "playback-undo-queue-replace": {
+        "title": "확장 기능의 대기열 교체 되돌리기",
+        "description": "확장 기능이 바꾸기 전의 재생 대기열을 복원합니다."
+      },
+      "playback-auto-match-best-lyric": {
+        "title": "가사 자동 매칭",
+        "description": "현재 곡에 가장 적합한 가사를 자동으로 찾습니다."
+      },
+      "playback-toggle-pure-music": {
+        "title": "연주곡 지정 전환",
+        "description": "현재 로컬 곡을 연주곡으로 지정하여 가사 자동 매칭을 중단합니다. 다시 실행하면 지정을 해제합니다."
+      },
+      "playback-edit-local-song-info": {
+        "title": "현재 곡의 메타데이터 대조",
+        "description": "로컬 곡의 메타데이터 대조 창에서 제목, 아티스트, 앨범 또는 표지를 변경합니다."
+      },
+      "playback-restore-file-metadata": {
+        "title": "파일의 메타데이터로 되돌리기",
+        "description": "자동 대조로 변경된 제목, 아티스트, 앨범, 표지를 파일의 값으로 복원합니다. 직접 편집한 내용은 유지합니다."
+      },
+      "playback-match-lyrics": {
+        "title": "현재 곡의 가사 대조",
+        "description": "가사 대조 창을 열어 소스별 결과를 검색하고 선택한 가사를 저장합니다."
+      }
+    }
   }
 } as const;

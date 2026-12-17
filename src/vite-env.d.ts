@@ -33,6 +33,7 @@ declare global {
       mornyePublicLibrary?: boolean;
       mornyeOnDemand?: boolean;
       hearthisGuest?: boolean;
+      commonsRecordingsGuest?: boolean;
       /** The managed Web QQ gateway allows guest catalog search, not sign-in-free audio. */
       qqGuestCatalogOnly?: boolean;
       musicApiBases?: Partial<Record<'qq' | 'kugou', string>>;

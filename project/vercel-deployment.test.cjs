@@ -322,3 +322,25 @@ test('Vercel runtime config connects QQ to the same-origin gateway only when its
   const { data } = await channels.json();
   assert.deepEqual(new Set(data.channels), new Set(['qq', 'wechat']));
 });
+
+test('Commons recordings require an explicit deployment opt-in, with only a boolean exposed', async t => {
+  const { default: app } = await import('../deploy/vercel/web/server.js');
+  const { runInNewContext } = require('node:vm');
+  const root = await withServer(t, app);
+  const flag = 'FOLIA_COMMONS_RECORDINGS_GUEST';
+  const old = process.env[flag];
+  t.after(() => { if (old === undefined) delete process.env[flag]; else process.env[flag] = old; });
+  for (const value of [undefined, 'false', 'yes', 'not-a-public-value', 'true']) {
+    if (value === undefined) delete process.env[flag];
+    else process.env[flag] = value;
+    const response = await fetch(root + '/runtime-config.js');
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    const script = await response.text();
+    assert.doesNotMatch(script, /not-a-public-value/);
+    const window = { __FOLIA_RUNTIME_CONFIG__: { deployment: 'existing', commonsRecordingsGuest: true } };
+    runInNewContext(script, { window });
+    assert.equal(window.__FOLIA_RUNTIME_CONFIG__.commonsRecordingsGuest, value === 'true');
+    assert.equal(window.__FOLIA_RUNTIME_CONFIG__.deployment, 'existing');
+  }
+});

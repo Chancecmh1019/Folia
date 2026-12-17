@@ -347,6 +347,11 @@ export default {
     "openHearthisPlayer": "hearthis.at プレーヤーを開く",
     "hearthisPlayerNote": "再生は hearthis.at が提供します。投稿者がこのサイトでの再生を許可していない場合は、hearthis.at でお聴きください。",
     "openHearthisPage": "hearthis.at で開く",
+    "openCommonsPlayer": "ライセンス付き録音を開く",
+    "commonsPlayerNote": "録音の出典と再利用条件は Wikimedia Commons で確認できます。",
+    "commonsLoading": "録音とライセンスを確認しています…",
+    "commonsUnavailable": "ここでは再生できません。Wikimedia Commons で元の録音とライセンスをご確認ください。",
+    "openCommonsPage": "元の録音とクレジットを確認",
     "placeholder": "曲を検索…",
     "sourceNetease": "NetEase",
     "sourceLocal": "ローカル",
@@ -3580,5 +3585,181 @@ export default {
   "libraryBravaisAccount": {
     "notSignedIn": "未ログイン",
     "notConfigured": "未設定"
+  },
+  "commandPalette": {
+    "commands": {
+      "playback-volume": {
+        "title": "音量",
+        "description": "再生音量を調整します。"
+      },
+      "playback-fm-mode": {
+        "title": "パーソナル FM のモード",
+        "description": "パーソナル FM のモードやシーンを切り替えます。"
+      },
+      "playback-station-mode": {
+        "title": "ラジオのモード",
+        "description": "放送中のラジオのモードやシーンを切り替えます。"
+      },
+      "playback-recommendation-preferences": {
+        "title": "おすすめの設定",
+        "description": "おすすめに反映されるアカウントの設定を調整します。"
+      },
+      "provider-playback-setup": {
+        "title": "音楽サービスの再生設定",
+        "description": "現在の音楽サービスの再生設定チェックリストを開きます。"
+      },
+      "settings-playback": {
+        "title": "再生設定",
+        "description": "再生方法に関する設定を開きます。"
+      },
+      "playback-replaygain-off": {
+        "title": "ReplayGain をオフにする",
+        "description": "ReplayGain による音量補正を行わずに再生します。"
+      },
+      "playback-replaygain-track": {
+        "title": "ReplayGain：曲ごと",
+        "description": "曲ごとに ReplayGain の音量補正を適用します。"
+      },
+      "playback-replaygain-album": {
+        "title": "ReplayGain：アルバムごと",
+        "description": "アルバム単位で ReplayGain の音量補正を適用します。"
+      },
+      "playback-replaygain-auto": {
+        "title": "ReplayGain：自動音量調整",
+        "description": "曲ごとのラウドネスを測定し、音量が大きい曲を抑えてバランスを整えます。"
+      },
+      "playback-equalizer": {
+        "title": "音響効果",
+        "description": "イコライザーとエフェクトチェーンを開きます。"
+      },
+      "playback-sound-preset-flat": {
+        "title": "サウンド：フラット",
+        "description": "イコライザーとすべての音響効果を解除します。"
+      },
+      "playback-sound-preset-lofi": {
+        "title": "サウンド：ローファイ",
+        "description": "帯域を絞り、ざらつきや揺らぎ、レコードのノイズを加えます。"
+      },
+      "playback-sound-preset-radio": {
+        "title": "サウンド：ラジオ",
+        "description": "狭い帯域とモノラルに近い、ラジオ放送のような音にします。"
+      },
+      "playback-sound-preset-hall": {
+        "title": "サウンド：ホール",
+        "description": "広いステレオ感とホールのような残響を加えます。"
+      },
+      "playback-sound-preset-vocal": {
+        "title": "サウンド：ボーカル",
+        "description": "声の帯域を強調し、音量の変化を抑えます。"
+      },
+      "playback-sound-preset-bass": {
+        "title": "サウンド：低音強調",
+        "description": "低域を強め、音に厚みと迫力を加えます。"
+      },
+      "playback-sound-preset-custom1": {
+        "title": "サウンド：カスタム 1",
+        "description": "保存した 1 番目のカスタムサウンドを適用します。"
+      },
+      "playback-sound-preset-custom2": {
+        "title": "サウンド：カスタム 2",
+        "description": "保存した 2 番目のカスタムサウンドを適用します。"
+      },
+      "playback-sound-mod-curve-release": {
+        "title": "サウンド：自分の設定に戻す",
+        "description": "拡張機能が適用したイコライザーのカーブを解除します。"
+      },
+      "settings-playback-entry-view": {
+        "title": "再生時に開く画面",
+        "description": "再生ボタンを押したときに開く画面の設定に移動します。"
+      },
+      "playback-entry-view-player": {
+        "title": "再生時：ビジュアライザーを開く",
+        "description": "再生するとプレーヤーとビジュアライザーが開きます。"
+      },
+      "playback-entry-view-lattice": {
+        "title": "再生時：Lattice を開く",
+        "description": "再生すると再生キューを一覧できる Lattice が開きます。"
+      },
+      "playback-entry-view-stay": {
+        "title": "再生時：現在の画面を維持",
+        "description": "曲だけを再生し、画面は切り替えません。"
+      },
+      "playback-play": {
+        "title": "再生",
+        "description": "一時停止中の再生を再開します。"
+      },
+      "playback-pause": {
+        "title": "一時停止",
+        "description": "再生中の曲を一時停止します。"
+      },
+      "playback-toggle": {
+        "title": "再生／一時停止",
+        "description": "再生中は一時停止し、停止中は再生を再開します。"
+      },
+      "playback-next": {
+        "title": "次の曲",
+        "description": "次の曲を再生します。"
+      },
+      "playback-prev": {
+        "title": "前の曲",
+        "description": "前の曲を再生します。"
+      },
+      "playback-loop": {
+        "title": "リピートを切り替える",
+        "description": "リピートモードを変更します。"
+      },
+      "playback-like": {
+        "title": "現在の曲のお気に入り登録",
+        "description": "再生中の曲をお気に入りに追加するか、登録済みの場合は削除します。"
+      },
+      "playback-add-to-playlist": {
+        "title": "プレイリストに追加",
+        "description": "再生中の曲を選択したプレイリストに追加します。"
+      },
+      "playback-mute": {
+        "title": "ミュートの切り替え",
+        "description": "再生音を消すか、ミュートを解除します。"
+      },
+      "playback-volume-up": {
+        "title": "音量を上げる",
+        "description": "音量を 5% 上げます。"
+      },
+      "playback-volume-down": {
+        "title": "音量を下げる",
+        "description": "音量を 5% 下げます。"
+      },
+      "playback-shuffle": {
+        "title": "再生キューをシャッフル",
+        "description": "現在の再生キューの順番をランダムに並べ替えます。"
+      },
+      "playback-clear-queue": {
+        "title": "再生キューを空にする",
+        "description": "現在の再生キューからすべての曲を取り除きます。"
+      },
+      "playback-undo-queue-replace": {
+        "title": "拡張機能によるキューの置換を元に戻す",
+        "description": "拡張機能が置き換える前の再生キューを復元します。"
+      },
+      "playback-auto-match-best-lyric": {
+        "title": "最適な歌詞を自動で照合",
+        "description": "再生中の曲に最も適した歌詞を自動で探します。"
+      },
+      "playback-toggle-pure-music": {
+        "title": "インストゥルメンタル指定の切り替え",
+        "description": "現在のローカル曲をインストゥルメンタルに指定し、歌詞の自動照合を停止します。もう一度実行すると指定を解除します。"
+      },
+      "playback-edit-local-song-info": {
+        "title": "現在の曲のメタデータを照合",
+        "description": "ローカル曲の照合画面を開き、曲名、アーティスト、アルバム、ジャケット画像を変更します。"
+      },
+      "playback-restore-file-metadata": {
+        "title": "ファイルのメタデータに戻す",
+        "description": "自動照合で変更された曲名、アーティスト、アルバム、ジャケット画像をファイルの値に戻します。手動の編集は保持します。"
+      },
+      "playback-match-lyrics": {
+        "title": "現在の曲の歌詞を照合",
+        "description": "歌詞の照合画面を開き、各ソースの検索結果から選んだ歌詞を保存します。"
+      }
+    }
   }
 } as const;

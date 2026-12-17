@@ -31,7 +31,7 @@
     "kind": "prerelease",
     "publishedAt": "2026-12-17T05:23:47Z"
   },
-  "next": "FOL-12: Translate settings and command palette entries for local metadata and playback; preserve argument names, shortcut gestures and explanation of file-write safeguards.",
+  "next": "FOL-09/FOL-22: validate the Commons guest candidate on an exact protected Web preview and check keyboard/mobile browser behavior. Continue FOL-12 localization while deployment access waits.",
   "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c",
   "priorRecordedRelease": {
     "tag": "v0.0.1-web.preview.4",
@@ -67,8 +67,8 @@
     "integration": [
       {
         "pr": 117,
-        "state": "Prior localization batch passed Web and distribution checks (50133104910); playlist transfer and library onboarding work is ready for CI.",
-        "sha": "d49482d0da360e07d09ed2934b78941b49d0d246"
+        "state": "Prior localization batch passed Web/Distribution (50137157389). Commons candidate and playback commands are ready for validation.",
+        "sha": "39314912d0b68eebcd9788db1dd1657efd41e905"
       },
       {
         "pr": 114,
@@ -130,7 +130,7 @@
       "FOL-09": "Partial: local playback works without sign-in; public catalog/audio rights and guest flows vary by provider; see existing #62.",
       "FOL-10": "Partial: separate YTM private items and account Mix in mocked integration; authorized live test pending.",
       "FOL-11": "Partial: MusicBrainz/artwork and MP3 ID3 flows are present; broader formats and batch/write recovery acceptance are not established.",
-      "FOL-12": "Partial: four fixed autonyms; Japanese and Korean visible but disabled at 3389/7487 keys each. Do not enable them without full validation.",
+      "FOL-12": "Partial: four fixed autonyms; Japanese and Korean visible but disabled at 3480/7492 keys each. Do not enable them without full validation.",
       "FOL-13": "Partial: updated user entry points; not all documentation is equivalently translated.",
       "FOL-14": "Partial: three-service route responds publicly; exact dev.2 release deployment and authorized functions still pending.",
       "FOL-15": "Partial: 7c8daf9 hosted four-platform bundle succeeded; downloaded macOS first open, production deployment and any new SHA are not qualified.",
@@ -140,14 +140,14 @@
       "FOL-19": "Pending: targeted review of obsolete launch paths and stale docs; do not remove references for attribution.",
       "FOL-20": "Partial: specific layout tests exist; no general performance or device acceptance claim.",
       "FOL-21": "Backlog: implement agreed Folium extensions individually, preserving compatibility.",
-      "FOL-22": "Backlog: source additions depend on authorized access and working playback, not merely presence in upstream issues."
+      "FOL-22": "Partial: one explicitly reviewed Commons recording passed real Folia Web guest playback locally, opt-in and default off. No hosted deployment or broad catalog verification."
     },
     "checkpoint": {
       "issue": "FOL-12",
-      "asOf": "2026-12-18T03:21:00+08:00",
-      "codeCommit": "64734ac78fa0f1df475303e6f08e09bcf41b6b96",
-      "tested": "216 localization tests passed locally. Japanese and Korean: 3389/7487 keys each; all translated interpolation variables remain valid.",
-      "nextAction": "Translate settings and command palette entries for local metadata and playback; preserve argument names, shortcut gestures and explanation of file-write safeguards.",
+      "asOf": "2026-12-18T04:11:00+08:00",
+      "codeCommit": "1d2fd7d70132a0b941f929c5805908dc25813227",
+      "tested": "229 focused tests and typecheck passed on the Commons UI candidate; signed-out local Chromium played the verified recording at 1.065s. Japanese and Korean: 3480/7492 keys each, both disabled.",
+      "nextAction": "FOL-09/FOL-22: validate the Commons guest candidate on an exact protected Web preview and check keyboard/mobile browser behavior. Continue FOL-12 localization while deployment access waits.",
       "pendingPromotion": "hearthis.at guest search and official player passed hosted preview 41575ddd7da43ff67b532e817c2e6437737fde3c; production promotion is pending identity verification. Do not substitute a later localization SHA."
     }
   }

@@ -8,6 +8,7 @@ import { getSizedCoverUrl } from '../../../utils/coverUrl';
 import { traditionalMusicText } from '../../../utils/traditionalMusicDisplay';
 import { getSongTag, isSongUnavailable } from '../../../services/onlineMusic/songAvailability';
 import { canResolveSongCatalogRef } from '../../../services/onlineMusic/catalogRefs';
+import { getCommonsRecording } from '../../../services/onlineMusic/commonsPlayback';
 import { getHearthisPlayer } from '../../../services/onlineMusic/hearthisEmbed';
 import { getProviderSongMetadata } from '../../../services/onlineMusic/songMetadata';
 
@@ -49,7 +50,8 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
 }) => {
     const { t } = useTranslation();
     const isUnavailable = isSongUnavailable(track);
-    const providerPlayer = getHearthisPlayer(track);
+    const commonsPlayer = getCommonsRecording(track);
+    const providerPlayer = getHearthisPlayer(track) || commonsPlayer;
     const tag = getSongTag(track, { unavailable: t('status.songUnavailableTag'), video: t('status.songVideoTag') });
     const metadata = getProviderSongMetadata(track);
     const coverUrl = getSizedCoverUrl(metadata.coverUrl, 120);
@@ -73,7 +75,7 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
                     disabled={isUnavailable}
                     onClick={() => onPlayTrack(track)}
                     className="search-row-cover disabled:cursor-not-allowed"
-                    aria-label={t(providerPlayer ? 'search.openHearthisPlayer' : 'search.playTrack')}
+                    aria-label={t(commonsPlayer ? 'search.openCommonsPlayer' : providerPlayer ? 'search.openHearthisPlayer' : 'search.playTrack')}
                 >
                     {coverUrl ? (
                         <img src={coverUrl} alt="" loading="lazy" />

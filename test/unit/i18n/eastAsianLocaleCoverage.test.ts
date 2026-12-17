@@ -40,3 +40,19 @@ describe.each([['ja', ja], ['ko', ko]] as const)('%s core settings controls', (_
         }
     });
 });
+
+describe.each([['ja', ja], ['ko', ko]] as const)('%s playback command translations', (_language, bundle) => {
+    it('covers every playback command and preserves the title and description shape', () => {
+        const expected = Object.entries(en.commandPalette.commands)
+            .filter(([id]) => /^(playback-|settings-playback|provider-playback-setup)/.test(id));
+        const translated = bundle.commandPalette.commands as Readonly<Record<string, Readonly<Record<string, string>>>>;
+        for (const [id, command] of expected) {
+            expect(translated[id], id).toBeDefined();
+            expect(Object.keys(translated[id]).sort()).toEqual(Object.keys(command).sort());
+            for (const [key, label] of Object.entries(command)) {
+                expect(translated[id][key]?.trim(), id).toBeTruthy();
+                expect(placeholders(translated[id][key]), id).toEqual(placeholders(label));
+            }
+        }
+    });
+});

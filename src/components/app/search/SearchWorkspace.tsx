@@ -21,6 +21,9 @@ import { shouldShowSearchNoResults, useSearchSources, type WebSearchNotice } fro
 import { collectToScratchpad } from '../../../stores/useScratchpadStore';
 import { canOpenPlaylistPickerFor, openAddSongsToPlaylist } from '../../../stores/useAddToPlaylistStore';
 import { getHearthisPlayer, type HearthisPlayer } from '../../../services/onlineMusic/hearthisEmbed';
+import { getCommonsRecording } from '../../../services/onlineMusic/commonsPlayback';
+import type { CommonsRecording } from '../../../services/onlineMusic/web/commonsRecordings';
+import CommonsRecordingDialog from './CommonsRecordingDialog';
 import ThemedDialog from '../../shared/ThemedDialog';
 import './search.css';
 
@@ -116,11 +119,20 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         setSearchQuery: state.setSearchQuery,
         setSearchScrollTop: state.setSearchScrollTop,
     })));
+    const [commonsPlayer, setCommonsPlayer] = useState<CommonsRecording | null>(null);
+    useEffect(() => {
+        if (!isSearchOpen || searchSourceTab !== 'wikimedia-commons') setCommonsPlayer(null);
+    }, [isSearchOpen, searchSourceTab]);
     const [providerPlayer, setProviderPlayer] = useState<(HearthisPlayer & { title: string }) | null>(null);
     useEffect(() => {
         if (!isSearchOpen || searchSourceTab !== 'hearthis') setProviderPlayer(null);
     }, [isSearchOpen, searchSourceTab]);
     const playSearchTrack = useCallback((track: UnifiedSong) => {
+        const recording = getCommonsRecording(track);
+        if (recording) {
+            setCommonsPlayer(recording);
+            return;
+        }
         const provider = getHearthisPlayer(track);
         if (!provider) {
             onPlayTrack(track);
@@ -163,7 +175,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     }, [activeProviderId, isSearchOpen, onSubmitSearch, sources, submittedQuery]);
 
     useEffect(() => {
-        if (!isSearchOpen || hasCollection || providerPlayer) return;
+        if (!isSearchOpen || hasCollection || providerPlayer || commonsPlayer) return;
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
@@ -172,10 +184,14 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [hasCollection, isSearchOpen, onClose, providerPlayer]);
+    }, [commonsPlayer, hasCollection, isSearchOpen, onClose, providerPlayer]);
 
     return (
         <>
+        {commonsPlayer && isSearchOpen && searchSourceTab === 'wikimedia-commons' && (
+            <CommonsRecordingDialog key={commonsPlayer.id} recording={commonsPlayer} isDaylight={isDaylight}
+                onClose={() => setCommonsPlayer(null)} onPlay={onPauseBeforeProviderPlayer} />
+        )}
         {providerPlayer && isSearchOpen && searchSourceTab === 'hearthis' && (
             <ThemedDialog isOpen isDaylight={isDaylight} size="m" onClose={() => setProviderPlayer(null)}
                 title={providerPlayer.title} description={t('search.hearthisPlayerNote')}>
