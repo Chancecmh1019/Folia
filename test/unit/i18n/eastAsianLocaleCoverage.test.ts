@@ -132,3 +132,30 @@ describe.each([['ja', ja], ['ko', ko]] as const)('%s visualizer picker and rende
         }
     });
 });
+
+describe.each([['ja', ja], ['ko', ko]] as const)('%s player controls and tile-wall appearance', (_language, bundle) => {
+    it('covers pointer visibility, tile-wall appearance and grid cards', () => {
+        const options = bundle.options as Readonly<Record<string, unknown>>;
+        for (const [key, value] of Object.entries(en.options)) {
+            if (!/^(nativeBlurConfirmAction|autoHidePlayerChrome|autoHideCursorWithPlayerChrome|hideCursorWhenIdle|lattice|gridView)/.test(key) || typeof value !== 'string') continue;
+            const translated = options[key];
+            expect(typeof translated === 'string' && translated.trim(), key).toBeTruthy();
+            expect(placeholders(translated as string), key).toEqual(placeholders(value));
+        }
+    });
+});
+
+describe.each([['ja', ja], ['ko', ko]] as const)('%s connected playback settings', (_language, bundle) => {
+    it('covers Stage, Now Playing, PlayerCap, Discord and OBS without changing connection instructions', () => {
+        const options = bundle.options as Readonly<Record<string, unknown>>;
+        for (const [key, value] of Object.entries(en.options)) {
+            if (!/^(stage|enableStage|enableNowPlaying|nowPlaying|playerCap|regenerateStage|clearStage|discord|obs|regenerateObs)/.test(key) || typeof value !== 'string') continue;
+            const translated = options[key];
+            expect(typeof translated === 'string' && translated.trim(), key).toBeTruthy();
+            expect(placeholders(translated as string), key).toEqual(placeholders(value));
+            for (const address of value.match(/(?:ws:\/\/)?localhost:\d+(?:\/api\/ws\/lyric)?/g) ?? []) {
+                expect(translated, key).toContain(address);
+            }
+        }
+    });
+});
