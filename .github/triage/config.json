@@ -64,7 +64,7 @@
   "outOfScope": [
     { "id": "mobile-tv-native", "description": "其他裝置上的瀏覽器相容性或未支援的安裝需求" }
   ],
-  "supportedPlatforms": ["网易云音乐", "QQ 音乐", "酷狗音乐", "波点音乐", "飞牛音乐", "洛雪音源", "Spotify", "YouTube Music", "Apple Music", "Navidrome"],
+  "supportedPlatforms": ["网易云音乐", "QQ 音乐", "酷狗音乐", "波點音樂", "飛牛音樂", "洛雪音源", "Spotify", "YouTube Music", "Apple Music", "Navidrome"],
   "providerRequest": {
     "platformNames": [
       "喜马拉雅", "酷我", "kuwo",

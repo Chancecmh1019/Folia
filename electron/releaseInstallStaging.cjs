@@ -5,7 +5,8 @@ const { mkdtemp, rename, rm } = require('node:fs/promises');
 const { join } = require('node:path');
 const { Readable, Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
-const { verifyInstallManifest, verifyInstallerBytes } = require('./releaseInstallTrust.cjs');
+const { compareVersions } = require('./updateChannels.cjs');
+const { verifyInstallManifest, verifyInstallerBytes, windowsUpdateMetadataUrls, MAX_MANIFEST_BYTES } = require('./releaseInstallTrust.cjs');
 
 async function fetchReleaseAsset(url, fetchAsset, signal) {
   for (let redirects = 0; redirects <= 3; redirects++) {
@@ -52,4 +53,36 @@ async function stageVerifiedWindowsUpdate({ trust, stagingRoot, fetchAsset = glo
   }
 }
 
-module.exports = { stageVerifiedWindowsUpdate };
+async function readReleaseAsset(url, maxBytes, fetchAsset, signal) {
+  const response = await fetchReleaseAsset(url, fetchAsset, signal);
+  let total = 0;
+  const chunks = [];
+  for await (const chunk of Readable.fromWeb(response.body, { signal })) {
+    total += chunk.length;
+    if (total > maxBytes) throw new Error('Update metadata exceeds the maximum size.');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks, total);
+}
+
+async function stagePublishedWindowsUpdate({
+  candidate, currentVersion, mode, platform, arch, publicKey, stagingRoot, fetchAsset = globalThis.fetch, signal,
+}) {
+  const version = candidate?.version;
+  const urls = windowsUpdateMetadataUrls(version);
+  if (platform !== 'win32' || arch !== 'x64' || !publicKey ||
+      !currentVersion || compareVersions(version, currentVersion) <= 0 ||
+      (version.includes('-dev.') && mode !== 'prerelease')) {
+    throw new Error('An in-app installation is not available for this release choice.');
+  }
+  // Metadata responses are bounded separately from the installer. Fetch sequentially
+  // so a failed manifest lookup never continues in parallel to another asset.
+  const metadataSignal = AbortSignal.any([AbortSignal.timeout(15000), ...(signal ? [signal] : [])]);
+  metadataSignal.throwIfAborted();
+  const manifest = await readReleaseAsset(urls.manifest, MAX_MANIFEST_BYTES, fetchAsset, metadataSignal);
+  const signature = await readReleaseAsset(urls.signature, 64, fetchAsset, metadataSignal);
+  return stageVerifiedWindowsUpdate({ trust: { manifest, signature, publicKey, candidate: { version }, mode, platform, arch },
+    stagingRoot, fetchAsset, signal });
+}
+
+module.exports = { stageVerifiedWindowsUpdate, stagePublishedWindowsUpdate };

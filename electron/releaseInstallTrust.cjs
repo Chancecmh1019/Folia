@@ -13,6 +13,12 @@ const TARGETS = Object.freeze({
 });
 const VERSION = /^(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})(?:-dev\.(?:0|[1-9]\d{0,5}))?$/;
 
+function windowsUpdateMetadataUrls(version) {
+  if (typeof version !== 'string' || !VERSION.test(version)) throw new Error('Invalid update release version.');
+  const base = `https://github.com/${REPOSITORY}/releases/download/v${version}/folia-update-windows-x64`;
+  return { manifest: `${base}.json`, signature: `${base}.sig` };
+}
+
 function verifyInstallManifest({ manifest, signature, publicKey, candidate, mode, platform, arch }) {
   if (!Buffer.isBuffer(manifest) || manifest.length < 1 || manifest.length > MAX_MANIFEST_BYTES ||
       !Buffer.isBuffer(signature) || signature.length !== 64 || !publicKey) {
@@ -59,4 +65,4 @@ async function verifyInstallerBytes(stream, { bytes, sha256 }) {
   }
 }
 
-module.exports = { verifyInstallManifest, verifyInstallerBytes };
+module.exports = { verifyInstallManifest, verifyInstallerBytes, windowsUpdateMetadataUrls, MAX_MANIFEST_BYTES };

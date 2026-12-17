@@ -100,3 +100,29 @@ test('updater stages only verified bytes and removes truncated or redirected dow
     trust: { ...trust, signature: Buffer.alloc(64) }, stagingRoot, fetchAsset: async () => assert.fail('unsigned download'),
   }), /signature/);
 });
+
+test('follows the exact release tag from signed metadata lookup through installer staging', async t => {
+  const { mkdtemp, readdir, rm } = require('node:fs/promises');
+  const { tmpdir } = require('node:os');
+  const { join } = require('node:path');
+  const { stagePublishedWindowsUpdate } = require('../electron/releaseInstallStaging.cjs');
+  const stagingRoot = await mkdtemp(join(tmpdir(), 'folia-update-feed-test-'));
+  t.after(() => rm(stagingRoot, { recursive: true, force: true }));
+  const { manifest, signature } = input();
+  const root = 'https://github.com/Chancecmh1019/Folia/releases/download/v0.0.2/';
+  const calls = [];
+  const options = { candidate: { version: '0.0.2', url: 'https://example.invalid/' },
+    currentVersion: '0.0.1-dev.2', mode: 'release', platform: 'win32', arch: 'x64', publicKey: pin, stagingRoot };
+  const result = await stagePublishedWindowsUpdate({ ...options, fetchAsset: async url => {
+    calls.push(url);
+    return new Response([manifest, signature, installer][calls.length - 1]);
+  } });
+  assert.deepEqual(calls, ['folia-update-windows-x64.json', 'folia-update-windows-x64.sig', base.filename].map(name => root + name));
+  await result.dispose();
+
+  for (const overrides of [{ currentVersion: '0.0.2' }, { arch: 'arm64' }, { publicKey: null }, { candidate: { version: '0.0.3-dev.1' } }]) {
+    await assert.rejects(stagePublishedWindowsUpdate({ ...options, ...overrides, fetchAsset: () => assert.fail('must not fetch') }), /not available/);
+  }
+  await assert.rejects(stagePublishedWindowsUpdate({ ...options, fetchAsset: async () => new Response(Buffer.alloc(4097)) }), /maximum size/);
+  assert.deepEqual(await readdir(stagingRoot), []);
+});
