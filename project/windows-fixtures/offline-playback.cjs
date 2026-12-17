@@ -157,10 +157,51 @@ async function exerciseOfflinePlayback(page, version, {
   const trackTitle = page.locator('[data-folia-card-title]').filter({ hasText: trackName });
   const trackCard = page.locator('[data-grid-canvas] [data-folia-morph-frame]')
     .filter({ has: trackTitle, visible: true });
-  await trackCard.locator('button[data-grid-card-play="play"]').click({ timeout: 20_000 });
-  await waitForMedia(() => [...document.querySelectorAll('audio[data-playback-deck]')]
-    .some(audio => !audio.paused && audio.currentTime > 0.25 && Number.isFinite(audio.duration)),
-  20_000);
+  // Record only fixture interaction and numeric media state. Never print paths or URL contents.
+  // A successful automation click alone does not establish that a deck received or decoded a source.
+  const probe = await page.evaluateHandle(() => {
+    const events = [];
+    const kinds = ['loadstart', 'loadedmetadata', 'canplay', 'play', 'playing', 'waiting', 'stalled', 'pause', 'error'];
+    const snapshot = audio => ({
+      deck: audio.getAttribute('data-playback-deck'),
+      sourceType: /^(blob|file|https?|folia-mod|folia-local):/.exec(audio.currentSrc || audio.getAttribute('src') || '')?.[1] ?? null,
+      paused: audio.paused, time: audio.currentTime, duration: Number.isFinite(audio.duration) ? audio.duration : null,
+      ready: audio.readyState, network: audio.networkState, error: audio.error?.code ?? null,
+    });
+    const click = event => {
+      if (event.target instanceof Element && event.target.closest('button[data-grid-card-play]')) {
+        if (events.length < 30) events.push({ type: 'card-click', trusted: event.isTrusted });
+      }
+    };
+    const media = event => {
+      const audio = event.target;
+      if (events.length < 30 && audio instanceof HTMLAudioElement && audio.hasAttribute('data-playback-deck')) {
+        events.push({ type: event.type, ...snapshot(audio) });
+      }
+    };
+    document.addEventListener('click', click, true);
+    for (const type of kinds) document.addEventListener(type, media, true);
+    return {
+      report: () => ({ events, decks: Array.from(document.querySelectorAll('audio[data-playback-deck]'), snapshot) }),
+      stop: () => {
+        document.removeEventListener('click', click, true);
+        for (const type of kinds) document.removeEventListener(type, media, true);
+      },
+    };
+  });
+  try {
+    await trackCard.locator('button[data-grid-card-play="play"]').click({ timeout: 20_000 });
+    await waitForMedia(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+      .some(audio => !audio.paused && audio.currentTime > 0.25 && Number.isFinite(audio.duration)),
+    20_000);
+  } catch (error) {
+    const evidence = await probe.evaluate(state => state.report()).catch(() => null);
+    console.error('Initial local playback diagnostics:', JSON.stringify(evidence));
+    throw error;
+  } finally {
+    await probe.evaluate(state => state.stop()).catch(() => {});
+    await probe.dispose().catch(() => {});
+  }
 
   const seek = page.locator('[data-folium-part="progress.track"] input[type=range]').filter({ visible: true }).first();
   await seek.waitFor({ timeout: 15_000 });
