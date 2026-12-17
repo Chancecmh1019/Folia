@@ -2511,7 +2511,19 @@ export default {
     "bravaisSeamStyleCheck": "ギンガムチェック",
     "bravaisSeamSwatchGlyph": "Aa",
     "bravaisBackdropLyrics": "ウォールの背後に歌詞を表示",
-    "bravaisBackdropLyricsDesc": "透過タイルや情報帯越しに見えるビジュアライザーに歌詞を表示します。オフにするとホーム画面では表示しませんが、プレーヤー画面には常に表示します。"
+    "bravaisBackdropLyricsDesc": "透過タイルや情報帯越しに見えるビジュアライザーに歌詞を表示します。オフにするとホーム画面では表示しませんが、プレーヤー画面には常に表示します。",
+    "bravaisBackdropBlur": "ウォールの背後をぼかす",
+    "bravaisBackdropBlurDesc": "ウォールや情報帯から透けて見えるビジュアライザー全体にぼかしをかけます。高リフレッシュレートで動作する低速な端末では、フレームレートが下がる場合があります。透過部分があるときにのみ適用されます。",
+    "bravaisSeamDirection": "情報帯の向き",
+    "bravaisSeamDirectionDesc": "縦向きではブロックの列の間に表示され、ウォールが左右に分かれます。横向きでは行の間に画面を横切るように表示され、ウォールが上下に分かれます。リストやフォーム、アーティストとアルバムのポスターは常に縦向きです。",
+    "bravaisSeamDirectionAuto": "自動",
+    "bravaisSeamDirectionAutoDesc": "縦長の画面やウィンドウでは横向き、横長では縦向きに表示します。画面を回転すると切り替わります。",
+    "bravaisSeamDirectionAutoReverse": "自動（逆向き）",
+    "bravaisSeamDirectionAutoReverseDesc": "縦長の画面では縦向き、横長の画面やウィンドウでは横向きに表示します。画面を回転すると切り替わります。",
+    "bravaisSeamDirectionVertical": "縦向き",
+    "bravaisSeamDirectionVerticalDesc": "ブロックの列の間に表示し、ウォールを左右に分けます。",
+    "bravaisSeamDirectionHorizontal": "横向き",
+    "bravaisSeamDirectionHorizontalDesc": "ブロックの行の間に表示し、ウォールを上下に分けます。"
   },
   "remote": {
     "backgroundDefault": "既定の背景",

@@ -70,6 +70,9 @@ const BUILTIN_SOURCE_TABLE = Object.freeze({
         userDataDirs: ['qq-auth-state'],
         native: [],
     }),
+    audius: Object.freeze({
+        sources: ['audius'], storeKeys: [], partitions: [], userDataDirs: [], native: [],
+    }),
     bodian: Object.freeze({
         sources: ['bodian'],
         storeKeys: ['BODIAN_SESSION_V2', 'BODIAN_DEVICE_ID'],

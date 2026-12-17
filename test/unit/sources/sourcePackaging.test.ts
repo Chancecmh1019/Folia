@@ -72,7 +72,7 @@ describe('the built-in sources in app.asar', () => {
 // FOLIA_BUNDLED_SOURCES (plan §6.2, §8, §11 the compliance plan): what an installer and the web build carry.
 describe('FOLIA_BUNDLED_SOURCES', () => {
     // The built-in platforms and LX Music Source (2026-11-21); Qishui was removed and NetEase went external (2026-12).
-    const all = ['kugou', 'qq', 'bodian', 'ytm', 'spotify', 'appleMusic', 'fnmusic', 'lxmusic'];
+    const all = ['kugou', 'qq', 'bodian', 'ytm', 'spotify', 'appleMusic', 'fnmusic', 'audius', 'lxmusic'];
 
     it('carries every source without it: every dist-mods folder, the declaration, the Apple Music companion', () => {
         const config = bundledSourcesConfig({ root: ROOT, bundled: undefined });
@@ -117,7 +117,7 @@ describe('FOLIA_BUNDLED_SOURCES', () => {
     });
 
     it('takes into the web build only the chosen platforms that have a web file', () => {
-        expect(webSourceIds({ bundled: undefined })).toEqual(['kugou', 'qq']);
+        expect(webSourceIds({ bundled: undefined })).toEqual(['kugou', 'qq', 'audius']);
         expect(webSourceIds({ bundled: 'qq,bodian' })).toEqual(['qq']);
         expect(webSourceIds({ bundled: '' })).toEqual([]);
         const code = webSourcesModuleCode(['netease', 'qq'], '/web');

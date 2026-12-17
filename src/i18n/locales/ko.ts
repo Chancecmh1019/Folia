@@ -2511,7 +2511,19 @@ export default {
     "bravaisSeamStyleCheck": "깅엄 체크",
     "bravaisSeamSwatchGlyph": "Aa",
     "bravaisBackdropLyrics": "월 뒤에 가사 표시",
-    "bravaisBackdropLyricsDesc": "투명 타일이나 정보 패널 너머로 보이는 시각화에 가사를 표시합니다. 끄면 홈에서 표시하지 않으며 플레이어 화면에는 항상 표시합니다."
+    "bravaisBackdropLyricsDesc": "투명 타일이나 정보 패널 너머로 보이는 시각화에 가사를 표시합니다. 끄면 홈에서 표시하지 않으며 플레이어 화면에는 항상 표시합니다.",
+    "bravaisBackdropBlur": "월 뒤쪽 흐리게 표시",
+    "bravaisBackdropBlurDesc": "월과 정보 패널 뒤로 보이는 시각화 전체에 흐림 효과를 적용합니다. 성능이 낮은 기기에서 높은 주사율을 사용하면 프레임이 줄어들 수 있습니다. 투명한 영역이 있을 때만 적용됩니다.",
+    "bravaisSeamDirection": "정보 패널 방향",
+    "bravaisSeamDirectionDesc": "세로 방향에서는 블록 열 사이에 열려 월을 좌우로 나눕니다. 가로 방향에서는 블록 행 사이를 가로질러 월을 위아래로 나눕니다. 목록 패널, 양식, 아티스트 및 앨범 포스터는 항상 세로로 표시됩니다.",
+    "bravaisSeamDirectionAuto": "자동",
+    "bravaisSeamDirectionAutoDesc": "세로로 긴 화면이나 창에서는 가로로, 가로로 긴 화면에서는 세로로 표시합니다. 화면을 회전하면 방향이 바뀝니다.",
+    "bravaisSeamDirectionAutoReverse": "자동(반대 방향)",
+    "bravaisSeamDirectionAutoReverseDesc": "세로로 긴 화면에서는 세로로, 가로로 긴 화면이나 창에서는 가로로 표시합니다. 화면을 회전하면 방향이 바뀝니다.",
+    "bravaisSeamDirectionVertical": "세로",
+    "bravaisSeamDirectionVerticalDesc": "블록 열 사이에 표시해 월을 좌우로 나눕니다.",
+    "bravaisSeamDirectionHorizontal": "가로",
+    "bravaisSeamDirectionHorizontalDesc": "블록 행 사이에 표시해 월을 위아래로 나눕니다."
   },
   "remote": {
     "backgroundDefault": "기본 배경",
