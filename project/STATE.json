@@ -31,7 +31,7 @@
     "kind": "prerelease",
     "publishedAt": "2026-12-17T05:23:47Z"
   },
-  "next": "FOL-12: localize playback display, theme and remaining settings without exposing connection secrets. Protected Commons preview remains independent of existing Production authorization.",
+  "next": "FOL-04: connect the official Apple Music Web client to opt-in Folium source selection and MusicKit playback; qualify PENTAGON Coward. Continue FOL-12 in separate translation batches.",
   "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c",
   "priorRecordedRelease": {
     "tag": "v0.0.1-web.preview.4",
@@ -67,8 +67,8 @@
     "integration": [
       {
         "pr": 117,
-        "state": "Command palette batch passed Web/Distribution (50158878569); renderer picker and tuning controls are ready for draft checks.",
-        "sha": "2bd2109ac01dc93d6376f318c8ea750dedbb47dd"
+        "state": "Nebbia batch passed Web/Distribution (50183950946). Latest local Apple Music token route and Tune/video-layer translation batch awaiting integration.",
+        "sha": "053bf82f44f5b835f79c786a31c5387af8eff2ea"
       },
       {
         "pr": 114,
@@ -122,7 +122,7 @@
       "FOL-01": "Partial: session retention fixtures; macOS authorized session test pending.",
       "FOL-02": "Partial: desktop source availability and error diagnostics are not completed QR sign-in for each provider.",
       "FOL-03": "Partial: current public QQ login/channels returns HTTP 200 JSON with configured sealed mode; does not establish dev.2 deployment, authenticated search or playback.",
-      "FOL-04": "Pending: authorized online search and playback and truthful unavailable states across supported sources.",
+      "FOL-04": "Partial: Web developer-token route, official catalog adapter and explicit MusicKit authorization have local fixture tests. UI registration, real credentials, storefront and full playback not yet verified. See deploy/appleMusic/README.md.",
       "FOL-05": "Partial: offline transport passes; Spotify queues and system media controls are not verified end-to-end.",
       "FOL-06": "Pending: reproduce manual-versus-batch disparity with a disposable song fixture before changing matching policy.",
       "FOL-07": "Partial: QQ error versus empty already covered; reproduced the exact instrumental notice; #114 fixes that case, not all provider error/fallback issues.",
@@ -130,7 +130,7 @@
       "FOL-09": "Partial: local playback works without sign-in; public catalog/audio rights and guest flows vary by provider; see existing #62.",
       "FOL-10": "Partial: separate YTM private items and account Mix in mocked integration; authorized live test pending.",
       "FOL-11": "Partial: MusicBrainz/artwork and MP3 ID3 flows are present; broader formats and batch/write recovery acceptance are not established.",
-      "FOL-12": "Partial: four fixed autonyms; Japanese and Korean visible but disabled at 4488/7492 keys each. Do not enable them without full validation.",
+      "FOL-12": "Partial: four fixed autonyms; Japanese and Korean are visible but disabled at 4560/7492 keys each.",
       "FOL-13": "Partial: updated user entry points; not all documentation is equivalently translated.",
       "FOL-14": "Partial: three-service route responds publicly; exact dev.2 release deployment and authorized functions still pending.",
       "FOL-15": "Partial: 7c8daf9 hosted four-platform bundle succeeded; downloaded macOS first open, production deployment and any new SHA are not qualified.",
@@ -143,12 +143,12 @@
       "FOL-22": "Partial: two individually reviewed Commons recordings passed real Folia Web guest playback locally, opt-in and default off. No hosted deployment or broad catalog verification."
     },
     "checkpoint": {
-      "issue": "FOL-12",
-      "asOf": "2026-12-18T07:31:00+08:00",
-      "codeCommit": "d6f16941e3623b7181ce64015ecf894dc64d1171",
-      "tested": "546 locale tests passed locally. Japanese and Korean: 4488/7492 keys each, both disabled. Two reviewed Commons recordings passed guest playback locally.",
-      "nextAction": "FOL-12: localize playback display, theme and remaining settings without exposing connection secrets. Protected Commons preview remains independent of existing Production authorization.",
-      "pendingPromotion": "hearthis.at guest search and official player passed hosted preview 41575ddd7da43ff67b532e817c2e6437737fde3c; production promotion is pending identity verification. Do not substitute a later localization SHA."
+      "issue": "FOL-04 / FOL-12",
+      "asOf": "2026-12-18T07:53:00+08:00",
+      "codeCommit": "133912ed0da171ae81ed3fbb0fee103a12a5ce5a",
+      "tested": "22 gateway/route tests, 3 MusicKit and catalog fixture tests, 550 locale tests, and full type checking passed locally. No live provider credentials or playback.",
+      "nextAction": "FOL-04: connect the official Apple Music Web client to opt-in Folium source selection and MusicKit playback; qualify PENTAGON Coward. Continue FOL-12 in separate translation batches.",
+      "pendingPromotion": "Earlier independently authorized hearthis.at deployment 7xdwBanyn8wYrqF63PtrNbwVusHd reached Vercel Ready after identity verification; its public search source and build identity were not confirmed. Do not repeat promotion automatically."
     }
   }
 }

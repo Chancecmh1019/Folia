@@ -190,3 +190,36 @@ describe.each([['ja', ja], ['ko', ko]] as const)('%s individual Smart Beat effec
         }
     });
 });
+
+describe.each([['ja', ja], ['ko', ko]] as const)('%s Tune appearance and theme preferences', (_language, bundle) => {
+    it('keeps font attribution, service names and distinct theme choices localized', () => {
+        const options = bundle.options as Readonly<Record<string, unknown>>;
+        const keys = [
+            'tuneCharacter', 'tuneFontCredit', 'tuneSceneHint', 'tuneKeywordColorsHint', 'manualImportAiTheme',
+            'invalidJsonFormat', 'preferCustomThemeDesc', 'autoSwitchSongThemeDesc', 'confirmClearAll',
+            'useSystemProxyAIDesc', 'geminiApiKey',
+        ] as const;
+        for (const key of keys) {
+            const translated = options[key];
+            expect(typeof translated === 'string' && translated.trim(), key).toBeTruthy();
+            expect(placeholders(translated as string), key).toEqual(placeholders(en.options[key]));
+        }
+        for (const credit of ['Fusion Pixel Font', 'Ark Pixel', 'Galmuri', 'BoutiqueBitmap9x9', 'SIL Open Font License 1.1']) {
+            expect(options.tuneFontCredit).toContain(credit);
+        }
+    });
+});
+
+describe.each([['ja', ja], ['ko', ko]] as const)('%s video layer settings', (_language, bundle) => {
+    it('covers all controls and distinguishes session-only file access and OBS limitations', () => {
+        const options = bundle.options as Readonly<Record<string, unknown>>;
+        for (const [key, value] of Object.entries(en.options)) {
+            if (!/^(soraBlank|videoLayer)/.test(key) || typeof value !== 'string') continue;
+            const translated = options[key];
+            expect(typeof translated === 'string' && translated.trim(), key).toBeTruthy();
+            expect(placeholders(translated as string), key).toEqual(placeholders(value));
+        }
+        expect(options.videoLayerLocalFileDesc).not.toEqual(options.videoLayerLocalFileSessionDesc);
+        expect(options.videoLayerNotInExport).toContain('OBS');
+    });
+});

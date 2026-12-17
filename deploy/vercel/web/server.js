@@ -6,12 +6,15 @@ import { createKugouCatalogHandler, parseKugouCatalogOrigin } from '../../../api
 import { createServiceGateway, parseInternalWebApiBinding } from '../../../api/folia-service-gateway.js';
 import { createMornyePublicHandler, readMornyePublicConfig } from '../../../api/mornye-public.js';
 import { fromFetchHandler, serviceError } from '../http.mjs';
+import { createAppleMusicDeveloperTokenIssuer } from '../../appleMusic/developerToken.mjs';
+import { appleMusicTokenPath, createAppleMusicBrowserTokenRoute } from '../../appleMusic/browserTokenRoute.mjs';
 
 const app = express();
 app.disable('x-powered-by');
 const raw = express.raw({ type: () => true, limit: '4mb' });
 const gateway = createServiceGateway();
 const publicLibrary = readMornyePublicConfig();
+const issueAppleMusicToken = createAppleMusicDeveloperTokenIssuer();
 
 app.get('/runtime-config.js', (_req, res) => {
   const flag = process.env.FOLIA_KUGOU_GUEST_CATALOG;
@@ -28,6 +31,7 @@ app.get('/runtime-config.js', (_req, res) => {
       `window.__FOLIA_RUNTIME_CONFIG__ = {...previous, ...${JSON.stringify(config)}, musicApiBases: ${qq}};}\n`);
 });
 
+app.all(appleMusicTokenPath, fromFetchHandler(createAppleMusicBrowserTokenRoute(issueAppleMusicToken)));
 app.all('/api/public-library/*action', fromFetchHandler(createMornyePublicHandler({ config: publicLibrary })));
 app.all('/api/kugou-catalog/search', fromFetchHandler(createKugouCatalogHandler()));
 app.all(['/api/qq', '/api/qq/*path', '/api/lyric-proxy'], raw, gateway);

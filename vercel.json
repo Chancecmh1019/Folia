@@ -40,6 +40,10 @@
       }
     },
     {
+      "source": "/api/apple-music/developer-token",
+      "destination": { "service": "folia-one-gateway" }
+    },
+    {
       "source": "/api/public-library/:path*",
       "destination": { "service": "folia-one-gateway" }
     },
