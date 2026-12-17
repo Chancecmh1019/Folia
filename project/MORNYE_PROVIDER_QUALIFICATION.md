@@ -49,3 +49,7 @@ Each registry provider was checked separately against its first-party public ent
 | JioSaavn | Site unavailable (403) | No access from this runner |
 | Beatport | Cloudflare challenge response (403 with `cf-mitigated: challenge`) | **First-party verification entrance reached**, not solved; not evidence of the Mornye extension's own verification flow |
 | Jellyfin | Official client documentation (200) | Self-hosted service; no library instance tested |
+
+## Live Folia ↔ Mornye-Python private library qualification
+
+Tested locally against the real OpenSubsonic router from the published Mornye-Python 2.3.7 wheel, using a loopback-only, temporary server, a fresh database, an original generated MP3 and a two-line LRC. No provider extension was installed and on-demand downloading was disabled. Folia's unmocked Subsonic client rejected an invalid credential, accepted the dedicated test credential, found the track by search, retrieved matching track and album data, and returned synced lyrics. The media route delivered a byte-identical 2,048-byte range (HTTP 206) and the complete byte-identical MP3 (HTTP 200); FFmpeg decoded the complete file. This qualifies the local service and the shared client, not browser CORS, the graphical player, a remote deployment, or any Mornye registry extension.
