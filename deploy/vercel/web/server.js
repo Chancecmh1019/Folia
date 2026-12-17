@@ -2,14 +2,27 @@ import express from 'express';
 import generateTheme from '../../../api/generate-theme.js';
 import openaiTheme from '../../../api/generate-theme_openai.js';
 import segmentLyrics from '../../../api/segment-lyrics.js';
-import { createKugouCatalogHandler } from '../../../api/kugou-catalog.js';
-import { createServiceGateway } from '../../../api/folia-service-gateway.js';
+import { createKugouCatalogHandler, parseKugouCatalogOrigin } from '../../../api/kugou-catalog.js';
+import { createServiceGateway, parseInternalWebApiBinding } from '../../../api/folia-service-gateway.js';
 import { fromFetchHandler, serviceError } from '../http.mjs';
 
 const app = express();
 app.disable('x-powered-by');
 const raw = express.raw({ type: () => true, limit: '4mb' });
 const gateway = createServiceGateway();
+
+app.get('/runtime-config.js', (_req, res) => {
+  const flag = process.env.FOLIA_KUGOU_GUEST_CATALOG;
+  const config = flag === undefined ? {} : {
+    kugouGuestCatalog: flag === 'true' && !!parseKugouCatalogOrigin(process.env.FOLIA_KUGOU_CATALOG_ORIGIN),
+  };
+  const managedQq = !!parseInternalWebApiBinding(process.env.FOLIA_WEB_API_URL);
+  // Present only the same-origin public path; never send the private binding URL.
+  const qq = managedQq ? '{...previous.musicApiBases, qq: "/api/qq"}' : 'previous.musicApiBases';
+  res.type('application/javascript').set('Cache-Control', 'no-store').set('X-Content-Type-Options', 'nosniff')
+    .send(`{const previous = window.__FOLIA_RUNTIME_CONFIG__ || {}; ` +
+      `window.__FOLIA_RUNTIME_CONFIG__ = {...previous, ...${JSON.stringify(config)}, musicApiBases: ${qq}};}\n`);
+});
 
 app.all('/api/kugou-catalog/search', fromFetchHandler(createKugouCatalogHandler()));
 app.all(['/api/qq', '/api/qq/*path', '/api/lyric-proxy'], raw, gateway);

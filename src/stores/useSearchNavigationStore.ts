@@ -15,6 +15,7 @@ import type {
 } from '../library/core/collection/collection.contract';
 import { isLocalPlaybackSong, isNavidromePlaybackSong } from '../utils/appPlaybackGuards';
 import { sanitizeSearchHistory, withSearchHistoryQuery, withoutSearchHistoryQuery } from '../utils/searchHistory';
+import { searchFailureState } from '../utils/searchFailureLabel';
 import { getStoredString, readStoredString, setStoredString } from './storagePrimitives';
 
 const LAST_HOME_VIEW_TAB_KEY = 'last_home_view_tab';
@@ -612,7 +613,7 @@ export const useSearchNavigationStore = create<SearchNavigationState>((set, get)
                 offset: 0,
                 isSearching: false,
                 scrollTop: 0,
-                searchError: error instanceof Error ? error.message : 'search_failed',
+                searchError: searchFailureState(sourceTab, error),
             });
             return true;
         }
@@ -682,7 +683,7 @@ export const useSearchNavigationStore = create<SearchNavigationState>((set, get)
             if (get().requestId === requestId) {
                 set({
                     isLoadingMore: false,
-                    searchError: error instanceof Error ? error.message : 'search_failed',
+                    searchError: searchFailureState(searchSourceTab, error),
                 });
             }
         }

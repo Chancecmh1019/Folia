@@ -29,6 +29,7 @@ declare global {
     __FOLIA_RUNTIME_CONFIG__?: {
       aiProvider?: 'gemini' | 'openai';
       /** Public same-origin prefixes only; never include credentials or keys. */
+      kugouGuestCatalog?: boolean;
       musicApiBases?: Partial<Record<'qq' | 'kugou', string>>;
       /** Docker gateway 注入 'docker'；其他部署不带这个字段。 */
       deployment?: 'docker';

@@ -37,7 +37,7 @@ test('Vercel builds both explicit Express entry points and binds the private API
 });
 
 test('only established API paths reach the gateway and the API service is never public', () => {
-  const apiPaths = ['/api/kugou-catalog/search', '/api/qq', '/api/qq/:path*', '/api/lyric-proxy', '/api/generate-theme', '/api/generate-theme_openai', '/api/segment-lyrics'];
+  const apiPaths = ['/runtime-config.js', '/api/kugou-catalog/search', '/api/qq', '/api/qq/:path*', '/api/lyric-proxy', '/api/generate-theme', '/api/generate-theme_openai', '/api/segment-lyrics'];
   assert.deepEqual(config.rewrites, [
     ...apiPaths.map(source => ({ source, destination: { service: 'folia-one-gateway' } })),
     { source: '/(.*)', destination: { service: 'folia-one' } },
@@ -255,4 +255,69 @@ test('disconnecting a browser request cancels its QQ request at the private API 
   await started;
   req.destroy();
   await ended;
+});
+
+test('gateway runtime script exposes only a boolean and does not need an upstream call', async t => {
+  const { default: app } = await import('../deploy/vercel/web/server.js');
+  const { runInNewContext } = require('node:vm');
+  const root = await withServer(t, app);
+  const flag = 'FOLIA_KUGOU_GUEST_CATALOG';
+  const source = 'FOLIA_KUGOU_CATALOG_ORIGIN';
+  const old = { [flag]: process.env[flag], [source]: process.env[source] };
+  t.after(() => { for (const [key, val] of Object.entries(old)) val === undefined ? delete process.env[key] : process.env[key] = val; });
+  delete process.env[flag];
+  const check = async expected => {
+    const response = await fetch(root + '/runtime-config.js');
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.match(response.headers.get('content-type'), /javascript/);
+    const script = await response.text();
+    assert.doesNotMatch(script, /origin-secret\.example|hidden-user/);
+    const window = { __FOLIA_RUNTIME_CONFIG__: { deployment: 'existing' } };
+    runInNewContext(script, { window });
+    assert.equal(window.__FOLIA_RUNTIME_CONFIG__.kugouGuestCatalog, expected);
+    assert.equal(window.__FOLIA_RUNTIME_CONFIG__.deployment, 'existing');
+  };
+  await check(undefined);
+  process.env[flag] = 'true';
+  process.env[source] = 'https://origin-secret.example';
+  await check(true);
+  process.env[source] = 'https://hidden-user@origin-secret.example';
+  await check(false);
+  process.env[flag] = 'false';
+  process.env[source] = 'https://origin-secret.example';
+  await check(false);
+});
+
+test('Vercel runtime config connects QQ to the same-origin gateway only when its binding is present', async t => {
+  const { default: privateApp } = await import('../deploy/vercel/web-api/server.js');
+  const { default: publicApp } = await import('../deploy/vercel/web/server.js');
+  const { runInNewContext } = require('node:vm');
+  const internal = await withServer(t, privateApp);
+  const publicUrl = await withServer(t, publicApp);
+  const key = 'FOLIA_WEB_API_URL';
+  const previous = process.env[key];
+  t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous; });
+  const runtime = async (expected) => {
+    const response = await fetch(publicUrl + '/runtime-config.js');
+    const script = await response.text();
+    assert.ok(!script.includes(internal));
+    assert.doesNotMatch(script, /private\.example|hidden-user/);
+    const window = { __FOLIA_RUNTIME_CONFIG__: { musicApiBases: { kugou: '/api/existing-kugou' } } };
+    runInNewContext(script, { window });
+    assert.equal(window.__FOLIA_RUNTIME_CONFIG__.musicApiBases.qq, expected);
+    assert.equal(window.__FOLIA_RUNTIME_CONFIG__.musicApiBases.kugou, '/api/existing-kugou');
+    return window.__FOLIA_RUNTIME_CONFIG__.musicApiBases.qq;
+  };
+
+  delete process.env[key];
+  await runtime(undefined);
+  process.env[key] = 'https://hidden-user@private.example';
+  await runtime(undefined);
+  process.env[key] = internal;
+  const qqPath = await runtime('/api/qq');
+  const channels = await fetch(publicUrl + qqPath + '/login/channels');
+  assert.equal(channels.status, 200);
+  const { data } = await channels.json();
+  assert.deepEqual(new Set(data.channels), new Set(['qq', 'wechat']));
 });

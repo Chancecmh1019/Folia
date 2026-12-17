@@ -30,6 +30,18 @@ function serviceRequest(req, target, requestUrl, qq) {
   return { target, headers };
 }
 
+export function parseInternalWebApiBinding(value) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  try {
+    const binding = new URL(value);
+    if (!['https:', 'http:'].includes(binding.protocol) || binding.username || binding.password ||
+        binding.search || binding.hash) return null;
+    return binding;
+  } catch {
+    return null;
+  }
+}
+
 export function createServiceGateway({
   readBinding = () => process.env.FOLIA_WEB_API_URL,
   fetchInternal = globalThis.fetch,
@@ -50,13 +62,8 @@ export function createServiceGateway({
       res.setHeader('Cache-Control', 'no-store');
       res.end('Folia Web API unavailable');
     };
-    let base;
-    try {
-      base = new URL(readBinding());
-      if (!['https:', 'http:'].includes(base.protocol) || base.username || base.password) return unavailable(503);
-    } catch {
-      return unavailable(503);
-    }
+    const base = parseInternalWebApiBinding(readBinding());
+    if (!base) return unavailable(503);
     const plan = serviceRequest(req, base, requestUrl, qq);
     if (!plan) {
       res.statusCode = 400;

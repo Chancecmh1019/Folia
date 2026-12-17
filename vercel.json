@@ -34,6 +34,12 @@
   },
   "rewrites": [
     {
+      "source": "/runtime-config.js",
+      "destination": {
+        "service": "folia-one-gateway"
+      }
+    },
+    {
       "source": "/api/kugou-catalog/search",
       "destination": {
         "service": "folia-one-gateway"

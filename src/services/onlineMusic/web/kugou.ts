@@ -3,7 +3,7 @@ import source from 'virtual:folia-source/kugou';
 import { COVER_HOSTS, createSource } from '../../../../sources/kugou/core';
 import { lyricProxyWebUrl } from '../../lyricProxy';
 import { registerFoliumWebSource } from './foliumWebSource';
-import { resolveBundledWebApiBase } from './bundledWebApiBase';
+import { resolveBundledGuestCatalog, resolveBundledWebApiBase } from './bundledWebApiBase';
 
 // src/services/onlineMusic/web/kugou.ts
 // The web build's source of this platform (web/index.ts): the core's createSource with the web's pieces, registered
@@ -22,6 +22,9 @@ const getWebApiBase = (): string => resolveBundledWebApiBase(
 /** Registers the source on the web; hands back its host ids. */
 export const registerWebSource = (): string[] => registerFoliumWebSource({
     package: source,
-    create: env => createSource({ ...env, web: { apiBase: getWebApiBase(), guestCatalog: import.meta.env.VITE_KUGOU_GUEST_CATALOG === 'true', md5: text => md5(text), relayUrl: lyricProxyWebUrl } }),
+    create: env => createSource({ ...env, web: { apiBase: getWebApiBase(), guestCatalog: resolveBundledGuestCatalog(
+        typeof window === 'undefined' ? undefined : window.__FOLIA_RUNTIME_CONFIG__?.kugouGuestCatalog,
+        import.meta.env.VITE_KUGOU_GUEST_CATALOG,
+    ), md5: text => md5(text), relayUrl: lyricProxyWebUrl } }),
     proxiedCoverHosts: COVER_HOSTS,
 });

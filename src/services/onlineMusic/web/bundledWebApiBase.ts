@@ -21,3 +21,9 @@ export function resolveBundledWebApiBase(runtime: unknown, build: unknown, pageP
         return '';
     }
 }
+
+// Runtime config can turn off a Vite default (for example when its backend is
+// unavailable). Only a literal boolean may override a deployment's build flag.
+export function resolveBundledGuestCatalog(runtime: unknown, build: unknown): boolean {
+    return runtime === undefined ? build === 'true' : runtime === true;
+}

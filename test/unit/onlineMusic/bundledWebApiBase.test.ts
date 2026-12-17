@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveBundledWebApiBase } from '@/services/onlineMusic/web/bundledWebApiBase';
+import { resolveBundledGuestCatalog, resolveBundledWebApiBase } from '@/services/onlineMusic/web/bundledWebApiBase';
 
 describe('bundled Web audio endpoint configuration', () => {
     it('lets the site operator use a same-origin endpoint without changing the build', () => {
@@ -18,5 +18,19 @@ describe('bundled Web audio endpoint configuration', () => {
         expect(resolveBundledWebApiBase(undefined, 'http://127.0.0.1:8080/kugou/', 'https:')).toBe('');
         expect(resolveBundledWebApiBase(undefined, 'https://user:password@example.test')).toBe('');
         expect(resolveBundledWebApiBase(undefined, 'ftp://example.test')).toBe('');
+    });
+});
+
+
+describe('bundled guest catalog runtime configuration', () => {
+    it('allows an explicit runtime override and otherwise uses the deployment build flag', () => {
+        expect(resolveBundledGuestCatalog(undefined, 'true')).toBe(true);
+        expect(resolveBundledGuestCatalog(undefined, undefined)).toBe(false);
+        expect(resolveBundledGuestCatalog(false, 'true')).toBe(false);
+        expect(resolveBundledGuestCatalog(true, 'false')).toBe(true);
+    });
+
+    it('fails closed on malformed public configuration instead of treating it as consent', () => {
+        for (const invalid of ['true', 1, {}, null]) expect(resolveBundledGuestCatalog(invalid, 'true')).toBe(false);
     });
 });

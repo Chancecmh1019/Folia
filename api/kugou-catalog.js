@@ -11,6 +11,18 @@ function reply(status, error, extra = {}) {
   return Response.json({ error }, { status, headers: { ...headers, ...extra } });
 }
 
+export function parseKugouCatalogOrigin(value) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  try {
+    const origin = new URL(value);
+    if (origin.protocol !== 'https:' || origin.username || origin.password || origin.pathname !== '/'
+      || origin.search || origin.hash) return null;
+    return origin.origin;
+  } catch {
+    return null;
+  }
+}
+
 /** Catalog-only connection to the deployment owner's authorized HTTPS service, never a URL from the browser. */
 export function createKugouCatalogHandler({
   readOrigin = () => process.env.FOLIA_KUGOU_CATALOG_ORIGIN,
@@ -39,15 +51,9 @@ export function createKugouCatalogHandler({
     if (!target.searchParams.has('page')) target.searchParams.set('page', '1');
     if (!target.searchParams.has('pagesize')) target.searchParams.set('pagesize', '30');
 
-    let origin;
-    try {
-      origin = new URL(readOrigin());
-      if (origin.protocol !== 'https:' || origin.username || origin.password || origin.pathname !== '/'
-        || origin.search || origin.hash || origin.origin === publicUrl.origin) throw new Error();
-    } catch {
-      return reply(503, 'KuGou catalog is not configured');
-    }
-    const upstreamUrl = new URL(target.pathname + target.search, origin.origin);
+    const origin = parseKugouCatalogOrigin(readOrigin());
+    if (!origin || origin === publicUrl.origin) return reply(503, 'KuGou catalog is not configured');
+    const upstreamUrl = new URL(target.pathname + target.search, origin);
     const signal = AbortSignal.any([request.signal, AbortSignal.timeout(8000)]);
     try {
       if (signal.aborted) return reply(408, 'KuGou catalog request cancelled');

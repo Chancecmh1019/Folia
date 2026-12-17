@@ -2183,6 +2183,7 @@ export default {
     "syncFailedHint": "Some songs failed to load ({{error}}). Click to continue from where it stopped"
   },
   "search": {
+    "qqSearchRefused": "QQ Music declined this search. If you are not signed in, you can connect your account in Settings and try again, or switch music sources.",
     "webBackendMissing": "This website has no backend set up for this source. Some results may appear, but sign-in and full playback may be unavailable.",
     "webRuntimeUnavailable": "This source is not available in the browser. Choose another source.",
     "webSignInRequired": "Sign in for the full catalog and playback options this source allows.",

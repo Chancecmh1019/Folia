@@ -1,3 +1,4 @@
+import { searchFailureLabel } from '@/utils/searchFailureLabel';
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
@@ -243,7 +244,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                         ) : searchError && resultCount === 0 ? (
                             <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
                                 <div className="search-void" aria-hidden="true" />
-                                <p className="text-sm font-semibold opacity-70">{t('search.error')}</p>
+                                <p className="text-sm font-semibold opacity-70">{t(searchFailureLabel(searchError))}</p>
                                 <button
                                     type="button"
                                     onClick={() => onSubmitSearch()}
@@ -282,7 +283,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                 {/* 靠右放：底部正中是播放进度条，居中会被它压住。滚到底也会自己加载下一页，按钮留作手动的那一下。 */}
                                 {searchError ? (
                                     <div className="flex shrink-0 items-center justify-end gap-4 py-3 text-sm">
-                                        <span className="opacity-60">{t('search.error')}</span>
+                                        <span className="opacity-60">{t(searchFailureLabel(searchError))}</span>
                                         <button
                                             type="button"
                                             disabled={isLoadingMore}

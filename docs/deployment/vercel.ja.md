@@ -20,6 +20,8 @@ GitHub へのプッシュやマージでは自動デプロイを行いません�
 
 保護されたプレビューで、サーバー環境変数 `FOLIA_KUGOU_CATALOG_ORIGIN` に利用許可のある HTTPS カタログサービスのオリジンを設定できます。パス、認証情報、クエリは含めないでください。`GET /api/kugou-catalog/search` は曲、アルバム、公開プレイリストの検索に対応します。認証情報は転送せず、ログイン、再生、歌詞には対応しません。完全版の音楽ソースの `VITE_KUGOU_API_BASE` には指定しないでください。 同じプレビューで `VITE_KUGOU_GUEST_CATALOG=true` を設定して再ビルドすると、既存の KuGou 検索画面でゲスト用カタログが使えます。既定では無効です。完全版の音楽ソースを設定している場合は、そちらが優先されます。
 
+Vercel ゲートウェイで `FOLIA_KUGOU_GUEST_CATALOG=true` を設定するとゲスト検索が有効になり、`false` を設定すると無効になります。ゲートウェイの `/runtime-config.js` が公開するのはスイッチの状態だけで、カタログサービスの URL は公開しません。変更後はゲートウェイを再デプロイしてください。フロントエンドの再ビルドは不要です。カタログのオリジンが未設定または無効な場合は、ゲスト検索はオフのままです。
+
 - KuGou：`VITE_KUGOU_API_BASE` には、到達可能で使用権限のある自分のサービスを指定できます。 同じサイトに認可済みの KuGou サービスがある場合は、`/runtime-config.js` の `musicApiBases.kugou` に `/api/kugou` のようなパスを設定できます。フロントエンドの再ビルドは不要です。この設定ではサービスは作成されません。認証情報や鍵は書かないでください。
 - QQ Music：検証済みの API を指定するか、付属の Vercel ハンドラーを使う場合は `VITE_QQ_API_BASE=/api/qq` とし、`QQ_SESSION_SECRET` を Vercel のサーバー側に保存します。`/api/qq/...` がホームではなく API に届くことを確認してください。[QQ Music のデプロイ資料](qq-vercel.ja.md)を参照してください。
 - AI 機能は任意です。`GEMINI_API_KEY` や `OPENAI_API_KEY` に `VITE_` を付けたり、GitHub や公開ログに記載したりしないでください。外部音源モジュールは確認済みのものだけを読み込みます。[環境設定の例](../../.env.example)を参照してください。

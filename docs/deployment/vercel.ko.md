@@ -20,6 +20,8 @@ GitHub에 푸시하거나 병합해도 자동으로 배포되지 않습니다. �
 
 보호된 미리 보기에서 서버 전용 `FOLIA_KUGOU_CATALOG_ORIGIN`에 사용 권한이 있는 HTTPS 카탈로그 서비스의 출처를 설정하실 수 있습니다. 경로, 인증 정보, 쿼리는 포함하지 마세요. `GET /api/kugou-catalog/search`는 곡, 앨범 및 공개 재생목록 검색을 지원합니다. 인증 정보는 전달하지 않으며 로그인, 재생 또는 가사는 지원하지 않습니다. 전체 음악 소스의 `VITE_KUGOU_API_BASE`로 지정하지 마세요. 같은 미리 보기에서 `VITE_KUGOU_GUEST_CATALOG=true`를 설정하고 다시 빌드하면 기존 KuGou 검색 화면에서 게스트 카탈로그를 이용할 수 있습니다. 기본값은 꺼짐입니다. 전체 음악 소스가 설정된 경우 해당 소스를 우선합니다.
 
+Vercel 게이트웨이에서 `FOLIA_KUGOU_GUEST_CATALOG=true`를 설정하면 게스트 검색이 켜지고, `false`를 설정하면 꺼집니다. 게이트웨이의 `/runtime-config.js`는 스위치 상태만 공개하며 카탈로그 서비스 URL은 공개하지 않습니다. 값을 바꾼 뒤에는 게이트웨이를 다시 배포해 주세요. 프런트엔드를 다시 빌드할 필요는 없습니다. 카탈로그 출처가 없거나 유효하지 않으면 게스트 검색은 꺼진 상태로 유지됩니다.
+
 - KuGou: 접속 가능하고 사용할 권한이 있는 관리 서비스의 주소를 `VITE_KUGOU_API_BASE`에 지정할 수 있습니다. 같은 사이트에서 승인된 KuGou 백엔드를 이미 제공한다면, `/runtime-config.js`의 `musicApiBases.kugou`에 `/api/kugou`와 같은 경로를 지정할 수 있습니다. 프런트엔드 재빌드는 필요하지 않습니다. 이 설정은 백엔드를 생성하지 않으며 공개 설정에 인증 정보나 키를 넣지 마세요.
 - QQ Music: 검증된 API를 사용하거나, 내장 Vercel 핸들러를 사용할 경우 `VITE_QQ_API_BASE=/api/qq`로 설정하고 `QQ_SESSION_SECRET`을 Vercel의 서버 비밀로 저장하세요. `/api/qq/...`가 홈페이지가 아닌 API로 연결되는지 확인하세요. [QQ Music 배포 참고 자료](qq-vercel.ko.md)를 확인하세요.
 - AI는 선택 사항입니다. `GEMINI_API_KEY`, `OPENAI_API_KEY`에는 `VITE_`를 붙이지 말고 GitHub나 공개 로그에도 올리지 마세요. 외부 음원 모듈은 검토한 소스에서만 불러오세요. [환경 변수 예시](../../.env.example)를 참고하세요.
