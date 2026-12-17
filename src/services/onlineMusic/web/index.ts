@@ -1,3 +1,4 @@
+import { registerHearthisWebSource } from './hearthis';
 import { registerMornyePublicSource } from './mornyePublic';
 import webSources from 'virtual:folia-web-sources';
 import type { OnlineProviderId } from '../../../types/onlineMusic';
@@ -36,5 +37,6 @@ export const WEB_SOURCES: readonly WebSource[] = webSources;
 export const registerWebSources = (): OnlineProviderId[] => {
     const ids = WEB_SOURCES.map((source) => { source.register(); return source.id; });
     if (registerMornyePublicSource()) ids.push('mornye-public');
+    if (registerHearthisWebSource()) ids.push('hearthis');
     return ids;
 };

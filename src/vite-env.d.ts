@@ -32,6 +32,7 @@ declare global {
       kugouGuestCatalog?: boolean;
       mornyePublicLibrary?: boolean;
       mornyeOnDemand?: boolean;
+      hearthisGuest?: boolean;
       musicApiBases?: Partial<Record<'qq' | 'kugou', string>>;
       /** Docker gateway 注入 'docker'；其他部署不带这个字段。 */
       deployment?: 'docker';

@@ -15,7 +15,8 @@ const publicLibrary = readMornyePublicConfig();
 
 app.get('/runtime-config.js', (_req, res) => {
   const flag = process.env.FOLIA_KUGOU_GUEST_CATALOG;
-  const config = { mornyePublicLibrary: !!publicLibrary, mornyeOnDemand: publicLibrary?.onDemand === true, ...(flag === undefined ? {} : {
+  const config = { mornyePublicLibrary: !!publicLibrary, mornyeOnDemand: publicLibrary?.onDemand === true,
+    hearthisGuest: process.env.FOLIA_HEARTHIS_GUEST === 'true', ...(flag === undefined ? {} : {
     kugouGuestCatalog: flag === 'true' && !!parseKugouCatalogOrigin(process.env.FOLIA_KUGOU_CATALOG_ORIGIN),
   }) };
   const managedQq = !!parseInternalWebApiBinding(process.env.FOLIA_WEB_API_URL);
