@@ -4,7 +4,7 @@ CI candidates are not GitHub Releases. Record the complete source SHA, checkout 
 
 The independent distribution uses SemVer. Verify the next unused tag against GitHub history: patch for compatible fixes, minor for meaningful backward-compatible features, and major for breaking changes. The first stable target is `v0.0.1`. The sole public test channel is `vX.Y.Z-dev.N` (for example, `v0.0.2-dev.1`); increment `N` within its target version. A planned version-only Dev rebuild still requires all targets and is not a new feature release. Keep the application, manifests, packages, changelog and release metadata on the same version. Never retag an artifact.
 
-The Release Manager evaluates daily at 17:00 Asia/Taipei. It may publish an eligible milestone earlier; the schedule does not hold up ordinary feature integration. Stable and Dev releases both require Web, Windows, macOS, Linux, Android and iOS, with one exact immutable source SHA and public version. Do not issue a partial public release. Internal artifacts may be built independently but do not establish release eligibility. A seven-day gap prompts a blocker review, not forced publication. The engineering watchdog does not publish. Both jobs use the same persistent computer and nonblocking kernel lock via `project/with-folia-repository-lease.sh` for mutations. GitHub Actions concurrency and diagnostic owner records are not substitutes for the write lease.
+The Release Manager evaluates daily at 17:00 Asia/Taipei. It may publish an eligible milestone earlier; the schedule does not hold up ordinary feature integration. Stable and Dev releases both require Web, Windows, macOS and Linux from one immutable source and version.
 
 ## Historical bootstrap branch audit
 
@@ -32,7 +32,7 @@ Use [the release record](RELEASE_STATE.json) for the current state. Evidence fro
 
 ### Downloadable installation receipts
 
-Record a `directInstall` receipt for each public file, with the exact SHA-256, an Actions evidence link, a tested environment, the expected install method and result. Publish only artifacts that users can install with ordinary platform tools. An emulator or hosted clean machine is acceptable when it exercises the same end-user path. Android requires the stock installer UI on the final signed APK; an AAB or a temporary signature is not public evidence. macOS requires first launch from a downloaded image under normal platform protections; a mounted DMG in CI does not by itself qualify. Windows and Linux require their regular installer flows, and the Web package must serve as built. iOS requires a signed App Store distribution linked to the exact candidate and installation verified through the Taiwan storefront. An unsigned device archive or simulator build does not qualify. Do not require user build tools or turning off system protection.
+Record a `directInstall` receipt for each public file, with the exact SHA-256, an Actions evidence link, a tested environment, the expected install method and result. Publish only artifacts that users can install with ordinary platform tools. A hosted clean machine is acceptable when it exercises the same end-user path. macOS requires first launch from a downloaded image under normal platform protections; a mounted DMG in CI does not by itself qualify. Windows and Linux require their regular installer flows, and the Web package must serve as built. Do not require user build tools or turning off system protection.
 
 ### Change coverage
 

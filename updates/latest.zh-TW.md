@@ -4,7 +4,7 @@
 
 移除目前分支不再使用的上游工作流程副本與審查代理風格檔；原始檔仍可從上游 Git 歷史取得。唯讀 CI 負責建置及網頁操作檢查。網頁預覽版發布指令會先核對 GitHub 登入、main 提交與成功的 CI，再建立壓縮包與校驗碼。
 
-桌面安裝檔仍須隔離上游的安裝及資料識別碼，故先阻擋打包。此里程碑不提供 Android 原生安裝檔。
+桌面安裝檔仍須隔離上游的安裝及資料識別碼，故先阻擋打包。
 
 早期網頁預覽版的下載已下架。可在瀏覽器開啟 [Folia One](https://foliamusic-one.vercel.app/)，並從 [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) 查看可下載的版本。
 
