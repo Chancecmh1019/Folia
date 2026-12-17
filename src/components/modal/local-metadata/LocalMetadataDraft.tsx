@@ -1,3 +1,4 @@
+import { resolveAppCopyLanguage } from '../../../i18n/languageLabels';
 import { useEffect, useRef, useState } from 'react';
 import { Id3WritebackAction } from './Id3WritebackAction';
 import type { CoverArtArchiveSelection } from '../../../services/musicBrainzMetadataSearch';
@@ -12,11 +13,8 @@ type Copy = { heading: string; note: string; before: string; after: string; rese
 const COPY: Record<string, Copy> = {
     en: { heading: 'Edit metadata draft', note: 'Preview only. Changes are not saved to the library or the audio file.', before: 'Before', after: 'Preview', reset: 'Reset draft', invalid: 'Enter a title. Track and disc must be blank or whole numbers from 1 to 9999.', labels: { title: 'Title', artist: 'Artist', album: 'Album', track: 'Track number', disc: 'Disc number' } },
     'zh-TW': { heading: '編輯曲目資料草稿', note: '僅供預覽，不會儲存到曲庫或寫回音訊檔。', before: '原本', after: '預覽', reset: '重設草稿', invalid: '請填寫曲名。曲序與碟號可留空，或填入 1 至 9999 的整數。', labels: { title: '曲名', artist: '歌手', album: '專輯', track: '曲序', disc: '碟號' } },
-    'zh-CN': { heading: '编辑曲目资料草稿', note: '仅供预览，不会保存到曲库或写回音频文件。', before: '原本', after: '预览', reset: '重置草稿', invalid: '请填写曲名。曲序和碟号可留空，或填入 1 至 9999 的整数。', labels: { title: '曲名', artist: '歌手', album: '专辑', track: '曲序', disc: '碟号' } },
     ja: { heading: '曲情報の下書きを編集', note: 'プレビューのみ。ライブラリや音声ファイルには保存されません。', before: '変更前', after: 'プレビュー', reset: '下書きをリセット', invalid: '曲名を入力してください。曲番号とディスク番号は空欄か、1～9999の整数を入力してください。', labels: { title: '曲名', artist: 'アーティスト', album: 'アルバム', track: '曲番号', disc: 'ディスク番号' } },
     ko: { heading: '곡 정보 초안 편집', note: '미리보기 전용입니다. 보관함이나 오디오 파일에 저장되지 않습니다.', before: '변경 전', after: '미리보기', reset: '초안 초기화', invalid: '곡 제목을 입력하세요. 트랙과 디스크 번호는 비워 두거나 1~9999 사이의 정수를 입력하세요.', labels: { title: '곡 제목', artist: '아티스트', album: '앨범', track: '트랙 번호', disc: '디스크 번호' } },
-    in: { heading: 'Edit draf metadata', note: 'Hanya pratinjau. Perubahan tidak disimpan ke pustaka atau berkas audio.', before: 'Sebelum', after: 'Pratinjau', reset: 'Atur ulang draf', invalid: 'Masukkan judul. Nomor trek dan cakram boleh kosong atau berupa bilangan bulat 1–9999.', labels: { title: 'Judul', artist: 'Artis', album: 'Album', track: 'Nomor trek', disc: 'Nomor cakram' } },
-    vi: { heading: 'Sửa bản nháp thông tin bài hát', note: 'Chỉ xem trước. Thay đổi không được lưu vào thư viện hay tệp âm thanh.', before: 'Trước khi sửa', after: 'Xem trước', reset: 'Đặt lại bản nháp', invalid: 'Nhập tên bài hát. Số thứ tự bài và số đĩa có thể để trống hoặc là số nguyên từ 1 đến 9999.', labels: { title: 'Tên bài hát', artist: 'Nghệ sĩ', album: 'Album', track: 'Số thứ tự bài', disc: 'Số đĩa' } },
 };
 
 const invalidNumber = (value: string): boolean => value !== '' && !/^[1-9][0-9]{0,3}$/.test(value);
@@ -52,7 +50,6 @@ export interface LocalMetadataDraftProps {
 const APPLY_COPY: Record<string, { import: string; apply: string; note: string; failure: string; credits: string }> = {
     en: { import: 'Import selected result into draft', apply: 'Apply to Folia library', note: 'Only the Folia library changes. The audio file and original tags are unchanged.', failure: 'Could not update the library.', credits: 'One artist credit per line.' },
     'zh-TW': { import: '將選取的結果匯入草稿', apply: '套用到 Folia 曲庫', note: '只更新 Folia 曲庫，不會修改音訊檔或原始標籤。', failure: '無法更新曲庫。', credits: '每行填寫一位歌手或團名。' },
-    'zh-CN': { import: '将所选结果导入草稿', apply: '应用到 Folia 曲库', note: '只更新 Folia 曲库，不会修改音频文件或原始标签。', failure: '无法更新曲库。', credits: '每行填写一位歌手或团名。' },
     ja: { import: '選択した検索結果を下書きに取り込む', apply: 'Folia ライブラリに適用', note: '変更は Folia ライブラリだけに適用されます。音声ファイルと元のタグは変更されません。', failure: 'ライブラリを更新できませんでした。', credits: 'アーティスト名は1行に1つ入力します。' },
     ko: { import: '선택한 결과를 초안으로 가져오기', apply: 'Folia 보관함에 적용', note: 'Folia 보관함만 변경됩니다. 오디오 파일과 원본 태그는 변경되지 않습니다.', failure: '보관함을 업데이트하지 못했습니다.', credits: '한 줄에 아티스트 한 명을 입력하세요.' },
 };
@@ -60,7 +57,6 @@ const APPLY_COPY: Record<string, { import: string; apply: string; note: string; 
 const COVER_COPY: Record<string, { choose: string; restore: string; fallback: string; caption: string }> = {
     en: { choose: 'Use this cover in the library', restore: 'Remove library cover override', fallback: 'Use the previous cover source', caption: 'Cover Art Archive artwork' },
     'zh-TW': { choose: '在曲庫使用此封面', restore: '移除曲庫自訂封面', fallback: '恢復原先的封面來源', caption: 'Cover Art Archive 封面' },
-    'zh-CN': { choose: '在曲库使用此封面', restore: '移除曲库自定义封面', fallback: '恢复原先的封面来源', caption: 'Cover Art Archive 封面' },
     ja: { choose: 'ライブラリでこの表紙を使用', restore: 'ライブラリの表紙指定を解除', fallback: '元の表紙ソースを使用', caption: 'Cover Art Archive の表紙' },
     ko: { choose: '이 표지를 보관함에 사용', restore: '보관함 표지 지정 해제', fallback: '이전 표지 출처 사용', caption: 'Cover Art Archive 표지' },
 };
@@ -68,16 +64,16 @@ const COVER_COPY: Record<string, { choose: string; restore: string; fallback: st
 const LOCAL_COVER_COPY = {
     en: ['Choose a cover image', 'Image from your device', 'Choose a valid PNG or JPEG up to 1 MiB and 2048 × 2048 pixels.'],
     'zh-TW': ['選擇封面圖片', '裝置上的圖片', '請選擇可正常開啟的 PNG 或 JPEG，不超過 1 MiB 與 2048 × 2048 像素。'],
-    'zh-CN': ['选择封面图片', '设备上的图片', '请选择可正常打开的 PNG 或 JPEG，不超过 1 MiB 和 2048 × 2048 像素。'],
     ja: ['表紙画像を選択', '端末内の画像', '1 MiB、2048 × 2048 ピクセル以下の有効な PNG または JPEG を選択してください。'],
     ko: ['표지 이미지 선택', '기기의 이미지', '1 MiB, 2048 × 2048픽셀 이하의 유효한 PNG 또는 JPEG를 선택하세요.'],
 };
 
 export function LocalMetadataDraft({ current, language, onApply, candidate, coverPreview, hasLibraryCover, currentCover }: LocalMetadataDraftProps) {
-    const copy = COPY[language ?? 'en'] ?? COPY.en;
-    const action = APPLY_COPY[language ?? 'en'] ?? APPLY_COPY.en;
-    const art = COVER_COPY[language ?? 'en'] ?? COVER_COPY.en;
-    const [pickCover, localCaption, rejectedCover] = LOCAL_COVER_COPY[language as keyof typeof LOCAL_COVER_COPY] ?? LOCAL_COVER_COPY.en;
+    const locale = resolveAppCopyLanguage(language);
+    const copy = COPY[locale];
+    const action = APPLY_COPY[locale];
+    const art = COVER_COPY[locale];
+    const [pickCover, localCaption, rejectedCover] = LOCAL_COVER_COPY[locale];
     const [chosenCover, setChosenCover] = useState<LibraryCoverSelection | null | undefined>();
     const [localUrl, setLocalUrl] = useState<string>();
     const [coverLoading, setCoverLoading] = useState(false);

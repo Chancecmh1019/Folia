@@ -76,3 +76,28 @@ describe('local metadata draft', () => {
         }
     });
 });
+
+it.each([
+    { language: 'zh-CN', open: '編輯曲目資料草稿', write: '選擇 MP3 並預覽檔案標籤' },
+    { language: 'ja-JP', open: '曲情報の下書きを編集', write: 'MP3 を選択してファイルタグをプレビュー' },
+    { language: 'ko-KR', open: '곡 정보 초안 편집', write: 'MP3 선택 및 파일 태그 미리보기' },
+    { language: 'vi', open: 'Edit metadata draft', write: 'Choose MP3 and preview file tags' },
+])('keeps editor and ID3 controls in the same supported language for $language', ({ language, open, write }) => {
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    vi.stubGlobal('electron', {
+        previewId3Writeback: vi.fn(), applyId3Writeback: vi.fn(), restoreId3Writeback: vi.fn(),
+    });
+    try {
+        act(() => root.render(React.createElement(LocalMetadataDraft, {
+            language, current: { title: '原始タイトル', artist: '김', album: '', track: '', disc: '' }, onApply: async () => {},
+        })));
+        expect(host.querySelector('button')?.textContent).toBe(open);
+        act(() => host.querySelector('button')!.click());
+        expect([...host.querySelectorAll('button')].some(button => button.textContent === write)).toBe(true);
+        expect(host.querySelector('input:not([type="checkbox"])')?.getAttribute('value')).toBe('原始タイトル');
+    } finally {
+        act(() => root.unmount());
+        vi.unstubAllGlobals();
+    }
+});

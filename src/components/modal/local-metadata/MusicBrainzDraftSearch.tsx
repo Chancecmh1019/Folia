@@ -1,3 +1,4 @@
+import { resolveAppCopyLanguage } from '../../../i18n/languageLabels';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -8,8 +9,7 @@ const COPY = {
     en: { front: 'Preview front cover', missing: 'No front cover for this edition.', file: 'Current cover', new: 'Cover Art Archive preview', choose: 'Choose this edition', more: 'Release details unavailable; only known fields were loaded.' },
     ja: { front: '表紙をプレビュー', missing: 'この版には表紙がありません。', file: '現在の表紙', new: 'Cover Art Archive の表紙', choose: 'この版を選択', more: 'リリースの詳細を取得できなかったため、確認済みの項目のみ表示します。' },
     ko: { front: '앞표지 미리 보기', missing: '이 판본에는 앞표지가 없습니다.', file: '현재 표지', new: 'Cover Art Archive 표지', choose: '이 판본 선택', more: '발매 상세 정보를 불러오지 못해 확인된 항목만 표시합니다.' },
-    tw: { front: '預覽專輯封面', missing: '此發行版本沒有封面。', file: '目前封面', new: 'Cover Art Archive 封面預覽', choose: '選擇此發行版本', more: '無法取得完整發行資訊，僅載入已知欄位。' },
-    cn: { front: '预览专辑封面', missing: '此发行版本没有封面。', file: '当前封面', new: 'Cover Art Archive 封面预览', choose: '选择此发行版本', more: '无法获取完整发行信息，仅载入已知字段。' },
+    'zh-TW': { front: '預覽專輯封面', missing: '此發行版本沒有封面。', file: '目前封面', new: 'Cover Art Archive 封面預覽', choose: '選擇此發行版本', more: '無法取得完整發行資訊，僅載入已知欄位。' },
 };
 
 export function MusicBrainzDraftSearch({ query, onQuery, currentCover, onPick, onCoverPreview }: {
@@ -18,7 +18,7 @@ export function MusicBrainzDraftSearch({ query, onQuery, currentCover, onPick, o
 }) {
     const { t, i18n } = useTranslation();
     const lang = i18n?.resolvedLanguage ?? i18n?.language;
-    const copy = COPY[lang === 'zh-TW' ? 'tw' : lang === 'zh-CN' ? 'cn' : lang === 'ja' || lang === 'ko' ? lang : 'en'];
+    const copy = COPY[resolveAppCopyLanguage(lang)];
     const [results, setResults] = useState<MusicBrainzDraftCandidate[]>([]);
     const [state, setState] = useState<'idle' | 'loading' | 'done' | 'failed'>('idle');
     const [selected, setSelected] = useState<MusicBrainzDraftCandidate | null>(null);

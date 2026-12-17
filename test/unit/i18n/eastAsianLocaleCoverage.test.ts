@@ -175,3 +175,18 @@ describe.each([['ja', ja], ['ko', ko]] as const)('%s mod and Smart Beat settings
         }
     });
 });
+
+describe.each([['ja', ja], ['ko', ko]] as const)('%s individual Smart Beat effects', (_language, bundle) => {
+    it('covers each effect name, description and strength control', () => {
+        const options = bundle.options as Readonly<Record<string, unknown>>;
+        for (const [key, value] of Object.entries(en.options)) {
+            if (!/^beatEffect(?:_|Part_)/.test(key) || typeof value !== 'string') continue;
+            const translated = options[key];
+            expect(typeof translated === 'string' && translated.trim(), key).toBeTruthy();
+            expect(placeholders(translated as string), key).toEqual(placeholders(value));
+            for (const engine of ['beat_this', 'HTDemucs']) {
+                if (value.includes(engine)) expect(translated, key).toContain(engine);
+            }
+        }
+    });
+});

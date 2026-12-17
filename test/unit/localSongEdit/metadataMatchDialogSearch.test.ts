@@ -4,9 +4,10 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocalSongMetadataMatchDialog } from '@/components/modal/LocalSongMetadataMatchDialog';
 import i18n from '@/i18n/config';
-import { searchOnlineMetadata, type OnlineMetadataCandidate } from '@/services/onlineMetadataSearchService';
+import { searchManualOnlineMetadata, type OnlineMetadataCandidate } from '@/services/onlineMetadataSearchService';
 import type * as OnlineMetadataSearchService from '@/services/onlineMetadataSearchService';
 import type { LocalSong, SongResult } from '@/types';
+import { buildLyricSearchQuery } from '@/utils/lyrics/searchQuery';
 
 // test/unit/localSongEdit/metadataMatchDialogSearch.test.ts
 // The metadata match window searches once as it opens, with the search text it starts from and against what the song
@@ -34,7 +35,7 @@ vi.mock('@/services/localSongShownMetadata', () => ({
 }));
 vi.mock('@/services/onlineMetadataSearchService', async (importOriginal) => ({
     ...await importOriginal<typeof OnlineMetadataSearchService>(),
-    searchOnlineMetadata: vi.fn(async () => []),
+    searchManualOnlineMetadata: vi.fn(async () => []),
 }));
 const persistDraft = vi.hoisted(() => vi.fn(async () => ({})));
 vi.mock('@/services/localLibraryCatalogService', async importOriginal => ({
@@ -74,7 +75,7 @@ const showRead = async () => {
     await act(async () => { state.resolveShown!(SHOWN); });
     await settle();
 };
-const searches = () => vi.mocked(searchOnlineMetadata).mock.calls.map(([source, query, target]) => ({ source, query, artist: target.artist }));
+const searches = () => vi.mocked(searchManualOnlineMetadata).mock.calls.map(([source, target, customQuery]) => ({ source, query: customQuery ?? buildLyricSearchQuery(target.title, target.artist, target.album), artist: target.artist }));
 const button = (label: string) => [...host!.querySelectorAll('button')].find(node => node.textContent === label)!;
 /** The titles in the result list. */
 const shownTitles = () => [...host!.querySelectorAll('button span.block.truncate.font-bold')].map(node => node.textContent);
@@ -82,8 +83,8 @@ const text = () => host!.textContent ?? '';
 
 beforeEach(() => {
     state.ready = ['qq', 'kugou'];
-    vi.mocked(searchOnlineMetadata).mockReset();
-    vi.mocked(searchOnlineMetadata).mockResolvedValue([]);
+    vi.mocked(searchManualOnlineMetadata).mockReset();
+    vi.mocked(searchManualOnlineMetadata).mockResolvedValue([]);
     host = document.createElement('div');
     document.body.appendChild(host);
     root = createRoot(host);
@@ -106,7 +107,7 @@ describe('the metadata match window searches by itself', () => {
         expect(searches()).toEqual([]);
         await act(async () => { state.resolveShown!({ ...SHOWN, artists: ['Someone Shown'] }); });
         await settle();
-        expect(searches()).toEqual([{ source: 'qq', query: 'Song - Someone - Album', artist: 'Someone Shown' }]);
+        expect(searches()).toEqual([{ source: 'qq', query: 'Song - Someone Shown - Album', artist: 'Someone Shown' }]);
     });
 
     it('still searches as it opens when what the song shows cannot be read', async () => {
@@ -136,7 +137,7 @@ describe('the metadata match window searches by itself', () => {
     });
 
     it('keeps the results and searches nothing when the tab already shown is chosen', async () => {
-        vi.mocked(searchOnlineMetadata).mockResolvedValue([candidate('qq', 'Song from QQ')]);
+        vi.mocked(searchManualOnlineMetadata).mockResolvedValue([candidate('qq', 'Song from QQ')]);
         await showRead();
         expect(shownTitles()).toEqual(['Song from QQ']);
 
@@ -148,7 +149,7 @@ describe('the metadata match window searches by itself', () => {
 
     it('drops what the source before found when it answers after the tab was changed', async () => {
         let answerQq: (value: OnlineMetadataCandidate[]) => void = () => {};
-        vi.mocked(searchOnlineMetadata).mockImplementation(source => (source === 'qq'
+        vi.mocked(searchManualOnlineMetadata).mockImplementation(source => (source === 'qq'
             ? new Promise((resolve) => { answerQq = resolve; })
             : Promise.resolve([candidate('kugou', 'Song from KuGou')])));
         await showRead();
@@ -164,7 +165,7 @@ describe('the metadata match window searches by itself', () => {
 
     it('clears the results and searches the next source when the one shown goes away', async () => {
         let answerKugou: (value: OnlineMetadataCandidate[]) => void = () => {};
-        vi.mocked(searchOnlineMetadata).mockImplementation(source => (source === 'qq'
+        vi.mocked(searchManualOnlineMetadata).mockImplementation(source => (source === 'qq'
             ? Promise.resolve([candidate('qq', 'Song from QQ')])
             : new Promise((resolve) => { answerKugou = resolve; })));
         await showRead();
@@ -193,7 +194,7 @@ describe('the metadata match window says how a search ended', () => {
 
     it('says the search failed when it did', async () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-        vi.mocked(searchOnlineMetadata).mockRejectedValue(new Error('offline'));
+        vi.mocked(searchManualOnlineMetadata).mockRejectedValue(new Error('offline'));
         await showRead();
         expect(text()).toContain(i18n.t('search.error'));
         expect(text()).not.toContain(i18n.t('localMusic.enterMetadataSearch'));
