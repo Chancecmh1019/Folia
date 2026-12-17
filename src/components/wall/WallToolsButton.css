@@ -484,6 +484,20 @@ button.lattice-tools-slider-icon[aria-pressed="true"] { color: var(--text-accent
     );
 }
 
-@media (max-width: 640px) {
-    .lattice-tools { --wall-tools-edge-gap: 16px; }
+@media (max-width: 640px), (any-pointer: coarse), (hover: none) {
+    .lattice-tools.dock-companion--wall-tools,
+    .lattice-tools.dock-companion--wall-tools.is-docked {
+        position: fixed;
+        right: calc(24px + env(safe-area-inset-right, 0px));
+        --wall-tools-safe-bottom: calc(max(24px, var(--wall-tools-bottom, 24px)) + env(safe-area-inset-bottom, 0px));
+        translate: none;
+    }
+
+    /* Browser media rules own geometry independently of pointer-event state.
+       This wrapper never shifts or scales out of the viewport on compact phones. */
+    .lattice-tools [data-full-touch-target] {
+        translate: none;
+        scale: none;
+        opacity: 1;
+    }
 }

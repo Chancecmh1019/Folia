@@ -1219,6 +1219,19 @@
             "ja": "アカウントの確認には従来のロケール規則を適用します。検索には設定したカタログ言語を引き続き使用します。実際のアカウントでの動作はサービス側の状況に依存します。",
             "ko": "계정 확인에는 원래 로그인 언어 규칙을 사용하고 검색에는 선택한 카탈로그 언어를 유지합니다. 실제 계정 로그인 결과는 서비스 환경에 따라 달라질 수 있습니다."
           }
+        },
+        {
+          "id": "mp3-id3-writeback",
+          "kind": "feat",
+          "scope": "library",
+          "summary": "Preview and confirm MP3 ID3 edits on desktop",
+          "detail": {
+            "en": "Folia keeps a verified backup and can restore the original after a restart. The Linux file-selection and recovery flow passed automated testing.",
+            "zh-TW": "桌面版可先預覽、再確認寫入 MP3 的 ID3 標籤。Folia 會保留經驗證的備份，重新啟動後也能復原原檔。Linux 已通過原生選檔及復原的自動化測試。",
+            "zh-CN": "桌面版可先预览、再确认写入 MP3 的 ID3 标签。Folia 会保留经过验证的备份，重新启动后也能恢复原文件。Linux 已通过原生文件选择及恢复的自动化测试。",
+            "ja": "デスクトップ版では MP3 の ID3 タグをプレビューし、確認してから書き込めます。検証済みのバックアップから再起動後も元のファイルを復元できます。Linux のファイル選択と復元は自動テスト済みです。",
+            "ko": "데스크톱에서 MP3 ID3 태그를 미리 확인한 뒤 저장할 수 있습니다. 검증된 백업으로 재시작 후에도 원본을 복원할 수 있습니다. Linux의 파일 선택과 복원은 자동 테스트를 통과했습니다."
+          }
         }
       ]
     }

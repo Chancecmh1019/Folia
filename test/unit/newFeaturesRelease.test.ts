@@ -30,8 +30,11 @@ describe('independent release notes', () => {
 describe('bundled release-note data', () => {
     it('contains exact Dev notes and never substitutes them for another Dev build', () => {
         expect(getReleaseNotes('0.0.1-dev.1', 'zh-TW')?.intro).toContain('開發測試版');
-        expect(getReleaseNotes('0.0.1-dev.1', 'en')?.sections.flatMap(section => section.items)).toHaveLength(
-            getReleaseNotes('0.0.1', 'en')?.sections.flatMap(section => section.items).length ?? 0);
+        const stable = getReleaseNotes('0.0.1', 'en')!.sections.flatMap(section => section.items);
+        const dev = getReleaseNotes('0.0.1-dev.1', 'en')!.sections.flatMap(section => section.items);
+        expect(dev.map(item => item.id)).toEqual(expect.arrayContaining(stable.map(item => item.id)));
+        expect(dev.find(item => item.id === 'mp3-id3-writeback')?.summary).toContain('on desktop');
+        expect(stable.some(item => item.id === 'mp3-id3-writeback')).toBe(false);
         expect(getReleaseNotes('0.0.1-dev.2')).toBeNull();
     });
 
