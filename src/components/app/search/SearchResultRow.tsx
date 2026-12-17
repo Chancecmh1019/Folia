@@ -8,6 +8,7 @@ import { getSizedCoverUrl } from '../../../utils/coverUrl';
 import { traditionalMusicText } from '../../../utils/traditionalMusicDisplay';
 import { getSongTag, isSongUnavailable } from '../../../services/onlineMusic/songAvailability';
 import { canResolveSongCatalogRef } from '../../../services/onlineMusic/catalogRefs';
+import { getHearthisPlayer } from '../../../services/onlineMusic/hearthisEmbed';
 import { getProviderSongMetadata } from '../../../services/onlineMusic/songMetadata';
 
 // src/components/app/search/SearchResultRow.tsx
@@ -48,6 +49,7 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
 }) => {
     const { t } = useTranslation();
     const isUnavailable = isSongUnavailable(track);
+    const providerPlayer = getHearthisPlayer(track);
     const tag = getSongTag(track, { unavailable: t('status.songUnavailableTag'), video: t('status.songVideoTag') });
     const metadata = getProviderSongMetadata(track);
     const coverUrl = getSizedCoverUrl(metadata.coverUrl, 120);
@@ -71,7 +73,7 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
                     disabled={isUnavailable}
                     onClick={() => onPlayTrack(track)}
                     className="search-row-cover disabled:cursor-not-allowed"
-                    aria-label={t('search.playTrack')}
+                    aria-label={t(providerPlayer ? 'search.openHearthisPlayer' : 'search.playTrack')}
                 >
                     {coverUrl ? (
                         <img src={coverUrl} alt="" loading="lazy" />
@@ -147,7 +149,7 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
                     {formatDuration(metadata.durationMs)}
                 </span>
                 {/* 行尾的三颗与队列那颗一样，宽屏上悬停或键盘聚焦这一行才出现（search.css 的 .search-row-action）。 */}
-                {!isUnavailable && onCollectTrack && (
+                {!isUnavailable && !providerPlayer && onCollectTrack && (
                     <button
                         type="button"
                         onClick={() => onCollectTrack(track)}
@@ -159,7 +161,7 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
                         <NotebookPen size={16} />
                     </button>
                 )}
-                {!isUnavailable && onSaveTrackToPlaylist && canSaveTrackToPlaylist?.(track) && (
+                {!isUnavailable && !providerPlayer && onSaveTrackToPlaylist && canSaveTrackToPlaylist?.(track) && (
                     <button
                         type="button"
                         onClick={() => onSaveTrackToPlaylist(track)}
@@ -171,7 +173,7 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
                         <Star size={16} />
                     </button>
                 )}
-                {!isUnavailable && (
+                {!isUnavailable && !providerPlayer && (
                     <button
                         type="button"
                         onClick={() => onAddTrackToQueue(track)}

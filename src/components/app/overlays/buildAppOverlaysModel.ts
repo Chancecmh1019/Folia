@@ -84,6 +84,7 @@ export type AppOverlaysDeps = {
     handleSearchOverlaySubmit: SearchOverlayProps['onSubmitSearch'];
     handleSearchLoadMore: () => Promise<void>;
     handleSearchResultPlay: (track: UnifiedSong) => void;
+    pauseBeforeProviderSearchPlayer?: () => void;
     handleSearchResultAddToQueue: (track: UnifiedSong) => void;
     handleSearchResultArtistOpen: SearchOverlayProps['onOpenArtist'];
     handleSearchResultAlbumOpen: SearchOverlayProps['onOpenAlbum'];
@@ -136,6 +137,7 @@ export const buildAppOverlaysModel = ({
     handleSearchOverlaySubmit,
     handleSearchLoadMore,
     handleSearchResultPlay,
+    pauseBeforeProviderSearchPlayer,
     handleSearchResultAddToQueue,
     handleSearchResultArtistOpen,
     handleSearchResultAlbumOpen,
@@ -231,6 +233,7 @@ export const buildAppOverlaysModel = ({
                 onSubmitSearch: handleSearchOverlaySubmit,
                 onLoadMore: handleSearchLoadMore,
                 onPlayTrack: handleSearchResultPlay,
+                onPauseBeforeProviderPlayer: pauseBeforeProviderSearchPlayer,
                 onAddTrackToQueue: handleSearchResultAddToQueue,
                 onOpenArtist: handleSearchResultArtistOpen,
                 onOpenAlbum: handleSearchResultAlbumOpen,

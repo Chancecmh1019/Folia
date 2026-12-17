@@ -1,5 +1,5 @@
 import { searchFailureLabel } from '@/utils/searchFailureLabel';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,8 @@ import { useCollectionNavigationStore } from '../../../stores/useCollectionNavig
 import { shouldShowSearchNoResults, useSearchSources, type WebSearchNotice } from './searchSources';
 import { collectToScratchpad } from '../../../stores/useScratchpadStore';
 import { canOpenPlaylistPickerFor, openAddSongsToPlaylist } from '../../../stores/useAddToPlaylistStore';
+import { getHearthisPlayer, type HearthisPlayer } from '../../../services/onlineMusic/hearthisEmbed';
+import ThemedDialog from '../../shared/ThemedDialog';
 import './search.css';
 
 // src/components/app/search/SearchWorkspace.tsx
@@ -43,6 +45,7 @@ type SearchWorkspaceProps = {
     onSubmitSearch: (source?: SearchSource, kind?: SearchKind) => void;
     onLoadMore: () => void;
     onPlayTrack: (track: UnifiedSong) => void;
+    onPauseBeforeProviderPlayer?: () => void;
     onAddTrackToQueue: (track: UnifiedSong) => void;
     onOpenArtist: (track: UnifiedSong, artistName: string, artistId?: MediaId, entityId?: string) => void;
     onOpenAlbum: (track: UnifiedSong, albumName: string, albumId?: MediaId, entityId?: string) => void;
@@ -71,6 +74,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     onSubmitSearch,
     onLoadMore,
     onPlayTrack,
+    onPauseBeforeProviderPlayer,
     onAddTrackToQueue,
     onOpenArtist,
     onOpenAlbum,
@@ -112,6 +116,19 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         setSearchQuery: state.setSearchQuery,
         setSearchScrollTop: state.setSearchScrollTop,
     })));
+    const [providerPlayer, setProviderPlayer] = useState<(HearthisPlayer & { title: string }) | null>(null);
+    useEffect(() => {
+        if (!isSearchOpen || searchSourceTab !== 'hearthis') setProviderPlayer(null);
+    }, [isSearchOpen, searchSourceTab]);
+    const playSearchTrack = useCallback((track: UnifiedSong) => {
+        const provider = getHearthisPlayer(track);
+        if (!provider) {
+            onPlayTrack(track);
+            return;
+        }
+        if (provider.iframeUrl) onPauseBeforeProviderPlayer?.();
+        setProviderPlayer({ ...provider, title: track.name });
+    }, [onPauseBeforeProviderPlayer, onPlayTrack]);
     const results = useMemo(() => {
         const raw = searchResults || [];
         return resolveTrackDisplay ? raw.map(resolveTrackDisplay) : raw;
@@ -146,7 +163,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     }, [activeProviderId, isSearchOpen, onSubmitSearch, sources, submittedQuery]);
 
     useEffect(() => {
-        if (!isSearchOpen || hasCollection) return;
+        if (!isSearchOpen || hasCollection || providerPlayer) return;
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
@@ -155,9 +172,22 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [hasCollection, isSearchOpen, onClose]);
+    }, [hasCollection, isSearchOpen, onClose, providerPlayer]);
 
     return (
+        <>
+        {providerPlayer && isSearchOpen && searchSourceTab === 'hearthis' && (
+            <ThemedDialog isOpen isDaylight={isDaylight} size="m" onClose={() => setProviderPlayer(null)}
+                title={providerPlayer.title} description={t('search.hearthisPlayerNote')}>
+                {providerPlayer.iframeUrl && (
+                    <iframe key={providerPlayer.iframeUrl} src={providerPlayer.iframeUrl} title={t('search.openHearthisPlayer')}
+                        sandbox="allow-scripts allow-same-origin" referrerPolicy="origin"
+                        className="block h-[200px] w-full border-0" />
+                )}
+                <a href={providerPlayer.pageUrl} target="_blank" rel="noopener noreferrer"
+                    className="mt-3 inline-block text-sm underline">{t('search.openHearthisPage')}</a>
+            </ThemedDialog>
+        )}
         <AnimatePresence>
             {isSearchOpen && (
                 <motion.section
@@ -270,7 +300,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                         revealKey={`${searchSourceTab}:${searchKind}:${submittedQuery}`}
                                         scrollTop={scrollTop}
                                         onScrollTopChange={setSearchScrollTop}
-                                        onPlayTrack={onPlayTrack}
+                                        onPlayTrack={playSearchTrack}
                                         onAddTrackToQueue={onAddTrackToQueue}
                                         onCollectTrack={collectTrack}
                                         canSaveTrackToPlaylist={canOpenPlaylistPickerFor}
@@ -312,6 +342,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                 </motion.section>
             )}
         </AnimatePresence>
+        </>
     );
 };
 

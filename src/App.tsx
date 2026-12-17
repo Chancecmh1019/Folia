@@ -2306,6 +2306,7 @@ export default function App() {
         handleSearchOverlaySubmit,
         handleSearchLoadMore,
         handleSearchResultPlay,
+        pauseBeforeProviderSearchPlayer: pausePlayback,
         handleSearchResultAddToQueue,
         handleSearchResultArtistOpen,
         handleSearchResultAlbumOpen,
