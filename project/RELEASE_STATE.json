@@ -1,5 +1,6 @@
 {
   "lastPublished": null,
+  "publicReleaseNotes": "English only, without a language heading. In-app notes remain localized.",
   "initialCandidate": {
     "branch": "release/integration-20261215",
     "base": "b92927e980d352ca20770be7c79b0e8a5093fadf",

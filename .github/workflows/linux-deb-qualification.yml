@@ -1,7 +1,7 @@
 name: Linux Debian installer qualification
 on:
   push:
-    branches: [engineering/linux-deb-qualification]
+    branches: [engineering/linux-deb-qualification, release/0.0.1-dev.1]
 permissions:
   contents: read
 concurrency:
@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 40
     env:
       FOLIA_LINUX_QUALIFICATION: '1'
+      FOLIA_DESKTOP_DEV_QUALIFICATION: ${{ github.ref_name == 'release/0.0.1-dev.1' && '0.0.1-dev.1' || '' }}
       FOLIA_BUNDLED_SOURCES: ''
       FOLIA_LYRIC_FALLBACK_PLATFORMS: ''
       FOLIA_COMMIT_NAME_LOOKUP: 'off'
@@ -33,6 +34,9 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [[ "$GITHUB_REF_NAME" == release/0.0.1-dev.1 ]]; then
+            test "$(node -p 'require("./package.json").version')" = "$FOLIA_DESKTOP_DEV_QUALIFICATION"
+          fi
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y xvfb xauth libgtk-3-0
           npm ci --ignore-scripts --no-audit --no-fund

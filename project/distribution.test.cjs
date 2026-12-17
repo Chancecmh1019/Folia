@@ -135,6 +135,13 @@ test('isolated Windows x64 qualification may run the native build hook', () => {
   assert.equal(allowed({}, { GITHUB_REF: integrationRef, GITHUB_WORKFLOW_REF: workflowAt(integrationRef) }), true);
   assert.equal(allowed({}, { GITHUB_REF: integrationRef }), false);
   const mainRef = 'refs/heads/main';
+  const devRef = 'refs/heads/release/0.0.1-dev.1';
+  const dev = { GITHUB_REF: devRef,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@' + devRef };
+  assert(allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.1' }));
+  assert(!allowed({}, dev));
+  assert(!allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.2-dev.1' }));
+  assert(!allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.1', GITHUB_EVENT_NAME: 'pull_request' }));
   assert.equal(allowed({}, { GITHUB_REF: mainRef, GITHUB_WORKFLOW_REF: workflowAt(mainRef) }), false);
   const unrelatedRef = integrationRef + '-other';
   assert.equal(allowed({}, { GITHUB_REF: unrelatedRef, GITHUB_WORKFLOW_REF: workflowAt(unrelatedRef) }), false);
@@ -167,6 +174,13 @@ test('Linux qualification permits only a hosted, internal x64 Debian build', () 
   };
   const allowed = (c = {}, e = {}) => isIsolatedLinuxQualification({ ...context, ...c }, { ...env, ...e }, 'linux', 'x64');
   assert(allowed());
+  const devRef = 'refs/heads/release/0.0.1-dev.1';
+  const dev = { GITHUB_REF: devRef,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/linux-deb-qualification.yml@' + devRef };
+  assert(allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.1' }));
+  assert(!allowed({}, dev));
+  assert(!allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.2-dev.1' }));
+  assert(!allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.1', GITHUB_EVENT_NAME: 'pull_request' }));
   for (const override of [
     { GITHUB_REF: 'refs/heads/main' }, { GITHUB_EVENT_NAME: 'pull_request' },
     { GITHUB_WORKFLOW_REF: undefined }, { RUNNER_ENVIRONMENT: 'self-hosted' },
@@ -198,6 +212,13 @@ test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build'
   const feedback = { GITHUB_REF: feedbackRef,
     GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/macos-dmg-qualification.yml@' + feedbackRef };
   assert(allowed({}, feedback));
+  const devRef = 'refs/heads/release/0.0.1-dev.1';
+  const dev = { GITHUB_REF: devRef,
+    GITHUB_WORKFLOW_REF: 'Chancecmh1019/Folia/.github/workflows/macos-dmg-qualification.yml@' + devRef };
+  assert(allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.1' }));
+  assert(!allowed({}, dev));
+  assert(!allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.2-dev.1' }));
+  assert(!allowed({}, { ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.1', GITHUB_EVENT_NAME: 'pull_request' }));
   assert(!allowed({}, { ...feedback, GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF }));
   assert(!allowed({ targets: [{ name: 'zip' }] }, feedback));
   assert(!allowed({}, { ...feedback, RUNNER_ENVIRONMENT: 'self-hosted' }));
