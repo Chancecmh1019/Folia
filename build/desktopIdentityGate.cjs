@@ -127,4 +127,4 @@ function assertIndependentDesktopPackagingReady(manifest, context, env = process
   }
 }
 
-module.exports = { assertIndependentDesktopIdentity, assertIndependentDesktopPackagingReady, isIsolatedWindowsQualification, isIsolatedLinuxQualification, qualificationDirectoryName, linuxQualificationDirectoryName, isIsolatedMacQualification, macQualificationDirectoryName };
+module.exports = { isDevQualification, assertIndependentDesktopIdentity, assertIndependentDesktopPackagingReady, isIsolatedWindowsQualification, isIsolatedLinuxQualification, qualificationDirectoryName, linuxQualificationDirectoryName, isIsolatedMacQualification, macQualificationDirectoryName };

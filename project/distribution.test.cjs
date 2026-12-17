@@ -233,3 +233,16 @@ test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build'
     { packager: { ...packager, info: { options: { publish: 'always' } } } },
   ]) assert(!allowed(override));
 });
+
+test('Windows Dev qualification retains all six modules only for the exact Dev 1 lane', () => {
+  const { windowsSourceProfile } = require('./windows-fixtures/qualify-player.cjs');
+  const dev = { GITHUB_REF: 'refs/heads/release/0.0.1-dev.1', FOLIA_DESKTOP_DEV_QUALIFICATION: '0.0.1-dev.1' };
+  assert.deepEqual(windowsSourceProfile(dev), {
+    expandedSmoke: true, onlineSmoke: true, name: 'expanded-smoke',
+    sources: 'qq,kugou,ytm,bodian,fnmusic,lxmusic', lyrics: 'qq,kugou,netease',
+  });
+  assert.equal(windowsSourceProfile({ ...dev, FOLIA_DESKTOP_DEV_QUALIFICATION: '' }).name, 'local-only');
+  assert.equal(windowsSourceProfile({ ...dev, GITHUB_REF: 'refs/heads/release/0.0.1-dev.2' }).name, 'local-only');
+  assert.equal(windowsSourceProfile({ GITHUB_REF: 'refs/heads/engineering/windows-upstream-parity' }).name, 'online-smoke');
+  assert.equal(windowsSourceProfile({ GITHUB_REF: 'refs/heads/engineering/windows-folia-branding' }).name, 'expanded-smoke');
+});
