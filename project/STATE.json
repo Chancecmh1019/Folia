@@ -31,7 +31,7 @@
     "kind": "prerelease",
     "publishedAt": "2026-12-17T05:23:47Z"
   },
-  "next": "FOL-12: finish Tempera and Lumiere visualizer controls, including performance and image-backup explanations. Protected Commons preview remains independent of existing Production authorization.",
+  "next": "FOL-12: localize the next renderer controls and warnings (Hanabi and Machi). Protected Commons preview remains independent of existing Production authorization.",
   "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c",
   "priorRecordedRelease": {
     "tag": "v0.0.1-web.preview.4",
@@ -130,7 +130,7 @@
       "FOL-09": "Partial: local playback works without sign-in; public catalog/audio rights and guest flows vary by provider; see existing #62.",
       "FOL-10": "Partial: separate YTM private items and account Mix in mocked integration; authorized live test pending.",
       "FOL-11": "Partial: MusicBrainz/artwork and MP3 ID3 flows are present; broader formats and batch/write recovery acceptance are not established.",
-      "FOL-12": "Partial: four fixed autonyms; Japanese and Korean visible but disabled at 3958/7492 keys each. Do not enable them without full validation.",
+      "FOL-12": "Partial: four fixed autonyms; Japanese and Korean visible but disabled at 4081/7492 keys each. Do not enable them without full validation.",
       "FOL-13": "Partial: updated user entry points; not all documentation is equivalently translated.",
       "FOL-14": "Partial: three-service route responds publicly; exact dev.2 release deployment and authorized functions still pending.",
       "FOL-15": "Partial: 7c8daf9 hosted four-platform bundle succeeded; downloaded macOS first open, production deployment and any new SHA are not qualified.",
@@ -144,10 +144,10 @@
     },
     "checkpoint": {
       "issue": "FOL-12",
-      "asOf": "2026-12-18T05:31:00+08:00",
-      "codeCommit": "e7468f31a51cfe405353480d420ece3fd31ad69e",
-      "tested": "538 locale tests passed locally. Japanese and Korean: 3958/7492 keys each, both disabled. Two reviewed Commons recordings passed guest playback locally.",
-      "nextAction": "FOL-12: finish Tempera and Lumiere visualizer controls, including performance and image-backup explanations. Protected Commons preview remains independent of existing Production authorization.",
+      "asOf": "2026-12-18T05:52:00+08:00",
+      "codeCommit": "da29db7664e62a78197c0b71739e0d0f7941f7bd",
+      "tested": "538 locale tests passed locally. Japanese and Korean: 4081/7492 keys each, both disabled. Two reviewed Commons recordings passed guest playback locally.",
+      "nextAction": "FOL-12: localize the next renderer controls and warnings (Hanabi and Machi). Protected Commons preview remains independent of existing Production authorization.",
       "pendingPromotion": "hearthis.at guest search and official player passed hosted preview 41575ddd7da43ff67b532e817c2e6437737fde3c; production promotion is pending identity verification. Do not substitute a later localization SHA."
     }
   }
