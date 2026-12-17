@@ -111,3 +111,24 @@ describe.each([['ja', ja], ['ko', ko]] as const)('%s library and execute-mode pa
         }
     });
 });
+
+describe.each([['ja', ja], ['ko', ko]] as const)('%s visualizer picker and renderer controls', (_language, bundle) => {
+    it('translates each picker explanation without changing its structure', () => {
+        const base = flattenLocale(en.commandPalette.pickerDescription);
+        const actual = flattenLocale(bundle.commandPalette.pickerDescription);
+        expect(Object.keys(actual).sort()).toEqual(Object.keys(base).sort());
+        for (const key of Object.keys(base)) {
+            expect(actual[key].trim(), key).not.toBe('');
+            expect(placeholders(actual[key]), key).toEqual(placeholders(base[key]));
+        }
+    });
+    it('covers every Classic, Partita, Fume, Cappella, Tilt, Claddagh, Pendolo, Sonnet and Diorama option', () => {
+        const options = bundle.options as Readonly<Record<string, unknown>>;
+        for (const [key, value] of Object.entries(en.options)) {
+            if (!/^(classic|partita|fume|cappella|tilt|claddagh|pendolo|sonnet|diorama)/.test(key) || typeof value !== 'string') continue;
+            const translated = options[key];
+            expect(typeof translated === 'string' && translated.trim(), key).toBeTruthy();
+            expect(placeholders(translated as string), key).toEqual(placeholders(value));
+        }
+    });
+});
