@@ -27,8 +27,8 @@ const wallAnchorState = (page: Page) => page.getByRole('button', { name: 'Wall t
             bottom: style.bottom, translate: style.translate, wrapperTranslate: wrapper.translate } };
 });
 
-const boot = async (page: Page) => {
-    await installBaseState(page, { kugouMode: 'guest' });
+const boot = async (page: Page, preserveNativeMediaQueries = false) => {
+    await installBaseState(page, { kugouMode: 'guest', preserveNativeMediaQueries });
     await page.addInitScript(() => {
         localStorage.setItem('library_suite', 'bravais');
         localStorage.setItem('player_volume', '0.5');
@@ -152,7 +152,7 @@ test.describe('mobile wall controls', () => {
     for (const width of [320, 360, 393]) {
         test(`the wall tools open and close within a ${width}px touch viewport`, async ({ page }) => {
             await page.setViewportSize({ width, height: 720 });
-            await boot(page);
+            await boot(page, true);
             const button = page.getByRole('button', { name: 'Wall tools', exact: true });
             const tapInside = async () => {
                 const box = await button.boundingBox();
@@ -176,7 +176,7 @@ test.describe('mobile wall controls', () => {
 test('narrow fine-pointer touch viewport keeps the wall tools inside the edge', async ({ page }) => {
     await page.setViewportSize({ width: 393, height: 720 });
     expect(await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)).toBe(true);
-    await boot(page);
+    await boot(page, true);
     const button = page.getByRole('button', { name: 'Wall tools', exact: true });
     await expect(button).toBeVisible();
     const box = await button.boundingBox();
