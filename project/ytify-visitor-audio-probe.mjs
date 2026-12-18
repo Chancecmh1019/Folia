@@ -7,6 +7,7 @@
  * Output proves measured audio only, never recording equivalence or reuse rights.
  */
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 
 const TRACK_ID = 'Ggaks-34Fuc';
@@ -56,8 +57,21 @@ function startMonitor() {
   return { p, recent, audible, stop, get error() { return error; }, get seconds() { return rmsBySecond.length; } };
 }
 
+async function isolatedMediaOrigin() {
+  const html = '<!doctype html><html><body><audio id="media" crossorigin="anonymous" controls></audio><button id="play" onclick="document.querySelector(\'audio\').play()">Play</button></body></html>';
+  const server = createServer((_request, response) => {
+    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    response.end(html);
+  });
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  return { server, origin: 'http://127.0.0.1:' + server.address().port };
+}
+
 const routes = new Map();
-let selected = false, browser, context;
+let selected = false, browser, context, localOrigin;
 let stage = 'initialize';
 let result = {
   recordingId: TRACK_ID,
@@ -67,6 +81,8 @@ let result = {
   decodedSpeakerAudioNearEnd: false,
   fullSongRecordingIdentityByListeningConfirmed: false,
   inFoliaPlaybackConfirmed: false,
+  independentOriginPlaybackTested: false,
+  independentOriginAudioPlayed: false,
 };
 const monitor = startMonitor();
 
@@ -94,6 +110,9 @@ try {
     if (!kind) return;
     const key = kind + ':' + response.status();
     routes.set(key, (routes.get(key) || 0) + 1);
+    if (kind === 'saavn-media') {
+      result.ytifyResponseAllowOrigin = response.headers()['access-control-allow-origin'] || null;
+    }
   });
   stage = 'visit';
   await page.goto('https://ytify.pp.ua/?q=PENTAGON%20Coward&f=song', {
@@ -165,6 +184,47 @@ try {
   result.decodedSpeakerAudioNearEnd = monitor.audible(result.speakerRmsNearEnd);
   result.seekReachedNearEnd = result.nearEnd?.currentTime >= 185;
   result.audioMediaHost = result.nearEnd?.host || result.afterThirtySeconds?.host || null;
+
+  // Probe the actual browser CORS contract from a separate, isolated local
+  // origin. The URL is obtained in memory, not printed, cached or uploaded.
+  // This is not a Folia playback test or a substitute for provider permission.
+  stage = 'independent-origin-crossorigin-anonymous-playback';
+  result.independentOriginPlaybackTested = true;
+  try {
+    const source = await page.evaluate(() => {
+      const a = window.__foliaAudioInstances?.[0] || document.querySelector('audio');
+      a?.pause();
+      return a?.currentSrc || a?.src || '';
+    });
+    if (safeHost(source) !== 'aac.saavncdn.com') {
+      throw new Error('Unexpected source host: independent-origin test skipped');
+    }
+    localOrigin = await isolatedMediaOrigin();
+    const page2 = await context.newPage();
+    await page2.goto(localOrigin.origin, { waitUntil: 'domcontentloaded', timeout: 8000 });
+    await page2.evaluate(url => { document.getElementById('media').src = url; }, source);
+    await page2.locator('#play').click();
+    await page2.waitForFunction(() => {
+      const a = document.querySelector('audio');
+      return Boolean(a && !a.paused && a.currentTime > 3);
+    }, undefined, { timeout: 14000 });
+    await sleep(4000);
+    result.independentOrigin = await page2.evaluate(() => {
+      const a = document.querySelector('audio');
+      return {
+        playing: !a.paused, currentTime: Number(a.currentTime.toFixed(2)),
+        duration: Number(a.duration.toFixed(2)), errorCode: a.error?.code ?? null,
+      };
+    });
+    result.independentOriginSpeakerRms = monitor.recent(4);
+    result.independentOriginAudioPlayed = Boolean(
+      result.independentOrigin.playing && result.independentOrigin.currentTime > 3 &&
+      monitor.audible(result.independentOriginSpeakerRms)
+    );
+  } catch (error) {
+    result.independentOriginFailure = String(error?.message || error)
+      .split('\\n')[0].replace(/https?:\\/\\/[^\\s]+/gu, '[media URL]').slice(0, 180);
+  }
 } catch (err) {
   result.failedAt = stage;
   result.error = String(err?.message || err).split('\n')[0].slice(0, 220);
@@ -182,6 +242,7 @@ try {
   );
   console.log(JSON.stringify(result, null, 2));
   monitor.stop();
+  if (localOrigin) await new Promise(resolve => localOrigin.server.close(resolve));
   await context?.close().catch(() => {});
   await browser?.close().catch(() => {});
 }
