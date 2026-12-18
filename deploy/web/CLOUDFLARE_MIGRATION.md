@@ -10,7 +10,10 @@ the replacement passes acceptance and its backup is available.
    and deploy the repository's Worker alongside `dist`. Use Git-connected
    deployment or an approved GitHub Actions identity scoped to that Worker.
 2. Exercise `/build-info.json`, `/runtime-config.js`, application deep links,
-   existing service-worker updates and unknown API 404 responses. Search and
+   existing service-worker updates and unknown API 404 responses. The
+   build receipt should be JSON with the exact full Git SHA and
+   `Cache-Control: no-store`, never the single-page app HTML. Workers
+   Builds receives the SHA from the provider, not a guessed branch tip. Search and
    play per provider with an authorized tester; record real audio evidence
    separately from fixture results. QQ sessions, approved upstream KuGou,
    external Mornye and third-party credentials require their own new-host

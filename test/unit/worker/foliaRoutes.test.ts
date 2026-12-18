@@ -59,6 +59,17 @@ describe('Cloudflare Folia migration boundary', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('does not serve a cached receipt or mistake a SPA fallback for a deployed SHA', async () => {
+    const receipt = { version: '0.0.1-dev.2', sourceCommit: 'a1'.repeat(20), platform: 'web' };
+    const fetch = vi.fn(async () => Response.json(receipt, { headers: { 'Cache-Control': 'max-age=3600' } }));
+    const r = await worker.fetch(request('/build-info.json'), { ASSETS: { fetch } });
+    expect(await r.json()).toEqual(receipt);
+    expect(r.headers.get('cache-control')).toBe('no-store');
+    const fallback = await worker.fetch(request('/build-info.json'), { ASSETS: { fetch: asset() } });
+    expect(fallback.status).toBe(404);
+    expect(await fallback.json()).toEqual({ error: 'Build receipt not found' });
+  });
+
   it('never substitutes SPA HTML for disabled or unknown API paths', async () => {
     const fetch = asset();
     const env = { ASSETS: { fetch } };

@@ -52,6 +52,21 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    if (url.pathname === "/build-info.json") {
+      const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return Response.json({ error: "Method not allowed" }, { status: 405, headers: { ...headers, Allow: "GET, HEAD" } });
+      }
+      const receipt = await env.ASSETS.fetch(request);
+      if (!receipt.ok || !/^application\/json(?:\s*;|$)/iu.test(receipt.headers.get("content-type") ?? "")) {
+        await receipt.body?.cancel();
+        return Response.json({ error: "Build receipt not found" }, { status: 404, headers });
+      }
+      return new Response(request.method === "HEAD" ? null : receipt.body, {
+        status: receipt.status, headers: { ...headers, "Content-Type": "application/json; charset=utf-8" },
+      });
+    }
+
     if (url.pathname === "/runtime-config.js") {
       return webRuntimeConfigResponse({
         env, managedQq: true, publicLibrary: readMornyePublicConfig(env),

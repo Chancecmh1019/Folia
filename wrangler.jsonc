@@ -15,7 +15,8 @@
     "run_worker_first": [
       "/api",
       "/api/*",
-      "/runtime-config.js"
+      "/runtime-config.js",
+      "/build-info.json"
     ]
   }
 }

@@ -142,3 +142,18 @@ describe('public Web build receipt', () => {
         expect(resolveWebBuildReceipt({ VERCEL_ENV: 'production' }, '0.0.1', connected).deployment).toBe('unspecified');
     });
 });
+
+describe('Cloudflare Workers build identity', () => {
+    const connected = 'a1'.repeat(20);
+    const supplied = 'c5'.repeat(20);
+    it('prefers a full Workers Builds SHA, including when a checkout is absent', () => {
+        const env = { WORKERS_CI: '1', WORKERS_CI_COMMIT_SHA: connected.toUpperCase(), FOLIA_SOURCE_COMMIT: supplied };
+        expect(resolveFullSourceCommit(env, () => { throw Error('no checkout'); })).toBe(connected);
+        expect(resolveSourceCommit(env, () => '')).toBe(connected.slice(0, 7));
+    });
+    it('does not produce a full receipt from short, zero, or non-CI identifiers', () => {
+        expect(resolveFullSourceCommit({ WORKERS_CI: '1', WORKERS_CI_COMMIT_SHA: 'a12c567' }, () => '')).toBeNull();
+        expect(resolveFullSourceCommit({ WORKERS_CI: '1', WORKERS_CI_COMMIT_SHA: '0'.repeat(40), FOLIA_SOURCE_COMMIT: supplied }, () => '')).toBe(supplied);
+        expect(resolveFullSourceCommit({ WORKERS_CI_COMMIT_SHA: connected }, () => '')).toBeNull();
+    });
+});

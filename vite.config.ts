@@ -37,6 +37,8 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
   let gitBranch = '';
   if (process.env.VERCEL_GIT_COMMIT_REF) {
     gitBranch = process.env.VERCEL_GIT_COMMIT_REF;
+  } else if (process.env.WORKERS_CI === '1' && process.env.WORKERS_CI_BRANCH) {
+    gitBranch = process.env.WORKERS_CI_BRANCH;
   } else {
     try {
       gitBranch = execSync('git rev-parse --abbrev-ref HEAD').toString().trim();
@@ -173,7 +175,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
           importScripts: [localCoverWorkerImport],
           // Docker serves this file dynamically; it must never be pinned in the PWA precache.
           // The cover route is stored with the worker script itself, so precaching it is redundant.
-          globIgnores: ['**/runtime-config.js', '**/assets/folium-icons/**', '**/folia-cover-sw.js'],
+          globIgnores: ['**/runtime-config.js', '**/build-info.json', '**/assets/folium-icons/**', '**/folia-cover-sw.js'],
           runtimeCaching: [{
             // Per-icon chunks load on demand. Their names are content-hashed, so an icon cached on
             // first use can be served as-is when the app later starts offline.
@@ -195,7 +197,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
           }],
           // API navigations must reach the deployment platform instead of the SPA shell. Opening a
           // local cover in its own tab is a navigation too, and the cover route already answers it.
-          navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/__folia_cover\//]
+          navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/__folia_cover\//, /^\/(?:runtime-config\.js|build-info\.json)(?:\?|$)/]
         },
         manifest: {
           name: 'Folia Music',
