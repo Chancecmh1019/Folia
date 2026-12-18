@@ -114,7 +114,7 @@ try {
   result.selectedExactResult = true;
 
   const state = () => page.evaluate(() => {
-    const a = window.__foliaAudioInstances?.at(-1) || document.querySelector('audio');
+    const a = window.__foliaAudioInstances?.[0] || document.querySelector('audio');
     return a ? {
       paused: a.paused,
       ended: a.ended,
@@ -128,7 +128,7 @@ try {
 
   stage = 'start-playback';
   await page.waitForFunction(() => {
-    const a = window.__foliaAudioInstances?.at(-1) || document.querySelector('audio');
+    const a = window.__foliaAudioInstances?.[0] || document.querySelector('audio');
     return Boolean(a && !a.paused && a.currentTime > 1);
   }, undefined, { timeout: 35_000 });
   result.initial = await state();
@@ -155,7 +155,7 @@ try {
 
   stage = 'seek-near-end';
   await page.evaluate(() => {
-    const a = window.__foliaAudioInstances?.at(-1) || document.querySelector('audio');
+    const a = window.__foliaAudioInstances?.[0] || document.querySelector('audio');
     if (!a) throw new Error('No audio node for seek');
     a.currentTime = 185;
   });
