@@ -11,9 +11,9 @@ function assertIndependentDesktopIdentity(manifest) {
     windowsExecutable: 'folia',
     macExecutable: 'folia',
     appId: 'app.folia.player',
-    desktopName: 'chancecmh1019-folia.desktop',
-    linuxExecutable: 'chancecmh1019-folia',
-    linuxWindowClass: 'chancecmh1019-folia',
+    desktopName: 'folia.desktop',
+    linuxExecutable: 'folia',
+    linuxWindowClass: 'folia',
     windowsShortcut: 'folia',
     windowsMenuCategory: 'folia',
   };
@@ -37,6 +37,8 @@ function assertIndependentDesktopIdentity(manifest) {
     || githubDestination?.provider !== 'github' || githubDestination?.owner !== runtime.repository.owner
     || githubDestination?.repo !== runtime.repository.repo
     || normalize(build?.productName) !== expected.productName
+    || build?.deb?.packageName !== 'folia'
+    || build?.rpm?.packageName !== 'folia'
     || build?.linux?.syncDesktopName !== true
     || build?.nsis?.createDesktopShortcut !== false
     || build?.nsis?.deleteAppDataOnUninstall !== false
@@ -79,13 +81,14 @@ function isIsolatedWindowsQualification(context, env, platform = process.platfor
 }
 
 const linuxQualificationRef = 'refs/heads/engineering/linux-deb-qualification';
+const linuxBrandingQualificationRef = 'refs/heads/engineering/linux-folia-branding';
 const linuxQualificationDirectoryName = 'folia-deb-qualification';
 const linuxQualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/linux-deb-qualification.yml@';
 
 function isIsolatedLinuxQualification(context, env, platform = process.platform, arch = process.arch) {
   if (platform !== 'linux' || arch !== 'x64'
     || env.GITHUB_ACTIONS !== 'true' || env.RUNNER_ENVIRONMENT !== 'github-hosted'
-    || env.GITHUB_REPOSITORY !== 'Chancecmh1019/Folia' || ![linuxQualificationRef, dev2QualificationRef].includes(env.GITHUB_REF)
+    || env.GITHUB_REPOSITORY !== 'Chancecmh1019/Folia' || ![linuxQualificationRef, dev2QualificationRef, linuxBrandingQualificationRef].includes(env.GITHUB_REF)
     || env.GITHUB_WORKFLOW_REF !== linuxQualificationWorkflow + env.GITHUB_REF || env.GITHUB_EVENT_NAME !== 'push'
     || env.FOLIA_LINUX_QUALIFICATION !== '1' || !env.RUNNER_TEMP || !posix.isAbsolute(env.RUNNER_TEMP)) {
     return false;

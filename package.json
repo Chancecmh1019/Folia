@@ -1,7 +1,7 @@
 {
   "name": "chancecmh1019-folia",
   "productName": "Folia",
-  "desktopName": "chancecmh1019-folia.desktop",
+  "desktopName": "folia.desktop",
   "description": "Lyrics Reimagine",
   "author": {
     "name": "chthollyphile",
@@ -170,8 +170,8 @@
         "to": "trayTemplate@2x.png"
       },
       {
-        "from": "packaging/linux/chancecmh1019-folia.desktop",
-        "to": "linux/chancecmh1019-folia.desktop"
+        "from": "packaging/linux/folia.desktop",
+        "to": "linux/folia.desktop"
       },
       {
         "from": "packaging/linux/README-LINUX.txt",
@@ -255,8 +255,15 @@
       ],
       "include": "build/installer.nsh"
     },
+    "deb": {
+      "packageName": "folia",
+      "fpm": ["--conflicts", "chancecmh1019-folia", "--replaces", "chancecmh1019-folia"]
+    },
     "rpm": {
+      "packageName": "folia",
       "fpm": [
+        "--conflicts",
+        "chancecmh1019-folia",
         "--rpm-rpmbuild-define",
         "_build_id_links none"
       ]
@@ -274,11 +281,11 @@
       },
       "icon": "build/icon.png",
       "category": "AudioVideo",
-      "executableName": "chancecmh1019-folia",
+      "executableName": "folia",
       "syncDesktopName": true,
       "desktop": {
         "entry": {
-          "StartupWMClass": "chancecmh1019-folia"
+          "StartupWMClass": "folia"
         }
       }
     }

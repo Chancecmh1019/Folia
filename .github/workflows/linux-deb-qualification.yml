@@ -1,7 +1,7 @@
 name: Linux Debian installer qualification
 on:
   push:
-    branches: [engineering/linux-deb-qualification, engineering/dev2-parity-validation]
+    branches: [engineering/linux-deb-qualification, engineering/dev2-parity-validation, engineering/linux-folia-branding]
 permissions:
   contents: read
 concurrency:
@@ -15,8 +15,8 @@ jobs:
     timeout-minutes: 40
     env:
       FOLIA_LINUX_QUALIFICATION: '1'
-      FOLIA_BUNDLED_SOURCES: ${{ github.ref_name == 'engineering/dev2-parity-validation' && 'qq,kugou,ytm,bodian,fnmusic,lxmusic' || '' }}
-      FOLIA_LYRIC_FALLBACK_PLATFORMS: ${{ github.ref_name == 'engineering/dev2-parity-validation' && 'qq,kugou,netease' || '' }}
+      FOLIA_BUNDLED_SOURCES: ${{ (github.ref_name == 'engineering/dev2-parity-validation' || github.ref_name == 'engineering/linux-folia-branding') && 'qq,kugou,ytm,bodian,fnmusic,lxmusic' || '' }}
+      FOLIA_LYRIC_FALLBACK_PLATFORMS: ${{ (github.ref_name == 'engineering/dev2-parity-validation' || github.ref_name == 'engineering/linux-folia-branding') && 'qq,kugou,netease' || '' }}
       FOLIA_COMMIT_NAME_LOOKUP: 'off'
       ELECTRON: 'true'
       ELECTRON_DEV: 'false'
@@ -43,21 +43,40 @@ jobs:
         run: |
           set -euo pipefail
           artifact="$RUNNER_TEMP/folia-deb-qualification/folia-deb-qualification.deb"
-          pkg=chancecmh1019-folia
+          pkg=folia
+          legacy_pkg=chancecmh1019-folia
           test "$(dpkg-deb -f "$artifact" Package)" = "$pkg"
           test "$(dpkg-deb -f "$artifact" Architecture)" = amd64
-          if dpkg-query -W "$pkg" >/dev/null 2>&1; then
+          test "$(dpkg-deb -f "$artifact" Conflicts)" = "$legacy_pkg"
+          test "$(dpkg-deb -f "$artifact" Replaces)" = "$legacy_pkg"
+          if dpkg-query -W "$pkg" "$legacy_pkg" 2>/dev/null | grep -q .; then
             echo "Existing Folia package on runner; refusing qualification"; exit 1
           fi
 
           cleanup() { sudo dpkg --remove "$pkg" >/dev/null 2>&1 || true; }
           trap cleanup EXIT
+          old="$(mktemp -d "$RUNNER_TEMP/folia-legacy.XXXXXX")"
+          mkdir -p "$old/DEBIAN" "$old/opt/Folia" "$old/usr/share/applications"
+          printf 'Package: %s\nVersion: 0.0.1-dev.1\nArchitecture: amd64\nMaintainer: Folia Test <test@example.invalid>\nDescription: Disposable legacy Folia package fixture\n' "$legacy_pkg" > "$old/DEBIAN/control"
+          printf 'legacy package marker\n' > "$old/opt/Folia/legacy-package.txt"
+          printf '[Desktop Entry]\nName=Folia\nExec=false\n' > "$old/usr/share/applications/$legacy_pkg.desktop"
+          dpkg-deb --build --root-owner-group "$old" "$old.deb"
+          sudo dpkg --install "$old.deb"
           sudo apt-get install --no-install-recommends -y "$artifact"
+          test "$(dpkg-query -W -f='${db:Status-Status}' "$legacy_pkg" 2>/dev/null || true)" != installed
+          test ! -e "/usr/share/applications/$legacy_pkg.desktop"
+          test ! -e /opt/Folia/legacy-package.txt
           test "$(dpkg-query -W -f='${db:Status-Status}' "$pkg")" = installed
-          executable="$(dpkg-query -L "$pkg" | awk '/^\/opt\/.*\/chancecmh1019-folia$/ {print}')"
-          launcher="$(dpkg-query -L "$pkg" | awk '/^\/usr\/share\/applications\/chancecmh1019-folia\.desktop$/ {print}')"
+          executable="$(dpkg-query -L "$pkg" | awk '/^\/opt\/.*\/folia$/ {print}')"
+          launcher="$(dpkg-query -L "$pkg" | awk '/^\/usr\/share\/applications\/folia\.desktop$/ {print}')"
           test -x "$executable"
-          grep -Fx 'StartupWMClass=chancecmh1019-folia' "$launcher"
+          grep -Fx 'StartupWMClass=folia' "$launcher"
+          grep -Fx 'Name=Folia' "$launcher"
+          guide="$(dirname "$executable")/resources/linux/README-LINUX.txt"
+          grep -F 'FOLIA_LINUX_GRAPHICS_MODE=swiftshader ./folia' "$guide"
+          if grep -qi 'chancecmh1019' "$launcher" "$guide"; then
+            echo 'Legacy account name leaked into the installed launcher or Linux instructions'; exit 1
+          fi
 
           root="$(mktemp -d "$RUNNER_TEMP/folia-installed.XXXXXX")"
           export FOLIA_LINUX_PROFILE_TEST_ROOT="$root" HOME="$root/home" XDG_CONFIG_HOME="$root/config"

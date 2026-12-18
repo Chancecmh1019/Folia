@@ -20,7 +20,7 @@ async function main() {
   const marker = path.join(upstreamFixture, 'preserve.txt');
   assert.equal(fs.readFileSync(marker, 'utf8'), 'upstream fixture\n');
   const executable = process.argv[2];
-  assert.equal(path.basename(executable), 'chancecmh1019-folia');
+  assert.equal(path.basename(executable), 'folia');
   assert(executable.startsWith('/opt/'));
   assert(fs.statSync(executable).isFile());
   const sources = verifyInstalledSourceInventory(path.join(path.dirname(executable), 'resources'),

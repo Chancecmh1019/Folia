@@ -208,9 +208,9 @@ test('the Web metadata and bundled Linux instructions use Taiwan Traditional Chi
   assert.ok(manifest.build.extraResources.some(item => item.from === 'packaging/linux/README-LINUX.txt'
     && item.to === 'linux/README-LINUX.txt'));
   for (const literal of [
-    '__APP_PATH__', '__ICON_PATH__', '~/.local/share/applications/chancecmh1019-folia.desktop',
-    'FOLIA_LINUX_GRAPHICS_MODE=swiftshader ./chancecmh1019-folia',
-    'FOLIA_LINUX_GRAPHICS_MODE=software ./chancecmh1019-folia',
-    'FOLIA_LINUX_VULKAN=1 ./chancecmh1019-folia --ozone-platform=x11',
+    '__APP_PATH__', '__ICON_PATH__', '~/.local/share/applications/folia.desktop',
+    'FOLIA_LINUX_GRAPHICS_MODE=swiftshader ./folia',
+    'FOLIA_LINUX_GRAPHICS_MODE=software ./folia',
+    'FOLIA_LINUX_VULKAN=1 ./folia --ozone-platform=x11',
   ]) assert.ok(instructions.includes(literal), literal);
 });
