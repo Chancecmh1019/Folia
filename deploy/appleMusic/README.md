@@ -36,12 +36,17 @@ a cover, a fan upload, a live performance or the music video. The
 [Spotify single](https://open.spotify.com/album/4ogA5zxRpWGu1tcjvzEY2v)
 are useful catalog references. The Apple catalog page resolved to the US
 storefront in this check; Taiwanese storefront and playback availability are
-unverified. Spotify's embedded artist catalog lists the single track at 3:32.
+unverified. If unavailable, use Apple’s official equivalent-song lookup
+in the listener’s actual storefront before recording a catalog miss. Spotify's embedded artist catalog lists the single track at 3:32.
 
 For each source record catalog match, storefront, sign-in/entitlement,
 audible playback, playback progress beyond 30 seconds, pause/resume, seek
 and natural completion as separate checks. Test that returning to Folia keeps
-the selected track and that lyrics follow the playback clock when available.
+the selected track. Use original or separately cleared local audio for
+synchronized lyrics, visual effects and captured footage. Do not connect
+MusicKit playback to those features unless Apple documentation permits the
+use. The catalog `hasLyrics` flag is not an API for obtaining lyrics. See
+[Apple Developer Program License Agreement §3.3.6(D)](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/).
 Never turn a preview or outbound link into a full-playback pass. Do not embed
 the official MV as a stand-in for YouTube Music's studio recording.
 

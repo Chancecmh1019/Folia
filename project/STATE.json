@@ -31,7 +31,7 @@
     "kind": "prerelease",
     "publishedAt": "2026-12-17T05:23:47Z"
   },
-  "next": "FOL-04: connect the official Apple Music Web client to opt-in Folium source selection and MusicKit playback; qualify PENTAGON Coward. Continue FOL-12 in separate translation batches.",
+  "next": "Connect an opt-in Apple Music source to normal transport controls using the configured gateway flag. Keep cross-provider lyrics and synchronized visuals out of this MusicKit playback path; qualify the correct studio track via the listener storefront. Continue FOL-12 translations independently.",
   "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c",
   "priorRecordedRelease": {
     "tag": "v0.0.1-web.preview.4",
@@ -122,7 +122,7 @@
       "FOL-01": "Partial: session retention fixtures; macOS authorized session test pending.",
       "FOL-02": "Partial: desktop source availability and error diagnostics are not completed QR sign-in for each provider.",
       "FOL-03": "Partial: current public QQ login/channels returns HTTP 200 JSON with configured sealed mode; does not establish dev.2 deployment, authenticated search or playback.",
-      "FOL-04": "Partial: Web developer-token route, official catalog adapter and explicit MusicKit authorization have local fixture tests. UI registration, real credentials, storefront and full playback not yet verified. See deploy/appleMusic/README.md.",
+      "FOL-04": "Partial: Browser token route, official catalog and user-gesture authorization, qualified gateway flag, and play/pause/resume/seek/stop adapter passed fixtures. UI registration and real credentials, storefront, and full playback pending. Keep synchronized lyrics/visuals separate from MusicKit content until permitted. See deploy/appleMusic/README.md.",
       "FOL-05": "Partial: offline transport passes; Spotify queues and system media controls are not verified end-to-end.",
       "FOL-06": "Pending: reproduce manual-versus-batch disparity with a disposable song fixture before changing matching policy.",
       "FOL-07": "Partial: QQ error versus empty already covered; reproduced the exact instrumental notice; #114 fixes that case, not all provider error/fallback issues.",
@@ -130,7 +130,7 @@
       "FOL-09": "Partial: local playback works without sign-in; public catalog/audio rights and guest flows vary by provider; see existing #62.",
       "FOL-10": "Partial: separate YTM private items and account Mix in mocked integration; authorized live test pending.",
       "FOL-11": "Partial: MusicBrainz/artwork and MP3 ID3 flows are present; broader formats and batch/write recovery acceptance are not established.",
-      "FOL-12": "Partial: four fixed autonyms; Japanese and Korean are visible but disabled at 4560/7492 keys each.",
+      "FOL-12": "Partial: four fixed autonyms; Japanese and Korean are visible but disabled at 4594/7491 keys each.",
       "FOL-13": "Partial: updated user entry points; not all documentation is equivalently translated.",
       "FOL-14": "Partial: three-service route responds publicly; exact dev.2 release deployment and authorized functions still pending.",
       "FOL-15": "Partial: 7c8daf9 hosted four-platform bundle succeeded; downloaded macOS first open, production deployment and any new SHA are not qualified.",
@@ -144,10 +144,10 @@
     },
     "checkpoint": {
       "issue": "FOL-04 / FOL-12",
-      "asOf": "2026-12-18T07:53:00+08:00",
-      "codeCommit": "133912ed0da171ae81ed3fbb0fee103a12a5ce5a",
-      "tested": "22 gateway/route tests, 3 MusicKit and catalog fixture tests, 550 locale tests, and full type checking passed locally. No live provider credentials or playback.",
-      "nextAction": "FOL-04: connect the official Apple Music Web client to opt-in Folium source selection and MusicKit playback; qualify PENTAGON Coward. Continue FOL-12 in separate translation batches.",
+      "asOf": "2026-12-18T08:00:00+08:00",
+      "codeCommit": "a6b6d4ee3f984f5c56f343254a5c9c544a2e3053",
+      "tested": "7 Apple gateway/route tests including HTTP runtime flag; 557 Apple browser and locale tests. v0.0.1-dev.2 preview UI and real Apple playback not yet qualified. Prior draft 4f6589dde7ec05155255e3a9cc122ebba98b732c passed Web/Distribution CI 50187422198.",
+      "nextAction": "Connect an opt-in Apple Music source to normal transport controls using the configured gateway flag. Keep cross-provider lyrics and synchronized visuals out of this MusicKit playback path; qualify the correct studio track via the listener storefront. Continue FOL-12 translations independently.",
       "pendingPromotion": "Earlier independently authorized hearthis.at deployment 7xdwBanyn8wYrqF63PtrNbwVusHd reached Vercel Ready after identity verification; its public search source and build identity were not confirmed. Do not repeat promotion automatically."
     }
   }

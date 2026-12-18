@@ -1,3 +1,5 @@
+import { createAppleMusicPlayback, type MusicKitPlaybackSurface } from './appleMusicPlayback';
+
 /** Official browser transport. No desktop session, user token, or media URL is exposed to Folia. */
 const musicKitScript = 'https://js-cdn.music.apple.com/musickit/v3/musickit.js';
 const tokenPath = '/api/apple-music/developer-token';
@@ -25,9 +27,7 @@ export type AppleMusicCatalogSong = {
     readonly artworkUrl?: string;
 };
 
-type MusicKitInstance = {
-    readonly isAuthorized: boolean;
-    readonly storefrontId?: string;
+type MusicKitInstance = MusicKitPlaybackSurface & {
     authorize(): Promise<unknown>;
     unauthorize(): Promise<unknown>;
 };
@@ -129,6 +129,7 @@ export function createAppleMusicWebClient({
     let player: MusicKitInstance | undefined;
     let initializing: Promise<void> | undefined;
     let authorization: Promise<void> | undefined;
+    const playback = createAppleMusicPlayback(() => player);
 
     const currentDeveloperToken = async (signal?: AbortSignal): Promise<string> => {
         signal?.throwIfAborted();
@@ -148,6 +149,7 @@ export function createAppleMusicWebClient({
     };
 
     return {
+        playback,
         /** Prepare on source selection, before rendering an enabled sign-in button. Never triggers a sign-in popup. */
         prepareAuthorization() {
             if (player) return Promise.resolve();
@@ -173,7 +175,10 @@ export function createAppleMusicWebClient({
         async disconnect() {
             if (!player) return;
             if (authorization) await authorization.catch(() => {});
-            if (player.isAuthorized) await player.unauthorize();
+            if (player.isAuthorized) {
+                try { await playback.stop(); }
+                finally { await player.unauthorize(); }
+            }
         },
         async searchSongs(term: string, storefrontInput: string, signal?: AbortSignal): Promise<AppleMusicCatalogSong[]> {
             const query = term.trim();

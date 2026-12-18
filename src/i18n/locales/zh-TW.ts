@@ -4757,7 +4757,6 @@ export default {
     "macManualUpdateNotice": "提示：macOS 版本需要下載完整安裝包手動覆蓋更新。",
     "linuxManualUpdateNotice": "Linux 不支援自動更新。請至 GitHub Releases 下載適用於您系統的套件，並手動安裝。",
     "manualUpdateNotice": "提示：當前平臺暫不支援自動更新，請下載安裝包手動覆蓋更新。",
-    "unofficialBuildNotice": "非官方構建：這個版本既不是 Folia 倉庫的 CI 構建的，也不是文件裡的自部署方式（Docker、Vercel、Cloudflare），可能經過他人修改或缺少後端服務。遇到問題請先聯絡提供者，官方版本請從 GitHub Releases 下載。",
     "selfHostedBuildNotice": "自部署版本：由部署者自行構建並託管，音樂平臺的後端服務也由部署者配置。遇到問題請先聯絡部署者；確認是 Folia 本身的問題再到 GitHub 反饋。",
     "nowPlayingStatusHint": "固定連線 ws://localhost:9863/api/ws/lyric，請先在本機啟動 now-playing 服務。",
     "globalLyricTimelineOffset": "全域性時間偏移",

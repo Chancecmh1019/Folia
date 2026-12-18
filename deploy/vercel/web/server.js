@@ -20,6 +20,7 @@ app.get('/runtime-config.js', (_req, res) => {
   const flag = process.env.FOLIA_KUGOU_GUEST_CATALOG;
   const managedQq = !!parseInternalWebApiBinding(process.env.FOLIA_WEB_API_URL);
   const config = { qqGuestCatalogOnly: managedQq, mornyePublicLibrary: !!publicLibrary, mornyeOnDemand: publicLibrary?.onDemand === true,
+    appleMusicWeb: Boolean(issueAppleMusicToken),
     hearthisGuest: process.env.FOLIA_HEARTHIS_GUEST === 'true',
     commonsRecordingsGuest: process.env.FOLIA_COMMONS_RECORDINGS_GUEST === 'true', ...(flag === undefined ? {} : {
     kugouGuestCatalog: flag === 'true' && !!parseKugouCatalogOrigin(process.env.FOLIA_KUGOU_CATALOG_ORIGIN),

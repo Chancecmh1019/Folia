@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { generateKeyPairSync } from 'node:crypto';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { appleMusicTokenPath, createAppleMusicBrowserTokenRoute } from './browserTokenRoute.mjs';
 
 const origin = 'https://music.example.com';
@@ -58,7 +59,18 @@ test('actual gateway can issue a signed developer token with a generated test ke
   const server = createServer(app).listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise(resolve => server.close(resolve)));
-  const url = 'http://127.0.0.1:' + server.address().port + appleMusicTokenPath;
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const configResponse = await fetch(base + '/runtime-config.js');
+  const script = await configResponse.text();
+  const window = {};
+  assert.match(configResponse.headers.get('content-type'), /javascript/);
+  assert.equal(configResponse.headers.get('cache-control'), 'no-store');
+  runInNewContext(script, { window });
+  assert.equal(window.__FOLIA_RUNTIME_CONFIG__.appleMusicWeb, true);
+  for (const privateValue of [env.FOLIA_APPLE_MUSIC_TEAM_ID, env.FOLIA_APPLE_MUSIC_KEY_ID, origin, 'PRIVATE KEY']) {
+    assert.equal(script.includes(privateValue), false);
+  }
+  const url = base + appleMusicTokenPath;
   const result = await fetch(url, { method: 'POST', headers: { Origin: origin } });
   assert.equal(result.status, 200);
   const { developerToken, expiresAt } = await result.json();
