@@ -199,3 +199,18 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('the Web metadata and bundled Linux instructions use Taiwan Traditional Chinese', () => {
+  assert.match(load('index.html'), /<meta name="description" content="Folia 是一款支援 AI 主題生成的動態歌詞播放器。"/);
+  const instructions = load('packaging/linux/README-LINUX.txt');
+  assert.match(instructions, /Folia Linux 可攜版使用說明/);
+  assert.doesNotMatch(instructions, /[携压缩启说创图执径码规选择转将应软溃]/u);
+  assert.ok(manifest.build.extraResources.some(item => item.from === 'packaging/linux/README-LINUX.txt'
+    && item.to === 'linux/README-LINUX.txt'));
+  for (const literal of [
+    '__APP_PATH__', '__ICON_PATH__', '~/.local/share/applications/chancecmh1019-folia.desktop',
+    'FOLIA_LINUX_GRAPHICS_MODE=swiftshader ./chancecmh1019-folia',
+    'FOLIA_LINUX_GRAPHICS_MODE=software ./chancecmh1019-folia',
+    'FOLIA_LINUX_VULKAN=1 ./chancecmh1019-folia --ozone-platform=x11',
+  ]) assert.ok(instructions.includes(literal), literal);
+});
