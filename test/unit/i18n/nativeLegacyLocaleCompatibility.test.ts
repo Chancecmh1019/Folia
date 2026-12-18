@@ -50,10 +50,9 @@ describe.each(MAIN_TABLES)('main process table %s %s', (file, name) => {
 
     it('keeps the same nonempty keys across the shipped native locales', () => {
         const required = ['en', 'ja', 'ko', 'zh-TW'];
-        const covered = name === 'TRUST_DIALOG_LOCALE' ? ['en', 'zh-TW'] : required;
-        if (covered === required) expect(Object.keys(table).sort()).toEqual(required);
+        expect(Object.keys(table).sort()).toEqual(required);
         const englishKeys = Object.keys(table.en).sort();
-        for (const language of covered) {
+        for (const language of required) {
             expect(Object.keys(table[language]).sort()).toEqual(englishKeys);
             for (const key of englishKeys) {
                 const entry = table[language][key];
