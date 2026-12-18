@@ -360,12 +360,12 @@ export const normalizeKugouSong = (raw: unknown): FoliumSourceSong => {
 const KUGOU_RECOMMENDATION_PAGE_SIZE = 30;
 const KUGOU_MAX_PAGE_SIZE = 100;
 const KUGOU_RECOMMENDATION_CARDS = [
-    { id: 3006, name: 'VIP 专属推荐' },
-    { id: 3001, name: '私人专属好歌' },
-    { id: 3004, name: '小众宝藏佳作' },
-    { id: 3014, name: '喜欢这首歌的 TA 也喜欢' },
-    { id: 3101, name: '概念 er 新推' },
-    { id: 3005, name: '潮流尝鲜' },
+    { id: 3006, name: 'VIP 專屬推薦' },
+    { id: 3001, name: '個人專屬好歌' },
+    { id: 3004, name: '小眾寶藏佳作' },
+    { id: 3014, name: '喜歡這首歌的聽眾也喜歡' },
+    { id: 3101, name: '概念 er 新推薦' },
+    { id: 3005, name: '潮流搶先聽' },
 ] as const;
 
 const getKugouRecommendationCardId = (collection: FoliumSourceCollection | undefined, id?: string): number | undefined => {

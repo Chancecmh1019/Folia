@@ -286,22 +286,22 @@ const present = <T>(items: Array<T | null>): T[] => items.filter((item): item is
 
 // 网易云没有榜单目录接口答不上时用的几张固定的榜（榜本身就是歌单）。
 const NETEASE_CHARTS = [
-    { id: '19723756', name: '飙升榜' },
+    { id: '19723756', name: '飆升榜' },
     { id: '3779629', name: '新歌榜' },
-    { id: '2884035', name: '原创榜' },
-    { id: '3778678', name: '热歌榜' },
+    { id: '2884035', name: '原創榜' },
+    { id: '3778678', name: '熱門歌曲榜' },
 ];
 
 // 酷我的榜单 id 是固定编号（网页端一直在用），没有目录接口；名字照洛雪的 kw/leaderboard.js。
 const KUWO_CHARTS = [
-    { id: '93', name: '飙升榜' },
+    { id: '93', name: '飆升榜' },
     { id: '17', name: '新歌榜' },
-    { id: '16', name: '热歌榜' },
-    { id: '265', name: '韩国Genie榜' },
-    { id: '14', name: '韩国M-net榜' },
-    { id: '8', name: '香港电台榜' },
+    { id: '16', name: '熱門歌曲榜' },
+    { id: '265', name: '韓國 Genie 榜' },
+    { id: '14', name: '韓國 M-net 榜' },
+    { id: '8', name: '香港電臺榜' },
     { id: '15', name: '日本公信榜' },
-    { id: '151', name: '腾讯音乐人原创榜' },
+    { id: '151', name: '騰訊音樂人原創榜' },
 ];
 
 const NETEASE_BASE = 'https://music.163.com';

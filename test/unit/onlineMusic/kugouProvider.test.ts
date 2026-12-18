@@ -2074,7 +2074,7 @@ describe('kugouProvider', () => {
         expect(firstCollection).toMatchObject({
             id: 'kugou-card-3006',
             type: 'playlist',
-            name: 'VIP 专属推荐',
+            name: 'VIP 專屬推薦',
             trackCount: 1,
             providerData: { virtualRecommendation: true, cardId: 3006 },
         });
@@ -2124,7 +2124,7 @@ describe('kugouProvider', () => {
             : undefined;
 
         expect(collection).toMatchObject({
-            name: '小众宝藏佳作',
+            name: '小眾寶藏佳作',
             coverUrl: 'https://imge.kugou.com/stdmusic/1024/20240621/20240621175302755566.jpg',
             trackCount: 1,
         });

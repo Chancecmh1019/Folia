@@ -138,7 +138,7 @@ export async function fnMusicLogin(config: { base: string; username: string; pas
     const result = await call('login', config);
     if (!result.ok) throw bridgeError(result, 'user/password-login');
     const data = result.data as { user?: unknown } | null;
-    if (!data?.user) throw fnMusicError('invalid-response', '登录响应缺少用户信息');
+    if (!data?.user) throw fnMusicError('invalid-response', '飛牛音樂的登入回應缺少使用者資訊。');
     return { user: data.user };
 }
 

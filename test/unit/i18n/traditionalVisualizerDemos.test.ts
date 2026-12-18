@@ -77,6 +77,7 @@ it('uses Traditional Chinese for generated theme names, descriptions and prompt 
 it('ships cinema labels in the same four interface languages', () => {
     const { name, description, settings } = cinema.manifest;
     for (const label of [name, description, ...settings!.map(setting => setting.label)]) {
+        if (!label || typeof label !== 'object') throw new Error('Cinema label is not a localized map');
         expect(Object.keys(label).sort()).toEqual(['en', 'ja', 'ko', 'zh-TW']);
     }
     expect(resolveFoliumLabel(name, 'zh-TW', 'cinema')).toBe('放映廳');

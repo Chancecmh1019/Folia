@@ -40,7 +40,7 @@ const normalizeBodianDiscoverCollection = (detail: BodianDiscoverDetail, index: 
         type: 'playlist',
         name: String(detail.title || fallbackTitle || `Discover ${index + 1}`),
         coverUrl: firstSong?.album?.coverUrl || '',
-        description: String(detail.subTitle || '「为你量身打造的专属歌单」'),
+        description: String(detail.subTitle || '「為您量身打造的專屬歌單」'),
         trackCount: songs.length,
         data: { discoverIndex: index },
     };

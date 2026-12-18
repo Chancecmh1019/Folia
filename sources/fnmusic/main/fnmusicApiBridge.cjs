@@ -169,7 +169,7 @@ const requestOnce = (url, { method, headers, body }) => new Promise((resolve, re
     });
   });
   req.on('timeout', () => {
-    req.destroy(new Error(`请求超时（12s）: ${url}`));
+    req.destroy(new Error(`請求逾時（12 秒）： ${url}`));
   });
   req.on('error', reject);
   if (body !== undefined && body !== null) req.write(body);
@@ -220,7 +220,7 @@ const performRequest = async ({
     return {
       ok: false,
       status: response.status,
-      error: { code: envelope.code, message: envelope.msg || `业务错误 code=${envelope.code}` },
+      error: { code: envelope.code, message: envelope.msg || `飛牛音樂服務錯誤，代碼：${envelope.code}` },
     };
   }
   if (!response.raw || !envelope) {
@@ -228,7 +228,7 @@ const performRequest = async ({
     return {
       ok: false,
       status: response.status,
-      error: { code: 'invalid-response', message: response.raw?.slice(0, 200) || '空响应' },
+      error: { code: 'invalid-response', message: response.raw?.slice(0, 200) || '伺服器未傳回內容。' },
     };
   }
   log(`OK ${method} ${pathname} query=${query} status=${response.status} dataKeys=${Object.keys(envelope.data || {}).join(',')}`);
@@ -312,7 +312,7 @@ const createFnmusicApiBridge = ({ store, safeStorage, mediaUrl }) => {
       resolve(new Response(Readable.toWeb(up), { status: up.statusCode || 200, headers: out }));
     });
     upstream.on('timeout', () => {
-      upstream.destroy(new Error(`上游请求超时（12s）: ${targetUrl}`));
+      upstream.destroy(new Error(`上游請求逾時（12 秒）： ${targetUrl}`));
     });
     upstream.on('error', (error) => {
       warn('上游请求失败:', error instanceof Error ? error : new Error(String(error)));
@@ -366,12 +366,12 @@ const createFnmusicApiBridge = ({ store, safeStorage, mediaUrl }) => {
      *  服务器地址支持：局域网直连（IP[:端口]）与 FN Connect 中继（纯 FN ID → 依次试 https://<fnid>.5ddd.com、https://<fnid>.fnos.net）。 */
     async login({ base: rawBase, username, password, deviceId }) {
       if (!rawBase || !username || !password) {
-        return { ok: false, status: 0, error: { code: 'invalid-params', message: '登录缺少服务器地址 / 账号 / 密码' } };
+        return { ok: false, status: 0, error: { code: 'invalid-params', message: '請輸入伺服器位址、帳號與密碼。' } };
       }
       // 先识别 FN ID（纯短码 → 各中继集群的候选地址），再交给 normalizeBase 补协议/校验。
       const bases = resolveServerCandidates(rawBase).map(normalizeBase);
       if (!bases.length || bases.some(base => !base)) {
-        return { ok: false, status: 0, error: { code: 'invalid-base', message: '服务器地址无效' } };
+        return { ok: false, status: 0, error: { code: 'invalid-base', message: '伺服器位址無效，請確認後再試一次。' } };
       }
       // 持久复用 deviceId：同一台机器登录同一 NAS 不产生新设备（与飞牛网页端一致）；登出之后也留着。
       const storedDeviceId = store.get(DEVICE_STORE_KEY);
@@ -407,7 +407,7 @@ const createFnmusicApiBridge = ({ store, safeStorage, mediaUrl }) => {
         return {
           ok: false,
           status: 0,
-          error: { code: 'network', message: `FN Connect 上没有连上这个 FN ID：可能 FN ID 不对，或者当前网络连不上中继（${failures.join('；')}）`, errno: result.error?.errno ?? null },
+          error: { code: 'network', message: `FN Connect 無法連線至此 FN ID。請確認 FN ID 是否正確，以及目前網路能否連到中繼站（${failures.join('；')}）`, errno: result.error?.errno ?? null },
         };
       }
       if (!result.ok) return result;
@@ -415,7 +415,7 @@ const createFnmusicApiBridge = ({ store, safeStorage, mediaUrl }) => {
         return {
           ok: false,
           status: result.status,
-          error: { code: 'invalid-response', message: '登录响应缺少 userToken 或 user' },
+          error: { code: 'invalid-response', message: '飛牛音樂的登入回應缺少必要欄位。' },
         };
       }
       store.set(DEVICE_STORE_KEY, effectiveDeviceId);
@@ -441,7 +441,7 @@ const createFnmusicApiBridge = ({ store, safeStorage, mediaUrl }) => {
     async request({ path, method, params, body }) {
       const config = readConfig();
       if (!config?.base) {
-        return { ok: false, status: 0, error: { code: 'unconfigured', message: '飞牛尚未配置服务器' } };
+        return { ok: false, status: 0, error: { code: 'unconfigured', message: '尚未設定飛牛音樂伺服器，請先完成連線設定。' } };
       }
       return performRequest({ base: config.base, method: method || 'GET', path, params, body, token: config.token, relay: usesRelayCookie(config.base) });
     },
@@ -449,7 +449,7 @@ const createFnmusicApiBridge = ({ store, safeStorage, mediaUrl }) => {
     /** 播放地址：媒体路由 stream 的地址（路由实时转发，URL 不带凭据）。 */
     async stream({ trackId }) {
       const config = readConfig();
-      if (!config?.base) return { ok: false, status: 0, error: { code: 'unconfigured', message: '飞牛尚未配置服务器' } };
+      if (!config?.base) return { ok: false, status: 0, error: { code: 'unconfigured', message: '尚未設定飛牛音樂伺服器，請先完成連線設定。' } };
       // track/stream 回原始文件，不分音质（协议只验证过 guid 参数），不转发音质。
       const q = new URLSearchParams({ guid: trackId });
       return { ok: true, status: 200, data: { url: `${mediaUrl('stream')}?${q.toString()}` } };
@@ -458,7 +458,7 @@ const createFnmusicApiBridge = ({ store, safeStorage, mediaUrl }) => {
     /** 封面地址：媒体路由 cover 的地址（coverId 由歌曲携带）。 */
     async coverUrl({ coverId, size }) {
       const config = readConfig();
-      if (!config?.base) return { ok: false, status: 0, error: { code: 'unconfigured', message: '飞牛尚未配置服务器' } };
+      if (!config?.base) return { ok: false, status: 0, error: { code: 'unconfigured', message: '尚未設定飛牛音樂伺服器，請先完成連線設定。' } };
       const q = new URLSearchParams({ coverId });
       if (size) q.set('size', String(size));
       return { ok: true, status: 200, data: { url: `${mediaUrl('cover')}?${q.toString()}` } };
