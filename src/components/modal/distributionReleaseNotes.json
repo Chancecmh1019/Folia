@@ -1,39 +1,5 @@
 {
   "byVersion": {
-    "0.8.4": {
-      "intro": {
-        "en": "Folia is an independent distribution that retains the original project's source history and attribution.",
-        "zh-TW": "Folia 是獨立維護的發行版，保留原始專案的程式碼歷史及作者署名。",
-        "ja": "Folia は独立して保守される配布版です。元のプロジェクトの履歴と作者表記を保持しています。",
-        "ko": "Folia는 독립적으로 유지 관리되는 배포판으로, 원본 프로젝트의 변경 이력과 저작자 표기를 유지합니다."
-      },
-      "changes": [
-        {
-          "id": "localized-web-guide",
-          "kind": "feat",
-          "scope": "docs",
-          "summary": "Add the web getting-started guide in four languages",
-          "detail": {
-            "en": "The browser getting-started guide is available in English, Traditional Chinese (Taiwan), Japanese and Korean.",
-            "zh-TW": "網頁入門指南提供英文、繁體中文、日文與韓文。",
-            "ja": "ウェブ版の入門ガイドを英語、繁体字中国語（台湾）、日本語、韓国語で提供しています。",
-            "ko": "웹 시작 안내는 영어, 대만 번체 중국어, 일본어, 한국어로 제공됩니다."
-          }
-        },
-        {
-          "id": "desktop-updates-disabled",
-          "kind": "scope",
-          "scope": "desktop",
-          "summary": "Keep automatic updates disabled",
-          "detail": {
-            "en": "Desktop automatic updates remain disabled for this distribution. Follow the independent project page for verified packages.",
-            "zh-TW": "本發行版仍停用桌面自動更新。已驗證的套件以獨立專案的發布頁為準。",
-            "ja": "この配布版ではデスクトップの自動更新を無効にしています。検証済みのパッケージは独立プロジェクトのリリースページをご確認ください。",
-            "ko": "이 배포판에서는 데스크톱 자동 업데이트를 사용하지 않습니다. 검증된 패키지는 독립 프로젝트의 릴리스 페이지에서 확인할 수 있습니다."
-          }
-        }
-      ]
-    },
     "0.0.1-web.preview.1": {
       "intro": {
         "en": "First independently versioned Folia Web preview.",
