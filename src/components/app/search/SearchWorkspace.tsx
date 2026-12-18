@@ -159,7 +159,9 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     const resultCount = isCollectionKind ? collections.length : results.length;
     const { sources, activeProviderId, runtime, sourceNotices } = useSearchSources(hasLocalSongs);
     const soundCloudPlayerEnabled = runtime === 'web' && import.meta.env.VITE_FOLIA_SOUNDCLOUD_WIDGET !== 'false';
-    const ytifyPlayerEnabled = import.meta.env.VITE_FOLIA_YTIFY_GUEST_PREVIEW === 'true';
+    // Enable the manual pilot only on its isolated Cloudflare preview alias.
+    const ytifyPlayerEnabled = import.meta.env.VITE_FOLIA_YTIFY_GUEST_PREVIEW === 'true'
+        || (typeof window !== 'undefined' && window.location.origin === 'https://experiment-guest-source-play.folia-one.pages.dev');
     const playerLanguage = i18n.resolvedLanguage ?? i18n.language ?? 'en';
     const soundCloudPlayerLabel = officialSoundCloudCopy(playerLanguage).title;
     const sourceNotice = sourceNotices.get(searchSourceTab);
