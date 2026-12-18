@@ -624,11 +624,11 @@ describe('fresh Web home online search', () => {
     const online = (providerId: string, configured: boolean): ProviderAccountSummary => ({
         providerId, availability: { configured },
     } as ProviderAccountSummary);
-    const sources = [online('kugou', false), online('qq', true), online('audius', true)];
-    const isGuest = (provider: ProviderAccountSummary) => provider.providerId === 'audius';
+    const sources = [online('kugou', false), online('qq', true), online('folium.someSource.public', true)];
+    const isGuest = (provider: ProviderAccountSummary) => provider.providerId === 'folium.someSource.public';
 
     it('chooses the ready guest source instead of an unconfigured implicit default', () => {
-        expect(selectFreshWebSearchSource('kugou', '', sources, isGuest)).toBe('audius');
+        expect(selectFreshWebSearchSource('kugou', '', sources, isGuest)).toBe('folium.someSource.public');
     });
 
     it('retains explicitly selected sources, configured sources, and the notice when no guest source is ready', () => {

@@ -78,3 +78,20 @@ Test both revisions, redirects and actual media before adopting the Pages
 URL. The binding sends the original request so provider authorization may
 require the new HTTPS origin and browser sessions may need fresh login.
 Do not point the binding at Vercel or an external URL.
+
+### Short Pages hostname acceptance evidence
+
+The [short Pages test hostname](https://folia-one.pages.dev/) returned
+`v0.0.1-dev.2` and full Pages SHA `4425cc76557432f59d1f7d9d9927bda519f163df`.
+After adding the project-scoped `FOLIA_WORKER` service binding and rebuilding
+that same source, runtime configuration returned JavaScript and unknown APIs
+returned a JSON 404; neither response used Vercel. Live QQ guest search
+`PENTAGON Coward` returned five results with PENTAGON's
+`겁쟁이 (Coward)` first. This is catalog evidence, not proof of recording
+edition or verified full playback for that song. QQ login remains unconfigured.
+Separately, the original Cloudflare Worker URL played Audius track `8ZozM6O`
+in an unsigned Chromium session to the natural end at 48.4815 seconds.
+An independent signed-out Chromium run on the Pages URL searched for the
+same recording and also reached natural completion at 48.4815 seconds.
+These runs do not establish playback for every Audius recording or another
+provider. Audius was subsequently removed from the source and future builds at the maintainer’s request; the above is historical. Neither the original Worker URL nor Vercel was stopped.

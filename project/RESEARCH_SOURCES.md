@@ -33,7 +33,7 @@ A second separately reviewed work is [Sérénade mélancolique](https://commons.
 
 ## Web and desktop source parity — 2026-12-18
 
-- The default Web bundle currently derives KuGou, QQ and Audius directly from
+- The default Web bundle currently derives QQ and KuGou directly from
   the build's source-selection function. Apple Music is separately gated in
   Web Search; the native Apple companion is not copied to the browser.
   Managed QQ guest catalog discovery does not establish guest full playback.

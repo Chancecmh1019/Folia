@@ -40,7 +40,7 @@ vi.mock('@/utils/lyrics/providers/amllDbProvider', async (importOriginal) => ({
     searchAmllDbSongs: vi.fn(async () => []),
 }));
 
-const BUILT_IN = ['kugou', 'qq', 'bodian', 'ytm', 'spotify', 'appleMusic', 'fnmusic'] as const;
+const BUILT_IN = ['qq', 'kugou', 'bodian', 'ytm', 'spotify', 'appleMusic', 'fnmusic'] as const;
 
 const declaration = (overrides: Partial<CrossSourceDeclaration> = {}): CrossSourceDeclaration => ({
     sourceId: 'alpha',
@@ -109,7 +109,7 @@ describe('crossSource · what the sources declare today (the S1 seam)', () => {
         expect(declaredParticipants('lyrics').find(entry => entry.sourceId === 'amll')?.hostOwned).toBe(true);
         expect(declaredParticipants('metadata').map(entry => entry.sourceId)).toEqual(['qq', 'kugou']);
         // Folium 2.0: Bodian, a source mod now, keeps its place from before it moved (the registry order).
-        expect(declaredParticipants('search').map(entry => entry.sourceId)).toEqual([...BUILT_IN, 'lxmusic', 'audius']);
+        expect(declaredParticipants('search').map(entry => entry.sourceId)).toEqual([...BUILT_IN, 'lxmusic']);
     });
 
     it('with all the built-in ones there and nobody signed in: the lyric sources that need an account are skipped, the rest ready', () => {

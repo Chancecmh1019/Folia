@@ -18,8 +18,8 @@ describe('online provider account store', () => {
     beforeEach(() => vi.resetModules());
     afterEach(() => vi.unstubAllGlobals());
 
-    // 没有默认平台（Folium 2.0 方案 §7）：什么都没存时是第一个注册的平台，由 settleActiveProvider 定，只在内存里。
-    it('has no default platform: with nothing stored the first registered one is in effect, and a choice is persisted', async () => {
+    // A provisional source is never persisted. QQ becomes the default once its module has registered.
+    it('defaults to QQ when it loads but retains an explicitly chosen provider', async () => {
         const storage = createStorage();
         vi.stubGlobal('localStorage', storage);
         const { useOnlineProviderAccountStore } = await import('@/stores/useOnlineProviderAccountStore');
@@ -29,7 +29,12 @@ describe('online provider account store', () => {
         expect(useOnlineProviderAccountStore.getState().activeProviderId).toBe('netease');
         expect(storage.getItem('active_online_provider_id')).toBeNull();
 
+        useOnlineProviderAccountStore.getState().settleActiveProvider(['netease', 'kugou', 'qq']);
+        expect(useOnlineProviderAccountStore.getState().activeProviderId).toBe('qq');
+        expect(storage.getItem('active_online_provider_id')).toBeNull();
+
         useOnlineProviderAccountStore.getState().setActiveProviderId('kugou');
+        useOnlineProviderAccountStore.getState().settleActiveProvider(['qq', 'kugou']);
         expect(useOnlineProviderAccountStore.getState().activeProviderId).toBe('kugou');
         expect(storage.getItem('active_online_provider_id')).toBe('kugou');
     });

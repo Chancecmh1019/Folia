@@ -200,7 +200,7 @@ describe('online music provider registry', () => {
 // registered them in before any moved to a source mod, however they register now; any other source follows them,
 // in the order it registered.
 describe('online music provider registry · the order of the sources', () => {
-    const BUILT_IN = ['netease', 'kugou', 'qq', 'bodian', 'ytm', 'spotify', 'appleMusic', 'fnmusic'];
+    const BUILT_IN = ['qq', 'netease', 'kugou', 'bodian', 'ytm', 'spotify', 'appleMusic', 'fnmusic'];
     const stub = (id: string): OnlineMusicProvider => ({ ...partialProvider, id, displayName: id });
     const listedIds = () => listOnlineMusicProviders().map(provider => provider.id);
 
