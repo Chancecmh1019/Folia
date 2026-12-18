@@ -883,7 +883,7 @@ declare global {
        */
       getBackgroundThrottlingState?: () => Promise<{ active: boolean; hidden: boolean }>;
       onBackgroundThrottlingChanged?: (callback: (state: { active: boolean; hidden: boolean }) => void) => () => void;
-      setAppLocale: (localeKey: 'en' | 'zh-CN' | 'zh-TW' | 'in' | 'vi') => Promise<string>;
+      setAppLocale: (localeKey: 'en' | 'zh-TW' | 'ja' | 'ko') => Promise<string>;
       /** Whether the one-time notice that the built-in Qishui source was removed is owed (a saved Qishui sign-in, not shown yet). */
       checkQishuiRetiredNotice?: () => Promise<{ owed: boolean }>;
       /**

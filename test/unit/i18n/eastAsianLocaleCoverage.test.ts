@@ -3,6 +3,8 @@ import { flattenLocale } from '@/i18n/config';
 import en from '@/i18n/locales/en';
 import ja from '@/i18n/locales/ja';
 import ko from '@/i18n/locales/ko';
+import zhTW from '@/i18n/locales/zh-TW';
+import { compareLocaleCoverage } from '../../../dev/i18n/localeCoverage.mjs';
 import { APP_LANGUAGE_LABELS } from '@/i18n/languageLabels';
 
 const placeholders = (text: string) => (text.match(/\{\{[^}]+\}\}/g) ?? []).sort();
@@ -259,3 +261,18 @@ describe.each([['ja', ja], ['ko', ko]] as const)('%s performance test wording', 
         expect(bundle.commandPalette.commands['perf-check-run'].title).toBe(action);
     });
 });
+
+it.each([['zh-TW', zhTW], ['ja', ja], ['ko', ko]] as const)(
+    'matches every shipped renderer string for %s without falling back to English',
+    (_language, bundle) => {
+        const result = compareLocaleCoverage(en, bundle);
+        expect(result).toMatchObject({
+            translated: result.total,
+            complete: true,
+            missing: [],
+            extra: [],
+            blank: [],
+            placeholders: [],
+        });
+    },
+);

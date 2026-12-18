@@ -2,6 +2,9 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './locales/en.ts';
 import zhTW from './locales/zh-TW';
+import ja from './locales/ja';
+import ko from './locales/ko';
+import { resolveAppCopyLanguage } from './languageLabels';
 import { resolveMissingTranslation } from './missingTranslation';
 import { isPerfCheckSurface } from '../utils/appSurface';
 
@@ -31,7 +34,7 @@ export function flattenLocale(obj: Record<string, any>, prefix = ''): Record<str
 
 const ZH_TW_FALLBACKS: Record<string, string> = flattenLocale(zhTW);
 
-export const SUPPORTED_APP_LANGUAGES = ['en', 'zh-TW'] as const;
+export const SUPPORTED_APP_LANGUAGES = ['en', 'zh-TW', 'ja', 'ko'] as const;
 type AppLanguage = typeof SUPPORTED_APP_LANGUAGES[number];
 export type AppLanguagePreference = 'system' | AppLanguage;
 export const APP_LANGUAGE_STORAGE_KEY = 'folia_app_language';
@@ -41,7 +44,7 @@ export const isSupportedManualLanguage = (value: string | null | undefined): val
 );
 
 export const normalizeSupportedLanguage = (value: string | null | undefined): AppLanguage => (
-  /^zh(?:-|_|$)/i.test(value ?? '') ? 'zh-TW' : 'en'
+  resolveAppCopyLanguage(value)
 );
 
 export const readStoredAppLanguagePreference = (): AppLanguagePreference => {
@@ -49,7 +52,7 @@ export const readStoredAppLanguagePreference = (): AppLanguagePreference => {
   try {
     const saved = localStorage.getItem(APP_LANGUAGE_STORAGE_KEY);
     if (saved === 'system' || isSupportedManualLanguage(saved)) return saved;
-    if (saved && /^(?:zh|in|id|vi)(?:-|_|$)/i.test(saved)) {
+    if (saved && /^(?:zh|ja|ko|in|id|vi)(?:-|_|$)/i.test(saved)) {
       const migrated = normalizeSupportedLanguage(saved);
       try { localStorage.setItem(APP_LANGUAGE_STORAGE_KEY, migrated); } catch { /* read-only storage */ }
       return migrated;
@@ -96,6 +99,8 @@ i18n
     resources: {
       en: { translation: en },
       'zh-TW': { translation: zhTW },
+      ja: { translation: ja },
+      ko: { translation: ko },
     },
     fallbackLng: 'en',
     parseMissingKeyHandler: (key: string, defaultValue?: string): string => (

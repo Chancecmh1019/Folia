@@ -16,3 +16,9 @@ it('permits placeholders to change order but not to be duplicated or silently re
     expect(compareLocaleCoverage(reference, { label: '{{author}} の {{count}}' }).complete).toBe(true);
     expect(compareLocaleCoverage(reference, { label: '{{count}} {{name}} {{name}}' }).complete).toBe(false);
 });
+
+
+it('rejects equal totals when the actual keys differ', () => {
+    const result = compareLocaleCoverage({ settings: 'Settings', help: 'Help' }, { settings: '設定', oldHelp: '舊版說明' });
+    expect(result).toMatchObject({ total: 2, translated: 1, complete: false, missing: ['help'], extra: ['oldHelp'] });
+});

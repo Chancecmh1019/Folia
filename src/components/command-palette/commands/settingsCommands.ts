@@ -882,4 +882,6 @@ export const settingsCommands: CommandPaletteCommand[] = [
     createAppLanguageCommand('settings-language-system', 'system', 'Follow system language', 'Use the browser or system language', ['system language', 'follow system', 'auto language', '跟随系统', '系统语言']),
     createAppLanguageCommand('settings-language-zh-TW', 'zh-TW', 'Switch language to Traditional Chinese', 'Use Traditional Chinese in the interface', ['traditional chinese', 'taiwan region', 'chinese traditional', '繁體中文', '繁体中文', '正體中文']),
     createAppLanguageCommand('settings-language-en', 'en', 'Switch language to English', 'Use English in the interface', ['english', 'interface english', '英文']),
+    createAppLanguageCommand('settings-language-ja', 'ja', 'Switch language to Japanese', 'Use Japanese in the interface', ['日本語', 'Japanese', '日文']),
+    createAppLanguageCommand('settings-language-ko', 'ko', 'Switch language to Korean', 'Use Korean in the interface', ['한국어', 'Korean', '韓文']),
 ];

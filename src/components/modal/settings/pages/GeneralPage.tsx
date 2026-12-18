@@ -2,7 +2,7 @@ import React from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
-import type { AppLanguagePreference } from '../../../../i18n/config';
+import { normalizeSupportedLanguage, type AppLanguagePreference } from '../../../../i18n/config';
 import { APP_LANGUAGE_LABELS } from '../../../../i18n/languageLabels';
 import { useAudioSettingsStore } from '../../../../stores/useAudioSettingsStore';
 import { usePlayerChromeSettingsStore } from '../../../../stores/usePlayerChromeSettingsStore';
@@ -50,7 +50,7 @@ const GeneralPage: React.FC = () => {
     const ponder = usePonderStore(useShallow(selectPonderSettingsSnapshot));
 
     const resolvedLanguage = i18n.resolvedLanguage;
-    const resolvedLanguageLabel = resolvedLanguage === 'zh-TW' ? APP_LANGUAGE_LABELS['zh-TW'] : APP_LANGUAGE_LABELS.en;
+    const resolvedLanguageLabel = APP_LANGUAGE_LABELS[normalizeSupportedLanguage(resolvedLanguage)];
 
     const isInternalBuild = electronSettings.UPDATE_CHANNEL === 'internal';
     const autoUpdateSupported = Boolean(updateStatus?.autoUpdateSupported);
@@ -62,18 +62,16 @@ const GeneralPage: React.FC = () => {
                     option={O.language}
                     hint={languagePreference === 'system' ? t('options.appLanguageSystemHint', { language: resolvedLanguageLabel }) : undefined}
                 >
-                    <Select<AppLanguagePreference | 'ja' | 'ko'>
+                    <Select<AppLanguagePreference>
                         value={languagePreference}
                         options={[
                             { value: 'system', label: t('options.appLanguageSystem') },
                             { value: 'zh-TW', label: APP_LANGUAGE_LABELS['zh-TW'] },
                             { value: 'en', label: APP_LANGUAGE_LABELS.en },
-                            { value: 'ja', label: APP_LANGUAGE_LABELS.ja, disabled: true },
-                            { value: 'ko', label: APP_LANGUAGE_LABELS.ko, disabled: true },
+                            { value: 'ja', label: APP_LANGUAGE_LABELS.ja },
+                            { value: 'ko', label: APP_LANGUAGE_LABELS.ko },
                         ]}
-                        onChange={preference => {
-                            if (preference !== 'ja' && preference !== 'ko') void setLanguagePreference(preference);
-                        }}
+                        onChange={preference => { void setLanguagePreference(preference); }}
                     />
                 </Row>
             </Group>

@@ -1495,7 +1495,9 @@ export default {
       "settings-toggle-subtitle-background": { "title": "切換字幕背景", "description": "顯示或隱藏提升字幕可讀性的背景" },
       "settings-language-system": { "title": "跟隨系統語言", "description": "使用瀏覽器或系統語言" },
       "settings-language-zh-TW": { "title": "切換為繁體中文", "description": "介面使用繁體中文" },
-      "settings-language-en": { "title": "切換為英文", "description": "介面使用 English" }
+      "settings-language-en": { "title": "切換為英文", "description": "介面使用 English" },
+      "settings-language-ja": {"title": "切換為日文", "description": "介面使用日文"},
+      "settings-language-ko": {"title": "切換為韓文", "description": "介面使用韓文"}
     }
   },
   "ui": {

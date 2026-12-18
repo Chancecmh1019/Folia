@@ -8346,7 +8346,9 @@ export default {
       "settings-language-en": {
         "title": "Englishに切り替え",
         "description": "インターフェースに英語を使用します。"
-      }
+      },
+      "settings-language-ja": {"title": "日本語に切り替え", "description": "インターフェースに日本語を使用します。"},
+      "settings-language-ko": {"title": "한국어に切り替え", "description": "インターフェースに韓国語を使用します。"}
     }
   }
 } as const;

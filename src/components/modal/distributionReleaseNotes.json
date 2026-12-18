@@ -624,15 +624,15 @@
       },
       "changes": [
         {
-          "id": "language-options-in-progress",
+          "id": "four-renderer-languages",
           "kind": "feat",
           "scope": "i18n",
-          "summary": "Show Japanese and Korean as unavailable while translations are in progress",
+          "summary": "Enable four interface languages",
           "detail": {
-            "en": "Japanese and Korean appear under their own names but cannot be selected until the interface translations are complete.",
-            "zh-TW": "日文與韓文以各自的語言名稱顯示；介面翻譯完成前，暫不開放選取。",
-            "ja": "日本語と韓国語はそれぞれの言語名で表示されます。画面の翻訳が完了するまでは選択できません。",
-            "ko": "일본어와 한국어는 각 언어의 이름으로 표시되지만, 인터페이스 번역이 완료되기 전까지는 선택하실 수 없습니다."
+            "en": "Select Traditional Chinese, English, Japanese, or Korean in Settings. A manual selection is remembered when Folia reopens.",
+            "zh-TW": "您可在設定中選擇繁體中文、英文、日文或韓文。手動選擇的語言會在重新開啟 Folia 時保留。",
+            "ja": "設定では繁体字中国語、英語、日本語、韓国語を選べます。手動で選んだ言語はFoliaを再起動しても保持されます。",
+            "ko": "설정에서 번체 중국어, 영어, 일본어 또는 한국어를 선택할 수 있습니다. 직접 선택한 언어는 Folia를 다시 열어도 유지됩니다."
           }
         }
       ]

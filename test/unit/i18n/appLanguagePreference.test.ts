@@ -53,7 +53,7 @@ describe('app language preference', () => {
         expect(setItem).not.toHaveBeenCalled();
     });
 
-    it.each(['en', 'zh-TW'] as const)('keeps an explicit %s over the system language', async preference => {
+    it.each(['en', 'zh-TW', 'ja', 'ko'] as const)('keeps an explicit %s over the system language', async preference => {
         storage.set('folia_app_language', preference);
         storage.set('i18nextLng', 'zh-TW');
         const { default: i18n, readStoredAppLanguagePreference } = await start();
@@ -68,6 +68,8 @@ describe('app language preference', () => {
         ['id-ID', 'en'],
         ['vi-VN', 'en'],
         ['fr-FR', 'en'],
+        ['ja-JP', 'ja'],
+        ['ko-KR', 'ko'],
     ])('starts a %s system in %s, the same bundle the follow-system switch picks', async (system, expected) => {
         systemLanguage(system);
         storage.set('folia_app_language', 'system');
@@ -89,6 +91,8 @@ describe('app language preference', () => {
         ['in', 'en'],
         ['id-ID', 'en'],
         ['vi', 'en'],
+        ['ja-JP', 'ja'],
+        ['ko-KR', 'ko'],
     ])('migrates a retired %s preference to %s without loading its UI bundle', async (legacy, expected) => {
         storage.set('folia_app_language', legacy);
         const config = await start();
@@ -111,6 +115,21 @@ describe('app language preference', () => {
         expect(storage.get('folia_app_language')).toBe('system');
         expect(setAppLocale).toHaveBeenLastCalledWith('zh-TW');
         expect(setItem.mock.calls.map(([key]) => key)).toEqual(['folia_app_language', 'folia_app_language']);
+    });
+
+    it.each(['ja', 'ko'] as const)('persists a manual %s selection across a fresh launch', async language => {
+        systemLanguage('en-US');
+        const first = await start();
+        await expect(first.applyAppLanguagePreference(language)).resolves.toBe(language);
+        expect(storage.get(first.APP_LANGUAGE_STORAGE_KEY)).toBe(language);
+        expect(document.documentElement.lang).toBe(language);
+        expect(setAppLocale).toHaveBeenLastCalledWith(language);
+        const restarted = await start();
+        expect(restarted.default.resolvedLanguage).toBe(language);
+        const localized = restarted.default.t('options.perfCheck');
+        expect(localized).toBe(language === 'ja' ? 'パフォーマンス測定' : '성능 테스트');
+        expect(document.documentElement.lang).toBe(language);
+        expect(setAppLocale).toHaveBeenLastCalledWith(language);
     });
 
     it('follows a changed system language on the next launch', async () => {

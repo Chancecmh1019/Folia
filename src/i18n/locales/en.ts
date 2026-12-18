@@ -1496,7 +1496,9 @@ export default {
       "settings-toggle-subtitle-background": { "title": "Toggle subtitle background", "description": "Show or hide the readability background behind visualizer subtitles" },
       "settings-language-system": { "title": "Follow system language", "description": "Use the browser or system language" },
       "settings-language-zh-TW": { "title": "Switch language to Traditional Chinese", "description": "Use Traditional Chinese in the interface" },
-      "settings-language-en": { "title": "Switch language to English", "description": "Use English in the interface" }
+      "settings-language-en": { "title": "Switch language to English", "description": "Use English in the interface" },
+      "settings-language-ja": {"title": "Switch language to Japanese", "description": "Use Japanese in the interface"},
+      "settings-language-ko": {"title": "Switch language to Korean", "description": "Use Korean in the interface"}
     }
   },
   "ui": {
