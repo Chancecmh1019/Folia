@@ -7682,6 +7682,350 @@ export default {
       "grid-edit-entity": {
         "title": "このアルバムまたはアーティストを編集",
         "description": "このコレクションのローカルライブラリエディターを開きます。"
+      },
+      "grid-set-cover": {
+        "title": "コレクションのカバーを設定",
+        "description": "このローカルフォルダー、アルバム、またはプレイリストに表示するカバーを選びます。"
+      },
+      "grid-toggle-edit-mode": {
+        "title": "編集モードを切り替え",
+        "description": "このコレクションから楽曲を削除できる編集モードを開始または終了します。"
+      },
+      "grid-reload-online-collection": {
+        "title": "このコレクションを再読み込み",
+        "description": "キャッシュを使わずに、このオンラインコレクションの全楽曲を再取得します。"
+      },
+      "grid-toggle-subscribe": {
+        "title": "ライブラリに保存／保存を解除",
+        "description": "このオンラインのプレイリストやアルバムをライブラリに保存します。保存済みの場合はライブラリから外します。"
+      },
+      "grid-collect-filtered": {
+        "title": "これらの楽曲を一時リストに追加",
+        "description": "現在のコレクションを一時リストに追加します。絞り込み中は該当曲だけを追加し、再生キューは変更しません。"
+      },
+      "grid-shuffle-play-filtered": {
+        "title": "これらの楽曲をシャッフル再生",
+        "description": "現在のコレクションをランダムな順序でキューに設定し、ランダムに選んだ楽曲から再生します。絞り込み中は該当曲だけが対象です。"
+      },
+      "directory-play-selection": {
+        "title": "選択したカードの楽曲を再生",
+        "description": "マップで選択したカードの楽曲を、カードの並び順で再生します。"
+      },
+      "directory-enqueue-selection": {
+        "title": "選択したカードの楽曲をキューに追加",
+        "description": "マップで選択したカードに含まれる楽曲を再生キューに追加します。"
+      },
+      "directory-create-playlist": {
+        "title": "選択した項目からプレイリストを作成",
+        "description": "選択したカードの楽曲でFoliaプレイリストを作成します。"
+      },
+      "directory-remove-selection": {
+        "title": "選択した項目をライブラリから削除",
+        "description": "選択したフォルダーと楽曲をローカルライブラリから削除する確認画面を開きます。"
+      },
+      "directory-select-all": {
+        "title": "絞り込み結果のカードをすべて選択",
+        "description": "一括操作パネルを開き、絞り込み結果に表示されたすべてのカードを選択します。"
+      },
+      "directory-clear-selection": {
+        "title": "選択を解除",
+        "description": "マップで選択したすべてのカードの選択を解除します。"
+      },
+      "directory-manage-hidden": {
+        "title": "非表示のプレイリストを管理",
+        "description": "マップで非表示のプレイリストを表示し、表示状態を編集します。もう一度実行すると通常の表示に戻ります。"
+      },
+      "directory-toggle-hidden": {
+        "title": "フォーカス中のプレイリストの表示を切り替え",
+        "description": "フォーカス中のプレイリストをホームの一覧から隠すか、一覧に戻します。"
+      },
+      "directory-rescan-root": {
+        "title": "フォーカス中の取り込みフォルダーを再スキャン",
+        "description": "フォーカス中の取り込み元フォルダーを再スキャンします。"
+      },
+      "directory-remove-root": {
+        "title": "フォーカス中の取り込みフォルダーを削除",
+        "description": "フォーカス中の取り込み元フォルダーと楽曲をローカルライブラリから削除する確認画面を開きます。"
+      },
+      "directory-clear-ignore": {
+        "title": "フォーカス中の除外フォルダーを復元",
+        "description": "フォーカス中のフォルダーを除外対象から外し、再スキャンします。"
+      },
+      "artist-play-top-songs": {
+        "title": "人気曲を再生",
+        "description": "このアーティストの再生可能な人気曲を、最初の曲から再生します。"
+      },
+      "artist-shuffle-top-songs": {
+        "title": "人気曲をシャッフル再生",
+        "description": "このアーティストの再生可能な人気曲をシャッフルし、再生キューに設定します。"
+      },
+      "artist-enqueue-top-songs": {
+        "title": "人気曲を再生キューに追加",
+        "description": "このアーティストの人気曲を再生キューに追加します。"
+      },
+      "artist-reload": {
+        "title": "アーティスト情報を再読み込み",
+        "description": "音楽ソースからアーティストページをもう一度読み込みます。"
+      },
+      "artist-retry-albums": {
+        "title": "アルバムの読み込みを再開",
+        "description": "読み込みに失敗したアルバム一覧のページを再試行し、続きも読み込みます。"
+      },
+      "artist-edit-entity": {
+        "title": "アーティスト情報を編集",
+        "description": "このアーティストのローカルライブラリエディターを開きます。"
+      },
+      "artist-open-all-songs": {
+        "title": "すべての楽曲を表示",
+        "description": "アルバム未収録のシングルも含め、このアーティストの全楽曲を1ページに表示します。"
+      },
+      "settings-interaction": {
+        "title": "操作設定",
+        "description": "キーボード、ショートカット、グリッド操作の設定を開きます。"
+      },
+      "settings-global-shortcuts": {
+        "title": "グローバルショートカット",
+        "description": "再生や拡張機能のコマンドで使う、システム全体のショートカット設定を開きます。"
+      },
+      "settings-custom-shortcut": {
+        "title": "カスタムショートカット",
+        "description": "独自のキーボードショートカットを割り当てる設定を開きます。"
+      },
+      "settings-grid-action-button": {
+        "title": "グリッドの操作ボタン",
+        "description": "グリッドの操作ボタンをスライドしたときの動作設定を開きます。"
+      },
+      "settings-pinned-commands": {
+        "title": "コマンドの固定枠",
+        "description": "パレットに固定する3つのコマンドを選びます。"
+      },
+      "settings-home-tabs": {
+        "title": "ホームタブの表示",
+        "description": "ホームに表示するタブを選びます。"
+      },
+      "home-card-position-toggle": {
+        "title": "ホームのカード位置を記憶",
+        "description": "ホームの各セクションを最後に表示したカードの位置に戻すか切り替えます。"
+      },
+      "settings-library-suite": {
+        "title": "ライブラリのインターフェース",
+        "description": "ライブラリで使用するインターフェースの設定を開きます。"
+      },
+      "settings-bravais": {
+        "title": "Bravaisウォール設定",
+        "description": "Bravaisウォールのみに適用される設定を開きます。"
+      },
+      "settings-theme-presets": {
+        "title": "テーマプリセット",
+        "description": "組み込みテーマと保存済みテーマのプリセット設定を開きます。"
+      },
+      "settings-lyric-render-quality": {
+        "title": "歌詞キャンバスの解像度とアンチエイリアス",
+        "description": "CanvasまたはWebGLを使う歌詞スタイルに既定で適用される、解像度とアンチエイリアスの設定を開きます。"
+      },
+      "settings-lyrics-renderer": {
+        "title": "歌詞レンダラー",
+        "description": "プレーヤー上の歌詞の描画方式を設定します。"
+      },
+      "settings-grid-card-style": {
+        "title": "グリッドのカードスタイル",
+        "description": "ホームのグリッドに表示するカードの外観設定を開きます。"
+      },
+      "settings-queue-behavior": {
+        "title": "再生キューの動作",
+        "description": "再生キューの作成と保持に関する設定を開きます。"
+      },
+      "settings-netease-scrobble": {
+        "title": "NetEaseの再生履歴送信",
+        "description": "最後まで再生した楽曲の情報をNetEase Cloud Musicに送信するかどうかを設定します。"
+      },
+      "netease-scrobble-toggle": {
+        "title": "NetEaseの再生履歴送信",
+        "description": "NetEaseの楽曲を最後まで再生したとき、再生履歴を送信するか切り替えます。"
+      },
+      "auto-ai-lyric-segmentation-toggle": {
+        "title": "AIで歌詞を自動分割",
+        "description": "新しい楽曲の歌詞をAIで単語ごとに自動分割するか切り替えます。"
+      },
+      "keep-provider-word-timing-toggle": {
+        "title": "音楽サービスの単語タイミングを保持",
+        "description": "元の音楽サービスが提供する歌詞の単語タイミングを保持するか切り替えます。"
+      },
+      "lyric-fallback-toggle": {
+        "title": "匿名で情報を補完",
+        "description": "音楽サービスが未インストール、または利用できないときに、歌詞、楽曲情報、サビの位置を匿名で取得するか切り替えます。"
+      },
+      "settings-audio-output": {
+        "title": "オーディオ出力",
+        "description": "オーディオの出力先と形式の設定を開きます。"
+      },
+      "hifi-toggle": {
+        "title": "mpv再生エンジン",
+        "description": "ローカル楽曲とNavidromeの楽曲を、Web Audioまたは出力機器へ直接送るmpvで再生するよう切り替えます。"
+      },
+      "hifi-settings": {
+        "title": "再生エンジン設定",
+        "description": "Web Audioとmpvの切り替え、およびmpvの出力デバイス、排他モード、DSDの設定を開きます。"
+      },
+      "hifi-exclusive-toggle": {
+        "title": "HiFi排他モード",
+        "description": "HiFiが出力機器を専有して、システムミキサーを経由しないようにするか切り替えます。"
+      },
+      "hifi-navidrome-toggle": {
+        "title": "NavidromeをHiFiで再生",
+        "description": "Navidromeの楽曲を変換せずに元のファイルのままHiFiで再生するか切り替えます。"
+      },
+      "hifi-software-volume-toggle": {
+        "title": "HiFiソフトウェア音量",
+        "description": "Foliaの音量スライダーでmpvの音量を調整するか切り替えます。有効な間はビットパーフェクトではありません。"
+      },
+      "hifi-redetect-mpv": {
+        "title": "mpvを再検出",
+        "description": "mpvのインストールや更新後などに、HiFiが使うmpvをもう一度探します。"
+      },
+      "hifi-download-mpv": {
+        "title": "mpvをダウンロードまたは更新",
+        "description": "HiFi向けの推奨mpvをダウンロードするか、Foliaが取得したmpvを更新します。進み具合は再生エンジン設定で確認できます。"
+      },
+      "hifi-signal-path": {
+        "title": "HiFiシグナルパス",
+        "description": "再生中の楽曲がDACへ届く経路と、ビットパーフェクトが維持されているかを表示します。"
+      },
+      "settings-transition": {
+        "title": "スマートトランジション",
+        "description": "Foliaのトランジション設定を開きます。"
+      },
+      "settings-navidrome": {
+        "title": "Navidromeサーバー",
+        "description": "Navidromeサーバーの接続設定を開きます。"
+      },
+      "settings-stage-mode": {
+        "title": "ステージモード",
+        "description": "Stage外部プレーヤーの設定を開きます。"
+      },
+      "settings-media-cache": {
+        "title": "メディアキャッシュ",
+        "description": "ダウンロードした音声のキャッシュ設定を開きます。"
+      },
+      "filter-view": {
+        "title": "この画面を絞り込む",
+        "description": "画面上のカードを名前で絞り込みます。"
+      },
+      "panel-cover": {
+        "title": "パネル：アートワーク",
+        "description": "サイドパネルのアートワークタブを開きます。"
+      },
+      "panel-controls": {
+        "title": "パネル：操作",
+        "description": "サイドパネルの操作タブを開きます。"
+      },
+      "panel-queue": {
+        "title": "パネル：再生キュー",
+        "description": "サイドパネルの再生キュータブを開きます。"
+      },
+      "panel-account": {
+        "title": "パネル：音質",
+        "description": "アカウント、既定の音質、同期を確認できる音質タブを開きます。"
+      },
+      "panel-local": {
+        "title": "パネル：ローカル",
+        "description": "サイドパネルのローカルタブを開きます。"
+      },
+      "panel-navi": {
+        "title": "パネル：Navidrome",
+        "description": "サイドパネルのNavidromeタブを開きます。"
+      },
+      "panel-onlineLyrics": {
+        "title": "パネル：歌詞",
+        "description": "サイドパネルのオンライン歌詞タブを開きます。"
+      },
+      "lyric-segmentation": {
+        "title": "歌詞の単語区切りを調整",
+        "description": "この楽曲の歌詞の単語区切りをAIまたは手動で修正します。"
+      },
+      "mods": {
+        "title": "拡張機能",
+        "description": "拡張機能を管理し、背景が透明な歌詞動画をエクスポートします。"
+      },
+      "mods-market": {
+        "title": "拡張機能ストアを開く",
+        "description": "拡張機能を閲覧、インストール、更新します。"
+      },
+      "mods-check-updates": {
+        "title": "拡張機能の更新を確認",
+        "description": "拡張機能ストアを再読み込みし、更新がある拡張機能を表示します。"
+      },
+      "queue-keep-open": {
+        "title": "再生キューのパレットを開いたままにする",
+        "description": "キュー内の楽曲を選んだ後もコマンドパレットを開いたままにするか切り替えます。"
+      },
+      "scratchpad-toggle": {
+        "title": "一時リストを開く／閉じる",
+        "description": "後で聴いたり整理したりする楽曲の一時リストを引き出します。"
+      },
+      "scratchpad-collect-current": {
+        "title": "再生中の楽曲を一時リストに追加",
+        "description": "再生キューを変更せず、今の楽曲を後で聴けるように保存します。"
+      },
+      "scratchpad-handle-toggle": {
+        "title": "一時リストのサイドタブを切り替え",
+        "description": "一時リストを開く左端のタブを表示または非表示にします。"
+      },
+      "settings-scratchpad": {
+        "title": "一時リスト設定",
+        "description": "サイドタブの表示と高さを設定します。"
+      },
+      "song-notes-mark-moment": {
+        "title": "この瞬間にマークを付ける",
+        "description": "現在の楽曲の再生位置にタイムラインマークを追加します。"
+      },
+      "song-notes-write": {
+        "title": "コメントを書く",
+        "description": "一時リストで現在の楽曲の「モーメント」ページを開きます。"
+      },
+      "theme-generate-current": {
+        "title": "AIテーマを生成",
+        "description": "現在の楽曲のテーマをAIで生成します。"
+      },
+      "theme-quick-editor": {
+        "title": "テーマのクイック編集",
+        "description": "現在の楽曲のAIテーマをすばやく編集します。"
+      },
+      "theme-source-ai": {
+        "title": "テーマの生成元：AIによる推論",
+        "description": "AIで歌詞を読み取り、楽曲のテーマを生成します。"
+      },
+      "theme-source-cover": {
+        "title": "テーマの生成元：アートワークの配色",
+        "description": "アートワークのカラーパレットを基に楽曲のテーマを生成します。"
+      },
+      "visualizer-picker": {
+        "title": "ビジュアライザーを選ぶ",
+        "description": "歌詞アニメーションを閲覧し、選択するとそのモードに切り替わります。"
+      },
+      "background-picker": {
+        "title": "背景を選ぶ",
+        "description": "背景のレイアウトを閲覧し、選択するとその背景に切り替わります。"
+      },
+      "visualizer-still": {
+        "title": "ビジュアライザー：Still",
+        "description": "描画負荷の低い静止ビジュアライザーに切り替えます。"
+      },
+      "visualizer-tune": {
+        "title": "ビジュアライザー：Tune",
+        "description": "ASCIIの風景にピクセル風の歌詞が流れ、小さなキャラクターが一緒に耳を傾けるTuneに切り替えます。"
+      },
+      "settings-scene": {
+        "title": "シーン設定",
+        "description": "シーンの設定ウィンドウを開きます。"
+      },
+      "scene-cinema": {
+        "title": "シーン：Cinema",
+        "description": "プレーヤーを映画館に切り替え、選んだ歌詞スタイルと背景をスクリーンに表示します。"
+      },
+      "scene-exit": {
+        "title": "シーンを終了",
+        "description": "プレーヤー画面で元の歌詞スタイルと背景に戻ります。"
       }
     }
   }

@@ -7682,6 +7682,350 @@ export default {
       "grid-edit-entity": {
         "title": "이 앨범 또는 아티스트 편집",
         "description": "이 컬렉션의 로컬 라이브러리 편집기를 엽니다."
+      },
+      "grid-set-cover": {
+        "title": "컬렉션 표지 설정",
+        "description": "이 로컬 폴더, 앨범 또는 재생 목록에 고정해서 표시할 표지를 선택합니다."
+      },
+      "grid-toggle-edit-mode": {
+        "title": "편집 모드 전환",
+        "description": "이 컬렉션에서 곡을 제거할 수 있는 편집 모드에 들어가거나 나옵니다."
+      },
+      "grid-reload-online-collection": {
+        "title": "이 컬렉션 다시 불러오기",
+        "description": "캐시를 사용하지 않고 이 온라인 컬렉션의 모든 곡을 다시 불러옵니다."
+      },
+      "grid-toggle-subscribe": {
+        "title": "라이브러리 저장 또는 해제",
+        "description": "이 온라인 재생 목록이나 앨범을 라이브러리에 저장합니다. 이미 저장되어 있으면 라이브러리에서 제외합니다."
+      },
+      "grid-collect-filtered": {
+        "title": "이 곡들을 임시 목록에 추가",
+        "description": "현재 컬렉션을 임시 목록에 넣습니다. 필터를 적용한 상태에서는 일치하는 곡만 추가하며 재생 대기열은 바뀌지 않습니다."
+      },
+      "grid-shuffle-play-filtered": {
+        "title": "이 곡들을 셔플 재생",
+        "description": "현재 컬렉션의 곡을 섞어 재생 대기열에 넣고 무작위로 고른 곡부터 재생합니다. 필터가 적용되어 있으면 일치하는 곡만 사용합니다."
+      },
+      "directory-play-selection": {
+        "title": "선택한 카드의 곡 재생",
+        "description": "지도에서 선택한 카드의 곡을 카드 순서대로 재생합니다."
+      },
+      "directory-enqueue-selection": {
+        "title": "선택한 카드의 곡을 대기열에 추가",
+        "description": "지도에서 선택한 카드에 포함된 곡을 재생 대기열에 추가합니다."
+      },
+      "directory-create-playlist": {
+        "title": "선택한 항목으로 새 재생 목록 만들기",
+        "description": "선택한 카드의 곡으로 Folia 재생 목록을 만듭니다."
+      },
+      "directory-remove-selection": {
+        "title": "선택한 항목을 라이브러리에서 제거",
+        "description": "선택한 폴더와 곡을 로컬 라이브러리에서 제거하기 전에 확인합니다."
+      },
+      "directory-select-all": {
+        "title": "필터링된 카드 모두 선택",
+        "description": "일괄 작업 패널을 열고 필터 결과에 표시된 카드를 모두 선택합니다."
+      },
+      "directory-clear-selection": {
+        "title": "선택 해제",
+        "description": "지도에서 선택한 모든 카드를 해제합니다."
+      },
+      "directory-manage-hidden": {
+        "title": "숨긴 재생 목록 관리",
+        "description": "지도에서 숨긴 재생 목록을 표시해 숨김 상태를 바꿉니다. 다시 실행하면 일반 보기로 돌아갑니다."
+      },
+      "directory-toggle-hidden": {
+        "title": "포커스된 재생 목록 숨기기 또는 다시 표시",
+        "description": "포커스된 재생 목록을 홈 디렉터리에서 숨기거나 다시 표시합니다."
+      },
+      "directory-rescan-root": {
+        "title": "포커스된 가져온 폴더 다시 스캔",
+        "description": "포커스된 가져오기 최상위 폴더를 다시 스캔합니다."
+      },
+      "directory-remove-root": {
+        "title": "포커스된 가져온 폴더 제거",
+        "description": "포커스된 가져오기 최상위 폴더와 그 안의 곡을 로컬 라이브러리에서 제거하기 전에 확인합니다."
+      },
+      "directory-clear-ignore": {
+        "title": "포커스된 제외 폴더 복원",
+        "description": "포커스된 폴더의 제외 설정을 해제하고 다시 스캔합니다."
+      },
+      "artist-play-top-songs": {
+        "title": "인기곡 재생",
+        "description": "재생 가능한 아티스트 인기곡을 첫 곡부터 재생합니다."
+      },
+      "artist-shuffle-top-songs": {
+        "title": "인기곡 셔플 재생",
+        "description": "재생 가능한 아티스트 인기곡을 섞어서 재생 대기열을 구성합니다."
+      },
+      "artist-enqueue-top-songs": {
+        "title": "인기곡을 재생 대기열에 추가",
+        "description": "이 아티스트의 인기곡을 재생 대기열에 추가합니다."
+      },
+      "artist-reload": {
+        "title": "아티스트 정보 다시 불러오기",
+        "description": "음악 소스에서 아티스트 페이지를 다시 불러옵니다."
+      },
+      "artist-retry-albums": {
+        "title": "앨범 불러오기 계속",
+        "description": "불러오지 못한 앨범 목록 페이지를 다시 요청하고 나머지를 계속 불러옵니다."
+      },
+      "artist-edit-entity": {
+        "title": "아티스트 정보 편집",
+        "description": "이 아티스트의 로컬 라이브러리 편집기를 엽니다."
+      },
+      "artist-open-all-songs": {
+        "title": "모든 곡 열기",
+        "description": "앨범에 포함되지 않은 싱글까지 이 아티스트의 모든 곡을 한 페이지에 표시합니다."
+      },
+      "settings-interaction": {
+        "title": "조작 설정",
+        "description": "키보드, 단축키 및 그리드 조작 설정을 엽니다."
+      },
+      "settings-global-shortcuts": {
+        "title": "전역 단축키",
+        "description": "재생 및 확장 기능 명령에 사용할 시스템 전체 단축키 설정으로 이동합니다."
+      },
+      "settings-custom-shortcut": {
+        "title": "사용자 지정 단축키",
+        "description": "사용자 지정 키보드 단축키를 할당하는 설정으로 이동합니다."
+      },
+      "settings-grid-action-button": {
+        "title": "그리드 작업 버튼",
+        "description": "그리드 작업 버튼을 밀었을 때 실행할 작업을 설정합니다."
+      },
+      "settings-pinned-commands": {
+        "title": "고정 명령 슬롯",
+        "description": "팔레트에 고정할 세 가지 명령을 선택합니다."
+      },
+      "settings-home-tabs": {
+        "title": "홈 탭 표시",
+        "description": "홈 화면에 표시할 탭을 선택합니다."
+      },
+      "home-card-position-toggle": {
+        "title": "홈 카드 위치 기억",
+        "description": "홈의 각 섹션을 마지막으로 보던 카드의 위치로 복원할지 전환합니다."
+      },
+      "settings-library-suite": {
+        "title": "라이브러리 인터페이스",
+        "description": "라이브러리에서 사용할 인터페이스를 선택하는 설정으로 이동합니다."
+      },
+      "settings-bravais": {
+        "title": "Bravais 월 설정",
+        "description": "Bravais 월에만 적용되는 설정으로 이동합니다."
+      },
+      "settings-theme-presets": {
+        "title": "테마 프리셋",
+        "description": "기본 제공 테마와 저장한 테마의 프리셋 설정으로 이동합니다."
+      },
+      "settings-lyric-render-quality": {
+        "title": "가사 캔버스 해상도와 안티앨리어싱",
+        "description": "Canvas 또는 WebGL 가사 스타일에 기본으로 적용되는 해상도와 안티앨리어싱 설정으로 이동합니다."
+      },
+      "settings-lyrics-renderer": {
+        "title": "가사 렌더러",
+        "description": "플레이어에서 가사를 그리는 방식의 설정으로 이동합니다."
+      },
+      "settings-grid-card-style": {
+        "title": "그리드 카드 스타일",
+        "description": "홈 그리드의 카드 표시 방식을 설정합니다."
+      },
+      "settings-queue-behavior": {
+        "title": "재생 대기열 동작",
+        "description": "재생 대기열을 구성하고 유지하는 방식의 설정으로 이동합니다."
+      },
+      "settings-netease-scrobble": {
+        "title": "NetEase 청취 기록 전송",
+        "description": "재생을 마친 곡의 기록을 NetEase Cloud Music에 보낼지 결정하는 설정으로 이동합니다."
+      },
+      "netease-scrobble-toggle": {
+        "title": "NetEase 청취 기록 전송",
+        "description": "NetEase 곡의 재생을 마쳤을 때 청취 기록을 전송할지 전환합니다."
+      },
+      "auto-ai-lyric-segmentation-toggle": {
+        "title": "AI 자동 가사 분할",
+        "description": "새 곡의 가사를 AI로 단어 단위로 자동 분할할지 전환합니다."
+      },
+      "keep-provider-word-timing-toggle": {
+        "title": "음악 서비스의 단어별 가사 타이밍 유지",
+        "description": "곡의 원본 서비스가 제공하는 단어별 가사 타이밍을 유지할지 전환합니다."
+      },
+      "lyric-fallback-toggle": {
+        "title": "익명 가사 대체 조회",
+        "description": "음악 서비스가 설치되지 않았거나 준비되지 않았을 때 가사, 곡 정보, 후렴 위치를 익명으로 가져올지 전환합니다."
+      },
+      "settings-audio-output": {
+        "title": "오디오 출력",
+        "description": "오디오 출력 장치 및 형식 설정으로 이동합니다."
+      },
+      "hifi-toggle": {
+        "title": "mpv 재생 엔진",
+        "description": "로컬 곡과 Navidrome 곡을 Web Audio로 재생할지, 출력 장치로 직접 보내는 mpv로 재생할지 전환합니다."
+      },
+      "hifi-settings": {
+        "title": "재생 엔진 설정",
+        "description": "Web Audio와 mpv 선택, mpv 출력 장치, 독점 모드 및 DSD를 설정하는 화면을 엽니다."
+      },
+      "hifi-exclusive-toggle": {
+        "title": "HiFi 독점 모드",
+        "description": "시스템 믹서를 거치지 않도록 HiFi가 출력 장치를 독점할지 전환합니다."
+      },
+      "hifi-navidrome-toggle": {
+        "title": "Navidrome을 HiFi로 재생",
+        "description": "Navidrome 곡을 변환하지 않은 원본 파일로 HiFi에서 재생할지 전환합니다."
+      },
+      "hifi-software-volume-toggle": {
+        "title": "HiFi 소프트웨어 볼륨",
+        "description": "Folia의 볼륨 슬라이더로 mpv 볼륨을 조절할지 전환합니다. 켜져 있는 동안에는 비트 퍼펙트가 아닙니다."
+      },
+      "hifi-redetect-mpv": {
+        "title": "mpv 다시 감지",
+        "description": "mpv를 설치하거나 업데이트한 뒤 HiFi에 사용할 mpv를 다시 찾습니다."
+      },
+      "hifi-download-mpv": {
+        "title": "mpv 다운로드 또는 업데이트",
+        "description": "HiFi용 권장 mpv를 다운로드하거나 Folia에서 받은 mpv를 업데이트합니다. 진행 상황은 재생 엔진 설정에서 확인할 수 있습니다."
+      },
+      "hifi-signal-path": {
+        "title": "HiFi 신호 경로",
+        "description": "현재 곡이 DAC에 도달하는 경로와 비트 퍼펙트가 유지되는지 표시합니다."
+      },
+      "settings-transition": {
+        "title": "스마트 전환",
+        "description": "Folia의 곡 전환 설정으로 이동합니다."
+      },
+      "settings-navidrome": {
+        "title": "Navidrome 서버",
+        "description": "Navidrome 서버 연결 설정으로 이동합니다."
+      },
+      "settings-stage-mode": {
+        "title": "스테이지 모드",
+        "description": "Stage 외부 플레이어 설정으로 이동합니다."
+      },
+      "settings-media-cache": {
+        "title": "미디어 캐시",
+        "description": "다운로드한 오디오의 캐시 설정으로 이동합니다."
+      },
+      "filter-view": {
+        "title": "이 화면 필터링",
+        "description": "화면에 표시된 카드를 이름으로 필터링합니다."
+      },
+      "panel-cover": {
+        "title": "패널: 앨범 아트",
+        "description": "사이드 패널의 앨범 아트 탭을 엽니다."
+      },
+      "panel-controls": {
+        "title": "패널: 컨트롤",
+        "description": "사이드 패널의 컨트롤 탭을 엽니다."
+      },
+      "panel-queue": {
+        "title": "패널: 재생 대기열",
+        "description": "사이드 패널의 재생 대기열 탭을 엽니다."
+      },
+      "panel-account": {
+        "title": "패널: 음질",
+        "description": "계정, 기본 음질 및 동기화를 확인할 수 있는 음질 탭을 엽니다."
+      },
+      "panel-local": {
+        "title": "패널: 로컬",
+        "description": "사이드 패널의 로컬 탭을 엽니다."
+      },
+      "panel-navi": {
+        "title": "패널: Navidrome",
+        "description": "사이드 패널의 Navidrome 탭을 엽니다."
+      },
+      "panel-onlineLyrics": {
+        "title": "패널: 가사",
+        "description": "사이드 패널의 온라인 가사 탭을 엽니다."
+      },
+      "lyric-segmentation": {
+        "title": "가사 단어 구간 조정",
+        "description": "이 곡의 가사를 어디에서 단어 단위로 나눌지 AI 또는 수동으로 조정합니다."
+      },
+      "mods": {
+        "title": "확장 기능",
+        "description": "확장 기능을 관리하고 투명 배경의 가사 동영상을 내보냅니다."
+      },
+      "mods-market": {
+        "title": "확장 기능 스토어 열기",
+        "description": "확장 기능을 둘러보고 설치하거나 업데이트합니다."
+      },
+      "mods-check-updates": {
+        "title": "확장 기능 업데이트 확인",
+        "description": "확장 기능 스토어를 다시 불러와 업데이트할 수 있는 확장 기능을 표시합니다."
+      },
+      "queue-keep-open": {
+        "title": "대기열 팔레트 계속 열어 두기",
+        "description": "대기열에서 곡을 선택한 뒤에도 명령 팔레트를 열어 둘지 전환합니다."
+      },
+      "scratchpad-toggle": {
+        "title": "임시 목록 열기 또는 닫기",
+        "description": "나중에 듣거나 정리할 곡을 모아 둔 임시 목록을 펼칩니다."
+      },
+      "scratchpad-collect-current": {
+        "title": "현재 곡을 임시 목록에 추가",
+        "description": "재생 대기열은 그대로 두고 나중에 들을 수 있도록 현재 곡을 저장합니다."
+      },
+      "scratchpad-handle-toggle": {
+        "title": "임시 목록 측면 탭 표시 전환",
+        "description": "임시 목록을 여는 왼쪽 가장자리 탭을 표시하거나 숨깁니다."
+      },
+      "settings-scratchpad": {
+        "title": "임시 목록 설정",
+        "description": "측면 탭을 표시할지, 어느 높이에 배치할지 설정합니다."
+      },
+      "song-notes-mark-moment": {
+        "title": "이 순간에 표시 남기기",
+        "description": "현재 곡의 재생 위치에 타임라인 표시를 남깁니다."
+      },
+      "song-notes-write": {
+        "title": "댓글 작성",
+        "description": "임시 목록에서 현재 곡의 ‘순간’ 페이지를 엽니다."
+      },
+      "theme-generate-current": {
+        "title": "AI 테마 생성",
+        "description": "현재 곡에 사용할 AI 테마를 생성합니다."
+      },
+      "theme-quick-editor": {
+        "title": "테마 빠른 편집기",
+        "description": "현재 곡의 AI 테마를 빠르게 편집합니다."
+      },
+      "theme-source-ai": {
+        "title": "테마 생성 소스: AI 추론",
+        "description": "AI가 가사를 읽고 곡 테마를 생성합니다."
+      },
+      "theme-source-cover": {
+        "title": "테마 생성 소스: 앨범 아트 색상",
+        "description": "앨범 아트의 색상 팔레트로 곡 테마를 생성합니다."
+      },
+      "visualizer-picker": {
+        "title": "시각화 선택",
+        "description": "가사 애니메이션 모드를 둘러보고 선택한 모드로 전환합니다."
+      },
+      "background-picker": {
+        "title": "배경 선택",
+        "description": "배경 레이아웃을 둘러보고 선택한 배경으로 전환합니다."
+      },
+      "visualizer-still": {
+        "title": "시각화: Still",
+        "description": "리소스를 적게 사용하는 정적 시각화로 전환합니다."
+      },
+      "visualizer-tune": {
+        "title": "시각화: Tune",
+        "description": "ASCII 풍경 위로 픽셀 가사가 흐르고 작은 캐릭터가 함께 음악을 듣는 Tune으로 전환합니다."
+      },
+      "settings-scene": {
+        "title": "장면 설정",
+        "description": "장면 설정 창을 엽니다."
+      },
+      "scene-cinema": {
+        "title": "장면: Cinema",
+        "description": "플레이어를 영화관으로 바꾸고 선택한 가사 스타일과 배경을 스크린에 표시합니다."
+      },
+      "scene-exit": {
+        "title": "장면 종료",
+        "description": "플레이어 화면에서 원래 가사 스타일과 배경으로 돌아갑니다."
       }
     }
   }
