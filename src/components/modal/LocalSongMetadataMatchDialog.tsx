@@ -144,13 +144,16 @@ const LocalSongMetadataMatchDialogForSong = ({ song, assignment, isDaylight, onC
     // nothing until it is sent. What the source before found goes first, and its search still under way is dropped.
     const searchedSourceRef = useRef<OnlineMetadataSource | null>(null);
     useEffect(() => {
-        if (musicBrainz || !source || !shownRead || searchedSourceRef.current === source) return;
-        if (searchedSourceRef.current !== null) {
+        if (searchedSourceRef.current !== null && searchedSourceRef.current !== source) {
+            // A gap with no ready source invalidates the old answer and permits a fresh search on reconnect.
             requestIdRef.current += 1;
+            searchedSourceRef.current = null;
+            setSearching(false);
             setResults([]);
             setSelected(null);
             setSearchOutcome('none');
         }
+        if (musicBrainz || !source || !shownRead || searchedSourceRef.current === source) return;
         searchedSourceRef.current = source;
         void search();
     }, [source, shownRead, search, musicBrainz]);
