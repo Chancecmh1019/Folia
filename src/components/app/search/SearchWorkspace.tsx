@@ -24,6 +24,7 @@ import { getHearthisPlayer, type HearthisPlayer } from '../../../services/online
 import { getCommonsRecording } from '../../../services/onlineMusic/commonsPlayback';
 import type { CommonsRecording } from '../../../services/onlineMusic/web/commonsRecordings';
 import CommonsRecordingDialog from './CommonsRecordingDialog';
+import AppleMusicSearchDialog from './AppleMusicSearchDialog';
 import ThemedDialog from '../../shared/ThemedDialog';
 import './search.css';
 
@@ -119,6 +120,9 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         setSearchQuery: state.setSearchQuery,
         setSearchScrollTop: state.setSearchScrollTop,
     })));
+    const [appleMusicOpen, setAppleMusicOpen] = useState(false);
+    const appleMusicEnabled = typeof window !== 'undefined' && window.__FOLIA_RUNTIME_CONFIG__?.appleMusicWeb === true;
+    useEffect(() => { if (!isSearchOpen) setAppleMusicOpen(false); }, [isSearchOpen]);
     const [commonsPlayer, setCommonsPlayer] = useState<CommonsRecording | null>(null);
     useEffect(() => {
         if (!isSearchOpen || searchSourceTab !== 'wikimedia-commons') setCommonsPlayer(null);
@@ -175,7 +179,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     }, [activeProviderId, isSearchOpen, onSubmitSearch, sources, submittedQuery]);
 
     useEffect(() => {
-        if (!isSearchOpen || hasCollection || providerPlayer || commonsPlayer) return;
+        if (!isSearchOpen || hasCollection || providerPlayer || commonsPlayer || appleMusicOpen) return;
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
@@ -184,10 +188,14 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [commonsPlayer, hasCollection, isSearchOpen, onClose, providerPlayer]);
+    }, [appleMusicOpen, commonsPlayer, hasCollection, isSearchOpen, onClose, providerPlayer]);
 
     return (
         <>
+        {appleMusicOpen && appleMusicEnabled && isSearchOpen && (
+            <AppleMusicSearchDialog query={searchQuery.trim() || submittedQuery} isDaylight={isDaylight}
+                onClose={() => setAppleMusicOpen(false)} onPlay={onPauseBeforeProviderPlayer} />
+        )}
         {commonsPlayer && isSearchOpen && searchSourceTab === 'wikimedia-commons' && (
             <CommonsRecordingDialog key={commonsPlayer.id} recording={commonsPlayer} isDaylight={isDaylight}
                 onClose={() => setCommonsPlayer(null)} onPlay={onPauseBeforeProviderPlayer} />
@@ -266,6 +274,11 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                         />
 
                         <div className="search-meta">
+                            {appleMusicEnabled && (
+                                <button type="button" className="search-flat-button" onClick={() => setAppleMusicOpen(true)}>
+                                    {t('search.appleMusicWeb.entry')}
+                                </button>
+                            )}
                             <span>{getSourceLabel(searchSourceTab)}</span>
                             {!isSearching && resultCount > 0 && (
                                 <span>{t('search.resultCount', { n: countLabel })}</span>

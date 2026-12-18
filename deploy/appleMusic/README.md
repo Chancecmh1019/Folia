@@ -1,9 +1,11 @@
 # Apple Music on Folia Web
 
 The Web gateway can issue a short-lived developer token for Apple's official
-MusicKit on the Web. It is disabled by default. The browser player, account
-authorization, catalog search and real playback are not qualified by this
-server code. The desktop companion is independent.
+MusicKit on the Web. It is disabled by default. When configured, Web Search
+shows a dedicated Apple Music panel with explicit authorization, storefront
+search and local controls. Closing the panel stops its playback. Browser
+fixtures cover the panel without a real subscriber account or live playback.
+The desktop companion is independent.
 
 Server-only configuration on the Vercel gateway:
 
