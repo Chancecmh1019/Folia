@@ -1,3 +1,4 @@
+import { guestPreviewEnv } from './guestPreviewCatalogue';
 import { guestAudioResponse, type GuestAudioEnv } from './guestAudio';
 
 /**
@@ -12,7 +13,7 @@ type Context = {
 const noStore = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 
 export async function onRequest({ request, env, next }: Context): Promise<Response> {
-    const guestAudio = guestAudioResponse(request, env);
+    const guestAudio = guestAudioResponse(request, guestPreviewEnv(request, env));
     if (guestAudio) return guestAudio;
     const { pathname } = new URL(request.url);
     // This receipt belongs to the Pages bundle, not the Worker it happens to bind to.

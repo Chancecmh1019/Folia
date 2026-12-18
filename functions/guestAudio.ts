@@ -4,7 +4,7 @@ export type GuestAudioEnv = {
     FOLIA_GUEST_AUDIO_CATALOG?: string;
 };
 
-type Track = { id: string; title: string; artist: string; durationMs: number; file: string; isrc?: string };
+type Track = { id: string; title: string; artist: string; durationMs: number; file: string; isrc?: string; album?: string; attribution?: { creator: string; source: string; license: string; licenseUrl: string } };
 const host = 'folia-native-audio-qa.folia-one.pages.dev';
 const root = '/api/guest';
 const safeId = /^[a-z0-9][a-z0-9_-]{0,63}$/u;
@@ -31,7 +31,14 @@ function configuration(env: GuestAudioEnv): { origin: URL; tracks: Track[] } | n
             }
             ids.add(x.id);
             tracks.push({ id: x.id, title: x.title.trim(), artist: x.artist.trim(), durationMs: x.durationMs,
-                file: x.file, ...(x.isrc ? { isrc: x.isrc } : {}) });
+                file: x.file,
+                ...(typeof x.album === 'string' && x.album.length <= 240 ? { album: x.album.trim() } : {}),
+                ...(x.attribution && typeof x.attribution.creator === 'string' && typeof x.attribution.license === 'string' &&
+                    typeof x.attribution.source === 'string' && x.attribution.source.startsWith('https://') &&
+                    typeof x.attribution.licenseUrl === 'string' && x.attribution.licenseUrl.startsWith('https://')
+                    ? { attribution: { creator: x.attribution.creator, source: x.attribution.source, license: x.attribution.license,
+                        licenseUrl: x.attribution.licenseUrl } } : {}),
+                ...(x.isrc ? { isrc: x.isrc } : {}) });
         }
         return { origin, tracks };
     } catch {
@@ -50,7 +57,7 @@ export function guestAudioResponse(request: Request, env: GuestAudioEnv): Respon
     if (request.method !== 'GET') return Response.json({ code: 'METHOD_NOT_ALLOWED' },
         { status: 405, headers: { ...headers, Allow: 'GET' } });
     const operation = url.pathname.slice(root.length) || "/status";
-    if (operation !== '/status' && operation !== '/search' && operation !== '/resolve') return json({ code: 'NOT_FOUND' }, 404);
+    if (operation !== '/status' && operation !== '/search' && operation !== '/song' && operation !== '/resolve') return json({ code: 'NOT_FOUND' }, 404);
     const config = configuration(env);
     if (operation === '/status') return json({ service: 'folia-guest-audio', configured: config !== null, catalogueSize: config?.tracks.length ?? 0 });
     if (!config) return json({ code: 'NO_AUTHORIZED_CATALOG' }, 503);
@@ -66,5 +73,9 @@ export function guestAudioResponse(request: Request, env: GuestAudioEnv): Respon
     if (!safeId.test(id)) return json({ code: 'INVALID_TRACK_ID' }, 400);
     const track = tracks.find((item) => item.id === id);
     if (!track) return json({ code: 'TRACK_NOT_FOUND' }, 404);
+    if (operation === '/song') {
+        const { file: _file, ...metadata } = track;
+        return json(metadata);
+    }
     return json({ id: track.id, durationMs: track.durationMs, mediaUrl: new URL('/' + track.file, origin).href });
 }

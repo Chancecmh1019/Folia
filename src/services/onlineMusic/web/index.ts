@@ -1,3 +1,4 @@
+import { registerGuestCatalogSource } from './guestCatalogSource';
 import { NATIVE_AUDIO_QA_ID, registerNativeAudioPreviewSource } from './nativeAudioPreview';
 import { registerCommonsWebSource } from './commons';
 import { registerHearthisWebSource } from './hearthis';
@@ -40,5 +41,6 @@ export const registerWebSources = (): OnlineProviderId[] => {
     if (registerHearthisWebSource()) ids.push('hearthis');
     if (registerCommonsWebSource()) ids.push('wikimedia-commons');
     if (registerNativeAudioPreviewSource()) ids.push(NATIVE_AUDIO_QA_ID);
+    void registerGuestCatalogSource();
     return ids;
 };
