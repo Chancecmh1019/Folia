@@ -83,6 +83,16 @@ describe('QQ login method selection', () => {
         expect(operations).not.toContain('login_qr_create');
     });
 
+    it('does not present scan methods or request a QR key when the host explicitly has no sign-in configuration', async () => {
+        requestMock.mockImplementation(async operation => operation === 'login_channels'
+            ? { code: 200, data: { channels: ['qq', 'wechat'], sessionMode: 'sealed', configured: false } }
+            : { code: 200, data: { unikey: 'unexpected-key' } });
+        await expect(omni.resolveLoginMethods('qq')).resolves.toEqual([]);
+        await expect(omni.startLogin('qq')).rejects.toThrow('QQ sign-in is not configured');
+        expect(requestMock.mock.calls.map(([operation]) => operation)).toEqual(['login_channels']);
+        expect(omni.getLoginTexts('qq')?.caseNotes?.refused).toBe('folium-mod/qq:login.case.webNotConfigured');
+    });
+
     it('passes the chosen method to the backend as the channel parameter', async () => {
         await omni.startLogin('qq', 'wechat');
 

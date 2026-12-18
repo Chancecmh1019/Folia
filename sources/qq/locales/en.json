@@ -15,6 +15,7 @@
             "qqMusic": "Scan with the QQ Music app"
         },
         "case": {
+            "webNotConfigured": "You can search QQ Music as a guest. This website has not enabled QQ Music sign-in.",
             "restart": "Restart Folia, then try again",
             "deviceLimit": "Open the QQ Music app, go to Settings, scroll to the bottom, tap Device Management and remove devices you no longer use, then scan again",
             "wrongScanApp": "Choose the QQ Music app option, or scan the current code with the QQ app.",
