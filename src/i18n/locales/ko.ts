@@ -7166,6 +7166,226 @@ export default {
       "playback-match-lyrics": {
         "title": "현재 곡의 가사 대조",
         "description": "가사 대조 창을 열어 소스별 결과를 검색하고 선택한 가사를 저장합니다."
+      },
+      "settings-ponder-hints": {
+        "title": "Ponder 도움말 설정",
+        "description": "G 키 길게 누르기 안내가 표시되는 조건을 선택합니다."
+      },
+      "ponder-hints-always": {
+        "title": "Ponder 도움말: 항상 표시",
+        "description": "사용 안내가 있는 모든 컨트롤에 G 키 길게 누르기 안내를 표시합니다."
+      },
+      "ponder-hints-unseen": {
+        "title": "Ponder 도움말: 보지 않은 안내만 표시",
+        "description": "이미 확인한 사용 안내의 힌트는 표시하지 않습니다."
+      },
+      "ponder-hints-off": {
+        "title": "Ponder 도움말: 끄기",
+        "description": "G 키 길게 누르기 안내를 표시하지 않습니다."
+      },
+      "ponder-touch-button-toggle": {
+        "title": "터치 화면의 Ponder 버튼",
+        "description": "터치 기기 오른쪽 위의 전구 버튼을 표시하거나 숨깁니다."
+      },
+      "queue": {
+        "title": "재생 대기열",
+        "description": "재생 대기열을 검색합니다. @는 곡 정보로 필터링하고 --는 일괄 작업을 지정합니다."
+      },
+      "settings-help": {
+        "title": "도움말 열기",
+        "description": "도움말과 단축키를 엽니다."
+      },
+      "ponder-current-page": {
+        "title": "현재 페이지의 Ponder 열기",
+        "description": "현재 페이지의 대화형 사용 안내를 엽니다."
+      },
+      "settings-options": {
+        "title": "설정 열기",
+        "description": "설정 화면을 엽니다."
+      },
+      "settings-now-playing-card-position": {
+        "title": "곡 카드 위치 조정",
+        "description": "현재 재생 중인 곡 카드를 드래그해 위치를 바꿉니다."
+      },
+      "settings-ai-provider": {
+        "title": "AI 제공자 설정",
+        "description": "사용할 AI 제공자와 모델을 선택합니다."
+      },
+      "settings-appearance": {
+        "title": "모양 설정",
+        "description": "표시와 모양에 관한 설정을 엽니다."
+      },
+      "settings-general": {
+        "title": "일반 설정",
+        "description": "앱의 일반 설정을 엽니다."
+      },
+      "settings-local-lyrics-priority": {
+        "title": "로컬 곡의 가사 우선순위",
+        "description": "로컬 곡에 대해 기기의 가사와 온라인 가사 중 무엇을 우선할지 선택합니다."
+      },
+      "settings-local-lyric-format-order": {
+        "title": "로컬 가사 파일 형식 우선순위",
+        "description": "한 곡에 가사 파일이 여러 개 있을 때 우선 사용할 형식을 선택합니다."
+      },
+      "settings-integration": {
+        "title": "연동 설정",
+        "description": "Stage, 현재 재생 표시, Navidrome 설정을 엽니다."
+      },
+      "stem-mixer-toggle": {
+        "title": "스템 믹서",
+        "description": "실시간 4스템 믹서를 켜거나 끕니다."
+      },
+      "stem-mixer-karaoke": {
+        "title": "스템 믹서: 노래방",
+        "description": "재생 중인 곡에서 보컬을 제거합니다."
+      },
+      "stem-mixer-vocals": {
+        "title": "스템 믹서: 보컬만 듣기",
+        "description": "재생 중인 곡에서 보컬만 남깁니다."
+      },
+      "stem-mixer-reset": {
+        "title": "스템 믹서: 원래 균형",
+        "description": "네 스템의 레벨을 모두 1.0배로 되돌립니다."
+      },
+      "automix-toggle": {
+        "title": "스마트 전환",
+        "description": "Folia 스마트 전환을 켜거나 끕니다."
+      },
+      "transition-mode-crossfade": {
+        "title": "전환 모드: Folia Crossfade",
+        "description": "이전 곡을 페이드아웃하면서 다음 곡을 페이드인합니다."
+      },
+      "transition-mode-automix": {
+        "title": "전환 모드: Folia Automix",
+        "description": "두 곡을 분석해 자동으로 믹싱합니다."
+      },
+      "transition-performance-toggle": {
+        "title": "전환 성능 모드",
+        "description": "더 적극적으로 믹싱하는 모드를 전환합니다. 스템 모델이 필요합니다."
+      },
+      "settings-discord-presence": {
+        "title": "Discord 재생 상태",
+        "description": "Discord Rich Presence 설정을 엽니다."
+      },
+      "lyric-staff-policy-cycle": {
+        "title": "첫머리 크레디트 처리",
+        "description": "가사 앞부분의 크레디트 블록을 처리하는 방식을 전환합니다."
+      },
+      "lyric-staff-absorb-cycle": {
+        "title": "첫머리 크레디트에 인접 행 포함",
+        "description": "인접한 가사 줄을 크레디트 블록에 포함할지 전환합니다."
+      },
+      "settings-obs-browser-source": {
+        "title": "OBS 브라우저 소스",
+        "description": "OBS 브라우저 소스 설정을 엽니다."
+      },
+      "obs-toggle-keep-main-window-animation": {
+        "title": "OBS: 기본 창 애니메이션 유지",
+        "description": "OBS에 연결된 동안에도 기본 창 애니메이션을 유지할지 전환합니다."
+      },
+      "obs-toggle-track-card": {
+        "title": "OBS: 현재 재생 곡 카드 표시",
+        "description": "OBS 브라우저 소스에 현재 재생 곡 카드를 표시할지 전환합니다."
+      },
+      "desktop-toggle-lyric-api": {
+        "title": "가사 API",
+        "description": "인증이 필요 없는 로컬 가사 엔드포인트를 켜거나 끕니다."
+      },
+      "settings-obs-copy-css": {
+        "title": "OBS CSS 복사",
+        "description": "업로드한 에셋을 포함한 OBS 브라우저 소스의 사용자 지정 CSS를 복사합니다."
+      },
+      "settings-storage": {
+        "title": "저장 공간 설정",
+        "description": "캐시 및 저장 공간 설정을 엽니다."
+      },
+      "settings-all-settings": {
+        "title": "모든 설정 이전",
+        "description": "이전할 수 있는 설정을 한 파일로 저장하거나 저장한 파일을 가져옵니다."
+      },
+      "settings-r2-sync": {
+        "title": "동기화 서버 설정",
+        "description": "동기화 서버 설정을 엽니다."
+      },
+      "sync-now": {
+        "title": "지금 동기화",
+        "description": "AI 테마를 동기화합니다."
+      },
+      "export-lyric-cache": {
+        "title": "캐시된 가사 내보내기",
+        "description": "이 기기에 캐시된 모든 가사를 .fia와 확장 LRC로 내보내 하나의 ZIP 파일에 저장합니다."
+      },
+      "export-current-lyrics-fia": {
+        "title": "현재 가사를 .fia로 내보내기",
+        "description": "저장한 단어 구간을 포함해 현재 곡의 가사를 Folia의 무손실 형식으로 저장합니다."
+      },
+      "export-current-lyrics-lrc": {
+        "title": "현재 가사를 LRC로 내보내기",
+        "description": "다른 플레이어에서도 읽을 수 있는 확장 LRC로 현재 곡의 가사를 저장합니다."
+      },
+      "settings-local-library-watch": {
+        "title": "로컬 폴더 감시 설정",
+        "description": "가져온 로컬 폴더의 자동 스캔 설정을 엽니다."
+      },
+      "local-library-auto-scan-toggle": {
+        "title": "로컬 폴더 자동 스캔",
+        "description": "가져온 로컬 폴더의 자동 재스캔을 켜거나 끕니다."
+      },
+      "settings-local-library": {
+        "title": "로컬 라이브러리 설정",
+        "description": "온라인 정보 보완, 가사 우선순위, 폴더 감시 및 제외 규칙을 설정합니다."
+      },
+      "settings-local-library-ignore": {
+        "title": "로컬 폴더 제외 규칙",
+        "description": "가져온 폴더의 .foliaignore 파일을 확인하고 편집하거나 제외한 하위 폴더를 다시 포함합니다."
+      },
+      "local-library-auto-match-lyrics-toggle": {
+        "title": "로컬 곡 가사를 온라인에서 보완",
+        "description": "가사가 없는 로컬 곡의 가사를 온라인에서 찾을지 전환합니다."
+      },
+      "local-library-auto-match-title-toggle": {
+        "title": "로컬 곡 제목을 온라인에서 보완",
+        "description": "파일에 곡 제목이 없을 때 온라인 매칭 결과로 채울지 전환합니다."
+      },
+      "local-library-auto-match-artists-toggle": {
+        "title": "로컬 곡 아티스트를 온라인에서 보완",
+        "description": "파일에 아티스트 정보가 없을 때 온라인 매칭 결과로 채울지 전환합니다."
+      },
+      "local-library-auto-match-album-toggle": {
+        "title": "로컬 곡 앨범을 온라인에서 보완",
+        "description": "파일에 앨범 정보가 없을 때 온라인 매칭 결과로 채울지 전환합니다."
+      },
+      "local-library-auto-match-cover-toggle": {
+        "title": "로컬 곡 앨범 아트를 온라인에서 보완",
+        "description": "앨범 아트가 없는 로컬 곡에 온라인 이미지를 사용할지 전환합니다."
+      },
+      "local-library-fill-missing": {
+        "title": "누락된 로컬 곡 정보 모두 매칭",
+        "description": "보완을 켠 곡 제목, 아티스트, 앨범, 앨범 아트 가운데 값이 없는 곡을 처리 대기열에 추가합니다."
+      },
+      "local-library-restore-all": {
+        "title": "모든 로컬 곡 정보를 파일 값으로 복원",
+        "description": "자동 매칭이 바꾼 곡 제목, 아티스트, 앨범, 앨범 아트를 원래대로 돌리는 확인 화면을 엽니다."
+      },
+      "settings-desktop": {
+        "title": "데스크톱 설정",
+        "description": "데스크톱 앱 설정을 엽니다."
+      },
+      "settings-sources": {
+        "title": "음악 소스 설정",
+        "description": "온라인 소스마다 사용, 매칭에만 사용, 사용 안 함 중 하나를 선택합니다."
+      },
+      "settings-remote": {
+        "title": "원격 제어 창 설정",
+        "description": "원격 제어 창의 스위치와 가사 줄 설정을 엽니다."
+      },
+      "settings-alpha-video-export": {
+        "title": "투명 배경 동영상 내보내기",
+        "description": "투명 배경 동영상에 사용할 FFmpeg를 선택하고 지원되는 출력 형식을 확인합니다."
+      },
+      "settings-update-channel": {
+        "title": "업데이트 채널",
+        "description": "데스크톱 앱에서 사용할 릴리스 채널을 선택합니다."
       }
     }
   }

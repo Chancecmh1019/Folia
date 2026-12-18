@@ -7166,6 +7166,226 @@ export default {
       "playback-match-lyrics": {
         "title": "現在の曲の歌詞を照合",
         "description": "歌詞の照合画面を開き、各ソースの検索結果から選んだ歌詞を保存します。"
+      },
+      "settings-ponder-hints": {
+        "title": "Ponderのヒント設定",
+        "description": "Gキー長押しのチュートリアルヒントが表示される条件を設定します。"
+      },
+      "ponder-hints-always": {
+        "title": "Ponderヒント：常に表示",
+        "description": "ガイドがあるすべての操作に、Gキー長押しのヒントを表示します。"
+      },
+      "ponder-hints-unseen": {
+        "title": "Ponderヒント：未確認の操作のみ",
+        "description": "一度確認したチュートリアルのヒントを非表示にします。"
+      },
+      "ponder-hints-off": {
+        "title": "Ponderヒント：表示しない",
+        "description": "Gキー長押しのヒントを表示しません。"
+      },
+      "ponder-touch-button-toggle": {
+        "title": "タッチ画面のPonderボタン",
+        "description": "タッチ端末の右上にある電球ボタンの表示を切り替えます。"
+      },
+      "queue": {
+        "title": "再生キュー",
+        "description": "再生キューを検索します。@で楽曲情報を指定し、--で一括操作を選べます。"
+      },
+      "settings-help": {
+        "title": "ヘルプを開く",
+        "description": "ヘルプとショートカットを開きます。"
+      },
+      "ponder-current-page": {
+        "title": "現在のページをPonderで確認",
+        "description": "現在のページの操作ガイドを開きます。"
+      },
+      "settings-options": {
+        "title": "設定を開く",
+        "description": "設定画面を開きます。"
+      },
+      "settings-now-playing-card-position": {
+        "title": "楽曲カードの位置を調整",
+        "description": "再生中の楽曲カードをドラッグして配置を変更します。"
+      },
+      "settings-ai-provider": {
+        "title": "AIサービスの設定",
+        "description": "使用するAIサービスとモデルを選びます。"
+      },
+      "settings-appearance": {
+        "title": "外観設定",
+        "description": "表示と外観に関する設定を開きます。"
+      },
+      "settings-general": {
+        "title": "一般設定",
+        "description": "アプリの一般設定を開きます。"
+      },
+      "settings-local-lyrics-priority": {
+        "title": "ローカル楽曲の歌詞の優先順",
+        "description": "ローカル楽曲で、端末内の歌詞とオンライン歌詞のどちらを優先するか選びます。"
+      },
+      "settings-local-lyric-format-order": {
+        "title": "ローカル歌詞ファイル形式の優先順",
+        "description": "1曲に複数の歌詞ファイルがある場合に優先する形式を選びます。"
+      },
+      "settings-integration": {
+        "title": "連携設定",
+        "description": "Stage、再生中表示、Navidromeの設定を開きます。"
+      },
+      "stem-mixer-toggle": {
+        "title": "ステムミキサー",
+        "description": "リアルタイムの4ステムミキサーをオンまたはオフにします。"
+      },
+      "stem-mixer-karaoke": {
+        "title": "ステムミキサー：カラオケ",
+        "description": "再生中の楽曲からボーカルを取り除きます。"
+      },
+      "stem-mixer-vocals": {
+        "title": "ステムミキサー：ボーカルのみ",
+        "description": "再生中の楽曲のボーカルだけを残します。"
+      },
+      "stem-mixer-reset": {
+        "title": "ステムミキサー：元のバランス",
+        "description": "4つのステムをすべて1.0倍に戻します。"
+      },
+      "automix-toggle": {
+        "title": "スマートトランジション",
+        "description": "Foliaのスマートトランジションをオンまたはオフにします。"
+      },
+      "transition-mode-crossfade": {
+        "title": "トランジション：Folia Crossfade",
+        "description": "前の曲をフェードアウトし、次の曲をフェードインします。"
+      },
+      "transition-mode-automix": {
+        "title": "トランジション：Folia Automix",
+        "description": "2曲を解析して自動的にミックスします。"
+      },
+      "transition-performance-toggle": {
+        "title": "トランジションのパフォーマンスモード",
+        "description": "より積極的なミックスに切り替えます。ステム分離モデルが必要です。"
+      },
+      "settings-discord-presence": {
+        "title": "Discordの再生ステータス",
+        "description": "Discord Rich Presenceの設定を開きます。"
+      },
+      "lyric-staff-policy-cycle": {
+        "title": "冒頭クレジットの表示方法",
+        "description": "歌詞冒頭のクレジットをどのように扱うか切り替えます。"
+      },
+      "lyric-staff-absorb-cycle": {
+        "title": "冒頭クレジットへの行の取り込み",
+        "description": "前後の行をクレジットにまとめるかどうか切り替えます。"
+      },
+      "settings-obs-browser-source": {
+        "title": "OBSブラウザーソース",
+        "description": "OBSブラウザーソースの設定を開きます。"
+      },
+      "obs-toggle-keep-main-window-animation": {
+        "title": "OBS：メインウィンドウのアニメーションを維持",
+        "description": "OBS接続中もメインウィンドウのアニメーションを続けるか切り替えます。"
+      },
+      "obs-toggle-track-card": {
+        "title": "OBS：再生中の楽曲カードを表示",
+        "description": "OBSブラウザーソースに再生中の楽曲カードを表示するか切り替えます。"
+      },
+      "desktop-toggle-lyric-api": {
+        "title": "歌詞API",
+        "description": "認証のないローカル歌詞エンドポイントをオンまたはオフにします。"
+      },
+      "settings-obs-copy-css": {
+        "title": "OBS用CSSをコピー",
+        "description": "アップロード済みの素材を含むOBSブラウザーソースのカスタムCSSをコピーします。"
+      },
+      "settings-storage": {
+        "title": "ストレージ設定",
+        "description": "キャッシュとストレージの設定を開きます。"
+      },
+      "settings-all-settings": {
+        "title": "すべての設定を移行",
+        "description": "移行できる設定をひとつのファイルに保存したり、保存済みのファイルを読み込んだりできます。"
+      },
+      "settings-r2-sync": {
+        "title": "同期サーバー設定",
+        "description": "同期サーバーの設定を開きます。"
+      },
+      "sync-now": {
+        "title": "今すぐ同期",
+        "description": "AIテーマを同期します。"
+      },
+      "export-lyric-cache": {
+        "title": "キャッシュ済みの歌詞をエクスポート",
+        "description": "この端末にキャッシュされた全歌詞を.fiaと拡張LRCで出力し、1つのZIPに保存します。"
+      },
+      "export-current-lyrics-fia": {
+        "title": "現在の歌詞を.fiaでエクスポート",
+        "description": "保存済みの単語の区切りも含め、楽曲の歌詞をFoliaの無損失形式で保存します。"
+      },
+      "export-current-lyrics-lrc": {
+        "title": "現在の歌詞をLRCでエクスポート",
+        "description": "ほかのプレーヤーでも読み込める拡張LRCで、現在の楽曲の歌詞を保存します。"
+      },
+      "settings-local-library-watch": {
+        "title": "ローカルフォルダーの監視設定",
+        "description": "取り込んだローカルフォルダーの自動スキャン設定を開きます。"
+      },
+      "local-library-auto-scan-toggle": {
+        "title": "ローカルフォルダーを自動スキャン",
+        "description": "取り込んだローカルフォルダーの自動再スキャンをオンまたはオフにします。"
+      },
+      "settings-local-library": {
+        "title": "ローカルライブラリ設定",
+        "description": "オンライン情報の補完、歌詞の優先順、フォルダーの監視と除外ルールを設定します。"
+      },
+      "settings-local-library-ignore": {
+        "title": "ローカルフォルダーの除外ルール",
+        "description": "取り込んだフォルダーの.foliaignoreを確認・編集し、除外したサブフォルダーを再び含めます。"
+      },
+      "local-library-auto-match-lyrics-toggle": {
+        "title": "ローカル楽曲の歌詞をオンラインで補完",
+        "description": "歌詞のないローカル楽曲の歌詞をオンラインで探すかどうか切り替えます。"
+      },
+      "local-library-auto-match-title-toggle": {
+        "title": "ローカル楽曲の曲名をオンラインで補完",
+        "description": "ファイルに曲名がない場合、オンライン照合結果で補完するかどうか切り替えます。"
+      },
+      "local-library-auto-match-artists-toggle": {
+        "title": "ローカル楽曲のアーティストをオンラインで補完",
+        "description": "ファイルにアーティスト名がない場合、オンライン照合結果で補完するかどうか切り替えます。"
+      },
+      "local-library-auto-match-album-toggle": {
+        "title": "ローカル楽曲のアルバムをオンラインで補完",
+        "description": "ファイルにアルバム名がない場合、オンライン照合結果で補完するかどうか切り替えます。"
+      },
+      "local-library-auto-match-cover-toggle": {
+        "title": "ローカル楽曲のアートワークをオンラインで補完",
+        "description": "アートワークのないローカル楽曲にオンラインの画像を使用するか切り替えます。"
+      },
+      "local-library-fill-missing": {
+        "title": "ローカル楽曲の不足情報を一括で照合",
+        "description": "補完が有効な曲名、アーティスト、アルバム、アートワークのいずれかが欠けている楽曲を処理待ちに追加します。"
+      },
+      "local-library-restore-all": {
+        "title": "すべてのローカル楽曲をファイルの情報に戻す",
+        "description": "自動照合で変わった曲名、アーティスト、アルバム、アートワークを元に戻す確認画面を開きます。"
+      },
+      "settings-desktop": {
+        "title": "デスクトップ設定",
+        "description": "デスクトップアプリの設定を開きます。"
+      },
+      "settings-sources": {
+        "title": "音楽ソース設定",
+        "description": "オンラインソースごとに、有効、照合のみ、無効のいずれかを選びます。"
+      },
+      "settings-remote": {
+        "title": "リモート操作ウィンドウの設定",
+        "description": "リモート操作ウィンドウの切り替え項目と歌詞の行に関する設定を開きます。"
+      },
+      "settings-alpha-video-export": {
+        "title": "透過動画のエクスポート",
+        "description": "透過動画の出力に使うFFmpegを選び、出力できる形式を確認します。"
+      },
+      "settings-update-channel": {
+        "title": "更新チャンネル",
+        "description": "デスクトップアプリが使用するリリースチャンネルを選びます。"
       }
     }
   }
