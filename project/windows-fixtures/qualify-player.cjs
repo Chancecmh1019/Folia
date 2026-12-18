@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const path = require('node:path');
-const { guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker } = require('./run.cjs');
+const { assertDistinctFixtureDestinations, guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker } = require('./run.cjs');
 const { getFixtureIdentities, buildFixture } = require('./build.cjs');
 const { exerciseOfflinePlayback } = require('./offline-playback.cjs');
 const { qualificationDirectoryName } = require('../../build/desktopIdentityGate.cjs');
@@ -73,6 +73,7 @@ async function qualifyPlayer() {
   assert.equal(process.env.FOLIA_BUNDLED_SOURCES, sources);
   assert.equal(process.env.FOLIA_LYRIC_FALLBACK_PLATFORMS, onlineSmoke ? 'qq,kugou,netease' : '');
   const [baseline, independent] = getFixtureIdentities();
+  assertDistinctFixtureDestinations(baseline, independent);
 
   for (const identity of [baseline, independent]) {
     assert(!fs.existsSync(installLocation(identity)) && !fs.existsSync(expectedProfile(identity)), 'Existing profile or app; refusing the test');

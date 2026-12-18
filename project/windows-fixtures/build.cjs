@@ -12,7 +12,7 @@ const fixtureVersion = '0.0.1';
 function getFixtureIdentities() {
   assertIndependentDesktopIdentity(product);
   return [
-    { name: 'folia-major', productName: 'Folia', appId: 'top.izuna.foliamajor', label: 'baseline', independent: false },
+    { name: 'folia-major', productName: 'Folia', executableName: 'folia-major-fixture', appId: 'top.izuna.foliamajor', label: 'baseline', independent: false },
     { name: product.name, productName: product.productName, executableName: product.build.win.executableName, shortcutName: product.build.nsis.shortcutName, menuCategory: product.build.nsis.menuCategory, appId: product.build.appId, label: 'independent', independent: true },
   ];
 }

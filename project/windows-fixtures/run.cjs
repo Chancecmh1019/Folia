@@ -124,12 +124,24 @@ function launch(identity, program, result) {
   };
 }
 
+// The prior baseline shared both the Windows install directory and
+// the executable name with the new Folia product. That caused the second
+// installer to close the first fixture. Use distinct synthetic destinations;
+// same-account coexistence with an upstream Folia profile is not claimed.
+function assertDistinctFixtureDestinations(baseline, independent) {
+  assert(!equalPath(installLocation(baseline), installLocation(independent)), 'Synthetic installers would overwrite the same installation');
+  assert(!equalPath(expectedProfile(baseline), expectedProfile(independent)), 'Synthetic apps would share one profile');
+  assert.notEqual((baseline.executableName ?? baseline.productName).toLowerCase(), (independent.executableName ?? independent.productName).toLowerCase(),
+    'Synthetic installers would target the same Windows process name');
+}
+
 const readMarker = identity => fs.readFileSync(path.join(expectedProfile(identity), 'fixture-sentinel.txt'), 'utf8');
 const runInstaller = (program, args) => execFileSync(program, args, { windowsHide: true, stdio: 'pipe', timeout: 120_000 });
 
 async function verifyCoexistence() {
   guardHostedWindows();
   const [baseline, independent] = getFixtureIdentities();
+  assertDistinctFixtureDestinations(baseline, independent);
   for (const identity of [baseline, independent]) {
     assert(!fs.existsSync(installLocation(identity)) && !fs.existsSync(expectedProfile(identity)), 'Existing app/profile found; refusing to touch it');
     assert(['HKCU', 'HKLM'].every(hive => views.every(view => [false, true].every(uninstall => !readRegistry(hive, identity.appId, view, uninstall)))),
@@ -183,4 +195,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker };
+module.exports = { assertDistinctFixtureDestinations, guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker };

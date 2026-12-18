@@ -109,3 +109,22 @@ test('main process sets paths before constructing app integrations; uninstall re
   const nsis = fs.readFileSync(path.join(__dirname, '../build/installer.nsh'), 'utf8');
   assert.doesNotMatch(nsis, /!macro\s+customUnInstall|RMDir\b[^\r\n]*\$APPDATA/i);
 });
+
+test('Windows installer qualification rejects two fixtures sharing any destination', (t) => {
+  const { root } = fixture(t);
+  const { getFixtureIdentities } = require('./windows-fixtures/build.cjs');
+  const { assertDistinctFixtureDestinations } = require('./windows-fixtures/run.cjs');
+  const saved = [process.env.APPDATA, process.env.LOCALAPPDATA];
+  t.after(() => {
+    for (const [index, key] of ['APPDATA', 'LOCALAPPDATA'].entries()) {
+      if (saved[index] === undefined) delete process.env[key];
+      else process.env[key] = saved[index];
+    }
+  });
+  process.env.APPDATA = root;
+  process.env.LOCALAPPDATA = root;
+  const [baseline, independent] = getFixtureIdentities();
+  assert.doesNotThrow(() => assertDistinctFixtureDestinations(baseline, independent));
+  assert.throws(() => assertDistinctFixtureDestinations({ ...baseline, executableName: 'folia' }, independent), /overwrite the same installation/);
+  assert.throws(() => assertDistinctFixtureDestinations({ ...baseline, independent: true }, independent), /share one profile/);
+});
