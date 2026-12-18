@@ -1,0 +1,85 @@
+{
+    "name": {
+        "short": "QQミュージック",
+        "lyrics": "QQミュージック"
+    },
+    "login": {
+        "title": "QRコードでQQミュージックにログイン",
+        "titleAppScan": "QRコードを読み取ってQQミュージックにログイン",
+        "note": "お使いのアカウントに合わせて、QQまたはWeChatでのログインをお選びください。",
+        "noteAppScan": "ログイン済みのQQ、WeChat、QQミュージックのいずれかを開き、このコードを読み取ってください。",
+        "noteWithApp": "QRコードを読み取るアプリをお選びください。QQとQQミュージックは別のアプリです。",
+        "method": {
+            "mobile": "QQアプリで読み取る",
+            "wechat": "WeChatで読み取る",
+            "qqMusic": "QQミュージックアプリで読み取る"
+        },
+        "case": {
+            "restart": "Foliaを再起動してから、もう一度お試しください。",
+            "deviceLimit": "QQミュージックアプリの設定を開き、一番下のデバイス管理から不要な端末を削除した後、もう一度読み取ってください。",
+            "wrongScanApp": "QQミュージックアプリの項目を選ぶか、このコードをQQアプリで読み取ってください。",
+            "wrongScanAppMobileOnly": "このコードはQQミュージックではなく、QQアプリで読み取ってください。",
+            "accountBanned": "このアカウントは利用停止のため、ログインできません。",
+            "accountRestricted": "現在、このアカウントのログインは制限されています。",
+            "accountBinding": "アカウント連携に問題があります。QQミュージックアプリで連携状況をご確認ください。"
+        }
+    },
+    "explore": {
+        "radar": "楽曲レーダー",
+        "dailySongs": "毎日のおすすめ",
+        "feedForYou": "あなたへのおすすめ",
+        "recommendedPlaylists": "おすすめのプレイリスト",
+        "charts": "ランキング",
+        "newSongs": "新着曲",
+        "newAlbums": "新着アルバム",
+        "similar": "{{name}}に似た音楽"
+    },
+    "guessYouLike": {
+        "name": "お好みの音楽",
+        "description": "QQミュージックのお好みラジオです。再生中に聴取モードを切り替えられます。",
+        "suggested": "おすすめ",
+        "other": "その他"
+    },
+    "fm": {
+        "mode": {
+            "DEFAULT": "標準",
+            "FAMILIAR": "聴き慣れた曲",
+            "EXPLORE": "新しい曲を探す",
+            "SCENE_RCMD": "シーン別"
+        },
+        "category": {
+            "mood": "気分",
+            "activity": "シーン",
+            "genre": "ジャンル",
+            "language": "言語"
+        }
+    },
+    "listeningRank": {
+        "week": "再生ランキング・今週",
+        "weekDescription": "QQミュージックの今週のランキングです。月曜日から集計し、週の途中は本日までの結果を表示します。",
+        "year": "再生ランキング・年間",
+        "yearDescription": "QQミュージックの年間ランキングです。昨年の1月1日から12月31日までを集計します。"
+    },
+    "cloud": {
+        "name": "クラウドドライブ",
+        "description": "Weiyunミュージックドライブ"
+    },
+    "preferences": {
+        "note": "設定はお使いのアカウントに保存され、すべての楽曲のおすすめに反映されます。",
+        "familiarity": "聴き慣れた曲の割合",
+        "familiarityExplore": "新しい曲を増やす",
+        "keep": "現在の設定を維持",
+        "familiarityFamiliar": "聴き慣れた曲を増やす",
+        "mood": "楽曲の雰囲気",
+        "moodSad": "切ない曲を増やす",
+        "moodHappy": "明るい曲を増やす",
+        "coverLive": "カバー・ライブ音源",
+        "instrumental": "インストゥルメンタル",
+        "mandarin": "中国語（標準語）",
+        "english": "英語",
+        "japanese": "日本語",
+        "korean": "韓国語",
+        "cantonese": "広東語",
+        "ai": "AI生成楽曲"
+    }
+}

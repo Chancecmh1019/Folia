@@ -17,7 +17,7 @@ function entries(value: unknown, keys: string[] = []): [string, string][] {
 }
 const placeholders = (value: string) => (value.match(/\{\{[^}]+\}\}/gu) ?? []).sort();
 
-describe.each(['appleMusic', 'bodian', 'fnmusic', 'kugou', 'lxmusic', 'ytm'])('bundled source %s', source => {
+describe.each(['appleMusic', 'bodian', 'fnmusic', 'kugou', 'lxmusic', 'qq', 'spotify', 'ytm'])('bundled source %s', source => {
     it('keeps identical nested keys and substitutions in all four UI languages', () => {
         const en = new Map(entries(read(source, 'en')));
         const dictionaries = {
