@@ -1,7 +1,5 @@
 name: ytify guest audio acceptance (isolated)
 on:
-  push:
-    branches: [folia-native-audio-qa]
   workflow_dispatch:
 permissions:
   contents: read

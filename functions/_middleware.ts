@@ -1,15 +1,19 @@
+import { guestAudioResponse, type GuestAudioEnv } from './guestAudio';
+
 /**
  * Same-origin Pages facade for Folia's own Worker. Never route to an origin
  * chosen by the browser, and do not transform the Request or Range headers.
  */
 type Context = {
     request: Request;
-    env: { FOLIA_WORKER?: { fetch(request: Request): Promise<Response> } };
+    env: GuestAudioEnv & { FOLIA_WORKER?: { fetch(request: Request): Promise<Response> } };
     next(): Promise<Response>;
 };
 const noStore = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 
 export async function onRequest({ request, env, next }: Context): Promise<Response> {
+    const guestAudio = guestAudioResponse(request, env);
+    if (guestAudio) return guestAudio;
     const { pathname } = new URL(request.url);
     // This receipt belongs to the Pages bundle, not the Worker it happens to bind to.
     if (pathname === '/build-info.json') {
