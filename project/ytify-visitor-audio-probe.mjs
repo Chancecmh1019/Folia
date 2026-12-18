@@ -130,7 +130,7 @@ try {
   await page.waitForFunction(() => {
     const a = window.__foliaAudioInstances?.at(-1) || document.querySelector('audio');
     return Boolean(a && !a.paused && a.currentTime > 1);
-  }, { timeout: 35_000 });
+  }, undefined, { timeout: 35_000 });
   result.initial = await state();
   stage = 'normal-play-for-over-30-seconds';
   await sleep(WAIT_MS);
