@@ -49,3 +49,34 @@ prove that two editions share a recording.
   audio API, and a key does not override an embed restriction. The
   official iframe itself requires no Folia server or listener credentials
   for eligible content. Existing hosting has not changed.
+
+
+## Independent SoundCloud validation
+
+SoundCloud is offered as a separate opt-in widget, not as a Folia native
+source. Set `VITE_FOLIA_SOUNDCLOUD_WIDGET=true` at build time. Paste a
+canonical public track link into the **Official SoundCloud player**. The
+widget cannot take a playlist or a private share token. Search opens
+SoundCloud itself. The default Web build remains unchanged.
+
+An isolated official Widget API probe without SoundCloud authentication
+identified `Forss – Flickermood` at its canonical URL (duration 213.886 s).
+The live Widget reported 33.519 s of progress. After pause it stopped at
+33.533 s; an explicit seek reported 60.000 s. No live synchronized Folia
+lyrics, physical-speaker listening, or acceptable recording of Coward was
+established by that control. The main application embeds the iframe only;
+the official Widget API script is used only by test tooling, not by Folia.
+
+For a real Folia check, build or serve with the flag, run
+`test/ui/soundCloudOfficialWidget.spec.ts` with `FOLIA_TRY_REAL_WIDGET=true`,
+and listen to the physical audio while the automated test checks identity,
+progress and pause. Seek was exercised separately in the sandbox probe.
+Without the second flag, the suite only tests
+safe URL admission, player lifecycle, and presentation using an inert frame.
+
+To add search within Folia, a SoundCloud developer application and
+server-side client credentials are separate from the public Widget.
+SoundCloud currently documents developer key creation for Artist Pro.
+Keep credentials in Worker secrets and never expose the token endpoint
+wholesale or reuse scraped app keys or listener cookies. This is not a
+request to subscribe solely to use the existing public widget.
