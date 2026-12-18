@@ -5,7 +5,7 @@ import { MAX_ERROR_BODY_CHARS, buildCompatibleBody, exhaustedByReasoning, withEr
 import { getAiAdapter, resolveAiConnection } from './ai/providerRegistry.mjs';
 
 // shared/lyricSegmentationService.mjs
-// Server-side lyric word segmentation, shared by the Vercel edge handler and the Cloudflare
+// Server-side lyric word segmentation, shared by the previous host edge handler and the Cloudflare
 // Worker. Those two runtimes differ only in where the environment comes from, so they are thin
 // adapters over this and the prompt module rather than a third and fourth copy of the plumbing —
 // which is what the theme feature ended up with.

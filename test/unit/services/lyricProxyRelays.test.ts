@@ -2,7 +2,7 @@
 import { Readable } from 'node:stream';
 import md5 from 'blueimp-md5';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import vercelLyricProxy from '../../../api-ts/lyric-proxy';
+import nodeLyricProxy from '../../../api-ts/lyric-proxy';
 import builtLyricProxy from '../../../api/lyric-proxy.js';
 import { handleLyricProxy } from '../../../worker/lyric-proxy';
 import { handleDevLyricProxy } from '../../../dev/lyricRelay/devLyricProxyPlugin.mjs';
@@ -18,8 +18,8 @@ import { QQ_MUSICU_CALLS } from '../../../sources/qq/core/qqMusicuCalls';
 import { createQqCore } from '../helpers/qqSource';
 
 // test/unit/services/lyricProxyRelays.test.ts
-// The web relays' unmarked use (no `use=fallback`, the table shared/lyricProxyHosts.mjs) as each one runs it: Vercel's
-// source in api-ts/, the file built from it in api/ (Vercel and the Docker backend), Cloudflare's in worker/, the dev
+// The web relays' unmarked use (no `use=fallback`, the table shared/lyricProxyHosts.mjs) as each one runs it: Node's
+// source in api-ts/, the file built from it in api/ (Node and the Docker backend), Cloudflare's in worker/, the dev
 // server's in dev/lyricRelay/. The requests that must pass are the ones the real callers make: the QQ source's musicu
 // calls, the KuGou source's signed search and old play info, and covers as the sources' normalizers write them; each is
 // recorded from the caller's own fetch, then sent through every relay. A fake fetch stands in for the platforms; no
@@ -58,7 +58,7 @@ const recordUpstream = (upstream: Upstream) => {
 
 const relayPath = ({ target, use }: PageRequest) => `/api/lyric-proxy?url=${encodeURIComponent(target)}${use ? `&use=${use}` : ''}`;
 
-const vercel = (handler: (req: any, res: any) => Promise<unknown>): Runner => async (request, upstream = platformAnswer) => {
+const node = (handler: (req: any, res: any) => Promise<unknown>): Runner => async (request, upstream = platformAnswer) => {
     const sent = recordUpstream(upstream);
     const headers: Record<string, string> = {};
     let status = 0;
@@ -70,7 +70,7 @@ const vercel = (handler: (req: any, res: any) => Promise<unknown>): Runner => as
         end: () => res,
     };
     const pageHeaders = lower(request.headers);
-    // Vercel and Express hand a JSON body over parsed.
+    // Node and Express hand a JSON body over parsed.
     const parsed = request.body !== undefined && /json/.test(pageHeaders['content-type'] ?? '') ? JSON.parse(request.body) : request.body;
     await handler({
         method: request.method,
@@ -115,8 +115,8 @@ const devServer: Runner = async (request, upstream = platformAnswer) => {
 };
 
 const RELAYS: Array<[string, Runner]> = [
-    ['api-ts/lyric-proxy.ts', vercel(vercelLyricProxy)],
-    ['api/lyric-proxy.js', vercel(builtLyricProxy)],
+    ['api-ts/lyric-proxy.ts', node(nodeLyricProxy)],
+    ['api/lyric-proxy.js', node(builtLyricProxy)],
     ['worker/lyric-proxy.ts', cloudflare],
     ['dev/lyricRelay/devLyricProxyPlugin.mjs', devServer],
 ];
@@ -601,7 +601,7 @@ describe('relayLyricProxyRequest', () => {
 
 describe('the relays\' preflight', () => {
     it.each([
-        ['api-ts/lyric-proxy.ts', vercelLyricProxy],
+        ['api-ts/lyric-proxy.ts', nodeLyricProxy],
         ['api/lyric-proxy.js', builtLyricProxy],
     ])('%s allows GET and POST only and exposes the relay\'s outcome', async (_file, handler) => {
         const headers: Record<string, string> = {};

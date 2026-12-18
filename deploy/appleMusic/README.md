@@ -7,7 +7,7 @@ search and local controls. Closing the panel stops its playback. Browser
 fixtures cover the panel without a real subscriber account or live playback.
 The desktop companion is independent.
 
-Server-only configuration on the Vercel gateway:
+Server-only configuration in the Folia Cloudflare Worker:
 
 - `FOLIA_APPLE_MUSIC_WEB=true` explicitly enables the route.
 - `FOLIA_APPLE_MUSIC_WEB_ORIGIN` is one exact HTTPS site origin without a slash.

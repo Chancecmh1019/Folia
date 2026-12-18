@@ -2,7 +2,7 @@
 
 [繁體中文](docker-local.md) · [English](docker-local.en.md) · **日本語** · [한국어](docker-local.ko.md)
 
-このガイドでは、このリポジトリからウェブ版と同期サービスをローカルビルドします。上流配布のイメージは取得せず、本配布版が Docker イメージを公開していることも意味しません。Vercel とは別の環境で、ローカルデータは Folia One と同期しません。
+このガイドでは、このリポジトリからウェブ版と同期サービスをローカルビルドします。上流配布のイメージは取得せず、本配布版が Docker イメージを公開していることも意味しません。Cloudflare とは別の環境で、ローカルデータは Folia One と同期しません。
 
 ## 独立した Docker 環境で実行する
 
@@ -41,4 +41,4 @@ folia_compose down
 
 ホストにポートを割り当てるのはウェブゲートウェイと独立した同期サーバーだけです。Web API、QQ、KuGou を個別に公開する必要はありません。検証用 HTTP サービスやトークン、API キー、環境ファイルを公開しないでください。このガイドは現在の Compose ソースに基づき、詳細資料には上流の履歴情報も残っています。
 
-[Compose の基本設定](../../deploy/docker/compose.yaml) · [ローカルビルドの上書き設定](../../deploy/docker/compose.build.yaml) · [Docker の詳細資料](../../deploy/docker/README.md) · [Vercel ガイド](vercel.ja.md)
+[Compose の基本設定](../../deploy/docker/compose.yaml) · [ローカルビルドの上書き設定](../../deploy/docker/compose.build.yaml) · [Docker の詳細資料](../../deploy/docker/README.md) · [Cloudflare ガイド](../../deploy/web/CLOUDFLARE_MIGRATION.md)

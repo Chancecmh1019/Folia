@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import vercelLyricProxy from '../../../api-ts/lyric-proxy';
+import nodeLyricProxy from '../../../api-ts/lyric-proxy';
 import builtLyricProxy from '../../../api/lyric-proxy.js';
 import { handleLyricProxy } from '../../../worker/lyric-proxy';
 import {
@@ -16,7 +16,7 @@ import { signedSearchRequest } from '../../../packages/lyric-fallback/src/kugou/
 
 // test/unit/services/lyricFallbackRelay.test.ts
 // The lyric relay's fallback use (shared/lyricRelay.mjs, the table shared/lyricFallbackHosts.mjs) as each web relay runs
-// it: Vercel's source in api-ts/, the file built from it in api/ (Vercel and the Docker backend), Cloudflare's in worker/.
+// it: Node's source in api-ts/, the file built from it in api/ (Node and the Docker backend), Cloudflare's in worker/.
 // They let the same requests through, send only the table's headers on, and drop the page's credentials in either use.
 // The dev server's relay (dev/lyricRelay/devLyricProxyPlugin.mjs) calls the same shared function and is loaded in
 // test/unit/services/lyricProxyRelays.test.ts (the unmarked use); the desktop's has its own test
@@ -78,7 +78,7 @@ type Relayed = {
 /** One request through a relay, as the page sends it: method, target, the page's headers and body; `use` marks the fallback. */
 type RelayRunner = (request: { method: string; target: string; headers: Record<string, string>; body?: string; use?: string }) => Promise<Relayed>;
 
-const vercel = (handler: (req: any, res: any) => Promise<unknown>): RelayRunner => async ({ method, target, headers, body, use }) => {
+const node = (handler: (req: any, res: any) => Promise<unknown>): RelayRunner => async ({ method, target, headers, body, use }) => {
     const { requests } = recordFetch();
     const { res, recorded } = recordingResponse();
     await handler({
@@ -115,8 +115,8 @@ const cloudflare: RelayRunner = async ({ method, target, headers, body, use }) =
 };
 
 const RELAYS: Array<[string, RelayRunner]> = [
-    ['api-ts/lyric-proxy.ts', vercel(vercelLyricProxy)],
-    ['api/lyric-proxy.js', vercel(builtLyricProxy)],
+    ['api-ts/lyric-proxy.ts', node(nodeLyricProxy)],
+    ['api/lyric-proxy.js', node(builtLyricProxy)],
     ['worker/lyric-proxy.ts', cloudflare],
 ];
 
@@ -454,7 +454,7 @@ describe('the relays\' bodies', () => {
     it('refuses in fallback use a body parsed from anything but JSON, rather than send it re-serialised', async () => {
         const { requests } = recordFetch();
         const { res, recorded } = recordingResponse();
-        await vercelLyricProxy({
+        await nodeLyricProxy({
             method: 'POST',
             query: { url: MUSICU, use: 'fallback' },
             headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -486,13 +486,13 @@ describe('the relays\' bodies', () => {
     it('takes a JSON body as JSON, and a raw one as it came', async () => {
         const { requests } = recordFetch();
         const { res } = recordingResponse();
-        await vercelLyricProxy({
+        await nodeLyricProxy({
             method: 'POST',
             query: { url: MUSICU, use: 'fallback' },
             headers: { 'content-type': 'application/json; charset=utf-8' },
             body: JSON.parse(QQ_SEARCH) as unknown,
         }, res);
-        await vercelLyricProxy({
+        await nodeLyricProxy({
             method: 'POST',
             query: { url: MUSICU, use: 'fallback' },
             headers: { 'content-type': 'application/octet-stream' },

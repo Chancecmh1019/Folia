@@ -2204,6 +2204,7 @@ export default {
     "webBackendMissing": "此網站尚未為此音源設定後端服務。仍可能顯示部分搜尋結果，但可能無法登入或完整播放。",
     "webRuntimeUnavailable": "瀏覽器無法使用此音源，請選擇其他音源。",
     "webSignInRequired": "請登入，以使用此音源提供的完整曲庫與可播放內容。",
+    "webPlaybackBackendMissing": "您可以免登入搜尋 QQ 音樂。此網站尚未設定 QQ 音樂播放服務。",
     "webPlaybackSignInRequired": "您可以免登入搜尋 QQ 音樂。若要在 Folia 播放歌曲，請先登入。",
     "openHearthisPlayer": "開啟 hearthis.at 播放器",
     "hearthisPlayerNote": "播放由 hearthis.at 提供。若發佈者未允許在本站播放，請前往 hearthis.at 收聽。",
@@ -6046,7 +6047,6 @@ export default {
     "notImage": "這個檔案不是 Folia 能讀取的圖片"
   },
   "navidrome": {
-    "mornyeConnectionHint": "如果您使用 Mornye-Python，請輸入自己架設的伺服器網址，以及該伺服器專用的 Subsonic 帳號與密碼。不必登入 Mornye 帳號。網頁版請使用 HTTPS，並在伺服器允許來自此 Folia 網站的請求。",
     "title": "Navi",
     "enable": "連線Navidrome (實驗性)",
     "settings": "Navidrome 設定",

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import vercelGenerateGeminiTheme from '../../../api-ts/generate-theme';
-import vercelGenerateOpenAITheme from '../../../api-ts/generate-theme_openai';
+import nodeGenerateGeminiTheme from '../../../api-ts/generate-theme';
+import nodeGenerateOpenAITheme from '../../../api-ts/generate-theme_openai';
 import builtGenerateGeminiTheme from '../../../api/generate-theme.js';
 import builtGenerateOpenAITheme from '../../../api/generate-theme_openai.js';
 import { resetLearnedAttempts } from '../../../shared/ai/attemptRunner.mjs';
@@ -17,8 +17,8 @@ import { handleGenerateOpenAITheme } from '../../../worker/generate-theme_openai
 
 // test/unit/services/aiServerlessRequests.test.ts
 // The request our serverless routes send to an OpenAI-compatible service for a theme (the three
-// copies of /api/generate-theme_openai: Cloudflare's in worker/, Vercel's source in api-ts/, and
-// api/, the file built from it that Vercel and the Docker backend run) and for a lyric segmentation
+// copies of /api/generate-theme_openai: Cloudflare's in worker/, Node's source in api-ts/, and
+// api/, the file built from it that Node and the Docker backend run) and for a lyric segmentation
 // (the service both /api/segment-lyrics routes share): which address and which model each
 // deployment setting leads to. Recorded with a fake fetch; no request leaves the test.
 //
@@ -90,7 +90,7 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-/** The Vercel copies read the deployment's settings from process.env. */
+/** The Node copies read the deployment's settings from process.env. */
 const withProcessEnv = (handler: (request: Request) => Promise<Response>) => (request: Request, deployment: Deployment) => {
     for (const name of ['OPENAI_API_KEY', 'OPENAI_API_URL', 'OPENAI_API_MODEL', 'OPENAI_API_TEMPERATURE'] as const) {
         vi.stubEnv(name, deployment[name] ?? '');
@@ -100,8 +100,8 @@ const withProcessEnv = (handler: (request: Request) => Promise<Response>) => (re
 
 describe.each([
     ['the Cloudflare route', (request: Request, deployment: Deployment) => handleGenerateOpenAITheme(request, deployment)],
-    ['the Vercel route', withProcessEnv(vercelGenerateOpenAITheme)],
-    ['the built Vercel route', withProcessEnv(builtGenerateOpenAITheme)],
+    ['the Node route', withProcessEnv(nodeGenerateOpenAITheme)],
+    ['the built Node route', withProcessEnv(builtGenerateOpenAITheme)],
 ])('a theme from %s for OpenAI-compatible services', (_name, handle) => {
     const ask = () => new Request('https://folia.test/api/generate-theme_openai', {
         method: 'POST',
@@ -202,8 +202,8 @@ describe.each([
 
 describe('a theme from the Gemini routes of a deployment without a key', () => {
     const body = { lyricsText: 'la la la' };
-    /** The Vercel copies answer through a response object they are handed. */
-    const vercelAnswer = async (handler: (req: unknown, res: unknown) => Promise<unknown>) => {
+    /** The Node copies answer through a response object they are handed. */
+    const nodeAnswer = async (handler: (req: unknown, res: unknown) => Promise<unknown>) => {
         const answer = { status: 0, body: undefined as unknown };
         const res = {
             status(code: number) { answer.status = code; return res; },
@@ -219,8 +219,8 @@ describe('a theme from the Gemini routes of a deployment without a key', () => {
             const response = await handleGenerateTheme(new Request('https://folia.test/api/generate-theme', { method: 'POST', body: JSON.stringify(body) }), {} as never);
             return { status: response.status, body: await response.json() };
         }],
-        ['the Vercel route', () => vercelAnswer(vercelGenerateGeminiTheme)],
-        ['the built Vercel route', () => vercelAnswer(builtGenerateGeminiTheme)],
+        ['the Node route', () => nodeAnswer(nodeGenerateGeminiTheme)],
+        ['the built Node route', () => nodeAnswer(builtGenerateGeminiTheme)],
     ])('%s answers what the window takes for a missing key', async (_name, answerOf) => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
 

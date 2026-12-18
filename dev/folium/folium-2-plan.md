@@ -55,7 +55,7 @@ Folium 2.0 要做到两件事：
 8. 歌词改成原始文本轨之后，现有的 `lyricsSource.ts` 会丢七处行为（见 §4.5）。
 9. 实验接口 `platform.raw` 和权限 `platform.netease.read/write` 依赖网易云是内置的。
 10. 94 个测试文件直接 import 平台目录，88 个依赖「模块加载时已注册」。
-11. Vercel、Cloudflare、Docker 仍要从根依赖引三个 API 包，根 `dependencies` 不能删。
+11. Cloudflare、Docker 仍要从根依赖引三个 API 包，根 `dependencies` 不能删。
 12. 条目种类开放和 `surface` 播放（这次新增的要求），两份计划都没有。
 13. 音源类模组要有自己的一套豁免（网络、存储、签名、加载与卸载的时序）。两份计划都把音源当普通模组，只想着给它加权限；现有的限额（`net.fetch` 只有文本且上限 5 MB、数据文件 1 MB、密钥 8 KB、第一屏只等 1.5 秒、任一模组变动全部重启）没有一条适合音源。见 §5.2。
 14. 单独停用音源。v2-plan 只说「支持零音源运行」，没说用户怎么关、关了以后占不占资源、数据怎么办；现在连内置的都关不掉。见 §5.3。
@@ -330,7 +330,7 @@ packages/folium-source-kit/   纯 TS 的共用函数（exploreReads、listeningR
   | appleMusic | 伴侣程序留在 `resources/apple-music`，经 `api.native.path` 引用 |
   | fnmusic | 无依赖 |
 
-- 打包：`package.json` 的 `extraResources` 把 `dist-mods/` 放到 `resources/builtin-mods/`；`files` 加排除规则，不让那几个上游包再进一份 app.asar。根 `dependencies` 保留（Vercel、Cloudflare 的 QQ 入口还在用）。随包带哪些内置音源由构建参数 `FOLIA_BUNDLED_SOURCES` 决定（缺省九个全带，可以给一个子集，也可以给空）：它同时决定 `extraResources` 里放哪些、`foliaBundledSources` 写什么、受信表带哪几行、app.asar 的排除规则。不带的音源，安装包里没有它的任何代码和名字（§5.1 的合规预案）。
+- 打包：`package.json` 的 `extraResources` 把 `dist-mods/` 放到 `resources/builtin-mods/`；`files` 加排除规则，不让那几个上游包再进一份 app.asar。根 `dependencies` 保留（Cloudflare 的 QQ 入口还在用）。随包带哪些内置音源由构建参数 `FOLIA_BUNDLED_SOURCES` 决定（缺省九个全带，可以给一个子集，也可以给空）：它同时决定 `extraResources` 里放哪些、`foliaBundledSources` 写什么、受信表带哪几行、app.asar 的排除规则。不带的音源，安装包里没有它的任何代码和名字（§5.1 的合规预案）。
 - 官方签名的覆盖包单文件上限提到 64 MB、总量 96 MB（网易云的 `deps.asar` 约 48 MB）。新增 `npm run sources:pack <id>` 出 zip，签名仍走 folium-compound 的 `tools/sign.mjs`。
 - **实际做法与上面两条不同的地方（S8，2026-11-20）**：
   - `extraResources`、app.asar 的排除规则、原生件与伴侣程序不写在 `package.json` 里，由 `build.extends` 指向的 `build/bundledSources.mjs` 按 `FOLIA_BUNDLED_SOURCES` 算（排除规则来自 `dev/sources/packaging.mjs`）。只在 Windows x64 上打包冒烟过；macOS、Linux 由 Cielo 的 CI 构建通过，安装后的行为没验证。
@@ -500,7 +500,7 @@ Windows 以外的系统、Apple Music 的 DRM、Spotify Soloist 以对应系统�
 6. **豁免是按清单声明给的**：第三方模组声明 `sources` 就拿到不限额的网络和存储。模组本来就是可信代码、权限不是安全边界，这没有改变信任模型；靠启用确认窗口写明、空声明被拒、上架审查来约束。
 7. **同步成员跨模组边界**：热路径上不计时，只有一层 try/catch 接住抛错、回保守答复（§5.2）；模组 bundle 里不能自带第二份 i18n 或 zustand，用宿主注入的。
 8. **视频站**：Electron 不带 Widevine，带 DRM 的站点在嵌入页里放不了；嵌入页不可见时可能自己暂停。写进 `surface` 的文档。
-9. **合规预案放宽了「短 id 只归受信表」**：安装包不带某个音源时，未签名的外部模组经确认就能拿到那个音源的旧登录。放宽的条件是安装包自己的声明，它在 app.asar 里，和宿主代码同等可信；九个全带的正常安装包里这条路走不通。模组本来就是可信代码，确认窗口逐项写明它接管什么。预案只管模组这一层：根 `dependencies` 里给 Vercel、Cloudflare、Docker 用的三个 API 包，`api-ts/`、`worker/`、`deploy/docker/` 里的平台入口，都不在它的范围内，真到那一步要另行处理。
+9. **合规预案放宽了「短 id 只归受信表」**：安装包不带某个音源时，未签名的外部模组经确认就能拿到那个音源的旧登录。放宽的条件是安装包自己的声明，它在 app.asar 里，和宿主代码同等可信；九个全带的正常安装包里这条路走不通。模组本来就是可信代码，确认窗口逐项写明它接管什么。预案只管模组这一层：根 `dependencies` 里给 Cloudflare、Docker 用的三个 API 包，`api-ts/`、`worker/`、`deploy/docker/` 里的平台入口，都不在它的范围内，真到那一步要另行处理。
 10. **只用于匹配靠的是匿名通道**：平台对匿名请求限流或收紧时，匹配会变差或失效，和现在不登录的用户处境相同；这个状态不替用户登录，也不借用已有的登录。后端随应用启动（2026-11-20 改定），代价是只用于匹配的音源也占着它的工作线程和本机端口；原先推迟到第一次匹配才启动，那一次匹配会因冷启动超时。
 
 ## 13. 未验证、动手时要先确认的
@@ -556,7 +556,7 @@ Windows 以外的系统、Apple Music 的 DRM、Spotify Soloist 以对应系统�
 - `src/mods/folium/registries/sourcePageStore.ts` 的旧 localStorage 键迁移表（ytm 一条、网易云两条）。挪进受信表还是留在这里，待定。
 - `electron/modSystem/nativeFiles.cjs` 的原生件名字表。
 - `localMusic.kugouSource`（本地歌信息匹配的页签文字）、`kgHash`（歌词 id 的兼容桥）、两份 `credentialCookies.cjs`（宿主日志脱敏）、网易云 `music.126.net` 的 http→https 规则。
-- 根 `package.json` 的上游库依赖：留着（`sources:build` 从根 `node_modules` 取，Vercel、Cloudflare 的入口在用），app.asar 里不再带。
+- 根 `package.json` 的上游库依赖：留着（`sources:build` 从根 `node_modules` 取，Cloudflare 的入口在用），app.asar 里不再带。
 
 **没做的**
 

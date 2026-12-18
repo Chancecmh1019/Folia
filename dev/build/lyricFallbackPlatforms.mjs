@@ -9,7 +9,7 @@ import { LYRIC_FALLBACK_PLATFORMS, lyricFallbackDefaultsFor } from '../../shared
 // build/bundledSources.mjs），主进程的中转照它放行（electron/lyricFallbackRelay.cjs）。设了就按它（逗号隔开的短 id，空是一家都
 // 不带，拼错的报错）；没设时按构建的去处取 shared/lyricFallbackHosts.mjs 的 defaults（shared/lyricRelay.mjs 的
 // lyricFallbackDefaultsFor）：桌面版（ELECTRON / ELECTRON_DEV）与 Docker 镜像（APP_RELEASE_CHANNEL=docker，
-// deploy/docker/images/gateway.Dockerfile）是自托管的那几家，其余网页构建（Vercel、Cloudflare 的公共站点）是公共站点的那几家。
+// deploy/docker/images/gateway.Dockerfile）是自托管的那几家，其余网页构建（Cloudflare 的公共站点）是公共站点的那几家。
 // 网页中转放行哪几家是服务端自己的运行时环境（同一个变量，没设时同样按 APP_RELEASE_CHANNEL），见 shared/lyricRelay.mjs。
 
 /**

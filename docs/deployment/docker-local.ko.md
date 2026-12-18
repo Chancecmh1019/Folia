@@ -41,4 +41,4 @@ folia_compose down
 
 웹 게이트웨이와 분리된 동기화 서버만 호스트 포트에 매핑됩니다. 웹 API, QQ, KuGou에 개별 공개 포트가 필요하지 않습니다. 테스트 HTTP 서비스를 외부에 공개하거나 토큰, API 키, 환경 파일을 커밋하지 마세요. 현재 Compose 소스 기준이며 전체 참고 자료에는 업스트림의 이전 정보도 포함됩니다.
 
-[기본 Compose 구성](../../deploy/docker/compose.yaml) · [로컬 빌드 오버라이드](../../deploy/docker/compose.build.yaml) · [전체 Docker 참고 자료](../../deploy/docker/README.md) · [Vercel 가이드](vercel.ko.md)
+[기본 Compose 구성](../../deploy/docker/compose.yaml) · [로컬 빌드 오버라이드](../../deploy/docker/compose.build.yaml) · [전체 Docker 참고 자료](../../deploy/docker/README.md) · [Cloudflare 가이드](../../deploy/web/CLOUDFLARE_MIGRATION.md)

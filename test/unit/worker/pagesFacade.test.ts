@@ -17,7 +17,7 @@ describe('Folia Pages facade', () => {
         expect(next).toHaveBeenCalledOnce();
     });
     it('preserves exact same-origin request, session headers, and byte ranges to only Folia Worker', async () => {
-        const request = new Request(origin + '/api/public-library/audio?id=fixture', {
+        const request = new Request(origin + '/api/fixture/media?id=fixture', {
             headers: { Origin: origin, Range: 'bytes=0-9', 'X-QQ-Session': 'synthetic' },
         });
         const fetch = vi.fn(async () => new Response('test-bytes', { status: 206, headers: { 'Content-Range': 'bytes 0-9/20' } }));

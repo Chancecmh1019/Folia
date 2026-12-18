@@ -2,7 +2,7 @@
 
 [繁體中文](sync-local.md) · **English** · [日本語](sync-local.ja.md) · [한국어](sync-local.ko.md)
 
-The sync server is separate from Folia One and is not started by a Vercel deployment. This guide runs Docker Compose and SQLite for access from the same computer only. For another device, set up a controlled private network or HTTPS, access controls, and backups separately. Do not expose the server by simply removing the loopback binding.
+The sync server is separate from Folia One and is not started by a Cloudflare deployment. This guide runs Docker Compose and SQLite for access from the same computer only. For another device, set up a controlled private network or HTTPS, access controls, and backups separately. Do not expose the server by simply removing the loopback binding.
 
 ## Start
 

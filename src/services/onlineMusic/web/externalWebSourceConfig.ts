@@ -3,7 +3,7 @@
 // loads. Two places, read together, Docker's first:
 //   - `window.__FOLIA_RUNTIME_CONFIG__.webSources`: the Docker gateway writes it into /runtime-config.js
 //     (deploy/docker/gateway/entrypoint.sh, FOLIA_EXTRA_SOURCES);
-//   - `VITE_FOLIA_WEB_SOURCES`, a JSON array fixed at build time, for a static or Vercel deployment.
+//   - `VITE_FOLIA_WEB_SOURCES`, a JSON array fixed at build time, for a static or previous host deployment.
 // Each entry is `{ module, apiBase }`. Nothing a person types in the interface reaches this list, on purpose: the
 // module runs in the page with every right the page has (localStorage, the other platforms' sign-ins included),
 // unlike a desktop mod in its sandbox, so only whoever deploys the page decides which modules it loads.

@@ -2205,6 +2205,7 @@ export default {
     "webBackendMissing": "This website has no backend set up for this source. Some results may appear, but sign-in and full playback may be unavailable.",
     "webRuntimeUnavailable": "This source is not available in the browser. Choose another source.",
     "webSignInRequired": "Sign in for the full catalog and playback options this source allows.",
+    "webPlaybackBackendMissing": "You can search QQ Music without signing in. This website has not configured QQ Music playback yet.",
     "webPlaybackSignInRequired": "You can search QQ Music without signing in. Please sign in to play tracks in Folia.",
     "openHearthisPlayer": "Open the hearthis.at player",
     "hearthisPlayerNote": "Playback is controlled by hearthis.at. If the publisher restricts playback on this website, please listen on hearthis.at instead.",
@@ -6047,7 +6048,6 @@ export default {
     "notImage": "That file is not an image Folia can read"
   },
   "navidrome": {
-    "mornyeConnectionHint": "For Mornye-Python, enter your own server address and its separate Subsonic username and password. You do not need a Mornye account. In the web app, use an HTTPS server that allows requests from this Folia site.",
     "title": "Navi",
     "enable": "Connect Navidrome (Experimental)",
     "settings": "Navidrome Settings",

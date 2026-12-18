@@ -4,11 +4,11 @@
 
 The web app does not run desktop mods. Site maintainers can add a V1 ES module when they build or deploy the site. For the desktop integration, see the source-module guide.
 
-[Folium sources](sources.md) · [Vercel](../deployment/vercel.en.md) · [Docker](../../deploy/docker/README.md)
+[Folium sources](sources.md) · [Cloudflare](../../deploy/web/CLOUDFLARE_MIGRATION.md) · [Docker](../../deploy/docker/README.md)
 
 ## Deployment configuration
 
-Use a build-time JSON array for static hosting and Vercel. Rebuild after changes. The example addresses are placeholders, not a working provider.
+Use a build-time JSON array for static hosting and Cloudflare. Rebuild after changes. The example addresses are placeholders, not a working provider.
 
 ```env
 VITE_FOLIA_WEB_SOURCES=[{"module":"https://source.example/_folia/web.mjs","apiBase":"https://source.example"}]
@@ -41,4 +41,4 @@ An external ES module runs in the page context and can access the local data tha
 
 ## Anonymous lyric fallback
 
-The browser uses the same-origin `/api/lyric-proxy` endpoint. On Vercel the gateway forwards to the private API; plain static hosting does not deploy this endpoint. Web defaults are QQ Music and KuGou; desktop and Docker also include NetEase. If setting `FOLIA_LYRIC_FALLBACK_PLATFORMS`, keep build and backend values identical (comma-separated; empty disables fallback). An integration for a built-in fallback provider must use the host’s track ID format.
+The browser uses the same-origin `/api/lyric-proxy` endpoint. Cloudflare Pages forwards that path to the bound Folia Worker; plain static hosting does not deploy this endpoint. Web defaults are QQ Music and KuGou; desktop and Docker also include NetEase. If setting `FOLIA_LYRIC_FALLBACK_PLATFORMS`, keep build and backend values identical (comma-separated; empty disables fallback). An integration for a built-in fallback provider must use the host’s track ID format.

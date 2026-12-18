@@ -210,7 +210,7 @@ describe('login diagnosis in issue triage', () => {
 
     it('keeps self-hosted reports open unless the deployment itself is broken', async () => {
         const selfHosted = formatQrLoginDiagnosticReport({
-            generatedAt: NOW, appVersion: '0.7.18', userAgent: 'Mozilla/5.0 Chrome/150 Safari/537.36', build: 'self-hosted vercel (someone/folia-major@abc1234)',
+            generatedAt: NOW, appVersion: '0.7.18', userAgent: 'Mozilla/5.0 Chrome/150 Safari/537.36', build: 'self-hosted cloudflare (someone/folia-major@abc1234)',
             origin: 'https://folia.example.com', providerId: 'qq', methodId: 'qq', failure: 'check-error', timeline: [], providerLines: [],
         });
         const { plan } = await run({ title: '[QR login] qq login failed', body: selfHosted }).result;

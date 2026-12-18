@@ -4,7 +4,7 @@
 
 웹 앱에서는 데스크톱 모듈을 실행하지 않습니다. 사이트 관리자가 빌드 또는 배포할 때 V1 ES 모듈을 추가할 수 있습니다. 데스크톱 연동은 음원 모듈 가이드를 참고하세요.
 
-[Folium sources](sources.md) · [Vercel](../deployment/vercel.ko.md) · [Docker](../../deploy/docker/README.md)
+[Folium sources](sources.md) · [Cloudflare](../../deploy/web/CLOUDFLARE_MIGRATION.md) · [Docker](../../deploy/docker/README.md)
 
 ## 배포 설정
 
@@ -41,4 +41,4 @@ export function createSource(env) { /* FoliumSourceDef or FoliumSourceDef[] */ }
 
 ## 익명 가사 대체 기능
 
-동일 출처의 `/api/lyric-proxy`를 사용합니다. Vercel에서는 게이트웨이가 비공개 API로 넘기며 정적 호스팅에는 이 엔드포인트가 없습니다. 웹 기본값은 QQ Music과 KuGou이고 데스크톱과 Docker는 NetEase도 포함합니다. `FOLIA_LYRIC_FALLBACK_PLATFORMS`는 빌드와 백엔드에서 같은 값(쉼표 구분, 비우면 비활성화)으로 지정하고 해당 음원의 곡 ID 형식은 호스트와 일치시킵니다.
+동일 출처의 `/api/lyric-proxy`를 사용합니다. Cloudflare Pages에서는 연결된 Folia Worker가 요청을 처리하며 정적 호스팅에는 이 엔드포인트가 없습니다. 웹 기본값은 QQ Music과 KuGou이고 데스크톱과 Docker는 NetEase도 포함합니다. `FOLIA_LYRIC_FALLBACK_PLATFORMS`는 빌드와 백엔드에서 같은 값(쉼표 구분, 비우면 비활성화)으로 지정하고 해당 음원의 곡 ID 형식은 호스트와 일치시킵니다.

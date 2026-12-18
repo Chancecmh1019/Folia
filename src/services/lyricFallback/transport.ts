@@ -8,8 +8,8 @@ import { lyricFallbackRelayWebUrl, requestLyricProxyOnDesktop } from '../lyricPr
 // | runtime                          | route                                                                   |
 // | -------------------------------- | ----------------------------------------------------------------------- |
 // | desktop (the preload's bridge)   | IPC lyric-proxy-fetch, marked `use: 'fallback'` (electron/main.cjs)     |
-// | web (Vercel, Cloudflare, Docker, | `/api/lyric-proxy?…&use=fallback` on the page's own origin; the site's  |
-// |   the dev server)                |   cookie goes with it (a Vercel deployment's protection reads it) and   |
+// | web (Cloudflare, Docker, | `/api/lyric-proxy?…&use=fallback` on the page's own origin; the site's  |
+// |   the dev server)                |   cookie goes with it (a previous host deployment's protection reads it) and   |
 // |                                  |   the relay drops it                                                    |
 //
 // The answer is the platform's text for a 2xx; anything else is thrown as a LyricFallbackRequestError whose `kind` the

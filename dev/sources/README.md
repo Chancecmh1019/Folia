@@ -53,7 +53,7 @@ npm run sources:build -- --extra test/fixtures/folium-sources/fixture-source
   打包，所以 `sources:build` 要用同一个 `FOLIA_BUNDLED_SOURCES` 先跑；用 `--extra` 构建过夹具的，先不带 `--extra` 重跑一次。
 - `extraMetadata.foliaBundledSources`：写进安装包里的 package.json，主进程据此认出「不带」的音源，放开外部模组对它的接管（方案 §5.1）。
 - `files` 的排除规则（`dev/sources/packaging.mjs`）：各音源声明的上游库连同只有它们用到的依赖都不进 app.asar（根 `dependencies`
-  仍保留，`sources:build` 和 Vercel / Cloudflare 的入口要用）；宿主自己 require 的包与带上的音源的原生件留着；不带的音源的原生件不进。
+  仍保留，`sources:build` 和 previous host / Cloudflare 的入口要用）；宿主自己 require 的包与带上的音源的原生件留着；不带的音源的原生件不进。
 - Apple Music 的伴侣程序（win / mac 的 `extraResources`、`beforePack` 的编译、`afterPack` 的核对）只在带 Apple Music 时有。
 - 受信表 `electron/modSystem/builtinSources.cjs` 的每一行都留着：外部模组接管一个不带的音源时，它声明的旧登录要拿那一行核对
   （`sourceOwnership.cjs` 的 `claimRefusal`）。这和方案 §6.2「受信表带哪几行」的字面不同。标 `retired` 和标 `external` 的行
@@ -206,7 +206,7 @@ package.json 里声明了的包、main 与 worker 里的 Node 内置模块，和
 
 版本照 `src/services/onlineMusic/UPSTREAMS.md` 的规矩钉死（构建核对装着的版本，不一致就报错，先 `npm install`）；
 `file:<路径>` 指本地目录（构建夹具用）。包从音源目录往上按 Node 的规矩找，也就是仓库根的 `node_modules`
-（根 `dependencies` 留着这些包，Vercel、Cloudflare、Docker 也在用）。
+（根 `dependencies` 留着这些包，Cloudflare、Docker 也在用）。
 
 | 做法 | 什么时候用 | 产物 |
 | --- | --- | --- |

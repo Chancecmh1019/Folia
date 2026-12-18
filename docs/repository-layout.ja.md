@@ -8,7 +8,7 @@
 | --- | --- |
 | 共通 UI・再生・歌詞 | [アプリケーション](../src/), [ブラウザーのエントリーポイント](../index.html) |
 | 公開サイトのガイドと素材 | [公開用素材](../public/) |
-| Web API とデプロイ | [API ハンドラー](../api/), [TypeScript API ソース](../api-ts/), [Vercel サービス](../deploy/vercel/), [セルフホスト用サービス](../deploy/docker/) |
+| Web API とデプロイ | [API ハンドラー](../api/), [TypeScript API ソース](../api-ts/), [Cloudflare サービス](../deploy/web/CLOUDFLARE_MIGRATION.md), [セルフホスト用サービス](../deploy/docker/) |
 | Windows・macOS・Linux | [Electron のプロセスとブリッジ](../electron/), [パッケージング](../packaging/), [ビルドツール](../build/) |
 | 音源・プラグイン・ライブラリ | [音源](../sources/), [プラグイン](../mods/), [ライブラリ](../packages/), [共通コード](../shared/) |
 | 開発とリリース | [開発ツール](../dev/), [テスト](../test/), [CI](../.github/workflows/), [要件とリリース検証](../project/), [二言語の更新情報](../updates/) |

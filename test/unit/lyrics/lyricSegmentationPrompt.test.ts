@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import * as esm from '../../../shared/lyricSegmentationPrompt.mjs';
 
 // test/unit/lyrics/lyricSegmentationPrompt.test.ts
-// The prompt exists twice: an .mjs for the browser client, Vercel and the Worker, and a .cjs for
+// The prompt exists twice: an .mjs for the browser client, previous host and the Worker, and a .cjs for
 // Electron's main process — the same split shared/themeSanitizer already uses. Two copies can
 // drift, and drift here means the desktop build and the "run it yourself" path ask a model for
 // subtly different output, so the parity assertions below are the point of this file.

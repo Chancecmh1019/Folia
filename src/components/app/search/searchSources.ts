@@ -67,19 +67,21 @@ export const resolveSearchSources = ({
     ];
 };
 
-export type SearchSourceNotice = 'backend-missing' | 'runtime-unavailable' | 'sign-in-required' | 'playback-sign-in-required';
+export type SearchSourceNotice = 'backend-missing' | 'runtime-unavailable' | 'sign-in-required' | 'playback-sign-in-required' | 'playback-backend-missing';
 
 export function getSearchSourceNotice(
     provider: ProviderAccountSummary | undefined,
     runtime: 'web' | 'desktop',
     access?: 'account' | 'anonymous',
     qqGuestCatalogOnly = false,
+    qqPlaybackLoginConfigured?: boolean,
 ): SearchSourceNotice | null {
     if (!provider) return null;
     if (!provider.availability.configured) {
         return provider.availability.reason === 'runtime-unavailable' ? 'runtime-unavailable' : 'backend-missing';
     }
     if (runtime === 'web' && provider.providerId === 'qq' && qqGuestCatalogOnly) {
+        if (qqPlaybackLoginConfigured === false) return 'playback-backend-missing';
         return provider.status === 'anonymous' && provider.hydration !== 'loading' ? 'playback-sign-in-required' : null;
     }
     if ((access ?? (provider.requiresAccount === false ? 'anonymous' : 'account')) === 'account'
@@ -89,7 +91,7 @@ export function getSearchSourceNotice(
 
 /** Missing infrastructure is not evidence that the catalog contains no matches. */
 export function shouldShowSearchNoResults(notice: SearchSourceNotice | undefined): boolean {
-    return notice === undefined || notice === 'playback-sign-in-required';
+    return notice === undefined || notice === 'playback-sign-in-required' || notice === 'playback-backend-missing';
 }
 
 /** Navidrome 开着，并且存着服务器地址与用户名。 */
@@ -127,9 +129,10 @@ export const useSearchSources = (hasLocalSongs: boolean): {
         const activeProviderId = resolveActiveProviderId(providers, storedProviderId);
         const runtime = typeof window !== 'undefined' && isModsBridgeAvailable() ? 'desktop' : 'web';
         const qqGuestCatalogOnly = runtime === 'web' && typeof window !== 'undefined' && window.__FOLIA_RUNTIME_CONFIG__?.qqGuestCatalogOnly === true;
+        const qqPlaybackLoginConfigured = qqGuestCatalogOnly ? window.__FOLIA_RUNTIME_CONFIG__?.qqPlaybackLoginConfigured : undefined;
         const sourceNotices = new Map<SearchSource, SearchSourceNotice>();
         for (const provider of providers) {
-            const notice = getSearchSourceNotice(provider, runtime, getSourceDeclaration(provider.providerId)?.search?.access, qqGuestCatalogOnly);
+            const notice = getSearchSourceNotice(provider, runtime, getSourceDeclaration(provider.providerId)?.search?.access, qqGuestCatalogOnly, qqPlaybackLoginConfigured);
             if (notice) sourceNotices.set(provider.providerId, notice);
         }
         return {

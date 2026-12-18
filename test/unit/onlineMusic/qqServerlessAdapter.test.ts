@@ -11,7 +11,6 @@ vi.mock('@yakult-green-tea/qq-music-api/serverless', () => ({
 }));
 
 import { handleQq } from '../../../worker/qq';
-import vercelHandler, { config } from '../../../api-ts/qq';
 
 // 取出 adapter 实际转发给后端的那个 Request 的 URL。
 const forwardedUrl = (): URL => new URL(handleRequestMock.mock.calls[0][0].url);
@@ -99,51 +98,6 @@ describe('QQ serverless deployment adapters', () => {
         });
     });
 
-    describe('Vercel edge entry', () => {
-        it('rebuilds the backend path from the rewrite parameter and drops it from the query', async () => {
-            // vercel.json 把 /api/qq/login/qr/check?key=abc 改写成这个形状。
-            await vercelHandler(
-                new Request('https://folia.example/api/qq?path=login/qr/check&key=abc'),
-            );
-
-            const url = forwardedUrl();
-            expect(url.pathname).toBe('/login/qr/check');
-            expect(url.searchParams.get('key')).toBe('abc');
-            // `path` 是 rewrite 的内部约定，不能泄漏给后端当成业务参数。
-            expect(url.searchParams.has('path')).toBe(false);
-        });
-
-        it('produces the same backend URL as the Cloudflare entry for the same public URL', async () => {
-            await handleQq(
-                new Request('https://folia.example/api/qq/getSongInfo/003abc?timestamp=7'),
-                {},
-            );
-            const cloudflare = forwardedUrl();
-
-            handleRequestMock.mockClear();
-            await vercelHandler(
-                new Request('https://folia.example/api/qq?path=getSongInfo/003abc&timestamp=7'),
-            );
-            const vercel = forwardedUrl();
-
-            expect(vercel.pathname).toBe(cloudflare.pathname);
-            expect(vercel.search).toBe(cloudflare.search);
-        });
-
-        it('declares the edge runtime, whose closure rules keep node builtins out', () => {
-            expect(config).toEqual({ runtime: 'edge' });
-        });
-
-        it('never offers a QQ relay: Vercel has no primitive that outlives one invocation', async () => {
-            await vercelHandler(new Request('https://folia.example/api/qq?path=login/channels'));
-
-            expect(forwardedRelay()).toBeUndefined();
-        });
-    });
-
-    // QQ 扫码登录需要一条能跨调用存活的 MQTT 连接，Cloudflare 上由 Durable Object 提供。
-    // 这里守的是「什么时候交出 relay」以及「平台细节有没有留在这一层」——DO 自己的行为在
-    // test/unit/worker/qqQrChannel.test.ts。
     describe('QQ scan channel relay', () => {
         it('offers no relay when the Durable Object is not bound', async () => {
             // 🔴 没绑定不是错误，是能力声明：后端据此只宣告微信。binding 故意不在入库的

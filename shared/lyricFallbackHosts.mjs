@@ -1,7 +1,7 @@
 // shared/lyricFallbackHosts.mjs
 // The table of the lyric relay's fallback use (shared/lyricRelay.mjs): what the host's anonymous lyric fallback may ask
 // through the app's own relay, and the defaults of which platforms a deployment carries. A plain module rather than a
-// .json file: every runtime that reads it (Electron's main process from app.asar, the Vercel functions as traced, the
+// .json file: every runtime that reads it (Electron's main process from app.asar, the Node and Worker relays, the
 // Docker backend, the Cloudflare Worker as bundled, the dev server) already loads shared/*.mjs, and none of them needs
 // a JSON import attribute or a file read for it (a Worker has neither readFileSync nor createRequire).
 //

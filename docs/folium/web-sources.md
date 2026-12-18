@@ -4,11 +4,11 @@
 
 網頁版不會執行桌面模組。網站維護者可在建置或部署時新增支援 V1 契約的 ES 模組。桌面整合請參閱音源模組指南。
 
-[Folium sources](sources.md) · [Vercel](../deployment/vercel.md) · [Docker](../../deploy/docker/README.md)
+[Folium sources](sources.md) · [Cloudflare](../../deploy/web/CLOUDFLARE_MIGRATION.md) · [Docker](../../deploy/docker/README.md)
 
 ## 部署設定
 
-靜態站點與 Vercel 使用建置時的 JSON 陣列。修改設定後須重新建置。以下為示意位址，不是可用供應商。
+靜態站點與 Cloudflare 使用建置時的 JSON 陣列。修改設定後須重新建置。以下為示意位址，不是可用供應商。
 
 ```env
 VITE_FOLIA_WEB_SOURCES=[{"module":"https://source.example/_folia/web.mjs","apiBase":"https://source.example"}]
@@ -41,4 +41,10 @@ export function createSource(env) { /* FoliumSourceDef or FoliumSourceDef[] */ }
 
 ## 匿名歌詞備援
 
-網頁使用同網域的 `/api/lyric-proxy` 提供匿名歌詞備援。Vercel 由閘道轉交內部 API；純靜態託管不會部署這個端點。網頁端預設 QQ 音樂與酷狗，桌面及 Docker 預設另含網易雲。若設定 `FOLIA_LYRIC_FALLBACK_PLATFORMS`，須讓建置與後端的值相同（逗號分隔；空值停用）。整合同名音源時，請維持曲目 ID 與宿主規格一致。
+網頁使用同網域的 `/api/lyric-proxy` 提供匿名歌詞備援。Cloudflare Pages 將請求交給已綁定的 Folia Worker；純靜態託管不會部署這個端點。網頁端預設 QQ 音樂與酷狗，桌面及 Docker 預設另含網易雲。若設定 `FOLIA_LYRIC_FALLBACK_PLATFORMS`，須讓建置與後端的值相同（逗號分隔；空值停用）。整合同名音源時，請維持曲目 ID 與宿主規格一致。
+
+## 桌面擴充與網頁的相容性
+
+- **可共用**：像 QQ 音樂與酷狗，兩端可共用搜尋、資料轉換與音源定義；網頁使用 HTTP 後端，桌面使用 Folium 主程序。共用邏輯不代表登入或完整播放已驗收。
+- **需要改寫接合層**：純 CSS 或 Canvas 視覺效果、控制面板可保留畫面和演算法，但桌面模組的註冊、播放控制與儲存 API 不是網頁音源模組的契約。需透過各自的受限介面整合。
+- **不能原封不動移植**：依賴 Electron 主程序、系統媒體工作階段、原生程序、本機檔案權限或特定登入工作階段的功能，不能直接在瀏覽器執行。替代方案需獨立驗證，不能把桌面主程序或任意擴充腳本放上公開後端。

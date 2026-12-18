@@ -1,6 +1,6 @@
 import { LYRIC_FALLBACK_RELAY_USE, LYRIC_RELAY_CORS_HEADERS, lyricFallbackRelayPlatforms, lyricRelayOwnAnswer, lyricRelayResponseHeaders, relayLyricFallbackRequest, } from '../shared/lyricRelay.mjs';
 import { relayLyricProxyRequest } from '../shared/lyricProxyRelay.mjs';
-// The text of a request body as Express (Docker) or Vercel handed it. A body parsed from JSON is written back as JSON;
+// The text of a request body as Express (Docker) or Node handed it. A body parsed from JSON is written back as JSON;
 // one parsed from anything else (a form) is no caller's: refused rather than re-serialised into something else.
 function requestBodyText(body, contentType) {
     if (body === undefined || body === null)

@@ -21,13 +21,23 @@ describe('Cloudflare Folia migration boundary', () => {
     expect(result.headers.get('cache-control')).toBe('no-store');
     expect(window).toMatchObject({ __FOLIA_RUNTIME_CONFIG__: {
       qqGuestCatalogOnly: true, musicApiBases: { qq: '/api/qq' }, appleMusicWeb: false,
-      kugouGuestCatalog: true, mornyePublicLibrary: true,
+      kugouGuestCatalog: true, qqPlaybackLoginConfigured: true,
     }});
+    expect(script).not.toMatch(/mornyePublicLibrary|mornyeOnDemand/u);
     expect(script).not.toMatch(/private\.example|fixture-(?:private|qq-secret)/u);
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('signs an origin-scoped MusicKit token directly on the Worker without a Vercel dependency', async () => {
+  it('keeps catalog search advertised separately when QQ playback login is not configured', async () => {
+    const window = {};
+    const result = await worker.fetch(request('/runtime-config.js'), { ASSETS: { fetch: asset() } });
+    runInNewContext(await result.text(), { window });
+    expect(window).toMatchObject({ __FOLIA_RUNTIME_CONFIG__: {
+      qqGuestCatalogOnly: true, qqPlaybackLoginConfigured: false, musicApiBases: { qq: '/api/qq' },
+    }});
+  });
+
+  it('signs an origin-scoped MusicKit token directly on the Worker without a previous host dependency', async () => {
     const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
     const pem = privateKey.export({ format: 'pem', type: 'pkcs8' }).toString();
     const fetch = asset();
@@ -75,7 +85,7 @@ describe('Cloudflare Folia migration boundary', () => {
     const env = { ASSETS: { fetch } };
     const routes: [string, number][] = [
       ['/api/unknown', 404], ['/api/apple-music/developer-token', 404], ['/api/kugou-catalog/search?keyword=Folia', 503],
-      ['/api/public-library/search?q=Folia', 503],
+      ['/api/public-library/search?q=Folia', 404], ['/api/public-library/audio?id=fixture', 404],
     ];
     for (const [path, status] of routes) {
       const result = await worker.fetch(request(path), env);

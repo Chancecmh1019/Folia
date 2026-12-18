@@ -2,7 +2,7 @@
 
 [繁體中文](sync-local.md) · [English](sync-local.en.md) · [日本語](sync-local.ja.md) · **한국어**
 
-동기화 서버는 Folia One과 별개이며 Vercel 배포로 실행되지 않습니다. 이 안내에서는 Docker Compose와 SQLite를 사용하며 같은 컴퓨터에서만 접속합니다. 다른 기기에서 접속하려면 관리되는 사설 네트워크 또는 HTTPS, 접근 제어, 백업을 별도로 구성하세요. 루프백 바인딩만 해제해 서버를 공개하지 마세요.
+동기화 서버는 Folia One과 별개이며 Cloudflare 배포로 실행되지 않습니다. 이 안내에서는 Docker Compose와 SQLite를 사용하며 같은 컴퓨터에서만 접속합니다. 다른 기기에서 접속하려면 관리되는 사설 네트워크 또는 HTTPS, 접근 제어, 백업을 별도로 구성하세요. 루프백 바인딩만 해제해 서버를 공개하지 마세요.
 
 ## 시작
 

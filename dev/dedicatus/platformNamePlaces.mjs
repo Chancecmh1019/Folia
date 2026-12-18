@@ -23,8 +23,6 @@ export const PLACE_KINDS = {
  * @type {Record<string, { n: Partial<Record<'netease' | 'qq' | 'kugou' | 'bodian' | 'ytm' | 'spotify' | 'fnmusic' | 'appleMusic' | 'lxmusic', number>>, kind: keyof typeof PLACE_KINDS, why?: string }>}
  */
 export const PLATFORM_NAME_PLACES = {
-    'api-ts/qq.ts': { n: { qq: 10 }, kind: 'main', why: 'the serverless entry of the QQ backend; the host finds it by path' },
-    'api/qq.js': { n: { qq: 10 }, kind: 'main', why: 'the built copy of api-ts/qq.ts' },
     'electron/aiCredentialStore.cjs': { n: { qq: 1, kugou: 1, bodian: 1 }, kind: 'doc' },
     'electron/linuxPasswordStore.cjs': { n: { qq: 1, kugou: 1 }, kind: 'main' },
     'electron/modSystem/builtinSources.cjs': { n: { netease: 3, qq: 4, kugou: 3, bodian: 3, ytm: 5, spotify: 5, appleMusic: 1, fnmusic: 4, lxmusic: 3 }, kind: 'list', why: 'Folium 2.0 (plan §5.1): the trusted table of the built-in sources, the one place the loader names them, with the old keys, partitions and folders each sign-in lives in (2026-11-14, S2); fnmusic +1 for its old media scheme, which saved songs still name (S5, 2026-11-20); spotify +1 for the media cache folder its encrypted audio files are in (step 7, 2026-11-20); lxmusic: its row, with the in-memory partition of its sandbox window (2026-11-21)' },

@@ -35,8 +35,8 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
   const webReceipt = resolveWebBuildReceipt(process.env, appVersion, sourceCommit);
 
   let gitBranch = '';
-  if (process.env.VERCEL_GIT_COMMIT_REF) {
-    gitBranch = process.env.VERCEL_GIT_COMMIT_REF;
+  if (process.env.FOLIA_BUILD_BRANCH) {
+    gitBranch = process.env.FOLIA_BUILD_BRANCH;
   } else if (process.env.WORKERS_CI === '1' && process.env.WORKERS_CI_BRANCH) {
     gitBranch = process.env.WORKERS_CI_BRANCH;
   } else {

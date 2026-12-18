@@ -70,7 +70,7 @@ Scope authority: Folia Master Development Directive, Autonomous Iteration Direct
 | F03 | User customization and touch motion | Settings persist; touch and keyboard alternatives handle focus, input and safe areas | Native, Web | F01, H06 | IN_PROGRESS | src/components/FloatingPlayerControls.tsx, src/index.css | UP#1487 | Web shell and guide emulation only | 1961434 | Native and physical touch comparisons pending |
 | F04 | Accessibility and reduced motion | Tested focus order, mobile target size, screen-reader labels, reduced-motion settings and readability | Native, Web | F01, G01 | IN_PROGRESS | src/index.css, src/stores/useMotionSettingsStore.ts | — | Web guide focus styles and >=44px primary target asserted | 1961434 | Not a full accessibility audit |
 | F05 | Responsive Web guide and player entry | Guide fits 320, 390, 834, 1440 widths, switches assigned locales and opens app shell | Web | Vite, Chromium | VERIFIED | public/guide/, src/components/app/AppShell.tsx, project/browser-smoke.mjs | — | Local Chromium passed four viewports | 1961434 | Physical Safari/Chrome and audio not verified |
-| G01 | Complete app UI: zh-TW, en, ja, ko | All four locales have complete keys, correct placeholders, clear and courteous copy, packaged platform coverage and representative screen checks. Use fixed native-language labels, remove retired Simplified Chinese and other app UI locales, and preserve media identity | Desktop, Web | Translators, locale fixtures | IN_PROGRESS | src/i18n/, electron/ | PR #117 | Four fixed labels; ja/ko each 4622/7507 keys; 640 search, cross-source and locale fixtures passed | #117 validation tree | ja/ko visible but disabled pending complete coverage and package verification |
+| G01 | Complete app UI: zh-TW, en, ja, ko | All four locales have complete keys, correct placeholders, clear and courteous copy, packaged platform coverage and representative screen checks. Use fixed native-language labels, remove retired Simplified Chinese and other app UI locales, and preserve media identity | Desktop, Web | Translators, locale fixtures | IN_PROGRESS | src/i18n/, electron/ | PR #117 | Four fixed labels; ja/ko each 4750/7506 keys on the local candidate; HiFi and locale fixtures passed | cdddcd0a4 (local); #117 is an earlier draft | ja/ko visible but disabled pending complete coverage and package verification |
 | G02 | Complete user docs and tutorials: en, zh-TW, ja, ko | Equivalent install/onboarding/help/accessibility/troubleshooting/metadata/platform content and language navigation | Native, Web | Verified feature/platform docs | IN_PROGRESS | public/guide/, docs/ | — | Four-language starter guide tested in Chromium | 1961434 | Remaining pages/tutorials not complete |
 | G03 | Professional release notes and development updates | Publish factual English-only GitHub Release notes without a language heading; retain localized in-app notes and en/zh-TW development updates | Repo | I06 release milestone | IN_PROGRESS | updates/, project/verify-web-release.cjs | — | Existing project update pair | 1961434 | Proven release record required |
 
@@ -108,4 +108,24 @@ Scope authority: Folia Master Development Directive, Autonomous Iteration Direct
 1. Historical Web-only packaging evidence for I05: archived preview build v0.0.1-web.preview.2 (retired download; not the coordinated release).
 2. Protect existing desktop data with H07 coexistence tests before I02 packaging.
 3. Prioritize C01/C02/D06 reliability with synthetic regression coverage before new playback features.
-4. Capture B02–B07 measurements before performance changes; advance H04/H05 as independent native work.
+4. Capture B02–B07 measurements before performance changes. Current distribution targets are Windows, macOS, Linux and Web.
+
+## 目前待辦與建議精進（2026-12-18，臺北）
+
+以下沿用本文件與 `STATE.json` 的需求編號，不另建平行待辦。同一修正須區分本機通過、PR 已合併、已發布，以及使用者能在正式環境實際操作。
+
+### P0：發布前必須釐清
+
+- **既有音源與擴充**（C01–C02、C05、C07–C10、FOL-21）：列出三個桌面安裝包實際內建的音源及擴充、網頁實際可見的來源；逐項驗證載入及對應功能。音源須分欄記錄搜尋、登入、完整播放、暫停／續播、跳播、歌詞及失敗提示。「需要登入」不是失敗；「搜尋有結果」不等於可播放。QQ 維持第一順位及預設，保留使用者已儲存的選擇。網頁與桌面重用允許的共用核心；需要 Electron 主程序或特定硬體、作業系統功能的擴充另做轉接，無安全等效方案則只留桌面。
+- **Web 上線一致性**（FOL-03/FOL-04/FOL-14、F03/F04）：核對 Cloudflare Pages 前端與 Worker 各自的 SHA、路由與狀態；手機瀏覽器逐項驗證冷開、重新整理、從背景返回、彈窗及觸控操作。優先重現開站反覆閃爍、搜尋結果可見但不能播放，以及登入中斷後的提示。不得因這次整理變更生產設定。
+- **更新與打包**（A07、H01–H03/H07、I01–I07、G03）：以同一個不可變提交驗證 Windows、macOS、Linux 安裝包及 Web；檢查下載、雜湊、首啟、升級、回滾與用戶資料完整性，特別是 macOS 正常保護下首次啟動。正式版／Dev 選擇預設正式版；應用程式內更新須依平台驗證，不以降級安全設定替代。GitHub release notes 按前次適用標籤核對變更、英文 feat/fix 分類；應用程式內保留正式在地化說明。
+
+### P1：直接影響使用的功能與品質
+
+- **播放、歌詞與曲庫**（A06、C03–C06、D01–D07、E01–E06）：驗證本機檔、私人 OpenSubsonic、佇列與媒體鍵；切歌或重新整理後不顯示上首歌的歌詞；同版比對包含曲長、錄音／版本身分，保留人工選擇。區分來源暫時失敗、找不到歌詞及純音樂。完整檢查 ID3 單首／批次、MusicBrainz 錄音與發行身分、封面、重複曲目、曲庫與原檔標籤的差異；寫檔前可預覽，備份復原時不得更動音訊。
+- **四語與文件**（D04、G01–G03、J04）：繁體中文（臺灣）、英文、日文、韓文。統一正式用語及固定自稱語言名稱；完成目錄鍵、插值、錯誤與安裝／更新畫面、示範內容和文件驗收。日文和韓文未完整前維持不可選；來源所帶的簡體顯示文字與儲存識別資料分開處理。
+
+### P2：建議加入驗收，不擴張產品範圍
+
+- **可回報的音源健康狀態**（C01–C02）：明示「可搜尋」、「需登入」、「可完整播放」、「暫時故障」、「此平台不支援」。支援去識別化診斷，不把 Cookie、憑證、私人曲庫或可重用串流網址寫入日誌。
+- **資料安全與效能基準**（A03–A06、B01–B07、H07）：用代表性大型曲庫和長時播放比較冷啟動、捲動、歌詞動畫、記憶體及待機恢復；先量測再優化，不犧牲畫質或音質。補齊安裝升級備份／還原、相依清單與對應原始碼。電池與溫度等需實機的項目另註，不由模擬替代。

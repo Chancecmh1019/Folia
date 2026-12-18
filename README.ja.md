@@ -35,7 +35,7 @@ Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの�
 
 | 対象 | 現在の状況 |
 | --- | --- |
-| Web | Web アーカイブ（tar.gz）。[Folia One](https://foliamusic-one.vercel.app/) も利用できます。 |
+| Web | Web アーカイブ（tar.gz）。[Folia One](https://folia-one.pages.dev/) も利用できます。 |
 | Windows | Windows x64 インストーラー（EXE） |
 | macOS | macOS Apple Silicon ディスクイメージ（DMG）。公証済みとは限りません。 |
 | Linux | Linux x64 パッケージ（DEB） |
@@ -54,9 +54,9 @@ Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの�
 
 ## はじめに
 
-**Web 版：** [Folia One](https://foliamusic-one.vercel.app/) を開くか、[v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1) の Web アーカイブをダウンロードしてください。公開サイトとアーカイブのリビジョンは別々に確認してください。
+**Web 版：** [Folia One](https://folia-one.pages.dev/) を開くか、[v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1) の Web アーカイブをダウンロードしてください。公開サイトとアーカイブのリビジョンは別々に確認してください。
 
-**ウェブ版を自分で配信する：** [Vercel デプロイガイド](docs/deployment/vercel.ja.md)をご覧ください。
+**ウェブ版を自分で配信する：** [Cloudflare デプロイガイド](deploy/web/CLOUDFLARE_MIGRATION.md)をご覧ください。
 
 **入門ガイド：** [繁體中文](public/guide/index.html) · [English](public/guide/en.html) · [日本語](public/guide/ja.html) · [한국어](public/guide/ko.html)。
 

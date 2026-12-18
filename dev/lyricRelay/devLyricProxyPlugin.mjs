@@ -10,7 +10,7 @@ import {
 import { relayLyricProxyRequest } from '../../shared/lyricProxyRelay.mjs';
 
 // dev/lyricRelay/devLyricProxyPlugin.mjs
-// 开发服务器（vite）上的 /api/lyric-proxy：和 Vercel、Docker、Cloudflare 的中转一样调 shared/ 的两张放行表
+// 开发服务器（vite）上的 /api/lyric-proxy：和 previous host、Docker、Cloudflare 的中转一样调 shared/ 的两张放行表
 // （`use=fallback` 走 shared/lyricRelay.mjs，其余走 shared/lyricProxyRelay.mjs），回答的头也一样。保底默认放行表里的
 // 全部平台，FOLIA_LYRIC_FALLBACK_PLATFORMS 可以收窄。
 

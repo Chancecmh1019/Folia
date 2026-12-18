@@ -3,7 +3,6 @@ import { createAppleMusicDeveloperTokenIssuer } from "../deploy/appleMusic/devel
 import { appleMusicTokenPath, createAppleMusicBrowserTokenRoute } from "../deploy/appleMusic/browserTokenRoute.mjs";
 import { webRuntimeConfigResponse } from "../deploy/web/runtimeConfig.mjs";
 import { createKugouCatalogHandler } from "../api/kugou-catalog.js";
-import { createMornyePublicHandler, readMornyePublicConfig } from "../api/mornye-public.js";
 import { handleGenerateTheme } from "./generate-theme.ts";
 import { handleGenerateOpenAITheme } from "./generate-theme_openai.ts";
 import { handleLyricProxy, type LyricProxyEnv } from "./lyric-proxy.ts";
@@ -24,11 +23,6 @@ type Env = {
   };
   FOLIA_KUGOU_GUEST_CATALOG?: string;
   FOLIA_KUGOU_CATALOG_ORIGIN?: string;
-  FOLIA_MORNYE_PUBLIC?: string;
-  FOLIA_MORNYE_ORIGIN?: string;
-  FOLIA_MORNYE_API_KEY?: string;
-  FOLIA_MORNYE_MODE?: string;
-  FOLIA_MORNYE_PUBLIC_TRACK_IDS?: string;
   FOLIA_HEARTHIS_GUEST?: string;
   FOLIA_COMMONS_RECORDINGS_GUEST?: string;
   AI_PROVIDER?: string;
@@ -69,7 +63,7 @@ export default {
 
     if (url.pathname === "/runtime-config.js") {
       return webRuntimeConfigResponse({
-        env, managedQq: true, publicLibrary: readMornyePublicConfig(env),
+        env, managedQq: true, qqPlaybackLoginConfigured: Boolean(env.QQ_SESSION_SECRET),
         appleMusic: Boolean(await appleMusicIssuer(env)),
       });
     }
@@ -80,10 +74,6 @@ export default {
 
     if (url.pathname === "/api/kugou-catalog/search") {
       return createKugouCatalogHandler({ readOrigin: () => env.FOLIA_KUGOU_CATALOG_ORIGIN })(request);
-    }
-
-    if (url.pathname.startsWith("/api/public-library/")) {
-      return createMornyePublicHandler({ config: readMornyePublicConfig(env) })(request);
     }
 
     if (url.pathname === "/api/generate-theme") {

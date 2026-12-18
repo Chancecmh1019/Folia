@@ -4,11 +4,11 @@
 
 ウェブ版ではデスクトップ用モジュールを実行しません。サイトの管理者がビルドまたはデプロイ時に V1 の ES モジュールを追加できます。デスクトップ版については音源モジュールのガイドを参照してください。
 
-[Folium sources](sources.md) · [Vercel](../deployment/vercel.ja.md) · [Docker](../../deploy/docker/README.md)
+[Folium sources](sources.md) · [Cloudflare](../../deploy/web/CLOUDFLARE_MIGRATION.md) · [Docker](../../deploy/docker/README.md)
 
 ## デプロイ設定
 
-静的ホスティングと Vercel ではビルド時の JSON 配列を使用します。変更後は再ビルドしてください。以下の URL は例示用です。
+静的ホスティングと Cloudflare ではビルド時の JSON 配列を使用します。変更後は再ビルドしてください。以下の URL は例示用です。
 
 ```env
 VITE_FOLIA_WEB_SOURCES=[{"module":"https://source.example/_folia/web.mjs","apiBase":"https://source.example"}]
@@ -41,4 +41,4 @@ export function createSource(env) { /* FoliumSourceDef or FoliumSourceDef[] */ }
 
 ## 匿名の歌詞フォールバック
 
-同一オリジンの `/api/lyric-proxy` を使います。Vercel ではゲートウェイが非公開 API に転送し、静的ファイルのみのホスティングには含まれません。ウェブの既定は QQ Music と KuGou、デスクトップと Docker は NetEase も含みます。`FOLIA_LYRIC_FALLBACK_PLATFORMS` を指定する場合は、ビルドとバックエンドで同じ値（カンマ区切り、空なら無効）にし、対象音源の曲 ID はホストの形式に合わせます。
+同一オリジンの `/api/lyric-proxy` を使います。Cloudflare Pages では関連付けた Folia Worker に転送し、静的ファイルのみのホスティングには含まれません。ウェブの既定は QQ Music と KuGou、デスクトップと Docker は NetEase も含みます。`FOLIA_LYRIC_FALLBACK_PLATFORMS` を指定する場合は、ビルドとバックエンドで同じ値（カンマ区切り、空なら無効）にし、対象音源の曲 ID はホストの形式に合わせます。

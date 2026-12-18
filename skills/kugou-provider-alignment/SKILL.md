@@ -20,7 +20,7 @@ The documentation defines the request contract. The live response defines the re
 
 ### 2. Prepare local credentials
 
-Read the base URL from `.env.local` as `VITE_KUGOU_API_BASE`. Do not hardcode the deployed Vercel URL and do not print `.env.local` values. Electron normally uses its IPC bridge instead of this Web base URL; direct HTTP probing is for the configured Web service.
+Read the base URL from `.env.local` as `VITE_KUGOU_API_BASE`. Do not hardcode the deployed previous host URL and do not print `.env.local` values. Electron normally uses its IPC bridge instead of this Web base URL; direct HTTP probing is for the configured Web service.
 
 Read development-only credentials from `.dev-credentials/kugou.json`. Local development credentials all live in the git-ignored `.dev-credentials/` folder; never keep them under `test-results/`, which Playwright empties at the start of every test run. The file is intentionally plaintext and must remain local. Use this shape when normalizing a successful client login request or response:
 

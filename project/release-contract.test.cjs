@@ -90,7 +90,7 @@ test('README languages point to current public downloads, never retired tags', (
     assert.deepEqual(publishedLinks, lastPublished === null ? [] : [lastPublished.url, lastPublished.url], file + ': stale release link');
     if (lastPublished === null) {
       assert.ok(content.split(`(${index})`).length >= 3, file + ': no impartial download link');
-      assert.ok(content.includes('https://foliamusic-one.vercel.app/'), file + ': live Web entry absent');
+      assert.ok(content.includes('https://folia-one.pages.dev/'), file + ': live Web entry absent');
     } else {
       assert.equal(content.split(`[${lastPublished.version}](${lastPublished.url})`).length - 1, 2);
     }

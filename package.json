@@ -24,15 +24,11 @@
   "engines": {
     "node": ">=24.0.0"
   },
-  "workspaces": [
-    "deploy/vercel/web",
-    "deploy/vercel/web-api"
-  ],
   "scripts": {
     "dev": "vite",
     "dev:probe": "vite --open /dev-probe.html",
-    "build": "npm run build:vercel-api && vite build",
-    "build:vercel-api": "tsc -p api-ts/tsconfig.json",
+    "build": "npm run build:node-api && vite build",
+    "build:node-api": "tsc -p api-ts/tsconfig.json",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && node dev/sources/typecheck.mjs",
     "codemap": "node dev/mcp/ts-code-map/codemap.mjs",

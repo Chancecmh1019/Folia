@@ -1,4 +1,6 @@
-# Mornye provider qualification
+# Mornye provider qualification (historical)
+
+**Retired for Folia public Web.** No consumer-service extension qualified for authorized direct Folia playback. The experimental public gateway, frontend source, and on-demand deployment are removed. The results below are evidence, not deployment instructions. Generic private OpenSubsonic support remains independent.
 
 Registry snapshot: [f296e68](https://github.com/mornyeapp/Mornye-Extension/blob/f296e68a18428a94a97df5c65b43efe604abe92f/registry.json), reviewed 2026-12-18 (Asia/Taipei). All 14 packages matched the SHA-256 listed in the registry and the packaged manifests matched their source manifests at that revision. This checks integrity against publisher-declared hashes, not execution, authorization, security, or provider availability. No Mornye extension code was executed or reused in Folia.
 
@@ -70,7 +72,7 @@ The public Folia production catalog responded to a guest song search for `五月
 
 ## Public Folia Web library
 
-The Vercel gateway offers a separate, opt-in, anonymous **Public Library** source. It returns only the minimum song metadata and streams original supported audio with single HTTP byte ranges. It does not expose the upstream administration UI, URL proxy, downloads, live metadata-search extensions, or Subsonic credentials. It excludes Mornye's on-demand IDs even if one is mistakenly added to the publication list. Personal OpenSubsonic connections remain independent.
+The previous host gateway offers a separate, opt-in, anonymous **Public Library** source. It returns only the minimum song metadata and streams original supported audio with single HTTP byte ranges. It does not expose the upstream administration UI, URL proxy, downloads, live metadata-search extensions, or Subsonic credentials. It excludes Mornye's on-demand IDs even if one is mistakenly added to the publication list. Personal OpenSubsonic connections remain independent.
 
 Production activation checklist:
 
@@ -83,7 +85,7 @@ No production catalog, credentials, or hosting are provided by this code.
 
 ## On-demand Web mode (separate from a prefilled library)
 
-The [private on-demand backend](../deploy/mornye/README.md) uses Mornye's on-demand interface and searches metadata without acquiring audio. Clicking Play fetches the exact approved remote file, with integrity checks, a size cap, a total cache quota and concurrent requests for the same song sharing one acquisition. It remains separate from the private-library connection and accepts neither generic upstream downloads nor caller-supplied URLs. The possible artist-hosted approved file catalog does not imply open access to consumer streaming services.
+The retired experimental backend used Mornye's on-demand interface and searches metadata without acquiring audio. Clicking Play fetches the exact approved remote file, with integrity checks, a size cap, a total cache quota and concurrent requests for the same song sharing one acquisition. It remains separate from the private-library connection and accepts neither generic upstream downloads nor caller-supplied URLs. The possible artist-hosted approved file catalog does not imply open access to consumer streaming services.
 
 Verified with real Mornye 2.3.7 and an isolated artist-origin fixture: authenticated search-to-stream passed in the backend. Two concurrent first plays made exactly one origin request, ranges matched original bytes, and the cached song remained searchable. Chromium (signed out) showed the Mornye source in Folia, found the original four-second test recording, made zero media-origin requests during search, fetched it once on first Play, and played to the end. The fixture media server was separate and the Mornye cache started empty. Production and consumer-service audio remain unverified.
 
@@ -91,11 +93,11 @@ Verified with real Mornye 2.3.7 and an isolated artist-origin fixture: authentic
 
 This is separate from Mornye. [Official public read API](https://hearthis.at/api/#search) required neither visitor sign-in nor a developer key. Live anonymous search returned three results with wildcard CORS. The public listen address returned by the service redirected within hearthis.at/app domains to a documented stream host and returned actual MP3 data with HTTP 206 and wildcard CORS. Signed-out Folia Chromium searched a 16-second public audio sample, reopened the current public catalog entry, followed the service's redirects, and advanced the playback clock past 14 seconds (14.025 s). This is a live playback check, not a full-catalog or uninterrupted end-to-end test.
 
-The source is opt-in via `FOLIA_HEARTHIS_GUEST=true` on the Vercel gateway. It revalidates the recording immediately before playing, does not fall back to a preview, does not display private or live entries, declines direct audio for fan-restricted entries, and does not persist the API's opaque listen query parameter in Folia song metadata. It receives only output from the public API; no account, proxy, download, or alternate stream endpoint is used. The candidate is not deployed to Production.
+The source is opt-in via `FOLIA_HEARTHIS_GUEST=true` on the previous host gateway. It revalidates the recording immediately before playing, does not fall back to a preview, does not display private or live entries, declines direct audio for fan-restricted entries, and does not persist the API's opaque listen query parameter in Folia song metadata. It receives only output from the public API; no account, proxy, download, or alternate stream endpoint is used. The candidate is not deployed to Production.
 
 ## Managed Web QQ guest catalog boundary
 
-The live Folia Production search gateway returned actual guest catalog entries, but its unauthenticated standard-quality audio route returned HTTP 401 `Login required` for the checked sample. The managed Vercel backend uses the serverless QQ contract that requires a session for that route. The Folia candidate now leaves the managed QQ guest catalog selectable without changing the active playable source, and shows explicit localized playback sign-in guidance; it does not hide results or change desktop/self-hosted playback. In a clean signed-out Folia browser with Audius as the default, the QQ tab was selectable, the actual same-site Production gateway returned 20 matches for 五月天 via a temporary loopback test relay, and the correct notice was visible. No provider login or QQ full playback was performed.
+The live Folia Production search gateway returned actual guest catalog entries, but its unauthenticated standard-quality audio route returned HTTP 401 `Login required` for the checked sample. The managed previous host backend uses the serverless QQ contract that requires a session for that route. The Folia candidate now leaves the managed QQ guest catalog selectable without changing the active playable source, and shows explicit localized playback sign-in guidance; it does not hide results or change desktop/self-hosted playback. In a clean signed-out Folia browser with Audius as the default, the QQ tab was selectable, the actual same-site Production gateway returned 20 matches for 五月天 via a temporary loopback test relay, and the correct notice was visible. No provider login or QQ full playback was performed.
 
 ### Public-facing hearthis.at playback mode
 

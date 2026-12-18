@@ -95,7 +95,7 @@ const QQ_DEVICE_LIMITS: Array<[string, Record<string, unknown>]> = [
     // Object): the fallback check answers last, the exchange's 20279 is in primaryFailure.
     ['qq over MQTT', { code: 800, message: 'QR login failed', failureStage: 'credential-validation', failureReason: 'upstream-rejected', upstreamCode: 1000, primaryFailure: { failureStage: 'credential-exchange', upstreamCode: 20279, upstreamErrorKey: 'auth.device-limit' }, fallbackAttempted: true, failureHint: QQ_DEVICE_LIMIT_HINT }],
     ['qqmusic over MQTT', { code: 800, message: 'QR login failed', failureStage: 'credential-validation', failureReason: 'upstream-rejected', upstreamCode: 1000, primaryFailure: { failureStage: 'credential-exchange', upstreamCode: 20279, upstreamErrorKey: 'auth.device-limit' }, fallbackAttempted: true, failureHint: QQ_DEVICE_LIMIT_HINT }],
-    // Mobile QQ by the web sign-in (Vercel, Cloudflare without one): 20279 on top, no error key.
+    // Mobile QQ by the web sign-in (Cloudflare without one): 20279 on top, no error key.
     ['qq by the web sign-in', { code: 800, message: 'QR login failed', failureStage: 'credential-exchange', failureReason: 'upstream-rejected', upstreamCode: 20279, failureHint: QQ_DEVICE_LIMIT_HINT, retryAfterMs: 15000 }],
     // A hint alone is enough.
     ['the hint alone', { code: 800, message: 'QR login failed', failureStage: 'credential-exchange', failureHint: QQ_DEVICE_LIMIT_HINT, retryAfterMs: 15000 }],
@@ -211,7 +211,7 @@ describe('QQ Music', () => {
         expect(omni.getLoginTexts('qq')?.caseNotes?.refused).toBeUndefined();
     });
 
-    // Where Folia reaches the backend: here the desktop app's embedded one; a same-origin serverless entry (Vercel,
+    // Where Folia reaches the backend: here the desktop app's embedded one; a same-origin serverless entry (previous host,
     // Cloudflare) and a backend at an address of its own (Docker, Node) are the web build's, in 'QQ Music on the web'
     // at the end of this file. The window reads the same answer the same way on each.
     const DEPLOYMENTS: Array<[string, () => void]> = [
@@ -564,7 +564,7 @@ describe('KuGou on the web', () => {
 });
 
 // The web build's QQ (src/services/onlineMusic/web/qq.ts) at the two kinds of address it is given: a same-origin
-// serverless entry (Vercel, Cloudflare) and a backend at an address of its own (Docker, Node). It reads the address when
+// serverless entry (Cloudflare) and a backend at an address of its own (Docker, Node). It reads the address when
 // it registers, so each one registers it again in place of the one before (the desktop's first).
 describe('QQ Music on the web', () => {
     beforeAll(() => {

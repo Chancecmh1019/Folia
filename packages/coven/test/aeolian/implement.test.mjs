@@ -163,7 +163,7 @@ describe('ciStateOf', () => {
     const run = (name, status, conclusion = null) => ({ name, status, conclusion });
 
     it('ignores configured checks and waits for running ones', () => {
-        expect(ciStateOf({ runs: [run('Vercel', 'completed', 'failure'), run('test', 'completed', 'success')], statuses: [] }, ['^Vercel'])).toMatchObject({ ci: 'success' });
+        expect(ciStateOf({ runs: [run('OptionalPreview', 'completed', 'failure'), run('test', 'completed', 'success')], statuses: [] }, ['^OptionalPreview'])).toMatchObject({ ci: 'success' });
         expect(ciStateOf({ runs: [run('test', 'in_progress')], statuses: [] })).toMatchObject({ ci: 'pending' });
         expect(ciStateOf({ runs: [], statuses: [] })).toMatchObject({ ci: 'pending' });
     });

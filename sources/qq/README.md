@@ -19,8 +19,7 @@ Folia 内置的 QQ 音乐音源模组（Folium 2.0）。原来是 `src/services/
     域名补上）；报告里 QQ 这一份由 `core/qqLoginDiagnostics.ts` 排，自检在 `core/qqSelfCheck.ts`。
   - 媒体跨域经 `api.media.allow`（`qq.com`、`*.qq.com` 与 `y.gtimg.cn`）。
 - **网页版怎么用**：网页版不加载模组，`src/services/onlineMusic/web/qq.ts` 用 `core/` 的 `createSource` 和网页的 transport 自己注册
-  （`src/services/onlineMusic/web/foliumWebSource.ts`）。后端用包的 `./serverless` 导出，Vercel 的入口是 `api-ts/qq.ts`（编译成入库的
-  `api/qq.js`），Cloudflare 的是 `worker/qq.ts`，扫码登录通道在 `worker/qqQrChannel.ts`。两边都挂在 `/api/qq`，`VITE_QQ_API_BASE` 填
+  （`src/services/onlineMusic/web/foliumWebSource.ts`）。伺服器使用套件的 `./serverless` 匯出，Cloudflare 入口是 `worker/qq.ts`，扫码登录通道在 `worker/qqQrChannel.ts`。两边都挂在 `/api/qq`，`VITE_QQ_API_BASE` 填
   `/api/qq`；没配置时这个音源列为没配好。
 - **不经后端的请求**：匿名搜歌与歌词（`core/qqLyricProvider.ts`）、按数字 songid 查歌和批量查歌、歌手别名（`core/qqArtistAliases.ts`，
   `GetSingerDetail` 的 `ex_info.foreign_name`，给宿主跨源匹配用）（后两种经 `core/qqTransport.ts` 的
@@ -28,15 +27,15 @@ Folia 内置的 QQ 音乐音源模组（Folium 2.0）。原来是 `src/services/
   `api.net.fetch`），网页版经前端同源的 `/api/lyric-proxy`。网页中转只放行 `shared/lyricProxyHosts.mjs` 列出的 musicu 子请求和
   参数范围：每种子请求（module 与 method）先登记在 `core/qqMusicuCalls.ts`（类型上只收登记过的），多发一种、改了参数，要同时改那张表
   （`test/unit/services/lyricProxyRelays.test.ts` 用这里的代码拼请求核对，并核对登记表与放行表一一对应）。
-- **我们改了什么**：不改包。`api-ts/qq.ts` 和 `worker/qq.ts` 只把宿主的路径还原成包认识的路径。部署细节（Vercel、Cloudflare、
+- **我们改了什么**：不改包。`worker/qq.ts` 只把宿主的路径还原成包认识的路径。部署细节（Cloudflare、
   Docker、裸 Node 四种）在 [`docs/qq-music-deployment.md`](../../docs/qq-music-deployment.md)。
 - **上游变了怎么跟**：
   - `test/unit/onlineMusic/qqServerlessClosure.test.ts` 读真的包：`./serverless` 的依赖里不能有别的 npm 包和 `node:*`，
-    `process.env.*` 要能在编译时换掉，入库的 `api/qq.js` 要存在。升级后这条最先告诉你网页版还能不能部署。
+    `process.env.*` 要能在编译时换掉。升级后这条最先告诉你网页版还能不能部署。
   - `test/unit/onlineMusic/qqServerlessAdapter.test.ts`、`qqTransport.test.ts`、`test/unit/electron/qqApiStartup.test.ts` 用替身，
     抓不到包的接口变化；`qqTransport.test.ts` 这些经注册着的模组跑（`test/unit/helpers/qqSource.ts`）。
   - 包的路径（`/getMusicPlay/:songmid` 这类）写在 `core/qqTransport.ts` 开头的操作表里，包改了路径要跟着改这张表。
-  - 升级改几处的版本和锁文件，再按 `npm run build:vercel-api` 重新生成 `api/qq.js`。
+  - 升级改几处的版本和锁文件，並驗證 Worker 路由。
   - 按数字 songid 查歌不走后端：3.3.3 的 `/getSongInfo` 把 songid 当字符串交给 QQ，QQ 只认数字（2026-10-21 实测），serverless 的
     这条路由 songmid 必填。上游修好后也不改回来：用户自己部署的后端版本跟不上。QQ 改了 musicu 的协议或子请求上限时，用
     `node test/manual/qq_musicu_song_detail_probe.mjs` 复查（加 `--relay <网页部署的源>` 查中转出口）。

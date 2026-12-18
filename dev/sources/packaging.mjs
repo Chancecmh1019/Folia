@@ -7,7 +7,7 @@ import { listSourceIds } from './selection.mjs';
 // dev/sources/packaging.mjs
 // 安装包里怎么带内置音源（Folium 2.0 方案 §6.2「打包」）：各音源自己带着上游库（deps 归档、打进 bundle、vendor），
 // app.asar 里不该再有一份。根 package.json 的 dependencies 仍然留着这些包（sources:build 从仓库根的 node_modules 取它们，
-// Vercel 与 Cloudflare 的 QQ 入口也在用），所以由这里算出要从 app.asar 排除的包，交给 electron-builder 的上层配置
+// previous host 与 Cloudflare 的 QQ 入口也在用），所以由这里算出要从 app.asar 排除的包，交给 electron-builder 的上层配置
 // （build/bundledSources.mjs）写成 `files` 的排除规则。
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');

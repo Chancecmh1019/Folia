@@ -1,9 +1,5 @@
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { once } from 'node:events';
-import { generateKeyPairSync } from 'node:crypto';
 import test from 'node:test';
-import { runInNewContext } from 'node:vm';
 import { appleMusicTokenPath, createAppleMusicBrowserTokenRoute } from './browserTokenRoute.mjs';
 
 const origin = 'https://music.example.com';
@@ -37,45 +33,4 @@ test('successful responses contain only the short-lived developer token envelope
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
   assert.equal(response.headers.get('access-control-allow-origin'), null);
   assert.deepEqual(await response.json(), sample);
-});
-
-test('actual gateway can issue a signed developer token with a generated test key', async t => {
-  const pem = generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey.export({ type: 'pkcs8', format: 'pem' });
-  const env = {
-    FOLIA_APPLE_MUSIC_WEB: 'true', FOLIA_APPLE_MUSIC_WEB_ORIGIN: origin,
-    FOLIA_APPLE_MUSIC_TEAM_ID: 'FOLIADEMO1', FOLIA_APPLE_MUSIC_KEY_ID: 'FOLIADEMO2',
-    FOLIA_APPLE_MUSIC_PRIVATE_KEY: pem,
-  };
-  const saved = new Map(Object.keys(env).map(key => [key, process.env[key]]));
-  Object.assign(process.env, env);
-  let app;
-  try {
-    ({ default: app } = await import('../vercel/web/server.js'));
-  } finally {
-    for (const [key, value] of saved) {
-      if (value === undefined) delete process.env[key]; else process.env[key] = value;
-    }
-  }
-  const server = createServer(app).listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  t.after(() => new Promise(resolve => server.close(resolve)));
-  const base = 'http://127.0.0.1:' + server.address().port;
-  const configResponse = await fetch(base + '/runtime-config.js');
-  const script = await configResponse.text();
-  const window = {};
-  assert.match(configResponse.headers.get('content-type'), /javascript/);
-  assert.equal(configResponse.headers.get('cache-control'), 'no-store');
-  runInNewContext(script, { window });
-  assert.equal(window.__FOLIA_RUNTIME_CONFIG__.appleMusicWeb, true);
-  for (const privateValue of [env.FOLIA_APPLE_MUSIC_TEAM_ID, env.FOLIA_APPLE_MUSIC_KEY_ID, origin, 'PRIVATE KEY']) {
-    assert.equal(script.includes(privateValue), false);
-  }
-  const url = base + appleMusicTokenPath;
-  const result = await fetch(url, { method: 'POST', headers: { Origin: origin } });
-  assert.equal(result.status, 200);
-  const { developerToken, expiresAt } = await result.json();
-  const [, claims] = developerToken.split('.');
-  assert.deepEqual(JSON.parse(Buffer.from(claims, 'base64url')).origin, [origin]);
-  assert.ok(expiresAt > Date.now() / 1000);
-  assert.equal((await fetch(url, { method: 'POST', headers: { Origin: 'https://foreign.example' } })).status, 403);
 });

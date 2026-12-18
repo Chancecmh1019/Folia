@@ -2,7 +2,7 @@
 
 **繁體中文** · [English](docker-local.en.md) · [日本語](docker-local.ja.md) · [한국어](docker-local.ko.md)
 
-本指南用原始碼建置本機 Web 與同步測試環境，不下載上游維護者發布的映像，也不代表本發行版已有可下載的 Docker 發行成品。Vercel 託管與 Docker 為不同部署；本機資料不會同步到 Folia One。
+本指南用原始碼建置本機 Web 與同步測試環境，不下載上游維護者發布的映像，也不代表本發行版已有可下載的 Docker 發行成品。Cloudflare 託管與 Docker 為不同部署；本機資料不會同步到 Folia One。
 
 ## 在獨立 Docker 環境執行
 
@@ -41,4 +41,4 @@ folia_compose down
 
 只有 Web 閘道和獨立同步服務映射到主機。Web API、QQ、酷狗不需要各自對外開埠。請勿把測試用的 HTTP 服務直接公開，也不要把同步權杖、API 金鑰或部署環境檔交給版本控制。本指南以原始碼中的 Compose 與測試腳本為準；完整參考仍包含上游歷史資訊。
 
-[Compose 主設定](../../deploy/docker/compose.yaml) · [本機建置覆寫](../../deploy/docker/compose.build.yaml) · [完整 Docker 參考](../../deploy/docker/README.md) · [Vercel 指南](vercel.md)
+[Compose 主設定](../../deploy/docker/compose.yaml) · [本機建置覆寫](../../deploy/docker/compose.build.yaml) · [完整 Docker 參考](../../deploy/docker/README.md) · [Cloudflare 指南](../../deploy/web/CLOUDFLARE_MIGRATION.md)

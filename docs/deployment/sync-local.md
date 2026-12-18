@@ -2,7 +2,7 @@
 
 **繁體中文** · [English](sync-local.en.md) · [日本語](sync-local.ja.md) · [한국어](sync-local.ko.md)
 
-同步服務與 Folia One 網站分開運作，不會隨 Vercel 部署啟動。本指南使用 Docker Compose 和 SQLite，僅供同一台電腦存取。若需跨裝置連線，請另行設定受管控的私人網路或 HTTPS、存取限制與備份；不要移除本機綁定位址後直接對外開放。
+同步服務與 Folia One 網站分開運作，不會隨 Cloudflare 部署啟動。本指南使用 Docker Compose 和 SQLite，僅供同一台電腦存取。若需跨裝置連線，請另行設定受管控的私人網路或 HTTPS、存取限制與備份；不要移除本機綁定位址後直接對外開放。
 
 ## 啟動
 

@@ -2,7 +2,7 @@
 
 这篇指南会带你为 Folia Web 版启用 QQ 音乐，包括登录、歌单、收藏专辑、我喜欢、播放，电台页的每日推荐、私人 FM 和推荐歌单，以及探索页、音乐云盘和会员等级。
 
-桌面版已经内置 QQ 音乐服务，不需要按照本文额外部署。本文主要面向 Vercel、Cloudflare、Docker 和裸 Node.js 用户。
+桌面版已经内置 QQ 音乐服务，不需要按照本文额外部署。本文主要面向 Cloudflare、Docker 和裸 Node.js 用户。
 
 ## 先说结论
 
@@ -10,25 +10,24 @@ QQ 音乐提供三种扫码登录方式：微信扫码、QQ 扫码（用手机 Q
 
 | 部署方式 | 微信扫码 | QQ 扫码 | QQ 音乐 App 扫码 | 登录态保存方式 | 适合场景 |
 | --- | --- | --- | --- | --- | --- |
-| Vercel | 支持 | 支持（网页登录） | 不支持 | 加密令牌 | 最省事的 Web 部署 |
 | Cloudflare（默认） | 支持 | 支持（网页登录） | 不支持 | 加密令牌 | 已经使用 Cloudflare 的用户 |
 | Cloudflare + Durable Object | 支持 | 支持 | 支持 | 加密令牌 | 希望 Web 版支持全部扫码方式 |
 | Docker / Node.js | 支持 | 支持 | 支持 | 服务端会话，可选加密文件持久化 | VPS、NAS 或长期自托管 |
 | Electron 桌面版 | 支持 | 支持 | 支持 | 系统安全存储 | 无需自行部署 |
 
-Docker、Node.js 和桌面版的后端有 QQ 音乐 App 扫码时（3.3.2 或更高版本），Folia 只给这一种：打开登录就直接显示二维码，用手机 QQ、微信、QQ 音乐 App 哪个扫都能登录，不用先选。后端低于 3.3.2 时照旧让你选 QQ 扫码或微信扫码。Vercel、Cloudflare 这类 serverless 部署照旧按支持的方式让你选。
+Docker、Node.js 和桌面版的后端有 QQ 音乐 App 扫码时（3.3.2 或更高版本），Folia 只给这一种：打开登录就直接显示二维码，用手机 QQ、微信、QQ 音乐 App 哪个扫都能登录，不用先选。后端低于 3.3.2 时照旧让你选 QQ 扫码或微信扫码。Cloudflare 这类 serverless 部署照旧按支持的方式让你选。
 
 > [!IMPORTANT]
-> Vercel 没有 QQ 音乐 App 扫码是平台能力限制，不是配置错误：它需要在二维码有效期内一直保持 MQTT WebSocket，Vercel 没有能跨请求持有这条连接的运行时原语。Vercel 和默认的 Cloudflare 上，QQ 扫码改走 QQ 互联的网页登录（和 QQ 音乐官网的「QQ 登录」是同一套），需要 `@yakult-green-tea/qq-music-api` 3.3.3 或更高版本，细节见下面的 [Serverless 上的扫码登录](#serverless-上的扫码登录)。
+> 未啟用 Durable Object 時不支援 QQ 音樂 App 掃碼是平台能力限制，不是配置错误：它需要在二维码有效期内一直保持 MQTT WebSocket，須使用 Durable Object 維持連線。未啟用 Durable Object 的 Cloudflare 上，QQ 扫码改走 QQ 互联的网页登录（和 QQ 音乐官网的「QQ 登录」是同一套），需要 `@yakult-green-tea/qq-music-api` 3.3.3 或更高版本，细节见下面的 [Serverless 上的扫码登录](#serverless-上的扫码登录)。
 
 ## 开始前准备
 
 请先准备：
 
 - 一个 GitHub 账号；
-- 目标平台账号，例如 Vercel 或 Cloudflare；
+- 目标平台账号，例如 Cloudflare；
 - 一段只保存在服务端的随机密钥 `QQ_SESSION_SECRET`；
-- 如果要在 Vercel 或默认的 Cloudflare 上使用 QQ 扫码登录，Folia 必须使用包含 `@yakult-green-tea/qq-music-api` 3.3.3 或更高版本的代码；用 Durable Object 的 Cloudflare 需要 3.1.0 或更高版本。
+- 如果要在 預設的 Cloudflare 上使用 QQ 扫码登录，Folia 必须使用包含 `@yakult-green-tea/qq-music-api` 3.3.3 或更高版本的代码；用 Durable Object 的 Cloudflare 需要 3.1.0 或更高版本。
 
 可以任选一种方式生成密钥：
 
@@ -51,7 +50,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 | `QQ_SESSION_SECRET` | 加密 serverless 登录态；也是常驻服务启用登录态文件时的密钥 | 使用内置 serverless 或持久化登录态时需要 |
 | `QQ_SESSION_SECRET_PREVIOUS` | 轮换密钥时临时验证旧令牌，避免所有用户同时退出 | 可选 |
 
-使用 Folia 内置的 Vercel 或 Cloudflare 接口时，`VITE_QQ_API_BASE` 固定填写：
+使用 Folia 内置的 Cloudflare 接口时，`VITE_QQ_API_BASE` 固定填写：
 
 ```env
 VITE_QQ_API_BASE=/api/qq
@@ -63,34 +62,9 @@ VITE_QQ_API_BASE=/api/qq
 VITE_QQ_API_BASE=https://qq-api.example.com
 ```
 
-## 方案一：部署到 Vercel
+## 部署到 Cloudflare
 
-本節說明如何替 Folia 網頁版加上選填的 QQ 音樂服務。Vercel 方案可使用微信掃碼或 QQ 網頁登入，不支援使用 QQ 音樂 App 掃碼。
-
-### 第 1 步：匯入 Folia
-
-依照[本發行版的 Vercel 部署指南](deployment/vercel.md)，匯入 `Chancecmh1019/Folia`，並選擇已包含部署設定的分支。
-
-### 第 2 步：設定環境變數
-
-在專案的 **Settings → Environment Variables** 新增：
-
-```env
-VITE_QQ_API_BASE=/api/qq
-QQ_SESSION_SECRET=<自行產生的隨機金鑰>
-```
-
-`QQ_SESSION_SECRET` 僅儲存在伺服器端，不可加上 `VITE_` 或寫入儲存庫。
-
-### 第 3 步：重新部署
-
-環境變數只會套用於新部署。儲存後，到 **Deployments** 重新部署，並開啟 `https://<你的網域>/api/qq/login/channels`。
-
-預期回傳 JSON，且 `channels` 包含 `qq` 與 `wechat`，而非 Folia 首頁。若只看到 `wechat`，請核對後端是否已包含 QQ 網頁登入支援。若回傳 HTML，確認部署來源包含 QQ API 進入點及 `vercel.json` 的 QQ 路由，並確認 `folia-one-gateway` 已取得內部 `folia-one-api` 的 binding。端點回應正常仍須另外驗證登入與播放。
-
-## 方案二：部署到 Cloudflare
-
-Cloudflare 默认与 Vercel 一样提供微信扫码和 QQ 扫码（网页登录）。需要增加 QQ 音乐 App 扫码时，再启用 Durable Object。
+Cloudflare 預設提供微信扫码和 QQ 扫码（网页登录）。需要增加 QQ 音乐 App 扫码时，再启用 Durable Object。
 
 ### 方式 A：一键部署
 
@@ -100,7 +74,7 @@ Cloudflare 默认与 Vercel 一样提供微信扫码和 QQ 扫码（网页登录
 
 ```env
 VITE_QQ_API_BASE=/api/qq
-QQ_SESSION_SECRET=<刚才生成的随机密钥>
+QQ_SESSION_SECRET=REPLACE_WITH_YOUR_OWN_SECRET
 ```
 
 `VITE_QQ_API_BASE` 是构建时变量，修改后必须重新构建并部署。`QQ_SESSION_SECRET` 应保存为 Secret。
@@ -197,7 +171,7 @@ QQ 二维码最多存活约 3 分钟。出向 WebSocket 期间 Durable Object �
 
 ## Serverless 上的扫码登录
 
-这一节说的是 Vercel 和没有启用 Durable Object 的 Cloudflare。
+这一节说的是 未啟用 Durable Object 的 Cloudflare。
 
 **QQ 扫码走网页登录。** 这两个平台撑不住长连接，所以 QQ 扫码改走 QQ 互联的网页登录，不需要另外配存储。用起来和桌面版有几点不同：
 
@@ -245,7 +219,7 @@ macOS / Linux：
 PORT=3200 \
 QQ_AUTH_STATE_PATH=./.auth-state/qq-device.json \
 QQ_AUTH_SESSION_PATH=./.auth-state/qq-session.enc \
-QQ_SESSION_SECRET='<至少 32 字节的随机密钥>' \
+QQ_SESSION_SECRET=REPLACE_WITH_YOUR_OWN_SECRET \
 node node_modules/@yakult-green-tea/qq-music-api/dist/src/app.js
 ```
 
@@ -255,7 +229,7 @@ PowerShell：
 $env:PORT='3200'
 $env:QQ_AUTH_STATE_PATH='./.auth-state/qq-device.json'
 $env:QQ_AUTH_SESSION_PATH='./.auth-state/qq-session.enc'
-$env:QQ_SESSION_SECRET='<至少 32 字节的随机密钥>'
+$env:QQ_SESSION_SECRET=REPLACE_WITH_YOUR_OWN_SECRET
 node .\node_modules\@yakult-green-tea\qq-music-api\dist\src\app.js
 ```
 
@@ -267,7 +241,7 @@ VITE_QQ_API_BASE=https://你的-qq-api-域名
 
 常驻 Node 服务支持 QQ 扫码、微信扫码和 QQ 音乐 App 扫码；后端 3.3.2 起，Folia 只显示 QQ 音乐 App 扫码的二维码，手机 QQ、微信、QQ 音乐 App 都能扫。`QQ_AUTH_STATE_PATH` 保存非凭证的设备标识；`QQ_AUTH_SESSION_PATH` 保存使用 `QQ_SESSION_SECRET` 加密后的登录态。不要让多个实例共用同一份状态文件。
 
-Folia 的每日推荐、私人 FM、推荐歌单、往自建歌单加歌删歌和收藏歌单用到 3.3.0 新增的接口，红心和收藏专辑用到 3.3.1 新增的接口。Folia 现在锁定 3.3.9，自行部署的旧服务请升级到这个版本或更高。3.3.9 修复中国大陆网络下部分公开歌单的 `0/4000` 读取失败，补上播放数，并为带下架特征的歌查找其他版本。3.3.6 起提供独立的私人 FM、每日推荐历史、歌曲不喜欢、探索页首页 feed 和听歌排行。3.3.0 起常驻服务会在登录凭证到期前自动续期，不用再隔几天重新扫码；Vercel、Cloudflare 这类 serverless 部署从 3.3.2 起由开着的 Folia 网页版在快到期时续期，最多 30 天（见 [Serverless 上的扫码登录](#serverless-上的扫码登录)）。
+Folia 的每日推荐、私人 FM、推荐歌单、往自建歌单加歌删歌和收藏歌单用到 3.3.0 新增的接口，红心和收藏专辑用到 3.3.1 新增的接口。Folia 现在锁定 3.3.9，自行部署的旧服务请升级到这个版本或更高。3.3.9 修复中国大陆网络下部分公开歌单的 `0/4000` 读取失败，补上播放数，并为带下架特征的歌查找其他版本。3.3.6 起提供独立的私人 FM、每日推荐历史、歌曲不喜欢、探索页首页 feed 和听歌排行。3.3.0 起常驻服务会在登录凭证到期前自动续期，不用再隔几天重新扫码；Cloudflare 这类 serverless 部署从 3.3.2 起由开着的 Folia 网页版在快到期时续期，最多 30 天（见 [Serverless 上的扫码登录](#serverless-上的扫码登录)）。
 
 探索页、音乐云盘和会员等级用到 3.3.3 才齐的接口（`/recommend/radar`、`/recommend/toplists`、`/recommend/new-albums`、`/song/similar`、`/user/cloud` 等）。后端低于 3.3.3 时，探索页读不出 QQ 的内容，歌单里没有音乐云盘，会员账号不显示皇冠，其他功能照旧。
 
@@ -307,8 +281,7 @@ QQ 扫码失败后，登录界面与其它平台一样在二维码旁边给出�
 | --- | --- |
 | 页面显示 `Login Error` | `/api/qq/login/channels` 是否返回 JSON，而不是 Folia HTML 或平台登录页 |
 | 返回 `501` | `QQ_SESSION_SECRET` 未设置，或设置后没有重新部署 |
-| Vercel 没有 QQ 音乐 App 扫码 | 正常行为；Vercel 不支持它需要的持久长连接 |
-| Vercel 或 Cloudflare 只有微信扫码 | 后端低于 3.3.3 |
+| Cloudflare 只有微信扫码 | 后端低于 3.3.3 |
 | Cloudflare 没有 QQ 音乐 App 扫码 | 检查 `QQ_QR_CHANNEL` binding、`QqQrChannel` 类名和 migration |
 | 网页版大约 3 天就要重新扫码 | 两种原因：后端低于 3.3.2，没有续期接口；或者登录快到期的最后 6 小时里没有开着 Folia 网页版，没续上。到了 30 天要重扫是正常的 |
 | Cloudflare QQ 二维码打不开 | 确认依赖为 3.1.0 或更高版本，并检查 Worker 日志中的 WebSocket 错误 |
@@ -317,18 +290,18 @@ QQ 扫码失败后，登录界面与其它平台一样在二维码旁边给出�
 | 自建歌单打不开，提示不是公开歌单 | 后端版本过旧，缺少带凭据的 `/user/playlist-detail` 路由；升级 `@yakult-green-tea/qq-music-api` 后即可读取不公开的自建歌单 |
 | 收藏的「百万收藏」「歌手漫游」等官方歌单打不开，报 `code 10` | 后端低于 3.1.4，或 serverless 部署未设置 `QQ_SESSION_SECRET`；这类歌单只能带登录会话读取 |
 | 扫码后上游返回 `20279` | 账号的登录设备满了：打开 QQ 音乐 App，进入「设置」，滑到最下面点「设备管理」，移除不用的设备后再扫码。serverless 部署换一次 `QQ_SESSION_SECRET` 或换一个部署，对 QQ 来说就是一台新设备 |
-| 电台页的每日推荐、私人 FM、推荐歌单都是空的，加歌、收藏歌单按钮点了提示失败 | 后端低于 3.3.0，缺少这些接口（Folia 不按后端版本隐藏这些入口）；内置的 Vercel、Cloudflare、Docker 入口锁定 3.3.9，自行部署的 Node 服务需要升级 |
+| 电台页的每日推荐、私人 FM、推荐歌单都是空的，加歌、收藏歌单按钮点了提示失败 | 后端低于 3.3.0，缺少这些接口（Folia 不按后端版本隐藏这些入口）；内置的 Cloudflare、Docker 入口锁定 3.3.9，自行部署的 Node 服务需要升级 |
 | QQ 的歌点红心、专辑点收藏提示失败，其他功能正常 | 后端低于 3.3.1，缺少 `/user/song/like`、`/user/album/subscribe`；升级到 3.3.1 或更高版本 |
 | 网页版个别歌曲提示「暂时无法播放」，桌面版同一账号能播 | serverless 由平台机房向 QQ 取链接，QQ 看到的是机房的网络；见下面「Serverless 部署的网络」 |
 | 修改 `VITE_QQ_API_BASE` 后仍请求旧地址 | 该变量在构建时写入前端，必须重新构建；同时检查 `.env.local` 是否覆盖平台配置 |
 | 关闭二维码后仍担心计费 | 查看日志是否出现取消请求，以及 Durable Object 的 `/open`、`/close` 是否成对出现 |
 | 探索页读不出 QQ 的内容，歌单里没有音乐云盘，会员账号没有皇冠 | 后端低于 3.3.3，缺少 `/recommend/radar`、`/user/cloud`、`/user/vip` 等接口；升级到 3.3.3 或更高版本 |
 | 网页版搜歌有时一首都搜不到，换个时间又好了 | serverless 由平台机房向 QQ 搜，QQ 对机房来的请求有时只回空结果；见下面「Serverless 部署的网络」 |
-| QQ 的歌词、未登录时的搜歌、模组按 id 找回 QQ 的歌都失败 | 前端没有 `/api/lyric-proxy`：这三样（和歌单详情的回退）不经 QQ 后端，经前端同源的这个中转。Vercel、Cloudflare、Docker 都带着它，只托管静态文件的部署没有。中转只放行 `shared/lyricProxyHosts.mjs` 表里的请求，它自己拒绝或失败的回答带 `X-Folia-Relay` 头：中转和前端不是同一次部署时，两边的版本要对得上 |
+| QQ 的歌词、未登录时的搜歌、模组按 id 找回 QQ 的歌都失败 | 前端没有 `/api/lyric-proxy`：这三样（和歌单详情的回退）不经 QQ 后端，经前端同源的这个中转。Cloudflare、Docker 都带着它，只托管静态文件的部署没有。中转只放行 `shared/lyricProxyHosts.mjs` 表里的请求，它自己拒绝或失败的回答带 `X-Folia-Relay` 头：中转和前端不是同一次部署时，两边的版本要对得上 |
 
 ## Serverless 部署的网络
 
-部署到 Vercel 或 Cloudflare 时，向 QQ 发请求的是平台的机房，QQ 看到的是机房的网络，不是你自己的网络。所以网页版可能遇到桌面版、Docker 和 Node 不会遇到的两种情况：
+部署到 Cloudflare 时，向 QQ 发请求的是平台的机房，QQ 看到的是机房的网络，不是你自己的网络。所以网页版可能遇到桌面版、Docker 和 Node 不会遇到的两种情况：
 
 - **搜歌偶尔一首都搜不到。** QQ 对机房来的搜索有时只回一个空结果，不报错。过一会儿再搜，或者换个关键字；经常这样的话，改用 Docker、Node 或桌面版。
 - **个别歌曲提示「暂时无法播放」，桌面版同一账号能播。** QQ 按请求来自哪里决定给不给这首歌的播放链接，机房拿不到的歌，在家里的网络往往拿得到。

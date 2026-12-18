@@ -12,7 +12,7 @@
       "Folia-0.0.1-dev.1-web.tar.gz",
       "SHA256SUMS.txt"
     ],
-    "limits": "Publication is verified; it does not establish macOS notarization, real service account acceptance or the deployed Vercel revision."
+    "limits": "Publication is verified; it does not establish macOS notarization, real service account acceptance or the deployed previous host revision."
   },
   "publicReleaseNotes": "English only, without a language heading. In-app notes remain localized.",
   "initialCandidate": {
@@ -24,7 +24,7 @@
     "historical": true
   },
   "platforms": {
-    "Web": "Dev.1 downloadable archive confirmed. Vercel Production is separate and must be verified independently.",
+    "Web": "Dev.1 downloadable archive confirmed. previous host Production is separate and must be verified independently.",
     "Windows": "Dev.1 public x64 installer confirmed; dev.2 hosted installed playback, seek, lyrics, pause and uninstall passed on recorded candidate only.",
     "macOS": "Dev.1 public arm64 disk image confirmed; notarization and exact downloaded-image first launch are not established.",
     "Linux": "Dev.1 public x64 DEB confirmed; current candidate evidence is tracked per SHA."
@@ -45,7 +45,7 @@
       "Linux": 50039615052,
       "distribution": 50039625949
     },
-    "limits": "All four hosted builds pass on this SHA. Windows and Linux install and play synthetic WAV/LRC; macOS mounts/installs/plays on an Apple Silicon runner but normal downloaded first launch remains unverified. Web built archive and Chromium smoke pass; Vercel Production is not updated. Scope corrections after this snapshot require a new candidate and exact evidence."
+    "limits": "All four hosted builds pass on this SHA. Windows and Linux install and play synthetic WAV/LRC; macOS mounts/installs/plays on an Apple Silicon runner but normal downloaded first launch remains unverified. Web built archive and Chromium smoke pass; previous host Production is not updated. Scope corrections after this snapshot require a new candidate and exact evidence."
   },
   "cadence": "Daily 17:00 Asia/Taipei; release sooner when qualified. Stable and Dev require Web, Windows, macOS and Linux from one source SHA and version.",
   "historicalWebCandidate": {

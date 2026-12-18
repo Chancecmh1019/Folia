@@ -89,6 +89,10 @@ describe('Web search source readiness', () => {
         expect(getSearchSourceNotice(provider('qq'), 'web', 'account')).toBe('sign-in-required');
         expect(getSearchSourceNotice(provider('qq'), 'web', 'anonymous')).toBeNull();
         expect(getSearchSourceNotice(provider('qq'), 'web', 'account', true)).toBe('playback-sign-in-required');
+        expect(getSearchSourceNotice(provider('qq'), 'web', 'account', true, true)).toBe('playback-sign-in-required');
+        expect(getSearchSourceNotice(provider('qq'), 'web', 'account', true, false)).toBe('playback-backend-missing');
+        expect(getSearchSourceNotice(provider('qq', {status: 'authenticated'}), 'web', 'account', true, false)).toBe('playback-backend-missing');
+        expect(getSearchSourceNotice(provider('qq'), 'desktop', 'account', true, false)).toBe('sign-in-required');
         expect(getSearchSourceNotice(provider('qq'), 'desktop', 'account', true)).toBe('sign-in-required');
         expect(getSearchSourceNotice(provider('kugou'), 'desktop', 'anonymous')).toBeNull();
         expect(getSearchSourceNotice(provider('qq', { status: 'authenticated' }), 'desktop', 'account')).toBeNull();
@@ -106,6 +110,7 @@ describe('search empty state', () => {
         expect(shouldShowSearchNoResults('runtime-unavailable')).toBe(false);
         expect(shouldShowSearchNoResults('sign-in-required')).toBe(false);
         expect(shouldShowSearchNoResults('playback-sign-in-required')).toBe(true);
+        expect(shouldShowSearchNoResults('playback-backend-missing')).toBe(true);
         expect(shouldShowSearchNoResults(undefined)).toBe(true);
     });
 });

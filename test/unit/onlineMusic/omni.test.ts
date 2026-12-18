@@ -63,15 +63,15 @@ describe('omni routing', () => {
     it('falls back from a persisted provider missing in the current build', () => {
         useOnlineProviderAccountStore.getState().setActiveProviderId(missingProviderId);
 
-        // The first platform shown takes over (KuGou, in the built-in order).
-        expect(omni.getActiveProviderSummary()?.providerId).toBe('kugou');
-        expect(omni.getActiveCapabilities()).toEqual(omni.getProviderCapabilities('kugou'));
+        // The first platform shown takes over (QQ Music, the current first/default source).
+        expect(omni.getActiveProviderSummary()?.providerId).toBe('qq');
+        expect(omni.getActiveCapabilities()).toEqual(omni.getProviderCapabilities('qq'));
         // Only in memory: the stored choice is kept, and is in effect again once its platform registers.
         expect(useOnlineProviderAccountStore.getState().chosenProviderId).toBe(missingProviderId);
         registerOnlineMusicProvider(provider(missingProviderId, { searchSongs: async () => ({ items: [], hasMore: false, nextOffset: 0 }) }));
         expect(omni.getActiveProviderSummary()?.providerId).toBe(missingProviderId);
         unregisterOnlineMusicProvider(missingProviderId);
-        expect(omni.getActiveProviderSummary()?.providerId).toBe('kugou');
+        expect(omni.getActiveProviderSummary()?.providerId).toBe('qq');
     });
 
     it('marks a provider without auth as one that needs no account', () => {
