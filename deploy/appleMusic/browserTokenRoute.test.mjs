@@ -18,21 +18,21 @@ test('unconfigured route returns 404 without advertising a login', async () => {
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
 });
 
-test('never calls the issuer for methods, cross-site fetches or supplied request parameters', () => {
+test('never calls the issuer for methods, cross-site fetches or supplied request parameters', async () => {
   let calls = 0;
   const handler = createAppleMusicBrowserTokenRoute(() => { calls++; return sample; });
-  assert.equal(handler(request({ method: 'GET' })).status, 405);
-  assert.equal(handler(request({ headers: { origin, 'sec-fetch-site': 'cross-site' } })).status, 403);
-  assert.equal(handler(request({ headers: {} })).status, 403);
-  assert.equal(handler(request({}, '?origin=https://foreign.example')).status, 400);
-  assert.equal(handler(request({ body: 'ignored?' })).status, 400);
+  assert.equal((await handler(request({ method: 'GET' }))).status, 405);
+  assert.equal((await handler(request({ headers: { origin, 'sec-fetch-site': 'cross-site' } }))).status, 403);
+  assert.equal((await handler(request({ headers: {} }))).status, 403);
+  assert.equal((await handler(request({}, '?origin=https://foreign.example'))).status, 400);
+  assert.equal((await handler(request({ body: 'ignored?' }))).status, 400);
   assert.equal(calls, 0);
 });
 
 test('successful responses contain only the short-lived developer token envelope and no CORS permission', async () => {
   const handler = createAppleMusicBrowserTokenRoute(value => value === origin ? sample : null);
-  assert.equal(handler(request({ headers: { origin: 'https://wrong.example' } })).status, 403);
-  const response = handler(request());
+  assert.equal((await handler(request({ headers: { origin: 'https://wrong.example' } }))).status, 403);
+  const response = await handler(request());
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
   assert.equal(response.headers.get('access-control-allow-origin'), null);

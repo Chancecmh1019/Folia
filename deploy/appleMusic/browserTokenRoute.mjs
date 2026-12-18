@@ -2,7 +2,7 @@ export const appleMusicTokenPath = '/api/apple-music/developer-token';
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 
 export function createAppleMusicBrowserTokenRoute(issueToken) {
-  return function browserToken(request) {
+  return async function browserToken(request) {
     const { pathname, search } = new URL(request.url);
     const reply = (status, body, extraHeaders = {}) => Response.json(body, { status, headers: { ...headers, ...extraHeaders } });
     if (pathname !== appleMusicTokenPath || !issueToken) return reply(404, { error: 'Apple Music Web is not configured' });
@@ -13,7 +13,9 @@ export function createAppleMusicBrowserTokenRoute(issueToken) {
     const origin = request.headers.get('origin');
     if (!origin || (fetchSite && fetchSite !== 'same-origin')) return reply(403, { error: 'Origin not allowed' });
     if (search || request.body !== null) return reply(400, { error: 'Unexpected request parameters' });
-    const token = issueToken(origin);
+    let token;
+    try { token = await issueToken(origin); }
+    catch { return reply(503, { error: 'Apple Music Web is temporarily unavailable' }); }
     if (!token) return reply(403, { error: 'Origin not allowed' });
     return reply(200, token);
   };

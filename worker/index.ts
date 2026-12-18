@@ -1,4 +1,9 @@
 import "./bufferGlobal.ts";
+import { createAppleMusicDeveloperTokenIssuer } from "../deploy/appleMusic/developerToken.mjs";
+import { appleMusicTokenPath, createAppleMusicBrowserTokenRoute } from "../deploy/appleMusic/browserTokenRoute.mjs";
+import { webRuntimeConfigResponse } from "../deploy/web/runtimeConfig.mjs";
+import { createKugouCatalogHandler } from "../api/kugou-catalog.js";
+import { createMornyePublicHandler, readMornyePublicConfig } from "../api/mornye-public.js";
 import { handleGenerateTheme } from "./generate-theme.ts";
 import { handleGenerateOpenAITheme } from "./generate-theme_openai.ts";
 import { handleLyricProxy, type LyricProxyEnv } from "./lyric-proxy.ts";
@@ -17,17 +22,54 @@ type Env = {
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
+  FOLIA_KUGOU_GUEST_CATALOG?: string;
+  FOLIA_KUGOU_CATALOG_ORIGIN?: string;
+  FOLIA_MORNYE_PUBLIC?: string;
+  FOLIA_MORNYE_ORIGIN?: string;
+  FOLIA_MORNYE_API_KEY?: string;
+  FOLIA_MORNYE_MODE?: string;
+  FOLIA_MORNYE_PUBLIC_TRACK_IDS?: string;
+  FOLIA_HEARTHIS_GUEST?: string;
+  FOLIA_COMMONS_RECORDINGS_GUEST?: string;
   AI_PROVIDER?: string;
   GEMINI_API_KEY?: string;
   OPENAI_API_KEY?: string;
   OPENAI_API_URL?: string;
   OPENAI_API_MODEL?: string;
   OPENAI_API_TEMPERATURE?: string;
-} & QqServerlessEnv & LyricProxyEnv;
+} & QqServerlessEnv & LyricProxyEnv & Parameters<typeof createAppleMusicDeveloperTokenIssuer>[0];
+
+const appleMusicIssuers = new WeakMap<Env, ReturnType<typeof createAppleMusicDeveloperTokenIssuer>>();
+function appleMusicIssuer(env: Env) {
+  const cached = appleMusicIssuers.get(env);
+  if (cached) return cached;
+  const next = createAppleMusicDeveloperTokenIssuer(env);
+  appleMusicIssuers.set(env, next);
+  return next;
+}
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === "/runtime-config.js") {
+      return webRuntimeConfigResponse({
+        env, managedQq: true, publicLibrary: readMornyePublicConfig(env),
+        appleMusic: Boolean(await appleMusicIssuer(env)),
+      });
+    }
+
+    if (url.pathname === appleMusicTokenPath) {
+      return createAppleMusicBrowserTokenRoute(await appleMusicIssuer(env))(request);
+    }
+
+    if (url.pathname === "/api/kugou-catalog/search") {
+      return createKugouCatalogHandler({ readOrigin: () => env.FOLIA_KUGOU_CATALOG_ORIGIN })(request);
+    }
+
+    if (url.pathname.startsWith("/api/public-library/")) {
+      return createMornyePublicHandler({ config: readMornyePublicConfig(env) })(request);
+    }
 
     if (url.pathname === "/api/generate-theme") {
       return handleGenerateTheme(request, env);
@@ -59,6 +101,9 @@ export default {
       }
     }
 
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+      return Response.json({ error: "Unknown API route" }, { status: 404, headers: { "Cache-Control": "no-store" } });
+    }
     return env.ASSETS.fetch(request);
   },
 };

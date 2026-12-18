@@ -7,6 +7,7 @@ const clean = value => typeof value === 'string' ? value.trim().slice(0, 400) : 
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin' };
 const json = (status, data) => Response.json(data, { status, headers });
 
+/** @param {Partial<Record<'FOLIA_MORNYE_PUBLIC' | 'FOLIA_MORNYE_ORIGIN' | 'FOLIA_MORNYE_API_KEY' | 'FOLIA_MORNYE_MODE' | 'FOLIA_MORNYE_PUBLIC_TRACK_IDS', string>>} env */
 export function readMornyePublicConfig(env = process.env) {
   try {
     if (env.FOLIA_MORNYE_PUBLIC !== 'true') return null;

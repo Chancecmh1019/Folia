@@ -15,8 +15,8 @@ const config = {
 };
 const asJson = value => JSON.parse(Buffer.from(value, 'base64url'));
 
-test('starts disabled and rejects ambiguous origins and invalid key material', () => {
-  assert.equal(createAppleMusicDeveloperTokenIssuer({}), null);
+test('starts disabled and rejects ambiguous origins and invalid key material', async () => {
+  assert.equal(await createAppleMusicDeveloperTokenIssuer({}), null);
   for (const change of [
     { FOLIA_APPLE_MUSIC_WEB: 'false' },
     { FOLIA_APPLE_MUSIC_WEB_ORIGIN: 'http://music.example.com' },
@@ -26,18 +26,18 @@ test('starts disabled and rejects ambiguous origins and invalid key material', (
     { FOLIA_APPLE_MUSIC_PRIVATE_KEY: 'invalid' },
     { FOLIA_APPLE_MUSIC_PRIVATE_KEY: generateKeyPairSync('ec', { namedCurve: 'secp384r1' })
       .privateKey.export({ type: 'pkcs8', format: 'pem' }).toString() },
-  ]) assert.equal(createAppleMusicDeveloperTokenIssuer({ ...config, ...change }), null);
+  ]) assert.equal(await createAppleMusicDeveloperTokenIssuer({ ...config, ...change }), null);
 });
 
-test('signs a short-lived exact-origin developer token without including user or private key data', () => {
-  const issuer = createAppleMusicDeveloperTokenIssuer({
+test('signs a short-lived exact-origin developer token without including user or private key data', async () => {
+  const issuer = await createAppleMusicDeveloperTokenIssuer({
     ...config, FOLIA_APPLE_MUSIC_PRIVATE_KEY: pem.replace(/\n/g, '\\n'),
   }, () => 1_800_000_000_000);
 
   for (const rejected of [undefined, 'null', origin + '.example.net', origin + '/', 'https://other.example.com']) {
-    assert.equal(issuer(rejected), null);
+    assert.equal(await issuer(rejected), null);
   }
-  const response = issuer(origin);
+  const response = await issuer(origin);
   const [header, payload, signature] = response.developerToken.split('.');
   assert.equal(Buffer.from(signature, 'base64url').length, 64);
   assert.equal(verify('sha256', Buffer.from(header + '.' + payload, 'ascii'),
@@ -49,14 +49,15 @@ test('signs a short-lived exact-origin developer token without including user or
   assert.equal(Object.isFrozen(response), true);
 });
 
-test('reuses the current token and renews it before expiration', () => {
+test('reuses the current token and renews it before expiration', async () => {
   let time = 1_800_000_000_000;
-  const issuer = createAppleMusicDeveloperTokenIssuer(config, () => time);
-  const first = issuer(origin);
+  const issuer = await createAppleMusicDeveloperTokenIssuer(config, () => time);
+  const [first, parallel] = await Promise.all([issuer(origin), issuer(origin)]);
+  assert.equal(first, parallel);
   time += 30 * 60 * 1000;
-  assert.equal(issuer(origin), first);
+  assert.equal(await issuer(origin), first);
   time += 25 * 60 * 1000;
-  const next = issuer(origin);
+  const next = await issuer(origin);
   assert.notEqual(next.developerToken, first.developerToken);
   assert.equal(next.expiresAt - first.expiresAt, 55 * 60);
 });
