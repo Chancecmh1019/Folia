@@ -25,6 +25,7 @@ import { getCommonsRecording } from '../../../services/onlineMusic/commonsPlayba
 import type { CommonsRecording } from '../../../services/onlineMusic/web/commonsRecordings';
 import CommonsRecordingDialog from './CommonsRecordingDialog';
 import AppleMusicSearchDialog from './AppleMusicSearchDialog';
+import OfficialYouTubePlayerDialog, { officialYouTubeCopy } from './OfficialYouTubePlayerDialog';
 import ThemedDialog from '../../shared/ThemedDialog';
 import './search.css';
 
@@ -87,7 +88,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     resolveTrackDisplay,
     hasLocalSongs,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const {
         searchQuery,
         submittedQuery,
@@ -122,8 +123,11 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         setSearchScrollTop: state.setSearchScrollTop,
     })));
     const [appleMusicOpen, setAppleMusicOpen] = useState(false);
+    const [youtubePlayerOpen, setYouTubePlayerOpen] = useState(false);
     const appleMusicEnabled = typeof window !== 'undefined' && window.__FOLIA_RUNTIME_CONFIG__?.appleMusicWeb === true;
-    useEffect(() => { if (!isSearchOpen) setAppleMusicOpen(false); }, [isSearchOpen]);
+    useEffect(() => {
+        if (!isSearchOpen) { setAppleMusicOpen(false); setYouTubePlayerOpen(false); }
+    }, [isSearchOpen]);
     const [commonsPlayer, setCommonsPlayer] = useState<CommonsRecording | null>(null);
     useEffect(() => {
         if (!isSearchOpen || searchSourceTab !== 'wikimedia-commons') setCommonsPlayer(null);
@@ -154,6 +158,9 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     const isCollectionKind = searchKind !== 'song';
     const resultCount = isCollectionKind ? collections.length : results.length;
     const { sources, activeProviderId, runtime, sourceNotices } = useSearchSources(hasLocalSongs);
+    // Keep this separate from the built-in desktop YouTube Music source.
+    const youtubePlayerEnabled = runtime === 'web' && import.meta.env.VITE_FOLIA_YOUTUBE_EMBED === 'true';
+    const youtubePlayerLabel = officialYouTubeCopy(i18n.resolvedLanguage ?? i18n.language ?? 'en').title;
     const sourceNotice = sourceNotices.get(searchSourceTab);
     const sourceNoticeKey = sourceNotice && (runtime === 'desktop' && sourceNotice === 'backend-missing'
         ? 'search.desktopBackendMissing'
@@ -184,7 +191,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     }, [activeProviderId, isSearchOpen, onSubmitSearch, sources, submittedQuery]);
 
     useEffect(() => {
-        if (!isSearchOpen || hasCollection || providerPlayer || commonsPlayer || appleMusicOpen) return;
+        if (!isSearchOpen || hasCollection || providerPlayer || commonsPlayer || appleMusicOpen || youtubePlayerOpen) return;
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
@@ -193,10 +200,14 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [appleMusicOpen, commonsPlayer, hasCollection, isSearchOpen, onClose, providerPlayer]);
+    }, [appleMusicOpen, commonsPlayer, hasCollection, isSearchOpen, onClose, providerPlayer, youtubePlayerOpen]);
 
     return (
         <>
+        {youtubePlayerOpen && youtubePlayerEnabled && isSearchOpen && (
+            <OfficialYouTubePlayerDialog query={searchQuery.trim() || submittedQuery} isDaylight={isDaylight}
+                onClose={() => setYouTubePlayerOpen(false)} onLoad={onPauseBeforeProviderPlayer} />
+        )}
         {appleMusicOpen && appleMusicEnabled && isSearchOpen && (
             <AppleMusicSearchDialog query={searchQuery.trim() || submittedQuery} isDaylight={isDaylight}
                 onClose={() => setAppleMusicOpen(false)} onPlay={onPauseBeforeProviderPlayer} />
@@ -279,6 +290,11 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                         />
 
                         <div className="search-meta">
+                            {youtubePlayerEnabled && (
+                                <button type="button" className="search-flat-button" onClick={() => setYouTubePlayerOpen(true)}>
+                                    {youtubePlayerLabel}
+                                </button>
+                            )}
                             {appleMusicEnabled && (
                                 <button type="button" className="search-flat-button" onClick={() => setAppleMusicOpen(true)}>
                                     {t('search.appleMusicWeb.entry')}
