@@ -47,7 +47,7 @@ function configuration(env: GuestAudioEnv): { origin: URL; tracks: Track[] } | n
 }
 
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
-const fold = (s: string) => s.normalize('NFKC').toLowerCase();
+const fold = (s: string) => s.normalize('NFKC').toLowerCase().replace(/(?<=\d)[,，](?=\d)/gu, '');
 
 export function guestAudioResponse(request: Request, env: GuestAudioEnv): Response | undefined {
     const url = new URL(request.url);
@@ -66,7 +66,7 @@ export function guestAudioResponse(request: Request, env: GuestAudioEnv): Respon
         const q = url.searchParams.get('q')?.trim() ?? '';
         if (!q || q.length > 120) return json({ code: 'INVALID_QUERY' }, 400);
         const words = fold(q).split(/\s+/u);
-        return json({ tracks: tracks.filter((track) => words.every((word) => fold(track.title + ' ' + track.artist).includes(word)))
+        return json({ tracks: tracks.filter((track) => words.every((word) => fold([track.title, track.artist, track.album ?? ''].join(' ')).includes(word)))
             .map(({ file: _file, ...track }) => track) });
     }
     const id = url.searchParams.get('id') ?? '';

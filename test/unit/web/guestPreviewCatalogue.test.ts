@@ -30,6 +30,26 @@ describe('licensed guest audio preview', () => {
         expect((await guestAudioResponse(req, guestPreviewEnv(req, {}))!.json()).tracks[0].attribution)
             .toMatchObject({ creator: 'Nine Inch Nails', license: 'CC BY-NC-SA 3.0 US' });
     });
+    it('finds and resolves every album track without mixing up track IDs', async () => {
+        const req = preview('/api/guest/search?q=The+Slip+Nine+Inch+Nails');
+        const env = guestPreviewEnv(req, {});
+        const { tracks } = await guestAudioResponse(req, env)!.json();
+        expect(tracks.map((item: typeof track) => item.title)).toEqual([
+            '999,999', '1,000,000', 'Letting You', 'Discipline', 'Echoplex', 'Head Down',
+            'Lights in the Sky', 'Corona Radiata', 'The Four of Us are Dying', 'Demon Seed',
+        ]);
+        const urls = new Set<string>();
+        for (const item of tracks) {
+            const resolved = await guestAudioResponse(preview('/api/guest/resolve?id=' + item.id), env)!.json();
+            expect(resolved).toMatchObject({ id: item.id, durationMs: item.durationMs });
+            expect(new URL(resolved.mediaUrl).origin).toBe('https://files.freemusicarchive.org');
+            expect(item.attribution.license).toBe('CC BY-NC-SA 3.0 US');
+            urls.add(resolved.mediaUrl);
+        }
+        expect(urls.size).toBe(10);
+        const numeric = await guestAudioResponse(preview('/api/guest/search?q=1000000'), env)!.json();
+        expect(numeric.tracks.map((item: typeof track) => item.title)).toEqual(['1,000,000']);
+    });
     it('does not affect production, unrelated previews, or override operator configuration', async () => {
         for (const base of ['https://folia-one.pages.dev', 'https://other.folia-one.pages.dev']) {
             const req = new Request(base + query);
