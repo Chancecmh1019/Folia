@@ -33,6 +33,5 @@ jobs:
       - name: Play exact ytify original for 30 seconds then seek to 3m05s
         env:
           PULSE_SINK: folia_probe
-          PULSE_SERVER: unix:/run/user/1001/pulse/native
         run: |
           xvfb-run -a node project/ytify-visitor-audio-probe.mjs
