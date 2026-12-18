@@ -672,15 +672,39 @@
           }
         },
         {
+          "id": "verified-windows-staging",
+          "kind": "feat",
+          "scope": "updates",
+          "summary": "Prepare verified Windows update downloads",
+          "detail": {
+            "en": "Windows update staging checks signed metadata, the version, file size and SHA-256 before offering installation. Automatic installation remains disabled.",
+            "zh-TW": "Windows 已加入更新檔暫存與驗證：先檢查簽署的中繼資料、版號、檔案大小與 SHA-256，再提供安裝。自動安裝仍停用。",
+            "ja": "Windowsの更新ファイルの準備時に、署名付きメタデータ、バージョン、ファイルサイズ、SHA-256を検証します。自動インストールは引き続き無効です。",
+            "ko": "Windows 업데이트 파일을 준비할 때 서명된 메타데이터, 버전, 파일 크기 및 SHA-256을 확인합니다. 자동 설치는 계속 비활성화됩니다."
+          }
+        },
+        {
+          "id": "soundcloud-public-links",
+          "kind": "feat",
+          "scope": "web",
+          "summary": "Play eligible public SoundCloud links",
+          "detail": {
+            "en": "Paste an eligible public track link to open the official player inside the Web interface. This mode does not offer catalog search, a Folia queue, or synchronized lyrics.",
+            "zh-TW": "您可貼上符合條件的 SoundCloud 公開曲目連結，在網站內開啟官方播放器。此模式不提供曲庫搜尋、Folia 佇列或同步歌詞。",
+            "ja": "対象のSoundCloud公開曲のリンクを貼り付けると、ウェブ版内で公式プレーヤーを開けます。このモードはカタログ検索、Foliaの再生キュー、同期歌詞には対応しません。",
+            "ko": "재생 가능한 SoundCloud 공개 곡 링크를 붙여 넣어 웹 화면에서 공식 플레이어를 열 수 있습니다. 이 모드에서는 카탈로그 검색, Folia 재생 대기열 및 동기화 가사를 제공하지 않습니다."
+          }
+        },
+        {
           "id": "profile-path",
           "kind": "fix",
           "scope": "desktop",
           "summary": "Use Folia for desktop user data",
           "detail": {
-            "en": "Windows, macOS, and Linux now use a single Folia data directory. If it does not already exist, the known dev.1 profile is moved together with its settings, cache and Chromium session. Existing directories are not merged.",
-            "zh-TW": "Windows、macOS 與 Linux 的資料目錄統一使用 Folia。如果該目錄尚未存在，dev.1 的設定、快取及 Chromium 工作階段會一併移轉；兩個目錄都存在時不會合併或覆寫。",
-            "ja": "Windows、macOS、Linuxのデータフォルダー名をFoliaに統一しました。まだ存在しない場合は、dev.1の設定、キャッシュ、Chromiumのセッションをまとめて移動します。既存フォルダー同士は統合しません。",
-            "ko": "Windows, macOS, Linux의 데이터 폴더 이름을 Folia로 통일했습니다. 폴더가 아직 없으면 dev.1의 설정, 캐시 및 Chromium 세션을 함께 이동합니다. 기존 폴더끼리는 병합하거나 덮어쓰지 않습니다."
+            "en": "Windows, macOS, and Linux now use a single Folia data directory. If it does not already exist, the known dev.1 profile is moved together with its settings, cache and Chromium session. Existing directories are not merged. Back up the complete dev.1 profile before upgrading if you may reinstall dev.1.",
+            "zh-TW": "Windows、macOS 與 Linux 的資料目錄統一使用 Folia。如果該目錄尚未存在，dev.1 的設定、快取及 Chromium 工作階段會一併移轉；兩個目錄都存在時不會合併或覆寫。 如果您可能降回 dev.1，請在升級前先備份完整的 dev.1 資料目錄。",
+            "ja": "Windows、macOS、Linuxのデータフォルダー名をFoliaに統一しました。まだ存在しない場合は、dev.1の設定、キャッシュ、Chromiumのセッションをまとめて移動します。既存フォルダー同士は統合しません。 dev.1に戻す予定がある場合は、アップグレードの前にdev.1のデータフォルダー全体をバックアップしてください。",
+            "ko": "Windows, macOS, Linux의 데이터 폴더 이름을 Folia로 통일했습니다. 폴더가 아직 없으면 dev.1의 설정, 캐시 및 Chromium 세션을 함께 이동합니다. 기존 폴더끼리는 병합하거나 덮어쓰지 않습니다. dev.1으로 돌아갈 수 있도록 업그레이드 전에 dev.1 데이터 폴더 전체를 백업해 주세요."
           }
         },
         {
@@ -756,6 +780,126 @@
           }
         },
         {
+          "id": "deployment-receipt",
+          "kind": "fix",
+          "scope": "web",
+          "summary": "Identify the exact Cloudflare Web build",
+          "detail": {
+            "en": "The Web build publishes its immutable source revision. Folia's retired Vercel deployment configuration was removed.",
+            "zh-TW": "網站提供對應程式碼的完整提交 SHA，可用來核對上線的是哪一版。已停用的 Folia Vercel 部署設定已移除。",
+            "ja": "ウェブ版に変更不可能なソースコミットSHAを表示し、配信中のビルドを確認できるようにしました。廃止したFoliaのVercel設定は削除しました。",
+            "ko": "웹 빌드는 배포된 버전을 확인할 수 있도록 변경 불가능한 소스 커밋 SHA를 제공합니다. 폐기된 Folia Vercel 배포 설정은 제거했습니다."
+          }
+        },
+        {
+          "id": "installer-language-resources",
+          "kind": "fix",
+          "scope": "installer",
+          "summary": "Ship four Windows installer language resources",
+          "detail": {
+            "en": "The Windows installer provides Traditional Chinese, English, Japanese, and Korean resources, including the warning shown when the installer is launched from its destination folder.",
+            "zh-TW": "Windows 安裝程式提供繁體中文、英文、日文與韓文資源；如果從安裝目的地內執行，警告訊息也使用對應語言。",
+            "ja": "Windowsインストーラーに繁体字中国語、英語、日本語、韓国語のリソースを追加しました。インストール先から起動した場合の警告も、対応する言語で表示します。",
+            "ko": "Windows 설치 프로그램에 번체 중국어, 영어, 일본어 및 한국어 리소스를 제공합니다. 설치 대상 폴더에서 실행할 때 표시되는 경고도 해당 언어로 제공됩니다."
+          }
+        },
+        {
+          "id": "disabled-options-keyboard",
+          "kind": "fix",
+          "scope": "settings",
+          "summary": "Prevent keyboard activation of unavailable options",
+          "detail": {
+            "en": "Keyboard confirmation no longer chooses a disabled entry in the affected custom selectors.",
+            "zh-TW": "受影響的自訂選單不再允許以鍵盤確認停用中的選項。",
+            "ja": "対象のカスタム選択メニューでは、無効な項目をキーボードで確定できなくなりました。",
+            "ko": "해당 사용자 지정 선택 메뉴에서 비활성화된 항목을 키보드로 확정할 수 없도록 수정했습니다."
+          }
+        },
+        {
+          "id": "home-search-source",
+          "kind": "fix",
+          "scope": "search",
+          "summary": "Keep the active source from the library home",
+          "detail": {
+            "en": "Grid and Bravais carry the current online provider into search. A fresh Web session may fall back to a configured guest-search provider if the preferred provider is unavailable; explicit choices stay unchanged.",
+            "zh-TW": "從網格或 Bravais 首頁開啟搜尋時，會沿用當前線上音源。網站初次使用時，若預設音源未配置，可改用已配置的訪客搜尋來源，不覆寫您明確選擇的音源。",
+            "ja": "グリッドとBravaisのホームから検索すると、現在のオンライン音源を引き継ぎます。ウェブ版の初回利用時に既定の音源が未設定なら、設定済みのゲスト検索音源を使う場合があります。明示的に選んだ音源は変更しません。",
+            "ko": "그리드와 Bravais 홈에서 검색하면 현재 온라인 음악 서비스가 유지됩니다. 웹에서 처음 사용할 때 기본 서비스가 설정되지 않았다면 설정된 비로그인 검색 서비스를 쓸 수 있습니다. 직접 선택한 서비스는 변경하지 않습니다."
+          }
+        },
+        {
+          "id": "qq-alias-before-fallback",
+          "kind": "fix",
+          "scope": "lyrics",
+          "summary": "Check a QQ title alias before falling back",
+          "detail": {
+            "en": "When QQ First is selected, a known alternate title can still find QQ lyrics before a usable fallback becomes final. Smart mode and explicit source selection are unchanged.",
+            "zh-TW": "設定為「QQ 優先」時，會先用已知的歌曲別名查一次 QQ 歌詞，再決定是否採用已找到的備用結果；智慧模式與手動指定來源不受影響。",
+            "ja": "「QQを優先」の場合、すでに見つかった代替候補を確定する前に、既知の別名でQQの歌詞を探します。スマートモードと音源の明示指定は変わりません。",
+            "ko": "‘QQ 우선’을 선택한 경우 기존 대체 결과를 확정하기 전에 알려진 다른 제목으로 QQ 가사를 확인합니다. 스마트 모드와 직접 선택한 출처의 동작은 그대로 유지됩니다."
+          }
+        },
+        {
+          "id": "editable-metadata-query",
+          "kind": "fix",
+          "scope": "metadata",
+          "summary": "Allow manual metadata searches to be refined",
+          "detail": {
+            "en": "Edit the query in the match dialog. When automatic wording finds no candidates, the manual lookup can retry without an album name.",
+            "zh-TW": "您可在歌曲資訊比對視窗修改查詢。自動組出的查詢若找不到候選，手動比對可以拿掉專輯名稱再查一次。",
+            "ja": "楽曲情報の照合画面で検索語を編集できます。自動で組み立てた条件で候補が見つからない場合、手動検索ではアルバム名を外して再検索できます。",
+            "ko": "곡 정보 매칭 창에서 검색어를 수정하실 수 있습니다. 자동으로 만든 검색어로 후보를 찾지 못하면 수동 검색에서 앨범 이름을 빼고 다시 시도할 수 있습니다."
+          }
+        },
+        {
+          "id": "next-playable-fallback",
+          "kind": "fix",
+          "scope": "queue",
+          "summary": "Skip unplayable tracks when advancing the queue",
+          "detail": {
+            "en": "The fallback when advancing through the queue honors the current loop setting and skips entries that cannot play.",
+            "zh-TW": "佇列往下一首的備援機制會遵循目前的循環設定，並略過無法播放的項目。",
+            "ja": "キューを進めるときの代替処理が現在のリピート設定に従い、再生できない項目を飛ばします。",
+            "ko": "재생 대기열을 넘길 때 사용하는 대체 처리에서도 현재 반복 설정을 따르고 재생할 수 없는 항목을 건너뜁니다."
+          }
+        },
+        {
+          "id": "personal-server-existing-tracks",
+          "kind": "fix",
+          "scope": "library",
+          "summary": "Keep private server playback limited to library files",
+          "detail": {
+            "en": "Private Navidrome/OpenSubsonic connections remain available and reject synthetic on-demand entries that would fetch content instead of playing an existing library file.",
+            "zh-TW": "保留私人 Navidrome／OpenSubsonic 連線，並排除會觸發伺服器額外抓取、並非曲庫現有檔案的項目。",
+            "ja": "プライベートのNavidrome／OpenSubsonic接続を維持し、ライブラリの既存ファイルではなくサーバーに取得を要求する項目は再生対象から外します。",
+            "ko": "개인 Navidrome/OpenSubsonic 연결은 유지하며, 라이브러리의 기존 파일을 재생하는 대신 서버에 새 파일을 요청하는 항목은 제외합니다."
+          }
+        },
+        {
+          "id": "desktop-and-provider-labels",
+          "kind": "fix",
+          "scope": "branding",
+          "summary": "Align desktop names and source presentation",
+          "detail": {
+            "en": "Align the Windows and macOS executable names with Folia, and use localized source labels and a Traditional Chinese mark for FN Music.",
+            "zh-TW": "Windows 與 macOS 執行檔名稱統一為 Folia；音源顯示採用在地化名稱，飛牛音樂標誌也改用繁體字。",
+            "ja": "WindowsとmacOSの実行ファイル名をFoliaに統一しました。音源名を各言語に合わせ、FN Musicのマークには繁体字を使用します。",
+            "ko": "Windows와 macOS 실행 파일 이름을 Folia로 통일했습니다. 음악 서비스에는 현지화된 이름을 사용하며, FN Music 표기에는 번체자를 사용합니다."
+          }
+        },
+        {
+          "id": "retired-update-history",
+          "kind": "fix",
+          "scope": "changelog",
+          "summary": "Separate Folia release history from upstream notes",
+          "detail": {
+            "en": "The version panel shows Folia's own releases and no longer lists the inherited upstream 0.8.4 notes. Attribution remains intact.",
+            "zh-TW": "版本更新視窗只列 Folia 本身的版本，不再顯示上游 0.8.4 的舊說明；原作者署名保留。",
+            "ja": "バージョン更新画面にはFolia独自のリリースを表示し、継承した上流版0.8.4の変更点は表示しません。クレジットは保持します。",
+            "ko": "버전 업데이트 화면에는 Folia 자체 릴리스만 표시하며 기존 업스트림 0.8.4 업데이트 내역은 표시하지 않습니다. 원 제작자 표기는 유지합니다."
+          }
+        },
+        {
           "id": "web-source-limits",
           "kind": "scope",
           "scope": "web",
@@ -768,15 +912,15 @@
           }
         },
         {
-          "id": "deployment-receipt",
-          "kind": "fix",
-          "scope": "web",
-          "summary": "Identify the exact Cloudflare Web build",
+          "id": "bundled-source-inventory",
+          "kind": "scope",
+          "scope": "desktop",
+          "summary": "Verify the desktop module inventory",
           "detail": {
-            "en": "The Web build publishes its immutable source revision. Folia's retired Vercel deployment configuration was removed.",
-            "zh-TW": "網站提供對應程式碼的完整提交 SHA，可用來核對上線的是哪一版。已停用的 Folia Vercel 部署設定已移除。",
-            "ja": "ウェブ版に変更不可能なソースコミットSHAを表示し、配信中のビルドを確認できるようにしました。廃止したFoliaのVercel設定は削除しました。",
-            "ko": "웹 빌드는 배포된 버전을 확인할 수 있도록 변경 불가능한 소스 커밋 SHA를 제공합니다. 폐기된 Folia Vercel 배포 설정은 제거했습니다."
+            "en": "The three desktop installation checks expect six bundled modules: QQ Music, KuGou, YouTube Music, Bodian, FN Music, and LX Music. Packaging inventory is not proof that every service login or track works.",
+            "zh-TW": "三個桌面平台的安裝驗證會核對六個內建模組：QQ 音樂、酷狗、YouTube Music、波點音樂、飛牛音樂與 LX 音樂。套件內有模組不代表每個服務都已驗證登入或播放。",
+            "ja": "3つのデスクトップ環境のインストール確認では、QQミュージック、KuGou、YouTube Music、Bodian、FN Music、LX Musicの6モジュールを確認します。同梱の確認は、個別のログインや再生の保証ではありません。",
+            "ko": "세 데스크톱 플랫폼 설치 검사에서 QQ 뮤직, 쿠거우, YouTube Music, Bodian, FN Music 및 LX Music의 여섯 모듈을 확인합니다. 포함 여부는 각 서비스의 로그인이나 재생이 검증되었다는 뜻이 아닙니다."
           }
         }
       ]

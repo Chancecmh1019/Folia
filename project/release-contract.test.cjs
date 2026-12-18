@@ -47,7 +47,7 @@ test('the exact application version has complete localized release notes', () =>
   const release = entries.byVersion[manifest.version];
   assert.ok(release, 'Write notes for the exact package.json version, including any prerelease suffix');
   if (manifest.version === '0.0.1-dev.2') {
-    for (const id of ['four-renderer-languages', 'profile-path', 'settings-and-rendering', 'release-channel', 'web-source-limits']) {
+    for (const id of ['four-renderer-languages', 'profile-path', 'settings-and-rendering', 'release-channel', 'web-source-limits', 'soundcloud-public-links', 'installer-language-resources', 'qq-alias-before-fallback', 'editable-metadata-query', 'bundled-source-inventory']) {
       assert.ok(release.changes.some(item => item.id === id), 'Missing dev.2 change: ' + id);
     }
   }
