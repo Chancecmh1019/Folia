@@ -1,3 +1,4 @@
+import { NATIVE_AUDIO_QA_ID, registerNativeAudioPreviewSource } from './nativeAudioPreview';
 import { registerCommonsWebSource } from './commons';
 import { registerHearthisWebSource } from './hearthis';
 import webSources from 'virtual:folia-web-sources';
@@ -38,5 +39,6 @@ export const registerWebSources = (): OnlineProviderId[] => {
     const ids = WEB_SOURCES.map((source) => { source.register(); return source.id; });
     if (registerHearthisWebSource()) ids.push('hearthis');
     if (registerCommonsWebSource()) ids.push('wikimedia-commons');
+    if (registerNativeAudioPreviewSource()) ids.push(NATIVE_AUDIO_QA_ID);
     return ids;
 };
