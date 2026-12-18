@@ -1,5 +1,22 @@
 // Translation in progress. Do not register before the locale is complete.
 export default {
+  "qishuiRetired": {
+    "title": "汽水音楽の組み込み音源を終了しました",
+    "description": "汽水音楽の音源が使用していたサードパーティーのライブラリが開発者によって削除され、保守を継続できなくなったため、このバージョンから組み込み音源を削除しました。プレイリスト、再生キュー、メモ帳に保存された汽水音楽の曲は残ります。今後の利用方法をお選びください。",
+    "keepTitle": "旧版の汽水音楽を引き続き使う（保守終了）",
+    "keepBody": "モジュールストアから公式署名付きのアーカイブ版をインストールします。この端末に保存された汽水音楽へのサインイン情報は引き継がれます。このアーカイブ版では、曲が再生できない問題を修正しています。これが最終更新のため、今後、サービス側の変更で動作しなくなった場合は修正されません。",
+    "keepAction": "インストールして有効にする",
+    "keepInstalling": "モジュールストアからインストールしています…",
+    "keepFailed": "アーカイブ版をインストールできませんでした：{{reason}}。この端末に保存された汽水音楽へのサインイン情報は当面保持されます。次回起動時にもう一度ご案内します。",
+    "smtcTitle": "SMTC Bridge モジュールをインストールする",
+    "smtcBody": "Windows 専用のコミュニティモジュールです。公式の汽水音楽アプリで音楽を再生すると、Folia がシステムのメディアセッションから曲情報を読み取り、ステージモードで歌詞を表示します。",
+    "smtcAction": "モジュールストアで表示",
+    "awesomeTitle": "Awesome-Folia で音源モジュールを探す",
+    "awesomeBody": "モジュールストアの Awesome-Folia では、サードパーティーの開発者が保守している音源モジュールをご覧いただけます。",
+    "awesomeAction": "Awesome-Folia を開く",
+    "signedOutHint": "旧版を保持しない場合、この端末に保存された汽水音楽へのサインイン情報を消去します。",
+    "close": "確認しました"
+  },
   "mods": {
     "trustRevoked": "前回確認した後にモジュールのファイルが変更されたため、自動的に無効にしました。配布元をご確認のうえ、再度有効にしてください。",
     "devSourceHint": "開発用の音源モジュールです。開発ビルドに限り、一度許可すると、ファイルを編集しても許可が維持されます。",
@@ -536,6 +553,69 @@ export default {
     }
   },
   "ponder": {
+    "componentsOnPage": "個別の Ponder ガイドがある項目",
+    "navigation": {
+      "title": "Ponder · チュートリアル一覧",
+      "all": "すべてのチュートリアル",
+      "unseen": "未視聴",
+      "search": "チュートリアルを検索",
+      "empty": "一致するチュートリアルはありません",
+      "seen": "視聴済み"
+    },
+    "categories": {
+      "basics": "はじめに",
+      "playback": "再生と操作",
+      "browsing": "閲覧とライブラリ",
+      "appearance": "外観",
+      "desktop": "デスクトップ"
+    },
+    "noComponentsOnPage": "このページには、個別項目のガイドはまだありません。",
+    "allChaptersDone": "すべての章を見終わりました。",
+    "nextChapter": "次の章",
+    "nextChapterAuto": "次に再生",
+    "title": "Ponder",
+    "hintCapsulePage": "このページのガイドを表示",
+    "hintCapsuleHold": "Ponder を開いています",
+    "sceneCounter": "{{current}}／{{total}}",
+    "playPause": "再生または一時停止",
+    "replay": "最初から再生",
+    "seekKeyframe": "キーフレーム {{index}} へ移動",
+    "prevKeyframe": "前のキーフレーム",
+    "nextKeyframe": "次のキーフレーム",
+    "legend": {
+      "keyframe": "キーフレーム",
+      "chapter": "章",
+      "pause": "一時停止",
+      "exit": "終了"
+    },
+    "actions": {
+      "openAudioEqualizer": "オーディオエフェクトを開く",
+      "openCustomShortcut": "カスタムショートカットを開く",
+      "openPinnedCommands": "固定したコマンドを開く",
+      "openReplayGain": "ReplayGain モードを開く",
+      "openImportExport": "バックアップとインポートを開く",
+      "openBottomUiSettings": "操作バーの設定を開く",
+      "openLyricsAnimation": "歌詞アニメーション設定を開く",
+      "openLyricStyleSettings": "歌詞スタイルの設定を開く",
+      "openBackgroundSettings": "背景の設定を開く",
+      "openSubtitleSettings": "字幕の設定を開く",
+      "openThemePresets": "テーマ設定を開く",
+      "openSlotPicker": "表示するボタンを選択",
+      "openDocs": "ドキュメントを開く",
+      "openPonderHints": "ガイドの表示設定を変更",
+      "openWallpaperMode": "壁紙設定を開く",
+      "openTraySettings": "デスクトップウィンドウの動作設定を開く",
+      "openTransitionSettings": "トランジション設定を開く",
+      "openLibraryWatch": "フォルダー監視の設定を開く",
+      "openQueueSettings": "再生時の動作設定を開く",
+      "openLyricsSettings": "歌詞設定を開く",
+      "openGridPaletteHotkey": "この設定を切り替える",
+      "openGridActionButton": "スライド操作の対象を変更",
+      "openGrid3dCardStyle": "3D グリッドカードのスタイルを開く",
+      "openGridViewCard": "グリッドカード設定を開く",
+      "openBravaisSettings": "Bravais ウォールの設定を開く",
+      "openLatticeSettings": "プレーヤーページの表示設定を開く"
+    },
     "openPage": "このページのガイドを開く",
     "onboarding": {
       "title": "Ponder を使ってみる",

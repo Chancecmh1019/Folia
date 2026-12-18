@@ -13,7 +13,7 @@ describe.each([['ja', ja], ['ko', ko]] as const)('%s translated interface sectio
         'lyricExport', 'lyricFile', 'lyricSegmentation', 'animation', 'listeningRank', 'lyricProvider', 'globalLyricOffset', 'lyricFilter', 'replayGain', 'playbackEntryView',
         'playlist', 'foliaPlaylist', 'foliaPlaylistOrder', 'localPlaylistOrder', 'localCollectionCover', 'localMusic', 'localFolderAccess', 'ui', 'home', 'status', 'notifications', 'remote', 'sourcesSettings', 'navidrome', 'sourcesOnboarding', 'externalSources', 'recommendationPreferences', 'userGuide', 'help', 'aiHelp', 'theme', 'personalFmMode', 'lyricStaff',
         'libraryBravais', 'libraryBravaisHome', 'libraryBravaisCollection', 'libraryTui', 'wallTools', 'foliaPlaylistFile', 'foliaTransfer',
-        'libraryBravaisArtist', 'localLibrarySettings', 'artistGrid', 'librarySuiteOnboarding', 'libraryBravaisAlbum', 'libraryBravaisAccount', 'hifi', 'scratchpad', 'mods'] as const;
+        'libraryBravaisArtist', 'localLibrarySettings', 'artistGrid', 'librarySuiteOnboarding', 'libraryBravaisAlbum', 'libraryBravaisAccount', 'hifi', 'scratchpad', 'mods', 'qishuiRetired'] as const;
     it.each(sections)('has every %s label and preserves its interpolation variables', section => {
         const original = flattenLocale(en[section]);
         const translated = flattenLocale(bundle[section]);
@@ -233,6 +233,18 @@ describe.each([["ja", ja], ["ko", ko]] as const)("%s module market localization"
             expect(localized[key].trim(), key).not.toBe("");
             expect(placeholders(localized[key]), key).toEqual(placeholders(text));
             expect(localized[key].match(/@[a-z]+/g), key).toEqual(text.match(/@[a-z]+/g));
+        }
+    });
+});
+
+describe.each([["ja", ja], ["ko", ko]] as const)("%s Ponder interface", (_language, bundle) => {
+    it.each(["navigation", "categories", "legend", "actions"] as const)("covers all %s strings", section => {
+        const original = flattenLocale(en.ponder[section]);
+        const localized = flattenLocale(bundle.ponder[section]);
+        expect(Object.keys(localized).sort()).toEqual(Object.keys(original).sort());
+        for (const [key, text] of Object.entries(original)) {
+            expect(localized[key].trim(), key).not.toBe("");
+            expect(placeholders(localized[key]), key).toEqual(placeholders(text));
         }
     });
 });

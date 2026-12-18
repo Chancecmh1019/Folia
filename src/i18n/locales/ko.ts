@@ -1,5 +1,22 @@
 // Translation in progress. Do not register before the locale is complete.
 export default {
+  "qishuiRetired": {
+    "title": "기본 제공 치수이 음악 음원이 제거되었습니다",
+    "description": "치수이 음악 음원이 사용하던 타사 라이브러리가 제작자에 의해 삭제되어 더 이상 유지보수할 수 없습니다. 이번 버전부터 기본 음원을 제거합니다. 재생목록, 재생 대기열 및 메모장에 담긴 치수이 음악의 곡은 유지됩니다. 아래에서 앞으로의 이용 방법을 선택해 주세요.",
+    "keepTitle": "이전 치수이 음악 계속 사용(유지보수 종료)",
+    "keepBody": "모듈 스토어에서 공식 서명된 보관 버전을 설치합니다. 이 기기에 저장된 치수이 음악 로그인 정보는 유지됩니다. 보관 버전에서는 최근 곡이 재생되지 않던 문제를 수정했습니다. 마지막 업데이트이므로 향후 서비스 변경으로 작동하지 않더라도 수정되지 않습니다.",
+    "keepAction": "설치 후 활성화",
+    "keepInstalling": "모듈 스토어에서 설치하는 중…",
+    "keepFailed": "보관 버전을 설치하지 못했습니다: {{reason}}. 이 기기의 치수이 음악 로그인 정보는 당분간 유지하며, 다음에 Folia를 열면 다시 안내해 드립니다.",
+    "smtcTitle": "SMTC Bridge 모듈 설치",
+    "smtcBody": "Windows 전용 커뮤니티 모듈입니다. 공식 치수이 음악 앱에서 계속 음악을 재생하면 Folia가 시스템 미디어 세션에서 재생 정보를 읽고 스테이지 모드에서 가사를 표시합니다.",
+    "smtcAction": "모듈 스토어에서 보기",
+    "awesomeTitle": "Awesome-Folia에서 음원 모듈 찾기",
+    "awesomeBody": "모듈 스토어의 Awesome-Folia에서 타사 제작자가 유지보수하는 음원 모듈을 살펴볼 수 있습니다.",
+    "awesomeAction": "Awesome-Folia 열기",
+    "signedOutHint": "이전 버전을 유지하지 않으면 이 기기에 저장된 치수이 음악 로그인 정보가 삭제됩니다.",
+    "close": "확인"
+  },
   "mods": {
     "trustRevoked": "마지막 확인 이후 모듈 파일이 변경되어 자동으로 비활성화했습니다. 배포처를 확인한 다음 다시 활성화해 주세요.",
     "devSourceHint": "개발용 음원 모듈입니다. 개발 빌드에서만 한 번 허용하면 파일을 수정해도 승인이 유지됩니다.",
@@ -536,6 +553,69 @@ export default {
     }
   },
   "ponder": {
+    "componentsOnPage": "별도 Ponder 안내가 있는 항목",
+    "navigation": {
+      "title": "Ponder · 전체 튜토리얼",
+      "all": "전체 튜토리얼",
+      "unseen": "시청 전",
+      "search": "튜토리얼 검색",
+      "empty": "일치하는 튜토리얼이 없습니다",
+      "seen": "시청 완료"
+    },
+    "categories": {
+      "basics": "시작하기",
+      "playback": "재생 및 조작",
+      "browsing": "둘러보기 및 라이브러리",
+      "appearance": "외관",
+      "desktop": "데스크톱"
+    },
+    "noComponentsOnPage": "이 페이지에는 아직 항목별 안내가 없습니다.",
+    "allChaptersDone": "모든 장을 시청했습니다.",
+    "nextChapter": "다음 장",
+    "nextChapterAuto": "이어서 재생",
+    "title": "Ponder",
+    "hintCapsulePage": "이 페이지 안내 보기",
+    "hintCapsuleHold": "Ponder를 여는 중",
+    "sceneCounter": "{{current}} / {{total}}",
+    "playPause": "재생 또는 일시 정지",
+    "replay": "처음부터 다시 재생",
+    "seekKeyframe": "키프레임 {{index}}(으)로 이동",
+    "prevKeyframe": "이전 키프레임",
+    "nextKeyframe": "다음 키프레임",
+    "legend": {
+      "keyframe": "키프레임",
+      "chapter": "장",
+      "pause": "일시 정지",
+      "exit": "종료"
+    },
+    "actions": {
+      "openAudioEqualizer": "오디오 효과 열기",
+      "openCustomShortcut": "사용자 지정 단축키 열기",
+      "openPinnedCommands": "고정 명령 열기",
+      "openReplayGain": "ReplayGain 모드 열기",
+      "openImportExport": "백업 및 가져오기 열기",
+      "openBottomUiSettings": "조작 막대 설정 열기",
+      "openLyricsAnimation": "가사 애니메이션 설정 열기",
+      "openLyricStyleSettings": "가사 스타일 설정 열기",
+      "openBackgroundSettings": "배경 설정 열기",
+      "openSubtitleSettings": "자막 설정 열기",
+      "openThemePresets": "테마 설정 열기",
+      "openSlotPicker": "표시할 버튼 선택",
+      "openDocs": "문서 열기",
+      "openPonderHints": "안내 표시 설정 변경",
+      "openWallpaperMode": "배경 화면 설정 열기",
+      "openTraySettings": "데스크톱 창 동작 설정 열기",
+      "openTransitionSettings": "전환 효과 설정 열기",
+      "openLibraryWatch": "폴더 감시 설정 열기",
+      "openQueueSettings": "재생 동작 설정 열기",
+      "openLyricsSettings": "가사 설정 열기",
+      "openGridPaletteHotkey": "이 설정 변경",
+      "openGridActionButton": "슬라이드 동작 대상 변경",
+      "openGrid3dCardStyle": "3D 그리드 카드 스타일 설정 열기",
+      "openGridViewCard": "그리드 카드 설정 열기",
+      "openBravaisSettings": "Bravais 월 설정 열기",
+      "openLatticeSettings": "플레이어 페이지 표시 설정 열기"
+    },
     "openPage": "이 페이지 안내 열기",
     "onboarding": {
       "title": "Ponder 알아보기",
