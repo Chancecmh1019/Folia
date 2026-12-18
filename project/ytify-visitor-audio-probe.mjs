@@ -58,7 +58,24 @@ function startMonitor() {
 }
 
 async function isolatedMediaOrigin() {
-  const html = '<!doctype html><html><body><audio id="media" crossorigin="anonymous" controls></audio><button id="play" onclick="document.querySelector(\'audio\').play()">Play</button></body></html>';
+  const html = `<!doctype html><html><body>
+    <audio id="media" crossorigin="anonymous" controls></audio>
+    <button id="play">Play</button>
+    <script>
+      const media = document.getElementById('media');
+      const context = new AudioContext();
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 2048;
+      context.createMediaElementSource(media).connect(analyser);
+      analyser.connect(context.destination);
+      window.__probeAnalyzer = analyser;
+      window.__probeContext = context;
+      document.getElementById('play').onclick = async () => {
+        await context.resume();
+        await media.play();
+      };
+    </script>
+  </body></html>`;
   const server = createServer((_request, response) => {
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     response.end(html);
@@ -217,9 +234,26 @@ try {
       };
     });
     result.independentOriginSpeakerRms = monitor.recent(4);
+    const webAudioRms = await page2.evaluate(async () => {
+      const analyser = window.__probeAnalyzer;
+      const context = window.__probeContext;
+      if (!analyser || context?.state !== 'running') return null;
+      const samples = new Float32Array(analyser.fftSize);
+      let maxRms = 0;
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        analyser.getFloatTimeDomainData(samples);
+        let sum = 0;
+        for (const value of samples) sum += value * value;
+        maxRms = Math.max(maxRms, Math.sqrt(sum / samples.length));
+        await new Promise(resolve => setTimeout(resolve, 120));
+      }
+      return Number(maxRms.toFixed(6));
+    });
+    result.independentOriginWebAudioRms = webAudioRms;
+    result.independentOriginWebAudioSignal = typeof webAudioRms === 'number' && webAudioRms > 0.002;
     result.independentOriginAudioPlayed = Boolean(
       result.independentOrigin.playing && result.independentOrigin.currentTime > 3 &&
-      monitor.audible(result.independentOriginSpeakerRms)
+      monitor.audible(result.independentOriginSpeakerRms) && result.independentOriginWebAudioSignal
     );
   } catch (error) {
     result.independentOriginFailure = String(error?.message || error)
@@ -246,4 +280,5 @@ try {
   await context?.close().catch(() => {});
   await browser?.close().catch(() => {});
 }
-process.exitCode = result.pcmPlaybackChecksPassed ? 0 : 1;
+result.crossOriginWebAudioChecksPassed = Boolean(result.independentOriginAudioPlayed);
+process.exitCode = result.pcmPlaybackChecksPassed && result.crossOriginWebAudioChecksPassed ? 0 : 1;
