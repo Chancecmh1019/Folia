@@ -25,6 +25,7 @@ import { getCommonsRecording } from '../../../services/onlineMusic/commonsPlayba
 import type { CommonsRecording } from '../../../services/onlineMusic/web/commonsRecordings';
 import CommonsRecordingDialog from './CommonsRecordingDialog';
 import OfficialSoundCloudWidgetDialog, { officialSoundCloudCopy } from './OfficialSoundCloudWidgetDialog';
+import YtifyGuestPlayerDialog, { ytifyGuestCopy } from './YtifyGuestPlayerDialog';
 import ThemedDialog from '../../shared/ThemedDialog';
 import './search.css';
 
@@ -122,9 +123,11 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         setSearchScrollTop: state.setSearchScrollTop,
     })));
     const [soundCloudPlayerOpen, setSoundCloudPlayerOpen] = useState(false);
+    const [ytifyPlayerOpen, setYtifyPlayerOpen] = useState(false);
+    const closeYtifyPlayer = useCallback(() => setYtifyPlayerOpen(false), []);
     useEffect(() => {
-        if (!isSearchOpen) setSoundCloudPlayerOpen(false);
-    }, [isSearchOpen]);
+        if (!isSearchOpen) { setSoundCloudPlayerOpen(false); closeYtifyPlayer(); }
+    }, [closeYtifyPlayer, isSearchOpen]);
     const [commonsPlayer, setCommonsPlayer] = useState<CommonsRecording | null>(null);
     useEffect(() => {
         if (!isSearchOpen || searchSourceTab !== 'wikimedia-commons') setCommonsPlayer(null);
@@ -156,6 +159,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     const resultCount = isCollectionKind ? collections.length : results.length;
     const { sources, activeProviderId, runtime, sourceNotices } = useSearchSources(hasLocalSongs);
     const soundCloudPlayerEnabled = runtime === 'web' && import.meta.env.VITE_FOLIA_SOUNDCLOUD_WIDGET !== 'false';
+    const ytifyPlayerEnabled = import.meta.env.VITE_FOLIA_YTIFY_GUEST_PREVIEW === 'true';
     const playerLanguage = i18n.resolvedLanguage ?? i18n.language ?? 'en';
     const soundCloudPlayerLabel = officialSoundCloudCopy(playerLanguage).title;
     const sourceNotice = sourceNotices.get(searchSourceTab);
@@ -188,7 +192,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     }, [activeProviderId, isSearchOpen, onSubmitSearch, sources, submittedQuery]);
 
     useEffect(() => {
-        if (!isSearchOpen || hasCollection || providerPlayer || commonsPlayer || soundCloudPlayerOpen) return;
+        if (!isSearchOpen || hasCollection || providerPlayer || commonsPlayer || soundCloudPlayerOpen || ytifyPlayerOpen) return;
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
@@ -197,10 +201,13 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [commonsPlayer, hasCollection, isSearchOpen, onClose, providerPlayer, soundCloudPlayerOpen]);
+    }, [commonsPlayer, hasCollection, isSearchOpen, onClose, providerPlayer, soundCloudPlayerOpen, ytifyPlayerOpen]);
 
     return (
         <>
+        {ytifyPlayerOpen && ytifyPlayerEnabled && isSearchOpen && (
+            <YtifyGuestPlayerDialog query={searchQuery.trim() || submittedQuery} isDaylight={isDaylight} onClose={closeYtifyPlayer} />
+        )}
         {soundCloudPlayerOpen && soundCloudPlayerEnabled && isSearchOpen && (
             <OfficialSoundCloudWidgetDialog query={searchQuery.trim() || submittedQuery} isDaylight={isDaylight}
                 onClose={() => setSoundCloudPlayerOpen(false)} onLoad={onPauseBeforeProviderPlayer} />
@@ -283,6 +290,14 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                         />
 
                         <div className="search-meta">
+                            {ytifyPlayerEnabled && (
+                                <button type="button" className="search-flat-button px-3 py-2 text-sm" onClick={() => {
+                                    onPauseBeforeProviderPlayer?.();
+                                    setYtifyPlayerOpen(true);
+                                }}>
+                                    {ytifyGuestCopy(playerLanguage).title}
+                                </button>
+                            )}
                             {soundCloudPlayerEnabled && (
                                 <button type="button" className="search-flat-button" onClick={() => setSoundCloudPlayerOpen(true)}>
                                     {soundCloudPlayerLabel}
