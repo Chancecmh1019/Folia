@@ -1,0 +1,9 @@
+{
+    "name": {
+        "short": "Bodian"
+    },
+    "login": {
+        "title": "Bodian Music에서 스캔",
+        "note": "Bodian Music 앱에서 이 QR 코드를 스캔한 후 로그인을 승인해 주세요."
+    }
+}

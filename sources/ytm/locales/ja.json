@@ -1,0 +1,16 @@
+{
+    "name": {
+        "short": "YT Music"
+    },
+    "login": {
+        "title": "YouTube Music にログイン",
+        "note": "別のブラウザーウィンドウが開きます。そのウィンドウで Google にログインし、YouTube Music にアカウントが表示されたら、ウィンドウを閉じてください。",
+        "noteMac": "別のブラウザーウィンドウが開きます。そのウィンドウで Google にログインし、YouTube Music にアカウントが表示されたら、⌘Q でブラウザーを終了してください。",
+        "noBrowser": "YouTube Music にログインするには、Chrome（Beta、Dev、Canary を含む）、Edge、Chromium、Brave、Helium のいずれかが必要です。Windows では、既定のブラウザーに設定したポータブル版の Chrome、Edge、Brave もご利用いただけます。ランチャーではなく、chrome.exe、msedge.exe、brave.exe 本体を設定してください。",
+        "unfinished": "ブラウザーを閉じる前にログインを完了してください。"
+    },
+    "exploreSimilar": "{{name}} に似た曲",
+    "accountMixLabel": "YouTube Music アカウントのミックス",
+    "uploadsTitle": "アップロードした曲",
+    "pageLanguage": "ja"
+}

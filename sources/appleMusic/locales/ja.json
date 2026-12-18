@@ -1,0 +1,11 @@
+{
+    "name": {
+        "short": "Apple Music"
+    },
+    "login": {
+        "title": "Apple Music にサインイン",
+        "note": "Apple のウィンドウでサインインしてください。パスワードは Apple にのみ送信されます。"
+    },
+    "linuxUnsupported": "現在、Linux ではご利用いただけません。",
+    "libraryPlaylistName": "すべての曲"
+}

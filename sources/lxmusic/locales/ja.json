@@ -1,0 +1,46 @@
+{
+    "name": {
+        "full": "LX Music 音源",
+        "short": "LX"
+    },
+    "availability": {
+        "noScript": "カスタム音源スクリプトはまだインポートされていません。コマンドパレットから「LX Music 音源：カスタム音源スクリプトをインポート…」を実行してください。"
+    },
+    "platform": {
+        "kw": "Kuwo",
+        "kg": "KuGou",
+        "tx": "QQ Music",
+        "wy": "NetEase",
+        "other": "現在のプラットフォーム"
+    },
+    "explore": {
+        "charts": {
+            "kw": "Kuwo のランキング",
+            "kg": "KuGou のランキング",
+            "tx": "QQ Music のランキング",
+            "wy": "NetEase のランキング",
+            "other": "ランキング"
+        }
+    },
+    "import": {
+        "cancelled": "ファイルが選択されていません。",
+        "done": "「{{name}}」をインポートし、使用するスクリプトに設定しました。",
+        "failed": {
+            "too-large": "ファイルのサイズが上限を超えています。スクリプトは最大 2 MB です。",
+            "not-a-script": "このファイルは LX Music のカスタム音源スクリプトではありません。",
+            "no-platform": "スクリプトに Kuwo、KuGou、QQ Music、NetEase のいずれも宣言されていません。",
+            "too-many": "スクリプト数が上限に達しました。追加する前に、既存のスクリプトを 1 つ削除してください。",
+            "load-failed": "スクリプトを起動できませんでした。対応するプラットフォームが報告されませんでした。",
+            "unreadable": "ファイルを読み込めませんでした。"
+        }
+    },
+    "select": {
+        "done": "「{{name}}」の使用に切り替えました。"
+    },
+    "remove": {
+        "done": "「{{name}}」を削除しました。"
+    },
+    "platformSwitch": {
+        "done": "検索対象を {{platform}} に切り替えました。"
+    }
+}

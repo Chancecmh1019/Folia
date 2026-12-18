@@ -1,0 +1,18 @@
+{
+    "name": {
+        "short": "KuGou",
+        "lyrics": "KuGou Music"
+    },
+    "login": {
+        "title": "KuGou Music で読み取る",
+        "note": "KuGou Music を開き、この QR コードを読み取ってください。"
+    },
+    "cloud": {
+        "name": "クラウドドライブ"
+    },
+    "listeningRank": {
+        "week": "再生ランキング・先週",
+        "all": "再生ランキング・全期間",
+        "description": "このアカウントの再生履歴に基づく楽曲ランキングです。"
+    }
+}
