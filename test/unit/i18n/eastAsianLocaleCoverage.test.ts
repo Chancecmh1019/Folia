@@ -238,7 +238,7 @@ describe.each([["ja", ja], ["ko", ko]] as const)("%s module market localization"
 });
 
 describe.each([["ja", ja], ["ko", ko]] as const)("%s Ponder interface", (_language, bundle) => {
-    it.each(["navigation", "categories", "legend", "actions"] as const)("covers all %s strings", section => {
+    it.each(["navigation", "categories", "legend", "actions", "targets", "summaries"] as const)("covers all %s strings", section => {
         const original = flattenLocale(en.ponder[section]);
         const localized = flattenLocale(bundle.ponder[section]);
         expect(Object.keys(localized).sort()).toEqual(Object.keys(original).sort());

@@ -94,16 +94,21 @@ provider. Audius was subsequently removed from the source and future builds at t
 
 ## Validate the dev.2 branch without replacing production
 
-A production build pinned to an approved SHA will reject any other commit
-before running Vite. This happened to the Pages build for `784deba`; adding
-npm lifecycle permissions or retrying the same deployment does not resolve
-the mismatch. Keep the current production pin in place while changes are
-still being reviewed.
+A previously pinned Production SHA rejected a newer candidate before Vite,
+starting with `784deba`. On 2026-12-18, the maintainer authorized automatic
+Folia Pages production deployments from `main` only. The dashboard now targets
+`main` and has automatic Production deployments enabled. A PR push cannot
+replace Production. The build requires the Pages middleware and Cloudflare
+commit SHA, builds the app, then requires the generated `_routes.json` and
+checks that `build-info.json` matches Cloudflare’s commit SHA. Old `main`
+without the middleware is deliberately rejected. The already deployed public
+site was not replaced by this configuration change.
 
 Use the read-only Folia Integration Build check on the same-repository
 `engineering/dev2-parity-validation` PR to test the exact candidate and
-produce a Web artifact. It does not include native installer validation
-or publish to Cloudflare. If a hosted preview is needed, use a separate
-non-production Pages project or preview branch and configure the preview
-Worker binding there. Advance the Production SHA pin only after candidate
-review and release approval, then verify the Pages and Worker receipts.
+produce a Web artifact; it does not provide native installer validation.
+Do not merge until the coordinated release gates are met, because merging
+to `main` automatically starts the Production deployment. After merge,
+verify the Pages and Worker receipts and required live behavior separately.
+Do not manually publish the branch or change the preview settings merely
+to validate a candidate.
