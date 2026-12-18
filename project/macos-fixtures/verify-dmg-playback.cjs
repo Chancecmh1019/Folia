@@ -46,8 +46,11 @@ async function main() {
   const sources = verifyInstalledSourceInventory(path.dirname(archive),
     (process.env.FOLIA_BUNDLED_SOURCES ?? '').split(',').filter(Boolean));
   console.log('macOS installed source inventory:', JSON.stringify(sources));
-  const profile = path.join(fs.realpathSync(process.env.HOME), 'Library', 'Application Support', 'folia-player');
+  const profile = path.join(fs.realpathSync(process.env.HOME), 'Library', 'Application Support', 'Folia');
   assert(!fs.existsSync(profile), 'Refusing to use an existing Folia profile');
+  const priorProfile = path.join(path.dirname(profile), 'folia-player');
+  fs.mkdirSync(priorProfile);
+  fs.writeFileSync(path.join(priorProfile, 'dev-one-sentinel.txt'), 'dev.1 data');
   const instance = await _electron.launch({
     cwd: temp,
     executablePath: executable,
@@ -98,6 +101,8 @@ async function main() {
       packaged: true, arch: 'arm64', sandboxDisabled: false,
       userData: profile, sessionData: path.join(profile, 'chromium-session'),
     });
+    assert.equal(fs.existsSync(priorProfile), false);
+    assert.equal(fs.readFileSync(path.join(profile, 'dev-one-sentinel.txt'), 'utf8'), 'dev.1 data');
     await exerciseOfflinePlayback(page, version, {
       waitForMedia: (predicate, timeout) => pollRenderer(page, predicate, value => value === true, timeout, 'the expected audio state'),
     });

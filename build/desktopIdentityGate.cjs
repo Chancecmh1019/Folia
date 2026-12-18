@@ -1,6 +1,7 @@
 "use strict";
 
-// The UI name can match upstream; installer IDs and on-disk destinations cannot.
+// Keep installer and update identifiers independent. A same-name upstream
+// profile in the same OS account is outside this distribution's supported scope.
 function assertIndependentDesktopIdentity(manifest) {
   const build = manifest?.build;
   const normalize = (value) => typeof value === "string" ? value.trim().toLowerCase() : "";
@@ -48,7 +49,9 @@ function assertIndependentDesktopIdentity(manifest) {
 // Public/native release packaging remains closed. This narrowly scoped qualification
 // builds the actual x64 app only as a disposable CI input and only with publishing disabled.
 const { posix, win32 } = require('node:path');
+const dev2QualificationRef = 'refs/heads/engineering/dev2-parity-validation';
 const qualificationRefs = new Set([
+  dev2QualificationRef,
   'refs/heads/engineering/windows-coexistence',
   'refs/heads/engineering/integration-playback',
   'refs/heads/engineering/windows-upstream-parity',
@@ -77,13 +80,13 @@ function isIsolatedWindowsQualification(context, env, platform = process.platfor
 
 const linuxQualificationRef = 'refs/heads/engineering/linux-deb-qualification';
 const linuxQualificationDirectoryName = 'folia-deb-qualification';
-const linuxQualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/linux-deb-qualification.yml@' + linuxQualificationRef;
+const linuxQualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/linux-deb-qualification.yml@';
 
 function isIsolatedLinuxQualification(context, env, platform = process.platform, arch = process.arch) {
   if (platform !== 'linux' || arch !== 'x64'
     || env.GITHUB_ACTIONS !== 'true' || env.RUNNER_ENVIRONMENT !== 'github-hosted'
-    || env.GITHUB_REPOSITORY !== 'Chancecmh1019/Folia' || env.GITHUB_REF !== linuxQualificationRef
-    || env.GITHUB_WORKFLOW_REF !== linuxQualificationWorkflow || env.GITHUB_EVENT_NAME !== 'push'
+    || env.GITHUB_REPOSITORY !== 'Chancecmh1019/Folia' || ![linuxQualificationRef, dev2QualificationRef].includes(env.GITHUB_REF)
+    || env.GITHUB_WORKFLOW_REF !== linuxQualificationWorkflow + env.GITHUB_REF || env.GITHUB_EVENT_NAME !== 'push'
     || env.FOLIA_LINUX_QUALIFICATION !== '1' || !env.RUNNER_TEMP || !posix.isAbsolute(env.RUNNER_TEMP)) {
     return false;
   }
@@ -102,7 +105,7 @@ function isIsolatedMacQualification(context, env, platform = process.platform, a
   const config = context?.packager?.config;
   return platform === 'darwin' && arch === 'arm64'
     && env.GITHUB_ACTIONS === 'true' && env.RUNNER_ENVIRONMENT === 'github-hosted'
-    && env.GITHUB_REPOSITORY === 'Chancecmh1019/Folia' && [macQualificationRef, macFeedbackQualificationRef].includes(env.GITHUB_REF)
+    && env.GITHUB_REPOSITORY === 'Chancecmh1019/Folia' && [macQualificationRef, macFeedbackQualificationRef, dev2QualificationRef].includes(env.GITHUB_REF)
     && env.GITHUB_WORKFLOW_REF === macQualificationWorkflow + env.GITHUB_REF && env.GITHUB_EVENT_NAME === 'push'
     && env.FOLIA_MACOS_QUALIFICATION === '1' && env.CSC_IDENTITY_AUTO_DISCOVERY === 'false'
     && typeof env.RUNNER_TEMP === 'string' && posix.isAbsolute(env.RUNNER_TEMP)

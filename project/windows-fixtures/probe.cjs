@@ -10,7 +10,16 @@ async function main() {
   if (!arg) return app.exit(64);
   const result = arg.slice('--fixture-result='.length);
   if (!path.isAbsolute(result)) return app.exit(64);
-  if (manifest.fixtureIndependent) require('./desktopProfile.cjs').configureDesktopProfile(app);
+  if (manifest.fixtureIndependent) {
+    require('./desktopProfile.cjs').configureDesktopProfile(app);
+  } else {
+    // Fixture only: upstream using the same Folia profile is out of scope.
+    // This separate synthetic profile still detects cross-installer data loss.
+    const baseline = path.join(app.getPath('appData'), 'folia-major-fixture');
+    fs.mkdirSync(baseline, { recursive: true });
+    app.setPath('userData', baseline);
+    app.setPath('sessionData', baseline);
+  }
   app.setAppUserModelId(manifest.fixtureAppId);
   if (!app.requestSingleInstanceLock()) return app.exit(73);
   await app.whenReady();

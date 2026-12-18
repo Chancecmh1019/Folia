@@ -34,10 +34,23 @@ test('download artifacts have consistent public naming, without changing isolate
   assert.equal(build.nsis.deleteAppDataOnUninstall, false);
 });
 
+test('NSIS ships the intended four languages and a localized safety prompt in each', () => {
+  assert.deepEqual(manifest.build.nsis.installerLanguages, ['en_US', 'zh_TW', 'ja_JP', 'ko_KR']);
+  const installer = load('build/installer.nsh');
+  const lines = [...installer.matchAll(/^LangString foliaInstallerInsideInstDir (\d+) "([^"]+)"$/gm)];
+  assert.deepEqual(lines.map(line => Number(line[1])).sort((a, b) => a - b), [1028, 1033, 1041, 1042]);
+  for (const [, , copy] of lines) assert.ok(copy.includes('$INSTDIR'));
+});
+
 test('the exact application version has complete localized release notes', () => {
   const entries = JSON.parse(load('src/components/modal/distributionReleaseNotes.json'));
   const release = entries.byVersion[manifest.version];
   assert.ok(release, 'Write notes for the exact package.json version, including any prerelease suffix');
+  if (manifest.version === '0.0.1-dev.2') {
+    for (const id of ['four-renderer-languages', 'profile-path', 'settings-and-rendering', 'release-channel', 'web-source-limits']) {
+      assert.ok(release.changes.some(item => item.id === id), 'Missing dev.2 change: ' + id);
+    }
+  }
   const expectedLanguages = ['en', 'zh-TW', 'ja', 'ko'];
   assert.equal(new Set(release.changes.map(item => item.id)).size, release.changes.length,
     'Release note item IDs must be unique');

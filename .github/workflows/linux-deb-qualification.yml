@@ -1,7 +1,7 @@
 name: Linux Debian installer qualification
 on:
   push:
-    branches: [engineering/linux-deb-qualification]
+    branches: [engineering/linux-deb-qualification, engineering/dev2-parity-validation]
 permissions:
   contents: read
 concurrency:
@@ -15,8 +15,8 @@ jobs:
     timeout-minutes: 40
     env:
       FOLIA_LINUX_QUALIFICATION: '1'
-      FOLIA_BUNDLED_SOURCES: ''
-      FOLIA_LYRIC_FALLBACK_PLATFORMS: ''
+      FOLIA_BUNDLED_SOURCES: ${{ github.ref_name == 'engineering/dev2-parity-validation' && 'qq,kugou,ytm,bodian,fnmusic,lxmusic' || '' }}
+      FOLIA_LYRIC_FALLBACK_PLATFORMS: ${{ github.ref_name == 'engineering/dev2-parity-validation' && 'qq,kugou,netease' || '' }}
       FOLIA_COMMIT_NAME_LOOKUP: 'off'
       ELECTRON: 'true'
       ELECTRON_DEV: 'false'
@@ -67,7 +67,7 @@ jobs:
           printf 'upstream fixture\n' > "$marker"
           baseline="$(sha256sum "$marker")"
           xvfb-run -a node project/linux-fixtures/verify-deb-playback.cjs "$executable"
-          profile="$XDG_CONFIG_HOME/folia-player"
+          profile="$XDG_CONFIG_HOME/Folia"
           test -d "$profile/chromium-session"
           printf 'independent fixture\n' > "$profile/preserve.txt"
           sudo dpkg --remove "$pkg"

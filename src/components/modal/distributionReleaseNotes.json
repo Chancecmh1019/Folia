@@ -617,22 +617,166 @@
     },
     "0.0.1-dev.2": {
       "intro": {
-        "en": "Folia v0.0.1-dev.2 validation candidate for Windows, macOS, Linux, and Web.",
-        "zh-TW": "Folia v0.0.1-dev.2 驗證候選版，適用於 Windows、macOS、Linux 與 Web。",
-        "ja": "Windows、macOS、Linux、ウェブ向けの Folia v0.0.1-dev.2 検証候補版です。",
-        "ko": "Windows, macOS, Linux 및 웹용 Folia v0.0.1-dev.2 검증 후보 버전입니다."
+        "en": "Changes in Folia v0.0.1-dev.2 since v0.0.1-dev.1.",
+        "zh-TW": "以下是 Folia v0.0.1-dev.2 自 v0.0.1-dev.1 以來的變更。",
+        "ja": "Folia v0.0.1-dev.1以降、v0.0.1-dev.2までの変更点です。",
+        "ko": "Folia v0.0.1-dev.1 이후 v0.0.1-dev.2의 변경 사항입니다."
       },
       "changes": [
         {
           "id": "four-renderer-languages",
           "kind": "feat",
           "scope": "i18n",
-          "summary": "Enable four interface languages",
+          "summary": "Complete four interface languages",
           "detail": {
-            "en": "Select Traditional Chinese, English, Japanese, or Korean in Settings. A manual selection is remembered when Folia reopens.",
-            "zh-TW": "您可在設定中選擇繁體中文、英文、日文或韓文。手動選擇的語言會在重新開啟 Folia 時保留。",
-            "ja": "設定では繁体字中国語、英語、日本語、韓国語を選べます。手動で選んだ言語はFoliaを再起動しても保持されます。",
-            "ko": "설정에서 번체 중국어, 영어, 일본어 또는 한국어를 선택할 수 있습니다. 직접 선택한 언어는 Folia를 다시 열어도 유지됩니다."
+            "en": "Select Traditional Chinese, English, Japanese, or Korean. Folia remembers the selection and uses the same four language names in every locale.",
+            "zh-TW": "您可在設定中選擇繁體中文、英文、日文或韓文。Folia 會保留您的選擇，語言選項在任何語言下都以原名顯示。",
+            "ja": "設定では繁体字中国語、英語、日本語、韓国語を選べます。選択は保存され、言語名はどの表示言語でも固有の表記で示されます。",
+            "ko": "설정에서 번체 중국어, 영어, 일본어 또는 한국어를 선택하실 수 있습니다. 선택한 언어는 저장되며 각 언어 이름은 원래 표기를 유지합니다."
+          }
+        },
+        {
+          "id": "provider-and-native-locales",
+          "kind": "feat",
+          "scope": "i18n",
+          "summary": "Localize bundled sources and native dialogs",
+          "detail": {
+            "en": "Align all eight bundled source catalogs, built-in module warnings, and supported desktop recovery dialogs across the four languages.",
+            "zh-TW": "八個內建音源模組、桌面模組權限警告及支援的復原視窗均已對齊四語；權限警告完整保留，仍預設取消。",
+            "ja": "組み込み音源8つの文言、デスクトップのモジュール権限警告、対応する復旧ダイアログを4言語で揃えました。警告内容とキャンセルの既定動作はそのままです。",
+            "ko": "내장 음악 서비스 모듈 8개의 문구, 데스크톱 모듈 권한 경고 및 지원되는 복구 대화 상자를 네 언어로 맞췄습니다. 경고 내용과 기본 취소 동작은 그대로 유지됩니다."
+          }
+        },
+        {
+          "id": "skip-and-benchmark",
+          "kind": "feat",
+          "scope": "onboarding",
+          "summary": "Offer Skip and the desktop performance test at first launch",
+          "detail": {
+            "en": "Skip the introductory walkthrough or run the same desktop performance test available in Settings. The test does not silently change visual quality.",
+            "zh-TW": "首次啟動時，您可以跳過操作引導，或直接執行與設定頁相同的桌面效能測試。測試不會擅自變更畫質。",
+            "ja": "初回起動時に操作ガイドをスキップするか、設定と同じデスクトップ向け性能テストを実行できます。テストが画質を自動で変えることはありません。",
+            "ko": "처음 시작할 때 안내를 건너뛰거나 설정과 동일한 데스크톱 성능 테스트를 실행하실 수 있습니다. 테스트가 화질을 자동으로 변경하지는 않습니다."
+          }
+        },
+        {
+          "id": "release-channel",
+          "kind": "feat",
+          "scope": "updates",
+          "summary": "Add independent Release and Dev discovery",
+          "detail": {
+            "en": "Folia checks its own GitHub releases and defaults to Release. Dev builds are opt-in. This does not enable unattended installation.",
+            "zh-TW": "Folia 只查詢本專案的 GitHub 版本，預設追蹤正式版；您可選擇納入 Dev 測試版。不會因此在背景自動安裝。",
+            "ja": "Folia自身のGitHubリリースを確認します。既定は正式版で、Dev版は選択した場合のみ対象になります。無人でのインストールは有効になりません。",
+            "ko": "Folia 자체 GitHub 릴리스를 확인합니다. 기본값은 정식 버전이며, 원하시는 경우에만 Dev 빌드를 포함하실 수 있습니다. 자동으로 설치되지는 않습니다."
+          }
+        },
+        {
+          "id": "profile-path",
+          "kind": "fix",
+          "scope": "desktop",
+          "summary": "Use Folia for desktop user data",
+          "detail": {
+            "en": "Windows, macOS, and Linux now use a single Folia data directory. If it does not already exist, the known dev.1 profile is moved together with its settings, cache and Chromium session. Existing directories are not merged.",
+            "zh-TW": "Windows、macOS 與 Linux 的資料目錄統一使用 Folia。如果該目錄尚未存在，dev.1 的設定、快取及 Chromium 工作階段會一併移轉；兩個目錄都存在時不會合併或覆寫。",
+            "ja": "Windows、macOS、Linuxのデータフォルダー名をFoliaに統一しました。まだ存在しない場合は、dev.1の設定、キャッシュ、Chromiumのセッションをまとめて移動します。既存フォルダー同士は統合しません。",
+            "ko": "Windows, macOS, Linux의 데이터 폴더 이름을 Folia로 통일했습니다. 폴더가 아직 없으면 dev.1의 설정, 캐시 및 Chromium 세션을 함께 이동합니다. 기존 폴더끼리는 병합하거나 덮어쓰지 않습니다."
+          }
+        },
+        {
+          "id": "settings-and-rendering",
+          "kind": "fix",
+          "scope": "web",
+          "summary": "Stabilize Web settings and graphics fallback",
+          "detail": {
+            "en": "Keep Web settings visible during opening and navigation. Use a compatible backdrop when WebGL is unavailable.",
+            "zh-TW": "網站設定頁在開啟及切換時維持可見；WebGL 不可用時會改用相容的背景。",
+            "ja": "ウェブ版の設定を開くときや切り替えるときの表示を安定させました。WebGLを利用できない場合は互換性のある背景を表示します。",
+            "ko": "웹 설정을 열거나 이동하는 동안 화면을 안정적으로 표시합니다. WebGL을 사용할 수 없으면 호환되는 배경을 표시합니다."
+          }
+        },
+        {
+          "id": "qq-default-and-errors",
+          "kind": "fix",
+          "scope": "search",
+          "summary": "Keep the user's source choice and clarify sign-in",
+          "detail": {
+            "en": "QQ Music is first and is used by default for fresh settings, without overwriting a saved choice. QQ, QQ Music and WeChat QR options are distinguished. Web errors distinguish catalog access from playback or sign-in availability.",
+            "zh-TW": "新設定將 QQ 音樂排在第一位並預設選用，不覆寫您已儲存的選擇。QQ、QQ 音樂與微信掃碼入口分開標示；網站也會分別提示目錄、播放與登入的可用狀態。",
+            "ja": "新規設定ではQQミュージックが先頭かつ既定です。保存済みの選択は変更しません。QQ、QQミュージック、WeChatのQR操作を区別し、ウェブ版ではカタログ・再生・ログインの状態を個別に表示します。",
+            "ko": "새 설정에서는 QQ 뮤직을 첫 번째 및 기본 서비스로 표시하되 기존 선택을 덮어쓰지 않습니다. QQ, QQ 뮤직, WeChat의 QR 로그인 옵션을 구분하고 웹에서는 카탈로그, 재생 및 로그인 가능 여부를 따로 안내합니다."
+          }
+        },
+        {
+          "id": "ytm-library-permission",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Restore the YouTube Music catalog preference grant",
+          "detail": {
+            "en": "The built-in desktop module can access its catalog-language preference when loading signed-in discovery and library content.",
+            "zh-TW": "桌面內建的 YouTube Music 模組可讀取自己的目錄語言偏好，修正部分已登入帳號載入探索與曲庫資料失敗的原因。",
+            "ja": "デスクトップの組み込みYouTube Musicモジュールがカタログ言語の設定を読み取れるようになり、ログイン時の探索とライブラリの読み込み失敗の一因を解消しました。",
+            "ko": "데스크톱 내장 YouTube Music 모듈에서 카탈로그 언어 설정을 읽을 수 있게 하여 로그인 후 탐색 및 라이브러리 로딩이 실패하는 원인 하나를 해결했습니다."
+          }
+        },
+        {
+          "id": "lyrics-and-matching",
+          "kind": "fix",
+          "scope": "lyrics",
+          "summary": "Separate lyric notices from synchronized lyrics",
+          "detail": {
+            "en": "Treat QQ Music instrumental notices as notices, not timed lyrics. Preserve the distinction between an interrupted metadata request and a genuine no-match result.",
+            "zh-TW": "QQ 音樂的純音樂提示不再被誤當成同步歌詞。歌曲資訊查詢若暫時中斷，也不會誤標為沒有符合結果。",
+            "ja": "QQミュージックのインストゥルメンタルの案内を同期歌詞と区別します。楽曲情報の検索が中断された場合も、該当なしとは扱いません。",
+            "ko": "QQ 뮤직의 연주곡 안내를 동기화 가사와 구분합니다. 곡 정보 조회가 중단된 경우에도 일치 결과 없음으로 처리하지 않습니다."
+          }
+        },
+        {
+          "id": "metadata-locale-and-writeback",
+          "kind": "fix",
+          "scope": "metadata",
+          "summary": "Clarify music metadata editing and MP3 writeback",
+          "detail": {
+            "en": "Metadata match and edit dialogs are localized. Desktop MP3 tag changes retain a preview and confirmation; Web does not claim it can write to the original file.",
+            "zh-TW": "歌曲資訊比對與編輯視窗已在地化。桌面版仍須預覽並確認後才寫入 MP3 標籤；網站不會把編輯資料庫資訊說成已寫回原檔。",
+            "ja": "楽曲情報の照合と編集ダイアログを翻訳しました。デスクトップのMP3タグ書き込みにはプレビューと確認が必要です。ウェブ版は元ファイルに書き戻せるとは表示しません。",
+            "ko": "곡 정보 검색 및 편집 대화 상자를 번역했습니다. 데스크톱에서 MP3 태그를 쓰려면 미리 보기와 확인이 필요하며, 웹에서는 원본 파일에 쓰는 기능으로 표시하지 않습니다."
+          }
+        },
+        {
+          "id": "web-position-reporting",
+          "kind": "fix",
+          "scope": "playback",
+          "summary": "Synchronize Web media controls with playback",
+          "detail": {
+            "en": "Web media-session controls use the actual playback position and account for playback-rate changes.",
+            "zh-TW": "網站會以實際播放位置更新系統媒體控制，播放速率變更時也會同步。",
+            "ja": "ウェブ版では実際の再生位置をシステムのメディア操作に反映し、再生速度の変化にも対応します。",
+            "ko": "웹에서는 실제 재생 위치를 시스템 미디어 컨트롤에 반영하며 재생 속도 변경도 함께 적용합니다."
+          }
+        },
+        {
+          "id": "web-source-limits",
+          "kind": "scope",
+          "scope": "web",
+          "summary": "Keep Web playback limits explicit",
+          "detail": {
+            "en": "SoundCloud plays eligible user-pasted public tracks through its official player, not a Folia catalog. Web guest full playback for QQ Music and KuGou is not guaranteed. Unusable or paid experimental Web integrations are not included as working sources.",
+            "zh-TW": "SoundCloud 只透過官方播放器播放您貼上的合格公開曲目，不是 Folia 曲庫搜尋。QQ 音樂與酷狗的網站訪客全曲播放未獲保證。無法使用或需額外付費的網站實驗功能不列為可用音源。",
+            "ja": "SoundCloudは貼り付けた対象の公開曲を公式プレーヤーで再生する方式で、Foliaのカタログ検索ではありません。QQミュージックとKuGouのウェブ版ゲストによる全曲再生は保証されません。利用不可または有料の実験機能は対応音源として含めません。",
+            "ko": "SoundCloud는 붙여 넣으신 재생 가능한 공개 곡을 공식 플레이어로 재생하며 Folia 카탈로그 검색은 제공하지 않습니다. 웹에서 QQ 뮤직과 쿠거우의 비로그인 전체 재생은 보장되지 않습니다. 사용 불가 또는 추가 결제가 필요한 실험 기능을 사용 가능한 서비스로 표시하지 않습니다."
+          }
+        },
+        {
+          "id": "deployment-receipt",
+          "kind": "fix",
+          "scope": "web",
+          "summary": "Identify the exact Cloudflare Web build",
+          "detail": {
+            "en": "The Web build publishes its immutable source revision. Folia's retired Vercel deployment configuration was removed.",
+            "zh-TW": "網站提供對應程式碼的完整提交 SHA，可用來核對上線的是哪一版。已停用的 Folia Vercel 部署設定已移除。",
+            "ja": "ウェブ版に変更不可能なソースコミットSHAを表示し、配信中のビルドを確認できるようにしました。廃止したFoliaのVercel設定は削除しました。",
+            "ko": "웹 빌드는 배포된 버전을 확인할 수 있도록 변경 불가능한 소스 커밋 SHA를 제공합니다. 폐기된 Folia Vercel 배포 설정은 제거했습니다."
           }
         }
       ]

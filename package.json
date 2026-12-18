@@ -248,7 +248,10 @@
       "deleteAppDataOnUninstall": false,
       "allowToChangeInstallationDirectory": false,
       "installerLanguages": [
-        "zh_TW"
+        "en_US",
+        "zh_TW",
+        "ja_JP",
+        "ko_KR"
       ],
       "include": "build/installer.nsh"
     },

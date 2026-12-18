@@ -9,7 +9,7 @@ const manifest = require('../package.json');
 function fixture(t, ready = false) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'folia-profile-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const upstream = path.join(root, 'Folia');
+  const upstream = path.join(root, 'folia-major');
   fs.mkdirSync(upstream);
   const preserved = path.join(upstream, 'config.json');
   fs.writeFileSync(preserved, '{"upstream":true}');
@@ -32,7 +32,7 @@ test('sets separate settings and Chromium directories without reading or replaci
   const oldSettings = path.join(oldProfile, 'config.json');
   fs.writeFileSync(oldSettings, '{"oldTestBuild":true}');
   const result = configureDesktopProfile(app);
-  const userData = path.join(root, 'folia-player');
+  const userData = path.join(root, 'Folia');
   const sessionData = path.join(userData, 'chromium-session');
   assert.deepEqual(result, { userData, sessionData });
   assert.deepEqual(calls, [['userData', userData], ['sessionData', sessionData]]);
@@ -46,7 +46,7 @@ test('sets separate settings and Chromium directories without reading or replaci
 
 test('rejects a linked profile or linked session directory before accepting either path', (t) => {
   const { root, upstream, preserved, calls, app } = fixture(t);
-  const userData = path.join(root, 'folia-player');
+  const userData = path.join(root, 'Folia');
   fs.symlinkSync(upstream, userData, 'junction');
   assert.throws(() => configureDesktopProfile(app), /not a regular directory/);
   fs.unlinkSync(userData);
@@ -55,6 +55,44 @@ test('rejects a linked profile or linked session directory before accepting eith
   assert.throws(() => configureDesktopProfile(app), /not a regular directory/);
   assert.deepEqual(calls, []);
   assert.equal(fs.readFileSync(preserved, 'utf8'), '{"upstream":true}');
+});
+
+test('moves dev.1 settings, cache and the Chromium session together exactly once', (t) => {
+  const { root, app } = fixture(t);
+  const legacy = path.join(root, 'folia-player');
+  for (const folder of ['media-cache', 'chromium-session']) fs.mkdirSync(path.join(legacy, folder), { recursive: true });
+  for (const file of ['config.json', 'media-cache/fixture', 'chromium-session/fixture']) fs.writeFileSync(path.join(legacy, file), file);
+  const migrated = configureDesktopProfile(app);
+  assert.equal(migrated.userData, path.join(root, 'Folia'));
+  assert.equal(fs.existsSync(legacy), false);
+  for (const file of ['config.json', 'media-cache/fixture', 'chromium-session/fixture']) {
+    assert.equal(fs.readFileSync(path.join(migrated.userData, file), 'utf8'), file);
+  }
+  assert.deepEqual(configureDesktopProfile(app), migrated);
+});
+
+test('keeps distinct profiles intact when both directory names already exist', (t) => {
+  const { root, app } = fixture(t);
+  const profiles = ['Folia', 'folia-player'];
+  for (const name of profiles) {
+    fs.mkdirSync(path.join(root, name));
+    fs.writeFileSync(path.join(root, name, 'config.json'), name);
+  }
+  assert.equal(configureDesktopProfile(app).userData, path.join(root, 'Folia'));
+  for (const name of profiles) assert.equal(fs.readFileSync(path.join(root, name, 'config.json'), 'utf8'), name);
+});
+
+test('does not adopt a linked legacy profile or move a linked legacy session', (t) => {
+  const { root, app, upstream, calls } = fixture(t);
+  const legacy = path.join(root, 'folia-player');
+  fs.symlinkSync(upstream, legacy, 'junction');
+  assert.throws(() => configureDesktopProfile(app), /not a regular directory/);
+  fs.unlinkSync(legacy);
+  fs.mkdirSync(legacy);
+  fs.symlinkSync(upstream, path.join(legacy, 'chromium-session'), 'junction');
+  assert.throws(() => configureDesktopProfile(app), /not a regular directory/);
+  assert.equal(fs.existsSync(path.join(root, 'Folia')), false);
+  assert.deepEqual(calls, []);
 });
 
 test('rejects profile changes after Electron ready', (t) => {

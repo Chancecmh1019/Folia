@@ -1,3 +1,6 @@
+LangString foliaInstallerInsideInstDir 1033 "The installer is inside the installation folder:$\r$\n$INSTDIR$\r$\n$\r$\nMove the installer to another location, such as Desktop or Downloads, then run it again."
+LangString foliaInstallerInsideInstDir 1041 "インストーラーがインストール先フォルダー内にあります：$\r$\n$INSTDIR$\r$\n$\r$\nデスクトップやダウンロードフォルダーなど、別の場所に移動してから、もう一度実行してください。"
+LangString foliaInstallerInsideInstDir 1042 "설치 프로그램이 설치 폴더 안에 있습니다:$\r$\n$INSTDIR$\r$\n$\r$\n설치 프로그램을 바탕 화면이나 다운로드 폴더 등 다른 위치로 옮긴 후 다시 실행해 주세요."
 LangString foliaInstallerInsideInstDir 1028 "安裝程式位於安裝資料夾內：$\r$\n$INSTDIR$\r$\n$\r$\n請先將安裝程式移到其他位置（例如桌面或下載資料夾），再重新執行。"
 
 !ifndef BUILD_UNINSTALLER

@@ -64,7 +64,7 @@ function printStartupErrorSummary(program, profile) {
 async function qualifyPlayer() {
   guardHostedWindows();
   assert.equal(process.env.FOLIA_WINDOWS_QUALIFICATION, '1');
-  const expandedSmoke = process.env.GITHUB_REF === 'refs/heads/engineering/windows-folia-branding';
+  const expandedSmoke = ['refs/heads/engineering/windows-folia-branding', 'refs/heads/engineering/dev2-parity-validation'].includes(process.env.GITHUB_REF);
   const onlineSmoke = expandedSmoke || ['refs/heads/engineering/windows-upstream-parity',
     'refs/heads/engineering/store-traditional-and-identity'].includes(process.env.GITHUB_REF);
   const sources = expandedSmoke ? 'qq,kugou,ytm,bodian,fnmusic,lxmusic' : onlineSmoke ? 'qq,kugou,ytm' : '';
@@ -81,6 +81,8 @@ async function qualifyPlayer() {
   }
   const runnerTemp = process.env.RUNNER_TEMP;
   const root = fs.mkdtempSync(path.join(runnerTemp, 'folia-player-baseline-'));
+  const legacy = path.join(path.dirname(expectedProfile(independent)), 'folia-player');
+  assert(!fs.existsSync(legacy), 'Existing legacy profile; refusing qualification');
   const output = path.join(runnerTemp, qualificationDirectoryName);
   assert(!fs.existsSync(output), 'Expected clean player build output directory');
 
@@ -133,6 +135,8 @@ async function qualifyPlayer() {
     assert.equal(runtime.releaseChannel('limo'), 'internal');
     console.log('PASS installed archive contains valid runtime metadata, updater disabled');
 
+    fs.mkdirSync(legacy);
+    fs.writeFileSync(path.join(legacy, 'dev-one-sentinel.txt'), 'dev.1 data');
     const { _electron } = require('@playwright/test');
     let app;
     try {
@@ -163,6 +167,8 @@ async function qualifyPlayer() {
       assert(real.packaged, 'Not the packaged application');
       assert.equal(path.normalize(real.userData).toLowerCase(), path.normalize(profile).toLowerCase());
       assert.equal(path.normalize(real.sessionData).toLowerCase(), path.join(profile, 'chromium-session').toLowerCase());
+      assert.equal(fs.existsSync(legacy), false);
+      assert.equal(fs.readFileSync(path.join(profile, 'dev-one-sentinel.txt'), 'utf8'), 'dev.1 data');
       fs.writeFileSync(path.join(profile, sentry), 'actual packaged-player data');
       assert.equal(older.child.exitCode, null, 'The baseline fixture stopped during the real launch');
       console.log('PASS installed real Folia rendered offline browser shell and used isolated app/session profiles');
