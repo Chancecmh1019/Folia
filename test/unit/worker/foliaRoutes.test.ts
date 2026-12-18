@@ -56,6 +56,23 @@ describe('Cloudflare Folia migration boundary', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('keeps QQ audio account-scoped after provisioning the playback backend', async () => {
+    const fetch = asset();
+    const env = { ASSETS: { fetch }, QQ_SESSION_SECRET: 'fixture-session-key' };
+    const capabilities = await worker.fetch(request('/api/qq/login/channels'), env);
+    expect(await capabilities.json()).toMatchObject({ code: 200, data: {
+      configured: true, sessionMode: 'sealed',
+    } });
+
+    const trackPath = '/api/qq/getMusicPlay/fixtureTrack?quality=128';
+    const unconfigured = await worker.fetch(request(trackPath), { ASSETS: { fetch } });
+    expect(unconfigured.status).toBe(501);
+    const signedOut = await worker.fetch(request(trackPath), env);
+    expect(signedOut.status).toBe(401);
+    expect(await signedOut.json()).toMatchObject({ code: 401, message: 'Login required' });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('does not serve a cached receipt or mistake a SPA fallback for a deployed SHA', async () => {
     const receipt = { version: '0.0.1-dev.2', sourceCommit: 'a1'.repeat(20), platform: 'web' };
     const fetch = vi.fn(async () => Response.json(receipt, { headers: { 'Cache-Control': 'max-age=3600' } }));
