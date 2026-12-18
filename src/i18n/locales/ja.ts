@@ -8026,6 +8026,474 @@ export default {
       "scene-exit": {
         "title": "シーンを終了",
         "description": "プレーヤー画面で元の歌詞スタイルと背景に戻ります。"
+      },
+      "scene-room-sound": {
+        "title": "ルーム音響を切り替え",
+        "description": "シーンの部屋で聴くような音と、通常のプレーヤーの音を切り替えます。"
+      },
+      "scene-room-headphones": {
+        "title": "ヘッドホン向けルーム音響",
+        "description": "シーンの音響をヘッドホンでの視聴に合わせます。"
+      },
+      "scene-room-speakers": {
+        "title": "スピーカー向けルーム音響",
+        "description": "シーンの音響をスピーカーでの視聴に合わせます。"
+      },
+      "scene-reload": {
+        "title": "シーンを再読み込み",
+        "description": "シーンのファイルを変更した後、プレーヤーでシーンを読み込み直します。"
+      },
+      "visualizer-classic": {
+        "title": "ビジュアライザー：Luminous",
+        "description": "従来のビジュアライザーであるLuminousに切り替えます。"
+      },
+      "visualizer-cadenza": {
+        "title": "ビジュアライザー：Mindscape",
+        "description": "Mindscapeのビジュアライザーに切り替えます。"
+      },
+      "visualizer-partita": {
+        "title": "ビジュアライザー：Partita",
+        "description": "Partitaのビジュアライザーに切り替えます。"
+      },
+      "visualizer-fume": {
+        "title": "ビジュアライザー：Fume",
+        "description": "Fumeのビジュアライザーに切り替えます。"
+      },
+      "visualizer-cappella": {
+        "title": "ビジュアライザー：Cappella",
+        "description": "Cappellaのビジュアライザーに切り替えます。"
+      },
+      "visualizer-tilt": {
+        "title": "ビジュアライザー：Tilt",
+        "description": "Tiltのビジュアライザーに切り替えます。"
+      },
+      "visualizer-claddagh": {
+        "title": "ビジュアライザー：Claddagh",
+        "description": "Claddaghのビジュアライザーに切り替えます。"
+      },
+      "visualizer-monet": {
+        "title": "ビジュアライザー：Monet",
+        "description": "Monetのビジュアライザーに切り替えます。"
+      },
+      "visualizer-diorama": {
+        "title": "ビジュアライザー：Diorama",
+        "description": "Dioramaのビジュアライザーに切り替えます。"
+      },
+      "visualizer-pendolo": {
+        "title": "ビジュアライザー：Pendolo",
+        "description": "Pendoloのビジュアライザーに切り替えます。"
+      },
+      "visualizer-sonnet": {
+        "title": "ビジュアライザー：Sonnet",
+        "description": "日本語の歌詞PV風のSonnetに切り替えます。"
+      },
+      "smart-beat-toggle": {
+        "title": "スマートビートを切り替え",
+        "description": "SonnetとDioramaは拍に、Pendoloはドラムに合わせるエフェクトをオンまたはオフにします。"
+      },
+      "smart-beat-off": {
+        "title": "スマートビート：オフ",
+        "description": "拍に合わせたエフェクトを無効にし、元の表示に戻します。"
+      },
+      "smart-beat-cached": {
+        "title": "スマートビート：解析済みの楽曲のみ",
+        "description": "解析済みの楽曲でのみエフェクトを表示します。スマートビートは新たに解析せず、GPUを使いません。Automixには影響しません。"
+      },
+      "smart-beat-on": {
+        "title": "スマートビート：オン",
+        "description": "SonnetとDioramaの拍エフェクト、Pendoloのドラムエフェクトを有効にします。未解析の楽曲は新たに解析します。"
+      },
+      "visualizer-tempera": {
+        "title": "ビジュアライザー：Tempera",
+        "description": "色面を組み合わせた歌詞PV風のTemperaに切り替えます。"
+      },
+      "visualizer-lumiere": {
+        "title": "ビジュアライザー：Lumiere",
+        "description": "舞台照明を使った歌詞PV風のLumiereに切り替えます。"
+      },
+      "visualizer-nebbia": {
+        "title": "ビジュアライザー：Nebbia",
+        "description": "曇ったバスの窓に歌詞を描くNebbiaに切り替えます。"
+      },
+      "visualizer-metaphor": {
+        "title": "ビジュアライザー：Metaphor",
+        "description": "インク、網点、粒子を重ねた歌詞を、カメラの切り替えで見せるMetaphorに切り替えます。"
+      },
+      "visualizer-hanabi": {
+        "title": "ビジュアライザー：Hanabi",
+        "description": "花火を使った歌詞PV風のHanabiに切り替えます。"
+      },
+      "visualizer-machi": {
+        "title": "ビジュアライザー：Machi",
+        "description": "街のジオラマを表示するMachiに切り替えます。"
+      },
+      "desktop-toggle-remote-control": {
+        "title": "リモート操作ウィンドウを切り替え",
+        "description": "リモート操作ウィンドウを開くか閉じます。"
+      },
+      "desktop-toggle-main-window-always-on-top": {
+        "title": "メインウィンドウを常に手前に表示",
+        "description": "メインウィンドウをほかのウィンドウより手前に固定するか切り替えます。"
+      },
+      "background-monet-full-overlay": {
+        "title": "背景：Monetの全画面オーバーレイ",
+        "description": "背景をMonetの全画面オーバーレイに切り替えます。"
+      },
+      "background-monet-half-gradient": {
+        "title": "背景：Monetの半画面グラデーション",
+        "description": "背景をMonetの半画面グラデーションに切り替えます。"
+      },
+      "background-common": {
+        "title": "背景：標準",
+        "description": "背景を標準のレイアウトに切り替えます。"
+      },
+      "background-nomand": {
+        "title": "背景：Nomand",
+        "description": "背景をPaperの画像エフェクトに切り替えます。"
+      },
+      "background-nomand-dithering": {
+        "title": "Nomand：ディザリング",
+        "description": "テーマの色を使い、規則パターンのディザリングで画像を描画します。"
+      },
+      "background-nomand-fluted-glass": {
+        "title": "Nomand：リブガラス",
+        "description": "縦溝のあるガラス越しにNomandの画像を表示します。"
+      },
+      "background-nomand-paper-texture": {
+        "title": "Nomand：紙の質感",
+        "description": "紙の質感を重ねてNomandの画像を表示します。"
+      },
+      "background-nomand-halftone-dots": {
+        "title": "Nomand：網点",
+        "description": "網点のパターンでNomandの画像を表示します。"
+      },
+      "background-nomand-lens-distortion": {
+        "title": "Nomand：レンズの歪み",
+        "description": "色が分散するレンズを通したようにNomandの画像を歪ませます。"
+      },
+      "background-nomand-ascii": {
+        "title": "Nomand：ASCII",
+        "description": "ゆらめくASCII文字でNomandの画像を描画します。"
+      },
+      "background-latent": {
+        "title": "背景：Latent",
+        "description": "アートワークの色を使った、音に反応するシェーダーに切り替えます。"
+      },
+      "background-latent-dithering": {
+        "title": "Latent：ピクセル",
+        "description": "ディザリングレイヤーだけを表示します。"
+      },
+      "background-latent-mesh": {
+        "title": "Latent：流体",
+        "description": "メッシュグラデーションレイヤーだけを表示します。"
+      },
+      "background-latent-both": {
+        "title": "Latent：混合",
+        "description": "2つのシェーダーレイヤーを両方表示します。"
+      },
+      "background-url": {
+        "title": "背景：埋め込みページ",
+        "description": "背景をWebページの埋め込み表示に切り替えます。"
+      },
+      "background-sora": {
+        "title": "背景：Sora",
+        "description": "背景をSoraの星空に切り替えます。"
+      },
+      "settings-toggle-transparent": {
+        "title": "背景の透過を切り替え",
+        "description": "プレーヤーの背景を透過するか切り替えます。"
+      },
+      "settings-toggle-daylight": {
+        "title": "ライト／ダークを切り替え",
+        "description": "テーマのライトとダークを切り替えます。"
+      },
+      "settings-toggle-player-back-button": {
+        "title": "プレーヤーの戻るボタンを常に表示",
+        "description": "プレーヤーの戻るボタンを常時表示するか切り替えます。"
+      },
+      "settings-gridview-cards": {
+        "title": "グリッドカードの外観",
+        "description": "アートワークの全面表示と、中心から離れたカードの縮小・透明度を調整します。"
+      },
+      "settings-toggle-gridview-full-bleed-cover": {
+        "title": "グリッドカードにアートワークを全面表示",
+        "description": "アートワークをグリッドカードいっぱいに表示するか切り替えます。"
+      },
+      "settings-toggle-gridview-square-cards": {
+        "title": "正方形のグリッドカード",
+        "description": "アートワークの全面表示時、ポスター型の代わりに正方形のカードを使うか切り替えます。"
+      },
+      "settings-toggle-lattice-vignette": {
+        "title": "ポスターウォールの周辺の陰影",
+        "description": "再生キューのコラージュ（Lattice）とライブラリウォールの周辺の陰影を切り替えます。"
+      },
+      "settings-toggle-lattice-wall-form": {
+        "title": "Latticeのラジオウォール",
+        "description": "再生キューのコラージュ（Lattice）をポスターウォールとラジオウォールの間で切り替えます。パーソナルFMは常にラジオウォールを使います。"
+      },
+      "settings-toggle-lattice-radio-hide-upcoming": {
+        "title": "ラジオウォール：次の楽曲を隠す",
+        "description": "通常の再生キューのラジオウォールで、未再生のカードを裏向きにして曲名を隠します。パーソナルFMでは常に非表示です。"
+      },
+      "settings-toggle-lattice-badge-current-only": {
+        "title": "再生中の楽曲だけに番号を表示",
+        "description": "LatticeとBravaisウォールで、再生中の楽曲を除き、カードの隅にある曲順を非表示にします。"
+      },
+      "settings-toggle-lattice-auto-focus": {
+        "title": "Latticeの自動フォーカス",
+        "description": "楽曲が切り替わったとき、Latticeが再生中の楽曲を追従するか切り替えます。"
+      },
+      "lattice-poster-tint": {
+        "title": "ポスターウォールの色合い",
+        "description": "Latticeとライブラリウォールで、フォーカス外のポスターを控えめに見せる色の重なりを調整します。"
+      },
+      "settings-reduce-motion": {
+        "title": "動きを減らす",
+        "description": "画面ごとにアニメーションを抑えるか、システム設定に従うようにします。"
+      },
+      "settings-toggle-reduce-lattice-motion": {
+        "title": "再生キューのコラージュの動きを減らす",
+        "description": "コラージュの展開、視点移動、波状の出現をアニメーションなしに切り替えます。"
+      },
+      "settings-toggle-follow-system-reduced-motion": {
+        "title": "動きを減らすシステム設定に従う",
+        "description": "システムのアニメーション設定に合わせて、アプリの動きも抑えるか切り替えます。"
+      },
+      "settings-toggle-track-switch-buttons": {
+        "title": "曲送りの矢印を常に表示",
+        "description": "進行状況バーの曲名の横に、曲を切り替える矢印を常時表示するか切り替えます。"
+      },
+      "settings-toggle-main-window-titlebar": {
+        "title": "ウィンドウ操作ボタンを常に表示",
+        "description": "メインウィンドウの操作ボタンを常時表示するか切り替えます。"
+      },
+      "settings-toggle-titlebar-side": {
+        "title": "ウィンドウ操作ボタンの位置を切り替え",
+        "description": "ウィンドウ操作ボタンを左側または右側に移動します。"
+      },
+      "settings-toggle-progress-chorus-marker": {
+        "title": "進行状況バーにサビの印を表示",
+        "description": "歌詞ソースにサビの開始位置がある場合、進行状況バーの細い目印を表示するか切り替えます。"
+      },
+      "settings-toggle-player-header-blur": {
+        "title": "プレーヤー上部にぼかしを表示",
+        "description": "プレーヤーでウィンドウのタイトルバーの背後をすりガラス風にし、ボタンを読みやすく表示するか切り替えます。"
+      },
+      "settings-toggle-fullscreen-titlebar-button": {
+        "title": "全画面ボタンの表示を切り替え",
+        "description": "デスクトップのウィンドウ操作部に全画面ボタンを表示または非表示にします。"
+      },
+      "settings-toggle-native-mac-traffic-lights": {
+        "title": "macOS標準のウィンドウボタン",
+        "description": "独自の最小化、最大化、閉じるボタンの代わりにmacOS標準のボタンを使います。アプリの再起動後に適用されます。"
+      },
+      "settings-toggle-native-mac-fullscreen-button": {
+        "title": "macOS標準の全画面ボタン",
+        "description": "macOSのウィンドウボタンが、最大化ではなくシステムの全画面表示に切り替えるようにするか選びます。"
+      },
+      "settings-toggle-cursor-auto-hide": {
+        "title": "プレーヤー操作部と一緒にポインターを隠す",
+        "description": "プレーヤー操作部が自動で隠れるときに、マウスポインターも非表示にするか切り替えます。"
+      },
+      "settings-toggle-cursor-idle-hide": {
+        "title": "操作していないときにポインターを隠す",
+        "description": "操作部を表示したまま、一定時間操作しないとマウスポインターを隠すか切り替えます。"
+      },
+      "settings-toggle-auto-play-on-launch": {
+        "title": "起動時に自動再生",
+        "description": "アプリを開くと前回のセッションから自動で再生を再開するか切り替えます。"
+      },
+      "settings-toggle-transcode-fallback": {
+        "title": "未対応の音声を変換",
+        "description": "ChromiumでデコードできないローカルやNavidromeの音声を、Electronで変換して再生を試みるか切り替えます。"
+      },
+      "settings-toggle-playback-fade": {
+        "title": "一時停止と再開時のフェード",
+        "description": "再生の一時停止と再開に短いフェード効果を付けるか切り替えます。"
+      },
+      "settings-toggle-auto-skip-unplayable": {
+        "title": "再生できない楽曲をスキップ",
+        "description": "楽曲が制限されている場合や不明な理由で再生に失敗した場合に、一定時間後にスキップするか切り替えます。"
+      },
+      "settings-toggle-shuffle-round-no-repeat": {
+        "title": "ラウンド単位のシャッフル",
+        "description": "シャッフル時に同じラウンドで再生した曲を未再生曲より後ろに置きます。リストをリピートしている場合は、ラウンド終了後に再度シャッフルします。"
+      },
+      "settings-toggle-bottom-subtitle-overlay": {
+        "title": "下部字幕の表示を切り替え",
+        "description": "下部字幕のオーバーレイ全体を表示または非表示にします。"
+      },
+      "settings-cycle-subtitle-content-mode": {
+        "title": "字幕の内容を切り替え",
+        "description": "字幕の内容を翻訳、ローマ字表記、ローマ字表記と翻訳の順に切り替えます。"
+      },
+      "settings-subtitles": {
+        "title": "字幕",
+        "description": "下部字幕の行数と各行の内容、背景、補助字幕を設定します。"
+      },
+      "settings-toggle-subtitle-background": {
+        "title": "字幕背景の表示を切り替え",
+        "description": "ビジュアライザーの字幕を読みやすくする背景を表示または非表示にします。"
+      },
+      "settings-language-system": {
+        "title": "システムの言語に従う",
+        "description": "ブラウザーまたはシステムの言語を使用します。"
+      },
+      "settings-language-zh-TW": {
+        "title": "繁體中文に切り替え",
+        "description": "インターフェースに繁体字中国語を使用します。"
+      },
+      "settings-language-en": {
+        "title": "Englishに切り替え",
+        "description": "インターフェースに英語を使用します。"
+      }
+    }
+  },
+  "releaseNotes": {
+    "v0_7_0": {
+      "intro": "バージョン0.7.0の新機能と改善点をご紹介します。",
+      "temperaVisualExpansion": {
+        "title": "Temperaの映像表現を拡充",
+        "description": "Temperaの構図が62種類から121種類に増えました。柔らかな表現、切り絵風、記念碑的な表現が加わり、独自画像の配置調整と解像度プレビューも改善されています。"
+      },
+      "commandPaletteWorkflows": {
+        "title": "コマンドパレットの高度な操作",
+        "description": "一括操作の構文で再生キューを検索・編集できます。ピンイン入力でパーソナルFMのモードを切り替えたり、プレーヤーからキューのショートカットやTabキーによる切り替えを利用したりできます。"
+      },
+      "awlrcLyrics": {
+        "title": "AWLRCの単語タイミング付き歌詞",
+        "description": "ローカルの歌詞でAWLRC形式を読み込めるようになりました。単語タイミング、翻訳、ローマ字表記のトラックは保持されます。"
+      },
+      "desktopWindowTools": {
+        "title": "デスクトップ表示と動画出力を改善",
+        "description": "トレイのプリセットから、ロック・透過・最前面表示をまとめて設定できます。動画出力では高DPI、複数モニター、出力解像度に合わせた切り抜きがより安定しました。"
+      }
+    },
+    "v0_7_1": {
+      "intro": "0.7.1「Pleiades」へようこそ。再生、拡張機能、デスクトップ連携、映像を幅広く更新しました。",
+      "pleiadesAutomix": {
+        "title": "Folia Automixのスマートトランジション",
+        "description": "Foliaは拍、テンポ、調、ラウドネス、楽曲構成を解析し、拍に合わせた切り替え、低音の入れ替え、曲の余韻をつなぐ処理、ブレンドなどから選びます。デスクトップでは、正確な拍グリッド、ステムの引き継ぎ、パフォーマンスモード向けのモデルを任意でダウンロードできます。"
+      },
+      "modsPlatform": {
+        "title": "Forge方式の拡張機能（試験機能）",
+        "description": "デスクトップでは拡張機能パネルにZIPをドロップし、コマンド、ビジュアライザー、エクスポート機能を管理できます。依存関係、権限、内容の変更を確認します。拡張機能は既定で無効で、アプリと同じ権限で動くため、信頼できる提供元のものだけを有効にしてください。"
+      },
+      "windowsWallpaper": {
+        "title": "Windowsのデスクトップ壁紙モード",
+        "description": "Windowsのデスクトップアイコンの背後に、歌詞を壁紙として常時表示できます。トレイとコマンドパレットから操作でき、背後へのマウス操作の受け渡しと自動復旧にも対応します。このモードではキーボード入力を受け付けません。"
+      },
+      "sleepTimer": {
+        "title": "再起動しても維持されるスリープタイマー",
+        "description": "コマンドパレットで時間と分を設定するほか、分数を直接入力したり --on と --off を使ったりできます。カウントダウンは再起動後も続き、時間になるとデスクトップではアプリが終了し、Webでは再生が一時停止します。"
+      },
+      "nowPlayingCard": {
+        "title": "再生中の楽曲カードと次の曲のプレビュー",
+        "description": "歌詞ページのクリック可能な楽曲カードは、一定時間だけ表示、常時表示、非表示、ホームに表示から選べます。自動で曲が変わる前に次の曲を表示し、Automixの進行状況をカードの枠に示します。"
+      },
+      "seamlessHandover": {
+        "title": "曲が切り替わるときの表示と操作を改善",
+        "description": "リモート操作ウィンドウが、Automixやクロスフェードで実際に聴こえる曲の切り替わりに追従するようになりました。リピートモードの切り替えや前後の楽曲のホバープレビューを追加し、SonnetとTemperaでは曲が滑らかに切り替わります。"
+      }
+    },
+    "v0_7_2": {
+      "intro": "0.7.2では歌詞の処理、設定の移動、Temperaの構図、Automixの表示を改善し、デスクトップとローカルライブラリも修正しました。",
+      "smartStaffCredits": {
+        "title": "歌詞の冒頭クレジットをより柔軟に処理",
+        "description": "歌詞フィルターが冒頭のスタッフクレジットを認識し、イントロの長さに応じて保持、時刻の調整、非表示を選べるようになりました。常時表示・非表示の指定や、独自ルールのライブプレビューも使えます。"
+      },
+      "sectionedSettings": {
+        "title": "見やすく整理した設定画面",
+        "description": "設定にグループ別のナビゲーション、カテゴリ内の目次、小さい画面向けのショートカットを追加しました。歌詞フィルターは再生設定に移動しました。"
+      },
+      "temperaWholeLines": {
+        "title": "Temperaで歌詞の一行をまとめて表示",
+        "description": "長い行では文字サイズを自動で縮小し、歌詞の一行すべてをひとつの構図に収められます。オフにすると、従来どおりフレーズごとに大きく表示します。"
+      },
+      "independentAutomixVisuals": {
+        "title": "Automixの演出を個別に設定",
+        "description": "中央のリングと楽曲カードの枠を個別に切り替え、プレビューできます。画面を移動した場合や切り替えの途中で画面を開いた場合も、表示の同期が改善されました。5秒未満のトランジションには従来どおり演出を適用しません。"
+      }
+    },
+    "v0_7_3": {
+      "intro": "0.7.3ではコマンド、歌詞調整、プレーヤー操作、Temperaの素材をより柔軟にし、起動時の再生再開も選べるようになりました。",
+      "commandPaletteUpgrade": {
+        "title": "どの画面からも使える、より素早いコマンドパレット",
+        "description": "どの画面からでもパレットを開き、あいまい検索やピンインでコマンドを探して、よく使う操作をすばやく実行できます。グリッドの絞り込みやコマンドのオプションもパレット内で開けます。"
+      },
+      "interactionControls": {
+        "title": "操作方法をカスタマイズ",
+        "description": "グリッドでのジェスチャーを絞り込みやコマンドに割り当てたり、グリッドのSキーを設定したりできます。よく使う操作にはAltと文字キーを組み合わせたグローバルショートカットを登録できます。"
+      },
+      "lyricSegmentation": {
+        "title": "楽曲ごとの歌詞の区切り編集",
+        "description": "再生中の歌詞の単語の区切りを確認し、手動またはAIで修正できます。保存した変更は、単語の区切りを使うビジュアライザーにすぐに反映されます。"
+      },
+      "customPlayerControls": {
+        "title": "プレーヤーバーの配置を調整",
+        "description": "下部コントロールの共通位置を移動できます。進行状況バーの隣に置く2つのボタンは、再生、お気に入り、キュー、音量、歌詞、タイマーの操作から選べます。"
+      },
+      "temperaImagePool": {
+        "title": "Temperaの画像セットを移行",
+        "description": "専用ツールバーでカスタム画像を管理し、すべての画像をZIPでエクスポートできます。バックアップのインポート時は、現在のセットに追加するか置き換えるか選べます。"
+      },
+      "launchAutoplay": {
+        "title": "起動時の自動再生を選択",
+        "description": "試験機能の設定から、デスクトップ版やインストール済みPWAで前回の楽曲を自動で再生できます。通常のブラウザータブでは自動再生ポリシーのため、最初にクリックが必要な場合があります。"
+      }
+    },
+    "v0_7_4": {
+      "intro": "0.7.4では再生キューのコラージュ、macOSの壁紙モード、ブラウザーでデコードできない音声の自動変換を追加しました。",
+      "latticeQueueCollage": {
+        "title": "再生キューのコラージュ",
+        "description": "コマンドパレットや進行状況バーの横から開くと、キュー全体がポスターウォールに並びます。ドラッグや矢印キーで移動し、Enterで楽曲を展開、もう一度押すと再生します。展開したポスターには歌詞が表示されます。曲が変わるたびに再生中のポスターを中央に置く機能や、周辺の陰影と色合いの調整も利用できます。Ctrl／Cmd+Bで切り替えます。このバージョンではパーソナルFMで利用できません。"
+      },
+      "macWallpaperMode": {
+        "title": "macOSの壁紙モード",
+        "description": "MacではFoliaをデスクトップアイコンの背後に配置し、歌詞の壁紙として表示できます。アプリを再起動せずに切り替えられ、Dockの自動非表示も選べます。マウス入力の転送には「システム設定 → プライバシーとセキュリティ → 入力監視」でFoliaを許可してください。このモードではキーボード入力は利用できません。"
+      },
+      "transcodeFallback": {
+        "title": "デコードできない音声を変換して再生",
+        "description": "デスクトップ版にFFmpegを同梱しました。ChromiumでデコードできないローカルやNavidromeの音声を変換し、元のファイルを変更せず再生を続けます。変換結果はキャッシュされ、この機能は再生設定で無効にできます。"
+      },
+      "localFolderAutoScan": {
+        "title": "取り込んだフォルダーを自動再スキャン",
+        "description": "有効にすると取り込み済みのローカルフォルダーを監視し、ファイルの追加、変更、削除に合わせ、差分だけをスキャンします。既定では無効です。ストレージ設定でフォルダーごとの監視状態を確認できます。一部の環境ではフォルダーの直下のみ監視できます。"
+      },
+      "lyricFilterPersistence": {
+        "title": "歌詞フィルターのパターンを保持",
+        "description": "行ごとの歌詞フィルターを無効にしても、入力したパターンは消えません。再度有効にすれば同じパターンを使えるため、両方の表示を比較できます。"
+      },
+      "monetAudioVisibility": {
+        "title": "Monetのスペクトラムを非表示",
+        "description": "Monetでオーディオスペクトラムを隠し、歌詞とアートワークだけを表示できます。"
+      }
+    },
+    "v0_7_5": {
+      "intro": "0.7.5では再生時に開く画面を選べるようにし、グリッドと設定の操作をコマンドパレットに追加しました。デスクトップの安定性も改善しました。",
+      "playbackEntryChoice": {
+        "title": "再生時に開く画面を選択",
+        "description": "再生ボタンを押したとき、ビジュアライザー付きプレーヤーとLatticeのどちらを開くか選べます。更新履歴の後に選択画面が一度表示され、その後もインターフェース設定で変更できます。このバージョンのLatticeはパーソナルFMに対応していないため、パーソナルFMは標準プレーヤーで開きます。"
+      },
+      "commandPaletteGridActions": {
+        "title": "コマンドパレットでグリッドを操作",
+        "description": "並べ替え、パネル、再スキャン、楽曲情報の整理、プレイリストのエクスポート、編集など、現在のグリッドの操作をキーボードで実行できます。設定コマンドは該当項目を直接開き、--play または --add で絞り込んだ楽曲を操作できます。"
+      },
+      "localFolderRecovery": {
+        "title": "ローカルのサブフォルダーを除外・復元",
+        "description": "取り込んだローカルライブラリからサブフォルダーを外すと、親フォルダーの残りはそのまま、以降のスキャンでもそのサブフォルダーは除外されます。必要になったらフォルダー階層から復元し、再スキャンできます。"
+      },
+      "neteaseScrobble": {
+        "title": "NetEaseへの再生履歴送信を選択",
+        "description": "NetEaseにサインインしたユーザーは、オンライン楽曲を実際に30秒以上再生した後、再生履歴を送信する設定を選べます。ローカルファイル、クラウドドライブ、ほかのサービスの楽曲は送信されません。アカウントに書き込むこの機能は既定で無効です。"
+      },
+      "desktopReliability": {
+        "title": "デスクトップの更新とクラッシュ診断を改善",
+        "description": "macOSとLinuxで新しいバージョンを確認し、完全版のインストーラーやAURへ移動できます。Windowsは自動更新を継続します。クラッシュ時は診断ログを保存し、そのフォルダーを開けます。Windowsのアンインストーラーでは、希望に応じてユーザーデータも削除できます。"
+      },
+      "visualizerRefinements": {
+        "title": "より軽く、読みやすいビジュアライザー",
+        "description": "TemperaとSonnetはGPUテクスチャの境界に合わせて描画解像度を調整し、不要なメモリ使用を減らします。MonetとLatticeではタイトルが切れにくくなり、下部字幕には翻訳以外の次の歌詞をぼかさず表示できます。"
       }
     }
   }

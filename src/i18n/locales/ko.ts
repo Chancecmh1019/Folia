@@ -8026,6 +8026,474 @@ export default {
       "scene-exit": {
         "title": "장면 종료",
         "description": "플레이어 화면에서 원래 가사 스타일과 배경으로 돌아갑니다."
+      },
+      "scene-room-sound": {
+        "title": "공간 음향 켜기 또는 끄기",
+        "description": "장면 속 공간에서 듣는 소리와 일반 플레이어의 소리 사이를 전환합니다."
+      },
+      "scene-room-headphones": {
+        "title": "헤드폰용 공간 음향",
+        "description": "헤드폰으로 듣기에 맞춰 장면의 음향을 조정합니다."
+      },
+      "scene-room-speakers": {
+        "title": "스피커용 공간 음향",
+        "description": "스피커로 듣기에 맞춰 장면의 음향을 조정합니다."
+      },
+      "scene-reload": {
+        "title": "장면 다시 불러오기",
+        "description": "장면 파일을 변경한 뒤 플레이어에서 장면을 다시 불러옵니다."
+      },
+      "visualizer-classic": {
+        "title": "시각화: Luminous",
+        "description": "기본형 시각화인 Luminous로 전환합니다."
+      },
+      "visualizer-cadenza": {
+        "title": "시각화: Mindscape",
+        "description": "Mindscape 시각화로 전환합니다."
+      },
+      "visualizer-partita": {
+        "title": "시각화: Partita",
+        "description": "Partita 시각화로 전환합니다."
+      },
+      "visualizer-fume": {
+        "title": "시각화: Fume",
+        "description": "Fume 시각화로 전환합니다."
+      },
+      "visualizer-cappella": {
+        "title": "시각화: Cappella",
+        "description": "Cappella 시각화로 전환합니다."
+      },
+      "visualizer-tilt": {
+        "title": "시각화: Tilt",
+        "description": "Tilt 시각화로 전환합니다."
+      },
+      "visualizer-claddagh": {
+        "title": "시각화: Claddagh",
+        "description": "Claddagh 시각화로 전환합니다."
+      },
+      "visualizer-monet": {
+        "title": "시각화: Monet",
+        "description": "Monet 시각화로 전환합니다."
+      },
+      "visualizer-diorama": {
+        "title": "시각화: Diorama",
+        "description": "Diorama 시각화로 전환합니다."
+      },
+      "visualizer-pendolo": {
+        "title": "시각화: Pendolo",
+        "description": "Pendolo 시각화로 전환합니다."
+      },
+      "visualizer-sonnet": {
+        "title": "시각화: Sonnet",
+        "description": "일본어 가사 뮤직비디오 스타일인 Sonnet으로 전환합니다."
+      },
+      "smart-beat-toggle": {
+        "title": "스마트 비트 켜기 또는 끄기",
+        "description": "Sonnet과 Diorama의 박자 효과와 Pendolo의 드럼 효과를 켜거나 끕니다."
+      },
+      "smart-beat-off": {
+        "title": "스마트 비트: 끄기",
+        "description": "박자에 반응하는 효과를 끄고 원래 화면으로 돌아갑니다."
+      },
+      "smart-beat-cached": {
+        "title": "스마트 비트: 분석한 곡만",
+        "description": "이미 분석한 곡에만 박자 효과를 표시합니다. 스마트 비트는 새로 분석하거나 GPU를 사용하지 않습니다. Automix에는 영향을 주지 않습니다."
+      },
+      "smart-beat-on": {
+        "title": "스마트 비트: 켜기",
+        "description": "Sonnet과 Diorama의 박자 효과와 Pendolo의 드럼 효과를 켭니다. 아직 분석하지 않은 곡은 새로 분석합니다."
+      },
+      "visualizer-tempera": {
+        "title": "시각화: Tempera",
+        "description": "색 면을 조합한 가사 뮤직비디오 스타일인 Tempera로 전환합니다."
+      },
+      "visualizer-lumiere": {
+        "title": "시각화: Lumiere",
+        "description": "무대 조명을 활용한 가사 뮤직비디오 스타일인 Lumiere로 전환합니다."
+      },
+      "visualizer-nebbia": {
+        "title": "시각화: Nebbia",
+        "description": "김이 서린 버스 창에 가사가 나타나는 Nebbia로 전환합니다."
+      },
+      "visualizer-metaphor": {
+        "title": "시각화: Metaphor",
+        "description": "잉크와 망점, 입자가 섞인 가사를 카메라의 선명한 컷 전환으로 보여 주는 Metaphor로 전환합니다."
+      },
+      "visualizer-hanabi": {
+        "title": "시각화: Hanabi",
+        "description": "불꽃놀이를 활용한 가사 뮤직비디오 스타일인 Hanabi로 전환합니다."
+      },
+      "visualizer-machi": {
+        "title": "시각화: Machi",
+        "description": "마을 디오라마를 보여 주는 Machi로 전환합니다."
+      },
+      "desktop-toggle-remote-control": {
+        "title": "원격 제어 창 전환",
+        "description": "원격 제어 창을 열거나 닫습니다."
+      },
+      "desktop-toggle-main-window-always-on-top": {
+        "title": "기본 창 항상 위에 표시",
+        "description": "기본 창을 다른 창보다 위에 고정할지 전환합니다."
+      },
+      "background-monet-full-overlay": {
+        "title": "배경: Monet 전체 화면 오버레이",
+        "description": "배경을 Monet 전체 화면 오버레이로 전환합니다."
+      },
+      "background-monet-half-gradient": {
+        "title": "배경: Monet 반화면 그라데이션",
+        "description": "배경을 Monet의 반화면 그라데이션 배치로 전환합니다."
+      },
+      "background-common": {
+        "title": "배경: 기본",
+        "description": "배경을 기본 배치로 전환합니다."
+      },
+      "background-nomand": {
+        "title": "배경: Nomand",
+        "description": "배경을 Paper 이미지 효과로 전환합니다."
+      },
+      "background-nomand-dithering": {
+        "title": "Nomand: 디더링",
+        "description": "테마 색상을 사용해 규칙적인 디더링 패턴으로 이미지를 그립니다."
+      },
+      "background-nomand-fluted-glass": {
+        "title": "Nomand: 골이 있는 유리",
+        "description": "골이 있는 유리를 통해 Nomand 이미지를 표시합니다."
+      },
+      "background-nomand-paper-texture": {
+        "title": "Nomand: 종이 질감",
+        "description": "종이 질감을 더해 Nomand 이미지를 표시합니다."
+      },
+      "background-nomand-halftone-dots": {
+        "title": "Nomand: 하프톤 점",
+        "description": "Nomand 이미지를 하프톤 점으로 표현합니다."
+      },
+      "background-nomand-lens-distortion": {
+        "title": "Nomand: 렌즈 왜곡",
+        "description": "색이 분산되는 렌즈를 통과한 것처럼 Nomand 이미지를 왜곡합니다."
+      },
+      "background-nomand-ascii": {
+        "title": "Nomand: ASCII",
+        "description": "흔들리는 ASCII 문자로 Nomand 이미지를 그립니다."
+      },
+      "background-latent": {
+        "title": "배경: Latent",
+        "description": "앨범 아트의 색상을 사용하고 소리에 반응하는 셰이더로 전환합니다."
+      },
+      "background-latent-dithering": {
+        "title": "Latent: 픽셀",
+        "description": "디더링 레이어만 표시합니다."
+      },
+      "background-latent-mesh": {
+        "title": "Latent: 유체",
+        "description": "메시 그라데이션 레이어만 표시합니다."
+      },
+      "background-latent-both": {
+        "title": "Latent: 혼합",
+        "description": "두 셰이더 레이어를 모두 표시합니다."
+      },
+      "background-url": {
+        "title": "배경: 웹페이지 삽입",
+        "description": "웹페이지를 배경에 삽입하는 모드로 전환합니다."
+      },
+      "background-sora": {
+        "title": "배경: Sora",
+        "description": "배경을 Sora의 별이 빛나는 화면으로 전환합니다."
+      },
+      "settings-toggle-transparent": {
+        "title": "배경 투명 전환",
+        "description": "플레이어 배경을 투명하게 표시할지 전환합니다."
+      },
+      "settings-toggle-daylight": {
+        "title": "라이트/다크 전환",
+        "description": "테마를 라이트 또는 다크로 전환합니다."
+      },
+      "settings-toggle-player-back-button": {
+        "title": "플레이어 뒤로 가기 버튼 항상 표시",
+        "description": "플레이어 화면의 뒤로 가기 버튼을 계속 표시할지 전환합니다."
+      },
+      "settings-gridview-cards": {
+        "title": "그리드 카드 모양",
+        "description": "앨범 아트의 전체 채우기와 거리에 따른 카드의 크기 및 투명도 변화를 조정합니다."
+      },
+      "settings-toggle-gridview-full-bleed-cover": {
+        "title": "그리드 카드의 앨범 아트 전체 채우기",
+        "description": "앨범 아트가 그리드 카드 전체를 채울지 전환합니다."
+      },
+      "settings-toggle-gridview-square-cards": {
+        "title": "정사각형 그리드 카드",
+        "description": "앨범 아트 전체 채우기를 사용할 때 포스터형 대신 정사각형 카드를 사용할지 전환합니다."
+      },
+      "settings-toggle-lattice-vignette": {
+        "title": "포스터 월 가장자리 음영",
+        "description": "재생 대기열 콜라주(Lattice)와 라이브러리 월의 가장자리 음영을 켜거나 끕니다."
+      },
+      "settings-toggle-lattice-wall-form": {
+        "title": "Lattice 라디오 월",
+        "description": "재생 대기열 콜라주(Lattice)를 포스터 월과 라디오 월 사이에서 전환합니다. 개인 FM은 항상 라디오 월을 사용합니다."
+      },
+      "settings-toggle-lattice-radio-hide-upcoming": {
+        "title": "라디오 월: 다음 곡 숨기기",
+        "description": "일반 대기열의 라디오 월에서 아직 재생하지 않은 카드를 뒤집어 곡 제목을 가립니다. 개인 FM에서는 항상 숨깁니다."
+      },
+      "settings-toggle-lattice-badge-current-only": {
+        "title": "현재 재생 곡에만 번호 표시",
+        "description": "Lattice와 Bravais 월에서 현재 곡을 제외한 나머지 곡 카드의 모서리 번호를 숨깁니다."
+      },
+      "settings-toggle-lattice-auto-focus": {
+        "title": "Lattice 자동 포커스",
+        "description": "곡이 바뀔 때 Lattice가 현재 재생 곡을 따라갈지 전환합니다."
+      },
+      "lattice-poster-tint": {
+        "title": "포스터 월 색조",
+        "description": "Lattice와 라이브러리 월에서 포커스되지 않은 포스터를 덜 도드라지게 하는 오버레이를 조정합니다."
+      },
+      "settings-reduce-motion": {
+        "title": "동작 줄이기",
+        "description": "화면마다 애니메이션을 줄이거나 시스템 설정을 따르도록 구성합니다."
+      },
+      "settings-toggle-reduce-lattice-motion": {
+        "title": "재생 대기열 콜라주 동작 줄이기",
+        "description": "콜라주 확장, 시점 이동, 물결 모양으로 나타나는 효과를 애니메이션 없이 즉시 표시합니다."
+      },
+      "settings-toggle-follow-system-reduced-motion": {
+        "title": "시스템 동작 줄이기 설정 따르기",
+        "description": "시스템 애니메이션 설정에 따라 앱의 동작도 줄일지 전환합니다."
+      },
+      "settings-toggle-track-switch-buttons": {
+        "title": "곡 전환 화살표 항상 표시",
+        "description": "진행 막대의 곡 제목 옆에 곡 전환 화살표를 계속 표시할지 전환합니다."
+      },
+      "settings-toggle-main-window-titlebar": {
+        "title": "창 제어 버튼 항상 표시",
+        "description": "기본 창의 제어 버튼을 계속 표시할지 전환합니다."
+      },
+      "settings-toggle-titlebar-side": {
+        "title": "창 제어 버튼 위치 전환",
+        "description": "창 제어 버튼을 왼쪽 또는 오른쪽으로 옮깁니다."
+      },
+      "settings-toggle-progress-chorus-marker": {
+        "title": "진행 막대에 후렴 표시",
+        "description": "가사 소스에 후렴 시작 위치가 있으면 진행 막대에 얇은 눈금을 표시할지 전환합니다."
+      },
+      "settings-toggle-player-header-blur": {
+        "title": "플레이어 헤더 흐림 효과",
+        "description": "플레이어의 창 제목 표시줄 뒤에 반투명 흐림 효과를 넣어 버튼을 읽기 쉽게 표시할지 전환합니다."
+      },
+      "settings-toggle-fullscreen-titlebar-button": {
+        "title": "전체 화면 버튼 표시 전환",
+        "description": "데스크톱 창 제어 영역의 전체 화면 버튼을 표시하거나 숨깁니다."
+      },
+      "settings-toggle-native-mac-traffic-lights": {
+        "title": "macOS 기본 창 버튼",
+        "description": "앱에서 그린 최소화, 최대화, 닫기 버튼 대신 macOS 기본 창 버튼을 사용합니다. 앱을 다시 시작한 뒤 적용됩니다."
+      },
+      "settings-toggle-native-mac-fullscreen-button": {
+        "title": "macOS 기본 전체 화면 버튼",
+        "description": "macOS의 창 버튼을 눌렀을 때 최대화 대신 시스템의 전체 화면으로 전환할지 설정합니다."
+      },
+      "settings-toggle-cursor-auto-hide": {
+        "title": "플레이어 컨트롤과 함께 포인터 숨기기",
+        "description": "플레이어 컨트롤이 자동으로 숨겨질 때 마우스 포인터도 숨길지 전환합니다."
+      },
+      "settings-toggle-cursor-idle-hide": {
+        "title": "일정 시간 조작하지 않으면 포인터 숨기기",
+        "description": "컨트롤을 표시한 상태에서 일정 시간 움직임이 없으면 마우스 포인터를 숨길지 전환합니다."
+      },
+      "settings-toggle-auto-play-on-launch": {
+        "title": "실행 시 자동 재생",
+        "description": "앱을 열 때 이전 세션의 재생을 자동으로 이어갈지 전환합니다."
+      },
+      "settings-toggle-transcode-fallback": {
+        "title": "지원되지 않는 오디오 변환",
+        "description": "Chromium에서 디코딩할 수 없는 로컬 또는 Navidrome 오디오를 Electron으로 변환해 재생을 시도할지 전환합니다."
+      },
+      "settings-toggle-playback-fade": {
+        "title": "일시 정지 및 재개 시 페이드",
+        "description": "일시 정지하거나 재생을 다시 시작할 때 짧은 페이드 효과를 적용할지 전환합니다."
+      },
+      "settings-toggle-auto-skip-unplayable": {
+        "title": "재생할 수 없는 곡 건너뛰기",
+        "description": "곡에 제한이 있거나 알 수 없는 이유로 재생하지 못하면, 일정 시간 후 건너뛸지 전환합니다."
+      },
+      "settings-toggle-shuffle-round-no-repeat": {
+        "title": "라운드별 셔플",
+        "description": "셔플할 때 이번 라운드에서 들은 곡을 아직 듣지 않은 곡 뒤로 보냅니다. 목록 반복 중에는 라운드가 끝날 때 다시 섞습니다."
+      },
+      "settings-toggle-bottom-subtitle-overlay": {
+        "title": "하단 자막 오버레이 전환",
+        "description": "하단 자막 오버레이 전체를 표시하거나 숨깁니다."
+      },
+      "settings-cycle-subtitle-content-mode": {
+        "title": "자막 내용 모드 전환",
+        "description": "자막 내용을 번역, 로마자 표기, 로마자 표기와 번역 사이에서 전환합니다."
+      },
+      "settings-subtitles": {
+        "title": "자막",
+        "description": "하단 자막의 줄과 각 줄의 내용, 배경 및 보조 자막을 설정합니다."
+      },
+      "settings-toggle-subtitle-background": {
+        "title": "자막 배경 전환",
+        "description": "시각화 자막을 읽기 쉽게 만드는 배경을 표시하거나 숨깁니다."
+      },
+      "settings-language-system": {
+        "title": "시스템 언어 따르기",
+        "description": "브라우저 또는 시스템의 언어를 사용합니다."
+      },
+      "settings-language-zh-TW": {
+        "title": "繁體中文로 전환",
+        "description": "인터페이스에 번체 중국어를 사용합니다."
+      },
+      "settings-language-en": {
+        "title": "English로 전환",
+        "description": "인터페이스에 영어를 사용합니다."
+      }
+    }
+  },
+  "releaseNotes": {
+    "v0_7_0": {
+      "intro": "0.7.0 버전의 새로운 기능과 개선 사항을 소개합니다.",
+      "temperaVisualExpansion": {
+        "title": "Tempera의 시각 표현 확장",
+        "description": "Tempera의 장면 구도가 62개에서 121개로 늘었습니다. 부드러운 표현, 오려 낸 듯한 표현, 웅장한 표현이 추가되었으며 사용자 이미지 배치 편집과 해상도 미리보기도 개선했습니다."
+      },
+      "commandPaletteWorkflows": {
+        "title": "명령 팔레트 고급 작업",
+        "description": "일괄 작업 구문으로 재생 대기열을 검색하고 조작할 수 있습니다. 병음 검색으로 개인 FM 모드를 전환하고 플레이어에서 대기열 단축키나 Tab 키 순환 기능을 사용할 수 있습니다."
+      },
+      "awlrcLyrics": {
+        "title": "AWLRC 단어별 타이밍 가사",
+        "description": "로컬 가사에서 AWLRC 컨테이너를 불러올 수 있습니다. 단어별 타이밍, 번역, 로마자 표기 트랙을 유지합니다."
+      },
+      "desktopWindowTools": {
+        "title": "데스크톱 오버레이 및 내보내기 개선",
+        "description": "트레이 프리셋으로 잠금, 투명 배경, 항상 위에 표시를 한 번에 적용할 수 있습니다. 동영상 내보내기는 높은 DPI, 여러 모니터, 해상도에 맞춘 자르기를 더 안정적으로 처리합니다."
+      }
+    },
+    "v0_7_1": {
+      "intro": "0.7.1 ‘Pleiades’ 업데이트입니다. 재생, 확장 기능, 데스크톱 연동, 시각 효과를 폭넓게 개선했습니다.",
+      "pleiadesAutomix": {
+        "title": "Folia Automix 스마트 전환",
+        "description": "Folia는 박자, 템포, 조성, 음량, 곡 구간을 분석해 박자에 맞춰 끊기, 베이스 교체, 끝부분을 이어 붙이기, 블렌딩 중 적합한 방식을 선택합니다. 데스크톱에서는 정확한 박자 그리드, 스템 전환, 성능 모드용 모델을 선택해서 다운로드할 수 있습니다."
+      },
+      "modsPlatform": {
+        "title": "Forge 방식 확장 기능(실험 기능)",
+        "description": "데스크톱의 확장 기능 패널에 ZIP을 끌어다 놓아 명령, 시각화, 내보내기를 관리할 수 있습니다. 종속성, 권한, 콘텐츠 변경을 검사합니다. 확장 기능은 기본적으로 꺼져 있으며 앱과 동일한 권한으로 실행되므로 신뢰할 수 있는 출처만 사용해 주세요."
+      },
+      "windowsWallpaper": {
+        "title": "Windows 데스크톱 배경화면 모드",
+        "description": "Windows 바탕 화면 아이콘 뒤에 가사 배경화면을 계속 표시할 수 있습니다. 트레이와 명령 팔레트로 제어하며 마우스 입력 전달과 오류 자동 복구를 지원합니다. 이 모드에서는 키보드 입력을 사용할 수 없습니다."
+      },
+      "sleepTimer": {
+        "title": "재시작 후에도 유지되는 취침 타이머",
+        "description": "명령 팔레트에서 시와 분을 설정하거나 분 단위 숫자를 직접 입력하고 --on 또는 --off를 사용할 수 있습니다. 재시작해도 카운트다운은 유지되며 시간이 되면 데스크톱 앱은 종료되고 웹 재생은 일시 정지됩니다."
+      },
+      "nowPlayingCard": {
+        "title": "현재 재생 곡 카드와 다음 곡 미리보기",
+        "description": "가사 페이지에서 누를 수 있는 곡 카드를 일정 시간 표시하거나 계속 표시하거나 숨길 수 있으며 홈에 표시할 수도 있습니다. 자동으로 곡이 바뀌기 전에 다음 곡을 보여 주고 Automix 진행률은 카드 테두리에 표시합니다."
+      },
+      "seamlessHandover": {
+        "title": "곡 전환 시 표시와 조작 개선",
+        "description": "원격 제어 창이 Automix나 크로스페이드에서 실제로 들리는 곡의 전환을 따릅니다. 반복 모드 전환과 이전·다음 곡의 포인터 미리보기가 추가되었고, Sonnet과 Tempera에서 곡이 부드럽게 바뀝니다."
+      }
+    },
+    "v0_7_2": {
+      "intro": "0.7.2에서는 가사 처리, 설정 탐색, Tempera 장면, Automix 시각 효과를 개선하고 데스크톱과 로컬 라이브러리의 문제도 수정했습니다.",
+      "smartStaffCredits": {
+        "title": "가사 첫머리 크레디트 처리 개선",
+        "description": "가사 필터가 첫머리의 제작진 정보를 인식하고 인트로 길이에 따라 유지하거나 타이밍을 조정하거나 숨길 수 있습니다. 항상 표시하거나 숨기도록 설정하고 사용자 지정 일치 규칙을 실시간으로 미리볼 수도 있습니다."
+      },
+      "sectionedSettings": {
+        "title": "더 명확하게 분류한 설정",
+        "description": "설정에 그룹별 탐색, 섹션 안의 목차, 작은 화면용 바로 가기를 추가했습니다. 가사 필터는 재생 설정으로 이동했습니다."
+      },
+      "temperaWholeLines": {
+        "title": "Tempera에서 가사 한 줄을 한 장면에 표시",
+        "description": "긴 줄의 글자 크기를 자동으로 줄여 한 장면에 가사 한 줄을 모두 담을 수 있습니다. 끄면 기존처럼 구절마다 더 큰 구도를 사용합니다."
+      },
+      "independentAutomixVisuals": {
+        "title": "Automix 시각 효과 개별 설정",
+        "description": "가운데 링과 현재 곡 카드의 테두리를 개별적으로 켜고 미리볼 수 있습니다. 화면 이동이나 전환 도중 화면을 열 때의 동기화도 개선했습니다. 5초 미만의 전환에는 의도적으로 애니메이션을 적용하지 않습니다."
+      }
+    },
+    "v0_7_3": {
+      "intro": "0.7.3에서는 명령, 가사 조정, 플레이어 조작, Tempera 자료를 더 유연하게 사용하고 실행 시 재생 재개를 선택할 수 있습니다.",
+      "commandPaletteUpgrade": {
+        "title": "어디서나 더 빠르게 여는 명령 팔레트",
+        "description": "어디서나 팔레트를 열고 유사어 검색과 병음 검색으로 명령을 찾아 자주 쓰는 작업을 빠르게 실행할 수 있습니다. 그리드 필터와 명령 옵션도 팔레트 안에서 바로 열립니다."
+      },
+      "interactionControls": {
+        "title": "조작 방식 사용자 지정",
+        "description": "그리드 제스처로 필터 또는 명령 중 무엇을 열지 선택하고 그리드의 S 키 단축키를 설정할 수 있습니다. 자주 쓰는 작업에 Alt와 문자 키를 조합한 전역 단축키도 지정할 수 있습니다."
+      },
+      "lyricSegmentation": {
+        "title": "곡별 가사 구간 편집",
+        "description": "현재 곡의 가사가 단어 단위로 어디에서 나뉘는지 확인하고 수동 또는 AI로 수정할 수 있습니다. 저장한 결과는 단어 구간을 사용하는 시각화에 즉시 반영됩니다."
+      },
+      "customPlayerControls": {
+        "title": "플레이어 막대를 원하는 위치에 배치",
+        "description": "공통 하단 컨트롤 위치를 옮기고 진행 막대 옆 두 버튼을 재생, 좋아요, 대기열, 볼륨, 가사, 타이머 작업 중에서 선택할 수 있습니다."
+      },
+      "temperaImagePool": {
+        "title": "Tempera 이미지 모음 이전",
+        "description": "전용 도구 막대에서 사용자 이미지를 관리하고 전체 모음을 ZIP으로 내보낼 수 있습니다. 백업을 가져올 때 현재 모음에 추가하거나 기존 모음을 교체할 수 있습니다."
+      },
+      "launchAutoplay": {
+        "title": "실행 시 자동 재생 선택",
+        "description": "실험실 설정에서 데스크톱 앱과 설치된 PWA를 실행할 때 마지막 곡을 자동으로 재생하도록 선택할 수 있습니다. 일반 브라우저 탭에서는 자동 재생 정책에 따라 먼저 한 번 눌러야 할 수 있습니다."
+      }
+    },
+    "v0_7_4": {
+      "intro": "0.7.4에서는 재생 대기열 콜라주, macOS 배경화면 모드, 브라우저가 디코딩하지 못하는 오디오의 자동 변환을 추가했습니다.",
+      "latticeQueueCollage": {
+        "title": "재생 대기열 콜라주",
+        "description": "명령 팔레트나 진행 막대 옆 버튼으로 열면 대기열 전체가 포스터 월에 펼쳐집니다. 드래그하거나 방향키로 이동한 뒤 Enter로 곡을 펼치고 한 번 더 눌러 재생합니다. 펼친 포스터에는 가사가 표시됩니다. 곡이 바뀔 때 현재 포스터를 가운데에 놓거나 가장자리 음영과 포스터 색조를 조정할 수 있습니다. Ctrl/Cmd+B로 전환하며, 이 버전의 개인 FM에서는 사용할 수 없습니다."
+      },
+      "macWallpaperMode": {
+        "title": "macOS 배경화면 모드",
+        "description": "Mac에서 Folia를 데스크톱 아이콘 아래에 배치하여 가사 배경화면으로 사용할 수 있습니다. 앱을 다시 시작하지 않고 전환할 수 있으며 Dock 자동 숨기기도 선택할 수 있습니다. 마우스 입력을 전달하려면 ‘시스템 설정 → 개인정보 보호 및 보안 → 입력 모니터링’에서 Folia를 허용해 주세요. 이 모드에서는 키보드 입력을 사용할 수 없습니다."
+      },
+      "transcodeFallback": {
+        "title": "디코딩할 수 없는 오디오를 변환해 재생",
+        "description": "데스크톱 앱에 FFmpeg를 포함합니다. Chromium에서 디코딩하지 못하는 로컬 또는 Navidrome 곡을 변환하고 원본 파일을 변경하지 않고 재생을 이어갑니다. 결과는 캐시되며, 재생 설정에서 기능을 끌 수 있습니다."
+      },
+      "localFolderAutoScan": {
+        "title": "가져온 폴더 자동 다시 스캔",
+        "description": "기능을 켜면 가져온 로컬 폴더를 감시하고 파일을 추가·변경·삭제할 때 변경분만 스캔합니다. 기본값은 꺼짐이며 저장 공간 설정에서 폴더별 감시 상태를 확인할 수 있습니다. 일부 환경에서는 폴더의 최상위만 감시할 수 있습니다."
+      },
+      "lyricFilterPersistence": {
+        "title": "가사 필터 패턴 유지",
+        "description": "가사 줄 필터를 꺼도 작성한 패턴을 지우지 않습니다. 다시 켰을 때 그대로 적용할 수 있어 두 표시 상태를 쉽게 비교할 수 있습니다."
+      },
+      "monetAudioVisibility": {
+        "title": "Monet 스펙트럼 숨기기",
+        "description": "Monet에서 오디오 스펙트럼을 숨기고 가사와 앨범 아트만 표시할 수 있습니다."
+      }
+    },
+    "v0_7_5": {
+      "intro": "0.7.5에서는 재생 시 열 화면을 선택하고 명령 팔레트에서 그리드와 설정 작업을 사용할 수 있습니다. 데스크톱 안정성도 개선했습니다.",
+      "playbackEntryChoice": {
+        "title": "재생 시 열 화면 선택",
+        "description": "재생 버튼을 누를 때 시각화 플레이어와 Lattice 재생 대기열 콜라주 중 어느 화면을 열지 선택할 수 있습니다. 업데이트 내역 뒤에 한 번 묻고, 이후에도 인터페이스 설정에서 변경할 수 있습니다. 이 버전의 Lattice는 개인 FM을 지원하지 않아 기본 플레이어에서 열립니다."
+      },
+      "commandPaletteGridActions": {
+        "title": "명령 팔레트에서 그리드 조작",
+        "description": "정렬, 패널, 다시 스캔, 곡 정보 정리, 재생 목록 내보내기, 편집 등 현재 그리드의 작업을 키보드로 실행할 수 있습니다. 설정 명령은 해당 항목으로 바로 이동하며 --play 또는 --add로 필터링한 곡에 작업을 적용할 수 있습니다."
+      },
+      "localFolderRecovery": {
+        "title": "로컬 하위 폴더 제외 및 복원",
+        "description": "가져온 로컬 라이브러리에서 하위 폴더를 제거하면 최상위 폴더의 나머지는 그대로 유지되고 다음 스캔에서도 해당 폴더는 제외됩니다. 필요하면 폴더 트리에서 복원하고 다시 스캔할 수 있습니다."
+      },
+      "neteaseScrobble": {
+        "title": "NetEase 청취 기록 전송 선택",
+        "description": "NetEase에 로그인한 사용자는 온라인 곡을 실제로 30초 이상 재생한 뒤 청취 기록을 전송하도록 선택할 수 있습니다. 로컬 파일, 클라우드 드라이브 곡, 다른 서비스의 곡은 전송하지 않습니다. 계정에 기록을 쓰는 기능은 기본적으로 꺼져 있습니다."
+      },
+      "desktopReliability": {
+        "title": "데스크톱 업데이트 및 충돌 진단 개선",
+        "description": "macOS와 Linux에서 새 버전을 확인하고 전체 설치 파일이나 AUR로 이동할 수 있습니다. Windows는 자동 업데이트를 유지합니다. 앱이 중단되면 진단 로그를 저장하며 해당 폴더를 열 수 있습니다. Windows 제거 프로그램은 요청할 경우 사용자 데이터도 삭제합니다."
+      },
+      "visualizerRefinements": {
+        "title": "더 가볍고 읽기 쉬운 시각화",
+        "description": "Tempera와 Sonnet은 GPU 텍스처 경계에 맞춰 렌더링 해상도를 조정해 불필요한 메모리 사용을 줄입니다. Monet과 Lattice의 제목 잘림을 줄였으며 하단 자막에서는 번역이 아닌 다음 가사를 흐림 없이 표시할 수 있습니다."
       }
     }
   }

@@ -1494,11 +1494,8 @@ export default {
       "settings-subtitles": { "title": "字幕調節", "description": "底部字幕的行數和每行內容、字幕背景，以及副字幕" },
       "settings-toggle-subtitle-background": { "title": "切換字幕背景", "description": "顯示或隱藏提升字幕可讀性的背景" },
       "settings-language-system": { "title": "跟隨系統語言", "description": "使用瀏覽器或系統語言" },
-      "settings-language-zh-CN": { "title": "切換為簡體中文", "description": "介面使用簡體中文" },
       "settings-language-zh-TW": { "title": "切換為繁體中文", "description": "介面使用繁體中文" },
-      "settings-language-en": { "title": "切換為英文", "description": "介面使用 English" },
-      "settings-language-in": { "title": "切換為印尼語", "description": "介面使用 Bahasa Indonesia" },
-      "settings-language-vi": { "title": "切換為越南語", "description": "介面使用 Tiếng Việt" }
+      "settings-language-en": { "title": "切換為英文", "description": "介面使用 English" }
     }
   },
   "ui": {
