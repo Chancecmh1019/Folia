@@ -16,7 +16,11 @@ export function traditionalMarketText(text: string): string {
 }
 
 export const localizeMarketText = (text: string, language: string): string =>
-    /^zh-(tw|hant)(-|$)/i.test(language) ? traditionalMarketText(text) : text;
+    /^zh(?:-|_|$)/i.test(language) ? traditionalMarketText(text) : text;
+
+/** The remote market schema uses zh-CN; both list and detail must display the same text. */
+export const resolveMarketCategoryLabel = (label: { 'zh-CN': string; en: string }, language: string): string =>
+    /^zh(?:-|_|$)/i.test(language) ? traditionalMarketText(label['zh-CN']) : label.en;
 
 const localizeInline = (node: ReadmeInline): ReadmeInline => {
     switch (node.type) {

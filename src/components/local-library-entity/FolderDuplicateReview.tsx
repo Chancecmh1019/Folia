@@ -8,7 +8,6 @@ const MAX_VISIBLE_TRACKS = 10;
 const copy = {
     en: ['Review possible duplicates', 'Matches are suggestions based on embedded title, artist and duration. They may be different editions. No files are deleted or moved.', 'No possible duplicates in this folder.', 'Showing groups:', 'Tracks in this group:', 'Open metadata editor'],
     'zh-TW': ['檢視疑似重複曲目', '依內嵌曲名、歌手與長度找出候選，可能是不同發行版本。不會刪除或移動檔案。', '這個資料夾沒有疑似重複曲目。', '顯示組數：', '本組曲目數：', '開啟中繼資料編輯器'],
-    'zh-CN': ['查看疑似重复曲目', '根据内嵌曲名、歌手和时长找出候选，可能是不同发行版本。不会删除或移动文件。', '此文件夹没有疑似重复曲目。', '显示组数：', '本组曲目数：', '打开元数据编辑器'],
     ja: ['重複の可能性がある曲を確認', '埋め込み曲名、アーティスト、再生時間から候補を表示します。別の版の場合もあります。ファイルは削除・移動しません。', 'このフォルダーに重複候補はありません。', '表示グループ数：', 'このグループの曲数：', 'メタデータエディターを開く'],
     ko: ['중복 가능성이 있는 곡 검토', '내장 곡 제목, 아티스트, 재생 길이로 찾은 후보입니다. 다른 판본일 수 있습니다. 파일을 삭제하거나 이동하지 않습니다.', '이 폴더에 중복 후보가 없습니다.', '표시 그룹 수:', '이 그룹의 곡 수:', '메타데이터 편집기 열기'],
 };
@@ -16,7 +15,7 @@ const copy = {
 export function FolderDuplicateReview({ songs, onEdit }: { songs: LocalSong[]; onEdit: (song: LocalSong) => void }) {
     const { i18n } = useTranslation();
     const [open, setOpen] = useState(false);
-    const lang = (i18n?.resolvedLanguage ?? i18n?.language ?? 'en') as keyof typeof copy;
+    const lang = (i18n?.resolvedLanguage ?? i18n?.language ?? 'en').replace(/^zh(?:-.*)?$/i, 'zh-TW') as keyof typeof copy;
     const [heading, notice, empty, count, tracks, edit] = copy[lang] ?? copy.en;
     const groups = useMemo(() => open ? findLocalDuplicateReviewGroups(songs) : [], [open, songs]);
     const [page, setPage] = useState(0);

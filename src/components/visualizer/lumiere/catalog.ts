@@ -22,28 +22,28 @@ const LUMIERE_NEUTRAL_OFFSET = ((4898 ^ lumiereScaleMask) + Math.imul(523 ^ lumi
 export const LUMIERE_FAMILY_LABELS: Record<string, string> = {
     zenith: '天光',
     lattice: '窗隙',
-    prism: '棱镜',
+    prism: '稜鏡',
     caustic: '焦散',
     optics: '光路',
     wave: '衍射',
-    botany: '叶脉',
+    botany: '葉脈',
     astral: '星象',
     stage: '追光',
-    motes: '萤尘',
+    motes: '螢塵',
 };
 
 /** 各族的画面，一句话（设置与调试面板里的族说明）。 */
 export const LUMIERE_FAMILY_DESCRIPTIONS: Record<string, string> = {
-    zenith: '顶光：一束或数束光柱从正上方落下，最标准的绘光画面，哪段都能用',
-    lattice: '光穿过百叶、窗格、门缝、树叶，投下条纹与格子影，室内、日常、回忆感',
-    prism: '棱镜分光：白光拆成彩虹色的光束与光谱，色彩最多，适合上扬与副歌',
-    caustic: '水、玻璃与晶体折出的流动光网，池底与杯影，温柔、流动',
-    optics: '光路图解：透镜、焦点、镜面反射、光纤，理性、精密，像实验记录',
-    wave: '干涉与衍射：同心环、双缝条纹、光栅、驻波，抽象、有节奏感',
-    botany: '金色的叶脉、藤蔓、种子与花的线稿在光里生长，安静、有生命感',
-    astral: '星图：轨道、星轨、星座连线、日冕与浑天仪，辽阔、适合副歌与尾声',
-    stage: '舞台追光：聚光灯、探照灯、频闪、激光，浓烟，最有演出感和冲击力',
-    motes: '以烟与光尘为主、几乎没有光束：浮尘、萤火、光雪、极光，最安静，适合间奏与换气',
+    zenith: '頂光：一束或數束光柱從正上方落下，最標準的繪光畫面，哪段都能用',
+    lattice: '光穿過百葉、窗格、門縫、樹葉，投下條紋與格子影，室內、日常、回憶感',
+    prism: '稜鏡分光：白光拆成彩虹色的光束與光譜，色彩最多，適合上揚與副歌',
+    caustic: '水、玻璃與晶體折出的流動光網，池底與杯影，溫柔、流動',
+    optics: '光路圖解：透鏡、焦點、鏡面反射、光纖，理性、精密，像實驗記錄',
+    wave: '干涉與衍射：同心環、雙縫條紋、光柵、駐波，抽象、有節奏感',
+    botany: '金色的葉脈、藤蔓、種子與花的線稿在光裡生長，安靜、有生命感',
+    astral: '星圖：軌道、星軌、星座連線、日冕與渾天儀，遼闊、適合副歌與尾聲',
+    stage: '舞臺追光：聚光燈、探照燈、頻閃、激光，濃煙，最有演出感和衝擊力',
+    motes: '以煙與光塵為主、幾乎沒有光束：浮塵、螢火、光雪、極光，最安靜，適合間奏與換氣',
 };
 
 export const LUMIERE_PROFILES: LumiereProfile[] = [

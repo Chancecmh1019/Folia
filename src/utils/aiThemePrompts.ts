@@ -89,13 +89,13 @@ export const THEME_GENERATION_PROMPT_PREFIX = `Analyze the mood of the provided 
 DUAL THEME REQUIREMENTS:
 1. Generate TWO complete themes: one optimized for LIGHT/DAYLIGHT mode, one for DARK/MIDNIGHT mode.
 2. Both themes should capture the SAME emotional essence of the source text, but with appropriate color palettes for their respective modes.
-3. The theme names must be in Chinese and strictly limited to 10 characters or less. They should reflect both the mood AND the mode (e.g., "忧郁破晓" for light, "忧郁子夜" for dark).
-4. The theme description must be a brief, emotional sentence in Chinese (strictly limited to 15 to 30 Chinese characters) reflecting a stream-of-consciousness style with youth and literary characteristics, capturing a listener's immediate emotional reaction to this song. Do not write formal analytical text. Must be written from a first-person listener perspective.
+3. The theme names must be in Traditional Chinese (Taiwan) and strictly limited to 10 characters or less. They should reflect both the mood AND the mode (e.g., "憂鬱破曉" for light, "憂鬱子夜" for dark).
+4. The theme description must be a brief, emotional sentence in Traditional Chinese (Taiwan) (strictly limited to 15 to 30 Chinese characters) reflecting a stream-of-consciousness style with youth and literary characteristics, capturing a listener's immediate emotional reaction to this song. Do not write formal analytical text. Must be written from a first-person listener perspective.
    GUIDELINES FOR THE EXPRESSIVE STYLE:
    - Stream of Consciousness & Literary Vibe: Emphasize poetic, reflective, or introspective thoughts (e.g., emotional connection, existential thoughts, quiet solitude).
    - Youth & Nostalgia: Associate the mood with nostalgic memories of youth, dreams, seasons, or romantic longing.
    - Spatial & Situational Synesthesia: Translate the music's vibe into a vivid situation, atmosphere, weather, or imagery (e.g., summer breeze, starry sky, quiet room).
-   Examples for reference: "戴上耳机的那一刻，喧嚣的世界瞬间消失了。", "然后，这份爱编织了太阳和所有星星", "你的世界，也包括我在内吗？", "微醺的夏夜吹拂过一阵海风。", "青春是一种眺望的姿态！", "仿佛回到了那个满是汽水味和单车后座的夏天。"。
+   Examples for reference: "戴上耳機的那一刻，喧囂的世界瞬間消失了。", "然後，這份愛編織了太陽和所有星星", "你的世界，也包括我在內嗎？", "微醺的夏夜吹拂過一陣海風。", "青春是一種眺望的姿態！", "彷彿回到了那個滿是汽水味和單車後座的夏天。"。
 
 SOURCE MODE:
 1. If 'Pure instrumental' is yes, the source text below is the song title of a pure instrumental track, not lyrics.
@@ -141,8 +141,8 @@ Return one JSON object with required "light" and "dark" objects. Each theme obje
 Expected JSON structure:
 {
   "light": {
-    "name": "string (max 10 chars, in Chinese)",
-    "description": "string (15-30 chars, in Chinese)",
+    "name": "string (max 10 chars, in Traditional Chinese)",
+    "description": "string (15-30 chars, in Traditional Chinese)",
     "backgroundColor": "hex string",
     "primaryColor": "hex string",
     "accentColor": "hex string",
@@ -156,8 +156,8 @@ Expected JSON structure:
     "lyricsIcons": ["string", "string"]
   },
   "dark": {
-    "name": "string (max 10 chars, in Chinese)",
-    "description": "string (15-30 chars, in Chinese)",
+    "name": "string (max 10 chars, in Traditional Chinese)",
+    "description": "string (15-30 chars, in Traditional Chinese)",
     "backgroundColor": "hex string",
     "primaryColor": "hex string",
     "accentColor": "hex string",

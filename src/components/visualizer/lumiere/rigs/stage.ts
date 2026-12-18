@@ -42,7 +42,7 @@ const CENTER: Frac = [0.5, 0.56];
 /** 独光（n）：一束追光从左上斜打在字上。 */
 export const stageSpot = stage({
     kind: 'stage-spot',
-    label: '独光',
+    label: '獨光',
     mood: 'neutral',
     ...withLamps(({ aspect }) => stageRig([lamp(aspect, [0.14, 0.02], CENTER, { sway: { amplitude: 0.02, period: 12, phase: 0 } })], { x: 0.14, y: 0.02, radius: 0.08, intensity: 0.9, streak: 0.5 })),
     typography: 'horizontal',
@@ -80,7 +80,7 @@ export const stageSearch = stage({
 /** 脚光（q）：台口的一排暖光自下而上。 */
 export const stageFootlight = stage({
     kind: 'stage-footlight',
-    label: '脚光',
+    label: '腳光',
     mood: 'quiet',
     ...withLamps(() => stageRig([0.25, 0.5, 0.75].map(x => shaft({
         x, y: 1.03, angle: -Math.PI / 2, spread: 0.22, width: 0.08, length: 0.7, softness: 0.9, intensity: 0.6, streaks: 0.4, streakFreq: 10, core: 0.3,
@@ -109,7 +109,7 @@ export const stageBacklight = stage({
 /** 针光（q）：一道极窄的光锥，只照亮字那一小块。 */
 export const stagePinspot = stage({
     kind: 'stage-pinspot',
-    label: '针光',
+    label: '針光',
     mood: 'quiet',
     ...withLamps(({ aspect }) => stageRig([lamp(aspect, [0.5, 0.02], CENTER, { spread: 0.03, width: 0.01, intensity: 0.9, core: 0.9 })], null, { ambient: 0.015 })),
     typography: 'horizontal',
@@ -119,7 +119,7 @@ export const stagePinspot = stage({
 /** 频闪（l）：几盏灯随节拍一明一灭地频闪。 */
 export const stageStrobe = stage({
     kind: 'stage-strobe',
-    label: '频闪',
+    label: '頻閃',
     mood: 'loud',
     ...withLamps(({ aspect }) => stageRig([0.1, 0.36, 0.64, 0.9].map((x, i) => lamp(aspect, [x, 0.02], [0.5, 0.6], {
         spread: 0.08, intensity: 0.55, pulse: { amplitude: 0.95, period: 0.5, phase: i * 0.25 },
@@ -132,7 +132,7 @@ export const stageStrobe = stage({
 /** 幕缝（q）：帷幕的缝隙里透出一道竖直的光。 */
 export const stageCurtain = stage({
     kind: 'stage-curtain',
-    label: '幕缝',
+    label: '幕縫',
     mood: 'quiet',
     light: () => stageRig([shaft({ spread: 0.01, width: 0.04, length: 1.6, softness: 0.5, intensity: 0.9, streaks: 0.3, core: 0.7, sway: undefined })],
         { x: 0.5, y: -0.02, radius: 0.08, intensity: 0.8, streak: 0.5 }, { ambient: 0.02 }),

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { anchorPointToPx } from '../../utils/ponder/resolvePonderAnchors';
 import type { PonderStageScreen } from '../../utils/ponder/ponderStageLayout';
 import type { PonderAnchorSource, PonderRect, PonderTimelinePlan } from '../../types/ponder';
@@ -25,7 +26,11 @@ type PonderActorsProps = {
     screen: PonderStageScreen;
 };
 
+const argumentLabels: Readonly<Record<string, string>> = { zh: '參數', ja: '引数', ko: '인수' };
+
 const PonderActors: React.FC<PonderActorsProps> = ({ plan, rects, anchors, nodes, screen }) => {
+    const { i18n } = useTranslation();
+    const language = (i18n.resolvedLanguage ?? i18n.language ?? 'en').toLowerCase().split('-')[0];
     const keypressSteps = plan.entries.filter(entry => entry.step.kind === 'keypress');
 
     return (
@@ -49,7 +54,7 @@ const PonderActors: React.FC<PonderActorsProps> = ({ plan, rects, anchors, nodes
                         style={point ? { left: point.x, top: point.y, opacity: 0 } : { opacity: 0 }}
                     >
                         {step.keys.map(key => (
-                            <PonderKeyCombo key={key} combo={key} accent="var(--st-accent)" surface="var(--st-card)" text="var(--st-t1)" />
+                            <PonderKeyCombo key={key} combo={key === 'Argument' ? argumentLabels[language] ?? key : key} accent="var(--st-accent)" surface="var(--st-card)" text="var(--st-t1)" />
                         ))}
                     </div>
                 );

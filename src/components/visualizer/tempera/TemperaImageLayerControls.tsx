@@ -57,15 +57,15 @@ interface TemperaImageLayerControlsProps {
 const POOL_RESULT_WORDS = {
     add: {
         addedKey: 'options.temperaLayerImagesAdded',
-        addedDefault: '已添加 {{count}} 张图片',
+        addedDefault: '已新增 {{count}} 張圖片',
         notAddedKey: 'options.temperaLayerImagesNotAdded',
-        notAddedDefault: '未添加 {{count}} 张图片',
+        notAddedDefault: '未新增 {{count}} 張圖片',
     },
     import: {
         addedKey: 'options.temperaPoolImported',
-        addedDefault: '已导入 {{count}} 张图片',
+        addedDefault: '已匯入 {{count}} 張圖片',
         notAddedKey: 'options.temperaPoolImportNotAdded',
-        notAddedDefault: '未导入 {{count}} 张图片',
+        notAddedDefault: '未匯入 {{count}} 張圖片',
     },
 } as const;
 
@@ -288,7 +288,7 @@ const TemperaImageLayerControls: React.FC<TemperaImageLayerControlsProps> = ({
             link.download = `${sanitizeDownloadFileName(
                 // Falls back to the shipped Chinese name: the key is new and a stale locale
                 // file would otherwise name the file after the raw key.
-                t('options.temperaExportBaseName') || '凝彩参数-画布图片备份',
+                t('options.temperaExportBaseName') || '凝彩引數-畫布圖片備份',
             )}-${formatLocalDateStamp()}.zip`;
             document.body.appendChild(link);
             link.click();
@@ -299,19 +299,19 @@ const TemperaImageLayerControls: React.FC<TemperaImageLayerControlsProps> = ({
             // pool shows and the one the backup holds can differ; say so instead of letting the
             // user discover it on a restore.
             const notes = [t('options.temperaPoolExported', {
-                defaultValue: '已导出 {{count}} 张图片',
+                defaultValue: '已匯出 {{count}} 張圖片',
                 count: archive.exported,
             })];
             if (archive.skipped > 0) {
                 notes.push(t('options.temperaPoolExportSkipped', {
-                    defaultValue: '{{count}} 张的原文件已丢失，未写入备份',
+                    defaultValue: '{{count}} 張的原檔案已丟失，未寫入備份',
                     count: archive.skipped,
                 }));
             }
             setStatusMessage({ type: 'success', text: notes.join(' · ') });
         } catch (error) {
             console.error('[Tempera] canvas image pool export failed:', error);
-            setStatusMessage({ type: 'error', text: t('options.temperaPoolExportFailed') || '导出失败' });
+            setStatusMessage({ type: 'error', text: t('options.temperaPoolExportFailed') || '匯出失敗' });
         } finally {
             setBusy('idle');
         }
@@ -326,7 +326,7 @@ const TemperaImageLayerControls: React.FC<TemperaImageLayerControlsProps> = ({
         // before reading or writing the selected archive.
         if (mode === 'replace' && draft.layerImages.length > 0
             && !window.confirm(t('options.temperaImportConfirmReplace', {
-                defaultValue: '替换导入会先清空当前 {{count}} 张图片，确定继续？',
+                defaultValue: '替換匯入會先清空目前 {{count}} 張圖片，確定繼續？',
                 count: draft.layerImages.length,
             }))) {
             return;
@@ -364,10 +364,10 @@ const TemperaImageLayerControls: React.FC<TemperaImageLayerControlsProps> = ({
                     type: 'error',
                     text: result.truncated > 0
                         ? t('options.temperaPoolImportNotAdded', {
-                            defaultValue: '未导入 {{count}} 张图片',
+                            defaultValue: '未匯入 {{count}} 張圖片',
                             count: notAdded,
                         })
-                        : (t('options.temperaPoolImportEmpty') || '这份备份里没有可用的图片'),
+                        : (t('options.temperaPoolImportEmpty') || '這份備份裡沒有可用的圖片'),
                 });
                 return;
             }
@@ -408,8 +408,8 @@ const TemperaImageLayerControls: React.FC<TemperaImageLayerControlsProps> = ({
             setStatusMessage({
                 type: 'error',
                 text: error instanceof TemperaArchiveTooLargeError
-                    ? (t('options.temperaPoolImportTooLarge') || '已取消导入：备份解压后预计超过 512 MB，疑似损坏或压缩炸弹')
-                    : (t('options.temperaPoolImportFailed') || '导入失败'),
+                    ? (t('options.temperaPoolImportTooLarge') || '已取消匯入：備份解壓後預計超過 512 MB，疑似損壞或壓縮炸彈')
+                    : (t('options.temperaPoolImportFailed') || '匯入失敗'),
             });
         } finally {
             if (activeWriteAbortRef.current === abortController) activeWriteAbortRef.current = null;

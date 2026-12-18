@@ -1,4 +1,4 @@
-import { localizeMarketText, traditionalMarketText } from './traditionalMarketText';
+import { localizeMarketText, resolveMarketCategoryLabel, traditionalMarketText } from './traditionalMarketText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, Boxes, CheckSquare, CircleCheck, CloudOff, Download, ExternalLink, FolderOpen, Power, RefreshCw, Store, TriangleAlert, Upload, X } from 'lucide-react';
@@ -133,7 +133,7 @@ export const ModsWorkbench: React.FC<ModsWorkbenchProps> = ({ classes, isDayligh
     const categoryLabel = useCallback((id: string) => {
         const category = catalog?.categories.find((entry) => entry.id === id);
         if (!category) return id === 'other' ? t('mods.view.categoryOther') : id;
-        return marketLanguage.startsWith('zh') ? localizeMarketText(category.label['zh-CN'], marketLanguage) : category.label.en;
+        return resolveMarketCategoryLabel(category.label, marketLanguage);
     }, [catalog, marketLanguage, t]);
 
     const items = useMemo(() => buildModViewItems(mods, catalog, categoryLabel).map((item) => ({

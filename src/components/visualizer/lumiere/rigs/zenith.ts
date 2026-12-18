@@ -35,7 +35,7 @@ export const zenithFan = zenith({
 /** 圣环（n）：光柱 + 大号量角器光环，光源眩光更大。 */
 export const zenithHalo = zenith({
     kind: 'zenith-halo',
-    label: '圣环',
+    label: '聖環',
     mood: 'neutral',
     light: rig([shaft({ spread: 0.07 }), fan({ spread: 0.42, intensity: 0.24 })], {}, { ...GLARE, radius: 0.2, intensity: 1.2, streak: 0.7 }),
     lineArt: context => mergeSpecs(
@@ -52,7 +52,7 @@ export const zenithHalo = zenith({
 /** 游光（q）：一道光柱左右大幅摆动，扫过字行。 */
 export const zenithDrift = zenith({
     kind: 'zenith-drift',
-    label: '游光',
+    label: '遊光',
     mood: 'quiet',
     light: rig([shaft({ sway: { amplitude: 0.2, period: 9, phase: 0 }, intensity: 0.85 }), fan({ intensity: 0.2, sway: { amplitude: 0.2, period: 9, phase: 0 } })], { density: 0.9 }),
     typography: 'horizontal',
@@ -63,7 +63,7 @@ export const zenithDrift = zenith({
 /** 双柱（n）：两道平行顶光，字在两柱之间，光柱缓慢相向摆动。 */
 export const zenithTwin = zenith({
     kind: 'zenith-twin',
-    label: '双柱',
+    label: '雙柱',
     mood: 'neutral',
     light: rig([
         shaft({ x: 0.33, spread: 0.06, sway: { amplitude: 0.06, period: 12, phase: 0 } }),
@@ -140,7 +140,7 @@ export const zenithDescent = zenith({
 /** 余烬（q）：光柱将熄，只剩烟里的暖色余光与上飘的火星。 */
 export const zenithEmber = zenith({
     kind: 'zenith-ember',
-    label: '余烬',
+    label: '餘燼',
     mood: 'quiet',
     light: rig([
         shaft({ intensity: 0.45, tint: [1, 0.7, 0.5], pulse: { amplitude: 0.2, period: 5, phase: 0 } }),

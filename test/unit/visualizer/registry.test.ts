@@ -61,7 +61,7 @@ describe('visualizer registry', () => {
     it('uses label fallback when the translation key is missing', () => {
         const label = getVisualizerModeLabel('partita', key => key);
 
-        expect(label).toBe('云阶');
+        expect(label).toBe('雲階');
     });
 
     // What a mod's style looks like once the loader has turned it into an entry: no icon, no command.

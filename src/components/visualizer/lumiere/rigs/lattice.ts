@@ -26,7 +26,7 @@ const sparks = (region?: [number, number, number, number]) => ({ aspect, random 
 /** 百叶（n）：左上的窗透进一道宽斜光，百叶把它切成一条条平行的光带。 */
 export const latticeBlinds = lattice({
     kind: 'lattice-blinds',
-    label: '百叶',
+    label: '百葉',
     mood: 'neutral',
     light: rig([windowBeam({ gobo: { pattern: 'blinds', frequency: 13, duty: 0.52, drift: 0.02 } })],
         { driftX: 0.012, driftY: -0.02 }, { ...GLARE, x: 0.1, y: 0.06, radius: 0.16, intensity: 0.8 }),
@@ -94,7 +94,7 @@ export const latticeRose = lattice({
 /** 门缝（q）：左边一道门缝，极窄的光横着划过画面。 */
 export const latticeSlit = lattice({
     kind: 'lattice-slit',
-    label: '门缝',
+    label: '門縫',
     mood: 'quiet',
     light: rig([shaft({ x: 0.1, y: 0.42, angle: 0.06, spread: 0.02, width: 0.012, length: 2.4, intensity: 1, streaks: 0.3, streakFreq: 3, core: 0.8, sway: { amplitude: 0.01, period: 15, phase: 0 } })],
         { density: 0.8, ambient: 0.015 }, { ...GLARE, x: 0.1, y: 0.42, radius: 0.08, intensity: 0.8, streak: 0.9 }),
@@ -125,7 +125,7 @@ export const latticeShoji = lattice({
 /** 格栅（n）：菱形格栅的光影在字上流动。 */
 export const latticeGrille = lattice({
     kind: 'lattice-grille',
-    label: '格栅',
+    label: '格柵',
     mood: 'neutral',
     light: rig([windowBeam({ width: 0.4, spread: 0.12, intensity: 1, gobo: { pattern: 'lattice', frequency: 9, duty: 0.62, drift: 0.04 } })],
         { driftX: 0.01 }, { ...GLARE, x: 0.1, y: 0.06, radius: 0.14, intensity: 0.7 }),
@@ -140,7 +140,7 @@ export const latticeGrille = lattice({
 /** 扫窗（n）：光源在动，百叶的影子扫过整句。 */
 export const latticeSweep = lattice({
     kind: 'lattice-sweep',
-    label: '扫窗',
+    label: '掃窗',
     mood: 'neutral',
     light: rig([windowBeam({ angle: 0.75, width: 0.3, intensity: 1, sway: { amplitude: 0.32, period: 10, phase: 0 }, gobo: { pattern: 'blinds', frequency: 11, duty: 0.55, drift: 0.05 } })],
         { driftX: 0.01 }, { ...GLARE, x: 0.1, y: 0.06, radius: 0.14, intensity: 0.7 }),
@@ -156,7 +156,7 @@ export const latticeSweep = lattice({
 /** 叶隙（q）：树叶缝隙里漏下来的斑驳光，随风摇曳。 */
 export const latticeKomorebi = lattice({
     kind: 'lattice-komorebi',
-    label: '叶隙',
+    label: '葉隙',
     mood: 'quiet',
     light: rig([
         shaft({ x: 0.35, y: -0.05, angle: 1.35, spread: 0.2, width: 0.2, length: 1.3, softness: 0.7, intensity: 1, streaks: 0.2, core: 0.3,

@@ -1,3 +1,4 @@
+import { resolvePonderActionUrl } from '@/services/ponder/ponderActionUrl';
 import { describe, expect, it } from 'vitest';
 import { PONDER_TARGET_LIST, findPonderTarget } from '@/components/ponder/ponderRegistry';
 import { compilePonderScene } from '@/utils/ponder/compilePonderTimeline';
@@ -214,14 +215,19 @@ describe('ponder registry', () => {
         }));
     });
 
-    it('章节里的外链都是 https 绝对地址', () => {
+    it('uses HTTPS external destinations or the exact first-party guide alias', () => {
         PONDER_TARGET_LIST.forEach(target => {
             target.scenes.forEach(scene => {
                 if (scene.action?.kind !== 'openUrl') return;
-                expect(
-                    scene.action.url.startsWith('https://'),
-                    `${target.id}/${scene.id} 的外链不是 https 绝对地址：${scene.action.url}`,
-                ).toBe(true);
+                const url = scene.action.url;
+                if (url === '/guide/') {
+                    expect([target.id, scene.id]).toEqual(['help-page', 'help-page-docs']);
+                    expect(resolvePonderActionUrl(url, false, 'https://folio.example'))
+                        .toBe('https://folio.example/guide/');
+                    expect(new URL(resolvePonderActionUrl(url, true)).protocol).toBe('https:');
+                } else {
+                    expect(new URL(url).protocol, `${target.id}/${scene.id}: ${url}`).toBe('https:');
+                }
             });
         });
     });

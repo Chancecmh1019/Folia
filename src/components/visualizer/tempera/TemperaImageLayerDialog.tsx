@@ -53,9 +53,9 @@ export type TemperaPoolBusyAction = 'idle' | 'adding' | 'exporting' | 'importing
  * footer that never dims, so it is also where an import that outlived its button has to show.
  */
 const BUSY_LABELS: Record<Exclude<TemperaPoolBusyAction, 'idle'>, { key: string; fallback: string }> = {
-    adding: { key: 'options.temperaPoolBusyAdd', fallback: '正在添加…' },
-    exporting: { key: 'options.temperaPoolBusyExport', fallback: '正在导出…' },
-    importing: { key: 'options.temperaPoolBusyImport', fallback: '正在导入…' },
+    adding: { key: 'options.temperaPoolBusyAdd', fallback: '正在新增…' },
+    exporting: { key: 'options.temperaPoolBusyExport', fallback: '正在匯出…' },
+    importing: { key: 'options.temperaPoolBusyImport', fallback: '正在匯入…' },
 };
 
 /**
@@ -175,11 +175,11 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
             onClose={requestClose}
             closeDisabled={writeLocked}
             closeDisabledTitle={writeLocked
-                ? (t('options.temperaPoolWaitToSave') || '还有图片在处理，完成后才能保存')
+                ? (t('options.temperaPoolWaitToSave') || '還有圖片在處理，完成後才能儲存')
                 : undefined}
             isDaylight={isDaylight}
-            title={t('options.temperaImageSection') || '画布图片'}
-            description={`${t('options.temperaLayerImageHint') || '每个分镜会从图片池里随机取一张，位置由对齐倾向决定。'}\n${t('options.temperaLayerImageSaveHint') || '改动会在关闭本窗口时写入。'}`}
+            title={t('options.temperaImageSection') || '畫布圖片'}
+            description={`${t('options.temperaLayerImageHint') || '每個分鏡會從圖片集裡隨機取一張，位置由對齊傾向決定。'}\n${t('options.temperaLayerImageSaveHint') || '改動會在關閉本視窗時寫入。'}`}
             size="l"
             fill
             headerActions={(
@@ -197,7 +197,7 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
             footer={(
                 <div className="flex w-full flex-wrap items-center gap-2">
                     <PoolAction
-                        label={t('options.temperaAddLayerImage') || '添加图片'}
+                        label={t('options.temperaAddLayerImage') || '新增圖片'}
                         icon={<ImagePlus size={14} />}
                         tokens={tokens}
                         disabled={full || busy !== 'idle'}
@@ -212,7 +212,7 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
                         onChoose={openImportPicker}
                     />
                     <PoolAction
-                        label={t('options.temperaExportImages') || '导出备份'}
+                        label={t('options.temperaExportImages') || '匯出備份'}
                         icon={<Download size={14} />}
                         tokens={tokens}
                         disabled={images.length === 0 || busy !== 'idle'}
@@ -248,12 +248,12 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
                             // started the run has closed, nothing else on screen mentions it.
                             // Names the consequence, where the busy label names the action.
                             title={writeLocked
-                                ? (t('options.temperaPoolWaitToSave') || '还有图片在处理，完成后才能保存')
+                                ? (t('options.temperaPoolWaitToSave') || '還有圖片在處理，完成後才能儲存')
                                 : undefined}
                             className={`rounded-full border px-5 py-2 text-sm transition-colors disabled:opacity-35 disabled:hover:bg-transparent ${tokens.hoverSurfaceClass}`}
                             style={{ color: tokens.textPrimary, borderColor: tokens.line }}
                         >
-                            {t('options.temperaLayerImageSave') || '保存'}
+                            {t('options.temperaLayerImageSave') || '儲存'}
                         </button>
                     </span>
                 </div>
@@ -273,12 +273,12 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
                     >
                         <div className="space-y-2">
                             <span className="text-sm" style={{ color: tokens.textPrimary }}>
-                                {t('options.temperaLayerImageDepth') || '图层位置'}
+                                {t('options.temperaLayerImageDepth') || '圖層位置'}
                             </span>
                             <div className="flex flex-wrap gap-2">
                                 {([
-                                    ['back', t('options.temperaLayerImageBack') || '歌词之后'],
-                                    ['front', t('options.temperaLayerImageFront') || '歌词之前'],
+                                    ['back', t('options.temperaLayerImageBack') || '歌詞之後'],
+                                    ['front', t('options.temperaLayerImageFront') || '歌詞之前'],
                                 ] as const).map(([value, label]) => (
                                     <Chip
                                         key={value}
@@ -291,7 +291,7 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
                             </div>
                         </div>
                         <TemperaRangeControl
-                            label={t('options.temperaLayerImageFrequency') || '出现频率'}
+                            label={t('options.temperaLayerImageFrequency') || '出現頻率'}
                             value={frequency}
                             min={0}
                             max={1}
@@ -303,7 +303,7 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
 
                     {images.length === 0 ? (
                         <p className="py-6 text-center text-xs opacity-50" style={{ color: tokens.textSecondary }}>
-                            {t('options.temperaLayerImageEmpty') || '还没有图片。加入立绘、logo 或纹理后，每个分镜会随机取用。'}
+                            {t('options.temperaLayerImageEmpty') || '還沒有圖片。加入立繪、logo 或紋理後，每個分鏡會隨機取用。'}
                         </p>
                     ) : (
                         <div className="grid gap-3 sm:grid-cols-2">
@@ -331,7 +331,7 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
                     itself stays live: a zip can still replace the whole pool. */}
                 {!full && (
                     <p className="text-xs opacity-50" style={{ color: tokens.textSecondary }}>
-                        {t('options.temperaLayerImageDropHint') || '也可以把文件拖到这里'}
+                        {t('options.temperaLayerImageDropHint') || '也可以把檔案拖到這裡'}
                     </p>
                 )}
             </div>

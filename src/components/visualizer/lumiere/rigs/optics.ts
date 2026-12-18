@@ -47,7 +47,7 @@ const AXIS = 0.4;
 /** 会聚（n）：平行光经凸透镜会聚到焦点。 */
 export const opticsConvex = optics({
     kind: 'optics-convex',
-    label: '会聚',
+    label: '會聚',
     mood: 'neutral',
     light: ({ aspect }) => opticsRig([0.3, 0.4, 0.5].flatMap(y => [
         ray(aspect, [-0.02, y], [0.42, y]),
@@ -66,7 +66,7 @@ export const opticsConvex = optics({
 /** 发散（q）：凹透镜把平行光打散，虚焦点在透镜前面（虚线）。 */
 export const opticsConcave = optics({
     kind: 'optics-concave',
-    label: '发散',
+    label: '發散',
     mood: 'quiet',
     light: ({ aspect }) => opticsRig([0.32, 0.4, 0.48].flatMap(y => [
         ray(aspect, [-0.02, y], [0.42, y], { intensity: 0.7 }),
@@ -151,7 +151,7 @@ export const opticsBench = optics({
 /** 潜望（n）：光线在两面镜之间折返，从上面拐到下面。 */
 export const opticsPeriscope = optics({
     kind: 'optics-periscope',
-    label: '潜望',
+    label: '潛望',
     mood: 'neutral',
     light: ({ aspect }) => opticsRig([
         ray(aspect, [1.02, 0.14], [0.3, 0.14], { width: 0.02 }),
@@ -172,7 +172,7 @@ export const opticsPeriscope = optics({
 /** 光纤（l）：光在一条弯曲的光纤里全反射前进，从另一头喷出一锥光。 */
 export const opticsFiber = optics({
     kind: 'optics-fiber',
-    label: '光纤',
+    label: '光纖',
     mood: 'loud',
     light: () => opticsRig([
         { x: 0.84, y: 0.2, angle: -0.5, spread: 0.3, width: 0.02, length: 0.9, softness: 0.6, intensity: 1.2, streaks: 0.5, streakFreq: 9, streakSpeed: 0.1, core: 0.6,
@@ -211,7 +211,7 @@ export const opticsPinhole = optics({
 /** 望远（l）：物镜把平行光聚到焦点，目镜再把它变成更细的平行光。 */
 export const opticsTelescope = optics({
     kind: 'optics-telescope',
-    label: '望远',
+    label: '望遠',
     mood: 'loud',
     light: ({ aspect }) => opticsRig([0.3, 0.5].flatMap(y => [
         ray(aspect, [-0.02, y], [0.28, y], { width: 0.02 }),
@@ -233,7 +233,7 @@ export const opticsTelescope = optics({
 /** 追迹（l）：几条光线在画面里反复折射，织成一张网。 */
 export const opticsRaytrace = optics({
     kind: 'optics-raytrace',
-    label: '追迹',
+    label: '追跡',
     mood: 'loud',
     light: ({ aspect, random }) => {
         const points: Frac[] = Array.from({ length: 7 }, (_, i) => [0.05 + (i / 6) * 0.9, 0.1 + random() * 0.55]);

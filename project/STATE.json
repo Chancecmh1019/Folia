@@ -12,7 +12,7 @@
     "relatedUpstreamTests": "418 mocked KuGou/QQ and playback tests for the preceding change; 190 mocked queue, recovery, lyrics and restore tests plus typecheck for stale lyric request handling",
     "fullSuite": "previous baseline: 18430 passed, 13 failed, 8 skipped, 5 errors; seven failures also reproduced on untouched upstream",
     "latestProviderRegression": "142 local provider/source suites: 2309 passed, 2 skipped, 2 failures traced to an outdated QQ-default assertion and an empty, untracked Audius directory. After correcting the assertion and removing the empty directory, both affected suites passed independently (71 and 9 tests). A separate Electron cache warning does not establish packaged desktop readiness. Live search and direct permitted playback require separate acceptance.",
-    "latestLocaleCoverage": "Taiwan Traditional Chinese 7506/7506; Japanese and Korean 4751/7507 each, no blank, interpolation errors or extra keys. All Moments strings and 43 HiFi setup, volume and device strings are complete. Latest 1021 local language and HiFi tests passed; both new locales remain disabled.",
+    "latestLocaleCoverage": "Renderer catalog keys match: 7,113/7,113 in zh-TW, ja and ko against en; no blank or interpolation mismatches. Separate runtime checks cover demo subtitles, timed lyrics, market fallback and generated themes. Key parity alone does not verify every reachable string.",
     "requirementsRegister": "project/REQUIREMENTS.md",
     "ytmSession": "157 mocked tests passed, plus typecheck; live macOS and actual service session lifetime unverified",
     "ytmMetadata": "412 YTM tests across 20 files passed locally using synthetic service responses. The bridge suite uses the real Folium host store and built-in grants. Removing the single metadata grant reproduced the preference and signed-in Explore failures. Live accounts and published installers remain unverified.",
@@ -54,7 +54,7 @@
       "Verify Windows, macOS, Linux, and Web from exact matching release evidence; merge via PR only after gates. Then verify the actual Cloudflare Pages and Worker revisions independently before claiming publication."
     ]
   },
-  "next": "Verify the Cloudflare-only cleanup and continue localization on the active candidate. Japanese and Korean remain locked pending strict completion. Verify established providers independently: direct permitted audio and exact recording, not catalog or preview. Do not pursue blocked provider integrations or release them as placeholders.",
+  "next": "On draft #117 verify the remaining-Simplified-Chinese correction with the mobile Settings visualizer and exact-commit Windows, macOS, Linux and Web checks. Do not merge or deploy until qualification. Preserve externally blocked authorized provider verification separately.",
   "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c",
   "priorRecordedRelease": {
     "tag": "v0.0.1-web.preview.4",
@@ -176,5 +176,12 @@
     },
     "soundCloudCatalog": "Official Client Credentials token exchange, refresh and strictly playable public catalog filtering implemented in an unrouted opt-in adapter. Three Node contract tests passed. Need protected rate controls, shared credential token reuse, official player and real catalog/audio before enabling.",
     "webHostingMigration": "Pages https://folia-one.pages.dev/ live on full SHA 4425cc76557432f59d1f7d9d9927bda519f163df; internally bound folia Worker d7d1135, no Vercel forwarding. Exact hosted build receipt, dynamic JS, API JSON 404 and real guest Coward catalog top result verified. Audius actual natural completion at 48.4815s independently on Worker and Pages. QQ login and Coward audio not yet qualified; Vercel unchanged. The next local candidate removes Audius from Web and desktop, defaults to QQ while preserving a saved source choice, and retains historical QA and user data. The live Pages login channel probe confirms configured=false; guest search remains available without a user API."
+  },
+  "releasePreparation": {
+    "objective": "v0.0.1-dev.2 coordinated qualification; correct residual Simplified Chinese first",
+    "pullRequest": 117,
+    "branch": "engineering/dev2-parity-validation",
+    "productionStatus": "Not promoted by this candidate; merging main triggers Cloudflare Pages Production automatically.",
+    "pending": "Exact corrected candidate qualification and public SHA verification; live provider account and playback confirmation are separate."
   }
 }

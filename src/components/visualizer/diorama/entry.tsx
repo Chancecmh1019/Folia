@@ -15,7 +15,7 @@ export default defineVisualizer({
     mode: 'diorama',
     order: 120,
     labelKey: 'ui.visualizerDiorama',
-    labelFallback: '镜台',
+    labelFallback: '鏡臺',
     previewSeed: 'diorama',
     previewStartOffset: 0,
     // 镜台：不同景深上的方块

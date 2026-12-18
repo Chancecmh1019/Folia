@@ -66,7 +66,7 @@ const TemperaImageImportMenu: React.FC<TemperaImageImportMenuProps> = ({
                 style={{ color: tokens.textPrimary, borderColor: tokens.line }}
             >
                 <Upload size={14} />
-                {t('options.temperaImportImages') || '导入备份'}
+                {t('options.temperaImportImages') || '匯入備份'}
                 <ChevronDown size={12} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
             </button>
 
@@ -88,7 +88,7 @@ const TemperaImageImportMenu: React.FC<TemperaImageImportMenuProps> = ({
                         className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors disabled:opacity-35 disabled:hover:bg-transparent ${tokens.hoverSurfaceClass}`}
                     >
                         <Plus size={14} className="shrink-0" />
-                        {t('options.temperaImportAppendImages') || '追加到当前图片池'}
+                        {t('options.temperaImportAppendImages') || '追加到目前圖片集'}
                     </button>
                     <button
                         type="button"
@@ -97,7 +97,7 @@ const TemperaImageImportMenu: React.FC<TemperaImageImportMenuProps> = ({
                         className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${tokens.hoverSurfaceClass}`}
                     >
                         <Replace size={14} className="shrink-0" />
-                        {t('options.temperaImportReplaceImages') || '替换当前图片池'}
+                        {t('options.temperaImportReplaceImages') || '替換目前圖片集'}
                     </button>
                 </div>
             )}

@@ -900,6 +900,18 @@
           }
         },
         {
+          "id": "traditional-visualizer-examples",
+          "kind": "fix",
+          "scope": "i18n",
+          "summary": "Use Traditional Chinese in visualizer samples and source labels",
+          "detail": {
+            "en": "Convert the built-in preview lyrics, translations, backing subtitles and Simplified Chinese source labels to Traditional Chinese. Timing and non-Chinese source lines are unchanged.",
+            "zh-TW": "將歌詞動畫預覽的內建示範歌詞、翻譯、和聲字幕及模組商店的簡體分類改為繁體中文，保留原有時間碼及非中文原文。",
+            "ja": "歌詞アニメーションの組み込みサンプル、翻訳、コーラス字幕、モジュールストアの簡体字ラベルを繁体字に揃えました。タイミングと中国語以外の原文は変わりません。",
+            "ko": "가사 애니메이션 예시 가사, 번역, 코러스 자막 및 모듈 마켓의 간체 분류를 번체로 바꿨습니다. 시간 정보와 중국어 이외의 원문은 유지됩니다."
+          }
+        },
+        {
           "id": "web-source-limits",
           "kind": "scope",
           "scope": "web",

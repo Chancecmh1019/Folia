@@ -39,7 +39,7 @@ export const prismSplit = prism({
 /** 光谱带（n）：一条横贯画面的连续光谱带，字在带上。 */
 export const prismBand = prism({
     kind: 'prism-band',
-    label: '光谱带',
+    label: '光譜帶',
     mood: 'neutral',
     light: rig([shaft({ x: -0.05, y: 0.4, angle: 0.12, spread: 0.05, width: 0.16, length: 2.5, softness: 0.4, intensity: 0.9, streaks: 0.25, streakFreq: 6, core: 0.3, spectrum: 1,
         sway: { amplitude: 0.02, period: 14, phase: 0 } })], { density: 0.8 }, null),
@@ -51,7 +51,7 @@ export const prismBand = prism({
 /** 虹边（q）：顶光的边缘带一点点色散彩边。 */
 export const prismFringe = prism({
     kind: 'prism-fringe',
-    label: '虹边',
+    label: '虹邊',
     mood: 'quiet',
     light: rig([
         shaft({ spread: 0.1, softness: 0.3, spectrum: 0.35, intensity: 0.9 }),
@@ -86,7 +86,7 @@ export const prismShard = prism({
 /** 谱线（q）：暗场里一排竖直的发射谱线，字像是谱线的标注。 */
 export const prismLines = prism({
     kind: 'prism-lines',
-    label: '谱线',
+    label: '譜線',
     mood: 'quiet',
     light: rig([
         tinted([1, 0.35, 0.3], { x: 0.22, y: -0.05, angle: Math.PI / 2 }),
@@ -165,7 +165,7 @@ export const prismDroplet = prism({
 /** 扫谱（n）：光谱带像扫描一样沿字行扫过。 */
 export const prismSweep = prism({
     kind: 'prism-sweep',
-    label: '扫谱',
+    label: '掃譜',
     mood: 'neutral',
     light: rig([shaft({ x: 0.5, y: -0.1, angle: Math.PI / 2, spread: 0.08, width: 0.1, length: 1.4, softness: 0.4, intensity: 0.95, streaks: 0.2, core: 0.3, spectrum: 1,
         sway: { amplitude: 0.35, period: 8, phase: 0 } })], { density: 0.9 }, { ...GLARE, y: -0.05, intensity: 0.6 }),

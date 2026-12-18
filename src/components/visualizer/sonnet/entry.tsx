@@ -24,7 +24,7 @@ export default defineVisualizer({
     mode: 'sonnet',
     order: 10,
     labelKey: 'ui.visualizerSonnet',
-    labelFallback: '商籁',
+    labelFallback: '商籟',
     previewSeed: 'sonnet',
     previewStartOffset: 0,
     // 商籁：海报式边框与角标

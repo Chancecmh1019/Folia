@@ -16,7 +16,7 @@ const fringes = (spec: WaveSpec) => ({ wave: spec });
 /** 双缝（n）：顶光穿过挡板上的两道缝，下方屏上是明暗相间的干涉条纹。 */
 export const waveSlits = wave({
     kind: 'wave-slits',
-    label: '双缝',
+    label: '雙縫',
     mood: 'neutral',
     light: rig([shaft({ spread: 0.05, width: 0.04, length: 0.6, intensity: 0.9 })], { density: 0.9 }, GLARE,
         fringes({ mode: 'slits', cx: 0.5, cy: 0.72, radius: 0.3, frequency: 5, speed: 0.4, strength: 0.55 })),
@@ -33,7 +33,7 @@ export const waveSlits = wave({
 /** 牛顿环（q）：一圈圈明暗相间的同心环，字在环心。 */
 export const waveNewton = wave({
     kind: 'wave-newton',
-    label: '牛顿环',
+    label: '牛頓環',
     mood: 'quiet',
     light: rig([shaft({ spread: 0.06, width: 0.04, length: 0.6, intensity: 0.6 })], { density: 0.7 }, { ...GLARE, intensity: 0.5 },
         fringes({ mode: 'rings', cx: 0.5, cy: 0.5, radius: 0.4, frequency: 5, speed: 0.3, strength: 0.5, shield: 0.75 })),
@@ -46,7 +46,7 @@ export const waveNewton = wave({
 /** 艾里斑（q）：一个点光源的衍射亮斑与一圈圈淡淡的外环。 */
 export const waveAiry = wave({
     kind: 'wave-airy',
-    label: '艾里斑',
+    label: '艾裡斑',
     mood: 'quiet',
     light: rig([shaft({ x: 0.5, y: -0.05, spread: 0.02, width: 0.01, length: 0.6, intensity: 0.5, reach: 0.4 })], { density: 0.6 },
         { x: 0.5, y: 0.4, radius: 0.04, intensity: 1, streak: 0.4 },
@@ -60,7 +60,7 @@ export const waveAiry = wave({
 /** 光栅（n）：一束光打到光栅上，下面分出几级带彩边的衍射光。 */
 export const waveGrating = wave({
     kind: 'wave-grating',
-    label: '光栅',
+    label: '光柵',
     mood: 'neutral',
     light: rig([
         shaft({ spread: 0.01, width: 0.03, length: 2, intensity: 0.9, reach: 0.32, sway: undefined }),
@@ -78,7 +78,7 @@ export const waveGrating = wave({
 /** 波叠（l）：两个点源的圆波相互干涉，明暗的双曲线条纹。 */
 export const waveSources = wave({
     kind: 'wave-sources',
-    label: '波叠',
+    label: '波疊',
     mood: 'loud',
     light: rig([shaft({ spread: 0.15, intensity: 0.4 })], { density: 0.8 }, { ...GLARE, intensity: 0.5 },
         fringes({ mode: 'sources', cx: 0.5, cy: 0.5, radius: 0.46, frequency: 4, speed: 1.2, strength: 0.6, separation: 0.14 })),
@@ -91,7 +91,7 @@ export const waveSources = wave({
 /** 莫尔（n）：两层细光栅错开一点角度，叠出缓慢流动的莫尔光纹。 */
 export const waveMoire = wave({
     kind: 'wave-moire',
-    label: '莫尔',
+    label: '莫爾',
     mood: 'neutral',
     light: rig([
         shaft({ spread: 0.2, width: 0.3, length: 1.3, softness: 0.6, intensity: 0.6, streaks: 0, core: 0.2, gobo: { pattern: 'blinds', frequency: 22, duty: 0.5, drift: 0.02 }, sway: undefined }),
@@ -141,7 +141,7 @@ export const wavePolar = wave({
 /** 驻波（l）：字行上方几条驻波一样的光线，随节拍一起振动。 */
 export const waveStanding = wave({
     kind: 'wave-standing',
-    label: '驻波',
+    label: '駐波',
     mood: 'loud',
     light: rig([0.26, 0.34, 0.42].map((y, i) => shaft({
         x: -0.02, y, angle: 0, spread: 0.004, width: 0.01, length: 3, intensity: 0.7, streaks: 0.6, streakFreq: 4, core: 0.8, sway: undefined,
