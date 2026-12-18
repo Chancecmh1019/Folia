@@ -67,19 +67,19 @@ export const resolveSearchSources = ({
     ];
 };
 
-export type WebSearchNotice = 'backend-missing' | 'runtime-unavailable' | 'sign-in-required' | 'playback-sign-in-required';
+export type SearchSourceNotice = 'backend-missing' | 'runtime-unavailable' | 'sign-in-required' | 'playback-sign-in-required';
 
-export function getWebSearchNotice(
+export function getSearchSourceNotice(
     provider: ProviderAccountSummary | undefined,
     runtime: 'web' | 'desktop',
     access?: 'account' | 'anonymous',
     qqGuestCatalogOnly = false,
-): WebSearchNotice | null {
-    if (runtime !== 'web' || !provider) return null;
+): SearchSourceNotice | null {
+    if (!provider) return null;
     if (!provider.availability.configured) {
         return provider.availability.reason === 'runtime-unavailable' ? 'runtime-unavailable' : 'backend-missing';
     }
-    if (provider.providerId === 'qq' && qqGuestCatalogOnly) {
+    if (runtime === 'web' && provider.providerId === 'qq' && qqGuestCatalogOnly) {
         return provider.status === 'anonymous' && provider.hydration !== 'loading' ? 'playback-sign-in-required' : null;
     }
     if ((access ?? (provider.requiresAccount === false ? 'anonymous' : 'account')) === 'account'
@@ -88,7 +88,7 @@ export function getWebSearchNotice(
 }
 
 /** Missing infrastructure is not evidence that the catalog contains no matches. */
-export function shouldShowSearchNoResults(notice: WebSearchNotice | undefined): boolean {
+export function shouldShowSearchNoResults(notice: SearchSourceNotice | undefined): boolean {
     return notice === undefined || notice === 'playback-sign-in-required';
 }
 
@@ -109,7 +109,8 @@ const getProviderRegistryVersion = () => omni.getProviderRegistryVersion();
 export const useSearchSources = (hasLocalSongs: boolean): {
     sources: SearchSource[];
     activeProviderId: OnlineProviderId;
-    webNotices: ReadonlyMap<SearchSource, WebSearchNotice>;
+    runtime: 'web' | 'desktop';
+    sourceNotices: ReadonlyMap<SearchSource, SearchSourceNotice>;
 } => {
     const storedProviderId = useOnlineProviderAccountStore(state => state.activeProviderId);
     // 这里只看各平台登没登录：点红心、读喜欢列表不改这串字，搜索页不跟着重渲染。
@@ -126,14 +127,15 @@ export const useSearchSources = (hasLocalSongs: boolean): {
         const activeProviderId = resolveActiveProviderId(providers, storedProviderId);
         const runtime = typeof window !== 'undefined' && isModsBridgeAvailable() ? 'desktop' : 'web';
         const qqGuestCatalogOnly = runtime === 'web' && typeof window !== 'undefined' && window.__FOLIA_RUNTIME_CONFIG__?.qqGuestCatalogOnly === true;
-        const webNotices = new Map<SearchSource, WebSearchNotice>();
+        const sourceNotices = new Map<SearchSource, SearchSourceNotice>();
         for (const provider of providers) {
-            const notice = getWebSearchNotice(provider, runtime, getSourceDeclaration(provider.providerId)?.search?.access, qqGuestCatalogOnly);
-            if (notice) webNotices.set(provider.providerId, notice);
+            const notice = getSearchSourceNotice(provider, runtime, getSourceDeclaration(provider.providerId)?.search?.access, qqGuestCatalogOnly);
+            if (notice) sourceNotices.set(provider.providerId, notice);
         }
         return {
             activeProviderId,
-            webNotices,
+            runtime,
+            sourceNotices,
             sources: resolveSearchSources({
                 providers,
                 activeProviderId,

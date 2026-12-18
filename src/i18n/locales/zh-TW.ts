@@ -2199,6 +2199,8 @@ export default {
       "open": "在 Apple Music 開啟"
     },
     "qqSearchRefused": "QQ 音樂拒絕了這次搜尋。若您尚未登入，可在設定中連結帳號後再試，或改用其他音源。",
+    "desktopBackendMissing": "Folia 尚未設定此音源。請檢查音源設定，或選擇其他音源。",
+    "desktopRuntimeUnavailable": "此桌面版本不支援這個音源，請選擇其他音源。",
     "webBackendMissing": "此網站尚未為此音源設定後端服務。仍可能顯示部分搜尋結果，但可能無法登入或完整播放。",
     "webRuntimeUnavailable": "瀏覽器無法使用此音源，請選擇其他音源。",
     "webSignInRequired": "請登入，以使用此音源提供的完整曲庫與可播放內容。",

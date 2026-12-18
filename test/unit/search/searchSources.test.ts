@@ -8,7 +8,7 @@ import type { ProviderAccountSummary } from '@/types/onlineMusic';
 // The hook beside the rule reads the Navidrome switch at import; the rule itself is pure.
 vi.mock('@/services/navidromeService', () => ({ getNavidromeConfig: () => null, isNavidromeEnabled: () => false }));
 
-const { getWebSearchNotice, resolveSearchSources, shouldShowSearchNoResults } = await import('@/components/app/search/searchSources');
+const { getSearchSourceNotice, resolveSearchSources, shouldShowSearchNoResults } = await import('@/components/app/search/searchSources');
 
 const provider = (providerId: string, overrides: Partial<ProviderAccountSummary> = {}): ProviderAccountSummary => ({
     providerId,
@@ -77,23 +77,26 @@ describe('Web search source readiness', () => {
     it('distinguishes missing service and unsupported browser without blocking guest search', () => {
         const missing = provider('kugou', { availability: { configured: false, reason: 'not-configured' } });
         const unsupported = provider('ytm', { availability: { configured: false, reason: 'runtime-unavailable' } });
-        expect(getWebSearchNotice(missing, 'web')).toBe('backend-missing');
-        expect(getWebSearchNotice(unsupported, 'web')).toBe('runtime-unavailable');
-        expect(getWebSearchNotice(missing, 'desktop')).toBeNull();
+        expect(getSearchSourceNotice(missing, 'web')).toBe('backend-missing');
+        expect(getSearchSourceNotice(unsupported, 'web')).toBe('runtime-unavailable');
+        expect(getSearchSourceNotice(missing, 'desktop')).toBe('backend-missing');
+        expect(getSearchSourceNotice(unsupported, 'desktop')).toBe('runtime-unavailable');
         expect(resolveSearchSources({ providers: [missing], activeProviderId: 'kugou', hasLocalSongs: true, navidromeReady: false }))
             .toEqual(['kugou', 'local']);
     });
 
     it('only offers the sign-in hint for a known signed-out account source', () => {
-        expect(getWebSearchNotice(provider('qq'), 'web', 'account')).toBe('sign-in-required');
-        expect(getWebSearchNotice(provider('qq'), 'web', 'anonymous')).toBeNull();
-        expect(getWebSearchNotice(provider('qq'), 'web', 'account', true)).toBe('playback-sign-in-required');
-        expect(getWebSearchNotice(provider('qq'), 'desktop', 'account', true)).toBeNull();
-        expect(getWebSearchNotice(provider('qq', { status: 'authenticated' }), 'web', 'account', true)).toBeNull();
-        expect(getWebSearchNotice(provider('qq', { availability: { configured: false } }), 'web', 'account', true)).toBe('backend-missing');
-        expect(getWebSearchNotice(provider('qq', { status: 'unknown' }), 'web', 'account')).toBeNull();
-        expect(getWebSearchNotice(provider('qq', { status: 'authenticated' }), 'web', 'account')).toBeNull();
-        expect(getWebSearchNotice(undefined, 'web')).toBeNull();
+        expect(getSearchSourceNotice(provider('qq'), 'web', 'account')).toBe('sign-in-required');
+        expect(getSearchSourceNotice(provider('qq'), 'web', 'anonymous')).toBeNull();
+        expect(getSearchSourceNotice(provider('qq'), 'web', 'account', true)).toBe('playback-sign-in-required');
+        expect(getSearchSourceNotice(provider('qq'), 'desktop', 'account', true)).toBe('sign-in-required');
+        expect(getSearchSourceNotice(provider('kugou'), 'desktop', 'anonymous')).toBeNull();
+        expect(getSearchSourceNotice(provider('qq', { status: 'authenticated' }), 'desktop', 'account')).toBeNull();
+        expect(getSearchSourceNotice(provider('qq', { status: 'authenticated' }), 'web', 'account', true)).toBeNull();
+        expect(getSearchSourceNotice(provider('qq', { availability: { configured: false } }), 'web', 'account', true)).toBe('backend-missing');
+        expect(getSearchSourceNotice(provider('qq', { status: 'unknown' }), 'web', 'account')).toBeNull();
+        expect(getSearchSourceNotice(provider('qq', { status: 'authenticated' }), 'web', 'account')).toBeNull();
+        expect(getSearchSourceNotice(undefined, 'web')).toBeNull();
     });
 });
 

@@ -17,7 +17,7 @@ import SearchResultsList from './SearchResultsList';
 import SearchComposition from './SearchComposition';
 import SearchTabs, { useSearchSourceLabel } from './SearchTabs';
 import { useCollectionNavigationStore } from '../../../stores/useCollectionNavigationStore';
-import { shouldShowSearchNoResults, useSearchSources, type WebSearchNotice } from './searchSources';
+import { shouldShowSearchNoResults, useSearchSources, type SearchSourceNotice } from './searchSources';
 import { collectToScratchpad } from '../../../stores/useScratchpadStore';
 import { canOpenPlaylistPickerFor, openAddSongsToPlaylist } from '../../../stores/useAddToPlaylistStore';
 import { getHearthisPlayer, type HearthisPlayer } from '../../../services/onlineMusic/hearthisEmbed';
@@ -35,7 +35,7 @@ import './search.css';
 // 单曲行尾悬停出现的「加入速记簿」「收藏到歌单」直接交给速记簿与应用的歌单选择器（与资料库卡片上的同一对），
 // 速记簿里这一组的出处是「搜索「词」」。
 
-const WEB_NOTICE_KEYS: Record<WebSearchNotice, string> = {
+const WEB_NOTICE_KEYS: Record<SearchSourceNotice, string> = {
     'backend-missing': 'search.webBackendMissing',
     'runtime-unavailable': 'search.webRuntimeUnavailable',
     'sign-in-required': 'search.webSignInRequired',
@@ -152,8 +152,12 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     const collections = collectionResults || [];
     const isCollectionKind = searchKind !== 'song';
     const resultCount = isCollectionKind ? collections.length : results.length;
-    const { sources, activeProviderId, webNotices } = useSearchSources(hasLocalSongs);
-    const webNotice = webNotices.get(searchSourceTab);
+    const { sources, activeProviderId, runtime, sourceNotices } = useSearchSources(hasLocalSongs);
+    const sourceNotice = sourceNotices.get(searchSourceTab);
+    const sourceNoticeKey = sourceNotice && (runtime === 'desktop' && sourceNotice === 'backend-missing'
+        ? 'search.desktopBackendMissing'
+        : runtime === 'desktop' && sourceNotice === 'runtime-unavailable'
+            ? 'search.desktopRuntimeUnavailable' : WEB_NOTICE_KEYS[sourceNotice]);
     const kinds = useMemo(() => getSearchKinds(searchSourceTab), [searchSourceTab]);
     const hasCollection = useCollectionNavigationStore(state => Boolean(state.snapshot?.stack.length));
     const getSourceLabel = useSearchSourceLabel();
@@ -284,10 +288,10 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                 <span>{t('search.resultCount', { n: countLabel })}</span>
                             )}
                         </div>
-                        {webNotice && (
-                            <p data-testid="web-search-source-notice" role="status"
+                        {sourceNoticeKey && (
+                            <p data-testid={runtime === 'web' ? 'web-search-source-notice' : 'desktop-search-source-notice'} role="status"
                                 className="text-xs leading-5 opacity-75">
-                                {t(WEB_NOTICE_KEYS[webNotice])}
+                                {t(sourceNoticeKey)}
                             </p>
                         )}
                     </header>
@@ -316,7 +320,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                         ) : resultCount === 0 ? (
                             <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
                                 <div className="search-void" aria-hidden="true" />
-                                {shouldShowSearchNoResults(webNotice) && (
+                                {shouldShowSearchNoResults(sourceNotice) && (
                                     <p className="text-sm font-semibold opacity-60">{t('home.noResults')}</p>
                                 )}
                             </div>

@@ -14,3 +14,23 @@ Only search, lookup, stream and ping methods are enabled. The private instance r
 - Local qualification: `python -m unittest discover -s deploy/mornye -v` from the repository root, using a reviewed Mornye 2.3.7 environment. It requires no actual provider account or music catalog. Set an isolated home for tests.
 
 A successful candidate test with original audio does not indicate that any external consumer service is enabled or authorized.
+
+## Cloud-only deployment choices
+
+A Folia operator does not need a home server. The existing Vercel gateway can
+serve the Web UI's catalog API and hold private server-side configuration.
+The unmodified, stateful Mornye origin is a separate concern: this factory
+requires a persistent SQLite database and writable media cache. Vercel's
+[container deployment](https://vercel.com/kb/guide/docker-on-vercel-vs-render)
+runs bounded functions; it is not a persistent volume. Use a managed container
+host with a persistent disk if the exact Mornye runtime and OpenSubsonic API
+are required. Keep the admin interface private.
+
+If all services must stay on Vercel, build a separate catalog adapter instead
+of running Mornye unchanged. Serve approved metadata from managed storage;
+serve approved media from object storage using scoped URLs and byte ranges,
+not by buffering full recordings in a function. This design would retain
+Folia guest search/playback but not Mornye's downloader or writeable
+OpenSubsonic library. A rights-cleared catalog remains a prerequisite for
+either option. Do not enable download extensions, shared credentials, or
+upstream authentication bypass on a public Folia instance.

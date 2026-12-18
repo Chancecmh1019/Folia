@@ -30,3 +30,31 @@
 The opt-in Folia Web candidate resolves the reviewed active revision on click. In a local Chromium run without a Folia or provider account, the Wikimedia Commons source returned the reviewed recording, showed the performer and CC BY-SA 2.0 link beside the audio controls, and played the original stream to 1.065 seconds. The dialog's Close button detached the player without closing search. The source requires `FOLIA_COMMONS_RECORDINGS_GUEST=true` in the Web gateway and browser support for Ogg Vorbis. It is off by default, holds one approved recording, and is not available on the production site. A protected hosted preview, keyboard/accessibility checks and further approved recordings remain separate milestones.
 
 A second separately reviewed work is [Sérénade mélancolique](https://commons.wikimedia.org/wiki/File:Serenade_Melancolique_-_Tchaikovsky.ogg), performed by Grégor Monlun and recorded/mixed by Cynthia Wong, under CC BY 3.0. Its Commons file page records a review of the original creator-posted license; the live API confirmed this file-specific license independently of the Mozart recording. The signed-out Folia Web candidate found this second work, showed the recording credit and license, played unmocked official media to 1.103 seconds at a reported 625.557-second duration, and removed the audio on dialog close. This expands the opt-in catalog to two recorded works, not an unfiltered catalog. The hosted preview is not yet qualified.
+
+## Web and desktop source parity — 2026-12-18
+
+- The default Web bundle currently derives KuGou, QQ and Audius directly from
+  the build's source-selection function. Apple Music is separately gated in
+  Web Search; the native Apple companion is not copied to the browser.
+  Managed QQ guest catalog discovery does not establish guest full playback.
+- YouTube Music and Spotify need provider-specific, authorized browser
+  transports, not their Electron login/session code. Bodian, FN Music and
+  LX Music have native main-side bridges (LX Music has a separate script
+  sandbox); assess permitted, maintainable transports individually rather
+  than running those bridges or arbitrary source scripts in a public gateway.
+- Navidrome/OpenSubsonic already shares the library client. A browser
+  connection still depends on reachable HTTPS, appropriate CORS and the
+  user's authorization. Mornye's approved-library adapter is not an
+  unrestricted public streaming source. See [Mornye cloud deployment
+  choices](../deploy/mornye/README.md).
+- Search readiness now uses the same decision rule for Web and desktop.
+  A missing backend, unsupported runtime or required sign-in is not a
+  successful empty search. The managed QQ guest-search exception applies
+  only to Web; an active source stays visible so its actual boundary can
+  be explained.
+
+### Hosting decision for a no-card deployment
+
+- [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) is the preferred free frontend candidate. The inspected local output contains 1,928 files, about 34 MiB total, with a largest file of about 4.3 MiB. Keep pure static requests on the asset handler; route only the Folia API and runtime descriptor through the application gateway. [Cloudflare SPA routing](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/) documents how to do this without returning a fallback HTML shell for API requests.
+- Test with an independent hostname before touching Production. Validate content type and build SHA, deep links, login origin restrictions, API routes, range requests, and track playback. Keep authorized music stream storage separate; a move of frontend assets does not change a Vercel Blob storage meter by itself.
+- [Render's no-card Docker service](https://render.com/hosting/docker) is suitable to test a Mornye origin, not maintain SQLite and cache: [free service limits](https://render.com/docs/free) state that it sleeps after 15 minutes idle and has no persistent disk. A Vercel Hobby-only catalog can use managed object storage with approved content (see [Vercel Blob limits](https://vercel.com/docs/vercel-blob/usage-and-pricing)), not unmodified Mornye's persistent runtime or a general commercial music catalog.

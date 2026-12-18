@@ -31,7 +31,7 @@
     "kind": "prerelease",
     "publishedAt": "2026-12-17T05:23:47Z"
   },
-  "next": "Use a protected approved preview and a separately configured Apple media key for real subscriber playback of the exact PENTAGON recording. Independently advance the next ready provider (SoundCloud) without inventing credentials, and continue FOL-12 translations.",
+  "next": "Wire the SoundCloud adapter only behind server-side credentials and rate protection, add the official player, and record real source acceptance separately. Keep Apple true playback and verified Vercel identity pending; continuously localize.",
   "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c",
   "priorRecordedRelease": {
     "tag": "v0.0.1-web.preview.4",
@@ -130,7 +130,7 @@
       "FOL-09": "Partial: local playback works without sign-in; public catalog/audio rights and guest flows vary by provider; see existing #62.",
       "FOL-10": "Partial: separate YTM private items and account Mix in mocked integration; authorized live test pending.",
       "FOL-11": "Partial: MusicBrainz/artwork and MP3 ID3 flows are present; broader formats and batch/write recovery acceptance are not established.",
-      "FOL-12": "Partial: four fixed autonyms, Apple Music panel localized in all four languages; Japanese and Korean remain visible but disabled at 4608/7505 keys each.",
+      "FOL-12": "Partial: four fixed autonyms, Japanese and Korean at 4622/7507 keys each and disabled pending completeness. Added shared readiness copy and song-note management text.",
       "FOL-13": "Partial: updated user entry points; not all documentation is equivalently translated.",
       "FOL-14": "Partial: three-service route responds publicly; exact dev.2 release deployment and authorized functions still pending.",
       "FOL-15": "Partial: 7c8daf9 hosted four-platform bundle succeeded; downloaded macOS first open, production deployment and any new SHA are not qualified.",
@@ -142,13 +142,15 @@
       "FOL-21": "Backlog: implement agreed Folium extensions individually, preserving compatibility.",
       "FOL-22": "Partial: two individually reviewed Commons recordings passed real Folia Web guest playback locally, opt-in and default off. No hosted deployment or broad catalog verification."
     },
+    "sharedSearchReadiness": "Web and desktop now share source readiness and empty-result rules; the QQ managed guest exception stays Web-only. 640 focused search, source and locale tests passed. Cloud-only Mornye choices recorded without commissioning infrastructure.",
     "checkpoint": {
       "issue": "FOL-04 / FOL-12",
-      "asOf": "2026-12-18T08:13:00+08:00",
+      "asOf": "2026-12-18T08:22:00+08:00",
       "codeCommit": "a6b6d4ee3f984f5c56f343254a5c9c544a2e3053",
-      "tested": "Touch Chromium: 2 Apple Music UI fixtures passed; 557 Apple/browser/i18n unit fixtures and full typecheck passed. Web/Distribution GitHub CI 50188642047 passed for prior 60ec719. No live Apple credentials or playback.",
-      "nextAction": "Use a protected approved preview and a separately configured Apple media key for real subscriber playback of the exact PENTAGON recording. Independently advance the next ready provider (SoundCloud) without inventing credentials, and continue FOL-12 translations.",
+      "tested": "640 targeted search/cross-source/localization tests, 3 SoundCloud server-side protocol fixtures and full typecheck passed. Latest previous draft d45848a passed Web/Distribution CI 50190463397. No provider credentials or hosted audio tested in this batch.",
+      "nextAction": "Wire the SoundCloud adapter only behind server-side credentials and rate protection, add the official player, and record real source acceptance separately. Keep Apple true playback and verified Vercel identity pending; continuously localize.",
       "pendingPromotion": "Earlier independently authorized hearthis.at deployment 7xdwBanyn8wYrqF63PtrNbwVusHd reached Vercel Ready after identity verification; its public search source and build identity were not confirmed. Do not repeat promotion automatically."
-    }
+    },
+    "soundCloudCatalog": "Official Client Credentials token exchange, refresh and strictly playable public catalog filtering implemented in an unrouted opt-in adapter. Three Node contract tests passed. Need protected rate controls, shared credential token reuse, official player and real catalog/audio before enabling."
   }
 }
