@@ -151,6 +151,11 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
         generateBundle() {
           if (process.env.ELECTRON !== 'true') {
             this.emitFile({ type: 'asset', fileName: 'build-info.json', source: JSON.stringify(webReceipt) + '\n' });
+            if (process.env.CF_PAGES === '1') {
+              this.emitFile({ type: 'asset', fileName: '_routes.json', source: JSON.stringify({
+                version: 1, include: ['/api', '/api/*', '/runtime-config.js', '/build-info.json'], exclude: [],
+              }) + '\n' });
+            }
           }
         },
       },
@@ -175,7 +180,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
           importScripts: [localCoverWorkerImport],
           // Docker serves this file dynamically; it must never be pinned in the PWA precache.
           // The cover route is stored with the worker script itself, so precaching it is redundant.
-          globIgnores: ['**/runtime-config.js', '**/build-info.json', '**/assets/folium-icons/**', '**/folia-cover-sw.js'],
+          globIgnores: ['**/runtime-config.js', '**/build-info.json', '**/_routes.json', '**/assets/folium-icons/**', '**/folia-cover-sw.js'],
           runtimeCaching: [{
             // Per-icon chunks load on demand. Their names are content-hashed, so an icon cached on
             // first use can be served as-is when the app later starts offline.

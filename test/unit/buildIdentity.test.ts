@@ -157,3 +157,12 @@ describe('Cloudflare Workers build identity', () => {
         expect(resolveFullSourceCommit({ WORKERS_CI_COMMIT_SHA: connected }, () => '')).toBeNull();
     });
 });
+
+describe('Cloudflare Pages identity', () => {
+    it('uses the exact Pages provider commit only for an actual Pages build', () => {
+        const sha = 'b7'.repeat(20);
+        expect(resolveFullSourceCommit({ CF_PAGES: '1', CF_PAGES_COMMIT_SHA: sha }, () => '')).toBe(sha);
+        expect(resolveSourceCommit({ CF_PAGES: '1', CF_PAGES_COMMIT_SHA: sha }, () => '')).toBe(sha.slice(0, 7));
+        expect(resolveFullSourceCommit({ CF_PAGES_COMMIT_SHA: sha }, () => '')).toBeNull();
+    });
+});

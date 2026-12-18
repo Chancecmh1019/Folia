@@ -44,3 +44,37 @@ It needs independent persistent hosting, or a separate catalog with approved
 media stored on a non-Vercel origin. See [Cloudflare SPA
 routing](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/)
 and [Mornye hosting options](../mornye/README.md).
+
+## First isolated Cloudflare deployment
+
+On 2026-12-18 (Taipei), the [Folia Cloudflare test site](https://folia.chance5234972.workers.dev/)
+deployed `v0.0.1-dev.2` from exact Git commit
+`d7d1135ef9cc4daaab579efaf563008e36500d16`. The live JSON build receipt
+matched, runtime config was JavaScript and exposed only readiness flags,
+and unknown API routes returned a JSON 404. The browser mounted Folia and
+showed the candidate version. QQ anonymous search with limit 5 returned
+five results for 周杰倫 from the real catalog; no QQ playback was tested.
+Separate real Audius search selected a documented streamable test track and
+HTML audio progressed past one second. Natural completion was not checked.
+QQ sealed login had no secret configured, Apple Music was disabled,
+KuGou's authorized catalog backend was missing, and the optional Mornye
+library flag was off. This is a parallel test deployment, not the official
+cutover or approval to retire any Vercel project.
+
+## Optional clean Pages hostname
+
+Choose `folia.pages.dev` when available, otherwise try `folia-one.pages.dev`.
+Do not change the account-wide `workers.dev` subdomain. Create a separate
+Pages project from the reviewed Git revision. Run the Folia build at the
+repository root and use `dist` as the output directory. This repository
+uses the dashboard for Pages configuration; the root Wrangler file instead
+configures the existing Worker.
+
+Add the Pages service binding `FOLIA_WORKER` to the established Cloudflare
+Worker `folia`. The generated `_routes.json` reserves only API, runtime and
+receipt requests; the frontend and other static files are served directly.
+The Pages receipt describes its own bundle, not the Worker behind it.
+Test both revisions, redirects and actual media before adopting the Pages
+URL. The binding sends the original request so provider authorization may
+require the new HTTPS origin and browser sessions may need fresh login.
+Do not point the binding at Vercel or an external URL.

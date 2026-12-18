@@ -31,7 +31,7 @@
     "kind": "prerelease",
     "publishedAt": "2026-12-17T05:23:47Z"
   },
-  "next": "Wire the SoundCloud adapter only behind server-side credentials and rate protection, add the official player, and record real source acceptance separately. Keep Apple true playback and verified Vercel identity pending; continuously localize.",
+  "next": "Qualify authorized existing sources on the Cloudflare test host without granting new secret, quota or migration permissions. Continue independent selected Apple/SoundCloud/localization integration. Leave Vercel untouched.",
   "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c",
   "priorRecordedRelease": {
     "tag": "v0.0.1-web.preview.4",
@@ -130,7 +130,7 @@
       "FOL-09": "Partial: local playback works without sign-in; public catalog/audio rights and guest flows vary by provider; see existing #62.",
       "FOL-10": "Partial: separate YTM private items and account Mix in mocked integration; authorized live test pending.",
       "FOL-11": "Partial: MusicBrainz/artwork and MP3 ID3 flows are present; broader formats and batch/write recovery acceptance are not established.",
-      "FOL-12": "Partial: four fixed autonyms, Japanese and Korean at 4622/7507 keys each and disabled pending completeness. Added shared readiness copy and song-note management text.",
+      "FOL-12": "Partial: four fixed autonyms, Japanese and Korean at 4635/7507 keys each and disabled pending completeness. Added shared readiness copy and song-note management text.",
       "FOL-13": "Partial: updated user entry points; not all documentation is equivalently translated.",
       "FOL-14": "Partial: three-service route responds publicly; exact dev.2 release deployment and authorized functions still pending.",
       "FOL-15": "Partial: 7c8daf9 hosted four-platform bundle succeeded; downloaded macOS first open, production deployment and any new SHA are not qualified.",
@@ -145,13 +145,13 @@
     "sharedSearchReadiness": "Web and desktop now share source readiness and empty-result rules; the QQ managed guest exception stays Web-only. 640 focused search, source and locale tests passed. Cloud-only Mornye choices recorded without commissioning infrastructure.",
     "checkpoint": {
       "issue": "FOL-04 / FOL-12",
-      "asOf": "2026-12-18T08:22:00+08:00",
+      "asOf": "2026-12-18T08:52:00+08:00",
       "codeCommit": "a6b6d4ee3f984f5c56f343254a5c9c544a2e3053",
-      "tested": "640 targeted search/cross-source/localization tests, 3 SoundCloud server-side protocol fixtures and full typecheck passed. Latest previous draft d45848a passed Web/Distribution CI 50190463397. No provider credentials or hosted audio tested in this batch.",
-      "nextAction": "Wire the SoundCloud adapter only behind server-side credentials and rate protection, add the official player, and record real source acceptance separately. Keep Apple true playback and verified Vercel identity pending; continuously localize.",
+      "tested": "GitHub Web/Distribution CI 50195020115 passed. Cloudflare assets and Worker built successfully; actual mobile-neutral browser app shell and live HTTPS build receipt/runtime config/404/QQ anonymous results confirmed. Source sign-in, full playback and stable cutover not qualified.",
+      "nextAction": "Qualify authorized existing sources on the Cloudflare test host without granting new secret, quota or migration permissions. Continue independent selected Apple/SoundCloud/localization integration. Leave Vercel untouched.",
       "pendingPromotion": "Earlier independently authorized hearthis.at deployment 7xdwBanyn8wYrqF63PtrNbwVusHd reached Vercel Ready after identity verification; its public search source and build identity were not confirmed. Do not repeat promotion automatically."
     },
     "soundCloudCatalog": "Official Client Credentials token exchange, refresh and strictly playable public catalog filtering implemented in an unrouted opt-in adapter. Three Node contract tests passed. Need protected rate controls, shared credential token reuse, official player and real catalog/audio before enabling.",
-    "webHostingMigration": "User wants Folia completely off Vercel, with all other Vercel projects unchanged. Cloudflare Worker reuses typed public runtime descriptor, KuGou catalog and optional Mornye library handlers. Unknown API paths no longer fall through to SPA. Apple developer token issuer uses Web Crypto on both hosts; local Worker fixture verifies signature, origin binding and absent private key in runtime JS. Candidate Worker name folia; use folia-one only if folia is unavailable on the account. Locally built Web receipt now identifies the immutable Workers CI SHA, stays out of the service-worker cache, and returns a JSON 404 instead of SPA HTML if missing. No new project, DNS, secrets, or retirement. See deploy/web/CLOUDFLARE_MIGRATION.md."
+    "webHostingMigration": "Isolated Cloudflare test Worker folia deployed at https://folia.chance5234972.workers.dev/; live receipt v0.0.1-dev.2/d7d1135ef9cc4daaab579efaf563008e36500d16, JS runtime config and JSON unknown API confirmed. QQ anonymous search returned five live results and Audius browser audio progressed beyond one second. QQ sealed login, Apple Music, KuGou managed backend and Mornye library remain unverified. Candidate Pages facade uses same-origin paths and private Worker binding, not Vercel. Vercel projects unchanged. Runbook deploy/web/CLOUDFLARE_MIGRATION.md."
   }
 }

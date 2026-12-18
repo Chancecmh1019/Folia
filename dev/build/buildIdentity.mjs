@@ -48,7 +48,7 @@ export function resolveBuildRepo(env, readOriginUrl) {
 // Archive-based deployments have no .git directory. A validated source SHA can be supplied
 // by the deployment job; prefer the commit reported by an actual Git-connected build.
 export function resolveSourceCommit(env, readGitCommit) {
-  for (const key of ['VERCEL_GIT_COMMIT_SHA', ...(env.WORKERS_CI === '1' ? ['WORKERS_CI_COMMIT_SHA'] : []), 'FOLIA_SOURCE_COMMIT']) {
+  for (const key of ['VERCEL_GIT_COMMIT_SHA', ...(env.WORKERS_CI === '1' ? ['WORKERS_CI_COMMIT_SHA'] : []), ...(env.CF_PAGES === '1' ? ['CF_PAGES_COMMIT_SHA'] : []), 'FOLIA_SOURCE_COMMIT']) {
     const value = String(env[key] ?? '').trim();
     if (/^[a-f0-9]{40}$/i.test(value) && !/^0+$/.test(value)) return value.slice(0, 7).toLowerCase();
   }
@@ -69,6 +69,7 @@ export function resolveFullSourceCommit(env, readGitCommit) {
   };
   return full(env.VERCEL_GIT_COMMIT_SHA)
     ?? (env.WORKERS_CI === '1' ? full(env.WORKERS_CI_COMMIT_SHA) : null)
+    ?? (env.CF_PAGES === '1' ? full(env.CF_PAGES_COMMIT_SHA) : null)
     ?? full(env.FOLIA_SOURCE_COMMIT) ?? (() => {
     try { return full(readGitCommit()); } catch { return null; }
   })();
