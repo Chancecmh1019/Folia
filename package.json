@@ -1,12 +1,8 @@
 {
-  "name": "chancecmh1019-folia",
+  "name": "folia",
   "productName": "Folia",
   "desktopName": "folia.desktop",
   "description": "Lyrics Reimagine",
-  "author": {
-    "name": "chthollyphile",
-    "email": "chthollyphile@users.noreply.github.com"
-  },
   "private": true,
   "foliaDistributionUpdatesEnabled": false,
   "foliaDistributionReleaseDiscoveryEnabled": true,
@@ -126,6 +122,8 @@
       "node_modules/@lox-audioserver/node-librespot/prebuilds/**/*.node"
     ],
     "extraResources": [
+      { "from": "LICENSE", "to": "LICENSE" },
+      { "from": "NOTICE", "to": "NOTICE" },
       {
         "from": "build/ffmpeg/${os}-${arch}",
         "to": "ffmpeg-audio"
@@ -257,10 +255,14 @@
     },
     "deb": {
       "packageName": "folia",
+      "maintainer": "Folia",
+      "vendor": "Folia",
       "fpm": ["--conflicts", "chancecmh1019-folia", "--replaces", "chancecmh1019-folia"]
     },
     "rpm": {
       "packageName": "folia",
+      "maintainer": "Folia",
+      "vendor": "Folia",
       "fpm": [
         "--conflicts",
         "chancecmh1019-folia",

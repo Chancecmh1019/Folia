@@ -214,3 +214,20 @@ test('the Web metadata and bundled Linux instructions use Taiwan Traditional Chi
     'FOLIA_LINUX_VULKAN=1 ./folia --ozone-platform=x11',
   ]) assert.ok(instructions.includes(literal), literal);
 });
+
+test('published-facing Folia branding does not display account attribution outside legal notices', () => {
+  assert.equal(manifest.name, 'folia');
+  assert.equal(manifest.author, undefined);
+  assert.equal(manifest.build.deb.maintainer, 'Folia');
+  assert.equal(manifest.build.rpm.maintainer, 'Folia');
+  for (const file of languageGuides) {
+    const visibleText = load(file).replace(/<[^>]+>/g, '');
+    assert.doesNotMatch(visibleText, /chancecmh1019|chthollyphile/i, file);
+  }
+  const help = load('src/components/modal/settings/pages/HelpPage.tsx');
+  assert.match(help, /onClick=\{\(\) => openOutsideLink\(PROJECT_URL\)\}>\s*Folia\s*</);
+  assert.match(help, /const PROJECT_URL = 'https:\/\/github\.com\/Chancecmh1019\/Folia';/);
+  const bundled = manifest.build.extraResources.map(item => item.to);
+  assert.ok(bundled.includes('LICENSE') && bundled.includes('NOTICE'));
+  assert.match(load('NOTICE'), /chthollyphile/);
+});

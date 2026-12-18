@@ -6,7 +6,7 @@ function assertIndependentDesktopIdentity(manifest) {
   const build = manifest?.build;
   const normalize = (value) => typeof value === "string" ? value.trim().toLowerCase() : "";
   const expected = {
-    packageName: 'chancecmh1019-folia',
+    packageName: 'folia',
     productName: 'folia',
     windowsExecutable: 'folia',
     macExecutable: 'folia',

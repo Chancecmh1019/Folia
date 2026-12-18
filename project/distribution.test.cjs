@@ -39,7 +39,7 @@ test('independent discovery requests only the repository metadata, with no mirro
     githubUrl.replace('github.com', 'mirror.example'),
     githubUrl + '?variant=preview',
   ]) {
-    await assert.rejects(discoverIndependentUpdateVersion({ githubUrl: url, readText: record }), /Chancecmh1019/);
+    await assert.rejects(discoverIndependentUpdateVersion({ githubUrl: url, readText: record }), /the Folia release repository/);
   }
   assert.deepEqual(calls, [githubUrl, githubUrl]);
 });

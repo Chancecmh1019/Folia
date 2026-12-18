@@ -47,6 +47,7 @@ jobs:
           legacy_pkg=chancecmh1019-folia
           test "$(dpkg-deb -f "$artifact" Package)" = "$pkg"
           test "$(dpkg-deb -f "$artifact" Architecture)" = amd64
+          test "$(dpkg-deb -f "$artifact" Maintainer)" = Folia
           test "$(dpkg-deb -f "$artifact" Conflicts)" = "$legacy_pkg"
           test "$(dpkg-deb -f "$artifact" Replaces)" = "$legacy_pkg"
           if dpkg-query -W "$pkg" "$legacy_pkg" 2>/dev/null | grep -q .; then
@@ -72,7 +73,10 @@ jobs:
           test -x "$executable"
           grep -Fx 'StartupWMClass=folia' "$launcher"
           grep -Fx 'Name=Folia' "$launcher"
-          guide="$(dirname "$executable")/resources/linux/README-LINUX.txt"
+          resources="$(dirname "$executable")/resources"
+          test -s "$resources/LICENSE"
+          test -s "$resources/NOTICE"
+          guide="$resources/linux/README-LINUX.txt"
           grep -F 'FOLIA_LINUX_GRAPHICS_MODE=swiftshader ./folia' "$guide"
           if grep -qi 'chancecmh1019' "$launcher" "$guide"; then
             echo 'Legacy account name leaked into the installed launcher or Linux instructions'; exit 1
