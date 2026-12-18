@@ -52,19 +52,21 @@ test.describe('real SoundCloud controls', () => {
         await page.getByRole('button', { name: 'Official SoundCloud player', exact: true }).tap();
         const dialog = page.getByRole('dialog', { name: 'Official SoundCloud player' });
         await page.addScriptTag({ url: 'https://w.soundcloud.com/player/api.js' });
-        type CloudProbe = Window & {
+        type CloudProbe = {
             scPosition?: number;
-            SC: { Widget: ((node: HTMLIFrameElement) => {
+            SC?: { Widget: ((node: HTMLIFrameElement) => {
                 bind(event: string, fn: (event: { currentPosition: number }) => void): void;
             }) & { Events: { PLAY_PROGRESS: string } } };
         };
         await page.evaluate(() => {
-            const state = window as CloudProbe;
+            const state = globalThis as typeof globalThis & CloudProbe;
+            const sdk = state.SC;
+            if (!sdk) throw new Error('The SoundCloud Widget SDK did not initialize');
             const observer = new MutationObserver(() => {
                 const element = document.querySelector<HTMLIFrameElement>('iframe[title="Official SoundCloud player"]');
                 if (!element) return;
                 observer.disconnect();
-                state.SC.Widget(element).bind(state.SC.Widget.Events.PLAY_PROGRESS, event => {
+                sdk.Widget(element).bind(sdk.Widget.Events.PLAY_PROGRESS, event => {
                     state.scPosition = event.currentPosition / 1000;
                 });
             });
@@ -79,7 +81,7 @@ test.describe('real SoundCloud controls', () => {
         const pause = frame.getByRole('application', { name: 'Pause', exact: true });
         await play.tap();
         await expect(pause).toBeVisible();
-        const position = () => page.evaluate(() => (window as CloudProbe).scPosition ?? -1);
+        const position = () => page.evaluate(() => (globalThis as typeof globalThis & CloudProbe).scPosition ?? -1);
         await expect.poll(position, { timeout: 50_000 }).toBeGreaterThanOrEqual(30);
         await pause.tap();
         await expect(play).toBeVisible();
