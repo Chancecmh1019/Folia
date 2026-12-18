@@ -22,8 +22,6 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..',
  */
 const TABLE_PLACES: [string[], string][] = [
     [['electron/modSystem/approval.cjs'], 'TRUST_DIALOG_LOCALE'],
-    [['electron/modSystem/safeStart.cjs'], 'SAFE_START_LOCALE'],
-    [['sources/spotify/main/signIn.cjs'], 'PAGE_TEXT'],
 ];
 const TABLES = TABLE_PLACES.map(([files, name]) => [files.find(file => fs.existsSync(path.join(ROOT, file))) ?? files[0], name] as const);
 

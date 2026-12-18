@@ -50,14 +50,14 @@ const fakeServer = () => {
 const profile = { data: { me: { profile: { username: 'fixture-private', name: 'Fixture', avatar: { sources: [{ url: 'https://i.scdn.co/small', width: 64 }, { url: 'https://i.scdn.co/large', width: 300 }] } } } } };
 
 // A bridge whose every request goes to `answer`, with the calls it made.
-const setup = (answer: (url: string, init: any) => any, { now = () => 1_000_000, openSession }: { now?: () => number; openSession?: (...args: any[]) => any } = {}) => {
+const setup = (answer: (url: string, init: any) => any, { now = () => 1_000_000, openSession, language }: { now?: () => number; openSession?: (...args: any[]) => any; language?: () => string } = {}) => {
     const store = createStore();
     const server = fakeServer();
     const fetch = vi.fn(async (url: string, init: any) => answer(String(url), init));
     const openExternal = vi.fn(async (_url: string) => {});
     const logs: string[] = [];
     const record = (...args: unknown[]) => { logs.push(args.join(' ')); };
-    const signIn = createSpotifySignIn({ fetch, openExternal, now, createServer: () => server, log: record, warn: record });
+    const signIn = createSpotifySignIn({ fetch, openExternal, now, language, createServer: () => server, log: record, warn: record });
     const bridge = createSpotifyApiBridge({ store, safeStorage: cipher(), fetch, openExternal, now, log: record, warn: record, signIn, openSession });
     return { bridge, store, server, fetch, openExternal, logs };
 };
@@ -212,7 +212,7 @@ describe('Spotify sign-in from the browser', () => {
         // A request that does not carry this attempt's state is not its answer: it is told the
         // sign-in did not complete, and nothing is exchanged or recorded.
         const stranger = await server.visit('/login?code=stolen&state=wrong');
-        expect(stranger).toMatchObject({ status: 200, body: expect.stringContaining('登录未完成。请回到 Folia 重试。') });
+        expect(stranger).toMatchObject({ status: 200, body: expect.stringContaining('Spotify 登入尚未完成。請返回 Folia 再試一次。') });
         expect(fetch).not.toHaveBeenCalled();
         expect(server.closed).toBe(0);
         expect(await bridge.request('login_check', { key })).toEqual({ ok: true, data: { state: 'waiting' } });
@@ -234,6 +234,24 @@ describe('Spotify sign-in from the browser', () => {
         expect(JSON.stringify([status, logs])).not.toMatch(/access-private|refresh-private|fixture-private|the-code/);
         // The attempt is over: its key is no longer known.
         expect(await bridge.request('login_check', { key })).toEqual({ ok: true, data: { state: 'expired' } });
+    });
+
+    it.each([
+        ['ja', 'ja', 'Folia に戻って、もう一度お試しください。'],
+        ['ko', 'ko', 'Folia로 돌아가 다시 시도해 주세요.'],
+        ['zh-CN', 'zh-TW', '請返回 Folia 再試一次。'],
+        ['unknown', 'en', 'Please return to Folia and try again.'],
+    ])('shows the Spotify callback in %s without changing the refusal outcome', async (requested, lang, copy) => {
+        const { bridge, server, openExternal, fetch } = setup(spotify, { language: () => requested });
+        const key = (await bridge.request('login_start')).data.key;
+        await bridge.request('login_open', { key });
+        const state = encodeURIComponent(stateOf(openExternal).get('state')!);
+        const response = await server.visit(`/login?error=access_denied&state=${state}`);
+        expect(response.status).toBe(200);
+        expect(response.body).toContain(`<html lang="${lang}">`);
+        expect(response.body).toContain(copy);
+        expect(fetch).not.toHaveBeenCalled();
+        expect(await bridge.request('login_check', { key })).toEqual({ ok: true, data: { state: 'error', message: 'access-denied' } });
     });
 
     it('reads the account again on the next poll when the line fails after the approval, without a second trip to the browser', async () => {
@@ -262,7 +280,7 @@ describe('Spotify sign-in from the browser', () => {
         await bridge.request('login_open', { key: second });
         const closedBefore = server.closed;
         const old = await server.visit(`/login?code=the-old-code&state=${encodeURIComponent(oldState)}`);
-        expect(old).toMatchObject({ status: 200, body: expect.stringContaining('登录未完成。请回到 Folia 重试。') });
+        expect(old).toMatchObject({ status: 200, body: expect.stringContaining('Spotify 登入尚未完成。請返回 Folia 再試一次。') });
         expect(fetch).not.toHaveBeenCalled();
         expect(server.closed).toBe(closedBefore);
         expect(await bridge.request('login_check', { key: second })).toEqual({ ok: true, data: { state: 'waiting' } });

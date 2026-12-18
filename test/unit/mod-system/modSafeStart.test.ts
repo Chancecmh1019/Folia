@@ -110,7 +110,7 @@ const writeMod = (modId: string, enabled: boolean) => {
 };
 
 /* The mod system as main.cjs sets it up, before its start. */
-const create = (): ModSystem => {
+const create = (locale = 'en'): ModSystem => {
     system = createModSystem({
         app: {
             getPath: () => path.join(root, 'userData'),
@@ -120,7 +120,7 @@ const create = (): ModSystem => {
         },
         BrowserWindow: { getAllWindows: () => [] },
         getMainWindow: () => MAIN_WINDOW,
-        getLocaleKey: () => 'en',
+        getLocaleKey: () => locale,
         isFeatureEnabled: () => true,
     }) as ModSystem;
     system.registerIpc();
@@ -131,11 +131,11 @@ const invoke = <T>(channel: string, ...args: unknown[]) => handlers.get(channel)
 const turn = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /* The next run of the app: a new mod system over the same folders, started. */
-const nextRun = () => {
+const nextRun = (locale = 'en') => {
     system?.dispose();
     probe.__foliumSafeStart = [];
     dialogs.asked = [];
-    const next = create();
+    const next = create(locale);
     next.start();
     return next;
 };
@@ -159,6 +159,24 @@ describe('the start note', () => {
         system!.loadAll();
         expect(ran()).toEqual(['ran safe-a', 'released safe-a', 'ran safe-a']);
         expect(noteExists()).toBe(false);
+    });
+
+    it.each([
+        ['ja', 'モジュールなしで起動'],
+        ['ko', '모듈 없이 시작'],
+    ])('offers one-time recovery in %s before any mod runs', async (locale, button) => {
+        writeMod('safe-locale', true);
+        create().start();
+        expect(noteExists()).toBe(true);
+
+        nextRun(locale);
+        expect(dialogs.asked).toHaveLength(1);
+        expect(dialogs.asked[0].buttons).toContain(button);
+        expect(ran()).toEqual([]);
+        dialogs.answer(0);
+        await turn();
+        expect(ran()).toEqual([]);
+        expect(persisted.get('mods.enabled.safe-locale')).toMatchObject({ enabled: true });
     });
 
     it('is not written when no mod is enabled', () => {

@@ -31,13 +31,12 @@ const SCOPES = [
 
 // The page the browser is left on. It is the only text of the app shown outside its window.
 const PAGE_TEXT = Object.freeze({
-  'zh-CN': { done: '已登录 Spotify，可以回到 Folia 了。', refused: '未授权。请回到 Folia 重试。', failed: '登录未完成。请回到 Folia 重试。' },
-  'zh-TW': { done: '已登入 Spotify，可以回到 Folia 了。', refused: '未授權。請回到 Folia 重試。', failed: '登入未完成。請回到 Folia 重試。' },
-  en: { done: 'Signed in to Spotify. You can go back to Folia.', refused: 'Not authorized. Try again in Folia.', failed: 'Sign-in not completed. Try again in Folia.' },
-  in: { done: 'Sudah masuk ke Spotify. Anda bisa kembali ke Folia.', refused: 'Tidak diizinkan. Coba lagi di Folia.', failed: 'Proses masuk belum selesai. Coba lagi di Folia.' },
-  vi: { done: 'Đã đăng nhập Spotify. Bạn có thể quay lại Folia.', refused: 'Chưa được ủy quyền. Vui lòng thử lại trong Folia.', failed: 'Đăng nhập chưa hoàn tất. Vui lòng thử lại trong Folia.' },
+  'zh-TW': { done: '您已登入 Spotify，可以返回 Folia。', refused: '您尚未授權 Folia 存取 Spotify。請返回 Folia 再試一次。', failed: 'Spotify 登入尚未完成。請返回 Folia 再試一次。' },
+  en: { done: 'Signed in to Spotify. You can return to Folia.', refused: 'Folia was not authorized to access Spotify. Please return to Folia and try again.', failed: 'Spotify sign-in was not completed. Please return to Folia and try again.' },
+  ja: { done: 'Spotify にログインしました。Folia にお戻りください。', refused: 'Folia に Spotify へのアクセスが許可されませんでした。Folia に戻って、もう一度お試しください。', failed: 'Spotify へのログインが完了しませんでした。Folia に戻って、もう一度お試しください。' },
+  ko: { done: 'Spotify에 로그인했습니다. Folia로 돌아가실 수 있습니다.', refused: 'Folia에 Spotify 접근 권한을 부여하지 않았습니다. Folia로 돌아가 다시 시도해 주세요.', failed: 'Spotify 로그인이 완료되지 않았습니다. Folia로 돌아가 다시 시도해 주세요.' },
 });
-const pageOf = text => `<!doctype html><meta charset="utf-8"><title>Folia</title><body style="margin:0;display:grid;place-items:center;height:100vh;background:#121212;color:#fff;font:16px system-ui,sans-serif">${text}</body>`;
+const pageOf = (locale, text) => `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>Folia</title></head><body style="margin:0;display:grid;place-items:center;height:100vh;background:#121212;color:#fff;font:16px system-ui,sans-serif">${text}</body></html>`;
 const PAGE_HEADERS = Object.freeze({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'close' });
 // The reason word for the `error` Spotify sends the browser back with in place of a code (the
 // words of OAuth 2.0, RFC 6749 4.1.2.1). Any other word Spotify gives is a refusal; with none,
@@ -47,7 +46,7 @@ const RETURN_REASONS = Object.freeze({ access_denied: 'access-denied', server_er
 const base64url = buffer => buffer.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 function createSpotifySignIn({
-  fetch, openExternal, language = () => 'zh-CN', now = Date.now, createServer = () => http.createServer(),
+  fetch, openExternal, language = () => 'zh-TW', now = Date.now, createServer = () => http.createServer(),
   randomBytes = size => crypto.randomBytes(size), log = (...args) => console.log(...args), warn = (...args) => console.warn(...args),
 }) {
   let pending = null;
@@ -90,12 +89,14 @@ function createSpotifySignIn({
       response.writeHead(404).end();
       return;
     }
-    const text = PAGE_TEXT[language()] ?? PAGE_TEXT.en;
+    const requested = language();
+    const locale = requested === 'zh-CN' ? 'zh-TW' : Object.hasOwn(PAGE_TEXT, requested) ? requested : 'en';
+    const text = PAGE_TEXT[locale];
     // Not this attempt's answer: most likely Spotify's answer to one a later start replaced, from
     // a tab that was still open. That tab is told the sign-in did not complete; nothing of the
     // attempt open now changes.
     if (url.searchParams.get('state') !== attempt.state) {
-      response.writeHead(200, PAGE_HEADERS).end(pageOf(text.failed));
+      response.writeHead(200, PAGE_HEADERS).end(pageOf(locale, text.failed));
       return;
     }
     if (attempt.settling) {
@@ -106,7 +107,7 @@ function createSpotifySignIn({
     const leave = (words, outcome) => {
       attempt.outcome = outcome;
       response.writeHead(200, PAGE_HEADERS);
-      response.end(pageOf(words), () => stopListening(attempt));
+      response.end(pageOf(locale, words), () => stopListening(attempt));
     };
     const code = url.searchParams.get('code');
     if (!code) {

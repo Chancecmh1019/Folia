@@ -48,10 +48,26 @@ const readTable = (file: string, name: string): LocaleTable => {
 describe.each(MAIN_TABLES)('main process table %s %s', (file, name) => {
     const table = readTable(file, name);
 
-    it('maintains English and Traditional Chinese parity in native copy', () => {
-        expect(Object.keys(table['zh-TW']).sort()).toEqual(Object.keys(table.en).sort());
-        if (name === 'mainLocale') {
-            expect(Object.keys(table).sort()).toEqual(['en', 'ja', 'ko', 'zh-TW']);
+    it('keeps the same nonempty keys across the shipped native locales', () => {
+        const required = ['en', 'ja', 'ko', 'zh-TW'];
+        const covered = name === 'TRUST_DIALOG_LOCALE' ? ['en', 'zh-TW'] : required;
+        if (covered === required) expect(Object.keys(table).sort()).toEqual(required);
+        const englishKeys = Object.keys(table.en).sort();
+        for (const language of covered) {
+            expect(Object.keys(table[language]).sort()).toEqual(englishKeys);
+            for (const key of englishKeys) {
+                const entry = table[language][key];
+                const reference = table.en[key];
+                expect(typeof entry, `${language}:${key}`).toBe(typeof reference);
+                const args = typeof reference === 'function'
+                    ? Array.from({ length: reference.length }, (_, index) => `__ARG_${index}__`)
+                    : [];
+                if (typeof entry === 'function') {
+                    expect(entry.length, `${language}:${key}`).toBe(args.length);
+                    for (const argument of args) expect(entry(...args), `${language}:${key}`).toContain(argument);
+                }
+                expect((typeof entry === 'function' ? entry(...args) : entry).trim(), `${language}:${key}`).not.toBe('');
+            }
         }
     });
 });
