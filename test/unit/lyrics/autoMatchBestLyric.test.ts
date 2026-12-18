@@ -1799,7 +1799,7 @@ describe('autoMatchBestLyric', () => {
         it('checks the exact QQ duplicate after a confirmed empty lyric response', async () => {
             searchQQLyricsMock.mockResolvedValue([lines, live, words]);
             const getLyrics = vi.spyOn(qqProvider().lyrics!, 'getLyrics')
-                .mockResolvedValueOnce(null)
+                .mockResolvedValueOnce({ lyrics: null, isPureMusic: false })
                 .mockResolvedValueOnce({ lyrics: createLyrics(false), isPureMusic: false });
             expect(await autoMatchBestLyric('Idol', 'YOASOBI', 214000, { album: 'Idol', automaticSourceMode: 'qq-only' }))
                 .toMatchObject({ source: 'qq', qqMid: 'words-edition', lyrics: { isWordByWord: false } });
