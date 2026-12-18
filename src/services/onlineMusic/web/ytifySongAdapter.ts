@@ -20,7 +20,9 @@ export function normalizeYtifySong(raw: unknown): FoliumSourceSong | null {
     const item = raw as Record<string, unknown>;
     if (item.type !== 'song' || typeof item.id !== 'string' || !ID.test(item.id)) return null;
     const title = safeText(item.title);
-    const artist = safeText(item.author);
+    // As ytify's own display does, separate a YouTube Music topic channel's
+    // display suffix from the artist name used by Folia's lyric matchers.
+    const artist = safeText(item.author).replace(/\s*-\s*Topic$/iu, '').trim();
     const length = durationMs(item.duration);
     if (!title || !artist || length === null) return null;
     const album = safeText(item.albumTitle);
