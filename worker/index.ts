@@ -1,6 +1,4 @@
 import "./bufferGlobal.ts";
-import { createAppleMusicDeveloperTokenIssuer } from "../deploy/appleMusic/developerToken.mjs";
-import { appleMusicTokenPath, createAppleMusicBrowserTokenRoute } from "../deploy/appleMusic/browserTokenRoute.mjs";
 import { webRuntimeConfigResponse } from "../deploy/web/runtimeConfig.mjs";
 import { createKugouCatalogHandler } from "../api/kugou-catalog.js";
 import { handleGenerateTheme } from "./generate-theme.ts";
@@ -31,16 +29,7 @@ type Env = {
   OPENAI_API_URL?: string;
   OPENAI_API_MODEL?: string;
   OPENAI_API_TEMPERATURE?: string;
-} & QqServerlessEnv & LyricProxyEnv & Parameters<typeof createAppleMusicDeveloperTokenIssuer>[0];
-
-const appleMusicIssuers = new WeakMap<Env, ReturnType<typeof createAppleMusicDeveloperTokenIssuer>>();
-function appleMusicIssuer(env: Env) {
-  const cached = appleMusicIssuers.get(env);
-  if (cached) return cached;
-  const next = createAppleMusicDeveloperTokenIssuer(env);
-  appleMusicIssuers.set(env, next);
-  return next;
-}
+} & QqServerlessEnv & LyricProxyEnv;
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -64,12 +53,7 @@ export default {
     if (url.pathname === "/runtime-config.js") {
       return webRuntimeConfigResponse({
         env, managedQq: true, qqPlaybackLoginConfigured: Boolean(env.QQ_SESSION_SECRET),
-        appleMusic: Boolean(await appleMusicIssuer(env)),
       });
-    }
-
-    if (url.pathname === appleMusicTokenPath) {
-      return createAppleMusicBrowserTokenRoute(await appleMusicIssuer(env))(request);
     }
 
     if (url.pathname === "/api/kugou-catalog/search") {

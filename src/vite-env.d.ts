@@ -31,8 +31,6 @@ declare global {
       /** Public same-origin prefixes only; never include credentials or keys. */
       kugouGuestCatalog?: boolean;
       hearthisGuest?: boolean;
-      /** Configured token gateway, not listener authorization or playback availability. */
-      appleMusicWeb?: boolean;
       commonsRecordingsGuest?: boolean;
       /** The managed Web QQ gateway allows guest catalog search, not sign-in-free audio. */
       qqGuestCatalogOnly?: boolean;

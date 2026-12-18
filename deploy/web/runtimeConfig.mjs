@@ -10,16 +10,15 @@ const safeHeaders = {
  * Only booleans and a literal same-origin route may cross this boundary.
  * @param {{
  *   env: Partial<Record<'FOLIA_KUGOU_GUEST_CATALOG' | 'FOLIA_KUGOU_CATALOG_ORIGIN' | 'FOLIA_HEARTHIS_GUEST' | 'FOLIA_COMMONS_RECORDINGS_GUEST', string>>,
- *   appleMusic?: boolean,
  *   managedQq?: boolean,
  *   qqPlaybackLoginConfigured?: boolean,
  * }} options
  */
 export function webRuntimeConfigResponse({
-  env, appleMusic = false, managedQq = false, qqPlaybackLoginConfigured,
+  env, managedQq = false, qqPlaybackLoginConfigured,
 }) {
   const flag = env.FOLIA_KUGOU_GUEST_CATALOG;
-  const config = { qqGuestCatalogOnly: managedQq, appleMusicWeb: appleMusic === true,
+  const config = { qqGuestCatalogOnly: managedQq,
     ...(managedQq && typeof qqPlaybackLoginConfigured === 'boolean' ? { qqPlaybackLoginConfigured } : {}),
     hearthisGuest: env.FOLIA_HEARTHIS_GUEST === 'true',
     commonsRecordingsGuest: env.FOLIA_COMMONS_RECORDINGS_GUEST === 'true',

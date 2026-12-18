@@ -4,7 +4,7 @@ import { installBaseState, mockKugouApi, openApp } from './helpers/appFixtures';
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
 test('loads only an explicitly selected public SoundCloud track and dismisses its widget', async ({ page }) => {
-    test.skip(process.env.VITE_FOLIA_SOUNDCLOUD_WIDGET !== 'true', 'Requires the opt-in Web player build');
+    test.skip(process.env.VITE_FOLIA_SOUNDCLOUD_WIDGET === 'false', 'Requires the Web Widget to be enabled');
     await installBaseState(page, { kugouMode: 'guest' });
     await page.addInitScript(() => localStorage.setItem('library_suite', 'bravais'));
     await mockKugouApi(page);
@@ -40,8 +40,8 @@ test.describe('real SoundCloud controls', () => {
     if (proxy) test.use({ proxy: { server: proxy, bypass: '127.0.0.1,localhost' } });
 
     test('plays the labeled public track for over 30 seconds and can pause', async ({ page }) => {
-        test.skip(process.env.VITE_FOLIA_SOUNDCLOUD_WIDGET !== 'true' || process.env.FOLIA_TRY_REAL_WIDGET !== 'true',
-            'Manual real-provider acceptance; requires the opt-in Web build and public SoundCloud network access');
+        test.skip(process.env.VITE_FOLIA_SOUNDCLOUD_WIDGET === 'false' || process.env.FOLIA_TRY_REAL_WIDGET !== 'true',
+            'Manual real-provider acceptance; requires the Web Widget to be enabled and public SoundCloud network access');
         await installBaseState(page, { kugouMode: 'guest' });
         await page.addInitScript(() => localStorage.setItem('library_suite', 'bravais'));
         await mockKugouApi(page);

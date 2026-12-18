@@ -2181,22 +2181,6 @@ export default {
     "syncFailedHint": "還有歌曲沒載入成功（{{error}}）。點選從中斷處繼續載入"
   },
   "search": {
-    "appleMusicWeb": {
-      "entry": "搜尋 Apple Music",
-      "note": "請連結 Apple Music，以便在您帳號所屬的地區搜尋及播放。完整歌曲須具備播放權限。Apple Music 播放不會套用 Folia 的同步歌詞或視覺效果。",
-      "connect": "連結 Apple Music",
-      "disconnect": "中斷 Apple Music 連結",
-      "search": "搜尋歌曲",
-      "searching": "正在搜尋 Apple Music…",
-      "empty": "您的 Apple Music 地區未找到符合的歌曲。",
-      "unavailable": "目前無法使用 Apple Music，或未能確認您的授權。請再試一次。",
-      "unplayable": "Apple Music 未提供此歌曲的完整播放權限，不會改播試聽片段。",
-      "play": "播放",
-      "pause": "暫停",
-      "back": "倒轉 10 秒",
-      "forward": "快轉 10 秒",
-      "open": "在 Apple Music 開啟"
-    },
     "qqSearchRefused": "QQ 音樂拒絕了這次搜尋。若您尚未登入，可在設定中連結帳號後再試，或改用其他音源。",
     "desktopBackendMissing": "Folia 尚未設定此音源。請檢查音源設定，或選擇其他音源。",
     "desktopRuntimeUnavailable": "此桌面版本不支援這個音源，請選擇其他音源。",

@@ -85,7 +85,11 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       // re-optimizes, and every open page is force-reloaded ("optimized dependencies changed").
       include: ['music-metadata'],
     },
+    // Pages does not need a log entry and gzip measurement for each lazy-loaded icon.
+    // Warnings, errors, route generation and SHA checks remain enabled.
+    ...(process.env.CF_PAGES === '1' ? { logLevel: 'warn' as const } : {}),
     build: {
+      ...(process.env.CF_PAGES === '1' ? { reportCompressedSize: false } : {}),
       rollupOptions: {
         input: {
           main: 'index.html',

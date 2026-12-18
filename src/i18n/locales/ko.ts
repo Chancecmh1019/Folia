@@ -2575,22 +2575,6 @@ export default {
     }
   },
   "search": {
-    "appleMusicWeb": {
-      "entry": "Apple Music 검색",
-      "note": "Apple Music을 연결하여 계정에 설정된 국가 또는 지역에서 검색하고 재생할 수 있습니다. 곡 전체를 들으려면 재생 권한이 필요합니다. Apple Music 재생에는 Folia의 동기화 가사와 시각 효과가 적용되지 않습니다.",
-      "connect": "Apple Music 연결",
-      "disconnect": "Apple Music 연결 해제",
-      "search": "곡 검색",
-      "searching": "Apple Music에서 검색 중입니다…",
-      "empty": "회원님의 국가 또는 지역에서 검색 조건에 맞는 곡을 찾을 수 없습니다.",
-      "unavailable": "Apple Music을 사용할 수 없거나 인증을 확인할 수 없습니다. 다시 시도해 주세요.",
-      "unplayable": "Apple Music에서 이 곡의 전체 재생을 허용하지 않았습니다. 미리 듣기로 대체하지 않습니다.",
-      "play": "재생",
-      "pause": "일시 정지",
-      "back": "10초 뒤로",
-      "forward": "10초 앞으로",
-      "open": "Apple Music에서 열기"
-    },
     "qqSearchRefused": "QQ 뮤직에서 이 검색을 거부했습니다. 로그인하지 않으셨다면 설정에서 계정을 연결하신 뒤 다시 시도하거나 다른 음원을 이용해 주세요.",
     "desktopBackendMissing": "Folia에 이 음악 소스가 설정되어 있지 않습니다. 소스 설정을 확인하거나 다른 소스를 선택해 주세요.",
     "desktopRuntimeUnavailable": "이 데스크톱 버전에서는 이 음악 소스를 이용할 수 없습니다. 다른 소스를 선택해 주세요.",

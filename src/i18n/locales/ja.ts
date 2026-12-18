@@ -2575,22 +2575,6 @@ export default {
     }
   },
   "search": {
-    "appleMusicWeb": {
-      "entry": "Apple Music で検索",
-      "note": "Apple Music を連携すると、アカウントの国や地域で検索・再生できます。曲を最後まで聴くには再生権限が必要です。Apple Music の再生には Folia の同期歌詞やビジュアルエフェクトは適用されません。",
-      "connect": "Apple Music を連携",
-      "disconnect": "Apple Music の連携を解除",
-      "search": "曲を検索",
-      "searching": "Apple Music で検索しています…",
-      "empty": "お使いの国や地域では、条件に一致する曲が見つかりませんでした。",
-      "unavailable": "Apple Music を利用できないか、認証を確認できませんでした。もう一度お試しください。",
-      "unplayable": "この曲のフル再生は Apple Music から許可されませんでした。試聴への切り替えは行いません。",
-      "play": "再生",
-      "pause": "一時停止",
-      "back": "10 秒戻る",
-      "forward": "10 秒進む",
-      "open": "Apple Music で開く"
-    },
     "qqSearchRefused": "QQ 音楽がこの検索を拒否しました。未ログインの場合は、設定でアカウントを連携してから再試行するか、別の音楽ソースをお試しください。",
     "desktopBackendMissing": "Folia でこの音源が設定されていません。音源の設定を確認するか、ほかの音源を選んでください。",
     "desktopRuntimeUnavailable": "このデスクトップ版では、この音源を利用できません。ほかの音源を選んでください。",

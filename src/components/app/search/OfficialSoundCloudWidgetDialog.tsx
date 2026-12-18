@@ -11,7 +11,6 @@ const COPY = {
         load: '載入官方播放器',
         invalid: '請輸入公開曲目的完整 SoundCloud 網址。此模式不接受私人分享連結或播放清單。',
         open: '在 SoundCloud 開啟',
-        search: '前往 SoundCloud 搜尋',
     },
     en: {
         title: 'Official SoundCloud player',
@@ -20,7 +19,6 @@ const COPY = {
         load: 'Load the official player',
         invalid: 'Please enter the full SoundCloud URL for a public track. This mode does not accept private share links or playlists.',
         open: 'Open on SoundCloud',
-        search: 'Search on SoundCloud',
     },
     ja: {
         title: 'SoundCloud 公式プレーヤー',
@@ -29,7 +27,6 @@ const COPY = {
         load: '公式プレーヤーを読み込む',
         invalid: 'SoundCloud の公開トラックの完全な URL を入力してください。限定公開の共有リンクやプレイリストには対応していません。',
         open: 'SoundCloud で開く',
-        search: 'SoundCloud で検索する',
     },
     ko: {
         title: 'SoundCloud 공식 플레이어',
@@ -38,7 +35,6 @@ const COPY = {
         load: '공식 플레이어 불러오기',
         invalid: '공개 트랙의 전체 SoundCloud 주소를 입력해 주세요. 비공개 공유 링크와 재생목록은 지원하지 않습니다.',
         open: 'SoundCloud에서 열기',
-        search: 'SoundCloud에서 검색하기',
     },
 } as const;
 
@@ -55,8 +51,6 @@ export default function OfficialSoundCloudWidgetDialog({ query, isDaylight, onCl
     const [link, setLink] = useState(() => buildSoundCloudPublicWidget(query) ? query : '');
     const [player, setPlayer] = useState<ReturnType<typeof buildSoundCloudPublicWidget>>(null);
     const [invalid, setInvalid] = useState(false);
-    const search = new URL('https://soundcloud.com/search/sounds');
-    if (query.trim() && !buildSoundCloudPublicWidget(query)) search.searchParams.set('q', query.trim().slice(0, 160));
 
     useEffect(() => {
         const clearWhileHidden = () => { if (document.hidden) setPlayer(null); };
@@ -80,7 +74,6 @@ export default function OfficialSoundCloudWidgetDialog({ query, isDaylight, onCl
             <button className="search-flat-button rounded px-3 py-2 text-sm" type="submit">{copy.load}</button>
         </form>
         {invalid && <p role="alert" className="mb-2 text-sm">{copy.invalid}</p>}
-        <a className="mb-2 inline-block text-sm underline" href={search.href} target="_blank" rel="noreferrer">{copy.search}</a>
         {player && <div>
             <iframe key={player.embed} src={player.embed} title={copy.title} referrerPolicy="strict-origin-when-cross-origin"
                 className="block h-[220px] w-full rounded border-0" />

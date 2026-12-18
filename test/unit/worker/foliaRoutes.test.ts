@@ -1,5 +1,4 @@
 import { runInNewContext } from 'node:vm';
-import { generateKeyPairSync, verify } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import worker from '../../../worker/index.ts';
 
@@ -20,7 +19,7 @@ describe('Cloudflare Folia migration boundary', () => {
     expect(result.headers.get('content-type')).toContain('application/javascript');
     expect(result.headers.get('cache-control')).toBe('no-store');
     expect(window).toMatchObject({ __FOLIA_RUNTIME_CONFIG__: {
-      qqGuestCatalogOnly: true, musicApiBases: { qq: '/api/qq' }, appleMusicWeb: false,
+      qqGuestCatalogOnly: true, musicApiBases: { qq: '/api/qq' },
       kugouGuestCatalog: true, qqPlaybackLoginConfigured: true,
     }});
     expect(script).not.toMatch(/mornyePublicLibrary|mornyeOnDemand/u);
@@ -35,38 +34,6 @@ describe('Cloudflare Folia migration boundary', () => {
     expect(window).toMatchObject({ __FOLIA_RUNTIME_CONFIG__: {
       qqGuestCatalogOnly: true, qqPlaybackLoginConfigured: false, musicApiBases: { qq: '/api/qq' },
     }});
-  });
-
-  it('signs an origin-scoped MusicKit token directly on the Worker without a previous host dependency', async () => {
-    const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-    const pem = privateKey.export({ format: 'pem', type: 'pkcs8' }).toString();
-    const fetch = asset();
-    const env = { ASSETS: { fetch }, FOLIA_APPLE_MUSIC_WEB: 'true',
-      FOLIA_APPLE_MUSIC_WEB_ORIGIN: 'https://folia.example',
-      FOLIA_APPLE_MUSIC_PRIVATE_KEY: pem,
-      FOLIA_APPLE_MUSIC_TEAM_ID: 'FOLIADEMO1', FOLIA_APPLE_MUSIC_KEY_ID: 'FOLIADEMO2' };
-    const script = await (await worker.fetch(request('/runtime-config.js'), env)).text();
-    const window = {};
-    runInNewContext(script, { window });
-    expect(window).toMatchObject({ __FOLIA_RUNTIME_CONFIG__: { appleMusicWeb: true } });
-    expect(script).not.toMatch(/FOLIADEMO|PRIVATE KEY|folia\.example/u);
-    const send = (origin: string, runtime = env) => worker.fetch(new Request(
-      'https://folia.example/api/apple-music/developer-token',
-      { method: 'POST', headers: { origin, 'sec-fetch-site': 'same-origin' } },
-    ), runtime);
-    expect((await send('https://external.example')).status).toBe(403);
-    expect((await send('https://folia.example', { ...env, FOLIA_APPLE_MUSIC_PRIVATE_KEY: 'bad' })).status).toBe(404);
-    const result = await send('https://folia.example');
-    expect(result.status).toBe(200);
-    expect(result.headers.get('access-control-allow-origin')).toBeNull();
-    const payload = await result.json() as { developerToken: string; expiresAt: number };
-    const [header, claims, signature] = payload.developerToken.split('.');
-    expect(verify('sha256', Buffer.from(header + '.' + claims),
-      { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(signature, 'base64url'))).toBe(true);
-    expect(JSON.parse(Buffer.from(claims, 'base64url').toString())).toMatchObject({
-      iss: 'FOLIADEMO1', origin: ['https://folia.example'], exp: payload.expiresAt,
-    });
-    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('does not serve a cached receipt or mistake a SPA fallback for a deployed SHA', async () => {

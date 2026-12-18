@@ -24,8 +24,6 @@ import { getHearthisPlayer, type HearthisPlayer } from '../../../services/online
 import { getCommonsRecording } from '../../../services/onlineMusic/commonsPlayback';
 import type { CommonsRecording } from '../../../services/onlineMusic/web/commonsRecordings';
 import CommonsRecordingDialog from './CommonsRecordingDialog';
-import AppleMusicSearchDialog from './AppleMusicSearchDialog';
-import OfficialYouTubePlayerDialog, { officialYouTubeCopy } from './OfficialYouTubePlayerDialog';
 import OfficialSoundCloudWidgetDialog, { officialSoundCloudCopy } from './OfficialSoundCloudWidgetDialog';
 import ThemedDialog from '../../shared/ThemedDialog';
 import './search.css';
@@ -123,12 +121,9 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         setSearchQuery: state.setSearchQuery,
         setSearchScrollTop: state.setSearchScrollTop,
     })));
-    const [appleMusicOpen, setAppleMusicOpen] = useState(false);
-    const [youtubePlayerOpen, setYouTubePlayerOpen] = useState(false);
     const [soundCloudPlayerOpen, setSoundCloudPlayerOpen] = useState(false);
-    const appleMusicEnabled = typeof window !== 'undefined' && window.__FOLIA_RUNTIME_CONFIG__?.appleMusicWeb === true;
     useEffect(() => {
-        if (!isSearchOpen) { setAppleMusicOpen(false); setYouTubePlayerOpen(false); setSoundCloudPlayerOpen(false); }
+        if (!isSearchOpen) setSoundCloudPlayerOpen(false);
     }, [isSearchOpen]);
     const [commonsPlayer, setCommonsPlayer] = useState<CommonsRecording | null>(null);
     useEffect(() => {
@@ -160,11 +155,8 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     const isCollectionKind = searchKind !== 'song';
     const resultCount = isCollectionKind ? collections.length : results.length;
     const { sources, activeProviderId, runtime, sourceNotices } = useSearchSources(hasLocalSongs);
-    // Keep this separate from the built-in desktop YouTube Music source.
-    const youtubePlayerEnabled = runtime === 'web' && import.meta.env.VITE_FOLIA_YOUTUBE_EMBED === 'true';
-    const soundCloudPlayerEnabled = runtime === 'web' && import.meta.env.VITE_FOLIA_SOUNDCLOUD_WIDGET === 'true';
+    const soundCloudPlayerEnabled = runtime === 'web' && import.meta.env.VITE_FOLIA_SOUNDCLOUD_WIDGET !== 'false';
     const playerLanguage = i18n.resolvedLanguage ?? i18n.language ?? 'en';
-    const youtubePlayerLabel = officialYouTubeCopy(playerLanguage).title;
     const soundCloudPlayerLabel = officialSoundCloudCopy(playerLanguage).title;
     const sourceNotice = sourceNotices.get(searchSourceTab);
     const sourceNoticeKey = sourceNotice && (runtime === 'desktop' && sourceNotice === 'backend-missing'
@@ -196,7 +188,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     }, [activeProviderId, isSearchOpen, onSubmitSearch, sources, submittedQuery]);
 
     useEffect(() => {
-        if (!isSearchOpen || hasCollection || providerPlayer || commonsPlayer || appleMusicOpen || youtubePlayerOpen || soundCloudPlayerOpen) return;
+        if (!isSearchOpen || hasCollection || providerPlayer || commonsPlayer || soundCloudPlayerOpen) return;
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
@@ -205,21 +197,13 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [appleMusicOpen, commonsPlayer, hasCollection, isSearchOpen, onClose, providerPlayer, soundCloudPlayerOpen, youtubePlayerOpen]);
+    }, [commonsPlayer, hasCollection, isSearchOpen, onClose, providerPlayer, soundCloudPlayerOpen]);
 
     return (
         <>
         {soundCloudPlayerOpen && soundCloudPlayerEnabled && isSearchOpen && (
             <OfficialSoundCloudWidgetDialog query={searchQuery.trim() || submittedQuery} isDaylight={isDaylight}
                 onClose={() => setSoundCloudPlayerOpen(false)} onLoad={onPauseBeforeProviderPlayer} />
-        )}
-        {youtubePlayerOpen && youtubePlayerEnabled && isSearchOpen && (
-            <OfficialYouTubePlayerDialog query={searchQuery.trim() || submittedQuery} isDaylight={isDaylight}
-                onClose={() => setYouTubePlayerOpen(false)} onLoad={onPauseBeforeProviderPlayer} />
-        )}
-        {appleMusicOpen && appleMusicEnabled && isSearchOpen && (
-            <AppleMusicSearchDialog query={searchQuery.trim() || submittedQuery} isDaylight={isDaylight}
-                onClose={() => setAppleMusicOpen(false)} onPlay={onPauseBeforeProviderPlayer} />
         )}
         {commonsPlayer && isSearchOpen && searchSourceTab === 'wikimedia-commons' && (
             <CommonsRecordingDialog key={commonsPlayer.id} recording={commonsPlayer} isDaylight={isDaylight}
@@ -302,16 +286,6 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                             {soundCloudPlayerEnabled && (
                                 <button type="button" className="search-flat-button" onClick={() => setSoundCloudPlayerOpen(true)}>
                                     {soundCloudPlayerLabel}
-                                </button>
-                            )}
-                            {youtubePlayerEnabled && (
-                                <button type="button" className="search-flat-button" onClick={() => setYouTubePlayerOpen(true)}>
-                                    {youtubePlayerLabel}
-                                </button>
-                            )}
-                            {appleMusicEnabled && (
-                                <button type="button" className="search-flat-button" onClick={() => setAppleMusicOpen(true)}>
-                                    {t('search.appleMusicWeb.entry')}
                                 </button>
                             )}
                             <span>{getSourceLabel(searchSourceTab)}</span>

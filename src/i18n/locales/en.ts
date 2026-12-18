@@ -2182,22 +2182,6 @@ export default {
     "syncFailedHint": "Some songs failed to load ({{error}}). Click to continue from where it stopped"
   },
   "search": {
-    "appleMusicWeb": {
-      "entry": "Search Apple Music",
-      "note": "Connect with Apple Music to search and play in your account’s storefront. Full songs require a playback entitlement. Apple Music playback is kept separate from Folia’s synchronized lyrics and visual effects.",
-      "connect": "Connect Apple Music",
-      "disconnect": "Disconnect Apple Music",
-      "search": "Search songs",
-      "searching": "Searching Apple Music…",
-      "empty": "No songs matched this search in your storefront.",
-      "unavailable": "Apple Music is unavailable or could not confirm authorization. Please try again.",
-      "unplayable": "Apple Music did not make the full track available. No preview will be substituted.",
-      "play": "Play",
-      "pause": "Pause",
-      "back": "Back 10 seconds",
-      "forward": "Forward 10 seconds",
-      "open": "Open in Apple Music"
-    },
     "qqSearchRefused": "QQ Music declined this search. If you are not signed in, you can connect your account in Settings and try again, or switch music sources.",
     "desktopBackendMissing": "This source has not been configured in Folia. Check its settings or choose another source.",
     "desktopRuntimeUnavailable": "This source is not available in this desktop build. Choose another source.",
