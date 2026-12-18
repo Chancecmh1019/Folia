@@ -127,7 +127,7 @@ function setup({ replies = [], verifyOk, limits = {}, dryRun = false, during = (
             aeolian: {
                 agents: { fake: { protocol: 'acp', command: 'fake' } },
                 roles: { worker: role, reviewer: role },
-                implement: true, review: true, maxBuildRounds: 2, ignoreChecks: ['^Vercel'],
+                implement: true, review: true, maxBuildRounds: 2, ignoreChecks: ['^OptionalPreview'],
                 linkPrefixes: ['https://github.com/o/r'], closeLabels: {}, needsInfoLabels: [],
                 ...limits,
             },
@@ -178,7 +178,7 @@ describe('aeolian issue → PR', () => {
         // CI 还在跑：不动
         await instance.pass();
         expect(state.items['issue:7'].phase).toBe('ci');
-        // Vercel 的失败不算，test 绿了就合并，合并的正是评审过的提交
+        // OptionalPreview 的失败不算，test 绿了就合并，合并的正是评审过的提交
         gh.ci(100, 'success');
         await instance.pass();
         expect(gh.writes).toContainEqual(['merge', 100, 'c1', 'merge']);

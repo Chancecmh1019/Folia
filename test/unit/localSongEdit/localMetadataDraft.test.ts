@@ -29,6 +29,22 @@ describe('local metadata draft', () => {
         } finally { act(() => root.unmount()); }
     });
 
+    it('explains the desktop ID3 boundary while keeping the Web library editor available', () => {
+        const host = document.createElement('div');
+        const root = createRoot(host);
+        try {
+            act(() => root.render(React.createElement(LocalMetadataDraft, {
+                language: 'zh-TW',
+                current: { title: '曲名', artist: '歌手', album: '專輯', track: '', disc: '' },
+                onApply: async () => {},
+            })));
+            act(() => host.querySelector('button')!.click());
+            expect(host.textContent).toContain('套用到 Folia 曲庫');
+            expect(host.textContent).toContain('將 ID3 標籤寫回原始 MP3，請使用 Folia 桌面版');
+            expect(host.textContent).not.toContain('選擇 MP3 並預覽檔案標籤');
+        } finally { act(() => root.unmount()); }
+    });
+
     it('previews valid edits, rejects invalid numbering and resets without mutating library values', async () => {
         const host = document.createElement('div');
         const root = createRoot(host);
@@ -59,4 +75,29 @@ describe('local metadata draft', () => {
             act(() => root.unmount());
         }
     });
+});
+
+it.each([
+    { language: 'zh-CN', open: '編輯曲目資料草稿', write: '選擇 MP3 並預覽檔案標籤' },
+    { language: 'ja-JP', open: '曲情報の下書きを編集', write: 'MP3 を選択してファイルタグをプレビュー' },
+    { language: 'ko-KR', open: '곡 정보 초안 편집', write: 'MP3 선택 및 파일 태그 미리보기' },
+    { language: 'vi', open: 'Edit metadata draft', write: 'Choose MP3 and preview file tags' },
+])('keeps editor and ID3 controls in the same supported language for $language', ({ language, open, write }) => {
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    vi.stubGlobal('electron', {
+        previewId3Writeback: vi.fn(), applyId3Writeback: vi.fn(), restoreId3Writeback: vi.fn(),
+    });
+    try {
+        act(() => root.render(React.createElement(LocalMetadataDraft, {
+            language, current: { title: '原始タイトル', artist: '김', album: '', track: '', disc: '' }, onApply: async () => {},
+        })));
+        expect(host.querySelector('button')?.textContent).toBe(open);
+        act(() => host.querySelector('button')!.click());
+        expect([...host.querySelectorAll('button')].some(button => button.textContent === write)).toBe(true);
+        expect(host.querySelector('input:not([type="checkbox"])')?.getAttribute('value')).toBe('原始タイトル');
+    } finally {
+        act(() => root.unmount());
+        vi.unstubAllGlobals();
+    }
 });

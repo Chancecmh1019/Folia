@@ -56,18 +56,18 @@ const BUILTIN_SOURCE_TABLE = Object.freeze({
         native: [],
         external: Object.freeze({ awesome: 'folium-netease' }),
     }),
-    kugou: Object.freeze({
-        sources: ['kugou'],
-        storeKeys: ['KUGOU_API_SESSION_V2', 'KUGOU_API_SESSION_V1'],
-        partitions: [],
-        userDataDirs: [],
-        native: [],
-    }),
     qq: Object.freeze({
         sources: ['qq'],
         storeKeys: ['QQ_API_AUTH_SESSION_V1'],
         partitions: [],
         userDataDirs: ['qq-auth-state'],
+        native: [],
+    }),
+    kugou: Object.freeze({
+        sources: ['kugou'],
+        storeKeys: ['KUGOU_API_SESSION_V2', 'KUGOU_API_SESSION_V1'],
+        partitions: [],
+        userDataDirs: [],
         native: [],
     }),
     bodian: Object.freeze({

@@ -75,7 +75,7 @@ Folia 打开了实现和 PR 评审（`implement`、`review`）：
 
 - `aeolian: go` 的 issue 判为真问题后，worker 在同一个会话里写契约、实现，Coven 的确定性验收加 reviewer 在新会话里复核，推到 `aeolian/issue-<n>`、开 PR（加 `bot: skip`，triage 不碰）。R0–R2 在 CI 全绿后自动合并（merge 提交）；R3 开 PR 但等维护者合并；R4 只把方案贴在 issue 上。
 - `aeolian: review` 的 PR：外部贡献者的 PR 先静态读（改了 `package.json`、锁文件、CI、构建配置的直接不在本机跑），判断安全才装依赖、评审；有问题就按意见修，推回 PR 的分支（作者没允许维护者修改的，只贴意见）。
-- CI 不算 Vercel 的检查（`ignoreChecks`：Vercel 账号额度被封，总是失败）。fork 来的 PR 的工作流要维护者先在 GitHub 上批准，Aeolian 会等着并提示一次。
+- CI 依 `requiredChecks` 驗證必要的檢查。fork 来的 PR 的工作流要维护者先在 GitHub 上批准，Aeolian 会等着并提示一次。
 - 依赖用 `coven:setup` 同一套装（`setupWorktree`），锁文件没变不重装。工作区在 `../coven-worktrees/aeolian/`：`main`（不实现时 worker 读代码）、`issue-<n>`、`pr-<n>`。
 
 代理默认是 `claude-acp`（`npx @agentclientprotocol/claude-agent-acp`，用本机 Claude Code 的登录），worker、reviewer 都用 opus；角色默认能改工作区、跑命令，权限由 Claude Code 的 auto 模式判断。换成 codex、agy 这类没有 auto 模式的代理时，它们来要的权限交给判断模型 `claude-judge`（haiku，不给工具）。只读时（reviewer 看外部 PR）限定只用 Read、Grep、Glob、Bash 四个工具。也登记了 `codex-acp`、`agy-acp` 和三个命令行版本，`--agent` 换。

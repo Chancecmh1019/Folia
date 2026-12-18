@@ -179,6 +179,25 @@ export async function searchOnlineMetadata(
 }
 
 /**
+ * The dialog may broaden only its suggested query when the album-specific search finds nothing.
+ * Keep the original target when ranking and never reinterpret text entered by the listener.
+ */
+export async function searchManualOnlineMetadata(
+    source: OnlineMetadataSource,
+    target: OnlineMetadataSearchTarget,
+    customQuery?: string,
+    signal?: AbortSignal,
+): Promise<OnlineMetadataCandidate[]> {
+    const query = customQuery ?? buildLyricSearchQuery(target.title, target.artist, target.album);
+    const candidates = await searchOnlineMetadata(source, query, target, { signal });
+    if (customQuery !== undefined || candidates.length > 0) return candidates;
+    const albumless = buildLyricSearchQuery(target.title, target.artist);
+    return albumless && albumless !== query
+        ? searchOnlineMetadata(source, albumless, target, { signal })
+        : candidates;
+}
+
+/**
  * Whether an automatic metadata match may take this candidate. Stricter than the lyric match: the title has to match;
  * when the file names an artist, the artist has to match too (a similar album does not stand in for it); the lengths
  * may differ by three seconds at most when both are known; a file with neither artist nor album needs the length to

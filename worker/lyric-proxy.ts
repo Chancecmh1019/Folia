@@ -14,7 +14,7 @@ import { relayLyricProxyRequest } from '../shared/lyricProxyRelay.mjs';
 /**
  * Cloudflare Worker lyric relay. A request of the host's anonymous lyric fallback (`use=fallback`) goes by the table of
  * shared/lyricRelay.mjs, any other one (the web build's sources, its covers) by shared/lyricProxyRelay.mjs: the same
- * endpoints, headers and answers as the Vercel and Docker relays. Which platforms' fallback it relays is the worker
+ * endpoints, headers and answers as the previous host and Docker relays. Which platforms' fallback it relays is the worker
  * variable FOLIA_LYRIC_FALLBACK_PLATFORMS, the public web site's (the table's defaults.web) when not set.
  */
 

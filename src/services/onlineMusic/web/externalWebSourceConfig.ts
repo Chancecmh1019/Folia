@@ -3,7 +3,7 @@
 // loads. Two places, read together, Docker's first:
 //   - `window.__FOLIA_RUNTIME_CONFIG__.webSources`: the Docker gateway writes it into /runtime-config.js
 //     (deploy/docker/gateway/entrypoint.sh, FOLIA_EXTRA_SOURCES);
-//   - `VITE_FOLIA_WEB_SOURCES`, a JSON array fixed at build time, for a static or Vercel deployment.
+//   - `VITE_FOLIA_WEB_SOURCES`, a JSON array fixed at build time, for a static or previous host deployment.
 // Each entry is `{ module, apiBase }`. Nothing a person types in the interface reaches this list, on purpose: the
 // module runs in the page with every right the page has (localStorage, the other platforms' sign-ins included),
 // unlike a desktop mod in its sandbox, so only whoever deploys the page decides which modules it loads.
@@ -28,28 +28,31 @@ export interface ExternalWebSourceConfigInput {
     baseUrl?: string;
 }
 
-const isHttpUrl = (url: URL): boolean => url.protocol === 'http:' || url.protocol === 'https:';
+const isUsableHttpUrl = (url: URL, pageProtocol: string | undefined): boolean => (
+    (url.protocol === 'https:' || (url.protocol === 'http:' && pageProtocol !== 'https:'))
+    && !url.username && !url.password
+);
 
-/** `value` as a module address: an http(s) URL once resolved against `baseUrl`, or null. */
+/** Parse a deployer-owned page-relative or absolute module URL without logging its configuration. */
 const moduleUrlOf = (value: string, baseUrl: string | undefined): string | null => {
+    if (/[\\#]/.test(value) || value.startsWith('//')) return null;
     try {
-        const url = baseUrl ? new URL(value, baseUrl) : new URL(value);
-        return isHttpUrl(url) ? url.href : null;
+        const url = new URL(value, baseUrl);
+        return isUsableHttpUrl(url, baseUrl && new URL(baseUrl).protocol) ? url.href : null;
     } catch {
         return null;
     }
 };
 
-/*
- * `value` as an API address: a path on the page's own origin (`/x`, not `//host`, which is another origin) or an
- * absolute http(s) URL, without the trailing slash the sources add themselves. Kept as written otherwise: a source
- * puts its request paths after it, as the bundled ones do with VITE_*_API_BASE.
- */
-const apiBaseOf = (value: string): string | null => {
+/** API bases are prefixes, not full requests; credentials, search and fragments do not belong here. */
+const apiBaseOf = (value: string, baseUrl: string | undefined): string | null => {
     const trimmed = value.trim();
-    if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed.replace(/\/+$/, '');
+    if (/[\\?#]/.test(trimmed) || trimmed.startsWith('//')) return null;
+    if (trimmed.startsWith('/')) return trimmed.replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(trimmed)) return null;
     try {
-        return isHttpUrl(new URL(trimmed)) ? trimmed.replace(/\/+$/, '') : null;
+        const url = new URL(trimmed);
+        return isUsableHttpUrl(url, baseUrl && new URL(baseUrl).protocol) ? url.href.replace(/\/+$/, '') : null;
     } catch {
         return null;
     }
@@ -62,9 +65,9 @@ const entryOf = (value: unknown, baseUrl: string | undefined): ExternalWebSource
     if (typeof module !== 'string' || !module.trim()) return 'module must be a non-empty string';
     if (typeof apiBase !== 'string') return 'apiBase must be a string';
     const moduleUrl = moduleUrlOf(module.trim(), baseUrl);
-    if (!moduleUrl) return `module ${JSON.stringify(module)} is not an http(s) address`;
-    const base = apiBaseOf(apiBase);
-    if (base === null) return `apiBase ${JSON.stringify(apiBase)} is neither a path on this origin nor an http(s) address`;
+    if (!moduleUrl) return 'module must be a usable HTTP(S) address without credentials';
+    const base = apiBaseOf(apiBase, baseUrl);
+    if (base === null) return 'apiBase must be a usable HTTP(S) address or same-origin path without credentials, a query, or a fragment';
     return { module: moduleUrl, apiBase: base };
 };
 
@@ -76,8 +79,8 @@ const parseBuildList = (value: string | undefined): unknown[] => {
         const parsed: unknown = JSON.parse(text);
         if (Array.isArray(parsed)) return parsed;
         console.warn('[ExternalWebSources] VITE_FOLIA_WEB_SOURCES is not a JSON array: ignored');
-    } catch (error) {
-        console.warn('[ExternalWebSources] VITE_FOLIA_WEB_SOURCES is not valid JSON: ignored', error);
+    } catch {
+        console.warn('[ExternalWebSources] VITE_FOLIA_WEB_SOURCES is not valid JSON: ignored');
     }
     return [];
 };

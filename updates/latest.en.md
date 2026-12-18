@@ -6,7 +6,7 @@ The current checkout no longer carries dormant upstream workflow copies or the u
 
 Desktop packaging is stopped while installer and profile identifiers overlap with upstream.
 
-The earlier Web preview downloads have been retired. Use [Folia One](https://foliamusic-one.vercel.app/) in your browser and check [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) for downloadable builds.
+The earlier Web preview downloads have been retired. Use [Folia One](https://folia-one.pages.dev/) in your browser and check [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases) for downloadable builds.
 
 The next engineering iteration added the requirements register. QQ lyric transport and malformed responses now remain distinct from a confirmed miss; 354 relevant mocked regressions and type checking passed. Do not infer provider availability from the Web preview archive. No live source, native platform, or performance claims were made.
 

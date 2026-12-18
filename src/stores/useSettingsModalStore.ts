@@ -9,7 +9,8 @@ import i18n from '../i18n/config';
 
 
 import { normalizePinnedCommandIds, readPinnedCommandIds, writePinnedCommandIds, type PinnedCommandIds } from './pinnedCommandPreferences';
-import { applyAppLanguagePreference, normalizeAppLanguagePreference, readStoredAppLanguagePreference, type AppLanguagePreference } from '../i18n/config';
+import { APP_LANGUAGE_LABELS } from '../i18n/languageLabels';
+import { applyAppLanguagePreference, readStoredAppLanguagePreference, type AppLanguagePreference } from '../i18n/config';
 import { setStatusMessage } from './useStatusMessageStore';
 import type { SettingsAnchorId } from '../utils/settingsAnchorModel';
 
@@ -113,23 +114,12 @@ export const useSettingsModalStore = create<SettingsModalUiState>((set, get) => 
     })),
     handleSetAppLanguagePreference: async (preference) => {
         await applyAppLanguagePreference(preference);
-        set({ appLanguagePreference: normalizeAppLanguagePreference(preference) });
-        const getLanguageLabel = (pref: AppLanguagePreference): string => {
-            switch (pref) {
-                case 'zh-CN': return i18n.t('options.appLanguageZhCN', { lng: 'zh-CN' });
-                case 'zh-TW': return i18n.t('options.appLanguageZhTW', { lng: 'zh-TW' });
-                case 'in': return i18n.t('options.appLanguageInID', { lng: 'in' });
-                case 'vi': return i18n.t('options.appLanguageViVN', { lng: 'vi' });
-                case 'en': return i18n.t('options.appLanguageEnUS', { lng: 'en' });
-                default: return '';
-            }
-        };
-
+        set({ appLanguagePreference: preference });
         setStatusMessage({
             type: 'info',
             text: preference === 'system'
                 ? i18n.t('notifications.langFollowSystem')
-                : i18n.t('notifications.langManual', { language: getLanguageLabel(preference) }),
+                : i18n.t('notifications.langManual', { language: APP_LANGUAGE_LABELS[preference] }),
         });
     },
     setPinnedCommandId: (slotIndex, commandId) => {

@@ -2,7 +2,8 @@ import React from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
-import type { AppLanguagePreference } from '../../../../i18n/config';
+import { normalizeSupportedLanguage, type AppLanguagePreference } from '../../../../i18n/config';
+import { APP_LANGUAGE_LABELS } from '../../../../i18n/languageLabels';
 import { useAudioSettingsStore } from '../../../../stores/useAudioSettingsStore';
 import { usePlayerChromeSettingsStore } from '../../../../stores/usePlayerChromeSettingsStore';
 import { selectPonderSettingsSnapshot, usePonderStore } from '../../../../stores/usePonderStore';
@@ -28,7 +29,7 @@ const O = {
     titlebarButtons: option(LAUNCH, 'alwaysShowMainWindowTitlebar', 'options.alwaysShowMainWindowTitlebar'),
     updateCheck: option(UPDATE, 'enableUpdateCheck', 'options.enableUpdateCheck'),
     autoUpdate: option(UPDATE, 'enableAutoUpdate', 'options.enableAutoUpdate'),
-    updateChannel: option(UPDATE, 'updateChannel', 'options.updateChannel'),
+    updateChannel: option(UPDATE, 'updateChannel', 'options.updatePreRelease'),
     ponderHints: option(PONDER, 'ponderHintVisibility', 'options.ponderHints'),
 };
 
@@ -49,15 +50,7 @@ const GeneralPage: React.FC = () => {
     const ponder = usePonderStore(useShallow(selectPonderSettingsSnapshot));
 
     const resolvedLanguage = i18n.resolvedLanguage;
-    const resolvedLanguageLabel = resolvedLanguage === 'zh-TW'
-        ? t('options.appLanguageZhTW')
-        : resolvedLanguage?.startsWith('zh')
-            ? t('options.appLanguageZhCN')
-            : resolvedLanguage === 'in' || resolvedLanguage?.startsWith('id')
-                ? t('options.appLanguageInID')
-                : resolvedLanguage === 'vi'
-                    ? t('options.appLanguageViVN')
-                    : t('options.appLanguageEnUS');
+    const resolvedLanguageLabel = APP_LANGUAGE_LABELS[normalizeSupportedLanguage(resolvedLanguage)];
 
     const isInternalBuild = electronSettings.UPDATE_CHANNEL === 'internal';
     const autoUpdateSupported = Boolean(updateStatus?.autoUpdateSupported);
@@ -73,12 +66,12 @@ const GeneralPage: React.FC = () => {
                         value={languagePreference}
                         options={[
                             { value: 'system', label: t('options.appLanguageSystem') },
-                            { value: 'zh-TW', label: t('options.appLanguageZhTW') },
-                            { value: 'en', label: t('options.appLanguageEnUS') },
-                            { value: 'in', label: t('options.appLanguageInID') },
-                            { value: 'vi', label: t('options.appLanguageViVN') },
+                            { value: 'zh-TW', label: APP_LANGUAGE_LABELS['zh-TW'] },
+                            { value: 'en', label: APP_LANGUAGE_LABELS.en },
+                            { value: 'ja', label: APP_LANGUAGE_LABELS.ja },
+                            { value: 'ko', label: APP_LANGUAGE_LABELS.ko },
                         ]}
-                        onChange={preference => void setLanguagePreference(preference)}
+                        onChange={preference => { void setLanguagePreference(preference); }}
                     />
                 </Row>
             </Group>
@@ -111,7 +104,7 @@ const GeneralPage: React.FC = () => {
                             {update.updateBadgeLabel}
                         </Button>
                     )}
-                    foot={t(autoUpdateSupported ? 'options.autoUpdateGithubNotice' : 'options.updateCheckGithubNotice')}
+                    foot={t(autoUpdateSupported ? 'options.autoUpdateGithubNotice' : 'options.updateOwnedGithubNotice')}
                 >
                     <FoundUpdateRow />
 
@@ -135,17 +128,11 @@ const GeneralPage: React.FC = () => {
                             <Toggle checked={electronSettings.ENABLE_AUTO_UPDATE && autoUpdateSupported} onChange={() => void update.onToggleAutoUpdate()} />
                         </Row>
                     </Reveal>
-                    <Row option={O.updateChannel} disabled={isInternalBuild}>
-                        <Select
-                            value={electronSettings.UPDATE_CHANNEL}
-                            options={isInternalBuild
-                                ? [{ value: 'internal', label: t('options.updateChannelInternal') }]
-                                : [
-                                    { value: 'realeco', label: t('options.updateChannelRealeco') },
-                                    { value: 'limo', label: t('options.updateChannelLimo') },
-                                    { value: 'cielo', label: t('options.updateChannelCielo') },
-                                ]}
-                            onChange={channel => void update.onUpdateChannelChange(channel as 'realeco' | 'limo' | 'cielo')}
+                    <Row option={O.updateChannel} disabled={isInternalBuild} hint={t('options.updatePreReleaseHint')}>
+                        <Toggle
+                            checked={electronSettings.UPDATE_CHANNEL === 'prerelease'}
+                            onChange={() => void update.onUpdateChannelChange(electronSettings.UPDATE_CHANNEL === 'prerelease' ? 'release' : 'prerelease')}
+                            disabled={isInternalBuild}
                         />
                     </Row>
                 </Group>

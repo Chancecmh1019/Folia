@@ -46,7 +46,7 @@ type OnlineProviderAccountStore = {
 
 const ACTIVE_PROVIDER_KEY = 'active_online_provider_id';
 
-// There is no default platform: with nothing stored, the first registered one is in effect.
+// A saved explicit choice is read first. An empty choice lets the built-in default settle as sources load.
 const getInitialProviderId = (): OnlineProviderId => {
     if (typeof localStorage === 'undefined' || typeof localStorage.getItem !== 'function') return '';
     return localStorage.getItem(ACTIVE_PROVIDER_KEY) || '';
@@ -54,7 +54,7 @@ const getInitialProviderId = (): OnlineProviderId => {
 
 /**
  * The platform in effect: the chosen one while it is registered; else the one in effect so far while it is
- * still registered (a platform coming or going elsewhere does not move it); else the first registered one; the
+ * still registered (unless QQ becomes available for a listener who never chose a platform); else the first registered one; the
  * chosen one itself when none is registered (no platform at all: every reader finds it missing and shows its
  * empty state).
  */
@@ -64,6 +64,7 @@ export const resolveEffectiveProviderId = (
     currentProviderId: OnlineProviderId = chosenProviderId,
 ): OnlineProviderId => {
     if (registeredIds.includes(chosenProviderId)) return chosenProviderId;
+    if (!chosenProviderId && registeredIds.includes('qq')) return 'qq';
     if (registeredIds.includes(currentProviderId)) return currentProviderId;
     return registeredIds[0] ?? chosenProviderId;
 };

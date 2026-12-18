@@ -2,7 +2,6 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vitest/config';
 import { commandPinyinPlugin } from './dev/pinyin/commandPinyinPlugin.mjs';
-import { traditionalLocalePlugin } from './dev/i18n/traditionalLocalePlugin.mjs';
 import { webSourcePlugin } from './dev/sources/webSourcePlugin.mjs';
 import { icuFoliaDataPlugin } from './dev/icuFolia/icuFoliaDataPlugin.mjs';
 import { lyricFallbackPlatformsPlugin } from './dev/build/lyricFallbackPlatforms.mjs';
@@ -14,7 +13,7 @@ export default defineConfig({
   // 繁中 locale 由 zh-CN 在构建期转换生成，同样只以虚拟模块存在。
   // icu-folia 的 jieba 词典和 HMM 表同样以虚拟模块提供，单测走的是和正式构建同一条加载路径。
   // 匿名歌词保底的平台清单（virtual:folia-lyric-fallback-platforms）在单测里带全部平台。
-  plugins: [commandPinyinPlugin(), traditionalLocalePlugin(), webSourcePlugin(), icuFoliaDataPlugin(), lyricFallbackPlatformsPlugin()],
+  plugins: [commandPinyinPlugin(), webSourcePlugin(), icuFoliaDataPlugin(), lyricFallbackPlatformsPlugin()],
   // 单测默认按官方构建跑（vite.config 构建期注入的值）；非官方分支由各自的用例显式传入构建环境。
   define: {
     __BUILD_KIND__: JSON.stringify('official'),

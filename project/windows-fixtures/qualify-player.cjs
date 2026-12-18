@@ -1,10 +1,12 @@
 'use strict';
 
+const { verifyInstalledSourceInventory } = require('../installed-source-inventory.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const path = require('node:path');
-const { guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker } = require('./run.cjs');
+const { assertDistinctFixtureDestinations, guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker } = require('./run.cjs');
 const { getFixtureIdentities, buildFixture } = require('./build.cjs');
 const { exerciseOfflinePlayback } = require('./offline-playback.cjs');
 const { qualificationDirectoryName } = require('../../build/desktopIdentityGate.cjs');
@@ -62,7 +64,7 @@ function printStartupErrorSummary(program, profile) {
 async function qualifyPlayer() {
   guardHostedWindows();
   assert.equal(process.env.FOLIA_WINDOWS_QUALIFICATION, '1');
-  const expandedSmoke = process.env.GITHUB_REF === 'refs/heads/engineering/windows-folia-branding';
+  const expandedSmoke = ['refs/heads/engineering/windows-folia-branding', 'refs/heads/engineering/dev2-parity-validation'].includes(process.env.GITHUB_REF);
   const onlineSmoke = expandedSmoke || ['refs/heads/engineering/windows-upstream-parity',
     'refs/heads/engineering/store-traditional-and-identity'].includes(process.env.GITHUB_REF);
   const sources = expandedSmoke ? 'qq,kugou,ytm,bodian,fnmusic,lxmusic' : onlineSmoke ? 'qq,kugou,ytm' : '';
@@ -71,6 +73,7 @@ async function qualifyPlayer() {
   assert.equal(process.env.FOLIA_BUNDLED_SOURCES, sources);
   assert.equal(process.env.FOLIA_LYRIC_FALLBACK_PLATFORMS, onlineSmoke ? 'qq,kugou,netease' : '');
   const [baseline, independent] = getFixtureIdentities();
+  assertDistinctFixtureDestinations(baseline, independent);
 
   for (const identity of [baseline, independent]) {
     assert(!fs.existsSync(installLocation(identity)) && !fs.existsSync(expectedProfile(identity)), 'Existing profile or app; refusing the test');
@@ -79,6 +82,8 @@ async function qualifyPlayer() {
   }
   const runnerTemp = process.env.RUNNER_TEMP;
   const root = fs.mkdtempSync(path.join(runnerTemp, 'folia-player-baseline-'));
+  const legacy = path.join(path.dirname(expectedProfile(independent)), 'folia-player');
+  assert(!fs.existsSync(legacy), 'Existing legacy profile; refusing qualification');
   const output = path.join(runnerTemp, qualificationDirectoryName);
   assert(!fs.existsSync(output), 'Expected clean player build output directory');
 
@@ -112,6 +117,7 @@ async function qualifyPlayer() {
     const archive = path.join(path.dirname(installed.program), 'resources', 'app.asar');
     const packaged = JSON.parse(extractFile(archive, 'package.json').toString('utf8'));
     assert.equal(createDesktopIdentity(packaged).appId, independent.appId);
+    assert.equal(packaged.version, manifest.version);
     assert.equal(packaged.productName, 'Folia');
     const builtins = sources.split(',').filter(Boolean).sort();
     assert.deepEqual(packaged.foliaBundledSources.slice().sort(), builtins);
@@ -124,11 +130,15 @@ async function qualifyPlayer() {
       }
       console.log('PASS installed provider resources and lyric fallback allowlist match the selected offline fixture profile; no live service tested');
     }
+    const inventory = verifyInstalledSourceInventory(path.dirname(archive), builtins);
+    console.log('Windows installed source inventory:', JSON.stringify(inventory));
     const runtime = createDistributionConfig(packaged);
     assert.deepEqual(runtime.repository, { owner: 'Chancecmh1019', repo: 'Folia' });
     assert.equal(runtime.releaseChannel('limo'), 'internal');
     console.log('PASS installed archive contains valid runtime metadata, updater disabled');
 
+    fs.mkdirSync(legacy);
+    fs.writeFileSync(path.join(legacy, 'dev-one-sentinel.txt'), 'dev.1 data');
     const { _electron } = require('@playwright/test');
     let app;
     try {
@@ -153,12 +163,15 @@ async function qualifyPlayer() {
         console.log('PASS fresh Windows profile renders Traditional Chinese');
       }
       const real = await app.evaluate(({ app }) => ({
-        packaged: app.isPackaged, userData: app.getPath('userData'), sessionData: app.getPath('sessionData'),
+        packaged: app.isPackaged, version: app.getVersion(), userData: app.getPath('userData'), sessionData: app.getPath('sessionData'),
       }));
       const profile = expectedProfile(independent);
       assert(real.packaged, 'Not the packaged application');
+      assert.equal(real.version, manifest.version);
       assert.equal(path.normalize(real.userData).toLowerCase(), path.normalize(profile).toLowerCase());
       assert.equal(path.normalize(real.sessionData).toLowerCase(), path.join(profile, 'chromium-session').toLowerCase());
+      assert.equal(fs.existsSync(legacy), false);
+      assert.equal(fs.readFileSync(path.join(profile, 'dev-one-sentinel.txt'), 'utf8'), 'dev.1 data');
       fs.writeFileSync(path.join(profile, sentry), 'actual packaged-player data');
       assert.equal(older.child.exitCode, null, 'The baseline fixture stopped during the real launch');
       console.log('PASS installed real Folia rendered offline browser shell and used isolated app/session profiles');

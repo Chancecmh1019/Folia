@@ -4,9 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 // test/unit/onlineMusic/qqServerlessClosure.test.ts
 // 三条部署 gate，都是为了避免「CI 绿 + 生产 404 / 部署被拒」这类只在真平台才暴露的问题：
-//   1. `api/qq.js` 这个入库产物必须真的存在（Vercel 直接跑它，源文件编译不出来就是 404）。
 //   2. `./serverless` 的依赖闭包必须零 npm 包、零 `node:*`。
-//      Cloudflare 可以靠 `nodejs_compat` 容忍 node 内建，Vercel Edge 没有对应开关，
+//      Cloudflare 可以靠 `nodejs_compat` 容忍 node 内建，previous host Edge 没有对应开关，
 //      闭包一旦混进 `node:*` 就是部署阶段直接被拒 —— 那是最贵的发现时机。
 //   3. 闭包里的 `process.env.*` 必须由 Wrangler 编译期 define 消掉；否则 bundle 会成功、
 //      但 workerd 在初始化模块时才因 `process is not defined` 崩掉。
@@ -49,11 +48,6 @@ function walkImportGraph(entry: string): { files: string[]; external: string[] }
 }
 
 describe('QQ serverless deployment gates', () => {
-    it('keeps the compiled Vercel entry in the repository', () => {
-        // `api/` 是入库产物目录，Vercel 部署直接消费它；漏掉这一步 CI 全绿但线上 404。
-        expect(existsSync(path.join(repoRoot, 'api/qq.js'))).toBe(true);
-    });
-
     it.each([
         ['serverless', serverlessEntry],
         ['mqtt', mqttEntry],
@@ -65,7 +59,7 @@ describe('QQ serverless deployment gates', () => {
         // 闭包不为空才说明遍历真的走通了，否则这条 gate 会安静地永远为绿。
         expect(files.length).toBeGreaterThan(1);
         // 非相对导入一个都不该有：既没有 npm 包（Workers 装不到），也没有 `node:*`
-        // （Cloudflare 能靠 nodejs_compat 容忍，Vercel Edge 会在部署阶段直接拒收）。
+        // （Cloudflare 能靠 nodejs_compat 容忍，previous host Edge 会在部署阶段直接拒收）。
         expect(external).toEqual([]);
     });
 

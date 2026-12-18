@@ -49,6 +49,8 @@ it('reopens a saved library title, writes only the chosen title to disk, and res
     try {
         render('before');
         await click('Edit metadata draft');
+        expect(host.querySelector('h4')?.textContent).toBe('Edit MP3 file tags (ID3)');
+        expect(host.textContent).not.toContain('open Folia on desktop');
         const input = host.querySelector('input:not([type="checkbox"])')!;
         act(() => {
             Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Library title B');

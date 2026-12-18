@@ -1,4 +1,4 @@
-// Plain ESM module shared with the Vercel and Worker runtimes; resolved through allowJs.
+// Plain ESM module shared with the previous host and Worker runtimes; resolved through allowJs.
 import { buildSegmentationManualPrompt } from '../../shared/lyricSegmentationPrompt.mjs';
 import { requestLyricSegmentation } from './aiText';
 

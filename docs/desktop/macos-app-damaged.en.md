@@ -6,4 +6,4 @@
 
 If macOS reports that the application is damaged, cannot be verified, or presents another security warning, stop the launch and keep the original Folia application and its user data intact. The warning may concern file integrity, signing, verification, or another problem; it is not evidence that the package is safe. Do not disable system protections to open an unverified package. If a macOS package is published, the release page will state its architecture, signing and notarization status, SHA-256 checksum, and installation instructions.
 
-Include the macOS version, CPU architecture, download source, filename, and exact warning in a report. Remove sensitive information first. [Folia One](https://foliamusic-one.vercel.app/) runs in the browser; it is not a macOS installer. See the [release policy](../release-policy.en.md).
+Include the macOS version, CPU architecture, download source, filename, and exact warning in a report. Remove sensitive information first. [Folia One](https://folia-one.pages.dev/) runs in the browser; it is not a macOS installer. See the [release policy](../release-policy.en.md).

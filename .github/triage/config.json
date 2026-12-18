@@ -13,7 +13,7 @@
       "bot: auto-closed": { "color": "c5def5", "description": "由 triage bot 自动关闭，便于维护者审计" },
       "bot: rate-limited": { "color": "f9d0c4", "description": "触发熔断，LLM 分类延后补跑" },
       "unofficial build": { "color": "d93f0b", "description": "非官方构建：不是本仓库 CI 构建、也不是文档里的自部署方式（fork、本地构建、他人打包）" },
-      "self-hosted": { "color": "bfdadc", "description": "自部署版本：Docker、Vercel 或 Cloudflare" },
+      "self-hosted": { "color": "bfdadc", "description": "自部署版本：Docker 或 Cloudflare" },
       "deployment config": { "color": "d93f0b", "description": "自行部署的网页版没有配置或连不上后端，属于部署配置问题" },
       "module: lattice": { "color": "1d76db", "description": "Lattice 封面墙：队列拼贴、海报与墙面交互" },
       "module: command": { "color": "1d76db", "description": "命令面板与快捷键" },
@@ -54,7 +54,7 @@
     "desktop": "桌面端外壳与系统集成：窗口与标题栏（含 macOS 红绿灯）、壁纸模式、遥控小窗与迷你播放器、托盘与任务栏、SMTC 系统媒体控制、开机与崩溃、GPU 与渲染进程、后台节流、内存与 CPU 占用",
     "analysis": "音频分析与 AI 能力：MNN / utility 分析进程、节拍与副歌分析、自动混音（automix）、人声分离、AI 接口与密钥配置",
     "integrations": "对外接口与联动：Stage API、OBS 歌词源、Discord 状态、视频导出、多端同步服务（sync-server）、局域网遥控",
-    "packaging": "安装与构建：安装包与安装报错、自动更新、各操作系统与发行版兼容、依赖冲突、源码构建（MNN、native）、Docker / Vercel / Cloudflare 等自部署",
+    "packaging": "安装与构建：安装包与安装报错、自动更新、各操作系统与发行版兼容、依赖冲突、源码构建（MNN、native）、Docker / Cloudflare 等自部署",
     "folium": "Folium 模组 API、模组设置、模组审查与模组管理",
     "general": "以上都不明显匹配：设置项、文档、其他"
   },
@@ -64,7 +64,7 @@
   "outOfScope": [
     { "id": "mobile-tv-native", "description": "其他裝置上的瀏覽器相容性或未支援的安裝需求" }
   ],
-  "supportedPlatforms": ["网易云音乐", "QQ 音乐", "酷狗音乐", "波点音乐", "飞牛音乐", "洛雪音源", "Spotify", "YouTube Music", "Apple Music", "Navidrome"],
+  "supportedPlatforms": ["网易云音乐", "QQ 音乐", "酷狗音乐", "波點音樂", "飛牛音樂", "洛雪音源", "Spotify", "YouTube Music", "Apple Music", "Navidrome"],
   "providerRequest": {
     "platformNames": [
       "喜马拉雅", "酷我", "kuwo",

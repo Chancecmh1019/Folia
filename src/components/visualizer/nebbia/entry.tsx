@@ -36,7 +36,7 @@ export default defineVisualizer({
     mode: 'nebbia',
     order: 29,
     labelKey: 'ui.visualizerNebbia',
-    labelFallback: '雾笺',
+    labelFallback: '霧箋',
     previewSeed: 'nebbia',
     previewStartOffset: 0,
     // 雾笺：一扇窗，雾上手指写的一笔，几颗水珠

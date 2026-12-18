@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search, Loader2, Settings, Cable, X, Menu } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { resolveSearchSource, useSearchNavigationStore } from '../../../../stores/useSearchNavigationStore';
+import { resolveHomeOnlineSearchSource, resolveSearchSource, useSearchNavigationStore } from '../../../../stores/useSearchNavigationStore';
 import { useShallow } from 'zustand/react/shallow';
 import { SongResult, LocalSong, LocalLibraryGroup, Theme, type StatusMessage } from '../../../../types';
 import type { FoliaPlaylistSummary } from '../../../../types/foliaPlaylist';
@@ -331,7 +331,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         setIsSearchHistoryOpen(false);
         if (!query) return;
 
-        const searchSource = isOnlineTab ? activeProviderId : resolveSearchSource(homeViewTab);
+        const searchSource = isOnlineTab ? resolveHomeOnlineSearchSource(activeProviderId) : resolveSearchSource(homeViewTab);
         const didSearch = await submitSearch({
             query,
             sourceTab: searchSource,

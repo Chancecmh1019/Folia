@@ -586,7 +586,7 @@ export const sendQqMusicuPayload = async (
     const url = env.web.relayUrl(QQ_MUSICU_URL);
     const init: RequestInit = {
         method: 'POST',
-        // 网页版要带上同源的 cookie：Vercel 的部署保护靠它放行。
+        // 网页版要带上同源的 cookie：用於同源的站點存取控制。
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

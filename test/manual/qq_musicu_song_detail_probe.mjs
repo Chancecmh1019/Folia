@@ -6,7 +6,7 @@
 //
 // 用法：
 //   node test/manual/qq_musicu_song_detail_probe.mjs                       本机直发 https://u.y.qq.com/cgi-bin/musicu.fcg
-//   node test/manual/qq_musicu_song_detail_probe.mjs --relay <网页部署的源>  经 <源>/api/lyric-proxy?url= 发出（核对 Vercel /
+//   node test/manual/qq_musicu_song_detail_probe.mjs --relay <网页部署的源>  经 <源>/api/lyric-proxy?url= 发出（核对 previous host /
 //                                                                           Cloudflare 中转的出口；源形如 https://folia.example）
 //   node test/manual/qq_musicu_song_detail_probe.mjs --only a,c,d          只跑这几条
 //
@@ -23,7 +23,7 @@
 //   j  顺序连发 10 次、每次 25 个 → 都 code 0
 //   k  music.trackInfo.UniformRuleCtrl / CgiGetTrackInfo 的口径（不认识的 id 不出现、超出 uint32 整个子请求 10006、没有 types
 //      103901、字符串 id 10006、会交出 get_song_detail_yqq 答空壳的 400000000）
-//   l  本机直接调 api/lyric-proxy.js（Vercel 与 Docker 用的中转）的 handler 转发一次（只在不加 --relay 时跑；出口仍是本机）
+//   l  本机直接调 api/lyric-proxy.js（previous host 与 Docker 用的中转）的 handler 转发一次（只在不加 --relay 时跑；出口仍是本机）
 //   m  并发 2 × 25 三轮、并发 8 × 25 一次 → 都 code 0
 // 请求总数约 52 个，同时最多 8 个。
 // 加 --relay 时 l 跳过，是 51 个（a1 b1 c2 d1 e1 f1 g1 h6 i7 j10 k6 m14，直发再加 l 的 1 个）。
@@ -266,7 +266,7 @@ const items = {
     },
 
     async l() {
-        header('l', '本机调 api/lyric-proxy.js 的 handler（Vercel / Docker 的中转，假的 req / res，POST 对象正文）');
+        header('l', '本机调 api/lyric-proxy.js 的 handler（previous host / Docker 的中转，假的 req / res，POST 对象正文）');
         if (options.relay) {
             console.log('  跳过：加了 --relay，各条已经经那个中转发出');
             return;

@@ -142,3 +142,28 @@ test('an install that answered the old single-page prompt is asked for the libra
     await expect(page.getByTestId('ponder-onboarding')).toHaveCount(0);
     expect(await requestPrompt(page)).toBe(false);
 });
+
+test('Ponder can be skipped and first run can open the full desktop performance tool without applying a preset', async ({ page }) => {
+    await installBaseState(page, { kugouMode: 'guest', mockDesktopPerformanceCheck: true });
+    await page.addInitScript(({ guideKey, releaseKey, version }) => {
+        localStorage.removeItem(guideKey);
+        localStorage.setItem(releaseKey, version);
+        localStorage.setItem('playback_entry_view_chosen', 'true');
+    }, { guideKey: GUIDE_VERSION_STORAGE_KEY, releaseKey: RELEASE_NOTES_SEEN_KEY, version: APP_VERSION });
+    await mockKugouApi(page);
+    await openApp(page);
+
+    const guide = page.getByTestId('ponder-onboarding');
+    await expect(guide).toBeVisible();
+    const original = await storageOf(page, 'lyric_render_quality');
+    expect(await storageOf(page, 'fixture_perf_check_open_count')).toBeNull();
+    await guide.getByTestId('ponder-onboarding-perf-check').click();
+    await expect.poll(() => storageOf(page, 'fixture_perf_check_open_count')).toBe('1');
+    await expect(guide).toBeVisible();
+    expect(await storageOf(page, 'lyric_render_quality')).toBe(original);
+
+    await guide.getByTestId('ponder-onboarding-skip-button').click();
+    await expect(guide).toHaveCount(0);
+    expect(await storageOf(page, GUIDE_VERSION_STORAGE_KEY)).toBe(APP_VERSION);
+    expect(await storageOf(page, 'lyric_render_quality')).toBe(original);
+});

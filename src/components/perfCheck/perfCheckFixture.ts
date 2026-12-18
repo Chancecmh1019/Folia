@@ -15,15 +15,15 @@ export const FIXTURE_SECONDS = 40;
 
 /** [start s, words, translation?]: each line's words spread over three seconds. */
 const LINES: [number, string[], string?][] = [
-    [1, ['I ', 'look ', 'up, ', 'and ', 'the ', 'sky ', 'does ', 'not ', 'look ', 'back'], '我抬起头，天空并不回望'],
+    [1, ['I ', 'look ', 'up, ', 'and ', 'the ', 'sky ', 'does ', 'not ', 'look ', 'back'], '我抬起頭，天空並不回望'],
     [5, ['星星', '不知道', '我的', '名字']],
-    [9, ['名前も', '知らない', '星を', '数える'], '数着叫不出名字的星'],
-    [13, ['Still ', 'I ', 'leave ', 'a ', 'lamp ', 'on ', 'for ', 'the ', 'dark'], '我仍为黑夜留一盏灯'],
-    [17, ['就让我', '多看', '它们', '一眼']],
-    [21, ['별이 ', '대답하지 ', '않아도 ', '괜찮아'], '星星不回答也没关系'],
-    [25, ['Je ', 'compte ', 'les ', 'étoiles ', "jusqu'au ", 'matin'], '我数着星星，直到清晨'],
-    [29, ['天亮', '以前', '我先', '学会', '想念']],
-    [33, ['and ', 'call ', 'the ', 'quiet ', 'sky ', 'enough'], '把安静的天空，当作足够'],
+    [9, ['名前も', '知らない', '星を', '数える'], '數著叫不出名字的星'],
+    [13, ['Still ', 'I ', 'leave ', 'a ', 'lamp ', 'on ', 'for ', 'the ', 'dark'], '我仍為黑夜留一盞燈'],
+    [17, ['就讓我', '多看', '它們', '一眼']],
+    [21, ['별이 ', '대답하지 ', '않아도 ', '괜찮아'], '星星不回答也沒關係'],
+    [25, ['Je ', 'compte ', 'les ', 'étoiles ', "jusqu'au ", 'matin'], '我數著星星，直到清晨'],
+    [29, ['天亮', '以前', '我先', '學會', '想念']],
+    [33, ['and ', 'call ', 'the ', 'quiet ', 'sky ', 'enough'], '把安靜的天空，當作足夠'],
 ];
 
 /** The lyric as Line[], word-timed, with what the app's parsers add to every file (the '......' lines in long gaps, the render hints). */

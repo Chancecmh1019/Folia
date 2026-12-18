@@ -1,0 +1,24 @@
+{
+    "name": {
+        "short": "fnOS"
+    },
+    "login": {
+        "title": "fnOS Music にサインイン",
+        "note": "お使いの fnOS Music サーバーのアドレスとアカウントを入力すると、NAS の音楽ライブラリを再生できます。"
+    },
+    "form": {
+        "serverUrl": "サーバーアドレス",
+        "serverUrlPlaceholder": "例：http://192.168.1.10:5666 または FN ID のみ（例：mynas）",
+        "username": "アカウント",
+        "usernamePlaceholder": "fnOS Music または NAS のアカウント",
+        "password": "パスワード",
+        "submit": "サインイン",
+        "note": "fnOS Music サーバーのアドレス（LAN アドレスまたは FN ID のみ）、アカウント、パスワードを入力してください。"
+    },
+    "error": {
+        "badCredentials": "アカウントまたはパスワードが正しくありません。",
+        "network": "サーバーに接続できません。アドレスとネットワーク接続をご確認ください。",
+        "badResponse": "サーバーから予期しない応答が返されました。",
+        "badServerUrl": "サーバーアドレスが無効です。例：http://192.168.1.10:5666"
+    }
+}

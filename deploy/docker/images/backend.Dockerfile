@@ -7,7 +7,7 @@ RUN npm ci
 
 COPY api-ts ./api-ts
 COPY shared ./shared
-RUN npm run build:vercel-api
+RUN npm run build:node-api
 
 FROM node:24-alpine AS runner
 

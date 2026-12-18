@@ -3,7 +3,7 @@ import { appendVisualizerEntry, removeVisualizerEntry } from '@/components/visua
 import type { VisualizerRegistryEntry } from '@/components/visualizer/definition';
 import type { VisualizerMode } from '@/types';
 import type { FoliumSetting, FoliumSettingAccess, FoliumVisualizerDef } from '../contract';
-import { sanitizeFoliumParams } from '../../params/params';
+import { resolveFoliumLabel, sanitizeFoliumParams } from '../../params/params';
 import { createFoliumParamAccess, useFoliumParamStore } from '../../params/paramStore';
 import { createFoliumRegistry } from '../../runtime/registry';
 import { FoliumSettingsCard } from '../../params/FoliumSettingsCard';
@@ -46,7 +46,7 @@ export const useFoliumVisualizerSettings = (mode: VisualizerMode) => useFoliumPa
 ));
 
 const resolveLabelFallback = (label: Record<string, string | undefined>, id: string): string =>
-    label['zh-CN'] ?? label.en ?? label[document?.documentElement?.lang] ?? id;
+    resolveFoliumLabel(label, typeof document === 'undefined' ? 'zh-TW' : document.documentElement.lang || 'zh-TW', id);
 
 const buildRegistryEntry = (id: string, modId: string, stored: StoredFoliumVisualizer): VisualizerRegistryEntry => {
     const labelFallback = resolveLabelFallback(stored.def.label, id);

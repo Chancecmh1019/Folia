@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getLocalMetadataFillIdleStatusKey } from '@/components/modal/settings/pages/localLibrary/fillStatus';
 import en from '@/i18n/locales/en';
-import id from '@/i18n/locales/in';
-import vi from '@/i18n/locales/vi';
-import zhCN from '@/i18n/locales/zh-CN';
+import zhTW from '@/i18n/locales/zh-TW';
 
 // test/unit/settings/localMetadataFillStatus.test.ts
 // The 本地曲库 page's status line once the background fill is idle: a fill stopped by hand, or ended with the sources
@@ -18,7 +16,7 @@ describe('local metadata fill idle status', () => {
     });
 
     it('has a wording with the time for each in every language, the two ends that stopped not the same', () => {
-        for (const locale of [en, id, vi, zhCN]) {
+        for (const locale of [en, zhTW]) {
             const options = (locale as { options: Record<string, string> }).options;
             const stopped = options.localLibraryFillStopped;
             const unreachable = options.localLibraryFillUnreachable;

@@ -38,7 +38,7 @@ const FOOTER = '<sub>由 triage bot 自动处理。判断有误请直接回复�
 
 const MISSING_ITEMS = {
     version: 'Folia 版本号：打开 Folia，点击左上角问号按钮，复制中间一行表示版本号的文字',
-    deployment: '部署类型：electron 桌面版 / vercel / 其他在线部署',
+    deployment: '部署类型：electron 桌面版 / cloudflare / 其他在线部署',
     errorLog: '报错信息：按 `Ctrl+Shift+I` 打开 devtools，切到 console，重现问题后复制红色报错（或截图）',
     description: '问题描述与重现步骤',
     qrDiagnostics: '扫码诊断信息：Folia 已把诊断复制到剪贴板，直接粘贴到这里即可',

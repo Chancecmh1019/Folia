@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useSupportsFinePointer } from '../../hooks/useSupportsFinePointer';
 import { useSettingsModalStore } from '../../stores/useSettingsModalStore';
 import { useThemeSettingsStore } from '../../stores/useThemeSettingsStore';
-import { openCurrentPagePonder } from '../../services/ponder/pagePonderTarget';
+import { dismissPonderOnboarding, openCurrentPagePonder } from '../../services/ponder/pagePonderTarget';
 import type { Theme } from '../../types';
+import { openPerfCheck } from '../perfCheck/openPerfCheck';
 import { PRIMARY_MODIFIER_LABEL } from '../../utils/platform';
 
 // src/components/modal/UserGuideModal.tsx
@@ -14,6 +15,7 @@ import { PRIMARY_MODIFIER_LABEL } from '../../utils/platform';
 export const UserGuideModal: React.FC<{ theme?: Theme | null }> = ({ theme }) => {
     const { t } = useTranslation();
     const isOpen = useSettingsModalStore(state => state.isUserGuideModalOpen);
+    const canRunPerfCheck = typeof window !== 'undefined' && typeof window.electron?.openPerfCheck === 'function';
     const isDaylight = useThemeSettingsStore(state => state.isDaylight);
     const supportsFinePointer = useSupportsFinePointer();
     const accent = theme?.accentColor || (isDaylight ? '#18181b' : '#f4f4f5');
@@ -36,7 +38,7 @@ export const UserGuideModal: React.FC<{ theme?: Theme | null }> = ({ theme }) =>
                         initial={{ scale: 0.96, opacity: 0, y: 16 }}
                         animate={{ scale: 1, opacity: 1, y: 0 }}
                         exit={{ scale: 0.96, opacity: 0 }}
-                        className={`w-full max-w-md rounded-[2rem] border p-8 text-center shadow-2xl ${
+                        className={`max-h-[85dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-[2rem] border p-6 text-center shadow-2xl sm:p-8 ${
                             isDaylight ? 'border-zinc-200 bg-white text-zinc-900' : 'border-zinc-800 bg-[#18181b] text-zinc-50'
                         }`}
                     >
@@ -58,7 +60,6 @@ export const UserGuideModal: React.FC<{ theme?: Theme | null }> = ({ theme }) =>
                             </div>
                         )}
 
-                        {/* 按钮始终在：这一步完不成就出不去，指针判断一旦错了，没有键盘的人只看到 Ctrl/Cmd+G 会被卡死。 */}
                         <button
                             type="button"
                             data-testid="ponder-onboarding-open-button"
@@ -70,7 +71,29 @@ export const UserGuideModal: React.FC<{ theme?: Theme | null }> = ({ theme }) =>
                             {t('ponder.openPage')}
                         </button>
 
-                        <p className="mt-6 text-xs opacity-45">{t('ponder.onboarding.required')}</p>
+                        {canRunPerfCheck && (
+                            <section className="mt-5 border-t border-current/15 pt-4" aria-label={t('ponder.onboarding.perfAction')}>
+                                <p id="ponder-onboarding-perf-explanation" className="mx-auto text-sm leading-6 opacity-70">{t('ponder.onboarding.perfDescription')}</p>
+                                <button
+                                    type="button"
+                                    data-testid="ponder-onboarding-perf-check"
+                                    aria-describedby="ponder-onboarding-perf-explanation"
+                                    onClick={() => openPerfCheck()}
+                                    className="mt-2 inline-flex min-h-11 items-center rounded-full border border-current/35 px-5 text-sm font-medium"
+                                >
+                                    {t('ponder.onboarding.perfAction')}
+                                </button>
+                            </section>
+                        )}
+
+                        <button
+                            type="button"
+                            data-testid="ponder-onboarding-skip-button"
+                            onClick={dismissPonderOnboarding}
+                            className="mx-auto mt-3 block min-h-11 rounded-lg px-3 text-sm underline underline-offset-4"
+                        >
+                            {t('ponder.onboarding.skip')}
+                        </button>
                     </motion.div>
                 </motion.div>
             )}

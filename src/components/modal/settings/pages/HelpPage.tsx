@@ -17,7 +17,7 @@ import { iconLabel } from './iconLabel';
 // is not in pages/index.ts and the search does not list it; the settings window mounts it itself
 // and hands it the two dialogs it opens.
 
-const DISTRIBUTION_REPO = 'Chancecmh1019/Folia';
+const PROJECT_URL = 'https://github.com/Chancecmh1019/Folia';
 const VERIFIED_REVISION = typeof __BUILD_SOURCE_SHA__ === 'undefined' ? null : __BUILD_SOURCE_SHA__;
 const VERSION_INFO = [
     `Folia v${__APP_VERSION__}`,
@@ -157,8 +157,8 @@ const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onOpenAiHelp, o
                         <button type="button" onClick={onProjectLabelClick} className="cursor-default">{t('help.madeBy')}</button>
                     )}
                 >
-                    <Button variant="quiet" onClick={() => openOutsideLink(`https://github.com/${DISTRIBUTION_REPO}`)}>
-                        {DISTRIBUTION_REPO}
+                    <Button variant="quiet" onClick={() => openOutsideLink(PROJECT_URL)}>
+                        Folia
                         <ExternalLink size={12} />
                     </Button>
                 </Row>

@@ -16,7 +16,7 @@ import { setStatusMessage } from '../../stores/useStatusMessageStore';
 import {
     buildLocalSongMetadataSearchQuery,
     buildLocalSongMetadataSearchTarget,
-    searchOnlineMetadata,
+    searchManualOnlineMetadata,
     type OnlineMetadataCandidate,
     type OnlineMetadataSource,
 } from '../../services/onlineMetadataSearchService';
@@ -63,7 +63,7 @@ const LocalSongMetadataMatchDialogForSong = ({ song, assignment, isDaylight, onC
     const [mbPicked, setMbPicked] = useState<{ songId: string; candidate: MusicBrainzDraftCandidate } | null>(null);
     const [chosenSource, setSource] = useState<OnlineMetadataSource | null>(null);
     const source: OnlineMetadataSource | undefined = chosenSource && sources.includes(chosenSource) ? chosenSource : sources.at(0);
-    const [query, setQuery] = useState(() => buildLocalSongMetadataSearchQuery(song));
+    const [customQuery, setQuery] = useState<string>();
     const [results, setResults] = useState<OnlineMetadataCandidate[]>([]);
     // How the last search of the source shown ended; 'none' before there was one, so the empty list asks for a search.
     const [searchOutcome, setSearchOutcome] = useState<'none' | 'answered' | 'failed'>('none');
@@ -94,6 +94,7 @@ const LocalSongMetadataMatchDialogForSong = ({ song, assignment, isDaylight, onC
     useEffect(() => () => { requestIdRef.current++; }, []);
     const { ask: askConfirm, dialog: confirmDialog } = useConfirmDialog(isDaylight);
     const target = useMemo(() => buildLocalSongMetadataSearchTarget(song, shown ?? undefined), [song, shown]);
+    const query = customQuery ?? buildLocalSongMetadataSearchQuery(song, shown ?? undefined);
     const currentTitle = song.title;
     const currentArtist = (shown?.artists ?? song.importedMetadata.artistNames).join(', ') || t('localMusic.unknownArtist');
     const currentAlbum = (shown ? shown.album : song.importedMetadata.albumName) || t('localMusic.unknownAlbum');
@@ -123,7 +124,7 @@ const LocalSongMetadataMatchDialogForSong = ({ song, assignment, isDaylight, onC
         setSearching(true);
         setSelected(null);
         try {
-            const next = await searchOnlineMetadata(source, safeQuery, target);
+            const next = await searchManualOnlineMetadata(source, target, customQuery);
             if (requestId === requestIdRef.current) {
                 setResults(next);
                 setSearchOutcome('answered');
@@ -137,7 +138,7 @@ const LocalSongMetadataMatchDialogForSong = ({ song, assignment, isDaylight, onC
         } finally {
             if (requestId === requestIdRef.current) setSearching(false);
         }
-    }, [query, source, target]);
+    }, [query, customQuery, source, target]);
     // Opening the window, and moving to another source (its tab chosen, or the one shown gone away), search that source
     // at once with the text in the box, as the lyric match window does. Once per source: typing in the box searches
     // nothing until it is sent. What the source before found goes first, and its search still under way is dropped.

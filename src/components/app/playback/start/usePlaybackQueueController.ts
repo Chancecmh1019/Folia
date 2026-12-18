@@ -41,7 +41,6 @@ import {
     fmNeedsTopUpAt,
     hasTrackToSkipTo,
     nextPlayableQueueSong, nextPlayableQueueIndex,
-    nextQueueIndex,
     prevQueueIndex,
     queueIndexOf,
     queueLoopMode,
@@ -1460,7 +1459,12 @@ export function usePlaybackQueueController({
                 // FM ended while the batch came with the queue and the song left as they were (a switch to
                 // another platform keeps both): the batch is that radio's and is dropped, and this step goes on
                 // through the queue as a plain one.
-                const plainIndex = nextQueueIndex(live.playQueue.length, queueIndexOf(live.playQueue, stepFrom), queueLoopMode(loopMode, false));
+                const plainIndex = nextPlayableQueueIndex(
+                    live.playQueue,
+                    queueIndexOf(live.playQueue, stepFrom),
+                    queueLoopMode(useAudioSettingsStore.getState().loopMode, false),
+                    isQueueSongPlayable,
+                );
                 if (plainIndex >= 0) {
                     void playSong(live.playQueue[plainIndex], live.playQueue, false, {
                         shouldNavigateToPlayer,

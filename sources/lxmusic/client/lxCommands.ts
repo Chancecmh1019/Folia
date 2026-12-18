@@ -7,14 +7,14 @@ import type { LxState, LxTransport } from './lxTransport';
 // 「切换」「移除」「搜索平台」的选项来自脚本库的状态，状态变了就把命令重新登记一遍。
 // 命令的名字是 FoliumLabel（各语言都写在这里）；运行后的提示走模组的语言表。
 
-const label = (zh: string, en: string, id: string, vi: string): FoliumLabel => ({ 'zh-CN': zh, en, in: id, vi });
-const plain = (text: string): FoliumLabel => ({ 'zh-CN': text, en: text, in: text, vi: text });
+const label = (zh: string, en: string, ja: string, ko: string): FoliumLabel => ({ 'zh-TW': zh, en, ja, ko });
+const plain = (text: string): FoliumLabel => label(text, text, text, text);
 
 const PLATFORM_LABELS: Record<string, FoliumLabel> = {
     kw: label('酷我', 'Kuwo', 'Kuwo', 'Kuwo'),
     kg: label('酷狗', 'Kugou', 'Kugou', 'Kugou'),
-    tx: label('QQ 音乐', 'QQ Music', 'QQ Music', 'QQ Music'),
-    wy: label('网易云', 'NetEase', 'NetEase', 'NetEase'),
+    tx: label('QQ 音樂', 'QQ Music', 'QQ Music', 'QQ Music'),
+    wy: label('網易雲', 'NetEase', 'NetEase', 'NetEase'),
 };
 
 export interface LxCommandsEnv {
@@ -39,12 +39,12 @@ export const createLxCommands = (env: LxCommandsEnv): ((state: LxState) => void)
 
     env.register({
         id: 'import-script',
-        label: label('洛雪音源：导入自定义源脚本…', 'LX Music Source: Import a custom source script…', 'LX Music Source: Impor skrip sumber kustom…', 'LX Music Source: Nhập tập lệnh nguồn tùy chỉnh…'),
+        label: label('洛雪音源：匯入自訂音源指令碼…', 'LX Music Source: Import a custom source script…', 'LX Music 音源：カスタム音源スクリプトをインポート…', 'LX Music 음원: 사용자 지정 음원 스크립트 가져오기…'),
         description: label(
-            '选一个洛雪「自定义源」脚本文件。脚本是第三方代码，来源由你自己负责。',
+            '請選擇一個洛雪自訂音源指令碼檔案。這是第三方程式碼，請只選用您信任的來源。',
             'Pick an LX Music “custom source” script file. The script is third-party code; where it comes from is your responsibility.',
-            'Pilih berkas skrip “sumber kustom” LX Music. Skrip adalah kode pihak ketiga; asal-usulnya menjadi tanggung jawab Anda.',
-            'Chọn tệp tập lệnh “nguồn tùy chỉnh” của LX Music. Tập lệnh là mã của bên thứ ba; bạn tự chịu trách nhiệm về nguồn gốc của nó.',
+            'LX Music のカスタム音源スクリプトを選択してください。サードパーティーのコードのため、信頼できる提供元のもののみご使用ください。',
+            'LX Music 사용자 지정 음원 스크립트 파일을 선택해 주세요. 타사 코드이므로 신뢰할 수 있는 출처의 파일만 사용해 주세요.',
         ),
         keywords: ['lx', 'lxmusic', '洛雪', 'script', '脚本', '音源'],
         async run() {
@@ -69,11 +69,11 @@ export const createLxCommands = (env: LxCommandsEnv): ((state: LxState) => void)
         if (state.scripts.length > 1) {
             dynamic.push(env.register({
                 id: 'select-script',
-                label: label('洛雪音源：切换自定义源脚本', 'LX Music Source: Switch the custom source script', 'LX Music Source: Ganti skrip sumber kustom', 'LX Music Source: Đổi tập lệnh nguồn tùy chỉnh'),
+                label: label('洛雪音源：切換自訂音源指令碼', 'LX Music Source: Switch the custom source script', 'LX Music 音源：カスタム音源スクリプトを切り替える', 'LX Music 음원: 사용자 지정 음원 스크립트 전환'),
                 keywords: ['lx', 'lxmusic', '洛雪', 'script', '脚本'],
                 params: [{
                     key: 'script', type: 'select', options: scripts, defaultValue: state.activeId ?? scripts[0].value,
-                    label: label('脚本', 'Script', 'Skrip', 'Tập lệnh'),
+                    label: label('指令碼', 'Script', 'スクリプト', '스크립트'),
                 }],
                 async run({ values }) {
                     const next = apply(await env.transport.request<LxState>('selectScript', String(values.script)));
@@ -83,11 +83,11 @@ export const createLxCommands = (env: LxCommandsEnv): ((state: LxState) => void)
         }
         dynamic.push(env.register({
             id: 'remove-script',
-            label: label('洛雪音源：移除自定义源脚本', 'LX Music Source: Remove a custom source script', 'LX Music Source: Hapus skrip sumber kustom', 'LX Music Source: Xóa tập lệnh nguồn tùy chỉnh'),
+            label: label('洛雪音源：移除自訂音源指令碼', 'LX Music Source: Remove a custom source script', 'LX Music 音源：カスタム音源スクリプトを削除する', 'LX Music 음원: 사용자 지정 음원 스크립트 제거'),
             keywords: ['lx', 'lxmusic', '洛雪', 'script', '脚本'],
             params: [{
                 key: 'script', type: 'select', options: scripts, defaultValue: state.activeId ?? scripts[0].value,
-                label: label('脚本', 'Script', 'Skrip', 'Tập lệnh'),
+                label: label('指令碼', 'Script', 'スクリプト', '스크립트'),
             }],
             async run({ values }) {
                 const removed = state.scripts.find(script => script.id === String(values.script));
@@ -98,18 +98,18 @@ export const createLxCommands = (env: LxCommandsEnv): ((state: LxState) => void)
         if (state.platforms.length > 1) {
             dynamic.push(env.register({
                 id: 'search-platform',
-                label: label('洛雪音源：切换搜索平台', 'LX Music Source: Switch the platform searched', 'LX Music Source: Ganti platform pencarian', 'LX Music Source: Đổi nền tảng tìm kiếm'),
+                label: label('洛雪音源：切換搜尋平台', 'LX Music Source: Switch the platform searched', 'LX Music 音源：検索対象のプラットフォームを切り替える', 'LX Music 음원: 검색 플랫폼 전환'),
                 description: label(
-                    '搜索、榜单用哪一家的曲库。只列当前脚本支持的平台。',
+                    '請選擇搜尋與排行榜要使用的曲庫。清單僅顯示目前指令碼支援的平台。',
                     'Which platform’s catalog the search and charts use. Only the platforms the current script serves are listed.',
-                    'Katalog platform mana yang dipakai pencarian dan tangga lagu. Hanya platform yang didukung skrip saat ini yang ditampilkan.',
-                    'Tìm kiếm và bảng xếp hạng dùng danh mục của nền tảng nào. Chỉ liệt kê các nền tảng mà tập lệnh hiện tại hỗ trợ.',
+                    '検索とランキングに使用するカタログを選択してください。現在のスクリプトが対応するプラットフォームのみ表示されます。',
+                    '검색과 차트에 사용할 카탈로그를 선택해 주세요. 현재 스크립트가 지원하는 플랫폼만 표시됩니다.',
                 ),
                 keywords: ['lx', 'lxmusic', '洛雪', 'platform', '平台'],
                 params: [{
                     key: 'platform', type: 'select', defaultValue: state.platform ?? state.platforms[0],
                     options: state.platforms.map(key => ({ value: key, label: PLATFORM_LABELS[key] ?? plain(key) })),
-                    label: label('平台', 'Platform', 'Platform', 'Nền tảng'),
+                    label: label('平台', 'Platform', 'プラットフォーム', '플랫폼'),
                 }],
                 async run({ values }) {
                     const next = apply(await env.transport.request<LxState>('setPlatform', String(values.platform)));

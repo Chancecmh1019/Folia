@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildLyricStyleWindowEntries } from '../../../src/components/modal/settings/navigation/lyricStyleWindowSearch';
 import { searchSettings } from '../../../src/components/modal/settings/navigation/settingsNavSearch';
-import zhCN from '../../../src/i18n/locales/zh-CN';
+import zhTW from '../../../src/i18n/locales/zh-TW';
 
 // test/unit/settings/lyricStyleWindowSearch.test.ts
 // The settings search finds the lyric style window's pages and the backgrounds and styles its
@@ -10,21 +10,21 @@ import zhCN from '../../../src/i18n/locales/zh-CN';
 const translate = (key: string): string => {
     const value = key.split('.').reduce<unknown>((node, part) => (
         node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined
-    ), zhCN);
+    ), zhTW);
     return typeof value === 'string' ? value : key;
 };
 
-const entries = buildLyricStyleWindowEntries(translate, '外观 › 歌词样式与背景');
-const hitsFor = (query: string) => searchSettings(entries, query, 'zh-CN');
+const entries = buildLyricStyleWindowEntries(translate, "外觀 › 歌詞樣式與背景");
+const hitsFor = (query: string) => searchSettings(entries, query, 'zh-TW');
 
 describe('lyric style window search', () => {
     it('finds a background by name and lands on the background page', () => {
-        expect(hitsFor('漫游')).toEqual([{
+        expect(hitsFor("漫遊")).toEqual([{
             sectionId: 'appearance',
             targetId: null,
             workWindowSection: 'background',
-            label: '漫游',
-            path: '外观 › 歌词样式与背景 › 背景',
+            label: "漫遊",
+            path: "外觀 › 歌詞樣式與背景 › 背景",
         }]);
     });
 
@@ -33,6 +33,6 @@ describe('lyric style window search', () => {
     });
 
     it('does not list every entry for a query that only names the path', () => {
-        expect(hitsFor('外观')).toEqual([]);
+        expect(hitsFor("外觀")).toEqual([]);
     });
 });

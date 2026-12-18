@@ -57,7 +57,7 @@ async function discoverIndependentUpdateVersion({ githubUrl, readText, timeoutMs
   const ownedAsset = /^\/Chancecmh1019\/Folia\/releases\/(?:latest\/download|download\/[A-Za-z0-9._-]+)\/[A-Za-z0-9._-]+\.yml$/;
   if (url.origin !== 'https://github.com' || url.username || url.password || url.hash || url.search
       || !ownedAsset.test(url.pathname)) {
-    throw new Error('Release discovery must use Chancecmh1019/Folia on GitHub.');
+    throw new Error('Release discovery must use the Folia release repository on GitHub.');
   }
   const { version } = await readFirstUpdateMetadataVersion([url.href], readText, timeoutMs);
   return { version, via: 'github' };

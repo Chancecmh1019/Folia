@@ -66,7 +66,7 @@ const coverOf = (coverId: unknown): string => fnMusicCoverUrl(text(coverId));
 export const normalizeFnMusicSong = (raw: unknown): FoliumSourceSong => {
     const item = record(raw);
     const id = text(item.guid ?? item.id ?? item.mediaId ?? '');
-    if (!id) throw fnMusicError('invalid-response', '飞牛音乐歌曲缺少 guid');
+    if (!id) throw fnMusicError('invalid-response', '飛牛音樂的歌曲資料缺少識別碼（GUID）。');
     const album = record(item.album);
     const albumId = text(album.guid ?? item.albumId ?? '');
     const coverId = text(item.coverId ?? album.coverId ?? '');
@@ -273,9 +273,9 @@ const toUser = (status: Awaited<ReturnType<typeof fnMusicBridgeStatus>>): Folium
 export const createFnMusicSource = (env: FnMusicSourceEnv): FoliumSourceDef => ({
     id: 'fnmusic',
     // The full name stays as the built-in provider wrote it, in every language; the short one is the mod's own.
-    displayName: '飞牛音乐',
+    displayName: '飛牛音樂',
     shortName: env.text('name.short'),
-    mark: { letter: '飞', color: '#0891b2' },
+    mark: { letter: '飛', color: '#0891b2' },
     capabilities: {
         'search@1': {
             // 迁之前「有登录的平台算要账号」：没登录时搜索页不列它（搜什么都要先连上 NAS）。
@@ -332,7 +332,7 @@ export const createFnMusicSource = (env: FnMusicSourceEnv): FoliumSourceDef => (
                 await fnMusicLogout();
             },
             // 账号密码登录走表单（登录窗口按声明渲染），没有扫码或网页登录。
-            startLogin: () => Promise.reject(fnMusicError('auth-required', '请在登录窗口填写飞牛音乐服务器地址与账号')),
+            startLogin: () => Promise.reject(fnMusicError('auth-required', '請在登入視窗填寫飛牛音樂的伺服器位址與帳號。')),
             async checkLogin() {
                 const status = await fnMusicBridgeStatus();
                 return status?.authenticated ? { state: 'confirmed' } : { state: 'error', message: '登录未完成' };

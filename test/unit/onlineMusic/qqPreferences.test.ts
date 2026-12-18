@@ -36,8 +36,8 @@ const PROFILES = [
 
 describe('QQ recommendation preferences', () => {
     beforeEach(async () => {
-        // The fallback words below are the zh-CN ones; the app language otherwise follows the machine's.
-        await i18n.changeLanguage('zh-CN');
+        // The fallback words below are the zh-TW ones; the app language otherwise follows the machine's.
+        await i18n.changeLanguage('zh-TW');
         requestMock.mockReset();
         vi.spyOn(console, 'info').mockImplementation(() => { });
         vi.spyOn(console, 'warn').mockImplementation(() => { });
@@ -54,16 +54,16 @@ describe('QQ recommendation preferences', () => {
         ]);
         const familiarity = preferences.items[0] as RecommendationPreferenceChoice;
         expect(familiarity.options.map(option => option.value)).toEqual(['25', '50', '75']);
-        expect(familiarity.options.map(option => option.label.labelFallback)).toEqual(['更探索', '保持现状', '更熟悉']);
+        expect(familiarity.options.map(option => option.label.labelFallback)).toEqual(['更探索', '保持現狀', '更熟悉']);
         expect(familiarity).toMatchObject({ value: '75', defaultValue: '50' });
         expect((preferences.items[1] as RecommendationPreferenceChoice).options.map(option => option.label.labelFallback))
-            .toEqual(['更伤感', '保持现状', '更欢快']);
+            .toEqual(['更傷感', '保持現狀', '更歡快']);
         const cover = preferences.items[2] as RecommendationPreferenceRatio;
         expect(cover).toMatchObject({ min: 1, max: 99, defaultValue: 50, snapWithin: 4, value: 30 });
         // The slider stays within 1–99, the way QQ's own page shows it.
         expect(preferences.items.find(item => item.key === '10003')).toMatchObject({ value: 99 });
         expect(preferences.items.find(item => item.key === '10012')).toMatchObject({ value: 1 });
-        expect(preferences.note?.labelFallback).toBe('保存在账号上，会影响所有推荐的歌');
+        expect(preferences.note?.labelFallback).toBe('儲存在帳號上，會影響所有推薦的歌');
     });
 
     it('names every item and option through its own key, in all four languages', async () => {

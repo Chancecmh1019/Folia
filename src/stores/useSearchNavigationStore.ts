@@ -1,13 +1,16 @@
 import { create } from 'zustand';
 import { getNavidromeConfig, navidromeApi } from '../services/navidromeService';
 import type { HomeOnlineViewTab, HomeViewTab, LocalSong, SongResult, UnifiedSong } from '../types';
-import type { OmniCollection, OmniSearchKind, OnlineProviderId } from '../types/onlineMusic';
+import type { OmniCollection, OmniSearchKind, OnlineProviderId, ProviderAccountSummary } from '../types/onlineMusic';
 import {
     applyLocalLibraryEntityDisplay,
     buildUnifiedLocalSong,
     type LocalLibraryDisplayCatalog,
 } from '../services/playbackAdapters';
 import { omni } from '../services/onlineMusic/omni';
+import { getSourceDeclaration } from '../services/onlineMusic/sourceDeclarations';
+import { useOnlineProviderAccountStore } from './useOnlineProviderAccountStore';
+import { isModsBridgeAvailable } from '../mods/ipc';
 import type { SubsonicAlbum, SubsonicPlaylist } from '../types/navidrome';
 import type {
     LocalGridViewCollectionDescriptor,
@@ -15,6 +18,7 @@ import type {
 } from '../library/core/collection/collection.contract';
 import { isLocalPlaybackSong, isNavidromePlaybackSong } from '../utils/appPlaybackGuards';
 import { sanitizeSearchHistory, withSearchHistoryQuery, withoutSearchHistoryQuery } from '../utils/searchHistory';
+import { searchFailureState } from '../utils/searchFailureLabel';
 import { getStoredString, readStoredString, setStoredString } from './storagePrimitives';
 
 const LAST_HOME_VIEW_TAB_KEY = 'last_home_view_tab';
@@ -160,6 +164,30 @@ export const resolveSearchSource = (
     if (tab !== 'playlist' && tab !== 'albums' && tab !== 'radio' && tab !== 'explore' && tab !== 'folia') return tab as OnlineProviderId;
     return activeProviderId;
 };
+
+/** A fresh web session must not implicitly search an unconfigured first source when an enabled guest source is ready. */
+export function selectFreshWebSearchSource(
+    active: OnlineProviderId,
+    chosen: OnlineProviderId,
+    providers: readonly ProviderAccountSummary[],
+    canSearchAsGuest: (provider: ProviderAccountSummary) => boolean,
+): OnlineProviderId {
+    if (chosen || providers.find(provider => provider.providerId === active)?.availability.configured !== false) return active;
+    return providers.find(provider => provider.availability.configured && canSearchAsGuest(provider))?.providerId ?? active;
+}
+
+/** Resolves only the implicit home search; account selection and an explicit search tab never change. */
+export function resolveHomeOnlineSearchSource(active: OnlineProviderId): OnlineProviderId {
+    if (typeof window === 'undefined' || isModsBridgeAvailable()) return active;
+    return selectFreshWebSearchSource(
+        active,
+        useOnlineProviderAccountStore.getState().chosenProviderId,
+        omni.getProviderSummaries(),
+        provider => omni.getProviderSearchKinds(provider.providerId).includes('song')
+            && (getSourceDeclaration(provider.providerId)?.search?.access
+                ?? (provider.requiresAccount === false ? 'anonymous' : 'account')) === 'anonymous',
+    );
+}
 
 export const resolveCommandPaletteSearchSource = (
     currentSong: SongResult | null,
@@ -612,7 +640,7 @@ export const useSearchNavigationStore = create<SearchNavigationState>((set, get)
                 offset: 0,
                 isSearching: false,
                 scrollTop: 0,
-                searchError: error instanceof Error ? error.message : 'search_failed',
+                searchError: searchFailureState(sourceTab, error),
             });
             return true;
         }
@@ -682,7 +710,7 @@ export const useSearchNavigationStore = create<SearchNavigationState>((set, get)
             if (get().requestId === requestId) {
                 set({
                     isLoadingMore: false,
-                    searchError: error instanceof Error ? error.message : 'search_failed',
+                    searchError: searchFailureState(searchSourceTab, error),
                 });
             }
         }

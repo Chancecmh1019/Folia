@@ -6,4 +6,4 @@
 
 若 macOS 顯示「已損毀」、「無法驗證」或其他安全性警示，停止啟動，並保留原版 Folia 與使用者資料。警示可能涉及檔案不完整、簽署、驗證或其他問題；不能僅從警示判定安裝檔安全。請勿解除系統安全防護來開啟未驗證的套件。未來提供 macOS 套件時，發布頁會說明處理器架構、簽署與公證狀態、SHA-256 及安裝方式。
 
-回報時請提供 macOS 版本、處理器架構、下載來源、檔名與確切警示文字；請先移除機密資訊。網頁版可在 [Folia One](https://foliamusic-one.vercel.app/) 使用，不是 macOS 安裝套件。參閱[發布政策](../release-policy.zh-TW.md)。
+回報時請提供 macOS 版本、處理器架構、下載來源、檔名與確切警示文字；請先移除機密資訊。網頁版可在 [Folia One](https://folia-one.pages.dev/) 使用，不是 macOS 安裝套件。參閱[發布政策](../release-policy.zh-TW.md)。

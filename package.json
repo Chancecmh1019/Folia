@@ -1,14 +1,11 @@
 {
-  "name": "chancecmh1019-folia",
+  "name": "folia",
   "productName": "Folia",
-  "desktopName": "chancecmh1019-folia.desktop",
+  "desktopName": "folia.desktop",
   "description": "Lyrics Reimagine",
-  "author": {
-    "name": "chthollyphile",
-    "email": "chthollyphile@users.noreply.github.com"
-  },
   "private": true,
   "foliaDistributionUpdatesEnabled": false,
+  "foliaDistributionReleaseDiscoveryEnabled": true,
   "foliaDistribution": {
     "appId": "app.folia.player",
     "repository": {
@@ -16,22 +13,18 @@
       "repo": "Folia"
     }
   },
-  "version": "0.0.1",
+  "version": "0.0.1-dev.2",
   "license": "AGPL-3.0",
   "type": "module",
   "main": "electron/main.cjs",
   "engines": {
     "node": ">=24.0.0"
   },
-  "workspaces": [
-    "deploy/vercel/web",
-    "deploy/vercel/web-api"
-  ],
   "scripts": {
     "dev": "vite",
     "dev:probe": "vite --open /dev-probe.html",
-    "build": "npm run build:vercel-api && vite build",
-    "build:vercel-api": "tsc -p api-ts/tsconfig.json",
+    "build": "npm run build:node-api && vite build",
+    "build:node-api": "tsc -p api-ts/tsconfig.json",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && node dev/sources/typecheck.mjs",
     "codemap": "node dev/mcp/ts-code-map/codemap.mjs",
@@ -101,10 +94,9 @@
     "afterPack": "build/afterPack.cjs",
     "electronLanguages": [
       "en-US",
-      "zh-CN",
       "zh-TW",
-      "id",
-      "vi"
+      "ja",
+      "ko"
     ],
     "generateUpdatesFilesForAllChannels": true,
     "directories": {
@@ -130,6 +122,8 @@
       "node_modules/@lox-audioserver/node-librespot/prebuilds/**/*.node"
     ],
     "extraResources": [
+      { "from": "LICENSE", "to": "LICENSE" },
+      { "from": "NOTICE", "to": "NOTICE" },
       {
         "from": "build/ffmpeg/${os}-${arch}",
         "to": "ffmpeg-audio"
@@ -174,8 +168,8 @@
         "to": "trayTemplate@2x.png"
       },
       {
-        "from": "packaging/linux/chancecmh1019-folia.desktop",
-        "to": "linux/chancecmh1019-folia.desktop"
+        "from": "packaging/linux/folia.desktop",
+        "to": "linux/folia.desktop"
       },
       {
         "from": "packaging/linux/README-LINUX.txt",
@@ -191,13 +185,12 @@
       }
     ],
     "mac": {
-      "executableName": "Folia Player",
+      "executableName": "Folia",
       "electronLanguages": [
         "en",
-        "zh_CN",
         "zh_TW",
-        "id",
-        "vi"
+        "ja",
+        "ko"
       ],
       "extraResources": [
         {
@@ -229,7 +222,7 @@
       "artifactName": "Folia-${version}-macos-${arch}.${ext}"
     },
     "win": {
-      "executableName": "Folia Player",
+      "executableName": "Folia",
       "artifactName": "Folia-${version}-windows-${arch}-setup.${ext}",
       "target": [
         "nsis"
@@ -253,12 +246,26 @@
       "deleteAppDataOnUninstall": false,
       "allowToChangeInstallationDirectory": false,
       "installerLanguages": [
-        "zh_TW"
+        "en_US",
+        "zh_TW",
+        "ja_JP",
+        "ko_KR"
       ],
       "include": "build/installer.nsh"
     },
+    "deb": {
+      "packageName": "folia",
+      "maintainer": "Folia",
+      "vendor": "Folia",
+      "fpm": ["--conflicts", "chancecmh1019-folia", "--replaces", "chancecmh1019-folia"]
+    },
     "rpm": {
+      "packageName": "folia",
+      "maintainer": "Folia",
+      "vendor": "Folia",
       "fpm": [
+        "--conflicts",
+        "chancecmh1019-folia",
         "--rpm-rpmbuild-define",
         "_build_id_links none"
       ]
@@ -276,11 +283,11 @@
       },
       "icon": "build/icon.png",
       "category": "AudioVideo",
-      "executableName": "chancecmh1019-folia",
+      "executableName": "folia",
       "syncDesktopName": true,
       "desktop": {
         "entry": {
-          "StartupWMClass": "chancecmh1019-folia"
+          "StartupWMClass": "folia"
         }
       }
     }

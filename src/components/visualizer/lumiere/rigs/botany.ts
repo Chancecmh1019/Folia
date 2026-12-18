@@ -68,7 +68,7 @@ const sparks = ({ aspect, random }: RigContext) => scatteredSparks({ aspect, cou
 /** 叶脉（n）：一片大叶斜在画面上，脉络被斜光一段段点亮。 */
 export const botanyVeins = botany({
     kind: 'botany-veins',
-    label: '叶脉',
+    label: '葉脈',
     mood: 'neutral',
     light: rig([shaft({ x: 0.15, y: -0.05, angle: 1.1, spread: 0.12, width: 0.12, length: 1.4, intensity: 0.9, streaks: 0.5, streakFreq: 6 })],
         { density: 0.9 }, { ...GLARE, x: 0.15, y: -0.02, radius: 0.14, intensity: 0.8 }),
@@ -109,7 +109,7 @@ export const botanyFern = botany({
 /** 种子（q）：一道光落在一粒种子上，根须往下长。 */
 export const botanySeed = botany({
     kind: 'botany-seed',
-    label: '种子',
+    label: '種子',
     mood: 'quiet',
     light: rig([shaft({ spread: 0.04, width: 0.02, length: 1.2, intensity: 0.8, core: 0.9 })], { density: 0.7, ambient: 0.02 }, { ...GLARE, intensity: 0.6 }),
     lineArt: ({ aspect, random }) => mergeDiagrams(seedRoots(aspect * 0.5, 0.7, random), scatteredSparks({ aspect, count: 10, random, delay: 0.3 })),
@@ -121,7 +121,7 @@ export const botanySeed = botany({
 /** 绽放（l）：以光点为中心，花瓣线稿一片片打开。 */
 export const botanyBloom = botany({
     kind: 'botany-bloom',
-    label: '绽放',
+    label: '綻放',
     mood: 'loud',
     light: rig(Array.from({ length: 6 }, (_, k) => shaft({
         x: 0.5, y: 0.42, angle: (k / 6) * Math.PI * 2 + 0.26, spread: 0.12, width: 0.01, length: 0.6, softness: 0.7, intensity: 0.55,
@@ -148,7 +148,7 @@ export const botanyVine = botany({
 /** 叶绿（q）：显微镜视野里，叶绿体的小圆点在光里发亮。 */
 export const botanyChloro = botany({
     kind: 'botany-chloro',
-    label: '叶绿',
+    label: '葉綠',
     mood: 'quiet',
     light: rig([shaft({ spread: 0.2, width: 0.3, softness: 0.9, intensity: 0.6, core: 0.3 })], { density: 0.7 }, null,
         { caustic: { scale: 6, speed: 0.12, inBeam: 0.3, floor: { cx: 0.5, cy: 0.45, rx: 0.2, ry: 0.36, strength: 0.35 } } }),

@@ -5,7 +5,7 @@ import { MAX_ERROR_BODY_CHARS, buildCompatibleBody, exhaustedByReasoning, withEr
 import { getAiAdapter, resolveAiConnection } from '../shared/ai/providerRegistry.mjs';
 import { sanitizeDualTheme } from "../shared/themeSanitizer.mjs";
 
-// 当前文件：Vercel OpenAI 兼容主题生成函数的 TypeScript 源文件。
+// 当前文件：Node OpenAI 兼容主题生成函数的 TypeScript 源文件。
 export const config = {
     runtime: 'edge', // Use edge runtime for fetch support
 };

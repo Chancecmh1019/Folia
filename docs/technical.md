@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-`npm run preview` 用於在本機檢查建置結果。要部署網頁前端，從自己審查過的本發行版提交取得 `dist/`，交給靜態網站伺服器。此步驟不會啟動音源服務或 API，也不會發布 GitHub Release。若需要 Vercel 的 API 功能，請另行審查 [Vercel 部署](deployment/vercel.md) 及伺服器端入口，不能假設只上傳 `dist/` 就會啟用它們。
+`npm run preview` 用於在本機檢查建置結果。要部署網頁前端，從自己審查過的本發行版提交取得 `dist/`，交給靜態網站伺服器。此步驟不會啟動音源服務或 API，也不會發布 GitHub Release。若需要 Cloudflare 的 API 功能，請另行審查 [Cloudflare 部署](../deploy/web/CLOUDFLARE_MIGRATION.md) 及伺服器端入口，不能假設只上傳 `dist/` 就會啟用它們。
 
 ## 音源與環境設定
 

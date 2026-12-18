@@ -80,7 +80,7 @@ export const aeolianHooks = {
                 '- `docs/technical.md`：网页版部署和环境变量；`docs/qq-music-deployment.md`：QQ 音乐后端部署。',
                 '- `sources/README.md` 和 `sources/<id>/README.md`：各音乐平台的能力和限制。',
                 '- `docs/CODEMAP.md`：代码地图，判断是不是缺陷、缺陷在哪时用它定位，再读对应源码。',
-                '- `src/i18n/locales/zh-CN.ts` 里的界面文字：回复里提到设置项时用界面上的原名。',
+                '- `src/i18n/locales/zh-TW.ts` 里的界面文字：回复里提到设置项时用界面上的原名。',
                 '- 要动手实现时再读 `docs/repository-layout.md`（目录、模块边界、提交和测试的规矩）和 `skills/development-workflow/SKILL.md`（严重度标准、什么算简单修复）。',
             ].join('\n'),
             knownIssues: knownIssues(),

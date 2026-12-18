@@ -1,0 +1,46 @@
+{
+    "name": {
+        "full": "LX Music 음원",
+        "short": "LX"
+    },
+    "availability": {
+        "noScript": "아직 사용자 지정 음원 스크립트를 가져오지 않았습니다. 명령 팔레트에서 ‘LX Music 음원: 사용자 지정 음원 스크립트 가져오기…’를 실행해 주세요."
+    },
+    "platform": {
+        "kw": "Kuwo",
+        "kg": "KuGou",
+        "tx": "QQ Music",
+        "wy": "NetEase",
+        "other": "현재 플랫폼"
+    },
+    "explore": {
+        "charts": {
+            "kw": "Kuwo 차트",
+            "kg": "KuGou 차트",
+            "tx": "QQ Music 차트",
+            "wy": "NetEase 차트",
+            "other": "차트"
+        }
+    },
+    "import": {
+        "cancelled": "선택한 파일이 없습니다.",
+        "done": "‘{{name}}’을(를) 가져와 현재 사용할 스크립트로 설정했습니다.",
+        "failed": {
+            "too-large": "파일이 너무 큽니다. 스크립트는 최대 2 MB까지 지원됩니다.",
+            "not-a-script": "이 파일은 LX Music 사용자 지정 음원 스크립트가 아닙니다.",
+            "no-platform": "스크립트에 Kuwo, KuGou, QQ Music, NetEase 중 어느 플랫폼도 선언되어 있지 않습니다.",
+            "too-many": "스크립트 수가 한도에 도달했습니다. 새 스크립트를 가져오기 전에 기존 스크립트를 하나 제거해 주세요.",
+            "load-failed": "스크립트를 시작하지 못했습니다. 지원하는 플랫폼을 보고하지 않았습니다.",
+            "unreadable": "파일을 읽을 수 없습니다."
+        }
+    },
+    "select": {
+        "done": "‘{{name}}’을(를) 사용하도록 전환했습니다."
+    },
+    "remove": {
+        "done": "‘{{name}}’을(를) 제거했습니다."
+    },
+    "platformSwitch": {
+        "done": "검색 대상을 {{platform}}(으)로 변경했습니다."
+    }
+}

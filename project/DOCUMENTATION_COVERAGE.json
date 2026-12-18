@@ -334,32 +334,6 @@
       }
     },
     {
-      "id": "vercel-deployment",
-      "sourceLanguage": "zh-TW",
-      "verifiedSourceRevision": "0655e1fede6fea6e6dab6f9e43f4c22fe9d32c25",
-      "status": "reviewed",
-      "translations": {
-        "zh-TW": {
-          "path": "docs/deployment/vercel.md",
-          "status": "reviewed"
-        },
-        "en": {
-          "path": "docs/deployment/vercel.en.md",
-          "status": "reviewed"
-        },
-        "ja": {
-          "path": "docs/deployment/vercel.ja.md",
-          "status": "reviewed"
-        },
-        "ko": {
-          "path": "docs/deployment/vercel.ko.md",
-          "status": "reviewed"
-        }
-      },
-      "missingTranslations": [],
-      "brokenReferences": []
-    },
-    {
       "id": "desktop-lyric-api",
       "sourceLanguage": "zh-TW",
       "verifiedSourceRevision": "5f7754018345cf0476b5598360e36eed98cb95f0",
@@ -431,32 +405,6 @@
         },
         "ko": {
           "path": "docs/deployment/docker-local.ko.md",
-          "status": "reviewed"
-        }
-      },
-      "missingTranslations": [],
-      "brokenReferences": []
-    },
-    {
-      "id": "qq-music-vercel",
-      "sourceLanguage": "zh-TW",
-      "verifiedSourceRevision": "d671207057c5243c6bc60ec173598b0f02820bd2",
-      "status": "reviewed",
-      "translations": {
-        "zh-TW": {
-          "path": "docs/deployment/qq-vercel.md",
-          "status": "reviewed"
-        },
-        "en": {
-          "path": "docs/deployment/qq-vercel.en.md",
-          "status": "reviewed"
-        },
-        "ja": {
-          "path": "docs/deployment/qq-vercel.ja.md",
-          "status": "reviewed"
-        },
-        "ko": {
-          "path": "docs/deployment/qq-vercel.ko.md",
           "status": "reviewed"
         }
       },

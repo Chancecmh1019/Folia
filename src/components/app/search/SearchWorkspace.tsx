@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import { searchFailureLabel } from '@/utils/searchFailureLabel';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -16,9 +17,15 @@ import SearchResultsList from './SearchResultsList';
 import SearchComposition from './SearchComposition';
 import SearchTabs, { useSearchSourceLabel } from './SearchTabs';
 import { useCollectionNavigationStore } from '../../../stores/useCollectionNavigationStore';
-import { useSearchSources } from './searchSources';
+import { shouldShowSearchNoResults, useSearchSources, type SearchSourceNotice } from './searchSources';
 import { collectToScratchpad } from '../../../stores/useScratchpadStore';
 import { canOpenPlaylistPickerFor, openAddSongsToPlaylist } from '../../../stores/useAddToPlaylistStore';
+import { getHearthisPlayer, type HearthisPlayer } from '../../../services/onlineMusic/hearthisEmbed';
+import { getCommonsRecording } from '../../../services/onlineMusic/commonsPlayback';
+import type { CommonsRecording } from '../../../services/onlineMusic/web/commonsRecordings';
+import CommonsRecordingDialog from './CommonsRecordingDialog';
+import OfficialSoundCloudWidgetDialog, { officialSoundCloudCopy } from './OfficialSoundCloudWidgetDialog';
+import ThemedDialog from '../../shared/ThemedDialog';
 import './search.css';
 
 // src/components/app/search/SearchWorkspace.tsx
@@ -28,6 +35,14 @@ import './search.css';
 // 单曲行尾悬停出现的「加入速记簿」「收藏到歌单」直接交给速记簿与应用的歌单选择器（与资料库卡片上的同一对），
 // 速记簿里这一组的出处是「搜索「词」」。
 
+const WEB_NOTICE_KEYS: Record<SearchSourceNotice, string> = {
+    'backend-missing': 'search.webBackendMissing',
+    'runtime-unavailable': 'search.webRuntimeUnavailable',
+    'sign-in-required': 'search.webSignInRequired',
+    'playback-sign-in-required': 'search.webPlaybackSignInRequired',
+    'playback-backend-missing': 'search.webPlaybackBackendMissing',
+};
+
 type SearchWorkspaceProps = {
     theme: Theme;
     isDaylight: boolean;
@@ -35,6 +50,7 @@ type SearchWorkspaceProps = {
     onSubmitSearch: (source?: SearchSource, kind?: SearchKind) => void;
     onLoadMore: () => void;
     onPlayTrack: (track: UnifiedSong) => void;
+    onPauseBeforeProviderPlayer?: () => void;
     onAddTrackToQueue: (track: UnifiedSong) => void;
     onOpenArtist: (track: UnifiedSong, artistName: string, artistId?: MediaId, entityId?: string) => void;
     onOpenAlbum: (track: UnifiedSong, albumName: string, albumId?: MediaId, entityId?: string) => void;
@@ -63,6 +79,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     onSubmitSearch,
     onLoadMore,
     onPlayTrack,
+    onPauseBeforeProviderPlayer,
     onAddTrackToQueue,
     onOpenArtist,
     onOpenAlbum,
@@ -70,7 +87,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     resolveTrackDisplay,
     hasLocalSongs,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const {
         searchQuery,
         submittedQuery,
@@ -104,6 +121,32 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         setSearchQuery: state.setSearchQuery,
         setSearchScrollTop: state.setSearchScrollTop,
     })));
+    const [soundCloudPlayerOpen, setSoundCloudPlayerOpen] = useState(false);
+    useEffect(() => {
+        if (!isSearchOpen) setSoundCloudPlayerOpen(false);
+    }, [isSearchOpen]);
+    const [commonsPlayer, setCommonsPlayer] = useState<CommonsRecording | null>(null);
+    useEffect(() => {
+        if (!isSearchOpen || searchSourceTab !== 'wikimedia-commons') setCommonsPlayer(null);
+    }, [isSearchOpen, searchSourceTab]);
+    const [providerPlayer, setProviderPlayer] = useState<(HearthisPlayer & { title: string }) | null>(null);
+    useEffect(() => {
+        if (!isSearchOpen || searchSourceTab !== 'hearthis') setProviderPlayer(null);
+    }, [isSearchOpen, searchSourceTab]);
+    const playSearchTrack = useCallback((track: UnifiedSong) => {
+        const recording = getCommonsRecording(track);
+        if (recording) {
+            setCommonsPlayer(recording);
+            return;
+        }
+        const provider = getHearthisPlayer(track);
+        if (!provider) {
+            onPlayTrack(track);
+            return;
+        }
+        if (provider.iframeUrl) onPauseBeforeProviderPlayer?.();
+        setProviderPlayer({ ...provider, title: track.name });
+    }, [onPauseBeforeProviderPlayer, onPlayTrack]);
     const results = useMemo(() => {
         const raw = searchResults || [];
         return resolveTrackDisplay ? raw.map(resolveTrackDisplay) : raw;
@@ -111,7 +154,15 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     const collections = collectionResults || [];
     const isCollectionKind = searchKind !== 'song';
     const resultCount = isCollectionKind ? collections.length : results.length;
-    const { sources, activeProviderId } = useSearchSources(hasLocalSongs);
+    const { sources, activeProviderId, runtime, sourceNotices } = useSearchSources(hasLocalSongs);
+    const soundCloudPlayerEnabled = runtime === 'web' && import.meta.env.VITE_FOLIA_SOUNDCLOUD_WIDGET !== 'false';
+    const playerLanguage = i18n.resolvedLanguage ?? i18n.language ?? 'en';
+    const soundCloudPlayerLabel = officialSoundCloudCopy(playerLanguage).title;
+    const sourceNotice = sourceNotices.get(searchSourceTab);
+    const sourceNoticeKey = sourceNotice && (runtime === 'desktop' && sourceNotice === 'backend-missing'
+        ? 'search.desktopBackendMissing'
+        : runtime === 'desktop' && sourceNotice === 'runtime-unavailable'
+            ? 'search.desktopRuntimeUnavailable' : WEB_NOTICE_KEYS[sourceNotice]);
     const kinds = useMemo(() => getSearchKinds(searchSourceTab), [searchSourceTab]);
     const hasCollection = useCollectionNavigationStore(state => Boolean(state.snapshot?.stack.length));
     const getSourceLabel = useSearchSourceLabel();
@@ -137,7 +188,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     }, [activeProviderId, isSearchOpen, onSubmitSearch, sources, submittedQuery]);
 
     useEffect(() => {
-        if (!isSearchOpen || hasCollection) return;
+        if (!isSearchOpen || hasCollection || providerPlayer || commonsPlayer || soundCloudPlayerOpen) return;
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
@@ -146,9 +197,30 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [hasCollection, isSearchOpen, onClose]);
+    }, [commonsPlayer, hasCollection, isSearchOpen, onClose, providerPlayer, soundCloudPlayerOpen]);
 
     return (
+        <>
+        {soundCloudPlayerOpen && soundCloudPlayerEnabled && isSearchOpen && (
+            <OfficialSoundCloudWidgetDialog query={searchQuery.trim() || submittedQuery} isDaylight={isDaylight}
+                onClose={() => setSoundCloudPlayerOpen(false)} onLoad={onPauseBeforeProviderPlayer} />
+        )}
+        {commonsPlayer && isSearchOpen && searchSourceTab === 'wikimedia-commons' && (
+            <CommonsRecordingDialog key={commonsPlayer.id} recording={commonsPlayer} isDaylight={isDaylight}
+                onClose={() => setCommonsPlayer(null)} onPlay={onPauseBeforeProviderPlayer} />
+        )}
+        {providerPlayer && isSearchOpen && searchSourceTab === 'hearthis' && (
+            <ThemedDialog isOpen isDaylight={isDaylight} size="m" onClose={() => setProviderPlayer(null)}
+                title={providerPlayer.title} description={t('search.hearthisPlayerNote')}>
+                {providerPlayer.iframeUrl && (
+                    <iframe key={providerPlayer.iframeUrl} src={providerPlayer.iframeUrl} title={t('search.openHearthisPlayer')}
+                        sandbox="allow-scripts allow-same-origin" referrerPolicy="origin"
+                        className="block h-[200px] w-full border-0" />
+                )}
+                <a href={providerPlayer.pageUrl} target="_blank" rel="noopener noreferrer"
+                    className="mt-3 inline-block text-sm underline">{t('search.openHearthisPage')}</a>
+            </ThemedDialog>
+        )}
         <AnimatePresence>
             {isSearchOpen && (
                 <motion.section
@@ -211,11 +283,22 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                         />
 
                         <div className="search-meta">
+                            {soundCloudPlayerEnabled && (
+                                <button type="button" className="search-flat-button" onClick={() => setSoundCloudPlayerOpen(true)}>
+                                    {soundCloudPlayerLabel}
+                                </button>
+                            )}
                             <span>{getSourceLabel(searchSourceTab)}</span>
                             {!isSearching && resultCount > 0 && (
                                 <span>{t('search.resultCount', { n: countLabel })}</span>
                             )}
                         </div>
+                        {sourceNoticeKey && (
+                            <p data-testid={runtime === 'web' ? 'web-search-source-notice' : 'desktop-search-source-notice'} role="status"
+                                className="text-xs leading-5 opacity-75">
+                                {t(sourceNoticeKey)}
+                            </p>
+                        )}
                     </header>
 
                     <div className="search-plane mx-auto mt-3 min-h-0 w-full max-w-5xl flex-1">
@@ -230,7 +313,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                         ) : searchError && resultCount === 0 ? (
                             <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
                                 <div className="search-void" aria-hidden="true" />
-                                <p className="text-sm font-semibold opacity-70">{t('search.error')}</p>
+                                <p className="text-sm font-semibold opacity-70">{t(searchFailureLabel(searchError))}</p>
                                 <button
                                     type="button"
                                     onClick={() => onSubmitSearch()}
@@ -242,7 +325,9 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                         ) : resultCount === 0 ? (
                             <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
                                 <div className="search-void" aria-hidden="true" />
-                                <p className="text-sm font-semibold opacity-60">{t('home.noResults')}</p>
+                                {shouldShowSearchNoResults(sourceNotice) && (
+                                    <p className="text-sm font-semibold opacity-60">{t('home.noResults')}</p>
+                                )}
                             </div>
                         ) : (
                             <div className="flex h-full flex-col">
@@ -253,7 +338,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                         revealKey={`${searchSourceTab}:${searchKind}:${submittedQuery}`}
                                         scrollTop={scrollTop}
                                         onScrollTopChange={setSearchScrollTop}
-                                        onPlayTrack={onPlayTrack}
+                                        onPlayTrack={playSearchTrack}
                                         onAddTrackToQueue={onAddTrackToQueue}
                                         onCollectTrack={collectTrack}
                                         canSaveTrackToPlaylist={canOpenPlaylistPickerFor}
@@ -267,7 +352,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                 {/* 靠右放：底部正中是播放进度条，居中会被它压住。滚到底也会自己加载下一页，按钮留作手动的那一下。 */}
                                 {searchError ? (
                                     <div className="flex shrink-0 items-center justify-end gap-4 py-3 text-sm">
-                                        <span className="opacity-60">{t('search.error')}</span>
+                                        <span className="opacity-60">{t(searchFailureLabel(searchError))}</span>
                                         <button
                                             type="button"
                                             disabled={isLoadingMore}
@@ -295,6 +380,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                 </motion.section>
             )}
         </AnimatePresence>
+        </>
     );
 };
 

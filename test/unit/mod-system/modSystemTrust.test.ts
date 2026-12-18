@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'module';
 import fs from 'fs';
 import os from 'os';
@@ -21,8 +21,9 @@ const stubModule = (name: string, exports: unknown) => {
     const resolved = require.resolve(name);
     require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports } as NodeJS.Module;
 };
+const showMessageBox = vi.fn(async (_options: unknown) => ({ response: 0 }));
 stubModule('electron', {
-    dialog: { showMessageBox: async () => ({ response: 0 }) },
+    dialog: { showMessageBox },
     ipcMain: { handle: () => {}, removeHandler: () => {} },
     protocol: { handle: () => {} },
     shell: { openPath: async () => '' },
@@ -31,13 +32,14 @@ stubModule('electron-store', FakeStore);
 
 const { createModSystem } = require('../../../electron/modSystem/modSystem.cjs');
 const { computeModDigest } = require('../../../electron/modSystem/modDigest.cjs');
-const { TRUST_DIALOG_LOCALE } = require('../../../electron/modSystem/approval.cjs');
+const { TRUST_DIALOG_LOCALE, createModApproval } = require('../../../electron/modSystem/approval.cjs');
 
 let root = '';
 
 beforeEach(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'folium-trust-'));
     persisted.clear();
+    showMessageBox.mockClear();
 });
 
 /* A confirmed (enabled, digest-bound) mod under `base` ('app/mods' is the repository directory). */
@@ -118,8 +120,30 @@ describe('the enable dialog text', () => {
     // A line one language lacks would read "undefined" in the dialog there.
     it('has the same lines in the four languages', () => {
         const english = Object.keys(TRUST_DIALOG_LOCALE.en).sort();
-        for (const language of ['zh-CN', 'zh-TW', 'in']) {
+        for (const language of ['zh-TW', 'ja', 'ko']) {
             expect(Object.keys(TRUST_DIALOG_LOCALE[language]).sort(), language).toEqual(english);
+        }
+    });
+
+    it.each(['en', 'zh-TW', 'ja', 'ko'])('shows the permissions and defaults to cancellation in %s', async language => {
+        const locale = TRUST_DIALOG_LOCALE[language];
+        const approval = createModApproval({
+            app: { isPackaged: true },
+            store: new FakeStore(),
+            enabledKey: (id: string) => `mods.enabled.${id}`,
+            getMainWindowSafe: () => null,
+            getLocaleKey: () => language,
+        });
+        const allowed = await approval.confirmEnableMod({
+            manifest: { name: 'Fixture', id: 'fixture', permissions: ['platform.qq.read', 'platform.qq.write', 'playback.queue'] },
+            dirPath: path.join(root, 'fixture'),
+        }, 'a'.repeat(64), { status: 'unsigned' });
+        expect(allowed).toBe(false);
+        expect(showMessageBox).toHaveBeenCalledOnce();
+        const options = showMessageBox.mock.calls[0][0] as { detail: string };
+        expect(options).toMatchObject({ type: 'warning', title: locale.title, message: locale.message('Fixture', 'fixture'), defaultId: 0, cancelId: 0, buttons: [locale.cancel, locale.enable] });
+        for (const line of [locale.risk, locale.signatureUnsigned, locale.platformRead('qq'), locale.platformWrite('qq'), locale.queueReplace, locale.rebind]) {
+            expect(options.detail).toContain(line);
         }
     });
 });

@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-`npm run preview` is for local verification. To host the Web frontend, serve `dist/` from a revision of this distribution you have reviewed. That step does not start a provider backend or API and does not create a GitHub Release. For Vercel API features, separately review [Vercel deployment](deployment/vercel.en.md) and the server entry points; uploading the static directory alone does not enable them.
+`npm run preview` is for local verification. To host the Web frontend, serve `dist/` from a revision of this distribution you have reviewed. That step does not start a provider backend or API and does not create a GitHub Release. For Cloudflare API features, separately review [Cloudflare deployment](../deploy/web/CLOUDFLARE_MIGRATION.md) and the server entry points; uploading the static directory alone does not enable them.
 
 ## Providers and environment
 

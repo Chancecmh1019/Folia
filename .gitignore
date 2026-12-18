@@ -27,7 +27,6 @@ dist-mod-packs/
 *.sln
 *.sw?
 
-.vercel
 .env*.local
 
 dev-dist/

@@ -33,7 +33,7 @@ const smooth = (value: number) => {
     return t * t * (3 - 2 * t);
 };
 
-const LABELS: Record<LumiereTransitionKind, string> = { 'lights-out': '熄灯', 'flare-cut': '闪白', 'focus-pull': '拉焦' };
+const LABELS: Record<LumiereTransitionKind, string> = { 'lights-out': '熄燈', 'flare-cut': '閃白', 'focus-pull': '拉焦' };
 
 export const LUMIERE_TRANSITIONS: Record<LumiereTransitionKind, LumiereTransitionDef> = Object.fromEntries(
     LUMIERE_TRANSITION_KINDS.map(kind => [kind, {

@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 node --check electron/main.cjs
-node --test project/distribution.test.cjs project/desktop-profile.test.cjs
+node --test project/distribution.test.cjs project/desktop-profile.test.cjs project/release-discovery.test.cjs project/release-install-trust.test.cjs
 npm run typecheck
 npm run test:unit -- --maxWorkers=2 --hookTimeout=20000 \
   test/unit/lyrics/enhancedLrcSerializer.test.ts test/unit/lyricExport/lyricExport.test.ts test/unit/settingsTransfer/settingsBundle.test.ts \

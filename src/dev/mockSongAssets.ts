@@ -35,18 +35,18 @@ export type MockLyricLine = {
 
 // Start times sit on bar lines. English words carry their trailing space, as enhanced LRC writes them.
 const LYRIC_LINES: MockLyricLine[] = [
-    { start: 4, words: ['Light ', 'falls ', 'on ', 'the ', 'empty ', 'stage'], translation: '灯光落在空荡的舞台' },
-    { start: 8, words: ['Every ', 'word ', 'arrives ', 'on ', 'time'], translation: '每个词都准时到来' },
-    { start: 12, words: ['落', '叶', '数', '着', '每', '一', '拍'] },
-    { start: 16, words: ['这一行', '用来', '测试', '中文', '排版'] },
-    { start: 20, words: ['Hold ', 'this ', 'note ', 'longer'], translation: '把这个音再拖长一点', span: 3.5 },
-    { start: 24, words: ['Then ', 'let ', 'it ', 'fade ', 'away'], translation: '然后让它慢慢淡去' },
+    { start: 4, words: ['Light ', 'falls ', 'on ', 'the ', 'empty ', 'stage'], translation: '燈光落在空蕩的舞臺' },
+    { start: 8, words: ['Every ', 'word ', 'arrives ', 'on ', 'time'], translation: '每個詞都準時到來' },
+    { start: 12, words: ['落', '葉', '數', '著', '每', '一', '拍'] },
+    { start: 16, words: ['這一行', '用來', '測試', '中文', '排版'] },
+    { start: 20, words: ['Hold ', 'this ', 'note ', 'longer'], translation: '把這個音再拖長一點', span: 3.5 },
+    { start: 24, words: ['Then ', 'let ', 'it ', 'fade ', 'away'], translation: '然後讓它慢慢淡去' },
     { start: 28, words: ['ひとつ', 'ふたつ', 'みっつ', 'よっつ'] },
-    { start: 40, words: ['Second ', 'verse, ', 'same ', 'old ', 'clock'], translation: '第二段，还是那只钟' },
+    { start: 40, words: ['Second ', 'verse, ', 'same ', 'old ', 'clock'], translation: '第二段，還是那座鐘' },
     { start: 44, words: ['Faster ', 'words ', 'pile ', 'up ', 'and ', 'run ', 'and ', 'stop'], span: 2 },
     { start: 48, words: ['夜', 'が', '明', 'け', 'る', 'ま', 'で'], translation: '直到天亮' },
-    { start: 52, words: ['最后', '一句', '慢慢', '地', '落下'] },
-    { start: 56, words: ['Folia ', 'mock ', 'song, ', 'the ', 'end'], translation: 'Folia 测试歌曲，完' },
+    { start: 52, words: ['最後', '一句', '慢慢', '地', '落下'] },
+    { start: 56, words: ['Folia ', 'mock ', 'song, ', 'the ', 'end'], translation: 'Folia 測試歌曲，完' },
 ];
 
 const pad2 = (value: number) => `${value}`.padStart(2, '0');

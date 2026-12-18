@@ -92,6 +92,30 @@ describe('readExternalWebSourceConfig', () => {
         warn.mock.calls.forEach(([line]) => { expect(String(line)).toMatch(/^\[ExternalWebSources\] /); });
     });
 
+    it('rejects unusable cloud URLs without logging their configured values', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const invalid = [
+            { module: 'https://user:fixture-secret@cdn.example/mod.mjs', apiBase: '/demo' },
+            { module: '/mod.mjs', apiBase: 'https://user:fixture-secret@api.example' },
+            { module: '/mod.mjs', apiBase: '/demo?token=fixture-secret' },
+            { module: '/mod.mjs', apiBase: '/demo#fixture-secret' },
+            { module: '/mod.mjs', apiBase: String.raw`/\api.example` },
+            { module: 'http://cdn.example/mod.mjs', apiBase: '/demo' },
+            { module: '/mod.mjs', apiBase: 'http://api.example' },
+        ];
+        expect(readExternalWebSourceConfig({ runtime: invalid, build: undefined, baseUrl: BASE })).toEqual([]);
+        expect(warn).toHaveBeenCalledTimes(invalid.length);
+        expect(JSON.stringify(warn.mock.calls)).not.toContain('fixture-secret');
+    });
+
+    it('preserves same-origin modules and HTTP APIs on a local HTTP deployment', () => {
+        expect(readExternalWebSourceConfig({
+            runtime: [{ module: '/mod.mjs', apiBase: 'http://localhost:3000/' }],
+            build: undefined,
+            baseUrl: 'http://localhost:8080/',
+        })).toEqual([{ module: 'http://localhost:8080/mod.mjs', apiBase: 'http://localhost:3000' }]);
+    });
+
     it('needs an absolute module address without a page to resolve against', () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {});
         expect(readExternalWebSourceConfig({ runtime: [{ module: '/x.mjs', apiBase: '/x' }], build: '' })).toEqual([]);

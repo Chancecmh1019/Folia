@@ -2,7 +2,7 @@
 
 `qq-api` 是 Web 堆栈里的 QQ 音乐后端，提供搜索、歌词、专辑、歌手、排行榜和新碟，微信扫码、手机 QQ 扫码和 QQ 音乐 App 扫码三种登录，以及登录后的账号歌单、我喜欢、收藏的专辑、音乐云盘、播放链接、推荐（每日 30 首、猜你喜欢、推荐歌单、刷歌模式、相似歌曲）、往自建歌单加歌删歌与收藏歌单。
 
-本文只说明 Docker 镜像、常驻 Node 服务、卷和状态文件。Vercel、Cloudflare、Durable Object 与面向普通用户的完整步骤见 [QQ 音乐部署指南](../../../docs/qq-music-deployment.md)。
+本文只说明 Docker 镜像、常驻 Node 服务、卷和状态文件。Cloudflare、Durable Object 与面向普通用户的完整步骤见 [QQ 音乐部署指南](../../../docs/qq-music-deployment.md)。
 
 服务本体来自 npm 包，本目录只有一份锁定版本的 `package.json` 与 `package-lock.json`，与 `kugou-api` 的做法一致，仓库里不放任何后端源码。
 
@@ -66,7 +66,7 @@ npm i @yakult-green-tea/qq-music-api
 PORT=3200 \
   QQ_AUTH_STATE_PATH=./.auth-state/qq-device.json \
   QQ_AUTH_SESSION_PATH=./.auth-state/qq-session.enc \
-  QQ_SESSION_SECRET='<至少 32 字节的随机密钥>' \
+  QQ_SESSION_SECRET=REPLACE_WITH_YOUR_OWN_SECRET \
   node node_modules/@yakult-green-tea/qq-music-api/dist/src/app.js
 ```
 
@@ -107,7 +107,7 @@ Compose 里它挂在具名卷 `qq-api-state` 上（容器内 `/app/.auth-state/q
 
 ```env
 QQ_AUTH_SESSION_PATH=/app/.auth-state/qq-session.enc
-QQ_SESSION_SECRET=<至少 32 字节的随机密钥>
+QQ_SESSION_SECRET=REPLACE_WITH_YOUR_OWN_SECRET 32 字节的随机密钥>
 ```
 
 可用 `openssl rand -base64 32` 生成密钥。服务使用 HKDF-SHA256 与 AES-256-GCM 加密会话文件，并以临时文件加原子替换写入。不要轮换或丢失密钥；旧文件无法用新密钥解开，但服务仍会允许用户重新扫码并写入新会话。
@@ -124,7 +124,7 @@ docker compose up -d --wait
 
 ## Serverless 支持情况
 
-**从 `@yakult-green-tea/qq-music-api` 3.0.0 起，Cloudflare Workers 与 Vercel 都可以用，不再需要常驻 Node 进程。** 本仓库已经内置两个平台的入口（`worker/qq.ts` / `api-ts/qq.ts`），部署时不需要自己写路由。
+Cloudflare Workers 可使用 `worker/qq.ts`。Docker 則保留獨立 Node 服務。
 
 该包的 `./serverless` 导出提供 Web 标准的 `handleRequest(request, env)`，运行时不含 Koa、不含长连线、不含文件系统依赖，覆盖 Folia 使用的登录、用户集合、播放、歌单、歌曲、专辑和歌手路由，并用加密 sealed token 在请求之间携带登录态——服务端不保存任何凭证。
 
@@ -133,7 +133,6 @@ docker compose up -d --wait
 | 平台 | 要做的事 |
 | --- | --- |
 | Cloudflare | 把 `QQ_SESSION_SECRET` 设成 Worker secret（`wrangler secret put QQ_SESSION_SECRET`）。路由已由 `wrangler.jsonc` 的 `run_worker_first: ["/api/*"]` 覆盖 |
-| Vercel | 在项目环境变量里加 `QQ_SESSION_SECRET`。路由已由仓库根的 `vercel.json` rewrite 覆盖 |
 | 两者共同 | 前端 `VITE_QQ_API_BASE` 填 `/api/qq` |
 
 `QQ_SESSION_SECRET` 用一段足够长的随机字符串，例如 `openssl rand -base64 32`。可选的 `QQ_SESSION_SECRET_PREVIOUS` 只用于验证旧令牌，轮换 secret 时填上它可以避免把所有人一次性登出。
@@ -161,7 +160,6 @@ Cloudflare 上可以用 Durable Object 补上它——DO 能跨调用持有那�
 
 - **DO 里不存凭证。** 它只搬运登录阶段的暂态：`qrcodeID`、二维码图，以及到目前为止收到的 MQTT 事件。凭证交换在请求侧完成，登录态仍旧封在 sealed token 里。
 - **按 wall-clock 计费。** 出向 WebSocket 不支持 hibernation，二维码活着的时候（最多 3 分钟）DO 一直算在线。单次登录上限约 23 GB-s，Workers 付费方案每月含 400,000 GB-s，个人部署基本可以忽略。取消扫码、二维码过期和登录完成都会立刻释放连接。
-- **Vercel 上没有这个选项**，Vercel Functions 没有能跨调用持有长连接的原语。
 - 二维码在两次轮询之间由 DO 持有，所以关掉登录弹窗时前端发出的取消请求是有意义的——它会真的把连接关掉。
 
 ### 与常驻 Node 形态的逐条差异

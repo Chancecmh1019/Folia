@@ -35,7 +35,7 @@ Published prerelease: [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/rele
 
 | Target | Distribution status |
 | --- | --- |
-| Web | Web archive (tar.gz); the [Folia One](https://foliamusic-one.vercel.app/) site is also available. |
+| Web | Web archive (tar.gz); the [Folia One](https://folia-one.pages.dev/) site is also available. |
 | Windows | Windows x64 installer (EXE) |
 | macOS | macOS Apple Silicon disk image (DMG); notarization is not established |
 | Linux | Linux x64 package (DEB) |
@@ -54,9 +54,9 @@ Future stable and prerelease versions must deliver **Web, Windows, macOS, and Li
 
 ## Getting started
 
-**Web:** Open [Folia One](https://foliamusic-one.vercel.app/) or download the [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1) Web archive. The live site and the archive may be on different revisions.
+**Web:** Open [Folia One](https://folia-one.pages.dev/) or download the [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1) Web archive. The live site and the archive may be on different revisions.
 
-**Host the web app yourself:** See the [Vercel deployment guide](docs/deployment/vercel.en.md).
+**Host the web app yourself:** See the [Cloudflare deployment guide](deploy/web/CLOUDFLARE_MIGRATION.md).
 
 **Read the introductory guide:** [繁體中文](public/guide/index.html) · [English](public/guide/en.html) · [日本語](public/guide/ja.html) · [한국어](public/guide/ko.html).
 

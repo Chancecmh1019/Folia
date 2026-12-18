@@ -10,7 +10,7 @@ import { hostRequiredPackages, packageExclusionPattern, sourceDeclaredPackages, 
 // The built-in sources in the installer (Folium 2.0 plan §6.2, packaging): each source carries its upstream libraries,
 // so app.asar leaves them out (build/bundledSources.mjs, the parent electron-builder config, from
 // dev/sources/packaging.mjs), while the root package.json keeps them as dependencies, pinned to the same version as the
-// source declares (sources:build takes them from the root node_modules; the QQ entries of Vercel and Cloudflare use one).
+// source declares (sources:build takes them from the root node_modules; the QQ entries of previous host and Cloudflare use one).
 
 const ROOT = path.resolve(__dirname, '../../..');
 const rootPackage = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
@@ -117,7 +117,7 @@ describe('FOLIA_BUNDLED_SOURCES', () => {
     });
 
     it('takes into the web build only the chosen platforms that have a web file', () => {
-        expect(webSourceIds({ bundled: undefined })).toEqual(['kugou', 'qq']);
+        expect(webSourceIds({ bundled: undefined })).toEqual(['qq', 'kugou']);
         expect(webSourceIds({ bundled: 'qq,bodian' })).toEqual(['qq']);
         expect(webSourceIds({ bundled: '' })).toEqual([]);
         const code = webSourcesModuleCode(['netease', 'qq'], '/web');

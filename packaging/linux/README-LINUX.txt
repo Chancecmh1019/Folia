@@ -1,43 +1,43 @@
-Folia Linux 便携版说明
-======================
+Folia Linux 可攜版使用說明
+==========================
 
-此压缩包包含以下内容：
+此壓縮檔包含以下項目：
 
-- `chancecmh1019-folia`：程序可执行文件
-- `resources/linux/icon.png`：应用图标
-- `resources/linux/chancecmh1019-folia.desktop`：桌面启动项模板
+- `folia`：應用程式執行檔
+- `resources/linux/icon.png`：應用程式圖示
+- `resources/linux/folia.desktop`：桌面啟動器範本
 
-如何创建桌面启动项：
+建立桌面啟動器：
 
-1. 将桌面模板复制到：
-   `~/.local/share/applications/chancecmh1019-folia.desktop`
+1. 請將桌面啟動器範本複製到：
+   `~/.local/share/applications/folia.desktop`
 
-2. 修改复制后的文件，将以下占位符替换为实际路径：
-   `__APP_PATH__`  -> `chancecmh1019-folia` 可执行文件的绝对路径
-   `__ICON_PATH__` -> `resources/linux/icon.png` 的绝对路径
+2. 開啟複製後的檔案，將下列預留文字替換為實際路徑：
+   `__APP_PATH__`  -> `folia` 執行檔的絕對路徑
+   `__ICON_PATH__` -> `resources/linux/icon.png` 的絕對路徑
 
-示例：
-`Exec=/home/yourname/Apps/Folia/chancecmh1019-folia`
+範例：
+`Exec=/home/yourname/Apps/Folia/folia`
 `Icon=/home/yourname/Apps/Folia/resources/linux/icon.png`
 
-3. 如果您的桌面环境有要求，请将该 `.desktop` 文件标记为可信或可执行。
+3. 若您的桌面環境有此要求，請將該 `.desktop` 檔案標記為可信任或可執行。
 
-Linux 图形兼容性：
+Linux 圖形相容性：
 
-- `electron/main.cjs` 默认关闭 Vulkan；AppImage 默认使用 `swiftshader`，普通运行默认使用系统图形路径。
-- 如果启动后出现黑屏、透明度/模糊异常或 GPU 崩溃，可尝试：
-  `FOLIA_LINUX_GRAPHICS_MODE=swiftshader ./chancecmh1019-folia`
-- 如果仍不稳定，可使用最保守的软件渲染：
-  `FOLIA_LINUX_GRAPHICS_MODE=software ./chancecmh1019-folia`
-- `FOLIA_LINUX_GRAPHICS_MODE=system` 恢复系统路径。调试非标准 AppImage 运行时可设置 `ELECTRON_LINUX_PACKAGED_GRAPHICS=true`。
-- X11 下智能动感模式提示没有可用的 WebGPU 时，可手动开启 Vulkan：
-  `FOLIA_LINUX_VULKAN=1 ./chancecmh1019-folia --ozone-platform=x11`
-  只在 X11（含 XWayland，即 `--ozone-platform=x11`）和系统图形路径下生效。原生 Wayland 下不开 Vulkan 也能用 WebGPU，开了反而会让 GPU 进程崩溃，所以这个变量在 Wayland 下会被忽略。
+- `electron/main.cjs` 預設停用 Vulkan；AppImage 預設使用 `swiftshader`，一般執行環境則預設使用系統圖形處理方式。
+- 若啟動後出現黑畫面、透明度或模糊效果異常，或 GPU 程序當機，您可嘗試：
+  `FOLIA_LINUX_GRAPHICS_MODE=swiftshader ./folia`
+- 若仍不穩定，您可改用較保守的軟體算繪方式：
+  `FOLIA_LINUX_GRAPHICS_MODE=software ./folia`
+- 設定 `FOLIA_LINUX_GRAPHICS_MODE=system` 可恢復使用系統圖形處理方式。偵錯非標準的 AppImage 執行環境時，可設定 `ELECTRON_LINUX_PACKAGED_GRAPHICS=true`。
+- 若在 X11 下使用智慧動感模式時顯示 WebGPU 無法使用，您可手動啟用 Vulkan：
+  `FOLIA_LINUX_VULKAN=1 ./folia --ozone-platform=x11`
+  此設定只在 X11（含 XWayland，即 `--ozone-platform=x11`）及系統圖形處理方式下生效。原生 Wayland 不需啟用 Vulkan 即可使用 WebGPU；啟用反而可能導致 GPU 程序當機，因此 Wayland 會忽略此變數。
 
-这些变量只影响 Electron Linux 启动参数，不改变 Web 端或同步服务配置。排查时先确认可执行文件和 `resources/` 位于同一便携包目录。
+這些變數只影響 Electron 在 Linux 上的啟動參數，不會變更網頁版或同步服務的設定。排查問題時，請先確認執行檔與 `resources/` 位於同一個可攜版資料夾。
 
-壁纸模式（桌面歌词壁纸）：
+桌布模式（桌面歌詞桌布）：
 
-- 在“选项 → 桌面端”中开启“壁纸模式”，将整个窗口沉到所有正常窗口之下，作为桌面歌词壁纸。
-- 需要 Wayland 合成器支持 `wlr-layer-shell` 协议（GNOME 不支持）。切换开关后应用会自动重启。
-- Wayland（如 niri、KWin、Hyprland）下通过 `resources/windowtolayer` 将窗口包装为 `wlr-layer-shell` 的 bottom 层表面；X11 下主窗口变成桌面窗口（`_NET_WM_WINDOW_TYPE_DESKTOP`）。
+- 請在「選項 → 桌面端」啟用「桌布模式」。Folia 視窗會放在一般視窗下方，成為桌面歌詞桌布。
+- 此模式需要支援 `wlr-layer-shell` 協定的 Wayland 合成器（GNOME 不支援）。切換後，應用程式會自動重新啟動。
+- 在 Wayland（例如 niri、KWin、Hyprland）上，Folia 會透過 `resources/windowtolayer` 將視窗放在 `wlr-layer-shell` 的 bottom 層；在 X11 上，主視窗會成為桌面視窗（`_NET_WM_WINDOW_TYPE_DESKTOP`）。

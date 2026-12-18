@@ -27,7 +27,7 @@ const ROOT = path.resolve(HERE, '../..');
 export const VIRTUAL_MODULE_ID = 'virtual:folia-command-pinyin';
 const RESOLVED_VIRTUAL_MODULE_ID = `\0${VIRTUAL_MODULE_ID}`;
 
-const ZH_LOCALE_PATH = path.join(ROOT, 'src/i18n/locales/zh-CN.ts');
+const ZH_LOCALE_PATH = path.join(ROOT, 'src/i18n/locales/zh-TW.ts');
 const COMMANDS_DIR = path.join(ROOT, 'src/components/command-palette/commands');
 const COMMAND_FACTORIES_PATH = path.join(ROOT, 'src/components/command-palette/commandFactories.ts');
 const LIBRARY_SUITES_DIR = path.join(ROOT, 'src/library/suites');
@@ -129,7 +129,7 @@ const collectLocaleCommandPhrases = (sink) => {
     const commands = findProperty(findProperty(root, 'commandPalette'), 'commands');
     if (!commands) {
         throw new Error(
-            '[folia-command-pinyin] 在 src/i18n/locales/zh-CN.ts 里找不到 commandPalette.commands。'
+            '[folia-command-pinyin] 在 src/i18n/locales/zh-TW.ts 里找不到 commandPalette.commands。'
             + '文案结构变了就得同步改这里，否则命令的中文和拼音会静默搜不到。',
         );
     }
@@ -220,7 +220,7 @@ export const renderDictionary = () => {
 
     return [
         '// 由 dev/pinyin/commandPinyinPlugin.mjs 在构建期生成，不签入仓库，不要手改。',
-        '// 来源：src/i18n/locales/zh-CN.ts 的 commandPalette.commands，以及',
+        '// 来源：src/i18n/locales/zh-TW.ts 的 commandPalette.commands，以及',
         '//       src/components/command-palette/commands/*.ts 和各模式 entry.tsx 的 command 里手写的中文同义词，',
         '//       src/library/suites/*/{entry,chromeActions}.ts 里外观动作的中文关键词。',
         '',

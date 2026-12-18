@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import en from '@/i18n/locales/en';
-import zhCN from '@/i18n/locales/zh-CN';
-import id from '@/i18n/locales/in';
+import zhTW from '@/i18n/locales/zh-TW';
 
 // test/unit/ponder/ponderQuotedLabels.test.ts
-// A lesson text that puts a name in quotes names something on screen: 「…」 in Chinese, “…” in English
-// and Indonesian. That name has to be the text the app shows in the same language. When a label is
+// A lesson text that puts a name in quotes names something on screen: 「…」 in Chinese, “…” in English. That name has to be the text the app shows in the same language. When a label is
 // reworded and the lesson is not, nothing fails: the lesson just quotes a name nobody can find.
 //
 // So every quoted name in the ponder block must be a text of the same locale outside that block, or be
@@ -15,18 +13,17 @@ import id from '@/i18n/locales/in';
 // A caption that quotes the wrong control still passes when that name is a label elsewhere (“Cancel”).
 
 const LOCALES = {
-    'zh-CN': { bundle: zhCN, quoted: /「([^」]+)」/g },
+    'zh-TW': { bundle: zhTW, quoted: /「([^」]+)」/g },
     en: { bundle: en, quoted: /“([^”]+)”/g },
-    in: { bundle: id, quoted: /“([^”]+)”/g },
 } as const;
 
 /** Quoted on purpose although no label of the locale file reads so. */
 const NOT_LABELS: Record<keyof typeof LOCALES, readonly string[]> = {
-    'zh-CN': [
+    'zh-TW': [
         // Sayings and ideas, not names of controls.
-        '最近用过', '找功能', '退出时提交', '最多淡到多少',
+        '最近用過', '找功能', '退出時提交', '最多淡到多少',
         // What the Bravais wall draws itself, not from the language files (its lessons came with it from upstream).
-        '⋯ 更多', '…', '⋯', '种类 · 曲目数', '✓ 已在队列', '进入', 'Lattice',
+        '⋯ 更多', '…', '⋯', '種類 · 曲目數', '✓ 已在佇列', '進入', 'Lattice',
     ],
     en: [
         // The tray menu's own texts (electron/main.cjs, mainLocale).
@@ -35,12 +32,6 @@ const NOT_LABELS: Record<keyof typeof LOCALES, readonly string[]> = {
         'recent first', 'recently used', 'I pinned it and it still moves', 'finding a feature',
         'title - artist - album', 'just this artist’s songs',
         '⋯ More', '…', '⋯', 'kind · track count', '✓ In queue', 'open', 'Lattice',
-    ],
-    in: [
-        'Mode Wallpaper', 'Jendela Remote',
-        'yang terbaru di atas', 'baru dipakai', 'Sudah saya semat kok masih berpindah', 'mencari fitur',
-        'judul - artis - album', 'hanya lagu artis ini',
-        '⋯ Lainnya', '…', '⋯', 'jenis · jumlah lagu', '✓ Sudah di antrean', 'buka', 'Tembus pandang', 'Lattice',
     ],
 };
 

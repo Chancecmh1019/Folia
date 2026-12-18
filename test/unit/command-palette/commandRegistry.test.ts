@@ -483,6 +483,13 @@ describe('command palette registry', () => {
         expect(englishMatch.command.id).toBe('settings-language-en');
         await englishMatch.command.execute(englishMatch.input, context);
         expect(context.settings.setAppLanguagePreference).toHaveBeenCalledWith('en');
+
+        for (const [query, language] of [['日本語', 'ja'], ['한국어', 'ko']] as const) {
+            const [match] = getCommandPaletteMatches(query);
+            expect(match.command.id).toBe(`settings-language-${language}`);
+            await match.command.execute(match.input, context);
+            expect(context.settings.setAppLanguagePreference).toHaveBeenLastCalledWith(language);
+        }
     });
 
     it('previews recognized search commands with parsed input', () => {
@@ -678,7 +685,7 @@ describe('command palette registry', () => {
         // still registers at load; the registry keeps it in its place from before it moved (providerRegistry.ts).
         expect(searchIds()).toEqual([
             'search-current', 'search-local', 'search-navidrome',
-            'search-kugou', 'search-qq', 'search-bodian', 'search-ytm',
+            'search-qq', 'search-kugou', 'search-bodian', 'search-ytm',
             'search-spotify', 'search-appleMusic', 'search-fnmusic', 'search-lxmusic',
         ]);
         const kugou = COMMAND_PALETTE_COMMANDS.find(command => command.id === 'search-kugou')!;

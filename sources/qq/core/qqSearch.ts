@@ -2,7 +2,7 @@ import type { FoliumSourceCollection, FoliumSourcePage, FoliumSourceSong } from 
 import { isQqError, qqError } from './qqEnv';
 import { searchQQSongs } from './qqLyricProvider';
 import { normalizeQqCollection, normalizeQqSong } from './qqNormalize';
-import { hasUsableQqSession, requestQq } from './qqTransport';
+import { getQqRemoteApiBase, hasUsableQqSession, requestQq } from './qqTransport';
 
 // sources/qq/core/qqSearch.ts
 //
@@ -54,7 +54,7 @@ const readUpstreamCode = (error: unknown): number | undefined => {
     return match ? Number(match[1]) : undefined;
 };
 
-const searchWithSession = async (keyword: string, page: number, pageSize: number): Promise<FoliumSourcePage<FoliumSourceSong>> => {
+const searchWithBackend = async (keyword: string, page: number, pageSize: number): Promise<FoliumSourcePage<FoliumSourceSong>> => {
     const body = await requestQq<{ items?: unknown; more?: unknown; total?: unknown }>('search', {
         keyword, type: 'song', page, limit: pageSize,
     });
@@ -101,14 +101,18 @@ export const searchQqSongs = async (query: string, limit: number, offset: number
     const pageSize = Math.max(1, Math.min(limit, QQ_SEARCH_MAX_PAGE_SIZE));
     const page = Math.floor(Math.max(0, offset) / pageSize) + 1;
 
-    if (hasUsableQqSession()) {
+    const hasSession = hasUsableQqSession();
+    // A configured Web gateway exposes the guest catalog without a login.
+    // Do not retry a refusal, throttle or valid empty result through another route.
+    if (!hasSession && getQqRemoteApiBase()) return searchWithBackend(keyword, page, pageSize);
+    if (hasSession) {
         // 首页已确认会拿到空清单时，后续页直接走匿名，别让列表又断在 20 条。
         if (offset > 0 && anonymousSearchFallbackKeywords.has(keyword)) {
             return searchAnonymously(keyword, page, pageSize);
         }
         let sessionPage: FoliumSourcePage<FoliumSourceSong>;
         try {
-            sessionPage = await searchWithSession(keyword, page, pageSize);
+            sessionPage = await searchWithBackend(keyword, page, pageSize);
         } catch (error) {
             if (isSearchRejected(error)) throw error;
             console.warn('[QQProvider] session search unavailable, falling back to anonymous search', error);

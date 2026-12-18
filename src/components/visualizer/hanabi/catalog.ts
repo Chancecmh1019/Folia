@@ -34,16 +34,16 @@ export const HANABI_FAMILY_LABELS: Record<string, string> = {
 
 /** 各族的画面，一句话（AI 编排与 agent 的风格目录里用）。 */
 export const HANABI_FAMILY_DESCRIPTIONS: Record<string, string> = {
-    uchiage: '升空尾迹从画面底边升起，开花的一瞬字从下往上升入，镜头跟着往上走，最典型的上升感，哪段都能用',
-    kiku: '居中的大字，背后开带尾迹的菊花，集中线与扩散圆环，正面、有冲击力',
-    botan: '饱满的大色块（整条色带、方块、双层错位），字弹出或砸下，圆润的色点烟花，明快热闹',
-    yanagi: '竖排、慢，柳火与金冠长长地垂落，字像柳枝一样落下退场，安静、抒情',
-    senrin: '每个被唱到的字各开一朵小花，字散落或错落，节奏快，适合密集的歌词与副歌',
-    hoshikuzu: '四角星、光点与点线，字发着光、碎成星屑退场，梦幻、轻盈',
-    obi: '日式 PV 的色带排字：斜块、票据、荧光笔、错落的阶梯，擦出、打字、滑动，干净利落',
-    senko: '点滅、故障、乱码翻动、频闪与速度线，硬切，最躁动，适合电子感与高能段落',
-    senkohanabi: '线香花火：小而密的火花贴着字噼啪作响，暗色调，温柔、私密，适合主歌与尾声',
-    shakudama: '一两个字的超大显示，巨大的冠与双层烟花、旭日放射，副歌高潮与全曲最高点',
+    uchiage: '升空尾跡從畫面底邊升起，開花的一瞬字從下往上升入，鏡頭跟著往上走，最典型的上升感，哪段都能用',
+    kiku: '居中的大字，背後開帶尾跡的菊花，集中線與擴散圓環，正面、有衝擊力',
+    botan: '飽滿的大色塊（整條色帶、方塊、雙層錯位），字彈出或砸下，圓潤的色點菸花，明快熱鬧',
+    yanagi: '豎排、慢，柳火與金冠長長地垂落，字像柳枝一樣落下退場，安靜、抒情',
+    senrin: '每個被唱到的字各開一朵小花，字散落或錯落，節奏快，適合密集的歌詞與副歌',
+    hoshikuzu: '四角星、光點與點線，字發著光、碎成星屑退場，夢幻、輕盈',
+    obi: '日式 PV 的色帶排字：斜塊、票據、熒光筆、錯落的階梯，擦出、打字、滑動，乾淨利落',
+    senko: '點滅、故障、亂碼翻動、頻閃與速度線，硬切，最躁動，適合電子感與高能段落',
+    senkohanabi: '線香花火：小而密的火花貼著字噼啪作響，暗色調，溫柔、私密，適合主歌與尾聲',
+    shakudama: '一兩個字的超大顯示，巨大的冠與雙層煙花、旭日放射，副歌高潮與全曲最高點',
 };
 
 // ─── 零件 ──────────────────────────────────────────────────────────────
@@ -228,7 +228,7 @@ const UCHIAGE = family('uchiage', {
         ],
     },
     {
-        kind: 'uchiage-double', label: '打上·锦', mood: 'neutral',
+        kind: 'uchiage-double', label: '打上·錦', mood: 'neutral',
         layout: 'center', block: 'double', enter: 'drop', sing: 'bounce', exit: 'scatter', palette: 'gold',
         burst: burst('willow-ring', [0, 1, 2]), burstAt: 'behind',
         ornaments: [
@@ -270,7 +270,7 @@ const KIKU = family('kiku', {
         camera: { punch: 0.65 },
     },
     {
-        kind: 'kiku-spokes', label: '菊·集中线', mood: 'neutral',
+        kind: 'kiku-spokes', label: '菊·集中線', mood: 'neutral',
         layout: 'center', block: 'circle', enter: 'pop', sing: 'bounce', exit: 'scatter', palette: 'festival',
         burst: burst('kiku', [1, 2, 0]),
         text: { heroSize: 0.11, outline: false, hardShadow: true },
@@ -293,7 +293,7 @@ const KIKU = family('kiku', {
         camera: { push: 0.05, roll: 0.012 },
     },
     {
-        kind: 'kiku-marker', label: '菊·荧光', mood: 'neutral',
+        kind: 'kiku-marker', label: '菊·熒光', mood: 'neutral',
         layout: 'right', block: 'marker', enter: 'wipe', sing: 'underline', exit: 'slide', palette: 'ocean',
         burst: burst('kiku', [0, 2]), burstAt: 'sky',
         text: { heroSize: 0.1, outline: false, stagger: 0.05 },
@@ -315,7 +315,7 @@ const BOTAN = family('botan', {
     camera: { rise: 0.5, push: 0.05, roll: 0, punch: 0.6 },
 }, [
     {
-        kind: 'botan-band', label: '牡丹·色带', mood: 'loud',
+        kind: 'botan-band', label: '牡丹·色帶', mood: 'loud',
         layout: 'center', block: 'band', enter: 'stamp', sing: 'jump', exit: 'shrink', palette: 'festival',
         burst: burst('botan', [0, 1, 2, 3], { count: 110 }),
         text: { heroSize: 0.12 },
@@ -327,7 +327,7 @@ const BOTAN = family('botan', {
         camera: { punch: 0.8 },
     },
     {
-        kind: 'botan-tile', label: '牡丹·方块', mood: 'neutral',
+        kind: 'botan-tile', label: '牡丹·方塊', mood: 'neutral',
         layout: 'stagger', block: 'tile', enter: 'pop', sing: 'color', exit: 'scatter', palette: 'pastel',
         burst: burst('botan', [1, 2, 3]),
         sungBurst: small('botan', [0, 1, 2, 3], { count: 10 }),
@@ -350,7 +350,7 @@ const BOTAN = family('botan', {
         ],
     },
     {
-        kind: 'botan-split', label: '牡丹·双色', mood: 'loud',
+        kind: 'botan-split', label: '牡丹·雙色', mood: 'loud',
         layout: 'diagonal', block: 'split', enter: 'flip', sing: 'jump', exit: 'slide', palette: 'neon',
         burst: burst('botan', [0, 1]), burstAt: 'above',
         text: { tilt: -0.12 },
@@ -415,7 +415,7 @@ const YANAGI = family('yanagi', {
         ],
     },
     {
-        kind: 'yanagi-kaze', label: '柳·风', mood: 'quiet',
+        kind: 'yanagi-kaze', label: '柳·風', mood: 'quiet',
         layout: 'right', block: 'none', enter: 'drop', sing: 'swell', exit: 'fall', palette: 'sakura',
         burst: burst('yanagi', [0, 1, 3]), burstAt: 'sky',
         text: { heroSize: 0.08, stagger: 0.07 },
@@ -456,7 +456,7 @@ const SENRIN = family('senrin', {
         ],
     },
     {
-        kind: 'senrin-stagger', label: '千輪·阶', mood: 'neutral',
+        kind: 'senrin-stagger', label: '千輪·階', mood: 'neutral',
         layout: 'stagger', block: 'tile', enter: 'burst', sing: 'bounce', exit: 'shrink', palette: 'neon',
         burst: burst('senrin', [1, 2, 3]),
         ornaments: [
@@ -466,7 +466,7 @@ const SENRIN = family('senrin', {
         ],
     },
     {
-        kind: 'senrin-strobe', label: '千輪·点滅', mood: 'neutral',
+        kind: 'senrin-strobe', label: '千輪·點滅', mood: 'neutral',
         layout: 'scatter', block: 'circle', enter: 'spin', sing: 'flash', exit: 'blink', palette: 'pastel',
         burst: burst('strobe', [0, 1, 2, 3]), burstAt: 'sky',
         sungBurst: small('strobe', [0, 1, 2, 3], { twinkle: 1 }),
@@ -521,7 +521,7 @@ const HOSHIKUZU = family('hoshikuzu', {
         ],
     },
     {
-        kind: 'hoshikuzu-orbit', label: '星屑·轨道', mood: 'quiet',
+        kind: 'hoshikuzu-orbit', label: '星屑·軌道', mood: 'quiet',
         layout: 'arc', block: 'outline', enter: 'zoom', sing: 'glow', exit: 'dissolve', palette: 'ocean',
         burst: burst('strobe', [0, 1, 2], { count: 56 }),
         ornaments: [
@@ -531,7 +531,7 @@ const HOSHIKUZU = family('hoshikuzu', {
         ],
     },
     {
-        kind: 'hoshikuzu-dust', label: '星屑·尘', mood: 'quiet',
+        kind: 'hoshikuzu-dust', label: '星屑·塵', mood: 'quiet',
         layout: 'vertical', block: 'circle', enter: 'wave', sing: 'glow', exit: 'dissolve', palette: 'pastel',
         burst: burst('ring', [0, 1], { count: 48, radius: 0.2 }), burstAt: 'behind',
         ornaments: [
@@ -541,7 +541,7 @@ const HOSHIKUZU = family('hoshikuzu', {
         ],
     },
     {
-        kind: 'hoshikuzu-line', label: '星屑·点线', mood: 'quiet',
+        kind: 'hoshikuzu-line', label: '星屑·點線', mood: 'quiet',
         layout: 'left', block: 'pill', enter: 'zoom', sing: 'none', exit: 'dissolve', palette: 'neon',
         burst: burst('crossette', [0, 1]),
         ornaments: [
@@ -551,7 +551,7 @@ const HOSHIKUZU = family('hoshikuzu', {
         ],
     },
     {
-        kind: 'hoshikuzu-veil', label: '星屑·纱', mood: 'quiet',
+        kind: 'hoshikuzu-veil', label: '星屑·紗', mood: 'quiet',
         layout: 'stagger', block: 'none', enter: 'spiral', sing: 'color', exit: 'ascend', palette: 'sakura',
         burst: burst('kamuro', [0, 1, 3], { count: 90 }),
         ornaments: [
@@ -571,7 +571,7 @@ const OBI = family('obi', {
     camera: { rise: 0.5, push: 0.02, roll: 0, punch: 0.2 },
 }, [
     {
-        kind: 'obi-band', label: '帯·横带', mood: 'neutral',
+        kind: 'obi-band', label: '帯·橫帶', mood: 'neutral',
         layout: 'left', block: 'band', enter: 'wipe', sing: 'underline', exit: 'slide', palette: 'festival',
         burst: burst('ring', [0, 1]),
         ornaments: [
@@ -581,7 +581,7 @@ const OBI = family('obi', {
         ],
     },
     {
-        kind: 'obi-ticket', label: '帯·票据', mood: 'neutral',
+        kind: 'obi-ticket', label: '帯·票據', mood: 'neutral',
         layout: 'center', block: 'ticket', enter: 'flip', sing: 'color', exit: 'slide', palette: 'pastel',
         burst: burst('botan', [0, 2], { count: 64 }), burstAt: 'above',
         ornaments: [
@@ -591,7 +591,7 @@ const OBI = family('obi', {
         ],
     },
     {
-        kind: 'obi-slant', label: '帯·斜块', mood: 'loud',
+        kind: 'obi-slant', label: '帯·斜塊', mood: 'loud',
         layout: 'diagonal', block: 'slant', enter: 'wipe', sing: 'underline', exit: 'slide', palette: 'neon',
         burst: burst('palm', [0, 1, 2]),
         text: { tilt: -0.14, hardShadow: true },
@@ -603,7 +603,7 @@ const OBI = family('obi', {
         camera: { punch: 0.45 },
     },
     {
-        kind: 'obi-marker', label: '帯·荧光笔', mood: 'neutral',
+        kind: 'obi-marker', label: '帯·熒光筆', mood: 'neutral',
         layout: 'stagger', block: 'marker', enter: 'type', sing: 'underline', exit: 'blink', palette: 'ocean',
         burst: burst('star', [0, 1]), burstAt: 'sky',
         ornaments: [
@@ -613,7 +613,7 @@ const OBI = family('obi', {
         ],
     },
     {
-        kind: 'obi-stair', label: '帯·阶梯', mood: 'neutral',
+        kind: 'obi-stair', label: '帯·階梯', mood: 'neutral',
         layout: 'right', block: 'stair', enter: 'stretch', sing: 'jump', exit: 'slide', palette: 'gold',
         burst: burst('crossette', [0, 1, 3]),
         text: { hardShadow: true },
@@ -644,7 +644,7 @@ const SENKO = family('senko', {
         ],
     },
     {
-        kind: 'senko-scramble', label: '閃光·乱码', mood: 'neutral',
+        kind: 'senko-scramble', label: '閃光·亂碼', mood: 'neutral',
         layout: 'left', block: 'outline', enter: 'scramble', sing: 'flash', exit: 'blink', palette: 'mono',
         burst: burst('hachi', [0, 1]), burstAt: 'sides',
         text: { outline: true, hardShadow: false },
@@ -656,7 +656,7 @@ const SENKO = family('senko', {
         camera: { punch: 0.4 },
     },
     {
-        kind: 'senko-strobe', label: '閃光·频闪', mood: 'loud',
+        kind: 'senko-strobe', label: '閃光·頻閃', mood: 'loud',
         layout: 'scatter', block: 'tile', enter: 'glitch', sing: 'flash', exit: 'scatter', palette: 'kawaii',
         burst: burst('mine', [0, 1, 2]), burstAt: 'sky',
         sungBurst: small('strobe', [0, 1], { count: 10, twinkle: 1 }),
@@ -769,7 +769,7 @@ const SHAKUDAMA = family('shakudama', {
         ],
     },
     {
-        kind: 'shakudama-nishiki', label: '尺玉·锦', mood: 'loud',
+        kind: 'shakudama-nishiki', label: '尺玉·錦', mood: 'loud',
         layout: 'center', block: 'double', enter: 'zoom', sing: 'swell', exit: 'scatter', palette: 'festival',
         burst: burst('willow-ring', [0, 1, 2, 3], { count: 150, radius: 0.46 }),
         region: REGIONS.giant,
@@ -842,30 +842,30 @@ export const hasProfile = (kind: string) => BY_KIND.has(kind);
 // ─── 组件槽的选项（中文名） ─────────────────────────────────────────────
 
 export const BLOCK_LABELS: Record<BlockStyle, string> = {
-    none: '无色块',
-    tile: '方块',
-    band: '色带',
-    slant: '斜块',
-    double: '双层',
-    pill: '胶囊',
-    split: '上下双色',
-    ticket: '票据',
-    marker: '荧光笔',
-    outline: '描边框',
-    circle: '圆底',
-    stair: '阶梯',
+    none: '無色塊',
+    tile: '方塊',
+    band: '色帶',
+    slant: '斜塊',
+    double: '雙層',
+    pill: '膠囊',
+    split: '上下雙色',
+    ticket: '票據',
+    marker: '熒光筆',
+    outline: '描邊框',
+    circle: '圓底',
+    stair: '階梯',
 };
 
 export const ENTER_LABELS: Record<EnterFx, string> = {
-    pop: '弹出',
+    pop: '彈出',
     drop: '落下',
     rise: '升起',
     spin: '旋入',
     wipe: '擦出',
     type: '打字',
-    scramble: '乱码',
+    scramble: '亂碼',
     stretch: '拉伸',
-    elastic: '弹簧',
+    elastic: '彈簧',
     split: '拼合',
     spiral: '螺旋',
     flip: '翻牌',
@@ -873,7 +873,7 @@ export const ENTER_LABELS: Record<EnterFx, string> = {
     stamp: '砸下',
     wave: '波浪',
     zoom: '拉近',
-    burst: '炸开',
+    burst: '炸開',
 };
 
 export const BURST_LABELS: Record<BurstKind, string> = {
@@ -887,8 +887,8 @@ export const BURST_LABELS: Record<BurstKind, string> = {
     star: '星',
     palm: '椰',
     crossette: '分裂',
-    strobe: '点滅',
+    strobe: '點滅',
     hachi: '蜂',
-    'willow-ring': '双层',
+    'willow-ring': '雙層',
     mine: 'スターマイン',
 };

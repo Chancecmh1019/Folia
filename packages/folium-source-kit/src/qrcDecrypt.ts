@@ -322,44 +322,46 @@ function tripledes_crypt(data: Uint8Array, keySchedule: number[][][]): Uint8Arra
   return temp;
 }
 
-/**
- * Helper to decompress raw deflate data using browser's DecompressionStream.
- */
-async function decompressDeflate(bytes: Uint8Array): Promise<string> {
-  const ds = new DecompressionStream('deflate');
-  const writer = ds.writable.getWriter();
-  writer.write(new Uint8Array(bytes)).catch(() => {});
-  writer.close().catch(() => {});
-  
-  const reader = ds.readable.getReader();
-  const chunks: Uint8Array[] = [];
+/** Decode a complete zlib stream; partial output must not masquerade as valid lyrics. */
+async function decodeQrcZlib(bytes: Uint8Array): Promise<string> {
+  const compressed = new Uint8Array(bytes);
+  const body = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'));
+  const reader = body.getReader();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const output: string[] = [];
+  let size = 0;
   try {
     while (true) {
       const { done, value } = await reader.read();
-      if (value) {
-        chunks.push(value);
+      if (done) break;
+      size += value.byteLength;
+      if (size > 4 * 1024 * 1024) {
+        await reader.cancel();
+        throw new Error('QRC lyric exceeds the size limit');
       }
-      if (done) {
-        break;
-      }
+      output.push(decoder.decode(value, { stream: true }));
     }
-  } catch (error) {
-    if (chunks.length === 0) {
-      throw error;
-    }
-    console.warn('[qrcDecrypt] DecompressionStream warning (ignored):', error);
   } finally {
     reader.releaseLock();
   }
-  
-  const totalLength = chunks.reduce((acc, chunk) => acc + chunk.length, 0);
-  const result = new Uint8Array(totalLength);
-  let offset = 0;
-  for (const chunk of chunks) {
-    result.set(chunk, offset);
-    offset += chunk.length;
+  output.push(decoder.decode());
+  return output.join('');
+}
+
+/** QRC encryption works in 8-byte blocks and may add one to seven zero padding bytes. */
+export async function decompressQrcPayload(bytes: Uint8Array): Promise<string> {
+  try {
+    return await decodeQrcZlib(bytes);
+  } catch (original) {
+    for (let padding = 1; padding <= 7 && padding < bytes.length && bytes.length % 8 === 0; padding++) {
+      if (bytes[bytes.length - padding] !== 0) break;
+      try {
+        // The decoder still validates the full stream and its checksum.
+        return await decodeQrcZlib(bytes.subarray(0, bytes.length - padding));
+      } catch { /* Try a shorter zero padding candidate, never return partial output. */ }
+    }
+    throw original;
   }
-  return new TextDecoder('utf-8').decode(result);
 }
 
 /**
@@ -395,5 +397,5 @@ export async function qrcDecrypt(encryptedHexOrBytes: string | Uint8Array): Prom
     decryptedBytes.set(decryptedBlock.subarray(0, block.length), i);
   }
 
-  return await decompressDeflate(decryptedBytes);
+  return await decompressQrcPayload(decryptedBytes);
 }

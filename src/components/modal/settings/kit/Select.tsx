@@ -10,7 +10,7 @@ import { useRowNaming } from './Row';
 
 type SelectProps<T extends string> = {
     value: T;
-    options: ReadonlyArray<{ value: T; label: string }>;
+    options: ReadonlyArray<{ value: T; label: string; disabled?: boolean }>;
     onChange: (value: T) => void;
     /** What this list chooses, when a row holds more than one: read after the row's label. */
     name?: string;

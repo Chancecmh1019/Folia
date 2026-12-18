@@ -77,11 +77,6 @@
       "count": 3
     }
   },
-  "api-ts/qq.ts": {
-    "@stylistic/indent": {
-      "count": 13
-    }
-  },
   "api-ts/segment-lyrics.ts": {
     "@typescript-eslint/no-unsafe-argument": {
       "count": 1
@@ -7319,30 +7314,6 @@
     },
     "@stylistic/quotes": {
       "count": 13012
-    }
-  },
-  "src/i18n/locales/in.ts": {
-    "@stylistic/indent": {
-      "count": 6702
-    },
-    "@stylistic/quotes": {
-      "count": 13180
-    }
-  },
-  "src/i18n/locales/vi.ts": {
-    "@stylistic/indent": {
-      "count": 6702
-    },
-    "@stylistic/quotes": {
-      "count": 13180
-    }
-  },
-  "src/i18n/locales/zh-CN.ts": {
-    "@stylistic/indent": {
-      "count": 6702
-    },
-    "@stylistic/quotes": {
-      "count": 13180
     }
   },
   "src/i18n/missingTranslation.ts": {

@@ -2,7 +2,7 @@
 
 [繁體中文](docker-local.md) · **English** · [日本語](docker-local.ja.md) · [한국어](docker-local.ko.md)
 
-This guide builds the Web and Sync test stack from this repository. It does not download images from upstream maintainers or imply that this distribution publishes Docker images. Vercel is separate; your local data is not synced to Folia One.
+This guide builds the Web and Sync test stack from this repository. It does not download images from upstream maintainers or imply that this distribution publishes Docker images. Cloudflare is separate; your local data is not synced to Folia One.
 
 ## Use an isolated Docker environment
 
@@ -41,4 +41,4 @@ folia_compose down
 
 Only the Web gateway and separate Sync server map ports to the host. The Web API, QQ, and KuGou do not need public ports. Do not expose these test HTTP services to the internet or commit synchronization tokens, API keys, or environment files. This guide follows the current Compose sources; the full reference still includes historical upstream information.
 
-[Base Compose configuration](../../deploy/docker/compose.yaml) · [Local build override](../../deploy/docker/compose.build.yaml) · [Full Docker reference](../../deploy/docker/README.md) · [Vercel guide](vercel.en.md)
+[Base Compose configuration](../../deploy/docker/compose.yaml) · [Local build override](../../deploy/docker/compose.build.yaml) · [Full Docker reference](../../deploy/docker/README.md) · [Cloudflare guide](../../deploy/web/CLOUDFLARE_MIGRATION.md)

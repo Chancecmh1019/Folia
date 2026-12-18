@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveSettingLabelKey, resolveSettingValueLabelKey } from '@/utils/settingLabelLookup';
-import zhCN from '@/i18n/locales/zh-CN';
+import zhTW from '@/i18n/locales/zh-TW';
 
 // test/unit/utils/settingLabelLookup.test.ts
 // Deriving a panel's own label key from a tuning field, instead of copying the pairs into a table
@@ -120,7 +120,7 @@ describe('resolveSettingLabelKey', () => {
 // Against the shipped locale rather than a stand-in, so a panel that renames its keys fails here
 // instead of quietly falling back to field names in the dialog.
 describe('resolveSettingLabelKey against the real locale', () => {
-    const options = (zhCN as { options: Record<string, string>; }).options;
+    const options = (zhTW as { options: Record<string, string>; }).options;
     const existsForReal = (key: string) => Object.prototype.hasOwnProperty.call(options, key.replace(/^options\./, ''));
     const label = (owner: string, leaf: string, siblings?: string[]) => {
         const key = resolveSettingLabelKey(owner, leaf, existsForReal, siblings);
@@ -128,28 +128,28 @@ describe('resolveSettingLabelKey against the real locale', () => {
     };
 
     it('names every monet background field the panel exposes', () => {
-        expect(label('monetBackgroundTuning', 'backgroundLayout')).toBe('布局模式');
-        expect(label('monetBackgroundTuning', 'backgroundHalfPaneOffsetX')).toBe('图片水平偏移');
+        expect(label('monetBackgroundTuning', 'backgroundLayout')).toBe("佈局模式");
+        expect(label('monetBackgroundTuning', 'backgroundHalfPaneOffsetX')).toBe("圖片水平偏移");
         expect(label('monetBackgroundTuning', 'backgroundBlurPx')).toBe('背景模糊');
-        expect(label('monetBackgroundTuning', 'backgroundSaturation')).toBe('饱和度');
+        expect(label('monetBackgroundTuning', 'backgroundSaturation')).toBe("飽和度");
         expect(label('monetBackgroundTuning', 'backgroundGrayscale')).toBe('去色');
-        expect(label('monetBackgroundTuning', 'backgroundOverlayOpacity')).toBe('主题叠色强度');
-        expect(label('monetBackgroundTuning', 'backgroundWash')).toBe('水洗重着色');
-        expect(label('monetBackgroundTuning', 'backgroundSource')).toBe('背景来源');
+        expect(label('monetBackgroundTuning', 'backgroundOverlayOpacity')).toBe("主題疊色強度");
+        expect(label('monetBackgroundTuning', 'backgroundWash')).toBe("水洗重著色");
+        expect(label('monetBackgroundTuning', 'backgroundSource')).toBe("背景來源");
     });
 
     it('reaches other tunings without any per-field wiring', () => {
-        expect(label('latentBackgroundTuning', 'ditheringSize')).toBe('像素尺寸');
-        expect(label('latentBackgroundTuning', 'meshSwirl')).toBe('流体旋涡');
-        expect(label('monetTuning', 'portraitSource')).toBe('右侧肖像来源');
-        expect(label('monetTuning', 'audioStyle')).toBe('频谱样式');
+        expect(label('latentBackgroundTuning', 'ditheringSize')).toBe("畫素尺寸");
+        expect(label('latentBackgroundTuning', 'meshSwirl')).toBe("流體旋渦");
+        expect(label('monetTuning', 'portraitSource')).toBe("右側肖像來源");
+        expect(label('monetTuning', 'audioStyle')).toBe("頻譜樣式");
     });
 
     // fumeGeometricBackground is a positive label the panel pairs with show/hide options, so reaching
     // it from disableGeometricBackground would state the opposite of the value being applied.
     it('leaves a negated field unlabelled rather than labelling it as its opposite', () => {
         expect(resolveSettingLabelKey('fumeTuning', 'disableGeometricBackground', existsForReal)).toBeNull();
-        expect(label('fumeTuning', 'hidePrintSymbols')).toBe('隐藏打印方块');
+        expect(label('fumeTuning', 'hidePrintSymbols')).toBe("隱藏列印方塊");
     });
 
     // Both are real latentBackgroundTuning fields and both shorten to latentAudioSpeed.
@@ -168,9 +168,9 @@ describe('resolveSettingLabelKey against the real locale', () => {
             label('visualizerTunings', path, siblings);
 
         it('takes the prefix from the path instead of the owner field', () => {
-            expect(bundled('monet.portraitSource')).toBe('右侧肖像来源');
-            expect(bundled('monet.audioStyle')).toBe('频谱样式');
-            expect(bundled('fume.hidePrintSymbols')).toBe('隐藏打印方块');
+            expect(bundled('monet.portraitSource')).toBe("右側肖像來源");
+            expect(bundled('monet.audioStyle')).toBe("頻譜樣式");
+            expect(bundled('fume.hidePrintSymbols')).toBe("隱藏列印方塊");
         });
 
         it('resolves the same field identically bundled and standalone', () => {
@@ -185,7 +185,7 @@ describe('resolveSettingLabelKey against the real locale', () => {
         // Distinct renderers give distinct prefixes, so a shared leaf name is not ambiguous here.
         it('does not treat the same leaf under two renderers as a collision', () => {
             const siblings = ['monet.audioStyle', 'cadenza.audioStyle'];
-            expect(bundled('monet.audioStyle', siblings)).toBe('频谱样式');
+            expect(bundled('monet.audioStyle', siblings)).toBe("頻譜樣式");
         });
     });
 

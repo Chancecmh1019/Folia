@@ -5,28 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { parseAst } from 'vite';
 import { toTaiwanTraditional } from '../../../dev/i18n/localeTextRewrite.mjs';
 
-// test/unit/i18n/traditionalMainProcessText.test.ts
-// 主进程不经 Vite 打包，读不到构建期生成的繁中 locale，原生对话框、托盘和登录回跳页的文案表
-// 只能各自手写一份 zh-TW。这里核对每张表的 zh-TW 与 zh-CN 键一致、每条都等于
-// toTaiwanTraditional(zh-CN 的对应条目)：改了简体忘了改繁中，或繁中被手改得与界面用词不一致，都会失败。
-//
-// main.cjs 是 Electron 入口，加载不了；这几张表都是只含字面量和箭头函数的对象，
-// 所以统一从源码里按变量名取出那段对象字面量求值，不去 require 整个模块。
-
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-
-/*
- * 一张表可以有几个位置，用第一个在的（都不在时读第一个，读不到就失败）。Folium 2.0：平台的主进程代码逐家搬进
- * sources/<id>/main/（S5），搬的过程中旧位置和新位置都认；搬过去的平台最好把文案挪进它的 locales/（zh-TW 由构建生成），
- * 那时把这一行删掉。
- */
-const TABLE_PLACES: [string[], string][] = [
-    [['electron/main.cjs'], 'mainLocale'],
-    [['electron/modSystem/approval.cjs'], 'TRUST_DIALOG_LOCALE'],
-    [['electron/modSystem/safeStart.cjs'], 'SAFE_START_LOCALE'],
-    [['sources/spotify/main/signIn.cjs'], 'PAGE_TEXT'],
-];
-const TABLES = TABLE_PLACES.map(([files, name]) => [files.find(file => fs.existsSync(path.join(ROOT, file))) ?? files[0], name] as const);
 
 type Entry = string | ((...args: string[]) => string);
 type LocaleTable = Record<string, Record<string, Entry>>;
@@ -72,20 +51,30 @@ const render = (entry: Entry): string => (
     typeof entry === 'function' ? entry(...Array.from({ length: entry.length }, (_, index) => `arg${index}`)) : entry
 );
 
-describe.each(TABLES)('%s %s', (file, name) => {
-    const table = readTable(file, name);
+describe('Folia Traditional Chinese module trust copy', () => {
+    const table = readTable('electron/modSystem/approval.cjs', 'TRUST_DIALOG_LOCALE');
 
-    it('有 zh-TW，并且和 zh-CN 是同一组键', () => {
-        expect(table['zh-TW'], `${name} 缺 zh-TW`).toBeDefined();
-        expect(Object.keys(table['zh-TW']).sort()).toEqual(Object.keys(table['zh-CN']).sort());
+    it('is authored in Traditional Chinese without an active Simplified template', () => {
+        expect(table).not.toHaveProperty('zh-CN');
+        const text = Object.values(table['zh-TW']).map(render).join('\n');
+        const convert = toTaiwanTraditional(text);
+        expect(text).not.toMatch(/[你启权档网设读写发签审没数馈]/u);
+        expect(convert).toContain('完整權限');
+        expect(text).toContain('您信任');
     });
+});
 
-    it('每条 zh-TW 都等于 zh-CN 对应条目的转换结果', () => {
-        const zhCN = table['zh-CN'];
-        const zhTW = table['zh-TW'] ?? {};
-        const drifted = Object.keys(zhCN)
-            .map(key => ({ key, expected: toTaiwanTraditional(render(zhCN[key])), actual: zhTW[key] === undefined ? undefined : render(zhTW[key]) }))
-            .filter(({ expected, actual }) => expected !== actual);
-        expect(drifted, `${file} 的 ${name}['zh-TW'] 要按 toTaiwanTraditional(zh-CN) 改写`).toEqual([]);
+describe('Folia native application locale coverage', () => {
+    const table = readTable('electron/main.cjs', 'mainLocale');
+    const placeholders = (value: string) => (value.match(/\{[^}]+\}/g) ?? []).sort();
+    it('ships only the four intended native UI catalogs', () => {
+        expect(Object.keys(table).sort()).toEqual(['en', 'ja', 'ko', 'zh-TW']);
+    });
+    it.each(['zh-TW', 'ja', 'ko'])('provides each English menu/dialog key and interpolates it in %s', lang => {
+        expect(Object.keys(table[lang]).sort()).toEqual(Object.keys(table.en).sort());
+        for (const [key, value] of Object.entries(table.en)) {
+            expect(render(table[lang][key]).trim(), key).not.toBe('');
+            expect(placeholders(render(table[lang][key])), key).toEqual(placeholders(render(value)));
+        }
     });
 });

@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import en from '@/i18n/locales/en';
-import id from '@/i18n/locales/in';
-import zh from '@/i18n/locales/zh-CN';
+import zh from '@/i18n/locales/zh-TW';
 import { omni } from '@/services/onlineMusic/omni';
 import { ONLINE_FAILURE_CASE_IDS, mediaFailureOf, onlineFailureOf } from '@/services/onlineMusic/failure/onlineFailureCase';
 import { onlineFailureMessage } from '@/services/onlineMusic/failure/onlineFailureTexts';
 import type { OnlineFailureDetail, OnlineFailureOperation, OnlineProviderId } from '@/types/onlineMusic';
 
 // test/unit/onlineMusic/onlineFailureTexts.test.ts
-// What the listener reads for each case: a title in the three languages, the line saying what to do,
+// What the listener reads for each case: a title in English and Traditional Chinese, the line saying what to do,
 // and the platform's own words quoted under it.
 
 const textOf = (texts: unknown, key: string): string | undefined => {
@@ -27,7 +26,7 @@ const failure = (detail: OnlineFailureDetail, operation: OnlineFailureOperation 
 );
 
 describe('the texts of the cases', () => {
-    it('has a title and a note in the three languages for every case, on both kinds of request and a media failure', () => {
+    it('has a title and a note in English and Traditional Chinese for every case, on both kinds of request and a media failure', () => {
         const used = [
             ...ONLINE_FAILURE_CASE_IDS.flatMap(caseId => (['audio', 'collection'] as const).flatMap(operation => {
                 const { title, note } = onlineFailureMessage(failure({ case: caseId }, operation), keys);
@@ -43,17 +42,17 @@ describe('the texts of the cases', () => {
                 return note!;
             }),
         ];
-        const missing = [...new Set(used)].flatMap(key => [['zh-CN', zh], ['en', en], ['in', id]].filter(([, texts]) => !textOf(texts, key)).map(([name]) => `${key} in ${name}`));
+        const missing = [...new Set(used)].flatMap(key => [['zh-TW', zh], ['en', en]].filter(([, texts]) => !textOf(texts, key)).map(([name]) => `${key} in ${name}`));
         expect(missing).toEqual([]);
     });
 
     it('fills in the platform\'s name, and says 已下架 for no case', () => {
         const label = omni.getProviderLabel('netease');
-        expect(onlineFailureMessage(failure({ case: 'unreachable' }), zhT)).toEqual({ title: `无法连接${label}`, note: '请检查网络' });
-        expect(onlineFailureMessage(failure({ case: 'local-service-stopped' }), zhT).note).toBe('请重启 Folia');
+        expect(onlineFailureMessage(failure({ case: 'unreachable' }), zhT)).toEqual({ title: `無法連線${label}`, note: "請檢查網路" });
+        expect(onlineFailureMessage(failure({ case: 'local-service-stopped' }), zhT).note).toBe("請重新啟動 Folia");
         // 「要求稍后再试」的标题自己说了该做什么；不知道平台时标题只剩「播放失败」，要补上这一句。
         expect(onlineFailureMessage(failure({ case: 'retry-later' }), zhT).note).toBeUndefined();
-        expect(onlineFailureMessage(failure({ case: 'retry-later' }, 'audio', null), zhT)).toEqual({ title: '播放失败', note: '请稍后重试' });
+        expect(onlineFailureMessage(failure({ case: 'retry-later' }, 'audio', null), zhT)).toEqual({ title: "播放失敗", note: "請稍後重試" });
         // Only the platform's own record says a song is taken down (getAvailability).
         for (const caseId of ONLINE_FAILURE_CASE_IDS.filter(id => id !== 'taken-down')) {
             expect(onlineFailureMessage(failure({ case: caseId }), zhT).title, caseId).not.toMatch(/已下架|\{\{/);
@@ -68,7 +67,7 @@ describe('the texts of the cases', () => {
         expect(onlineFailureMessage(failure({ case: 'unreachable' }, 'audio', null), keys).title).toBe('status.playbackFailed');
     });
 
-    it('keeps the refusals\' own sentences, and says 播放失败 or 加载失败 when nothing is known', () => {
+    it("keeps the refusals' own sentences, and says 播放失敗 or 載入失敗 when nothing is known", () => {
         expect(onlineFailureMessage(failure({ case: 'subscription-required' }), keys)).toEqual({ title: 'status.songSubscriptionRequired' });
         expect(onlineFailureMessage(failure({ case: 'preview-only' }), keys)).toEqual({ title: 'status.songPreviewOnly' });
         expect(onlineFailureMessage(failure({ case: 'region-restricted' }), keys)).toEqual({ title: 'status.songRegionRestricted' });

@@ -48,7 +48,9 @@ test('Preview 3 includes the user-facing Web changes audited since Preview 2', (
     "lyric-canvas-presets", "east-asian-lyric-layout", "lyric-search-retry", "touch-search-no-ponder"]) {
     const item = release.changes.find(change => change.id === id);
     assert.ok(item, "Missing reviewed user-facing change: " + id);
-    for (const locale of ["en", "zh-TW", "zh-CN", "ja", "ko"]) assert.ok(item.detail[locale]?.trim());
+    const supportedLocales = ["en", "ja", "ko", "zh-TW"];
+    assert.deepEqual(Object.keys(item.detail).sort(), supportedLocales, `Unexpected app languages for ${id}`);
+    for (const locale of supportedLocales) assert.ok(item.detail[locale]?.trim(), `Missing ${locale} for ${id}`);
   }
 });
 test('rejects different embedded SHA or edited hash receipts', async t => {

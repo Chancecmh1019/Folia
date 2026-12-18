@@ -35,7 +35,7 @@ Folia는 동기화된 가사, 전체 화면 시각 효과 및 음악 재생을 �
 
 | 대상 | 현재 상태 |
 | --- | --- |
-| Web | Web 아카이브(tar.gz). [Folia One](https://foliamusic-one.vercel.app/)도 이용할 수 있습니다. |
+| Web | Web 아카이브(tar.gz). [Folia One](https://folia-one.pages.dev/)도 이용할 수 있습니다. |
 | Windows | Windows x64 설치 파일(EXE) |
 | macOS | macOS Apple Silicon 디스크 이미지(DMG). 공증 여부는 확인되지 않았습니다. |
 | Linux | Linux x64 패키지(DEB) |
@@ -54,9 +54,9 @@ Folia는 동기화된 가사, 전체 화면 시각 효과 및 음악 재생을 �
 
 ## 시작하기
 
-**Web:** [Folia One](https://foliamusic-one.vercel.app/)을 열거나 [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1)의 Web 아카이브를 다운로드하세요. 공개 사이트와 아카이브의 리비전은 별도로 확인해야 합니다.
+**Web:** [Folia One](https://folia-one.pages.dev/)을 열거나 [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1)의 Web 아카이브를 다운로드하세요. 공개 사이트와 아카이브의 리비전은 별도로 확인해야 합니다.
 
-**웹 앱 직접 호스팅:** [Vercel 배포 가이드](docs/deployment/vercel.ko.md)를 참고하세요.
+**웹 앱 직접 호스팅:** [Cloudflare 배포 가이드](deploy/web/CLOUDFLARE_MIGRATION.md)를 참고하세요.
 
 **입문 안내:** [繁體中文](public/guide/index.html) · [English](public/guide/en.html) · [日本語](public/guide/ja.html) · [한국어](public/guide/ko.html).
 

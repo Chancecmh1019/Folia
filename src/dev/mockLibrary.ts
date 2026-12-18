@@ -35,8 +35,8 @@ const MOCK_ALBUMS: readonly MockAlbum[] = [
     { artist: 'Mock Ensemble', album: 'Night Shift', colors: ['#141e30', '#243b55', '#7f53ac'], label: 'NIGHT', transpose: semitones(-3) },
     { artist: 'Dev Quartet', album: 'Fixtures', colors: ['#11998e', '#38ef7d', '#f9f871'], label: 'FIX', transpose: semitones(2) },
     { artist: 'Dev Quartet', album: 'Edge Cases', colors: ['#ee0979', '#ff6a00', '#ffd452'], label: 'EDGE', transpose: semitones(5) },
-    { artist: '测试乐团', album: '晨', colors: ['#a1c4fd', '#c2e9fb', '#fbc2eb'], label: '晨', transpose: semitones(-5) },
-    { artist: '测试乐团', album: '暮', colors: ['#614385', '#516395', '#f093fb'], label: '暮', transpose: semitones(7) },
+    { artist: '測試樂團', album: '晨', colors: ['#a1c4fd', '#c2e9fb', '#fbc2eb'], label: '晨', transpose: semitones(-5) },
+    { artist: '測試樂團', album: '暮', colors: ['#614385', '#516395', '#f093fb'], label: '暮', transpose: semitones(7) },
 ];
 
 const TRACK_WORDS = ['One', 'Two', 'Three', 'Four'];

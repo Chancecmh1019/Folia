@@ -9,7 +9,7 @@ test('desktop and packaging resolve to the independent GitHub release repository
   assert.equal(distributionConfig.releasesUrl, 'https://github.com/Chancecmh1019/Folia/releases');
 });
 
-test('saved preferences cannot enable automatic or manual discovery before release approval', () => {
+test('legacy update feeds remain disabled even when public release-page discovery is available', () => {
   for (const selected of ['realeco', 'limo', 'cielo', 'internal', undefined]) {
     const channel = resolveReleaseChannel(manifest.version, distributionConfig.releaseChannel(selected));
     assert.equal(channel.id, 'internal');
@@ -39,7 +39,7 @@ test('independent discovery requests only the repository metadata, with no mirro
     githubUrl.replace('github.com', 'mirror.example'),
     githubUrl + '?variant=preview',
   ]) {
-    await assert.rejects(discoverIndependentUpdateVersion({ githubUrl: url, readText: record }), /Chancecmh1019/);
+    await assert.rejects(discoverIndependentUpdateVersion({ githubUrl: url, readText: record }), /the Folia release repository/);
   }
   assert.deepEqual(calls, [githubUrl, githubUrl]);
 });
@@ -87,13 +87,13 @@ test('desktop runtime and portable launcher agree with the independent manifest'
   assert.equal(lock.packages[''].name, manifest.name);
 });
 
-test('desktop validation rejects upstream identity, uninstall cleanup and custom install paths', () => {
+test('desktop validation rejects upstream app identity, legacy executable names, uninstall cleanup and custom install paths', () => {
   const { assertIndependentDesktopIdentity } = require('../build/desktopIdentityGate.cjs');
   for (const change of [
     { appId: 'top.izuna.foliamajor' },
     { linux: { ...manifest.build.linux, executableName: 'folia-major' } },
-    { win: { ...manifest.build.win, executableName: 'Folia' } },
-    { mac: { ...manifest.build.mac, executableName: 'Folia' } },
+    { win: { ...manifest.build.win, executableName: 'Folia Player' } },
+    { mac: { ...manifest.build.mac, executableName: 'Folia Player' } },
     { nsis: { ...manifest.build.nsis, menuCategory: undefined } },
     { nsis: { ...manifest.build.nsis, createDesktopShortcut: true } },
     { nsis: { ...manifest.build.nsis, deleteAppDataOnUninstall: true } },

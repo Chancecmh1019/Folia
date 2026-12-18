@@ -3,7 +3,7 @@
 // 方便上游区分官方构建和 fork（#515）。
 //
 // 仓库名不写死：写死的话 fork 会原样继承，流量就和官方混在一起了。
-// fork 在自己的 Actions / Vercel 上构建时，环境变量自然是 fork 的仓库名。
+// fork 在自己的 Actions / Cloudflare 上构建时，环境变量自然是 fork 的仓库名。
 
 // 只有本仓库自己的 GitHub Actions 构建出来的才算官方版本。这里必须写死：
 // fork 的 Actions 里 GITHUB_REPOSITORY 是 fork 自己，本地构建根本没有 GITHUB_ACTIONS。
@@ -25,9 +25,6 @@ export function resolveBuildRepo(env, readOriginUrl) {
   const candidates = [
     () => env.FOLIA_BUILD_REPO,
     () => env.GITHUB_REPOSITORY,
-    () => (env.VERCEL_GIT_REPO_OWNER && env.VERCEL_GIT_REPO_SLUG
-      ? `${env.VERCEL_GIT_REPO_OWNER}/${env.VERCEL_GIT_REPO_SLUG}`
-      : undefined),
     () => parseGitHubRepo(readOriginUrl()),
   ];
 
@@ -48,7 +45,7 @@ export function resolveBuildRepo(env, readOriginUrl) {
 // Archive-based deployments have no .git directory. A validated source SHA can be supplied
 // by the deployment job; prefer the commit reported by an actual Git-connected build.
 export function resolveSourceCommit(env, readGitCommit) {
-  for (const key of ['VERCEL_GIT_COMMIT_SHA', 'FOLIA_SOURCE_COMMIT']) {
+  for (const key of [...(env.WORKERS_CI === '1' ? ['WORKERS_CI_COMMIT_SHA'] : []), ...(env.CF_PAGES === '1' ? ['CF_PAGES_COMMIT_SHA'] : []), 'FOLIA_SOURCE_COMMIT']) {
     const value = String(env[key] ?? '').trim();
     if (/^[a-f0-9]{40}$/i.test(value) && !/^0+$/.test(value)) return value.slice(0, 7).toLowerCase();
   }
@@ -67,7 +64,9 @@ export function resolveFullSourceCommit(env, readGitCommit) {
     const value = String(raw ?? '').trim();
     return /^[a-f0-9]{40}$/i.test(value) && !/^0+$/.test(value) ? value.toLowerCase() : null;
   };
-  return full(env.VERCEL_GIT_COMMIT_SHA) ?? full(env.FOLIA_SOURCE_COMMIT) ?? (() => {
+  return (env.WORKERS_CI === '1' ? full(env.WORKERS_CI_COMMIT_SHA) : null)
+    ?? (env.CF_PAGES === '1' ? full(env.CF_PAGES_COMMIT_SHA) : null)
+    ?? full(env.FOLIA_SOURCE_COMMIT) ?? (() => {
     try { return full(readGitCommit()); } catch { return null; }
   })();
 }
@@ -76,8 +75,8 @@ export function resolveWebBuildReceipt(env, version, sourceCommit) {
   return {
     version, sourceCommit,
     platform: 'web',
-    deployment: env.VERCEL === '1' && ['production', 'preview', 'development'].includes(env.VERCEL_ENV)
-      ? env.VERCEL_ENV : 'unspecified',
+    deployment: ['production', 'preview', 'development'].includes(env.FOLIA_DEPLOYMENT_ENV)
+      ? env.FOLIA_DEPLOYMENT_ENV : 'unspecified',
   };
 }
 
@@ -94,14 +93,13 @@ export function shouldLookupCommitName(env, hash) {
 
 // 构建类别：
 // - self-hosted：文档里给出的自部署方式——Docker 镜像（gateway.Dockerfile 设了 APP_RELEASE_CHANNEL=docker，
-//   官方 CI 推的镜像也算，因为服务是用户自己托管的）、Vercel、Cloudflare（Pages / Workers Builds）；
+//   官方 CI 推的镜像也算，因为服务是用户自己托管的）、Cloudflare（Pages / Workers Builds）；
 // - official：本仓库 GitHub Actions 构建的（桌面版 release、nightly、canary）；
 // - unofficial：其余一切——fork 的 CI、本地构建、他人打包。
-// host 是自部署平台（docker / vercel / cloudflare），其他类别为 null。
+// host 是自部署平台（docker / cloudflare），其他类别为 null。
 // 环境变量能被手动伪造，这个标记防的是「别人打包后把问题反馈到本仓库」，不是防恶意冒充。
 export function resolveBuildKind(env) {
   if (env.APP_RELEASE_CHANNEL?.trim().toLowerCase() === 'docker') return { kind: 'self-hosted', host: 'docker' };
-  if (env.VERCEL === '1') return { kind: 'self-hosted', host: 'vercel' };
   if (env.CF_PAGES === '1' || env.WORKERS_CI === '1') return { kind: 'self-hosted', host: 'cloudflare' };
   if (env.GITHUB_ACTIONS === 'true' && String(env.GITHUB_REPOSITORY ?? '').trim() === OFFICIAL_BUILD_REPO) {
     return { kind: 'official', host: null };

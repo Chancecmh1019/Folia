@@ -1,0 +1,18 @@
+{
+    "name": {
+        "short": "KuGou",
+        "lyrics": "KuGou Music"
+    },
+    "login": {
+        "title": "KuGou Music에서 스캔",
+        "note": "KuGou Music을 열어 이 QR 코드를 스캔해 주세요."
+    },
+    "cloud": {
+        "name": "클라우드 드라이브"
+    },
+    "listeningRank": {
+        "week": "재생 순위 · 지난주",
+        "all": "재생 순위 · 전체 기간",
+        "description": "이 플랫폼에서 해당 계정의 재생 기록을 기준으로 정렬한 곡 목록입니다."
+    }
+}

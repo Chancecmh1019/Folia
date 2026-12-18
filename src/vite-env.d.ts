@@ -14,7 +14,7 @@ declare global {
   const __BUILD_SOURCE_SHA__: string | null;
   /** 构建类别 official / self-hosted / unofficial（见 dev/build/buildIdentity.mjs）。 */
   const __BUILD_KIND__: string;
-  /** 自部署平台 docker / vercel / cloudflare；其他类别为空串。 */
+  /** 自部署平台 docker / cloudflare；其他类别为空串。 */
   const __BUILD_HOST__: string;
   const __APP_VERSION__: string;
   const __APP_VERSION_LABEL__: string;
@@ -28,6 +28,15 @@ declare global {
   interface Window {
     __FOLIA_RUNTIME_CONFIG__?: {
       aiProvider?: 'gemini' | 'openai';
+      /** Public same-origin prefixes only; never include credentials or keys. */
+      kugouGuestCatalog?: boolean;
+      hearthisGuest?: boolean;
+      commonsRecordingsGuest?: boolean;
+      /** The managed Web QQ gateway allows guest catalog search, not sign-in-free audio. */
+      qqGuestCatalogOnly?: boolean;
+      /** Whether this managed host can create a QQ playback session, not whether a track is playable. */
+      qqPlaybackLoginConfigured?: boolean;
+      musicApiBases?: Partial<Record<'qq' | 'kugou', string>>;
       /** Docker gateway 注入 'docker'；其他部署不带这个字段。 */
       deployment?: 'docker';
       /** 部署者配置的外部网页音源（gateway 按 FOLIA_EXTRA_SOURCES 生成）；读法见 services/onlineMusic/web/externalWebSourceConfig.ts。 */
@@ -872,7 +881,7 @@ declare global {
        */
       getBackgroundThrottlingState?: () => Promise<{ active: boolean; hidden: boolean }>;
       onBackgroundThrottlingChanged?: (callback: (state: { active: boolean; hidden: boolean }) => void) => () => void;
-      setAppLocale: (localeKey: 'en' | 'zh-CN' | 'zh-TW' | 'in' | 'vi') => Promise<string>;
+      setAppLocale: (localeKey: 'en' | 'zh-TW' | 'ja' | 'ko') => Promise<string>;
       /** Whether the one-time notice that the built-in Qishui source was removed is owed (a saved Qishui sign-in, not shown yet). */
       checkQishuiRetiredNotice?: () => Promise<{ owed: boolean }>;
       /**

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { option, type SettingsGroupDef } from '../../../src/components/modal/settings/kit/options';
 import { buildSettingsNavGroups } from '../../../src/components/modal/settings/navigation/settingsNavModel';
 import { buildSettingsSearchEntries, searchSettings } from '../../../src/components/modal/settings/navigation/settingsNavSearch';
-import zhCN from '../../../src/i18n/locales/zh-CN';
+import zhTW from '../../../src/i18n/locales/zh-TW';
 
 // test/unit/settings/settingsNavSearch.test.ts
 // The settings search matches the names of categories, groups and options, and borrows the settings
@@ -11,7 +11,7 @@ import zhCN from '../../../src/i18n/locales/zh-CN';
 const translate = (key: string): string => {
     const value = key.split('.').reduce<unknown>((node, part) => (
         node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined
-    ), zhCN);
+    ), zhTW);
     return typeof value === 'string' ? value : key;
 };
 
@@ -42,7 +42,7 @@ const entriesFor = (isElectron: boolean) => buildSettingsSearchEntries(
 const desktopEntries = entriesFor(true);
 const webEntries = entriesFor(false);
 
-const hitsFor = (query: string, entries = desktopEntries) => searchSettings(entries, query, 'zh-CN');
+const hitsFor = (query: string, entries = desktopEntries) => searchSettings(entries, query, 'zh-TW');
 
 describe('searchSettings', () => {
     it('finds nothing for an empty query', () => {
@@ -55,12 +55,12 @@ describe('searchSettings', () => {
             targetId: 'gridViewSquareCard',
             groupId: 'gridViewCardSettings',
             label: '正方形卡片',
-            path: '主页与歌单 › 网格卡片',
+            path: "主頁與歌單 › 網格卡片",
         }]);
     });
 
     it('lists a group before the options it holds, the group name matching first', () => {
-        expect(hitsFor('网格卡片').map(hit => hit.targetId)).toEqual(['gridViewCardSettings', 'gridViewSquareCard']);
+        expect(hitsFor("網格卡片").map(hit => hit.targetId)).toEqual(['gridViewCardSettings', 'gridViewSquareCard']);
     });
 
     // The search lists what the pages declare and nothing else: a place a command names
@@ -71,11 +71,11 @@ describe('searchSettings', () => {
     });
 
     it('finds a category through a command synonym no label spells out', () => {
-        expect(hitsFor('fps')).toContainEqual({ sectionId: 'graphics', targetId: null, label: '动画与性能', path: '界面' });
+        expect(hitsFor('fps')).toContainEqual({ sectionId: 'graphics', targetId: null, label: "動畫與效能", path: "介面" });
     });
 
     it('finds a category by the name of its side-list group', () => {
-        expect(hitsFor('高级')).toContainEqual({ sectionId: 'developer', targetId: null, label: '开发者', path: '高级' });
+        expect(hitsFor("高階")).toContainEqual({ sectionId: 'developer', targetId: null, label: "開發者", path: "高階" });
     });
 
     it('finds a category through generated pinyin', () => {
@@ -88,11 +88,11 @@ describe('searchSettings', () => {
     });
 
     it('never surfaces what the platform does not show', () => {
-        expect(hitsFor('模组').map(hit => hit.sectionId)).toContain('mods');
-        expect(hitsFor('模组', webEntries).map(hit => hit.sectionId)).not.toContain('mods');
+        expect(hitsFor("模組").map(hit => hit.sectionId)).toContain('mods');
+        expect(hitsFor("模組", webEntries).map(hit => hit.sectionId)).not.toContain('mods');
 
-        expect(hitsFor('AI 供应商').map(hit => hit.targetId)).toContain('aiProvider');
-        expect(hitsFor('AI 供应商', webEntries)).toEqual([]);
+        expect(hitsFor("AI 供應商").map(hit => hit.targetId)).toContain('aiProvider');
+        expect(hitsFor("AI 供應商", webEntries)).toEqual([]);
     });
 
     it('leaves a row only the desktop app draws out on the web, and keeps its group and the rows beside it', () => {

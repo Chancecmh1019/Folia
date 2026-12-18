@@ -40,7 +40,7 @@ vi.mock('@/utils/lyrics/providers/amllDbProvider', async (importOriginal) => ({
     searchAmllDbSongs: vi.fn(async () => []),
 }));
 
-const BUILT_IN = ['kugou', 'qq', 'bodian', 'ytm', 'spotify', 'appleMusic', 'fnmusic'] as const;
+const BUILT_IN = ['qq', 'kugou', 'bodian', 'ytm', 'spotify', 'appleMusic', 'fnmusic'] as const;
 
 const declaration = (overrides: Partial<CrossSourceDeclaration> = {}): CrossSourceDeclaration => ({
     sourceId: 'alpha',

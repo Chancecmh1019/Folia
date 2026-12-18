@@ -136,7 +136,7 @@ export function triggerOf(timeline, label, currentLabels) {
 export const labeledAfter = (timeline, label, at) => timeline.some(event => event.event === 'labeled' && event.label?.name === label && event.created_at > at);
 
 /**
- * 一个提交上的检查汇总成 CI 的状态。被忽略的检查（配置的 aeolian.ignoreChecks，比如额度被封的 Vercel）不算。
+ * 一个提交上的检查汇总成 CI 的状态。被忽略的检查（配置的 aeolian.ignoreChecks）不算。
  * 有一项失败就是 failure（不等别的跑完）；还有没跑完的是 pending；fork 来的 PR 的工作流要维护者批准才跑（action_required）也算 pending。
  * 一项检查都没有时算 pending：刚推上去，检查还没出来。required（配置的 aeolian.requiredChecks，正则）里的每一项都要出现、
  * 跑完、成功才算 success：已经出现的检查都绿了不代表全部，别的工作流可能还没排上队。

@@ -17,7 +17,7 @@ import {
     resolveHalftoneInversion,
 } from './nomandShaderAdjustments';
 import { useFirstFrameDrawn } from '../../styleTransition/firstFrame';
-import { PAPER_SHADER_CONTEXT_ATTRIBUTES } from '../../../../utils/paperShaderContext';
+import { canMountPaperShader, PAPER_SHADER_CONTEXT_ATTRIBUTES } from '../../../../utils/paperShaderContext';
 import NomandAsciiLayer from './NomandAsciiLayer';
 
 // src/components/visualizer/backgrounds/nomand/NomandBackgroundLayer.tsx
@@ -90,12 +90,14 @@ const NomandPaperLayer: React.FC<NomandBackgroundLayerProps> = ({
     const tuning = { ...DEFAULT_NOMAND_BACKGROUND_TUNING, ...tuningOverride };
     const sourceUrl = resolveNomandSourceUrl(coverUrl, monetBackgroundImage, tuning);
     const shaderRef = useRef<PaperShaderElement | null>(null);
-    useShaderDrawn(shaderRef, sourceUrl ? `${sourceUrl}:${tuning.effect}` : null);
+    const shaderAvailable = canMountPaperShader();
+    useShaderDrawn(shaderRef, shaderAvailable && sourceUrl ? `${sourceUrl}:${tuning.effect}` : null);
 
-    if (!sourceUrl) {
+    if (!sourceUrl || !shaderAvailable) {
         return (
             <div
                 className="absolute inset-0 z-0"
+                data-folia-static-fallback={!shaderAvailable ? "paper" : undefined}
                 style={{ backgroundColor: theme.backgroundColor }}
             />
         );

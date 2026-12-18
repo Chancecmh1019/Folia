@@ -144,7 +144,7 @@ const runCommands: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readFilter' },
 
-        { kind: 'keypress', id: 'argKeys', keys: ['空格', '参数', 'Enter'], at: { anchor: 'palette', y: 0, offset: { y: -18 } }, durationMs: 1300, keyframe: true },
+        { kind: 'keypress', id: 'argKeys', keys: ['Space', 'Argument', 'Enter'], at: { anchor: 'palette', y: 0, offset: { y: -18 } }, durationMs: 1300, keyframe: true },
         {
             kind: 'caption', id: 'argument',
             textKey: 'ponder.captions.pages.playerCommandArgument',

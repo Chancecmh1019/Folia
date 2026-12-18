@@ -27,6 +27,7 @@ export interface CustomSelectOption {
     /** What tells the option from the others of its list: no two options of a list have the same value. */
     value: string;
     label: string;
+    disabled?: boolean;
 }
 
 export interface CustomSelectMenuPosition {
@@ -129,22 +130,24 @@ const OptionButton: React.FC<Pick<OptionRowProps, 'compact' | 'reducedMotion' | 
         id={id}
         role="option"
         aria-selected={isSelected}
+        aria-disabled={option.disabled || undefined}
+        disabled={option.disabled}
         aria-setsize={setSize}
         aria-posinset={setSize === undefined ? undefined : index + 1}
         data-option-index={index}
         data-active={isActive ? 'true' : undefined}
         tabIndex={-1}
-        onClick={() => onSelect(option.value)}
+        onClick={option.disabled ? undefined : () => onSelect(option.value)}
         className={`${compact
-            ? 'flex h-[30px] w-full cursor-pointer items-center justify-between rounded-md px-2.5 text-left text-[13px]'
-            : 'w-full flex items-center justify-between px-3 py-2.5 text-sm rounded-lg text-left cursor-pointer'}${reducedMotion ? '' : ' transition-colors'}`}
+            ? 'flex h-[30px] w-full cursor-pointer items-center justify-between rounded-md px-2.5 text-left text-[13px] disabled:cursor-not-allowed disabled:opacity-50'
+            : 'w-full flex items-center justify-between px-3 py-2.5 text-sm rounded-lg text-left cursor-pointer disabled:cursor-not-allowed disabled:opacity-50'}${reducedMotion ? '' : ' transition-colors'}`}
         style={{
             color: textColor,
             backgroundColor: optionBackground(isSelected, isActive, isDaylight, accentColor),
             ...(fixedHeight ? { height: fixedHeight, paddingTop: 0, paddingBottom: 0 } : {}),
         }}
         // mousemove 而不是 mouseenter：键盘把列表滚动后，停着不动的指针下面换了一行，不该把高亮抢走。
-        onMouseMove={isActive ? undefined : () => onActivate(option.value)}
+        onMouseMove={option.disabled || isActive ? undefined : () => onActivate(option.value)}
     >
         <span className="truncate mr-2">{option.label}</span>
         {isSelected && (

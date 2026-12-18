@@ -1,47 +1,9 @@
 {
   "byVersion": {
-    "0.8.4": {
-      "intro": {
-        "en": "Folia is an independent distribution that retains the original project's source history and attribution.",
-        "zh-TW": "Folia 是獨立維護的發行版，保留原始專案的程式碼歷史及作者署名。",
-        "zh-CN": "Folia 是独立维护的发行版，保留原项目的源代码历史及作者署名。",
-        "ja": "Folia は独立して保守される配布版です。元のプロジェクトの履歴と作者表記を保持しています。",
-        "ko": "Folia는 독립적으로 유지 관리되는 배포판으로, 원본 프로젝트의 변경 이력과 저작자 표기를 유지합니다."
-      },
-      "changes": [
-        {
-          "id": "localized-web-guide",
-          "kind": "feat",
-          "scope": "docs",
-          "summary": "Add the web getting-started guide in four languages",
-          "detail": {
-            "en": "The browser getting-started guide is available in English, Traditional Chinese (Taiwan), Japanese and Korean.",
-            "zh-TW": "網頁入門指南提供英文、繁體中文、日文與韓文。",
-            "zh-CN": "网页入门指南提供英文、台湾繁体中文、日文和韩文。",
-            "ja": "ウェブ版の入門ガイドを英語、繁体字中国語（台湾）、日本語、韓国語で提供しています。",
-            "ko": "웹 시작 안내는 영어, 대만 번체 중국어, 일본어, 한국어로 제공됩니다."
-          }
-        },
-        {
-          "id": "desktop-updates-disabled",
-          "kind": "scope",
-          "scope": "desktop",
-          "summary": "Keep automatic updates disabled",
-          "detail": {
-            "en": "Desktop automatic updates remain disabled for this distribution. Follow the independent project page for verified packages.",
-            "zh-TW": "本發行版仍停用桌面自動更新。已驗證的套件以獨立專案的發布頁為準。",
-            "zh-CN": "此发行版仍禁用桌面自动更新。已验证的安装包以独立项目的发布页面为准。",
-            "ja": "この配布版ではデスクトップの自動更新を無効にしています。検証済みのパッケージは独立プロジェクトのリリースページをご確認ください。",
-            "ko": "이 배포판에서는 데스크톱 자동 업데이트를 사용하지 않습니다. 검증된 패키지는 독립 프로젝트의 릴리스 페이지에서 확인할 수 있습니다."
-          }
-        }
-      ]
-    },
     "0.0.1-web.preview.1": {
       "intro": {
         "en": "First independently versioned Folia Web preview.",
         "zh-TW": "Folia 首個採用獨立版本號的 Web 預覽版。",
-        "zh-CN": "Folia 首个采用独立版本号的 Web 预览版。",
         "ja": "独立したバージョン番号を採用した Folia の初回ウェブプレビューです。",
         "ko": "독립 버전 번호를 적용한 Folia의 첫 웹 미리보기입니다."
       },
@@ -54,7 +16,6 @@
           "detail": {
             "en": "This browser build uses the independent Folia release version. The web guide is available in English, Traditional Chinese, Japanese, and Korean.",
             "zh-TW": "網頁版開始使用 Folia 獨立發行版的版本號。網頁指南提供英文、繁體中文、日文和韓文。",
-            "zh-CN": "网页版开始使用 Folia 独立发行版的版本号。网页指南提供英文、繁体中文、日文和韩文。",
             "ja": "ウェブ版に Folia 独立配布版のバージョン番号を導入しました。ガイドは英語、繁体字中国語、日本語、韓国語に対応しています。",
             "ko": "웹 버전에 Folia 독립 배포판의 버전 번호를 도입했습니다. 가이드는 영어, 번체 중국어, 일본어, 한국어로 제공됩니다."
           }
@@ -67,7 +28,6 @@
           "detail": {
             "en": "Exporting lyrics that mix word-timed and line-only cues retains the original word timestamps and does not invent word timings for line-only cues.",
             "zh-TW": "匯出混合逐字與逐行的歌詞時，保留原有的逐字時間；只有逐行時間的歌詞不會被補上推算的逐字時間。",
-            "zh-CN": "导出混合逐字与逐行的歌词时，保留原有的逐字时间；只有逐行时间的歌词不会被添加推算的逐字时间。",
             "ja": "単語単位と行単位の歌詞が混在していても、元の単語タイミングを維持し、行単位の歌詞には推定タイミングを追加しません。",
             "ko": "단어 단위와 줄 단위가 섞인 가사를 내보낼 때 기존 단어 타이밍을 유지하며, 줄 단위 가사에 추정 단어 타이밍을 추가하지 않습니다."
           }
@@ -80,7 +40,6 @@
           "detail": {
             "en": "A settings backup retains the automatic lyric source mode, so restoring it carries over your chosen policy.",
             "zh-TW": "設定備份會記住你選的自動歌詞來源模式，還原後不必再選一次。",
-            "zh-CN": "设置备份会保存所选的自动歌词来源模式，恢复后无需重新选择。",
             "ja": "設定のバックアップに歌詞ソースの自動選択モードが保存され、復元後も選び直す必要がありません。",
             "ko": "설정 백업에 자동 가사 소스 모드가 저장되어 복원 후 다시 선택할 필요가 없습니다."
           }
@@ -93,7 +52,6 @@
           "detail": {
             "en": "Web frontend only; no native installers or hosted music service.",
             "zh-TW": "僅提供 Web 前端，不含原生安裝檔或代管音源服務。",
-            "zh-CN": "仅提供 Web 前端，不含原生安装包或托管音乐服务。",
             "ja": "ウェブフロントエンドのみです。ネイティブインストーラーやホスト型音楽サービスは含まれません。",
             "ko": "웹 프런트엔드만 제공하며 네이티브 설치 프로그램이나 호스팅 음악 서비스는 포함하지 않습니다."
           }
@@ -104,7 +62,6 @@
       "intro": {
         "en": "This Web preview makes release information easier to find and verify.",
         "zh-TW": "本次網頁預覽版整理了版本更新、專案資訊與下載包驗證。",
-        "zh-CN": "本次网页预览版整理了版本更新、项目信息与下载包验证。",
         "ja": "今回のウェブプレビューでは、更新内容、プロジェクト情報、配布ファイルの確認方法を整理しました。",
         "ko": "이번 웹 미리보기에서는 업데이트 안내, 프로젝트 정보, 배포 파일 검증을 정리했습니다."
       },
@@ -117,7 +74,6 @@
           "detail": {
             "en": "The startup dialog and Help show the installed version with English change headings and explanations in the selected release-note language.",
             "zh-TW": "啟動畫面與「幫助」都會顯示實際安裝版本的更新內容。每一項先列英文標題，再依介面語言顯示說明。",
-            "zh-CN": "启动时和“帮助”中都会显示实际安装版本的更新内容。每一项先列英文标题，再按界面语言显示说明。",
             "ja": "起動時とヘルプに、インストール済みバージョンの更新内容を表示します。各項目には英語の見出しと、表示言語に合わせた説明が付きます。",
             "ko": "시작 화면과 도움말에 설치된 버전의 변경 내용을 표시합니다. 각 항목은 영어 제목과 표시 언어에 맞춘 설명으로 구성됩니다."
           }
@@ -130,7 +86,6 @@
           "detail": {
             "en": "Help links to the independent project and labels the original separately. Removed upstream Discord and QQ community links; QQ Music was not changed.",
             "zh-TW": "「幫助」會連到 Folia 獨立專案，上游另行署名。移除了上游的 Discord 與 QQ 社群連結，未更動 QQ 音樂。",
-            "zh-CN": "“帮助”现在链接到 Folia 独立项目，并单独标注上游。移除了上游的 Discord 与 QQ 社群链接，未更改 QQ 音乐。",
             "ja": "ヘルプは独立プロジェクトを案内し、元のプロジェクトを別に表記します。上流の Discord と QQ コミュニティへのリンクを削除しました。QQ 音楽は変更していません。",
             "ko": "도움말에서 독립 프로젝트와 원본 프로젝트를 별도로 표시합니다. 업스트림 Discord 및 QQ 커뮤니티 링크를 삭제했으며 QQ 뮤직은 변경하지 않았습니다."
           }
@@ -143,7 +98,6 @@
           "detail": {
             "en": "The release check refuses mismatched version tags, source revisions, or archive checksums before publication.",
             "zh-TW": "發布前會核對版本標籤、原始碼提交與下載檔校驗碼；有任何一項不符，就不能使用該封裝檔發布。",
-            "zh-CN": "发布前会核对版本标签、源代码提交与下载包校验值；任一项不符，就不能使用该包发布。",
             "ja": "公開前にバージョンタグ、ソースのコミット、配布ファイルのチェックサムを照合し、不一致があれば公開用として扱いません。",
             "ko": "게시 전에 버전 태그, 소스 커밋 및 다운로드 체크섬을 대조하며 하나라도 일치하지 않으면 배포용으로 사용하지 않습니다."
           }
@@ -156,7 +110,6 @@
           "detail": {
             "en": "The archive contains the browser frontend only. It does not include native installers or a hosted music backend. Desktop automatic updates remain disabled.",
             "zh-TW": "下載檔只包含網頁前端，不提供原生安裝檔或代管音源服務。桌面自動更新仍停用。",
-            "zh-CN": "下载包只包含网页前端，不提供原生安装包或托管音乐服务。桌面自动更新仍禁用。",
             "ja": "ダウンロードにはウェブ版フロントエンドのみが含まれます。ネイティブインストーラーやホスト型の音楽バックエンドは含まれません。デスクトップの自動更新は引き続き無効です。",
             "ko": "다운로드에는 웹 프런트엔드만 포함됩니다. 네이티브 설치 프로그램이나 호스팅 음악 백엔드는 포함되지 않으며 데스크톱 자동 업데이트는 계속 비활성화 상태입니다."
           }
@@ -167,7 +120,6 @@
       "intro": {
         "en": "This Web preview improves local library editing, synchronized lyrics, and search on touch screens.",
         "zh-TW": "這次網頁測試版改善本機曲庫整理、同步歌詞和觸控搜尋。",
-        "zh-CN": "本次网页测试版改进本地曲库整理、同步歌词和触控搜索。",
         "ja": "この Web プレビューでは、ローカルライブラリの編集、同期歌詞、タッチ操作での検索を改善しました。",
         "ko": "이번 웹 프리뷰는 로컬 보관함 편집, 동기화 가사, 터치 검색을 개선했습니다."
       },
@@ -180,7 +132,6 @@
           "detail": {
             "en": "Edit track information in a draft and apply only the reviewed changes to the Folia library.",
             "zh-TW": "在草稿裡編輯曲目資料，確認後才套用到 Folia 曲庫。",
-            "zh-CN": "在草稿中编辑曲目信息，确认后才应用到 Folia 曲库。",
             "ja": "曲情報を下書きで編集し、確認した変更だけを Folia ライブラリに適用できます。",
             "ko": "곡 정보를 초안에서 수정하고 검토한 변경 사항만 Folia 보관함에 적용할 수 있습니다."
           }
@@ -193,7 +144,6 @@
           "detail": {
             "en": "Review and apply album changes for selected tracks, then undo the last batch while the editor is open.",
             "zh-TW": "可先檢視所選曲目的專輯變更，再批次套用。編輯器仍開著時，可復原上一次操作。",
-            "zh-CN": "预览所选曲目的专辑变更后批量应用。编辑器仍打开时，可撤销上一次操作。",
             "ja": "選択した曲のアルバム変更を確認して一括適用し、エディターを開いている間は直前の編集を元に戻せます。",
             "ko": "선택한 곡의 앨범 변경을 검토해 일괄 적용하고, 편집기가 열린 상태에서 마지막 작업을 취소할 수 있습니다."
           }
@@ -206,7 +156,6 @@
           "detail": {
             "en": "Review embedded lyrics and edit a standard LRC copy for playback without rewriting the original audio file.",
             "zh-TW": "可查看內嵌歌詞、編輯一份逐行同步的 LRC 供播放使用，不會寫回音訊原檔。",
-            "zh-CN": "查看内嵌歌词，并编辑用于播放的逐行同步 LRC 副本，不会写回音频原文件。",
             "ja": "埋め込み歌詞を確認し、音声ファイルを書き換えずに再生用の行同期 LRC を編集できます。",
             "ko": "내장 가사를 확인하고 오디오 파일을 변경하지 않은 채 재생용 줄 동기화 LRC 사본을 편집할 수 있습니다."
           }
@@ -219,7 +168,6 @@
           "detail": {
             "en": "Compare files, albums and durations in a folder. Suggestions do not prove identical audio, and no files are moved or deleted.",
             "zh-TW": "可比較同一資料夾內疑似重複曲目的檔案、專輯與長度。不會判定音訊相同，也不會移動或刪除檔案。",
-            "zh-CN": "比较同一文件夹内疑似重复曲目的文件、专辑和时长。候选不代表音频相同，也不会移动或删除文件。",
             "ja": "フォルダー内で候補のファイル、アルバム、再生時間を比較できます。音源の一致を保証せず、ファイルの移動や削除も行いません。",
             "ko": "같은 폴더의 중복 후보를 파일, 앨범, 재생 시간으로 비교합니다. 같은 음원임을 보장하지 않으며 파일을 이동하거나 삭제하지 않습니다."
           }
@@ -232,7 +180,6 @@
           "detail": {
             "en": "Choose a lyric canvas quality preset in Graphics settings without changing the lyric timing.",
             "zh-TW": "在圖形設定中選擇歌詞畫布的畫質，歌詞時間軸不會改變。",
-            "zh-CN": "在图形设置中选择歌词画布的画质，不改动歌词时间轴。",
             "ja": "グラフィック設定で歌詞キャンバスの画質を選べます。歌詞のタイミングは変わりません。",
             "ko": "그래픽 설정에서 가사 캔버스 품질을 선택할 수 있습니다. 가사 타이밍은 바뀌지 않습니다."
           }
@@ -245,7 +192,6 @@
           "detail": {
             "en": "Preserve Japanese, Korean, and Chinese text when wrapping lyrics and estimating display timing.",
             "zh-TW": "歌詞換行及推算顯示時間時，保留日文、韓文和中文的字形與文字組合。",
-            "zh-CN": "歌词换行及估算显示时间时，保留日语、韩语和中文的字形与文字组合。",
             "ja": "歌詞の折り返しと表示タイミングの推定で、日本語・韓国語・中国語の文字の組み合わせを保ちます。",
             "ko": "가사 줄바꿈과 표시 시간 추정 시 일본어·한국어·중국어의 문자 조합을 유지합니다."
           }
@@ -258,7 +204,6 @@
           "detail": {
             "en": "When a configured lyrics source fails during manual search, show the error and offer Retry instead of reporting no matches.",
             "zh-TW": "手動搜尋時，若已設定的歌詞來源失敗，會顯示錯誤並提供重試，不再當成沒有結果。",
-            "zh-CN": "手动搜索时，若已配置的歌词来源失败，会显示错误并提供重试，不再当作没有结果。",
             "ja": "手動検索で設定済みの歌詞サービスが失敗した場合、検索結果なしとは区別し、エラーと再試行を表示します。",
             "ko": "수동 검색 중 설정된 가사 소스가 실패하면 결과 없음과 구분해 오류와 다시 시도를 표시합니다."
           }
@@ -271,7 +216,6 @@
           "detail": {
             "en": "The floating Ponder help control no longer appears when opening search on touch devices. Help remains available in Settings.",
             "zh-TW": "觸控裝置開啟搜尋時不再跳出 Ponder 浮動說明按鈕；說明仍可從設定開啟。",
-            "zh-CN": "触控设备打开搜索时不再出现 Ponder 浮动帮助按钮；仍可从设置打开帮助。",
             "ja": "タッチ端末で検索を開いても Ponder のフローティングヘルプは表示されません。設定からは引き続き開けます。",
             "ko": "터치 기기에서 검색을 열 때 Ponder 플로팅 도움말 버튼이 나타나지 않습니다. 도움말은 설정에서 계속 열 수 있습니다."
           }
@@ -284,7 +228,6 @@
           "detail": {
             "en": "No native installers, hosted music backend, desktop MusicBrainz workflow, ID3 file writing, or automatic update activation is included.",
             "zh-TW": "僅提供 Web 前端，不含原生安裝檔、代管音源服務、桌面版 MusicBrainz 搜尋或 ID3 寫回。自動更新仍停用。",
-            "zh-CN": "仅提供 Web 前端，不含原生安装包、托管音乐服务、桌面版 MusicBrainz 搜索或 ID3 写回。自动更新仍禁用。",
             "ja": "ウェブフロントエンドのみです。ネイティブ版、ホスト型音楽サービス、デスクトップ版 MusicBrainz 検索、ID3 の書き込みは含まれません。自動更新は無効です。",
             "ko": "웹 프런트엔드만 제공합니다. 네이티브 설치 프로그램, 호스팅 음악 서비스, 데스크톱 MusicBrainz 검색, ID3 쓰기는 포함하지 않습니다. 자동 업데이트는 비활성화되어 있습니다."
           }
@@ -296,7 +239,6 @@
       "intro": {
         "en": "This Web preview improves Traditional Chinese presentation across the music search, lyric player, and main navigation.",
         "zh-TW": "本次網頁預覽版統一音樂搜尋和歌詞的繁體中文顯示，並調整線上音樂入口與介面用語。",
-        "zh-CN": "本次网页预览版统一音乐搜索和歌词的繁体中文显示，并调整线上音乐入口与界面措辞。",
         "ja": "この Web プレビューでは、音楽検索、歌詞プレーヤー、メインナビゲーションの繁体字中国語表示を改善しました。",
         "ko": "이번 웹 프리뷰에서는 음악 검색, 가사 플레이어, 기본 탐색의 번체 중국어 표기를 개선했습니다."
       },
@@ -310,7 +252,6 @@
           "detail": {
             "en": "Apply Traditional Chinese display to track names, aliases, artist names, albums, and playlist results without changing provider identifiers.",
             "zh-TW": "曲名、別名、藝人、專輯與播放清單使用繁體顯示，不變更音源識別資料。",
-            "zh-CN": "曲名、别名、艺人、专辑和播放列表使用繁体显示，不更改音源标识。",
             "ja": "曲名、別名、アーティスト、アルバム、プレイリストを繁体字で表示し、音源の識別情報は保持します。",
             "ko": "곡명, 별칭, 아티스트, 앨범, 재생목록을 번체로 표시하고 소스 식별 정보는 유지합니다."
           }
@@ -323,7 +264,6 @@
           "detail": {
             "en": "Convert displayed Chinese lyrics without rewriting files or changing line and word timing.",
             "zh-TW": "播放時以繁體呈現中文歌詞，不改寫檔案，也不變更逐行或逐字時間。",
-            "zh-CN": "播放时以繁体显示中文歌词，不改写文件或更改逐行及逐字时间。",
             "ja": "歌詞ファイルや行・単語のタイミングを変えず、中国語の歌詞を繁体字で表示します。",
             "ko": "파일과 줄·단어 타이밍을 변경하지 않고 중국어 가사를 번체로 표시합니다."
           }
@@ -336,7 +276,6 @@
           "detail": {
             "en": "Use a consistent Chinese locale on the Web and a neutral navigation label; keep provider names in the account chooser.",
             "zh-TW": "網頁中文介面採繁體並以「您」稱呼，主入口使用「線上音樂」；登入選單保留音源名稱。",
-            "zh-CN": "网页中文界面采用繁体与敬称，主入口使用「线上音乐」；登录菜单保留音源名称。",
             "ja": "Web 版の中国語表示は繁体字と丁寧な表現に統一し、ナビゲーション名を一般化しました。ログイン画面にはサービス名を表示します。",
             "ko": "웹 중국어 인터페이스를 정중한 번체 표기로 통일하고 탐색 이름을 일반화했습니다. 로그인 선택창에는 서비스 이름을 유지합니다."
           }
@@ -349,7 +288,6 @@
           "detail": {
             "en": "This preview does not include native installers or change the existing automatic update policy.",
             "zh-TW": "本版只包含 Web 建置，沒有原生安裝檔，也未變更自動更新政策。",
-            "zh-CN": "本版仅包含 Web 构建，不提供原生安装包，也不更改自动更新政策。",
             "ja": "Web ビルドのみを配布します。ネイティブインストーラーや自動更新ポリシーの変更はありません。",
             "ko": "웹 빌드만 제공합니다. 네이티브 설치 프로그램과 자동 업데이트 정책 변경은 포함하지 않습니다."
           }
@@ -361,7 +299,6 @@
       "intro": {
         "en": "Folia One adds QQ Music account access to the hosted Web preview.",
         "zh-TW": "Folia One 公開網站新增 QQ 音樂帳號連線。",
-        "zh-CN": "Folia One 公开网站新增 QQ 音乐账号连接。",
         "ja": "Folia One の公開ウェブ版で QQ 音楽アカウントを連携できます。",
         "ko": "Folia One 공개 웹에서 QQ 뮤직 계정을 연결할 수 있습니다."
       },
@@ -374,7 +311,6 @@
           "detail": {
             "en": "The hosted site offers optional QQ web sign-in and WeChat QR sign-in. Playback depends on catalog availability and account permissions. Local files do not require sign-in.",
             "zh-TW": "公開站提供 QQ 網頁登入與微信掃碼，您可自行選擇是否連線。播放依音源與帳號權限而定。本機檔案無須登入。",
-            "zh-CN": "公开站提供 QQ 网页登录与微信扫码，您可自行选择是否连接。播放取决于音源与账号权限。本地文件无需登录。",
             "ja": "公開サイトでは QQ のウェブログインと WeChat の QR ログインを選択できます。再生は提供状況とアカウント権限に従います。ローカルファイルにログインは不要です。",
             "ko": "공개 사이트에서 QQ 웹 로그인과 WeChat QR 로그인을 선택할 수 있습니다. 재생은 음원 제공 여부와 계정 권한에 따르며, 로컬 파일은 로그인이 필요하지 않습니다."
           }
@@ -387,7 +323,6 @@
           "detail": {
             "en": "The Web archive contains no native installers or hosted account service. Self-hosted sign-in requires a separately configured server.",
             "zh-TW": "下載包僅包含 Web 前端，不含原生安裝檔或代管帳號服務。自行部署時，須另行設定伺服器才能登入。",
-            "zh-CN": "下载包仅包含 Web 前端，不含原生安装包或托管账号服务。自行部署时，须另行设置服务器才能登录。",
             "ja": "ダウンロードにはウェブのフロントエンドのみが含まれます。ネイティブインストーラーや認証サービスは含まれず、セルフホストではサーバーの設定が必要です。",
             "ko": "다운로드에는 웹 프런트엔드만 포함됩니다. 네이티브 설치 프로그램과 계정 서비스는 포함되지 않으며 자체 호스팅에서 로그인하려면 서버를 별도로 설정해야 합니다."
           }
@@ -398,7 +333,6 @@
       "intro": {
         "en": "The first stable release consolidates the features and fixes introduced across five Web previews. Availability can vary by platform and music provider.",
         "zh-TW": "首個正式版整合前五個網頁預覽版的功能與修正。各項功能是否可用，依平台及音源服務而定。",
-        "zh-CN": "首个正式版整合前五个网页预览版的功能与修正。功能是否可用取决于平台及音源服务。",
         "ja": "初の安定版には、5 回のウェブプレビューで導入した機能と修正がまとめられています。利用できる機能はプラットフォームや音楽サービスによって異なります。",
         "ko": "첫 정식 버전에는 다섯 차례의 웹 미리보기에서 도입한 기능과 수정 사항이 담겨 있습니다. 사용 가능 여부는 플랫폼과 음악 서비스에 따라 다릅니다."
       },
@@ -411,7 +345,6 @@
           "detail": {
             "en": "What's New and Help identify the installed release and organize updates consistently. Getting-started documentation is available in four languages.",
             "zh-TW": "「版本更新」會在啟動時及「幫助」內顯示實際安裝版本，並依類別整理變更。入門指南提供英文、繁體中文、日文與韓文。",
-            "zh-CN": "“版本更新”在启动时和“帮助”内显示实际安装的版本，并分类整理变更。入门指南提供英文、繁体中文、日文和韩文。",
             "ja": "起動時とヘルプにインストール済みバージョンを表示し、変更を種類別に整理します。入門ガイドは英語・繁体字中国語・日本語・韓国語で読めます。",
             "ko": "시작 화면과 도움말에서 설치된 버전을 확인하고 변경 사항을 유형별로 볼 수 있습니다. 시작 안내는 영어, 번체 중국어, 일본어, 한국어로 제공됩니다."
           }
@@ -424,7 +357,6 @@
           "detail": {
             "en": "Imported fields can be edited before saving, without writing to the audio file.",
             "zh-TW": "可先在草稿中編輯匯入的曲目資料，確認後再儲存到 Folia 曲庫，不會寫入音訊原檔。",
-            "zh-CN": "可先在草稿中编辑导入的曲目信息，确认后再保存到 Folia 曲库，不会写入音频原文件。",
             "ja": "取り込んだ曲情報を下書きで編集し、確認後に Folia ライブラリへ保存できます。元の音声ファイルは書き換えません。",
             "ko": "가져온 곡 정보를 초안에서 수정한 뒤 Folia 보관함에 저장할 수 있습니다. 원본 오디오 파일은 변경되지 않습니다."
           }
@@ -437,7 +369,6 @@
           "detail": {
             "en": "The editor can undo the latest batch while it remains open.",
             "zh-TW": "可先檢視所選曲目的專輯變更，再批次套用。編輯器仍開著時，可復原上一次操作。",
-            "zh-CN": "预览所选曲目的专辑变更后批量应用。编辑器仍打开时，可撤销上一次操作。",
             "ja": "選択した曲のアルバム変更を確認して一括適用し、エディターを開いている間は直前の編集を元に戻せます。",
             "ko": "선택한 곡의 앨범 변경을 검토해 일괄 적용하고, 편집기가 열린 상태에서 마지막 작업을 취소할 수 있습니다."
           }
@@ -450,7 +381,6 @@
           "detail": {
             "en": "Editing the library copy leaves the original audio and lyric files intact.",
             "zh-TW": "可編輯曲庫內逐行同步的 LRC 副本供播放使用，音訊及歌詞原檔均不會被修改。",
-            "zh-CN": "可编辑曲库中的逐行同步 LRC 副本用于播放，音频和歌词原文件均不会被修改。",
             "ja": "ライブラリ内の行同期 LRC のコピーを再生用に編集できます。元の音声ファイルや歌詞ファイルは書き換えません。",
             "ko": "보관함의 줄 동기화 LRC 사본을 재생용으로 편집할 수 있습니다. 원본 오디오와 가사 파일은 변경되지 않습니다."
           }
@@ -463,7 +393,6 @@
           "detail": {
             "en": "Suggested duplicates are not proof of identical audio; Folia does not move or delete files.",
             "zh-TW": "可比較同一資料夾內疑似重複曲目的檔案、專輯與長度。不會判定音訊相同，也不會移動或刪除檔案。",
-            "zh-CN": "比较同一文件夹内疑似重复曲目的文件、专辑和时长。候选不代表音频相同，也不会移动或删除文件。",
             "ja": "フォルダー内で候補のファイル、アルバム、再生時間を比較できます。音源の一致を保証せず、ファイルの移動や削除も行いません。",
             "ko": "같은 폴더의 중복 후보를 파일, 앨범, 재생 시간으로 비교합니다. 같은 음원임을 보장하지 않으며 파일을 이동하거나 삭제하지 않습니다."
           }
@@ -476,7 +405,6 @@
           "detail": {
             "en": "Use a lighter preset when the device has limited rendering capacity.",
             "zh-TW": "在圖形設定中選擇歌詞畫布的畫質，歌詞時間軸不會改變。",
-            "zh-CN": "在图形设置中选择歌词画布的画质，不改动歌词时间轴。",
             "ja": "グラフィック設定で歌詞キャンバスの画質を選べます。歌詞のタイミングは変わりません。",
             "ko": "그래픽 설정에서 가사 캔버스 품질을 선택할 수 있습니다. 가사 타이밍은 바뀌지 않습니다."
           }
@@ -489,7 +417,6 @@
           "detail": {
             "en": "Playback still uses the original provider entry.",
             "zh-TW": "曲名、別名、藝人、專輯與播放清單使用繁體顯示，不變更音源識別資料。",
-            "zh-CN": "曲名、别名、艺人、专辑和播放列表使用繁体显示，不更改音源标识。",
             "ja": "曲名、別名、アーティスト、アルバム、プレイリストを繁体字で表示し、音源の識別情報は保持します。",
             "ko": "곡명, 별칭, 아티스트, 앨범, 재생목록을 번체로 표시하고 소스 식별 정보는 유지합니다."
           }
@@ -502,7 +429,6 @@
           "detail": {
             "en": "This is a display preference, not a modification to imported or downloaded lyrics.",
             "zh-TW": "播放時以繁體呈現中文歌詞，不改寫檔案，也不變更逐行或逐字時間。",
-            "zh-CN": "播放时以繁体显示中文歌词，不改写文件或更改逐行及逐字时间。",
             "ja": "歌詞ファイルや行・単語のタイミングを変えず、中国語の歌詞を繁体字で表示します。",
             "ko": "파일과 줄·단어 타이밍을 변경하지 않고 중국어 가사를 번체로 표시합니다."
           }
@@ -515,7 +441,6 @@
           "detail": {
             "en": "Specific providers remain identifiable when choosing an account.",
             "zh-TW": "網頁中文介面採繁體並以「您」稱呼，主入口使用「線上音樂」；登入選單保留音源名稱。",
-            "zh-CN": "网页中文界面采用繁体与敬称，主入口使用「线上音乐」；登录菜单保留音源名称。",
             "ja": "Web 版の中国語表示は繁体字と丁寧な表現に統一し、ナビゲーション名を一般化しました。ログイン画面にはサービス名を表示します。",
             "ko": "웹 중국어 인터페이스를 정중한 번체 표기로 통일하고 탐색 이름을 일반화했습니다. 로그인 선택창에는 서비스 이름을 유지합니다."
           }
@@ -528,7 +453,6 @@
           "detail": {
             "en": "Local-file playback does not require an account. Streaming remains subject to catalog access and account permissions.",
             "zh-TW": "公開站提供 QQ 網頁登入與微信掃碼，您可自行選擇是否連線。播放依音源與帳號權限而定。本機檔案無須登入。",
-            "zh-CN": "公开站提供 QQ 网页登录与微信扫码，您可自行选择是否连接。播放取决于音源与账号权限。本地文件无需登录。",
             "ja": "公開サイトでは QQ のウェブログインと WeChat の QR ログインを選択できます。再生は提供状況とアカウント権限に従います。ローカルファイルにログインは不要です。",
             "ko": "공개 사이트에서 QQ 웹 로그인과 WeChat QR 로그인을 선택할 수 있습니다. 재생은 음원 제공 여부와 계정 권한에 따르며, 로컬 파일은 로그인이 필요하지 않습니다."
           }
@@ -541,7 +465,6 @@
           "detail": {
             "en": "Preview and replace the artist credits on selected tracks in the order shown. The latest batch can be undone while the editor stays open.",
             "zh-TW": "可預覽並依顯示順序替換所選曲目的演出者名單；保持編輯器開啟即可復原最近一批變更。",
-            "zh-CN": "可预览并按显示顺序替换所选曲目的艺人名单；编辑器保持打开时可撤销最近一批更改。",
             "ja": "選択した曲のアーティストクレジットを表示順でプレビューし、まとめて置き換えられます。エディターを閉じるまでは直前の変更を取り消せます。",
             "ko": "선택한 곡의 아티스트 크레딧을 표시 순서대로 미리 보고 일괄 변경할 수 있습니다. 편집기가 열려 있는 동안에는 마지막 변경을 되돌릴 수 있습니다."
           }
@@ -554,7 +477,6 @@
           "detail": {
             "en": "Preview consecutive track numbers for selected tracks on the same disc before applying them to the library.",
             "zh-TW": "可先預覽同一張碟片所選曲目的連續編號，再套用到 Folia 曲庫。",
-            "zh-CN": "可先预览同一张碟片所选曲目的连续编号，再应用到 Folia 曲库。",
             "ja": "同じディスクの選択曲に割り当てる連番を確認してから、ライブラリに適用できます。",
             "ko": "같은 디스크에서 선택한 곡에 매길 연속 트랙 번호를 미리 본 뒤 보관함에 적용할 수 있습니다."
           }
@@ -567,7 +489,6 @@
           "detail": {
             "en": "Choose a local image and preview it before saving it as the library cover. Folia does not embed the image in the audio file.",
             "zh-TW": "可選擇本機圖片，預覽後再設為曲庫封面。Folia 不會將圖片嵌入音訊檔。",
-            "zh-CN": "可选择本地图片，预览后再设为曲库封面。Folia 不会将图片嵌入音频文件。",
             "ja": "ローカル画像を選び、プレビューしてからライブラリのカバーに設定できます。画像は音声ファイルに埋め込まれません。",
             "ko": "로컬 이미지를 골라 미리 본 뒤 보관함의 표지로 설정할 수 있습니다. 이미지가 오디오 파일에 삽입되지는 않습니다."
           }
@@ -580,7 +501,6 @@
           "detail": {
             "en": "A single export can contain both types of cue.",
             "zh-TW": "匯出混合逐字與逐行的歌詞時，保留原有的逐字時間；只有逐行時間的歌詞不會被補上推算的逐字時間。",
-            "zh-CN": "导出混合逐字与逐行的歌词时，保留原有的逐字时间；只有逐行时间的歌词不会被添加推算的逐字时间。",
             "ja": "単語単位と行単位の歌詞が混在していても、元の単語タイミングを維持し、行単位の歌詞には推定タイミングを追加しません。",
             "ko": "단어 단위와 줄 단위가 섞인 가사를 내보낼 때 기존 단어 타이밍을 유지하며, 줄 단위 가사에 추정 단어 타이밍을 추가하지 않습니다."
           }
@@ -593,7 +513,6 @@
           "detail": {
             "en": "After restoring settings, the same preference applies to automatic lyric selection.",
             "zh-TW": "可從設定備份還原智慧選擇、QQ 音樂優先或僅用 QQ 音樂等歌詞來源偏好，不會儲存音源登入憑證。",
-            "zh-CN": "可从设置备份恢复智能选择、QQ 音乐优先或仅用 QQ 音乐等歌词来源偏好，不会保存音源登录凭据。",
             "ja": "設定のバックアップからスマート、QQ 音楽優先、QQ 音楽のみの歌詞ソース設定を復元できます。サービスのログイン情報は保存されません。",
             "ko": "설정 백업에서 스마트, QQ 뮤직 우선 또는 QQ 뮤직만 사용하도록 한 가사 소스 설정을 복원할 수 있습니다. 로그인 정보는 저장하지 않습니다."
           }
@@ -606,7 +525,6 @@
           "detail": {
             "en": "Remove the upstream community links from Help without changing the QQ Music integration.",
             "zh-TW": "「幫助」會連到 Folia 獨立專案，另外標示原始專案。移除上游社群連結不影響 QQ 音樂串接。",
-            "zh-CN": "“帮助”链接到 Folia 独立项目，并单独标注原项目。移除上游社区链接不影响 QQ 音乐接入。",
             "ja": "ヘルプは独立プロジェクトにリンクし、元のプロジェクトは別に表記します。上流のコミュニティリンクの削除は QQ 音楽との連携に影響しません。",
             "ko": "도움말은 독립 프로젝트로 연결하고 원본 프로젝트는 별도로 표기합니다. 업스트림 커뮤니티 링크 삭제는 QQ 뮤직 연동에 영향을 주지 않습니다."
           }
@@ -619,7 +537,6 @@
           "detail": {
             "en": "A package that fails verification is not eligible for publication.",
             "zh-TW": "發布前會核對版本標籤、原始碼提交與下載檔校驗碼；有任何一項不符，就不能使用該封裝檔發布。",
-            "zh-CN": "发布前会核对版本标签、源代码提交与下载包校验值；任一项不符，就不能使用该包发布。",
             "ja": "公開前にバージョンタグ、ソースのコミット、配布ファイルのチェックサムを照合し、不一致があれば公開用として扱いません。",
             "ko": "게시 전에 버전 태그, 소스 커밋 및 다운로드 체크섬을 대조하며 하나라도 일치하지 않으면 배포용으로 사용하지 않습니다."
           }
@@ -632,7 +549,6 @@
           "detail": {
             "en": "Keep source text intact even when characters combine or are represented by multiple code points.",
             "zh-TW": "歌詞換行及推算顯示時間時，保留日文、韓文和中文的字形與文字組合。",
-            "zh-CN": "歌词换行及估算显示时间时，保留日语、韩语和中文的字形与文字组合。",
             "ja": "歌詞の折り返しと表示タイミングの推定で、日本語・韓国語・中国語の文字の組み合わせを保ちます。",
             "ko": "가사 줄바꿈과 표시 시간 추정 시 일본어·한국어·중국어의 문자 조합을 유지합니다."
           }
@@ -645,7 +561,6 @@
           "detail": {
             "en": "The Retry action keeps the current query and source.",
             "zh-TW": "手動搜尋時，若已設定的歌詞來源失敗，會顯示錯誤並提供重試，不再當成沒有結果。",
-            "zh-CN": "手动搜索时，若已配置的歌词来源失败，会显示错误并提供重试，不再当作没有结果。",
             "ja": "手動検索で設定済みの歌詞サービスが失敗した場合、検索結果なしとは区別し、エラーと再試行を表示します。",
             "ko": "수동 검색 중 설정된 가사 소스가 실패하면 결과 없음과 구분해 오류와 다시 시도를 표시합니다."
           }
@@ -658,7 +573,6 @@
           "detail": {
             "en": "This leaves the search controls unobstructed on touch screens.",
             "zh-TW": "觸控裝置開啟搜尋時不再跳出 Ponder 浮動說明按鈕；說明仍可從設定開啟。",
-            "zh-CN": "触控设备打开搜索时不再出现 Ponder 浮动帮助按钮；仍可从设置打开帮助。",
             "ja": "タッチ端末で検索を開いても Ponder のフローティングヘルプは表示されません。設定からは引き続き開けます。",
             "ko": "터치 기기에서 검색을 열 때 Ponder 플로팅 도움말 버튼이 나타나지 않습니다. 도움말은 설정에서 계속 열 수 있습니다."
           }
@@ -671,7 +585,6 @@
           "detail": {
             "en": "The open and close button stays clear of the right and bottom edges and keeps its full touch area.",
             "zh-TW": "開啟與關閉牆面工具的按鈕會避開螢幕右側和下緣，保留完整的觸控範圍。",
-            "zh-CN": "打开和关闭墙面工具的按钮会避开屏幕右侧和底部边缘，保留完整的触控区域。",
             "ja": "ウォールツールの開閉ボタンを画面の右端と下端から離し、タップできる範囲全体を確保します。",
             "ko": "벽면 도구를 열고 닫는 버튼을 화면 오른쪽과 아래 가장자리에서 띄워 전체 터치 영역을 확보했습니다."
           }
@@ -684,7 +597,6 @@
           "detail": {
             "en": "Desktop automatic updates remain disabled for this distribution. Follow the independent project page for verified packages.",
             "zh-TW": "本發行版仍停用桌面自動更新。已驗證的套件以獨立專案的發布頁為準。",
-            "zh-CN": "此发行版仍禁用桌面自动更新。已验证的安装包以独立项目的发布页面为准。",
             "ja": "この配布版ではデスクトップの自動更新を無効にしています。検証済みのパッケージは独立プロジェクトのリリースページをご確認ください。",
             "ko": "이 배포판에서는 데스크톱 자동 업데이트를 사용하지 않습니다. 검증된 패키지는 독립 프로젝트의 릴리스 페이지에서 확인할 수 있습니다."
           }
@@ -697,9 +609,330 @@
           "detail": {
             "en": "Account verification follows the original sign-in locale rules, while search retains the selected catalog language. Live account behavior depends on the supported service.",
             "zh-TW": "帳號驗證沿用原本的登入語言規則，搜尋則保留選定的歌曲目錄語言。真實帳號登入仍以服務實際結果為準。",
-            "zh-CN": "账号验证沿用原有的登录语言规则，搜索仍使用所选的曲目目录语言。真实账号登录以服务实际结果为准。",
             "ja": "アカウントの確認には従来のロケール規則を適用します。検索には設定したカタログ言語を引き続き使用します。実際のアカウントでの動作はサービス側の状況に依存します。",
             "ko": "계정 확인에는 원래 로그인 언어 규칙을 사용하고 검색에는 선택한 카탈로그 언어를 유지합니다. 실제 계정 로그인 결과는 서비스 환경에 따라 달라질 수 있습니다."
+          }
+        }
+      ]
+    },
+    "0.0.1-dev.2": {
+      "intro": {
+        "en": "Changes in Folia v0.0.1-dev.2 since v0.0.1-dev.1.",
+        "zh-TW": "以下是 Folia v0.0.1-dev.2 自 v0.0.1-dev.1 以來的變更。",
+        "ja": "Folia v0.0.1-dev.1以降、v0.0.1-dev.2までの変更点です。",
+        "ko": "Folia v0.0.1-dev.1 이후 v0.0.1-dev.2의 변경 사항입니다."
+      },
+      "changes": [
+        {
+          "id": "four-renderer-languages",
+          "kind": "feat",
+          "scope": "i18n",
+          "summary": "Complete four interface languages",
+          "detail": {
+            "en": "Select Traditional Chinese, English, Japanese, or Korean. Folia remembers the selection and uses the same four language names in every locale.",
+            "zh-TW": "您可在設定中選擇繁體中文、英文、日文或韓文。Folia 會保留您的選擇，語言選項在任何語言下都以原名顯示。",
+            "ja": "設定では繁体字中国語、英語、日本語、韓国語を選べます。選択は保存され、言語名はどの表示言語でも固有の表記で示されます。",
+            "ko": "설정에서 번체 중국어, 영어, 일본어 또는 한국어를 선택하실 수 있습니다. 선택한 언어는 저장되며 각 언어 이름은 원래 표기를 유지합니다."
+          }
+        },
+        {
+          "id": "provider-and-native-locales",
+          "kind": "feat",
+          "scope": "i18n",
+          "summary": "Localize bundled sources and native dialogs",
+          "detail": {
+            "en": "Align all eight bundled source catalogs, built-in module warnings, and supported desktop recovery dialogs across the four languages.",
+            "zh-TW": "八個內建音源模組、桌面模組權限警告及支援的復原視窗均已對齊四語；權限警告完整保留，仍預設取消。",
+            "ja": "組み込み音源8つの文言、デスクトップのモジュール権限警告、対応する復旧ダイアログを4言語で揃えました。警告内容とキャンセルの既定動作はそのままです。",
+            "ko": "내장 음악 서비스 모듈 8개의 문구, 데스크톱 모듈 권한 경고 및 지원되는 복구 대화 상자를 네 언어로 맞췄습니다. 경고 내용과 기본 취소 동작은 그대로 유지됩니다."
+          }
+        },
+        {
+          "id": "skip-and-benchmark",
+          "kind": "feat",
+          "scope": "onboarding",
+          "summary": "Offer Skip and the desktop performance test at first launch",
+          "detail": {
+            "en": "Skip the introductory walkthrough or run the same desktop performance test available in Settings. The test does not silently change visual quality.",
+            "zh-TW": "首次啟動時，您可以跳過操作引導，或直接執行與設定頁相同的桌面效能測試。測試不會擅自變更畫質。",
+            "ja": "初回起動時に操作ガイドをスキップするか、設定と同じデスクトップ向け性能テストを実行できます。テストが画質を自動で変えることはありません。",
+            "ko": "처음 시작할 때 안내를 건너뛰거나 설정과 동일한 데스크톱 성능 테스트를 실행하실 수 있습니다. 테스트가 화질을 자동으로 변경하지는 않습니다."
+          }
+        },
+        {
+          "id": "release-channel",
+          "kind": "feat",
+          "scope": "updates",
+          "summary": "Add independent Release and Dev discovery",
+          "detail": {
+            "en": "Folia checks its own GitHub releases and defaults to Release. Dev builds are opt-in. This does not enable unattended installation.",
+            "zh-TW": "Folia 只查詢本專案的 GitHub 版本，預設追蹤正式版；您可選擇納入 Dev 測試版。不會因此在背景自動安裝。",
+            "ja": "Folia自身のGitHubリリースを確認します。既定は正式版で、Dev版は選択した場合のみ対象になります。無人でのインストールは有効になりません。",
+            "ko": "Folia 자체 GitHub 릴리스를 확인합니다. 기본값은 정식 버전이며, 원하시는 경우에만 Dev 빌드를 포함하실 수 있습니다. 자동으로 설치되지는 않습니다."
+          }
+        },
+        {
+          "id": "verified-windows-staging",
+          "kind": "feat",
+          "scope": "updates",
+          "summary": "Prepare verified Windows update downloads",
+          "detail": {
+            "en": "Windows update staging checks signed metadata, the version, file size and SHA-256 before offering installation. Automatic installation remains disabled.",
+            "zh-TW": "Windows 已加入更新檔暫存與驗證：先檢查簽署的中繼資料、版號、檔案大小與 SHA-256，再提供安裝。自動安裝仍停用。",
+            "ja": "Windowsの更新ファイルの準備時に、署名付きメタデータ、バージョン、ファイルサイズ、SHA-256を検証します。自動インストールは引き続き無効です。",
+            "ko": "Windows 업데이트 파일을 준비할 때 서명된 메타데이터, 버전, 파일 크기 및 SHA-256을 확인합니다. 자동 설치는 계속 비활성화됩니다."
+          }
+        },
+        {
+          "id": "soundcloud-public-links",
+          "kind": "feat",
+          "scope": "web",
+          "summary": "Play eligible public SoundCloud links",
+          "detail": {
+            "en": "Paste an eligible public track link to open the official player inside the Web interface. This mode does not offer catalog search, a Folia queue, or synchronized lyrics.",
+            "zh-TW": "您可貼上符合條件的 SoundCloud 公開曲目連結，在網站內開啟官方播放器。此模式不提供曲庫搜尋、Folia 佇列或同步歌詞。",
+            "ja": "対象のSoundCloud公開曲のリンクを貼り付けると、ウェブ版内で公式プレーヤーを開けます。このモードはカタログ検索、Foliaの再生キュー、同期歌詞には対応しません。",
+            "ko": "재생 가능한 SoundCloud 공개 곡 링크를 붙여 넣어 웹 화면에서 공식 플레이어를 열 수 있습니다. 이 모드에서는 카탈로그 검색, Folia 재생 대기열 및 동기화 가사를 제공하지 않습니다."
+          }
+        },
+        {
+          "id": "profile-path",
+          "kind": "fix",
+          "scope": "desktop",
+          "summary": "Use Folia for desktop user data",
+          "detail": {
+            "en": "Windows, macOS, and Linux now use a single Folia data directory. If it does not already exist, the known dev.1 profile is moved together with its settings, cache and Chromium session. Existing directories are not merged. Back up the complete dev.1 profile before upgrading if you may reinstall dev.1.",
+            "zh-TW": "Windows、macOS 與 Linux 的資料目錄統一使用 Folia。如果該目錄尚未存在，dev.1 的設定、快取及 Chromium 工作階段會一併移轉；兩個目錄都存在時不會合併或覆寫。 如果您可能降回 dev.1，請在升級前先備份完整的 dev.1 資料目錄。",
+            "ja": "Windows、macOS、Linuxのデータフォルダー名をFoliaに統一しました。まだ存在しない場合は、dev.1の設定、キャッシュ、Chromiumのセッションをまとめて移動します。既存フォルダー同士は統合しません。 dev.1に戻す予定がある場合は、アップグレードの前にdev.1のデータフォルダー全体をバックアップしてください。",
+            "ko": "Windows, macOS, Linux의 데이터 폴더 이름을 Folia로 통일했습니다. 폴더가 아직 없으면 dev.1의 설정, 캐시 및 Chromium 세션을 함께 이동합니다. 기존 폴더끼리는 병합하거나 덮어쓰지 않습니다. dev.1으로 돌아갈 수 있도록 업그레이드 전에 dev.1 데이터 폴더 전체를 백업해 주세요."
+          }
+        },
+        {
+          "id": "settings-and-rendering",
+          "kind": "fix",
+          "scope": "web",
+          "summary": "Stabilize Web settings and graphics fallback",
+          "detail": {
+            "en": "Keep Web settings visible during opening and navigation. Use a compatible backdrop when WebGL is unavailable.",
+            "zh-TW": "網站設定頁在開啟及切換時維持可見；WebGL 不可用時會改用相容的背景。",
+            "ja": "ウェブ版の設定を開くときや切り替えるときの表示を安定させました。WebGLを利用できない場合は互換性のある背景を表示します。",
+            "ko": "웹 설정을 열거나 이동하는 동안 화면을 안정적으로 표시합니다. WebGL을 사용할 수 없으면 호환되는 배경을 표시합니다."
+          }
+        },
+        {
+          "id": "qq-default-and-errors",
+          "kind": "fix",
+          "scope": "search",
+          "summary": "Keep the user's source choice and clarify sign-in",
+          "detail": {
+            "en": "QQ Music is first and is used by default for fresh settings, without overwriting a saved choice. QQ, QQ Music and WeChat QR options are distinguished. Web errors distinguish catalog access from playback or sign-in availability.",
+            "zh-TW": "新設定將 QQ 音樂排在第一位並預設選用，不覆寫您已儲存的選擇。QQ、QQ 音樂與微信掃碼入口分開標示；網站也會分別提示目錄、播放與登入的可用狀態。",
+            "ja": "新規設定ではQQミュージックが先頭かつ既定です。保存済みの選択は変更しません。QQ、QQミュージック、WeChatのQR操作を区別し、ウェブ版ではカタログ・再生・ログインの状態を個別に表示します。",
+            "ko": "새 설정에서는 QQ 뮤직을 첫 번째 및 기본 서비스로 표시하되 기존 선택을 덮어쓰지 않습니다. QQ, QQ 뮤직, WeChat의 QR 로그인 옵션을 구분하고 웹에서는 카탈로그, 재생 및 로그인 가능 여부를 따로 안내합니다."
+          }
+        },
+        {
+          "id": "ytm-library-permission",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Restore the YouTube Music catalog preference grant",
+          "detail": {
+            "en": "The built-in desktop module can access its catalog-language preference when loading signed-in discovery and library content.",
+            "zh-TW": "桌面內建的 YouTube Music 模組可讀取自己的目錄語言偏好，修正部分已登入帳號載入探索與曲庫資料失敗的原因。",
+            "ja": "デスクトップの組み込みYouTube Musicモジュールがカタログ言語の設定を読み取れるようになり、ログイン時の探索とライブラリの読み込み失敗の一因を解消しました。",
+            "ko": "데스크톱 내장 YouTube Music 모듈에서 카탈로그 언어 설정을 읽을 수 있게 하여 로그인 후 탐색 및 라이브러리 로딩이 실패하는 원인 하나를 해결했습니다."
+          }
+        },
+        {
+          "id": "lyrics-and-matching",
+          "kind": "fix",
+          "scope": "lyrics",
+          "summary": "Separate lyric notices from synchronized lyrics",
+          "detail": {
+            "en": "Treat QQ Music instrumental notices as notices, not timed lyrics. Preserve the distinction between an interrupted metadata request and a genuine no-match result.",
+            "zh-TW": "QQ 音樂的純音樂提示不再被誤當成同步歌詞。歌曲資訊查詢若暫時中斷，也不會誤標為沒有符合結果。",
+            "ja": "QQミュージックのインストゥルメンタルの案内を同期歌詞と区別します。楽曲情報の検索が中断された場合も、該当なしとは扱いません。",
+            "ko": "QQ 뮤직의 연주곡 안내를 동기화 가사와 구분합니다. 곡 정보 조회가 중단된 경우에도 일치 결과 없음으로 처리하지 않습니다."
+          }
+        },
+        {
+          "id": "metadata-locale-and-writeback",
+          "kind": "fix",
+          "scope": "metadata",
+          "summary": "Clarify music metadata editing and MP3 writeback",
+          "detail": {
+            "en": "Metadata match and edit dialogs are localized. Desktop MP3 tag changes retain a preview and confirmation; Web does not claim it can write to the original file.",
+            "zh-TW": "歌曲資訊比對與編輯視窗已在地化。桌面版仍須預覽並確認後才寫入 MP3 標籤；網站不會把編輯資料庫資訊說成已寫回原檔。",
+            "ja": "楽曲情報の照合と編集ダイアログを翻訳しました。デスクトップのMP3タグ書き込みにはプレビューと確認が必要です。ウェブ版は元ファイルに書き戻せるとは表示しません。",
+            "ko": "곡 정보 검색 및 편집 대화 상자를 번역했습니다. 데스크톱에서 MP3 태그를 쓰려면 미리 보기와 확인이 필요하며, 웹에서는 원본 파일에 쓰는 기능으로 표시하지 않습니다."
+          }
+        },
+        {
+          "id": "web-position-reporting",
+          "kind": "fix",
+          "scope": "playback",
+          "summary": "Synchronize Web media controls with playback",
+          "detail": {
+            "en": "Web media-session controls use the actual playback position and account for playback-rate changes.",
+            "zh-TW": "網站會以實際播放位置更新系統媒體控制，播放速率變更時也會同步。",
+            "ja": "ウェブ版では実際の再生位置をシステムのメディア操作に反映し、再生速度の変化にも対応します。",
+            "ko": "웹에서는 실제 재생 위치를 시스템 미디어 컨트롤에 반영하며 재생 속도 변경도 함께 적용합니다."
+          }
+        },
+        {
+          "id": "deployment-receipt",
+          "kind": "fix",
+          "scope": "web",
+          "summary": "Identify the exact Cloudflare Web build",
+          "detail": {
+            "en": "The Web build publishes its immutable source revision. Folia's retired Vercel deployment configuration was removed.",
+            "zh-TW": "網站提供對應程式碼的完整提交 SHA，可用來核對上線的是哪一版。已停用的 Folia Vercel 部署設定已移除。",
+            "ja": "ウェブ版に変更不可能なソースコミットSHAを表示し、配信中のビルドを確認できるようにしました。廃止したFoliaのVercel設定は削除しました。",
+            "ko": "웹 빌드는 배포된 버전을 확인할 수 있도록 변경 불가능한 소스 커밋 SHA를 제공합니다. 폐기된 Folia Vercel 배포 설정은 제거했습니다."
+          }
+        },
+        {
+          "id": "installer-language-resources",
+          "kind": "fix",
+          "scope": "installer",
+          "summary": "Ship four Windows installer language resources",
+          "detail": {
+            "en": "The Windows installer provides Traditional Chinese, English, Japanese, and Korean resources, including the warning shown when the installer is launched from its destination folder.",
+            "zh-TW": "Windows 安裝程式提供繁體中文、英文、日文與韓文資源；如果從安裝目的地內執行，警告訊息也使用對應語言。",
+            "ja": "Windowsインストーラーに繁体字中国語、英語、日本語、韓国語のリソースを追加しました。インストール先から起動した場合の警告も、対応する言語で表示します。",
+            "ko": "Windows 설치 프로그램에 번체 중국어, 영어, 일본어 및 한국어 리소스를 제공합니다. 설치 대상 폴더에서 실행할 때 표시되는 경고도 해당 언어로 제공됩니다."
+          }
+        },
+        {
+          "id": "disabled-options-keyboard",
+          "kind": "fix",
+          "scope": "settings",
+          "summary": "Prevent keyboard activation of unavailable options",
+          "detail": {
+            "en": "Keyboard confirmation no longer chooses a disabled entry in the affected custom selectors.",
+            "zh-TW": "受影響的自訂選單不再允許以鍵盤確認停用中的選項。",
+            "ja": "対象のカスタム選択メニューでは、無効な項目をキーボードで確定できなくなりました。",
+            "ko": "해당 사용자 지정 선택 메뉴에서 비활성화된 항목을 키보드로 확정할 수 없도록 수정했습니다."
+          }
+        },
+        {
+          "id": "home-search-source",
+          "kind": "fix",
+          "scope": "search",
+          "summary": "Keep the active source from the library home",
+          "detail": {
+            "en": "Grid and Bravais carry the current online provider into search. A fresh Web session may fall back to a configured guest-search provider if the preferred provider is unavailable; explicit choices stay unchanged.",
+            "zh-TW": "從網格或 Bravais 首頁開啟搜尋時，會沿用當前線上音源。網站初次使用時，若預設音源未配置，可改用已配置的訪客搜尋來源，不覆寫您明確選擇的音源。",
+            "ja": "グリッドとBravaisのホームから検索すると、現在のオンライン音源を引き継ぎます。ウェブ版の初回利用時に既定の音源が未設定なら、設定済みのゲスト検索音源を使う場合があります。明示的に選んだ音源は変更しません。",
+            "ko": "그리드와 Bravais 홈에서 검색하면 현재 온라인 음악 서비스가 유지됩니다. 웹에서 처음 사용할 때 기본 서비스가 설정되지 않았다면 설정된 비로그인 검색 서비스를 쓸 수 있습니다. 직접 선택한 서비스는 변경하지 않습니다."
+          }
+        },
+        {
+          "id": "qq-alias-before-fallback",
+          "kind": "fix",
+          "scope": "lyrics",
+          "summary": "Check a QQ title alias before falling back",
+          "detail": {
+            "en": "When QQ First is selected, a known alternate title can still find QQ lyrics before a usable fallback becomes final. Smart mode and explicit source selection are unchanged.",
+            "zh-TW": "設定為「QQ 優先」時，會先用已知的歌曲別名查一次 QQ 歌詞，再決定是否採用已找到的備用結果；智慧模式與手動指定來源不受影響。",
+            "ja": "「QQを優先」の場合、すでに見つかった代替候補を確定する前に、既知の別名でQQの歌詞を探します。スマートモードと音源の明示指定は変わりません。",
+            "ko": "‘QQ 우선’을 선택한 경우 기존 대체 결과를 확정하기 전에 알려진 다른 제목으로 QQ 가사를 확인합니다. 스마트 모드와 직접 선택한 출처의 동작은 그대로 유지됩니다."
+          }
+        },
+        {
+          "id": "editable-metadata-query",
+          "kind": "fix",
+          "scope": "metadata",
+          "summary": "Allow manual metadata searches to be refined",
+          "detail": {
+            "en": "Edit the query in the match dialog. When automatic wording finds no candidates, the manual lookup can retry without an album name.",
+            "zh-TW": "您可在歌曲資訊比對視窗修改查詢。自動組出的查詢若找不到候選，手動比對可以拿掉專輯名稱再查一次。",
+            "ja": "楽曲情報の照合画面で検索語を編集できます。自動で組み立てた条件で候補が見つからない場合、手動検索ではアルバム名を外して再検索できます。",
+            "ko": "곡 정보 매칭 창에서 검색어를 수정하실 수 있습니다. 자동으로 만든 검색어로 후보를 찾지 못하면 수동 검색에서 앨범 이름을 빼고 다시 시도할 수 있습니다."
+          }
+        },
+        {
+          "id": "next-playable-fallback",
+          "kind": "fix",
+          "scope": "queue",
+          "summary": "Skip unplayable tracks when advancing the queue",
+          "detail": {
+            "en": "The fallback when advancing through the queue honors the current loop setting and skips entries that cannot play.",
+            "zh-TW": "佇列往下一首的備援機制會遵循目前的循環設定，並略過無法播放的項目。",
+            "ja": "キューを進めるときの代替処理が現在のリピート設定に従い、再生できない項目を飛ばします。",
+            "ko": "재생 대기열을 넘길 때 사용하는 대체 처리에서도 현재 반복 설정을 따르고 재생할 수 없는 항목을 건너뜁니다."
+          }
+        },
+        {
+          "id": "personal-server-existing-tracks",
+          "kind": "fix",
+          "scope": "library",
+          "summary": "Keep private server playback limited to library files",
+          "detail": {
+            "en": "Private Navidrome/OpenSubsonic connections remain available and reject synthetic on-demand entries that would fetch content instead of playing an existing library file.",
+            "zh-TW": "保留私人 Navidrome／OpenSubsonic 連線，並排除會觸發伺服器額外抓取、並非曲庫現有檔案的項目。",
+            "ja": "プライベートのNavidrome／OpenSubsonic接続を維持し、ライブラリの既存ファイルではなくサーバーに取得を要求する項目は再生対象から外します。",
+            "ko": "개인 Navidrome/OpenSubsonic 연결은 유지하며, 라이브러리의 기존 파일을 재생하는 대신 서버에 새 파일을 요청하는 항목은 제외합니다."
+          }
+        },
+        {
+          "id": "desktop-and-provider-labels",
+          "kind": "fix",
+          "scope": "branding",
+          "summary": "Align desktop names and source presentation",
+          "detail": {
+            "en": "Align the Windows and macOS executable names with Folia, and use localized source labels and a Traditional Chinese mark for FN Music.",
+            "zh-TW": "Windows 與 macOS 執行檔名稱統一為 Folia；音源顯示採用在地化名稱，飛牛音樂標誌也改用繁體字。",
+            "ja": "WindowsとmacOSの実行ファイル名をFoliaに統一しました。音源名を各言語に合わせ、FN Musicのマークには繁体字を使用します。",
+            "ko": "Windows와 macOS 실행 파일 이름을 Folia로 통일했습니다. 음악 서비스에는 현지화된 이름을 사용하며, FN Music 표기에는 번체자를 사용합니다."
+          }
+        },
+        {
+          "id": "retired-update-history",
+          "kind": "fix",
+          "scope": "changelog",
+          "summary": "Separate Folia release history from upstream notes",
+          "detail": {
+            "en": "The version panel shows Folia's own releases and no longer lists the inherited upstream 0.8.4 notes. Attribution remains intact.",
+            "zh-TW": "版本更新視窗只列 Folia 本身的版本，不再顯示上游 0.8.4 的舊說明；原作者署名保留。",
+            "ja": "バージョン更新画面にはFolia独自のリリースを表示し、継承した上流版0.8.4の変更点は表示しません。クレジットは保持します。",
+            "ko": "버전 업데이트 화면에는 Folia 자체 릴리스만 표시하며 기존 업스트림 0.8.4 업데이트 내역은 표시하지 않습니다. 원 제작자 표기는 유지합니다."
+          }
+        },
+        {
+          "id": "traditional-visualizer-examples",
+          "kind": "fix",
+          "scope": "i18n",
+          "summary": "Use Traditional Chinese in visualizer samples and source labels",
+          "detail": {
+            "en": "Convert the built-in preview lyrics, translations, backing subtitles and Simplified Chinese source labels to Traditional Chinese. Timing and non-Chinese source lines are unchanged.",
+            "zh-TW": "將歌詞動畫預覽的內建示範歌詞、翻譯、和聲字幕及模組商店的簡體分類改為繁體中文，保留原有時間碼及非中文原文。",
+            "ja": "歌詞アニメーションの組み込みサンプル、翻訳、コーラス字幕、モジュールストアの簡体字ラベルを繁体字に揃えました。タイミングと中国語以外の原文は変わりません。",
+            "ko": "가사 애니메이션 예시 가사, 번역, 코러스 자막 및 모듈 마켓의 간체 분류를 번체로 바꿨습니다. 시간 정보와 중국어 이외의 원문은 유지됩니다."
+          }
+        },
+        {
+          "id": "web-source-limits",
+          "kind": "scope",
+          "scope": "web",
+          "summary": "Keep Web playback limits explicit",
+          "detail": {
+            "en": "SoundCloud plays eligible user-pasted public tracks through its official player, not a Folia catalog. Web guest full playback for QQ Music and KuGou is not guaranteed. Unusable or paid experimental Web integrations are not included as working sources.",
+            "zh-TW": "SoundCloud 只透過官方播放器播放您貼上的合格公開曲目，不是 Folia 曲庫搜尋。QQ 音樂與酷狗的網站訪客全曲播放未獲保證。無法使用或需額外付費的網站實驗功能不列為可用音源。",
+            "ja": "SoundCloudは貼り付けた対象の公開曲を公式プレーヤーで再生する方式で、Foliaのカタログ検索ではありません。QQミュージックとKuGouのウェブ版ゲストによる全曲再生は保証されません。利用不可または有料の実験機能は対応音源として含めません。",
+            "ko": "SoundCloud는 붙여 넣으신 재생 가능한 공개 곡을 공식 플레이어로 재생하며 Folia 카탈로그 검색은 제공하지 않습니다. 웹에서 QQ 뮤직과 쿠거우의 비로그인 전체 재생은 보장되지 않습니다. 사용 불가 또는 추가 결제가 필요한 실험 기능을 사용 가능한 서비스로 표시하지 않습니다."
+          }
+        },
+        {
+          "id": "bundled-source-inventory",
+          "kind": "scope",
+          "scope": "desktop",
+          "summary": "Verify the desktop module inventory",
+          "detail": {
+            "en": "The three desktop installation checks expect six bundled modules: QQ Music, KuGou, YouTube Music, Bodian, FN Music, and LX Music. Packaging inventory is not proof that every service login or track works.",
+            "zh-TW": "三個桌面平台的安裝驗證會核對六個內建模組：QQ 音樂、酷狗、YouTube Music、波點音樂、飛牛音樂與 LX 音樂。套件內有模組不代表每個服務都已驗證登入或播放。",
+            "ja": "3つのデスクトップ環境のインストール確認では、QQミュージック、KuGou、YouTube Music、Bodian、FN Music、LX Musicの6モジュールを確認します。同梱の確認は、個別のログインや再生の保証ではありません。",
+            "ko": "세 데스크톱 플랫폼 설치 검사에서 QQ 뮤직, 쿠거우, YouTube Music, Bodian, FN Music 및 LX Music의 여섯 모듈을 확인합니다. 포함 여부는 각 서비스의 로그인이나 재생이 검증되었다는 뜻이 아닙니다."
           }
         }
       ]
@@ -708,7 +941,6 @@
   "unavailable": {
     "en": "Release notes for this exact build are not available.",
     "zh-TW": "目前沒有這個版本的發布說明。",
-    "zh-CN": "目前没有此版本的发布说明。",
     "ja": "このバージョンのリリースノートはありません。",
     "ko": "이 버전의 릴리스 노트가 없습니다."
   },
@@ -716,21 +948,18 @@
     "feat": {
       "en": "Features",
       "zh-TW": "新增功能",
-      "zh-CN": "新增功能",
       "ja": "新機能",
       "ko": "새로운 기능"
     },
     "fix": {
       "en": "Fixes",
       "zh-TW": "問題修正",
-      "zh-CN": "问题修复",
       "ja": "修正",
       "ko": "문제 수정"
     },
     "scope": {
       "en": "Package scope",
       "zh-TW": "發行範圍",
-      "zh-CN": "发行范围",
       "ja": "配布範囲",
       "ko": "배포 범위"
     }

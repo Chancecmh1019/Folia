@@ -11,7 +11,7 @@ import type { Theme, VisualizerBackgroundMode } from '@/types';
 import type { FoliumBackgroundContext, FoliumBackgroundDef, FoliumSetting, FoliumSettingAccess, FoliumSettingValues } from '../contract';
 import { toFoliumTheme } from '../dto';
 import { createFoliumAudio } from '../audio';
-import { sanitizeFoliumParams } from '../../params/params';
+import { resolveFoliumLabel, sanitizeFoliumParams } from '../../params/params';
 import { createFoliumParamAccess } from '../../params/paramStore';
 import { createFoliumRegistry } from '../../runtime/registry';
 import { FoliumMountHost } from '../../runtime/FoliumMountHost';
@@ -40,7 +40,7 @@ const BACKGROUND = foliumMountName('backgrounds', 'background');
 const BACKGROUND_SETTINGS = foliumMountName('backgrounds', 'settings');
 
 const resolveLabelFallback = (label: Record<string, string | undefined>, id: string): string =>
-    label['zh-CN'] ?? label.en ?? id;
+    resolveFoliumLabel(label, typeof document === 'undefined' ? 'zh-TW' : document.documentElement.lang || 'zh-TW', id);
 
 /*
  * Background context: fixed per mount on staticMode only; theme, cover, pause

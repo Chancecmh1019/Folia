@@ -4,13 +4,15 @@
   "upstreamCommit": "72aba91dc2cb727eead2769a7adc7b8bb4021517",
   "upstreamTag": "v0.8.4",
   "destinationRepository": "Chancecmh1019/Folia",
-  "snapshotDate": "2026-12-17",
+  "snapshotDate": "2026-12-18",
   "validation": {
     "distributionChecks": "11 dependency-free desktop and distribution checks and 48 Electron/identity/build privacy unit tests passed locally; typecheck passed",
     "applicationBuild": "Web build and four loopback Chromium viewport checks passed locally; native packaging remains blocked pending coexistence and uninstall validation",
     "githubActions": "KuGou recovery main 62ce800 passed run 49280030112; inspect the current head push workflow",
     "relatedUpstreamTests": "418 mocked KuGou/QQ and playback tests for the preceding change; 190 mocked queue, recovery, lyrics and restore tests plus typecheck for stale lyric request handling",
     "fullSuite": "previous baseline: 18430 passed, 13 failed, 8 skipped, 5 errors; seven failures also reproduced on untouched upstream",
+    "latestProviderRegression": "142 local provider/source suites: 2309 passed, 2 skipped, 2 failures traced to an outdated QQ-default assertion and an empty, untracked Audius directory. After correcting the assertion and removing the empty directory, both affected suites passed independently (71 and 9 tests). A separate Electron cache warning does not establish packaged desktop readiness. Live search and direct permitted playback require separate acceptance.",
+    "latestLocaleCoverage": "Renderer catalog keys match: 7,113/7,113 in zh-TW, ja and ko against en; no blank or interpolation mismatches. Separate runtime checks cover demo subtitles, timed lyrics, market fallback and generated themes. Key parity alone does not verify every reachable string.",
     "requirementsRegister": "project/REQUIREMENTS.md",
     "ytmSession": "157 mocked tests passed, plus typecheck; live macOS and actual service session lifetime unverified",
     "ytmMetadata": "412 YTM tests across 20 files passed locally using synthetic service responses. The bridge suite uses the real Folium host store and built-in grants. Removing the single metadata grant reproduced the preference and signed-in Explore failures. Live accounts and published installers remain unverified.",
@@ -22,7 +24,10 @@
     "ytmAccountMix": "Reproduced a guest queue replacing an account feed Mix; 395 mocked YouTube Music tests and typecheck passed for the account-only route and session-scoped cache. Live cross-account queue comparisons are pending. Distribution and Web CI 49319732180 passed on d88635e8e.",
     "windowsScopedQualification": "Actual installed Windows x64 local-only player, generated WAV/LRC import, playback/seek/lyric/pause and uninstall with synthetic upstream profile preservation passed CI 49304328567 on eb0afd57d; integrated revision pending. Integrated de079a53 passed scoped Windows CI 49322525727 and Distribution/Web CI 49322554854.",
     "fmAcceptedScene": "Two deterministic failures before the change. All 190 local queue, restore and FM tests passed afterward, plus type checking. Hosted CI and live mode-capable providers are unverified. Distribution/Web CI 49338913152 passed on 68330354b.",
-    "desktopFmHandoff": "Three deterministic failures reproduced: lost station scene and two late Stage overrides. 213 local playback and Electron handoff tests passed, with a simulated resumed station, queue, paused state and position at 37.25 seconds. Type checking passed. Native Electron and live provider operation are not included."
+    "desktopFmHandoff": "Three deterministic failures reproduced: lost station scene and two late Stage overrides. 213 local playback and Electron handoff tests passed, with a simulated resumed station, queue, paused state and position at 37.25 seconds. Type checking passed. Native Electron and live provider operation are not included.",
+    "bundledProviderLocaleParity": "All eight built-in provider catalogs have matching keys, nonempty values and matching interpolation placeholders in en, zh-TW, ja and ko. QQ and Spotify compiled successfully; their four new locale files match the built artifacts byte for byte. The targeted locale, QQ and Spotify suites passed 214 tests. This does not qualify native dialogs, app-wide localization or desktop playback.",
+    "nativeModuleDialogLocaleParity": "The desktop module trust dialogs now ship en, zh-TW, ja and ko. Focused localization and module trust suites passed 603 tests. All four languages show explicit permission warnings and default to cancellation; actual native window layouts and installer language are pending.",
+    "dev2ProfileAndReleaseNotes": "Desktop apps now use Folia and migrate an absent destination from the known dev.1 folia-player directory without merging existing directories. Web and desktop share the localized 13-item dev.2 changelog compared with dev.1 fdb624d. Renderer catalogs match all 7,113 leaves in all four languages. NSIS four-language resources and migration are covered locally; run same-revision Windows x64, macOS arm64, Linux x64 and Web qualification before integration. Real source sessions, normal macOS notarized first launch and signed updater installation are not complete."
   },
   "release": {
     "tag": "v0.0.1-dev.1",
@@ -31,7 +36,25 @@
     "kind": "prerelease",
     "publishedAt": "2026-12-17T05:23:47Z"
   },
-  "next": "FOL-07: when PR #114 required checks pass, integrate through main, include its verified scope in dev.2 notes and rebuild the exact combined candidate. While it waits, use the queue and keep the current release gated.",
+  "scopeDecision": {
+    "asOf": "2026-12-18T10:12:00+08:00",
+    "rule": "Keep working sources and verify search and real permitted playback separately across the approved platforms. Only ship sources authorized for direct Folia playback; discard blocked new integrations and do not substitute previews or embeds. Preserve independent web hosting cleanup and continue Japanese/Korean translations without enabling unfinished locales.",
+    "prototypesExcludedFromActiveCandidate": "Unpublished Apple guest search and SoundCloud catalog/widget/custom HLS prototypes, including 9917f5976 quota fixtures; no active deployment or pull request contains these local experiments."
+  },
+  "extensionParityQueue": {
+    "asOf": "2026-12-18T10:20:00+08:00",
+    "doneLocal": "Removed the unqualified public Mornye source, Cloudflare handler and config, and experimental Python origin. Preserve private OpenSubsonic connections and suppression of synthetic on-demand song IDs. Retired Web search and audio URLs return JSON 404.",
+    "extensionEvidence": "98 local package/loader/adapter/Worker checks passed. Latest batch exercised visualizer beat events, playback progress click handling, layout installation, remote actions, and export wait behavior with fixtures. This is not native installed-app acceptance; next run equivalent user flows in the built apps.",
+    "next": [
+      "Inventory the exact built-in and bundled desktop mods in Windows, macOS and Linux outputs, and the exposed Web sources. For each, record discovery, startup, the intended action, verified playback or other effect, explicit capability limits, and evidence.",
+      "Use the QQ and KuGou shared cores as the Web transport reference. Test signed-in and guest modes separately; a supported sign-in is acceptable. Reuse existing shared player and catalog logic; do not ship unverified provider access.",
+      "Classify desktop-only modules by native host dependency. Reuse portable rendering or logic via a small audited browser adapter; preserve native-only functionality on desktop, with no claim of parity where absent.",
+      "Finish relevant reader/player parity: queue and lyrics, search/ID3 editor and local library, responsive usability and startup flicker. Keep UI and functionality shared.",
+      "Continue full JA and KO translation with coverage and native-language review, keep unfinished locales disabled; keep English and Traditional Chinese (Taiwan); finish desktop Release/Pre-release update paths with Release default.",
+      "Verify Windows, macOS, Linux, and Web from exact matching release evidence; merge via PR only after gates. Then verify the actual Cloudflare Pages and Worker revisions independently before claiming publication."
+    ]
+  },
+  "next": "On draft #117 verify the remaining-Simplified-Chinese correction with the mobile Settings visualizer and exact-commit Windows, macOS, Linux and Web checks. Do not merge or deploy until qualification. Preserve externally blocked authorized provider verification separately.",
   "lastVerifiedCodeCommit": "68330354b7183fa082f4098a04c8cfbcc8e55a5c",
   "priorRecordedRelease": {
     "tag": "v0.0.1-web.preview.4",
@@ -44,16 +67,16 @@
   "activeWork": {
     "checklistScope": "FOL-01–FOL-22 cross-referenced against REQUIREMENTS.md; maintain this queue rather than mirroring the donor issue index. Later scope decisions take precedence.",
     "objective": {
-      "id": "FOL-07",
+      "id": "FOL-12",
       "requirements": [
-        "D01–D06"
+        "G01"
       ],
-      "outcome": "QQ instrumental notices are not shown or stored as synchronized lyrics.",
-      "branch": "fix/qq-instrumental-notice",
-      "pullRequest": 114,
+      "outcome": "Users can choose a genuinely complete, consistently worded interface in Traditional Chinese, English, Japanese or Korean.",
+      "branch": "engineering/dev2-parity-validation",
+      "pullRequest": 117,
       "acceptance": [
-        "Translate an exact full notice into an instrumental flag without creating a lyric track.",
-        "Do not discard real lyrics, change timings, or conflate empty results with failure."
+        "Locale menu uses fixed autonyms.",
+        "Japanese and Korean stay visible but disabled until strict coverage, placeholder, packaged locale and representative screen checks pass."
       ]
     },
     "verifiedCompleted": [
@@ -66,14 +89,19 @@
     ],
     "integration": [
       {
+        "pr": 117,
+        "state": "Open draft; Web/Distribution CI 50199316543 passed for the remote QQ-first/Audius-removal batch. New translations, retired public Mornye route, and retired Vercel code are local only.",
+        "sha": "784debaf69de416d7d347fde204721e7e8bfa07b"
+      },
+      {
         "pr": 114,
-        "state": "175 focused local tests passed; hosted integration pending",
-        "sha": "6b8e6ecf665c740f4caca98f43363db065cd9248"
+        "state": "Merged instrumental-lyric notice fix. Does not resolve every lyric fallback.",
+        "sha": "d4ec7941700c54e7cd1b3f3815b7e7e3955c2c26"
       },
       {
         "pr": 112,
-        "state": "draft qualification",
-        "sha": "7c8daf91429cfd4cc4c34b235f139769c87f9c4f"
+        "state": "Open earlier draft, not a published release.",
+        "sha": "2ac7ec3e2e277566a5d088c63a4bf1429a27fb13"
       },
       {
         "pr": 67,
@@ -116,8 +144,8 @@
     "releaseChecklist": {
       "FOL-01": "Partial: session retention fixtures; macOS authorized session test pending.",
       "FOL-02": "Partial: desktop source availability and error diagnostics are not completed QR sign-in for each provider.",
-      "FOL-03": "Partial: current public QQ login/channels returns HTTP 200 JSON with configured sealed mode; does not establish dev.2 deployment, authenticated search or playback.",
-      "FOL-04": "Pending: authorized online search and playback and truthful unavailable states across supported sources.",
+      "FOL-03": "Local 28fc112a4 distinguishes a managed QQ guest catalog from playback-login configuration. 620 local tests passed, and signed-out Chromium with a catalog fixture rendered the search result and the new no-playback notice simultaneously. Attempt to reach the live catalog from the fixture relay returned 502 at the relay; this does not establish live availability. No deployment or playback was tested by this patch.",
+      "FOL-04": "Partial: optional Apple Music entry appears in Web Search when configured. Touch browser fixtures exercise explicit sign-in, storefront catalog, selected-track playback controls and rejection of delayed previews. No real service credentials, full listening, or production deployment verified.",
       "FOL-05": "Partial: offline transport passes; Spotify queues and system media controls are not verified end-to-end.",
       "FOL-06": "Pending: reproduce manual-versus-batch disparity with a disposable song fixture before changing matching policy.",
       "FOL-07": "Partial: QQ error versus empty already covered; reproduced the exact instrumental notice; #114 fixes that case, not all provider error/fallback issues.",
@@ -125,7 +153,7 @@
       "FOL-09": "Partial: local playback works without sign-in; public catalog/audio rights and guest flows vary by provider; see existing #62.",
       "FOL-10": "Partial: separate YTM private items and account Mix in mocked integration; authorized live test pending.",
       "FOL-11": "Partial: MusicBrainz/artwork and MP3 ID3 flows are present; broader formats and batch/write recovery acceptance are not established.",
-      "FOL-12": "Pending: the main UI locale list still lacks Japanese and Korean; version-note translations do not supply full UI coverage.",
+      "FOL-12": "Partial: four fixed autonyms, Japanese and Korean at 4751/7507 keys each on the local candidate and disabled pending completeness. Added shared readiness copy and song-note management text.",
       "FOL-13": "Partial: updated user entry points; not all documentation is equivalently translated.",
       "FOL-14": "Partial: three-service route responds publicly; exact dev.2 release deployment and authorized functions still pending.",
       "FOL-15": "Partial: 7c8daf9 hosted four-platform bundle succeeded; downloaded macOS first open, production deployment and any new SHA are not qualified.",
@@ -135,7 +163,25 @@
       "FOL-19": "Pending: targeted review of obsolete launch paths and stale docs; do not remove references for attribution.",
       "FOL-20": "Partial: specific layout tests exist; no general performance or device acceptance claim.",
       "FOL-21": "Backlog: implement agreed Folium extensions individually, preserving compatibility.",
-      "FOL-22": "Backlog: source additions depend on authorized access and working playback, not merely presence in upstream issues."
-    }
+      "FOL-22": "Partial: two individually reviewed Commons recordings passed real Folia Web guest playback locally, opt-in and default off. No hosted deployment or broad catalog verification."
+    },
+    "sharedSearchReadiness": "Web and desktop now share source readiness and empty-result rules; the QQ managed guest exception stays Web-only. 640 focused search, source and locale tests passed. Cloud-only Mornye choices recorded without commissioning infrastructure.",
+    "checkpoint": {
+      "issue": "FOL-04 / FOL-12",
+      "asOf": "2026-12-18T08:52:00+08:00",
+      "codeCommit": "a6b6d4ee3f984f5c56f343254a5c9c544a2e3053",
+      "tested": "GitHub Web/Distribution CI 50195020115 passed. Cloudflare assets and Worker built successfully; actual mobile-neutral browser app shell and live HTTPS build receipt/runtime config/404/QQ anonymous results confirmed. Source sign-in, full playback and stable cutover not qualified.",
+      "nextAction": "Qualify authorized existing sources on the Cloudflare test host without granting new secret, quota or migration permissions. Continue independent selected Apple/SoundCloud/localization integration. Leave Vercel untouched.",
+      "pendingPromotion": "Earlier independently authorized hearthis.at deployment 7xdwBanyn8wYrqF63PtrNbwVusHd reached Vercel Ready after identity verification; its public search source and build identity were not confirmed. Do not repeat promotion automatically."
+    },
+    "soundCloudCatalog": "Official Client Credentials token exchange, refresh and strictly playable public catalog filtering implemented in an unrouted opt-in adapter. Three Node contract tests passed. Need protected rate controls, shared credential token reuse, official player and real catalog/audio before enabling.",
+    "webHostingMigration": "Pages https://folia-one.pages.dev/ live on full SHA 4425cc76557432f59d1f7d9d9927bda519f163df; internally bound folia Worker d7d1135, no Vercel forwarding. Exact hosted build receipt, dynamic JS, API JSON 404 and real guest Coward catalog top result verified. Audius actual natural completion at 48.4815s independently on Worker and Pages. QQ login and Coward audio not yet qualified; Vercel unchanged. The next local candidate removes Audius from Web and desktop, defaults to QQ while preserving a saved source choice, and retains historical QA and user data. The live Pages login channel probe confirms configured=false; guest search remains available without a user API."
+  },
+  "releasePreparation": {
+    "objective": "v0.0.1-dev.2 coordinated qualification; correct residual Simplified Chinese first",
+    "pullRequest": 117,
+    "branch": "engineering/dev2-parity-validation",
+    "productionStatus": "Not promoted by this candidate; merging main triggers Cloudflare Pages Production automatically.",
+    "pending": "Exact corrected candidate qualification and public SHA verification; live provider account and playback confirmation are separate."
   }
 }

@@ -1,0 +1,11 @@
+{
+    "name": {
+        "short": "Apple Music"
+    },
+    "login": {
+        "title": "Apple Music에 로그인",
+        "note": "Apple 창에서 로그인해 주세요. 비밀번호는 Apple에만 전달됩니다."
+    },
+    "linuxUnsupported": "현재 Linux에서는 지원되지 않습니다.",
+    "libraryPlaylistName": "모든 곡"
+}

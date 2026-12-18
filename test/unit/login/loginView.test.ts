@@ -9,8 +9,7 @@ import { orderRows, pillNameUnfolds, pillProvider, pillSeenNext, rowStatus, type
 import { resolvePlatformMark } from '@/components/login/resolvePlatformMark';
 import i18n from '@/i18n/config';
 import en from '@/i18n/locales/en';
-import id from '@/i18n/locales/in';
-import zh from '@/i18n/locales/zh-CN';
+import zh from '@/i18n/locales/zh-TW';
 import { retryOpensAt, retryWaitEndsAt, secondsLeft } from '@/library/core/account/accountRules';
 import { omni } from '@/services/onlineMusic/omni';
 import { LOGIN_CASE_IDS, loginCaseOf, loginFailureFacts } from '@/services/onlineMusic/login/loginFailureCase';
@@ -310,9 +309,12 @@ describe('the wait before another try', () => {
 });
 
 describe('a platform the window has never heard of', () => {
-    it('gets a mark from its own short name and a neutral colour; a declared mark is taken as it is', () => {
+    it('gets a mark from its own short name and a neutral colour; preserves Latin marks and uses Traditional Chinese glyphs', () => {
         expect(resolvePlatformMark(null, ' tidal ')).toEqual({ letter: 'T', color: '#5d5d66' });
         expect(resolvePlatformMark(null, '咪咕音乐').letter).toBe('咪');
+        expect(resolvePlatformMark(null, '飞牛音乐').letter).toBe('飛');
+        expect(resolvePlatformMark({ letter: '飞', color: '#0891b2' }, 'fnOS')).toEqual({ letter: '飛', color: '#0891b2' });
+        expect(resolvePlatformMark({ letter: '聴く', color: '#0891b2' }, 'Example').letter).toBe('聴く');
         expect(resolvePlatformMark(null, '').letter).toBe('?');
         expect(resolvePlatformMark({ letter: 'K', color: '#2563eb' }, 'whatever')).toEqual({ letter: 'K', color: '#2563eb' });
     });
@@ -327,7 +329,7 @@ describe('the texts the window can ask for', () => {
         const [namespace, path] = key.split(':');
         return typeof i18n.getResource(language, namespace, path) === 'string';
     };
-    const missing = (keys: string[]) => keys.flatMap(key => [['zh-CN', zh], ['en', en], ['in', id]]
+    const missing = (keys: string[]) => keys.flatMap(key => [['zh-TW', zh], ['en', en]]
         .filter(([name, texts]) => !(key.startsWith('folium-mod/') ? hasModText(name as string, key) : has(texts, key)))
         .map(([name]) => `${key} in ${name}`));
 
@@ -344,7 +346,7 @@ describe('the texts the window can ask for', () => {
         ];
         expect(missing(keys)).toEqual([]);
         // One state, one word: the row's spoken state and the app's message say the same.
-        for (const texts of [zh, en, id]) expect(texts.login.rowRanOut).toBe(texts.login.signInRanOut);
+        for (const texts of [zh, en]) expect(texts.login.rowRanOut).toBe(texts.login.signInRanOut);
     });
 
     it('has every title, note and second line a platform declares, in the three languages', () => {

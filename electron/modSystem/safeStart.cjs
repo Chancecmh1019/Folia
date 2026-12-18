@@ -45,24 +45,14 @@ const PAGE_QUIET_LIMIT_MS = 3000;
 // Native dialog copy. The main process cannot reach the renderer's i18n bundle,
 // so the four shipped locales are mirrored here, as for the trust dialog.
 const SAFE_START_LOCALE = {
-    'zh-CN': {
-        startMessage: 'Folia 上次没有启动完。',
-        startDetail: '可能是某个模组造成的。这次要不要不带模组启动？只管这一次：设置不会变，下次打开 Folia 时模组照常启动。',
-        startWithout: '这次不带模组启动',
-        startAsUsual: '照常启动',
-        stuckMessage: 'Folia 的窗口没有反应了。',
-        stuckDetail: '可能是某个模组卡住了。可以继续等，也可以不带模组重新打开窗口。重新打开只管这一次：设置不会变，下次打开 Folia 时模组照常启动。',
-        stuckWait: '继续等',
-        stuckReopen: '不带模组重新打开',
-    },
     'zh-TW': {
-        startMessage: 'Folia 上次沒有啟動完。',
-        startDetail: '可能是某個模組造成的。這次要不要不帶模組啟動？只管這一次：設定不會變，下次開啟 Folia 時模組照常啟動。',
+        startMessage: 'Folia 上次未能完成啟動。',
+        startDetail: '這可能是模組所造成的。您要在本次不載入模組並啟動 Folia 嗎？此選擇僅適用於本次啟動，不會變更設定。下次開啟 Folia 時，模組會照常載入。',
         startWithout: '這次不帶模組啟動',
         startAsUsual: '照常啟動',
-        stuckMessage: 'Folia 的視窗沒有反應了。',
-        stuckDetail: '可能是某個模組卡住了。可以繼續等，也可以不帶模組重新開啟視窗。重新開啟只管這一次：設定不會變，下次開啟 Folia 時模組照常啟動。',
-        stuckWait: '繼續等',
+        stuckMessage: 'Folia 的視窗沒有回應。',
+        stuckDetail: '可能有模組未回應。您可以繼續等待，或在不載入模組的情況下重新開啟視窗。此選擇僅適用於本次，不會變更設定。下次開啟 Folia 時，模組會照常載入。',
+        stuckWait: '繼續等待',
         stuckReopen: '不帶模組重新開啟',
     },
     en: {
@@ -75,25 +65,25 @@ const SAFE_START_LOCALE = {
         stuckWait: 'Keep waiting',
         stuckReopen: 'Reopen without mods',
     },
-    in: {
-        startMessage: 'Folia tidak selesai dimulai terakhir kali.',
-        startDetail: 'Mungkin penyebabnya sebuah mod. Mulai tanpa mod kali ini? Hanya untuk kali ini: tidak ada pengaturan yang berubah, dan mod berjalan seperti biasa saat Folia dibuka berikutnya.',
-        startWithout: 'Mulai tanpa mod',
-        startAsUsual: 'Mulai seperti biasa',
-        stuckMessage: 'Jendela Folia tidak merespons.',
-        stuckDetail: 'Mungkin ada mod yang macet. Anda bisa terus menunggu, atau membuka ulang jendela tanpa mod. Membuka ulang hanya untuk kali ini: tidak ada pengaturan yang berubah, dan mod berjalan seperti biasa saat Folia dibuka berikutnya.',
-        stuckWait: 'Terus menunggu',
-        stuckReopen: 'Buka ulang tanpa mod',
+    ja: {
+        startMessage: '前回、Folia の起動が完了しませんでした。',
+        startDetail: 'モジュールが原因の可能性があります。今回はモジュールを使用せずに起動しますか？この選択は今回のみ適用されます。設定は変更されず、次回はモジュールが通常どおり起動します。',
+        startWithout: 'モジュールなしで起動',
+        startAsUsual: '通常どおり起動',
+        stuckMessage: 'Folia のウィンドウが応答していません。',
+        stuckDetail: 'モジュールの処理が停止している可能性があります。このままお待ちいただくか、モジュールを使用せずにウィンドウを開き直せます。この選択は今回のみ適用されます。設定は変更されず、次回はモジュールが通常どおり起動します。',
+        stuckWait: '待機を続ける',
+        stuckReopen: 'モジュールなしで開き直す',
     },
-    vi: {
-        startMessage: 'Folia không hoàn tất khởi động ở lần mở trước.',
-        startDetail: 'Sự cố có thể do một mod gây ra. Bạn có muốn khởi động không kèm mod lần này không? Lựa chọn này chỉ áp dụng cho lần này: cài đặt không đổi, và các mod sẽ khởi động bình thường vào lần mở Folia tiếp theo.',
-        startWithout: 'Khởi động không kèm mod',
-        startAsUsual: 'Khởi động như thường lệ',
-        stuckMessage: 'Cửa sổ Folia không phản hồi.',
-        stuckDetail: 'Có thể một mod đang bị treo. Bạn có thể tiếp tục đợi, hoặc mở lại cửa sổ mà không kèm mod. Mở lại chỉ áp dụng cho lần này: cài đặt không đổi, và các mod sẽ khởi động bình thường vào lần mở Folia tiếp theo.',
-        stuckWait: 'Tiếp tục đợi',
-        stuckReopen: 'Mở lại không kèm mod',
+    ko: {
+        startMessage: '지난번에 Folia가 시작을 완료하지 못했습니다.',
+        startDetail: '모듈이 원인일 수 있습니다. 이번에는 모듈 없이 시작하시겠습니까? 이 선택은 이번에만 적용되며 설정은 변경되지 않습니다. 다음에 Folia를 열면 모듈이 평소대로 시작됩니다.',
+        startWithout: '모듈 없이 시작',
+        startAsUsual: '평소대로 시작',
+        stuckMessage: 'Folia 창이 응답하지 않습니다.',
+        stuckDetail: '모듈이 응답하지 않는 것일 수 있습니다. 계속 기다리거나 모듈 없이 창을 다시 여실 수 있습니다. 이 선택은 이번에만 적용되며 설정은 변경되지 않습니다. 다음에 Folia를 열면 모듈이 평소대로 시작됩니다.',
+        stuckWait: '계속 기다리기',
+        stuckReopen: '모듈 없이 다시 열기',
     },
 };
 
@@ -128,7 +118,7 @@ const createSafeStart = ({ directory, dialog, getLocaleKey, getWindow }) => {
     const locale = () => {
         try {
             const key = typeof getLocaleKey === 'function' ? getLocaleKey() : null;
-            return SAFE_START_LOCALE[key] ?? SAFE_START_LOCALE.en;
+            return Object.hasOwn(SAFE_START_LOCALE, key) ? SAFE_START_LOCALE[key] : SAFE_START_LOCALE.en;
         } catch {
             return SAFE_START_LOCALE.en;
         }

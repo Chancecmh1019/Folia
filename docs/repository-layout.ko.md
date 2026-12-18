@@ -8,7 +8,7 @@
 | --- | --- |
 | 공통 UI·재생·가사 | [애플리케이션](../src/), [브라우저 진입점](../index.html) |
 | 공개 웹사이트 안내 및 자료 | [공개 자료](../public/) |
-| 웹 API 및 배포 | [API 핸들러](../api/), [TypeScript API 소스](../api-ts/), [Vercel 서비스](../deploy/vercel/), [자체 호스팅 서비스](../deploy/docker/) |
+| 웹 API 및 배포 | [API 핸들러](../api/), [TypeScript API 소스](../api-ts/), [Cloudflare 서비스](../deploy/web/CLOUDFLARE_MIGRATION.md), [자체 호스팅 서비스](../deploy/docker/) |
 | Windows·macOS·Linux | [Electron 프로세스 및 브리지](../electron/), [플랫폼 패키징](../packaging/), [빌드 도구](../build/) |
 | 음원·플러그인·라이브러리 | [음원](../sources/), [플러그인](../mods/), [라이브러리](../packages/), [공유 코드](../shared/) |
 | 개발 및 릴리스 | [개발 도구](../dev/), [테스트](../test/), [CI](../.github/workflows/), [요구 사항 및 릴리스 검증](../project/), [두 언어로 제공되는 업데이트](../updates/) |

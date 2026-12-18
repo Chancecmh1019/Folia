@@ -75,17 +75,17 @@ export const fnMusicBridgeStatus = async (): Promise<FnMusicBridgeStatus | null>
 };
 
 const bridgeError = (result: FnMusicBridgeResult & { ok: false }, operation: string): FoliumSourceError => {
-    const msg = result.error?.message || `飞牛音乐 ${operation} 失败`;
+    const msg = result.error?.message || `飛牛音樂：${operation} 失敗`;
     const code = text(result.error?.code);
     const status = result.status ?? 0;
     // 鉴权类失败（HTTP 401/403 或业务码 401/403）：token 过期/失效，界面应提示重新登录。
     if (status === 401 || status === 403 || code === '401' || code === '403' || code === 'auth-required') {
-        return fnMusicError('auth-required', `飞牛音乐登录已失效（HTTP ${result.status}），请重新登录`);
+        return fnMusicError('auth-required', `飛牛音樂的登入已失效（HTTP ${result.status}）。請重新登入。`);
     }
     // 飞牛音乐接口业务码：120001 = 账号或密码错误（NAS 账号与音乐独立账号是两套体系，提示用户核对）。
     // 映射为 auth-required：登录表单的 errors 据此显示「账号或密码错误」类提示。
     if (code === '120001') {
-        return fnMusicError('auth-required', `账号或密码错误（HTTP ${result.status}）。飞牛支持 NAS 账号与音乐独立账号两种，确认用对了账号类型`);
+        return fnMusicError('auth-required', `帳號或密碼不正確（HTTP ${result.status}）。飛牛支援 NAS 帳號與獨立音樂帳號，請確認您使用了正確的帳號類型。`);
     }
     if (code === 'network') return fnMusicError('network', msg);
     // 填的服务器地址不成形（主进程规范化之后仍不是 http/https 地址）：登录表单据此提示改地址。
@@ -93,7 +93,7 @@ const bridgeError = (result: FnMusicBridgeResult & { ok: false }, operation: str
     // 主进程没有保存的服务器与 token：没有登录（或系统加密不可用、重启后丢了），要重新登录。
     if (code === 'unconfigured') return fnMusicError('auth-required', msg);
     if (code && !Number.isNaN(Number(code))) {
-        return fnMusicError('invalid-response', `飞牛音乐 ${operation} 业务错误(code=${code}, HTTP ${result.status}): ${msg}`);
+        return fnMusicError('invalid-response', `飛牛音樂的 ${operation} 操作失敗（代碼 ${code}，HTTP ${result.status}）：${msg}`);
     }
     return fnMusicError('invalid-response', msg);
 };
@@ -114,7 +114,7 @@ export async function fnMusicStreamSource(trackId: string): Promise<string> {
     const result = await call('stream', { trackId });
     if (!result.ok) throw bridgeError(result, 'track/stream');
     const url = text((result.data as { url?: unknown } | null)?.url);
-    if (!url) throw fnMusicError('not-playable', '飞牛音乐未返回播放地址');
+    if (!url) throw fnMusicError('not-playable', '飛牛音樂未提供播放網址。');
     return url;
 }
 
@@ -138,7 +138,7 @@ export async function fnMusicLogin(config: { base: string; username: string; pas
     const result = await call('login', config);
     if (!result.ok) throw bridgeError(result, 'user/password-login');
     const data = result.data as { user?: unknown } | null;
-    if (!data?.user) throw fnMusicError('invalid-response', '登录响应缺少用户信息');
+    if (!data?.user) throw fnMusicError('invalid-response', '飛牛音樂的登入回應缺少使用者資訊。');
     return { user: data.user };
 }
 

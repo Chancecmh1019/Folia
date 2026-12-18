@@ -16,6 +16,7 @@ import { canUninstall, primaryActionOf } from './modActions';
 import { modFeedbackOf } from './modFeedback';
 import { ModIcon, Mark } from './ModListEntry';
 import { ReadmeView } from './ReadmeView';
+import { resolveMarketCategoryLabel } from './traditionalMarketText';
 import { ModPermissionsSection, ModRuntimeSection, ModSettingsSection, ModVersionSection } from './ModDetailSections';
 import type { ModOps } from './ModsWorkbench';
 
@@ -151,7 +152,7 @@ export const ModDetailPane: React.FC<ModDetailPaneProps> = ({ item, narrow, cost
     const categoryLabel = (() => {
         const category = categories.find((entry) => entry.id === item.category);
         if (!category) return null;
-        return i18n.language.startsWith('zh') ? category.label['zh-CN'] : category.label.en;
+        return resolveMarketCategoryLabel(category.label, i18n.resolvedLanguage ?? i18n.language);
     })();
 
     return (

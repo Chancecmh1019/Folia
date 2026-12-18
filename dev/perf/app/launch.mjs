@@ -20,7 +20,7 @@ export const APP_DIST = path.join(ROOT, 'dist');
 
 /**
  * Builds the app as `npm run dev:electron:dist` does (ELECTRON=true gives the relative base a
- * file:// page needs), into dist/. VERCEL_GIT_COMMIT_SHA is set to zeros so that vite.config.ts
+ * file:// page needs), into dist/. FOLIA_SOURCE_COMMIT is set to zeros so that vite.config.ts
  * skips its look-up of a commit name on the network; the only trace is the commit label the app
  * shows in its About page.
  */
@@ -30,7 +30,7 @@ export const buildApp = ({ skip = false } = {}) => {
         return { skipped: true, seconds: 0 };
     }
     const startedAt = Date.now();
-    const env = { ...process.env, ELECTRON: 'true', ELECTRON_DEV: 'false', VERCEL_GIT_COMMIT_SHA: '0000000', VERCEL_GIT_COMMIT_REF: 'perf' };
+    const env = { ...process.env, ELECTRON: 'true', ELECTRON_DEV: 'false', FOLIA_SOURCE_COMMIT: '0000000', FOLIA_BUILD_BRANCH: 'perf' };
     delete env.NODE_ENV;
     const result = spawnSync(process.execPath, [VITE, 'build'], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     if (result.status !== 0) {

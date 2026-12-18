@@ -108,7 +108,7 @@ all back; the next run makes the library and the profiles again (the two profile
 with `ELECTRON=true`) into `dist/`, and starts the project's Electron with `entry.cjs`, which sets
 the app's name, version and folder as `electron .` would, puts the guard in place and then
 requires `electron/main.cjs`. Main.cjs loads `dist/index.html` by itself. It is production React,
-minified, as shipped. (During the build `VERCEL_GIT_COMMIT_SHA=0000000` makes `vite.config.ts`
+minified, as shipped. (During the build `FOLIA_SOURCE_COMMIT=0000000` makes `vite.config.ts`
 skip its look-up of a commit name on the network; the only trace is the commit label in the app's
 About page.) The app's own preload script, IPC, tray code, API servers and stores all run.
 

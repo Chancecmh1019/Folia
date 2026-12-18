@@ -243,6 +243,8 @@ export interface KugouTransportEnv {
 export interface KugouWebEnv {
     /** KuGouMusicApi's address (VITE_KUGOU_API_BASE); '' where none is configured. */
     apiBase: string;
+    /** Opt in to the deployment’s same-origin, unauthenticated catalog. */
+    guestCatalog?: boolean;
     md5(text: string): string;
     /** The lyric proxy's address for `url` (lyricProxyWebUrl). */
     relayUrl(url: string): string;
@@ -486,6 +488,25 @@ export const createWebKugouTransport = (env: KugouTransportEnv, web: KugouWebEnv
         if (dfid) store.set('dfid', String(dfid));
     };
 
+    const searchGuestCatalog = async (params: KugouParams): Promise<unknown> => {
+        const query = new URLSearchParams({
+            keyword: String(params.keyword ?? params.keywords ?? '').trim(),
+            type: String(params.type ?? 'song'),
+            page: String(params.page ?? 1),
+            pagesize: String(params.pagesize ?? 30),
+        });
+        const response = await fetch(`/api/kugou-catalog/search?${query}`, {
+            method: 'GET', credentials: 'omit', redirect: 'error', cache: 'no-store',
+        });
+        if (response.status === 503) throw env.error('unavailable', 'KuGou guest catalog is not configured');
+        if (!response.ok) throw await toKugouWebHttpError(response);
+        try {
+            return await response.json();
+        } catch (cause) {
+            throw env.error('invalid-response', 'KuGou guest catalog returned an unreadable body', { cause });
+        }
+    };
+
     const execute = async (targetOperation: KugouOperation, targetParams: KugouParams): Promise<any> => {
         const query = new URLSearchParams();
         Object.entries(targetParams).forEach(([key, value]) => {
@@ -514,6 +535,7 @@ export const createWebKugouTransport = (env: KugouTransportEnv, web: KugouWebEnv
     return {
         runtime: 'web',
         async request<T>(operation: KugouOperation, params: KugouParams = {}): Promise<T> {
+            if (!base && web.guestCatalog && operation === 'search') return await searchGuestCatalog(params) as T;
             if (!base) throw env.error('unavailable', KUGOU_API_BASE_MISSING);
             let body = await execute(operation, params);
             if (operation !== 'register_dev' && isDeviceVerificationRequired(body)) {
@@ -524,6 +546,7 @@ export const createWebKugouTransport = (env: KugouTransportEnv, web: KugouWebEnv
             return body as T;
         },
         async anonymousSearch(keyword, page, pagesize) {
+            if (!base && web.guestCatalog) return searchGuestCatalog({ keyword, page, pagesize });
             const request = buildKugouAnonymousSearch(keyword, page, pagesize, text => web.md5(text));
             const response = await fetch(web.relayUrl(request.url), { method: 'GET', credentials: 'omit', headers: request.headers });
             const text = await response.text();

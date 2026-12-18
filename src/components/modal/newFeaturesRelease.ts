@@ -10,9 +10,7 @@ const categories: readonly NoteKind[] = ['feat', 'fix', 'scope'];
 
 const noteLanguage = (language?: string | null): NoteLanguage => {
     const value = language?.toLowerCase() ?? '';
-    if (/^zh(?:-|$)/.test(value)) {
-        return /(?:^|-)(?:tw|hk|mo|hant)(?:-|$)/.test(value) ? 'zh-TW' : 'zh-CN';
-    }
+    if (/^zh(?:-|$)/.test(value)) return 'zh-TW';
     if (/^ja(?:-|$)/.test(value)) return 'ja';
     if (/^ko(?:-|$)/.test(value)) return 'ko';
     return 'en';

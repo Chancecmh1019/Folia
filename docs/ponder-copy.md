@@ -1,6 +1,6 @@
 # Ponder 中文文案与组件 / 场景对照
 
-> 这份文档大半是从代码生成的，供查对用，不要在这里改文案：下一次生成会盖掉。生成的部分：第 1 节的「中文文案」一栏、第 2 节的表、第 3 节的原表、第 6 节的表；命令是 `node dev/ponder/copy-doc.mjs`（在仓库根目录运行；加 `--check` 只检查、不写）。要改文案，改 `src/i18n/locales/zh-CN.ts`（`en.ts`、`in.ts` 同步改），再运行这条命令。手写的部分：这段话、第 1 节的 key 和文件两栏、第 4、5 节。
+> 这份文档大半是从代码生成的，供查对用，不要在这里改文案：下一次生成会盖掉。生成的部分：第 1 节的「中文文案」一栏、第 2 节的表、第 3 节的原表、第 6 节的表；命令是 `node dev/ponder/copy-doc.mjs`（在仓库根目录运行；加 `--check` 只检查、不写）。要改文案，改 `src/i18n/locales/zh-TW.ts`（同步檢查 `en.ts`、`ja.ts`、`ko.ts`），再运行这条命令。手写的部分：这段话、第 1 节的 key 和文件两栏、第 4、5 节。
 
 ## 1. 入口、设置与命令面板文案
 
@@ -1367,7 +1367,7 @@
 
 ## 5. 源码入口
 
-- 语言文件：src/i18n/locales/zh-CN.ts
+- 语言文件：src/i18n/locales/zh-TW.ts
 - 目标注册表：src/components/ponder/ponderRegistry.ts
 - 教程目标定义：src/components/ponder/targets/<那一屏>/*.target.ts
 - 教程挂载与交互：src/components/ponder/PonderHost.tsx、src/components/ponder/PonderStage.tsx

@@ -322,7 +322,7 @@ describe('QQ Music Web transport', () => {
         expect(String(target).startsWith('/api/qq/login/status?')).toBe(true);
         // 后端 header 只收裸 token，`?cookie=` 收的才是整串 cookie —— 两者语义不同。
         expect(init?.headers).toEqual({ 'X-QQ-Session': 'opaque-token' });
-        // 同源请求必须带上浏览器已取得的 Vercel protection cookie，否则 Preview 会被 SSO redirect。
+        // 同源请求必须带上浏览器已取得的 previous host protection cookie，否则 Preview 会被 SSO redirect。
         expect(init?.credentials).toBe('same-origin');
         expect(new URLSearchParams(String(target).split('?')[1]).get('cookie')).toBeNull();
     });

@@ -35,7 +35,7 @@ Folia 將同步歌詞、全螢幕視覺效果與音樂播放整合在同一個�
 
 | 發行目標 | 本發行版狀態 |
 | --- | --- |
-| Web | Web 下載包（tar.gz）；亦可開啟 [Folia One](https://foliamusic-one.vercel.app/)。 |
+| Web | Web 下載包（tar.gz）；亦可開啟 [Folia One](https://folia-one.pages.dev/)。 |
 | Windows | Windows x64 安裝程式（EXE） |
 | macOS | macOS Apple Silicon 磁碟映像（DMG）；不代表已通過公證 |
 | Linux | Linux x64 安裝套件（DEB） |
@@ -54,9 +54,9 @@ Folia 將同步歌詞、全螢幕視覺效果與音樂播放整合在同一個�
 
 ## 開始使用
 
-**網頁版：** 開啟 [Folia One](https://foliamusic-one.vercel.app/)，或下載 [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1) 的網頁封存檔。線上網站與封存檔的版本須分別確認。
+**網頁版：** 開啟 [Folia One](https://folia-one.pages.dev/)，或下載 [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1) 的網頁封存檔。線上網站與封存檔的版本須分別確認。
 
-**自行託管網頁版：** 參閱 [Vercel 部署指南](docs/deployment/vercel.md)。
+**自行託管網頁版：** 參閱 [Cloudflare 部署指南](deploy/web/CLOUDFLARE_MIGRATION.md)。
 
 **閱讀使用指南：** [繁體中文](public/guide/index.html) · [English](public/guide/en.html) · [日本語](public/guide/ja.html) · [한국어](public/guide/ko.html)。
 

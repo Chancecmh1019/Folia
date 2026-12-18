@@ -1,0 +1,85 @@
+{
+    "name": {
+        "short": "QQ 뮤직",
+        "lyrics": "QQ 뮤직"
+    },
+    "login": {
+        "title": "QR 코드로 QQ 뮤직에 로그인",
+        "titleAppScan": "QR 코드를 스캔하여 QQ 뮤직에 로그인",
+        "note": "사용하시는 계정에 맞춰 QQ 또는 WeChat으로 로그인하는 방법을 선택해 주세요.",
+        "noteAppScan": "이미 로그인하신 QQ, WeChat, QQ 뮤직 중 하나를 열고 이 코드를 스캔해 주세요.",
+        "noteWithApp": "QR 코드를 스캔할 앱을 선택해 주세요. QQ와 QQ 뮤직은 서로 다른 앱입니다.",
+        "method": {
+            "mobile": "QQ 앱으로 스캔",
+            "wechat": "WeChat으로 스캔",
+            "qqMusic": "QQ 뮤직 앱으로 스캔"
+        },
+        "case": {
+            "restart": "Folia를 다시 시작한 후 다시 시도해 주세요.",
+            "deviceLimit": "QQ 뮤직 앱의 설정을 열고 맨 아래의 기기 관리에서 더 이상 사용하지 않는 기기를 제거한 다음 다시 스캔해 주세요.",
+            "wrongScanApp": "QQ 뮤직 앱 옵션을 선택하거나 현재 코드를 QQ 앱으로 스캔해 주세요.",
+            "wrongScanAppMobileOnly": "이 코드는 QQ 뮤직이 아닌 QQ 앱으로 스캔해 주세요.",
+            "accountBanned": "이 계정은 이용이 정지되어 로그인하실 수 없습니다.",
+            "accountRestricted": "현재 이 계정의 로그인이 제한되어 있습니다.",
+            "accountBinding": "계정 연결에 문제가 있습니다. QQ 뮤직 앱에서 연결 상태를 확인해 주세요."
+        }
+    },
+    "explore": {
+        "radar": "곡 레이더",
+        "dailySongs": "오늘의 추천",
+        "feedForYou": "맞춤 추천",
+        "recommendedPlaylists": "추천 재생 목록",
+        "charts": "차트",
+        "newSongs": "신곡",
+        "newAlbums": "새 앨범",
+        "similar": "{{name}}와(과) 비슷한 음악"
+    },
+    "guessYouLike": {
+        "name": "취향에 맞는 음악",
+        "description": "QQ 뮤직의 맞춤 라디오입니다. 재생 중 청취 모드를 변경하실 수 있습니다.",
+        "suggested": "추천",
+        "other": "기타"
+    },
+    "fm": {
+        "mode": {
+            "DEFAULT": "기본",
+            "FAMILIAR": "익숙한 곡",
+            "EXPLORE": "새로운 곡 탐색",
+            "SCENE_RCMD": "상황별"
+        },
+        "category": {
+            "mood": "분위기",
+            "activity": "상황",
+            "genre": "장르",
+            "language": "언어"
+        }
+    },
+    "listeningRank": {
+        "week": "청취 순위 · 이번 주",
+        "weekDescription": "QQ 뮤직의 이번 주 순위입니다. 월요일부터 집계하며, 한 주가 끝나지 않은 경우 오늘까지의 결과를 표시합니다.",
+        "year": "청취 순위 · 연간",
+        "yearDescription": "QQ 뮤직의 연간 순위입니다. 지난해 1월 1일부터 12월 31일까지 집계합니다."
+    },
+    "cloud": {
+        "name": "클라우드 드라이브",
+        "description": "웨이윈 음악 드라이브"
+    },
+    "preferences": {
+        "note": "설정은 계정에 저장되며 추천되는 모든 곡에 반영됩니다.",
+        "familiarity": "익숙한 곡의 비중",
+        "familiarityExplore": "새로운 곡 늘리기",
+        "keep": "현재 설정 유지",
+        "familiarityFamiliar": "익숙한 곡 늘리기",
+        "mood": "음악 분위기",
+        "moodSad": "슬픈 곡 늘리기",
+        "moodHappy": "밝은 곡 늘리기",
+        "coverLive": "커버 및 라이브 음원",
+        "instrumental": "연주곡",
+        "mandarin": "표준 중국어",
+        "english": "영어",
+        "japanese": "일본어",
+        "korean": "한국어",
+        "cantonese": "광둥어",
+        "ai": "AI 생성 음악"
+    }
+}

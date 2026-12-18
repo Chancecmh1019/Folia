@@ -49,7 +49,7 @@ export const astralEclipse = astral({
 /** 轨道（q）：同心的椭圆轨道，行星光点在上面。 */
 export const astralOrbit = astral({
     kind: 'astral-orbit',
-    label: '轨道',
+    label: '軌道',
     mood: 'quiet',
     light: rig([shaft({ spread: 0.05, intensity: 0.45, reach: 0.4 })], { density: 0.6, ambient: 0.015 }, { x: 0.5, y: 0.42, radius: 0.05, intensity: 1, streak: 0.5 }),
     lineArt: ({ aspect, random }) => mergeDiagrams(orbits(aspect * 0.5, 0.42, [0.12, 0.2, 0.3, 0.42], -0.18, 0.34, random), sparks({ aspect, random })),
@@ -61,7 +61,7 @@ export const astralOrbit = astral({
 /** 星轨（q）：绕着天极缓慢旋转的一圈圈星轨。 */
 export const astralTrail = astral({
     kind: 'astral-trail',
-    label: '星轨',
+    label: '星軌',
     mood: 'quiet',
     light: rig([shaft({ x: 0.72, spread: 0.04, intensity: 0.35 })], { density: 0.5, ambient: 0.01 }, null),
     lineArt: ({ aspect, random }) => mergeDiagrams(starTrails(aspect * 0.72, 0.12, random, 60, 0.9)),
@@ -73,7 +73,7 @@ export const astralTrail = astral({
 /** 六分仪（n）：刻度弧、两条半径与一条对准太阳的视线。 */
 export const astralSextant = astral({
     kind: 'astral-sextant',
-    label: '六分仪',
+    label: '六分儀',
     mood: 'neutral',
     light: rig([shaft({ x: 0.85, y: -0.05, angle: 2.2, spread: 0.05, width: 0.03, length: 1.4, intensity: 0.9 })], { density: 0.8 }, { ...GLARE, x: 0.85, y: -0.02 }),
     lineArt: ({ aspect, random }) => mergeDiagrams(sextant(aspect * 0.4, 0.14, 0.32), sparks({ aspect, random })),
@@ -130,7 +130,7 @@ export const astralMoon = astral({
 /** 星云（n）：大片带颜色的烟，光从里面透出来。 */
 export const astralNebula = astral({
     kind: 'astral-nebula',
-    label: '星云',
+    label: '星雲',
     mood: 'neutral',
     light: rig([
         shaft({ x: 0.4, y: 0.45, angle: -0.6, spread: 0.6, width: 0.1, length: 0.8, softness: 1, intensity: 0.5, streaks: 0.6, streakFreq: 3, core: 0.2, spectrum: 0.7, sway: { amplitude: 0.2, period: 20, phase: 0 } }),
@@ -144,7 +144,7 @@ export const astralNebula = astral({
 /** 浑天（n）：浑天仪的几个环缓慢转动。 */
 export const astralArmillary = astral({
     kind: 'astral-armillary',
-    label: '浑天',
+    label: '渾天',
     mood: 'neutral',
     light: rig([shaft(), fan({ intensity: 0.2 })]),
     lineArt: ({ aspect, random }) => mergeDiagrams(armillary(aspect * 0.5, 0.42, 0.26), sparks({ aspect, random })),

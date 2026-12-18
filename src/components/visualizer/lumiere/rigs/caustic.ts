@@ -53,7 +53,7 @@ export const causticCup = caustic({
 /** 涟漪（n）：水面荡开一圈圈同心波纹，光里的焦散随之晃动。 */
 export const causticRipple = caustic({
     kind: 'caustic-ripple',
-    label: '涟漪',
+    label: '漣漪',
     mood: 'neutral',
     light: rig([softTop({ intensity: 0.75 })], { density: 0.8 }, { ...GLARE, intensity: 0.5 },
         water({ scale: 3, speed: 0.5, inBeam: 0.6, floor: { cx: 0.5, cy: 0.8, rx: 0.34, ry: 0.1, strength: 0.5 } })),
@@ -98,7 +98,7 @@ export const causticRing = caustic({
 /** 聚点（l）：放大镜把光聚成一点，正好落在字上（会聚光束过焦点再散开）。 */
 export const causticBurn = caustic({
     kind: 'caustic-burn',
-    label: '聚点',
+    label: '聚點',
     mood: 'loud',
     light: rig([
         shaft({ x: 0.5, y: 0.2, angle: Math.PI / 2, spread: -0.22, width: 0.2, length: 1.4, softness: 0.5, intensity: 1.2, streaks: 0.3, streakFreq: 5, core: 0.6, sway: { amplitude: 0.02, period: 9, phase: 0 } }),
@@ -157,7 +157,7 @@ export const causticDrift = caustic({
 /** 骤光（l）：高频闪烁的焦散随鼓点跳动。 */
 export const causticStorm = caustic({
     kind: 'caustic-storm',
-    label: '骤光',
+    label: '驟光',
     mood: 'loud',
     light: rig([softTop({ intensity: 1, pulse: { amplitude: 0.35, period: 0.9, phase: 0 } })], { density: 1.1 }, { ...GLARE, intensity: 0.8 },
         water({ scale: 3, speed: 1.3, inBeam: 1, floor: { cx: 0.5, cy: 0.82, rx: 0.5, ry: 0.14, strength: 0.8 } })),

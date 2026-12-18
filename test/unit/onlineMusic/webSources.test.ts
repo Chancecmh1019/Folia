@@ -7,16 +7,16 @@ import { getOnlineMusicProvider, listOnlineMusicProviders } from '@/services/onl
 
 describe('registerWebSources', () => {
     it('lists the two platforms the web build has, and no desktop-only one', () => {
-        expect(WEB_SOURCES.map((source) => source.id)).toEqual(['kugou', 'qq']);
+        expect(WEB_SOURCES.map((source) => source.id)).toEqual(['qq', 'kugou']);
     });
 
     it('registers each web source under its id', () => {
-        expect(registerWebSources()).toEqual(['kugou', 'qq']);
+        expect(registerWebSources()).toEqual(['qq', 'kugou']);
         for (const source of WEB_SOURCES) {
             const provider = getOnlineMusicProvider(source.id);
             expect(provider?.id).toBe(source.id);
         }
-        const order = listOnlineMusicProviders().map((provider) => provider.id).filter((id) => ['kugou', 'qq'].includes(id));
-        expect(order).toEqual(['kugou', 'qq']);
+        const order = listOnlineMusicProviders().map((provider) => provider.id).filter((id) => ['qq', 'kugou'].includes(id));
+        expect(order).toEqual(['qq', 'kugou']);
     });
 });

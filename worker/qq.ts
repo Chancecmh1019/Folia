@@ -7,8 +7,7 @@ import handleRequest, { type QqQrRelay, type QrEvent } from '@yakult-green-tea/q
  *
  * 后端 3.0.0 的 `./serverless` 导出只认识自己的路径（`/login/status`、`/getMusicPlay/:songmid` …），
  * 不知道宿主把它挂在哪个前缀下。两个平台的前缀都是 `/api/qq`，差别只在怎么把子路径送进来：
- * Cloudflare 由 `run_worker_first` 直接把原始 pathname 交过来，Vercel 则因为 frameworkless 项目
- * 不支持嵌套 catch-all，要先经 `vercel.json` rewrite 成 `?path=` 再还原。
+ * Workers receives the original pathname through run_worker_first.
  * 两边最后都收敛到这里的 `handleQqServerlessRequest`，平台差异不外溢到 qqTransport。
  */
 

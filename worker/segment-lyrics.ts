@@ -5,7 +5,7 @@ import {
 } from '../shared/lyricSegmentationService.mjs';
 
 // worker/segment-lyrics.ts
-// Cloudflare Worker adapter for lyric word segmentation. Identical in behaviour to the Vercel
+// Cloudflare Worker adapter for lyric word segmentation. Identical in behaviour to the previous host
 // handler; the only difference is that env arrives as an argument instead of on process.env.
 
 export type SegmentLyricsEnv = {

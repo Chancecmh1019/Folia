@@ -1,3 +1,5 @@
+import { registerCommonsWebSource } from './commons';
+import { registerHearthisWebSource } from './hearthis';
 import webSources from 'virtual:folia-web-sources';
 import type { OnlineProviderId } from '../../../types/onlineMusic';
 
@@ -15,7 +17,7 @@ import type { OnlineProviderId } from '../../../types/onlineMusic';
 //
 // Which of them a build carries is the build parameter FOLIA_BUNDLED_SOURCES (Folium 2.0 plan §8, the compliance plan):
 // the virtual module `virtual:folia-web-sources` (dev/sources/webSourcePlugin.mjs) imports the web/<id>.ts of the ones
-// chosen only, so a platform left out is not in the bundle at all, its sources/<id>/core neither. Unset: all three.
+// chosen only, so a platform left out is not in the bundle at all, its sources/<id>/core neither. Unset: both.
 //
 // bootstrap.tsx calls registerWebSources() where there is no mod bridge (the web build, and the browser preview on
 // the dev server); the desktop gets these platforms from their source mods. A platform this build does not carry can
@@ -32,7 +34,9 @@ export interface WebSource {
 export const WEB_SOURCES: readonly WebSource[] = webSources;
 
 /** Registers the web build's platforms; hands back the ids it registered. */
-export const registerWebSources = (): OnlineProviderId[] => WEB_SOURCES.map((source) => {
-    source.register();
-    return source.id;
-});
+export const registerWebSources = (): OnlineProviderId[] => {
+    const ids = WEB_SOURCES.map((source) => { source.register(); return source.id; });
+    if (registerHearthisWebSource()) ids.push('hearthis');
+    if (registerCommonsWebSource()) ids.push('wikimedia-commons');
+    return ids;
+};

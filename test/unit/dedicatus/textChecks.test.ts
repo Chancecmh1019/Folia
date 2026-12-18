@@ -137,7 +137,7 @@ describe('D448 literal t() keys', () => {
 
     it('checks the source files under src and leaves the locale files out', () => {
         const texts = {
-            'src/i18n/locales/zh-CN.ts': LOCALE,
+            'src/i18n/locales/zh-TW.ts': LOCALE,
             'src/i18n/locales/en.ts': "export default { ui: { play: t('ui.notChecked') } };",
             'src/components/Player.tsx': "export const label = () => t('ui.play') + t('ui.gone');",
             'electron/main.cjs': "const label = t('ui.alsoNotChecked');",
@@ -149,7 +149,7 @@ describe('D448 literal t() keys', () => {
     });
 
     it('says so when the locale cannot be read as an object, instead of passing', () => {
-        const texts = { 'src/i18n/locales/zh-CN.ts': 'export default buildLocale();', 'src/a.ts': "t('ui.play');" };
+        const texts = { 'src/i18n/locales/zh-TW.ts': 'export default buildLocale();', 'src/a.ts': "t('ui.play');" };
         expect(checkI18nKeys('', { files: Object.keys(texts), read: reader(texts) }).map(finding => finding.key)).toEqual(['D448:locale-unreadable']);
     });
 });

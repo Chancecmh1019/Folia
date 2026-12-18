@@ -94,7 +94,7 @@ export function extractVersion(text) {
 const DEPLOYMENT_PATTERNS = [
     ['electron', /electron|桌面版|桌面端|客户端|desktop|\.exe\b|\.dmg\b|appimage|安装包/i],
     ['docker', /docker|compose|自部署/i],
-    ['vercel', /vercel/i],
+    ['cloudflare', /cloudflare/i],
     ['web', /网页版|在线部署|浏览器访问|web\s*版/i],
 ];
 

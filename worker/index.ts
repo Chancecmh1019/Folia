@@ -1,4 +1,6 @@
 import "./bufferGlobal.ts";
+import { webRuntimeConfigResponse } from "../deploy/web/runtimeConfig.mjs";
+import { createKugouCatalogHandler } from "../api/kugou-catalog.js";
 import { handleGenerateTheme } from "./generate-theme.ts";
 import { handleGenerateOpenAITheme } from "./generate-theme_openai.ts";
 import { handleLyricProxy, type LyricProxyEnv } from "./lyric-proxy.ts";
@@ -17,6 +19,10 @@ type Env = {
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
+  FOLIA_KUGOU_GUEST_CATALOG?: string;
+  FOLIA_KUGOU_CATALOG_ORIGIN?: string;
+  FOLIA_HEARTHIS_GUEST?: string;
+  FOLIA_COMMONS_RECORDINGS_GUEST?: string;
   AI_PROVIDER?: string;
   GEMINI_API_KEY?: string;
   OPENAI_API_KEY?: string;
@@ -28,6 +34,31 @@ type Env = {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === "/build-info.json") {
+      const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return Response.json({ error: "Method not allowed" }, { status: 405, headers: { ...headers, Allow: "GET, HEAD" } });
+      }
+      const receipt = await env.ASSETS.fetch(request);
+      if (!receipt.ok || !/^application\/json(?:\s*;|$)/iu.test(receipt.headers.get("content-type") ?? "")) {
+        await receipt.body?.cancel();
+        return Response.json({ error: "Build receipt not found" }, { status: 404, headers });
+      }
+      return new Response(request.method === "HEAD" ? null : receipt.body, {
+        status: receipt.status, headers: { ...headers, "Content-Type": "application/json; charset=utf-8" },
+      });
+    }
+
+    if (url.pathname === "/runtime-config.js") {
+      return webRuntimeConfigResponse({
+        env, managedQq: true, qqPlaybackLoginConfigured: Boolean(env.QQ_SESSION_SECRET),
+      });
+    }
+
+    if (url.pathname === "/api/kugou-catalog/search") {
+      return createKugouCatalogHandler({ readOrigin: () => env.FOLIA_KUGOU_CATALOG_ORIGIN })(request);
+    }
 
     if (url.pathname === "/api/generate-theme") {
       return handleGenerateTheme(request, env);
@@ -59,6 +90,9 @@ export default {
       }
     }
 
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+      return Response.json({ error: "Unknown API route" }, { status: 404, headers: { "Cache-Control": "no-store" } });
+    }
     return env.ASSETS.fetch(request);
   },
 };

@@ -14,6 +14,26 @@ export const PAPER_SHADER_CONTEXT_ATTRIBUTES: WebGLContextAttributes = Object.fr
     depth: false,
 });
 
+const paperShaderSupport = new WeakMap<Document, boolean>();
+
+/** Paper needs WebGL 2; its effect rejects asynchronously when the context is unavailable.
+ * Probe once per document, then use a CSS fallback rather than repeatedly mounting a failed shader. */
+export function canMountPaperShader(doc = typeof document === 'undefined' ? undefined : document): boolean {
+    if (!doc) return false;
+    const known = paperShaderSupport.get(doc);
+    if (known !== undefined) return known;
+    let available = false;
+    try {
+        const gl = doc.createElement('canvas').getContext('webgl2', PAPER_SHADER_CONTEXT_ATTRIBUTES);
+        available = Boolean(gl && !gl.isContextLost());
+        if (available) gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch {
+        // Some embedded or resource-constrained browsers throw instead of returning null.
+    }
+    paperShaderSupport.set(doc, available);
+    return available;
+}
+
 /**
  * A ref for a paper shader's host element that gives the WebGL context back once the shader
  * unmounts. paper-shaders' dispose() deletes its program and removes the canvas, but never

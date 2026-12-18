@@ -14,7 +14,7 @@ export default defineVisualizer({
     mode: 'lumiere',
     order: 25,
     labelKey: 'ui.visualizerLumiere',
-    labelFallback: '绘光',
+    labelFallback: '繪光',
     previewSeed: 'lumiere',
     previewStartOffset: 0,
     // 绘光：自顶而下的光柱照亮一行字

@@ -857,7 +857,13 @@ async function matchUnderNames(
         && (options.automaticSourceMode === 'qq-first' || options.automaticSourceMode === 'qq-only')
         && !isLastResort(match)) return match;
     let best = match;
-    if (match && (match.isPureMusic || match.lyrics.isWordByWord) && !ownWordsAfterAsking && !isLastResort(match)) return match;
+    const settledTiming = match && (match.isPureMusic || match.lyrics.isWordByWord)
+        && !ownWordsAfterAsking && !isLastResort(match);
+    // A usable alternate provider is not the final answer in QQ First while a known alternate title can still
+    // find accurate QQ lyrics. Keep that fallback and only ask QQ again; Smart and explicit sources are unchanged.
+    const qqAliasBeforeFallback = Boolean(match && match.source !== 'qq' && !match.isPureMusic && settledTiming
+        && options.searchAlias && options.automaticSourceMode === 'qq-first' && !options.onlySource && !options.exactMatchOnly);
+    if (settledTiming && !qqAliasBeforeFallback) return match;
     // The alias comes from the song's own provider, not the active Omni one: the caller asks it,
     // since a platform that is not a lyric source has no providerCandidate here.
     if (options.searchAlias) {
@@ -868,7 +874,15 @@ async function matchUnderNames(
         const ytmAlias = alias?.song.sourceRef?.kind === 'online' && alias.song.sourceRef.providerId === 'ytm';
         if (alias && alias.title !== title && !dropsInstrumental && (!ytmAlias || isSameTitleVersion(title, alias.title))) {
             console.log(`[autoMatchBestLyric] Searching again as "${alias.title}" by "${alias.artist}"`);
-            const result = await matchUnderArtist(alias.title, alias.artist, durationMs, { ...options, album: alias.album || options.album }, run, false, ytmAlias);
+            const result = await matchUnderArtist(alias.title, alias.artist, durationMs, {
+                ...options,
+                album: alias.album || options.album,
+                ...(qqAliasBeforeFallback ? { automaticSourceMode: 'qq-only' as const } : {}),
+            }, run, false, ytmAlias);
+            if (qqAliasBeforeFallback) {
+                if (result?.source === 'qq' && !result.isPureMusic && !isLastResort(result)) return result;
+                return best;
+            }
             if (isLastResort(result)) {
                 best ??= result;
             } else if (result && (!best || isLastResort(best) || (!result.isPureMusic && result.lyrics.isWordByWord))) {
@@ -876,7 +890,7 @@ async function matchUnderNames(
             }
         }
     }
-    if ((best && !isLastResort(best)) || !options.alternateArtist) return best;
+    if (qqAliasBeforeFallback || (best && !isLastResort(best)) || !options.alternateArtist) return best;
     const alternate = await withTimeout(
         options.alternateArtist().catch(() => null),
         PROVIDER_SEARCH_TIMEOUT_MS,

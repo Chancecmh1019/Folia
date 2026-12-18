@@ -864,6 +864,23 @@ describe('the Personal FM top-up, with writes that are not a new queue', () => {
         expect(store().isFmMode).toBe(false);
     });
 
+    it('skips an unavailable row without editing the queue when FM ends during top-up', async () => {
+        const otherProvider: SongResult = { ...x, sourceRef: { kind: 'online', providerId: 'qq', mediaId: 'x' } };
+        playerWith([f1, f2], f1, true);
+        const { next, batch } = topUp();
+        await settle();
+        setPlayQueue([f1, f2, otherProvider]);
+        env.self.unavailable.add('f2');
+        endFmBySwitch();
+        batch.resolve([f3]);
+        await next;
+        await settle();
+
+        expect(keys(store().playQueue)).toEqual(keys([f1, f2, otherProvider]));
+        expect(store().currentSong).toMatchObject({ id: 'x', sourceRef: { providerId: 'qq' } });
+        expect(store().isFmMode).toBe(false);
+    });
+
     it('stops at the end of the last song when a platform switch ended FM while the batch came', async () => {
         playerWith([f1, f2], f2, true);
         const { next, batch } = topUp();

@@ -97,6 +97,7 @@ const {
   getUpdateProviderConfig,
   resolveReleaseChannel,
 } = require('./updateChannels.cjs');
+const { discoverPublishedRelease, normalizeReleaseMode, ownReleaseUrl } = require('./releaseDiscovery.cjs');
 const { discoverIndependentUpdateVersion, settleWithin } = require('./updateCheckMirrors.cjs');
 const { readNetRequestText } = require('./netRequestText.cjs');
 const { bindSafeNetFetch } = require('./safeNetFetch.cjs');
@@ -2186,44 +2187,6 @@ const mainProcessStartupPromise = prepareMainProcessStartup();
 // --- Electron main process locale map ---
 const APP_LOCALE_KEY = 'APP_LOCALE';
 const mainLocale = {
-  'zh-CN': {
-    dockNotPlaying: '未播放',
-    dockRepeat: '循环模式：{mode}',
-    dockRepeatOff: '关闭循环',
-    dockRepeatAll: '列表循环',
-    dockRepeatOne: '单曲循环',
-    dockPrevious: '上一首',
-    dockPlay: '播放',
-    dockPause: '暂停',
-    dockNext: '下一首',
-    trayShowWindow: '显示窗口',
-    trayHideWindow: '隐藏窗口',
-    trayOpenRemote: '遥控窗口',
-    trayUnlockRemote: '解锁遥控窗口',
-    trayTransparentBackground: '透明背景',
-    trayToggleClickThrough: '点击穿透',
-    trayAlwaysOnTop: '窗口置顶',
-    trayAlwaysOnTopUnavailable: '窗口置顶（Wayland 下不可用）',
-    trayHideTaskbar: '隐藏任务栏图标',
-    trayDesktopLyricMode: '桌面歌词',
-    trayToggleWallpaperMode: '壁纸模式',
-    trayWallpaperDisplay: '壁纸显示器',
-    trayWallpaperDisplayAuto: '自动',
-    trayWallpaperDisplayPrimary: '主显示器',
-    trayResetWindow: '重置窗口',
-    trayQuit: '退出',
-    dialogImportTitle: '无法导入此文件夹',
-    dialogImportMessage: '不能直接导入系统目录或常用用户目录。\n请选择一个专门存放音乐的文件夹。',
-    dialogChooseOther: '选择其他文件夹',
-    dialogCancel: '取消',
-    crashTitle: 'Folia 遇到了问题',
-    crashMessage: '程序发生了一次崩溃，日志已保存。把它发给开发者能帮助定位问题。',
-    crashBlockedStartMessage: '页面进程刚启动就被结束了，通常是安全软件拦下了 Folia。',
-    crashBlockedStartDetail: '卡巴斯基不认识 Folia.exe 时，会把它放进受限制的组，由「系统监控」拦下页面进程。\n\n办法：在卡巴斯基的「受信任的应用程序」里添加 Folia.exe，并勾选「不监控应用程序活动」。只把信任组改成「受信任」不管用。其他安全软件请把 Folia.exe 加进信任名单或排除项。\n\n改完后退出 Folia 再重新打开。日志已保存在下面的位置，还是不行请把它发给开发者。',
-    crashQuit: '退出 Folia',
-    crashOpenFolder: '打开日志所在文件夹',
-    crashClose: '关闭',
-  },
   'zh-TW': {
     dockNotPlaying: '未播放',
     dockRepeat: '迴圈模式：{mode}',
@@ -2257,7 +2220,7 @@ const mainLocale = {
     crashTitle: 'Folia 遇到了問題',
     crashMessage: '程式發生了一次崩潰，日誌已儲存。把它發給開發者能幫助定位問題。',
     crashBlockedStartMessage: '頁面程序剛啟動就被結束了，通常是安全軟體攔下了 Folia。',
-    crashBlockedStartDetail: '卡巴斯基不認識 Folia.exe 時，會把它放進受限制的組，由「系統監控」攔下頁面程序。\n\n辦法：在卡巴斯基的「受信任的應用程式」裡新增 Folia.exe，並勾選「不監控應用程式活動」。只把信任組改成「受信任」不管用。其他安全軟體請把 Folia.exe 加進信任名單或排除項。\n\n改完後退出 Folia 再重新開啟。日誌已儲存在下面的位置，還是不行請把它發給開發者。',
+    crashBlockedStartDetail: "請查看安全軟體的通知或紀錄，確認 Folia 是否遭到封鎖。如果問題持續，請將下方的日誌提供給開發者以協助排查。",
     crashQuit: '退出 Folia',
     crashOpenFolder: '開啟日誌所在資料夾',
     crashClose: '關閉',
@@ -2295,109 +2258,100 @@ const mainLocale = {
     crashTitle: 'Folia ran into a problem',
     crashMessage: 'The app crashed and a log has been saved. Sending it to the developer helps track the problem down.',
     crashBlockedStartMessage: 'The page process was ended as soon as it started. Security software is usually what blocks it.',
-    crashBlockedStartDetail: 'When Kaspersky does not recognize Folia.exe, it puts it in a restricted group and its System Watcher stops the page process.\n\nWhat helps: in Kaspersky, add Folia.exe to "Trusted applications" and tick "Do not monitor application activity". Moving it to the Trusted group alone does not help. In other security software, add Folia.exe to the trusted list or the exclusions.\n\nThen quit Folia and open it again. A log has been saved at the path below; if this keeps happening, send it to the developer.',
+    crashBlockedStartDetail: "Check your security software’s notifications and history to see whether it blocked Folia. If the problem persists, send the log listed below to the developer.",
     crashQuit: 'Quit Folia',
     crashOpenFolder: 'Open Log Folder',
     crashClose: 'Close',
   },
-  in: {
-    dockNotPlaying: 'Tidak diputar',
-    dockRepeat: 'Ulangi: {mode}',
-    dockRepeatOff: 'Nonaktif',
-    dockRepeatAll: 'Semua',
-    dockRepeatOne: 'Satu',
-    dockPrevious: 'Lagu Sebelumnya',
-    dockPlay: 'Putar',
-    dockPause: 'Jeda',
-    dockNext: 'Lagu Berikutnya',
-    trayShowWindow: 'Tampilkan Jendela',
-    trayHideWindow: 'Sembunyikan Jendela',
-    trayOpenRemote: 'Jendela Remote',
-    trayUnlockRemote: 'Buka Kunci Jendela Remote',
-    trayTransparentBackground: 'Latar Belakang Transparan',
-    trayToggleClickThrough: 'Click-Through',
-    trayAlwaysOnTop: 'Selalu di Atas',
-    trayAlwaysOnTopUnavailable: 'Selalu di Atas (tidak tersedia di Wayland)',
-    trayHideTaskbar: 'Sembunyikan Ikon Taskbar',
-    trayDesktopLyricMode: 'Lirik Desktop',
-    trayToggleWallpaperMode: 'Mode Wallpaper',
-    trayWallpaperDisplay: 'Layar Wallpaper',
-    trayWallpaperDisplayAuto: 'Otomatis',
-    trayWallpaperDisplayPrimary: 'Utama',
-    trayResetWindow: 'Atur Ulang Jendela',
-    trayQuit: 'Keluar',
-    dialogImportTitle: 'Tidak dapat mengimpor folder ini',
-    dialogImportMessage: 'Folder sistem atau folder pengguna umum tidak dapat diimpor langsung.\nPilih folder khusus untuk menyimpan musik.',
-    dialogChooseOther: 'Pilih Folder Lain',
-    dialogCancel: 'Batal',
-    crashTitle: 'Folia mengalami masalah',
-    crashMessage: 'Aplikasi mengalami crash dan log telah disimpan. Mengirimkannya ke pengembang membantu menemukan masalahnya.',
-    crashBlockedStartMessage: 'Proses halaman dihentikan begitu dimulai, biasanya karena perangkat lunak keamanan memblokir Folia.',
-    crashBlockedStartDetail: 'Jika Kaspersky tidak mengenali Folia.exe, aplikasi ini dimasukkan ke grup terbatas dan System Watcher menghentikan proses halaman.\n\nSolusinya: di Kaspersky, tambahkan Folia.exe ke "Aplikasi tepercaya" dan centang "Jangan pantau aktivitas aplikasi". Hanya memindahkannya ke grup Tepercaya tidak membantu. Di perangkat lunak keamanan lain, tambahkan Folia.exe ke daftar tepercaya atau pengecualian.\n\nSetelah itu keluar dari Folia dan buka lagi. Log telah disimpan di lokasi di bawah ini; jika masih terjadi, kirimkan ke pengembang.',
-    crashQuit: 'Keluar dari Folia',
-    crashOpenFolder: 'Buka Folder Log',
-    crashClose: 'Tutup',
+  ja: {
+    dockNotPlaying: "再生していません",
+    dockRepeat: "リピート：{mode}",
+    dockRepeatOff: "オフ",
+    dockRepeatAll: "全曲",
+    dockRepeatOne: "1 曲",
+    dockPrevious: "前の曲",
+    dockPlay: "再生",
+    dockPause: "一時停止",
+    dockNext: "次の曲",
+    trayShowWindow: "ウィンドウを表示",
+    trayHideWindow: "ウィンドウを非表示",
+    trayOpenRemote: "リモート操作ウィンドウ",
+    trayUnlockRemote: "リモート操作ウィンドウのロックを解除",
+    trayTransparentBackground: "背景を透明にする",
+    trayToggleClickThrough: "背後のウィンドウをクリック",
+    trayAlwaysOnTop: "常に手前に表示",
+    trayAlwaysOnTopUnavailable: "常に手前に表示（Wayland では利用できません）",
+    trayHideTaskbar: "タスクバーアイコンを非表示",
+    trayDesktopLyricMode: "デスクトップ歌詞",
+    trayToggleWallpaperMode: "壁紙モード",
+    trayWallpaperDisplay: "壁紙を表示するディスプレイ",
+    trayWallpaperDisplayAuto: "自動",
+    trayWallpaperDisplayPrimary: "メインディスプレイ",
+    trayResetWindow: "ウィンドウをリセット",
+    trayQuit: "終了",
+    dialogImportTitle: "このフォルダーは読み込めません",
+    dialogImportMessage: "システムフォルダーや一般的なユーザーフォルダーは直接読み込めません。\n音楽の保存専用フォルダーを選択してください。",
+    dialogChooseOther: "別のフォルダーを選択",
+    dialogCancel: "キャンセル",
+    crashTitle: "Folia で問題が発生しました",
+    crashMessage: "アプリが予期せず終了し、ログを保存しました。問題が続く場合は、ログを添えて開発者にご連絡ください。",
+    crashBlockedStartMessage: "起動直後に画面のプロセスが停止しました。セキュリティソフトウェアが停止させた可能性があります。",
+    crashBlockedStartDetail: "セキュリティソフトウェアの通知や履歴で、Folia がブロックされたか確認してください。問題が続く場合は、下に示すログを添えて開発者にご連絡ください。",
+    crashQuit: "Folia を終了",
+    crashOpenFolder: "ログフォルダーを開く",
+    crashClose: "閉じる",
   },
-  vi: {
-    dockNotPlaying: 'Không phát',
-    dockRepeat: 'Lặp lại: {mode}',
-    dockRepeatOff: 'Tắt',
-    dockRepeatAll: 'Tất cả',
-    dockRepeatOne: 'Một bài',
-    dockPrevious: 'Bài trước',
-    dockPlay: 'Phát',
-    dockPause: 'Tạm dừng',
-    dockNext: 'Bài tiếp theo',
-    trayShowWindow: 'Hiện cửa sổ',
-    trayHideWindow: 'Ẩn cửa sổ',
-    trayOpenRemote: 'Cửa sổ điều khiển',
-    trayUnlockRemote: 'Mở khóa cửa sổ điều khiển',
-    trayTransparentBackground: 'Nền trong suốt',
-    trayToggleClickThrough: 'Nhấp xuyên qua',
-    trayAlwaysOnTop: 'Luôn trên cùng',
-    trayAlwaysOnTopUnavailable: 'Luôn trên cùng (không khả dụng trên Wayland)',
-    trayHideTaskbar: 'Ẩn biểu tượng thanh tác vụ',
-    trayDesktopLyricMode: 'Lời bài hát màn hình chính',
-    trayToggleWallpaperMode: 'Chế độ hình nền',
-    trayWallpaperDisplay: 'Màn hình hiển thị hình nền',
-    trayWallpaperDisplayAuto: 'Tự động',
-    trayWallpaperDisplayPrimary: 'Màn hình chính',
-    trayResetWindow: 'Đặt lại cửa sổ',
-    trayQuit: 'Thoát',
-    dialogImportTitle: 'Không thể nhập thư mục này',
-    dialogImportMessage: 'Không thể nhập trực tiếp thư mục hệ thống hoặc thư mục người dùng thông thường.\nVui lòng chọn một thư mục chuyên lưu nhạc.',
-    dialogChooseOther: 'Chọn thư mục khác',
-    dialogCancel: 'Hủy',
-    crashTitle: 'Folia đã gặp sự cố',
-    crashMessage: 'Ứng dụng đã gặp sự cố và tệp nhật ký đã được lưu. Gửi nhật ký cho nhà phát triển sẽ giúp giải quyết vấn đề.',
-    crashBlockedStartMessage: 'Tiến trình trang bị kết thúc ngay khi vừa khởi động, thường là do phần mềm bảo mật chặn Folia.',
-    crashBlockedStartDetail: 'Khi Kaspersky không nhận ra Folia.exe, nó xếp ứng dụng vào nhóm bị hạn chế và System Watcher chặn tiến trình trang.\n\nCách khắc phục: trong Kaspersky, thêm Folia.exe vào "Ứng dụng tin cậy" và chọn "Không giám sát hoạt động của ứng dụng". Chỉ chuyển sang nhóm Tin cậy thì không có tác dụng. Với phần mềm bảo mật khác, hãy thêm Folia.exe vào danh sách tin cậy hoặc danh sách loại trừ.\n\nSau đó thoát Folia và mở lại. Nhật ký đã được lưu ở vị trí bên dưới; nếu vẫn lỗi, hãy gửi nhật ký cho nhà phát triển.',
-    crashQuit: 'Thoát Folia',
-    crashOpenFolder: 'Mở thư mục nhật ký',
-    crashClose: 'Đóng',
+  ko: {
+    dockNotPlaying: "재생 중이 아님",
+    dockRepeat: "반복: {mode}",
+    dockRepeatOff: "끄기",
+    dockRepeatAll: "전체",
+    dockRepeatOne: "한 곡",
+    dockPrevious: "이전 곡",
+    dockPlay: "재생",
+    dockPause: "일시 정지",
+    dockNext: "다음 곡",
+    trayShowWindow: "창 표시",
+    trayHideWindow: "창 숨기기",
+    trayOpenRemote: "원격 제어 창",
+    trayUnlockRemote: "원격 제어 창 잠금 해제",
+    trayTransparentBackground: "투명 배경",
+    trayToggleClickThrough: "뒤쪽 창 클릭 허용",
+    trayAlwaysOnTop: "항상 위에 표시",
+    trayAlwaysOnTopUnavailable: "항상 위에 표시(Wayland에서는 사용할 수 없습니다)",
+    trayHideTaskbar: "작업 표시줄 아이콘 숨기기",
+    trayDesktopLyricMode: "바탕 화면 가사",
+    trayToggleWallpaperMode: "배경 화면 모드",
+    trayWallpaperDisplay: "배경 화면을 표시할 디스플레이",
+    trayWallpaperDisplayAuto: "자동",
+    trayWallpaperDisplayPrimary: "기본 디스플레이",
+    trayResetWindow: "창 초기화",
+    trayQuit: "종료",
+    dialogImportTitle: "이 폴더를 가져올 수 없습니다",
+    dialogImportMessage: "시스템 폴더나 일반 사용자 폴더를 직접 가져올 수 없습니다.\n음악 파일 전용 폴더를 선택해 주십시오.",
+    dialogChooseOther: "다른 폴더 선택",
+    dialogCancel: "취소",
+    crashTitle: "Folia에 문제가 발생했습니다",
+    crashMessage: "앱이 예기치 않게 종료되어 로그를 저장했습니다. 문제가 계속되면 로그를 첨부하여 개발자에게 문의해 주십시오.",
+    crashBlockedStartMessage: "시작 직후 화면 프로세스가 종료되었습니다. 보안 소프트웨어가 차단했을 수 있습니다.",
+    crashBlockedStartDetail: "보안 소프트웨어의 알림과 기록을 확인하여 Folia가 차단되었는지 확인해 주십시오. 문제가 계속되면 아래 로그를 첨부하여 개발자에게 문의해 주십시오.",
+    crashQuit: "Folia 종료",
+    crashOpenFolder: "로그 폴더 열기",
+    crashClose: "닫기",
   },
 };
 
-// Maps an arbitrary BCP 47 tag onto one of the five locales the main process ships.
+// Maps a BCP 47 tag onto an active application locale.
 // Returns null for unsupported tags so callers can keep walking the preference list.
 function normalizeMainLocaleKey(value) {
   if (typeof value !== 'string' || !value) {
     return null;
   }
 
-  const lowered = value.toLowerCase();
-  if (lowered === 'in' || lowered.startsWith('id')) {
-    return 'in';
-  }
-  if (lowered === 'vi' || lowered.startsWith('vi-')) {
-    return 'vi';
-  }
-  if (lowered.startsWith('zh')) {
-    return 'zh-TW';
-  }
-  if (lowered.startsWith('en')) {
-    return 'en';
-  }
+  if (/^zh(?:-|_|$)/i.test(value)) return 'zh-TW';
+  if (/^ja(?:-|_|$)/i.test(value)) return 'ja';
+  if (/^ko(?:-|_|$)/i.test(value)) return 'ko';
+  if (/^(?:en|id|in|vi)(?:-|_|$)/i.test(value)) return 'en';
   return null;
 }
 
@@ -2773,7 +2727,8 @@ function getPublicSettings() {
     // Shown only: it is written through folia-mods:set-community (a native confirmation), never save-settings.
     [COMMUNITY_MODS_SETTING_KEY]: readStoredBoolean(COMMUNITY_MODS_SETTING_KEY, false),
     [BACKGROUND_THROTTLING_SETTING_KEY]: readStoredBoolean(BACKGROUND_THROTTLING_SETTING_KEY, false),
-    [UPDATE_CHANNEL_SETTING_KEY]: getCurrentReleaseChannel().id,
+    [UPDATE_CHANNEL_SETTING_KEY]: distributionConfig.releaseDiscoveryEnabled
+      ? normalizeReleaseMode(store.get(UPDATE_CHANNEL_SETTING_KEY)) : getCurrentReleaseChannel().id,
     'enable_player_page_native_blur': NATIVE_BLUR_SUPPORTED && store.get('enable_player_page_native_blur') === true,
     'wallpaper_attach_mode': process.platform === 'win32' ? wallpaperWindowsAttachMode : null,
     [GPU_PREFERENCE_SETTING_KEY]: normalizeGpuPreference(store.get(GPU_PREFERENCE_SETTING_KEY)),
@@ -3976,12 +3931,13 @@ function getCurrentReleaseChannel() {
 }
 
 function normalizeUpdateChannelSelection(value) {
+  if (distributionConfig.releaseDiscoveryEnabled) return ['release', 'prerelease'].includes(value) ? value : null;
   const channel = typeof value === 'string' ? value.trim().toLowerCase() : '';
   return channel === 'realeco' || channel === 'limo' || channel === 'cielo' ? channel : null;
 }
 
 function getUpdateCheckSupportReason() {
-  return getCurrentReleaseChannel().updateEnabled ? null : 'channel';
+  return distributionConfig.releaseDiscoveryEnabled || getCurrentReleaseChannel().updateEnabled ? null : 'channel';
 }
 
 function isUpdateCheckSupported() {
@@ -4011,6 +3967,7 @@ function getDevUpdatePreviewVersion() {
 
 function isAutoUpdaterSupported() {
   return (
+    !distributionConfig.releaseDiscoveryEnabled &&
     process.platform === 'win32' &&
     isUpdateCheckSupported() &&
     app.isPackaged &&
@@ -4020,6 +3977,7 @@ function isAutoUpdaterSupported() {
 }
 
 function getAutoUpdateSupportReason() {
+  if (distributionConfig.releaseDiscoveryEnabled) return 'system';
   if (!getCurrentReleaseChannel().updateEnabled) {
     return 'channel';
   }
@@ -4348,7 +4306,7 @@ async function checkForUpdates({ manual = false } = {}) {
 // playback, provider requests or other live connections on the default one. Through net.request, not
 // session.fetch: a mirror answering a status outside 200-599 would make Electron's fetch throw out of reach
 // of any catch and take the main process down (netRequestText.cjs).
-function readUpdateMetadataText(url, signal) {
+function readUpdateMetadataText(url, signal, requestHeaders = {}) {
   return readNetRequestText({
     net: electronNet,
     session: session.fromPartition('folia-update-check'),
@@ -4356,6 +4314,7 @@ function readUpdateMetadataText(url, signal) {
     headers: {
       Accept: 'text/yaml, text/plain',
       'User-Agent': `Folia/${app.getVersion()}`,
+      ...requestHeaders,
     },
     signal,
     maxBytes: 256 * 1024,
@@ -4363,7 +4322,30 @@ function readUpdateMetadataText(url, signal) {
 }
 
 // Finds the newest version without the updater, only through this distribution's GitHub release path.
+let releaseDiscoveryGeneration = 0;
+async function checkForPublishedRelease() {
+  const generation = ++releaseDiscoveryGeneration;
+  const mode = normalizeReleaseMode(store.get(UPDATE_CHANNEL_SETTING_KEY));
+  const apply = patch => {
+    if (generation === releaseDiscoveryGeneration && normalizeReleaseMode(store.get(UPDATE_CHANNEL_SETTING_KEY)) === mode) {
+      setUpdateState(patch);
+    }
+    return getUpdateStatus();
+  };
+  setUpdateState({ status: 'checking', availableVersion: null, error: null, downloadProgress: null });
+  try {
+    const found = await discoverPublishedRelease({ readText: readUpdateMetadataText, mode,
+      platform: process.platform, arch: process.arch, version: app.getVersion() });
+    return apply({ status: found ? 'available' : 'latest', availableVersion: found?.version ?? null,
+      updateUrl: found?.url ?? FOLIA_RELEASES_URL, error: null, lastCheckedAt: Date.now(), checkedVia: 'github', githubFailed: false });
+  } catch (error) {
+    return apply({ status: 'error', availableVersion: null, updateUrl: FOLIA_RELEASES_URL,
+      error: error instanceof Error ? error.message : String(error), lastCheckedAt: Date.now(), githubFailed: true });
+  }
+}
+
 async function checkForManualUpdateAvailability() {
+  if (distributionConfig.releaseDiscoveryEnabled) return checkForPublishedRelease();
   const releaseChannel = getCurrentReleaseChannel();
   const discovery = getUpdateDiscoveryConfig(releaseChannel, FOLIA_GITHUB_REPOSITORY);
   if (!discovery) {
@@ -4420,7 +4402,7 @@ function markUpdateSeen(version) {
 
 async function openUpdateReleasePage(version) {
   const normalizedVersion = normalizeVersion(version || updateState.availableVersion);
-  const url = normalizedVersion
+  const url = distributionConfig.releaseDiscoveryEnabled ? ownReleaseUrl(normalizedVersion) : normalizedVersion
     ? getReleaseUrl(getCurrentReleaseChannel().id, normalizedVersion, FOLIA_RELEASES_URL)
     : updateState.updateUrl || FOLIA_RELEASES_URL;
 
@@ -4481,8 +4463,8 @@ function getGeminiResponseSchema() {
         type: 'OBJECT',
         description: 'Theme optimized for light/daylight mode',
         properties: {
-          name: { type: 'STRING', description: 'A creative name for this light theme in Chinese, strictly limited to 10 characters or less' },
-          description: { type: 'STRING', description: 'A creative 1-sentence description of the mood or visual concept in Chinese, strictly limited to 15 to 30 Chinese characters' },
+          name: { type: 'STRING', description: 'A creative name for this light theme in Traditional Chinese (Taiwan), strictly limited to 10 characters or less' },
+          description: { type: 'STRING', description: 'A creative 1-sentence description of the mood or visual concept in Traditional Chinese (Taiwan), strictly limited to 15 to 30 Chinese characters' },
           backgroundColor: { type: 'STRING', description: 'Hex code for light background (whites, creams, pastels)' },
           primaryColor: { type: 'STRING', description: 'Hex code for main text (dark color for contrast)' },
           accentColor: { type: 'STRING', description: 'Hex code for highlighted text/effects' },
@@ -4511,8 +4493,8 @@ function getGeminiResponseSchema() {
         type: 'OBJECT',
         description: 'Theme optimized for dark/midnight mode',
         properties: {
-          name: { type: 'STRING', description: 'A creative name for this dark theme in Chinese, strictly limited to 10 characters or less' },
-          description: { type: 'STRING', description: 'A creative 1-sentence description of the mood or visual concept in Chinese, strictly limited to 15 to 30 Chinese characters' },
+          name: { type: 'STRING', description: 'A creative name for this dark theme in Traditional Chinese (Taiwan), strictly limited to 10 characters or less' },
+          description: { type: 'STRING', description: 'A creative 1-sentence description of the mood or visual concept in Traditional Chinese (Taiwan), strictly limited to 15 to 30 Chinese characters' },
           backgroundColor: { type: 'STRING', description: 'Hex code for dark background (deep colors)' },
           primaryColor: { type: 'STRING', description: 'Hex code for main text (light color for contrast)' },
           accentColor: { type: 'STRING', description: 'Hex code for highlighted text/effects' },
@@ -4555,8 +4537,8 @@ const THEME_JSON_SCHEMA = {
       additionalProperties: false,
       description: 'Theme optimized for light/daylight mode',
       properties: {
-        name: { type: 'string', description: 'A creative name for this light theme in Chinese, strictly limited to 10 characters or less' },
-        description: { type: 'string', description: 'A creative 1-sentence description of the mood or visual concept in Chinese, strictly limited to 15 to 30 Chinese characters' },
+        name: { type: 'string', description: 'A creative name for this light theme in Traditional Chinese (Taiwan), strictly limited to 10 characters or less' },
+        description: { type: 'string', description: 'A creative 1-sentence description of the mood or visual concept in Traditional Chinese (Taiwan), strictly limited to 15 to 30 Chinese characters' },
         backgroundColor: { type: 'string', description: 'Hex code for light background' },
         primaryColor: { type: 'string', description: 'Hex code for main text (dark)' },
         accentColor: { type: 'string', description: 'Hex code for highlighted text/effects' },
@@ -4587,8 +4569,8 @@ const THEME_JSON_SCHEMA = {
       additionalProperties: false,
       description: 'Theme optimized for dark/midnight mode',
       properties: {
-        name: { type: 'string', description: 'A creative name for this dark theme in Chinese, strictly limited to 10 characters or less' },
-        description: { type: 'string', description: 'A creative 1-sentence description of the mood or visual concept in Chinese, strictly limited to 15 to 30 Chinese characters' },
+        name: { type: 'string', description: 'A creative name for this dark theme in Traditional Chinese (Taiwan), strictly limited to 10 characters or less' },
+        description: { type: 'string', description: 'A creative 1-sentence description of the mood or visual concept in Traditional Chinese (Taiwan), strictly limited to 15 to 30 Chinese characters' },
         backgroundColor: { type: 'string', description: 'Hex code for dark background' },
         primaryColor: { type: 'string', description: 'Hex code for main text (light)' },
         accentColor: { type: 'string', description: 'Hex code for highlighted text/effects' },
@@ -4624,13 +4606,13 @@ function buildThemeSystemPrompt(includeSchemaText = false) {
 DUAL THEME REQUIREMENTS:
 1. Generate TWO complete themes: one optimized for LIGHT/DAYLIGHT mode, one for DARK/MIDNIGHT mode.
 2. Both themes should capture the SAME emotional essence of the source text, but with appropriate color palettes for their respective modes.
-3. The theme names must be in Chinese and strictly limited to 10 characters or less. They should reflect both the mood AND the mode (e.g., "忧郁破晓" for light, "忧郁子夜" for dark).
-4. The theme description must be a brief, emotional sentence in Chinese (strictly limited to 15 to 30 Chinese characters) reflecting a stream-of-consciousness style with youth and literary characteristics, capturing a listener's immediate emotional reaction to this song. Do not write formal analytical text. Must be written from a first-person listener perspective.
+3. The theme names must be in Traditional Chinese (Taiwan) and strictly limited to 10 characters or less. They should reflect both the mood AND the mode (e.g., "憂鬱破曉" for light, "憂鬱子夜" for dark).
+4. The theme description must be a brief, emotional sentence in Traditional Chinese (Taiwan) (strictly limited to 15 to 30 Chinese characters) reflecting a stream-of-consciousness style with youth and literary characteristics, capturing a listener's immediate emotional reaction to this song. Do not write formal analytical text. Must be written from a first-person listener perspective.
    GUIDELINES FOR THE EXPRESSIVE STYLE:
    - Stream of Consciousness & Literary Vibe: Emphasize poetic, reflective, or introspective thoughts (e.g., emotional connection, existential thoughts, quiet solitude).
    - Youth & Nostalgia: Associate the mood with nostalgic memories of youth, dreams, seasons, or romantic longing.
    - Spatial & Situational Synesthesia: Translate the music's vibe into a vivid situation, atmosphere, weather, or imagery (e.g., summer breeze, starry sky, quiet room).
-   Examples for reference: "戴上耳机的那一刻，喧嚣的世界瞬间消失了。", "然后，这份爱编织了太阳和所有星星", "你的世界，也包括我在内吗？", "微醺的夏夜吹拂过一阵海风。", "青春是一种眺望的姿态！", "仿佛回到了那个满是汽水味和单车后座的夏天。"。
+   Examples for reference: "戴上耳機的那一刻，喧囂的世界瞬間消失了。", "然後，這份愛編織了太陽和所有星星", "你的世界，也包括我在內嗎？", "微醺的夏夜吹拂過一陣海風。", "青春是一種眺望的姿態！", "彷彿回到了那個滿是汽水味和單車後座的夏天。"。
 
 SOURCE MODE:
 1. If 'Pure instrumental' is yes, the source text below is the song title of a pure instrumental track, not lyrics.
@@ -6959,6 +6941,7 @@ ipcMain.handle('save-settings', firstParty('save-settings', (event, key, value) 
   }
 
   if (key === ENABLE_UPDATE_CHECK_SETTING_KEY) {
+    releaseDiscoveryGeneration++;
     if (Boolean(nextValue)) {
       checkForUpdates().catch((error) => {
         setUpdateState({
@@ -6984,7 +6967,8 @@ ipcMain.handle('save-settings', firstParty('save-settings', (event, key, value) 
   }
 
   if (key === UPDATE_CHANNEL_SETTING_KEY) {
-    const updater = ensureAutoUpdater();
+    releaseDiscoveryGeneration++;
+    const updater = distributionConfig.releaseDiscoveryEnabled ? null : ensureAutoUpdater();
     if (updater) {
       configureAutoUpdaterChannel(updater);
     }

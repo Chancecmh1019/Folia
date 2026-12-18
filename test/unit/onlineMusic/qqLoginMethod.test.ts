@@ -264,7 +264,7 @@ describe('QQ login channels declared by the backend', () => {
 
         // 两句在每种语言里都有（模组的语言文件），宿主共用的那两句在宿主的语言包里。
         expectInEveryLanguage('login.case.wrongScanApp', 'login.case.wrongScanAppMobileOnly');
-        const locales = await Promise.all(['en', 'in', 'zh-CN'].map(name => import(`@/i18n/locales/${name}.ts`)));
+        const locales = await Promise.all(['en', 'zh-TW', 'ja', 'ko'].map(name => import(`@/i18n/locales/${name}.ts`)));
         for (const locale of locales) {
             expect(locale.default.login.caseWrongScanApp).toEqual(expect.any(String));
             expect(locale.default.login.noteWrongScanApp).toEqual(expect.any(String));

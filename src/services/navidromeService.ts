@@ -40,6 +40,10 @@ const CONFIG_ORIGIN_KEY = 'navidrome_config_origin';
 // 用户在这个浏览器里清除过配置：之后不再自动套用 Docker 预置，免得刚登出一刷新又登回去。
 const PRESET_DISMISSED_KEY = 'navidrome_server_preset_dismissed';
 const MAX_STABLE_URL_SALT_CACHE_ENTRIES = 512;
+// Mornye's optional search appends remote Spotify rows as sp-<track id>.
+// Streaming one can download it on the server. Folia's personal-library
+// connection must play existing files only, including tracks restored from queues.
+const isDownloadOnDemandId = (id: string): boolean => /^sp-[a-zA-Z0-9]{22}$/.test(id);
 type SubsonicParamPrimitive = string | number | boolean;
 type SubsonicParamValue = SubsonicParamPrimitive | SubsonicParamPrimitive[];
 
@@ -544,6 +548,7 @@ export const navidromeApi = {
 
     // Fetches the full OpenSubsonic song payload, including ReplayGain when supported by the server.
     getSong: async (config: NavidromeConfig, id: string): Promise<SubsonicSong | null> => {
+        if (isDownloadOnDemandId(id)) return null;
         try {
             const res = await fetchSubsonic<SongResponse>(config, 'getSong', { id });
             if (res['subsonic-response'].status === 'ok') {
@@ -556,6 +561,7 @@ export const navidromeApi = {
     },
 
     getStreamUrl: (config: NavidromeConfig, songId: string, format?: string): string => {
+        if (isDownloadOnDemandId(songId)) throw new Error('This track is not in the personal music library.');
         const url = new URL(`${config.serverUrl}/rest/stream`);
         const authParams = buildStableUrlAuthParams(config, `stream:${songId}:${format || ''}`);
 
@@ -645,7 +651,9 @@ export const navidromeApi = {
                 albumOffset: albumOffset.toString(),
             });
             if (res['subsonic-response'].status === 'ok') {
-                return res['subsonic-response'].searchResult3 || {};
+                const result = res['subsonic-response'].searchResult3 || {};
+                if (!Array.isArray(result.song)) return result;
+                return { ...result, song: result.song.filter(song => !isDownloadOnDemandId(song.id)) };
             }
         } catch (e) {
             console.error('[Navidrome] search failed:', e);

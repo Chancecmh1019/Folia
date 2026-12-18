@@ -1,6 +1,6 @@
 // shared/lyricSegmentationPrompt.mjs
 // Lyric word-segmentation prompt and response parser, shared by the ESM runtimes:
-// the browser client (which shows the prompt for the copy-and-paste path), the Vercel
+// the browser client (which shows the prompt for the copy-and-paste path), the previous host
 // handler, and the Cloudflare Worker. Mirrored verbatim in the .cjs file for Electron's
 // main process; test/unit/lyrics/lyricSegmentationPrompt.test.ts asserts the two agree.
 

@@ -23,7 +23,7 @@ export default defineVisualizer({
     mode: 'metaphor',
     order: 29.5,
     labelKey: 'ui.visualizerMetaphor',
-    labelFallback: '隐喻',
+    labelFallback: '隱喻',
     previewSeed: 'metaphor',
     previewStartOffset: 0,
     // 隐喻：两颗融在一起的墨球，旁边一小滴，底下一排网点

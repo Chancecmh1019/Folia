@@ -25,7 +25,7 @@ import { kitMotionTokens, useKitReducedMotion } from './settings/kit/motion';
 import { parseNumberText } from './settings/kit/numberText';
 import { SETTINGS_PAGES, SETTINGS_PAGE_OPTIONS } from './settings/pages';
 import HelpPage from './settings/pages/HelpPage';
-import { SettingsPageContext, type CacheCategory, type SettingsPageContextValue } from './settings/pages/settingsPageContext';
+import { SettingsPageContext, type CacheCategory, type ElectronSettingsState, type SettingsPageContextValue } from './settings/pages/settingsPageContext';
 import { AiHelpPromptModal } from './AiHelpPromptModal';
 import ReleaseNotesDialog from './ReleaseNotesDialog';
 import meowImageUrl from '../../../build/miao.png';
@@ -119,13 +119,7 @@ interface SettingsModalProps {
 
 const QUARK_DOWNLOAD_URL = 'https://pan.quark.cn/s/6e4c6fa3bc6f';
 const BAIDU_DOWNLOAD_URL = 'https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia';
-const DEFAULT_UPDATE_CHANNEL: 'realeco' | 'limo' | 'cielo' | 'internal' = __APP_RELEASE_CHANNEL__ === 'limo'
-    ? 'limo'
-    : __APP_RELEASE_CHANNEL__ === 'cielo'
-        ? 'cielo'
-        : __APP_RELEASE_CHANNEL__ === 'internal'
-            ? 'internal'
-            : 'realeco';
+const DEFAULT_UPDATE_CHANNEL = 'release' as const;
 
 // Synchronous on purpose: the first render has to know which sections exist before the isElectron state below settles.
 const hasElectronBridge = () => typeof window !== 'undefined' && Boolean((window as any).electron);
@@ -407,7 +401,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     // Electron Settings State
     // Seeded synchronously so a remembered desktop/mods section has its title on the first frame; the effect below still confirms it.
     const [isElectron, setIsElectron] = useState(hasElectronBridge);
-    const [electronSettings, setElectronSettings] = useState({
+    const [electronSettings, setElectronSettings] = useState<ElectronSettingsState>({
         GEMINI_API_KEY: '',
         // Blank: the default model, worked out when the request is made (nothing is written back).
         GEMINI_API_MODEL: '',
@@ -670,7 +664,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         }
     };
 
-    const handleUpdateChannelChange = async (channel: 'realeco' | 'limo' | 'cielo') => {
+    const handleUpdateChannelChange = async (channel: 'release' | 'prerelease') => {
         if (!window.electron?.saveSettings) {
             return;
         }
@@ -884,7 +878,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     };
 
     const overlayBackground = isDaylight ? 'rgba(0,0,0,0.32)' : 'rgba(0,0,0,0.5)';
-    const shellTransition = { duration: 0.24, ease: 'easeOut' as const };
+    // Keep the web settings surface opaque when presented. On phones an opacity transition
+    // exposes the darker backdrop while the browser is recompositing the underlying player.
+    const steadyWebSettings = !isElectron;
+    const shellTransition = { duration: steadyWebSettings ? 0 : 0.24, ease: 'easeOut' as const };
     // The move is one transform rather than y and scale. motion hands opacity and transform to the
     // browser's compositor but steps y and scale itself on the page's frames, so when the page was
     // busy while the window opened (opening on the options tab counts the cache, a 125-175 ms task
@@ -1200,9 +1197,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
     return (
         <motion.div
-            initial={{ opacity: 0 }}
+            initial={steadyWebSettings ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: steadyWebSettings ? 1 : 0 }}
             transition={shellTransition}
             data-folia-keyboard-window="true"
             data-ponder-page-scope={activeTab === 'help' ? 'help-page' : 'settings-page'}
@@ -1212,11 +1209,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             onClick={(event) => handleBackdropClose(event, onClose)}
         >
             <motion.div
-                {...panelMotion}
+                {...(steadyWebSettings ? { initial: false as const } : panelMotion)}
                 transition={shellTransition}
                 role="dialog"
                 aria-modal="true"
                 aria-label={t('options.settingsWindowName')}
+                data-folia-web-settings={steadyWebSettings ? "true" : undefined}
                 className="st-window relative flex h-[90vh] w-full flex-col overflow-hidden rounded-2xl bg-[var(--st-win)] text-[color:var(--st-t1)] shadow-[0_36px_90px_rgba(0,0,0,0.5),0_0_0_1px_var(--st-line2)] md:grid md:h-[86vh] md:w-[960px] md:grid-cols-[212px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
                 style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(reducedKitMotion) }}
                 onClick={(event) => event.stopPropagation()}

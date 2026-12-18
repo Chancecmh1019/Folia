@@ -92,7 +92,7 @@ export function fakeGitHub() {
         checks(sha) {
             const pull = [...pulls.values()].find(entry => entry.head === sha);
             const state = pull?.ci ?? 'pending';
-            return { runs: [{ name: 'Vercel', status: 'completed', conclusion: 'failure' }, { name: 'test', status: state === 'pending' ? 'in_progress' : 'completed', conclusion: state === 'pending' ? null : state }], statuses: [] };
+            return { runs: [{ name: 'OptionalPreview', status: 'completed', conclusion: 'failure' }, { name: 'test', status: state === 'pending' ? 'in_progress' : 'completed', conclusion: state === 'pending' ? null : state }], statuses: [] };
         },
         findPull: branch => {
             const found = [...pulls.values()].find(entry => entry.headRef === branch && !entry.crossRepo);
