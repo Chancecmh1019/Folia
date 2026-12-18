@@ -84,6 +84,7 @@ async function main() {
       const state = await page.evaluate(readStartup).catch(() => null);
       const packagedState = await instance.evaluate(({ app, BrowserWindow }) => ({
         packaged: app.isPackaged,
+        version: app.getVersion(),
         ready: app.isReady(),
         windows: BrowserWindow.getAllWindows().length,
       })).catch(() => null);
@@ -92,13 +93,14 @@ async function main() {
     }
     const actual = await instance.evaluate(({ app }) => ({
       packaged: app.isPackaged,
+      version: app.getVersion(),
       arch: process.arch,
       sandboxDisabled: app.commandLine.hasSwitch('no-sandbox'),
       userData: app.getPath('userData'),
       sessionData: app.getPath('sessionData'),
     }));
     assert.deepEqual(actual, {
-      packaged: true, arch: 'arm64', sandboxDisabled: false,
+      packaged: true, version, arch: 'arm64', sandboxDisabled: false,
       userData: profile, sessionData: path.join(profile, 'chromium-session'),
     });
     assert.equal(fs.existsSync(priorProfile), false);

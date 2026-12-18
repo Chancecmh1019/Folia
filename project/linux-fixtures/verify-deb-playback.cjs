@@ -46,6 +46,7 @@ async function main() {
     undefined, { timeout: 60_000 });
     const observed = await instance.evaluate(({ app }) => ({
       packaged: app.isPackaged,
+      version: app.getVersion(),
       sandboxDisabled: app.commandLine.hasSwitch('no-sandbox'),
       appDataPath: app.getPath('userData'),
       sessionPath: app.getPath('sessionData'),
@@ -53,6 +54,7 @@ async function main() {
     const own = path.join(config, 'Folia');
     assert.deepEqual(observed, {
       packaged: true,
+      version,
       sandboxDisabled: false,
       appDataPath: own,
       sessionPath: path.join(own, 'chromium-session'),

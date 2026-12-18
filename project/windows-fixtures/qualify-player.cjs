@@ -117,6 +117,7 @@ async function qualifyPlayer() {
     const archive = path.join(path.dirname(installed.program), 'resources', 'app.asar');
     const packaged = JSON.parse(extractFile(archive, 'package.json').toString('utf8'));
     assert.equal(createDesktopIdentity(packaged).appId, independent.appId);
+    assert.equal(packaged.version, manifest.version);
     assert.equal(packaged.productName, 'Folia');
     const builtins = sources.split(',').filter(Boolean).sort();
     assert.deepEqual(packaged.foliaBundledSources.slice().sort(), builtins);
@@ -162,10 +163,11 @@ async function qualifyPlayer() {
         console.log('PASS fresh Windows profile renders Traditional Chinese');
       }
       const real = await app.evaluate(({ app }) => ({
-        packaged: app.isPackaged, userData: app.getPath('userData'), sessionData: app.getPath('sessionData'),
+        packaged: app.isPackaged, version: app.getVersion(), userData: app.getPath('userData'), sessionData: app.getPath('sessionData'),
       }));
       const profile = expectedProfile(independent);
       assert(real.packaged, 'Not the packaged application');
+      assert.equal(real.version, manifest.version);
       assert.equal(path.normalize(real.userData).toLowerCase(), path.normalize(profile).toLowerCase());
       assert.equal(path.normalize(real.sessionData).toLowerCase(), path.join(profile, 'chromium-session').toLowerCase());
       assert.equal(fs.existsSync(legacy), false);

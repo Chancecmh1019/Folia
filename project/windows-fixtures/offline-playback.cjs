@@ -24,27 +24,64 @@ function generateWave() {
   return wave.toString('base64');
 }
 
+const LOCAL_LIBRARY_LABEL = /^(?:Folder|本地|フォルダー|폴더)$/u;
+const IMPORT_FOLDER_LABEL = /^(?:Import Folder|匯入資料夾|フォルダーをインポート|폴더 가져오기)$/u;
+
 async function openLibraryAfterOnboarding(page) {
-  const library = page.locator('[aria-label="Folder"]');
+  const wideLibrary = page.locator('[data-home-group="local"]');
+  const compactMenu = page.getByTestId('home-tabs-menu');
+  const compactLibrary = compactMenu.getByRole('button', { name: LOCAL_LIBRARY_LABEL });
+  const compactToggle = page.getByTestId('home-tabs-menu-toggle');
   const prompt = page.getByTestId('playback-entry-view-prompt');
+  const gridOption = prompt.locator('[data-onboarding-library-suite="grid"]');
   const continuePrompt = prompt.getByTestId('playback-entry-view-prompt-next')
     .or(prompt.getByTestId('playback-entry-view-prompt-confirm'));
+  const releaseNotes = page.getByTestId('release-notes-dialog');
+  const ponder = page.getByTestId('ponder-onboarding');
   const deadline = Date.now() + 30_000;
   let lastTimeout;
 
-  // Electron may rehydrate its preferences after reload and withdraw a prompt
-  // mid-animation. Re-evaluate what is actionable instead of waiting for the
-  // withdrawn control to come back. Only a real click on Folder can succeed.
+  // The Windows runner may render the compact navigation. Finish only known
+  // onboarding pages, then interact with the real Folder control in either layout.
+  // Prefer stable IDs over relying on the renderer restoring English on reload.
   while (Date.now() < deadline) {
-    const action = await prompt.isVisible() ? continuePrompt : library;
+    let action;
+    let opensLibrary = false;
+    if (await releaseNotes.isVisible()) {
+      action = page.getByTestId('release-notes-close');
+    } else if (await prompt.isVisible()) {
+      action = await gridOption.isVisible() && await gridOption.getAttribute('aria-pressed') !== 'true'
+        ? gridOption : continuePrompt;
+    } else if (await ponder.isVisible()) {
+      action = ponder.getByTestId('ponder-onboarding-skip-button');
+    } else if (await wideLibrary.isVisible()) {
+      action = wideLibrary;
+      opensLibrary = true;
+    } else if (await compactMenu.isVisible()) {
+      action = compactLibrary;
+      opensLibrary = true;
+    } else {
+      action = compactToggle;
+    }
     try {
       await action.click({ timeout: Math.min(750, Math.max(1, deadline - Date.now())) });
-      if (action === library) return;
+      if (opensLibrary) return;
     } catch (error) {
       if (error.name !== 'TimeoutError') throw error;
       lastTimeout = error;
     }
   }
+  const diagnostic = await page.evaluate(() => ({
+    language: document.documentElement.lang,
+    width: window.innerWidth,
+    suite: localStorage.getItem('library_suite'),
+    prompt: document.querySelector('[data-testid="playback-entry-view-prompt"]')?.getAttribute('data-onboarding-page') ?? null,
+    release: Boolean(document.querySelector('[data-testid="release-notes-dialog"]')),
+    ponder: Boolean(document.querySelector('[data-testid="ponder-onboarding"]')),
+    compactToggle: Boolean(document.querySelector('[data-testid="home-tabs-menu-toggle"]')),
+    localGroup: Boolean(document.querySelector('[data-home-group="local"]')),
+  }));
+  console.error('Native library navigation state:', diagnostic);
   throw new Error('Could not open the library after startup onboarding', { cause: lastTimeout });
 }
 
@@ -86,7 +123,7 @@ async function exerciseOfflinePlayback(page, version, {
   }, { wave: generateWave(), trackName, folderName });
 
   await openLibraryAfterOnboarding(page);
-  await page.getByRole('button', { name: 'Import Folder', exact: true }).first().click({ timeout: 20_000 });
+  await page.getByRole('button', { name: IMPORT_FOLDER_LABEL }).first().click({ timeout: 20_000 });
   // A folder appearing on the carousel proves import created a group, not that
   // the detail view opened. Use its real keyboard activation and assert the
   // visible track row, not the first matching node in the transition tree.
