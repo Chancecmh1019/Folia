@@ -1796,6 +1796,17 @@ describe('autoMatchBestLyric', () => {
             expect(fetchQQLyricsMock.mock.calls.map(call => call[0].qqMid)).toEqual(['lines-edition', 'words-edition']);
         });
 
+        it('checks the exact QQ duplicate after a confirmed empty lyric response', async () => {
+            searchQQLyricsMock.mockResolvedValue([lines, live, words]);
+            const getLyrics = vi.spyOn(qqProvider().lyrics!, 'getLyrics')
+                .mockResolvedValueOnce(null)
+                .mockResolvedValueOnce({ lyrics: createLyrics(false), isPureMusic: false });
+            expect(await autoMatchBestLyric('Idol', 'YOASOBI', 214000, { album: 'Idol', automaticSourceMode: 'qq-only' }))
+                .toMatchObject({ source: 'qq', qqMid: 'words-edition', lyrics: { isWordByWord: false } });
+            expect(getLyrics.mock.calls.map(call => call[0].qqMid)).toEqual(['lines-edition', 'words-edition']);
+            expect(cloudSearchMock).not.toHaveBeenCalled();
+        });
+
         it('keeps usable timing when the optional duplicate fails and does not treat the first request failure as absent lyrics', async () => {
             searchQQLyricsMock.mockResolvedValue([lines, words]);
             fetchQQLyricsMock.mockResolvedValueOnce(createLyrics(false)).mockRejectedValueOnce(new Error('offline'));
