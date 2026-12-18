@@ -37,6 +37,8 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify isolated Coward playback HAR classifier (offline)
+        run: node --test test/unit/cowardPlaybackTrace.test.mjs
       - name: Verify Cloudflare catalog contracts
         run: node --test project/kugou-catalog.test.cjs
       - run: npm run test:unit -- test/unit/worker/foliaRoutes.test.ts test/unit/onlineMusic/qqServerlessAdapter.test.ts
