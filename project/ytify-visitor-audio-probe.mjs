@@ -223,7 +223,7 @@ try {
     );
   } catch (error) {
     result.independentOriginFailure = String(error?.message || error)
-      .split('\\n')[0].replace(/https?:\\/\\/[^\\s]+/gu, '[media URL]').slice(0, 180);
+      .split('\n')[0].replace(/https?:\/\/[^\s]+/gu, '[media URL]').slice(0, 180);
   }
 } catch (err) {
   result.failedAt = stage;
