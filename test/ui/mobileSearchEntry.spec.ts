@@ -72,22 +72,31 @@ test('phone settings keeps the page opaque when switching categories', async ({ 
     await settings.getByTestId('settings-nav-toggle').tap();
 
     const samples = await page.evaluateHandle(() => {
-        const originalPage = document.querySelector('.st-window .st-page-in');
+        const selector = '.st-window .st-page-in';
+        const originalPage = document.querySelector(selector);
         const observations: number[] = [];
-        // Sampling starts before the category tap, so the first paint of the new page is included.
-        const end = performance.now() + 1200;
-        const sample = () => {
-            const content = document.querySelector('.st-window .st-page-in');
-            if (content && content !== originalPage) observations.push(Number(getComputedStyle(content).opacity));
-            if (performance.now() < end) requestAnimationFrame(sample);
-        };
-        requestAnimationFrame(sample);
-        return observations;
+        // Start measuring on the DOM swap, not on a timer that can expire
+        // while Playwright is still waiting for the touch target to settle.
+        const observer = new MutationObserver(() => {
+            const content = document.querySelector(selector);
+            if (!content || content === originalPage) return;
+            observer.disconnect();
+            const sample = () => {
+                observations.push(Number(getComputedStyle(content).opacity));
+                if (observations.length < 4) requestAnimationFrame(sample);
+            };
+            sample();
+        });
+        observer.observe(document.querySelector('.st-window')!, { childList: true, subtree: true });
+        return { observations, stop: () => observer.disconnect() };
     });
-    await settings.getByTestId('settings-nav-drawer').getByRole('button', { name: 'Playback', exact: true }).tap();
-    await expect.poll(() => samples.evaluate(values => values.length)).toBeGreaterThan(2);
-    const observations = await samples.jsonValue();
-    await samples.dispose();
-    expect(Math.min(...observations)).toBe(1);
+    try {
+        await settings.getByTestId('settings-nav-drawer').getByRole('button', { name: 'Playback', exact: true }).tap();
+        await expect.poll(() => samples.evaluate(({ observations }) => observations.length)).toBe(4);
+        expect(await samples.evaluate(({ observations }) => observations)).toEqual([1, 1, 1, 1]);
+    } finally {
+        await samples.evaluate(({ stop }) => stop());
+        await samples.dispose();
+    }
     expect(navigations).toBe(0);
 });
