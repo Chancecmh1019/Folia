@@ -1227,11 +1227,11 @@ export default {
     "openPage": "このページのガイドを開く",
     "onboarding": {
       "title": "Ponder を使ってみる",
-      "description": "{{mod}} + G を長押しすると、現在のページのガイドが開きます。",
+      "description": "カプセルの表示がいっぱいになるまで {{mod}} + G を長押しすると、現在のページのガイドが開きます。",
       "touchDescription": "下のボタンを押して、現在のページのガイドを開きます。",
       "shortcut": "{{mod}} + G を長押し",
       "skip": "今はスキップ",
-      "perfAction": "詳細なパフォーマンスチェックを実行",
+      "perfAction": "パフォーマンス測定を開始",
       "perfDescription": "設定画面と同じテストで、お使いのコンピューターに適した再生設定を確認できます。結果を適用しない限り、設定は変更されません。"
     },
     "anchors": {
@@ -5353,9 +5353,9 @@ export default {
     "reduceMotionSettingsScrollDesc": "設定項目への移動時に、滑らかにスクロールせずすぐに移動します。",
     "visualizerFrameRate": "アニメーションのフレームレート上限（試験機能）",
     "visualizerFrameRateDesc": "アニメーションのフレームレートを制限します。予期しない問題が発生する場合があります。",
-    "perfCheck": "パフォーマンスの確認",
+    "perfCheck": "パフォーマンス測定",
     "perfCheckDesc": "歌詞アニメーションの再生と楽曲の解析を約 1 分間同時に行い、表示の滑らかさを確認します。フレームレート上限、解像度、アンチエイリアスの設定による違いも比較します。",
-    "perfCheckRun": "確認を開始",
+    "perfCheckRun": "パフォーマンス測定を開始",
     "glowBlurQuantize": "Linux での歌詞アニメーションの停止を防止",
     "glowBlurQuantizeDesc": "一部の歌詞アニメーションで、発光効果の描画方法を変更します。",
     "glowBlurQuantizeDocs": "ドキュメント",
@@ -7386,6 +7386,106 @@ export default {
       "settings-update-channel": {
         "title": "更新チャンネル",
         "description": "デスクトップアプリが使用するリリースチャンネルを選びます。"
+      },
+      "desktop-toggle-voice-input-pause": {
+        "title": "音声入力時に一時停止",
+        "description": "音声入力中に再生を一時停止するか切り替えます。"
+      },
+      "desktop-toggle-prevent-display-sleep": {
+        "title": "再生中の画面スリープを防止",
+        "description": "音楽を再生している間、画面をオンに保ちます。"
+      },
+      "settings-ui-zoom": {
+        "title": "インターフェースの拡大率設定",
+        "description": "メインウィンドウ全体の拡大率設定を開きます。"
+      },
+      "ui-zoom-toggle": {
+        "title": "インターフェースの拡大／縮小",
+        "description": "メインウィンドウ全体に指定の拡大率を適用するか切り替えます。"
+      },
+      "ui-zoom-in": {
+        "title": "インターフェースを拡大",
+        "description": "メインウィンドウ全体を一段階拡大します。"
+      },
+      "ui-zoom-out": {
+        "title": "インターフェースを縮小",
+        "description": "メインウィンドウ全体を一段階縮小します。"
+      },
+      "desktop-toggle-background-throttling": {
+        "title": "バックグラウンド描画の抑制",
+        "description": "Foliaの最小化中や非表示中に、描画負荷を抑えて歌詞アニメーションを停止するか切り替えます。"
+      },
+      "desktop-toggle-community-mods": {
+        "title": "コミュニティ拡張機能",
+        "description": "公式の音楽ソース拡張機能以外のインストールと実行を許可するか切り替えます。"
+      },
+      "settings-graphics": {
+        "title": "グラフィック設定",
+        "description": "静止表示、フレームレート上限、Linuxの発光描画の修正、動きの軽減に関する設定を開きます。"
+      },
+      "settings-gpu-preference": {
+        "title": "描画用GPUの設定",
+        "description": "描画に使用するグラフィックカードの選択画面を開きます。"
+      },
+      "gpu-preference-auto": {
+        "title": "描画用GPU：自動",
+        "description": "グラフィックカードの選択をWindowsに任せます。再起動後に適用されます。"
+      },
+      "gpu-preference-high-performance": {
+        "title": "描画用GPU：高パフォーマンス",
+        "description": "専用GPUで描画します。再起動後に適用されます。"
+      },
+      "gpu-preference-low-power": {
+        "title": "描画用GPU：省電力",
+        "description": "内蔵GPUで描画します。再起動後に適用されます。"
+      },
+      "settings-mods": {
+        "title": "拡張機能の設定",
+        "description": "拡張機能システムの切り替えと、インストール済みの拡張機能一覧を開きます。"
+      },
+      "settings-lab": {
+        "title": "プレーヤー画面の表示設定",
+        "description": "プレーヤー画面の各要素を非表示または固定する設定を開きます。"
+      },
+      "settings-player-bottom-bar-position": {
+        "title": "下部バーの位置を調整",
+        "description": "プレーヤーの下部バーとパネルボタンをドラッグして高さを調整します。独自の位置を指定していない楽曲カードも一緒に移動します。"
+      },
+      "settings-player-control-slots": {
+        "title": "プレーヤーボタンの配置",
+        "description": "進行状況バーの横と操作ボタン群にあるボタンを配置します。"
+      },
+      "video-layer-toggle": {
+        "title": "歌詞の背後に動画を表示",
+        "description": "歌詞の背後にある無音の動画レイヤーを表示または非表示にします。"
+      },
+      "video-layer-pick": {
+        "title": "動画レイヤー：ローカル動画を選択",
+        "description": "歌詞の背後で再生するローカル動画を選びます。"
+      },
+      "visualizer-toggle-random-per-song": {
+        "title": "楽曲ごとにビジュアライザーをランダム選択",
+        "description": "楽曲が切り替わるたびに歌詞アニメーションをランダムに選ぶか切り替えます。"
+      },
+      "visualizer-machi-camera-bar": {
+        "title": "Machi：ファインダー",
+        "description": "視点、フォーカス、絞り、漂い方を調整するためのMachiのファインダーを表示または非表示にします。"
+      },
+      "visualizer-nebbia-behind-cycle": {
+        "title": "Nebbia：窓の外の風景を切り替え",
+        "description": "窓の外を夜の通り、Dream Sea Glow、現在の背景の間で切り替えます。手前の窓ガラスは変わりません。"
+      },
+      "visualizer-nebbia-glass-cycle": {
+        "title": "Nebbia：窓ガラスの効果を切り替え",
+        "description": "手前の窓ガラスの効果を雨、露、雪の間で切り替えます。"
+      },
+      "visualizer-toggle-glow-blur-quantize": {
+        "title": "Linuxの歌詞アニメーション停止を修正",
+        "description": "一部の歌詞アニメーションの発光描画方法を変え、Linuxで長時間再生後にときどき停止する問題を防ぎます。"
+      },
+      "perf-check-run": {
+        "title": "パフォーマンス測定を開始",
+        "description": "解析を動かした状態で歌詞アニメーションのフレームレートを測定し、フレーム上限、解像度、アンチエイリアスを試します。"
       }
     }
   }

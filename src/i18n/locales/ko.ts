@@ -1227,11 +1227,11 @@ export default {
     "openPage": "이 페이지 안내 열기",
     "onboarding": {
       "title": "Ponder 알아보기",
-      "description": "{{mod}} + G를 길게 누르면 현재 페이지 안내를 열 수 있습니다.",
+      "description": "캡슐이 다 찰 때까지 {{mod}} + G를 길게 누르면 현재 페이지 안내가 열립니다.",
       "touchDescription": "아래 버튼을 눌러 현재 페이지 안내를 열어 주세요.",
       "shortcut": "{{mod}} + G 길게 누르기",
       "skip": "지금은 건너뛰기",
-      "perfAction": "전체 성능 점검 실행",
+      "perfAction": "성능 테스트 시작",
       "perfDescription": "설정과 동일한 테스트로 이 컴퓨터에 맞는 재생 설정을 확인하실 수 있습니다. 결과를 적용하실 때만 기존 설정이 변경됩니다."
     },
     "anchors": {
@@ -5353,9 +5353,9 @@ export default {
     "reduceMotionSettingsScrollDesc": "설정 항목으로 이동할 때 부드럽게 스크롤하지 않고 바로 이동합니다.",
     "visualizerFrameRate": "애니메이션 프레임 속도 제한(실험 기능)",
     "visualizerFrameRateDesc": "애니메이션의 프레임 속도를 제한합니다. 예상치 못한 문제가 생길 수 있습니다.",
-    "perfCheck": "성능 점검",
+    "perfCheck": "성능 테스트",
     "perfCheckDesc": "약 1분 동안 가사 애니메이션을 재생하면서 음악을 분석하여 화면이 부드럽게 유지되는지 확인합니다. 프레임 속도 제한, 해상도, 앤티앨리어싱 설정에 따른 차이도 비교합니다.",
-    "perfCheckRun": "점검 시작",
+    "perfCheckRun": "성능 테스트 시작",
     "glowBlurQuantize": "Linux에서 가사 애니메이션 멈춤 완화",
     "glowBlurQuantizeDesc": "일부 가사 애니메이션의 발광 효과를 그리는 방식을 변경합니다.",
     "glowBlurQuantizeDocs": "문서",
@@ -7386,6 +7386,106 @@ export default {
       "settings-update-channel": {
         "title": "업데이트 채널",
         "description": "데스크톱 앱에서 사용할 릴리스 채널을 선택합니다."
+      },
+      "desktop-toggle-voice-input-pause": {
+        "title": "음성 입력 중 일시 정지",
+        "description": "음성 입력 중 재생을 일시 정지할지 전환합니다."
+      },
+      "desktop-toggle-prevent-display-sleep": {
+        "title": "재생 중 화면 절전 방지",
+        "description": "음악을 재생하는 동안 화면이 꺼지지 않도록 합니다."
+      },
+      "settings-ui-zoom": {
+        "title": "인터페이스 확대 비율 설정",
+        "description": "기본 창 전체의 확대 비율 설정을 엽니다."
+      },
+      "ui-zoom-toggle": {
+        "title": "인터페이스 확대/축소",
+        "description": "설정한 확대 비율을 기본 창 전체에 적용할지 전환합니다."
+      },
+      "ui-zoom-in": {
+        "title": "인터페이스 확대",
+        "description": "기본 창 전체의 확대 비율을 한 단계 높입니다."
+      },
+      "ui-zoom-out": {
+        "title": "인터페이스 축소",
+        "description": "기본 창 전체의 확대 비율을 한 단계 낮춥니다."
+      },
+      "desktop-toggle-background-throttling": {
+        "title": "백그라운드 렌더링 제한",
+        "description": "Folia가 최소화되거나 숨겨져 있을 때 렌더링을 제한하고 가사 애니메이션을 멈출지 전환합니다."
+      },
+      "desktop-toggle-community-mods": {
+        "title": "커뮤니티 확장 기능",
+        "description": "공식 음악 소스 확장 기능 이외의 확장 기능을 설치하고 실행할 수 있도록 허용할지 전환합니다."
+      },
+      "settings-graphics": {
+        "title": "그래픽 설정",
+        "description": "정적 모드, 프레임 속도 제한, Linux 발광 효과 수정, 동작 줄이기 설정을 엽니다."
+      },
+      "settings-gpu-preference": {
+        "title": "렌더링 GPU 설정",
+        "description": "앱 렌더링에 사용할 그래픽 카드를 선택하는 설정을 엽니다."
+      },
+      "gpu-preference-auto": {
+        "title": "렌더링 GPU: 자동",
+        "description": "Windows가 그래픽 카드를 선택합니다. 다시 시작한 뒤 적용됩니다."
+      },
+      "gpu-preference-high-performance": {
+        "title": "렌더링 GPU: 고성능",
+        "description": "외장 GPU로 렌더링합니다. 다시 시작한 뒤 적용됩니다."
+      },
+      "gpu-preference-low-power": {
+        "title": "렌더링 GPU: 절전",
+        "description": "내장 GPU로 렌더링합니다. 다시 시작한 뒤 적용됩니다."
+      },
+      "settings-mods": {
+        "title": "확장 기능 설정",
+        "description": "확장 기능 시스템 스위치와 설치된 확장 기능 목록을 엽니다."
+      },
+      "settings-lab": {
+        "title": "플레이어 화면 표시 설정",
+        "description": "플레이어 화면의 각 요소를 숨기거나 고정하는 설정을 엽니다."
+      },
+      "settings-player-bottom-bar-position": {
+        "title": "하단 막대 위치 조정",
+        "description": "플레이어 하단 막대와 패널 버튼을 드래그해 높이를 조정합니다. 곡 카드에 별도 위치를 지정하지 않았다면 함께 이동합니다."
+      },
+      "settings-player-control-slots": {
+        "title": "플레이어 버튼 슬롯",
+        "description": "진행 막대 옆 두 버튼과 별도로 모인 버튼을 배치합니다."
+      },
+      "video-layer-toggle": {
+        "title": "가사 뒤 동영상 레이어",
+        "description": "가사 뒤에 무음 동영상 레이어를 표시하거나 숨깁니다."
+      },
+      "video-layer-pick": {
+        "title": "동영상 레이어: 로컬 동영상 선택",
+        "description": "가사 뒤에서 재생할 로컬 동영상을 선택합니다."
+      },
+      "visualizer-toggle-random-per-song": {
+        "title": "곡마다 시각화 무작위 선택",
+        "description": "곡이 바뀔 때마다 가사 애니메이션 모드를 무작위로 선택할지 전환합니다."
+      },
+      "visualizer-machi-camera-bar": {
+        "title": "Machi: 뷰파인더",
+        "description": "시점, 초점, 조리개, 움직임을 조정하는 Machi 뷰파인더를 플레이어에서 표시하거나 숨깁니다."
+      },
+      "visualizer-nebbia-behind-cycle": {
+        "title": "Nebbia: 창밖 풍경 전환",
+        "description": "창밖을 밤거리, Dream Sea Glow, 현재 배경 사이에서 바꿉니다. 앞쪽 창유리는 그대로 유지됩니다."
+      },
+      "visualizer-nebbia-glass-cycle": {
+        "title": "Nebbia: 앞쪽 창유리 효과 전환",
+        "description": "앞쪽 창유리 효과를 비, 이슬, 눈 사이에서 바꿉니다."
+      },
+      "visualizer-toggle-glow-blur-quantize": {
+        "title": "Linux 가사 애니메이션 멈춤 수정",
+        "description": "일부 가사 애니메이션의 발광 처리 방식을 변경해 Linux에서 오래 재생한 뒤 간헐적으로 멈추는 문제를 방지합니다."
+      },
+      "perf-check-run": {
+        "title": "성능 테스트 시작",
+        "description": "분석을 켠 상태에서 가사 애니메이션의 프레임 속도를 측정하고 프레임 제한, 해상도, 안티앨리어싱을 시험합니다."
       }
     }
   }

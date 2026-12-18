@@ -248,3 +248,14 @@ describe.each([["ja", ja], ["ko", ko]] as const)("%s Ponder interface", (_langua
         }
     });
 });
+
+describe.each([['ja', ja], ['ko', ko]] as const)('%s performance test wording', (_language, bundle) => {
+    it('uses the same benchmark name in first-run onboarding, the command palette, Settings and the benchmark window', () => {
+        const name = bundle.perfCheck.title;
+        const action = bundle.options.perfCheckRun;
+        expect(bundle.options.perfCheck).toBe(name);
+        expect(action).toContain(name);
+        expect(bundle.ponder.onboarding.perfAction).toBe(action);
+        expect(bundle.commandPalette.commands['perf-check-run'].title).toBe(action);
+    });
+});
