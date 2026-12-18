@@ -13,7 +13,7 @@ describe.each([['ja', ja], ['ko', ko]] as const)('%s translated interface sectio
         'lyricExport', 'lyricFile', 'lyricSegmentation', 'animation', 'listeningRank', 'lyricProvider', 'globalLyricOffset', 'lyricFilter', 'replayGain', 'playbackEntryView',
         'playlist', 'foliaPlaylist', 'foliaPlaylistOrder', 'localPlaylistOrder', 'localCollectionCover', 'localMusic', 'localFolderAccess', 'ui', 'home', 'status', 'notifications', 'remote', 'sourcesSettings', 'navidrome', 'sourcesOnboarding', 'externalSources', 'recommendationPreferences', 'userGuide', 'help', 'aiHelp', 'theme', 'personalFmMode', 'lyricStaff',
         'libraryBravais', 'libraryBravaisHome', 'libraryBravaisCollection', 'libraryTui', 'wallTools', 'foliaPlaylistFile', 'foliaTransfer',
-        'libraryBravaisArtist', 'localLibrarySettings', 'artistGrid', 'librarySuiteOnboarding', 'libraryBravaisAlbum', 'libraryBravaisAccount', 'hifi', 'scratchpad'] as const;
+        'libraryBravaisArtist', 'localLibrarySettings', 'artistGrid', 'librarySuiteOnboarding', 'libraryBravaisAlbum', 'libraryBravaisAccount', 'hifi', 'scratchpad', 'mods'] as const;
     it.each(sections)('has every %s label and preserves its interpolation variables', section => {
         const original = flattenLocale(en[section]);
         const translated = flattenLocale(bundle[section]);
@@ -221,5 +221,18 @@ describe.each([['ja', ja], ['ko', ko]] as const)('%s video layer settings', (_la
         }
         expect(options.videoLayerLocalFileDesc).not.toEqual(options.videoLayerLocalFileSessionDesc);
         expect(options.videoLayerNotInExport).toContain('OBS');
+    });
+});
+
+describe.each([["ja", ja], ["ko", ko]] as const)("%s module market localization", (_language, bundle) => {
+    it("covers all market controls and permission disclosures without changing parameters", () => {
+        const original = flattenLocale(en.mods.view);
+        const localized = flattenLocale(bundle.mods.view);
+        expect(Object.keys(localized).sort()).toEqual(Object.keys(original).sort());
+        for (const [key, text] of Object.entries(original)) {
+            expect(localized[key].trim(), key).not.toBe("");
+            expect(placeholders(localized[key]), key).toEqual(placeholders(text));
+            expect(localized[key].match(/@[a-z]+/g), key).toEqual(text.match(/@[a-z]+/g));
+        }
     });
 });
