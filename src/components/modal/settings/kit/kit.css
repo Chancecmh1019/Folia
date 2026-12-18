@@ -150,13 +150,17 @@
 /* ---- a page, or the search results, coming in */
 @keyframes st-page-in {
     from {
-        opacity: 0;
         transform: translateY(6px);
     }
 }
 
 .st-page-in {
     animation: st-page-in var(--st-dur-move) var(--st-ease-out) backwards;
+}
+
+/* Web category switches must not paint an entirely blank settings page at the start of a fade. */
+[data-folia-web-settings="true"] .st-page-in {
+    animation: none;
 }
 
 /* ---- the colour parts (ColorPicker, ColorField): the offered colour that is the colour now wears

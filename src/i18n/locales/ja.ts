@@ -1,6 +1,82 @@
 // Translation in progress. Do not register before the locale is complete.
 export default {
+  "ponder": {
+    "openPage": "このページのガイドを開く",
+    "onboarding": {
+      "title": "Ponder を使ってみる",
+      "description": "{{mod}} + G を長押しすると、現在のページのガイドが開きます。",
+      "touchDescription": "下のボタンを押して、現在のページのガイドを開きます。",
+      "shortcut": "{{mod}} + G を長押し",
+      "skip": "今はスキップ",
+      "perfAction": "詳細なパフォーマンスチェックを実行",
+      "perfDescription": "設定画面と同じテストで、お使いのコンピューターに適した再生設定を確認できます。結果を適用しない限り、設定は変更されません。"
+    }
+  },
   "hifi": {
+    "signal": {
+      "title": "HiFi の信号経路",
+      "stagesLabel": "音源ファイルから DAC まで",
+      "bypassedNote": "HiFi はイコライザー、エフェクト、ReplayGain、フェード、スマートトランジション、およびスペクトラム表示を経由しません。",
+      "verdictShort": {
+        "bitPerfect": "ビットパーフェクト",
+        "dop": "ネイティブ DSD",
+        "ratePassthrough": "サンプルレート維持",
+        "converted": "変換あり",
+        "sharedMixer": "システムミキサー",
+        "unknown": "未確認"
+      },
+      "verdict": {
+        "bitPerfect": "ビットパーフェクト",
+        "dop": "DoP によるネイティブ DSD",
+        "ratePassthrough": "PipeWire がサンプルレートを維持",
+        "converted": "出力前に信号が変換されました",
+        "sharedMixer": "システムミキサーを経由",
+        "unknown": "まだ確認できていません"
+      },
+      "verdictDesc": {
+        "bitPerfect": "すべてのサンプルが変更されずに DAC に届きます。",
+        "dop": "DSD は DoP フレームに格納され、変更されずに DAC に届きます。",
+        "ratePassthrough": "PipeWire の報告では、出力機器は mpv が送信するサンプルレートで動作しており、この曲は再サンプリングされません。ただし音声は PipeWire を経由するため、ビットパーフェクトを保証するものではありません。",
+        "converted": "mpv が出力前に信号を変更します。下の「変換あり」と表示された段階をご確認ください。",
+        "convertedFloatToInt": "mpv は 32 ビット浮動小数点を 32 ビット整数に変換するだけです。多くの DAC は排他モードで整数のみ受け付けます。値は維持されますが、0 dBFS を超えたサンプルだけがクリップされます。ファイルと形式が異なるため、ビットパーフェクトではありません。",
+        "convertedToFloat": "mpv はサンプルを浮動小数点形式に変換するだけで、値は維持されます。ファイルと形式が異なるため、ビットパーフェクトではありません。",
+        "sharedMixer": "ほかのアプリと機器を共有するため、システムミキサーが再サンプリングする可能性があります。再生エンジン設定で排他モードを有効にしてください。",
+        "sharedMixerExclusiveOn": "排他モードは有効ですが、この機器は対応していないため、音声はシステムミキサーを経由します。再生エンジン設定で別の出力機器を選択してください。",
+        "sharedMixerLinux": "音声は PipeWire、PulseAudio、または ALSA プラグインを経由してミキシングされ、再サンプリングされることがあります。ビットパーフェクトで出力するには、再生エンジン設定で「直接出力（ALSA hw:）」と表示された機器を選択してください。",
+        "sharedMixerPipewire": "PipeWire は機器を別のサンプルレートで動作させ、この曲を再サンプリングします。詳細は下の PipeWire の項目をご確認ください。ビットパーフェクトで出力するには、「直接出力（ALSA hw:）」と表示された機器を選択してください。",
+        "sharedMixerVirtual": "音声は PipeWire の仮想機器や EasyEffects などを経由するため、最終的なサウンドカードとサンプルレートを確認できません。ビットパーフェクトで出力するには、「直接出力（ALSA hw:）」と表示された機器を選択してください。",
+        "sharedMixerUnknownRate": "PipeWire が機器のサンプルレートを報告していないため、再サンプリングの可能性があります。DAC のサンプルレート表示をご確認ください。",
+        "unknown": "mpv から出力形式がまだ報告されていません。",
+        "notLoaded": "この曲はまだ読み込まれていません。再生を開始すると確認します。"
+      }
+    },
+    "notice": {
+      "deviceBusyHeld": "ほかのアプリが出力機器を排他的に使用しているため、再生を待機しています。そのアプリが機器を解放した後、再生ボタンを押して再試行してください。",
+      "onlineNotHifi": "オンラインの曲は HiFi を経由せず、再生設定で指定された機器で再生されます。",
+      "onlineNotHifiNote": "HiFi で再生できるのは、お使いのローカルライブラリと Navidrome の曲のみです。",
+      "onlineNotHifiExclusiveNote": "HiFi の排他モードは、お使いのローカルライブラリと Navidrome の曲にのみ適用されます。"
+    },
+    "errors": {
+      "MPV_NOT_FOUND": "mpv が見つかりません。インストールするか、再生エンジン設定で選択してください。",
+      "MPV_TOO_OLD": "お使いの mpv は古いため使用できません。HiFi には mpv 0.39 以降が必要です。",
+      "MPV_SPAWN_FAILED": "mpv を起動できませんでした。",
+      "MPV_CRASHED": "mpv が予期せず終了しました。",
+      "IPC_TIMEOUT": "mpv からの応答がありません。",
+      "CIRCUIT_OPEN": "mpv の動作が繰り返し失敗したため、Folia を再起動するまで HiFi を無効にしました。曲は通常のエンジンで再生します。",
+      "DEVICE_BUSY": "ほかのアプリまたはシステムの音声サーバーが出力機器を使用しています。そのアプリを閉じるか、再生エンジン設定で別の機器を選択してください。",
+      "DEVICE_UNAVAILABLE": "出力機器を開けませんでした。",
+      "SOURCE_UNREACHABLE": "曲のファイルを読み取れませんでした。",
+      "SOURCE_REJECTED": "サーバーから音声ファイルが返されませんでした。",
+      "FORMAT_UNSUPPORTED": "mpv はこのファイル形式を再生できません。",
+      "LOAD_FAILED": "mpv でこの曲を読み込めませんでした。",
+      "INVALID_REQUEST": "HiFi が無効なリクエストを受信しました。",
+      "UNSUPPORTED_PLATFORM": "この機能はお使いのシステムでは利用できません。",
+      "INSTALL_FAILED": "mpv をダウンロードできませんでした。",
+      "INSTALL_CHECKSUM_MISMATCH": "ダウンロードした mpv のチェックサムが一致しなかったため、ファイルを削除しました。",
+      "INSTALL_CANCELLED": "mpv のダウンロードをキャンセルしました。",
+      "UNKNOWN": "HiFi エンジンでエラーが発生しました。"
+    },
+    "videoExportUnavailable": "HiFi の音声は出力機器に直接送られ、録音できないため、動画を書き出せません。",
     "settings": {
       "groupEngine": "再生エンジン",
       "groupOutput": "mpv の出力",
@@ -44,7 +120,56 @@ export default {
       "deviceAuto": "システムの既定",
       "deviceDirect": "ダイレクト",
       "deviceDirectNote": "「ダイレクト」と表示されるデバイスは PipeWire や PulseAudio を経由せずに mpv が直接開きます。Folia で再生している間、他のアプリはそのサウンドカードを使用できません。",
-      "deviceLinuxHint": "ビットパーフェクト出力を使用するには、「ダイレクト」と表示されるデバイスを選択してください。"
+      "deviceLinuxHint": "ビットパーフェクト出力を使用するには、「ダイレクト」と表示されるデバイスを選択してください。",
+      "devicesRefresh": "デバイス一覧を更新",
+      "devicesLoading": "mpv からデバイス一覧を取得しています…",
+      "devicesEmpty": "出力デバイスが見つかりませんでした。",
+      "devicesNeedMpv": "デバイス一覧を表示するには mpv が必要です。",
+      "exclusive": "排他モード",
+      "exclusiveDesc": "Folia が出力デバイスを占有し、システムミキサーによるリサンプリングやミキシングを防ぎます。この間、他のアプリは同じデバイスで音を再生できず、システムのメディアコントロールも利用できません。",
+      "dsdMode": "DSD 出力",
+      "dsdModeDesc": "DoP は、DSD を変更せず PCM フレームに格納して送信します。",
+      "dsdPcm": "PCM に変換",
+      "dsdDop": "DoP",
+      "dopWarning": "お使いの DAC が DoP に対応している場合にのみ選択してください。対応していない DAC では、音楽の代わりにノイズが出力されます。",
+      "dopCapable": "この mpv は DoP を出力できます。",
+      "dopNotCapable": "この mpv は DoP を出力できません。バージョン 0.41.0 より新しい版が必要です。DSD は PCM に変換されます。",
+      "dopNotOnThisSystem": "このシステムは DoP を利用できません。DSD は PCM に変換されます。",
+      "dopNeedsExclusive": "DoP を使用するには排他モードが必要です。",
+      "navidrome": "Navidrome の曲も mpv で再生する",
+      "navidromeDesc": "サーバーから変換されていない元ファイルを取得します。この設定をオフにすると、Navidrome の曲は Web Audio で再生されます。",
+      "softwareVolume": "ソフトウェア音量",
+      "softwareVolumeDesc": "Folia の音量スライダーで mpv の音量を調整します。この設定を有効にすると、信号経路はビットパーフェクトではなくなります。"
+    },
+    "player": {
+      "badge": "HiFi · {{verdict}}",
+      "badgeWithFormat": "HiFi · {{verdict}} · {{format}}",
+      "badgeChip": "HiFi",
+      "badgeAria": "{{badge}}。信号経路を表示します。",
+      "signalPathTile": "信号経路：{{verdict}}",
+      "volumeFixed": "音量は DAC またはアンプで調整してください。",
+      "replayGainBypassed": "HiFi 再生時は適用されません",
+      "bypassNoticeTitle": "HiFi はイコライザーと音響エフェクトを経由しません",
+      "bypassNoticeBody": "この曲は mpv から出力デバイスへ直接送られるため、ここで設定を変えても音は変わりません。設定は保存され、標準エンジンの曲を再生するときに再び適用されます。"
+    },
+    "route": {
+      "nativePassthrough": "ネイティブ出力（パススルー）",
+      "nativeProcessed": "ネイティブ出力（処理あり）",
+      "nativeUnconfirmed": "ネイティブ出力（確認中）",
+      "transcoded": "変換済み",
+      "webEngine": "ウェブエンジン"
+    },
+    "web": {
+      "openSignalPath": "信号経路を表示",
+      "title": "信号経路",
+      "engineDesc": "ブラウザーが音声をデコードし、Web Audio がシステムの出力へ送ります。",
+      "transcodeLabel": "Folia による音声変換",
+      "transcoded": "FFmpeg で変換済み",
+      "notTranscoded": "なし",
+      "noSource": "音声が読み込まれていません",
+      "outputLabel": "出力",
+      "outputDesc": "音量調整、イコライザー、エフェクトは通常どおり適用されます。ビットパーフェクト出力ではありません。",
+      "note": "ここで確認できるのは Folia 自体の音声変換のみです。サーバー側での変換や、出力デバイスの実際の形式は表示されません。"
     }
   },
   "panel": {

@@ -6793,7 +6793,9 @@ export default {
       "description": "按住 {{mod}} + G，等進度走滿，開啟當前頁面介紹。",
       "touchDescription": "現在點下面的按鈕，開啟當前頁面的介紹。",
       "shortcut": "按住 {{mod}} + G",
-      "required": "完成一次頁面思索後才能繼續。"
+      "skip": "暫時跳過",
+      "perfAction": "執行完整效能測試",
+      "perfDescription": "您可以先執行與設定中相同的測試，找出適合這台電腦的播放設定。只有在您選擇套用結果後，才會變更原有設定。"
     },
     "allChaptersDone": "全部章節都看完了。",
     "nextChapter": "下一章",

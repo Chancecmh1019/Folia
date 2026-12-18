@@ -1,5 +1,7 @@
 'use strict';
 
+const { verifyInstalledSourceInventory } = require('../installed-source-inventory.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
@@ -124,6 +126,8 @@ async function qualifyPlayer() {
       }
       console.log('PASS installed provider resources and lyric fallback allowlist match the selected offline fixture profile; no live service tested');
     }
+    const inventory = verifyInstalledSourceInventory(path.dirname(archive), builtins);
+    console.log('Windows installed source inventory:', JSON.stringify(inventory));
     const runtime = createDistributionConfig(packaged);
     assert.deepEqual(runtime.repository, { owner: 'Chancecmh1019', repo: 'Folia' });
     assert.equal(runtime.releaseChannel('limo'), 'internal');

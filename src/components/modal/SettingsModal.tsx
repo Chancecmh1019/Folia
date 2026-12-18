@@ -878,7 +878,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     };
 
     const overlayBackground = isDaylight ? 'rgba(0,0,0,0.32)' : 'rgba(0,0,0,0.5)';
-    const shellTransition = { duration: 0.24, ease: 'easeOut' as const };
+    // Keep the web settings surface opaque when presented. On phones an opacity transition
+    // exposes the darker backdrop while the browser is recompositing the underlying player.
+    const steadyWebSettings = !isElectron;
+    const shellTransition = { duration: steadyWebSettings ? 0 : 0.24, ease: 'easeOut' as const };
     // The move is one transform rather than y and scale. motion hands opacity and transform to the
     // browser's compositor but steps y and scale itself on the page's frames, so when the page was
     // busy while the window opened (opening on the options tab counts the cache, a 125-175 ms task
@@ -1194,9 +1197,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
     return (
         <motion.div
-            initial={{ opacity: 0 }}
+            initial={steadyWebSettings ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: steadyWebSettings ? 1 : 0 }}
             transition={shellTransition}
             data-folia-keyboard-window="true"
             data-ponder-page-scope={activeTab === 'help' ? 'help-page' : 'settings-page'}
@@ -1206,11 +1209,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             onClick={(event) => handleBackdropClose(event, onClose)}
         >
             <motion.div
-                {...panelMotion}
+                {...(steadyWebSettings ? { initial: false as const } : panelMotion)}
                 transition={shellTransition}
                 role="dialog"
                 aria-modal="true"
                 aria-label={t('options.settingsWindowName')}
+                data-folia-web-settings={steadyWebSettings ? "true" : undefined}
                 className="st-window relative flex h-[90vh] w-full flex-col overflow-hidden rounded-2xl bg-[var(--st-win)] text-[color:var(--st-t1)] shadow-[0_36px_90px_rgba(0,0,0,0.5),0_0_0_1px_var(--st-line2)] md:grid md:h-[86vh] md:w-[960px] md:grid-cols-[212px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
                 style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(reducedKitMotion) }}
                 onClick={(event) => event.stopPropagation()}

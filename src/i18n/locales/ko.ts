@@ -1,6 +1,82 @@
 // Translation in progress. Do not register before the locale is complete.
 export default {
+  "ponder": {
+    "openPage": "이 페이지 안내 열기",
+    "onboarding": {
+      "title": "Ponder 알아보기",
+      "description": "{{mod}} + G를 길게 누르면 현재 페이지 안내를 열 수 있습니다.",
+      "touchDescription": "아래 버튼을 눌러 현재 페이지 안내를 열어 주세요.",
+      "shortcut": "{{mod}} + G 길게 누르기",
+      "skip": "지금은 건너뛰기",
+      "perfAction": "전체 성능 점검 실행",
+      "perfDescription": "설정과 동일한 테스트로 이 컴퓨터에 맞는 재생 설정을 확인하실 수 있습니다. 결과를 적용하실 때만 기존 설정이 변경됩니다."
+    }
+  },
   "hifi": {
+    "signal": {
+      "title": "HiFi 신호 경로",
+      "stagesLabel": "음원 파일에서 DAC까지",
+      "bypassedNote": "HiFi는 이퀄라이저, 효과, ReplayGain, 페이드, 스마트 전환 및 스펙트럼 표시를 거치지 않습니다.",
+      "verdictShort": {
+        "bitPerfect": "비트 퍼펙트",
+        "dop": "네이티브 DSD",
+        "ratePassthrough": "샘플 레이트 유지",
+        "converted": "변환됨",
+        "sharedMixer": "시스템 믹서",
+        "unknown": "미확인"
+      },
+      "verdict": {
+        "bitPerfect": "비트 퍼펙트",
+        "dop": "DoP를 통한 네이티브 DSD",
+        "ratePassthrough": "PipeWire에서 샘플 레이트 유지",
+        "converted": "출력 전에 신호가 변환되었습니다",
+        "sharedMixer": "시스템 믹서 경유",
+        "unknown": "아직 확인되지 않았습니다"
+      },
+      "verdictDesc": {
+        "bitPerfect": "모든 샘플이 변경되지 않은 상태로 DAC에 전달됩니다.",
+        "dop": "DSD는 DoP 프레임에 담겨 변경되지 않은 상태로 DAC에 전달됩니다.",
+        "ratePassthrough": "PipeWire가 보고한 바에 따르면 출력 장치는 mpv가 보내는 샘플 레이트로 작동하므로 이 곡은 리샘플링되지 않습니다. 다만 소리가 PipeWire를 거치므로 비트 퍼펙트가 확인된 것은 아닙니다.",
+        "converted": "mpv가 출력 전에 신호를 변경합니다. 아래에서 ‘변환됨’으로 표시된 단계를 확인해 주세요.",
+        "convertedFloatToInt": "mpv는 32비트 부동 소수점을 32비트 정수로만 변환합니다. 많은 DAC는 독점 모드에서 정수만 받습니다. 값은 그대로 유지되며, 0 dBFS를 넘는 샘플만 클리핑됩니다. 파일과 형식이 다르므로 비트 퍼펙트는 아닙니다.",
+        "convertedToFloat": "mpv는 샘플을 부동 소수점 형식으로만 변환하며 값은 그대로 유지됩니다. 파일과 형식이 다르므로 비트 퍼펙트는 아닙니다.",
+        "sharedMixer": "다른 앱과 장치를 공유하므로 시스템 믹서에서 리샘플링이 발생할 수 있습니다. 재생 엔진 설정에서 독점 모드를 켜 주세요.",
+        "sharedMixerExclusiveOn": "독점 모드가 켜져 있지만 이 장치는 지원하지 않으므로 소리가 시스템 믹서를 거칩니다. 재생 엔진 설정에서 다른 출력 장치를 선택해 주세요.",
+        "sharedMixerLinux": "오디오가 PipeWire, PulseAudio 또는 ALSA 플러그인을 거치며 믹싱되고 리샘플링될 수 있습니다. 비트 퍼펙트 출력을 사용하려면 재생 엔진 설정에서 ‘직접 출력(ALSA hw:)’으로 표시된 장치를 선택해 주세요.",
+        "sharedMixerPipewire": "PipeWire가 장치를 다른 샘플 레이트로 작동시켜 이 곡을 리샘플링합니다. 자세한 이유는 아래의 PipeWire 단계에서 확인해 주세요. 비트 퍼펙트 출력을 사용하려면 ‘직접 출력(ALSA hw:)’으로 표시된 장치를 선택해 주세요.",
+        "sharedMixerVirtual": "소리가 PipeWire의 가상 장치나 EasyEffects 같은 효과 앱으로 전달되므로 최종 사운드 카드와 샘플 레이트를 확인할 수 없습니다. 비트 퍼펙트 출력을 사용하려면 ‘직접 출력(ALSA hw:)’으로 표시된 장치를 선택해 주세요.",
+        "sharedMixerUnknownRate": "PipeWire가 장치의 샘플 레이트를 보고하지 않아 리샘플링 여부를 판단할 수 없습니다. DAC의 샘플 레이트 표시를 확인해 주세요.",
+        "unknown": "mpv가 아직 출력 형식을 보고하지 않았습니다.",
+        "notLoaded": "아직 곡을 불러오지 않았습니다. 재생이 시작되면 확인합니다."
+      }
+    },
+    "notice": {
+      "deviceBusyHeld": "다른 앱이 출력 장치를 독점 사용 중이므로 이 곡은 대기합니다. 해당 앱이 장치 사용을 마치면 재생 버튼을 눌러 다시 시도해 주세요.",
+      "onlineNotHifi": "온라인 음원은 HiFi를 거치지 않으며 재생 설정에서 지정한 장치로 재생됩니다.",
+      "onlineNotHifiNote": "HiFi는 로컬 라이브러리와 Navidrome의 음원만 재생합니다.",
+      "onlineNotHifiExclusiveNote": "HiFi의 독점 모드는 로컬 라이브러리와 Navidrome의 음원에만 적용됩니다."
+    },
+    "errors": {
+      "MPV_NOT_FOUND": "mpv를 찾을 수 없습니다. 설치하시거나 재생 엔진 설정에서 선택해 주세요.",
+      "MPV_TOO_OLD": "현재 mpv 버전은 오래되어 사용할 수 없습니다. HiFi에는 mpv 0.39 이상이 필요합니다.",
+      "MPV_SPAWN_FAILED": "mpv를 시작하지 못했습니다.",
+      "MPV_CRASHED": "mpv가 예기치 않게 종료되었습니다.",
+      "IPC_TIMEOUT": "mpv가 응답하지 않습니다.",
+      "CIRCUIT_OPEN": "mpv에서 오류가 반복되어 Folia를 다시 시작할 때까지 HiFi를 끕니다. 음원은 일반 엔진으로 재생합니다.",
+      "DEVICE_BUSY": "다른 앱이나 시스템 사운드 서버가 출력 장치를 사용하고 있습니다. 해당 앱을 닫거나 재생 엔진 설정에서 다른 장치를 선택해 주세요.",
+      "DEVICE_UNAVAILABLE": "출력 장치를 열지 못했습니다.",
+      "SOURCE_UNREACHABLE": "음원 파일을 읽지 못했습니다.",
+      "SOURCE_REJECTED": "서버가 오디오 파일을 보내지 않았습니다.",
+      "FORMAT_UNSUPPORTED": "mpv에서 이 파일 형식을 재생할 수 없습니다.",
+      "LOAD_FAILED": "mpv에서 이 곡을 불러오지 못했습니다.",
+      "INVALID_REQUEST": "HiFi가 유효하지 않은 요청을 받았습니다.",
+      "UNSUPPORTED_PLATFORM": "현재 시스템에서는 이 기능을 사용할 수 없습니다.",
+      "INSTALL_FAILED": "mpv를 다운로드하지 못했습니다.",
+      "INSTALL_CHECKSUM_MISMATCH": "다운로드한 mpv의 체크섬이 일치하지 않아 파일을 삭제했습니다.",
+      "INSTALL_CANCELLED": "mpv 다운로드가 취소되었습니다.",
+      "UNKNOWN": "HiFi 엔진에서 오류가 발생했습니다."
+    },
+    "videoExportUnavailable": "HiFi에서는 오디오가 출력 장치로 직접 전송되어 녹음할 수 없으므로 동영상을 내보낼 수 없습니다.",
     "settings": {
       "groupEngine": "재생 엔진",
       "groupOutput": "mpv 출력",
@@ -44,7 +120,56 @@ export default {
       "deviceAuto": "시스템 기본값",
       "deviceDirect": "직접",
       "deviceDirectNote": "‘직접’으로 표시된 장치는 mpv가 PipeWire나 PulseAudio를 거치지 않고 직접 엽니다. Folia가 재생하는 동안에는 다른 앱에서 해당 사운드 카드를 사용할 수 없습니다.",
-      "deviceLinuxHint": "비트 퍼펙트 출력을 사용하려면 ‘직접’으로 표시된 장치를 선택해 주세요."
+      "deviceLinuxHint": "비트 퍼펙트 출력을 사용하려면 ‘직접’으로 표시된 장치를 선택해 주세요.",
+      "devicesRefresh": "장치 목록 새로 고침",
+      "devicesLoading": "mpv에서 장치 목록을 읽는 중입니다…",
+      "devicesEmpty": "출력 장치를 찾을 수 없습니다.",
+      "devicesNeedMpv": "장치 목록을 표시하려면 mpv가 필요합니다.",
+      "exclusive": "독점 모드",
+      "exclusiveDesc": "Folia가 출력 장치를 독점해 시스템 믹서의 리샘플링과 믹싱을 막습니다. 이 모드에서는 다른 앱이 같은 장치에서 소리를 재생할 수 없으며 시스템 미디어 제어도 사용할 수 없습니다.",
+      "dsdMode": "DSD 출력",
+      "dsdModeDesc": "DoP는 DSD를 변환하지 않고 PCM 프레임에 담아 전송합니다.",
+      "dsdPcm": "PCM으로 변환",
+      "dsdDop": "DoP",
+      "dopWarning": "사용하시는 DAC가 DoP를 지원하는 경우에만 선택해 주세요. 지원하지 않는 DAC에서는 음악 대신 잡음이 들립니다.",
+      "dopCapable": "이 mpv 버전은 DoP를 출력할 수 있습니다.",
+      "dopNotCapable": "이 mpv 버전은 DoP를 출력할 수 없습니다. 0.41.0보다 새 버전이 필요하며, DSD는 PCM으로 변환됩니다.",
+      "dopNotOnThisSystem": "이 시스템에서는 DoP를 사용할 수 없어 DSD를 PCM으로 변환합니다.",
+      "dopNeedsExclusive": "DoP를 사용하려면 독점 모드가 필요합니다.",
+      "navidrome": "Navidrome 곡도 mpv로 재생",
+      "navidromeDesc": "서버에서 변환되지 않은 원본 파일을 가져옵니다. 이 설정을 끄면 Navidrome 곡을 Web Audio로 재생합니다.",
+      "softwareVolume": "소프트웨어 음량",
+      "softwareVolumeDesc": "Folia의 음량 슬라이더로 mpv 음량을 조절합니다. 이 설정을 켜면 신호 경로가 더 이상 비트 퍼펙트가 아닙니다."
+    },
+    "player": {
+      "badge": "HiFi · {{verdict}}",
+      "badgeWithFormat": "HiFi · {{verdict}} · {{format}}",
+      "badgeChip": "HiFi",
+      "badgeAria": "{{badge}}. 신호 경로 보기",
+      "signalPathTile": "신호 경로: {{verdict}}",
+      "volumeFixed": "음량은 DAC 또는 앰프에서 조절해 주세요.",
+      "replayGainBypassed": "HiFi 재생에는 적용되지 않습니다",
+      "bypassNoticeTitle": "HiFi는 이퀄라이저와 음향 효과를 거치지 않습니다",
+      "bypassNoticeBody": "이 곡은 mpv에서 출력 장치로 직접 전달되므로 여기서 설정을 바꾸어도 소리는 달라지지 않습니다. 설정은 저장되며 일반 엔진으로 곡을 재생할 때 다시 적용됩니다."
+    },
+    "route": {
+      "nativePassthrough": "네이티브 출력(패스스루)",
+      "nativeProcessed": "네이티브 출력(처리됨)",
+      "nativeUnconfirmed": "네이티브 출력(확인 중)",
+      "transcoded": "트랜스코딩됨",
+      "webEngine": "웹 엔진"
+    },
+    "web": {
+      "openSignalPath": "신호 경로 보기",
+      "title": "신호 경로",
+      "engineDesc": "브라우저가 오디오를 디코딩하고 Web Audio가 시스템 출력으로 보냅니다.",
+      "transcodeLabel": "Folia 트랜스코딩",
+      "transcoded": "FFmpeg로 트랜스코딩됨",
+      "notTranscoded": "없음",
+      "noSource": "불러온 오디오가 없습니다",
+      "outputLabel": "출력",
+      "outputDesc": "음량 조절, 이퀄라이저 및 효과는 평소대로 적용됩니다. 비트 퍼펙트 출력은 아닙니다.",
+      "note": "여기에서는 Folia가 직접 수행한 트랜스코딩만 확인할 수 있습니다. 서버에서 수행한 변환이나 출력 장치의 실제 형식은 표시되지 않습니다."
     }
   },
   "panel": {

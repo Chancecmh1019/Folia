@@ -3,6 +3,7 @@ import { ShaderMount } from '@paper-design/shaders-react';
 import type { PaperShaderElement } from '@paper-design/shaders';
 import type { MotionValue } from 'framer-motion';
 import { buildProgressBorderUniforms, pulsingBorderProgressFragmentShader } from './pulsingBorderProgressShader';
+import { canMountPaperShader } from '../../../../utils/paperShaderContext';
 import { updatePaperShaderUniforms } from '../../../../utils/paperShaderUniforms';
 // src/components/app/overlays/now-playing-toast/PulsingBorderProgress.tsx
 
@@ -153,6 +154,7 @@ const PulsingBorderProgress: React.FC<PulsingBorderProgressProps> = ({
         progressHead: merged.head,
     });
 
+    if (!canMountPaperShader()) return null;
     return (
         <ShaderMount
             ref={elementRef}

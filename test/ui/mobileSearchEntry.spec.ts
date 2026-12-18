@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { installBaseState, mockKugouApi, openApp } from './helpers/appFixtures';
+import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY, waitForAppMounted } from '../helpers/appState';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
@@ -46,4 +47,47 @@ test('phone search distinguishes a missing Web backend from empty results', asyn
     await expect(page.getByTestId('web-search-source-notice')).toContainText('no backend set up');
     await expect(page.locator('.search-field input')).toHaveValue('test song');
     await expect(page.locator('.search-plane .search-void + p')).toHaveCount(0);
+});
+
+test('phone settings keeps the page opaque when switching categories', async ({ page }) => {
+    // Do not install the desktop IPC stub or the reduced-motion screenshot fixture.
+    await page.addInitScript(({ version, guideKey }) => {
+        localStorage.setItem('library_suite', 'grid');
+        localStorage.setItem('library_suite_prompt_seen', 'true');
+        localStorage.setItem('folia_app_language', 'en');
+        localStorage.setItem(guideKey, version);
+    }, { version: APP_VERSION, guideKey: GUIDE_VERSION_STORAGE_KEY });
+    await mockKugouApi(page);
+    await page.goto('/');
+    await waitForAppMounted(page);
+    let navigations = 0;
+    page.on('request', request => {
+        if (request.isNavigationRequest() && request.frame() === page.mainFrame()) navigations++;
+    });
+
+    await page.getByRole('button', { name: /^(Options|Settings)$/ }).first().tap({ timeout: 12_000 });
+    const settings = page.getByRole('dialog', { name: 'Settings', exact: true });
+    await expect(settings).toBeVisible();
+    await expect(settings).toHaveCSS('opacity', '1');
+    await settings.getByTestId('settings-nav-toggle').tap();
+
+    const samples = await page.evaluateHandle(() => {
+        const originalPage = document.querySelector('.st-window .st-page-in');
+        const observations: number[] = [];
+        // Sampling starts before the category tap, so the first paint of the new page is included.
+        const end = performance.now() + 1200;
+        const sample = () => {
+            const content = document.querySelector('.st-window .st-page-in');
+            if (content && content !== originalPage) observations.push(Number(getComputedStyle(content).opacity));
+            if (performance.now() < end) requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+        return observations;
+    });
+    await settings.getByTestId('settings-nav-drawer').getByRole('button', { name: 'Playback', exact: true }).tap();
+    await expect.poll(() => samples.evaluate(values => values.length)).toBeGreaterThan(2);
+    const observations = await samples.jsonValue();
+    await samples.dispose();
+    expect(Math.min(...observations)).toBe(1);
+    expect(navigations).toBe(0);
 });

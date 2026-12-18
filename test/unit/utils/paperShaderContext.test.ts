@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { PaperShaderElement } from '@paper-design/shaders';
-import { createPaperShaderReleaseRef, PAPER_SHADER_CONTEXT_ATTRIBUTES } from '@/utils/paperShaderContext';
+import { canMountPaperShader, createPaperShaderReleaseRef, PAPER_SHADER_CONTEXT_ATTRIBUTES } from '@/utils/paperShaderContext';
 
 // test/unit/utils/paperShaderContext.test.ts
 // The latent background's paper shaders must give their WebGL context back when they unmount,
@@ -44,5 +44,31 @@ describe('createPaperShaderReleaseRef', () => {
 
     it('asks for a context without MSAA or depth', () => {
         expect(PAPER_SHADER_CONTEXT_ATTRIBUTES).toEqual({ antialias: false, depth: false });
+    });
+});
+
+describe('canMountPaperShader', () => {
+    it('skips unnecessary mounts on a browser without WebGL 2 and probes only once per document', () => {
+        const getContext = vi.fn(() => null);
+        const createElement = vi.fn(() => ({ getContext }));
+        const doc = { createElement } as unknown as Document;
+        expect(canMountPaperShader(doc)).toBe(false);
+        expect(canMountPaperShader(doc)).toBe(false);
+        expect(createElement).toHaveBeenCalledExactlyOnceWith('canvas');
+        expect(getContext).toHaveBeenCalledExactlyOnceWith('webgl2', PAPER_SHADER_CONTEXT_ATTRIBUTES);
+    });
+
+    it('keeps shaders available when the probe passes and frees the temporary context', () => {
+        const loseContext = vi.fn();
+        const gl = { isContextLost: () => false, getExtension: () => ({ loseContext }) };
+        const doc = { createElement: () => ({ getContext: () => gl }) } as unknown as Document;
+        expect(canMountPaperShader(doc)).toBe(true);
+        expect(canMountPaperShader(doc)).toBe(true);
+        expect(loseContext).toHaveBeenCalledTimes(1);
+    });
+
+    it('falls back if an embedded browser throws while creating a context', () => {
+        const doc = { createElement: () => ({ getContext: () => { throw new Error('GPU unavailable'); } }) } as unknown as Document;
+        expect(canMountPaperShader(doc)).toBe(false);
     });
 });

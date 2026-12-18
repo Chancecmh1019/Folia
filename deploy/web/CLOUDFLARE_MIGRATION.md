@@ -91,3 +91,19 @@ An independent signed-out Chromium run on the Pages URL searched for the
 same recording and also reached natural completion at 48.4815 seconds.
 These runs do not establish playback for every Audius recording or another
 provider. Audius was subsequently removed from the source and future builds at the maintainer’s request; the above is historical. The original Worker test URL was not changed. The former public production site was separately paused at the maintainer’s request; the Cloudflare site remained reachable.
+
+## Validate the dev.2 branch without replacing production
+
+A production build pinned to an approved SHA will reject any other commit
+before running Vite. This happened to the Pages build for `784deba`; adding
+npm lifecycle permissions or retrying the same deployment does not resolve
+the mismatch. Keep the current production pin in place while changes are
+still being reviewed.
+
+Use the read-only Folia Integration Build check on the same-repository
+`engineering/dev2-parity-validation` PR to test the exact candidate and
+produce a Web artifact. It does not include native installer validation
+or publish to Cloudflare. If a hosted preview is needed, use a separate
+non-production Pages project or preview branch and configure the preview
+Worker binding there. Advance the Production SHA pin only after candidate
+review and release approval, then verify the Pages and Worker receipts.

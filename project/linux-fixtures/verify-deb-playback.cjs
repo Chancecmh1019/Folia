@@ -1,5 +1,7 @@
 'use strict';
 
+const { verifyInstalledSourceInventory } = require('../installed-source-inventory.cjs');
+
 // Launch the installed Folia binary with disposable music and profiles.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -21,6 +23,9 @@ async function main() {
   assert.equal(path.basename(executable), 'chancecmh1019-folia');
   assert(executable.startsWith('/opt/'));
   assert(fs.statSync(executable).isFile());
+  const sources = verifyInstalledSourceInventory(path.join(path.dirname(executable), 'resources'),
+    (process.env.FOLIA_BUNDLED_SOURCES ?? '').split(',').filter(Boolean));
+  console.log('Linux installed source inventory:', JSON.stringify(sources));
   const instance = await _electron.launch({
     cwd: root,
     executablePath: executable,

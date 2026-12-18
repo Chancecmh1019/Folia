@@ -6794,7 +6794,9 @@ export default {
       "description": "Hold {{mod}} + G now until the capsule fills, and the guide for the page you are on opens.",
       "touchDescription": "Tap the button below now to open the guide for this page.",
       "shortcut": "Hold {{mod}} + G",
-      "required": "Try the page Ponder once to continue."
+      "skip": "Skip for now",
+      "perfAction": "Run the full performance check",
+      "perfDescription": "Use the same test as Settings to find smooth playback settings for your computer. Your preferences change only if you apply a result."
     },
     "allChaptersDone": "That is all of them.",
     "nextChapter": "Next chapter",

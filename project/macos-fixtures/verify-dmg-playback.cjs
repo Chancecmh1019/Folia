@@ -1,5 +1,7 @@
 'use strict';
 
+const { verifyInstalledSourceInventory } = require('../installed-source-inventory.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -41,6 +43,9 @@ async function main() {
   for (const name of ['dist/index.html', 'electron/preload.cjs', 'electron/main.cjs']) {
     assert(statFile(archive, name).size > 0, `missing packaged entry: ${name}`);
   }
+  const sources = verifyInstalledSourceInventory(path.dirname(archive),
+    (process.env.FOLIA_BUNDLED_SOURCES ?? '').split(',').filter(Boolean));
+  console.log('macOS installed source inventory:', JSON.stringify(sources));
   const profile = path.join(fs.realpathSync(process.env.HOME), 'Library', 'Application Support', 'folia-player');
   assert(!fs.existsSync(profile), 'Refusing to use an existing Folia profile');
   const instance = await _electron.launch({

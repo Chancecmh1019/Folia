@@ -93,18 +93,20 @@ export const openVisualizerSettingsFromPonder = (section: VisualizerSettingsSect
     openSettings('options', 'visualizer', section);
 };
 
-/** Opens Ponder for the foremost page and completes the non-dismissible shortcut lesson if present. */
-export const openCurrentPagePonder = (): PonderTargetId | null => {
+/** Records that the optional first-run lesson is no longer owed. Does not change playback or quality. */
+export const dismissPonderOnboarding = (): void => {
     const modal = useSettingsModalStore.getState();
+    if (!modal.isUserGuideModalOpen) return;
+    if (typeof __APP_VERSION__ !== 'undefined') modal.setLastSeenGuideVersion(__APP_VERSION__);
+    modal.setIsUserGuideModalOpen(false);
+};
+
+/** Opens Ponder for the foremost page and marks the first-run lesson seen if present. */
+export const openCurrentPagePonder = (): PonderTargetId | null => {
     const targetId = readCurrentPagePonderTarget();
     if (targetId === null) return null;
 
-    if (modal.isUserGuideModalOpen) {
-        if (typeof __APP_VERSION__ !== 'undefined') {
-            modal.setLastSeenGuideVersion(__APP_VERSION__);
-        }
-        modal.setIsUserGuideModalOpen(false);
-    }
+    dismissPonderOnboarding();
 
     usePonderStore.getState().openPonder(targetId);
     return targetId;

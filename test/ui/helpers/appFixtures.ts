@@ -199,6 +199,7 @@ export async function installBaseState(
     navidromeEnabled?: boolean;
     localImportFixture?: typeof localImportFixture;
     preserveNativeMediaQueries?: boolean;
+    mockDesktopPerformanceCheck?: boolean;
   } = {},
 ) {
   await page.addInitScript((payload: {
@@ -212,6 +213,7 @@ export async function installBaseState(
     guideVersionStorageKey: string;
     motionSurfaces: string[];
     preserveNativeMediaQueries: boolean;
+    mockDesktopPerformanceCheck: boolean;
   }) => {
     const createMatchMediaResult = (query: string) => ({
       matches: query.includes('light'),
@@ -272,6 +274,13 @@ export async function installBaseState(
     Object.defineProperty(window, 'electron', {
       configurable: true,
       value: {
+        ...(payload.mockDesktopPerformanceCheck ? {
+          openPerfCheck: async () => {
+            const key = 'fixture_perf_check_open_count';
+            localStorage.setItem(key, String(Number(localStorage.getItem(key) ?? 0) + 1));
+            return true;
+          },
+        } : {}),
         getAudioCacheUsage: async () => 0,
         clearAudioCache: async () => {},
         getAudioCacheStats: async () => ({ size: 0, count: 0 }),
@@ -441,6 +450,7 @@ export async function installBaseState(
     guideVersionStorageKey: GUIDE_VERSION_STORAGE_KEY,
     motionSurfaces: [...MOTION_SURFACE_IDS],
     preserveNativeMediaQueries: options.preserveNativeMediaQueries ?? false,
+    mockDesktopPerformanceCheck: options.mockDesktopPerformanceCheck ?? false,
   });
 }
 
