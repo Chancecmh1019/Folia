@@ -7486,6 +7486,202 @@ export default {
       "perf-check-run": {
         "title": "パフォーマンス測定を開始",
         "description": "解析を動かした状態で歌詞アニメーションのフレームレートを測定し、フレーム上限、解像度、アンチエイリアスを試します。"
+      },
+      "settings-visualizer": {
+        "title": "ビジュアライザー設定",
+        "description": "歌詞アニメーションの調整画面を開きます。"
+      },
+      "settings-visualizer-background": {
+        "title": "背景設定",
+        "description": "背景の種類とエフェクトを調整するページを開きます。"
+      },
+      "settings-theme-park": {
+        "title": "配色",
+        "description": "テーマエディターを開きます。"
+      },
+      "settings-global-lyric-offset": {
+        "title": "歌詞全体のタイミング補正",
+        "description": "Bluetoothや出力機器の遅延に合わせて歌詞のタイミングを補正します。"
+      },
+      "settings-lyric-filter": {
+        "title": "歌詞フィルター",
+        "description": "歌詞フィルターの設定を開きます。"
+      },
+      "settings-wallpaper-mode": {
+        "title": "壁紙モードの設定",
+        "description": "壁紙モードの設定を開きます。"
+      },
+      "desktop-toggle-wallpaper-mode": {
+        "title": "壁紙モードを切り替え",
+        "description": "デスクトップの壁紙に歌詞を表示するモードを切り替えます。"
+      },
+      "desktop-toggle-wallpaper-dock-autohide": {
+        "title": "壁紙モードでDockを自動的に隠す",
+        "description": "macOSの壁紙モード中にDockを自動的に隠します。画面下にあるDockのみ対応します。"
+      },
+      "desktop-toggle-close-to-tray": {
+        "title": "ウィンドウを閉じてもトレイに残す",
+        "description": "メインウィンドウを閉じた後も、アプリをトレイで実行し続けます。"
+      },
+      "desktop-toggle-remote-control-hide-titlebar": {
+        "title": "リモート操作：上部バーを隠す",
+        "description": "リモート操作ウィンドウの上部に浮かぶウィンドウ操作バーを表示または非表示にします。"
+      },
+      "desktop-toggle-remote-control-expand-cover": {
+        "title": "リモート操作：アートワークを拡大",
+        "description": "リモート操作ウィンドウが待機状態のときに、アートワークを大きく表示するか切り替えます。"
+      },
+      "desktop-toggle-remote-control-text-shade": {
+        "title": "リモート操作：文字の背後に陰影を付ける",
+        "description": "背景が透過しているリモート操作ウィンドウで、待機時の文字の背後に薄い暗色の陰影を付けるか切り替えます。"
+      },
+      "desktop-toggle-remote-control-lyric-pairs": {
+        "title": "リモート操作：歌詞を2組表示",
+        "description": "リモート操作ウィンドウが待機状態のときに、右下に次の歌詞も表示するか切り替えます。"
+      },
+      "desktop-unlock-remote-control": {
+        "title": "リモート操作ウィンドウのロックを解除",
+        "description": "クリック透過を解除して、リモート操作ウィンドウを再び操作・移動できるようにします。"
+      },
+      "sleep-timer": {
+        "title": "スリープタイマー",
+        "description": "指定した時間が過ぎたら再生を一時停止するか、デスクトップアプリを終了します。"
+      },
+      "lattice-focus-current": {
+        "title": "Latticeで再生中の楽曲を探す",
+        "description": "再生中の楽曲のポスターをコラージュの中央に移動します。"
+      },
+      "locate-playing-song": {
+        "title": "再生中の楽曲を探す",
+        "description": "収録されているアルバムやプレイリストを開き、楽曲のカードを中央に表示します。"
+      },
+      "bravais-list": {
+        "title": "曲一覧を開く",
+        "description": "ライブラリウォールの情報バーを広げ、現在のコレクションの楽曲一覧を表示します。"
+      },
+      "bravais-directory": {
+        "title": "ディレクトリを開く",
+        "description": "ライブラリのホームで情報バーを広げ、ローカルフォルダーの階層を表示します。複数の項目をまとめて選択できます。"
+      },
+      "bravais-seam-full": {
+        "title": "情報バーを広げる",
+        "description": "ライブラリウォールの情報バーを全幅で表示します。"
+      },
+      "bravais-seam-spine": {
+        "title": "情報バーを細くする",
+        "description": "ライブラリウォールの情報バーを細い背表紙の幅まで縮めます。"
+      },
+      "bravais-seam-hide": {
+        "title": "情報バーを折りたたむ",
+        "description": "情報バーを閉じ、画面の端にタブだけを残します。"
+      },
+      "bravais-seam-here": {
+        "title": "ここでウォールを分割",
+        "description": "情報バーが画面外へ移動したときに、現在の表示位置で新たに開きます。"
+      },
+      "bravais-locate-playing": {
+        "title": "再生中の楽曲を探す",
+        "description": "現在再生している楽曲へウォールのフォーカスを移動します。"
+      },
+      "bravais-wall-look": {
+        "title": "ウォールの透過表示を切り替え",
+        "description": "ライブラリウォールの表示を不透明、部分透過、全面透過の間で切り替えます。"
+      },
+      "bravais-more-windows": {
+        "title": "ウォールの透過ウィンドウを増やす",
+        "description": "ライブラリウォールの各ブロックに透過ウィンドウを1つずつ追加します。"
+      },
+      "bravais-fewer-windows": {
+        "title": "ウォールの透過ウィンドウを減らす",
+        "description": "ライブラリウォールの各ブロックにある透過ウィンドウを1つずつ閉じます。"
+      },
+      "browser-fullscreen": {
+        "title": "全画面表示",
+        "description": "ブラウザーの全画面表示を切り替えます。"
+      },
+      "home-folia": {
+        "title": "Foliaプレイリストを開く",
+        "description": "ホームのFoliaタブを開きます。"
+      },
+      "home-playlist": {
+        "title": "プレイリストを開く",
+        "description": "ホームのプレイリストタブを開きます。"
+      },
+      "home-local": {
+        "title": "ローカル楽曲を開く",
+        "description": "ローカル楽曲タブを開きます。"
+      },
+      "home-albums": {
+        "title": "アルバムを開く",
+        "description": "アルバムタブを開きます。"
+      },
+      "home-navidrome": {
+        "title": "Navidromeを開く",
+        "description": "Navidromeタブを開きます。"
+      },
+      "home-radio": {
+        "title": "ラジオを開く",
+        "description": "ラジオタブを開きます。"
+      },
+      "home-explore": {
+        "title": "探索を開く",
+        "description": "探索タブを開きます。"
+      },
+      "grid-sort-file-name": {
+        "title": "ファイル名で並べ替え",
+        "description": "ローカル楽曲をファイル名順に並べ替えます。"
+      },
+      "grid-sort-modified-date": {
+        "title": "更新日時で並べ替え",
+        "description": "ローカル楽曲をファイルの最終更新日時順に並べ替えます。"
+      },
+      "grid-sort-album-track": {
+        "title": "アルバムの曲順で並べ替え",
+        "description": "ローカル楽曲をディスク番号とトラック番号で並べ替えます。"
+      },
+      "grid-sort-direction": {
+        "title": "並べ替えの順序を反転",
+        "description": "ローカル楽曲一覧を昇順または降順に切り替えます。"
+      },
+      "grid-toggle-info-panel": {
+        "title": "コレクション情報パネルを切り替え",
+        "description": "コレクションの情報と操作を表示するパネルを開閉します。"
+      },
+      "grid-toggle-track-list": {
+        "title": "曲一覧の表示を切り替え",
+        "description": "グリッドの横にある曲一覧を表示または非表示にします。"
+      },
+      "grid-resync-folder": {
+        "title": "このフォルダーを再取り込み",
+        "description": "このローカルフォルダーを再スキャンして楽曲を更新します。"
+      },
+      "grid-resync-all-folders": {
+        "title": "すべてのフォルダーを再取り込み",
+        "description": "すべてのローカルフォルダーを再スキャンしてライブラリを更新します。"
+      },
+      "grid-organize-song-info": {
+        "title": "楽曲情報を整理",
+        "description": "このフォルダーにある楽曲の曲名、アーティスト、アルバムを整理します。"
+      },
+      "grid-reorder-playlist": {
+        "title": "プレイリストの曲順を変更",
+        "description": "このFoliaプレイリストの曲順を編集します。"
+      },
+      "grid-export-playlist": {
+        "title": "このプレイリストをエクスポート",
+        "description": "このFoliaプレイリストをJSONまたはM3U8ファイルに保存します。"
+      },
+      "grid-save-to-folia": {
+        "title": "Foliaプレイリストとして保存",
+        "description": "このサービスのプレイリストまたはアルバムをFoliaに保存します。必要に応じて別の音楽ソースで再生できます。"
+      },
+      "grid-refresh-from-origin": {
+        "title": "元のプレイリストから更新",
+        "description": "元のプレイリストを読み直し、新しい楽曲をこのFoliaプレイリストに追加します。"
+      },
+      "grid-edit-entity": {
+        "title": "このアルバムまたはアーティストを編集",
+        "description": "このコレクションのローカルライブラリエディターを開きます。"
       }
     }
   }

@@ -7486,6 +7486,202 @@ export default {
       "perf-check-run": {
         "title": "성능 테스트 시작",
         "description": "분석을 켠 상태에서 가사 애니메이션의 프레임 속도를 측정하고 프레임 제한, 해상도, 안티앨리어싱을 시험합니다."
+      },
+      "settings-visualizer": {
+        "title": "시각화 설정",
+        "description": "가사 애니메이션을 조정하는 화면을 엽니다."
+      },
+      "settings-visualizer-background": {
+        "title": "배경 설정",
+        "description": "배경 유형과 효과를 조정하는 페이지를 엽니다."
+      },
+      "settings-theme-park": {
+        "title": "색상",
+        "description": "테마 편집기를 엽니다."
+      },
+      "settings-global-lyric-offset": {
+        "title": "전체 가사 타이밍 보정",
+        "description": "Bluetooth 또는 오디오 기기의 지연에 맞춰 가사 타이밍을 보정합니다."
+      },
+      "settings-lyric-filter": {
+        "title": "가사 필터",
+        "description": "가사 필터 설정을 엽니다."
+      },
+      "settings-wallpaper-mode": {
+        "title": "배경화면 모드 설정",
+        "description": "배경화면 모드 설정을 엽니다."
+      },
+      "desktop-toggle-wallpaper-mode": {
+        "title": "배경화면 모드 전환",
+        "description": "데스크톱 배경화면에 가사를 표시하는 모드를 전환합니다."
+      },
+      "desktop-toggle-wallpaper-dock-autohide": {
+        "title": "배경화면 모드에서 Dock 자동 숨기기",
+        "description": "macOS 배경화면 모드에서 Dock을 자동으로 숨깁니다. Dock이 화면 아래에 있을 때만 적용됩니다."
+      },
+      "desktop-toggle-close-to-tray": {
+        "title": "창을 닫아도 트레이에서 계속 실행",
+        "description": "기본 창을 닫은 뒤에도 앱을 트레이에서 계속 실행합니다."
+      },
+      "desktop-toggle-remote-control-hide-titlebar": {
+        "title": "원격 제어: 상단 플로팅 막대 숨기기",
+        "description": "원격 제어 창 위쪽에 떠 있는 창 조작 막대를 표시하거나 숨깁니다."
+      },
+      "desktop-toggle-remote-control-expand-cover": {
+        "title": "원격 제어: 앨범 아트 확대",
+        "description": "원격 제어 창이 대기 상태일 때 앨범 아트를 큰 이미지로 표시할지 전환합니다."
+      },
+      "desktop-toggle-remote-control-text-shade": {
+        "title": "원격 제어: 텍스트 음영",
+        "description": "투명 배경의 원격 제어 창이 대기 중일 때 텍스트 뒤에 은은한 어두운 음영을 넣을지 전환합니다."
+      },
+      "desktop-toggle-remote-control-lyric-pairs": {
+        "title": "원격 제어: 가사 두 쌍 표시",
+        "description": "원격 제어 창이 대기 중일 때 오른쪽 아래에 다음 가사 줄도 표시할지 전환합니다."
+      },
+      "desktop-unlock-remote-control": {
+        "title": "원격 제어 창 잠금 해제",
+        "description": "클릭 통과를 꺼서 원격 제어 창을 다시 조작하거나 이동할 수 있게 합니다."
+      },
+      "sleep-timer": {
+        "title": "취침 타이머",
+        "description": "지정한 시간이 지나면 재생을 일시 정지하거나 데스크톱 앱을 종료합니다."
+      },
+      "lattice-focus-current": {
+        "title": "Lattice에서 현재 곡 찾기",
+        "description": "재생 중인 곡의 포스터를 콜라주 중앙에 놓습니다."
+      },
+      "locate-playing-song": {
+        "title": "현재 재생 곡 찾기",
+        "description": "해당 곡이 있는 앨범이나 재생 목록을 열고 곡 카드를 가운데에 표시합니다."
+      },
+      "bravais-list": {
+        "title": "곡 목록 열기",
+        "description": "라이브러리 월의 정보 띠를 넓혀 현재 컬렉션의 곡 목록을 표시합니다."
+      },
+      "bravais-directory": {
+        "title": "디렉터리 열기",
+        "description": "라이브러리 홈의 정보 띠를 넓혀 로컬 폴더 트리를 표시합니다. 여러 항목을 한꺼번에 선택할 수 있습니다."
+      },
+      "bravais-seam-full": {
+        "title": "정보 띠 펼치기",
+        "description": "라이브러리 월의 정보 띠를 전체 너비로 표시합니다."
+      },
+      "bravais-seam-spine": {
+        "title": "정보 띠를 좁히기",
+        "description": "라이브러리 월의 정보 띠를 좁은 책등 너비로 줄입니다."
+      },
+      "bravais-seam-hide": {
+        "title": "정보 띠 접기",
+        "description": "정보 띠를 닫고 화면 가장자리에 탭만 남깁니다."
+      },
+      "bravais-seam-here": {
+        "title": "이 위치에서 월 나누기",
+        "description": "기존 정보 띠가 화면 밖으로 이동했을 때 현재 표시 위치에 새 정보 띠를 엽니다."
+      },
+      "bravais-locate-playing": {
+        "title": "현재 재생 곡 찾기",
+        "description": "월의 포커스를 지금 재생 중인 곡으로 옮깁니다."
+      },
+      "bravais-wall-look": {
+        "title": "월 투명 보기 전환",
+        "description": "라이브러리 월을 불투명, 부분 투명, 전체 투명 사이에서 전환합니다."
+      },
+      "bravais-more-windows": {
+        "title": "월의 투명 창 늘리기",
+        "description": "라이브러리 월의 각 블록에 투명 창을 하나씩 추가합니다."
+      },
+      "bravais-fewer-windows": {
+        "title": "월의 투명 창 줄이기",
+        "description": "라이브러리 월의 각 블록에 있는 투명 창을 하나씩 닫습니다."
+      },
+      "browser-fullscreen": {
+        "title": "전체 화면",
+        "description": "브라우저 전체 화면을 켜거나 끕니다."
+      },
+      "home-folia": {
+        "title": "Folia 재생 목록 열기",
+        "description": "홈의 Folia 탭을 엽니다."
+      },
+      "home-playlist": {
+        "title": "재생 목록 열기",
+        "description": "홈의 재생 목록 탭을 엽니다."
+      },
+      "home-local": {
+        "title": "로컬 음악 열기",
+        "description": "로컬 음악 탭을 엽니다."
+      },
+      "home-albums": {
+        "title": "앨범 열기",
+        "description": "앨범 탭을 엽니다."
+      },
+      "home-navidrome": {
+        "title": "Navidrome 열기",
+        "description": "Navidrome 탭을 엽니다."
+      },
+      "home-radio": {
+        "title": "라디오 열기",
+        "description": "라디오 탭을 엽니다."
+      },
+      "home-explore": {
+        "title": "둘러보기 열기",
+        "description": "둘러보기 탭을 엽니다."
+      },
+      "grid-sort-file-name": {
+        "title": "파일 이름순 정렬",
+        "description": "로컬 곡을 파일 이름순으로 정렬합니다."
+      },
+      "grid-sort-modified-date": {
+        "title": "수정 날짜순 정렬",
+        "description": "로컬 곡을 파일이 마지막으로 수정된 날짜순으로 정렬합니다."
+      },
+      "grid-sort-album-track": {
+        "title": "앨범 트랙 번호순 정렬",
+        "description": "로컬 곡을 디스크 번호와 트랙 번호순으로 정렬합니다."
+      },
+      "grid-sort-direction": {
+        "title": "정렬 순서 반전",
+        "description": "로컬 곡 목록을 오름차순 또는 내림차순으로 전환합니다."
+      },
+      "grid-toggle-info-panel": {
+        "title": "컬렉션 정보 패널 전환",
+        "description": "컬렉션 정보와 작업을 표시하는 패널을 열거나 닫습니다."
+      },
+      "grid-toggle-track-list": {
+        "title": "곡 목록 표시 전환",
+        "description": "그리드 옆의 곡 목록을 표시하거나 숨깁니다."
+      },
+      "grid-resync-folder": {
+        "title": "이 폴더 다시 가져오기",
+        "description": "이 로컬 폴더를 다시 스캔해 곡 목록을 갱신합니다."
+      },
+      "grid-resync-all-folders": {
+        "title": "모든 폴더 다시 가져오기",
+        "description": "모든 로컬 폴더를 다시 스캔해 라이브러리를 갱신합니다."
+      },
+      "grid-organize-song-info": {
+        "title": "곡 정보 정리",
+        "description": "이 폴더에 있는 곡의 제목, 아티스트, 앨범 정보를 정리합니다."
+      },
+      "grid-reorder-playlist": {
+        "title": "재생 목록 곡 순서 변경",
+        "description": "이 Folia 재생 목록에 있는 곡의 순서를 편집합니다."
+      },
+      "grid-export-playlist": {
+        "title": "이 재생 목록 내보내기",
+        "description": "이 Folia 재생 목록을 JSON 또는 M3U8 파일로 저장합니다."
+      },
+      "grid-save-to-folia": {
+        "title": "Folia 재생 목록으로 저장",
+        "description": "이 서비스의 재생 목록이나 앨범을 Folia 재생 목록으로 저장합니다. 필요하면 다른 음악 소스로 재생할 수 있습니다."
+      },
+      "grid-refresh-from-origin": {
+        "title": "원본 재생 목록에서 업데이트",
+        "description": "원본 재생 목록을 다시 읽고 새 곡을 이 Folia 재생 목록에 추가합니다."
+      },
+      "grid-edit-entity": {
+        "title": "이 앨범 또는 아티스트 편집",
+        "description": "이 컬렉션의 로컬 라이브러리 편집기를 엽니다."
       }
     }
   }
