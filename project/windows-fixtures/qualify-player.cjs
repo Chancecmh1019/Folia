@@ -10,6 +10,7 @@ const path = require('node:path');
 const { assertDistinctFixtureDestinations, guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker } = require('./run.cjs');
 const { getFixtureIdentities, buildFixture } = require('./build.cjs');
 const { exerciseOfflinePlayback } = require('./offline-playback.cjs');
+const { sourceProfile } = require('./source-profile.cjs');
 const { qualificationDirectoryName } = require('../../build/desktopIdentityGate.cjs');
 const manifest = require('../../package.json');
 
@@ -65,14 +66,10 @@ function printStartupErrorSummary(program, profile) {
 async function qualifyPlayer() {
   guardHostedWindows();
   assert.equal(process.env.FOLIA_WINDOWS_QUALIFICATION, '1');
-  const expandedSmoke = ['refs/heads/engineering/windows-folia-branding', 'refs/heads/engineering/dev2-parity-validation', 'refs/heads/fix/folia-player-desktop'].includes(process.env.GITHUB_REF);
-  const onlineSmoke = expandedSmoke || ['refs/heads/engineering/windows-upstream-parity',
-    'refs/heads/engineering/store-traditional-and-identity'].includes(process.env.GITHUB_REF);
-  const sources = expandedSmoke ? 'qq,kugou,ytm,bodian,fnmusic,lxmusic' : onlineSmoke ? 'qq,kugou,ytm' : '';
-  assert.equal(process.env.FOLIA_WINDOWS_SOURCE_PROFILE ?? 'local-only',
-    expandedSmoke ? 'expanded-smoke' : onlineSmoke ? 'online-smoke' : 'local-only');
+  const { expandedSmoke, onlineSmoke, profile: sourceMode, sources, fallback } = sourceProfile(process.env.GITHUB_REF);
+  assert.equal(process.env.FOLIA_WINDOWS_SOURCE_PROFILE ?? 'local-only', sourceMode);
   assert.equal(process.env.FOLIA_BUNDLED_SOURCES, sources);
-  assert.equal(process.env.FOLIA_LYRIC_FALLBACK_PLATFORMS, onlineSmoke ? 'qq,kugou,netease' : '');
+  assert.equal(process.env.FOLIA_LYRIC_FALLBACK_PLATFORMS, fallback);
   const [baseline, independent] = getFixtureIdentities();
   assertDistinctFixtureDestinations(baseline, independent);
 
@@ -184,20 +181,24 @@ async function qualifyPlayer() {
           const prefs = await renderer.evaluate(() => window.electron.getSettings());
           assert.equal(prefs.CLOSE_TO_TRAY, true, 'Windows fresh profile should keep playing on close');
           const native = await app.browserWindow(renderer);
-          const audioPosition = () => renderer.evaluate(() => [...document.querySelectorAll('audio[data-playback-deck]')]
-            .find(audio => !audio.paused && audio.currentTime > 0)?.currentTime ?? null);
+          const audioPosition = () => renderer.evaluate(() => {
+            const audio = [...document.querySelectorAll('audio[data-playback-deck]')]
+              .find(deck => !deck.paused && deck.currentTime > 0);
+            return audio && { src: audio.currentSrc, time: audio.currentTime };
+          });
           for (const method of ['app close control', 'native window close']) {
             const start = await audioPosition();
-            assert(start !== null, 'Synthetic track was not playing before close');
+            assert(start?.src, 'Synthetic track was not playing before close');
             if (method === 'app close control') {
               assert(await renderer.evaluate(() => window.electron.closeWindow()));
             } else {
               await native.evaluate(win => { win.close(); });
             }
-            const hidden = await native.evaluate(win => !win.isDestroyed() && (!win.isVisible() || win.isMinimized()));
-            assert(hidden, 'Close did not hide/minimize the existing window');
-            await renderer.waitForFunction(time => [...document.querySelectorAll('audio[data-playback-deck]')]
-              .some(audio => !audio.paused && audio.currentTime > time + 0.25), start, { timeout: 5_000 });
+            await until(() => native.evaluate(win => !win.isDestroyed() && (!win.isVisible() || win.isMinimized())),
+              'Close did not hide/minimize the existing window', 5_000);
+            await renderer.waitForFunction(({ src, time }) => [...document.querySelectorAll('audio[data-playback-deck]')]
+              .some(audio => audio.currentSrc === src && !audio.paused && audio.currentTime > time + 0.25),
+            start, { timeout: 5_000, polling: 150 });
             await native.evaluate(win => { if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
             console.log(`PASS Windows ${method} kept the same audio deck playing while hidden`);
           }

@@ -212,3 +212,13 @@ test('macOS qualification permits only a hosted internal arm64 ad-hoc DMG build'
     { packager: { ...packager, info: { options: { publish: 'always' } } } },
   ]) assert(!allowed(override));
 });
+
+test('the dev.3 review branch selects the expanded Windows source profile used by CI and the fixture', () => {
+  const { sourceProfile } = require('./windows-fixtures/source-profile.cjs');
+  assert.deepEqual(sourceProfile('refs/heads/review/dev3-source-localization'), {
+    profile: 'expanded-smoke', expandedSmoke: true, onlineSmoke: true,
+    sources: 'qq,kugou,ytm,bodian,fnmusic,lxmusic', fallback: 'qq,kugou,netease',
+  });
+  assert.equal(sourceProfile('refs/heads/main').profile, 'local-only');
+  assert.equal(sourceProfile('refs/heads/engineering/windows-upstream-parity').profile, 'online-smoke');
+});
