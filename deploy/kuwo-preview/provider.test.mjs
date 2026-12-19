@@ -16,6 +16,7 @@ function harness(options = {}) {
                 ? { ...row, ...options.changed, url: options.url ?? publicMedia }
                 : { items: [row] } });
         }
+        if (options.mediaStatus) return new Response(null, { status: options.mediaStatus });
         const headers = { 'Content-Type': 'audio/mpeg', 'Content-Range': 'bytes 0-0/' + (options.bytes ?? 2500000),
             'Content-Length': '1', ...(options.cors ? { 'access-control-allow-origin': origin } : {}) };
         return new Response(new Uint8Array([10]), { status: 206, headers });
@@ -92,4 +93,13 @@ test('upstream diagnostics distinguish source failures without exposing the prov
         assert.deepEqual((await response.json()).upstream, { stage, ...(status ? { status } : {}) });
         assert.equal(calls, 1);
     }
+});
+
+test('an upstream media denial is visible and never becomes a relay URL', async () => {
+    const h = harness({ mediaStatus: 403 });
+    const response = await h.resolve(await h.search(), { KUWO_PREVIEW_RELAY_AUTHORIZED: 'true' });
+    assert.equal(response.status, 502);
+    const body = await response.json();
+    assert.deepEqual(body.upstream, { stage: 'media-http', status: 403 });
+    assert.equal(body.url, undefined);
 });

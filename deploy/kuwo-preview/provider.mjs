@@ -116,12 +116,21 @@ export function makeKuwoPreviewHandler(fetcher = fetch) {
                 if (!isMatch(songItem(track), selection)) return fail(409, 'not-playable', '音源回傳不同錄音，已停止播放。');
                 const media = mediaAddress(track?.url);
                 if (!media) return fail(502, 'not-playable', '這首歌沒有可用的 HTTPS 酷我音訊。');
-                const probe = await fetcher(media, { redirect: 'error', headers: { Range: 'bytes=0-0', Origin: url.origin }, signal: AbortSignal.timeout(15000) });
+                let probe;
+                try {
+                    probe = await fetcher(media, { redirect: 'manual', headers: { Range: 'bytes=0-0', Origin: url.origin }, signal: AbortSignal.timeout(15000) });
+                } catch (error) {
+                    throw new UpstreamError(error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 'media-timeout' : 'media-transport');
+                }
+                if (!probe.ok) {
+                    await probe.body?.cancel().catch(() => {});
+                    throw new UpstreamError(probe.status >= 300 && probe.status < 400 ? 'media-redirect' : 'media-http', probe.status);
+                }
                 const allowed = probe.headers.get('access-control-allow-origin');
                 const bytes = Number((probe.headers.get('content-range') ?? '').split('/')[1] || probe.headers.get('content-length'));
                 const ready = [200, 206].includes(probe.status) && /^audio\//i.test(probe.headers.get('content-type') ?? '')
                     && Number.isFinite(bytes) && bytes > 0 && bytes <= 25 * 1024 * 1024;
-                await probe.body?.cancel();
+                await probe.body?.cancel().catch(() => {});
                 if (!ready) return fail(502, 'not-playable', '酷我未回傳可用音訊。');
                 if (selection.durationMs && bytes < selection.durationMs * 8)
                     return fail(409, 'preview-only', '音訊過短，可能是試聽片段；不會以全曲播放。');
@@ -162,7 +171,7 @@ export function makeKuwoPreviewHandler(fetcher = fetch) {
             if (error instanceof UpstreamError) {
                 return json({ code: 'network', message: '酷我取音服務沒有正常回應，請稍後再試。',
                     upstream: { stage: error.stage, ...(error.status ? { status: error.status } : {}) } },
-                error.stage === 'timeout' ? 504 : 502);
+                error.stage.endsWith('timeout') ? 504 : 502);
             }
             return fail(502, 'network', '酷我取音服務沒有正常回應，請稍後再試。');
         }
