@@ -16,7 +16,7 @@ test('live Folia QA origin can query Render catalog while blocked audio remains 
     const result = await page.evaluate(async backend => {
         const headers = { credentials: 'omit' as const, redirect: 'error' as const, cache: 'no-store' as const };
         const health = await fetch(backend + '/health', { ...headers, signal: AbortSignal.timeout(45_000) });
-        if (!health.ok) return { healthStatus: health.status, error: 'health' };
+        if (!health.ok) throw new Error('Live Render health returned HTTP ' + health.status);
         const data = await health.json() as {
             status?: string; service?: string; audioEnabled?: boolean;
             authorizedVideoCount?: number;
