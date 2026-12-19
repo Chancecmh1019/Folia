@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { FoliumCommandDef } from '@folia/folium';
 import { createLxCommands } from '../../../sources/lxmusic/client/lxCommands';
 import { resolveFoliumLabel } from '../../../src/mods/params/params';
-import { toTraditionalLocale } from '../../../dev/sources/locales.mjs';
 
 function read(source: string, locale: string): unknown {
     return JSON.parse(readFileSync(new URL(`../../../sources/${source}/locales/${locale}.json`, import.meta.url), 'utf8'));
@@ -21,7 +20,7 @@ describe.each(['appleMusic', 'bodian', 'fnmusic', 'kugou', 'lxmusic', 'qq', 'spo
     it('keeps identical nested keys and substitutions in all four UI languages', () => {
         const en = new Map(entries(read(source, 'en')));
         const dictionaries = {
-            'zh-TW': toTraditionalLocale(read(source, 'zh-CN')),
+            'zh-TW': read(source, 'zh-TW'),
             ja: read(source, 'ja'),
             ko: read(source, 'ko'),
         };

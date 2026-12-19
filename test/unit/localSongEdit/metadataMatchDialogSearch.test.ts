@@ -147,6 +147,27 @@ describe('the metadata match window searches by itself', () => {
         expect(shownTitles()).toEqual(['Song from QQ']);
     });
 
+    it('drops a pending result when all sources disappear and searches again when one returns', async () => {
+        let answerDisconnected: (value: OnlineMetadataCandidate[]) => void = () => {};
+        vi.mocked(searchManualOnlineMetadata)
+            .mockImplementationOnce(() => new Promise(resolve => { answerDisconnected = resolve; }))
+            .mockResolvedValueOnce([candidate('qq', 'Current source result')]);
+        await showRead();
+        expect(searches()).toHaveLength(1);
+
+        state.ready = [];
+        render();
+        await act(async () => answerDisconnected([candidate('qq', 'Stale disconnected result')]));
+        await settle();
+        expect(shownTitles()).toEqual([]);
+
+        state.ready = ['qq'];
+        render();
+        await settle();
+        expect(searches()).toHaveLength(2);
+        expect(shownTitles()).toEqual(['Current source result']);
+    });
+
     it('drops what the source before found when it answers after the tab was changed', async () => {
         let answerQq: (value: OnlineMetadataCandidate[]) => void = () => {};
         vi.mocked(searchManualOnlineMetadata).mockImplementation(source => (source === 'qq'

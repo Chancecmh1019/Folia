@@ -30,11 +30,11 @@
     "dev2ProfileAndReleaseNotes": "Desktop apps now use Folia and migrate an absent destination from the known dev.1 folia-player directory without merging existing directories. Web and desktop share the localized 13-item dev.2 changelog compared with dev.1 fdb624d. Renderer catalogs match all 7,113 leaves in all four languages. NSIS four-language resources and migration are covered locally; run same-revision Windows x64, macOS arm64, Linux x64 and Web qualification before integration. Real source sessions, normal macOS notarized first launch and signed updater installation are not complete."
   },
   "release": {
-    "tag": "v0.0.1-dev.1",
-    "target": "fdb624de1dda5c83758d67d23dd4de13f2ecb463",
-    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1",
+    "tag": "v0.0.1-dev.2",
+    "target": "54cc5088723022f3b75c66e8014e07e885e0963c",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.2",
     "kind": "prerelease",
-    "publishedAt": "2026-12-17T05:23:47Z"
+    "publishedAt": "2026-12-18T11:37:19Z"
   },
   "scopeDecision": {
     "asOf": "2026-12-18T10:12:00+08:00",
@@ -183,5 +183,18 @@
     "branch": "fix/folia-player-desktop",
     "productionStatus": "Not promoted by this candidate; merging main triggers Cloudflare Pages Production automatically.",
     "pending": "Exact corrected candidate qualification and public SHA verification; live provider account and playback confirmation are separate."
+  },
+  "dev3ReleaseCandidate": {
+    "version": "v0.0.1-dev.3",
+    "published": false,
+    "base": "54cc5088723022f3b75c66e8014e07e885e0963c",
+    "notes": "updates/latest.en.md",
+    "gates": [
+      "exact same SHA and version on all four targets",
+      "Windows installed background playback",
+      "profile upgrade, resume and rollback with disposable data",
+      "ordinary downloaded macOS first launch",
+      "Cloudflare Production receipt before saying Web is live"
+    ]
   }
 }

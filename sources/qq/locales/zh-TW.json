@@ -15,6 +15,7 @@
       "qqMusic": "使用 QQ 音樂 App 掃碼"
     },
     "case": {
+            "webNotConfigured": "此網站尚未開放 QQ 音樂登入。您仍可使用訪客搜尋。",
       "restart": "請重啟 Folia 後重試",
       "deviceLimit": "請開啟 QQ 音樂 App，進入「設定」，滑到最下面點「裝置管理」，移除不用的裝置後再掃碼",
       "wrongScanApp": "若要使用 QQ 音樂 App，請選擇該掃碼方式；也可以使用 QQ App 掃描目前的 QR 碼。",

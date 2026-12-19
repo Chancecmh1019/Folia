@@ -2,7 +2,7 @@
 
 **繁體中文** · [English](technical.en.md) · [日本語](technical.ja.md) · [한국어](technical.ko.md)
 
-本文件適用於 [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) 獨立發行版。以 [Folia Releases](https://github.com/Chancecmh1019/Folia/releases) 核對可用產物：目前已發布的是網頁前端預覽封存檔，未提供本發行版的正式桌面或行動安裝檔。上游發行通道、AUR 套件、部署按鈕與下載連結不適用於本發行版。
+本文件適用於 [Folia 獨立發行版](https://github.com/Chancecmh1019/Folia)。本原始碼版本為 v0.0.1-dev.3；已發布的 Web 封存檔與桌面安裝檔請以 [Folia Releases](https://github.com/Chancecmh1019/Folia/releases) 為準。上游發行通道與 AUR 套件不適用，也不提供原生行動版。
 
 ## 從原始碼開發
 

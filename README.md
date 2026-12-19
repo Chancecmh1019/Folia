@@ -31,7 +31,9 @@ Folia 將同步歌詞、全螢幕視覺效果與音樂播放整合在同一個�
 
 **所有本發行版的下載均以 [Chancecmh1019/Folia Releases](https://github.com/Chancecmh1019/Folia/releases) 為準。** 請勿將上游專案或第三方社群版的安裝檔視為本專案的發行成品。
 
-已公開的預發布版本： [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1)
+已公開的預發布版本： [v0.0.1-dev.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.2)
+
+本原始碼版本為 **v0.0.1-dev.3**。完整更新請見 [版本說明](updates/latest.zh-TW.md)。是否已發布及可用檔案以版本發行頁為準。
 
 | 發行目標 | 本發行版狀態 |
 | --- | --- |
@@ -54,7 +56,7 @@ Folia 將同步歌詞、全螢幕視覺效果與音樂播放整合在同一個�
 
 ## 開始使用
 
-**網頁版：** 開啟 [Folia One](https://folia-one.pages.dev/)，或下載 [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1) 的網頁封存檔。線上網站與封存檔的版本須分別確認。
+**網頁版：** 開啟 [Folia One](https://folia-one.pages.dev/)，或下載 [v0.0.1-dev.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.2) 的網頁封存檔。線上網站與封存檔的版本須分別確認。
 
 **自行託管網頁版：** 參閱 [Cloudflare 部署指南](deploy/web/CLOUDFLARE_MIGRATION.md)。
 

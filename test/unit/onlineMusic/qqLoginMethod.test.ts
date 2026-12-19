@@ -28,7 +28,7 @@ import { QQ_ICON, QQ_MUSIC_ICON, WECHAT_ICON } from '../../../sources/qq/core/qq
 import { resetQqProviderRuntimeCache as resetQqLoginChannelCache } from '../../../sources/qq/core/qqProvider';
 
 // 模组自己的语言文件（sources/qq/locales）：登录窗口的词条都是 folium-mod/qq: 下的键。
-const MOD_LOCALES = ['en', 'in', 'vi', 'zh-CN'].map(name => (
+const MOD_LOCALES = ['en', 'ja', 'ko', 'zh-TW'].map(name => (
     JSON.parse(readFileSync(resolve(process.cwd(), 'sources/qq/locales', `${name}.json`), 'utf8')) as Record<string, unknown>
 ));
 const modText = (locale: Record<string, unknown>, key: string): unknown => key
@@ -81,6 +81,16 @@ describe('QQ login method selection', () => {
         const operations = requestMock.mock.calls.map(([operation]) => operation);
         expect(operations).not.toContain('login_qr_key');
         expect(operations).not.toContain('login_qr_create');
+    });
+
+    it('does not present scan methods or request a QR key when the host explicitly has no sign-in configuration', async () => {
+        requestMock.mockImplementation(async operation => operation === 'login_channels'
+            ? { code: 200, data: { channels: ['qq', 'wechat'], sessionMode: 'sealed', configured: false } }
+            : { code: 200, data: { unikey: 'unexpected-key' } });
+        await expect(omni.resolveLoginMethods('qq')).resolves.toEqual([]);
+        await expect(omni.startLogin('qq')).rejects.toThrow('QQ sign-in is not configured');
+        expect(requestMock.mock.calls.map(([operation]) => operation)).toEqual(['login_channels']);
+        expect(omni.getLoginTexts('qq')?.caseNotes?.refused).toBe('folium-mod/qq:login.case.webNotConfigured');
     });
 
     it('passes the chosen method to the backend as the channel parameter', async () => {

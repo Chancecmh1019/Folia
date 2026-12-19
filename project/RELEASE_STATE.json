@@ -1,18 +1,18 @@
 {
   "lastPublished": {
-    "version": "v0.0.1-dev.1",
-    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1",
-    "sha": "fdb624de1dda5c83758d67d23dd4de13f2ecb463",
-    "publishedAt": "2026-12-17T05:23:47Z",
+    "version": "v0.0.1-dev.2",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.2",
+    "sha": "54cc5088723022f3b75c66e8014e07e885e0963c",
+    "publishedAt": "2026-12-18T11:37:19Z",
     "prerelease": true,
     "assets": [
-      "Folia-0.0.1-dev.1-windows-x64-setup.exe",
-      "Folia-0.0.1-dev.1-macos-arm64.dmg",
-      "Folia-0.0.1-dev.1-linux-x64.deb",
-      "Folia-0.0.1-dev.1-web.tar.gz",
+      "Folia-0.0.1-dev.2-linux-x64.deb",
+      "Folia-0.0.1-dev.2-macos-arm64.dmg",
+      "Folia-0.0.1-dev.2-web.tar.gz",
+      "Folia-0.0.1-dev.2-windows-x64-setup.exe",
       "SHA256SUMS.txt"
     ],
-    "limits": "Publication is verified; it does not establish macOS notarization, real service account acceptance or the deployed previous host revision."
+    "limits": "Public release and checksums are separate from current Cloudflare deployment, exact downloaded-image acceptance and real provider accounts."
   },
   "publicReleaseNotes": "English only, without a language heading. In-app notes remain localized.",
   "initialCandidate": {
@@ -24,10 +24,10 @@
     "historical": true
   },
   "platforms": {
-    "Web": "Dev.1 downloadable archive confirmed. previous host Production is separate and must be verified independently.",
-    "Windows": "Dev.1 public x64 installer confirmed; dev.2 hosted installed playback, seek, lyrics, pause and uninstall passed on recorded candidate only.",
-    "macOS": "Dev.1 public arm64 disk image confirmed; notarization and exact downloaded-image first launch are not established.",
-    "Linux": "Dev.1 public x64 DEB confirmed; current candidate evidence is tracked per SHA."
+    "Web": "Dev.2 archive published. Check Cloudflare Production independently against the final release SHA.",
+    "Windows": "Dev.2 x64 setup published. Dev.3 native close-to-tray verification is required.",
+    "macOS": "Dev.2 arm64 disk image published. Hosted mounted/copy launch does not establish downloaded first launch or notarization.",
+    "Linux": "Dev.2 x64 DEB published. Match the dev.3 archive to the candidate SHA."
   },
   "firstScheduledEvaluationTaipei": "2026-12-15T17:00:00+08:00",
   "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
@@ -36,7 +36,8 @@
     "branch": "fix/folia-player-desktop",
     "pullRequest": 126,
     "published": false,
-    "limits": "The candidate requires native qualification and exact release artifacts. Live YouTube Music account playback and signed automatic installation are not confirmed."
+    "limits": "The exact final source needs four-platform qualification, with installed Windows background playback, profile safety and ordinary downloaded macOS first launch checked separately. Private YouTube Music uploads are not playable natively. Automatic installation remains disabled.",
+    "baseRelease": "v0.0.1-dev.2"
   },
   "previousCandidate": {
     "version": "v0.0.1-dev.2",
@@ -102,5 +103,20 @@
       "sha": "148cc02d454aeb23971ffa8d8d17553aa452d701",
       "sourceUrl": "https://github.com/Chancecmh1019/Folia/commit/148cc02d454aeb23971ffa8d8d17553aa452d701"
     }
-  ]
+  ],
+  "priorPublishedDevOne": {
+    "version": "v0.0.1-dev.1",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1",
+    "sha": "fdb624de1dda5c83758d67d23dd4de13f2ecb463",
+    "publishedAt": "2026-12-17T05:23:47Z",
+    "prerelease": true,
+    "assets": [
+      "Folia-0.0.1-dev.1-windows-x64-setup.exe",
+      "Folia-0.0.1-dev.1-macos-arm64.dmg",
+      "Folia-0.0.1-dev.1-linux-x64.deb",
+      "Folia-0.0.1-dev.1-web.tar.gz",
+      "SHA256SUMS.txt"
+    ],
+    "limits": "Publication is verified; it does not establish macOS notarization, real service account acceptance or the deployed previous host revision."
+  }
 }

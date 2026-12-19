@@ -27,7 +27,6 @@ export const useSearchSourceLabel = () => {
 
 type SearchTabsProps = {
     sources: SearchSource[];
-    showSourceTabs?: boolean;
     source: SearchSource;
     kinds: SearchKind[];
     kind: SearchKind;
@@ -35,7 +34,7 @@ type SearchTabsProps = {
     onSelectKind: (kind: SearchKind) => void;
 };
 
-const SearchTabs: React.FC<SearchTabsProps> = ({ sources, showSourceTabs = true, source, kinds, kind, onSelectSource, onSelectKind }) => {
+const SearchTabs: React.FC<SearchTabsProps> = ({ sources, source, kinds, kind, onSelectSource, onSelectKind }) => {
     const { t } = useTranslation();
     const getSourceLabel = useSearchSourceLabel();
     const calm = useReducedMotionFor('uiMicroMotion');
@@ -43,26 +42,24 @@ const SearchTabs: React.FC<SearchTabsProps> = ({ sources, showSourceTabs = true,
 
     return (
         <>
-            {showSourceTabs && (
-                <nav className="search-sources" aria-label={t('search.sources')}>
-                    {sources.map(item => (
-                        <button
-                            type="button"
-                            key={item}
-                            onClick={() => {
-                                if (item !== source) onSelectSource(item);
-                            }}
-                            className={`search-source ${item === source ? 'is-active' : ''}`}
-                            aria-current={item === source ? 'true' : undefined}
-                        >
-                            {getSourceLabel(item)}
-                            {item === source && (
-                                <motion.span layoutId="search-source-mark" className="search-source-mark" transition={transition} />
-                            )}
-                        </button>
-                    ))}
-                </nav>
-            )}
+            <nav className="search-sources" aria-label={t('search.sources')}>
+                {sources.map(item => (
+                    <button
+                        type="button"
+                        key={item}
+                        onClick={() => {
+                            if (item !== source) onSelectSource(item);
+                        }}
+                        className={`search-source ${item === source ? 'is-active' : ''}`}
+                        aria-current={item === source ? 'true' : undefined}
+                    >
+                        {getSourceLabel(item)}
+                        {item === source && (
+                            <motion.span layoutId="search-source-mark" className="search-source-mark" transition={transition} />
+                        )}
+                    </button>
+                ))}
+            </nav>
 
             {kinds.length > 1 && (
                 <div className="search-kinds" role="tablist" aria-label={t('search.kinds')}>

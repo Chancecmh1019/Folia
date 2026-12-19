@@ -31,7 +31,9 @@ This distribution focuses on playback reliability, accurate lyric matching, perf
 
 **Only [Chancecmh1019/Folia Releases](https://github.com/Chancecmh1019/Folia/releases) are releases of this distribution.** Upstream and third-party installers are separate products and must not be represented as our assets.
 
-Published prerelease: [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1)
+Published prerelease: [v0.0.1-dev.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.2)
+
+This source tree targets **v0.0.1-dev.3**. See the [complete change list](updates/latest.en.md); consult GitHub Releases for publication and available files.
 
 | Target | Distribution status |
 | --- | --- |
@@ -54,7 +56,7 @@ Future stable and prerelease versions must deliver **Web, Windows, macOS, and Li
 
 ## Getting started
 
-**Web:** Open [Folia One](https://folia-one.pages.dev/) or download the [v0.0.1-dev.1](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.1) Web archive. The live site and the archive may be on different revisions.
+**Web:** Open [Folia One](https://folia-one.pages.dev/) or download the [v0.0.1-dev.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.2) Web archive. The live site and the archive may be on different revisions.
 
 **Host the web app yourself:** See the [Cloudflare deployment guide](deploy/web/CLOUDFLARE_MIGRATION.md).
 

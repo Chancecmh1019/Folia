@@ -16,7 +16,7 @@ describe('what each platform declares for the sign-in window', () => {
             kugou: { letter: 'K', color: '#2563eb' },
             qq: { letter: 'Q', color: '#16a34a' },
             bodian: { letter: '波', color: '#0d9488' },
-            fnmusic: { letter: '飞', color: '#0891b2' },
+            fnmusic: { letter: '飛', color: '#0891b2' },
             ytm: { letter: 'Y', color: '#e11d48' },
             spotify: { letter: 'S', color: '#22c55e' },
             appleMusic: { letter: 'A', color: '#fa243c' },

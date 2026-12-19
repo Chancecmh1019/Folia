@@ -40,7 +40,7 @@ import { getQqListeningRankCollections, getQqListeningRankTracks } from './qqLis
 import { areQqSongsLiked, resetQqVipMemory, withQqVipType } from './qqAccount';
 import { qqPlaybackUrl, requestQqPreviewSource } from './qqPreview';
 import { getQqSongReplacement, qqSongAvailability } from './qqAvailability';
-import { noteQqBackendDeclaration, qqBackendSessionMode, resetQqBackendDeclaration } from './qqBackendDeclaration';
+import { noteQqBackendDeclaration, QQ_WEB_SIGN_IN_UNCONFIGURED, qqBackendSessionMode, qqWebSignInUnconfigured, resetQqBackendDeclaration } from './qqBackendDeclaration';
 import { keepQqSessionFresh, resetQqSessionRefresh, stopQqSessionRefresh } from './qqSessionRefresh';
 import { qqCovers } from './qqCovers';
 import { QQ_ICON, QQ_MUSIC_ICON, WECHAT_ICON } from './qqLoginIcons';
@@ -568,7 +568,8 @@ const refreshDeclaredChannels = (forceRetry = false): Promise<void> => {
         .then(() => requestQq<any>('login_channels'))
         .then(response => {
             const channels = response?.data?.channels;
-            if (!Array.isArray(channels) || channels.length === 0) throw new Error('Invalid QQ login channels');
+            const guestCatalogOnly = response?.data?.sessionMode === 'sealed' && response?.data?.configured === false;
+            if (!Array.isArray(channels) || (channels.length === 0 && !guestCatalogOnly)) throw new Error('Invalid QQ login channels');
             declaredChannels = channels.map(String);
             noteQqBackendDeclaration(response?.data);
             channelProbeRetryAt = 0;
@@ -594,6 +595,7 @@ const declaredMethodIds = (): string[] => QQ_LOGIN_METHOD_IDS.filter(id => decla
 // 比多一次无意义的点击更好。
 const getLoginMethods = (): FoliumSourceLoginMethod[] => {
     void refreshDeclaredChannels();
+    if (qqWebSignInUnconfigured()) return [];
     if (!declaredChannels) return loginMethodsOf(QQ_UNDECLARED_LOGIN_METHOD_IDS);
     if (scansWithAppOnly()) return [];
     const supported = declaredMethodIds();
@@ -602,6 +604,7 @@ const getLoginMethods = (): FoliumSourceLoginMethod[] => {
 
 // 登录窗口此刻给的方式（诊断报告用）：没有选择器时就是直接取码的那一种。
 const shownLoginMethodIds = (): string[] => {
+    if (qqWebSignInUnconfigured()) return [];
     if (!declaredChannels) return [...QQ_UNDECLARED_LOGIN_METHOD_IDS];
     if (scansWithAppOnly()) return ['qqmusic'];
     return declaredMethodIds();
@@ -1117,7 +1120,7 @@ export const createQqSource = (): FoliumSourceDef => ({
                 },
                 // 窗口每次画失败时都来读：扫错 App 那一句照这一次登录解析出的方式说，账号本身的问题照最后一次检查失败说。
                 get caseNotes() {
-                    const accountNote = qqAccountHintNote(lastAccountHintKey);
+                    const accountNote = qqWebSignInUnconfigured() ? 'login.case.webNotConfigured' : qqAccountHintNote(lastAccountHintKey);
                     return {
                         'local-service-unavailable': qqTextKey('login.case.restart'),
                         // 登录设备满了要去哪里清：QQ 音乐 App 的设置最下面「设备管理」。共用那一句只说在手机上退出。
@@ -1139,6 +1142,7 @@ export const createQqSource = (): FoliumSourceDef => ({
             resolveLoginMethods,
             // 没拿到 key 或图片就在那一步失败：空 key 只会换来后端的 400，空图片会让登录窗口一直转圈。
             async startLogin(methodId) {
+                if (qqWebSignInUnconfigured()) throw qqError('unsupported', QQ_WEB_SIGN_IN_UNCONFIGURED);
                 qrKeyRequestedAt = Date.now();
                 lastAccountHintKey = null;
                 const channel = resolveQrLoginMethodId(methodId);

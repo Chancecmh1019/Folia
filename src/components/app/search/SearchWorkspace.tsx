@@ -263,7 +263,6 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
 
                         <SearchTabs
                             sources={sources}
-                            showSourceTabs={runtime !== 'web' || sources.length > 1}
                             source={searchSourceTab}
                             kinds={kinds}
                             kind={searchKind}

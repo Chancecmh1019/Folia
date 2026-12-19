@@ -2,7 +2,7 @@
 
 [繁體中文](technical.md) · **English** · [日本語](technical.ja.md) · [한국어](technical.ko.md)
 
-This document applies to the independent [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) distribution. Check [Folia Releases](https://github.com/Chancecmh1019/Folia/releases) for actual assets. The published preview is an archive of the Web frontend; no stable desktop or mobile installer has been published for this distribution. Upstream release channels, AUR packages, deployment buttons, and download links do not apply here.
+This document covers the independent [Folia distribution](https://github.com/Chancecmh1019/Folia). This source tree targets v0.0.1-dev.3. Check [Folia Releases](https://github.com/Chancecmh1019/Folia/releases) for published Web archives and desktop installers. Upstream release channels and AUR packages do not apply; there is no native mobile release.
 
 ## Develop from source
 

@@ -464,7 +464,7 @@ async function matchUnderArtist(
     };
 
     // The source's lyrics for `song`: those already in hand when it is the active song, else fetched.
-    const getProcessed = async (source: LyricProviderSource, song: SongResult, timeoutMs = PROVIDER_LYRIC_TIMEOUT_MS): Promise<ProviderLyricsResult | null> => {
+    const getProcessed = async (source: LyricProviderSource, song: SongResult, timeoutMs = PROVIDER_LYRIC_TIMEOUT_MS): Promise<ProviderLyricsResult | null | undefined> => {
         const access = getLyricSourceAccess(source, 'lyrics', options.fallbackPriority);
         if (providerCandidate?.providerId === source && access.songKey(providerCandidate.song) === access.songKey(song)) {
             return providerCandidate.lyricsResult;
@@ -488,7 +488,7 @@ async function matchUnderArtist(
         }
         if (fetched === TIMED_OUT) {
             run.failed = true;
-            return null;
+            return undefined;
         }
         run.answered = true;
         return fetched;
@@ -595,20 +595,22 @@ async function matchUnderArtist(
         if (!song) return null;
         console.log(`[autoMatchBestLyric] Checking ${source} candidate: "${song.name}" by "${song.artists?.map(artist => artist.name).join(', ')}"`);
         let processed = await getProcessed(source, song);
-        if (!processed) return null;
-        // An exact duplicate may have authored word timings that the top
-        // catalog entry lacks. A request failure is not evidence of missing
-        // lyrics, and a weaker recording guess must not replace a usable match.
+        // An exact duplicate may have lyrics the top catalog entry lacks.
+        // Undefined marks a timeout, not a confirmed empty reply. A failed
+        // request or instrumental verdict must not trigger the duplicate read.
+        const hasPrimaryLyrics = hasRenderableLyrics(processed?.lyrics ?? null);
         if (source === 'qq' && qqDuplicate && !run.qqDuplicateProbed
-            && !processed.isPureMusic && !processed.lyrics?.isWordByWord) {
+            && processed !== undefined && !processed?.isPureMusic && !processed?.lyrics?.isWordByWord) {
             run.qqDuplicateProbed = true;
             const duplicate = qqDuplicate;
             const alternate = await getProcessed(source, duplicate, QQ_DUPLICATE_LYRIC_TIMEOUT_MS).catch(() => null);
-            if (alternate && !alternate.isPureMusic && hasRenderableLyrics(alternate.lyrics) && alternate.lyrics.isWordByWord) {
+            if (alternate && !alternate.isPureMusic && hasRenderableLyrics(alternate.lyrics)
+                && (!hasPrimaryLyrics || alternate.lyrics.isWordByWord)) {
                 song = duplicate;
                 processed = alternate;
             }
         }
+        if (!processed) return null;
 
         const access = getLyricSourceAccess(source);
         if (!linesOnly) {

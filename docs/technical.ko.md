@@ -2,7 +2,7 @@
 
 [繁體中文](technical.md) · [English](technical.en.md) · [日本語](technical.ja.md) · **한국어**
 
-이 문서는 독립 배포판 [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia)에 적용됩니다. 실제 산출물은 [Folia Releases](https://github.com/Chancecmh1019/Folia/releases)에서 확인하세요. 공개된 프리뷰는 웹 프런트엔드 아카이브입니다. 이 배포판의 안정 데스크톱 또는 모바일 설치 파일은 공개되지 않았습니다. 원본 프로젝트의 릴리스 채널, AUR 패키지, 배포 버튼과 다운로드 링크는 이 배포판에 적용되지 않습니다.
+이 문서는 독립 배포판 [Folia](https://github.com/Chancecmh1019/Folia)를 위한 것입니다. 이 소스의 대상은 v0.0.1-dev.3입니다. 공개된 Web 아카이브와 데스크톱 설치 파일은 [Folia Releases](https://github.com/Chancecmh1019/Folia/releases)에서 확인하세요. 업스트림 릴리스 채널과 AUR 패키지는 적용되지 않으며 네이티브 모바일 버전은 제공하지 않습니다.
 
 ## 소스에서 개발하기
 

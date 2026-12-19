@@ -36,6 +36,43 @@ describe('Cloudflare Folia migration boundary', () => {
     }});
   });
 
+  it('keeps search configured while the managed QQ host explicitly reports sign-in unavailable', async () => {
+    const fetch = asset();
+    const env = { ASSETS: { fetch } };
+    const runtime = await worker.fetch(request('/runtime-config.js'), env);
+    const window = {};
+    runInNewContext(await runtime.text(), { window });
+    const capabilities = await worker.fetch(request('/api/qq/login/channels'), env);
+    expect(capabilities.status).toBe(200);
+    expect(await capabilities.json()).toMatchObject({ code: 200, data: {
+      configured: false, sessionMode: 'sealed', channels: expect.arrayContaining(['wechat']),
+    } });
+    expect(window).toMatchObject({ __FOLIA_RUNTIME_CONFIG__: {
+      qqGuestCatalogOnly: true, qqPlaybackLoginConfigured: false, musicApiBases: { qq: '/api/qq' },
+    } });
+    const login = await worker.fetch(request('/api/qq/login/qr/key?channel=wechat'), env);
+    expect(login.status).toBe(501);
+    expect(await login.json()).toMatchObject({ code: 501 });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('keeps QQ audio account-scoped after provisioning the playback backend', async () => {
+    const fetch = asset();
+    const env = { ASSETS: { fetch }, QQ_SESSION_SECRET: 'fixture-session-key' };
+    const capabilities = await worker.fetch(request('/api/qq/login/channels'), env);
+    expect(await capabilities.json()).toMatchObject({ code: 200, data: {
+      configured: true, sessionMode: 'sealed',
+    } });
+
+    const trackPath = '/api/qq/getMusicPlay/fixtureTrack?quality=128';
+    const unconfigured = await worker.fetch(request(trackPath), { ASSETS: { fetch } });
+    expect(unconfigured.status).toBe(501);
+    const signedOut = await worker.fetch(request(trackPath), env);
+    expect(signedOut.status).toBe(401);
+    expect(await signedOut.json()).toMatchObject({ code: 401, message: 'Login required' });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('does not serve a cached receipt or mistake a SPA fallback for a deployed SHA', async () => {
     const receipt = { version: '0.0.1-dev.2', sourceCommit: 'a1'.repeat(20), platform: 'web' };
     const fetch = vi.fn(async () => Response.json(receipt, { headers: { 'Cache-Control': 'max-age=3600' } }));

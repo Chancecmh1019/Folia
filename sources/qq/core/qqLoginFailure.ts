@@ -1,4 +1,5 @@
 import type { FoliumSourceLoginFailure, FoliumSourceLoginStep } from '@folia/folium';
+import { QQ_WEB_SIGN_IN_UNCONFIGURED } from './qqBackendDeclaration';
 import { isQqError } from './qqEnv';
 import { QQ_API_NOT_RUNNING } from './qqTransport';
 import { qqStatusFailure } from './qqFailure';
@@ -11,6 +12,7 @@ export const describeQqLoginFailure = (_step: FoliumSourceLoginStep, error: unkn
     // 请求是裸 fetch：连不上时它抛 TypeError。
     if (error instanceof TypeError) return { case: 'unreachable' };
     if (!isQqError(error)) return null;
+    if (error.message === QQ_WEB_SIGN_IN_UNCONFIGURED) return { case: 'refused', mainCode: 'web-sign-in-not-configured' };
     if (error.message.startsWith(QQ_API_NOT_RUNNING)) return { case: 'local-service-unavailable' };
     const status = qqStatusFailure(error);
     // 502 而回答里没有 QQ 的码：后端没能连上 QQ（断网时就是这样），不是 QQ 拒绝了。后端照样要过一会才肯再给

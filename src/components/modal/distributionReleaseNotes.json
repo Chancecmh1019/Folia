@@ -939,46 +939,190 @@
     },
     "0.0.1-dev.3": {
       "intro": {
-        "en": "Folia Player v0.0.1-dev.3 updates desktop installation and YouTube Music library browsing.",
-        "zh-TW": "Folia Player v0.0.1-dev.3 改善桌面安裝流程及 YouTube Music 媒體庫瀏覽體驗。",
-        "ja": "Folia Player v0.0.1-dev.3 では、デスクトップ版のインストールと YouTube Music ライブラリの閲覧を改善しました。",
-        "ko": "Folia Player v0.0.1-dev.3에서는 데스크톱 설치와 YouTube Music 라이브러리 탐색을 개선했습니다."
+        "en": "Changes in Folia v0.0.1-dev.3 since v0.0.1-dev.2.",
+        "zh-TW": "以下是 Folia v0.0.1-dev.3 自 v0.0.1-dev.2 以來的變更。",
+        "ja": "Folia v0.0.1-dev.2 から v0.0.1-dev.3 への変更点です。",
+        "ko": "Folia v0.0.1-dev.2부터 v0.0.1-dev.3까지의 변경 사항입니다."
       },
       "changes": [
         {
-          "id": "desktop-player",
-          "kind": "fix",
+          "id": "desktop-identity",
+          "kind": "feat",
           "scope": "desktop",
-          "summary": "Align desktop installation and window controls",
+          "summary": "Use Folia Player across desktop installations",
           "detail": {
-            "en": "Desktop launchers use the Folia Player name. On Windows, setup creates a desktop shortcut. Closing a window follows your notification-area preference.",
-            "zh-TW": "桌面啟動器的名稱統一為 Folia Player。Windows 安裝時會建立桌面捷徑。關閉視窗時會依照您選擇的背景執行設定處理。",
-            "ja": "起動時の表示名を Folia Player に統一しました。Windows ではデスクトップにショートカットを作成し、ウィンドウを閉じる際はバックグラウンド設定に従います。",
-            "ko": "데스크톱 실행 이름을 Folia Player로 통일했습니다. Windows 설치 시 바탕 화면 바로 가기가 생성되며, 창을 닫을 때는 백그라운드 실행 설정을 따릅니다."
+            "en": "Installers, shortcuts, launchers and the Linux media-control identity use Folia Player. Windows creates a desktop shortcut.",
+            "zh-TW": "安裝程式、捷徑、啟動項目與 Linux 媒體控制名稱統一為 Folia Player。Windows 安裝程式會建立桌面捷徑。",
+            "ja": "インストーラー、ショートカット、ランチャーと Linux のメディア制御名を Folia Player に統一しました。Windows ではデスクトップにショートカットが作成されます。",
+            "ko": "설치 프로그램, 바로 가기, 실행기와 Linux 미디어 제어 이름을 Folia Player로 통일했습니다. Windows에서 바탕 화면 바로 가기를 만듭니다."
+          }
+        },
+        {
+          "id": "background-close",
+          "kind": "fix",
+          "scope": "windows",
+          "summary": "Continue playback after closing the window",
+          "detail": {
+            "en": "Windows defaults to continuing playback in the system tray; if the tray is unavailable, the window minimizes to the taskbar. The Close Window setting and explicit Quit remain distinct.",
+            "zh-TW": "Windows 預設在關閉視窗後繼續在系統匣播放。系統匣無法使用時會縮到工作列；您仍可變更關窗設定或明確退出。",
+            "ja": "Windows では既定でウィンドウを閉じても通知領域で再生を続けます。通知領域を使えない場合はタスクバーに最小化します。設定変更や明示的な終了も可能です。",
+            "ko": "Windows에서 기본적으로 창을 닫아도 시스템 트레이에서 계속 재생합니다. 트레이를 쓸 수 없으면 작업 표시줄로 최소화합니다. 설정 변경과 명시적 종료가 가능합니다."
+          }
+        },
+        {
+          "id": "owned-profile-upgrade",
+          "kind": "fix",
+          "scope": "profile",
+          "summary": "Keep desktop data in Folia’s own profile",
+          "detail": {
+            "en": "The desktop app can move a recognized Folia profile to Folia Player once. It never merges or overwrites two existing profiles. Back up the profile before upgrading or downgrading; a full Windows uninstall can remove the current profile.",
+            "zh-TW": "桌面版可將可辨識的 Folia 資料移至 Folia Player，兩個目錄同時存在時不會合併或覆寫。升降版前請備份設定、曲庫與工作階段；完整解除安裝 Windows 版可能移除目前的設定檔。",
+            "ja": "識別できる Folia のデータを一度だけ Folia Player に移行します。両方のフォルダーがある場合は統合も上書きもしません。更新や旧版への復帰前にバックアップしてください。Windows の完全アンインストールで現在のプロファイルが削除される場合があります。",
+            "ko": "인식된 Folia 데이터를 Folia Player로 한 번 옮깁니다. 두 폴더가 모두 있으면 병합하거나 덮어쓰지 않습니다. 업데이트나 이전 버전 복귀 전에 백업하세요. Windows에서 완전히 제거하면 현재 프로필이 삭제될 수 있습니다."
+          }
+        },
+        {
+          "id": "four-source-languages",
+          "kind": "fix",
+          "scope": "i18n",
+          "summary": "Ship only the four supported interface and source languages",
+          "detail": {
+            "en": "The interface and eight built-in source catalogs ship English, Traditional Chinese, Japanese and Korean. Source names, descriptions, and Traditional Chinese copy use consistent terminology and polite language.",
+            "zh-TW": "介面與八個內建音源的語言資源只保留繁體中文、英文、日文與韓文。音源名稱、說明與繁中文案使用一致用詞，對使用者統一稱「您」。",
+            "ja": "画面と八つの内蔵音源は英語、繁体字中国語、日本語、韓国語のみを収録します。音源の表示名や説明、繁体字中国語の表現を統一しました。",
+            "ko": "화면과 여덟 개 내장 음원은 영어, 번체 중국어, 일본어, 한국어만 포함합니다. 음원 이름과 설명, 번체 중국어의 용어와 높임말을 통일했습니다."
           }
         },
         {
           "id": "ytm-account-home",
           "kind": "fix",
-          "scope": "youtube-music",
-          "summary": "Read YouTube Music recommendations from the signed-in home feed",
+          "scope": "ytm",
+          "summary": "Load Mixes and album recommendations from the signed-in account",
           "detail": {
-            "en": "The signed-in home feed now supplies mixes and recommended albums. Private uploads have a Play in YouTube Music action in each collection view.",
-            "zh-TW": "混合播放清單與推薦專輯來自登入後的首頁。各種集合檢視方式都能為私人上傳曲目顯示「在 YouTube Music 播放」。",
-            "ja": "ログイン後のホームフィードからミックスとおすすめアルバムを取得します。各コレクション表示で、アップロードした楽曲を YouTube Music で再生できます。",
-            "ko": "로그인한 계정의 홈 피드에서 믹스와 추천 앨범을 가져옵니다. 모든 컬렉션 보기에서 업로드한 곡을 YouTube Music에서 재생할 수 있습니다."
+            "en": "Mixes and recommended albums are read from the signed-in Home feed, including supported continuation pages. Opening a Mix uses the same account instead of substituting a guest queue; live confirmation with the listener’s account is still pending.",
+            "zh-TW": "混合播放清單與推薦專輯改由登入後的首頁讀取，並支援後續分頁。開啟 Mix 時沿用同一帳號，不以訪客佇列替代；仍待以您的帳號核對實際曲目。",
+            "ja": "ログイン後のホーム画面からミックスやおすすめアルバムと続きのページを取得します。ゲストのキューで置き換えません。実際のアカウントでの照合は未確認です。",
+            "ko": "로그인한 홈 피드에서 믹스와 추천 앨범 및 후속 페이지를 읽습니다. 게스트 대기열로 바꾸지 않습니다. 실제 계정의 곡 목록 비교는 아직 확인되지 않았습니다."
           }
         },
         {
-          "id": "playlist-scope-and-mods",
+          "id": "ytm-uploads",
           "kind": "fix",
-          "scope": "player",
-          "summary": "Keep playlist queues and mod compatibility accurate",
+          "scope": "ytm",
+          "summary": "Label uploads consistently and expose explicit playback actions",
           "detail": {
-            "en": "Selecting a filtered track in Grid keeps the full playlist queue. Mod compatibility follows the API level shipped with Folia Player.",
-            "zh-TW": "在網格中播放篩選後的單首歌曲，仍會載入完整播放清單。模組相容性依 Folia Player 隨附的介面版本判定。",
-            "ja": "グリッドで絞り込んだ曲を選んでも、再生キューにはプレイリスト全体が入ります。モジュールの互換性は Folia Player の API レベルで判定します。",
-            "ko": "그리드에서 곡을 필터링한 뒤 한 곡을 선택해도 전체 재생목록을 대기열에 넣습니다. 모듈 호환성은 Folia Player에 포함된 API 수준으로 판단합니다."
+            "en": "Grid, Bravais and terminal-style views use Uploads. Private uploads can open the exact track in YouTube Music. The library entry does not provide in-app audio for private uploads.",
+            "zh-TW": "網格、Bravais 與終端式檢視統一稱「上傳內容」。私人曲目可在 YouTube Music 官方播放器開啟對應歌曲，尚未支援在 Folia 原生播放器播放。",
+            "ja": "グリッド、Bravais、端末風の表示で「アップロード」を使います。非公開の曲は YouTube Music で該当曲を開けます。Folia 内での再生には対応していません。",
+            "ko": "그리드, Bravais, 터미널형 화면에서 ‘업로드’로 통일했습니다. 비공개 곡은 YouTube Music에서 열 수 있지만 Folia 내 재생은 지원하지 않습니다."
+          }
+        },
+        {
+          "id": "ytm-catalog-language",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Align catalog language settings with supported locales",
+          "detail": {
+            "en": "YouTube Music catalog language follows the supported language set. Existing preferences are normalized without changing the signed-in account or playback selection.",
+            "zh-TW": "YouTube Music 的曲目資料語言與四語設定一致。既有偏好會轉為支援的選項，不變更登入帳號或目前播放的歌曲。",
+            "ja": "YouTube Music の楽曲情報の言語を対応言語に合わせました。既存の設定を整えてもログイン先や再生中の曲は変わりません。",
+            "ko": "YouTube Music 곡 정보 언어를 지원 언어와 맞췄습니다. 기존 환경설정을 정리해도 로그인 계정과 재생할 곡은 바뀌지 않습니다."
+          }
+        },
+        {
+          "id": "filtered-playlist",
+          "kind": "fix",
+          "scope": "queue",
+          "summary": "Retain the full playlist when starting a filtered track",
+          "detail": {
+            "en": "When you play a single filtered result in Grid, the full playable playlist supplies the queue. Bulk actions still apply to the displayed range.",
+            "zh-TW": "在網格篩選後點播一首歌，佇列仍保留整份歌單中可播放的曲目；批次操作維持原本的篩選範圍。",
+            "ja": "絞り込んだグリッドから一曲を再生しても、キューにはプレイリスト全体の再生可能な曲が入ります。一括操作は絞り込み結果が対象です。",
+            "ko": "그리드에서 필터링한 한 곡을 재생해도 전체 재생 목록에서 재생 가능한 곡이 대기열에 들어갑니다. 일괄 작업은 필터 범위를 유지합니다."
+          }
+        },
+        {
+          "id": "mod-compatibility",
+          "kind": "fix",
+          "scope": "mods",
+          "summary": "Check compatibility against the bundled Folium interface",
+          "detail": {
+            "en": "Built-in compatibility checks use the Folium interface version bundled with Folia Player. The existing module marketplace remains available.",
+            "zh-TW": "模組相容性以 Folia Player 隨附的 Folium 介面版本判定；保留既有模組商店。",
+            "ja": "Folia Player に同梱された Folium インターフェースのバージョンで互換性を判定します。既存のモジュールストアはそのまま利用できます。",
+            "ko": "Folia Player에 포함된 Folium 인터페이스 버전으로 호환성을 확인합니다. 기존 모듈 마켓은 유지합니다."
+          }
+        },
+        {
+          "id": "metadata-disconnect",
+          "kind": "fix",
+          "scope": "metadata",
+          "summary": "Drop stale results when metadata sources disconnect",
+          "detail": {
+            "en": "When every matching source becomes unavailable, old results and selection are cleared. Reconnecting allows a fresh search without applying an earlier response.",
+            "zh-TW": "歌曲資訊來源全數中斷時，會清除舊結果與選取項目。來源恢復後重新查詢，不套用較早的回覆。",
+            "ja": "照合元がすべて切断された場合、古い結果と選択を消去します。再接続後は古い応答を使わず、検索し直します。",
+            "ko": "모든 메타데이터 소스가 끊기면 이전 결과와 선택을 지웁니다. 다시 연결되면 이전 응답을 적용하지 않고 새로 검색합니다."
+          }
+        },
+        {
+          "id": "qq-duplicate-lyrics",
+          "kind": "fix",
+          "scope": "lyrics",
+          "summary": "Recover QQ lyrics from one exact duplicate after a confirmed miss",
+          "detail": {
+            "en": "If the matched recording has no lyrics, Folia may check one tightly matched duplicate without substituting a different artist, recording or version. Transport errors are not treated as confirmed misses.",
+            "zh-TW": "確認符合的 QQ 曲目沒有歌詞後，Folia 最多再核對一筆嚴格相符的重複曲目，不以不同歌手、錄音或版本替代。連線錯誤不當作沒有歌詞。",
+            "ja": "一致した QQ の曲に歌詞がない場合に限り、同一条件の重複候補を一件確認します。別のアーティスト、録音や版で代用せず、通信エラーも歌詞なしとみなしません。",
+            "ko": "일치한 QQ 곡에 가사가 없다고 확인된 경우에만 정확히 일치하는 중복 항목 하나를 확인합니다. 다른 아티스트, 녹음이나 버전으로 대체하지 않으며 연결 오류는 가사 없음으로 처리하지 않습니다."
+          }
+        },
+        {
+          "id": "web-source-controls",
+          "kind": "fix",
+          "scope": "web",
+          "summary": "Keep QQ search visible and clarify guest-only access",
+          "detail": {
+            "en": "The QQ Music search tab stays visible. When a site explicitly has no QQ Music sign-in configuration, Folia explains guest search without offering unusable QR actions. The former SoundCloud official-player entry is no longer displayed.",
+            "zh-TW": "保留網站搜尋頁的「QQ 音樂」頁籤。網站明確未設定登入時，會說明訪客搜尋，不顯示無效的掃碼操作。移除原 SoundCloud 官方播放器入口。",
+            "ja": "QQ ミュージックの検索タブを残しました。ログイン未設定のサイトにはゲスト検索を案内し、使えない QR 操作を表示しません。SoundCloud 公式プレーヤーの入口は非表示です。",
+            "ko": "QQ 뮤직 검색 탭을 유지합니다. 로그인 설정이 없는 사이트에서는 게스트 검색을 안내하고 사용할 수 없는 QR 동작은 표시하지 않습니다. SoundCloud 공식 플레이어 진입점을 제거했습니다."
+          }
+        },
+        {
+          "id": "release-discovery",
+          "kind": "fix",
+          "scope": "updates",
+          "summary": "Find the matching official download for each supported platform",
+          "detail": {
+            "en": "Release discovery checks Folia’s own GitHub Releases and selects compatible platform assets, including Intel Mac if a matching asset is published. Signed automatic installation is still disabled.",
+            "zh-TW": "更新查詢使用 Folia 自己的 GitHub Releases，依平台與架構核對檔案。Intel Mac 只有在對應檔案已發布時才會提示下載；自動安裝仍停用。",
+            "ja": "Folia 自身の GitHub Releases から OS とアーキテクチャに適合する配布物を確認します。Intel Mac は対応する配布物がある場合のみ表示します。自動インストールは無効です。",
+            "ko": "Folia의 GitHub Releases에서 플랫폼 및 아키텍처에 맞는 파일을 찾습니다. Intel Mac은 해당 파일이 배포된 경우에만 안내합니다. 자동 설치는 비활성화 상태입니다."
+          }
+        },
+        {
+          "id": "independent-packages",
+          "kind": "fix",
+          "scope": "packaging",
+          "summary": "Remove obsolete upstream packaging and centralize project links",
+          "detail": {
+            "en": "Remove the old upstream AUR recipe without changing Folia’s Debian packaging. App-facing project links share the repository release coordinates; package migration rules and attribution notices remain intact.",
+            "zh-TW": "移除原作者專案的舊 AUR 打包設定，不變更 Folia 的 Debian 封裝。介面連結統一取用本專案地址，保留套件升級相容設定與必要署名。",
+            "ja": "旧上流の AUR 用設定を削除しました。Folia の Debian パッケージは変更していません。プロジェクトへの画面内リンクを統一し、移行設定と著作権表示は保持します。",
+            "ko": "이전 업스트림 AUR 설정을 제거했습니다. Folia의 Debian 패키징은 유지합니다. 화면의 프로젝트 링크를 한곳에서 관리하고, 마이그레이션 설정과 저작권 표기를 유지합니다."
+          }
+        },
+        {
+          "id": "release-platforms",
+          "kind": "scope",
+          "scope": "release",
+          "summary": "Qualify the four release targets separately from live service accounts",
+          "detail": {
+            "en": "The prerelease targets Windows x64, macOS Apple silicon, Linux x64 and Web. Guest catalog search is not guaranteed full-track playback, and real YouTube Music account acceptance is separate from offline playback qualification.",
+            "zh-TW": "預發布目標為 Windows x64、macOS Apple Silicon、Linux x64 與 Web。訪客目錄搜尋不代表可播全曲；YouTube Music 實帳號驗收與離線播放器測試分開。",
+            "ja": "プレリリースは Windows x64、Apple Silicon の macOS、Linux x64、ウェブが対象です。ゲスト検索はフル再生を保証しません。実アカウント検証とオフライン再生検証は別です。",
+            "ko": "시험 버전의 대상은 Windows x64, Apple Silicon macOS, Linux x64 및 Web입니다. 게스트 검색이 전체 곡 재생을 보장하지 않으며, 실제 계정과 오프라인 재생 검증은 별개입니다."
           }
         }
       ]

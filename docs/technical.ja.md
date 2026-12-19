@@ -2,7 +2,7 @@
 
 [繁體中文](technical.md) · [English](technical.en.md) · **日本語** · [한국어](technical.ko.md)
 
-本書は独立配布版 [Chancecmh1019/Folia](https://github.com/Chancecmh1019/Folia) に適用されます。実際に提供されている成果物は [Folia Releases](https://github.com/Chancecmh1019/Folia/releases) で確認してください。公開済みのプレビューはウェブのフロントエンド用アーカイブです。この配布版の安定したデスクトップ・モバイル用インストーラーは未公開です。上流のチャンネル、AUR パッケージ、デプロイボタン、ダウンロード先は本配布版には適用されません。
+この文書は独立配布版 [Folia](https://github.com/Chancecmh1019/Folia) を対象とします。このソースは v0.0.1-dev.3 に対応しています。公開済みのウェブアーカイブとデスクトップインストーラーは [Folia Releases](https://github.com/Chancecmh1019/Folia/releases) で確認してください。上流の配布チャンネルと AUR パッケージは対象外で、ネイティブモバイル版は提供しません。
 
 ## ソースから開発する
 
