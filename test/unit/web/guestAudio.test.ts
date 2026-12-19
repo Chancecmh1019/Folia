@@ -18,6 +18,12 @@ describe('Folia guest audio backend', () => {
         const response = await onRequest({ request, env: { FOLIA_WORKER: { fetch: unexpected } }, next: unexpected });
         expect(await response.json()).toMatchObject({ service: 'folia-guest-audio', configured: true, catalogueSize: 10 });
     });
+    it('allows guest routes only on the PR123 preview alias, not production', async () => {
+        const alias = 'https://engineering-ytmusic-api-isol.folia-one.pages.dev';
+        const response = guestAudioResponse(new Request(alias + '/api/guest/status'), configured)!;
+        expect(await response.json()).toMatchObject({ service: 'folia-guest-audio', configured: true, catalogueSize: 1 });
+        expect(guestAudioResponse(new Request('https://other.folia-one.pages.dev/api/guest/status'), configured)!.status).toBe(404);
+    });
     it('distinguishes a working backend from missing audio configuration', async () => {
         expect(await call('status').json()).toEqual({ service: 'folia-guest-audio', configured: false, catalogueSize: 0 });
         expect(call('resolve?id=recording-a').status).toBe(503);
