@@ -18,4 +18,4 @@ npm run test:unit -- --maxWorkers=2 --hookTimeout=20000 \
   test/unit/ytm/ytmPrivateUpload.test.ts test/unit/ytm/ytmProvider.test.ts test/unit/lyrics/qqLyricProvider.test.ts \
   test/unit/onlineMusic/qqLoginMethod.test.ts test/unit/login/loginModuleKnowsNoPlatform.test.ts test/unit/worker/foliaRoutes.test.ts \
   test/unit/localSongEdit/metadataMatchDialogSearch.test.ts test/unit/lyrics/autoMatchBestLyric.test.ts \
-  test/unit/electron/nativeTrafficLights.test.ts test/unit/sources/builtinManifests.test.ts test/unit/ytm/ytmRecommendations.test.ts
+  test/unit/electron/nativeTrafficLights.test.ts test/unit/sources/builtinManifests.test.ts test/unit/ytm/ytmRecommendations.test.ts test/unit/triage

@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY, waitForAppMounted } from '../helpers/appState';
+
+const { foliaDistribution: { repository: { owner, repo } } } = JSON.parse(
+    readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
+);
+const FOLIA_PROJECT_URL = 'https://github.com/' + owner + '/' + repo;
 
 
 const openHelp = async (page: Page) => {
@@ -30,14 +36,11 @@ const openHelp = async (page: Page) => {
 };
 
 
-test('opens this distribution and preserves separate upstream attribution', async ({ page }) => {
+test('opens Folia’s actual repository from the app-branded project button', async ({ page }) => {
     await openHelp(page);
-    await page.getByRole('button', { name: 'Chancecmh1019/Folia' }).click();
-    await page.getByRole('button', { name: 'chthollyphile/folia-major' }).click();
-    expect(await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened)).toEqual([
-        'https://github.com/Chancecmh1019/Folia',
-        'https://github.com/chthollyphile/folia-major',
-    ]);
+    await page.getByRole('button', { name: 'Folia Player', exact: true }).click();
+    await expect(page.getByRole('button', { name: /Chancecmh1019|chthollyphile/i })).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened)).toEqual([FOLIA_PROJECT_URL]);
 });
 
 test('help and the support dialog do not advertise upstream chat groups', async ({ page }) => {
@@ -48,5 +51,5 @@ test('help and the support dialog do not advertise upstream chat groups', async 
     const modal = page.getByRole('dialog', { name: 'Need help?' });
     await expect(modal).toBeVisible();
     await expect(modal.getByText(/Discord|372521584/)).toHaveCount(0);
-    await expect(modal.getByText(/https:\/\/github\.com\/Chancecmh1019\/Folia/, { exact: false })).toBeVisible();
+    await expect(modal.getByText(FOLIA_PROJECT_URL, { exact: false })).toBeVisible();
 });
