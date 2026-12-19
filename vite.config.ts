@@ -175,6 +175,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       react(),
       VitePWA({
         registerType: 'autoUpdate',
+        useCredentials: process.env.FOLIA_PRIVATE_TEST_SITE === '1',
         includeAssets: ['icon.svg'],
         devOptions: {
           enabled: true

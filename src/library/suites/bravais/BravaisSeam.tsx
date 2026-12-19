@@ -102,7 +102,6 @@ const BravaisSeam: React.FC<BravaisSeamProps> = ({
                             className="bravais-seam-body"
                             style={{ paddingBottom: bottomPx, '--bravais-seam-bottom': bottomVar } as unknown as MotionStyle}
                             inert={hideLeaving}
-                            aria-hidden={hideLeaving || undefined}
                             data-bravais-seam-leaving={hideLeaving || undefined}
                         >
                             <BravaisSeamNavigation.Provider value={navigation}>

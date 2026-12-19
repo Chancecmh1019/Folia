@@ -50,14 +50,31 @@ const isMatch = (item, original) => item?.id === original.id
     && normalize(item?.artists?.[0]?.name) === normalize(original.artist)
     && (!original.album || normalize(item?.album?.name) === normalize(original.album))
     && (!original.durationMs || (item.durationMs && Math.abs(item.durationMs - original.durationMs) <= 3000));
+class UpstreamError extends Error {
+    constructor(stage, status) {
+        super('Kuwo upstream failed');
+        this.stage = stage;
+        this.status = status;
+    }
+}
 export function makeKuwoPreviewHandler(fetcher = fetch) {
     async function upstream(query) {
         const url = new URL(apiOrigin);
         url.search = new URLSearchParams(query).toString();
-        const upstream = await fetcher(url, { redirect: 'error', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(18000) });
-        if (!upstream.ok) throw new Error('upstream');
-        const body = await upstream.json();
-        if (Number(body?.code) !== 1) throw new Error('upstream');
+        let response;
+        try {
+            response = await fetcher(url, { redirect: 'manual', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(18000) });
+        } catch (error) {
+            throw new UpstreamError(error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 'timeout' : 'transport');
+        }
+        if (!response.ok) {
+            await response.body?.cancel().catch(() => {});
+            throw new UpstreamError(response.status >= 300 && response.status < 400 ? 'redirect' : 'http', response.status);
+        }
+        let body;
+        try { body = await response.json(); }
+        catch { throw new UpstreamError('invalid-json', response.status); }
+        if (Number(body?.code) !== 1) throw new UpstreamError('api-response', response.status);
         return body.data;
     }
     return async (request, env) => {
@@ -141,7 +158,12 @@ export function makeKuwoPreviewHandler(fetcher = fetch) {
                 return new Response(request.method === 'HEAD' ? null : upstream.body, { status: upstream.status, headers });
             }
             return fail(404, 'unavailable', '找不到酷我測試介面。');
-        } catch {
+        } catch (error) {
+            if (error instanceof UpstreamError) {
+                return json({ code: 'network', message: '酷我取音服務沒有正常回應，請稍後再試。',
+                    upstream: { stage: error.stage, ...(error.status ? { status: error.status } : {}) } },
+                error.stage === 'timeout' ? 504 : 502);
+            }
             return fail(502, 'network', '酷我取音服務沒有正常回應，請稍後再試。');
         }
     };

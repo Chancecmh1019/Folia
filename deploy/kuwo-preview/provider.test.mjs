@@ -71,3 +71,25 @@ test('no requests are made for missing deployment configuration or untrusted hos
     assert.equal(h.calls.length, 2);
     for (const addr of ['http://localhost/f', 'https://kw-lv.kuwo.cn:444/x', 'https://x@y.kw-lv.kuwo.cn/x', 'https://kw-lv.kuwo.cn/x%2fy']) assert.equal(mediaAddress(addr), null);
 });
+
+test('upstream diagnostics distinguish source failures without exposing the provider response', async () => {
+    for (const [makeResponse, stage, status, expected] of [
+        [() => new Response('internal detail', { status: 403 }), 'http', 403, 502],
+        [() => new Response(null, { status: 302, headers: { location: 'https://example.com/private' } }), 'redirect', 302, 502],
+        [() => new Response('not JSON'), 'invalid-json', 200, 502],
+        [() => Response.json({ code: -1, message: 'internal detail' }), 'api-response', 200, 502],
+        [() => { throw new DOMException('internal detail', 'TimeoutError'); }, 'timeout', undefined, 504],
+        [() => { throw new Error('private host'); }, 'transport', undefined, 502],
+    ]) {
+        let calls = 0;
+        const handler = makeKuwoPreviewHandler(async (_input, opts) => {
+            ++calls;
+            assert.equal(opts.redirect, 'manual');
+            return makeResponse();
+        });
+        const response = await handler(new Request(origin + '/api/kuwo-preview/search?query=swim'), env);
+        assert.equal(response.status, expected);
+        assert.deepEqual((await response.json()).upstream, { stage, ...(status ? { status } : {}) });
+        assert.equal(calls, 1);
+    }
+});
