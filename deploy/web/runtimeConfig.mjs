@@ -34,7 +34,8 @@ export function webRuntimeConfigResponse({
     ...(managedQq && typeof qqPlaybackLoginConfigured === 'boolean' ? { qqPlaybackLoginConfigured } : {}),
     hearthisGuest: env.FOLIA_HEARTHIS_GUEST === 'true',
     commonsRecordingsGuest: env.FOLIA_COMMONS_RECORDINGS_GUEST === 'true',
-    ytMusicApiLab: !!ytLabOrigin,
+    // Unset means no operator override: do not disable the isolated preview's verified backend.
+    ...(env.FOLIA_YTMUSIC_API_LAB === undefined ? {} : { ytMusicApiLab: !!ytLabOrigin }),
     ...(ytLabOrigin ? { ytMusicApiBase: ytLabOrigin } : {}),
     ...(flag === undefined ? {} : { kugouGuestCatalog: flag === 'true' && !!parseKugouCatalogOrigin(env.FOLIA_KUGOU_CATALOG_ORIGIN) }),
   };
