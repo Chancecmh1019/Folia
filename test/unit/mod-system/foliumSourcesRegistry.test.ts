@@ -94,7 +94,7 @@ describe('the Folium version, two tracks (plan §9)', () => {
         expect(typeof one.lyrics.parse).toBe('function');
         expect(typeof one.lyrics.getLines).toBe('function');
         const two = createFoliumClientApi(mod({ kind: 'standard', sources: undefined }), clientApiOptions('export'));
-        expect(two.host.folium).toEqual({ major: 2, minor: 2 });
+        expect(two.host.folium).toEqual({ major: 2, minor: 3 });
         expect(two.sources.supports('search', 1)).toBe(true);
         expect(two.sources.supports('playback.surface', 1)).toBe(true);
         expect(two.sources.supports('playback.surface', 2)).toBe(false);
@@ -281,6 +281,36 @@ describe('registering', () => {
 
 // The host clones and stores a song (the queue in IndexedDB, the windows' sync): its `data` must be plain JSON, a
 // copy, and small; a function in it used to fail the whole queue's persistence.
+describe('a way to sign in with a form (Folium 2.3)', () => {
+    const paste = { id: 'paste', label: 'Paste', form: { fields: [{ key: 'token', type: 'password', required: true }, { key: 'bad', type: 'file' }] } };
+    const auth = (extra: Record<string, unknown>) => ({ getLoginStatus: async () => null, logout: async () => {}, ...extra });
+
+    it('carries the way\'s form, and hands its values to submitLoginMethodForm with the way\'s id', async () => {
+        const submitted: unknown[] = [];
+        const handle = register({
+            id: 'a',
+            capabilities: {
+                'auth@1': auth({
+                    getLoginMethods: () => [{ id: 'code', label: 'Code' }, paste],
+                    submitLoginMethodForm: async (methodId: string, values: Record<string, string>) => { submitted.push([methodId, values]); },
+                }),
+            },
+        });
+        const methods = omni.getLoginMethods(handle.id);
+        expect(methods.map(method => method.id)).toEqual(['code', 'paste']);
+        expect(methods[0].form).toBeUndefined();
+        // Its fields are read as a source's own form is: a field of a type the window cannot draw is left out.
+        expect(methods[1].form?.fields).toEqual([{ key: 'token', type: 'password', required: true }]);
+        await omni.submitLoginMethodForm(handle.id, 'paste', { token: 't' });
+        expect(submitted).toEqual([['paste', { token: 't' }]]);
+    });
+
+    it('leaves a way with a form out of a source that has no submitLoginMethodForm', () => {
+        const handle = register({ id: 'a', capabilities: { 'auth@1': auth({ getLoginMethods: () => [{ id: 'code', label: 'Code' }, paste] }) } });
+        expect(omni.getLoginMethods(handle.id).map(method => method.id)).toEqual(['code']);
+    });
+});
+
 describe('a source song\'s data as the host keeps it', () => {
     const host = (data: unknown, lyricIds?: unknown) => {
         const song = toHostSong(`folium.${MOD}.a`, { id: 's', title: 'T', artists: [], data, lyricIds } as never);
@@ -315,7 +345,7 @@ describe('a source song\'s data as the host keeps it', () => {
 describe('a song\'s availability label', () => {
     it('follows the UI language, and two constant answers in turn are each turned once', async () => {
         markFoliumSourceMod(MOD, true);
-        const restricted = Object.freeze({ state: 'unknown', reason: 'restricted', label: { en: 'Members', 'zh-CN': '会员' } } as const);
+        const restricted = Object.freeze({ state: 'unknown', reason: 'restricted', label: { en: 'Members', 'zh-TW': '會員' } } as const);
         const playable = Object.freeze({ state: 'playable' } as const);
         register({
             id: 'a',
@@ -331,8 +361,8 @@ describe('a song\'s availability label', () => {
             expect(first.label).toBe('Members');
             expect(omni.getSongAvailability(one)).toBe(first);
             expect(omni.getSongAvailability(two)).toBe(other);
-            await i18n.changeLanguage('zh-CN');
-            expect(omni.getSongAvailability(one).label).toBe('会员');
+            await i18n.changeLanguage('zh-TW');
+            expect(omni.getSongAvailability(one).label).toBe('會員');
         } finally {
             await i18n.changeLanguage(before);
         }
@@ -596,14 +626,14 @@ describe('what the second migrated platform needed (lyrics@1.songIdOf)', () => {
             capabilities: {
                 'explore@1': {
                     getFeed: async () => ({ sections: [
-                        { id: 'one', title: { en: 'For you', 'zh-CN': '为你推荐' }, items: [] },
+                        { id: 'one', title: { en: 'For you', 'zh-TW': '為您推薦' }, items: [] },
                         { id: 'two', title: 'Written out', items: [] },
                     ] }),
                 },
             },
         });
         const page = await getOnlineMusicProvider(`folium.${MOD}.a`)!.explore!.getFeed();
-        expect(page.sections.map(section => section.title)).toEqual([i18n.language.startsWith('zh') ? '为你推荐' : 'For you', 'Written out']);
+        expect(page.sections.map(section => section.title)).toEqual([i18n.language.startsWith('zh') ? '為您推薦' : 'For you', 'Written out']);
     });
 
     it('a personal FM asked with no mode gets the mode the listener picked, where the source takes modes', async () => {

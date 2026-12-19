@@ -417,7 +417,7 @@ const AVAILABLE = Object.freeze({ configured: true });
 const PLAYABLE = Object.freeze({ state: 'playable' });
 const RESTRICTED = Object.freeze({ state: 'unknown', reason: 'restricted' });
 const LOGIN_TEXTS = Object.freeze({
-    title: { 'zh-CN': '登录契约测试音源', en: 'Sign in to the contract test source' },
+    title: { 'zh-CN': '登录契约测试音源', 'zh-TW': '登入契約測試音源', en: 'Sign in to the contract test source' },
     note: { 'zh-CN': '假的二维码：再检查两次就算登录成功。', en: 'A made-up code: it signs in after two more checks.' },
 });
 const RAW_ENDPOINTS = Object.freeze({
