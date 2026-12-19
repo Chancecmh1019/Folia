@@ -68,6 +68,11 @@ const LibraryTuiHomeRow = (props: RowComponentProps<LibraryTuiHomeRowProps>): Re
         ? (item.type === 'folder' ? resolveDirectoryFolderLabel(item) : item.description ?? '')
         : ignored ? props.ignoredLabel : row.node?.path ?? '';
     const trackCount = item ? item.trackCount : row.node?.totalTrackCount;
+    // Keep the provider's localized Uploads label, just as on the Bravais shortcuts.
+    // Other providers' cloud collections still use the generic cloud type label.
+    const itemType = item?.type === 'cloud' && typeof item.id === 'string' && item.id.startsWith('ytm-uploads:')
+        ? item.name
+        : typeLabel(item ? item.type : 'folder');
 
     return (
         <div
@@ -92,7 +97,7 @@ const LibraryTuiHomeRow = (props: RowComponentProps<LibraryTuiHomeRowProps>): Re
                 {`${indent}${fold}${name}`}
                 {hidden ? <span className="opacity-70">{`  (${props.hiddenLabel})`}</span> : null}
             </span>
-            <span className={`${cell} opacity-60`}>{typeLabel(item ? item.type : 'folder')}</span>
+            <span className={`${cell} opacity-60`}>{itemType}</span>
             <span className="tabular-nums opacity-60">{trackCount ?? ''}</span>
             <span className={`${cell} opacity-55`}>{description}</span>
             <span>

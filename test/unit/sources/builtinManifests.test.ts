@@ -38,6 +38,22 @@ describe('the manifests of the built-in sources in sources/', () => {
     it('all pass', () => {
         expect(Object.fromEntries(checkBuiltinSources(path.join(ROOT, 'sources')))).toEqual({});
     });
+
+    it('ships source names and notices in Traditional Chinese, not Simplified Chinese', () => {
+        const root = path.join(ROOT, 'sources');
+        for (const dir of fs.readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory() && !entry.name.startsWith('.'))) {
+            const manifestFile = path.join(root, dir.name, 'mod.json');
+            const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+            for (const source of manifest.sources) {
+                expect(source.name['zh-TW'], dir.name).toBeTruthy();
+                expect(source.name['zh-CN'], dir.name).toBeUndefined();
+                if (source.enableNotice && typeof source.enableNotice !== 'string') {
+                    expect(source.enableNotice['zh-TW'], dir.name).toBeTruthy();
+                    expect(source.enableNotice['zh-CN'], dir.name).toBeUndefined();
+                }
+            }
+        }
+    });
 });
 
 describe('the built-in manifest check catches', () => {

@@ -53,7 +53,8 @@ export const checkBuiltinSourceDir = (dir, { table = BUILTIN_SOURCE_TABLE } = {}
     for (const entry of declared) {
         const name = entry?.name;
         if (typeof name === 'string') continue;
-        const lacking = SOURCE_LANGUAGES.filter((language) => typeof name?.[language] !== 'string' || !name[language]);
+        const languages = name?.['zh-TW'] ? ['zh-TW', ...SOURCE_LANGUAGES.filter(language => language !== 'zh-CN')] : SOURCE_LANGUAGES;
+        const lacking = languages.filter((language) => typeof name?.[language] !== 'string' || !name[language]);
         if (lacking.length > 0) problems.push(`音源 ${entry?.id} 的名字缺 ${lacking.join('、')}`);
     }
 

@@ -4,7 +4,7 @@
   "name": "Apple Music",
   "version": "1.0.0",
   "author": "Folia",
-  "description": "Folia 内置的 Apple Music 音源（macOS 与 Windows 桌面端）：登录、搜索、资料库与歌单、目录专辑与歌手、个人 FM 与直播电台、TTML 歌词；Apple 的音频受 DRM 保护，在随应用带的伴侣程序里播放，Folia 驱动它并跟随它的时钟。",
+  "description": "Folia 內建的 Apple Music 音源，支援 macOS 與 Windows。可登入、搜尋、瀏覽音樂庫與歌單、查閱專輯與歌手，以及使用個人電臺、直播電臺與 TTML 歌詞。音訊由隨附的程式播放，Folia 會同步播放進度。",
   "client": "client.mjs",
   "main": "index.cjs",
   "locales": "locales",
@@ -13,7 +13,7 @@
     {
       "id": "appleMusic",
       "name": {
-        "zh-CN": "Apple Music",
+        "zh-TW": "Apple Music",
         "en": "Apple Music",
         "in": "Apple Music",
         "vi": "Apple Music"

@@ -1,10 +1,10 @@
 {
   "folium": 2,
   "id": "qq",
-  "name": "QQ 音乐",
+  "name": "QQ 音樂",
   "version": "1.0.0",
   "author": "Folia",
-  "description": "Folia 内置的 QQ 音乐音源：QQ、微信与 QQ 音乐 App 扫码登录、搜索、播放、逐字歌词、曲库、云盘、听歌排行、推荐、猜你喜欢电台、探索页、音乐偏好与歌单改动。桌面端经主进程里内嵌的 qq-music-api 请求，网页版发到配置的 qq-music-api 服务。",
+  "description": "Folia 內建的 QQ 音樂音源，支援透過 QQ、微信或 QQ 音樂 App 掃碼登入，以及搜尋、播放、逐字歌詞、音樂庫、雲端空間、排行、推薦、探索與歌單編輯。桌面版和網頁版皆使用 qq-music-api。",
   "client": "client.mjs",
   "main": "index.cjs",
   "locales": "locales",
@@ -12,7 +12,7 @@
     {
       "id": "qq",
       "name": {
-        "zh-CN": "QQ 音乐",
+        "zh-TW": "QQ 音樂",
         "en": "QQ Music",
         "in": "QQ Music",
         "vi": "QQ Music"

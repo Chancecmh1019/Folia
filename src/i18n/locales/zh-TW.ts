@@ -5984,7 +5984,7 @@ export default {
       "shortcut": "按住 {{mod}} + G",
       "skip": "暫時跳過",
       "perfAction": "執行完整效能測試",
-      "perfDescription": "您可以先執行與設定中相同的測試，找出適合這台電腦的播放設定。只有在您選擇套用結果後，才會變更原有設定。"
+      "perfDescription": "您可以先執行與設定中相同的測試，找出適合這臺電腦的播放設定。只有在您選擇套用結果後，才會變更原有設定。"
     },
     "allChaptersDone": "全部章節都看完了。",
     "nextChapter": "下一章",
@@ -6860,7 +6860,7 @@ export default {
         "overviewExampleVolume": "例如在任何地方調節音量。",
         "overviewExampleQueue": "或者拉起佇列搜尋。",
         "overviewExampleFilter": "或者直接對當前歌單進行二次檢索，然後送入播放佇列。",
-        "overviewDocs": "更多功能和說明，請檢視官方文件站點了解。",
+        "overviewDocs": "如需瞭解更多功能，請參閱官方文件。",
         "here": "這是當前頁面的思索教程，不是影片。進度條可拖，方向鍵切換關鍵幀，Space 暫停，Esc 退出。",
         "hover": "懸停在按鈕或元件上會出現提示。按住 G，進度走滿後開啟對應教程。",
         "hold": "按住不放，進度走滿後開啟教程；提前鬆手會取消。",
@@ -6910,7 +6910,7 @@ export default {
         "playerPaletteOpened": "命令視窗從底部的控制條原地長出來：輸入框在底，最匹配的結果緊挨著它；看不到控制條時，它從螢幕上方落下。Folia 把「找功能」這件事全部收在這裡。",
         "playerPaletteOtherWays": "{{mod}} + K 可隨時開啟命令視窗。播放頁焦點不在輸入框時，按 S 也可以；點控制條的空白處也行（播放入口設成 Lattice 時，這一下去 Lattice）；觸屏先點右緣喚出手柄。",
         "playerCommandFilter": "視窗開著就直接打字，它按名字、別名和關鍵詞一起篩。↑↓ 選，Enter 執行 —— 不必先想清楚這條命令歸在哪一類。",
-        "playerCommandArgument": "需要引數的命令不會立刻跑。打完命令名按空格，它收成輸入行裡的一枚標籤，游標留在後面等您補引數，補完再 Enter。",
+        "playerCommandArgument": "需要引數的命令不會立刻跑。打完命令名按空格，它收成輸入行裡的一枚標籤，遊標停在輸入欄等您補引數，補完再 Enter。",
         "playerExecuteCloseFirst": "執行模式要在命令視窗關閉時進入。先按 Esc 關掉視窗：視窗開著時按冒號，只會把冒號打進輸入框。",
         "playerExecuteMode": "回到播放頁，焦點不在輸入框時按冒號，命令視窗會直接以執行模式開啟。進入後按 r/v/o/h 執行命令。",
         "playerShuffleNoSwitch": "Folia 沒有常駐的隨機播放開關；它是一次操作，按下後會打亂當前佇列。",
