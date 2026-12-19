@@ -59,7 +59,7 @@ import PlaylistSelectionDialog from '../../../../components/shared/PlaylistSelec
 import TextInputDialog from '../../../../components/shared/TextInputDialog';
 import ConfirmDialog from '../../../../components/shared/ConfirmDialog';
 import GridDailyRecommendationControls from './GridDailyRecommendationControls';
-import { getYtmUploadPageUrl, isYtmPrivateUpload } from '../../../../services/onlineMusic/ytmUploadPage';
+import { getYtmUploadPageUrl, isYtmPrivateUpload, playYtmUploadOnYouTubeMusic } from '../../../../services/onlineMusic/ytmUploadPage';
 import { SidePanelList, TrackListItem } from '../../../../components/shared/SidePanelList';
 import { GridListSearchButton } from '../../../../components/shared/GridListSearchButton';
 import { LocalTrackSortDirectionButton, LocalTrackSortMenu } from '../../../../components/shared/LocalTrackSortMenu';
@@ -1405,7 +1405,10 @@ export const GridView: React.FC<GridViewProps> = ({
 
                 const focusedItem = gridItems[focusedIndex];
                 if (!focusedItem) return;
-                if (mode === 'tracks' && onSelectTrack && focusedItem.rawTrack && !isYtmPrivateUpload(focusedItem.rawTrack)) {
+                if (mode === 'tracks' && focusedItem.rawTrack && isYtmPrivateUpload(focusedItem.rawTrack)) {
+                    e.preventDefault();
+                    void playYtmUploadOnYouTubeMusic(focusedItem.rawTrack).catch(() => console.warn('[Library] Could not open YouTube Music'));
+                } else if (mode === 'tracks' && onSelectTrack && focusedItem.rawTrack) {
                     e.preventDefault();
                     persistNavigationState(focusedIndex);
                     onSelectTrack(focusedItem.rawTrack, playableTracks);

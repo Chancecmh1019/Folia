@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
 import type { SongResult } from '../../../../types';
+import { isYtmPrivateUpload, playYtmUploadOnYouTubeMusic } from '../../../../services/onlineMusic/ytmUploadPage';
 import type { CollectionResource, CollectionResourceSnapshot } from '../../shared/resource.contract';
 import type { LibraryCapability } from '../../shared/capability.contract';
 import type { LibraryPlaybackPort } from '../../shared/ports.contract';
@@ -67,7 +68,13 @@ export const useCollectionActions = ({
     );
 
     const callbacks = useMemo(() => ({
-        playTrack: (track: SongResult) => latest.current.port.playTrack(track, latest.current.view.contextTracks),
+        playTrack: (track: SongResult) => {
+            if (isYtmPrivateUpload(track)) {
+                void playYtmUploadOnYouTubeMusic(track).catch(() => console.warn('[Library] Could not open YouTube Music'));
+                return;
+            }
+            latest.current.port.playTrack(track, latest.current.view.contextTracks);
+        },
         playTrackInFullList: (track: SongResult) => latest.current.port.playTrack(track, latest.current.view.playableTracks),
         enqueueTrack: (track: SongResult) => latest.current.port.enqueueTrack(track),
         playScope: () => {

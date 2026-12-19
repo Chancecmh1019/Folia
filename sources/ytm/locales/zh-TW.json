@@ -4,8 +4,8 @@
     },
     "login": {
         "title": "登入 YouTube Music",
-        "note": "系統會開啟瀏覽器視窗。請登入 Google，確認 YouTube Music 顯示你的帳號後，再關閉視窗。",
-        "noteMac": "系統會開啟瀏覽器視窗。請登入 Google，確認 YouTube Music 顯示你的帳號後，再按 ⌘Q 結束瀏覽器。",
+        "note": "系統會開啟瀏覽器視窗。請登入 Google，確認 YouTube Music 顯示您的帳號後，再關閉視窗。",
+        "noteMac": "系統會開啟瀏覽器視窗。請登入 Google，確認 YouTube Music 顯示您的帳號後，再按 ⌘Q 結束瀏覽器。",
         "noBrowser": "登入 YouTube Music 需要 Chrome（也支援 Beta、Dev 或 Canary）、Edge、Chromium、Brave 或 Helium。Windows 也支援設定為預設瀏覽器的 Chrome、Edge 或 Brave 可攜版。",
         "unfinished": "請在關閉瀏覽器前完成登入"
     },

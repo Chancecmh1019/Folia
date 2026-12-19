@@ -99,7 +99,7 @@ const LibraryTuiRow = ({
                 opacity: unavailable || isPending ? 0.45 : undefined,
             }}
             onClick={() => onFocusRow(index)}
-            onDoubleClick={() => { if (!uploadPageUrl) onPlayRow(index); }}
+            onDoubleClick={() => onPlayRow(index)}
             className={`grid cursor-default select-none ${LIBRARY_TUI_COLUMNS} items-center gap-x-3 px-4 text-[13px]`}
         >
             <span style={{ color: isFocused ? accentColor : undefined }}>{isPending ? '~' : isFocused ? '>' : ' '}</span>

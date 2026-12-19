@@ -25,3 +25,5 @@ Upstream main remained at 72aba91 at review. [PR #1494](https://github.com/chtho
 
 - [#1510](https://github.com/chthollyphile/folia-major/issues/1510): recommendations read bounded pages of the signed-in home feed independently of Explore. Mixes keep the authenticated route and recommended albums retain their collection type. The latest implementation uses synthetic responses for account provenance and pagination; live same-account comparison remains pending.
 - [#1465](https://github.com/chthollyphile/folia-major/issues/1465): the user confirmed Windows sign-in and private-upload listing. Grid, Bravais, and TUI expose the exact track’s official YouTube Music playback page. Direct audio playback inside Folia Player remains outstanding.
+
+- Intake enumeration on 2026-12-19 returned 744 Issues and 683 pull requests across open and closed states. This is a title and state inventory. It does not establish reproduction, applicability, or resolution for every entry. The current draft records the specific fixes for #1465, #1509, and #1510 above.

@@ -952,7 +952,7 @@
           "summary": "Align desktop installation and window controls",
           "detail": {
             "en": "Desktop launchers use the Folia Player name. On Windows, setup creates a desktop shortcut. Closing a window follows your notification-area preference.",
-            "zh-TW": "桌面啟動器的名稱統一為 Folia Player。Windows 安裝時會建立桌面捷徑。關閉視窗時會依照你選擇的背景執行設定處理。",
+            "zh-TW": "桌面啟動器的名稱統一為 Folia Player。Windows 安裝時會建立桌面捷徑。關閉視窗時會依照您選擇的背景執行設定處理。",
             "ja": "起動時の表示名を Folia Player に統一しました。Windows ではデスクトップにショートカットを作成し、ウィンドウを閉じる際はバックグラウンド設定に従います。",
             "ko": "데스크톱 실행 이름을 Folia Player로 통일했습니다. Windows 설치 시 바탕 화면 바로 가기가 생성되며, 창을 닫을 때는 백그라운드 실행 설정을 따릅니다."
           }
@@ -976,7 +976,7 @@
           "summary": "Keep playlist queues and mod compatibility accurate",
           "detail": {
             "en": "Selecting a filtered track in Grid keeps the full playlist queue. Mod compatibility follows the API level shipped with Folia Player.",
-            "zh-TW": "在網格中播放篩選後的單首歌曲，仍會載入完整歌單。模組相容性依 Folia Player 隨附的介面版本判定。",
+            "zh-TW": "在網格中播放篩選後的單首歌曲，仍會載入完整播放清單。模組相容性依 Folia Player 隨附的介面版本判定。",
             "ja": "グリッドで絞り込んだ曲を選んでも、再生キューにはプレイリスト全体が入ります。モジュールの互換性は Folia Player の API レベルで判定します。",
             "ko": "그리드에서 곡을 필터링한 뒤 한 곡을 선택해도 전체 재생목록을 대기열에 넣습니다. 모듈 호환성은 Folia Player에 포함된 API 수준으로 판단합니다."
           }

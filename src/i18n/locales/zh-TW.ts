@@ -2083,7 +2083,7 @@ export default {
       "install-main-missing": "模組包缺少 mod.json 中宣告的 main 檔案",
       "install-client-missing": "模組包缺少 mod.json 中宣告的 client 檔案",
       "host-version-mismatch": "此模組與 Folia Player 的介面版本不相容",
-      "host-range-expired": "此模組宣告的相容性範圍為 {{range}}。目前的介面版本已超出範圍，你可以在詳細資訊中嘗試載入。",
+      "host-range-expired": "此模組宣告的相容性範圍為 {{range}}。目前的介面版本已超出範圍，您可以在詳細資訊中嘗試載入。",
       "no-expired-range": "沒有可以放行的版本宣告過期的模組",
       "range-override-failed": "沒能放行：{{value}}",
       "uninstall-not-user-mod": "只有使用者模組目錄裡的模組能在這裡解除安裝",

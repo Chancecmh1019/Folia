@@ -4,7 +4,7 @@
   },
   "login": {
     "title": "登入飛牛音樂",
-    "note": "填入你的飛牛音樂伺服器位址與帳號，暢聽 NAS 私有音樂庫"
+    "note": "請輸入您的飛牛音樂伺服器位址及帳號，以存取 NAS 上的個人音樂庫。"
   },
   "form": {
     "serverUrl": "伺服器位址",
@@ -13,7 +13,7 @@
     "usernamePlaceholder": "飛牛音樂帳號或 NAS 帳號",
     "password": "密碼",
     "submit": "登入",
-    "note": "輸入你的飛牛（fnOS）音樂伺服器位址（區域網位址或純 FN ID）與帳號密碼"
+    "note": "請輸入您的飛牛（fnOS）音樂伺服器位址（區域網路位址或 FN ID）、帳號及密碼。"
   },
   "error": {
     "badCredentials": "帳號或密碼錯誤",

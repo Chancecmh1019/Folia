@@ -64,7 +64,7 @@ export const createYtmLibrary = (store: FoliumSourcePageStore | null, uploadTitl
         await requestYtm('verify_upload_owner', { owner: user.id });
         return {
             id: `ytm-uploads:${user.id}`, type: 'cloud',
-            name: uploadTitle?.() || 'Uploads', data: { uploadOwner: user.id },
+            name: uploadTitle?.() || 'UPLOADS', data: { uploadOwner: user.id },
         };
     },
     async getUserPlaylists(userId, limit, offset) {

@@ -27,7 +27,7 @@
   "explore": {
     "radar": "刷歌模式",
     "dailySongs": "每日推薦",
-    "feedForYou": "為你推薦",
+    "feedForYou": "為您推薦",
     "recommendedPlaylists": "推薦歌單",
     "charts": "排行榜",
     "newSongs": "新歌速遞",
@@ -37,7 +37,7 @@
   "guessYouLike": {
     "name": "猜你喜歡",
     "description": "QQ 音樂的猜你喜歡電臺，播放時可以換聽歌模式",
-    "suggested": "為你建議",
+    "suggested": "為您推薦",
     "other": "其他"
   },
   "fm": {
