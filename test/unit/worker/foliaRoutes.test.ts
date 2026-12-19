@@ -50,7 +50,7 @@ describe('Cloudflare Folia migration boundary', () => {
       if (test.expected) expect(window).toMatchObject({ __FOLIA_RUNTIME_CONFIG__: {
         ytMusicApiBase: 'https://example.test',
       } });
-      else expect(script).not.toContain('ytMusicApiBase:');
+      else expect(script).not.toContain('ytMusicApiBase');
       expect(script).not.toContain('user:pass');
       expect(script).not.toContain('token=secret');
     }
