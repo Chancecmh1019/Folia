@@ -60,7 +60,7 @@ export async function ytMusicApiIsReady(base: string, fetcher: typeof fetch = gl
         });
         if (!res.ok) return false;
         const data = object(await res.json());
-        return data?.status === 'online' && data.service === 'YouTube Music REST API';
+        return data?.status === 'online' && (data.service === 'YouTube Music REST API' || data.service === 'Folia Resolver Lab');
     } catch { return false; }
 }
 
