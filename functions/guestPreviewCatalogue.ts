@@ -2,6 +2,8 @@ import type { GuestAudioEnv } from './guestAudio';
 
 /** Only public, independently verified noncommercial QA audio. No proxy, credentials, or audio files in Git. */
 export const LICENSED_PREVIEW_ORIGIN = 'https://folia-native-audio-qa.folia-one.pages.dev';
+export const LICENSED_PR123_PREVIEW_ORIGIN = 'https://engineering-ytmusic-api-isol.folia-one.pages.dev';
+const allowedOrigins = new Set([LICENSED_PREVIEW_ORIGIN, LICENSED_PR123_PREVIEW_ORIGIN]);
 const artist = 'Nine Inch Nails';
 const album = 'The Slip';
 const tracks = [
@@ -34,7 +36,7 @@ const catalogue = tracks.map(([number, title, slug, durationMs]) => ({
 
 export function guestPreviewEnv(request: Request, env: GuestAudioEnv): GuestAudioEnv {
     const url = new URL(request.url);
-    if (url.origin !== LICENSED_PREVIEW_ORIGIN ||
+    if (!allowedOrigins.has(url.origin) ||
         (url.pathname !== '/api/guest' && !url.pathname.startsWith('/api/guest/')) ||
         env.FOLIA_GUEST_AUDIO_ORIGIN !== undefined || env.FOLIA_GUEST_AUDIO_CATALOG !== undefined) return env;
     return { ...env, FOLIA_GUEST_AUDIO_ORIGIN: 'https://files.freemusicarchive.org', FOLIA_GUEST_AUDIO_CATALOG: JSON.stringify(catalogue) };
