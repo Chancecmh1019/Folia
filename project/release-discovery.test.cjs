@@ -4,10 +4,10 @@ const assert = require('node:assert/strict');
 const { discoverPublishedRelease, normalizeReleaseMode, ownReleaseUrl, selectPublishedRelease } = require('../electron/releaseDiscovery.cjs');
 
 const base = 'https://github.com/Chancecmh1019/Folia/releases';
-function release(version, overrides = {}) {
+function release(version, overrides = {}, suffix = 'windows-x64-setup.exe') {
   const tag = `v${version}`;
   return { tag_name: tag, draft: false, prerelease: version.includes('-dev.'),
-    published_at: '2026-12-17T00:00:00Z', assets: [`Folia-${version}-windows-x64-setup.exe`, 'SHA256SUMS.txt'].map(name =>
+    published_at: '2026-12-17T00:00:00Z', assets: [`Folia-${version}-${suffix}`, 'SHA256SUMS.txt'].map(name =>
       ({ name, state: 'uploaded', size: 10, browser_download_url: `${base}/download/${tag}/${name}` })), ...overrides };
 }
 const windows = { platform: 'win32', arch: 'x64', version: '0.0.1-dev.2' };
@@ -33,6 +33,10 @@ test('ignores drafts, inconsistent flags, fake/missing packages and unsupported 
   ], windows).version, '0.0.2');
   assert.equal(selectPublishedRelease([release('0.0.9')], { ...windows, platform: 'darwin', arch: 'x64' }), null);
   assert.equal(ownReleaseUrl('0.0.3?other'), base);
+});
+test('offers an Intel Mac its own asset and skips an ARM-only update', () => {
+  const releases = [release('0.0.4', {}, 'macos-arm64.dmg'), release('0.0.3', {}, 'macos-x64.dmg')];
+  assert.equal(selectPublishedRelease(releases, { ...windows, platform: 'darwin', arch: 'x64' }).version, '0.0.3');
 });
 test('reads only the owned GitHub API and constructs the release URL independently', async () => {
   const result = await discoverPublishedRelease({ ...windows, readText: async (url, signal, headers) => {

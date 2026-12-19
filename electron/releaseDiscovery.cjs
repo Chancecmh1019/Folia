@@ -8,6 +8,7 @@ const TAG = /^v(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})(?:-dev\.(0|[
 const platforms = {
   'win32:x64': 'windows-x64-setup.exe',
   'darwin:arm64': 'macos-arm64.dmg',
+  'darwin:x64': 'macos-x64.dmg',
   'linux:x64': 'linux-x64.deb',
 };
 
