@@ -65,6 +65,32 @@ export async function ytMusicApiIsReady(base: string, fetcher: typeof fetch = gl
 }
 
 /**
+ * Reject API responses that advertise a stream URL but actually return an
+ * HTML challenge, JSON error, redirect or a non-seekable preview.
+ * This is a small capability probe, not proof of long-duration playback.
+ */
+export async function ytMusicApiAudioRangeReady(url: string, fetcher: typeof fetch = globalThis.fetch): Promise<boolean> {
+    try {
+        const response = await fetcher(url, {
+            method: 'GET',
+            headers: { Range: 'bytes=0-1' },
+            credentials: 'omit',
+            redirect: 'error',
+            referrerPolicy: 'no-referrer',
+            cache: 'no-store',
+            signal: AbortSignal.timeout(9000),
+        });
+        const type = response.headers.get('content-type') ?? '';
+        const range = response.headers.get('content-range') ?? '';
+        const ready = response.status === 206 &&
+            /^audio\\/[a-z0-9.+-]+(?:\\s*;|$)/iu.test(type) &&
+            /^bytes\\s+0-1\\/[1-9]\\d*$/iu.test(range);
+        try { await response.body?.cancel(); } catch { /* Some upstreams already close short bodies. */ }
+        return ready;
+    } catch { return false; }
+}
+
+/**
  * Experimental, operator-configured transport for YT-Music-API.
  * It never handles cookies, extracts media, proxies GoogleVideo, or claims playback availability.
  * The stream is attempted only after the user selects a song found in this session.
@@ -125,7 +151,9 @@ export function createYtMusicApiTransport(base: string, fetcher: typeof fetch = 
                     const original = known.get(song.id);
                     if (!original || original.durationMs !== song.durationMs || original.title !== song.title ||
                         original.artists.map(a => a.name).join('|') !== song.artists.map(a => a.name).join('|')) return null;
-                    return { url: origin + '/api/stream/' + song.id, quality: 'standard' };
+                    const url = origin + '/api/stream/' + song.id;
+                    if (!await ytMusicApiAudioRangeReady(url, fetcher)) return null;
+                    return { url, quality: 'standard' };
                 },
             },
         },
