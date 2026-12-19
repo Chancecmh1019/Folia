@@ -47,6 +47,8 @@ const ALBUMS_TAB = 'FEmusic_liked_albums';
 const PRIVATE_RELEASES_TAB = 'FEmusic_library_privately_owned_releases';
 const PRIVATE_TRACKS_TAB = 'FEmusic_library_privately_owned_tracks';
 const MAX_PRIVATE_TRACK_PAGE_TOKENS = 128;
+const OPTIONAL_PAIRING_PAUSE_MS = 30_000;
+const ACCOUNT_READ_UNCONFIRMED = 'YouTube Music did not answer as the account';
 // One request changes a playlist by this many songs at most.
 const MAX_EDITED_SONGS = 100;
 // The lists every account has and none has made: its liked music, its liked videos and its
@@ -390,7 +392,7 @@ function createYtmApiBridge({
       if (webRepo.get() !== stored) throw overtaken();
       if (!isUnauthorized(error) || !accountRefused) {
         warn('[Ytm] A request was not answered as the account; session rejection was not confirmed and the sign-in was kept');
-        throw ytmError('unavailable', 'YouTube Music did not answer as the account');
+        throw ytmError('unavailable', ACCOUNT_READ_UNCONFIRMED);
       }
       forgetWeb();
       warn('[Ytm] Google no longer accepts the stored web sign-in; it was removed');
@@ -789,13 +791,29 @@ function createYtmApiBridge({
   // The songs of the tracks `videos`, by track (null: it has none), a few asked for at a time,
   // put in `found` as they are answered. A track whose song could not be asked for is left out;
   // a guest's all are, and so are those left once the listener signed out.
-  const songsOfVideos = async (videos, found = new Map()) => {
-    for (let at = 0; at < videos.length && webRepo.get(); at += SONG_VERSION_REQUESTS) {
+  // Pairing is optional. On a guest-shaped answer, spare the rest of the list and
+  // other lists for this sign-in briefly; do not delay explicit collection reads.
+  const pairingPauseUntil = new WeakMap();
+  const songsOfVideos = async (videos, found = new Map(), optional = false) => {
+    const session = webRepo.get();
+    if (!session) return found;
+    for (let at = 0; at < videos.length && webRepo.get() === session; at += SONG_VERSION_REQUESTS) {
+      if (optional && (pairingPauseUntil.get(session) ?? 0) > now()) break;
       const batch = videos.slice(at, at + SONG_VERSION_REQUESTS);
+      let unconfirmed = false;
       (await Promise.allSettled(batch.map(songVersionOf))).forEach((asked, index) => {
         if (asked.status === 'fulfilled') found.set(batch[index], asked.value);
+        else if (optional && asked.reason instanceof YtmError && asked.reason.code === 'unavailable'
+          && asked.reason.message === ACCOUNT_READ_UNCONFIRMED) unconfirmed = true;
         else warn(`[Ytm] The song of the track ${batch[index]} could not be asked for: ${describeError(asked.reason)}; it is shown as the list has it`);
       });
+      if (unconfirmed) {
+        if ((pairingPauseUntil.get(session) ?? 0) <= now()) {
+          pairingPauseUntil.set(session, now() + OPTIONAL_PAIRING_PAUSE_MS);
+          warn('[Ytm] Optional song-version lookups paused after an unconfirmed account response; original rows retained');
+        }
+        break;
+      }
     }
     return found;
   };
@@ -808,7 +826,7 @@ function createYtmApiBridge({
     const videos = [...new Set(songs.filter(song => song.officialVideo).map(song => song.id))];
     videos.forEach(id => listedVideos.add(id));
     const found = new Map();
-    const asking = songsOfVideos(videos, found);
+    const asking = songsOfVideos(videos, found, true);
     let limit;
     const inTime = await Promise.race([asking.then(() => true), new Promise(resolve => { limit = setTimeout(resolve, PAIRING_WAIT_MS, false); })])
       .finally(() => clearTimeout(limit));

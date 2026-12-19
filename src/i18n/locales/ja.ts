@@ -3075,6 +3075,7 @@ export default {
     "loading": "読み込んでいます…",
     "loadFailed": "読み込めませんでした：{{error}}",
     "loadFailedPlain": "読み込めませんでした。",
+    "ytmUploadsReadFailed": "YouTube Music からこのアカウントのアップロード内容を取得できませんでした。ログイン状態は保持されています。再読み込みしてください。",
     "loadNotPublic": "このプレイリストは公開されていません。",
     "reload": "再読み込み",
     "syncProgress": "読み込み済み：{{loaded}} / {{total}}",
