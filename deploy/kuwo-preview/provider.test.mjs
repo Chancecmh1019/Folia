@@ -61,6 +61,8 @@ test('an enabled relay only serves signed allowlisted audio and supports Range',
     const valid = await h.get(path, settings, { headers: { range: 'bytes=0-0' } });
     assert.equal(valid.status, 206);
     assert.equal(h.calls.at(-1).opts.headers.Range, 'bytes=0-0');
+    assert.equal(h.calls.at(-1).opts.headers.Origin, origin);
+    assert.equal(h.calls.at(-1).opts.redirect, 'manual');
     assert.equal(valid.headers.get('content-type'), 'audio/mpeg');
     assert.equal((await valid.arrayBuffer()).byteLength, 1);
 });

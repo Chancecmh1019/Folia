@@ -148,16 +148,26 @@ export function makeKuwoPreviewHandler(fetcher = fetch) {
                 const range = request.headers.get('range');
                 if (range && !/^bytes=(?:[0-9]{1,9}-[0-9]{0,9}|-[0-9]{1,9})$/.test(range))
                     return fail(416, 'not-playable', '音訊分段格式無效。');
-                const upstream = await fetcher(media, { method: request.method, redirect: 'error',
-                    headers: range ? { Range: range } : {} });
+                let upstream;
+                try {
+                    upstream = await fetcher(media, { method: request.method, redirect: 'manual',
+                        headers: { Origin: url.origin, ...(range ? { Range: range } : {}) },
+                        signal: AbortSignal.timeout(20000) });
+                } catch (error) {
+                    throw new UpstreamError(error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 'stream-timeout' : 'stream-transport');
+                }
                 if (upstream.status === 416) {
-                    await upstream.body?.cancel();
+                    await upstream.body?.cancel().catch(() => {});
                     return new Response(null, { status: 416, headers: noStore });
+                }
+                if (!upstream.ok) {
+                    await upstream.body?.cancel().catch(() => {});
+                    throw new UpstreamError(upstream.status >= 300 && upstream.status < 400 ? 'stream-redirect' : 'stream-http', upstream.status);
                 }
                 const total = Number((upstream.headers.get('content-range') ?? '').split('/')[1] || upstream.headers.get('content-length'));
                 if (![200, 206].includes(upstream.status) || !/^audio\//i.test(upstream.headers.get('content-type') ?? '')
                     || !Number.isFinite(total) || total <= 0 || total > 25 * 1024 * 1024) {
-                    await upstream.body?.cancel();
+                    await upstream.body?.cancel().catch(() => {});
                     return fail(502, 'not-playable', '酷我音訊無法轉送。');
                 }
                 const headers = new Headers(noStore);
