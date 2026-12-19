@@ -289,7 +289,7 @@ if (process.platform === 'darwin' && process.arch === 'x64') {
   app.commandLine.appendSwitch('enable-gpu-rasterization');
 }
 
-const store = new Store({ projectName: 'Folia' });
+const store = new Store({ projectName: 'Folia Player' });
 // Read before anything writes either store: a fresh profile (freshProfile.cjs: this config store and the mod-system
 // store both empty) is asked which sources it uses on the start prompt (Folium 2.0 plan §5.3, modSystem.cjs) and
 // starts with community mods on. One that only lost its config store still has its mod records, and is not fresh.
@@ -6057,10 +6057,8 @@ function createWindow(options = {}) {
     saveWindowState(win);
   });
   win.on('close', (event) => {
-    // 系统红灯（以及 Cmd+W）直接关窗，不经过 window-close 通道。开了「关闭到托盘」时照自绘的关闭键办：
-    // 藏进托盘，不销毁窗口，歌接着放。退出应用（Cmd+Q、托盘的退出）先走 before-quit，照常关。
+    // Native window controls share the close-to-tray preference with the app controls.
     if (shouldHideToTrayOnClose({
-      nativeTrafficLights: win.__nativeTrafficLights === true,
       isAppQuitting,
       wallpaperMode: isWallpaperModeEnabled(),
       closeToTray: readStoredBoolean(CLOSE_TO_TRAY_SETTING_KEY, false),
@@ -6358,6 +6356,7 @@ app.whenReady().then(async () => {
   try {
     modSystem = createModSystem({
       app,
+      legacyModApiVersion: require('../package.json').foliaDistribution.legacyModApiVersion,
       BrowserWindow,
       getMainWindow: () => mainWindow,
       getLocaleKey: getMainLocaleKey,
@@ -7363,12 +7362,6 @@ ipcMain.handle('window-close', firstParty('window-close', () => {
   // Closing a wallpaper window is meaningless; exit goes through the wallpaper mode setting.
   if (isWallpaperModeEnabled()) {
     return false;
-  }
-
-  // Only the titlebar X hides to the tray. Alt+F4, the taskbar's Close window, logoff and
-  // app.quit() still emit a real 'close', so there is always a way to actually exit.
-  if (readStoredBoolean(CLOSE_TO_TRAY_SETTING_KEY, false) && appTray) {
-    return hideMainWindow();
   }
 
   mainWindow.close();

@@ -20,13 +20,13 @@ async function main() {
   const marker = path.join(upstreamFixture, 'preserve.txt');
   assert.equal(fs.readFileSync(marker, 'utf8'), 'upstream fixture\n');
   const executable = process.argv[2];
-  assert.equal(path.basename(executable), 'folia');
+  assert.equal(path.basename(executable), 'folia-player');
   assert(executable.startsWith('/opt/'));
   assert(fs.statSync(executable).isFile());
   const sources = verifyInstalledSourceInventory(path.join(path.dirname(executable), 'resources'),
     (process.env.FOLIA_BUNDLED_SOURCES ?? '').split(',').filter(Boolean));
   console.log('Linux installed source inventory:', JSON.stringify(sources));
-  const targetProfile = path.join(config, 'Folia');
+  const targetProfile = path.join(config, 'Folia Player');
   const priorProfile = path.join(path.dirname(targetProfile), 'folia-player');
   fs.mkdirSync(priorProfile);
   fs.writeFileSync(path.join(priorProfile, 'dev-one-sentinel.txt'), 'dev.1 data');
@@ -51,7 +51,7 @@ async function main() {
       appDataPath: app.getPath('userData'),
       sessionPath: app.getPath('sessionData'),
     }));
-    const own = path.join(config, 'Folia');
+    const own = path.join(config, 'Folia Player');
     assert.deepEqual(observed, {
       packaged: true,
       version,

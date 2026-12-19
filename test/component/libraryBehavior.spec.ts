@@ -343,7 +343,7 @@ test.describe(`[${renderer}] filter, play and enqueue`, () => {
         expect((await surface(page))?.isFilterActive).toBe(false);
     });
 
-    test('Enter plays the focused card with the filtered songs as the queue', async ({ mount, page }) => {
+    test('Enter plays the focused card with the queue scoped by the collection view', async ({ mount, page }) => {
         await mountProbe(mount, page, renderer);
         await open(page, 'online-big');
         await waitForScope(page, bigKeys().length);
@@ -357,7 +357,7 @@ test.describe(`[${renderer}] filter, play and enqueue`, () => {
         await expect.poll(() => calls(page, 'playSong')).toHaveLength(1);
         const played = await lastCall(page, 'playSong');
         expect(played?.ids).toEqual([bigKeys('cedar')[0]]);
-        expect(played?.queueIds).toEqual(bigKeys('cedar'));
+        expect(played?.queueIds).toEqual(bigKeys(renderer === 'grid' ? undefined : 'cedar'));
     });
 
     test('a side-panel row plays with the unfiltered playable list as the queue', async ({ mount, page }) => {

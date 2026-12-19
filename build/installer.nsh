@@ -59,5 +59,4 @@ LangString foliaInstallerInsideInstDir 1028 "安裝程式位於安裝資料夾�
   Pop $0
 !macroend
 
-; Neither distribution should delete a profile via inherited uninstall aliases.
-; Application data is deliberately retained when removing this installation.
+; The builder removes only the current product profile during a full uninstall.

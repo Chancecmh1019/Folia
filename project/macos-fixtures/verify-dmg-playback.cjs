@@ -46,7 +46,7 @@ async function main() {
   const sources = verifyInstalledSourceInventory(path.dirname(archive),
     (process.env.FOLIA_BUNDLED_SOURCES ?? '').split(',').filter(Boolean));
   console.log('macOS installed source inventory:', JSON.stringify(sources));
-  const profile = path.join(fs.realpathSync(process.env.HOME), 'Library', 'Application Support', 'Folia');
+  const profile = path.join(fs.realpathSync(process.env.HOME), 'Library', 'Application Support', 'Folia Player');
   assert(!fs.existsSync(profile), 'Refusing to use an existing Folia profile');
   const priorProfile = path.join(path.dirname(profile), 'folia-player');
   fs.mkdirSync(priorProfile);

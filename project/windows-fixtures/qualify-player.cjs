@@ -4,6 +4,7 @@ const { verifyInstalledSourceInventory } = require('../installed-source-inventor
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const path = require('node:path');
 const { assertDistinctFixtureDestinations, guardHostedWindows, validateInstalled, launch, runInstaller, until, readRegistry, views, installLocation, expectedProfile, readMarker } = require('./run.cjs');
@@ -118,7 +119,10 @@ async function qualifyPlayer() {
     const packaged = JSON.parse(extractFile(archive, 'package.json').toString('utf8'));
     assert.equal(createDesktopIdentity(packaged).appId, independent.appId);
     assert.equal(packaged.version, manifest.version);
-    assert.equal(packaged.productName, 'Folia');
+    assert.equal(packaged.productName, 'Folia Player');
+    const desktop = execFileSync('powershell.exe', ['-NoProfile', '-Command', "[Environment]::GetFolderPath('DesktopDirectory')"], { encoding: 'utf8' }).trim();
+    const desktopShortcut = path.join(desktop, 'Folia Player.lnk');
+    assert(fs.existsSync(desktopShortcut), 'Missing Folia Player desktop shortcut');
     const builtins = sources.split(',').filter(Boolean).sort();
     assert.deepEqual(packaged.foliaBundledSources.slice().sort(), builtins);
     assert.deepEqual(packaged.foliaLyricFallbackPlatforms.slice().sort(),
@@ -182,15 +186,15 @@ async function qualifyPlayer() {
       await app.close();
     }
     runInstaller(installed.uninstall, ['/S', '/currentuser']);
-    await until(() => !fs.existsSync(installed.program) && !fs.existsSync(installed.shortcut)
+    await until(() => !fs.existsSync(installed.program) && !fs.existsSync(installed.shortcut) && !fs.existsSync(desktopShortcut)
       && views.every(view => [false, true].every(type => !readRegistry('HKCU', independent.appId, view, type))),
       'Packaged player uninstall did not finish');
-    assert.equal(fs.readFileSync(path.join(expectedProfile(independent), sentry), 'utf8'), 'actual packaged-player data');
+    assert(!fs.existsSync(expectedProfile(independent)), 'Uninstall left the Folia Player profile');
     assert.equal(older.child.exitCode, null);
     assert.equal(readMarker(baseline), baseline.appId);
     assert(fs.existsSync(baselineInstalled.program) && fs.existsSync(baselineInstalled.shortcut)
       && views.some(view => readRegistry('HKCU', baseline.appId, view)));
-    console.log('PASS real Folia removed; baseline stayed active and both profiles survived');
+    console.log('PASS real Folia removed; baseline stayed active and the Folia Player profile was removed');
   } finally {
     await older.stop();
   }

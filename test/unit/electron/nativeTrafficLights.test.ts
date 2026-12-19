@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 // test/unit/electron/nativeTrafficLights.test.ts
 // The macOS traffic lights close the window on their own, and wallpaper mode needs a window
-// without them. These rules only run on macOS, so they are pinned here.
+// without them. Closing a window also honors the tray preference on other desktop systems.
 const require = createRequire(import.meta.url);
 const {
     shouldHideToTrayOnClose,
@@ -11,8 +11,8 @@ const {
     shouldRebuildAfterMacWallpaper,
 } = require('../../../electron/nativeTrafficLights.cjs');
 
-describe('native traffic lights: close to tray', () => {
-    const hiding = { nativeTrafficLights: true, isAppQuitting: false, wallpaperMode: false, closeToTray: true, hasTray: true };
+describe('desktop window: close to tray', () => {
+    const hiding = { isAppQuitting: false, wallpaperMode: false, closeToTray: true, hasTray: true };
 
     it('hides the window instead of closing it when close-to-tray is on', () => {
         expect(shouldHideToTrayOnClose(hiding)).toBe(true);
@@ -23,7 +23,6 @@ describe('native traffic lights: close to tray', () => {
         ['close-to-tray is off', { closeToTray: false }],
         ['there is no tray to come back from', { hasTray: false }],
         ['the window is a wallpaper', { wallpaperMode: true }],
-        ['the window draws its own close button', { nativeTrafficLights: false }],
     ])('lets the close through when %s', (_label, change) => {
         expect(shouldHideToTrayOnClose({ ...hiding, ...change })).toBe(false);
     });

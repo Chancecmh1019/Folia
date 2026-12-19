@@ -1,21 +1,20 @@
 "use strict";
 
-// Keep installer and update identifiers independent. A same-name upstream
-// profile in the same OS account is outside this distribution's supported scope.
+// Keep installer and update identifiers independent across desktop targets.
 function assertIndependentDesktopIdentity(manifest) {
   const build = manifest?.build;
   const normalize = (value) => typeof value === "string" ? value.trim().toLowerCase() : "";
   const expected = {
-    packageName: 'folia',
-    productName: 'folia',
-    windowsExecutable: 'folia',
-    macExecutable: 'folia',
+    packageName: 'folia-player',
+    productName: 'folia player',
+    windowsExecutable: 'folia player',
+    macExecutable: 'folia player',
     appId: 'app.folia.player',
-    desktopName: 'folia.desktop',
-    linuxExecutable: 'folia',
-    linuxWindowClass: 'folia',
-    windowsShortcut: 'folia',
-    windowsMenuCategory: 'folia',
+    desktopName: 'folia-player.desktop',
+    linuxExecutable: 'folia-player',
+    linuxWindowClass: 'folia-player',
+    windowsShortcut: 'folia player',
+    windowsMenuCategory: 'folia player',
   };
   const observed = {
     packageName: normalize(manifest?.name),
@@ -37,11 +36,11 @@ function assertIndependentDesktopIdentity(manifest) {
     || githubDestination?.provider !== 'github' || githubDestination?.owner !== runtime.repository.owner
     || githubDestination?.repo !== runtime.repository.repo
     || normalize(build?.productName) !== expected.productName
-    || build?.deb?.packageName !== 'folia'
-    || build?.rpm?.packageName !== 'folia'
+    || build?.deb?.packageName !== 'folia-player'
+    || build?.rpm?.packageName !== 'folia-player'
     || build?.linux?.syncDesktopName !== true
-    || build?.nsis?.createDesktopShortcut !== false
-    || build?.nsis?.deleteAppDataOnUninstall !== false
+    || build?.nsis?.createDesktopShortcut !== 'always'
+    || build?.nsis?.deleteAppDataOnUninstall !== true
     || build?.nsis?.allowToChangeInstallationDirectory !== false
     || build?.nsis?.guid != null) {
     throw new Error("Desktop packaging blocked: this build does not yet have isolated installation and profile identifiers. Verify coexistence before releasing installers.");
@@ -51,9 +50,11 @@ function assertIndependentDesktopIdentity(manifest) {
 // Public/native release packaging remains closed. This narrowly scoped qualification
 // builds the actual x64 app only as a disposable CI input and only with publishing disabled.
 const { posix, win32 } = require('node:path');
+const desktopPlayerQualificationRef = 'refs/heads/fix/folia-player-desktop';
 const dev2QualificationRef = 'refs/heads/engineering/dev2-parity-validation';
 const qualificationRefs = new Set([
   dev2QualificationRef,
+  desktopPlayerQualificationRef,
   'refs/heads/engineering/windows-coexistence',
   'refs/heads/engineering/integration-playback',
   'refs/heads/engineering/windows-upstream-parity',
@@ -88,7 +89,7 @@ const linuxQualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/linux-
 function isIsolatedLinuxQualification(context, env, platform = process.platform, arch = process.arch) {
   if (platform !== 'linux' || arch !== 'x64'
     || env.GITHUB_ACTIONS !== 'true' || env.RUNNER_ENVIRONMENT !== 'github-hosted'
-    || env.GITHUB_REPOSITORY !== 'Chancecmh1019/Folia' || ![linuxQualificationRef, dev2QualificationRef, linuxBrandingQualificationRef].includes(env.GITHUB_REF)
+    || env.GITHUB_REPOSITORY !== 'Chancecmh1019/Folia' || ![linuxQualificationRef, dev2QualificationRef, linuxBrandingQualificationRef, desktopPlayerQualificationRef].includes(env.GITHUB_REF)
     || env.GITHUB_WORKFLOW_REF !== linuxQualificationWorkflow + env.GITHUB_REF || env.GITHUB_EVENT_NAME !== 'push'
     || env.FOLIA_LINUX_QUALIFICATION !== '1' || !env.RUNNER_TEMP || !posix.isAbsolute(env.RUNNER_TEMP)) {
     return false;
@@ -108,7 +109,7 @@ function isIsolatedMacQualification(context, env, platform = process.platform, a
   const config = context?.packager?.config;
   return platform === 'darwin' && arch === 'arm64'
     && env.GITHUB_ACTIONS === 'true' && env.RUNNER_ENVIRONMENT === 'github-hosted'
-    && env.GITHUB_REPOSITORY === 'Chancecmh1019/Folia' && [macQualificationRef, macFeedbackQualificationRef, dev2QualificationRef].includes(env.GITHUB_REF)
+    && env.GITHUB_REPOSITORY === 'Chancecmh1019/Folia' && [macQualificationRef, macFeedbackQualificationRef, dev2QualificationRef, desktopPlayerQualificationRef].includes(env.GITHUB_REF)
     && env.GITHUB_WORKFLOW_REF === macQualificationWorkflow + env.GITHUB_REF && env.GITHUB_EVENT_NAME === 'push'
     && env.FOLIA_MACOS_QUALIFICATION === '1' && env.CSC_IDENTITY_AUTO_DISCOVERY === 'false'
     && typeof env.RUNNER_TEMP === 'string' && posix.isAbsolute(env.RUNNER_TEMP)

@@ -50,6 +50,15 @@ describe('loading past an expired range', () => {
     });
     afterEach(() => cleanHarness());
 
+    it('checks legacy mods against the distribution API version, not the app release number', () => {
+        const manifest = require('../../../package.json');
+        confirmMod(writeMod('user', { id: 'compatible-mod', folia: '>=0.8.2 <0.9.0' }), 'compatible-mod');
+        const system = launch({ appVersion: manifest.version, extra: {
+            legacyModApiVersion: manifest.foliaDistribution.legacyModApiVersion,
+        } });
+        expect(stateOf(system, 'compatible-mod')?.status).toBe('loaded');
+    });
+
     it('holds an expired mod back with its own error, and loads it once let through', async () => {
         const dir = writeMod('user', { id: 'old-mod', folia: '>=0.7.0 <0.8.0' }, { main: true });
         confirmMod(dir, 'old-mod');

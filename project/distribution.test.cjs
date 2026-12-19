@@ -87,16 +87,16 @@ test('desktop runtime and portable launcher agree with the independent manifest'
   assert.equal(lock.packages[''].name, manifest.name);
 });
 
-test('desktop validation rejects upstream app identity, legacy executable names, uninstall cleanup and custom install paths', () => {
+test('desktop validation rejects upstream app identity, legacy executable names, disabled shortcut and cleanup settings, and custom install paths', () => {
   const { assertIndependentDesktopIdentity } = require('../build/desktopIdentityGate.cjs');
   for (const change of [
     { appId: 'top.izuna.foliamajor' },
     { linux: { ...manifest.build.linux, executableName: 'folia-major' } },
-    { win: { ...manifest.build.win, executableName: 'Folia Player' } },
-    { mac: { ...manifest.build.mac, executableName: 'Folia Player' } },
+    { win: { ...manifest.build.win, executableName: 'Folia' } },
+    { mac: { ...manifest.build.mac, executableName: 'Folia' } },
     { nsis: { ...manifest.build.nsis, menuCategory: undefined } },
-    { nsis: { ...manifest.build.nsis, createDesktopShortcut: true } },
-    { nsis: { ...manifest.build.nsis, deleteAppDataOnUninstall: true } },
+    { nsis: { ...manifest.build.nsis, createDesktopShortcut: false } },
+    { nsis: { ...manifest.build.nsis, deleteAppDataOnUninstall: false } },
     { nsis: { ...manifest.build.nsis, allowToChangeInstallationDirectory: true } },
     { nsis: { ...manifest.build.nsis, guid: 'custom-guid' } },
   ]) {

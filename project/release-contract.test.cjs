@@ -31,7 +31,7 @@ test('download artifacts have consistent public naming, without changing isolate
   assert.equal(build.publish.find((x) => x.provider === 'github').repo, 'Folia');
   assert.equal(build.appId, 'app.folia.player');
   assert.equal(manifest.foliaDistributionUpdatesEnabled, false);
-  assert.equal(build.nsis.deleteAppDataOnUninstall, false);
+  assert.equal(build.nsis.deleteAppDataOnUninstall, true);
 });
 
 test('NSIS ships the intended four languages and a localized safety prompt in each', () => {
@@ -203,29 +203,29 @@ test('coordinated public release rejects a missing platform, mixed revisions or 
 test('the Web metadata and bundled Linux instructions use Taiwan Traditional Chinese', () => {
   assert.match(load('index.html'), /<meta name="description" content="Folia 是一款支援 AI 主題生成的動態歌詞播放器。"/);
   const instructions = load('packaging/linux/README-LINUX.txt');
-  assert.match(instructions, /Folia Linux 可攜版使用說明/);
+  assert.match(instructions, /Folia Player Linux 可攜版使用說明/);
   assert.doesNotMatch(instructions, /[携压缩启说创图执径码规选择转将应软溃]/u);
   assert.ok(manifest.build.extraResources.some(item => item.from === 'packaging/linux/README-LINUX.txt'
     && item.to === 'linux/README-LINUX.txt'));
   for (const literal of [
-    '__APP_PATH__', '__ICON_PATH__', '~/.local/share/applications/folia.desktop',
-    'FOLIA_LINUX_GRAPHICS_MODE=swiftshader ./folia',
-    'FOLIA_LINUX_GRAPHICS_MODE=software ./folia',
-    'FOLIA_LINUX_VULKAN=1 ./folia --ozone-platform=x11',
+    '__APP_PATH__', '__ICON_PATH__', '~/.local/share/applications/folia-player.desktop',
+    'FOLIA_LINUX_GRAPHICS_MODE=swiftshader ./folia-player',
+    'FOLIA_LINUX_GRAPHICS_MODE=software ./folia-player',
+    'FOLIA_LINUX_VULKAN=1 ./folia-player --ozone-platform=x11',
   ]) assert.ok(instructions.includes(literal), literal);
 });
 
 test('published-facing Folia branding does not display account attribution outside legal notices', () => {
-  assert.equal(manifest.name, 'folia');
+  assert.equal(manifest.name, 'folia-player');
   assert.equal(manifest.author, undefined);
-  assert.equal(manifest.build.deb.maintainer, 'Folia');
-  assert.equal(manifest.build.rpm.maintainer, 'Folia');
+  assert.equal(manifest.build.deb.maintainer, 'Folia Player');
+  assert.equal(manifest.build.rpm.maintainer, 'Folia Player');
   for (const file of languageGuides) {
     const visibleText = load(file).replace(/<[^>]+>/g, '');
     assert.doesNotMatch(visibleText, /chancecmh1019|chthollyphile/i, file);
   }
   const help = load('src/components/modal/settings/pages/HelpPage.tsx');
-  assert.match(help, /onClick=\{\(\) => openOutsideLink\(PROJECT_URL\)\}>\s*Folia\s*</);
+  assert.match(help, /onClick=\{\(\) => openOutsideLink\(PROJECT_URL\)\}>\s*Folia Player\s*</);
   assert.match(help, /const PROJECT_URL = 'https:\/\/github\.com\/Chancecmh1019\/Folia';/);
   const bundled = manifest.build.extraResources.map(item => item.to);
   assert.ok(bundled.includes('LICENSE') && bundled.includes('NOTICE'));

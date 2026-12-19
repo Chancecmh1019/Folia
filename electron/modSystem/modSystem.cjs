@@ -159,6 +159,7 @@ const isMainWindowFrame = (event, mainWindow) => Boolean(
 
 const createModSystem = ({
     app,
+    legacyModApiVersion = typeof app.getVersion === 'function' ? app.getVersion() : null,
     BrowserWindow,
     getMainWindow,
     getLocaleKey,
@@ -689,7 +690,7 @@ ${partition}`;
         const ownershipCandidates = new Map([...candidates.entries()].filter(([modId]) => !communityOff.has(modId)));
         // Overrides and takeovers are user-folder code: not this run when it was started without mods.
         const ownership = resolveSourceOwnership(builtins, skippedThisRun ? new Map() : ownershipCandidates, bundledSources.ids, {
-            hostVersion: typeof app.getVersion === 'function' ? app.getVersion() : null,
+            hostVersion: legacyModApiVersion,
             tableRow: builtinSourceRow,
             sourceRow: sourceRowOf,
             isOverrideConfirmed,
@@ -888,7 +889,7 @@ ${partition}`;
         const previous = new Map(mods);
         const kept = new Set();
         const nextMods = new Map();
-        const hostVersion = typeof app.getVersion === 'function' ? app.getVersion() : null;
+        const hostVersion = legacyModApiVersion;
         const reloaded = new Set();
 
         // First the copies that stay; what does not stay is released before anything new starts.
@@ -1107,7 +1108,7 @@ ${partition}`;
         // Same moment as the digest: the label must describe the bytes being approved.
         const signature = verifyModSignature(runtime.dirPath, runtime.manifest);
         // A `folia` range that only ran out above: the one confirmation says so and lets it load anyway.
-        const hostVersion = typeof app.getVersion === 'function' ? app.getVersion() : null;
+        const hostVersion = legacyModApiVersion;
         const rangeExpired = runtime.manifest.folia && !BUILTIN_TIERS.has(runtime.tier)
             && classifyHostRange(hostVersion, runtime.manifest.folia) === 'expired'
             ? { range: runtime.manifest.folia, hostVersion, feedbackUrl: feedbackUrlOf(runtime.manifest) }
@@ -1713,7 +1714,7 @@ ${partition}`;
      * confirmation for all of them; bound to the files of each, so an update asks again.
      */
     const allowExpiredRange = async (modIds) => {
-        const hostVersion = typeof app.getVersion === 'function' ? app.getVersion() : null;
+        const hostVersion = legacyModApiVersion;
         const targets = (Array.isArray(modIds) ? modIds : [modIds])
             .map((modId) => (typeof modId === 'string' ? mods.get(modId) : undefined))
             .filter((runtime) => runtime && runtime.error === 'host-range-expired' && runtime.dirPath)
@@ -1837,7 +1838,7 @@ ${partition}`;
      */
     const describeMarketCatalog = (result) => {
         if (!result?.ok) return result;
-        const hostVersion = typeof app.getVersion === 'function' ? app.getVersion() : null;
+        const hostVersion = legacyModApiVersion;
         const communityOn = isCommunityModsEnabled();
         return {
             ...result,

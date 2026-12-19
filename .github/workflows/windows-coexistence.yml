@@ -1,7 +1,7 @@
 name: Windows installer coexistence fixture
 on:
   push:
-    branches: [engineering/dev2-parity-validation, engineering/windows-coexistence, engineering/integration-playback, engineering/windows-upstream-parity, engineering/store-traditional-and-identity, engineering/windows-folia-branding]
+    branches: [engineering/dev2-parity-validation, engineering/windows-coexistence, engineering/integration-playback, engineering/windows-upstream-parity, engineering/store-traditional-and-identity, engineering/windows-folia-branding, fix/folia-player-desktop]
   workflow_dispatch:
 permissions:
   contents: read

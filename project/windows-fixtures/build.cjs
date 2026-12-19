@@ -56,7 +56,7 @@ async function buildFixture(root, identity) {
         ...(identity.executableName ? { executableName: identity.executableName } : {}) },
       nsis: {
         oneClick: nsis.oneClick ?? false, perMachine: false,
-        createDesktopShortcut: false, createStartMenuShortcut: true,
+        createDesktopShortcut: nsis.createDesktopShortcut ?? false, createStartMenuShortcut: true,
         shortcutName: nsis.shortcutName ?? identity.productName,
         ...(identity.menuCategory ? { menuCategory: identity.menuCategory } : {}),
         allowToChangeInstallationDirectory: nsis.allowToChangeInstallationDirectory ?? false,

@@ -1,12 +1,13 @@
 {
-  "name": "folia",
-  "productName": "Folia",
-  "desktopName": "folia.desktop",
-  "description": "Lyrics Reimagine",
+  "name": "folia-player",
+  "productName": "Folia Player",
+  "desktopName": "folia-player.desktop",
+  "description": "Music player",
   "private": true,
   "foliaDistributionUpdatesEnabled": false,
   "foliaDistributionReleaseDiscoveryEnabled": true,
   "foliaDistribution": {
+    "legacyModApiVersion": "0.8.4",
     "appId": "app.folia.player",
     "repository": {
       "owner": "Chancecmh1019",
@@ -89,7 +90,7 @@
   "build": {
     "extends": "file:build/bundledSources.mjs",
     "appId": "app.folia.player",
-    "productName": "Folia",
+    "productName": "Folia Player",
     "beforePack": "build/beforePack.cjs",
     "afterPack": "build/afterPack.cjs",
     "electronLanguages": [
@@ -168,8 +169,8 @@
         "to": "trayTemplate@2x.png"
       },
       {
-        "from": "packaging/linux/folia.desktop",
-        "to": "linux/folia.desktop"
+        "from": "packaging/linux/folia-player.desktop",
+        "to": "linux/folia-player.desktop"
       },
       {
         "from": "packaging/linux/README-LINUX.txt",
@@ -185,7 +186,7 @@
       }
     ],
     "mac": {
-      "executableName": "Folia",
+      "executableName": "Folia Player",
       "electronLanguages": [
         "en",
         "zh_TW",
@@ -222,7 +223,7 @@
       "artifactName": "Folia-${version}-macos-${arch}.${ext}"
     },
     "win": {
-      "executableName": "Folia",
+      "executableName": "Folia Player",
       "artifactName": "Folia-${version}-windows-${arch}-setup.${ext}",
       "target": [
         "nsis"
@@ -240,10 +241,10 @@
     },
     "nsis": {
       "oneClick": false,
-      "shortcutName": "Folia",
-      "menuCategory": "Folia",
-      "createDesktopShortcut": false,
-      "deleteAppDataOnUninstall": false,
+      "shortcutName": "Folia Player",
+      "menuCategory": "Folia Player",
+      "createDesktopShortcut": "always",
+      "deleteAppDataOnUninstall": true,
       "allowToChangeInstallationDirectory": false,
       "installerLanguages": [
         "en_US",
@@ -254,15 +255,15 @@
       "include": "build/installer.nsh"
     },
     "deb": {
-      "packageName": "folia",
-      "maintainer": "Folia",
-      "vendor": "Folia",
+      "packageName": "folia-player",
+      "maintainer": "Folia Player",
+      "vendor": "Folia Player",
       "fpm": ["--conflicts", "chancecmh1019-folia", "--replaces", "chancecmh1019-folia"]
     },
     "rpm": {
-      "packageName": "folia",
-      "maintainer": "Folia",
-      "vendor": "Folia",
+      "packageName": "folia-player",
+      "maintainer": "Folia Player",
+      "vendor": "Folia Player",
       "fpm": [
         "--conflicts",
         "chancecmh1019-folia",
@@ -283,11 +284,11 @@
       },
       "icon": "build/icon.png",
       "category": "AudioVideo",
-      "executableName": "folia",
+      "executableName": "folia-player",
       "syncDesktopName": true,
       "desktop": {
         "entry": {
-          "StartupWMClass": "folia"
+          "StartupWMClass": "folia-player"
         }
       }
     }

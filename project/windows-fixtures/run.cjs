@@ -52,7 +52,7 @@ function installLocation(identity) {
 }
 
 function expectedProfile(identity) {
-  return path.join(fs.realpathSync(process.env.APPDATA), identity.independent ? 'Folia' : 'folia-major-fixture');
+  return path.join(fs.realpathSync(process.env.APPDATA), identity.independent ? 'Folia Player' : 'folia-major-fixture');
 }
 
 function validateInstalled(identity, version = fixtureVersion) {
@@ -173,8 +173,8 @@ async function verifyCoexistence() {
     assert(fs.existsSync(older.installed.program) && fs.existsSync(older.installed.shortcut));
     assert(views.some(view => readRegistry('HKCU', baseline.appId, view)));
     assert.equal(readMarker(baseline), baseline.appId);
-    assert.equal(readMarker(independent), independent.appId);
-    console.log('PASS removed the independent fixture only; both synthetic profiles retained');
+    assert(!fs.existsSync(expectedProfile(independent)), 'Independent fixture profile survived uninstall');
+    console.log('PASS removed the independent fixture only; the baseline profile remained intact');
   } finally {
     // This disposable runner cleans up its own synthetic installed fixtures and profiles.
     await Promise.all(fixtures.map(({ processProbe }) => processProbe.stop()));

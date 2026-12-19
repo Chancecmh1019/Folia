@@ -20,7 +20,7 @@ import { iconLabel } from './iconLabel';
 const PROJECT_URL = 'https://github.com/Chancecmh1019/Folia';
 const VERIFIED_REVISION = typeof __BUILD_SOURCE_SHA__ === 'undefined' ? null : __BUILD_SOURCE_SHA__;
 const VERSION_INFO = [
-    `Folia v${__APP_VERSION__}`,
+    `Folia Player v${__APP_VERSION__}`,
     __DOCKER_STACK_VERSION__ ? `Stack ${__DOCKER_STACK_VERSION__}` : '',
     VERIFIED_REVISION ?? (__BUILD_COMMIT__ === 'dev' ? '' : __BUILD_COMMIT__),
 ].filter(Boolean).join(' · ');
@@ -158,7 +158,7 @@ const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onOpenAiHelp, o
                     )}
                 >
                     <Button variant="quiet" onClick={() => openOutsideLink(PROJECT_URL)}>
-                        Folia
+                        Folia Player
                         <ExternalLink size={12} />
                     </Button>
                 </Row>

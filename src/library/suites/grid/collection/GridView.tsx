@@ -1235,7 +1235,7 @@ export const GridView: React.FC<GridViewProps> = ({
                                 onSelect={() => {
                                     if (mode === 'tracks' && onSelectTrack && item.rawTrack && !isYtmPrivateUpload(item.rawTrack)) {
                                         persistNavigationState(idx);
-                                        onSelectTrack(item.rawTrack, contextActionTracks);
+                                        onSelectTrack(item.rawTrack, playableTracks);
                                     } else if (mode === 'collection' && onSelectCollection) {
                                         onSelectCollection(item.rawCollection || item);
                                     }
@@ -1290,7 +1290,7 @@ export const GridView: React.FC<GridViewProps> = ({
         fullBleedCover,
         isEditMode,
         focusedIndex,
-        contextActionTracks,
+        playableTracks,
         onSelectTrack,
         onSelectCollection,
         onSelectArtist,
@@ -1408,7 +1408,7 @@ export const GridView: React.FC<GridViewProps> = ({
                 if (mode === 'tracks' && onSelectTrack && focusedItem.rawTrack && !isYtmPrivateUpload(focusedItem.rawTrack)) {
                     e.preventDefault();
                     persistNavigationState(focusedIndex);
-                    onSelectTrack(focusedItem.rawTrack, contextActionTracks);
+                    onSelectTrack(focusedItem.rawTrack, playableTracks);
                 } else if (mode === 'collection' && onSelectCollection) {
                     e.preventDefault();
                     onSelectCollection(focusedItem.rawCollection || focusedItem);
@@ -1455,7 +1455,7 @@ export const GridView: React.FC<GridViewProps> = ({
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [
         baseCoords,
-        contextActionTracks,
+        playableTracks,
         focusedIndex,
         gridItems,
         isCreatePlaylistOpen,
