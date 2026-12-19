@@ -28,7 +28,8 @@ export function normalizeYtMusicApiSong(value: unknown): FoliumSourceSong | null
     const data = object(value);
     if (!data || typeof data.id !== 'string' || !VIDEO_ID.test(data.id) ||
         typeof data.title !== 'string' || !data.title.trim() || data.title.length > 240 ||
-        data.preview === true || data.isPreview === true) return null;
+        data.preview === true || data.isPreview === true ||
+        data.playableInFolia === false || data.playbackKind === 'official-youtube-page') return null;
     const artistRows = Array.isArray(data.artists) ? data.artists : [];
     const artistNames = artistRows.map(item => object(item)?.name).filter(
         (name): name is string => typeof name === 'string' && name.trim().length > 0 && name.length <= 240,
@@ -86,7 +87,7 @@ export async function ytMusicApiAudioRangeReady(url: string, fetcher: typeof fet
         const declaredSize = range.startsWith('bytes 0-1/') ? Number(range.slice('bytes 0-1/'.length)) : NaN;
         const ready = response.status === 206 &&
             mime.startsWith('audio/') && mime.length > 'audio/'.length &&
-            Number.isSafeInteger(declaredSize) && declaredSize >= 2;
+            Number.isSafeInteger(declaredSize) && declaredSize >= 32_768;
         try { await response.body?.cancel(); } catch { /* Some upstreams already close short bodies. */ }
         return ready;
     } catch { return false; }
