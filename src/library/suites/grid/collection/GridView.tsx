@@ -59,7 +59,7 @@ import PlaylistSelectionDialog from '../../../../components/shared/PlaylistSelec
 import TextInputDialog from '../../../../components/shared/TextInputDialog';
 import ConfirmDialog from '../../../../components/shared/ConfirmDialog';
 import GridDailyRecommendationControls from './GridDailyRecommendationControls';
-import { getYtmUploadPageUrl, isYtmPrivateUpload, playYtmUploadOnYouTubeMusic } from '../../../../services/onlineMusic/ytmUploadPage';
+import { getYtmUploadPageUrl, isYtmPrivateUpload, isYtmUploadsReadFailure, playYtmUploadOnYouTubeMusic } from '../../../../services/onlineMusic/ytmUploadPage';
 import { SidePanelList, TrackListItem } from '../../../../components/shared/SidePanelList';
 import { GridListSearchButton } from '../../../../components/shared/GridListSearchButton';
 import { LocalTrackSortDirectionButton, LocalTrackSortMenu } from '../../../../components/shared/LocalTrackSortMenu';
@@ -1580,7 +1580,10 @@ export const GridView: React.FC<GridViewProps> = ({
         ? (backgroundSyncCounts ? t('playlist.syncInterruptedProgress', backgroundSyncCounts) : t('playlist.syncInterrupted'))
         : (backgroundSyncCounts ? t('playlist.syncProgress', backgroundSyncCounts) : t('playlist.loading'));
     // What went wrong, said in the empty page and in the background banner's hover text.
-    const loadFailureSaid = loadFailure && !hasSearchQuery ? onlineFailureMessage(loadFailure, t) : null;
+    const uploadsReadFailed = isYtmUploadsReadFailure(collection, loadError?.cause);
+    const loadFailureSaid = loadFailure && !hasSearchQuery
+        ? uploadsReadFailed ? { title: t('playlist.ytmUploadsReadFailed'), note: undefined, quote: undefined } : onlineFailureMessage(loadFailure, t)
+        : null;
     const backgroundFailureSaid = backgroundFailure ? onlineFailureMessage(backgroundFailure, t) : null;
 
     const displayCollection = mutationSnapshot.renamedTo && collection ? { ...collection, name: mutationSnapshot.renamedTo } : collection;
@@ -1770,6 +1773,9 @@ export const GridView: React.FC<GridViewProps> = ({
                             ? (
                                 <>
                                     <p>{loadFailureSaid.title}</p>
+                                    {uploadsReadFailed && canReloadOnlineCollection && (
+                                        <button type="button" className="mt-2 underline" onClick={reloadOnlineCollection}>{t('ui.retry')}</button>
+                                    )}
                                     {loadFailureSaid.note && <p>{loadFailureSaid.note}</p>}
                                     {loadFailureSaid.quote && (
                                         <p className="mt-1 text-xs [overflow-wrap:anywhere]">

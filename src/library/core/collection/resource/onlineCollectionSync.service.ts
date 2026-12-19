@@ -42,6 +42,7 @@ export type CollectionSyncOptions<T> = {
     onPage: (items: T[], offset: number, hasMore: boolean) => void;
     wait?: (ms: number) => Promise<void>;
     retryDelaysMs?: readonly number[];
+    shouldRetry?: (error: unknown) => boolean;
 };
 
 /** 打开时先取的那一页；够首屏铺满，又不至于让大歌单的首次请求太慢。 */
@@ -70,7 +71,7 @@ const fetchPageWithRetry = async <T>(
             return await options.fetchPage(offset);
         } catch (error) {
             if (options.isCancelled()) throw new SyncCancelled();
-            if (attempt >= retryDelays.length) throw error;
+            if (attempt >= retryDelays.length || options.shouldRetry?.(error) === false) throw error;
             console.warn(`Collection sync page at offset ${offset} failed, retrying (${attempt + 1}/${retryDelays.length})`, error);
             await wait(retryDelays[attempt]);
             if (options.isCancelled()) throw new SyncCancelled();

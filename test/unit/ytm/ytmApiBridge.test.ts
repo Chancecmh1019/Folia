@@ -970,6 +970,31 @@ describe('YouTube Music mixes and public playlists', () => {
         }
     });
 
+    it('pauses optional video pairing after an unconfirmed account answer and tries again later', async () => {
+        const videos: Array<[string, string]> = Array.from({ length: 20 }, (_, i) => [`videoRow${String(i).padStart(3, '0')}`, 'OMV']);
+        let unconfirmed = true;
+        const { bridge, yt, warn, advance } = setup({ web: true, configure: client => {
+            if (client.kind === 'guest') client.actions.execute.mockImplementation(async () => queueOf(yt, videos));
+            if (client.kind === 'web') client.actions.execute.mockImplementation(async (endpoint: string, body: any) => ({
+                data: endpoint === '/next' ? { ...(unconfirmed ? asAGuest : asTheAccount), videoId: body.videoId } : asTheAccount,
+            }));
+        } });
+        pairing(yt, {});
+        const asks = () => yt.clients.web.actions.execute.mock.calls.filter(([endpoint]: [string]) => endpoint === '/next').length;
+        const read = () => bridge.request('mix', { id: MIX });
+        expect((await read()).data.items).toHaveLength(videos.length);
+        const firstBatch = asks();
+        expect(firstBatch).toBeGreaterThan(0);
+        expect(firstBatch).toBeLessThan(videos.length);
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('Optional song-version lookups paused'));
+        expect((await read()).data.items).toHaveLength(videos.length);
+        expect(asks()).toBe(firstBatch);
+        unconfirmed = false;
+        advance(30_001);
+        expect((await read()).data.items).toHaveLength(videos.length);
+        expect(asks()).toBe(firstBatch + videos.length);
+    });
+
     it('keeps one row of a song that pairing made stand twice, and leaves a video\'s own song out of its radio', async () => {
         const [VIDEO_ONE, VIDEO_TWO, SONG, OTHER, NEXT] = ['videoOne001', 'videoTwo001', 'UNOtbkQxECI', 'otherSong01', 'nextSong001'];
         const RADIO = `RDAMVM${VIDEO_ONE}`;
@@ -1075,7 +1100,7 @@ describe('YouTube Music mixes and public playlists', () => {
         // The account's watch page of the video holds the video and its song as a pair; its first
         // answer is given as to a guest, which holds none.
         let asGuest = true;
-        const { bridge, yt, log } = setup({ web: true, configure: client => {
+        const { bridge, yt, log, advance } = setup({ web: true, configure: client => {
             if (client.kind === 'guest') client.actions.execute.mockImplementation(async () => mixOf(yt));
             if (client.kind !== 'web') return;
             client.actions.execute.mockImplementation(async (endpoint: string, body: any) => {
@@ -1096,6 +1121,7 @@ describe('YouTube Music mixes and public playlists', () => {
         const songOf = (id: string, name: string) => ({ id, name, artists: [{ id: 'UCartist', name: 'Artist' }], album: { id: 'MPREb_x', name: 'Album', coverUrl: '' }, durationMs: 141000 });
         // Answered as to a guest, the video stays itself for that read only, said to be a video.
         expect((await bridge.request('mix', { id: 'RDEMfixturefixturefixture01' })).data).toEqual({ items: [{ ...songOf(MUSIC_VIDEO, 'Mood (Official Video)'), video: true }, songOf(VIDEO, 'Queued')] });
+        advance(30_001);
         expect((await bridge.request('mix', { id: 'RDEMfixturefixturefixture01' })).data).toEqual({ items: [songOf(SONG, 'Mood'), songOf(VIDEO, 'Queued')] });
         expect(log).toHaveBeenCalledWith('[Ytm] 1 music video(s) in a list, 1 shown as their song');
         // Asked once a run for each video.
@@ -1207,6 +1233,30 @@ describe('YouTube Music mixes and public playlists', () => {
         await bridge.request('logout');
         expect(await bridge.request('album', { id: albumId, continuation: 'upload-tracks-2' })).toMatchObject({ ok: false, error: { code: 'auth-required' } });
         expect(await bridge.request('user_upload_albums')).toMatchObject({ ok: false, error: { code: 'auth-required' } });
+    });
+
+    it('keeps an unconfirmed uploads response separate from a successful empty list and permits explicit retry', async () => {
+        let replyAsGuest = true;
+        const emptyPage = {
+            contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: {
+                selected: true, content: { sectionListRenderer: { contents: [{ musicShelfRenderer: { contents: [] } }] } },
+            } }] } },
+        };
+        const { bridge, yt } = setup({ web: true, configure: client => {
+            if (client.kind === 'web') client.actions.execute.mockImplementation(async (endpoint: string) => ({
+                data: endpoint === '/browse' ? { ...emptyPage, ...(replyAsGuest ? asAGuest : asTheAccount) } : asTheAccount,
+            }));
+        } });
+        const owner = storedUser.id;
+        const read = () => bridge.request('user_upload_tracks', { owner });
+        const calls = () => yt.clients.web.actions.execute.mock.calls.filter(([endpoint]: [string]) => endpoint === '/browse').length;
+        expect(await read()).toMatchObject({ ok: false, error: { code: 'unavailable', message: 'YouTube Music did not answer as the account' } });
+        expect(calls()).toBe(1);
+        expect(await bridge.request('verify_upload_owner', { owner })).toEqual({ ok: true, data: true });
+        expect(Object.keys(yt.clients)).toEqual(['web']);
+        replyAsGuest = false;
+        expect(await read()).toEqual({ ok: true, data: { items: [] } });
+        expect(calls()).toBe(2);
     });
 
     it('reads all uploaded tracks for their active owner and rejects unissued or wrong-owner cursors', async () => {
