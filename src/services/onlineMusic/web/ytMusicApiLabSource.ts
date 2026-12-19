@@ -8,8 +8,9 @@ type LabConfig = { ytMusicApiLab?: boolean; ytMusicApiBase?: string };
 export async function registerYtMusicApiLabSource(): Promise<boolean> {
     if (typeof window === 'undefined' || window.location.origin !== QA_ORIGIN) return false;
     const config = window.__FOLIA_RUNTIME_CONFIG__ as (typeof window.__FOLIA_RUNTIME_CONFIG__ & LabConfig) | undefined;
-    if (config?.ytMusicApiLab !== true) return false;
-    const base = ytMusicApiBase(config.ytMusicApiBase);
+    const buildOptIn = import.meta.env.VITE_FOLIA_YTMUSIC_API_LAB === 'true';
+    if (config?.ytMusicApiLab !== true && !buildOptIn) return false;
+    const base = ytMusicApiBase(config?.ytMusicApiBase ?? import.meta.env.VITE_FOLIA_YTMUSIC_API_BASE);
     if (!base || !await ytMusicApiIsReady(base, window.fetch.bind(window))) return false;
     const name = 'YT-Music-API · 測試';
     try {
