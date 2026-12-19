@@ -82,9 +82,11 @@ export async function ytMusicApiAudioRangeReady(url: string, fetcher: typeof fet
         });
         const type = response.headers.get('content-type') ?? '';
         const range = response.headers.get('content-range') ?? '';
+        const mime = type.split(';')[0].trim().toLowerCase();
+        const declaredSize = range.startsWith('bytes 0-1/') ? Number(range.slice('bytes 0-1/'.length)) : NaN;
         const ready = response.status === 206 &&
-            /^audio\\/[a-z0-9.+-]+(?:\\s*;|$)/iu.test(type) &&
-            /^bytes\\s+0-1\\/[1-9]\\d*$/iu.test(range);
+            mime.startsWith('audio/') && mime.length > 'audio/'.length &&
+            Number.isSafeInteger(declaredSize) && declaredSize >= 2;
         try { await response.body?.cancel(); } catch { /* Some upstreams already close short bodies. */ }
         return ready;
     } catch { return false; }
