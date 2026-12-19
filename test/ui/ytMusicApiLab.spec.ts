@@ -127,11 +127,10 @@ test('the actual Folia guest search reaches native audio, supports Range/seek an
         nodes.some(n => n instanceof HTMLAudioElement && n.currentSrc.includes('/api/stream/FOLIAQA0001'))),
     { timeout: 20_000 }).toBe(true);
 
-    const firstStatus = await page.locator('audio').evaluateAll(nodes => nodes
-        .filter((n): n is HTMLAudioElement => n instanceof HTMLAudioElement)
-        .map(n => ({ url: n.currentSrc, duration: n.duration, readyState: n.readyState, paused: n.paused })));
-    expect(firstStatus.some(n => n.url.includes('FOLIAQA0001') && n.duration > 158 && n.duration < 160
-        && n.readyState >= 2)).toBe(true);
+    await expect.poll(async () => page.locator('audio').evaluateAll(nodes =>
+        nodes.some(n => n instanceof HTMLAudioElement && n.currentSrc.includes('FOLIAQA0001') &&
+            n.duration > 158 && n.duration < 160 && n.readyState >= 2)),
+    { timeout: 20_000 }).toBe(true);
 
     await page.locator('audio').evaluateAll(nodes => {
         const a = nodes.find((n): n is HTMLAudioElement =>
