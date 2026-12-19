@@ -1,3 +1,4 @@
+import { FOLIA_PROJECT_URL } from '../../services/projectLinks';
 import { useMemo, useState } from 'react';
 import { BookOpen, Check, Copy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -11,8 +12,8 @@ import { iconLabel } from './settings/pages/iconLabel';
 // The 遇到问题？ dialog of the Help page: where to read and where to ask, and a prompt to copy for
 // an AI model, which names the guide and the repository.
 
-const FOLIA_DOCS_URL = 'https://github.com/Chancecmh1019/Folia#readme';
-const FOLIA_REPOSITORY_URL = 'https://github.com/Chancecmh1019/Folia';
+const FOLIA_DOCS_URL = `${FOLIA_PROJECT_URL}#readme`;
+const FOLIA_REPOSITORY_URL = FOLIA_PROJECT_URL;
 
 const LINKS: SettingsGroupDef = { id: 'aiHelpLinks', titleKey: 'aiHelp.title' };
 const ASK_AI: SettingsGroupDef = { id: 'aiHelpPrompt', titleKey: 'aiHelp.askAiTitle' };

@@ -10,7 +10,7 @@ concurrency:
 
 jobs:
   installed-arm64:
-    if: github.repository == 'Chancecmh1019/Folia' && github.event_name == 'push'
+    if: github.repository_id == '1496164571' && github.event_name == 'push'
     runs-on: macos-15
     timeout-minutes: 40
     env:

@@ -14,8 +14,8 @@
       "name": {
         "zh-TW": "飛牛音樂",
         "en": "fnOS Music",
-        "in": "fnOS Music",
-        "vi": "fnOS Music"
+        "ja": "FN Music",
+        "ko": "FN Music"
       },
       "requires": [
         "search@1",

@@ -14,8 +14,8 @@
       "name": {
         "zh-TW": "YouTube Music",
         "en": "YouTube Music",
-        "in": "YouTube Music",
-        "vi": "YouTube Music"
+        "ja": "YouTube Music",
+        "ko": "YouTube Music"
       },
       "requires": [
         "search@1",

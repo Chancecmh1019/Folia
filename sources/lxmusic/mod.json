@@ -14,16 +14,16 @@
       "name": {
         "zh-TW": "洛雪音源",
         "en": "LX Music Source",
-        "in": "LX Music Source",
-        "vi": "LX Music Source"
+        "ja": "LX Music 音源",
+        "ko": "LX Music 음원"
       },
       "requires": ["search@1", "songs@1", "playback.audio@1", "lyrics@1", "catalog@1", "explore@1"],
       "offByDefault": true,
       "enableNotice": {
         "zh-TW": "請先自行匯入洛雪自訂音源指令碼。指令碼由第三方撰寫，Folia 不提供或審核，請確認來源可信。",
         "en": "Needs an LX Music “custom source” script that you import yourself. The script is third-party code that Folia neither provides nor reviews; where it comes from is your responsibility.",
-        "in": "Memerlukan skrip “sumber kustom” LX Music yang Anda impor sendiri. Skrip adalah kode pihak ketiga yang tidak disediakan maupun ditinjau oleh Folia; asal-usulnya menjadi tanggung jawab Anda.",
-        "vi": "Cần một tập lệnh “nguồn tùy chỉnh” của LX Music do bạn tự nhập. Tập lệnh là mã của bên thứ ba, Folia không cung cấp cũng không kiểm duyệt; bạn tự chịu trách nhiệm về nguồn gốc của nó."
+        "ja": "LX Music のカスタム音源スクリプトをご自身で読み込んでください。Folia は第三者のスクリプトを提供・審査しません。信頼できる配布元かご確認ください。",
+        "ko": "LX Music 사용자 지정 음원 스크립트를 직접 가져오세요. Folia는 타사 스크립트를 제공하거나 검토하지 않습니다. 신뢰할 수 있는 출처인지 확인하세요."
       }
     }
   ]

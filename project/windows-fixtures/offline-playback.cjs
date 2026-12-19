@@ -93,6 +93,7 @@ async function openLibraryAfterOnboarding(page) {
 }
 
 async function exerciseOfflinePlayback(page, version, {
+  checkBackgroundPlayback,
   waitForMedia = (predicate, timeout) => page.waitForFunction(predicate, undefined, { timeout }),
 } = {}) {
   // This is a disposable profile. Select a stable UI and decoder without testing preferences here.
@@ -172,6 +173,8 @@ async function exerciseOfflinePlayback(page, version, {
     .some(audio => !audio.paused && audio.currentTime >= 4 && audio.currentTime < 10),
   5_000);
   await page.locator(`[data-overlap-fit-line="${cueThree}"]`).first().waitFor({ timeout: 4_000 });
+
+  if (checkBackgroundPlayback) await checkBackgroundPlayback();
 
   await page.evaluate(() => document.activeElement?.blur());
   await page.keyboard.press('Space');

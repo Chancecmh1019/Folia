@@ -35,8 +35,8 @@
     "similar": "與《{{name}}》相似"
   },
   "guessYouLike": {
-    "name": "猜你喜歡",
-    "description": "QQ 音樂的猜你喜歡電臺，播放時可以換聽歌模式",
+    "name": "為您推薦",
+    "description": "QQ 音樂的個人推薦電臺。您可在播放時切換模式。",
     "suggested": "為您推薦",
     "other": "其他"
   },

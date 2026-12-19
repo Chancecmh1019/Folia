@@ -11,3 +11,5 @@ export const toTraditionalLocale = (value) => {
     if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, toTraditionalLocale(child)]));
     return value;
 };
+
+export const SOURCE_LANGUAGES = Object.freeze(['en', 'ja', 'ko', 'zh-TW']);

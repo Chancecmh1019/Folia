@@ -4,8 +4,12 @@
 // Native window controls can close the window without going through the `window-close`
 // channel, so "close to tray" has to be honoured in the window's own `close` event. Quitting the
 // app sets `isAppQuitting` first and must always get through.
-function shouldHideToTrayOnClose({ isAppQuitting, wallpaperMode, closeToTray, hasTray }) {
-    return !isAppQuitting && !wallpaperMode && closeToTray === true && hasTray === true;
+function resolveWindowClose({ platform, isAppQuitting, wallpaperMode, closeToTray, hasTray }) {
+    if (isAppQuitting || wallpaperMode || closeToTray !== true) return 'close';
+    if (hasTray) return 'tray';
+    // A tray icon can be unavailable during Windows shell startup. A taskbar
+    // window remains restorable and keeps the same audio engine running.
+    return platform === 'win32' ? 'minimize' : 'close';
 }
 
 // Wallpaper mode needs a frameless window, so one built with traffic lights is rebuilt before it
@@ -22,4 +26,4 @@ function shouldRebuildAfterMacWallpaper({ settingEnabled, nativeTrafficLights })
     return settingEnabled === true && nativeTrafficLights !== true;
 }
 
-module.exports = { shouldHideToTrayOnClose, shouldRebuildBeforeMacWallpaper, shouldRebuildAfterMacWallpaper };
+module.exports = { resolveWindowClose, shouldRebuildBeforeMacWallpaper, shouldRebuildAfterMacWallpaper };

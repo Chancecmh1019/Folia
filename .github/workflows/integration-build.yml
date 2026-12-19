@@ -20,7 +20,7 @@ jobs:
   web-candidate:
     # Validate the active dev.2 draft without depending on Pages production settings.
     if: >-
-      github.repository == 'Chancecmh1019/Folia' &&
+      github.repository_id == '1496164571' &&
       (github.event_name != 'pull_request' ||
        (github.event.pull_request.head.repo.full_name == github.repository &&
         (github.head_ref == 'engineering/dev2-parity-validation' || startsWith(github.head_ref, 'release/'))))

@@ -8,7 +8,7 @@ import { VENDOR_ENTRY, VENDOR_PLACEHOLDER, bundleEntry } from './bundle.mjs';
 import {
     checkPinnedVersion, closureFiles, closureFingerprint, closureShape, dependencyClosure, locatePackage, packArchive, readSourcePackage,
 } from './dependencies.mjs';
-import { toTraditionalLocale } from './locales.mjs';
+import { SOURCE_LANGUAGES, toTraditionalLocale } from './locales.mjs';
 import { bundledSourceIds, isSourceDir, listSourceIds, selectSourceIds } from './selection.mjs';
 // dev/sources/build.mjs
 // 把仓库里的音源模组（sources/<id>/）构建成能加载的模组目录（dist-mods/<id>/），Folium 2.0 方案 §6.2。
@@ -94,7 +94,7 @@ const localeOutputs = (sourceDir) => {
     const names = fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
     const hasTraditional = names.includes('zh-TW.json');
     if (!hasTraditional && !names.includes('zh-CN.json')) throw new Error(`${dir} needs a Traditional Chinese catalog or a legacy Chinese catalog to convert`);
-    const outputs = names.filter(name => name !== 'zh-CN.json').map((name) => ({ name: `locales/${name}`, data: fs.readFileSync(path.join(dir, name)) }));
+    const outputs = names.filter(name => SOURCE_LANGUAGES.includes(name.slice(0, -5))).map((name) => ({ name: `locales/${name}`, data: fs.readFileSync(path.join(dir, name)) }));
     if (hasTraditional) return outputs;
     const simplified = JSON.parse(fs.readFileSync(path.join(dir, 'zh-CN.json'), 'utf8'));
     outputs.push({ name: 'locales/zh-TW.json', data: Buffer.from(`${JSON.stringify(toTraditionalLocale(simplified), null, 2)}\n`) });

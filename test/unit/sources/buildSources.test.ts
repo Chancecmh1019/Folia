@@ -92,7 +92,7 @@ describe('dev/sources/build.mjs builds a source directory into a mod directory',
         expect(stamp.fingerprint).toMatch(/^[0-9a-f]{16}$/);
         expect(stamp.files).toEqual([
             'assets/mark.svg', 'client.mjs', asarName, 'index.cjs',
-            'locales/en.json', 'locales/in.json', 'locales/vi.json', 'locales/zh-TW.json',
+            'locales/en.json', 'locales/zh-TW.json',
             'mod.json', vendorName, 'worker.cjs',
         ].sort());
         const { validateManifest } = requireHere('../../../electron/modSystem/manifest.cjs') as { validateManifest: (raw: unknown) => { ok: boolean } };

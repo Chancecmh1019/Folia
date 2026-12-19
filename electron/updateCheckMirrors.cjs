@@ -1,3 +1,4 @@
+const { repository } = require('./projectRepository.cjs');
 const { parseUpdateMetadataVersion } = require('./updateChannels.cjs');
 const { GITHUB_PROXY_PREFIXES, githubProxyUrls } = require('./githubProxies.cjs');
 
@@ -54,9 +55,10 @@ async function readFirstUpdateMetadataVersion(urls, readText, timeoutMs) {
 // The independent distribution accepts discovery metadata only from its own GitHub release path.
 async function discoverIndependentUpdateVersion({ githubUrl, readText, timeoutMs = UPDATE_METADATA_TIMEOUT_MS }) {
   const url = new URL(githubUrl);
-  const ownedAsset = /^\/Chancecmh1019\/Folia\/releases\/(?:latest\/download|download\/[A-Za-z0-9._-]+)\/[A-Za-z0-9._-]+\.yml$/;
+  const pathPrefix = `/${repository}/releases/`;
+  const ownedAsset = /^(?:latest\/download|download\/[A-Za-z0-9._-]+)\/[A-Za-z0-9._-]+\.yml$/;
   if (url.origin !== 'https://github.com' || url.username || url.password || url.hash || url.search
-      || !ownedAsset.test(url.pathname)) {
+      || !url.pathname.startsWith(pathPrefix) || !ownedAsset.test(url.pathname.slice(pathPrefix.length))) {
     throw new Error('Release discovery must use the Folia release repository on GitHub.');
   }
   const { version } = await readFirstUpdateMetadataVersion([url.href], readText, timeoutMs);

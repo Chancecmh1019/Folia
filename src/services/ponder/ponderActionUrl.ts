@@ -1,3 +1,4 @@
+import { FOLIA_PROJECT_URL } from '../projectLinks';
 import { openOutsideLink } from '../../utils/system/outsideLink';
 
 // src/services/ponder/ponderActionUrl.ts
@@ -13,7 +14,7 @@ export const resolvePonderActionUrl = (url: string, desktop = false, origin?: st
             if (site.protocol === 'https:' || site.protocol === 'http:') return site.origin + url;
         } catch { /* No browser origin is available. */ }
     }
-    return 'https://github.com/Chancecmh1019/Folia#readme';
+    return `${FOLIA_PROJECT_URL}#readme`;
 };
 
 /** 在系统浏览器里打开 url；失败只记日志，教程不该因为一个链接崩掉。 */

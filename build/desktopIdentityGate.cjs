@@ -1,5 +1,7 @@
 "use strict";
 
+const { owner, repo, repository } = require('../electron/projectRepository.cjs');
+
 // Keep installer and update identifiers independent across desktop targets.
 function assertIndependentDesktopIdentity(manifest) {
   const build = manifest?.build;
@@ -32,7 +34,7 @@ function assertIndependentDesktopIdentity(manifest) {
   const githubDestination = Array.isArray(build?.publish) && build.publish.length === 1 ? build.publish[0] : null;
   if (Object.keys(expected).some((key) => expected[key] !== observed[key])
     || runtime?.appId !== build?.appId
-    || runtime?.repository?.owner !== 'Chancecmh1019' || runtime?.repository?.repo !== 'Folia'
+    || runtime?.repository?.owner !== owner || runtime?.repository?.repo !== repo
     || githubDestination?.provider !== 'github' || githubDestination?.owner !== runtime.repository.owner
     || githubDestination?.repo !== runtime.repository.repo
     || normalize(build?.productName) !== expected.productName
@@ -55,19 +57,20 @@ const dev2QualificationRef = 'refs/heads/engineering/dev2-parity-validation';
 const qualificationRefs = new Set([
   dev2QualificationRef,
   desktopPlayerQualificationRef,
+  'refs/heads/review/dev3-source-localization',
   'refs/heads/engineering/windows-coexistence',
   'refs/heads/engineering/integration-playback',
   'refs/heads/engineering/windows-upstream-parity',
   'refs/heads/engineering/store-traditional-and-identity',
   'refs/heads/engineering/windows-folia-branding',
 ]);
-const qualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/windows-coexistence.yml@';
+const qualificationWorkflow = `${repository}/.github/workflows/windows-coexistence.yml@`;
 const qualificationDirectoryName = 'folia-player-qualification';
 
 function isIsolatedWindowsQualification(context, env, platform = process.platform, arch = process.arch) {
   if (platform !== 'win32' || arch !== 'x64'
     || env.GITHUB_ACTIONS !== 'true' || env.RUNNER_ENVIRONMENT !== 'github-hosted'
-    || env.GITHUB_REPOSITORY !== 'Chancecmh1019/Folia' || !qualificationRefs.has(env.GITHUB_REF)
+    || env.GITHUB_REPOSITORY !== repository || !qualificationRefs.has(env.GITHUB_REF)
     || env.GITHUB_WORKFLOW_REF !== qualificationWorkflow + env.GITHUB_REF || env.GITHUB_EVENT_NAME !== 'push'
     || env.FOLIA_WINDOWS_QUALIFICATION !== '1' || !env.RUNNER_TEMP || !win32.isAbsolute(env.RUNNER_TEMP)) {
     return false;
@@ -84,12 +87,12 @@ function isIsolatedWindowsQualification(context, env, platform = process.platfor
 const linuxQualificationRef = 'refs/heads/engineering/linux-deb-qualification';
 const linuxBrandingQualificationRef = 'refs/heads/engineering/linux-folia-branding';
 const linuxQualificationDirectoryName = 'folia-deb-qualification';
-const linuxQualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/linux-deb-qualification.yml@';
+const linuxQualificationWorkflow = `${repository}/.github/workflows/linux-deb-qualification.yml@`;
 
 function isIsolatedLinuxQualification(context, env, platform = process.platform, arch = process.arch) {
   if (platform !== 'linux' || arch !== 'x64'
     || env.GITHUB_ACTIONS !== 'true' || env.RUNNER_ENVIRONMENT !== 'github-hosted'
-    || env.GITHUB_REPOSITORY !== 'Chancecmh1019/Folia' || ![linuxQualificationRef, dev2QualificationRef, linuxBrandingQualificationRef, desktopPlayerQualificationRef].includes(env.GITHUB_REF)
+    || env.GITHUB_REPOSITORY !== repository || ![linuxQualificationRef, dev2QualificationRef, linuxBrandingQualificationRef, desktopPlayerQualificationRef].includes(env.GITHUB_REF)
     || env.GITHUB_WORKFLOW_REF !== linuxQualificationWorkflow + env.GITHUB_REF || env.GITHUB_EVENT_NAME !== 'push'
     || env.FOLIA_LINUX_QUALIFICATION !== '1' || !env.RUNNER_TEMP || !posix.isAbsolute(env.RUNNER_TEMP)) {
     return false;
@@ -103,13 +106,13 @@ function isIsolatedLinuxQualification(context, env, platform = process.platform,
 const macQualificationRef = 'refs/heads/engineering/macos-dmg-qualification';
 const macFeedbackQualificationRef = 'refs/heads/engineering/macos-feedback-qualification';
 const macQualificationDirectoryName = 'folia-dmg-qualification';
-const macQualificationWorkflow = 'Chancecmh1019/Folia/.github/workflows/macos-dmg-qualification.yml@';
+const macQualificationWorkflow = `${repository}/.github/workflows/macos-dmg-qualification.yml@`;
 
 function isIsolatedMacQualification(context, env, platform = process.platform, arch = process.arch) {
   const config = context?.packager?.config;
   return platform === 'darwin' && arch === 'arm64'
     && env.GITHUB_ACTIONS === 'true' && env.RUNNER_ENVIRONMENT === 'github-hosted'
-    && env.GITHUB_REPOSITORY === 'Chancecmh1019/Folia' && [macQualificationRef, macFeedbackQualificationRef, dev2QualificationRef, desktopPlayerQualificationRef].includes(env.GITHUB_REF)
+    && env.GITHUB_REPOSITORY === repository && [macQualificationRef, macFeedbackQualificationRef, dev2QualificationRef, desktopPlayerQualificationRef].includes(env.GITHUB_REF)
     && env.GITHUB_WORKFLOW_REF === macQualificationWorkflow + env.GITHUB_REF && env.GITHUB_EVENT_NAME === 'push'
     && env.FOLIA_MACOS_QUALIFICATION === '1' && env.CSC_IDENTITY_AUTO_DISCOVERY === 'false'
     && typeof env.RUNNER_TEMP === 'string' && posix.isAbsolute(env.RUNNER_TEMP)

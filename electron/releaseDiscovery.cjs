@@ -2,8 +2,9 @@
 
 const { compareVersions } = require('./updateChannels.cjs');
 
-const API = 'https://api.github.com/repos/Chancecmh1019/Folia/releases?per_page=50';
-const RELEASES = 'https://github.com/Chancecmh1019/Folia/releases';
+const { repository, projectUrl } = require('./projectRepository.cjs');
+const API = `https://api.github.com/repos/${repository}/releases?per_page=50`;
+const RELEASES = `${projectUrl}/releases`;
 const TAG = /^v(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})(?:-dev\.(0|[1-9]\d{0,5}))?$/;
 const platforms = {
   'win32:x64': 'windows-x64-setup.exe',

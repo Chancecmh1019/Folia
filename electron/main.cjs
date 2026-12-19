@@ -15,7 +15,7 @@ const crypto = require('crypto');
 const { createStageApi } = require('./stageApi.cjs');
 const { resolveStageConnectionFilePath } = require('./stageConnectionFile.cjs');
 const { MAIN_WINDOW_CLICK_THROUGH_UNLOCK_HOTSPOT, isCursorInsideUnlockHotspot, createUnlockHoverRequests, resolveUnlockHotspot } = require('./mainWindowClickThrough.cjs');
-const { shouldHideToTrayOnClose, shouldRebuildBeforeMacWallpaper, shouldRebuildAfterMacWallpaper } = require('./nativeTrafficLights.cjs');
+const { resolveWindowClose, shouldRebuildBeforeMacWallpaper, shouldRebuildAfterMacWallpaper } = require('./nativeTrafficLights.cjs');
 const { createModSystem } = require('./modSystem/modSystem.cjs');
 const { createDesktopLyricFallbackRelay } = require('./lyricFallbackRelay.cjs');
 const { resolveNativeFile } = require('./modSystem/nativeFiles.cjs');
@@ -2709,7 +2709,7 @@ function getPublicSettings() {
   return {
     ...aiCredentials.toPublicSettings(store.store),
     [MINIMIZE_TO_TRAY_SETTING_KEY]: readStoredBoolean(MINIMIZE_TO_TRAY_SETTING_KEY, false),
-    [CLOSE_TO_TRAY_SETTING_KEY]: readStoredBoolean(CLOSE_TO_TRAY_SETTING_KEY, false),
+    [CLOSE_TO_TRAY_SETTING_KEY]: readStoredBoolean(CLOSE_TO_TRAY_SETTING_KEY, process.platform === 'win32'),
     [HIDE_TASKBAR_ICON_SETTING_KEY]: readStoredBoolean(HIDE_TASKBAR_ICON_SETTING_KEY, false),
     [REMOTE_CONTROL_ALWAYS_ON_TOP_SETTING_KEY]: readStoredBoolean(REMOTE_CONTROL_ALWAYS_ON_TOP_SETTING_KEY, true),
     [REMOTE_CONTROL_SKIP_TASKBAR_SETTING_KEY]: readStoredBoolean(REMOTE_CONTROL_SKIP_TASKBAR_SETTING_KEY, false),
@@ -6059,17 +6059,28 @@ function createWindow(options = {}) {
   });
   win.on('close', (event) => {
     // Native window controls share the close-to-tray preference with the app controls.
-    if (shouldHideToTrayOnClose({
-      isAppQuitting,
-      wallpaperMode: isWallpaperModeEnabled(),
-      closeToTray: readStoredBoolean(CLOSE_TO_TRAY_SETTING_KEY, false),
-      hasTray: Boolean(appTray),
-    })) {
-      event.preventDefault();
-      hideMainWindow();
+    const closeToTray = readStoredBoolean(CLOSE_TO_TRAY_SETTING_KEY, process.platform === 'win32');
+    const wallpaperMode = isWallpaperModeEnabled();
+    const tray = !isAppQuitting && !wallpaperMode && closeToTray
+      ? (appTray ?? ensureTray())
+      : null;
+    const action = resolveWindowClose({
+      platform: process.platform, isAppQuitting, wallpaperMode, closeToTray,
+      hasTray: Boolean(tray),
+    });
+    if (action === 'close') {
+      saveWindowState(win);
       return;
     }
-    saveWindowState(win);
+    event.preventDefault();
+    if (action === 'tray') {
+      hideMainWindow();
+    } else {
+      // No tray to reopen from. Guarantee a taskbar entry even if it was
+      // normally hidden, without overwriting the listener's saved setting.
+      win.setSkipTaskbar(false);
+      win.minimize();
+    }
   });
   win.on('closed', () => {
     if (mainWindow === win) {

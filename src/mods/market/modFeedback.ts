@@ -1,3 +1,4 @@
+import { FOLIA_PROJECT_URL } from '../../services/projectLinks';
 import type { ModAwesomeEntry, ModMarketEntry, ModRuntimeInfo } from '../types';
 
 // src/mods/market/modFeedback.ts
@@ -5,7 +6,7 @@ import type { ModAwesomeEntry, ModMarketEntry, ModRuntimeInfo } from '../types';
 // `repository` (turned into the tracker of a known forge), then the market catalog's entry for the same id.
 // Folia's own mods (built in) go to Folia's tracker, and the market's official mods to folium-compound's.
 
-export const FOLIA_ISSUES_URL = 'https://github.com/Chancecmh1019/Folia/issues';
+export const FOLIA_ISSUES_URL = `${FOLIA_PROJECT_URL}/issues`;
 export const COMPOUND_ISSUES_URL = 'https://github.com/chthollyphile/folium-compound/issues';
 
 const FORGES = new Map<string, string>([

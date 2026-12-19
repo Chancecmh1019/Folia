@@ -25,6 +25,12 @@ afterAll(() => {
 const copy = (dirName: string, edit: (dir: string) => void = () => {}) => {
     const dir = path.join(fs.mkdtempSync(path.join(work, 'case-')), dirName);
     fs.cpSync(FIXTURE, dir, { recursive: true });
+    const locale = path.join(dir, 'locales');
+    for (const file of fs.readdirSync(locale)) fs.rmSync(path.join(locale, file));
+    for (const language of ['en', 'ja', 'ko', 'zh-TW']) fs.writeFileSync(path.join(locale, language + '.json'), '{}');
+    editJson(path.join(dir, 'mod.json'), (manifest) => {
+        (manifest.sources as Record<string, unknown>[])[0].name = { en: 'Fixture', ja: 'Fixture', ko: 'Fixture', 'zh-TW': '測試' };
+    });
     edit(dir);
     return dir;
 };
@@ -63,11 +69,11 @@ describe('the built-in manifest check catches', () => {
     });
 
     it('a mod the trusted table does not know', () => {
-        expect(checkBuiltinSourceDir(FIXTURE)).toEqual([expect.stringContaining('模组 id "fixture-source" 不在受信表里')]);
+        expect(checkBuiltinSourceDir(copy('fixture-source'))).toEqual([expect.stringContaining('模组 id "fixture-source" 不在受信表里')]);
     });
 
     it('a folder that is not named after its short id', () => {
-        expect(checkBuiltinSourceDir(FIXTURE, { table: TABLE })).toEqual([expect.stringContaining('目录名 "fixture-source" 不是受信表里 fixture-source 那一行的短音源 id')]);
+        expect(checkBuiltinSourceDir(copy('fixture-source'), { table: TABLE })).toEqual([expect.stringContaining('目录名 "fixture-source" 不是受信表里 fixture-source 那一行的短音源 id')]);
     });
 
     it('a folder for a row no installation carries (retired or external)', () => {
@@ -90,13 +96,16 @@ describe('the built-in manifest check catches', () => {
             editJson(path.join(target, 'mod.json'), (manifest) => {
                 (manifest.sources as Record<string, unknown>[])[0].name = { 'zh-CN': '夹具', en: 'Fixture' };
             });
-            fs.rmSync(path.join(target, 'locales/vi.json'));
+            fs.rmSync(path.join(target, 'locales/ko.json'));
+            fs.writeFileSync(path.join(target, 'locales/vi.json'), '{}');
             fs.writeFileSync(path.join(target, 'locales/zh-TW.json'), '{}');
             fs.writeFileSync(path.join(target, 'folium.sig.json'), '{}');
         });
         expect(checkBuiltinSourceDir(dir, { table: TABLE })).toEqual([
-            '音源 probe 的名字缺 in、vi',
-            'locales/ 缺 vi.json',
+            '音源 probe 的名字缺 ja、ko、zh-TW',
+            '音源 probe 的名字含未支援的語言',
+            'locales/ 缺 ko.json',
+            'locales/ 含未支援的語言',
             '内置副本不带签名文件（folium.sig.json）',
         ]);
     });

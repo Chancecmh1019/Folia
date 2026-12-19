@@ -1,3 +1,4 @@
+import { FOLIA_PROJECT_URL } from '../../../../services/projectLinks';
 import React from 'react';
 import { ChevronRight, CircleHelp, ExternalLink, Lightbulb, Sparkles, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +18,7 @@ import { iconLabel } from './iconLabel';
 // is not in pages/index.ts and the search does not list it; the settings window mounts it itself
 // and hands it the two dialogs it opens.
 
-const PROJECT_URL = 'https://github.com/Chancecmh1019/Folia';
+const PROJECT_URL = FOLIA_PROJECT_URL;
 const VERIFIED_REVISION = typeof __BUILD_SOURCE_SHA__ === 'undefined' ? null : __BUILD_SOURCE_SHA__;
 const VERSION_INFO = [
     `Folia Player v${__APP_VERSION__}`,

@@ -1,3 +1,4 @@
+import { FOLIA_PROJECT_URL } from '../../../../../services/projectLinks';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import ConfirmDialog from '../../../../shared/ConfirmDialog';
@@ -11,7 +12,7 @@ import { useSyncServer } from './useSyncServer';
 // export and import, the test and the save. The rows stay open while there is something unsaved,
 // so a switch just turned off can still be saved.
 
-const DEPLOY_DOCS_URL = 'https://github.com/Chancecmh1019/Folia/blob/main/docs/deployment/sync-local.md';
+const DEPLOY_DOCS_URL = `${FOLIA_PROJECT_URL}/blob/main/docs/deployment/sync-local.md`;
 
 export const SyncServerRows: React.FC = () => {
     const { t } = useTranslation();

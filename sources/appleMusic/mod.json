@@ -15,8 +15,8 @@
       "name": {
         "zh-TW": "Apple Music",
         "en": "Apple Music",
-        "in": "Apple Music",
-        "vi": "Apple Music"
+        "ja": "Apple Music",
+        "ko": "Apple Music"
       },
       "requires": [
         "search@1",

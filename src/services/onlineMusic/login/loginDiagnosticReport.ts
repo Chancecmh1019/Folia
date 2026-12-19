@@ -1,3 +1,4 @@
+import { FOLIA_PROJECT_URL } from '../../projectLinks';
 import type { LoginDiagnosticLine, LoginFailureKind, LoginSelfCheckError, LoginSelfCheckHost, LoginSelfCheckResult, OnlineProviderId } from '../../../types/onlineMusic';
 import type { LoginFailure } from '../../../types/loginFailure';
 
@@ -206,7 +207,7 @@ export const formatLoginDiagnosticReport = ({
     '```',
 ].join('\n');
 
-const FOLIA_NEW_ISSUE_URL = 'https://github.com/Chancecmh1019/Folia/issues/new';
+const FOLIA_NEW_ISSUE_URL = `${FOLIA_PROJECT_URL}/issues/new`;
 // GitHub 对过长的 new-issue 链接会直接报错；超过这个长度就不把报告塞进链接，改让用户粘贴剪贴板里的内容。
 const MAX_ISSUE_URL_LENGTH = 7000;
 

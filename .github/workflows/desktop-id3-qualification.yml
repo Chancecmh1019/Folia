@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   linux-native-chooser:
-    if: github.repository == 'Chancecmh1019/Folia' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'engineering/e04-id3-verified-writeback'
+    if: github.repository_id == '1496164571' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'engineering/e04-id3-verified-writeback'
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:

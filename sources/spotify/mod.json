@@ -15,8 +15,8 @@
       "name": {
         "zh-TW": "Spotify",
         "en": "Spotify",
-        "in": "Spotify",
-        "vi": "Spotify"
+        "ja": "Spotify",
+        "ko": "Spotify"
       },
       "requires": [
         "search@1",

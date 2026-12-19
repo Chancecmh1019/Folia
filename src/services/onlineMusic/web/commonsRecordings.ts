@@ -1,3 +1,4 @@
+import { FOLIA_PROJECT_URL } from '../../projectLinks';
 /**
  * Eligibility is evaluated per recording, not per composition or Commons search result.
  * Keep this registry private to the adapter. Only add a recording after reviewing its
@@ -79,7 +80,7 @@ export function createCommonsRecordingResolver(request: typeof fetch = globalThi
         const timeout = AbortSignal.timeout(8000);
         const response = await request(url, {
             credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer',
-            headers: { 'Api-User-Agent': 'Folia/0.0.1 (https://github.com/Chancecmh1019/Folia)' },
+            headers: { 'Api-User-Agent': `Folia/0.0.1 (${FOLIA_PROJECT_URL})` },
             signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         });
         if (response.status === 429 || response.status === 503) {

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { toTraditionalLocale } from './locales.mjs';
+import { SOURCE_LANGUAGES, toTraditionalLocale } from './locales.mjs';
 import { listSourceIds, selectSourceIds } from './selection.mjs';
 
 // dev/sources/webSourcePlugin.mjs
@@ -44,7 +44,7 @@ export const readWebSourcePackage = (id, root = SOURCES_DIR) => {
     if (fs.existsSync(localeDir)) {
         for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json')).sort()) {
             const language = file.slice(0, -'.json'.length);
-            locales[language] = readJson(path.join(localeDir, file));
+            if (SOURCE_LANGUAGES.includes(language) || language === 'zh-CN') locales[language] = readJson(path.join(localeDir, file));
         }
         if (!locales['zh-TW'] && locales['zh-CN']) locales['zh-TW'] = toTraditionalLocale(locales['zh-CN']);
         delete locales['zh-CN'];

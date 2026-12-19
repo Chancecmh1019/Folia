@@ -1,3 +1,4 @@
+import { FOLIA_PROJECT_URL } from '../../../../services/projectLinks';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
@@ -24,7 +25,7 @@ import { useSettingsPage } from './settingsPageContext';
 // Linux glow fix, the Windows render GPU), and which parts of the interface play reduced motion.
 
 /** Docs page behind the "Fix lyric animation freeze on Linux" switch. */
-const CHROMIUM_FD_EXHAUSTION_DOCS_URL = 'https://github.com/Chancecmh1019/Folia/blob/main/docs/linux-glyph-cache-fd-leak.md';
+const CHROMIUM_FD_EXHAUSTION_DOCS_URL = `${FOLIA_PROJECT_URL}/blob/main/docs/linux-glyph-cache-fd-leak.md`;
 
 /** The rate the frame-rate cap starts at when it is switched on. */
 const FRAME_RATE_WHEN_SWITCHED_ON = 120;

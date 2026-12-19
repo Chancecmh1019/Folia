@@ -6,25 +6,35 @@ import { describe, expect, it } from 'vitest';
 // without them. Closing a window also honors the tray preference on other desktop systems.
 const require = createRequire(import.meta.url);
 const {
-    shouldHideToTrayOnClose,
+    resolveWindowClose,
     shouldRebuildBeforeMacWallpaper,
     shouldRebuildAfterMacWallpaper,
 } = require('../../../electron/nativeTrafficLights.cjs');
 
 describe('desktop window: close to tray', () => {
-    const hiding = { isAppQuitting: false, wallpaperMode: false, closeToTray: true, hasTray: true };
+    const hiding = { platform: 'win32', isAppQuitting: false, wallpaperMode: false, closeToTray: true, hasTray: true };
 
     it('hides the window instead of closing it when close-to-tray is on', () => {
-        expect(shouldHideToTrayOnClose(hiding)).toBe(true);
+        expect(resolveWindowClose(hiding)).toBe('tray');
     });
 
     it.each([
         ['the app is quitting', { isAppQuitting: true }],
         ['close-to-tray is off', { closeToTray: false }],
-        ['there is no tray to come back from', { hasTray: false }],
         ['the window is a wallpaper', { wallpaperMode: true }],
     ])('lets the close through when %s', (_label, change) => {
-        expect(shouldHideToTrayOnClose({ ...hiding, ...change })).toBe(false);
+        expect(resolveWindowClose({ ...hiding, ...change })).toBe('close');
+    });
+});
+
+describe('Windows without a tray', () => {
+    it('minimizes to a restorable window instead of killing playback', () => {
+        expect(resolveWindowClose({ platform: 'win32', isAppQuitting: false, wallpaperMode: false, closeToTray: true, hasTray: false })).toBe('minimize');
+    });
+    it('does not change Linux or macOS close behavior', () => {
+        for (const platform of ['linux', 'darwin']) {
+            expect(resolveWindowClose({ platform, isAppQuitting: false, wallpaperMode: false, closeToTray: true, hasTray: false })).toBe('close');
+        }
     });
 });
 

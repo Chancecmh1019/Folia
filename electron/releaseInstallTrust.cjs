@@ -4,7 +4,7 @@ const { createHash, createPublicKey, verify } = require('node:crypto');
 
 // This protocol is separate from discovery: an uploaded checksum is not authorization
 // to run an installer. Trust must come from a release key pinned in the installed app.
-const REPOSITORY = 'Chancecmh1019/Folia';
+const { repository: REPOSITORY } = require('./projectRepository.cjs');
 const FORMAT = 'folia-update-v1';
 const MAX_INSTALLER_BYTES = 1024 ** 3;
 const MAX_MANIFEST_BYTES = 4096;

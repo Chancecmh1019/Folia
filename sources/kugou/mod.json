@@ -14,8 +14,8 @@
       "name": {
         "zh-TW": "酷狗音樂",
         "en": "KuGou Music",
-        "in": "KuGou Music",
-        "vi": "KuGou Music"
+        "ja": "KuGou Music",
+        "ko": "KuGou Music"
       },
       "requires": [
         "search@1",

@@ -2,7 +2,7 @@
 
 const { setTimeout: sleep } = require('node:timers/promises');
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const UA = 'Folia/0.0.1 ( https://github.com/Chancecmh1019/Folia )';
+const UA = 'Folia/0.0.1 ( https://folia-one.pages.dev/ )';
 const MAX_JSON = 2 * 1024 * 1024;
 const MAX_THUMBNAIL = 1024 * 1024;
 

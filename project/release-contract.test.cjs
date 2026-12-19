@@ -226,7 +226,7 @@ test('published-facing Folia branding does not display account attribution outsi
   }
   const help = load('src/components/modal/settings/pages/HelpPage.tsx');
   assert.match(help, /onClick=\{\(\) => openOutsideLink\(PROJECT_URL\)\}>\s*Folia Player\s*</);
-  assert.match(help, /const PROJECT_URL = 'https:\/\/github\.com\/Chancecmh1019\/Folia';/);
+  assert.match(help, /const PROJECT_URL = FOLIA_PROJECT_URL;/);
   const bundled = manifest.build.extraResources.map(item => item.to);
   assert.ok(bundled.includes('LICENSE') && bundled.includes('NOTICE'));
   assert.match(load('NOTICE'), /chthollyphile/);

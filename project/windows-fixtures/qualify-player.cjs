@@ -179,7 +179,31 @@ async function qualifyPlayer() {
       fs.writeFileSync(path.join(profile, sentry), 'actual packaged-player data');
       assert.equal(older.child.exitCode, null, 'The baseline fixture stopped during the real launch');
       console.log('PASS installed real Folia rendered offline browser shell and used isolated app/session profiles');
-      await exerciseOfflinePlayback(renderer, manifest.version);
+      await exerciseOfflinePlayback(renderer, manifest.version, {
+        checkBackgroundPlayback: async () => {
+          const prefs = await renderer.evaluate(() => window.electron.getSettings());
+          assert.equal(prefs.CLOSE_TO_TRAY, true, 'Windows fresh profile should keep playing on close');
+          const native = await app.browserWindow(renderer);
+          const audioPosition = () => renderer.evaluate(() => [...document.querySelectorAll('audio[data-playback-deck]')]
+            .find(audio => !audio.paused && audio.currentTime > 0)?.currentTime ?? null);
+          for (const method of ['app close control', 'native window close']) {
+            const start = await audioPosition();
+            assert(start !== null, 'Synthetic track was not playing before close');
+            if (method === 'app close control') {
+              assert(await renderer.evaluate(() => window.electron.closeWindow()));
+            } else {
+              await native.evaluate(win => { win.close(); });
+            }
+            const hidden = await native.evaluate(win => !win.isDestroyed() && (!win.isVisible() || win.isMinimized()));
+            assert(hidden, 'Close did not hide/minimize the existing window');
+            await renderer.waitForFunction(time => [...document.querySelectorAll('audio[data-playback-deck]')]
+              .some(audio => !audio.paused && audio.currentTime > time + 0.25), start, { timeout: 5_000 });
+            await native.evaluate(win => { if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
+            console.log(`PASS Windows ${method} kept the same audio deck playing while hidden`);
+          }
+          await native.dispose();
+        },
+      });
       console.log('PASS installed player imported synthetic WAV/LRC, played, sought, updated the active lyric and paused');
 
     } finally {
@@ -204,6 +228,7 @@ async function qualifyPlayer() {
     version: manifest.version,
     installedActualPlayer: true,
     offlinePlaybackPassed: true,
+    backgroundPlaybackPassed: true,
     preservedBaselineProfile: true,
     removedPlayerProfile: true,
     passed: true,

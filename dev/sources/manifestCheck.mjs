@@ -12,14 +12,14 @@ import { createRequire } from 'node:module';
 //     external（这两种没有安装包带，仓库里不该有它的目录）；
 //   - sources[] 的 id 正是那一行的短 id，一个不多一个不少（内置副本按 id 认领短 id，sourceOwnership.cjs）；
 //   - 每个音源的名字（sources[].name）给了四种语言，或者是一个字符串；
-//   - 有 locales/ 时 en、zh-CN、in、vi 四份都在，zh-TW.json 不手写（构建生成）；
+//   - locales/ 僅支援 en、ja、ko、zh-TW，四份都必須具備；
 //   - 没有 folium.sig.json（内置副本不签名）。
 
 const requireHere = createRequire(import.meta.url);
 const { validateManifest } = requireHere('../../electron/modSystem/manifest.cjs');
 const { BUILTIN_SOURCE_TABLE } = requireHere('../../electron/modSystem/builtinSources.cjs');
 
-export const SOURCE_LANGUAGES = Object.freeze(['zh-CN', 'en', 'in', 'vi']);
+import { SOURCE_LANGUAGES } from './locales.mjs';
 
 /** 一个内置音源目录的问题（空的就是没问题）。`table` 给测试换受信表用。 */
 export const checkBuiltinSourceDir = (dir, { table = BUILTIN_SOURCE_TABLE } = {}) => {
@@ -53,17 +53,17 @@ export const checkBuiltinSourceDir = (dir, { table = BUILTIN_SOURCE_TABLE } = {}
     for (const entry of declared) {
         const name = entry?.name;
         if (typeof name === 'string') continue;
-        const languages = name?.['zh-TW'] ? ['zh-TW', ...SOURCE_LANGUAGES.filter(language => language !== 'zh-CN')] : SOURCE_LANGUAGES;
-        const lacking = languages.filter((language) => typeof name?.[language] !== 'string' || !name[language]);
+        const lacking = SOURCE_LANGUAGES.filter((language) => typeof name?.[language] !== 'string' || !name[language]);
         if (lacking.length > 0) problems.push(`音源 ${entry?.id} 的名字缺 ${lacking.join('、')}`);
+        if (Object.keys(name ?? {}).some(language => !SOURCE_LANGUAGES.includes(language))) problems.push(`音源 ${entry?.id} 的名字含未支援的語言`);
     }
 
     const locales = path.join(dir, 'locales');
     if (fs.existsSync(locales)) {
         const files = fs.readdirSync(locales);
-        const fileLanguages = files.includes('zh-TW.json') ? SOURCE_LANGUAGES.filter(language => language !== 'zh-CN') : SOURCE_LANGUAGES;
-        const lacking = fileLanguages.filter((language) => !files.includes(`${language}.json`));
+        const lacking = SOURCE_LANGUAGES.filter((language) => !files.includes(`${language}.json`));
         if (lacking.length > 0) problems.push(`locales/ 缺 ${lacking.map((language) => `${language}.json`).join('、')}`);
+        if (files.some(file => file.endsWith('.json') && !SOURCE_LANGUAGES.includes(file.slice(0, -5)))) problems.push('locales/ 含未支援的語言');
     }
     if (fs.existsSync(path.join(dir, 'folium.sig.json'))) problems.push('内置副本不带签名文件（folium.sig.json）');
     return problems;

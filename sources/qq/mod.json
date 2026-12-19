@@ -14,8 +14,8 @@
       "name": {
         "zh-TW": "QQ 音樂",
         "en": "QQ Music",
-        "in": "QQ Music",
-        "vi": "QQ Music"
+        "ja": "QQ Music",
+        "ko": "QQ Music"
       },
       "requires": [
         "search@1",
