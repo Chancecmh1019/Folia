@@ -27,6 +27,35 @@ describe('Cloudflare Folia migration boundary', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('only exposes an explicitly configured, valid HTTPS lab backend', async () => {
+    const tests: Array<{ enabled?: string; base?: string; expected: boolean }> = [
+      { enabled: 'true', base: 'https://example.test', expected: true },
+      { enabled: 'true', base: 'https://user:pass@example.test', expected: false },
+      { enabled: 'true', base: 'http://example.test', expected: false },
+      { enabled: 'true', base: 'https://example.test/path', expected: false },
+      { enabled: 'true', base: 'https://example.test/?token=secret', expected: false },
+      { enabled: 'false', base: 'https://example.test', expected: false },
+      { enabled: 'true', expected: false },
+    ];
+    for (const test of tests) {
+      const env = { ASSETS: { fetch: asset() }, FOLIA_YTMUSIC_API_LAB: test.enabled,
+        FOLIA_YTMUSIC_API_BASE: test.base };
+      const result = await worker.fetch(request('/runtime-config.js'), env);
+      const script = await result.text();
+      const window = {};
+      runInNewContext(script, { window });
+      expect(window).toMatchObject({ __FOLIA_RUNTIME_CONFIG__: {
+        ytMusicApiLab: test.expected,
+      } });
+      if (test.expected) expect(window).toMatchObject({ __FOLIA_RUNTIME_CONFIG__: {
+        ytMusicApiBase: 'https://example.test',
+      } });
+      else expect(script).not.toContain('ytMusicApiBase:');
+      expect(script).not.toContain('user:pass');
+      expect(script).not.toContain('token=secret');
+    }
+  });
+
   it('keeps catalog search advertised separately when QQ playback login is not configured', async () => {
     const window = {};
     const result = await worker.fetch(request('/runtime-config.js'), { ASSETS: { fetch: asset() } });
