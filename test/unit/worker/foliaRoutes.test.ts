@@ -56,6 +56,16 @@ describe('Cloudflare Folia migration boundary', () => {
     }
   });
 
+  it('does not implicitly disable the isolated preview YT Music backend without a config override', async () => {
+    const response = await worker.fetch(request('/runtime-config.js'), { ASSETS: { fetch: asset() } });
+    const script = await response.text();
+    const window = {};
+    runInNewContext(script, { window });
+    expect(script).not.toContain('ytMusicApiLab');
+    expect(script).not.toContain('ytMusicApiBase');
+    expect(window).toMatchObject({ __FOLIA_RUNTIME_CONFIG__: { qqGuestCatalogOnly: true } });
+  });
+
   it('keeps catalog search advertised separately when QQ playback login is not configured', async () => {
     const window = {};
     const result = await worker.fetch(request('/runtime-config.js'), { ASSETS: { fetch: asset() } });
