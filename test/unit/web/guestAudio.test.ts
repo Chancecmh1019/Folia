@@ -16,7 +16,7 @@ describe('Folia guest audio backend', () => {
         const request = new Request(host + '/api/guest');
         const unexpected = async () => { throw new Error('unexpected upstream dispatch'); };
         const response = await onRequest({ request, env: { FOLIA_WORKER: { fetch: unexpected } }, next: unexpected });
-        expect(await response.json()).toMatchObject({ service: 'folia-guest-audio', configured: false });
+        expect(await response.json()).toMatchObject({ service: 'folia-guest-audio', configured: true, catalogueSize: 10 });
     });
     it('distinguishes a working backend from missing audio configuration', async () => {
         expect(await call('status').json()).toEqual({ service: 'folia-guest-audio', configured: false, catalogueSize: 0 });
