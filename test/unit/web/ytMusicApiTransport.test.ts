@@ -39,7 +39,9 @@ describe('isolated YT-Music-API transport', () => {
         });
         expect(normalizeYtMusicApiSong({ ...sample, duration: 159 })).toMatchObject({ durationMs: 159000 });
         for (const invalid of [{ ...sample, id: 'bad' }, { ...sample, durationText: '0:30' },
-            { ...sample, preview: true }, { ...sample, title: '' }, { ...sample, artists: [] }]) {
+            { ...sample, preview: true }, { ...sample, playableInFolia: false },
+            { ...sample, playbackKind: 'official-youtube-page' },
+            { ...sample, title: '' }, { ...sample, artists: [] }]) {
             expect(normalizeYtMusicApiSong(invalid)).toBeNull();
         }
     });
@@ -87,7 +89,7 @@ describe('isolated YT-Music-API transport', () => {
         expect(await accept(206, { 'Content-Type': 'application/json',
             'Content-Range': 'bytes 0-1/4000000' })).toBe(false);
         expect(await accept(206, { 'Content-Type': 'audio/mp4',
-            'Content-Range': 'bytes 0-1/2' })).toBe(true);
+            'Content-Range': 'bytes 0-1/2' })).toBe(false);
         expect(await accept(206, { 'Content-Type': 'audio/mp4',
             'Content-Range': 'bytes 5-6/4000000' })).toBe(false);
         const fetcher = vi.fn<typeof fetch>(async (url) => {
