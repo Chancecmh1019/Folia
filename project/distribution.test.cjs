@@ -222,3 +222,10 @@ test('the dev.3 review branch selects the expanded Windows source profile used b
   assert.equal(sourceProfile('refs/heads/main').profile, 'local-only');
   assert.equal(sourceProfile('refs/heads/engineering/windows-upstream-parity').profile, 'online-smoke');
 });
+
+test('the Windows fixture polls an asynchronous condition until it becomes true', async () => {
+  const { until } = require('./windows-fixtures/run.cjs');
+  let attempts = 0;
+  await until(async () => ++attempts === 2, 'predicate did not become true', 2_000);
+  assert.equal(attempts, 2);
+});

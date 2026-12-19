@@ -85,7 +85,7 @@ function validateInstalled(identity, version = fixtureVersion) {
 async function until(predicate, message, maxMs = 60_000) {
   const end = Date.now() + maxMs;
   while (Date.now() < end) {
-    if (predicate()) return;
+    if (await predicate()) return;
     await delay(150);
   }
   throw new Error(message);
