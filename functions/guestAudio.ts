@@ -5,7 +5,10 @@ export type GuestAudioEnv = {
 };
 
 type Track = { id: string; title: string; artist: string; durationMs: number; file: string; isrc?: string; album?: string; attribution?: { creator: string; source: string; license: string; licenseUrl: string } };
-const host = 'folia-native-audio-qa.folia-one.pages.dev';
+const previewOrigins = new Set([
+    'https://folia-native-audio-qa.folia-one.pages.dev',
+    'https://engineering-ytmusic-api-isol.folia-one.pages.dev',
+]);
 const root = '/api/guest';
 const safeId = /^[a-z0-9][a-z0-9_-]{0,63}$/u;
 const mediaPath = /^(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:mp3|m4a|ogg|opus|flac|wav)$/iu;
@@ -53,7 +56,7 @@ export function guestAudioResponse(request: Request, env: GuestAudioEnv): Respon
     const url = new URL(request.url);
     if (url.pathname !== root && !url.pathname.startsWith(root + '/')) return;
     const json = (data: unknown, status = 200) => Response.json(data, { status, headers });
-    if (url.origin !== 'https://' + host) return json({ code: 'NOT_FOUND' }, 404);
+    if (!previewOrigins.has(url.origin)) return json({ code: 'NOT_FOUND' }, 404);
     if (request.method !== 'GET') return Response.json({ code: 'METHOD_NOT_ALLOWED' },
         { status: 405, headers: { ...headers, Allow: 'GET' } });
     const operation = url.pathname.slice(root.length) || "/status";
