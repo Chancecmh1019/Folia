@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { guestAudioResponse } from '../../../functions/guestAudio';
-import { guestPreviewEnv, LICENSED_PREVIEW_ORIGIN } from '../../../functions/guestPreviewCatalogue';
+import { guestPreviewEnv, LICENSED_PREVIEW_ORIGIN, LICENSED_PR123_PREVIEW_ORIGIN } from '../../../functions/guestPreviewCatalogue';
 import { guestPreviewLyrics } from '../../../src/services/onlineMusic/web/guestPreviewLyrics';
 import { createGuestCatalogTransport } from '../../../src/services/onlineMusic/web/guestCatalogTransport';
 
@@ -49,6 +49,14 @@ describe('licensed guest audio preview', () => {
         expect(urls.size).toBe(10);
         const numeric = await guestAudioResponse(preview('/api/guest/search?q=1000000'), env)!.json();
         expect(numeric.tracks.map((item: typeof track) => item.title)).toEqual(['1,000,000']);
+    });
+    it('serves the PR123 Cloudflare branch alias using the licensed ten-track catalogue', async () => {
+        const request = new Request(LICENSED_PR123_PREVIEW_ORIGIN + query);
+        const response = guestAudioResponse(request, guestPreviewEnv(request, {}))!;
+        expect(response.status).toBe(200);
+        const data = await response.json();
+        expect(data.tracks).toHaveLength(1);
+        expect(data.tracks[0]).toMatchObject({ id: 'discipline-the-slip', title: 'Discipline' });
     });
     it('does not affect production, unrelated previews, or override operator configuration', async () => {
         for (const base of ['https://folia-one.pages.dev', 'https://other.folia-one.pages.dev']) {
