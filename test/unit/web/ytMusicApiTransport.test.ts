@@ -1,9 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createYtMusicApiTransport, normalizeYtMusicApiSong, ytMusicApiBase, ytMusicApiIsReady } from '../../../src/services/onlineMusic/web/ytMusicApiTransport';
+import { createYtMusicApiTransport, normalizeYtMusicApiSong, ytMusicApiBase, ytMusicApiIsReady, ytMusicApiAudioRangeReady } from '../../../src/services/onlineMusic/web/ytMusicApiTransport';
 
 const base = 'https://example.test';
 const sample = { id: 'qZTVU04UOO4', title: 'SWIM', artists: [{ name: 'BTS' }], album: 'ARIRANG', durationText: '2:39' };
-const request = vi.fn<typeof fetch>(async () => Response.json({ results: [sample] }));
+const request = vi.fn<typeof fetch>(async (input) => {
+    const url = String(input);
+    if (url.includes('/api/stream/')) {
+        return new Response(new Uint8Array([0, 1]), { status: 206, headers: {
+            'Content-Type': 'audio/mp4', 'Content-Range': 'bytes 0-1/3000000',
+            'Content-Length': '2', 'Accept-Ranges': 'bytes',
+        } });
+    }
+    return Response.json({ results: [sample] });
+});
 
 describe('isolated YT-Music-API transport', () => {
     it('accepts only explicit HTTPS or local HTTP origins', () => {
@@ -51,6 +60,10 @@ describe('isolated YT-Music-API transport', () => {
         expect(String(url)).toContain('/api/search?q=BTS+SWIM&filter=songs&limit=10');
         expect(init?.credentials).toBe('omit');
         expect(init?.redirect).toBe('error');
+        const [probeUrl, probeInit] = request.mock.calls[1];
+        expect(String(probeUrl)).toBe(base + '/api/stream/' + sample.id);
+        expect(probeInit?.headers).toEqual({ Range: 'bytes=0-1' });
+        expect(probeInit?.credentials).toBe('omit');
     });
 
     it('rejects stale metadata, unknown IDs, and swapped tracks', async () => {
@@ -61,6 +74,29 @@ describe('isolated YT-Music-API transport', () => {
         expect(await capabilities['playback.audio@1']!.getAudioSource({ ...song, durationMs: 30000 }, 'standard')).toBeNull();
         expect(await capabilities['playback.audio@1']!.getAudioSource({ ...song, title: 'SWIM Remix' }, 'standard')).toBeNull();
         expect(await capabilities['playback.audio@1']!.getAudioSource({ ...song, artists: [{ id: 'other', name: 'Other', ref: false }] }, 'standard')).toBeNull();
+    });
+
+    it('refuses a streaming endpoint without real seekable audio headers', async () => {
+        const accept = async (status: number, headers: Record<string, string>) =>
+            ytMusicApiAudioRangeReady(base + '/api/stream/' + sample.id,
+                vi.fn<typeof fetch>(async () => new Response(status === 206 ? new Uint8Array([0, 1]) : '',
+                    { status, headers })));
+        expect(await accept(206, { 'Content-Type': 'audio/mp4',
+            'Content-Range': 'bytes 0-1/4000000' })).toBe(true);
+        expect(await accept(200, { 'Content-Type': 'audio/mp4' })).toBe(false);
+        expect(await accept(206, { 'Content-Type': 'application/json',
+            'Content-Range': 'bytes 0-1/4000000' })).toBe(false);
+        expect(await accept(206, { 'Content-Type': 'audio/mp4',
+            'Content-Range': 'bytes 0-1/2' })).toBe(true);
+        expect(await accept(206, { 'Content-Type': 'audio/mp4',
+            'Content-Range': 'bytes 5-6/4000000' })).toBe(false);
+        const fetcher = vi.fn<typeof fetch>(async (url) => {
+            if (String(url).includes('/api/stream/')) return Response.json({ error: 'no media' }, { status: 403 });
+            return Response.json({ results: [sample] });
+        });
+        const source = createYtMusicApiTransport(base, fetcher);
+        const song = (await source.capabilities['search@1']!.searchSongs!('BTS', 5, 0)).items[0];
+        expect(await source.capabilities['playback.audio@1']!.getAudioSource(song, 'standard')).toBeNull();
     });
 
     it('enforces bounded results and cooldown on 429', async () => {
