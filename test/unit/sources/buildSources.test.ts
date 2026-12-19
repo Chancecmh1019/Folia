@@ -92,7 +92,7 @@ describe('dev/sources/build.mjs builds a source directory into a mod directory',
         expect(stamp.fingerprint).toMatch(/^[0-9a-f]{16}$/);
         expect(stamp.files).toEqual([
             'assets/mark.svg', 'client.mjs', asarName, 'index.cjs',
-            'locales/en.json', 'locales/in.json', 'locales/vi.json', 'locales/zh-CN.json', 'locales/zh-TW.json',
+            'locales/en.json', 'locales/in.json', 'locales/vi.json', 'locales/zh-TW.json',
             'mod.json', vendorName, 'worker.cjs',
         ].sort());
         const { validateManifest } = requireHere('../../../electron/modSystem/manifest.cjs') as { validateManifest: (raw: unknown) => { ok: boolean } };
@@ -152,7 +152,7 @@ describe('dev/sources/build.mjs builds a source directory into a mod directory',
         expect(firstArchive?.files).toBe(countFiles(path.join(FIXTURE, 'deps/asar-dep')) + countFiles(path.join(FIXTURE, 'deps/asar-leaf')));
     });
 
-    it('generates zh-TW.json from zh-CN.json and copies the rest as they are', () => {
+    it('ships the generated Traditional Chinese catalog and copies non-Chinese catalogs', () => {
         expect(JSON.parse(read('locales/zh-TW.json'))).toEqual({ source: { name: '構建夾具音源', short: '構建夾具' } });
         expect(read('locales/en.json')).toBe(fs.readFileSync(path.join(FIXTURE, 'locales/en.json'), 'utf8'));
         expect(read('assets/mark.svg')).toBe(fs.readFileSync(path.join(FIXTURE, 'assets/mark.svg'), 'utf8'));
@@ -296,9 +296,9 @@ describe('what a source may not do, each refused by the build', () => {
             fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg));
             fs.appendFileSync(path.join(dir, 'client/index.ts'), "\nimport 'react';\n");
         }, /react 由宿主注入/],
-        ['writes zh-TW.json by hand', (dir) => {
-            fs.writeFileSync(path.join(dir, 'locales/zh-TW.json'), '{}');
-        }, /繁体由构建从 zh-CN\.json 生成/],
+        ['omits both Chinese source catalogs', (dir) => {
+            fs.unlinkSync(path.join(dir, 'locales/zh-CN.json'));
+        }, /needs a Traditional Chinese catalog/],
         ['names an entry its folders do not have', (dir) => {
             const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'mod.json'), 'utf8'));
             manifest.main = 'main.cjs';

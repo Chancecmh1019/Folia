@@ -87,16 +87,15 @@ const readSourceManifest = (sourceDir, entries) => {
     return raw;
 };
 
-/** 语言表：原样带上，再由 zh-CN.json 生成 zh-TW.json；源码里手写 zh-TW.json 算错。 */
+/** Package Traditional Chinese, generating it from a legacy source catalog when needed. */
 const localeOutputs = (sourceDir) => {
     const dir = path.join(sourceDir, 'locales');
     if (!fs.existsSync(dir)) return [];
     const names = fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
-    if (names.includes('zh-TW.json')) {
-        throw new Error(`${path.join(dir, 'zh-TW.json')}：繁体由构建从 zh-CN.json 生成，不手写`);
-    }
-    if (!names.includes('zh-CN.json')) throw new Error(`${dir} 里要有 zh-CN.json（zh-TW.json 由它生成）`);
-    const outputs = names.map((name) => ({ name: `locales/${name}`, data: fs.readFileSync(path.join(dir, name)) }));
+    const hasTraditional = names.includes('zh-TW.json');
+    if (!hasTraditional && !names.includes('zh-CN.json')) throw new Error(`${dir} needs a Traditional Chinese catalog or a legacy Chinese catalog to convert`);
+    const outputs = names.filter(name => name !== 'zh-CN.json').map((name) => ({ name: `locales/${name}`, data: fs.readFileSync(path.join(dir, name)) }));
+    if (hasTraditional) return outputs;
     const simplified = JSON.parse(fs.readFileSync(path.join(dir, 'zh-CN.json'), 'utf8'));
     outputs.push({ name: 'locales/zh-TW.json', data: Buffer.from(`${JSON.stringify(toTraditionalLocale(simplified), null, 2)}\n`) });
     return outputs;

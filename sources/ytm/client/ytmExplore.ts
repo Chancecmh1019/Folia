@@ -6,7 +6,7 @@ import { normalizeYtmCollection, normalizeYtmSong } from './ytmNormalize';
 import { addYtmSeeds, noteYtmListened, ytmListenedSeeds, ytmRadioSongs } from './ytmRadio';
 import type { YtmSeed } from './ytmRadio';
 import { requestYtm } from './ytmTransport';
-import type { YtmWireExploreItem, YtmWireExplorePage, YtmWireSong } from './ytmTransport';
+import type { YtmWireCollection, YtmWireExploreItem, YtmWireExplorePage, YtmWireSong } from './ytmTransport';
 
 // sources/ytm/client/ytmExplore.ts
 // The recommendation page of YouTube Music: the shelves YouTube shows the signed-in account, and
@@ -75,12 +75,15 @@ const afterTheLast = <T>(read: () => Promise<T>): Promise<T> => {
     return answer;
 };
 
-// The first page of YouTube's shelves as it was last asked for from its start (the read may be
-// under way). The radio tab's playlists are taken from it (`ytmMusicPagePlaylists`), so that the
-// page is not asked for twice.
-let firstPage: Promise<YtmWireExplorePage> | null = null;
-/** Forgets that page: its entries are one account's, named in the language it was read in. */
-export const forgetYtmMusicPage = (): void => { firstPage = null; };
+const HOME_COLLECTIONS_TTL = 60_000;
+let homeCollections: { requestedAt: number; result: Promise<FoliumSourceCollection[]> } | null = null;
+
+/** Discard the previous account’s data and invalidate its Explore cursors. */
+export const forgetYtmMusicPage = (): void => {
+    homeCollections = null;
+    pagesRead += 1;
+    radios = noRadios();
+};
 
 // YouTube's page is a fixed pool: read whole it had some 300 entries, and 93% of them again 2.5
 // minutes later (measured 2026-10-08). So the page goes on with shelves made here: the songs
@@ -179,11 +182,7 @@ const askFirstPage = (listened: YtmSeed[]): Promise<YtmWireExplorePage> => {
     pagesRead += 1;
     radios = noRadios();
     addSeeds(listened);
-    const asked = afterTheLast(() => requestYtm<YtmWireExplorePage>('explore', {}));
-    firstPage = asked;
-    // (A read that failed is not kept: the next one asks YouTube again.)
-    asked.catch(() => { if (firstPage === asked) firstPage = null; });
-    return asked;
+    return afterTheLast(() => requestYtm<YtmWireExplorePage>('explore', {}));
 };
 
 // The heading of a shelf made here, from the mod's own texts (index.ts connects it): "Similar to <song>".
@@ -264,24 +263,17 @@ export const ytmExplore: FoliumSourceExplore = {
     },
 };
 
-/**
- * The playlists and mixes on the account's music page, in the page's order, each once; the shelves
- * of the account's own listening are left out, as on the explore page. They are taken from the
- * page as it was last read for the explore page, whatever its age: a read from the start made
- * here would end the tokens the explore page holds. Only where no read is at hand is the page
- * read here, counted as a read from the start like any other.
- */
-export const ytmMusicPagePlaylists = async (): Promise<FoliumSourceCollection[]> => {
-    const atHand = firstPage !== null;
-    const page = await (firstPage ?? askFirstPage(ytmListenedSeeds()));
-    const lists = new Map<string, FoliumSourceCollection>();
-    for (const section of page.sections) {
-        if (LISTENING_RECORD_HEADINGS.has(section.title)) continue;
-        for (const item of section.items) {
-            if (item.kind !== 'collection' || item.collection.type !== 'playlist' || lists.has(item.collection.id)) continue;
-            lists.set(item.collection.id, exploreCollection(item.collection, 'playlist'));
-        }
-    }
-    console.log(`[Ytm] Music page playlists: ${lists.size} playlists and mixes on ${page.sections.length} shelves (${atHand ? 'the page as it was last read for the explore page' : 'the page read here'})`);
-    return [...lists.values()];
+/** Read recommendations independently so they can use later home pages without moving Explore. */
+export const ytmMusicPageCollections = (): Promise<FoliumSourceCollection[]> => {
+    if (homeCollections && Date.now() - homeCollections.requestedAt < HOME_COLLECTIONS_TTL) return homeCollections.result;
+    const requestedAt = Date.now();
+    const result = requestYtm<YtmWireCollection[]>('recommended_home', {}).then(collections => {
+        if (homeCollections?.result !== result) return [];
+        return collections.map(collection => exploreCollection(collection));
+    }).catch(error => {
+        if (homeCollections?.result === result) homeCollections = null;
+        throw error;
+    });
+    homeCollections = { requestedAt, result };
+    return result;
 };

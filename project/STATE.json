@@ -178,9 +178,9 @@
     "webHostingMigration": "Pages https://folia-one.pages.dev/ live on full SHA 4425cc76557432f59d1f7d9d9927bda519f163df; internally bound folia Worker d7d1135, no Vercel forwarding. Exact hosted build receipt, dynamic JS, API JSON 404 and real guest Coward catalog top result verified. Audius actual natural completion at 48.4815s independently on Worker and Pages. QQ login and Coward audio not yet qualified; Vercel unchanged. The next local candidate removes Audius from Web and desktop, defaults to QQ while preserving a saved source choice, and retains historical QA and user data. The live Pages login channel probe confirms configured=false; guest search remains available without a user API."
   },
   "releasePreparation": {
-    "objective": "v0.0.1-dev.2 coordinated qualification; correct residual Simplified Chinese first",
-    "pullRequest": 117,
-    "branch": "engineering/dev2-parity-validation",
+    "objective": "v0.0.1-dev.3 coordinated qualification for desktop identity and YouTube Music library fixes",
+    "pullRequest": 126,
+    "branch": "fix/folia-player-desktop",
     "productionStatus": "Not promoted by this candidate; merging main triggers Cloudflare Pages Production automatically.",
     "pending": "Exact corrected candidate qualification and public SHA verification; live provider account and playback confirmation are separate."
   }

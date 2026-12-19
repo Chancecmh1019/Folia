@@ -38,8 +38,17 @@ const artistsOf = line => (Array.isArray(line?.runs) ? line.runs : [])
 // it is the queue YouTube makes up for its id), else a playlist with a page; a page is an
 // album, a playlist or an artist. Null for a page of any other kind (a podcast episode, a
 // channel that is no artist's).
-function entryLeadingTo(endpoint, { name, coverUrl, artists, albumLine }) {
-  const videoId = endpoint.watchEndpoint?.videoId;
+function entryLeadingTo(endpoint, { name, coverUrl, artists, albumLine, isCard }) {
+  const watch = endpoint.watchEndpoint;
+  const browseId = endpoint.browseEndpoint?.browseId;
+  const browsedMix = typeof browseId === 'string' && /^VLRD(?:TM|EM|AO|MM)/.test(browseId) ? browseId.slice(2) : undefined;
+  const cardMix = isCard && typeof watch?.playlistId === 'string' && !watch.playlistId.startsWith('RDAMVM') ? watch.playlistId : undefined;
+  const mixId = endpoint.watchPlaylistEndpoint?.playlistId ?? cardMix ?? browsedMix;
+  if (typeof mixId === 'string' && mixId.startsWith('RD') && LIST_ID.test(mixId)) {
+    const videoId = VIDEO_ID.test(watch?.videoId ?? '') ? watch.videoId : undefined;
+    return { kind: 'collection', collection: { id: mixId, type: 'playlist', name, coverUrl, mix: true, ...(videoId ? { videoId } : {}) } };
+  }
+  const videoId = watch?.videoId;
   if (videoId !== undefined) {
     if (typeof videoId !== 'string' || !VIDEO_ID.test(videoId)) return null;
     const album = (Array.isArray(albumLine?.runs) ? albumLine.runs : [])
@@ -56,7 +65,7 @@ function entryLeadingTo(endpoint, { name, coverUrl, artists, albumLine }) {
   const played = endpoint.watchPlaylistEndpoint?.playlistId;
   if (played !== undefined) {
     if (typeof played !== 'string' || !LIST_ID.test(played)) return null;
-    return { kind: 'collection', collection: { id: played, type: 'playlist', name, coverUrl, ...(played.startsWith('RD') ? { mix: true } : {}) } };
+    return { kind: 'collection', collection: { id: played, type: 'playlist', name, coverUrl } };
   }
   const id = endpoint.browseEndpoint?.browseId;
   if (typeof id !== 'string') return null;
@@ -91,7 +100,7 @@ function exploreItemFromEntry(entry) {
   if (!name || !endpoint) return null;
   const thumbnails = (card?.thumbnailRenderer ?? row?.thumbnail)?.musicThumbnailRenderer?.thumbnail?.thumbnails;
   const coverUrl = thumbnailUrl(thumbnails);
-  const item = entryLeadingTo(endpoint, { name, coverUrl, artists: artistsOf(card ? card.subtitle : columns[1]), albumLine: columns[2] });
+  const item = entryLeadingTo(endpoint, { name, coverUrl, artists: artistsOf(card ? card.subtitle : columns[1]), albumLine: columns[2], isCard: Boolean(card) });
   // A video shows a still of itself, 16:9 (800 × 450 on a card, 400 × 225 in a row), anything
   // else a square picture. An entry with a wide picture names it, for a layout to keep the
   // picture's proportions.
@@ -112,7 +121,8 @@ function readWebShelves(data) {
     const items = (Array.isArray(carousel?.contents) ? carousel.contents : []).map(exploreItemFromEntry).filter(Boolean);
     return items.length > 0 ? [{ title: textOf(carousel.header?.musicCarouselShelfBasicHeaderRenderer?.title), items }] : [];
   });
-  const continuation = list?.continuations?.[0]?.nextContinuationData?.continuation;
+  const continuation = list?.continuations?.[0]?.nextContinuationData?.continuation
+    ?? list?.contents?.at?.(-1)?.continuationItemRenderer?.continuationEndpoint?.continuationCommand?.token;
   return { sections, ...(typeof continuation === 'string' && continuation ? { continuation } : {}) };
 }
 
@@ -167,4 +177,4 @@ function createWebExplore({ browse, log = (...args) => console.log(...args), war
   return { page };
 }
 
-module.exports = { createWebExplore, exploreItemFromEntry, readWebShelves };
+module.exports = { createWebExplore, exploreItemFromEntry, readWebShelves, HOME };

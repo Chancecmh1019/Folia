@@ -34,6 +34,11 @@ const answer = (liked: string[] | Error) => request.mockImplementation(async (op
     }
     if (operation === 'mix') return { items: (radios[params.videoId ?? ''] ?? []).map(song) };
     if (operation === 'explore') return page;
+    if (operation === 'recommended_home') return [
+        list('RDmix', { mix: true, videoId: 'v', accountMixScope: 'fixture-account' }).collection,
+        { id: 'MPREalbum', type: 'album', name: 'album', coverUrl: '' },
+        list('PLone').collection,
+    ];
     throw new Error(`unexpected ${operation}`);
 });
 const fm = async () => (await ytmRecommendations.getPersonalFm!()).map(handed => String(handed.id));
@@ -76,18 +81,20 @@ describe('YouTube Music personal FM', () => {
 });
 
 describe('YouTube Music recommended playlists', () => {
-    it('takes the playlists and mixes of the music page as the explore page read it, and reads it only where none was read', async () => {
+    it('loads account mixes and recommended albums independently of Explore', async () => {
         answer([]);
         await ytmExplore.getFeed(undefined, []);
         request.mockClear();
         const lists = await ytmRecommendations.getRecommendedCollections!(35);
-        // No album, no song, nothing of the account's own listening, a list once.
-        expect(lists.map(found => found.id)).toEqual(['RDmix', 'PLone']);
+        expect(lists.map(found => found.id)).toEqual(['RDmix', 'MPREalbum', 'PLone']);
         expect(lists[0].providerData).toMatchObject({ mix: true, videoId: 'v' });
-        expect(request).not.toHaveBeenCalled();
+        expect(request.mock.calls).toEqual([['recommended_home', {}]]);
+        expect((await ytmRecommendations.getRecommendedCollections!(1)).map(found => found.id)).toEqual(['RDmix']);
+        expect(request).toHaveBeenCalledTimes(1);
+        request.mockClear();
 
         resetYtmRecommendations();
         expect((await ytmRecommendations.getRecommendedCollections!(1)).map(found => found.id)).toEqual(['RDmix']);
-        expect(request.mock.calls).toEqual([['explore', {}]]);
+        expect(request.mock.calls).toEqual([['recommended_home', {}]]);
     });
 });

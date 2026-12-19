@@ -55,7 +55,7 @@ describe('YouTube Music normalization', () => {
     it('shows provider-localized names from the real mod setting without changing a recording identity or app language', async () => {
         const section = settingsSectionsRegistry.get('ytm:metadata')!.def;
         expect(section.settings).toMatchObject([{ key: 'language', defaultValue: 'auto', options: [
-            { value: 'auto' }, { value: 'ja' }, { value: 'ko' }, { value: 'zh-TW' }, { value: 'zh-CN' }, { value: 'en' },
+            { value: 'auto' }, { value: 'ja' }, { value: 'ko' }, { value: 'zh-TW' }, { value: 'en' },
         ] }]);
         let preferred = 'auto';
         const appLanguage = i18n.language;
@@ -321,11 +321,16 @@ describe('YouTube Music provider', () => {
         const page = await ytmProvider.explore!.getFeed();
         const cards = page.sections.flatMap(section => section.items).flatMap(item => item.kind === 'collection' ? [item.collection] : []);
         expect(cards.map(card => card.description)).toEqual([
-            expect.stringMatching(/YouTube Music.*Mix|Mix.*YouTube Music/), 'Original description', 'Original description',
+            expect.stringContaining('YouTube Music'), 'Original description', 'Original description',
         ]);
         expect(cards[0].description).toContain('Original description');
         expect(cards[0].description).not.toContain('internal-fixture');
         expect(cards[0].providerData).toMatchObject({ accountMixScope: 'internal-fixture' });
+        request.mockResolvedValueOnce([
+            { ...collection, id: 'RDEMowned', mix: true, accountMixScope: 'internal-fixture' },
+            { ...collection, id: 'RDEMguest', mix: true },
+            { ...collection, id: 'PLordinary' },
+        ]);
         const recommended = await ytmProvider.recommendations!.getRecommendedCollections!(10);
         expect(recommended.map(card => card.description)).toEqual(cards.map(card => card.description));
     });
@@ -1010,7 +1015,7 @@ describe('YouTube Music provider', () => {
         request.mockImplementation(async (operation: string) => {
             if (operation === 'web_login_start') return {};
             if (operation === 'web_login_check') return login;
-            if (operation === 'explore') return { sections: [{ title: 'Mixed for you', items: [{ kind: 'collection', collection: { id: 'PLfixture01', type: 'playlist', name: 'Road', coverUrl: '' } }] }] };
+            if (operation === 'recommended_home') return [{ id: 'PLfixture01', type: 'playlist', name: 'Road', coverUrl: '' }];
             // (The liked-music list the FM asks with, then the radio of its song.)
             if (operation === 'playlist') return { items: [wireSong('likedSong01')] };
             return { items: radio(6) };
@@ -1026,12 +1031,12 @@ describe('YouTube Music provider', () => {
         // While the sign-in waits to be confirmed, what was read is kept.
         expect(await auth.checkLogin!(key)).toEqual({ state: 'waiting' });
         await readRadioTab();
-        expect([asked('explore'), asked('playlist')]).toEqual([1, 1]);
+        expect([asked('recommended_home'), asked('playlist')]).toEqual([1, 1]);
 
         login = { state: 'confirmed' };
         expect(await auth.checkLogin!(key)).toEqual({ state: 'confirmed' });
         await readRadioTab();
-        expect([asked('explore'), asked('playlist')]).toEqual([2, 2]);
+        expect([asked('recommended_home'), asked('playlist')]).toEqual([2, 2]);
     });
 
     it('normalizes the signed-in account and forgets cached pages on sign-out', async () => {

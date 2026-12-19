@@ -1,4 +1,7 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { YtmUploadPageAction } from '../../../components/shared/YtmUploadPageAction';
+import { getYtmUploadPageUrl } from '../../../services/onlineMusic/ytmUploadPage';
 import type { RowComponentProps } from 'react-window';
 import type { SongResult, UnifiedSong } from '../../../types';
 import { isSongUnavailable } from '../../../services/onlineMusic/songAvailability';
@@ -66,13 +69,15 @@ const LibraryTuiRow = ({
     onOpenAlbumRow,
     onOpenArtistRow,
 }: RowComponentProps<LibraryTuiRowProps>): React.ReactElement | null => {
+    const { t } = useTranslation();
     const displayIndex = rowDisplayIndexes[index];
     const track = displayIndex === undefined ? undefined : tracks[displayIndex];
     if (!track) return null;
 
     const isFocused = index === focusedRow;
     const unavailable = isSongUnavailable(track);
-    const tag = unavailable ? unavailableLabel : track.isVideo ? videoLabel : '';
+    const uploadPageUrl = getYtmUploadPageUrl(track);
+    const tag = !uploadPageUrl && unavailable ? unavailableLabel : track.isVideo ? videoLabel : '';
     const entryKey = rowKeys[index];
     const isPending = pendingKeys.has(entryKey);
     const canMatch = Boolean(onMatchRow && (track as UnifiedSong).localRef?.songId);
@@ -94,7 +99,7 @@ const LibraryTuiRow = ({
                 opacity: unavailable || isPending ? 0.45 : undefined,
             }}
             onClick={() => onFocusRow(index)}
-            onDoubleClick={() => onPlayRow(index)}
+            onDoubleClick={() => { if (!uploadPageUrl) onPlayRow(index); }}
             className={`grid cursor-default select-none ${LIBRARY_TUI_COLUMNS} items-center gap-x-3 px-4 text-[13px]`}
         >
             <span style={{ color: isFocused ? accentColor : undefined }}>{isPending ? '~' : isFocused ? '>' : ' '}</span>
@@ -155,7 +160,7 @@ const LibraryTuiRow = ({
                         [i]
                     </button>
                 ) : <span className="w-[3ch]" />}
-                <button
+                {uploadPageUrl ? <YtmUploadPageAction url={uploadPageUrl} t={t} /> : <button
                     type="button"
                     title={enqueueLabel}
                     aria-label={enqueueLabel}
@@ -167,7 +172,7 @@ const LibraryTuiRow = ({
                     disabled={unavailable}
                 >
                     [+]
-                </button>
+                </button>}
             </span>
         </div>
     );

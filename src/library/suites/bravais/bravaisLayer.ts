@@ -45,6 +45,8 @@ export type BravaisItem = {
     album?: string;
     artists?: readonly string[];
     durationLabel?: string;
+    /** The official playback page for a listener’s private upload. */
+    uploadPageUrl?: string;
     /** 不可播放（灰显）。 */
     unavailable?: boolean;
     /** B9 首页：歌单类卡片可隐藏（右上角眼睛按钮）；hidden 是它此刻在隐藏表里（管理隐藏视图里显示）。 */

@@ -1,3 +1,4 @@
+import type { YtmWireExplorePage } from '../../../sources/ytm/client/ytmTransport';
 import { createRequire } from 'node:module';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -207,6 +208,11 @@ const signedInThroughTheWeb = () => {
     const radioSong = (id: string) => ({ id, name: `song ${id}`, artists: [], album: { id: '', name: '', coverUrl: '' }, durationMs: 1000 });
     request.mockImplementation(async (operation: string, params: { continuation?: string; videoId?: string } = {}) => {
         if (operation === 'explore') return web.page(params.continuation);
+        if (operation === 'recommended_home') return [fixtures.home, fixtures.homeFurther].flatMap(page => {
+            const parsed: YtmWireExplorePage = readWebShelves(page);
+            return parsed.sections.flatMap(section => section.items)
+                .flatMap(item => item.kind === 'collection' && item.collection.type !== 'artist' ? [item.collection] : []);
+        });
         if (operation === 'mix') return { items: [params.videoId!, ...Array.from({ length: 12 }, (_, index) => `radio${String(index).padStart(6, '0')}`)].map(radioSong) };
         throw new Error(`unexpected ${operation}`);
     });
@@ -281,11 +287,12 @@ describe('YouTube Music explore page over the web client\'s answers', () => {
         expect(seeds).toEqual(['hlmE_MrxmE4', '35xRyC7JwqA', 'hlmE_MrxmE4', '35xRyC7JwqA']);
     });
 
-    it('gives the radio tab the playlists of the web answer\'s first page', async () => {
+    it('reads home recommendations independently of Explore', async () => {
         signedInThroughTheWeb();
         const lists = await ytmRecommendations.getRecommendedCollections!(35);
-        expect(lists.map(found => found.id)).toEqual(['RDCLAK5uy_mjAJiE8flpX8OlujSbgylHKFYt-4smINE', 'RDCLAK5uy_lMzHW51iFg1Kx0d_2EHpzbOgCrwtu8cgI']);
-        expect(lists[0]).toMatchObject({ providerId: 'ytm', type: 'playlist', name: '华语金曲重温' });
-        expect(request.mock.calls).toEqual([['explore', {}]]);
+        expect(lists.map(found => found.id)).toEqual(expect.arrayContaining(['RDCLAK5uy_mjAJiE8flpX8OlujSbgylHKFYt-4smINE', 'RDCLAK5uy_lMzHW51iFg1Kx0d_2EHpzbOgCrwtu8cgI']));
+        expect(lists.some(found => found.type === 'album')).toBe(true);
+        expect(lists.find(found => found.id === 'RDCLAK5uy_mjAJiE8flpX8OlujSbgylHKFYt-4smINE')).toMatchObject({ providerId: 'ytm', type: 'playlist' });
+        expect(request.mock.calls).toEqual([['recommended_home', {}]]);
     });
 });

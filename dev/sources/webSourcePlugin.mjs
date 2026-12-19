@@ -44,11 +44,10 @@ export const readWebSourcePackage = (id, root = SOURCES_DIR) => {
     if (fs.existsSync(localeDir)) {
         for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json')).sort()) {
             const language = file.slice(0, -'.json'.length);
-            // zh-TW 由 zh-CN 生成：手写的一份不认（和构建一样）。
-            if (language === 'zh-TW') continue;
             locales[language] = readJson(path.join(localeDir, file));
         }
-        if (locales['zh-CN']) locales['zh-TW'] = toTraditionalLocale(locales['zh-CN']);
+        if (!locales['zh-TW'] && locales['zh-CN']) locales['zh-TW'] = toTraditionalLocale(locales['zh-CN']);
+        delete locales['zh-CN'];
     }
     return { manifest, locales };
 };

@@ -69,7 +69,7 @@ describe('the built-in manifest check catches', () => {
         expect(checkBuiltinSourceDir(dir, { table: TABLE })).toEqual(['sources 少了受信表里的 probe', 'sources 多了受信表里没有的 other']);
     });
 
-    it('a name not given in every language, a locale file missing, a hand-written zh-TW, a signature file', () => {
+    it('a missing source name, a missing locale file, and an unexpected signature file', () => {
         const dir = copy('probe', (target) => {
             editJson(path.join(target, 'mod.json'), (manifest) => {
                 (manifest.sources as Record<string, unknown>[])[0].name = { 'zh-CN': '夹具', en: 'Fixture' };
@@ -81,7 +81,6 @@ describe('the built-in manifest check catches', () => {
         expect(checkBuiltinSourceDir(dir, { table: TABLE })).toEqual([
             '音源 probe 的名字缺 in、vi',
             'locales/ 缺 vi.json',
-            'locales/zh-TW.json 由构建从 zh-CN.json 生成，不手写',
             '内置副本不带签名文件（folium.sig.json）',
         ]);
     });

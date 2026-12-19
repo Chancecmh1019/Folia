@@ -10,7 +10,7 @@ const { createBrowserSignIn } = require('./browserSignIn.cjs');
 const { createYtmWebSessionRepository, createYtmWebSignIn, desktopChromeName, guardAccountHeaders } = require('./webSignIn.cjs');
 const webPages = require('./webPages.cjs');
 const webSaves = require('./webSaves.cjs');
-const { createWebExplore } = require('./webExplore.cjs');
+const { createWebExplore, readWebShelves, HOME } = require('./webExplore.cjs');
 const songVersion = require('./songVersion.cjs');
 const metadataLanguages = require('../metadataLanguages.json');
 
@@ -21,7 +21,7 @@ const YTM_OPERATIONS = Object.freeze([
   'set_metadata_language',
   'web_login_start', 'web_login_check', 'web_login_open', 'web_login_cancel',
   'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'song_detail_ja', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'user_upload_tracks', 'verify_upload_owner', 'audio',
-  'explore', 'mix', 'verify_account_mix', 'playlist_edit', 'list_save', 'list_saved', 'song_like', 'song_versions', 'played_as',
+  'explore', 'recommended_home', 'mix', 'verify_account_mix', 'playlist_edit', 'list_save', 'list_saved', 'song_like', 'song_versions', 'played_as',
 ]);
 
 const REVOKE_URL = 'https://www.youtube.com/o/oauth2/revoke';
@@ -942,7 +942,20 @@ function createYtmApiBridge({
     }
     return stored;
   };
-  const webExplore = createWebExplore({ browse: body => withWeb(web => browseWeb(web, body)), log, warn });
+  const browseAccountHome = async (web, body) => {
+    const data = await browseWeb(web, body);
+    if (webPages.signedInMarkOf(data) !== '1') throw ytmError('unavailable', 'YouTube Music did not confirm the home feed account');
+    return data;
+  };
+  const webExplore = createWebExplore({ browse: body => withWeb(web => browseAccountHome(web, body)), log, warn });
+  const scopeMix = (stored, collection) => {
+    if (collection.mix !== true) return collection;
+    const feed = accountMixFeeds.get(stored) ?? { scope: crypto.randomUUID(), ids: new Set() };
+    accountMixFeeds.set(stored, feed);
+    feed.ids.add(collection.id);
+    if (feed.ids.size > 256) feed.ids.delete(feed.ids.values().next().value);
+    return { ...collection, accountMixScope: feed.scope };
+  };
 
   // An earlier version had a second sign-in: a code typed at Google's device page, answered with
   // OAuth tokens that were stored (session.cjs). Nothing asks with those any more, so one found
@@ -1215,8 +1228,6 @@ function createYtmApiBridge({
       const read = await webExplore.page(params.continuation);
       const rows = await pairedRows(read.sections.flatMap(section => section.items.filter(item => item.kind === 'song').map(item => item.song)));
       if (!stored || stored !== webRepo.get()) throw ytmError('unavailable', 'YouTube Music sign-in changed during the request');
-      const feed = accountMixFeeds.get(stored) ?? { scope: crypto.randomUUID(), ids: new Set() };
-      accountMixFeeds.set(stored, feed);
       // A shelf is a list of its own (oneRowEach): the same song on two shelves stays on both.
       const sections = read.sections.map(section => {
         const isFirst = oneRowEach();
@@ -1224,10 +1235,7 @@ function createYtmApiBridge({
           ...section,
           items: section.items.flatMap(item => {
             if (item.kind !== 'song') {
-              if (!item.collection.mix) return [item];
-              feed.ids.add(item.collection.id);
-              if (feed.ids.size > 256) feed.ids.delete(feed.ids.values().next().value);
-              return [{ ...item, collection: { ...item.collection, accountMixScope: feed.scope } }];
+              return [{ ...item, collection: scopeMix(stored, item.collection) }];
             }
             const row = rows.shift();
             if (!isFirst(row)) return [];
@@ -1237,6 +1245,32 @@ function createYtmApiBridge({
         };
       });
       return { ...read, sections };
+    },
+
+    async recommended_home() {
+      const stored = webRepo.get();
+      const collections = await withWeb(async web => {
+        const lists = new Map();
+        const visited = new Set();
+        let continuation;
+        for (let pageIndex = 0; pageIndex < 4; pageIndex += 1) {
+          const replies = readWebShelves(await browseAccountHome(web, continuation ? { continuation } : { browseId: HOME }));
+          for (const section of replies.sections) {
+            for (const row of section.items) {
+              if (row.kind !== 'collection' || row.collection.type === 'artist' || row.collection.isLiked) continue;
+              const key = row.collection.type + ':' + row.collection.id;
+              const previous = lists.get(key);
+              if (!previous || (row.collection.mix && !previous.mix)) lists.set(key, row.collection);
+            }
+          }
+          continuation = replies.continuation;
+          if (!continuation || visited.has(continuation)) break;
+          visited.add(continuation);
+        }
+        return [...lists.values()];
+      });
+      if (!stored || stored !== webRepo.get()) throw ytmError('unavailable', 'YouTube Music sign-in changed during the request');
+      return collections.map(collection => scopeMix(stored, collection));
     },
 
     verify_account_mix({ id, accountMixScope }) {
@@ -1264,7 +1298,19 @@ function createYtmApiBridge({
         })
         : await (await guestSession.get()).actions.execute('/next', { ...body, client: 'YTMUSIC', parse: true });
       const entries = page.contents_memo?.getType(YTNodes.PlaylistPanelVideo) ?? [];
-      const rows = await pairedRows(entries.map(entry => catalog.songFromQueueItem(entry)).filter(Boolean));
+      const songs = entries.map(entry => catalog.songFromQueueItem(entry)).filter(Boolean);
+      if (stored && songs.length === 0) {
+        const fallback = await withWeb(async web => {
+          if (webRepo.get() !== stored) throw ytmError('unavailable', 'YouTube Music sign-in changed during the request');
+          const data = await browseAccountHome(web, { browseId: 'VL' + id });
+          return playlistPageOf(Parser.parseResponse(data), false, YTNodes).items;
+        });
+        if (webRepo.get() !== stored) throw ytmError('unavailable', 'YouTube Music sign-in changed during the request');
+        const unique = new Map();
+        for (const song of fallback) if (!unique.has(song.id)) unique.set(song.id, song);
+        return { items: [...unique.values()] };
+      }
+      const rows = await pairedRows(songs);
       // The track the mix was asked with stays that track, as one asked for by its id does
       // (songOfWatchPage): a song's radio lists the song itself, which the renderer knows by its
       // id. Its own song, where it is a music video, is not listed beside it.

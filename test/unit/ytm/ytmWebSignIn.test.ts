@@ -1031,6 +1031,53 @@ describe('YouTube Music desktop bridge with a web sign-in', () => {
         expect(context.log).toHaveBeenLastCalledWith('[Ytm] Playlist page: 5 song(s), 3 with the id of their row');
     });
 
+    it('collects distinct account Mixes and albums from home continuations', async () => {
+        const card = (text: string, navigationEndpoint: object) => ({ musicTwoRowItemRenderer: {
+            title: { runs: [{ text }] }, navigationEndpoint,
+        } });
+        const mixId = 'RDTMAK5uy_fixture';
+        const albumId = 'MPREb_fixture';
+        const mix = card('Account Mix', { watchEndpoint: { videoId: VIDEO, playlistId: mixId } });
+        const album = card('Recommended album', { browseEndpoint: { browseId: albumId,
+            browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ALBUM' } } } });
+        const shelf = (contents: object[]) => ({ musicCarouselShelfRenderer: { contents } });
+        const pages = [
+            marked('1', { contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: {
+                contents: [shelf([mix])], continuations: [{ nextContinuationData: { continuation: 'account-home-next' } }],
+            } } } }] } } }),
+            marked('1', { continuationContents: { sectionListContinuation: {
+                contents: [shelf([mix, album])], continuations: [{ nextContinuationData: { continuation: 'account-home-next' } }],
+            } } }),
+        ];
+        const asked: unknown[] = [];
+        const row = { type: 'MusicResponsiveListItem', id: VIDEO, title: 'Account track', artists: [], duration: { seconds: 60 } };
+        const context = setup({ web: true, answer: (kind, endpoint, body) => {
+            expect(kind).toBe('web');
+            asked.push([endpoint, body.browseId ?? body.continuation ?? body.playlistId]);
+            if (endpoint === '/next') return { data: marked('1', { parsed: {} }) };
+            if (body.browseId === 'VL' + mixId) return { data: marked('1', { parsed: {
+                contents_memo: { getType: () => [{ contents: [row, row] }] },
+            } }) };
+            return { data: pages.shift() };
+        } });
+        const { bridge } = context;
+        const result = await bridge.request('recommended_home');
+        expect(result).toMatchObject({ ok: true, data: [
+            { id: mixId, mix: true, videoId: VIDEO, accountMixScope: expect.any(String) },
+            { id: albumId, type: 'album' },
+        ] });
+        expect(asked).toEqual([['/browse', 'FEmusic_home'], ['/browse', 'account-home-next']]);
+        const target = { id: mixId, accountMixScope: result.data[0].accountMixScope };
+        expect(await bridge.request('verify_account_mix', target)).toEqual({ ok: true, data: true });
+        expect(await bridge.request('mix', target)).toMatchObject({ ok: true, data: { items: [{ id: VIDEO, name: 'Account track' }] } });
+        expect(asked.slice(2)).toEqual([['/next', mixId], ['/browse', 'VL' + mixId]]);
+    });
+
+    it('does not treat an unmarked home response as account recommendations', async () => {
+        const { bridge } = setup({ web: true, answer: () => ({ data: {} }) });
+        expect(await bridge.request('recommended_home')).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+    });
+
     describe('when YouTube no longer answers as the account', () => {
         const refused = new Error('Request to https://www.youtube.com/youtubei/v1/browse?prettyPrint=false failed with status code 401');
         // The web client's answers in turn; an Error is a request that fails with it.

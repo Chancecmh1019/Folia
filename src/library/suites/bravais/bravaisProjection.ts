@@ -1,3 +1,4 @@
+import { getYtmUploadPageUrl } from '../../../services/onlineMusic/ytmUploadPage';
 import type { SongResult, UnifiedSong } from '../../../types';
 import type { LibraryHomeCard } from '../../core/home/homeModel.contract';
 import type { BravaisItem, BravaisItemKind } from './bravaisLayer';
@@ -102,6 +103,7 @@ export const projectCollectionTracks = (
         const key = entryKeyAt(index);
         if (!key) return;
         const description = describeTrack(track);
+        const uploadPageUrl = getYtmUploadPageUrl(track);
         const listenCount = (track as UnifiedSong).listenCount;
         const named = description.artists.join(', ') || description.album || unknownArtist;
         const who = description.note ? `${named} · ${description.note}` : named;
@@ -118,6 +120,7 @@ export const projectCollectionTracks = (
             artists: description.artists,
             durationLabel: formatDuration(description.durationMs),
             unavailable: description.unavailable || undefined,
+            ...(uploadPageUrl ? { uploadPageUrl } : {}),
             ...(description.hint ? { subtitleHint: description.hint } : {}),
         });
     });

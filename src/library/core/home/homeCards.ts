@@ -59,6 +59,7 @@ type RadioSource = {
     summary?: string;
     isFm?: boolean;
     isDailyRecommendations?: boolean;
+    type?: string;
 };
 
 /**
@@ -109,7 +110,7 @@ export const buildOnlineRadioCards = (
             ? 'radio'
             : source.isDailyRecommendations
                 ? 'daily_recommendations'
-                : 'playlist',
+                : source.type === 'album' ? 'album' : 'playlist',
         raw: source,
     }));
 };

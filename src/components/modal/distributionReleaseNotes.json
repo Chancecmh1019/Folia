@@ -936,6 +936,52 @@
           }
         }
       ]
+    },
+    "0.0.1-dev.3": {
+      "intro": {
+        "en": "Folia Player v0.0.1-dev.3 updates desktop installation and YouTube Music library browsing.",
+        "zh-TW": "Folia Player v0.0.1-dev.3 改善桌面安裝流程及 YouTube Music 媒體庫瀏覽體驗。",
+        "ja": "Folia Player v0.0.1-dev.3 では、デスクトップ版のインストールと YouTube Music ライブラリの閲覧を改善しました。",
+        "ko": "Folia Player v0.0.1-dev.3에서는 데스크톱 설치와 YouTube Music 라이브러리 탐색을 개선했습니다."
+      },
+      "changes": [
+        {
+          "id": "desktop-player",
+          "kind": "fix",
+          "scope": "desktop",
+          "summary": "Align desktop installation and window controls",
+          "detail": {
+            "en": "Desktop launchers use the Folia Player name. On Windows, setup creates a desktop shortcut. Closing a window follows your notification-area preference.",
+            "zh-TW": "桌面啟動器的名稱統一為 Folia Player。Windows 安裝時會建立桌面捷徑。關閉視窗時會依照你選擇的背景執行設定處理。",
+            "ja": "起動時の表示名を Folia Player に統一しました。Windows ではデスクトップにショートカットを作成し、ウィンドウを閉じる際はバックグラウンド設定に従います。",
+            "ko": "데스크톱 실행 이름을 Folia Player로 통일했습니다. Windows 설치 시 바탕 화면 바로 가기가 생성되며, 창을 닫을 때는 백그라운드 실행 설정을 따릅니다."
+          }
+        },
+        {
+          "id": "ytm-account-home",
+          "kind": "fix",
+          "scope": "youtube-music",
+          "summary": "Read YouTube Music recommendations from the signed-in home feed",
+          "detail": {
+            "en": "The signed-in home feed now supplies mixes and recommended albums. Private uploads have a Play in YouTube Music action in each collection view.",
+            "zh-TW": "混合播放清單與推薦專輯來自登入後的首頁。各種集合檢視方式都能為私人上傳曲目顯示「在 YouTube Music 播放」。",
+            "ja": "ログイン後のホームフィードからミックスとおすすめアルバムを取得します。各コレクション表示で、アップロードした楽曲を YouTube Music で再生できます。",
+            "ko": "로그인한 계정의 홈 피드에서 믹스와 추천 앨범을 가져옵니다. 모든 컬렉션 보기에서 업로드한 곡을 YouTube Music에서 재생할 수 있습니다."
+          }
+        },
+        {
+          "id": "playlist-scope-and-mods",
+          "kind": "fix",
+          "scope": "player",
+          "summary": "Keep playlist queues and mod compatibility accurate",
+          "detail": {
+            "en": "Selecting a filtered track in Grid keeps the full playlist queue. Mod compatibility follows the API level shipped with Folia Player.",
+            "zh-TW": "在網格中播放篩選後的單首歌曲，仍會載入完整歌單。模組相容性依 Folia Player 隨附的介面版本判定。",
+            "ja": "グリッドで絞り込んだ曲を選んでも、再生キューにはプレイリスト全体が入ります。モジュールの互換性は Folia Player の API レベルで判定します。",
+            "ko": "그리드에서 곡을 필터링한 뒤 한 곡을 선택해도 전체 재생목록을 대기열에 넣습니다. 모듈 호환성은 Folia Player에 포함된 API 수준으로 판단합니다."
+          }
+        }
+      ]
     }
   },
   "unavailable": {

@@ -1,5 +1,5 @@
 import type { FoliumSourceCollection, FoliumSourceRecommendations, FoliumSourceSong } from '@folia/folium';
-import { forgetYtmMusicPage, ytmMusicPagePlaylists } from './ytmExplore';
+import { forgetYtmMusicPage, ytmMusicPageCollections } from './ytmExplore';
 import { ytmCodeOf } from './ytmFailure';
 import { normalizeYtmSong } from './ytmNormalize';
 import { addYtmSeeds, noteYtmListened, ytmLikedSeeds, ytmListenedSeeds, ytmRadioSongs } from './ytmRadio';
@@ -14,7 +14,7 @@ import type { YtmSeed } from './ytmRadio';
 //    songs; a song is handed out once in a run of the app. A trashed song is not handed out again
 //    in that run, and what was left of the radio it came from is dropped; YouTube is told nothing.
 //    With no song to ask with there is no FM: no song is made up.
-//  - Recommended playlists: the playlists and mixes of the account's music page, the page the
+//  - Recommended collections: the playlists and mixes of the account's music page, the page the
 //    explore tab shows by shelf (ytmExplore.ts), taken from that page as it was last read.
 //  - No daily songs: YouTube Music has no list of that kind. There is no `getDailySongs` here, so
 //    the card is not offered.
@@ -132,12 +132,12 @@ export const ytmRecommendations: FoliumSourceRecommendations = {
     // A page YouTube refuses leaves the tab without its playlists; offline, the read fails instead
     // and the tab is asked for again.
     async getRecommendedCollections(limit) {
-        const lists = await ytmMusicPagePlaylists().catch(error => {
+        const lists = await ytmMusicPageCollections().catch(error => {
             if (isOffline(error)) throw error;
-            console.warn(`[Ytm] Recommended playlists: the music page could not be read (${wordsOf(error)}); the tab goes on without them`);
+            console.warn(`[Ytm] Recommended collections: the music page could not be read (${wordsOf(error)}); the tab goes on without them`);
             return [] as FoliumSourceCollection[];
         });
-        console.log(`[Ytm] Recommended playlists: ${Math.min(lists.length, limit)} of the ${lists.length} playlists and mixes of the music page`);
+        console.log(`[Ytm] Recommended collections: ${Math.min(lists.length, limit)} of the ${lists.length} collections from the music home feed`);
         return lists.slice(0, limit);
     },
 };

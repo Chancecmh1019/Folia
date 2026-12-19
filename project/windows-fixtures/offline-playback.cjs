@@ -32,6 +32,7 @@ async function openLibraryAfterOnboarding(page) {
   const compactMenu = page.getByTestId('home-tabs-menu');
   const compactLibrary = compactMenu.getByRole('button', { name: LOCAL_LIBRARY_LABEL });
   const compactToggle = page.getByTestId('home-tabs-menu-toggle');
+  const importFolder = page.getByRole('button', { name: IMPORT_FOLDER_LABEL }).first();
   const prompt = page.getByTestId('playback-entry-view-prompt');
   const gridOption = prompt.locator('[data-onboarding-library-suite="grid"]');
   const continuePrompt = prompt.getByTestId('playback-entry-view-prompt-next')
@@ -45,6 +46,7 @@ async function openLibraryAfterOnboarding(page) {
   // onboarding pages, then interact with the real Folder control in either layout.
   // Prefer stable IDs over relying on the renderer restoring English on reload.
   while (Date.now() < deadline) {
+    if (await importFolder.isVisible()) return;
     let action;
     let opensLibrary = false;
     if (await releaseNotes.isVisible()) {
@@ -64,8 +66,13 @@ async function openLibraryAfterOnboarding(page) {
       action = compactToggle;
     }
     try {
-      await action.click({ timeout: Math.min(750, Math.max(1, deadline - Date.now())) });
-      if (opensLibrary) return;
+      const timeout = Math.min(2000, Math.max(1, deadline - Date.now()));
+      if (opensLibrary && await action.isVisible() && await action.isEnabled()) {
+        await action.press('Enter', { timeout });
+        await importFolder.waitFor({ state: 'visible', timeout });
+        return;
+      }
+      await action.click({ timeout });
     } catch (error) {
       if (error.name !== 'TimeoutError') throw error;
       lastTimeout = error;
@@ -79,7 +86,7 @@ async function openLibraryAfterOnboarding(page) {
     release: Boolean(document.querySelector('[data-testid="release-notes-dialog"]')),
     ponder: Boolean(document.querySelector('[data-testid="ponder-onboarding"]')),
     compactToggle: Boolean(document.querySelector('[data-testid="home-tabs-menu-toggle"]')),
-    localGroup: Boolean(document.querySelector('[data-home-group="local"]')),
+    localGroup: document.querySelector('[data-home-group="local"]')?.outerHTML.slice(0, 500) ?? null,
   }));
   console.error('Native library navigation state:', diagnostic);
   throw new Error('Could not open the library after startup onboarding', { cause: lastTimeout });

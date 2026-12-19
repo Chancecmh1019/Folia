@@ -58,11 +58,11 @@ describe('YouTube Music metadata preference', () => {
         await expect(requestYtm('song_detail', { id: 'testId00001' })).resolves.toBe('accepted');
     });
 
-    it.each(['ja', 'ko', 'zh-TW', 'zh-CN', 'en'])('reapplies saved %s on activation while leaving authentication unchanged', async language => {
+    it.each([['ja', 'ja'], ['ko', 'ko'], ['zh-TW', 'zh-TW'], ['zh-CN', 'zh-TW'], ['en', 'en']])('applies the saved %s preference as %s without changing authentication', async (language, expected) => {
         const { apply, call } = fixture(language);
         await expect(requestYtm('login_status')).resolves.toBe('accepted');
         await expect(requestYtm('search_songs', { query: 'x' })).resolves.toBe('accepted');
-        expect(apply.mock.calls).toEqual([[language]]);
+        expect(apply.mock.calls).toEqual([[expected]]);
         expect(call.mock.calls.map(args => args[1])).toEqual(['login_status', 'search_songs']);
     });
 });

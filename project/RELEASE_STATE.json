@@ -32,6 +32,13 @@
   "firstScheduledEvaluationTaipei": "2026-12-15T17:00:00+08:00",
   "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
   "currentCandidate": {
+    "version": "v0.0.1-dev.3",
+    "branch": "fix/folia-player-desktop",
+    "pullRequest": 126,
+    "published": false,
+    "limits": "The candidate requires native qualification and exact release artifacts. Live YouTube Music account playback and signed automatic installation are not confirmed."
+  },
+  "previousCandidate": {
     "version": "v0.0.1-dev.2",
     "branch": "release/desktop-0.0.1-dev.2",
     "sha": "7c8daf91429cfd4cc4c34b235f139769c87f9c4f",

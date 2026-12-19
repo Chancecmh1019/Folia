@@ -65,7 +65,7 @@ function printStartupErrorSummary(program, profile) {
 async function qualifyPlayer() {
   guardHostedWindows();
   assert.equal(process.env.FOLIA_WINDOWS_QUALIFICATION, '1');
-  const expandedSmoke = ['refs/heads/engineering/windows-folia-branding', 'refs/heads/engineering/dev2-parity-validation'].includes(process.env.GITHUB_REF);
+  const expandedSmoke = ['refs/heads/engineering/windows-folia-branding', 'refs/heads/engineering/dev2-parity-validation', 'refs/heads/fix/folia-player-desktop'].includes(process.env.GITHUB_REF);
   const onlineSmoke = expandedSmoke || ['refs/heads/engineering/windows-upstream-parity',
     'refs/heads/engineering/store-traditional-and-identity'].includes(process.env.GITHUB_REF);
   const sources = expandedSmoke ? 'qq,kugou,ytm,bodian,fnmusic,lxmusic' : onlineSmoke ? 'qq,kugou,ytm' : '';
@@ -204,7 +204,8 @@ async function qualifyPlayer() {
     version: manifest.version,
     installedActualPlayer: true,
     offlinePlaybackPassed: true,
-    preservedBothProfiles: true,
+    preservedBaselineProfile: true,
+    removedPlayerProfile: true,
     passed: true,
   };
   if (expandedSmoke) await stageVerifiedInstaller(installer, runnerTemp, proof, installerSha256);
@@ -212,6 +213,6 @@ async function qualifyPlayer() {
 }
 
 qualifyPlayer().catch(error => {
-  console.error(error.message);
+  console.error(error);
   process.exitCode = 1;
 });

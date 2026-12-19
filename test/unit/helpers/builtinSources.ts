@@ -145,11 +145,13 @@ export const registerBuiltinSources = async ({ root = BUILTIN_SOURCES_ROOT }: { 
             for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
                 const language = file.slice(0, -'.json'.length);
                 const data = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8')) as Record<string, unknown>;
-                i18n.addResourceBundle(language, namespace, data, true, true);
-                languages.push(language);
                 if (language === 'zh-CN') {
+                    if (fs.existsSync(path.join(localeDir, 'zh-TW.json'))) continue;
                     i18n.addResourceBundle('zh-TW', namespace, locales.toTraditionalLocale(data) as Record<string, unknown>, true, true);
                     languages.push('zh-TW');
+                } else {
+                    i18n.addResourceBundle(language, namespace, data, true, true);
+                    languages.push(language);
                 }
             }
         }

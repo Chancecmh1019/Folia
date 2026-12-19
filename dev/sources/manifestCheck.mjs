@@ -60,9 +60,9 @@ export const checkBuiltinSourceDir = (dir, { table = BUILTIN_SOURCE_TABLE } = {}
     const locales = path.join(dir, 'locales');
     if (fs.existsSync(locales)) {
         const files = fs.readdirSync(locales);
-        const lacking = SOURCE_LANGUAGES.filter((language) => !files.includes(`${language}.json`));
+        const fileLanguages = files.includes('zh-TW.json') ? SOURCE_LANGUAGES.filter(language => language !== 'zh-CN') : SOURCE_LANGUAGES;
+        const lacking = fileLanguages.filter((language) => !files.includes(`${language}.json`));
         if (lacking.length > 0) problems.push(`locales/ 缺 ${lacking.map((language) => `${language}.json`).join('、')}`);
-        if (files.includes('zh-TW.json')) problems.push('locales/zh-TW.json 由构建从 zh-CN.json 生成，不手写');
     }
     if (fs.existsSync(path.join(dir, 'folium.sig.json'))) problems.push('内置副本不带签名文件（folium.sig.json）');
     return problems;

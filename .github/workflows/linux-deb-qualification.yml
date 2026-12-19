@@ -15,8 +15,8 @@ jobs:
     timeout-minutes: 40
     env:
       FOLIA_LINUX_QUALIFICATION: '1'
-      FOLIA_BUNDLED_SOURCES: ${{ (github.ref_name == 'engineering/dev2-parity-validation' || github.ref_name == 'engineering/linux-folia-branding') && 'qq,kugou,ytm,bodian,fnmusic,lxmusic' || '' }}
-      FOLIA_LYRIC_FALLBACK_PLATFORMS: ${{ (github.ref_name == 'engineering/dev2-parity-validation' || github.ref_name == 'engineering/linux-folia-branding') && 'qq,kugou,netease' || '' }}
+      FOLIA_BUNDLED_SOURCES: ${{ (github.ref_name == 'engineering/dev2-parity-validation' || github.ref_name == 'engineering/linux-folia-branding' || github.ref_name == 'fix/folia-player-desktop') && 'qq,kugou,ytm,bodian,fnmusic,lxmusic' || '' }}
+      FOLIA_LYRIC_FALLBACK_PLATFORMS: ${{ (github.ref_name == 'engineering/dev2-parity-validation' || github.ref_name == 'engineering/linux-folia-branding' || github.ref_name == 'fix/folia-player-desktop') && 'qq,kugou,netease' || '' }}
       FOLIA_COMMIT_NAME_LOOKUP: 'off'
       ELECTRON: 'true'
       ELECTRON_DEV: 'false'
