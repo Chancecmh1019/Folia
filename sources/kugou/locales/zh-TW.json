@@ -1,0 +1,18 @@
+{
+  "name": {
+    "short": "酷狗",
+    "lyrics": "酷狗音樂"
+  },
+  "login": {
+    "title": "使用酷狗音樂APP掃碼",
+    "note": "開啟酷狗音樂APP掃描二維碼"
+  },
+  "cloud": {
+    "name": "音樂雲盤"
+  },
+  "listeningRank": {
+    "week": "聽歌排行 · 最近一週",
+    "all": "聽歌排行 · 所有時間",
+    "description": "按這個帳號在平臺上的收聽記錄排出的歌"
+  }
+}

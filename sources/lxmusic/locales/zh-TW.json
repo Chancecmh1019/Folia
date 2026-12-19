@@ -1,0 +1,46 @@
+{
+  "name": {
+    "full": "洛雪音源",
+    "short": "洛雪"
+  },
+  "availability": {
+    "noScript": "還沒有匯入自定義源指令碼。在命令面板裡執行「洛雪音源：匯入自定義源指令碼…」。"
+  },
+  "platform": {
+    "kw": "酷我",
+    "kg": "酷狗",
+    "tx": "QQ 音樂",
+    "wy": "網易雲",
+    "other": "當前平臺"
+  },
+  "explore": {
+    "charts": {
+      "kw": "酷我的榜單",
+      "kg": "酷狗的榜單",
+      "tx": "QQ 音樂的榜單",
+      "wy": "網易雲的榜單",
+      "other": "榜單"
+    }
+  },
+  "import": {
+    "cancelled": "沒有選檔案",
+    "done": "已匯入「{{name}}」並設為當前的指令碼",
+    "failed": {
+      "too-large": "檔案太大：單個指令碼最多 2 MB",
+      "not-a-script": "這不是洛雪的自定義源指令碼",
+      "no-platform": "指令碼沒有宣告它支援酷我、酷狗、QQ 音樂或網易雲中的任何一家",
+      "too-many": "指令碼太多了：先移除一個再匯入",
+      "load-failed": "指令碼沒能執行起來（它沒有報告自己支援哪些平臺）",
+      "unreadable": "讀不了這個檔案"
+    }
+  },
+  "select": {
+    "done": "現在用「{{name}}」"
+  },
+  "remove": {
+    "done": "已移除「{{name}}」"
+  },
+  "platformSwitch": {
+    "done": "現在搜{{platform}}"
+  }
+}

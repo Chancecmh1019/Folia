@@ -1,0 +1,85 @@
+{
+  "name": {
+    "short": "QQ音樂",
+    "lyrics": "QQ 音樂"
+  },
+  "login": {
+    "title": "掃碼登入QQ音樂",
+    "titleAppScan": "掃描 QR 碼登入 QQ 音樂",
+    "note": "請選擇與帳號一致的登入方式：QQ 掃碼或微信掃碼",
+    "noteAppScan": "請開啟已登入的 QQ、微信或 QQ 音樂 App，任選一個掃描此 QR 碼。",
+    "noteWithApp": "請按您要用來掃碼的 App 選擇方式。QQ App 與 QQ 音樂 App 是不同的應用程式。",
+    "method": {
+      "mobile": "使用 QQ App 掃碼",
+      "wechat": "使用微信 App 掃碼",
+      "qqMusic": "使用 QQ 音樂 App 掃碼"
+    },
+    "case": {
+      "restart": "請重啟 Folia 後重試",
+      "deviceLimit": "請開啟 QQ 音樂 App，進入「設定」，滑到最下面點「裝置管理」，移除不用的裝置後再掃碼",
+      "wrongScanApp": "若要使用 QQ 音樂 App，請選擇該掃碼方式；也可以使用 QQ App 掃描目前的 QR 碼。",
+      "wrongScanAppMobileOnly": "請使用 QQ App（不是 QQ 音樂 App）掃描此 QR 碼。",
+      "accountBanned": "這個帳號已被封禁，無法登入",
+      "accountRestricted": "這個帳號暫時被限制登入",
+      "accountBinding": "這個帳號的繫結有問題，請在 QQ 音樂 App 裡檢查帳號繫結"
+    }
+  },
+  "explore": {
+    "radar": "刷歌模式",
+    "dailySongs": "每日推薦",
+    "feedForYou": "為你推薦",
+    "recommendedPlaylists": "推薦歌單",
+    "charts": "排行榜",
+    "newSongs": "新歌速遞",
+    "newAlbums": "新碟上架",
+    "similar": "與《{{name}}》相似"
+  },
+  "guessYouLike": {
+    "name": "猜你喜歡",
+    "description": "QQ 音樂的猜你喜歡電臺，播放時可以換聽歌模式",
+    "suggested": "為你建議",
+    "other": "其他"
+  },
+  "fm": {
+    "mode": {
+      "DEFAULT": "預設",
+      "FAMILIAR": "熟悉",
+      "EXPLORE": "探索",
+      "SCENE_RCMD": "場景"
+    },
+    "category": {
+      "mood": "情緒",
+      "activity": "場景",
+      "genre": "曲風",
+      "language": "語種"
+    }
+  },
+  "listeningRank": {
+    "week": "聽歌排行 · 本週",
+    "weekDescription": "QQ 音樂的本週排行，從週一算起，這一週沒過完就只算到今天",
+    "year": "聽歌排行 · 年榜",
+    "yearDescription": "QQ 音樂的年榜，統計去年一整年（1 月 1 日到 12 月 31 日）"
+  },
+  "cloud": {
+    "name": "雲盤",
+    "description": "微雲音樂網盤"
+  },
+  "preferences": {
+    "note": "儲存在帳號上，會影響所有推薦的歌",
+    "familiarity": "歌曲熟悉度",
+    "familiarityExplore": "更探索",
+    "keep": "保持現狀",
+    "familiarityFamiliar": "更熟悉",
+    "mood": "音樂情緒",
+    "moodSad": "更傷感",
+    "moodHappy": "更歡快",
+    "coverLive": "翻唱與現場",
+    "instrumental": "純音樂",
+    "mandarin": "國語",
+    "english": "英語",
+    "japanese": "日語",
+    "korean": "韓語",
+    "cantonese": "粵語",
+    "ai": "AI 歌曲"
+  }
+}

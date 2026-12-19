@@ -288,7 +288,7 @@ export const buildSources = async ({
 };
 
 /*
- * watch：先全量构建，再盯着 `root`、`extra` 和 kit：改了哪个音源目录里的文件就只重建它，改了 kit 重建全部。
+ * Build once, then rebuild the changed source or all sources when a shared input changes.
  * 构建出错只打出来，接着盯（开发时改到一半的代码不该让它停下）。返回停止函数。
  */
 /** @param {{ root?: string, outRoot?: string, extra?: string[], bundled?: string }} [options] */
@@ -297,7 +297,7 @@ export const watchSources = async (options = {}) => {
     const cache = new Map();
     const report = (result) => {
         result.warnings.forEach((warning) => log(`${result.id}: ${warning}`));
-        log(result.changed.length > 0 ? `${result.id}: 已构建（${result.fingerprint}，改了 ${result.changed.join('、')}）` : `${result.id}: 没有变化`);
+        log(result.changed.length > 0 ? `${result.id}: built (${result.fingerprint}, changed: ${result.changed.join(', ')})` : `${result.id}: unchanged`);
     };
     try {
         const { results } = await buildSources({ root, outRoot, extra, bundled, cache });
@@ -380,7 +380,7 @@ const main = async () => {
     const { results, bundledIds } = await buildSources(options);
     for (const result of results) {
         result.warnings.forEach((warning) => log(`${result.id}: ${warning}`));
-        log(`${result.id}: ${result.changed.length > 0 ? `已构建（${result.fingerprint}）` : '没有变化'}`);
+        log(`${result.id}: ${result.changed.length > 0 ? `built (${result.fingerprint})` : 'unchanged'}`);
     }
     if (results.length === 0) log(`${path.relative(ROOT, options.root)} 里没有要构建的音源`);
     if (options.stamp) {

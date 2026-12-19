@@ -1,0 +1,24 @@
+{
+  "name": {
+    "short": "飛牛"
+  },
+  "login": {
+    "title": "登入飛牛音樂",
+    "note": "填入你的飛牛音樂伺服器位址與帳號，暢聽 NAS 私有音樂庫"
+  },
+  "form": {
+    "serverUrl": "伺服器位址",
+    "serverUrlPlaceholder": "例如: http://192.168.1.10:5666 或純 FN ID（如 mynas）",
+    "username": "帳號",
+    "usernamePlaceholder": "飛牛音樂帳號或 NAS 帳號",
+    "password": "密碼",
+    "submit": "登入",
+    "note": "輸入你的飛牛（fnOS）音樂伺服器位址（區域網位址或純 FN ID）與帳號密碼"
+  },
+  "error": {
+    "badCredentials": "帳號或密碼錯誤",
+    "network": "無法連線伺服器，請檢查位址與網路",
+    "badResponse": "伺服器返回了無法識別的響應",
+    "badServerUrl": "伺服器位址無效，例如：http://192.168.1.10:5666"
+  }
+}

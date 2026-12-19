@@ -1,0 +1,11 @@
+{
+  "name": {
+    "short": "Apple Music"
+  },
+  "login": {
+    "title": "登入 Apple Music",
+    "note": "請在 Apple 視窗中登入，密碼只會交給 Apple。"
+  },
+  "linuxUnsupported": "Linux 暫未支援",
+  "libraryPlaylistName": "全部歌曲"
+}
