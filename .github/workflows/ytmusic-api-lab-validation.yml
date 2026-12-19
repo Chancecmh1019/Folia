@@ -43,6 +43,10 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Test YT Music adapter and existing guest flow
         run: npm exec -- vitest run -c vitest.config.ts test/unit/web/ytMusicApiTransport.test.ts test/unit/web/guestCatalogTransport.test.ts test/unit/web/guestAudio.test.ts
+      - name: Install Chromium for isolated native audio acceptance
+        run: npm exec -- playwright install --with-deps chromium
+      - name: Test real Folia search and audio transport in Chromium
+        run: npm exec -- playwright test --project=e2e --workers=1 test/ui/ytMusicApiLab.spec.ts
       - name: Strict TypeScript check
         run: npm run typecheck
       - name: Build web candidate without enabling the lab source
