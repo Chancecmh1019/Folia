@@ -88,7 +88,7 @@ const first = async (query: string, providerId = SOURCE): Promise<UnifiedSong> =
 beforeAll(async () => {
     // The mod's locale files, as the client loader would load them (runtime/modLocales.ts).
     const fs = await import('node:fs');
-    for (const language of ['zh-CN', 'en']) {
+    for (const language of ['zh-TW', 'en']) {
         const file = path.resolve(__dirname, '../../../dev/folium/sample-source-full/locales', `${language}.json`);
         i18n.addResourceBundle(language, `folium-mod/${MOD_ID}`, JSON.parse(fs.readFileSync(file, 'utf8')), true, true);
     }
@@ -115,10 +115,10 @@ describe('sample-source-full through omni', () => {
     });
 
     it('registers both sources, with names from its own locale files and flags from its capabilities', () => {
-        expect(api.host.folium).toEqual({ major: 2, minor: 2 });
+        expect(api.host.folium).toEqual({ major: 2, minor: 3 });
         const summary = omni.getProviderSummaries().find((entry) => entry.providerId === SOURCE);
         expect(summary).toBeDefined();
-        expect(i18n.t(summary!.shortNameKey!, { lng: 'zh-CN' })).toBe('契约测试');
+        expect(i18n.t(summary!.shortNameKey!, { lng: 'zh-TW' })).toBe('契約測試');
         expect(i18n.t(summary!.shortNameKey!, { lng: 'en' })).toBe('Fixture');
         expect(omni.getProviderMark(SOURCE)).toEqual({ letter: '契', color: '#6b7cff' });
         expect(omni.getProviderCapabilities(SOURCE)).toMatchObject({
@@ -211,7 +211,7 @@ describe('sample-source-full through omni', () => {
     });
 
     it('auth@1: a sign-in by code, the account, and signing out', async () => {
-        expect(i18n.t(omni.getLoginTexts(SOURCE)!.title, { lng: 'zh-CN' })).toBe('登录契约测试音源');
+        expect(i18n.t(omni.getLoginTexts(SOURCE)!.title, { lng: 'zh-TW' })).toBe('登入契約測試音源');
         const { key, imageUrl } = await omni.startLogin(SOURCE);
         expect(imageUrl).toMatch(/^data:image\/svg\+xml,/);
         expect(omni.getLoginTtlMs(SOURCE)).toBe(120000);
