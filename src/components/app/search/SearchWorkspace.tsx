@@ -24,7 +24,6 @@ import { getHearthisPlayer, type HearthisPlayer } from '../../../services/online
 import { getCommonsRecording } from '../../../services/onlineMusic/commonsPlayback';
 import type { CommonsRecording } from '../../../services/onlineMusic/web/commonsRecordings';
 import CommonsRecordingDialog from './CommonsRecordingDialog';
-import OfficialSoundCloudWidgetDialog, { officialSoundCloudCopy } from './OfficialSoundCloudWidgetDialog';
 import ThemedDialog from '../../shared/ThemedDialog';
 import './search.css';
 
@@ -87,7 +86,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     resolveTrackDisplay,
     hasLocalSongs,
 }) => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const {
         searchQuery,
         submittedQuery,
@@ -121,10 +120,6 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         setSearchQuery: state.setSearchQuery,
         setSearchScrollTop: state.setSearchScrollTop,
     })));
-    const [soundCloudPlayerOpen, setSoundCloudPlayerOpen] = useState(false);
-    useEffect(() => {
-        if (!isSearchOpen) setSoundCloudPlayerOpen(false);
-    }, [isSearchOpen]);
     const [commonsPlayer, setCommonsPlayer] = useState<CommonsRecording | null>(null);
     useEffect(() => {
         if (!isSearchOpen || searchSourceTab !== 'wikimedia-commons') setCommonsPlayer(null);
@@ -155,9 +150,6 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     const isCollectionKind = searchKind !== 'song';
     const resultCount = isCollectionKind ? collections.length : results.length;
     const { sources, activeProviderId, runtime, sourceNotices } = useSearchSources(hasLocalSongs);
-    const soundCloudPlayerEnabled = runtime === 'web' && import.meta.env.VITE_FOLIA_SOUNDCLOUD_WIDGET !== 'false';
-    const playerLanguage = i18n.resolvedLanguage ?? i18n.language ?? 'en';
-    const soundCloudPlayerLabel = officialSoundCloudCopy(playerLanguage).title;
     const sourceNotice = sourceNotices.get(searchSourceTab);
     const sourceNoticeKey = sourceNotice && (runtime === 'desktop' && sourceNotice === 'backend-missing'
         ? 'search.desktopBackendMissing'
@@ -188,7 +180,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     }, [activeProviderId, isSearchOpen, onSubmitSearch, sources, submittedQuery]);
 
     useEffect(() => {
-        if (!isSearchOpen || hasCollection || providerPlayer || commonsPlayer || soundCloudPlayerOpen) return;
+        if (!isSearchOpen || hasCollection || providerPlayer || commonsPlayer) return;
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
@@ -197,14 +189,10 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [commonsPlayer, hasCollection, isSearchOpen, onClose, providerPlayer, soundCloudPlayerOpen]);
+    }, [commonsPlayer, hasCollection, isSearchOpen, onClose, providerPlayer]);
 
     return (
         <>
-        {soundCloudPlayerOpen && soundCloudPlayerEnabled && isSearchOpen && (
-            <OfficialSoundCloudWidgetDialog query={searchQuery.trim() || submittedQuery} isDaylight={isDaylight}
-                onClose={() => setSoundCloudPlayerOpen(false)} onLoad={onPauseBeforeProviderPlayer} />
-        )}
         {commonsPlayer && isSearchOpen && searchSourceTab === 'wikimedia-commons' && (
             <CommonsRecordingDialog key={commonsPlayer.id} recording={commonsPlayer} isDaylight={isDaylight}
                 onClose={() => setCommonsPlayer(null)} onPlay={onPauseBeforeProviderPlayer} />
@@ -275,6 +263,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
 
                         <SearchTabs
                             sources={sources}
+                            showSourceTabs={runtime !== 'web' || sources.length > 1}
                             source={searchSourceTab}
                             kinds={kinds}
                             kind={searchKind}
@@ -283,11 +272,6 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                         />
 
                         <div className="search-meta">
-                            {soundCloudPlayerEnabled && (
-                                <button type="button" className="search-flat-button" onClick={() => setSoundCloudPlayerOpen(true)}>
-                                    {soundCloudPlayerLabel}
-                                </button>
-                            )}
                             <span>{getSourceLabel(searchSourceTab)}</span>
                             {!isSearching && resultCount > 0 && (
                                 <span>{t('search.resultCount', { n: countLabel })}</span>
