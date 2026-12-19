@@ -2,11 +2,12 @@ import { createYtMusicApiTransport, YTMUSIC_API_SOURCE_ID, ytMusicApiBase, ytMus
 import { registerFoliumWebSource } from './foliumWebSource';
 
 const QA_ORIGIN = 'https://folia-native-audio-qa.folia-one.pages.dev';
+const PR123_ORIGIN = 'https://engineering-ytmusic-api-isol.folia-one.pages.dev';
 type LabConfig = { ytMusicApiLab?: boolean; ytMusicApiBase?: string };
 
 /** Explicitly gated lab source: never enabled on Production or without operator-provided backend. */
 export async function registerYtMusicApiLabSource(): Promise<boolean> {
-    if (typeof window === 'undefined' || window.location.origin !== QA_ORIGIN) return false;
+    if (typeof window === 'undefined' || ![QA_ORIGIN, PR123_ORIGIN].includes(window.location.origin)) return false;
     const config = window.__FOLIA_RUNTIME_CONFIG__ as (typeof window.__FOLIA_RUNTIME_CONFIG__ & LabConfig) | undefined;
     const buildOptIn = import.meta.env.VITE_FOLIA_YTMUSIC_API_LAB === 'true';
     if (config?.ytMusicApiLab !== true && !buildOptIn) return false;
