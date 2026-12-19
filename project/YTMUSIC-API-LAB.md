@@ -6,7 +6,7 @@ This branch adds an **experimental, opt-in client adapter** for [Argha2004/YT-Mu
 
 The adapter reuses the existing Folium `search@1`, `songs@1`, and `playback.audio@1` capabilities and Folia's native HTML audio playback. No iframe, duplicate deck, audio file, upstream cookie, or server-side media proxy is introduced in Folia.
 
-It is **hard-gated** to the isolated Pages host `https://folia-native-audio-qa.folia-one.pages.dev`. Production, desktop and all other origins ignore the adapter even if configuration is present.
+It is **hard-gated** to the two isolated Pages preview hosts `https://folia-native-audio-qa.folia-one.pages.dev` and `https://engineering-ytmusic-api-isol.folia-one.pages.dev`. Production, desktop and all other origins ignore the adapter even if configuration is present.
 
 On that QA host the operator may enable it explicitly in the web build:
 
@@ -19,7 +19,56 @@ Alternatively, a trusted deployment may place `{ytMusicApiLab: true, ytMusicApiB
 
 Registration requires a health response `{"status":"online","service":"YouTube Music REST API"}` from `/health`. A valid health response **only validates the API shape**; it is not a playback acceptance test.
 
-The source searches `/api/search?q=...&filter=songs&limit=...` and returns `/api/stream/{videoId}` as a native playback candidate after checking the selected song ID, duration and metadata against the search result. Any actual playback depends on a separately configured upstream API.
+The source searches `/api/search?q=...&filter=songs&limit=...` and checks the selected song ID, duration and metadata. Before giving the native player `/api/stream/{videoId}`, it separately probes `GET` with `Range: bytes=0-1` and requires a `206` response with an `audio/*` MIME type and a valid `Content-Range`. Redirects, JSON errors and a plain `200` are rejected. This short probe **does not prove** that the whole recording plays or stays available. Any actual playback depends on a separately configured upstream API.
+
+
+## Real deployment and QA acceptance status (2026-12-19)
+
+The independently maintained [Folia-Resolver-Lab](https://github.com/Chancecmh1019/Folia-Resolver-Lab)
+contains a Cloudflare Worker that serves **one original 159-second synthesized WAV** by default.
+It is **not** a hosted full YouTube Music audio library. Its separate
+`/api/ytmusic/search` is catalog **metadata** only and does not populate
+the native playable `/api/search` source. Treating its YouTube metadata as
+if it were an available `/api/stream/{videoId}` is incorrect.
+
+The Lab repository's GitHub Actions deploy steps were **skipped** on
+2026-12-19 because `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+were not configured. A green workflow conclusion in this state means
+**test succeeded, NOT Worker deployed**. Do not guess a `workers.dev` URL.
+
+When an operator has deployed and verified an authorized Worker/API
+origin, use **only** the two isolated QA sites, and set deployment env:
+
+```text
+FOLIA_YTMUSIC_API_LAB=true
+FOLIA_YTMUSIC_API_BASE=https://the-real-verified-audio-api-origin.example
+```
+
+The Cloudflare Web Worker `/runtime-config.js` endpoint maps those settings
+to the browser's `ytMusicApiLab` and `ytMusicApiBase` values. No URL is
+exposed unless the flag is `true` and the origin is clean HTTPS without
+credentials, path, query or fragment. This config is deliberately ignored
+by the native adapter outside its two QA preview hosts.
+
+Perform these checks **from the actual preview browser** (not only from CI):
+1. Call the resolved API `/health` and confirm a recognized service response.
+2. Search for `Folia QA`; verify one original synthesized track from the
+   independently deployed Resolver-Lab; attempt single-click native playback.
+3. Confirm `/api/stream/FOLIALAB001` returns real WAV bytes and seekable
+   `206` with correct CORS headers; verify decoded audible PCM after 30 seconds,
+   after seeking near the end and following pause/resume.
+4. Confirm invalid IDs, HTML or JSON stream errors, expired URLs, 403, 429
+   and non-seekable responses are rejected instead of displayed as music.
+5. Do not report any commercial YouTube Music song as playable without its own
+   verified full-length, third-party-authorized playback source and recording
+   identity test.
+
+The third-party [Argha2004/YT-Music-API](https://github.com/Argha2004/YT-Music-API)
+is a **Node.js** service, not a drop-in Cloudflare Worker. Its README documents
+reversed-engineered Innertube and audio relay behavior; a deployed health
+endpoint alone does not establish licensing or guarantee audio delivery. This
+integration does not implement cookie extraction, authentication bypass,
+media downloading or GoogleVideo relaying.
 
 ## Qualification gates
 
