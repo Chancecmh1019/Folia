@@ -1,18 +1,18 @@
 {
   "lastPublished": {
-    "version": "v0.0.1-dev.2",
-    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.2",
-    "sha": "54cc5088723022f3b75c66e8014e07e885e0963c",
-    "publishedAt": "2026-12-18T11:37:19Z",
+    "version": "v0.0.1-dev.3",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3",
+    "sha": "73b71ff4404035076c1cebad14b09931dacbba5b",
+    "publishedAt": "2026-12-19T13:27:43Z",
     "prerelease": true,
     "assets": [
-      "Folia-0.0.1-dev.2-linux-x64.deb",
-      "Folia-0.0.1-dev.2-macos-arm64.dmg",
-      "Folia-0.0.1-dev.2-web.tar.gz",
-      "Folia-0.0.1-dev.2-windows-x64-setup.exe",
+      "Folia-0.0.1-dev.3-linux-x64.deb",
+      "Folia-0.0.1-dev.3-macos-arm64.dmg",
+      "Folia-0.0.1-dev.3-web.tar.gz",
+      "Folia-0.0.1-dev.3-windows-x64-setup.exe",
       "SHA256SUMS.txt"
     ],
-    "limits": "Public release and checksums are separate from current Cloudflare deployment, exact downloaded-image acceptance and real provider accounts."
+    "limits": "Automatic installation is disabled. Windows installer is unsigned. macOS arm64 is ad-hoc signed, not notarized; ordinary downloaded first launch is not verified. YouTube Music private uploads are not playable natively."
   },
   "publicReleaseNotes": "English only, without a language heading. In-app notes remain localized.",
   "initialCandidate": {
@@ -24,10 +24,10 @@
     "historical": true
   },
   "platforms": {
-    "Web": "Dev.2 archive published. Check Cloudflare Production independently against the final release SHA.",
-    "Windows": "Dev.2 x64 setup published. Dev.3 native close-to-tray verification is required.",
-    "macOS": "Dev.2 arm64 disk image published. Hosted mounted/copy launch does not establish downloaded first launch or notarization.",
-    "Linux": "Dev.2 x64 DEB published. Match the dev.3 archive to the candidate SHA."
+    "Web": "Cloudflare Pages Production and the Web archive were verified at the published SHA.",
+    "Windows": "Published x64 setup; hosted installed playback continued after closing the window.",
+    "macOS": "Published arm64 DMG; hosted mount, copy and offline playback passed. Ordinary downloaded first launch was not verified.",
+    "Linux": "Published x64 DEB; hosted install, offline playback and removal passed."
   },
   "firstScheduledEvaluationTaipei": "2026-12-15T17:00:00+08:00",
   "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
@@ -35,9 +35,10 @@
     "version": "v0.0.1-dev.3",
     "branch": "fix/folia-player-desktop",
     "pullRequest": 126,
-    "published": false,
-    "limits": "The exact final source needs four-platform qualification, with installed Windows background playback, profile safety and ordinary downloaded macOS first launch checked separately. Private YouTube Music uploads are not playable natively. Automatic installation remains disabled.",
-    "baseRelease": "v0.0.1-dev.2"
+    "published": true,
+    "limits": "Automatic installation is disabled. Windows installer is unsigned. macOS arm64 is ad-hoc signed, not notarized; ordinary downloaded first launch is not verified. YouTube Music private uploads are not playable natively.",
+    "baseRelease": "v0.0.1-dev.2",
+    "sha": "73b71ff4404035076c1cebad14b09931dacbba5b"
   },
   "previousCandidate": {
     "version": "v0.0.1-dev.2",
@@ -118,5 +119,20 @@
       "SHA256SUMS.txt"
     ],
     "limits": "Publication is verified; it does not establish macOS notarization, real service account acceptance or the deployed previous host revision."
+  },
+  "priorPublishedDevTwo": {
+    "version": "v0.0.1-dev.2",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.2",
+    "sha": "54cc5088723022f3b75c66e8014e07e885e0963c",
+    "publishedAt": "2026-12-18T11:37:19Z",
+    "prerelease": true,
+    "assets": [
+      "Folia-0.0.1-dev.2-linux-x64.deb",
+      "Folia-0.0.1-dev.2-macos-arm64.dmg",
+      "Folia-0.0.1-dev.2-web.tar.gz",
+      "Folia-0.0.1-dev.2-windows-x64-setup.exe",
+      "SHA256SUMS.txt"
+    ],
+    "limits": "Public release and checksums are separate from current Cloudflare deployment, exact downloaded-image acceptance and real provider accounts."
   }
 }

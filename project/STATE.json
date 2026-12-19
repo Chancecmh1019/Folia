@@ -30,11 +30,11 @@
     "dev2ProfileAndReleaseNotes": "Desktop apps now use Folia and migrate an absent destination from the known dev.1 folia-player directory without merging existing directories. Web and desktop share the localized 13-item dev.2 changelog compared with dev.1 fdb624d. Renderer catalogs match all 7,113 leaves in all four languages. NSIS four-language resources and migration are covered locally; run same-revision Windows x64, macOS arm64, Linux x64 and Web qualification before integration. Real source sessions, normal macOS notarized first launch and signed updater installation are not complete."
   },
   "release": {
-    "tag": "v0.0.1-dev.2",
-    "target": "54cc5088723022f3b75c66e8014e07e885e0963c",
-    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.2",
+    "tag": "v0.0.1-dev.3",
+    "target": "73b71ff4404035076c1cebad14b09931dacbba5b",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3",
     "kind": "prerelease",
-    "publishedAt": "2026-12-18T11:37:19Z"
+    "publishedAt": "2026-12-19T13:27:43Z"
   },
   "scopeDecision": {
     "asOf": "2026-12-18T10:12:00+08:00",
@@ -181,12 +181,12 @@
     "objective": "v0.0.1-dev.3 coordinated qualification for desktop identity and YouTube Music library fixes",
     "pullRequest": 126,
     "branch": "fix/folia-player-desktop",
-    "productionStatus": "Not promoted by this candidate; merging main triggers Cloudflare Pages Production automatically.",
-    "pending": "Exact corrected candidate qualification and public SHA verification; live provider account and playback confirmation are separate."
+    "productionStatus": "Cloudflare Pages Production https://folia-one.pages.dev/ verified at 73b71ff4404035076c1cebad14b09931dacbba5b.",
+    "pending": "Ordinary downloaded macOS first launch, personal Windows profile upgrade, and live signed-in provider acceptance remain separate from publication."
   },
   "dev3ReleaseCandidate": {
     "version": "v0.0.1-dev.3",
-    "published": false,
+    "published": true,
     "base": "54cc5088723022f3b75c66e8014e07e885e0963c",
     "notes": "updates/latest.en.md",
     "gates": [
@@ -195,6 +195,7 @@
       "profile upgrade, resume and rollback with disposable data",
       "ordinary downloaded macOS first launch",
       "Cloudflare Production receipt before saying Web is live"
-    ]
+    ],
+    "sha": "73b71ff4404035076c1cebad14b09931dacbba5b"
   }
 }
