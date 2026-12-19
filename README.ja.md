@@ -31,7 +31,7 @@ Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの�
 
 **本配布版の正式な配布元は [Chancecmh1019/Folia Releases](https://github.com/Chancecmh1019/Folia/releases) のみです。** 上流版や第三者のインストーラーは本配布版とは別のものです。
 
-公開済みプレリリース： [v0.0.1-dev.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.2)
+公開済みプレリリース： [v0.0.1-dev.3](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3)
 
 このソースは **v0.0.1-dev.3** に対応しています。[変更一覧](updates/latest.en.md)を参照し、公開状況と配布ファイルは GitHub Releases で確認してください。
 
@@ -56,7 +56,7 @@ Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの�
 
 ## はじめに
 
-**Web 版：** [Folia One](https://folia-one.pages.dev/) を開くか、[v0.0.1-dev.2](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.2) の Web アーカイブをダウンロードしてください。公開サイトとアーカイブのリビジョンは別々に確認してください。
+**Web 版：** [Folia One](https://folia-one.pages.dev/) を開くか、[v0.0.1-dev.3](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3) の Web アーカイブをダウンロードしてください。公開サイトとアーカイブのリビジョンは別々に確認してください。
 
 **ウェブ版を自分で配信する：** [Cloudflare デプロイガイド](deploy/web/CLOUDFLARE_MIGRATION.md)をご覧ください。
 
