@@ -142,6 +142,12 @@ test('the actual Folia guest search reaches native audio, supports Range/seek an
             n.currentTime >= 119)), { timeout: 10_000 }).toBe(true);
 
     for (let i = 2; i <= 10; i++) {
+        // Starting playback replaces the Bravais search surface with the native stage.
+        // Return through the real Folia search seam; do not assume search rows remain mounted.
+        await page.locator('[data-bravais-seam-action="search"]:visible').first().tap();
+        await page.locator('input[name="bravais-search"]:visible').fill('Folia Lab Tone');
+        await page.locator('[data-bravais-seam-action="submit-search"]:visible').tap();
+        await page.locator('.search-sources').getByRole('button', { name: /YT-Music-API/u }).tap();
         const row = page.locator('.search-row').filter({ hasText: 'Folia Lab Tone ' + i }).first();
         await expect(row).toBeVisible();
         await row.getByRole('button', { name: /play/i }).first().tap();
