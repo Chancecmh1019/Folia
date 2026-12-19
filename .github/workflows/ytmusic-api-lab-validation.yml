@@ -47,6 +47,8 @@ jobs:
         run: npm exec -- playwright install --with-deps chromium
       - name: Test real Folia search and audio transport in Chromium
         run: npm exec -- playwright test --project=e2e --workers=1 test/ui/ytMusicApiLab.spec.ts
+      - name: Verify deployed Pages to Render API in real Chromium
+        run: npm exec -- playwright test --project=e2e --workers=1 test/ui/ytMusicApiLiveSmoke.spec.ts
       - name: Strict TypeScript check
         run: npm run typecheck
       - name: Build web candidate without enabling the lab source
