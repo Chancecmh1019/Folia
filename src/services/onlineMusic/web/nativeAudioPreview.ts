@@ -3,6 +3,7 @@ import { registerFoliumWebSource } from './foliumWebSource';
 
 export const NATIVE_AUDIO_QA_ID = 'folia-native-audio-qa';
 const QA_ORIGIN = 'https://folia-native-audio-qa.folia-one.pages.dev';
+const PR123_ORIGIN = 'https://engineering-ytmusic-api-isol.folia-one.pages.dev';
 const RECORDING_ID = 'original-sync-demo-v1';
 
 const track: FoliumSourceSong = {
@@ -52,12 +53,12 @@ export function createNativeAudioPreviewSource(origin: string): FoliumSourceDef 
 }
 
 export function registerNativeAudioPreviewSource(): boolean {
-    if (typeof window === 'undefined' || window.location.origin !== QA_ORIGIN) return false;
+    if (typeof window === 'undefined' || ![QA_ORIGIN, PR123_ORIGIN].includes(window.location.origin)) return false;
     const name = 'Folia QA · 原創音源測試';
     registerFoliumWebSource({
         package: { manifest: { id: NATIVE_AUDIO_QA_ID, name, version: '1.0.0',
             sources: [{ id: NATIVE_AUDIO_QA_ID, name, requires: ['search@1', 'songs@1', 'playback.audio@1', 'lyrics@1'] }] }, locales: {} },
-        create: () => createNativeAudioPreviewSource(QA_ORIGIN),
+        create: () => createNativeAudioPreviewSource(window.location.origin),
     });
     return true;
 }
