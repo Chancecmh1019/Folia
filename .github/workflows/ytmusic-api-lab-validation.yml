@@ -1,0 +1,49 @@
+name: Isolated YT Music API adapter checks
+
+on:
+  push:
+    branches:
+      - engineering/ytmusic-api-isolated-integration
+  pull_request:
+    branches:
+      - folia-native-audio-qa
+    paths:
+      - 'src/services/onlineMusic/web/ytMusicApi*.ts'
+      - 'src/services/onlineMusic/web/index.ts'
+      - 'test/unit/web/ytMusicApiTransport.test.ts'
+      - '.github/workflows/ytmusic-api-lab-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: folia-ytmusic-api-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.repository == 'Chancecmh1019/Folia'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      FOLIA_COMMIT_NAME_LOOKUP: 'off'
+      VITE_FOLIA_YTMUSIC_API_LAB: 'false'
+    steps:
+      - name: Checkout isolated revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test YT Music adapter and existing guest flow
+        run: npm exec -- vitest run -c vitest.config.ts test/unit/web/ytMusicApiTransport.test.ts test/unit/web/guestCatalogTransport.test.ts test/unit/web/guestAudio.test.ts
+      - name: Strict TypeScript check
+        run: npm run typecheck
+      - name: Build web candidate without enabling the lab source
+        run: npm run build
