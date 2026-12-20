@@ -82,3 +82,5 @@ npm run build
 <p align="center"><img src="public/icon.svg" width="42" alt="Folia"></p>
 <p align="center"><a href="https://github.com/chthollyphile/folia-major">原始專案</a> &nbsp; · &nbsp; 此發行版由社群獨立維護</p>
 <p align="center"><a href="CONTRIBUTORS.md">致謝</a> &nbsp; · &nbsp; <a href="NOTICE">NOTICE</a> &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a></p>
+
+[更新內容](updates/latest.zh-TW.md)

@@ -1,43 +1,34 @@
-# Folia v0.0.1-dev.3
+# Folia v0.0.1-dev.4
 
-以下是 Folia v0.0.1-dev.3 自 v0.0.1-dev.2 以來的變更。
+本版改善 YouTube Music 帳號連線復原、跨語言歌詞配對、專案文件與 Folium 模組相容性。
 
-## 新增功能
+[v0.0.1-dev.3 → v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/compare/v0.0.1-dev.3...v0.0.1-dev.4)
 
-- `feat(desktop):` Use Folia Player across desktop installations
-  安裝程式、捷徑、啟動項目與 Linux 媒體控制名稱統一為 Folia Player。Windows 安裝程式會建立桌面捷徑。
+## 新功能
 
-## 問題修正
+- `feat(folium):` Support Folium 2.3 modules
+  主程式支援 Folium 2.3，包括來源自訂登入表單與網頁版來源 API 版本識別；既有模組簽章與相容性檢查維持不變。
+- `feat(docs):` Redesign the project and documentation entry points
+  重新設計專案首頁與文件入口，以英文、繁體中文、日文、韓文整理播放器介紹、各平台下載、使用指南及原作致謝。
 
-- `fix(windows):` Continue playback after closing the window
-  Windows 預設在關閉視窗後繼續在系統匣播放。系統匣無法使用時會縮到工作列；您仍可變更關窗設定或明確退出。
-- `fix(profile):` Keep desktop data in Folia’s own profile
-  桌面版可將可辨識的 Folia 資料移至 Folia Player，兩個目錄同時存在時不會合併或覆寫。升降版前請備份設定、曲庫與工作階段；完整解除安裝 Windows 版可能移除目前的設定檔。
-- `fix(i18n):` Ship only the four supported interface and source languages
-  介面與八個內建音源的語言資源只保留繁體中文、英文、日文與韓文。音源名稱、說明與繁中文案使用一致用詞，對使用者統一稱「您」。
-- `fix(ytm):` Load Mixes and album recommendations from the signed-in account
-  混合播放清單與推薦專輯改由登入後的首頁讀取，並支援後續分頁。開啟 Mix 時沿用同一帳號，不以訪客佇列替代；仍待以您的帳號核對實際曲目。
-- `fix(ytm):` Label uploads consistently and expose explicit playback actions
-  網格、Bravais 與終端式檢視統一稱「上傳內容」。私人曲目可在 YouTube Music 官方播放器開啟對應歌曲，尚未支援在 Folia 原生播放器播放。
-- `fix(ytm):` Align catalog language settings with supported locales
-  YouTube Music 的曲目資料語言與四語設定一致。既有偏好會轉為支援的選項，不變更登入帳號或目前播放的歌曲。
-- `fix(queue):` Retain the full playlist when starting a filtered track
-  在網格篩選後點播一首歌，佇列仍保留整份歌單中可播放的曲目；批次操作維持原本的篩選範圍。
-- `fix(mods):` Check compatibility against the bundled Folium interface
-  模組相容性以 Folia Player 隨附的 Folium 介面版本判定；保留既有模組商店。
-- `fix(metadata):` Drop stale results when metadata sources disconnect
-  歌曲資訊來源全數中斷時，會清除舊結果與選取項目。來源恢復後重新查詢，不套用較早的回覆。
-- `fix(lyrics):` Recover QQ lyrics from one exact duplicate after a confirmed miss
-  確認符合的 QQ 曲目沒有歌詞後，Folia 最多再核對一筆嚴格相符的重複曲目，不以不同歌手、錄音或版本替代。連線錯誤不當作沒有歌詞。
-- `fix(web):` Keep QQ search visible and clarify guest-only access
-  保留網站搜尋頁的「QQ 音樂」頁籤。網站明確未設定登入時，會說明訪客搜尋，不顯示無效的掃碼操作。移除原 SoundCloud 官方播放器入口。
-- `fix(updates):` Find the matching official download for each supported platform
-  更新查詢使用 Folia 自己的 GitHub Releases，依平台與架構核對檔案。Intel Mac 只有在對應檔案已發布時才會提示下載；自動安裝仍停用。
-- `fix(packaging):` Remove obsolete upstream packaging and centralize project links
-  移除原作者專案的舊 AUR 打包設定，不變更 Folia 的 Debian 封裝。介面連結統一取用本專案地址，保留套件升級相容設定與必要署名。
+## 修正
 
+- `fix(ytm):` Add account-scoped playback actions for uploads
+  桌面版僅對目前登入帳號曲庫中列出的私人上傳曲目嘗試播放，並保留開啟 YouTube Music 播放器的操作。本版尚未以真實帳號確認播放。
+- `fix(ytm):` Make upload-list failures recoverable
+  格狀、Bravais 與終端風格檢視不再把暫時的帳號讀取失敗顯示為空清單；重試會保留已載入的曲目，從失敗的頁次繼續。
+- `fix(ytm):` Verify session rejection before signing out
+  另行確認帳號狀態，區分已失效的登入與暫時性錯誤。只重試符合條件的讀取，不重送寫入；非必要的曲目資料查詢失敗後會短暫暫停。
+- `fix(ytm):` Keep personal Mixes on the account route
+  從登入帳號首頁取得的個人合輯保留帳號識別；無法確認帳號時，不會以訪客結果取代。
+- `fix(ytm):` Honor catalog language and alternate artist credits
+  明確選擇日文時使用日文曲庫偏好；比對歌詞時，同一錄音可使用其他語言的曲名或演出者名稱再試一次。
+- `fix(lyrics):` Honor the QQ Only setting throughout lookup
+  選擇「僅使用 QQ 音樂」時，不會先閃現其他來源的快取歌詞，也不會在 QQ 未配對時沿用它們；仍會檢查歌曲版本及錄音是否相符。
+- `fix(i18n):` Polish Traditional Chinese and Folia diagnostics
+  校訂介面、內建來源及工具訊息的繁體中文用語。建置診斷使用 Folia 名稱，並保留版本提交資訊以利排查。
 
-## 平台與已知限制
+## 平台範圍
 
-- `scope(release):` Qualify the four release targets separately from live service accounts
-  預發布目標為 Windows x64、macOS Apple Silicon、Linux x64 與 Web。訪客目錄搜尋不代表可播全曲；YouTube Music 實帳號驗收與離線播放器測試分開。
+- `scope(release):` Separate four-platform release checks from live account tests
+  本版目標為 Windows x64、macOS Apple Silicon、Linux x64 與 Web。網頁版未新增訪客 YouTube Music 串流；自動安裝更新仍未啟用。

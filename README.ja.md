@@ -82,3 +82,5 @@ npm run build
 <p align="center"><img src="public/icon.svg" width="42" alt="Folia"></p>
 <p align="center"><a href="https://github.com/chthollyphile/folia-major">オリジナル版</a> &nbsp; · &nbsp; 独自に保守されている配布版</p>
 <p align="center"><a href="CONTRIBUTORS.md">謝辞</a> &nbsp; · &nbsp; <a href="NOTICE">NOTICE</a> &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a></p>
+
+[更新履歴](updates/latest.ja.md)

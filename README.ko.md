@@ -82,3 +82,5 @@ npm run build
 <p align="center"><img src="public/icon.svg" width="42" alt="Folia"></p>
 <p align="center"><a href="https://github.com/chthollyphile/folia-major">원본 프로젝트</a> &nbsp; · &nbsp; 독립적으로 관리되는 배포판</p>
 <p align="center"><a href="CONTRIBUTORS.md">기여자</a> &nbsp; · &nbsp; <a href="NOTICE">NOTICE</a> &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a></p>
+
+[릴리스 노트](updates/latest.ko.md)

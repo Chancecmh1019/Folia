@@ -82,3 +82,5 @@ npm run build
 <p align="center"><img src="public/icon.svg" width="42" alt="Folia"></p>
 <p align="center"><a href="https://github.com/chthollyphile/folia-major">Original project</a> &nbsp; · &nbsp; Independently maintained edition</p>
 <p align="center"><a href="CONTRIBUTORS.md">Credits</a> &nbsp; · &nbsp; <a href="NOTICE">NOTICE</a> &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a></p>
+
+[Release notes](updates/latest.en.md)

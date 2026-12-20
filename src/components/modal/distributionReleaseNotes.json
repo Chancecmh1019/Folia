@@ -2,22 +2,130 @@
   "byVersion": {
     "0.0.1-dev.4": {
       "intro": {
-        "en": "YouTube Music playback and account updates.",
-        "zh-TW": "改善 YouTube Music 播放與帳號連線。",
-        "ja": "YouTube Music の再生とアカウント接続を改善しました。",
-        "ko": "YouTube Music 재생과 계정 연결을 개선했습니다."
+        "en": "This release improves YouTube Music account recovery, localized lyric matching, documentation and Folium module compatibility.",
+        "zh-TW": "本版改善 YouTube Music 帳號連線復原、跨語言歌詞配對、專案文件與 Folium 模組相容性。",
+        "ja": "YouTube Music の接続復旧、多言語の歌詞照合、ドキュメント、Folium モジュールの互換性を改善しました。",
+        "ko": "YouTube Music 계정 연결 복구, 다국어 가사 매칭, 문서 및 Folium 모듈 호환성을 개선했습니다."
       },
       "changes": [
         {
-          "id": "ytm-uploads",
+          "id": "folium-23",
+          "kind": "feat",
+          "scope": "folium",
+          "summary": "Support Folium 2.3 modules",
+          "detail": {
+            "en": "The host exposes Folium 2.3, including provider-defined sign-in forms and the Web source API version. Existing module signature and compatibility checks remain in force.",
+            "zh-TW": "主程式支援 Folium 2.3，包括來源自訂登入表單與網頁版來源 API 版本識別；既有模組簽章與相容性檢查維持不變。",
+            "ja": "Folium 2.3 に対応し、ソース独自のログインフォームとウェブ版ソース API のバージョン確認を利用できます。署名と互換性の確認は従来どおりです。",
+            "ko": "Folium 2.3의 소스별 로그인 양식과 웹 소스 API 버전 확인을 지원합니다. 기존 모듈 서명 및 호환성 검사는 유지됩니다."
+          }
+        },
+        {
+          "id": "docs",
+          "kind": "feat",
+          "scope": "docs",
+          "summary": "Redesign the project and documentation entry points",
+          "detail": {
+            "en": "The redesigned repository pages present the player, platform downloads, guides and attribution in English, Traditional Chinese, Japanese and Korean.",
+            "zh-TW": "重新設計專案首頁與文件入口，以英文、繁體中文、日文、韓文整理播放器介紹、各平台下載、使用指南及原作致謝。",
+            "ja": "プロジェクトのトップページとドキュメントを刷新し、プレーヤー、配布ファイル、ガイド、クレジットを英語・繁体字中国語・日本語・韓国語で案内します。",
+            "ko": "프로젝트와 문서 첫 화면을 개편하고 플레이어, 플랫폼별 다운로드, 안내서 및 크레딧을 영어, 번체 중국어, 일본어, 한국어로 제공합니다."
+          }
+        },
+        {
+          "id": "upload-playback",
           "kind": "fix",
           "scope": "ytm",
-          "summary": "Use account playback for uploads",
+          "summary": "Add account-scoped playback actions for uploads",
           "detail": {
-            "en": "Try playing uploads in Folia and open the official player from the track row.",
-            "zh-TW": "您可以在 Folia 嘗試播放上傳內容，也能從曲目列開啟官方播放器。",
-            "ja": "アップロードした曲を Folia で再生できない場合は、曲の行から公式プレーヤーを開けます。",
-            "ko": "업로드한 곡을 Folia에서 재생하거나 곡 목록에서 공식 플레이어를 열 수 있습니다."
+            "en": "Desktop attempts playback only for uploads listed for the current account and keeps a YouTube Music player action available. Actual playback with a real account has not been verified for this release.",
+            "zh-TW": "桌面版僅對目前登入帳號曲庫中列出的私人上傳曲目嘗試播放，並保留開啟 YouTube Music 播放器的操作。本版尚未以真實帳號確認播放。",
+            "ja": "デスクトップ版は現在のアカウントのライブラリに表示されたアップロード曲のみ再生を試み、YouTube Music プレーヤーを開く操作も利用できます。実アカウントでの再生は未確認です。",
+            "ko": "데스크톱에서는 현재 계정의 보관함에 표시된 업로드 곡만 재생을 시도하며 YouTube Music 플레이어 열기도 제공합니다. 실제 계정에서의 재생은 확인하지 않았습니다."
+          }
+        },
+        {
+          "id": "upload-recovery",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Make upload-list failures recoverable",
+          "detail": {
+            "en": "Grid, Bravais and terminal-style views no longer treat temporary account-read failures as empty lists. Retry keeps previously loaded tracks and resumes from the failed page.",
+            "zh-TW": "格狀、Bravais 與終端風格檢視不再把暫時的帳號讀取失敗顯示為空清單；重試會保留已載入的曲目，從失敗的頁次繼續。",
+            "ja": "グリッド、Bravais、ターミナル風の表示では、一時的な読み込み失敗を空の一覧として扱いません。再試行すると、読み込み済みの曲を保持したまま失敗したページから再開します。",
+            "ko": "그리드, Bravais 및 터미널 스타일 보기에서 일시적인 계정 조회 실패를 빈 목록으로 처리하지 않습니다. 재시도 시 불러온 곡을 유지하고 실패한 페이지부터 이어서 불러옵니다."
+          }
+        },
+        {
+          "id": "ytm-session",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Verify session rejection before signing out",
+          "detail": {
+            "en": "An independent account check distinguishes confirmed sign-out from temporary failures. Retry is limited to eligible reads; writes are not replayed. Repeated optional metadata lookups pause briefly after failure.",
+            "zh-TW": "另行確認帳號狀態，區分已失效的登入與暫時性錯誤。只重試符合條件的讀取，不重送寫入；非必要的曲目資料查詢失敗後會短暫暫停。",
+            "ja": "別のアカウント確認で、ログインの失効と一時的な失敗を区別します。再試行は対象の読み取りに限定し、書き込みは再送しません。補助的な曲情報取得は失敗後に一時停止します。",
+            "ko": "별도의 계정 확인으로 실제 로그아웃과 일시적 오류를 구분합니다. 조건을 충족하는 조회만 재시도하고 쓰기는 다시 보내지 않습니다. 선택적 곡 정보 조회는 실패 후 잠시 중단됩니다."
+          }
+        },
+        {
+          "id": "ytm-mixes",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Keep personal Mixes on the account route",
+          "detail": {
+            "en": "Personal Mix entries from the signed-in feed retain their account context and are not substituted with guest results when validation fails.",
+            "zh-TW": "從登入帳號首頁取得的個人合輯保留帳號識別；無法確認帳號時，不會以訪客結果取代。",
+            "ja": "ログイン中のホームから取得した個人向けミックスはアカウント情報を保持し、確認に失敗した場合もゲスト向けの結果で置き換えません。",
+            "ko": "로그인 상태의 홈에서 가져온 개인 믹스는 해당 계정 정보를 유지하며 확인이 실패해도 게스트 결과로 대체하지 않습니다."
+          }
+        },
+        {
+          "id": "ytm-locale",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Honor catalog language and alternate artist credits",
+          "detail": {
+            "en": "Explicit Japanese metadata uses the Japanese catalog preference. Lyric matching can retry with an alternate title or artist credit for the same catalog recording.",
+            "zh-TW": "明確選擇日文時使用日文曲庫偏好；比對歌詞時，同一錄音可使用其他語言的曲名或演出者名稱再試一次。",
+            "ja": "曲情報の言語に日本語を指定すると日本語のカタログ設定を使用します。歌詞の照合では、同じ録音の別言語の曲名やアーティスト表記も試せます。",
+            "ko": "곡 정보 언어로 일본어를 선택하면 일본어 카탈로그 설정을 사용합니다. 가사 일치 여부를 확인할 때 같은 녹음의 다른 언어 제목 또는 아티스트 이름으로 다시 시도할 수 있습니다."
+          }
+        },
+        {
+          "id": "strict-qq",
+          "kind": "fix",
+          "scope": "lyrics",
+          "summary": "Honor the QQ Only setting throughout lookup",
+          "detail": {
+            "en": "When QQ Only is selected, Folia no longer flashes or retains lyrics cached from another source if QQ has no match. Recording and version checks remain in place.",
+            "zh-TW": "選擇「僅使用 QQ 音樂」時，不會先閃現其他來源的快取歌詞，也不會在 QQ 未配對時沿用它們；仍會檢查歌曲版本及錄音是否相符。",
+            "ja": "「QQ 音楽のみ」を選んだ場合、他のソースのキャッシュ済み歌詞を一瞬表示したり、QQ に一致する歌詞がないときに残したりしません。録音とバージョンの確認は維持します。",
+            "ko": "QQ 음악만 사용하도록 설정하면 다른 소스의 캐시 가사가 잠깐 표시되거나 QQ에서 일치하는 가사를 찾지 못했을 때 그대로 남지 않습니다. 녹음 및 버전 확인은 유지됩니다."
+          }
+        },
+        {
+          "id": "copy-brand",
+          "kind": "fix",
+          "scope": "i18n",
+          "summary": "Polish Traditional Chinese and Folia diagnostics",
+          "detail": {
+            "en": "Traditional Chinese terminology is refined across the interface, bundled sources and tool messages. Build diagnostics show Folia branding and retain the revision for support.",
+            "zh-TW": "校訂介面、內建來源及工具訊息的繁體中文用語。建置診斷使用 Folia 名稱，並保留版本提交資訊以利排查。",
+            "ja": "画面、同梱ソース、ツールの繁体字中国語表記を見直しました。ビルド診断は Folia の名称を表示し、調査用のリビジョン情報を保持します。",
+            "ko": "인터페이스, 기본 제공 소스 및 도구 메시지의 번체 중국어 표현을 다듬었습니다. 빌드 진단에는 Folia 이름과 문제 확인에 필요한 리비전 정보가 표시됩니다."
+          }
+        },
+        {
+          "id": "release-scope",
+          "kind": "scope",
+          "scope": "release",
+          "summary": "Separate four-platform release checks from live account tests",
+          "detail": {
+            "en": "The release targets Windows x64, macOS Apple silicon, Linux x64 and Web. It adds no guest YouTube Music streaming to Web, and automatic installation remains disabled.",
+            "zh-TW": "本版目標為 Windows x64、macOS Apple Silicon、Linux x64 與 Web。網頁版未新增訪客 YouTube Music 串流；自動安裝更新仍未啟用。",
+            "ja": "対象は Windows x64、macOS Apple シリコン、Linux x64、ウェブ版です。ウェブ版にゲスト向け YouTube Music ストリーミングは追加しておらず、自動インストールは無効のままです。",
+            "ko": "릴리스 대상은 Windows x64, macOS Apple Silicon, Linux x64 및 웹입니다. 웹에 비로그인 YouTube Music 스트리밍을 추가하지 않았으며 자동 업데이트 설치는 비활성화되어 있습니다."
           }
         }
       ]

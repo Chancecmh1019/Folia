@@ -232,12 +232,14 @@ test('published-facing Folia branding does not display account attribution outsi
   assert.match(load('NOTICE'), /chthollyphile/);
 });
 
-test('dev.3 markdown, GitHub draft and installed notes share the same change list', () => {
-  const entry = JSON.parse(load('src/components/modal/distributionReleaseNotes.json')).byVersion['0.0.1-dev.3'];
+test('current markdown, GitHub draft and installed notes share the same change list', () => {
+  const entry = JSON.parse(load('src/components/modal/distributionReleaseNotes.json')).byVersion[manifest.version];
   const documents = [
     ['en', 'updates/latest.en.md'],
     ['zh-TW', 'updates/latest.zh-TW.md'],
-    ['en', 'project/release-drafts/v0.0.1-dev.3.md'],
+    ['ja', 'updates/latest.ja.md'],
+    ['ko', 'updates/latest.ko.md'],
+    ['en', `project/release-drafts/v${manifest.version}.md`],
   ];
   const tick = String.fromCharCode(96);
   for (const [locale, file] of documents) {
