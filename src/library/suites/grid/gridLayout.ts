@@ -3,10 +3,10 @@ import { gridViewStateStorageKey } from './shared/gridViewRestore';
 import { artistGridStateStorageKey } from './artist/ArtistGridView';
 
 // src/library/suites/grid/gridLayout.ts
-// 网格的布局记录：集合网格（folia_gridview_state:v2:<collectionKey>）与歌手页网格
-// （folia_artist_grid_state:v2:<collectionKey>）在 sessionStorage 里各存一份相机位置与卡片下标。
-// 「完成」（任意 suite 的返回按钮）时宿主经 manifest 的 layout.forget 让网格丢掉这一层的两份记录——
-// 原来写在 GridView / ArtistGridView 的返回按钮里，P4.5 收到宿主（见 core/suite/suite.contract 的 LibrarySuiteLayout）。
+// 網格的佈局記錄：集合網格（folia_gridview_state:v2:<collectionKey>）與歌手頁網格
+// （folia_artist_grid_state:v2:<collectionKey>）在 sessionStorage 裡各存一份相機位置與卡片下標。
+// 「完成」（任意 suite 的返回按鈕）時宿主經 manifest 的 layout.forget 讓網格丟掉這一層的兩份記錄——
+// 原來寫在 GridView / ArtistGridView 的返回按鈕裡，P4.5 收到宿主（見 core/suite/suite.contract 的 LibrarySuiteLayout）。
 
 export const gridLayout: LibrarySuiteLayout = {
     forget: (sessionKey) => {
@@ -15,7 +15,7 @@ export const gridLayout: LibrarySuiteLayout = {
             sessionStorage.removeItem(gridViewStateStorageKey(sessionKey));
             sessionStorage.removeItem(artistGridStateStorageKey(sessionKey));
         } catch {
-            // sessionStorage 不可用（隐私模式等）：本来也没有记录可忘。
+            // sessionStorage 不可用（隱私模式等）：本來也沒有記錄可忘。
         }
     },
 };

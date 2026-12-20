@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/navidrome/navidromeServerPreset.test.ts
-// Docker 预置凭据的优先级：手动配置 > 预置；清除过就不再自动套用；预置配置跟随服务端更新。
+// Docker 預置憑據的優先順序：手動配置 > 預置；清除過就不再自動套用；預置配置跟隨服務端更新。
 
 const PRESET = { configured: true, serverUrl: 'http://nas:4533/', username: 'family', password: 'pw1' };
 

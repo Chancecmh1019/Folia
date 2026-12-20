@@ -4,8 +4,8 @@ import type { BloomFilter } from '../pixi/bloomFilter';
 import type { BloomPreset } from './types';
 
 // src/components/visualizer/lumiere/lumiereGroupFilters.ts
-// 运行时对场景 / 片尾卡的图形组、文字组 filter 做的就地调整：bloom 强度（滑块拖动时不重建场景）、
-// 图形组的画质分辨率与相应减掉的 bloom 级数。bloom filter 由场景自己建、自己销毁，这里只改它的参数。
+// 執行時對場景 / 片尾卡的圖形組、文字組 filter 做的就地調整：bloom 強度（滑塊拖動時不重建場景）、
+// 圖形組的畫質解析度與相應減掉的 bloom 級數。bloom filter 由場景自己建、自己銷燬，這裡只改它的引數。
 
 const isBloomFilter = (filter: Filter): filter is BloomFilter => (
     typeof (filter as unknown as Partial<BloomFilter>).options?.strength === 'number'
@@ -17,18 +17,18 @@ export interface LumiereGroupQuality {
     preset: BloomPreset;
     /** tuning 里的 bloom 倍率。 */
     multiplier: number;
-    /** 这个组的 filter 分辨率；null = 跟随渲染器（满分辨率）。 */
+    /** 這個組的 filter 解析度；null = 跟隨渲染器（滿解析度）。 */
     resolution: number | null;
-    /** 相对预设少降几级（见 resolveLumiereBloomLevelDrop）。 */
+    /** 相對預設少降幾級（見 resolveLumiereBloomLevelDrop）。 */
     levelDrop: number;
     /**
-     * 组上没有 bloom（倍率为 0 时场景不挂）但要降分辨率时挂的直通 filter（AlphaFilter，alpha 1），
-     * 由运行时持有；传 null 表示不需要。
+     * 組上沒有 bloom（倍率為 0 時場景不掛）但要降解析度時掛的直通 filter（AlphaFilter，alpha 1），
+     * 由執行時持有；傳 null 表示不需要。
      */
     passthrough: Filter | null;
 }
 
-/** 把画质与 bloom 倍率写到一个组上。重复调用是幂等的。 */
+/** 把畫質與 bloom 倍率寫到一個組上。重複呼叫是冪等的。 */
 export const applyLumiereGroupQuality = (group: Container, quality: LumiereGroupQuality) => {
     const bloom = bloomOf(group);
     if (bloom) {
@@ -48,7 +48,7 @@ export const applyLumiereGroupQuality = (group: Container, quality: LumiereGroup
     if (!attached) group.filters = [passthrough];
 };
 
-/** 摘掉运行时挂上的直通 filter（场景销毁前调用，免得场景的 destroy 把共享 filter 一起处理掉）。 */
+/** 摘掉執行時掛上的直通 filter（場景銷燬前呼叫，免得場景的 destroy 把共享 filter 一起處理掉）。 */
 export const detachLumierePassthrough = (group: Container, passthrough: Filter | null) => {
     if (passthrough && (group.filters ?? []).includes(passthrough)) group.filters = [];
 };

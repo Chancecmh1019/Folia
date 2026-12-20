@@ -59,9 +59,9 @@ export const GPU_PREFERENCE_STORAGE_KEY = 'gpu_preference';
 // applies it to the main window. Off by default: some streamers capture the window while it is covered.
 export const BACKGROUND_THROTTLING_STORAGE_KEY = 'background_throttling';
 
-// 界面缩放（#1264）：主窗口整页缩放的开关和挡位（百分比，见 utils/uiZoom.ts）。只在渲染进程，由
-// services/uiZoomRuntime.ts 套到主窗口上；遥控窗口尺寸固定，不跟着缩放。
-// 是这台电脑上窗口的设置（和系统显示缩放配着调），不是外观配置，所以不进配置码的导入导出，和本 store 其余的键一样。
+// 介面縮放（#1264）：主視窗整頁縮放的開關和擋位（百分比，見 utils/uiZoom.ts）。只在渲染程序，由
+// services/uiZoomRuntime.ts 套到主視窗上；遙控視窗尺寸固定，不跟著縮放。
+// 是這臺電腦上視窗的設定（和系統顯示縮放配著調），不是外觀配置，所以不進配置碼的匯入匯出，和本 store 其餘的鍵一樣。
 export const UI_ZOOM_ENABLED_STORAGE_KEY = 'ui_zoom_enabled';
 export const UI_ZOOM_STEP_STORAGE_KEY = 'ui_zoom_step';
 
@@ -116,14 +116,14 @@ export type DesktopSettingsState = {
     /** Windows only: the saved GPU choice, which the next launch starts with. */
     gpuPreference: GpuPreference;
     /**
-     * 后台节流: let Chromium throttle the window and hold the lyric animation while it is minimised or
+     * 後臺節流: let Chromium throttle the window and hold the lyric animation while it is minimised or
      * hidden. The main process owns the value and stands it down where the window has to stay live
      * even out of sight (wallpaper, video export, OBS browser source).
      */
     backgroundThrottling: boolean;
-    /** 界面缩放开关；关着时主窗口是 100%。 */
+    /** 介面縮放開關；關著時主視窗是 100%。 */
     uiZoomEnabled: boolean;
-    /** 开关打开时用的挡位（百分比）；关掉开关也留着，下次打开还是它。 */
+    /** 開關開啟時用的擋位（百分比）；關掉開關也留著，下次開啟還是它。 */
     uiZoomStep: UiZoomStep;
     /** Transient (never persisted), from the main process: false on native Wayland, where always-on-top is silently ignored. */
     windowAlwaysOnTopSupported: boolean;
@@ -157,9 +157,9 @@ export type DesktopSettingsState = {
     handleSetGpuPreference: (preference: GpuPreference) => void;
     handleToggleBackgroundThrottling: (enable: boolean) => void;
     handleToggleUiZoom: (enable: boolean) => void;
-    /** 选一个挡位，同时打开开关。 */
+    /** 選一個擋位，同時開啟開關。 */
     handleSetUiZoomStep: (step: UiZoomStep) => void;
-    /** 放大（1）或缩小（-1）一挡，走到 100% 就关掉开关；已经到头时返回 false。 */
+    /** 放大（1）或縮小（-1）一擋，走到 100% 就關掉開關；已經到頭時返回 false。 */
     handleStepUiZoom: (direction: 1 | -1) => boolean;
 };
 
@@ -490,7 +490,7 @@ export const useDesktopSettingsStore = create<DesktopSettingsState>((set, get) =
     },
 }));
 
-// 存下开关和挡位，提示现在是多少。页面真正缩放由 services/uiZoomRuntime.ts 订阅这两个值去做。
+// 存下開關和擋位，提示現在是多少。頁面真正縮放由 services/uiZoomRuntime.ts 訂閱這兩個值去做。
 function applyUiZoom(
     set: (patch: Partial<DesktopSettingsState>) => void,
     enabled: boolean,

@@ -37,8 +37,8 @@ export const getSongNativeLyricProviderSource = (
     getPlatformLyricSource(song?.sourceRef?.kind === 'online' ? song.sourceRef.providerId : undefined)?.id
 );
 
-// 在线歌曲「在线」歌词的来源名：存了匹配就是匹配到的来源；没有匹配时就是歌曲所在平台自己的歌词，
-// 平台不在歌词来源列表里（波点、YouTube Music）则用调用方给的平台名。
+// 線上歌曲「線上」歌詞的來源名：存了匹配就是匹配到的來源；沒有匹配時就是歌曲所在平臺自己的歌詞，
+// 平臺不在歌詞來源列表裡（波點、YouTube Music）則用呼叫方給的平臺名。
 export const getOnlineLyricSourceLabel = (
     song: Pick<SongResult, 'sourceRef'> | null | undefined,
     matched: { matchedLyricsSource?: LyricProviderSource; matchedLyricsProviderPlatform?: AmllDbPlatform | null } | null | undefined,

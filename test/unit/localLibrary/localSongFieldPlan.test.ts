@@ -105,7 +105,7 @@ describe('resolveLocalSongFieldPlan', () => {
 });
 
 describe('which online matches may fill', () => {
-    // 维护者定：只有新流程严格采纳的结果能补缺；旧的宽松匹配（auto）和 v8 迁移来的（legacy）都不算。
+    // 維護者定：只有新流程嚴格採納的結果能補缺；舊的寬鬆匹配（auto）和 v8 遷移來的（legacy）都不算。
     it('fills only from a strict match, not from an older loose or migrated one', () => {
         const nothingOnline = { title: 'filename', artists: 'filename', album: 'empty', cover: 'empty' };
         expect(resolveLocalSongFieldPlan(fromFileName({ onlineMetadata: { ...online, matchMode: 'auto' } }), assignment(), ALL_ON)).toEqual(nothingOnline);
@@ -114,7 +114,7 @@ describe('which online matches may fill', () => {
             .toEqual(['title', 'artists', 'album', 'cover']);
     });
 
-    // 同一路径换了一首歌（文件签名变了）：给旧文件找的匹配不再算。
+    // 同一路徑換了一首歌（檔案簽名變了）：給舊檔案找的匹配不再算。
     it('fills nothing from a strict match taken for an earlier file at the same path', () => {
         const replaced = fromFileName({ fileSignature: 'sig-2' });
         expect(resolveLocalSongFieldPlan(replaced, assignment(), ALL_ON)).toEqual({
@@ -131,13 +131,13 @@ describe('which online matches may fill', () => {
 });
 
 describe('getLocalSongFieldsToFill', () => {
-    // 扫描快速阶段的半成品（还没读标签）不能当成“标签里没有”。
+    // 掃描快速階段的半成品（還沒讀標籤）不能當成“標籤裡沒有”。
     it('lists nothing for a record whose tags are not read yet', () => {
         const quickPass = fromFileName({ onlineMetadata: undefined, embeddedMetadataVersion: undefined });
         expect(getLocalSongFieldsToFill(quickPass, assignment(), ALL_ON)).toEqual([]);
     });
 
-    // 第二轮中-1：上一版（版本 7）扫过的记录标签已经读过，升级后不用等重扫就参与计划；没有 artistSource 的歌手按标签算。
+    // 第二輪中-1：上一版（版本 7）掃過的記錄標籤已經讀過，升級後不用等重掃就參與計劃；沒有 artistSource 的歌手按標籤算。
     it('plans a record the previous release scanned without waiting for a re-read', () => {
         const previous = fromFileName({
             onlineMetadata: undefined,

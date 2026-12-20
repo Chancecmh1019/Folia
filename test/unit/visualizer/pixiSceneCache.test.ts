@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { PixiSceneCache } from '@/components/visualizer/pixiSceneCache';
 
 // test/unit/visualizer/pixiSceneCache.test.ts
-// sonnet / tempera / lumiere 共用的段落场景缓存：越界不建、±1 之外剪掉（keep 里的保留）、换歌整批换下后
-// 一次只销毁一个、运行时销毁时缓存与换下的全部释放。
+// sonnet / tempera / lumiere 共用的段落場景快取：越界不建、±1 之外剪掉（keep 裡的保留）、換歌整批換下後
+// 一次只銷毀一個、執行時銷燬時快取與換下的全部釋放。
 
 const createCache = (count = 10) => {
     const hooks = {

@@ -8,31 +8,31 @@ import { forgetOnlineMatch } from '../../src/utils/localSongFieldPlan';
 import { explore, type FormalAction } from './explorer';
 
 // test/formal/localMetadataFillWrites.model.test.ts
-// 本地歌元数据后台补缺写库的一侧的有界穷举模型：真的队列（localMetadataFillQueue.ts）、真的 process 与还原（localMetadataFill.ts）、
-// 真的单首补缺（localSongMetadataMatchService.ts 的 fillLocalSongMetadataOnline）、真的封面那一路（localMetadataCoverDownloads.ts
-// 的下载、写缓存和全应用一条的 localMetadataCoverLane）。搜索写完库就放开名额，封面在那一路里下。动作：两首歌各自入队、
-// 在跑的那次搜索有结果 / 没结果 / 出错、封面下载完成 / 失败、封面写进缓存（写缓存挂起到这个动作才写）、还原一首、还原全部、
-// 取消、四个元数据开关全关和再打开、只关 / 只开封面开关、a 的文件变了（文件自带的封面胜出，在线封面关掉），这些动作的所有交错。
-// 每次搜索的结果带一张自己的封面（URL 按那次运行编号），同一首匹配两次就是先后两张封面。
-// 还原（这里都是全字段还原）忘掉存着的自动匹配并记成 'restored'。'asks' 变体里 a 可以不带 force 地入队（“全关后再打开”也是不带 force 的
-// 入队），读库和排进队列是两步，中间可以插进还原。
-// 要保证的是：还原、取消、全关之后，在那之前开始的那次不再写库（字段、匹配状态）、它的封面不再开始下载、不再写封面缓存；
-// 还原过的歌，还原前开始的那次写不进匹配；在带 force 的入队或文件变化之前，补缺不再碰它，不带 force 的入队读在还原前、
-// 排进在还原后也一样（模型自己记哪些歌还原过，不看库里的标记）；
-// 全关时不再发搜索和封面下载；决定写缓存的那一刻库里显示着这张；封面缓存里有某首的在线封面时，库里这首一定还显示着这张
-// （useOnlineCover 且 URL 相同），同一首先后两张封面时缓存里只会是后一张；库里不再显示的封面，还在下的、还在写缓存的都已 abort
-// （只关封面开关、文件变了也一样）；每次写库都带着那次运行的 signal。
+// 本地歌後設資料後臺補缺寫庫的一側的有界窮舉模型：真的佇列（localMetadataFillQueue.ts）、真的 process 與還原（localMetadataFill.ts）、
+// 真的單首補缺（localSongMetadataMatchService.ts 的 fillLocalSongMetadataOnline）、真的封面那一路（localMetadataCoverDownloads.ts
+// 的下載、寫快取和全應用一條的 localMetadataCoverLane）。搜尋寫完庫就放開名額，封面在那一路里下。動作：兩首歌各自入隊、
+// 在跑的那次搜尋有結果 / 沒結果 / 出錯、封面下載完成 / 失敗、封面寫進快取（寫快取掛起到這個動作才寫）、還原一首、還原全部、
+// 取消、四個後設資料開關全關和再開啟、只關 / 只開封面開關、a 的檔案變了（檔案自帶的封面勝出，線上封面關掉），這些動作的所有交錯。
+// 每次搜尋的結果帶一張自己的封面（URL 按那次執行編號），同一首匹配兩次就是先後兩張封面。
+// 還原（這裡都是全欄位還原）忘掉存著的自動匹配並記成 'restored'。'asks' 變體裡 a 可以不帶 force 地入隊（“全關後再開啟”也是不帶 force 的
+// 入隊），讀庫和排進佇列是兩步，中間可以插進還原。
+// 要保證的是：還原、取消、全關之後，在那之前開始的那次不再寫庫（欄位、匹配狀態）、它的封面不再開始下載、不再寫封面快取；
+// 還原過的歌，還原前開始的那次寫不進匹配；在帶 force 的入隊或檔案變化之前，補缺不再碰它，不帶 force 的入隊讀在還原前、
+// 排進在還原後也一樣（模型自己記哪些歌還原過，不看庫裡的標記）；
+// 全關時不再發搜尋和封面下載；決定寫快取的那一刻庫裡顯示著這張；封面快取裡有某首的線上封面時，庫裡這首一定還顯示著這張
+// （useOnlineCover 且 URL 相同），同一首先後兩張封面時快取裡只會是後一張；庫裡不再顯示的封面，還在下的、還在寫快取的都已 abort
+// （只關封面開關、檔案變了也一樣）；每次寫庫都帶著那次執行的 signal。
 //
-// 写库的函数（localLibraryFieldPlanWrites.ts）换成替身，按真函数的约定在“事务里”看 signal：已 abort 就不写。所以这里查的是
-// 被检查的代码有没有把 signal 带到每一次写、还原/取消/全关有没有真的 abort 掉在跑的那次、写封面缓存前后有没有核对库里的现状。
-// 搜索和封面下载交回由动作来了结的 promise。每个动作之后等到微任务全部跑完再看结果。
+// 寫庫的函式（localLibraryFieldPlanWrites.ts）換成替身，按真函式的約定在“事務裡”看 signal：已 abort 就不寫。所以這裡查的是
+// 被檢查的程式碼有沒有把 signal 帶到每一次寫、還原/取消/全關有沒有真的 abort 掉在跑的那次、寫封面快取前後有沒有核對庫裡的現狀。
+// 搜尋和封面下載交回由動作來了結的 promise。每個動作之後等到微任務全部跑完再看結果。
 
 type Song = 'a' | 'b';
 /**
- * 三个变体分开走，各自的状态空间才走得完：'stops' 是两首歌和还原 / 取消 / 全关，写缓存一调用就写完；'cover' 只有 a 一首，
- * 写缓存挂起到“a cover stored”才写，走还原 / 取消 / 只关和只开封面开关 / 文件变了（这些都按歌或整路动，b 在场只会让状态翻倍；
- * 全关已由 'stops' 走过，它对封面那一路做的和只关封面开关一样是取消整路）；'asks' 只有 a 一首、封面开关关着（不下封面），
- * 走带 force 的入队、拆成“读库”和“排进队列”两步的不带 force 的入队，和还原 / 取消 / 全关的交错（放进 'stops' 状态翻倍，走不完）。
+ * 三個變體分開走，各自的狀態空間才走得完：'stops' 是兩首歌和還原 / 取消 / 全關，寫快取一呼叫就寫完；'cover' 只有 a 一首，
+ * 寫快取掛起到“a cover stored”才寫，走還原 / 取消 / 只關和只開封面開關 / 檔案變了（這些都按歌或整路動，b 在場只會讓狀態翻倍；
+ * 全關已由 'stops' 走過，它對封面那一路做的和只關封面開關一樣是取消整路）；'asks' 只有 a 一首、封面開關關著（不下封面），
+ * 走帶 force 的入隊、拆成“讀庫”和“排進佇列”兩步的不帶 force 的入隊，和還原 / 取消 / 全關的交錯（放進 'stops' 狀態翻倍，走不完）。
  */
 type Variant = 'stops' | 'cover' | 'asks';
 let variant: Variant = 'stops';
@@ -40,12 +40,12 @@ let SONGS: Song[] = ['a', 'b'];
 
 interface Run {
     song: Song;
-    /** 第几次搜索（从 0 数）：和这首歌最近一次还原时已开始的搜索数比，看它是不是还原前开始的。 */
+    /** 第幾次搜尋（從 0 數）：和這首歌最近一次還原時已開始的搜尋數比，看它是不是還原前開始的。 */
     index: number;
     signal: AbortSignal;
-    /** 这次搜到的结果带的封面。 */
+    /** 這次搜到的結果帶的封面。 */
     coverUrl: string;
-    /** 还原、取消或全关时它还在跑、或它的封面可能还在下：从那以后它不能再写任何东西，封面也不能再开始下。 */
+    /** 還原、取消或全關時它還在跑、或它的封面可能還在下：從那以後它不能再寫任何東西，封面也不能再開始下。 */
     stopped: boolean;
 }
 
@@ -62,7 +62,7 @@ interface Store {
     song: Song;
     coverUrl: string;
     run?: Run;
-    /** 它那次下载的 signal。 */
+    /** 它那次下載的 signal。 */
     signal?: AbortSignal;
     resolve: () => void;
 }
@@ -71,40 +71,40 @@ const world = vi.hoisted(() => ({
     enabled: true,
     coverOn: true,
     songs: {} as Record<string, LocalSong>,
-    /** 封面缓存：歌 → 缓存里那张图的 URL。 */
+    /** 封面快取：歌 → 快取裡那張圖的 URL。 */
     cache: {} as Record<string, string>,
     runs: [] as Run[],
-    /** 歌 → 它最近一次还原时已经开始了几次搜索：编号小于它的那些是还原前开始的。 */
+    /** 歌 → 它最近一次還原時已經開始了幾次搜尋：編號小於它的那些是還原前開始的。 */
     restoredAfterRuns: {} as Record<string, number>,
-    /** 还原忘掉了自动匹配、之后还没有带 force 的入队或文件变化的歌：补缺不能自己再排它。 */
+    /** 還原忘掉了自動匹配、之後還沒有帶 force 的入隊或檔案變化的歌：補缺不能自己再排它。 */
     restoredUnasked: [] as string[],
-    /** 下一次 bulkGet（'asks' 变体里入队读库）挂起，读到的是那一刻的记录，到“读完”这个动作才交回；值是这次带不带 force。 */
+    /** 下一次 bulkGet（'asks' 變體裡入隊讀庫）掛起，讀到的是那一刻的記錄，到“讀完”這個動作才交回；值是這次帶不帶 force。 */
     holdNextRead: null as null | 'forced' | 'unforced',
-    /** 这条路径上 a 被不带 force、带 force 地问过几次。 */
+    /** 這條路徑上 a 被不帶 force、帶 force 地問過幾次。 */
     unforcedAsks: 0,
     forcedAsks: 0,
-    /** 挂起的读：入队读到了记录，还没排进队列。staleByRestore：读之后这首被还原过（还原在后，以还原为准）。 */
+    /** 掛起的讀：入隊讀到了記錄，還沒排進佇列。staleByRestore：讀之後這首被還原過（還原在後，以還原為準）。 */
     reads: [] as Array<{ song: Song; state: string | null; ask: 'forced' | 'unforced'; staleByRestore: boolean; resolve: () => void }>,
     searches: [] as Array<{ run: Run; resolve: (found: boolean) => void; reject: () => void }>,
     downloads: [] as Download[],
-    /** 还没写完的封面缓存（写在了结的那一刻）；holdStores 关着时一调用就写完。 */
+    /** 還沒寫完的封面快取（寫在了結的那一刻）；holdStores 關著時一呼叫就寫完。 */
     stores: [] as Store[],
     holdStores: false,
-    /** 这一步里发出的搜索和下载。 */
+    /** 這一步裡發出的搜尋和下載。 */
     requests: 0,
     violations: [] as string[],
 }));
 
 const runOf = (signal: AbortSignal | undefined): Run | undefined => world.runs.find(run => run.signal === signal);
 const runOfCover = (coverUrl: string): Run | undefined => world.runs.find(run => run.coverUrl === coverUrl);
-/** 库里这首此刻显示的在线封面；没显示在线封面时 undefined。 */
+/** 庫裡這首此刻顯示的線上封面；沒顯示線上封面時 undefined。 */
 const shownCoverOf = (song: string): string | undefined => (
     world.songs[song]?.useOnlineCover ? world.songs[song].onlineMetadata?.coverUrl : undefined
 );
 
 /**
- * 替身写库的入口：没带 signal 记一笔违规；signal 已 abort 不写（真函数在事务里这样做）；写了的话，那次要是已被叫停、
- * 或是在这首最近一次还原之前开始的，也记违规。
+ * 替身寫庫的入口：沒帶 signal 記一筆違規；signal 已 abort 不寫（真函式在事務裡這樣做）；寫了的話，那次要是已被叫停、
+ * 或是在這首最近一次還原之前開始的，也記違規。
  */
 const guardWrite = (what: string, songId: string, signal: AbortSignal | undefined): boolean => {
     if (!signal) {
@@ -168,7 +168,7 @@ vi.mock('../../src/services/localLibraryFieldPlanWrites', () => {
                 metadataMatchState: { attemptedAt: now, result: 'matched' },
                 useOnlineCover,
             };
-            // 同真函数：开关切了，或一直显示着在线封面但换了一张，都算封面变了。
+            // 同真函式：開關切了，或一直顯示著線上封面但換了一張，都算封面變了。
             const toggled = useOnlineCover !== Boolean(song.useOnlineCover);
             const moved = useOnlineCover && Boolean(song.useOnlineCover) && song.onlineMetadata?.coverUrl !== metadata.coverUrl;
             return {
@@ -181,14 +181,14 @@ vi.mock('../../src/services/localLibraryFieldPlanWrites', () => {
             if (!guardWrite('记匹配状态', songId, options?.signal)) return;
             world.songs[songId] = { ...world.songs[songId], metadataMatchState: next(world.songs[songId].metadataMatchState) as LocalSong['metadataMatchState'] };
         },
-        // 没给 fields 是文件变了：文件自带的封面胜出，在线封面关掉。
+        // 沒給 fields 是檔案變了：檔案自帶的封面勝出，線上封面關掉。
         reconcileLocalSongFieldPlans: async (songIds: readonly string[] | 'all', settings: { autoMatchCover: boolean }, fields?: readonly string[], options?: { mode?: string }) => (
             fields === undefined || (fields.includes('cover') && !settings.autoMatchCover && options?.mode !== 'fill')
                 ? turnCoversOff(songIds)
                 : { changedSongIds: [], coverChanges: [] }
         ),
-        // 全字段还原：自动匹配换上的封面关掉，存着的自动匹配忘掉并记成 'restored'（真函数的 forgetOnlineMatch），
-        // 只忘掉了匹配的歌也算改了。只有一批；写之前同真函数先把这一批交给 beforeBatch。
+        // 全欄位還原：自動匹配換上的封面關掉，存著的自動匹配忘掉並記成 'restored'（真函式的 forgetOnlineMatch），
+        // 只忘掉了匹配的歌也算改了。只有一批；寫之前同真函式先把這一批交給 beforeBatch。
         restoreAutoMatchedFieldPlans: async (songIds: readonly string[] | 'all', _fields?: unknown, options?: { beforeBatch?: (ids: readonly string[]) => void }) => {
             const ids = songIds === 'all' ? Object.keys(world.songs) : songIds;
             options?.beforeBatch?.(ids);
@@ -277,24 +277,24 @@ interface Observed {
     enabled: boolean;
     coverOn: boolean;
     songs: Array<{ id: string; cover: boolean; state: string | null; restoredUnasked: boolean }>;
-    /** 挂起的不带 force 的入队：读的是哪首、读到的状态。 */
+    /** 掛起的不帶 force 的入隊：讀的是哪首、讀到的狀態。 */
     reads: Array<{ song: Song; state: string | null; ask: 'forced' | 'unforced'; staleByRestore: boolean }>;
     unforcedAsks: number;
     forcedAsks: number;
-    /** 歌 → 缓存里那张是不是库里正显示的那张（URL 按运行编号，只记相对关系，状态才走得完）。 */
+    /** 歌 → 快取裡那張是不是庫里正顯示的那張（URL 按執行編號，只記相對關係，狀態才走得完）。 */
     cache: Record<string, 'shown' | 'stale'>;
     searches: Array<{ song: Song; aborted: boolean; stopped: boolean }>;
-    /** 还在下的封面：是不是库里正显示的那张、是否已 abort、它那次是否已被叫停。 */
+    /** 還在下的封面：是不是庫里正顯示的那張、是否已 abort、它那次是否已被叫停。 */
     downloads: Array<{ song: Song; shown: boolean; aborted: boolean; stopped: boolean }>;
-    /** 还在写的封面缓存：是不是库里正显示的那张、它那次下载是否已 abort。 */
+    /** 還在寫的封面快取：是不是庫里正顯示的那張、它那次下載是否已 abort。 */
     stores: Array<{ song: Song; shown: boolean; aborted: boolean }>;
-    /** 封面那一路里在等的歌（排在还没了结的同一首后面的那张）。 */
+    /** 封面那一路里在等的歌（排在還沒了結的同一首後面的那張）。 */
     coverWaiting: string[];
     pending: string[];
     violations: string[];
-    /** 不可枚举：这一步发出的请求数。 */
+    /** 不可列舉：這一步發出的請求數。 */
     requests?: number;
-    /** 不可枚举：补缺此刻还要做的歌（在等、在搜或等重试），isLocalMetadataFillDueFor 说的。 */
+    /** 不可列舉：補缺此刻還要做的歌（在等、在搜或等重試），isLocalMetadataFillDueFor 說的。 */
     due?: string[];
 }
 
@@ -322,12 +322,12 @@ const step = async (act: () => unknown) => {
     await quiesce();
 };
 
-/** 还原、取消、全关时还在跑的那些：从此不许再写。 */
+/** 還原、取消、全關時還在跑的那些：從此不許再寫。 */
 const stopRuns = (songs: readonly Song[]) => {
     world.runs.forEach(run => { if (songs.includes(run.song) && !run.signal.aborted) run.stopped = true; });
 };
 
-/** 还原这几首：这一刻之前开始的搜索从此写不进它们。 */
+/** 還原這幾首：這一刻之前開始的搜尋從此寫不進它們。 */
 const noteRestore = (songs: readonly Song[]) => {
     stopRuns(songs);
     songs.forEach(song => { world.restoredAfterRuns[song] = world.runs.length; });
@@ -337,14 +337,14 @@ const noteRestore = (songs: readonly Song[]) => {
 const ALL_METADATA = (on: boolean) => ({ autoMatchTitle: on, autoMatchArtists: on, autoMatchAlbum: on, autoMatchCover: on });
 
 const actions = (system: System): FormalAction<System>[] => {
-    // b 只从外面入队一次：两首歌对被检查的代码是对称的（同一个队列、同一路、同样的写库），同一首反复匹配、新旧封面交错由 a 来走就
-    // 走遍了，b 只用来看“另一首不受影响”（别的歌的放弃、还原、取消不碰它），一次就够。
-    // 深度为什么够：a 的一轮“入队 → 搜到 → 下完 → 写缓存”是 4 步，再要一轮新封面和旧的交错又是 4 步，叫停类动作（还原、取消、
-    // 开关、文件变了）插在其中任一步之间、再加 b 的一轮，都在 20 步以内；而且 explore 要求最后一层不再出现新状态才算走完
-    // （exhausted），不够深会直接不通过，不会悄悄漏掉。
+    // b 只從外面入隊一次：兩首歌對被檢查的程式碼是對稱的（同一個佇列、同一路、同樣的寫庫），同一首反覆匹配、新舊封面交錯由 a 來走就
+    // 走遍了，b 只用來看“另一首不受影響”（別的歌的放棄、還原、取消不碰它），一次就夠。
+    // 深度為什麼夠：a 的一輪“入隊 → 搜到 → 下完 → 寫快取”是 4 步，再要一輪新封面和舊的交錯又是 4 步，叫停類動作（還原、取消、
+    // 開關、檔案變了）插在其中任一步之間、再加 b 的一輪，都在 20 步以內；而且 explore 要求最後一層不再出現新狀態才算走完
+    // （exhausted），不夠深會直接不通過，不會悄悄漏掉。
     const list: FormalAction<System>[] = SONGS
-        // 'cover' 变体里 a 跑过两次以后不再从外面入队：先后两张封面的交错两次就走遍了（开封面开关、文件变了还会再排它）；
-        // 'asks' 里带 force 的入队另走下面拆成两步的那个。
+        // 'cover' 變體裡 a 跑過兩次以後不再從外面入隊：先後兩張封面的交錯兩次就走遍了（開封面開關、檔案變了還會再排它）；
+        // 'asks' 裡帶 force 的入隊另走下面拆成兩步的那個。
         .filter(() => variant !== 'asks')
         .filter(song => (song === 'a'
             ? variant === 'stops' || world.runs.filter(run => run.song === 'a').length < 2
@@ -356,11 +356,11 @@ const actions = (system: System): FormalAction<System>[] => {
                 return system.fill.enqueueLocalMetadataFill([song], { force: true });
             }),
         }));
-    // 'asks' 里两种入队（带 force：用户要求、文件变了；不带 force：打开开关、播放前的插队）都拆成两步：读库（读到那一刻的
-    // 记录）和排进队列（“read lands”），中间可以插进还原等任何动作。不论这首还原过没有都可以这样问（还原没打上标记时它也得
-    // 看得出来）；只问 a，同时只挂一个读，每种一条路径上最多问两次：一次在还原前读、还原后排进，一次在还原后读，就走遍了。
-    // 带 force 的入队只有读在最近一次还原之后，才让这首重新可搜（还原在后，以还原为准）。
-    // 没走两首歌的组合：各首之间只通过全部还原、取消、全关整体相连，这几种在 'stops' 变体里已经用两首歌走过。
+    // 'asks' 裡兩種入隊（帶 force：使用者要求、檔案變了；不帶 force：開啟開關、播放前的插隊）都拆成兩步：讀庫（讀到那一刻的
+    // 記錄）和排進佇列（“read lands”），中間可以插進還原等任何動作。不論這首還原過沒有都可以這樣問（還原沒打上標記時它也得
+    // 看得出來）；只問 a，同時只掛一個讀，每種一條路徑上最多問兩次：一次在還原前讀、還原後排進，一次在還原後讀，就走遍了。
+    // 帶 force 的入隊只有讀在最近一次還原之後，才讓這首重新可搜（還原在後，以還原為準）。
+    // 沒走兩首歌的組合：各首之間只通過全部還原、取消、全關整體相連，這幾種在 'stops' 變體裡已經用兩首歌走過。
     if (variant === 'asks' && world.reads.length === 0) {
         if (world.forcedAsks < 2) list.push({
             label: 'enqueue a',
@@ -411,13 +411,13 @@ const actions = (system: System): FormalAction<System>[] => {
             store.resolve();
         }),
     }));
-    // 只在开着时动封面开关：全关时打开封面开关就不再是全关，那是 on again 走的路。
+    // 只在開著時動封面開關：全關時開啟封面開關就不再是全關，那是 on again 走的路。
     if (variant === 'cover' && world.enabled) list.push(
         world.coverOn
             ? { label: 'cover off', run: () => step(() => { world.coverOn = false; system.store.setState({ autoMatchCover: false }); }) }
             : { label: 'cover on', run: () => step(() => { world.coverOn = true; system.store.setState({ autoMatchCover: true }); }) },
     );
-    // 文件变了只在 a 显示着在线封面时有新东西可看（不显示时它只是又把 a 排进去，和 enqueue a 一样）。
+    // 檔案變了只在 a 顯示著線上封面時有新東西可看（不顯示時它只是又把 a 排進去，和 enqueue a 一樣）。
     if (variant === 'cover' && world.songs.a.useOnlineCover) {
         list.push({
             label: 'file changed a',
@@ -500,8 +500,8 @@ const exploreWrites = async (which: Variant) => {
     world.holdStores = which === 'cover';
     const result = await explore<System, Observed>({
         name: `localMetadataFillWrites/${which}`,
-        // 'asks' 只有 a 一首、没有封面那一路：最长的有趣路径（两次带 force、两次不带 force 的入队各自读完、其间还原、搜索了结）
-        // 也在 14 步以内，走完靠最后一层不再出新状态来保证。
+        // 'asks' 只有 a 一首、沒有封面那一路：最長的有趣路徑（兩次帶 force、兩次不帶 force 的入隊各自讀完、其間還原、搜尋了結）
+        // 也在 14 步以內，走完靠最後一層不再出新狀態來保證。
         maxDepth: which === 'asks' ? 14 : 20,
         maxStates: 40000,
         setup: async () => {
@@ -557,7 +557,7 @@ const exploreWrites = async (which: Variant) => {
             '还原、取消、全关、关封面这一步本身不发请求': (_before, label, after) => (
                 /^(restore|cancel|all off|cover off)/.test(label) && (after.requests ?? 0) > 0 ? `${label} 这一步发了请求` : null
             ),
-            // 看的是模型自己记的“还原后还没人要求过”，不是库里的 'restored'：还原没打上这个标记，也抓得到。
+            // 看的是模型自己記的“還原後還沒人要求過”，不是庫裡的 'restored'：還原沒打上這個標記，也抓得到。
             '还原过的歌，在带 force 的入队或文件变化之前，补缺不再碰它': (before, label, after) => {
                 const touched = after.songs.filter(song => (
                     song.restoredUnasked && !before.due?.includes(song.id) && after.due?.includes(song.id)

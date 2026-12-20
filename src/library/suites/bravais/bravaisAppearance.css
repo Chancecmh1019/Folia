@@ -1,19 +1,19 @@
-/* src/library/suites/bravais/bravaisAppearance.css — 实测反馈 1：Lattice 的墙面外观设置（灯光、叠色）作用到 bravais，
-   以及共享浮层控件（components/wall 的返回按钮、工具按钮）在 bravais 上的位置补充。2026-10-09 起叠色与熄灯也作用到
-   缝（信息条，见下方「缝」一节）与集合的叠页边（bravaisTileKinds.css）。
-   熄灯本身（每张海报一层 82% 的黑，日光下也是黑、正在播放的不熄、熄灯时叠色归零）在 wall.css，与 Lattice 同一份；这里只放
-   bravais 的豁免。叠色不需要补：wall.css 的 has-poster-tint / uses-custom-poster-tint 已经作用在 bravais 根节点上，
-   而窗与全透明档的透着的磁贴根本不画叠色层（BravaisTile），所以叠色从不压在窗上。 */
+/* src/library/suites/bravais/bravaisAppearance.css — 實測意見回饋 1：Lattice 的牆面外觀設定（燈光、疊色）作用到 bravais，
+   以及共享浮層控制元件（components/wall 的返回按鈕、工具按鈕）在 bravais 上的位置補充。2026-10-09 起疊色與熄燈也作用到
+   縫（資訊條，見下方「縫」一節）與集合的疊頁邊（bravaisTileKinds.css）。
+   熄燈本身（每張海報一層 82% 的黑，日光下也是黑、正在播放的不熄、熄燈時疊色歸零）在 wall.css，與 Lattice 同一份；這裡只放
+   bravais 的豁免。疊色不需要補：wall.css 的 has-poster-tint / uses-custom-poster-tint 已經作用在 bravais 根節點上，
+   而窗與全透明檔的透著的磁貼根本不畫疊色層（BravaisTile），所以疊色從不壓在窗上。 */
 
-/* 熄灯时仍然亮着的：聚焦卡（要读、要点按钮）、键盘焦点与悬停的那张（看得见自己在哪）、列表联动与批量选中的那张。
-   正在播放的那张由 wall.css 的 :not(.is-current) 豁免。 */
+/* 熄燈時仍然亮著的：聚焦卡（要讀、要點按鈕）、鍵盤焦點與懸停的那張（看得見自己在哪）、列表聯動與批次選中的那張。
+   正在播放的那張由 wall.css 的 :not(.is-current) 豁免。 */
 .bravais-root.is-lights-out .bravais-tile:hover > .lattice-poster .lattice-poster-lights-out,
 .bravais-root.is-lights-out .lattice-poster.bravais-tile-face:is(.is-expanded, .is-focused, .is-linked, .is-selected) .lattice-poster-lights-out {
     opacity: 0;
 }
 
-/* 日光下熄灯时的墙面：实色档由 wall.css 在根节点上压暗；根节点不画底的两档（透光、始终透明的缝）露出来的是块底板，
-   改为把底板的填色压到同样的 92% 黑。不能沿用根节点的内阴影：它会连窗里透出的 visualizer 一起压暗。 */
+/* 日光下熄燈時的牆面：實色檔由 wall.css 在根節點上壓暗；根節點不畫底的兩檔（透光、始終透明的縫）露出來的是塊底板，
+   改為把底板的填色壓到同樣的 92% 黑。不能沿用根節點的內陰影：它會連窗裡透出的 visualizer 一起壓暗。 */
 .bravais-root.is-daylight.is-lights-out:is(.is-see-through, .is-backdrop-open) {
     box-shadow: none;
 }
@@ -28,8 +28,8 @@
 
 :root[data-reduce-motion~='lattice'] .bravais-block-plate > path { transition: none; }
 
-/* 全透明档：墙上的内容磁贴本身就是窗（透出下面的 visualizer），熄灯不往窗上涂黑，只把标题与徽标压暗。
-   部分透明档的窗、实色空画框没有内容，也就没有熄灯层。 */
+/* 全透明檔：牆上的內容磁貼本身就是窗（透出下面的 visualizer），熄燈不往窗上塗黑，只把標題與徽標壓暗。
+   部分透明檔的窗、實色空畫框沒有內容，也就沒有熄燈層。 */
 .bravais-root.is-lights-out .lattice-poster.bravais-tile-face.is-see-through .lattice-poster-lights-out {
     opacity: 0;
 }
@@ -46,21 +46,21 @@
     transition: none;
 }
 
-/* ---------- 缝（信息条）：叠色与熄灯（2026-10-09，用户要求墙面外观设置同样作用到缝与它上面的文字、按钮） ----------
-   首页窄缝 / 首页书脊、集合 / 歌手页的完整信息条与书脊、面板、表单都在 .bravais-seam 里，边缘标签（.bravais-seam-tab）
-   同一套规则。缝自己画两层：::before 在内容之下（只染纸），::after 在内容之上（染文字与按钮，熄灯时压暗整条）。
-   - 叠色：与海报同一种颜色（默认渐变 / 自定义色）与同一个强度 e（--lattice-poster-tint-effective-opacity，日光 ×0.72）。
-     纸最终被染 e（与磁贴的底一样）；内容层上那一层封顶 0.35（文字最多被染 35%：午夜主题主色字对纸约 6.6:1、
-     副文色约 3:1，日光约 5:1），纸上不够的部分由 ::before 补齐：1 − (1 − e) / (1 − min(e, 0.35))。
-     全透明档的磁贴没有叠色层，缝也不染；熄灯时归零（与磁贴相同）。
-   - 熄灯：实色与部分透明档整条压 60% 黑（日光白），而不是磁贴的 82%——缝是这一页唯一的导航，82% 时竖排标题只剩约
-     1.6:1，找不到它；60% 时标题约 3.4:1，仍明显退到墙后。全透明档的缝是半透明的纸（下面透着 visualizer），与全透明档的
-     磁贴一样不往上涂黑，只把内容压到 0.4（同样是「暗 60%」）。
-   - 「始终透明」的缝（has-clear-seam，任何透光档）按窗处理，与全透明档的缝相同：不染，熄灯只把内容压到 0.4。
-     实色模式的预设（白 / 黑印刷、磨砂、图案）只换纸与墨，两层照旧画在上面（bravaisSeamLooks.css）。
-   - 豁免（缝整条亮起、不染）：悬停在缝上、缝里有键盘焦点或聚焦的输入框（:focus-visible）、弹出的「⋯」菜单、
-     表单态（集合的表单、账户登录 / 确认、首页的搜索框），与磁贴「悬停、聚焦的不熄」同理；账户的平台列表弹在墙上
-     （portal 到缝外），本来就不在这两层之下。 */
+/* ---------- 縫（資訊條）：疊色與熄燈（2026-10-09，使用者要求牆面外觀設定同樣作用到縫與它上面的文字、按鈕） ----------
+   首頁窄縫 / 首頁書脊、集合 / 歌手頁的完整資訊條與書脊、面板、表單都在 .bravais-seam 裡，邊緣標籤（.bravais-seam-tab）
+   同一套規則。縫自己畫兩層：::before 在內容之下（只染紙），::after 在內容之上（染文字與按鈕，熄燈時壓暗整條）。
+   - 疊色：與海報同一種顏色（預設漸變 / 自定義色）與同一個強度 e（--lattice-poster-tint-effective-opacity，日光 ×0.72）。
+     紙最終被染 e（與磁貼的底一樣）；內容層上那一層封頂 0.35（文字最多被染 35%：午夜主題主色字對紙約 6.6:1、
+     副文色約 3:1，日光約 5:1），紙上不夠的部分由 ::before 補齊：1 − (1 − e) / (1 − min(e, 0.35))。
+     全透明檔的磁貼沒有疊色層，縫也不染；熄燈時歸零（與磁貼相同）。
+   - 熄燈：實色與部分透明檔整條壓 60% 黑（日光白），而不是磁貼的 82%——縫是這一頁唯一的導航，82% 時豎排標題只剩約
+     1.6:1，找不到它；60% 時標題約 3.4:1，仍明顯退到牆後。全透明檔的縫是半透明的紙（下面透著 visualizer），與全透明檔的
+     磁貼一樣不往上塗黑，只把內容壓到 0.4（同樣是「暗 60%」）。
+   - 「始終透明」的縫（has-clear-seam，任何透光檔）按窗處理，與全透明檔的縫相同：不染，熄燈只把內容壓到 0.4。
+     實色模式的預設（白 / 黑印刷、磨砂、圖案）只換紙與墨，兩層照舊畫在上面（bravaisSeamLooks.css）。
+   - 豁免（縫整條亮起、不染）：懸停在縫上、縫裡有鍵盤焦點或聚焦的輸入框（:focus-visible）、彈出的「⋯」選單、
+     表單態（集合的表單、賬戶登入 / 確認、首頁的搜尋框），與磁貼「懸停、聚焦的不熄」同理；賬戶的平臺列表彈在牆上
+     （portal 到縫外），本來就不在這兩層之下。 */
 .bravais-root {
     --bravais-seam-tint: 0;
     --bravais-seam-dim: 0;
@@ -107,7 +107,7 @@
     opacity: calc(1 - (1 - var(--bravais-seam-tint)) / (1 - min(var(--bravais-seam-tint), 0.35)));
 }
 
-/* 内容之上（缝里的「⋯」菜单 z 6 也在它下面；菜单开着时缝豁免，这一层是 0）。 */
+/* 內容之上（縫裡的「⋯」選單 z 6 也在它下面；選單開著時縫豁免，這一層是 0）。 */
 .bravais-seam::after { z-index: 7; }
 .bravais-seam-tab::after { z-index: 1; }
 
@@ -133,6 +133,6 @@
     transition: none;
 }
 
-/* 左上角隐藏式返回（WallBackButton）：在缝之下（缝 5、边缘标签 6）。缝恰好开在左上角时让缝的 ‹ 与面包屑在上面，
-   免得把「回到播放页」叠在「层返回」上误点；墙、暗角（3）与颗粒（2）之上。 */
+/* 左上角隱藏式返回（WallBackButton）：在縫之下（縫 5、邊緣標籤 6）。縫恰好開在左上角時讓縫的 ‹ 與麵包屑在上面，
+   免得把「回到播放頁」疊在「層返回」上誤點；牆、暗角（3）與顆粒（2）之上。 */
 .bravais-root .lattice-back { z-index: 4; }

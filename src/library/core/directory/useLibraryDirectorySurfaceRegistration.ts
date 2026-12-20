@@ -3,20 +3,20 @@ import type { LibraryDirectorySurfaceHandle, LibraryDirectorySurfaceState } from
 import { registerLibraryDirectorySurface } from './useLibraryDirectorySurfaceStore';
 
 // src/library/core/directory/useLibraryDirectorySurfaceRegistration.ts
-// 把屏幕上的目录（网格的 GridMap）交给命令面板，做法与 hooks/useGridSurfaceRegistration 相同：
-// 只在可交互时注册；面板拿到的句柄经 latest-ref 读最近一次渲染的状态与动作，不读注册那一刻的闭包。
+// 把螢幕上的目錄（網格的 GridMap）交給命令面板，做法與 hooks/useGridSurfaceRegistration 相同：
+// 只在可互動時註冊；面板拿到的控制程式碼經 latest-ref 讀最近一次渲染的狀態與動作，不讀註冊那一刻的閉包。
 
 export const useLibraryDirectorySurfaceRegistration = ({
     isInteractive,
     getState,
     run,
 }: {
-    /** 只有用户正看着的那个目录发布动作。 */
+    /** 只有使用者正看著的那個目錄釋出動作。 */
     isInteractive: boolean;
     getState: () => LibraryDirectorySurfaceState;
     run: LibraryDirectorySurfaceHandle['run'];
 }) => {
-    // 渲染时赋值而不是在 effect 里：effect 之前的窗口里面板会读到上一次渲染的状态、调到上一次渲染的动作。
+    // 渲染時賦值而不是在 effect 裡：effect 之前的窗口裡面板會讀到上一次渲染的狀態、調到上一次渲染的動作。
     const latestRef = useRef({ getState, run });
     latestRef.current = { getState, run };
 

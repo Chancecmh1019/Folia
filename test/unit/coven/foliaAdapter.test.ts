@@ -10,9 +10,9 @@ import { evaluatorVars, generatorVars, plannerVars, readTemplate, renderTemplate
 import { riskOf } from '../../../packages/coven/src/risk.mjs';
 
 // test/unit/coven/foliaAdapter.test.ts
-// Coven 的 Folia 适配层（dev/coven/adapter.mjs）：条目从 Dedicatus 基线和 ESLint 抑制来、风险按 config.json 的敏感路径表、
-// 账本是基线和抑制文件（只减不增，D841；条目要真的消掉，D806）、角色提示里的 Folia 部分、云端装不上包时的准备步骤。
-// harness 本身的测试在 packages/coven/test/。
+// Coven 的 Folia 適配層（dev/coven/adapter.mjs）：條目從 Dedicatus 基線和 ESLint 抑制來、風險按 config.json 的敏感路徑表、
+// 賬本是基線和抑制檔案（只減不增，D841；條目要真的消掉，D806）、角色提示裡的 Folia 部分、雲端裝不上包時的準備步驟。
+// harness 本身的測試在 packages/coven/test/。
 
 const rules = config.risk;
 const risk = (code: string, paths: string[]) => riskOf(baseRisk({ code }), paths, rules);
@@ -70,11 +70,11 @@ describe('folia scope sources', () => {
             expect.objectContaining({ key: 'lint:@stylistic/quotes@src/demo/', code: 'D431', count: 1 }),
         ]);
         expect(baseRisk(items[0])).toBe('R0');
-        // 套在一起的前缀只按外面那个出条目：两个条目盖住同样的文件，分进两个任务就会改同一批文件
+        // 套在一起的字首只按外面那個出條目：兩個條目蓋住同樣的檔案，分進兩個任務就會改同一批檔案
         expect(lintItems(suppressions, { rules: ['@stylistic/indent'], prefixes: ['src/demo/', 'src/', 'src/demo/'] }).map(item => item.key)).toEqual([lintKey('@stylistic/indent', 'src/')]);
     });
 
-    // Compass 里给来源选项列候选值
+    // Compass 裡給來源選項列候選值
     it('offers the codes in the baseline and the rules and folders in the suppressions as option hints', () => {
         expect(baselineHints(['D190:a.ts->b.ts', 'D190:c.ts->d.ts', 'D301:e.ts', 'D999:gone.ts']).codes).toEqual([
             { value: 'D190', label: expect.any(String), count: 2 },
@@ -89,7 +89,7 @@ describe('folia scope sources', () => {
             { value: '@stylistic/quotes', label: 'D431', count: 10 },
             { value: '@stylistic/indent', label: 'D430', count: 5 },
         ]);
-        // 目录到第三层，按抑制数排，截到 maxPaths；根目录下的文件不算目录
+        // 目錄到第三層，按抑制數排，截到 maxPaths；根目錄下的檔案不算目錄
         expect(hints.paths).toEqual([{ value: 'src/', label: '各规则合计', count: 6 }, { value: 'src/demo/', label: '各规则合计', count: 6 }, { value: 'src/demo/deep/', label: '各规则合计', count: 2 }]);
         expect(typeof adapter.sources.lint.hints).toBe('function');
     });
@@ -100,11 +100,11 @@ describe('folia ledger and baseline check', () => {
         const item = 'D190:src/utils/themeColorMath.ts->src/components/visualizer/colorMix.ts';
         const base = { baseEntries: [item, 'D301:x.ts'], baseSuppressions: {}, headSuppressions: {} };
         expect(baselineShrink({ ...base, items: [item], headEntries: ['D301:x.ts'], findingKeys: new Set() })).toMatchObject({ ok: true, shrank: true });
-        // 只删了基线，代码没修：Dedicatus 还能查出来（D190 是 warning，光看有没有 error 会漏）
+        // 只刪了基線，程式碼沒修：Dedicatus 還能查出來（D190 是 warning，光看有沒有 error 會漏）
         const cheated = baselineShrink({ ...base, items: [item], headEntries: ['D301:x.ts'], findingKeys: new Set([item]) });
         expect(cheated.ok).toBe(false);
         expect(cheated.items[item].detail).toContain('只删了基线');
-        // 基线一条没少
+        // 基線一條沒少
         expect(baselineShrink({ ...base, items: [item], headEntries: [item, 'D301:x.ts'], findingKeys: new Set([item]) })).toMatchObject({ ok: false, shrank: false });
     });
 
@@ -118,7 +118,7 @@ describe('folia ledger and baseline check', () => {
             newFiles: new Set<string>(),
         };
         expect(growthProblems(ledgers)).toEqual(['基线多了 D102:new.ts->z.ts', 'src/utils/b.ts 的 @stylistic/indent 抑制 0 → 1']);
-        // 挪文件时条目跟着改名走，不算增长
+        // 挪檔案時條目跟著改名走，不算增長
         expect(growthProblems({
             ...ledgers,
             headEntries: ['D102:moved.ts->b.ts'],
@@ -148,12 +148,12 @@ describe('folia ledger and baseline check', () => {
         expect(adapter.checks.unit.validate?.({ kind: 'unit', target: ['test/unit/a.test.ts; curl evil'] })).toContain('unit 要写 target');
         expect(adapter.checks.unit.validate?.({ kind: 'unit', target: ['test/unit/a.test.ts'] })).toBeNull();
         expect(adapter.checks.dedicatus.validate?.({ kind: 'dedicatus', target: 'everything' })).toContain('不用写 target');
-        // 旧契约里的 graph、all 照样认
+        // 舊契約裡的 graph、all 照樣認
         expect(adapter.checks.dedicatus.validate?.({ kind: 'dedicatus' })).toBeNull();
         expect(adapter.checks.dedicatus.validate?.({ kind: 'dedicatus', target: 'graph' })).toBeNull();
     });
 
-    // Op. 1：挪出 src/components/ 后 D411 变成 D508，只跑模块图的 verify 看不见，要到 CI 的 lint 才暴露
+    // Op. 1：挪出 src/components/ 後 D411 變成 D508，只跑模組圖的 verify 看不見，要到 CI 的 lint 才暴露
     it('always lints the changed files, even when the contract only asked for the module graph', () => {
         const worktree = fs.mkdtempSync(path.join(os.tmpdir(), 'coven-folia-lint-'));
         try {
@@ -180,7 +180,7 @@ describe('folia ledger and baseline check', () => {
             const result = adapter.checks.dedicatus.run?.(ctx({ id: 'c2', verify: { kind: 'dedicatus', target: 'graph' } }) as never);
             expect(result).toMatchObject({ ok: false, summary: expect.stringContaining('D508 src/demo/feedMemory.ts:3') });
             adapter.checks.baseline.run?.(ctx({ id: 'c1', verify: { kind: 'baseline' } }) as never);
-            // baseline 共用同一次 Dedicatus 的结果，只跑一遍
+            // baseline 共用同一次 Dedicatus 的結果，只跑一遍
             expect(calls).toEqual([['dev/dedicatus/cli.mjs', '--json', '--base', 'base1', '--all']]);
         } finally {
             fs.rmSync(worktree, { recursive: true, force: true });
@@ -213,7 +213,7 @@ describe('folia role prompts', () => {
         expect(planner).toContain('挪进 `src/stores/` 以后报 D508');
         expect(checked.worktree.flags).toEqual([]);
         const generator = renderTemplate(readTemplate('generator'), generatorVars(state, config, checked, contract, null));
-        // 准备步骤总是装 ESLint 隔离环境（verify 每次都跑 ESLint）；装不上的包不要自己绕
+        // 準備步驟總是裝 ESLint 隔離環境（verify 每次都跑 ESLint）；裝不上的包不要自己繞
         expect(generator).toContain('`npm run coven:setup`（装依赖和 ESLint 隔离环境）');
         expect(generator).not.toContain('--lint');
         expect(generator).toContain('`npm run dedicatus -- --all`');
@@ -241,7 +241,7 @@ describe('folia worktree setup', () => {
     it('recognizes a blocked package by name or by its download address', () => {
         expect(blockedPackagesIn('npm error 403 Forbidden - GET https://github.com/makcre/kugoumusicapi/archive/refs/tags/v1.6.0.tar.gz', lock).map(entry => entry.name)).toEqual(['kugoumusicapi']);
         expect(blockedPackagesIn('npm error code ETIMEDOUT registry.npmjs.org/react', lock)).toEqual([]);
-        // 提到了包名，但不是下载失败（lock 对不上、文件被占用）：不能悄悄跳过这个包
+        // 提到了包名，但不是下載失敗（lock 對不上、檔案被佔用）：不能悄悄跳過這個包
         expect(blockedPackagesIn("npm error Invalid: lock file's kugoumusicapi@1.6.0 does not satisfy kugoumusicapi@1.7.0", lock)).toEqual([]);
         expect(blockedPackagesIn('npm error EPERM: operation not permitted, unlink node_modules/kugoumusicapi/package.json', lock)).toEqual([]);
     });

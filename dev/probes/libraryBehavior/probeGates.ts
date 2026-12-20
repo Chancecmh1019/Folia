@@ -1,12 +1,12 @@
 // dev/probes/libraryBehavior/probeGates.ts
-// 可以按住的应答：用例先 hold，再在想要的时机 release，让「请求已发出、结果还没回来」这段窗口可控
-// （例如删除的退出动画期间才送达的后台分页、迟迟不来的曲库刷新）。没有 hold 时 wait() 立即完成。
+// 可以按住的應答：用例先 hold，再在想要的時機 release，讓「請求已發出、結果還沒回來」這段視窗可控
+// （例如刪除的退出動畫期間才送達的後臺分頁、遲遲不來的曲庫重新整理）。沒有 hold 時 wait() 立即完成。
 
 export type ProbeGate = {
     hold: () => void;
     release: () => void;
     isHeld: () => boolean;
-    /** hold 期间挂起，release 时一起放行。 */
+    /** hold 期間掛起，release 時一起放行。 */
     wait: () => Promise<void>;
 };
 
@@ -29,7 +29,7 @@ export const createProbeGate = (): ProbeGate => {
     };
 };
 
-/** 宿主的两种刷新：本地曲库（歌单、歌曲）与账户（歌单列表，在线集合据此换新版本）。 */
+/** 宿主的兩種重新整理：本地曲庫（歌單、歌曲）與賬戶（歌單列表，線上集合據此換新版本）。 */
 export type ProbeRefreshKind = 'refreshLocalSongs' | 'refreshUser';
 
 const refreshGates: Record<ProbeRefreshKind, ProbeGate> = {
@@ -39,7 +39,7 @@ const refreshGates: Record<ProbeRefreshKind, ProbeGate> = {
 
 export const probeRefreshGate = (kind: ProbeRefreshKind): ProbeGate => refreshGates[kind];
 
-/** 探针挂载时调用：上一次用例留下的 hold 一律放行。 */
+/** 探針掛載時呼叫：上一次用例留下的 hold 一律放行。 */
 export const releaseAllProbeRefreshGates = (): void => {
     Object.values(refreshGates).forEach(gate => gate.release());
 };

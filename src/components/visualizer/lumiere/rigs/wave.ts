@@ -6,14 +6,14 @@ import type { LumiereProfile, RigContext } from '../types';
 import { familyOf, GLARE, rig, shaft, STARFALL } from './base';
 
 // src/components/visualizer/lumiere/rigs/wave.ts
-// 衍射族（干涉与衍射）：条纹、光环、莫尔、虹彩。干涉模块在一块区域里发光，窗影与色散做光栅、莫尔、薄膜。
-// 排版 4 横 / 3 竖 / 3 纵横。
+// 衍射族（干涉與衍射）：條紋、光環、莫爾、虹彩。干涉模組在一塊區域裡發光，窗影與色散做光柵、莫爾、薄膜。
+// 排版 4 橫 / 3 豎 / 3 縱橫。
 const wave = familyOf('wave', { starfall: { ...STARFALL, rain: 40 } });
 
 const sparks = ({ aspect, random }: RigContext) => scatteredSparks({ aspect, count: 12, random, delay: 0.3 });
 const fringes = (spec: WaveSpec) => ({ wave: spec });
 
-/** 双缝（n）：顶光穿过挡板上的两道缝，下方屏上是明暗相间的干涉条纹。 */
+/** 雙縫（n）：頂光穿過擋板上的兩道縫，下方屏上是明暗相間的干涉條紋。 */
 export const waveSlits = wave({
     kind: 'wave-slits',
     label: '雙縫',
@@ -30,7 +30,7 @@ export const waveSlits = wave({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 牛顿环（q）：一圈圈明暗相间的同心环，字在环心。 */
+/** 牛頓環（q）：一圈圈明暗相間的同心環，字在環心。 */
 export const waveNewton = wave({
     kind: 'wave-newton',
     label: '牛頓環',
@@ -43,7 +43,7 @@ export const waveNewton = wave({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 艾里斑（q）：一个点光源的衍射亮斑与一圈圈淡淡的外环。 */
+/** 艾裡斑（q）：一個點光源的衍射亮斑與一圈圈淡淡的外環。 */
 export const waveAiry = wave({
     kind: 'wave-airy',
     label: '艾裡斑',
@@ -57,7 +57,7 @@ export const waveAiry = wave({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 光栅（n）：一束光打到光栅上，下面分出几级带彩边的衍射光。 */
+/** 光柵（n）：一束光打到光柵上，下面分出幾級帶彩邊的衍射光。 */
 export const waveGrating = wave({
     kind: 'wave-grating',
     label: '光柵',
@@ -75,7 +75,7 @@ export const waveGrating = wave({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 波叠（l）：两个点源的圆波相互干涉，明暗的双曲线条纹。 */
+/** 波疊（l）：兩個點源的圓波相互干涉，明暗的雙曲線條紋。 */
 export const waveSources = wave({
     kind: 'wave-sources',
     label: '波疊',
@@ -88,7 +88,7 @@ export const waveSources = wave({
     decay: { strength: 1.3, delay: 0.7 },
 });
 
-/** 莫尔（n）：两层细光栅错开一点角度，叠出缓慢流动的莫尔光纹。 */
+/** 莫爾（n）：兩層細光柵錯開一點角度，疊出緩慢流動的莫爾光紋。 */
 export const waveMoire = wave({
     kind: 'wave-moire',
     label: '莫爾',
@@ -102,7 +102,7 @@ export const waveMoire = wave({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 薄膜（q）：肥皂泡一样流动的虹彩。 */
+/** 薄膜（q）：肥皂泡一樣流動的虹彩。 */
 export const waveFilm = wave({
     kind: 'wave-film',
     label: '薄膜',
@@ -119,12 +119,12 @@ export const waveFilm = wave({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 偏振（n）：两片偏振片一转，透过来的光一明一暗地呼吸。 */
+/** 偏振（n）：兩片偏振片一轉，透過來的光一明一暗地呼吸。 */
 export const wavePolar = wave({
     kind: 'wave-polar',
     label: '偏振',
     mood: 'neutral',
-    // 第一束穿过第一片、走到第二片；第二束从第二片出发，随偏振片转动一明一暗（按画幅比例定位）。
+    // 第一束穿過第一片、走到第二片；第二束從第二片出發，隨偏振片轉動一明一暗（按畫幅比例定位）。
     light: ({ aspect }) => {
         const second = aspect * 0.5 + 0.12;
         return rig([
@@ -138,7 +138,7 @@ export const wavePolar = wave({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 驻波（l）：字行上方几条驻波一样的光线，随节拍一起振动。 */
+/** 駐波（l）：字行上方几條駐波一樣的光線，隨節拍一起振動。 */
 export const waveStanding = wave({
     kind: 'wave-standing',
     label: '駐波',
@@ -152,7 +152,7 @@ export const waveStanding = wave({
     decay: { strength: 1.3, delay: 0.7 },
 });
 
-/** 全息（l）：字像一张全息片，细密的斜纹与流动的虹彩。 */
+/** 全息（l）：字像一張全息片，細密的斜紋與流動的虹彩。 */
 export const waveHolo = wave({
     kind: 'wave-holo',
     label: '全息',

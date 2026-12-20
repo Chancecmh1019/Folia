@@ -15,7 +15,7 @@ import { countAppliedSegmentationLines, createLyricSegmentationRecord, getLyricL
 import { pickAutoSegmentationLines } from '../utils/lyrics/autoLyricSegmentation';
 
 // src/hooks/useAutoLyricSegmentation.ts
-// The "自动 AI 分词" setting (issue #960): runs the same AI word segmentation the command surface's
+// The "自動 AI 分詞" setting (issue #960): runs the same AI word segmentation the command surface's
 // --ai does, by itself, once per song that has no saved split, so a listener does not have to open
 // the palette on every track.
 //

@@ -1,13 +1,13 @@
 /* src/library/suites/bravais/bravaisHomeWide.css
-   首页宽信息条（BravaisSeamHomeWide，272px）：左栏书背（76px）+ 右栏目录页。页签、标题、工具格、过滤输入位沿用窄缝的样式
-   （bravais.css / bravaisHome.css），这里只排两栏、画书背与腰封、目录行。线条都是 1px 的淡细线，与小节名后面的那种相同。 */
+   首頁寬資訊條（BravaisSeamHomeWide，272px）：左欄書背（76px）+ 右欄目錄頁。頁籤、標題、工具格、過濾輸入位沿用窄縫的樣式
+   （bravais.css / bravaisHome.css），這裡只排兩欄、畫書背與腰封、目錄行。線條都是 1px 的淡細線，與小節名後面的那種相同。 */
 
 .bravais-seam .bravais-seam-home.bravais-seam-home-wide {
     position: relative;
     display: grid;
-    /* 播放条安全区（.bravais-seam-body 的 padding-bottom，默认 120px，BravaisSeam 同时写进 --bravais-seam-bottom）
-       比胶囊本身高出不少；宽版往下借最多 40px，工具列与腰封离胶囊顶约 20px，不改公共的安全区。没在播放时安全区
-       只剩 20px，借的随之归零（否则底部被 .bravais-seam 的 overflow 剪掉）。 */
+    /* 播放條安全區（.bravais-seam-body 的 padding-bottom，預設 120px，BravaisSeam 同時寫進 --bravais-seam-bottom）
+       比膠囊本身高出不少；寬版往下借最多 40px，工具列與腰封離膠囊頂約 20px，不改公共的安全區。沒在播放時安全區
+       只剩 20px，借的隨之歸零（否則底部被 .bravais-seam 的 overflow 剪掉）。 */
     height: calc(100% + clamp(0px, var(--bravais-seam-bottom, 120px) - 80px, 40px));
     grid-template-columns: 76px minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
@@ -18,9 +18,9 @@
 
 .bravais-seam .bravais-seam-home.bravais-seam-home-wide.has-obi { grid-template-rows: minmax(0, 1fr) auto auto; }
 
-/* 书背一栏和目录页同一块扁平的底（缝的纸），不另画底色与明暗（2026-12-14 用户：左边改成一体的扁平）；两栏之间留
-   一道淡细线分隔（同天用户：中间还是加一道分隔线），和其它细线一样 1px、16%。往下伸出一整屏：播放条后面也不断，
-   多出来的由 .bravais-seam 的 overflow 剪掉；腰封从它上面横过去。这一层另挂天头那道细线。 */
+/* 書背一欄和目錄頁同一塊扁平的底（縫的紙），不另畫底色與明暗（2026-12-14 使用者：左邊改成一體的扁平）；兩欄之間留
+   一道淡細線分隔（同天使用者：中間還是加一道分隔線），和其它細線一樣 1px、16%。往下伸出一整屏：播放條後面也不斷，
+   多出來的由 .bravais-seam 的 overflow 剪掉；腰封從它上面橫過去。這一層另掛天頭那道細線。 */
 .bravais-wide-spine {
     position: absolute;
     top: 0;
@@ -31,7 +31,7 @@
     pointer-events: none;
 }
 
-/* 天头与地脚：各一道淡细线。 */
+/* 天頭與地腳：各一道淡細線。 */
 .bravais-wide-spine-head {
     position: absolute;
     top: 10px;
@@ -53,7 +53,7 @@
 }
 
 .bravais-wide-rail { grid-row: 1; padding-top: 28px; overflow-y: auto; scrollbar-width: none; }
-/* 书背底部比右栏页脚高一层：「⋯」菜单从这里往右栏伸，不能被本页工具盖住、点穿。 */
+/* 書背底部比右欄頁尾高一層：「⋯」選單從這裡往右欄伸，不能被本頁工具蓋住、點穿。 */
 .bravais-wide-rail-foot { z-index: 2; grid-row: 2; justify-content: flex-end; padding: 14px 0 18px; }
 
 .bravais-wide-rail-foot::after {
@@ -68,7 +68,7 @@
 .bravais-seam-home-wide .bravais-seam-tabs { gap: 8px; }
 .bravais-seam-home.bravais-seam-home-wide .bravais-seam-tabs .bravais-seam-home-tab { padding: 12px 6px; }
 
-/* 书背底部的 app 工具：一列 40px，舞台那一格也只剩图标；「⋯」菜单往右边那栏伸。 */
+/* 書背底部的 app 工具：一列 40px，舞臺那一格也只剩圖示；「⋯」選單往右邊那欄伸。 */
 .bravais-seam-home-wide .bravais-seam-tools { grid-template-columns: 40px; gap: 4px; }
 .bravais-seam-home-wide .bravais-seam-tools .bravais-seam-icon.is-wide { width: 40px; padding: 0; }
 .bravais-seam-home-wide .bravais-seam-tools .bravais-seam-icon.is-wide .is-label { display: none; }
@@ -89,7 +89,7 @@
 .bravais-wide-page { grid-row: 1; padding-top: 24px; overflow-y: auto; scrollbar-width: none; }
 .bravais-wide-page-foot { grid-row: 2; justify-content: flex-end; padding-top: 14px; padding-bottom: 18px; }
 
-/* 章名：页名大字，下面一道淡细线。 */
+/* 章名：頁名大字，下面一道淡細線。 */
 .bravais-wide-heading {
     padding: 0 10px 10px;
     overflow: hidden;
@@ -103,7 +103,7 @@
     white-space: nowrap;
 }
 
-/* 一行：图标 + 全名（目录、直达、本页工具共用）。 */
+/* 一行：圖示 + 全名（目錄、直達、本頁工具共用）。 */
 .bravais-wide-list { display: flex; flex-direction: column; gap: 2px; }
 
 .bravais-seam .bravais-wide-row {
@@ -131,7 +131,7 @@
 .bravais-seam .bravais-wide-row.is-pressed { color: var(--text-accent, currentColor); background: color-mix(in srgb, currentColor 12%, transparent); }
 .bravais-seam .bravais-wide-row.is-jump { font-weight: 500; }
 
-/* 目录行：序号 | 名字 | 图标；选中项是强调色、淡底。 */
+/* 目錄行：序號 | 名字 | 圖示；選中項是強調色、淡底。 */
 .bravais-seam .bravais-wide-row.is-toc { display: grid; grid-template-columns: 22px minmax(0, 1fr) 16px; gap: 8px; }
 .bravais-wide-toc-no { color: var(--bravais-seam-ink-soft); font-size: 11px; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: 0.04em; opacity: 0.65; }
 .bravais-wide-row.is-toc svg { opacity: 0.55; }
@@ -141,7 +141,7 @@
 
 .bravais-wide-group { display: flex; flex-direction: column; gap: 4px; }
 
-/* 小节名（直达、本页工具）：小字 + 一道向右延伸的淡细线。 */
+/* 小節名（直達、本頁工具）：小字 + 一道向右延伸的淡細線。 */
 .bravais-wide-caption {
     display: flex;
     align-items: center;
@@ -163,7 +163,7 @@
     line-height: 1.4;
 }
 
-/* 腰封（未登录）：横跨两栏、盖在书背的下部（工具列之下），强调色整条，斜纹压一层很淡的纸纹。 */
+/* 腰封（未登入）：橫跨兩欄、蓋在書背的下部（工具列之下），強調色整條，斜紋壓一層很淡的紙紋。 */
 .bravais-wide-obi { z-index: 2; grid-column: 1 / -1; grid-row: 3; margin: 0 0 12px; }
 
 .bravais-seam .bravais-wide-obi-button {
@@ -202,7 +202,7 @@
 .bravais-wide-obi-text strong { font-size: 14px; font-weight: 800; line-height: 1.25; }
 .bravais-wide-obi-text small { font-size: 11px; line-height: 1.3; opacity: 0.72; }
 
-/* 登录后：书背工具列最上面一颗圆头像，下面一道短线和工具隔开。 */
+/* 登入後：書背工具列最上面一顆圓頭像，下面一道短線和工具隔開。 */
 .bravais-wide-account { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .bravais-wide-account::after { width: 28px; height: 1px; background: color-mix(in srgb, currentColor 22%, transparent); content: ''; }
 
@@ -221,12 +221,12 @@
 .bravais-seam .bravais-wide-account-button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 .bravais-wide-account-button > * { width: 32px; height: 32px; border-radius: 999px; font-size: 14px; }
 
-/* 矮窗口：书背底部的工具排两列、头像缩小，给上面的页签让出高度。 */
+/* 矮視窗：書背底部的工具排兩列、頭像縮小，給上面的頁籤讓出高度。 */
 @media (max-height: 820px) {
     .bravais-seam-home-wide .bravais-seam-tools { grid-template-columns: repeat(2, 32px); }
     .bravais-seam-home-wide .bravais-seam-tools .bravais-seam-icon,
     .bravais-seam-home-wide .bravais-seam-tools .bravais-seam-icon.is-wide { width: 32px; height: 32px; padding: 0; }
-    /* 舞台那一格横跨两列，32px 宽要在两列里居中。 */
+    /* 舞臺那一格橫跨兩列，32px 寬要在兩列里居中。 */
     .bravais-seam-home-wide .bravais-seam-tools .bravais-seam-icon.is-wide { justify-self: center; }
     .bravais-seam-home-wide .bravais-wide-rail { padding-top: 24px; gap: 8px; }
     .bravais-seam-home.bravais-seam-home-wide .bravais-seam-tabs .bravais-seam-home-tab { padding: 9px 5px; }

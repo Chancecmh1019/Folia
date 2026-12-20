@@ -9,8 +9,8 @@ import { installFakeTextMeasure, syntheticSong } from './lumiereFixtures';
 import { fakePixi, fakeSprites, type FakeContainer } from './lumiereWindowFakes';
 
 // test/unit/visualizer/lumiere/lumiereLazyWindow.test.ts
-// 歌词窗口按需构建：只建当前行附近几行（整首歌一个单元时也一样），每行的构建结果与何时构建无关
-// （随机流跳到这一行的起点），画面只由时刻决定。
+// 歌詞視窗按需建置：只建當前行附近幾行（整首歌一個單元時也一樣），每行的建置結果與何時建置無關
+// （隨機流跳到這一行的起點），畫面只由時刻決定。
 vi.mock('@/components/visualizer/lumiere/text/glyphLine', async importOriginal => (
     (await import('./lumiereWindowFakes')).fakeGlyphLineModule(await importOriginal())
 ));
@@ -19,7 +19,7 @@ installFakeTextMeasure();
 const WIDTH = 1600;
 const HEIGHT = 900;
 const aspect = WIDTH / HEIGHT;
-/** 整首歌（约 40 行）当成一个单元。 */
+/** 整首歌（約 40 行）當成一個單元。 */
 const SONG = syntheticSong(4);
 
 const buildWindow = (typography: WindowTypography, lines: Line[] = SONG) => {
@@ -43,7 +43,7 @@ const buildWindow = (typography: WindowTypography, lines: Line[] = SONG) => {
 };
 const frameAt = (time: number) => ({ time, beams: [], litColor: [1, 0.85, 0.6] as [number, number, number], unlitColor: [0.5, 0.6, 0.8] as [number, number, number], unlitAlpha: 0.15, intensity: 1 });
 
-/** 画面上所有看得见的字：「行:字」→ 位置、缩放、透明度（行容器的 label 是「line-行号」）。 */
+/** 畫面上所有看得見的字：「行:字」→ 位置、縮放、透明度（行容器的 label 是「line-行號」）。 */
 const snapshot = (window: ReturnType<typeof buildWindow>) => {
     const out: Record<string, number[]> = {};
     for (const holderItem of (window.view.children[3] as unknown as FakeContainer).children) {
@@ -93,11 +93,11 @@ describe('歌词窗口按需构建', () => {
         for (let time = SONG[0]!.startTime - 2; time < SONG[SONG.length - 1]!.endTime + 2; time += 0.25) {
             window.update(frameAt(time));
             most = Math.max(most, layer.children.length);
-            // 按行号排（画的先后与构建顺序无关）。
+            // 按行號排（畫的先後與建置順序無關）。
             const order = layer.children.map(item => Number((item as FakeContainer).label.replace('line-', '')));
             expect(order).toEqual([...order].sort((a, b) => a - b));
         }
-        // 当前行 ±3、还在滑动的再往前 3 行、往后预建 2 行、释放前留 2 行余量。
+        // 當前行 ±3、還在滑動的再往前 3 行、往後預建 2 行、釋放前留 2 行餘量。
         expect(most).toBeLessThanOrEqual(16);
         expect(most).toBeLessThan(SONG.length);
         window.destroy();
@@ -115,7 +115,7 @@ describe('歌词窗口按需构建', () => {
             jumped.update(frameAt(3));
             jumped.update(frameAt(target));
             expect(snapshot(jumped)).toEqual(snapshot(played));
-            // 查询别的行（会临时建它们）也不改变画面。
+            // 查詢別的行（會臨時建它們）也不改變畫面。
             SONG.forEach((_, index) => jumped.lineAnchor(index, target + 5));
             jumped.update(frameAt(target));
             expect(snapshot(jumped)).toEqual(snapshot(played));

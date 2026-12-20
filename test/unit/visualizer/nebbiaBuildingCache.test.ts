@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { ringColumns } from '@/components/visualizer/nebbia/nebbiaBuildingCache';
 
 // test/unit/visualizer/nebbiaBuildingCache.test.ts
-// 楼群缓存的环形列：一段世界横坐标落在缓存的哪几列，着色器按 x0 把每列换回的世界坐标正好落在这一段里。
+// 樓群快取的環形列：一段世界橫座標落在快取的哪幾列，著色器按 x0 把每列換回的世界座標正好落在這一段裡。
 
-/** 补画程序（NEBBIA_BLD_FILL_FS）的换算：第 i 列中心的世界横坐标。 */
+/** 補畫程式（NEBBIA_BLD_FILL_FS）的換算：第 i 列中心的世界橫座標。 */
 const worldOf = (i: number, x0: number, span: number, w: number) => {
     const v = ((i + 0.5) / w * span - x0) / span;
     return x0 + (v - Math.floor(v)) * span;
@@ -42,7 +42,7 @@ describe('nebbia building cache ring columns', () => {
         for (const a of [0.37, 12.345, 377.91, -5.37]) {
             const { x0, runs } = ringColumns(a, a + span, span, w);
             for (const [start, n] of runs) for (let i = start; i < start + n; i += 1) {
-                // 着色器里的 (列中心 × 周期 − x0) / 周期，按单精度算
+                // 著色器裡的 (列中心 × 週期 − x0) / 週期，按單精度算
                 const v = f(f(f(f(i + 0.5) / w) * span - f(x0)) / span);
                 const frac = v - Math.floor(v);
                 expect(Math.min(frac, 1 - frac) * w).toBeGreaterThan(0.4);

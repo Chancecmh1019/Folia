@@ -2,7 +2,7 @@ import { type Theme } from '../../../types';
 import type { CappellaIntensityConfig } from './cappellaTypes';
 
 // src/components/visualizer/cappella/cappellaIntensity.ts
-// 按主题动画强度（calm / normal / chaotic）给出气泡动画、缩放、glow 等参数。
+// 按主題動畫強度（calm / normal / chaotic）給出氣泡動畫、縮放、glow 等引數。
 
 export const getCappellaIntensityConfig = (animationIntensity: Theme['animationIntensity']): CappellaIntensityConfig => {
     if (animationIntensity === 'calm') {

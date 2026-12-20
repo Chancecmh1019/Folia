@@ -1,7 +1,7 @@
 // dev/dedicatus/diff.mjs
-// 解析 `git diff -U0 -M`（固定 a/ b/ 前缀、不转义路径）的输出，给 Dedicatus 的几处用：
-// `@note` 检查（D506）看删掉的行，ESLint 结果按改动的行过滤，基线和抑制按改名迁移。
-// 文件头只在 `diff --git` 和第一个 `@@` 之间认：内容里以 `-- ` 开头的行删掉后会变成 `--- …`，不能当成文件头。
+// 解析 `git diff -U0 -M`（固定 a/ b/ 字首、不轉義路徑）的輸出，給 Dedicatus 的幾處用：
+// `@note` 檢查（D506）看刪掉的行，ESLint 結果按改動的行過濾，基線和抑制按改名遷移。
+// 檔案頭只在 `diff --git` 和第一個 `@@` 之間認：內容裡以 `-- ` 開頭的行刪掉後會變成 `--- …`，不能當成檔案頭。
 
 /**
  * @typedef {{ oldPath: string | null, newPath: string | null,
@@ -53,9 +53,9 @@ export function parseDiff(text) {
 }
 
 /**
- * 还没 `git add` 的新文件写成和 parseDiff 一样的结构：整个文件都是新加的行。
- * 文件已经在 diff 里（例如 add 之后又删了索引里的记录）就不重复加。
- * @param {FileDiff[]} files parseDiff 的结果
+ * 還沒 `git add` 的新檔案寫成和 parseDiff 一樣的結構：整個檔案都是新加的行。
+ * 檔案已經在 diff 裡（例如 add 之後又刪了索引裡的記錄）就不重複加。
+ * @param {FileDiff[]} files parseDiff 的結果
  * @param {{ file: string, text: string }[]} untracked git.mjs 的 untrackedFiles
  * @returns {FileDiff[]}
  */
@@ -69,7 +69,7 @@ export function withUntracked(files, untracked) {
     return [...files, ...added];
 }
 
-/** 改动后的文件 → 新增或改写过的行号。 */
+/** 改動後的檔案 → 新增或改寫過的行號。 */
 export function changedLines(files) {
     const lines = new Map();
     for (const file of files) {
@@ -81,26 +81,26 @@ export function changedLines(files) {
     return lines;
 }
 
-/** 太短的行（`}`、`return null;` 这类）到处都有，不拿来判断“挪动”。 */
+/** 太短的行（`}`、`return null;` 這類）到處都有，不拿來判斷“挪動”。 */
 const MOVE_MIN_LENGTH = 12;
 /**
- * 一段挪过来的代码至少要有这么多行配得上。单独一行配上多半是巧合（`<AnimatePresence>`、`} catch (error) {`），
- * 不算挪动：否则全新的文件会被要求跑 --adopt-moved，落在这些行上的问题也会漏掉。只有两行的一段，还要求删掉的那边
- * 也是同一个文件里隔得一样远的两行（挪了一个两行的小函数），两行各自在别处被删过的巧合不算。
- * 代价：挪的时候每隔一行就改一行、或者只挪了一行长代码的，不算挪动，那几行上的旧违规要当成新写的处理。
+ * 一段挪過來的程式碼至少要有這麼多行配得上。單獨一行配上多半是巧合（`<AnimatePresence>`、`} catch (error) {`），
+ * 不算挪動：否則全新的檔案會被要求跑 --adopt-moved，落在這些行上的問題也會漏掉。只有兩行的一段，還要求刪掉的那邊
+ * 也是同一個檔案裡隔得一樣遠的兩行（挪了一個兩行的小函式），兩行各自在別處被刪過的巧合不算。
+ * 代價：挪的時候每隔一行就改一行、或者只挪了一行長程式碼的，不算挪動，那幾行上的舊違規要當成新寫的處理。
  */
 const MOVE_MIN_RUN = 2;
 
 /**
- * 挪过来的行：新增的行里，和别处删掉的行（任何文件）去掉首尾空白后一模一样的，按出现次数一对一配对；
- * 只有连成一段的才算（相邻的新增行里至少 MOVE_MIN_RUN 行配得上，中间的短行和空行不打断这一段）。
- * 凑不成一段的配对把额度还回去，免得一行巧合占掉别处真正挪过来的那一行。
- * 拆文件、调整顺序时搬过去的旧代码靠它和真正新写的代码分开。
- * @returns {Map<string, Set<number>>} 改动后的文件 → 挪过来的行号
+ * 挪過來的行：新增的行裡，和別處刪掉的行（任何檔案）去掉首尾空白後一模一樣的，按出現次數一對一配對；
+ * 只有連成一段的才算（相鄰的新增行裡至少 MOVE_MIN_RUN 行配得上，中間的短行和空行不打斷這一段）。
+ * 湊不成一段的配對把額度還回去，免得一行巧合佔掉別處真正挪過來的那一行。
+ * 拆檔案、調整順序時搬過去的舊程式碼靠它和真正新寫的程式碼分開。
+ * @returns {Map<string, Set<number>>} 改動後的檔案 → 挪過來的行號
  */
 export function movedLines(files) {
     const removedCounts = new Map();
-    /** 删掉的行在哪儿：两行的一段要核对删掉的那边是不是也挨在一起。 */
+    /** 刪掉的行在哪兒：兩行的一段要核對刪掉的那邊是不是也挨在一起。 */
     const removedAt = new Map();
     for (const file of files) {
         for (const entry of file.removed) {
@@ -111,7 +111,7 @@ export function movedLines(files) {
             removedAt.get(text).push({ file: file.oldPath ?? file.newPath, line: entry.oldLine });
         }
     }
-    /** 两行在删掉的那边也是同一个文件里、隔得一样远的两行。 */
+    /** 兩行在刪掉的那邊也是同一個檔案裡、隔得一樣遠的兩行。 */
     const removedTogether = (first, second) => (removedAt.get(first.text) ?? []).some(a => (removedAt.get(second.text) ?? [])
         .some(b => a.file === b.file && b.line - a.line === second.line - first.line));
     const moved = new Map();
@@ -148,7 +148,7 @@ export function movedLines(files) {
     return moved;
 }
 
-/** 真正新写或改写的行：改动的行去掉挪过来的。 */
+/** 真正新寫或改寫的行：改動的行去掉挪過來的。 */
 export function writtenLines(files) {
     const changed = changedLines(files);
     const moved = movedLines(files);
@@ -160,12 +160,12 @@ export function writtenLines(files) {
     return changed;
 }
 
-/** 这次新建的文件（改名的目标不算）。 */
+/** 這次新建的檔案（改名的目標不算）。 */
 export function addedFiles(files) {
     return new Set(files.filter(file => !file.oldPath && file.newPath).map(file => file.newPath));
 }
 
-/** 改名：旧路径 → 新路径（只算两头都在的；新建和删除不算）。 */
+/** 改名：舊路徑 → 新路徑（只算兩頭都在的；新建和刪除不算）。 */
 export function renames(files) {
     const map = new Map();
     for (const file of files) {

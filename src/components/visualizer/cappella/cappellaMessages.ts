@@ -5,7 +5,7 @@ import type { CappellaIntensityConfig, CappellaMessage } from './cappellaTypes';
 import { AVATAR_GRID_SIZE, INTERLUDE_TEXT, LEFT_AVATAR_INDICES, RIGHT_AVATAR_INDEX, SHORT_LINE_CHAR_LIMIT } from './cappellaConstants';
 
 // src/components/visualizer/cappella/cappellaMessages.ts
-// 把歌词行编排成确定性的聊天消息流：发送者、左右侧、表情回复，同一首歌每次都一样。
+// 把歌詞行編排成確定性的聊天訊息流：傳送者、左右側、表情回覆，同一首歌每次都一樣。
 
 const countCompactChars = (text: string) => Array.from(text.replace(/\s/g, '')).length;
 

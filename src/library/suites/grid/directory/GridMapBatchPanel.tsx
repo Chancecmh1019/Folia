@@ -12,8 +12,8 @@ import { compactDirectoryTrees, filterDirectoryTreesByItems, flattenExpandedDire
 import { useLibraryDirectoryActions } from '../../../core/directory/useLibraryDirectoryActions';
 
 // src/library/suites/grid/directory/GridMapBatchPanel.tsx
-// GridMap 的批量面板：全选、目录树 / 条目清单的勾选、批量按钮与确认框。选择按 id 存在目录会话里，
-// 动作经 core 的批量控制器（useLibraryDirectoryActions）：按钮可用与否、哪一行在转圈都读它的能力与 pending。
+// GridMap 的批次面板：全選、目錄樹 / 條目清單的勾選、批次按鈕與確認框。選擇按 id 存在目錄會話裡，
+// 動作經 core 的批次控制器（useLibraryDirectoryActions）：按鈕可用與否、哪一行在轉圈都讀它的能力與 pending。
 
 interface GridMapBatchPanelProps {
     title: string;
@@ -21,13 +21,13 @@ interface GridMapBatchPanelProps {
     totalItemCount: number;
     searchQuery: string;
     displayItems: GridMapItem[];
-    /** 选中的条目 id（目录会话里的批选）。 */
+    /** 選中的條目 id（目錄會話裡的批選）。 */
     selectedItemIds: ReadonlySet<string>;
     config: GridMapBatchConfig;
     isDaylight: boolean;
     onToggleSelectAll: (selected: boolean) => void;
     onSetItemsSelected: (itemIds: string[], selected: boolean) => void;
-    /** 「从曲库删除」的确认框是否打开（由 GridMap 持有，命令面板的删除命令也只是打开它）。 */
+    /** 「從曲庫刪除」的確認框是否開啟（由 GridMap 持有，命令面板的刪除命令也只是開啟它）。 */
     isRemoveConfirmOpen: boolean;
     onRemoveConfirmOpenChange: (open: boolean) => void;
 }
@@ -183,7 +183,7 @@ export const GridMapBatchPanel = ({
     const [showPlaylistDialog, setShowPlaylistDialog] = useState(false);
     const [isTreeExpanded, setIsTreeExpanded] = useState(false);
     const [rootToRemove, setRootToRemove] = useState<string | null>(null);
-    // 能力与进行中的动作来自 core 的批量控制器（命令面板读同一份）。
+    // 能力與進行中的動作來自 core 的批次控制器（命令面板讀同一份）。
     const { capabilities, run } = useLibraryDirectoryActions(config, context);
     const pending = capabilities?.pending ?? null;
     const actions = capabilities?.actions ?? [];
@@ -363,7 +363,7 @@ export const GridMapBatchPanel = ({
                         onClose={() => setShowPlaylistDialog(false)}
                         onConfirm={async name => {
                             const result = await run('create-playlist', name);
-                            // 没做成就让对话框留着（与原先动作抛错时一样：对话框只在 onConfirm 正常返回后关闭）。
+                            // 沒做成就讓對話方塊留著（與原先動作拋錯時一樣：對話方塊只在 onConfirm 正常返回後關閉）。
                             if (!result.ok) throw new Error(result.message ?? result.reason);
                         }}
                     />

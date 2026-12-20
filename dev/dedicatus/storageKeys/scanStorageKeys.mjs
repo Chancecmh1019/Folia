@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 // dev/dedicatus/storageKeys/scanStorageKeys.mjs
-// 读出仓库里持久化的键（D507）：渲染进程的 localStorage / sessionStorage（含 `storage()?.getItem` 这类本地包装）、
-// storagePrimitives、providerStorage、useOneTimeHint，主进程 electron-store 的 store.get / set / delete / has，
-// 以及渲染进程经 saveSettings 写进主进程的键。
-// 按文本扫描：键是字符串字面量，或者 `const NAME = '字面量'` 定义的常量。常量先认本文件的定义，
-// 再认从相对路径导入的那个文件的定义，最后才认全仓唯一的同名定义（同名不同值的常量各文件都有：SESSION_KEY、STORAGE_KEY）。
-// 模板字符串、`NAME + 变量` 只记到变化部分之前的前缀，写成 `前缀*`。
-// 认不出的（变量拼的键、函数返回的键）不记。src/stores 和 tuning 经 helper 拼出来的键由 D501（storeContract 快照）管。
+// 讀出儲存庫裡持久化的鍵（D507）：渲染程序的 localStorage / sessionStorage（含 `storage()?.getItem` 這類本地包裝）、
+// storagePrimitives、providerStorage、useOneTimeHint，主程序 electron-store 的 store.get / set / delete / has，
+// 以及渲染程序經 saveSettings 寫進主程序的鍵。
+// 按文本掃描：鍵是字串字面量，或者 `const NAME = '字面量'` 定義的常量。常量先認本檔案的定義，
+// 再認從相對路徑匯入的那個檔案的定義，最後才認全倉唯一的同名定義（同名不同值的常量各檔案都有：SESSION_KEY、STORAGE_KEY）。
+// 模板字串、`NAME + 變數` 只記到變化部分之前的字首，寫成 `字首*`。
+// 認不出的（變數拼的鍵、函式返回的鍵）不記。src/stores 和 tuning 經 helper 拼出來的鍵由 D501（storeContract 快照）管。
 
 const SOURCE = /\.(ts|tsx|js|mjs|cjs)$/;
 const SKIP = /(^|\/)(node_modules|dist|release)\/|\.test\.|\.spec\.|\.d\.ts$/;
@@ -24,10 +24,10 @@ const listFiles = (root, dir) => {
 };
 
 /*
- * 渲染进程与主进程各自的文件。Folium 2.0 的音源模组（sources/<id>/）：client/、core/ 在窗口里跑，main/ 在主进程里跑；
- * 平台逐家从 src/、electron/ 搬过去（S5），两边都扫。音源 main 入口的 api.legacy.store.get/set/… 也是 store.xxx(键) 的写法，
- * 照主进程的键认；client 的 folium.sources.pageStore(id).get/set(键) 落在 online_provider:<id>:<键>，和 providerStorage 是同一个
- * 键，记成 `provider:<id>:<键>`（PAGE_STORE_CALL，S5 补的）。
+ * 渲染程序與主程序各自的檔案。Folium 2.0 的音源模組（sources/<id>/）：client/、core/ 在窗口裡跑，main/ 在主程序裡跑；
+ * 平臺逐家從 src/、electron/ 搬過去（S5），兩邊都掃。音源 main 入口的 api.legacy.store.get/set/… 也是 store.xxx(鍵) 的寫法，
+ * 照主程序的鍵認；client 的 folium.sources.pageStore(id).get/set(鍵) 落在 online_provider:<id>:<鍵>，和 providerStorage 是同一個
+ * 鍵，記成 `provider:<id>:<鍵>`（PAGE_STORE_CALL，S5 補的）。
  */
 const sideFiles = root => {
     const sources = listFiles(root, 'sources');
@@ -38,7 +38,7 @@ const sideFiles = root => {
     };
 };
 
-/** 本文件 `const NAME = '字面量'` 的定义。 */
+/** 本檔案 `const NAME = '字面量'` 的定義。 */
 const ownConstants = text => {
     const values = new Map();
     for (const match of text.matchAll(/\bconst\s+([A-Z][A-Z0-9_]*)\s*=\s*(['"])([^'"]+)\2/g)) {
@@ -47,7 +47,7 @@ const ownConstants = text => {
     return values;
 };
 
-/** 本文件从相对路径导入的名字 → { from: 那个文件, name: 它在那边的名字 }（ES 的具名导入和 CJS 的解构 require）。 */
+/** 本檔案從相對路徑匯入的名字 → { from: 那個檔案, name: 它在那邊的名字 }（ES 的具名匯入和 CJS 的解構 require）。 */
 const importedNames = (root, file, text) => {
     const names = new Map();
     const add = (list, specifier) => {
@@ -66,7 +66,7 @@ const importedNames = (root, file, text) => {
 };
 
 /**
- * 常量的解析器：本文件 → 导入来源 → 全仓唯一。
+ * 常量的解析器：本檔案 → 匯入來源 → 全倉唯一。
  * @returns {(file: string, name: string) => string | null}
  */
 const constantResolver = (root, files) => {
@@ -94,7 +94,7 @@ const constantResolver = (root, files) => {
     return { texts, resolve };
 };
 
-/** 一个键参数的写法 → 键（或 `前缀*`）；认不出返回 null。 */
+/** 一個鍵引數的寫法 → 鍵（或 `字首*`）；認不出返回 null。 */
 const keyOf = (raw, file, resolve) => {
     const text = raw.trim();
     const literal = /^(['"])([^'"]*)\1$/.exec(text);
@@ -111,38 +111,38 @@ const keyOf = (raw, file, resolve) => {
 };
 
 const RENDERER_CALLS = [
-    // 键在第一个参数。`storage()?.getItem`、`storage.getItem` 是各文件对 localStorage 的本地包装。
+    // 鍵在第一個引數。`storage()?.getItem`、`storage.getItem` 是各檔案對 localStorage 的本地包裝。
     /\b(?:localStorage|sessionStorage|storage(?:\(\))?)\??\.(?:getItem|setItem|removeItem)\(\s*([^,)]+)/g,
     /\b(?:getStoredBoolean|setStoredBoolean|getStoredString|setStoredString|removeStoredKey|useOneTimeHint)\(\s*([^,)]+)/g,
 ];
-/** providerStorage：键是“平台:键”。 */
+/** providerStorage：鍵是“平臺:鍵”。 */
 const PROVIDER_CALL = /\b(?:readProviderSessionValue|writeProviderSessionValue|removeProviderSessionValue)\(\s*([^,)]+),\s*([^,)]+)/g;
 /**
- * 渲染进程经 `window.electron.saveSettings(键, 值)` 写进主进程 electron-store 的键：主进程那边是通用的
- * `store.set(key, value)`，扫不出键名，只能在这里认（2026-11-08 演习：#668 直接读已有的 STAGE_MODE_SOURCE 被当成新键）。
+ * 渲染程序經 `window.electron.saveSettings(鍵, 值)` 寫進主程序 electron-store 的鍵：主程序那邊是通用的
+ * `store.set(key, value)`，掃不出鍵名，只能在這裡認（2026-11-08 演習：#668 直接讀已有的 STAGE_MODE_SOURCE 被當成新鍵）。
  */
 /**
- * 音源模组的同步页面存储（folium.sources.pageStore，落在 providerStorage 的同一个键）：`….pageStore(id).set(键, 值)`，
- * 或者先存进变量 `const store = folium.sources.pageStore(id)` 再 `store.get(键)`。id 是字面量或常量；认不出时，文件在
- * sources/<目录>/ 里就用目录名（内置音源的目录名就是短音源 id，内置清单校验管这一条）。
+ * 音源模組的同步頁面儲存（folium.sources.pageStore，落在 providerStorage 的同一個鍵）：`….pageStore(id).set(鍵, 值)`，
+ * 或者先存進變數 `const store = folium.sources.pageStore(id)` 再 `store.get(鍵)`。id 是字面量或常量；認不出時，檔案在
+ * sources/<目錄>/ 裡就用目錄名（內建音源的目錄名就是短音源 id，內建清單校驗管這一條）。
  */
 const PAGE_STORE_CALL = /\bpageStore\(\s*([^)]*?)\s*\)\s*\.(?:get|set)\(\s*([^,)]+)/g;
 const PAGE_STORE_BINDING = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*[\w$.?]*pageStore\(\s*([^)]*?)\s*\)/g;
-/** `name.get(键)` / `name.set(键, …)` for a variable that holds a page store. */
+/** `name.get(鍵)` / `name.set(鍵, …)` for a variable that holds a page store. */
 const pageStoreUses = name => new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}\\s*\\.(?:get|set)\\(\\s*([^,)]+)`, 'g');
 
-/** 一个 pageStore 调用的音源 id：参数认得出就用它，否则用 sources/<目录>/ 的目录名。 */
+/** 一個 pageStore 呼叫的音源 id：引數認得出就用它，否則用 sources/<目錄>/ 的目錄名。 */
 const pageStoreSourceOf = (raw, file, resolve) => (
     (raw ? keyOf(raw, file, resolve) : null) ?? /^sources\/([^/]+)\//.exec(file)?.[1] ?? null
 );
 
 const MAIN_FROM_RENDERER_CALL = /\bsaveSettings\??\.?\(\s*([^,)]+)/g;
 const MAIN_CALL = /\bstore\.(?:get|set|delete|has)\(\s*([^,)]+)/g;
-/** 键的读写本身就在这些文件里（参数是变量），不当成键的出处。 */
+/** 鍵的讀寫本身就在這些檔案裡（引數是變數），不當成鍵的出處。 */
 const HELPER_FILES = new Set(['src/stores/storagePrimitives.ts', 'src/services/onlineMusic/providerStorage.ts', 'src/hooks/useOneTimeHint.ts']);
 
 /**
- * @returns {string[]} 排好序的键，写成 `web:键`、`provider:平台:键`、`main:键`
+ * @returns {string[]} 排好序的鍵，寫成 `web:鍵`、`provider:平臺:鍵`、`main:鍵`
  */
 export function scanStorageKeys(root) {
     const { rendererFiles, mainFiles } = sideFiles(root);
@@ -189,13 +189,13 @@ export function scanStorageKeys(root) {
     return [...keys].sort();
 }
 
-/** store 里常见的本地包装：`readStored(KEY)`、`writeStored(KEY, …)`、`readStoredFlag(KEY)`。 */
+/** store 裡常見的本地包裝：`readStored(KEY)`、`writeStored(KEY, …)`、`readStoredFlag(KEY)`。 */
 const STORE_HELPER_CALL = /\b(?:readStored\w*|writeStored\w*)\(\s*([^,)]+)/g;
 
 /**
- * 几个文件各自读写的 localStorage 键（D511 用：外观 store 的持久化字段）。除了 scanStorageKeys 认的写法，
- * 还认 store 文件里的本地包装（readStored / writeStored），以及文件里定义的 `const …KEY… = '字面量'`。
- * @returns {Map<string, string[]>} 文件 → 排好序的键
+ * 幾個檔案各自讀寫的 localStorage 鍵（D511 用：外觀 store 的持久化欄位）。除了 scanStorageKeys 認的寫法，
+ * 還認 store 檔案裡的本地包裝（readStored / writeStored），以及檔案裡定義的 `const …KEY… = '字面量'`。
+ * @returns {Map<string, string[]>} 檔案 → 排好序的鍵
  */
 export function storageKeysInFiles(root, files) {
     const { rendererFiles, mainFiles } = sideFiles(root);

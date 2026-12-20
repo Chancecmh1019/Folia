@@ -435,7 +435,7 @@ export const buildTemperaScene = (
     // own `textInversion` switch (default on) rather than riding `postProcessEnabled`, which
     // defaults to false and once left the effect dead for everyone.
 
-    // 关键字着色: the theme's wordColors are matched once per line and handed to the typesetter
+    // 關鍵字著色: the theme's wordColors are matched once per line and handed to the typesetter
     // as per-segment colours. Matched glyphs opt out of the inversion filter so the hue lands.
     const wordColorMatchers = prepareWordColorMatchers(options.theme.wordColors);
     const colorRangesByLine = new Map(paragraph.lines.map(line => [
@@ -578,8 +578,8 @@ export const buildTemperaScene = (
             textLayer.filters = [textFilter];
             postProcessFilters.push(textFilter);
         }
-        // 景深：水印和背景图片在后、略虚；前景图片在前、更虚（模糊都已烘焙成图）；歌词残影在前但不模糊，
-        // 只跟着前景走。歌词层本身不动。
+        // 景深：水印和背景圖片在後、略虛；前景圖片在前、更虛（模糊都已烘焙成圖）；歌詞殘影在前但不模糊，
+        // 只跟著前景走。歌詞層本身不動。
         const depth = buildTemperaDepth({
             back: [watermarkLayer, images.back],
             front: [images.front, echoLayer],

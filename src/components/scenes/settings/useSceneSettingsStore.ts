@@ -4,11 +4,11 @@ import { isSceneId } from '../../../types/sceneIds';
 import type { SceneQualityPreset } from '../definition';
 
 // src/components/scenes/settings/useSceneSettingsStore.ts
-// 场景的设置：现在选的是哪个场景（null = 普通播放页），每个场景各自的画质档、座位和设置值。
-// 声线追踪的开关和耳机/音箱在 useSoundTracingStore.ts。
-// 存储键发布后不改名：`scene_id`、`scene_options`。
-// @note 场景设置不进外观配置码的导入导出：配置码也用于 web 版 OBS 链接，只加 OBS 页面看得到的（用户 2026-11-08 定），
-// OBS 页面不挂场景。
+// 場景的設定：現在選的是哪個場景（null = 普通播放頁），每個場景各自的畫質檔、座位和設定值。
+// 聲線追蹤的開關和耳機/音箱在 useSoundTracingStore.ts。
+// 儲存鍵釋出後不改名：`scene_id`、`scene_options`。
+// @note 場景設定不進外觀配置碼的匯入匯出：配置碼也用於 web 版 OBS 連結，只加 OBS 頁面看得到的（使用者 2026-11-08 定），
+// OBS 頁面不掛場景。
 
 export const SCENE_ID_KEY = 'scene_id';
 export const SCENE_OPTIONS_KEY = 'scene_options';

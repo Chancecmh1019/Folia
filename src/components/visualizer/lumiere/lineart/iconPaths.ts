@@ -4,11 +4,11 @@ import { resolveLucideIconNode } from '../../../../services/lucideIconResolver';
 import type { Point } from './lineArt';
 
 // src/components/visualizer/lumiere/lineart/iconPaths.ts
-// Lucide 图标 → 折线：取图标的 SVG 节点（path / circle / ellipse / line / rect / polyline / polygon），
-// 弧与贝塞尔按角度 / 分段展平成折线，坐标留在图标自己的 24×24 viewBox 里，交给描线引擎再缩放摆放。
-// 每个图标名只展平一次（模块级缓存），场景构建时直接取。
+// Lucide 圖示 → 折線：取圖示的 SVG 節點（path / circle / ellipse / line / rect / polyline / polygon），
+// 弧與貝塞爾按角度 / 分段展平成折線，座標留在圖示自己的 24×24 viewBox 裡，交給描線引擎再縮放擺放。
+// 每個圖示名只展平一次（模組級快取），場景建置時直接取。
 
-/** lucide 的 viewBox 边长。 */
+/** lucide 的 viewBox 邊長。 */
 export const ICON_VIEWBOX = 24;
 
 export interface IconPolyline {
@@ -16,7 +16,7 @@ export interface IconPolyline {
     closed: boolean;
 }
 
-/** 曲线展平的精度：整圆 48 段，贝塞尔每段 12 段。 */
+/** 曲線展平的精度：整圓 48 段，貝塞爾每段 12 段。 */
 const CIRCLE_STEPS = 48;
 const CURVE_STEPS = 12;
 
@@ -32,7 +32,7 @@ const ellipsePoints = (cx: number, cy: number, rx: number, ry: number, steps = C
     })
 );
 
-/** 圆角矩形：四条边 + 四个四分之一圆弧，顺时针闭合。 */
+/** 圓角矩形：四條邊 + 四個四分之一圓弧，順時針閉合。 */
 const rectPoints = (x: number, y: number, w: number, h: number, rxIn: number, ryIn: number): Point[] => {
     const rx = Math.min(Math.max(0, rxIn), w / 2);
     const ry = Math.min(Math.max(0, ryIn), h / 2);
@@ -58,7 +58,7 @@ const pointList = (value: unknown): Point[] => {
     return points;
 };
 
-/** SVG 椭圆弧（端点参数化）→ 折线（不含起点）。按 SVG 规范换成圆心参数化，半径不够时等比放大。 */
+/** SVG 橢圓弧（端點引數化）→ 折線（不含起點）。按 SVG 規範換成圓心引數化，半徑不夠時等比放大。 */
 const arcToPoints = (
     from: Point, rxIn: number, ryIn: number, angleDeg: number, largeArc: boolean, sweep: boolean, to: Point,
 ): Point[] => {
@@ -114,8 +114,8 @@ const quadTo = (p0: Point, p1: Point, p2: Point): Point[] => Array.from({ length
 });
 
 /**
- * SVG path 的 d → 折线（每个子路径一条）。支持全部命令（M L H V C S Q T A Z，大小写）；
- * 弧的两个标志位可以不带分隔符紧挨着写（lucide 的压缩写法「a4.5 4.5 0 1 1 7.5 12」「a2 2 0 012 2」）。
+ * SVG path 的 d → 折線（每個子路徑一條）。支援全部命令（M L H V C S Q T A Z，大小寫）；
+ * 弧的兩個標誌位可以不帶分隔符緊挨著寫（lucide 的壓縮寫法「a4.5 4.5 0 1 1 7.5 12」「a2 2 0 012 2」）。
  */
 export const svgPathToPolylines = (d: string): IconPolyline[] => {
     const result: IconPolyline[] = [];
@@ -177,7 +177,7 @@ export const svgPathToPolylines = (d: string): IconPolyline[] => {
                 const x = readNumber(); const y = readNumber();
                 if (x === null || y === null) break;
                 const target = abs(x, y);
-                // M 后面的坐标对按 L 处理。
+                // M 後面的座標對按 L 處理。
                 if (first) {
                     flush(false);
                     start = target;
@@ -253,7 +253,7 @@ export const svgPathToPolylines = (d: string): IconPolyline[] => {
                 current = end;
                 lastControl = null;
             }
-            // 同一命令后面可以连着多组参数。
+            // 同一命令後面可以連著多組引數。
             lastKind = kind;
             first = false;
         } while (hasNumber());
@@ -262,7 +262,7 @@ export const svgPathToPolylines = (d: string): IconPolyline[] => {
     return result;
 };
 
-/** 一个 lucide 节点 → 折线。未知元素忽略。 */
+/** 一個 lucide 節點 → 折線。未知元素忽略。 */
 const nodeToPolylines = (tag: string, attrs: Record<string, unknown>): IconPolyline[] => {
     switch (tag) {
         case 'path':
@@ -282,7 +282,7 @@ const nodeToPolylines = (tag: string, attrs: Record<string, unknown>): IconPolyl
             const w = num(attrs.width);
             const h = num(attrs.height);
             if (w <= 0 || h <= 0) return [];
-            // SVG：只给 rx 或 ry 之一时另一个取同值。
+            // SVG：只給 rx 或 ry 之一時另一個取同值。
             const rx = attrs.rx !== undefined ? num(attrs.rx) : num(attrs.ry);
             const ry = attrs.ry !== undefined ? num(attrs.ry) : rx;
             return [{ points: rectPoints(num(attrs.x), num(attrs.y), w, h, rx, ry), closed: true }];
@@ -298,7 +298,7 @@ const nodeToPolylines = (tag: string, attrs: Record<string, unknown>): IconPolyl
     }
 };
 
-/** 图标节点（lucide 的 IconNode：[tag, attrs, children?][]）→ 折线，坐标在 24×24 viewBox 里；带子节点的（g）递归展开。 */
+/** 圖示節點（lucide 的 IconNode：[tag, attrs, children?][]）→ 折線，座標在 24×24 viewBox 裡；帶子節點的（g）遞迴展開。 */
 export const iconNodeToPolylines = (node: IconNode): IconPolyline[] => (
     node.flatMap(entry => {
         const [tag, attrs, children] = entry as unknown as [string, Record<string, unknown>, unknown?];
@@ -312,9 +312,9 @@ export const iconNodeToPolylines = (node: IconNode): IconPolyline[] => (
 const cache = new Map<string, IconPolyline[] | null>();
 
 /**
- * 按图标名（lucide 的 PascalCase 导出名）取折线；未知图标返回 null。结果按名字缓存。
- * 图标按需加载（loadLucideIcons）：取不到节点的（未知名字、还没加载完、加载失败）返回 null 但不进缓存，
- * 加载完再取就有了。
+ * 按圖示名（lucide 的 PascalCase 匯出名）取折線；未知圖示返回 null。結果按名字快取。
+ * 圖示按需載入（loadLucideIcons）：取不到節點的（未知名字、還沒載入完、載入失敗）返回 null 但不進快取，
+ * 載入完再取就有了。
  */
 export const lucideIconPolylines = (name: string): IconPolyline[] | null => {
     if (cache.has(name)) return cache.get(name)!;

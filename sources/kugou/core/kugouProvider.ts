@@ -19,9 +19,9 @@ import { describeKugouLoginFailure, kugouCheckFailure } from './kugouLoginFailur
 import { describeKugouFailure, isKugouTimeout, kugouNoUrlError } from './kugouFailure';
 
 // sources/kugou/core/kugouProvider.ts
-// 酷狗音源的定义（folium.sources.register 收的那份）：迁之前 src/services/onlineMusic/kugou/kugouProvider.ts 的
-// 宿主 provider，改成公开契约的能力族，读法和请求原样。宿主的开关由实现了哪些能力推导（适配层 parts.ts），和迁之前
-// 手写的开关表一致。状态（推荐卡片、收藏歌单的行号、匿名搜索的回退记录……）都在 createKugouSource 的闭包里：
+// 酷狗音源的定義（folium.sources.register 收的那份）：遷之前 src/services/onlineMusic/kugou/kugouProvider.ts 的
+// 宿主 provider，改成公開契約的能力族，讀法和請求原樣。宿主的開關由實現了哪些能力推導（適配層 parts.ts），和遷之前
+// 手寫的開關表一致。狀態（推薦卡片、收藏歌單的行號、匿名搜尋的回退記錄……）都在 createKugouSource 的閉包裡：
 // 一次 createSource 一份。
 
 /** What the definition needs of the host besides the transport. */
@@ -323,9 +323,9 @@ export const normalizeKugouSong = (raw: unknown): FoliumSourceSong => {
     ) ?? valueOf(audioInfo, 'ori_audio_name', 'oriAudioName', 'audio_name', 'audioName')
         ?? valueOf(base, 'SongName', 'songname', 'songName', 'audio_name', 'audioName') ?? '');
     const { title, artists } = normalizeKugouTitleAndArtists(rawTitle, rawArtists);
-    // 歌名可能带着后缀（括号里的译名或版本）：专辑曲目的 `base.audio_name` 是「夜に駆ける (向夜晚奔去)」，
-    // 后缀另在 `trans_param.songname_suffix`；搜索条目的后缀在 `Suffix`，原名在 `OriSongName`
-    // （2026-11-05 实测）。去掉后缀的原名和显示的歌名不同时存下，歌词搜索在歌名搜不到时用它再搜一次。
+    // 歌名可能帶著字尾（括號裡的譯名或版本）：專輯曲目的 `base.audio_name` 是「夜に駆ける (向夜晚奔去)」，
+    // 字尾另在 `trans_param.songname_suffix`；搜尋條目的字尾在 `Suffix`，原名在 `OriSongName`
+    // （2026-11-05 實測）。去掉字尾的原名和顯示的歌名不同時存下，歌詞搜尋在歌名搜不到時用它再搜一次。
     const suffix = String(
         valueOf(item, 'Suffix', 'suffix')
         ?? valueOf(item?.trans_param ?? item?.transParam, 'songname_suffix')
@@ -673,7 +673,7 @@ const parseKugouChorusRanges = (response: unknown): Array<{ startTime: number; e
         .filter(range => Number.isFinite(range.startTime) && Number.isFinite(range.endTime) && range.endTime > range.startTime);
 };
 
-// Identifies KuGou's built-in "我喜欢" playlist, which is the provider's song-like collection.
+// Identifies KuGou's built-in "我喜歡" playlist, which is the provider's song-like collection.
 const isKugouLikedPlaylist = (raw: any): boolean => {
     if (getKugouUserCollectionType(raw) !== 'playlist') return false;
     const name = String(valueOf(raw, 'name', 'listname') || '').trim();
@@ -702,13 +702,13 @@ const getKugouTrackFileId = (track: string | FoliumSourceSong): string => {
     return dataText(track.data, 'fileId') || track.id;
 };
 
-// 20000 首是保护上限，不是业务上限：到顶还有下一页就报错，不能把截断结果当成完整收藏列表存下去。
+// 20000 首是保護上限，不是業務上限：到頂還有下一頁就報錯，不能把截斷結果當成完整收藏列表存下去。
 const KUGOU_LIKED_TRACK_MAX_PAGES = 200;
 const KUGOU_LIKED_TRACK_CACHE_TTL_MS = 10_000;
 
-// 首页带凭据搜索空、匿名有结果后，后续页仍会走带凭据搜索；记住关键词，别让列表断在第一页。
-// 首页带凭据搜索重新有结果时再忘掉它；上限只防长期运行累积，登出（含会话失效）时整组清掉。
-// 换号不另清：记录只在翻后续页时查，换号后新搜一个词的第一页照样先走带凭据搜索，记录跟着更新。
+// 首頁帶憑據搜尋空、匿名有結果後，後續頁仍會走帶憑據搜尋；記住關鍵詞，別讓列表斷在第一頁。
+// 首頁帶憑據搜尋重新有結果時再忘掉它；上限只防長期執行累積，登出（含會話失效）時整組清掉。
+// 換號不另清：記錄只在翻後續頁時查，換號後新搜一個詞的第一頁照樣先走帶憑據搜尋，記錄跟著更新。
 const KUGOU_ANONYMOUS_SEARCH_FALLBACK_LIMIT = 100;
 
 // `/user/listen`'s type a span (docs/ku-go-api-docs.md): 0 is the last week, 1 all time, each the top 120.
@@ -906,10 +906,10 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
         return false;
     };
 
-    // 搜专辑（`/search?type=album`）和歌单（`type=special`）。2026-10-31 实测两种不带账号也有结果，条目在 data.lists：
-    // 专辑给 albumid / albumname / singers / img / publish_time / songcount，歌单给 specialid / specialname / gid /
-    // nickname / img / song_count / total_play_count。歌单按 gid（global_collection_id）读歌（`/playlist/track/all`），
-    // specialid 读不出来，所以把 gid 当成 global_collection_id 交给 normalizeCollection。
+    // 搜專輯（`/search?type=album`）和歌單（`type=special`）。2026-10-31 實測兩種不帶賬號也有結果，條目在 data.lists：
+    // 專輯給 albumid / albumname / singers / img / publish_time / songcount，歌單給 specialid / specialname / gid /
+    // nickname / img / song_count / total_play_count。歌單按 gid（global_collection_id）讀歌（`/playlist/track/all`），
+    // specialid 讀不出來，所以把 gid 當成 global_collection_id 交給 normalizeCollection。
     const searchKugouCollections = async (
         kind: 'album' | 'playlist',
         query: string,
@@ -928,12 +928,12 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
                 ? normalizeCollection({ ...raw, album_id: raw.albumid, album_name: raw.albumname, song_count: raw.songcount }, 'album')
                 : normalizeCollection({ ...raw, global_collection_id: raw.gid, play_count: raw.total_play_count ?? raw.play_count }, 'playlist');
             if (collection.id === '') return [];
-            // 歌单的创建者只有一个昵称（nickname / suid），normalizeCollection 不读它。
+            // 歌單的建立者只有一個暱稱（nickname / suid），normalizeCollection 不讀它。
             const nickname = kind === 'playlist' && typeof raw.nickname === 'string' ? raw.nickname.trim() : '';
             return [nickname ? { ...collection, creator: { id: idText(raw.suid), nickname } } : collection];
         });
         const paged = pageOfWithRawItemCount(items, response, limit, offset, rawItems.length);
-        // 按页码翻：一页不满 limit 条时，offset + 条数会让下一次又落回这一页。
+        // 按頁碼翻：一頁不滿 limit 條時，offset + 條數會讓下一次又落回這一頁。
         return { ...paged, hasMore: paged.hasMore && rawItems.length > 0, nextOffset: rawItems.length > 0 ? page * limit : offset };
     };
 
@@ -1023,7 +1023,7 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
         return { main: track, wordByWord: track, ...(chorusRanges.length > 0 ? { chorusRanges } : {}) };
     };
 
-    // 歌名的原名（normalizeKugouSong 存下的 `OriSongName`，或去掉后缀的歌名）配上同一组歌手，供歌词搜索换个名字再搜。
+    // 歌名的原名（normalizeKugouSong 存下的 `OriSongName`，或去掉字尾的歌名）配上同一組歌手，供歌詞搜尋換個名字再搜。
     const getKugouLyricSearchAlias = (song: FoliumSourceSong): Promise<FoliumSourceLyricAlias | null> => {
         const originalName = dataText(song.data, 'originalName').trim();
         if (!originalName || originalName === song.title) return Promise.resolve(null);
@@ -1051,7 +1051,7 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
         return rawAlbum && typeof rawAlbum === 'object' && !Array.isArray(rawAlbum) ? rawAlbum : null;
     };
 
-    // 登出、切号和会话失效都要清：歌单引用和行号都只对写下它们的那个账号有效。
+    // 登出、切號和會話失效都要清：歌單引用和行號都只對寫下它們的那個賬號有效。
     const clearKugouLikedCaches = (): void => {
         kugouLikedPlaylistRefCache.clear();
         kugouLikedTrackCache.clear();
@@ -1071,7 +1071,7 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
         }
     };
 
-    // 收藏相关入口在动缓存之前先对一次账号，换号就把上一个账号的引用和行号丢掉。
+    // 收藏相關入口在動快取之前先對一次賬號，換號就把上一個賬號的引用和行號丟掉。
     const syncKugouSessionUser = (): void => {
         const userId = getKugouUserId();
         if (lastSeenKugouUserId === userId) return;
@@ -1079,13 +1079,13 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
         clearKugouLikedCaches();
     };
 
-    // 只缓存完整的引用：缺 global_collection_id 的残缺状态会一直粘到登出，取消收藏从此必失败。
+    // 只快取完整的引用：缺 global_collection_id 的殘缺狀態會一直粘到登出，取消收藏從此必失敗。
     const rememberKugouLikedPlaylistRef = (userId: string, ref: KugouLikedPlaylistRef): void => {
         if (!ref.globalCollectionId) return;
         kugouLikedPlaylistRefCache.set(userId, ref);
     };
 
-    // Finds KuGou's built-in "我喜欢" playlist, which is the provider's song-like collection.
+    // Finds KuGou's built-in "我喜歡" playlist, which is the provider's song-like collection.
     const getKugouLikedPlaylist = async (userId: string): Promise<unknown> => {
         const items = await getKugouUserPlaylistItems(userId);
         return items.find(isKugouLikedPlaylist) ?? null;
@@ -1112,13 +1112,13 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
             });
             const rawItems = listOf(response);
             songs.push(...rawItems.map(normalizeKugouSong));
-            // 字段顺序和 pageOf 保持一致。只有明显大于一页时才当总数用：有的响应里 count 是本页条数，
-            // 拿它当总数会在第一页就判定读完，又变回只读 100 首的老问题。
+            // 欄位順序和 pageOf 保持一致。只有明顯大於一頁時才當總數用：有的響應裡 count 是本頁條數，
+            // 拿它當總數會在第一頁就判定讀完，又變回只讀 100 首的老問題。
             const total = Number(valueOf(dataOf(response), 'total', 'total_count', 'count') ?? Number.NaN);
             const countsWholeList = Number.isFinite(total) && total > KUGOU_MAX_PAGE_SIZE;
             if (rawItems.length === 0 || rawItems.length < KUGOU_MAX_PAGE_SIZE) {
-                // 短页当作末尾。读到的比响应自己报的总数少时记一行：没有抓到过这种响应，
-                // 真实账号的日志才能说明是列表里有读不出来的歌，还是中途断了。
+                // 短頁當作末尾。讀到的比響應自己報的總數少時記一行：沒有抓到過這種響應，
+                // 真實賬號的日誌才能說明是列表裡有讀不出來的歌，還是中途斷了。
                 if (countsWholeList && songs.length < total) {
                     console.warn(`[KuGou] A playlist ended on a short page: ${songs.length} songs read, its answer counts ${total}`);
                 }
@@ -1142,7 +1142,7 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
         return songs;
     };
 
-    // 解析失败一律抛错：返回空数组会被上层写成"这个账号一首收藏都没有"，连快照一起清掉。
+    // 解析失敗一律拋錯：返回空陣列會被上層寫成"這個賬號一首收藏都沒有"，連快照一起清掉。
     const getKugouLikedPlaylistTracks = async (userId: string): Promise<FoliumSourceSong[]> => {
         syncKugouSessionUser();
         const playlist = await getKugouLikedPlaylist(userId);
@@ -1155,7 +1155,7 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
             );
         }
         rememberKugouLikedPlaylistRef(userId, { listId, globalCollectionId });
-        // 账号的收藏要读平台此刻的：10 秒内的那份缓存是给取消收藏找行号用的，里面没有别处刚做的改动。
+        // 賬號的收藏要讀平臺此刻的：10 秒內的那份快取是給取消收藏找行號用的，裡面沒有別處剛做的改動。
         return getKugouPlaylistTrackSongs(globalCollectionId, { forceRefresh: true });
     };
 
@@ -1179,7 +1179,7 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
         const cached = kugouLikedTrackCache.get(globalCollectionId);
         if (!cached) return;
         kugouLikedTrackCache.set(globalCollectionId, {
-            // 保留原时间戳：每删一首就续命 10 秒的话，连续操作能让这份缓存永不过期。
+            // 保留原時間戳：每刪一首就續命 10 秒的話，連續操作能讓這份快取永不過期。
             fetchedAt: cached.fetchedAt,
             songs: cached.songs.filter(song => getKugouTrackHash(song) !== hash),
         });
@@ -1274,13 +1274,13 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
                     const page = Math.floor(offset / limit) + 1;
                     const fallbackKey = query.trim();
                     if (!transport.hasAuthenticatedSearchSession()) return anonymousSearchPage(query, page, limit, offset);
-                    // 首页已确认会拿到空清单时，后续页直接走匿名，别让列表又断在第一页。
+                    // 首頁已確認會拿到空清單時，後續頁直接走匿名，別讓列表又斷在第一頁。
                     if (offset > 0 && kugouAnonymousSearchFallbackKeywords.has(fallbackKey)) {
                         return anonymousSearchPage(query, page, limit, offset);
                     }
                     const response = await requestKugou('search', { keywords: query, keyword: query, type: 'song', page, pagesize: limit });
                     const rawItems = listOf(response);
-                    // 过期登录态会继续走带凭据搜索，上游回空清单且不报错；首页空时退回匿名再搜一次。
+                    // 過期登入態會繼續走帶憑據搜尋，上游回空清單且不報錯；首頁空時退回匿名再搜一次。
                     if (offset === 0 && rawItems.length === 0) {
                         console.warn('[KugouProvider] authenticated search returned no items, retrying anonymously');
                         rememberKugouAnonymousSearchFallback(fallbackKey);
@@ -1893,7 +1893,7 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
                 async likeSong(song, liked) {
                     syncKugouSessionUser();
                     const userId = getKugouUserId();
-                    // 这里静默 return 的话，omni 会把它当成 mutation 成功并翻转 likedSongIds，心形跟着变。
+                    // 這裡靜默 return 的話，omni 會把它當成 mutation 成功並翻轉 likedSongIds，心形跟著變。
                     if (!userId) {
                         throw env.error('auth-required', 'KuGou session has no user id');
                     }
@@ -1917,7 +1917,7 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
                             listId,
                             ...(globalCollectionId ? { globalCollectionId } : {}),
                         };
-                        // 库刷新会写这份缓存，mutation 先到的时候也要写，否则每次收藏都要重新拉一次歌单列表。
+                        // 庫重新整理會寫這份快取，mutation 先到的時候也要寫，否則每次收藏都要重新拉一次歌單列表。
                         rememberKugouLikedPlaylistRef(userId, likedPlaylistRef);
                     }
                     const { listId, globalCollectionId } = likedPlaylistRef;
@@ -1957,11 +1957,11 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
                         return fileId === '' ? undefined : fileId;
                     };
 
-                    // 缓存里没有就强制重拉一次再下结论，避免 10 秒窗口内的旧快照误判。
+                    // 快取裡沒有就強制重拉一次再下結論，避免 10 秒視窗內的舊快照誤判。
                     const likedFileId = await findLikedFileId(false) ?? await findLikedFileId(true);
                     if (likedFileId === undefined) {
-                        // 服务端的收藏歌单里本来就没有这首歌，目标状态已经达成。抛错只会让心形永远亮着、
-                        // 每点一次报一次错；直接返回，让上层把本地的陈旧点赞状态清掉。
+                        // 服務端的收藏歌單裡本來就沒有這首歌，目標狀態已經達成。拋錯只會讓心形永遠亮著、
+                        // 每點一次報一次錯；直接返回，讓上層把本地的陳舊點贊狀態清掉。
                         console.info('[KugouProvider] unlike:already-absent', { hash: targetHash });
                         removeKugouPlaylistTrackCacheEntry(likedCollectionId, targetHash);
                         return;
@@ -1981,8 +1981,8 @@ export const createKugouSource = (env: KugouSourceTexts, transport: KugouTranspo
                         await requestKugou('playlist_tracks_add', { listid: listId, data });
                         return;
                     }
-                    // fileid 是歌单内的行号：只有当 tracks 就是从这个歌单的详情里取出来的时，它才是对的。
-                    // 传别的歌单里的同一首歌会删掉这个歌单里碰巧同号的另一首（"我喜欢"就踩过，见 likeSong）。
+                    // fileid 是歌單內的行號：只有當 tracks 就是從這個歌單的詳情裡取出來的時，它才是對的。
+                    // 傳別的歌單裡的同一首歌會刪掉這個歌單裡碰巧同號的另一首（"我喜歡"就踩過，見 likeSong）。
                     const fileids = tracks.map(getKugouTrackFileId).join(',');
                     await requestKugou('playlist_tracks_del', { listid: listId, fileids });
                 },

@@ -4,13 +4,13 @@ import { approxTokens } from './output.mjs';
 import { commandOf, decidePermission, pathsOf, pickOption } from './policy.mjs';
 import { exited, killTree, spawnAgent, tail } from './spawn.mjs';
 // packages/coven/src/aeolian/agents/acp.mjs
-// Agent Client Protocol（https://agentclientprotocol.com）的最小客户端：stdio 上一行一个 JSON-RPC 2.0 消息。
-// 一次角色调用 = 起进程 → initialize → session/new → （可选）设模型、思考档位、模式 → session/prompt（回复里没有 JSON 时追问）→ 关进程。
-// 代理自己跑工具；它要权限时（session/request_permission）由 policy.mjs 按角色裁决，这是 ACP 相对 `claude -p` 的好处。
-// 但代理自己先放行的工具调用不会来问（Claude Code 会按本机设置放行），所以要靠配置的 modes、sessionMeta 让它都来问；
-// 见 packages/coven/README.md 的 Aeolian 一节。客户端不声明 fs、terminal 能力，代理用它自己的工具。
+// Agent Client Protocol（https://agentclientprotocol.com）的最小客戶端：stdio 上一行一個 JSON-RPC 2.0 訊息。
+// 一次角色呼叫 = 起程序 → initialize → session/new → （可選）設模型、思考檔位、模式 → session/prompt（回覆裡沒有 JSON 時追問）→ 關程序。
+// 代理自己跑工具；它要許可權時（session/request_permission）由 policy.mjs 按角色裁決，這是 ACP 相對 `claude -p` 的好處。
+// 但代理自己先放行的工具呼叫不會來問（Claude Code 會按本機設定放行），所以要靠配置的 modes、sessionMeta 讓它都來問；
+// 見 packages/coven/README.md 的 Aeolian 一節。客戶端不宣告 fs、terminal 能力，代理用它自己的工具。
 
-/** 日志里的一行：多行的命令（heredoc 之类）只留第一行，写上一共几行；超长截断。 */
+/** 日誌裡的一行：多行的命令（heredoc 之類）只留第一行，寫上一共幾行；超長截斷。 */
 export function clip(text, max = 200) {
     const lines = String(text ?? '').split(/\r?\n/);
     const first = lines[0].trim();
@@ -19,8 +19,8 @@ export function clip(text, max = 200) {
 }
 
 /**
- * 一次工具调用在日志里怎么写：命令写命令，读写文件写路径，搜索写模式；都看不出来时返回 null（参数还没到：
- * claude-agent-acp 先发只有标题的 tool_call，比如 “Terminal”、“Preparing file…”，参数在之后的 tool_call_update 里）。
+ * 一次工具呼叫在日誌裡怎麼寫：命令寫命令，讀寫檔案寫路徑，搜尋寫模式；都看不出來時返回 null（引數還沒到：
+ * claude-agent-acp 先發只有標題的 tool_call，比如 “Terminal”、“Preparing file…”，引數在之後的 tool_call_update 裡）。
  */
 export function describeToolCall(toolCall) {
     const command = commandOf(toolCall);
@@ -58,7 +58,7 @@ export async function runAcp({ command, args = [], env = {}, cwd, prompt, model 
     const pending = new Map();
     const chunks = [];
     const denied = [];
-    // 每次工具调用记一行（不管是不是来要权限）：代理自己放行的命令也要在日志里看得到。参数到了才记，结束时还没记的按标题记
+    // 每次工具呼叫記一行（不管是不是來要許可權）：代理自己放行的命令也要在日誌裡看得到。引數到了才記，結束時還沒記的按標題記
     const toolCalls = new Map();
     const noteToolCall = (update) => {
         const id = update.toolCallId ?? `#${toolCalls.size}`;
@@ -77,7 +77,7 @@ export async function runAcp({ command, args = [], env = {}, cwd, prompt, model 
         toolCalls.set(id, { logged, call });
     };
 
-    // 排查代理行为用：AEOLIAN_ACP_TRACE 指一个文件，双向的原始报文都追加进去
+    // 排查代理行為用：AEOLIAN_ACP_TRACE 指一個檔案，雙向的原始報文都追加進去
     const traceFile = process.env.AEOLIAN_ACP_TRACE;
     const trace = (direction, line) => {
         if (traceFile) fs.appendFileSync(traceFile, `${direction} ${line}\n`);
@@ -97,10 +97,10 @@ export async function runAcp({ command, args = [], env = {}, cwd, prompt, model 
         if (message.method === 'session/request_permission') {
             const toolCall = message.params?.toolCall ?? {};
             let verdict = decidePermission(toolCall, policy);
-            // 硬规则定不了的交给判断模型（只有写级别、配了 judge 时）
+            // 硬規則定不了的交給判斷模型（只有寫級別、配了 judge 時）
             if (verdict.judge) verdict = policy.judge ? await policy.judge(toolCall) : { allow: false, reason: '没有判断模型' };
             if (!verdict.allow) denied.push({ title: clip(toolCall.title ?? toolCall.kind ?? '?', 300), reason: verdict.reason });
-            // 这次调用已经记过一行（参数先到了）就只记裁决，不再重复命令
+            // 這次呼叫已經記過一行（引數先到了）就只記裁決，不再重複命令
             const seen = toolCall.toolCallId ? toolCalls.get(toolCall.toolCallId) : null;
             log(`${verdict.allow ? '允许' : '拒绝'}${seen?.logged ? '' : ` ${describeToolCall(toolCall) ?? clip(toolCall.title ?? toolCall.kind ?? '?')}`}：${verdict.reason}`);
             if (toolCall.toolCallId) toolCalls.set(toolCall.toolCallId, { logged: true, call: { ...seen?.call, ...toolCall } });
@@ -108,7 +108,7 @@ export async function runAcp({ command, args = [], env = {}, cwd, prompt, model 
             write({ id: message.id, result: { outcome: optionId ? { outcome: 'selected', optionId } : { outcome: 'cancelled' } } });
             return;
         }
-        // 没声明 fs / terminal 能力，代理不该来要；来了就说不支持
+        // 沒宣告 fs / terminal 能力，代理不該來要；來了就說不支援
         write({ id: message.id, error: { code: -32601, message: `client does not implement ${message.method}` } });
     };
 
@@ -145,7 +145,7 @@ export async function runAcp({ command, args = [], env = {}, cwd, prompt, model 
         }
     });
 
-    // 进程提前退出：还在等的请求全部失败，带上 stderr 的最后一段
+    // 程序提前退出：還在等的請求全部失敗，帶上 stderr 的最後一段
     done.then(({ code, error }) => {
         for (const entry of pending.values()) entry.reject(new Error(`ACP 代理退出了（${error ? error.message : `退出码 ${code}`}）：${stderr.text.trim().slice(-800)}`));
         pending.clear();
@@ -166,7 +166,7 @@ export async function runAcp({ command, args = [], env = {}, cwd, prompt, model 
             if (mode) await request('session/set_mode', { sessionId, modeId: mode }).catch(error => log(`设不了模式 ${mode}：${error.message}`));
             let result = await request('session/prompt', { sessionId, prompt: [{ type: 'text', text: prompt }] });
             const turnUsages = [usageOf(result)];
-            // 回复不合要求时在同一个会话里追问（上下文还在），最多 MAX_FOLLOW_UPS 次；只看这一轮的回复和被拒的工具
+            // 回覆不合要求時在同一個會話裡追問（上下文還在），最多 MAX_FOLLOW_UPS 次；只看這一輪的回覆和被拒的工具
             let deniedBefore = 0;
             for (let round = 1; followUp && round <= MAX_FOLLOW_UPS; round++) {
                 const next = followUp({ text: chunks.join(''), denied: denied.slice(deniedBefore), round });
@@ -177,11 +177,11 @@ export async function runAcp({ command, args = [], env = {}, cwd, prompt, model 
                 result = await request('session/prompt', { sessionId, prompt: [{ type: 'text', text: next }] });
                 turnUsages.push(usageOf(result));
             }
-            // 用量按轮报（claude-agent-acp 报的是这一轮相对开始时的差），几轮加起来；有一轮没报就整体估算
+            // 用量按輪報（claude-agent-acp 報的是這一輪相對開始時的差），幾輪加起來；有一輪沒報就整體估算
             const usage = turnUsages.every(Boolean) ? { tokens: turnUsages.reduce((sum, entry) => sum + entry.tokens, 0), approx: false } : null;
             return { result, usage };
         })();
-        // 超时先到时，会话这边稍后也会因进程退出而失败：接住，免得变成未处理的 rejection
+        // 超時先到時，會話這邊稍後也會因程序退出而失敗：接住，免得變成未處理的 rejection
         conversation.catch(() => {});
         const { result, usage } = await Promise.race([conversation, timeout]);
         const text = chunks.join('');
@@ -204,7 +204,7 @@ export async function runAcp({ command, args = [], env = {}, cwd, prompt, model 
     }
 }
 
-/** 按配置的词在候选里挑：精确值优先，其次值或名字里含这个词的第一个。 */
+/** 按配置的詞在候選裡挑：精確值優先，其次值或名字裡含這個詞的第一個。 */
 export function pickChoice(choices, wanted) {
     const word = String(wanted).toLowerCase();
     return choices.find(choice => String(choice.value).toLowerCase() === word)
@@ -212,14 +212,14 @@ export function pickChoice(choices, wanted) {
         ?? null;
 }
 
-/** select 型配置项的可选值，展开分组。 */
+/** select 型配置項的可選值，展開分組。 */
 function choicesOf(option) {
     return (option?.options ?? []).flatMap(entry => Array.isArray(entry?.options) ? entry.options : [entry]).filter(entry => entry && entry.value !== undefined);
 }
 
 /**
- * 按配置设模型和思考档位。新版 ACP 走 configOptions（category model / thought_level，用 session/set_config_option），
- * 旧版只有 models（session/set_model）。代理不支持就用它的默认值，记一行日志。
+ * 按配置設模型和思考檔位。新版 ACP 走 configOptions（category model / thought_level，用 session/set_config_option），
+ * 舊版只有 models（session/set_model）。代理不支援就用它的預設值，記一行日誌。
  */
 async function applySessionOptions({ session, model, effort, sessionId, request, log }) {
     let configOptions = Array.isArray(session?.configOptions) ? session.configOptions : [];
@@ -243,13 +243,13 @@ async function applySessionOptions({ session, model, effort, sessionId, request,
         return true;
     };
 
-    // 先设模型：换模型后可选的思考档位会变
+    // 先設模型：換模型後可選的思考檔位會變
     const modelHandled = await setOption('model', model, '模型');
     if (model && !modelHandled) await legacyModel({ session, model, sessionId, request, log });
     if (effort && !(await setOption('thought_level', effort, '思考档位'))) log(`代理没有思考档位选项，忽略 ${effort}`);
 }
 
-/** 旧版 ACP 的 models / session/set_model。 */
+/** 舊版 ACP 的 models / session/set_model。 */
 async function legacyModel({ session, model, sessionId, request, log }) {
     const available = (session?.models?.availableModels ?? []).map(entry => ({ value: entry.modelId, name: entry.name }));
     if (available.length === 0) {
@@ -266,8 +266,8 @@ async function legacyModel({ session, model, sessionId, request, log }) {
 }
 
 /**
- * session/prompt 结果里的用量（较新的 ACP 版本才有）。
- * 和 CLI 解析同一口径：缓存读取不算（多轮工具调用每轮都重读上下文，算进去会把预算吃穿）。
+ * session/prompt 結果裡的用量（較新的 ACP 版本才有）。
+ * 和 CLI 解析同一口徑：快取讀取不算（多輪工具呼叫每輪都重讀上下文，算進去會把預算吃穿）。
  */
 export function usageOf(result) {
     const usage = result?.usage ?? result?._meta?.usage;

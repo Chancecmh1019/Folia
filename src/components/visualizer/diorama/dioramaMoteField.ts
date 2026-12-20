@@ -41,7 +41,7 @@ export const DIORAMA_MOTE_WINDOW_LINES = DIORAMA_MOTE_LINES_BEHIND + DIORAMA_MOT
 export const DIORAMA_MOTE_MAX_POINTS = DIORAMA_MOTE_WINDOW_LINES
     * DIORAMA_MOTE_CIRCUMFERENCE_MAX * DIORAMA_MOTE_RADIAL_MAX;
 
-/** Clamp a requested 圆周 count (motes around each ring) into its safe range. */
+/** Clamp a requested 圓周 count (motes around each ring) into its safe range. */
 export const resolveDioramaMoteCircumference = (requested: number): number => Math.round(Math.min(
     DIORAMA_MOTE_CIRCUMFERENCE_MAX,
     Math.max(
@@ -50,7 +50,7 @@ export const resolveDioramaMoteCircumference = (requested: number): number => Ma
     ),
 ));
 
-/** Clamp a requested 径向 count (layers across the shell thickness) into its safe range. */
+/** Clamp a requested 徑向 count (layers across the shell thickness) into its safe range. */
 export const resolveDioramaMoteRadial = (requested: number): number => Math.round(Math.min(
     DIORAMA_MOTE_RADIAL_MAX,
     Math.max(
@@ -59,7 +59,7 @@ export const resolveDioramaMoteRadial = (requested: number): number => Math.roun
     ),
 ));
 
-/** Motes drawn per line = 圆周 x 径向, both already clamped. */
+/** Motes drawn per line = 圓周 x 徑向, both already clamped. */
 export const resolveDioramaMoteCount = (circumference: number, radial: number): number =>
     resolveDioramaMoteCircumference(circumference) * resolveDioramaMoteRadial(radial);
 

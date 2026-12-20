@@ -3,22 +3,22 @@ import { DEFAULT_SUITE, DEFAULT_SUITE_EAGER_IMPORTS, SUITES_DIR } from '../suite
 import { specifierTarget } from './importPins.mjs';
 import { readText } from './sourceText.mjs';
 // dev/dedicatus/checks/suiteEntries.mjs
-// D309：suite 的 entry.ts 静态引入了渲染代码（登记表和道理见 dev/dedicatus/suiteEntries.mjs）。
-// - 非默认 suite：静态值导入只有 react；至少有一处动态 import()（组件是 lazy 的，而不是没有组件）；
-//   manifest 的 stage 是 React.lazy：内联的 `stage: React.lazy(() => import('./…'))`，或者 `stage: X` / 简写 `stage`，
-//   其中 `const X = … React.lazy(() => import('./…')) …`（可以带门控条件）。
-// - 默认 suite：静态值导入的仓库内模块只限登记的清单。
+// D309：suite 的 entry.ts 靜態引入了渲染程式碼（登記表和道理見 dev/dedicatus/suiteEntries.mjs）。
+// - 非預設 suite：靜態值匯入只有 react；至少有一處動態 import()（元件是 lazy 的，而不是沒有元件）；
+//   manifest 的 stage 是 React.lazy：內聯的 `stage: React.lazy(() => import('./…'))`，或者 `stage: X` / 簡寫 `stage`，
+//   其中 `const X = … React.lazy(() => import('./…')) …`（可以帶門控條件）。
+// - 預設 suite：靜態值匯入的儲存庫內模組只限登記的清單。
 
 const LAZY_IMPORT = /React\.lazy\(\s*\(\)\s*=>\s*import\(/;
 
-/** manifest 里 stage 属性的值表达式（简写 `stage` 视为标识符 stage）。先去掉注释，免得把注释里的字样当成属性。 */
+/** manifest 裡 stage 屬性的值表示式（簡寫 `stage` 視為識別符號 stage）。先去掉註釋，免得把註釋裡的字樣當成屬性。 */
 export const stageValues = (source) => {
     const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     return [...code.matchAll(/(?:^|[{,])\s*stage\s*(?::\s*([^,}\n]+))?\s*(?=[,}\n])/gm)]
         .map(match => (match[1] ?? 'stage').trim());
 };
 
-/** stage 的值是 React.lazy：内联的 lazy，或一个声明里带 lazy 动态 import 的 const。 */
+/** stage 的值是 React.lazy：內聯的 lazy，或一個聲明裡帶 lazy 動態 import 的 const。 */
 export const isLazyStageValue = (source, value) => {
     if (value.startsWith('React.lazy(')) return LAZY_IMPORT.test(value);
     if (!/^[A-Za-z_$][\w$]*$/.test(value)) return false;
@@ -27,8 +27,8 @@ export const isLazyStageValue = (source, value) => {
 };
 
 /**
- * @param {string} root 代码目录
- * @param {{ files: string[] }} graph 只用它的文件清单
+ * @param {string} root 程式碼目錄
+ * @param {{ files: string[] }} graph 只用它的檔案清單
  */
 export function checkSuiteEntries(root, graph, {
     defaultSuite = DEFAULT_SUITE, eagerImports = DEFAULT_SUITE_EAGER_IMPORTS, read = file => readText(root, file),

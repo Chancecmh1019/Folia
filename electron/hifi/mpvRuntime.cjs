@@ -3,17 +3,17 @@
 const os = require('os');
 const path = require('path');
 
-// 找 mpv 并探测版本：手动路径、应用下载的运行时、FOLIA_MPV_PATH、PATH、常见安装位置，结果是 HifiRuntimeStatus。
+// 找 mpv 並探測版本：手動路徑、應用下載的執行時、FOLIA_MPV_PATH、PATH、常見安裝位置，結果是 HifiRuntimeStatus。
 
 const PROBE_TIMEOUT_MS = 8000;
-/** 一个候选路径的 stat / access 最多等这么久；断开的网络盘、卡住的 NFS 挂载点不能拖住检测。 */
+/** 一個候選路徑的 stat / access 最多等這麼久；斷開的網路盤、卡住的 NFS 掛載點不能拖住檢測。 */
 const CHECK_TIMEOUT_MS = 2000;
 const ENV_OVERRIDE_KEY = 'FOLIA_MPV_PATH';
-/** 下载的运行时放在 <userData>/hifi-runtime/mpv/<version>/，安装器和检测共用这个布局。 */
+/** 下載的執行時放在 <userData>/hifi-runtime/mpv/<version>/，安裝器和檢測共用這個佈局。 */
 const RUNTIME_DIR_SEGMENTS = Object.freeze(['hifi-runtime', 'mpv']);
 /** WASAPI 上的 DoP（--audio-spdif=dsd）是 0.41.0 之后才有的。 */
 const DOP_AFTER_VERSION = '0.41.0';
-/** 启动参数里的 --media-controls 是 0.39.0 才有的（带位置的五元素 loadfile 要 0.38.0），更旧的 mpv 起不来。 */
+/** 啟動引數裡的 --media-controls 是 0.39.0 才有的（帶位置的五元素 loadfile 要 0.38.0），更舊的 mpv 起不來。 */
 const MIN_MPV_VERSION = '0.39.0';
 
 // `mpv v0.41.0 Copyright …`、`mpv 0.41.0-123-gabcdef0 Copyright …`、`mpv v0.40.0-dirty`、官方 CI 的 `mpv v0.41.0-dev-g41f6a6450`。
@@ -26,7 +26,7 @@ const pathFor = platform => (platform === 'win32' ? path.win32 : path.posix);
 
 const buildKeyOf = (platform, arch) => `${platform}-${arch}`;
 
-/** `mpv --version` 输出的第一行里的版本号；认不出时为 null。 */
+/** `mpv --version` 輸出的第一行裡的版本號；認不出時為 null。 */
 const parseMpvVersion = stdout => {
     if (stdout === null || stdout === undefined) return null;
     const raw = String(stdout).replace(/^\uFEFF/, '').split(/\r?\n/).map(line => line.trim()).find(Boolean);
@@ -35,9 +35,9 @@ const parseMpvVersion = stdout => {
     return match ? { version: match[1], raw } : null;
 };
 
-// 比较用的键：x.y.z 加 git describe 的提交数（`-N-g<hash>` 排在 x.y.z 之后）。`-dev-g<hash>` 是 mpv 构建在
-// git describe 找不到标签时的写法，0.41.0 正式版和其后的 master CI 构建都印 0.41.0-dev-g…，只能当 x.y.z 本身；
-// `-dirty` 不影响顺序。
+// 比較用的鍵：x.y.z 加 git describe 的提交數（`-N-g<hash>` 排在 x.y.z 之後）。`-dev-g<hash>` 是 mpv 建置在
+// git describe 找不到標籤時的寫法，0.41.0 正式版和其後的 master CI 建置都印 0.41.0-dev-g…，只能當 x.y.z 本身；
+// `-dirty` 不影響順序。
 const versionKey = version => {
     if (typeof version !== 'string') return null;
     const match = VERSION_KEY_PATTERN.exec(version.trim());
@@ -46,7 +46,7 @@ const versionKey = version => {
     return [Number(match[1]), Number(match[2]), Number(match[3]), commits ? Number(commits[1]) : 0];
 };
 
-/** 升序比较两个 mpv 版本号，返回 -1 / 0 / 1；认不出的版本排在最前。 */
+/** 升序比較兩個 mpv 版本號，返回 -1 / 0 / 1；認不出的版本排在最前。 */
 const compareMpvVersions = (a, b) => {
     const left = versionKey(a);
     const right = versionKey(b);
@@ -57,16 +57,16 @@ const compareMpvVersions = (a, b) => {
     return 0;
 };
 
-/** 这个版本的 mpv 认得我们的启动参数：不低于 0.39.0（`-dev-g<hash>` 按 x.y.z 本身算）。 */
+/** 這個版本的 mpv 認得我們的啟動引數：不低於 0.39.0（`-dev-g<hash>` 按 x.y.z 本身算）。 */
 const isSupportedMpvVersion = version => versionKey(version) !== null
     && compareMpvVersions(version, MIN_MPV_VERSION) >= 0;
 
-/** 这个 mpv 预计能做 DoP：Windows，且版本比 0.41.0 新。 */
+/** 這個 mpv 預計能做 DoP：Windows，且版本比 0.41.0 新。 */
 const isDopCapable = (platform, version) => platform === 'win32'
     && versionKey(version) !== null
     && compareMpvVersions(version, DOP_AFTER_VERSION) > 0;
 
-/** 点分数字版本（系统版本 '14.5.0' 对清单的 '14.0'）是否不低于 minimum；缺一方时不拦。 */
+/** 點分數字版本（系統版本 '14.5.0' 對清單的 '14.0'）是否不低於 minimum；缺一方時不攔。 */
 const meetsMinimumVersion = (actual, minimum) => {
     if (typeof minimum !== 'string' || !minimum) return true;
     if (typeof actual !== 'string' || !/^\d+(\.\d+)*$/.test(actual.trim())) return true;
@@ -80,7 +80,7 @@ const meetsMinimumVersion = (actual, minimum) => {
     return true;
 };
 
-/** promise 在 timeoutMs 内没有结果时改给 fallback；底下的操作照旧跑完，只是不再等它。 */
+/** promise 在 timeoutMs 內沒有結果時改給 fallback；底下的操作照舊跑完，只是不再等它。 */
 const withTimeout = (promise, timeoutMs, fallback, { setTimeoutFn = setTimeout, clearTimeoutFn = clearTimeout } = {}) => {
     let timer = null;
     const timeout = new Promise((resolve) => {
@@ -89,7 +89,7 @@ const withTimeout = (promise, timeoutMs, fallback, { setTimeoutFn = setTimeout, 
     return Promise.race([promise, timeout]).finally(() => clearTimeoutFn(timer));
 };
 
-/** 存在、是文件；POSIX 上还要有执行位（Windows 只看存在，ACL 探测不可靠）。走线程池，不卡主线程。 */
+/** 存在、是檔案；POSIX 上還要有執行位（Windows 只看存在，ACL 探測不可靠）。走執行緒池，不卡主執行緒。 */
 const statExecutable = async (fsp, platform, candidate) => {
     try {
         if (!(await fsp.stat(candidate)).isFile()) return false;
@@ -101,7 +101,7 @@ const statExecutable = async (fsp, platform, candidate) => {
     }
 };
 
-/** statExecutable 加上超时：CHECK_TIMEOUT_MS 内答不上来的路径当作不可用。 */
+/** statExecutable 加上超時：CHECK_TIMEOUT_MS 內答不上來的路徑當作不可用。 */
 const isExecutableFile = (fsp, platform, candidate, { timeoutMs = CHECK_TIMEOUT_MS, ...timers } = {}) => withTimeout(
     statExecutable(fsp, platform, candidate),
     timeoutMs,
@@ -120,13 +120,13 @@ const execVersion = (execFileFn, candidate) => new Promise((resolve) => {
 });
 
 /**
- * 跑 `<candidate> --version` 读版本。Windows 的 mpv.exe 是 GUI 子系统程序，管道里可能读不到输出；这时旁边有
- * mpv.com（官方构建带的控制台包装）就改问它，播放照旧起 mpv.exe。isExecutable 是 (path) => Promise<boolean>。
+ * 跑 `<candidate> --version` 讀版本。Windows 的 mpv.exe 是 GUI 子系統程式，管道里可能讀不到輸出；這時旁邊有
+ * mpv.com（官方建置帶的控制台包裝）就改問它，播放照舊起 mpv.exe。isExecutable 是 (path) => Promise<boolean>。
  */
 const probeMpvVersion = async ({ execFileFn, platform, candidate, isExecutable }) => {
     const probed = await execVersion(execFileFn, candidate);
     if (probed || platform !== 'win32' || path.win32.basename(candidate).toLowerCase() !== 'mpv.exe') return probed;
-    // 只换掉文件名，目录部分原样保留（分隔符也不动）。
+    // 只換掉檔名，目錄部分原樣保留（分隔符也不動）。
     const consoleWrapper = `${candidate.slice(0, -'mpv.exe'.length)}mpv.com`;
     if (!(await isExecutable(consoleWrapper))) return null;
     return execVersion(execFileFn, consoleWrapper);
@@ -144,8 +144,8 @@ const isUsableBuild = build => Boolean(build)
     && typeof build.executable === 'string' && build.executable.length > 0;
 
 /**
- * 这台机器能装的那个构建：先看清单推荐版本里这个平台和架构的构建；它缺席或系统版本不够时，退到清单里不比推荐版本新、
- * 装得上的最新版本（0.42.0 的 Apple Silicon 构建要 macOS 15，macOS 14 的机器退回 0.41.0）。都不行时为 null。
+ * 這臺機器能裝的那個建置：先看清單推薦版本里這個平臺和架構的建置；它缺席或系統版本不夠時，退到清單裡不比推薦版本新、
+ * 裝得上的最新版本（0.42.0 的 Apple Silicon 建置要 macOS 15，macOS 14 的機器退回 0.41.0）。都不行時為 null。
  */
 const resolveInstallTarget = ({ manifest, platform, arch, systemVersion = null }) => {
     const recommended = manifest?.recommended;
@@ -164,7 +164,7 @@ const resolveInstallTarget = ({ manifest, platform, arch, systemVersion = null }
 };
 
 /**
- * userData 里可执行文件还在的版本（只认清单列出的版本），新的在前。文件在不等于能跑：算不算装好由调用方再探测。
+ * userData 裡執行檔還在的版本（只認清單列出的版本），新的在前。檔案在不等於能跑：算不算裝好由呼叫方再探測。
  * isExecutable 是 (path) => Promise<boolean>。
  */
 const listInstalledVersions = async ({ manifest, platform, arch, root, pathModule = path, isExecutable }) => {
@@ -192,7 +192,7 @@ const createMpvRuntime = ({
     manifest = require('../../shared/mpvRuntimeManifest.json'),
     homedir = os.homedir,
     isInstalling = () => false,
-    // macOS 上传 process.getSystemVersion()，清单里的 minOsVersion 才拦得住装不上的构建；缺省时不拦。
+    // macOS 上傳 process.getSystemVersion()，清單裡的 minOsVersion 才攔得住裝不上的建置；預設時不攔。
     systemVersion = null,
     setTimeoutFn = setTimeout,
     clearTimeoutFn = clearTimeout,
@@ -203,10 +203,10 @@ const createMpvRuntime = ({
     const binaryName = platform === 'win32' ? 'mpv.exe' : 'mpv';
     let cachedStatus = null;
     let detectSeq = 0;
-    /** 还没答上来的 stat：同一路径只挂一个，卡住的挂载点不会随着每次检测越积越多。 */
+    /** 還沒答上來的 stat：同一路徑只掛一個，卡住的掛載點不會隨著每次檢測越積越多。 */
     const pendingChecks = new Map();
 
-    // Windows 的环境变量名不分大小写，注入的 env 对象却分。
+    // Windows 的環境變數名不分大小寫，注入的 env 物件卻分。
     const envValue = name => {
         if (!env) return '';
         if (typeof env[name] === 'string') return env[name];
@@ -290,7 +290,7 @@ const createMpvRuntime = ({
         return ['/usr/bin/mpv', '/usr/local/bin/mpv', '/snap/bin/mpv'];
     };
 
-    // 手动路径之后的顺序：下载的运行时（新的在前）→ FOLIA_MPV_PATH → PATH → 常见安装位置。
+    // 手動路徑之後的順序：下載的執行時（新的在前）→ FOLIA_MPV_PATH → PATH → 常見安裝位置。
     const automaticCandidates = installed => {
         const fromEnv = envValue(ENV_OVERRIDE_KEY).trim();
         return [
@@ -311,7 +311,7 @@ const createMpvRuntime = ({
         }
     };
 
-    /** installedVersion 只取探测过、真能跑的下载版本；文件在但起不来的不算，界面才会提供重新下载。 */
+    /** installedVersion 只取探測過、真能跑的下載版本；檔案在但起不來的不算，介面才會提供重新下載。 */
     const downloadInfo = (installedVersion) => {
         const target = resolveInstallTarget({ manifest, platform, arch, systemVersion });
         const installing = installingNow();
@@ -326,15 +326,15 @@ const createMpvRuntime = ({
     };
 
     /**
-     * 按顺序找第一个能跑 `--version`、版本也够新的 mpv；手动路径不可用时标出来，再接着找别的。太旧的跳过，
-     * 只找到太旧的时 available 为 false、errorCode 为 MPV_TOO_OLD，path / version 填那个太旧的，界面好指名道姓。
+     * 按順序找第一個能跑 `--version`、版本也夠新的 mpv；手動路徑不可用時標出來，再接著找別的。太舊的跳過，
+     * 只找到太舊的時 available 為 false、errorCode 為 MPV_TOO_OLD，path / version 填那個太舊的，介面好指名道姓。
      */
     const detect = async ({ manualPath = null } = {}) => {
         const seq = ++detectSeq;
         const installed = await listInstalled();
         const manual = typeof manualPath === 'string' ? manualPath.trim() : '';
         const tried = new Set();
-        // 一次检测里同一路径只探一次：下载的运行时既是候选，又决定 installedVersion。
+        // 一次檢測裡同一路徑只探一次：下載的執行時既是候選，又決定 installedVersion。
         const probes = new Map();
         const probeOnce = (candidate) => {
             const key = comparablePath(candidate);
@@ -412,12 +412,12 @@ const createMpvRuntime = ({
         } else {
             logWarn(`[HiFi] runtime: no mpv found on ${platform}-${arch}`);
         }
-        // 两次检测交叠时，只让后发起的那次写缓存。
+        // 兩次檢測交疊時，只讓後發起的那次寫快取。
         if (seq === detectSeq) cachedStatus = status;
         return status;
     };
 
-    // 缓存的是上次检测的结果；“正在安装”随时会变，取的时候现读（窗口重建后新页面拿到的才对）。
+    // 快取的是上次檢測的結果；“正在安裝”隨時會變，取的時候現讀（視窗重建後新頁面拿到的才對）。
     const getCachedStatus = () => cachedStatus && {
         ...cachedStatus,
         download: { ...cachedStatus.download, installing: installingNow() },

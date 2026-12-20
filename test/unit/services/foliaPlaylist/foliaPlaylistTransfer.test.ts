@@ -20,8 +20,8 @@ import { FoliaNothingToSaveError } from '@/utils/foliaPlaylistTransfer';
 import type { FoliaPlaylistInfo } from '@/types/foliaPlaylist';
 
 // test/unit/services/foliaPlaylist/foliaPlaylistTransfer.test.ts
-// 转存平台歌单与从原歌单刷新（存储这一层）：换音源的记账、目标音源问不成、刷新不丢用户自己加的条目、
-// 等音源的时候用户改了歌单。
+// 轉存平臺歌單與從原歌單重新整理（儲存這一層）：換音源的記賬、目標音源問不成、重新整理不丟使用者自己加的條目、
+// 等音源的時候使用者改了歌單。
 
 const online = (providerId: string, id: string, name = `song ${id}`): SongResult => ({
     id,
@@ -33,12 +33,12 @@ const online = (providerId: string, id: string, name = `song ${id}`): SongResult
 } as SongResult);
 const origin = { sourceId: 'netease', collectionId: 'pl-1', name: 'My List' };
 const songs = ['1', '2', '3'].map(id => online('netease', id));
-/** 这张歌单现在在库里的条目 key，按顺序（写操作返回的是摘要，条目从库里读回来看）。 */
+/** 這張歌單現在在庫裡的條目 key，按順序（寫操作返回的是摘要，條目從庫裡讀回來看）。 */
 const keysOf = async (playlist: Pick<FoliaPlaylistInfo, 'id'> | null | undefined) => (
     playlist ? (await getFoliaPlaylist(playlist.id))?.entries.map(entry => entry.key) : undefined
 );
 
-/** 目标音源 lx：对 ids 里的歌有对应的。 */
+/** 目標音源 lx：對 ids 裡的歌有對應的。 */
 const resolver = (ids: readonly string[]): FoliaCounterpartResolver => vi.fn<FoliaCounterpartResolver>(async (_target, asked) => ({
     songs: asked.map(song => (ids.includes(String(song.id)) ? online('lx', `wy:${song.id}`, song.name) : null)),
 }));
@@ -81,7 +81,7 @@ describe('saveCollectionAsFoliaPlaylist', () => {
         const { playlist, result } = await saveCollectionAsFoliaPlaylist({ name: 'Saved', songs, origin, playVia: 'lx' }, depsOf(resolver(['2'])));
         expect(await keysOf(playlist)).toEqual(['online:netease:1', 'online:lx:wy:2', 'online:netease:3']);
         expect(result).toEqual({ swapped: 1, notSwapped: 2, duplicates: 0, rejected: 0 });
-        // 读回来还是一样（标记都留着）。
+        // 讀回來還是一樣（標記都留著）。
         const stored = await getFoliaPlaylist(playlist.id);
         expect(stored?.entries.map(entry => [entry.fromOrigin, entry.originalKey])).toEqual([
             [true, undefined], [true, 'online:netease:2'], [true, undefined],
@@ -101,7 +101,7 @@ describe('saveCollectionAsFoliaPlaylist', () => {
         expect(second.result.playViaUnavailable).toBe('failed');
         vi.restoreAllMocks();
 
-        // 问了，但全都超时或出错：也说出来；只是一部分没问成的另外记首数（下一条），问了没有对应的不算。
+        // 問了，但全都超時或出錯：也說出來；只是一部分沒問成的另外記首數（下一條），問了沒有對應的不算。
         const allFailed = depsOf(async (_target, asked) => ({ songs: asked.map(() => null), asked: 3, failed: 3 }));
         expect((await saveCollectionAsFoliaPlaylist({ name: 'C', songs, origin, playVia: 'lx' }, allFailed)).result.playViaUnavailable).toBe('failed');
         const someFailed = depsOf(async (_target, asked) => ({ songs: asked.map(() => null), asked: 3, failed: 1 }));
@@ -109,17 +109,17 @@ describe('saveCollectionAsFoliaPlaylist', () => {
     });
 
     it('counts the songs the target could not be asked about when only some of them failed', async () => {
-        // 第 1 首问成了并换过去，第 2 首问成了但没有对应的，第 3 首没问成。
+        // 第 1 首問成了並換過去，第 2 首問成了但沒有對應的，第 3 首沒問成。
         const partly = depsOf(async (_target, asked) => ({ songs: asked.map((song, index) => (index === 0 ? online('lx', `wy:${song.id}`) : null)), asked: 3, failed: 1 }));
         const { playlist, result } = await saveCollectionAsFoliaPlaylist({ name: 'Partly', songs, origin, playVia: 'lx' }, partly);
         expect(await keysOf(playlist)).toEqual(['online:lx:wy:1', 'online:netease:2', 'online:netease:3']);
         expect(result).toEqual({ swapped: 1, notSwapped: 2, duplicates: 0, rejected: 0, playViaFailed: 1 });
 
-        // 都问成了：没有这一项。
+        // 都問成了：沒有這一項。
         const all = await saveCollectionAsFoliaPlaylist({ name: 'All asked', songs, origin, playVia: 'lx' }, depsOf(async (_target, asked) => ({ songs: asked.map(() => null), asked: 3, failed: 0 })));
         expect(all.result).not.toHaveProperty('playViaFailed');
 
-        // 从原歌单更新也一样记。
+        // 從原歌單更新也一樣記。
         const refreshed = await refreshFoliaPlaylistFromOrigin(playlist.id, async () => [...songs, online('netease', '4')], depsOf(async (_target, asked) => ({ songs: asked.map(() => null), asked: 3, failed: 2 })));
         expect(refreshed?.result).toMatchObject({ added: 1, swapped: 0, playViaFailed: 2 });
         expect(refreshed?.result).not.toHaveProperty('playViaUnavailable');
@@ -133,7 +133,7 @@ describe('saveCollectionAsFoliaPlaylist', () => {
         await expect(attempt).rejects.toMatchObject({ rejected: 2 });
         expect((await getFoliaPlaylists()).map(item => item.id)).toEqual(before);
 
-        // 有一首能收就照常建，不收的计在结果里。
+        // 有一首能收就照常建，不收的計在結果裡。
         const { playlist, result } = await saveCollectionAsFoliaPlaylist({ name: 'Mixed', songs: [stage('a'), songs[0]], origin }, noTarget);
         expect(await keysOf(playlist)).toEqual(['online:netease:1']);
         expect(result).toEqual({ swapped: 0, notSwapped: 1, duplicates: 0, rejected: 1 });
@@ -174,7 +174,7 @@ describe('refreshFoliaPlaylistFromOrigin', () => {
         const fetch = vi.fn(async () => [songs[2], songs[0], online('netease', '4')]);
         const refreshed = await refreshFoliaPlaylistFromOrigin(playlist.id, fetch, noTarget);
         expect(fetch).toHaveBeenCalledWith(expect.objectContaining({ sourceId: 'netease', collectionId: 'pl-1' }));
-        // 3、1 填原来 1、2 占的两个位置；原歌单里没有了的 2 留在原地（它排第 2，所以填的是第 1、3 两个位置）。
+        // 3、1 填原來 1、2 佔的兩個位置；原歌單裡沒有了的 2 留在原地（它排第 2，所以填的是第 1、3 兩個位置）。
         expect(await keysOf(refreshed?.playlist)).toEqual(['online:netease:3', 'online:netease:2', 'online:netease:1', 'online:qq:mine', 'online:netease:4']);
         expect(refreshed?.result).toEqual({ added: 1, swapped: 0, detached: 1, duplicates: 0, rejected: 0 });
         expect(refreshed?.playlist.origin?.refreshedAt).toEqual(expect.any(Number));
@@ -200,7 +200,7 @@ describe('refreshFoliaPlaylistFromOrigin', () => {
         const refreshed = await refreshFoliaPlaylistFromOrigin(playlist.id, async () => [...songs, online('netease', '4')], off);
         expect(await keysOf(refreshed?.playlist)).toEqual(['online:lx:wy:1', 'online:lx:wy:2', 'online:lx:wy:3', 'online:netease:4']);
         expect(refreshed?.result).toMatchObject({ added: 1, swapped: 0, detached: 0, playViaUnavailable: 'switched-off' });
-        // 目标音源还记着：下次能问了，没换的那首也换过去。
+        // 目標音源還記著：下次能問了，沒換的那首也換過去。
         const again = await refreshFoliaPlaylistFromOrigin(playlist.id, async () => [...songs, online('netease', '4')], depsOf(resolver(['4'])));
         expect(await keysOf(again?.playlist)).toEqual(['online:lx:wy:1', 'online:lx:wy:2', 'online:lx:wy:3', 'online:lx:wy:4']);
         expect(again?.result).toMatchObject({ added: 0, swapped: 1 });
@@ -214,7 +214,7 @@ describe('refreshFoliaPlaylistFromOrigin', () => {
         expect(withTarget?.playlist.origin?.playVia).toBe('lx');
         const without = await refreshFoliaPlaylistFromOrigin(playlist.id, async () => [...songs, online('netease', '4')], noTarget, { playVia: null });
         expect(without?.playlist.origin).not.toHaveProperty('playVia');
-        // 已经换过的不换回去。
+        // 已經換過的不換回去。
         expect(await keysOf(without?.playlist)).toEqual(['online:netease:1', 'online:lx:wy:2', 'online:netease:3', 'online:netease:4']);
     });
 
@@ -233,14 +233,14 @@ describe('refreshFoliaPlaylistFromOrigin', () => {
         const playlist = await save();
         let release: (songs: SongResult[]) => void = () => {};
         const pending = refreshFoliaPlaylistFromOrigin(playlist.id, () => new Promise<SongResult[]>((resolve) => { release = resolve; }), noTarget);
-        // 等原歌单的时候：用户加了一首、删了一首。
+        // 等原歌單的時候：使用者加了一首、刪了一首。
         await addSongsToFoliaPlaylist(playlist.id, [online('qq', 'mine')]);
         await removeFoliaPlaylistEntries(playlist.id, ['online:netease:2']);
-        // 让 refresh 走到 fetch 之后再放行。
+        // 讓 refresh 走到 fetch 之後再放行。
         await new Promise(resolve => setTimeout(resolve, 10));
         release([...songs, online('netease', '4')]);
         const refreshed = await pending;
-        // 用户加的还在；用户删的那首原歌单里还有，所以又回来了（跟着原歌单的歌单就是这样）。
+        // 使用者加的還在；使用者刪的那首原歌單裡還有，所以又回來了（跟著原歌單的歌單就是這樣）。
         expect(await keysOf(refreshed?.playlist)).toEqual(['online:netease:1', 'online:netease:2', 'online:qq:mine', 'online:netease:3', 'online:netease:4']);
         expect((await getFoliaPlaylist(playlist.id))?.entries.find(entry => entry.key === 'online:qq:mine')?.fromOrigin).toBeUndefined();
     });

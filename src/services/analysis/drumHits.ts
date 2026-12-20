@@ -18,19 +18,19 @@ import { modelCanRun } from './modelAvailability';
 // A whole track's drum hits, read off htdemucs' drum stem (drumStem.ts, the renderer's GPU) and kept:
 // in memory, on disk under the track's analysis key (DRUM_HITS_PREFIX, registered with the beat lists
 // in services/repositories/cacheRepository.ts as analysis data), and in flight for as long as one run
-// is going - the layering of beatGrid.ts. 时计 plays them under 智能动感模式
+// is going - the layering of beatGrid.ts. 時計 plays them under 智慧動感模式
 // (components/visualizer/pendolo/usePendoloBeatFx.ts): the user found the drums' own hits far truer
 // than any rule over beat_this' beats (2026-10-17).
 //
 // The hits themselves, and the drumless guard, are worked out in drumHitPicking.ts.
 //
 // GPU only, and only with htdemucs_gpu installed (`canRunDrumStem`): without them there are no hits,
-// and 时计 plays beat_this' beats as it always did. A separation takes ~15 s of GPU for a four-minute
-// track, so it runs only for the track 智能动感模式 wants (`claimStemTrack('beatFx', key)`, trackStemRun.ts)
+// and 時計 plays beat_this' beats as it always did. A separation takes ~15 s of GPU for a four-minute
+// track, so it runs only for the track 智慧動感模式 wants (`claimStemTrack('beatFx', key)`, trackStemRun.ts)
 // and stops at its next segment once another is wanted - skipping through tracks does not queue their separations up. The wanted
-// track is the one 智能动感模式 plays while it is on (hooks/useBeatFxTrack.ts), not only while 时计 is
-// on screen: a separation stopped on a picture switch threw away what it had, and coming back to 时计
-// separated the track again from the start. Under 智能动感模式's `cached` nothing separates: only a
+// track is the one 智慧動感模式 plays while it is on (hooks/useBeatFxTrack.ts), not only while 時計 is
+// on screen: a separation stopped on a picture switch threw away what it had, and coming back to 時計
+// separated the track again from the start. Under 智慧動感模式's `cached` nothing separates: only a
 // stored analysis is read (`loadStoredDrumHits`), and switching to it stops a separation as leaving the
 // track does - its hits so far go with it (the `finally` in loadTrackDrumHits).
 // (From the PR #750 review: the two sentences above on a picture switch are PR #734's; since the
@@ -43,7 +43,7 @@ import { modelCanRun } from './modelAvailability';
 // (HIT_TOP), which every strength is a share of, are known only over what has been heard, so each
 // pick rescales what came before - online softmax's running normaliser, and the hits ahead of the
 // playhead are the better for it. The drumless guard is the same, over the head so far, and only
-// from LIVE_MIN_SECONDS of it: before that, 时计 plays the beats. Separation runs far ahead of
+// from LIVE_MIN_SECONDS of it: before that, 時計 plays the beats. Separation runs far ahead of
 // playback (some 15x on an M-series GPU), so the hits are there in about a second, and the stored
 // analysis is the last pick - the whole track's.
 
@@ -83,7 +83,7 @@ export const resampleStem = async (signal: Float32Array): Promise<Float32Array> 
 };
 
 
-/** Per key, the hits 时计 plays, set once a track's analysis is in and it has drums. */
+/** Per key, the hits 時計 plays, set once a track's analysis is in and it has drums. */
 const hitLists = new Map<string, DrumHits>();
 const runs = new Map<string, Promise<DrumAnalysis | null>>();
 /** Hit lists kept in memory; the analyses themselves are on disk. */
@@ -91,10 +91,10 @@ const MAX_TRACKS = 24;
 
 
 /**
- * The drum hits are 智能动感模式's: separated only while it wants the track (trackStemRun.ts'
+ * The drum hits are 智慧動感模式's: separated only while it wants the track (trackStemRun.ts'
  * `claimStemTrack('beatFx', key)`). It is wanted when a picture asks for the hits and left when the
  * track changes, the picture switches (since the analysis service's 2b: the separation stops and keeps
- * where it was, see DrumResume) or the switch goes off - also while something else (分轨调音台) still
+ * where it was, see DrumResume) or the switch goes off - also while something else (分軌調音臺) still
  * separates the track.
  */
 const CLAIMANT = 'beatFx';
@@ -242,7 +242,7 @@ const drumHitsTask = (key: string, resume: DrumResume | null): StemTask<DrumAnal
         // Kept until this run stops again (and keeps its own) or finishes: a run that throws loses nothing.
         if (resume && !from) resumes.delete(key);
         const stream = createDrumBandStream(total, { resample: resampleStem, mel: melSpectrogramOffThread, bands: drumBandTracks }, from ? { bands: from.bands, done: from.done } : undefined);
-        // The hits of the head so far, for 时计 while the rest separates (see the header).
+        // The hits of the head so far, for 時計 while the rest separates (see the header).
         const pickLive = async (drums: Float32Array, final: number) => {
             for (; measured < final; measured += 1) drumEnergy[Math.floor(measured / ENERGY_HOP)] += drums[measured] * drums[measured];
             await stream.advance(drums, final, false);
@@ -357,7 +357,7 @@ const stopForLater = async (
 };
 
 /**
- * A track's drum analysis from the cache only, never separated (智能动感模式's `cached`). Once it is
+ * A track's drum analysis from the cache only, never separated (智慧動感模式's `cached`). Once it is
  * in, `getDrumHits(key)` answers its hits. Null when none is stored. A run in flight is not joined:
  * only `on` starts one, and leaving `on` stops it (`claimStemTrack('beatFx', null)`).
  */
@@ -377,7 +377,7 @@ export const loadStoredDrumHits = async (key: string): Promise<DrumAnalysis | nu
  * A track's drum analysis: from the cache, joined from a run in flight, or a separation of
  * `readBytes`' bytes now (only when `canRunDrumStem`). Once it is in, `getDrumHits(key)` answers its
  * hits. Null when none can be had now, which is not remembered: a later play may find the bytes.
- * Separates only while 智能动感模式 wants `key` (`claimStemTrack('beatFx', key)`).
+ * Separates only while 智慧動感模式 wants `key` (`claimStemTrack('beatFx', key)`).
  */
 export const loadTrackDrumHits = (key: string, readBytes: () => Promise<ArrayBuffer | null>): Promise<DrumAnalysis | null> => {
     const existing = runs.get(key);

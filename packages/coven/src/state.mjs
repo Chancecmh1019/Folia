@@ -9,9 +9,9 @@ import { DECISIONS, applyDecision, closeOpenEscalations, decisionProblems, openE
 import { configLabel } from './host.mjs';
 import { riskRank } from './risk.mjs';
 // packages/coven/src/state.mjs
-// 监控 session 的账本 .coven/state.json：范围、认领、任务（planner 分的组）和它们的阶段、升级和维护者的决定、人类介入、
-// 每一笔用量、所有 GitHub 写操作。监控 session 中途被关掉，新开的 session 读它和认领评论对账，接着往下走。
-// 用法见 usage（coven state --help）。
+// 監控 session 的賬本 .coven/state.json：範圍、認領、任務（planner 分的組）和它們的階段、升級和維護者的決定、人類介入、
+// 每一筆用量、所有 GitHub 寫操作。監控 session 中途被關掉，新開的 session 讀它和認領評論對賬，接著往下走。
+// 用法見 usage（coven state --help）。
 
 export const usage = () => [
     'coven state init --scope <范围名> [--live] [--owner <账号>] [--base origin/main]',
@@ -53,7 +53,7 @@ export const PHASES = ['planning', 'spec-review', 'building', 'evaluating', 'pr'
 const TERMINAL = new Set(['done', 'released']);
 
 /**
- * run 是这次运行的作品号（catalogue.mjs：真跑 op<n>，干跑 woo<n>），集成分支是 coven/<run>。
+ * run 是這次執行的作品號（catalogue.mjs：真跑 op<n>，幹跑 woo<n>），整合分支是 coven/<run>。
  * @param {{ run: string, scope: string, owner: string, trackingIssue: number|null, dryRun: boolean, now?: string, timeZone?: string }} input
  * @returns {CovenState}
  */
@@ -70,13 +70,13 @@ export function createState({ run, scope, owner, trackingIssue, dryRun, now = no
 }
 
 /**
- * 任务换阶段。不合规的返回原因（字符串），合规的直接改 task 并返回 null。
- * - 进 building：R4 不行；R2 以上要先过 HD2（契约已批准）；从 evaluating 回来算新一轮，轮数到上限报 D811；用量到上限报 D813。
- *   预算按 token 算（HD0：Max 订阅按次不花钱，真正的上限是订阅的用量窗口）。
- * - 进 evaluating：轮数加一。
- * - blocked 要带 D8xx 代码；从 blocked 回去干活（不是 released）要写明哪位维护者解封的（unblockedBy），
- *   否则监控 session 自己连跑 blocked → building 就绕过了 D811 的轮数上限。done、released 之后不再变。
- * - approved 指当前契约和批准的那一版指纹一致（isApprovedCurrent），不只是批准文件存在。
+ * 任務換階段。不合規的返回原因（字串），合規的直接改 task 並返回 null。
+ * - 進 building：R4 不行；R2 以上要先過 HD2（契約已批准）；從 evaluating 回來算新一輪，輪數到上限報 D811；用量到上限報 D813。
+ *   預算按 token 算（HD0：Max 訂閱按次不花錢，真正的上限是訂閱的用量視窗）。
+ * - 進 evaluating：輪數加一。
+ * - blocked 要帶 D8xx 程式碼；從 blocked 回去幹活（不是 released）要寫明哪位維護者解封的（unblockedBy），
+ *   否則監控 session 自己連跑 blocked → building 就繞過了 D811 的輪數上限。done、released 之後不再變。
+ * - approved 指當前契約和批准的那一版指紋一致（isApprovedCurrent），不只是批准檔案存在。
  * @param {CovenTask} task
  * @param {string} phase
  * @param {{ code?: string|null, note?: string|null, approved?: boolean, maxRounds?: number, unblockedBy?: string|null,
@@ -117,7 +117,7 @@ export function transition(task, phase, { code = null, note = null, approved = f
     return null;
 }
 
-/** 阶段对应的认领评论状态；没列的阶段不动评论。pr → working 由 coven pr 带着 PR 编号改。 */
+/** 階段對應的認領評論狀態；沒列的階段不動評論。pr → working 由 coven pr 帶著 PR 編號改。 */
 export function claimChangeFor(phase, { code, from } = {}) {
     if (phase === 'blocked') return { state: 'blocked', code };
     if (phase === 'done') return { state: 'done' };
@@ -126,25 +126,25 @@ export function claimChangeFor(phase, { code, from } = {}) {
     return null;
 }
 
-/** 不属于任何任务的用量（planner 的、监控 session 自己的），记在运行本身。 */
+/** 不屬於任何任務的用量（planner 的、監控 session 自己的），記在執行本身。 */
 const runLevelTokens = state => (state.costs ?? []).filter(entry => !entry.task).reduce((sum, entry) => sum + entry.tokens, 0);
 
-/** 本次运行的用量：各任务的加上不属于任务的。D813 的整次预算按它算。 */
+/** 本次執行的用量：各任務的加上不屬於任務的。D813 的整次預算按它算。 */
 export const runTokens = state => Object.values(state.tasks).reduce((sum, task) => sum + (task.tokens ?? 0), 0) + runLevelTokens(state);
 
-/** 用量里有没有估算值（工作 session 报不出用量，只拿得到上下文大小）。 */
+/** 用量裡有沒有估算值（工作 session 報不出用量，只拿得到上下文大小）。 */
 const hasApprox = (state, task = undefined) => (state.costs ?? []).some(entry => entry.approx && (task === undefined || entry.task === task));
 
 /**
- * 运行记录：能算出人类介入次数和每一次的内容、每个任务的时长与花费、评审轮数、全部升级和维护者的决定
- * （plan/coven-v1-plan.md 第 4 节的通过标准）。
+ * 執行記錄：能算出人類介入次數和每一次的內容、每個任務的時長與花費、評審輪數、全部升級和維護者的決定
+ * （plan/coven-v1-plan.md 第 4 節的通過標準）。
  */
 export function runRecord(state, now = nowIso()) {
     const escalations = state.escalations ?? [];
     const tasks = Object.entries(state.tasks).map(([id, task]) => {
         const first = task.history[0]?.at ?? state.startedAt;
         const last = task.history.at(-1)?.at ?? now;
-        // 任务停过的原因：阶段历史里的代码，加上它的条目升级过的（升级在任务导入之前，阶段历史里看不到）
+        // 任務停過的原因：階段歷史裡的程式碼，加上它的條目升級過的（升級在任務匯入之前，階段歷史裡看不到）
         const raised = escalations.filter(entry => entry.resolution?.tasks?.includes(id));
         const codes = [...new Set([...task.history.map(entry => entry.code).filter(Boolean), ...raised.map(entry => entry.code)])];
         return {
@@ -169,7 +169,7 @@ export function runRecord(state, now = nowIso()) {
                 id: entry.id ?? null, items: entry.items, code: entry.code, question: entry.question ?? null, options: entry.options ?? [],
                 decision: entry.decision ?? null, resolution: entry.resolution ?? null,
             })),
-            // 评审时升级、或者轮数和预算用完停下的任务
+            // 評審時升級、或者輪數和預算用完停下的任務
             ...tasks.filter(task => task.phase === 'blocked').map(task => ({
                 id: null, items: task.items, code: task.code, question: state.tasks[task.task].lastVerdict?.escalation?.question ?? null, options: [],
                 decision: null, resolution: null, task: task.task,
@@ -189,7 +189,7 @@ export function runRecord(state, now = nowIso()) {
 }
 
 /**
- * 运行后审计：GitHub 上这段时间这个账号的评论和 PR，和脚本日志逐条对照。日志里没有的就是脚本以外发的（可能是维护者本人手发的，要报告）。
+ * 執行後審計：GitHub 上這段時間這個賬號的評論和 PR，和指令碼日誌逐條對照。日誌裡沒有的就是指令碼以外發的（可能是維護者本人手發的，要報告）。
  * @param {Array<{ action: string, commentId?: number|string, pr?: number, dryRun?: boolean }>} logged
  * @param {{ comments: Array<{ id: number, url: string }>, prs: Array<{ number: number, url: string }> }} observed
  */
@@ -205,7 +205,7 @@ export function auditWrites(logged, observed) {
 
 const tokensLabel = (tokens, approx) => `${approx ? '约 ' : ''}${tokens} token${approx ? '（含估算值）' : ''}`;
 
-/** 运行记录里的时间写到分钟，UTC（和开始、结束时间一致）。 */
+/** 執行記錄裡的時間寫到分鐘，UTC（和開始、結束時間一致）。 */
 const minuteOf = iso => (iso ? `${iso.slice(0, 16).replace('T', ' ')}Z` : '');
 
 export function renderSummary(record) {
@@ -259,10 +259,10 @@ function printState(state) {
     if (unassigned.length > 0) console.log(`  还没分进任务的认领：${unassigned.length} 条（下一步 coven prompt planner）`);
 }
 
-/** 没有 .coven/state.json：这是预期的“没有运行”，不是出错。 */
+/** 沒有 .coven/state.json：這是預期的“沒有執行”，不是出錯。 */
 const NO_RUN = '没有进行中的运行（这个检出里没有 .coven/state.json）。从第 1 步开始：coven scope --help 看来源，生成范围，给维护者确认后 coven state init。';
 
-/** 一次运行的文件按任务名存；新开一次运行前整批挪进 runs/<上次的运行>/，上次的批准、评审不会被同名任务带过来。 */
+/** 一次執行的檔案按任務名存；新開一次執行前整批挪進 runs/<上次的執行>/，上次的批准、評審不會被同名任務帶過來。 */
 const PER_RUN_DIRS = ['contracts', 'verify', 'reviews', 'prs', 'plan', 'prompts'];
 
 function archivePreviousRun(root, previousRun) {
@@ -275,10 +275,10 @@ function archivePreviousRun(root, previousRun) {
     for (const [from, to] of moves) fs.renameSync(from, to);
 }
 
-/** git push --porcelain 的输出里，这个 ref（完整名字）是不是新建的（标记 *）；= 是远端早就有了，! 是被拒。 */
+/** git push --porcelain 的輸出裡，這個 ref（完整名字）是不是新建的（標記 *）；= 是遠端早就有了，! 是被拒。 */
 export const pushCreatedRef = (output, ref) => output.split('\n').some(line => line.startsWith('*\t') && line.includes(`:${ref}\t`));
 
-/** 用过的作品号：本地 coven/ 下的分支和 coven- 标签、.coven/runs/ 下的运行记录，真跑时再加远端的分支和标签。 */
+/** 用過的作品號：本地 coven/ 下的分支和 coven- 標籤、.coven/runs/ 下的執行記錄，真跑時再加遠端的分支和標籤。 */
 function usedRunNames(root, live) {
     const names = git(root, ['for-each-ref', '--format=%(refname)', `refs/heads/${BRANCH_PREFIX}`, `refs/tags/${TAG_PREFIX}*`]).split('\n').filter(Boolean);
     const runsDir = covenPath(root, 'runs');
@@ -288,11 +288,11 @@ function usedRunNames(root, live) {
 }
 
 /**
- * 取号并切出集成分支。真跑时立刻把集成分支和占号标签 coven-op<n> 一起推上去（--atomic，要么都成要么都不成）：
- * 推送只在远端还没有它们时成功（--force-with-lease 的期望值为空），两位维护者同时取到同一个号时后到的会失败，
- * 删掉本地分支和标签换下一个号，最多试三次。标签不随分支删除，之后在别的检出里取号也看得到这个号用过。
- * 远端已经有同名的 ref、而且正好指着同一个提交（两边都从同一个 origin/main 切出）时，git 只说“已是最新”、退出码也是 0，
- * 所以要看 --porcelain 的输出：两个 ref 都标着 *（新建）才算占到。
+ * 取號並切出整合分支。真跑時立刻把整合分支和佔號標籤 coven-op<n> 一起推上去（--atomic，要麼都成要麼都不成）：
+ * 推送只在遠端還沒有它們時成功（--force-with-lease 的期望值為空），兩位維護者同時取到同一個號時後到的會失敗，
+ * 刪掉本地分支和標籤換下一個號，最多試三次。標籤不隨分支刪除，之後在別的檢出裡取號也看得到這個號用過。
+ * 遠端已經有同名的 ref、而且正好指著同一個提交（兩邊都從同一個 origin/main 切出）時，git 只說“已是最新”、退出碼也是 0，
+ * 所以要看 --porcelain 的輸出：兩個 ref 都標著 *（新建）才算佔到。
  * @returns {{ run: string, branch: string, tag: string|null, pushed: boolean }}
  */
 function allocateRun(root, { live, base }) {
@@ -351,7 +351,7 @@ export async function run(host, argv) {
         return;
     }
     const state = loadState(ROOT);
-    // 旧格式（代号改成乐谱编目之前）的运行只能看、收尾、审计，不能接着跑
+    // 舊格式（代號改成樂譜編目之前）的執行只能看、收尾、審計，不能接著跑
     if (!['show', 'finish', 'audit'].includes(command)) requireCurrentFormat(state);
     if (command === 'show') {
         printState(state);
@@ -394,7 +394,7 @@ export async function run(host, argv) {
         if (options.branch && options.branch !== taskBranchOf(id)) throw new Error(`--branch 要是这个任务的工作分支 ${taskBranchOf(id)}`);
         const from = task.phase;
         const unblockedBy = options['unblock-by'] ?? null;
-        // 进评审时记下这一轮要审的提交（verify 跑的那个）；评审结论必须是这个提交的
+        // 進評審時記下這一輪要審的提交（verify 跑的那個）；評審結論必須是這個提交的
         let reviewHead = null;
         if (phase === 'evaluating') {
             const latest = covenPath(ROOT, 'verify', `${id}-latest.json`);
@@ -423,7 +423,7 @@ export async function run(host, argv) {
         return;
     }
     if (command === 'finish') {
-        // pr 阶段的认领还是 working，没人续租会过期，PR 开着却能被别人接手：也要先处理完
+        // pr 階段的認領還是 working，沒人續租會過期，PR 開著卻能被別人接手：也要先處理完
         const active = Object.entries(state.tasks).filter(([, task]) => ['building', 'evaluating', 'pr'].includes(task.phase));
         if (active.length > 0 && !options.force) throw new Error(`还有任务没走完：${active.map(([id, task]) => `${id}（${task.phase}）`).join('、')}（PR 合了就 phase done；确定要收尾就加 --force）`);
         const io = githubIo(state, config, { dryRun: isDryRun(state, config), readRemote: Boolean(state.trackingIssue), persist: () => saveState(ROOT, state) });
@@ -448,7 +448,7 @@ export async function run(host, argv) {
         if (isDryRun(state, config) && state.github.every(entry => entry.dryRun)) console.log('这次是干跑，脚本没有写过 GitHub；下面只看这段时间这个账号在仓库里的真实动作。');
         const since = state.startedAt;
         const comments = ghApiLines(`repos/${config.repo}/issues/comments?since=${since}`, `.[] | select(.user.login == "${state.owner}") | {id, url: .html_url}`);
-        // 搜索只精确到天，再按创建时间筛掉运行开始之前的
+        // 搜尋只精確到天，再按建立時間篩掉執行開始之前的
         const prs = ghApiLines(`search/issues?q=${encodeURIComponent(`repo:${config.repo} is:pr author:${state.owner} created:>=${since.slice(0, 10)}`)}`, '.items[] | {number, url: .html_url, createdAt: .created_at}')
             .filter(pr => Date.parse(pr.createdAt) >= Date.parse(since));
         const { unexpectedComments, unexpectedPrs } = auditWrites(state.github, { comments, prs });
@@ -464,8 +464,8 @@ export async function run(host, argv) {
 }
 
 /**
- * HD4：维护者对一条升级的决定。认领评论跟着改：replan 把 blocked 改回 claimed（下一次 coven prompt planner 会带上这条决定），
- * release 释放，hold 改成（或者保持）blocked。决定和它的内容都留在账本和运行记录里，审计看得到。
+ * HD4：維護者對一條升級的決定。認領評論跟著改：replan 把 blocked 改回 claimed（下一次 coven prompt planner 會帶上這條決定），
+ * release 釋放，hold 改成（或者保持）blocked。決定和它的內容都留在賬本和執行記錄裡，審計看得到。
  */
 function decide(host, state, options) {
     const { root, config } = host;
@@ -476,11 +476,11 @@ function decide(host, state, options) {
     const outcome = decision.outcome;
     const current = state.escalations.find(candidate => candidate.id === decision.id);
     const change = { replan: { state: 'claimed' }, release: { state: 'released' }, hold: { state: 'blocked', code: current.code } }[outcome];
-    // 只改状态不对的（已经是目标状态的不用再编辑评论）
+    // 只改狀態不對的（已經是目標狀態的不用再編輯評論）
     const from = { replan: ['blocked'], release: ['claimed', 'blocked'], hold: ['claimed'] }[outcome];
     const targets = openItemsOf(state, current).filter(key => from.includes(state.items[key]?.claim?.state));
     if (targets.length > 0) {
-        // 先改认领评论，改成了再记决定：中途出错时什么都没记，原样重跑
+        // 先改認領評論，改成了再記決定：中途出錯時什麼都沒記，原樣重跑
         const io = githubIo(state, config, { dryRun: isDryRun(state, config), readRemote: Boolean(state.trackingIssue), persist: () => saveState(root, state) });
         const { lost } = updateClaims({ keys: targets, state, config, io, change, itemPattern: host.adapter.itemKeyPattern ?? null });
         for (const item of lost) console.log(`D830 ${item.item} 已经不归这个监控 session，告诉维护者。`);

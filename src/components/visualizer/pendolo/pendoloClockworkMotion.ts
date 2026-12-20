@@ -3,7 +3,7 @@ import type { PendoloMotionProfile } from './pendoloMotionProfile';
 // src/components/visualizer/pendolo/pendoloClockworkMotion.ts
 // Balance-wheel phase + seconds-gear spring simulation for Pendolo clockwork.
 //
-// 智能动感模式 (`beat` below, see pendoloBeatFx.ts): once the playing track's beats are in, the two
+// 智慧動感模式 (`beat` below, see pendoloBeatFx.ts): once the playing track's beats are in, the two
 // gears side by side under the wheel - the transmission gear and the seconds gear - turn against each
 // other on the beats: one tooth each per beat, a whole turn each per downbeat, on a springy escapement
 // that overshoots a little and settles (the jolt). The seconds gear stops counting seconds; the transmission
@@ -19,12 +19,12 @@ export interface PendoloClockworkMotionState {
     secondGearStep: number;
     secondGearAngle: number;
     secondGearVelocity: number;
-    /** Metronome swing (智能动感模式): which side the balance swings to, how far, where it is. */
+    /** Metronome swing (智慧動感模式): which side the balance swings to, how far, where it is. */
     balanceDirection: number;
     balanceAmplitude: number;
     balanceAngle: number;
     balanceVelocity: number;
-    /** The transmission gear's beat turn (智能动感模式): target, angle and spring velocity, rad. */
+    /** The transmission gear's beat turn (智慧動感模式): target, angle and spring velocity, rad. */
     transBeatTarget: number;
     transBeatAngle: number;
     transBeatVelocity: number;

@@ -18,9 +18,9 @@ import { scrapWords, splitHeroWord } from '@/library/suites/bravais/BravaisSeamP
 import type { BravaisItem } from '@/library/suites/bravais/bravaisLayer';
 
 // test/unit/library/bravais/bravaisPoster.test.ts
-// 歌手页海报：什么时候缝画成海报（只在歌手页、无限拼贴、用户选的完整等级上；过滤框、面板、表单、书脊、折叠都回到原来那套），
-// 海报的宽度，每帧的几何（仍是墙上裂开的一列：两半墙各让半个开口，贴着视口边也不收窄，倾斜绕海报右缘），相机把裂开的
-// 块边界带到最左边，倾斜时海报内容缩进的安全区，以及热门歌名里放大的那个词。
+// 歌手頁海報：什麼時候縫畫成海報（只在歌手頁、無限拼貼、使用者選的完整等級上；過濾框、面板、表單、書脊、摺疊都回到原來那套），
+// 海報的寬度，每幀的幾何（仍是牆上裂開的一列：兩半牆各讓半個開口，貼著視口邊也不收窄，傾斜繞海報右緣），相機把裂開的
+// 塊邊界帶到最左邊，傾斜時海報內容縮排的安全區，以及熱門歌名裡放大的那個詞。
 
 const artistInput = (patch: Partial<BravaisSeamTargetInput> = {}): BravaisSeamTargetInput => ({
     surface: 'artist',
@@ -104,7 +104,7 @@ describe('poster frame', () => {
 
 describe('seamTransforms', () => {
     const view = { width: 1200, height: 800, scale: 0.5 };
-    // 把 translate / translate3d / rotate 拼成的 transform 串当成 2D 仿射变换作用到一个点上（从右往左，transform-origin 0 0）。
+    // 把 translate / translate3d / rotate 拼成的 transform 串當成 2D 仿射變換作用到一個點上（從右往左，transform-origin 0 0）。
     const apply = (transform: string, [x, y]: [number, number]): [number, number] => {
         const steps = [...transform.matchAll(/(translate3d|translate|rotate)\(([^)]*)\)/g)].reverse();
         return steps.reduce<[number, number]>(([px, py], [, name, args]) => {
@@ -235,11 +235,11 @@ describe('getTiltReach', () => {
     });
 
     it('shifts the whole box when the pivot is dragged far off screen, instead of only growing', () => {
-        // 支点在视口左边 4000px：反转回去的视口整块往下挪约 4000 × sin10° ≈ 700px（下边往外、上边往里）。
+        // 支點在視口左邊 4000px：反轉回去的視口整塊往下挪約 4000 × sin10° ≈ 700px（下邊往外、上邊往裡）。
         const reach = getTiltReach(view, { deg: -10, pivotX: -4000, pivotY: 450 });
         expect(reach.bottom).toBeGreaterThan(600);
         expect(reach.top).toBeLessThan(-400);
-        // 高度只多了转出来的那点，没有随距离变大。
+        // 高度只多了轉出來的那點，沒有隨距離變大。
         expect(view.height + reach.top + reach.bottom).toBeLessThan(view.height + 300);
     });
 });

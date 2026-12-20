@@ -21,11 +21,11 @@ import { HANABI_FALLBACK_ICON } from './collage/collagePlan';
 import type { HanabiTuning } from './types';
 
 // src/components/visualizer/hanabi/VisualizerHanabi.tsx
-// 花火的 React 外壳：挂共享 shell / 字幕层，把按需加载的 Pixi 运行时建一次，换歌、tuning、暂停都就地推给它。
-// 每帧的时间只在运行时的 draw loop 里读 currentTime，不进 React state。
+// 花火的 React 外殼：掛共享 shell / 字幕層，把按需載入的 Pixi 執行時建一次，換歌、tuning、暫停都就地推給它。
+// 每幀的時間只在執行時的 draw loop 裡讀 currentTime，不進 React state。
 const EMPTY_HANABI_LINES: Line[] = [];
 
-/** 场景同步建，拼贴里的图标贴纸只画已加载的图标：建运行时与换歌 / 换主题前先把主题图标和花加载好。 */
+/** 場景同步建，拼貼裡的圖示貼紙只畫已載入的圖示：建執行時與換歌 / 換主題前先把主題圖示和花載入好。 */
 const loadHanabiIcons = (theme: Theme) => loadLucideIcons([...(theme.lyricsIcons ?? []), HANABI_FALLBACK_ICON]);
 
 const VisualizerHanabi: React.FC<VisualizerSharedProps & { hanabiTuning: HanabiTuning }> = (props) => {
@@ -59,19 +59,19 @@ const VisualizerHanabi: React.FC<VisualizerSharedProps & { hanabiTuning: HanabiT
     const hostRef = useRef<HTMLDivElement>(null);
     const [runtimeFailed, setRuntimeFailed] = useState(false);
 
-    // 分辨率与抗锯齿（#929）：全局挡位叠上本样式的覆盖。预览（样式架小图、主题乐园）保持原来的密度、不开 MSAA。
-    // 抗锯齿原来写死关着，「自动」就是关。
+    // 解析度與抗鋸齒（#929）：全域性擋位疊上本樣式的覆蓋。預覽（樣式架小圖、主題樂園）保持原來的密度、不開 MSAA。
+    // 抗鋸齒原來寫死關著，「自動」就是關。
     const renderQuality = useLyricRenderQuality(hanabiTuning.render);
     const renderScale = isPreviewMode ? 1 : renderQuality.scale;
     const antialias = isPreviewMode ? false : resolveLyricAntialias(renderQuality.antialias, false);
 
-    // 运行时创建期间这些输入可能已经变了；create 完成后按最新值补一次。
+    // 執行時建立期間這些輸入可能已經變了；create 完成後按最新值補一次。
     const latestRef = useRef({ tuning: hanabiTuning, paused, showText, staticMode, renderScale });
     latestRef.current = { tuning: hanabiTuning, paused, showText, staticMode, renderScale };
     const metadataRef = useRef<HanabiCreditsMetadata>({ title: songTitle, artist: songArtist, album: songAlbum });
     metadataRef.current = { title: songTitle, artist: songArtist, album: songAlbum };
 
-    // 真正在画的歌：切歌时滞后于 props，免得对着还没到的歌词重建场景（songHandover.ts）。
+    // 真正在畫的歌：切歌時滯後於 props，免得對著還沒到的歌詞重建場景（songHandover.ts）。
     const committedSong = useVisualizerSongCommit({
         seed,
         lines,
@@ -81,8 +81,8 @@ const VisualizerHanabi: React.FC<VisualizerSharedProps & { hanabiTuning: HanabiT
     const committedSeed = committedSong.seed;
     const committedLines = committedSong.isInstrumental ? EMPTY_HANABI_LINES : committedSong.lines;
 
-    // 纯音乐 / 歌词还没到：编译成只有间奏镜头的程序（烟花照常一路升空）。showText 关掉时仍按真实歌词编译，
-    // 镜头节奏跟着歌走，只是不画字。
+    // 純音樂 / 歌詞還沒到：編譯成只有間奏鏡頭的程式（煙花照常一路升空）。showText 關掉時仍按真實歌詞編譯，
+    // 鏡頭節奏跟著歌走，只是不畫字。
     const program = useMemo(
         () => compileHanabiProgram(committedLines, committedSeed),
         [committedLines, committedSeed],
@@ -102,7 +102,7 @@ const VisualizerHanabi: React.FC<VisualizerSharedProps & { hanabiTuning: HanabiT
     const runtimeRef = useVisualizerPixiHost<HanabiPixiRuntime, HanabiSongContext>({
         hostRef,
         label: 'Hanabi',
-        // 只有真正需要新 WebGL 上下文的输入（抗锯齿只能建上下文时定）；歌、tuning、分辨率、暂停、静态模式都就地推给运行时。
+        // 只有真正需要新 WebGL 上下文的輸入（抗鋸齒只能建上下文時定）；歌、tuning、解析度、暫停、靜態模式都就地推給執行時。
         rebuildKey: [currentTime, antialias],
         song: songContext,
         create: async (host, song, signal) => {
@@ -165,7 +165,7 @@ const VisualizerHanabi: React.FC<VisualizerSharedProps & { hanabiTuning: HanabiT
         runtimeRef.current?.setPaused(paused);
     }, [paused, runtimeRef]);
 
-    // 暂停时 ticker 停着，拖动进度要手动补一帧。
+    // 暫停時 ticker 停著，拖動進度要手動補一幀。
     useEffect(() => currentTime.on('change', () => {
         if (paused) runtimeRef.current?.renderOnce();
     }), [currentTime, paused, runtimeRef]);
@@ -174,7 +174,7 @@ const VisualizerHanabi: React.FC<VisualizerSharedProps & { hanabiTuning: HanabiT
     const fallbackFontWeight = resolveThemeFontWeight(theme, 700);
     const subtitleFontSizes = resolveSubtitleFontSizes(lyricsFontScale);
     const finalLine = lines.at(-1);
-    // 片尾卡出来以后不再在字幕里重复最后一句。
+    // 片尾卡出來以後不再在字幕裡重複最後一句。
     const creditsRecentCompletedLine = recentCompletedLine === finalLine ? null : recentCompletedLine;
 
     return (

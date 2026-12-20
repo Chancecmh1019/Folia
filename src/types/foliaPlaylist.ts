@@ -1,137 +1,137 @@
 import type { SongResult } from '../types';
 
 // src/types/foliaPlaylist.ts
-// Folia 聚合歌单：跨来源的歌单，归宿主保管（不在任何音源模组的存储里）。读写在 src/services/foliaPlaylist/。
+// Folia 聚合歌單：跨來源的歌單，歸宿主保管（不在任何音源模組的儲存裡）。讀寫在 src/services/foliaPlaylist/。
 
-/** 从哪张账号歌单转存来的；自己建的没有。 */
+/** 從哪張賬號歌單轉存來的；自己建的沒有。 */
 export type FoliaPlaylistOrigin = {
     sourceId: string;
     collectionId: string;
     name: string;
     savedAt: number;
-    /** 转存时选的「改由某个音源播放」：那个音源的 id。之后从原歌单刷新时，新来的歌也按它换。没选就没有。 */
+    /** 轉存時選的「改由某個音源播放」：那個音源的 id。之後從原歌單重新整理時，新來的歌也按它換。沒選就沒有。 */
     playVia?: string;
-    /** 上一次从原歌单刷新的时间；没刷新过就没有。 */
+    /** 上一次從原歌單重新整理的時間；沒重新整理過就沒有。 */
     refreshedAt?: number;
-    /** 原来那张是歌单还是专辑（刷新时按它去读）；没写的是歌单。 */
+    /** 原來那張是歌單還是專輯（重新整理時按它去讀）；沒寫的是歌單。 */
     collectionType?: 'playlist' | 'album';
     /**
-     * 原来那张歌单在音源那边的附带数据（集合描述上的 providerData：有的音源读歌单的歌时要它，光有 id 不够）。
-     * 刷新时原样交回给那个音源。只是那张歌单公开的标识，没有账号与凭据；没有就不写。
+     * 原來那張歌單在音源那邊的附帶資料（集合描述上的 providerData：有的音源讀歌單的歌時要它，光有 id 不夠）。
+     * 重新整理時原樣交回給那個音源。只是那張歌單公開的標識，沒有賬號與憑據；沒有就不寫。
      */
     collectionData?: unknown;
     /**
-     * 这个出处是从读入的歌单文件来的：是哪家的哪张歌单只是文件说的，没人核对过。自己转存来的没有这个记号。
-     * 记号由读文件的代码加（foliaPlaylistFile.ts），不从文件里读。
+     * 這個出處是從讀入的歌單檔案來的：是哪家的哪張歌單只是檔案說的，沒人核對過。自己轉存來的沒有這個記號。
+     * 記號由讀檔案的程式碼加（foliaPlaylistFile.ts），不從檔案裡讀。
      */
     fromFile?: true;
     /**
-     * 出处来自文件（fromFile）时：用户确认「可以向这个音源读这张歌单」的时刻。没确认之前「从原歌单更新」不去读
-     *（foliaPlaylistService 的 refreshFoliaPlaylistFromOrigin 会拒绝），确认过就不再问。
+     * 出處來自檔案（fromFile）時：使用者確認「可以向這個音源讀這張歌單」的時刻。沒確認之前「從原歌單更新」不去讀
+     *（foliaPlaylistService 的 refreshFoliaPlaylistFromOrigin 會拒絕），確認過就不再問。
      */
     confirmedAt?: number;
 };
 
 export type FoliaPlaylistEntry = {
-    /** 实际播放的那首：getPlaybackSongKey（`online:<音源>:<id>`、`navidrome:<id>`、`local:<id>`）。去重与行的身份。 */
+    /** 實際播放的那首：getPlaybackSongKey（`online:<音源>:<id>`、`navidrome:<id>`、`local:<id>`）。去重與行的身份。 */
     key: string;
-    /** 显示用的快照（toStoredSongSnapshot）：来源停用或卸载后照样能显示。本地歌只留引用，显示以曲库里的记录为准。 */
+    /** 顯示用的快照（toStoredSongSnapshot）：來源停用或解除安裝後照樣能顯示。本地歌只留引用，顯示以曲庫裡的記錄為準。 */
     song: SongResult;
     addedAt: number;
-    /** 转存时换了来源的，记下原来是哪首；没换的不写。 */
+    /** 轉存時換了來源的，記下原來是哪首；沒換的不寫。 */
     originalKey?: string;
-    /** 这一条是跟着原歌单来的（转存时带进来，或刷新时加的）；用户自己加进这张歌单的没有。规则见 utils/foliaPlaylistTransfer.ts。 */
+    /** 這一條是跟著原歌單來的（轉存時帶進來，或重新整理時加的）；使用者自己加進這張歌單的沒有。規則見 utils/foliaPlaylistTransfer.ts。 */
     fromOrigin?: boolean;
 };
 
-/** 一张歌单自己的东西（不含条目）。 */
+/** 一張歌單自己的東西（不含條目）。 */
 export type FoliaPlaylistInfo = {
-    /** 新建的是 `folia_playlist_<时间>_<随机>`；从本地歌单迁来的沿用原来的 `local_playlist_…`。 */
+    /** 新建的是 `folia_playlist_<時間>_<隨機>`；從本地歌單遷來的沿用原來的 `local_playlist_…`。 */
     id: string;
     name: string;
     createdAt: number;
     updatedAt: number;
-    /** 固定的那张「我喜欢的音乐」：不能删、不能改名。 */
+    /** 固定的那張「我喜歡的音樂」：不能刪、不能改名。 */
     isFavorite?: boolean;
     origin?: FoliaPlaylistOrigin;
 };
 
 /**
- * 歌单的摘要：界面常驻内存的只有它（歌单列表、首页的卡片、收藏框）。条目不在这里——打开歌单、整张播放、
- * 排序、导出时才去读（foliaPlaylistService 的 getFoliaPlaylist / getFoliaPlaylistEntries）。
+ * 歌單的摘要：介面常駐記憶體的只有它（歌單列表、首頁的卡片、收藏框）。條目不在這裡——開啟歌單、整張播放、
+ * 排序、匯出時才去讀（foliaPlaylistService 的 getFoliaPlaylist / getFoliaPlaylistEntries）。
  */
 export type FoliaPlaylistSummary = FoliaPlaylistInfo & {
-    /** 条目数。 */
+    /** 條目數。 */
     entryCount: number;
-    /** 自动封面用：歌单最前面一段里第一首带封面的非本地歌的封面地址。 */
+    /** 自動封面用：歌單最前面一段裡第一首帶封面的非本地歌的封面地址。 */
     coverUrl?: string;
-    /** 自动封面用：歌单最前面一段里的本地歌的 id（按歌单里的顺序，有上限）；封面由曲库里的记录给。 */
+    /** 自動封面用：歌單最前面一段裡的本地歌的 id（按歌單裡的順序，有上限）；封面由曲庫裡的記錄給。 */
     coverLocalSongIds?: string[];
 };
 
-/** 一张歌单连同它的全部条目（按需读出来的，不常驻）。 */
+/** 一張歌單連同它的全部條目（按需讀出來的，不常駐）。 */
 export type FoliaPlaylist = FoliaPlaylistInfo & {
     entries: FoliaPlaylistEntry[];
 };
 
 /**
- * 问目标音源「对应歌曲」时一首都没问成的原因（前四种和 services/onlineMusic/songCounterparts.ts 的同一组）；
- * `failed`：问了，但全都超时或出错。
+ * 問目標音源「對應歌曲」時一首都沒問成的原因（前四種和 services/onlineMusic/songCounterparts.ts 的同一組）；
+ * `failed`：問了，但全都超時或出錯。
  */
 export type FoliaPlayViaUnavailable = 'not-registered' | 'switched-off' | 'not-configured' | 'unsupported' | 'failed';
 
-/** 把一张平台歌单转存成 Folia 歌单要给的东西。 */
+/** 把一張平臺歌單轉存成 Folia 歌單要給的東西。 */
 export type FoliaSaveCollectionInput = {
-    /** 新歌单的名字；空的会 reject。 */
+    /** 新歌單的名字；空的會 reject。 */
     name: string;
-    /** 原歌单的歌，按原歌单的顺序；由调用方读好传进来。 */
+    /** 原歌單的歌，按原歌單的順序；由呼叫方讀好傳進來。 */
     songs: readonly SongResult[];
-    /** 原歌单是哪个音源的哪一张、叫什么。 */
+    /** 原歌單是哪個音源的哪一張、叫什麼。 */
     origin: Pick<FoliaPlaylistOrigin, 'sourceId' | 'collectionId' | 'name' | 'collectionType' | 'collectionData'>;
-    /** 「改由某个音源播放」：目标音源的 id。不给就原样存。 */
+    /** 「改由某個音源播放」：目標音源的 id。不給就原樣存。 */
     playVia?: string;
-    /** 用户取消了：问完音源、动笔之前看一眼，已经取消就什么都不写（抛 AbortError）。 */
+    /** 使用者取消了：問完音源、動筆之前看一眼，已經取消就什麼都不寫（拋 AbortError）。 */
     signal?: AbortSignal;
 };
 
 export type FoliaSaveCollectionResult = {
-    /** 换成目标音源来播的。 */
+    /** 換成目標音源來播的。 */
     swapped: number;
-    /** 没换、照原样存的。 */
+    /** 沒換、照原樣存的。 */
     notSwapped: number;
-    /** 原歌单里重复的（没有再加一条）。 */
+    /** 原歌單裡重複的（沒有再加一條）。 */
     duplicates: number;
     /** 不收的：舞台歌。 */
     rejected: number;
-    /** 选了目标音源却一首都没问成的原因；歌单照样建，全部照原样存，目标音源照样记着（刷新时再试）。 */
+    /** 選了目標音源卻一首都沒問成的原因；歌單照樣建，全部照原樣存，目標音源照樣記著（重新整理時再試）。 */
     playViaUnavailable?: FoliaPlayViaUnavailable;
-    /** 问成了一部分时，没问成（超时、出错、总时限到了没轮到）的首数；它们照原样存，算在 notSwapped 里。 */
+    /** 問成了一部分時，沒問成（超時、出錯、總時限到了沒輪到）的首數；它們照原樣存，算在 notSwapped 裡。 */
     playViaFailed?: number;
 };
 
 export type FoliaRefreshFromOriginResult = {
-    /** 原歌单里新出现、加进歌单的。 */
+    /** 原歌單裡新出現、加進歌單的。 */
     added: number;
-    /** 这次换成目标音源来播的（新加的和原来没换的都算）。 */
+    /** 這次換成目標音源來播的（新加的和原來沒換的都算）。 */
     swapped: number;
-    /** 原歌单里已经没有的：留在歌单里，从此算用户自己加的。 */
+    /** 原歌單裡已經沒有的：留在歌單裡，從此算使用者自己加的。 */
     detached: number;
-    /** 原歌单里的歌因为和歌单里已有的条目重复而没加的。 */
+    /** 原歌單裡的歌因為和歌單裡已有的條目重複而沒加的。 */
     duplicates: number;
     /** 不收的：舞台歌。 */
     rejected: number;
-    /** 原歌单读回来是空的：什么都没改（更像是读失败，不拿它把整张歌单和原歌单断开）。 */
+    /** 原歌單讀回來是空的：什麼都沒改（更像是讀失敗，不拿它把整張歌單和原歌單斷開）。 */
     originEmpty?: boolean;
-    /** 有目标音源却一首都没问成的原因；这次没换，其余照常刷新。 */
+    /** 有目標音源卻一首都沒問成的原因；這次沒換，其餘照常重新整理。 */
     playViaUnavailable?: FoliaPlayViaUnavailable;
-    /** 问成了一部分时，没问成（超时、出错、总时限到了没轮到）的首数；这些这次没换。 */
+    /** 問成了一部分時，沒問成（超時、出錯、總時限到了沒輪到）的首數；這些這次沒換。 */
     playViaFailed?: number;
 };
 
-/** 往歌单里加一批歌的结果。 */
+/** 往歌單里加一批歌的結果。 */
 export type FoliaPlaylistAddResult = {
     added: number;
-    /** 歌单里已经有的（含这一批里重复的）。 */
+    /** 歌單裡已經有的（含這一批裡重複的）。 */
     duplicates: number;
     /** 不收的：舞台歌。 */
     rejected: number;

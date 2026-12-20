@@ -37,14 +37,14 @@ test('Lattice 是不规则海报墙，并演示海报展开后的播放控制', 
 });
 
 /**
- * 锚点框和合成界面里那个真实元素必须严丝合缝。
+ * 錨點框和合成介面裡那個真實元素必須嚴絲合縫。
  *
- * 两边各写一份百分比时它们会差上几个百分点 —— 高亮落在元素旁边、指向线指偏，
- * 正是「骨架和真实元素错位」。每张合成界面旁边的 *.geometry.ts 是这条约束的唯一来源。
+ * 兩邊各寫一份百分比時它們會差上幾個百分點 —— 高亮落在元素旁邊、指向線指偏，
+ * 正是「骨架和真實元素錯位」。每張合成介面旁邊的 *.geometry.ts 是這條約束的唯一來源。
  */
 /**
- * 进场期间整层带着缩放、每个框还各自错开落位，这时量到的两个盒子缩放进度不同，差值没有意义。
- * 等整层和所有落位动画都停下来再量。
+ * 進場期間整層帶著縮放、每個框還各自錯開落位，這時量到的兩個盒子縮放進度不同，差值沒有意義。
+ * 等整層和所有落位動畫都停下來再量。
  */
 const settled = async (stage: any) => {
     await expect(stage).toHaveCSS('opacity', '1', { timeout: 3000 });
@@ -108,7 +108,7 @@ test('Bravais 墙：锚点和合成界面里的真实元素严丝合缝', async 
     await expectAligned(stage, 'special', '[data-ponder-bravais-tile="right:0:0:2"]');
     await expectAligned(stage, 'fm', '[data-ponder-bravais-tile="right:0:0:4"]');
     await expectAligned(stage, 'tools', '[data-ponder-bravais-tools]');
-    // 种类各有各的样子：特殊卡是强调色标签，歌手是双色调人像。
+    // 種類各有各的樣子：特殊卡是強調色標籤，歌手是雙色調人像。
     await expect(stage.locator('[data-ponder-surface-state="base"] [data-ponder-bravais-tile="right:0:0:2"] [data-ponder-bravais-badge="special"]')).toHaveCount(1);
     await expect(stage.locator('[data-ponder-surface-state="base"] [data-ponder-bravais-tile="left:0:0:2"] [data-ponder-bravais-portrait="duotone"]')).toHaveCount(1);
     await expect(stage.getByTestId('ponder-related-targets').locator('button').first()).toBeVisible();
@@ -144,11 +144,11 @@ test('Bravais 墙：点集合原地翻成新层，被点的那张成为 01 号',
     const origin = stage.locator('[data-ponder-surface-state="open-ring-0"] [data-ponder-bravais-tile]');
     await expect(origin).toHaveCount(1);
     await expect(origin.locator('[data-ponder-bravais-badge="track"]')).toHaveText('01');
-    // 圈是依次放出来的：第一圈出来时最外圈还没出来。
+    // 圈是依次放出來的：第一圈出來時最外圈還沒出來。
     await expect(stage.locator('[data-ponder-surface-state="open-ring-0"]')).toHaveCSS('opacity', '1', { timeout: 6000 });
     await expect(stage.locator('[data-ponder-surface-state="open-ring-3"]')).toHaveCSS('opacity', '1', { timeout: 6000 });
     await expect(stage.locator('[data-ponder-surface-state="open-seam"]')).toHaveCSS('opacity', '1');
-    // 返回之后键盘焦点落回当初点的那张。
+    // 返回之後鍵盤焦點落回當初點的那張。
     await expect(stage.locator('[data-ponder-surface-state="back-ring-2"]')).toHaveCSS('opacity', '1', { timeout: 20000 });
     await expect(stage.locator('[data-ponder-surface-state^="back-ring-"] [data-ponder-bravais-tile][data-focused]')).toHaveCount(1);
 });
@@ -202,7 +202,7 @@ test('底部控制条画的是完整尺寸的合成胶囊，锚点和上面的�
     await expectAligned(stage, 'primarySlot', '[data-ponder-bar-slot="primary"]');
     await expectAligned(stage, 'secondarySlot', '[data-ponder-bar-slot="secondary"]');
 
-    // 真实那条会收起来也会被缩放，所以这里量的必须是合成胶囊，不是页面上的控制条。
+    // 真實那條會收起來也會被縮放，所以這裡量的必須是合成膠囊，不是頁面上的控制條。
     const bar = stage.locator('[data-ponder-anchor="bar"]');
     const box = await bar.boundingBox();
     expect(box!.width).toBeGreaterThan(600);
@@ -214,7 +214,7 @@ test('随机和音量两章不依赖槽位里此刻放着什么', async ({ page 
         await page.locator(`[data-probe-open="${probe}"]`).click();
         const stage = page.locator('[data-testid="ponder-stage"]');
         await expect(stage).toBeVisible();
-        // 合成界面把第一个槽位换成这一章要讲的那个按钮，默认槽位层同时退场。
+        // 合成介面把第一個槽位換成這一章要講的那個按鈕，預設槽位層同時退場。
         await expect(stage.locator(`[data-ponder-surface-state="${state}"]`)).toHaveCSS('opacity', '1', { timeout: 6000 });
         await expect(stage.locator('[data-ponder-surface-state="slots"]')).toHaveCSS('opacity', '0');
         await page.keyboard.press('Escape');
@@ -226,18 +226,18 @@ test('动作的结果等到那一步才出现，不是一进场就摆在屏幕�
     const stage = page.locator('[data-testid="ponder-stage"]');
     await expect(stage).toBeVisible();
 
-    // 「设置 · 控制栏」是这一章要讲的那次操作的结果，开场时不该在场。
+    // 「設定 · 控制欄」是這一章要講的那次操作的結果，開場時不該在場。
     const settings = stage.locator('[data-ponder-anchor="settings"]');
     await expect(settings).toHaveAttribute('data-ponder-anchor-hidden', 'true');
     await expect(settings).toHaveCSS('opacity', '0');
-    // 胶囊本身是一直在的，不跟着藏。
+    // 膠囊本身是一直在的，不跟著藏。
     await expect(stage.locator('[data-ponder-anchor="bar"]')).toHaveCSS('opacity', '1');
 
     await expect(settings).toHaveCSS('opacity', '1', { timeout: 6000 });
-    // 画的是滑杆加「在播放页拖动调整」，字幕说的就是这两样。
+    // 畫的是滑桿加「在播放頁拖動調整」，字幕說的就是這兩樣。
     await expect(stage.locator('[data-ponder-bottom-ui-offset-track]')).toBeVisible();
     await expect(stage.locator('[data-ponder-bottom-ui-reposition]')).toBeVisible();
-    // 章节底下那个快速入口按钮去的正是同一处设置。
+    // 章節底下那個快速入口按鈕去的正是同一處設定。
     await expect(stage.getByRole('button', { name: /control bar settings/i })).toBeVisible();
 });
 
@@ -262,8 +262,8 @@ test('播放页画的是整屏形态，四个可单独思索的组件都列出�
     await expectAligned(stage, 'bar', '[data-ponder-player-bar]');
     await expectAligned(stage, 'toggle', '[data-ponder-player-toggle]');
     await expectAligned(stage, 'track', '[data-ponder-player-track]');
-    // 手柄贴在滑轨右端、和滑轨同高。只比各自的锚点抓不到这个：两者都和自己的锚点对齐，
-    // 却可以一个按页面宽度、一个按页面高度定高，手柄就缩到滑轨右下角去了。
+    // 手柄貼在滑軌右端、和滑軌同高。只比各自的錨點抓不到這個：兩者都和自己的錨點對齊，
+    // 卻可以一個按頁面寬度、一個按頁面高度定高，手柄就縮到滑軌右下角去了。
     const toggleBox = (await stage.locator('[data-ponder-player-toggle]').boundingBox())!;
     const trackBox = (await stage.locator('[data-ponder-player-track]').boundingBox())!;
     expect(Math.abs(toggleBox.height - trackBox.height)).toBeLessThan(1.5);
@@ -281,8 +281,8 @@ test('执行模式只从冒号进，键位一个键一条命令', async ({ page 
     const stage = page.locator('[data-testid="ponder-stage"]');
     await expect(stage).toBeVisible();
 
-    // 先是普通的命令窗口；它要先关掉，冒号才按下去。窗口开着时按冒号只会打进输入框，
-    // 骨架若在开着的窗口下演冒号，讲的就是那种错误用法。
+    // 先是普通的命令視窗；它要先關掉，冒號才按下去。視窗開著時按冒號只會打進輸入框，
+    // 骨架若在開著的視窗下演冒號，講的就是那種錯誤用法。
     await expect(stage.locator('[data-ponder-surface-state="palette-open"]')).toHaveCSS('opacity', '1', { timeout: 6000 });
     await expect(stage.locator('[data-ponder-player-execute-mode]')).toHaveCount(1);
     await expect(stage.locator('[data-ponder-surface-state="palette-open"]')).toHaveCSS('opacity', '0', { timeout: 12000 });
@@ -297,7 +297,7 @@ test('快捷键图例是一排键帽，不是挤成一行的文字', async ({ pa
     await expect(stage).toBeVisible();
 
     const caps = stage.locator('[data-ponder-key-cap]');
-    // ← → [ ] Space Esc 六个键帽，各自带说明。Esc 那一个画在退出按钮上，其余五个在底下那行图例里。
+    // ← → [ ] Space Esc 六個鍵帽，各自帶說明。Esc 那一個畫在退出按鈕上，其餘五個在底下那行圖例裡。
     await expect(caps).toHaveCount(6);
     await expect(stage.locator('[data-ponder-legend] [data-ponder-key-cap]').first()).toHaveText('←');
     await expect(stage.locator('[data-ponder-key-combo]')).toHaveCount(4);
@@ -309,13 +309,13 @@ test('Lattice 展开卡片的控制条：中间两个就是底栏那两个槽位
     await expect(stage).toBeVisible();
     await settled(stage);
 
-    // 两端固定是上一首/下一首，中间两个才是可配置的那一对。
+    // 兩端固定是上一首/下一首，中間兩個才是可配置的那一對。
     await expectAligned(stage, 'prev', '[data-ponder-chrome-prev]');
     await expectAligned(stage, 'slotPrimary', '[data-ponder-chrome-slot-primary]');
     await expectAligned(stage, 'slotSecondary', '[data-ponder-chrome-slot-secondary]');
     await expectAligned(stage, 'next', '[data-ponder-chrome-next]');
 
-    // 换掉底栏槽位之后，卡片里那一个跟着换 —— 替换层落在同一个位置上。
+    // 換掉底欄槽位之後，卡片裡那一個跟著換 —— 替換層落在同一個位置上。
     await expect(stage.locator('[data-ponder-surface-state="slots-swapped"]')).toHaveCSS('opacity', '1', { timeout: 8000 });
     await expectAligned(stage, 'slotPrimary', '[data-ponder-chrome-slot-primary-swapped]');
 });
@@ -327,7 +327,7 @@ test('卡片滚出视口，底栏顶上来并把卡片带走', async ({ page }) 
 
     await expect(stage.locator('[data-ponder-chrome-bottom-bar]')).toHaveCount(1);
     await expect(stage.locator('[data-ponder-surface-state="bottom-bar-shown"]')).toHaveCSS('opacity', '1', { timeout: 10000 });
-    // 真实行为里这两者不会同框：海报离开视口，底栏才出现。
+    // 真實行為裡這兩者不會同框：海報離開視口，底欄才出現。
     await expect(stage.locator('[data-ponder-surface-state="base"]')).toHaveCSS('opacity', '0');
 });
 
@@ -336,26 +336,26 @@ test('右侧面板：Tab 循环换页，四页各是一个独立目标', async (
     const stage = page.locator('[data-testid="ponder-stage"]');
     await expect(stage).toBeVisible();
 
-    // Tab 往后一格：高亮从封面挪到它后面的来源那一格（画的是有来源的那一排，五格）。
+    // Tab 往後一格：高亮從封面挪到它後面的來源那一格（畫的是有來源的那一排，五格）。
     await expect(stage.locator('[data-ponder-surface-state="source-tab"]')).toHaveCSS('opacity', '1', { timeout: 8000 });
     const activeIndex = await stage.locator('[data-ponder-surface-state="source-tab"] [data-ponder-panel-tab]')
         .evaluateAll(nodes => nodes.findIndex(node => node.hasAttribute('data-active')));
     expect(activeIndex).toBe(1);
     await expect(stage.locator('[data-ponder-surface-state="source-tab"] [data-ponder-panel-tab]')).toHaveCount(5);
 
-    // 四页各自预渲染在场。
+    // 四頁各自預渲染在場。
     for (const state of ['cover-tab', 'source-tab', 'controls-tab', 'queue-tab', 'account-tab']) {
         await expect(stage.locator(`[data-ponder-surface-state="${state}"]`)).toHaveCount(1);
     }
 
-    // 四页不再是 side-panel 的章节，而是四个能单独悬停进入的目标 —— 整块面板的教程
-    // 把它们连同封面下面那一行按钮和侧边开关一起列在「本页可单独思索的组件」里。
-    // 断言条数而不是文案：探针跑在英文下，写死中文名会把这条测试绑死在某一份 locale 上。
+    // 四頁不再是 side-panel 的章節，而是四個能單獨懸停進入的目標 —— 整塊面板的教程
+    // 把它們連同封面下面那一行按鈕和側邊開關一起列在「本頁可單獨思索的元件」裡。
+    // 斷言條數而不是文案：探針跑在英文下，寫死中文名會把這條測試綁死在某一份 locale 上。
     await expect(stage.getByTestId('ponder-related-targets').locator('button')).toHaveCount(7);
 });
 
 test('末章播完不读条，只给一行「看完了」', async ({ page }) => {
-    // 自动续播只在后面还有章时发生。绕回第一章重播一遍不是「继续」，是把人困住。
+    // 自動續播只在後面還有章時發生。繞回第一章重播一遍不是「繼續」，是把人困住。
     await page.locator('[data-probe-open="grid3d-card-style"]').click();
     await expect(page.locator('[data-testid="ponder-stage"]')).toBeVisible();
 
@@ -384,10 +384,10 @@ test('「常用操作示例」复用三个已有命令骨架', async ({ page }) 
     await expect(stage.locator('[data-ponder-surface-kind="queue-command"]')).toHaveCount(1);
     await expect(stage.locator('[data-ponder-surface-kind="grid-view-page"]')).toHaveCount(1);
 
-    // 第三个示例要真的进入现有 filter-view 命令对应的结果层，
-    // 只把 grid-view 底图摆在这里不算「二次检索」骨架。
-    // 跳关键帧会在那一拍播完后停住，不再自己播过去，所以直接点第三个示例开头那根刻度
-    // （音量、读、队列、读、二次检索 —— 第五根）。
+    // 第三個示例要真的進入現有 filter-view 命令對應的結果層，
+    // 只把 grid-view 底圖擺在這裡不算「二次檢索」骨架。
+    // 跳關鍵幀會在那一拍播完後停住，不再自己播過去，所以直接點第三個示例開頭那根刻度
+    // （音量、讀、佇列、讀、二次檢索 —— 第五根）。
     await stage.locator('[data-testid="ponder-keyframe-tick"]').nth(4).click();
     await expect(stage.locator('[data-ponder-surface-state="filter-open"]')).toHaveCSS('opacity', '1', { timeout: 3000 });
 });
@@ -399,7 +399,7 @@ test('读条期间按任意键就取消，画面停在这一章', async ({ page 
 
     const countdown = page.locator('[data-testid="ponder-next-chapter-countdown"]');
     await expect(countdown).toBeVisible({ timeout: 70000 });
-    // 正在读字幕的人按一下任何键，都不该被推到下一章去。
+    // 正在讀字幕的人按一下任何鍵，都不該被推到下一章去。
     await page.keyboard.press('KeyQ');
     await expect(countdown).toHaveCount(0);
 
@@ -413,7 +413,7 @@ test('封面下面那一行按钮各有自己的一段说明', async ({ page }) 
     await expect(stage).toBeVisible();
     await settled(stage);
 
-    // 这一行一直在封面页上，不用悬停：五件各画一颗，锚点正好压在它身上。
+    // 這一行一直在封面頁上，不用懸停：五件各畫一顆，錨點正好壓在它身上。
     const base = '[data-ponder-surface-state="panel-body"]';
     await expectAligned(stage, 'coverLike', `${base} [data-ponder-panel-cover-like]`);
     await expectAligned(stage, 'coverPlaylist', `${base} [data-ponder-panel-cover-playlist]`);
@@ -428,7 +428,7 @@ test('设置里的歌词动画与主题两组各自能单独思索', async ({ pa
     await expect(stage).toBeVisible();
     await settled(stage);
     await expectAligned(stage, 'entry', '[data-ponder-lyrics-animation-entry]');
-    // 点那一条打开的是歌词样式窗口，不是又一屏设置。
+    // 點那一條開啟的是歌詞樣式視窗，不是又一屏設定。
     await expect(stage.locator('[data-ponder-lyrics-playground]')).toHaveCount(1);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(500);
@@ -444,8 +444,8 @@ test('设置里的歌词动画与主题两组各自能单独思索', async ({ pa
 });
 
 test('设置里剩下那四组：骨架锚点和合成界面里的真实元素对齐', async ({ page }) => {
-    // 这四组共同点是「屏幕上没写出来的那件事」，而那件事全靠指着某个具体元素讲 ——
-    // 锚点错位就等于指着旁边的空白说话。
+    // 這四組共同點是「螢幕上沒寫出來的那件事」，而那件事全靠指著某個具體元素講 ——
+    // 錨點錯位就等於指著旁邊的空白說話。
     await page.locator('[data-probe-open="custom-shortcut-key"]').click();
     let stage = page.locator('[data-testid="ponder-stage"]');
     await expect(stage).toBeVisible();
@@ -483,8 +483,8 @@ test('设置里剩下那四组：骨架锚点和合成界面里的真实元素�
 });
 
 test('那四组各自的结果层真的演出来了', async ({ page }) => {
-    // 「自定义快捷键的命令列表更短」「固定命令长在窗口下面」「增益在来源页有第二处」
-    // 「导入会先弹对照框」—— 这四句都只在结果层上成立，结果层不起来就成了纯旁白。
+    // 「自定義快捷鍵的命令列表更短」「固定命令長在視窗下面」「增益在來源頁有第二處」
+    // 「匯入會先彈對照框」—— 這四句都只在結果層上成立，結果層不起來就成了純旁白。
     await page.locator('[data-probe-open="custom-shortcut-command"]').click();
     let stage = page.locator('[data-testid="ponder-stage"]');
     await expect(stage.locator('[data-ponder-surface-state="command-list"]')).toHaveCSS('opacity', '1', { timeout: 8000 });
@@ -519,7 +519,7 @@ test('对话框与两块整屏编辑器：锚点落在合成界面的真实元�
     await settled(stage);
     await expectAligned(stage, 'presets', '[data-ponder-eq-presets]');
     await expectAligned(stage, 'customSlots', '[data-ponder-eq-custom-slots]');
-    // 拖的是这一根，锚点必须正好压在它身上 —— 差一根就等于指着旁边那根说话。
+    // 拖的是這一根，錨點必須正好壓在它身上 —— 差一根就等於指著旁邊那根說話。
     await expectAligned(stage, 'bandFader', '[data-ponder-eq-band-target]');
     await expectAligned(stage, 'noiseBadge', '[data-ponder-eq-noise-badge]');
     await page.keyboard.press('Escape');
@@ -548,12 +548,12 @@ test('对话框与两块整屏编辑器：锚点落在合成界面的真实元�
 });
 
 test('那三处的结果层真的换上来了', async ({ page }) => {
-    // 「拖一根就换槽」「热区悬停才显形」「保存灰着、名字在另一页」——
-    // 三句话都只在结果层上成立。
+    // 「拖一根就換槽」「熱區懸停才顯形」「儲存灰著、名字在另一頁」——
+    // 三句話都只在結果層上成立。
     await page.locator('[data-probe-open="audio-equalizer-write"]').click();
     let stage = page.locator('[data-testid="ponder-stage"]');
     await expect(stage.locator('[data-ponder-surface-state="custom-written"]')).toHaveCSS('opacity', '1', { timeout: 12000 });
-    // 换槽的证据：选中态从内置那排挪到了自定义那两颗上。
+    // 換槽的證據：選中態從內建那排挪到了自定義那兩顆上。
     await expect(stage.locator('[data-ponder-eq-custom-slots-after] [data-ponder-eq-chip-selected]')).toHaveCount(1);
     await expect(stage.locator('[data-ponder-eq-presets-after] [data-ponder-eq-chip-selected]')).toHaveCount(0);
     await page.keyboard.press('Escape');
@@ -566,7 +566,7 @@ test('那三处的结果层真的换上来了', async ({ page }) => {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(500);
 
-    // 换页换的是整块右栏：标签高亮不跟着挪的话，画面会停在「还选着上一页」。
+    // 換頁換的是整塊右欄：標籤高亮不跟著挪的話，畫面會停在「還選著上一頁」。
     await page.locator('[data-probe-open="vis-playground-subtitle"]').click();
     stage = page.locator('[data-testid="ponder-stage"]');
     await expect(stage.locator('[data-ponder-surface-state="section-subtitle"]')).toHaveCSS('opacity', '1', { timeout: 12000 });
@@ -587,7 +587,7 @@ test('控制面板那两章：模式列表压下来，FM 下这一格换成电�
     let stage = page.locator('[data-testid="ponder-stage"]');
     await expect(stage).toBeVisible();
     await settled(stage);
-    // 「点中间那块名称」这句话只有在锚点正好压在那块上时才成立。
+    // 「點中間那塊名稱」這句話只有在錨點正好壓在那塊上時才成立。
     await expectAligned(stage, 'modeName', '[data-ponder-panel-mode-name]');
     await expect(stage.locator('[data-ponder-surface-state="controls-mode-list"]')).toHaveCSS('opacity', '1', { timeout: 12000 });
     await expect(stage.locator('[data-ponder-panel-mode-list-footer]')).toBeVisible();
@@ -597,7 +597,7 @@ test('控制面板那两章：模式列表压下来，FM 下这一格换成电�
     await page.locator('[data-probe-open="panel-queue-radio"]').click();
     stage = page.locator('[data-testid="ponder-stage"]');
     await expect(stage.locator('[data-ponder-surface-state="fm-tab"]')).toHaveCSS('opacity', '1', { timeout: 12000 });
-    // 换的是同一格标签，所以高亮仍然落在队列那一格上：五格里的第四格。
+    // 換的是同一格標籤，所以高亮仍然落在佇列那一格上：五格里的第四格。
     const activeIndex = await stage.locator('[data-ponder-surface-state="fm-tab"] [data-ponder-panel-tab]')
         .evaluateAll(nodes => nodes.findIndex(node => node.hasAttribute('data-active')));
     expect(activeIndex).toBe(3);
@@ -613,7 +613,7 @@ test('歌词样式：骨架锚点落在合成界面的真实元素上', async ({
     await expectAligned(stage, 'settingsPanel', '[data-ponder-lyric-style-panel]');
     await expectAligned(stage, 'rows', '[data-ponder-lyric-style-rows]');
     await expectAligned(stage, 'subtitle', '[data-ponder-lyric-style-subtitle]');
-    // 换样式换的是整页：预览和右栏两个槽位都要真的换上来。
+    // 換樣式換的是整頁：預覽和右欄兩個槽位都要真的換上來。
     await expect(stage.locator('[data-ponder-surface-state="preview-style-b"]')).toHaveCSS('opacity', '1', { timeout: 12000 });
     await expect(stage.locator('[data-ponder-surface-state="panel-style-b"]')).toHaveCSS('opacity', '1');
     await expect(stage.locator('[data-ponder-surface-state="lyric-style-panel"]')).toHaveCSS('opacity', '0');
@@ -625,12 +625,12 @@ test('歌词样式：莫奈三件部件先在、再一起关掉', async ({ page 
     await expect(stage).toBeVisible();
     const monet = stage.locator('[data-ponder-surface-state="preview-monet"]');
     await expect(monet).toHaveCSS('opacity', '1', { timeout: 6000 });
-    // 骨架的入场动画（ponder-skeleton-in）还在放时锚点带着缩放，量出来差几个像素：等它放完再量。
+    // 骨架的入場動畫（ponder-skeleton-in）還在放時錨點帶著縮放，量出來差幾個畫素：等它放完再量。
     await settled(stage);
     await expectAligned(stage, 'monetDescription', '[data-ponder-lyric-style-monet-description]');
     await expectAligned(stage, 'monetHanger', '[data-ponder-lyric-style-monet-hanger]');
     await expectAligned(stage, 'monetAudio', '[data-ponder-lyric-style-monet-audio]');
-    // 自己排版的样式不带通用副字幕。
+    // 自己排版的樣式不帶通用副字幕。
     await expect(monet.locator('[data-ponder-lyric-style-subtitle]')).toHaveCount(0);
 
     const bare = stage.locator('[data-ponder-surface-state="preview-monet-bare"]');

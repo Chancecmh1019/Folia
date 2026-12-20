@@ -2,37 +2,37 @@ import { create } from 'zustand';
 import type { BottomLayout } from '../utils/playerBottomBarLayout';
 
 // src/stores/useBottomDockStore.ts
-// 底部那一排（进度条胶囊、面板按钮、墙工具按钮、歌曲卡片、字幕）共用的离散状态，progress-bar v3：
-// 现在是紧凑档还是桌面档、胶囊收着还是展开、有几颗按钮挂在胶囊右端、它们的面板开着没有、哪面墙能定位当前歌。
-// 只放离散值，不放几何：位置由 CSS 按 <html data-bottom-layout / data-capsule> 摆，没人量元素。
+// 底部那一排（進度條膠囊、面板按鈕、牆工具按鈕、歌曲卡片、字幕）共用的離散狀態，progress-bar v3：
+// 現在是緊湊檔還是桌面檔、膠囊收著還是展開、有幾顆按鈕掛在膠囊右端、它們的面板開著沒有、哪面牆能定位當前歌。
+// 只放離散值，不放幾何：位置由 CSS 按 <html data-bottom-layout / data-capsule> 擺，沒人量元素。
 
-/** 胶囊此刻的样子；none 是胶囊不在（没在放歌、控制条被关掉、Lattice 上海报盖着）。 */
+/** 膠囊此刻的樣子；none 是膠囊不在（沒在放歌、控制條被關掉、Lattice 上海報蓋著）。 */
 export type DockCapsuleState = 'none' | 'rest' | 'expanded' | 'quick';
 
-/** 墙（Lattice、bravais）上「定位正在播放的歌」那一下，紧凑档里由胶囊的封面按。 */
+/** 牆（Lattice、bravais）上「定位正在播放的歌」那一下，緊湊檔裡由膠囊的封面按。 */
 export type WallLocateAction = {
     run: () => void;
-    /** 正在播放的歌在这面墙上有封面。 */
+    /** 正在播放的歌在這面牆上有封面。 */
     isHere: boolean;
-    /** 已经问过墙、墙还没答。 */
+    /** 已經問過牆、牆還沒答。 */
     isSeeking: boolean;
     title: string;
 };
 
 type BottomDockState = {
     layout: BottomLayout;
-    /** 最近一次换档的时刻（performance.now）；卡片据此判断自己是不是因为换档才出现的。 */
+    /** 最近一次換檔的時刻（performance.now）；卡片據此判斷自己是不是因為換檔才出現的。 */
     layoutChangedAt: number;
-    /** 换档追踪开着（只在主窗口）；没开时不往 <html> 写属性，OBS 之类的页面不受影响。 */
+    /** 換檔追蹤開著（只在主視窗）；沒開時不往 <html> 寫屬性，OBS 之類的頁面不受影響。 */
     isTracking: boolean;
     capsule: DockCapsuleState;
-    /** 挂在胶囊右端的按钮，按登记者记：同一时刻可能有两份（换页的交接里）。 */
+    /** 掛在膠囊右端的按鈕，按登記者記：同一時刻可能有兩份（換頁的交接裡）。 */
     companions: Record<string, true>;
-    /** 指针在挂着的按钮上：胶囊当作还在悬停，免得指针从胶囊挪到按钮上那一下胶囊收起来。 */
+    /** 指標在掛著的按鈕上：膠囊當作還在懸停，免得指標從膠囊挪到按鈕上那一下膠囊收起來。 */
     companionHovered: boolean;
-    /** 挂着的按钮的面板开着：胶囊不再悬停展开，两块玻璃不叠在一起。 */
+    /** 掛著的按鈕的面板開著：膠囊不再懸停展開，兩塊玻璃不疊在一起。 */
     openCompanions: Record<string, true>;
-    /** 登记了定位动作的墙，按登记先后排，最后登记的生效（进 Lattice 时 Lattice 盖在资料库墙上面）。 */
+    /** 登記了定位動作的牆，按登記先後排，最後登記的生效（進 Lattice 時 Lattice 蓋在資料庫牆上面）。 */
     wallLocates: ReadonlyArray<{ owner: string; action: WallLocateAction }>;
     setLayout: (layout: BottomLayout) => void;
     setTracking: (isTracking: boolean) => void;
@@ -87,19 +87,19 @@ export const useBottomDockStore = create<BottomDockState>(set => ({
 }));
 
 /**
- * 指针离开挂件后多留这么久才算离开：从挂件挪回胶囊时，胶囊自己的悬停要过 20ms 才接上，
- * 中间不留这段余量的话胶囊会先收一下再展开。
+ * 指標離開掛件後多留這麼久才算離開：從掛件挪回膠囊時，膠囊自己的懸停要過 20ms 才接上，
+ * 中間不留這段餘量的話膠囊會先收一下再展開。
  */
 const COMPANION_HOVER_RELEASE_MS = 120;
 let companionHoverReleaseTimer: ReturnType<typeof setTimeout> | undefined;
 
-/** 鼠标或笔进了挂件（面板按钮、墙工具按钮）：胶囊当作还在悬停。手指不调它，补发的 mouseenter 不算。 */
+/** 滑鼠或筆進了掛件（面板按鈕、牆工具按鈕）：膠囊當作還在懸停。手指不調它，補發的 mouseenter 不算。 */
 export const holdCompanionHover = (): void => {
     clearTimeout(companionHoverReleaseTimer);
     useBottomDockStore.getState().setCompanionHovered(true);
 };
 
-/** 指针离开挂件；immediate 用在挂件卸载时，不等余量。 */
+/** 指標離開掛件；immediate 用在掛件解除安裝時，不等餘量。 */
 export const releaseCompanionHover = (immediate = false): void => {
     clearTimeout(companionHoverReleaseTimer);
     if (immediate) {
@@ -109,19 +109,19 @@ export const releaseCompanionHover = (immediate = false): void => {
     companionHoverReleaseTimer = setTimeout(() => useBottomDockStore.getState().setCompanionHovered(false), COMPANION_HOVER_RELEASE_MS);
 };
 
-/** 此刻生效的墙定位动作（最后登记的那面墙）。 */
+/** 此刻生效的牆定位動作（最後登記的那面牆）。 */
 export const selectWallLocate = (state: Pick<BottomDockState, 'wallLocates'>): WallLocateAction | null => (
     state.wallLocates.length > 0 ? state.wallLocates[state.wallLocates.length - 1].action : null
 );
 
-/** 紧凑档、而且胶囊在：挂件（面板按钮、墙工具按钮）这时才缩进胶囊右端。 */
+/** 緊湊檔、而且膠囊在：掛件（面板按鈕、牆工具按鈕）這時才縮排膠囊右端。 */
 export const useIsDockCompactWithCapsule = (): boolean => useBottomDockStore(
     state => state.layout === 'compact' && state.capsule !== 'none',
 );
 
 export const useIsBottomLayoutCompact = (): boolean => useBottomDockStore(state => state.layout === 'compact');
 
-// 把档位和胶囊状态写到 <html> 上，CSS 照着摆位置。只在主窗口开着追踪时写；值不变不写。
+// 把檔位和膠囊狀態寫到 <html> 上，CSS 照著擺位置。只在主視窗開著追蹤時寫；值不變不寫。
 if (typeof document !== 'undefined') {
     const sync = (state: BottomDockState) => {
         const root = document.documentElement;

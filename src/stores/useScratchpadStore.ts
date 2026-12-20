@@ -7,22 +7,22 @@ import { getStoredString, setStoredString } from './storagePrimitives';
 import { setStatusMessage } from './useStatusMessageStore';
 
 // src/stores/useScratchpadStore.ts
-// 速记簿（左侧抽屉）的内容与开合：一个本机的、跨来源的歌曲暂存区，和播放队列分开（放进来不动正在播的队列），
-// 也和歌单分开（不在任何平台上建东西）。Bravais、命令面板、抽屉三处都要写它，所以放在这里。
-// 设计稿见 plan/scratchpad-spec.md。条目按加入先后追加（记事本语义），按 getPlaybackSongKey 去重；
-// 存进 localStorage（同步读，启动就有，不随「清除缓存」消失），本地歌只留 localRef，和上次队列的持久化一样。
-// 界面按来源分组（scratchpadGroupKey）：一组只有一个来源，组内的顺序就是条目在整本里的先后，组内排序只改这一组
-// 占着的那些位置（moveWithinGroup），别的组的条目不动。
+// 速記簿（左側抽屜）的內容與開合：一個本機的、跨來源的歌曲暫存區，和播放佇列分開（放進來不動正在播的佇列），
+// 也和歌單分開（不在任何平臺上建東西）。Bravais、命令面板、抽屜三處都要寫它，所以放在這裡。
+// 設計稿見 plan/scratchpad-spec.md。條目按加入先後追加（記事本語義），按 getPlaybackSongKey 去重；
+// 存進 localStorage（同步讀，啟動就有，不隨「清除快取」消失），本地歌只留 localRef，和上次佇列的持久化一樣。
+// 介面按來源分組（scratchpadGroupKey）：一組只有一個來源，組內的順序就是條目在整本里的先後，組內排序只改這一組
+// 佔著的那些位置（moveWithinGroup），別的組的條目不動。
 
 export const SCRATCHPAD_STORAGE_KEY = 'folia_scratchpad_entries';
-/** 满了拒收而不挤掉旧的：里面是用户自己攒的东西。 */
+/** 滿了拒收而不擠掉舊的：裡面是使用者自己攢的東西。 */
 export const SCRATCHPAD_CAPACITY = 1000;
 
-/** 条目是从哪收来的（抽屉里的一行小字）；没有就不写。 */
+/** 條目是從哪收來的（抽屜裡的一行小字）；沒有就不寫。 */
 export type ScratchpadOrigin = { label: string };
 
 export type ScratchpadEntry = {
-    /** getPlaybackSongKey：去重与行的身份。 */
+    /** getPlaybackSongKey：去重與行的身份。 */
     key: string;
     song: SongResult;
     addedAt: number;
@@ -35,14 +35,14 @@ export type ScratchpadAddResult = {
     added: number;
     duplicates: number;
     rejected: number;
-    /** 收下了，但存档没写进去（只在 store 的 add 里设）。 */
+    /** 收下了，但存檔沒寫進去（只在 store 的 add 裡設）。 */
     unsaved?: boolean;
 };
 
-/** 存下来的样子（和 Folia 聚合歌单的条目同一个函数）：本地歌只留 songId 引用，舞台歌不收。 */
+/** 存下來的樣子（和 Folia 聚合歌單的條目同一個函式）：本地歌只留 songId 引用，舞臺歌不收。 */
 export const toScratchpadSong = toStoredSongSnapshot;
 
-/** 把 songs 追加到 entries 后面：已在里面的、舞台歌、超出容量的都不收。纯函数，单测直接测它。 */
+/** 把 songs 追加到 entries 後面：已在裡面的、舞臺歌、超出容量的都不收。純函式，單測直接測它。 */
 export const appendScratchpadEntries = (
     entries: readonly ScratchpadEntry[],
     songs: readonly SongResult[],
@@ -74,7 +74,7 @@ export const appendScratchpadEntries = (
     return { entries: next, result };
 };
 
-/** 条目所在的组：在线歌按平台，本地、Navidrome 各一组。 */
+/** 條目所在的組：線上歌按平臺，本地、Navidrome 各一組。 */
 export const scratchpadGroupKey = (song: SongResult): string => {
     const source = getPlaybackSourceRef(song);
     return source.kind === 'online' ? `online:${source.providerId}` : source.kind;
@@ -82,7 +82,7 @@ export const scratchpadGroupKey = (song: SongResult): string => {
 
 export type ScratchpadGroup = { key: string; entries: ScratchpadEntry[] };
 
-/** 按来源分组，组按第一次出现的先后排，组内保持整本里的顺序。 */
+/** 按來源分組，組按第一次出現的先後排，組內保持整本里的順序。 */
 export const groupScratchpadEntries = (entries: readonly ScratchpadEntry[]): ScratchpadGroup[] => {
     const groups = new Map<string, ScratchpadEntry[]>();
     for (const entry of entries) {
@@ -95,8 +95,8 @@ export const groupScratchpadEntries = (entries: readonly ScratchpadEntry[]): Scr
 };
 
 /**
- * 组内挪动：把 movingKeys（按它们原来的先后）挪到组内的 targetIndex（以挪走之后的组为准）。
- * 只改这一组在整本里占的位置，别的组的条目原地不动；不在组里的 key 忽略。
+ * 組內挪動：把 movingKeys（按它們原來的先後）挪到組內的 targetIndex（以挪走之後的組為準）。
+ * 只改這一組在整本里佔的位置，別的組的條目原地不動；不在組裡的 key 忽略。
  */
 export const moveWithinGroup = (
     entries: readonly ScratchpadEntry[],
@@ -124,7 +124,7 @@ export const moveWithinGroup = (
     return next;
 };
 
-/** 读存档：坏的、版本不认识的当空；每条至少要有 key 与 song。 */
+/** 讀存檔：壞的、版本不認識的當空；每條至少要有 key 與 song。 */
 export const parseStoredScratchpad = (raw: string | null): ScratchpadEntry[] => {
     if (!raw) return [];
     try {
@@ -141,7 +141,7 @@ export const parseStoredScratchpad = (raw: string | null): ScratchpadEntry[] => 
 
 const readEntries = () => parseStoredScratchpad(getStoredString(SCRATCHPAD_STORAGE_KEY, ''));
 
-/** 写存档；写不进去（超配额）时返回 false：界面上的条目这次还在，重启后就没了，要告诉用户。 */
+/** 寫存檔；寫不進去（超配額）時返回 false：介面上的條目這次還在，重啟後就沒了，要告訴使用者。 */
 const writeEntries = (entries: ScratchpadEntry[]): boolean => {
     try {
         const stored: StoredScratchpad = { version: 1, entries };
@@ -155,34 +155,34 @@ const writeEntries = (entries: ScratchpadEntry[]): boolean => {
 };
 
 /**
- * 抽屉的四页：速记簿本身、播放历史（探索页「最近播放」那份记录）、当前的播放队列，以及歌曲的本地评论
- * （标签、评论、时间轴注释；数据单独长期存，见 src/components/song-notes/）。
+ * 抽屜的四頁：速記簿本身、播放歷史（探索頁「最近播放」那份記錄）、當前的播放佇列，以及歌曲的本地評論
+ * （標籤、評論、時間軸註釋；資料單獨長期存，見 src/components/song-notes/）。
  */
 export type ScratchpadTab = 'notes' | 'history' | 'queue' | 'comments';
 
 type ScratchpadState = {
     entries: ScratchpadEntry[];
     isOpen: boolean;
-    /** 抽屉开在哪一页（不存：这次运行里收起再打开还在原来那页）。 */
+    /** 抽屜開在哪一頁（不存：這次執行裡收起再開啟還在原來那頁）。 */
     tab: ScratchpadTab;
-    /** 抽屉展开（不存：每次打开都从列表开始）。三页展开都是卡片画布：速记簿按来源分组，播放历史一天一组穿一条时间轴，播放队列穿一条带箭头的线。 */
+    /** 抽屜展開（不存：每次開啟都從列表開始）。三頁展開都是卡片畫布：速記簿按來源分組，播放歷史一天一組穿一條時間軸，播放佇列穿一條帶箭頭的線。 */
     isExpanded: boolean;
     /**
-     * 首页层里开着一个层级盖不过抽屉的弹窗（本地实体、歌曲信息、手动匹配）：速记簿整个藏起来，关了再回来。
-     * 那几个弹窗在首页层（App 里 z-10 的层叠上下文）里，抽屉在它外面，只能这样让路；由挂它们的 GridViewOverlayHost 报。
+     * 首頁層裡開著一個層級蓋不過抽屜的彈窗（本地實體、歌曲資訊、手動匹配）：速記簿整個藏起來，關了再回來。
+     * 那幾個彈窗在首頁層（App 裡 z-10 的層疊上下文）裡，抽屜在它外面，只能這樣讓路；由掛它們的 GridViewOverlayHost 報。
      */
     isCovered: boolean;
-    /** 每收进一批加一：把手据此闪一下，开着的抽屉据此滚到新行。 */
+    /** 每收進一批加一：把手據此閃一下，開著的抽屜據此滾到新行。 */
     addNonce: number;
     setOpen: (isOpen: boolean) => void;
     toggleOpen: () => void;
     setExpanded: (isExpanded: boolean) => void;
-    /** 换页；展开与否跟着抽屉走，不随换页收回。 */
+    /** 換頁；展開與否跟著抽屜走，不隨換頁收回。 */
     setTab: (tab: ScratchpadTab) => void;
     setCovered: (isCovered: boolean) => void;
     add: (songs: readonly SongResult[], origin?: ScratchpadOrigin) => ScratchpadAddResult;
     remove: (keys: readonly string[]) => void;
-    /** 组内挪动（画布上拖卡片松手）。 */
+    /** 組內挪動（畫布上拖卡片鬆手）。 */
     move: (groupKey: string, keys: readonly string[], targetIndex: number) => void;
     clear: () => void;
 };
@@ -194,7 +194,7 @@ export const useScratchpadStore = create<ScratchpadState>((set, get) => ({
     isExpanded: false,
     isCovered: false,
     addNonce: 0,
-    // 收起时画布也收回：下次打开从列表开始。
+    // 收起時畫布也收回：下次開啟從列表開始。
     setOpen: isOpen => set(isOpen ? { isOpen } : { isOpen, isExpanded: false }),
     toggleOpen: () => set(state => (state.isOpen ? { isOpen: false, isExpanded: false } : { isOpen: true })),
     setExpanded: isExpanded => set({ isExpanded }),
@@ -225,11 +225,11 @@ export const useScratchpadStore = create<ScratchpadState>((set, get) => ({
     },
 }));
 
-/** 收进速记簿并报一句结果（入口们共用：命令、聚焦卡菜单、集合缝）。 */
+/** 收進速記簿並報一句結果（入口們共用：命令、聚焦卡選單、集合縫）。 */
 export const collectToScratchpad = (songs: readonly SongResult[], origin?: ScratchpadOrigin): ScratchpadAddResult => {
     const result = useScratchpadStore.getState().add(songs, origin);
     console.info('[Scratchpad] collect', { requested: songs.length, ...result, origin: origin?.label });
-    // 存档写失败时 writeEntries 已经报了错，不再用「已记进」盖掉它。
+    // 存檔寫失敗時 writeEntries 已經報了錯，不再用「已記進」蓋掉它。
     if (result.added > 0 && !result.unsaved) {
         setStatusMessage({
             type: 'success',
@@ -249,7 +249,7 @@ export const collectToScratchpad = (songs: readonly SongResult[], origin?: Scrat
 
 export const toggleScratchpad = () => useScratchpadStore.getState().toggleOpen();
 
-/** 打开速记簿，停在「播放队列」页、展开成画布（队列浮岛与播放页队列面板上的那颗按钮）。 */
+/** 開啟速記簿，停在「播放佇列」頁、展開成畫布（佇列浮島與播放頁佇列面板上的那顆按鈕）。 */
 export const openScratchpadQueueCanvas = () => {
     const state = useScratchpadStore.getState();
     state.setTab('queue');

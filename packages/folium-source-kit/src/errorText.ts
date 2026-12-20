@@ -1,11 +1,11 @@
 // packages/folium-source-kit/src/errorText.ts
-// 抛出的错要拆成字段或者一句话的时候（放进一个对象、一条记录、界面上的一行字），从这里取：名字、那句话、
-// 代号和调用栈，都是原文。日志能直接交 Error 本身的就直接交（console.warn('[模块] ...', error)）：
-// 开发者面板的会话日志和 DevTools 都会记下它的调用栈。
+// 丟擲的錯要拆成欄位或者一句話的時候（放進一個物件、一條記錄、介面上的一行字），從這裡取：名字、那句話、
+// 代號和呼叫棧，都是原文。日誌能直接交 Error 本身的就直接交（console.warn('[模組] ...', error)）：
+// 開發者面板的會話日誌和 DevTools 都會記下它的呼叫棧。
 
 /**
- * 抛出来的东西的那句话。一个错自己没有话（AggregateError）：是它里面第一个错的话，或者 cause 的话。
- * 抛的不是错而是一个对象（一个 adapter 把平台的回答原样抛了）：是它的 JSON。
+ * 丟擲來的東西的那句話。一個錯自己沒有話（AggregateError）：是它裡面第一個錯的話，或者 cause 的話。
+ * 拋的不是錯而是一個物件（一個 adapter 把平臺的回答原樣拋了）：是它的 JSON。
  */
 export const errorMessage = (thrown: unknown): string => {
     if (thrown instanceof Error) {
@@ -22,14 +22,14 @@ export const errorMessage = (thrown: unknown): string => {
     }
 };
 
-/** 一个代号或者状态码：字符串原样，数转成字符串，别的没有。 */
+/** 一個代號或者狀態碼：字串原樣，數轉成字串，別的沒有。 */
 export const codeText = (value: unknown): string | undefined => (
     typeof value === 'string' ? value : typeof value === 'number' && Number.isFinite(value) ? String(value) : undefined
 );
 
 /**
- * 一个抛出的错拆成字段：名字、那句话、代号和调用栈（后两样有才带）。放进一个对象里打日志时用它：
- * 对象里的 Error 本身在会话日志里会被 JSON 化成 {}。
+ * 一個丟擲的錯拆成欄位：名字、那句話、代號和呼叫棧（後兩樣有才帶）。放進一個物件裡打日誌時用它：
+ * 物件裡的 Error 本身在會話日誌裡會被 JSON 化成 {}。
  */
 export const errorFields = (thrown: unknown): { name: string; message: string; code?: string; stack?: string } => {
     const { name, code, stack } = (thrown instanceof Error ? thrown : {}) as { name?: unknown; code?: unknown; stack?: unknown };

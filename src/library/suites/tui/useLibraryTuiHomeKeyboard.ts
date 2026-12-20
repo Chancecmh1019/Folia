@@ -2,12 +2,12 @@ import { useEffect, useRef } from 'react';
 import { hasBlockingWindow } from '../../../utils/keyboardTargets';
 
 // src/library/suites/tui/useLibraryTuiHomeKeyboard.ts
-// TUI 首页的按键。与集合视图同一套守卫（useLibraryTuiKeyboard）：只用不可打印键——可打印键归命令面板
-// （打字即筛选目录），空格是全局的播放 / 暂停；输入框和按钮里的按键不算，上层窗口打开时不抢，
-// Enter / Escape / Insert 不响应长按重复。
+// TUI 首頁的按鍵。與集合檢視同一套守衛（useLibraryTuiKeyboard）：只用不可列印鍵——可列印鍵歸命令面板
+// （打字即篩選目錄），空格是全域性的播放 / 暫停；輸入框和按鈕裡的按鍵不算，上層視窗開啟時不搶，
+// Enter / Escape / Insert 不響應長按重複。
 //
-// 两层：页面级（来源与分区的切换、F2 平台列表，状态文字页也要能切走）与目录级（列表上的移动、展开、打开、批选、
-// 播放），各自一个监听，只在可交互时装上。在线页签的平台列表（A6）替换目录时用它自己的一层（useLibraryTuiAccountListKeys）。
+// 兩層：頁面級（來源與分割槽的切換、F2 平臺列表，狀態文字頁也要能切走）與目錄級（列表上的移動、展開、開啟、批選、
+// 播放），各自一個監聽，只在可互動時裝上。線上頁籤的平臺列表（A6）替換目錄時用它自己的一層（useLibraryTuiAccountListKeys）。
 
 const isEditableTarget = (target: EventTarget | null) => (
     target instanceof HTMLElement
@@ -18,18 +18,18 @@ const isControlTarget = (target: EventTarget | null) => (
     target instanceof HTMLElement && Boolean(target.closest('button, a[href]'))
 );
 
-/** 处理一次按键的公共守卫；返回 false 时这次按键不归 TUI。 */
+/** 處理一次按鍵的公共守衛；返回 false 時這次按鍵不歸 TUI。 */
 const claimsKey = (event: KeyboardEvent) => !isEditableTarget(event.target) && !hasBlockingWindow();
 
 type LibraryTuiHomePageKeys = {
     isActive: boolean;
-    /** 行内提示开着：Tab / F6 都不抢。 */
+    /** 行內提示開著：Tab / F6 都不搶。 */
     isPromptOpen: boolean;
-    /** Tab / Shift+Tab：下一个 / 上一个分区（在线来源的分区就是三个在线页签）。 */
+    /** Tab / Shift+Tab：下一個 / 上一個分割槽（線上來源的分割槽就是三個線上頁籤）。 */
     onCycleSection: (delta: 1 | -1) => void;
-    /** F6 / Shift+F6：下一个 / 上一个来源（在线、本地、Navidrome，跳过不可用的）。 */
+    /** F6 / Shift+F6：下一個 / 上一個來源（線上、本地、Navidrome，跳過不可用的）。 */
     onCycleSource: (delta: 1 | -1) => void;
-    /** F2：打开 / 关上在线页签的平台列表（不在在线来源时先切过去）。 */
+    /** F2：開啟 / 關上線上頁籤的平臺列表（不在線上來源時先切過去）。 */
     onToggleAccounts?: () => void;
 };
 
@@ -61,30 +61,30 @@ export const useLibraryTuiHomePageKeys = (handlers: LibraryTuiHomePageKeys) => {
 
 type LibraryTuiDirectoryKeys = {
     isActive: boolean;
-    /** 命令面板的筛选框正开着：Enter 归它。 */
+    /** 命令面板的篩選框正開著：Enter 歸它。 */
     isFiltering: boolean;
-    /** 行内提示开着：它自己处理 Enter / Escape，这里只让 Escape 关掉它。 */
+    /** 行內提示開著：它自己處理 Enter / Escape，這裡只讓 Escape 關掉它。 */
     isPromptOpen: boolean;
     rowCount: number;
     pageSize: number;
     moveFocus: (resolve: (current: number) => number) => void;
-    /** ←：折叠，已折叠或不可折叠时回到上一级。 */
+    /** ←：摺疊，已摺疊或不可摺疊時回到上一級。 */
     onCollapse: () => void;
-    /** →：展开，已展开时进入第一个子项。 */
+    /** →：展開，已展開時進入第一個子項。 */
     onExpand: () => void;
-    /** Enter：打开焦点条目（树节点是展开 / 折叠）。 */
+    /** Enter：開啟焦點條目（樹節點是展開 / 摺疊）。 */
     onOpenFocused: () => void;
-    /** Insert：切换焦点条目的选中并下移（目录没有批量时由调用方忽略）。 */
+    /** Insert：切換焦點條目的選中並下移（目錄沒有批次時由呼叫方忽略）。 */
     onToggleSelect: () => void;
-    /** Ctrl+A：选中筛选出的全部条目。 */
+    /** Ctrl+A：選中篩選出的全部條目。 */
     onSelectAll: () => void;
-    /** Ctrl+Enter / Ctrl+Shift+Enter：播放 / 入队选中的（没有选中时是焦点条目的全部歌）。 */
+    /** Ctrl+Enter / Ctrl+Shift+Enter：播放 / 入隊選中的（沒有選中時是焦點條目的全部歌）。 */
     onPlayScope: (enqueue: boolean) => void;
     onEscape: () => void;
 };
 
 export const useLibraryTuiDirectoryKeys = (handlers: LibraryTuiDirectoryKeys) => {
-    // 监听只装一次，回调每次渲染换成最新的。
+    // 監聽只裝一次，回撥每次渲染換成最新的。
     const latest = useRef(handlers);
     latest.current = handlers;
 
@@ -137,7 +137,7 @@ export const useLibraryTuiDirectoryKeys = (handlers: LibraryTuiDirectoryKeys) =>
                     break;
                 case 'a':
                 case 'A':
-                    // 只认 Ctrl+A；裸字母归命令面板。
+                    // 只認 Ctrl+A；裸字母歸命令面板。
                     if (!ctrl || event.altKey || event.shiftKey) return;
                     current.onSelectAll();
                     break;
@@ -162,15 +162,15 @@ type LibraryTuiAccountListKeys = {
     isActive: boolean;
     rowCount: number;
     moveFocus: (resolve: (current: number) => number) => void;
-    /** Enter：选焦点平台（切换或登录）。 */
+    /** Enter：選焦點平臺（切換或登入）。 */
     onSelect: () => void;
-    /** Delete：登出焦点平台（只有当前且已登录的平台会被接受，由调用方判定）。 */
+    /** Delete：登出焦點平臺（只有當前且已登入的平臺會被接受，由呼叫方判定）。 */
     onLogout: () => void;
-    /** Escape：关上平台列表（未登录时列表就是页签内容，不给）。 */
+    /** Escape：關上平臺列表（未登入時列表就是頁籤內容，不給）。 */
     onEscape?: () => void;
 };
 
-/** 在线页签的平台列表（A6）：↑↓ / Home / End 移动，Enter 选平台，Delete 登出，Esc 关上。守卫与目录同一套。 */
+/** 線上頁籤的平臺列表（A6）：↑↓ / Home / End 移動，Enter 選平臺，Delete 登出，Esc 關上。守衛與目錄同一套。 */
 export const useLibraryTuiAccountListKeys = (handlers: LibraryTuiAccountListKeys) => {
     const latest = useRef(handlers);
     latest.current = handlers;

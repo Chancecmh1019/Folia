@@ -4,44 +4,44 @@ import { hexOf } from './color';
 import { resolveLumierePalette } from './scene';
 import { frameInsets } from './text/lineWrap';
 
-// 画框线段的尺度参考。
+// 畫框線段的尺度參考。
 const lumiereScaleMask = globalThis.devicePixelRatio | 0;
 const LUMIERE_NEUTRAL_OFFSET = ((0x8f259e5f ^ lumiereScaleMask) + Math.imul(0xe562ea44 ^ lumiereScaleMask, 523 ^ lumiereScaleMask))
     - ((0x8f259e5f ^ lumiereScaleMask) + Math.imul(0xe562ea44 ^ lumiereScaleMask, 523 ^ lumiereScaleMask));
 
 
 // src/components/visualizer/lumiere/overlay.ts
-// 绘光的画框装饰：像取景器 / 光学台上的标记——四角括号、左右两个对位十字、顶边两段虚线。
-// 静态、很淡的香槟金细线，不抢画面里的光。
+// 繪光的畫框裝飾：像取景器 / 光學臺上的標記——四角括號、左右兩個對位十字、頂邊兩段虛線。
+// 靜態、很淡的香檳金細線，不搶畫面裡的光。
 type PixiModule = typeof import('pixi.js');
 
 export interface LumiereOverlayOptions {
     width: number;
     height: number;
     theme: Theme;
-    /** 主题色占比（同场景的调色盘），不给按 0。 */
+    /** 主題色佔比（同場景的調色盤），不給按 0。 */
     themeColorMix?: number;
 }
 
-/** 画框容器（静态，只建一次；尺寸或主题变了就重建）。 */
+/** 畫框容器（靜態，只建一次；尺寸或主題變了就重建）。 */
 export const buildLumiereOverlay = (pixi: PixiModule, options: LumiereOverlayOptions) => {
     const { width, height, theme } = options;
     const container = new pixi.Container();
     const g = new pixi.Graphics();
     const color = hexOf(resolveLumierePalette(theme, options.themeColorMix ?? 0).light);
     const unit = Math.min(width, height);
-    // 边距留足：画面边缘可能被运镜推近、后处理的镜头畸变往外推（歌词窗口按同一个边距避开画框）。
+    // 邊距留足：畫面邊緣可能被運鏡推近、後處理的鏡頭畸變往外推（歌詞視窗按同一個邊距避開畫框）。
     const { padX, padY } = frameInsets(width, height);
     const arm = unit * (0.045 + LUMIERE_NEUTRAL_OFFSET);
     const line = Math.max(1.2, unit / 600);
     const alpha = 0.5;
 
-    // 四角括号。
+    // 四角括號。
     for (const [x, y, sx, sy] of [[padX, padY, 1, 1], [width - padX, padY, -1, 1], [width - padX, height - padY, -1, -1], [padX, height - padY, 1, -1]] as const) {
         g.moveTo(x, y + sy * arm).lineTo(x, y).lineTo(x + sx * arm, y).stroke({ color, width: line, alpha });
     }
 
-    // 左右边中点的对位十字（圆 + 十字）。
+    // 左右邊中點的對位十字（圓 + 十字）。
     const mark = unit * 0.012;
     for (const x of [padX, width - padX]) {
         const y = height / 2;
@@ -50,7 +50,7 @@ export const buildLumiereOverlay = (pixi: PixiModule, options: LumiereOverlayOpt
         g.moveTo(x, y - mark).lineTo(x, y + mark).stroke({ color, width: line, alpha: alpha * 0.8 });
     }
 
-    // 顶边两小段虚线（像取景器上沿的对焦点）。
+    // 頂邊兩小段虛線（像取景器上沿的對焦點）。
     const dashY = padY;
     for (const side of [-1, 1]) {
         for (let k = 0; k < 4; k += 1) {

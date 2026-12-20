@@ -9,7 +9,7 @@ import { type PartitaRowSpacing } from './partitaOverlap';
 import { OVERLAP_FIT_ROW_ATTRIBUTE } from '../useOverlapFit';
 
 // src/components/visualizer/partita/PartitaChunk.tsx
-// 一列中的一个 chunk：组合 GlowWord 与引导线，chunk 自身只订阅粗粒度状态。
+// 一列中的一個 chunk：組合 GlowWord 與引導線，chunk 自身只訂閱粗粒度狀態。
 
 // Word component is still basically Classic under the hood.
 // The big difference is that here the word lives inside a chunked column layout instead of a free-form line.

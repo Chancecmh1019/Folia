@@ -8,15 +8,15 @@ import { createCollectionResource, resolveCollectionResourceKey } from './create
 import { createStaticCollectionResource } from './staticCollectionResource.service';
 
 // src/library/core/collection/resource/useCollectionResource.ts
-// 宿主用：为当前打开的集合拿到资源并持有它。renderer 只接收资源对象并自己订阅，
-// 所以切换 renderer 不会释放资源、不会重新请求；宿主本身也不订阅快照，不会因为分页重渲染。
+// 宿主用：為當前開啟的集合拿到資源並持有它。renderer 只接收資源物件並自己訂閱，
+// 所以切換 renderer 不會釋放資源、不會重新請求；宿主本身也不訂閱快照，不會因為分頁重渲染。
 
 type UseCollectionResourceParams = {
     descriptor: LibraryCollectionDescriptor | null;
     currentUserId?: MediaId | null;
-    /** 本地集合的曲目由宿主在渲染期算好，直接包成静态资源。 */
+    /** 本地集合的曲目由宿主在渲染期算好，直接包成靜態資源。 */
     localTracks?: SongResult[];
-    /** 本地集合的曲目还在读（Folia 歌单的条目）：资源先是加载中，不是「就绪的空集合」。 */
+    /** 本地集合的曲目還在讀（Folia 歌單的條目）：資源先是載入中，不是「就緒的空集合」。 */
     localTracksLoading?: boolean;
 };
 
@@ -28,14 +28,14 @@ export const useCollectionResource = ({
 }: UseCollectionResourceParams): CollectionResource | null => {
     const key = descriptor ? resolveCollectionResourceKey(descriptor, currentUserId) : null;
     const isLocal = descriptor?.source === 'local';
-    // 资源被 registry 回收时（例如长时间只 peek 未 retain），换一代重新拿。
+    // 資源被 registry 回收時（例如長時間只 peek 未 retain），換一代重新拿。
     const [peekEpoch, setPeekEpoch] = useState(0);
 
     const resource = useMemo(() => {
         if (!descriptor || !key) return null;
         if (isLocal) return createStaticCollectionResource(key, localTracks ?? [], localTracksLoading ? 'loading' : 'ready');
         return collectionResourceRegistry.peekOrCreate(key, descriptor, () => createCollectionResource(key, descriptor));
-        // descriptor 本身不进依赖：同一个 key 下的描述变化由 ensure 处理（按版本决定是否重新加载）。
+        // descriptor 本身不進依賴：同一個 key 下的描述變化由 ensure 處理（按版本決定是否重新載入）。
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [key, isLocal, localTracks, localTracksLoading, peekEpoch]);
 

@@ -7,8 +7,8 @@ import SettingsCompactNav from '@/components/modal/settings/navigation/SettingsC
 import type { SettingsNavGroup } from '@/components/modal/settings/navigation/settingsNavModel';
 
 // test/unit/components/settingsCompactNav.test.ts
-// 设置弹窗紧凑档（窄于 768px）的顶栏：菜单按钮 + 搜索框 + 关闭按钮（按这个顺序）；菜单按钮打开的抽屉里是
-// 宽屏那个分类列表，只是不带搜索框。哪个宽度用哪一套要浏览器里的媒体查询才看得出来，不在这里测。
+// 設定彈窗緊湊檔（窄於 768px）的頂欄：選單按鈕 + 搜尋框 + 關閉按鈕（按這個順序）；選單按鈕開啟的抽屜裡是
+// 寬屏那個分類列表，只是不帶搜尋框。哪個寬度用哪一套要瀏覽器裡的媒體查詢才看得出來，不在這裡測。
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -81,7 +81,7 @@ describe('settings navigation in the compact window', () => {
         const drawer = host.querySelector('[data-testid="settings-nav-drawer"]')!;
         expect(drawer).not.toBeNull();
         expect(drawer.querySelector('input[type="search"]')).toBeNull();
-        // 搜索框只有顶栏上的那一个。
+        // 搜尋框只有頂欄上的那一個。
         expect(host.querySelectorAll('input[type="search"]')).toHaveLength(1);
 
         const category = [...drawer.querySelectorAll('nav button')].find(button => button.textContent === 'Appearance');

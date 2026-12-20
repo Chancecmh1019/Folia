@@ -7,23 +7,23 @@ import { useAutomixSettingsStore } from '../../src/stores/useAutomixSettingsStor
 // dev/probes/automixTransitionSwitches.probe.tsx
 
 /**
- * 一次混音的两个画法，和管它们的那两个开关。
+ * 一次混音的兩個畫法，和管它們的那兩個開關。
  *
- * 屏幕正中的圆环归 transitionAnimation，卡片边框上的描边归 transitionAnimationCard，两者互不
- * 相干——这个探针要看的就是「互不相干」是真的：
+ * 螢幕正中的圓環歸 transitionAnimation，卡片邊框上的描邊歸 transitionAnimationCard，兩者互不
+ * 相干——這個探針要看的就是「互不相干」是真的：
  *
- * 1. 只开一个，只有那一个出来；
- * 2. 谁被拨上去，谁立刻演示一次，不用等下一次真混音；
- * 3. 混音跑到一半把谁关掉，谁立刻停，另一个照常跑完。
+ * 1. 只開一個，只有那一個出來；
+ * 2. 誰被撥上去，誰立刻演示一次，不用等下一次真混音；
+ * 3. 混音跑到一半把誰關掉，誰立刻停，另一個照常跑完。
  *
- * 三条都卡在同一个时序上：设置页是在同一个 click 里先写开关、下一行就广播预览，而 React 要等
- * 这次事件结束才提交。所以下面这个「照抄设置页开关」按钮一字不差地照抄那两行——圆环是被开关挂
- * 上来的，广播发出去的时候它还不存在，收不到那条广播。它得自己去问「现在正在跑的是哪一次」。
+ * 三條都卡在同一個時序上：設定頁是在同一個 click 裡先寫開關、下一行就廣播預覽，而 React 要等
+ * 這次事件結束才提交。所以下面這個「照抄設定頁開關」按鈕一字不差地照抄那兩行——圓環是被開關掛
+ * 上來的，廣播發出去的時候它還不存在，收不到那條廣播。它得自己去問「現在正在跑的是哪一次」。
  *
- * 圆环按 App.tsx 的规矩挂：开关开着才挂载（懒加载的 animejs chunk 只在要用时才拉）。
+ * 圓環按 App.tsx 的規矩掛：開關開著才掛載（懶載入的 animejs chunk 只在要用時才拉）。
  */
 
-/** 演示 cue 是写着收件人的：拨哪个开关就演示哪一个。设置页同理。 */
+/** 演示 cue 是寫著收件人的：撥哪個開關就演示哪一個。設定頁同理。 */
 const previewCue = (renderer: TransitionRenderer) => (
     { seconds: 10, crossover: 0.55, periodSec: 0.5, preview: renderer } as const
 );
@@ -36,14 +36,14 @@ const AutomixTransitionSwitchesProbe: React.FC = () => {
     const toggleRing = useAutomixSettingsStore(state => state.handleToggleTransitionAnimation);
     const toggleCard = useAutomixSettingsStore(state => state.handleToggleTransitionAnimationCard);
 
-    // 两个开关都只在 automix 下有意义，探针里固定住。
+    // 兩個開關都只在 automix 下有意義，探針裡固定住。
     React.useEffect(() => {
         useAutomixSettingsStore.setState({ transitionMode: 'automix' });
     }, []);
 
     const buttonClass = 'rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-white/10';
 
-    /** 照抄设置「播放控制」页（pages/PlaybackPage.tsx 的 animationChip）里那个开关做的两件事：先写开关，再广播预览。 */
+    /** 照抄設定「播放控制」頁（pages/PlaybackPage.tsx 的 animationChip）裡那個開關做的兩件事：先寫開關，再廣播預覽。 */
     const flip = (renderer: TransitionRenderer, on: boolean, toggle: (next: boolean) => void) => {
         const next = !on;
         toggle(next);
@@ -60,7 +60,7 @@ const AutomixTransitionSwitchesProbe: React.FC = () => {
                     className={buttonClass}
                     onClick={() => flip('ring', ringOn, toggleRing)}
                 >
-                    屏幕圆环：{ringOn ? '开' : '关'}
+                    螢幕圓環：{ringOn ? '开' : '关'}
                 </button>
                 <button
                     type="button"
@@ -69,22 +69,22 @@ const AutomixTransitionSwitchesProbe: React.FC = () => {
                     className={buttonClass}
                     onClick={() => flip('card', cardOn, toggleCard)}
                 >
-                    卡片描边：{cardOn ? '开' : '关'}
+                    卡片描邊：{cardOn ? '开' : '关'}
                 </button>
-                {/* 真混音走的是这条：广播一次，不碰开关 */}
+                {/* 真混音走的是這條：廣播一次，不碰開關 */}
                 <button type="button" data-probe-action="cue" className={buttonClass} onClick={() => announceTransition({ seconds: 10, crossover: 0.55, periodSec: 0.5 })}>
                     广播一次真混音（10s）
                 </button>
                 <button type="button" data-probe-action="end" className={buttonClass} onClick={() => announceTransition(null)}>
-                    提前结束
+                    提前結束
                 </button>
             </div>
             <p className="mt-4 max-w-[560px] text-xs leading-relaxed text-zinc-400">
-                拨上任一个开关都应该立刻演示一次，且只演示被拨上的那一个。混音期间把谁关掉，谁应该
-                立刻消失。卡片在左下角，圆环在屏幕正中。
+                撥上任一個開關都應該立刻演示一次，且只演示被撥上的那一個。混音期間把誰關掉，誰應該
+                立刻消失。卡片在左下角，圓環在螢幕正中。
             </p>
 
-            {/* App.tsx 里就是这么挂的：开关开着才挂载 */}
+            {/* App.tsx 裡就是這麼掛的：開關開著才掛載 */}
             {ringOn && <AutomixTransitionAnimation theme={THEME} isDaylight={false} />}
 
             <NowPlayingToast

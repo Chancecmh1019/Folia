@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 // test/unit/electron/loginBackendIpc.test.ts
-// 宿主不再有自己的内嵌后端（网易云是最后一个，2026-11-20 搬进 sources/netease/main）：所有后端都由音源模组的 main 入口
-// 经 api.diagnostics 登记到这张表，宿主只剩诊断快照与自检两个通道。
+// 宿主不再有自己的內嵌後端（網易雲是最後一個，2026-11-20 搬進 sources/netease/main）：所有後端都由音源模組的 main 入口
+// 經 api.diagnostics 登記到這張表，宿主只剩診斷快照與自檢兩個通道。
 
 const { createLoginDiagnosticsRegistry, registerLoginBackendIpc } = require('../../../electron/loginBackendIpc.cjs') as {
     registerLoginBackendIpc: (options: Record<string, unknown>) => {
@@ -17,7 +17,7 @@ const { createLoginDiagnosticsRegistry, registerLoginBackendIpc } = require('../
 
 const createBackend = (providerId: string) => ({
     getStatus: vi.fn(() => ({ status: providerId === 'netease' ? 'running' : 'error', port: null, error: null, updatedAt: 1 })),
-    // 网易的要问工作线程（异步），别的可以当场给（同步）。
+    // 網易的要問工作執行緒（非同步），別的可以當場給（同步）。
     getDiagnostics: vi.fn<() => object | Promise<object>>(() => ({ backend: { status: 'running' }, startup: [], connections: [] })),
     selfCheckHosts: [`${providerId}.example`],
 });
@@ -26,7 +26,7 @@ const setup = () => {
     const handlers = new Map<string, (...args: any[]) => unknown>();
     const ipcMain = { handle: vi.fn((channel: string, handler: (...args: any[]) => unknown) => handlers.set(channel, handler)) };
     const netease = createBackend('netease');
-    // 网易云模组的 main 入口经 api.diagnostics.register 登记它的后端。
+    // 網易雲模組的 main 入口經 api.diagnostics.register 登記它的後端。
     const diagnostics = createLoginDiagnosticsRegistry();
     diagnostics.register('netease', netease);
     const runSelfCheck = vi.fn(async (options: Record<string, unknown>) => ({ providerId: options.providerId }));
@@ -41,7 +41,7 @@ const setup = () => {
         runSelfCheck,
         isTrustedSender,
     });
-    // fail closed 之后，通道按 event.sender 的身份给数据：invoke 默认扮主窗（id=1）。
+    // fail closed 之後，通道按 event.sender 的身份給資料：invoke 預設扮主窗（id=1）。
     const trustedEvent = { sender: { id: 1 } };
     const untrustedEvent = { sender: { id: 2 } };
     const invoke = (channel: string, ...args: unknown[]) => handlers.get(channel)!(trustedEvent, ...args);
@@ -56,7 +56,7 @@ describe('login backend IPC', () => {
 
     it('builds the diagnostics snapshot from the app environment and that backend', async () => {
         const { invoke, netease } = setup();
-        // 网易的诊断要问工作线程，是异步的。
+        // 網易的診斷要問工作執行緒，是非同步的。
         netease.getDiagnostics.mockImplementation(async () => ({ backend: { status: 'running' }, startup: [], connections: [] }));
         const snapshot = await invoke('get-login-diagnostics', 'netease') as any;
         expect(snapshot).toMatchObject({
@@ -70,7 +70,7 @@ describe('login backend IPC', () => {
             },
             backend: { status: 'running' },
         });
-        // 没登记的平台没有快照。
+        // 沒登記的平臺沒有快照。
         await expect(invoke('get-login-diagnostics', 'qq')).resolves.toBeNull();
         await expect(invoke('get-login-diagnostics', 'kugou')).resolves.toBeNull();
         await expect(invoke('get-login-diagnostics', 'constructor')).resolves.toBeNull();
@@ -122,13 +122,13 @@ describe('login backend IPC', () => {
         });
         const invokeUntrusted = (channel: string, ...args: unknown[]) => handlers.get(channel)!({ sender: { id: 1 } }, ...args);
 
-        // 没人注入判据时连"第一方窗口"也拿不到数据：宁可不工作，不静默放开。
+        // 沒人注入判據時連"第一方視窗"也拿不到資料：寧可不工作，不靜默放開。
         expect(invokeUntrusted('get-login-diagnostics', 'netease')).toBeNull();
         expect(invokeUntrusted('run-login-self-check', 'netease')).toBeNull();
     });
 });
 
-// Folium 2.0 方案 §7（loginBackendIpc 并入 api.diagnostics）的 S1 接缝：诊断与自检按登记表找后端，不再写死平台。
+// Folium 2.0 方案 §7（loginBackendIpc 併入 api.diagnostics）的 S1 接縫：診斷與自檢按登記表找後端，不再寫死平臺。
 describe('login diagnostics registry', () => {
     it('answers the diagnostics and self-check channels for whichever source registered, and stops once it is taken back', async () => {
         const handlers = new Map<string, (...args: any[]) => unknown>();

@@ -5,7 +5,7 @@ import path from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HifiLoadRequest, HifiReadResponse } from '../../../src/types/hifi';
 
-// 钉住 HiFi 的 IPC 层：通道全集、只认主窗口、载荷校验、读请求按源的所属页面路由并只收那个页面的回应、10 秒超时。
+// 釘住 HiFi 的 IPC 層：通道全集、只認主視窗、載荷校驗、讀請求按源的所屬頁面路由並只收那個頁面的回應、10 秒超時。
 
 type Handler = (event: unknown, ...args: unknown[]) => unknown;
 type InstallOutcome = { ok: boolean; errorCode: string | null; version: string | null; executablePath: string | null };
@@ -36,7 +36,7 @@ const {
     isAllowedRuntimePath: (value: unknown, platform: string) => boolean;
 };
 
-// Linux 的 MPRIS 另在 electron/hifi/mpris/mprisIpc.cjs 登记，preload 也挂在 window.electron.hifi 下。
+// Linux 的 MPRIS 另在 electron/hifi/mpris/mprisIpc.cjs 登記，preload 也掛在 window.electron.hifi 下。
 const { STATE_CHANNEL: MPRIS_STATE_CHANNEL, ARTWORK_CHANNEL: MPRIS_ARTWORK_CHANNEL } = require('../../../electron/hifi/mpris/mprisIpc.cjs') as {
     STATE_CHANNEL: string;
     ARTWORK_CHANNEL: string;
@@ -108,7 +108,7 @@ type HarnessOptions = Record<string, unknown> & { approvedPath?: unknown };
 
 const createHarness = ({ approvedPath = null, ...overrides }: HarnessOptions = {}) => {
     const handlers = new Map<string, Handler>();
-    // 主进程的 electron-store 里那一项。
+    // 主程序的 electron-store 裡那一項。
     const approval = { value: approvedPath as unknown };
     const getApprovedMpvPath = vi.fn(() => approval.value);
     const setApprovedMpvPath = vi.fn((value: unknown) => {
@@ -276,7 +276,7 @@ describe('hifi ipc: channels and trust', () => {
         const harness = createHarness();
         await expect(harness.invoke('hifi:probe-output')).resolves.toEqual({ backend: 'pipewire', at: 1 });
         expect(harness.outputProbe.probe).toHaveBeenCalledTimes(1);
-        // 渲染端传什么都不交给探测器：流名由主进程定。
+        // 渲染端傳什麼都不交給探測器：流名由主程序定。
         await harness.invoke('hifi:probe-output', { streamName: 'evil' });
         expect(harness.outputProbe.probe).toHaveBeenLastCalledWith();
 
@@ -382,7 +382,7 @@ describe('hifi ipc: payload validation', () => {
     });
 
     it('a device name mpv would never list becomes auto before it reaches the session; the rest of the config still applies', async () => {
-        // ALSA 的 file 插件把 | 开头的文件名交给 shell 执行：主窗口里被注入的脚本不能借设备名跑命令。
+        // ALSA 的 file 外掛把 | 開頭的檔名交給 shell 執行：主窗口裡被注入的指令碼不能借裝置名跑命令。
         const hostile = 'alsa/file:|touch /tmp/x,raw';
         expect(validateEngineConfig(validConfig({ audioDevice: hostile, volume: 40 }))).toEqual(validConfig({ audioDevice: 'auto', volume: 40 }));
         for (const audioDevice of ['alsa/tee:hw,/tmp/x', 'pulse/$(id)', 'pipewire/a`b`', 'wasapi/"x"', 'x;y']) {
@@ -396,7 +396,7 @@ describe('hifi ipc: payload validation', () => {
         expect(harness.session.configure).toHaveBeenLastCalledWith(validConfig({ audioDevice: 'auto', softwareVolume: true, volume: 40 }));
         expect(JSON.stringify(harness.session.configure.mock.calls)).not.toContain('|');
         expect(harness.logWarn).toHaveBeenCalledWith(expect.stringMatching(/^\[HiFi\] ignoring an audio device name mpv would not list/));
-        // 音量一变渲染端就重发设置：同一个名字只记一次。
+        // 音量一變渲染端就重發設定：同一個名字只記一次。
         await harness.invoke('hifi:configure', validConfig({ audioDevice: hostile, softwareVolume: true, volume: 41 }));
         const ignoredLines = () => harness.logWarn.mock.calls.filter(([line]) => String(line).includes('ignoring an audio device name'));
         expect(ignoredLines()).toHaveLength(1);
@@ -411,7 +411,7 @@ describe('hifi ipc: payload validation', () => {
         expect(harness.session.configure).toHaveBeenLastCalledWith(validConfig({ muted: true }));
         expect(validateEngineConfig(validConfig({ muted: true, softwareVolume: true, volume: 40 })))
             .toEqual(validConfig({ muted: true, softwareVolume: true, volume: 40 }));
-        // 没带 muted 的旧载荷不猜：整条拒掉。
+        // 沒帶 muted 的舊載荷不猜：整條拒掉。
         const { muted: _muted, ...withoutMuted } = validConfig();
         await expect(harness.invoke('hifi:configure', withoutMuted)).rejects.toThrow(/INVALID_REQUEST/);
         expect(harness.session.configure).toHaveBeenCalledTimes(1);
@@ -423,15 +423,15 @@ describe('hifi ipc: the manual mpv path', () => {
         const harness = createHarness();
         await expect(harness.invoke('hifi:pick-runtime-path')).resolves.toBe('/opt/mpv/bin/mpv');
         expect(harness.setApprovedMpvPath).toHaveBeenLastCalledWith('/opt/mpv/bin/mpv');
-        // 选完还没 configure：检测仍按之前的（没有手动路径）。
+        // 選完還沒 configure：檢測仍按之前的（沒有手動路徑）。
         expect(harness.runtime.detect).not.toHaveBeenCalled();
 
         await harness.invoke('hifi:configure', validConfig({ mpvPath: '/opt/mpv/bin/mpv' }));
         expect(harness.session.configure).toHaveBeenCalledWith(validConfig({ mpvPath: '/opt/mpv/bin/mpv' }));
-        // 实际用的路径变了：configure 当场重测。
+        // 實際用的路徑變了：configure 當場重測。
         expect(harness.runtime.detect).toHaveBeenCalledTimes(1);
         expect(harness.runtime.detect).toHaveBeenLastCalledWith({ manualPath: '/opt/mpv/bin/mpv' });
-        // 缓存是按同一个路径测的：直接用。
+        // 快取是按同一個路徑測的：直接用。
         await expect(harness.invoke('hifi:get-runtime-status')).resolves.toMatchObject({ path: '/opt/mpv/bin/mpv' });
         await harness.invoke('hifi:configure', validConfig({ mpvPath: '/opt/mpv/bin/mpv', volume: 40 }));
         expect(harness.runtime.detect).toHaveBeenCalledTimes(1);
@@ -450,7 +450,7 @@ describe('hifi ipc: the manual mpv path', () => {
         expect(harness.approval.value).toBe('/opt/mpv/bin/mpv');
         await expect(harness.api.resolveRuntime()).resolves.toEqual({ path: '/usr/bin/mpv', version: '0.41.0' });
 
-        // 之后传回已批准的那个，照用。
+        // 之後傳回已批准的那個，照用。
         await harness.invoke('hifi:configure', validConfig({ mpvPath: '/opt/mpv/bin/mpv' }));
         expect(harness.runtime.detect).toHaveBeenLastCalledWith({ manualPath: '/opt/mpv/bin/mpv' });
     });
@@ -461,7 +461,7 @@ describe('hifi ipc: the manual mpv path', () => {
         expect(harness.setApprovedMpvPath).toHaveBeenCalledWith(null);
         expect(harness.approval.value).toBeNull();
         expect(harness.runtime.detect).toHaveBeenLastCalledWith({ manualPath: null });
-        // 批准没了：同一个路径再传回来也不用。
+        // 批准沒了：同一個路徑再傳回來也不用。
         await harness.invoke('hifi:configure', validConfig({ mpvPath: '/opt/mpv/bin/mpv' }));
         await harness.api.resolveRuntime();
         expect(harness.runtime.detect).toHaveBeenLastCalledWith({ manualPath: null });
@@ -471,7 +471,7 @@ describe('hifi ipc: the manual mpv path', () => {
         const harness = createHarness({ approvedPath: '/opt/mpv/bin/mpv' });
         await expect(harness.invoke('hifi:get-runtime-status')).resolves.toMatchObject({ path: '/opt/mpv/bin/mpv' });
         expect(harness.runtime.detect).toHaveBeenLastCalledWith({ manualPath: '/opt/mpv/bin/mpv' });
-        // 渲染端随后推来同一个路径：没变，不重测。
+        // 渲染端隨後推來同一個路徑：沒變，不重測。
         await harness.invoke('hifi:configure', validConfig({ mpvPath: '/opt/mpv/bin/mpv' }));
         expect(harness.runtime.detect).toHaveBeenCalledTimes(1);
     });
@@ -496,7 +496,7 @@ describe('hifi ipc: the manual mpv path', () => {
         const first = harness.invoke('hifi:get-runtime-status');
         const second = harness.api.resolveRuntime();
         expect(harness.runtime.detect).toHaveBeenCalledTimes(1);
-        // 装完时那次旧探测还没回来：装完要的是一次新的。
+        // 裝完時那次舊探測還沒回來：裝完要的是一次新的。
         const installed = harness.invoke('hifi:install-runtime');
         for (let round = 0; round < 10; round += 1) await Promise.resolve();
         expect(harness.runtime.detect).toHaveBeenCalledTimes(2);
@@ -517,7 +517,7 @@ describe('hifi ipc: the manual mpv path', () => {
         picker.dialog.showOpenDialog.mockResolvedValueOnce({ canceled: false, filePaths: ['C:\\Program Files\\mpv\\mpv.exe'] });
         await expect(picker.invoke('hifi:pick-runtime-path')).resolves.toBe('C:\\Program Files\\mpv\\mpv.exe');
 
-        // 旧版本存下的 UNC 批准也不认，configure 传回同一个值也不用。
+        // 舊版本存下的 UNC 批准也不認，configure 傳回同一個值也不用。
         const stored = createHarness({ platform: 'win32', approvedPath: unc });
         await stored.invoke('hifi:configure', validConfig({ mpvPath: unc }));
         await stored.api.resolveRuntime();
@@ -594,7 +594,7 @@ describe('hifi ipc: pushes and reads', () => {
         harness.api.broadcastInstallProgress({ phase: 'downloading' });
         expect(first.webContents.sent.map(([channel]) => channel)).toEqual(['hifi:state', 'hifi:clock', 'hifi:error', 'hifi:install-progress']);
 
-        // 窗口重建：mainWindow 换成新窗口，旧窗口还活着但收不到了。
+        // 視窗重建：mainWindow 換成新視窗，舊視窗還活著但收不到了。
         const rebuilt = createWindow(2);
         harness.setMainWindow(rebuilt);
         harness.api.broadcastState({ seq: 2 });
@@ -617,10 +617,10 @@ describe('hifi ipc: pushes and reads', () => {
         harness.register(other);
         expect(() => harness.invokeAs(5, 'hifi:read-result', 'read-1-0000-0000-0000-000000000000', { status: 'ok', data: new Uint8Array([9, 9, 9, 9]) }))
             .toThrow(/Untrusted renderer/);
-        // 多给的字节截掉。
+        // 多給的位元組截掉。
         await harness.invokeAs(1, 'hifi:read-result', 'read-1-0000-0000-0000-000000000000', { status: 'ok', data: new Uint8Array([1, 2, 3, 4, 5]) });
         await expect(read).resolves.toEqual({ status: 'ok', data: new Uint8Array([1, 2, 3, 4]) });
-        // 已经答过的 readId 再来一次：什么都不做。
+        // 已經答過的 readId 再來一次：什麼都不做。
         await expect(Promise.resolve(harness.invokeAs(1, 'hifi:read-result', 'read-1-0000-0000-0000-000000000000', { status: 'failed' }))).resolves.toBeUndefined();
     });
 
@@ -630,13 +630,13 @@ describe('hifi ipc: pushes and reads', () => {
         const rebuilt = createWindow(2);
         harness.setMainWindow(rebuilt);
 
-        // 旧窗口还活着：仍然问它，它的回应照收（它不是主窗口了也一样）。
+        // 舊視窗還活著：仍然問它，它的回應照收（它不是主視窗了也一樣）。
         const fromOld = harness.api.requestRead(1, { sourceKey: 'src', offset: 0, length: 2 });
         expect(oldContents.sent).toHaveLength(1);
         await harness.invokeAs(1, 'hifi:read-result', 'read-1-0000-0000-0000-000000000000', { status: 'ok', data: new Uint8Array([7, 7]) });
         await expect(fromOld).resolves.toMatchObject({ status: 'ok' });
 
-        // 旧窗口在读的途中没了：这次读算 unknown-source，来源桥会再问。
+        // 舊視窗在讀的途中沒了：這次讀算 unknown-source，來源橋會再問。
         const interrupted = harness.api.requestRead(1, { sourceKey: 'src', offset: 2, length: 2 });
         oldContents.destroy();
         await expect(interrupted).resolves.toEqual({ status: 'unknown-source' });
@@ -675,7 +675,7 @@ describe('hifi ipc: pushes and reads', () => {
 });
 
 describe('hifi ipc: the preload bridge', () => {
-    // preload.cjs 只 require('electron')：换成假的 contextBridge / ipcRenderer 原样执行，看 window.electron.hifi 的每个方法调到哪个通道。
+    // preload.cjs 只 require('electron')：換成假的 contextBridge / ipcRenderer 原樣執行，看 window.electron.hifi 的每個方法調到哪個通道。
     const loadPreloadHifi = () => {
         const source = readFileSync(path.resolve(__dirname, '../../../electron/preload.cjs'), 'utf8');
         const exposed: Record<string, any> = {};

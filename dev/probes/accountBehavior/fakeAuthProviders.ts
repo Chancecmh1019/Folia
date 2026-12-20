@@ -5,9 +5,9 @@ import { ACCOUNT_CANCEL_COOLDOWN_MS, ACCOUNT_NETEASE, accountUser, qrKeyOf, type
 import type { AccountCall, AccountQrState, AccountSelfCheckScript } from './probeApi';
 
 // dev/probes/accountBehavior/fakeAuthProviders.ts
-// 账户探针的假 provider：走真实的 provider registry 和 omni（createQrLogin / checkQrLogin / cancelQrLogin /
-// getQrTtlMs / resolveQrLoginMethods / logout），只把扫码后端换成可编排的状态队列，并把每一次调用记进账。
-// 读账号（getLoginStatus）与宿主侧的登出（App 注入给平台的那张表）也在这里记账，用例读同一本账。
+// 賬戶探針的假 provider：走真實的 provider registry 和 omni（createQrLogin / checkQrLogin / cancelQrLogin /
+// getQrTtlMs / resolveQrLoginMethods / logout），只把掃碼後端換成可編排的狀態佇列，並把每一次呼叫記進賬。
+// 讀賬號（getLoginStatus）與宿主側的登出（App 注入給平臺的那張表）也在這裡記賬，用例讀同一本賬。
 
 const qrQueues = new Map<string, AccountQrState[]>();
 const qrTtls = new Map<string, number | null>();
@@ -46,7 +46,7 @@ export const setSelfCheck = (providerId: string, script: AccountSelfCheckScript 
     else selfChecks.delete(providerId);
 };
 
-// 自检结果：tls-reset 时上游域名的握手在 TLS 阶段被重置，network-ok 时每一层都正常。
+// 自檢結果：tls-reset 時上游域名的握手在 TLS 階段被重置，network-ok 時每一層都正常。
 const selfCheckResultOf = (providerId: string, script: Exclude<AccountSelfCheckScript, 'error'>): LoginSelfCheckResult => ({
     providerId,
     runtime: 'electron',
@@ -70,7 +70,7 @@ const selfCheckResultOf = (providerId: string, script: Exclude<AccountSelfCheckS
     }],
 });
 
-/** 消耗一次「失败」配额；返回这一次是否该失败。 */
+/** 消耗一次「失敗」配額；返回這一次是否該失敗。 */
 const takeFailure = (table: Map<string, number>, providerId: string): boolean => {
     const remaining = table.get(providerId) ?? 0;
     if (remaining <= 0) return false;
@@ -80,8 +80,8 @@ const takeFailure = (table: Map<string, number>, providerId: string): boolean =>
 
 const shouldFailRefresh = (providerId: string): boolean => takeFailure(refreshFailures, providerId);
 
-// ---- 网易本地后端（假的）：真实的是接管网易云的音源模组声明的 auth@1.localService（外部模组，不在仓库里），
-// 登录窗口经 provider.auth.localService 看它的状态、按重启。探针按 setNeteaseBackend / setBackendRestart 编排。----
+// ---- 網易本地後端（假的）：真實的是接管網易雲的音源模組宣告的 auth@1.localService（外部模組，不在儲存庫裡），
+// 登入視窗經 provider.auth.localService 看它的狀態、按重啟。探針按 setNeteaseBackend / setBackendRestart 編排。----
 type FakeBackendStatus = 'starting' | 'running' | 'error';
 let fakeBackend: { supported: boolean; status: FakeBackendStatus; error: string | null } = { supported: false, status: 'running', error: null };
 let fakeBackendRestarting = false;
@@ -95,12 +95,12 @@ const publishFakeBackend = (): void => {
     fakeBackendListeners.forEach(listener => listener());
 };
 
-/** supported=false 等同 Web 版（没有后端可看）。status 为 error 时假网易的要码会抛错，和真实一致。 */
+/** supported=false 等同 Web 版（沒有後端可看）。status 為 error 時假網易的要碼會拋錯，和真實一致。 */
 export const setFakeNeteaseBackend = (backend: { supported: boolean; status: FakeBackendStatus; error?: string | null }): void => {
     fakeBackend = { supported: backend.supported, status: backend.status, error: backend.error ?? null };
     publishFakeBackend();
 };
-/** 下一次重启的结果与耗时。 */
+/** 下一次重啟的結果與耗時。 */
 export const setFakeNeteaseRestart = (outcome: 'running' | 'error', delayMs = 300): void => {
     restartPlan = { outcome, delayMs };
 };
@@ -129,7 +129,7 @@ const fakeNeteaseLocalService: LoginLocalService = {
     },
 };
 
-/** 清空编排与账（探针挂载时调用；序号不归零，整页内的 key 保持唯一）。 */
+/** 清空編排與賬（探針掛載時呼叫；序號不歸零，整頁內的 key 保持唯一）。 */
 export const resetFakeAuth = (): void => {
     qrQueues.clear();
     qrTtls.clear();
@@ -143,7 +143,7 @@ export const resetFakeAuth = (): void => {
     clearAccountCalls();
 };
 
-// 二维码图片里写着 key：用例看 img 的 src 就知道弹窗显示的是哪一个会话。
+// 二維碼圖片裡寫著 key：用例看 img 的 src 就知道彈窗顯示的是哪一個會話。
 const qrImageOf = (key: string): string => (
     `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" data-qr-key="${key}">`
@@ -164,7 +164,7 @@ const NO_CAPABILITIES = {
     wordByWordLyrics: false,
 };
 
-/** 由固定规则生成一个假 provider；auth 为 false 的规则生成没有账户的源（mod）。 */
+/** 由固定規則生成一個假 provider；auth 為 false 的規則生成沒有賬戶的源（mod）。 */
 export const createFakeAuthProvider = (rule: AccountProviderRule): OnlineMusicProvider => {
     const providerId = rule.id;
     const base: OnlineMusicProvider = {
@@ -181,12 +181,12 @@ export const createFakeAuthProvider = (rule: AccountProviderRule): OnlineMusicPr
     return {
         ...base,
         auth: {
-            // 只有假网易有本地后端，且只在桌面版（supported）时；按读取时的编排答。
+            // 只有假網易有本地後端，且只在桌面版（supported）時；按讀取時的編排答。
             get localService(): LoginLocalService | undefined {
                 return providerId === ACCOUNT_NETEASE && fakeBackend.supported ? fakeNeteaseLocalService : undefined;
             },
-            // 读账号（omni.readAccount：登录确认之后、切到这个平台之后、同步数据时）先问平台谁登录着：每问一次记一笔
-            // refresh。编排了失败（failRefresh）就抛一个普通的错：平台没问到，账号没读到。
+            // 讀賬號（omni.readAccount：登入確認之後、切到這個平臺之後、同步資料時）先問平臺誰登入著：每問一次記一筆
+            // refresh。編排了失敗（failRefresh）就拋一個普通的錯：平臺沒問到，賬號沒讀到。
             getLoginStatus: async () => {
                 if (shouldFailRefresh(providerId)) {
                     recordAccountCall({ op: 'refresh', providerId, ok: false });
@@ -195,7 +195,7 @@ export const createFakeAuthProvider = (rule: AccountProviderRule): OnlineMusicPr
                 recordAccountCall({ op: 'refresh', providerId, ok: true });
                 return accountUser(providerId);
             },
-            // 假网易的本地后端没起来时要码抛的错：照真实的网易云模组点名「本地服务没有在跑」，登录窗口才给「重启后端」。
+            // 假網易的本地後端沒起來時要碼拋的錯：照真實的網易雲模組點名「本地服務沒有在跑」，登入窗口才給「重啟後端」。
             describeLoginFailure: () => (
                 providerId === ACCOUNT_NETEASE && fakeBackend.supported && fakeBackend.status === 'error'
                     ? { case: 'local-service-stopped' as const }
@@ -215,7 +215,7 @@ export const createFakeAuthProvider = (rule: AccountProviderRule): OnlineMusicPr
                 qrSerial += 1;
                 const key = qrKeyOf(providerId, methodId, qrSerial);
                 recordAccountCall({ op: 'create', providerId, key, methodId: methodId ?? null });
-                // 网易本地后端没起来时，真实的要码请求必然失败。
+                // 網易本地後端沒起來時，真實的要碼請求必然失敗。
                 const backendDown = providerId === ACCOUNT_NETEASE && fakeBackend.status === 'error';
                 if (backendDown || takeFailure(createFailures, providerId)) {
                     throw new Error(`probe: cannot create QR for ${providerId}`);
@@ -229,7 +229,7 @@ export const createFakeAuthProvider = (rule: AccountProviderRule): OnlineMusicPr
                 const state = queue.shift() ?? 'waiting';
                 qrQueues.set(providerId, queue);
                 if (state === 'canceled') {
-                    // 平台的原话和它要求等多久，按 LoginFailureDetail 交出来：登录窗口据此先倒数、再给重试。
+                    // 平臺的原話和它要求等多久，按 LoginFailureDetail 交出來：登入視窗據此先倒數、再給重試。
                     return {
                         state: 'error' as const,
                         message: 'probe: canceled on device',

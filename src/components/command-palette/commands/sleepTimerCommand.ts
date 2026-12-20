@@ -11,7 +11,7 @@ export const sleepTimerCommand: CommandPaletteCommand = defineCommand({
     group: 'settings',
     title: 'Sleep timer',
     description: 'Pause playback after a chosen duration, or close the desktop app',
-    keywords: ['auto close', 'auto quit', 'shutdown timer', '定时关闭', '睡眠定时', '自动关闭', '到时关闭', '倒计时退出'],
+    keywords: ['auto close', 'auto quit', 'shutdown timer', '定時關閉', '睡眠定時', '自動關閉', '到時關閉', '倒計時退出'],
     icon: Timer,
     surface: sleepTimerSurface,
     syntax: SLEEP_TIMER_SYNTAX_SPEC,

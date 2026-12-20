@@ -16,14 +16,14 @@ import type { QueueInstance } from '../../wall/layout';
 import type { ActiveLatticePoster } from './useLatticePlaybackFocus';
 
 // src/components/app/lattice/useLatticeWallHandoff.ts
-// Lattice 这面墙在翻牌交接里的一半（设计稿 §7「进入队列」；协议在 stores/useWallHandoffStore，时间表在 wall/wallHandoff）。
-// - 进 Lattice（这面墙进来，role = in）：挂上就不跑自己的入场波次（抬起落下），海报全部侧立（hold）；量好尺寸、摆好正在
-//   播放那首的相机后报准备好；开翻那一刻先把相机对齐资料库墙（两边都有展开的卡时两张卡重合，否则只对齐格线、挪动不超过
-//   半格），再让每张海报等到同一位置上资料库墙翻出半圈之后翻进来。
-// - 回资料库墙（这面墙离开，role = out）：登记的 peer 给出波次起点（展开 / 键盘聚焦的海报，没有就视口中心）；开翻后每张海报
-//   按到起点的距离翻出半圈，翻完 App 把整层卸掉（不再淡出）。
-// - 降低动态效果（mode = fade）：海报不翻，进来时也不跑入场波次（整层由 App 淡入淡出）。
-// 每张海报的排期按「会话 + 阶段 + 是否已对齐」缓存：同一段里重渲染拿到的是同一个对象，海报的 memo 不被打破、动画不重启。
+// Lattice 這面牆在翻牌交接裡的一半（設計稿 §7「進入佇列」；協議在 stores/useWallHandoffStore，時間表在 wall/wallHandoff）。
+// - 進 Lattice（這面牆進來，role = in）：掛上就不跑自己的入場波次（抬起落下），海報全部側立（hold）；量好尺寸、擺好正在
+//   播放那首的相機後報準備好；開翻那一刻先把相機對齊資料庫牆（兩邊都有展開的卡時兩張卡重合，否則只對齊格線、挪動不超過
+//   半格），再讓每張海報等到同一位置上資料庫牆翻出半圈之後翻進來。
+// - 回資料庫牆（這面牆離開，role = out）：登記的 peer 給出波次起點（展開 / 鍵盤聚焦的海報，沒有就視口中心）；開翻後每張海報
+//   按到起點的距離翻出半圈，翻完 App 把整層卸掉（不再淡出）。
+// - 降低動態效果（mode = fade）：海報不翻，進來時也不跑入場波次（整層由 App 淡入淡出）。
+// 每張海報的排期按「會話 + 階段 + 是否已對齊」快取：同一段裡重渲染拿到的是同一個物件，海報的 memo 不被打破、動畫不重啟。
 
 export type LatticePosterHandoff =
     | { kind: 'hold' }
@@ -55,7 +55,7 @@ export const useLatticeWallHandoff = ({
     activePoster: ActiveLatticePoster | null;
     layout: ReadonlyMap<string, PosterRect>;
     focused: QueueInstance | null;
-    /** 正在播放那首该展开、但播放跟随还没把它摆出来（进来时等它，相机才是最终的样子）。 */
+    /** 正在播放那首該展開、但播放跟隨還沒把它擺出來（進來時等它，相機才是最終的樣子）。 */
     waitingForFocus: boolean;
 }) => {
     const session = useWallHandoffStore(state => state.session);
@@ -64,7 +64,7 @@ export const useLatticeWallHandoff = ({
     const phase = session?.phase ?? null;
     const sessionId = session?.id ?? null;
 
-    /** 世界矩形 → 客户区矩形（容器的位置 + 相机）。 */
+    /** 世界矩形 → 客戶區矩形（容器的位置 + 相機）。 */
     const toClient = useCallback((rect: PosterRect, origin?: DOMRect): WallHandoffRect => {
         const box = origin ?? containerRef.current?.getBoundingClientRect();
         const camera = cameraRef.current;
@@ -76,7 +76,7 @@ export const useLatticeWallHandoff = ({
         };
     }, [cameraRef, containerRef]);
 
-    // Lattice 的 peer：回资料库墙时波次从展开 / 键盘聚焦的那张海报开始。
+    // Lattice 的 peer：回資料庫牆時波次從展開 / 鍵盤聚焦的那張海報開始。
     const latestRef = useRef({ activePoster, layout, focused });
     latestRef.current = { activePoster, layout, focused };
     useEffect(() => useWallHandoffStore.getState().registerLatticePeer({
@@ -87,13 +87,13 @@ export const useLatticeWallHandoff = ({
         },
     }), [containerRef, toClient]);
 
-    // 进 Lattice · closing：量好尺寸、正在播放那首摆好之后报准备好（淡入淡出交叉也等这一步再淡入）。
+    // 進 Lattice · closing：量好尺寸、正在播放那首擺好之後報準備好（淡入淡出交叉也等這一步再淡入）。
     useEffect(() => {
         if (role !== 'in' || phase !== 'closing' || sessionId === null || !measured || waitingForFocus) return;
         useWallHandoffStore.getState().markLatticeReady(sessionId);
     }, [measured, phase, role, sessionId, waitingForFocus]);
 
-    // 进 Lattice · 开翻：先对齐相机（这时海报全都侧立着，挪相机看不见），对齐之后海报才排翻进的时刻。
+    // 進 Lattice · 開翻：先對齊相機（這時海報全都側立著，挪相機看不見），對齊之後海報才排翻進的時刻。
     const [alignedId, setAlignedId] = useState<number | null>(null);
     useLayoutEffect(() => {
         if (!session || role !== 'in' || !flip || session.phase !== 'flipping' || !measured || alignedId === session.id) return;
@@ -127,7 +127,7 @@ export const useLatticeWallHandoff = ({
     });
     if (cacheRef.current.key !== cacheKey) cacheRef.current = { key: cacheKey, box: null, posters: new Map() };
 
-    /** 一张海报此刻的交接排期；不在交接里为 null。 */
+    /** 一張海報此刻的交接排期；不在交接裡為 null。 */
     const getPosterHandoff = (instanceId: string, rect: PosterRect): LatticePosterHandoff | null => {
         if (!session || role === null) return null;
         if (!flip) return role === 'in' ? STATIC : null;
@@ -156,7 +156,7 @@ export const useLatticeWallHandoff = ({
     return {
         role,
         session: session as WallHandoffSession | null,
-        /** 进来的这一面不跑自己的入场波次（翻牌或整层淡入代替了它）。 */
+        /** 進來的這一面不跑自己的入場波次（翻牌或整層淡入代替了它）。 */
         suppressEntrance: role === 'in',
         getPosterHandoff,
     };

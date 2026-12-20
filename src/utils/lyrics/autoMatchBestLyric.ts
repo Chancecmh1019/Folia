@@ -548,7 +548,7 @@ async function matchUnderArtist(
         song: any,
     ): Promise<AutoMatchBestLyricMatch | null> => {
         console.log(`[autoMatchBestLyric] Probing AMLLDB ${platform}/${song.id} for "${song.name || title}"`);
-        // QQ 要依次试 mid 和数字 ID，每次请求各有超时，外层按 ID 个数放宽，否则第一次慢了第二个 ID 就轮不到
+        // QQ 要依次試 mid 和數字 ID，每次請求各有超時，外層按 ID 個數放寬，否則第一次慢了第二個 ID 就輪不到
         const musicIds = getAmllDbMusicIds(platform, song);
         const lyrics = await withTimeout(
             fetchAmllDbLyrics(platform, musicIds),

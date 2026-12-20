@@ -10,9 +10,9 @@ import DailyStylePickerDialog from './DailyStylePickerDialog';
 import { openRecommendationPreferences, useRecommendationPreferencesEntry } from '../../../../components/recommendationPreferences/recommendationPreferencesEntry';
 
 // src/library/suites/grid/collection/GridDailyRecommendationControls.tsx
-// 网格信息面板里每日推荐的那一块：「默认推荐 / 风格推荐」（平台有风格推荐才有，#938）；默认推荐下是日期选择与
-// 「刷新今天」，风格推荐下是选中的风格，点开风格选择（DailyStylePickerDialog）。换内容都经变更控制器交给资源。
-// 平台声明了每日推荐的偏好入口时，最上面多一行「偏好设置」，打开命令面板里的偏好面板。
+// 網格資訊面板裡每日推薦的那一塊：「預設推薦 / 風格推薦」（平臺有風格推薦才有，#938）；預設推薦下是日期選擇與
+// 「重新整理今天」，風格推薦下是選中的風格，點開風格選擇（DailyStylePickerDialog）。換內容都經變更控制器交給資源。
+// 平臺聲明瞭每日推薦的偏好入口時，最上面多一行「偏好設定」，開啟命令面板裡的偏好面板。
 
 type GridDailyRecommendationControlsProps = {
     mutations: CollectionMutationController | null;
@@ -20,7 +20,7 @@ type GridDailyRecommendationControlsProps = {
     loading: boolean;
     isDaylight: boolean;
     theme: Theme;
-    /** 换内容之前（网格退出编辑模式）。 */
+    /** 換內容之前（網格退出編輯模式）。 */
     onBeforeSwitch: () => void;
     onStatusMessage?: (message: StatusMessage) => void;
 };
@@ -44,11 +44,11 @@ const GridDailyRecommendationControls: React.FC<GridDailyRecommendationControlsP
     const changeDate = useCallback(async (date: string, afresh = false) => {
         if (!mutations || !supported) return;
         onBeforeSwitch();
-        // 整表替换经控制器交给资源（加载中状态、作废晚到结果都在那里）；失败时保持原样，日期也不切。
+        // 整表替換經控制器交給資源（載入中狀態、作廢晚到結果都在那裡）；失敗時保持原樣，日期也不切。
         await mutations.setDailyDate(date, { afresh });
     }, [mutations, onBeforeSwitch, supported]);
 
-    // 风格推荐：换成账号已选风格的推荐。
+    // 風格推薦：換成賬號已選風格的推薦。
     const showStyle = useCallback(async () => {
         if (!mutations || !supported) return;
         onBeforeSwitch();
@@ -58,7 +58,7 @@ const GridDailyRecommendationControls: React.FC<GridDailyRecommendationControlsP
         }
     }, [mutations, onBeforeSwitch, onStatusMessage, supported, t]);
 
-    // 选择器里确认了风格：正在看的就是它时只收起，否则先存到账号上再换歌。
+    // 選擇器裡確認了風格：正在看的就是它時只收起，否則先存到賬號上再換歌。
     const confirmStyle = useCallback(async (selection: DailyStyleSelection) => {
         setIsPickerOpen(false);
         if (!mutations) return;
@@ -72,7 +72,7 @@ const GridDailyRecommendationControls: React.FC<GridDailyRecommendationControlsP
 
     return (
         <div className="mt-3 space-y-2">
-            {/* 平台声明了每日推荐的偏好入口才有，放在「默认推荐 / 风格推荐」的位置；平台两样都有时两行都在。 */}
+            {/* 平臺聲明瞭每日推薦的偏好入口才有，放在「預設推薦 / 風格推薦」的位置；平臺兩樣都有時兩行都在。 */}
             {offersPreferences && (
                 <button
                     type="button"

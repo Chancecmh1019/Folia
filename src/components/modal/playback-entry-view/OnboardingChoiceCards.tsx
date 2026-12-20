@@ -1,8 +1,8 @@
 import React from 'react';
 
 // src/components/modal/playback-entry-view/OnboardingChoiceCards.tsx
-// 首启引导里「一张示意图 + 标题 + 一行说明」的选项卡片。两页（资料库界面、播放后进入的视图）与设置页的
-// 「播放后进入的视图」共用这一份，卡片的边框、底色、选中态才不会各写各的、慢慢走样。
+// 首啟引導裡「一張示意圖 + 標題 + 一行說明」的選項卡片。兩頁（資料庫介面、播放後進入的檢視）與設定頁的
+// 「播放後進入的檢視」共用這一份，卡片的邊框、底色、選中態才不會各寫各的、慢慢走樣。
 
 export type OnboardingChoiceArt = React.FC<{ accentColor: string; className?: string }>;
 
@@ -10,7 +10,7 @@ export type OnboardingChoiceCard<Value extends string> = {
     value: Value;
     art: OnboardingChoiceArt;
     title: string;
-    /** 标题旁的小标签（例如「经典」「无限」），可选。 */
+    /** 標題旁的小標籤（例如「經典」「無限」），可選。 */
     tag?: string;
     description: string;
 };
@@ -21,9 +21,9 @@ type OnboardingChoiceCardsProps<Value extends string> = {
     onChange: (value: Value) => void;
     isDaylight: boolean;
     accentColor: string;
-    /** 每张卡片上带的 data 属性名（值是选项本身），测试与样式按它定位，例如 `data-playback-entry-view`。 */
+    /** 每張卡片上帶的 data 屬性名（值是選項本身），測試與樣式按它定位，例如 `data-playback-entry-view`。 */
     dataAttribute: `data-${string}`;
-    /** 栅格列数的类名；三张卡片是 `grid-cols-2 sm:grid-cols-3`，两张是 `grid-cols-2`。 */
+    /** 柵格列數的類名；三張卡片是 `grid-cols-2 sm:grid-cols-3`，兩張是 `grid-cols-2`。 */
     gridClassName?: string;
 };
 

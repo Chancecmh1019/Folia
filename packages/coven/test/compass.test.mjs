@@ -12,8 +12,8 @@ import { createState } from '../src/state.mjs';
 import fixture, { riskRules } from './fixtures/adapter.mjs';
 
 // packages/coven/test/compass.test.mjs
-// Coven Compass：页面要的数据（运行、认领、范围）和本机服务本身——只认发给本机的请求、接口要令牌、
-// 范围按来源重新列一遍再存、正在跑的范围不能覆盖、不碰 GitHub（认领评论由测试给）。
+// Coven Compass：頁面要的資料（執行、認領、範圍）和本機服務本身——只認發給本機的請求、介面要令牌、
+// 範圍按來源重新列一遍再存、正在跑的範圍不能覆蓋、不碰 GitHub（認領評論由測試給）。
 
 const adapter = validateAdapter(fixture);
 const CONFIG = {
@@ -79,7 +79,7 @@ describe('coven compass views', () => {
         const scope = buildScope(host, { name: 'etude-x', picks: [{ source: 'todo', options: { tags: ['x'] }, keys: ['todo:style', 'todo:src/a.ts', 'todo:style'] }] }, '2026-11-09T03:00:00.000Z');
         expect(scope.items.map(item => [item.key, item.risk])).toEqual([['todo:style', 'R0'], ['todo:src/a.ts', 'R2']]);
         expect(scope.source).toEqual({ from: ['todo'], compass: [{ source: 'todo', options: { tags: ['x'] } }] });
-        // 这组选项列不出来的条目（页面上旧的列表、伪造的 key）整份拒绝
+        // 這組選項列不出來的條目（頁面上舊的列表、偽造的 key）整份拒絕
         expect(() => buildScope(host, { name: 'etude-x', picks: [{ source: 'todo', options: { tags: ['x'] }, keys: ['todo:src/app/registry.ts'] }] })).toThrow('列不出来');
         expect(() => buildScope(host, { name: 'Bad Name', picks: [{ source: 'todo', options: {}, keys: ['todo:style'] }] })).toThrow('范围名不合格');
         expect(() => buildScope(host, { name: 'etude-x', picks: [{ source: 'todo', options: { colour: ['x'] }, keys: ['todo:style'] }] })).toThrow('没有选项 colour');
@@ -117,7 +117,7 @@ describe('coven compass server', () => {
         body: body === undefined ? undefined : JSON.stringify(body),
     });
 
-    /** fetch 改不了 Host：用 http.request 直接发。 */
+    /** fetch 改不了 Host：用 http.request 直接發。 */
     const rawGet = (route, headers) => new Promise((resolve, reject) => {
         http.get(`${base}${route}`, { headers }, response => {
             response.resume();
@@ -136,7 +136,7 @@ describe('coven compass server', () => {
     });
 
     it('refuses requests for another host name, from another origin, or without the token', async () => {
-        // DNS 重绑定：网页把自己的域名解析到 127.0.0.1，请求里的 Host 就是那个域名
+        // DNS 重繫結：網頁把自己的域名解析到 127.0.0.1，請求裡的 Host 就是那個域名
         expect(await rawGet('/', { host: 'evil.example:80' })).toBe(403);
         expect(await rawGet('/api/overview', { host: `localhost:${server.address().port}`, 'x-coven-token': token })).toBe(200);
         expect((await call('/api/overview', { headers: { origin: 'https://evil.example' } })).status).toBe(403);
@@ -156,7 +156,7 @@ describe('coven compass server', () => {
         expect(before.items).toEqual([expect.objectContaining({ key: 'todo:src/app/registry.ts', risk: 'R3', claim: null })]);
         const claims = await (await call('/api/claims')).json();
         expect(claims).toMatchObject({ available: true, issue: 42, items: [expect.objectContaining({ item: 'todo:src/app/registry.ts', status: 'held' })] });
-        // 30 秒内再读用缓存，refresh=1 才重读
+        // 30 秒內再讀用快取，refresh=1 才重讀
         await call('/api/claims');
         expect(reads).toBe(1);
         await call('/api/claims?refresh=1');
@@ -176,7 +176,7 @@ describe('coven compass server', () => {
         expect(again.status).toBe(409);
         expect(await again.json()).toMatchObject({ exists: true });
         expect((await call('/api/scopes', { method: 'POST', body: { name: 'etude-x', picks, overwrite: true } })).status).toBe(200);
-        // 正在跑的运行用的就是这个范围：不能覆盖
+        // 正在跑的執行用的就是這個範圍：不能覆蓋
         fs.writeFileSync(path.join(root, '.coven', 'state.json'), JSON.stringify(createState({ run: 'woo1', scope: 'etude-x', owner: 'alice', trackingIssue: null, dryRun: true })));
         const running = await call('/api/scopes', { method: 'POST', body: { name: 'etude-x', picks, overwrite: true } });
         expect(running.status).toBe(409);
@@ -191,16 +191,16 @@ describe('coven compass server', () => {
         expect(await (await call('/api/scopes/etude-x')).json()).toMatchObject({ name: 'etude-x' });
     });
 
-    // 第一轮审查找到的错误路径：都该是 4xx，不该是 500，也不该让页面打不开
+    // 第一輪審查詢到的錯誤路徑：都該是 4xx，不該是 500，也不該讓頁面打不開
     it('answers bad input with 4xx and keeps working when the ledger is broken', async () => {
         const port = server.address().port;
-        // 字符数一样、字节数不一样的令牌（非 ASCII）
+        // 字元數一樣、位元組數不一樣的令牌（非 ASCII）
         expect(await rawGet('/api/overview', { host: `127.0.0.1:${port}`, 'x-coven-token': `é${token.slice(1)}` })).toBe(403);
         expect((await call('/api/runs/%E0%A4%A')).status).toBe(400);
         expect((await call('/api/scopes', { method: 'POST', body: null })).status).toBe(400);
         const huge = await fetch(`${base}/api/scopes`, { method: 'POST', headers: { 'x-coven-token': token, 'content-type': 'application/json' }, body: JSON.stringify({ name: 'x'.repeat(1024 * 1024 + 10) }) });
         expect(huge.status).toBe(413);
-        // 账本写坏了：页面照样能开，运行一栏写原因；新名字照存，覆盖已有的不行（确认不了是不是正在用）
+        // 賬本寫壞了：頁面照樣能開，執行一欄寫原因；新名字照存，覆蓋已有的不行（確認不了是不是正在用）
         fs.mkdirSync(path.join(root, '.coven'), { recursive: true });
         fs.writeFileSync(path.join(root, '.coven', 'state.json'), '{ broken');
         const overview = await call('/api/overview');
@@ -211,7 +211,7 @@ describe('coven compass server', () => {
         const overwrite = await call('/api/scopes', { method: 'POST', body: { name: 'etude-new', picks, overwrite: true } });
         expect(overwrite.status).toBe(409);
         expect((await overwrite.json()).error).toContain('读不了 .coven/state.json');
-        // 服务还活着
+        // 服務還活著
         expect((await call('/api/overview')).status).toBe(200);
     });
 
@@ -226,7 +226,7 @@ describe('coven compass server', () => {
         try {
             const response = await fetch(`http://127.0.0.1:${local.server.address().port}/api/claims`, { headers: { 'x-coven-token': local.token } });
             expect(await response.json()).toMatchObject({ available: true, issue: null, items: [expect.objectContaining({ item: 'todo:src/a.ts', status: 'held' })] });
-            // 不退回去读配置里的跟踪 issue #42
+            // 不退回去讀配置裡的跟蹤 issue #42
             expect(seen).toEqual([null]);
         } finally {
             await new Promise(resolve => local.server.close(resolve));

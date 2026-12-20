@@ -6,8 +6,8 @@ import { createStaticCollectionResource } from '@/library/core/collection/resour
 import { getPlaybackSongKey } from '@/utils/appPlaybackGuards';
 
 // test/unit/library/core/navidromeCollectionResource.test.ts
-// Navidrome 资源一次取完、读失败时是错误态（带着读到的那些歌），同一版本不重复请求，作废的结果不提交。
-// 静态资源（本地曲库、探针）直接就绪。
+// Navidrome 資源一次取完、讀失敗時是錯誤態（帶著讀到的那些歌），同一版本不重複請求，作廢的結果不提交。
+// 靜態資源（本地曲庫、探針）直接就緒。
 
 const album = (overrides: Partial<NavidromeGridViewCollectionDescriptor> = {}): NavidromeGridViewCollectionDescriptor => ({
     source: 'navidrome',

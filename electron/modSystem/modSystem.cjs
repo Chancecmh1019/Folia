@@ -1668,7 +1668,7 @@ ${partition}`;
     });
 
     /*
-     * 「从 zip 安装音源模组」 (Settings → Sources): the main process asks for the file, so the window never names a
+     * 「從 zip 安裝音源模組」 (Settings → Sources): the main process asks for the file, so the window never names a
      * path; then the same install as a dropped zip. A cancelled picker answers 'install-cancelled'.
      */
     const installModFromPickedZip = async () => {

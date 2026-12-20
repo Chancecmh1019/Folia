@@ -3,7 +3,7 @@ import { animate, motion, motionValue, useAnimationFrame, useMotionValue, useTra
 import type { AnimationPlaybackControls, MotionValue, Transition } from 'framer-motion';
 import { useReducedMotionFor } from '../../hooks/useReducedMotionFor';
 
-// 加载指示：四根跳动的竖条，结束时同样四笔变形成对勾（成功）或叉号（失败）。
+// 載入指示：四根跳動的豎條，結束時同樣四筆變形成對勾（成功）或叉號（失敗）。
 
 export type LoadingBarsStatus = 'loading' | 'success' | 'error';
 
@@ -12,7 +12,7 @@ export type LoadingBarsStatus = 'loading' | 'success' | 'error';
   * so status changes morph one shape into the next.
   */
 export interface LoadingBarsProps {
-    /** 成功变为对勾，失败变为叉号，载入中显示四根 bars。 */
+    /** 成功變為對勾，失敗變為叉號，載入中顯示四根 bars。 */
     status?: LoadingBarsStatus;
     /** Rendered size in px. The drawing is a 24 unit grid, so 16, 20, 24, and 32 stay crisp. */
     size?: number;

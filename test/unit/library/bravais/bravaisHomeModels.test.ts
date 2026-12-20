@@ -28,9 +28,9 @@ import {
 } from '@/library/suites/bravais/bravaisWallWave';
 
 // test/unit/library/bravais/bravaisHomeModels.test.ts
-// B9 首页的纯规则：墙的模式与过滤身份（本地四行切换、管理隐藏、批量模式都整面翻；只有批量与「只看隐藏」退化为有限
-// 拼贴）、磁贴的标记（眼睛、已隐藏、选中 / 未选中、FM 直接播放）与投影缓存、目录树的三态与「仅本层」、全选框、
-// F6 切页签、首页的批量按键与 Esc 阶梯的视图一级、换页签的整墙出场 / 入场计划；特殊集合的标记与缝里的直达入口。
+// B9 首頁的純規則：牆的模式與過濾身份（本地四行切換、管理隱藏、批次模式都整面翻；只有批次與「只看隱藏」退化為有限
+// 拼貼）、磁貼的標記（眼睛、已隱藏、選中 / 未選中、FM 直接播放）與投影快取、目錄樹的三態與「僅本層」、全選框、
+// F6 切頁籤、首頁的批次按鍵與 Esc 階梯的檢視一級、換頁籤的整牆出場 / 入場計劃；特殊集合的標記與縫裡的直達入口。
 
 const metrics = { cellSize: 128, gap: 8 };
 const labels = { kindLabel: (kind: string) => `[${kind}]`, trackCount: (count: number) => `${count} tracks` };
@@ -64,7 +64,7 @@ describe('resolveHomeWallMode', () => {
             .toEqual({ mode: 'finite', filterKey: 'playlist' });
         expect(resolveHomeWallMode({ section: 'playlist', visibilityMode: 'manage', batch: false, query: '', finiteOnly: true }))
             .toEqual({ mode: 'finite', filterKey: 'playlist|manage' });
-        // 过滤、批量、只看隐藏照旧（本来就是有限拼贴，过滤身份不变）。
+        // 過濾、批次、只看隱藏照舊（本來就是有限拼貼，過濾身份不變）。
         expect(resolveHomeWallMode({ section: 'playlist', visibilityMode: 'browse', batch: false, query: 'jazz', finiteOnly: true }))
             .toEqual({ mode: 'finite', filterKey: 'playlist|browse|filter|jazz' });
         expect(resolveHomeWallMode({ section: 'folders', visibilityMode: 'browse', batch: true, query: '', finiteOnly: true }))
@@ -144,7 +144,7 @@ describe('projectHomeWallItems', () => {
         ].map(toHomeEntry);
         const items = projectHomeWallItems(online, { hiddenIds: new Set(), visibilityMode: 'browse', selectedIds: null, isDirect, source: 'online' }, labels);
         expect(items.map(item => item.special ?? null)).toEqual(['liked', null, 'personal-fm']);
-        // 类型标签的文字照旧是种类。
+        // 型別標籤的文字照舊是種類。
         expect(items.map(item => item.badge)).toEqual(['[playlist]', '[playlist]', '[feed]']);
         const local = [card('folder-__all-songs__', 'folder', { isVirtual: true }), card('folder-x', 'folder')].map(toHomeEntry);
         expect(projectHomeWallItems(local, { hiddenIds: new Set(), visibilityMode: 'browse', selectedIds: null, isDirect, source: 'local' }, labels)
@@ -192,7 +192,7 @@ describe('projectHomeShortcuts', () => {
         const navidrome = [card('__navi_random__', 'playlist', { isVirtual: true }), card('__navi_favorites__', 'playlist', { isVirtual: true })];
         expect(projectHomeShortcuts(navidrome, { source: 'navidrome', hiddenIds: new Set(), isDirect }).map(entry => entry.special))
             .toEqual(['navidrome-random', 'navidrome-favorites']);
-        // 同样的卡在本地来源里只算一张「我喜欢」（每种一个）。
+        // 同樣的卡在本地來源裡只算一張「我喜歡」（每種一個）。
         expect(projectHomeShortcuts(navidrome, { source: 'local', hiddenIds: new Set(), isDirect }).map(entry => entry.special))
             .toEqual(['local-favorites']);
     });
@@ -287,7 +287,7 @@ describe('select-all and tabs', () => {
         expect(cycleHomeTab(tabs, 'playlist', 1)).toBe('radio');
     });
 
-    // 宿主交来的扩展页签（模组的首页页面）：排在原生页签后面，选中态以宿主为准，F6 也把它们排进来（与网格的 Tab 一致）。
+    // 宿主交來的擴充套件頁籤（模組的首頁頁面）：排在原生頁籤後面，選中態以宿主為準，F6 也把它們排進來（與網格的 Tab 一致）。
     const nativeTabs = [
         { key: 'playlist', label: 'Playlists' },
         { key: 'radio', label: 'Radio', disabledReason: 'no' },
@@ -295,7 +295,7 @@ describe('select-all and tabs', () => {
     ] as const;
     const extra = (id: string, active = false) => ({ id, label: id.toUpperCase(), active });
 
-    // 缝里的一级页签是首页两级页签的组；在线组和别的组一样只是一个页签（名字是当前音源的名字）。
+    // 縫裡的一級頁籤是首頁兩級頁籤的組；線上組和別的組一樣只是一個頁籤（名字是當前音源的名字）。
     const nativeGroups: LibraryHomeGroupView[] = [
         { key: 'folia', label: 'Folia', active: false, tabs: [], target: 'folia' },
         { key: 'online', label: 'Source A', active: false, tabs: [], target: 'radio' },
@@ -325,12 +325,12 @@ describe('select-all and tabs', () => {
         expect(cycleHomeSeamTab(nativeTabs, 'local', extras, 1)).toBe('mod:a');
         expect(cycleHomeSeamTab(nativeTabs, 'playlist', extras, -1)).toBe('mod:b');
         expect(cycleHomeSeamTab(nativeTabs, 'playlist', extras, 1)).toBe('local');
-        // 页面开着时从它算起，而不是从底下的原生页签。
+        // 頁面開著時從它算起，而不是從底下的原生頁籤。
         const open = [extra('mod:a', true), extra('mod:b')];
         expect(cycleHomeSeamTab(nativeTabs, 'playlist', open, 1)).toBe('mod:b');
         expect(cycleHomeSeamTab(nativeTabs, 'playlist', open, -1)).toBe('local');
         expect(cycleHomeSeamTab(nativeTabs, 'playlist', [extra('mod:a', false), extra('mod:b', true)], 1)).toBe('playlist');
-        // 没有扩展页签时与 cycleHomeTab 相同。
+        // 沒有擴充套件頁籤時與 cycleHomeTab 相同。
         expect(cycleHomeSeamTab(nativeTabs, 'local', [], 1)).toBe('playlist');
         expect(cycleHomeSeamTab([{ key: 'playlist' }], 'playlist', [], 1)).toBeNull();
     });
@@ -418,12 +418,12 @@ describe('home seam target', () => {
         const base = { surface: 'home' as const, level: 'full' as const };
         expect(resolveSeamTarget({ ...base, viewportWidth: 1099 })).toEqual({ width: 120, variant: 'home' });
         expect(resolveSeamTarget({ ...base, viewportWidth: 1100 })).toEqual({ width: 272, variant: 'home-wide' });
-        // 书脊、折叠、横向的缝、集合层都没有宽版。
+        // 書脊、摺疊、橫向的縫、集合層都沒有寬版。
         expect(resolveSeamTarget({ ...base, level: 'spine', viewportWidth: 1440 })).toEqual({ width: 64, variant: 'home-spine' });
         expect(resolveSeamTarget({ ...base, level: 'hidden', viewportWidth: 1440 })).toEqual({ width: 0, variant: 'none' });
         expect(resolveSeamTarget({ ...base, viewportWidth: 1440, horizontal: true })).toEqual({ width: 72, variant: 'home' });
         expect(resolveSeamTarget({ surface: 'collection', level: 'full', viewportWidth: 1440 })).toEqual({ width: 300, variant: 'full' });
-        // 过滤框的临时展开在首页仍是首页那一套（宽版）。
+        // 過濾框的臨時展開在首頁仍是首頁那一套（寬版）。
         expect(resolveSeamTarget({ ...base, level: 'spine', filterOpen: true, viewportWidth: 1440 })).toEqual({ width: 272, variant: 'home-wide' });
         expect(resolveVariantWidth('home-wide', 1440)).toBe(272);
         expect(resolveSeamAxis('home-wide', false)).toBe('x');

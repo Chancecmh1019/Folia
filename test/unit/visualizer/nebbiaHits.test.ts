@@ -4,20 +4,20 @@ import type { LaidLine } from '@/components/visualizer/nebbia/nebbiaScene';
 import { VOCAL_FPS, type VocalEnvelope } from '@/services/analysis/vocalEnvelope';
 
 // test/unit/visualizer/nebbiaHits.test.ts
-// 雾笺的雨点跟 HTDemucs 人声轨走的那条路：大雨点砸在起音上、躲开正在唱的那句；小雨点在人声响的地方多，
-// 同一首歌同一处每次一样。
+// 霧箋的雨點跟 HTDemucs 人聲軌走的那條路：大雨點砸在起音上、躲開正在唱的那句；小雨點在人聲響的地方多，
+// 同一首歌同一處每次一樣。
 
 const W = 1280;
 const H = 720;
 
-/** 10 秒：前 5 秒没唱（远低于 top − 28），后 5 秒在唱，响度起伏。 */
+/** 10 秒：前 5 秒沒唱（遠低於 top − 28），後 5 秒在唱，響度起伏。 */
 const envelope = (): VocalEnvelope => {
     const db = new Float32Array(10 * VOCAL_FPS).fill(-80);
     for (let frame = 5 * VOCAL_FPS; frame < db.length; frame += 1) db[frame] = -20 + 8 * Math.abs(Math.sin(frame * 0.37));
     return { fps: VOCAL_FPS, db, top: -14, onsets: Uint32Array.from([260, 300, 350, 400, 450]) };
 };
 
-/** 一句 5–8 秒的歌词，一个 200 像素见方的字在画面正中。 */
+/** 一句 5–8 秒的歌詞，一個 200 畫素見方的字在畫面正中。 */
 const line = { t: 5, end: 8, next: 9, chars: [{ x: 640, y: 360, s: 200, t: 5, glyph: {} }] } as unknown as LaidLine;
 
 describe('nebbia rain on the vocal stem', () => {
@@ -70,7 +70,7 @@ describe('nebbia rain on the vocal stem', () => {
     });
 
     it('reads the energy off a sliding window the same as sorting every frame', () => {
-        // 原来的写法：每帧把 ±1.5 秒内唱着的帧重排一遍
+        // 原來的寫法：每幀把 ±1.5 秒內唱著的幀重排一遍
         const reference = (env: VocalEnvelope) => {
             const { db, top, fps } = env;
             const n = db.length, reach = Math.round(1.5 * fps), floor = top - 28;
@@ -87,7 +87,7 @@ describe('nebbia rain on the vocal stem', () => {
         };
         let seed = 3;
         const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
-        // 有唱有停、带重复值的一段
+        // 有唱有停、帶重複值的一段
         const db = Float32Array.from({ length: 3000 }, (_, i) => (Math.floor(i / 400) % 2 ? -90 : Math.round(-30 + 20 * rnd())));
         const env: VocalEnvelope = { fps: VOCAL_FPS, db, top: -12, onsets: new Uint32Array(0) };
         expect(Array.from(vocalEnvelopeEnergy(env))).toEqual(Array.from(reference(env)));

@@ -4,30 +4,30 @@ import { getPlaybackSongKey, getPlaybackSourceRef, isStagePlaybackSong } from '.
 import { toStoredSongSnapshot } from './songSnapshot';
 
 // src/utils/foliaPlaylistEntries.ts
-// Folia 聚合歌单条目的纯规则：加歌去重、移除、重排，以及从条目里认出本地歌。存储在 src/services/foliaPlaylist/。
+// Folia 聚合歌單條目的純規則：加歌去重、移除、重排，以及從條目裡認出本地歌。儲存在 src/services/foliaPlaylist/。
 
 const LOCAL_KEY_PREFIX = 'local:';
 
-/** 本地歌在歌单里的 key（和 getPlaybackSongKey 对本地歌给出的一样）。 */
+/** 本地歌在歌單裡的 key（和 getPlaybackSongKey 對本地歌給出的一樣）。 */
 export const foliaLocalSongKey = (songId: string): string => `${LOCAL_KEY_PREFIX}${songId}`;
 
-/** 条目是本地歌时给出它的 songId，否则 null。 */
+/** 條目是本地歌時給出它的 songId，否則 null。 */
 export const getFoliaEntryLocalSongId = (entry: Pick<FoliaPlaylistEntry, 'key'>): string | null => (
     entry.key.startsWith(LOCAL_KEY_PREFIX) ? entry.key.slice(LOCAL_KEY_PREFIX.length) : null
 );
 
-/** 歌单里的本地歌 id，按歌单里的顺序；别的来源的条目跳过。 */
+/** 歌單裡的本地歌 id，按歌單裡的順序；別的來源的條目跳過。 */
 export const getFoliaPlaylistLocalSongIds = (playlist: Pick<FoliaPlaylist, 'entries'>): string[] => (
     playlist.entries.flatMap(entry => getFoliaEntryLocalSongId(entry) ?? [])
 );
 
-/** 条目来自哪里：在线歌是 `online:<音源 id>`，本地、Navidrome 各一种（和速记簿的分组键一样）。 */
+/** 條目來自哪裡：線上歌是 `online:<音源 id>`，本地、Navidrome 各一種（和速記簿的分組鍵一樣）。 */
 export const getFoliaEntrySourceKey = (entry: Pick<FoliaPlaylistEntry, 'song'>): string => {
     const source = getPlaybackSourceRef(entry.song);
     return source.kind === 'online' ? `online:${source.providerId}` : source.kind;
 };
 
-/** 把 songs 追加到 entries 后面：已在里面的、舞台歌不收。一批里可以有多个来源。 */
+/** 把 songs 追加到 entries 後面：已在裡面的、舞臺歌不收。一批裡可以有多個來源。 */
 export const appendFoliaPlaylistEntries = (
     entries: readonly FoliaPlaylistEntry[],
     songs: readonly SongResult[],
@@ -62,8 +62,8 @@ export const removeFoliaPlaylistEntries = (
 };
 
 /**
- * 重排：orderedKeys 必须是 expectedKeys 的一个排列，而且歌单现在的顺序就是 expectedKeys（草稿没过期）；
- * 否则返回 null。这样排序不会加歌、丢歌或弄出重复。
+ * 重排：orderedKeys 必須是 expectedKeys 的一個排列，而且歌單現在的順序就是 expectedKeys（草稿沒過期）；
+ * 否則返回 null。這樣排序不會加歌、丟歌或弄出重複。
  */
 export const reorderFoliaPlaylistEntries = (
     entries: readonly FoliaPlaylistEntry[],

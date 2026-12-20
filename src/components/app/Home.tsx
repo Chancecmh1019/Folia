@@ -13,8 +13,8 @@ import { FoliumHomePage } from './home/FoliumHomePage';
 import { countRender } from '../../dev/renderCount';
 
 // App-level entry for the home surface backed by a view model.
-// 首页 surface 经 Library registry 解析：选中的 suite 实现了首页就用它，否则回退默认 suite（网格的 Grid3D）。
-// 外壳只交出首页模型与打开集合的入口，不直接 import 任何 suite。
+// 首頁 surface 經 Library registry 解析：選中的 suite 實現了首頁就用它，否則回退預設 suite（網格的 Grid3D）。
+// 外殼只交出首頁模型與開啟集合的入口，不直接 import 任何 suite。
 type AppHomeProps = {
     model: HomeViewModel;
     isHomeFullyHidden?: boolean;
@@ -23,16 +23,16 @@ type AppHomeProps = {
 
 const Home: React.FC<AppHomeProps> = ({ model, isHomeFullyHidden, isInteractive = true }) => {
     countRender('Home');
-    // 模组的首页页面：外壳只订阅生成扩展页签必需的条目与选中态；页面自己要的订阅随 FoliumHomePage 挂载。
+    // 模組的首頁頁面：外殼只訂閱生成擴充套件頁籤必需的條目與選中態；頁面自己要的訂閱隨 FoliumHomePage 掛載。
     const { extraTabs, activeEntry } = useFoliumHomeNavigation();
-    // 只在切换 suite 时变（开发版浮层）；同一个回退结果是同一个组件，首页不会因此重新挂载。
+    // 只在切換 suite 時變（開發版浮層）；同一個回退結果是同一個元件，首頁不會因此重新掛載。
     const suiteId = useLibrarySuiteStore(state => state.suite);
-    // 目录批量动作（本地文件夹 / 专辑 / 歌手的播放、入队、建歌单、删除、重扫）：首页一个控制器，不随渲染重建。
+    // 目錄批次動作（本地資料夾 / 專輯 / 歌手的播放、入隊、建歌單、刪除、重掃）：首頁一個控制器，不隨渲染重建。
     const directoryActions = useLibraryDirectoryBatchController(model.surfaceProps);
-    // 首页资源（在线收藏专辑、电台 feed、Navidrome 概览、文件夹树、导入与打开等首页动作）：首页一份，任何 suite 的
-    // 首页都订阅同一份，换 suite 不重新请求；首页整个藏起或卸载时才作废（回来重新读）。
+    // 首頁資源（線上收藏專輯、電臺 feed、Navidrome 概覽、資料夾樹、匯入與開啟等首頁動作）：首頁一份，任何 suite 的
+    // 首頁都訂閱同一份，換 suite 不重新請求；首頁整個藏起或解除安裝時才作廢（回來重新讀）。
     const homeResources = useLibraryHomeResources(model.surfaceProps, { active: !isHomeFullyHidden });
-    // 首页的播放端口（探索页歌曲卡片上的速记簿与歌单选择器用它）。
+    // 首頁的播放埠（探索頁歌曲卡片上的速記簿與歌單選擇器用它）。
     const playback = useMemo(() => createLibraryPlaybackPort(model.surfaceProps), [model.surfaceProps]);
     if (isHomeFullyHidden) {
         return null;
@@ -43,9 +43,9 @@ const Home: React.FC<AppHomeProps> = ({ model, isHomeFullyHidden, isInteractive 
 
     return (
         <>
-            {/* 模组页面开着时原生首页整层 inert，并且自成层叠上下文（isolate）：集合层（GridView / GridMap / TUI 的
-                z-[110]）、宿主对话框（z-[120]/[140]）、开发版 suite 切换浮层只在这一层里比高低，整层压在页面（z-[60]）
-                下面——集合开着时 openHomeTab 打开的页面不会被它盖住。就地渲染的登录弹窗不在这一层里，仍在页面之上。 */}
+            {/* 模組頁面開著時原生首頁整層 inert，並且自成層疊上下文（isolate）：集合層（GridView / GridMap / TUI 的
+                z-[110]）、宿主對話方塊（z-[120]/[140]）、開發版 suite 切換浮層只在這一層裡比高低，整層壓在頁面（z-[60]）
+                下面——集合開著時 openHomeTab 開啟的頁面不會被它蓋住。就地渲染的登入彈窗不在這一層裡，仍在頁面之上。 */}
             <div className={activeEntry ? 'absolute inset-0 isolate' : 'absolute inset-0'} inert={Boolean(activeEntry)}>
                 <GridViewOverlayHost
                     surfaceProps={model.surfaceProps}
@@ -77,7 +77,7 @@ const Home: React.FC<AppHomeProps> = ({ model, isHomeFullyHidden, isInteractive 
                 <FoliumHomePage entry={activeEntry} extraTabs={extraTabs}
                     account={model.account} surfaceProps={model.surfaceProps} />
             )}
-            {/* 登录弹窗与切换确认框：寿命与首页 surface 相同（首页整个藏起时卸载），换 suite 不卸载。 */}
+            {/* 登入彈窗與切換確認框：壽命與首頁 surface 相同（首頁整個藏起時解除安裝），換 suite 不解除安裝。 */}
             <LibraryAccountHost
                 account={model.account}
                 theme={model.surfaceProps.theme}

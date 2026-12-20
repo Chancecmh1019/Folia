@@ -35,9 +35,9 @@ const UNKNOWN = Object.freeze([THINKING_OFF, THINKING_DEFAULT]);
 // [TokenHub·deep-thinking] Models whose thinking can be switched off. minimax-m3 takes only
 // adaptive and disabled; minimax-m3.1-flash is not in the table and is left to the fallback.
 const SWITCHES_OFF = /^(?:hy4-preview|hy3|deepseek.*|glm-5\.2|glm-5v-turbo|kimi-k2\.6|kimi-k2\.5|qwen3\.5-.+|minimax-m3(?:-\d.*)?)$/;
-// "enabled（不支持关闭）" with low among their reasoning_effort values.
+// "enabled（不支援關閉）" with low among their reasoning_effort values.
 const TURNS_DOWN = /^(?:glm-5\.3.*|kimi-k3(?:-.+)?)$/;
-// "enabled（不支持关闭）" with no reasoning_effort listed: nothing to send.
+// "enabled（不支援關閉）" with no reasoning_effort listed: nothing to send.
 const ALWAYS_ON = /^(?:kimi-k2\.7-code.*|minimax-m2\.7|minimax-m2\.5)$/;
 
 // [TokenHub·130079] Sampling support depends on the model: the Hunyuan, DeepSeek and Qwen models

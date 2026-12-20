@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-# 当前文件：校验 Docker 稳定版本，并可验证版本相对上一版本递增。
+# 當前檔案：校驗 Docker 穩定版本，並可驗證版本相對上一版本遞增。
 version_file="${1:-deploy/docker/VERSION}"
 previous_version="${2:-}"
 version="$(tr -d '[:space:]' < "$version_file")"

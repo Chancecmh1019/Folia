@@ -3,9 +3,9 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it, vi } from 'vitest';
 
 // test/unit/player-panel/localFavoriteHeart.test.ts
-// 本地收藏的端到端回归：点一次红心之后，面板上的红心必须当场变亮。
-// 两条曾经各自让它失效的路径都在这里：memo 依赖用了身份恒定的 isFoliaSongLiked，
-// 以及重复导入的副本被写成 canonical id 后读不回来。
+// 本地收藏的端到端迴歸：點一次紅心之後，面板上的紅心必須當場變亮。
+// 兩條曾經各自讓它失效的路徑都在這裡：memo 依賴用了身份恆定的 isFoliaSongLiked，
+// 以及重複匯入的副本被寫成 canonical id 後讀不回來。
 
 const env = vi.hoisted(() => {
     const entries = new Map<string, string>();
@@ -76,7 +76,7 @@ describe('local favorite heart', () => {
         (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
         env.cache = new Map();
         env.songs = [canonicalSong, duplicateSong];
-        // 歌单服务在自己的事务里直接读曲库表和缓存表，不经过上面 mock 的 db 模块。
+        // 歌單服務在自己的事務裡直接讀曲庫表和快取表，不經過上面 mock 的 db 模組。
         await appDatabase.delete();
         await appDatabase.open();
         await appDatabase.local_music.bulkPut([canonicalSong, duplicateSong]);
@@ -123,7 +123,7 @@ describe('local favorite heart', () => {
         await act(async () => { await loadLocalSongs(); });
         expect(likedStates.at(-1)).toBe(false);
 
-        // 写完之后歌单的 store 自己跟着重读（服务会叫一声），handleLike 不再等它：这里等到面板跟上。
+        // 寫完之後歌單的 store 自己跟著重讀（服務會叫一聲），handleLike 不再等它：這裡等到面板跟上。
         await act(async () => { await handleLike(); });
         await act(async () => { await vi.waitFor(() => expect(likedStates.at(-1)).toBe(true)); });
 

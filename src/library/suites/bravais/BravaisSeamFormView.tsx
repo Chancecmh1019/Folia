@@ -6,14 +6,14 @@ import type { BravaisSeamForm } from './bravaisSeamModels';
 import { BravaisSeamFlip } from './BravaisSeamFlip';
 
 // src/library/suites/bravais/BravaisSeamFormView.tsx
-// 缝的表单态（设计稿 §10.1「表单态」）：缝原地翻成输入框、确认或选择列表，完成或取消后再翻回。不是导航，不写 history。
-// - rename：横排输入框（初值是现在的名字），Enter 提交，没改成就停在这里并显示原因；
-// - confirm-delete：标题 + 说明 +「删除 / 取消」，确认按钮拿到焦点（Enter 确认）；
-// - pick-playlist：可写的 Navidrome 歌单（横排列表，与面板列表同一种行），顶上「新建歌单…」在同一个表单里展开输入框；
-// - pick-daily-style：每日推荐的风格（#938），一排分组、这一组的风格，选几个再「保存」。选到一半的风格记在这里，不经过层描述。
-// 输入框是非受控的：打字不经过层描述（不让 stage 每个字都重算），只在提交时把值交给 surface。
-// Esc：输入框里自己处理（先收起新建输入框，再撤销）；焦点在按钮上时由墙的 Esc 阶梯的「表单」一级撤销。
-// 「新建歌单…」与它展开的输入框之间翻一格（绕 X 轴，BravaisSeamFlip）；出错的一行淡入（CSS）。
+// 縫的表單態（設計稿 §10.1「表單態」）：縫原地翻成輸入框、確認或選擇列表，完成或取消後再翻回。不是導航，不寫 history。
+// - rename：橫排輸入框（初值是現在的名字），Enter 提交，沒改成就停在這裡並顯示原因；
+// - confirm-delete：標題 + 說明 +「刪除 / 取消」，確認按鈕拿到焦點（Enter 確認）；
+// - pick-playlist：可寫的 Navidrome 歌單（橫排列表，與面板列表同一種行），頂上「新建歌單…」在同一個表單裡展開輸入框；
+// - pick-daily-style：每日推薦的風格（#938），一排分組、這一組的風格，選幾個再「儲存」。選到一半的風格記在這裡，不經過層描述。
+// 輸入框是非受控的：打字不經過層描述（不讓 stage 每個字都重算），只在提交時把值交給 surface。
+// Esc：輸入框裡自己處理（先收起新建輸入框，再撤銷）；焦點在按鈕上時由牆的 Esc 階梯的「表單」一級撤銷。
+// 「新建歌單…」與它展開的輸入框之間翻一格（繞 X 軸，BravaisSeamFlip）；出錯的一行淡入（CSS）。
 
 const FormInput: React.FC<{
     initial: string;
@@ -55,7 +55,7 @@ const FormInput: React.FC<{
     );
 };
 
-/** 风格选择：打开时从账号现在的选择开始、停在它那一组；一次只能选同一组里的（core/collection/dailyStyle）。 */
+/** 風格選擇：開啟時從賬號現在的選擇開始、停在它那一組；一次只能選同一組裡的（core/collection/dailyStyle）。 */
 const DailyStylePicker: React.FC<{ form: BravaisSeamForm }> = ({ form }) => {
     const groups = form.dailyStyle?.groups ?? [];
     const initial = form.dailyStyle?.selection ?? null;

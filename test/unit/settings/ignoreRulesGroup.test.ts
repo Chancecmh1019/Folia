@@ -15,7 +15,7 @@ import { LOCAL_MUSIC_UPDATED_EVENT } from '@/services/localMusicEvents';
 import { setStatusMessage } from '@/stores/useStatusMessageStore';
 
 // test/unit/settings/ignoreRulesGroup.test.ts
-// The 忽略规则 group on the 本地曲库 page: a new .foliaignore never starts over a file already on disk, a refused
+// The 忽略規則 group on the 本地曲庫 page: a new .foliaignore never starts over a file already on disk, a refused
 // read is not reported as a folder taken back in, answers that come back late never replace newer ones, edits not
 // saved are not thrown away without asking, and a save that would take songs out of the library is confirmed first.
 

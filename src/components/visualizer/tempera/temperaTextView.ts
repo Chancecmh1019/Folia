@@ -26,7 +26,7 @@ export interface TemperaGlyphView {
     shadowDX: number;
     shadowDY: number;
     /**
-     * 字号即远近: 1 for the shot's biggest glyphs (nearest), down to 0 for ones well under half
+     * 字號即遠近: 1 for the shot's biggest glyphs (nearest), down to 0 for ones well under half
      * their size (furthest). The frame lightens far glyphs and moves them with the camera less.
      */
     depth: number;

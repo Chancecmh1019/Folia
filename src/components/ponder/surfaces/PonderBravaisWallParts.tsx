@@ -38,10 +38,10 @@ import {
 import type { PonderRelativeRect } from '../../../types/ponder';
 
 // src/components/ponder/surfaces/PonderBravaisWallParts.tsx
-// bravais 墙合成界面的零件：一张磁贴（歌曲满版海报、集合叠页边、歌手双色调人像、特殊卡的强调色标签、聚焦卡）、
-// 首页窄缝与集合信息条的轮廓、右下角工具按钮与工具面板。只画结构与样子，不挂真实 store；
-// 位置一律来自 ponderBravaisGeometry，与 bravaisWall.target.ts 的锚点是同一组数。
-// 样子照真实 bravais（直角海报、底部压暗、左上角 11px 粗体标签、强调色底的特殊标签、右下两层错开的页边）缩小着画。
+// bravais 牆合成介面的零件：一張磁貼（歌曲滿版海報、集合疊頁邊、歌手雙色調人像、特殊卡的強調色標籤、聚焦卡）、
+// 首頁窄縫與集合資訊條的輪廓、右下角工具按鈕與工具面板。只畫結構與樣子，不掛真實 store；
+// 位置一律來自 ponderBravaisGeometry，與 bravaisWall.target.ts 的錨點是同一組數。
+// 樣子照真實 bravais（直角海報、底部壓暗、左上角 11px 粗體標籤、強調色底的特殊標籤、右下兩層錯開的頁邊）縮小著畫。
 
 export const BRAVAIS_WALL_BACKGROUND = '#0c0c10';
 const SEAM_PAPER = '#16161b';
@@ -53,7 +53,7 @@ const KIND_LABEL_KEYS: Record<BravaisWallItem['kind'], string> = {
     folder: 'libraryBravais.kind.folder',
     feed: 'libraryBravais.kind.feed',
 };
-/** 首页窄缝的四个页签（歌单 / 电台 / 专辑 / 本地），文案与真实页签同一份。 */
+/** 首頁窄縫的四個頁籤（歌單 / 電臺 / 專輯 / 本地），文案與真實頁籤同一份。 */
 const SEAM_TAB_KEYS = ['home.playlists', 'home.radioTab', 'home.albums', 'localMusic.folder'] as const;
 const SPECIAL_ICONS: Record<BravaisSpecial, LucideIcon> = {
     liked: Heart,
@@ -62,9 +62,9 @@ const SPECIAL_ICONS: Record<BravaisSpecial, LucideIcon> = {
 };
 
 /**
- * 墙面底色 + 左上强调色、右下第二色两团光晕（真实墙面的样子，光晕钉在视口上）。
- * 只画 page 里的一块（rect）时，把整幅背景按 page 的尺寸摆好、只露出这一块 —— 盖在墙上的那几块
- * 「空墙面」（换页签退场、聚焦卡那一块）和底下的墙面连成一片，看不出接缝。
+ * 牆面底色 + 左上強調色、右下第二色兩團光暈（真實牆面的樣子，光暈釘在視口上）。
+ * 只畫 page 裡的一塊（rect）時，把整幅背景按 page 的尺寸擺好、只露出這一塊 —— 蓋在牆上的那幾塊
+ * 「空牆面」（換頁簽退場、聚焦卡那一塊）和底下的牆面連成一片，看不出接縫。
  */
 export const pageBackgroundFor = (rect: PonderRelativeRect, accent: string): React.CSSProperties => {
     const left = rect.left ?? 0;
@@ -82,7 +82,7 @@ export const pageBackgroundFor = (rect: PonderRelativeRect, accent: string): Rea
     };
 };
 
-/** 墙后透出来的「可视化」：几团流动的颜色加两行歌词。窗与全透明档的磁贴透出的是它。 */
+/** 牆後透出來的「視覺化」：幾團流動的顏色加兩行歌詞。窗與全透明檔的磁貼透出的是它。 */
 export const BravaisVisualizerBackdrop: React.FC<{ accent: string }> = ({ accent }) => (
     <div
         data-ponder-bravais-visualizer
@@ -105,10 +105,10 @@ const coverBackground = (hue: number) => (
 
 const SHADE = 'linear-gradient(to top, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.18) 48%, transparent 70%)';
 
-/** 集合的叠页边：右下两层错开的页，落在磁贴间距里，不占内容面积。 */
+/** 集合的疊頁邊：右下兩層錯開的頁，落在磁貼間距裡，不佔內容面積。 */
 const STACK_EDGES = '2px 2px 0 0 #3b3b46, 2px 2px 0 1px rgba(0, 0, 0, 0.55), 4px 4px 0 0 #2a2a33';
 
-/** 一个标签：歌曲是序号，集合是「种类 · N」，特殊集合换成强调色底 + 小图标。 */
+/** 一個標籤：歌曲是序號，集合是「種類 · N」，特殊集合換成強調色底 + 小圖示。 */
 const TileBadge: React.FC<{ item: BravaisWallItem; accent: string; dim?: boolean }> = ({ item, accent, dim }) => {
     const { t } = useTranslation();
     const special = item.special ? SPECIAL_ICONS[item.special] : null;
@@ -134,7 +134,7 @@ const TileBadge: React.FC<{ item: BravaisWallItem; accent: string; dim?: boolean
     );
 };
 
-/** 标题与副标题的占位条。歌手的名字放大约 1.3 倍、没有副标题。 */
+/** 標題與副標題的佔位條。歌手的名字放大約 1.3 倍、沒有副標題。 */
 const TileTitle: React.FC<{ item: BravaisWallItem; large?: boolean }> = ({ item, large }) => {
     const portrait = item.kind === 'artist';
     const scale = large ? 2.4 : portrait ? 1.3 : 1;
@@ -151,7 +151,7 @@ const TileTitle: React.FC<{ item: BravaisWallItem; large?: boolean }> = ({ item,
     );
 };
 
-/** 歌手的人像：头 + 肩的剪影。双色调时是暗端底 + 亮端剪影，恢复原色时是封面色。 */
+/** 歌手的人像：頭 + 肩的剪影。雙色調時是暗端底 + 亮端剪影，恢復原色時是封面色。 */
 const Portrait: React.FC<{ hue: number; colored: boolean }> = ({ hue, colored }) => (
     <span
         data-ponder-bravais-portrait={colored ? 'color' : 'duotone'}
@@ -174,17 +174,17 @@ export type BravaisTileProps = {
     rect: PonderRelativeRect;
     accent: string;
     slotKey?: string;
-    /** 全透明档：不画封面，只留标题排版与底部压暗（下面是透出来的可视化）。 */
+    /** 全透明檔：不畫封面，只留標題排版與底部壓暗（下面是透出來的視覺化）。 */
     clear?: boolean;
-    /** 歌手恢复原色（悬停 / 聚焦 / 正在播放）。 */
+    /** 歌手恢復原色（懸停 / 聚焦 / 正在播放）。 */
     colored?: boolean;
-    /** 键盘焦点环（发丝线 + 主色环）。 */
+    /** 鍵盤焦點環（髮絲線 + 主色環）。 */
     focused?: boolean;
-    /** 不画叠页边（全透明档下页边照画，这里留给调用方决定）。 */
+    /** 不畫疊頁邊（全透明檔下頁邊照畫，這裡留給呼叫方決定）。 */
     flat?: boolean;
 };
 
-/** 墙上的一张磁贴。 */
+/** 牆上的一張磁貼。 */
 export const BravaisTile: React.FC<BravaisTileProps> = ({ item, rect, accent, slotKey, clear, colored, focused, flat }) => {
     const stack = !flat && (item.kind === 'album' || item.kind === 'playlist' || item.kind === 'folder' || (item.kind === 'feed' && item.special !== 'personal-fm'));
     const shadows = [
@@ -212,14 +212,14 @@ export const BravaisTile: React.FC<BravaisTileProps> = ({ item, rect, accent, sl
     );
 };
 
-/** 缝的纸：实色档是不透明的纸；透光档换成同色的半透明纸，隐约透出后面的可视化。 */
+/** 縫的紙：實色檔是不透明的紙；透光檔換成同色的半透明紙，隱約透出後面的視覺化。 */
 const seamFrame = (rect: PonderRelativeRect, translucent = false): React.CSSProperties => ({
     ...relativeRectStyle(rect),
     backgroundColor: translucent ? 'rgba(22, 22, 27, 0.8)' : SEAM_PAPER,
     boxShadow: '0 0 18px rgba(0, 0, 0, 0.55)',
 });
 
-/** 首页窄缝：「书库」、折叠、竖排页签、直达入口、账户、工具格。`activeTab` 是亮着的那个页签。 */
+/** 首頁窄縫：「書庫」、摺疊、豎排頁籤、直達入口、賬戶、工具格。`activeTab` 是亮著的那個頁籤。 */
 export const BravaisHomeSeam: React.FC<{ activeTab: number; accent: string; translucent?: boolean }> = ({ activeTab, accent, translucent }) => {
     const { t } = useTranslation();
     return (
@@ -243,7 +243,7 @@ export const BravaisHomeSeam: React.FC<{ activeTab: number; accent: string; tran
                     {t(SEAM_TAB_KEYS[index])}
                 </span>
             ))}
-            {/* 直达入口：并排的两列竖排短名。 */}
+            {/* 直達入口：並排的兩列豎排短名。 */}
             <span className="absolute inset-x-[14%] top-[64%] flex h-[10%] justify-center gap-[12%] text-[6.5px] text-white/55">
                 {(['liked', 'cloud'] as const).map(kind => (
                     <span key={kind} className="max-h-full overflow-hidden whitespace-nowrap" style={{ writingMode: 'vertical-rl' }}>
@@ -262,7 +262,7 @@ export const BravaisHomeSeam: React.FC<{ activeTab: number; accent: string; tran
     );
 };
 
-/** 集合层的完整信息条（压窄着画）：‹ 与面包屑、过滤位、引号与竖排标题、播放全部与工具。 */
+/** 集合層的完整資訊條（壓窄著畫）：‹ 與麵包屑、過濾位、引號與豎排標題、播放全部與工具。 */
 export const BravaisCollectionSeam: React.FC<{ accent: string }> = ({ accent }) => (
     <div data-ponder-bravais-seam="collection" style={seamFrame(G.seam)}>
         <span className="absolute left-[10%] top-[2.5%] flex aspect-square w-[22%] items-center justify-center rounded-full bg-white/10">
@@ -289,7 +289,7 @@ const TOOL_BUTTON_STYLE: React.CSSProperties = {
     boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.12)',
 };
 
-/** 右下角工具按钮。打开时图标换成 ×。 */
+/** 右下角工具按鈕。開啟時圖示換成 ×。 */
 export const BravaisToolsButton: React.FC<{ open?: boolean }> = ({ open }) => {
     const Icon = open ? X : Settings2;
     return (
@@ -307,7 +307,7 @@ const LOOK_VALUE_KEYS = {
 
 export type BravaisLook = keyof typeof LOOK_VALUE_KEYS;
 
-/** 工具面板：顶上六格纯图标一次性动作、音量、「墙面外观」下的透光 / 叠色、开关灯。 */
+/** 工具面板：頂上六格純圖示一次性動作、音量、「牆面外觀」下的透光 / 疊色、開關燈。 */
 export const BravaisToolsPanel: React.FC<{ accent: string; look: BravaisLook }> = ({ accent, look }) => {
     const { t } = useTranslation();
     const quick: LucideIcon[] = [Shuffle, Sparkles, ListMusic, PanelsTopLeft, Disc3, Settings];
@@ -365,7 +365,7 @@ export const BravaisToolsPanel: React.FC<{ accent: string; look: BravaisLook }> 
     );
 };
 
-/** 聚焦卡（6×6 就地展开的歌）：大标题、歌手 · 专辑 · 时长、底部按钮排。 */
+/** 聚焦卡（6×6 就地展開的歌）：大標題、歌手 · 專輯 · 時長、底部按鈕排。 */
 export const BravaisFocusCard: React.FC<{
     item: BravaisWallItem;
     accent: string;
@@ -389,7 +389,7 @@ export const BravaisFocusCard: React.FC<{
         >
             <span className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.82), transparent 62%), linear-gradient(to right, rgba(0,0,0,0.35), transparent 60%)' }} />
             <TileBadge item={item} accent={accent} />
-            {/* 大标题（真实的是 clamp(48px, 6vw, 82px) 的粗体字）：两行粗条。 */}
+            {/* 大標題（真實的是 clamp(48px, 6vw, 82px) 的粗體字）：兩行粗條。 */}
             <span className="absolute left-[6%] top-[50%] h-[6.5%] w-[58%] rounded-[3px] bg-white/90" />
             <span className="absolute left-[6%] top-[59%] h-[6.5%] w-[34%] rounded-[3px] bg-white/90" />
             <span className="absolute left-[6%] top-[70%] flex h-[3.4%] w-[60%] items-center gap-[4%]">
@@ -421,7 +421,7 @@ export const BravaisFocusCard: React.FC<{
     );
 };
 
-/** 方便调用方按 slot 列表批量画磁贴。 */
+/** 方便呼叫方按 slot 列表批次畫磁貼。 */
 export const BravaisTiles: React.FC<{
     slots: readonly BravaisSlot[];
     itemFor: (slot: BravaisSlot) => BravaisWallItem | null;

@@ -18,12 +18,12 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/artistEntrance.probe.tsx
 
 /**
- * 真的歌手页（ArtistGridView）加真的转场 overlay，平台是假的：歌手资料、热门歌曲、专辑各隔一段
- * 时间才答（地址上的 `detail`、`songs`、`albums`，毫秒）。图片地址在 `/__probe_img__/` 下，
- * 由测试脚本拦下来、隔一段时间再给，用来看图片晚到时的样子。
- * 两条进入的路：点圆头像卡片（探索页那样，卡片飞到头像上），或点“按名字打开”（没有卡片可飞）。
- * 在歌手页点开一张专辑，到的是一张只有替身卡的假专辑页；它的“返回”做的事和宿主一样（先量中间
- * 那张卡、备好飞回去的那一程，再改导航），用来看回到歌手页时的样子。
+ * 真的歌手頁（ArtistGridView）加真的轉場 overlay，平臺是假的：歌手資料、熱門歌曲、專輯各隔一段
+ * 時間才答（地址上的 `detail`、`songs`、`albums`，毫秒）。圖片地址在 `/__probe_img__/` 下，
+ * 由測試指令碼攔下來、隔一段時間再給，用來看圖片晚到時的樣子。
+ * 兩條進入的路：點圓頭像卡片（探索頁那樣，卡片飛到頭像上），或點“按名字開啟”（沒有卡片可飛）。
+ * 在歌手頁點開一張專輯，到的是一張只有替身卡的假專輯頁；它的“返回”做的事和宿主一樣（先量中間
+ * 那張卡、備好飛回去的那一程，再改導航），用來看回到歌手頁時的樣子。
  */
 const PROVIDER_ID = 'artist-probe';
 const query = new URLSearchParams(window.location.search);
@@ -152,7 +152,7 @@ const ArtistEntranceProbe: React.FC = () => {
         >
             <div style={{ visibility: snapshot ? 'hidden' : 'visible', transition: `visibility 0s linear ${snapshot ? 0.45 : 0}s` }}>
                 <button type="button" data-probe-action="open-by-name" className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs" onClick={open}>
-                    按名字打开（没有卡片可飞）
+                    按名字開啟（沒有卡片可飛）
                 </button>
                 <button
                     type="button"

@@ -5,7 +5,7 @@ import { AVATAR_GRID_SIZE, MAX_VISIBLE_MESSAGES } from './cappellaConstants';
 import { measureBubbleText } from './cappellaBubbleMetrics';
 
 // src/components/visualizer/cappella/cappellaMessageLayout.ts
-// 消息列表的视口取舍与展示派生：头像位置、高度估算、可见消息筛选、消息状态、气泡配色、时间戳格式。
+// 訊息列表的視口取捨與展示派生：頭像位置、高度估算、可見訊息篩選、訊息狀態、氣泡配色、時間戳格式。
 
 export const getAvatarPosition = (avatarIndex: number) => {
     const safeIndex = ((avatarIndex % 9) + 9) % 9;
@@ -19,7 +19,7 @@ export const getAvatarPosition = (avatarIndex: number) => {
 };
 
 /**
- * 估算特定消息渲染后的高度，用于动态控制可见消息列表的行数，避免超出视口。
+ * 估算特定訊息渲染後的高度，用於動態控制可見訊息列表的行數，避免超出視口。
  */
 const getEstimatedMessageHeight = (
     message: CappellaMessage,
@@ -34,7 +34,7 @@ const getEstimatedMessageHeight = (
         const scaleOverflow = isActive && motionConfig.activeScale > 1
             ? Math.ceil(imageSize * (motionConfig.activeScale - 1))
             : 0;
-        return imageSize + scaleOverflow + 48 + 12; // 图像高度 + 缩放上溢 + pt-12 (48px) padding + gap-3 (12px) 间距
+        return imageSize + scaleOverflow + 48 + 12; // 影像高度 + 縮放上溢 + pt-12 (48px) padding + gap-3 (12px) 間距
     }
 
     const fontSize = message.kind === 'title'
@@ -61,11 +61,11 @@ const getEstimatedMessageHeight = (
         ? Math.ceil(renderedHeight * (motionConfig.activeScale - 1))
         : 0;
 
-    return renderedHeight + scaleOverflow + 12; // 气泡实际高度 + 缩放上溢 + gap-3 (12px) 间距
+    return renderedHeight + scaleOverflow + 12; // 氣泡實際高度 + 縮放上溢 + gap-3 (12px) 間距
 };
 
 /**
- * 根据视口高度以及所有消息的累积估算高度，动态筛选在视口中展示的最新歌词消息列表，从而防止底部超出。
+ * 根據視口高度以及所有訊息的累積估算高度，動態篩選在視口中展示的最新歌詞訊息列表，從而防止底部超出。
  */
 export const getVisibleMessages = (
     messages: CappellaMessage[],
@@ -90,12 +90,12 @@ export const getVisibleMessages = (
         return message.lineIndex <= visibleLineIndex;
     });
 
-    // 计算气泡展示区域的可用高度：总高度减去底部播放控制条区域 (~160px) 和顶部状态栏/间距 (~80px)
+    // 計算氣泡展示區域的可用高度：總高度減去底部播放控制條區域 (~160px) 和頂部狀態列/間距 (~80px)
     const usableHeight = Math.max(200, viewportHeight - 240);
     let accumulatedHeight = 0;
     const result: CappellaMessage[] = [];
 
-    // 从最新消息（数组末尾）反向往前进行累加，防止下方溢出
+    // 從最新訊息（陣列末尾）反向往前進行累加，防止下方溢位
     for (let i = visible.length - 1; i >= 0; i--) {
         const message = visible[i];
         const timedData = isTimedMessage(message) ? message : null;
@@ -110,7 +110,7 @@ export const getVisibleMessages = (
         );
 
         if (accumulatedHeight + estHeight > usableHeight && result.length >= 2) {
-            // 保留至少 2 条消息做为上下文，其余超出高度的不再包括
+            // 保留至少 2 條訊息做為上下文，其餘超出高度的不再包括
             break;
         }
 

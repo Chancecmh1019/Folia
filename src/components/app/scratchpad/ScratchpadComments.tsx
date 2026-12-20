@@ -17,15 +17,15 @@ import { commentCountsLabel } from './commentCards';
 import type { ScratchpadPlayback } from './ScratchpadHost';
 
 // src/components/app/scratchpad/ScratchpadComments.tsx
-// 速记簿第四页「评论」：歌曲的本地评论（标签 + 评论 + 时间轴注释，数据在 src/components/song-notes/，单独长期存）。
-// 收起的面板（设计稿 G 组 Comments）默认看正在播的那首：上半截歌曲头、标签、小时间轴（ScratchpadCommentsHead），中间评论列表
-// （按写的时间 / 按时间轴两种排法），底下输入框（ScratchpadCommentComposer）。从最近评论、展开整页的卡点进来的是那一首，
-// 顶上出「回到正在播放」。没有歌在播、也没在看哪一首时，写问候和最近评论过的几首。
-// 展开整页按标签分组（ScratchpadCommentsSheet）：整组动作、整理标签、批量打标签、搜索。
+// 速記簿第四頁「評論」：歌曲的本地評論（標籤 + 評論 + 時間軸註釋，資料在 src/components/song-notes/，單獨長期存）。
+// 收起的面板（設計稿 G 組 Comments）預設看正在播的那首：上半截歌曲頭、標籤、小時間軸（ScratchpadCommentsHead），中間評論列表
+// （按寫的時間 / 按時間軸兩種排法），底下輸入框（ScratchpadCommentComposer）。從最近評論、展開整頁的卡點進來的是那一首，
+// 頂上出「回到正在播放」。沒有歌在播、也沒在看哪一首時，寫問候和最近評論過的幾首。
+// 展開整頁按標籤分組（ScratchpadCommentsSheet）：整組動作、整理標籤、批次打標籤、搜尋。
 
 const RECENT_IN_PANEL = 12;
 
-/** 这台设备上有「音乐笔记」模组的库时提示一次：去设置 · 存储与备份「备份与导入」导入，或者不再提示。 */
+/** 這臺裝置上有「音樂筆記」模組的庫時提示一次：去設定 · 儲存與備份「備份與匯入」匯入，或者不再提示。 */
 const ModImportHint: React.FC<{ count: number }> = ({ count }) => {
     const { t } = useTranslation();
     return (
@@ -53,7 +53,7 @@ const ModImportHint: React.FC<{ count: number }> = ({ count }) => {
 type ScratchpadCommentsProps = {
     playback: ScratchpadPlayback;
     expanded: boolean;
-    /** 展开整页里点了一张卡：收回面板去看那一首。 */
+    /** 展開整頁裡點了一張卡：收回面板去看那一首。 */
     onCollapse: () => void;
 };
 
@@ -62,7 +62,7 @@ const ScratchpadComments: React.FC<ScratchpadCommentsProps> = ({ playback, expan
     const displaySong = usePlaybackStore(selectDisplaySong);
     const playing = displaySong && !isStagePlaybackSong(displaySong) ? displaySong : null;
     const playingKey = playing ? getPlaybackSongKey(playing) : null;
-    // 播放器量出来的歌长（换歌时变一次）：不少来源的 durationMs 是空的。
+    // 播放器量出來的歌長（換歌時變一次）：不少來源的 durationMs 是空的。
     const playingDuration = usePlaybackStore(selectDisplayDuration);
     const viewing = useSongNotesStore(state => state.viewing);
     const view = useSongNotesStore(state => state.view);

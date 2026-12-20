@@ -1,7 +1,7 @@
 import type { SceneView } from './sonnetSceneBuilder';
 
 // src/components/visualizer/sonnet/sonnetOutroBlur.ts
-// 片尾模糊：片尾海报升起时给最后一段场景挂一个 BlurFilter，强度随片尾帧变化；回到 0 或换场景时摘下销毁。
+// 片尾模糊：片尾海報升起時給最後一段場景掛一個 BlurFilter，強度隨片尾幀變化；回到 0 或換場景時摘下銷燬。
 type PixiModule = typeof import('pixi.js');
 
 /** The outro blur runs at this share of the canvas resolution. */

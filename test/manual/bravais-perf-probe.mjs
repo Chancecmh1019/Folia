@@ -7,14 +7,14 @@ import { createProcessSampler, sampleByType } from './chromiumProcessMemory.mjs'
 // test/manual/bravais-perf-probe.mjs
 
 /**
- * 用一个有界面的 Chromium 跑 bravais 性能探针（dev/probes/bravais-perf，?probe=bravaisPerf&autorun=1）的整套矩阵，
- * 跑完把 JSON 写到磁盘、在终端打印结果表。每一轮进入「停稳」阶段时按进程采一次工作集（renderer / gpu-process），
- * 用来比较实色档卸载 visualizer（solid）与不卸载（solid-keep）的内存——performance.memory 只有 JS 堆，看不到 GPU。
+ * 用一個有介面的 Chromium 跑 bravais 效能探針（dev/probes/bravais-perf，?probe=bravaisPerf&autorun=1）的整套矩陣，
+ * 跑完把 JSON 寫到磁碟、在終端列印結果表。每一輪進入「停穩」階段時按程序採一次工作集（renderer / gpu-process），
+ * 用來比較實色檔解除安裝 visualizer（solid）與不解除安裝（solid-keep）的記憶體——performance.memory 只有 JS 堆，看不到 GPU。
  *
- * 为什么是脚本而不是手开浏览器：整套矩阵要几十分钟，页面必须一直在前台、而且只能有这一个探针页面
- * （两个页面同时跑绘光会争同一块 GPU，读数作废）。脚本自己开一个独立的 Chromium，不碰日常浏览器。
+ * 為什麼是指令碼而不是手開瀏覽器：整套矩陣要幾十分鐘，頁面必須一直在前臺、而且只能有這一個探針頁面
+ * （兩個頁面同時跑繪光會爭同一塊 GPU，讀數作廢）。指令碼自己開一個獨立的 Chromium，不碰日常瀏覽器。
  *
- * 前置：另开一个终端跑 dev server，例如 `npm run dev`（3000）。
+ * 前置：另開一個終端跑 dev server，例如 `npm run dev`（3000）。
  *
  * 用法：
  *   npm run manual:bravais-perf
@@ -22,8 +22,8 @@ import { createProcessSampler, sampleByType } from './chromiumProcessMemory.mjs'
  *   npm run manual:bravais-perf -- --port 4177 --query "&items=500&looks=solid,solid-keep&scenarios=idle,pan"
  *   npm run manual:bravais-perf -- --channel chrome --out D:/perf/bravais.json
  *
- * --query 原样拼在探针 URL 后面（参数见 dev/probes/bravais-perf/README.md）。默认窗口最大化、用系统的 DPR
- * （贴近真实桌面）；--width / --height / --dpr 可以固定视口。不要最小化或遮住窗口：后台标签页的 rAF 会被节流。
+ * --query 原樣拼在探針 URL 後面（引數見 dev/probes/bravais-perf/README.md）。預設視窗最大化、用系統的 DPR
+ * （貼近真實桌面）；--width / --height / --dpr 可以固定視口。不要最小化或遮住視窗：後臺標籤頁的 rAF 會被節流。
  */
 
 const parseArgs = () => {
@@ -79,7 +79,7 @@ const fixedViewport = options.width > 0 && options.height > 0;
 const context = await chromium.launchPersistentContext(userDataDir, {
     headless: !options.headed,
     channel: options.channel || undefined,
-    // --enable-precise-memory-info：performance.memory 不再按 100KB 量化、按时间缓存。
+    // --enable-precise-memory-info：performance.memory 不再按 100KB 量化、按時間快取。
     args: ['--no-sandbox', '--enable-precise-memory-info', ...(fixedViewport ? [] : ['--start-maximized'])],
     viewport: fixedViewport ? { width: options.width, height: options.height } : null,
     deviceScaleFactor: fixedViewport && options.dpr > 0 ? options.dpr : undefined,
@@ -96,7 +96,7 @@ console.log(`[bravais-perf] ${url}`);
 await page.goto(url);
 await page.waitForFunction(() => Boolean(window.__bravaisPerfProbe), null, { timeout: 60_000 });
 
-// 每轮进入「停稳」时采一次进程内存（PowerShell 采样本身要占一点 CPU，放在不计入主读数的停稳阶段）。
+// 每輪進入「停穩」時採一次程序記憶體（PowerShell 取樣本身要佔一點 CPU，放在不計入主讀數的停穩階段）。
 const memoryByJob = new Map();
 let lastLabel = '';
 let status = null;
@@ -112,7 +112,7 @@ for (;;) {
             memoryByJob.set(status.done, sample);
         }
     }
-    // 跑完（done）、停掉（stopped，例如窗口被切到后台）或出错：不忙了，标签也不再是「某一轮 · 阶段」。
+    // 跑完（done）、停掉（stopped，例如視窗被切到後臺）或出錯：不忙了，標籤也不再是「某一輪 · 階段」。
     if (!status.busy && status.total > 0 && !status.label.includes('·')) break;
     await sleep(250);
 }
@@ -123,7 +123,7 @@ const { results, table } = await page.evaluate(() => ({
     table: window.__bravaisPerfProbe.table(),
 }));
 
-// 进程内存按组（条目数 × 场景 × 档位）取中位数，主要看 gpu-process 与 renderer。
+// 程序記憶體按組（條目數 × 場景 × 檔位）取中位數，主要看 gpu-process 與 renderer。
 const memoryRows = new Map();
 results.forEach((result, index) => {
     const sample = memoryByJob.get(index);

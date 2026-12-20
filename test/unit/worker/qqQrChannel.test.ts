@@ -3,13 +3,13 @@ import type { MqttConnect, MqttSocketHandlers } from '@yakult-green-tea/qq-music
 import { QqQrChannel, cloudflareMqttConnect } from '../../../worker/qqQrChannel';
 
 // test/unit/worker/qqQrChannel.test.ts
-// QQ 扫码登录通道的 Durable Object。
+// QQ 掃碼登入通道的 Durable Object。
 //
-// 它是这条通道在 Cloudflare 上唯一持有 MQTT 连接的地方，所以这里守的是三件会真的出问题的事：
-// 订阅要在二维码显示之前就位（clean session + unicast，之前发生的事不会补送）；一个二维码只能有
-// 一条 socket（多一条就是同一次登录多一份 wall-clock 计费）；以及连接一定关得掉。
+// 它是這條通道在 Cloudflare 上唯一持有 MQTT 連線的地方，所以這裡守的是三件會真的出問題的事：
+// 訂閱要在二維碼顯示之前就位（clean session + unicast，之前發生的事不會補送）；一個二維碼只能有
+// 一條 socket（多一條就是同一次登入多一份 wall-clock 計費）；以及連線一定關得掉。
 //
-// 用的是真的 codec：注入的是一个会按协议应答的假 broker，不是把监听器整个 mock 掉。
+// 用的是真的 codec：注入的是一個會按協議應答的假 broker，不是把監聽器整個 mock 掉。
 
 const varint = (value: number): Uint8Array => {
     const bytes: number[] = [];
@@ -57,7 +57,7 @@ const publish = (type: string, payload: Record<string, unknown>): Uint8Array =>
 
 const tick = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0));
 
-/** 一个按协议应答的假 broker：收到 CONNECT 回 CONNACK，收到 SUBSCRIBE 回 SUBACK。 */
+/** 一個按協議應答的假 broker：收到 CONNECT 回 CONNACK，收到 SUBSCRIBE 回 SUBACK。 */
 const createBroker = () => {
     const sockets: Array<{ handlers: MqttSocketHandlers; closed: boolean }> = [];
     const connect: MqttConnect = async (_url, _protocol, handlers) => {
@@ -142,9 +142,9 @@ describe('cloudflareMqttConnect', () => {
 describe('QqQrChannel', () => {
     describe('open', () => {
         it('only resolves once the subscription is live', async () => {
-            // 🔴 这条通道全部的正确性都压在这个顺序上：CONNECT 请求的是 clean session、订阅是
-            // unicast，订阅之前发生的扫码事件上游不会补送。先把二维码显示出去就等于发了一个可能
-            // 永远看不到结果的码。
+            // 🔴 這條通道全部的正確性都壓在這個順序上：CONNECT 請求的是 clean session、訂閱是
+            // unicast，訂閱之前發生的掃碼事件上游不會補送。先把二維碼顯示出去就等於發了一個可能
+            // 永遠看不到結果的碼。
             const broker = createBroker();
             const channel = new QqQrChannel(createState(), {}, broker.connect);
 
@@ -152,14 +152,14 @@ describe('QqQrChannel', () => {
 
             expect(response.status).toBe(200);
             expect(broker.sockets).toHaveLength(1);
-            // 订阅完成后监听器立刻记下 waiting，这就是「已就位」的可观测证据。
+            // 訂閱完成後監聽器立刻記下 waiting，這就是「已就位」的可觀測證據。
             const body = (await (await call(channel, '/poll', { budgetMs: 0 })).json()) as { events: unknown[] };
             expect(body.events).toEqual([{ type: 'waiting', payload: null }]);
         });
 
         it('never opens a second socket for the same code', async () => {
-            // 一个二维码两条连接就是同一次登录被计两份 wall-clock —— 出向 WebSocket 不支持
-            // hibernation，二维码活着的时候是按墙上时间收费的。
+            // 一個二維碼兩條連線就是同一次登入被計兩份 wall-clock —— 出向 WebSocket 不支援
+            // hibernation，二維碼活著的時候是按牆上時間收費的。
             const broker = createBroker();
             const channel = new QqQrChannel(createState(), {}, broker.connect);
 
@@ -188,7 +188,7 @@ describe('QqQrChannel', () => {
         });
 
         it('caps the lifetime at the upstream QR TTL', async () => {
-            // 计费面不能靠调用方自觉：即使有人送来一个荒唐的 ttl，连接也不该活过二维码本身。
+            // 計費面不能靠呼叫方自覺：即使有人送來一個荒唐的 ttl，連線也不該活過二維碼本身。
             const state = createState();
             const channel = new QqQrChannel(state, {}, createBroker().connect);
 
@@ -216,8 +216,8 @@ describe('QqQrChannel', () => {
             ((await response.json()) as { events: Array<{ type: string }> }).events.map(event => event.type);
 
         it('answers with the whole event list, not the new ones', async () => {
-            // 🔴 调用方是无状态的：它每次都把会话重建成 `waiting`。只回增量会让它永远停在 801，
-            // 用户扫了码界面却毫无反应。
+            // 🔴 呼叫方是無狀態的：它每次都把會話重建成 `waiting`。只回增量會讓它永遠停在 801，
+            // 使用者掃了碼介面卻毫無反應。
             const broker = createBroker();
             const channel = new QqQrChannel(createState(), {}, broker.connect);
             await open(channel);
@@ -239,7 +239,7 @@ describe('QqQrChannel', () => {
                 return response;
             });
             await tick();
-            // `waiting` 已经在列表里，但它正是调用方重建会话时就假定的状态，不值得叫醒它。
+            // `waiting` 已經在列表裡，但它正是呼叫方重建會話時就假定的狀態，不值得叫醒它。
             expect(settled).toBe(false);
 
             broker.deliver(publish('scanned', {}));
@@ -256,15 +256,15 @@ describe('QqQrChannel', () => {
         });
 
         it('reports a timeout for a channel that has no connection', async () => {
-            // DO 被回收过就没有 socket 了，这个二维码已经废了。重连没有意义（那是一条新的 MQTT
-            // 会话，扫码事件不会重来），所以如实说超时，让用户看到可重试的「已过期」而不是死转。
+            // DO 被回收過就沒有 socket 了，這個二維碼已經廢了。重連沒有意義（那是一條新的 MQTT
+            // 會話，掃碼事件不會重來），所以如實說超時，讓使用者看到可重試的「已過期」而不是死轉。
             const channel = new QqQrChannel(createState(), {}, createBroker().connect);
 
             expect(await eventsOf(await call(channel, '/poll', { budgetMs: 0 }))).toEqual(['timeout']);
         });
 
         it('keeps replaying the terminal event until the channel is released', async () => {
-            // 交换失败重试时还得能再拿到同一份 payload；停止投递的时机是调用方明确 `/close`。
+            // 交換失敗重試時還得能再拿到同一份 payload；停止投遞的時機是呼叫方明確 `/close`。
             const broker = createBroker();
             const channel = new QqQrChannel(createState(), {}, broker.connect);
             await open(channel);
@@ -318,7 +318,7 @@ describe('QqQrChannel', () => {
         });
 
         it('closes the socket when the alarm fires', async () => {
-            // 最后一道防线：`/close` 没送到、监听器也没能自己收尾时，计费仍然停得下来。
+            // 最後一道防線：`/close` 沒送到、監聽器也沒能自己收尾時，計費仍然停得下來。
             const broker = createBroker();
             const channel = new QqQrChannel(createState(), {}, broker.connect);
             await open(channel);

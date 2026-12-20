@@ -50,6 +50,6 @@ npm run preview
 | 本機音樂、轉場與音源整合 | `src/services/localMusicService.ts`、`src/services/automix/`、`sources/` |
 | 桌面程序與封裝 | `electron/`、`build/`、`packaging/` |
 
-文書使用四種語言；應用程式的介面語系另行維護，不因文件改用繁體中文而移除簡體中文。
+介面與主要文件均支援繁體中文、英文、日文與韓文。
 
 舊版 [開發說明快照](https://github.com/Chancecmh1019/Folia/blob/360aeedd3720ed716789c8d6c0cdaa201e1e0f86/docs/technical.md)保留上游整合及 Linux 視窗規則的歷史背景。它不是本發行版的現行下載、更新或部署指引。

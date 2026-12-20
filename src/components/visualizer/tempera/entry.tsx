@@ -24,7 +24,7 @@ export default defineVisualizer({
     labelFallback: 'Tempera',
     previewSeed: 'tempera',
     previewStartOffset: 0,
-    // 凝彩：上下色块分割与分割线
+    // 凝彩：上下色塊分割與分割線
     glyph: (
         <>
             <rect x="4" y="4" width="16" height="6.5" rx="1" />
@@ -35,10 +35,10 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Tempera',
         description: 'Switch to Tempera visualizer',
-        keywords: ['tempera', '凝彩', 'dancai', 'dc', '色块 pv', 'block pv'],
+        keywords: ['tempera', '凝彩', 'dancai', 'dc', '色塊 pv', 'block pv'],
     },
     usesWordSegmentation: true,
-    // 智能动感模式「墨染奥行」: the paper rests under a faint grey stain and an ink blot in its palette's accent spreads
+    // 智慧動感模式「墨染奧行」: the paper rests under a faint grey stain and an ink blot in its palette's accent spreads
     // over it on each kick and snare of the track's drum hits (htdemucs_gpu; temperaInkFlash.ts). The same switch
     // brings in the depth: blurred layers with parallax, a per-shot camera pan and size-as-depth glyphs (temperaDepth.ts).
     beatEffects: [{

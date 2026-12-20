@@ -1,5 +1,5 @@
 // src/components/shared/pillChrome.ts
-// 首页平台连接与网格页签共享的胶囊颜色；不装载任何 suite 或 React 组件。
+// 首頁平臺連線與網格頁籤共享的膠囊顏色；不裝載任何 suite 或 React 元件。
 
 /**
  * The look of the controls row under the home header. Pill and text colours come from the header's

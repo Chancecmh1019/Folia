@@ -1,10 +1,10 @@
 import type { FoliumSourceCovers } from '@folia/folium';
 
 // sources/qq/core/qqCovers.ts
-// covers@1：QQ 音乐的封面怎么按尺寸要。从宿主的内置规则（src/utils/coverUrl.ts 的两行 `qq`）搬来，和以前一样：
-// - 专辑封面与歌手头像在 y.gtimg.cn（也有 y.qq.com）的 photo_new 下，路径里的 `T00[12]R<尺寸>x<尺寸>M000` 是尺寸，
-//   去掉 `R…` 就是原图；
-// - 歌单封面在 qpic.y.qq.com，路径以尺寸结尾，只有 150、300、600 三档（600 就到原图了，实测 564）。
+// covers@1：QQ 音樂的封面怎麼按尺寸要。從宿主的內建規則（src/utils/coverUrl.ts 的兩行 `qq`）搬來，和以前一樣：
+// - 專輯封面與歌手頭像在 y.gtimg.cn（也有 y.qq.com）的 photo_new 下，路徑裡的 `T00[12]R<尺寸>x<尺寸>M000` 是尺寸，
+//   去掉 `R…` 就是原圖；
+// - 歌單封面在 qpic.y.qq.com，路徑以尺寸結尾，只有 150、300、600 三檔（600 就到原圖了，實測 564）。
 
 const QQ_COVER_HOSTNAMES = new Set(['y.gtimg.cn', 'y.qq.com']);
 const QQ_COVER_PATH_PATTERN = /(T00[12])(?:R(\d+)x\d+)?(M000)/;

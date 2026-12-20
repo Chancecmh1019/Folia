@@ -11,7 +11,7 @@ The contract and the rules live in `src/services/onlineMusic/README.md`. Read th
 
 - "Routing rules": how to classify the change (single-provider, user-selected provider, cross-provider, provider implementation), examples for each, and the identity rule.
 - "Public contract": which Omni method covers which capability, and what each returns.
-- "接入一个新平台": adding a whole provider (a source mod under `sources/<id>/`).
+- "接入一個新平臺": adding a whole provider (a source mod under `sources/<id>/`).
 
 What to keep in mind while working:
 

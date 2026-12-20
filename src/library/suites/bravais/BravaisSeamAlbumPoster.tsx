@@ -29,30 +29,30 @@ import './bravaisAlbumPoster.css';
 import BravaisSeamPlayScope from './BravaisSeamPlayScope';
 
 // src/library/suites/bravais/BravaisSeamAlbumPoster.tsx
-// 专辑页的海报（完整等级下的专辑页缝，见 bravaisSeamTarget 的 'poster'）：凝彩的视觉语言，参考稿 album.png 竖过来——
-// 上半是浅色点阵纸，封面斜着贴在上面（一条胶带、墨色硬阴影），旁边竖排一行碎字；一道斜线网纹把纸和下半的深色块切开；
-// 色块上是「专辑 · 年份」的小标签、奶油色带立体残影的大标题（标题里一个词放大错开）、强调色下划线、「歌手 · 首数 · 时长 ·
-// 流派」（带 id 的歌手名可以点开歌手页）、一句简介，最下面是播放全部 / 加入队列 / 收藏 / 「⋯ 更多」。色块上还有一个描边的水印大字。
-// 构图按专辑定死（bravaisPosterComposition 的 resolveAlbumComposition），颜色从封面取（bravaisPosterPalette 的专辑那套，
-// 变量写在 stage 根节点上）。缝里原有的功能都在：返回与面包屑、过滤当前页、补页进度、状态行与重试、结果提示。
-// 纸、色块、网纹、水印这些底子不缩；倾斜时文字、封面与按钮（bravais-poster-ui）缩进安全区。
-// 入场（挂载时放一次，换专辑按 layer.key 重新挂载）：纸从整张收到斜边、露出色块，封面落下贴上，标题每个词从不同方向
-// 拼上来、立体残影晚半拍，下划线拉出，信息与按钮依次浮上来，胶带最后贴上；降低动态效果时只淡入（bravaisAlbumPoster.css）。
-// 从墙上点专辑打开时，封面不是落下来，而是从被点的那张磁贴飞过来（bravaisCoverFlight）；返回时飞回去。
+// 專輯頁的海報（完整等級下的專輯頁縫，見 bravaisSeamTarget 的 'poster'）：凝彩的視覺語言，參考稿 album.png 豎過來——
+// 上半是淺色點陣紙，封面斜著貼在上面（一條膠帶、墨色硬陰影），旁邊豎排一行碎字；一道斜線網紋把紙和下半的深色塊切開；
+// 色塊上是「專輯 · 年份」的小標籤、奶油色帶立體殘影的大標題（標題裡一個詞放大錯開）、強調色下劃線、「歌手 · 首數 · 時長 ·
+// 流派」（帶 id 的歌手名可以點開歌手頁）、一句簡介，最下面是播放全部 / 加入佇列 / 收藏 / 「⋯ 更多」。色塊上還有一個描邊的水印大字。
+// 構圖按專輯定死（bravaisPosterComposition 的 resolveAlbumComposition），顏色從封面取（bravaisPosterPalette 的專輯那套，
+// 變數寫在 stage 根節點上）。縫裡原有的功能都在：返回與麵包屑、過濾當前頁、補頁進度、狀態行與重試、結果提示。
+// 紙、色塊、網紋、水印這些底子不縮；傾斜時文字、封面與按鈕（bravais-poster-ui）縮排安全區。
+// 入場（掛載時放一次，換專輯按 layer.key 重新掛載）：紙從整張收到斜邊、露出色塊，封面落下貼上，標題每個詞從不同方向
+// 拼上來、立體殘影晚半拍，下劃線拉出，資訊與按鈕依次浮上來，膠帶最後貼上；降低動態效果時只淡入（bravaisAlbumPoster.css）。
+// 從牆上點專輯開啟時，封面不是落下來，而是從被點的那張磁貼飛過來（bravaisCoverFlight）；返回時飛回去。
 
 const WIDE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 const TITLE_LINES = 3;
 
-/** 一段字占几格：中日韩文字一个字一格，其余按 0.62 格估。 */
+/** 一段字佔幾格：中日韓文字一個字一格，其餘按 0.62 格估。 */
 const columnsOf = (text: string) => [...text].reduce((sum, character) => sum + (WIDE.test(character) ? 1.02 : 0.62), 0);
 
-/** 标题字号按一行要放几格收：标题最多折成 TITLE_LINES 行，最长的那个词不能被折开。 */
+/** 標題字號按一行要放幾格收：標題最多折成 TITLE_LINES 行，最長的那個詞不能被折開。 */
 const titleColumns = (title: string) => {
     const longestWord = Math.max(0, ...title.split(/\s+/).filter(word => !WIDE.test(word)).map(columnsOf));
     return Math.max(2, longestWord, columnsOf(title) / TITLE_LINES);
 };
 
-/** 入场（封面飞来或落下、倾斜）放完的时刻，之后海报封面不再动。 */
+/** 入場（封面飛來或落下、傾斜）放完的時刻，之後海報封面不再動。 */
 const COVER_SETTLE_MS = 1300;
 
 const BravaisSeamAlbumPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSeamActions }> = ({ layer, actions }) => {
@@ -69,7 +69,7 @@ const BravaisSeamAlbumPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSe
     const coverUrl = album?.coverUrl ? getSizedCoverUrl(album.coverUrl, BRAVAIS_ALBUM_COVER_PX) : undefined;
     const style = {
         '--bravais-album-title-columns': titleColumns(title),
-        // 海报高度的百分比写成 cqh：纸往上延伸进出血后框变高了，百分比会跟着变，cqh 不会。
+        // 海報高度的百分比寫成 cqh：紙往上延伸進出血後框變高了，百分比會跟著變，cqh 不會。
         '--bravais-album-divider-left': `${composition.divider.left}cqh`,
         '--bravais-album-divider-right': `${composition.divider.right}cqh`,
         '--bravais-album-cover-deg': `${composition.coverDeg}deg`,
@@ -81,10 +81,10 @@ const BravaisSeamAlbumPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSe
         '--bravais-album-hero-deg': `${composition.hero.deg}deg`,
     } as React.CSSProperties;
     const year = album?.kicker;
-    // 歌手行收起时截在两行（#1097）：只有真的截掉了才给「展开全部」按钮。展开着时不量（不截了，量出来总是放得下）；
-    // 换专辑按 layer.key 重新挂载，展开状态随之归位。
-    // 截掉的那几位（中心落在两行之下）收起时不进焦点序列：缝里方向键聚焦不滚动（preventScroll），停上去就看不见了。
-    // 按 offsetTop 量（歌手行自己是定位元素），不按屏幕矩形：海报倾斜着，屏幕矩形是转过的外接框。
+    // 歌手行收起時截在兩行（#1097）：只有真的截掉了才給「展開全部」按鈕。展開著時不量（不截了，量出來總是放得下）；
+    // 換專輯按 layer.key 重新掛載，展開狀態隨之歸位。
+    // 截掉的那幾位（中心落在兩行之下）收起時不進焦點序列：縫裡方向鍵聚焦不滾動（preventScroll），停上去就看不見了。
+    // 按 offsetTop 量（歌手行自己是定位元素），不按螢幕矩形：海報傾斜著，螢幕矩形是轉過的外接框。
     const artistsRef = useRef<HTMLSpanElement>(null);
     const [artistsOpen, setArtistsOpen] = useState(false);
     const [artistsClamped, setArtistsClamped] = useState(false);
@@ -93,7 +93,7 @@ const BravaisSeamAlbumPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSe
     useLayoutEffect(() => {
         const line = artistsRef.current;
         if (!line || artistsOpen) return;
-        // 展开时可能在行内滚过：收起回到开头，不然两行里露的是中间几位。
+        // 展開時可能在行內滾過：收起回到開頭，不然兩行裡露的是中間幾位。
         line.scrollTop = 0;
         const check = () => {
             setArtistsClamped(line.scrollHeight > line.clientHeight + 1);
@@ -104,7 +104,7 @@ const BravaisSeamAlbumPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSe
         check();
         const observer = new ResizeObserver(check);
         observer.observe(line);
-        // 字体晚到会改折行，但收起的歌手行高度不变、ResizeObserver 不报：字体到齐再量一次。
+        // 字型晚到會改折行，但收起的歌手行高度不變、ResizeObserver 不報：字型到齊再量一次。
         let alive = true;
         void document.fonts?.ready.then(() => {
             if (alive) check();
@@ -114,7 +114,7 @@ const BravaisSeamAlbumPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSe
             observer.disconnect();
         };
     }, [albumArtists, artistsOpen]);
-    /** 展开后歌手行封顶、在行内滚动：方向键停到行外的名字时把它滚进来（聚焦本身不滚动）。 */
+    /** 展開後歌手行封頂、在行內滾動：方向鍵停到行外的名字時把它滾進來（聚焦本身不滾動）。 */
     const revealFocusedArtist = (event: React.FocusEvent<HTMLSpanElement>) => {
         const line = event.currentTarget;
         const target = event.target;
@@ -124,7 +124,7 @@ const BravaisSeamAlbumPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSe
         if (top < line.scrollTop) line.scrollTop = top;
         else if (bottom > line.scrollTop + line.clientHeight) line.scrollTop = bottom - line.clientHeight;
     };
-    // 封面飞行（bravaisCoverFlight）：从墙上被点的那张专辑飞来时，自己的封面先藏着、落地再露出；卸载（返回）时飞回那一格。
+    // 封面飛行（bravaisCoverFlight）：從牆上被點的那張專輯飛來時，自己的封面先藏著、落地再露出；解除安裝（返回）時飛回那一格。
     const coverRef = useRef<HTMLElement>(null);
     const flownFromRef = useRef<{ slotKey: string; cardKey: string } | null>(null);
     const [coverFlight, setCoverFlight] = useState<'pending' | 'landed' | undefined>(undefined);
@@ -136,17 +136,17 @@ const BravaisSeamAlbumPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSe
             flownFromRef.current = { slotKey: from.slotKey, cardKey: from.cardKey };
             setCoverFlight('pending');
             flyCoverToPoster(from, cover, () => {
-                // 同步露出（不等 React 重渲染），飞行的图下一帧才撤；落地后也不再放「落下」的入场。
+                // 同步露出（不等 React 重渲染），飛行的圖下一幀才撤；落地後也不再放「落下」的入場。
                 cover.setAttribute('data-flight', 'landed');
                 setCoverFlight('landed');
             });
         } else {
             flownFromRef.current = takeParkedCoverBackOrigin(layer.key);
         }
-        // 开发模式下 effect 会重跑一次（DOM 不动）：飞行不停，回程在 flyCoverBack 里等到封面真的不在了才出发。
+        // 開發模式下 effect 會重跑一次（DOM 不動）：飛行不停，回程在 flyCoverBack 裡等到封面真的不在了才出發。
         return () => {
             const origin = flownFromRef.current;
-            // 还在这张专辑上（只是缝换了样子）：不飞，记下终点等海报回来。
+            // 還在這張專輯上（只是縫換了樣子）：不飛，記下終點等海報回來。
             if (origin && actions.currentLayerKey?.() === layer.key) {
                 parkCoverBackOrigin(layer.key, origin);
                 return;
@@ -155,10 +155,10 @@ const BravaisSeamAlbumPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSe
             const shadow = coverShadowRef.current;
             if (cover && origin && from && shadow && albumCoverUrl) flyCoverBack({ cover, from, shadow, ...origin, coverUrl: albumCoverUrl });
         };
-    // 只在挂载 / 卸载时（换专辑按 layer.key 重新挂载）。
+    // 只在掛載 / 解除安裝時（換專輯按 layer.key 重新掛載）。
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-    // 回程的起点：入场放完后量一次封面（海报这一列在专辑页上不动），窗口尺寸变了再量。
+    // 回程的起點：入場放完後量一次封面（海報這一列在專輯頁上不動），視窗尺寸變了再量。
     const coverQuadRef = useRef<BravaisQuad | null>(null);
     const coverShadowRef = useRef<BravaisHardShadow | null>(null);
     useEffect(() => {
@@ -230,7 +230,7 @@ const BravaisSeamAlbumPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSe
                 <div className="bravais-poster-bottom bravais-album-bottom">
                     <div className="bravais-album-facts" data-bravais-album-facts>
                         {album && album.artists.length > 0 && (
-                            // 收起时最多两行（bravaisAlbumPoster.css），截掉了才在后面放「展开全部」，点开后变「收起」。
+                            // 收起時最多兩行（bravaisAlbumPoster.css），截掉了才在後面放「展開全部」，點開後變「收起」。
                             <span ref={artistsRef} className={`bravais-album-artists${artistsOpen ? ' is-open' : ''}`} data-bravais-album-artists
                                 onFocus={revealFocusedArtist}>
                                 {album.artists.map((artist, index) => (

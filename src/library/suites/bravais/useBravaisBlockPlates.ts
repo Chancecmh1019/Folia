@@ -14,14 +14,14 @@ import {
 } from './bravaisBlockPlate';
 
 // src/library/suites/bravais/useBravaisBlockPlates.ts
-// 透光档的实色底板（设计稿 §11）：每个已挂载的块一张 SVG（bravaisBlockPlate），由 BravaisWall 画进各自那一半的
-// 世界层、磁贴之下，随相机平移——拖动、缝开合都不写底板。
-// - 已挂载的块跟着裁剪走：新进来的块各画一次，离开的卸载；已挂的块只在它的洞变了时重画（同一块的输入没变就沿用
-//   上一份，不重算；重算出来路径没变也沿用上一份，BravaisBlockPlates 里每块的 memo 不重渲染）。
-// - 聚焦卡让位（展开、换卡、收起 / 换块时的归位）期间，受影响的块由 useBravaisReflowDriver 与磁贴同一帧逐帧重画；
-//   这里只给落定的路径。
-// - 实色档不挂（stage 根节点画墙面）。
-// - 横的缝（anchorY）：块按行分上下两半（left 是上半），缝边上那一行的底板止于 / 铺到缝的边沿。
+// 透光檔的實色底板（設計稿 §11）：每個已掛載的塊一張 SVG（bravaisBlockPlate），由 BravaisWall 畫進各自那一半的
+// 世界層、磁貼之下，隨相機平移——拖動、縫開合都不寫底板。
+// - 已掛載的塊跟著裁剪走：新進來的塊各畫一次，離開的解除安裝；已掛的塊只在它的洞變了時重畫（同一塊的輸入沒變就沿用
+//   上一份，不重算；重算出來路徑沒變也沿用上一份，BravaisBlockPlates 裡每塊的 memo 不重渲染）。
+// - 聚焦卡讓位（展開、換卡、收起 / 換塊時的歸位）期間，受影響的塊由 useBravaisReflowDriver 與磁貼同一幀逐幀重畫；
+//   這裡只給落定的路徑。
+// - 實色檔不掛（stage 根節點畫牆面）。
+// - 橫的縫（anchorY）：塊按行分上下兩半（left 是上半），縫邊上那一行的底板止於 / 鋪到縫的邊沿。
 
 type CachedBlock = {
     display: BravaisDisplay;
@@ -41,7 +41,7 @@ export const useBravaisBlockPlates = ({
     anchorX,
     anchorY = null,
 }: {
-    /** 透明档才挂底板。 */
+    /** 透明檔才掛底板。 */
     enabled: boolean;
     slots: readonly WallSlot[];
     display: BravaisDisplay | null;

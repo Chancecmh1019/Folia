@@ -22,9 +22,9 @@ import { surfaceRendererTheme, withLyricFonts } from './sceneTheme';
 import { quadToMatrix3d } from './surfaceQuad';
 
 // src/components/scenes/engine/SceneHost.tsx
-// 场景宿主：播放页上挂 VisualizerRenderer 的地方换成它。没选场景时它就是原来那个 VisualizerRenderer，一模一样；
-// 选了场景时它加载场景、每帧推进、把信号和事件交给场景，把借来的歌词样式和背景放到表面盒子里（盒子里是一个没改过的 VisualizerRenderer）。
-// 场景加载失败、运行中抛错、WebGL 丢了两次，都回到用户原来的歌词样式，播放页不会黑掉。
+// 場景宿主：播放頁上掛 VisualizerRenderer 的地方換成它。沒選場景時它就是原來那個 VisualizerRenderer，一模一樣；
+// 選了場景時它載入場景、每幀推進、把訊號和事件交給場景，把借來的歌詞樣式和背景放到表面盒子裡（盒子裡是一個沒改過的 VisualizerRenderer）。
+// 場景載入失敗、執行中拋錯、WebGL 丟了兩次，都回到使用者原來的歌詞樣式，播放頁不會黑掉。
 
 type RendererProps = React.ComponentProps<typeof VisualizerRenderer>;
 /** `songThemePair`: the song's light and dark themes (useThemeController); without one, the shown theme is both. */

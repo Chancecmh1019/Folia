@@ -10,8 +10,8 @@ import {
 } from './ornamentShapes';
 
 // src/components/visualizer/hanabi/mg/ornaments.ts
-// MG 装饰件入口：按 OrnamentKind 选实现，统一处理可见时间窗（入场前、退场后整件隐藏、不更新）。
-// 坐标与文字视图的本地坐标一致；placement = 'screen' 时假设文字区中心大致在画面中心（多铺 10% 兜住偏移）。
+// MG 裝飾件入口：按 OrnamentKind 選實現，統一處理可見時間窗（入場前、退場後整件隱藏、不更新）。
+// 座標與文字檢視的本地座標一致；placement = 'screen' 時假設文字區中心大致在畫面中心（多鋪 10% 兜住偏移）。
 
 export const ORNAMENT_BUILDERS: Record<OrnamentKind, OrnamentBuilder> = {
     ring: ringOrnament,
@@ -41,7 +41,7 @@ export const createOrnament: CreateOrnament = (spec, context) => {
     const kit = createKit(spec, context);
     const empty = context.amount <= 0;
     const draw = empty ? null : ORNAMENT_BUILDERS[spec.kind](kit);
-    // 跟字触发的件可能比 enterAt + delay 更早（delay 为负）或更晚开始：以两者中较早的为窗口起点。
+    // 跟字觸發的件可能比 enterAt + delay 更早（delay 為負）或更晚開始：以兩者中較早的為視窗起點。
     const firstSung = kit.glyphs.reduce((min, glyph) => Math.min(min, glyph.sungAt), Number.POSITIVE_INFINITY);
     const from = Math.min(kit.start, firstSung) - 0.05;
     const update = (time: number) => {

@@ -12,14 +12,14 @@ import { TemperaOverlay } from '@/components/visualizer/tempera/temperaOverlay';
 import type { TemperaTuning, Theme } from '@/types';
 
 // test/unit/visualizer/pixiGpuRelease.test.ts
-// 场景 / 画框 / 片尾卡被丢掉时，Graphics 自建的 GraphicsContext 要当场销毁，不能留给 Pixi 的 GC（空闲 60 秒才收）。
-// 起因：destroy({ children: true }) 把同一份选项传给子节点，Pixi 8 的 Graphics.destroy 收到选项对象却没写 context: true
-// 时不销毁自建的 context；大号 context 各自挂着一个 batcher 和两块 WebGL 缓冲，商籁 / 凝彩 8 倍速下存活缓冲涨到上千。
-// 而 context: true 会把构造时传进来的共享 context 也销毁，所以只能按归属放。
+// 場景 / 畫框 / 片尾卡被丟掉時，Graphics 自建的 GraphicsContext 要當場銷燬，不能留給 Pixi 的 GC（空閒 60 秒才收）。
+// 起因：destroy({ children: true }) 把同一份選項傳給子節點，Pixi 8 的 Graphics.destroy 收到選項物件卻沒寫 context: true
+// 時不銷燬自建的 context；大號 context 各自掛著一個 batcher 和兩塊 WebGL 緩衝，商籟 / 凝彩 8 倍速下存活緩衝漲到上千。
+// 而 context: true 會把構造時傳進來的共享 context 也銷燬，所以只能按歸屬放。
 
 const drawn = () => new pixi.Graphics().moveTo(0, 0).lineTo(40, 40).stroke({ width: 2, color: 0xffffff });
 
-/** 一棵有自建 context、共享 context 与精灵的树，返回要检查的几样东西。 */
+/** 一棵有自建 context、共享 context 與精靈的樹，返回要檢查的幾樣東西。 */
 const buildTree = () => {
     const shared = new pixi.GraphicsContext().rect(0, 0, 10, 10).fill({ color: 0xffffff });
     const owned = drawn();
@@ -62,7 +62,7 @@ describe('共用的 Pixi 显示树释放', () => {
         const unloads = [...tree.ownedContexts, tree.shared].map(context => vi.spyOn(context, 'unload'));
         unloadPixiDisplayTree(tree.root);
         unloads.forEach(unload => expect(unload).toHaveBeenCalledOnce());
-        // 只放 GPU 数据：指令还在，再画到时 Pixi 按指令重建、重传。
+        // 只放 GPU 資料：指令還在，再畫到時 Pixi 按指令重建、重傳。
         expect(tree.ownedContexts.every(context => !context.destroyed && context.instructions.length > 0)).toBe(true);
         destroyPixiDisplayTree(tree.root);
     });
@@ -95,7 +95,7 @@ describe('商籁 / 凝彩运行时丢场景时放掉 Graphics 的 context', () =
 
     it('凝彩 destroyScene：渐变模式的填充纹理随场景销毁，同一个渐变只销毁一次', () => {
         const gradient = new pixi.FillGradient({ type: 'linear', start: { x: 0, y: 0 }, end: { x: 1, y: 0 }, colorStops: [{ offset: 0, color: '#000000' }, { offset: 1, color: '#ffffff' }], textureSpace: 'local' });
-        // 测试环境没有 document，渐变自己画不了 canvas，换成一张空纹理。
+        // 測試環境沒有 document，漸變自己畫不了 canvas，換成一張空紋理。
         vi.spyOn(gradient, 'buildGradient').mockImplementation(() => {
             gradient.texture ??= new pixi.Texture();
             gradient.transform ??= new pixi.Matrix();

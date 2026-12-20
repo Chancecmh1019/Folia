@@ -6,18 +6,18 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 // dev/sources/pack.mjs
-// 把构建好的内置音源模组（dist-mods/<id>/）打成能用「从 zip 安装」装上的包（Folium 2.0 方案 §5.1、§6.2、§11 的合规预案）。
-// 用法见 dev/sources/README.md：
+// 把建置好的內建音源模組（dist-mods/<id>/）打成能用「從 zip 安裝」裝上的包（Folium 2.0 方案 §5.1、§6.2、§11 的合規預案）。
+// 用法見 dev/sources/README.md：
 //
 //   npm run sources:pack                      列出能打的音源
-//   npm run sources:pack -- <id> [<id> …]     打这几个（目录名或模组 id）
+//   npm run sources:pack -- <id> [<id> …]     打這幾個（目錄名或模組 id）
 //   npm run sources:pack -- --all             全部打
 //
-// 包里是 <模组 id>/ 一个目录：构建产物原样（不带 build.json），mod.json 补上接管要的 sources[].claims（受信表那一行，
-// electron/modSystem/builtinSources.cjs）和 folia 范围。给了私钥就照宿主的签名格式（electron/modSystem/modSignature.cjs）
-// 在目录里写 folium.sig.json；没给就是未签名的包。产物在 dist-mod-packs/（git 忽略）。
-// 清单要原生件的（librespot、Apple Music 伴侣程序）按系统出包：带上那个系统的一份，放在 native/<名字>/<系统>/，
-// 接管副本经 api.native 用它（electron/modSystem/nativeFiles.cjs 的 MOD_NATIVE_ENTRIES）。
+// 包裡是 <模組 id>/ 一個目錄：建置產物原樣（不帶 build.json），mod.json 補上接管要的 sources[].claims（受信表那一行，
+// electron/modSystem/builtinSources.cjs）和 folia 範圍。給了私鑰就照宿主的簽名格式（electron/modSystem/modSignature.cjs）
+// 在目錄裡寫 folium.sig.json；沒給就是未簽名的包。產物在 dist-mod-packs/（git 忽略）。
+// 清單要原生件的（librespot、Apple Music 伴侶程式）按系統出包：帶上那個系統的一份，放在 native/<名字>/<系統>/，
+// 接管副本經 api.native 用它（electron/modSystem/nativeFiles.cjs 的 MOD_NATIVE_ENTRIES）。
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const requireHere = createRequire(import.meta.url);
@@ -33,20 +33,20 @@ const { DIGEST_LIMITS } = requireHere('../../electron/modSystem/modDigest.cjs');
 const { modNativeRelativePath } = requireHere('../../electron/modSystem/nativeFiles.cjs');
 const { WINDOWS_COMPANION_FILES } = requireHere('../../sources/appleMusic/native/windows/prepareBundle.cjs');
 
-/** 这台机器的 `<platform>-<arch>`：不给 --system 时出这个系统的包。 */
+/** 這臺機器的 `<platform>-<arch>`：不給 --system 時出這個系統的包。 */
 export const DEFAULT_SYSTEM = `${process.platform}-${process.arch}`;
 const SYSTEM_PATTERN = /^[a-z0-9]+-[a-z0-9]+$/;
 
 export const DEFAULT_DIST_ROOT = path.join(ROOT, 'dist-mods');
 export const DEFAULT_PACK_ROOT = path.join(ROOT, 'dist-mod-packs');
-// build.mjs 的 BUILD_STAMP：只给开发版的主进程盯着重载用，不进包（不从 build.mjs 取，免得为打包加载打包器）。
+// build.mjs 的 BUILD_STAMP：只給開發版的主程序盯著過載用，不進包（不從 build.mjs 取，免得為打包載入打包器）。
 const BUILD_STAMP = 'build.json';
-// 包里每个文件的修改时间：固定，未签名的包同一份产物打出来字节相同。
+// 包裡每個檔案的修改時間：固定，未簽名的包同一份產物打出來位元組相同。
 const ZIP_MTIME = new Date(2000, 0, 1);
 
 /*
- * 「从 zip 安装」（zipInstall.cjs）和内容摘要、签名摘要（modDigest.cjs）的上限里最紧的那份：装得上的包也要验得了。
- * 归档本身的上限是安装时读文件前查的那一项。
+ * 「從 zip 安裝」（zipInstall.cjs）和內容摘要、簽名摘要（modDigest.cjs）的上限裡最緊的那份：裝得上的包也要驗得了。
+ * 歸檔本身的上限是安裝時讀檔案前查的那一項。
  */
 export const PACK_LIMITS = Object.freeze({
     maxArchiveBytes: INSTALL_LIMITS.maxArchiveBytes,
@@ -58,7 +58,7 @@ export const PACK_LIMITS = Object.freeze({
 const log = (message) => console.log(`[sources:pack] ${message}`);
 const megabytes = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-/** `dir` 下的文件（相对路径，`/` 分隔，排好序）；有符号链接或特殊文件时报错（签名摘要不收它们）。 */
+/** `dir` 下的檔案（相對路徑，`/` 分隔，排好序）；有符號連結或特殊檔案時報錯（簽名摘要不收它們）。 */
 const listFiles = (dir) => {
     const found = [];
     const walk = (relative) => {
@@ -76,7 +76,7 @@ const listFiles = (dir) => {
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
-/** `distRoot` 下能打的模组目录：有 mod.json 和 build.json（sources:build 写的）。交回目录名与它的 mod.json。 */
+/** `distRoot` 下能打的模組目錄：有 mod.json 和 build.json（sources:build 寫的）。交回目錄名與它的 mod.json。 */
 export const listPackable = (distRoot = DEFAULT_DIST_ROOT) => {
     if (!fs.existsSync(distRoot)) return [];
     return fs.readdirSync(distRoot, { withFileTypes: true })
@@ -87,7 +87,7 @@ export const listPackable = (distRoot = DEFAULT_DIST_ROOT) => {
         .sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0));
 };
 
-/** 按目录名（就是短音源 id）或模组 id 找 `listPackable` 里的那一项；找不到报错并列出有的。 */
+/** 按目錄名（就是短音源 id）或模組 id 找 `listPackable` 裡的那一項；找不到報錯並列出有的。 */
 export const findPackable = (packable, wanted) => {
     const hit = packable.find((item) => item.name === wanted || item.manifest.id === wanted);
     if (!hit) {
@@ -97,9 +97,9 @@ export const findPackable = (packable, wanted) => {
 };
 
 /*
- * 接管（方案 §5.1）要的 `sources[].claims`：这个模组在受信表里那一行认领的短 id，连同那一行的旧 electron-store 键、
- * 会话分区、userData 目录、媒体缓存目录下的旧缓存目录（legacyCacheDirs）。宿主核对 claims 不超出那一行（sourceOwnership.cjs 的 claimRefusal），所以照抄整行。
- * 不在受信表里的模组没有 claims：装上后是第三方音源 folium.<模组 id>.<名字>。
+ * 接管（方案 §5.1）要的 `sources[].claims`：這個模組在受信表裡那一行認領的短 id，連同那一行的舊 electron-store 鍵、
+ * 會話分割槽、userData 目錄、媒體快取目錄下的舊快取目錄（legacyCacheDirs）。宿主核對 claims 不超出那一行（sourceOwnership.cjs 的 claimRefusal），所以照抄整行。
+ * 不在受信表裡的模組沒有 claims：裝上後是第三方音源 folium.<模組 id>.<名字>。
  */
 /**
  * @param {string} modId
@@ -118,8 +118,8 @@ export const claimsFor = (modId, sourceId) => {
 };
 
 /*
- * 包里的 mod.json：构建出的那份，补上 claims（已经写了的不动）、换掉版本号（`version`，给覆盖用：要比安装包里那份高）、
- * 写上宿主范围（`folia`，null 是不写）。
+ * 包裡的 mod.json：建置出的那份，補上 claims（已經寫了的不動）、換掉版本號（`version`，給覆蓋用：要比安裝包裡那份高）、
+ * 寫上宿主範圍（`folia`，null 是不寫）。
  */
 /**
  * @param {Record<string, any>} manifest
@@ -141,8 +141,8 @@ export const packedManifest = (manifest, { version = null, folia = null } = {}) 
 };
 
 /*
- * 签名用的私钥：PEM（PKCS#8）或 JWK 的文字。按 keyId 在受信公钥表（trustedKeys.cjs，测试可换）里找到那把公钥，
- * 私钥要和它是一对；表里没有、已吊销、对不上都报错（签出来宿主也只会标「签名不匹配」）。
+ * 簽名用的私鑰：PEM（PKCS#8）或 JWK 的文字。按 keyId 在受信公鑰表（trustedKeys.cjs，測試可換）裡找到那把公鑰，
+ * 私鑰要和它是一對；表裡沒有、已吊銷、對不上都報錯（簽出來宿主也只會標「簽名不匹配」）。
  */
 /**
  * @param {string} keyText
@@ -156,7 +156,7 @@ export const loadSigningKey = (keyText, keyId, trustedKeys = TRUSTED_SIGNING_KEY
     try {
         if (trimmed.startsWith('{')) {
             let jwk;
-            // JSON.parse 的报错会引出错处附近的原文，那是私钥的一段：不往外带。
+            // JSON.parse 的報錯會引出錯處附近的原文，那是私鑰的一段：不往外帶。
             try { jwk = JSON.parse(trimmed); } catch { throw new Error('JWK 不是合法 JSON'); }
             jwkKeyId = typeof jwk.kid === 'string' ? jwk.kid : null;
             privateKey = crypto.createPrivateKey({ key: jwk, format: 'jwk' });
@@ -177,7 +177,7 @@ export const loadSigningKey = (keyText, keyId, trustedKeys = TRUSTED_SIGNING_KEY
     return { privateKey, keyId: id, channel: trusted.channel === undefined ? 'release' : trusted.channel };
 };
 
-/** 私钥从哪来：参数 `--key <文件>`，或环境变量 FOLIUM_SIGNING_KEY（文字）、FOLIUM_SIGNING_KEY_FILE（文件）。没有是 null。 */
+/** 私鑰從哪來：引數 `--key <檔案>`，或環境變數 FOLIUM_SIGNING_KEY（文字）、FOLIUM_SIGNING_KEY_FILE（檔案）。沒有是 null。 */
 /**
  * @param {{ keyFile?: string | null, env?: Record<string, string | undefined> }} [options]
  * @returns {string | null}
@@ -190,10 +190,10 @@ export const signingKeyText = ({ keyFile = null, env = process.env } = {}) => {
 };
 
 /*
- * 原生件从哪来。名字 → (system, root) 交回 { files: [{ from, to }] }（to 是 native/<名字>/<系统>/ 下的相对路径），
- * 或 { none: 为什么这个系统不带 }。本机缺构建产物时报错并说怎么补（不悄悄出一个缺原生件的包；不要原生件用 --no-native）。
+ * 原生件從哪來。名字 → (system, root) 交回 { files: [{ from, to }] }（to 是 native/<名字>/<系統>/ 下的相對路徑），
+ * 或 { none: 為什麼這個系統不帶 }。本機缺建置產物時報錯並說怎麼補（不悄悄出一個缺原生件的包；不要原生件用 --no-native）。
  */
-// librespot 的现成构建目录（包里 prebuilds/ 下的名字）：只有这四个系统有；Linux 只带 glibc 的。
+// librespot 的現成建置目錄（包裡 prebuilds/ 下的名字）：只有這四個系統有；Linux 只帶 glibc 的。
 const LIBRESPOT_PREBUILDS = Object.freeze({
     'win32-x64': 'win32-x64-msvc',
     'darwin-arm64': 'darwin-arm64',
@@ -211,7 +211,7 @@ const NATIVE_SOURCES = Object.freeze({
         } catch {
             throw new Error(`没装 ${LIBRESPOT_PACKAGE}（根目录 package.json 的 optionalDependencies）：npm ci 装上再打，或 --no-native`);
         }
-        // 包自己的加载器（dist/index.js 再 require ./types）、package.json（版本与许可）、这个系统的 .node。
+        // 包自己的載入器（dist/index.js 再 require ./types）、package.json（版本與許可）、這個系統的 .node。
         const wanted = ['package.json', 'dist/index.js', 'dist/types.js', `prebuilds/${prebuild}/librespot_addon.node`];
         const absent = wanted.filter((file) => !fs.existsSync(path.join(packageDir, ...file.split('/'))));
         if (absent.length > 0) throw new Error(`${packageDir} 里没有 ${absent.join('、')}：重新 npm ci，或 --no-native`);
@@ -233,8 +233,8 @@ const NATIVE_SOURCES = Object.freeze({
 });
 
 /**
- * 一个模组在 `system` 上要带的原生件：清单 native 与受信表那一行 native 都写了的名字（接管副本只能用这些，
- * sourceOwnership.cjs ownNative）。交回 { files: Map<包里路径, 来源>, carried: [名字], skipped: [{ name, reason }] }。
+ * 一個模組在 `system` 上要帶的原生件：清單 native 與受信表那一行 native 都寫了的名字（接管副本只能用這些，
+ * sourceOwnership.cjs ownNative）。交回 { files: Map<包里路徑, 來源>, carried: [名字], skipped: [{ name, reason }] }。
  * @param {Record<string, any>} manifest
  * @param {string} system
  * @param {string} [root]
@@ -251,7 +251,7 @@ export const nativeFilesFor = (manifest, system, root = ROOT) => {
             skipped.push({ name, reason: source.none });
             continue;
         }
-        // 入口要和宿主找的那个对上（nativeFiles.cjs MOD_NATIVE_ENTRIES），不然装上也找不到。
+        // 入口要和宿主找的那個對上（nativeFiles.cjs MOD_NATIVE_ENTRIES），不然裝上也找不到。
         const entry = modNativeRelativePath(name, system);
         const prefix = `native/${name}/${system}/`;
         if (!entry || !source.files.some((file) => `${prefix}${file.to}` === entry)) {
@@ -264,8 +264,8 @@ export const nativeFilesFor = (manifest, system, root = ROOT) => {
 };
 
 /*
- * 装上之后要知道的事，只按产物和受信表那一行判断（这里不写平台名）：带着的 deps 归档、清单要的原生件、claims 写不进的
- * 旧数据、旧媒体协议、签名与版本对覆盖的影响。
+ * 裝上之後要知道的事，只按產物和受信表那一行判斷（這裡不寫平臺名）：帶著的 deps 歸檔、清單要的原生件、claims 寫不進的
+ * 舊資料、舊媒體協議、簽名與版本對覆蓋的影響。
  */
 const runtimeNotes = ({ manifest, files, sizes, signature, sourceVersion, native, system }) => {
     const notes = [];
@@ -307,9 +307,9 @@ const runtimeNotes = ({ manifest, files, sizes, signature, sourceVersion, native
     return notes;
 };
 
-/** 写包之前查上限：每个文件、文件数、合计，和安装、验签时一样。 */
+/** 寫包之前查上限：每個檔案、檔案數、合計，和安裝、驗籤時一樣。 */
 const checkLimits = (files, sizes, limits, { reserveFiles = 0 } = {}) => {
-    // reserveFiles：之后还要加进包的文件（签名文件），先给它留出位置。
+    // reserveFiles：之後還要加進包的檔案（簽名檔案），先給它留出位置。
     if (files.length + reserveFiles > limits.maxFiles) {
         throw new Error(`${files.length + reserveFiles} 个文件${reserveFiles ? `（含签名文件）` : ''}，超过「从 zip 安装」的上限 ${limits.maxFiles}`);
     }
@@ -324,18 +324,18 @@ const checkLimits = (files, sizes, limits, { reserveFiles = 0 } = {}) => {
 };
 
 /*
- * 打一个包。`distDir` 是 sources:build 产出的模组目录。options：
- *   outRoot    产物目录（默认 dist-mod-packs/）
- *   version    换掉的版本号（null 是用构建出的）
- *   folia      宿主范围（undefined 是 >=<仓库 package.json 的版本>，null 是不写）
- *   signingKey loadSigningKey 交回的私钥（null 是不签）
- *   trustedKeys 验签用的公钥表（测试用）
- *   limits     上限（测试用）
- *   now        签名时间（测试用）
- *   system     原生件的系统 <platform>-<arch>（默认本机）
- *   native     带不带原生件（默认带；false 是 --no-native）
- *   nativeRoot 找原生件的仓库根（测试用）
- * 交回 { modId, version, zipPath, archiveBytes, files, totalBytes, digest, signature, notes, manifest, system }（system：带了原生件时是那个系统，否则 null）。
+ * 打一個包。`distDir` 是 sources:build 產出的模組目錄。options：
+ *   outRoot    產物目錄（預設 dist-mod-packs/）
+ *   version    換掉的版本號（null 是用建置出的）
+ *   folia      宿主範圍（undefined 是 >=<儲存庫 package.json 的版本>，null 是不寫）
+ *   signingKey loadSigningKey 交回的私鑰（null 是不籤）
+ *   trustedKeys 驗籤用的公鑰表（測試用）
+ *   limits     上限（測試用）
+ *   now        簽名時間（測試用）
+ *   system     原生件的系統 <platform>-<arch>（預設本機）
+ *   native     帶不帶原生件（預設帶；false 是 --no-native）
+ *   nativeRoot 找原生件的儲存庫根（測試用）
+ * 交回 { modId, version, zipPath, archiveBytes, files, totalBytes, digest, signature, notes, manifest, system }（system：帶了原生件時是那個系統，否則 null）。
  *
  * @param {string} distDir
  * @param {{
@@ -349,8 +349,8 @@ export const packSource = (distDir, options = {}) => {
         outRoot = DEFAULT_PACK_ROOT, version = null, signingKey = null, trustedKeys = TRUSTED_SIGNING_KEYS,
         limits = PACK_LIMITS, now = () => new Date(), system = DEFAULT_SYSTEM, nativeRoot = ROOT,
     } = options;
-    // 默认下限只是占位：仓库版本号以下的宿主本来就不收 Folium 2 的模组，这一条不额外挡什么。预发布号（-alpha.x）去掉，
-    // 宿主的范围写法只认 x.y.z。
+    // 預設下限只是佔位：儲存庫版本號以下的宿主本來就不收 Folium 2 的模組，這一條不額外擋什麼。預釋出號（-alpha.x）去掉，
+    // 宿主的範圍寫法只認 x.y.z。
     const folia = options.folia === undefined
         ? `>=${String(readJson(path.join(ROOT, 'package.json')).version).split(/[-+]/)[0]}`
         : options.folia;
@@ -359,7 +359,7 @@ export const packSource = (distDir, options = {}) => {
     const stamp = readJson(path.join(distDir, BUILD_STAMP));
     const files = listFiles(distDir).filter((file) => file !== BUILD_STAMP);
     if (files.includes(SIGNATURE_FILE)) throw new Error(`${distDir} 里已经有 ${SIGNATURE_FILE}：构建产物不该带签名`);
-    // build.json 的文件表是这次构建写下的全部：对不上说明目录被手动改过或构建没写完，重新构建再打。
+    // build.json 的檔案表是這次建置寫下的全部：對不上說明目錄被手動改過或建置沒寫完，重新建置再打。
     const expected = [...(stamp.files ?? [])].sort();
     const extra = files.filter((file) => !expected.includes(file));
     const missing = expected.filter((file) => !files.includes(file));
@@ -378,7 +378,7 @@ export const packSource = (distDir, options = {}) => {
     if (!validation.ok) throw new Error(`包里的 mod.json 不合格：${validation.errors.join('; ')}`);
     if (manifest.folium !== 2 || !Array.isArray(manifest.sources)) throw new Error(`${built.id} 不是音源模组（Folium 2 且声明了 sources）`);
 
-    // 包里每个文件从哪拷：构建产物，加上这个系统的原生件（native/<名字>/<系统>/，构建产物里没有 native/）。
+    // 包裡每個檔案從哪拷：建置產物，加上這個系統的原生件（native/<名字>/<系統>/，建置產物裡沒有 native/）。
     const from = new Map(files.map((file) => [file, path.join(distDir, ...file.split('/'))]));
     const native = options.native === false ? null : nativeFilesFor(manifest, system, nativeRoot);
     if (native) {
@@ -392,10 +392,10 @@ export const packSource = (distDir, options = {}) => {
     const manifestText = `${JSON.stringify(manifest, null, 2)}\n`;
     sizes.set('mod.json', Buffer.byteLength(manifestText));
     checkLimits(contentFiles, sizes, limits, { reserveFiles: signingKey ? 1 : 0 });
-    // 声明了原生件的包按系统出（内容随系统变）；没声明的、--no-native 的和以前一样。
+    // 聲明瞭原生件的包按系統出（內容隨系統變）；沒宣告的、--no-native 的和以前一樣。
     const systemTag = native && native.carried.length > 0 ? system : null;
 
-    // 在临时目录里摆出装上后的样子：签名摘要就按这个目录算，和装上后宿主验的是同一份字节。
+    // 在臨時目錄裡擺出裝上後的樣子：簽名摘要就按這個目錄算，和裝上後宿主驗的是同一份位元組。
     const stageRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'folia-sources-pack-'));
     try {
         const stageDir = path.join(stageRoot, manifest.id);
@@ -422,7 +422,7 @@ export const packSource = (distDir, options = {}) => {
             record.signature = crypto.sign(null, buildSignedMessage(record), signingKey.privateKey).toString('base64');
             fs.writeFileSync(path.join(stageDir, SIGNATURE_FILE), `${JSON.stringify(record, null, 2)}\n`);
             packedFiles.push(SIGNATURE_FILE);
-            // 用宿主自己的验签走一遍：签坏了在这里就知道，不等装上。
+            // 用宿主自己的驗籤走一遍：籤壞了在這裡就知道，不等裝上。
             signature = verifyModSignature(stageDir, manifest, { keys: trustedKeys, revokedDigests: [] });
             if (signature.status !== 'verified' && signature.status !== 'beta') {
                 throw new Error(`签完自己验不过：${signature.reason ?? signature.status}`);
@@ -456,12 +456,12 @@ export const packSource = (distDir, options = {}) => {
             notes: runtimeNotes({ manifest, files: contentFiles, sizes, signature, sourceVersion: built.version, native, system }),
         };
     } finally {
-        // 只删自己在系统临时目录里建的这一个目录。
+        // 只刪自己在系統臨時目錄裡建的這一個目錄。
         fs.rmSync(stageRoot, { recursive: true, force: true });
     }
 };
 
-/** 命令行参数。没给 id 也没给 --all 是列出能打的。 */
+/** 命令列引數。沒給 id 也沒給 --all 是列出能打的。 */
 export const parseArgs = (argv) => {
     const options = {
         ids: [], all: false, distRoot: DEFAULT_DIST_ROOT, outRoot: DEFAULT_PACK_ROOT, version: null, folia: undefined, keyFile: null, keyId: null,

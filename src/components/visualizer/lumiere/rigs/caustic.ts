@@ -6,8 +6,8 @@ import type { LumiereProfile } from '../types';
 import { ellipse, familyOf, GLARE, MOTES, rig, shaft } from './base';
 
 // src/components/visualizer/lumiere/rigs/caustic.ts
-// 焦散族：水、玻璃、晶体折出的流动光网。焦散模块调制光束，也可以在一块区域（池底、杯底）单独发亮。
-// 排版 4 横 / 3 竖 / 3 纵横。
+// 焦散族：水、玻璃、晶體折出的流動光網。焦散模組調變光束，也可以在一塊區域（池底、杯底）單獨發亮。
+// 排版 4 橫 / 3 豎 / 3 縱橫。
 const caustic = familyOf('caustic', {
     motes: { ...MOTES, driftY: -0.004, swirl: 0.03, swirlPeriod: 12 },
     region: { cx: 0.5, cy: 0.46, w: 0.72, h: 0.46 },
@@ -21,7 +21,7 @@ const softTop = (overrides: Parameters<typeof shaft>[0] = {}) => shaft({
 
 const water = (spec: Partial<CausticSpec> = {}): { caustic: CausticSpec } => ({ caustic: { scale: 2.2, speed: 0.35, inBeam: 0.8, ...spec } });
 
-/** 池底（q）：顶光落进水里，光柱里是流动的焦散网，池底有一片焦散光斑。 */
+/** 池底（q）：頂光落進水裡，光柱裡是流動的焦散網，池底有一片焦散光斑。 */
 export const causticPool = caustic({
     kind: 'caustic-pool',
     label: '池底',
@@ -36,7 +36,7 @@ export const causticPool = caustic({
     decay: { strength: 0.7, delay: 1.4 },
 });
 
-/** 杯影（n）：侧光穿过玻璃杯，桌面上投下一片焦散。 */
+/** 杯影（n）：側光穿過玻璃杯，桌面上投下一片焦散。 */
 export const causticCup = caustic({
     kind: 'caustic-cup',
     label: '杯影',
@@ -50,7 +50,7 @@ export const causticCup = caustic({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 涟漪（n）：水面荡开一圈圈同心波纹，光里的焦散随之晃动。 */
+/** 漣漪（n）：水面盪開一圈圈同心波紋，光裡的焦散隨之晃動。 */
 export const causticRipple = caustic({
     kind: 'caustic-ripple',
     label: '漣漪',
@@ -62,7 +62,7 @@ export const causticRipple = caustic({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 水面（l）：从水下仰望，水面的光斑与几道斜射下来的光束。 */
+/** 水面（l）：從水下仰望，水面的光斑與幾道斜射下來的光束。 */
 export const causticSurface = caustic({
     kind: 'caustic-surface',
     label: '水面',
@@ -79,7 +79,7 @@ export const causticSurface = caustic({
     decay: { strength: 1.2, delay: 0.8 },
 });
 
-/** 戒光（q）：一个圆环的内壁，焦散曲线落在环里。 */
+/** 戒光（q）：一個圓環的內壁，焦散曲線落在環裡。 */
 export const causticRing = caustic({
     kind: 'caustic-ring',
     label: '戒光',
@@ -95,7 +95,7 @@ export const causticRing = caustic({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 聚点（l）：放大镜把光聚成一点，正好落在字上（会聚光束过焦点再散开）。 */
+/** 聚點（l）：放大鏡把光聚成一點，正好落在字上（會聚光束過焦點再散開）。 */
 export const causticBurn = caustic({
     kind: 'caustic-burn',
     label: '聚點',
@@ -111,7 +111,7 @@ export const causticBurn = caustic({
     decay: { strength: 1.3, delay: 0.7 },
 });
 
-/** 粼粼（n）：横向的水面反光条纹在字上闪烁。 */
+/** 粼粼（n）：橫向的水面反光條紋在字上閃爍。 */
 export const causticShimmer = caustic({
     kind: 'caustic-shimmer',
     label: '粼粼',
@@ -125,7 +125,7 @@ export const causticShimmer = caustic({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 晶影（n）：光穿过水晶，投下放射的光斑与一点彩色。 */
+/** 晶影（n）：光穿過水晶，投下放射的光斑與一點彩色。 */
 export const causticCrystal = caustic({
     kind: 'caustic-crystal',
     label: '晶影',
@@ -141,7 +141,7 @@ export const causticCrystal = caustic({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 漂流（q）：大尺度的焦散缓慢漂移，几乎静止。 */
+/** 漂流（q）：大尺度的焦散緩慢漂移，幾乎靜止。 */
 export const causticDrift = caustic({
     kind: 'caustic-drift',
     label: '漂流',
@@ -154,7 +154,7 @@ export const causticDrift = caustic({
     decay: { strength: 0.5, delay: 1.8 },
 });
 
-/** 骤光（l）：高频闪烁的焦散随鼓点跳动。 */
+/** 驟光（l）：高頻閃爍的焦散隨鼓點跳動。 */
 export const causticStorm = caustic({
     kind: 'caustic-storm',
     label: '驟光',

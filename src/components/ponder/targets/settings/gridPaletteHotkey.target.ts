@@ -3,10 +3,10 @@ import { settingsPanel, settingsRegion } from './settingsSectionShared';
 import type { PonderAnchorSource, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/gridPaletteHotkey.target.ts
-// 设置 · 快捷操作 · 海报墙里的「海报墙上用 S 键打开命令窗口」。
+// 設定 · 快捷操作 · 海報牆裡的「海報牆上用 S 鍵開啟命令視窗」。
 //
-// 只是一行开关，但它决定的是同一个键在网格页上做哪件事 —— 而这件事屏幕上
-// 没有任何提示。默认关着：网格页上任何单字符都进筛选框，S 也不例外。
+// 只是一行開關，但它決定的是同一個鍵在網格頁上做哪件事 —— 而這件事螢幕上
+// 沒有任何提示。預設關著：網格頁上任何單字元都進篩選框，S 也不例外。
 
 const anchors = {
     panel: settingsPanel('grid-hotkey-settings', 'ponder.anchors.gridHotkey.panel', { top: 0.3, width: 0.44, height: 0.25 }),

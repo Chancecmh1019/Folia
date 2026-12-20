@@ -2,9 +2,9 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // test/component/lyricStaffSection.spec.ts
-// 覆盖歌词过滤面板里「开头制作人员信息」区块的接线：策略按钮和滑块是不是真的驱动了
-// 同一份判定，预览标记是不是跟着走。判定算法本身有单测，这里只证明受控输入接对了地方，
-// 走 dev 组件探针，见 dev/probes/lyricStaffSection.probe.tsx。
+// 覆蓋歌詞過濾面板裡「開頭製作人員資訊」區塊的接線：策略按鈕和滑塊是不是真的驅動了
+// 同一份判定，預覽標記是不是跟著走。判定演算法本身有單測，這裡只證明受控輸入接對了地方，
+// 走 dev 元件探針，見 dev/probes/lyricStaffSection.probe.tsx。
 
 const sample = (page: Page, id: 'long-intro' | 'short-intro') => page.locator(`[data-probe-sample="${id}"]`);
 
@@ -26,7 +26,7 @@ test.describe('lyric staff section', () => {
         await clickPolicy(page, 'Always show');
 
         await expect(sample(page, 'long-intro')).not.toContainText('Result for this song');
-        // keep 策略下不再删任何行，两段歌词的署名都留在预览里。
+        // keep 策略下不再刪任何行，兩段歌詞的署名都留在預覽裡。
         await expect(sample(page, 'short-intro').locator('.line-through')).toHaveCount(0);
     });
 
@@ -37,7 +37,7 @@ test.describe('lyric staff section', () => {
 
         await expect(sample(page, 'long-intro')).toContainText('Hidden');
         await expect(sample(page, 'long-intro').locator('.line-through')).toHaveCount(4);
-        // 4 条署名 + 中间和块尾的 4 条分隔行一起走。
+        // 4 條署名 + 中間和塊尾的 4 條分隔行一起走。
         await expect(sample(page, 'short-intro').locator('.line-through')).toHaveCount(8);
     });
 
@@ -47,7 +47,7 @@ test.describe('lyric staff section', () => {
         const slider = sample(page, 'long-intro').locator('input[type="range"]');
         await slider.fill('4');
 
-        // 4 秒/行 × 5 条署名放不进短前奏，长前奏依然摊得开。
+        // 4 秒/行 × 5 條署名放不進短前奏，長前奏依然攤得開。
         await expect(sample(page, 'long-intro')).toContainText('Shown, spread across the intro');
         await expect(sample(page, 'short-intro')).toContainText('Hidden');
     });
@@ -63,13 +63,13 @@ test.describe('lyric filter modal', () => {
         await page.getByPlaceholder('Leave empty to use the built-in dictionary').fill('[');
         await expect(save).toBeDisabled();
 
-        // 切到「始终显示」后自定义规则输入框收起，保存不该再被一个看不见的错误卡住。
+        // 切到「始終顯示」後自定義規則輸入框收起，儲存不該再被一個看不見的錯誤卡住。
         await page.getByRole('button', { name: 'Always show' }).click();
         await expect(save).toBeEnabled();
     });
 
-    // 「删掉这些行」改成一条条规则以后不再有「启用行过滤」的总开关与单条表达式（规则列表的增删由单测覆盖）；
-    // 还留着的那一半：署名的自定义表达式在署名改成「始终显示」、输入框收起以后仍然存下来。
+    // 「刪掉這些行」改成一條條規則以後不再有「啟用行過濾」的總開關與單條表示式（規則列表的增刪由單測覆蓋）；
+    // 還留著的那一半：署名的自定義表示式在署名改成「始終顯示」、輸入框收起以後仍然存下來。
     test('keeps the custom staff expression when credits are always shown', async ({ mount, page }) => {
         await mount('lyricFilterModal');
 
@@ -84,9 +84,9 @@ test.describe('lyric filter modal', () => {
 });
 
 test.describe('lyric staff segmented pickers', () => {
-    // 选中态由设置的共用控件画在按钮里面的元素上（一个框或一块底），按钮自己没有底色。
-    // 每个选项读的是它用到的文字颜色、看得见的底色和阴影各有哪几种，不数里面有几个元素：
-    // 选中的那个只是多一个元素、却什么都没画出来时，三个选项读出来一样，这条就不过。
+    // 選中態由設定的共用控制元件畫在按鈕裡面的元素上（一個框或一塊底），按鈕自己沒有底色。
+    // 每個選項讀的是它用到的文字顏色、看得見的底色和陰影各有哪幾種，不數里面有幾個元素：
+    // 選中的那個只是多一個元素、卻什麼都沒畫出來時，三個選項讀出來一樣，這條就不過。
     const readGroupPaint = (page: Page, group: 'policy' | 'absorb') =>
         sample(page, 'long-intro')
             .locator(`[data-staff-${group}-group] button[aria-pressed]`)

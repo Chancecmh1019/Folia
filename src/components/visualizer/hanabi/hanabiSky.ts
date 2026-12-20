@@ -5,9 +5,9 @@ import { hexOfCss } from './color';
 import type { PixiModule } from './types';
 
 // src/components/visualizer/hanabi/hanabiSky.ts
-// 夜空底：运行时铺在所有段落场景与片尾卡之下的一整块竖向渐变（上深靛、中堇、近地平线一抹桃紫的祭典光），
-// 色相往主题强调色偏一点。和绘光的暗场一样放在运行时层级，不随段落转场一起淡出——转场时共享背景不会透出来闪一下。
-// 不透明度每帧从 tuning.sky 现读，拖滑块不重建；为 0 时整层不画，烟花直接开在用户选的背景上。
+// 夜空底：執行時鋪在所有段落場景與片尾卡之下的一整塊豎向漸變（上深靛、中堇、近地平線一抹桃紫的祭典光），
+// 色相往主題強調色偏一點。和繪光的暗場一樣放在執行時層級，不隨段落轉場一起淡出——轉場時共享背景不會透出來閃一下。
+// 不透明度每幀從 tuning.sky 現讀，拖滑塊不重建；為 0 時整層不畫，煙花直接開在使用者選的背景上。
 
 type Hsl = [number, number, number];
 
@@ -27,7 +27,7 @@ const hslOfHex = (hex: number): Hsl => {
 
 const cssOfHsl = ([h, s, l]: Hsl) => `hsl(${(((h % 1) + 1) % 1) * 360}deg ${s * 100}% ${l * 100}%)`;
 
-/** 色相沿最短方向往 target 转 amount。 */
+/** 色相沿最短方向往 target 轉 amount。 */
 const leanHue = (from: number, to: number, amount: number) => {
     let delta = to - from;
     if (delta > 0.5) delta -= 1;
@@ -35,7 +35,7 @@ const leanHue = (from: number, to: number, amount: number) => {
     return from + delta * amount;
 };
 
-/** 夜空的四个色标（自上而下）；主题强调色没有色相（灰、黑白主题）时保持原样。 */
+/** 夜空的四個色標（自上而下）；主題強調色沒有色相（灰、黑白主題）時保持原樣。 */
 export const resolveHanabiSkyStops = (theme: Theme): Array<{ at: number; color: string }> => {
     const [hue, saturation] = hslOfHex(hexOfCss(theme.accentColor, 0xff7a8a));
     const lean = (base: number) => (saturation < 0.2 ? base : leanHue(base, hue, 0.3));
@@ -71,7 +71,7 @@ export class HanabiSkyLayer {
         this.view.addChild(this.sprite);
     }
 
-    /** 每帧调用：主题变了才重画渐变，尺寸与不透明度直接改。 */
+    /** 每幀呼叫：主題變了才重畫漸變，尺寸與不透明度直接改。 */
     update(theme: Theme, alpha: number, width: number, height: number) {
         this.view.visible = alpha > 0.002;
         if (!this.view.visible) return;

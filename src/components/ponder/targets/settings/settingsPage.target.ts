@@ -40,7 +40,7 @@ export default {
                     role: 'surface',
                     surfaceKind: 'palette',
                     labelKey: 'ponder.anchors.pages.commandPalette',
-                    // 按下 S 才打开，不是一进场就摆在那里。
+                    // 按下 S 才打開，不是一進場就擺在那裡。
                     startsHidden: true,
                 },
             },

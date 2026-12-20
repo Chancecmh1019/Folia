@@ -1,19 +1,19 @@
 /* src/library/suites/bravais/bravaisHome.css
-   B9 首页的样式（设计稿 §10.5、§5「目录树」、§7.5）：首页窄缝里的页签、二级切换、管理隐藏开关、元数据行、
-   工具按钮格与「⋯」、全局搜索框；目录树面板的行与三态勾选框；首页磁贴的眼睛按钮、批量选中的勾，以及批量模式
-   里没选中的 / 管理隐藏视图里已隐藏的灰度 + 半透明（沿用 GridMap 的 opacity .35 + grayscale）。
-   单独成文件，不改 bravais.css 与 bravaisCollection.css 的已有块。 */
+   B9 首頁的樣式（設計稿 §10.5、§5「目錄樹」、§7.5）：首頁窄縫裡的頁籤、二級切換、管理隱藏開關、後設資料行、
+   工具按鈕格與「⋯」、全域性搜尋框；目錄樹面板的行與三態勾選框；首頁磁貼的眼睛按鈕、批次選中的勾，以及批次模式
+   裡沒選中的 / 管理隱藏視圖裡已隱藏的灰度 + 半透明（沿用 GridMap 的 opacity .35 + grayscale）。
+   單獨成檔案，不改 bravais.css 與 bravaisCollection.css 的已有塊。 */
 
-/* ---------- 首页窄缝 ---------- */
+/* ---------- 首頁窄縫 ---------- */
 
-/* 五个一级页签竖排并列，像一排书脊（窄缝只有 120px）。
-   fb2 重排：从上到下是导航区（页头 + 二级切换 + 管理隐藏；唯一可伸缩的一段，放不下时在里面滚，滚动条不画）
-   → 扫描进度 → 账户位 → 状态 → 工具格，各段自然高度、互不重叠。页签一列一个、竖排；「书库」是页头最上面一行小字，
-   折叠按钮单独一行在它下面、页签列上面。缩减顺序：先隐藏标题，再把页签缩成一个字（.is-short），再不够导航区在里面滚
-   （量的是两份 .bravais-seam-home-measure）。
-   fb3：导航区里分上下两段——页头贴顶，中段（.bravais-seam-home-middle：扫描进度、二级切换、管理隐藏、状态、账户入口）
-   撑满页头与工具格之间的剩余空间、内容竖直居中；放不下时中段回到自然高度，与页头一起在导航区里滚。工具格固定四格。
-   fb4：账户入口移出中段，贴在工具格正上方（.bravais-seam-account），平台列表往上弹出、盖在导航区上。 */
+/* 五個一級頁籤豎排並列，像一排書脊（窄縫只有 120px）。
+   fb2 重排：從上到下是導航區（頁頭 + 二級切換 + 管理隱藏；唯一可伸縮的一段，放不下時在裡面滾，捲軸不畫）
+   → 掃描進度 → 賬戶位 → 狀態 → 工具格，各段自然高度、互不重疊。頁籤一列一個、豎排；「書庫」是頁頭最上面一行小字，
+   摺疊按鈕單獨一行在它下面、頁籤列上面。縮減順序：先隱藏標題，再把頁籤縮成一個字（.is-short），再不夠導航區在裡面滾
+   （量的是兩份 .bravais-seam-home-measure）。
+   fb3：導航區裡分上下兩段——頁頭貼頂，中段（.bravais-seam-home-middle：掃描進度、二級切換、管理隱藏、狀態、賬戶入口）
+   撐滿頁頭與工具格之間的剩餘空間、內容豎直居中；放不下時中段回到自然高度，與頁頭一起在導航區裡滾。工具格固定四格。
+   fb4：賬戶入口移出中段，貼在工具格正上方（.bravais-seam-account），平臺列表往上彈出、蓋在導航區上。 */
 .bravais-seam-home {
     --bravais-home-pad-x: 10px;
     position: relative;
@@ -23,8 +23,8 @@
 
 .bravais-seam-home.is-compact { --bravais-home-pad-x: 8px; gap: 10px; padding: 14px var(--bravais-home-pad-x) 0; }
 
-/* fb3：段间距写成变量（中段的上内边距要与它相等，内容才在页签与工具格之间真正居中）。数值沿用此前实际生效的
-   bravais.css（18 / 12；上面两条的 gap 被它盖住了）。 */
+/* fb3：段間距寫成變數（中段的上內邊距要與它相等，內容才在頁籤與工具格之間真正居中）。數值沿用此前實際生效的
+   bravais.css（18 / 12；上面兩條的 gap 被它蓋住了）。 */
 .bravais-seam .bravais-seam-home { --bravais-home-gap: 18px; gap: var(--bravais-home-gap); }
 .bravais-seam .bravais-seam-home.is-compact { --bravais-home-gap: 12px; }
 .bravais-seam-home > * { flex: none; }
@@ -41,7 +41,7 @@
     scrollbar-width: none;
 }
 
-/* 缩成一个字也放不下、在里面滚：底边淡出一小段，提示下面还有。 */
+/* 縮成一個字也放不下、在裡面滾：底邊淡出一小段，提示下面還有。 */
 .bravais-seam-home-nav.is-overflowing { mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); }
 .bravais-seam-home-nav.is-overflowing > .bravais-seam-home-nav-content { padding-bottom: 16px; }
 
@@ -54,8 +54,8 @@
     align-items: center;
 }
 
-/* fb3：中段撑满剩余空间、内容竖直居中。上内边距 = 段间距（导航区与工具格之间也是这么宽），所以内容到页签、到工具格
-   的留白相等；useBravaisSeamTabsFit 把它算进所需高度。 */
+/* fb3：中段撐滿剩餘空間、內容豎直居中。上內邊距 = 段間距（導航區與工具格之間也是這麼寬），所以內容到頁籤、到工具格
+   的留白相等；useBravaisSeamTabsFit 把它算進所需高度。 */
 .bravais-seam-home-middle {
     display: flex;
     width: 100%;
@@ -73,12 +73,12 @@
     gap: 12px;
 }
 
-/* 切换位：二级切换，下面隔一道分隔线是直达入口（特殊集合）；竖着排、居中。测量副本里也是这一身（不限在 body 里）。 */
+/* 切換位：二級切換，下面隔一道分隔線是直達入口（特殊集合）；豎著排、居中。測量副本里也是這一身（不限在 body 裡）。 */
 .bravais-seam-home .bravais-seam-sections-slot { display: flex; width: 100%; flex-direction: column; align-items: center; }
 
-/* fb2 第二轮：页头竖着排——最上面一行是「书库」小字（横排），下面是折叠按钮，再下面是页签那一列（第三轮：折叠按钮
-   单独一行，不与第一个页签并排；窄缝与书脊一样）。空间不够时先把标题视觉隐藏（.is-hidden，读屏仍读得到；折叠按钮
-   那一行不隐藏），再缩页签。 */
+/* fb2 第二輪：頁頭豎著排——最上面一行是「書庫」小字（橫排），下面是摺疊按鈕，再下面是頁籤那一列（第三輪：摺疊按鈕
+   單獨一行，不與第一個頁籤並排；窄縫與書脊一樣）。空間不夠時先把標題視覺隱藏（.is-hidden，讀屏仍讀得到；摺疊按鈕
+   那一行不隱藏），再縮頁籤。 */
 .bravais-seam-home-head {
     display: flex;
     flex-direction: column;
@@ -112,10 +112,10 @@
     white-space: nowrap;
 }
 
-/* 折叠按钮单独一行，在页签那一列上面（窄缝与书脊相同）。 */
+/* 摺疊按鈕單獨一行，在頁籤那一列上面（窄縫與書脊相同）。 */
 .bravais-seam-home-side { display: flex; flex: none; flex-direction: column; align-items: center; gap: 8px; }
 
-/* 全名页头的测量副本：与导航区同宽，绝对定位、看不见、不占位。 */
+/* 全名頁頭的測量副本：與導航區同寬，絕對定位、看不見、不佔位。 */
 .bravais-seam-home > .bravais-seam-home-measure {
     position: absolute;
     top: 0;
@@ -145,7 +145,7 @@
 .bravais-seam-home.is-compact .bravais-seam-tabs .bravais-seam-home-tab { padding: 7px 3px; font-size: 12px; letter-spacing: 0.1em; }
 .bravais-seam-home .bravais-seam-tabs.is-short { gap: 2px; }
 .bravais-seam-home .bravais-seam-tabs.is-short .bravais-seam-home-tab { padding: 5px 4px; letter-spacing: 0; text-orientation: upright; }
-/* 选中的填色块画在 ::before 上，换页签时旧的淡出、新的淡入（只动 opacity；页签列本身不翻，见设计稿 §7「缝内的过渡」）。 */
+/* 選中的填色塊畫在 ::before 上，換頁籤時舊的淡出、新的淡入（只動 opacity；頁籤列本身不翻，見設計稿 §7「縫內的過渡」）。 */
 .bravais-seam-home .bravais-seam-tabs .bravais-seam-home-tab { position: relative; isolation: isolate; }
 .bravais-seam-home .bravais-seam-tabs .bravais-seam-home-tab::before {
     position: absolute;
@@ -162,9 +162,9 @@
 .bravais-seam-home .bravais-seam-tabs .bravais-seam-home-tab.is-active::before { opacity: 1; }
 .bravais-seam-home .bravais-seam-tabs .bravais-seam-home-tab:disabled { opacity: 0.35; cursor: default; }
 
-/* 二级切换（本地四行 / Navidrome 的 section）。fb3：纵向一项一行，激活项是图标 + 竖排文字（与页签同一套竖排），
-   其余只有图标。与页签区分：页签的选中是填色的块，这里是强调色 + 左侧一道细线；字号也小一级。short 时激活项的文字
-   与页签一起缩成一个字。 */
+/* 二級切換（本地四行 / Navidrome 的 section）。fb3：縱向一項一行，啟用項是圖示 + 豎排文字（與頁籤同一套豎排），
+   其餘只有圖示。與頁籤區分：頁籤的選中是填色的塊，這裡是強調色 + 左側一道細線；字號也小一級。short 時啟用項的文字
+   與頁籤一起縮成一個字。 */
 .bravais-seam-sections {
     display: flex;
     flex-direction: column;
@@ -214,7 +214,7 @@
     animation: bravais-seam-section-rule-in 240ms cubic-bezier(.2, .7, .25, 1);
 }
 
-/* 换激活项：侧边细线从中间长出来（只动 transform）；降低动效时只淡入。 */
+/* 換啟用項：側邊細線從中間長出來（只動 transform）；降低動效時只淡入。 */
 @keyframes bravais-seam-section-rule-in { from { transform: scaleY(0); } }
 :root:is([data-reduce-motion~='lattice'], [data-reduce-motion~='collectionMorph']) .bravais-seam-home .bravais-seam-section.is-active::before {
     animation: bravais-seam-fade-in 180ms ease-out;
@@ -223,7 +223,7 @@
 .bravais-seam-home.is-compact .bravais-seam-section { padding: 7px 6px; }
 .bravais-seam-home.is-compact .bravais-seam-section .is-label { font-size: 11px; letter-spacing: 0.08em; }
 
-/* 管理隐藏视图：标题 +「只看隐藏」开关 +「完成」。 */
+/* 管理隱藏檢視：標題 +「只看隱藏」開關 +「完成」。 */
 .bravais-seam-manage {
     display: flex;
     width: 100%;
@@ -269,11 +269,11 @@
 
 .bravais-seam-home.is-compact .bravais-seam-scan { display: none; }
 
-/* B10 账户位：B9 只占位（空容器不占高度）。~~fb3：在中段里，与二级切换同一个竖直居中的区域；列表展开后变高，
-   页头随之按测量退让。~~
-   fb4：账户位是首页窄缝的直接子级，排在导航区与工具格之间、贴着工具格（与工具格之间只留 8px，书脊上 6px，
-   负的下外边距抵掉一部分段间距）。平台列表从它往上弹出（绝对定位，见 bravaisAccount.css），盖在导航区上、
-   层级高于导航区，不改变任何一段的高度。 */
+/* B10 賬戶位：B9 只佔位（空容器不佔高度）。~~fb3：在中段裡，與二級切換同一個豎直居中的區域；列表展開後變高，
+   頁頭隨之按測量退讓。~~
+   fb4：賬戶位是首頁窄縫的直接子級，排在導航區與工具格之間、貼著工具格（與工具格之間只留 8px，書脊上 6px，
+   負的下外邊距抵掉一部分段間距）。平臺列表從它往上彈出（絕對定位，見 bravaisAccount.css），蓋在導航區上、
+   層級高於導航區，不改變任何一段的高度。 */
 .bravais-seam-account { width: 100%; }
 .bravais-seam-account:empty { display: none; }
 
@@ -286,9 +286,9 @@
 .bravais-seam-home.is-compact > .bravais-seam-account { margin-bottom: calc(6px - var(--bravais-home-gap, 12px)); }
 .bravais-seam-home-body > .bravais-seam-vstatus { max-height: none; }
 
-/* 工具按钮：三列一格格（书脊上一列）。
-   fb2：两列 40px、间距 8px（书脊上一列 36px），只放常驻的几个；次要的在「⋯」里，菜单从工具格上方弹出。
-   fb3：固定四格（搜索、设置、队列、「⋯」），窄缝里排成 2×2，书脊上一列。 */
+/* 工具按鈕：三列一格格（書脊上一列）。
+   fb2：兩列 40px、間距 8px（書脊上一列 36px），只放常駐的幾個；次要的在「⋯」裡，選單從工具格上方彈出。
+   fb3：固定四格（搜尋、設定、佇列、「⋯」），窄縫裡排成 2×2，書脊上一列。 */
 .bravais-seam-dock { position: relative; display: flex; width: 100%; flex-direction: column; align-items: center; }
 
 .bravais-seam-tools {
@@ -301,9 +301,9 @@
 .bravais-seam-home.is-compact .bravais-seam-tools { grid-template-columns: 36px; gap: 6px; }
 .bravais-seam-tools .bravais-seam-icon { width: 40px; height: 40px; border-radius: 12px; }
 
-/* 方案 C（2026-11-13）：工具格上面的本页一组（目录、导入文件夹、刷新……，最多 2×2，书脊上一列两格），与下面的工具格之间
-   一道细线（本页的东西与 app 级的入口分开看）。 */
-/* 下面的间距内联在元素上（BRAVAIS_PAGE_TOOLS_GAP，高度阶梯按它算）。 */
+/* 方案 C（2026-11-13）：工具格上面的本頁一組（目錄、匯入資料夾、重新整理……，最多 2×2，書脊上一列兩格），與下面的工具格之間
+   一道細線（本頁的東西與 app 級的入口分開看）。 */
+/* 下面的間距內聯在元素上（BRAVAIS_PAGE_TOOLS_GAP，高度階梯按它算）。 */
 .bravais-seam-tools.is-page { position: relative; }
 
 .bravais-seam-tools.is-page::after {
@@ -318,10 +318,10 @@
 .bravais-seam-tools .bravais-seam-icon svg { width: 18px; height: 18px; }
 .bravais-seam-home.is-compact .bravais-seam-tools .bravais-seam-icon { width: 36px; height: 36px; }
 .bravais-seam-tools .bravais-seam-icon:disabled { opacity: 0.3; cursor: default; }
-/* 进行中（转圈，方案 C 的本页格）照常禁用，但转圈要看得清。 */
+/* 進行中（轉圈，方案 C 的本頁格）照常停用，但轉圈要看得清。 */
 .bravais-seam-tools .bravais-seam-icon:disabled:has(.animate-spin) { opacity: 1; }
 .bravais-seam-tools .bravais-seam-icon.is-pressed { color: var(--text-accent, currentColor); background: color-mix(in srgb, currentColor 16%, transparent); }
-/* fb11：舞台开着时舞台入口单独占最上面一整行（宽同两格，图标 + 短名）；书脊上一列，它是最上面的一个图标。 */
+/* fb11：舞臺開著時舞臺入口單獨佔最上面一整行（寬同兩格，圖示 + 短名）；書脊上一列，它是最上面的一個圖示。 */
 .bravais-seam-tools .bravais-seam-icon.is-wide {
     display: inline-flex;
     width: auto;
@@ -338,7 +338,7 @@
 .bravais-seam-tools .bravais-seam-icon.is-wide svg { width: 16px; height: 16px; flex: none; }
 .bravais-seam-tools .bravais-seam-icon.is-wide .is-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .bravais-seam-home.is-compact .bravais-seam-tools .bravais-seam-icon.is-wide { width: 36px; padding: 0; }
-/* 提示点（设置：发现新版本，只在书脊上画）：图标右上角一个强调色的点，落在图标外框与图形之间的空白里，不压图形。 */
+/* 提示點（設定：發現新版本，只在書脊上畫）：圖示右上角一個強調色的點，落在圖示外框與圖形之間的空白裡，不壓圖形。 */
 .bravais-seam-tools .bravais-seam-icon[data-bravais-badge] { position: relative; }
 .bravais-seam-tools .bravais-seam-icon .is-badge {
     position: absolute;
@@ -351,8 +351,8 @@
     pointer-events: none;
 }
 .bravais-seam-home.is-compact .bravais-seam-tools .bravais-seam-icon .is-badge { top: 6px; right: 6px; }
-/* 窄缝里工具格下方的说明（设置：发现新版本）：一颗强调色的点 + 短字，可点（等同点设置格）。
-   前缀 .bravais-seam：压过 .bravais-seam button 的 font: inherit。 */
+/* 窄縫裡工具格下方的說明（設定：發現新版本）：一顆強調色的點 + 短字，可點（等同點設定格）。
+   字首 .bravais-seam：壓過 .bravais-seam button 的 font: inherit。 */
 .bravais-seam .bravais-seam-notice {
     display: inline-flex;
     max-width: 100%;
@@ -376,11 +376,11 @@
 .bravais-seam-notice .is-dot { width: 6px; height: 6px; flex: none; border-radius: 999px; background: var(--text-accent, #f59e0b); }
 .bravais-seam-notice .is-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
-/* fb8（用户实测：菜单像是透明的，后面的账户入口透出来、字叠在一起）：根因是层级——fb4 起账户位 position: relative +
-   z-index: 3，工具格没有层级，菜单的 z-index 只在窄缝这一层里和账户位比，被账户入口盖住（菜单底色本身一直不透明，
-   fb5b 的 motion.div 没有丢掉它）。工具格抬到账户位之上（只在窄缝里，书脊上没有菜单）。
-   菜单两侧比工具格各宽 6px（与账户的平台列表一样，仍在缝里），项靠左、一行一个，常见的中文项不折行；底色、阴影、
-   圆角与平台列表一致。 */
+/* fb8（使用者實測：選單像是透明的，後面的賬戶入口透出來、字疊在一起）：根因是層級——fb4 起賬戶位 position: relative +
+   z-index: 3，工具格沒有層級，選單的 z-index 只在窄縫這一層裡和賬戶位比，被賬戶入口蓋住（選單底色本身一直不透明，
+   fb5b 的 motion.div 沒有丟掉它）。工具格抬到賬戶位之上（只在窄縫裡，書脊上沒有選單）。
+   選單兩側比工具格各寬 6px（與賬戶的平臺列表一樣，仍在縫裡），項靠左、一行一個，常見的中文項不折行；底色、陰影、
+   圓角與平臺列表一致。 */
 .bravais-seam-home > .bravais-seam-dock { z-index: 4; }
 
 .bravais-seam-menu.is-home {
@@ -424,7 +424,7 @@
     box-sizing: border-box;
 }
 
-/* 搜索在线平台：带框的输入框（放大镜 + 「搜索在线平台」 + 「搜索」按钮），与当前页过滤的下划线输入位明确区分。 */
+/* 搜尋線上平臺：帶框的輸入框（放大鏡 + 「搜尋線上平臺」 + 「搜尋」按鈕），與當前頁過濾的下劃線輸入位明確區分。 */
 .bravais-search-form {
     display: flex;
     align-items: center;
@@ -454,7 +454,7 @@
 
 .bravais-search-form input::-webkit-search-cancel-button { display: none; }
 
-/* 搜索历史：贴在「搜索」按钮下面，一条一个标签。缝里没有浮层，只有墙的底色，所以一律用 currentColor 混。 */
+/* 搜尋歷史：貼在「搜尋」按鈕下面，一條一個標籤。縫裡沒有浮層，只有牆的底色，所以一律用 currentColor 混。 */
 .bravais-search-history {
     display: flex;
     min-height: 0;
@@ -546,7 +546,7 @@
 
 .bravais-search-history-remove svg { width: 10px; height: 10px; }
 
-/* ---------- 目录树面板 ---------- */
+/* ---------- 目錄樹面板 ---------- */
 
 .bravais-seam .bravais-dir-select {
     display: flex;
@@ -614,7 +614,7 @@
 .bravais-dir-toggle:disabled { cursor: default; }
 .bravais-dir-toggle svg { width: 14px; height: 14px; }
 
-/* 根节点行的悬停操作：重新扫描、移除根；被忽略的文件夹：恢复。 */
+/* 根節點行的懸停操作：重新掃描、移除根；被忽略的資料夾：恢復。 */
 .bravais-dir-ops { display: flex; flex: none; gap: 2px; opacity: 0; transition: opacity 120ms ease; }
 .bravais-dir-row:hover .bravais-dir-ops,
 .bravais-dir-row:focus-within .bravais-dir-ops { opacity: 1; }
@@ -626,7 +626,7 @@
 .bravais-seam-actions.is-directory .bravais-chrome-button.is-danger { color: color-mix(in srgb, #f87171 80%, var(--text-primary, #fff)); }
 .bravais-dir-form .bravais-seam-form { padding: 0 0 4px; }
 
-/* ---------- 首页磁贴：眼睛按钮、批量选中的勾、灰度 + 半透明 ---------- */
+/* ---------- 首頁磁貼：眼睛按鈕、批次選中的勾、灰度 + 半透明 ---------- */
 
 .bravais-tile-eye {
     position: absolute;
@@ -646,7 +646,7 @@
     transition: background-color 140ms ease;
 }
 
-/* 眼睛按钮只在「管理隐藏」模式里出现（实测反馈：平时悬停不该冒出隐藏按钮）；平时不渲染也不进焦点序列。 */
+/* 眼睛按鈕只在「管理隱藏」模式裡出現（實測意見回饋：平時懸停不該冒出隱藏按鈕）；平時不渲染也不進焦點序列。 */
 .bravais-root:not(.is-managing-hidden) .bravais-tile-eye { display: none; }
 .bravais-tile-eye svg { width: 16px; height: 16px; }
 .bravais-tile-eye:hover { background: rgb(0 0 0 / 70%); }
@@ -669,14 +669,14 @@
 
 .bravais-tile-check svg { width: 15px; height: 15px; stroke-width: 3; }
 
-/* 灰度 + 半透明（GridMap 批量模式的未选中、隐藏编辑模式的已隐藏），原地变色不重排。 */
+/* 灰度 + 半透明（GridMap 批次模式的未選中、隱藏編輯模式的已隱藏），原地變色不重排。 */
 .lattice-poster.bravais-tile-face.is-dimmed:not(.is-expanded) {
     filter: grayscale(1);
     opacity: 0.35;
     transition: filter 200ms ease, opacity 200ms ease;
 }
 
-/* 批量选中：与键盘焦点同一道环（设计稿 §7.5「列表联动、批量选中 = Lattice 键盘聚焦环」），不染色。 */
+/* 批次選中：與鍵盤焦點同一道環（設計稿 §7.5「列表聯動、批次選中 = Lattice 鍵盤聚焦環」），不染色。 */
 .bravais-tile > .lattice-poster.bravais-tile-face.is-selected:not(.is-focused) {
     box-shadow:
         0 0 0 1px rgb(0 0 0 / 62%),
@@ -696,16 +696,16 @@
 :root[data-reduce-motion~='lattice'] .lattice-poster.bravais-tile-face.is-dimmed,
 :root[data-reduce-motion~='lattice'] .bravais-tile-eye { transition: none; }
 
-/* 当前页过滤（设计稿 §7.6）：正在输入或有过滤词时，输入位排在导航区与账户入口之间（自然高度）。 */
+/* 當前頁過濾（設計稿 §7.6）：正在輸入或有過濾詞時，輸入位排在導航區與賬戶入口之間（自然高度）。 */
 .bravais-seam-home > .bravais-seam-home-filter { width: 100%; margin-bottom: calc(10px - var(--bravais-home-gap, 18px)); }
 
-/* ---------- 特殊集合：磁贴的类型标签与缝里的直达入口 ---------- */
+/* ---------- 特殊集合：磁貼的型別標籤與縫裡的直達入口 ---------- */
 
-/* 特殊集合（我喜欢的音乐、私人 FM、全部歌曲…）的类型标签：强调色底、底色字，前面一个小图标（与直达入口同一个）。
-   底色字与强调色的对比就是主题本身「强调色写在底色上」的对比，日光 / 暗色都成立；一圈 shade 发丝线让它在同色系封面上
-   也分得开。层级与普通标签相同（在叠色层 3、熄灯层 5 之下）：2026-10-09 起叠色与熄灯一律盖住集合的标记（叠页边同理，
-   用户要求），它不再抬到叠色之上；全透明档沿用标签的 0.28 压暗规则（bravaisAppearance.css）。标签带曲目数
-   （「歌单 · 321」，投影时写好）。正在播放的卡不再换成 shade 底（强调色已经在了；正在播放的卡本来就不染、不熄）。 */
+/* 特殊集合（我喜歡的音樂、私人 FM、全部歌曲…）的型別標籤：強調色底、底色字，前面一個小圖示（與直達入口同一個）。
+   底色字與強調色的對比就是主題本身「強調色寫在底色上」的對比，日光 / 暗色都成立；一圈 shade 髮絲線讓它在同色系封面上
+   也分得開。層級與普通標籤相同（在疊色層 3、熄燈層 5 之下）：2026-10-09 起疊色與熄燈一律蓋住集合的標記（疊頁邊同理，
+   使用者要求），它不再抬到疊色之上；全透明檔沿用標籤的 0.28 壓暗規則（bravaisAppearance.css）。標籤帶曲目數
+   （「歌單 · 321」，投影時寫好）。正在播放的卡不再換成 shade 底（強調色已經在了；正在播放的卡本來就不染、不熄）。 */
 .bravais-tile-face > .lattice-poster-badge.is-special {
     display: inline-flex;
     align-items: center;
@@ -717,18 +717,18 @@
 
 .lattice-poster-badge.is-special > .bravais-badge-icon { width: 12px; height: 12px; flex: none; stroke-width: 2.6; }
 
-/* 直达入口（fb11，用户实测：只有图标和窄缝其它部分不统一、孤零零浮在中段）：
-   - 位置：中段的第二块（.bravais-seam-home-jumps），贴在中段底部；中段内层（二级切换、扫描进度、状态）用上下自动外边距
-     在剩下的空间里居中。入口一块的上内边距等于段间距（与中段的上内边距相同），所以中段内层到页签、到入口的留白相等；有二级切换时再加一道短分隔线。
-   - 样子：横排文字（用户定，2026-10-09：竖排并排两列读起来别扭），一行一个、上下排列、居中；窄缝里放不下时折成两行。
-     与激活的二级切换区分：小一号（11px，书脊 10px）、字重常规、副文色、没有侧边细线——是一组普通按钮，不是又一组页签。
-     悬停与二级切换同一种浅底 + 字变深，键盘焦点用缝里按钮共用的 focus-visible 环；静止时无框（fb9/fb10a 去掉了描边）。
-   - 长名字：最多两行，再长截断（-webkit-line-clamp）。 */
+/* 直達入口（fb11，使用者實測：只有圖示和窄縫其它部分不統一、孤零零浮在中段）：
+   - 位置：中段的第二塊（.bravais-seam-home-jumps），貼在中段底部；中段內層（二級切換、掃描進度、狀態）用上下自動外邊距
+     在剩下的空間裡居中。入口一塊的上內邊距等於段間距（與中段的上內邊距相同），所以中段內層到頁籤、到入口的留白相等；有二級切換時再加一道短分隔線。
+   - 樣子：橫排文字（使用者定，2026-10-09：豎排並排兩列讀起來彆扭），一行一個、上下排列、居中；窄縫裡放不下時折成兩行。
+     與啟用的二級切換區分：小一號（11px，書脊 10px）、字重常規、副文色、沒有側邊細線——是一組普通按鈕，不是又一組頁籤。
+     懸停與二級切換同一種淺底 + 字變深，鍵盤焦點用縫裡按鈕共用的 focus-visible 環；靜止時無框（fb9/fb10a 去掉了描邊）。
+   - 長名字：最多兩行，再長截斷（-webkit-line-clamp）。 */
 .bravais-seam-home .bravais-seam-home-body { margin-block: auto; }
 
 .bravais-seam-home-jumps { display: flex; width: 100%; flex: none; flex-direction: column; align-items: center; }
 
-/* 上内边距 = 段间距：中段内层到页签、到入口的留白相等（中段的上内边距也是它），书脊上是 12px。 */
+/* 上內邊距 = 段間距：中段內層到頁籤、到入口的留白相等（中段的上內邊距也是它），書脊上是 12px。 */
 .bravais-seam-shortcuts-wrap { display: flex; flex-direction: column; align-items: center; padding-top: var(--bravais-home-gap, 18px); }
 
 .bravais-seam-shortcuts-rule {
@@ -772,12 +772,12 @@
 .bravais-seam-home.is-compact .bravais-seam-shortcuts { gap: 0; }
 .bravais-seam-home.is-compact .bravais-seam-shortcuts-rule { margin-bottom: 8px; }
 
-/* 放不下时挪进「⋯」菜单：图标同样用强调色。 */
+/* 放不下時挪進「⋯」選單：圖示同樣用強調色。 */
 .bravais-seam-menu.is-home button.is-shortcut svg { color: var(--text-accent, currentColor); opacity: 1; }
 
 :root[data-reduce-motion~='lattice'] .bravais-seam-home .bravais-seam-shortcut { transition: none; }
 
-/* 二级切换里此刻不能选的一项（在线组里当前音源没有的那一页）。 */
+/* 二級切換裡此刻不能選的一項（線上組裡當前音源沒有的那一頁）。 */
 .bravais-seam-section:disabled { opacity: 0.35; cursor: default; pointer-events: auto; }
 .bravais-seam-home button.bravais-seam-section:disabled:hover,
 .bravais-seam-home-row button.bravais-seam-section:disabled:hover { color: inherit; background: none; }

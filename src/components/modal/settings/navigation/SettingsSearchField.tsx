@@ -3,13 +3,13 @@ import { Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 // src/components/modal/settings/navigation/SettingsSearchField.tsx
-// 设置的搜索框：宽屏时在侧栏顶端，紧凑档时在顶栏的菜单按钮右边，两处共用这一个受控输入框。
-// 回车交给调用方（跳到第一条命中）；Escape 先清空查询，只有空的时候才让出去关掉整个弹窗。
+// 設定的搜尋框：寬屏時在側欄頂端，緊湊檔時在頂欄的選單按鈕右邊，兩處共用這一個受控輸入框。
+// 回車交給呼叫方（跳到第一條命中）；Escape 先清空查詢，只有空的時候才讓出去關掉整個彈窗。
 
 type SettingsSearchFieldProps = {
     query: string;
     onQueryChange: (query: string) => void;
-    /** 回车：由调用方决定要不要落到第一条命中。 */
+    /** 回車：由呼叫方決定要不要落到第一條命中。 */
     onSubmitQuery: () => void;
     className?: string;
 };

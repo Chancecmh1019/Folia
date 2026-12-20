@@ -2,7 +2,7 @@ import type { SonnetTuning, Theme } from '../../../types';
 import { destroySonnetContainerChildren } from './sonnetPixiResources';
 
 // src/components/visualizer/sonnet/sonnetFrameOverlay.ts
-// 场景之上的画框层：左上 / 右下的非对称角标、十字、菱形与 ✦。随 outerFrameMode 与仅文字模式开关。
+// 場景之上的畫框層：左上 / 右下的非對稱角標、十字、菱形與 ✦。隨 outerFrameMode 與僅文字模式開關。
 type PixiModule = typeof import('pixi.js');
 
 /** Redraws the overlay container's frame marks for the given viewport, freeing the previous ones. */

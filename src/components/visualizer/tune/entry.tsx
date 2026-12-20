@@ -12,14 +12,14 @@ const SettingsPanel = React.lazy(() => import('./TuneSettingsPanel'));
 
 export default defineVisualizer({
     mode: 'tune',
-    // 排在所有样式最前面（商籁是 10）；只是展示顺序，默认样式仍是 DEFAULT_VISUALIZER_MODE（classic）
+    // 排在所有樣式最前面（商籟是 10）；只是展示順序，預設樣式仍是 DEFAULT_VISUALIZER_MODE（classic）
     order: 5,
     labelKey: 'ui.visualizerTune',
     labelFallback: 'Tune',
     previewSeed: 'tune',
     previewStartOffset: 0,
     background: false,
-    // 调谐：上面一行飘过的歌词，下面一个小角色站在地平线上
+    // 調諧：上面一行飄過的歌詞，下面一個小角色站在地平線上
     glyph: (
         <>
             <path d="M4 6h9" />
@@ -32,9 +32,9 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Tune',
         description: 'Switch to Tune: pixel lyrics drifting over ASCII scenes, with a little character listening along',
-        keywords: ['tune', '调谐', 'ascii', 'pixel', 'lofi', '像素', '字符画'],
+        keywords: ['tune', '調諧', 'ascii', 'pixel', 'lofi', '畫素', '字元畫'],
     },
-    // 角色随拍：点头、踏步、跳都踩在 beat_this 的拍点上；没有节拍表时按低音起音估拍子（mood.ts）
+    // 角色隨拍：點頭、踏步、跳都踩在 beat_this 的拍點上；沒有節拍表時按低音起音估拍子（mood.ts）
     beatEffects: [
         {
             id: BEAT_EFFECT_IDS.tuneActorBeat,
@@ -56,7 +56,7 @@ export default defineVisualizer({
                 label={t(`options.tuneName_${current.character}`)}
                 onClick={() => onTuningChange({ character: cycleValue(characters, current.character) })}
             />
-            {/* 点一下换下一个场景：从「自动」出发换到正在画的那个的下一个，最后一个之后回到「自动」 */}
+            {/* 點一下換下一個場景：從「自動」出發換到正在畫的那個的下一個，最後一個之後回到「自動」 */}
             <QuickControlChip
                 title={`${t('options.tuneSceneNext')}: ${t(`options.tuneScene_${current.scene}`)}`}
                 label={t(`options.tuneScene_${current.scene}`)}

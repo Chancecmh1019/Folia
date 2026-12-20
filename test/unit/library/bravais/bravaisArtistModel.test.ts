@@ -12,15 +12,15 @@ import { projectArtistItems, projectArtistStatus, resolveArtistWallPeriod } from
 import type { TrackDescription } from '@/library/suites/bravais/bravaisProjection';
 
 // test/unit/library/bravais/bravaisArtistModel.test.ts
-// B8 歌手页的纯投影：热门歌曲与专辑混排（热门歌曲在前；有限拼贴里 rank 离缝最近）、过滤只筛专辑、专辑分页期间的
-// 循环周期（新页只翻原本空着的 slot，已有内容的 slot 不动）、状态行（加载 / 错误 / 空 / 过滤无结果分开）与分页进度。
+// B8 歌手頁的純投影：熱門歌曲與專輯混排（熱門歌曲在前；有限拼貼裡 rank 離縫最近）、過濾只篩專輯、專輯分頁期間的
+// 迴圈週期（新頁只翻原本空著的 slot，已有內容的 slot 不動）、狀態行（載入 / 錯誤 / 空 / 過濾無結果分開）與分頁進度。
 
 const metrics = { cellSize: 128, gap: 8 };
 const view = { width: 1140, height: 1100, scale: 0.76 };
 
 const song = (id: number): SongResult => ({ id, name: `Song ${id}`, artists: [{ id: 'ar', name: 'Artist' }] } as unknown as SongResult);
 const album = (id: number, name = `Album ${id}`): LibraryArtistAlbum => ({ id: `al-${id}`, name });
-/** 热门歌曲的条目键（core 的 song:<播放键>）。 */
+/** 熱門歌曲的條目鍵（core 的 song:<播放鍵>）。 */
 const songKey = (id: number) => artistSongEntryKey(song(id));
 const describe_ = (track: SongResult): TrackDescription => ({
     artists: ['Artist'],
@@ -99,11 +99,11 @@ describe('mixed items', () => {
 describe('album paging period', () => {
     it('uses the detail album total while pages are still coming', () => {
         expect(resolveArtistWallPeriod({ topSongCount: 10, albumCount: 50, albumTotal: 130, albumSync: syncing(50) })).toBe(140);
-        // 失败中断、被暂停：周期不变（续页只填空着的位置）。
+        // 失敗中斷、被暫停：週期不變（續頁只填空著的位置）。
         expect(resolveArtistWallPeriod({
             topSongCount: 10, albumCount: 50, albumTotal: 130, albumSync: { state: 'interrupted', offset: 50, reason: 'failed' },
         })).toBe(140);
-        // 分页结束：回到条目数。
+        // 分頁結束：回到條目數。
         expect(resolveArtistWallPeriod({ topSongCount: 10, albumCount: 128, albumTotal: 130, albumSync: { state: 'none' } })).toBe(138);
     });
 
@@ -111,7 +111,7 @@ describe('album paging period', () => {
         expect(resolveArtistWallPeriod({ topSongCount: 10, albumCount: 0, albumTotal: undefined, albumSync: syncing(0) })).toBe(60);
         expect(resolveArtistWallPeriod({ topSongCount: 10, albumCount: 50, albumTotal: undefined, albumSync: syncing(50) })).toBe(110);
         expect(resolveArtistWallPeriod({ topSongCount: 10, albumCount: 100, albumTotal: 40, albumSync: syncing(100) })).toBe(210);
-        // 同一档里再来一页，周期不变。
+        // 同一檔裡再來一頁，週期不變。
         expect(resolveArtistWallPeriod({ topSongCount: 10, albumCount: 150, albumTotal: undefined, albumSync: syncing(150) })).toBe(210);
     });
 
@@ -133,10 +133,10 @@ describe('album paging period', () => {
         for (const [from, to] of [[before, middle], [middle, after]] as const) {
             const changes = diffDisplays(from, to, slots).filter(change => change.from !== change.to);
             expect(changes.length).toBeGreaterThan(0);
-            // 变了的只有原本空着的 slot。
+            // 變了的只有原本空著的 slot。
             expect(changes.every(change => change.from === null)).toBe(true);
         }
-        // 起点磁贴始终是第 1 首热门歌曲。
+        // 起點磁貼始終是第 1 首熱門歌曲。
         const startSlot = slots.find(slot => slot.key === start)!;
         expect(resolveSlotItem(after, startSlot)?.key).toBe(songKey(1));
     });
@@ -193,7 +193,7 @@ describe('status line', () => {
         });
         const interrupted = run({ snapshot: snapshot({ albumSync: { state: 'interrupted', offset: 50, reason: 'failed' } }) }).sync;
         expect(interrupted).toMatchObject({ state: 'interrupted', label: 'albums stopped at 1 · Retry', onResume: handlers.retryAlbums });
-        // 被暂停（离开过）按进行中处理。
+        // 被暫停（離開過）按進行中處理。
         expect(run({ snapshot: snapshot({ albumSync: { state: 'interrupted', offset: 50, reason: 'paused' } }) }).sync?.state).toBe('syncing');
     });
 });

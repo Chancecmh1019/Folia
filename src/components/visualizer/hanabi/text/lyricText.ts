@@ -19,10 +19,10 @@ import {
 import { layoutText, wordScales, type LayoutGlyphInput, type LayoutWordInput } from './layout';
 
 // src/components/visualizer/hanabi/text/lyricText.ts
-// 花火的文字引擎：一行歌词 → 逐字精灵（字 + 描边 + 硬阴影 + 特效层）与字底色块，入场 / 被唱强调 / 退场三段全由 t 决定。
-// 色块与字分成 blocks / glyphs 两个子容器（分层导出），anchors(t) 给 MG 装饰件跟随每个字。
+// 花火的文字引擎：一行歌詞 → 逐字精靈（字 + 描邊 + 硬陰影 + 特效層）與字底色塊，入場 / 被唱強調 / 退場三段全由 t 決定。
+// 色塊與字分成 blocks / glyphs 兩個子容器（分層匯出），anchors(t) 給 MG 裝飾件跟隨每個字。
 
-/** 可替换的依赖（单测在 node 里注入假的测量与图集）。 */
+/** 可替換的依賴（單測在 node 裡注入假的測量與圖集）。 */
 export interface HanabiTextDeps {
     measure?: GlyphMeasure;
     buildAtlas?: BuildGlyphAtlas;
@@ -32,7 +32,7 @@ export interface LineWord extends LayoutWordInput {
     text: string;
 }
 
-/** 行 → 词（字区间按 grapheme 计）：手动分词 → icu-folia → Intl.Segmenter；对不上时退回逐字。 */
+/** 行 → 詞（字區間按 grapheme 計）：手動分詞 → icu-folia → Intl.Segmenter；對不上時退回逐字。 */
 export const lineWords = (line: Pick<Line, 'fullText' | 'wordSegments'>, count: number): LineWord[] => {
     const words: LineWord[] = [];
     let cursor = 0;
@@ -59,9 +59,9 @@ const mixColor = (a: number, b: number, t: number) => {
     return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(bl);
 };
 
-/** 描边宽度（字号的倍数，每侧）。 */
+/** 描邊寬度（字號的倍數，每側）。 */
 const OUTLINE_WIDTH = 0.085;
-/** 硬阴影的错位（字号的倍数）与相对字的滞后（秒）。 */
+/** 硬陰影的錯位（字號的倍數）與相對字的滯後（秒）。 */
 const SHADOW_OFFSET_X = 0.07;
 const SHADOW_OFFSET_Y = 0.085;
 const SHADOW_LAG = 0.045;
@@ -80,7 +80,7 @@ interface Rig {
     angle: number;
     entry: GlyphEntry;
     tint: number;
-    /** 被唱到、闪一下、翻到背面时的颜色：按这个字身后的色块挑，保证看得见（color.ts 的 resolveHanabiGlyphColors）。 */
+    /** 被唱到、閃一下、翻到背面時的顏色：按這個字身後的色塊挑，保證看得見（color.ts 的 resolveHanabiGlyphColors）。 */
     sungTint: number;
     flashTint: number;
     backTint: number;
@@ -115,7 +115,7 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
     const measure = deps.measure ?? createGlyphMeasure(font, weight);
     const rng = createRng(`${options.seed}:text`);
 
-    // ─── 字、词与时间 ───
+    // ─── 字、詞與時間 ───
     const timeline = buildLineGraphemeTimeline(line);
     const chars = timeline.map(item => item.char);
     const words = lineWords(line, chars.length);
@@ -162,14 +162,14 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
     // ─── 容器 ───
     const view = new pixi.Container();
     view.label = 'hanabi-text';
-    // 色块与字各是一个渲染组：入场 / 退场时字的精灵逐个显隐、色块与擦除遮罩重画，Pixi 会把所在渲染组的绘制指令
-    // 整组重排；单独成组后只重排这一行字，不牵动整个舞台。
+    // 色塊與字各是一個渲染組：入場 / 退場時字的精靈逐個顯隱、色塊與擦除遮罩重畫，Pixi 會把所在渲染組的繪製指令
+    // 整組重排；單獨成組後只重排這一行字，不牽動整個舞臺。
     const blocksRoot = new pixi.Container({ isRenderGroup: true });
     blocksRoot.label = 'hanabi-text-blocks';
     const glyphsRoot = new pixi.Container({ isRenderGroup: true });
     glyphsRoot.label = 'hanabi-text-glyphs';
     view.addChild(blocksRoot, glyphsRoot);
-    // 内层：整组震动只动内层，外层留给场景摆放。
+    // 內層：整組震動只動內層，外層留給場景擺放。
     const blocksInner = new pixi.Container();
     const glyphsInner = new pixi.Container();
     blocksRoot.addChild(blocksInner);
@@ -194,7 +194,7 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
         motion,
         exit: spec.exit,
         seed: options.seed,
-        // 色块在字差不多到位时出现。
+        // 色塊在字差不多到位時出現。
         enterStart: enter.start.map(start => start + enter.duration * ENTER_ARRIVAL[spec.enter]),
         exitStart: exit.start,
         exitEnd: exit.end,
@@ -203,14 +203,14 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
     });
     blocksInner.addChild(blocks.view);
 
-    // ─── 纹理 ───
+    // ─── 紋理 ───
     const needFx = spec.enter === 'glitch' || spec.enter === 'zoom' || spec.enter === 'split' || spec.exit === 'dissolve';
     const halvesKind = spec.enter === 'split' ? (placement.vertical ? 'tb' : 'lr') : null;
     const charPx = new Map<string, number>();
     let maxSize = 0;
     visibleIndices.forEach(index => {
         const glyph = glyphs[index]!;
-        // 留一点余量给强调时的放大。
+        // 留一點餘量給強調時的放大。
         const px = Math.ceil(glyph.size * 1.12);
         charPx.set(glyph.char, Math.max(charPx.get(glyph.char) ?? 0, px));
         maxSize = Math.max(maxSize, px);
@@ -227,14 +227,14 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
         halves: halvesKind,
     });
 
-    // ─── 颜色 ───
+    // ─── 顏色 ───
     const role = blockTextRole(spec.block);
     const baseInk = role === 'ink' ? palette.ink : palette.paper;
     const firstBlock = palette.blocks[0] ?? palette.accent;
-    // 没有色块的字，身后是夜空（或浅色背景）。
+    // 沒有色塊的字，身後是夜空（或淺色背景）。
     const backdrop = hanabiBackdropOf(palette);
 
-    // ─── 精灵 ───
+    // ─── 精靈 ───
     const makeSprite = (layer: Container, texture: Texture) => {
         const sprite = new pixi.Sprite(texture);
         sprite.anchor.set(0.5);
@@ -249,7 +249,7 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
         const word = words[glyph.word];
         const keyword = options.keywordColor?.(word?.text ?? glyph.char) ?? options.keywordColor?.(glyph.char) ?? null;
         const under = blocks.colorOf(index);
-        // 字色、关键字色、被唱到 / 闪一下 / 翻牌背面的颜色都按身后的色块挑：与色块同色的会被推开（色相不变）。
+        // 字色、關鍵字色、被唱到 / 閃一下 / 翻牌背面的顏色都按身後的色塊挑：與色塊同色的會被推開（色相不變）。
         const colors = resolveHanabiGlyphColors(palette, keyword ?? baseInk, under ?? backdrop);
         const tint = colors.ink;
         const outlineTint = tint === palette.paper || under === palette.paper ? firstBlock : palette.paper;
@@ -313,7 +313,7 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
     const rigOf = new Map<number, Rig>();
     rigs.forEach(rig => rigOf.set(rig.index, rig));
 
-    // stamp：每个词第一个字砸下的时刻整组震动。
+    // stamp：每個詞第一個字砸下的時刻整組震動。
     const impacts: number[] = [];
     if (spec.enter === 'stamp') {
         const seen = new Set<number>();
@@ -326,7 +326,7 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
     }
     const shakeAmplitude = placement.fontPx * 0.05 * motion;
 
-    // type 的光标、underline 的粗线、wipe 的遮罩。
+    // type 的游標、underline 的粗線、wipe 的遮罩。
     const cursor = spec.enter === 'type' ? new pixi.Graphics() : null;
     if (cursor) {
         cursor.rect(-0.5, -0.5, 1, 1).fill({ color: 0xffffff });
@@ -355,7 +355,7 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
             const offset = frame.thickness / 2 + thick * 0.4;
             const g = new pixi.Graphics();
             g.rect(0, -0.5, 1, 1).fill({ color: 0xffffff });
-            // 下划线画在词下面、色块上：按词里第一个字身后的色块取色。
+            // 下劃線畫在詞下面、色塊上：按詞裡第一個字身後的色塊取色。
             g.tint = members[0]?.sungTint ?? palette.accent;
             g.visible = false;
             overlayLayer.addChild(g);
@@ -380,11 +380,11 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
     // ─── 求值 ───
     const scratchEnter = restPose();
     const scratchShadow = restPose();
-    /** 求第 rig 个字在 time 时刻（减去 lag）的姿态，写进 out；返回是否可见。 */
+    /** 求第 rig 個字在 time 時刻（減去 lag）的姿態，寫進 out；返回是否可見。 */
     const evaluate = (rig: Rig, time: number, lag: number, out: GlyphPose, singOut: SingPose | null) => {
         const t = time - lag;
         if (!(t >= rig.enterStart) || t >= rig.exitEnd) {
-            // 不可见时也回到确定的状态（anchors 不能带着上一次求值的残留）。
+            // 不可見時也回到確定的狀態（anchors 不能帶著上一次求值的殘留）。
             Object.assign(out, REST_POSE);
             out.alpha = 0;
             if (singOut) Object.assign(singOut, REST_SING);
@@ -460,7 +460,7 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
     };
 
     const update = (time: number) => {
-        // 没提前备好时（跳播、第一帧）在这里补画图集。
+        // 沒提前備好時（跳播、第一幀）在這裡補畫圖集。
         atlas.paint?.();
         evaluateAll(time);
         blocksInner.position.set(shake.x, shake.y);
@@ -491,7 +491,7 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
                 : null;
             const entry = scrambled ?? rig.entry;
             const scrambleScale = scrambled ? rig.entry.px / scrambled.px : 1;
-            // 字色：唱到时闪光 / 变色，翻到背面时换色。
+            // 字色：唱到時閃光 / 變色，翻到背面時換色。
             let tint = mixColor(rig.tint, rig.sungTint, sing.color);
             tint = mixColor(tint, rig.flashTint, sing.flash);
             if (pose.backside) tint = rig.backTint;
@@ -500,14 +500,14 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
             const splitting = pose.split > 0.001 && rig.fxA !== null && rig.entry.halves !== null;
             place(rig.main, x, y, rotation, sx * scrambleScale, sy * scrambleScale, pose.skew, splitting ? 0 : pose.alpha);
 
-            // 描边层与字同姿态；拼合（split）途中两半还没合上时先隐去。
+            // 描邊層與字同姿態；拼合（split）途中兩半還沒合上時先隱去。
             const attach = splitting ? 1 - clamp01(pose.split * 3) : 1;
             if (rig.outline) {
                 setTexture(rig.outline, entry.fat ?? entry.fill);
                 place(rig.outline, x, y, rotation, sx * scrambleScale, sy * scrambleScale, pose.skew, pose.alpha * attach);
             }
             if (rig.shadow) {
-                // 硬阴影：晚一点跟上（运动时拖出错位），位置固定朝右下。
+                // 硬陰影：晚一點跟上（運動時拖出錯位），位置固定朝右下。
                 const lagged = evaluate(rig, time, SHADOW_LAG, scratchShadow, null) ? scratchShadow : pose;
                 const lx = rig.x + (lagged.dx + sing.dx) * size + SHADOW_OFFSET_X * size;
                 const ly = rig.y + (lagged.dy + sing.dy) * size + SHADOW_OFFSET_Y * size;
@@ -539,7 +539,7 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
                     place(rig.fxA, x - d, y, rotation, sx * scrambleScale, sy * scrambleScale, pose.skew, pose.alpha * 0.9);
                     place(rig.fxB, x + d, y + d * 0.2, rotation, sx * scrambleScale, sy * scrambleScale, pose.skew, pose.alpha * 0.9);
                 } else if (pose.blur > 0.01) {
-                    // 模糊近似：两层放大的半透明重影。
+                    // 模糊近似：兩層放大的半透明重影。
                     setFxMode(rig, 'ghost');
                     setTexture(rig.fxA, entry.fill);
                     setTexture(rig.fxB, entry.fill);
@@ -555,7 +555,7 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
             }
         });
 
-        // wipe：入场期间把字层遮在逐字擦出的矩形里。
+        // wipe：入場期間把字層遮在逐字擦出的矩形裡。
         if (wipeMask) {
             const active = time >= firstStart && time < lastLanded;
             if (active) {
@@ -590,7 +590,7 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
             }
         }
 
-        // type：光标停在最后一个已出现的字后面，打字时常亮、停下后闪烁，退场时消失。
+        // type：游標停在最後一個已出現的字後面，打字時常亮、停下後閃爍，退場時消失。
         if (cursor) {
             let current: Rig | null = null;
             for (const rig of rigs) {
@@ -618,7 +618,7 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
             }
         }
 
-        // underline：被唱的词下面一条粗线随唱的进度伸长，唱完从词首收起。
+        // underline：被唱的詞下面一條粗線隨唱的進度伸長，唱完從詞首收起。
         underlines.forEach(line => {
             const landed = line.members.every(rig => time >= rig.landed);
             const grow = clamp01((time - line.from) / Math.max(0.12, line.to - line.from));
@@ -688,7 +688,7 @@ export const buildHanabiText = (options: HanabiTextOptions, deps: HanabiTextDeps
             destroyed = true;
             if (masked.mask) masked.mask = null;
             blocks.destroy();
-            // 场景可能把两个子容器挪去了别的层：各自销毁。
+            // 場景可能把兩個子容器挪去了別的層：各自銷燬。
             blocksRoot.destroy({ children: true, context: true });
             glyphsRoot.destroy({ children: true, context: true });
             view.destroy({ children: true });

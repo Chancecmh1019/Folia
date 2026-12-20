@@ -1,19 +1,19 @@
 'use strict';
 
 // electron/externalUrlPolicy.cjs
-// 「打开外部链接」的校验与工厂：从 main.cjs 里抽出来，是为了能在不启动 Electron 的前提下被测
-// （main.cjs 一 require 就会建窗口、起内嵌后端、注册托盘）。main.cjs 用的是这里导出的同一个工厂，
-// 所以测试跑的就是产品代码本身，不是复制一份的平行实现。
+// 「開啟外部連結」的校驗與工廠：從 main.cjs 裡抽出來，是為了能在不啟動 Electron 的前提下被測
+// （main.cjs 一 require 就會建視窗、起內嵌後端、註冊托盤）。main.cjs 用的是這裡匯出的同一個工廠，
+// 所以測試跑的就是產品程式碼本身，不是複製一份的平行實現。
 //
-// 为什么要有这层：渲染进程一旦被注入、或某个调用面把不可信字符串交给这个 IPC，
-// `shell.openExternal` 会让系统按注册的协议处理程序去打开它（file:// 开本地资源、
-// ms-settings: 开系统设置页、任何自定义协议取决于机器上装了什么）。这不是「任意代码执行」本身，
-// 能不能造成后果取决于系统与协议处理程序；白名单的意义是把这条触发面收窄到浏览器链接。
+// 為什麼要有這層：渲染程序一旦被注入、或某個呼叫面把不可信字串交給這個 IPC，
+// `shell.openExternal` 會讓系統按註冊的協議處理程序去開啟它（file:// 開本地資源、
+// ms-settings: 開系統設定頁、任何自定義協議取決於機器上裝了什麼）。這不是「任意程式碼執行」本身，
+// 能不能造成後果取決於系統與協議處理程序；白名單的意義是把這條觸發面收窄到瀏覽器連結。
 const ALLOWED_EXTERNAL_PROTOCOLS = new Set(['http:', 'https:']);
 
 /**
- * 校验一个外部链接：只接受 http(s)，返回规范化后的 URL；任何其它情况返回 null。
- * 返回 null 的三种情形都按「拒绝」处理：不是非空字符串、解析不了、协议不在白名单。
+ * 校驗一個外部連結：只接受 http(s)，返回規範化後的 URL；任何其它情況返回 null。
+ * 返回 null 的三種情形都按「拒絕」處理：不是非空字串、解析不了、協議不在白名單。
  */
 const resolveExternalUrl = (url) => {
   if (typeof url !== 'string' || !url.trim()) {
@@ -33,9 +33,9 @@ const resolveExternalUrl = (url) => {
 };
 
 /**
- * 造一个 openExternalUrl：`openExternal` 由调用方注入（生产环境是 shell.openExternal，
- * 测试里是个 spy，这样「非法协议没有真的去开东西」这件事能被直接断言）。
- * 返回 true 表示已交给系统，false 表示被拒绝。
+ * 造一個 openExternalUrl：`openExternal` 由呼叫方注入（生產環境是 shell.openExternal，
+ * 測試裡是個 spy，這樣「非法協議沒有真的去開東西」這件事能被直接斷言）。
+ * 返回 true 表示已交給系統，false 表示被拒絕。
  */
 const createExternalUrlOpener = ({ openExternal, onBlocked }) => async (url) => {
   const resolved = resolveExternalUrl(url);

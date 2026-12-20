@@ -100,7 +100,7 @@ const ThemeQuickEditor: React.FC<ThemeQuickEditorProps> = ({
         setActiveKey('accentColor');
     }, [isDaylight, normalizedInitialTheme]);
 
-    // 组件内调色板产生的必定是合法 Hex，直接跳过 sanitizeDualTheme 以节约性能
+    // 元件內調色盤產生的必定是合法 Hex，直接跳過 sanitizeDualTheme 以節約效能
     const activeTheme = draftTheme[mode];
     const recommendedColors = useThemeRecommendedColors(normalizedInitialTheme, coverUrl);
 

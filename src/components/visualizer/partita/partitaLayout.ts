@@ -7,7 +7,7 @@ import { resolveWordColor } from '../wordColoring';
 import { rememberBounded } from '../../../utils/textMeasureCache';
 
 // src/components/visualizer/partita/partitaLayout.ts
-// 云阶的分栏布局：把当前行切成 chunk 排进若干列，算出每个词的偏移 / 旋转 / 缩放，并按 key 缓存。
+// 雲階的分欄佈局：把當前行切成 chunk 排進若干列，算出每個詞的偏移 / 旋轉 / 縮放，並按 key 快取。
 
 export interface WordLayoutConfig {
     id: string;

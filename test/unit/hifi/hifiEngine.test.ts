@@ -16,9 +16,9 @@ import { isOutputProbe, isPipewireOutputDriver, isSameOutputProbe, outputProbeLo
 import { fixtureProbe } from './pipewireProbeFixture';
 
 // test/unit/hifi/hifiEngine.test.ts
-// 渲染端的 HiFi 引擎客户端：订阅只做一次、按 seq 丢旧状态、时钟只放行认得的曲目、读请求经真的 responder 回给主进程、
-// 回落 Web 的歌记在会话里，相同的配置不重发、mpv 路径变了或 mpv 不能用时刷新运行时，取消的载入不算失败，
-// 没有 window.electron.hifi 时每个方法回安全的默认值；PipeWire 探测只收当前这首、最新发出的那次，一样的不重写 store。
+// 渲染端的 HiFi 引擎客戶端：訂閱只做一次、按 seq 丟舊狀態、時鐘只放行認得的曲目、讀請求經真的 responder 回給主程序、
+// 回落 Web 的歌記在會話裡，相同的配置不重發、mpv 路徑變了或 mpv 不能用時重新整理執行時，取消的載入不算失敗，
+// 沒有 window.electron.hifi 時每個方法回安全的預設值；PipeWire 探測只收當前這首、最新發出的那次，一樣的不重寫 store。
 
 const engineState = (overrides: Partial<HifiEngineState> = {}): HifiEngineState => ({
     status: 'playing',
@@ -90,7 +90,7 @@ const loadRequest = (trackKey: string): HifiLoadRequest => ({
     loopFile: false,
 });
 
-/** 一份假的 window.electron.hifi：每个方法都是 vi.fn，onX 的回调存进 push 里由测试代主进程推送。 */
+/** 一份假的 window.electron.hifi：每個方法都是 vi.fn，onX 的回撥存進 push 裡由測試代主程序推送。 */
 const makeApi = () => {
     const push: {
         state?: (state: HifiEngineState) => void;
@@ -190,11 +190,11 @@ describe('hifi engine client', () => {
         engine.attach();
         push.state?.(engineState({ seq: 5, status: 'paused', paused: true, positionSec: 30 }));
 
-        // 暂停在 30 秒时 seek 到 120 秒：主进程只推时钟，不推状态，快照的 seq 还是 5。
+        // 暫停在 30 秒時 seek 到 120 秒：主程序只推時鐘，不推狀態，快照的 seq 還是 5。
         api.getSnapshot.mockResolvedValueOnce(engineState({ seq: 5, status: 'paused', paused: true, positionSec: 120 }));
         expect((await engine.getSnapshot())?.positionSec).toBe(120);
         expect(engine.store.getState().engine?.positionSec).toBe(120);
-        // 同一个 seq 只通知订阅者一次。
+        // 同一個 seq 只通知訂閱者一次。
         expect(seen).toHaveBeenCalledTimes(1);
 
         api.getSnapshot.mockResolvedValueOnce(engineState({ seq: 6, positionSec: 60 }));
@@ -220,7 +220,7 @@ describe('hifi engine client', () => {
         push.clock?.(clock({ trackKey: 'local:2#b' }));
         expect(ticks).toEqual(['local:1#a', null, 'local:2#b']);
 
-        // 起播那一下的时钟比主进程的状态先到。
+        // 起播那一下的時鐘比主程序的狀態先到。
         let finishLoad: (value: Awaited<ReturnType<HifiApi['load']>>) => void = () => {};
         api.load.mockImplementationOnce(() => new Promise((resolve) => { finishLoad = resolve; }));
         const pending = engine.load(loadRequest('local:3#c'));
@@ -280,7 +280,7 @@ describe('hifi engine client', () => {
         await engine.load(loadRequest('local:1#b'));
         expect(engine.store.getState().lastError).toBeNull();
 
-        // 还在载入时被 stop() 取消（比如路由守卫切去 Web）：和 superseded 一样只记 info。
+        // 還在載入時被 stop() 取消（比如路由守衛切去 Web）：和 superseded 一樣只記 info。
         api.load.mockResolvedValueOnce({ ok: false, errorCode: 'LOAD_FAILED', detail: 'stopped' });
         await engine.load(loadRequest('local:1#e'));
         expect(engine.store.getState().lastError).toBeNull();
@@ -333,7 +333,7 @@ describe('hifi engine client', () => {
 
         await engine.configure(engineConfig());
         await engine.configure(engineConfig());
-        // 不开软件音量时 mpv 固定 100：桥随音量推来的配置对主进程没区别。
+        // 不開軟體音量時 mpv 固定 100：橋隨音量推來的配置對主程序沒區別。
         await engine.configure(engineConfig({ volume: 40 }));
         expect(api.configure).toHaveBeenCalledTimes(1);
 
@@ -376,7 +376,7 @@ describe('hifi engine client', () => {
     it('refreshes the runtime after main took a config whose mpv path changed', async () => {
         const { api, engine } = setup();
 
-        // 第一次发配置：启动时 refreshRuntime 可能先于它，主进程那次是按没有手动路径测的。
+        // 第一次發配置：啟動時 refreshRuntime 可能先於它，主程序那次是按沒有手動路徑測的。
         let finishConfigure: () => void = () => {};
         api.configure.mockImplementationOnce(() => new Promise<void>((resolve) => { finishConfigure = resolve; }));
         api.getRuntimeStatus.mockResolvedValueOnce(runtimeStatus({ source: 'manual', path: '/opt/mpv/mpv' }));
@@ -388,12 +388,12 @@ describe('hifi engine client', () => {
         expect(api.getRuntimeStatus).toHaveBeenCalledTimes(1);
         expect(engine.store.getState().runtime?.path).toBe('/opt/mpv/mpv');
 
-        // 路径没变，别的设置变了：不刷新。
+        // 路徑沒變，別的設定變了：不重新整理。
         await engine.configure(engineConfig({ mpvPath: '/opt/mpv/mpv', exclusive: false }));
         expect(api.configure).toHaveBeenCalledTimes(2);
         expect(api.getRuntimeStatus).toHaveBeenCalledTimes(1);
 
-        // 清掉手动路径：系统里没有 mpv，路由要马上知道。
+        // 清掉手動路徑：系統裡沒有 mpv，路由要馬上知道。
         api.getRuntimeStatus.mockResolvedValueOnce(runtimeStatus({ available: false, path: null, source: null, errorCode: 'MPV_NOT_FOUND' }));
         await engine.configure(engineConfig({ exclusive: false }));
         expect(api.getRuntimeStatus).toHaveBeenCalledTimes(2);
@@ -418,7 +418,7 @@ describe('hifi engine client', () => {
 
         await engine.install();
         expect(engine.store.getState().runtime?.source).toBe('downloaded');
-        // 主进程装完会重新检测并带回状态，不用再问。
+        // 主程序裝完會重新檢測並帶回狀態，不用再問。
         expect(api.getRuntimeStatus).not.toHaveBeenCalled();
 
         api.installRuntime.mockRejectedValueOnce(new Error('Error invoking remote method'));
@@ -510,7 +510,7 @@ describe('hifi engine client', () => {
 });
 
 describe('PipeWire output probe', () => {
-    /** 引擎在放 local:1#a，和 makeApi 的默认状态一样。 */
+    /** 引擎在放 local:1#a，和 makeApi 的預設狀態一樣。 */
     const playing = () => {
         const fake = setup();
         fake.engine.attach();
@@ -535,14 +535,14 @@ describe('PipeWire output probe', () => {
             otherStreams: [],
         });
 
-        // 下一次只是读取时刻不同：store 里还是同一个对象，日志不再记。
+        // 下一次只是讀取時刻不同：store 裡還是同一個物件，日誌不再記。
         const before = engine.store.getState().outputProbe;
         api.probeOutput.mockResolvedValue({ ...probe, at: probe.at + 2000 });
         await engine.probeOutput('local:1#a');
         expect(engine.store.getState().outputProbe).toBe(before);
         expect(vi.mocked(console.info).mock.calls.filter(([line]) => line === '[HiFi] PipeWire reports')).toHaveLength(1);
 
-        // PipeWire 那边变了（切到了 96 kHz）：换上新的，再记一行。
+        // PipeWire 那邊變了（切到了 96 kHz）：換上新的，再記一行。
         const switched = fixtureProbe({ deviceRate: 96000 });
         api.probeOutput.mockResolvedValue(switched);
         await engine.probeOutput('local:1#a');
@@ -558,7 +558,7 @@ describe('PipeWire output probe', () => {
         }));
 
         const pending = engine.probeOutput('local:1#a');
-        // 无缝换到下一首。
+        // 無縫換到下一首。
         push.state?.(engineState({ seq: 3, trackKey: 'local:2#b', songKey: 'local:2' }));
         answer(fixtureProbe());
 
@@ -602,7 +602,7 @@ describe('PipeWire output probe', () => {
         ]);
         expect(engine.store.getState().outputProbe).toEqual({ probe: null, trackKey: 'local:1#a' });
 
-        // 好了之后再失败，又记一次。
+        // 好了之後再失敗，又記一次。
         api.probeOutput.mockResolvedValueOnce(fixtureProbe());
         await engine.probeOutput('local:1#a');
         await engine.probeOutput('local:1#a');

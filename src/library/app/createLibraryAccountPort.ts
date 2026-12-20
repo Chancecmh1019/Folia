@@ -14,17 +14,17 @@ import { forgetPlaybackCache, persistPlaybackCache } from '../../components/app/
 import { leaveHifiRoute } from '../../services/hifi/hifiPlayback';
 
 // src/library/app/createLibraryAccountPort.ts
-// 在线账户 controller 的播放器端口（照 createLibraryHomePort 的做法）。播放、歌词、上报、红心都按歌曲自己的平台走，
-// 一个队列里可以混着几个平台、本地与 Navidrome 的歌：切到别的平台只放下跟着当前平台走的私人 FM 与集合导航，
-// 退出一个平台只把它自己的歌移出去（正在放的是它的就停下）。
-// 播放器的 DOM 与 automix 句柄只有 App 持有，经 getHost 现读；播放状态读写都走 usePlaybackStore 的最新值。
+// 線上賬戶 controller 的播放器埠（照 createLibraryHomePort 的做法）。播放、歌詞、上報、紅心都按歌曲自己的平臺走，
+// 一個佇列裡可以混著幾個平臺、本地與 Navidrome 的歌：切到別的平臺只放下跟著當前平臺走的私人 FM 與集合導航，
+// 退出一個平臺只把它自己的歌移出去（正在放的是它的就停下）。
+// 播放器的 DOM 與 automix 控制程式碼只有 App 持有，經 getHost 現讀；播放狀態讀寫都走 usePlaybackStore 的最新值。
 
-/** App 持有、端口按调用现读的播放器句柄。 */
+/** App 持有、埠按呼叫現讀的播放器控制程式碼。 */
 export type LibraryAccountSwitchHost = {
     audioRef: RefObject<HTMLAudioElement | null>;
     automixRef: RefObject<{ abortTransition: () => void } | null>;
     shouldAutoPlay: RefObject<boolean>;
-    /** App 的歌词写入（带过滤设置的那一个；停下时只传 null）。 */
+    /** App 的歌詞寫入（帶過濾設定的那一個；停下時只傳 null）。 */
     setLyrics: (lyrics: LyricData | null) => void;
     setIsLyricsLoading: (loading: boolean) => void;
 };
@@ -33,7 +33,7 @@ const belongsTo = (providerId: OnlineProviderId) => (song: SongResult | null): b
     getOnlineProviderIdForSong(song) === providerId
 );
 
-/** 播放器里有没有这个平台的歌：正在放的那首，或者队列里的。 */
+/** 播放器裡有沒有這個平臺的歌：正在放的那首，或者佇列裡的。 */
 export const playerHoldsSongsOf = (providerId: OnlineProviderId): boolean => {
     const { currentSong, playQueue } = usePlaybackStore.getState();
     const ofProvider = belongsTo(providerId);
@@ -41,8 +41,8 @@ export const playerHoldsSongsOf = (providerId: OnlineProviderId): boolean => {
 };
 
 /**
- * 切到别的平台之前：私人 FM 是旧平台的电台，换了平台就不再往下补歌，退出 FM 模式，已经排进队列的歌留着当普通
- * 队列放；集合导航收起，回到新平台的首页。队列、正在放的歌、搜索都不动。
+ * 切到別的平臺之前：私人 FM 是舊平臺的電臺，換了平臺就不再往下補歌，退出 FM 模式，已經排進佇列的歌留著當普通
+ * 佇列放；集合導航收起，回到新平臺的首頁。佇列、正在放的歌、搜尋都不動。
  */
 export const leaveProviderForSwitch = (previousProviderId: OnlineProviderId, nextProviderId: OnlineProviderId): void => {
     const playback = usePlaybackStore.getState();
@@ -55,7 +55,7 @@ export const leaveProviderForSwitch = (previousProviderId: OnlineProviderId, nex
     console.info(`[ProviderChange] ${previousProviderId} -> ${nextProviderId}: the queue stays${endedFm ? ', Personal FM ended' : ''}`);
 };
 
-/** 停掉正在放的那首（shown）：声音、歌、歌词、封面都清掉，播放器回到空闲。队列不在这里动。 */
+/** 停掉正在放的那首（shown）：聲音、歌、歌詞、封面都清掉，播放器回到空閒。佇列不在這裡動。 */
 const stopCurrentSong = (host: LibraryAccountSwitchHost, shown: SongResult): void => {
     const playback = usePlaybackStore.getState();
     // Stops any deck still fading out in the background: this path clears the active deck
@@ -82,9 +82,9 @@ const stopCurrentSong = (host: LibraryAccountSwitchHost, shown: SongResult): voi
 };
 
 /**
- * 退出一个平台：它的歌移出队列，正在放的是它的就停下，别的歌照旧。私人 FM 放的是它的电台（它是当前平台）时一起
- * 退出；打开着它的集合时收起集合导航。存着的会话跟着改，下次启动不再把它的歌带回来。还在路上的这个平台的播放
- * 作废（dropPlaysOfProvider），别的平台、本地与 Navidrome 的播放照旧。当前歌还在时按新队列重新预取。
+ * 退出一個平臺：它的歌移出佇列，正在放的是它的就停下，別的歌照舊。私人 FM 放的是它的電臺（它是當前平臺）時一起
+ * 退出；開啟著它的集合時收起集合導航。存著的會話跟著改，下次啟動不再把它的歌帶回來。還在路上的這個平臺的播放
+ * 作廢（dropPlaysOfProvider），別的平臺、本地與 Navidrome 的播放照舊。當前歌還在時按新佇列重新預取。
  */
 export const dropProviderSongs = (host: LibraryAccountSwitchHost, providerId: OnlineProviderId): void => {
     const playback = usePlaybackStore.getState();

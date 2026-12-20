@@ -6,12 +6,12 @@ import type { CommandPaletteCommand } from './types';
 import { getCommandDescription, getCommandTitle } from './commandText';
 
 // src/components/command-palette/CommandPaletteAllCommandsRow.tsx
-// 「全部命令」浏览列表的一行。从 CommandPalette.tsx 里原样抽出来的，为了让整份列表能走
-// react-window——行高必须是常量，所以这里显式写死 ALL_COMMANDS_ROW_HEIGHT，而不是让内容撑开。
+// 「全部命令」瀏覽列表的一行。從 CommandPalette.tsx 裡原樣抽出來的，為了讓整份列表能走
+// react-window——行高必須是常量，所以這裡顯式寫死 ALL_COMMANDS_ROW_HEIGHT，而不是讓內容撐開。
 
 /**
- * 与匹配行同高：padding 12 + 36px 图标圆盘 + padding 12。
- * 显式写在行样式上，行高就不会和 react-window 的 rowHeight 漂移。
+ * 與匹配行同高：padding 12 + 36px 圖示圓盤 + padding 12。
+ * 顯式寫在行樣式上，行高就不會和 react-window 的 rowHeight 漂移。
  */
 export const ALL_COMMANDS_ROW_HEIGHT = 60;
 

@@ -7,9 +7,9 @@ import LyricRenderQualityRows from '../renderQuality/LyricRenderQualityRows';
 
 // src/components/visualizer/sonnet/SonnetSettingsPanel.tsx
 // Keeps Sonnet's tuning controls adjacent to the mode implementation: five groups of the settings kit
-// (渲染一组是分辨率 / 抗锯齿，#929).
+// (渲染一組是解析度 / 抗鋸齒，#929).
 const QUALITY_GROUP: SettingsGroupDef = { id: 'vis-sonnet-quality', titleKey: 'options.sonnetQualitySection' };
-/** 分辨率倍数（乘在上面的纹理分辨率上）与抗锯齿，默认跟随「动画与性能」的全局挡位（#929）。 */
+/** 解析度倍數（乘在上面的紋理解析度上）與抗鋸齒，預設跟隨「動畫與效能」的全域性擋位（#929）。 */
 const RENDER_GROUP: SettingsGroupDef = { id: 'vis-sonnet-render', titleKey: 'options.lyricRenderSection' };
 const MOTION_GROUP: SettingsGroupDef = { id: 'vis-sonnet-motion', titleKey: 'options.sonnetMotionSection' };
 const POST_PROCESS_GROUP: SettingsGroupDef = { id: 'vis-sonnet-post-process', titleKey: 'options.sonnetPostProcessSection' };

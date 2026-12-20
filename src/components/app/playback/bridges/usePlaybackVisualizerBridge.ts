@@ -26,7 +26,7 @@ import { getExternalPosition, isExternalPlaybackSounding } from '../../../../ser
 // src/components/app/playback/bridges/usePlaybackVisualizerBridge.ts
 
 /**
- * How often the loop runs while 后台节流 holds the lyric animation. Only the clocks are kept then (the
+ * How often the loop runs while 後臺節流 holds the lyric animation. Only the clocks are kept then (the
  * progress bar, stage end, mods' playback time), and a timer keeps them going in a hidden window,
  * where frames stop.
  */
@@ -110,7 +110,7 @@ export function usePlaybackVisualizerBridge({
     const incomingLyrics = usePlaybackStore(state => state.lyrics);
 
     const currentLineIndexRef = useRef(-1);
-    // 智能动感模式: loads the track's beats while it is on; the clock is stepped below. A ref, so
+    // 智慧動感模式: loads the track's beats while it is on; the clock is stepped below. A ref, so
     // switching it does not rebuild the frame loop.
     const beatFxWantedRef = useRef(false);
     beatFxWantedRef.current = useBeatFxTrack();
@@ -227,7 +227,7 @@ export function usePlaybackVisualizerBridge({
     }, [audioRef, getDisplayElement, lyricClipStartSec]);
 
     const updateLoop = useCallback(() => {
-        // 后台节流 holds the lyric animation while the window is minimised or hidden: the clocks below
+        // 後臺節流 holds the lyric animation while the window is minimised or hidden: the clocks below
         // keep running, while the lyric read-head, the line and the audio bands stay where they are
         // until the window is back on screen (the pass that lets go catches them up).
         const backgroundHold = isBackgroundLyricHeld();
@@ -448,7 +448,7 @@ export function usePlaybackVisualizerBridge({
         isExternalRouteActive,
     ]);
 
-    // Every frame normally; while 后台节流 holds the lyrics, a slow timer that keeps only the clocks. The
+    // Every frame normally; while 後臺節流 holds the lyrics, a slow timer that keeps only the clocks. The
     // moment the hold lets go, one pass runs at once, so the lyrics have caught up before anything reads them.
     useEffect(() => {
         let heldTimer: number | undefined;

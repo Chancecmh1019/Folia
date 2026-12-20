@@ -154,8 +154,8 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey,
 const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) => {
     const bottomBarBottomPx = usePlayerBottomBarBottomPx();
     const { ref: layoutRef, invalidate: invalidateLayout } = usePlayerOverlayObstacle('player-panel', 'panel');
-    // 紧凑档（progress-bar v3）：按钮挂在胶囊右端，面板从胶囊右端长出来，右边和胶囊对齐、底边在胶囊顶上
-    // （bottomDock.css 平移这一层）。面板开着时胶囊不再悬停展开，免得两块玻璃叠在一起。
+    // 緊湊檔（progress-bar v3）：按鈕掛在膠囊右端，面板從膠囊右端長出來，右邊和膠囊對齊、底邊在膠囊頂上
+    // （bottomDock.css 平移這一層）。面板開著時膠囊不再懸停展開，免得兩塊玻璃疊在一起。
     const isDocked = useIsDockCompactWithCapsule();
     useEffect(() => {
         useBottomDockStore.getState().setCompanionOpen('panel', isOpen);
@@ -169,10 +169,10 @@ const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) =
             className="absolute right-0 z-[60] flex flex-col items-end pointer-events-none"
             onClick={(e) => e.stopPropagation()}
         >
-            {/* 平移只加在面板这一层：按钮（handle）是 fixed 的兄弟，外层一带 translate 就成了它的定位参照，会被一起带偏。 */}
+            {/* 平移只加在面板這一層：按鈕（handle）是 fixed 的兄弟，外層一帶 translate 就成了它的定位參照，會被一起帶偏。 */}
             <div
                 className={`dock-companion dock-companion--panel-surface ${isDocked ? 'is-docked' : ''} pr-4 md:pr-8`}
-                // 挂上、取下的平移走完再请 player.layout 量一次面板（CSS 平移不触发它自己的测量）。
+                // 掛上、取下的平移走完再請 player.layout 量一次面板（CSS 平移不觸發它自己的測量）。
                 onTransitionEnd={invalidateLayout}
             >
                 <AnimatePresence>

@@ -50,10 +50,10 @@ import {
 } from './types';
 
 // src/components/visualizer/machi/MachiSettingsPanel.tsx
-// 町景的设置面板：场景（线稿小图，不放实时预览）、时间、天气三项，每项都有“自动”；灯光（模拟节拍：没开智能动感模式时
-// 霓虹随拍、大屏闪拍按固定节拍走）；镜头（默认视角，或自定义视角
-// 与它的五个滑块，每个场景各一份：场景“自动”时多一排选调哪个场景的，默认是正在画的那个；运镜开关与快慢）；景深（光圈、强度、清晰范围、移轴、对焦在哪）；画质（高 / 平衡 / 低三套预设和各个细项，细项和哪套都对不上
-// 就多出一个选中的“自定义”，预设不单独存；分辨率、抗锯齿可以跟随「动画与性能」里的全局挡位；自动降级正在压着时写出压了几格）。快捷控件里的胶囊和播放页的取景控制条用同一套文案（cameraControls.ts）。
+// 町景的設定面板：場景（線稿小圖，不放即時預覽）、時間、天氣三項，每項都有“自動”；燈光（模擬節拍：沒開智慧動感模式時
+// 霓虹隨拍、大屏閃拍按固定節拍走）；鏡頭（預設視角，或自定義視角
+// 與它的五個滑塊，每個場景各一份：場景“自動”時多一排選調哪個場景的，預設是正在畫的那個；運鏡開關與快慢）；景深（光圈、強度、清晰範圍、移軸、對焦在哪）；畫質（高 / 平衡 / 低三套預設和各個細項，細項和哪套都對不上
+// 就多出一個選中的“自定義”，預設不單獨存；解析度、抗鋸齒可以跟隨「動畫與效能」裡的全域性擋位；自動降級正在壓著時寫出壓了幾格）。快捷控制元件裡的膠囊和播放頁的取景控制條用同一套文案（cameraControls.ts）。
 
 const SCENE_GROUP: SettingsGroupDef = { id: 'vis-machi-scene', titleKey: 'options.machiSceneSection' };
 const SKY_GROUP: SettingsGroupDef = { id: 'vis-machi-sky', titleKey: 'options.machiSkySection' };
@@ -105,9 +105,9 @@ export const MACHI_WEATHER_LABEL_KEYS: Record<MachiWeather, string> = {
     fog: 'options.machiWeatherFog',
 };
 
-/** 场景的线稿小图（24×24 的路径，跟着面板文字色）。 */
+/** 場景的線稿小圖（24×24 的路徑，跟著面板文字色）。 */
 const SCENE_GLYPHS: Record<MachiTuning['scene'], React.ReactNode> = {
-    // 自动：两道交错的箭头（随机）
+    // 自動：兩道交錯的箭頭（隨機）
     auto: (
         <>
             <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />
@@ -117,7 +117,7 @@ const SCENE_GLYPHS: Record<MachiTuning['scene'], React.ReactNode> = {
             <path d="m18 14 4 4-4 4" />
         </>
     ),
-    // 便利店：一间小店，屋顶一块牌子
+    // 便利店：一間小店，屋頂一塊牌子
     konbini: (
         <>
             <path d="M4 20V11h13v9" />
@@ -126,7 +126,7 @@ const SCENE_GLYPHS: Record<MachiTuning['scene'], React.ReactNode> = {
             <path d="M3 20h18" />
         </>
     ),
-    // 加油站：罩棚、一台加油机，旁边停着一辆车
+    // 加油站：罩棚、一臺加油機，旁邊停著一輛車
     station: (
         <>
             <path d="M3 8h13" />
@@ -136,7 +136,7 @@ const SCENE_GLYPHS: Record<MachiTuning['scene'], React.ReactNode> = {
             <path d="M3 20h19" />
         </>
     ),
-    // 城寨酒吧：高低错落的楼、楼顶一根天线，楼面伸出一块竖招牌
+    // 城寨酒吧：高低錯落的樓、樓頂一根天線，樓面伸出一塊豎招牌
     kowloon: (
         <>
             <path d="M3 20V9h5v11M8 20V5h6v15M14 20v-8h6v8" />
@@ -163,7 +163,7 @@ const MachiSettingsPanel: React.FC<VisualizerSettingsPanelProps<MachiTuning>> = 
     onSliderCommit,
 }) => {
     const custom = tuning.camera === 'custom';
-    // 滑块调哪个场景的视角：选定了场景就是它；“自动”时默认是正在画的那个，也可以自己挑。
+    // 滑塊調哪個場景的視角：選定了場景就是它；“自動”時預設是正在畫的那個，也可以自己挑。
     const shownScene = React.useSyncExternalStore(subscribeMachiShownScene, getMachiShownScene, getMachiShownScene);
     const [pickedScene, setPickedScene] = React.useState<MachiSceneId | null>(null);
     const viewScene = tuning.scene !== 'auto' ? tuning.scene : pickedScene ?? shownScene ?? MACHI_SCENE_IDS[0];
@@ -176,7 +176,7 @@ const MachiSettingsPanel: React.FC<VisualizerSettingsPanelProps<MachiTuning>> = 
     const globalQuality = useVisualizerSettingsStore(state => state.lyricRenderQuality);
     const degraded = React.useSyncExternalStore(subscribeMachiDegrade, getMachiDegrade, getMachiDegrade);
     const follow = t('options.lyricRenderFollowGlobal');
-    // 面板拿到的 t 不带插值参数：带全局挡位当前值的说明用 i18next 自己的。
+    // 面板拿到的 t 不帶插值引數：帶全域性擋位當前值的說明用 i18next 自己的。
     const { t: format } = useTranslation();
     return (
         <>
@@ -282,7 +282,7 @@ const MachiSettingsPanel: React.FC<VisualizerSettingsPanelProps<MachiTuning>> = 
             </Group>
 
             <Group def={DOF_GROUP}>
-                {/* 光圈按档走（往右光圈越大），存的是 f 值。 */}
+                {/* 光圈按檔走（往右光圈越大），存的是 f 值。 */}
                 <SliderRow
                     label={t('options.machiAperture')}
                     note={t('options.machiApertureHint')}
@@ -356,7 +356,7 @@ const MachiSettingsPanel: React.FC<VisualizerSettingsPanelProps<MachiTuning>> = 
 
             <Group def={QUALITY_GROUP}>
                 <Row label={t('options.machiQuality')} note={t('options.machiQualityHint')}>
-                    {/* “自定义”只在细项和哪档都对不上时出现（选中的那一项，点它没有动作）。 */}
+                    {/* “自定義”只在細項和哪檔都對不上時出現（選中的那一項，點它沒有動作）。 */}
                     <Segmented<MachiQualityPresetId | 'custom'>
                         value={preset}
                         options={[

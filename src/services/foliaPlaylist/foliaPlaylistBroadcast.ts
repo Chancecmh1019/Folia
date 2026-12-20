@@ -1,29 +1,29 @@
 // src/services/foliaPlaylist/foliaPlaylistBroadcast.ts
-// 歌单被改了这件事在窗口之间怎么传：一个窗口的写事务提交之后，在 BroadcastChannel 上说一声「哪几张歌单变了」
-// （只有歌单 id 和「列表变没变」，不带条目、歌名或任何内容），别的窗口（主窗口、遥控窗口……都是同一个源）听到后
-// 自己去库里重读。这里只管传话：不读写数据库，听到的话也只交给本窗口的订阅者，绝不再往频道上发——
-// 所以两个窗口不会互相触发：只有写事务会发话，而听到话之后做的只是读。
+// 歌單被改了這件事在視窗之間怎麼傳：一個視窗的寫事務提交之後，在 BroadcastChannel 上說一聲「哪幾張歌單變了」
+// （只有歌單 id 和「列表變沒變」，不帶條目、歌名或任何內容），別的視窗（主視窗、遙控視窗……都是同一個源）聽到後
+// 自己去庫裡重讀。這裡只管傳話：不讀寫資料庫，聽到的話也只交給本視窗的訂閱者，絕不再往頻道上發——
+// 所以兩個視窗不會互相觸發：只有寫事務會發話，而聽到話之後做的只是讀。
 //
-// - 自己发的不处理：BroadcastChannel 本来就不把话送回发话的那个对象；话里另带着发话者的记号，记号是自己的也丢掉
-//   （同一个窗口里这个模块要是被装了两份，两份会各开一个频道）。
-// - 连发合并：听到的话攒一小会儿（REMOTE_COALESCE_MS）再一起交出去，歌单 id 并成一份。
-// - 话是不可信的输入（同源的别的页面、以后的版本都能往这个频道上发）：照形状校验；看不懂的、id 太多的，
-//   一律当成「不知道哪张变了」（all），订阅者全部重读——多读一次无害，漏读才是问题。
+// - 自己發的不處理：BroadcastChannel 本來就不把話送回發話的那個物件；話裡另帶著發話者的記號，記號是自己的也丟掉
+//   （同一個窗口裡這個模組要是被裝了兩份，兩份會各開一個頻道）。
+// - 連發合併：聽到的話攢一小會兒（REMOTE_COALESCE_MS）再一起交出去，歌單 id 併成一份。
+// - 話是不可信的輸入（同源的別的頁面、以後的版本都能往這個頻道上發）：照形狀校驗；看不懂的、id 太多的，
+//   一律當成「不知道哪張變了」（all），訂閱者全部重讀——多讀一次無害，漏讀才是問題。
 
-/** 频道名。 */
+/** 頻道名。 */
 export const FOLIA_PLAYLISTS_CHANNEL = 'folia-playlists-changed';
-/** 听到别的窗口的话之后攒这么久再交给订阅者（毫秒）。 */
+/** 聽到別的視窗的話之後攢這麼久再交給訂閱者（毫秒）。 */
 export const FOLIA_REMOTE_COALESCE_MS = 40;
-/** 一句话里最多带这么多个歌单 id；再多就只说「都变了」。 */
+/** 一句話裡最多帶這麼多個歌單 id；再多就只說「都變了」。 */
 const MAX_IDS = 256;
 const MAX_ID_LENGTH = 128;
 
-/** 别的窗口传来的改动。all：不知道具体哪张，全部当成变了。 */
+/** 別的視窗傳來的改動。all：不知道具體哪張，全部當成變了。 */
 export type FoliaRemoteChange = { playlistIds: readonly string[]; list: boolean; all: boolean };
 
 type Wire = { v: 1; from: string; playlistIds?: string[]; list?: boolean; all?: boolean };
 
-/** BroadcastChannel 里用到的那一点；单测换成内存里的假频道。 */
+/** BroadcastChannel 裡用到的那一點；單測換成記憶體裡的假頻道。 */
 export type FoliaBroadcastChannelLike = {
     postMessage(message: unknown): void;
     close(): void;
@@ -32,8 +32,8 @@ export type FoliaBroadcastChannelLike = {
 
 export type FoliaBroadcastChannelFactory = (name: string) => FoliaBroadcastChannelLike;
 
-// 单测（Vitest 的测试文件跑在同一个进程的几个线程里，Node 自带的 BroadcastChannel 会跨线程串话）默认不开频道，
-// 要测的用例自己换一个假的进来。
+// 單測（Vitest 的測試檔案跑在同一個程序的幾個執行緒裡，Node 自帶的 BroadcastChannel 會跨執行緒串話）預設不開頻道，
+// 要測的用例自己換一個假的進來。
 const defaultFactory: FoliaBroadcastChannelFactory | null = (
     import.meta.env.MODE !== 'test' && typeof window !== 'undefined' && typeof BroadcastChannel === 'function'
         ? name => new BroadcastChannel(name) as unknown as FoliaBroadcastChannelLike
@@ -65,7 +65,7 @@ const state: {
 const flush = (): void => {
     state.timer = null;
     const change: FoliaRemoteChange = {
-        // 说了「都变了」就不用再点名。
+        // 說了「都變了」就不用再點名。
         playlistIds: state.pendingAll ? [] : [...state.pendingIds],
         list: state.pendingList || state.pendingAll,
         all: state.pendingAll,
@@ -86,7 +86,7 @@ const receive = (data: unknown): void => {
     if (understood) {
         for (const id of ids as string[]) state.pendingIds.add(id);
         if (message.list === true) state.pendingList = true;
-        // 攒着的 id 多到没意义了：改说「都变了」。
+        // 攢著的 id 多到沒意義了：改說「都變了」。
         if (state.pendingIds.size > MAX_IDS) state.pendingAll = true;
     } else {
         state.pendingAll = true;
@@ -103,20 +103,20 @@ const openChannel = (): FoliaBroadcastChannelLike | null => {
         };
         state.channel = channel;
     } catch (error) {
-        // 开不了频道（环境不给）：别的窗口要等自己下次重读才看到改动，本窗口照常。
+        // 開不了頻道（環境不給）：別的視窗要等自己下次重讀才看到改動，本視窗照常。
         console.warn('[FoliaPlaylist] Could not open the cross-window channel', error);
         state.factory = null;
     }
     return state.channel;
 };
 
-/** 开始听别的窗口的改动（只有一个听的人：存储层，它再转给本窗口的订阅者）。 */
+/** 開始聽別的視窗的改動（只有一個聽的人：儲存層，它再轉給本視窗的訂閱者）。 */
 export const listenFoliaPlaylistsBroadcast = (handler: (change: FoliaRemoteChange) => void): void => {
     state.handler = handler;
     openChannel();
 };
 
-/** 本窗口的一个写事务提交之后叫：告诉别的窗口哪几张歌单变了。发不出去只记日志，不影响这次写。 */
+/** 本視窗的一個寫事務提交之後叫：告訴別的視窗哪幾張歌單變了。發不出去只記日誌，不影響這次寫。 */
 export const announceFoliaPlaylistsChange = (change: { playlistIds: readonly string[]; list: boolean }): void => {
     const channel = openChannel();
     if (!channel) return;
@@ -132,8 +132,8 @@ export const announceFoliaPlaylistsChange = (change: { playlistIds: readonly str
 };
 
 /**
- * 单测用：换一个频道的造法（null：不开频道），并把这个模块当成一个刚打开的窗口（关掉旧频道、丢掉攒着的话、
- * 换一个发话者记号）。听的人不动。
+ * 單測用：換一個頻道的造法（null：不開頻道），並把這個模組當成一個剛開啟的視窗（關掉舊頻道、丟掉攢著的話、
+ * 換一個發話者記號）。聽的人不動。
  */
 export const resetFoliaPlaylistsBroadcast = (factory: FoliaBroadcastChannelFactory | null = defaultFactory): void => {
     if (state.timer !== null) clearTimeout(state.timer);

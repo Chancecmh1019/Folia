@@ -10,32 +10,32 @@ import {
 import type { FoliaPlaylist, FoliaPlaylistSummary } from '../types/foliaPlaylist';
 
 // src/stores/useFoliaPlaylistsStore.ts
-// Folia 聚合歌单在内存里的那一份：界面都读这里，不各自去读数据库。不存任何设置（歌单本身在 IndexedDB，
-// 见 src/services/foliaPlaylist/）。服务里每次写完会叫一声，这里跟着重读，所以改歌单的地方不用再手动刷新；
-// 别的窗口（遥控窗口等）写的也会叫到这里（经 BroadcastChannel，见 foliaPlaylistBroadcast.ts），同样只是重读。
-// 常驻的只有歌单的摘要（名字、条目数、自动封面要的一点东西）和「我喜欢的音乐」里的 key（红心的点亮状态）；
-// 一张歌单的条目用 useFoliaPlaylistContent 按需读，用完就放掉。
+// Folia 聚合歌單在記憶體裡的那一份：介面都讀這裡，不各自去讀資料庫。不存任何設定（歌單本身在 IndexedDB，
+// 見 src/services/foliaPlaylist/）。服務裡每次寫完會叫一聲，這裡跟著重讀，所以改歌單的地方不用再手動重新整理；
+// 別的視窗（遙控視窗等）寫的也會叫到這裡（經 BroadcastChannel，見 foliaPlaylistBroadcast.ts），同樣只是重讀。
+// 常駐的只有歌單的摘要（名字、條目數、自動封面要的一點東西）和「我喜歡的音樂」裡的 key（紅心的點亮狀態）；
+// 一張歌單的條目用 useFoliaPlaylistContent 按需讀，用完就放掉。
 
 type FoliaPlaylistsState = {
-    /** 歌单的摘要，按显示的先后；第一次读完之前是空的。 */
+    /** 歌單的摘要，按顯示的先後；第一次讀完之前是空的。 */
     playlists: FoliaPlaylistSummary[];
-    /** 「我喜欢的音乐」里全部条目的 key。只在那张歌单变了的时候重读（读的是主键，不读条目）。 */
+    /** 「我喜歡的音樂」裡全部條目的 key。只在那張歌單變了的時候重讀（讀的是主鍵，不讀條目）。 */
     favoriteKeys: ReadonlySet<string>;
-    /** 读过至少一次（空列表和还没读分得开）。 */
+    /** 讀過至少一次（空列表和還沒讀分得開）。 */
     isLoaded: boolean;
     /**
-     * 重读一遍（曲库变了、启动时叫它：顺手把本地歌的条目对着曲库修一遍）。正在读的时候再叫，会在这一次读完后再读一次，
-     * 两次调用拿到同一个 promise。读失败只记日志，保留上一份。
+     * 重讀一遍（曲庫變了、啟動時叫它：順手把本地歌的條目對著曲庫修一遍）。正在讀的時候再叫，會在這一次讀完後再讀一次，
+     * 兩次呼叫拿到同一個 promise。讀失敗只記日誌，保留上一份。
      */
     refresh: () => Promise<void>;
 };
 
 const NO_KEYS: ReadonlySet<string> = new Set();
-// repair：下一次读要不要对着曲库修条目（要读整张曲库表）。歌单自己的写引起的重读不用修；第一次读、外面叫 refresh 才修。
+// repair：下一次讀要不要對著曲庫修條目（要讀整張曲庫表）。歌單自己的寫引起的重讀不用修；第一次讀、外面叫 refresh 才修。
 const pending: { inFlight: Promise<void> | null; again: boolean; favoriteStale: boolean; repair: boolean } = {
     inFlight: null, again: false, favoriteStale: true, repair: true,
 };
-// 歌单被写了之后的重读（不修条目）；store 建好时接上。
+// 歌單被寫了之後的重讀（不修條目）；store 建好時接上。
 let rereadAfterWrite: () => void = () => {};
 
 export const useFoliaPlaylistsStore = create<FoliaPlaylistsState>((set, get) => {
@@ -46,7 +46,7 @@ export const useFoliaPlaylistsStore = create<FoliaPlaylistsState>((set, get) => 
             const playlists = await getFoliaPlaylistSummaries({ repair });
             const favorite = playlists.find(playlist => playlist.isFavorite);
             const before = get().playlists.find(playlist => playlist.isFavorite);
-            // 写（这个窗口的，或别的窗口传来的）会点名改了哪张；没传到的（频道开不了）看摘要变没变。
+            // 寫（這個視窗的，或別的視窗傳來的）會點名改了哪張；沒傳到的（頻道開不了）看摘要變沒變。
             const readKeys = pending.favoriteStale || favorite?.id !== before?.id || favorite?.updatedAt !== before?.updatedAt
                 || favorite?.entryCount !== before?.entryCount;
             pending.favoriteStale = false;
@@ -58,7 +58,7 @@ export const useFoliaPlaylistsStore = create<FoliaPlaylistsState>((set, get) => 
             console.error('[FoliaPlaylist] Failed to load playlists', error);
         }
     };
-    // 读的时候又有人叫过：读完再读一次，直到没人叫为止。
+    // 讀的時候又有人叫過：讀完再讀一次，直到沒人叫為止。
     const takeAgain = (): boolean => {
         const again = pending.again;
         pending.again = false;
@@ -67,7 +67,7 @@ export const useFoliaPlaylistsStore = create<FoliaPlaylistsState>((set, get) => 
     const readUntilSettled = async (): Promise<void> => {
         await readOnce();
         while (takeAgain()) await readOnce();
-        // 和上面那次 takeAgain 在同一段同步代码里清掉：之后再叫 refresh 的人会开新的一轮，不会拿到一个不再读的 promise。
+        // 和上面那次 takeAgain 在同一段同步程式碼裡清掉：之後再叫 refresh 的人會開新的一輪，不會拿到一個不再讀的 promise。
         pending.inFlight = null;
     };
     const start = (): Promise<void> => {
@@ -96,35 +96,35 @@ export const useFoliaPlaylistsStore = create<FoliaPlaylistsState>((set, get) => 
 subscribeFoliaPlaylists((change: FoliaPlaylistsChange) => {
     const favoriteId = useFoliaPlaylistsStore.getState().playlists.find(playlist => playlist.isFavorite)?.id;
     if (favoriteId === undefined || change.all || change.playlistIds.includes(favoriteId)) pending.favoriteStale = true;
-    // 还没读过第一次（pending.repair 还是 true）也没关系：那一次照样会修。
+    // 還沒讀過第一次（pending.repair 還是 true）也沒關係：那一次照樣會修。
     rereadAfterWrite();
 });
 
-/** 一张歌单的摘要（按 id）；没有或还没读到是 null。 */
+/** 一張歌單的摘要（按 id）；沒有或還沒讀到是 null。 */
 export const useFoliaPlaylist = (playlistId: string | null | undefined): FoliaPlaylistSummary | null => (
     useFoliaPlaylistsStore(state => (playlistId ? state.playlists.find(playlist => playlist.id === playlistId) ?? null : null))
 );
 
-/** 固定的那张「我喜欢的音乐」的摘要。 */
+/** 固定的那張「我喜歡的音樂」的摘要。 */
 export const useFavoriteFoliaPlaylist = (): FoliaPlaylistSummary | null => (
     useFoliaPlaylistsStore(state => state.playlists.find(playlist => playlist.isFavorite) ?? null)
 );
 
 /**
- * 一张歌单连同它的全部条目，按需读：playlistId 是 null 就不读。这张歌单被改了（这个窗口里的写、别的窗口传来的写，或者摘要变了）会重读。
- * 还没读到、歌单不存在都是 null（isLoaded 分得开）；读失败是 isFailed（错误在日志里，歌单再被改时会再读）。
- * 组件卸载、换了歌单，读出来的那份就放掉，不常驻。
+ * 一張歌單連同它的全部條目，按需讀：playlistId 是 null 就不讀。這張歌單被改了（這個窗口裡的寫、別的視窗傳來的寫，或者摘要變了）會重讀。
+ * 還沒讀到、歌單不存在都是 null（isLoaded 分得開）；讀失敗是 isFailed（錯誤在日誌裡，歌單再被改時會再讀）。
+ * 元件解除安裝、換了歌單，讀出來的那份就放掉，不常駐。
  */
 export const useFoliaPlaylistContent = (
     playlistId: string | null | undefined,
 ): { playlist: FoliaPlaylist | null; isLoaded: boolean; isFailed: boolean } => {
     const [content, setContent] = useState<{ id: string; playlist: FoliaPlaylist | null; failed?: boolean } | null>(null);
-    // 别的窗口改了这张歌单而话没传到（频道开不了）：摘要跟着列表重读时会变，拿它当重读的信号。
+    // 別的視窗改了這張歌單而話沒傳到（頻道開不了）：摘要跟著列表重讀時會變，拿它當重讀的訊號。
     const stamp = useFoliaPlaylistsStore(state => {
         const summary = playlistId ? state.playlists.find(playlist => playlist.id === playlistId) : undefined;
         return summary ? `${summary.updatedAt}:${summary.entryCount}` : '';
     });
-    // 当前这张歌单的读法（下面第二个 effect 用）：reading 是正在读，stamp 是上一次读到的那份对应的摘要记号。
+    // 當前這張歌單的讀法（下面第二個 effect 用）：reading 是正在讀，stamp 是上一次讀到的那份對應的摘要記號。
     const reader = useRef<{ read: () => void; reading: boolean; stamp: string | null } | null>(null);
     useEffect(() => {
         if (!playlistId) {
@@ -132,7 +132,7 @@ export const useFoliaPlaylistContent = (
             reader.current = null;
             return undefined;
         }
-        // 读的时候歌单又被改了：读完再读一次（放在对象上，等的那段时间里别处会改它）。
+        // 讀的時候歌單又被改了：讀完再讀一次（放在物件上，等的那段時間裡別處會改它）。
         const state = { alive: true, again: false };
         const own: NonNullable<typeof reader.current> = { read: () => {}, reading: false, stamp: null };
         const takeAgain = (): boolean => {
@@ -164,7 +164,7 @@ export const useFoliaPlaylistContent = (
         };
         reader.current = own;
         own.read();
-        // 写（这个窗口的，或别的窗口传来的）点了这张歌单的名：重读。
+        // 寫（這個視窗的，或別的視窗傳來的）點了這張歌單的名：重讀。
         const unsubscribe = subscribeFoliaPlaylists((change) => {
             if (change.all || change.playlistIds.includes(playlistId)) own.read();
         });
@@ -174,8 +174,8 @@ export const useFoliaPlaylistContent = (
             if (reader.current === own) reader.current = null;
         };
     }, [playlistId]);
-    // 摘要变了：点过名的写已经由上面的订阅读过了（正在读，或者读到的那份和摘要对得上），不再读第二遍；
-    // 对不上才是没传到的写，这时重读。
+    // 摘要變了：點過名的寫已經由上面的訂閱讀過了（正在讀，或者讀到的那份和摘要對得上），不再讀第二遍；
+    // 對不上才是沒傳到的寫，這時重讀。
     useEffect(() => {
         const current = reader.current;
         if (!current || current.reading || current.stamp === null || current.stamp === stamp) return;

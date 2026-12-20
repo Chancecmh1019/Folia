@@ -22,7 +22,7 @@ import {
 import { resolvePendoloMeshPoints } from './pendoloBeatFxDraw';
 
 // src/components/visualizer/pendolo/usePendoloBeatFx.ts
-// Runs 时计's beat effects (pendoloBeatFx.ts) while 智能动感模式 is on: one frame loop that steps
+// Runs 時計's beat effects (pendoloBeatFx.ts) while 智慧動感模式 is on: one frame loop that steps
 // the effect state and hands it on - the shockwave on the lyric lines, the shake and the shockwave's
 // full-screen halo as MotionValues for the DOM, the rest through `shared` for the clockwork canvas
 // to draw.
@@ -41,9 +41,9 @@ import { resolvePendoloMeshPoints } from './pendoloBeatFxDraw';
 // and on a drumless track, which has none, the beat list plays as above.
 //
 // @note Deprecated 2026-10-17 at the user's word: the beat-list effects above (the shockwave, its
-// halo, the gear sparks, the beat-driven shake) are retired from 时计, kept but switched off by
+// halo, the gear sparks, the beat-driven shake) are retired from 時計, kept but switched off by
 // PENDOLO_BEAT_LIST_FX. Without drum hits - before they are in, past where a track still separating
-// has them, a drumless track, no htdemucs_gpu or WebGPU - 时计 now rests.
+// has them, a drumless track, no htdemucs_gpu or WebGPU - 時計 now rests.
 
 /** Read by the clockwork canvas every frame. */
 export interface PendoloBeatFxShared {
@@ -240,7 +240,7 @@ export const usePendoloBeatFx = (
             const now = timestamp / 1000;
             const dt = last === null ? 0 : Math.min(0.05, now - last);
             last = now;
-            // 仿真鼓面's strength; 0 while it does not play (switched off, or 智能动感模式 off). Its hits
+            // 模擬鼓面's strength; 0 while it does not play (switched off, or 智慧動感模式 off). Its hits
             // need no beat list: with only it live, beat_this never runs and the clock is never "ready".
             const drumStrength = getBeatEffectStrength(BEAT_EFFECT_IDS.pendoloDrumhead);
             const heard = getBeatFxHeard();
@@ -249,7 +249,7 @@ export const usePendoloBeatFx = (
             const hits = known && (known.until === undefined || heard.time === null || heard.time < known.until) ? known : null;
             const drumHits = hits !== null;
             if (!drumHits && (!PENDOLO_BEAT_LIST_FX || !isBeatFxReady())) {
-                // No drum hits, no effects: the beat list no longer plays 时计. Resynced on the frame
+                // No drum hits, no effects: the beat list no longer plays 時計. Resynced on the frame
                 // anything arrives, so nothing already fired bursts out.
                 counter.synced = false;
                 glow = 0;
@@ -281,7 +281,7 @@ export const usePendoloBeatFx = (
                 random: Math.random,
             });
             if (drumHits) {
-                // Instant attack, a short fall; a hit as bright as its strength on 时计's decibel curve,
+                // Instant attack, a short fall; a hit as bright as its strength on 時計's decibel curve,
                 // the jewels and both dials lit with it, a hat lighting only the tick dial (ticks and ring).
                 glow *= Math.exp(-dt / DRUM_GLOW_FALL_SECONDS);
                 const hit = Math.max(drumFrame.kick, drumFrame.snare);

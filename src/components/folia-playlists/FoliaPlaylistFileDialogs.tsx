@@ -23,14 +23,14 @@ import type { FoliaImportOutcome } from './foliaPlaylistDialogStore';
 import { getFoliaSourceLabel } from './foliaTransferText';
 
 // src/components/folia-playlists/FoliaPlaylistFileDialogs.tsx
-// 歌单文件的两个对话框（哪套界面都用这一份，由 FoliaPlaylistDialogsHost 画）：
-// - 导出：选保存格式。JSON 是全的；M3U8 只装得下本地文件，会丢掉几首写在选项下面。
-// - 导入：JSON 与 M3U 都认（按内容认）。先读文件、给出预览（歌单名、各来源各几首、哪些来源这台机器上不可用、
-//   本地歌认回几首），点了「导入」才写歌单；文件不对就照实说是哪一种，什么都不写。
+// 歌單檔案的兩個對話方塊（哪套介面都用這一份，由 FoliaPlaylistDialogsHost 畫）：
+// - 匯出：選儲存格式。JSON 是全的；M3U8 只裝得下本地檔案，會丟掉幾首寫在選項下面。
+// - 匯入：JSON 與 M3U 都認（按內容認）。先讀檔案、給出預覽（歌單名、各來源各幾首、哪些來源這臺機器上不可用、
+//   本地歌認回幾首），點了「匯入」才寫歌單；檔案不對就照實說是哪一種，什麼都不寫。
 
 type RadioOption<T extends string> = { value: T; label: string; note?: string; disabled?: boolean };
 
-/** 单选组：焦点只落在选中的那一项上，上下左右在能选的项之间换（和转存对话框里的一样）。 */
+/** 單選組：焦點只落在選中的那一項上，上下左右在能選的項之間換（和轉存對話方塊裡的一樣）。 */
 const RadioGroup = <T extends string>({ labelId, name, value, options, busy, onChange }: {
     labelId: string;
     name: string;
@@ -61,7 +61,7 @@ const RadioGroup = <T extends string>({ labelId, name, value, options, busy, onC
                         type="button"
                         role="radio"
                         aria-checked={checked}
-                        // 置灰的项不用原生 disabled：读屏和键盘还要能读到它下面写的原因。
+                        // 置灰的項不用原生 disabled：讀屏和鍵盤還要能讀到它下面寫的原因。
                         aria-disabled={blocked}
                         tabIndex={checked ? 0 : -1}
                         data-folia-file-option={`${name}:${option.value}`}
@@ -90,20 +90,20 @@ const RadioGroup = <T extends string>({ labelId, name, value, options, busy, onC
 
 const sectionLabel = 'text-xs leading-[18px] text-[color:var(--st-t2)]';
 
-// ---- 导出 ----
+// ---- 匯出 ----
 
 type ExportFormat = 'json' | 'm3u';
 
 export const FoliaPlaylistExportDialog: React.FC<{
     playlist: FoliaPlaylist;
-    /** 给人看的歌单名（「我喜欢的音乐」是翻译过的）。 */
+    /** 給人看的歌單名（「我喜歡的音樂」是翻譯過的）。 */
     name: string;
     localSongs: readonly LocalSong[];
     isDaylight: boolean;
     onClose: () => void;
 }> = ({ playlist, name, localSongs, isDaylight, onClose }) => {
     const { t } = useTranslation();
-    // 打开那一刻算一遍两种格式各写得进几首。
+    // 開啟那一刻算一遍兩種格式各寫得進幾首。
     const [counts] = useState(() => {
         const { json, m3u } = describeFoliaPlaylistExports(playlist, localSongs, name);
         return {
@@ -111,7 +111,7 @@ export const FoliaPlaylistExportDialog: React.FC<{
             m3u: { exported: m3u.exportedCount, skipped: m3u.skippedCount },
         };
     });
-    // 歌单里有 M3U 装不下的歌时默认 JSON（不让人不知不觉丢歌）；全是本地歌时默认 M3U8（别的播放器也认，和以前一样）。
+    // 歌單裡有 M3U 裝不下的歌時預設 JSON（不讓人不知不覺丟歌）；全是本地歌時預設 M3U8（別的播放器也認，和以前一樣）。
     const [format, setFormat] = useState<ExportFormat>(counts.m3u.skipped > 0 || counts.m3u.exported === 0 ? 'json' : 'm3u');
 
     const jsonNote = counts.json.skipped > 0
@@ -153,7 +153,7 @@ export const FoliaPlaylistExportDialog: React.FC<{
             footer={(
                 <>
                     <SheetButton onClick={onClose} data-folia-file-action="cancel">{t('localMusic.cancel')}</SheetButton>
-                    {/* 打开时焦点落在「导出」上：默认的格式不用改时按一下回车就行。 */}
+                    {/* 開啟時焦點落在「匯出」上：預設的格式不用改時按一下回車就行。 */}
                     <SheetButton variant="primary" onClick={run} data-folia-file-action="confirm" data-autofocus>
                         {t('foliaPlaylistFile.exportConfirm')}
                     </SheetButton>
@@ -178,7 +178,7 @@ export const FoliaPlaylistExportDialog: React.FC<{
     );
 };
 
-// ---- 导入 ----
+// ---- 匯入 ----
 
 const ERROR_KEYS: Record<PlaylistFileReadError, string> = {
     'not-json': 'foliaPlaylistFile.errorNotJson',
@@ -217,7 +217,7 @@ export const FoliaPlaylistImportDialog: React.FC<{
     const [choice, setChoice] = useState<MergeChoice>('new');
     const [writing, setWriting] = useState(false);
 
-    // 读文件只在打开时做一次（用那一刻的曲库）。
+    // 讀檔案只在開啟時做一次（用那一刻的曲庫）。
     useEffect(() => {
         let alive = true;
         void readPlaylistFile(file, localSongs).then((result) => {
@@ -225,32 +225,32 @@ export const FoliaPlaylistImportDialog: React.FC<{
             setReading(result);
             const fromFile = result.format === 'json' ? result.preview.name : result.format === 'm3u' ? result.name : '';
             setName(fromFile || nameFromFile(file.name) || t('foliaPlaylistFile.untitled'));
-            // 导出的是「我喜欢的音乐」：默认并回这台机器上的那一张。
+            // 匯出的是「我喜歡的音樂」：預設並回這臺機器上的那一張。
             if (result.format === 'json' && result.preview.favorite) setChoice('merge');
         });
         return () => {
             alive = false;
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- 只在打开时读一次：对话框按文件挂载，曲库之后的变化不重读
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- 只在開啟時讀一次：對話方塊按檔案掛載，曲庫之後的變化不重讀
     }, [file]);
 
     const trimmedName = name.trim();
     const isFavoriteFile = reading?.format === 'json' && reading.preview.favorite;
-    // 能并进去的那一张：导出的是「我喜欢的音乐」就是这台机器上的那张；否则是同名的一张（「我喜欢的音乐」不按名字算）。
+    // 能並進去的那一張：匯出的是「我喜歡的音樂」就是這臺機器上的那張；否則是同名的一張（「我喜歡的音樂」不按名字算）。
     const mergeTarget = useMemo(() => (
         isFavoriteFile
             ? playlists.find(playlist => playlist.isFavorite) ?? null
             : playlists.find(playlist => !playlist.isFavorite && playlist.name === trimmedName) ?? null
     ), [isFavoriteFile, playlists, trimmedName]);
     const merging = choice === 'merge' && mergeTarget !== null;
-    // 改了名字、对上了另一张歌单：回到「新建」，并入哪一张要用户再点一次。
+    // 改了名字、對上了另一張歌單：回到「新建」，併入哪一張要使用者再點一次。
     const mergeTargetId = mergeTarget?.id ?? null;
     const seenMergeTargetId = useRef<string | null | undefined>(undefined);
     useEffect(() => {
         if (seenMergeTargetId.current !== undefined && seenMergeTargetId.current !== mergeTargetId && !isFavoriteFile) setChoice('new');
         seenMergeTargetId.current = mergeTargetId;
     }, [mergeTargetId, isFavoriteFile]);
-    // 名字框在文件读完之后才出现，对话框打开那一刻的自动聚焦落不到它上面：读完时焦点还在对话框自己身上就补上。
+    // 名字框在檔案讀完之後才出現，對話方塊開啟那一刻的自動聚焦落不到它上面：讀完時焦點還在對話方塊自己身上就補上。
     const nameInput = useRef<HTMLInputElement>(null);
     const readFormat = reading?.format;
     useEffect(() => {
@@ -259,7 +259,7 @@ export const FoliaPlaylistImportDialog: React.FC<{
         const active = document.activeElement;
         const dialog = input.closest<HTMLElement>('[role="dialog"]');
         if (active && active !== document.body && active !== dialog) return;
-        // 名字框禁用着（并回「我喜欢的音乐」那一张，名字不能改）：焦点给「导入」，回车照样能走。
+        // 名字框停用著（並回「我喜歡的音樂」那一張，名字不能改）：焦點給「匯入」，回車照樣能走。
         const target = input.disabled
             ? dialog?.querySelector<HTMLElement>('[data-folia-file-action="confirm"]:not(:disabled)') ?? null
             : input;
@@ -281,7 +281,7 @@ export const FoliaPlaylistImportDialog: React.FC<{
                 name: trimmedName,
                 ...(merging ? { mergeInto: mergeTarget.id } : {}),
             });
-            // 要并入的那张歌单在这当口被删了：什么都没写。
+            // 要併入的那張歌單在這當口被刪了：什麼都沒寫。
             if (merging && !playlist) throw new Error('The playlist to merge into is gone');
             const shownName = merging && mergeTarget.isFavorite ? t('localMusic.favoritePlaylist') : playlist?.name ?? trimmedName;
             if (merging) {
@@ -363,9 +363,9 @@ export const FoliaPlaylistImportDialog: React.FC<{
                                 disabled={writing || (merging && Boolean(mergeTarget.isFavorite))}
                                 maxLength={200}
                                 onChange={event => setName(event.target.value)}
-                                // 名字框里按回车就是「导入」（和转存对话框一样）；还不能导入时不动。
+                                // 名字框裡按回車就是「匯入」（和轉存對話方塊一樣）；還不能匯入時不動。
                                 onKeyDown={(event) => {
-                                    // 输入法里确认候选词的那一下回车不算。
+                                    // 輸入法裡確認候選詞的那一下回車不算。
                                     if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
                                     event.preventDefault();
                                     void run();

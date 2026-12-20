@@ -5,7 +5,7 @@ import { resolvePendoloLineWave, resolvePendoloLitOpacity } from './pendoloBeatF
 
 // src/components/visualizer/pendolo/PendoloRotatingLine.tsx
 
-/** 轮心视角下弧线上的句子转过这个角度（度）开始淡出，到 PENDOLO_STAND_HIDE_DEG 完全看不见。 */
+/** 輪心視角下弧線上的句子轉過這個角度（度）開始淡出，到 PENDOLO_STAND_HIDE_DEG 完全看不見。 */
 const PENDOLO_STAND_FADE_DEG = 65;
 const PENDOLO_STAND_HIDE_DEG = 75;
 const resolvePendoloStandEdgeFade = (angleDeg: number) => Math.max(
@@ -14,24 +14,24 @@ const resolvePendoloStandEdgeFade = (angleDeg: number) => Math.max(
 );
 
 export interface PendoloStandUp {
-    /** 句子在平面内要转的角度（抵掉轨道的转角，字的横向朝相机的右手）。 */
+    /** 句子在平面內要轉的角度（抵掉軌道的轉角，字的橫向朝相機的右手）。 */
     rotationDeg: MotionValue<number>;
-    /** 绕底边立起来的角度（rotateX，度）：-90 垂直于表盘，按相机俯角少转一点，字面正对相机。 */
+    /** 繞底邊立起來的角度（rotateX，度）：-90 垂直於錶盤，按相機俯角少轉一點，字面正對相機。 */
     tiltDeg: number;
 }
 
 interface PendoloRotatingLineProps {
     /** The rail's on-screen rotation (deg); mirrored, it is the wheel's rotation negated. */
     wheelRotationDeg: MotionValue<number>;
-    /** 歌词左右镜像：句子以右端挂在锚点上，往左排；可见弧的判断按没镜像时的转角算。 */
+    /** 歌詞左右映象：句子以右端掛在錨點上，往左排；可見弧的判斷按沒映象時的轉角算。 */
     mirrored?: boolean;
-    /** 镜像时用 right 定位要知道轨道的宽度（就是视口宽）。 */
+    /** 映象時用 right 定位要知道軌道的寬度（就是視口寬）。 */
     railWidth?: number;
     baseAngleDeg: number;
     baseOpacity: number;
     left: number;
     top: number;
-    /** The wheel hub and 智能动感模式's shockwave lens (usePendoloBeatFx); all 0 leaves the line as is. */
+    /** The wheel hub and 智慧動感模式's shockwave lens (usePendoloBeatFx); all 0 leaves the line as is. */
     hubX?: number;
     hubY?: number;
     waveRadius?: MotionValue<number>;
@@ -41,8 +41,8 @@ interface PendoloRotatingLineProps {
     waveX?: MotionValue<number>;
     waveY?: MotionValue<number>;
     /**
-     * 轮心视角：句子绕自己的底边立起来、正对相机，中点对着自己在弧线上的锚点。没有时句子平躺在表盘上，
-     * 和原来一样。
+     * 輪心視角：句子繞自己的底邊立起來、正對相機，中點對著自己在弧線上的錨點。沒有時句子平躺在錶盤上，
+     * 和原來一樣。
      */
     standUp?: PendoloStandUp;
     fontFamily: string;
@@ -97,12 +97,12 @@ const PendoloRotatingLine: React.FC<PendoloRotatingLineProps> = ({
         ([rotationDeg, ...lens]: number[]) => {
             const unmirrored = mirrored ? -rotationDeg : rotationDeg;
             let base = resolvePendoloRotatingLineOpacity(baseAngleDeg, unmirrored, baseOpacity);
-            // 立起来时弧线两端的句子贴近相机平面，透视会把它们放得很大（DOM 没有近平面裁剪）：转过一定角度就淡掉
+            // 立起來時弧線兩端的句子貼近相機平面，透視會把它們放得很大（DOM 沒有近平面裁剪）：轉過一定角度就淡掉
             if (standUp) base *= resolvePendoloStandEdgeFade(baseAngleDeg + unmirrored);
             return lens.length ? resolvePendoloLitOpacity(base, resolveLens(lens).light) : base;
         },
     );
-    // 轮心视角下淡到看不见的句子被透视放大、挡在两侧，不能再接点击（不立起来时不碰，和原来一样）
+    // 輪心視角下淡到看不見的句子被透視放大、擋在兩側，不能再接點選（不立起來時不碰，和原來一樣）
     const standPointerEvents = useTransform(opacity, value => (value < 0.01 ? 'none' : 'auto'));
     const x = useTransform(lensInputs ?? [wheelRotationDeg], (values: number[]) => (lensInputs ? resolveLens(values).x : 0));
     const y = useTransform(lensInputs ?? [wheelRotationDeg], (values: number[]) => (lensInputs ? resolveLens(values).y : 0));
@@ -113,13 +113,13 @@ const PendoloRotatingLine: React.FC<PendoloRotatingLineProps> = ({
             style={{
                 ...(mirrored ? { right: railWidth - left } : { left }),
                 top,
-                // 立起来时绕锚点那条线转（盒子顶边就是锚点所在的高度），句子才正对刻度针，不往一侧偏半行字高
+                // 立起來時繞錨點那條線轉（盒子頂邊就是錨點所在的高度），句子才正對刻度針，不往一側偏半行字高
                 transformOrigin: `${mirrored ? 'right' : 'left'} ${standUp ? 'top' : 'center'}`,
                 x,
                 y,
-                // 先绕 X 轴立起来（字的上方朝离开表盘、略向后仰到正对相机），再在平面内转向相机
+                // 先繞 X 軸立起來（字的上方朝離開錶盤、略向後仰到正對相機），再在平面內轉向相機
                 ...(standUp ? { rotate: standUp.rotationDeg, rotateX: standUp.tiltDeg } : null),
-                // 总是写这一项：从轮心视角切回平放时 motion 不会清掉去掉的样式键，留着 none 就点不到了
+                // 總是寫這一項：從輪心視角切回平放時 motion 不會清掉去掉的樣式鍵，留著 none 就點不到了
                 pointerEvents: standUp ? standPointerEvents : 'auto',
                 opacity,
                 fontFamily,

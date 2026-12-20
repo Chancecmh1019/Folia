@@ -72,7 +72,7 @@ describe('the source states table', () => {
 
     it('lets the platforms that match anonymously be matching-only (the S2 reading of the lyric registry)', () => {
         expect(['qq', 'kugou'].filter(canSourceMatchOnly)).toEqual(['qq', 'kugou']);
-        // 波点是注册着的音源模组（文件头的 @builtin-sources）：它不能只用于匹配，是它的声明说的，不是因为它不在。
+        // 波點是註冊著的音源模組（檔案頭的 @builtin-sources）：它不能只用於匹配，是它的宣告說的，不是因為它不在。
         expect(getSourceDeclaration('bodian')).toBeDefined();
         expect(['spotify', 'appleMusic', 'ytm', 'bodian', 'fnmusic', 'amll'].filter(canSourceMatchOnly)).toEqual([]);
     });

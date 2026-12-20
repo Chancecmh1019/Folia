@@ -20,7 +20,7 @@ type CreateQueueMutationsParams = {
     persistLastPlaybackCache: (song: SongResult | null, queue: SongResult[]) => Promise<void>;
     t: (key: string) => string;
     queueAddBehavior: QueueAddBehavior;
-    /** 就地编辑后重新预取用（与切歌预取同一份音质与账号）。 */
+    /** 就地編輯後重新預取用（與切歌預取同一份音質與賬號）。 */
     audioQuality: AudioQualityPreference;
     userId?: MediaId | null;
 };
@@ -62,8 +62,8 @@ export const createQueueMutations = ({
         }
     };
 
-    // 所有就地编辑（播放页队列页、命令面板、墙面工具的队列浮岛）都经这里：写 store、持久化，正在播放那首前后的
-    // 预取窗口变了就重新预取（prefetchService.refreshPrefetchAfterQueueEdit；编辑前的队列就是这一份 playQueue）。
+    // 所有就地編輯（播放頁佇列頁、命令面板、牆面工具的佇列浮島）都經這裡：寫 store、持久化，正在播放那首前後的
+    // 預取視窗變了就重新預取（prefetchService.refreshPrefetchAfterQueueEdit；編輯前的佇列就是這一份 playQueue）。
     const updateQueueOrder = (nextQueue: SongResult[]) => {
         setPlayQueue(nextQueue);
         void persistLastPlaybackCache(currentSong, nextQueue);
@@ -88,7 +88,7 @@ export const createQueueMutations = ({
         updateQueueOrder(nextQueue);
     };
 
-    // 把 from 的那首移到 to（拖拽排序）；没变或越界时什么都不做。
+    // 把 from 的那首移到 to（拖拽排序）；沒變或越界時什麼都不做。
     const moveQueueSong = (from: number, to: number) => {
         const nextQueue = moveQueueItem(playQueue, from, to);
         if (nextQueue === playQueue) return;
@@ -124,7 +124,7 @@ export const createQueueMutations = ({
     };
 
     return {
-        /** 整个换成这个顺序（速记簿「播放队列」页的拖动排序与批量操作）：和其余就地编辑同一条路。 */
+        /** 整個換成這個順序（速記簿「播放佇列」頁的拖動排序與批次操作）：和其餘就地編輯同一條路。 */
         setQueueOrder: updateQueueOrder,
         addNavidromeSongsToQueue,
         applyQueueBatchOperation,

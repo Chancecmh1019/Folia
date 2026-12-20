@@ -15,7 +15,7 @@ describe('pickStemVictim', () => {
     });
 
     it('reproduces the case it was written for', () => {
-        // Playing Intro, next up 丑. A window for an abandoned transition (烂泥's head, requested
+        // Playing Intro, next up 醜. A window for an abandoned transition (爛泥's head, requested
         // before the listener skipped) finishes late and lands in a full cache. Under plain LRU it
         // evicted Intro's tail - the one window the very next transition was certain to need.
         const cache = ['intro:tail', 'chou:head', 'chou:tail', 'lanni:head'];

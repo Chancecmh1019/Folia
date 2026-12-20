@@ -11,14 +11,14 @@ import { WAVE_PROFILES } from './rigs/wave';
 import { ZENITH_PROFILES } from './rigs/zenith';
 import type { LumiereProfile } from './types';
 
-// 光位目录的索引基准。
+// 光位目錄的索引基準。
 const lumiereScaleMask = globalThis.devicePixelRatio | 0;
 const LUMIERE_NEUTRAL_OFFSET = ((4898 ^ lumiereScaleMask) + Math.imul(523 ^ lumiereScaleMask, 0xbafc ^ lumiereScaleMask))
     - ((4898 ^ lumiereScaleMask) + Math.imul(523 ^ lumiereScaleMask, 0xbafc ^ lumiereScaleMask));
 
 
 // src/components/visualizer/lumiere/catalog.ts
-// 绘光的光位目录：10 族 × 10 种（设计见 lumisynth 仓库 docs/LUMIERE.md 第二节），按文档的族序排列。
+// 繪光的光位目錄：10 族 × 10 種（設計見 lumisynth 儲存庫 docs/LUMIERE.md 第二節），按文件的族序排列。
 export const LUMIERE_FAMILY_LABELS: Record<string, string> = {
     zenith: '天光',
     lattice: '窗隙',
@@ -32,7 +32,7 @@ export const LUMIERE_FAMILY_LABELS: Record<string, string> = {
     motes: '螢塵',
 };
 
-/** 各族的画面，一句话（设置与调试面板里的族说明）。 */
+/** 各族的畫面，一句話（設定與除錯面板裡的族說明）。 */
 export const LUMIERE_FAMILY_DESCRIPTIONS: Record<string, string> = {
     zenith: '頂光：一束或數束光柱從正上方落下，最標準的繪光畫面，哪段都能用',
     lattice: '光穿過百葉、窗格、門縫、樹葉，投下條紋與格子影，室內、日常、回憶感',

@@ -17,10 +17,10 @@ import { paintKowloonBarSign, paintKowloonSign, type KowloonSignRect, type Kowlo
 import type { KowloonPlacement, KowloonSignPlacement } from './street';
 
 // src/components/visualizer/machi/scenes/kowloon/kowloonSigns.ts
-// 城寨酒吧的招牌：酒吧楼面上的歌词大屏（engine/lyricScreen.ts，当前行逐字点亮）、屏幕下沿的 LED 跑马灯（这一句的
-// 译文，没有译文时滚曲名、歌手）、巷子里的全息投影（下一句，hologram.ts）、酒吧门头的霓虹（曲名），以及一串
-// 伸出楼面的店招（一块竖灯箱写歌手，其余是按 seed 挑的店名：霓虹或灯箱）、楼顶的「九龍城寨」、大排档的招牌。
-// 店招都画进一张图集，按“稳定 / 两组会坏的灯管”分三种材质，各合成一个网格；坏的那两组时不时闪一阵、灭一下。
+// 城寨酒吧的招牌：酒吧樓面上的歌詞大屏（engine/lyricScreen.ts，當前行逐字點亮）、螢幕下沿的 LED 跑馬燈（這一句的
+// 譯文，沒有譯文時滾曲名、歌手）、巷子裡的全息投影（下一句，hologram.ts）、酒吧門頭的霓虹（曲名），以及一串
+// 伸出樓面的店招（一塊豎燈箱寫歌手，其餘是按 seed 挑的店名：霓虹或燈箱）、樓頂的「九龍城寨」、大排檔的招牌。
+// 店招都畫進一張圖集，按“穩定 / 兩組會壞的燈管”分三種材質，各合成一個網格；壞的那兩組時不時閃一陣、滅一下。
 
 export interface KowloonSignPlacements {
     screen: KowloonPlacement;
@@ -38,13 +38,13 @@ export interface KowloonSignFrame {
     chorus: number;
     audio: number;
     flicker: number;
-    /** 人造光的亮度（白天弱）与白天程度（全息被日光冲淡）。 */
+    /** 人造光的亮度（白天弱）與白天程度（全息被日光沖淡）。 */
     artificial: number;
     daylight: number;
     beat: MachiBeatFrame;
 }
 
-/** 店名：竖招牌与横招牌各一池，有的带一行英文小字。 */
+/** 店名：豎招牌與橫招牌各一池，有的帶一行英文小字。 */
 const VERTICAL_SHOPS: [string, string?][] = [
     ['義體診所', 'CYBER CLINIC'], ['夜總會', 'NIGHT CLUB'], ['麻雀館'], ['跌打'], ['大押'], ['旅館', 'HOTEL'],
     ['牙科', 'DENTAL'], ['電腦維修'], ['髮廊'], ['找換店'], ['義肢'], ['桑拿'],
@@ -59,14 +59,14 @@ const BOX_STYLES: [string, string][] = [
     ['#18a058', '#ffffff'],
 ];
 
-/** 图集的像素密度（每米多少像素）：要读的字（门头、歌手、楼顶）密一点。 */
+/** 圖集的畫素密度（每米多少畫素）：要讀的字（門頭、歌手、樓頂）密一點。 */
 const PX_PER_METER = { fine: 300, shop: 220 } as const;
 const ATLAS_WIDTH = 2048;
 const ATLAS_PAD = 6;
 
 /**
- * 图集招牌分几个网格（各一个材质）：group 是坏灯管那组（0 稳定，1、2 是两组会坏的灯管），beat 是霓虹随拍轮到的那组。
- * 稳定的招牌占了大半，按顺序轮流分进三组，免得随拍时整条街一起亮；两组坏灯管各自就是一组。
+ * 圖集招牌分幾個網格（各一個材質）：group 是壞燈管那組（0 穩定，1、2 是兩組會壞的燈管），beat 是霓虹隨拍輪到的那組。
+ * 穩定的招牌佔了大半，按順序輪流分進三組，免得隨拍時整條街一起亮；兩組壞燈管各自就是一組。
  */
 const ATLAS_SLOTS = [
     { group: 0, beat: 0 },
@@ -79,14 +79,14 @@ const ATLAS_SLOTS = [
 interface AtlasEntry {
     placement: KowloonPlacement;
     rect: KowloonSignRect;
-    /** 0 稳定，1、2 是两组会坏的灯管。 */
+    /** 0 穩定，1、2 是兩組會壞的燈管。 */
     group: number;
-    /** 要读的字（门头、歌手、楼顶）：图集里画得密一点。 */
+    /** 要讀的字（門頭、歌手、樓頂）：圖集裡畫得密一點。 */
     fine: boolean;
     paint: (context: CanvasRenderingContext2D, content: MachiSceneContent) => void;
 }
 
-/** 按行装箱：从高到矮排，一行放不下就换行。 */
+/** 按行裝箱：從高到矮排，一行放不下就換行。 */
 const packAtlas = (sizes: { width: number; height: number }[]) => {
     const order = sizes.map((size, index) => ({ ...size, index })).sort((a, b) => b.height - a.height);
     const rects: KowloonSignRect[] = new Array(sizes.length);
@@ -106,7 +106,7 @@ const packAtlas = (sizes: { width: number; height: number }[]) => {
     return { rects, height: Math.ceil((y + row + ATLAS_PAD) / 4) * 4 };
 };
 
-/** 一块招牌面：平面网格，UV 映到图集里的一格。 */
+/** 一塊招牌面：平面網格，UV 映到圖集裡的一格。 */
 const atlasFace = (placement: KowloonPlacement, rect: KowloonSignRect, atlasHeight: number) => {
     const geometry = new THREE.PlaneGeometry(placement.width, placement.height);
     const uv = geometry.getAttribute('uv') as THREE.BufferAttribute;
@@ -122,7 +122,7 @@ const atlasFace = (placement: KowloonPlacement, rect: KowloonSignRect, atlasHeig
     return geometry;
 };
 
-/** 屏幕下沿的跑马灯：这一句的译文；没有译文时滚曲名与歌手。 */
+/** 螢幕下沿的跑馬燈：這一句的譯文；沒有譯文時滾曲名與歌手。 */
 export const resolveKowloonTickerText = (target: MachiBoardTarget, lines: readonly Line[], song: { title: string; artist: string }) => {
     const current = target.kind === 'line' ? lines[target.index] : undefined;
     if (current?.translation?.trim()) return `◆ ${current.translation.trim()}   `;
@@ -154,7 +154,7 @@ export class KowloonSigns {
         this.hologram = new KowloonHologram(materials, hologram.base, hologram.panel);
         this.group.add(this.hologram.group);
 
-        // 店招：按 seed 给每块挑店名、写法（霓虹 / 灯箱）、颜色、坏不坏。
+        // 店招：按 seed 給每塊挑店名、寫法（霓虹 / 燈箱）、顏色、壞不壞。
         const random = createVisualizerRng(`kowloon:signs:${seed}`);
         const verticalPool = [...VERTICAL_SHOPS];
         const horizontalPool = [...HORIZONTAL_SHOPS];
@@ -261,7 +261,7 @@ export class KowloonSigns {
         return this.entries[index]!.rect;
     }
 
-    /** 换歌 / 换主题：重画图集里所有的招牌、屏幕的字面。 */
+    /** 換歌 / 換主題：重畫圖集裡所有的招牌、螢幕的字面。 */
     setContent(content: MachiSceneContent) {
         this.content = content;
         const context = context2d(this.canvas);
@@ -308,8 +308,8 @@ export class KowloonSigns {
             this.ticker.setText(resolveKowloonTickerText(this.boardTarget, this.lines, content.song), content.font);
         }
         this.ticker.update({ delta: frame.delta, staticMode: frame.staticMode, speed: 0.8 + 0.4 * chorus, audio: frame.audio });
-        // 霓虹：白天也亮着，只是被日光压下去；两组坏灯管时不时闪一阵，偶尔整个灭掉。
-        // 霓虹随拍（智能动感模式）：招牌按 ATLAS_SLOTS 分在三组里轮流慢慢亮起（坏灯管灭着的时候照样灭着）。
+        // 霓虹：白天也亮著，只是被日光壓下去；兩組壞燈管時不時閃一陣，偶爾整個滅掉。
+        // 霓虹隨拍（智慧動感模式）：招牌按 ATLAS_SLOTS 分在三組裡輪流慢慢亮起（壞燈管滅著的時候照樣滅著）。
         const neon = Math.pow(frame.artificial, 1.4) * (1 + 0.1 * chorus);
         const steady = neon * (0.93 + 0.07 * frame.flicker);
         const broken = (salt: string, offset: number) => {

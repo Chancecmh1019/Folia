@@ -3,8 +3,8 @@ import { searchCommands } from '@/components/command-palette/commands/searchComm
 import type { CommandPaletteContext } from '@/components/command-palette/types';
 
 // test/unit/command-palette/searchHistoryCommand.test.ts
-// 命令窗口的搜索命令在自己那一行下面列出搜过的词：最近的在前、按打的字收窄、跟打的字一样的那条不重复列，
-// 选一条就在同一个来源再搜一次（走 submitSearch，也就顺带记进历史）。
+// 命令視窗的搜尋命令在自己那一行下面列出搜過的詞：最近的在前、按打的字收窄、跟打的字一樣的那條不重複列，
+// 選一條就在同一個來源再搜一次（走 submitSearch，也就順帶記進歷史）。
 
 const searchCurrent = searchCommands.find(command => command.id === 'search-current')!;
 

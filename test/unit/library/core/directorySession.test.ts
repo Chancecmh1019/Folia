@@ -11,8 +11,8 @@ import {
 import { getLibraryDirectorySession, useLibraryDirectorySessionStore } from '@/library/core/directory/useLibraryDirectorySessionStore';
 
 // test/unit/library/core/directorySession.test.ts
-// 目录会话：key 的格式、按稳定 id 的批选变换、隐藏视图的切换，以及 store 按 key 分开、没变化不通知、
-// 面板开关清选择与隐藏视图（筛选词保留）、关掉目录丢整个会话。
+// 目錄會話：key 的格式、按穩定 id 的批選變換、隱藏檢視的切換，以及 store 按 key 分開、沒變化不通知、
+// 面板開關清選擇與隱藏檢視（篩選詞保留）、關掉目錄丟整個會話。
 
 describe('directory key', () => {
     it('names each home directory by source and section', () => {

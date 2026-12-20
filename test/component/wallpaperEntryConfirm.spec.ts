@@ -2,8 +2,8 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // test/component/wallpaperEntryConfirm.spec.ts
-// 进入壁纸模式前的首次确认弹窗：取消不进入、确认后才进入并记下已确认、之后进入不再弹窗；
-// 退出不弹窗，且文案写明退出方式。探针见 dev/probes/wallpaperEntryConfirm.probe.tsx。
+// 進入桌布模式前的首次確認彈窗：取消不進入、確認後才進入並記下已確認、之後進入不再彈窗；
+// 退出不彈窗，且文案寫明退出方式。探針見 dev/probes/wallpaperEntryConfirm.probe.tsx。
 
 const ROOT = '[data-probe-wallpaper-confirm]';
 const DIALOG_TITLE = 'Enter wallpaper mode?';
@@ -16,7 +16,7 @@ test('cancelling the confirmation does not enter wallpaper mode', async ({ page,
 
     await page.locator('[data-probe="enter"]').click();
     await expect(page.getByRole('heading', { name: DIALOG_TITLE })).toBeVisible();
-    // 点击弹出确认时不得已经进入
+    // 點選彈出確認時不得已經進入
     expect(await readAttr(page, 'data-probe-saved')).toBe('');
 
     await page.getByRole('button', { name: 'Cancel' }).click();
@@ -53,7 +53,7 @@ test('later entries go straight in without asking again', async ({ page, mount }
     await page.locator('[data-probe="leave"]').click();
     await page.locator('[data-probe="enter"]').click();
 
-    // 第二次进入不弹窗，直接写入 wallpaper_mode
+    // 第二次進入不彈窗，直接寫入 wallpaper_mode
     await expect(page.getByRole('heading', { name: DIALOG_TITLE })).toBeHidden();
     expect(await readAttr(page, 'data-probe-wallpaper-mode')).toBe('true');
 });

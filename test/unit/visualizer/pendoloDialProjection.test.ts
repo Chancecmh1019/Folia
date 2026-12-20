@@ -12,13 +12,13 @@ import { calculatePendoloWheelLayout } from '@/components/visualizer/pendolo/pen
 import { DEFAULT_PENDOLO_TUNING, type Line } from '@/types';
 
 // test/unit/visualizer/pendoloDialProjection.test.ts
-// 时计的表盘倾斜与左右镜像：投影矩阵与镜像后的弧线位置。
+// 時計的錶盤傾斜與左右映象：投影矩陣與映象後的弧線位置。
 
 describe('pendolo hub view projection', () => {
     const hubX = 0;
     const hubY = 540;
     const view = (side: 1 | -1, back = 300) => buildPendoloHubViewProjection(400, back, 500, side, hubX, hubY, 1920, 1080);
-    // 齐次结果，不做 w 的下限保护，背后的点也能看出符号
+    // 齊次結果，不做 w 的下限保護，背後的點也能看出符號
     const raw = (m: Float32Array, x: number, y: number, h = 0, lift: [number, number, number] = [0, 0, 0]) => {
         const w = m[6] * x + m[7] * y + m[8] + h * lift[2];
         return {
@@ -42,15 +42,15 @@ describe('pendolo hub view projection', () => {
         expect(far.y).toBeLessThan(near.y);
         expect(far.x).toBeCloseTo(near.x);
         expect(raw(projection.matrix, -2000, 0).w).toBeLessThan(0);
-        // 相机退到轮心后面：轮心在相机前方，画面里比焦点句低
+        // 相機退到輪心後面：輪心在相機前方，畫面裡比焦點句低
         const hub = raw(projection.matrix, 0, 0);
         expect(hub.w).toBeGreaterThan(0);
         expect(hub.y).toBeGreaterThan(near.y);
-        // 正上方（不后退）时焦点句仍落在同一点
+        // 正上方（不後退）時焦點句仍落在同一點
         const overhead = raw(view(1, 0).matrix, 500, 0);
         expect(overhead.w).toBeCloseTo(1);
         expect(overhead.x).toBeCloseTo(near.x);
-        // 右手边是表盘平面里的 +y（屏幕下方）
+        // 右手邊是錶盤平面裡的 +y（螢幕下方）
         expect(raw(projection.matrix, 500, 200).x).toBeGreaterThan(near.x);
     });
 
@@ -61,7 +61,7 @@ describe('pendolo hub view projection', () => {
         expect(raised.y).toBeLessThan(ground.y);
         expect(raised.w).toBeLessThan(ground.w);
         expect(projection.invFocal).toBe(0);
-        // 分层矩阵和直接加 h·lift 一样（不再按 1 - h/f 缩）
+        // 分層矩陣和直接加 h·lift 一樣（不再按 1 - h/f 縮）
         const layer = buildPendoloLayerProjection(projection, 100);
         const viaLayer = raw(layer.matrix, 700, 0);
         expect(viaLayer.x).toBeCloseTo(raised.x);
@@ -72,7 +72,7 @@ describe('pendolo hub view projection', () => {
         const projection = view(1);
         const values = resolvePendoloSpaceCssTransform(projection)
             .slice('matrix3d('.length, -1).split(',').map(Number);
-        // 第三列（z 的系数）就是抬高方向
+        // 第三列（z 的係數）就是抬高方向
         expect(values[8]).toBeCloseTo(projection.lift[0]);
         expect(values[9]).toBeCloseTo(projection.lift[1]);
         expect(values[11]).toBeCloseTo(projection.lift[2]);
@@ -84,7 +84,7 @@ describe('pendolo hub view projection', () => {
         const left = raw(view(-1).matrix, -500, 120);
         expect(left.w).toBeCloseTo(right.w);
         expect(left.y).toBeCloseTo(right.y);
-        // 朝左看时右手边是 -y
+        // 朝左看時右手邊是 -y
         expect(left.x - 960).toBeCloseTo(-(right.x - 960));
     });
 });
@@ -110,9 +110,9 @@ describe('pendolo dial projection', () => {
         const bottom = projectPendoloDialPoint(tilt, 0, 300);
         expect(top.depthScale).toBeLessThan(1);
         expect(bottom.depthScale).toBeGreaterThan(1);
-        // 远侧缩得比近侧多，所以顶边离轮心更近
+        // 遠側縮得比近側多，所以頂邊離輪心更近
         expect(Math.abs(top.y)).toBeLessThan(Math.abs(bottom.y));
-        // 轴上的点不动
+        // 軸上的點不動
         const onAxis = projectPendoloDialPoint(tilt, 250, 0);
         expect(onAxis.x).toBeCloseTo(250);
         expect(onAxis.y).toBeCloseTo(0);
@@ -141,13 +141,13 @@ describe('pendolo layer parallax', () => {
         const tilt = buildPendoloTiltProjection(45, 0, 1920, 1080);
         const at = (height: number) => projectPendoloDialPoint(buildPendoloLayerProjection(tilt, height), 0, 0);
         expect(at(0).y).toBeCloseTo(0);
-        // 水平轴、正倾斜（上方往里退）：法线朝观看者偏向上方，抬高的层往上（表盘远侧）错开
+        // 水平軸、正傾斜（上方往裡退）：法線朝觀看者偏向上方，抬高的層往上（錶盤遠側）錯開
         expect(at(60).y).toBeLessThan(0);
         expect(at(120).y).toBeLessThan(at(60).y);
     });
 
     it('puts a raised layer nearer than the dial along the same screen ray', () => {
-        // 遮挡靠深度测试：同一个屏幕像素上，越高的层 w 必须越小（越近），否则上层反被下层挡住
+        // 遮擋靠深度測試：同一個螢幕畫素上，越高的層 w 必須越小（越近），否則上層反被下層擋住
         const tilt = buildPendoloTiltProjection(53, -57, 1280, 720);
         const wAtPixel = (height: number, sx: number, sy: number) => {
             const m = buildPendoloLayerProjection(tilt, height).matrix;

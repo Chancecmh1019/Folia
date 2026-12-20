@@ -1,32 +1,32 @@
 #!/usr/bin/env node
 // test/manual/qq_musicu_song_detail_probe.mjs
-// 复跑 QQ 音乐按数字 songid / songmid 查单曲详情的实测（Folium 1.7 qq-songid 规格 §3 的 a–m）：匿名、不带凭据，
-// 直接向 musicu 发 `music.pf_song_detail_svr` / `get_song_detail_yqq`，核对 songid 必须是 JSON 数字、一次最多 30 个子请求、
-// 空壳与拒绝的码，以及 `CgiGetTrackInfo` 为什么不用。零依赖（Node 自带 fetch），只打印，不写文件。
+// 復跑 QQ 音樂按數字 songid / songmid 查單曲詳情的實測（Folium 1.7 qq-songid 規格 §3 的 a–m）：匿名、不帶憑據，
+// 直接向 musicu 發 `music.pf_song_detail_svr` / `get_song_detail_yqq`，核對 songid 必須是 JSON 數字、一次最多 30 個子請求、
+// 空殼與拒絕的碼，以及 `CgiGetTrackInfo` 為什麼不用。零依賴（Node 自帶 fetch），只打印，不寫檔案。
 //
 // 用法：
-//   node test/manual/qq_musicu_song_detail_probe.mjs                       本机直发 https://u.y.qq.com/cgi-bin/musicu.fcg
-//   node test/manual/qq_musicu_song_detail_probe.mjs --relay <网页部署的源>  经 <源>/api/lyric-proxy?url= 发出（核对 previous host /
-//                                                                           Cloudflare 中转的出口；源形如 https://folia.example）
-//   node test/manual/qq_musicu_song_detail_probe.mjs --only a,c,d          只跑这几条
+//   node test/manual/qq_musicu_song_detail_probe.mjs                       本機直髮 https://u.y.qq.com/cgi-bin/musicu.fcg
+//   node test/manual/qq_musicu_song_detail_probe.mjs --relay <網頁部署的源>  經 <源>/api/lyric-proxy?url= 發出（核對 previous host /
+//                                                                           Cloudflare 中轉的出口；源形如 https://folia.example）
+//   node test/manual/qq_musicu_song_detail_probe.mjs --only a,c,d          只跑這幾條
 //
-// 各条：
-//   a  song_id 97773（数字）→ code 0、晴天（0039MnYb0qxYhV）
-//   b  song_id '97773'（字符串）→ 子请求 404 空壳（上游 3.3.3 的 /getSongInfo 就是这样发的）
-//   c  四个已知 songid 都查得到；再按查到的 songmid 查一次，track_info 的 id / mid / name 一致
-//   d  int32 内、QQ 没有或没有文件的 songid → code 0 空壳
-//   e  int32 上界与更大的数、负数 → 2147483647 空壳，更大的和负数子请求 500
-//   f  未知 songmid → 子请求 404 空壳
-//   g  同一次请求里混着 song_id 与 song_mid → 各回各的
-//   h  一次 2 / 5 / 10 / 20 / 25 / 30 个子请求 → 都 code 0
-//   i  31 个起 → 整次 500000，各子请求也是 { code: 500000 }、没有 data
-//   j  顺序连发 10 次、每次 25 个 → 都 code 0
-//   k  music.trackInfo.UniformRuleCtrl / CgiGetTrackInfo 的口径（不认识的 id 不出现、超出 uint32 整个子请求 10006、没有 types
-//      103901、字符串 id 10006、会交出 get_song_detail_yqq 答空壳的 400000000）
-//   l  本机直接调 api/lyric-proxy.js（previous host 与 Docker 用的中转）的 handler 转发一次（只在不加 --relay 时跑；出口仍是本机）
-//   m  并发 2 × 25 三轮、并发 8 × 25 一次 → 都 code 0
-// 请求总数约 52 个，同时最多 8 个。
-// 加 --relay 时 l 跳过，是 51 个（a1 b1 c2 d1 e1 f1 g1 h6 i7 j10 k6 m14，直发再加 l 的 1 个）。
+// 各條：
+//   a  song_id 97773（數字）→ code 0、晴天（0039MnYb0qxYhV）
+//   b  song_id '97773'（字串）→ 子請求 404 空殼（上游 3.3.3 的 /getSongInfo 就是這樣發的）
+//   c  四個已知 songid 都查得到；再按查到的 songmid 查一次，track_info 的 id / mid / name 一致
+//   d  int32 內、QQ 沒有或沒有檔案的 songid → code 0 空殼
+//   e  int32 上界與更大的數、負數 → 2147483647 空殼，更大的和負數子請求 500
+//   f  未知 songmid → 子請求 404 空殼
+//   g  同一次請求裡混著 song_id 與 song_mid → 各回各的
+//   h  一次 2 / 5 / 10 / 20 / 25 / 30 個子請求 → 都 code 0
+//   i  31 個起 → 整次 500000，各子請求也是 { code: 500000 }、沒有 data
+//   j  順序連發 10 次、每次 25 個 → 都 code 0
+//   k  music.trackInfo.UniformRuleCtrl / CgiGetTrackInfo 的口徑（不認識的 id 不出現、超出 uint32 整個子請求 10006、沒有 types
+//      103901、字串 id 10006、會交出 get_song_detail_yqq 答空殼的 400000000）
+//   l  本機直接調 api/lyric-proxy.js（previous host 與 Docker 用的中轉）的 handler 轉發一次（只在不加 --relay 時跑；出口仍是本機）
+//   m  併發 2 × 25 三輪、併發 8 × 25 一次 → 都 code 0
+// 請求總數約 52 個，同時最多 8 個。
+// 加 --relay 時 l 跳過，是 51 個（a1 b1 c2 d1 e1 f1 g1 h6 i7 j10 k6 m14，直髮再加 l 的 1 個）。
 
 const MUSICU_URL = 'https://u.y.qq.com/cgi-bin/musicu.fcg';
 const COMM = { ct: 24, cv: 0 };
@@ -67,7 +67,7 @@ const detailByMid = (songMid) => ({
 });
 const keyed = (requests) => Object.fromEntries(requests.map((request, index) => [`q${index}`, request]));
 
-// 发一次 musicu 请求，交回 HTTP 状态、Content-Type、读出的 JSON（读不出时是 null 和原文开头）与用时。
+// 發一次 musicu 請求，交回 HTTP 狀態、Content-Type、讀出的 JSON（讀不出時是 null 和原文開頭）與用時。
 const send = async (requests) => {
     requestCount += 1;
     const started = Date.now();
@@ -248,7 +248,7 @@ const items = {
         console.log(`    100 个：全局 ${hundred.global}，子请求 ${hundred.code}，tracks ${hundred.tracks.length} 首`);
         check('k', hundred.global === 0 && hundred.code === 0, '100 个一次能批量');
 
-        // 2026-10-21 复测：它按 uint32 读 id，2147483648 只是不出现，4294967296 起整个子请求 10006。
+        // 2026-10-21 複測：它按 uint32 讀 id，2147483648 只是不出現，4294967296 起整個子請求 10006。
         const aboveInt32 = summarize(await send(trackInfo({ ids: [SUNNY.id, 2147483648], types: [0, 0] })));
         console.log(`    带一个 2147483648：全局 ${aboveInt32.global}，子请求 ${aboveInt32.code}，tracks 里的 id ${aboveInt32.tracks.map(track => track?.id).join(', ') || '（无）'}`);
         check('k', aboveInt32.code === 0 && aboveInt32.tracks.length === 1, '超出 int32、不超出 uint32 的 id 只是不出现');

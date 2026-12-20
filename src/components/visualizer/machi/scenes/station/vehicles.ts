@@ -4,14 +4,14 @@ import type { MachiMaterials } from '../../engine/materials';
 import { CAR, TRUCK } from './layout';
 
 // src/components/visualizer/machi/scenes/station/vehicles.ts
-// 停着的车：轿车、出租车（车顶一块 LED 顶灯，前挡风玻璃里亮着「空車」）、轻卡，与后排那辆アドトラック（货厢侧面是屏幕）。
-// 车都在本地坐标里搭：车头朝 +z、底面在 y = 0，摆的时候再转。车身颜色走场景调色板的键（按 seed 选），灯是自发光件。
+// 停著的車：轎車、計程車（車頂一塊 LED 頂燈，前擋風玻璃裡亮著「空車」）、輕卡，與後排那輛アドトラック（貨廂側面是螢幕）。
+// 車都在本地座標裡搭：車頭朝 +z、底面在 y = 0，擺的時候再轉。車身顏色走場景調色盤的鍵（按 seed 選），燈是自發光件。
 
 export type ParkedCarKind = 'sedan' | 'taxi' | 'kei';
 
 export interface ParkedCarParts {
     group: THREE.Group;
-    /** 出租车顶灯的 LED 面（本地坐标，朝 +z）。 */
+    /** 計程車頂燈的 LED 面（本地座標，朝 +z）。 */
     andon?: { position: THREE.Vector3; width: number; height: number };
 }
 
@@ -25,14 +25,14 @@ const wheel = (materials: MachiMaterials, x: number, z: number, radius = WHEEL_R
     return result;
 };
 
-/** 一辆停着的车（轿车 / 出租车 / 轻卡）。bodyKey 是车身颜色的调色板键。 */
+/** 一輛停著的車（轎車 / 計程車 / 輕卡）。bodyKey 是車身顏色的調色盤鍵。 */
 export const buildParkedCar = (
     materials: MachiMaterials,
     kind: ParkedCarKind,
     bodyKey: string,
     name: string,
     shadowMaterial: THREE.Material,
-    /** 这辆车会打双闪（琥珀色小灯用会闪的那种自发光）。 */
+    /** 這輛車會打雙閃（琥珀色小燈用會閃的那種自發光）。 */
     hazard = false,
 ): ParkedCarParts => {
     const hazardRole = hazard ? 'hazard' : 'hazardIdle';
@@ -45,7 +45,7 @@ export const buildParkedCar = (
     const parts: THREE.Object3D[] = [];
     let andon: ParkedCarParts['andon'];
     if (kind === 'kei') {
-        // 轻卡：前面一个方头驾驶室，后面平板车斗带低栏板。
+        // 輕卡：前面一個方頭駕駛室，後面平板車鬥帶低欄板。
         parts.push(boxSpan(body, -width / 2, width / 2, 0.3, 0.72, -half, half, { radius: 0.06, name: 'Kei/chassis' }));
         parts.push(boxSpan(body, -width / 2 + 0.02, width / 2 - 0.02, 0.72, 1.42, half - 1.05, half, { radius: 0.1, name: 'Kei/cab' }));
         parts.push(boxSpan(glass, -width / 2 + 0.06, width / 2 - 0.06, 0.95, 1.36, half - 0.06, half + 0.005, { radius: 0.03, name: 'Kei/windshield' }));
@@ -61,48 +61,48 @@ export const buildParkedCar = (
         parts.push(boxSpan(body, -width / 2, width / 2, 0.25, 0.8, -half, half, { radius: 0.14, name: 'Car/body' }));
         parts.push(boxSpan(glass, -width / 2 + 0.07, width / 2 - 0.07, 0.78, 1.3, -half * 0.62, half * 0.42, { radius: 0.12, name: 'Car/cabin' }));
         parts.push(boxSpan(body, -width / 2 + 0.08, width / 2 - 0.08, 1.27, 1.35, -half * 0.55, half * 0.32, { radius: 0.04, name: 'Car/roof' }));
-        // 车门的竖缝与腰线：车身色的细条压一道深色。
+        // 車門的豎縫與腰線：車身色的細條壓一道深色。
         parts.push(boxSpan(dark, -width / 2 - 0.004, width / 2 + 0.004, 0.52, 0.54, -half + 0.3, half - 0.3, { radius: 0.005, name: 'Car/beltline' }));
         if (kind === 'taxi') {
-            // 顶灯：车顶一块小灯箱，正面（+z）是 LED 屏。
+            // 頂燈：車頂一塊小燈箱，正面（+z）是 LED 屏。
             const andonY = 1.35;
             parts.push(boxSpan(dark, -0.5, 0.5, andonY, andonY + 0.05, -0.2, 0.12, { radius: 0.01, name: 'Taxi/andonBase' }));
             parts.push(boxSpan(materials.toon('taxiTrim'), -0.6, 0.6, andonY + 0.05, andonY + 0.43, -0.18, 0.1, { radius: 0.04, name: 'Taxi/andon' }));
             andon = { position: new THREE.Vector3(0, andonY + 0.24, 0.106), width: 1.08, height: 0.32 };
-            // 前挡风玻璃里亮着的「空車」牌（红色）。
+            // 前擋風玻璃裡亮著的「空車」牌（紅色）。
             const vacant = mesh(new THREE.PlaneGeometry(0.34, 0.11), materials.glow('vacant'), { name: 'Taxi/vacant', castShadow: false, receiveShadow: false });
             vacant.position.set(width / 2 - 0.42, 0.9, half * 0.42 + 0.004);
             parts.push(vacant);
-            // 车身侧面一条腰线色带（出租车公司的色）。
+            // 車身側面一條腰線色帶（計程車公司的色）。
             [-1, 1].forEach(side => {
                 parts.push(boxSpan(materials.toon('taxiTrim'), side * (width / 2 + 0.004) - 0.004, side * (width / 2 + 0.004) + 0.004, 0.56, 0.66, -half + 0.25, half - 0.25, { radius: 0.003, name: 'Taxi/stripe' }));
             });
         }
     }
-    // 前后保险杠、车灯、轮子。
+    // 前後保險槓、車燈、輪子。
     parts.push(boxSpan(dark, -width / 2 + 0.04, width / 2 - 0.04, 0.22, 0.38, half - 0.04, half + 0.04, { radius: 0.03, name: 'Bumper/front' }));
     parts.push(boxSpan(dark, -width / 2 + 0.04, width / 2 - 0.04, 0.22, 0.38, -half - 0.04, -half + 0.04, { radius: 0.03, name: 'Bumper/rear' }));
     [-1, 1].forEach(side => {
         const head = boxAt(materials.glow('carHead'), [0.3, 0.1, 0.04], [side * (width / 2 - 0.26), 0.58, half + 0.005], { radius: 0.02, name: 'Headlight', castShadow: false });
         const tail = boxAt(materials.glow('carTail'), [0.26, 0.1, 0.04], [side * (width / 2 - 0.22), 0.62, -half - 0.005], { radius: 0.02, name: 'Taillight', castShadow: false });
-        // 双闪：前后各一盏琥珀色小灯（亮度由场景按时间表调）。
+        // 雙閃：前後各一盞琥珀色小燈（亮度由場景按時間表調）。
         const blinkFront = boxAt(materials.glow(hazardRole), [0.1, 0.06, 0.03], [side * (width / 2 - 0.06), 0.5, half + 0.012], { radius: 0.01, name: 'Hazard', castShadow: false });
         const blinkRear = boxAt(materials.glow(hazardRole), [0.1, 0.06, 0.03], [side * (width / 2 - 0.06), 0.5, -half - 0.012], { radius: 0.01, name: 'Hazard', castShadow: false });
         parts.push(head, tail, blinkFront, blinkRear);
-        // 后视镜。
+        // 後視鏡。
         if (kind !== 'kei') parts.push(boxAt(body, [0.14, 0.08, 0.06], [side * (width / 2 + 0.05), 0.92, half * 0.36], { radius: 0.02, name: 'Mirror' }));
     });
     const axle = half - (kind === 'kei' ? 0.5 : 0.62);
-    // 轮子外侧比车身侧面凸出一点：齐平的话轮胎和车身侧面同在一个面上，会互相闪。
+    // 輪子外側比車身側面凸出一點：齊平的話輪胎和車身側面同在一個面上，會互相閃。
     [[-1, axle], [1, axle], [-1, -axle], [1, -axle]].forEach(([side, z]) => parts.push(wheel(materials, side! * (width / 2 - 0.085), z!)));
-    // 车下一块软影（车停着也有落地感，不靠阴影图）。
+    // 車下一塊軟影（車停著也有落地感，不靠陰影圖）。
     const shadow = mesh(new THREE.PlaneGeometry(width + 0.5, length + 0.5).rotateX(-Math.PI / 2), shadowMaterial, { name: 'Shadow', castShadow: false, receiveShadow: false });
     shadow.position.y = 0.004;
     parts.push(shadow);
     return { group: group(name, ...parts), andon };
 };
 
-/** 后排的アドトラック：车头朝 +x，货厢侧面（+z）是屏幕。返回屏幕框的位置（世界坐标）与排气管口。 */
+/** 後排的アドトラック：車頭朝 +x，貨廂側面（+z）是螢幕。返回螢幕框的位置（世界座標）與排氣管口。 */
 export const buildAdTruck = (materials: MachiMaterials, shadowMaterial: THREE.Material) => {
     const T = TRUCK;
     const zc = (T.z0 + T.z1) / 2;
@@ -112,19 +112,19 @@ export const buildAdTruck = (materials: MachiMaterials, shadowMaterial: THREE.Ma
     const cab = materials.toon('truckCab');
     const glass = materials.toon('carGlass');
     const parts: THREE.Object3D[] = [];
-    // 车架与货厢。
+    // 車架與貨廂。
     parts.push(boxSpan(dark, T.rear + 0.1, T.front - 0.2, 0.55, T.deck, zc - 0.7, zc + 0.7, { radius: 0.04, name: 'Truck/frame' }));
     parts.push(boxSpan(box, T.rear, T.boxFront, T.deck, T.boxTop, T.z0, T.z1, { radius: 0.07, name: 'Truck/box' }));
-    // 屏幕的黑框：比屏幕大一圈，贴在货厢侧面。
+    // 螢幕的黑框：比螢幕大一圈，貼在貨廂側面。
     parts.push(boxSpan(dark, T.rear + 0.12, T.boxFront - 0.12, T.deck + 0.14, T.boxTop - 0.08, T.z1 - 0.02, T.z1 + 0.02, { radius: 0.02, name: 'Truck/bezel' }));
-    // 货厢顶沿、底沿一排琥珀色示廓灯。
+    // 貨廂頂沿、底沿一排琥珀色示廓燈。
     const markerSpacing = (T.boxFront - T.rear - 0.4) / 7;
     for (let index = 0; index <= 7; index += 1) {
         const x = T.rear + 0.2 + index * markerSpacing;
         parts.push(boxAt(materials.glow('marker'), [0.1, 0.05, 0.03], [x, T.boxTop - 0.05, T.z1 + 0.02], { radius: 0.01, name: 'Marker', castShadow: false }));
         parts.push(boxAt(materials.glow('marker'), [0.1, 0.05, 0.03], [x, T.deck + 0.02, T.z1 + 0.02], { radius: 0.01, name: 'Marker', castShadow: false }));
     }
-    // 车头：方头驾驶室、挡风玻璃、侧窗、遮阳板、保险杠、大灯。
+    // 車頭：方頭駕駛室、擋風玻璃、側窗、遮陽板、保險槓、大燈。
     parts.push(boxSpan(cab, T.cabBack, T.front, 0.75, T.cabTop, T.z0 + 0.05, T.z1 - 0.05, { radius: 0.12, name: 'Truck/cab' }));
     parts.push(boxSpan(glass, T.front - 0.03, T.front + 0.005, 1.55, T.cabTop - 0.25, T.z0 + 0.18, T.z1 - 0.18, { radius: 0.03, name: 'Truck/windshield' }));
     [T.z0 + 0.045, T.z1 - 0.045].forEach(z => {
@@ -136,25 +136,25 @@ export const buildAdTruck = (materials: MachiMaterials, shadowMaterial: THREE.Ma
         parts.push(boxAt(materials.glow('carHead'), [0.04, 0.14, 0.3], [T.front + 0.085, 0.86, z], { radius: 0.02, name: 'Truck/headlight', castShadow: false }));
     });
     parts.push(boxSpan(dark, T.front - 0.03, T.front + 0.01, 0.95, 1.45, (T.z0 + T.z1) / 2 - 0.45, (T.z0 + T.z1) / 2 + 0.45, { radius: 0.02, name: 'Truck/grille' }));
-    // 后视镜（支在驾驶室两侧）。
+    // 後視鏡（支在駕駛室兩側）。
     [T.z0 - 0.08, T.z1 + 0.08].forEach(z => {
         parts.push(tubeBetween(dark, new THREE.Vector3(T.front - 0.2, 2.05, z > zc ? T.z1 - 0.05 : T.z0 + 0.05), new THREE.Vector3(T.front - 0.05, 2.05, z), 0.02, { name: 'Truck/mirrorArm' }));
         parts.push(boxAt(dark, [0.06, 0.38, 0.14], [T.front - 0.03, 1.86, z], { radius: 0.02, name: 'Truck/mirror' }));
     });
-    // 排气管（驾驶室后面竖起来）、油箱、挡泥板。
+    // 排氣管（駕駛室後面豎起來）、油箱、擋泥板。
     const stack = new THREE.Vector3(T.cabBack - 0.1, T.cabTop + 0.35, T.z1 - 0.18);
     parts.push(cylinderAt(materials.toon('metal'), 0.07, stack.y - 1.0, [stack.x, 1.0, stack.z], { segments: 10, name: 'Truck/stack' }));
     parts.push(cylinderAt(materials.toon('metal'), 0.22, 0.9, [T.cabBack + 0.55, 0.12, T.z1 - 0.3], { segments: 14, name: 'Truck/tank' }).rotateZ(Math.PI / 2));
-    // 轮子：后面双轴，前面一轴。
+    // 輪子：後面雙軸，前面一軸。
     const wheelZ = width / 2 - 0.22;
     [T.rear + 0.95, T.rear + 1.95, T.front - 0.9].forEach(x => {
         [-1, 1].forEach(side => parts.push(wheel(materials, x, zc + side * wheelZ, 0.45, 0.32)));
     });
-    // 车下软影。
+    // 車下軟影。
     const shadow = mesh(new THREE.PlaneGeometry(T.front - T.rear + 0.6, width + 0.6).rotateX(-Math.PI / 2), shadowMaterial, { name: 'Truck/shadow', castShadow: false, receiveShadow: false });
     shadow.position.set((T.front + T.rear) / 2, 0.004, zc);
     parts.push(shadow);
-    // 车轮是绕 z 的圆柱（沿 x 摆的车），转一下。
+    // 車輪是繞 z 的圓柱（沿 x 擺的車），轉一下。
     parts.filter(part => part.name === 'Wheel').forEach(part => part.rotateY(Math.PI / 2));
     return { group: group('Truck', ...parts), exhaust: stack.clone().setY(stack.y + 0.05) };
 };

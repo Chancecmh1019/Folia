@@ -7,16 +7,16 @@ import { getSizedCoverUrl } from '../../../utils/coverUrl';
 import type { BravaisItem } from './bravaisLayer';
 
 // src/library/suites/bravais/bravaisPosterPalette.ts
-// 歌手海报与旁边那面墙共用的一套颜色：和凝彩一样，从封面取色、走凝彩的渐变调色板（resolveTemperaPalette 的 gradient：
-// 每个封面色往主题方向混一点，再按明暗排到纸色 → 墨色的四档阶梯上）。取色的封面是这位歌手最火的三张专辑——热门歌曲
-// 是按热度排的，取前几首所属专辑里不重复的前三张封面；热门歌曲没有封面时退回墙上的专辑。
-// 海报的底色、几何形、虚影、立体字的残影、碎字，墙上封面的那层色调，海报与墙之间的渐隐，都从这一套里取（CSS 变量
-// 写在 stage 根节点上）。没取到颜色（没有封面、跨源读不到像素）时是 null，CSS 里的灰色就是回退。
+// 歌手海報與旁邊那面牆共用的一套顏色：和凝彩一樣，從封面取色、走凝彩的漸變調色盤（resolveTemperaPalette 的 gradient：
+// 每個封面色往主題方向混一點，再按明暗排到紙色 → 墨色的四檔階梯上）。取色的封面是這位歌手最火的三張專輯——熱門歌曲
+// 是按熱度排的，取前幾首所屬專輯裡不重複的前三張封面；熱門歌曲沒有封面時退回牆上的專輯。
+// 海報的底色、幾何形、虛影、立體字的殘影、碎字，牆上封面的那層色調，海報與牆之間的漸隱，都從這一套裡取（CSS 變數
+// 寫在 stage 根節點上）。沒取到顏色（沒有封面、跨源讀不到畫素）時是 null，CSS 裡的灰色就是回退。
 
 const SOURCE_COVER_COUNT = 3;
 const SAMPLE_COVER_PX = 128;
 
-/** 最火的三张专辑封面：热门歌曲（按热度）所属专辑在前，不够再用墙上的专辑。 */
+/** 最火的三張專輯封面：熱門歌曲（按熱度）所屬專輯在前，不夠再用牆上的專輯。 */
 export const resolvePosterPaletteSources = (items: readonly BravaisItem[]): string[] => {
     const urls: string[] = [];
     const add = (url: string | undefined) => {
@@ -28,22 +28,22 @@ export const resolvePosterPaletteSources = (items: readonly BravaisItem[]): stri
 };
 
 export type BravaisPosterPalette = {
-    /** 海报底色（中心）与压暗的四周。 */
+    /** 海報底色（中心）與壓暗的四周。 */
     ground: string;
     groundDeep: string;
     edge: string;
-    /** 装定妆照的几何形里垫底的颜色、它的虚影。 */
+    /** 裝定妝照的幾何形裡墊底的顏色、它的虛影。 */
     shape: string;
     ghost: string;
-    /** 立体残影从浅到深的四层。 */
+    /** 立體殘影從淺到深的四層。 */
     extrude: readonly [string, string, string, string];
     /** 碎字。 */
     scrap: string;
-    /** 墙上封面那层色调。 */
+    /** 牆上封面那層色調。 */
     wallTint: string;
 };
 
-/** 海报自己的「主题」：深色纸、浅色墨，主色与副色就是封面色（凝彩的 gradient 会把封面色往它们混一点）。 */
+/** 海報自己的「主題」：深色紙、淺色墨，主色與副色就是封面色（凝彩的 gradient 會把封面色往它們混一點）。 */
 const posterTheme = (colors: readonly string[]): Theme => ({
     name: 'bravais-poster',
     backgroundColor: '#2b2b2e',
@@ -54,7 +54,7 @@ const posterTheme = (colors: readonly string[]): Theme => ({
     animationIntensity: 'normal',
 });
 
-/** 封面色 → 海报的一套颜色。少于两个颜色时没有调色板（回退到 CSS 里的灰）。 */
+/** 封面色 → 海報的一套顏色。少於兩個顏色時沒有調色盤（回退到 CSS 裡的灰）。 */
 export const resolveBravaisPosterPalette = (colors: readonly string[]): BravaisPosterPalette | null => {
     if (colors.length < 2) return null;
     const palette = resolveTemperaPalette(posterTheme(colors), { colorMode: 'gradient' }, [...colors]);
@@ -72,9 +72,9 @@ export const resolveBravaisPosterPalette = (colors: readonly string[]): BravaisP
 };
 
 /**
- * 专辑海报的一套颜色（参考稿 album.png）：上半是浅色点阵纸、下半是一块深色、标题是奶油色的立体大字、下划线与
- * 主按钮是强调色。同样走凝彩的渐变调色板，只是主题换成浅纸深墨：四档阶梯里最深、最饱和的两档分别当色块与强调色。
- * 右边那面墙的双色调（封面碎片 / 拼贴）也从这里取：暗部 = 色块，亮部 = 强调色。
+ * 專輯海報的一套顏色（參考稿 album.png）：上半是淺色點陣紙、下半是一塊深色、標題是奶油色的立體大字、下劃線與
+ * 主按鈕是強調色。同樣走凝彩的漸變調色盤，只是主題換成淺紙深墨：四檔階梯裡最深、最飽和的兩檔分別當色塊與強調色。
+ * 右邊那面牆的雙色調（封面碎片 / 拼貼）也從這裡取：暗部 = 色塊，亮部 = 強調色。
  */
 export type BravaisAlbumPalette = {
     paper: string;
@@ -109,8 +109,8 @@ export const resolveBravaisAlbumPalette = (colors: readonly string[]): BravaisAl
         [...colors],
     );
     const tones = [palette.tone1, palette.tone2, palette.tone3, palette.tone4];
-    // 色块：最深的那档（再往墨色压一点，奶油色的字压在上面才读得清）。强调色：剩下几档（连同封面原色）里又饱和、
-    // 又和色块差得开的那个——只看饱和度会挑到和色块同一个蓝，下划线就看不见了。
+    // 色塊：最深的那檔（再往墨色壓一點，奶油色的字壓在上面才讀得清）。強調色：剩下幾檔（連同封面原色）裡又飽和、
+    // 又和色塊差得開的那個——只看飽和度會挑到和色塊同一個藍，下劃線就看不見了。
     const darkest = [...tones].sort((a, b) => luminanceOf(a) - luminanceOf(b))[0];
     const block = mixColors(darkest, ALBUM_INK, 0.25);
     const distanceToBlock = (color: string) => {
@@ -133,7 +133,7 @@ export const resolveBravaisAlbumPalette = (colors: readonly string[]): BravaisAl
     };
 };
 
-/** 专辑调色板 → stage 根节点上的 CSS 变量（专辑海报、缝的底、墙上碎片与拼贴的双色调都读它们）。 */
+/** 專輯調色盤 → stage 根節點上的 CSS 變數（專輯海報、縫的底、牆上碎片與拼貼的雙色調都讀它們）。 */
 export const albumPaletteVars = (palette: BravaisAlbumPalette | null): Record<string, string> => (palette ? {
     '--bravais-album-paper': palette.paper,
     '--bravais-album-ink': palette.ink,
@@ -147,14 +147,14 @@ export const albumPaletteVars = (palette: BravaisAlbumPalette | null): Record<st
     '--bravais-album-accent': palette.accent,
 } : {});
 
-/** 几张封面各取两个代表色，交错排（第一张的主色、第二张的主色、第三张的主色、第一张的次色……）。 */
+/** 幾張封面各取兩個代表色，交錯排（第一張的主色、第二張的主色、第三張的主色、第一張的次色……）。 */
 export const interleavePosterColors = (perCover: readonly (readonly string[])[]) => {
     const out: string[] = [];
     for (let rank = 0; rank < 2; rank += 1) perCover.forEach(colors => { if (colors[rank]) out.push(colors[rank]); });
     return out;
 };
 
-/** 封面组合 → 调色板（含取不到的 null），模块里缓存，同一位歌手 / 同一张专辑只取一次。 */
+/** 封面組合 → 調色盤（含取不到的 null），模組裡快取，同一位歌手 / 同一張專輯只取一次。 */
 export type BravaisPosterPalettes = { artist: BravaisPosterPalette | null; album: BravaisAlbumPalette | null };
 const cache = new Map<string, BravaisPosterPalettes | null>();
 const ALBUM_SAMPLE_COLORS = 5;
@@ -173,7 +173,7 @@ export const useBravaisPosterPalette = (urls: readonly string[], enabled: boolea
         }
         let cancelled = false;
         const sample = (url: string, count: number) => extractRepresentativeColors(getSizedCoverUrl(url, SAMPLE_COVER_PX), count).catch(() => [] as string[]);
-        // 专辑那套主要看第一张（专辑封面）：多取几个色，强调色才挑得到封面上那一小块亮色。
+        // 專輯那套主要看第一張（專輯封面）：多取幾個色，強調色才挑得到封面上那一小塊亮色。
         Promise.all([Promise.all(urls.map(url => sample(url, 2))), urls[0] ? sample(urls[0], ALBUM_SAMPLE_COLORS) : []])
             .then(([perCover, lead]) => {
                 const colors = interleavePosterColors(perCover);
@@ -183,12 +183,12 @@ export const useBravaisPosterPalette = (urls: readonly string[], enabled: boolea
                 if (!cancelled) setPalette(next);
             });
         return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- key 已经编码了 urls
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- key 已經編碼了 urls
     }, [key]);
     return palette;
 };
 
-/** 调色板 → stage 根节点上的 CSS 变量（海报、墙的色调、渐隐都读它们）。 */
+/** 調色盤 → stage 根節點上的 CSS 變數（海報、牆的色調、漸隱都讀它們）。 */
 export const posterPaletteVars = (palette: BravaisPosterPalette | null): Record<string, string> => (palette ? {
     '--bravais-poster-ground': palette.ground,
     '--bravais-poster-ground-deep': palette.groundDeep,

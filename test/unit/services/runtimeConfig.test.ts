@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getWebAiProvider } from '../../../src/services/runtimeConfig';
 
-// 当前文件：验证 Docker Web 运行时配置优先级和 provider 归一化。
+// 當前檔案：驗證 Docker Web 執行時配置優先順序和 provider 歸一化。
 
 describe('getWebAiProvider', () => {
     afterEach(() => {

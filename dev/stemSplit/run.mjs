@@ -6,8 +6,8 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 // dev/stemSplit/run.mjs
-// 原型的启动脚本：把 page.ts 打包进临时目录，写好 index.html，再用仓库里的 Electron 打开 main.cjs。
-// 参数原样传给 Electron（第一个音频路径会被预先填好）。
+// 原型的啟動指令碼：把 page.ts 打包進臨時目錄，寫好 index.html，再用儲存庫裡的 Electron 開啟 main.cjs。
+// 引數原樣傳給 Electron（第一個音訊路徑會被預先填好）。
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..', '..');

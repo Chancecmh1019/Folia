@@ -82,7 +82,7 @@ export const buildPlaybackCommandContext = (
         setVolume: audio.handleSetVolume,
         // Read from the store at the press, not from this snapshot: a held key repeats faster
         // than the context is rebuilt, and each step has to start where the last one ended.
-        // （调高解除静音在 handleSetVolume 里，这里不用单独做。）
+        // （調高解除靜音在 handleSetVolume 裡，這裡不用單獨做。）
         stepVolume: (delta) => {
             const live = useAudioSettingsStore.getState();
             const next = Math.round(Math.min(1, Math.max(0, live.volume + delta)) * 100) / 100;

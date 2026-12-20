@@ -4,12 +4,12 @@ import { injectMachiSheen, MACHI_GLOSS, machiGlossFor, type MachiGloss } from '.
 import { injectMachiSnow, type MachiSnowUniforms } from './snow';
 
 // src/components/visualizer/machi/engine/materials.ts
-// 町景的材质：克制的卡通着色（MeshToonMaterial + 4 阶渐变图），自发光件（招牌、灯头、冰柜内光）用 MeshBasicMaterial
-// 输出高于 1 的线性色给 bloom 一点余量。颜色都从调色板来，换主题时由 MachiColorBlend 插值过去再写回材质。
-// 引擎一份 MachiMaterials（地面、天气、后处理用的），每个场景建自己的一份（场景拆掉时一起销毁），共用一个 ColorBlend。
-// 卡通材质都注入了积雪（snow.ts），共用一组积雪 uniform。
+// 町景的材質：剋制的卡通著色（MeshToonMaterial + 4 階漸變圖），自發光件（招牌、燈頭、冰櫃內光）用 MeshBasicMaterial
+// 輸出高於 1 的線性色給 bloom 一點餘量。顏色都從調色盤來，換主題時由 MachiColorBlend 插值過去再寫回材質。
+// 引擎一份 MachiMaterials（地面、天氣、後處理用的），每個場景建自己的一份（場景拆掉時一起銷燬），共用一個 ColorBlend。
+// 卡通材質都注入了積雪（snow.ts），共用一組積雪 uniform。
 
-/** 调色板摊平后的键：调色板里的单色键、三色条、8 个商品色，加上场景自己的颜色（art）。 */
+/** 調色盤攤平後的鍵：調色盤裡的單色鍵、三色條、8 個商品色，加上場景自己的顏色（art）。 */
 export type MachiColorKey = string;
 
 export const flattenMachiPalette = (palette: MachiPalette): Record<MachiColorKey, string> => {
@@ -24,7 +24,7 @@ export const flattenMachiPalette = (palette: MachiPalette): Record<MachiColorKey
     return flat;
 };
 
-/** 换主题时颜色的插值：每个键一对当前 / 目标色，按指数阻尼追过去（与镜台的 COLOR_DAMP_RATE 同一个做法）。 */
+/** 換主題時顏色的插值：每個鍵一對當前 / 目標色，按指數阻尼追過去（與鏡臺的 COLOR_DAMP_RATE 同一個做法）。 */
 export class MachiColorBlend {
     private readonly current = new Map<MachiColorKey, THREE.Color>();
     private readonly target = new Map<MachiColorKey, THREE.Color>();
@@ -37,7 +37,7 @@ export class MachiColorBlend {
         });
     }
 
-    /** 新目标（换主题、换歌、换场景）。新出现的键（换了场景）直接取目标色，不从别处插值过来。 */
+    /** 新目標（換主題、換歌、換場景）。新出現的鍵（換了場景）直接取目標色，不從別處插值過來。 */
     setTarget(palette: MachiPalette, immediate = false) {
         Object.entries(flattenMachiPalette(palette)).forEach(([key, value]) => {
             const target = this.target.get(key) ?? new THREE.Color();
@@ -48,7 +48,7 @@ export class MachiColorBlend {
         this.settled = immediate;
     }
 
-    /** 推进插值；返回这一步颜色有没有变。 */
+    /** 推進插值；返回這一步顏色有沒有變。 */
     step(deltaSeconds: number, rate = 2.4): boolean {
         if (this.settled) return false;
         const k = 1 - Math.exp(-rate * deltaSeconds);
@@ -63,7 +63,7 @@ export class MachiColorBlend {
         return true;
     }
 
-    /** 由环境推出来的颜色（天空、天光随时间与天气变）盖在调色板的同名键上；raw 读调色板本身的值。 */
+    /** 由環境推出來的顏色（天空、天光隨時間與天氣變）蓋在調色盤的同名鍵上；raw 讀調色盤本身的值。 */
     private readonly derived = new Map<MachiColorKey, THREE.Color>();
 
     setDerived(key: MachiColorKey, color: THREE.Color) {
@@ -81,13 +81,13 @@ export class MachiColorBlend {
     }
 }
 
-/** 自发光件的规格：颜色键与亮度倍数（线性空间，> 1 才会被 bloom 轻轻带出光晕）。 */
+/** 自發光件的規格：顏色鍵與亮度倍數（線性空間，> 1 才會被 bloom 輕輕帶出光暈）。 */
 export interface MachiGlowSpec {
     key: MachiColorKey;
     level: number;
 }
 
-/** 4 阶的卡通渐变：暗部不压死，亮部一刀切，避免塑料感的连续高光。 */
+/** 4 階的卡通漸變：暗部不壓死，亮部一刀切，避免塑膠感的連續高光。 */
 const createToonGradient = () => {
     const data = new Uint8Array([86, 146, 206, 255]);
     const texture = new THREE.DataTexture(data, data.length, 1, THREE.RedFormat);
@@ -104,13 +104,13 @@ export class MachiMaterials {
     private readonly glows = new Map<string, THREE.MeshBasicMaterial>();
     private readonly glowSpecs = new Map<string, MachiGlowSpec>();
     private readonly glowLevels = new Map<string, number>();
-    /** 透明落地玻璃：不写深度，透过它能看到（也能描到）里面。 */
+    /** 透明落地玻璃：不寫深度，透過它能看到（也能描到）裡面。 */
     readonly glass: THREE.MeshToonMaterial;
-    /** 商品、瓶子、车身这类实例件：白底，颜色走 InstancedMesh 的实例色。 */
+    /** 商品、瓶子、車身這類例項件：白底，顏色走 InstancedMesh 的例項色。 */
     readonly product: THREE.MeshToonMaterial;
     private readonly extra: THREE.Material[] = [];
 
-    /** prefix 是材质名前缀：场景的材质带场景 id，调试时看得出是谁的。 */
+    /** prefix 是材質名字首：場景的材質帶場景 id，除錯時看得出是誰的。 */
     constructor(private readonly blend: MachiColorBlend, private readonly snow: MachiSnowUniforms, private readonly prefix = 'machi') {
         this.glass = new THREE.MeshToonMaterial({
             color: blend.get('glass'),
@@ -125,7 +125,7 @@ export class MachiMaterials {
         this.product.name = `${prefix}:product`;
     }
 
-    /** 给卡通材质注入积雪与高光（外面另建的卡通材质也可以用，比如车身）。gloss 只是 uniform，不分着色器程序。 */
+    /** 給卡通材質注入積雪與高光（外面另建的卡通材質也可以用，比如車身）。gloss 只是 uniform，不分著色器程式。 */
     snowy<T extends THREE.MeshToonMaterial>(material: T, gloss: MachiGloss = MACHI_GLOSS.matte): T {
         material.onBeforeCompile = shader => {
             injectMachiSnow(shader, this.snow);
@@ -135,7 +135,7 @@ export class MachiMaterials {
         return material;
     }
 
-    /** 按调色板颜色键上色的卡通材质（'white' 是纯白，不跟主题走）。 */
+    /** 按調色盤顏色鍵上色的卡通材質（'white' 是純白，不跟主題走）。 */
     toon(key: MachiColorKey): THREE.MeshToonMaterial {
         let material = this.toons.get(key);
         if (!material) {
@@ -149,7 +149,7 @@ export class MachiMaterials {
         return material;
     }
 
-    /** 场景登记自己的自发光件规格（建几何之前）。 */
+    /** 場景登記自己的自發光件規格（建幾何之前）。 */
     defineGlows(specs: Record<string, MachiGlowSpec>) {
         Object.entries(specs).forEach(([role, spec]) => this.glowSpecs.set(role, spec));
     }
@@ -166,7 +166,7 @@ export class MachiMaterials {
         return material;
     }
 
-    /** 自发光件的亮度调制（闪烁、副歌加亮），1 是常态。 */
+    /** 自發光件的亮度調變（閃爍、副歌加亮），1 是常態。 */
     setGlowLevel(role: string, level: number) {
         if (this.glowLevels.get(role) === level) return;
         this.glowLevels.set(role, level);
@@ -174,7 +174,7 @@ export class MachiMaterials {
         if (material) this.syncGlow(role, material);
     }
 
-    /** 外面另建的材质（招牌、天气）交给这里一起销毁。 */
+    /** 外面另建的材質（招牌、天氣）交給這裡一起銷燬。 */
     track<T extends THREE.Material>(material: T): T {
         this.extra.push(material);
         return material;
@@ -185,7 +185,7 @@ export class MachiMaterials {
         material.color.copy(this.blend.get(spec.key)).multiplyScalar(spec.level * (this.glowLevels.get(role) ?? 1));
     }
 
-    /** 插值后的颜色写回所有材质。 */
+    /** 插值後的顏色寫回所有材質。 */
     syncColors() {
         this.toons.forEach((material, key) => {
             if (key !== 'white') material.color.copy(this.blend.get(key));

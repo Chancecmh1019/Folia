@@ -433,7 +433,7 @@ describe('conversions and stage notes', () => {
     it('names the software volume and the channel remix', () => {
         const path = buildSignalPath(
             pcmSpec(24, 48000),
-            // 应用音量 72% 时 mpv 的 volume 是它的立方根乘 100；链路上写的是应用音量。
+            // 應用音量 72% 時 mpv 的 volume 是它的立方根乘 100；鏈路上寫的是應用音量。
             engine({ volume: Math.cbrt(0.72) * 100, audioParams: params('float', 48000, 6), audioOutParams: params('float', 48000, 2) }),
             { ...settings, softwareVolume: true, volume: 72 },
         );

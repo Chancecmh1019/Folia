@@ -6,25 +6,25 @@ import type { WindowTypography } from './text/lyricWindow';
 import type { LumiereProfile } from './types';
 
 // src/components/visualizer/lumiere/lumiereUnitLayout.ts
-// 一个场景单元里由镜头列表决定的几件事（纯函数，场景与单测共用）：领头光位、每行成为当前行时用的排版、运镜。
-// 整首歌一个单元（轨迹过渡）时它们决定了段落之间是否连续：领头光位跳过前奏的间奏镜头；运镜按原段落往返推拉，
-// 段落边界处位置连续、速度为 0。
+// 一個場景單元裡由鏡頭列表決定的幾件事（純函式，場景與單測共用）：領頭光位、每行成為當前行時用的排版、運鏡。
+// 整首歌一個單元（軌跡過渡）時它們決定了段落之間是否連續：領頭光位跳過前奏的間奏鏡頭；運鏡按原段落往返推拉，
+// 段落邊界處位置連續、速度為 0。
 
-/** 场景镜头里这几个函数用到的部分。 */
+/** 場景鏡頭裡這幾個函式用到的部分。 */
 export interface UnitLayoutShot {
     profile: LumiereProfile;
     lines: number[];
 }
 
 /**
- * 领头光位（文字区、字号、运镜、浮尘、星空按它）：第一个有歌词的镜头。按段落切单元时就是第一个镜头；
- * 整首歌一个单元时跳过前奏的间奏镜头，免得整首歌的字都排在间奏光位的文字区里。
+ * 領頭光位（文字區、字號、運鏡、浮塵、星空按它）：第一個有歌詞的鏡頭。按段落切單元時就是第一個鏡頭；
+ * 整首歌一個單元時跳過前奏的間奏鏡頭，免得整首歌的字都排在間奏光位的文字區裡。
  */
 export const resolveLumiereLeadShot = <T extends UnitLayoutShot>(shots: readonly T[]): T => (
     shots[Math.max(0, shots.findIndex(shot => shot.lines.length > 0))]!
 );
 
-/** 第 i 行成为当前行时用它所在镜头的排版（不在任何镜头里的行跟随前一个有歌词的镜头）。 */
+/** 第 i 行成為當前行時用它所在鏡頭的排版（不在任何鏡頭裡的行跟隨前一個有歌詞的鏡頭）。 */
 export const lumiereTypographyOfLine = (shots: readonly UnitLayoutShot[]) => (lineIndex: number): WindowTypography => {
     let found = shots[0]!;
     for (const shot of shots) {
@@ -35,9 +35,9 @@ export const lumiereTypographyOfLine = (shots: readonly UnitLayoutShot[]) => (li
 };
 
 /**
- * 运镜的推近进度（0..1，已缓入缓出）：没有 sections 时整个单元推一次（原来的行为）；
- * 有 sections 时每个段落推一次、下一段拉回来，往返交替——段落边界处速度为 0 且位置连续，
- * 整首歌一个单元时运镜也保持段落的节奏，而不是用 5 分钟推完一次。
+ * 運鏡的推近進度（0..1，已緩入緩出）：沒有 sections 時整個單元推一次（原來的行為）；
+ * 有 sections 時每個段落推一次、下一段拉回來，往返交替——段落邊界處速度為 0 且位置連續，
+ * 整首歌一個單元時運鏡也保持段落的節奏，而不是用 5 分鐘推完一次。
  */
 export const resolveLumiereCameraProgress = (
     time: number,
@@ -59,7 +59,7 @@ export const resolveLumiereCameraProgress = (
 export interface LumiereCameraOptions {
     width: number;
     height: number;
-    /** 领头光位的运镜参数。 */
+    /** 領頭光位的運鏡引數。 */
     camera: LumiereProfile['camera'];
     startTime: number;
     endTime: number;
@@ -67,7 +67,7 @@ export interface LumiereCameraOptions {
     animationIntensity?: Theme['animationIntensity'];
 }
 
-/** 运镜：缓慢推近 + 平移（两端缓入缓出，见 resolveLumiereCameraProgress），再叠持续的手持感浮动。只由 time 决定。 */
+/** 運鏡：緩慢推近 + 平移（兩端緩入緩出，見 resolveLumiereCameraProgress），再疊持續的手持感浮動。只由 time 決定。 */
 export const createLumiereCamera = (options: LumiereCameraOptions) => {
     const { width, height, camera } = options;
     const motion = options.animationIntensity === 'calm' ? 0.6 : options.animationIntensity === 'chaotic' ? 1.4 : 1;
@@ -87,7 +87,7 @@ export const createLumiereCamera = (options: LumiereCameraOptions) => {
     };
 };
 
-/** 舞台坐标（没有运镜时的画面坐标）经运镜变换后的画面坐标（与 Pixi 容器 pivot / position / scale / rotation 相同）。 */
+/** 舞臺座標（沒有運鏡時的畫面座標）經運鏡變換後的畫面座標（與 Pixi 容器 pivot / position / scale / rotation 相同）。 */
 export const applyLumiereCamera = (transform: TransformParams, x: number, y: number) => {
     const cos = Math.cos(transform.rotation);
     const sin = Math.sin(transform.rotation);

@@ -4,7 +4,7 @@ import type { HifiSignalPath, HifiSignalVerdict } from '../../../src/types/hifi'
 import { playbackRouteSummary } from '../../../src/components/hifi/playbackRouteSummary';
 import { webAudioSignal } from '../../../src/components/hifi/webAudioSignal';
 
-// 转码判断必须绑定正在使用的源，预热记录和旧源不能使普通播放被误报为转码。
+// 轉碼判斷必須繫結正在使用的源，預熱記錄和舊源不能使普通播放被誤報為轉碼。
 
 const representation: PlaybackRepresentation = {
     songKey: 'local:one', sourceRevision: 'revision', representationId: 'copy',

@@ -1,11 +1,11 @@
 // src/components/floating-player/slotSuggestionCandidateTracker.ts
-// 命令面板里哪一次使用算「在面板里常用」，以及什么时候拿去问要不要放上进度条。
+// 命令面板裡哪一次使用算「在面板裡常用」，以及什麼時候拿去問要不要放上進度條。
 //
-// 只有用户自己打开的面板会话里执行的命令才算：面板外的按钮（槽位、墙面工具浮岛、设置页入口）
-// 借面板打开的 surface、以及面板没开时由快捷键直接执行的命令，用户手边已经有入口了，不该再提议。
-// 候选攒到面板收起后才交出去：面板开着时胶囊在遮罩底下，提示出来也看不见。
+// 只有使用者自己開啟的面板會話裡執行的命令才算：面板外的按鈕（槽位、牆面工具浮島、設定頁入口）
+// 借面板開啟的 surface、以及面板沒開時由快捷鍵直接執行的命令，使用者手邊已經有入口了，不該再提議。
+// 候選攢到面板收起後才交出去：面板開著時膠囊在遮罩底下，提示出來也看不見。
 
-/** 面板这一次是谁打开的。 */
+/** 面板這一次是誰開啟的。 */
 export type PaletteSessionSource = 'user' | 'external';
 
 export const createSlotSuggestionCandidateTracker = () => {
@@ -19,13 +19,13 @@ export const createSlotSuggestionCandidateTracker = () => {
         closeSession: () => {
             session = null;
         },
-        /** 每次命令被记进最近和频次时调用；只在用户打开的会话里留作候选。 */
+        /** 每次命令被記進最近和頻次時呼叫；只在使用者開啟的會話裡留作候選。 */
         recordUse: (commandId: string) => {
             if (session === 'user') {
                 candidate = commandId;
             }
         },
-        /** 面板收起后交出候选（只交一次）；面板还开着就先留着。 */
+        /** 面板收起後交出候選（只交一次）；面板還開著就先留著。 */
         takeCandidate: (isPaletteOpen: boolean): string | null => {
             if (isPaletteOpen || candidate === null) {
                 return null;

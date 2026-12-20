@@ -3,19 +3,19 @@ import type { LibraryNavigationCrumb } from '../suite/suite.contract';
 import { collectionKey } from './collectionIdentity';
 
 // src/library/core/collection/collectionNavigation.ts
-// 集合导航栈的纯规则（N1）：进入一个集合时栈怎么变（只折叠紧邻往返），面包屑跳层之后的栈，以及历史日志比较记录用的
-// 「同一个位置 / 同一次浏览」。store 的 push、宿主（安排转场）与导航层（hooks/useAppNavigation）共用同一份判断。
+// 集合導航棧的純規則（N1）：進入一個集合時棧怎麼變（只摺疊緊鄰往返），麵包屑跳層之後的棧，以及歷史日誌比較記錄用的
+// 「同一個位置 / 同一次瀏覽」。store 的 push、宿主（安排轉場）與導航層（hooks/useAppNavigation）共用同一份判斷。
 //
-// 为什么只折叠紧邻往返、不无条件去环：在歌手页和专辑页之间来回点（X → Y → X）是最常见的「越点越深」，折成一次返回
-// 就够了；而 A → B → C → D → E 再点 B 时退回 B 会丢掉 C、D、E，用户接着按返回期待回到 E。所以只有要进入的集合正好
-// 是上一层（倒数第二层）时当作返回，其余照常压栈——栈里可以有重复的集合，深度不设上限。
+// 為什麼只摺疊緊鄰往返、不無條件去環：在歌手頁和專輯頁之間來回點（X → Y → X）是最常見的「越點越深」，折成一次返回
+// 就夠了；而 A → B → C → D → E 再點 B 時退回 B 會丟掉 C、D、E，使用者接著按返回期待回到 E。所以只有要進入的集合正好
+// 是上一層（倒數第二層）時當作返回，其餘照常壓棧——棧裡可以有重複的集合，深度不設上限。
 
 /**
- * 进入一个集合的结果：
- * - push：压一层，snapshot 是压完之后的栈；
- * - back：它正好是上一层（stack[depth-2]），当作一次返回。to 是返回之后的栈（弹掉栈顶）；导航层走应用内返回的路径
- *   （有历史就 history.back()），store 自己不动；
- * - noop：没有打开的栈，或它就是栈顶（详情页里指向自己所属集合的链接）。
+ * 進入一個集合的結果：
+ * - push：壓一層，snapshot 是壓完之後的棧；
+ * - back：它正好是上一層（stack[depth-2]），當作一次返回。to 是返回之後的棧（彈掉棧頂）；導航層走應用內返回的路徑
+ *   （有歷史就 history.back()），store 自己不動；
+ * - noop：沒有開啟的棧，或它就是棧頂（詳情頁裡指向自己所屬集合的連結）。
  */
 export type CollectionPushDecision =
     | { kind: 'push'; snapshot: CollectionNavigationSnapshot }
@@ -24,7 +24,7 @@ export type CollectionPushDecision =
 
 const NOOP: CollectionPushDecision = Object.freeze({ kind: 'noop' });
 
-/** 进入 collection 时导航栈该怎么变（按 collectionKey 比较）：栈顶相同 → noop，倒数第二层相同 → back，其余 → push。 */
+/** 進入 collection 時導航棧該怎麼變（按 collectionKey 比較）：棧頂相同 → noop，倒數第二層相同 → back，其餘 → push。 */
 export const resolveCollectionPush = (
     snapshot: CollectionNavigationSnapshot | null,
     collection: GridViewCollectionDescriptor,
@@ -43,9 +43,9 @@ export const resolveCollectionPush = (
 };
 
 /**
- * 跳到第 depth 层（面包屑点击）之后的栈：depth 是保留的层数，0 表示整个关掉（结果为 null）。栈里有重复的集合时，
- * 按位置算：点哪一项就退到哪一层。depth 不是比当前更浅的整数（等于或深于当前、负数、小数）时返回 undefined，
- * 调用方什么都不做。
+ * 跳到第 depth 層（麵包屑點選）之後的棧：depth 是保留的層數，0 表示整個關掉（結果為 null）。棧裡有重複的集合時，
+ * 按位置算：點哪一項就退到哪一層。depth 不是比當前更淺的整數（等於或深於當前、負數、小數）時返回 undefined，
+ * 呼叫方什麼都不做。
  */
 export const resolveCollectionPopTo = (
     snapshot: CollectionNavigationSnapshot | null,
@@ -57,8 +57,8 @@ export const resolveCollectionPopTo = (
 };
 
 /**
- * 导航栈投影成面包屑（B11）：每一层的 collectionKey、名字与类型，自底向上按位置排列（重复的集合各占一项）。
- * 没有打开的栈时是空数组。纯投影，名字取描述里的 name（缺了就是空串，由 suite 决定怎么显示）。
+ * 導航棧投影成麵包屑（B11）：每一層的 collectionKey、名字與型別，自底向上按位置排列（重複的集合各佔一項）。
+ * 沒有開啟的棧時是空陣列。純投影，名字取描述裡的 name（缺了就是空串，由 suite 決定怎麼顯示）。
  */
 export const projectNavigationTrail = (
     snapshot: CollectionNavigationSnapshot | null | undefined,
@@ -68,7 +68,7 @@ export const projectNavigationTrail = (
     type: collection.type,
 }));
 
-/** 两份快照是不是同一个位置：都为空，或同 origin、同深度、逐层 collectionKey 一致（描述里的其它字段不比）。 */
+/** 兩份快照是不是同一個位置：都為空，或同 origin、同深度、逐層 collectionKey 一致（描述裡的其它欄位不比）。 */
 export const isSameCollectionPath = (
     a: CollectionNavigationSnapshot | null | undefined,
     b: CollectionNavigationSnapshot | null | undefined,
@@ -81,7 +81,7 @@ export const isSameCollectionPath = (
         && a.stack.every((collection, index) => collectionKey(collection) === collectionKey(b.stack[index]));
 };
 
-/** 两份快照是不是同一次集合浏览：同 origin、同一个根集合（深度不论）。 */
+/** 兩份快照是不是同一次集合瀏覽：同 origin、同一個根集合（深度不論）。 */
 export const isSameCollectionVisit = (
     a: CollectionNavigationSnapshot | null | undefined,
     b: CollectionNavigationSnapshot | null | undefined,

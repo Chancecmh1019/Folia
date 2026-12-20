@@ -6,11 +6,11 @@ import { createAeolian } from '../../src/aeolian/daemon.mjs';
 import { fakeGitHub } from './fakes.mjs';
 
 // packages/coven/test/aeolian/flow.test.mjs
-// 实现和 PR 评审两条路，守护进程对 GitHub 和本地 git 做了什么：假 GitHub、假代理、假工作台（不碰真的 git）。
-// 两个角色，按这次在做什么（stage）记：
-// issue：worker（intake：判断、契约、第一轮实现）→ verify + reviewer（evaluate）→ 推送、开 PR → 等 CI → 合并（或停下等维护者）；
-//        没过就 worker（fix）接着改。
-// PR：reviewer（screen，外部代码先只读地看）→ reviewer（review）→ 通过就等 CI 合并；要改就 worker（fix）→ reviewer（evaluate）→ 推回 PR 分支。
+// 實現和 PR 評審兩條路，守護程序對 GitHub 和本地 git 做了什麼：假 GitHub、假代理、假工作臺（不碰真的 git）。
+// 兩個角色，按這次在做什麼（stage）記：
+// issue：worker（intake：判斷、契約、第一輪實現）→ verify + reviewer（evaluate）→ 推送、開 PR → 等 CI → 合併（或停下等維護者）；
+//        沒過就 worker（fix）接著改。
+// PR：reviewer（screen，外部程式碼先只讀地看）→ reviewer（review）→ 通過就等 CI 合併；要改就 worker（fix）→ reviewer（evaluate）→ 推回 PR 分支。
 
 const LABELS = { go: 'aeolian: go', review: 'aeolian: review', working: 'aeolian: con moto', waiting: 'aeolian: fermata', done: 'aeolian: fine' };
 
@@ -22,7 +22,7 @@ const PLAN = (extra = {}) => ({
     ...extra,
 });
 const BUILT = { commitMessage: 'fix(lyrics): 切换后刷新歌词', summary: '改好了', selfChecks: '都过了', notDone: [] };
-/** worker 第一轮：结论、契约和第一轮实现一起。 */
+/** worker 第一輪：結論、契約和第一輪實現一起。 */
 const WORK = (plan = {}, extra = {}) => ({ ...ACTIONABLE, contract: PLAN(plan), commitMessage: BUILT.commitMessage, changes: BUILT.summary, selfChecks: BUILT.selfChecks, notDone: [], ...extra });
 const PASS = head => ({ verdict: 'pass', head, criteria: { c1: { passes: true }, c2: { passes: true, evidence: '只改了刷新' } }, issues: [], summary: '没问题' });
 const FAIL = head => ({ verdict: 'fail', head, criteria: { c1: { passes: true }, c2: { passes: false, evidence: '没处理空歌词' } }, issues: [], summary: '还差一点' });
@@ -36,7 +36,7 @@ beforeEach(() => {
 });
 afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
-/** 假工作台：记下做了什么，提交号按顺序编，verify 的结果可以指定。 */
+/** 假工作臺：記下做了什麼，提交號按順序編，verify 的結果可以指定。 */
 function fakeBench(gh, { verifyOk = () => true } = {}) {
     const calls = [];
     let commits = 0;
@@ -57,7 +57,7 @@ function fakeBench(gh, { verifyOk = () => true } = {}) {
             if (fresh) heads.set(dir, sha);
             return { dir, base: `origin/${pull.base}`, start: heads.get(dir) };
         },
-        // 检出的 PR 改了哪些文件：假 GitHub 上登记的那份
+        // 檢出的 PR 改了哪些檔案：假 GitHub 上登記的那份
         changedFiles: dir => [...gh.pulls.get(Number(/pr-(\d+)/.exec(dir)[1])).files],
         topLevel: () => ['src/', 'test/', 'package.json'],
         commit(dir, message) {
@@ -77,7 +77,7 @@ function fakeBench(gh, { verifyOk = () => true } = {}) {
             calls.push(['verify', item.number, head, ok]);
             return {
                 head, base: 'origin/main', mergeBase: 'base', ok,
-                // 确定性的验收项（review 以外）都按 ok 记
+                // 確定性的驗收項（review 以外）都按 ok 記
                 criteria: Object.fromEntries(contract.criteria.filter(criterion => criterion.verify.kind !== 'review').map(criterion => [criterion.id, ok])), changed: [],
                 checks: [{ id: 'clean', kind: 'worktree', ok: true, summary: '' }, { id: 'c1', kind: 'typecheck', ok, summary: ok ? '通过' : '类型错误' }],
                 contract,
@@ -85,14 +85,14 @@ function fakeBench(gh, { verifyOk = () => true } = {}) {
         },
         push(item, { sha, pull, expected }) {
             calls.push(['push', item.number, sha, pull ? pull.headRef : 'origin']);
-            // 和真的工作台一样：远端是别人推的提交就不覆盖
+            // 和真的工作臺一樣：遠端是別人推的提交就不覆蓋
             const remote = pull ? null : gh.branches.get(`aeolian/${item.kind}-${item.number}`);
             if (remote && remote !== sha && remote !== expected) throw Object.assign(new Error('不覆盖'), { code: 'D855' });
             if (pull) gh.push(pull.number, sha);
             else {
                 const branch = `aeolian/${item.kind}-${item.number}`;
                 gh.branches.set(branch, sha);
-                // 推到 PR 的分支，PR 的头跟着变
+                // 推到 PR 的分支，PR 的頭跟著變
                 for (const entry of gh.pulls.values()) if (entry.headRef === branch && entry.state === 'open') gh.push(entry.number, sha);
             }
             return sha;
@@ -105,11 +105,11 @@ function setup({ replies = [], verifyOk, limits = {}, dryRun = false, during = (
     tracker.dryRun = dryRun;
     const prompts = [];
     const queue = [...replies];
-    // 按 stage 记（intake、fix、evaluate、screen、review），真正的角色另记在 agent 里
+    // 按 stage 記（intake、fix、evaluate、screen、review），真正的角色另記在 agent 裡
     const runRole = async ({ role, stage, access, prompt, cwd }) => {
         prompts.push({ role: stage, agent: role, access, prompt, cwd });
         role = stage;
-        // during：代理还在跑的时候 GitHub 上发生的事
+        // during：代理還在跑的時候 GitHub 上發生的事
         during(role, gh);
         const next = queue.shift();
         if (!next) throw new Error(`假代理没有给 ${role} 准备回复`);
@@ -171,14 +171,14 @@ describe('aeolian issue → PR', () => {
         expect(gh.writes.filter(write => write[0] === 'pr')).toEqual([['pr', 100, 'fix(lyrics): 切换后刷新歌词', 'aeolian/issue-7', 'main', 'bot: skip']]);
         expect(gh.pulls.get(100).body).toMatch(/^Closes #7\n/);
         expect(commentsBy(gh, 7).at(-1).body).toMatch(/^\*\*Exposition\*\* · \*by Aeolian Composer\*：开了 PR #100/);
-        // 推的是 verify 过的提交；reviewer 复核完回到这个提交
+        // 推的是 verify 過的提交；reviewer 複核完回到這個提交
         expect(bench.calls).toContainEqual(['push', 7, 'c1', 'origin']);
         expect(bench.calls).toContainEqual(['resetTo', 'issue-7', 'c1']);
 
-        // CI 还在跑：不动
+        // CI 還在跑：不動
         await instance.pass();
         expect(state.items['issue:7'].phase).toBe('ci');
-        // OptionalPreview 的失败不算，test 绿了就合并，合并的正是评审过的提交
+        // OptionalPreview 的失敗不算，test 綠了就合併，合併的正是評審過的提交
         gh.ci(100, 'success');
         await instance.pass();
         expect(gh.writes).toContainEqual(['merge', 100, 'c1', 'merge']);
@@ -192,7 +192,7 @@ describe('aeolian issue → PR', () => {
         gh.label(7, LABELS.go, 'm');
         await instance.pass();
         expect(roles(prompts)).toEqual(['intake', 'evaluate', 'fix', 'evaluate']);
-        // 第二轮接着第一轮的提交，worker 拿到第一轮没过的原因
+        // 第二輪接著第一輪的提交，worker 拿到第一輪沒過的原因
         expect(bench.calls.filter(call => call[0] === 'prepareIssue')).toEqual([['prepareIssue', 7, true], ['prepareIssue', 7, false]]);
         expect(prompts[2].prompt).toContain('没处理空歌词');
         expect(state.items['issue:7']).toMatchObject({ phase: 'waiting', code: 'D811', round: 2 });
@@ -218,9 +218,9 @@ describe('aeolian issue → PR', () => {
         gh.label(7, LABELS.go, 'm');
         await instance.pass();
         expect(roles(prompts)).toEqual(['intake']);
-        // R4 不提交 worker 改过的文件
+        // R4 不提交 worker 改過的檔案
         expect(bench.calls.some(call => call[0] === 'commit')).toBe(false);
-        // worker 写了 R1，但路径规则算出 R4：取高的
+        // worker 寫了 R1，但路徑規則算出 R4：取高的
         expect(state.items['issue:7']).toMatchObject({ phase: 'waiting', code: 'D853', risk: 'R4' });
         const note = commentsBy(gh, 7).at(-1).body;
         expect(note).toContain('D853');
@@ -229,7 +229,7 @@ describe('aeolian issue → PR', () => {
 
     it('leaves the tests only a maintainer can run to the maintainer: not judged, listed in the PR, never merged automatically', async () => {
         const manualWork = WORK({ criteria: [...PLAN().criteria, { id: 'c3', description: '用管理员身份在 Windows 上登录一次', verify: { kind: 'manual' } }] });
-        // reviewer 不判 c3（不写它）也能过
+        // reviewer 不判 c3（不寫它）也能過
         const { gh, instance, state, prompts } = setup({ replies: [manualWork, () => PASS('c1')] });
         gh.open(7);
         gh.label(7, LABELS.go, 'm');
@@ -257,7 +257,7 @@ describe('aeolian issue → PR', () => {
         const worker = prompts.find(entry => entry.role === 'intake').prompt;
         expect(worker).toContain('issue #5 by user');
         expect(worker).toContain('另一个人的报告：窗口还开着');
-        // #6 不存在：跳过，不报错
+        // #6 不存在：跳過，不報錯
         expect(worker).not.toContain('issue #6 by');
         const evaluator = prompts.find(entry => entry.role === 'evaluate').prompt;
         expect(evaluator).toContain('## 实现者的说明');
@@ -298,7 +298,7 @@ describe('aeolian issue → PR', () => {
         gh.open(7);
         gh.label(7, LABELS.go, 'm');
         await instance.pass();
-        // 维护者在 Aeolian 的分支上推了修改，Aeolian 停下；维护者又重新加了标签
+        // 維護者在 Aeolian 的分支上推了修改，Aeolian 停下；維護者又重新加了標籤
         gh.branches.set('aeolian/issue-7', 'theirs');
         gh.push(100, 'theirs');
         await instance.pass();
@@ -332,7 +332,7 @@ describe('aeolian issue → PR', () => {
         gh.ci(100, 'failure');
         await instance.pass();
         expect(prompts[2].prompt).toContain('CI 没过：test');
-        // 第二轮推到同一个分支，PR 不重开
+        // 第二輪推到同一個分支，PR 不重開
         expect(state.items['issue:7']).toMatchObject({ phase: 'ci', head: 'c2', round: 2, pr: 100 });
         expect(gh.writes.filter(write => write[0] === 'pr')).toHaveLength(1);
         expect(gh.pulls.get(100).head).toBe('c2');
@@ -356,9 +356,9 @@ describe('aeolian PR review', () => {
         gh.label(20, LABELS.review, 'm');
         await instance.pass();
         expect(roles(prompts)).toEqual(['screen', 'review']);
-        // 两步都是 reviewer；screen 固定只读（不能执行 PR 里的代码），评审按配置
+        // 兩步都是 reviewer；screen 固定只讀（不能執行 PR 裡的程式碼），評審按配置
         expect(prompts.map(entry => [entry.agent, entry.access])).toEqual([['reviewer', 'read-only'], ['reviewer', null]]);
-        // screen 只检出不装依赖；评审之前才装
+        // screen 只檢出不裝依賴；評審之前才裝
         expect(bench.calls.filter(call => call[0] === 'preparePr')).toEqual([['preparePr', 20, 'h1', false, true], ['preparePr', 20, 'h1', true, true]]);
         expect(state.items['pr:20']).toMatchObject({ phase: 'ci', head: 'h1' });
         expect(commentsBy(gh, 20).at(-1).body).toMatch(/^\*\*Recitativo\*\* · \*by Aeolian Composer\*：评审通过/);
@@ -374,7 +374,7 @@ describe('aeolian PR review', () => {
         gh.label(20, LABELS.review, 'm');
         await instance.pass();
         expect(prompts).toEqual([]);
-        // 只检出到不装依赖的目录看改了什么
+        // 只檢出到不裝依賴的目錄看改了什麼
         expect(bench.calls).toEqual([['preparePr', 20, 'h1', false, true]]);
         expect(state.items['pr:20']).toMatchObject({ phase: 'waiting', code: 'D820' });
         expect(commentsBy(gh, 20).at(-1).body).toContain('package.json');
@@ -411,7 +411,7 @@ describe('aeolian PR review', () => {
         const posted = commentsBy(gh, 20).map(comment => comment.body.split('\n')[0]);
         expect(posted.some(line => line.startsWith('**Recitativo** · *by Aeolian Composer*：评审意见'))).toBe(true);
         expect(posted.some(line => line.startsWith('**Variations** · *by Aeolian Composer*：按评审意见改好了'))).toBe(true);
-        // 自己推的提交不算“别人改了头”：不重新 screen
+        // 自己推的提交不算“別人改了頭”：不重新 screen
         gh.ci(20, 'success');
         await instance.pass();
         expect(gh.writes).toContainEqual(['merge', 20, 'c1', 'merge']);
@@ -438,7 +438,7 @@ describe('aeolian PR review', () => {
         gh.ci(20, 'success');
         await instance.pass();
         expect(roles(prompts)).toEqual(['screen', 'review', 'screen', 'review']);
-        // 合并的是重新评审过的头
+        // 合併的是重新評審過的頭
         expect(gh.writes).toContainEqual(['merge', 20, 'h2', 'merge']);
         expect(gh.writes.some(write => write[0] === 'merge' && write[2] === 'h1')).toBe(false);
     });

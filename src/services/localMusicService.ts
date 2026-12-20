@@ -63,33 +63,33 @@ interface SnapshotTraversalResult {
     filesByPath: Map<string, SnapshotTraversalFile>;
 }
 
-/** 一次遍历里顺带记下的事，整棵树共用一份。 */
+/** 一次遍歷裡順帶記下的事，整棵樹共用一份。 */
 interface SnapshotTraversalNotes {
-    /** 列不出内容的子目录、读不出来的单个文件（盘上暂时读不到）：它们已有的歌保留不动，不算被删。 */
+    /** 列不出內容的子目錄、讀不出來的單個檔案（盤上暫時讀不到）：它們已有的歌保留不動，不算被刪。 */
     unreadablePaths: Set<string>;
-    /** 读到的 .foliaignore 规则条数：有规则时「一个文件都没读到」可能是用户自己忽略的。 */
+    /** 讀到的 .foliaignore 規則條數：有規則時「一個檔案都沒讀到」可能是使用者自己忽略的。 */
     ignoreRuleCount: number;
-    /** 扫到的每个 .foliaignore 的路径（以根目录名开头，和快照里的路径同一种写法），规则条数为零的也算：设置页按它列出和编辑。 */
+    /** 掃到的每個 .foliaignore 的路徑（以根目錄名開頭，和快照裡的路徑同一種寫法），規則條數為零的也算：設定頁按它列出和編輯。 */
     ignoreFilePaths: string[];
 }
 
 /**
- * 只算不写的遍历（设置页保存 .foliaignore 前的预算）用的几个开关；扫描本身不传，走的仍是同一段代码。
+ * 只算不寫的遍歷（設定頁儲存 .foliaignore 前的預算）用的幾個開關；掃描本身不傳，走的仍是同一段程式碼。
  */
 interface SnapshotTraversalOptions {
-    /** 按路径（以根目录名开头）顶替磁盘上那个 .foliaignore 的内容；磁盘上没有这个文件时就当它在。 */
+    /** 按路徑（以根目錄名開頭）頂替磁碟上那個 .foliaignore 的內容；磁碟上沒有這個檔案時就當它在。 */
     ignoreTextOverrides?: ReadonlyMap<string, string>;
-    /** 收下被 .foliaignore 规则挡掉的条目（以根目录名开头）；挡掉的目录不再往里走，所以只记目录本身。 */
+    /** 收下被 .foliaignore 規則擋掉的條目（以根目錄名開頭）；擋掉的目錄不再往裡走，所以只記目錄本身。 */
     ruleExcluded?: { files: string[]; directories: string[] };
-    /** 只列目录、不打开文件：判断规则挡掉什么只要名字。 */
+    /** 只列目錄、不開啟檔案：判斷規則擋掉什麼只要名字。 */
     listOnly?: boolean;
 }
 
 /**
- * 导入的文件夹这次扫不了，整次扫描已经放弃：曲库里的歌、存下的快照都没有动。
- * - unreadable：根目录列不出内容（移动硬盘没插、NAS 离线）。
- * - empty：根目录读得到，但一个文件都没读到，而曲库里这个文件夹原本有歌——多半是挂载点还在、盘不在。
- *   真要清空一个文件夹，用「移除文件夹」。
+ * 匯入的資料夾這次掃不了，整次掃描已經放棄：曲庫裡的歌、存下的快照都沒有動。
+ * - unreadable：根目錄列不出內容（行動硬碟沒插、NAS 離線）。
+ * - empty：根目錄讀得到，但一個檔案都沒讀到，而曲庫裡這個資料夾原本有歌——多半是掛載點還在、盤不在。
+ *   真要清空一個資料夾，用「移除資料夾」。
  */
 export class LocalFolderUnavailableError extends Error {
     constructor(
@@ -97,7 +97,7 @@ export class LocalFolderUnavailableError extends Error {
         public readonly reason: 'unreadable' | 'empty',
         options?: { cause?: unknown },
     ) {
-        // message 用界面语言写：有的调用方（Bravais 的状态行、设置里的文件夹监视）会把它原样显示出来。
+        // message 用介面語言寫：有的呼叫方（Bravais 的狀態行、設定裡的資料夾監視）會把它原樣顯示出來。
         super(i18n.t(reason === 'empty' ? 'localMusic.folderScanEmpty' : 'localMusic.folderUnreadable', { folder: rootFolderName }), options);
         this.name = 'LocalFolderUnavailableError';
     }
@@ -130,8 +130,8 @@ const isUnderAnyPath = (path: string, parents: ReadonlySet<string>): boolean => 
     return false;
 };
 
-// 读不到的子目录在新快照里沿用上一次的那一支：下次读得到时，里面没变的文件不会被当成新文件重新导入。
-// 上一次的快照里没有这一支（或者根本没有上一次的快照）就留着空的那一支。
+// 讀不到的子目錄在新快照裡沿用上一次的那一支：下次讀得到時，裡面沒變的檔案不會被當成新檔案重新匯入。
+// 上一次的快照裡沒有這一支（或者根本沒有上一次的快照）就留著空的那一支。
 const graftUnreadableSnapshotBranches = (
     tree: LocalLibrarySnapshotNode,
     previousTree: LocalLibrarySnapshotNode | undefined,
@@ -153,7 +153,7 @@ const graftUnreadableSnapshotBranches = (
     return graft(tree);
 };
 
-// 同理，读不到的那几支里上一次记下的 .foliaignore 也留着：盘暂时读不到，不等于规则文件没了。
+// 同理，讀不到的那幾支裡上一次記下的 .foliaignore 也留著：盤暫時讀不到，不等於規則檔案沒了。
 const keepIgnoreFilesOfUnreadableBranches = (
     found: readonly string[],
     previous: readonly string[] | undefined,
@@ -173,7 +173,7 @@ interface ImportDiffPlan {
     changedEntries: FileEntryForImport[];
     reusedSongs: LocalSong[];
     removedSongs: LocalSong[];
-    /** 这次遍历读到的 .foliaignore 规则条数。 */
+    /** 這次遍歷讀到的 .foliaignore 規則條數。 */
     ignoreRuleCount: number;
     totalAudioFiles: number;
     relevantFileCount: number;
@@ -186,8 +186,8 @@ interface ImportDiffPlan {
 // In-memory storage for hot-path access. Persistent recovery uses directory handles from IndexedDB.
 const fileHandleMap = new Map<string, FileSystemFileHandle>();
 const localCoverAssetRequestMap = new Map<string, Promise<LocalSong>>();
-// 解析过、确认没有内嵌封面的文件：歌曲 id → 当时文件的「大小:修改时间」。没封面时没有可落库的东西，
-// 不记下来的话每次播放都要在出声前把文件重新解析一遍。文件被替换后大小或修改时间变了，就会重新解析。
+// 解析過、確認沒有內嵌封面的檔案：歌曲 id → 當時檔案的「大小:修改時間」。沒封面時沒有可落庫的東西，
+// 不記下來的話每次播放都要在出聲前把檔案重新解析一遍。檔案被替換後大小或修改時間變了，就會重新解析。
 const songsWithoutEmbeddedCover = new Map<string, string>();
 const BROWSER_AUDIO_EXTENSIONS = /\.(mp3|flac|m4a|wav|ogg|opus|aac)$/i;
 const ELECTRON_FALLBACK_AUDIO_EXTENSIONS = /\.(alac|ape|wv|tta|wma|aif|aiff|caf|dsf|dff)$/i;
@@ -217,7 +217,7 @@ function formatImportDuration(ms: number): string {
     return `${(ms / 1000).toFixed(2)}s`;
 }
 
-// 歌曲已经删了，歌单里的残留 id 下次读歌单时也会被修掉：清理失败只记一行，不打断后面的收尾。
+// 歌曲已經刪了，歌單裡的殘留 id 下次讀歌單時也會被修掉：清理失敗只記一行，不打斷後面的收尾。
 async function dropDeletedSongsFromPlaylists(songIds: string[]): Promise<void> {
     try {
         await removeDeletedLocalSongsFromFoliaPlaylists(songIds);
@@ -350,13 +350,13 @@ function generateId(): string {
 // Extract basic metadata from filename.
 // Expected format: "Artist - Title.mp3", "Artist-Title.mp3", or "Title.mp3".
 export function extractMetadataFromFilename(fileName: string): { title?: string; artist?: string; } {
-    // 去掉扩展名
+    // 去掉副檔名
     let nameWithoutExt = fileName.replace(KNOWN_AUDIO_EXTENSIONS, '');
 
-    // 去掉开头的cue切分产生的序号 "01. ", "01 - ", or "1-01 " 
+    // 去掉開頭的cue切分產生的序號 "01. ", "01 - ", or "1-01 "
     nameWithoutExt = nameWithoutExt.replace(/^\d{1,3}(?:[-.]\d{1,3})?(?:\s*[-.]\s*|\s+)/, '');
 
-    // 分割艺术家和标题 - 尝试 " - " (带空格)
+    // 分割藝術家和標題 - 嘗試 " - " (帶空格)
     let parts = nameWithoutExt.split(' - ');
     if (parts.length === 2) {
         return {
@@ -365,14 +365,14 @@ export function extractMetadataFromFilename(fileName: string): { title?: string;
         };
     }
 
-    // 尝试 "-" (不带空格) - 但要确保不是单词中间的连字符
-    // 我们检查最后一个"-"是否可能是分隔符
+    // 嘗試 "-" (不帶空格) - 但要確保不是單詞中間的連字元
+    // 我們檢查最後一個"-"是否可能是分隔符
     const lastDashIndex = nameWithoutExt.lastIndexOf('-');
     if (lastDashIndex > 0 && lastDashIndex < nameWithoutExt.length - 1) {
         const potentialTitle = nameWithoutExt.substring(0, lastDashIndex).trim();
         const potentialArtist = nameWithoutExt.substring(lastDashIndex + 1).trim();
 
-        // 如果分割后的两部分都有内容，使用这个分割
+        // 如果分割後的兩部分都有內容，使用這個分割
         if (potentialTitle && potentialArtist) {
             return {
                 artist: potentialArtist,
@@ -597,7 +597,7 @@ async function buildSnapshotTree(
             childEntries.push(entry);
         }
     } catch (error) {
-        // 根目录都列不出来：这不是「里面的文件被删光了」，整次扫描放弃，由调用方决定怎么说。
+        // 根目錄都列不出來：這不是「裡面的檔案被刪光了」，整次掃描放棄，由呼叫方決定怎麼說。
         if (currentPath === rootFolderName) {
             throw new LocalFolderUnavailableError(rootFolderName, 'unreadable', { cause: error });
         }
@@ -669,7 +669,7 @@ async function buildSnapshotTree(
                 relevantFileCount += childResult.relevantFileCount;
             } catch (error) {
                 console.warn(`[LocalMusic][Import] Skip failed child directory "${childPath}":`, error);
-                // 和列不出内容的目录一样对待：留一支空的占位，它下面已有的歌保留。
+                // 和列不出內容的目錄一樣對待：留一支空的佔位，它下面已有的歌保留。
                 notes.unreadablePaths.add(childPath);
                 children.push({ name: entry.name, relativePath: childPath, hash: hashSnapshotNode(childPath, [], []), files: [], children: [] });
             }
@@ -701,7 +701,7 @@ async function buildSnapshotTree(
             relevantFileCount += 1;
         } catch (error) {
             console.warn(`[LocalMusic][Import] Skip unreadable file "${currentPath}/${entry.name}":`, error);
-            // 目录列得出来、文件却读不到（扫到一半盘掉线了）：这首歌同样保留，不算被删。
+            // 目錄列得出來、檔案卻讀不到（掃到一半盤掉線了）：這首歌同樣保留，不算被刪。
             notes.unreadablePaths.add(`${currentPath}/${entry.name}`);
         }
     }
@@ -746,10 +746,10 @@ function flattenSnapshotFiles(node: LocalLibrarySnapshotNode, target = new Map<s
 }
 
 /**
- * 设置页保存 .foliaignore 前的预算：假如 `ignoreFilePath` 这一层的内容换成 `text`，重扫这个根目录时会因为规则
- * 被移出曲库的歌。走和扫描同一段遍历（buildSnapshotTree），只是这一层的规则换成新的、只列不读文件：其他各层
- * 的 .foliaignore、应用内忽略的文件夹、读不到的分支都和真扫描一样处理。只算不写。新规则放回来的歌不算。
- * 根目录列不出内容时抛 LocalFolderUnavailableError，和扫描一样。
+ * 設定頁儲存 .foliaignore 前的預算：假如 `ignoreFilePath` 這一層的內容換成 `text`，重掃這個根目錄時會因為規則
+ * 被移出曲庫的歌。走和掃描同一段遍歷（buildSnapshotTree），只是這一層的規則換成新的、只列不讀檔案：其他各層
+ * 的 .foliaignore、應用內忽略的資料夾、讀不到的分支都和真掃描一樣處理。只算不寫。新規則放回來的歌不算。
+ * 根目錄列不出內容時拋 LocalFolderUnavailableError，和掃描一樣。
  */
 export async function previewFoliaIgnoreExclusions(
     dirHandle: FileSystemDirectoryHandle,
@@ -878,7 +878,7 @@ async function collectImportDiffPlan(
     });
 
     const changedEntries: FileEntryForImport[] = [];
-    // 读不到的子目录下已有的歌：原样留着（不删、不重读），等目录读得到的那次扫描再对账。
+    // 讀不到的子目錄下已有的歌：原樣留著（不刪、不重讀），等目錄讀得到的那次掃描再對賬。
     const keptUnreadableSongs = unreadablePaths.size > 0
         ? existingSongs.filter(song => isUnderAnyPath(song.filePath, unreadablePaths))
         : [];
@@ -890,7 +890,7 @@ async function collectImportDiffPlan(
     for (const snapshotFile of allRelevantFiles) {
         const traversedFile = traversalResult.filesByPath.get(snapshotFile.relativePath);
         if (!traversedFile) {
-            // 沿用上一次快照的那一支（目录这次读不到）本来就没有句柄，不用报。
+            // 沿用上一次快照的那一支（目錄這次讀不到）本來就沒有控制程式碼，不用報。
             if (!isUnderAnyPath(snapshotFile.relativePath, unreadablePaths)) {
                 console.warn(`[LocalMusic][Import] Missing traversed file handle for "${snapshotFile.relativePath}".`);
             }
@@ -936,7 +936,7 @@ async function collectImportDiffPlan(
         }
 
         const existingSong = existingSongsByPath.get(snapshotFile.relativePath);
-        // 已经整支保留的歌不再对账（子目录读到一半才出错时，它的一部分文件可能已经有句柄了）。
+        // 已經整支保留的歌不再對賬（子目錄讀到一半才出錯時，它的一部分檔案可能已經有控制程式碼了）。
         if (existingSong && keptUnreadableSongIds.has(existingSong.id)) continue;
 
         if (
@@ -1413,9 +1413,9 @@ async function importFolderContents(
         );
         console.log(`[LocalMusic][Import] Traversed ${diffPlan.relevantFileCount} relevant files in ${formatImportDuration(performance.now() - traversalStartedAt)}.`);
 
-        // 保险：这个根下原本有歌，这次却一个相关的文件都没读到、于是已有的歌全部要删——更像是挂载点还在而盘不在
-        // （空的挂载目录、没连上的网络盘），不像是用户把文件全删了。放弃这次扫描：不删歌、不存快照。
-        // 文件夹里有 .foliaignore 规则时不拦：那可能是用户自己把内容都忽略掉了。
+        // 保險：這個根下原本有歌，這次卻一個相關的檔案都沒讀到、於是已有的歌全部要刪——更像是掛載點還在而盤不在
+        // （空的掛載目錄、沒連上的網路盤），不像是使用者把檔案全刪了。放棄這次掃描：不刪歌、不存快照。
+        // 資料夾裡有 .foliaignore 規則時不攔：那可能是使用者自己把內容都忽略掉了。
         if (
             existingRootSongs.length > 0
             && diffPlan.relevantFileCount === 0
@@ -1518,7 +1518,7 @@ async function importFolderContents(
                 fileHandleMap.delete(song.id);
                 await dbDeleteLocalSong(song.id);
             }
-            // 文件确实不在了：歌单里那一行跟着删（读歌单时的修补也会删，这里不等到那时候）。
+            // 檔案確實不在了：歌單裡那一行跟著刪（讀歌單時的修補也會刪，這裡不等到那時候）。
             await dropDeletedSongsFromPlaylists(diffPlan.removedSongs.map(song => song.id));
         }
 
@@ -1862,8 +1862,8 @@ async function removeImportedRootContents(rootFolderName: string): Promise<void>
 
 export interface LocalFolderRescanOptions {
     /**
-     * 文件夹这次读不到（LocalFolderUnavailableError）时要不要在界面上说一声。默认说：手动重扫的人得知道为什么没反应。
-     * 自动扫描传 false，它只把原因记在自己的状态里。不管说不说，错都照样抛给调用方。
+     * 資料夾這次讀不到（LocalFolderUnavailableError）時要不要在介面上說一聲。預設說：手動重掃的人得知道為什麼沒反應。
+     * 自動掃描傳 false，它只把原因記在自己的狀態裡。不管說不說，錯都照樣拋給呼叫方。
      */
     announceUnavailable?: boolean;
     /**
@@ -1873,8 +1873,8 @@ export interface LocalFolderRescanOptions {
     reauthorizeIfLost?: boolean;
 }
 
-// 手动重扫的入口有好几个（歌单页、目录树、首页、歌词设置），各自对失败的处理不一样，有的只记日志。
-// 「文件夹现在读不到」在这里统一说，免得每个入口各写一遍。
+// 手動重掃的入口有好幾個（歌單頁、目錄樹、首頁、歌詞設定），各自對失敗的處理不一樣，有的只記日誌。
+// 「資料夾現在讀不到」在這裡統一說，免得每個入口各寫一遍。
 const announceUnavailableFolders = (errors: readonly LocalFolderUnavailableError[]): void => {
     if (errors.length === 0) return;
     const folder = errors.map(error => error.rootFolderName).join(', ');
@@ -2074,7 +2074,7 @@ export async function resyncAllFolders(): Promise<LocalSong[] | null> {
         return null;
     }
 
-    // 一个文件夹扫不了不耽误别的：其余的照常扫完，最后再把读不到的那几个报出来，并把第一个错抛给调用方。
+    // 一個資料夾掃不了不耽誤別的：其餘的照常掃完，最後再把讀不到的那幾個報出來，並把第一個錯拋給呼叫方。
     const importedSongs: LocalSong[] = [];
     const unavailable: LocalFolderUnavailableError[] = [];
     const otherErrors: unknown[] = [];
@@ -2108,7 +2108,7 @@ export async function clearFolderIgnore(folderName: string): Promise<void> {
         try {
             await importFolderContents(dirHandle, rootFolderName);
         } catch (error) {
-            // 忽略标记已经取消；文件夹现在读不到，里面的歌等下一次扫得到的时候再进来。
+            // 忽略標記已經取消；資料夾現在讀不到，裡面的歌等下一次掃得到的時候再進來。
             if (error instanceof LocalFolderUnavailableError) announceUnavailableFolders([error]);
             throw error;
         }

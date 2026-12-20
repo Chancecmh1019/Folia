@@ -23,8 +23,8 @@ export type QueueSearchEntry = {
 };
 
 /**
- * 队列检索与命令检索共用同一份规范化。两处曾各有一份一模一样的实现；一旦漂移，同一段输入在
- * 两个列表里会给出不同结果，而且不会有任何报错。
+ * 佇列檢索與命令檢索共用同一份規範化。兩處曾各有一份一模一樣的實現；一旦漂移，同一段輸入在
+ * 兩個列表裡會給出不同結果，而且不會有任何報錯。
  */
 export const normalizeQueueSearchText = normalizeSearchText;
 

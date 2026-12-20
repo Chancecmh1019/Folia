@@ -3,9 +3,9 @@ import { getSongCoverUrl } from '../../../services/onlineMusic/songMetadata';
 import { getSizedCoverUrl, resolveCoverSizeStep } from '../../../utils/coverUrl';
 
 // src/components/app/scratchpad/scratchpadCover.ts
-// 速记簿里画封面用的地址：按显示大小（CSS px）乘设备像素比取最近的一档缩略图（256 / 512 / 1024，见 coverUrl），不用原图。
-// 平台给的原图常有一两千像素，展开整页一屏一百多张卡，每张都解码一张大图、再缩小斜着画，整页就卡（用户反馈，2026-11-07）。
-// 不认识的地址（本地 blob 等）原样返回。
+// 速記簿裡畫封面用的地址：按顯示大小（CSS px）乘裝置畫素比取最近的一檔縮圖（256 / 512 / 1024，見 coverUrl），不用原圖。
+// 平臺給的原圖常有一兩千畫素，展開整頁一屏一百多張卡，每張都解碼一張大圖、再縮小斜著畫，整頁就卡（使用者意見回饋，2026-11-07）。
+// 不認識的地址（本地 blob 等）原樣返回。
 
 export const scratchpadCoverUrl = (song: SongResult | null | undefined, cssPx: number): string | undefined => {
     const url = getSongCoverUrl(song);

@@ -14,33 +14,33 @@ import { LOGIN_KIND_TEXTS, loginStepText } from './loginCaseTexts';
 import type { StepMark } from './loginView';
 
 // src/components/login/window/LoginMessage.tsx
-// 那一块画的右边：一句标题说现在怎么了，一行说要做的那一件事，平台说了话就把它的原话放在一个安静的
-// 框里，下面是这一种样子的操作。失败时多一个「详情」，展开是事实、两个按钮和隐私的那一句。
-// 右下角是步骤标记。
+// 那一塊畫的右邊：一句標題說現在怎麼了，一行說要做的那一件事，平臺說了話就把它的原話放在一個安靜的
+// 框裡，下面是這一種樣子的操作。失敗時多一個「詳情」，展開是事實、兩個按鈕和隱私的那一句。
+// 右下角是步驟標記。
 
 export type MessageAction = {
     label: string;
     onClick: () => void;
     primary?: boolean;
-    /** 正在做：转圈、不可按。 */
+    /** 正在做：轉圈、不可按。 */
     busy?: boolean;
-    /** 不可按（不转圈）。 */
+    /** 不可按（不轉圈）。 */
     disabled?: boolean;
 };
 
 type LoginMessageProps = {
-    /** 换了样子就换一个值：标题和那一行据此重新出现一次。 */
+    /** 換了樣子就換一個值：標題和那一行據此重新出現一次。 */
     sceneKey: string;
     headline: string;
     note?: string;
-    /** 平台或者本地服务自己的话。 */
+    /** 平臺或者本地服務自己的話。 */
     quote?: { who: string; text: string; code?: string };
-    /** 登录方式：一个分段的选择，选了之后还留着，可以再换。 */
+    /** 登入方式：一個分段的選擇，選了之後還留著，可以再換。 */
     methods?: { options: Array<{ value: string; label: string; icon: string }>; value: string | null; onChange: (id: string) => void };
     actions: MessageAction[];
-    /** 「稍后再试」：按钮先倒数到这一种失败等完的时刻，再变成第一个操作。 */
+    /** 「稍後再試」：按鈕先倒數到這一種失敗等完的時刻，再變成第一個操作。 */
     waitFor?: LoginFailure | null;
-    /** 有「详情」可以展开：它开没开，和点它时做什么。展开的内容由窗口画在下面。 */
+    /** 有「詳情」可以展開：它開沒開，和點它時做什麼。展開的內容由視窗畫在下面。 */
     details?: { open: boolean; onToggle: () => void };
     steps?: { marks: StepMark[]; current: number } | null;
 };
@@ -76,7 +76,7 @@ const StepMarks: React.FC<{ marks: StepMark[]; current: number }> = ({ marks, cu
     </div>
 );
 
-/** 先倒数、数完变成那个操作的按钮；每过一秒它的底色往前长一格。 */
+/** 先倒數、數完變成那個操作的按鈕；每過一秒它的底色往前長一格。 */
 const WaitButton: React.FC<{ failure: LoginFailure; action: MessageAction }> = ({ failure, action }) => {
     const { t } = useTranslation();
     const reduced = useKitReducedMotion();
@@ -95,7 +95,7 @@ const WaitButton: React.FC<{ failure: LoginFailure; action: MessageAction }> = (
         <span className="relative inline-flex h-8 shrink-0 cursor-not-allowed items-center overflow-hidden rounded-lg bg-[var(--st-fill)] px-3 text-[13px] text-[color:var(--st-t2)]" aria-disabled>
             <span
                 aria-hidden
-                // 动效关着的时候它一秒跳一格，不滑。
+                // 動效關著的時候它一秒跳一格，不滑。
                 className={`absolute inset-y-0 left-0 bg-[var(--st-fill2)] ${reduced ? '' : 'transition-[width] duration-1000 ease-linear'}`}
                 style={{ width: `${Math.min(100, ((total - left + 1) / total) * 100)}%` }}
             />
@@ -171,14 +171,14 @@ type LoginDetailsProps = {
     providerId: OnlineProviderId;
     providerLabel: string;
     failure: LoginFailure;
-    /** 失败后自检的结论（已翻译）；没有跑是 null。 */
+    /** 失敗後自檢的結論（已翻譯）；沒有跑是 null。 */
     selfCheck: LibraryLoginSelfCheckView | null;
-    /** 诊断不该反馈到本仓库时（网页版的部署问题、非官方构建）该找谁的那一句；它在时不给去 GitHub 反馈的按钮。 */
+    /** 診斷不該意見回饋到本儲存庫時（網頁版的部署問題、非官方建置）該找誰的那一句；它在時不給去 GitHub 意見回饋的按鈕。 */
     reportElsewhere: string | null;
     buildReport: () => Promise<string>;
 };
 
-/** 自检的那一段：还在检查、自检本身出了错，或者结论和代理的提示。 */
+/** 自檢的那一段：還在檢查、自檢本身出了錯，或者結論和代理的提示。 */
 const SelfCheckNote: React.FC<{ view: LibraryLoginSelfCheckView }> = ({ view }) => {
     const reduced = useKitReducedMotion();
     const lines = view.running ? [] : [view.verdict ?? view.error, view.proxyNote].filter((line): line is string => Boolean(line));
@@ -195,11 +195,11 @@ const SelfCheckNote: React.FC<{ view: LibraryLoginSelfCheckView }> = ({ view }) 
     );
 };
 
-/** 详情：这一次失败的事实、自检的结论，复制诊断信息和去 GitHub 反馈，和隐私的那一句。 */
+/** 詳情：這一次失敗的事實、自檢的結論，複製診斷資訊和去 GitHub 意見回饋，和隱私的那一句。 */
 export const LoginDetails: React.FC<LoginDetailsProps> = ({ providerId, providerLabel, failure, selfCheck, reportElsewhere, buildReport }) => {
     const { t } = useTranslation();
     const { facts } = failure;
-    // 原始信息：平台的码、HTTP 状态、上游编号、主进程的代号、共用的错误代码，有哪样写哪样。
+    // 原始資訊：平臺的碼、HTTP 狀態、上游編號、主程序的代號、共用的錯誤程式碼，有哪樣寫哪樣。
     const raw = [
         facts.code && `code ${facts.code}`,
         facts.httpStatus !== undefined && `HTTP ${facts.httpStatus}`,
@@ -215,7 +215,7 @@ export const LoginDetails: React.FC<LoginDetailsProps> = ({ providerId, provider
         [t('login.factRaw'), raw || '—'],
         [t('login.factTime'), new Date(failure.at).toLocaleTimeString([], { hour12: false })],
     ];
-    // 去反馈之前先把报告放进剪贴板：链接放不下完整报告时，在 issue 页直接粘贴。
+    // 去意見回饋之前先把報告放進剪貼簿：連結放不下完整報告時，在 issue 頁直接貼上。
     const report = async () => {
         const text = await buildReport().catch(() => '');
         if (text) await copyText(text).catch(() => undefined);

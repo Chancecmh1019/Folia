@@ -13,13 +13,13 @@ import {
 import { hashVisualizerSeed } from '../../visualizerSeedHash';
 
 // src/components/visualizer/machi/engine/palette.ts
-// 町景的调色板：主题色 → 场景各部分的颜色。底子（深蓝灰的夜、暖琥珀的灯）是固定的美术方向，主题只在限定的范围里
-// 推它：品牌三色条、屏幕字、LED、霓虹、贩卖机、商品用主题色，天空和暖光只偏一点色相。这里是三个场景共用的部分
-// （环境、地面、通用材质、主题色）；场景自己的颜色（便利店的墙、货架……）由场景的 resolveArt 给，放进 art。
-// 纯函数，颜色都是 #rrggbb；运行时把它们插值到材质和灯上。
+// 町景的調色盤：主題色 → 場景各部分的顏色。底子（深藍灰的夜、暖琥珀的燈）是固定的美術方向，主題只在限定的範圍裡
+// 推它：品牌三色條、螢幕字、LED、霓虹、販賣機、商品用主題色，天空和暖光只偏一點色相。這裡是三個場景共用的部分
+// （環境、地面、通用材質、主題色）；場景自己的顏色（便利店的牆、貨架……）由場景的 resolveArt 給，放進 art。
+// 純函式，顏色都是 #rrggbb；執行時把它們插值到材質和燈上。
 
 export interface MachiPalette {
-    /** 夜里的天空、天光（半球光的天与地）、月光；黄昏（Dusk）与白天（Day）各一套，运行时按时间在三套之间插值。 */
+    /** 夜裡的天空、天光（半球光的天與地）、月光；黃昏（Dusk）與白天（Day）各一套，執行時按時間在三套之間插值。 */
     skyTop: string;
     skyBottom: string;
     fog: string;
@@ -52,16 +52,16 @@ export interface MachiPalette {
     wire: string;
     caution: string;
     stopRed: string;
-    /** 场景里的暖光（店内、营业房、提灯），向主题强调色偏一点。 */
+    /** 場景裡的暖光（店內、營業房、提燈），向主題強調色偏一點。 */
     interiorLight: string;
     streetLight: string;
     vendingLight: string;
-    /** 品牌三色条（主题的“连锁店”配色）。 */
+    /** 品牌三色條（主題的“連鎖店”配色）。 */
     brand: [string, string, string];
-    /** 招牌底色与招牌上的字。 */
+    /** 招牌底色與招牌上的字。 */
     signBase: string;
     signText: string;
-    /** 歌词屏：屏幕底色、未唱到的字、唱到的字；亮色主题是白底彩字的屏幕。 */
+    /** 歌詞屏：螢幕底色、未唱到的字、唱到的字；亮色主題是白底彩字的螢幕。 */
     boardBase: string;
     boardUnlit: string;
     boardLit: string;
@@ -70,23 +70,23 @@ export interface MachiPalette {
     neon: string;
     vendingBody: string;
     vendingAccent: string;
-    /** 商品、饮料、小物件的实例色。 */
+    /** 商品、飲料、小物件的例項色。 */
     products: string[];
-    /** 场景自己的颜色（键由场景定）。 */
+    /** 場景自己的顏色（鍵由場景定）。 */
     art: Record<string, string>;
 }
 
-/** 场景自己的颜色：按主题、seed 和共用调色板推出来。 */
+/** 場景自己的顏色：按主題、seed 和共用調色盤推出來。 */
 export type MachiArtResolver = (theme: Theme, seed: string | number, base: Omit<MachiPalette, 'art'>) => Record<string, string>;
 
-/** 主题背景亮度高于它时按亮色主题处理（广告屏换成白底）。 */
+/** 主題背景亮度高於它時按亮色主題處理（廣告屏換成白底）。 */
 export const MACHI_LIGHT_THEME_LUMINANCE = 0.4;
-/** 广告屏上的字与底色的最低对比度。 */
+/** 廣告屏上的字與底色的最低對比度。 */
 export const MACHI_BOARD_MIN_CONTRAST = 4.5;
-/** 低于这个饱和度的颜色算“没有颜色”（默认主题的强调色就是灰的）。 */
+/** 低於這個飽和度的顏色算“沒有顏色”（預設主題的強調色就是灰的）。 */
 const CHROMATIC_SATURATION = 0.22;
 
-/** 主题偏灰时按 seed 选一组：几种常见的便利店招牌配色。 */
+/** 主題偏灰時按 seed 選一組：幾種常見的便利店招牌配色。 */
 const CLASSIC_BRAND_TRIADS: [string, string, string][] = [
     ['#f0781e', '#f4f1ea', '#1f9a52'],
     ['#2f6fd6', '#f4f1ea', '#58b8ea'],
@@ -141,13 +141,13 @@ const hslOf = (color: string | undefined, fallback: string): Hsl => (
     (color ? hexToHsl(color) : null) ?? hexToHsl(fallback)!
 );
 
-/** 有颜色的主题色：饱和度够的才算。 */
+/** 有顏色的主題色：飽和度夠的才算。 */
 const isChromatic = (color: string | undefined) => {
     const hsl = color ? hexToHsl(color) : null;
     return !!hsl && hsl.s >= CHROMATIC_SATURATION && hsl.l > 0.08 && hsl.l < 0.94;
 };
 
-/** 招牌色：拉到够鲜、亮度在招牌能读的区间。 */
+/** 招牌色：拉到夠鮮、亮度在招牌能讀的區間。 */
 export const vivid = (color: string, minSaturation = 0.58, minLightness = 0.42, maxLightness = 0.62) => {
     const hsl = hslOf(color, ART.gold);
     return hslToHex({
@@ -157,7 +157,7 @@ export const vivid = (color: string, minSaturation = 0.58, minLightness = 0.42, 
     });
 };
 
-/** 把 base 的色相向 toward 的色相拉 amount（0..1，按最短方向），饱和度、亮度不动。 */
+/** 把 base 的色相向 toward 的色相拉 amount（0..1，按最短方向），飽和度、亮度不動。 */
 const pullHue = (base: string, toward: string, amount: number) => {
     const from = hexToHsl(base)!;
     const to = hexToHsl(toward);
@@ -167,7 +167,7 @@ const pullHue = (base: string, toward: string, amount: number) => {
     return hslToHex({ h: normalizeHue(from.h + forward * distance * amount), s: from.s, l: from.l });
 };
 
-/** 天空 / 路面这些暗色：向主题背景色相偏 ≤25%（背景越有颜色偏得越多），亮度不动。 */
+/** 天空 / 路面這些暗色：向主題背景色相偏 ≤25%（背景越有顏色偏得越多），亮度不動。 */
 const tintDark = (base: string, themeBackground: string) => {
     const background = hexToHsl(themeBackground);
     if (!background || background.s < 0.08) return base;
@@ -178,7 +178,7 @@ export const seedIndex = (seed: string | number, salt: string, length: number) =
     hashVisualizerSeed(`${seed}:${salt}`) % length
 );
 
-/** 主题里有颜色的候选：强调色、关键词色、主色、次色，按这个顺序。 */
+/** 主題裡有顏色的候選：強調色、關鍵詞色、主色、次色，按這個順序。 */
 const chromaticCandidates = (theme: Theme) => [
     theme.accentColor,
     ...(theme.wordColors ?? []).map(entry => entry.color),
@@ -186,7 +186,7 @@ const chromaticCandidates = (theme: Theme) => [
     theme.secondaryColor,
 ].filter(isChromatic);
 
-/** 店招三色条：有主题色时第一、三条用主题色（不够两个就把第一个转 150° 补上），中间一条是白；主题偏灰时按 seed 选经典配色。 */
+/** 店招三色條：有主題色時第一、三條用主題色（不夠兩個就把第一個轉 150° 補上），中間一條是白；主題偏灰時按 seed 選經典配色。 */
 const resolveBrand = (theme: Theme, seed: string | number): [string, string, string] => {
     const candidates = chromaticCandidates(theme);
     if (candidates.length === 0) {
@@ -201,7 +201,7 @@ const resolveBrand = (theme: Theme, seed: string | number): [string, string, str
     return [first, '#f4f1ea', third];
 };
 
-/** 广告屏的字：深色屏上是发光的强调色（偏灰时用金色），白底屏上是压暗到够对比的主题色。 */
+/** 廣告屏的字：深色屏上是發光的強調色（偏灰時用金色），白底屏上是壓暗到夠對比的主題色。 */
 const resolveBoard = (theme: Theme, brand: [string, string, string], isLight: boolean) => {
     const accent = isChromatic(theme.accentColor) ? theme.accentColor : brand[0];
     if (isLight) {
@@ -217,7 +217,7 @@ const resolveBoard = (theme: Theme, brand: [string, string, string], isLight: bo
     return { base, unlit: '#6c7384', lit };
 };
 
-/** 商品色：先放主题的关键词色和招牌色，不够用经典的糖果色补齐 8 个。 */
+/** 商品色：先放主題的關鍵詞色和招牌色，不夠用經典的糖果色補齊 8 個。 */
 const resolveProducts = (theme: Theme, brand: [string, string, string], seed: string | number) => {
     const keywordColors = (theme.wordColors ?? []).map(entry => entry.color).filter(isChromatic).map(color => vivid(color, 0.45, 0.45, 0.7));
     const pool = [...keywordColors, brand[0], brand[2], ...PRODUCT_FALLBACK];
@@ -225,7 +225,7 @@ const resolveProducts = (theme: Theme, brand: [string, string, string], seed: st
     return Array.from({ length: 8 }, (_, index) => pool[index < keywordColors.length + 2 ? index : keywordColors.length + 2 + ((index + offset) % PRODUCT_FALLBACK.length)]!);
 };
 
-/** 主题 → 町景调色板。同样的主题、seed 与场景总得到同样的结果。 */
+/** 主題 → 町景調色盤。同樣的主題、seed 與場景總得到同樣的結果。 */
 export const resolveMachiPalette = (theme: Theme, seed: string | number, resolveArt?: MachiArtResolver): MachiPalette => {
     const background = theme.backgroundColor;
     const isLight = getRelativeLuminance(background) > MACHI_LIGHT_THEME_LUMINANCE;
@@ -234,7 +234,7 @@ export const resolveMachiPalette = (theme: Theme, seed: string | number, resolve
     const accent = isChromatic(theme.accentColor) ? theme.accentColor : brand[0];
     const skyTop = tintDark(ART.skyTop, background);
     const skyBottom = tintDark(ART.skyBottom, background);
-    // 暖光：向强调色偏一点，但保持暖、保持亮。
+    // 暖光：向強調色偏一點，但保持暖、保持亮。
     const interiorHsl = hexToHsl(mixHexColors(ART.interiorLight, vivid(accent), 0.16))!;
     const interiorLight = hslToHex({ ...interiorHsl, l: Math.max(0.72, interiorHsl.l) });
     const signText = getContrastRatio('#1b1f27', brand[1]) >= MACHI_BOARD_MIN_CONTRAST ? '#1b1f27' : '#ffffff';

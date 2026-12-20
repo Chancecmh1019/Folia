@@ -6,7 +6,7 @@ import { useReducedMotionFor } from '../../../hooks/useReducedMotionFor';
 import { omni } from '../../../services/onlineMusic/omni';
 
 // src/components/app/search/SearchTabs.tsx
-// 搜索页的两排页签：来源（下面一道色条滑过去）与种类（大字，前面一个实心方块滑过去）。只有一种可搜时不画种类那排。
+// 搜尋頁的兩排頁籤：來源（下面一道色條滑過去）與種類（大字，前面一個實心方塊滑過去）。只有一種可搜時不畫種類那排。
 
 const KIND_LABEL_KEYS: Record<SearchKind, string> = {
     song: 'search.kindSong',

@@ -1,5 +1,5 @@
 {
   "name": "@folia-sources/fnmusic",
   "private": true,
-  "description": "飞牛音源模组：没有依赖，main 入口只用 Node 自带的 http / https / crypto / stream。"
+  "description": "飛牛音源模組：沒有依賴，main 入口只用 Node 自帶的 http / https / crypto / stream。"
 }

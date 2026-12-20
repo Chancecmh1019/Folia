@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/onlineMusic/qqLists.test.ts
-// 当成集合打开的排行榜、电台与音乐云盘。回应形状取自 qq-music-api 3.3.3 的使用文档（「歌单分类、分类歌单与新歌速递」
-// 「电台」「音乐云盘」）；数字与名字是虚构示例。
+// 當成集合開啟的排行榜、電臺與音樂雲盤。回應形狀取自 qq-music-api 3.3.3 的使用文件（「歌單分類、分類歌單與新歌速遞」
+// 「電臺」「音樂雲盤」）；數字與名字是虛構示例。
 
 const requestMock = vi.hoisted(() => vi.fn());
 const transportState = vi.hoisted(() => ({ hasSession: true }));
@@ -30,7 +30,7 @@ import { OnlineProviderError } from '@/types/onlineMusic';
 const track = (mid: string, id: number) => ({ mid, id, name: `歌 ${mid}`, singer: [{ mid: 'singer-mid', name: '歌手' }], album: { mid: 'album-mid', name: '专辑' } });
 const emptyAnswer = () => new OnlineProviderError('network', 'QQMusicApi request failed: 422', 'qq', { errorKey: 'resource.not-found' }, 422);
 
-// createSource 给 core 装上 env（请求、文字）；打开卡片要的 catalog 从它交回的定义里取。
+// createSource 給 core 裝上 env（請求、文字）；開啟卡片要的 catalog 從它交回的定義裡取。
 let def: FoliumSourceDef;
 beforeAll(async () => {
     def = (await createQqCore()).def as FoliumSourceDef;
@@ -50,7 +50,7 @@ describe('QQ charts and radio stations as collections', () => {
             data: { list: 'toplist', listId: 26, period: '2026_41' },
         });
         expect(qqListKindOf(chart!)).toBe('toplist');
-        // 缓存回填时照样认得出它是榜。
+        // 快取回填時照樣認得出它是榜。
         expect(qqListKindOf(normalizeQqCollection(chart))).toBe('toplist');
         expect(qqToplistCollection({ id: 0, title: '没有 id' })).toBeNull();
     });
@@ -73,7 +73,7 @@ describe('QQ charts and radio stations as collections', () => {
         const page = await getQqListTracks(chart, 3, 0);
 
         expect(page.items.map(song => song.id)).toEqual(['mid-a', 'mid-c']);
-        // 下一页从第 4 条起，不和这一页的第 3 条重叠。
+        // 下一頁從第 4 條起，不和這一頁的第 3 條重疊。
         expect(page).toMatchObject({ hasMore: true, nextOffset: 3 });
     });
 
@@ -95,7 +95,7 @@ describe('QQ charts and radio stations as collections', () => {
         expect(requestMock).toHaveBeenCalledTimes(1);
     });
 
-    // 打开卡片走的是 模组已有的 catalog：歌单那一条认出卡片，改走榜的路由；详情照原样交回。
+    // 開啟卡片走的是 模組已有的 catalog：歌單那一條認出卡片，改走榜的路由；詳情照原樣交回。
     it('is read through the source\'s playlist tracks and detail', async () => {
         const chart = qqToplistCollection({ id: 26, title: '示例榜' })!;
         requestMock.mockResolvedValueOnce({ code: 200, songs: [track('mid-a', 1)], total: 1, more: false });
@@ -122,13 +122,13 @@ describe('QQ cloud drive', () => {
         expect(requestMock).toHaveBeenCalledWith('user_cloud', { offset: 0, limit: 1 });
         expect(cloud).toMatchObject({ type: 'cloud', name: 'cloud.name', trackCount: 12, isOwned: true });
         expect(cloud?.coverUrl).toBeTruthy();
-        // 描述写的是这个平台自己的网盘（模组自己的那一句），不借别家云盘的。测试的 env 里文字就是键名。
+        // 描述寫的是這個平臺自己的網盤（模組自己的那一句），不借別家雲盤的。測試的 env 裡文字就是鍵名。
         expect(cloud?.description).toBe('cloud.description');
 
         await expect(getQqCloudCollection()).resolves.toBeNull();
     });
 
-    // 自己上传、没对上曲库的文件放不了，不列出来；它们照样占云盘里的位置，下一页从后端的位置接着读。
+    // 自己上傳、沒對上曲庫的檔案放不了，不列出來；它們照樣佔雲盤裡的位置，下一頁從後端的位置接著讀。
     it('lists the songs that play and pages by the place in the cloud', async () => {
         requestMock.mockResolvedValueOnce({
             code: 200,

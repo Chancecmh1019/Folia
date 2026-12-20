@@ -63,7 +63,7 @@ describe('Bodian provider', () => {
         expect(() => normalizeBodianSong({})).toThrow('no id');
     });
 
-    // `songName` 带版本，`name` 是原名，`FSONGNAME` 是中文译名、`subtitle` 是说明（2026-11-04 实测）。
+    // `songName` 帶版本，`name` 是原名，`FSONGNAME` 是中文譯名、`subtitle` 是說明（2026-11-04 實測）。
     it('keeps the original name beside a versioned song name and offers it as the lyric search alias', async () => {
         const song = normalizeBodianSong({ ...track, FSONGNAME: '测试译名', subtitle: '《某节目》' });
         expect(song.sourceRef).toMatchObject({ providerData: { originalName: '测试歌曲' } });
@@ -182,7 +182,7 @@ describe('Bodian provider', () => {
     ])('derives static availability for %s without reading membership tags', (_label, fields, expected) => {
         const song = normalizeBodianSong({ ...track, ...fields });
         expect(bodianProvider.playback!.getAvailability!(song)).toEqual(expected);
-        // 新数据不再写布尔 unavailable；会员与付费标签也不进 providerData。
+        // 新資料不再寫布林 unavailable；會員與付費標籤也不進 providerData。
         const providerData = song.sourceRef?.kind === 'online' ? song.sourceRef.providerData : undefined;
         expect(providerData).not.toHaveProperty('unavailable');
         expect(providerData).not.toHaveProperty('isListenFee');

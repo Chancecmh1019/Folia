@@ -1,11 +1,11 @@
 // dev/dedicatus/testFileReads.mjs
-// D701 的登记表：读文件的单测，和它读的是什么。
-// 起因：一批单测把源码当文本读进来，断言里面出现或不出现某个字符串。这样的测试钉住的是写法：不改行为的重构会让它红，
-// 真的行为回退它却看不见。所以单测读文件只有三种正当用途，登记时选一种：
-//   data     读的是数据：清单、语言表、夹具、生成物、第三方包、测试自己写出的文件；
-//   execute  把源码取出来放进沙箱执行，断言的是执行结果；
-//   contract 登记表和代码互相核对的契约测试（多数在 test/unit/dedicatus/ 下，带 D 代码；类型成员运行时拿不到、只能解析源码的也算）。
-// 想断言“某处必须/不许这样写”，那是架构规则：写成 Dedicatus 的边界规则、restricted-apis 或一条新检查，不写成单测。
+// D701 的登記表：讀檔案的單測，和它讀的是什麼。
+// 起因：一批單測把原始碼當文本讀進來，斷言裡面出現或不出現某個字串。這樣的測試釘住的是寫法：不改行為的重構會讓它紅，
+// 真的行為回退它卻看不見。所以單測讀檔案只有三種正當用途，登記時選一種：
+//   data     讀的是資料：清單、語言表、夾具、生成物、第三方包、測試自己寫出的檔案；
+//   execute  把原始碼取出來放進沙箱執行，斷言的是執行結果；
+//   contract 登記表和程式碼互相核對的契約測試（多數在 test/unit/dedicatus/ 下，帶 D 程式碼；型別成員執行時拿不到、只能解析原始碼的也算）。
+// 想斷言“某處必須/不許這樣寫”，那是架構規則：寫成 Dedicatus 的邊界規則、restricted-apis 或一條新檢查，不寫成單測。
 
 export const TEST_READ_KINDS = ['data', 'execute', 'contract'];
 
@@ -18,31 +18,31 @@ export const TEST_FILE_READS = [
     { file: 'test/unit/dedicatus/contracts/ipc.test.ts', kind: 'contract', reads: 'D605：scanIpc.mjs 登记的守卫工厂所在文件，核对工厂还在校验来源' },
     { file: 'test/unit/dedicatus/contracts/packageIndependence.test.ts', kind: 'contract', reads: 'D308：packages/ 下每个包的源文件和 package.json，核对只 import 包内文件和 node: 模块、没有运行时依赖' },
     { file: 'test/unit/dedicatus/contracts/ponderSelectors.test.ts', kind: 'contract', reads: 'D515：src 下思索模块以外的全部源文件，核对 ponderRegistry 的选择器依赖的属性还挂在组件上' },
-    { file: 'test/unit/dedicatus/contracts/providerRegistration.test.ts', kind: 'contract', reads: 'D122：providerRegistry.ts 的注册行、sources/*/mod.json、UPSTREAMS.md 和各音源 README.md，核对每个平台在各登记处都有' },
-    { file: 'test/unit/dedicatus/eslintRules.test.ts', kind: 'contract', reads: 'D604：credentialWriters.mjs 登记的文件，核对登记的凭据写入函数还定义在里面' },
-    { file: 'test/unit/dedicatus/graphChecks.test.ts', kind: 'contract', reads: 'D190：rules.mjs 的 GLOB_PINNED_REGISTRIES 登记的文件，核对它们还用相对路径的 import.meta.glob 收集文件' },
-    { file: 'test/unit/dedicatus/projectRules.test.ts', kind: 'data', reads: '生成物 mods/folium.d.ts，交给 D513 的 experimentalLines 判断哪些声明算实验性' },
-    { file: 'test/unit/documentationBackupExamples.test.ts', kind: 'data', reads: '公開文件的播放清單及歌曲筆記範例，驗證實際匯入格式' },
+    { file: 'test/unit/dedicatus/contracts/providerRegistration.test.ts', kind: 'contract', reads: 'D122：providerRegistry.ts 的注册行、sources/*/mod.json、UPSTREAMS.md 和各音源 README.md，核對每個平臺在各登記處都有' },
+    { file: 'test/unit/dedicatus/eslintRules.test.ts', kind: 'contract', reads: 'D604：credentialWriters.mjs 登記的檔案，核對登記的憑據寫入函式還定義在裡面' },
+    { file: 'test/unit/dedicatus/graphChecks.test.ts', kind: 'contract', reads: 'D190：rules.mjs 的 GLOB_PINNED_REGISTRIES 登記的檔案，核對它們還用相對路徑的 import.meta.glob 收集檔案' },
+    { file: 'test/unit/dedicatus/projectRules.test.ts', kind: 'data', reads: '生成物 mods/folium.d.ts，交給 D513 的 experimentalLines 判斷哪些宣告算實驗性' },
+    { file: 'test/unit/documentationBackupExamples.test.ts', kind: 'data', reads: '公開檔案的播放清單及歌曲筆記範例，驗證實際匯入格式' },
     { file: 'test/unit/documentationDockerLocal.test.ts', kind: 'data', reads: '四語 Docker 指南、Compose 清單及本機繫結的設定值' },
     { file: 'test/unit/newFeaturesRelease.test.ts', kind: 'data', reads: '正式版 GitHub 說明草稿，逐項比對應用程式內的發布說明' },
     { file: 'test/unit/onlineMusic/documentationWebSources.test.ts', kind: 'data', reads: '四語 Web 音源指南內的設定範例，由應用程式的解析器驗證' },
-    { file: 'test/unit/electron/crashLog.test.ts', kind: 'data', reads: '测试里 crashLog 写进临时目录的崩溃报告，核对内容和保留的是最新几份' },
-    { file: 'test/unit/electron/debugModule.test.ts', kind: 'data', reads: '测试里调试日志写入器写进临时目录的 runtime / memory 日志，核对内容和脱敏' },
-    { file: 'test/unit/electron/hifiIpc.test.ts', kind: 'execute', reads: 'electron/preload.cjs，换上假的 electron 用 new Function 执行，看 window.electron.hifi 每个方法调到哪个通道' },
-    { file: 'test/unit/electron/hifiMainWiring.test.ts', kind: 'execute', reads: 'electron/main.cjs 里 render-process-gone、closed 两个处理函数、PipeWire 探测器的创建和登记处、ready 处理函数到清下载残留为止的开头，取出来用替身执行，看 mpv 停不停、自家进程号怎么列、探测器交没交给 HiFi 的 IPC、重复启动的实例清不清残留' },
-    { file: 'test/unit/electron/hifiMprisIpc.test.ts', kind: 'data', reads: '测试里 MPRIS 写进临时目录的封面文件，核对字节和原图一致' },
-    { file: 'test/unit/electron/hifiMpvRuntimeInstaller.test.ts', kind: 'data', reads: '测试里安装器解压进临时目录的 mpv.exe 等文件，核对内容完整' },
-    { file: 'test/unit/electron/hifiMpvSmokeScript.test.ts', kind: 'execute', reads: 'test/manual/hifiMpvSmoke.mjs 的 mpvSinkInputs 函数体，取出来用假的 spawnSync 执行，看它按 AUDIO_CLIENT_NAME 认出 mpv 那路流' },
-    { file: 'test/unit/electron/hifiPipewireProbe.test.ts', kind: 'data', reads: '夹具 test/unit/electron/fixtures/pipewireDump.json（pw-dump 的输出），喂给 PipeWire 探测器' },
-    { file: 'test/unit/electron/ipcSecurity.test.ts', kind: 'execute', reads: 'electron/main.cjs 里 save-settings 处理函数开头的守卫，取出来执行；另有测试自己在临时 userData 里写的 config.json' },
-    { file: 'test/unit/electron/koffiBundle.test.ts', kind: 'data', reads: 'package-lock.json，核对 macOS 打包按架构选中锁定版本的 koffi 包' },
-    { file: 'test/unit/electron/linuxDesktopIntegration.test.ts', kind: 'data', reads: 'package.json 的打包配置和 packaging/ 下的 .desktop、PKGBUILD、.SRCINFO、update.sh，核对 StartupWMClass、校验和与 strip/debug 选项' },
-    { file: 'test/unit/electron/macWallpaperController.test.ts', kind: 'data', reads: '测试里壁纸控制器写进临时目录的 Dock 恢复标记文件，核对记下了原来的两个值' },
-    { file: 'test/unit/electron/videoExportFileWriter.test.ts', kind: 'data', reads: '测试里导出写入器写进临时目录的目标文件，核对字节和何时替换旧文件' },
-    { file: 'test/unit/electron/videoExportMp4.test.ts', kind: 'data', reads: '测试自己写进临时目录、经 finalizeVideoExportFile 改过的 MP4，取回字节核对' },
-    { file: 'test/unit/electron/windowRebuildHandoff.test.ts', kind: 'execute', reads: 'electron/main.cjs 的 rebuildMainWindowWithPlaybackHandoff、pauseExternalPlayersNobodyFollows 函数体和 recreateMainWindowWithTransparencyMode 的开头，取出来用替身执行，看重建前先向页面要播放交接、下一个窗口没东西可恢复时暂停窗口外的播放器' },
-    { file: 'test/unit/helpers/builtinSources.ts', kind: 'data', reads: 'sources/*/mod.json 清单和 locales/*.json 语言表，给测试注册内建音源；另读测试文件自己，看有没有 @builtin-sources 标记行' },
-    { file: 'test/unit/hifi/appDeckHandlers.test.ts', kind: 'execute', reads: 'src/App.tsx 里 deck 那个 <audio> 的事件处理函数、src 表达式和 useWebEngineYield 的参数，取出来按 HiFi 路线执行，看处理函数什么都不碰、deck 拿不到音源' },
+    { file: 'test/unit/electron/crashLog.test.ts', kind: 'data', reads: '測試裡 crashLog 寫進臨時目錄的當機報告，核對內容和保留的是最新幾份' },
+    { file: 'test/unit/electron/debugModule.test.ts', kind: 'data', reads: '測試裡除錯日誌寫入器寫進臨時目錄的 runtime / memory 日誌，核對內容和脫敏' },
+    { file: 'test/unit/electron/hifiIpc.test.ts', kind: 'execute', reads: 'electron/preload.cjs，換上假的 electron 用 new Function 執行，看 window.electron.hifi 每個方法調到哪個通道' },
+    { file: 'test/unit/electron/hifiMainWiring.test.ts', kind: 'execute', reads: 'electron/main.cjs 裡 render-process-gone、closed 兩個處理函式、PipeWire 探測器的建立和登記處、ready 處理函式到清下載殘留為止的開頭，取出來用替身執行，看 mpv 停不停、自家程序號怎麼列、探測器交沒交給 HiFi 的 IPC、重複啟動的例項清不清殘留' },
+    { file: 'test/unit/electron/hifiMprisIpc.test.ts', kind: 'data', reads: '測試裡 MPRIS 寫進臨時目錄的封面檔案，核對位元組和原圖一致' },
+    { file: 'test/unit/electron/hifiMpvRuntimeInstaller.test.ts', kind: 'data', reads: '測試裡安裝器解壓進臨時目錄的 mpv.exe 等檔案，核對內容完整' },
+    { file: 'test/unit/electron/hifiMpvSmokeScript.test.ts', kind: 'execute', reads: 'test/manual/hifiMpvSmoke.mjs 的 mpvSinkInputs 函式體，取出來用假的 spawnSync 執行，看它按 AUDIO_CLIENT_NAME 認出 mpv 那路流' },
+    { file: 'test/unit/electron/hifiPipewireProbe.test.ts', kind: 'data', reads: '夾具 test/unit/electron/fixtures/pipewireDump.json（pw-dump 的輸出），餵給 PipeWire 探測器' },
+    { file: 'test/unit/electron/ipcSecurity.test.ts', kind: 'execute', reads: 'electron/main.cjs 裡 save-settings 處理函式開頭的守衛，取出來執行；另有測試自己在臨時 userData 裡寫的 config.json' },
+    { file: 'test/unit/electron/koffiBundle.test.ts', kind: 'data', reads: 'package-lock.json，核對 macOS 打包按架構選中鎖定版本的 koffi 包' },
+    { file: 'test/unit/electron/linuxDesktopIntegration.test.ts', kind: 'data', reads: 'package.json 的打包配置和 packaging/ 下的 .desktop、PKGBUILD、.SRCINFO、update.sh，核對 StartupWMClass、校驗和與 strip/debug 選項' },
+    { file: 'test/unit/electron/macWallpaperController.test.ts', kind: 'data', reads: '測試裡桌布控制器寫進臨時目錄的 Dock 恢復標記檔案，核對記下了原來的兩個值' },
+    { file: 'test/unit/electron/videoExportFileWriter.test.ts', kind: 'data', reads: '測試裡匯出寫入器寫進臨時目錄的目標檔案，核對位元組和何時替換舊檔案' },
+    { file: 'test/unit/electron/videoExportMp4.test.ts', kind: 'data', reads: '測試自己寫進臨時目錄、經 finalizeVideoExportFile 改過的 MP4，取回位元組核對' },
+    { file: 'test/unit/electron/windowRebuildHandoff.test.ts', kind: 'execute', reads: 'electron/main.cjs 的 rebuildMainWindowWithPlaybackHandoff、pauseExternalPlayersNobodyFollows 函式體和 recreateMainWindowWithTransparencyMode 的開頭，取出來用替身執行，看重建前先向頁面要播放交接、下一個視窗沒東西可恢復時暫停視窗外的播放器' },
+    { file: 'test/unit/helpers/builtinSources.ts', kind: 'data', reads: 'sources/*/mod.json 清单和 locales/*.json 語言表，給測試註冊內建音源；另讀測試檔案自己，看有沒有 @builtin-sources 標記行' },
+    { file: 'test/unit/hifi/appDeckHandlers.test.ts', kind: 'execute', reads: 'src/App.tsx 裡 deck 那個 <audio> 的事件處理函式、src 表示式和 useWebEngineYield 的引數，取出來按 HiFi 路線執行，看處理函式什麼都不碰、deck 拿不到音源' },
     { file: 'test/unit/i18n/providerName.test.ts', kind: 'data', reads: 'sources/*/mod.json 清单，取出各音源模组声明的音源 id，核对宿主注册的平台都是音源模组' },
     { file: 'test/unit/i18n/traditionalMainProcessText.test.ts', kind: 'execute', reads: 'electron/main.cjs 等主进程文件里的文案表，按变量名取出对象字面量求值，核对 zh-TW 等于 zh-CN 转换的结果' },
     { file: 'test/unit/i18n/vietnameseLocale.test.ts', kind: 'execute', reads: 'electron/main.cjs 等主进程文件里的文案表，按变量名取出对象字面量求值，核对 vi 和 en 的键一致' },
@@ -65,19 +65,19 @@ export const TEST_FILE_READS = [
     { file: 'test/unit/mod-system/playerLayoutInstall.test.ts', kind: 'data', reads: 'player.layout 样例模组的全部文件，打成 zip 来安装，再和 folia-mod:// 返回的 client.mjs 比对' },
     { file: 'test/unit/mod-system/remoteActionsSample.test.ts', kind: 'data', reads: 'dev/folium/sample-remote-actions 样例模组的清单和文件，打成 zip 来安装，再和 folia-mod:// 返回的 client.mjs 比对' },
     { file: 'test/unit/mod-system/sampleMods.test.ts', kind: 'data', reads: 'mods/ 下样例模组的 mod.json 清单，过清单校验和签名校验' },
-    { file: 'test/unit/onlineMusic/qqLoginMethod.test.ts', kind: 'data', reads: 'sources/qq/locales/*.json 语言表，核对登录窗口用到的词条每种语言都有' },
-    { file: 'test/unit/onlineMusic/qqServerlessClosure.test.ts', kind: 'data', reads: '第三方包 @yakult-green-tea/qq-music-api 的 serverless 产物（沿导入图走闭包）和 wrangler.jsonc 的 define' },
-    { file: 'test/unit/sources/buildSources.test.ts', kind: 'data', reads: '夹具音源的清单、语言表和资源，以及构建写进临时目录的产物（mod.json、package.json、入口文件）' },
-    { file: 'test/unit/sources/builtinManifests.test.ts', kind: 'data', reads: '拷进临时目录的夹具音源的 JSON 清单，改一项再写回去，看清单校验报什么' },
+    { file: 'test/unit/onlineMusic/qqLoginMethod.test.ts', kind: 'data', reads: 'sources/qq/locales/*.json 語言表，核對登入視窗用到的詞條每種語言都有' },
+    { file: 'test/unit/onlineMusic/qqServerlessClosure.test.ts', kind: 'data', reads: '第三方包 @yakult-green-tea/qq-music-api 的 serverless 產物（沿匯入圖走閉包）和 wrangler.jsonc 的 define' },
+    { file: 'test/unit/sources/buildSources.test.ts', kind: 'data', reads: '夾具音源的清單、語言表和資源，以及建置寫進臨時目錄的產物（mod.json、package.json、入口檔案）' },
+    { file: 'test/unit/sources/builtinManifests.test.ts', kind: 'data', reads: '拷進臨時目錄的夾具音源的 JSON 清單，改一項再寫回去，看清單校驗報什麼' },
     { file: 'test/unit/sources/builtinSourcesHelper.test.ts', kind: 'data', reads: 'sources/*/mod.json 清单，核对声明的每个音源都在测试前注册好了' },
     { file: 'test/unit/sources/depsArchiveSamples.test.ts', kind: 'data', reads: '根 package.json 和依赖归档样例（test/fixtures/folium-sources/deps-archive）的 package.json，核对钉的上游版本一致' },
     { file: 'test/unit/sources/packSources.test.ts', kind: 'data', reads: '测试里打出的音源 zip 和安装后的 mod.json、folium.sig.json、deps 归档，核对内容、签名和两次打包字节相同' },
-    { file: 'test/unit/sources/sourcePackaging.test.ts', kind: 'data', reads: '根 package.json 和 sources/*/package.json，核对上游库在两边钉的是同一个版本、app.asar 不带它们' },
-    { file: 'test/unit/spotify/soloist.test.ts', kind: 'data', reads: '测试里 Soloist 写进临时目录的 folia-soloist.pid，核对记下的进程号' },
-    { file: 'test/unit/spotify/spotifyAudio.test.ts', kind: 'data', reads: '测试里留存到临时目录的加密音频文件，核对落盘的是密文、和原文件逐字节相同' },
-    { file: 'test/unit/stage/stageApi.test.ts', kind: 'data', reads: '测试里 Stage 服务写进临时目录的连接文件 stage.json，核对地址和令牌' },
-    { file: 'test/unit/stores/storeContract.test.ts', kind: 'contract', reads: 'src/stores 和各样式 tuning 的源码：持久化键的快照（D507）、store 之间经 tuning 的 import 有没有成环、字符串里写的 store 路径还在不在。后两条是按文本抠 import 的架构检查，待并进模块图（D301 现在按文件记基线，盖得住新环）' },
-    { file: 'test/unit/triage/parse.test.ts', kind: 'data', reads: '.github/ISSUE_TEMPLATE/报告问题.md 模板正文，当作一份没填的 issue 喂给 extractFacts' },
+    { file: 'test/unit/sources/sourcePackaging.test.ts', kind: 'data', reads: '根 package.json 和 sources/*/package.json，核對上游庫在兩邊釘的是同一個版本、app.asar 不帶它們' },
+    { file: 'test/unit/spotify/soloist.test.ts', kind: 'data', reads: '測試裡 Soloist 寫進臨時目錄的 folia-soloist.pid，核對記下的程序號' },
+    { file: 'test/unit/spotify/spotifyAudio.test.ts', kind: 'data', reads: '測試裡留存到臨時目錄的加密音訊檔案，核對落盤的是密文、和原檔案逐位元組相同' },
+    { file: 'test/unit/stage/stageApi.test.ts', kind: 'data', reads: '測試裡 Stage 服務寫進臨時目錄的連線檔案 stage.json，核對地址和令牌' },
+    { file: 'test/unit/stores/storeContract.test.ts', kind: 'contract', reads: 'src/stores 和各樣式 tuning 的原始碼：持久化鍵的快照（D507）、store 之間經 tuning 的 import 有沒有成環、字串裡寫的 store 路徑還在不在。後兩條是按文本摳 import 的架構檢查，待並進模組圖（D301 現在按檔案記基線，蓋得住新環）' },
+    { file: 'test/unit/triage/parse.test.ts', kind: 'data', reads: '.github/ISSUE_TEMPLATE/報告問題.md 模板正文，當作一份沒填的 issue 餵給 extractFacts' },
     { file: 'test/unit/triage/supportedPlatforms.test.ts', kind: 'data', reads: 'sources/*/mod.json 清单的模组名，核对 triage 配置的 supportedPlatforms 和它们一致' },
     { file: 'test/unit/utils/paperShaderUniforms.test.ts', kind: 'data', reads: '第三方包 @paper-design/shaders 的 shader-mount.js，升级后看它还提供 setUniformValues' },
     { file: 'test/unit/visualizer/tune.test.ts', kind: 'data', reads: '随应用发出的像素字体 src/components/visualizer/tune/fonts/fusion-pixel-10px.fpx，核对能解析、各种文字都有字形' },

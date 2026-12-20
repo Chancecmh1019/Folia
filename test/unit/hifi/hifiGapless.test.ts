@@ -11,9 +11,9 @@ import type {
 import type { HifiApi } from '@/services/hifi/hifiEngine';
 
 // test/unit/hifi/hifiGapless.test.ts
-// 无缝接播的服务一侧（hifiGapless + beginHifiTrack 的认领）：预载请求的形状和前提、主进程不肯排时、撤掉、预载和撤掉一个接一个发、
-// mpv 接上时换成当前曲目（上一首不报 ended、文件撤掉）、playSong 认领它不重新载入、换了别的歌照常载入、预载着时按了下一首，
-// 以及接管上一个窗口的那一首时撤掉它排着的下一首。
+// 無縫接播的服務一側（hifiGapless + beginHifiTrack 的認領）：預載請求的形狀和前提、主程序不肯排時、撤掉、預載和撤掉一個接一個發、
+// mpv 接上時換成當前曲目（上一首不報 ended、檔案撤掉）、playSong 認領它不重新載入、換了別的歌照常載入、預載著時按了下一首，
+// 以及接管上一個視窗的那一首時撤掉它排著的下一首。
 
 vi.mock('@/stores/useAudioSettingsStore', () => ({ useAudioSettingsStore: { getState: () => ({ loopMode: 'off' }) } }));
 vi.mock('@/services/hifi/sourceSpec', async importOriginal => ({
@@ -148,7 +148,7 @@ const setup = async () => {
     shims.push(shimModule.hifiMediaShim);
     const track = () => playback.useHifiTrackStore.getState();
 
-    /** 起播一首并让主进程报它在放。 */
+    /** 起播一首並讓主程序報它在放。 */
     const startPlaying = async (id: string) => {
         await playback.beginHifiTrack({ song: playbackSong(id), source: sourceFor(id), startSec: 0 });
         const current = track().current!;
@@ -159,7 +159,7 @@ const setup = async () => {
         return current;
     };
 
-    /** 主进程报 mpv 接上了排着的那一首。 */
+    /** 主程序報 mpv 接上了排著的那一首。 */
     const pushSwitchTo = (trackKey: string, songKey: string, localSourceKey: string | null) => {
         fake.push.state?.(engineState({
             status: 'playing', paused: false, trackKey, songKey, localSourceKey, durationSec: 200, positionSec: 0.1, seq: fake.nextSeq(),

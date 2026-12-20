@@ -2,7 +2,7 @@ import { createRequire } from 'module';
 import { describe, expect, it } from 'vitest';
 import type { HifiErrorCode } from '../../../src/types/hifi';
 
-// 钉住 HiFi 错误码表、带码 Error、日志说明去敏，以及 mpv 日志行和 end-file 到错误码的归类。
+// 釘住 HiFi 錯誤碼錶、帶碼 Error、日誌說明去敏，以及 mpv 日誌行和 end-file 到錯誤碼的歸類。
 
 type LogLine = { prefix?: string; level?: string; text?: string };
 
@@ -31,7 +31,7 @@ const {
     ) => HifiErrorCode | null;
 };
 
-// 和 src/types/hifi.ts 的联合类型逐项对照；那边加了码而这里没加，tsc 会在这行报错。
+// 和 src/types/hifi.ts 的聯合型別逐項對照；那邊加了碼而這裡沒加，tsc 會在這行報錯。
 const EXPECTED_CODES: Record<HifiErrorCode, true> = {
     MPV_NOT_FOUND: true,
     MPV_TOO_OLD: true,
@@ -126,7 +126,7 @@ describe('classifyLogLine', () => {
         for (const line of busyLines) expect(classifyLogLine(line)).toBe('DEVICE_BUSY');
     });
 
-    // mpv 0.41.0 在 PipeWire 上开着独占、声卡上已经连着别的流时原样报的几行（warn）。
+    // mpv 0.41.0 在 PipeWire 上開著獨佔、音效卡上已經連著別的流時原樣報的幾行（warn）。
     const streamLostLines: LogLine[] = [
         { prefix: 'ao/pipewire', level: 'warn', text: 'Stream in error state, trying to reload...\n' },
         { prefix: 'ao/pipewire', level: 'warn', text: 'Error during playback: No such file or directory, no target node available\n' },

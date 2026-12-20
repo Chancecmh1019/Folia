@@ -1,8 +1,8 @@
 // src/components/song-notes/musicNotesModDatabase.ts
-// 只读地看一眼 setobox 的「音乐笔记」模组（folium-compound#177）的库 FoliaMusicNotes（同源）：有几首歌，读出全部记录和标签的先后。
-// 本体从不写它。不带版本号打开（不触发模组的升级）；库不在时不为了看一眼去建一个空库：先问 indexedDB.databases()，
-// 万一还是走到了新建（onupgradeneeded），当场撤掉。模组要升级它的库时（versionchange）立刻让开。
-// 这里不引别的模块：「时刻」页的提示也用它，不把导入导出那一串拖进速记簿。
+// 只讀地看一眼 setobox 的「音樂筆記」模組（folium-compound#177）的庫 FoliaMusicNotes（同源）：有幾首歌，讀出全部記錄和標籤的先後。
+// 本體從不寫它。不帶版本號開啟（不觸發模組的升級）；庫不在時不為了看一眼去建一個空庫：先問 indexedDB.databases()，
+// 萬一還是走到了新建（onupgradeneeded），當場撤掉。模組要升級它的庫時（versionchange）立刻讓開。
+// 這裡不引別的模組：「時刻」頁的提示也用它，不把匯入匯出那一串拖進速記簿。
 
 export const MUSIC_NOTES_MOD_DATABASE = 'FoliaMusicNotes';
 
@@ -15,7 +15,7 @@ const exists = async (): Promise<boolean> => {
     }
 };
 
-/** 打开模组的库，在一个只读事务里读；库不在、打不开、没有 notes 表、读出错都回 null。 */
+/** 開啟模組的庫，在一個只讀事務裡讀；庫不在、打不開、沒有 notes 表、讀出錯都回 null。 */
 const readOnce = async <T>(read: (transaction: IDBTransaction, hasMetadata: boolean) => () => T): Promise<T | null> => {
     if (!(await exists())) return null;
     return new Promise((resolve) => {
@@ -54,7 +54,7 @@ const readOnce = async <T>(read: (transaction: IDBTransaction, hasMetadata: bool
     });
 };
 
-/** 模组的库里有几首歌的笔记（0：没有库，或者是空的）。 */
+/** 模組的庫裡有幾首歌的筆記（0：沒有庫，或者是空的）。 */
 export const countMusicNotesModSongs = async (): Promise<number> => (
     await readOnce((transaction) => {
         const request = transaction.objectStore('notes').count();
@@ -62,7 +62,7 @@ export const countMusicNotesModSongs = async (): Promise<number> => (
     })
 ) ?? 0;
 
-/** 模组的全部记录，和排序行（metadata 表 key 为 order）里的 tagOrder（一串标签 key；没有或不成样子是 null）。 */
+/** 模組的全部記錄，和排序行（metadata 表 key 為 order）裡的 tagOrder（一串標籤 key；沒有或不成樣子是 null）。 */
 export const readMusicNotesModRecords = (): Promise<{ records: unknown[]; tagOrder: string[] | null } | null> => readOnce((transaction, hasMetadata) => {
     const records = transaction.objectStore('notes').getAll();
     const order = hasMetadata ? transaction.objectStore('metadata').get('order') : null;

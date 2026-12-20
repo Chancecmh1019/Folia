@@ -75,7 +75,7 @@ describe('dev/folium sample mods', () => {
         if (result.value.client) {
             const clientPath = path.join(directory, result.value.client);
             expect(fs.existsSync(clientPath)).toBe(true);
-            // 加载器要的就是这个：默认导出一个 activate 函数。
+            // 載入器要的就是這個：預設匯出一個 activate 函式。
             const client = await import(/* @vite-ignore */ pathToFileURL(clientPath).href);
             expect(typeof client.default).toBe('function');
         }

@@ -3,9 +3,9 @@ import { buildLineGraphemeTimeline, splitLyricGraphemes } from '../../../utils/l
 import { segmentLyricWords, segmentTextWords } from '../../../utils/lyrics/wordSegmentation';
 
 // src/components/visualizer/metaphor/metaphorLayout.ts
-// 隐喻的排版（纯函数）：一句歌词按词切成 token，再按构图（方阵、阶梯、主词、竖排、散置、齐行）摆到世界坐标里。
-// 单位是 em：基础字号的一个字高是 1。字的时间来自 buildLineGraphemeTimeline，词的切分来自 segmentLyricWords，
-// 这里不猜时间也不重新分词。量字宽的函数由外面给（运行时是画布，单测里是常数）。
+// 隱喻的排版（純函式）：一句歌詞按詞切成 token，再按構圖（方陣、階梯、主詞、豎排、散置、齊行）擺到世界座標裡。
+// 單位是 em：基礎字號的一個字高是 1。字的時間來自 buildLineGraphemeTimeline，詞的切分來自 segmentLyricWords，
+// 這裡不猜時間也不重新分詞。量字寬的函式由外面給（執行時是畫布，單測裡是常數）。
 
 export type MetaphorComposition = 'block' | 'stair' | 'hero' | 'column' | 'scatter' | 'justify';
 
@@ -15,7 +15,7 @@ export interface MetaphorToken {
     text: string;
     chars: MetaphorTokenChar[];
     wordLike: boolean;
-    /** 只有空白：占宽度，不出字。 */
+    /** 只有空白：佔寬度，不出字。 */
     space: boolean;
 }
 
@@ -24,16 +24,16 @@ export interface MetaphorRect { x0: number; y0: number; x1: number; y1: number; 
 export interface MetaphorGlyph {
     char: string;
     x: number; y: number;
-    /** 字高（em 的倍数）。 */
+    /** 字高（em 的倍數）。 */
     size: number;
     rot: number;
     t0: number; t1: number;
-    /** 属于 words 里的第几个。 */
+    /** 屬於 words 裡的第幾個。 */
     word: number;
     accent: boolean;
-    /** 关键字自己的颜色（主题 wordColors 里写的色值）；没有就用主题的强调色。 */
+    /** 關鍵字自己的顏色（主題 wordColors 裡寫的色值）；沒有就用主題的強調色。 */
     tint?: string | null;
-    /** 0..1，这个字自己的随机数（化开时散去的方向、放出的粒子用）。 */
+    /** 0..1，這個字自己的隨機數（化開時散去的方向、放出的粒子用）。 */
     seed: number;
 }
 
@@ -46,13 +46,13 @@ export interface MetaphorLayout {
     bounds: MetaphorRect;
 }
 
-/** 一个字的步进宽度，em 的倍数。 */
+/** 一個字的步進寬度，em 的倍數。 */
 export type MetaphorMeasure = (char: string) => number;
 
 const SPACE_ONLY = /^\s+$/u;
 const LINE_HEIGHT = 1.14;
 
-/** 一句歌词 → token：每个 token 带它那几个字各自的演唱时间。 */
+/** 一句歌詞 → token：每個 token 帶它那幾個字各自的演唱時間。 */
 export const buildMetaphorTokens = (line: Line): MetaphorToken[] => {
     const timeline = buildLineGraphemeTimeline(line);
     const tokens: MetaphorToken[] = [];
@@ -64,7 +64,7 @@ export const buildMetaphorTokens = (line: Line): MetaphorToken[] => {
         if (chars.length === 0) continue;
         tokens.push({ text: part.segment, chars, wordLike: part.isWordLike, space: SPACE_ONLY.test(part.segment) });
     }
-    // 分词和逐字时间线对不上时（不该发生）：剩下的字并进最后一个 token，不丢字
+    // 分詞和逐字時間線對不上時（不該發生）：剩下的字並進最後一個 token，不丟字
     if (cursor < timeline.length) {
         const rest = timeline.slice(cursor).map(item => ({ char: item.char, t0: item.startTime, t1: item.endTime }));
         const last = tokens.at(-1);
@@ -74,7 +74,7 @@ export const buildMetaphorTokens = (line: Line): MetaphorToken[] => {
     return tokens;
 };
 
-/** 没有时间的文字（曲名卡）→ token：全部在 time 这一刻就唱完。 */
+/** 沒有時間的文字（曲名卡）→ token：全部在 time 這一刻就唱完。 */
 export const buildMetaphorTextTokens = (text: string, time: number): MetaphorToken[] => (
     segmentTextWords(text).map(part => ({
         text: part.segment,
@@ -87,7 +87,7 @@ export const buildMetaphorTextTokens = (text: string, time: number): MetaphorTok
 interface Placed {
     token: MetaphorToken;
     index: number;
-    /** 左缘、行中线。 */
+    /** 左緣、行中線。 */
     x: number; y: number;
     size: number;
     rot: number;
@@ -127,15 +127,15 @@ export interface MetaphorLayoutInput {
     tokens: MetaphorToken[];
     composition: MetaphorComposition;
     measure: MetaphorMeasure;
-    /** 0..1 的随机数，按顺序取。 */
+    /** 0..1 的隨機數，按順序取。 */
     rng: () => number;
-    /** 这个词要不要用强调色（主题的关键词）。 */
+    /** 這個詞要不要用強調色（主題的關鍵詞）。 */
     isAccent?: (text: string) => boolean;
-    /** 每个 token 的关键字颜色（和 tokens 一一对应，不是关键字的是 null）：有颜色的词用这个颜色的强调墨。 */
+    /** 每個 token 的關鍵字顏色（和 tokens 一一對應，不是關鍵字的是 null）：有顏色的詞用這個顏色的強調墨。 */
     tints?: ReadonlyArray<string | null>;
 }
 
-/** 把一行行 token 从上往下摆：align 决定每行的左缘。 */
+/** 把一行行 token 從上往下襬：align 決定每行的左緣。 */
 const placeRows = (
     rows: number[][],
     input: MetaphorLayoutInput,
@@ -188,7 +188,7 @@ const placeHero = (input: MetaphorLayoutInput, widths: number[], total: number):
     const before = wrapRows(tokens.slice(0, hero), widths.slice(0, hero), sideWidth);
     const after = wrapRows(tokens.slice(hero + 1), widths.slice(hero + 1), sideWidth).map(row => row.map(index => index + hero + 1));
     const rows = [...before, [hero], ...after];
-    // 前面的行贴主词左缘，后面的行贴主词右缘
+    // 前面的行貼主詞左緣，後面的行貼主詞右緣
     return placeRows(rows, input, widths, sizes, (width, rowIndex) => (rowIndex <= before.length ? 0 : heroWidth - width), FLAT);
 };
 
@@ -201,7 +201,7 @@ const placeScatter = (input: MetaphorLayoutInput, widths: number[], total: numbe
     return placeRows(rows, input, widths, sizes, (width, rowIndex) => -width / 2 + shifts[rowIndex], index => rots[index]);
 };
 
-/** 齐行：每一行放大到和最宽的那行一样宽（短的行字就大），左右对齐成一块——海报上的排法。 */
+/** 齊行：每一行放大到和最寬的那行一樣寬（短的行字就大），左右對齊成一塊——海報上的排法。 */
 const JUSTIFY_MAX = 2.6;
 
 const placeJustify = (input: MetaphorLayoutInput, widths: number[], total: number): Placed[] => {
@@ -214,11 +214,11 @@ const placeJustify = (input: MetaphorLayoutInput, widths: number[], total: numbe
         const size = clamp(target / Math.max(0.5, rowWidths[rowIndex]), 1, JUSTIFY_MAX);
         for (const index of row) sizes[index] = size;
     });
-    // 放大封顶的行不够宽：一行靠左、一行靠右
+    // 放大封頂的行不夠寬：一行靠左、一行靠右
     return placeRows(rows, input, widths, sizes, (width, rowIndex) => (rowIndex % 2 === 0 ? -target / 2 : target / 2 - width), FLAT);
 };
 
-/** 竖排：一列最多六个字，从右往左排；每个字单独摆，不走 Placed。 */
+/** 豎排：一列最多六個字，從右往左排；每個字單獨擺，不走 Placed。 */
 const COLUMN_MAX = 6;
 const COLUMN_PITCH = 1.08;
 const COLUMN_GAP = 1.3;
@@ -226,8 +226,8 @@ const COLUMN_GAP = 1.3;
 interface Slot { x: number; y: number; size: number; rot: number; half: number; }
 
 /**
- * 排一句：返回每个字的位置、每个词的包围盒和整句的包围盒，整句的中心在原点。
- * 竖排只在调用方确认是中日文短句时才选（metaphorProgram.ts 的 pickComposition）。
+ * 排一句：返回每個字的位置、每個詞的包圍盒和整句的包圍盒，整句的中心在原點。
+ * 豎排只在呼叫方確認是中日文短句時才選（metaphorProgram.ts 的 pickComposition）。
  */
 export const buildMetaphorLayout = (input: MetaphorLayoutInput): MetaphorLayout => {
     const { tokens, measure, rng } = input;

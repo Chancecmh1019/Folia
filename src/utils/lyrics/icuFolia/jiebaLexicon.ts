@@ -17,7 +17,7 @@ export const CHINESE_EXTRA_WORDS = [
 
 /**
  * Dictionary words jieba should almost never choose, re-added at load with the lowest frequency.
- * 的话 ("if") swallows the particle 的 of the far more common 说过的话 ("the words said"), giving
- * 说过/的话. Demoted, the conditional reads 可以的/话, which still keeps 的 on its host.
+ * 的話 ("if") swallows the particle 的 of the far more common 說過的話 ("the words said"), giving
+ * 說過/的話. Demoted, the conditional reads 可以的/話, which still keeps 的 on its host.
  */
 export const CHINESE_DEMOTED_WORDS = ['的话'];

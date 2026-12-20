@@ -6,13 +6,13 @@ import { buildShotIconArts, buildThemeIconArt, placeThemeIcons } from '@/compone
 import { loadLucideIcons } from '@/services/lucideIconResolver';
 
 // test/unit/visualizer/lumiere/lumiereThemeIcons.test.ts
-// 绘光的主题图标：lucide 图标的 SVG 节点展平成折线（圆、直线段、压缩写法的弧），未知名字忽略；
-// 落点按种子确定、避开文字区；没有图标或开关关闭时一枚都不画（不退回默认花）。
+// 繪光的主題圖示：lucide 圖示的 SVG 節點展平成折線（圓、直線段、壓縮寫法的弧），未知名字忽略；
+// 落點按種子確定、避開文字區；沒有圖示或開關關閉時一枚都不畫（不退回預設花）。
 const inViewBox = (points: Array<[number, number]>, tolerance = 0.05) => points.every(([x, y]) => (
     x >= -tolerance && x <= ICON_VIEWBOX + tolerance && y >= -tolerance && y <= ICON_VIEWBOX + tolerance
 ));
 
-// 图标按需加载：绘光的宿主在建场景前加载主题图标，这里同样先加载用到的。
+// 圖示按需載入：繪光的宿主在建場景前載入主題圖示，這裡同樣先載入用到的。
 beforeAll(() => loadLucideIcons(['Sun', 'Moon', 'Star', 'Flower', 'Square', 'Music', 'Heart']));
 
 describe('图标 → 折线', () => {
@@ -28,7 +28,7 @@ describe('图标 → 折线', () => {
         const [arc] = svgPathToPolylines('M10 12a2 2 0 014 0');
         expect(arc!.points.length).toBeGreaterThan(8);
         expect(arc!.points.at(-1)).toEqual([14, 12]);
-        // 半圆：中点在圆心 (12, 12) 上方或下方 2 个单位。
+        // 半圓：中點在圓心 (12, 12) 上方或下方 2 個單位。
         const middle = arc!.points[Math.floor(arc!.points.length / 2)]!;
         expect(Math.abs(Math.hypot(middle[0] - 12, middle[1] - 12) - 2)).toBeLessThan(0.05);
     });

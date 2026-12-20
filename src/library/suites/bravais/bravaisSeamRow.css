@@ -1,12 +1,12 @@
 /* src/library/suites/bravais/bravaisSeamRow.css
-   信息条横向（设置「信息条横向」）：缝从块的横向缝隙裂开成一道横跨视口的横条（data-bravais-seam-axis="y"）。
-   位置与高度由 stage 每帧写（translateY + height，useBravaisFrame）；内容按「此刻渲染的那一套」的高度排版、竖直居中，
-   开合途中被横条裁掉（翻转不重排，与竖的缝同一个做法）。开口落定后（data-bravais-seam-settled）不裁：「⋯」菜单可以伸出
-   横条，横条在视口上半时往下弹、下半时往上弹（data-bravais-seam-half）。
-   横条里的三套排法：首页窄缝 / 书脊（.bravais-seam-home-row）、完整信息条（.bravais-seam-row.is-full）、书脊
-   （.bravais-seam-row.is-spine）；首页的搜索框沿用竖的组件、在这里改成横着排。 */
+   資訊條橫向（設定「資訊條橫向」）：縫從塊的橫向縫隙裂開成一道橫跨視口的橫條（data-bravais-seam-axis="y"）。
+   位置與高度由 stage 每幀寫（translateY + height，useBravaisFrame）；內容按「此刻渲染的那一套」的高度排版、豎直居中，
+   開合途中被橫條裁掉（翻轉不重排，與豎的縫同一個做法）。開口落定後（data-bravais-seam-settled）不裁：「⋯」選單可以伸出
+   橫條，橫條在視口上半時往下彈、下半時往上彈（data-bravais-seam-half）。
+   橫條裡的三套排法：首頁窄縫 / 書脊（.bravais-seam-home-row）、完整資訊條（.bravais-seam-row.is-full）、書脊
+   （.bravais-seam-row.is-spine）；首頁的搜尋框沿用豎的元件、在這裡改成橫著排。 */
 
-/* ---------- 横条本身 ---------- */
+/* ---------- 橫條本身 ---------- */
 
 .bravais-seam[data-bravais-seam-axis='y'] {
     top: 0;
@@ -24,14 +24,14 @@
     right: 0;
     bottom: auto;
     left: 0;
-    /* 横条里的排法按横条自己的宽度换（手机竖屏等窄屏，见文件末尾的容器查询）。 */
+    /* 橫條裡的排法按橫條自己的寬度換（手機豎屏等窄屏，見檔案末尾的容器查詢）。 */
     container: bravais-seam-row / inline-size;
 }
 
-/* 横条不贴底，不给播放条留安全区（竖的缝把它绑在内边距上，内联写的，所以要 !important）。 */
+/* 橫條不貼底，不給播放條留安全區（豎的縫把它綁在內邊距上，內聯寫的，所以要 !important）。 */
 .bravais-seam[data-bravais-seam-axis='y'] .bravais-seam-body { padding-bottom: 0 !important; }
 
-/* 菜单往哪边弹：横条在视口上半时往下（竖的缝里一律往上）。 */
+/* 選單往哪邊彈：橫條在視口上半時往下（豎的縫裡一律往上）。 */
 .bravais-seam[data-bravais-seam-axis='y'][data-bravais-seam-half='top'] .bravais-seam-more-anchor > .bravais-seam-menu {
     top: calc(100% + 6px);
     bottom: auto;
@@ -42,10 +42,10 @@
     bottom: auto;
 }
 
-/* 空墙说明：横条上下哪边高就画在哪边（useBravaisFrame 写 top / height），上下留白收窄一些。 */
+/* 空牆說明：橫條上下哪邊高就畫在哪邊（useBravaisFrame 寫 top / height），上下留白收窄一些。 */
 .bravais-root[data-bravais-seam-axis='y'] .bravais-wall-hint { padding-block: 32px 96px; }
 
-/* ---------- 完整信息条 ---------- */
+/* ---------- 完整資訊條 ---------- */
 
 .bravais-seam-row {
     box-sizing: border-box;
@@ -75,13 +75,13 @@
     display: grid;
     min-height: 0;
     flex: 1 1 auto;
-    /* 标题栏按标题自己的宽度，最多占一半左右（长标题折两行）；剩下的给元数据 / 简介。 */
+    /* 標題欄按標題自己的寬度，最多佔一半左右（長標題折兩行）；剩下的給後設資料 / 簡介。 */
     grid-template-columns: fit-content(48%) minmax(0, 1fr) auto;
     align-items: stretch;
     gap: 32px;
 }
 
-/* 标题区域横过来：一对引号贴着大标题的左上与右下，大标题横排、最多两行。仍是「收起信息条」按钮。 */
+/* 標題區域橫過來：一對引號貼著大標題的左上與右下，大標題橫排、最多兩行。仍是「收起資訊條」按鈕。 */
 .bravais-seam .bravais-seam-row .bravais-seam-title-area {
     min-width: 0;
     max-height: 100%;
@@ -135,10 +135,10 @@
 .bravais-seam-row-side .bravais-seam-actions { flex-wrap: nowrap; justify-content: flex-end; }
 .bravais-seam-row-side .bravais-seam-more-anchor .bravais-seam-actions { justify-content: flex-end; }
 
-/* 「⋯ 更多」菜单：竖的缝里与按钮行同宽；横条里按钮行可能只剩两个图标（窄屏、没有播放全部时），菜单靠右、至少 200px。 */
+/* 「⋯ 更多」選單：豎的縫裡與按鈕行同寬；橫條裡按鈕行可能只剩兩個圖示（窄屏、沒有播放全部時），選單靠右、至少 200px。 */
 .bravais-seam .bravais-seam-row-side .bravais-seam-more-anchor > .bravais-seam-menu { left: auto; right: 0; min-width: 200px; }
 
-/* ---------- 书脊 ---------- */
+/* ---------- 書脊 ---------- */
 
 .bravais-seam-row.is-spine {
     display: flex;
@@ -173,7 +173,7 @@
     white-space: nowrap;
 }
 
-/* ---------- 首页窄缝 / 首页书脊 ---------- */
+/* ---------- 首頁窄縫 / 首頁書脊 ---------- */
 
 .bravais-seam-home-row {
     display: flex;
@@ -216,7 +216,7 @@
 }
 
 .bravais-seam .bravais-seam-home-row.is-compact .bravais-seam-home-tab { padding: 5px 9px; font-size: 12px; letter-spacing: 0.06em; }
-/* 页签缩成一个字（放不下全名时）：方块一些、不加字距。 */
+/* 頁籤縮成一個字（放不下全名時）：方塊一些、不加字距。 */
 .bravais-seam .bravais-seam-home-row .bravais-seam-tabs.is-short .bravais-seam-home-tab { min-width: 34px; padding-inline: 8px; letter-spacing: 0; text-align: center; }
 .bravais-seam .bravais-seam-home-row .bravais-seam-home-tab:hover:not(:disabled) { border-color: color-mix(in srgb, currentColor 26%, transparent); }
 .bravais-seam .bravais-seam-home-row .bravais-seam-home-tab.is-active {
@@ -225,8 +225,8 @@
 }
 .bravais-seam .bravais-seam-home-row .bravais-seam-home-tab:disabled { opacity: 0.35; cursor: default; }
 
-/* 导航段：「书库」、页签、扫描进度、二级切换、直达入口、管理隐藏、状态排成一行，是横条里唯一可伸缩的一段。各级退让
-   之后仍放不下（useBravaisSeamRowFit 的 overflowing）就在这一段里横向滚（滚动条不画，右边淡出提示后面还有）。 */
+/* 導航段：「書庫」、頁籤、掃描進度、二級切換、直達入口、管理隱藏、狀態排成一行，是橫條裡唯一可伸縮的一段。各級退讓
+   之後仍放不下（useBravaisSeamRowFit 的 overflowing）就在這一段裡橫向滾（捲軸不畫，右邊淡出提示後面還有）。 */
 .bravais-seam-home-row > .bravais-seam-home-row-nav {
     display: flex;
     min-width: 0;
@@ -245,10 +245,10 @@
 .bravais-seam-home-row-nav.is-overflowing { mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
 .bravais-seam-home-row.is-compact > .bravais-seam-home-row-nav { gap: 10px; }
 
-/* 中段那几块直接是导航段的一项（同一个间距、同一处滚）；容器只用来让用例找到它们。 */
+/* 中段那幾塊直接是導航段的一項（同一個間距、同一處滾）；容器只用來讓用例找到它們。 */
 .bravais-seam-home-row-body { display: contents; }
 
-/* 测量副本：各级导航段与两种账户入口，按内容宽排、看不见、不占位。 */
+/* 測量副本：各級導航段與兩種賬戶入口，按內容寬排、看不見、不佔位。 */
 .bravais-seam-home-row > .bravais-seam-home-row-measure {
     position: absolute;
     top: 0;
@@ -261,7 +261,7 @@
 }
 
 .bravais-seam-home-row-measure > * { width: max-content; flex: none; }
-/* 带名字的账户入口与真的那个一样封顶（.bravais-seam-row-account），长昵称不会让账户提早缩成头像。 */
+/* 帶名字的賬戶入口與真的那個一樣封頂（.bravais-seam-row-account），長暱稱不會讓賬戶提早縮成頭像。 */
 .bravais-seam-home-row-measure > [data-bravais-row-measure='account-full'] { max-width: 220px; }
 .bravais-seam-home-row-measure > .bravais-seam-home-row-nav { display: flex; align-items: center; gap: 16px; }
 .bravais-seam-home-row.is-compact .bravais-seam-home-row-measure > .bravais-seam-home-row-nav { gap: 10px; }
@@ -295,7 +295,7 @@
 .bravais-seam-home-row button.bravais-seam-section:hover { color: var(--text-primary, #f7f4ee); background: color-mix(in srgb, currentColor 8%, transparent); }
 .bravais-seam-home-row .bravais-seam-section.is-active { color: var(--text-accent, var(--text-primary, #f7f4ee)); }
 
-/* 二级切换的选中：强调色 + 底下一道细线（竖的缝里是侧边那一道）。 */
+/* 二級切換的選中：強調色 + 底下一道細線（豎的縫裡是側邊那一道）。 */
 .bravais-seam-home-row .bravais-seam-section.is-active::before {
     position: absolute;
     right: 9px;
@@ -313,7 +313,7 @@
     animation: bravais-seam-fade-in 180ms ease-out;
 }
 
-/* 直达入口：一道竖的分隔线，后面一排横的短名按钮。 */
+/* 直達入口：一道豎的分隔線，後面一排橫的短名按鈕。 */
 .bravais-seam-home-row .bravais-seam-home-jumps { display: flex; width: auto; align-items: center; }
 .bravais-seam-home-row .bravais-seam-shortcuts-wrap { flex-direction: row; align-items: center; gap: 10px; padding-top: 0; }
 .bravais-seam-home-row .bravais-seam-shortcuts-rule { width: 1px; height: 18px; margin: 0; }
@@ -333,7 +333,7 @@
 .bravais-seam-home-row button.bravais-seam-shortcut:hover { color: var(--text-primary, #f7f4ee); background: color-mix(in srgb, currentColor 8%, transparent); }
 :root[data-reduce-motion~='lattice'] .bravais-seam-home-row .bravais-seam-shortcut { transition: none; }
 
-/* 管理隐藏：标题 + 两个按钮排成一行。 */
+/* 管理隱藏：標題 + 兩個按鈕排成一行。 */
 .bravais-seam-home-row .bravais-seam-manage {
     width: auto;
     flex-direction: row;
@@ -360,7 +360,7 @@
 .bravais-seam-home-row .bravais-seam-account { width: auto; }
 .bravais-seam-home-row .bravais-account-switcher { width: auto; }
 
-/* 账户入口：横条里头像与名字横排（竖的窄缝太窄才竖排）。 */
+/* 賬戶入口：橫條裡頭像與名字橫排（豎的窄縫太窄才豎排）。 */
 .bravais-seam .bravais-seam-home-row .bravais-account-entry {
     width: auto;
     flex-direction: row;
@@ -370,10 +370,10 @@
 
 .bravais-seam-home-row .bravais-account-connect .is-name { white-space: nowrap; }
 
-/* 工具格排成一行；「⋯」菜单从工具格弹出（层级高于账户入口）。 */
+/* 工具格排成一行；「⋯」選單從工具格彈出（層級高於賬戶入口）。 */
 .bravais-seam-home-row > .bravais-seam-dock { z-index: 4; width: auto; flex-direction: row; align-items: center; gap: 10px; }
 .bravais-seam-home-row .bravais-seam-tools { display: flex; gap: 6px; }
-/* 本页一组（方案 C）在一行里排在工具格前面，细线竖过来。 */
+/* 本頁一組（方案 C）在一行裡排在工具格前面，細線豎過來。 */
 .bravais-seam-home-row .bravais-seam-tools.is-page { margin: 0 9px 0 0 !important; }
 .bravais-seam-home-row .bravais-seam-tools.is-page::after { top: 8px; right: -10px; bottom: 8px; left: auto; width: 1px; height: auto; }
 .bravais-seam-home-row .bravais-seam-tools .bravais-seam-icon { width: 38px; height: 38px; }
@@ -382,7 +382,7 @@
 .bravais-seam-home-row .bravais-seam-notice { margin-top: 0; }
 .bravais-seam-home-row .bravais-seam-menu.is-home { right: 0; left: auto; min-width: 200px; }
 
-/* ---------- 首页的搜索框（沿用 BravaisSeamSearch）：面包屑一行，下面输入框与「搜索」并排，说明在最后 ---------- */
+/* ---------- 首頁的搜尋框（沿用 BravaisSeamSearch）：麵包屑一行，下面輸入框與「搜尋」並排，說明在最後 ---------- */
 
 .bravais-seam[data-bravais-seam-axis='y'] .bravais-seam-search {
     display: grid;
@@ -398,13 +398,13 @@
 .bravais-seam[data-bravais-seam-axis='y'] .bravais-seam-search > .bravais-search-form { max-width: 720px; grid-column: 1; }
 .bravais-seam[data-bravais-seam-axis='y'] .bravais-seam-search > .bravais-form-buttons { grid-column: 2; grid-row: 2; align-self: center; }
 .bravais-seam[data-bravais-seam-axis='y'] .bravais-seam-search > .bravais-search-hint { margin: 0; grid-column: 1 / -1; }
-/* 搜索历史在「搜索」按钮那一行之后，占满整条缝的宽度（否则会被自动放置挤到第一列）。 */
+/* 搜尋歷史在「搜尋」按鈕那一行之後，佔滿整條縫的寬度（否則會被自動放置擠到第一列）。 */
 .bravais-seam[data-bravais-seam-axis='y'] .bravais-seam-search > .bravais-search-history { grid-column: 1 / -1; }
 
-/* ---------- 窄的横条（手机竖屏等，横条宽度 < 600px） ----------
-   完整信息条：三栏改成上下两行——上面是标题（一行，字号收小），下面左边是计数 / 简介、右边是一排只有图标的动作
-   （文字仍在按钮里，读屏照读）。面包屑与过滤位共用第一行，过滤位收窄。书脊：计数不画，标题拿到剩下的宽度。
-   这个文件比 bravais.css 先加载，同优先级的规则会被它盖掉，所以这里的选择器都带上 .bravais-seam。 */
+/* ---------- 窄的橫條（手機豎屏等，橫條寬度 < 600px） ----------
+   完整資訊條：三欄改成上下兩行——上面是標題（一行，字號收小），下面左邊是計數 / 簡介、右邊是一排只有圖示的動作
+   （文字仍在按鈕裡，讀屏照讀）。麵包屑與過濾位共用第一行，過濾位收窄。書脊：計數不畫，標題拿到剩下的寬度。
+   這個檔案比 bravais.css 先載入，同優先順序的規則會被它蓋掉，所以這裡的選擇器都帶上 .bravais-seam。 */
 @container bravais-seam-row (max-width: 600px) {
     .bravais-seam .bravais-seam-row.is-full { gap: 6px; padding: 8px 14px 10px; }
     .bravais-seam .bravais-seam-row-head { gap: 10px; min-height: 30px; }
@@ -424,7 +424,7 @@
     .bravais-seam .bravais-seam-row .bravais-seam-quote { display: none; }
     .bravais-seam .bravais-seam-row.is-full .bravais-seam-vtitle { font-size: 26px !important; -webkit-line-clamp: 1; }
 
-    /* 动作只留图标：按钮里的字收成 0 号（仍是按钮的可访问名），图标尺寸是写死的。 */
+    /* 動作只留圖示：按鈕裡的字收成 0 號（仍是按鈕的可訪問名），圖示尺寸是寫死的。 */
     .bravais-seam .bravais-seam-row-side .bravais-seam-actions { gap: 2px; }
     .bravais-seam .bravais-seam-row-side .bravais-chrome-button {
         min-width: 36px;

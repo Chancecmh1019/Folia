@@ -30,27 +30,27 @@ import { PONDER_AUTO_ADVANCE_MS, type PonderRect } from '../../types/ponder';
 import type { Theme } from '../../types';
 
 // src/components/ponder/PonderStage.tsx
-// 教程层本体。这是懒加载 chunk 的根 —— animejs 只经由 usePonderTimeline 进到这条链里。
+// 教程層本體。這是懶載入 chunk 的根 —— animejs 只經由 usePonderTimeline 進到這條鏈裡。
 //
-// 矩形在进入瞬间采一次就定住，不订阅任何东西：底栏基线是 React 之外的 MotionValue、
-// Lattice 相机也绕过 React，订阅既拿不到正确值也违反 guardrails。窗口尺寸变了才重采一次。
+// 矩形在進入瞬間採一次就定住，不訂閱任何東西：底欄基線是 React 之外的 MotionValue、
+// Lattice 相機也繞過 React，訂閱既拿不到正確值也違反 guardrails。視窗尺寸變了才重採一次。
 //
-// 退场那一小段（ponderMotion 的 base 时长）里 store 的 session 已经是 null 了，这一层却还要留在屏幕上。所以这里存一份
-// 最后的 session 快照，整棵树在退场期间继续按它渲染 —— 少了这一步，关闭时会先整屏闪成空白
-// 再淡出，等于没有退场动画。
+// 退場那一小段（ponderMotion 的 base 時長）裡 store 的 session 已經是 null 了，這一層卻還要留在螢幕上。所以這裡存一份
+// 最後的 session 快照，整棵樹在退場期間繼續按它渲染 —— 少了這一步，關閉時會先整屏閃成空白
+// 再淡出，等於沒有退場動畫。
 
-/** resize 后等这么久再重采，避免拖动窗口时连续重建时间线。 */
+/** resize 後等這麼久再重採，避免拖動視窗時連續重建時間線。 */
 const RESAMPLE_DEBOUNCE_MS = 250;
 
-/** 「本页可单独思索的组件」那张浮层卡占掉的右侧宽度（卡宽 224 + 右边距）。 */
+/** 「本頁可單獨思索的元件」那張浮層卡佔掉的右側寬度（卡寬 224 + 右邊距）。 */
 const RELATED_PANEL_GUTTER_PX = 248;
 
-/** 骨架离那块屏的边至少这么远。 */
+/** 骨架離那塊屏的邊至少這麼遠。 */
 const SCREEN_INSET_PX = 20;
 
 const readViewport = () => ({ width: window.innerWidth, height: window.innerHeight });
 
-/** 时间线重建的那一刻（窗口变了）用户是不是停着的。 */
+/** 時間線重建的那一刻（視窗變了）使用者是不是停著的。 */
 const readPaused = () => usePonderStore.getState().isPaused;
 
 type PonderStageProps = {
@@ -67,7 +67,7 @@ const readRect = (selector: string): PonderRect | null => {
     if (rect.width <= 0 && rect.height <= 0) {
         return null;
     }
-    // 圆角照量：真实界面里是圆按钮，骨架就该是圆的。
+    // 圓角照量：真實介面裡是圓按鈕，骨架就該是圓的。
     const radius = window.getComputedStyle(element).borderRadius;
     return {
         left: rect.left,
@@ -88,7 +88,7 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
     const stepScene = usePonderStore(state => state.stepScene);
     const setPaused = usePonderStore(state => state.setPaused);
 
-    // 退场期间 liveSession 已经是 null，但这一层还要按最后那次会话继续渲染到退场播完。
+    // 退場期間 liveSession 已經是 null，但這一層還要按最後那次會話繼續渲染到退場播完。
     const lastSessionRef = useRef(liveSession);
     if (liveSession) {
         lastSessionRef.current = liveSession;
@@ -98,9 +98,9 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
 
     const target = session ? findPonderTarget(session.targetId) : null;
 
-    // 章节按「此刻讲不讲得通」过滤：目标是按组件划分的，一个组件里却不是每件事都始终存在 ——
-    // 两个槽位可以放十个动作中的任意两个，没放随机时就不该有「随机其实是洗一次牌」这一章。
-    // 只在进入或换目标时求值一次，教程跑着的时候章节数不会变。
+    // 章節按「此刻講不講得通」過濾：目標是按元件劃分的，一個元件裡卻不是每件事都始終存在 ——
+    // 兩個槽位可以放十個動作中的任意兩個，沒放隨機時就不該有「隨機其實是洗一次牌」這一章。
+    // 只在進入或換目標時求值一次，教程跑著的時候章節數不會變。
     const scenes = useMemo(
         () => (target ? target.scenes.filter(candidate => candidate.isAvailable?.() !== false) : []),
         [target],
@@ -109,9 +109,9 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
 
     const nodesRef = useRef(createPonderStageNodes());
     const [rects, setRects] = useState<Record<string, PonderRect>>({});
-    // 窗口尺寸和骨架矩形同一个口径：进入时采一次，窗口变了才和矩形一起重采。
+    // 視窗尺寸和骨架矩形同一個口徑：進入時採一次，視窗變了才和矩形一起重採。
     const [viewport, setViewport] = useState(readViewport);
-    // 骨架画在上面的那块屏。列了相关组件就在两侧给那张浮层卡让出位置，卡才不压在屏上。
+    // 骨架畫在上面的那塊屏。列了相關元件就在兩側給那張浮層卡讓出位置，卡才不壓在屏上。
     const screen = useMemo(
         () => ponderStageScreen(viewport, target?.relatedTargetIds ? RELATED_PANEL_GUTTER_PX : 0),
         [viewport, target],
@@ -121,8 +121,8 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
     const snapshotTargetIdRef = useRef<string | null>(null);
     const sampledTokenRef = useRef(-1);
 
-    // 换场景或换目标时，节点表必须先清空 —— 上一场景的字幕节点已经卸载，留着会让
-    // 时间线对着 detached 节点写属性。
+    // 換場景或換目標時，節點表必須先清空 —— 上一場景的字幕節點已經解除安裝，留著會讓
+    // 時間線對著 detached 節點寫屬性。
     useLayoutEffect(() => {
         nodesRef.current = createPonderStageNodes();
     }, [session?.targetId, session?.sceneIndex]);
@@ -148,9 +148,9 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
             );
             sampledTokenRef.current = sampleToken;
         }
-        // 先按真实位置解析，再把整幅图等比装进那块屏。
-        // 必须在这里一次性做完：骨架、聚焦框、光标全都消费这同一份 rects，
-        // 任何一处单独变换都会让它们互相错位。
+        // 先按真實位置解析，再把整幅圖等比裝進那塊屏。
+        // 必須在這裡一次性做完：骨架、聚焦框、游標全都消費這同一份 rects，
+        // 任何一處單獨變換都會讓它們互相錯位。
         setRects(fitRectsToStage({
             rects: resolvePonderAnchors(scene.anchors, {
                 readRect: selector => domRectSnapshotRef.current[selector] ?? null,
@@ -190,9 +190,9 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
     const plan = useMemo(() => (scene ? compilePonderScene(scene) : null), [scene]);
     const ticks = useMemo(() => (plan ? keyframeTicks(plan) : []), [plan]);
 
-    // 一章播完停下，由卡片接手。isFinished 是离散事实，可以进 state。
+    // 一章播完停下，由卡片接手。isFinished 是離散事實，可以進 state。
     const [isFinished, setIsFinished] = useState(false);
-    // 读条被取消过没有。取消是单向的：这一章里一旦取消，就不再自己往下走。
+    // 讀條被取消過沒有。取消是單向的：這一章裡一旦取消，就不再自己往下走。
     const [autoAdvanceCancelled, setAutoAdvanceCancelled] = useState(false);
     useLayoutEffect(() => {
         setIsFinished(false);
@@ -204,10 +204,10 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
     const isAutoAdvancing = isFinished && hasNextScene && !isPaused && !autoAdvanceCancelled && !isLeaving;
 
     /**
-     * 读条走完就进下一章。
+     * 讀條走完就進下一章。
      *
-     * 暂停、把指针移到「下一章」上、或者在读条期间按任意键都会取消它 —— 这三件事
-     * 都说明用户此刻在看这一屏，而不是在等下一章。
+     * 暫停、把指標移到「下一章」上、或者在讀條期間按任意鍵都會取消它 —— 這三件事
+     * 都說明使用者此刻在看這一屏，而不是在等下一章。
      */
     useEffect(() => {
         if (!isAutoAdvancing) {
@@ -217,11 +217,11 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
         return () => window.clearTimeout(timer);
     }, [isAutoAdvancing, stepScene, scenes.length]);
 
-    // 按键的取消由 usePonderSessionKeys 转发进来：它在 capture 阶段把认不出的键
-    // stopImmediatePropagation 掉，在外面再挂一个 keydown 监听是收不到的。
+    // 按鍵的取消由 usePonderSessionKeys 轉發進來：它在 capture 階段把認不出的鍵
+    // stopImmediatePropagation 掉，在外面再掛一個 keydown 監聽是收不到的。
     const cancelAutoAdvance = useCallback(() => setAutoAdvanceCancelled(true), []);
 
-    // 时间线回到了前面（重播、跳关键帧、窗口变了重建）：「这一章播完了」就不再成立，「下一章」和读条都该收起来。
+    // 時間線回到了前面（重播、跳關鍵幀、視窗變了重建）：「這一章播完了」就不再成立，「下一章」和讀條都該收起來。
     const handleRewind = useCallback(() => {
         setIsFinished(false);
         setAutoAdvanceCancelled(false);
@@ -238,14 +238,14 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
     });
 
     usePonderSessionKeys({
-        // 退场那几帧按 liveSession 判：会话已经关了，键盘就该立刻还给底下的界面。
+        // 退場那幾幀按 liveSession 判：會話已經關了，鍵盤就該立刻還給底下的介面。
         isActive: Boolean(liveSession),
         sceneCount: scenes.length,
         controlsRef,
         onAnyKey: cancelAutoAdvance,
     });
 
-    /** 屏幕上的关键帧跳转：时间线那头已经停了，这里把播放键的图标同步成暂停态。 */
+    /** 螢幕上的關鍵幀跳轉：時間線那頭已經停了，這裡把播放鍵的圖示同步成暫停態。 */
     const seekKeyframe = (seek: (controls: PonderTimelineControls) => void) => {
         const controls = controlsRef.current;
         if (!controls) return;
@@ -253,7 +253,7 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
         setPaused(true);
     };
 
-    // 画在窗口之外的套件部件（提示气泡）靠它知道深浅。
+    // 畫在視窗之外的套件部件（提示氣泡）靠它知道深淺。
     const kitTheme = useMemo(() => ({ isDaylight, theme }), [isDaylight, theme]);
 
     if (!session || !target || !scene || !plan) {
@@ -263,7 +263,7 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
     const layer = ponderLayerMotion(calm);
     const nextScene = scenes[session.sceneIndex + 1];
 
-    /** 从头播这一章。暂停着的时候按重播也是「播」，播放键要跟着变回去。 */
+    /** 從頭播這一章。暫停著的時候按重播也是「播」，播放鍵要跟著變回去。 */
     const restartChapter = () => {
         controlsRef.current?.restart();
         setPaused(false);
@@ -271,7 +271,7 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
 
     const runAction = () => {
         if (!scene.action) return;
-        // 外链不关教程：看完文档回来还想接着看这一章。
+        // 外鏈不關教程：看完文件回來還想接著看這一章。
         if (scene.action.kind === 'openUrl') {
             openPonderActionUrl(scene.action.url);
             return;
@@ -280,21 +280,21 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
             openVisualizerSettingsFromPonder(scene.action.section as VisualizerSettingsSection);
             return;
         }
-        // 顺序和「还要收掉哪几层」都在 openSettingsFromPonder 里 ——
-        // 设置窗口是整个应用里最低的浮层，漏关一层就会把它盖住。
+        // 順序和「還要收掉哪幾層」都在 openSettingsFromPonder 裡 ——
+        // 設定視窗是整個應用裡最低的浮層，漏關一層就會把它蓋住。
         openSettingsFromPonder(scene.action.anchorId as SettingsAnchorId);
     };
 
     return (
         <motion.div
             {...layer.backdrop}
-            // 接管键盘：底下那些全局热键靠这个属性让路，这也是 G 不会在教程里再次触发的原因。
-            // 退场期间就该摘掉 —— 教程已经关了，底下的热键不必再等退场播完。
+            // 接管鍵盤：底下那些全域性熱鍵靠這個屬性讓路，這也是 G 不會在教程裡再次觸發的原因。
+            // 退場期間就該摘掉 —— 教程已經關了，底下的熱鍵不必再等退場播完。
             data-folia-keyboard-window={isLeaving ? undefined : 'true'}
             data-testid="ponder-stage"
-            // z-[220]：压过状态 toast（210），教程是全屏接管，不该被任何东西盖住。
-            // backdrop-blur 让底下的真实界面退成一团轮廓而不是仍然可读的文字：
-            // 保留「这是同一个地方」的空间感，又不至于和骨架抢注意力。
+            // z-[220]：壓過狀態 toast（210），教程是全屏接管，不該被任何東西蓋住。
+            // backdrop-blur 讓底下的真實介面退成一團輪廓而不是仍然可讀的文字：
+            // 保留「這是同一個地方」的空間感，又不至於和骨架搶注意力。
             className={`fixed inset-0 z-[220] overflow-hidden bg-[var(--pd-veil)] backdrop-blur-md ${isLeaving ? 'pointer-events-none' : ''}`}
             style={ponderLayerTokens(isDaylight, theme)}
             role="dialog"
@@ -303,8 +303,8 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
         >
             <div className="st-window absolute inset-0 text-[color:var(--st-t1)]" style={ponderWindowTokens(isDaylight, theme, calm)}>
                 <SettingsKitThemeContext.Provider value={kitTheme}>
-                    {/* 画面：一块屏，骨架和会动的那几个都画在它上面。位移和缩放只挂在这一层：底衬要一直铺满，
-                        跟着缩会在四边露出没盖住的真实界面；外框那几处只跟着底衬淡入。 */}
+                    {/* 畫面：一塊屏，骨架和會動的那幾個都畫在它上面。位移和縮放只掛在這一層：底襯要一直鋪滿，
+                        跟著縮會在四邊露出沒蓋住的真實介面；外框那幾處只跟著底襯淡入。 */}
                     <motion.div {...layer.panel} data-ponder-stage-content className="absolute inset-0">
                         <div
                             data-ponder-screen
@@ -324,13 +324,13 @@ const PonderStage: React.FC<PonderStageProps> = ({ theme, isDaylight }) => {
                         title={t(target.titleKey)}
                         chapters={scenes.map(candidate => t(candidate.titleKey))}
                         sceneIndex={session.sceneIndex}
-                        // 播完了也画成「播放」：这时再按它是从头看这一章。
+                        // 播完了也畫成「播放」：這時再按它是從頭看這一章。
                         isPaused={isPaused || isFinished}
                         ticks={ticks}
                         nodes={nodesRef.current}
                         screen={screen}
                         calm={calm}
-                        // 点当前这一段是重播这一章；点别的段换到那一章。
+                        // 點當前這一段是重播這一章；點別的段換到那一章。
                         onSelectChapter={index => (
                             index === session.sceneIndex ? restartChapter() : openPonder(session.targetId, index)
                         )}

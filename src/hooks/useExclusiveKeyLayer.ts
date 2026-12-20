@@ -1,17 +1,17 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
 // src/hooks/useExclusiveKeyLayer.ts
-// 会阻塞流程的层（账户的登录 / 切换确认）显示时独占不带修饰键的按键：在 window 的捕获阶段接管。
-// 原是 TUI 账户层的 useLibraryTuiAccountKeys，B10 起 bravais 缝里的登录态 / 确认态共用（suite 之间不能互相 import）。
-// 这类层本身就是最上层、必须有人答复，所以不靠「目标在不在输入框里」「有没有上层窗口」让路：
-// - 不带修饰键的按键一律截住（stopPropagation），底下的页面、命令面板的打字即筛选、全局的空格播放 / 暂停都收不到；
-//   可打印字符与处理了的键还会 preventDefault（不落进任何输入框、空格不滚动页面）。
-// - 带 Ctrl / Alt / Meta 的组合键与 Tab 放过：浏览器与开发者工具的快捷键、Ctrl+K 命令面板与键盘焦点照常。
-// - 焦点在层自己的按钮上时，Enter / 空格交还给按钮（原生激活），不当成「主动作」。
-// - Enter / Escape 不响应长按重复。
-// 层要同时挂 data-folia-keyboard-window（全局热键与各 suite 的按键看到它会让路）；监听只在 isActive 时装上。
+// 會阻塞流程的層（賬戶的登入 / 切換確認）顯示時獨佔不帶修飾鍵的按鍵：在 window 的捕獲階段接管。
+// 原是 TUI 賬戶層的 useLibraryTuiAccountKeys，B10 起 bravais 縫裡的登入態 / 確認態共用（suite 之間不能互相 import）。
+// 這類層本身就是最上層、必須有人答覆，所以不靠「目標在不在輸入框裡」「有沒有上層視窗」讓路：
+// - 不帶修飾鍵的按鍵一律截住（stopPropagation），底下的頁面、命令面板的打字即篩選、全域性的空格播放 / 暫停都收不到；
+//   可列印字元與處理了的鍵還會 preventDefault（不落進任何輸入框、空格不滾動頁面）。
+// - 帶 Ctrl / Alt / Meta 的組合鍵與 Tab 放過：瀏覽器與開發者工具的快捷鍵、Ctrl+K 命令面板與鍵盤焦點照常。
+// - 焦點在層自己的按鈕上時，Enter / 空格交還給按鈕（原生啟用），不當成「主動作」。
+// - Enter / Escape 不響應長按重複。
+// 層要同時掛 data-folia-keyboard-window（全域性熱鍵與各 suite 的按鍵看到它會讓路）；監聽只在 isActive 時裝上。
 
-/** 处理一次按键；返回 true 表示处理了（会 preventDefault）。 */
+/** 處理一次按鍵；返回 true 表示處理了（會 preventDefault）。 */
 export type ExclusiveKeyHandler = (key: string, event: KeyboardEvent) => boolean;
 
 export const useExclusiveKeyLayer = ({
@@ -20,11 +20,11 @@ export const useExclusiveKeyLayer = ({
     onKey,
 }: {
     isActive: boolean;
-    /** 层的根元素：判断焦点是不是在它自己的按钮上。 */
+    /** 層的根元素：判斷焦點是不是在它自己的按鈕上。 */
     containerRef: RefObject<HTMLElement | null>;
     onKey: ExclusiveKeyHandler;
 }) => {
-    // 监听只装一次，回调每次渲染换成最新的。
+    // 監聽只裝一次，回撥每次渲染換成最新的。
     const latest = useRef(onKey);
     latest.current = onKey;
 

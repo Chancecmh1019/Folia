@@ -10,7 +10,7 @@ const PREVIEW_OPACITY = 0.55;
 
 export interface TrackTitleNavigatorProps {
     title: string;
-    /** 当前曲目的稳定身份；相邻两首同名时 title 不变，只能靠它识别换歌 */
+    /** 當前曲目的穩定身份；相鄰兩首同名時 title 不變，只能靠它識別換歌 */
     trackKey: string;
     prevTitle: string | null;
     nextTitle: string | null;
@@ -26,12 +26,12 @@ export interface TrackTitleNavigatorProps {
 }
 
 /**
- * 浮动播放条的标题区：悬浮时在标题两侧浮出上一首/下一首箭头，
- * 指针靠近某一侧时标题淡出、半透明预览该方向的曲目标题，移开即还原。
- * 切歌后的确认窗口行为见 useTrackTitlePreview。
+ * 浮動播放條的標題區：懸浮時在標題兩側浮出上一首/下一首箭頭，
+ * 指標靠近某一側時標題淡出、半透明預覽該方向的曲目標題，移開即還原。
+ * 切歌后的確認視窗行為見 useTrackTitlePreview。
  *
- * 只有箭头按钮自身会触发切歌并阻止冒泡；标题区其余部分的点击照常冒泡给胶囊，
- * 保留「点击进度条导航到 player 页」的既有行为。
+ * 只有箭頭按鈕自身會觸發切歌並阻止冒泡；標題區其餘部分的點選照常冒泡給膠囊，
+ * 保留「點選進度條導航到 player 頁」的既有行為。
  */
 const TrackTitleNavigator: React.FC<TrackTitleNavigatorProps> = ({
     title,
@@ -58,7 +58,7 @@ const TrackTitleNavigator: React.FC<TrackTitleNavigatorProps> = ({
         leaveZone,
         beginSwitch,
     } = useTrackTitlePreview({ title, trackKey, prevTitle, nextTitle, disabled });
-    // 主指针是触屏时没有悬停可言，箭头常显，等同开了“始终显示切歌按钮”（progress-bar v3）。
+    // 主指標是觸屏時沒有懸停可言，箭頭常顯，等同開了“始終顯示切歌按鈕”（progress-bar v3）。
     const supportsFinePointer = useSupportsFinePointer();
     const alwaysShowArrows = usePlayerChromeSettingsStore(state => state.alwaysShowTrackSwitchButtons) || !supportsFinePointer;
 
@@ -88,8 +88,8 @@ const TrackTitleNavigator: React.FC<TrackTitleNavigatorProps> = ({
                 title={target || label}
                 className={arrowClass}
                 style={{ color }}
-                // 手指没有悬停，预告改成按住：按下就预告那一侧的曲名，抬起（click）切歌，滑出箭头取消。
-                // 触屏按下时浏览器会把指针隐式捕获到按钮上，先放掉，滑出去才会有 pointerleave、抬起也不再算点到按钮。
+                // 手指沒有懸停，預告改成按住：按下就預告那一側的曲名，抬起（click）切歌，滑出箭頭取消。
+                // 觸屏按下時瀏覽器會把指標隱式捕獲到按鈕上，先放掉，滑出去才會有 pointerleave、抬起也不再算點到按鈕。
                 onPointerDown={(e) => {
                     if (e.pointerType !== 'touch') return;
                     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
@@ -104,7 +104,7 @@ const TrackTitleNavigator: React.FC<TrackTitleNavigatorProps> = ({
                     if (e.pointerType === 'touch') leaveZone();
                 }}
                 onClick={(e) => {
-                    // 必须拦住冒泡：胶囊自身的 onClick 会导航到 player 页
+                    // 必須攔住冒泡：膠囊自身的 onClick 會導航到 player 頁
                     e.stopPropagation();
                     beginSwitch(side);
                     (side === 'prev' ? onPrev : onNext)();
@@ -117,8 +117,8 @@ const TrackTitleNavigator: React.FC<TrackTitleNavigatorProps> = ({
 
     return (
         <div className="group/title relative min-w-0 select-none px-1">
-            {/* 感应区比箭头宽，指针「靠近」箭头即可预览；区内非箭头处的点击不拦截。
-                只认鼠标和笔：手指点完后浏览器补发的 mouseenter 会让预告一直挂着，手指的预告走箭头上的按住。 */}
+            {/* 感應區比箭頭寬，指標「靠近」箭頭即可預覽；區內非箭頭處的點選不攔截。
+                只認滑鼠和筆：手指點完後瀏覽器補發的 mouseenter 會讓預告一直掛著，手指的預告走箭頭上的按住。 */}
             <div
                 className={`${zoneClass} left-0 w-14 justify-start pl-1`}
                 onPointerEnter={(e) => { if (e.pointerType !== 'touch') enterZone('prev'); }}
@@ -135,11 +135,11 @@ const TrackTitleNavigator: React.FC<TrackTitleNavigatorProps> = ({
             </div>
 
             <div className="pointer-events-none relative h-6">
-                {/* 整个文字块必须 pointer-events-none：它是 position:relative 且 DOM 序在感应区之后，
-                    定位元素后来居上会盖住两侧箭头，导致悬浮和点击全部失效。
-                    左右各让出 w-14 也是同一原因——绝对定位相对 padding box，inset-0 会铺到箭头上。 */}
-                {/* 当前曲目层：key 只在需要入场动画时递增（且单调），不会和退场中的同 key 元素撞车。
-                    点箭头后 displayTitle 立刻变成目标曲名，与预览层同文同位，看上去就是文字由半透明提亮 */}
+                {/* 整個文字塊必須 pointer-events-none：它是 position:relative 且 DOM 序在感應區之後，
+                    定位元素後來居上會蓋住兩側箭頭，導致懸浮和點選全部失效。
+                    左右各讓出 w-14 也是同一原因——絕對定位相對 padding box，inset-0 會鋪到箭頭上。 */}
+                {/* 當前曲目層：key 只在需要入場動畫時遞增（且單調），不會和退場中的同 key 元素撞車。
+                    點箭頭後 displayTitle 立刻變成目標曲名，與預覽層同文同位，看上去就是文字由半透明提亮 */}
                 <AnimatePresence initial={false} mode="sync">
                     <motion.div
                         key={enterSeq}
@@ -153,7 +153,7 @@ const TrackTitleNavigator: React.FC<TrackTitleNavigatorProps> = ({
                     </motion.div>
                 </AnimatePresence>
 
-                {/* 预览层：纯 CSS opacity 交叉淡入，不参与 key 变化 */}
+                {/* 預覽層：純 CSS opacity 交叉淡入，不參與 key 變化 */}
                 <div
                     aria-hidden
                     className="absolute inset-y-0 left-14 right-14 flex items-center transition-opacity duration-200"

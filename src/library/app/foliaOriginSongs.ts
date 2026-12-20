@@ -10,14 +10,14 @@ import { getNavidromeConfig } from '../../services/navidromeService';
 import { omni } from '../../services/onlineMusic/omni';
 
 // src/library/app/foliaOriginSongs.ts
-// 转存与「从原歌单更新」读原歌单的那一段：把一张平台歌单 / 专辑（在线音源的，或 Navidrome 的）的歌整张读出来。
-// 和打开那张歌单的集合页走同一条读取路径：在线的是 omni.getCollectionTracks 一页页读（集合资源补页用的同一个页大小），
-// Navidrome 的是 resolveNavidromeGridViewTracks。读的过程报进度、可以取消；读不到就抛错（调用方什么都不写）。
+// 轉存與「從原歌單更新」讀原歌單的那一段：把一張平臺歌單 / 專輯（線上音源的，或 Navidrome 的）的歌整張讀出來。
+// 和開啟那張歌單的集合頁走同一條讀取路徑：線上的是 omni.getCollectionTracks 一頁頁讀（集合資源補頁用的同一個頁大小），
+// Navidrome 的是 resolveNavidromeGridViewTracks。讀的過程報進度、可以取消；讀不到就拋錯（呼叫方什麼都不寫）。
 
-/** 能转存的集合：在线音源的歌单 / 专辑，Navidrome 的歌单 / 专辑。 */
+/** 能轉存的集合：線上音源的歌單 / 專輯，Navidrome 的歌單 / 專輯。 */
 export type FoliaSavableCollection = OnlineGridViewCollectionDescriptor | NavidromeGridViewCollectionDescriptor;
 
-/** Navidrome 在出处里的来源 id（它不是在线音源，没有音源 id）。 */
+/** Navidrome 在出處裡的來源 id（它不是線上音源，沒有音源 id）。 */
 export const FOLIA_ORIGIN_NAVIDROME = 'navidrome';
 
 export type FoliaOriginReadProgress = { loaded: number; total?: number };
@@ -27,7 +27,7 @@ export type FoliaOriginReadOptions = {
     onProgress?: (progress: FoliaOriginReadProgress) => void;
 };
 
-/** 原来源现在读不了的原因；`read-failed` 带着读的时候抛出来的错。 */
+/** 原來源現在讀不了的原因；`read-failed` 帶著讀的時候丟擲來的錯。 */
 export type FoliaOriginUnreadableReason = 'source-missing' | 'source-off' | 'navidrome-unconfigured' | 'read-failed';
 
 export class FoliaOriginUnreadableError extends Error {
@@ -50,7 +50,7 @@ export const isAbortError = (error: unknown): boolean => (
     error instanceof DOMException && error.name === 'AbortError'
 );
 
-/** 附带数据要能存进数据库：存不了（里面有函数之类）的就不带，刷新时光凭 id 去读。 */
+/** 附帶資料要能存進資料庫：存不了（裡面有函式之類）的就不帶，重新整理時光憑 id 去讀。 */
 const storableCollectionData = (data: unknown): unknown => {
     if (data === undefined || data === null) return undefined;
     try {
@@ -60,7 +60,7 @@ const storableCollectionData = (data: unknown): unknown => {
     }
 };
 
-/** 一张集合在出处里怎么记。 */
+/** 一張集合在出處裡怎麼記。 */
 export const describeFoliaOrigin = (collection: FoliaSavableCollection): FoliaSaveCollectionInput['origin'] => {
     const collectionType = collection.type === 'album' ? 'album' as const : 'playlist' as const;
     if (collection.source === 'navidrome') {
@@ -76,7 +76,7 @@ export const describeFoliaOrigin = (collection: FoliaSavableCollection): FoliaSa
     };
 };
 
-/** 出处 → 能拿去读的集合描述（刷新时原歌单的页面不一定开着）。 */
+/** 出處 → 能拿去讀的集合描述（重新整理時原歌單的頁面不一定開著）。 */
 export const collectionOfFoliaOrigin = (origin: FoliaPlaylistOrigin): FoliaSavableCollection => {
     const type = origin.collectionType === 'album' ? 'album' : 'playlist';
     if (origin.sourceId === FOLIA_ORIGIN_NAVIDROME) {
@@ -92,14 +92,14 @@ export const collectionOfFoliaOrigin = (origin: FoliaPlaylistOrigin): FoliaSavab
     };
 };
 
-/** 原来源此刻在不在（不在的话不去读，直接说原因）。 */
+/** 原來源此刻在不在（不在的話不去讀，直接說原因）。 */
 export const resolveFoliaOriginSourceState = (sourceId: string): Exclude<FoliaOriginUnreadableReason, 'read-failed'> | null => {
     if (sourceId === FOLIA_ORIGIN_NAVIDROME) return getNavidromeConfig() ? null : 'navidrome-unconfigured';
     if (omni.getProviderNaming(sourceId) === null) return 'source-missing';
     return omni.isSourceSwitchedOn(sourceId) ? null : 'source-off';
 };
 
-// 一张歌单不会有这么多页；音源的 hasMore 一直为真时不让它读个没完。
+// 一張歌單不會有這麼多頁；音源的 hasMore 一直為真時不讓它讀個沒完。
 const MAX_PAGES = 200;
 
 const readOnlineCollectionSongs = async (
@@ -115,8 +115,8 @@ const readOnlineCollectionSongs = async (
         songs.push(...answer.items);
         onProgress?.({ loaded: songs.length, ...(typeof answer.total === 'number' ? { total: answer.total } : {}) });
         if (!answer.hasMore) return songs;
-        // 音源说还有，这一页却没往前走（空页，或 nextOffset 没动）：没读全，不能当成读完了
-        // （刷新会把没读到的歌算成「已不在原歌单里」）。
+        // 音源說還有，這一頁卻沒往前走（空頁，或 nextOffset 沒動）：沒讀全，不能當成讀完了
+        // （重新整理會把沒讀到的歌算成「已不在原歌單裡」）。
         if (answer.items.length === 0 || answer.nextOffset <= offset) {
             throw new Error('The source stopped answering before the end of the collection');
         }
@@ -126,8 +126,8 @@ const readOnlineCollectionSongs = async (
 };
 
 /**
- * 把一张集合的歌整张读出来，按集合里的顺序。来源不在、读失败都抛 FoliaOriginUnreadableError；取消抛 AbortError。
- * 读回来是空的不算错（调用方按「空歌单」处理）；音源说还有却读不下去的算读失败。
+ * 把一張集合的歌整張讀出來，按集合裡的順序。來源不在、讀失敗都拋 FoliaOriginUnreadableError；取消拋 AbortError。
+ * 讀回來是空的不算錯（呼叫方按「空歌單」處理）；音源說還有卻讀不下去的算讀失敗。
  */
 export const readFoliaOriginSongs = async (
     collection: FoliaSavableCollection,

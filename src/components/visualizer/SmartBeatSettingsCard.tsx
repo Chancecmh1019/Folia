@@ -5,11 +5,11 @@ import { Group, Row, Segmented, type SettingsGroupDef } from '../modal/settings/
 import type { SmartBeatMode } from '../../types';
 
 // src/components/visualizer/SmartBeatSettingsCard.tsx
-// 智能动感模式's one setting, alone on the lyric style window's 全局 tab: it is a setting of the whole picture,
+// 智慧動感模式's one setting, alone on the lyric style window's 全域性 tab: it is a setting of the whole picture,
 // over every mode's beat effects, so it sits with no one mode's panel. Each effect's own switch and
-// strength sit in the mode's settings on the 歌词动画 tab (BeatEffectsGroup.tsx), with what its model needs.
+// strength sit in the mode's settings on the 歌詞動畫 tab (BeatEffectsGroup.tsx), with what its model needs.
 // Reads and writes the settings store itself; nothing about it is a per-mode draft.
-// Three ways (SmartBeatMode): 关闭 / 只用已分析 / 开启, in that order - how much each does - and the
+// Three ways (SmartBeatMode): 關閉 / 只用已分析 / 開啟, in that order - how much each does - and the
 // note below says what the chosen one does, so "half on" never has to be guessed at.
 
 const SMART_BEAT_GROUP: SettingsGroupDef = { id: 'vis-smart-beat', titleKey: 'options.smartBeat' };

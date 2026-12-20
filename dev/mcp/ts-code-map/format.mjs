@@ -1,11 +1,11 @@
 // dev/mcp/ts-code-map/format.mjs
 
 /**
- * 紧凑文本渲染层。
+ * 緊湊文本渲染層。
  *
- * 这一层才是这个 MCP 的价值本体：原始 LSP JSON 比源码还大（VisualizerFume.tsx 的
- * documentSymbol JSON 是 244KB，文件本身才 125KB），直接透传等于什么都没省。
- * 所有工具的输出都要过这里，并且必须带上限和截断说明。
+ * 這一層才是這個 MCP 的價值本體：原始 LSP JSON 比原始碼還大（VisualizerFume.tsx 的
+ * documentSymbol JSON 是 244KB，檔案本身才 125KB），直接透傳等於什麼都沒省。
+ * 所有工具的輸出都要過這裡，並且必須帶上限和截斷說明。
  */
 
 const SYMBOL_KIND_NAMES = {
@@ -18,20 +18,20 @@ const SYMBOL_KIND_NAMES = {
 
 export const kindName = kind => SYMBOL_KIND_NAMES[kind] ?? `kind${kind}`;
 
-/** LSP 的 line 是 0-based，编辑器和 agent 说的行号是 1-based。所有对外输出都用 1-based。 */
+/** LSP 的 line 是 0-based，編輯器和 agent 說的行號是 1-based。所有對外輸出都用 1-based。 */
 export const toDisplayLine = lspLine => lspLine + 1;
 
 export const location = (relPath, lspLine) => `${relPath}:${toDisplayLine(lspLine)}`;
 
 /**
- * 统一的截断收尾。永远显式告诉调用方被截了多少，否则 agent 会把截断结果当成完整答案。
+ * 統一的截斷收尾。永遠顯式告訴呼叫方被截了多少，否則 agent 會把截斷結果當成完整答案。
  */
 export function withTruncation(lines, total, limit, hint = 'limit') {
     if (total <= lines.length) return lines.join('\n');
     return [...lines, `… 还有 ${total - lines.length} 条未显示（提高 ${hint} 查看）`].join('\n');
 }
 
-/** 折叠 hover 返回的 markdown 代码块，压成一行签名。 */
+/** 摺疊 hover 返回的 markdown 程式碼塊，壓成一行簽名。 */
 export function compactSignature(hoverContents, maxLength = 400) {
     if (!hoverContents) return '';
     const raw = typeof hoverContents === 'string' ? hoverContents
@@ -45,7 +45,7 @@ export function compactSignature(hoverContents, maxLength = 400) {
     return signature.length > maxLength ? `${signature.slice(0, maxLength)}…` : signature;
 }
 
-/** 从 hover 里摘出 JSDoc 正文（代码块之后的散文部分）。 */
+/** 從 hover 裡摘出 JSDoc 正文（程式碼塊之後的散文部分）。 */
 export function extractDoc(hoverContents, maxLength = 300) {
     const raw = typeof hoverContents?.value === 'string' ? hoverContents.value : '';
     const afterCode = raw.split('```').slice(2).join('```').trim();
@@ -55,8 +55,8 @@ export function extractDoc(hoverContents, maxLength = 300) {
 }
 
 /**
- * 符号排序：精确匹配 > 前缀匹配 > 子串匹配；同档内源码优先于测试，浅路径优先于深路径。
- * 没有这层排序时 workspace/symbol 对 "omni" 会返回 256 条无序结果。
+ * 符號排序：精確匹配 > 字首匹配 > 子串匹配；同檔內原始碼優先於測試，淺路徑優先於深路徑。
+ * 沒有這層排序時 workspace/symbol 對 "omni" 會返回 256 條無序結果。
  */
 export function rankSymbols(symbols, query, relOf) {
     const lowered = query.toLowerCase();
@@ -72,12 +72,12 @@ export function rankSymbols(symbols, query, relOf) {
     return [...symbols].sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name));
 }
 
-/** documentSymbol 只报「有成员」的种类才值得展开；函数的 children 其实是解构出来的参数。 */
+/** documentSymbol 只報「有成員」的種類才值得展開；函式的 children 其實是解構出來的引數。 */
 export const CONTAINER_KINDS = new Set([2, 3, 5, 10, 11, 19, 23]);
 
 /**
- * TS 的 SymbolKind 对 TS 特有的写法很粗糙：`const f = () => {}` 报成 var，
- * 类型别名报成 class。声明行就摆在那儿，读一眼比信 kind 数字准。
+ * TS 的 SymbolKind 對 TS 特有的寫法很粗糙：`const f = () => {}` 報成 var，
+ * 類型別名報成 class。宣告行就擺在那兒，讀一眼比信 kind 數字準。
  */
 export function refineKind(kind, sourceLine, name) {
     if (!sourceLine) return kindName(kind);
@@ -94,7 +94,7 @@ export function refineKind(kind, sourceLine, name) {
     return kindName(kind);
 }
 
-/** 影响面按目录归类，否则大符号的引用列表会刷屏。 */
+/** 影響面按目錄歸類，否則大符號的引用列表會刷屏。 */
 const AREA_RULES = [
     [/^src\/components\//, 'components'],
     [/^src\/library\//, 'library'],
@@ -112,7 +112,7 @@ const AREA_RULES = [
 
 export const areaOf = rel => AREA_RULES.find(([pattern]) => pattern.test(rel))?.[1] ?? '其他';
 
-/** 分桶渲染：每桶给计数，只列前 perBucket 个，超出的用一行说明带过。 */
+/** 分桶渲染：每桶給計數，只列前 perBucket 個，超出的用一行說明帶過。 */
 export function renderBuckets(paths, perBucket = 5) {
     const buckets = new Map();
     for (const rel of paths) {

@@ -1,18 +1,18 @@
 import type { Point } from './canvasLayout';
 
 // src/components/app/scratchpad/scratchpadTilt.ts
-// 展开整页那张倾斜的纸（设计稿 F：整张纸向右下转，设计稿 6°、实装 4°）上，屏幕坐标与纸上某个元素自己的坐标之间的换算。
-// 纸整个转了 deg 度、元素本身不再另转时，元素外接框（getBoundingClientRect）的中心正是它自己的中心转过去的位置，
-// 所以只要这个元素的外接框和它自己的宽高（offsetWidth / offsetHeight）就能换算，不用管纸绕哪一点转、里面滚了多少。
-// 不倾斜（deg 为 0）时就是减去外接框的左上角。
+// 展開整頁那張傾斜的紙（設計稿 F：整張紙向右下轉，設計稿 6°、實裝 4°）上，螢幕座標與紙上某個元素自己的座標之間的換算。
+// 紙整個轉了 deg 度、元素本身不再另轉時，元素外接框（getBoundingClientRect）的中心正是它自己的中心轉過去的位置，
+// 所以只要這個元素的外接框和它自己的寬高（offsetWidth / offsetHeight）就能換算，不用管紙繞哪一點轉、裡面滾了多少。
+// 不傾斜（deg 為 0）時就是減去外接框的左上角。
 
 /**
- * 展开整页那张纸转几度（用户 2026-11-06 从设计稿的 6° 改小）。纸怎么转（ScratchpadSheet）与指针怎么换算（三页的画布、总览）
- * 都读这一个：两边对不上时，越往下（内容越长、离外接框中心越远）框选越偏——播放队列一千多首时偏出几百像素。
+ * 展開整頁那張紙轉幾度（使用者 2026-11-06 從設計稿的 6° 改小）。紙怎麼轉（ScratchpadSheet）與指標怎麼換算（三頁的畫布、總覽）
+ * 都讀這一個：兩邊對不上時，越往下（內容越長、離外接框中心越遠）框選越偏——播放佇列一千多首時偏出幾百畫素。
  */
 export const SCRATCHPAD_TILT_DEG = 4;
 
-/** 绕原点转 deg 度（屏幕坐标系：y 朝下，正的角度顺时针）。 */
+/** 繞原點轉 deg 度（螢幕座標系：y 朝下，正的角度順時針）。 */
 export const rotatePoint = (point: Point, deg: number): Point => {
     if (deg === 0) return point;
     const rad = (deg * Math.PI) / 180;
@@ -21,10 +21,10 @@ export const rotatePoint = (point: Point, deg: number): Point => {
     return { x: point.x * cos - point.y * sin, y: point.x * sin + point.y * cos };
 };
 
-/** 换算要用到的那一点：元素的外接框与它自己的宽高。 */
+/** 換算要用到的那一點：元素的外接框與它自己的寬高。 */
 export type TiltBox = Pick<HTMLElement, 'getBoundingClientRect' | 'offsetWidth' | 'offsetHeight'>;
 
-/** 屏幕上的一点落在元素自己坐标里的哪儿（左上角是 0, 0）。 */
+/** 螢幕上的一點落在元素自己座標裡的哪兒（左上角是 0, 0）。 */
 export const clientToLocal = (element: TiltBox, client: Point, deg: number): Point => {
     const rect = element.getBoundingClientRect();
     if (deg === 0) return { x: client.x - rect.left, y: client.y - rect.top };
@@ -32,7 +32,7 @@ export const clientToLocal = (element: TiltBox, client: Point, deg: number): Poi
     return { x: turned.x + element.offsetWidth / 2, y: turned.y + element.offsetHeight / 2 };
 };
 
-/** 元素自己坐标里的一点在屏幕上的哪儿。 */
+/** 元素自己座標裡的一點在螢幕上的哪兒。 */
 export const localToClient = (element: TiltBox, local: Point, deg: number): Point => {
     const rect = element.getBoundingClientRect();
     if (deg === 0) return { x: local.x + rect.left, y: local.y + rect.top };

@@ -22,7 +22,7 @@ export const volumeCommand: CommandPaletteCommand = defineCommand({
     group: 'playback',
     title: 'Volume',
     description: 'Adjust playback volume',
-    keywords: ['volume slider', '音量', '音量条'],
+    keywords: ['volume slider', '音量', '音量條'],
     icon: Volume2,
     // A phone has volume keys of its own, so the row a finger opens leaves this out.
     surface: volumeSurface,

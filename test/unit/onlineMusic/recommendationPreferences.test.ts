@@ -21,7 +21,7 @@ import type {
 } from '@/types/onlineMusic';
 
 // test/unit/onlineMusic/recommendationPreferences.test.ts
-// 推荐偏好的共用契约：偏好项的整理、入口声明、改动检查，以及 omni 只在平台声明了能力、两个成员都有时才转交。
+// 推薦偏好的共用契約：偏好項的整理、入口宣告、改動檢查，以及 omni 只在平臺聲明瞭能力、兩個成員都有時才轉交。
 
 const providerId = 'preferences-test';
 const otherProviderId = 'preferences-other-test';

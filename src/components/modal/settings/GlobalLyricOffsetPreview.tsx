@@ -7,17 +7,17 @@ import { findLatestActiveLineIndex } from '../../../utils/appPlaybackHelpers';
 import { kitTransition, useKitReducedMotion } from './kit/motion';
 
 // src/components/modal/settings/GlobalLyricOffsetPreview.tsx
-// 全局时间偏移校准窗口的实时歌词预览：沿用 LyricPreviewPanel 的逐字渐变高亮做法，
-// 但时间源是已应用偏移的歌词时钟，再叠加“草稿偏移 - 已生效偏移”的差值，
-// 让用户在点击应用前就能看到调整后的推进位置。高频更新只写 DOM，行切换才进 React state。
-// 当前行下面有一条细线，线上的圆点是声音此刻唱到的位置：填色的边和圆点之间的距离就是草稿偏移。
+// 全域性時間偏移校準視窗的即時歌詞預覽：沿用 LyricPreviewPanel 的逐字漸變高亮做法，
+// 但時間源是已應用偏移的歌詞時鐘，再疊加“草稿偏移 - 已生效偏移”的差值，
+// 讓使用者在點選應用前就能看到調整後的推進位置。高頻更新只寫 DOM，行切換才進 React state。
+// 當前行下面有一條細線，線上的圓點是聲音此刻唱到的位置：填色的邊和圓點之間的距離就是草稿偏移。
 
 type GlobalLyricOffsetPreviewProps = {
     lyrics: LyricData | null;
     lyricCurrentTime: MotionValue<number>;
-    /** 相对已生效偏移的草稿增量（毫秒），正值表示歌词更晚出现。 */
+    /** 相對已生效偏移的草稿增量（毫秒），正值表示歌詞更晚出現。 */
     draftDeltaMs: number;
-    /** 草稿偏移本身（毫秒）：声音比预览里的歌词早这么多。 */
+    /** 草稿偏移本身（毫秒）：聲音比預覽裡的歌詞早這麼多。 */
     draftOffsetMs: number;
 };
 
@@ -28,7 +28,7 @@ type PreviewDisplay = {
 
 const EMPTY_DISPLAY: PreviewDisplay = { currentLine: null, nextLine: null };
 
-// 唱过的部分和还没唱到的部分，取设置外框给的文字颜色。
+// 唱過的部分和還沒唱到的部分，取設定外框給的文字顏色。
 const SUNG_COLOR = 'var(--st-t1)';
 const UNSUNG_COLOR = 'var(--st-t3)';
 
@@ -40,7 +40,7 @@ const buildGradient = (progress: number) => (
     `linear-gradient(to right, ${SUNG_COLOR} ${progress}%, ${UNSUNG_COLOR} ${progress}%)`
 );
 
-/** 一段带 data-start / data-end 的文字在 time 这一刻唱到了百分之几。 */
+/** 一段帶 data-start / data-end 的文字在 time 這一刻唱到了百分之幾。 */
 const readProgress = (node: HTMLElement, time: number): number => {
     const start = Number.parseFloat(node.getAttribute('data-start') || '0');
     const end = Number.parseFloat(node.getAttribute('data-end') || '0');
@@ -83,13 +83,13 @@ const GlobalLyricOffsetPreview: React.FC<GlobalLyricOffsetPreviewProps> = ({
     const wordRefs = useRef<HTMLElement[]>([]);
     const singleLineRef = useRef<HTMLSpanElement | null>(null);
     const dotRef = useRef<HTMLSpanElement | null>(null);
-    // 草稿增量和草稿偏移放进 ref，change 回调里读最新值，避免每次微调都重建订阅。
+    // 草稿增量和草稿偏移放進 ref，change 回撥裡讀最新值，避免每次微調都重建訂閱。
     const draftDeltaRef = useRef(draftDeltaMs);
     const draftOffsetRef = useRef(draftOffsetMs);
-    // 最近一次预览时间：换行后新节点首帧就能按正确进度着色，不闪回未唱状态。
+    // 最近一次預覽時間：換行後新節點首幀就能按正確進度著色，不閃回未唱狀態。
     const previewTimeRef = useRef(0);
 
-    // 把圆点放到声音此刻唱到的位置：按和填色同一套字的位置来算，偏移为零时圆点正好压在填色的边上。
+    // 把圓點放到聲音此刻唱到的位置：按和填色同一套字的位置來算，偏移為零時圓點正好壓在填色的邊上。
     const placeDot = useCallback(() => {
         const dot = dotRef.current;
         if (!dot) return;
@@ -100,7 +100,7 @@ const GlobalLyricOffsetPreview: React.FC<GlobalLyricOffsetPreviewProps> = ({
             if (!node || soundTime < Number.parseFloat(node.getAttribute('data-start') || '0')) break;
             x = node.offsetLeft + node.offsetWidth * (readProgress(node, soundTime) / 100);
         }
-        // 太长被截断的行，圆点停在看得见的那一段的末尾。
+        // 太長被截斷的行，圓點停在看得見的那一段的末尾。
         const railWidth = dot.parentElement?.clientWidth ?? x;
         dot.style.transform = `translateX(${Math.min(x, railWidth)}px)`;
     }, []);
@@ -150,7 +150,7 @@ const GlobalLyricOffsetPreview: React.FC<GlobalLyricOffsetPreviewProps> = ({
     const subLineText = currentLine?.translation || nextLine?.fullText || '';
     const isTranslation = Boolean(currentLine?.translation);
 
-    // 第一个词负责清空上一行残留的节点，逐字模式和整行模式互相排斥，各自持有自己的引用。
+    // 第一個詞負責清空上一行殘留的節點，逐字模式和整行模式互相排斥，各自持有自己的引用。
     const registerWordRef = useCallback((node: HTMLElement | null, index: number) => {
         if (index === 0) {
             wordRefs.current = [];
@@ -165,7 +165,7 @@ const GlobalLyricOffsetPreview: React.FC<GlobalLyricOffsetPreviewProps> = ({
         singleLineRef.current = node;
     }, []);
 
-    // 圆点排在这一行的字后面挂上，这时字的位置已经有了，首帧就放到位。
+    // 圓點排在這一行的字後面掛上，這時字的位置已經有了，首幀就放到位。
     const registerDotRef = useCallback((node: HTMLSpanElement | null) => {
         dotRef.current = node;
         placeDot();

@@ -13,20 +13,20 @@ import { StudioColumn, StudioHeader, StudioRow, StudioSample, StudioTextTabs, ty
 import type { PonderSurfaceDeclarations, PonderSurfaceProps as SurfaceProps } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/studio/visPlayground.surface.tsx
-// 歌词样式窗口：标题栏，左边上面是实时预览、下面一架样式图，右边一条设置栏，
-// 栏顶五个文字标签（歌词动画、背景、通用、字幕、全局）。
-// 样式架、右栏一页这两件也导出给歌词样式那张图（lyricStyle.surface.tsx）用：它画的是同一个窗口。
+// 歌詞樣式視窗：標題欄，左邊上面是即時預覽、下面一架樣式圖，右邊一條設定欄，
+// 欄頂五個文字標籤（歌詞動畫、背景、通用、字幕、全域性）。
+// 樣式架、右欄一頁這兩件也匯出給歌詞樣式那張圖（lyricStyle.surface.tsx）用：它畫的是同一個視窗。
 //
-// 这一屏本身就是被教的对象，每个部件都要能被锚点指住，所以位置一律走 visPlayground.geometry。
+// 這一屏本身就是被教的物件，每個部件都要能被錨點指住，所以位置一律走 visPlayground.geometry。
 
 type Paint = Pick<SurfaceProps, 'accent' | 'line' | 'outline'>;
 
-/** 右栏那个槽位在登记表里的名字：换页的结果层用 replaces 指向它。 */
+/** 右欄那個槽位在登記表裡的名字：換頁的結果層用 replaces 指向它。 */
 export const VIS_PANEL_STATE = 'vis-panel';
 
 const TAB_RECTS = [V.tabAnimation, V.tabBackground, V.tabCommon, V.tabSubtitle, V.tabGlobal] as const;
 
-/** 预览下面那一架样式图。chosen 是描着边的那一张。 */
+/** 預覽下面那一架樣式圖。chosen 是描著邊的那一張。 */
 export const VisStyleShelf: React.FC<Paint & { chosen: number; marker?: string }> = ({ chosen, marker, line, outline, accent }) => (
     <div {...(marker ? { [marker]: true } : {})} style={relativeRectStyle(V.shelf)}>
         <span className="absolute left-[0.4%] top-[3%] flex h-[7%] w-[12%] items-center gap-[10%]">
@@ -62,19 +62,19 @@ export const VisStyleShelf: React.FC<Paint & { chosen: number; marker?: string }
     </div>
 );
 
-/** 一页里的一组：几行控件，或者「背景」页那一格背景图（占三行的位置）。heading = 组上面有一行小标题。 */
+/** 一頁裡的一組：幾行控制元件，或者「背景」頁那一格背景圖（佔三行的位置）。heading = 組上面有一行小標題。 */
 type VisPageGroup = { heading?: boolean } & ({ rows: readonly StudioRowSpec[] } | { pictures: true });
 
-/** 右栏的一页：选中第几个标签，从上到下有哪几组。 */
+/** 右欄的一頁：選中第幾個標籤，從上到下有哪幾組。 */
 export type VisPage = { tab: number; groups: readonly VisPageGroup[] };
 
-/** 「歌词动画」页：当前样式自己的那几项。这里画的是「流光」的。 */
+/** 「歌詞動畫」頁：當前樣式自己的那幾項。這裡畫的是「流光」的。 */
 const ANIMATION_PAGE: VisPage = {
     tab: 0,
     groups: [{ heading: true, rows: [{ kind: 'toggle', on: true }, { kind: 'segmented' }, { kind: 'slider' }, { kind: 'slider' }] }],
 };
 
-/** 「背景」页：一格背景图，下面是选中的那个背景自己的几项。 */
+/** 「背景」頁：一格背景圖，下面是選中的那個背景自己的幾項。 */
 export const VIS_BACKGROUND_PAGE: VisPage = {
     tab: 1,
     groups: [
@@ -83,7 +83,7 @@ export const VIS_BACKGROUND_PAGE: VisPage = {
     ],
 };
 
-/** 「通用」页：预览文本、字体、字号、自动字重、整体透明度。 */
+/** 「通用」頁：預覽文本、字型、字號、自動字重、整體透明度。 */
 const COMMON_PAGE: VisPage = {
     tab: 2,
     groups: [{
@@ -98,8 +98,8 @@ const COMMON_PAGE: VisPage = {
 };
 
 /**
- * 「字幕」页，按真实次序：隐藏底部字幕层、副字幕内容、字幕透明度、字幕背景、非翻译歌词模糊；
- * 和声字幕一组（显示、它的背景）；字幕字体一组（继承歌词字体、字幕缩放）。
+ * 「字幕」頁，按真實次序：隱藏底部字幕層、副字幕內容、字幕透明度、字幕背景、非翻譯歌詞模糊；
+ * 和聲字幕一組（顯示、它的背景）；字幕字型一組（繼承歌詞字型、字幕縮放）。
  */
 export const VIS_SUBTITLE_PAGE: VisPage = {
     tab: 3,
@@ -119,9 +119,9 @@ export const VIS_SUBTITLE_PAGE: VisPage = {
 };
 
 /**
- * 右栏的一页：标签行、右端那颗只管本页的「默认」，再按组铺下去。
+ * 右欄的一頁：標籤行、右端那顆只管本頁的「預設」，再按組鋪下去。
  *
- * 「默认」退的只是这一页，不是整个窗口，所以它在骨架上必须始终在场、且在标签那一行的右端。
+ * 「預設」退的只是這一頁，不是整個視窗，所以它在骨架上必須始終在場、且在標籤那一行的右端。
  */
 export const VisPanelPage: React.FC<Paint & { page: VisPage; marker: string }> = ({ page, marker, line, outline, accent }) => {
     let slot = 0;
@@ -178,16 +178,16 @@ export const VisPanelPage: React.FC<Paint & { page: VisPage; marker: string }> =
     );
 };
 
-/** 这个窗口的右栏外框。 */
+/** 這個視窗的右欄外框。 */
 export const VisPanelFrame: React.FC<{ outline: string; marker?: string; children: React.ReactNode }> = ({ outline, marker, children }) => (
     <StudioColumn rect={V.panel} outline={outline} marker={marker}>{children}</StudioColumn>
 );
 
 /**
- * 歌词样式窗口。
+ * 歌詞樣式視窗。
  *
- * 最藏的是预览上那三块热区：它们完全透明，只有指针压上去才描边，所以这张图上
- * 基础层画的也是看不见的 —— 只有 `hotspots-visible` 那一层才把边框亮出来。
+ * 最藏的是預覽上那三塊熱區：它們完全透明，只有指標壓上去才描邊，所以這張圖上
+ * 基礎層畫的也是看不見的 —— 只有 `hotspots-visible` 那一層才把邊框亮出來。
  */
 const PonderVisPlaygroundSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => {
     const paint = { accent, line, outline };
@@ -209,14 +209,14 @@ const PonderVisPlaygroundSurface: React.FC<SurfaceProps> = ({ accent, line, outl
                     >
                         <Pause className="h-[42%] w-auto text-white opacity-80" />
                     </span>
-                    {/* 平时的热区：位置就在这儿，但没有描边也没有底色，看不出任何东西。 */}
+                    {/* 平時的熱區：位置就在這兒，但沒有描邊也沒有底色，看不出任何東西。 */}
                     {hotspots.map(([marker, rect]) => (
                         <span key={marker} {...{ [marker]: true }} style={relativeRectStyle(rect)} />
                     ))}
                 </StudioSample>
                 <VisStyleShelf chosen={3} marker="data-ponder-playground-shelf" {...paint} />
 
-                {/* 基础层停在「歌词动画」那一页：窗口打开时就是它。 */}
+                {/* 基礎層停在「歌詞動畫」那一頁：視窗開啟時就是它。 */}
                 <PonderSurfaceStateLayer state={VIS_PANEL_STATE} registerStateNode={registerStateNode} visible>
                     <VisPanelFrame outline={outline} marker="data-ponder-playground-panel">
                         <VisPanelPage page={ANIMATION_PAGE} marker="data-ponder-playground-rows" {...paint} />
@@ -224,7 +224,7 @@ const PonderVisPlaygroundSurface: React.FC<SurfaceProps> = ({ accent, line, outl
                 </PonderSurfaceStateLayer>
             </PonderSurfaceBase>
 
-            {/* 换到另一页：整块右栏一起换，否则标签高亮会停在上一页上。 */}
+            {/* 換到另一頁：整塊右欄一起換，否則標籤高亮會停在上一頁上。 */}
             {([
                 ['section-background', VIS_BACKGROUND_PAGE],
                 ['section-common', COMMON_PAGE],
@@ -237,7 +237,7 @@ const PonderVisPlaygroundSurface: React.FC<SurfaceProps> = ({ accent, line, outl
                 </PonderSurfaceStateLayer>
             ))}
 
-            {/* 指针压上去才显形：描边加一枚标签。 */}
+            {/* 指標壓上去才顯形：描邊加一枚標籤。 */}
             <PonderSurfaceStateLayer state="hotspots-visible" registerStateNode={registerStateNode}>
                 <div style={relativeRectStyle(V.preview)}>
                     {hotspots.map(([marker, rect], index) => (

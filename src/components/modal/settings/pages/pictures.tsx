@@ -106,7 +106,7 @@ type GridCardsPreviewProps = {
  * Seven grid cards in a row, the middle one at the centre of the grid and the two at the ends as
  * far out as a card gets. Their size and opacity come from the grid's own computeHexCardFrame, so
  * the preview cannot disagree with the grid about what the two falloff sliders do. The cover fills
- * the card with 全画幅封面 on, and the card is square with 正方形卡片 on (same area, as in the grid).
+ * the card with 全畫幅封面 on, and the card is square with 正方形卡片 on (same area, as in the grid).
  */
 export const GridCardsPreview: React.FC<GridCardsPreviewProps> = ({ minScale, minOpacity, fullBleedCover, squareCards }) => {
     const [width, height] = fullBleedCover && squareCards ? [78, 78] : [66, 90];

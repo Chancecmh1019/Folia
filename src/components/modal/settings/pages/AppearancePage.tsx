@@ -12,7 +12,7 @@ import { settingsAnchorSubview } from '../../../../utils/settingsAnchorModel';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/AppearancePage.tsx
-// The 外观 page: which lyric animation the player uses, which scene (its window holds each scene's
+// The 外觀 page: which lyric animation the player uses, which scene (its window holds each scene's
 // settings and sound tracing), light or dark, the colour theme, and how a
 // song's own theme is made and applied. The AI provider those themes are generated with is not
 // here: it is one connection shared by every AI feature, on the AI service page (pages/AiServicePage).

@@ -1,17 +1,17 @@
 import React from 'react';
 
 // src/library/suites/grid/artist/ArtistHeaderPillButton.tsx
-// 网格歌手页左上角返回键旁的一颗胶囊按钮（「加入热门歌曲」「全部歌曲」）：窄屏只剩图标，宽屏带字；
-// 不可用时照样画、变淡、点不动（能力的 enabled）。底色跟返回键走，由调用方给。
+// 網格歌手頁左上角返回鍵旁的一顆膠囊按鈕（「加入熱門歌曲」「全部歌曲」）：窄屏只剩圖示，寬屏帶字；
+// 不可用時照樣畫、變淡、點不動（能力的 enabled）。底色跟返回鍵走，由呼叫方給。
 
 type ArtistHeaderPillButtonProps = {
     icon: React.ReactNode;
     label: string;
     onClick: () => void;
     disabled?: boolean;
-    /** 返回键同一套底色与文字色（ArtistGridView 的 closeBtnBg）。 */
+    /** 返回鍵同一套底色與文字色（ArtistGridView 的 closeBtnBg）。 */
     toneClassName: string;
-    /** 让思索与测试认出它。 */
+    /** 讓思索與測試認出它。 */
     dataAction?: string;
 };
 

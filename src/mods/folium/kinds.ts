@@ -39,17 +39,17 @@ export interface FoliumKind {
 }
 
 export const FOLIUM_KINDS = {
-    visualizers: { use: '歌词动画模式', uiOnly: false, permission: null, mounts: { visualizer: 'visualizer', 'visualizer-settings': 'settings' } },
-    tunings: { use: '给声明了 Folium 可调键的内置模式调参', uiOnly: false, permission: null, mounts: { tuning: 'settings' } },
-    commands: { use: '命令：出现在模组面板与命令面板', uiOnly: true, permission: null, mounts: {} },
-    backgrounds: { use: '背景类型（出现在背景选择器，预览与导出同样生效）', uiOnly: false, permission: null, mounts: { background: 'background', 'background-settings': 'settings' } },
-    stageLayers: { use: '播放页图层', uiOnly: true, permission: 'stageLayers', mounts: { 'stage-layer': 'stageLayer' } },
-    settingsSections: { use: '模组自己的设置，显示在模组面板里该模组展开后的区域', uiOnly: false, permission: null, mounts: { 'settings-section': 'settings' } },
-    playerPanelTabs: { use: '播放器面板的标签页', uiOnly: true, permission: null, mounts: { 'panel-tab': 'panelTab' } },
-    homeTabs: { use: '首页导航末尾的整页（网格与 Bravais 首页都有），用 `folium.ui.openHomeTab` 打开', uiOnly: true, permission: null, mounts: { 'home-tab': 'homeTab' } },
-    progressButtons: { use: '进度条左右的按钮（`progress.leading` / `progress.trailing`）', uiOnly: true, permission: null, mounts: { 'progress-button': 'progressButton' } },
-    progressLayers: { use: '叠在进度条轨道上的图层', uiOnly: true, permission: null, mounts: { 'progress-layer': 'progressLayer' } },
-    styles: { use: '模组 CSS，只针对公开 part', uiOnly: true, permission: null, mounts: {} },
+    visualizers: { use: '歌詞動畫模式', uiOnly: false, permission: null, mounts: { visualizer: 'visualizer', 'visualizer-settings': 'settings' } },
+    tunings: { use: '給聲明瞭 Folium 可調鍵的內建模式調參', uiOnly: false, permission: null, mounts: { tuning: 'settings' } },
+    commands: { use: '命令：出現在模組面板與命令面板', uiOnly: true, permission: null, mounts: {} },
+    backgrounds: { use: '背景型別（出現在背景選擇器，預覽與匯出同樣生效）', uiOnly: false, permission: null, mounts: { background: 'background', 'background-settings': 'settings' } },
+    stageLayers: { use: '播放頁圖層', uiOnly: true, permission: 'stageLayers', mounts: { 'stage-layer': 'stageLayer' } },
+    settingsSections: { use: '模組自己的設定，顯示在模組面板裡該模組展開後的區域', uiOnly: false, permission: null, mounts: { 'settings-section': 'settings' } },
+    playerPanelTabs: { use: '播放器面板的標籤頁', uiOnly: true, permission: null, mounts: { 'panel-tab': 'panelTab' } },
+    homeTabs: { use: '首頁導航末尾的整頁（網格與 Bravais 首頁都有），用 `folium.ui.openHomeTab` 開啟', uiOnly: true, permission: null, mounts: { 'home-tab': 'homeTab' } },
+    progressButtons: { use: '進度條左右的按鈕（`progress.leading` / `progress.trailing`）', uiOnly: true, permission: null, mounts: { 'progress-button': 'progressButton' } },
+    progressLayers: { use: '疊在進度條軌道上的圖層', uiOnly: true, permission: null, mounts: { 'progress-layer': 'progressLayer' } },
+    styles: { use: '模組 CSS，只針對公開 part', uiOnly: true, permission: null, mounts: {} },
 } as const satisfies Record<keyof FoliumRegistries, FoliumKind>;
 
 type Kinds = typeof FOLIUM_KINDS;

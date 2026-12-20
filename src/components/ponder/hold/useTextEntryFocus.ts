@@ -2,12 +2,12 @@ import { useSyncExternalStore } from 'react';
 import { isTextEntryTarget } from '../../../utils/keyboardTargets';
 
 // src/components/ponder/hold/useTextEntryFocus.ts
-// 焦点此刻是不是在接收文字的东西上。问的是长按 G 让路时用的同一个 isTextEntryTarget，
-// 只是问 document.activeElement：是的话 G 是它的字，按住什么都不会打开，提示胶囊也就不出现。
+// 焦點此刻是不是在接收文字的東西上。問的是長按 G 讓路時用的同一個 isTextEntryTarget，
+// 只是問 document.activeElement：是的話 G 是它的字，按住什麼都不會開啟，提示膠囊也就不出現。
 
 const subscribe = (onChange: () => void) => {
-    // 焦点没有换、拿着焦点的那个控件自己变了也要重问（设置里的按键框开始录键、下拉展开，
-    // 都只是改它自己的属性，不发焦点事件）：盯着它的属性。
+    // 焦點沒有換、拿著焦點的那個控制元件自己變了也要重問（設定裡的按鍵框開始錄鍵、下拉展開，
+    // 都只是改它自己的屬性，不發焦點事件）：盯著它的屬性。
     const watcher = new MutationObserver(onChange);
     const watchFocused = () => {
         watcher.disconnect();
@@ -33,7 +33,7 @@ const subscribe = (onChange: () => void) => {
 const read = () => isTextEntryTarget(document.activeElement);
 
 /**
- * 跟着 focusin / focusout 和焦点控件自己的属性更新；每次渲染也重读一遍 —— 输入框带着焦点被卸载时
- * （关掉一个窗口）浏览器不发 focusout，下一次渲染读到的仍然是对的。
+ * 跟著 focusin / focusout 和焦點控制元件自己的屬性更新；每次渲染也重讀一遍 —— 輸入框帶著焦點被解除安裝時
+ * （關掉一個視窗）瀏覽器不發 focusout，下一次渲染讀到的仍然是對的。
  */
 export const useTextEntryFocus = (): boolean => useSyncExternalStore(subscribe, read);

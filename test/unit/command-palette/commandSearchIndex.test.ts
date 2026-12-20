@@ -9,8 +9,8 @@ import { PINYIN_BY_PHRASE } from 'virtual:folia-command-pinyin';
 import type { CommandPaletteCommand } from '../../../src/components/command-palette/types';
 
 // test/unit/command-palette/commandSearchIndex.test.ts
-// 索引的构建与缓存。检索行为本身由 commandRegistry.test.ts 覆盖；这里只管索引的形状、
-// 缓存的失效条件，以及 primaryTerm 这条取代 keywords[0] 的回退链。
+// 索引的建置與快取。檢索行為本身由 commandRegistry.test.ts 覆蓋；這裡只管索引的形狀、
+// 快取的失效條件，以及 primaryTerm 這條取代 keywords[0] 的回退鏈。
 
 const commands = COMMAND_PALETTE_COMMANDS;
 const entryFor = (id: string, locale = 'en') => getCommandSearchIndex(commands, locale).byId.get(id)!;
@@ -29,15 +29,15 @@ describe('command search index', () => {
     it('indexes generated pinyin and initials for a CJK synonym', () => {
         const entry = entryFor('settings-options');
 
-        // '设置' 是手写同义词，它的全拼与首字母都来自构建期生成的字典，而不是手写的。
-        expect(entry.triggers).toContain('设置');
-        expect(entry.triggers).toContain('shezhi');
-        expect(entry.initials).toContain('sz');
+        // '設定' 是手寫同義詞，它的全拼與首字母都來自建置期生成的字典，而不是手寫的。
+        expect(entry.triggers).toContain('設定');
+        expect(entry.triggers).toContain('sheding');
+        expect(entry.initials).toContain('sd');
     });
 
     it('keeps title words out of the full-strength trigger set', () => {
-        // 'Panel: queue' 切出的 queue 只能进扣分档，否则它会和 queue 命令自己的同义词打平，
-        // 再由标题字典序决定胜负——输入 queue 排第一的就成了面板。
+        // 'Panel: queue' 切出的 queue 只能進扣分檔，否則它會和 queue 命令自己的同義詞打平，
+        // 再由標題字典序決定勝負——輸入 queue 排第一的就成了面板。
         const panelQueue = entryFor('panel-queue');
 
         expect(panelQueue.titleWords).toContain('queue');
@@ -45,23 +45,23 @@ describe('command search index', () => {
     });
 
     it('indexes the English title regardless of the active locale', () => {
-        // 删掉手写英文别名后，中文界面下仍必须能用英文搜到。
-        const inChinese = entryFor('playback-shuffle', 'zh-CN');
+        // 刪掉手寫英文別名後，中文介面下仍必須能用英文搜到。
+        const inChinese = entryFor('playback-shuffle', 'zh-TW');
         expect([...inChinese.triggers, ...inChinese.titleWords]).toContain('shuffle');
     });
 
     it('adds the active locale title on top of English', () => {
         const inEnglish = entryFor('settings-options', 'en');
-        const inChinese = entryFor('settings-options', 'zh-CN');
+        const inChinese = entryFor('settings-options', 'zh-TW');
 
-        expect(inChinese.triggers).toContain('打开选项');
-        expect(inEnglish.triggers).not.toContain('打开选项');
+        expect(inChinese.triggers).toContain('開啟選項');
+        expect(inEnglish.triggers).not.toContain('開啟選項');
     });
 
     it('keeps pinyin available even when the UI is English', () => {
-        // 拼音是一条常开车道，与界面语言无关。
+        // 拼音是一條常開車道，與介面語言無關。
         const inEnglish = entryFor('settings-options', 'en');
-        expect(inEnglish.triggers).toContain('shezhi');
+        expect(inEnglish.triggers).toContain('sheding');
     });
 
     it('separates haystack fields so contains cannot straddle two of them', () => {
@@ -78,9 +78,9 @@ describe('command search index', () => {
     });
 
     it('shows the English name as the hint, never generated pinyin', () => {
-        // 真实回归：primaryTerm 原本取「最短的 ASCII 触发词」，而触发词按长度升序排，
-        // 生成的拼音缩写几乎总是最短的那个，于是行上的提示 chip 显示成了 fmms /
-        // xuanzekeshihua / mg pv。提示词必须是人能读的英文，且打进去要能精确命中。
+        // 真實迴歸：primaryTerm 原本取「最短的 ASCII 觸發詞」，而觸發詞按長度升序排，
+        // 生成的拼音縮寫幾乎總是最短的那個，於是行上的提示 chip 顯示成了 fmms /
+        // xuanzekeshihua / mg pv。提示詞必須是人能讀的英文，且打進去要能精確命中。
         const expected: Array<[string, string]> = [
             ['playback-volume', 'volume'],
             ['sleep-timer', 'sleep timer'],
@@ -129,17 +129,17 @@ describe('command search index', () => {
     it('reuses the index for the same array and locale, and rebuilds for another locale', () => {
         const first = getCommandSearchIndex(commands, 'en');
         expect(getCommandSearchIndex(commands, 'en')).toBe(first);
-        expect(getCommandSearchIndex(commands, 'zh-CN')).not.toBe(first);
+        expect(getCommandSearchIndex(commands, 'zh-TW')).not.toBe(first);
 
-        // 换数组实例就是换缓存条目——WeakMap 会随数组一起回收。
+        // 換陣列例項就是換快取條目——WeakMap 會隨陣列一起回收。
         expect(getCommandSearchIndex([...commands], 'en')).not.toBe(first);
     });
 
     it('reuses the per-command entries across different command arrays', () => {
-        // 这是条目缓存存在的理由。可用集一变就是新数组，索引必须重建；但条目内容只由命令自己的
-        // 文案推导，与可用性无关，所以那 120 多条没变的条目必须原样复用，而不是重新推导一遍文本。
+        // 這是條目快取存在的理由。可用集一變就是新陣列，索引必須重建；但條目內容只由命令自己的
+        // 文案推導，與可用性無關，所以那 120 多條沒變的條目必須原樣複用，而不是重新推導一遍文本。
         const full = getCommandSearchIndex(commands, 'en');
-        // 模拟一次可用性变化：掉了一条命令，于是是一个全新的数组。
+        // 模擬一次可用性變化：掉了一條命令，於是是一個全新的陣列。
         const narrowed = getCommandSearchIndex(commands.slice(1), 'en');
 
         expect(narrowed).not.toBe(full);
@@ -149,15 +149,15 @@ describe('command search index', () => {
     });
 
     it('keeps entries separate per locale', () => {
-        // 条目里含当前语言的标题，所以不同语言之间绝不能复用同一个条目。
+        // 條目裡含當前語言的標題，所以不同語言之間絕不能複用同一個條目。
         const inEnglish = getCommandSearchIndex(commands, 'en');
-        const inChinese = getCommandSearchIndex(commands, 'zh-CN');
+        const inChinese = getCommandSearchIndex(commands, 'zh-TW');
 
         expect(inChinese.byId.get('settings-options')).not.toBe(inEnglish.byId.get('settings-options'));
     });
 
     it('rebuilds only the lookup tables when the available set changes', () => {
-        // 用一个观察得到的代理指标：重建后的索引里，查找表是新的对象，条目却是同一批。
+        // 用一個觀察得到的代理指標：重建後的索引裡，查詢表是新的物件，條目卻是同一批。
         const full = getCommandSearchIndex(commands, 'en');
         const narrowed = getCommandSearchIndex(commands.slice(0, -1), 'en');
 

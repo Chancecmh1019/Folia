@@ -1,21 +1,21 @@
-# macOS WKWebView 验证
+# macOS WKWebView 驗證
 
-使用与 macOS companion 相同的 Swift 宿主，只在 `--probe` 模式显示验证窗口及每秒播放读数。
-需要 macOS 14+ 与 Xcode Command Line Tools；目前实际验证设备为 macOS 15.0.1 / Apple Silicon。
-不需要 CastLabs 或 EVS。Swift/系统链接器的本机签名与正式发行签名、公证是不同事项。
+使用與 macOS companion 相同的 Swift 宿主，只在 `--probe` 模式顯示驗證視窗及每秒播放讀數。
+需要 macOS 14+ 與 Xcode Command Line Tools；目前實際驗證裝置為 macOS 15.0.1 / Apple Silicon。
+不需要 CastLabs 或 EVS。Swift/系統連結器的本機簽名與正式發行簽名、公證是不同事項。
 
-## 独立验证窗口
+## 獨立驗證視窗
 
 ```sh
 sh test/manual/appleMusic/macos/buildProbe.sh
 ./test-results/apple-music-wk-probe/FoliaWKProbe.app/Contents/MacOS/FoliaAppleMusicCompanion --probe
 ```
 
-终端应保持 stdin 开启。原型使用独立应用标识和 WebKit named store，不读取 Safari 或
-CastLabs 的 Cookie。只在 Apple 官方页面输入凭据。不要提交 WebKit 存储、应用包或日志中的个人信息。
-诊断输出只保留状态、时间、时长及功能探测结果，不输出歌曲内容、原始错误或令牌。
+終端應保持 stdin 開啟。原型使用獨立應用標識和 WebKit named store，不讀取 Safari 或
+CastLabs 的 Cookie。只在 Apple 官方頁面輸入憑據。不要提交 WebKit 儲存、應用包或日誌中的個人資訊。
+診斷輸出只保留狀態、時間、時長及功能探測結果，不輸出歌曲內容、原始錯誤或令牌。
 
-可写入固定的 JSON 行：
+可寫入固定的 JSON 行：
 
 ```json
 {"operation":"hide"}
@@ -24,23 +24,23 @@ CastLabs 的 Cookie。只在 Apple 官方页面输入凭据。不要提交 WebKi
 {"operation":"quit"}
 ```
 
-## 接回 Folia 开发版
+## 接回 Folia 開發版
 
 ```sh
 sh sources/appleMusic/native/macos/buildCompanion.sh
 npm run dev:electron
 ```
 
-macOS 开发版使用生成的 `build/apple-music-native/FoliaAppleMusicCompanion.app`。
-也可用 `FOLIA_APPLE_MUSIC_NATIVE` 指定完整可执行文件路径。未编译时返回运行时不可用。
-正式打包已接入按架构编译与资源分发，实际安装包仍待验收。正常模式窗口默认隐藏，只有登录操作显示；无 Dock 图标。
-原生首次使用需要重新登入：每个 Folia profile 对应独立的 named store，不迁移旧凭据。
+macOS 開發版使用生成的 `build/apple-music-native/FoliaAppleMusicCompanion.app`。
+也可用 `FOLIA_APPLE_MUSIC_NATIVE` 指定完整執行檔路徑。未編譯時返回執行時不可用。
+正式打包已接入按架構編譯與資源分發，實際安裝包仍待驗收。正常模式視窗預設隱藏，只有登入操作顯示；無 Dock 圖示。
+原生首次使用需要重新登入：每個 Folia profile 對應獨立的 named store，不遷移舊憑據。
 
-普通进程直接与 Electron 通过私有 stdin/stdout 通讯，网页没有原生 IPC 消息入口。
-父进程只发送白名单验证后构造的 JS 表达式，共用现有串行队列、过期文档检查和超时恢复。
-控制输入与回复有大小上限，EOF 使宿主退出；profile 文件锁阻止同一 profile 重复启动。
+普通程序直接與 Electron 通過私有 stdin/stdout 通訊，網頁沒有原生 IPC 消息入口。
+父程序只發送白名單驗證後構造的 JS 表示式，共用現有序列佇列、過期文件檢查和超時恢復。
+控制輸入與回覆有大小上限，EOF 使宿主退出；profile 檔案鎖阻止同一 profile 重複啟動。
 
-## 导航策略检查
+## 導航策略檢查
 
 ```sh
 swiftc -parse-as-library -module-cache-path test-results/apple-music-wk-probe/module-cache \
@@ -50,13 +50,13 @@ swiftc -parse-as-library -module-cache-path test-results/apple-music-wk-probe/mo
 ./test-results/apple-music-wk-probe/navigation-check
 ```
 
-## 已验证与待验收
+## 已驗證與待驗收
 
-2026-11-03：用户确认官方页面登入后有声音并超过 30 秒；读数曾持续超过 200 秒。
-窗口隐藏期间读数从约 5 秒持续前进至 80 秒；重启保留登入。
-隔离验证会话中，真实原生控制桥完成账号、搜索、播放推进、暂停、跳到 15 秒、继续、
-TTML 读取、后继预备与复用队列切歌（下一首读数继续推进）。
+2026-11-03：使用者確認官方頁面登入後有聲音並超過 30 秒；讀數曾持續超過 200 秒。
+視窗隱藏期間讀數從約 5 秒持續前進至 80 秒；重啟保留登入。
+隔離驗證會話中，真實原生控制橋完成帳號、搜尋、播放推進、暫停、跳到 15 秒、繼續、
+TTML 讀取、後繼預備與複用佇列切歌（下一首讀數繼續推進）。
 
-正式原生 profile 已由用户登录，并通过同样的控制测试与重启登入保留检查。
-用户已确认 Folia 主界面播放与切歌。长时间/曲末播放、完整歌词视觉效果、退出登录清理、
-断网恢复、Intel macOS、旧系统以及实际安装包仍需分别验收。
+正式原生 profile 已由使用者登入，並通過同樣的控制測試與重啟登入保留檢查。
+使用者已確認 Folia 主介面播放與切歌。長時間/曲末播放、完整歌詞視覺效果、退出登入清理、
+斷網恢復、Intel macOS、舊系統以及實際安裝包仍需分別驗收。

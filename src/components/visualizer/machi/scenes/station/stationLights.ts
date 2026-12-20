@@ -4,16 +4,16 @@ import type { MachiColorBlend, MachiMaterials } from '../../engine/materials';
 import { CANOPY, LEVEL, TRUCK_SCREEN } from './layout';
 
 // src/components/visualizer/machi/scenes/station/stationLights.ts
-// 加油站停车场的灯：罩棚下两盏朝下的冷白聚光（夜里整片加油区很亮；用聚光不用点光——卡通渐变的最暗一阶不是 0，
-// 点光会把罩棚顶面从下面“照亮”）、场地灯一盏聚光、旅馆立牌一盏霓虹色的点光、
-// 货车屏幕前一盏按屏幕字色的弱光（照到前排的车上）。地上的光斑用加色贴片（罩棚下一大块、场地灯下一圈）。
+// 加油站停車場的燈：罩棚下兩盞朝下的冷白聚光（夜裡整片加油區很亮；用聚光不用點光——卡通漸變的最暗一階不是 0，
+// 點光會把罩棚頂面從下面“照亮”）、場地燈一盞聚光、旅館立牌一盞霓虹色的點光、
+// 貨車螢幕前一盞按螢幕字色的弱光（照到前排的車上）。地上的光斑用加色貼片（罩棚下一大塊、場地燈下一圈）。
 
 export interface StationLightLevels {
     canopy: number;
     lamp: number;
     neon: number;
     screen: number;
-    /** 地上的光斑（白天被日光盖掉）。 */
+    /** 地上的光斑（白天被日光蓋掉）。 */
     pools: number;
 }
 
@@ -55,7 +55,7 @@ export class StationLights {
             const material = materials.track(new THREE.MeshBasicMaterial({ color: 0xffffff, map: strip, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
             const geometry = new THREE.PlaneGeometry(size[0], size[1]).rotateX(-Math.PI / 2);
             const result = new THREE.Mesh(geometry, material);
-            // 高过地上的白线（+6mm）和井盖一类的薄件：同高的话镜头一转就一道道地闪。
+            // 高過地上的白線（+6mm）和井蓋一類的薄件：同高的話鏡頭一轉就一道道地閃。
             result.position.set(at[0], at[1] + 0.016, at[2]);
             result.renderOrder = 1;
             result.name = `Pool/${source}`;

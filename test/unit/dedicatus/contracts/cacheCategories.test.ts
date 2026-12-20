@@ -5,20 +5,20 @@ import { getCacheTableName } from '../../../../src/services/repositories/cacheRe
 import { matchesCategory } from '../../../../src/services/repositories/cacheUsage';
 
 // test/unit/dedicatus/contracts/cacheCategories.test.ts
-// D509：每种歌曲资源缓存（SongResourceKind）的键都要在 cacheRepository 的分表和 cacheUsage 的清理分类里有归属：
-// 落进 api_cache 兜底表的条目“变成清不掉的孤儿”，也不计进用量（src/services/onlineMusic/README.md）。
-// 每个键恰好属于一个清理分类。
+// D509：每種歌曲資源快取（SongResourceKind）的鍵都要在 cacheRepository 的分表和 cacheUsage 的清理分類裡有歸屬：
+// 落進 api_cache 兜底表的條目“變成清不掉的孤兒”，也不計進用量（src/services/onlineMusic/README.md）。
+// 每個鍵恰好屬於一個清理分類。
 
 const ROOT = path.resolve(__dirname, '../../../..');
 const CATEGORIES = ['playlist', 'lyrics', 'cover', 'analysis', 'volumeBalance', 'media'] as const;
 
 /**
- * 还没归进清理分类的种类，写明原因；归好以后删掉这一条。
- * （2026-11-08 的 theme 已经不是资源种类了：没有任何地方按它取缓存，歌曲的 AI 主题存在 dual_theme_ 键下，见 services/themeCache.ts。）
+ * 還沒歸進清理分類的種類，寫明原因；歸好以後刪掉這一條。
+ * （2026-11-08 的 theme 已經不是資源種類了：沒有任何地方按它取快取，歌曲的 AI 主題存在 dual_theme_ 鍵下，見 services/themeCache.ts。）
  */
 const KNOWN_UNCATEGORIZED: Record<string, string> = {};
 
-/** resourceKeys.ts 里的 SongResourceKind，以及 getSongResourceCacheKey 会用到的带版本的写法。 */
+/** resourceKeys.ts 裡的 SongResourceKind，以及 getSongResourceCacheKey 會用到的帶版本的寫法。 */
 const resourceKinds = () => {
     const text = readFileSync(path.join(ROOT, 'src/services/onlineMusic/resourceKeys.ts'), 'utf8');
     const union = /export type SongResourceKind = ([^;]+);/.exec(text)?.[1] ?? '';

@@ -3,13 +3,13 @@ import { settingsPanel, settingsRegion } from '../settings/settingsSectionShared
 import type { PonderAnchorSource, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/panel/audioEqualizer.target.ts
-// 控制页「音频效果器」那一格打开的窗口：十段均衡加一整条效果链。
+// 控制頁「音訊效果器」那一格開啟的視窗：十段均衡加一整條效果鏈。
 //
-// 单独成目标的理由只有一条，而且它会改用户的数据：**拖任何一根推子，都会把当前预设
-// 静默换成自定义槽 1，并把值写进那个槽**。既没有确认，也没有任何提示 —— 想听听
-// 「电台」再微调一下的人，微调的第一下就已经把自定义槽 1 里原来存的东西覆盖掉了。
+// 單獨成目標的理由只有一條，而且它會改使用者的資料：**拖任何一根推子，都會把當前預設
+// 靜默換成自定義槽 1，並把值寫進那個槽**。既沒有確認，也沒有任何提示 —— 想聽聽
+// 「電臺」再微調一下的人，微調的第一下就已經把自定義槽 1 裡原來存的東西覆蓋掉了。
 //
-// 复位那颗只清当前这个自定义槽，内置预设不可编辑，所以停在内置上时它是灰的。
+// 復位那顆只清當前這個自定義槽，內建預設不可編輯，所以停在內建上時它是灰的。
 
 const anchors = {
     panel: settingsPanel('audio-equalizer', 'ponder.anchors.audioEqualizer.panel', { top: 0.08, width: 0.62, height: 0.81 }),
@@ -23,7 +23,7 @@ const anchors = {
     noiseBadge: { kind: 'relative', from: 'effects', rect: G.noiseBadge, role: 'region', labelKey: 'ponder.anchors.audioEqualizer.noiseBadge' },
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：右上角的开关、六个内置预设，和同一排里那两个自己的槽。 */
+/** 第一章：右上角的開關、六個內建預設，和同一排裡那兩個自己的槽。 */
 const presets: PonderSceneScript = {
     id: 'audio-equalizer-presets',
     titleKey: 'ponder.scenes.audioEqualizerPresets',
@@ -57,7 +57,7 @@ const presets: PonderSceneScript = {
     ],
 };
 
-/** 第二章：拖一根推子就换槽并覆写。这一章是整个目标存在的理由。 */
+/** 第二章：拖一根推子就換槽並覆寫。這一章是整個目標存在的理由。 */
 const silentWrite: PonderSceneScript = {
     id: 'audio-equalizer-silent-write',
     titleKey: 'ponder.scenes.audioEqualizerSilentWrite',
@@ -71,8 +71,8 @@ const silentWrite: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readBands' },
 
-        // 拖那一根，再让结果层把「选中的变成了自定义槽 1」换上来。
-        // 只说不演的话，读者没法把自己拖的那一根和亮起来的那一颗连上。
+        // 拖那一根，再讓結果層把「選中的變成了自定義槽 1」換上來。
+        // 只說不演的話，讀者沒法把自己拖的那一根和亮起來的那一顆連上。
         { kind: 'highlight', id: 'dimBands', anchor: 'bands', intensity: [0.7, 0], durationMs: 300, keyframe: true },
         {
             kind: 'drag', id: 'dragFader', withPrevious: true,
@@ -98,7 +98,7 @@ const silentWrite: PonderSceneScript = {
     ],
 };
 
-/** 第三章：下半那一片效果推子，以及标题旁边那枚「会加噪」的徽章。 */
+/** 第三章：下半那一片效果推子，以及標題旁邊那枚「會加噪」的徽章。 */
 const effects: PonderSceneScript = {
     id: 'audio-equalizer-effects',
     titleKey: 'ponder.scenes.audioEqualizerEffects',
@@ -128,7 +128,7 @@ export default {
     titleKey: 'ponder.targets.audioEqualizer',
     category: 'playback',
     summaryKey: 'ponder.summaries.audio_equalizer',
-    // 入口那颗图标和展开的对话框都算它：用户可能指着任何一处问「这是什么」。
+    // 入口那顆圖示和展開的對話方塊都算它：使用者可能指著任何一處問「這是什麼」。
     hoverSelector: '[data-ponder="audio-equalizer"]',
     relatedTargetIds: ['panel-controls-tab', 'replay-gain-settings'],
     scenes: [presets, silentWrite, effects],

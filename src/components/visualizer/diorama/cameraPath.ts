@@ -339,7 +339,7 @@ export const getDioramaTextPlacement = (
     };
 };
 
-// ─── Shot language: distinct cinematic moves ("运镜手法") ──────────────────────────────────────
+// ─── Shot language: distinct cinematic moves ("運鏡手法") ──────────────────────────────────────
 
 export type DioramaShotKind =
     | 'pushIn'

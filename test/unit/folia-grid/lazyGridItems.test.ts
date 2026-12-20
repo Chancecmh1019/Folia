@@ -11,8 +11,8 @@ import type { GridItem } from '@/library/suites/grid/shared/polaroidCardParts';
 import type { SongResult } from '@/types';
 
 // test/unit/folia-grid/lazyGridItems.test.ts
-// 惰性塑形必须与原来的 eager map **逐字段一致**：观感不能因为性能优化变一点点，id 里的
-// 重复序号尤其不能错（它同时是 React key 与移除歌曲时的匹配键）。
+// 惰性塑形必須與原來的 eager map **逐欄位一致**：觀感不能因為效能最佳化變一點點，id 裡的
+// 重複序號尤其不能錯（它同時是 React key 與移除歌曲時的匹配鍵）。
 
 const track = (id: number | string, name?: string): SongResult => ({
     id,
@@ -25,7 +25,7 @@ const track = (id: number | string, name?: string): SongResult => ({
     source: 'netease',
 } as unknown as SongResult);
 
-/** 原来的实现，逐字抄一遍做对照。 */
+/** 原來的實現，逐字抄一遍做對照。 */
 const eagerShape = (tracks: SongResult[]): GridItem[] => {
     const trackIdOccurrences = new Map<string, number>();
     return tracks.map((item, idx) => {
@@ -61,12 +61,12 @@ describe('lazyGridItems', () => {
         expect(Array.isArray(lazy)).toBe(true);
         for (let index = 0; index < eager.length; index += 1) {
             expect(lazy[index]).toEqual(eager[index]);
-            // 同一个下标读两次要给同一个对象（渲染与搜索会重复读）。
+            // 同一個下標讀兩次要給同一個物件（渲染與搜尋會重複讀）。
             expect(lazy[index]).toBe(lazy[index]);
         }
     });
 
-    // 同一首歌在歌单里出现多次：第二个、第三个的 id 要带 -1 / -2，否则 React key 会撞。
+    // 同一首歌在歌單裡出現多次：第二個、第三個的 id 要帶 -1 / -2，否則 React key 會撞。
     it('numbers repeated songs in order, exactly like the eager version', () => {
         const tracks = [track(7), track(8), track(7), track(7)];
         const eager = eagerShape(tracks);
@@ -81,7 +81,7 @@ describe('lazyGridItems', () => {
     it('keeps reading the same values for a huge list without shaping it up front', () => {
         const tracks = Array.from({ length: 5000 }, (_, index) => track(index));
         const lazy = lazyItems(tracks);
-        // 只读几个下标：如果实现退化成整表塑形，这条用例在时间上会明显变慢，但断言不依赖计时。
+        // 只讀幾個下標：如果實現退化成整表塑形，這條用例在時間上會明顯變慢，但斷言不依賴計時。
         expect(lazy.length).toBe(5000);
         expect(lazy[4999].rawTrackIndex).toBe(4999);
         expect(lazy[4999].subtitle).toBe('5000');
@@ -103,7 +103,7 @@ describe('buildDuplicateOccurrences', () => {
             ...firstScan,
         } as DuplicateOccurrenceCache);
 
-        // 复用同一个 Map：分页追加时不必重扫前缀。
+        // 複用同一個 Map：分頁追加時不必重掃字首。
         expect(extendedScan.seen).toBe(firstScan.seen);
         expect(extendedScan.occurrences).toBe(firstScan.occurrences);
         expect(extendedScan.seen.get(getPlaybackSongKey(first[0]))).toBe(1);
@@ -128,7 +128,7 @@ describe('shapeGridItem', () => {
         const item = shapeGridItem(track(5), 41, 2);
         expect(item.subtitle).toBe('42');
         expect(item.id).toBe(`${getPlaybackSongKey(track(5))}-2`);
-        // name 是 ReactNode（formatSongName 可能返回组合片段），所以按值比较而不是同一性。
+        // name 是 ReactNode（formatSongName 可能返回組合片段），所以按值比較而不是同一性。
         expect(item.name).toEqual(formatSongName(track(5)));
         expect(item.coverUrl).toBe(getSongCoverUrl(track(5)));
         expect(item.description).toBe('Artist One, Artist Two');

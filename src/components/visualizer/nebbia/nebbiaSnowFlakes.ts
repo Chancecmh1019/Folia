@@ -1,28 +1,28 @@
 // src/components/visualizer/nebbia/nebbiaSnowFlakes.ts
-// 雪窗的雪花贴图（nebbiaSnow.ts 用）。落在玻璃上的雪多半不是一片干净的六角星：六成是几个小晶体黏成的不规则一团（clump），
-// 四成是枝晶（star，六根枝长短略有差别、侧枝各不一样，一半缺一两个角），都撒着霜粒。先把一片雪画成一张「密度图」（团、霜粒厚，枝梢薄），
-// 再按融化程度出 STAGES 张阶段贴图：密度低于阈值的地方（细枝、薄边）先没，剩下的越来越湿、越透、偏灰蓝，边上一圈薄水边；
-// 外面一圈很淡的暗晕，看着是贴在玻璃上。每种还记下最厚的两三处「疙瘩」，化的时候水从那里渗出来。
-// 另有冻住的水珠（bead，nebbiaSnowWater.ts 里停久了结冰的水珠）：中间一团发白的冰芯、几道放射的冰纹，边上是清的冰；
-// 它的阶段倒过来用：冻得越透阶段越靠前（冰芯从最厚的中间往外长）。
-// 全部阶段贴图拼成一张图集（每种一行、每个阶段一格），WebGL 里画（nebbiaSnowGl.ts）。
+// 雪窗的雪花貼圖（nebbiaSnow.ts 用）。落在玻璃上的雪多半不是一片乾淨的六角星：六成是幾個小晶體黏成的不規則一團（clump），
+// 四成是枝晶（star，六根枝長短略有差別、側枝各不一樣，一半缺一兩個角），都撒著霜粒。先把一片雪畫成一張「密度圖」（團、霜粒厚，枝梢薄），
+// 再按融化程度出 STAGES 張階段貼圖：密度低於閾值的地方（細枝、薄邊）先沒，剩下的越來越溼、越透、偏灰藍，邊上一圈薄水邊；
+// 外面一圈很淡的暗暈，看著是貼在玻璃上。每種還記下最厚的兩三處「疙瘩」，化的時候水從那裡滲出來。
+// 另有凍住的水珠（bead，nebbiaSnowWater.ts 裡停久了結冰的水珠）：中間一團發白的冰芯、幾道放射的冰紋，邊上是清的冰；
+// 它的階段倒過來用：凍得越透階段越靠前（冰芯從最厚的中間往外長）。
+// 全部階段貼圖拼成一張圖集（每種一行、每個階段一格），WebGL 裡畫（nebbiaSnowGl.ts）。
 
 export const FLAKE_SPRITE = 64;
-/** 贴图里雪占的半径（贴图边长的比例 × 边长）。 */
+/** 貼圖裡雪佔的半徑（貼圖邊長的比例 × 邊長）。 */
 export const FLAKE_R = FLAKE_SPRITE * 0.42;
 export const FLAKE_STAGES = 16;
-/** 雪的直径占贴图边长的比例：画的时候按它缩放到雪花半径。 */
+/** 雪的直徑佔貼圖邊長的比例：畫的時候按它縮放到雪花半徑。 */
 export const FLAKE_FILL = 0.84;
 
 export type FlakeType = 'clump' | 'star' | 'bead';
 
 export interface FlakeKind {
     type: FlakeType;
-    /** 图集里第几行。 */
+    /** 圖集裡第幾行。 */
     row: number;
-    /** 从刚落下（0）到化没（STAGES - 1）的阶段贴图。 */
+    /** 從剛落下（0）到化沒（STAGES - 1）的階段貼圖。 */
     stages: ImageData[];
-    /** 水先渗出来的几处：贴图里的位置（单位是 FLAKE_R）、分到的水的比例。 */
+    /** 水先滲出來的幾處：貼圖裡的位置（單位是 FLAKE_R）、分到的水的比例。 */
     lumps: { x: number; y: number; w: number }[];
 }
 
@@ -34,7 +34,7 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const smooth = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const canvas = () => { const c = document.createElement('canvas'); c.width = c.height = FLAKE_SPRITE; return c; };
 
-/** 随机一片雪的形状：团是小晶体一个黏一个随机游走黏成的；枝晶有的缺一两个角（不做伸出去的碎断枝）。 */
+/** 隨機一片雪的形狀：團是小晶體一個黏一個隨機遊走黏成的；枝晶有的缺一兩個角（不做伸出去的碎斷枝）。 */
 const shape = (type: FlakeType) => {
     const arms: Arm[] = [], discs: Disc[] = [], specks: { x: number; y: number; r: number }[] = [];
     const armWidth = rand(0.13, 0.18);
@@ -47,7 +47,7 @@ const shape = (type: FlakeType) => {
         return out;
     };
     if (type === 'bead') {
-        // 冻住的水珠：中间一团（冻的时候挤出来的气泡发白），周围几小团不规则，几道放射的细冰纹
+        // 凍住的水珠：中間一團（凍的時候擠出來的氣泡發白），周圍幾小團不規則，幾道放射的細冰紋
         discs.push({ x: rand(-0.05, 0.05), y: rand(-0.05, 0.05), r: rand(0.45, 0.55), a: 0.95 });
         for (let i = 0, n = 4 + Math.floor(Math.random() * 3); i < n; i += 1) {
             const a = Math.random() * TAU, dd = rand(0.15, 0.32);
@@ -68,7 +68,7 @@ const shape = (type: FlakeType) => {
     } else {
         discs.push({ x: 0, y: 0, r: rand(0.1, 0.22), a: 0.9 });
         const base = rand(0.7, 1);
-        // 缺角：一半的枝晶有一根枝短一截（四成干脆没了），少数再缺一根；断口是圆的，不留碎枝
+        // 缺角：一半的枝晶有一根枝短一截（四成乾脆沒了），少數再缺一根；斷口是圓的，不留碎枝
         const chipped = new Set<number>();
         if (Math.random() < 0.5) chipped.add(Math.floor(Math.random() * 6));
         if (chipped.size && Math.random() < 0.3) chipped.add(Math.floor(Math.random() * 6));
@@ -79,7 +79,7 @@ const shape = (type: FlakeType) => {
         }
         if (Math.random() < 0.5) discs.push({ x: rand(-0.2, 0.2), y: rand(-0.2, 0.2), r: rand(0.12, 0.25), a: 0.6 });
     }
-    // 霜粒：沿着枝、团上撒的小颗粒
+    // 霜粒：沿著枝、團上撒的小顆粒
     for (let i = 0, n = 6 + Math.floor(Math.random() * 14); i < n; i += 1) {
         if (arms.length && Math.random() < 0.6) {
             const arm = arms[Math.floor(Math.random() * arms.length)], at = Math.random() * arm.len;
@@ -95,7 +95,7 @@ const shape = (type: FlakeType) => {
     return { arms, discs, specks, lumps };
 };
 
-/** 形状画成密度图（alpha 就是厚度），先糊 blur 像素；返回 alpha 通道。 */
+/** 形狀畫成密度圖（alpha 就是厚度），先糊 blur 畫素；返回 alpha 通道。 */
 const density = (sh: ReturnType<typeof shape>, blur: number): Uint8ClampedArray => {
     const c = canvas(), x = c.getContext('2d')!, R = FLAKE_R;
     x.translate(FLAKE_SPRITE / 2, FLAKE_SPRITE / 2);
@@ -105,7 +105,7 @@ const density = (sh: ReturnType<typeof shape>, blur: number): Uint8ClampedArray 
         g.addColorStop(0, `rgba(255,255,255,${d.a})`); g.addColorStop(0.6, `rgba(255,255,255,${d.a * 0.6})`); g.addColorStop(1, 'rgba(255,255,255,0)');
         x.fillStyle = g; x.beginPath(); x.arc(d.x * R, d.y * R, d.r * R, 0, TAU); x.fill();
     }
-    // 枝比团薄（密度低），化的时候先没
+    // 枝比團薄（密度低），化的時候先沒
     for (const a of sh.arms) {
         x.save(); x.rotate(a.ang);
         x.strokeStyle = 'rgba(255,255,255,0.55)'; x.lineWidth = a.w * R;
@@ -127,7 +127,7 @@ const density = (sh: ReturnType<typeof shape>, blur: number): Uint8ClampedArray 
     return a;
 };
 
-/** 一种雪花的全部阶段贴图：刚落的雪白、霜粒更亮、外圈淡暗晕；化的时候薄的先没，剩下的更透、偏灰蓝，边上一圈薄水边。 */
+/** 一種雪花的全部階段貼圖：剛落的雪白、霜粒更亮、外圈淡暗暈；化的時候薄的先沒，剩下的更透、偏灰藍，邊上一圈薄水邊。 */
 export const buildFlakeKind = (type: FlakeType, row: number): FlakeKind => {
     const sh = shape(type);
     const D = density(sh, 0.35), S = density(sh, 2);
@@ -156,7 +156,7 @@ export const buildFlakeKind = (type: FlakeType, row: number): FlakeKind => {
     return { type, row, stages, lumps: sh.lumps };
 };
 
-/** 全部种类拼成一张图集：第 k 行是第 k 种，第 s 列是第 s 个阶段。 */
+/** 全部種類拼成一張圖集：第 k 行是第 k 種，第 s 列是第 s 個階段。 */
 export const buildFlakeAtlas = (kinds: readonly FlakeKind[]): HTMLCanvasElement => {
     const c = document.createElement('canvas'), x = c.getContext('2d')!;
     c.width = FLAKE_SPRITE * FLAKE_STAGES; c.height = FLAKE_SPRITE * kinds.length;

@@ -10,25 +10,25 @@ import {
 import { resolveLocalLibraryEntity } from './localLibraryResolver';
 
 // src/utils/localLibraryImportAssignment.ts
-// 导入归属的规则（纯计算）：给一批导入或重扫的歌定歌手、专辑实体。用到的库内数据由
-// services/localLibraryImportLookup 按索引预取好交进来，这里不碰数据库，也就不随曲库大小变慢。
+// 匯入歸屬的規則（純計算）：給一批匯入或重掃的歌定歌手、專輯實體。用到的庫內資料由
+// services/localLibraryImportLookup 按索引預取好交進來，這裡不碰資料庫，也就不隨曲庫大小變慢。
 
-/** 一批歌定归属要用到的库内数据，全部是这一批开始前的状态。 */
+/** 一批歌定歸屬要用到的庫內資料，全部是這一批開始前的狀態。 */
 export interface ImportAssignmentLookup {
     /**
-     * 这一批用得到的实体：别名与批内某个名字相同的、现有归属和推断出的专辑指向的，以及它们 mergedInto 链上的全部实体。
-     * entityIdsByAlias 只含批内名字的别名，键是 `${kind}:${alias}`，同一个键下的 id 按主键顺序。
+     * 這一批用得到的實體：別名與批內某個名字相同的、現有歸屬和推斷出的專輯指向的，以及它們 mergedInto 鏈上的全部實體。
+     * entityIdsByAlias 只含批內名字的別名，鍵是 `${kind}:${alias}`，同一個鍵下的 id 按主鍵順序。
      */
     index: LocalLibraryIndex;
-    /** 这一批歌现有的归属。 */
+    /** 這一批歌現有的歸屬。 */
     currentAssignments: Map<string, LocalLibraryAssignment>;
-    /** 每个专辑上下文键在批前对应的专辑：同键的歌按 songId 顺序最后一条有专辑的归属。 */
+    /** 每個專輯上下文鍵在批前對應的專輯：同鍵的歌按 songId 順序最後一條有專輯的歸屬。 */
     contextAlbumIds: Map<string, string | undefined>;
-    /** 别名与批内某个歌手名相同的实体（不分种类），按规范化的名字。 */
+    /** 別名與批內某個歌手名相同的實體（不分種類），按規範化的名字。 */
     artistAliasEntityIds: Map<string, string[]>;
-    /** 上面这些实体在批前归属里出现过的专辑。没有歌需要按歌手重叠推专辑时为空。 */
+    /** 上面這些實體在批前歸屬裡出現過的專輯。沒有歌需要按歌手重疊推專輯時為空。 */
     albumIdsByArtistEntity: Map<string, Set<string>>;
-    /** 批前的专辑成员，按 songId 顺序。只含需要按专辑推歌手的歌会落到的专辑。 */
+    /** 批前的專輯成員，按 songId 順序。只含需要按專輯推歌手的歌會落到的專輯。 */
     albumMembers: Map<string, LocalLibraryAssignment[]>;
 }
 
@@ -44,7 +44,7 @@ const cloneIndex = (index: LocalLibraryIndex): LocalLibraryIndex => ({
     assignmentsBySongId: index.assignmentsBySongId,
 });
 
-// 逐个名字解析；新建的实体记进索引，同一批后面同名的歌能找到它。
+// 逐個名字解析；新建的實體記進索引，同一批後面同名的歌能找到它。
 const resolveNames = (
     resolution: Resolution,
     kind: LocalLibraryEntityKind,
@@ -85,7 +85,7 @@ const getProtection = (song: LocalSong, lookup: ImportAssignmentLookup, preserve
     };
 };
 
-/** 同名专辑有歧义时的退路：这首歌的歌手在批前恰好只出现在一张专辑里，就用那张。 */
+/** 同名專輯有歧義時的退路：這首歌的歌手在批前恰好只出現在一張專輯裡，就用那張。 */
 const getArtistOverlapAlbumId = (song: LocalSong, lookup: ImportAssignmentLookup): string | undefined => {
     const albumIds = new Set<string>();
     new Set(getImportedArtistNames(song).map(normalizeLocalLibraryName)).forEach(name => {
@@ -96,7 +96,7 @@ const getArtistOverlapAlbumId = (song: LocalSong, lookup: ImportAssignmentLookup
     return albumIds.size === 1 ? Array.from(albumIds)[0] : undefined;
 };
 
-// 专辑：受保护时沿用；否则按 同文件夹上下文 → 现有归属 → 歌手重叠 的顺序给出偏好，再按名字解析。
+// 專輯：受保護時沿用；否則按 同資料夾上下文 → 現有歸屬 → 歌手重疊 的順序給出偏好，再按名字解析。
 const resolveAlbum = (
     song: LocalSong,
     lookup: ImportAssignmentLookup,
@@ -116,7 +116,7 @@ const resolveAlbum = (
     return albumId;
 };
 
-/** 这首歌的歌手要不要靠专辑里其他歌的歌手消歧：没有受保护，现有归属里也没有歌手。 */
+/** 這首歌的歌手要不要靠專輯裡其他歌的歌手消歧：沒有受保護，現有歸屬裡也沒有歌手。 */
 export const needsAlbumArtistContext = (
     song: LocalSong,
     lookup: ImportAssignmentLookup,
@@ -126,7 +126,7 @@ export const needsAlbumArtistContext = (
     return !preserveArtist && !current?.artistEntityIds.length;
 };
 
-/** 批内哪些现有专辑需要取成员：空跑一遍专辑解析（不新建实体），收集需要按专辑推歌手的歌落到的现有专辑。 */
+/** 批內哪些現有專輯需要取成員：空跑一遍專輯解析（不新建實體），收集需要按專輯推歌手的歌落到的現有專輯。 */
 export const planAlbumMemberLookups = (
     songs: LocalSong[],
     lookup: ImportAssignmentLookup,
@@ -145,7 +145,7 @@ export const planAlbumMemberLookups = (
     return Array.from(albumIds);
 };
 
-/** 按批内顺序给每首歌定归属；返回要写的归属和这一批新建的实体。 */
+/** 按批內順序給每首歌定歸屬；返回要寫的歸屬和這一批新建的實體。 */
 export const computeImportedAssignments = (
     songs: LocalSong[],
     lookup: ImportAssignmentLookup,

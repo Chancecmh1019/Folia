@@ -1,20 +1,20 @@
 // src/services/stemMixer/stemMixer.worklet.ts
-// 分轨调音台的发声端：一个 AudioWorklet，插在 deck 的 MediaElementSource 与 replayGain 之间
-// （stemMixerPlayer.ts）。它的输入就是元素的声音：
-//   - 四个强度都是 1.0×、或播放头这里还没有分轨、或没在跟着播放时，原样透传输入——听到的就是原曲本身；
-//   - 否则放自己按强度混出来的声音，和输入之间 5 ms 交叉。
-// 所以分离慢了、失败了、跳到还没分的地方，听到的都是原曲，不断音；默认强度下也不改音质。
+// 分軌調音臺的發聲端：一個 AudioWorklet，插在 deck 的 MediaElementSource 與 replayGain 之間
+// （stemMixerPlayer.ts）。它的輸入就是元素的聲音：
+//   - 四個強度都是 1.0×、或播放頭這裡還沒有分軌、或沒在跟著播放時，原樣透傳輸入——聽到的就是原曲本身；
+//   - 否則放自己按強度混出來的聲音，和輸入之間 5 ms 交叉。
+// 所以分離慢了、失敗了、跳到還沒分的地方，聽到的都是原曲，不斷音；預設強度下也不改音質。
 //
-// 混音用的是播放头附近的一段「块」：每块是一段 [from, to) 的原曲与鼓、贝斯、人声三轨（44.1 kHz 双声道
-// Int16，按 ±2 满幅存），由主线程分好、分配好再转交过来；这里不做大块分配。其他 = 原曲 − 三轨，四轨各乘
-// 强度相加。主线程按播放头告诉这里留哪一段（`keep`），之外的块丢掉。
+// 混音用的是播放頭附近的一段「塊」：每塊是一段 [from, to) 的原曲與鼓、貝斯、人聲三軌（44.1 kHz 雙聲道
+// Int16，按 ±2 滿幅存），由主執行緒分好、分配好再轉交過來；這裡不做大塊分配。其他 = 原曲 − 三軌，四軌各乘
+// 強度相加。主執行緒按播放頭告訴這裡留哪一段（`keep`），之外的塊丟掉。
 //
-// 位置由主线程给（`play`：某个 AudioContext 时刻在第几个采样），这里按 44.1k → 设备采样率的比例自己走，
-// 三次 Hermite 插值；采样率正好 44.1k 时走整数位置，不插值。正在放自己的声音时来了新位置（对齐）：新位置
-// 有块就从旧位置直接交叉过去，不漏出原曲；没有块（跳到了还没分的地方）就先交叉回输入、换位置。强度高于 1.0× 时过一道和 automix
-// 分轨交接同样的软限幅。
+// 位置由主執行緒給（`play`：某個 AudioContext 時刻在第幾個取樣），這裡按 44.1k → 裝置取樣率的比例自己走，
+// 三次 Hermite 插值；取樣率正好 44.1k 時走整數位置，不插值。正在放自己的聲音時來了新位置（對齊）：新位置
+// 有塊就從舊位置直接交叉過去，不漏出原曲；沒有塊（跳到了還沒分的地方）就先交叉回輸入、換位置。強度高於 1.0× 時過一道和 automix
+// 分軌交接同樣的軟限幅。
 //
-// 不 import 任何东西：这个文件单独打包给 audioWorklet.addModule。
+// 不 import 任何東西：這個檔案單獨打包給 audioWorklet.addModule。
 
 declare const sampleRate: number;
 declare const currentTime: number;
@@ -26,19 +26,19 @@ declare class AudioWorkletProcessor {
 export {};
 
 const STEM_RATE = 44100;
-/** 原曲与分轨都按 ±2 满幅存：有损解码的原曲常有略超满幅的过冲，不削。 */
+/** 原曲與分軌都按 ±2 滿幅存：有損解碼的原曲常有略超滿幅的過沖，不削。 */
 const SCALE = 2 / 32767;
-/** 输入与自己的声音之间的交叉。 */
+/** 輸入與自己的聲音之間的交叉。 */
 const BLEND_SEC = 0.005;
-/** 强度变化的平滑时间常数。 */
+/** 強度變化的平滑時間常數。 */
 const GAIN_TAU_SEC = 0.015;
-/** 多久向主线程报一次位置。 */
+/** 多久向主執行緒報一次位置。 */
 const REPORT_SEC = 0.25;
 const LIMIT_KNEE = 0.95;
-/** 一块的声道：原曲 L/R、鼓 L/R、贝斯 L/R、人声 L/R。 */
+/** 一塊的聲道：原曲 L/R、鼓 L/R、貝斯 L/R、人聲 L/R。 */
 const CHANNELS = 8;
 
-/** 与 automix/crossfadeGraph.ts 的 softLimit 同一条曲线：0.95 以下原样，以上 tanh 收住。 */
+/** 與 automix/crossfadeGraph.ts 的 softLimit 同一條曲線：0.95 以下原樣，以上 tanh 收住。 */
 const softLimit = (x: number): number => {
     const level = x < 0 ? -x : x;
     if (level <= LIMIT_KNEE) return x;
@@ -50,25 +50,25 @@ const softLimit = (x: number): number => {
 interface Chunk { from: number; to: number; data: Int16Array[]; gen: number }
 
 type Message =
-    /** 一首新歌（或不再放）：之前的块在交叉回输入之后丢掉。 */
+    /** 一首新歌（或不再放）：之前的塊在交叉回輸入之後丟掉。 */
     | { type: 'load'; gen: number }
     | { type: 'chunk'; gen: number; from: number; to: number; data: Int16Array[] }
-    /** 只留与 [from, to) 有交集的块。 */
+    /** 只留與 [from, to) 有交集的塊。 */
     | { type: 'keep'; from: number; to: number }
     | { type: 'gains'; gains: number[] }
-    /** `seq` 随位置报回去：主线程据此丢掉这次起播之前发出、晚到的位置。 */
+    /** `seq` 隨位置報回去：主執行緒據此丟掉這次起播之前發出、晚到的位置。 */
     | { type: 'play'; position: number; at: number; speed: number; seq: number }
     | { type: 'stop' };
 
 class StemMixerProcessor extends AudioWorkletProcessor {
     private chunks: Chunk[] = [];
-    /** 主线程最新的一代（一首歌一代）。 */
+    /** 主執行緒最新的一代（一首歌一代）。 */
     private gen = 0;
-    /** 正在放的那一代：换歌后交叉回输入的 5 ms 里还读上一首的块，回到输入了才换成最新的。 */
+    /** 正在放的那一代：換歌后交叉回輸入的 5 ms 裡還讀上一首的塊，回到輸入了才換成最新的。 */
     private playGen = 0;
-    /** 上一次找到的块，下一个采样多半还在它里面。 */
+    /** 上一次找到的塊，下一個取樣多半還在它裡面。 */
     private last: Chunk | null = null;
-    /** 目标强度，顺序同模型：鼓、贝斯、其他、人声。 */
+    /** 目標強度，順序同模型：鼓、貝斯、其他、人聲。 */
     private target = [1, 1, 1, 1];
     private gains = [1, 1, 1, 1];
     private readonly from = [1, 1, 1, 1];
@@ -77,16 +77,16 @@ class StemMixerProcessor extends AudioWorkletProcessor {
     private playing = false;
     private pending: { position: number; speed: number; seq: number; at: number } | null = null;
     private seq = 0;
-    /** 0 透传输入 → 1 自己的声音。 */
+    /** 0 透傳輸入 → 1 自己的聲音。 */
     private blend = 0;
     private sinceReport = 0;
     private readonly values = new Float64Array(CHANNELS);
-    /** 放着自己的声音时重新给了位置（对齐）：从旧位置交叉到新位置，旧位置在这里接着走。 */
+    /** 放著自己的聲音時重新給了位置（對齊）：從舊位置交叉到新位置，舊位置在這裡接著走。 */
     private jumpFrom: number | null = null;
     private jumpMix = 0;
     private ownL = 0;
     private ownR = 0;
-    /** 交叉回输入的途中来的 `keep`：正在读的块先留着，回到输入了再按它丢。 */
+    /** 交叉回輸入的途中來的 `keep`：正在讀的塊先留著，回到輸入了再按它丟。 */
     private keepLater: { from: number; to: number } | null = null;
 
     constructor() {
@@ -126,8 +126,8 @@ class StemMixerProcessor extends AudioWorkletProcessor {
     }
 
     /**
-     * 只留与 [from, to) 有交集的块。还没交叉回输入时（跳转了，正淡出旧位置）旧位置附近的块先留着，
-     * 否则淡出的那几毫秒读到的是 0。
+     * 只留與 [from, to) 有交集的塊。還沒交叉回輸入時（跳轉了，正淡出舊位置）舊位置附近的塊先留著，
+     * 否則淡出的那幾毫秒讀到的是 0。
      */
     private keep(from: number, to: number) {
         const span = 2 * BLEND_SEC * sampleRate * this.speed;
@@ -140,7 +140,7 @@ class StemMixerProcessor extends AudioWorkletProcessor {
         this.last = null;
     }
 
-    /** 含第 `at` 个采样的块（正在放的这一代的）。 */
+    /** 含第 `at` 個取樣的塊（正在放的這一代的）。 */
     private chunkAt(at: number): Chunk | null {
         const last = this.last;
         if (last && last.gen === this.playGen && at >= last.from && at < last.to) return last;
@@ -153,7 +153,7 @@ class StemMixerProcessor extends AudioWorkletProcessor {
         return null;
     }
 
-    /** [from, to] 是否整段都有块（块之间首尾相接，逐块走过去）。 */
+    /** [from, to] 是否整段都有塊（塊之間首尾相接，逐塊走過去）。 */
     private covered(from: number, to: number): boolean {
         let at = Math.max(0, from);
         while (at <= to) {
@@ -169,7 +169,7 @@ class StemMixerProcessor extends AudioWorkletProcessor {
         return chunk ? chunk.data[k][at - chunk.from] : 0;
     }
 
-    /** 八个声道在 `position` 处的值（未缩放）写进 `values`。 */
+    /** 八個聲道在 `position` 處的值（未縮放）寫進 `values`。 */
     private read(position: number) {
         const values = this.values;
         const i = Math.floor(position);
@@ -179,7 +179,7 @@ class StemMixerProcessor extends AudioWorkletProcessor {
             for (let k = 0; k < CHANNELS; k += 1) values[k] = chunk ? chunk.data[k][i - chunk.from] : 0;
             return;
         }
-        // 四个点都在同一块里时直接读，跨块时逐点找。
+        // 四個點都在同一塊裡時直接讀，跨塊時逐點找。
         const inside = chunk !== null && i - 1 >= chunk.from && i + 2 < chunk.to;
         for (let k = 0; k < CHANNELS; k += 1) {
             let y0: number; let y1: number; let y2: number; let y3: number;
@@ -197,11 +197,11 @@ class StemMixerProcessor extends AudioWorkletProcessor {
         }
     }
 
-    /** 自己的声音在 `position` 处（四个强度），写进 ownL / ownR。 */
+    /** 自己的聲音在 `position` 處（四個強度），寫進 ownL / ownR。 */
     private own(position: number, gd: number, gb: number, go: number, gv: number) {
         this.read(position);
         const v = this.values;
-        // 四轨各乘强度之和，其他 = 原曲 − 三轨：原曲 × 其他的强度，加三轨各自与它之差。
+        // 四軌各乘強度之和，其他 = 原曲 − 三軌：原曲 × 其他的強度，加三軌各自與它之差。
         this.ownL = (go * v[0] + (gd - go) * v[2] + (gb - go) * v[4] + (gv - go) * v[6]) * SCALE;
         this.ownR = (go * v[1] + (gd - go) * v[3] + (gb - go) * v[5] + (gv - go) * v[7]) * SCALE;
     }
@@ -215,11 +215,11 @@ class StemMixerProcessor extends AudioWorkletProcessor {
         const inL: Float32Array | undefined = input[0];
         const inR: Float32Array | undefined = input[1] ?? input[0];
 
-        // 到点的新位置：放着输入时直接换；放着自己的声音时，新位置也有块（对齐、近处跳转）就从旧位置交叉过去，
-        // 没有就先交叉回输入、回到输入了再换。没到点之前照旧放。
+        // 到點的新位置：放著輸入時直接換；放著自己的聲音時，新位置也有塊（對齊、近處跳轉）就從舊位置交叉過去，
+        // 沒有就先交叉回輸入、回到輸入了再換。沒到點之前照舊放。
         const pending = this.pending !== null && this.pending.at < currentTime + frames / sampleRate ? this.pending : null;
         const due = pending !== null;
-        // 这个 quantum 从 currentTime 起：`at` 在它里面时往回算，晚到了往前补。
+        // 這個 quantum 從 currentTime 起：`at` 在它裡面時往回算，晚到了往前補。
         const raw = pending ? Math.max(0, pending.position + (currentTime - pending.at) * pending.speed * sampleRate) : 0;
         const target = pending?.speed === 1 ? Math.round(raw) : raw;
         const jumpable = pending !== null && this.blend > 0 && this.playing && this.jumpFrom === null && pending.speed === this.speed
@@ -237,16 +237,16 @@ class StemMixerProcessor extends AudioWorkletProcessor {
             this.pending = null;
         }
         if (this.blend === 0 && this.keepLater) this.keep(this.keepLater.from, this.keepLater.to);
-        // 上一首的块：交叉回输入以后丢掉。
+        // 上一首的塊：交叉回輸入以後丟掉。
         if (this.blend === 0 && this.playGen !== this.gen) {
             this.playGen = this.gen;
             this.chunks = this.chunks.filter(chunk => chunk.gen === this.gen);
             this.last = null;
         }
 
-        // 强度：每个 quantum 朝目标走一步，quantum 内线性插。
+        // 強度：每個 quantum 朝目標走一步，quantum 內線性插。
         const k = 1 - Math.exp(-frames / (GAIN_TAU_SEC * sampleRate));
-        // 音频线程上不分配：上一个 quantum 的强度抄进预先留好的数组。
+        // 音訊執行緒上不分配：上一個 quantum 的強度抄進預先留好的陣列。
         const from = this.from;
         let unity = true;
         let limit = false;
@@ -257,9 +257,9 @@ class StemMixerProcessor extends AudioWorkletProcessor {
             if (from[s] !== 1 || this.gains[s] !== 1 || this.target[s] !== 1) unity = false;
             if (from[s] > 1 || this.gains[s] > 1) limit = true;
         }
-        // 往前多看一个交叉的长度：走出有块的地方之前就已交叉回输入。
+        // 往前多看一個交叉的長度：走出有塊的地方之前就已交叉回輸入。
         const ahead = Math.ceil(this.position + (frames + BLEND_SEC * sampleRate) * this.speed) + 2;
-        // 到点了却还没换（新位置没有块，要先交叉回输入）：这时不要自己的声音。换过了就照常。
+        // 到點了卻還沒換（新位置沒有塊，要先交叉回輸入）：這時不要自己的聲音。換過了就照常。
         const want = this.playing && !(due && this.pending !== null) && this.playGen === this.gen && !unity && this.covered(Math.floor(this.position) - 1, ahead);
         const step = 1 / (BLEND_SEC * sampleRate);
 
@@ -295,7 +295,7 @@ class StemMixerProcessor extends AudioWorkletProcessor {
                 left[i] = xL + (l - xL) * this.blend;
                 right[i] = xR + (r - xR) * this.blend;
             }
-            // 停下以后交叉回输入的那几毫秒里也照常往前走，不在一个采样上停住。
+            // 停下以後交叉回輸入的那幾毫秒裡也照常往前走，不在一個取樣上停住。
             if (this.playing || this.blend > 0) this.position += this.speed;
         }
         for (let c = 2; c < out.length; c += 1) out[c].fill(0);

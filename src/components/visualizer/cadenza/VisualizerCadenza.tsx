@@ -79,8 +79,8 @@ const VisualizerCadenza: React.FC<VisualizerProps> = (props) => {
         isPreviewMode = false,
     } = props;
     const { t } = useTranslation();
-    // 文字画布的分辨率倍数（#929）：全局挡位叠上这个样式的覆盖，预览不跟。经 ref 交给绘制循环，
-    // 每帧照原样按设备像素比算尺寸，倍数变了下一帧就地改画布尺寸，不重启循环。
+    // 文字畫布的解析度倍數（#929）：全域性擋位疊上這個樣式的覆蓋，預覽不跟。經 ref 交給繪製迴圈，
+    // 每幀照原樣按裝置畫素比算尺寸，倍數變了下一幀就地改畫布尺寸，不重啟迴圈。
     const renderQuality = useLyricRenderQuality(cadenzaTuning.render);
     const renderScaleRef = useRef(isPreviewMode ? 1 : renderQuality.scale);
     useEffect(() => {

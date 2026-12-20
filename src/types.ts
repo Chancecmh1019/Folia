@@ -158,30 +158,30 @@ export type VisualizerMode = BuiltinVisualizerMode | (string & {});
 export type VisualizerFrameRate = 'off' | 120 | 90 | 60;
 
 /**
- * 用 canvas / WebGL 画的歌词样式的渲染分辨率：相对样式自己默认像素密度（大多是屏幕的 devicePixelRatio，钳到 2）的倍数，
- * 大于 1 是超采样（utils/lyricRenderQuality.ts）。
+ * 用 canvas / WebGL 畫的歌詞樣式的渲染解析度：相對樣式自己預設畫素密度（大多是螢幕的 devicePixelRatio，鉗到 2）的倍數，
+ * 大於 1 是超取樣（utils/lyricRenderQuality.ts）。
  */
 export type LyricRenderScale = 0.5 | 0.75 | 1 | 1.5 | 2;
-/** 歌词画布的抗锯齿：auto 是各样式自己的默认（有的开 MSAA，有的靠后处理）。 */
+/** 歌詞畫布的抗鋸齒：auto 是各樣式自己的預設（有的開 MSAA，有的靠後處理）。 */
 export type LyricAntialias = 'auto' | 'on' | 'off';
-/** 「动画与性能」里的全局挡位：各样式默认跟随它。 */
+/** 「動畫與效能」裡的全域性擋位：各樣式預設跟隨它。 */
 export interface LyricRenderQuality {
   scale: LyricRenderScale;
   antialias: LyricAntialias;
 }
-/** 一个歌词样式自己的分辨率与抗锯齿（存在样式的 tuning 里）：global 跟随全局挡位。 */
+/** 一個歌詞樣式自己的解析度與抗鋸齒（存在樣式的 tuning 裡）：global 跟隨全域性擋位。 */
 export interface LyricRenderOverride {
   scale: 'global' | LyricRenderScale;
   antialias: 'global' | 'on' | 'off';
 }
 
 /**
- * 首页的一页。首页是两级页签：一级是组（Folia、当前在线音源、本地、Navidrome），二级是组里的页。这里的值是「页」，
- * 组由页推出（library/core/home/homeSources 的 homeGroupOfTab）：在线组有四页（playlist / radio / albums / explore），
- * 其余各组只有一页（本地与 Navidrome 的二级页签是各自的 section，不在这里）。旧版本存下的值都还是其中一页。
+ * 首頁的一頁。首頁是兩級頁籤：一級是組（Folia、當前線上音源、本地、Navidrome），二級是組裡的頁。這裡的值是「頁」，
+ * 組由頁推出（library/core/home/homeSources 的 homeGroupOfTab）：線上組有四頁（playlist / radio / albums / explore），
+ * 其餘各組只有一頁（本地與 Navidrome 的二級頁籤是各自的 section，不在這裡）。舊版本存下的值都還是其中一頁。
  */
 export type HomeViewTab = 'folia' | 'playlist' | 'local' | 'albums' | 'navidrome' | 'radio' | 'explore';
-/** 在线组里的页。 */
+/** 線上組裡的頁。 */
 export type HomeOnlineViewTab = 'playlist' | 'radio' | 'albums' | 'explore';
 
 export type PlaybackContext = 'main' | 'stage';
@@ -508,7 +508,7 @@ export const DEFAULT_CLASSIC_TUNING: ClassicTuning = {
 };
 
 export interface CadenzaTuning {
-  /** 分辨率与抗锯齿（#929）：默认跟随「动画与性能」里的全局挡位（utils/lyricRenderQuality.ts）。 */
+  /** 解析度與抗鋸齒（#929）：預設跟隨「動畫與效能」裡的全域性擋位（utils/lyricRenderQuality.ts）。 */
   render: LyricRenderOverride;
   fontScale: number;
   widthRatio: number;
@@ -544,7 +544,7 @@ export const DEFAULT_PARTITA_TUNING: PartitaTuning = {
 };
 
 export interface FumeTuning {
-  /** 分辨率与抗锯齿（#929）：默认跟随「动画与性能」里的全局挡位（utils/lyricRenderQuality.ts）。 */
+  /** 解析度與抗鋸齒（#929）：預設跟隨「動畫與效能」裡的全域性擋位（utils/lyricRenderQuality.ts）。 */
   render: LyricRenderOverride;
   hidePrintSymbols: boolean;
   disableGeometricBackground: boolean;
@@ -573,17 +573,17 @@ export interface CladdaghTuning {
   radiusScale: number;
   ellipseTiltDeg: number;
   showAxisLine: boolean;
-  /** 主歌词字符间距（px，每个字间隙额外加的量）。 */
+  /** 主歌詞字元間距（px，每個字間隙額外加的量）。 */
   letterSpacingOffset: number;
-  /** 圆环中心的左右位置（#1124）：相对画面宽度的百分比，0 是正中，正值往右。 */
+  /** 圓環中心的左右位置（#1124）：相對畫面寬度的百分比，0 是正中，正值往右。 */
   positionX?: number;
-  /** 圆环中心的上下位置（#1124）：相对画面高度的百分比，0 是正中，正值往下。 */
+  /** 圓環中心的上下位置（#1124）：相對畫面高度的百分比，0 是正中，正值往下。 */
   positionY?: number;
-  /** 在每句主歌词下方沿圆环显示翻译（#1124）。 */
+  /** 在每句主歌詞下方沿圓環顯示翻譯（#1124）。 */
   showTranslation?: boolean;
-  /** 翻译字号相对默认（主歌词的一半）的倍率。 */
+  /** 翻譯字號相對預設（主歌詞的一半）的倍率。 */
   translationScale?: number;
-  /** 翻译字符间距（px），同 letterSpacingOffset 的算法。 */
+  /** 翻譯字元間距（px），同 letterSpacingOffset 的演算法。 */
   translationLetterSpacingOffset?: number;
 }
 
@@ -630,7 +630,7 @@ export const DEFAULT_TILT_TUNING: TiltTuning = {
 };
 
 export interface PendoloTuning {
-  /** 分辨率与抗锯齿（#929）：默认跟随「动画与性能」里的全局挡位（utils/lyricRenderQuality.ts）。 */
+  /** 解析度與抗鋸齒（#929）：預設跟隨「動畫與效能」裡的全域性擋位（utils/lyricRenderQuality.ts）。 */
   render: LyricRenderOverride;
   arcRadius: number;
   arcAngleDeg: number;
@@ -642,19 +642,19 @@ export interface PendoloTuning {
   showCenterGradient?: boolean;
   showCoverOnWatchFace?: boolean;
   enableLineGlow?: boolean;
-  /** 歌词左右镜像（#1124）：表盘移到右边、歌词弧线在左；wheelCenterX 改从右边缘量。 */
+  /** 歌詞左右映象（#1124）：錶盤移到右邊、歌詞弧線在左；wheelCenterX 改從右邊緣量。 */
   mirrorLayout?: boolean;
-  /** 表盘倾斜（度，正值时倾斜轴上方往屏幕里退）：表盘平面带透视地转出屏幕，0 是平放。 */
+  /** 錶盤傾斜（度，正值時傾斜軸上方往螢幕裡退）：錶盤平面帶透視地轉出螢幕，0 是平放。 */
   tiltDeg?: number;
-  /** 倾斜轴的方向（度）：0 是水平轴（前后俯仰），±90 是竖直轴（左右偏转）。 */
+  /** 傾斜軸的方向（度）：0 是水平軸（前後俯仰），±90 是豎直軸（左右偏轉）。 */
   tiltAxisDeg?: number;
-  /** 分层视差强度：倾斜时齿轮、摆轮、歌词按各自高度浮在表盘上方，0 是全在一个平面上。 */
+  /** 分層視差強度：傾斜時齒輪、擺輪、歌詞按各自高度浮在錶盤上方，0 是全在一個平面上。 */
   parallaxDepth?: number;
-  /** 轮心视角：相机在轮心后上方、顺着刻度针看向焦点句，代替倾斜；只在 WebGL 下生效。 */
+  /** 輪心視角：相機在輪心後上方、順著刻度針看向焦點句，代替傾斜；只在 WebGL 下生效。 */
   hubView?: boolean;
-  /** 轮心视角的相机高度（轮盘半径的倍数）：低时贴着表盘平视，高时接近俯视。 */
+  /** 輪心視角的相機高度（輪盤半徑的倍數）：低時貼著錶盤平視，高時接近俯視。 */
   hubViewHeight?: number;
-  /** 轮心视角的相机从轮心沿刻度针反方向后退多远（轮盘半径的倍数），0 是正在轮心上方。 */
+  /** 輪心視角的相機從輪心沿刻度針反方向後退多遠（輪盤半徑的倍數），0 是正在輪心上方。 */
   hubViewBack?: number;
 }
 
@@ -682,7 +682,7 @@ export const DEFAULT_PENDOLO_TUNING: PendoloTuning = {
 export type SonnetOuterFrameMode = 'none' | 'frame' | 'full';
 
 export interface SonnetTuning {
-  /** 分辨率与抗锯齿（#929）：默认跟随「动画与性能」里的全局挡位（utils/lyricRenderQuality.ts）。 */
+  /** 解析度與抗鋸齒（#929）：預設跟隨「動畫與效能」裡的全域性擋位（utils/lyricRenderQuality.ts）。 */
   render: LyricRenderOverride;
   cameraIntensity: number;
   typographyMotion: number;
@@ -738,21 +738,21 @@ export const DEFAULT_SONNET_TUNING: SonnetTuning = {
 };
 
 /**
- * One beat effect's own setting under 智能动感模式 (services/beatFx/beatEffects.ts): whether it plays,
+ * One beat effect's own setting under 智慧動感模式 (services/beatFx/beatEffects.ts): whether it plays,
  * and its strength, 0..2, 1 being the look it was tuned to.
  */
 export interface BeatEffectSetting {
   on: boolean;
   strength: number;
   /**
-   * An effect made of parts, each with its own slider (BeatEffectDef `parts`, 雾笺's 疏雨轻车): their
+   * An effect made of parts, each with its own slider (BeatEffectDef `parts`, 霧箋's 疏雨輕車): their
    * strengths by part key, 0..2, a part never touched at 1. `strength` is then unused.
    */
   parts?: Record<string, number>;
 }
 
 /**
- * 智能动感模式's three settings (2026-10-17, the user's 全开 / 半开 / 不开):
+ * 智慧動感模式's three settings (2026-10-17, the user's 全開 / 半開 / 不開):
  * - `on`: the effects play, and a track with nothing stored is analysed now on the GPU.
  * - `cached`: the effects play from what is already stored - a track analysed before under `on`, or
  *   whose beats automix analysed - and nothing is ever started for them: no model run, no decode, no
@@ -764,7 +764,7 @@ export interface BeatEffectSetting {
 export type SmartBeatMode = 'off' | 'cached' | 'on';
 
 /**
- * 智能动感模式, one setting for every visualizer and background that draws beat FX, and each effect's
+ * 智慧動感模式, one setting for every visualizer and background that draws beat FX, and each effect's
  * own setting. The effects a picture has are declared on its registry entry (`beatEffects`), each
  * reading beat_this' beats or htdemucs' drum hits (src/services/beatFx). An effect with nothing
  * stored plays at strength 1. Read `mode` through `smartBeatActive` / `smartBeatMayAnalyse`
@@ -820,7 +820,7 @@ export const DEFAULT_TEMPERA_LAYER_IMAGE: Omit<TemperaLayerImage, 'id' | 'name'>
 };
 
 export interface TemperaTuning {
-  /** 分辨率与抗锯齿（#929）：默认跟随「动画与性能」里的全局挡位（utils/lyricRenderQuality.ts）。 */
+  /** 解析度與抗鋸齒（#929）：預設跟隨「動畫與效能」裡的全域性擋位（utils/lyricRenderQuality.ts）。 */
   render: LyricRenderOverride;
   cameraIntensity: number;
   /** Per-glyph entrance motion strength, 0..2. */
@@ -828,26 +828,26 @@ export interface TemperaTuning {
   /** Keep each source lyric line in one shot instead of slicing it into half-phrases. */
   wholeLineLyrics: boolean;
   /**
-   * 逐字入场时序, 0..1. How much of the way to the shot's lyric end each glyph's entrance
+   * 逐字入場時序, 0..1. How much of the way to the shot's lyric end each glyph's entrance
    * stretches, past its 0.34s floor. 0 gives every glyph the same short window - percussive,
    * and the shot is fully at rest well before it cuts. 1 lands the whole shot exactly on its
    * lyric end - continuous, but nothing is ever still. See temperaLayout for the measurements.
    */
   glyphSettleStretch: number;
-  /** 墨染奥行 景深, 0..2: the depth blur and the layers' parallax. Only while 墨染奥行 is on. */
+  /** 墨染奧行 景深, 0..2: the depth blur and the layers' parallax. Only while 墨染奧行 is on. */
   depthOfField: number;
-  /** 墨染奥行 镜头平移, 0..2: how far each shot slides in and drifts. Only while 墨染奥行 is on. */
+  /** 墨染奧行 鏡頭平移, 0..2: how far each shot slides in and drifts. Only while 墨染奧行 is on. */
   depthPan: number;
-  /** 墨染奥行 歌词远近, 0..2: how far small glyphs fade back and big ones lead. Only while 墨染奥行 is on. */
+  /** 墨染奧行 歌詞遠近, 0..2: how far small glyphs fade back and big ones lead. Only while 墨染奧行 is on. */
   glyphDepth: number;
   /** duo derives blocks from theme hues; mono collapses to a grayscale ink/paper ladder. */
   colorMode: TemperaColorMode;
   showBlocks: boolean;
   showDecor: boolean;
-  /** 边角线框: the two registration marks in the top-left and bottom-right corners. */
+  /** 邊角線框: the two registration marks in the top-left and bottom-right corners. */
   showCornerMarks: boolean;
   /**
-   * 文字动态反色: the lyric samples the artwork under it and picks whichever of ink/paper
+   * 文字動態反色: the lyric samples the artwork under it and picks whichever of ink/paper
    * contrasts more, per pixel. This is how the mode colours type, not a post-process, so it
    * has its own switch rather than riding `postProcessEnabled`.
    */
@@ -863,7 +863,7 @@ export interface TemperaTuning {
   /** Master switch for the scene-wide post-process stack (grain + contrast + print passes). */
   postProcessEnabled: boolean;
   /**
-   * 后处理纹理压缩: renders the post-process pass at 1x and stretches it onto the canvas
+   * 後處理紋理壓縮: renders the post-process pass at 1x and stretches it onto the canvas
    * instead of running it at `textureResolution`. Costs sharpness on hatch, screentone and
    * type; buys back the fill rate a full-resolution full-screen pass costs.
    */
@@ -909,67 +909,67 @@ export const DEFAULT_TEMPERA_TUNING: TemperaTuning = {
 };
 
 /**
- * 绘光画质档位。`full` 全分辨率；`balanced` / `low` 把光场与辉光降采样、烟雾倍频数封顶，用于省电。
+ * 繪光畫質檔位。`full` 全解析度；`balanced` / `low` 把光場與輝光降取樣、煙霧倍頻數封頂，用於省電。
  */
 export type LumiereRenderQuality = 'full' | 'balanced' | 'low';
 
 export interface LumiereTuning {
-  /** 分辨率与抗锯齿（#929）：默认跟随「动画与性能」里的全局挡位（utils/lyricRenderQuality.ts）。 */
+  /** 解析度與抗鋸齒（#929）：預設跟隨「動畫與效能」裡的全域性擋位（utils/lyricRenderQuality.ts）。 */
   render: LyricRenderOverride;
-  /** 光强倍率, 0.3..2. */
+  /** 光強倍率, 0.3..2. */
   lightIntensity: number;
-  /** 随音乐变亮, 0..2 (0 = 不随音乐变). */
+  /** 隨音樂變亮, 0..2 (0 = 不隨音樂變). */
   audioResponse: number;
-  /** 烟雾浓度, 0..2. */
+  /** 煙霧濃度, 0..2. */
   fogDensity: number;
   /**
-   * 暗场强度, 0..1：光后面铺一层主题背景色压暗的底，压住 folia 的共享背景（0 = 共享背景原样透出）。
-   * 浅色主题保底 0.94（绘光始终在暗场里）。
+   * 暗場強度, 0..1：光後面鋪一層主題背景色壓暗的底，壓住 folia 的共享背景（0 = 共享背景原樣透出）。
+   * 淺色主題保底 0.94（繪光始終在暗場裡）。
    */
   darkField: number;
-  /** 浮尘数量, 0..2. */
+  /** 浮塵數量, 0..2. */
   moteAmount: number;
-  /** 图形辉光, 0..2. */
+  /** 圖形輝光, 0..2. */
   bloom: number;
-  /** 文字辉光, 0..2. */
+  /** 文字輝光, 0..2. */
   textBloom: number;
   /** 未唱字透明度, 0.05..0.6. */
   unlitOpacity: number;
-  /** 邻行：1 = 上一行 + 当前行，2 = 上一行 + 当前行 + 下一行. */
+  /** 鄰行：1 = 上一行 + 當前行，2 = 上一行 + 當前行 + 下一行. */
   windowNeighbors: 1 | 2;
-  /** 崩解强度, 0..2. */
+  /** 崩解強度, 0..2. */
   decay: number;
-  /** 背景歌词亮度, 0..2 (0 = 关). */
+  /** 背景歌詞亮度, 0..2 (0 = 關). */
   echo: number;
-  /** 烟雾细节（倍频数）, integer 2..6. */
+  /** 煙霧細節（倍頻數）, integer 2..6. */
   fogOctaves: number;
-  /** 线稿. */
+  /** 線稿. */
   lineArt: boolean;
   /** 前景散景. */
   frontBokeh: boolean;
-  /** 所有换位都走轨迹线. */
+  /** 所有換位都走軌跡線. */
   trails: boolean;
-  /** 隐藏所有歌词换位的轨迹线，保留字的飞行与轨迹过渡. */
+  /** 隱藏所有歌詞換位的軌跡線，保留字的飛行與軌跡過渡. */
   hideTrails: boolean;
   /**
-   * 轨迹过渡：段落之间也和段内换镜头一样在同一个光场里交接（整首歌编成一个场景单元），
-   * 没有熄灯 / 闪白 / 拉焦 / 交叉渐变。改它会重新编译程序.
+   * 軌跡過渡：段落之間也和段內換鏡頭一樣在同一個光場裡交接（整首歌編成一個場景單元），
+   * 沒有熄燈 / 閃白 / 拉焦 / 交叉漸變。改它會重新編譯程式.
    */
   seamlessTransitions: boolean;
-  /** 画框. */
+  /** 畫框. */
   overlayFrame: boolean;
   /**
-   * 仅显示歌词文字：只画歌词与字上的效果（点亮、光晕、闪点、十字爆闪、径迹、追字光斑），
-   * 光场、烟雾、星空、线稿、浮尘、背景歌词、主题图标、画框与片尾卡的光都不画。字的明暗仍按光束算.
+   * 僅顯示歌詞文字：只畫歌詞與字上的效果（點亮、光暈、閃點、十字爆閃、徑跡、追字光斑），
+   * 光場、煙霧、星空、線稿、浮塵、背景歌詞、主題圖示、畫框與片尾卡的光都不畫。字的明暗仍按光束算.
    */
   textOnly: boolean;
-  /** 关键字着色（主题 wordColors）. */
+  /** 關鍵字著色（主題 wordColors）. */
   keywordColors: boolean;
-  /** 主题图标（主题 lyricsIcons 画成线稿）. */
+  /** 主題圖示（主題 lyricsIcons 畫成線稿）. */
   themeIcons: boolean;
-  /** 主题色占比, 0..1：0 = 香槟金光；越高光色越接近强调色、点亮 / 未唱的字越接近主色 / 次色. */
+  /** 主題色佔比, 0..1：0 = 香檳金光；越高光色越接近強調色、點亮 / 未唱的字越接近主色 / 次色. */
   themeColorMix: number;
-  /** 画质. */
+  /** 畫質. */
   renderQuality: LumiereRenderQuality;
 }
 
@@ -1038,8 +1038,8 @@ export const DIORAMA_PARTICLE_DENSITY_MIN = 96;
 export const DIORAMA_PARTICLE_DENSITY_MAX = 1536;
 export const DIORAMA_PARTICLE_DENSITY_STEP = 24;
 // Background dust motes PER LINE of the resident window (see dioramaMoteField.ts). The motes sit in a
-// shell around the flight axis, and the two axes are INDEPENDENT: 圆周 = motes around each ring, 径向 =
-// how many layers across the shell's thickness (inner→outer). Motes-per-line = 圆周 x 径向; the window
+// shell around the flight axis, and the two axes are INDEPENDENT: 圓周 = motes around each ring, 徑向 =
+// how many layers across the shell's thickness (inner→outer). Motes-per-line = 圓周 x 徑向; the window
 // holds 8 lines, so MAX x MAX bounds the layer at 8*48*4 = 1536 points for low-end GPUs / OBS sources
 // however far the sliders are dragged. Default 28 x 2 = 56 matches the old single-slider default.
 export const DIORAMA_MOTE_CIRCUMFERENCE_MIN = 4;
@@ -1060,7 +1060,7 @@ export const DIORAMA_PARTICLE_GLOW_INTENSITY_MAX = 1.5;
 export const DIORAMA_PARTICLE_GLOW_INTENSITY_STEP = 0.05;
 
 export interface DioramaTuning {
-  /** 分辨率与抗锯齿（#929）：默认跟随「动画与性能」里的全局挡位（utils/lyricRenderQuality.ts）。 */
+  /** 解析度與抗鋸齒（#929）：預設跟隨「動畫與效能」裡的全域性擋位（utils/lyricRenderQuality.ts）。 */
   render: LyricRenderOverride;
   cameraSpeed: number;
   motionAmount: number;
@@ -1075,24 +1075,24 @@ export interface DioramaTuning {
   particleGlowIntensity: number;
   showParticles: boolean;
   /** Background dust shell, two INDEPENDENT axes (motes-per-line = the product; field clamps to its cap):
-   *  背景粒子·圆周密度 = motes around each ring, 背景粒子·径向密度 = layers across the shell thickness. */
+   *  背景粒子·圓周密度 = motes around each ring, 背景粒子·徑向密度 = layers across the shell thickness. */
   backgroundParticleCircumference: number;
   backgroundParticleRadial: number;
-  /** 普通辉光跟唱: soft glow on the unit being sung. Independent toggle + strength. */
+  /** 普通輝光跟唱: soft glow on the unit being sung. Independent toggle + strength. */
   glowEnabled: boolean;
   glowIntensity: number;
-  /** 灵魂出窍跟唱: a ghost copy of the sung glyph drifts out of the text. Independent toggle + strength. */
+  /** 靈魂出竅跟唱: a ghost copy of the sung glyph drifts out of the text. Independent toggle + strength. */
   soulEnabled: boolean;
   soulIntensity: number;
-  /** 当前字漂移: a plain ON/OFF sub-switch of 灵魂出窍. ON lets the glyph CURRENTLY being sung drift at the
-   *  same 灵魂出窍强度 as every other glyph; OFF holds it perfectly registered (no doubling / reading
+  /** 當前字漂移: a plain ON/OFF sub-switch of 靈魂出竅. ON lets the glyph CURRENTLY being sung drift at the
+   *  same 靈魂出竅強度 as every other glyph; OFF holds it perfectly registered (no doubling / reading
    *  obstruction) until it finishes, after which it detaches and flies like the rest. No strength of its
    *  own - it borrows soulIntensity. Only has a visible effect when soulEnabled. */
   soulActiveEnabled: boolean;
-  /** 渐变跟唱: the line's fill progressively deepens with the sung progress. Independent toggle + strength. */
+  /** 漸變跟唱: the line's fill progressively deepens with the sung progress. Independent toggle + strength. */
   gradientEnabled: boolean;
   gradientIntensity: number;
-  /** 关键字着色: the theme's `wordColors` keywords (written by the AI theme from the song's lyrics) become
+  /** 關鍵字著色: the theme's `wordColors` keywords (written by the AI theme from the song's lyrics) become
    *  the follow-sing TARGET colour of the units they cover - hidden until the singing reaches them, never
    *  a resting colour. Same source and matcher as every other visualizer. */
   keywordColoringEnabled: boolean;
@@ -1130,9 +1130,9 @@ export type NomandBackgroundEffect = 'dithering' | 'fluted-glass' | 'paper-textu
 export type LatentBackgroundDisplayMode = 'dithering' | 'mesh' | 'both';
 export type LatentBackgroundColorSource = 'cover-theme' | 'cover-only';
 export type MonetAudioStyle = 'bar' | 'line';
-// 'none' 不显示肖像，只留歌词（#1124）。
+// 'none' 不顯示肖像，只留歌詞（#1124）。
 export type MonetPortraitSource = 'cover' | 'custom' | 'none';
-// 莫奈的歌曲描述和封面拖动按钮：鼠标移上去才出现（原来的样子）、一直显示、不显示。
+// 莫奈的歌曲描述和封面拖動按鈕：滑鼠移上去才出現（原來的樣子）、一直顯示、不顯示。
 export type MonetChromeVisibility = 'auto' | 'always' | 'hidden';
 export const MONET_CHROME_VISIBILITIES: readonly MonetChromeVisibility[] = ['auto', 'always', 'hidden'];
 export type BuiltinVisualizerBackgroundMode = 'common' | 'monet' | 'nomand' | 'latent' | 'url' | 'sora';
@@ -1155,11 +1155,11 @@ export interface MonetBackgroundTuning {
   backgroundHalfPaneOffsetX: number;
   backgroundWashColorMode: MonetBackgroundWashColorMode;
   backgroundWashCustomColor: string;
-  /** 整张背景图的缓慢缩放漂移；纯 CSS 合成层动画，不参与背景烘焙。 */
+  /** 整張背景圖的緩慢縮放漂移；純 CSS 合成層動畫，不參與背景烘焙。 */
   backgroundDriftEnabled: boolean;
-  /** 漂移幅度 0..1，同时决定位移距离和为防止露边而预放大的倍率。 */
+  /** 漂移幅度 0..1，同時決定位移距離和為防止露邊而預放大的倍率。 */
   backgroundDriftStrength: number;
-  /** 是否在烘焙的 overlay 里绘制那几条 1px 竖向纹理。 */
+  /** 是否在烘焙的 overlay 裡繪製那幾條 1px 豎向紋理。 */
   backgroundStreaksEnabled: boolean;
 }
 
@@ -1218,7 +1218,7 @@ export interface SoraBackgroundTuning {
 }
 
 export interface MonetTuning {
-  /** 分辨率与抗锯齿（#929）：默认跟随「动画与性能」里的全局挡位（utils/lyricRenderQuality.ts）。 */
+  /** 解析度與抗鋸齒（#929）：預設跟隨「動畫與效能」裡的全域性擋位（utils/lyricRenderQuality.ts）。 */
   render: LyricRenderOverride;
   keywordColoringEnabled: boolean;
   /** Whether the description shows at all; kept equal to `descriptionVisibility !== 'hidden'` for older readers. */
@@ -1235,9 +1235,9 @@ export interface MonetTuning {
   showPortraitDragHanger?: boolean;
   /** How the portrait's drag handle shows. Older tunings have only `showPortraitDragHanger`: on is 'auto'. */
   portraitHangerVisibility?: MonetChromeVisibility;
-  /** 歌词左右镜像（#1124）：肖像在左、文字靠右排，整个画面左右对称。 */
+  /** 歌詞左右映象（#1124）：肖像在左、文字靠右排，整個畫面左右對稱。 */
   mirrorLayout?: boolean;
-  /** 自定义的歌曲描述；空着就显示主题自带的描述。 */
+  /** 自定義的歌曲描述；空著就顯示主題自帶的描述。 */
   customDescription?: string;
 }
 

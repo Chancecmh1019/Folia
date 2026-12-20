@@ -1,7 +1,7 @@
 import type { FoliumClientApi } from '@folia/folium';
 import { createSource } from '../core/index';
 // test/fixtures/folium-sources/fixture-source/client/index.ts
-// 构建夹具音源的 client 入口：把 folium.rpc 与 folium.i18n 交给 core，在第一个 await 之前注册（方案 §5.4 末尾的约定）。
+// 建置夾具音源的 client 入口：把 folium.rpc 與 folium.i18n 交給 core，在第一個 await 之前註冊（方案 §5.4 末尾的約定）。
 
 /** client 入口。 */
 export default function activate(folium: FoliumClientApi): void {

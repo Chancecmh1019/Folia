@@ -3,29 +3,29 @@ import type { TextLayout } from '../types';
 import { createRng } from '../hanabiRandom';
 
 // src/components/visualizer/hanabi/text/layout.ts
-// 排版（纯函数）：把逐字（字宽、所属词、词的字号倍率）按 9 种排法排进文字区，原点 = 文字区中心。
-// 超出文字区时先折行 / 换列，再整体缩小；竖排时拉丁字母侧转、中日文直立。
+// 排版（純函式）：把逐字（字寬、所屬詞、詞的字號倍率）按 9 種排法排進文字區，原點 = 文字區中心。
+// 超出文字區時先折行 / 換列，再整體縮小；豎排時拉丁字母側轉、中日文直立。
 
 export interface LayoutGlyphInput {
     char: string;
-    /** 字宽（字号的倍数）。 */
+    /** 字寬（字號的倍數）。 */
     advance: number;
-    /** 空白（空格）：不画、不占包围盒。 */
+    /** 空白（空格）：不畫、不佔包圍盒。 */
     blank: boolean;
-    /** 竖排时直立。 */
+    /** 豎排時直立。 */
     upright: boolean;
     word: number;
 }
 
 export interface LayoutWordInput {
-    /** 字区间 [start, end)。 */
+    /** 字區間 [start, end)。 */
     start: number;
     end: number;
-    /** 不是实词（标点、符号、空白）。 */
+    /** 不是實詞（標點、符號、空白）。 */
     blank: boolean;
     /** 全是空白。 */
     space: boolean;
-    /** 字号倍率。 */
+    /** 字號倍率。 */
     scale: number;
 }
 
@@ -33,22 +33,22 @@ export interface LayoutParams {
     layout: TextLayout;
     regionWidth: number;
     regionHeight: number;
-    /** 主字号（像素）。 */
+    /** 主字號（畫素）。 */
     fontPx: number;
-    /** 整组倾斜（弧度）。 */
+    /** 整組傾斜（弧度）。 */
     tilt: number;
     seed: string;
-    /** 字距（字号的倍数）。 */
+    /** 字距（字號的倍數）。 */
     tracking: number;
-    /** 相邻两个实词之间额外的间隔（主字号的倍数，逐词色块用）。 */
+    /** 相鄰兩個實詞之間額外的間隔（主字號的倍數，逐詞色塊用）。 */
     wordGap: number;
-    /** 行距（行内最大字号的倍数）。 */
+    /** 行距（行內最大字號的倍數）。 */
     lineHeight: number;
-    /** 横排时每个字至少占多宽（字号的倍数，逐字色块用）。 */
+    /** 橫排時每個字至少佔多寬（字號的倍數，逐字色塊用）。 */
     minAdvance: number;
-    /** 阶梯：词内逐字抬高（字号的倍数）。 */
+    /** 階梯：詞內逐字抬高（字號的倍數）。 */
     stairStep: number;
-    /** 色块 / 阴影在字框外多占的边距（字号的倍数），算包围盒时计入。 */
+    /** 色塊 / 陰影在字框外多佔的邊距（字號的倍數），算包圍盒時計入。 */
     padding: number;
 }
 
@@ -56,18 +56,18 @@ export interface PlacedGlyph {
     char: string;
     x: number;
     y: number;
-    /** 字号（像素，已含词的倍率与整体缩放）。 */
+    /** 字號（畫素，已含詞的倍率與整體縮放）。 */
     size: number;
-    /** 沿行方向占的长度（像素）。 */
+    /** 沿行方向佔的長度（畫素）。 */
     advance: number;
-    /** 行在这个字处的前进方向（弧度）。 */
+    /** 行在這個字處的前進方向（弧度）。 */
     angle: number;
-    /** 字本身的转角（竖排拉丁字母侧转 90°、弧形排随切线转）。 */
+    /** 字本身的轉角（豎排拉丁字母側轉 90°、弧形排隨切線轉）。 */
     rotation: number;
-    /** 在字自身转角坐标系里的字框（逐字色块、包围盒用）。 */
+    /** 在字自身轉角座標系裡的字框（逐字色塊、包圍盒用）。 */
     boxW: number;
     boxH: number;
-    /** 所在的行 / 列 / 词块（runs 的下标）。 */
+    /** 所在的行 / 列 / 詞塊（runs 的下標）。 */
     row: number;
     word: number;
     blank: boolean;
@@ -75,25 +75,25 @@ export interface PlacedGlyph {
 
 export interface TextPlacement {
     glyphs: PlacedGlyph[];
-    /** 行（横排）/ 列（竖排）/ 词块（scatter、vertical-split）：每个是一串字的下标。 */
+    /** 行（橫排）/ 列（豎排）/ 詞塊（scatter、vertical-split）：每個是一串字的下標。 */
     rows: number[][];
-    /** 缩放后的主字号。 */
+    /** 縮放後的主字號。 */
     fontPx: number;
-    /** 为放进文字区整体缩小的倍率（≤ 1）。 */
+    /** 為放進文字區整體縮小的倍率（≤ 1）。 */
     fit: number;
-    /** 静止时的包围盒（含边距）。 */
+    /** 靜止時的包圍盒（含邊距）。 */
     bounds: { x: number; y: number; width: number; height: number };
     vertical: boolean;
 }
 
-// ─── 词的字号 ──────────────────────────────────────────────────────────
+// ─── 詞的字號 ──────────────────────────────────────────────────────────
 
 const FUNCTION_WORDS = new Set(Array.from('的了在把是我你他她它们和与也就都着过吗呢吧啊呀哦被让给从向到这那之而又很のはがをにでともへやねよかな'));
 const MINOR_LATIN = new Set(['a', 'an', 'the', 'of', 'to', 'in', 'on', 'at', 'me', 'my', 'with', 'and', 'or', 'is', 'i', 'you', 'it', 'by', 'for']);
 
 /**
- * 每个词的字号倍率：重点词（最长的实词，一样长取靠后的）放大到 1 + 0.8 × emphasis，
- * 虚词缩小，标点小一号，其余按种子小幅浮动。
+ * 每個詞的字號倍率：重點詞（最長的實詞，一樣長取靠後的）放大到 1 + 0.8 × emphasis，
+ * 虛詞縮小，標點小一號，其餘按種子小幅浮動。
  */
 export const wordScales = (
     words: ReadonlyArray<{ text: string; blank: boolean; space: boolean }>,
@@ -125,17 +125,17 @@ export const wordScales = (
 
 // ─── 排版 ──────────────────────────────────────────────────────────────
 
-/** 竖排时即便属于中日文区也要侧转的符号（长音、破折号、省略号、波浪线）。 */
+/** 豎排時即便屬於中日文區也要側轉的符號（長音、破折號、省略號、波浪線）。 */
 const ROTATE_IN_VERTICAL = new Set(Array.from('ー—―─～〜…‥－-_=~'));
 
 interface Unit {
-    /** 字的下标（按顺序，含空白）。 */
+    /** 字的下標（按順序，含空白）。 */
     glyphs: number[];
     /** 全是空白。 */
     space: boolean;
-    /** 沿行方向的长度（像素，不含词间隔）。 */
+    /** 沿行方向的長度（畫素，不含詞間隔）。 */
     length: number;
-    /** 最大字号。 */
+    /** 最大字號。 */
     thickness: number;
 }
 
@@ -157,7 +157,7 @@ const rotate = (x: number, y: number, angle: number) => {
     return { x: x * c - y * s, y: x * s + y * c };
 };
 
-/** 把词切成不可拆分的块：标点粘在前一个词上（行首不放标点）。 */
+/** 把詞切成不可拆分的塊：標點粘在前一個詞上（行首不放標點）。 */
 const buildUnits = (glyphs: readonly LayoutGlyphInput[], words: readonly LayoutWordInput[]) => {
     const units: Array<{ words: number[]; space: boolean }> = [];
     words.forEach((word, index) => {
@@ -169,7 +169,7 @@ const buildUnits = (glyphs: readonly LayoutGlyphInput[], words: readonly LayoutW
         }
         units.push({ words: [index], space: word.space });
     });
-    // 行首的标点：并进后一个块。
+    // 行首的標點：並進後一個塊。
     if (units.length > 1 && !units[0]!.space && units[0]!.words.every(index => words[index]!.blank)) {
         const first = units.shift()!;
         units[0]!.words.unshift(...first.words);
@@ -185,14 +185,14 @@ const buildUnits = (glyphs: readonly LayoutGlyphInput[], words: readonly LayoutW
 };
 
 /**
- * 把一串长度按顺序分成 k 段，使最长的一段最短（动态规划，块数很少）。
- * gaps[i] = 第 i 块与前一块在同一段里时多出的间隔；空白块在段首段尾不计长度。
+ * 把一串長度按順序分成 k 段，使最長的一段最短（動態規劃，塊數很少）。
+ * gaps[i] = 第 i 塊與前一塊在同一段裡時多出的間隔；空白塊在段首段尾不計長度。
  */
 export const partitionRuns = (
     units: ReadonlyArray<{ length: number; space: boolean }>,
     gaps: readonly number[],
     k: number,
-    /** 在第 i 块前断开的代价（像素，加在新一段的长度上；假名开头的块不宜放在行首）。 */
+    /** 在第 i 塊前斷開的代價（畫素，加在新一段的長度上；假名開頭的塊不宜放在行首）。 */
     breakPenalty?: readonly number[],
 ): number[][] => {
     const n = units.length;
@@ -215,7 +215,7 @@ export const partitionRuns = (
         for (let j = 1; j <= n; j += 1) {
             for (let i = p - 1; i < j; i += 1) {
                 if (best[p - 1]![i] === INF) continue;
-                // 一段里至少有一个实块。
+                // 一段裡至少有一個實塊。
                 let solid = false;
                 for (let u = i; u < j; u += 1) if (!units[u]!.space) solid = true;
                 if (!solid) continue;
@@ -250,7 +250,7 @@ export const layoutText = (
     const count = glyphInputs.length;
     const sizes = glyphInputs.map(glyph => fontPx * (words[glyph.word]?.scale ?? 1));
     const turned = glyphInputs.map(glyph => vertical && (!glyph.upright || ROTATE_IN_VERTICAL.has(glyph.char)));
-    // 沿行方向的长度。
+    // 沿行方向的長度。
     const along = glyphInputs.map((glyph, index) => {
         const size = sizes[index]!;
         if (glyph.blank) return glyph.advance * size;
@@ -268,14 +268,14 @@ export const layoutText = (
         thickness: unit.glyphs.reduce((max, index) => (glyphInputs[index]!.blank ? max : Math.max(max, sizes[index]!)), 0) || fontPx,
     }));
     const gaps = units.map((unit, index) => (index > 0 && !unit.space && !units[index - 1]!.space ? params.wordGap * fontPx : 0));
-    // 假名、长音、标点开头的块尽量不放在行首（「終|わり」这种断法）。
+    // 假名、長音、標點開頭的塊儘量不放在行首（「終|わり」這種斷法）。
     const penalties = units.map(unit => {
         const first = glyphInputs[unit.glyphs[0] ?? 0]?.char ?? '';
         return /^[぀-ゟ゠-ヿー、。，．！？]/.test(first) ? fontPx * 1.2 : 0;
     });
     const rows: number[][] = [];
 
-    /** 在行坐标系里排一段：s = 沿行位置（从 0 起），n = 法向偏移（向「下」为正）。返回长度。 */
+    /** 在行座標系裡排一段：s = 沿行位置（從 0 起），n = 法向偏移（向「下」為正）。返回長度。 */
     const flow = (unitIndices: readonly number[], rowIndex: number, place: (glyph: number, s: number, n: number) => void) => {
         let a = 0;
         let b = unitIndices.length - 1;
@@ -298,7 +298,7 @@ export const layoutText = (
                     wordStart = word;
                     stepIndex = 0;
                 }
-                // 横排按底边对齐（小字往下沉），竖排居中；阶梯在词内逐字抬高。
+                // 橫排按底邊對齊（小字往下沉），豎排居中；階梯在詞內逐字抬高。
                 const settle = vertical ? 0 : (thick - size) * 0.42;
                 const stair = glyphInputs[glyph]!.blank ? 0 : -params.stairStep * size * (stepIndex % 3);
                 if (!glyphInputs[glyph]!.blank) stepIndex += 1;
@@ -325,7 +325,7 @@ export const layoutText = (
     const runThickness = (unitIndices: readonly number[]) =>
         unitIndices.reduce((max, u) => Math.max(max, units[u]!.space ? 0 : units[u]!.thickness), 0) || fontPx;
 
-    /** 选行数：在 [kMin, kMax] 里取能放得最大（缩得最少）的，差不多时取行少的。 */
+    /** 選行數：在 [kMin, kMax] 裡取能放得最大（縮得最少）的，差不多時取行少的。 */
     const chooseRuns = (kMin: number, kMax: number, main: number, cross: number, pitch: number) => {
         let bestRuns: number[][] = [];
         let bestFit = -1;
@@ -345,7 +345,7 @@ export const layoutText = (
     };
 
     const solidUnits = units.filter(unit => !unit.space).length;
-    /** 自由摆放（scatter / vertical-split）的块：单个假名粘到前一块上（「咲|い|た」→「咲いた」），块不超过 5 个字。 */
+    /** 自由擺放（scatter / vertical-split）的塊：單個假名粘到前一塊上（「咲|い|た」→「咲いた」），塊不超過 5 個字。 */
     const chunkUnits = () => {
         const chunks: number[][] = [];
         units.forEach((unit, index) => {
@@ -405,7 +405,7 @@ export const layoutText = (
                         const x = x0 + s;
                         placeStraight(glyph, x, rowY + n + (x - (x0 + L / 2)) * Math.tan(slope), rowIndex);
                         const w = work[glyph]!;
-                        // 字直立、水平间距不变，沿斜线的长度要除以 cos。
+                        // 字直立、水平間距不變，沿斜線的長度要除以 cos。
                         w.advance /= Math.cos(slope);
                         w.angle = slope;
                         w.rotation = slope * 0.3;
@@ -459,7 +459,7 @@ export const layoutText = (
             break;
         }
         case 'vertical-split': {
-            // 块交替落在右 / 左两列（右列先），纵向互相咬合；太长时分成几组两列，从右往左排。
+            // 塊交替落在右 / 左兩列（右列先），縱向互相咬合；太長時分成幾組兩列，從右往左排。
             const chunks = chunkUnits();
             const lengths = chunks.map(runLength);
             const estimate = (groups: number) => {
@@ -503,8 +503,8 @@ export const layoutText = (
             break;
         }
         case 'scatter': {
-            // 词块大小不一、散落在文字区里，但保持阅读顺序：先把词块（单个假名粘到前一块上）分成几行，
-            // 行内随机间隔、上下随机错开、各自微微倾斜；行距留够错开的余量，所以天然不重叠。
+            // 詞塊大小不一、散落在文字區裡，但保持閱讀順序：先把詞塊（單個假名粘到前一塊上）分成幾行，
+            // 行內隨機間隔、上下隨機錯開、各自微微傾斜；行距留夠錯開的餘量，所以天然不重疊。
             const chunks = chunkUnits();
             const pad = params.padding * fontPx;
             const extra = chunks.map(() => 0.8 + rng() * 0.5);
@@ -526,7 +526,7 @@ export const layoutText = (
                 const widths = rowsOf.map(row => row.reduce((sum, k, i) => sum + dims[k]!.aabbW + (i > 0 ? gapsAfter[k - 1]! : 0), 0));
                 const heights = rowsOf.map(row => Math.max(...row.map(k => dims[k]!.aabbH)) * 1.5);
                 const fit = Math.min(1, W / Math.max(...widths), H / heights.reduce((sum, h) => sum + h, 0));
-                // 至少三块时偏向多行（散开的感觉）。
+                // 至少三塊時偏向多行（散開的感覺）。
                 const score = fit + (n >= 3 && rowsOf.length >= 2 ? 0.08 : 0) + (rowsOf.length === Math.min(3, n) ? 0.04 : 0);
                 if (score > bestScore) {
                     bestScore = score;
@@ -568,7 +568,7 @@ export const layoutText = (
         }
     }
     if (layout === 'scatter' || layout === 'vertical-split') {
-        // 空白字（词块之外的空格）落在前一个字的位置，不占地方。
+        // 空白字（詞塊之外的空格）落在前一個字的位置，不佔地方。
         units.forEach(unit => {
             if (!unit.space) return;
             unit.glyphs.forEach(glyph => {
@@ -584,18 +584,18 @@ export const layoutText = (
         });
     }
 
-    // 字框（在字自身转角坐标系里）：横向 = 沿行长度，纵向 = 字号。竖排直立字的行方向在纵向。
+    // 字框（在字自身轉角座標系裡）：橫向 = 沿行長度，縱向 = 字號。豎排直立字的行方向在縱向。
     work.forEach((w, index) => {
         const verticalUpright = vertical && !turned[index];
         w.boxW = verticalUpright ? w.size * 1.12 : Math.max(w.advance, 0.01);
         w.boxH = verticalUpright ? Math.max(w.advance, 0.01) : w.size * 1.12;
         if (layout === 'diagonal') {
-            // 斜排的字基本直立：字框取水平宽度。
+            // 斜排的字基本直立：字框取水平寬度。
             w.boxW = Math.max(w.advance * Math.cos(w.angle), 0.01);
         }
     });
 
-    // 整组倾斜。
+    // 整組傾斜。
     if (params.tilt) {
         work.forEach(w => {
             const p = rotate(w.x, w.y, params.tilt);
@@ -639,7 +639,7 @@ export const layoutText = (
         });
         box = measure();
     }
-    // 对齐：left / right 贴文字区边缘，其余居中。
+    // 對齊：left / right 貼文字區邊緣，其餘居中。
     const shiftX = layout === 'left' ? -W / 2 - box.minX : layout === 'right' ? W / 2 - box.maxX : -(box.minX + box.maxX) / 2;
     const shiftY = -(box.minY + box.maxY) / 2;
     work.forEach(w => {

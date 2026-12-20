@@ -24,7 +24,7 @@ export const hifiCommands: CommandPaletteCommand[] = [
         'settings',
         'mpv playback engine',
         'Switch local and Navidrome songs between Web Audio and mpv, which sends them straight to the output device',
-        ['hifi', 'bit perfect', 'bitperfect', 'mpv', 'playback engine', 'web audio', 'exclusive output', 'wasapi', 'dac', '播放引擎', '原生直通', '无损直通', '比特完美', '独占输出'],
+        ['hifi', 'bit perfect', 'bitperfect', 'mpv', 'playback engine', 'web audio', 'exclusive output', 'wasapi', 'dac', '播放引擎', '原生直通', '無損直通', '比特完美', '獨佔輸出'],
         (context) => {
             const { settings } = context;
             if (settings.isHifiEnabled()) {
@@ -49,7 +49,7 @@ export const hifiCommands: CommandPaletteCommand[] = [
         'hifi-settings',
         'Playback engine settings',
         'Open the playback engine settings: Web Audio or mpv, and mpv\'s output device, exclusive mode and DSD',
-        ['hifi', 'mpv', 'playback engine', 'web audio', 'bit perfect', 'dsd', 'dop', 'exclusive mode', 'audio device', '播放引擎', '原生直通', '独占模式', '输出设备', '直通设置'],
+        ['hifi', 'mpv', 'playback engine', 'web audio', 'bit perfect', 'dsd', 'dop', 'exclusive mode', 'audio device', '播放引擎', '原生直通', '獨佔模式', '輸出裝置', '直通設定'],
         'hifiEngine',
         { platform: ['electron'] },
     ),
@@ -58,9 +58,9 @@ export const hifiCommands: CommandPaletteCommand[] = [
         'settings',
         'HiFi exclusive mode',
         'Turn on or off whether HiFi takes the output device for itself, so the system mixer stays out of the way',
-        ['exclusive', 'wasapi exclusive', 'hog mode', 'device busy', 'system mixer', '独占', '系统混音器', '设备被占用', '独占设备'],
+        ['exclusive', 'wasapi exclusive', 'hog mode', 'device busy', 'system mixer', '獨佔', '系統混音器', '裝置被佔用', '獨佔裝置'],
         context => context.settings.toggleHifiExclusive(),
-        // Linux 上 mpv 一律不请求独占（PipeWire 下独占反而让 mpv 连不上），设置页也不画这个开关。
+        // Linux 上 mpv 一律不請求獨佔（PipeWire 下獨佔反而讓 mpv 連不上），設定頁也不畫這個開關。
         { platform: ['win', 'mac'], icon: Lock, isAvailable: whereHifiIsSupported },
     ),
     createToggleCommand(
@@ -68,7 +68,7 @@ export const hifiCommands: CommandPaletteCommand[] = [
         'settings',
         'Navidrome through HiFi',
         'Turn on or off playing Navidrome songs through HiFi, as the original file without transcoding',
-        ['navidrome', 'subsonic', 'original file', 'no transcoding', 'raw stream', '原文件', '不转码', '音乐服务器', '服务器原文件'],
+        ['navidrome', 'subsonic', 'original file', 'no transcoding', 'raw stream', '原文件', '不轉碼', '音樂伺服器', '伺服器原檔案'],
         context => context.settings.toggleHifiNavidrome(),
         { platform: ['electron'], icon: Server, isAvailable: whereHifiIsSupported },
     ),
@@ -77,7 +77,7 @@ export const hifiCommands: CommandPaletteCommand[] = [
         'settings',
         'HiFi software volume',
         "Turn on or off letting Folia's volume slider set mpv's volume; not bit-perfect while on",
-        ['software volume', 'digital volume', 'mpv volume', 'volume slider', 'dac volume', '软件音量', '数字音量', '音量滑杆', '数字衰减'],
+        ['software volume', 'digital volume', 'mpv volume', 'volume slider', 'dac volume', '軟體音量', '數字音量', '音量滑杆', '數字衰減'],
         context => context.settings.toggleHifiSoftwareVolume(),
         { platform: ['electron'], icon: SlidersHorizontal, isAvailable: whereHifiIsSupported },
     ),
@@ -86,7 +86,7 @@ export const hifiCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Detect mpv again',
         description: 'Look for mpv again for HiFi, for example after installing or updating it',
-        keywords: ['find mpv', 'rescan mpv', 'mpv not found', 'locate mpv', '找不到 mpv', '检测 mpv', '重新查找播放器'],
+        keywords: ['find mpv', 'rescan mpv', 'mpv not found', 'locate mpv', '找不到 mpv', '檢測 mpv', '重新查找播放器'],
         icon: RefreshCw,
         platform: ['electron'],
         // The engine settings disable their button while a download runs; the command is gone then too.
@@ -108,7 +108,7 @@ export const hifiCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Download or update mpv',
         description: 'Download the recommended mpv for HiFi, or update the one Folia downloaded; the progress shows in the HiFi settings',
-        keywords: ['install mpv', 'get mpv', 'upgrade mpv', 'mpv installer', '安装 mpv', '获取 mpv', '升级 mpv', '下载播放器'],
+        keywords: ['install mpv', 'get mpv', 'upgrade mpv', 'mpv installer', '安裝 mpv', '取得 mpv', '升級 mpv', '下載播放器'],
         icon: Download,
         platform: ['electron'],
         // Only where the engine settings offer the button: a build Folia can download, nothing running, something newer.
@@ -135,7 +135,7 @@ export const hifiCommands: CommandPaletteCommand[] = [
         group: 'playback',
         title: 'HiFi signal path',
         description: 'Show how the current song reaches your DAC and whether it stays bit-perfect',
-        keywords: ['signal chain', 'audio path', 'bit perfect check', 'sample rate', 'bit depth', 'output format', 'hifi', '信号链路', '信号路径', '采样率', '位深'],
+        keywords: ['signal chain', 'audio path', 'bit perfect check', 'sample rate', 'bit depth', 'output format', 'hifi', '訊號鏈路', '訊號路徑', '取樣率', '位深'],
         icon: Waypoints,
         platform: ['electron'],
         // Only a song on the HiFi route has a path to show.

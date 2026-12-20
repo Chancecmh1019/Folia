@@ -9,16 +9,16 @@ import { registerBravaisFilterInput, setBravaisFilterComposing, setBravaisFilter
 import { focusBravaisFilterInput } from './useBravaisSeamFilter';
 
 // src/library/suites/bravais/BravaisSeamFilterField.tsx
-// 缝里的「过滤当前页」输入位（设计稿 §7.6）：缝自己的样式（缝的字体与墨色、一道下划线，聚焦时下划线换强调色），不是
-// 命令面板的内联框。与「搜索在线平台」明确区分：过滤是漏斗图标 + 下划线 + 「过滤当前页」，就在这面墙的信息条 / 面板 /
-// 首页窄缝里，只收窄当前墙、不发请求；搜索是放大镜 + 带框的输入框 + 「搜索」按钮，占整条缝（书库 › 搜索）。
-// - 值：打过字之后是本地草稿（每一下按键先进草稿再写 query，不等层描述绕一圈回来，光标与输入法组词不被打断），失焦后
-//   跟着 query（清除按钮、墙上 Esc 阶梯清掉的、命令面板浮层里改的）。
-// - 键：Esc 有词先清空、没词结束输入（焦点离开输入框）；↓ / Enter 把键盘焦点交给墙上的 rank 0（过滤词保留）；
-//   输入法组词期间都不处理。
-// - 「正在输入」（bravaisUiStore.filterEditing）：聚焦即开始；失焦结束——但输入位随缝翻走（卸载、翻走的那一半 inert）
-//   时不算，换上来的那份接着拿焦点。
-// - 有词时右边是匹配数（变了新字翻进来）与清除。`variant`：完整信息条 / 面板是一行；首页窄缝（120px）里匹配数另起一行。
+// 縫裡的「過濾當前頁」輸入位（設計稿 §7.6）：縫自己的樣式（縫的字型與墨色、一道下劃線，聚焦時下劃線換強調色），不是
+// 命令面板的內聯框。與「搜尋線上平臺」明確區分：過濾是漏斗圖示 + 下劃線 + 「過濾當前頁」，就在這面牆的資訊條 / 面板 /
+// 首頁窄縫裡，只收窄當前牆、不發請求；搜尋是放大鏡 + 帶框的輸入框 + 「搜尋」按鈕，佔整條縫（書庫 › 搜尋）。
+// - 值：打過字之後是本地草稿（每一下按鍵先進草稿再寫 query，不等層描述繞一圈回來，游標與輸入法組詞不被打斷），失焦後
+//   跟著 query（清除按鈕、牆上 Esc 階梯清掉的、命令面板浮層裡改的）。
+// - 鍵：Esc 有詞先清空、沒詞結束輸入（焦點離開輸入框）；↓ / Enter 把鍵盤焦點交給牆上的 rank 0（過濾詞保留）；
+//   輸入法組詞期間都不處理。
+// - 「正在輸入」（bravaisUiStore.filterEditing）：聚焦即開始；失焦結束——但輸入位隨縫翻走（解除安裝、翻走的那一半 inert）
+//   時不算，換上來的那份接著拿焦點。
+// - 有詞時右邊是匹配數（變了新字翻進來）與清除。`variant`：完整資訊條 / 面板是一行；首頁窄縫（120px）裡匹配數另起一行。
 
 const BravaisSeamFilterField: React.FC<{ filter: BravaisSeamFilter; variant?: 'strip' | 'panel' | 'home' }> = ({ filter, variant = 'strip' }) => {
     const inputRef = useRef<HTMLInputElement>(null);
@@ -31,7 +31,7 @@ const BravaisSeamFilterField: React.FC<{ filter: BravaisSeamFilter; variant?: 's
         const input = inputRef.current;
         return input ? registerBravaisFilterInput(input) : undefined;
     }, []);
-    // 「正在输入」时挂上（缝从书脊 / 折叠临时展开、面板与信息条之间换形态）或被要求打开：拿焦点，光标在末尾。
+    // 「正在輸入」時掛上（縫從書脊 / 摺疊臨時展開、面板與資訊條之間換形態）或被要求開啟：拿焦點，游標在末尾。
     useEffect(() => {
         if (editing) focusBravaisFilterInput();
     }, [editing]);
@@ -45,7 +45,7 @@ const BravaisSeamFilterField: React.FC<{ filter: BravaisSeamFilter; variant?: 's
         setDraft(null);
         setBravaisFilterComposing(false);
         const input = inputRef.current;
-        // 翻牌把输入位换走（卸载、翻走的那一半变 inert）不是「结束输入」：换上来的那份会接着拿焦点。
+        // 翻牌把輸入位換走（解除安裝、翻走的那一半變 inert）不是「結束輸入」：換上來的那份會接著拿焦點。
         window.setTimeout(() => {
             if (!input || !input.isConnected || input.closest('[inert]')) return;
             if (document.activeElement === input || useBravaisUiStore.getState().filterInput !== input) return;
@@ -67,7 +67,7 @@ const BravaisSeamFilterField: React.FC<{ filter: BravaisSeamFilter; variant?: 's
             return;
         }
         if ((event.key === 'ArrowDown' && !event.shiftKey) || (event.key === 'Enter' && !event.shiftKey)) {
-            // 交给墙之后同一下按键不能再冒泡到墙的方向键处理（焦点会多走一格）。
+            // 交給牆之後同一下按鍵不能再冒泡到牆的方向鍵處理（焦點會多走一格）。
             const handed = useBravaisUiStore.getState().focusFirst?.() ?? false;
             if (!handed && event.key === 'ArrowDown') return;
             event.preventDefault();
@@ -98,8 +98,8 @@ const BravaisSeamFilterField: React.FC<{ filter: BravaisSeamFilter; variant?: 's
                     autoCapitalize="none"
                     spellCheck={false}
                     enterKeyHint="done"
-                    // 聚焦时不拍快照：打字触发、输入位刚挂上时，第一下按键追加进 query 的值可能还在路上（层描述晚一拍），
-                    // 第一次 onChange 才开始用草稿。
+                    // 聚焦時不拍快照：打字觸發、輸入位剛掛上時，第一下按鍵追加進 query 的值可能還在路上（層描述晚一拍），
+                    // 第一次 onChange 才開始用草稿。
                     onFocus={() => setBravaisFilterEditing(true)}
                     onBlur={onBlur}
                     onChange={event => write(event.target.value, true)}
@@ -122,7 +122,7 @@ const BravaisSeamFilterField: React.FC<{ filter: BravaisSeamFilter; variant?: 's
                         data-bravais-seam-action="clear-filter"
                         aria-label={filter.clearLabel}
                         title={filter.clearLabel}
-                        // 按下时不抢走输入框的焦点：清空后接着打字。
+                        // 按下時不搶走輸入框的焦點：清空後接著打字。
                         onMouseDown={event => event.preventDefault()}
                         onClick={() => write('')}
                     >

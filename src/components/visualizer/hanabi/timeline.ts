@@ -1,12 +1,12 @@
 // Copyright (c) 2026 chthollyphile
 // src/components/visualizer/hanabi/timeline.ts
-// 一个场景单元的时间安排（纯数据）：每个镜头的文字入场 / 退场、升空尾迹、世界上升 rise(t)、世界旋转 spin(t) 与镜头内运镜。
-// 全部只由 t 决定（docs/HANABI.md「上升」）。
+// 一個場景單元的時間安排（純資料）：每個鏡頭的文字入場 / 退場、升空尾跡、世界上升 rise(t)、世界旋轉 spin(t) 與鏡頭內運鏡。
+// 全部只由 t 決定（docs/HANABI.md「上升」）。
 
 export interface TimelineShot {
     startTime: number;
     endTime: number;
-    /** 第一个字被唱到 / 最后一个字唱完的时刻；间奏为 null。 */
+    /** 第一個字被唱到 / 最後一個字唱完的時刻；間奏為 null。 */
     firstSung: number | null;
     lastSungEnd: number | null;
     isBridge: boolean;
@@ -16,22 +16,22 @@ export interface TimelineShot {
 export interface ShotTiming {
     start: number;
     end: number;
-    /** 镜头容器在世界里的高度偏移（像素，向上为负）。 */
+    /** 鏡頭容器在世界裡的高度偏移（畫素，向上為負）。 */
     worldY: number;
-    /** 升空尾迹出发、文字入场（= 尾迹到达、主烟花开花）、文字退场。 */
+    /** 升空尾跡出發、文字入場（= 尾跡到達、主煙花開花）、文字退場。 */
     launchAt: number;
     enterAt: number;
     exitAt: number;
     exitDuration: number;
-    /** 入场震动的时刻。 */
+    /** 入場震動的時刻。 */
     punchAt: number;
-    /** 进入这个镜头的上升窗口（第一个镜头为 null）。 */
+    /** 進入這個鏡頭的上升視窗（第一個鏡頭為 null）。 */
     riseIn: { from: number; to: number } | null;
-    /** 镜头内匀速上漂的速度（像素 / 秒）。 */
+    /** 鏡頭內勻速上漂的速度（畫素 / 秒）。 */
     drift: number;
-    /** 镜头中点时世界转过的角度（弧度，累积）；镜头自己反向转回这个角度，所以镜头中点时字是正的。 */
+    /** 鏡頭中點時世界轉過的角度（弧度，累積）；鏡頭自己反向轉回這個角度，所以鏡頭中點時字是正的。 */
     spin: number;
-    /** 镜头内世界一直慢慢转的角速度（弧度 / 秒，带方向）。 */
+    /** 鏡頭內世界一直慢慢轉的角速度（弧度 / 秒，帶方向）。 */
     spinDrift: number;
 }
 
@@ -44,42 +44,42 @@ export interface CameraOffset {
 
 export interface Timeline {
     shots: ShotTiming[];
-    /** 世界容器的 y（像素）：镜头 i 定格时约等于 -worldY_i，镜头内缓慢变大（摄影机上漂）。 */
+    /** 世界容器的 y（畫素）：鏡頭 i 定格時約等於 -worldY_i，鏡頭內緩慢變大（攝影機上漂）。 */
     rise: (time: number) => number;
     /**
-     * 世界绕画面中心转过的角度（弧度），贯穿整个单元一直在转：镜头内按 spinDrift 匀速慢转，镜头边界的上升窗口里
-     * 角速度沿一个圆顶的鼓包加速再减速，跟着上升甩过一个大角度；位置、角速度、角加速度处处连续。
-     * 同一方向时角速度处处不为 0；换向时慢转的方向在窗口里平滑换过去，只在一瞬间过零，没有停住的阶段。
+     * 世界繞畫面中心轉過的角度（弧度），貫穿整個單元一直在轉：鏡頭內按 spinDrift 勻速慢轉，鏡頭邊界的上升窗口裡
+     * 角速度沿一個圓頂的鼓包加速再減速，跟著上升甩過一個大角度；位置、角速度、角加速度處處連續。
+     * 同一方向時角速度處處不為 0；換向時慢轉的方向在窗口裡平滑換過去，只在一瞬間過零，沒有停住的階段。
      */
     spin: (time: number) => number;
-    /** time 时刻所在的镜头（最后一个已经开始的；开始之前为 0）。 */
+    /** time 時刻所在的鏡頭（最後一個已經開始的；開始之前為 0）。 */
     shotAt: (time: number) => number;
-    /** 镜头内的推近、摆动与入场震动（绕画面中心）。 */
+    /** 鏡頭內的推近、擺動與入場震動（繞畫面中心）。 */
     camera: (time: number) => CameraOffset;
 }
 
-/** 边界前后上升的时长上限（秒）。 */
+/** 邊界前後上升的時長上限（秒）。 */
 export const RISE_BEFORE = 0.6;
 export const RISE_AFTER = 0.6;
-/** 升空尾迹飞行时长。 */
+/** 升空尾跡飛行時長。 */
 export const LAUNCH_DURATION = 0.45;
-/** 文字入场比第一个字被唱到提前多少秒。 */
+/** 文字入場比第一個字被唱到提前多少秒。 */
 export const ENTER_LEAD = 0.4;
-/** 镜头内上漂：每秒约 3% 画面高度，整个镜头最多 15%。 */
+/** 鏡頭內上漂：每秒約 3% 畫面高度，整個鏡頭最多 15%。 */
 const DRIFT_PER_SECOND = 0.03;
 const DRIFT_MAX = 0.15;
-/** 镜头之间的快转、上升的缓急：速度曲线是 (1 − u²)^n 的圆顶鼓包，n 越大两头越缓、中间甩得越快。 */
+/** 鏡頭之間的快轉、上升的緩急：速度曲線是 (1 − u²)^n 的圓頂鼓包，n 越大兩頭越緩、中間甩得越快。 */
 const SWING_SHARPNESS = 4;
-/** 入场震动起势的时长（秒）：几帧之内震起来，不在一帧里跳。 */
+/** 入場震動起勢的時長（秒）：幾幀之內震起來，不在一幀裡跳。 */
 const PUNCH_ATTACK = 0.05;
 
-/** 镜头内一直在转的角速度上限（弧度 / 秒，约 11°/秒）与一个镜头里慢转最多转过的角度（约 49°）。 */
+/** 鏡頭內一直在轉的角速度上限（弧度 / 秒，約 11°/秒）與一個鏡頭裡慢轉最多轉過的角度（約 49°）。 */
 const SPIN_CRUISE = 0.2;
 const SPIN_CRUISE_TOTAL = 0.85;
-/** 边界快转在慢转之外再转过的角度：0.6–1.4 弧度（约 34°–80°）。 */
+/** 邊界快轉在慢轉之外再轉過的角度：0.6–1.4 弧度（約 34°–80°）。 */
 const SPIN_SWING_MIN = 0.6;
 const SPIN_SWING_RANGE = 0.8;
-/** 每个边界换向的概率。反着转时每个边界一半概率转回来，单元最后一个镜头一定转回起转的方向。 */
+/** 每個邊界換向的機率。反著轉時每個邊界一半機率轉回來，單元最後一個鏡頭一定轉回起轉的方向。 */
 const SPIN_FLIP = 0.2;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -88,15 +88,15 @@ const smooth = (value: number) => {
     return t * t * (3 - 2 * t);
 };
 /**
- * 七次 smootherstep：两端速度、加速度、加加速度都为 0，速度曲线是一个圆顶的鼓包（140·t³(1 − t)³），中间没有折点。
- * 拿它在两段运动之间过渡，接缝处位置、速度、加速度都连续；easeInOutCubic 与三次贝塞尔缓动都做不到这一点
- * （前者中点处加速度从 +12 跳到 −12，后者两端加速度不为 0）。
+ * 七次 smootherstep：兩端速度、加速度、加加速度都為 0，速度曲線是一個圓頂的鼓包（140·t³(1 − t)³），中間沒有折點。
+ * 拿它在兩段運動之間過渡，接縫處位置、速度、加速度都連續；easeInOutCubic 與三次貝塞爾緩動都做不到這一點
+ * （前者中點處加速度從 +12 跳到 −12，後者兩端加速度不為 0）。
  */
 export const easeSeptic = (value: number) => {
     const t = clamp(value, 0, 1);
     return t ** 4 * (35 + t * (-84 + t * (70 - 20 * t)));
 };
-/** easeSeptic 从 0 积到 t（t ∈ [0, 1]），积到 1 是 1/2。 */
+/** easeSeptic 從 0 積到 t（t ∈ [0, 1]），積到 1 是 1/2。 */
 const easeSepticIntegral = (t: number) => t ** 5 * (7 + t * (-14 + t * (10 - 2.5 * t)));
 
 const binomial = (n: number, k: number) => {
@@ -104,7 +104,7 @@ const binomial = (n: number, k: number) => {
     for (let i = 1; i <= k; i += 1) result = (result * (n - k + i)) / i;
     return result;
 };
-/** (1 − u²)^n 的原函数：Σ C(n, k)(−1)^k u^(2k+1) / (2k + 1)。 */
+/** (1 − u²)^n 的原函式：Σ C(n, k)(−1)^k u^(2k+1) / (2k + 1)。 */
 const SWING_TERMS = Array.from({ length: SWING_SHARPNESS + 1 }, (_, k) => (binomial(SWING_SHARPNESS, k) * (-1) ** k) / (2 * k + 1));
 const swingPrimitive = (u: number) => {
     const u2 = u * u;
@@ -118,16 +118,16 @@ const swingPrimitive = (u: number) => {
 };
 const SWING_HALF = swingPrimitive(1);
 /**
- * 镜头之间的过渡缓动：速度是 (1 − u²)^SWING_SHARPNESS 的圆顶鼓包——起步与落定又缓又稳（两端速度、加速度都为 0），
- * 中间一下甩过去，像 MG 里拉满影响度的缓入缓出，但接缝处不会顿一下。
+ * 鏡頭之間的過渡緩動：速度是 (1 − u²)^SWING_SHARPNESS 的圓頂鼓包——起步與落定又緩又穩（兩端速度、加速度都為 0），
+ * 中間一下甩過去，像 MG 里拉滿影響度的緩入緩出，但接縫處不會頓一下。
  */
 export const easeSwing = (value: number) => 0.5 + swingPrimitive(2 * clamp(value, 0, 1) - 1) / (2 * SWING_HALF);
 
 /**
- * 一个单元的世界旋转安排：每个镜头中点时转到的角度（第一个为 0）与镜头内慢转的角速度，都乘 amount（tuning.spin）。
- * 镜头内一直按 SPIN_CRUISE 慢转（镜头越长越慢，一个镜头最多转 SPIN_CRUISE_TOTAL）；相邻两个中点之间的角度差
- * = 两边各半个镜头的慢转 + 边界快转再甩过去的 SPIN_SWING。从 direction 起转，偶尔换向，单元结束前一定转回来，
- * 所以段落之间接上的总是同一个方向。
+ * 一個單元的世界旋轉安排：每個鏡頭中點時轉到的角度（第一個為 0）與鏡頭內慢轉的角速度，都乘 amount（tuning.spin）。
+ * 鏡頭內一直按 SPIN_CRUISE 慢轉（鏡頭越長越慢，一個鏡頭最多轉 SPIN_CRUISE_TOTAL）；相鄰兩個中點之間的角度差
+ * = 兩邊各半個鏡頭的慢轉 + 邊界快轉再甩過去的 SPIN_SWING。從 direction 起轉，偶爾換向，單元結束前一定轉回來，
+ * 所以段落之間接上的總是同一個方向。
  */
 export const planSpin = (durations: readonly number[], options: { amount: number; direction: number; random: () => number }) => {
     const angles: number[] = [];
@@ -158,19 +158,19 @@ export const buildTimeline = (shots: readonly TimelineShot[], options: {
     height: number;
     /** tuning.riseSpeed。 */
     riseSpeed: number;
-    /** 震动 / 摆动幅度倍率（主题的动画强度）。 */
+    /** 震動 / 擺動幅度倍率（主題的動畫強度）。 */
     motion: number;
-    /** 段落出场转场开始的时刻（最后一个镜头的字在这之后退场）；没有转场时字留到单元结束。 */
+    /** 段落出場轉場開始的時刻（最後一個鏡頭的字在這之後退場）；沒有轉場時字留到單元結束。 */
     exitStart?: number | null;
-    /** 各镜头中点时世界转过的角度（弧度，累积，第一个为 0）；不给不转。 */
+    /** 各鏡頭中點時世界轉過的角度（弧度，累積，第一個為 0）；不給不轉。 */
     spinAngles?: readonly number[];
-    /** 各镜头内慢转的角速度（弧度 / 秒，带方向）；不给为 0。 */
+    /** 各鏡頭內慢轉的角速度（弧度 / 秒，帶方向）；不給為 0。 */
     spinDrift?: readonly number[];
 }): Timeline => {
     const { height, riseSpeed, motion } = options;
     const count = shots.length;
     const durationOf = (index: number) => Math.max(shots[index]!.endTime - shots[index]!.startTime, 0.05);
-    // 边界 i（镜头 i-1 → i）的上升窗口：前后各不超过 0.6 秒，也不吃掉两边镜头太多。
+    // 邊界 i（鏡頭 i-1 → i）的上升視窗：前後各不超過 0.6 秒，也不吃掉兩邊鏡頭太多。
     const before = shots.map((_, index) => (index === 0 ? 0 : Math.min(RISE_BEFORE, 0.45 * durationOf(index - 1))));
     const after = shots.map((_, index) => (index === 0 ? 0 : Math.min(RISE_AFTER, 0.35 * durationOf(index))));
 
@@ -199,7 +199,7 @@ export const buildTimeline = (shots: readonly TimelineShot[], options: {
         });
     });
 
-    // 退场：在下一个边界的上升里（最后一个唱完之后、边界前 0.15 秒之前开始），最后一个镜头在单元末尾。
+    // 退場：在下一個邊界的上升裡（最後一個唱完之後、邊界前 0.15 秒之前開始），最後一個鏡頭在單元末尾。
     timings.forEach((timing, index) => {
         const shot = shots[index]!;
         const sungEnd = shot.lastSungEnd ?? timing.end;
@@ -213,7 +213,7 @@ export const buildTimeline = (shots: readonly TimelineShot[], options: {
             exitAt = Math.min(Math.max(sungEnd, options.exitStart), options.unitEnd - 0.2);
             exitDuration = clamp(options.unitEnd - exitAt, 0.25, 0.7);
         } else {
-            // 没有出场转场（全曲最后一段、段内接别的包的镜头、缩略图）：字留到单元结束，交给内核或片尾卡收。
+            // 沒有出場轉場（全曲最後一段、段內接別的包的鏡頭、縮圖）：字留到單元結束，交給核心或片尾卡收。
             exitAt = options.unitEnd;
             exitDuration = 0.5;
         }
@@ -228,8 +228,8 @@ export const buildTimeline = (shots: readonly TimelineShot[], options: {
     };
 
     /**
-     * 按镜头取值：上升窗口里用 easeSwing 在两个镜头之间过渡，其余时间取所在镜头的值。
-     * 两边的值在窗口里都按各自的规律接着走（不在边界处钳住），接缝两端的速度、加速度就都是镜头里的。
+     * 按鏡頭取值：上升窗口裡用 easeSwing 在兩個鏡頭之間過渡，其餘時間取所在鏡頭的值。
+     * 兩邊的值在窗口裡都按各自的規律接著走（不在邊界處鉗住），接縫兩端的速度、加速度就都是鏡頭裡的。
      */
     const blended = (time: number, value: (index: number, time: number) => number) => {
         for (let index = 1; index < count; index += 1) {
@@ -249,9 +249,9 @@ export const buildTimeline = (shots: readonly TimelineShot[], options: {
 
     const rise = (time: number) => (count === 0 ? 0 : blended(time, target));
 
-    // 旋转按角速度来设计：镜头内按 spinDrift 匀速慢转；每个边界的上升窗口里，慢转的角速度用 easeSeptic 换成下一个镜头的，
-    // 同时跟上升一起按 easeSwing 把这一步剩下的角度甩过去（世界边升边转）。两条曲线两端速度、加速度都是 0，
-    // 所以慢转与快转之间没有「一脚油门、一脚刹车」；甩的角度按两个镜头中点的角度解出来，镜头中点时正好转到它自己的角度。
+    // 旋轉按角速度來設計：鏡頭內按 spinDrift 勻速慢轉；每個邊界的上升窗口裡，慢轉的角速度用 easeSeptic 換成下一個鏡頭的，
+    // 同時跟上升一起按 easeSwing 把這一步剩下的角度甩過去（世界邊升邊轉）。兩條曲線兩端速度、加速度都是 0，
+    // 所以慢轉與快轉之間沒有「一腳油門、一腳剎車」；甩的角度按兩個鏡頭中點的角度解出來，鏡頭中點時正好轉到它自己的角度。
     const mids = timings.map(timing => (timing.start + timing.end) / 2);
     const spinSteps = timings.map((timing, index) => {
         if (index === 0) return null;
@@ -259,7 +259,7 @@ export const buildTimeline = (shots: readonly TimelineShot[], options: {
         const window = timing.riseIn!;
         const ramp = Math.max(window.to - window.from, 1e-3);
         const from = mids[index - 1]!;
-        /** 慢转部分从上一个镜头中点积到 time。 */
+        /** 慢轉部分從上一個鏡頭中點積到 time。 */
         const drift = (time: number) => {
             const x = (time - window.from) / ramp;
             const switched = x <= 0 ? 0 : x >= 1 ? ramp / 2 + (time - window.to) : ramp * easeSepticIntegral(x);

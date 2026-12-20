@@ -3,15 +3,15 @@
 const { execFile } = require('child_process');
 const { AUDIO_CLIENT_NAME } = require('./mpvArgs.cjs');
 
-// Linux：用 pw-dump 读 mpv 那路流在 PipeWire 里的去向（经过的滤波链、设备的采样率和格式、音量、同一设备上别的流），
-// 结果是 HifiOutputProbe。这只是 PipeWire 自己报的状态：DAC 实际收到什么采样率，要在实机上由人看 DAC 的采样率指示
-// 或听来确认，这里不下「位精确」的结论，也不推断 PipeWire 没报的东西。
+// Linux：用 pw-dump 讀 mpv 那路流在 PipeWire 裡的去向（經過的濾波鏈、裝置的取樣率和格式、音量、同一裝置上別的流），
+// 結果是 HifiOutputProbe。這只是 PipeWire 自己報的狀態：DAC 實際收到什麼取樣率，要在實機上由人看 DAC 的取樣率指示
+// 或聽來確認，這裡不下「位精確」的結論，也不推斷 PipeWire 沒報的東西。
 
 const DEFAULT_TIMEOUT_MS = 3000;
 const DEFAULT_MAX_BUFFER_BYTES = 64 * 1024 * 1024;
-/** 渲染端会轮询：这么久之内的调用共用上一次 pw-dump 的结果。 */
+/** 渲染端會輪詢：這麼久之內的呼叫共用上一次 pw-dump 的結果。 */
 const DEFAULT_CACHE_MS = 750;
-/** 从 mpv 的流走到设备最多跨这么多条连接。真实的滤波链远没有这么长；这是图出了怪样子时的保险。 */
+/** 從 mpv 的流走到裝置最多跨這麼多條連線。真實的濾波鏈遠沒有這麼長；這是圖出了怪樣子時的保險。 */
 const MAX_HOPS = 10;
 
 const NODE_TYPE = 'PipeWire:Interface:Node';
@@ -20,15 +20,15 @@ const CLIENT_TYPE = 'PipeWire:Interface:Client';
 const METADATA_TYPE = 'PipeWire:Interface:Metadata';
 const STREAM_OUTPUT_CLASS = 'Stream/Output/Audio';
 const SINK_CLASSES = new Set(['Audio/Sink', 'Audio/Duplex']);
-/** 这两种状态的连接没在传声音，不算链路的一段。 */
+/** 這兩種狀態的連線沒在傳聲音，不算鏈路的一段。 */
 const DEAD_LINK_STATES = new Set(['error', 'unlinked']);
-/** factory.name（api.alsa.pcm.sink）和 api.* 属性名（api.bluez5.address）里的接口名。 */
+/** factory.name（api.alsa.pcm.sink）和 api.* 屬性名（api.bluez5.address）裡的介面名。 */
 const API_PATTERN = /^api\.([A-Za-z0-9_-]+)\./;
 
 const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const textOrNull = value => (typeof value === 'string' && value !== '' ? value : null);
 
-// PipeWire 的数值有时是数，有时是数字字符串（老版本的 metadata、pulse 那边转过来的属性）。
+// PipeWire 的數值有時是數，有時是數字字串（老版本的 metadata、pulse 那邊轉過來的屬性）。
 const toNumber = value => {
     if (typeof value === 'number') return Number.isFinite(value) ? value : null;
     if (typeof value === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(value)) return Number(value);
@@ -45,7 +45,7 @@ const toInteger = value => {
     return number !== null && Number.isSafeInteger(number) ? number : null;
 };
 
-/** clock.allowed-rates：'[ 44100 48000 ]' 这样的字符串，也接受数组和单个数。 */
+/** clock.allowed-rates：'[ 44100 48000 ]' 這樣的字串，也接受陣列和單個數。 */
 const parseRateList = value => {
     if (Array.isArray(value)) return value.map(toRate).filter(rate => rate !== null);
     if (typeof value === 'string') return (value.match(/\d+(\.\d+)?/g) ?? []).map(toRate).filter(rate => rate !== null);
@@ -62,7 +62,7 @@ const firstParam = (node, key) => {
 
 const stateOf = node => textOrNull(node?.info?.state);
 
-/** Format 参数里的格式名、采样率、声道数；滤波链里的 DSP 格式（F32P）不带采样率，那一项为 null。 */
+/** Format 引數裡的格式名、取樣率、聲道數；濾波鏈裡的 DSP 格式（F32P）不帶取樣率，那一項為 null。 */
 const readFormat = node => {
     const format = firstParam(node, 'Format');
     if (!format) return { format: null, rate: null, channels: null };
@@ -76,7 +76,7 @@ const readFormat = node => {
 
 const numberList = value => (Array.isArray(value) ? value.map(toNumber).filter(item => item !== null) : []);
 
-/** Props 参数的第一项：总音量、静音、各声道音量，以及 PipeWire 在软件里乘上去的那部分。没有 Props 时为 null。 */
+/** Props 引數的第一項：總音量、靜音、各聲道音量，以及 PipeWire 在軟體里乘上去的那部分。沒有 Props 時為 null。 */
 const readVolume = node => {
     const props = firstParam(node, 'Props');
     if (!props) return null;
@@ -89,7 +89,7 @@ const readVolume = node => {
     };
 };
 
-/** 设备用的音频接口：device.api，其次 factory.name（api.alsa.pcm.sink → alsa），再其次 api.* 属性。 */
+/** 裝置用的音訊介面：device.api，其次 factory.name（api.alsa.pcm.sink → alsa），再其次 api.* 屬性。 */
 const readApi = props => {
     const declared = textOrNull(props['device.api']);
     if (declared) return declared;
@@ -105,17 +105,17 @@ const readApi = props => {
 
 const hasApiProp = props => Object.keys(props).some(key => API_PATTERN.test(key));
 
-/** factory.name 是 api.* 的（api.alsa.pcm.sink、api.bluez5.a2dp.sink）：这个节点开着一个硬件接口。 */
+/** factory.name 是 api.* 的（api.alsa.pcm.sink、api.bluez5.a2dp.sink）：這個節點開著一個硬體介面。 */
 const hasApiFactory = props => typeof props['factory.name'] === 'string' && API_PATTERN.test(props['factory.name']);
 
 /**
- * 一个被连到的节点是什么：
- * - 'device'：声卡的输出节点：带 device.id，或带 api.* 属性、factory.name 是 api.*；
- * - 'filter'：滤波链、remap、loopback 的虚拟 sink：没有 device.id，有 node.link-group，同组里有接着往下走的输出那一半；
- * - 'virtual'：别的 sink，如 EasyEffects 的 easyeffects_sink（factory.name 为 support.null-audio-sink 的空 sink）：
- *   声音由另一个程序从它的 monitor 取走再放出去，PipeWire 的连接看不出最后到了哪块声卡；
- * - null：不是 sink（录音程序之类），不在去设备的路上。
- * node.driver 不算硬件的凭据：空 sink 自己也当驱动。
+ * 一個被連到的節點是什麼：
+ * - 'device'：音效卡的輸出節點：帶 device.id，或帶 api.* 屬性、factory.name 是 api.*；
+ * - 'filter'：濾波鏈、remap、loopback 的虛擬 sink：沒有 device.id，有 node.link-group，同組裡有接著往下走的輸出那一半；
+ * - 'virtual'：別的 sink，如 EasyEffects 的 easyeffects_sink（factory.name 為 support.null-audio-sink 的空 sink）：
+ *   聲音由另一個程式從它的 monitor 取走再放出去，PipeWire 的連線看不出最後到了哪塊音效卡；
+ * - null：不是 sink（錄音程式之類），不在去裝置的路上。
+ * node.driver 不算硬體的憑據：空 sink 自己也當驅動。
  */
 const classifySink = node => {
     const props = propsOf(node);
@@ -136,7 +136,7 @@ const linkEnds = link => {
     };
 };
 
-/** 把 pw-dump 的对象表按节点、客户端、连接、link-group 编好索引。 */
+/** 把 pw-dump 的物件表按節點、客戶端、連線、link-group 編好索引。 */
 const indexDump = dump => {
     const nodes = new Map();
     const clients = new Map();
@@ -155,7 +155,7 @@ const indexDump = dump => {
         const { from, to, state } = linkEnds(object);
         if (from === null || to === null || DEAD_LINK_STATES.has(state)) continue;
         if (!targets.has(from)) targets.set(from, new Set());
-        // 每个声道一条连接：同一对节点之间的几条只算一次。
+        // 每個聲道一條連線：同一對節點之間的幾條只算一次。
         targets.get(from).add(to);
     }
     for (const [id, node] of nodes) {
@@ -175,9 +175,9 @@ const targetNodesOf = (index, nodeId) => [...(index.targets.get(nodeId) ?? [])]
     .filter(Boolean);
 
 /**
- * 从一个输出流顺着连接走到设备：连到滤波链的 sink 时记下它，跳到同一 link-group 的输出那一半接着走；连到设备节点为止。
- * 连到没有 link-group 的虚拟 sink（EasyEffects 这类）时也记进 filters，走到那里为止：之后去了哪块声卡看不出来。
- * 走不到设备（没连上、连到别处、进了虚拟 sink、成环、超过 MAX_HOPS）时 device 为 null。
+ * 從一個輸出流順著連線走到裝置：連到濾波鏈的 sink 時記下它，跳到同一 link-group 的輸出那一半接著走；連到裝置節點為止。
+ * 連到沒有 link-group 的虛擬 sink（EasyEffects 這類）時也記進 filters，走到那裡為止：之後去了哪塊音效卡看不出來。
+ * 走不到裝置（沒連上、連到別處、進了虛擬 sink、成環、超過 MAX_HOPS）時 device 為 null。
  */
 const walkToDevice = (index, startId) => {
     const filters = [];
@@ -207,7 +207,7 @@ const walkToDevice = (index, startId) => {
 
 const nodeName = (node, id) => textOrNull(propsOf(node)['node.name']) ?? `#${id}`;
 
-/** 流的进程号：节点自己带的 application.process.id，没有时看它的客户端（mpv 直连 PipeWire 时只在客户端上）。 */
+/** 流的程序號：節點自己帶的 application.process.id，沒有時看它的客戶端（mpv 直連 PipeWire 時只在客戶端上）。 */
 const processIdOf = (index, node) => {
     const props = propsOf(node);
     const fromNode = toInteger(props['application.process.id']);
@@ -226,7 +226,7 @@ const streamLabel = node => {
         ?? `#${toInteger(node.id)}`;
 };
 
-/** mpv 的那路流：node.name 或 application.name 等于 streamName 的输出流，正在放的优先，同样时取新建的（id 大的）。 */
+/** mpv 的那路流：node.name 或 application.name 等於 streamName 的輸出流，正在放的優先，同樣時取新建的（id 大的）。 */
 const findStream = (index, streamName) => {
     const candidates = [];
     for (const [id, node] of index.nodes) {
@@ -239,7 +239,7 @@ const findStream = (index, streamName) => {
     return candidates[0] ?? null;
 };
 
-/** metadata「settings」里的时钟设置；clock.force-rate 为 0 表示没强制。 */
+/** metadata「settings」裡的時鐘設定；clock.force-rate 為 0 表示沒強制。 */
 const readGraph = settings => {
     const entries = Array.isArray(settings?.metadata) ? settings.metadata : [];
     const valueOf = key => {
@@ -254,8 +254,8 @@ const readGraph = settings => {
 };
 
 /**
- * pw-dump 的输出 → HifiOutputProbe；找不到名为 streamName 的输出流时为 null。纯函数：ownPids 是 Folia 自己的进程号，
- * now 是读到这份 pw-dump 的时刻。
+ * pw-dump 的輸出 → HifiOutputProbe；找不到名為 streamName 的輸出流時為 null。純函式：ownPids 是 Folia 自己的程序號，
+ * now 是讀到這份 pw-dump 的時刻。
  */
 const buildOutputProbe = (dump, { streamName = AUDIO_CLIENT_NAME, ownPids = [], now = Date.now() } = {}) => {
     const index = indexDump(dump);
@@ -265,7 +265,7 @@ const buildOutputProbe = (dump, { streamName = AUDIO_CLIENT_NAME, ownPids = [], 
     const deviceId = device ? toInteger(device.id) : null;
     const deviceProps = device ? propsOf(device) : {};
 
-    // 滤波链的输出那一半是链路的中段，不是别的程序的流。
+    // 濾波鏈的輸出那一半是鏈路的中段，不是別的程式的流。
     const filterGroups = new Set();
     for (const node of index.nodes.values()) {
         if (classifySink(node) === 'filter') filterGroups.add(propsOf(node)['node.link-group']);
@@ -314,7 +314,7 @@ const buildOutputProbe = (dump, { streamName = AUDIO_CLIENT_NAME, ownPids = [], 
     };
 };
 
-/** Folia 自己的进程号：主进程加上 app.getAppMetrics() 列出的（渲染、GPU、Web 引擎出声的音频服务进程）。 */
+/** Folia 自己的程序號：主程序加上 app.getAppMetrics() 列出的（渲染、GPU、Web 引擎出聲的音訊服務程序）。 */
 const collectOwnPids = (mainPid, appMetrics) => {
     const pids = new Set();
     const add = value => {
@@ -326,7 +326,7 @@ const collectOwnPids = (mainPid, appMetrics) => {
     return [...pids];
 };
 
-// pw-dump 的失败按种类记一次：没装、超时、输出太大、不是 JSON、别的（PipeWire 没在跑时它非零退出）。
+// pw-dump 的失敗按種類記一次：沒裝、超時、輸出太大、不是 JSON、別的（PipeWire 沒在跑時它非零退出）。
 const failureKindOf = error => {
     if (error?.code === 'ENOENT') return 'missing';
     if (error?.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') return 'too-large';
@@ -334,7 +334,7 @@ const failureKindOf = error => {
     return 'failed';
 };
 
-/** 一行摘要，只在变了的时候记日志：同一首歌放着时轮询不会刷屏。 */
+/** 一行摘要，只在變了的時候記日誌：同一首歌放著時輪詢不會刷屏。 */
 const summarize = (probe, streamName) => {
     if (!probe) return `no PipeWire stream named ${JSON.stringify(streamName)}`;
     const filters = probe.filters.map(filter => filter.name).join(', ');
@@ -345,8 +345,8 @@ const summarize = (probe, streamName) => {
 };
 
 /**
- * pw-dump 的读取器。不是 Linux 时 probe() 直接为 null，不起进程；pw-dump 没装、超时、输出不是 JSON 时为 null，
- * 每种失败只记一次。同时到的几次调用共用一次 pw-dump，结果缓存 cacheMs。
+ * pw-dump 的讀取器。不是 Linux 時 probe() 直接為 null，不起程序；pw-dump 沒裝、超時、輸出不是 JSON 時為 null，
+ * 每種失敗只記一次。同時到的幾次呼叫共用一次 pw-dump，結果快取 cacheMs。
  */
 const createPipewireProbe = ({
     platform = process.platform,
@@ -359,11 +359,11 @@ const createPipewireProbe = ({
     logInfo = (...args) => console.info(...args),
     logWarn = (...args) => console.warn(...args),
 } = {}) => {
-    /** 记过的 pw-dump 失败种类：读成功一次就清掉，好了之后再坏要再记一次。 */
+    /** 記過的 pw-dump 失敗種類：讀成功一次就清掉，好了之後再壞要再記一次。 */
     const dumpWarned = new Set();
-    /** 记过的别的失败（列不出自家进程、解析时抛错）：只记一次。 */
+    /** 記過的別的失敗（列不出自家程序、解析時拋錯）：只記一次。 */
     const otherWarned = new Set();
-    /** { at, dump }：dump 为 null 表示那次失败了，同样缓存，免得 pw-dump 不在时每次轮询都起一个进程。 */
+    /** { at, dump }：dump 為 null 表示那次失敗了，同樣快取，免得 pw-dump 不在時每次輪詢都起一個程序。 */
     let cached = null;
     let reading = null;
     let lastSummary = null;
@@ -434,7 +434,7 @@ const createPipewireProbe = ({
         }
     };
 
-    /** mpv 那路流在 PipeWire 里的去向；拿不到时为 null。 */
+    /** mpv 那路流在 PipeWire 裡的去向；拿不到時為 null。 */
     const probe = async ({ streamName = AUDIO_CLIENT_NAME } = {}) => {
         if (platform !== 'linux') return null;
         const { at, dump } = await readDump();

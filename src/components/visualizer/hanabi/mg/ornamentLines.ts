@@ -4,24 +4,24 @@ import type { GlyphInfo, Kit, OrnamentBuilder, SitePos } from './ornamentKit';
 import { clamp01, easeInCubic, easeOutBack, easeOutCubic, easeOutExpo, fract, lerp, TAU } from './mgMath';
 
 // src/components/visualizer/hanabi/mg/ornamentLines.ts
-// 线类装饰件：锯齿线（从字组两侧抽出）、正弦波线（横穿）、下划线（被唱到的字下方）、点线（逐点亮起）。
-// 锯齿与波线要逐帧变形，各用一个 Graphics 每帧重画（点数有上限）；下划线与点线是 Sprite。
+// 線類裝飾件：鋸齒線（從字組兩側抽出）、正弦波線（橫穿）、下劃線（被唱到的字下方）、點線（逐點亮起）。
+// 鋸齒與波線要逐幀變形，各用一個 Graphics 每幀重畫（點數有上限）；下劃線與點線是 Sprite。
 
 const newPos = (): SitePos => ({ x: 0, y: 0, alpha: 1, size: 0 });
 
-/** 一条线的走向：起点、方向、长度；同一个装饰件的几条线共用一个 Graphics。 */
+/** 一條線的走向：起點、方向、長度；同一個裝飾件的幾條線共用一個 Graphics。 */
 interface Track {
     x: number;
     y: number;
     dx: number;
     dy: number;
     length: number;
-    /** 跟着某个字走（−1 = 静态）。 */
+    /** 跟著某個字走（−1 = 靜態）。 */
     glyph: number;
     start: number;
 }
 
-/** 按 placement 给出线的走向：around / behind / glyphs 从字组两侧往外，line-* 从一端往外，corners 从四角斜出，screen 横贯全屏。 */
+/** 按 placement 給出線的走向：around / behind / glyphs 從字組兩側往外，line-* 從一端往外，corners 從四角斜出，screen 橫貫全屏。 */
 const tracksFor = (kit: Kit, reach: number, across: boolean): Track[] => {
     const pad = kit.size * 0.35;
     const { cx, cy, hw, hh, vertical, start } = kit;
@@ -49,7 +49,7 @@ const tracksFor = (kit: Kit, reach: number, across: boolean): Track[] => {
         }
         default:
             if (across) {
-                // 横穿：沿字组下缘（竖排时右缘）从一端贯到另一端。
+                // 橫穿：沿字組下緣（豎排時右緣）從一端貫到另一端。
                 return vertical
                     ? [{ x: cx + hw + pad, y: cy - hh - reach * 0.5, dx: 0, dy: 1, length: hh * 2 + reach, glyph: -1, start }]
                     : [{ x: cx - hw - reach * 0.5, y: cy + hh + pad, dx: 1, dy: 0, length: hw * 2 + reach, glyph: -1, start }];
@@ -58,7 +58,7 @@ const tracksFor = (kit: Kit, reach: number, across: boolean): Track[] => {
     }
 };
 
-/** 画出 track 上 [from, to]（0..1）这一段，offset(s) 给出沿法线的偏移。 */
+/** 畫出 track 上 [from, to]（0..1）這一段，offset(s) 給出沿法線的偏移。 */
 const strokeTrack = (g: Graphics, track: Track, from: number, to: number, steps: number, offset: (s: number) => number, ox = 0, oy = 0) => {
     if (to - from <= 1e-4) return false;
     const nx = -track.dy;
@@ -75,7 +75,7 @@ const strokeTrack = (g: Graphics, track: Track, from: number, to: number, steps:
     return true;
 };
 
-// ─── zigzag：锯齿线从字组两侧抽出 ─────────────────────────────────────
+// ─── zigzag：鋸齒線從字組兩側抽出 ─────────────────────────────────────
 export const zigzagOrnament: OrnamentBuilder = kit => {
     const reach = kit.size * (2.6 + kit.rng() * 1.4);
     const tracks = tracksFor(kit, reach, false);
@@ -90,7 +90,7 @@ export const zigzagOrnament: OrnamentBuilder = kit => {
         echo.clear();
         const x = kit.exit(time);
         let any = false;
-        // 锯齿一拍翻一次相位（阶梯），幅度随拍子跳。
+        // 鋸齒一拍翻一次相位（階梯），幅度隨拍子跳。
         const flip = Math.floor(time * 6) % 2 === 0 ? 0 : 0.5;
         const pump = 1 + 0.3 * (Math.floor(time * 3) % 3 === 0 ? 1 : 0);
         for (const track of tracks) {
@@ -100,7 +100,7 @@ export const zigzagOrnament: OrnamentBuilder = kit => {
             const to = easeOutCubic(local / 0.5);
             const from = easeInCubic(x);
             const steps = teeth * 2;
-            // 折线：只在齿尖取点，所以 steps = 齿数 × 2，偏移交替 ±amp。
+            // 折線：只在齒尖取點，所以 steps = 齒數 × 2，偏移交替 ±amp。
             const zig = (s: number) => {
                 const k = Math.round((s * teeth + flip) * 2);
                 return (k % 2 === 0 ? 1 : -1) * amp * pump * Math.min(1, s * 6);
@@ -119,7 +119,7 @@ export const zigzagOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── wave：正弦波线横穿 ────────────────────────────────────────────────
+// ─── wave：正弦波線橫穿 ────────────────────────────────────────────────
 export const waveOrnament: OrnamentBuilder = kit => {
     const reach = kit.size * 4;
     const tracks = tracksFor(kit, reach, true);
@@ -153,12 +153,12 @@ export const waveOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── underline：被唱到的字下方的粗下划线，唱完收起 ───────────────────────
+// ─── underline：被唱到的字下方的粗下劃線，唱完收起 ───────────────────────
 export const underlineOrnament: OrnamentBuilder = kit => {
     const placement = kit.spec.placement;
     const thick = (size: number) => Math.max(2, size * 0.09 * kit.spec.scale);
     const vertical = kit.vertical;
-    /** 一根条：left..right 是沿文字方向的两端（0..1 的比例），画在 (x, y) 起、长 length 的线上。 */
+    /** 一根條：left..right 是沿文字方向的兩端（0..1 的比例），畫在 (x, y) 起、長 length 的線上。 */
     const bar = (sprite: Sprite, x: number, y: number, length: number, from: number, to: number, height: number, alpha: number) => {
         const visible = to - from > 0.002 && alpha > 0.01;
         sprite.visible = visible;
@@ -195,7 +195,7 @@ export const underlineOrnament: OrnamentBuilder = kit => {
                 const gy = anchor?.y ?? it.glyph.y;
                 const alpha = (anchor?.alpha ?? 1) * (1 - x);
                 const local = time - it.glyph.sungAt;
-                // 唱到时从头拉出，唱完 0.1 秒后从头收起。
+                // 唱到時從頭拉出，唱完 0.1 秒後從頭收起。
                 const retract = easeInCubic((time - it.glyph.sungEnd - 0.1) / 0.25);
                 const grow = easeOutExpo(local / 0.18);
                 const length = size * 1.04;
@@ -210,7 +210,7 @@ export const underlineOrnament: OrnamentBuilder = kit => {
         };
     }
 
-    // 整行一根：长度跟着「唱到第几个字」走，最后一个字唱完后收起。
+    // 整行一根：長度跟著「唱到第幾個字」走，最後一個字唱完後收起。
     const order = [...kit.glyphs].sort((a, b) => a.sungAt - b.sungAt);
     const first = order[0]!;
     const last = order[order.length - 1]!;
@@ -235,7 +235,7 @@ export const underlineOrnament: OrnamentBuilder = kit => {
         const height = thick(kit.size / kit.spec.scale) * (lineStart || lineEnd ? pulse : 1.2);
         const alpha = (1 - x) * (time >= first.sungAt ? 1 : 0);
         if (lineStart || lineEnd) {
-            // 行首 / 行尾的短横：唱到时一下下地「跳」。
+            // 行首 / 行尾的短橫：唱到時一下下地「跳」。
             const bx = vertical ? kit.cx - short / 2 : lineStart ? kit.cx - kit.hw - pad - short : kit.cx + kit.hw + pad;
             const by = vertical ? (lineStart ? kit.cy - kit.hh - pad - short : kit.cy + kit.hh + pad) : kit.cy - short / 2;
             const grow = easeOutBack((time - first.sungAt) / 0.3, 2);
@@ -250,7 +250,7 @@ export const underlineOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── dots-line：沿文字方向的点线，逐点亮起 ───────────────────────────────
+// ─── dots-line：沿文字方向的點線，逐點亮起 ───────────────────────────────
 export const dotsLineOrnament: OrnamentBuilder = kit => {
     const placement = kit.spec.placement;
     const vertical = kit.vertical;
@@ -258,7 +258,7 @@ export const dotsLineOrnament: OrnamentBuilder = kit => {
     interface LineDot { sprite: Sprite; x: number; y: number; glyph: GlyphInfo | null; order: number; litAt: number; size: number }
     const dots: LineDot[] = [];
     const litOf = (along: number) => {
-        // 字的位置投到这条线上：最近的那个字被唱到时，这颗点跟着亮。
+        // 字的位置投到這條線上：最近的那個字被唱到時，這顆點跟著亮。
         let best = Number.POSITIVE_INFINITY;
         let at = kit.start + 0.6;
         for (const glyph of kit.glyphs) {
@@ -308,7 +308,7 @@ export const dotsLineOrnament: OrnamentBuilder = kit => {
             lineAlong(x0, y0, 0, -sy, arm * 0.7, true);
         }
     } else {
-        // around / behind：字组下方一条（竖排在右侧），around 再在上方反向一条。
+        // around / behind：字組下方一條（豎排在右側），around 再在上方反向一條。
         if (vertical) lineAlong(kit.cx + kit.hw + pad, kit.cy - kit.hh, 0, 1, kit.hh * 2, false);
         else lineAlong(kit.cx - kit.hw, kit.cy + kit.hh + pad, 1, 0, kit.hw * 2, false);
         if (placement === 'around') {
@@ -322,7 +322,7 @@ export const dotsLineOrnament: OrnamentBuilder = kit => {
         const x = kit.exit(time);
         const runner = fract((time - kit.start) / 2.4);
         for (const d of dots) {
-            // 入场逐点出现（暗），被唱到时亮起并弹一下；退场从头逐点熄灭（阶梯）。
+            // 入場逐點出現（暗），被唱到時亮起並彈一下；退場從頭逐點熄滅（階梯）。
             const appear = time - kit.start - d.order * 0.5;
             const off = x * 1.4 - d.order * 0.4 >= 0.5;
             if (appear < 0 || off) {

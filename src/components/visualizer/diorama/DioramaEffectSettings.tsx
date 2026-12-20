@@ -5,8 +5,8 @@ import { DioramaFoldRow } from './DioramaFoldRow';
 
 // src/components/visualizer/diorama/DioramaEffectSettings.tsx
 // Collapsible rows for one independent Diorama follow-sing effect: its switch, and folded under it
-// its strength, a slider that marks 弱 / 中 / 强. An effect may carry ONE nested sub-switch (a plain
-// toggle, no strength of its own) shown under the strength - used by 灵魂出窍 for the 当前字漂移 child,
+// its strength, a slider that marks 弱 / 中 / 強. An effect may carry ONE nested sub-switch (a plain
+// toggle, no strength of its own) shown under the strength - used by 靈魂出竅 for the 當前字漂移 child,
 // which gates the SAME underlying effect on the word currently being sung, so it belongs under its
 // parent rather than as a standalone effect in the list.
 const STRENGTH_MARKS = [
@@ -16,7 +16,7 @@ const STRENGTH_MARKS = [
 ] as const;
 
 /** A nested sub-switch (toggle only, no strength of its own) shown under a parent effect's strength
- *  - e.g. 灵魂出窍's 当前字漂移, which just gates whether the current glyph joins the effect. */
+ *  - e.g. 靈魂出竅's 當前字漂移, which just gates whether the current glyph joins the effect. */
 export interface DioramaSubEffect {
     label: string;
     enabled: boolean;
@@ -29,7 +29,7 @@ interface DioramaEffectSettingsProps {
     intensity: number;
     onEnabledChange: (next: boolean) => void;
     onIntensityChange: (next: number) => void;
-    /** Optional child sub-switch gating the SAME effect (e.g. 灵魂出窍's 当前字漂移). */
+    /** Optional child sub-switch gating the SAME effect (e.g. 靈魂出竅's 當前字漂移). */
     subEffect?: DioramaSubEffect;
     t: (key: string) => string;
     onSliderPointerDown?: () => void;

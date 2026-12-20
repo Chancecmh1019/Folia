@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/library/registry';
 
 // test/unit/library/tuiAvailability.test.ts
-// 真实 entry 与 eager-glob registry 的开发验证门控；覆写 test.env 后重新装配，不用假 manifest 替代行为。
-// 与 registry.test 一样先在模块装载阶段转换默认网格的依赖，避免全量并发时首次转换占用单项行为的计时。
+// 真實 entry 與 eager-glob registry 的開發驗證門控；覆寫 test.env 後重新裝配，不用假 manifest 替代行為。
+// 與 registry.test 一樣先在模組裝載階段轉換預設網格的依賴，避免全量併發時首次轉換佔用單項行為的計時。
 
 afterEach(() => {
     vi.unstubAllEnvs();
@@ -26,7 +26,7 @@ describe('TUI development validation availability', () => {
 
         expect(tui.available).toBe(enabled);
         expect(Object.keys(tui.surfaces).sort()).toEqual(enabled ? ['account', 'artist', 'collection', 'home'] : []);
-        // bravais（B6 起）不受 TUI 的开关影响，始终在。
+        // bravais（B6 起）不受 TUI 的開關影響，始終在。
         expect(registry.listLibrarySuites().map(suite => suite.id)).toEqual(enabled ? ['grid', 'bravais', 'tui'] : ['grid', 'bravais']);
         expect(registry.hasLibrarySuite('tui')).toBe(enabled);
 
@@ -40,13 +40,13 @@ describe('TUI development validation availability', () => {
             } else {
                 expect(resolved).toBe(grid);
                 expect(resolved.isFallback).toBe(false);
-                // 关闭的 TUI 和任意未知 id 共享实际 grid 结果，不能重新引入无界缓存对象。
+                // 關閉的 TUI 和任意未知 id 共享實際 grid 結果，不能重新引入無界快取物件。
                 for (let index = 0; index < 100; index += 1) {
                     expect(registry.resolveLibrarySurface(surface, `unknown-suite-${index}`)).toBe(resolved);
                 }
             }
         }
-        // account surface：A6 起 TUI 有自己的（启用时解析到 TUI，不是回退）；关闭时与网格共用同一个解析结果。
+        // account surface：A6 起 TUI 有自己的（啟用時解析到 TUI，不是回退）；關閉時與網格共用同一個解析結果。
         const gridAccount = registry.resolveLibrarySurface('account', 'grid');
         const tuiAccount = registry.resolveLibrarySurface('account', 'tui');
         if (enabled) {

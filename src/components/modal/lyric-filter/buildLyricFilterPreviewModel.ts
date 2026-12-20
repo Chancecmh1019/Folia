@@ -5,26 +5,26 @@ import { applyLyricStaffPolicy, buildLyricStaffPreview } from '../../../utils/ly
 import type { LyricStaffDecision, LyricStaffPolicyOptions } from '../../../utils/lyrics/staffCreditsPolicy';
 
 // src/components/modal/lyric-filter/buildLyricFilterPreviewModel.ts
-// 把两套机制合成一份预览：通用逐行过滤先跑，staff 策略只看它没删掉的行，
-// 顺序与 createLyricsSetter 保持一致，预览才不会骗人。
+// 把兩套機制合成一份預覽：通用逐行過濾先跑，staff 策略只看它沒刪掉的行，
+// 順序與 createLyricsSetter 保持一致，預覽才不會騙人。
 
-// 预览里的时间只显示到 0.1 秒，差不到半格的不算挪过。
+// 預覽裡的時間只顯示到 0.1 秒，差不到半格的不算挪過。
 const MOVED_TIME_THRESHOLD_SECONDS = 0.05;
 
 export interface LyricFilterPreviewRow {
     line: Line;
     index: number;
     removedByFilter: boolean;
-    /** 删掉这一行的那条规则（第一条命中的）。 */
+    /** 刪掉這一行的那條規則（第一條命中的）。 */
     rule: LyricLineRule | null;
-    /** 这一行在歌曲中段（isMidSongLine）。 */
+    /** 這一行在歌曲中段（isMidSongLine）。 */
     midSong: boolean;
-    /** 在开头署名块里：署名行、署名之间的分隔符行，或吸收进来的相邻行。 */
+    /** 在開頭署名塊裡：署名行、署名之間的分隔符行，或吸收進來的相鄰行。 */
     inStaffBlock: boolean;
     removedByStaff: boolean;
-    /** 两套规则都跑完之后这一行的开始时间（秒）；被删掉的行保留原来的时间。 */
+    /** 兩套規則都跑完之後這一行的開始時間（秒）；被刪掉的行保留原來的時間。 */
     startTime: number;
-    /** staff 策略把这一行挪到了别的时间上。 */
+    /** staff 策略把這一行挪到了別的時間上。 */
     timeMoved: boolean;
 }
 
@@ -36,9 +36,9 @@ export interface LyricFilterPreviewModel {
 }
 
 /**
- * 摊开（retime）之后每条留下来的块内行的新开始时间，按它在 lyrics.lines 里的下标给出。
- * 时间直接取自播放用的那份结果（applyLyricStaffPolicy），预览不另算一遍：
- * 它把摊开的行放在块首的位置上、块之前的行原样留在前面，所以第 k 条摊开行就是结果里第「块首下标 + k」条。
+ * 攤開（retime）之後每條留下來的塊內行的新開始時間，按它在 lyrics.lines 裡的下標給出。
+ * 時間直接取自播放用的那份結果（applyLyricStaffPolicy），預覽不另算一遍：
+ * 它把攤開的行放在塊首的位置上、塊之前的行原樣留在前面，所以第 k 條攤開行就是結果裡第「塊首下標 + k」條。
  */
 const readRetimedStartTimes = (
     lyrics: LyricData,
@@ -101,7 +101,7 @@ export const buildLyricFilterPreviewModel = (
             rule: null,
             midSong: isMidSongLine(index, baseLines.length),
             inStaffBlock,
-            // 摊开时块里只留署名行和吸收行，分隔符行和整块隐藏时一样被拿掉。
+            // 攤開時塊裡只留署名行和吸收行，分隔符行和整塊隱藏時一樣被拿掉。
             removedByStaff: Boolean(staffPreview.lines[survivorIndex]?.removed)
                 || (retimedStartTimes !== null && inStaffBlock && !retimedStartTimes.has(survivorIndex)),
             startTime,

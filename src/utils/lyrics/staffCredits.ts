@@ -1,12 +1,12 @@
 import type { Line } from '../../types';
 
 // src/utils/lyrics/staffCredits.ts
-// 识别歌词开头的制作人员（staff / credits）块。
-// 这一层刻意不复用用户的通用过滤正则：通用过滤器是全曲、无条件的用户指令，
-// staff 识别则依赖内置词表 + 位置约束，两者语义不同，混用会互相破坏。
+// 識別歌詞開頭的製作人員（staff / credits）塊。
+// 這一層刻意不復用使用者的通用過濾正則：通用過濾器是全曲、無條件的使用者指令，
+// staff 識別則依賴內建詞表 + 位置約束，兩者語義不同，混用會互相破壞。
 
-// 词表来自实际歌词文件里出现过的署名字段，保持宽松；误伤主要靠下面的
-// “冒号 + 冒号前片段很短 + 只看开头块”三重约束来压制。
+// 詞表來自實際歌詞檔案裡出現過的署名欄位，保持寬鬆；誤傷主要靠下面的
+// “冒號 + 冒號前片段很短 + 只看開頭塊”三重約束來壓制。
 const STAFF_ROLE_KEYWORDS = [
     '作词', '作曲', '词', '曲', '编曲', '制作人', '演唱', '吉他', '贝斯', '混音', '母带', '录音',
     '监制', '出品', '策划', '统筹', '设计', '宣传', '运营', '总监', '鸣谢', '工作室', '版权', '发行',
@@ -16,36 +16,36 @@ const STAFF_ROLE_KEYWORDS = [
     '宣发合作伙伴', '独家短视频平台', '主题歌音乐专辑工作团队', '工作室负责人', '协作', '平面摄影师',
     '海报设计团队', '企划', '和声编写', '画师', '场景画师', 'PV底图', '美工', '题字', '视频',
     '人声后期', 'PV', '封面', '单曲封面', '单曲封面及标准字设计', '单曲封面摄影', '歌词字幕', '歌手', '原唱',
-    // 常见补充：和声 / 弦乐 / 键盘 / 鼓 与常见版权缩写
+    // 常見補充：和聲 / 絃樂 / 鍵盤 / 鼓 與常見版權縮寫
     '和声', '弦乐', '键盘', '鼓', '制作',
     // 英文字段
     'Producer', 'Composer', 'Lyricist', 'Arranger', 'Vocal', 'Guitar', 'Bass',
     'Mixing', 'Mastering', 'Recording', 'Arrangement', 'Lyrics', 'Music',
 ];
 
-// 无冒号但语义明确的英文署名写法。
+// 無冒號但語義明確的英文署名寫法。
 const STAFF_BY_PREFIX = /^\s*(?:produced|written|composed|arranged|mixed|mastered|recorded|performed)\s+by\s+\S/i;
 
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// 词表必须锚在冒号前那段的开头，且后面只允许跟「另一个词表项」或英文别名，不允许接中文。
-// 这条约束是为了挡住 “鼓起勇气：向前走” 这种正文：`鼓` 命中了，但后面是中文续写，
-// 说明它是一句话而不是一个字段名。反过来 “录音棚 Recording Studio：…” 这类词表列不全的
-// 写法交给下面的结构续接处理，不靠放宽词表来兜。
+// 詞表必須錨在冒號前那段的開頭，且後面只允許跟「另一個詞表項」或英文別名，不允許接中文。
+// 這條約束是為了擋住 “鼓起勇氣：向前走” 這種正文：`鼓` 命中了，但後面是中文續寫，
+// 說明它是一句話而不是一個欄位名。反過來 “錄音棚 Recording Studio：…” 這類詞表列不全的
+// 寫法交給下面的結構續接處理，不靠放寬詞表來兜。
 const KEYWORD_GROUP = `(?:${STAFF_ROLE_KEYWORDS.map(escapeRegExp).join('|')})`;
-// 双语字段既可能用空格分开，也可能直接拼接（“歌词字幕Subtitles”）。
+// 雙語欄位既可能用空格分開，也可能直接拼接（“歌詞字幕Subtitles”）。
 const LATIN_ALIAS = `(?:\\s*[A-Za-z][A-Za-z0-9 .&'/-]*)?`;
-// 分隔符可有可无，“词曲：X” 和 “混音/母带：X” 都是常见写法。
+// 分隔符可有可無，“詞曲：X” 和 “混音/母帶：X” 都是常見寫法。
 const BUILT_IN_STAFF_PATTERN =
     `^\\s*[\\[（(【]?\\s*${KEYWORD_GROUP}(?:\\s*[/、&+,，·・和]?\\s*${KEYWORD_GROUP})*${LATIN_ALIAS}\\s*[\\]）)】]?\\s*[:：]\\s*\\S`;
 
-// UI 里展示的自定义示例，不是内置规则本身（内置规则太长，贴出来没有参考价值）。
+// UI 裡展示的自定義示例，不是內建規則本身（內建規則太長，貼出來沒有參考價值）。
 export const LYRIC_STAFF_PATTERN_EXAMPLE = '^(?:作词|作曲|编曲|制作人|混音|母带)\\s*[:：]';
 
 const builtInStaffRegex = new RegExp(BUILT_IN_STAFF_PATTERN, 'i');
 
-// 无冒号的署名写法（“编曲 某某”“Music by Foo”）：词表项必须是第一个空白前的整段，后面再跟内容。
-// 只给“纯音乐提示语旁边的署名”这类整段判定用，不参与开头块的检测，避免正文里“鼓 声音”之类误伤。
+// 無冒號的署名寫法（“編曲 某某”“Music by Foo”）：詞表項必須是第一個空白前的整段，後面再跟內容。
+// 只給“純音樂提示語旁邊的署名”這類整段判定用，不參與開頭塊的檢測，避免正文裡“鼓 聲音”之類誤傷。
 const SPACED_STAFF_REGEX = new RegExp(`^\\s*${KEYWORD_GROUP}(?:\\s*[/、&+,，·・和]\\s*${KEYWORD_GROUP})*\\s+\\S`, 'i');
 
 export const isSpacedStaffLine = (line: Line): boolean => SPACED_STAFF_REGEX.test(line.fullText?.trim() || '');
@@ -64,7 +64,7 @@ export const getLyricStaffPatternError = (pattern?: string | null): string | nul
     }
 };
 
-// 空 pattern = 用内置词表；填了就整体替换内置规则（位置约束仍然生效）。
+// 空 pattern = 用內建詞表；填了就整體替換內建規則（位置約束仍然生效）。
 export const createStaffCreditMatcher = (pattern?: string | null): ((line: Line) => boolean) => {
     const normalized = pattern?.trim() || '';
     let custom: RegExp | null = null;
@@ -92,44 +92,44 @@ export const createStaffCreditMatcher = (pattern?: string | null): ((line: Line)
 };
 
 export interface StaffCreditBlock {
-    /** 词表或结构规则判定为署名的行下标。 */
+    /** 詞表或結構規則判定為署名的行下標。 */
     staffIndexes: number[];
-    /** 块实际占据的全部行下标，含块内和块尾的分隔符行，以及吸收进来的行。 */
+    /** 塊實際佔據的全部行下標，含塊內和塊尾的分隔符行，以及吸收進來的行。 */
     memberIndexes: number[];
     /**
-     * 块后第一条真正的歌词行下标；块后面没有歌词时为 null。
-     * 检测阶段只在「整首都是署名」时才是 null，吸收阶段还可能因为块吃到数组末尾而取不到。
+     * 塊後第一條真正的歌詞行下標；塊後面沒有歌詞時為 null。
+     * 檢測階段只在「整首都是署名」時才是 null，吸收階段還可能因為塊吃到陣列末尾而取不到。
      */
     firstLyricIndex: number | null;
-    /** 块之前被容忍跳过的行数（通常是标题行）。 */
+    /** 塊之前被容忍跳過的行數（通常是標題行）。 */
     headerLineCount: number;
-    /** 吸收进块的相邻行下标，升序；detectLeadingStaffBlock 恒为空，由 absorbAdjacentLines 填充。 */
+    /** 吸收進塊的相鄰行下標，升序；detectLeadingStaffBlock 恆為空，由 absorbAdjacentLines 填充。 */
     absorbedIndexes: number[];
 }
 
-// 只有符号、标点或装饰字符的短行（"#"、"//"、"---"），署名块之间常用来分隔。
+// 只有符號、標點或裝飾字元的短行（"#"、"//"、"---"），署名塊之間常用來分隔。
 const FILLER_REGEX = /^[^\p{L}\p{N}]+$/u;
 
-// 导出给吸收逻辑复用：块里哪几行算「真正的歌词」必须只有一个判据，
-// 两边各判一次迟早会算出不同的 firstLyricIndex。
+// 匯出給吸收邏輯複用：塊裡哪幾行算「真正的歌詞」必須只有一個判據，
+// 兩邊各判一次遲早會算出不同的 firstLyricIndex。
 export const isFillerLine = (line: Line): boolean => {
     const text = line.fullText?.trim() || '';
     return !text || (text.length <= 8 && FILLER_REGEX.test(text));
 };
 
-// 词表永远列不全乐器和职位（指挥、绞弦琴、斯瓦希里语顾问……），所以词表只负责起头，
-// 之后靠结构继续：紧挨着署名行、且是「字段名＋冒号＋内容」形状的行同样算署名。
+// 詞表永遠列不全樂器和職位（指揮、絞絃琴、斯瓦希里語顧問……），所以詞表只負責起頭，
+// 之後靠結構繼續：緊挨著署名行、且是「欄位名＋冒號＋內容」形狀的行同樣算署名。
 //
-// 字段名放到 60 字符是因为双语署名很长（"斯瓦希里语顾问 Swahili Language Consultant"、
-// "印第安笛 Native American Flute / 排箫 Pan Flute / 盖那笛 Quena"），卡在 24 会把整条链
-// 从中间截断。放宽的安全边界不在长度上，而在这条规则本身只作用于开头块、必须紧邻词表
-// 命中、且块尾至少要连着两条——正文里的 "他说：我爱你" 三条都过不了。
-// 排除句读符号：字段名不会带句号问号，带了就是一句话。
+// 欄位名放到 60 字元是因為雙語署名很長（"斯瓦希里語顧問 Swahili Language Consultant"、
+// "印第安笛 Native American Flute / 排簫 Pan Flute / 蓋那笛 Quena"），卡在 24 會把整條鏈
+// 從中間截斷。放寬的安全邊界不在長度上，而在這條規則本身只作用於開頭塊、必須緊鄰詞表
+// 命中、且塊尾至少要連著兩條——正文裡的 "他說：我愛您" 三條都過不了。
+// 排除句讀符號：欄位名不會帶句號問號，帶了就是一句話。
 const COLON_SHAPED_REGEX = /^[^:：，。！？；…!?]{1,60}[:：]\s*\S/;
 
 export const isColonShaped = (line: Line): boolean => COLON_SHAPED_REGEX.test(line.fullText?.trim() || '');
 
-// 标题行经常占据第 0 行（"歌名 - 歌手"），所以不能直接从 index 0 起要求命中。
+// 標題行經常佔據第 0 行（"歌名 - 歌手"），所以不能直接從 index 0 起要求命中。
 const isHeaderLike = (line: Line, meta: { title?: string; artist?: string }): boolean => {
     const text = line.fullText?.trim() || '';
     if (!text) {
@@ -147,22 +147,22 @@ const isHeaderLike = (line: Line, meta: { title?: string; artist?: string }): bo
 };
 
 export interface DetectStaffBlockOptions {
-    /** 允许跳过的开头非 staff 行数上限（标题行等）。 */
+    /** 允許跳過的開頭非 staff 行數上限（標題行等）。 */
     maxHeaderLines?: number;
-    /** 一个块至少要有几条署名行才算数；单行块留给它原样显示更安全。 */
+    /** 一個塊至少要有幾條署名行才算數；單行塊留給它原樣顯示更安全。 */
     minStaffLines?: number;
-    /** 结构续接生效前，至少需要几条词表命中的行来确立「这里是署名块」。 */
+    /** 結構續接生效前，至少需要幾條詞表命中的行來確立「這裡是署名塊」。 */
     minDictionaryHits?: number;
-    /** 块尾靠结构续接进来的行至少要连着几条；孤零零一条更可能是正文。 */
+    /** 塊尾靠結構續接進來的行至少要連著幾條；孤零零一條更可能是正文。 */
     minTrailingStructuralRun?: number;
     meta?: { title?: string; artist?: string };
 }
 
 interface AcceptedLine {
     index: number;
-    /** 词表直接命中，而不是靠相邻结构续接进来的。 */
+    /** 詞表直接命中，而不是靠相鄰結構續接進來的。 */
     fromDictionary: boolean;
-    /** 这一行之前累积的分隔符行。 */
+    /** 這一行之前累積的分隔符行。 */
     leadingFiller: number[];
 }
 
@@ -228,8 +228,8 @@ export const detectLeadingStaffBlock = (
         scan += 1;
     }
 
-    // 块尾只有一条结构续接进来的行时把它退回去：“他说：我爱你” 和 “指挥 Conductor：X”
-    // 在结构上没有区别，区别在于后者总是成片出现，前者是孤立的一句正文。
+    // 塊尾只有一條結構續接進來的行時把它退回去：“他說：我愛您” 和 “指揮 Conductor：X”
+    // 在結構上沒有區別，區別在於後者總是成片出現，前者是孤立的一句正文。
     let trailingStructural = 0;
     while (
         trailingStructural < accepted.length &&
@@ -243,7 +243,7 @@ export const detectLeadingStaffBlock = (
         pendingFiller = [];
     }
 
-    // 单行块一律不处理：孤零零一条署名既不会刷屏，误判的代价却是删掉一句真歌词。
+    // 單行塊一律不處理：孤零零一條署名既不會刷屏，誤判的代價卻是刪掉一句真歌詞。
     if (accepted.length < minStaffLines) {
         return null;
     }
@@ -251,7 +251,7 @@ export const detectLeadingStaffBlock = (
     const staffIndexes = accepted.map(entry => entry.index);
     const memberIndexes = accepted.flatMap(entry => [...entry.leadingFiller, entry.index]);
 
-    // 块尾紧跟的分隔符行随块一起处理，否则隐藏署名后会剩下一串孤立的 "#"。
+    // 塊尾緊跟的分隔符行隨塊一起處理，否則隱藏署名後會剩下一串孤立的 "#"。
     memberIndexes.push(...pendingFiller);
 
     const lastMemberIndex = memberIndexes[memberIndexes.length - 1];

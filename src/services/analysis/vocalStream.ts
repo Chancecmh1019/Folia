@@ -3,7 +3,7 @@ import type { StemWindow } from './stemPass';
 import { fluxBetween, VOCAL_FPS, vocalEnvelopeOfFeatures, type VocalEnvelope } from './vocalEnvelope';
 
 // src/services/analysis/vocalStream.ts
-// 雾笺's vocal envelope read while the vocal stem is still separating, so the stem itself is never held
+// 霧箋's vocal envelope read while the vocal stem is still separating, so the stem itself is never held
 // whole (stemPass.ts' moving StemWindow): each finished stretch becomes its frames' two features - the
 // level (`db`, vocalEnvelope.ts' vocalLevels) and the spectral flux - and its samples are let go. The
 // envelope is made of those once the last stretch is in; `top` and the flux's spread are read over

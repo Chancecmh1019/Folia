@@ -1,13 +1,13 @@
 // src/components/visualizer/nebbia/nebbiaSegments.ts
-// 擦痕遮罩的线段收集器：用法照 2D 画布（setTransform、moveTo / lineTo、stroke），但不光栅化，
-// 只把每段折线变换到遮罩像素后记成「两端点 + 线宽 + 亮度」，每帧由 nebbiaMaskGl.ts 一次实例化画完。
-// 圆头、圆角的折线描边正好是各段圆头线段的并集，所以按段拆开、在 GPU 上取最大值，和画布上 lighten 叠出来的一样
-// （只有几笔交叠处的抗锯齿边缘有一两级的差别）。
+// 擦痕遮罩的線段收集器：用法照 2D 畫布（setTransform、moveTo / lineTo、stroke），但不光柵化，
+// 只把每段折線變換到遮罩畫素後記成「兩端點 + 線寬 + 亮度」，每幀由 nebbiaMaskGl.ts 一次例項化畫完。
+// 圓頭、圓角的折線描邊正好是各段圓頭線段的並集，所以按段拆開、在 GPU 上取最大值，和畫布上 lighten 疊出來的一樣
+// （只有幾筆交疊處的抗鋸齒邊緣有一兩級的差別）。
 
-/** 每段 6 个数：x0, y0, x1, y1, 线宽（遮罩像素）, 亮度 0..1。 */
+/** 每段 6 個數：x0, y0, x1, y1, 線寬（遮罩畫素）, 亮度 0..1。 */
 export const SEGMENT_FLOATS = 6;
 
-/** 点 (x, y) 到第 p 段（segs[p..p+3] 是两头；雪窗、凝露和歌词的水联动时用）的距离。 */
+/** 點 (x, y) 到第 p 段（segs[p..p+3] 是兩頭；雪窗、凝露和歌詞的水聯動時用）的距離。 */
 export const segDist = (x: number, y: number, segs: readonly number[], p: number): number => {
     const ax = segs[p], ay = segs[p + 1], dx = segs[p + 2] - ax, dy = segs[p + 3] - ay, l2 = dx * dx + dy * dy;
     const u = l2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2)) : 0;
@@ -16,15 +16,15 @@ export const segDist = (x: number, y: number, segs: readonly number[], p: number
 
 export class NebbiaSegments {
     data = new Float32Array(SEGMENT_FLOATS * 4096);
-    /** 这一帧收了几段。 */
+    /** 這一幀收了幾段。 */
     count = 0;
     private a = 1; private b = 0; private c = 0; private d = 1; private e = 0; private f = 0;
-    /** 当前变换的缩放（矩阵都是旋转 × 等比缩放）。 */
+    /** 當前變換的縮放（矩陣都是旋轉 × 等比縮放）。 */
     private k = 1;
-    /** 当前路径的点（已变换），一个子路径一段，NaN 分开。 */
+    /** 當前路徑的點（已變換），一個子路徑一段，NaN 分開。 */
     private path: number[] = [];
 
-    /** 每帧开头清空。 */
+    /** 每幀開頭清空。 */
     clear() {
         this.count = 0;
         this.path.length = 0;
@@ -44,7 +44,7 @@ export class NebbiaSegments {
         this.path.push(this.a * x + this.c * y + this.e, this.b * x + this.d * y + this.f);
     }
 
-    /** 描当前路径（宽度在当前变换下），再清掉路径。只有一个点的子路径不画（和画布一样）。 */
+    /** 描當前路徑（寬度在當前變換下），再清掉路徑。只有一個點的子路徑不畫（和畫布一樣）。 */
     stroke(width: number, v: number) {
         const p = this.path, w = width * this.k;
         for (let i = 2; i < p.length; i += 2) {

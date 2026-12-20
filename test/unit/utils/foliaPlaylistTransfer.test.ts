@@ -10,7 +10,7 @@ import type { SongResult } from '@/types';
 import type { FoliaPlaylistEntry } from '@/types/foliaPlaylist';
 
 // test/unit/utils/foliaPlaylistTransfer.test.ts
-// 转存与「从原歌单刷新」的纯规则：换音源、原歌单增删与重排、用户自己加的条目、重复。
+// 轉存與「從原歌單重新整理」的純規則：換音源、原歌單增刪與重排、使用者自己加的條目、重複。
 
 const online = (providerId: string, id: string, name = `s${id}`): SongResult => ({
     id,
@@ -23,7 +23,7 @@ const online = (providerId: string, id: string, name = `s${id}`): SongResult => 
 const stage = (): SongResult => ({ ...online('netease', 'x'), sourceRef: { kind: 'stage', mediaId: 'x' } } as SongResult);
 const lx = (id: string) => online('lxmusic', `wy:${id}`);
 const keys = (entries: readonly FoliaPlaylistEntry[]) => entries.map(entry => entry.key);
-/** 目标音源对这些 id 的歌有对应的。 */
+/** 目標音源對這些 id 的歌有對應的。 */
 const counterpartsFor = (songs: readonly SongResult[], ids: readonly string[]) => toFoliaCounterparts(
     songs,
     songs.map(song => (ids.includes(String(song.id)) ? lx(String(song.id)) : null)),
@@ -65,12 +65,12 @@ describe('buildFoliaTransferEntries', () => {
 
     it('drops duplicates and stage songs, and never lets two entries share a key', () => {
         const withExtras = [...songs, online('netease', '1'), stage(), lx('2')];
-        // 第 2 首换成 wy:2，后面又有一首本来就是 wy:2 的：后来的那首是重复。
+        // 第 2 首換成 wy:2，後面又有一首本來就是 wy:2 的：後來的那首是重複。
         const { entries, counts } = buildFoliaTransferEntries(withExtras, counterpartsFor(songs, ['2']));
         expect(keys(entries)).toEqual(['online:netease:1', 'online:lxmusic:wy:2', 'online:netease:3']);
         expect(counts).toEqual({ swapped: 1, notSwapped: 2, duplicates: 2, rejected: 1 });
 
-        // 反过来：本来就是 wy:2 的在前，后面那首想换成它的不换，照原样留。
+        // 反過來：本來就是 wy:2 的在前，後面那首想換成它的不換，照原樣留。
         const reversed = [lx('2'), online('netease', '2')];
         const second = buildFoliaTransferEntries(reversed, counterpartsFor(reversed, ['2']));
         expect(keys(second.entries)).toEqual(['online:lxmusic:wy:2', 'online:netease:2']);
@@ -98,7 +98,7 @@ describe('refreshFoliaPlaylistEntries', () => {
         expect(refreshed.entries[4]).toMatchObject({ addedAt: 9, fromOrigin: true });
         expect(refreshed.counts).toMatchObject({ added: 1, detached: 0 });
 
-        // 新歌在原歌单的最前面：原歌单的歌整体按原歌单的顺序排，先填原来那三个位置，用户的那条不动。
+        // 新歌在原歌單的最前面：原歌單的歌整體按原歌單的順序排，先填原來那三個位置，使用者的那條不動。
         const front = refreshFoliaPlaylistEntries(entries, [online('netease', '0'), ...origin], new Map(), 9);
         expect(keys(front.entries)).toEqual(['online:netease:0', 'online:netease:1', 'online:netease:2', 'online:qq:m', 'online:netease:3']);
         expect(front.entries[3]).toBe(entries[3]);
@@ -108,12 +108,12 @@ describe('refreshFoliaPlaylistEntries', () => {
         const next = [online('netease', '4'), online('netease', '3'), online('netease', '1'), online('netease', '2')];
         const refreshed = refreshFoliaPlaylistEntries(saved(), next);
         expect(keys(refreshed.entries)).toEqual(['online:netease:4', 'online:netease:3', 'online:netease:1', 'online:netease:2']);
-        // 再刷新一次（原歌单没再变）：什么都不动。
+        // 再重新整理一次（原歌單沒再變）：什麼都不動。
         expect(refreshFoliaPlaylistEntries(refreshed.entries, next).changed).toBe(false);
     });
 
     it('keeps the user’s own entries where they are while origin songs are reordered around them', () => {
-        // 歌单：1, [用户的 a], 2, 3, [用户的 b]
+        // 歌單：1, [使用者的 a], 2, 3, [使用者的 b]
         let entries = saved();
         entries = [entries[0], ...manual(online('qq', 'a'), []), entries[1], entries[2], ...manual(online('qq', 'b'), [])];
         const refreshed = refreshFoliaPlaylistEntries(entries, [origin[2], origin[1], origin[0]]);
@@ -129,9 +129,9 @@ describe('refreshFoliaPlaylistEntries', () => {
         expect(keys(refreshed.entries)).toEqual(['online:netease:1', 'online:netease:2', 'online:netease:3', 'online:qq:m']);
         expect(refreshed.entries.map(entry => entry.fromOrigin)).toEqual([true, undefined, true, undefined]);
         expect(refreshed.counts).toMatchObject({ added: 0, detached: 1 });
-        // 下一次刷新不再把它当成「原歌单里没有了」。
+        // 下一次重新整理不再把它當成「原歌單裡沒有了」。
         expect(refreshFoliaPlaylistEntries(refreshed.entries, [origin[0], origin[2]]).counts.detached).toBe(0);
-        // 它回到原歌单时又认回来，不会多出一条。
+        // 它回到原歌單時又認回來，不會多出一條。
         const back = refreshFoliaPlaylistEntries(refreshed.entries, origin);
         expect(keys(back.entries)).toEqual(keys(refreshed.entries));
         expect(back.entries[1].fromOrigin).toBe(true);
@@ -164,7 +164,7 @@ describe('refreshFoliaPlaylistEntries', () => {
     });
 
     it('does not add an origin song twice, nor a song the user already added', () => {
-        // 用户自己加过原歌单里后来才有的 4，也自己加过 5 在目标音源的那首。
+        // 使用者自己加過原歌單裡後來才有的 4，也自己加過 5 在目標音源的那首。
         let entries = manual(online('netease', '4'), saved());
         entries = manual(lx('5'), entries);
         const next = [...origin, online('netease', '4'), online('netease', '4'), online('netease', '5'), stage()];
@@ -172,17 +172,17 @@ describe('refreshFoliaPlaylistEntries', () => {
         expect(keys(refreshed.entries)).toEqual([
             'online:netease:1', 'online:netease:2', 'online:netease:3', 'online:netease:4', 'online:lxmusic:wy:5',
         ]);
-        // 两条都被原歌单认下了：以后跟着原歌单排，原歌是哪首也记下了。
+        // 兩條都被原歌單認下了：以後跟著原歌單排，原歌是哪首也記下了。
         expect(refreshed.entries[3].fromOrigin).toBe(true);
         expect(refreshed.entries[4]).toMatchObject({ fromOrigin: true, originalKey: 'online:netease:5' });
         expect(refreshed.counts).toEqual({ added: 0, swapped: 0, detached: 0, duplicates: 0, rejected: 1 });
-        // 目标音源之后问不了：也不会把没换的那首再加一条。
+        // 目標音源之後問不了：也不會把沒換的那首再加一條。
         const later = refreshFoliaPlaylistEntries(refreshed.entries, next);
         expect(keys(later.entries)).toEqual(keys(refreshed.entries));
     });
 
     it('does not swap or move an entry the user added, even when the origin has the same song', () => {
-        // 歌单：3、2、1（跟着原歌单的），用户的 m，用户自己加的 4；原歌单后来有了 4，排在最前，目标音源也有它。
+        // 歌單：3、2、1（跟著原歌單的），使用者的 m，使用者自己加的 4；原歌單後來有了 4，排在最前，目標音源也有它。
         const [one, two, three] = saved();
         const entries = manual(online('netease', '4'), manual(online('qq', 'm'), [three, two, one]));
         const next = [online('netease', '4'), ...origin];
@@ -194,7 +194,7 @@ describe('refreshFoliaPlaylistEntries', () => {
     });
 
     it('does not swap into a key the playlist already has', () => {
-        // 歌单里有原歌 2，用户又自己加了 wy:2；换过去会撞上，所以不换。
+        // 歌單裡有原歌 2，使用者又自己加了 wy:2；換過去會撞上，所以不換。
         const entries = manual(lx('2'), saved());
         const refreshed = refreshFoliaPlaylistEntries(entries, origin, counterpartsFor(origin, ['2']));
         expect(keys(refreshed.entries)).toEqual(['online:netease:1', 'online:netease:2', 'online:netease:3', 'online:lxmusic:wy:2']);
@@ -203,17 +203,17 @@ describe('refreshFoliaPlaylistEntries', () => {
     });
 
     it('adopts the entries of a playlist saved before entries were marked', () => {
-        // 旧的转存（第 1 步的 create(name, songs, { origin })）：条目上没有 fromOrigin。
+        // 舊的轉存（第 1 步的 create(name, songs, { origin })）：條目上沒有 fromOrigin。
         const old = appendFoliaPlaylistEntries([], [...origin, online('qq', 'm')], 1).entries;
         const next = [origin[1], origin[0], online('netease', '4')];
         const refreshed = refreshFoliaPlaylistEntries(old, next, counterpartsFor(next, ['1']));
-        // 第一次只认下来：不挪位置、不换音源。
+        // 第一次只認下來：不挪位置、不換音源。
         expect(keys(refreshed.entries)).toEqual(['online:netease:1', 'online:netease:2', 'online:netease:3', 'online:qq:m', 'online:netease:4']);
         expect(refreshed.counts.swapped).toBe(0);
-        // 第二次起跟着原歌单：按它的顺序排，能换的换。
+        // 第二次起跟著原歌單：按它的順序排，能換的換。
         const second = refreshFoliaPlaylistEntries(refreshed.entries, next, counterpartsFor(next, ['1']));
         expect(keys(second.entries)).toEqual(['online:netease:2', 'online:lxmusic:wy:1', 'online:netease:3', 'online:qq:m', 'online:netease:4']);
-        // 原歌单里没有的 3 和用户的那条都没有标记，也都没被算成「原歌单里没有了」。
+        // 原歌單裡沒有的 3 和使用者的那條都沒有標記，也都沒被算成「原歌單裡沒有了」。
         expect(refreshed.entries.map(entry => entry.fromOrigin)).toEqual([true, true, undefined, undefined, true]);
         expect(refreshed.counts).toMatchObject({ added: 1, detached: 0 });
     });

@@ -12,7 +12,7 @@ import { getOrBuildBubbleMetrics, measureBubbleText } from './cappellaBubbleMetr
 import { ActiveCappellaText, AnimatedBubbleFrame, CappellaAvatar, CappellaBubbleGlow, CappellaText, CappellaTimestamp } from './CappellaBubbleParts';
 
 // src/components/visualizer/cappella/CappellaMessageRow.tsx
-// 单条聊天消息行：订阅播放时间算出当前字数与状态，组合头像、气泡与时间戳。
+// 單條聊天訊息行：訂閱播放時間算出當前字數與狀態，組合頭像、氣泡與時間戳。
 
 interface CappellaMessageRowProps {
     message: CappellaMessage;
@@ -96,7 +96,7 @@ export const CappellaMessageRow = React.forwardRef<HTMLDivElement, CappellaMessa
                 : isPassedMessage || currentTime.get() >= getTimestampReadyTime(preparedMetrics, timedData.line)
         )
     ));
-    // 表情图片：active 时更大
+    // 表情圖片：active 時更大
     const emoImageSize = isActiveMessage ? motionConfig.emoActiveSize : motionConfig.emoInactiveSize;
     const targetSize = useMemo(() => {
         if (isEmoMessage) {
@@ -122,8 +122,8 @@ export const CappellaMessageRow = React.forwardRef<HTMLDivElement, CappellaMessa
             return prepared.sizes[clampedTargetCount];
         }
 
-        // 对非 active 歌词也计算显式尺寸，使 active→passed 过渡时
-        // width/height 连续动画，避免头像因布局瞬变而跳跃
+        // 對非 active 歌詞也計算顯式尺寸，使 active→passed 過渡時
+        // width/height 連續動畫，避免頭像因佈局瞬變而跳躍
         return measureBubbleText({
             text: message.line.fullText,
             theme,
@@ -148,8 +148,8 @@ export const CappellaMessageRow = React.forwardRef<HTMLDivElement, CappellaMessa
         theme,
         targetCharacterCount,
     ]);
-    // scale(origin=bottom) 的视觉上溢量，作为同元素的 marginTop 补偿。
-    // 使用完整文本的最终高度而非逐字变化的 targetSize，避免逐帧触发 marginTop 布局重排。
+    // scale(origin=bottom) 的視覺上溢量，作為同元素的 marginTop 補償。
+    // 使用完整文本的最終高度而非逐字變化的 targetSize，避免逐幀觸發 marginTop 佈局重排。
     const scaleOverflow = isActiveMessage && motionConfig.activeScale > 1
         ? Math.ceil(
             Math.max(
@@ -225,7 +225,7 @@ export const CappellaMessageRow = React.forwardRef<HTMLDivElement, CappellaMessa
                     marginTop: scaleOverflow,
                 }}
                 transition={{ type: 'spring', ...motionConfig.avatarSpring }}
-                // w-full 用于防止右侧气泡宽度变化导致的次像素抖动
+                // w-full 用於防止右側氣泡寬度變化導致的次畫素抖動
                 className={`flex w-full max-w-[78%] items-end gap-3 sm:max-w-[68%] ${isRight ? 'flex-row-reverse' : 'flex-row'}`}
                 style={{
                     transformOrigin: isRight ? '100% 100%' : '0% 100%',

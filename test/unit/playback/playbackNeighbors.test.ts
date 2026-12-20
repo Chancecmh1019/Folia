@@ -4,10 +4,10 @@ import { getPlaybackSongKey } from '../../../src/utils/appPlaybackGuards';
 import type { SongResult } from '../../../src/types';
 
 // test/unit/playback/playbackNeighbors.test.ts
-// 这些用例锁定「浮动播放条箭头」的邻居。它和 usePlaybackQueueController 现在调的是同一组下标规则
-// （playbackNeighbors.ts 的 nextQueueIndex / prevQueueIndex / queueLoopMode），不用再靠手动让两侧保持一致。
-// 邻居还带着艺术家/封面，遥控窗口靠它预读下一首，字段缺了过渡就会退化成硬切；
-// 这两项要走 provider 元数据，所以只在 withMetadata 时解析。
+// 這些用例鎖定「浮動播放條箭頭」的鄰居。它和 usePlaybackQueueController 現在調的是同一組下標規則
+// （playbackNeighbors.ts 的 nextQueueIndex / prevQueueIndex / queueLoopMode），不用再靠手動讓兩側保持一致。
+// 鄰居還帶著藝術家/封面，遙控視窗靠它預讀下一首，欄位缺了過渡就會退化成硬切；
+// 這兩項要走 provider 後設資料，所以只在 withMetadata 時解析。
 
 const song = (id: string, name: string): SongResult => ({
     id,
@@ -134,7 +134,7 @@ describe('resolvePlaybackNeighbors', () => {
         expect(resolve({ playQueue: [], isFmMode: true }).next.canGo).toBe(false);
     });
 
-    // 私人 FM 的队列不绕回：第一首按上一首不会跳到队尾那首最新拉来的，列表循环开着也一样。
+    // 私人 FM 的佇列不繞回：第一首按上一首不會跳到隊尾那首最新拉來的，列表迴圈開著也一樣。
     it('has no previous track on the first Personal FM track, repeat-all or not', () => {
         for (const loopMode of ['off', 'all', 'one'] as const) {
             const result = resolve({ currentSong: queue[0], loopMode, isFmMode: true });
@@ -149,17 +149,17 @@ describe('resolvePlaybackNeighbors', () => {
     });
 });
 
-// canGo 为 true 即按下去 handler 会去试。下面两个判断式照 usePlaybackQueueController 的
-// handleNextTrack / handlePrevTrack 抄：早退在前；FM 走到最后两首时先去拉新曲目（拉不拉得到
-// 事先不知道，算会去试）；其余看有没有下标可去。
-// 下标规则在这里重写了一遍，没有调模块里的 nextQueueIndex / prevQueueIndex：两边调同一个函数的话，
-// 函数写错了这条也照过。这两个判断式是抄的，不是 handler 本身：handler 改了规则，这里要跟着改。
+// canGo 為 true 即按下去 handler 會去試。下面兩個判斷式照 usePlaybackQueueController 的
+// handleNextTrack / handlePrevTrack 抄：早退在前；FM 走到最後兩首時先去拉新曲目（拉不拉得到
+// 事先不知道，算會去試）；其餘看有沒有下標可去。
+// 下標規則在這裡重寫了一遍，沒有調模組裡的 nextQueueIndex / prevQueueIndex：兩邊調同一個函式的話，
+// 函式寫錯了這條也照過。這兩個判斷式是抄的，不是 handler 本身：handler 改了規則，這裡要跟著改。
 describe('canGo against what the handlers do', () => {
     const tracks = [song('a', 'Alpha'), song('b', 'Bravo'), song('c', 'Charlie'), song('d', 'Delta')];
     const outsider = song('zzz', 'Outsider');
     const indexIn = (playQueue: SongResult[], current: SongResult) =>
         playQueue.findIndex(item => keyOf(item) === keyOf(current));
-    // 只有列表循环会从队列一头绕到另一头，私人 FM 的队列不绕。
+    // 只有列表迴圈會從佇列一頭繞到另一頭，私人 FM 的佇列不繞。
     const goesRound = (loopMode: 'off' | 'all' | 'one', isFmMode: boolean) => loopMode === 'all' && !isFmMode;
 
     const nextDoesSomething = (
@@ -173,7 +173,7 @@ describe('canGo against what the handlers do', () => {
         if (!current || playQueue.length === 0) return false;
         const index = indexIn(playQueue, current);
         if (isFmMode && index >= playQueue.length - 2) return true;
-        // 不在队列里的曲目去队首；队列里的去后一首；最后一首只有绕回才有地方去。
+        // 不在佇列裡的曲目去隊首；佇列裡的去後一首；最後一首只有繞回才有地方去。
         return index < playQueue.length - 1 || goesRound(loopMode, isFmMode);
     };
 
@@ -186,7 +186,7 @@ describe('canGo against what the handlers do', () => {
     ): boolean => {
         if (isStageActive) return false;
         if (!current || playQueue.length === 0) return false;
-        // 第一首和不在队列里的曲目，只有绕到队尾才有地方去。
+        // 第一首和不在佇列裡的曲目，只有繞到隊尾才有地方去。
         return indexIn(playQueue, current) > 0 || goesRound(loopMode, isFmMode);
     };
 

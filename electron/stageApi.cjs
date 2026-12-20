@@ -271,7 +271,7 @@ function createStageApi({
     method(`[Stage] ${message}`, details);
   };
 
-  // 本机外部程序读的连接文件（stageConnectionFile.cjs）：服务开着时写，关掉时删
+  // 本機外部程式讀的連線檔案（stageConnectionFile.cjs）：服務開著時寫，關掉時刪
   const connectionFile = createStageConnectionFile({
     filePath: connectionFilePath,
     log: (level, message, details) => logStage(level, message, details),
@@ -1365,7 +1365,7 @@ function createStageApi({
     };
   };
 
-  // 外部播放器推来的时钟、长度、封面（stageLyricsInput.cjs）
+  // 外部播放器推來的時鐘、長度、封面（stageLyricsInput.cjs）
   const {
     normalizeStageLyricsClock,
     normalizeStageDurationMs,
@@ -1511,7 +1511,7 @@ function createStageApi({
     return lyricSource;
   };
 
-  // /stage/lyrics 的载荷：lyricSource 可以没有（外部播放器先报曲目、歌词晚到或找不到），这时至少要有 title
+  // /stage/lyrics 的載荷：lyricSource 可以沒有（外部播放器先報曲目、歌詞晚到或找不到），這時至少要有 title
   const normalizeStageLyricsSessionPayload = (payload = {}) => {
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       throw createStageValidationError(
@@ -2415,7 +2415,7 @@ function createStageApi({
     return status;
   };
 
-  // 退出时调：删掉连接文件（服务随进程一起关）
+  // 退出時調：刪掉連線檔案（服務隨程序一起關）
   const dispose = () => {
     connectionFile.remove();
   };

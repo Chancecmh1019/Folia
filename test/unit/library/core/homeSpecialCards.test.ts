@@ -11,7 +11,7 @@ import { buildNavidromeSectionCards, EMPTY_NAVIDROME_HOME_DATA } from '@/library
 import { resolveLibraryHomeSpecial } from '@/library/core/home/homeSpecialCards';
 
 // test/unit/library/core/homeSpecialCards.test.ts
-// 首页特殊集合的判定：只看身份字段（id、type、isVirtual、来源对象的 isLiked），不看显示名；来源不同时同样的字段含义不同。
+// 首頁特殊集合的判定：只看身份欄位（id、type、isVirtual、來源物件的 isLiked），不看顯示名；來源不同時同樣的欄位含義不同。
 
 const t = ((key: string) => `t:${key}`) as unknown as TFunction;
 
@@ -42,7 +42,7 @@ describe('home special cards', () => {
         expect(playlists.map(card => resolveLibraryHomeSpecial(card, 'online'))).toEqual(['liked', 'cloud', null]);
         const radio = buildOnlineRadioCards({ dailyCoverUrl: '', dailyCount: 3, recommended: [collection({ id: 'rec' })] }, { t });
         expect(radio.map(card => resolveLibraryHomeSpecial(card, 'online'))).toEqual(['personal-fm', 'daily', null]);
-        // 收藏专辑上的 isLiked 不是「我喜欢的音乐」。
+        // 收藏專輯上的 isLiked 不是「我喜歡的音樂」。
         expect(resolveLibraryHomeSpecial({ id: 'al', type: 'album', raw: { isLiked: true } }, 'online')).toBeNull();
     });
 
@@ -71,7 +71,7 @@ describe('home special cards', () => {
         const foliaGroups = buildFoliaHomeGroups(playlists.map(summaryOfFoliaPlaylist), songs, t, () => null);
         const special = (list: typeof groups.folders) => buildLocalHomeCards(list).map(card => resolveLibraryHomeSpecial(card, 'local'));
         expect(special(groups.folders)).toEqual(['all-songs', null, null]);
-        // 歌单在 Folia 组：卡片的形状没变，「我喜欢的音乐」仍按 isVirtual 认。
+        // 歌單在 Folia 組：卡片的形狀沒變，「我喜歡的音樂」仍按 isVirtual 認。
         expect(special(foliaGroups)).toEqual(['local-favorites', null]);
         expect(special(groups.albums).every(kind => kind === null)).toBe(true);
         expect(special(groups.artists).every(kind => kind === null)).toBe(true);
@@ -80,7 +80,7 @@ describe('home special cards', () => {
     it('navidrome: the random and favourites playlists; the same fields mean nothing for another source', () => {
         const cards = buildNavidromeSectionCards('playlists', EMPTY_NAVIDROME_HOME_DATA, { t, coverArtUrl: id => id });
         expect(cards.map(card => resolveLibraryHomeSpecial(card, 'navidrome'))).toEqual(['navidrome-random', 'navidrome-favorites']);
-        // 同样是 isVirtual 的歌单：本地来源里是「我喜欢」，Navidrome 来源里按 id 认。
+        // 同樣是 isVirtual 的歌單：本地來源裡是「我喜歡」，Navidrome 來源裡按 id 認。
         expect(resolveLibraryHomeSpecial({ id: 'playlist-x', type: 'playlist', isVirtual: true }, 'navidrome')).toBeNull();
         expect(resolveLibraryHomeSpecial(cards[0], 'local')).toBe('local-favorites');
         expect(resolveLibraryHomeSpecial(cards[0], 'online')).toBeNull();

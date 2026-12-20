@@ -23,14 +23,14 @@
 }
 
 /* Poster content stays square, while independent navigation and utility chrome keeps its shape. */
-/* 限定在 Lattice 自己的根（.lattice-queue-root，与 .lattice-root 挂在同一个元素上，特异度不变）：wall.css 让 bravais
-   也用 .lattice-root，Lattice 的 chunk 一旦加载，这条 !important 会把 bravais 缝里的圆角按钮压成直角（B4 记下的泄漏）。 */
-/* 电台墙的背景构图（radio/RadioBackdrop）画的是电波同心圆，浏览时的播放记号、台线末端的点是圆的，不在此列。 */
+/* 限定在 Lattice 自己的根（.lattice-queue-root，與 .lattice-root 掛在同一個元素上，特異度不變）：wall.css 讓 bravais
+   也用 .lattice-root，Lattice 的 chunk 一旦載入，這條 !important 會把 bravais 縫裡的圓角按鈕壓成直角（B4 記下的洩漏）。 */
+/* 電臺牆的背景構圖（radio/RadioBackdrop）畫的是電波同心圓，瀏覽時的播放記號、臺線末端的點是圓的，不在此列。 */
 .lattice-queue-root *:not(.lattice-tools *):not(.lattice-back):not(.lattice-chrome button):not(.lattice-radio-backdrop *):not(.lattice-radio-play-hint):not(.lattice-radio-station-dot) {
     border-radius: 0 !important;
 }
 
-/* 熄灯（.lattice-poster-lights-out 与 is-lights-out）在 components/wall/wall.css（实测反馈 1：资料库墙也跟随灯光设置）。 */
+/* 熄燈（.lattice-poster-lights-out 與 is-lights-out）在 components/wall/wall.css（實測意見回饋 1：資料庫牆也跟隨燈光設定）。 */
 
 /* The grown collection's cover as an element (LatticePoster): over the card's background, which
    is the same picture, and under the rest of the card. It takes no pointer, so a drag that starts
@@ -162,7 +162,7 @@
     z-index: 2;
 }
 
-/* .lattice-back（左上角返回）在 components/wall/WallBackButton.css（实测反馈 1：bravais 也用同一个按钮）。 */
+/* .lattice-back（左上角返回）在 components/wall/WallBackButton.css（實測意見回饋 1：bravais 也用同一個按鈕）。 */
 
 /* The explore wall's "refresh" stands beside the way back and has its shape. */
 .lattice-refresh { left: 72px; }
@@ -194,20 +194,20 @@
     .lattice-refresh { left: 64px; }
 }
 
-/* ---------- 翻牌交接（资料库墙 ↔ Lattice，设计稿 §7「进入队列」；属性由 Lattice.tsx 按 useWallHandoffStore 挂） ----------
-   一律限定在 Lattice 自己的根类（.lattice-queue-root）：bravais 的根节点同样是 .lattice-root，也挂 data-wall-handoff。 */
+/* ---------- 翻牌交接（資料庫牆 ↔ Lattice，設計稿 §7「進入佇列」；屬性由 Lattice.tsx 按 useWallHandoffStore 掛） ----------
+   一律限定在 Lattice 自己的根類（.lattice-queue-root）：bravais 的根節點同樣是 .lattice-root，也掛 data-wall-handoff。 */
 
-/* 叠在资料库墙上面时墙面底色不画：下面那面墙画的是同一份底色与光晕（透光档下是它的实色 veil）。 */
+/* 疊在資料庫牆上面時牆面底色不畫：下面那面牆畫的是同一份底色與光暈（透光檔下是它的實色 veil）。 */
 .lattice-queue-root.is-handoff-surface-off { background: transparent; }
 
-/* 颗粒与暗角两面墙只留一份（叠着画两遍边缘会压暗两遍）。切换是瞬间的：两份是同一套设置。 */
+/* 顆粒與暗角兩面牆只留一份（疊著畫兩遍邊緣會壓暗兩遍）。切換是瞬間的：兩份是同一套設定。 */
 .lattice-queue-root[data-wall-handoff-vignette='off']::before,
 .lattice-queue-root[data-wall-handoff-grain='off']::after { opacity: 0; }
 
-/* 下面是透光档（没有颗粒）时：颗粒随交接淡入 / 淡出，不在某一帧整片出现或消失。 */
+/* 下面是透光檔（沒有顆粒）時：顆粒隨交接淡入 / 淡出，不在某一幀整片出現或消失。 */
 .lattice-queue-root[data-wall-handoff-see-through]::after { transition: opacity 300ms ease; }
 
-/* 进来：常驻的返回按钮等开翻后淡入（资料库墙那颗是隐藏式的，交接期间收着）。离开：开翻时淡出。 */
+/* 進來：常駐的返回按鈕等開翻後淡入（資料庫牆那顆是隱藏式的，交接期間收著）。離開：開翻時淡出。 */
 .lattice-queue-root[data-wall-handoff='in'][data-wall-handoff-mode='flip'] .lattice-back { opacity: 0; }
 .lattice-queue-root[data-wall-handoff='in'][data-wall-handoff-mode='flip'][data-wall-handoff-phase='flipping'] .lattice-back {
     opacity: 1;
@@ -218,7 +218,7 @@
     transition: opacity 200ms ease;
 }
 
-/* 空队列的提示：与返回按钮同一拍出现 / 消失。 */
+/* 空佇列的提示：與返回按鈕同一拍出現 / 消失。 */
 .lattice-queue-root[data-wall-handoff='in'][data-wall-handoff-mode='flip'] .lattice-empty { opacity: 0; }
 .lattice-queue-root[data-wall-handoff='in'][data-wall-handoff-mode='flip'][data-wall-handoff-phase='flipping'] .lattice-empty {
     opacity: 1;
@@ -228,10 +228,10 @@
 :root[data-reduce-motion~='lattice'] .lattice-queue-root[data-wall-handoff] .lattice-back,
 :root[data-reduce-motion~='lattice'] .lattice-queue-root[data-wall-handoff] .lattice-empty { transition: none; }
 
-/* ---------- 歌曲海报右上角悬停才出现的两颗（LatticeQuickActions）：加入速记簿、收藏到歌单 ----------
-   与左上角的序号牌同一种底：主题的遮罩色加一层半透明，不加 backdrop-filter（每张海报一个模糊会把每张都升成合成层，
-   见 wall.css 的 .lattice-poster-badge）。方角，与墙上其余非控件的东西一致。
-   平时看不见，指针在海报上或键盘聚焦到按钮时出现；没有悬停的设备（触屏）只在展开的海报上常驻。 */
+/* ---------- 歌曲海報右上角懸停才出現的兩顆（LatticeQuickActions）：加入速記簿、收藏到歌單 ----------
+   與左上角的序號牌同一種底：主題的遮罩色加一層半透明，不加 backdrop-filter（每張海報一個模糊會把每張都升成合成層，
+   見 wall.css 的 .lattice-poster-badge）。方角，與牆上其餘非控制元件的東西一致。
+   平時看不見，指標在海報上或鍵盤聚焦到按鈕時出現；沒有懸停的裝置（觸屏）只在展開的海報上常駐。 */
 .lattice-quick {
     position: absolute;
     top: 14px;

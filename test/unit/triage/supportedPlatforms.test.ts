@@ -5,13 +5,13 @@ import { loadPrompts } from '../../../.github/scripts/triage/io/context.mjs';
 import { config } from './helpers';
 
 // test/unit/triage/supportedPlatforms.test.ts
-// issue 分类提示词里“已经支持的平台”来自 .github/triage/config.json 的 supportedPlatforms（triage 的 workflow 只检出
-// .github，读不到 sources/）。这里核对那张表和仓库里的音源模组一致：少了一家，针对它的 bug 会被当成“请求接入新平台”。
+// issue 分類提示詞裡“已經支援的平臺”來自 .github/triage/config.json 的 supportedPlatforms（triage 的 workflow 只檢出
+// .github，讀不到 sources/）。這裡核對那張表和儲存庫裡的音源模組一致：少了一家，針對它的 bug 會被當成“請求接入新平臺”。
 
 const SOURCES_DIR = join(process.cwd(), 'sources');
 /**
- * 不是内置音源模组、但同样算已支持的：Navidrome，和受信表里 external 的网易云（不随包，由外部音源模组接管；
- * 针对它的问题仍是 bug 或 feature，不是“请求接入新平台”）。
+ * 不是內建音源模組、但同樣算已支援的：Navidrome，和受信表裡 external 的網易雲（不隨包，由外部音源模組接管；
+ * 針對它的問題仍是 bug 或 feature，不是“請求接入新平臺”）。
  */
 const NOT_SOURCE_MODS = ['Navidrome', '網易雲音樂'];
 

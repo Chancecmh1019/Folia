@@ -1,19 +1,19 @@
 import type { HifiReadRequest, HifiReadResponse } from '../../types/hifi';
 
 // src/services/hifi/hifiSourceResponder.ts
-// 本地歌曲交给 mpv 时，主进程的源桥按块向渲染端要字节；这里记着 sourceKey → File，按请求切片回送。
+// 本地歌曲交給 mpv 時，主程序的源橋按塊向渲染端要位元組；這裡記著 sourceKey → File，按請求切片回送。
 
 export type HifiSourceResponder = {
     register: (sourceKey: string, file: Blob) => void;
     unregister: (sourceKey: string) => void;
     clear: () => void;
     has: (sourceKey: string) => boolean;
-    /** 读出请求的那一段，交给 respond，并把同一个回应返回给调用方。 */
+    /** 讀出請求的那一段，交給 respond，並把同一個回應返回給呼叫方。 */
     handleRead: (request: HifiReadRequest) => Promise<HifiReadResponse>;
 };
 
 export type HifiSourceResponderOptions = {
-    /** 把回应送回主进程，通常是 window.electron.hifi.respondRead。 */
+    /** 把回應送回主程序，通常是 window.electron.hifi.respondRead。 */
     respond: (readId: string, response: HifiReadResponse) => void | Promise<void>;
 };
 
@@ -34,7 +34,7 @@ export const createHifiSourceResponder = ({ respond }: HifiSourceResponderOption
             return { status: 'failed' };
         }
         try {
-            // slice 自己会把越过文件尾的部分截掉，尾块和越界都回实际读到的字节。
+            // slice 自己會把越過檔案尾的部分截掉，尾塊和越界都回實際讀到的位元組。
             const buffer = await file.slice(offset, offset + length).arrayBuffer();
             return { status: 'ok', data: new Uint8Array(buffer) };
         } catch (error) {
@@ -66,7 +66,7 @@ export const createHifiSourceResponder = ({ respond }: HifiSourceResponderOption
     };
 };
 
-/** 本地源的随机键：32 位十六进制，符合主进程对 sourceKey 的校验。 */
+/** 本地源的隨機鍵：32 位十六進位制，符合主程序對 sourceKey 的校驗。 */
 export const createSourceKey = (): string => {
     const bytes = new Uint8Array(16);
     globalThis.crypto.getRandomValues(bytes);

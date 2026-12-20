@@ -8,9 +8,9 @@ import {
 } from '@/services/automix/transitionCue';
 
 // test/unit/automix/transitionCue.test.ts
-// 一次混音有两个画法（屏幕中央的圆环、now playing 卡片的边框），而哪一个在场是会在混音中途变的：
-// 首页和歌词页之间来回、或者动卡片自己的设置。cue 是广播出来的、不重播，所以中途挂载的那个必须
-// 能问出「现在有什么在跑、跑到哪了」，否则这次混音剩下的时间里它什么都不画。
+// 一次混音有兩個畫法（螢幕中央的圓環、now playing 卡片的邊框），而哪一個在場是會在混音中途變的：
+// 首頁和歌詞頁之間來回、或者動卡片自己的設定。cue 是廣播出來的、不重播，所以中途掛載的那個必須
+// 能問出「現在有什麼在跑、跑到哪了」，否則這次混音剩下的時間裡它什麼都不畫。
 
 const CUE = { seconds: 10, crossover: 0.55, periodSec: 0.5 };
 
@@ -19,8 +19,8 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-// 两个画法共用的那一条规则。写在这里而不是各自组件里，因为两边只在「用哪个开关」
-// 上不一样，其余全是这次过渡自己的属性。
+// 兩個畫法共用的那一條規則。寫在這裡而不是各自元件裡，因為兩邊只在「用哪個開關」
+// 上不一樣，其餘全是這次過渡自己的屬性。
 describe('shouldDrawCue', () => {
     it('开关开着、不是纯淡化、又够长才画', () => {
         expect(shouldDrawCue(CUE, true, 'ring')).toBe(true);
@@ -30,7 +30,7 @@ describe('shouldDrawCue', () => {
         expect(shouldDrawCue(CUE, false, 'ring')).toBe(false);
     });
 
-    // 遥控窗口要的正是这一条（它不走这个函数），而屏幕上不能把交叉淡化说成混音。
+    // 遙控視窗要的正是這一條（它不走這個函式），而螢幕上不能把交叉淡化說成混音。
     it('标了 plain 的不画，开关开着也不画', () => {
         expect(shouldDrawCue({ ...CUE, plain: true }, true, 'ring')).toBe(false);
     });
@@ -40,8 +40,8 @@ describe('shouldDrawCue', () => {
         expect(shouldDrawCue({ ...CUE, seconds: 5 }, true, 'ring')).toBe(true);
     });
 
-    // 广播是发给所有人的，演示只欠一个人。没有收件人的时候，另一个画法只要碰巧开着，就会在
-    // 邻居的开关被拨动时跟着重放一遍——两个开关看起来就是一个。
+    // 廣播是發給所有人的，演示只欠一個人。沒有收件人的時候，另一個畫法只要碰巧開著，就會在
+    // 鄰居的開關被撥動時跟著重放一遍——兩個開關看起來就是一個。
     it('演示只有收件人自己画', () => {
         expect(shouldDrawCue({ ...CUE, preview: 'ring' }, true, 'ring')).toBe(true);
         expect(shouldDrawCue({ ...CUE, preview: 'ring' }, true, 'card')).toBe(false);
@@ -49,7 +49,7 @@ describe('shouldDrawCue', () => {
         expect(shouldDrawCue({ ...CUE, preview: 'card' }, true, 'ring')).toBe(false);
     });
 
-    // 真交接没有收件人，两个都画。
+    // 真交接沒有收件人，兩個都畫。
     it('真交接两个画法都画', () => {
         expect(shouldDrawCue(CUE, true, 'ring')).toBe(true);
         expect(shouldDrawCue(CUE, true, 'card')).toBe(true);
@@ -75,8 +75,8 @@ describe('getActiveTransitionCue', () => {
         expect(getActiveTransitionCue()).toBeNull();
     });
 
-    // 没有 settle 的路径是存在的（被打断时那条 null 走的是音频链），所以过期要自己认出来，
-    // 不能让中途挂载的画法捡到一次早就结束的混音、从头画一遍。
+    // 沒有 settle 的路徑是存在的（被打斷時那條 null 走的是音訊鏈），所以過期要自己認出來，
+    // 不能讓中途掛載的畫法撿到一次早就結束的混音、從頭畫一遍。
     it('自己的时钟跑完之后就算没有 settle 也是 null', () => {
         const now = vi.spyOn(performance, 'now').mockReturnValue(0);
         announceTransition(CUE);
@@ -87,7 +87,7 @@ describe('getActiveTransitionCue', () => {
         expect(getActiveTransitionCue()).toBeNull();
     });
 
-    // 读它不该有副作用：调用方是在 render 阶段的 useState 初值里读的。
+    // 讀它不該有副作用：呼叫方是在 render 階段的 useState 初值裡讀的。
     it('读两次结果一样', () => {
         const now = vi.spyOn(performance, 'now').mockReturnValue(0);
         announceTransition(CUE);
@@ -105,9 +105,9 @@ describe('getActiveTransitionCue', () => {
     });
 });
 
-// 设置页拨开关时会广播一条 preview 当场演示。它和真交接共用这一条通道，而通道上记着的
-// 「正在跑的是哪一次」是所有中途接手的画法唯一的依据——被一条十秒的演示盖掉之后，接手的
-// 那个会照演示的长度画一条和音频对不上的进度条。遥控窗口早就单独挡了 preview，这里挡的是
+// 設定頁撥開關時會廣播一條 preview 當場演示。它和真交接共用這一條通道，而通道上記著的
+// 「正在跑的是哪一次」是所有中途接手的畫法唯一的依據——被一條十秒的演示蓋掉之後，接手的
+// 那個會照演示的長度畫一條和音訊對不上的進度條。遙控視窗早就單獨擋了 preview，這裡擋的是
 // active 那一半。
 describe('演示不盖真交接', () => {
     const PREVIEW = { ...CUE, preview: 'ring' } as const;
@@ -151,7 +151,7 @@ describe('演示不盖真交接', () => {
     });
 });
 
-// 两个画法不画时什么都不说，「从没见过动画」的报告在任何日志里都找不到原因；会话把这句话写进日志。
+// 兩個畫法不畫時什麼都不說，「從沒見過動畫」的報告在任何日誌裡都找不到原因；會話把這句話寫進日誌。
 describe('whyCueNotDrawn', () => {
     it('能画的混音没有理由', () => {
         expect(whyCueNotDrawn(CUE)).toBeNull();

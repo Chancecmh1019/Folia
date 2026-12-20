@@ -2,9 +2,9 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // test/component/playerBottomBar.spec.ts
-// 底部基线的定位模式。这里覆盖的都是只有真实浏览器才暴露的东西：拖动写 MotionValue 后
-// bottom 是否真的生效、定位模式下 pointer-events 有没有真的挡住 seek、
-// 以及可自定义槽位点下去到底调了谁。见 dev/probes/playerBottomBar.probe.tsx。
+// 底部基線的定位模式。這裡覆蓋的都是只有真實瀏覽器才暴露的東西：拖動寫 MotionValue 後
+// bottom 是否真的生效、定位模式下 pointer-events 有沒有真的擋住 seek、
+// 以及可自定義槽位點下去到底調了誰。見 dev/probes/playerBottomBar.probe.tsx。
 
 const ROOT = '[data-probe-positioning]';
 const CAPSULE = '.rounded-full.cursor-pointer, .rounded-full.cursor-grab';
@@ -16,7 +16,7 @@ async function enterPositioning(page: Page): Promise<void> {
     await expect(page.locator(ROOT)).toHaveAttribute('data-probe-positioning', 'on');
 }
 
-/** 播放入口写进探针页用的同一份 store；路径放变量里，免得类型检查去解析浏览器里的模块地址。 */
+/** 播放入口寫進探針頁用的同一份 store；路徑放變數裡，免得型別檢查去解析瀏覽器裡的模組地址。 */
 async function setPlaybackEntryView(page: Page, view: 'player' | 'lattice'): Promise<void> {
     await page.evaluate(async (next) => {
         const modulePath = '/src/stores/usePlaybackEntryViewStore.ts';
@@ -25,7 +25,7 @@ async function setPlaybackEntryView(page: Page, view: 'player' | 'lattice'): Pro
     }, view);
 }
 
-/** 命令面板被请求打开过几次（探针里没有面板，请求本身就是它会打开的证据）。 */
+/** 命令面板被請求開啟過幾次（探針裡沒有面板，請求本身就是它會開啟的證據）。 */
 async function paletteRequestSeq(page: Page): Promise<number> {
     return page.evaluate(async () => {
         const modulePath = '/src/stores/useAppViewStore.ts';
@@ -34,7 +34,7 @@ async function paletteRequestSeq(page: Page): Promise<number> {
     });
 }
 
-/** 等胶囊的 layout spring 停下来，否则量到的是动画中间帧 */
+/** 等膠囊的 layout spring 停下來，否則量到的是動畫中間幀 */
 async function settleCapsule(page: Page): Promise<void> {
     const capsule = page.locator(CAPSULE).first();
     let previous = -1;
@@ -48,14 +48,14 @@ async function settleCapsule(page: Page): Promise<void> {
     }
 }
 
-/** 从胶囊中心往上拖 delta 像素 */
+/** 從膠囊中心往上拖 delta 畫素 */
 async function dragCapsuleUp(page: Page, delta: number): Promise<void> {
     const box = (await page.locator(CAPSULE).first().boundingBox())!;
     const x = box.x + box.width / 2;
     const y = box.y + box.height / 2;
     await page.mouse.move(x, y);
     await page.mouse.down();
-    // 分几步移动，framer-motion 的 drag 需要真实的中间 pointermove 才会启动
+    // 分幾步移動，framer-motion 的 drag 需要真實的中間 pointermove 才會啟動
     for (let step = 1; step <= 5; step += 1) {
         await page.mouse.move(x, y - (delta * step) / 5);
     }
@@ -78,7 +78,7 @@ test.describe('player bottom bar positioning', () => {
     });
 
     test('the capsule moves once, not twice, for a given drag', async ({ page }) => {
-        // 回归：胶囊自身的 transform 和外层 lift 如果都在表达同一段位移，屏幕上会走两倍距离。
+        // 迴歸：膠囊自身的 transform 和外層 lift 如果都在表達同一段位移，螢幕上會走兩倍距離。
         await enterPositioning(page);
         await settleCapsule(page);
         const before = (await page.locator(CAPSULE).first().boundingBox())!;
@@ -90,9 +90,9 @@ test.describe('player bottom bar positioning', () => {
     });
 
     test('lifting never introduces a transform on the capsule ancestry', async ({ page }) => {
-        // 回归：一开始位移是用 style.y 做的，非零 transform 会新建 stacking context 并提升
-        // 合成层，backdrop-blur 的采样根和字幕辉光的混合方式随之改变 —— 表现为「拖完之后
-        // 透明度变了」。位置改由 bottom 表达后，拖动不应该让祖先链上多出任何 transform。
+        // 迴歸：一開始位移是用 style.y 做的，非零 transform 會新建 stacking context 並提升
+        // 合成層，backdrop-blur 的取樣根和字幕輝光的混合方式隨之改變 —— 表現為「拖完之後
+        // 透明度變了」。位置改由 bottom 表達後，拖動不應該讓祖先鏈上多出任何 transform。
         const transformedAncestors = async () => page.evaluate((selector) => {
             let node = document.querySelector(selector)?.parentElement ?? null;
             let count = 0;
@@ -112,8 +112,8 @@ test.describe('player bottom bar positioning', () => {
     });
 
     test('the capsule stays horizontally centred after lifting', async ({ page }) => {
-        // 回归：定位层和动画层一度被合并成一个节点，framer-motion 的 animate 会写 transform，
-        // 整个盖掉同一节点上 Tailwind 的 -translate-x-1/2，胶囊就丢了居中向右偏出去。
+        // 迴歸：定位層和動畫層一度被合併成一個節點，framer-motion 的 animate 會寫 transform，
+        // 整個蓋掉同一節點上 Tailwind 的 -translate-x-1/2，膠囊就丟了居中向右偏出去。
         const centreOffset = async () => {
             const box = (await page.locator(CAPSULE).first().boundingBox())!;
             const viewport = page.viewportSize()!;
@@ -130,7 +130,7 @@ test.describe('player bottom bar positioning', () => {
     test('the song card and panel button ride the same baseline', async ({ page }) => {
         await enterPositioning(page);
         await dragCapsuleUp(page, 120);
-        // 这些组件共用同一个 MotionValue，偏移量即为共享结果。
+        // 這些元件共用同一個 MotionValue，偏移量即為共享結果。
         expect(Number(await offsetOf(page))).toBe(152);
     });
 
@@ -167,7 +167,7 @@ test.describe('player bottom bar positioning', () => {
 
     test('seeking is dead while positioning', async ({ page }) => {
         await enterPositioning(page);
-        // 定位模式下整块内容 pointer-events:none，点在进度条上不应该产生 seek
+        // 定位模式下整塊內容 pointer-events:none，點在進度條上不應該產生 seek
         await page.locator(CAPSULE).first().click({ position: { x: 200, y: 60 }, force: true });
         expect(await page.locator(ROOT).getAttribute('data-probe-seeks')).toBe('0');
     });
@@ -200,7 +200,7 @@ test.describe('capsule navigation', () => {
     });
 
     test('clicking the capsule hot area activates its configured destination', async ({ page }) => {
-        // 播放入口设成歌曲墙时，播放页上点胶囊仍然去墙；只有本来是空操作的那一下才改成开命令面板。
+        // 播放入口設成歌曲牆時，播放頁上點膠囊仍然去牆；只有本來是空操作的那一下才改成開命令面板。
         await setPlaybackEntryView(page, 'lattice');
         const capsule = page.locator(CAPSULE).first();
         await expect(capsule).toBeVisible();
@@ -229,7 +229,7 @@ test.describe('capsule navigation', () => {
         await expect(capsule).toBeVisible();
         await capsule.hover();
         await settleCapsule(page);
-        // 真实鼠标：按在进度条正上方几像素的胶囊空白处，横着拖开再松开，浏览器照常在胶囊上补发 click。
+        // 真實滑鼠：按在進度條正上方几畫素的膠囊空白處，橫著拖開再鬆開，瀏覽器照常在膠囊上補發 click。
         const track = (await page.locator('input[type="range"]').first().boundingBox())!;
         const y = track.y - 12;
         await page.mouse.move(track.x + 10, y);
@@ -242,7 +242,7 @@ test.describe('capsule navigation', () => {
         expect(await paletteRequestSeq(page)).toBe(0);
         await expect(page.locator(ROOT)).toHaveAttribute('data-probe-player-navigations', '0');
 
-        // 下一次按在胶囊本身上的点击照常开面板，手抖挪了几像素也算点。
+        // 下一次按在膠囊本身上的點選照常開面板，手抖挪了幾畫素也算點。
         const point = { x: track.x + 10, y };
         await page.mouse.move(point.x, point.y);
         await page.mouse.down();
@@ -254,7 +254,7 @@ test.describe('capsule navigation', () => {
     test('a click that follows a press on the seek track lands nowhere else (#1056)', async ({ page }) => {
         await setPlaybackEntryView(page, 'player');
         await expect(page.locator(CAPSULE).first()).toBeVisible();
-        // 按在进度条上，补发的 click 却落到了胶囊上（拖动中进度条被换掉时就是这样）。
+        // 按在進度條上，補發的 click 卻落到了膠囊上（拖動中進度條被換掉時就是這樣）。
         await page.evaluate(() => {
             const range = document.querySelector('input[type="range"]')!;
             range.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', pointerId: 1 }));
@@ -263,7 +263,7 @@ test.describe('capsule navigation', () => {
         });
         expect(await paletteRequestSeq(page)).toBe(0);
 
-        // 键盘和读屏发的 click 没有按下（detail 为 0），哪怕上一下按在进度条上也照常放行。
+        // 鍵盤和讀屏發的 click 沒有按下（detail 為 0），哪怕上一下按在進度條上也照常放行。
         await page.evaluate(() => {
             const range = document.querySelector('input[type="range"]')!;
             range.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', pointerId: 1 }));
@@ -274,7 +274,7 @@ test.describe('capsule navigation', () => {
 
     test('a touch tap on the collapsed capsule only unfolds it', async ({ page }) => {
         await setPlaybackEntryView(page, 'player');
-        // 触屏上点收起的胶囊是展开它的手势：按下时胶囊还收着，这一下不能直接弹出命令面板。
+        // 觸屏上點收起的膠囊是展開它的手勢：按下時膠囊還收著，這一下不能直接彈出命令面板。
         await page.locator(CAPSULE).first().evaluate(element => {
             element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', pointerId: 7 }));
             element.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', pointerId: 7 }));
@@ -296,14 +296,14 @@ test.describe('bottom subtitle', () => {
     });
 
     test('follows the baseline while dragging, without lagging behind', async ({ page }) => {
-        // 抬高量必须跟手：字幕若走 spring 会落后于另外三个组件，看起来不同步
+        // 抬高量必須跟手：字幕若走 spring 會落後於另外三個元件，看起來不同步
         await enterPositioning(page);
         await dragCapsuleUp(page, 120);
         expect(await subtitleBottom(page)).toBeCloseTo(112 + 120, 0);
     });
 
     test('eases to the baseline when the control bar leaves, rather than jumping', async ({ page }) => {
-        // 回归：bottom 从 animate 挪到 style 时丢过 spring，让位变成瞬间跳变
+        // 迴歸：bottom 從 animate 挪到 style 時丟過 spring，讓位變成瞬間跳變
         await page.locator('[data-probe-action="toggle-chrome"]').click();
 
         const samples = await page.evaluate(async (selector) => {
@@ -317,8 +317,8 @@ test.describe('bottom subtitle', () => {
             return seen;
         }, SUBTITLE);
 
-        // 跳变的话中间值恰好是 0 个（同一帧内从 112 直接到 32），所以只要采到中间态就说明有过渡。
-        // 阈值取 2 而不是更大，是为了在并行跑、掉帧的机器上也不误报。
+        // 跳變的話中間值恰好是 0 個（同一幀內從 112 直接到 32），所以只要採到中間態就說明有過渡。
+        // 閾值取 2 而不是更大，是為了在並行跑、掉幀的機器上也不誤報。
         const intermediate = samples.filter(v => v > 33 && v < 111);
         expect(intermediate.length).toBeGreaterThanOrEqual(2);
         expect(samples[samples.length - 1]).toBeCloseTo(32, 0);
@@ -329,8 +329,8 @@ test.describe('preview isolation', () => {
     const PREVIEW = '[data-probe-subtitle-preview] .absolute.left-0.right-0';
 
     test('a subtitle outside the player tree ignores the lifted baseline', async ({ page }) => {
-        // 同一个字幕组件也长在 VisPlayground、Theme Park 预览和 OBS 浏览器源里。
-        // 它们没有底栏，读播放页的偏移量只会让预览莫名其妙地抬高。
+        // 同一個字幕元件也長在 VisPlayground、Theme Park 預覽和 OBS 瀏覽器源裡。
+        // 它們沒有底欄，讀播放頁的偏移量只會讓預覽莫名其妙地抬高。
         const previewBottom = () => page.locator(PREVIEW)
             .evaluate(el => Number.parseFloat(getComputedStyle(el).bottom));
 
@@ -344,7 +344,7 @@ test.describe('preview isolation', () => {
 test.describe('player control slots', () => {
     test('default slots still run loop and the lyrics timeline', async ({ page }) => {
         await page.locator(CAPSULE).first().hover();
-        // 循环按钮的名字跟随当前模式，不再是固定的"循环模式"。
+        // 迴圈按鈕的名字跟隨當前模式，不再是固定的"迴圈模式"。
         await page.getByRole('button', { name: /^(loop (all|one|off)|列表循环|单曲循环|关闭循环)$/i }).click();
         expect(await page.locator(ROOT).getAttribute('data-probe-slot-hits')).toBe('loop');
     });
@@ -357,8 +357,8 @@ test.describe('player control slots', () => {
     });
 
     test('an interface slot goes grey when its command is unavailable', async ({ page }) => {
-        // 首页、Personal FM 等场景下这些命令跑不起来；按钮必须置灰，
-        // 而不是可点但静默无响应。
+        // 首頁、Personal FM 等場景下這些命令跑不起來；按鈕必須置灰，
+        // 而不是可點但靜默無響應。
         await page.locator('[data-probe-action="slot-queue"]').click();
         await page.locator('[data-probe-action="block-commands"]').click();
         await page.locator(CAPSULE).first().hover();

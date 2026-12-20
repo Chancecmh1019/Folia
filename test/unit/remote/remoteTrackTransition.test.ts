@@ -6,7 +6,7 @@ import {
 import { mapTrackHandoffProgress } from '../../../src/services/automix/handoffProgress';
 
 // test/unit/remote/remoteTrackTransition.test.ts
-// 遥控窗口的进度条提示与内容交接必须共用实际混音 cue。
+// 遙控視窗的進度條提示與內容交接必須共用實際混音 cue。
 
 const playing = (elapsedSec: number, crossover = 0.5) => ({
     transition: {
@@ -48,8 +48,8 @@ describe('mapTrackHandoffProgress', () => {
         expect(mapTrackHandoffProgress(0.75, 0.5)).toBeCloseTo(0.84375);
     });
 
-    // hold 为 0 时 automixSession 会给出 crossover 0，「50% 落在 crossover 上」这时无解：
-    // 硬套会让第一帧直接跳到半透明，交接看起来像闪了一下。
+    // hold 為 0 時 automixSession 會給出 crossover 0，「50% 落在 crossover 上」這時無解：
+    // 硬套會讓第一幀直接跳到半透明，交接看起來像閃了一下。
     it('stays continuous when the crossover sits on either endpoint', () => {
         expect(mapTrackHandoffProgress(0, 0)).toBe(0);
         expect(mapTrackHandoffProgress(0.001, 0)).toBeLessThan(0.01);
@@ -76,8 +76,8 @@ describe('resolveStoppedTrackHandoffProgress', () => {
         expect(resolveStoppedTrackHandoffProgress(pair, 'track-a', 14_000)).toBe(0);
     });
 
-    // settle 同步清 cue，显示曲目要等下一次 React 提交才推进；夹在中间的那次发布带着
-    // 「没有 cue 的 A」过来，按取消处理会让已经淡完的 A 满不透明度闪回。
+    // settle 同步清 cue，顯示曲目要等下一次 React 提交才推進；夾在中間的那次釋出帶著
+    // 「沒有 cue 的 A」過來，按取消處理會讓已經淡完的 A 滿不透明度閃回。
     it('holds the end position while the finished cue waits for the track to promote', () => {
         expect(resolveStoppedTrackHandoffProgress(pair, 'track-a', 20_000)).toBe(1);
     });

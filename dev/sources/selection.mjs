@@ -3,9 +3,9 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 // dev/sources/selection.mjs
-// 这次带哪些内置音源（Folium 2.0 方案 §6.2 的 FOLIA_BUNDLED_SOURCES）：构建（build.mjs）、electron-builder 的上层配置
-// （build/bundledSources.mjs、packaging.mjs）和网页构建（webSourcePlugin.mjs）都从这里取，选法只有一份。不 import 打包器，
-// electron-builder 读配置时也能加载它。
+// 這次帶哪些內建音源（Folium 2.0 方案 §6.2 的 FOLIA_BUNDLED_SOURCES）：建置（build.mjs）、electron-builder 的上層配置
+// （build/bundledSources.mjs、packaging.mjs）和網頁建置（webSourcePlugin.mjs）都從這裡取，選法只有一份。不 import 打包器，
+// electron-builder 讀配置時也能載入它。
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const requireHere = createRequire(import.meta.url);
@@ -13,10 +13,10 @@ const { BUILTIN_SOURCE_TABLE } = requireHere('../../electron/modSystem/builtinSo
 
 export const SOURCES_ROOT = path.join(ROOT, 'sources');
 
-/** 一个目录是不是音源目录：有 mod.json。 */
+/** 一個目錄是不是音源目錄：有 mod.json。 */
 export const isSourceDir = (dir) => fs.existsSync(path.join(dir, 'mod.json'));
 
-/** `root` 下的音源目录名（排好序）；目录不存在时是空的。 */
+/** `root` 下的音源目錄名（排好序）；目錄不存在時是空的。 */
 export const listSourceIds = (root = SOURCES_ROOT) => {
     if (!fs.existsSync(root)) return [];
     return fs.readdirSync(root, { withFileTypes: true })
@@ -26,8 +26,8 @@ export const listSourceIds = (root = SOURCES_ROOT) => {
 };
 
 /*
- * 这次带哪些：FOLIA_BUNDLED_SOURCES 没设是全部；设成空是一个都不带；否则是逗号隔开的目录名（就是音源的短 id），
- * 不在 sources/ 里的报错（拼错了不能悄悄少带一个）。
+ * 這次帶哪些：FOLIA_BUNDLED_SOURCES 沒設是全部；設成空是一個都不帶；否則是逗號隔開的目錄名（就是音源的短 id），
+ * 不在 sources/ 裡的報錯（拼錯了不能悄悄少帶一個）。
  */
 export const selectSourceIds = (available, bundled = process.env.FOLIA_BUNDLED_SOURCES) => {
     if (bundled === undefined) return [...available];
@@ -40,12 +40,12 @@ export const selectSourceIds = (available, bundled = process.env.FOLIA_BUNDLED_S
 };
 
 /**
- * 安装包的 `foliaBundledSources`：构建了的那些模组在受信表（electron/modSystem/builtinSources.cjs）里那一行的短音源 id。
- * 不在受信表里的模组不算内置音源（它的音源是 folium.<模组 id>.<名字>）。
+ * 安裝包的 `foliaBundledSources`：建置了的那些模組在受信表（electron/modSystem/builtinSources.cjs）裡那一行的短音源 id。
+ * 不在受信表裡的模組不算內建音源（它的音源是 folium.<模組 id>.<名字>）。
  */
 export const bundledSourceIds = (modIds) => [...new Set(modIds.flatMap((modId) => (
     Object.hasOwn(BUILTIN_SOURCE_TABLE, modId) ? BUILTIN_SOURCE_TABLE[modId].sources : []
 )))];
 
-/** 音源目录 `dir` 的模组 id（mod.json 的 id）。 */
+/** 音源目錄 `dir` 的模組 id（mod.json 的 id）。 */
 export const sourceModId = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'mod.json'), 'utf8')).id;

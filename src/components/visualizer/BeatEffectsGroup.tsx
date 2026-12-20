@@ -6,10 +6,10 @@ import { Button, Group, Row, type SettingsGroupDef } from '../modal/settings/kit
 import { SliderRow, ToggleRow, times } from './panelRows';
 
 // src/components/visualizer/BeatEffectsGroup.tsx
-// A mode's 智能动感模式 effects, in its own settings above its style options: one row per effect the
+// A mode's 智慧動感模式 effects, in its own settings above its style options: one row per effect the
 // registry entry offers (`beatEffects`, retired ones left out), its four-character name and what it
 // does, its own switch, and its strength - 0..2x, 1x the look it was tuned to, in the middle of the
-// slider; an effect made of parts has a slider per part in its place. The one 智能动感模式 setting is on the 全局 tab, in SmartBeatSettingsCard.tsx; while it is off this
+// slider; an effect made of parts has a slider per part in its place. The one 智慧動感模式 setting is on the 全域性 tab, in SmartBeatSettingsCard.tsx; while it is off this
 // says so, with a button that goes to that tab where the window gives one (`onOpenSmartBeat`), and
 // the effects keep their settings for when it is on. An effect reading drum hits says when its model
 // (htdemucs_gpu) is not installed - only under `on`, the one mode that runs it. Nothing for a mode with
@@ -25,7 +25,7 @@ type BeatEffectsGroupProps = {
     onSliderPointerDown?: () => void;
     /** Commit draft values to persistent store on slider release. */
     onSliderCommit?: () => void;
-    /** Goes to where the 智能动感模式 switch is: the notice that it is off then has a button for it. */
+    /** Goes to where the 智慧動感模式 switch is: the notice that it is off then has a button for it. */
     onOpenSmartBeat?: () => void;
 };
 

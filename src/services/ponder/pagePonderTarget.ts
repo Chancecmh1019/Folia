@@ -20,7 +20,7 @@ const PAGE_SCOPE_TARGETS = new Set<PonderTargetId>([
     'lattice-page',
     'help-page',
     'settings-page',
-    // bravais 的首页 / 集合 / 歌手页：墙是页面教程，信息条（bravais-seam）作为本页组件挂在它下面。
+    // bravais 的首頁 / 集合 / 歌手頁：牆是頁面教程，資訊條（bravais-seam）作為本頁元件掛在它下面。
     'bravais-wall',
 ]);
 
@@ -59,10 +59,10 @@ export const readVisiblePagePonderScope = (): PagePonderScope | null => {
 };
 
 /**
- * 思索导航页。帮助页那颗灯泡按钮开的是它。
+ * 思索導航頁。幫助頁那顆燈泡按鈕開的是它。
  *
- * 不直接开教程：总览只有一章，剩下的几十条各自独立，用户要的是「挑一条」而不是
- * 「从头看一遍」。导航页上按 Ctrl+G 才是总览 —— 那一屏声明了 help-page 作为页面 scope。
+ * 不直接開教程：總覽只有一章，剩下的幾十條各自獨立，使用者要的是「挑一條」而不是
+ * 「從頭看一遍」。導航頁上按 Ctrl+G 才是總覽 —— 那一屏聲明瞭 help-page 作為頁面 scope。
  */
 export const openPonderNavigation = (): void => {
     useSettingsModalStore.getState().closeSettings();
@@ -70,13 +70,13 @@ export const openPonderNavigation = (): void => {
 };
 
 /**
- * 一章里「直接去那儿」按下之后：把思索这一侧的层全部收掉，再打开设置。
+ * 一章裡「直接去那兒」按下之後：把思索這一側的層全部收掉，再開啟設定。
  *
- * 设置窗口是 z-[100]，是整个应用里最低的一层浮层 —— 教程层（220）和思索导航页（195）
- * 都压在它上面。只关教程的话，从导航页进来的那条路会把设置开在导航页底下，
- * 屏幕上什么都没变，读起来就是「这个按钮没反应」。
+ * 設定視窗是 z-[100]，是整個應用裡最低的一層浮層 —— 教程層（220）和思索導航頁（195）
+ * 都壓在它上面。只關教程的話，從導航頁進來的那條路會把設定開在導航頁底下，
+ * 螢幕上什麼都沒變，讀起來就是「這個按鈕沒反應」。
  *
- * 不把导航页留着等用户回来：他按这颗按钮就是要去那儿，回到原处反而是意外。
+ * 不把導航頁留著等使用者回來：他按這顆按鈕就是要去那兒，回到原處反而是意外。
  */
 export const openSettingsFromPonder = (anchorId: SettingsAnchorId): void => {
     const ponder = usePonderStore.getState();
@@ -85,7 +85,7 @@ export const openSettingsFromPonder = (anchorId: SettingsAnchorId): void => {
     openSettings('options', settingsAnchorSubview(anchorId), null, anchorId);
 };
 
-/** 同上，去的是歌词动画调参台的某一页。收层的顺序和理由与 openSettingsFromPonder 相同。 */
+/** 同上，去的是歌詞動畫調參臺的某一頁。收層的順序和理由與 openSettingsFromPonder 相同。 */
 export const openVisualizerSettingsFromPonder = (section: VisualizerSettingsSection): void => {
     const ponder = usePonderStore.getState();
     ponder.closePonder();
@@ -115,8 +115,8 @@ export const openCurrentPagePonder = (): PonderTargetId | null => {
 /** Resolves the same target for shortcut feedback, touch and command entry points. */
 export const readCurrentPagePonderTarget = (): PonderTargetId | null => {
     const modal = useSettingsModalStore.getState();
-    // 第一次那道门是压在首页上的，按页面 scope 解析出来的是海报墙 —— 而它要教的是
-    // 「Folia 大致怎么转」。这一条比页面 scope 优先。
+    // 第一次那道門是壓在首頁上的，按頁面 scope 解析出來的是海報牆 —— 而它要教的是
+    // 「Folia 大致怎麼轉」。這一條比頁面 scope 優先。
     return modal.isUserGuideModalOpen
         ? 'help-page'
         : resolvePagePonderTarget(

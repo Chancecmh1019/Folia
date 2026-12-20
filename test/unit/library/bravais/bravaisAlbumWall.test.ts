@@ -10,8 +10,8 @@ import {
 } from '@/library/suites/bravais/bravaisAlbumWall';
 
 // test/unit/library/bravais/bravaisAlbumWall.test.ts
-// 专辑墙的两种画法：全是同一张封面 → 整面墙拼贴；带单曲封面 → 每张封面第一次出现完整画、重复的与没有封面的切成碎片
-// （没有封面的切专辑封面）；顺序不动。碎片切在封面上细节最多的地方，切出来的那一块不露出封面以外。
+// 專輯牆的兩種畫法：全是同一張封面 → 整面牆拼貼；帶單曲封面 → 每張封面第一次出現完整畫、重複的與沒有封面的切成碎片
+// （沒有封面的切專輯封面）；順序不動。碎片切在封面上細節最多的地方，切出來的那一塊不露出封面以外。
 
 const track = (key: string, coverUrl?: string): BravaisItem => ({ key, kind: 'track', title: key, subtitle: '', badge: '', coverUrl });
 
@@ -22,7 +22,7 @@ describe('album cover art', () => {
     });
 
     it('makes a mosaic when a platform hands the same cover out from different hosts and sizes', () => {
-        // QQ 音乐的同一张专辑封面：y.gtimg.cn 与 y.qq.com，各种尺寸。
+        // QQ 音樂的同一張專輯封面：y.gtimg.cn 與 y.qq.com，各種尺寸。
         const path = '/music/photo_new/T002R300x300M000album-mid.jpg';
         const items = assignAlbumCoverArt(
             [track('a', `https://y.gtimg.cn${path}`), track('b', 'https://y.qq.com/music/photo_new/T002M000album-mid.jpg'), track('c', `https://y.gtimg.cn${path}?max_age=2592000`)],
@@ -72,12 +72,12 @@ describe('cover spots', () => {
 
 describe('placements', () => {
     it('cuts the mosaic per block: one cover covering each block, centred', () => {
-        // 块 12 × 8 格、格距 136：磁贴范围 1624 × 1080，封面边长 1624，上下各裁 272。
+        // 塊 12 × 8 格、格距 136：磁貼範圍 1624 × 1080，封面邊長 1624，上下各裁 272。
         expect(BRAVAIS_ALBUM_MOSAIC_PX).toBe(1624);
         expect(mosaicPlacement({ x: 0, y: 0 }, { column: 0, row: 0 })).toEqual({ size: 1624, x: 0, y: -272 });
-        // 同一块里的另一格：偏移只差它在块里的位置。
+        // 同一塊裡的另一格：偏移只差它在塊裡的位置。
         expect(mosaicPlacement({ x: 272, y: 408 }, { column: 0, row: 0 })).toEqual({ size: 1624, x: -272, y: -680 });
-        // 别的块（含负的块坐标）：从那个块的左上角重新铺一张。
+        // 別的塊（含負的塊座標）：從那個塊的左上角重新鋪一張。
         expect(mosaicPlacement({ x: 1632 + 136, y: -1088 }, { column: 1, row: -1 })).toEqual({ size: 1624, x: -136, y: -272 });
     });
 

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 chthollyphile
 // src/components/visualizer/hanabi/mg/mgMath.ts
-// MG 部件库共用的纯数学：钳制、缓动（过冲 / 弹簧 / 阶梯）、确定性噪声、颜色混合、字符串散列。不碰 Pixi。
+// MG 部件庫共用的純數學：鉗制、緩動（過沖 / 彈簧 / 階梯）、確定性噪聲、顏色混合、字串雜湊。不碰 Pixi。
 
 export const TAU = Math.PI * 2;
 
@@ -8,7 +8,7 @@ export const clamp01 = (value: number) => (value <= 0 ? 0 : value >= 1 ? 1 : val
 export const clamp = (value: number, low: number, high: number) => (value < low ? low : value > high ? high : value);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const fract = (value: number) => value - Math.floor(value);
-/** 落在 [0, span) 里的取模（负数也对）。 */
+/** 落在 [0, span) 裡的取模（負數也對）。 */
 export const wrap = (value: number, span: number) => value - span * Math.floor(value / span);
 
 export const easeOutQuad = (t: number) => 1 - (1 - clamp01(t)) ** 2;
@@ -23,31 +23,31 @@ export const easeOutExpo = (t: number) => {
     const x = clamp01(t);
     return x >= 1 ? 1 : 1 - 2 ** (-10 * x);
 };
-/** 过冲：冲过 1 再落回。overshoot 越大冲得越远。 */
+/** 過沖：衝過 1 再落回。overshoot 越大沖得越遠。 */
 export const easeOutBack = (t: number, overshoot = 1.70158) => {
     const x = clamp01(t) - 1;
     return 1 + x * x * ((overshoot + 1) * x + overshoot);
 };
-/** 反向蓄力：先往回退一点再冲出去。 */
+/** 反向蓄力：先往回退一點再衝出去。 */
 export const easeInBack = (t: number, overshoot = 1.70158) => {
     const x = clamp01(t);
     return x * x * ((overshoot + 1) * x - overshoot);
 };
-/** 欠阻尼弹簧：从 0 弹到 1。seconds 为经过的秒数，freq 为振荡频率（Hz），decay 为衰减（1/s）。 */
+/** 欠阻尼彈簧：從 0 彈到 1。seconds 為經過的秒數，freq 為振盪頻率（Hz），decay 為衰減（1/s）。 */
 export const spring = (seconds: number, freq = 2.6, decay = 7) =>
     (seconds <= 0 ? 0 : 1 - Math.exp(-decay * seconds) * Math.cos(TAU * freq * seconds));
-/** 阶梯：把 0..1 量化成 steps 级（MG 的「一拍一格」）。 */
+/** 階梯：把 0..1 量化成 steps 級（MG 的「一拍一格」）。 */
 export const stepped = (t: number, steps: number) => Math.min(1, Math.floor(clamp01(t) * steps) / steps);
-/** 一拍一格地走：每个节拍用 easeOutBack 跳到下一格。 */
+/** 一拍一格地走：每個節拍用 easeOutBack 跳到下一格。 */
 export const beatSteps = (beats: number, snap = 0.35) => {
     const whole = Math.floor(beats);
     return whole + easeOutBack(fract(beats) / snap, 2.2);
 };
 
-/** 确定性噪声：同一 (n, salt) 永远同一个 [0, 1) 值。 */
+/** 確定性噪聲：同一 (n, salt) 永遠同一個 [0, 1) 值。 */
 export const hash01 = (n: number, salt = 0) => fract(Math.sin(n * 127.1 + salt * 311.7) * 43758.5453123);
 
-/** 字符串 → 32 位散列（FNV-1a），给逐帧的噪声当盐。 */
+/** 字串 → 32 位雜湊（FNV-1a），給逐幀的噪聲當鹽。 */
 export const hashString = (key: string) => {
     let hash = 0x811c9dc5;
     for (let i = 0; i < key.length; i += 1) {
@@ -57,7 +57,7 @@ export const hashString = (key: string) => {
     return hash >>> 0;
 };
 
-/** 0xRRGGBB 逐通道线性混合。 */
+/** 0xRRGGBB 逐通道線性混合。 */
 export const mixColor = (a: number, b: number, t: number) => {
     const k = clamp01(t);
     if (k <= 0) return a;
@@ -69,7 +69,7 @@ export const mixColor = (a: number, b: number, t: number) => {
 };
 
 export const WHITE = 0xffffff;
-/** 火药燃烧的金色（冠、柳、椰的主色调）。 */
+/** 火藥燃燒的金色（冠、柳、椰的主色調）。 */
 export const GOLD = 0xffc760;
-/** 尾迹里的橙色火粉。 */
+/** 尾跡裡的橙色火粉。 */
 export const EMBER = 0xff9a3c;

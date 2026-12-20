@@ -2,8 +2,8 @@ import { getNavidromeConfig, navidromeApi } from '../../../../services/navidrome
 import type { NavidromeHomeLibraryDeps } from './navidromeHomeLibrary.service';
 
 // src/library/core/home/navidrome/navidromeHomeLibraryDeps.service.ts
-// Navidrome 首页概览的默认装配：配置读 localStorage，请求经 navidromeApi。单测给 createNavidromeHomeLibrary
-// 注入假 deps，不经过这里。
+// Navidrome 首頁概覽的預設裝配：配置讀 localStorage，請求經 navidromeApi。單測給 createNavidromeHomeLibrary
+// 注入假 deps，不經過這裡。
 
 export const navidromeHomeLibraryDeps: NavidromeHomeLibraryDeps = {
     getConfig: () => getNavidromeConfig(),

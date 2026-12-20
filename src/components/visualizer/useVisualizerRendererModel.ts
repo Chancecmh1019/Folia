@@ -77,7 +77,7 @@ export const useVisualizerRendererModel = ({
     const onPlayerPanelGuideHotspotChange = useAppChromeStore(state => state.setIsPlayerPanelGuideHotspotActive);
     const isSettingsModalOpen = useSettingsModalStore(state => state.settingsModalState.isOpen);
     const isSettingsSubviewOpen = useSettingsModalStore(state => state.isSubSettingsViewOpen);
-    // 首页墙后面透出来的 visualizer 要不要画歌词（bravais「墙后的画面」，stage 经契约报告；没有 stage 时为 false）。
+    // 首頁牆後面透出來的 visualizer 要不要畫歌詞（bravais「牆後的畫面」，stage 經契約報告；沒有 stage 時為 false）。
     const backdropLyrics = useLibraryPlayerOcclusionStore(state => selectLibraryPlayerBackdrop(state).lyrics);
     const isDaylight = useThemeSettingsStore(state => state.isDaylight);
     const staticMode = useThemeSettingsStore(state => state.staticMode);
@@ -115,7 +115,7 @@ export const useVisualizerRendererModel = ({
     const displayCoverUrl = usePlaybackStore(selectDisplayCoverUrl);
     const displayPlayerState = usePlaybackStore(selectDisplayPlayerState);
     const displayDuration = usePlaybackStore(selectDisplayDuration);
-    // 后台节流 holds the lyric animation while the window is minimised or hidden: drawn as if paused,
+    // 後臺節流 holds the lyric animation while the window is minimised or hidden: drawn as if paused,
     // which every style and background already settles into, and moving again once it is back on screen.
     const backgroundLyricHeld = useBackgroundLyricHoldStore(state => state.held);
     // The theme too: the live one is the incoming song's once it comes (useShownTheme).

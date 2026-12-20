@@ -12,17 +12,17 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations, PonderSurfaceProps as SurfaceProps } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/basics/signIn.surface.tsx
-// 登录：没有人登录时的主页（中间一颗「登录」按钮，右下角那一枚），和这两处打开的登录窗口。
+// 登入：沒有人登入時的主頁（中間一顆「登入」按鈕，右下角那一枚），和這兩處開啟的登入視窗。
 //
-// 窗口画了两幅。选中一个还没登录的平台：右边是它的二维码、标题和一句说明，右下角一串步骤标记。
-// 选中一个已经登录的平台：右边是它的账号和两颗按钮。两幅都盖在主页上，后一幅替换前一幅。
+// 視窗畫了兩幅。選中一個還沒登入的平臺：右邊是它的二維碼、標題和一句說明，右下角一串步驟標記。
+// 選中一個已經登入的平臺：右邊是它的賬號和兩顆按鈕。兩幅都蓋在主頁上，後一幅替換前一幅。
 
 type Paint = Pick<SurfaceProps, 'accent' | 'line' | 'outline'>;
 
-/** 窗口打开、停在一个还没登录的平台上的那一层。账号那一幅替换的是它。 */
+/** 視窗開啟、停在一個還沒登入的平臺上的那一層。賬號那一幅替換的是它。 */
 const WINDOW_STATE = 'window-open';
 
-/** 没有人登录时的主页：一句标题、两行提示、带着三个平台记号的「登录」按钮，右下角那一枚。 */
+/** 沒有人登入時的主頁：一句標題、兩行提示、帶著三個平臺記號的「登入」按鈕，右下角那一枚。 */
 const HomePage: React.FC<Paint> = ({ accent, line, outline }) => (
     <>
         <span className="rounded-full" style={{ ...relativeRectStyle(G.title), backgroundColor: line, opacity: 0.95 }} />
@@ -30,10 +30,10 @@ const HomePage: React.FC<Paint> = ({ accent, line, outline }) => (
             <span className="h-[24%] w-full rounded-full opacity-60" style={{ backgroundColor: line }} />
             <span className="h-[24%] w-[56%] rounded-full opacity-60" style={{ backgroundColor: line }} />
         </span>
-        {/* 小块里的留白用 inset 写：百分比的 padding 算的是整页的宽，不是这一块自己的。 */}
+        {/* 小塊裡的留白用 inset 寫：百分比的 padding 算的是整頁的寬，不是這一塊自己的。 */}
         <span data-ponder-sign-in-home-button className="rounded-xl" style={{ ...relativeRectStyle(G.homeButton), backgroundColor: accent }}>
             <span className="absolute inset-x-[9%] inset-y-[22%] flex items-center gap-[8%]">
-                {/* 前三个平台的记号，叠着。 */}
+                {/* 前三個平臺的記號，疊著。 */}
                 <span className="relative h-full shrink-0" style={{ aspectRatio: '2.1 / 1' }}>
                     {[0, 1, 2].map(index => (
                         <span
@@ -46,7 +46,7 @@ const HomePage: React.FC<Paint> = ({ accent, line, outline }) => (
                 <span className="h-[22%] min-w-0 flex-1 rounded-full" style={{ backgroundColor: 'var(--st-on-accent)' }} />
             </span>
         </span>
-        {/* 右下角那一枚：正在用的平台的记号（登录后是头像），一道线，返回播放器的箭头。 */}
+        {/* 右下角那一枚：正在用的平臺的記號（登入後是頭像），一道線，返回播放器的箭頭。 */}
         <span
             data-ponder-sign-in-pill
             className="rounded-full"
@@ -61,12 +61,12 @@ const HomePage: React.FC<Paint> = ({ accent, line, outline }) => (
     </>
 );
 
-/** 那一列里每一行的名字有多长（占一行的几成）。 */
+/** 那一列裡每一行的名字有多長（佔一行的幾成）。 */
 const ROW_NAME_WIDTHS = [26, 32, 22, 22, 30, 52];
-/** 灰着、不能选的那一行。 */
+/** 灰著、不能選的那一行。 */
 const ROW_OFF = 3;
 
-/** 像二维码的一块图案：三个角上的定位块，中间一片点。它不编码任何东西。 */
+/** 像二維碼的一塊圖案：三個角上的定位塊，中間一片點。它不編碼任何東西。 */
 const CodePattern: React.FC = () => (
     <svg viewBox="0 0 21 21" className="h-[84%] w-[84%]" aria-hidden>
         {[[0, 0], [14, 0], [0, 14]].map(([x, y]) => (
@@ -83,8 +83,8 @@ const CodePattern: React.FC = () => (
 );
 
 /**
- * 登录窗口。account 为真是账号那一幅：选中的是已经登录的那一行，右边是头像、名字和两颗按钮；
- * 否则选中第一行，右边是二维码、标题、一句说明和步骤标记。
+ * 登入視窗。account 為真是賬號那一幅：選中的是已經登入的那一行，右邊是頭像、名字和兩顆按鈕；
+ * 否則選中第一行，右邊是二維碼、標題、一句說明和步驟標記。
  */
 const LoginWindow: React.FC<Paint & { account?: boolean }> = ({ account, accent, line, outline }) => {
     const chosen = account ? SIGN_IN_SIGNED_IN_ROW : 0;
@@ -111,7 +111,7 @@ const LoginWindow: React.FC<Paint & { account?: boolean }> = ({ account, accent,
                         <span className="aspect-square h-[60%] shrink-0 rounded-full" style={{ backgroundColor: index === chosen ? accent : outline }} />
                         <span className="h-[12%] rounded-full" style={{ width: `${ROW_NAME_WIDTHS[index]}%`, backgroundColor: outline }} />
                         <span className="flex-1" />
-                        {/* 已经登录的那一行，右端是账号的头像。 */}
+                        {/* 已經登入的那一行，右端是賬號的頭像。 */}
                         {index === SIGN_IN_SIGNED_IN_ROW && (
                             <span className="flex aspect-square h-[50%] shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: line }}>
                                 <User className="h-[60%] w-auto opacity-70" />
@@ -133,7 +133,7 @@ const LoginWindow: React.FC<Paint & { account?: boolean }> = ({ account, accent,
                             className="flex items-center justify-center rounded-xl"
                             style={{ ...relativeRectStyle(W.tile), backgroundColor: 'var(--st-card)', boxShadow: `inset 0 0 0 1px ${line}` }}
                         >
-                            {/* 头像，角上是平台的记号。 */}
+                            {/* 頭像，角上是平臺的記號。 */}
                             <span className="relative flex aspect-square h-[44%] items-center justify-center rounded-full" style={{ backgroundColor: line }}>
                                 <User className="h-[50%] w-auto opacity-70" />
                                 <span className="absolute -bottom-[4%] -right-[4%] aspect-square h-[42%] rounded-full" style={{ backgroundColor: accent }} />
@@ -143,7 +143,7 @@ const LoginWindow: React.FC<Paint & { account?: boolean }> = ({ account, accent,
                             <span className="h-[20%] w-[24%] rounded-full" style={{ backgroundColor: line, opacity: 0.95 }} />
                             <span className="h-[11%] w-[58%] rounded-full opacity-60" style={{ backgroundColor: line }} />
                         </span>
-                        {/* 切换到这个平台（实心的那一颗），退出登录。 */}
+                        {/* 切換到這個平臺（實心的那一顆），退出登入。 */}
                         <span data-ponder-sign-in-actions className="flex items-stretch gap-[4%]" style={relativeRectStyle(W.actions)}>
                             <span className="flex flex-[1.45] items-center justify-center rounded-lg" style={{ backgroundColor: accent }}>
                                 <span className="h-[12%] w-[64%] rounded-full" style={{ backgroundColor: 'var(--st-on-accent)' }} />
@@ -155,7 +155,7 @@ const LoginWindow: React.FC<Paint & { account?: boolean }> = ({ account, accent,
                     </>
                 ) : (
                     <>
-                        {/* 二维码底下那一块在两种主题里都是白的：码要在白底上才扫得出来。 */}
+                        {/* 二維碼底下那一塊在兩種主題裡都是白的：碼要在白底上才掃得出來。 */}
                         <span
                             data-ponder-sign-in-tile
                             className="flex items-center justify-center rounded-xl bg-white"
@@ -167,7 +167,7 @@ const LoginWindow: React.FC<Paint & { account?: boolean }> = ({ account, accent,
                             <span className="h-[20%] w-[62%] rounded-full" style={{ backgroundColor: line, opacity: 0.95 }} />
                             <span className="h-[11%] w-[78%] rounded-full opacity-60" style={{ backgroundColor: line }} />
                         </span>
-                        {/* 步骤：二维码、手机、账号。走到的那一个描着边。 */}
+                        {/* 步驟：二維碼、手機、賬號。走到的那一個描著邊。 */}
                         <span data-ponder-sign-in-steps className="flex items-center" style={relativeRectStyle(W.steps)}>
                             {[QrCode, Smartphone, User].map((Icon, index) => (
                                 <React.Fragment key={index}>

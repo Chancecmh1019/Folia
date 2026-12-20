@@ -3,7 +3,7 @@ import { useGridSurfaceStore } from '../../../src/stores/useGridSurfaceStore';
 import type { GridSurfaceHandle, GridSurfaceState } from '../../../src/types/gridCommandSurface';
 
 // test/unit/stores/gridSurfaceRegistration.test.ts
-// 同 commandFilterRegistration：网格装卸顺序不保证，所有权交接必须自己成立。
+// 同 commandFilterRegistration：網格裝卸順序不保證，所有權交接必須自己成立。
 
 const state = (): GridSurfaceState => ({
     availableActions: [],

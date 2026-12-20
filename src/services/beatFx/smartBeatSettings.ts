@@ -2,7 +2,7 @@ import { DEFAULT_SMART_BEAT_SETTINGS, type BeatEffectSetting, type SmartBeatMode
 import { BEAT_EFFECT_DEFAULT, BEAT_EFFECT_STRENGTH_MAX, LEGACY_BEAT_LIST_EFFECT_IDS } from './beatEffects';
 
 // src/services/beatFx/smartBeatSettings.ts
-// 智能动感模式's settings without their storage: a patch clamped onto them, and the shape they are stored in.
+// 智慧動感模式's settings without their storage: a patch clamped onto them, and the shape they are stored in.
 //
 // Moved verbatim out of stores/visualizerSettingsPersistence.ts, which keeps the localStorage half and
 // re-exports these, so utils (appearanceImportPlan.ts) can use them without importing a store (from the
@@ -36,9 +36,9 @@ const resolveBeatEffectParts = (incoming: unknown, current: Readonly<Record<stri
 const SMART_BEAT_MODES: readonly SmartBeatMode[] = ['off', 'cached', 'on'];
 
 /**
- * A 智能动感模式 patch: the mode, any effects' settings (each one partial), and - from settings
+ * A 智慧動感模式 patch: the mode, any effects' settings (each one partial), and - from settings
  * stored, exported or synced by a build before the three modes - the one switch `enabled`, and from
- * one before effects had their own, the one 轻拍 / 重拍 pair every picture shared.
+ * one before effects had their own, the one 輕拍 / 重拍 pair every picture shared.
  */
 export interface SmartBeatPatch {
     mode?: SmartBeatMode;
@@ -55,7 +55,7 @@ export interface SmartBeatPatch {
     downbeatIntensity?: number;
 }
 
-/** Clamps a partial 智能动感模式 patch onto `base`; anything missing or malformed keeps base's value. */
+/** Clamps a partial 智慧動感模式 patch onto `base`; anything missing or malformed keeps base's value. */
 export const resolveSmartBeatSettings = (
     patch: SmartBeatPatch | null | undefined,
     base: SmartBeatSettings = DEFAULT_SMART_BEAT_SETTINGS,

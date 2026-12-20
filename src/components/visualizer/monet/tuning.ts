@@ -78,10 +78,10 @@ export const resolveStoredMonetTuning = (parsed: Partial<MonetTuning> & Record<s
         portraitStyle: parsed.portraitStyle === 'rectangular' ? 'rectangular' : DEFAULT_MONET_TUNING.portraitStyle,
         showPortraitDragHanger: portraitHangerVisibility !== 'hidden',
         portraitHangerVisibility,
-        // 镜像与自定义描述（#1124）：旧存档没有这两项，就是原来的方向和主题自带的描述。
+        // 映象與自定義描述（#1124）：舊存檔沒有這兩項，就是原來的方向和主題自帶的描述。
         mirrorLayout: typeof parsed.mirrorLayout === 'boolean' ? parsed.mirrorLayout : (DEFAULT_MONET_TUNING.mirrorLayout ?? false),
         customDescription: customDescription(parsed.customDescription),
-        // 分辨率覆盖（#929）：旧存档没有这一项就是全跟随全局。
+        // 解析度覆蓋（#929）：舊存檔沒有這一項就是全跟隨全域性。
         render: normalizeLyricRenderOverride(parsed.render),
     };
 };

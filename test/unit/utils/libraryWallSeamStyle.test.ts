@@ -13,8 +13,8 @@ import en from '@/i18n/locales/en';
 import zh from '@/i18n/locales/zh-TW';
 
 // test/unit/utils/libraryWallSeamStyle.test.ts
-// 信息条实色模式的预设（设计稿 §5「缝的材质」）：取值与规范化、每个预设的材质变量（主题纸色不写变量、印刷系带墨色）、
-// 全是静态背景（不引用图片文件、不带动画）、三种语言都有名字。
+// 資訊條實色模式的預設（設計稿 §5「縫的材質」）：取值與規範化、每個預設的材質變數（主題紙色不寫變數、印刷繫帶墨色）、
+// 全是靜態背景（不引用圖片檔案、不帶動畫）、三種語言都有名字。
 
 const lookup = (bundle: unknown, key: string) => key.split('.').reduce<unknown>(
     (node, part) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined),

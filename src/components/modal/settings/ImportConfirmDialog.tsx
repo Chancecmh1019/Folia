@@ -263,7 +263,7 @@ const ImportConfirmDialog: React.FC<ImportConfirmDialogProps> = ({
     const renderValue = (value: unknown, dimmed: boolean, key?: string, bare = false, named?: string | null) => {
         const cls = `text-xs ${dimmed ? `${mutedColor} line-through` : ''}`;
 
-        // A row that reads "频谱样式  bar -> line" mixes the panel's wording with the store's ids.
+        // A row that reads "頻譜樣式  bar -> line" mixes the panel's wording with the store's ids.
         if (named) return <span className={cls}>{named}</span>;
 
         // Theme sides are usually named after the preset they were seeded from, so the names would

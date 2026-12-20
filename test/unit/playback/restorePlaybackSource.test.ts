@@ -295,7 +295,7 @@ describe('restorePlaybackSourceForSong (online)', () => {
     });
 });
 
-// 恢复失败单独报告（phase 'restore'，从不自动跳过）；备用源静默接管、陈旧结果、恢复成功都不报。
+// 恢復失敗單獨報告（phase 'restore'，從不自動跳過）；備用源靜默接管、陳舊結果、恢復成功都不報。
 describe('restorePlaybackSourceForSong reporting failures', () => {
     const listener = vi.fn();
 
@@ -316,7 +316,7 @@ describe('restorePlaybackSourceForSong reporting failures', () => {
 
     it('reports a failed restore once, after the message is shown', async () => {
         loadAudioSourceMock.mockResolvedValue(unavailable('subscription-required'));
-        // 监听器里只记下当时显示的消息、事后再断言：监听器抛出的断言错误会被 notifyPlaybackFailed 的 try/catch 吞掉。
+        // 監聽器裡只記下當時顯示的訊息、事後再斷言：監聽器丟擲的斷言錯誤會被 notifyPlaybackFailed 的 try/catch 吞掉。
         let shownWhenReported: unknown = null;
         listener.mockImplementationOnce(() => { shownWhenReported = toastState.current; });
 
@@ -357,7 +357,7 @@ describe('restorePlaybackSourceForSong reporting failures', () => {
         expect(listener).not.toHaveBeenCalled();
     });
 
-    // 恢复期间用户点了另一首、那首失败弹出常驻提示（store 的 currentSong 仍是恢复中的这首）：恢复失败被挡住、看不到，也就不报。
+    // 恢復期間使用者點了另一首、那首失敗彈出常駐提示（store 的 currentSong 仍是恢復中的這首）：恢復失敗被擋住、看不到，也就不報。
     it('does not report a failure a newer persistent toast keeps off screen', async () => {
         const newerToast = { type: 'error', text: 'status.songNetworkFailed', persistent: true, channel: 'playback-load' };
         toastState.current = newerToast;
@@ -375,7 +375,7 @@ describe('restorePlaybackSourceForSong reporting failures', () => {
     });
 });
 
-// 本地歌曲的恢复：和在线一样，等待期间用户换了歌就返回 stale、什么都不写也不报；失败消息同样不盖住更新请求的常驻提示。
+// 本地歌曲的恢復：和線上一樣，等待期間使用者換了歌就返回 stale、什麼都不寫也不報；失敗訊息同樣不蓋住更新請求的常駐提示。
 describe('restorePlaybackSourceForSong (local)', () => {
     const listener = vi.fn();
     const localSong = { ...song, sourceRef: undefined, isLocal: true, localRef: { songId: 'local-1' } } as unknown as SongResult;
@@ -391,7 +391,7 @@ describe('restorePlaybackSourceForSong (local)', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        // 调用方（会话恢复、窗口交接）先把要恢复的这首写成当前歌曲，再调用恢复。
+        // 呼叫方（會話恢復、視窗交接）先把要恢復的這首寫成當前歌曲，再呼叫恢復。
         playbackState.currentSong = localSong;
         askForSong(localSong);
         toastState.current = null;
@@ -483,8 +483,8 @@ describe('restorePlaybackSourceForSong (local)', () => {
     });
 });
 
-// 调用方给了开始恢复时的整表写入计数（queueWritesAtStart）、恢复期间模组整表替换过队列：三处写回都按 store 此刻的队列，
-// 只换掉同一首、不前插；没给时照旧按传进来的队列。
+// 呼叫方給了開始恢復時的整表寫入計數（queueWritesAtStart）、恢復期間模組整表替換過佇列：三處寫回都按 store 此刻的佇列，
+// 只換掉同一首、不前插；沒給時照舊按傳進來的佇列。
 /** A restore of `restored` with the queue writers of the caller, given `queue` (the song alone by default). */
 const restoreOf = (restored: SongResult, queueWritesAtStart?: number, queue: SongResult[] = [restored]) => {
     const setPlayQueue = vi.fn();
@@ -658,8 +658,8 @@ describe('restorePlaybackSourceForSong after a whole-queue write', () => {
     });
 });
 
-// 恢复期间退出了另一个平台（library/app/createLibraryAccountPort：作废它的播放、把它的歌移出 store 的队列）：恢复落地时写回、
-// 存下的队列不再带那个平台的歌，否则下次启动又把它们带回来。
+// 恢復期間退出了另一個平臺（library/app/createLibraryAccountPort：作廢它的播放、把它的歌移出 store 的佇列）：恢復落地時寫回、
+// 存下的佇列不再帶那個平臺的歌，否則下次啟動又把它們帶回來。
 describe('restorePlaybackSourceForSong while another platform is signed out of', () => {
     const qqSong = { ...song, id: 'q1', sourceRef: { kind: 'online', providerId: 'qq', mediaId: 'q1' } } as SongResult;
     const gained = { ...song, replayGain: { trackGain: -3 } } as SongResult;

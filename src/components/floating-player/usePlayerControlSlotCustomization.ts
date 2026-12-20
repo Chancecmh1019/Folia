@@ -5,11 +5,11 @@ import type { PlayerControlSlotSide } from './PlayerControlSlotPicker';
 import { usePlayerControlSlotSuggestionStore } from './playerControlSlotSuggestionStore';
 
 // src/components/floating-player/usePlayerControlSlotCustomization.ts
-// 胶囊上换槽位的两条入口共用的状态：右键 / 长按打开的原地更换浮层，和「常用命令放上来？」的提议。
+// 膠囊上換槽位的兩條入口共用的狀態：右鍵 / 長按開啟的原地更換浮層，和「常用命令放上來？」的提議。
 
 export type PlayerControlSlotPickerState = { side: PlayerControlSlotSide; anchorRect: DOMRect; };
 
-/** 换完按钮后胶囊再展开这么久：指针多半已经不在胶囊上，不撑一下用户看不到换上去的是什么。 */
+/** 換完按鈕後膠囊再展開這麼久：指標多半已經不在膠囊上，不撐一下使用者看不到換上去的是什麼。 */
 const CHANGE_HOLD_MS = 1600;
 
 export const usePlayerControlSlotCustomization = (
@@ -30,7 +30,7 @@ export const usePlayerControlSlotCustomization = (
     const openPrimaryPicker = useCallback((anchorRect: DOMRect) => setSlotPicker({ side: 'primary', anchorRect }), []);
     const openSecondaryPicker = useCallback((anchorRect: DOMRect) => setSlotPicker({ side: 'secondary', anchorRect }), []);
 
-    // 选中另一个槽位、或浮岛上正放着的动作时，原来的那个和它互换（store 的 handleSetPlayerControlSlot），不让一个控件出现两次。
+    // 選中另一個槽位、或浮島上正放著的動作時，原來的那個和它互換（store 的 handleSetPlayerControlSlot），不讓一個控制元件出現兩次。
     const assignSlot = useCallback((side: PlayerControlSlotSide, actionId: PlayerControlSlotActionId) => {
         const current = side === 'primary' ? slotPrimary : slotSecondary;
         if (actionId === current) {
@@ -49,7 +49,7 @@ export const usePlayerControlSlotCustomization = (
 
     const pendingSuggestion = usePlayerControlSlotSuggestionStore(state => state.pending);
     const dismissSuggestion = usePlayerControlSlotSuggestionStore(state => state.dismiss);
-    // 提议排着队时用户可能已经自己把它放进槽位了，那就不必再提。
+    // 提議排著隊時使用者可能已經自己把它放進槽位了，那就不必再提。
     const slotSuggestion = pendingSuggestion && pendingSuggestion !== slotPrimary && pendingSuggestion !== slotSecondary
         ? pendingSuggestion
         : null;
@@ -67,7 +67,7 @@ export const usePlayerControlSlotCustomization = (
         openPrimaryPicker,
         openSecondaryPicker,
         assignSlot,
-        /** 刚换过按钮，胶囊要展开着让人看见结果。 */
+        /** 剛換過按鈕，膠囊要展開著讓人看見結果。 */
         isShowingChange,
         slotSuggestion,
         acceptSuggestion,

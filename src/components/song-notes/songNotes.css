@@ -1,10 +1,10 @@
-/* src/components/song-notes/songNotes.css — 播放条上的歌曲评论（SongNoteProgress）：进度条下方的小点与悬停的小纸条、
-   胶囊槽位「记下这个时刻」弹出的小框。
-   点的颜色跟着进度条走（--folium-progress-*，ProgressBar 写在根节点上）；小签和小框是胶囊那层半透明玻璃（capsuleGlass），字跟歌曲主题色。 */
+/* src/components/song-notes/songNotes.css — 播放條上的歌曲評論（SongNoteProgress）：進度條下方的小點與懸停的小紙條、
+   膠囊槽位「記下這個時刻」彈出的小框。
+   點的顏色跟著進度條走（--folium-progress-*，ProgressBar 寫在根節點上）；小籤和小框是膠囊那層半透明玻璃（capsuleGlass），字跟歌曲主題色。 */
 
 .song-note-marks { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 
-/* 一个点：进度条下方 4px 的圆点。点击区只在轨道下面（不压在轨道上），轨道本身照样能拖。 */
+/* 一個點：進度條下方 4px 的圓點。點選區只在軌道下面（不壓在軌道上），軌道本身照樣能拖。 */
 .song-note-mark {
     position: absolute;
     top: calc(100% + 1px);
@@ -36,7 +36,7 @@
 .song-note-mark:focus-visible::before { opacity: 1; transform: scale(1.5); }
 .song-note-mark:focus-visible { outline: none; }
 
-/* 悬停的小签：挂在 body 上（胶囊会裁掉溢出的东西），钉在点的上方。表面是胶囊那层半透明玻璃（capsuleGlass，组件里加的类）。 */
+/* 懸停的小籤：掛在 body 上（膠囊會裁掉溢位的東西），釘在點的上方。表面是膠囊那層半透明玻璃（capsuleGlass，元件里加的類）。 */
 .song-note-mark-tip {
     position: fixed;
     z-index: 160;
@@ -64,7 +64,7 @@
     -webkit-line-clamp: 4;
 }
 
-/* 「记下这个时刻」小框：挂在 body 上，钉在点下的按钮上方。和换按钮的浮层同一层玻璃、同一档圆角，字跟歌曲主题色。 */
+/* 「記下這個時刻」小框：掛在 body 上，釘在點下的按鈕上方。和換按鈕的浮層同一層玻璃、同一檔圓角，字跟歌曲主題色。 */
 .song-note-pin-popover {
     position: fixed;
     z-index: 160;

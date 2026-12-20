@@ -12,7 +12,7 @@ const NO_SELECTION: ReadonlySet<string> = new Set();
 function LocalFolderIgnoreProbe() {
     const [ignored, setIgnored] = useState(true);
     const [query, setQuery] = useState('');
-    // 批量动作走真实的控制器，副作用端口是假的：恢复忽略目录就是把这一行的 ignored 关掉。
+    // 批次動作走真實的控制器，副作用埠是假的：恢復忽略目錄就是把這一行的 ignored 關掉。
     const [controller] = useState(() => createLocalDirectoryActions({
         getLocalSongs: () => [],
         playLocalSongs: noop,

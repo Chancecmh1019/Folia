@@ -20,22 +20,22 @@ import {
 } from './bravaisSeamLevel';
 
 // src/library/suites/bravais/bravaisSeamTarget.ts
-// 缝此刻该开多宽、渲染哪一套内容（B7 在三级开口之上加的三种情形，纯规则）：
-// - 表单态（改名、删除确认、加入歌单选择）：缝原地翻成表单，宽度按完整信息条；
-// - 列表面板（导航状态）：缝加宽到 min(420, 视口 − 52)，标题横排压在顶部（设计稿 §5「面板」）；
-// - 正在输入过滤词：书脊 / 折叠的缝临时展开为完整信息条（首页是窄缝），结束输入后回到原等级（设计稿 §7.6）。
-// 优先级：表单 > 面板（折叠时除外）> 过滤的临时展开 > 用户选的等级。用户的等级不被改写，只是暂时不生效。
-// B9 首页：目录树面板与列表面板同一种开口（panel）；全局搜索框开着时首页窄缝临时展开成完整宽度（search，
-// 折叠时除外——搜索态没有书脊这一级，只能折叠）。首页的表单态在面板里（底部翻牌），不占整条缝。
-// 信息条横向（设置）：首页窄缝 / 书脊、完整信息条 / 书脊与首页的搜索框从块的横向缝隙裂开（轴 'y'，宽度是横条的高度）；
-// 面板、表单（有列表）与歌手 / 专辑海报仍是竖的开口（轴 'x'）。换轴时缝先合上、再在另一个方向张开（useBravaisSeam）。
-// 首页宽信息条（home-wide）：竖的首页窄缝在视口 ≥ 1100px 时换成 272px 的两栏（书背 + 目录页）。它是另一套内容，跨阈值时
-// 整条翻一次、开口补间到新宽度（与换等级同一条路）；横向的缝没有宽版。
+// 縫此刻該開多寬、渲染哪一套內容（B7 在三級開口之上加的三種情形，純規則）：
+// - 表單態（改名、刪除確認、加入歌單選擇）：縫原地翻成表單，寬度按完整資訊條；
+// - 列表面板（導航狀態）：縫加寬到 min(420, 視口 − 52)，標題橫排壓在頂部（設計稿 §5「面板」）；
+// - 正在輸入過濾詞：書脊 / 摺疊的縫臨時展開為完整資訊條（首頁是窄縫），結束輸入後回到原等級（設計稿 §7.6）。
+// 優先順序：表單 > 面板（摺疊時除外）> 過濾的臨時展開 > 使用者選的等級。使用者的等級不被改寫，只是暫時不生效。
+// B9 首頁：目錄樹面板與列表面板同一種開口（panel）；全域性搜尋框開著時首頁窄縫臨時展開成完整寬度（search，
+// 摺疊時除外——搜尋態沒有書脊這一級，只能摺疊）。首頁的表單態在面板裡（底部翻牌），不佔整條縫。
+// 資訊條橫向（設定）：首頁窄縫 / 書脊、完整資訊條 / 書脊與首頁的搜尋框從塊的橫向縫隙裂開（軸 'y'，寬度是橫條的高度）；
+// 面板、表單（有列表）與歌手 / 專輯海報仍是豎的開口（軸 'x'）。換軸時縫先合上、再在另一個方向張開（useBravaisSeam）。
+// 首頁寬資訊條（home-wide）：豎的首頁窄縫在視口 ≥ 1100px 時換成 272px 的兩欄（書背 + 目錄頁）。它是另一套內容，跨閾值時
+// 整條翻一次、開口補間到新寬度（與換等級同一條路）；橫向的縫沒有寬版。
 
-/** 列表面板的开口：min(420, 视口 − 52)。 */
+/** 列表面板的開口：min(420, 視口 − 52)。 */
 export const BRAVAIS_PANEL_MAX_WIDTH = 420;
 export const BRAVAIS_PANEL_VIEWPORT_MARGIN = 52;
-/** 极窄的视口里也留一列能读的宽度。 */
+/** 極窄的視口裡也留一列能讀的寬度。 */
 const BRAVAIS_PANEL_MIN_WIDTH = 160;
 
 export const resolvePanelWidth = (viewportWidth: number) => Math.max(
@@ -43,7 +43,7 @@ export const resolvePanelWidth = (viewportWidth: number) => Math.max(
     Math.min(BRAVAIS_PANEL_MAX_WIDTH, viewportWidth - BRAVAIS_PANEL_VIEWPORT_MARGIN),
 );
 
-/** 歌手页海报的宽度：视口的 46%，夹在 520–680 之间。 */
+/** 歌手頁海報的寬度：視口的 46%，夾在 520–680 之間。 */
 export const resolvePosterWidth = (viewportWidth: number) => Math.round(Math.max(
     BRAVAIS_SEAM_POSTER_MIN_WIDTH,
     Math.min(BRAVAIS_SEAM_POSTER_MAX_WIDTH, viewportWidth * BRAVAIS_SEAM_POSTER_VIEWPORT_RATIO),
@@ -51,15 +51,15 @@ export const resolvePosterWidth = (viewportWidth: number) => Math.round(Math.max
 
 export type BravaisSeamContentVariant = BravaisSeamVariant | 'home-wide' | 'panel' | 'form' | 'search' | 'poster';
 
-/** 这个视口下首页窄缝用不用宽版（书背 + 目录页）。 */
+/** 這個視口下首頁窄縫用不用寬版（書背 + 目錄頁）。 */
 export const usesWideHomeSeam = (viewportWidth: number) => viewportWidth >= BRAVAIS_SEAM_HOME_WIDE_MIN_VIEWPORT_PX;
 
-/** 信息条横向时走横向的那几套内容；面板、表单、海报总是竖的。 */
+/** 資訊條橫向時走橫向的那幾套內容；面板、表單、海報總是豎的。 */
 const ROW_VARIANTS: ReadonlySet<BravaisSeamContentVariant> = new Set(['home', 'home-spine', 'full', 'spine', 'search']);
 
 /**
- * 一套内容开在哪个方向：'x' 是竖的缝（墙左右分开），'y' 是横的（墙上下分开）。折叠（none）没有方向，给 null——
- * 锚点留在原来的方向上，恢复时再看要不要换。
+ * 一套內容開在哪個方向：'x' 是豎的縫（牆左右分開），'y' 是橫的（牆上下分開）。摺疊（none）沒有方向，給 null——
+ * 錨點留在原來的方向上，恢復時再看要不要換。
  */
 export const resolveSeamAxis = (variant: BravaisSeamContentVariant, horizontal: boolean): SeamAxis | null => {
     if (variant === 'none') return null;
@@ -72,28 +72,28 @@ export type BravaisSeamTargetInput = {
     viewportWidth: number;
     formOpen?: boolean;
     panelOpen?: boolean;
-    /** 缝里的过滤输入位正在输入（bravaisUiStore.filterEditing）：书脊 / 折叠的缝临时展开。 */
+    /** 縫裡的過濾輸入位正在輸入（bravaisUiStore.filterEditing）：書脊 / 摺疊的縫臨時展開。 */
     filterOpen?: boolean;
-    /** B9：首页的全局搜索框开着。 */
+    /** B9：首頁的全域性搜尋框開著。 */
     searchOpen?: boolean;
-    /** 这一层可以画海报（歌手页、专辑页，无限拼贴；过滤生效的有限拼贴不行）。由 stage 判定，这里不看 surface。 */
+    /** 這一層可以畫海報（歌手頁、專輯頁，無限拼貼；過濾生效的有限拼貼不行）。由 stage 判定，這裡不看 surface。 */
     poster?: boolean;
-    /** 信息条此刻横着开（useLibraryWallLookStore 的 seamDirection 按视口解析后的结果）。 */
+    /** 資訊條此刻橫著開（useLibraryWallLookStore 的 seamDirection 按視口解析後的結果）。 */
     horizontal?: boolean;
 };
 
-/** 这一刻的生效等级：过滤框、面板、表单都要求完整的缝。 */
+/** 這一刻的生效等級：過濾框、面板、表單都要求完整的縫。 */
 export const resolveEffectiveSeamLevel = ({ level, formOpen, panelOpen, filterOpen }: BravaisSeamTargetInput): BravaisSeamLevel => (
     formOpen || filterOpen || (panelOpen && level !== 'hidden') ? 'full' : level
 );
 
-/** 开口宽度与内容；方向由 resolveSeamAxis 按内容与「信息条横向」另算。 */
+/** 開口寬度與內容；方向由 resolveSeamAxis 按內容與「資訊條橫向」另算。 */
 export const resolveSeamTarget = (input: BravaisSeamTargetInput): { width: number; variant: BravaisSeamContentVariant } => {
     const row = Boolean(input.horizontal);
-    // 整条缝翻成表单只在集合层与歌手页（B8）上有；首页的表单在目录树面板底部（B9），不占整条缝。
-    // 面板三层都有：集合 / 歌手是列表面板，首页是目录树（只在有批量的那几行，hasPanel 由 surface 给）。
+    // 整條縫翻成表單只在集合層與歌手頁（B8）上有；首頁的表單在目錄樹面板底部（B9），不佔整條縫。
+    // 面板三層都有：集合 / 歌手是列表面板，首頁是目錄樹（只在有批次的那幾行，hasPanel 由 surface 給）。
     if (input.surface !== 'home' && input.formOpen) return { width: BRAVAIS_SEAM_FULL_WIDTH, variant: 'form' };
-    // 面板里只有「折叠」：折叠后面板仍算开着，恢复时回到面板（设计稿 §5）。
+    // 面板裡只有「摺疊」：摺疊後面板仍算開著，恢復時回到面板（設計稿 §5）。
     if (input.panelOpen && input.level !== 'hidden') {
         return { width: resolvePanelWidth(input.viewportWidth), variant: 'panel' };
     }
@@ -101,7 +101,7 @@ export const resolveSeamTarget = (input: BravaisSeamTargetInput): { width: numbe
         return { width: row ? BRAVAIS_SEAM_ROW_FULL_HEIGHT : BRAVAIS_SEAM_FULL_WIDTH, variant: 'search' };
     }
     const level = resolveEffectiveSeamLevel(input);
-    // 歌手海报只在用户选的完整等级上：过滤框的临时展开、面板、表单都回到普通的缝（它们排在前面或改写了等级）。
+    // 歌手海報只在使用者選的完整等級上：過濾框的臨時展開、面板、表單都回到普通的縫（它們排在前面或改寫了等級）。
     if (input.poster && input.level === 'full' && !input.filterOpen) {
         return { width: resolvePosterWidth(input.viewportWidth), variant: 'poster' };
     }
@@ -112,7 +112,7 @@ export const resolveSeamTarget = (input: BravaisSeamTargetInput): { width: numbe
     return { width: resolveSeamOpenWidth(input.surface, level, row ? 'y' : 'x'), variant };
 };
 
-/** 一套内容的排版宽度（翻转不重排：跟着此刻渲染的那一套走）；横向的缝给横条的排版高度。 */
+/** 一套內容的排版寬度（翻轉不重排：跟著此刻渲染的那一套走）；橫向的縫給橫條的排版高度。 */
 export const resolveVariantWidth = (variant: BravaisSeamContentVariant, viewportWidth: number, axis: SeamAxis | null = 'x') => {
     if (variant === 'search') return axis === 'y' ? BRAVAIS_SEAM_ROW_FULL_HEIGHT : BRAVAIS_SEAM_FULL_WIDTH;
     if (variant === 'form') return BRAVAIS_SEAM_FULL_WIDTH;
@@ -122,14 +122,14 @@ export const resolveVariantWidth = (variant: BravaisSeamContentVariant, viewport
     return seamVariantWidth(variant, axis ?? 'x');
 };
 
-/** 首页各层的 key：`home:<页>`。 */
+/** 首頁各層的 key：`home:<頁>`。 */
 const HOME_LAYER_PREFIX = 'home:';
 
 /**
- * 缝里的内容换不换（整条翻不翻）的身份：按层 key。首页换一级组（`home:<页>` 的页属于不同的组）同样整条翻一次
- *（2026-10-09 用户：与原型一致；之前首页各页签算同一套内容、只翻中段，看上去是硬切）。在线组里的几页（歌单 / 电台 /
- * 探索 / 专辑）各是一层，但在缝里只是二级切换换了选中项：算同一套内容，不翻，只有按钮自己的过渡（2026-11-22 用户：
- * 和本地组里换行一样）。同一层里换二级切换不换层，本来就不翻。
+ * 縫裡的內容換不換（整條翻不翻）的身份：按層 key。首頁換一級組（`home:<頁>` 的頁屬於不同的組）同樣整條翻一次
+ *（2026-10-09 使用者：與原型一致；之前首頁各頁籤算同一套內容、只翻中段，看上去是硬切）。線上組裡的幾頁（歌單 / 電臺 /
+ * 探索 / 專輯）各是一層，但在縫裡只是二級切換換了選中項：算同一套內容，不翻，只有按鈕自己的過渡（2026-11-22 使用者：
+ * 和本地組裡換行一樣）。同一層裡換二級切換不換層，本來就不翻。
  */
 export const resolveSeamContentIdentity = (layer: Pick<BravaisLayer, 'key' | 'surface'>) => {
     if (layer.surface !== 'home' || !layer.key.startsWith(HOME_LAYER_PREFIX)) return layer.key;

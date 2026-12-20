@@ -17,7 +17,7 @@ import { Button, Group, Link, Row, Status, TextArea, TextField, Value, useSettin
 import { IGNORE, O } from './options';
 
 // src/components/modal/settings/pages/localLibrary/IgnoreRulesGroup.tsx
-// The 忽略规则 group: under each imported folder, the .foliaignore files its last scan read, each one opened, edited
+// The 忽略規則 group: under each imported folder, the .foliaignore files its last scan read, each one opened, edited
 // and saved back to disk here (saving rescans the folder), a field to start a new one in the folder or a subfolder of
 // it, and the subfolders ignored inside the app, each with a way back in. Read again whenever the library changes.
 // Reads come back in any order: only the answer to the latest request is shown. Edits not saved yet are not dropped

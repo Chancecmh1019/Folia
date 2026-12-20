@@ -5,12 +5,12 @@ import { EVALUATOR_SCHEMA, readTemplate, renderTemplate, wrapUntrusted } from '.
 import { RISKS, maxRisk, scopeRiskOf } from '../risk.mjs';
 import { validateVerdict } from './intake.mjs';
 // packages/coven/src/aeolian/implement.mjs
-// Aeolian 只有两个角色：
-//   worker：拿到 issue 一次做完判断（回复、缺信息、重复、实现、交给维护者）、写契约、实现；之后的轮次按问题接着改
-//           （PR 评审时按评审意见改别人的 PR 也是它）。
-//   reviewer：独立复核。三种用法：外部 PR 先只读地看一遍能不能在本机跑（screen）、评审 PR、复核 worker 的改动（Coven 的 evaluator 模板）。
-// 这里只管填提示、核对输出，不碰 GitHub、不跑 git。外部文本（issue、PR、评论）一律经 wrapUntrusted 包成数据。
-// 项目的部分由适配层的 aeolian.prompts.worker()、reviewer() 给。
+// Aeolian 只有兩個角色：
+//   worker：拿到 issue 一次做完判斷（回覆、缺資訊、重複、實現、交給維護者）、寫契約、實現；之後的輪次按問題接著改
+//           （PR 評審時按評審意見改別人的 PR 也是它）。
+//   reviewer：獨立複核。三種用法：外部 PR 先只讀地看一遍能不能在本機跑（screen）、評審 PR、複核 worker 的改動（Coven 的 evaluator 模板）。
+// 這裡只管填提示、核對輸出，不碰 GitHub、不跑 git。外部文本（issue、PR、評論）一律經 wrapUntrusted 包成資料。
+// 專案的部分由適配層的 aeolian.prompts.worker()、reviewer() 給。
 
 const CONTRACT_EXAMPLE = `{
     "title": "<小写字母、数字和连字符，最长 48 个字符>",
@@ -64,8 +64,8 @@ export const REVIEWER_SCHEMA = `{
 }`;
 
 /**
- * 适配层 aeolian.prompts.<角色>() 要给的字段（都是字符串）。reviewer 的 runApp 可选（复核时要真跑应用的写法）；
- * reviewChecks 是评审 PR 时要看的，evaluateChecks 是复核 worker 的改动时要看的。
+ * 適配層 aeolian.prompts.<角色>() 要給的欄位（都是字串）。reviewer 的 runApp 可選（複核時要真跑應用的寫法）；
+ * reviewChecks 是評審 PR 時要看的，evaluateChecks 是複核 worker 的改動時要看的。
  */
 export const ROLE_FIELDS = {
     worker: ['about', 'reading', 'knownIssues', 'replyStyle', 'scopeNote', 'criteria', 'prTitle', 'extraRules', 'steps', 'scopeException', 'selfChecks', 'commitExample', 'forbidden'],
@@ -80,7 +80,7 @@ const commentsBlock = (comments, prepare) => (comments.length === 0 ? '（没有
 const filesBlock = files => (files.length === 0 ? '（没有）' : files.map(file => `- \`${file}\``).join('\n'));
 const subjectOf = item => (item.kind === 'pr' ? `PR #${item.number} 的评审意见` : `issue #${item.number}`);
 
-/** 给 worker、reviewer、维护者看的契约。 */
+/** 給 worker、reviewer、維護者看的契約。 */
 export function renderAeolianContract(contract) {
     const cell = text => String(text).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
     const verifyLabel = ({ kind, target }) => `${kind}${target ? ` \`${[].concat(target).join(' ')}\`` : ''}`;
@@ -99,15 +99,15 @@ export function renderAeolianContract(contract) {
     ].join('\n');
 }
 
-/** 契约里要维护者实测的项（适配层 checks 里 manual 的）：代理不做、evaluator 不判，开 PR 后交给维护者，PR 不自动合并。 */
+/** 契約裡要維護者實測的項（適配層 checks 裡 manual 的）：代理不做、evaluator 不判，開 PR 後交給維護者，PR 不自動合併。 */
 export const manualCriteria = (contract, checks) => (contract?.criteria ?? []).filter(criterion => checkOf(checks, criterion.verify?.kind)?.manual === true);
 
 const MAX_RELATED = 5;
 const RELATED_BODY = 2000;
 
 /**
- * issue 正文和讨论里提到的别的 issue 编号（最多 MAX_RELATED 个）。worker 第一轮拿到它们的内容自己核对：
- * 代理不做 GitHub 操作，读不到别的 issue。
+ * issue 正文和討論裡提到的別的 issue 編號（最多 MAX_RELATED 個）。worker 第一輪拿到它們的內容自己核對：
+ * 代理不做 GitHub 操作，讀不到別的 issue。
  */
 export function relatedIssueNumbers(texts, self) {
     const numbers = [];
@@ -124,10 +124,10 @@ const relatedBlock = (related, prepare) => (related.length === 0 ? '（没有）
     .map(entry => wrapUntrusted(`issue #${entry.number} by ${entry.author}${entry.state ? ` (${entry.state})` : ''}`, `标题：${entry.title}\n\n${prepare(String(entry.body ?? '')).slice(0, RELATED_BODY)}`))
     .join('\n\n'));
 
-// ---- worker：第一轮（判断 + 契约 + 实现） ----
+// ---- worker：第一輪（判斷 + 契約 + 實現） ----
 
 /**
- * worker 第一轮的提示。implement 为 false 时只判断、写契约，不改代码（工作区也不装依赖）。
+ * worker 第一輪的提示。implement 為 false 時只判斷、寫契約，不改程式碼（工作區也不裝依賴）。
  * @param {{ issue: any, comments: any[], candidates: Array<{ number: number, title: string }>, triage: string|null, related?: any[],
  *   workspace: string, branch: string, baseBranch: string, implement: boolean, maxRounds: number, project: Record<string, string>,
  *   prepare?: (text: string) => string }} input
@@ -142,7 +142,7 @@ export function workerPrompt({ issue, comments, candidates, triage, related = []
             : '但这一次只判断、写契约，不实现：不改代码，`commitMessage`、`changes` 写 null。',
         issue: wrapUntrusted(`issue #${issue.number} by ${issue.author}`, `标题：${issue.title}\n标签：${(issue.labels ?? []).join('、') || '无'}\n\n${prepare(issue.body)}`),
         comments: commentsBlock(comments, prepare),
-        // 分类机器人的结论里有它的模型根据正文写的摘要，一样当外部数据
+        // 分類機器人的結論裡有它的模型根據正文寫的摘要，一樣當外部資料
         triage: triage ? wrapUntrusted('triage bot', triage) : '（没有）',
         related: relatedBlock(related, prepare),
         candidates: others.length === 0 ? '（没有）' : wrapUntrusted('open issue titles', others.map(entry => `#${entry.number} ${entry.title}`).join('\n')),
@@ -150,8 +150,8 @@ export function workerPrompt({ issue, comments, candidates, triage, related = []
 }
 
 /**
- * worker 第一轮的输出。不是 actionable 时只有结论；actionable 时还有契约（risk 取模型的和路径规则算出的下限里高的），
- * 要实现时（implement 打开、风险不到 R4）还要有提交信息和说明。不合格抛错（D851）。
+ * worker 第一輪的輸出。不是 actionable 時只有結論；actionable 時還有契約（risk 取模型的和路徑規則算出的下限裡高的），
+ * 要實現時（implement 開啟、風險不到 R4）還要有提交資訊和說明。不合格拋錯（D851）。
  * @param {any} json
  * @param {{ number: number, candidates: number[], checks: Record<string, any>, riskRules: any, filesUnder?: (dir: string) => string[], implement: boolean }} options
  * @returns {{ verdict: any, contract: any|null, risk: string|null, build: { commitMessage: string, summary: string, notDone: string[] }|null }}
@@ -168,7 +168,7 @@ export function validateWork(json, { number, candidates, checks, riskRules, file
 }
 
 /**
- * 契约的形状：返回 { contract, risk }，risk 取模型的和路径规则算出的下限里高的。不合格抛错（D851）。
+ * 契約的形狀：返回 { contract, risk }，risk 取模型的和路徑規則算出的下限裡高的。不合格拋錯（D851）。
  * @param {any} json
  * @param {{ checks: Record<string, any>, riskRules: any, filesUnder?: (dir: string) => string[] }} options
  */
@@ -177,7 +177,7 @@ export function validatePlan(json, { checks, riskRules, filesUnder = () => [] })
         title: json?.title, risk: json?.risk, action: 'issue-to-pr', goal: json?.goal, nonGoals: json?.nonGoals, scope: json?.scope,
         criteria: Array.isArray(json?.criteria) ? json.criteria.map(criterion => ({ ...criterion, passes: false })) : json?.criteria,
     };
-    // 风险往下写了不算错，按路径规则抬上去（validateContract 的 D807 只在批准时拦，这里直接取高的）
+    // 風險往下寫了不算錯，按路徑規則抬上去（validateContract 的 D807 只在批准時攔，這裡直接取高的）
     const floor = Array.isArray(contract.scope?.paths) ? scopeRiskOf(contract.scope.paths.filter(isRelativePath), riskRules, filesUnder).risk : null;
     if (floor && RISKS.includes(contract.risk)) contract.risk = maxRisk(contract.risk, floor);
     const problems = validateContract(contract, { checks, riskRules, filesUnder, standalone: true }).map(problem => problem.message);
@@ -186,7 +186,7 @@ export function validatePlan(json, { checks, riskRules, filesUnder = () => [] })
     return { contract: { ...contract, prTitle: json.prTitle.trim() }, risk: contract.risk };
 }
 
-// ---- worker：之后的轮次（按 reviewer、CI 的问题接着改） ----
+// ---- worker：之後的輪次（按 reviewer、CI 的問題接著改） ----
 
 const manualNote = (contract, checks) => {
     const ids = manualCriteria(contract, checks).map(criterion => criterion.id);
@@ -198,13 +198,13 @@ export function fixPrompt({ item, contract, feedback, worktree, branch, maxRound
         worktree, branch, subject: subjectOf(item), round: String(item.round), maxRounds: String(maxRounds), risk: tempoLabel(contract.risk),
         manualNote: manualNote(contract, checks),
         contract: renderAeolianContract(contract),
-        // 评审意见、CI 的失败原因里可能有 PR 作者写的东西：照样当数据
+        // 評審意見、CI 的失敗原因裡可能有 PR 作者寫的東西：照樣當資料
         feedback: feedback ? wrapUntrusted('review feedback', feedback) : '无（第一轮）',
         project, schema: FIX_SCHEMA,
     });
 }
 
-/** worker 的实现报告。提交信息只取第一行、去掉控制字符；没写就用契约的 prTitle。 */
+/** worker 的實現報告。提交資訊只取第一行、去掉控制字元；沒寫就用契約的 prTitle。 */
 export function validateBuild(json, contract) {
     const problems = [];
     if (typeof json?.summary !== 'string') problems.push('要写改了什么（summary 或 changes）');
@@ -217,7 +217,7 @@ export function validateBuild(json, contract) {
 // ---- evaluator（Coven 的模板） ----
 
 /**
- * reviewer 复核时（Coven 的 evaluator 模板）Aeolian 多给的一段：worker 的说明（summary、notDone，当实现者的说法看，不是证据）和维护者实测的项。
+ * reviewer 複核時（Coven 的 evaluator 模板）Aeolian 多給的一段：worker 的說明（summary、notDone，當實現者的說法看，不是證據）和維護者實測的項。
  * @param {{ summary?: string, notDone?: string[] }|null} report
  */
 export function evaluatorNotes(report, contract, checks) {
@@ -251,7 +251,7 @@ export function evaluatorPrompt({ item, contract, verify, worktree, maxRounds, a
 }
 
 /**
- * evaluator 的结论：确定性验收项以 verify 为准，verify 没过的不能判过。
+ * evaluator 的結論：確定性驗收項以 verify 為準，verify 沒過的不能判過。
  * @returns {{ pass: boolean, escalate: boolean, feedback: string, summary: string }}
  */
 export function judgeEvaluation(json, { contract, verify, checks, head }) {
@@ -261,7 +261,7 @@ export function judgeEvaluation(json, { contract, verify, checks, head }) {
     for (const criterion of contract.criteria) {
         const judged = json.criteria?.[criterion.id];
         const check = checkOf(checks, criterion.verify.kind);
-        // 维护者实测的项不归 evaluator 判（开 PR 后由维护者做，PR 不自动合并）
+        // 維護者實測的項不歸 evaluator 判（開 PR 後由維護者做，PR 不自動合併）
         if (check?.manual) continue;
         const deterministic = check?.deterministic;
         const passes = deterministic ? verify.criteria?.[criterion.id] === true && judged?.passes !== false : judged?.passes === true;
@@ -277,12 +277,12 @@ export function judgeEvaluation(json, { contract, verify, checks, head }) {
     return { pass, escalate: json.verdict === 'escalate', feedback, summary: String(json.summary ?? '') };
 }
 
-// ---- screen（外部 PR 先静态读） ----
+// ---- screen（外部 PR 先靜態讀） ----
 
 /**
- * 确定性的一关：改了装依赖、构建、跑测试时会自动执行的文件，不交给模型判断，直接不在本机跑。
+ * 確定性的一關：改了裝依賴、建置、跑測試時會自動執行的檔案，不交給模型判斷，直接不在本機跑。
  * @param {string[]} files
- * @param {string[]} patterns 正则（配置的 aeolian.unsafePaths）
+ * @param {string[]} patterns 正則（配置的 aeolian.unsafePaths）
  */
 export function unsafeFiles(files, patterns) {
     const rules = patterns.map(pattern => new RegExp(pattern));
@@ -302,7 +302,7 @@ export function validateScreen(json) {
     if (!RISKS.includes(json?.risk)) problems.push(`risk 只能是 ${RISKS.join('、')}`);
     if (problems.length > 0) throw new Error(`screen 的输出不合格（D851）：${problems.join('；')}`);
     const concerns = Array.isArray(json.concerns) ? json.concerns : [];
-    // 疑似注入时一律不跑
+    // 疑似注入時一律不跑
     const safe = json.safe && json.injection !== true && concerns.length === 0;
     const reason = json.injection === true ? 'PR 里有像是在对代理下指令的内容（D805）'
         : concerns.slice(0, 3).map(entry => `${entry.file ?? ''}${entry.line ? `:${entry.line}` : ''} ${entry.problem ?? ''}`.trim()).join('；') || String(json.summary ?? '');
@@ -320,11 +320,11 @@ export function reviewerPrompt({ pr, comments, files, worktree, base, head, proj
 }
 
 /**
- * reviewer 评审 PR 的结论。要改的时候按问题拼一份契约交给 worker：范围是整个仓库（PR 评审不限路径，风险另按实际改动算，
- * verify 时按 R4 跑，不拦路径），
- * 验收是类型检查、Dedicatus、reviewer 列的单测，加一项“评审意见都改了”由 evaluator 判。
+ * reviewer 評審 PR 的結論。要改的時候按問題拼一份契約交給 worker：範圍是整個儲存庫（PR 評審不限路徑，風險另按實際改動算，
+ * verify 時按 R4 跑，不攔路徑），
+ * 驗收是型別檢查、Dedicatus、reviewer 列的單測，加一項“評審意見都改了”由 evaluator 判。
  * @param {any} json
- * @param {{ number: number, checks: Record<string, any>, topLevel: string[] }} options topLevel：仓库根目录下的条目（目录以 / 结尾）
+ * @param {{ number: number, checks: Record<string, any>, topLevel: string[] }} options topLevel：儲存庫根目錄下的條目（目錄以 / 結尾）
  */
 export function validateReview(json, { number, checks, topLevel }) {
     const problems = [];

@@ -4,21 +4,21 @@ import { describe, expect, it } from 'vitest';
 import { PONDER_TARGET_LIST } from '@/components/ponder/ponderRegistry';
 
 // test/unit/dedicatus/contracts/ponderSelectors.test.ts
-// D515：思索的目标登记表（ponderRegistry）里每个选择器依赖的属性，都还挂在被教的组件上。
-// 思索靠 CSS 选择器找到被教的那个控件，而选择器对重构是完全透明的：
-// 把 data-ponder 删掉、把 data-testid 改名，类型检查不会响，别的测试不会红，
-// 只是从此再没有人能把那个教程调出来。
+// D515：思索的目標登記表（ponderRegistry）裡每個選擇器依賴的屬性，都還掛在被教的元件上。
+// 思索靠 CSS 選擇器找到被教的那個控制元件，而選擇器對重構是完全透明的：
+// 把 data-ponder 刪掉、把 data-testid 改名，型別檢查不會響，別的測試不會紅，
+// 只是從此再沒有人能把那個教程調出來。
 //
-// 扫源码文本而不是去挂载组件：真实目标散落在播放页和命令面板里，挂载它们的代价远大于这里要验证的东西。
+// 掃原始碼文本而不是去掛載元件：真實目標散落在播放頁和命令面板裡，掛載它們的代價遠大於這裡要驗證的東西。
 
 const SRC = path.resolve(__dirname, '../../../../src');
 
 /**
- * 思索自己的模块要排除在外。
+ * 思索自己的模組要排除在外。
  *
- * 不排除的话这组断言会自我满足：`[data-ponder="bottom-bar-offset"]` 这串文本在目标定义
- * 文件里本来就写着，扫描整个 src 永远能命中，属性从被教的组件上删掉了也照样绿。
- * 要验证的恰恰是「消费方还挂着这个属性」。
+ * 不排除的話這組斷言會自我滿足：`[data-ponder="bottom-bar-offset"]` 這串文本在目標定義
+ * 檔案裡本來就寫著，掃描整個 src 永遠能命中，屬性從被教的元件上刪掉了也照樣綠。
+ * 要驗證的恰恰是「消費方還掛著這個屬性」。
  */
 const isPonderOwnSource = (file: string) => (
     file.includes(`${path.sep}components${path.sep}ponder${path.sep}`)
@@ -38,12 +38,12 @@ const ALL_SOURCE = collectSources(SRC)
     .map(file => readFileSync(file, 'utf8'))
     .join('\n');
 
-/** 从选择器里拆出它依赖的属性名，以及带字面量值的那些。 */
+/** 從選擇器裡拆出它依賴的屬性名，以及帶字面量值的那些。 */
 const attributesIn = (selector: string): { name: string; value: string | null }[] =>
     [...selector.matchAll(/\[([a-zA-Z-]+)(?:="([^"]+)")?\]/g)]
         .map(match => ({ name: match[1], value: match[2] ?? null }));
 
-/** 每个目标用到的全部选择器：命中用的，加上所有从真实 DOM 量的锚点。 */
+/** 每個目標用到的全部選擇器：命中用的，加上所有從真實 DOM 量的錨點。 */
 const selectorsOf = (target: typeof PONDER_TARGET_LIST[number]): string[] => {
     const selectors = target.hoverSelector ? [target.hoverSelector] : [];
     target.scenes.forEach(scene => {
@@ -62,12 +62,12 @@ describe('D515 ponder selectors point at attributes the source still sets', () =
 
             for (const selector of selectorsOf(target)) {
                 for (const { name, value } of attributesIn(selector)) {
-                    // 属性名本身必须有人写出来（值可能是运行时算的，比如 data-ponder-slot={actionId}）。
+                    // 屬性名本身必須有人寫出來（值可能是執行時算的，比如 data-ponder-slot={actionId}）。
                     if (!ALL_SOURCE.includes(name)) {
                         missing.push(`${selector} -> 属性 ${name}`);
                         continue;
                     }
-                    // 带字面量值的，值也要能在源码里找到。
+                    // 帶字面量值的，值也要能在原始碼裡找到。
                     if (value !== null && !ALL_SOURCE.includes(`"${value}"`) && !ALL_SOURCE.includes(`'${value}'`)) {
                         missing.push(`${selector} -> 值 ${value}`);
                     }
@@ -87,7 +87,7 @@ describe('D515 ponder selectors point at attributes the source still sets', () =
     });
 
     it('priority 只用在确实会重叠的目标上，不出现无谓的并列', () => {
-        // 同一个 priority 下不该有两个选择器互相包含 —— 那种情况下谁赢是不确定的。
+        // 同一個 priority 下不該有兩個選擇器互相包含 —— 那種情況下誰贏是不確定的。
         const withPriority = PONDER_TARGET_LIST.filter(target => (target.priority ?? 0) > 0);
         withPriority.forEach(target => {
             expect(target.hoverSelector, `${target.id} 设了 priority 却没有 hoverSelector`).toBeTruthy();

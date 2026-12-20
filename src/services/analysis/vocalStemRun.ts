@@ -8,15 +8,15 @@ import { loadStoredVocalEnvelope, rememberVocalEnvelope, type VocalEnvelope } fr
 import { createVocalStream, VOCAL_STREAM_KEEP } from './vocalStream';
 
 // src/services/analysis/vocalStemRun.ts
-// 雾笺's vocal envelope (vocalEnvelope.ts) read off a track's stem run (trackStemRun.ts): a task of its
+// 霧箋's vocal envelope (vocalEnvelope.ts) read off a track's stem run (trackStemRun.ts): a task of its
 // own beside the drum hits' (drumHits.ts), so the two share the run's decode and its segments.
 //
-// Switched to mid-track, 雾笺 wants the voice from the playhead on: the head already played is not
+// Switched to mid-track, 霧箋 wants the voice from the playhead on: the head already played is not
 // separated for it. The reader starts at the segment before the one holding the playhead, so the voice
-// is whole from at most a segment before it (`vocalStartFor`). Asked for while the drums run (时计 to
-// 雾笺 mid-separation), it joins their run at the next segment: segments the drums already passed are
+// is whole from at most a segment before it (`vocalStartFor`). Asked for while the drums run (時計 to
+// 霧箋 mid-separation), it joins their run at the next segment: segments the drums already passed are
 // run again for the voice alone until it catches them up, then they share - not the whole track twice.
-// Let go (雾笺 back to 时计, `releaseTrackVocals`), it stops and the drums carry on. A track whose drum
+// Let go (霧箋 back to 時計, `releaseTrackVocals`), it stops and the drums carry on. A track whose drum
 // hits are in already has a run for the voice alone. The stem is read a stretch at a time as it is
 // finished (vocalStream.ts, in a window about a segment long), never held whole.
 
@@ -56,7 +56,7 @@ export const vocalTailWorthReading = (seconds: number, at: number): boolean =>
  */
 const vocalEnvelopeTask = (key: string, at: () => number): StemTask<VocalEnvelope | null> => ({
     kind: VOCAL_ENVELOPE_TASK,
-    // 雾笺's, so 智能动感模式's: separated while it wants the track, as the drum hits are.
+    // 霧箋's, so 智慧動感模式's: separated while it wants the track, as the drum hits are.
     claimant: 'beatFx',
     open: ({ left }) => {
         const total = left.length;
@@ -129,7 +129,7 @@ export const loadTrackVocalEnvelope = (
     return run;
 };
 
-/** Lets `key`'s voice go (雾笺 left for 时计): its task stops at the next segment, the drums carry on. */
+/** Lets `key`'s voice go (霧箋 left for 時計): its task stops at the next segment, the drums carry on. */
 export const releaseTrackVocals = (key: string): void => {
     if (voiceWanted === key) voiceWanted = null;
     releaseTrackStems(key, VOCAL_ENVELOPE_TASK);

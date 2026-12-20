@@ -12,8 +12,8 @@ import type { CollectionMutationController, CollectionMutationSnapshot } from '.
 import type { LibraryCapability } from '../../../src/library/core/shared/capability.contract';
 
 // test/unit/command-palette/gridSurfaceHandle.test.ts
-// 分支规则只写在这里一处，命令侧只问 availableActions。所以「哪个分支给哪些动作」必须由测试兜住：
-// 写歪了不会报错，只会让某条命令在不该出现的地方出现，或者在该出现的地方消失。
+// 分支規則只寫在這裡一處，命令側只問 availableActions。所以「哪個分支給哪些動作」必須由測試兜住：
+// 寫歪了不會報錯，只會讓某條命令在不該出現的地方出現，或者在該出現的地方消失。
 
 const params = (overrides: Partial<GridSurfaceParams> = {}): GridSurfaceParams => ({
     hasInfoPanel: false,
@@ -79,8 +79,8 @@ describe('grid surface state', () => {
         expect(buildGridSurfaceState(params()).availableActions).not.toContain('sort-file-name');
     });
 
-    // 按钮在 isSourceActionPending 时是 disabled 的，命令必须跟着一起退场，
-    // 否则可以在重扫进行中再触发一次重扫。
+    // 按鈕在 isSourceActionPending 時是 disabled 的，命令必須跟著一起退場，
+    // 否則可以在重掃進行中再觸發一次重掃。
     it('withdraws the disk and network actions while a source action is running', () => {
         const busy = buildGridSurfaceState(params({
             canResyncFolder: true,
@@ -98,7 +98,7 @@ describe('grid surface state', () => {
         expect(buildGridSurfaceState(params()).availableActions).not.toContain('reload-online-collection');
     });
 
-    // 订阅按钮在切换进行中是 disabled 的；命令同样退场。
+    // 訂閱按鈕在切換進行中是 disabled 的；命令同樣退場。
     it('offers toggling the subscription only where subscribing applies and none is in flight', () => {
         expect(buildGridSurfaceState(params({ canToggleSubscribe: true })).availableActions).toEqual(['toggle-subscribe']);
         expect(buildGridSurfaceState(params({ canToggleSubscribe: true, isSubscribing: true })).availableActions).toEqual([]);
@@ -123,7 +123,7 @@ describe('grid surface dispatch', () => {
         expect(descending.setSortDirection).toHaveBeenCalledWith('asc');
     });
 
-    // 快捷键、固定槽位和一个开着没关的面板都能打到已经消失的分支上。
+    // 快捷鍵、固定槽位和一個開著沒關的面板都能打到已經消失的分支上。
     it('refuses an action the current branch does not offer', () => {
         const noSorting = params();
 
@@ -145,9 +145,9 @@ describe('grid surface dispatch', () => {
     });
 });
 
-// ---- 同一份集合状态，两套 suite ----
-// core 动作由 buildCoreSurfaceParams 从同一份控制器快照构建：网格与 TUI 只差在各自的声明（registry 里的真实 entry）
-// 和网格补上的局部动作。P2.4 起 TUI 声明了全部 core 命令（重扫、订阅……），两边发布的 core 动作相同。
+// ---- 同一份集合狀態，兩套 suite ----
+// core 動作由 buildCoreSurfaceParams 從同一份控制器快照建置：網格與 TUI 只差在各自的宣告（registry 裡的真實 entry）
+// 和網格補上的區域性動作。P2.4 起 TUI 聲明瞭全部 core 命令（重掃、訂閱……），兩邊釋出的 core 動作相同。
 
 const READY: LibraryCapability = { supported: true, enabled: true, pending: false };
 
@@ -212,7 +212,7 @@ const coreInputs = (
     ...overrides,
 });
 
-/** 两套 suite 用各自在 registry 里的声明发布同一份集合状态；网格再补它的局部动作。 */
+/** 兩套 suite 用各自在 registry 裡的聲明發布同一份集合狀態；網格再補它的區域性動作。 */
 const publishBoth = (inputs: CoreSurfaceInputs) => {
     const grid = buildGridSurfaceState(buildCoreSurfaceParams(
         { ...inputs, declaredActions: resolveLibrarySurfaceActions('collection', 'grid') },
@@ -252,7 +252,7 @@ describe('core surface actions across suites', () => {
             'reload-online-collection',
             'toggle-subscribe',
         ]);
-        // TUI 声明了全部 core 命令：同一份快照下两边发布的 core 动作完全相同，差的只是网格的局部动作。
+        // TUI 聲明瞭全部 core 命令：同一份快照下兩邊釋出的 core 動作完全相同，差的只是網格的區域性動作。
         expect(tui).toEqual(gridCore);
     });
 
@@ -270,7 +270,7 @@ describe('core surface actions across suites', () => {
 
         const busy = snapshotWith(snapshot.capabilities, { sourceActionPending: true });
         const whileBusy = publishBoth(coreInputs(busy, fakeController(busy), { canReloadOnlineCollection: false })).grid;
-        // 与按钮一致：重扫、导出在进行中禁用；整理、编辑实体只是打开对话框，不禁用。
+        // 與按鈕一致：重掃、匯出在進行中停用；整理、編輯實體只是開啟對話方塊，不停用。
         expect(whileBusy).not.toContain('resync-folder');
         expect(whileBusy).not.toContain('export-playlist');
         expect(whileBusy).toEqual(expect.arrayContaining(['organize-song-info', 'edit-entity']));
@@ -286,7 +286,7 @@ describe('core surface actions across suites', () => {
         const ready = snapshotWith({ subscribe: READY });
         const { grid, tui } = publishBoth(coreInputs(ready, fakeController(ready)));
         expect(grid).toContain('toggle-subscribe');
-        // TUI 自 P2.4 起声明 subscribe：与网格一样发布。
+        // TUI 自 P2.4 起宣告 subscribe：與網格一樣釋出。
         expect(tui).toContain('toggle-subscribe');
     });
 
@@ -310,12 +310,12 @@ describe('core surface actions across suites', () => {
         runGridSurfaceAction('resync-folder', surface);
         runGridSurfaceAction('export-playlist', surface);
         runGridSurfaceAction('reorder-playlist', surface);
-        // TUI 也声明了 subscribe：经它的 surface 执行的是同一个控制器动作。
+        // TUI 也聲明瞭 subscribe：經它的 surface 執行的是同一個控制器動作。
         runGridSurfaceAction('toggle-subscribe', buildCoreSurfaceParams({
             ...coreInputs(snapshot, controller),
             declaredActions: resolveLibrarySurfaceActions('collection', 'tui'),
         }));
-        // 没声明 subscribe 的 suite 即使 core 允许也不执行。
+        // 沒宣告 subscribe 的 suite 即使 core 允許也不執行。
         const tuiActions = resolveLibrarySurfaceActions('collection', 'tui');
         runGridSurfaceAction('toggle-subscribe', buildCoreSurfaceParams({
             ...coreInputs(snapshot, controller),

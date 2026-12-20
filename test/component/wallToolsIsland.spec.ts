@@ -4,15 +4,15 @@ import type { IslandProbeCall } from '../../dev/probes/wallToolsIsland/islandPro
 import '../../dev/probes/wallToolsIsland/islandProbeApi';
 
 // test/component/wallToolsIsland.spec.ts
-// 墙面工具面板的队列浮岛（components/wall/WallToolsQueueIsland，探针 wallToolsIsland：就地的 WallToolsSurface + 改播放 store
-// 的假宿主，200 首）：快捷排「队列」格开合与偏好记忆、打开时滚到当前歌曲、点歌播放（面板不收）、悬停动作、手柄拖拽（含越过
-// 虚拟窗口的长距离自动滚动、Esc 撤拖拽）、键盘（Enter / ↑↓ / Alt+↑↓ / Delete）、清空两步确认、存为本地歌单的内联输入、
-// 私人 FM 下隐藏（偏好保留）、外部舞台只读、Esc 分层、点浮岛不收面板，以及暗色 / 日光两张截图（写进 test-results，不是基线）。
-// 另外：正在播放的那一行不给移除、Delete 在浮岛里一律被消费、双击清空不绕过确认、保存失败后焦点回到输入框、
-// 强调色等于正文色时清空确认胶囊的前景仍与底不同色、2–8 首时列表不出滚动条、矮窗口里打开时按真实高度居中、
-// 帮助展开 + 浮岛打开时整体留在视口里且不压到标题栏区。
+// 牆面工具面板的佇列浮島（components/wall/WallToolsQueueIsland，探針 wallToolsIsland：就地的 WallToolsSurface + 改播放 store
+// 的假宿主，200 首）：快捷排「佇列」格開合與偏好記憶、開啟時滾到當前歌曲、點歌播放（面板不收）、懸停動作、手柄拖拽（含越過
+// 虛擬視窗的長距離自動滾動、Esc 撤拖拽）、鍵盤（Enter / ↑↓ / Alt+↑↓ / Delete）、清空兩步確認、存為本地歌單的內聯輸入、
+// 私人 FM 下隱藏（偏好保留）、外部舞臺只讀、Esc 分層、點浮島不收面板，以及暗色 / 日光兩張截圖（寫進 test-results，不是基線）。
+// 另外：正在播放的那一行不給移除、Delete 在浮島裡一律被消費、雙擊清空不繞過確認、儲存失敗後焦點回到輸入框、
+// 強調色等於正文色時清空確認膠囊的前景仍與底不同色、2–8 首時列表不出捲軸、矮窗口裡開啟時按真實高度居中、
+// 幫助展開 + 浮島開啟時整體留在視口裡且不壓到標題欄區。
 
-/** 在页面里拿探针接口跑一段（函数源码连同接口一起送进页面；只用于不闭包外部变量的短箭头函数）。 */
+/** 在頁面裡拿探針介面跑一段（函式原始碼連同介面一起送進頁面；只用於不閉包外部變數的短箭頭函式）。 */
 const probe = <T>(page: Page, run: (api: NonNullable<Window['__wallToolsIslandProbe']>) => T) => (
     page.evaluate(`(${run.toString()})(window.__wallToolsIslandProbe)`) as Promise<T>
 );
@@ -30,7 +30,7 @@ const row = (page: Page, index: number) => island(page).locator(`[data-queue-ind
 const song = (page: Page, index: number) => row(page, index).locator('.lattice-tools-island-song');
 const live = (page: Page) => island(page).locator('[data-queue-island-live]');
 
-/** 在 window 上（冒泡最后一站，bravais 的按键监听就挂在这里）记下最近一次 Delete 有没有被消费。 */
+/** 在 window 上（冒泡最後一站，bravais 的按鍵監聽就掛在這裡）記下最近一次 Delete 有沒有被消費。 */
 const watchDelete = (page: Page) => page.evaluate(() => {
     const target = window as unknown as { __lastDeletePrevented?: boolean | null };
     target.__lastDeletePrevented = null;
@@ -42,7 +42,7 @@ const lastDeletePrevented = (page: Page) => page.evaluate(
     () => (window as unknown as { __lastDeletePrevented?: boolean | null }).__lastDeletePrevented ?? null,
 );
 
-/** 在 fixtures 的种子脚本之后再写几项存储（store 在模块 import 时读）。 */
+/** 在 fixtures 的種子指令碼之後再寫幾項儲存（store 在模組 import 時讀）。 */
 const seedStorage = (page: Page, entries: [string, string][]) => page.addInitScript(pairs => {
     for (const [key, value] of pairs) localStorage.setItem(key, value);
 }, entries);
@@ -58,7 +58,7 @@ const openPanel = async (page: Page) => {
     await expect(panel(page)).toBeVisible();
 };
 
-/** 行在列表视口里的位置（相对列表顶，px）；不在 DOM 里时 null。 */
+/** 行在列表視口裡的位置（相對列表頂，px）；不在 DOM 裡時 null。 */
 const rowOffset = (page: Page, index: number) => page.evaluate(i => {
     const list = document.querySelector('.lattice-tools-island-scroll');
     const node = document.querySelector(`[data-queue-index="${i}"]`);
@@ -83,14 +83,14 @@ test.describe('wall tools queue island', () => {
         await expect(island(page).locator('.lattice-tools-island-heading')).toHaveText('Play queue · 200 songs');
         expect(await page.evaluate(() => localStorage.getItem('wall_tools_queue_island_open'))).toBe('true');
 
-        // 浮岛视觉上在面板上方，且两者都在按钮之上。
+        // 浮島視覺上在面板上方，且兩者都在按鈕之上。
         const islandBox = (await island(page).boundingBox())!;
         const panelBox = (await panel(page).boundingBox())!;
         expect(islandBox.y + islandBox.height).toBeLessThanOrEqual(panelBox.y + 1);
-        // 上下边框 2 + 头部 36 + 8 行 × 40（等出场的缩放放完再量）。
+        // 上下邊框 2 + 頭部 36 + 8 行 × 40（等出場的縮放放完再量）。
         await expect.poll(async () => Math.round((await island(page).boundingBox())!.height)).toBe(2 + 36 + 8 * 40);
 
-        // 收起面板：浮岛一起走；再打开：浮岛照旧展开。
+        // 收起面板：浮島一起走；再開啟：浮島照舊展開。
         await tools(page).click();
         await expect(panel(page)).toHaveCount(0);
         await expect(island(page)).toHaveCount(0);
@@ -111,7 +111,7 @@ test.describe('wall tools queue island', () => {
         const listHeight = await island(page).locator('.lattice-tools-island-scroll').evaluate(node => node.clientHeight);
         await expect.poll(async () => Math.abs(((await rowOffset(page, 120)) ?? -999) + 20 - listHeight / 2)).toBeLessThan(24);
 
-        // 切到窗口外的一首：smart 平滑滚动把它带进视口。
+        // 切到視窗外的一首：smart 平滑滾動把它帶進視口。
         await probe(page, api => api.setCurrent(10));
         await expect.poll(async () => {
             const offset = await rowOffset(page, 10);
@@ -200,7 +200,7 @@ test.describe('wall tools queue island', () => {
         const y = box.y + box.height / 2;
         await page.mouse.move(x, y);
         await page.mouse.down();
-        // 4px 以内不算拖。
+        // 4px 以內不算拖。
         await page.mouse.move(x, y + 3);
         await expect(island(page).locator('.lattice-tools-island-ghost')).toHaveCount(0);
         for (let step = 1; step <= 6; step++) {
@@ -230,10 +230,10 @@ test.describe('wall tools queue island', () => {
         await page.mouse.move(x, box.y + box.height / 2);
         await page.mouse.down();
         await page.mouse.move(x, box.y + 30, { steps: 4 });
-        // 指针压到列表下边缘：自动滚动（指针不动也继续滚）。
+        // 指標壓到列表下邊緣：自動滾動（指標不動也繼續滾）。
         await page.mouse.move(x, listBox.y + listBox.height - 4, { steps: 6 });
         await expect.poll(() => list.evaluate(node => node.scrollTop), { timeout: 10_000 }).toBeGreaterThan(40 * 40);
-        // 第 2 行早已滚出虚拟窗口被卸掉，指针捕获在列表外框上，拖拽照常进行。
+        // 第 2 行早已滾出虛擬視窗被卸掉，指標捕獲在列表外框上，拖拽照常進行。
         await expect(row(page, 2)).toHaveCount(0);
         // 回到列表中部停下，松手。
         await page.mouse.move(x, listBox.y + listBox.height / 2, { steps: 4 });
@@ -288,7 +288,7 @@ test.describe('wall tools queue island', () => {
         await page.keyboard.press('Enter');
         expect(await calls(page, 'playQueueSong')).toEqual([{ kind: 'playQueueSong', id: 'island-4' }]);
 
-        // island-4 现在正在播放：Delete 不删它。
+        // island-4 現在正在播放：Delete 不刪它。
         await page.keyboard.press('Delete');
         expect(await calls(page, 'removeQueueSong')).toEqual([]);
         await page.keyboard.press('ArrowDown');
@@ -309,21 +309,21 @@ test.describe('wall tools queue island', () => {
         await searchButton.click();
         await expect(input).toBeFocused();
         await expect(input).toHaveAttribute('placeholder', 'Search the queue (200)');
-        // 搜索时不给存歌单与清空：头部那一行淡出并隐藏（不在 Tab 顺序里）。
+        // 搜尋時不給存歌單與清空：頭部那一行淡出並隱藏（不在 Tab 順序裡）。
         await expect(island(page).locator('[data-queue-island-action="clear"]')).toBeHidden();
 
-        // 「199」既是第 200 首的歌名，也是第 199 首的位置号（与命令面板、遥控窗口的队列搜索同一份检索文字）。
+        // 「199」既是第 200 首的歌名，也是第 199 首的位置號（與命令面板、遙控視窗的佇列搜尋同一份檢索文字）。
         await input.fill('track 199');
         await expect(rows).toHaveCount(2);
         await expect(rows.nth(0)).toHaveAttribute('data-queue-index', '198');
         await expect(rows.nth(1)).toHaveAttribute('data-queue-index', '199');
-        // 筛选中不能拖拽排序：没有手柄，Alt+↑↓ 不挪。
+        // 篩選中不能拖拽排序：沒有手柄，Alt+↑↓ 不挪。
         await expect(island(page).locator('.lattice-tools-island-handle')).toHaveCount(0);
         await expect(island(page)).toHaveAttribute('data-queue-filtering');
-        // 高度仍按整个队列算。
+        // 高度仍按整個佇列算。
         await expect.poll(async () => Math.round((await island(page).boundingBox())!.height)).toBe(2 + 36 + 8 * 40);
 
-        // ↓ 进第一行、↑ 回到搜索框；Enter 播放第一首匹配。
+        // ↓ 進第一行、↑ 回到搜尋框；Enter 播放第一首匹配。
         await page.keyboard.press('ArrowDown');
         await expect(song(page, 198)).toBeFocused();
         await page.keyboard.press('Alt+ArrowDown');
@@ -337,7 +337,7 @@ test.describe('wall tools queue island', () => {
         await page.keyboard.press('Enter');
         expect(await calls(page, 'playQueueSong')).toEqual([{ kind: 'playQueueSong', id: 'island-198' }]);
 
-        // 悬停动作按队列下标走；Delete 删的也是队列里的那一首，焦点落在剩下的匹配上。
+        // 懸停動作按佇列下標走；Delete 刪的也是佇列裡的那一首，焦點落在剩下的匹配上。
         await row(page, 199).hover();
         await row(page, 199).locator('[data-queue-row-action="move-to-end"]').click();
         expect(await calls(page, 'moveQueueSongToEnd')).toEqual([{ kind: 'moveQueueSongToEnd', index: 199 }]);
@@ -348,16 +348,16 @@ test.describe('wall tools queue island', () => {
         expect(await calls(page, 'removeQueueSong')).toEqual([{ kind: 'removeQueueSong', index: 198 }]);
         await expect(rows).toHaveCount(1);
         await expect(song(page, 198)).toBeFocused();
-        // 删掉最后剩下的那一行：焦点回到搜索框，不掉到 body 上。
+        // 刪掉最後剩下的那一行：焦點回到搜尋框，不掉到 body 上。
         await page.keyboard.press('Delete');
         await expect(island(page).getByText('No songs match')).toBeVisible();
         await expect(input).toBeFocused();
 
-        // 没有匹配：给一句说明。
+        // 沒有匹配：給一句說明。
         await input.fill('zzz');
         await expect(island(page).getByText('No songs match')).toBeVisible();
 
-        // Esc 只收起搜索（搜索词一起清掉），焦点回到放大镜，面板还在。
+        // Esc 只收起搜尋（搜尋詞一起清掉），焦點回到放大鏡，面板還在。
         await input.focus();
         await page.keyboard.press('Escape');
         await expect(input).toHaveCount(0);
@@ -376,14 +376,14 @@ test.describe('wall tools queue island', () => {
         await expect(clear).toHaveAccessibleName('Click again to clear the queue');
         await expect(live(page)).toHaveText('Click again to clear the queue');
         expect(await calls(page, 'clearQueue')).toEqual([]);
-        // 3 秒不点就复原。
+        // 3 秒不點就復原。
         await expect(clear).toHaveAccessibleName('Clear the queue', { timeout: 5_000 });
 
-        // 双击：第二击不算确认（进入确认态 400ms 内的点击与 detail > 1 的点击都不算）。
+        // 雙擊：第二擊不算確認（進入確認態 400ms 內的點選與 detail > 1 的點選都不算）。
         await clear.dblclick();
         await expect(clear).toHaveAccessibleName('Click again to clear the queue');
         expect(await calls(page, 'clearQueue')).toEqual([]);
-        // 连点两下（间隔不到 400ms）也不行。
+        // 連點兩下（間隔不到 400ms）也不行。
         await clear.click();
         expect(await calls(page, 'clearQueue')).toEqual([]);
         await page.keyboard.press('Escape');
@@ -401,7 +401,7 @@ test.describe('wall tools queue island', () => {
     test('saving the queue as a playlist uses an inline name field', async ({ mount, page }) => {
         await mountProbe(mount, page);
         await openPanel(page);
-        // 队列存成 Folia 歌单，在线队列也能存。
+        // 佇列存成 Folia 歌單，線上佇列也能存。
         const save = island(page).locator('[data-queue-island-action="save"]');
         await expect(save).toHaveAccessibleName('Save as playlist');
         await probe(page, api => api.seed({ count: 12, local: true }));
@@ -410,7 +410,7 @@ test.describe('wall tools queue island', () => {
         await save.click();
         const input = island(page).getByRole('textbox', { name: 'Enter playlist name' });
         await expect(input).toBeFocused();
-        // 打字（含会被墙当快捷键的字符）全部落进输入框。
+        // 打字（含會被牆當快捷鍵的字元）全部落進輸入框。
         await page.keyboard.type('Night: mix s');
         await expect(input).toHaveValue('Night: mix s');
         await page.keyboard.press('Enter');
@@ -418,7 +418,7 @@ test.describe('wall tools queue island', () => {
         await expect(input).toHaveCount(0);
         await expect(save).toBeFocused();
 
-        // 失败：输入框留着，焦点回到它（保存中禁用会丢焦点），可以接着改名再试。
+        // 失敗：輸入框留著，焦點回到它（儲存中停用會丟焦點），可以接著改名再試。
         await probe(page, api => api.failNextSave());
         await save.click();
         await page.keyboard.type('Again');
@@ -460,9 +460,9 @@ test.describe('wall tools queue island', () => {
         await page.keyboard.press('Delete');
         expect(await calls(page, 'moveQueueSong')).toEqual([]);
         expect(await calls(page, 'removeQueueSong')).toEqual([]);
-        // 只读时 Delete 也被浮岛消费，不漏到墙的批量移除。
+        // 只讀時 Delete 也被浮島消費，不漏到牆的批次移除。
         expect(await lastDeletePrevented(page)).toBe(true);
-        // 洗牌格写的是舞台的原因，不是「至少两首」。
+        // 洗牌格寫的是舞臺的原因，不是「至少兩首」。
         await expect(panel(page).locator('[data-wall-tools-quick="shuffle-queue"]')).toHaveAttribute(
             'aria-description',
             "An external Stage is playing: the queue can't be shuffled",
@@ -481,7 +481,7 @@ test.describe('wall tools queue island', () => {
             return { color: style.color, background: style.backgroundColor };
         });
         await expect.poll(async () => { const { color, background } = await colors(); return color !== background; }).toBe(true);
-        // 灯光开关的激活字与旋钮也一样。
+        // 燈光開關的啟用字與旋鈕也一樣。
         const active = panel(page).locator('.lattice-tools-lights-toggle span.is-active');
         await expect.poll(() => active.evaluate(node => {
             const style = getComputedStyle(node);
@@ -495,7 +495,7 @@ test.describe('wall tools queue island', () => {
         await probe(page, api => api.seed({ currentIndex: 120 }));
         await openPanel(page);
         const list = island(page).locator('.lattice-tools-island-scroll');
-        // 浮岛被压缩：列表比按 8 行算的理想高度矮。
+        // 浮島被壓縮：列表比按 8 行算的理想高度矮。
         const listHeight = await list.evaluate(node => node.clientHeight);
         expect(listHeight).toBeLessThan(8 * 40);
         await expect.poll(async () => Math.abs(((await rowOffset(page, 120)) ?? -999) + 20 - listHeight / 2)).toBeLessThan(24);
@@ -512,7 +512,7 @@ test.describe('wall tools queue island', () => {
             await page.waitForTimeout(400);
             const islandBox = (await island(page).boundingBox())!;
             const panelBox = (await panel(page).boundingBox())!;
-            // 顶上让出 Electron 标题栏（32px）+ 间距。
+            // 頂上讓出 Electron 標題欄（32px）+ 間距。
             expect(islandBox.y).toBeGreaterThanOrEqual(48 - 0.5);
             expect(islandBox.height).toBeGreaterThanOrEqual(112 - 0.5);
             expect(panelBox.y + panelBox.height).toBeLessThanOrEqual(height);
@@ -525,18 +525,18 @@ test.describe('wall tools queue island', () => {
         await probe(page, api => api.seed({ count: 30, local: true }));
         await openPanel(page);
 
-        // 点浮岛（空白头部、行）不收面板。
+        // 點浮島（空白頭部、行）不收面板。
         await island(page).locator('.lattice-tools-island-heading').click();
         await expect(panel(page)).toBeVisible();
 
-        // 内联输入：Esc 只撤输入。
+        // 內聯輸入：Esc 只撤輸入。
         await island(page).locator('[data-queue-island-action="save"]').click();
         await expect(island(page).getByRole('textbox')).toBeFocused();
         await page.keyboard.press('Escape');
         await expect(island(page).getByRole('textbox')).toHaveCount(0);
         await expect(panel(page)).toBeVisible();
 
-        // 清空待确认：Esc 只撤确认。
+        // 清空待確認：Esc 只撤確認。
         const clear = island(page).locator('[data-queue-island-action="clear"]');
         await clear.click();
         await expect(clear).toHaveAccessibleName('Click again to clear the queue');
@@ -544,13 +544,13 @@ test.describe('wall tools queue island', () => {
         await expect(clear).toHaveAccessibleName('Clear the queue');
         await expect(panel(page)).toBeVisible();
 
-        // 没有可撤的了：Esc 收起面板与浮岛，偏好不变。
+        // 沒有可撤的了：Esc 收起面板與浮島，偏好不變。
         await page.keyboard.press('Escape');
         await expect(panel(page)).toHaveCount(0);
         await expect(island(page)).toHaveCount(0);
         expect(await probe(page, api => api.islandPreference())).toBe(true);
 
-        // 点外面也一起收起。
+        // 點外面也一起收起。
         await openPanel(page);
         await expect(island(page)).toBeVisible();
         await page.locator('[data-probe-outside]').click();
@@ -573,7 +573,7 @@ test.describe('wall tools queue island', () => {
         await page.waitForTimeout(300);
         await page.screenshot({ path: 'test-results/wall-tools-island-daylight.png', clip });
 
-        // 浮岛与下面的面板同宽、左右对齐（宽屏与窄屏都是）。
+        // 浮島與下面的面板同寬、左右對齊（寬屏與窄屏都是）。
         const edges = async () => {
             const [a, b] = [(await island(page).boundingBox())!, (await panel(page).boundingBox())!];
             return [Math.round(a.x), Math.round(a.width), Math.round(b.x), Math.round(b.width)];
@@ -586,7 +586,7 @@ test.describe('wall tools queue island', () => {
 });
 
 test.describe('wall tools queue island search field', () => {
-    // 2 倍像素密度：看得清搜索框的角和浮岛圆角的关系。
+    // 2 倍畫素密度：看得清搜尋框的角和浮島圓角的關係。
     test.use({ deviceScaleFactor: 2 });
 
     test('the search field sits evenly inside the island corner, close button included; screenshots', async ({ mount, page }) => {
@@ -596,7 +596,7 @@ test.describe('wall tools queue island search field', () => {
         await island(page).locator('[data-queue-island-action="search"]').click();
         await island(page).locator('[data-queue-island-search]').fill('track 1');
         await page.waitForTimeout(300);
-        // 搜索框与浮岛上、左、右三边等距；关闭按钮在框里。
+        // 搜尋框與浮島上、左、右三邊等距；關閉按鈕在框裡。
         const [outer, field, close] = await Promise.all([
             island(page).boundingBox(),
             island(page).locator('.lattice-tools-island-search').boundingBox(),

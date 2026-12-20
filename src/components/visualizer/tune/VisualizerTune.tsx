@@ -98,7 +98,7 @@ const VisualizerTune: React.FC<VisualizerSharedProps & TuneTuning> = (props) => 
     }), [currentTime, paused, runtimeRef]);
 
     const subtitleFontSizes = resolveSubtitleFontSizes(lyricsFontScale);
-    // 运行时建不起来时的退路：直接写当前这一句（还没唱到第一句时 currentLineIndex 是 -1）
+    // 執行時建不起來時的退路：直接寫當前這一句（還沒唱到第一句時 currentLineIndex 是 -1）
     const fallbackText = currentLineIndex >= 0 && currentLineIndex < lines.length ? lines[currentLineIndex].fullText : '';
 
     return (

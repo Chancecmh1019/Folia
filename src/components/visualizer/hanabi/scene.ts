@@ -36,31 +36,31 @@ import type {
 } from './types';
 
 // src/components/visualizer/hanabi/scene.ts
-// 一个场景单元（段内一串连续的花火镜头）：世界整体上升，每个镜头在世界里各自的高度上组装
-// 烟花（主烟花、被唱到的小烟花、升空尾迹）、装饰件、字底色块、素材层与字（docs/HANABI.md「画面分层」「上升」）。
+// 一個場景單元（段內一串連續的花火鏡頭）：世界整體上升，每個鏡頭在世界裡各自的高度上組裝
+// 煙花（主煙花、被唱到的小煙花、升空尾跡）、裝飾件、字底色塊、素材層與字（docs/HANABI.md「畫面分層」「上升」）。
 //   view
-//   └ stage（镜头内运镜：推近、摆动、入场震动）
-//      ├ ambient.back（屏幕坐标，按 rise 自己做视差）
-//      ├ collage.back（整单元的网点底纹，按 rise 视差）
-//      ├ spin（绕画面中心转 spin(t)：贯穿整个单元一直在转，镜头内慢转，镜头边界随上升一起加速转过一个大角度）
+//   └ stage（鏡頭內運鏡：推近、擺動、入場震動）
+//      ├ ambient.back（螢幕座標，按 rise 自己做視差）
+//      ├ collage.back（整單元的網點底紋，按 rise 視差）
+//      ├ spin（繞畫面中心轉 spin(t)：貫穿整個單元一直在轉，鏡頭內慢轉，鏡頭邊界隨上升一起加速轉過一個大角度）
 //      │ └ world（y = rise(t)）
-//      │    └ 每个镜头一个 holder（绕「定格时的画面中心」反向转回这个镜头的角度）→ shot 容器：
+//      │    └ 每個鏡頭一個 holder（繞「定格時的畫面中心」反向轉回這個鏡頭的角度）→ shot 容器：
 //      │       fireworks → ornaments(back) → collage(back) → text.blocks → mid → text.glyphs → ornaments(front) → collage(front)
 //      ├ ambient.front
-//      └ collage.front（整单元的竖排上升跑马灯）
-// PV 拼贴（collage/）：每个镜头的拼贴计划在构建时排好（纯数据），显示件与烟花池、装饰件一样在镜头进入可见时间时才建。
-// 烟花事件在构建时按镜头算好（纯数据），每帧筛出活跃的；只更新可见时间附近的镜头。每帧画面只由 t 决定。
+//      └ collage.front（整單元的豎排上升跑馬燈）
+// PV 拼貼（collage/）：每個鏡頭的拼貼計劃在建置時排好（純資料），顯示件與煙花池、裝飾件一樣在鏡頭進入可見時間時才建。
+// 煙花事件在建置時按鏡頭算好（純資料），每幀篩出活躍的；只更新可見時間附近的鏡頭。每幀畫面只由 t 決定。
 
-/** 单元里的一个镜头（组件已经套进 profile）。 */
+/** 單元裡的一個鏡頭（元件已經套進 profile）。 */
 export interface HanabiSceneShot {
     id: string;
     profile: HanabiProfile;
     startTime: number;
     endTime: number;
     isBridge: boolean;
-    /** 镜头的文字（切片拼成的一行）；间奏为 null。 */
+    /** 鏡頭的文字（切片拼成的一行）；間奏為 null。 */
     line: Line | null;
-    /** 借排版的宿主：自己的字隐去，烟花与装饰照常。 */
+    /** 借排版的宿主：自己的字隱去，煙花與裝飾照常。 */
     textHidden?: boolean;
 }
 
@@ -75,21 +75,21 @@ export interface HanabiSceneOptions {
     startTime: number;
     endTime: number;
     textures: HanabiTextures;
-    /** 歌词字号倍率（工程的字体设置）。 */
+    /** 歌詞字號倍率（工程的字型設定）。 */
     fontScale?: number;
-    /** 段落出场转场开始的时刻：最后一个镜头的字在这之后退场。 */
+    /** 段落出場轉場開始的時刻：最後一個鏡頭的字在這之後退場。 */
     exitStart?: number | null;
-    /** 拼贴里重复的字样（曲名、HANABI…）；不给用 HANABI / 花火。 */
+    /** 拼貼裡重複的字樣（曲名、HANABI…）；不給用 HANABI / 花火。 */
     motifs?: readonly string[];
-    /** 歌曲开头的单元：第一个镜头是间奏时放「now playing」标题卡。 */
+    /** 歌曲開頭的單元：第一個鏡頭是間奏時放「now playing」標題卡。 */
     opening?: { title: string; artist: string | null } | null;
-    /** 拼贴里开花时蹦出来的图标（主题的 lucide 图标名，已加载）；不给用花。 */
+    /** 拼貼裡開花時蹦出來的圖示（主題的 lucide 圖示名，已載入）；不給用花。 */
     icons?: readonly string[];
-    /** 世界旋转起转的方向（1 / −1，整首歌一个，段落转场也朝它转）；段内各边界还会换向。不给为 1。 */
+    /** 世界旋轉起轉的方向（1 / −1，整首歌一個，段落轉場也朝它轉）；段內各邊界還會換向。不給為 1。 */
     spinDirection?: number;
 }
 
-/** 智能动感模式「随拍开花」这一帧的输入：节拍表（按时刻排好）、效果强度与曲目的动感系数。 */
+/** 智慧動感模式「隨拍開花」這一幀的輸入：節拍表（按時刻排好）、效果強度與曲目的動感係數。 */
 export interface HanabiBeatSource {
     events: readonly BeatFxEvent[];
     strength: number;
@@ -99,35 +99,35 @@ export interface HanabiBeatSource {
 export interface HanabiScene {
     view: Container;
     timeline: Timeline;
-    /** 各镜头预先算好的烟花事件（调试与测试用）。 */
+    /** 各鏡頭預先算好的煙花事件（除錯與測試用）。 */
     events: Array<{ bursts: BurstEvent[]; launches: LaunchEvent[] }>;
-    /** time 时刻所在镜头的素材插入层。 */
+    /** time 時刻所在鏡頭的素材插入層。 */
     midLayer: (time: number) => Container | null;
     camera: (time: number) => TransformParams;
     rest: TransformParams;
-    /** beats 不为 null 时按节拍表在夜空里放「随拍开花」的烟花（见 hanabiBeatFx.ts）。 */
+    /** beats 不為 null 時按節拍表在夜空裡放「隨拍開花」的煙花（見 hanabiBeatFx.ts）。 */
     update: (time: number, beats?: HanabiBeatSource | null) => void;
-    /** 提前备好马上要出场的镜头，一次只做一件贵的事；做了返回 true（运行时在空闲的帧里调）。 */
+    /** 提前備好馬上要出場的鏡頭，一次只做一件貴的事；做了返回 true（執行時在空閒的幀裡調）。 */
     prepare: (time: number) => boolean;
     setLayerVisibility: (layers: { graphics: boolean; text: boolean; mid: boolean }) => void;
     destroy: () => void;
 }
 
-/** 一个镜头烟花精灵池的上限（同时可见的镜头一般不超过两个，整单元约 1500）。 */
+/** 一個鏡頭煙花精靈池的上限（同時可見的鏡頭一般不超過兩個，整單元約 1500）。 */
 const SHOT_PARTICLES = 750;
-/** 镜头出场前多少秒开始备（画字形图集、建烟花池与拼贴），备好的在出场前不放。 */
+/** 鏡頭出場前多少秒開始備（畫字形圖集、建煙花池與拼貼），備好的在出場前不放。 */
 const PREPARE_AHEAD = 1.5;
-/** 被唱到的小烟花、碎成火花的退场，一个镜头最多放多少朵。 */
+/** 被唱到的小煙花、碎成火花的退場，一個鏡頭最多放多少朵。 */
 const MAX_SUNG_BURSTS = 28;
 const MAX_DISSOLVE_BURSTS = 24;
-/** 退场碎成火花时，每个字心放的小火花。 */
+/** 退場碎成火花時，每個字心放的小火花。 */
 const DISSOLVE_SPARK: BurstSpec = { kind: 'botan', count: 10, radius: 0.03, duration: 0.65, colors: [0, 1, 2], trail: 0.25, twinkle: 0.6 };
-/** 间奏的连发里轮换的烟花。 */
+/** 間奏的連發裡輪換的煙花。 */
 const BRIDGE_KINDS: BurstSpec['kind'][] = ['mine', 'senrin', 'kiku', 'botan', 'ring', 'crossette', 'willow-ring', 'strobe'];
 
 const MOTION: Record<Theme['animationIntensity'], number> = { calm: 0.6, normal: 1, chaotic: 1.4 };
 
-/** 文字视图本地坐标 → 镜头容器坐标（视图自己的位置 / 缩放 / 旋转）。 */
+/** 文字檢視本地座標 → 鏡頭容器座標（檢視自己的位置 / 縮放 / 旋轉）。 */
 const toShot = (view: Container, x: number, y: number) => {
     const px = (x - view.pivot.x) * view.scale.x;
     const py = (y - view.pivot.y) * view.scale.y;
@@ -142,7 +142,7 @@ const sungRange = (line: Line | null) => {
     return { first: words[0]!.startTime, last: Math.max(...words.map(word => word.endTime)) };
 };
 
-/** 从一串里等距取不超过 max 个。 */
+/** 從一串裡等距取不超過 max 個。 */
 const thin = <T>(items: T[], max: number) => {
     if (items.length <= max) return items;
     const step = items.length / max;
@@ -204,8 +204,8 @@ export const createHanabiScene = (pixi: PixiModule, options: HanabiSceneOptions)
             camera: shot.profile.camera,
         };
     });
-    // 世界旋转，贯穿整个单元一直在转：镜头内慢转（约 11°/秒，长镜头慢一些），镜头边界跟着上升再甩过 34°–80°（都乘 tuning.spin），
-    // 像一路旋着往上走。单元从整首歌的方向（options.spinDirection）起转，偶尔换向、单元结束前转回来（timeline.ts 的 planSpin）。
+    // 世界旋轉，貫穿整個單元一直在轉：鏡頭內慢轉（約 11°/秒，長鏡頭慢一些），鏡頭邊界跟著上升再甩過 34°–80°（都乘 tuning.spin），
+    // 像一路旋著往上走。單元從整首歌的方向（options.spinDirection）起轉，偶爾換向、單元結束前轉回來（timeline.ts 的 planSpin）。
     const { angles: spinAngles, drift: spinDrift } = planSpin(options.shots.map(shot => shot.endTime - shot.startTime), {
         amount: graphicsOn ? Math.max(0, tuning.spin) : 0,
         direction: options.spinDirection ?? 1,
@@ -215,7 +215,7 @@ export const createHanabiScene = (pixi: PixiModule, options: HanabiSceneOptions)
         unitStart: options.startTime,
         unitEnd: options.endTime,
         height,
-        // 借给别的包时（只画字）字要停在宿主的文字区里，不随世界上漂。
+        // 借給別的包時（只畫字）字要停在宿主的文字區裡，不隨世界上漂。
         riseSpeed: graphicsOn ? Math.max(0, tuning.riseSpeed) : 0,
         motion: motion * Math.max(0, tuning.textMotion),
         exitStart: options.exitStart ?? null,
@@ -232,7 +232,7 @@ export const createHanabiScene = (pixi: PixiModule, options: HanabiSceneOptions)
     spin.addChild(world);
     view.addChild(stage);
 
-    // 环境层整单元一份，按屏幕坐标画、自己做视差，所以放在世界外面。
+    // 環境層整單元一份，按螢幕座標畫、自己做視差，所以放在世界外面。
     const lead = options.shots[0];
     const distantRate = options.shots.reduce((sum, shot) => sum + ({ quiet: 0.08, neutral: 0.2, loud: 0.35 }[shot.profile.mood]), 0)
         / Math.max(options.shots.length, 1);
@@ -250,7 +250,7 @@ export const createHanabiScene = (pixi: PixiModule, options: HanabiSceneOptions)
             distantBursts: distantRate,
         })
         : null;
-    // 拼贴纹理整单元一份缓存（一段里贴纸、色带的组合会重复）；单元销毁时一起放。
+    // 拼貼紋理整單元一份快取（一段裡貼紙、色帶的組合會重複）；單元銷燬時一起放。
     const collageOn = graphicsOn && tuning.collage > 0;
     const motifs = options.motifs && options.motifs.length > 0 ? options.motifs : ['HANABI', '花火'];
     const collageCache: CollageTextureCache | null = collageOn
@@ -274,12 +274,12 @@ export const createHanabiScene = (pixi: PixiModule, options: HanabiSceneOptions)
     if (ambient) stage.addChild(ambient.front);
     if (unitCollage) stage.addChild(unitCollage.front);
 
-    // 辉光整单元一个 filter，挂在各镜头的烟花层上；分辨率与级数按画质档（hanabiTuning.ts）。
+    // 輝光整單元一個 filter，掛在各鏡頭的煙花層上；解析度與級數按畫質檔（hanabiTuning.ts）。
     const glow = graphicsOn && tuning.glow > 0
         ? createHanabiGlow(pixi, Math.min(2, tuning.glow), resolveHanabiGlowQuality(width, height, options.resolution, tuning.renderQuality))
         : null;
 
-    /** 画面坐标 (sx, sy) 在 time 时刻对应的镜头容器坐标（不计镜头内运镜）。 */
+    /** 畫面座標 (sx, sy) 在 time 時刻對應的鏡頭容器座標（不計鏡頭內運鏡）。 */
     const screenToShot = (built: { region: HanabiProfile['region']; timing: ShotTiming }, sx: number, sy: number, time: number) => ({
         x: sx - built.region.cx * width,
         y: sy - (built.region.cy * height + built.timing.worldY + timeline.rise(time)),
@@ -324,7 +324,7 @@ export const createHanabiScene = (pixi: PixiModule, options: HanabiSceneOptions)
             : null;
         if (text) {
             container.addChild(text.view);
-            // 素材层插在色块与字之间：字在哪个容器里，就插在那个容器里字的前面。
+            // 素材層插在色塊與字之間：字在哪個容器裡，就插在那個容器裡字的前面。
             const glyphParent = text.glyphs.parent;
             if (glyphParent) glyphParent.addChildAt(mid, glyphParent.getChildIndex(text.glyphs));
             else container.addChild(mid);
@@ -332,7 +332,7 @@ export const createHanabiScene = (pixi: PixiModule, options: HanabiSceneOptions)
             container.addChild(mid);
         }
         container.addChild(ornFront, collageFront);
-        // 反向转回这个镜头的角度，转轴是这个镜头定格时的画面中心：世界转到 timing.spin（镜头中点）时它正好是原来的构图。
+        // 反向轉回這個鏡頭的角度，轉軸是這個鏡頭定格時的畫面中心：世界轉到 timing.spin（鏡頭中點）時它正好是原來的構圖。
         const holder = new pixi.Container();
         holder.pivot.set(width / 2, height / 2 + timing.worldY);
         holder.position.set(width / 2, height / 2 + timing.worldY);
@@ -491,8 +491,8 @@ export const createHanabiScene = (pixi: PixiModule, options: HanabiSceneOptions)
     const activeBursts: BurstEvent[] = [];
     const activeLaunches: LaunchEvent[] = [];
 
-    // 「随拍开花」：每拍的烟花算一次就缓存（按拍的时刻），换节拍表或强度时清掉。烟花开在那一拍所在的镜头里，
-    // 位置按那一拍时的画面换算，跟着这个镜头一起上升、旋转。
+    // 「隨拍開花」：每拍的煙花算一次就快取（按拍的時刻），換節拍表或強度時清掉。煙花開在那一拍所在的鏡頭裡，
+    // 位置按那一拍時的畫面換算，跟著這個鏡頭一起上升、旋轉。
     interface BeatPlaced { shot: number; burst: BurstEvent; launch: LaunchEvent | null }
     const beatCache = new Map<number, BeatPlaced | null>();
     let beatCacheEvents: readonly BeatFxEvent[] | null = null;
@@ -532,7 +532,7 @@ export const createHanabiScene = (pixi: PixiModule, options: HanabiSceneOptions)
             beatCacheStrength = beats.strength;
             beatCacheScale = beats.trackScale;
         }
-        // 正在燃烧的拍（开花后 HANABI_BEAT_SHELL_LIFE 秒内）与马上要升空到达的拍。
+        // 正在燃燒的拍（開花後 HANABI_BEAT_SHELL_LIFE 秒內）與馬上要升空到達的拍。
         const until = time + LAUNCH_DURATION;
         for (let index = firstBeatAtOrAfter(beats.events, time - HANABI_BEAT_SHELL_LIFE); index < beats.events.length; index += 1) {
             const event = beats.events[index]!;
@@ -561,7 +561,7 @@ export const createHanabiScene = (pixi: PixiModule, options: HanabiSceneOptions)
             const visible = time >= item.lifeStart && time <= item.lifeEnd;
             item.container.visible = visible;
             if (!visible) {
-                // 提前备好、马上要出场的留着（prepare），其余放掉。
+                // 提前備好、馬上要出場的留著（prepare），其餘放掉。
                 if (time < item.lifeStart - PREPARE_AHEAD || time > item.lifeEnd) releaseRig(item);
                 return;
             }
@@ -589,8 +589,8 @@ export const createHanabiScene = (pixi: PixiModule, options: HanabiSceneOptions)
     };
 
     /**
-     * 运行时在空闲的帧里调：给 PREPARE_AHEAD 秒内要出场的镜头做一件贵的事——画字形图集，或建烟花池、装饰件与拼贴
-     * （拼贴纹理现画）。做了返回 true。没备好的镜头出场那一帧照样会自己补上，只是那一帧更重。
+     * 執行時在空閒的幀裡調：給 PREPARE_AHEAD 秒內要出場的鏡頭做一件貴的事——畫字形圖集，或建煙花池、裝飾件與拼貼
+     * （拼貼紋理現畫）。做了返回 true。沒備好的鏡頭出場那一幀照樣會自己補上，只是那一幀更重。
      */
     const prepare = (time: number) => {
         for (const item of built) {
@@ -628,13 +628,13 @@ export const createHanabiScene = (pixi: PixiModule, options: HanabiSceneOptions)
             unitCollage?.destroy();
             glow?.destroy();
             view.destroy({ children: true });
-            // 拼贴纹理最后放：显示树里的精灵都已经销毁。
+            // 拼貼紋理最後放：顯示樹裡的精靈都已經銷燬。
             collageCache?.destroy();
         },
     };
 };
 
-// ─── 烟花事件（构建时算好） ─────────────────────────────────────────────
+// ─── 煙花事件（建置時算好） ─────────────────────────────────────────────
 
 interface PlanInput {
     shot: HanabiSceneShot;
@@ -652,8 +652,8 @@ interface PlanInput {
 }
 
 /**
- * 一个镜头的烟花：主烟花（文字入场时开，burstAt 决定位置，带升空尾迹）、被唱到的字各放一朵小花、
- * 碎成火花的退场；间奏镜头是一串スターマイン / 千輪。位置都在镜头容器坐标里。
+ * 一個鏡頭的煙花：主煙花（文字入場時開，burstAt 決定位置，帶升空尾跡）、被唱到的字各放一朵小花、
+ * 碎成火花的退場；間奏鏡頭是一串スターマイン / 千輪。位置都在鏡頭容器座標裡。
  */
 const planShotEvents = (input: PlanInput): { bursts: BurstEvent[]; launches: LaunchEvent[]; mains: BurstEvent[] } => {
     const { shot, index, timing, palette, text, region, width, height, unit, tuning } = input;
@@ -665,7 +665,7 @@ const planShotEvents = (input: PlanInput): { bursts: BurstEvent[]; launches: Lau
     const launchColor = palette.glow;
     const withLaunch = profile.launch && tuning.launches;
 
-    /** 从画面底边升到 (x, y)（镜头坐标），到达时刻 = arrive。 */
+    /** 從畫面底邊升到 (x, y)（鏡頭座標），到達時刻 = arrive。 */
     const launchTo = (x: number, y: number, arrive: number, key: string) => {
         const at = arrive - LAUNCH_DURATION;
         const bottom = locate(0, height * 1.03, at).y;
@@ -686,7 +686,7 @@ const planShotEvents = (input: PlanInput): { bursts: BurstEvent[]; launches: Lau
         : {});
 
     if (shot.isBridge) {
-        // 间奏：スターマイン / 千輪 连发，沿画面随机高处开，每朵都有尾迹（スターマイン 从底边喷）。
+        // 間奏：スターマイン / 千輪 連發，沿畫面隨機高處開，每朵都有尾跡（スターマイン 從底邊噴）。
         const from = timing.start + 0.15;
         const to = timing.end - 0.3;
         const duration = Math.max(0, to - from);
@@ -713,7 +713,7 @@ const planShotEvents = (input: PlanInput): { bursts: BurstEvent[]; launches: Lau
     const centerX = bounds.x + bounds.width / 2;
     const centerY = bounds.y + bounds.height / 2;
 
-    // 主烟花。
+    // 主煙花。
     const mains: BurstEvent[] = [];
     const main = profile.burst;
     if (main) {
@@ -724,7 +724,7 @@ const planShotEvents = (input: PlanInput): { bursts: BurstEvent[]; launches: Lau
         const maxX = width * 0.42;
         const points: Array<{ x: number; y: number; at: number }> = [];
         if (main.kind === 'mine') {
-            // スターマイン 从画面底边往上喷。
+            // スターマイン 從畫面底邊往上噴。
             const sx = profile.burstAt === 'sides' ? [0.25, 0.75] : [0.3 + random() * 0.4];
             sx.forEach((x, k) => points.push({ x: x * width - region.cx * width, y: height * 0.94 - region.cy * height, at: at + k * 0.15 }));
         } else if (profile.burstAt === 'behind') {
@@ -736,7 +736,7 @@ const planShotEvents = (input: PlanInput): { bursts: BurstEvent[]; launches: Lau
             points.push({ x: centerX - dx, y: Math.max(minY, centerY - radius * 0.3), at });
             points.push({ x: centerX + dx, y: Math.max(minY, centerY - radius * 0.3), at: at + 0.15 });
         } else {
-            // sky：画面上方随机的高处（按镜头定格时的画面换算）。
+            // sky：畫面上方隨機的高處（按鏡頭定格時的畫面換算）。
             const settled = timing.enterAt + 0.6;
             const p = locate(width * (0.2 + random() * 0.6), height * (0.12 + random() * 0.22), settled);
             points.push({ x: p.x, y: p.y, at });
@@ -770,7 +770,7 @@ const planShotEvents = (input: PlanInput): { bursts: BurstEvent[]; launches: Lau
                 });
             });
         }
-        // 碎成火花的退场：每个字心放一朵小火花。
+        // 碎成火花的退場：每個字心放一朵小火花。
         if (profile.text.exit === 'dissolve') {
             const chosen = thin(glyphs, MAX_DISSOLVE_BURSTS);
             const step = Math.min(0.05, (timing.exitDuration * 0.6) / Math.max(chosen.length, 1));

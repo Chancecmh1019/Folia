@@ -4,10 +4,10 @@ import type { LumiereProfile } from '../types';
 import { ellipse, fan, familyOf, GLARE, MOTES, rig, shaft, STARFALL, DOWN } from './base';
 
 // src/components/visualizer/lumiere/rigs/zenith.ts
-// 天光族（顶光，参考图的主调）：10 个光位。排版分配 4 横 / 3 竖 / 3 纵横。
+// 天光族（頂光，參考圖的主調）：10 個光位。排版分配 4 橫 / 3 豎 / 3 縱橫。
 const zenith = familyOf('zenith');
 
-/** 天井（n）：顶部单柱光，光内烟雾上升，量角器光环与取景框。参考图。 */
+/** 天井（n）：頂部單柱光，光內煙霧上升，量角器光環與取景框。參考圖。 */
 export const zenithShaft = zenith({
     kind: 'zenith-shaft',
     label: '天井',
@@ -18,7 +18,7 @@ export const zenithShaft = zenith({
     starfall: STARFALL,
 });
 
-/** 扇光（l）：顶部光源散出五道扇形放射细光束，缓慢张合。 */
+/** 扇光（l）：頂部光源散出五道扇形放射細光束，緩慢張合。 */
 export const zenithFan = zenith({
     kind: 'zenith-fan',
     label: '扇光',
@@ -32,7 +32,7 @@ export const zenithFan = zenith({
     starfall: { ...STARFALL, rain: 110, rainSpread: 0.6 },
 });
 
-/** 圣环（n）：光柱 + 大号量角器光环，光源眩光更大。 */
+/** 聖環（n）：光柱 + 大號量角器光環，光源眩光更大。 */
 export const zenithHalo = zenith({
     kind: 'zenith-halo',
     label: '聖環',
@@ -49,7 +49,7 @@ export const zenithHalo = zenith({
     starfall: STARFALL,
 });
 
-/** 游光（q）：一道光柱左右大幅摆动，扫过字行。 */
+/** 遊光（q）：一道光柱左右大幅擺動，掃過字行。 */
 export const zenithDrift = zenith({
     kind: 'zenith-drift',
     label: '遊光',
@@ -60,7 +60,7 @@ export const zenithDrift = zenith({
     camera: { push: 0.02, driftX: 0.01, driftY: 0 },
 });
 
-/** 双柱（n）：两道平行顶光，字在两柱之间，光柱缓慢相向摆动。 */
+/** 雙柱（n）：兩道平行頂光，字在兩柱之間，光柱緩慢相向擺動。 */
 export const zenithTwin = zenith({
     kind: 'zenith-twin',
     label: '雙柱',
@@ -77,7 +77,7 @@ export const zenithTwin = zenith({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 光雨（l）：细密的竖直光线如雨落下，光雨很密。 */
+/** 光雨（l）：細密的豎直光線如雨落下，光雨很密。 */
 export const zenithRain = zenith({
     kind: 'zenith-rain',
     label: '光雨',
@@ -91,7 +91,7 @@ export const zenithRain = zenith({
     starfall: { ...STARFALL, rain: 220, rainSpeed: 0.45, rainSpread: 1.4, brightness: 1.1 },
 });
 
-/** 光井（q）：窄光柱落在字下的一个圆形光斑上，四周全暗。 */
+/** 光井（q）：窄光柱落在字下的一個圓形光斑上，四周全暗。 */
 export const zenithWell = zenith({
     kind: 'zenith-well',
     label: '光井',
@@ -110,8 +110,8 @@ export const zenithWell = zenith({
 });
 
 /**
- * 冠冕（l）：天井的光位加上更大的光源眩光，唱到的字里约四成各冒出一个小十字（EVA 式），
- * 连成一串，光偏橙红。给副歌与高潮用。
+ * 冠冕（l）：天井的光位加上更大的光源眩光，唱到的字裡約四成各冒出一個小十字（EVA 式），
+ * 連成一串，光偏橙紅。給副歌與高潮用。
  */
 export const zenithCrown = zenith({
     kind: 'zenith-crown',
@@ -126,7 +126,7 @@ export const zenithCrown = zenith({
     camera: { push: 0.05, driftX: 0, driftY: -0.01 },
 });
 
-/** 垂降（n）：光柱自上而下伸长（每个镜头开头 3 秒），碰到字时点亮。 */
+/** 垂降（n）：光柱自上而下伸長（每個鏡頭開頭 3 秒），碰到字時點亮。 */
 export const zenithDescent = zenith({
     kind: 'zenith-descent',
     label: '垂降',
@@ -137,7 +137,7 @@ export const zenithDescent = zenith({
     starfall: { ...STARFALL, rain: 40 },
 });
 
-/** 余烬（q）：光柱将熄，只剩烟里的暖色余光与上飘的火星。 */
+/** 餘燼（q）：光柱將熄，只剩煙裡的暖色餘光與上飄的火星。 */
 export const zenithEmber = zenith({
     kind: 'zenith-ember',
     label: '餘燼',

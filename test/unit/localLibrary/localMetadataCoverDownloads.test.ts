@@ -104,7 +104,7 @@ describe('cacheAutoMatchedCover', () => {
         warn.mockRestore();
     });
 
-    // 低-5：不靠 AbortSignal.any（Safari 17.4 以前没有）。
+    // 低-5：不靠 AbortSignal.any（Safari 17.4 以前沒有）。
     it('downloads, and follows the caller\'s signal, where AbortSignal.any is missing', async () => {
         const any = AbortSignal.any;
         Object.defineProperty(AbortSignal, 'any', { value: undefined, configurable: true, writable: true });

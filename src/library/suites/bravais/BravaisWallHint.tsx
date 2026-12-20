@@ -2,13 +2,13 @@ import React, { type Ref } from 'react';
 import type { BravaisWallHint as BravaisWallHintModel } from './bravaisSeamModels';
 
 // src/library/suites/bravais/BravaisWallHint.tsx
-// 空墙上的说明（层描述的 wall.hint，文案见 bravaisEmptyWallHint）：在墙面上画一段淡色的大字，当作墙的背景——在两半墙之上、
-// 缝之下，不接指针（拖动、点空白处照常落到墙上）。横向区间每帧由 useBravaisFrame 写（缝两侧较宽的那一边，wallHintSpan），
-// 这里只管文字与显隐：一直挂着，没有说明时淡出（文字留到淡完），换了一条说明时新文字淡入。
+// 空牆上的說明（層描述的 wall.hint，文案見 bravaisEmptyWallHint）：在牆面上畫一段淡色的大字，當作牆的背景——在兩半牆之上、
+// 縫之下，不接指標（拖動、點空白處照常落到牆上）。橫向區間每幀由 useBravaisFrame 寫（縫兩側較寬的那一邊，wallHintSpan），
+// 這裡只管文字與顯隱：一直掛著，沒有說明時淡出（文字留到淡完），換了一條說明時新文字淡入。
 
 const BravaisWallHint: React.FC<{
     ref?: Ref<HTMLDivElement>;
-    /** 此刻要画的说明；淡出途中是上一条。 */
+    /** 此刻要畫的說明；淡出途中是上一條。 */
     hint: BravaisWallHintModel | null;
     shown: boolean;
 }> = ({ ref, hint, shown }) => (

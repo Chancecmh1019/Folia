@@ -23,7 +23,7 @@ const COMMUNITY_MODS_SETTING_KEY = 'MOD_COMMUNITY_ENABLED';
 const COMMUNITY_GATED_TIERS = Object.freeze(new Set(['user', 'resources']));
 
 /**
- * An official source mod: a source mod whose signature checks out as `verified`, the state the app labels 官方认证 —
+ * An official source mod: a source mod whose signature checks out as `verified`, the state the app labels 官方認證 —
  * a key of the official or the reviewed (CI) channel in trustedKeys.cjs, not the beta one.
  */
 const isOfficialSourceMod = (manifest, signature) => Boolean(

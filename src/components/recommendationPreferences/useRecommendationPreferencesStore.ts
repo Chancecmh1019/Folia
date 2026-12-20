@@ -5,10 +5,10 @@ import type { RecommendationPreferenceEntry, RecommendationPreferences } from '.
 import { changesOf, defaultDraftOf, draftOf, type PreferenceDraft } from './preferenceDraft';
 
 // src/components/recommendationPreferences/useRecommendationPreferencesStore.ts
-// 推荐偏好面板的状态：打开时读一次当前账号的偏好；「保存」交草稿，「重置」直接交默认值。
-// 换了平台或账号、读或存的答复晚到，都不再写进面板；同一个账号同一时间只存一次。存过之后要不要重读每日推荐，由 omni 通知各处。
+// 推薦偏好面板的狀態：開啟時讀一次當前賬號的偏好；「儲存」交草稿，「重置」直接交預設值。
+// 換了平臺或賬號、讀或存的答覆晚到，都不再寫進面板；同一個賬號同一時間只存一次。存過之後要不要重讀每日推薦，由 omni 通知各處。
 
-/** 偏好属于谁：已登录的平台加账号；没登录或平台不支持时是 null。 */
+/** 偏好屬於誰：已登入的平臺加賬號；沒登入或平臺不支援時是 null。 */
 export const currentPreferencesOwner = (): string | null => {
     const { activeProviderId, accounts } = useOnlineProviderAccountStore.getState();
     const account = accounts[activeProviderId];
@@ -17,21 +17,21 @@ export const currentPreferencesOwner = (): string | null => {
     return `${activeProviderId}:${String(account.user.id)}`;
 };
 
-/** 账号这一侧变了（换平台、换账号、登出）的记号：面板开着时它一变就重读。 */
+/** 賬號這一側變了（換平臺、換賬號、登出）的記號：面板開著時它一變就重讀。 */
 export const selectPreferencesAccountKey = (state: ReturnType<typeof useOnlineProviderAccountStore.getState>): string => {
     const account = state.accounts[state.activeProviderId];
     return `${state.activeProviderId}:${account?.status ?? 'unknown'}:${account?.user ? String(account.user.id) : ''}`;
 };
 
-/** 命令面板里「偏好设置」出现的条件。 */
+/** 命令面板裡「偏好設定」出現的條件。 */
 export const isRecommendationPreferencesOffered = (): boolean => currentPreferencesOwner() !== null;
 
-/** 平台声明了这个入口、而且现在能用。 */
+/** 平臺聲明瞭這個入口、而且現在能用。 */
 export const offersRecommendationPreferencesAt = (entry: RecommendationPreferenceEntry): boolean => (
     isRecommendationPreferencesOffered() && omni.getRecommendationPreferenceEntries().includes(entry)
 );
 
-/** 一次保存的结果：确认了、存了但没确认、没有改动、失败、已经不是这个账号了、正在存。 */
+/** 一次儲存的結果：確認了、存了但沒確認、沒有改動、失敗、已經不是這個賬號了、正在存。 */
 export type PreferencesSaveOutcome = 'confirmed' | 'unconfirmed' | 'unchanged' | 'failed' | 'stale' | 'busy';
 
 type RecommendationPreferencesState = {
@@ -48,7 +48,7 @@ type RecommendationPreferencesState = {
 
 const isAbort = (error: unknown): boolean => error instanceof Error && error.name === 'AbortError';
 
-// 保存属于账号，不属于某次打开。等写入结束再读，避免重开时读到旧值。
+// 儲存屬於賬號，不屬於某次開啟。等寫入結束再讀，避免重開時讀到舊值。
 const pendingSaves = new Map<string, Promise<void>>();
 
 export const useRecommendationPreferencesStore = create<RecommendationPreferencesState>((set, get) => ({
@@ -60,7 +60,7 @@ export const useRecommendationPreferencesStore = create<RecommendationPreference
     saving: false,
 
     open: async () => {
-        // 每次重新读取都领一个号，晚到的读取和保存按它认出来。
+        // 每次重新讀取都領一個號，晚到的讀取和儲存按它認出來。
         const mine = get().openTicket + 1;
         const owner = currentPreferencesOwner();
         const pending = owner ? pendingSaves.get(owner) : undefined;
@@ -106,7 +106,7 @@ export const useRecommendationPreferencesStore = create<RecommendationPreference
             const result = await omni.saveRecommendationPreferences(changes);
             console.info('[RecommendationPreferences] saved', { changed: Object.keys(changes).length, confirmed: result.confirmed });
             if (currentPreferencesOwner() !== owner) return 'stale';
-            // 确认了才把这次的值当成账号现在的值；没确认就保持读到的，改动还在草稿里。
+            // 確認了才把這次的值當成賬號現在的值；沒確認就保持讀到的，改動還在草稿裡。
             if (mine === get().openTicket && result.confirmed) {
                 set({
                     preferences: { ...preferences, items: preferences.items.map(item => (

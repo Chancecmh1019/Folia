@@ -78,7 +78,7 @@ const replaceRows = (layout: SubtitleOverlayLayout, rows: SubtitleOverlayRowSour
 /**
  * The layout with another number of rows. A single row grows into a stack under the current line, and
  * going down to one row keeps the first translation or romanization row (the current line when it has
- * none), so 单行翻译 -> 双行 -> 单行 comes back to translation. A stack keeps its first row; a row added
+ * none), so 單行翻譯 -> 雙行 -> 單行 comes back to translation. A stack keeps its first row; a row added
  * under it is the content the stack does not show yet.
  */
 export const withSubtitleOverlayRowCount = (
@@ -104,8 +104,8 @@ export const withSubtitleOverlayRowCount = (
 /**
  * The layout with one row's content changed; the layout as it was when that row cannot show that content.
  * The row count stays. A first row changed to what a row under it already shows moves that row on to content
- * the stack does not show yet, so 当前句 + 翻译 with 翻译 picked for the first row becomes 翻译 + 罗马音, not a
- * stack that says 翻译 twice.
+ * the stack does not show yet, so 當前句 + 翻譯 with 翻譯 picked for the first row becomes 翻譯 + 羅馬音, not a
+ * stack that says 翻譯 twice.
  */
 export const withSubtitleOverlayRow = (
     layout: SubtitleOverlayLayout,
@@ -125,7 +125,7 @@ export const withSubtitleOverlayRow = (
 };
 
 /**
- * The layout a user had before the bottom subtitle got its own rows, read off their 副字幕内容: the
+ * The layout a user had before the bottom subtitle got its own rows, read off their 副字幕內容: the
  * same single row for translation or romanization; romanization + translation under the current line
  * for 'both'; and for 'none', whose overlay previewed the coming lyrics, the current line and the next.
  */

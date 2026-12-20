@@ -3,10 +3,10 @@ import { isGridLibraryActive } from '../../../../library/app/gridLibraryActive';
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/grid3dCardStyle.target.ts
-// 设置 · 主页与歌单 · 主页里的「歌单卡片样式」。
+// 設定 · 主頁與歌單 · 主頁裡的「歌單卡片樣式」。
 //
-// 只有两个选项，但它换掉的是首页最显眼的那一整排东西 —— 而选项名（「纯图片封面」
-// 「拍立得卡片」）在不切过去看一眼的情况下很难对上具体长什么样。这一章就是替人切那一眼。
+// 只有兩個選項，但它換掉的是首頁最顯眼的那一整排東西 —— 而選項名（「純圖片封面」
+// 「拍立得卡片」）在不切過去看一眼的情況下很難對上具體長什麼樣。這一章就是替人切那一眼。
 
 const panel = {
     kind: 'synthetic',
@@ -61,7 +61,7 @@ export default {
     category: 'appearance',
     summaryKey: 'ponder.summaries.grid3d_card_style',
     hoverSelector: '[data-settings-row="grid3dCardStyle"]',
-    // 只有网格界面有这一行（设置页同一个谓词），别的资料库界面下无处可讲。
+    // 只有網格介面有這一行（設定頁同一個謂詞），別的資料庫介面下無處可講。
     isAvailable: isGridLibraryActive,
     relatedTargetIds: ['grid-view-card-settings', 'lattice-style-settings', 'settings-page'],
     scenes: [styles],

@@ -9,7 +9,7 @@ import type { LyricMatchSource } from '../../../utils/lyrics/matchResult';
 import { LoadingBars } from '../../shared/LoadingBars';
 
 // src/components/modal/lyric-match/LyricPreviewPanel.tsx
-// 歌词预览面板组件：支持逐字高亮与自适应水平滚动，切换行带平滑淡入淡出动画，右上角绝对定位状态标签。
+// 歌詞預覽面板元件：支援逐字高亮與自適應水平滾動，切換行帶平滑淡入淡出動畫，右上角絕對定位狀態標籤。
 
 interface LyricPreviewPanelProps {
     selectedResult: SongResult | null;
@@ -75,19 +75,19 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
     const [display, setDisplay] = useState<RemoteLyricDisplay>(EMPTY_DISPLAY);
     const displayRef = useRef(display);
     
-    // DOM 引用及滚动状态 Ref
+    // DOM 引用及滾動狀態 Ref
     const containerRef = useRef<HTMLDivElement | null>(null);
     const wordRefs = useRef<HTMLElement[]>([]);
     const singleLineRef = useRef<HTMLSpanElement | null>(null);
     const wordCentersRef = useRef<number[]>([]);
     const scrollMetricsRef = useRef({ containerWidth: 0, maxScroll: 0 });
 
-    // 同步更新显示 Ref，以便在全局 change 事件中使用最新值
+    // 同步更新顯示 Ref，以便在全域性 change 事件中使用最新值
     useEffect(() => {
         displayRef.current = display;
     }, [display]);
 
-    // 选中曲目或源变更时，同步清空歌词并开启 loading，避免旧歌词闪烁
+    // 選中曲目或源變更時，同步清空歌詞並開啟 loading，避免舊歌詞閃爍
     if (selectedResult && (selectedResult.id !== prevResultId || source !== prevSource)) {
         setPrevResultId(selectedResult.id);
         setPrevSource(source);
@@ -97,7 +97,7 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
         setDisplay(EMPTY_DISPLAY);
     }
 
-    // 样式颜色配置
+    // 樣式顏色配置
     const textPrimary = isDaylight ? 'text-zinc-900' : 'text-white';
     const textSecondary = isDaylight ? 'text-zinc-500' : 'text-zinc-400';
     const borderColor = isDaylight ? 'border-black/5' : 'border-white/10';
@@ -107,7 +107,7 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
     const activeColor = isDaylight ? '#2563eb' : '#60a5fa';
     const mutedColor = isDaylight ? 'rgba(0, 0, 0, 0.35)' : 'rgba(255, 255, 255, 0.3)';
 
-    // 获取并解析预览歌词
+    // 取得並解析預覽歌詞
     useEffect(() => {
         if (!selectedResult) {
             setLyricData(null);
@@ -161,7 +161,7 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
     }, [selectedResult?.id, selectedResult?.amllDbPlatform, source, retryTrigger, t]);
 
     /**
-     * 测量并记录滚动参数，计算各个字符/单词的中点，防范 text-center 下的溢出截断
+     * 測量並記錄滾動引數，計算各個字元/單詞的中點，防範 text-center 下的溢位截斷
      */
     const measureScrollTargets = useCallback(() => {
         const container = containerRef.current;
@@ -171,7 +171,7 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
             return;
         }
 
-        // 临时将对齐方式重置为 left，以便准确测算容器原生的 scrollWidth
+        // 臨時將對齊方式重置為 left，以便準確測算容器原生的 scrollWidth
         container.style.textAlign = 'left';
 
         const containerWidth = container.clientWidth;
@@ -180,14 +180,14 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
         scrollMetricsRef.current = { containerWidth, maxScroll };
 
         if (maxScroll > 0) {
-            // 长度超出时采用靠左对齐，并记录各个字符的中点偏移
+            // 長度超出時採用靠左對齊，並記錄各個字元的中點偏移
             container.style.textAlign = 'left';
             wordCentersRef.current = wordRefs.current.map(child => {
                 if (!child) return 0;
                 return child.offsetLeft + child.offsetWidth / 2;
             });
         } else {
-            // 长度较短时直接居中对齐，不跑滚动
+            // 長度較短時直接居中對齊，不跑滾動
             container.style.textAlign = 'center';
             container.scrollLeft = 0;
             wordCentersRef.current = [];
@@ -195,10 +195,10 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
     }, []);
 
     /**
-     * 根据当前播放时间更新 DOM 节点上的渐变进度 (防范 React 重新渲染时序)
+     * 根據當前播放時間更新 DOM 節點上的漸變進度 (防範 React 重新渲染時序)
      */
     const updateLineProgress = useCallback((latest: number) => {
-        // 利用 DOM 自定义属性读取该单词的 start 和 end 字段，不受 React render 时序阻碍
+        // 利用 DOM 自定義屬性讀取該單詞的 start 和 end 欄位，不受 React render 時序阻礙
         wordRefs.current.forEach(node => {
             if (!node) return;
             const start = parseFloat(node.getAttribute('data-start') || '0');
@@ -221,7 +221,7 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
     }, [activeColor, mutedColor]);
 
     /**
-     * 根据高亮文字中点自动滚动容器，确保当前播放的字处于可视区居中位置
+     * 根據高亮文字中點自動滾動容器，確保當前播放的字處於可視區居中位置
      */
     const updateScroll = useCallback((latest: number) => {
         const container = containerRef.current;
@@ -258,7 +258,7 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
         container.scrollLeft = Math.max(0, Math.min(maxScroll, targetScroll));
     }, []);
 
-    // 订阅全局时间，触发极高性能的 DOM 直接高亮更新与滚动
+    // 訂閱全域性時間，觸發極高效能的 DOM 直接高亮更新與滾動
     useEffect(() => {
         const timeValue = (window as any).__folia_current_time;
         if (!timeValue || !lyricData || !lyricData.lines || lyricData.lines.length === 0) {
@@ -290,7 +290,7 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
         };
     }, [lyricData, updateLineProgress, updateScroll]);
 
-    // 窗口大小变更自适应重新测量
+    // 視窗大小變更自適應重新測量
     useEffect(() => {
         window.addEventListener('resize', measureScrollTargets);
         return () => window.removeEventListener('resize', measureScrollTargets);
@@ -303,7 +303,7 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
 
     const words = useMemo(() => currentLine?.words ?? [], [currentLine]);
 
-    // 重置并测量新行
+    // 重置並測量新行
     const setContainerRef = useCallback((node: HTMLDivElement | null) => {
         containerRef.current = node;
         if (node) {
@@ -320,7 +320,7 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
         }
     }, [measureScrollTargets, updateLineProgress, updateScroll, words.length]);
 
-    // 重置 word refs，防止多句词汇索引混淆
+    // 重置 word refs，防止多句詞彙索引混淆
     useEffect(() => {
         wordRefs.current = [];
     }, [currentLine]);
@@ -361,7 +361,7 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
         return null;
     }
 
-    // 检测当前歌词源包含的特征
+    // 檢測當前歌詞源包含的特徵
     const isWordByWord = !!lyricData.isWordByWord;
     const hasTranslation = lyricData.lines?.some(line => !!line.translation);
     const hasRomanization = lyricData.lines?.some(line => !!line.romanization);
@@ -391,7 +391,7 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
 
     return (
         <div className={`w-full flex-1 flex flex-col min-h-0 border rounded-xl relative ${previewBoxBg} overflow-hidden`}>
-            {/* 右上角绝对定位状态标签，最大程度为上部留出可用空间 */}
+            {/* 右上角絕對定位狀態標籤，最大程度為上部留出可用空間 */}
             <div className="absolute top-2.5 right-2.5 z-10 flex gap-1.5 pointer-events-none select-none">
                 {isWordByWord && (
                     <span className="flex items-center gap-0.5 text-[9px] px-1.5 py-0.5 bg-indigo-500/10 text-indigo-400 rounded font-medium border border-indigo-500/10 backdrop-blur-sm">
@@ -415,11 +415,11 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
                 )}
             </div>
 
-            {/* 逐字高亮与翻译/下一句预览区 */}
+            {/* 逐字高亮與翻譯/下一句預覽區 */}
             <div className="flex-1 flex flex-col items-center justify-center p-3 text-center min-h-0 relative">
                 {hasLyrics ? (
                     <div className="w-full max-w-full px-2 flex flex-col items-center justify-center">
-                        {/* 第一行：原词 (支持逐字高亮与滚动，带有行切换淡入淡出动效) */}
+                        {/* 第一行：原詞 (支援逐字高亮與滾動，帶有行切換淡入淡出動效) */}
                         <div className="w-full h-7 flex items-center justify-center overflow-hidden">
                             <AnimatePresence mode="wait">
                                 <motion.div
@@ -491,7 +491,7 @@ export const LyricPreviewPanel: React.FC<LyricPreviewPanelProps> = ({
                             </AnimatePresence>
                         </div>
                         
-                        {/* 第二行：翻译或下一句 (带有行切换淡入淡出动效) */}
+                        {/* 第二行：翻譯或下一句 (帶有行切換淡入淡出動效) */}
                         <div className="w-full h-5 flex items-center justify-center overflow-hidden mt-1.5">
                             <AnimatePresence mode="wait">
                                 <motion.p 

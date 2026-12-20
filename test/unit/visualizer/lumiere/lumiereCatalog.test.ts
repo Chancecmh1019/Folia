@@ -4,8 +4,8 @@ import { hasProfile, LUMIERE_FAMILY_DESCRIPTIONS, LUMIERE_FAMILY_LABELS, LUMIERE
 import { MAX_BEAMS, resolveBeams } from '@/components/visualizer/lumiere/light/rig';
 
 // test/unit/visualizer/lumiere/lumiereCatalog.test.ts
-// 绘光的光位目录：100 种（10 族 × 10），mood 合计与设计文档一致，每族排版 4 横 / 3 竖 / 3 纵横，每个光位都画得出来
-// （移植自 lumisynth test/unit/packs/lumiereCatalog.test.ts；文档表格在 lumisynth 仓库里，这里改为核对合计）。
+// 繪光的光位目錄：100 種（10 族 × 10），mood 合計與設計文件一致，每族排版 4 橫 / 3 豎 / 3 縱橫，每個光位都畫得出來
+// （移植自 lumisynth test/unit/packs/lumiereCatalog.test.ts；文件表格在 lumisynth 儲存庫裡，這裡改為核對合計）。
 describe('绘光光位目录', () => {
     it('10 族 × 10 种，kind 不重复、带族前缀，每族有名字与说明', () => {
         expect(LUMIERE_PROFILES).toHaveLength(100);

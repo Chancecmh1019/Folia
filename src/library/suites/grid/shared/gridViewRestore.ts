@@ -1,13 +1,13 @@
 // src/library/suites/grid/shared/gridViewRestore.ts
-// 「这个网格恢复后会聚焦到哪张卡片」的唯一真源。
+// 「這個網格恢復後會聚焦到哪張卡片」的唯一真源。
 //
-// 这条规则现在有两个消费者：恢复滚动/焦点的 effect，和移形换影入场的 hero 判定（扇形的
-// 放射原点必须是真正被居中的那张卡，从 index 0 放射会让整个级联歪掉）。两处各写一遍的
-// 后果是它们对筛选与焦点的处理会慢慢分叉，而分叉的表现只是「偶尔歪一点」，不会报错。
-// 所以索引解析放在这里，各自的时序守卫留在各自调用点。
+// 這條規則現在有兩個消費者：恢復滾動/焦點的 effect，和移形換影入場的 hero 判定（扇形的
+// 放射原點必須是真正被居中的那張卡，從 index 0 放射會讓整個級聯歪掉）。兩處各寫一遍的
+// 後果是它們對篩選與焦點的處理會慢慢分叉，而分叉的表現只是「偶爾歪一點」，不會報錯。
+// 所以索引解析放在這裡，各自的時序守衛留在各自呼叫點。
 //
-// 筛选词和「看到哪首」（条目键）存在跨 renderer 的浏览会话里；这里的 sessionStorage 记录只放
-// 网格自己的布局状态，键带完整的集合身份和版本号。旧版只按 id 存的记录不再读取。
+// 篩選詞和「看到哪首」（條目鍵）存在跨 renderer 的瀏覽會話裡；這裡的 sessionStorage 記錄只放
+// 網格自己的佈局狀態，鍵帶完整的集合身份和版本號。舊版只按 id 存的記錄不再讀取。
 
 export const GRID_VIEW_STATE_STORAGE_PREFIX = 'folia_gridview_state:v2:';
 
@@ -18,7 +18,7 @@ export type StoredGridViewNavigationState = {
     dragY: number;
 };
 
-/** 挂载时决定的恢复目标；`hadQuery` 表示恢复出来的会话带着筛选。 */
+/** 掛載時決定的恢復目標；`hadQuery` 表示恢復出來的會話帶著篩選。 */
 export type GridRestoreTarget = {
     entryKey: string | null;
     fallbackIndex: number;
@@ -29,7 +29,7 @@ export const gridViewStateStorageKey = (collectionIdentity: string): string => (
     `${GRID_VIEW_STATE_STORAGE_PREFIX}${collectionIdentity}`
 );
 
-/** 读网格的布局记录；读不到或格式不对时返回 null（并清掉坏记录）。 */
+/** 讀網格的佈局記錄；讀不到或格式不對時返回 null（並清掉壞記錄）。 */
 export const readStoredGridViewState = (storageKey: string | null): Partial<StoredGridViewNavigationState> | null => {
     if (!storageKey) return null;
     const raw = sessionStorage.getItem(storageKey);
@@ -44,8 +44,8 @@ export const readStoredGridViewState = (storageKey: string | null): Partial<Stor
 };
 
 /**
- * 恢复目标：会话里的语义焦点优先（另一个 renderer 也可能改过它），其次是网格自己记下的那张；
- * 都没有、也没有筛选时返回 null，表示没有需要恢复的东西。
+ * 恢復目標：會話裡的語義焦點優先（另一個 renderer 也可能改過它），其次是網格自己記下的那張；
+ * 都沒有、也沒有篩選時返回 null，表示沒有需要恢復的東西。
  */
 export const resolveGridRestoreTarget = (
     stored: Partial<StoredGridViewNavigationState> | null,
@@ -59,10 +59,10 @@ export const resolveGridRestoreTarget = (
 };
 
 /**
- * 解出恢复后的焦点索引（在当前展示的网格项里），必然落在 `[0, itemCount - 1]`；无法确定时返回 -1。
+ * 解出恢復後的焦點索引（在當前展示的網格項裡），必然落在 `[0, itemCount - 1]`；無法確定時返回 -1。
  *
- * 优先按条目键找（曲目可能在两次打开之间重排/增删，索引会漂），找不到再回退到记下的索引并夹紧。
- * 按键查找只比较字符串，不会为了找一张卡把整张歌单的网格项都塑形一遍。
+ * 優先按條目鍵找（曲目可能在兩次開啟之間重排/增刪，索引會漂），找不到再回退到記下的索引並夾緊。
+ * 按鍵查詢只比較字串，不會為了找一張卡把整張歌單的網格項都塑形一遍。
  */
 export const resolveGridRestoreIndex = ({
     target,
@@ -88,23 +88,23 @@ export const resolveGridRestoreIndex = ({
 };
 
 /**
- * 首次定位（把相机放到介绍卡上）只允许发生一次，而且必须没有会话要恢复。
+ * 首次定位（把相機放到介紹卡上）只允許發生一次，而且必須沒有會話要恢復。
  *
- * 为什么需要单独一条判据：触发它的 effect 依赖 `items.length`，而歌手页的专辑列表是
- * **分页追加**的 —— 用户点开某张卡、相机已经移过去之后，下一页数据落地会改变 length，
- * effect 再跑一次就把相机瞬移回介绍卡（表现就是「点完卡片过一会自己跳回歌手介绍」）。
- * 所以这里看的是「定位过没有」，而不是 length 变没变。
+ * 為什麼需要單獨一條判據：觸發它的 effect 依賴 `items.length`，而歌手頁的專輯列表是
+ * **分頁追加**的 —— 使用者點開某張卡、相機已經移過去之後，下一頁資料落地會改變 length，
+ * effect 再跑一次就把相機瞬移回介紹卡（表現就是「點完卡片過一會自己跳回歌手介紹」）。
+ * 所以這裡看的是「定位過沒有」，而不是 length 變沒變。
  *
- * `restoreApplied` 为真时也不该再定位：那一刻相机位置来自 sessionStorage，覆盖它等于把
- * 用户上次的浏览位置丢掉。
+ * `restoreApplied` 為真時也不該再定位：那一刻相機位置來自 sessionStorage，覆蓋它等於把
+ * 使用者上次的瀏覽位置丟掉。
  */
 export const shouldApplyInitialGridFocus = (state: {
     itemCount: number;
-    /** 已经做过一次初始定位。 */
+    /** 已經做過一次初始定位。 */
     hasAppliedInitialFocus: boolean;
-    /** 会话恢复已经应用。 */
+    /** 會話恢復已經應用。 */
     restoreApplied: boolean;
-    /** 有待恢复的会话但还没应用（例如过滤条件还没到位）。 */
+    /** 有待恢復的會話但還沒應用（例如過濾條件還沒到位）。 */
     restorePending: boolean;
 }): boolean => (
     state.itemCount > 0

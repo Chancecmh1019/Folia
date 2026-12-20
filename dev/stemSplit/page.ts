@@ -7,18 +7,18 @@ import type * as NodePath from 'path';
 import type { IpcRenderer } from 'electron';
 
 // dev/stemSplit/page.ts
-// 原型的页面（见 main.cjs）：ffmpeg 解码整首歌，按应用里 htdemucs.cjs 的分段与三角窗重叠相加切成
-// 172032 采样的段，交给 CPU（主进程 MNN，经 IPC）或 GPU（本页 WebGPU）跑，拼回四个音源（另存人声与伴奏），
-// 写成 WAV，记下每一步的耗时；跑完把四轨交给调音台（mixer.ts）试听。
+// 原型的頁面（見 main.cjs）：ffmpeg 解碼整首歌，按應用裡 htdemucs.cjs 的分段與三角窗重疊相加切成
+// 172032 取樣的段，交給 CPU（主程序 MNN，經 IPC）或 GPU（本頁 WebGPU）跑，拼回四個音源（另存人聲與伴奏），
+// 寫成 WAV，記下每一步的耗時；跑完把四軌交給調音臺（mixer.ts）試聽。
 
-// Node 的 require 从 window 上取，打包器就不去解析这几个模块；类型只从 import type 来。
+// Node 的 require 從 window 上取，打包器就不去解析這幾個模組；型別只從 import type 來。
 const nodeRequire = (globalThis as unknown as { require: (id: string) => unknown }).require;
 const { ipcRenderer } = nodeRequire('electron') as { ipcRenderer: IpcRenderer };
 const fs = nodeRequire('fs') as typeof NodeFs;
 const path = nodeRequire('path') as typeof NodePath;
 const { spawn } = nodeRequire('child_process') as typeof NodeChildProcess;
 
-/** 主进程（main.cjs）各个 handle 的答复。 */
+/** 主程序（main.cjs）各個 handle 的答覆。 */
 interface CpuLoad { cached: boolean; ms: number; threads: number; isa: string; fastCores: number }
 interface CpuRun { data: Float32Array; ms: number; rssMb: number }
 const ipc = {
@@ -29,7 +29,7 @@ const ipc = {
 };
 
 const L = HTDEMUCS_SEGMENT;
-/** 模型自己的音源顺序。 */
+/** 模型自己的音源順序。 */
 const SOURCES = ['drums', 'bass', 'other', 'vocals'] as const;
 const VOCALS = SOURCES.indexOf('vocals');
 
@@ -42,7 +42,7 @@ interface Config {
 
 interface Pcm { file: string; left: Float32Array<ArrayBuffer>; right: Float32Array<ArrayBuffer>; decodeMs: number }
 
-/** 一个引擎跑一段：输入 [2, L]（先左后右），输出取第 s 个音源第 ch 声道的读取函数。 */
+/** 一個引擎跑一段：輸入 [2, L]（先左後右），輸出取第 s 個音源第 ch 聲道的讀取函式。 */
 interface Runner {
     label: string;
     load(): Promise<{ ms: number; info: string }>;
@@ -61,7 +61,7 @@ const log = (line: string) => {
     console.log(line);
     ipcRenderer.send('stem-log', line);
 };
-/** 按 id 取元素并核对类型：页面是固定的，对不上就是写错了。 */
+/** 按 id 取元素並核對型別：頁面是固定的，對不上就是寫錯了。 */
 const $ = <T extends HTMLElement>(id: string, type: abstract new () => T): T => {
     const element = document.getElementById(id);
     if (!(element instanceof type)) throw new Error(`#${id} is not a ${type.name}`);
@@ -74,10 +74,10 @@ const median = (values: number[]) => {
     return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
 };
 
-/** ffmpeg 解码成 44.1kHz 双声道 f32，拆成左右两路。 */
+/** ffmpeg 解碼成 44.1kHz 雙聲道 f32，拆成左右兩路。 */
 const decode = (ffmpeg: string, file: string): Promise<Pcm> => new Promise((resolve, reject) => {
     const started = performance.now();
-    // 应用自带的 ffmpeg 只编了 wav/flac 封装与整数 PCM，所以要 32 位整数的 WAV，再自己换成浮点。
+    // 應用自帶的 ffmpeg 只編了 wav/flac 封裝與整數 PCM，所以要 32 位整數的 WAV，再自己換成浮點。
     const child = spawn(ffmpeg, ['-v', 'error', '-i', file, '-vn', '-f', 'wav', '-c:a', 'pcm_s32le', '-ac', '2', '-ar', String(RATE), 'pipe:1']);
     const chunks: Buffer[] = [];
     let errText = '';
@@ -87,7 +87,7 @@ const decode = (ffmpeg: string, file: string): Promise<Pcm> => new Promise((reso
     child.on('close', (code: number) => {
         if (code !== 0) return reject(new Error(`ffmpeg 退出码 ${code}：${errText.trim()}`));
         const all = Buffer.concat(chunks);
-        // 写到管道时 data 块的长度填不回去，所以找到 'data' 就读到文件尾。
+        // 寫到管道時 data 塊的長度填不回去，所以找到 'data' 就讀到檔案尾。
         let at = 12;
         while (at + 8 <= all.byteLength && all.toString('latin1', at, at + 4) !== 'data') at += 8 + all.readUInt32LE(at + 4);
         if (at + 8 > all.byteLength) return reject(new Error('ffmpeg 输出里找不到 WAV data 块'));
@@ -164,7 +164,7 @@ const cpuRunner = (threads: number): Runner => ({
     },
 });
 
-/** GPU 设备与模型按 f16 与否各留一份，重复跑不再上传权重。 */
+/** GPU 裝置與模型按 f16 與否各留一份，重複跑不再上傳權重。 */
 const gpuModels = new Map<boolean, { model: HtdemucsWgsl; info: string }>();
 
 const gpuRunner = (f16: boolean): Runner => {
@@ -210,9 +210,9 @@ const gpuRunner = (f16: boolean): Runner => {
 };
 
 /**
- * 整首分离：段长 L，步长 3/4 段，相邻两段在共有的 1/4 上用三角窗交叉淡化，再除以总权重
- * （electron/analysis/htdemucs.cjs 的 buildWindow，与参考实现一致）。四个音源各拼成一个双声道 AudioBuffer
- * （直接往它的声道里累加，调音台拿去就能播，不再拷一份）。人声是 vocals，伴奏是其余三个音源之和。
+ * 整首分離：段長 L，步長 3/4 段，相鄰兩段在共有的 1/4 上用三角窗交叉淡化，再除以總權重
+ * （electron/analysis/htdemucs.cjs 的 buildWindow，與參考實現一致）。四個音源各拼成一個雙聲道 AudioBuffer
+ * （直接往它的聲道里累加，調音臺拿去就能播，不再拷一份）。人聲是 vocals，伴奏是其餘三個音源之和。
  */
 const separate = async (runner: Runner, left: Float32Array, right: Float32Array, onSegment: (index: number, count: number, ms: number, note?: string) => void) => {
     const total = left.length;
@@ -226,7 +226,7 @@ const separate = async (runner: Runner, left: Float32Array, right: Float32Array,
     const stride = L - overlap;
     const count = Math.max(1, Math.ceil(total / stride));
     const stems = SOURCES.map(() => createStereoBuffer(total));
-    /** channels[s][ch]：第 s 个音源第 ch 声道。 */
+    /** channels[s][ch]：第 s 個音源第 ch 聲道。 */
     const channels = stems.map(buffer => [buffer.getChannelData(0), buffer.getChannelData(1)]);
     const weight = new Float32Array(total);
     const input = new Float32Array(2 * L);
@@ -324,7 +324,7 @@ const runOne = async (engine: Engine, file: string, setStatus: (text: string, fr
     });
     const writeMs = performance.now() - writeStarted;
 
-    // 重建误差：原曲减去人声加伴奏剩下的能量，相对原曲。htdemucs 的四个音源加起来本应还原原曲。
+    // 重建誤差：原曲減去人聲加伴奏剩下的能量，相對原曲。htdemucs 的四個音源加起來本應還原原曲。
     const residual = [new Float32Array(left.length), new Float32Array(left.length)];
     [left, right].forEach((mix, ch) => {
         for (let i = 0; i < mix.length; i += 1) residual[ch][i] = mix[i] - separated.vocals[ch][i] - separated.instrumental[ch][i];
@@ -401,7 +401,7 @@ const runSelected = async (engines: Engine[], file: string) => {
             log(`[stemSplit] ${result.engine}：${result.segments} 段，首段 ${fmtMs(result.firstMs)}，中位 ${fmtMs(result.medianMs)}，最慢 ${fmtMs(result.maxMs)}，推理 ${fmtMs(result.inferMs)}，拼接 ${fmtMs(result.stitchMs)}，写盘 ${fmtMs(result.writeMs)}，${result.speed.toFixed(1)}× 实时，重建误差 ${fmtDb(result.residualDb)}；人声 ${fmtDb(result.vocalsDb)} 伴奏 ${fmtDb(result.instrumentalDb)} 原曲 ${fmtDb(result.mixDb)} → ${result.dir}`);
             currentDir = result.dir;
             $('folder', HTMLButtonElement).disabled = false;
-            // 无界面跑（STEM_AUTO）时没有调音台，四轨随这次结果一起放掉。
+            // 無介面跑（STEM_AUTO）時沒有調音臺，四軌隨這次結果一起放掉。
             mixer?.load({ label: `${result.engine} · ${path.basename(file)}`, mix: decoded, stems });
         }
         setStatus('完成', 1);

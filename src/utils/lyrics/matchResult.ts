@@ -42,6 +42,6 @@ export const getMatchResultCoverUrl = (
 export const sourceSupportsCover = (source: LyricMatchSource, result?: SongResult | null): boolean =>
     Boolean(getMatchResultCoverUrl(result, source));
 
-// AMLL 搜索结果是歌词库条目：artists 是同一歌手的多语言别名而不是合作歌手，也没有封面和真实专辑 ID，
-// 只能用来写歌词，不能当作歌曲元数据写进本地库
+// AMLL 搜尋結果是歌詞庫條目：artists 是同一歌手的多語言別名而不是合作歌手，也沒有封面和真實專輯 ID，
+// 只能用來寫歌詞，不能當作歌曲後設資料寫進本地庫
 export const sourceProvidesSongMetadata = (source: LyricMatchSource): boolean => source !== 'amll';

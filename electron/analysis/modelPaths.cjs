@@ -18,12 +18,12 @@ const fs = require('fs');
 const MODEL_NAMES = ['beat_this', 'htdemucs', 'htdemucs_gpu'];
 
 /**
- * The file a model is under. htdemucs (automix's stems, on the CPU) and htdemucs_gpu (智能动感模式's
+ * The file a model is under. htdemucs (automix's stems, on the CPU) and htdemucs_gpu (智慧動感模式's
  * drum stem, on the GPU) are one file: native/folia-mnn/folia_htdemucs.cpp builds the CPU network over
  * the same tensors the GPU runs (build/htdemucs_wgsl/export_weights.py). Two names because the renderer
  * asks after each feature's engine; the answer is the same file. Beat This! is final0, exported with
  * --f16 (build/beat_this_wgsl/export_weights.py), which the CPU fallback reads too
- * (folia_beat_this.cpp); 智能动感模式 and automix share it and its stored beat lists.
+ * (folia_beat_this.cpp); 智慧動感模式 and automix share it and its stored beat lists.
  */
 const MODEL_FILES = {
     beat_this: 'beat_this-wgsl.bin',
@@ -86,7 +86,7 @@ const measureLeftovers = async (dir) => {
  *
  * Only the names in LEGACY_FILES and an old runtime are touched, never `dir` itself or anything else
  * in it - which is what makes it safe on the folder an earlier version let the listener choose (the
- * 模型目录 setting, up to 0.7.20), deleted there only once they say so (main.cjs).
+ * 模型目錄 setting, up to 0.7.20), deleted there only once they say so (main.cjs).
  *
  * @param dir userData/models, or that chosen folder - never the installer's models directory (see LEGACY_FILES)
  */

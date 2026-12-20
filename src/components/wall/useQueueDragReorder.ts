@@ -9,17 +9,17 @@ import {
 } from './queueDragGeometry';
 
 // src/components/wall/useQueueDragReorder.ts
-// 队列浮岛（WallToolsQueueIsland）的指针拖拽排序。不用 framer 的 Reorder（它要求全部条目挂载，和虚拟列表冲突），
-// 也不引入 dnd 库：
-// - 手柄上按下后把指针捕获到浮岛列表的外框（captureRef，拖拽中不会卸载；被拖的那一行滚出虚拟窗口被卸掉也不丢指针），
-//   移动超过 4px 才开始拖；
-// - pointermove 只记下最新的 clientY，计算合并进 rAF：每帧算一次落点，落点变了才 setState（React 只在跨行时渲染）；
-// - 幽灵行（浮岛画的那一份）的位置直接写 ref.style.transform，不走 React state；
-// - 指针离列表上下边缘 32px 以内时 rAF 自动滚动（最快约 14px / 帧），滚动本身也会重新算落点；从某一侧的边缘区里
-//   开始拖时那一侧先不滚，离开那一区之后才启用（resolveAutoScroll）；
-// - 移动时发现主键已经松开（丢了 pointerup，例如松手发生在窗口外又没捕获到）就当作取消，不让会话一直挂着；
-// - 松手时按 song key 复核队列：被拖的那首还在 from 才交给 onDrop，中途队列变了（切歌移除、别处编辑）就放弃。
-// Esc 由浮岛的分层处理调 cancel()。
+// 佇列浮島（WallToolsQueueIsland）的指標拖拽排序。不用 framer 的 Reorder（它要求全部條目掛載，和虛擬列表衝突），
+// 也不引入 dnd 庫：
+// - 手柄上按下後把指標捕獲到浮島列表的外框（captureRef，拖拽中不會解除安裝；被拖的那一行滾出虛擬視窗被卸掉也不丟指標），
+//   移動超過 4px 才開始拖；
+// - pointermove 只記下最新的 clientY，計算合併進 rAF：每幀算一次落點，落點變了才 setState（React 只在跨行時渲染）；
+// - 幽靈行（浮島畫的那一份）的位置直接寫 ref.style.transform，不走 React state；
+// - 指標離列表上下邊緣 32px 以內時 rAF 自動滾動（最快約 14px / 幀），滾動本身也會重新算落點；從某一側的邊緣區裡
+//   開始拖時那一側先不滾，離開那一區之後才啟用（resolveAutoScroll）；
+// - 移動時發現主鍵已經鬆開（丟了 pointerup，例如鬆手發生在視窗外又沒捕獲到）就當作取消，不讓會話一直掛著；
+// - 鬆手時按 song key 複核佇列：被拖的那首還在 from 才交給 onDrop，中途佇列變了（切歌移除、別處編輯）就放棄。
+// Esc 由浮島的分層處理調 cancel()。
 
 export type QueueDrag = { from: number; to: number };
 
@@ -31,9 +31,9 @@ type DragSession = {
     startX: number;
     startY: number;
     clientY: number;
-    /** 按下点离那一行顶边的距离：幽灵行跟着指针走时保持这个抓取点。 */
+    /** 按下點離那一行頂邊的距離：幽靈行跟著指標走時保持這個抓取點。 */
     grabOffset: number;
-    /** 起点所在的边缘区（那一侧的自动滚动先不启用，离开那一区后清空）。 */
+    /** 起點所在的邊緣區（那一側的自動滾動先不啟用，離開那一區後清空）。 */
     suppressedEdge: QueueAutoScrollEdge | null;
     active: boolean;
     frame: number | null;
@@ -42,12 +42,12 @@ type DragSession = {
 };
 
 type UseQueueDragReorderOptions = {
-    /** 承接指针捕获的稳定元素（浮岛的列表外框）。 */
+    /** 承接指標捕獲的穩定元素（浮島的列表外框）。 */
     captureRef: RefObject<HTMLElement | null>;
-    /** 列表的滚动元素（react-window List 的根）。 */
+    /** 列表的滾動元素（react-window List 的根）。 */
     getScrollElement: () => HTMLElement | null;
     rowCount: number;
-    /** 下标 → 这首歌的 playback key（越界时 null）。 */
+    /** 下標 → 這首歌的 playback key（越界時 null）。 */
     keyAt: (index: number) => string | null;
     onDrop: (from: number, to: number) => void;
     rowHeight?: number;
@@ -67,7 +67,7 @@ export const useQueueDragReorder = ({
     const latest = useRef({ getScrollElement, rowCount, keyAt, onDrop, rowHeight });
     latest.current = { getScrollElement, rowCount, keyAt, onDrop, rowHeight };
 
-    /** 幽灵行跟着指针走（相对列表视口，夹在上下各半行之内）。 */
+    /** 幽靈行跟著指標走（相對列表視口，夾在上下各半行之內）。 */
     const placeGhost = (session: DragSession, listRect: DOMRect) => {
         const ghost = ghostNodeRef.current;
         if (!ghost) return;
@@ -76,7 +76,7 @@ export const useQueueDragReorder = ({
         ghost.style.transform = `translate3d(0, ${y}px, 0)`;
     };
 
-    /** 一帧：自动滚动一步、算落点（变了才 setState）、摆幽灵行；还在滚就约下一帧。 */
+    /** 一幀：自動滾動一步、算落點（變了才 setState）、擺幽靈行；還在滾就約下一幀。 */
     const step = () => {
         const session = sessionRef.current;
         if (!session) return;
@@ -108,7 +108,7 @@ export const useQueueDragReorder = ({
             setDrag({ from: session.from, to });
         }
         placeGhost(session, rect);
-        // 指针停在边缘不动时也要继续滚；滚到头了就停，等下一次移动再续上。
+        // 指標停在邊緣不動時也要繼續滾；滾到頭了就停，等下一次移動再續上。
         if (scrolled) schedule();
     };
 
@@ -118,7 +118,7 @@ export const useQueueDragReorder = ({
         session.frame = requestAnimationFrame(step);
     };
 
-    /** 结束这次拖拽：commit 时复核队列后交给 onDrop，否则只撤掉。 */
+    /** 結束這次拖拽：commit 時複核佇列後交給 onDrop，否則只撤掉。 */
     const finish = useCallback((commit: boolean) => {
         const session = sessionRef.current;
         if (!session) return;
@@ -128,7 +128,7 @@ export const useQueueDragReorder = ({
         try {
             if (session.target.hasPointerCapture(session.pointerId)) session.target.releasePointerCapture(session.pointerId);
         } catch {
-            // 元素已经不在文档里：捕获早就没了。
+            // 元素已經不在文件裡：捕獲早就沒了。
         }
         if (!session.active) return;
         setDrag(null);
@@ -138,14 +138,14 @@ export const useQueueDragReorder = ({
         drop(session.from, session.to);
     }, []);
 
-    /** 手柄上按下指针（只认主键 / 主指针）。 */
+    /** 手柄上按下指標（只認主鍵 / 主指標）。 */
     const beginDrag = useCallback((index: number, event: ReactPointerEvent<HTMLElement>) => {
         if (event.button !== 0 || !event.isPrimary || sessionRef.current) return;
         const target = captureRef.current;
         const songKey = latest.current.keyAt(index);
         const row = event.currentTarget.closest<HTMLElement>('[data-queue-index]');
         if (!target || songKey === null || !row) return;
-        // 不让按下变成选字或把焦点挪到别处。
+        // 不讓按下變成選字或把焦點挪到別處。
         event.preventDefault();
         try {
             target.setPointerCapture(event.pointerId);
@@ -156,7 +156,7 @@ export const useQueueDragReorder = ({
         const handleMove = (moveEvent: PointerEvent) => {
             const session = sessionRef.current;
             if (!session || moveEvent.pointerId !== session.pointerId) return;
-            // 主键已经不在按着：pointerup 丢了，撤掉这次拖拽（不提交）。
+            // 主鍵已經不在按著：pointerup 丟了，撤掉這次拖拽（不提交）。
             if ((moveEvent.buttons & 1) === 0) {
                 finish(false);
                 return;
@@ -176,7 +176,7 @@ export const useQueueDragReorder = ({
         const handleCancel = (cancelEvent: PointerEvent) => {
             if (cancelEvent.pointerId === sessionRef.current?.pointerId) finish(false);
         };
-        // 拖拽中用滚轮滚列表：落点跟着变。
+        // 拖拽中用滾輪滾列表：落點跟著變。
         const scrollElement = latest.current.getScrollElement();
         const scrollRect = scrollElement?.getBoundingClientRect();
         const handleScroll = () => schedule();
@@ -210,10 +210,10 @@ export const useQueueDragReorder = ({
                 scrollElement?.removeEventListener('scroll', handleScroll);
             },
         };
-    // schedule / step 是每次渲染新建的闭包，但它们只读 ref 与 setDrag，第一次渲染的那份一直对。
+    // schedule / step 是每次渲染新建的閉包，但它們只讀 ref 與 setDrag，第一次渲染的那份一直對。
     }, [captureRef, finish]);
 
-    /** 幽灵行的 ref：挂上时立刻摆到指针处，免得第一帧出现在列表顶上。 */
+    /** 幽靈行的 ref：掛上時立刻擺到指標處，免得第一幀出現在列表頂上。 */
     const ghostRef = useCallback((node: HTMLElement | null) => {
         ghostNodeRef.current = node;
         const session = sessionRef.current;
@@ -222,10 +222,10 @@ export const useQueueDragReorder = ({
     }, []);
 
     const cancel = useCallback(() => finish(false), [finish]);
-    /** 此刻是否正在拖（跨过了阈值）：切歌时的自动滚动在拖拽中跳过。 */
+    /** 此刻是否正在拖（跨過了閾值）：切歌時的自動滾動在拖拽中跳過。 */
     const isDragging = useCallback(() => sessionRef.current?.active === true, []);
 
-    // 卸载（面板收起、换墙）时撤掉进行中的拖拽。
+    // 解除安裝（面板收起、換牆）時撤掉進行中的拖拽。
     useEffect(() => () => finish(false), [finish]);
 
     return { drag, beginDrag, ghostRef, cancel, isDragging };

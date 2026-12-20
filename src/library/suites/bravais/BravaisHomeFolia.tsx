@@ -27,13 +27,13 @@ import type { LibraryHomeOnlineSource } from '../../core/home/homeModel.contract
 import { useBravaisHomeAccount } from './useBravaisHomeAccount';
 
 // src/library/suites/bravais/BravaisHomeFolia.tsx
-// 首页 Folia 组的墙，两个二级页签（core/home/foliaHomeSection，网格与 Bravais 共用一个选择）：
-// - 歌单：聚合歌单（「我喜欢的音乐」在最前，缝里有它的直达入口），点开进集合层（和以前的本地歌单同一条路）。
-//   缝的工具格里：新建歌单、调整歌单顺序、导入歌单文件、打开速记簿（放不下的进「⋯」）；两个对话框由 FoliaPlaylistDialogsHost 画。
-// - 标签：速记簿「时刻」里打的标签，一个标签一张卡，点开去「时刻」展开整页的那一组。和歌单墙区分开（用户定）：
-//   一直是有限墙（不循环重复），卡与卡之间的空隙更宽（bravais.css 的 data-bravais-kind="tag"）。
-// 层的 key 都是 `home:folia`（换页签整面翻牌，同本地的几行）。
-// 首页宽信息条里这一页也有在线平台的账户入口（未登录时是「连接在线平台」腰封），窄缝里没有（BravaisHomeSeam.wideAccount）。
+// 首頁 Folia 組的牆，兩個二級頁籤（core/home/foliaHomeSection，網格與 Bravais 共用一個選擇）：
+// - 歌單：聚合歌單（「我喜歡的音樂」在最前，縫裡有它的直達入口），點開進集合層（和以前的本地歌單同一條路）。
+//   縫的工具格里：新建歌單、調整歌單順序、匯入歌單檔案、開啟速記簿（放不下的進「⋯」）；兩個對話方塊由 FoliaPlaylistDialogsHost 畫。
+// - 標籤：速記簿「時刻」裡打的標籤，一個標籤一張卡，點開去「時刻」展開整頁的那一組。和歌單牆區分開（使用者定）：
+//   一直是有限牆（不迴圈重複），卡與卡之間的空隙更寬（bravais.css 的 data-bravais-kind="tag"）。
+// 層的 key 都是 `home:folia`（換頁籤整面翻牌，同本地的幾行）。
+// 首頁寬資訊條裡這一頁也有線上平臺的賬戶入口（未登入時是「連線線上平臺」腰封），窄縫裡沒有（BravaisHomeSeam.wideAccount）。
 
 const ACTION_ICONS: Record<FoliaHomeActionId, LucideIcon> = {
     'folia-new-playlist': ListPlus,
@@ -53,7 +53,7 @@ export const BravaisHomeFolia: React.FC<{
     meta: string;
     playlists: FoliaPlaylistSummary[];
     localSongs: LocalSong[];
-    /** 在线平台的账户入口（只在首页宽信息条里画，见 BravaisHomeSeam.wideAccount）；没有在线音源时不给。 */
+    /** 線上平臺的賬戶入口（只在首頁寬資訊條裡畫，見 BravaisHomeSeam.wideAccount）；沒有線上音源時不給。 */
     online: LibraryHomeOnlineSource;
     account: LibraryAccountController;
 }> = ({ meta, playlists, localSongs, homeActions, onOpenGridView, online, account: accountController, ...common }) => {
@@ -76,7 +76,7 @@ export const BravaisHomeFolia: React.FC<{
     }, [setSection]);
     const { snapshot: actionState } = useLibraryHomeActions(homeActions);
     const canImport = common.declaredActions.actions.includes('home-import-playlist');
-    // 标签页签只留「打开速记簿」（新建、排序、导入是歌单的事）。
+    // 標籤頁籤只留「開啟速記簿」（新建、排序、匯入是歌單的事）。
     const foliaActions = resolveFoliaHomeActions({ reorderableCount: folia.reorderableCount, importingPlaylist: actionState.importingPlaylist })
         .filter(action => action.id !== 'folia-import-playlist' || canImport)
         .filter(action => !onTags || action.id === 'folia-open-scratchpad');
@@ -124,7 +124,7 @@ export const BravaisHomeFolia: React.FC<{
         priority: quickPriority(`home-${action.id}`),
         busy: action.pending,
         run: () => runActionRef.current(action.id),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- foliaActions 每次渲染都是新数组：按内容比较
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- foliaActions 每次渲染都是新陣列：按內容比較
     })), [menuKey, t]);
     const latest = useRef({ homeActions, onOpenGridView });
     latest.current = { homeActions, onOpenGridView };

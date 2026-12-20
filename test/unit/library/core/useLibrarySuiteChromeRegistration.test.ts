@@ -7,8 +7,8 @@ import { useLibrarySuiteChromeStore } from '@/library/core/suite/useLibrarySuite
 import type { LibrarySuiteChromeHandle, LibrarySuiteChromeHandlers } from '@/library/core/suite/suiteChrome.contract';
 
 // test/unit/library/core/useLibrarySuiteChromeRegistration.test.ts
-// suite 外观动作的注册（B2）：随 isInteractive 注册 / 注销，组件卸载（换 suite）自动注销且不误伤接手的新实例，
-// 句柄读最近一次渲染的 handlers（不因每次渲染重注册），没有实现或此刻不可用的动作不执行。
+// suite 外觀動作的註冊（B2）：隨 isInteractive 註冊 / 登出，元件解除安裝（換 suite）自動登出且不誤傷接手的新例項，
+// 控制程式碼讀最近一次渲染的 handlers（不因每次渲染重註冊），沒有實現或此刻不可用的動作不執行。
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -23,7 +23,7 @@ let root: Root;
 let container: HTMLDivElement;
 
 const render = (element: React.ReactElement) => act(() => { root.render(element); });
-// 单测只收 .test.ts（不含 JSX），所以用 createElement。
+// 單測只收 .test.ts（不含 JSX），所以用 createElement。
 const probe = (props: ProbeProps & { key?: string }) => React.createElement(Probe, props);
 const chrome = (): LibrarySuiteChromeHandle | null => useLibrarySuiteChromeStore.getState().chrome;
 
@@ -55,7 +55,7 @@ describe('library suite chrome registration', () => {
         render(probe({ key: 'wall', suiteId: 'wall', isInteractive: true, handlers }));
         expect(chrome()?.suiteId).toBe('wall');
 
-        // 换 suite：旧组件卸载、新组件挂载在同一次提交里，卸载的注销不能清掉新 suite 的注册。
+        // 換 suite：舊元件解除安裝、新元件掛載在同一次提交裡，解除安裝的登出不能清掉新 suite 的註冊。
         render(probe({ key: 'tiles', suiteId: 'tiles', isInteractive: true, handlers }));
         expect(chrome()?.suiteId).toBe('tiles');
 
@@ -106,7 +106,7 @@ describe('library suite chrome registration', () => {
 
         expect(handle.isAvailable('missing')).toBe(false);
         expect(handle.run('missing')).toBe(false);
-        // 原型上的键不是动作。
+        // 原型上的鍵不是動作。
         expect(handle.isAvailable('constructor')).toBe(false);
         expect(handle.run('toString')).toBe(false);
     });

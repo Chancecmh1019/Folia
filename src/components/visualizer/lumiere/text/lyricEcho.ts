@@ -12,14 +12,14 @@ import { hexOf, type Rgb } from '../color';
 import { keywordEchoColor, resolveGlyphKeywordColors } from './keywordColors';
 
 // src/components/visualizer/lumiere/text/lyricEcho.ts
-// 背景的歌词装饰：不是整句，而是「采集」来的分词。每个词被唱到时，就在主光源附近出现一个巨大的空心字
-// 碎片，随后沿主光束的方向（跟着光束的摆动）缓慢漂下去，约 7 秒淡出；碎片的大小、倾斜、拉伸按种子，
-// 许多碎片在光束里互相重叠。漂的过程中词会被拆开：字彼此散开、转动、斜切。平时很淡，光束里被照亮。
-// 每一帧只由 t 决定。
+// 背景的歌詞裝飾：不是整句，而是「採集」來的分詞。每個詞被唱到時，就在主光源附近出現一個巨大的空心字
+// 碎片，隨後沿主光束的方向（跟著光束的擺動）緩慢漂下去，約 7 秒淡出；碎片的大小、傾斜、拉伸按種子，
+// 許多碎片在光束裡互相重疊。漂的過程中詞會被拆開：字彼此散開、轉動、斜切。平時很淡，光束裡被照亮。
+// 每一幀只由 t 決定。
 //
-// 按需栅格化：随机量（落点、拆开方向）构建时一次抽完，与一次画完整个单元时逐项相同；巨大的空心字画布只在
-// 这一行第一个碎片出现前 PREPARE 秒才画（一帧最多提前画一行），最后一个碎片消失后就释放。整首歌一个单元
-// （轨迹过渡）时背景字的画布与纹理也只有正在漂的几行，构建时不再画整首歌的字。
+// 按需柵格化：隨機量（落點、拆開方向）建置時一次抽完，與一次畫完整個單元時逐項相同；巨大的空心字畫布只在
+// 這一行第一個碎片出現前 PREPARE 秒才畫（一幀最多提前畫一行），最後一個碎片消失後就釋放。整首歌一個單元
+// （軌跡過渡）時背景字的畫布與紋理也只有正在漂的幾行，建置時不再畫整首歌的字。
 type PixiModule = typeof import('pixi.js');
 
 export interface LyricEchoOptions {
@@ -30,11 +30,11 @@ export interface LyricEchoOptions {
     weight: number;
     resolution: number;
     seed: string;
-    /** 碎片最大的字号（占画面高度）。 */
+    /** 碎片最大的字號（佔畫面高度）。 */
     size: number;
-    /** 整体亮度倍率。 */
+    /** 整體亮度倍率。 */
     opacity: number;
-    /** 关键字着色的匹配器：关键字的碎片带一点关键字色。不给或为空则不着色。 */
+    /** 關鍵字著色的匹配器：關鍵字的碎片帶一點關鍵字色。不給或為空則不著色。 */
     keywords?: readonly WordColorMatcher[];
 }
 
@@ -45,45 +45,45 @@ export interface LyricEchoFrame {
     intensity: number;
 }
 
-/** 一个碎片存在多久（秒）、沿光束漂多快（高度单位 / 秒）、从离光源多远的地方出现。 */
+/** 一個碎片存在多久（秒）、沿光束漂多快（高度單位 / 秒）、從離光源多遠的地方出現。 */
 const LIFE = 7;
 const SPEED = 0.075;
 const BIRTH_DISTANCE = 0.08;
-/** 碎片出现前多久把这一行的空心字画好（秒）。 */
+/** 碎片出現前多久把這一行的空心字畫好（秒）。 */
 const PREPARE = 3;
 
 interface Fragment {
-    /** 词被唱到的时刻。 */
+    /** 詞被唱到的時刻。 */
     birth: number;
-    /** 横向位置（占光束半宽的倍数，−1.4..1.4）与漂移速度倍率。 */
+    /** 橫向位置（佔光束半寬的倍數，−1.4..1.4）與漂移速度倍率。 */
     across: number;
     speed: number;
-    /** 字号倍率（相对最大字号）、倾斜、横向拉伸、斜切增长、自转速度。 */
+    /** 字號倍率（相對最大字號）、傾斜、橫向拉伸、斜切增長、自轉速度。 */
     scale: number;
     rotation: number;
     stretch: number;
     shear: number;
     spin: number;
-    /** 词在行里的字（字形序号）范围。 */
+    /** 詞在行裡的字（字形序號）範圍。 */
     start: number;
     end: number;
     glyphs: Array<{
-        /** 这一行画好之后才有。 */
+        /** 這一行畫好之後才有。 */
         sprite: Sprite | null;
         blank: boolean;
-        /** 字在词里的位置（逻辑像素，按最大字号）；画好之后才有。 */
+        /** 字在詞裡的位置（邏輯畫素，按最大字號）；畫好之後才有。 */
         offset: number;
-        /** 拆开时的方向（单位向量）与速度、自己的转动。 */
+        /** 拆開時的方向（單位向量）與速度、自己的轉動。 */
         dx: number;
         dy: number;
         speed: number;
         spin: number;
-        /** 关键字色（不是关键字为 null）。 */
+        /** 關鍵字色（不是關鍵字為 null）。 */
         keyword: Rgb | null;
     }>;
 }
 
-/** 一行：它的碎片（fragments 里的下标范围）、第一个与最后一个碎片出现的时刻、画好的空心字（没画时为 null）。 */
+/** 一行：它的碎片（fragments 裡的下標範圍）、第一個與最後一個碎片出現的時刻、畫好的空心字（沒畫時為 null）。 */
 interface EchoLine {
     text: string;
     first: number;
@@ -110,13 +110,13 @@ export const createLyricEcho = (pixi: PixiModule, options: LyricEchoOptions): Ly
     const rng = createRng(`${options.seed}:echo`);
     const view = new pixi.Container();
     const fontPx = options.size * height;
-    // 背景字本来就淡，分辨率不需要高；画布边长也封顶。
+    // 背景字本來就淡，解析度不需要高；畫布邊長也封頂。
     const resolution = Math.min(options.resolution, 1.5);
     const fragments: Fragment[] = [];
     const holders: Container[] = [];
     const echoLines: EchoLine[] = [];
 
-    // 随机量一次抽完（顺序与一次画完时相同）；字形只按字素数算（与 buildGlyphLine 同一个切分），不画。
+    // 隨機量一次抽完（順序與一次畫完時相同）；字形只按字素數算（與 buildGlyphLine 同一個切分），不畫。
     options.lines.forEach(line => {
         const graphemes = splitLyricGraphemes(line.fullText);
         const timings = buildGlyphTimings(line);
@@ -169,7 +169,7 @@ export const createLyricEcho = (pixi: PixiModule, options: LyricEchoOptions): Ly
         });
     });
 
-    /** 画这一行的空心字，把字形挂到它的碎片上。 */
+    /** 畫這一行的空心字，把字形掛到它的碎片上。 */
     const rasterize = (echoLine: EchoLine) => {
         const layout = buildGlyphLine(pixi, {
             text: echoLine.text,
@@ -199,7 +199,7 @@ export const createLyricEcho = (pixi: PixiModule, options: LyricEchoOptions): Ly
             });
         }
     };
-    /** 释放这一行的空心字（精灵与画布纹理）。 */
+    /** 釋放這一行的空心字（精靈與畫布紋理）。 */
     const release = (echoLine: EchoLine) => {
         for (let index = echoLine.first; index < echoLine.last; index += 1) {
             holders[index]!.removeChildren().forEach(child => child.destroy());
@@ -209,8 +209,8 @@ export const createLyricEcho = (pixi: PixiModule, options: LyricEchoOptions): Ly
         echoLine.layout = null;
     };
     /**
-     * 按时间画 / 释放：碎片已经出现的行立刻画；快出现的行一帧最多提前画一行（把画字的开销摊开）；
-     * 碎片全部消失、或时间退回到出现之前的行释放。
+     * 按時間畫 / 釋放：碎片已經出現的行立刻畫；快出現的行一幀最多提前畫一行（把畫字的開銷攤開）；
+     * 碎片全部消失、或時間退回到出現之前的行釋放。
      */
     const prepare = (time: number) => {
         let budget = 1;
@@ -222,7 +222,7 @@ export const createLyricEcho = (pixi: PixiModule, options: LyricEchoOptions): Ly
             }
         }
     };
-    // 关键字碎片的颜色按光色缓存（光色通常整个单元不变）。
+    // 關鍵字碎片的顏色按光色快取（光色通常整個單元不變）。
     const hasKeywords = fragments.some(fragment => fragment.glyphs.some(glyph => glyph.keyword));
     const keywordHex = new Map<Rgb, number>();
     let keywordFor = -1;
@@ -242,7 +242,7 @@ export const createLyricEcho = (pixi: PixiModule, options: LyricEchoOptions): Ly
 
     const update = ({ time, beams, color, intensity }: LyricEchoFrame) => {
         prepare(time);
-        // 主光束（第一束）的几何：原点、方向、半宽；没有光束时退回画面顶部中央竖直向下。
+        // 主光束（第一束）的幾何：原點、方向、半寬；沒有光束時退回畫面頂部中央豎直向下。
         const beam = beams[0];
         const ox = beam?.ox ?? (options.width / height) / 2;
         const oy = beam?.oy ?? 0;
@@ -257,7 +257,7 @@ export const createLyricEcho = (pixi: PixiModule, options: LyricEchoOptions): Ly
             const alpha = presence * intensity * options.opacity;
             holder.visible = age >= 0 && age <= LIFE && alpha > 0.003;
             if (!holder.visible) return;
-            // 沿光束漂：离光源的距离随时间增长，横向位置按光束在那里的半宽换算（光束摆动时跟着走）。
+            // 沿光束漂：離光源的距離隨時間增長，橫向位置按光束在那裡的半寬換算（光束擺動時跟著走）。
             const distance = BIRTH_DISTANCE + SPEED * fragment.speed * age;
             const across = fragment.across * halfAt(distance);
             const x = (ox + bx * distance - by * across) * height;
@@ -266,7 +266,7 @@ export const createLyricEcho = (pixi: PixiModule, options: LyricEchoOptions): Ly
             holder.rotation = fragment.rotation + fragment.spin * age;
             holder.scale.set(fragment.scale * fragment.stretch, fragment.scale);
             holder.skew.set(fragment.shear * age, 0);
-            // 拆开：字彼此散开（按 age^1.3 加速）、各自转动。
+            // 拆開：字彼此散開（按 age^1.3 加速）、各自轉動。
             const split = 0.05 * age ** 1.3;
             const lit = compressLight(lightAt(beams, x / height, y / height));
             const glyphAlpha = alpha * (0.05 + 0.4 * lit);

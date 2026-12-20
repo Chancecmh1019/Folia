@@ -15,7 +15,7 @@ describe('extractFacts', () => {
         const result = facts('[BUG] ', bugTemplate, ['bug']);
         expect(result.kind).toBe('bug');
         expect(result.effectivelyEmpty).toBe(true);
-        // 模板里的示例版本号 v0.1.6 不能被当成用户填写的版本。
+        // 模板裡的示例版本號 v0.1.6 不能被當成使用者填寫的版本。
         expect(result.version).toBeNull();
         expect(result.deployment).toBeNull();
         expect(result.hasErrorLog).toBe(false);

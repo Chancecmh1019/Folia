@@ -72,14 +72,14 @@ import { reportMachiShownScene, withdrawMachiShownScene } from './shownScene';
 import type { MachiCameraView, MachiQuality, MachiSceneId, MachiTuning } from './types';
 
 // src/components/visualizer/machi/createMachiRuntime.ts
-// 町景的运行时：一个 WebGL 上下文，建一次；换歌、换主题、换设置、暂停都就地推给它（外壳用 useVisualizerPixiHost 托管）。
-// 引擎管渲染器、镜头、天光、天气、湿地面、倒影、后处理、时钟、编排（牌面、副歌、闪烁、闪电、音频）和环境（时间与天气：
-// 设置 → 目标，按真实时间渐变过去，天空、天光、人造光、雨雪、路面干湿、积雪、bloom 都跟着它）；场景（scenes/）
-// 管自己的几何、灯、招牌和会动的东西。换场景只拆旧场景、建新场景，上下文和后处理留着。
-// 自己的 requestAnimationFrame 循环：暂停时只在镜头还在动、颜色还在插值、或外面要求补一帧时出帧，其余时间不跑。
-// 每帧的时间只从 currentTime（歌词）和 MachiClock（氛围）读，不进 React。
-// 智能动感模式（engine/beatFx.ts）：每帧按节拍表与鼓点算出霓虹、涟漪、闪拍的量，涟漪交给地面，其余随场景帧交给场景。
-// 没开智能动感模式、开着「模拟节拍」（tuning.simulatedBeat）时，霓虹随拍和大屏闪拍按固定节拍走（MACHI_BEAT.steady），没有涟漪。
+// 町景的執行時：一個 WebGL 上下文，建一次；換歌、換主題、換設定、暫停都就地推給它（外殼用 useVisualizerPixiHost 託管）。
+// 引擎管渲染器、鏡頭、天光、天氣、溼地面、倒影、後處理、時鐘、編排（牌面、副歌、閃爍、閃電、音訊）和環境（時間與天氣：
+// 設定 → 目標，按真即時間漸變過去，天空、天光、人造光、雨雪、路面乾溼、積雪、bloom 都跟著它）；場景（scenes/）
+// 管自己的幾何、燈、招牌和會動的東西。換場景只拆舊場景、建新場景，上下文和後處理留著。
+// 自己的 requestAnimationFrame 迴圈：暫停時只在鏡頭還在動、顏色還在插值、或外面要求補一幀時出幀，其餘時間不跑。
+// 每幀的時間只從 currentTime（歌詞）和 MachiClock（氛圍）讀，不進 React。
+// 智慧動感模式（engine/beatFx.ts）：每幀按節拍表與鼓點算出霓虹、漣漪、閃拍的量，漣漪交給地面，其餘隨場景幀交給場景。
+// 沒開智慧動感模式、開著「模擬節拍」（tuning.simulatedBeat）時，霓虹隨拍和大屏閃拍按固定節拍走（MACHI_BEAT.steady），沒有漣漪。
 
 export interface MachiSongContext {
     seed: string | number;
@@ -95,7 +95,7 @@ export interface MachiRuntimeOptions {
     song: MachiSongContext;
     theme: Theme;
     tuning: MachiTuning;
-    /** 歌词画布的全局分辨率与抗锯齿挡位（画质里选了跟随全局的两项用它）。 */
+    /** 歌詞畫布的全域性解析度與抗鋸齒擋位（畫質裡選了跟隨全域性的兩項用它）。 */
     renderQuality: LyricRenderQuality;
     currentTime: MotionValue<number>;
     audioPower: MotionValue<number>;
@@ -103,17 +103,17 @@ export interface MachiRuntimeOptions {
     paused: boolean;
     staticMode: boolean;
     showText: boolean;
-    /** 样式架小图、主题乐园预览：低分辨率、不接拖拽。 */
+    /** 樣式架小圖、主題樂園預覽：低解析度、不接拖拽。 */
     previewMode: boolean;
-    /** 透明模式：不画天空，天空像素透出底下的桌面（画布带 alpha；切换时外壳重建运行时）。 */
+    /** 透明模式：不畫天空，天空畫素透出底下的桌面（畫布帶 alpha；切換時外殼重建執行時）。 */
     transparent: boolean;
-    /** 自定义视角下拖动停稳了：新视角（相对默认构图）与它属于哪个场景，交给外面存进 tuning。 */
+    /** 自定義視角下拖動停穩了：新視角（相對預設構圖）與它屬於哪個場景，交給外面存進 tuning。 */
     onViewChange?: (view: MachiCameraView, scene: MachiSceneId) => void;
-    /** 换上了一个场景（取景控制条按它调视角）。 */
+    /** 換上了一個場景（取景控制條按它調視角）。 */
     onSceneShown?: (scene: MachiSceneId) => void;
-    /** 主题没有图标时招牌上的兜底图标。 */
+    /** 主題沒有圖示時招牌上的兜底圖示。 */
     fallbackIcons: readonly string[];
-    /** WebGL 上下文丢了：外壳重建运行时。 */
+    /** WebGL 上下文丟了：外殼重建執行時。 */
     onContextLost: () => void;
     signal: AbortSignal;
 }
@@ -122,7 +122,7 @@ const throwIfAborted = (signal: AbortSignal) => {
     if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
 };
 
-/** 换主题时只看真正影响画面的字段：主题对象在改字体时也会换引用。 */
+/** 換主題時只看真正影響畫面的欄位：主題物件在改字型時也會換引用。 */
 const themeKey = (theme: Theme) => [
     theme.backgroundColor, theme.primaryColor, theme.accentColor, theme.secondaryColor,
     (theme.wordColors ?? []).map(entry => `${entry.word}=${entry.color}`).join(','),
@@ -131,45 +131,45 @@ const themeKey = (theme: Theme) => [
     theme.name ?? '', theme.description ?? '', theme.animationIntensity,
 ].join('|');
 
-/** 主题的动效强度 → 雨量、闪烁这些氛围动效的倍数。 */
+/** 主題的動效強度 → 雨量、閃爍這些氛圍動效的倍數。 */
 const INTENSITY_SCALE: Record<Theme['animationIntensity'], number> = { calm: 0.7, normal: 1, chaotic: 1.3 };
-/** 每个窗口有车开过的概率，按主题的动效强度。 */
+/** 每個視窗有車開過的機率，按主題的動效強度。 */
 const TRAFFIC_CHANCE: Record<Theme['animationIntensity'], number> = { calm: 0.4, normal: 0.6, chaotic: 0.78 };
 
-/** 自动降级至少隔这么久才看一次（怎么判见 engine/quality.ts 的 stepMachiDegrade）。 */
+/** 自動降級至少隔這麼久才看一次（怎麼判見 engine/quality.ts 的 stepMachiDegrade）。 */
 const DEGRADE_WINDOW_MS = 2500;
-/** 刚起来、刚换了画质的这么久不算：着色器、贴图还在热身（新装的版本缓存是冷的），头几秒帧时偏高，不是跟不上。 */
+/** 剛起來、剛換了畫質的這麼久不算：著色器、貼圖還在熱身（新裝的版本快取是冷的），頭幾秒幀時偏高，不是跟不上。 */
 const DEGRADE_SETTLE_MS = 10000;
 
-/** 换主题时重画招牌的防抖（调色时主题一直在变）。 */
+/** 換主題時重畫招牌的防抖（調色時主題一直在變）。 */
 const SIGN_REPAINT_DEBOUNCE_MS = 150;
-/** 提前多久把下一行画好。 */
+/** 提前多久把下一行畫好。 */
 const PREHEAT_LEAD_SECONDS = 2.5;
 const DEG = Math.PI / 180;
-/** 时间“自动”时多久看一次钟。 */
+/** 時間“自動”時多久看一次鍾。 */
 const CLOCK_CHECK_MS = 30_000;
-/** 换场景的淡出、淡入（秒）。 */
+/** 換場景的淡出、淡入（秒）。 */
 const SCENE_FADE_OUT = 0.18;
 const SCENE_FADE_IN = 0.32;
 
 const WHITE = new THREE.Color(1, 1, 1);
 const lerpColor = (out: THREE.Color, a: THREE.Color, b: THREE.Color, t: number) => out.copy(a).lerp(b, t);
-/** 画质设置的指纹：设置面板每次给的是新对象，按内容比。 */
+/** 畫質設定的指紋：設定面板每次給的是新物件，按內容比。 */
 const qualityKey = (quality: MachiQuality) => [quality.renderScale, quality.antialias, quality.shadows, quality.reflections, quality.glow, quality.adaptive].join('|');
 
 interface MachiDebugHook {
     setView: (azimuthDeg: number, elevationDeg: number, zoom?: number) => void;
-    /** 回到静止位置（默认构图或自定义视角）。 */
+    /** 回到靜止位置（預設構圖或自定義視角）。 */
     resetView: () => void;
-    /** 此刻的视角，相对默认构图。 */
+    /** 此刻的視角，相對預設構圖。 */
     cameraOffset: () => MachiCameraView;
     renderAt: (songSeconds: number, ambientSeconds?: number) => void;
-    /** 从氛围时间 from 往后找下一辆开到路中间的车，返回那一刻的氛围时间。 */
+    /** 從氛圍時間 from 往後找下一輛開到路中間的車，返回那一刻的氛圍時間。 */
     nextCar: (from: number) => number | null;
-    /** 改设置（场景、时间、天气），环境直接跳到目标（不渐变），同步画一帧。 */
+    /** 改設定（場景、時間、天氣），環境直接跳到目標（不漸變），同步畫一幀。 */
     setTuning: (patch: Partial<MachiTuning>, transition?: boolean) => void;
     environment: () => MachiEnvironmentState;
-    /** 智能动感模式的鼓点改用这一份（null 回到听到的这首歌的鼓点）：探针里没有分离，拿它看涟漪与闪拍。 */
+    /** 智慧動感模式的鼓點改用這一份（null 回到聽到的這首歌的鼓點）：探針裡沒有分離，拿它看漣漪與閃拍。 */
     setDrumHits: (hits: DrumHits | null) => void;
     stats: () => Record<string, number | string>;
     runtime: MachiRuntime;
@@ -203,43 +203,43 @@ export class MachiRuntime {
     private look: MachiEnvironmentLook;
     private environmentDirty = true;
     private clockTimer = 0;
-    /** 换场景的淡出淡入：画面亮度、阶段、淡出后要建的场景。 */
+    /** 換場景的淡出淡入：畫面亮度、階段、淡出後要建的場景。 */
     private fade = 1;
-    /** building：淡到黑以后建新场景、等它的着色器编好，这期间不出帧（画布停在黑场上）。 */
+    /** building：淡到黑以後建新場景、等它的著色器編好，這期間不出幀（畫布停在黑場上）。 */
     private fadePhase: 'idle' | 'out' | 'building' | 'in' = 'idle';
     private pendingScene: MachiSceneId | null = null;
-    /** 起步还没画第一帧：不出帧（create 等着色器编好后 start）。 */
+    /** 起步還沒畫第一幀：不出幀（create 等著色器編好後 start）。 */
     private holding = true;
-    /** 黑场里建新场景的时候换了歌（场景没变）：建完补一次 swapSong。 */
+    /** 黑場裡建新場景的時候換了歌（場景沒變）：建完補一次 swapSong。 */
     private songChangedWhileBuilding = false;
-    /** 拆掉时中止：还在等着色器的起步、换场景都停下来。 */
+    /** 拆掉時中止：還在等著色器的起步、換場景都停下來。 */
     private readonly lifetime = new AbortController();
     private readonly scratchColor = new THREE.Color();
     private readonly scratchColorB = new THREE.Color();
     private lightningTimes: number[] = [];
-    /** 智能动感模式这一帧的量（每帧就地改写）与鼓点涟漪的几圈。 */
+    /** 智慧動感模式這一幀的量（每幀就地改寫）與鼓點漣漪的幾圈。 */
     private readonly beat: MachiBeatFrame = createMachiBeatFrame();
     private readonly kickRings = new Float32Array(MACHI_BEAT.ripple.max * 2);
-    /** 调试钩子给的鼓点（setDrumHits）。 */
+    /** 除錯鉤子給的鼓點（setDrumHits）。 */
     private debugDrumHits: DrumHits | null = null;
-    /** 自动降级压下去了几格（改了画质设置就归零）。 */
+    /** 自動降級壓下去了幾格（改了畫質設定就歸零）。 */
     private degrade = 0;
     private renderQuality: MachiRenderQuality;
     private qualityCheckedAt = 0;
-    /** 自动降级在两次检查之间记着的（刷新间隔、连着几次慢、刚降一格时那次的平均帧时）。 */
+    /** 自動降級在兩次檢查之間記著的（重新整理間隔、連著幾次慢、剛降一格時那次的平均幀時）。 */
     private degradeState = createMachiDegradeState();
-    /** 窗口所在的屏（尺寸、像素比、在桌面上的位置）和全局帧率上限：变了就是挪到了别的屏上或改了上限，刷新间隔重新推。 */
+    /** 視窗所在的屏（尺寸、畫素比、在桌面上的位置）和全域性幀率上限：變了就是挪到了別的屏上或改了上限，重新整理間隔重新推。 */
     private degradeScreen = '';
-    /** 这之前的帧不算进自动降级（NaN：还没开始渲染，第一次检查时从那一刻起算）。 */
+    /** 這之前的幀不算進自動降級（NaN：還沒開始渲染，第一次檢查時從那一刻起算）。 */
     private settleUntil = Number.NaN;
-    /** 最近一次看到 GPU 分析任务（拍点、鼓点分离）在跑的时刻：这段时间的帧不算进自动降级。 */
+    /** 最近一次看到 GPU 分析任務（拍點、鼓點分離）在跑的時刻：這段時間的幀不算進自動降級。 */
     private analysisSeenAt = Number.NEGATIVE_INFINITY;
     private size = { width: 1, height: 1 };
     private readonly audio = new MachiAudioFollower();
     private boardTarget: MachiBoardTarget | null = null;
     private chorus = 0;
     private signRepaintTimer = 0;
-    /** 后处理的氛围参数：雾、云、闪电、雾里的两处灯（场景填），每帧更新。 */
+    /** 後處理的氛圍引數：霧、雲、閃電、霧裡的兩處燈（場景填），每幀更新。 */
     private readonly atmosphere: MachiAtmosphereFrame = {
         time: 0,
         mistColor: new THREE.Color(),
@@ -275,14 +275,14 @@ export class MachiRuntime {
     private lastTriangles = 0;
 
     /**
-     * 建运行时：引擎、场景、着色器分几段做，中间让出主线程；着色器交给 GPU 在后台编，编好再画第一帧
-     * （programWarmup.ts）。换样式的过渡等第一帧（firstFrame.ts），等的这段时间页面上别的动画照常走。
+     * 建執行時：引擎、場景、著色器分幾段做，中間讓出主執行緒；著色器交給 GPU 在後臺編，編好再畫第一幀
+     * （programWarmup.ts）。換樣式的過渡等第一幀（firstFrame.ts），等的這段時間頁面上別的動畫照常走。
      */
     static async create(options: MachiRuntimeOptions) {
         throwIfAborted(options.signal);
         const runtime = new MachiRuntime(options);
         try {
-            // 建渲染器、后处理是一段，建场景是另一段：中间先让一次。
+            // 建渲染器、後處理是一段，建場景是另一段：中間先讓一次。
             await yieldToMain();
             throwIfAborted(options.signal);
             const loaded = await runtime.loadScene(resolveMachiSceneId(options.tuning, options.song.seed), options.signal);
@@ -308,7 +308,7 @@ export class MachiRuntime {
         this.renderQuality = this.resolveQuality();
         this.pixelRatio = this.renderQuality.pixelRatio;
 
-        // 抗锯齿交给后处理（场景目标的 MSAA、最后的 FXAA / SMAA、超采样），画布本身不开。透明模式下画布带 alpha（预乘）。
+        // 抗鋸齒交給後處理（場景目標的 MSAA、最後的 FXAA / SMAA、超取樣），畫布本身不開。透明模式下畫布帶 alpha（預乘）。
         this.renderer = new THREE.WebGLRenderer({ antialias: false, alpha: options.transparent, powerPreference: 'high-performance', stencil: false });
         this.renderer.setPixelRatio(this.pixelRatio);
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -318,7 +318,7 @@ export class MachiRuntime {
         this.renderer.shadowMap.type = THREE.PCFShadowMap;
         this.renderer.shadowMap.autoUpdate = false;
         this.renderer.info.autoReset = false;
-        // 着色器出错的检查：开发时用 three 自己的（逐个取日志，慢）；生产构建编好后只查链接状态（reportBrokenPrograms）。
+        // 著色器出錯的檢查：開發時用 three 自己的（逐個取日誌，慢）；生產建置編好後只查連結狀態（reportBrokenPrograms）。
         this.renderer.debug.checkShaderErrors = import.meta.env.DEV;
         const canvas = this.renderer.domElement;
         canvas.style.position = 'absolute';
@@ -326,7 +326,7 @@ export class MachiRuntime {
         canvas.style.width = '100%';
         canvas.style.height = '100%';
         canvas.style.display = 'block';
-        // 第一帧画好之前不露出来（起步分几段做，没画过的画布是一块黑）。
+        // 第一幀畫好之前不露出來（起步分幾段做，沒畫過的畫布是一塊黑）。
         canvas.style.visibility = 'hidden';
         canvas.addEventListener('webglcontextlost', this.onContextLost);
         options.host.appendChild(canvas);
@@ -356,20 +356,20 @@ export class MachiRuntime {
         this.clock.paused = this.paused || this.staticMode;
     }
 
-    /** 场景和着色器都好了：接上拖拽和时钟，画第一帧，开始循环。 */
+    /** 場景和著色器都好了：接上拖拽和時鐘，畫第一幀，開始迴圈。 */
     private start() {
         this.holding = false;
         this.reportDegrade();
         if (!this.options.previewMode) this.camera.attach(this.renderer.domElement);
         this.clockTimer = window.setInterval(this.onClockCheck, CLOCK_CHECK_MS);
-        // 第一帧在 create 里画好：换样式的过渡等它（firstFrame.ts）。
+        // 第一幀在 create 裡畫好：換樣式的過渡等它（firstFrame.ts）。
         this.renderFrame(performance.now());
         this.renderer.domElement.style.visibility = '';
         this.wake();
         if (import.meta.env.DEV) this.installDebugHook();
     }
 
-    /** 招牌要的东西：歌、主题、调色板、字体、图标。 */
+    /** 招牌要的東西：歌、主題、調色盤、字型、圖示。 */
     private sceneContent(palette = resolveMachiPalette(this.theme, this.song.seed, MACHI_SCENES[this.stageId].resolveArt)): MachiSceneContent {
         return {
             song: this.song,
@@ -381,15 +381,15 @@ export class MachiRuntime {
         };
     }
 
-    /** 建场景（或换场景：先拆旧的）：几何、灯、招牌进场景树，湿地面、天气、镜头取景、倒影平面跟着换。同步做完（预览、调试钩子）。 */
+    /** 建場景（或換場景：先拆舊的）：幾何、燈、招牌進場景樹，溼地面、天氣、鏡頭取景、倒影平面跟著換。同步做完（預覽、除錯鉤子）。 */
     private mountScene(id: MachiSceneId) {
         this.buildStage(id);
         this.fillStage();
     }
 
     /**
-     * 起步和换场景：建场景、让出一次主线程、画招牌，再把这一帧要用的着色器交给 GPU 编、等它们编好。
-     * 中途运行时被拆了返回 false（不抛错）；signal 中止时抛 AbortError。
+     * 起步和換場景：建場景、讓出一次主執行緒、畫招牌，再把這一幀要用的著色器交給 GPU 編、等它們編好。
+     * 中途執行時被拆了返回 false（不拋錯）；signal 中止時拋 AbortError。
      */
     private async loadScene(id: MachiSceneId, signal: AbortSignal = this.lifetime.signal) {
         this.buildStage(id);
@@ -408,8 +408,8 @@ export class MachiRuntime {
     }
 
     /**
-     * 把这一帧会用到的着色器都交给 GPU 去编（不等结果）：主场景画进后处理的 HDR 目标，倒影画进倒影目标（只有 REFLECT 图层，
-     * 不带灯），后处理各道 pass 按各自的目标。都要和真正画时同一个目标，不然编出的变体用不上（programWarmup.ts）。
+     * 把這一幀會用到的著色器都交給 GPU 去編（不等結果）：主場景畫進後處理的 HDR 目標，倒影畫進倒影目標（只有 REFLECT 圖層，
+     * 不帶燈），後處理各道 pass 按各自的目標。都要和真正畫時同一個目標，不然編出的變體用不上（programWarmup.ts）。
      */
     private compilePrograms() {
         const camera = this.camera.camera;
@@ -418,7 +418,7 @@ export class MachiRuntime {
         this.post.compile();
     }
 
-    /** 拆旧场景、建新场景的几何、灯和天气（招牌在 fillStage 里画）。 */
+    /** 拆舊場景、建新場景的幾何、燈和天氣（招牌在 fillStage 裡畫）。 */
     private buildStage(id: MachiSceneId) {
         if (this.stage) {
             this.stage.dispose();
@@ -429,7 +429,7 @@ export class MachiRuntime {
         const palette = resolveMachiPalette(this.theme, this.song.seed, definition.resolveArt);
         this.blend.setTarget(palette, !this.stage || this.staticMode);
         this.stageId = id;
-        // 新场景按此刻的歌建：建好以前再换的歌由 switchScene 补上。
+        // 新場景按此刻的歌建：建好以前再換的歌由 switchScene 補上。
         this.songChangedWhileBuilding = false;
         this.stageContext = {
             materials: new MachiMaterials(this.blend, this.snow, id),
@@ -459,7 +459,7 @@ export class MachiRuntime {
         this.camera.setFraming(stage.framing, this.customView(id));
     }
 
-    /** 新场景画上招牌（歌、主题、调色板、字体、图标），颜色同步一次，报出换上了哪个场景。 */
+    /** 新場景畫上招牌（歌、主題、調色盤、字型、圖示），顏色同步一次，報出換上了哪個場景。 */
     private fillStage() {
         const id = this.stageId;
         reportMachiShownScene(this, id);
@@ -473,8 +473,8 @@ export class MachiRuntime {
     }
 
     /**
-     * 换场景：先淡出，在黑场里拆旧建新、等新场景的着色器在后台编好（loadScene，期间不出帧），再淡入。
-     * 正在黑场里建的时候又要换：记下来，建完接着建。预览和调试钩子直接同步换。
+     * 換場景：先淡出，在黑場裡拆舊建新、等新場景的著色器在後臺編好（loadScene，期間不出幀），再淡入。
+     * 正在黑場裡建的時候又要換：記下來，建完接著建。預覽和除錯鉤子直接同步換。
      */
     private requestScene(id: MachiSceneId, immediate = this.options.previewMode) {
         if (immediate && this.fadePhase !== 'building') {
@@ -492,7 +492,7 @@ export class MachiRuntime {
         this.wake();
     }
 
-    /** 黑场里换场景：建完若又有要换的就接着建，最后淡入。 */
+    /** 黑場裡換場景：建完若又有要換的就接著建，最後淡入。 */
     private async switchScene() {
         try {
             await yieldToMain();
@@ -504,11 +504,11 @@ export class MachiRuntime {
         } catch (error) {
             if (this.disposed) return;
             console.warn('[Machi] scene switch failed', error);
-            // 建坏了就停在这里：别留着一个永远没人建的场景，换歌会一直被它挡住。
+            // 建壞了就停在這裡：別留著一個永遠沒人建的場景，換歌會一直被它擋住。
             this.pendingScene = null;
         }
         if (this.disposed) return;
-        // 黑场里又换了歌（场景没变）：新场景是按换歌之前的歌建的，补一次。
+        // 黑場裡又換了歌（場景沒變）：新場景是按換歌之前的歌建的，補一次。
         if (this.songChangedWhileBuilding) {
             this.songChangedWhileBuilding = false;
             const palette = resolveMachiPalette(this.theme, this.song.seed, MACHI_SCENES[this.stageId].resolveArt);
@@ -521,14 +521,14 @@ export class MachiRuntime {
         this.wake();
     }
 
-    /** 推进淡出淡入（真实时间，暂停时也走完）；淡到黑时建新场景。 */
+    /** 推進淡出淡入（真即時間，暫停時也走完）；淡到黑時建新場景。 */
     private stepFade(delta: number) {
         const step = Math.min(delta, 1 / 30);
         if (this.fadePhase === 'out') {
             this.fade = Math.max(0, this.fade - step / SCENE_FADE_OUT);
             if (this.fade === 0) {
                 if (this.pendingScene) {
-                    // 这一帧先按全黑画完，下一个任务里再拆旧建新（switchScene 先让一次）。
+                    // 這一幀先按全黑畫完，下一個任務裡再拆舊建新（switchScene 先讓一次）。
                     this.fadePhase = 'building';
                     void this.switchScene();
                 } else {
@@ -541,12 +541,12 @@ export class MachiRuntime {
         }
     }
 
-    /** 某个场景的自定义视角；默认视角时是 null。 */
+    /** 某個場景的自定義視角；預設視角時是 null。 */
     private customView(id: MachiSceneId) {
         return this.tuning.camera === 'custom' ? this.tuning.views[id] : null;
     }
 
-    /** 正在画的场景，或淡出后马上要换上的场景。 */
+    /** 正在畫的場景，或淡出後馬上要換上的場景。 */
     private get targetSceneId() {
         return this.pendingScene ?? this.stageId;
     }
@@ -576,7 +576,7 @@ export class MachiRuntime {
         this.wantsFrame = true;
     }
 
-    /** 画质设置 + 自动降级的格数 → 实际用的渲染参数。 */
+    /** 畫質設定 + 自動降級的格數 → 實際用的渲染引數。 */
     private resolveQuality(degrade = this.degrade): MachiRenderQuality {
         return resolveMachiRenderQuality(this.tuning.quality, {
             degrade,
@@ -586,7 +586,7 @@ export class MachiRuntime {
         });
     }
 
-    /** 把画质用上：DPR、倒影、阴影、后处理（MSAA、抗锯齿、bloom / 光条、景深离焦层）。改设置与自动降级都走这里。 */
+    /** 把畫質用上：DPR、倒影、陰影、後處理（MSAA、抗鋸齒、bloom / 光條、景深離焦層）。改設定與自動降級都走這裡。 */
     private applyQuality() {
         const quality = this.resolveQuality();
         this.renderQuality = quality;
@@ -604,10 +604,10 @@ export class MachiRuntime {
         this.wake();
     }
 
-    /** 帧时一直偏高就在用户那套画质之下再压一格（engine/quality.ts 的顺序），只降不升；自动降级关着时不管。 */
+    /** 幀時一直偏高就在使用者那套畫質之下再壓一格（engine/quality.ts 的順序），只降不升；自動降級關著時不管。 */
     private adaptQuality(now: number) {
         if (this.options.previewMode || !this.tuning.quality.adaptive) return;
-        // 刚起来或刚换画质（热身）、暂停、窗口在后台、GPU 分析任务（换歌时的拍点、鼓点分离）占着 GPU：这段的帧不算，攒的也清掉，回来重新攒。
+        // 剛起來或剛換畫質（熱身）、暫停、視窗在後臺、GPU 分析任務（換歌時的拍點、鼓點分離）佔著 GPU：這段的幀不算，攢的也清掉，回來重新攢。
         if (isGpuAnalysisActive(now)) this.analysisSeenAt = now;
         if (Number.isNaN(this.settleUntil)) this.settleUntil = now + DEGRADE_SETTLE_MS;
         if (now < this.settleUntil || this.clock.paused || document.visibilityState !== 'visible' || now - this.analysisSeenAt < DEGRADE_WINDOW_MS) {
@@ -618,7 +618,7 @@ export class MachiRuntime {
         }
         if (now - this.qualityCheckedAt < DEGRADE_WINDOW_MS || this.frameTimes.length < 60) return;
         this.qualityCheckedAt = now;
-        // 全局的帧率上限也算进来：改了上限，一帧应有的间隔跟着变，学到的作废重新推。
+        // 全域性的幀率上限也算進來：改了上限，一幀應有的間隔跟著變，學到的作廢重新推。
         const { screen } = window;
         const frameRate = useVisualizerSettingsStore.getState().visualizerFrameRate;
         const screenKey = `${screen.width}x${screen.height}@${window.devicePixelRatio}:${(screen as Screen & { availLeft?: number }).availLeft ?? 0},${(screen as Screen & { availTop?: number }).availTop ?? 0}|${frameRate}`;
@@ -626,7 +626,7 @@ export class MachiRuntime {
             const changed = this.degradeScreen !== '';
             this.degradeScreen = screenKey;
             this.degradeState = createMachiDegradeState();
-            // 中途换了屏或上限：这一段前后两种间隔混着，较快那一成可能是换之前的，丢掉从现在起重新攒。
+            // 中途換了屏或上限：這一段前後兩種間隔混著，較快那一成可能是換之前的，丟掉從現在起重新攢。
             if (changed) {
                 this.frameTimes.length = 0;
                 return;
@@ -635,7 +635,7 @@ export class MachiRuntime {
         const { state, degrade, average, threshold } = stepMachiDegrade(this.degradeState, this.frameTimes);
         this.degradeState = state;
         if (!degrade) return;
-        // 已经压到底：再要一格也压不下去了。
+        // 已經壓到底：再要一格也壓不下去了。
         if (this.resolveQuality(this.degrade + 1).degrade <= this.renderQuality.degrade) return;
         this.degrade += 1;
         this.applyQuality();
@@ -643,8 +643,8 @@ export class MachiRuntime {
     }
 
     /**
-     * 天空、天光、月光 / 太阳的颜色按环境推：夜、黄昏、白天三套之间插值（换时间时经过黄昏，像日落日出），
-     * 阴天往灰里拉，积雪时地面反上来的光更亮。结果盖在调色板的同名键上（MachiColorBlend.setDerived）。
+     * 天空、天光、月光 / 太陽的顏色按環境推：夜、黃昏、白天三套之間插值（換時間時經過黃昏，像日落日出），
+     * 陰天往灰里拉，積雪時地面反上來的光更亮。結果蓋在調色盤的同名鍵上（MachiColorBlend.setDerived）。
      */
     private applyEnvironmentColors() {
         const { daylight, snowCover } = this.environment;
@@ -655,7 +655,7 @@ export class MachiRuntime {
         (['skyTop', 'skyBottom', 'hemiSky', 'hemiGround', 'moon'] as const).forEach(key => {
             if (daylight <= dusk) lerpColor(color, this.blend.raw(key), this.blend.raw(`${key}Dusk`), daylight / dusk);
             else lerpColor(color, this.blend.raw(`${key}Dusk`), this.blend.raw(`${key}Day`), (daylight - dusk) / (1 - dusk));
-            // 阴天：去饱和、白天略提亮（一片灰白的天），夜里压暗一点。
+            // 陰天：去飽和、白天略提亮（一片灰白的天），夜裡壓暗一點。
             const luminance = color.r * 0.2126 + color.g * 0.7152 + color.b * 0.0722;
             other.setRGB(luminance, luminance, luminance).multiplyScalar(key === 'moon' ? 1 : 0.9 + 0.35 * daylight);
             color.lerp(other, overcast * (key === 'moon' ? 0.45 : 0.7));
@@ -664,7 +664,7 @@ export class MachiRuntime {
         });
     }
 
-    /** 插值后的颜色写回材质、灯、天空、场景。 */
+    /** 插值後的顏色寫回材質、燈、天空、場景。 */
     private syncColors() {
         this.applyEnvironmentColors();
         this.materials.syncColors();
@@ -690,8 +690,8 @@ export class MachiRuntime {
         this.raf = 0;
         if (this.disposed || this.holding || this.fadePhase === 'building') return;
         this.renderFrame(now);
-        // 这一帧里可能已经有人 wake() 排过下一帧（镜头摆位、换场景都会叫醒）：再排一次就多出一条并行的渲染链，
-        // 每个刷新周期画两遍，而且会越滚越多。
+        // 這一幀裡可能已經有人 wake() 排過下一幀（鏡頭擺位、換場景都會叫醒）：再排一次就多出一條並行的渲染鏈，
+        // 每個重新整理週期畫兩遍，而且會越滾越多。
         if (this.raf) return;
         const animating = !this.clock.paused;
         if (animating || this.camera.busy || this.stage.busy || this.wantsFrame || this.environmentMoving || this.fadePhase !== 'idle') {
@@ -699,7 +699,7 @@ export class MachiRuntime {
         }
     };
 
-    /** 推进一帧并画出来。 */
+    /** 推進一幀並畫出來。 */
     private renderFrame(now: number) {
         this.clock.tick(now);
         this.wantsFrame = false;
@@ -725,14 +725,14 @@ export class MachiRuntime {
         this.renderer.info.reset();
         if (this.skyLights.moon.shadow.needsUpdate) this.renderer.shadowMap.needsUpdate = true;
         const camera = this.camera.camera;
-        // 干的路面不映倒影、画质里关了倒影：都省掉倒影那一遍。
+        // 乾的路面不映倒影、畫質裡關了倒影：都省掉倒影那一遍。
         if (this.environment.wetness > 0.02 && this.renderQuality.reflectionScale > 0) {
             this.reflection.render(this.renderer, this.scene, camera);
             this.ground.uniforms.uReflectMatrix.value.copy(this.reflection.textureMatrix);
         }
         const pixelWorldSize = (camera.top - camera.bottom) / camera.zoom / Math.max(1, this.size.height * this.pixelRatio);
-        // 景深按相对默认构图的缩放走：默认构图下的微缩感不变，拉近时景深变浅。光圈按 f/8 换算：光圈每大一档，
-        // 清晰的那一层薄一截、离焦圆大一圈（resolveMachiLens）。
+        // 景深按相對預設構圖的縮放走：預設構圖下的微縮感不變，拉近時景深變淺。光圈按 f/8 換算：光圈每大一檔，
+        // 清晰的那一層薄一截、離焦圓大一圈（resolveMachiLens）。
         const zoom = camera.zoom / this.camera.defaultView.zoom;
         this.post.render(pixelWorldSize, this.camera.focusDistance, this.atmosphere, {
             focus: this.focusDepth(),
@@ -743,7 +743,7 @@ export class MachiRuntime {
             fade: this.fade,
         });
         this.adaptQuality(now);
-        // 画的时候才编出来的程序（改了画质之类）：数目变了就查一遍链接状态。
+        // 畫的時候才編出來的程式（改了畫質之類）：數目變了就查一遍連結狀態。
         const programCount = this.renderer.info.programs?.length ?? 0;
         if (programCount !== this.checkedProgramCount) {
             this.checkedProgramCount = programCount;
@@ -754,7 +754,7 @@ export class MachiRuntime {
         this.camera.rendered();
     }
 
-    /** 设置 + 歌（自动天气按 seed）+ 本地时钟（自动时间）→ 环境目标。 */
+    /** 設定 + 歌（自動天氣按 seed）+ 本地時鐘（自動時間）→ 環境目標。 */
     private resolveEnvironmentTarget(): MachiEnvironmentTarget {
         return resolveMachiEnvironmentTarget(
             resolveMachiDaylight(this.tuning.timeOfDay, new Date()),
@@ -762,7 +762,7 @@ export class MachiRuntime {
         );
     }
 
-    /** 目标变了（设置、换歌、钟走到了黄昏）：静态模式直接跳过去，否则渐变。 */
+    /** 目標變了（設定、換歌、鍾走到了黃昏）：靜態模式直接跳過去，否則漸變。 */
     private refreshEnvironmentTarget(immediate = this.staticMode) {
         this.environmentTarget = this.resolveEnvironmentTarget();
         if (immediate) {
@@ -781,18 +781,18 @@ export class MachiRuntime {
         if (Math.abs(daylight - this.environmentTarget.daylight) > 1e-3) this.refreshEnvironmentTarget();
     };
 
-    /** 环境按真实时间追目标（暂停时也走完，设置改了能看到结果）；没在变就什么都不做。 */
+    /** 環境按真即時間追目標（暫停時也走完，設定改了能看到結果）；沒在變就什麼都不做。 */
     private stepEnvironment(delta: number) {
         const next = stepMachiEnvironment(this.environment, this.environmentTarget, Math.min(delta, 0.1));
         if (sameMachiEnvironment(next, this.environment)) return;
         this.environment = next;
         this.look = resolveMachiEnvironmentLook(next);
         this.environmentDirty = true;
-        // 太阳停下来了：按最终的方向补一次阴影。
+        // 太陽停下來了：按最終的方向補一次陰影。
         if (next.daylight === this.environmentTarget.daylight) this.skyLights.settleShadows();
     }
 
-    /** 环境还在渐变：暂停时也要继续出帧。 */
+    /** 環境還在漸變：暫停時也要繼續出幀。 */
     private get environmentMoving() {
         const target = this.environmentTarget;
         const state = this.environment;
@@ -800,7 +800,7 @@ export class MachiRuntime {
             || state.wetness !== Math.max(target.rain, target.fog * 0.35) || state.snowCover !== target.snow;
     }
 
-    /** 按歌曲时间决定牌面、副歌、闪电；按氛围时钟决定闪烁；音频包络平滑；场景推一步。 */
+    /** 按歌曲時間決定牌面、副歌、閃電；按氛圍時鐘決定閃爍；音訊包絡平滑；場景推一步。 */
     private direct() {
         const songTime = this.options.currentTime.get();
         const beat = this.stepBeat(songTime);
@@ -834,7 +834,7 @@ export class MachiRuntime {
             glint: 1 - 0.9 * environment.daylight,
             pixelsPerUnit,
         });
-        // 闪电只在下雨时有。
+        // 閃電只在下雨時有。
         const lightning = this.staticMode || environment.rain < 0.5 ? 0 : resolveMachiLightning(this.lightningTimes, songTime) * environment.rain;
         this.skyLights.update({ daylight: environment.daylight, sunIntensity: look.sunIntensity, hemiIntensity: look.hemiIntensity, flash: lightning });
         this.post.setGlow(look.bloom * beat.bloom, look.streaks);
@@ -844,7 +844,7 @@ export class MachiRuntime {
         const skyBottom = this.blend.get('skyBottom');
         atmosphere.mistColor.copy(skyBottom).multiplyScalar(1.35 - 0.4 * environment.daylight);
         atmosphere.mistAmount = look.mist + 0.06 * Math.min(1, rain);
-        // 云：夜里是天色里带一点月光，白天是偏白的云，阴天更灰。
+        // 雲：夜裡是天色裡帶一點月光，白天是偏白的雲，陰天更灰。
         lerpColor(this.scratchColor, skyBottom, this.blend.get('moon'), 0.25).multiplyScalar(0.7);
         this.scratchColorB.copy(skyBottom).lerp(WHITE, 0.55 - 0.25 * look.overcast).multiplyScalar(0.55);
         atmosphere.cloudColor.copy(this.scratchColor).lerp(this.scratchColorB, environment.daylight);
@@ -883,17 +883,17 @@ export class MachiRuntime {
     }
 
     /**
-     * 智能动感模式：霓虹随拍读整张节拍表、鼓点效果读这首歌的鼓点，都按听到的时间取；涟漪交给地面。
-     * 静态模式、暂停（停在霓虹或大屏亮到一半的那帧不留着）、效果关着、拍点 / 鼓点还没有时都是常态值。
-     * 没开智能动感模式时，开着「模拟节拍」就让霓虹随拍和大屏闪拍按氛围时钟上的固定节拍走（engine/beatFx.ts 的
-     * MACHI_BEAT.steady），关着就是常态值。
+     * 智慧動感模式：霓虹隨拍讀整張節拍表、鼓點效果讀這首歌的鼓點，都按聽到的時間取；漣漪交給地面。
+     * 靜態模式、暫停（停在霓虹或大屏亮到一半的那幀不留著）、效果關著、拍點 / 鼓點還沒有時都是常態值。
+     * 沒開智慧動感模式時，開著「模擬節拍」就讓霓虹隨拍和大屏閃拍按氛圍時鐘上的固定節拍走（engine/beatFx.ts 的
+     * MACHI_BEAT.steady），關著就是常態值。
      */
     private stepBeat(songTime: number): MachiBeatFrame {
         const beat = resetMachiBeatFrame(this.beat);
         const idle = this.clock.paused;
         const focus = this.stage.focusPoint;
         if (!smartBeatActive(useVisualizerSettingsStore.getState().smartBeat)) {
-            // 没开智能动感：没有鼓点，涟漪清空；开着模拟节拍时霓虹、大屏按固定节拍走。
+            // 沒開智慧動感：沒有鼓點，漣漪清空；開著模擬節拍時霓虹、大屏按固定節拍走。
             resolveMachiDrumRipples(null, 0, 0, this.kickRings);
             this.ground.setKicks(focus.x, focus.z, this.kickRings);
             if (idle || !this.tuning.simulatedBeat) return beat;
@@ -913,14 +913,14 @@ export class MachiRuntime {
         if (rippleStrength > 0 || flashStrength > 0) {
             hits = machiDrumHitsAt(this.debugDrumHits ?? getDrumHits(heard.key), time);
         }
-        // 光斑的一跳只在干的地面上（湿的地面上是涟漪）。
+        // 光斑的一跳只在乾的地面上（溼的地面上是漣漪）。
         beat.thump = resolveMachiDrumRipples(hits, time, rippleStrength, this.kickRings) * (1 - machiRippleWetness(this.environment.wetness));
         resolveMachiScreenFlash(hits, time, flashStrength, beat);
         this.ground.setKicks(focus.x, focus.z, this.kickRings);
         return beat;
     }
 
-    /** 主题 / 歌换了：按目标调色板、字体、图标重画招牌。 */
+    /** 主題 / 歌換了：按目標調色盤、字型、圖示重畫招牌。 */
     private repaintSigns() {
         window.clearTimeout(this.signRepaintTimer);
         this.signRepaintTimer = 0;
@@ -933,7 +933,7 @@ export class MachiRuntime {
         const seedChanged = song.seed !== this.song.seed;
         this.song = song;
         this.lightningTimes = buildMachiLightningTimes(song.lines);
-        // 天气“自动”按歌选：换歌可能换天气（渐变过去）。
+        // 天氣“自動”按歌選：換歌可能換天氣（漸變過去）。
         this.refreshEnvironmentTarget();
         const sceneId = resolveMachiSceneId(this.tuning, song.seed);
         if (sceneId !== this.targetSceneId || (seedChanged && this.stage.rebuildsForSeed)) {
@@ -966,7 +966,7 @@ export class MachiRuntime {
         this.wake();
     }
 
-    /** 对焦深度（离镜头的距离）：画面中心、歌词屏，或画面中心往前往后挪。 */
+    /** 對焦深度（離鏡頭的距離）：畫面中心、歌詞屏，或畫面中心往前往後挪。 */
     private focusDepth() {
         const tuning = this.tuning;
         if (tuning.focus === 'lyrics') return this.camera.depthOf(this.stage.focusPoint);
@@ -974,7 +974,7 @@ export class MachiRuntime {
         return tuning.focus === 'manual' ? center + tuning.focusOffset : center;
     }
 
-    /** 设置变了：场景不同就换场景；时间、天气渐变到新目标；镜头换到这个场景的新视角、开关运镜；景深下一帧就用新值。 */
+    /** 設定變了：場景不同就換場景；時間、天氣漸變到新目標；鏡頭換到這個場景的新視角、開關運鏡；景深下一幀就用新值。 */
     setTuning(tuning: MachiTuning) {
         const previous = this.tuning;
         if (previous === tuning) return;
@@ -987,7 +987,7 @@ export class MachiRuntime {
         this.camera.setCustom(this.customView(this.stageId));
         this.camera.setMotion(tuning.motion, tuning.motionSpeed);
         if (qualityKey(previous.quality) !== qualityKey(tuning.quality)) {
-            // 换了画质设置：自动降级从这套设置重新开始，不拿上一套降级时的平均帧时比。
+            // 換了畫質設定：自動降級從這套設定重新開始，不拿上一套降級時的平均幀時比。
             this.degrade = 0;
             this.degradeState = { ...this.degradeState, degradedAverage: 0 };
             this.applyQuality();
@@ -996,7 +996,7 @@ export class MachiRuntime {
         this.wake();
     }
 
-    /** 全局挡位改了：画质里跟随全局的两项跟着变，自动降级从头算（和改了画质设置一样）；两项都没跟随全局时什么也不变。 */
+    /** 全域性擋位改了：畫質裡跟隨全域性的兩項跟著變，自動降級從頭算（和改了畫質設定一樣）；兩項都沒跟隨全域性時什麼也不變。 */
     setRenderQuality(renderQuality: LyricRenderQuality) {
         const previous = this.globalQuality;
         if (previous.scale === renderQuality.scale && previous.antialias === renderQuality.antialias) return;
@@ -1008,7 +1008,7 @@ export class MachiRuntime {
         this.applyQuality();
     }
 
-    /** 报出自动降级压了几格（面板上看）；预览不降级，不报，免得盖住播放页那个。 */
+    /** 報出自動降級壓了幾格（面板上看）；預覽不降級，不報，免得蓋住播放頁那個。 */
     private reportDegrade() {
         if (!this.options.previewMode) reportMachiDegrade(this, this.renderQuality.degrade);
     }
@@ -1034,7 +1034,7 @@ export class MachiRuntime {
         this.wake();
     }
 
-    /** 暂停时外面要求补一帧（拖进度条、换行）。 */
+    /** 暫停時外面要求補一幀（拖進度條、換行）。 */
     renderOnce() {
         this.wantsFrame = true;
         this.wake();
@@ -1042,7 +1042,7 @@ export class MachiRuntime {
 
     private installDebugHook() {
         window.__machiDebug = {
-            // 调试时窗格可能在后台、没有 requestAnimationFrame：直接同步画一帧。
+            // 除錯時窗格可能在後臺、沒有 requestAnimationFrame：直接同步畫一幀。
             setView: (azimuthDeg, elevationDeg, zoom) => {
                 this.camera.placeAt({ azimuth: azimuthDeg * DEG, elevation: elevationDeg * DEG, zoom: zoom ?? this.camera.defaultView.zoom });
                 this.renderFrame(performance.now());
@@ -1106,7 +1106,7 @@ export class MachiRuntime {
         withdrawMachiDegrade(this);
         const canvas = this.renderer.domElement;
         canvas.removeEventListener('webglcontextlost', this.onContextLost);
-        // 起步中途被拆时场景可能还没建。
+        // 起步中途被拆時場景可能還沒建。
         this.stage?.dispose();
         this.weather?.dispose();
         this.materials.dispose();

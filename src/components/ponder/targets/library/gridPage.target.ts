@@ -2,7 +2,7 @@ import { GRID_GEOMETRY as G } from '../../surfaces/library/gridPage.geometry';
 import type { PonderAnchorSource, PonderRelativeRect, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/library/gridPage.target.ts
-// 锚点几何来自 gridPage.geometry，和 PonderGridPageSurface 共用同一组数。
+// 錨點幾何來自 gridPage.geometry，和 PonderGridPageSurface 共用同一組數。
 
 const page = {
     kind: 'synthetic',
@@ -12,7 +12,7 @@ const page = {
     labelKey: 'ponder.anchors.pages.grid',
 } satisfies PonderAnchorSource;
 
-/** 页面里的一块区域：只提供几何，框不画出来 —— 合成界面已经把真实控件画在同一位置了。 */
+/** 頁面裡的一塊區域：只提供幾何，框不畫出來 —— 合成介面已經把真實控制元件畫在同一位置了。 */
 const region = (
     rect: PonderRelativeRect,
     labelKey: string,

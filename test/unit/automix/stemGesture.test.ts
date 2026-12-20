@@ -180,7 +180,7 @@ describe('planVocalExit', () => {
     it('takes the last painless rest, not the deepest one', () => {
         // Two real holes in range, the earlier one deeper. Both are under the threshold, so both
         // are equally invisible AS AN EDIT - what separates them is the line sung in between, and
-        // choosing the deeper one deletes it. That is the 吞了一句歌词 report.
+        // choosing the deeper one deletes it. That is the 吞了一句歌詞 report.
         const vocals = withRest(withRest(12, 1, 2.0, 3.2, 1e-9), 1, 6.0, 7.2, 1e-4);
         const exit = planVocalExit(vocals, flat(12, 1), 9);
         expect(exit.kind).toBe('rest');
@@ -469,7 +469,7 @@ describe('planStemHandover incoming voice', () => {
         // A blend that fits entirely inside the next track's intro. The deadline exists to stop
         // two lead vocals stacking, so with only one voice in the room it is not a constraint that
         // has been relaxed - it is one that never applied. What it used to do was fade the outgoing
-        // singer out from the handover to make room for nobody, which is the 压音 report.
+        // singer out from the handover to make room for nobody, which is the 壓音 report.
         const plan = planStemHandover(12, 2, 2, [], loud(12), loud(12), { sings: false });
         expect(plan.exit.kind).toBe('recede');
         // The shortest honest release, landing on the window's own last sample - not a

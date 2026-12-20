@@ -4,13 +4,13 @@ import { extractRepresentativeColorsFromPixels } from '../../../../utils/colorPa
 import { useWallPosterArtwork } from '../../../wall/useWallPosterArtwork';
 
 // src/components/app/lattice/radio/useRadioCoverTint.ts
-// 电台墙背面朝上的卡用的封面信息：取一张小图（封面的最小档）读一次像素，得到两样东西——封面的代表色（取色回来
-// 之前背面先是中性色）和一张十几像素见方、压低了饱和度的缩略图（「棱纹玻璃」后面那层模糊的封面：浏览器放大小图
-// 本身就是糊的，不用 CSS 的 blur 滤镜，卡变大变小时不必每帧重新模糊）。按封面地址记在模块里（一首歌只取一次）；
-// 记下的条数有上限，最旧的先丢：私人 FM 一直往后续，不让它随听过的歌一直涨。
+// 電臺牆背面朝上的卡用的封面資訊：取一張小圖（封面的最小檔）讀一次畫素，得到兩樣東西——封面的代表色（取色回來
+// 之前背面先是中性色）和一張十幾畫素見方、壓低了飽和度的縮圖（「稜紋玻璃」後面那層模糊的封面：瀏覽器放大小圖
+// 本身就是糊的，不用 CSS 的 blur 濾鏡，卡變大變小時不必每幀重新模糊）。按封面地址記在模組裡（一首歌只取一次）；
+// 記下的條數有上限，最舊的先丟：私人 FM 一直往後續，不讓它隨聽過的歌一直漲。
 
 const SAMPLE_SIZE_PX = 96;
-/** 模糊缩略图的边长：再大就看得出封面内容，再小只剩一团颜色。 */
+/** 模糊縮圖的邊長：再大就看得出封面內容，再小隻剩一團顏色。 */
 const VEIL_SIZE_PX = 12;
 const MAX_REMEMBERED = 200;
 
@@ -30,7 +30,7 @@ const remember = (url: string, sample: CoverSample) => {
     }
 };
 
-/** 50×50 的像素缩成 VEIL_SIZE_PX 见方、饱和度降一半、略压暗，导出成 data URL。画不了时返回 null。 */
+/** 50×50 的畫素縮成 VEIL_SIZE_PX 見方、飽和度降一半、略壓暗，匯出成 data URL。畫不了時返回 null。 */
 const drawVeil = (pixels: Uint8ClampedArray): string | null => {
     const side = Math.round(Math.sqrt(pixels.length / 4));
     if (side <= 0) return null;
@@ -71,8 +71,8 @@ const sampleCover = (url: string): Promise<CoverSample> => {
 };
 
 /**
- * 封面取样的结果：settled 为 false 时还在取；取完了 color 为代表色（#rrggbb）、veil 为模糊缩略图的 data URL，
- * 取不到（没有 CORS 头、加载失败）时两者都为 null。
+ * 封面取樣的結果：settled 為 false 時還在取；取完了 color 為代表色（#rrggbb）、veil 為模糊縮圖的 data URL，
+ * 取不到（沒有 CORS 頭、載入失敗）時兩者都為 null。
  */
 export type RadioCoverTint = { settled: boolean; color: string | null; veil: string | null };
 
@@ -80,8 +80,8 @@ const PENDING: RadioCoverTint = { settled: false, color: null, veil: null };
 const NONE: RadioCoverTint = { settled: true, color: null, veil: null };
 
 /**
- * `deferred`：先不取样（取过的照常给），之后再取。取样要从画布读回像素、再编码一张缩略图，都在主线程上同步做，
- * 电台墙打开时那一波浮上来的时候不做。
+ * `deferred`：先不取樣（取過的照常給），之後再取。取樣要從畫布讀回畫素、再編碼一張縮圖，都在主執行緒上同步做，
+ * 電臺牆開啟時那一波浮上來的時候不做。
  */
 export const useRadioCoverTint = (coverUrl: string | undefined, { deferred = false }: { deferred?: boolean } = {}): RadioCoverTint => {
     const sample = useWallPosterArtwork(coverUrl, SAMPLE_SIZE_PX);

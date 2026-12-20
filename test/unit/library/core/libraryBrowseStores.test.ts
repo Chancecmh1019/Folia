@@ -8,8 +8,8 @@ import {
 } from '@/library/core/shared/useLibraryBrowseSessionStore';
 
 // test/unit/library/core/libraryBrowseStores.test.ts
-// 浏览会话（筛选词、语义焦点）按集合分开、有上限；「把焦点写回会话」的回调只认最后注册的那个。
-// 本地排序 store 沿用原来的两个 localStorage 键与取值校验。
+// 瀏覽會話（篩選詞、語義焦點）按集合分開、有上限；「把焦點寫回會話」的回撥只認最後註冊的那個。
+// 本地排序 store 沿用原來的兩個 localStorage 鍵與取值校驗。
 
 describe('library browse session store', () => {
     beforeEach(() => useLibraryBrowseSessionStore.setState({ sessions: {}, order: [] }));
@@ -25,7 +25,7 @@ describe('library browse session store', () => {
         expect(getLibraryBrowseSession('b')).toEqual({ query: '', focusedEntryKey: null });
     });
 
-    // P4.5：「完成」清会话时换代。正在离开的那一层（TUI）卸载时的写回带着挂载时的代，代变了就不写。
+    // P4.5：「完成」清會話時換代。正在離開的那一層（TUI）解除安裝時的寫回帶著掛載時的代，代變了就不寫。
     it('bumps the generation on every clear, even when there was no session to clear', () => {
         const store = useLibraryBrowseSessionStore.getState();
         const start = getLibrarySessionGeneration('gen');

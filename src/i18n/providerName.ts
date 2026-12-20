@@ -1,8 +1,8 @@
 import type { TFunction } from 'i18next';
 
 // src/i18n/providerName.ts
-// 平台在界面上的名字。平台只声明名字的 i18n key（OnlineMusicProvider.shortNameKey），界面上由这里翻译；
-// 没有声明的（mod 加进来的平台、探针里的假平台）用它自己给的名字。
+// 平臺在介面上的名字。平臺只宣告名字的 i18n key（OnlineMusicProvider.shortNameKey），介面上由這裡翻譯；
+// 沒有宣告的（mod 加進來的平臺、探針裡的假平臺）用它自己給的名字。
 
 type ProviderNameSource = {
     shortNameKey?: string;

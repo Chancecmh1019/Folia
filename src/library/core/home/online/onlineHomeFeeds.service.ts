@@ -8,15 +8,15 @@ import type {
 } from '../homeModel.contract';
 
 // src/library/core/home/online/onlineHomeFeeds.service.ts
-// 在线首页的两份数据：收藏专辑（翻完所有页）与电台 feed（私人 FM、每日推荐、推荐歌单）。原先是 Grid3D 里的
-// 组件状态，加载 effect 排在「切 provider 清空」的 effect 前面，切 provider 后新 provider 的列表一直不加载；
-// 晚到的应答也没有归属检查。这里每份数据是一个资源：归属（provider + 账户）由调用方显式设置，
-// 每次读取领一个 generation，换归属 / 重新读取让旧读取作废，晚到的结果直接丢掉。
-// 上游调用经注入的 deps（默认装配在 onlineHomeFeedDeps，单测不经过它）。
+// 線上首頁的兩份資料：收藏專輯（翻完所有頁）與電臺 feed（私人 FM、每日推薦、推薦歌單）。原先是 Grid3D 裡的
+// 元件狀態，載入 effect 排在「切 provider 清空」的 effect 前面，切 provider 後新 provider 的列表一直不載入；
+// 晚到的應答也沒有歸屬檢查。這裡每份資料是一個資源：歸屬（provider + 賬戶）由呼叫方顯式設定，
+// 每次讀取領一個 generation，換歸屬 / 重新讀取讓舊讀取作廢，晚到的結果直接丟掉。
+// 上游呼叫經注入的 deps（預設裝配在 onlineHomeFeedDeps，單測不經過它）。
 
-/** 收藏专辑每页取多少（与原 Grid3D 相同）。 */
+/** 收藏專輯每頁取多少（與原 Grid3D 相同）。 */
 export const FAVORITE_ALBUMS_PAGE_SIZE = 50;
-/** 电台页签的推荐歌单数（与原 Grid3D 相同）。 */
+/** 電臺頁籤的推薦歌單數（與原 Grid3D 相同）。 */
 export const HOME_FEED_RECOMMENDATION_LIMIT = 35;
 
 export type OnlineHomeFeedDeps = {
@@ -35,15 +35,15 @@ const sameOwner = (a: LibraryHomeFeedOwner | null, b: LibraryHomeFeedOwner | nul
     a === b || (Boolean(a) && Boolean(b) && a!.providerId === b!.providerId && String(a!.userId) === String(b!.userId))
 );
 
-// omni 在 provider 切换后会以 AbortError 拒绝旧 provider 的应答；那是预期的作废，不当错误记。
+// omni 在 provider 切換後會以 AbortError 拒絕舊 provider 的應答；那是預期的作廢，不當錯誤記。
 const isAbortError = (error: unknown) => (
     typeof error === 'object' && error !== null && (error as { name?: unknown }).name === 'AbortError'
 );
 
 /**
- * 通用的首页数据资源。`load` 收到归属与 `isCurrent`（这次读取是否仍有效，分页读取可以据此提前停下）。
- * 失败时保留已有数据、状态记为 error；ensure 只在这个归属下还没成功读过时才读。
- * isComplete 判为不完整的结果照常显示，但不算「读过」，下次 ensure 再读一遍。
+ * 通用的首頁資料資源。`load` 收到歸屬與 `isCurrent`（這次讀取是否仍有效，分頁讀取可以據此提前停下）。
+ * 失敗時保留已有資料、狀態記為 error；ensure 只在這個歸屬下還沒成功讀過時才讀。
+ * isComplete 判為不完整的結果照常顯示，但不算「讀過」，下次 ensure 再讀一遍。
  */
 export const createHomeFeedResource = <TData>({
     label,
@@ -104,8 +104,8 @@ export const createHomeFeedResource = <TData>({
 };
 
 /**
- * 按页读完一个账户的收藏专辑（上游顺序）。上游说没有更多、或下一页的 offset 不再前进时停；
- * 读取作废（换了归属）时不再请求后面的页。
+ * 按頁讀完一個賬戶的收藏專輯（上游順序）。上游說沒有更多、或下一頁的 offset 不再前進時停；
+ * 讀取作廢（換了歸屬）時不再請求後面的頁。
  */
 export const loadAllFavoriteAlbums = async (
     deps: Pick<OnlineHomeFeedDeps, 'getUserAlbums'>,
@@ -125,7 +125,7 @@ export const loadAllFavoriteAlbums = async (
     return albums;
 };
 
-/** 收藏专辑资源。 */
+/** 收藏專輯資源。 */
 export const createFavoriteAlbumsFeed = (
     deps: Pick<OnlineHomeFeedDeps, 'getUserAlbums'>,
 ): LibraryHomeFeedResource<ProviderCollection[]> => createHomeFeedResource<ProviderCollection[]>({
@@ -134,7 +134,7 @@ export const createFavoriteAlbumsFeed = (
     load: (owner, isCurrent) => loadAllFavoriteAlbums(deps, owner.userId, isCurrent),
 });
 
-/** 电台 feed 资源：私人 FM 与每日推荐只取封面与数量（卡片由 core/home/homeCards 组装）。 */
+/** 電臺 feed 資源：私人 FM 與每日推薦只取封面與數量（卡片由 core/home/homeCards 組裝）。 */
 export const createRadioFeed = (
     deps: Pick<OnlineHomeFeedDeps, 'getHomeFeed' | 'songCoverUrl' | 'supportsDailySongs'>,
 ): LibraryHomeFeedResource<LibraryHomeRadioFeed | null> => createHomeFeedResource<LibraryHomeRadioFeed | null>({
@@ -152,6 +152,6 @@ export const createRadioFeed = (
             recommended: recommendedCollections,
         };
     },
-    // 有一块没读到时照常显示读到的部分，但下次进电台页再读一遍（以前整份失败，下次进来也会重读）。
+    // 有一塊沒讀到時照常顯示讀到的部分，但下次進電臺頁再讀一遍（以前整份失敗，下次進來也會重讀）。
     isComplete: feed => !feed?.partial,
 });

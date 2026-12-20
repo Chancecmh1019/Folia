@@ -1,8 +1,8 @@
 import { defineScene } from '../definition';
 
 // src/components/scenes/cinema/entry.ts
-// 影厅：第一个场景。清单在这里（纯数据）；画面的代码和 three.js 第一次显示时才加载（cinemaRuntime.ts）。
-// 荧幕的宽高比是 cinemaLayout.ts 的 SCREEN（14 × 7.57）。
+// 影廳：第一個場景。清單在這裡（純資料）；畫面的程式碼和 three.js 第一次顯示時才載入（cinemaRuntime.ts）。
+// 熒幕的寬高比是 cinemaLayout.ts 的 SCREEN（14 × 7.57）。
 
 export default defineScene({
     manifest: {

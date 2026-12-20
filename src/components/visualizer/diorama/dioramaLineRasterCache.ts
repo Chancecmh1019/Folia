@@ -3,8 +3,8 @@ import { NEIGHBOR_RASTER_BUDGET } from './dioramaSceneConstants';
 import { type VisibleLineEntry } from './dioramaSceneTypes';
 
 // src/components/visualizer/diorama/dioramaLineRasterCache.ts
-// 邻行整行栅格缓存：按全局行号缓存，字体或歌词版本变了整体作废，不再需要的行释放纹理，
-// 缺的行每个动画帧只栅格化几行（切歌那一帧不一次性栅格化）。DioramaScene 的 effect 只负责调用。
+// 鄰行整行柵格快取：按全域性行號快取，字型或歌詞版本變了整體作廢，不再需要的行釋放紋理，
+// 缺的行每個動畫幀只柵格化幾行（切歌那一幀不一次性柵格化）。DioramaScene 的 effect 只負責呼叫。
 
 export interface DioramaLineRasterSyncInput {
     visibleLines: readonly VisibleLineEntry[];

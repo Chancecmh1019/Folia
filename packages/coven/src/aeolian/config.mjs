@@ -2,10 +2,10 @@ import { RISKS } from '../risk.mjs';
 import { ACCESSES, agentProblems } from './agents/index.mjs';
 import { ROLE_FIELDS } from './implement.mjs';
 // packages/coven/src/aeolian/config.mjs
-// Coven 配置里的 aeolian 段：标签、轮询间隔、代理和角色、各种上限。缺的字段用默认值补上，形状不对直接报错。
-// 角色只有两个：worker（判断、写契约、实现、按意见改）和 reviewer（外部 PR 先只读地看、评审、复核）。
-// judge 可选：代理来要权限、又不是硬规则能直接定的调用，交给它判断（见 agents/judge.mjs）。
-// 适配层的 aeolian 段（项目的提示片段、清洗、关闭护栏）也在这里核对。
+// Coven 配置裡的 aeolian 段：標籤、輪詢間隔、代理和角色、各種上限。缺的欄位用預設值補上，形狀不對直接報錯。
+// 角色只有兩個：worker（判斷、寫契約、實現、按意見改）和 reviewer（外部 PR 先只讀地看、評審、複核）。
+// judge 可選：代理來要許可權、又不是硬規則能直接定的呼叫，交給它判斷（見 agents/judge.mjs）。
+// 適配層的 aeolian 段（專案的提示片段、清洗、關閉護欄）也在這裡核對。
 
 export const LABEL_KEYS = ['go', 'review', 'working', 'waiting', 'blocked', 'done'];
 export const ROLES = ['worker', 'reviewer'];
@@ -14,7 +14,7 @@ const LEGACY_ROLES = ['intake', 'planner', 'generator', 'evaluator', 'screen'];
 const DEFAULT_LABELS = {
     go: { name: 'aeolian: go', color: '0e8a16', description: '维护者请 Aeolian 处理这个 issue（只认维护者加的）' },
     review: { name: 'aeolian: review', color: '0e8a16', description: '维护者请 Aeolian 评审、修复并合并这个 PR（只认维护者加的）' },
-    // 状态标签按 Coven 的乐谱术语起名（键仍是 working、waiting……，代码只认键）
+    // 狀態標籤按 Coven 的樂譜術語起名（鍵仍是 working、waiting……，程式碼只認鍵）
     working: { name: 'aeolian: con moto', color: 'c2e0c6', description: 'Con moto（进行中）：Aeolian 正在处理' },
     waiting: { name: 'aeolian: fermata', color: 'fbca04', description: 'Fermata（延长记号）：Aeolian 停下来等维护者决定' },
     blocked: { name: 'aeolian: caesura', color: 'd93f0b', description: 'Caesura（中断）：Aeolian 出错停下，重试用完' },
@@ -31,19 +31,19 @@ const DEFAULTS = {
     review: false,
     maxBuildRounds: 3,
     mergeMethod: 'merge',
-    // 不算进 CI 的检查（正则，不分大小写），比如额度被封、总是失败的第三方部署检查
+    // 不算進 CI 的檢查（正則，不分大小寫），比如額度被封、總是失敗的第三方部署檢查
     ignoreChecks: [],
-    // 必须出现并成功的检查（正则），比如分支保护要求的那些；空表示已经出现的检查全绿就算
+    // 必須出現併成功的檢查（正則），比如分支保護要求的那些；空表示已經出現的檢查全綠就算
     requiredChecks: [],
-    // 项目自己的、会在类型检查或验收时自动执行的路径（正则），加在 unsafePaths 后面
+    // 專案自己的、會在型別檢查或驗收時自動執行的路徑（正則），加在 unsafePaths 後面
     extraUnsafePaths: [],
-    // 外部 PR 改了这些路径就不在本机跑（装依赖、构建、跑测试时会自动执行的东西），正则
+    // 外部 PR 改了這些路徑就不在本機跑（裝依賴、建置、跑測試時會自動執行的東西），正則
     unsafePaths: [
         '(^|/)package\\.json$', '(^|/)package-lock\\.json$', '(^|/)npm-shrinkwrap\\.json$', '(^|/)yarn\\.lock$', '(^|/)pnpm-lock\\.yaml$', '(^|/)\\.npmrc$', '(^|/)\\.yarnrc',
         '^\\.github/', '^\\.husky/', '(^|/)\\.gitattributes$', '(^|/)\\.gitmodules$',
         '(^|/)(vite|vitest|vue|tsup|rollup|webpack|esbuild|babel|postcss|tailwind|eslint|prettier|electron-builder|playwright)\\.config\\.[cm]?[jt]s$',
         '(^|/)tsconfig[^/]*\\.json$', '(^|/)\\.(babelrc|eslintrc)', '(^|/)vitest\\.setup', '(^|/)setupTests\\.', '\\.(node|dll|so|dylib|exe|wasm)$',
-        // 提交进仓库的 node_modules 会盖掉装好的依赖（锁文件没变时不重装）；LFS 的配置决定检出时去哪下载
+        // 提交進儲存庫的 node_modules 會蓋掉裝好的依賴（鎖檔案沒變時不重灌）；LFS 的配置決定檢出時去哪下載
         '(^|/)node_modules/', '(^|/)\\.lfsconfig$',
     ],
     readCommands: [],
@@ -56,9 +56,9 @@ const DEFAULTS = {
 };
 
 /**
- * 补默认值、核对形状。
+ * 補預設值、核對形狀。
  * @param {any} config 整份 Coven 配置
- * @returns {any} aeolian 段（补全后的）
+ * @returns {any} aeolian 段（補全後的）
  */
 export function aeolianConfigOf(config) {
     const raw = config.aeolian;
@@ -67,11 +67,11 @@ export function aeolianConfigOf(config) {
     const merged = { ...DEFAULTS, ...raw, labels };
     const problems = [...agentProblems(merged.agents)];
     if (!merged.agents || Object.keys(merged.agents).length === 0) problems.push('aeolian.agents 至少登记一个代理');
-    // 旧的六个角色合成了两个：配置还写着旧名字的，指出来，不默默忽略
+    // 舊的六個角色合成了兩個：配置還寫著舊名字的，指出來，不默默忽略
     const legacy = Object.keys(merged.roles ?? {}).filter(role => LEGACY_ROLES.includes(role));
     if (legacy.length > 0) problems.push(`aeolian.roles 里的 ${legacy.join('、')} 已经合并：只写 worker（判断、写契约、实现）和 reviewer（筛查、评审、复核）`);
     for (const role of Object.keys(merged.roles ?? {}).filter(role => !ROLES.includes(role) && !LEGACY_ROLES.includes(role))) problems.push(`aeolian.roles.${role} 不是认识的角色（${ROLES.join('、')}）`);
-    // 评审（复核实现、评审 PR）打开时 reviewer 也要配
+    // 評審（複核實現、評審 PR）開啟時 reviewer 也要配
     const requiredRoles = ['worker', ...(merged.implement || merged.review ? ['reviewer'] : [])];
     for (const role of requiredRoles) {
         const entry = merged.roles?.[role];
@@ -114,7 +114,7 @@ export function aeolianConfigOf(config) {
     return merged;
 }
 
-/** 适配层的 aeolian 段：worker 的提示片段必须有；实现、评审打开时 reviewer 的也要有。其余可选。 */
+/** 適配層的 aeolian 段：worker 的提示片段必須有；實現、評審開啟時 reviewer 的也要有。其餘可選。 */
 export function aeolianAdapterOf(adapter, config) {
     const hooks = adapter.aeolian ?? {};
     const problems = [];

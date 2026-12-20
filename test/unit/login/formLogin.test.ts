@@ -5,9 +5,9 @@ import { omni } from '@/services/onlineMusic/omni';
 import { answerFnMusicRequests } from '../helpers/fnmusicSource';
 
 // test/unit/login/formLogin.test.ts
-// 通用表单式登录（review 行为 11/14 与「loginScene 'form'、omni.submitLoginForm」）：
-// provider 声明了 getLoginForm 就进表单，否则走扫码/浏览器流程；提交走 provider 自己。表单的平台是注册着的飞牛音源模组
-// （helpers/fnmusicSource.ts），到它 main 入口的请求由替身接住。
+// 通用表單式登入（review 行為 11/14 與「loginScene 'form'、omni.submitLoginForm」）：
+// provider 聲明瞭 getLoginForm 就進表單，否則走掃碼/瀏覽器流程；提交走 provider 自己。表單的平臺是註冊著的飛牛音源模組
+// （helpers/fnmusicSource.ts），到它 main 入口的請求由替身接住。
 
 let bridge: ReturnType<typeof answerFnMusicRequests>;
 
@@ -61,7 +61,7 @@ describe('omni.submitLoginForm', () => {
             username: 'alice',
             password: 'secret',
         }));
-        // deviceId 由主进程桥复用已存设备或生成，窗口不传（避免每次登录注册新设备）
+        // deviceId 由主程序橋複用已存裝置或生成，視窗不傳（避免每次登入註冊新裝置）
         expect(bridge.request.mock.calls[0][1]).not.toHaveProperty('deviceId');
     });
 

@@ -5,8 +5,8 @@ import { buildLocalQueue, buildNavidromeQueue } from '@/services/playbackAdapter
 import type { NavidromeSong } from '@/types/navidrome';
 
 // test/unit/library/app/libraryPlaybackPort.test.ts
-// 播放端口把单曲入队按来源分流（与原先宿主里的逻辑逐字一致）：本地歌交给本地队列，
-// Navidrome 歌交出播放载体，找不到本地原歌或载体的退回在线入队。整批入队把选项与收下的条数原样转交。
+// 播放埠把單曲入隊按來源分流（與原先宿主裡的邏輯逐字一致）：本地歌交給本地佇列，
+// Navidrome 歌交出播放載體，找不到本地原歌或載體的退回線上入隊。整批入隊把選項與收下的條數原樣轉交。
 
 const localSong = { id: 'local-1', fileName: '1.mp3', filePath: '1.mp3', duration: 1, fileSize: 1, mimeType: 'audio/mpeg', addedAt: 1, title: 'L', titleOrigin: 'import', importedMetadata: { title: 'L', titleSource: 'embedded', artistNames: [] } } as LocalSong;
 const onlineSong = { id: 9, name: 'O', artists: [], album: { id: 0, name: '' }, durationMs: 1, sourceRef: { kind: 'online', providerId: 'netease', mediaId: '9' } } as SongResult;
@@ -66,7 +66,7 @@ describe('library playback port', () => {
         expect(props.onPlayAll).toHaveBeenCalledWith([onlineSong], undefined, { shuffle: true });
     });
 
-    // b0bea643 起端口吞掉了这两样，歌手页的「加入热门歌曲」因此先弹队列自己的提示、再报交出去的条数而不是收下的条数。
+    // b0bea643 起埠吞掉了這兩樣，歌手頁的「加入熱門歌曲」因此先彈佇列自己的提示、再報交出去的條數而不是收下的條數。
     it('passes the enqueue-all options through and returns how many songs the queue took', () => {
         const props = surface();
         props.onAddAllToQueue.mockReturnValue(1);

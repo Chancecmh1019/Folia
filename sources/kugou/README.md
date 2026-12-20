@@ -1,53 +1,53 @@
-# 酷狗音乐（`kugou`）
+# 酷狗音樂（`kugou`）
 
-Folia 内置的酷狗音乐音源模组（Folium 2.0）。原来是 `src/services/onlineMusic/UPSTREAMS.md` 里的一节，随平台搬到这里。
-构建、布局和依赖的规矩见 `dev/sources/README.md`。
+Folia 內建的酷狗音樂音源模組（Folium 2.0）。原來是 `src/services/onlineMusic/UPSTREAMS.md` 裡的一節，隨平臺搬到這裡。
+建置、佈局和依賴的規矩見 `dev/sources/README.md`。
 
-- **上游**：第三方库 KuGouMusicApi（MakcRe/KuGouMusicApi），包名 `kugoumusicapi`。另有一处直接调酷狗旧的公开手机接口
-  `https://m.kugou.com/app/i/getSongInfo.php`，在 `/song/url` 拒绝一个 hash 时用来取播放地址；匿名搜索直接调酷狗安卓客户端的签名搜索
-  `http://complexsearch.kugou.com/v2/search/song`（两个请求怎么拼在 `core/kugouRequests.ts`）。
-- **版本**：v1.6.0。不是从 npm 装的，是 GitHub 上这个标签的源码包：本目录的 `package.json`、根目录 `package.json` 和
-  `deploy/docker/kugou-api/package.json` 都写 `https://github.com/MakcRe/KuGouMusicApi/archive/refs/tags/v1.6.0.tar.gz`
-  （构建核对装着的版本；包从仓库根的 `node_modules` 找）。升级时几处一起改，连同各自的锁文件。
-- **桌面端怎么用**：包声明成 `asar`（它加载时扫自己的 `module/` 目录逐个 require，要真实的文件布局），构建把它和它的依赖装进
-  `deps.<指纹>.asar`。main 入口（`main/index.ts`）第一次请求前设 `process.env.platform = 'lite'`，再从归档加载它，交给
-  `main/kugouApiBridge.cjs` 直接调用它的函数，不起本地服务。设备 cookie 和登录态由桥存：`api.legacy.store` 沿用迁移前的存储键
-  （`KUGOU_API_SESSION_V2`，旧的明文 `KUGOU_API_SESSION_V1` 写成 V2 后删掉），用 `api.seal` 加密；加密不可用时只在内存里。
-  client 经 `folium.rpc` 的 `request` 发操作；匿名搜索和旧播放信息接口也由 main 去问（`anonymousSearch`、`legacyPlayInfo`，main
-  自己拼地址，经 `api.net.fetch`）。窗口里只留账号 id 的提示（页面存储 `online_provider:kugou:userid`），凭据不交给窗口。
-  酷狗的一个媒体 CDN（`fs.youthandroid2.kugou.com`）证书名不对：清单的 `certificateExceptions` 只放宽它的
-  `ERR_CERT_COMMON_NAME_INVALID`；媒体跨域经 `api.media.allow`（`kugou.com` 与 `*.kugou.com`）。
-- **网页版怎么用**：网页版不加载模组，`src/services/onlineMusic/web/kugou.ts` 用 `core/` 的 `createSource` 和网页的 transport 自己
-  注册（`src/services/onlineMusic/web/foliumWebSource.ts`）：请求发到 `VITE_KUGOU_API_BASE`，会话在页面存储里（和迁移前同一组键），
-  匿名搜索、旧播放信息接口和封面经歌词代理。歌词代理只放行 `shared/lyricProxyHosts.mjs` 列出的地址、参数和封面路径：改了这两个
-  请求的参数或封面出现新路径，要同时改那张表（`test/unit/services/lyricProxyRelays.test.ts` 用这里的代码拼请求核对）。
-- **VIP 地址**（只有桌面版）：`/song/url/new`（包的 `song_url_new`，酷狗的 `/v6/priv_url`）要 VIP 凭据 `vip_token`，扫码登录不给，由桥在主进程里用
-  `login_token` 续期会话取得（同一账号、同一 token 才收；每次运行续一次，之后六小时一次，有没有拿到凭据都一样；酷狗拒绝续期时
-  十分钟后再问，问不到或八秒没答时一分钟后再问）。已经存着凭据时边用边续期，不等；还没有凭据时播放等续期（最多八秒），没有凭据
-  就不去问酷狗。网页版的会话拿不到这个凭据，不走这条。加密的容器（kgm、mflac 等）跳过，退到低一档。
-  答复里 `priv_status` 不是正数、带 `fail_process` 或文件小于 200 KB 的是试听，不用。取地址的顺序和试听的判断照
+- **上游**：第三方庫 KuGouMusicApi（MakcRe/KuGouMusicApi），包名 `kugoumusicapi`。另有一處直接調酷狗舊的公開手機介面
+  `https://m.kugou.com/app/i/getSongInfo.php`，在 `/song/url` 拒絕一個 hash 時用來取播放地址；匿名搜尋直接調酷狗安卓客戶端的簽名搜尋
+  `http://complexsearch.kugou.com/v2/search/song`（兩個請求怎麼拼在 `core/kugouRequests.ts`）。
+- **版本**：v1.6.0。不是從 npm 裝的，是 GitHub 上這個標籤的原始碼包：本目錄的 `package.json`、根目錄 `package.json` 和
+  `deploy/docker/kugou-api/package.json` 都寫 `https://github.com/MakcRe/KuGouMusicApi/archive/refs/tags/v1.6.0.tar.gz`
+  （建置核對裝著的版本；包從儲存庫根的 `node_modules` 找）。升級時幾處一起改，連同各自的鎖檔案。
+- **桌面端怎麼用**：包宣告成 `asar`（它載入時掃自己的 `module/` 目錄逐個 require，要真實的檔案佈局），建置把它和它的依賴裝進
+  `deps.<指紋>.asar`。main 入口（`main/index.ts`）第一次請求前設 `process.env.platform = 'lite'`，再從歸檔載入它，交給
+  `main/kugouApiBridge.cjs` 直接呼叫它的函式，不起本地服務。裝置 cookie 和登入態由橋存：`api.legacy.store` 沿用遷移前的儲存鍵
+  （`KUGOU_API_SESSION_V2`，舊的明文 `KUGOU_API_SESSION_V1` 寫成 V2 後刪掉），用 `api.seal` 加密；加密不可用時只在記憶體裡。
+  client 經 `folium.rpc` 的 `request` 發操作；匿名搜尋和舊播放資訊介面也由 main 去問（`anonymousSearch`、`legacyPlayInfo`，main
+  自己拼地址，經 `api.net.fetch`）。窗口裡只留帳號 id 的提示（頁面儲存 `online_provider:kugou:userid`），憑據不交給視窗。
+  酷狗的一個媒體 CDN（`fs.youthandroid2.kugou.com`）證書名不對：清單的 `certificateExceptions` 只放寬它的
+  `ERR_CERT_COMMON_NAME_INVALID`；媒體跨域經 `api.media.allow`（`kugou.com` 與 `*.kugou.com`）。
+- **網頁版怎麼用**：網頁版不載入模組，`src/services/onlineMusic/web/kugou.ts` 用 `core/` 的 `createSource` 和網頁的 transport 自己
+  註冊（`src/services/onlineMusic/web/foliumWebSource.ts`）：請求發到 `VITE_KUGOU_API_BASE`，會話在頁面儲存裡（和遷移前同一組鍵），
+  匿名搜尋、舊播放資訊介面和封面經歌詞代理。歌詞代理只放行 `shared/lyricProxyHosts.mjs` 列出的地址、引數和封面路徑：改了這兩個
+  請求的引數或封面出現新路徑，要同時改那張表（`test/unit/services/lyricProxyRelays.test.ts` 用這裡的程式碼拼請求核對）。
+- **VIP 地址**（只有桌面版）：`/song/url/new`（包的 `song_url_new`，酷狗的 `/v6/priv_url`）要 VIP 憑據 `vip_token`，掃碼登入不給，由橋在主程序裡用
+  `login_token` 續期會話取得（同一帳號、同一 token 才收；每次執行續一次，之後六小時一次，有沒有拿到憑據都一樣；酷狗拒絕續期時
+  十分鐘後再問，問不到或八秒沒答時一分鐘後再問）。已經存著憑據時邊用邊續期，不等；還沒有憑據時播放等續期（最多八秒），沒有憑據
+  就不去問酷狗。網頁版的會話拿不到這個憑據，不走這條。加密的容器（kgm、mflac 等）跳過，退到低一檔。
+  答覆裡 `priv_status` 不是正數、帶 `fail_process` 或文件小于 200 KB 的是試聽，不用。取地址的順序和試聽的判斷照
   [zzyoxml/md3Music](https://github.com/zzyoxml/md3Music)（PR #1312）。
-- **我们改了什么**：没有改包；Docker 镜像跑同一个 `patch-music-api-client-ip.mjs`，改包的 `server.js`。
-- **上游变了怎么跟**：
-  - 接口的参数和答复按 `docs/ku-go-api-docs.md` 对；开发时怎么用真的服务对齐，见 skill `kugou-provider-alignment`。
-  - 升级改几处的源码包地址和各自的锁文件。
-  - 测试：`test/unit/electron/kugouApiBridge.test.ts` 用替身代替包，`test/unit/kugou/kugouMain.test.ts` 测 main 入口接到
-    `api.*` 的那一层；`test/unit/onlineMusic/kugouTransport.test.ts`、`kugouProvider.test.ts` 经注册着的模组跑，用替身代替请求
-    （`test/unit/helpers/kugouSource.ts`）：抓得到我们自己的解析错，抓不到上游改了答复。`test/manual/fakeSourceNetwork/kugou.mjs`
-    是桌面版手测用的假网络。
+- **我們改了什麼**：沒有改包；Docker 映象跑同一個 `patch-music-api-client-ip.mjs`，改包的 `server.js`。
+- **上游變了怎麼跟**：
+  - 介面的引數和答覆按 `docs/ku-go-api-docs.md` 對；開發時怎麼用真的服務對齊，見 skill `kugou-provider-alignment`。
+  - 升級改幾處的原始碼包地址和各自的鎖檔案。
+  - 測試：`test/unit/electron/kugouApiBridge.test.ts` 用替身代替包，`test/unit/kugou/kugouMain.test.ts` 測 main 入口接到
+    `api.*` 的那一層；`test/unit/onlineMusic/kugouTransport.test.ts`、`kugouProvider.test.ts` 經註冊著的模組跑，用替身代替請求
+    （`test/unit/helpers/kugouSource.ts`）：抓得到我們自己的解析錯，抓不到上游改了答覆。`test/manual/fakeSourceNetwork/kugou.mjs`
+    是桌面版手測用的假網路。
 
 ## 能力
 
-扫码登录（概念版会员的每日领取照旧在读账号时做）、歌曲 / 专辑 / 歌单搜索（没有登录时走匿名搜索，带凭据搜索空了退回匿名）、
-歌曲详情、按音质降级取地址（登录着时先问 VIP 地址 `/song/url/new`，再按音质问 `/song/url`，都不给时问收藏页上下文和旧接口；云盘歌走云盘地址）、KRC 逐字歌词与副歌段（也是别的歌的歌词来源，
-`lyrics@1.crossSource`，在来源列表里叫 `name.lyrics`）、本地歌的元数据匹配（`songs@1.metadataMatch`）、账号的歌单与收藏专辑、
-「我喜欢」歌单作红心、音乐云盘、听歌排行（最近一周、所有时间）、歌单 / 专辑 / 歌手详情、每日推荐、私人 FM、推荐卡片
-（六张，作虚拟歌单）、历史日推、歌单增删歌与收藏、专辑收藏、封面按尺寸要（`covers@1`）。
+掃碼登入（概念版會員的每日領取照舊在讀帳號時做）、歌曲 / 專輯 / 歌單搜尋（沒有登入時走匿名搜尋，帶憑據搜尋空了退回匿名）、
+歌曲詳情、按音質降級取地址（登入著時先問 VIP 地址 `/song/url/new`，再按音質問 `/song/url`，都不給時問收藏頁上下文和舊介面；雲盤歌走雲盤地址）、KRC 逐字歌詞與副歌段（也是別的歌的歌詞來源，
+`lyrics@1.crossSource`，在來源列表裡叫 `name.lyrics`）、本地歌的後設資料匹配（`songs@1.metadataMatch`）、帳號的歌單與收藏專輯、
+「我喜歡」歌單作紅心、音樂雲盤、聽歌排行（最近一週、所有時間）、歌單 / 專輯 / 歌手詳情、每日推薦、私人 FM、推荐卡片
+（六張，作虛擬歌單）、歷史日推、歌單增刪歌與收藏、專輯收藏、封面按尺寸要（`covers@1`）。
 
-歌的 id 是大写的 hash，`lyricIds.kugou` 也是它（宿主还在顶层的 `kgHash` 读它）。没有酷狗 id 的歌手给 `kugou-artist-<序号>`，
-不能打开（`ref: false`）。歌的 `data` 是迁移前的 `providerData`（hash、mixSongId、albumAudioId、catalogLookupId、albumId、
-fileId、originalName），旧的队列与历史照旧读得回来。
+歌的 id 是大寫的 hash，`lyricIds.kugou` 也是它（宿主還在頂層的 `kgHash` 讀它）。沒有酷狗 id 的歌手給 `kugou-artist-<序號>`，
+不能開啟（`ref: false`）。歌的 `data` 是遷移前的 `providerData`（hash、mixSongId、albumAudioId、catalogLookupId、albumId、
+fileId、originalName），舊的佇列與歷史照舊讀得回來。
 
-要地址、读集合没有成功时，情况由 `core/kugouFailure.ts` 说：main 入口没在跑或没能加载包是 `local-service-stopped`；
-酷狗答了却没给地址是 `no-audio`（没有登录时可能是要登录）；带着酷狗 error_code 的是 `refused`；到了时限的是 `unreachable`。
-登录失败由 `core/kugouLoginFailure.ts` 说。
+要地址、讀集合沒有成功時，情況由 `core/kugouFailure.ts` 說：main 入口沒在跑或沒能載入包是 `local-service-stopped`；
+酷狗答了卻沒給地址是 `no-audio`（沒有登入時可能是要登入）；帶著酷狗 error_code 的是 `refused`；到了時限的是 `unreachable`。
+登入失敗由 `core/kugouLoginFailure.ts` 說。

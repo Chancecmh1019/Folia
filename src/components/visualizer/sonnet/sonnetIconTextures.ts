@@ -3,7 +3,7 @@ import { buildSonnetIconDataUrl, buildSonnetIconTextureKey, loadSonnetIconNames 
 import { getSonnetTexturePool } from './sonnetTexturePool';
 
 // src/components/visualizer/sonnet/sonnetIconTextures.ts
-// 主题图标纹理：按主题从共享纹理池引用计数地取用，换歌时先取新主题的再放旧的，运行时销毁时全部归还。
+// 主題圖示紋理：按主題從共享紋理池引用計數地取用，換歌時先取新主題的再放舊的，執行時銷燬時全部歸還。
 type PixiModule = typeof import('pixi.js');
 
 export interface SonnetIconTextures {

@@ -2,9 +2,9 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // test/component/settingsNavigation.spec.ts
-// 设置侧栏的分组结构、页眉里的本页目录和 scrollspy 只在真实浏览器里成立：IntersectionObserver、
-// 平滑滚动的中间态、以及窄屏时菜单按钮抽屉的开合与焦点都不是单测能覆盖的。
-// 探针见 dev/probes/settingsNavigation.probe.tsx。
+// 設定側欄的分組結構、頁眉裡的本頁目錄和 scrollspy 只在真實瀏覽器裡成立：IntersectionObserver、
+// 平滑滾動的中間態、以及窄屏時選單按鈕抽屜的開合與焦點都不是單測能覆蓋的。
+// 探針見 dev/probes/settingsNavigation.probe.tsx。
 
 const content = (page: Page) => page.locator('[data-probe-content]');
 const contentsEntry = (page: Page, label: string) => page.locator('header').getByRole('button', { name: label, exact: true });
@@ -93,9 +93,9 @@ test.describe('settings navigation - narrow layout', () => {
 
         await expect(navToggle(page)).toBeVisible();
         await expect(page.getByRole('searchbox')).toBeVisible();
-        // 分类不在顶栏上：抽屉没开时整个侧栏都不在文档里。
+        // 分類不在頂欄上：抽屜沒開時整個側欄都不在文件裡。
         await expect(page.locator('aside')).toHaveCount(0);
-        // 页内目录还在页眉里。
+        // 頁內目錄還在頁眉裡。
         await expect(contentsEntry(page, 'Alpha Section')).toBeVisible();
     });
 
@@ -104,7 +104,7 @@ test.describe('settings navigation - narrow layout', () => {
 
         const closeButton = page.getByTestId('settings-close');
         await expect(closeButton).toBeVisible();
-        // 页眉里不再有第二颗关闭按钮：紧凑档只有顶栏这一颗。
+        // 頁眉裡不再有第二顆關閉按鈕：緊湊檔只有頂欄這一顆。
         await expect(page.locator('header').getByRole('button', { name: 'Close', exact: true })).toHaveCount(0);
 
         const [searchBox, closeBox, barBox] = await Promise.all([
@@ -113,10 +113,10 @@ test.describe('settings navigation - narrow layout', () => {
             navToggle(page).boundingBox(),
         ]);
         if (!searchBox || !closeBox || !barBox) throw new Error('the top bar is not laid out');
-        // 菜单按钮在左、搜索框居中、关闭按钮在搜索框右边。
+        // 選單按鈕在左、搜尋框居中、關閉按鈕在搜尋框右邊。
         expect(barBox.x).toBeLessThan(searchBox.x);
         expect(closeBox.x).toBeGreaterThan(searchBox.x + searchBox.width - 1);
-        // 竖直方向同一条线上，不叠到第二行。
+        // 豎直方向同一條線上，不疊到第二行。
         expect(Math.abs(closeBox.y - barBox.y)).toBeLessThan(2);
     });
 
@@ -125,14 +125,14 @@ test.describe('settings navigation - narrow layout', () => {
         await navToggle(page).click();
 
         await expect(drawer(page)).toBeVisible();
-        // 抽屉里是宽屏那个侧栏：分组标题、分类、底部的 Help 都在。
+        // 抽屜裡是寬屏那個側欄：分組標題、分類、底部的 Help 都在。
         for (const heading of ['Interface', 'Music', 'App', 'Advanced']) {
             await expect(drawer(page).getByText(heading, { exact: true })).toBeVisible();
         }
         await expect(drawer(page).getByRole('button', { name: 'settingsPagePlayer', exact: true })).toBeVisible();
-        // 底部那颗是 Help（文案随语言走，只看它在最后一位）。
+        // 底部那顆是 Help（文案隨語言走，只看它在最後一位）。
         await expect(drawer(page).locator('nav button').last()).toBeVisible();
-        // 搜索框只留在顶栏上，抽屉里没有第二个。
+        // 搜尋框只留在頂欄上，抽屜裡沒有第二個。
         await expect(drawer(page).getByRole('searchbox')).toHaveCount(0);
     });
 
@@ -142,7 +142,7 @@ test.describe('settings navigation - narrow layout', () => {
         await drawer(page).getByRole('button', { name: 'settingsPagePlayer', exact: true }).click();
 
         await expect(drawer(page)).toHaveCount(0);
-        // 焦点回到打开它的那颗按钮，不留在刚收起的抽屉里。
+        // 焦點回到開啟它的那顆按鈕，不留在剛收起的抽屜裡。
         await expect(navToggle(page)).toBeFocused();
     });
 

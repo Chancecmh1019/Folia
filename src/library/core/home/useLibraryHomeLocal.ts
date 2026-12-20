@@ -18,16 +18,16 @@ import { applyLocalCollectionCoverOverrides } from '../collection/cover/localCol
 import { useLocalCollectionCoverUrls } from '../collection/cover/useLocalCollectionCoverUrls';
 
 // src/library/core/home/useLibraryHomeLocal.ts
-// 本地页签的模型：三组条目（core/home/localHomeModel，曲库实体用宿主那份 catalog）、三个 section 的文案与卡片、
-// 当前 section 与它的批量类型；以及本地文件夹树（首页宿主持有的 core/directory/localDirectoryTrees.service，跟着曲库重读）。
-// 文件夹、专辑设了自定义封面的（core/collection/cover），分组与卡片带的是那张封面。Folia 聚合歌单的列表在 useLibraryHomeFolia。
+// 本地頁籤的模型：三組條目（core/home/localHomeModel，曲庫實體用宿主那份 catalog）、三個 section 的文案與卡片、
+// 當前 section 與它的批次型別；以及本地資料夾樹（首頁宿主持有的 core/directory/localDirectoryTrees.service，跟著曲庫重讀）。
+// 資料夾、專輯設了自定義封面的（core/collection/cover），分組與卡片帶的是那張封面。Folia 聚合歌單的列表在 useLibraryHomeFolia。
 
 export type LibraryHomeLocalSection = {
     key: LocalHomeSectionKey;
     row: LocalHomeRow;
     label: string;
     emptyMessage: string;
-    /** 这个 section 的分组（打开集合时用）。 */
+    /** 這個 section 的分組（開啟集合時用）。 */
     groups: LocalLibraryGroup[];
     cards: LibraryHomeCard[];
 };
@@ -44,7 +44,7 @@ export const useLibraryHomeLocal = ({
     activeRow,
 }: {
     localSongs: LocalSong[];
-    /** 宿主的曲库实体快照（与应用其它地方同一份；没读好时按歌曲的原始标签分组）。 */
+    /** 宿主的曲庫實體快照（與應用其它地方同一份；沒讀好時按歌曲的原始標籤分組）。 */
     catalog: LibraryLocalCatalogSnapshot;
     activeRow: number;
 }): LibraryHomeLocal => {
@@ -56,7 +56,7 @@ export const useLibraryHomeLocal = ({
         ready ? { entities, assignments } : undefined,
         getLocalCoverAssetUrl,
     ), [assignments, entities, localSongs, ready, t]);
-    // 自定义封面盖在自动封面上：分组本身照旧按歌推出来，换封面不必重新分组。
+    // 自定義封面蓋在自動封面上：分組本身照舊按歌推出來，換封面不必重新分組。
     const coverOverrides = useLocalCollectionCoverUrls();
     const groups = useMemo(() => ({
         folders: applyLocalCollectionCoverOverrides(builtGroups.folders, coverOverrides),
@@ -86,9 +86,9 @@ export const useLibraryHomeLocal = ({
 };
 
 /**
- * 本地文件夹树：挂载时与曲库变化时按当前曲库 ensure（同一份曲库读过就不再读）；reload 按当前曲库、reloadAll
- * 让服务自己读曲库（恢复忽略目录之后用，与原先一致）。资源是首页宿主的那一份（homeResources.localDirectoryTrees），
- * 换 suite 不重新读；离开本地页签或首页时宿主让它作废，回来重读（原先是 LocalGrid3DView 的组件状态）。
+ * 本地資料夾樹：掛載時與曲庫變化時按當前曲庫 ensure（同一份曲庫讀過就不再讀）；reload 按當前曲庫、reloadAll
+ * 讓服務自己讀曲庫（恢復忽略目錄之後用，與原先一致）。資源是首頁宿主的那一份（homeResources.localDirectoryTrees），
+ * 換 suite 不重新讀；離開本地頁籤或首頁時宿主讓它作廢，回來重讀（原先是 LocalGrid3DView 的元件狀態）。
  */
 export const useLocalDirectoryTrees = (
     resource: LibraryLocalDirectoryTreesResource,
@@ -97,7 +97,7 @@ export const useLocalDirectoryTrees = (
     reload: () => Promise<void>;
     reloadAll: () => Promise<void>;
 } => {
-    // reload 读最近一次渲染的曲库（不是动作发起那一刻闭包里的）：同时发起的读取里后发起的生效。
+    // reload 讀最近一次渲染的曲庫（不是動作發起那一刻閉包裡的）：同時發起的讀取裡後發起的生效。
     const songsRef = useRef(localSongs);
     songsRef.current = localSongs;
     useEffect(() => {
@@ -112,9 +112,9 @@ export const useLocalDirectoryTrees = (
 };
 
 /**
- * 本地 section 的批量配置（网格的 GridMap 与 TUI 的目录列表共用）：只装配 section 类型、文件夹树与动作控制器；
- * 动作的规则（路径规则、刷新顺序、pending 与重复提交）在 core 的控制器里。删除与恢复忽略目录之后重读文件夹树
- * （树是首页资源，在动作的 pending 期间补上）。没有控制器或 section 不支持批量时为 undefined。
+ * 本地 section 的批次配置（網格的 GridMap 與 TUI 的目錄列表共用）：只裝配 section 型別、資料夾樹與動作控制器；
+ * 動作的規則（路徑規則、重新整理順序、pending 與重複提交）在 core 的控制器裡。刪除與恢復忽略目錄之後重讀資料夾樹
+ * （樹是首頁資源，在動作的 pending 期間補上）。沒有控制器或 section 不支援批次時為 undefined。
  */
 export const useLocalHomeBatchConfig = ({
     controller,

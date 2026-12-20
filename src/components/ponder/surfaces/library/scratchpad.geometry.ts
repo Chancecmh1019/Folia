@@ -1,26 +1,26 @@
 import type { PonderRelativeRect } from '../../../../types/ponder';
 
 // src/components/ponder/surfaces/library/scratchpad.geometry.ts
-// scratchpad.surface.tsx 画的那张合成界面的尺寸。坐标系一律是「所属容器的 0..1」。
-// 界面用 relativeRectStyle 把一条记录翻成定位，教程的 relative 锚点原样引用同一条记录。
-// 速记簿是 Bravais 样式（左缘面板、展开整页那张纸）：尺寸照真实界面在 1440 × 900 时量。
+// scratchpad.surface.tsx 畫的那張合成介面的尺寸。座標系一律是「所屬容器的 0..1」。
+// 介面用 relativeRectStyle 把一條記錄翻成定位，教程的 relative 錨點原樣引用同一條記錄。
+// 速記簿是 Bravais 樣式（左緣面板、展開整頁那張紙）：尺寸照真實介面在 1440 × 900 時量。
 
 /**
- * 整页，坐标系是整页（按 1440 × 900 量的）。
+ * 整頁，座標系是整頁（按 1440 × 900 量的）。
  *
- * 底下是一面资料库的磁贴墙，其中一张歌曲磁贴是指针停着的那张；左缘贴着速记簿的标签（米白小条）。
- * 面板打开时贴着左缘、从顶到底盖在墙上；展开整页时整页都是它。
- * 标签比真的画大了一些：照原样缩进这张图里，它只剩一道细线。
+ * 底下是一面資料庫的磁貼牆，其中一張歌曲磁貼是指標停著的那張；左緣貼著速記簿的標籤（米白小條）。
+ * 面板開啟時貼著左緣、從頂到底蓋在牆上；展開整頁時整頁都是它。
+ * 標籤比真的畫大了一些：照原樣縮排這張圖裡，它只剩一道細線。
  */
 export const SCRATCHPAD_GEOMETRY = {
     handle: { left: 0, top: 0.08, width: 0.028, height: 0.16 },
     card: { left: 0.43, top: 0.2, width: 0.17, height: 0.44 },
-    /** 面板：368px 宽，从窗口顶到底。 */
+    /** 面板：368px 寬，從視窗頂到底。 */
     drawer: { left: 0, top: 0, width: 0.256, bottom: 0 },
     canvas: { left: 0, top: 0, right: 0, bottom: 0 },
 } satisfies Record<string, PonderRelativeRect>;
 
-/** 墙上其余的磁贴（只是背景），坐标系是整页。 */
+/** 牆上其餘的磁貼（只是背景），座標系是整頁。 */
 export const SCRATCHPAD_WALL_TILES: readonly PonderRelativeRect[] = [
     { left: 0.06, top: 0.06, width: 0.17, height: 0.3 },
     { left: 0.06, top: 0.38, width: 0.17, height: 0.56 },
@@ -34,7 +34,7 @@ export const SCRATCHPAD_WALL_TILES: readonly PonderRelativeRect[] = [
     { left: 0.8, top: 0.64, width: 0.17, height: 0.3 },
 ];
 
-/** 指针停着的那张歌曲磁贴里的两颗悬浮按钮，坐标系是磁贴。左边加入速记簿，右边收藏到歌单。 */
+/** 指標停著的那張歌曲磁貼裡的兩顆懸浮按鈕，座標系是磁貼。左邊加入速記簿，右邊收藏到歌單。 */
 export const SCRATCHPAD_CARD = {
     collect: { right: 0.27, top: 0.04, width: 0.19, square: true },
     save: { right: 0.05, top: 0.04, width: 0.19, square: true },
@@ -43,16 +43,16 @@ export const SCRATCHPAD_CARD = {
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 面板里的几块，坐标系是面板（368 × 900）。
+ * 面板裡的幾塊，座標系是面板（368 × 900）。
  *
- * 三页各一条米白的纸：这一页的信息条在顶上（探出面板一截，左端压一颗墨色的返回钮收起面板，右端一颗「展开整页」），
- * 另外两页是压在底部的两条细纸带（点一下换过去）。信息条下面是放大的问候、一道短杠、一行说明；然后是按来源分的两组：组头写来源与首数，
- * 右端「本组全部入队」「本组加入歌单」；每一行是封面、歌名、歌手 · 出处，悬停时右端出四颗。细纸带上面一排：全部入队、替换队列播放、清空。
+ * 三頁各一條米白的紙：這一頁的資訊條在頂上（探出面板一截，左端壓一顆墨色的返回鈕收起面板，右端一顆「展開整頁」），
+ * 另外兩頁是壓在底部的兩條細紙帶（點一下換過去）。資訊條下面是放大的問候、一道短槓、一行說明；然後是按來源分的兩組：組頭寫來源與首數，
+ * 右端「本組全部入隊」「本組加入歌單」；每一行是封面、歌名、歌手 · 出處，懸停時右端出四顆。細紙帶上面一排：全部入隊、替換佇列播放、清空。
  */
 export const SCRATCHPAD_DRAWER = {
-    /** 信息条左端的返回钮（收起面板）。 */
+    /** 資訊條左端的返回鈕（收起面板）。 */
     fold: { left: 0.033, top: 0.063, width: 0.087, square: true },
-    /** 信息条右端探出面板的那一截上（所以伸出面板右边）。 */
+    /** 資訊條右端探出面板的那一截上（所以伸出面板右邊）。 */
     expand: { left: 0.962, top: 0.063, width: 0.087, square: true },
     band: { left: 0, top: 0.044, width: 1.098, height: 0.071 },
     greeting: { left: 0.049, top: 0.14, right: 0.04, height: 0.03 },
@@ -62,22 +62,22 @@ export const SCRATCHPAD_DRAWER = {
     enqueueAll: { left: 0.049, bottom: 0.104, width: 0.26, height: 0.036 },
     replaceQueue: { left: 0.326, bottom: 0.104, width: 0.33, height: 0.036 },
     clear: { right: 0.038, bottom: 0.104, width: 0.087, height: 0.036 },
-    /** 底部两条细纸带（上面一格、下面一格），也探出面板一截。 */
+    /** 底部兩條細紙帶（上面一格、下面一格），也探出面板一截。 */
     slimUpper: { left: 0, top: 0.913, width: 1.098, height: 0.031 },
     slimLower: { left: 0, top: 0.951, width: 1.098, height: 0.031 },
 } satisfies Record<string, PonderRelativeRect>;
 
-/** 面板里两组的行数：第一组（在线平台）三行，第二组（本地）两行。 */
+/** 面板裡兩組的行數：第一組（線上平臺）三行，第二組（本地）兩行。 */
 export const SCRATCHPAD_GROUP_SIZES = [3, 2] as const;
 
 const DRAWER_LIST_TOP = 0.235;
 const DRAWER_HEADER_HEIGHT = 0.038;
 const DRAWER_ROW_HEIGHT = 0.058;
 const DRAWER_GROUP_GAP = 0.011;
-/** 行与组头铺满面板。 */
+/** 行與組頭鋪滿面板。 */
 const DRAWER_LIST_LEFT = 0;
 
-/** 第 group 组的组头从哪儿起（坐标系是面板的高）。 */
+/** 第 group 組的組頭從哪兒起（座標系是面板的高）。 */
 const drawerGroupTop = (group: number) => {
     let top = DRAWER_LIST_TOP;
     for (let index = 0; index < group; index += 1) {
@@ -86,35 +86,35 @@ const drawerGroupTop = (group: number) => {
     return top;
 };
 
-/** 第 group 组的组头，坐标系是面板。 */
+/** 第 group 組的組頭，座標系是面板。 */
 export const scratchpadGroupHeaderRect = (group: number): PonderRelativeRect => (
     { left: DRAWER_LIST_LEFT, right: 0, top: drawerGroupTop(group), height: DRAWER_HEADER_HEIGHT }
 );
 
-/** 组头右端那两颗（本组全部入队、本组加入歌单），坐标系是面板。 */
+/** 組頭右端那兩顆（本組全部入隊、本組加入歌單），座標系是面板。 */
 export const scratchpadGroupActionsRect = (group: number): PonderRelativeRect => (
     { right: 0.02, top: drawerGroupTop(group) + 0.004, width: 0.19, height: DRAWER_HEADER_HEIGHT - 0.008 }
 );
 
-/** 第 group 组的第 row 行，坐标系是面板。 */
+/** 第 group 組的第 row 行，座標系是面板。 */
 export const scratchpadRowRect = (group: number, row: number): PonderRelativeRect => (
     { left: DRAWER_LIST_LEFT, right: 0, top: drawerGroupTop(group) + DRAWER_HEADER_HEIGHT + row * DRAWER_ROW_HEIGHT, height: DRAWER_ROW_HEIGHT }
 );
 
-/** 悬停的那一行右端的四颗（插进队列播放、加入队列、加入歌单、移出速记簿），坐标系是面板。 */
+/** 懸停的那一行右端的四顆（插進佇列播放、加入佇列、加入歌單、移出速記簿），座標系是面板。 */
 export const scratchpadRowActionsRect = (group: number, row: number): PonderRelativeRect => (
     { right: 0.02, top: drawerGroupTop(group) + DRAWER_HEADER_HEIGHT + row * DRAWER_ROW_HEIGHT + 0.011, width: 0.36, height: DRAWER_ROW_HEIGHT - 0.022 }
 );
 
-/** 悬停着、演示行内按钮的那一行。 */
+/** 懸停著、演示行內按鈕的那一行。 */
 export const SCRATCHPAD_HOVER_ROW = { group: 0, row: 1 } as const;
 
 /**
- * 展开整页之后的几块，坐标系是整页。真实界面里整张纸斜 4°；这张图摆正了画，框才对得上。
+ * 展開整頁之後的幾塊，座標系是整頁。真實介面裡整張紙斜 4°；這張圖擺正了畫，框才對得上。
  *
- * 顶上横贯一条米白信息条（左端压一颗墨色的返回钮，然后是计数、标题、说明，右端是这一页的按钮）；右上角一块黑色直角三角写问候。
- * 下面两组，每组一条组头（右端多一颗「选中本组」），下面一排笔记本卡；右边一列是跳到栏与操作提示；
- * 另外两页收成两条细纸带压在底下。有选中时，选中的卡片旁边浮出一块墨色的板：「已选 N 首」和对选中的那几颗。
+ * 頂上橫貫一條米白資訊條（左端壓一顆墨色的返回鈕，然後是計數、標題、說明，右端是這一頁的按鈕）；右上角一塊黑色直角三角寫問候。
+ * 下面兩組，每組一條組頭（右端多一顆「選中本組」），下面一排筆記本卡；右邊一列是跳到欄與操作提示；
+ * 另外兩頁收成兩條細紙帶壓在底下。有選中時，選中的卡片旁邊浮出一塊墨色的板：「已選 N 首」和對選中的那幾顆。
  */
 export const SCRATCHPAD_CANVAS = {
     band: { left: 0, right: 0, top: 0.11, height: 0.133 },
@@ -124,18 +124,18 @@ export const SCRATCHPAD_CANVAS = {
     bandActions: { right: 0.19, top: 0.19, width: 0.2, height: 0.036 },
     triangle: { right: 0, top: 0, width: 0.305, height: 0.24 },
     greeting: { right: 0.014, top: 0.05, width: 0.18, height: 0.03 },
-    /** 返回（收回侧栏）：信息条左端那颗墨色的方钮。 */
+    /** 返回（收回側欄）：資訊條左端那顆墨色的方鈕。 */
     collapse: { left: 0.012, top: 0.15, width: 0.033, square: true },
     side: { right: 0.03, top: 0.29, width: 0.086, bottom: 0.17 },
     slimUpper: { left: 0, right: 0, bottom: 0.07, height: 0.04 },
     slimLower: { left: 0, right: 0, bottom: 0.023, height: 0.04 },
-    /** 框选：从第二组卡片左边的空白处拖到第二张卡片上。 */
+    /** 框選：從第二組卡片左邊的空白處拖到第二張卡片上。 */
     marquee: { left: 0.112, top: 0.585, width: 0.12, height: 0.15 },
-    /** 选中第二组前两张时浮出的板：贴在它们下面。 */
+    /** 選中第二組前兩張時浮出的板：貼在它們下面。 */
     menu: { left: 0.136, top: 0.75, width: 0.27, height: 0.05 },
 } satisfies Record<string, PonderRelativeRect>;
 
-/** 画布上两组卡片的张数。 */
+/** 畫布上兩組卡片的張數。 */
 export const SCRATCHPAD_CANVAS_GROUP_SIZES = [5, 3] as const;
 
 const CANVAS_GROUP_TOPS = [0.28, 0.54];
@@ -143,18 +143,18 @@ const CANVAS_CARDS_LEFT = 0.136;
 const CANVAS_CARD_WIDTH = 0.078;
 const CANVAS_CARD_GAP = 0.007;
 
-/** 画布上第 group 组的组头。 */
+/** 畫布上第 group 組的組頭。 */
 export const scratchpadCanvasHeaderRect = (group: number): PonderRelativeRect => (
     { left: 0.13, right: 0.15, top: CANVAS_GROUP_TOPS[group], height: 0.034 }
 );
 
-/** 画布上第 group 组的第 slot 个卡位。卡片吸附在这些位置上。 */
+/** 畫布上第 group 組的第 slot 個卡位。卡片吸附在這些位置上。 */
 export const scratchpadCanvasSlotRect = (group: number, slot: number): PonderRelativeRect => (
     { left: CANVAS_CARDS_LEFT + slot * (CANVAS_CARD_WIDTH + CANVAS_CARD_GAP), top: CANVAS_GROUP_TOPS[group] + 0.045, width: CANVAS_CARD_WIDTH, height: 0.147 }
 );
 
-/** 演示拖动的那一张：第一组的第三张拖到第一个位置。 */
+/** 演示拖動的那一張：第一組的第三張拖到第一個位置。 */
 export const SCRATCHPAD_DRAG = { group: 0, from: 2, to: 0 } as const;
 
-/** 框选框住的：第二组的前两张。 */
+/** 框選框住的：第二組的前兩張。 */
 export const SCRATCHPAD_SELECTED = { group: 1, slots: [0, 1] } as const;

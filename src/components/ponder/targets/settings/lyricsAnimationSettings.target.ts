@@ -2,13 +2,13 @@ import { LYRICS_ANIMATION_SETTINGS_GEOMETRY as G } from '../../surfaces/settings
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/lyricsAnimationSettings.target.ts
-// 设置 · 外观里的「歌词动画」那一组。
+// 設定 · 外觀裡的「歌詞動畫」那一組。
 //
-// 单独成一个目标而不是并进 settings-page：那一章讲的是「设置怎么分组、怎么搜」，
-// 而这里要回答的是一个具体问题 —— 换歌词动画到底在哪儿换。这两件事的读者不是同一批人。
+// 單獨成一個目標而不是並進 settings-page：那一章講的是「設定怎麼分組、怎麼搜」，
+// 而這裡要回答的是一個具體問題 —— 換歌詞動畫到底在哪兒換。這兩件事的讀者不是同一批人。
 //
-// 这一组只有一行：通往歌词样式窗口的入口。几何来自 settingsSections.geometry，
-// 和 settingsSections.surface.tsx 画的是同一组数。
+// 這一組只有一行：通往歌詞樣式視窗的入口。幾何來自 settingsSections.geometry，
+// 和 settingsSections.surface.tsx 畫的是同一組數。
 
 const panel = {
     kind: 'synthetic',
@@ -27,7 +27,7 @@ const anchors = {
     entry: region(G.entry, 'ponder.anchors.lyricsAnimation.entry'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 换歌词动画的入口在哪，点开是什么。 */
+/** 換歌詞動畫的入口在哪，點開是什麼。 */
 const entryPoint: PonderSceneScript = {
     id: 'lyrics-animation-entry',
     titleKey: 'ponder.scenes.lyricsAnimationEntry',
@@ -47,7 +47,7 @@ const entryPoint: PonderSceneScript = {
         { kind: 'pause', id: 'readWhere' },
 
         { kind: 'cursor', id: 'openPlayground', to: { anchor: 'entry' }, press: 'tap', durationMs: 660, keyframe: true },
-        // 高亮是骨架层画的，歌词样式窗口盖上来它不会跟着走，得显式熄掉。
+        // 高亮是骨架層畫的，歌詞樣式視窗蓋上來它不會跟著走，得顯式熄掉。
         { kind: 'highlight', id: 'dimEntry', anchor: 'entry', intensity: [0.8, 0], durationMs: 420, withPrevious: true },
         { kind: 'surfaceState', id: 'playgroundOpens', anchor: 'panel', state: 'playground-open', transition: 'zoom', durationMs: 560 },
         {

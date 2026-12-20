@@ -44,7 +44,7 @@ import { useTransitionBorderCue } from './app/overlays/now-playing-toast/useTran
 import './floating-player/bottomDock.css';
 
 export interface TrackNavigation {
-    /** 当前曲目的稳定身份，用于识别「确实换歌了」；相邻两首同名时标题字符串不变，不能拿标题判断 */
+    /** 當前曲目的穩定身份，用於識別「確實換歌了」；相鄰兩首同名時標題字串不變，不能拿標題判斷 */
     currentTrackKey: string;
     onPrev: () => void;
     onNext: () => void;
@@ -61,42 +61,42 @@ const CONTROL_LAYOUT_SPRING = {
     stiffness: 280,
     damping: 24,
 };
-/** 紧凑档：布局照常跟踪，但不做补间，换形态的样子交给 bottomDock.css 的 clip-path。 */
+/** 緊湊檔：佈局照常跟蹤，但不做補間，換形態的樣子交給 bottomDock.css 的 clip-path。 */
 const INSTANT_LAYOUT = { duration: 0 };
 
-/** 紧凑档收起的那一下：展开的内容再画这么久，clip-path 往下收完再换成收起的样子（bottomDock.css 同一个时长）。 */
+/** 緊湊檔收起的那一下：展開的內容再畫這麼久，clip-path 往下收完再換成收起的樣子（bottomDock.css 同一個時長）。 */
 const COMPACT_CLOSE_MS = 280;
 const HOVER_EXPAND_DELAY_MS = 20;
 const HOVER_COLLAPSE_DELAY_MS = 100;
 /**
- * 紧凑档的悬停稍慢一点：胶囊在窄窗口里占满底边，指针路过就展开、一离开就收，一闪一闪很毛糙。
- * 进来多等一下，离开多留一会儿（也给指针挪到挂在右端的按钮上留出余地）。
+ * 緊湊檔的懸停稍慢一點：膠囊在窄窗口裡佔滿底邊，指標路過就展開、一離開就收，一閃一閃很毛糙。
+ * 進來多等一下，離開多留一會兒（也給指標挪到掛在右端的按鈕上留出餘地）。
  */
 const COMPACT_HOVER_EXPAND_DELAY_MS = 70;
 const COMPACT_HOVER_COLLAPSE_DELAY_MS = 180;
 const HOVER_HITBOX_BOTTOM_BUFFER_PX = 32;
-/** 手指浮出的那排命令（连同它撑开的胶囊）这么久没碰就收起。 */
+/** 手指浮出的那排命令（連同它撐開的膠囊）這麼久沒碰就收起。 */
 const TOUCH_REVEAL_MS = 4000;
-/** 手指按下到抬起挪得比这少才算点了一下胶囊，多了是在拖进度条。 */
+/** 手指按下到抬起挪得比這少才算點了一下膠囊，多了是在拖進度條。 */
 const TOUCH_TAP_SLOP_PX = 10;
-/** 手指点出那排之后，这么久内补发的那一下 click 不算数（见 swallowStrayClick）。 */
+/** 手指點出那排之後，這麼久內補發的那一下 click 不算數（見 swallowStrayClick）。 */
 const TOUCH_STRAY_CLICK_MS = 400;
-/** 鼠标或手指按下到 click 挪得比这多，是拖（多半在拖进度条、拖偏了几像素），不算点胶囊。 */
+/** 滑鼠或手指按下到 click 挪得比這多，是拖（多半在拖進度條、拖偏了幾畫素），不算點膠囊。 */
 const CLICK_DRAG_SLOP_PX = 10;
-/** 进度条的轨道（ProgressBar 的 progress.track，拖动用的 range 就在里面）。 */
+/** 進度條的軌道（ProgressBar 的 progress.track，拖動用的 range 就在裡面）。 */
 const isOnSeekTrack = (target: EventTarget | null): boolean => (
     target instanceof Element && target.closest('[data-folium-part="progress.track"]') !== null
 );
 /*
- * 模组可以通过公开变量 --folium-player-bar-extra 加宽胶囊，补回进度条两侧按钮占掉的长度。
- * 外层 max-width 已经加了一份 extra；收起的胶囊是外层的 80% / 60%，所以只再补 (1 - 比例) 份，
- * 外层顶到 max-width 时收起胶囊正好宽出 extra。
+ * 模組可以通過公開變數 --folium-player-bar-extra 加寬膠囊，補回進度條兩側按鈕佔掉的長度。
+ * 外層 max-width 已經加了一份 extra；收起的膠囊是外層的 80% / 60%，所以只再補 (1 - 比例) 份，
+ * 外層頂到 max-width 時收起膠囊正好寬出 extra。
  */
 const COLLAPSED_WIDTH_CLASS = 'w-[min(100%,calc(80%_+_var(--folium-player-bar-extra,0px)_*_0.2))] md:w-[min(100%,calc(60%_+_var(--folium-player-bar-extra,0px)_*_0.4))]';
 
 /**
- * 槽位上下文里由 App 提供的部分。循环模式、歌词时间轴和上一首/下一首的可用性
- * 胶囊自己已经有了，不让调用方重复传一遍。
+ * 槽位上下文裡由 App 提供的部分。迴圈模式、歌詞時間軸和上一首/下一首的可用性
+ * 膠囊自己已經有了，不讓呼叫方重複傳一遍。
  */
 export type SlotContextFromApp = Omit<
     PlayerControlSlotContext,
@@ -128,23 +128,23 @@ interface FloatingPlayerControlsProps {
     hideControlBar?: boolean;
     controlsDisabled?: boolean;
     trackNavigation?: TrackNavigation | null;
-    /** 右侧两个可自定义槽位的动作 id。 */
+    /** 右側兩個可自定義槽位的動作 id。 */
     slotPrimary: PlayerControlSlotActionId;
     slotSecondary: PlayerControlSlotActionId;
-    /** 槽位共用的播放上下文里，胶囊自己能提供的那几项在内部补齐。 */
+    /** 槽位共用的播放上下文裡，膠囊自己能提供的那幾項在內部補齊。 */
     slotContext: SlotContextFromApp;
-    /** 提交定位结果；由 App 写回持久化设置。 */
+    /** 提交定位結果；由 App 寫回持久化設定。 */
     onCommitBottomBarOffset: (offsetPx: number) => void;
     /**
-     * 这一页的歌曲卡片（卡片能在这一页出现时才有）。紧凑档（窗口窄于 960，progress-bar v3）里卡片收进胶囊左端，
-     * 胶囊按它画封面和歌名；宽屏不用，卡片还是 NowPlayingToast 自己画。
+     * 這一頁的歌曲卡片（卡片能在這一頁出現時才有）。緊湊檔（視窗窄於 960，progress-bar v3）裡卡片收進膠囊左端，
+     * 膠囊按它畫封面和歌名；寬屏不用，卡片還是 NowPlayingToast 自己畫。
      */
     card?: CompactCapsuleCard | null;
 }
 
 /**
- * 紧凑档的快捷行最多放几条（不算命令面板那一格）：按胶囊此刻能有的宽度（窗口宽减两侧 12、最宽 520，再减内边距）
- * 和按钮大小（手指 44、鼠标 32，各带 2px 间隔）算。只在这一行出现时按窗口宽度算一次，不量元素。
+ * 緊湊檔的快捷行最多放幾條（不算命令面板那一格）：按膠囊此刻能有的寬度（視窗寬減兩側 12、最寬 520，再減內邊距）
+ * 和按鈕大小（手指 44、滑鼠 32，各帶 2px 間隔）算。只在這一行出現時按視窗寬度算一次，不量元素。
  */
 const resolveCompactQuickActionLimit = (touch: boolean): number => {
     if (typeof window === 'undefined') return CAPSULE_ISLAND_MAX;
@@ -186,39 +186,39 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     card = null,
 }) => {
     const { t } = useTranslation();
-    // 紧凑档（progress-bar v3）：卡片收进胶囊左端，面板按钮或墙工具按钮挂到右端（它们各自登记成“挂件”）。
+    // 緊湊檔（progress-bar v3）：卡片收進膠囊左端，面板按鈕或牆工具按鈕掛到右端（它們各自登記成“掛件”）。
     const isCompact = useBottomDockStore(state => state.layout === 'compact');
     const companionCount = useBottomDockStore(state => Object.keys(state.companions).length);
     const companionHovered = useBottomDockStore(state => state.companionHovered);
     const isCompanionOpen = useBottomDockStore(state => Object.keys(state.openCompanions).length > 0);
     const wallLocate = useBottomDockStore(selectWallLocate);
     const hasCompanion = isCompact && companionCount > 0;
-    // 首页上没有挂件（网格集合页右下角是它自己的按钮）时胶囊照旧让出两边，底距也照旧。
+    // 首頁上沒有掛件（網格集合頁右下角是它自己的按鈕）時膠囊照舊讓出兩邊，底距也照舊。
     const isCompactWide = isCompact && (currentView !== 'home' || hasCompanion);
     const capsuleBaseBottomPx = isCompactWide ? COMPACT_CAPSULE_BASE_BOTTOM_PX : PLAYER_BOTTOM_BAR_BASE_OFFSET_PX;
-    // 挂件的面板开着：胶囊不再悬停展开，两块玻璃不叠在一起。
+    // 掛件的面板開著：膠囊不再懸停展開，兩塊玻璃不疊在一起。
     const isHoverSuppressed = isCompact && isCompanionOpen;
     const slotCustomization = usePlayerControlSlotCustomization(slotPrimary, slotSecondary);
     const { slotPicker, closeSlotPicker, slotSuggestion } = slotCustomization;
-    // 自动隐藏播放页控件只看鼠标移动：盯着更换浮层看选项时不动鼠标，浮层不能跟着整条控制条一起淡出。
+    // 自動隱藏播放頁控制元件只看滑鼠移動：盯著更換浮層看選項時不動滑鼠，浮層不能跟著整條控制條一起淡出。
     const isHidden = isChromeHidden && slotPicker === null;
     const { ref: layoutRef, invalidate: invalidateLayout } = usePlayerOverlayObstacle('player-controls', 'playback', !isHidden);
-    // 命令面板从胶囊原地长出来时要量它，所以胶囊节点除了交给遮挡登记，也留一份自己的。
+    // 命令面板從膠囊原地長出來時要量它，所以膠囊節點除了交給遮擋登記，也留一份自己的。
     const capsuleElementRef = useRef<HTMLDivElement | null>(null);
     const capsuleRef = useCallback((element: HTMLDivElement | null) => {
         layoutRef(element);
         capsuleElementRef.current = element;
     }, [layoutRef]);
-    // 面板正以胶囊为外壳开着：胶囊自己淡出，免得两个叠在一起。
+    // 面板正以膠囊為外殼開著：膠囊自己淡出，免得兩個疊在一起。
     const isMorphedIntoPalette = useCapsulePaletteStore(state => state.isMorphed);
-    // 刚从命令面板交还回来的那一次渲染：淡入要快，才能接上面板最后那点淡出。
-    // 动画只在开始时读一次 transition，所以只要翻转的那一次渲染判断对就够了。
+    // 剛從命令面板交還回來的那一次渲染：淡入要快，才能接上面板最後那點淡出。
+    // 動畫只在開始時讀一次 transition，所以只要翻轉的那一次渲染判斷對就夠了。
     const wasMorphedRef = useRef(false);
     const morphJustEnded = wasMorphedRef.current && !isMorphedIntoPalette;
     useEffect(() => {
         wasMorphedRef.current = isMorphedIntoPalette;
     }, [isMorphedIntoPalette]);
-    // 胶囊自己的描边和投影；换按钮的浮层、上方的浮动命令照这个底色做成 capsuleGlass，边沿另用面板那条线。
+    // 膠囊自己的描邊和投影；換按鈕的浮層、上方的浮動命令照這個底色做成 capsuleGlass，邊沿另用面板那條線。
     const glassBgExpanded = isDaylight ? 'bg-white/60 border border-white/20 shadow-xl' : 'bg-black/40 border border-white/5';
     const glassBgCollapsed = isDaylight ? 'bg-white/40 border border-white/20 shadow-lg hover:bg-white/50' : 'bg-black/20 border border-white/5 hover:bg-black/30';
     const trackColor = isDaylight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.1)';
@@ -230,13 +230,13 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     const iconBtnClass = isDaylight ? 'hover:bg-black/5 text-black/60' : 'hover:bg-white/10 opacity-40 hover:opacity-100';
 
     const [isHovered, setIsHovered] = useState(false);
-    // 最近一次进入悬停区的是不是手指。只在进入和按下时写、值不变就不更新，不跟指针移动。
+    // 最近一次進入懸停區的是不是手指。只在進入和按下時寫、值不變就不更新，不跟指標移動。
     const [isTouchHover, setIsTouchHover] = useState(false);
-    // 手指没有悬停：播放页上点开胶囊、或者一暂停，上方那排命令就直接浮出，连同撑开的胶囊
-    // TOUCH_REVEAL_MS 没碰就一起收起；点胶囊以外的地方立刻收。
+    // 手指沒有懸停：播放頁上點開膠囊、或者一暫停，上方那排命令就直接浮出，連同撐開的膠囊
+    // TOUCH_REVEAL_MS 沒碰就一起收起；點膠囊以外的地方立刻收。
     const [isTouchRevealed, setIsTouchRevealed] = useState(false);
     const touchRevealTimerRef = useRef<number | null>(null);
-    // 悬停区：胶囊和浮在它上方的那两样。在这里面按下算「还在用」，在外面按下就收。
+    // 懸停區：膠囊和浮在它上方的那兩樣。在這裡面按下算「還在用」，在外面按下就收。
     const hoverAreaRef = useRef<HTMLDivElement | null>(null);
     const stopTouchRevealTimer = useCallback(() => {
         if (touchRevealTimerRef.current !== null) {
@@ -259,22 +259,22 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
         stopTouchRevealTimer();
         setIsTouchRevealed(false);
     }, [stopTouchRevealTimer]);
-    // 触屏上点胶囊本身：那排命令已经浮着就开命令面板，没浮着这一下只把它（和胶囊）点出来。
-    // 那排此刻出不来（提议条占着、整排失效）时照旧：展开着就开面板，收起着就只展开。
+    // 觸屏上點膠囊本身：那排命令已經浮著就開命令面板，沒浮著這一下只把它（和膠囊）點出來。
+    // 那排此刻出不來（提議條佔著、整排失效）時照舊：展開著就開面板，收起著就只展開。
     const showExpandedRef = useRef(false);
     const touchRowShownRef = useRef(false);
     const touchRowAllowedRef = useRef(false);
     const pressOpensPaletteRef = useRef(true);
     const clickOpensPaletteRef = useRef(false);
-    // 这一下手指按下时要不要把那排点出来，以及按在哪：抬起时没怎么挪才算点，拖进度条不算。
+    // 這一下手指按下時要不要把那排點出來，以及按在哪：抬起時沒怎麼挪才算點，拖進度條不算。
     const touchRevealPressRef = useRef<{ x: number; y: number; } | null>(null);
     const swallowClickUntilRef = useRef(0);
-    // 这一下按在哪、是不是按在进度条上：按在进度条上或按下后拖开了的，是拖进度，不是点胶囊（#1056）。
+    // 這一下按在哪、是不是按在進度條上：按在進度條上或按下後拖開了的，是拖進度，不是點膠囊（#1056）。
     const pressRef = useRef<{ x: number; y: number; onSeek: boolean; } | null>(null);
     const noteHoverPointer = useCallback((event: React.PointerEvent) => {
         setIsTouchHover(event.pointerType === 'touch');
         if (event.type === 'pointerdown') {
-            // 又按下了一次：上一下点出那排补发的 click 早该过去了，这一下的 click 是真的。
+            // 又按下了一次：上一下點出那排補發的 click 早該過去了，這一下的 click 是真的。
             swallowClickUntilRef.current = 0;
             pressRef.current = { x: event.clientX, y: event.clientY, onSeek: isOnSeekTrack(event.target) };
             pressOpensPaletteRef.current = event.pointerType !== 'touch'
@@ -293,7 +293,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     const isPositioning = usePlayerBottomBarLayoutStore(state => state.isPositioning);
     const commitPositioning = usePlayerBottomBarLayoutStore(state => state.commitPositioning);
     const cancelPositioning = usePlayerBottomBarLayoutStore(state => state.cancelPositioning);
-    // 拖动起点：按下时的指针 Y 和当时的偏移量。位移是相对的，靠这两个值换算成绝对偏移量。
+    // 拖動起點：按下時的指標 Y 和當時的偏移量。位移是相對的，靠這兩個值換算成絕對偏移量。
     const dragOriginRef = useRef<{ pointerY: number; offset: number; } | null>(null);
     const [maxOffsetPx, setMaxOffsetPx] = useState(() => (
         typeof window === 'undefined'
@@ -303,15 +303,15 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
 
     const canAutoExpand = canTogglePlay && duration > 0;
     const showSlotSuggestion = slotSuggestion !== null && !isHidden && !isPositioning && slotPicker === null;
-    // 浮动命令和提议占同一块地方，提议优先；换按钮的浮层开着时也让开。
-    // 停留浮出只给能悬停的指针：触屏点一下也会补发 mouseenter，不拦的话点胶囊去播放页后这排会一直挂着。
-    // 主指针是触屏的设备不走停留；带触屏的笔记本主指针是鼠标，再按这一次进来的是不是手指拦。
-    // 手指另走下面的 showTouchQuickActions：点开胶囊或暂停时直接浮出。
+    // 浮動命令和提議佔同一塊地方，提議優先；換按鈕的浮層開著時也讓開。
+    // 停留浮出只給能懸停的指標：觸屏點一下也會補發 mouseenter，不攔的話點膠囊去播放頁後這排會一直掛著。
+    // 主指標是觸屏的裝置不走停留；帶觸屏的筆記本主指標是滑鼠，再按這一次進來的是不是手指攔。
+    // 手指另走下面的 showTouchQuickActions：點開膠囊或暫停時直接浮出。
     const supportsFinePointer = useSupportsFinePointer();
-    // 紧凑档里指针从胶囊挪到挂在右端的按钮上时，胶囊当作还在悬停（按钮不是胶囊的子节点）。
+    // 緊湊檔裡指標從膠囊挪到掛在右端的按鈕上時，膠囊當作還在懸停（按鈕不是膠囊的子節點）。
     const isHoverActive = (isHovered || (isCompact && companionHovered)) && !isHoverSuppressed;
     const hasDwelled = useCapsuleQuickActionsDwell(isHoverActive && !isTouchHover);
-    // 手指浮出的只在播放页：首页点胶囊是去播放页，歌曲墙上是定位到当前歌曲，都不是要这排。
+    // 手指浮出的只在播放頁：首頁點膠囊是去播放頁，歌曲牆上是定位到當前歌曲，都不是要這排。
     const touchRowAllowed = currentView === 'player' && !showSlotSuggestion && slotPicker === null
         && !isHidden && !isPositioning && !controlsDisabled && !isHoverSuppressed;
     const showTouchQuickActions = isTouchRevealed && touchRowAllowed;
@@ -319,28 +319,28 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     touchRowAllowedRef.current = touchRowAllowed;
     const showQuickActions = showTouchQuickActions || (supportsFinePointer && hasDwelled && !showSlotSuggestion && slotPicker === null
         && !isHidden && !isPositioning && !controlsDisabled);
-    // 播放页上点胶囊本来就在要去的地方，这一下改成把胶囊变成命令面板；播放入口设成歌曲墙时
-    // 这一下仍然去墙，不抢原有的跳转。
+    // 播放頁上點膠囊本來就在要去的地方，這一下改成把膠囊變成命令面板；播放入口設成歌曲牆時
+    // 這一下仍然去牆，不搶原有的跳轉。
     const playbackEntryView = usePlaybackEntryViewStore(state => state.playbackEntryView);
     const clickOpensPalette = currentView === 'player'
         && resolvePlayerCapsuleNavigationTarget('player', playbackEntryView) === 'player';
 
-    // 手指点胶囊就点出那排的地方（clickOpensPalette），补发的 mouseenter 不再撑开胶囊，撑开交给浮出计时，
-    // 不然 4 秒后那排收了胶囊还开着。播放入口设成歌曲墙时手指点不出那排，胶囊照旧靠补发的 mouseenter 撑开，
-    // 不然正在放时收起的胶囊里只有进度条，拿不到暂停和切歌。
+    // 手指點膠囊就點出那排的地方（clickOpensPalette），補發的 mouseenter 不再撐開膠囊，撐開交給浮出計時，
+    // 不然 4 秒後那排收了膠囊還開著。播放入口設成歌曲牆時手指點不出那排，膠囊照舊靠補發的 mouseenter 撐開，
+    // 不然正在放時收起的膠囊裡只有進度條，拿不到暫停和切歌。
     const hoverExpands = isHoverActive && !(isTouchHover && clickOpensPalette);
-    // 定位模式强制展开：用户要看到的是最终形态的胶囊，而不是一条细进度条。
-    // 更换浮层和提议开着时也展开：两者说的都是槽位按钮，按钮得看得见；提议条贴在胶囊上沿，
-    // 要是悬停才展开，指针移上提议条那一下胶囊长高、提议条被顶走，会在展开和收起之间来回抖。
-    // 刚换完按钮也再展开一会儿，让人看见换上去的结果。
-    // 变成命令面板期间胶囊照常收起或展开，只是看不见：它在面板接手的那一刻就立刻隐去，
-    // 收起时透过遮罩看不到它往下缩；面板收回时量的正是它此刻的样子，收回去的宽度就对得上。
+    // 定位模式強制展開：使用者要看到的是最終形態的膠囊，而不是一條細進度條。
+    // 更換浮層和提議開著時也展開：兩者說的都是槽位按鈕，按鈕得看得見；提議條貼在膠囊上沿，
+    // 要是懸停才展開，指標移上提議條那一下膠囊長高、提議條被頂走，會在展開和收起之間來回抖。
+    // 剛換完按鈕也再展開一會兒，讓人看見換上去的結果。
+    // 變成命令面板期間膠囊照常收起或展開，只是看不見：它在面板接手的那一刻就立刻隱去，
+    // 收起時透過遮罩看不到它往下縮；面板收回時量的正是它此刻的樣子，收回去的寬度就對得上。
     const showExpanded = isPositioning || hoverExpands || (isTouchRevealed && currentView === 'player') || slotPicker !== null || showSlotSuggestion || slotCustomization.isShowingChange || (canAutoExpand && playerState !== PlayerState.PLAYING && currentView !== 'home' && !isHoverSuppressed);
     showExpandedRef.current = showExpanded;
 
-    // 胶囊的离散状态写进 store（再写到 <html data-capsule>）：挂件、卡片让位、字幕按它摆，不量胶囊。
-    // 胶囊淡出了（播放页控件自动隐藏、或者它正当着命令面板）就算收着：暂停时它虽然“展开”，
-    // 但看不见，字幕和卡片不该为它让位；挂件仍算挂着，免得控件一隐一现时右下角的按钮来回跳。
+    // 膠囊的離散狀態寫進 store（再寫到 <html data-capsule>）：掛件、卡片讓位、字幕按它擺，不量膠囊。
+    // 膠囊淡出了（播放頁控制元件自動隱藏、或者它正當著命令面板）就算收著：暫停時它雖然“展開”，
+    // 但看不見，字幕和卡片不該為它讓位；掛件仍算掛著，免得控制元件一隱一現時右下角的按鈕來回跳。
     const isCapsuleVisible = !isHidden && !isMorphedIntoPalette;
     const dockCapsuleState: DockCapsuleState = hideControlBar
         ? 'none'
@@ -351,17 +351,17 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     }, [dockCapsuleState]);
     useEffect(() => () => useBottomDockStore.getState().setCapsule('none'), []);
 
-    // 紧凑档的形态切换不走 framer 的 layout 动画（那是缩放，按钮会被拉扁、内容会从顶边往上挪）：胶囊直接定到
-    // 最终尺寸，用 clip-path 从底边往上展开（open）、快捷行多出的那一截往上长（grow）、收起时往下收（close，
-    // 这 200ms 里还画着展开的内容，收完再换）。最下一行离底边的距离两种形态一样，所以它全程不动。
+    // 緊湊檔的形態切換不走 framer 的 layout 動畫（那是縮放，按鈕會被拉扁、內容會從頂邊往上挪）：膠囊直接定到
+    // 最終尺寸，用 clip-path 從底邊往上展開（open）、快捷行多出的那一截往上長（grow）、收起時往下收（close，
+    // 這 200ms 裡還畫著展開的內容，收完再換）。最下一行離底邊的距離兩種形態一樣，所以它全程不動。
     const [compactPhase, setCompactPhase] = useState<'none' | 'open' | 'grow' | 'close'>('none');
-    // 从带快捷行的样子收起时，收的那 200ms 里快捷行也留着，胶囊顶边不先跳下一截。
+    // 從帶快捷行的樣子收起時，收的那 200ms 裡快捷行也留著，膠囊頂邊不先跳下一截。
     const [closingQuick, setClosingQuick] = useState<{ touch: boolean; limit: number; } | null>(null);
     const compactQuick = showQuickActions && showExpanded
         ? { touch: showTouchQuickActions, limit: resolveCompactQuickActionLimit(showTouchQuickActions) }
         : null;
     const prevDockCapsuleRef = useRef(dockCapsuleState);
-    // 上一次提交时的快捷行（下面第二个 layout effect 每次提交后更新）：收起那一刻要知道刚才有没有它。
+    // 上一次提交時的快捷行（下面第二個 layout effect 每次提交後更新）：收起那一刻要知道剛才有沒有它。
     const prevCompactQuickRef = useRef(compactQuick);
     useLayoutEffect(() => {
         const prev = prevDockCapsuleRef.current;
@@ -393,7 +393,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     }, [compactPhase]);
     const renderCompactExpanded = showExpanded || compactPhase === 'close';
 
-    // 紧凑档胶囊左端的那一份歌曲卡片：显示与否和宽屏卡片同一套计时（限时、常驻、不显示，预告和混音时按住）。
+    // 緊湊檔膠囊左端的那一份歌曲卡片：顯示與否和寬屏卡片同一套計時（限時、常駐、不顯示，預告和混音時按住）。
     const transitionCue = useTransitionBorderCue();
     const isCardVisible = useNowPlayingCardVisibility({
         mode: card?.mode ?? 'never',
@@ -411,16 +411,16 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
             label: card.isNextUp && card.nextUp ? t('ui.stageTrackPillNext') : null,
         }
         : null;
-    // 墙上（首页的资料库墙、Lattice）封面就是定位按钮，原来叠在墙工具按钮上方的那颗紧凑档里不画。
+    // 牆上（首頁的資料庫牆、Lattice）封面就是定位按鈕，原來疊在牆工具按鈕上方的那顆緊湊檔裡不畫。
     const compactLocate = isCompact && currentView !== 'player' ? wallLocate : null;
 
-    // 一暂停就浮出：只在播放页、主指针是触屏（或者上一次碰胶囊的是手指）时。只认从播放到暂停那一下，
-    // 打开应用、切到播放页时本来就停着的不算。
+    // 一暫停就浮出：只在播放頁、主指標是觸屏（或者上一次碰膠囊的是手指）時。只認從播放到暫停那一下，
+    // 開啟應用、切到播放頁時本來就停著的不算。
     const previousPlayerStateRef = useRef(playerState);
     useEffect(() => {
         const wasPlaying = previousPlayerStateRef.current === PlayerState.PLAYING;
         previousPlayerStateRef.current = playerState;
-        // 控件隐着、胶囊正当着命令面板时不浮：那时收起的 effect 不会再跑，浮出去就没人收。
+        // 控制元件隱著、膠囊正當著命令面板時不浮：那時收起的 effect 不會再跑，浮出去就沒人收。
         const mustStayDown = isHidden || isPositioning || isMorphedIntoPalette;
         if (wasPlaying && playerState === PlayerState.PAUSED && currentView === 'player' && !mustStayDown
             && (!supportsFinePointer || isTouchHover)) {
@@ -428,7 +428,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
         }
     }, [currentView, isHidden, isMorphedIntoPalette, isPositioning, isTouchHover, playerState, revealOnTouch, supportsFinePointer]);
 
-    // 离开播放页、控件自动隐藏、进定位模式、胶囊变成命令面板：浮出的那排都不该留着，面板交还时胶囊照常收着。
+    // 離開播放頁、控制元件自動隱藏、進定位模式、膠囊變成命令面板：浮出的那排都不該留著，面板交還時膠囊照常收著。
     const touchRevealMustEnd = currentView !== 'player' || isHidden || isPositioning || isMorphedIntoPalette || isHoverSuppressed;
     useEffect(() => {
         if (touchRevealMustEnd) {
@@ -436,8 +436,8 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
         }
     }, [endTouchReveal, touchRevealMustEnd]);
 
-    // 浮着的时候：在悬停区里按下先停住计时（拖进度条、长按槽位时不能半路收起），抬起再重新数 4 秒；
-    // 在外面按下（包括命令面板、换按钮的浮层）立刻收。只在浮着时挂监听，都是按下抬起级别的事件。
+    // 浮著的時候：在懸停區裡按下先停住計時（拖進度條、長按槽位時不能半路收起），抬起再重新數 4 秒；
+    // 在外面按下（包括命令面板、換按鈕的浮層）立刻收。只在浮著時掛監聽，都是按下抬起級別的事件。
     useEffect(() => {
         if (!isTouchRevealed) {
             return;
@@ -464,7 +464,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
         };
     }, [endTouchReveal, isTouchRevealed, startTouchRevealTimer, stopTouchRevealTimer]);
 
-    // 上限依赖视口高度，窗口变矮时要跟着收，否则虚线框会画到屏幕外。
+    // 上限依賴視口高度，視窗變矮時要跟著收，否則虛線框會畫到螢幕外。
     useEffect(() => {
         if (!isPositioning) {
             return;
@@ -489,8 +489,8 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
         if (!origin) {
             return;
         }
-        // 只写 MotionValue，不进 React 更新路径：这是 pointer move 级别的高频回调。
-        // 指针往上走 clientY 变小，偏移量要变大，所以是 origin.pointerY - e.clientY。
+        // 只寫 MotionValue，不進 React 更新路徑：這是 pointer move 級別的高頻回撥。
+        // 指標往上走 clientY 變小，偏移量要變大，所以是 origin.pointerY - e.clientY。
         playerBottomBarLiveOffset.set(clampPlayerBottomBarOffset(
             origin.offset + (origin.pointerY - e.clientY),
             window.innerHeight,
@@ -507,16 +507,16 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
         }
     }, []);
 
-    // 定位模式只在播放页的控制条上成立。离开播放页或把控制条整条隐藏后，
-    // 拖手和退出按钮都不在场了，状态留着会把胶囊永久钉在展开且不可交互的样子上。
+    // 定位模式只在播放頁的控制條上成立。離開播放頁或把控制條整條隱藏後，
+    // 拖手和退出按鈕都不在場了，狀態留著會把膠囊永久釘在展開且不可互動的樣子上。
     useEffect(() => {
         if (isPositioning && (currentView !== 'player' || hideControlBar)) {
             cancelPositioning();
         }
     }, [cancelPositioning, currentView, hideControlBar, isPositioning]);
 
-    // 卸载时兜底：当前歌曲被清空会让整条控制条不再渲染，上面那个 effect 也就没机会跑，
-    // 定位状态会残留成一个谁也退不出的模式。用 getState 读，避免把 cleanup 绑到回调身份上。
+    // 解除安裝時兜底：當前歌曲被清空會讓整條控制條不再渲染，上面那個 effect 也就沒機會跑，
+    // 定位狀態會殘留成一個誰也退不出的模式。用 getState 讀，避免把 cleanup 綁到回撥身份上。
     const isPositioningRef = useRef(isPositioning);
     isPositioningRef.current = isPositioning;
     useEffect(() => () => {
@@ -525,7 +525,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
         }
     }, []);
 
-    // 胶囊看得见、能点时才让命令面板从它长出来；隐藏、定位模式或整条不画时面板回到顶上的遮罩。
+    // 膠囊看得見、能點時才讓命令面板從它長出來；隱藏、定位模式或整條不畫時面板回到頂上的遮罩。
     const canAnchorPalette = !isHidden && !isPositioning && !hideControlBar;
     useEffect(() => {
         const element = capsuleElementRef.current;
@@ -541,7 +541,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
         };
     }, [canAnchorPalette]);
 
-    // 进入定位模式或整排失效时，浮层指着的那个按钮已经不能用了。
+    // 進入定位模式或整排失效時，浮層指著的那個按鈕已經不能用了。
     useEffect(() => {
         if (slotPicker && (isPositioning || controlsDisabled)) {
             closeSlotPicker();
@@ -552,7 +552,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
         onCommitBottomBarOffset(commitPositioning());
     }, [commitPositioning, onCommitBottomBarOffset]);
 
-    // Esc 取消回滚，Enter 确认。定位模式是个全屏态，键盘出口是必须的。
+    // Esc 取消回滾，Enter 確認。定位模式是個全屏態，鍵盤出口是必須的。
     useEffect(() => {
         if (!isPositioning) {
             return;
@@ -572,19 +572,19 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [cancelPositioning, handleCommitPositioning, isPositioning]);
 
-    // 命中区补丁按离底距离收敛。抬高后胶囊下面不再是屏幕边缘，多出来的 padding
-    // 只会变成一块吃掉指针事件的死区。
+    // 命中區補丁按離底距離收斂。抬高後膠囊下面不再是螢幕邊緣，多出來的 padding
+    // 只會變成一塊吃掉指標事件的死區。
     //
-    // 读的是已保存值而不是拖动中的 MotionValue：这个数要参与 padding/margin 的布局计算，
-    // 跟着每帧变就得每帧 setState。拖动过程中 hover 展开本来也不起作用，落定后自然就对了。
+    // 讀的是已儲存值而不是拖動中的 MotionValue：這個數要參與 padding/margin 的佈局計算，
+    // 跟著每幀變就得每幀 setState。拖動過程中 hover 展開本來也不起作用，落定後自然就對了。
     const savedBottomBarOffset = usePlayerChromeSettingsStore(state => state.playerBottomBarOffset);
-    // 补丁的高度就是胶囊离底边的距离：桌面 32，紧凑档 16。
+    // 補丁的高度就是膠囊離底邊的距離：桌面 32，緊湊檔 16。
     const hoverHitboxBufferPx = Math.max(
         0,
         Math.round(Math.min(HOVER_HITBOX_BOTTOM_BUFFER_PX, capsuleBaseBottomPx) - (savedBottomBarOffset - PLAYER_BOTTOM_BAR_BASE_OFFSET_PX)),
     );
 
-    // 槽位上下文：调用方给的那份，加上胶囊自己掌握的循环模式、歌词时间轴和相邻曲目可用性。
+    // 槽位上下文：呼叫方給的那份，加上膠囊自己掌握的迴圈模式、歌詞時間軸和相鄰曲目可用性。
     const resolvedSlotContext = useMemo<PlayerControlSlotContext>(() => ({
         ...slotContext,
         loopMode,
@@ -645,8 +645,8 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
 
     clickOpensPaletteRef.current = clickOpensPalette && !isPositioning;
 
-    // 手指抬起时点出来：收起的胶囊大半是进度条（range input），点它浏览器不发 click，只能看抬起。
-    // 只认点在胶囊本身上、又不是里面的按钮：暂停着胶囊本来就开着，点播放键是要继续放，不是要这排。
+    // 手指抬起時點出來：收起的膠囊大半是進度條（range input），點它瀏覽器不發 click，只能看抬起。
+    // 只認點在膠囊本身上、又不是裡面的按鈕：暫停著膠囊本來就開著，點播放鍵是要繼續放，不是要這排。
     const handleTouchRevealRelease = (event: React.PointerEvent) => {
         const press = touchRevealPressRef.current;
         touchRevealPressRef.current = null;
@@ -656,8 +656,8 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
         }
         if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < TOUCH_TAP_SLOP_PX) {
             revealOnTouch();
-            // 胶囊这就撑开了；点在别处时浏览器随后补发的 click 按手指位置落到展开后的内容上，
-            // 多半是播放键，点一下歌就停了。这一下 click 在捕获阶段吞掉。
+            // 膠囊這就撐開了；點在別處時瀏覽器隨後補發的 click 按手指位置落到展開後的內容上，
+            // 多半是播放鍵，點一下歌就停了。這一下 click 在捕獲階段吞掉。
             swallowClickUntilRef.current = performance.now() + TOUCH_STRAY_CLICK_MS;
         }
     };
@@ -669,11 +669,11 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
         }
     };
 
-    // 拖进度条松开时浏览器补发的 click 落到胶囊上，就成了点胶囊开命令面板（#1056）。进度条只有
-    // 6px 高，按偏几像素就按在了胶囊空白处，按下和松开都在胶囊里，click 照常补发；按准了的，
-    // 进度条在拖动中展开时被换掉、按住的元素没了，click 也会落到两处的共同祖先上。所以到了胶囊
-    // 这里的 click，按下后挪开过、或者按在进度条上的，都不算点胶囊。按钮、模组的按钮和图层、
-    // 进度条自己的 click 各自拦着，到不了这里，不受影响；键盘和读屏发的 click 没有按下（detail 为 0），照常算。
+    // 拖進度條鬆開時瀏覽器補發的 click 落到膠囊上，就成了點膠囊開命令面板（#1056）。進度條只有
+    // 6px 高，按偏幾畫素就按在了膠囊空白處，按下和鬆開都在膠囊裡，click 照常補發；按準了的，
+    // 進度條在拖動中展開時被換掉、按住的元素沒了，click 也會落到兩處的共同祖先上。所以到了膠囊
+    // 這裡的 click，按下後挪開過、或者按在進度條上的，都不算點膠囊。按鈕、模組的按鈕和圖層、
+    // 進度條自己的 click 各自攔著，到不了這裡，不受影響；鍵盤和讀屏發的 click 沒有按下（detail 為 0），照常算。
     const isDragRelease = (event: React.MouseEvent): boolean => {
         const press = pressRef.current;
         pressRef.current = null;
@@ -686,7 +686,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
             return;
         }
         if (clickOpensPalette) {
-            // 手指这一下没开面板的，抬起时已经把那排点出来了（handleTouchRevealRelease）。
+            // 手指這一下沒開面板的，抬起時已經把那排點出來了（handleTouchRevealRelease）。
             if (pressOpensPaletteRef.current) {
                 openCommandPalette();
             }
@@ -706,16 +706,16 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     return (
         <>
             {/*
-                定位层和动画层必须分开。这一层用 Tailwind 的 `-translate-x-1/2` 做水平居中，
-                而下面那层的 animate 会写 y/scale —— framer-motion 生成的 transform 会整个
-                盖掉同一节点上的 Tailwind transform，合并两层会让胶囊丢失居中、向右偏出去。
-                bottom 走共享 MotionValue（默认 32，即原来的 bottom-8），不是 transform 属性，
-                所以挂在这一层不会干扰居中。
+                定位層和動畫層必須分開。這一層用 Tailwind 的 `-translate-x-1/2` 做水平居中，
+                而下面那層的 animate 會寫 y/scale —— framer-motion 生成的 transform 會整個
+                蓋掉同一節點上的 Tailwind transform，合併兩層會讓膠囊丟失居中、向右偏出去。
+                bottom 走共享 MotionValue（預設 32，即原來的 bottom-8），不是 transform 屬性，
+                所以掛在這一層不會干擾居中。
             */}
             <motion.div
                 className={`absolute left-1/2 -translate-x-1/2 z-60 w-full flex justify-center pointer-events-none ${currentView === 'home' && !isCompactWide ? 'folia-home-player-capsule' : ''}
                     ${isCompactWide
-                        // 紧凑档：两侧各留 12，最宽 520（再加模组的加宽量）；bottomDock.css 里挂件的位置按同一组数算。
+                        // 緊湊檔：兩側各留 12，最寬 520（再加模組的加寬量）；bottomDock.css 裡掛件的位置按同一組數算。
                         ? 'max-w-[min(calc(544px_+_var(--folium-player-bar-extra,0px)),100vw)] px-3'
                         : currentView === 'home'
                             ? 'max-w-[calc(100vw-120px)] md:max-w-[min(calc(32rem_+_var(--folium-player-bar-extra,0px)),calc(100vw-120px))]'
@@ -723,8 +723,8 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                 style={{ bottom: bottomBarBottomPx }}
                 onUpdate={invalidateLayout}
             >
-            {/* 这一层的透明度、位移和缩放全由下面的 animate 驱动，不再叠一层 CSS transition：
-                那样 framer 每帧写的值又被 CSS 拖慢 300ms，变成命令面板那一刻胶囊没法立刻让出来。 */}
+            {/* 這一層的透明度、位移和縮放全由下面的 animate 驅動，不再疊一層 CSS transition：
+                那樣 framer 每幀寫的值又被 CSS 拖慢 300ms，變成命令面板那一刻膠囊沒法立刻讓出來。 */}
             <motion.div
                 className="w-full flex justify-center pointer-events-none"
                 onUpdate={invalidateLayout}
@@ -734,7 +734,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                     y: isHidden ? 24 : 0,
                     scale: isHidden ? 0.97 : 1,
                 }}
-                // 面板接手的那一刻胶囊立刻让出来；交还时在面板最后的淡出里很快接上，两边只交叉一下。
+                // 面板接手的那一刻膠囊立刻讓出來；交還時在面板最後的淡出裡很快接上，兩邊只交叉一下。
                 transition={{ duration: isMorphedIntoPalette ? 0 : morphJustEnded ? 0.1 : 0.26, ease: 'easeOut' }}
                 style={{ pointerEvents: isHidden || isMorphedIntoPalette ? 'none' : 'auto' }}
                 onClick={(e) => e.stopPropagation()}
@@ -749,13 +749,13 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                     onPointerUp={handleTouchRevealRelease}
                     onClickCapture={swallowStrayClick}
                     style={{
-                        // 这块向下的命中区补丁只在胶囊贴底时才有意义；抬高之后按当前偏移量收敛，
-                        // 否则胶囊下方会留一条既不可点也挡不住东西的死区。
+                        // 這塊向下的命中區補丁只在膠囊貼底時才有意義；抬高之後按當前偏移量收斂，
+                        // 否則膠囊下方會留一條既不可點也擋不住東西的死區。
                         paddingBottom: `${hoverHitboxBufferPx}px`,
                         marginBottom: `${-hoverHitboxBufferPx}px`,
                     }}
                 >
-                    {/* 定位层和动画层分开，理由同上：提示条的 y 动画不能盖掉居中用的布局。 */}
+                    {/* 定位層和動畫層分開，理由同上：提示條的 y 動畫不能蓋掉居中用的佈局。 */}
                     <div className="pointer-events-none absolute bottom-full left-0 right-0 mb-3 flex justify-center">
                         <AnimatePresence>
                             {showSlotSuggestion && slotSuggestion && (
@@ -773,7 +773,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                     </div>
                     <div className="pointer-events-none absolute bottom-full left-0 right-0 flex justify-center">
                         <AnimatePresence>
-                            {/* 紧凑档里快捷操作是展开胶囊里的一行（CompactCapsuleContent），不浮在外面。 */}
+                            {/* 緊湊檔裡快捷操作是展開膠囊裡的一行（CompactCapsuleContent），不浮在外面。 */}
                             {showQuickActions && !isCompact && (
                                 <CapsuleQuickActions
                                     key="quick-actions"
@@ -786,7 +786,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                             )}
                         </AnimatePresence>
                     </div>
-                    {/* 包一层是为了紧凑档的 automix 描边：它贴着胶囊外沿画，得是胶囊的兄弟、和胶囊同一个参照框。 */}
+                    {/* 包一層是為了緊湊檔的 automix 描邊：它貼著膠囊外沿畫，得是膠囊的兄弟、和膠囊同一個參照框。 */}
                     <div className="relative flex w-full justify-center">
                     {isCompact && compactInfo && transitionCue && (
                         <CompactCapsuleBorder
@@ -802,16 +802,16 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                         title={clickOpensPalette && !isPositioning ? t('player.capsuleOpensPalette') : undefined}
                         onUpdate={invalidateLayout}
                         onLayoutAnimationComplete={invalidateLayout}
-                        // layout 一直开着（framer 只在挂载时决定要不要跟踪布局，中途打开不生效：窗口从窄拉宽后
-                        // 宽屏胶囊的伸缩动画会没了）。紧凑档里把它的时长设成 0：那里的形态切换交给 clip-path，
-                        // 不能有缩放把按钮拉扁。
+                        // layout 一直開著（framer 只在掛載時決定要不要跟蹤佈局，中途開啟不生效：視窗從窄拉寬後
+                        // 寬屏膠囊的伸縮動畫會沒了）。緊湊檔裡把它的時長設成 0：那裡的形態切換交給 clip-path，
+                        // 不能有縮放把按鈕拉扁。
                         layout
                         transition={{ layout: isCompact ? INSTANT_LAYOUT : CONTROL_LAYOUT_SPRING }}
                         data-compact-phase={isCompact ? compactPhase : undefined}
                         onClick={handleClick}
-                        // 用原生 pointer 事件而不是 framer-motion 的 drag：位移已经由 playerBottomBarLiveOffset
-                        // 经外层 lift 表达，再让 drag 往这个节点写一份 y 会叠加成两倍位移；
-                        // 而且 dragConstraints 依赖的起始值放在 ref 里不会触发重渲染，读到的会是上一帧的。
+                        // 用原生 pointer 事件而不是 framer-motion 的 drag：位移已經由 playerBottomBarLiveOffset
+                        // 經外層 lift 表達，再讓 drag 往這個節點寫一份 y 會疊加成兩倍位移；
+                        // 而且 dragConstraints 依賴的起始值放在 ref 裡不會觸發重渲染，讀到的會是上一幀的。
                         data-ponder="player-bar"
                         onPointerDown={handlePositionDragStart}
                         onPointerMove={handlePositionDragMove}
@@ -820,20 +820,20 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                         style={{
                             touchAction: isPositioning ? 'none' : undefined,
                             borderRadius: isCompact ? COMPACT_CAPSULE_RADIUS_PX : undefined,
-                            // 多出快捷行那一截的高度（grow 从这里往上展开）：手指 44 一格，鼠标 32，加分隔线和间距。
+                            // 多出快捷行那一截的高度（grow 從這裡往上展開）：手指 44 一格，滑鼠 32，加分隔線和間距。
                             '--compact-quick-h': showTouchQuickActions ? '65px' : '53px',
                         } as React.CSSProperties}
                         className={`backdrop-blur-xl shadow-2xl overflow-hidden relative transition-colors duration-300
                             ${isPositioning ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}
                             ${isCompact
-                                // 紧凑档收起和展开同一个宽度、同一个圆角（展开是圆角卡片，不是更高的胶囊），内边距交给里面的排布。
+                                // 緊湊檔收起和展開同一個寬度、同一個圓角（展開是圓角卡片，不是更高的膠囊），內邊距交給裡面的排布。
                                 ? `compact-capsule w-full ${glassBgExpanded}`
                                 : `rounded-full ${showExpanded ? `p-3 ${glassBgExpanded} w-full` : `px-4 py-2 ${glassBgCollapsed} ${COLLAPSED_WIDTH_CLASS}`}`}`}
                     >
                         <motion.div
                             layout
                             transition={{ layout: isCompact ? INSTANT_LAYOUT : CONTROL_LAYOUT_SPRING }}
-                            // 定位模式下 seek 和所有按钮一起失效：这时胶囊是个被拖的物体，不是控件。
+                            // 定位模式下 seek 和所有按鈕一起失效：這時膠囊是個被拖的物體，不是控制元件。
                             className={`w-full ${isPositioning ? 'pointer-events-none select-none' : ''}`}
                         >
                             {isCompact ? (
@@ -963,10 +963,10 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     );
 };
 
-/** 展开视图里进度那一行在网格中的位置；HiFi 路线和 Web 路线共用。 */
+/** 展開視圖裡進度那一行在網格中的位置；HiFi 路線和 Web 路線共用。 */
 const PROGRESS_ROW_CLASS = 'col-span-3 row-start-3 w-full px-2 sm:col-start-2 sm:col-span-1 sm:row-start-2';
 
-// 展开视图组件
+// 展開檢視元件
 interface ExpandedViewProps {
     currentSong: { name: string; } | null;
     playerState: PlayerState;
@@ -1071,7 +1071,7 @@ const ExpandedView: React.FC<ExpandedViewProps> = ({
                 )}
             </button>
 
-            {/* 两个可自定义槽位。默认仍是循环模式 + 歌词时间轴，和改动前一致。 */}
+            {/* 兩個可自定義槽位。預設仍是迴圈模式 + 歌詞時間軸，和改動前一致。 */}
             <div
                 data-ponder-slots
                 className="contents sm:col-start-3 sm:row-start-1 sm:row-span-2 sm:flex sm:items-center sm:gap-1"
@@ -1098,7 +1098,7 @@ const ExpandedView: React.FC<ExpandedViewProps> = ({
             </div>
 
             {/* Row 2: Current Time, Progress Bar, Duration */}
-            {/* HiFi 路线上时长后面多一块 HiFi 徽标，按这一行的宽度换长短，进度条留够最小宽度；Web 路线和原来一模一样。 */}
+            {/* HiFi 路線上時長後面多一塊 HiFi 徽標，按這一行的寬度換長短，進度條留夠最小寬度；Web 路線和原來一模一樣。 */}
             {isHifiRoute ? (
                 <HifiProgressRow className={PROGRESS_ROW_CLASS} isDaylight={isDaylight} disabled={controlsDisabled}>
                     {progressBar}
@@ -1110,7 +1110,7 @@ const ExpandedView: React.FC<ExpandedViewProps> = ({
     );
 };
 
-// 折叠视图组件
+// 摺疊檢視元件
 interface CollapsedViewProps {
     currentTime: MotionValue<number>;
     duration: number;

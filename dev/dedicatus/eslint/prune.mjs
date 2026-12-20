@@ -6,12 +6,12 @@ import { changedFiles, resolveForkPoint } from './changed.mjs';
 import { ensureRuntime } from './fixStyle.mjs';
 import { LINT_TARGETS, isLintTarget, spawnEslint } from './run.mjs';
 // dev/dedicatus/eslint/prune.mjs
-// npm run lint:prune：修好旧违规以后，把 eslint-suppressions.json 里记多了的条目删掉（只删不加），D002 让跑的就是它。
-// 默认只看这次改过的文件（相对目标分支的分叉点，见 changed.mjs）：全仓跑一遍要 7 GB 内存，有的机器会 OOM。
-// 已经不存在的文件的条目 ESLint 总会一并删掉。改了全仓都受影响的规则配置以后用 --all 全仓清一次。
-//   npm run lint:prune                    只清这次改过的文件
-//   npm run lint:prune -- --all           全仓（要 7 GB 左右的内存）
-//   npm run lint:prune -- --base <ref>    换目标分支
+// npm run lint:prune：修好舊違規以後，把 eslint-suppressions.json 裡記多了的條目刪掉（只刪不加），D002 讓跑的就是它。
+// 預設只看這次改過的檔案（相對目標分支的分叉點，見 changed.mjs）：全倉跑一遍要 7 GB 記憶體，有的機器會 OOM。
+// 已經不存在的檔案的條目 ESLint 總會一併刪掉。改了全倉都受影響的規則配置以後用 --all 全倉清一次。
+//   npm run lint:prune                    只清這次改過的檔案
+//   npm run lint:prune -- --all           全倉（要 7 GB 左右的記憶體）
+//   npm run lint:prune -- --base <ref>    換目標分支
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -33,7 +33,7 @@ function main(args) {
     }
     const file = path.join(root, 'eslint-suppressions.json');
     const before = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-    // 没有改过的代码文件也跑一次（只给 package.json）：已经删掉的文件的条目照样要清
+    // 沒有改過的程式碼檔案也跑一次（只給 package.json）：已經刪掉的檔案的條目照樣要清
     const result = spawnEslint(root, ['--prune-suppressions', ...(targets === LINT_TARGETS ? [] : ['--no-warn-ignored']), ...(targets.length > 0 ? targets : ['package.json'])], { capture: true });
     if (result.status === 2) {
         console.error(result.stderr || result.stdout || '[Dedicatus] ESLint 没跑起来。');

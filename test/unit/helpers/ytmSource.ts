@@ -10,32 +10,32 @@ import {
 } from '../../../sources/ytm/client/ytmNormalize';
 import { setBuiltinSourceRpc } from './builtinSources';
 // test/unit/helpers/ytmSource.ts
-// YouTube Music 音源模组（sources/ytm/）在单测里的样子，照 bodianSource.ts：它由 setupFiles（builtinSources.ts）经适配层注册，
-// 测试拿到的是宿主的 provider。到 main 入口的 `request` 由 answerYtmRequests 的 vi.fn 接住：回的值当作桥的 data，抛的错当作桥的
-// { code, message, reason? }（没有 code 的算 invalid-response），和 ytmApiBridge.cjs 交给窗口的一样。
+// YouTube Music 音源模組（sources/ytm/）在單測裡的樣子，照 bodianSource.ts：它由 setupFiles（builtinSources.ts）經適配層註冊，
+// 測試拿到的是宿主的 provider。到 main 入口的 `request` 由 answerYtmRequests 的 vi.fn 接住：回的值當作橋的 data，拋的錯當作橋的
+// { code, message, reason? }（沒有 code 的算 invalid-response），和 ytmApiBridge.cjs 交給視窗的一樣。
 
-/** 注册着的 YouTube Music provider（适配层组装的那一个）。 */
+/** 註冊著的 YouTube Music provider（適配層組裝的那一個）。 */
 export const ytmProvider = (): OnlineMusicProvider => {
     const provider = getOnlineMusicProvider('ytm');
     if (!provider) throw new Error('[ytmSource] ytm 没有注册：测试文件要写一行 // @builtin-sources（helpers/builtinSources.ts），并且在用例或 beforeAll 里取');
     return provider;
 };
 
-/** 注册着的 YouTube Music provider 本身，在第一次用到时才去取（内置音源在 setup 的 beforeAll 里注册）。 */
+/** 註冊著的 YouTube Music provider 本身，在第一次用到時才去取（內建音源在 setup 的 beforeAll 裡註冊）。 */
 export const lazyYtmProvider = (): OnlineMusicProvider => new Proxy({} as OnlineMusicProvider, {
     get: (_target, key) => Reflect.get(ytmProvider(), key),
     has: (_target, key) => Reflect.has(ytmProvider(), key),
 });
 
-/** 桥拒绝时交给窗口的错：code、原话，以及它自己说的原因（有的时候）。 */
+/** 橋拒絕時交給視窗的錯：code、原話，以及它自己說的原因（有的時候）。 */
 export const ytmRefusal = (code: string, message: string, reason?: string) => (
     Object.assign(new Error(message), { code, ...(reason ? { reason } : {}) })
 );
 
-// 用方法的写法声明，参数按双向比较：测试的替身可以把 params 写成它自己读的形状（{ continuation?: string } 之类）。
+// 用方法的寫法宣告，引數按雙向比較：測試的替身可以把 params 寫成它自己讀的形狀（{ continuation?: string } 之類）。
 interface YtmRequestAnswer { answer(operation: string, params: Record<string, unknown>): unknown }
 
-/** 接住 client 到 main 入口的请求；交回记下每次 (operation, params) 的 vi.fn。 */
+/** 接住 client 到 main 入口的請求；交回記下每次 (operation, params) 的 vi.fn。 */
 export const answerYtmRequests = () => {
     const request = vi.fn<YtmRequestAnswer['answer']>();
     const off = setBuiltinSourceRpc('ytm', {
@@ -54,11 +54,11 @@ export const answerYtmRequests = () => {
     return { request, off };
 };
 
-/** 迁之前 normalizeYtmSong 的宿主形状：桥的行经模组变成 DTO，再经宿主的 normalizeSong 变成宿主的歌。 */
+/** 遷之前 normalizeYtmSong 的宿主形狀：橋的行經模組變成 DTO，再經宿主的 normalizeSong 變成宿主的歌。 */
 export const hostYtmSong = (raw: unknown): UnifiedSong => ytmProvider().normalizeSong(toYtmSong(raw));
 
-/** 迁之前 normalizeYtmCollection 的宿主形状。 */
+/** 遷之前 normalizeYtmCollection 的宿主形狀。 */
 export const hostYtmCollection = (raw: unknown, type?: string): ProviderCollection => toHostCollection('ytm', toYtmCollection(raw, type));
 
-/** 迁之前 normalizeYtmUser 的宿主形状。 */
+/** 遷之前 normalizeYtmUser 的宿主形狀。 */
 export const hostYtmUser = (raw: unknown): ProviderUser => toHostUser(toYtmUser(raw));

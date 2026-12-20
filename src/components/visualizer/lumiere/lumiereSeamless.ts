@@ -2,13 +2,13 @@
 import type { LumiereParagraph, LumiereSection } from './program';
 
 // src/components/visualizer/lumiere/lumiereSeamless.ts
-// 轨迹过渡（tuning.seamlessTransitions）：把按段落编好的程序并成一个覆盖整首歌的场景单元。
-// 镜头原样保留（光位仍按段落性质与跨段落的 chain 选，和不开时逐个相同），只去掉段落边界：
-// 没有出场转场、没有再次星空开场，段落之间和段内换镜头一样在同一个光场里交接
-// （主光束摆到新角度、线稿擦除重描、字沿轨迹飞到新槽位）。
-// 原来的段落范围留在 sections 里，运镜按段落往返推拉（lumiereUnitLayout.ts 的 resolveLumiereCameraProgress）。
+// 軌跡過渡（tuning.seamlessTransitions）：把按段落編好的程式併成一個覆蓋整首歌的場景單元。
+// 鏡頭原樣保留（光位仍按段落性質與跨段落的 chain 選，和不開時逐個相同），只去掉段落邊界：
+// 沒有出場轉場、沒有再次星空開場，段落之間和段內換鏡頭一樣在同一個光場裡交接
+// （主光束擺到新角度、線稿擦除重描、字沿軌跡飛到新槽位）。
+// 原來的段落範圍留在 sections 裡，運鏡按段落往返推拉（lumiereUnitLayout.ts 的 resolveLumiereCameraProgress）。
 
-/** 把首尾相接的段落并成一个单元（少于两段时原样返回）。纯函数。 */
+/** 把首尾相接的段落併成一個單元（少於兩段時原樣返回）。純函式。 */
 export const mergeLumiereParagraphs = (paragraphs: readonly LumiereParagraph[]): LumiereParagraph[] => {
     if (paragraphs.length < 2) return [...paragraphs];
     const first = paragraphs[0]!;

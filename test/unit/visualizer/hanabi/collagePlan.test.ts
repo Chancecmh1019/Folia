@@ -9,7 +9,7 @@ import {
 import type { Line } from '@/types';
 
 // test/unit/visualizer/hanabi/collagePlan.test.ts
-// 花火 PV 拼贴的编排：确定性、数量倍率、配方轮换、拟声字不压字、开场标题卡、关键词挑选。
+// 花火 PV 拼貼的編排：確定性、數量倍率、配方輪換、擬聲字不壓字、開場標題卡、關鍵詞挑選。
 
 const palette = { ink: 0x2b1f3d, paper: 0xffffff, blocks: [0xff7eb6, 0x7fd8ff], sparks: [0xffd166, 0xff6fa5, 0x7bdff2], accent: 0xff5fa2, glow: 0xffd1e8 };
 

@@ -9,7 +9,7 @@ import { createRadioFeed } from '@/library/core/home/online/onlineHomeFeeds.serv
 import { buildOnlineRadioCards } from '@/library/core/home/homeCards';
 
 // test/unit/library/core/onlinePaginationCompatibility.test.ts
-// 保留 main 的混合分页游标缓存与每日推荐能力语义，不让目录迁移退回按可见行数恢复。
+// 保留 main 的混合分頁游標快取與每日推薦能力語義，不讓目錄遷移退回按可見行數恢復。
 
 const song = (id: string): SongResult => ({
     id, name: id, artists: [], album: { id: 0, name: '' }, durationMs: 1,

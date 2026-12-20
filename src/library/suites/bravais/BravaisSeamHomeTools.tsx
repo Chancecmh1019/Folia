@@ -23,32 +23,32 @@ import { BRAVAIS_PAGE_TOOLS_GAP } from './useBravaisSeamTabsFit';
 import type { BravaisSeamMenuItem } from './bravaisSeamModels';
 
 // src/library/suites/bravais/BravaisSeamHomeTools.tsx
-// 首页窄缝底部的工具格。
-// fb3（用户实测）：工具格固定四格——搜索、设置、播放队列、「⋯」（窄缝两列 40px 排成 2×2，书脊上一列 36px）。
-// 其余全部收进「⋯」菜单：本页签的项在前（目录、管理隐藏、Navidrome 刷新，以及本地的导入文件夹 / 刷新 / 导入歌单
-// 文件；当前页过滤的「过滤当前页」排在最前），app 级的在后（回到播放页、舞台播放器），中间一道分隔线。菜单从工具格上方弹出、盖在导航区上，不推挤别的
-// 内容；Esc 或点别处收起。开关类的项（目录、管理隐藏）在菜单里是 menuitemcheckbox，按下时 aria-checked。
-// 书脊（64px）放不下文字菜单：一列只有搜索、设置、队列与「⋯」；点「⋯」先把缝展开成窄缝，窄缝渲染出来后再打开菜单
-// （经 bravaisHomeUiStore 的 openRequest）。
-// 各按钮的 data-bravais-seam-action 仍是工具 id / 菜单项 id（用例与探针按它找）。
-// 菜单开合是弹出动画（从工具格那一侧放大、上移、淡入，收起反过来；降低动效时只淡入淡出，bravaisSeamMotion）。
-// 用户实测（菜单透明、与账户入口叠字）：根因不是弹出动画——framer 的 motion.div 保留了 is-home 的不透明底——而是 fb4 给
-// 账户位加了 position: relative + z-index: 3，工具格（dock）没有层级，菜单的 z-index: 2 只在窄缝这一层里比，于是被账户
-// 入口盖在上面。修法：dock 的层级抬到账户位之上（bravaisHome.css）；菜单两侧比工具格各宽一些、项不折行。
-// 菜单开没开记在 bravaisHomeUiStore 的 popover。
-// 直达入口（特殊集合）在窄缝中段放不下时挪进菜单（menuShortcuts）：排在最前，图标 + 全名，与后面的项隔一道分隔线。
-// fb11（用户要求）：舞台模式开着时（宿主给了 onOpenStagePlayer 且 stageEnabled，即有 stage 这个工具）舞台入口不再在「⋯」
-// 的 app 组里，而是单独占工具格最上面一整行（窄缝里是图标 + 短名「舞台」的一条，宽同两格；书脊上是一列最上面的一个图标），
-// 下面的 2×2（搜索、设置 / 队列、⋯）不变——「⋯」一直在右下角，舞台关着时工具格与原来完全一样。单独一行而不是排成
-// 3 + 2：窄缝只有约 100px 宽，三格 40px 放不下；五格两列会剩一个空洞、「⋯」的位置也会变。舞台与 grid 首页那一排的
-// 「舞台」一样是「去哪儿」，所以带字。正在用舞台播放（stageIsActive）时与 grid 一样只标 data-stage-active，不画选中态
-// （它不是开关，点它总是打开舞台）。
-// 工具带 badge（设置：发现新版本）时说明拼进 aria-label / title；窄缝里工具格下方另起一行可点的说明文字（点它与点那一格相同），
-// 书脊上放不下文字，改在图标右上角画一个强调色的点。
-// 方案 C（2026-11-13 用户选定，并要求本地页签的目录（文件夹列表）、刷新、导入一起提出来）：工具格上面多一组「本页」格，
-// 本页签的工具与本地动作按优先级（bravaisSeamQuickCells：目录 > 导入文件夹 > 刷新 / Navidrome 刷新 / 探索刷新 >
-// 导入歌单文件）直接成格，窄缝最多 2×2 四格、书脊一列最多两格，放不下的和管理隐藏、过滤当前页仍在「⋯」里。本页一组与
-// 下面的 app 级工具格之间一道细线；开关类（目录）成格时是 aria-pressed 的图标按钮。
+// 首頁窄縫底部的工具格。
+// fb3（使用者實測）：工具格固定四格——搜尋、設定、播放佇列、「⋯」（窄縫兩列 40px 排成 2×2，書脊上一列 36px）。
+// 其餘全部收進「⋯」選單：本頁籤的項在前（目錄、管理隱藏、Navidrome 重新整理，以及本地的匯入資料夾 / 重新整理 / 匯入歌單
+// 檔案；當前頁過濾的「過濾當前頁」排在最前），app 級的在後（回到播放頁、舞臺播放器），中間一道分隔線。選單從工具格上方彈出、蓋在導航區上，不推擠別的
+// 內容；Esc 或點別處收起。開關類的項（目錄、管理隱藏）在選單裡是 menuitemcheckbox，按下時 aria-checked。
+// 書脊（64px）放不下文字選單：一列只有搜尋、設定、佇列與「⋯」；點「⋯」先把縫展開成窄縫，窄縫渲染出來後再開啟選單
+// （經 bravaisHomeUiStore 的 openRequest）。
+// 各按鈕的 data-bravais-seam-action 仍是工具 id / 選單項 id（用例與探針按它找）。
+// 選單開合是彈出動畫（從工具格那一側放大、上移、淡入，收起反過來；降低動效時只淡入淡出，bravaisSeamMotion）。
+// 使用者實測（選單透明、與賬戶入口疊字）：根因不是彈出動畫——framer 的 motion.div 保留了 is-home 的不透明底——而是 fb4 給
+// 賬戶位加了 position: relative + z-index: 3，工具格（dock）沒有層級，選單的 z-index: 2 只在窄縫這一層裡比，於是被賬戶
+// 入口蓋在上面。修法：dock 的層級抬到賬戶位之上（bravaisHome.css）；選單兩側比工具格各寬一些、項不折行。
+// 選單開沒開記在 bravaisHomeUiStore 的 popover。
+// 直達入口（特殊集合）在窄縫中段放不下時挪進選單（menuShortcuts）：排在最前，圖示 + 全名，與後面的項隔一道分隔線。
+// fb11（使用者要求）：舞臺模式開著時（宿主給了 onOpenStagePlayer 且 stageEnabled，即有 stage 這個工具）舞臺入口不再在「⋯」
+// 的 app 組裡，而是單獨佔工具格最上面一整行（窄縫裡是圖示 + 短名「舞臺」的一條，寬同兩格；書脊上是一列最上面的一個圖示），
+// 下面的 2×2（搜尋、設定 / 佇列、⋯）不變——「⋯」一直在右下角，舞臺關著時工具格與原來完全一樣。單獨一行而不是排成
+// 3 + 2：窄縫只有約 100px 寬，三格 40px 放不下；五格兩列會剩一個空洞、「⋯」的位置也會變。舞臺與 grid 首頁那一排的
+// 「舞臺」一樣是「去哪兒」，所以帶字。正在用舞臺播放（stageIsActive）時與 grid 一樣只標 data-stage-active，不畫選中態
+// （它不是開關，點它總是開啟舞臺）。
+// 工具帶 badge（設定：發現新版本）時說明拼進 aria-label / title；窄縫裡工具格下方另起一行可點的說明文字（點它與點那一格相同），
+// 書脊上放不下文字，改在圖示右上角畫一個強調色的點。
+// 方案 C（2026-11-13 使用者選定，並要求本地頁籤的目錄（資料夾列表）、重新整理、匯入一起提出來）：工具格上面多一組「本頁」格，
+// 本頁籤的工具與本地動作按優先順序（bravaisSeamQuickCells：目錄 > 匯入資料夾 > 重新整理 / Navidrome 重新整理 / 探索重新整理 >
+// 匯入歌單檔案）直接成格，窄縫最多 2×2 四格、書脊一列最多兩格，放不下的和管理隱藏、過濾當前頁仍在「⋯」裡。本頁一組與
+// 下面的 app 級工具格之間一道細線；開關類（目錄）成格時是 aria-pressed 的圖示按鈕。
 
 export const TOOL_ICONS: Record<BravaisHomeToolId, React.ComponentType<{ 'aria-hidden'?: boolean; className?: string }>> = {
     search: Search,
@@ -58,17 +58,17 @@ export const TOOL_ICONS: Record<BravaisHomeToolId, React.ComponentType<{ 'aria-h
     'manage-hidden': EyeOff,
     'refresh-navidrome': RefreshCw,
     'refresh-explore': RefreshCw,
-    // 进 Lattice（播放队列）：与 grid 首页 Grid3D 的 Lattice 入口同一个图标（home-lattice-pill）。
+    // 進 Lattice（播放佇列）：與 grid 首頁 Grid3D 的 Lattice 入口同一個圖示（home-lattice-pill）。
     queue: PanelsTopLeft,
     player: Disc3,
     stage: MonitorPlay,
     settings: Settings,
 };
 
-/** 本页一组最多几格：窄缝两列排两行，书脊一列两格。 */
+/** 本頁一組最多幾格：窄縫兩列排兩行，書脊一列兩格。 */
 const PAGE_CELLS = { wide: 4, compact: 2 } as const;
 
-/** 本页一组的候选：本页签的工具与本地动作（「⋯」里原来的两段），按优先级挑。 */
+/** 本頁一組的候選：本頁籤的工具與本地動作（「⋯」裡原來的兩段），按優先順序挑。 */
 type PageCandidate = { id: string; priority?: number } & ({ tool: BravaisHomeTool } | { item: BravaisSeamMenuItem });
 
 const pageCandidates = (home: BravaisHomeSeam, pageTools: readonly BravaisHomeTool[]): PageCandidate[] => [
@@ -76,19 +76,19 @@ const pageCandidates = (home: BravaisHomeSeam, pageTools: readonly BravaisHomeTo
     ...(home.menu ?? []).map(item => ({ id: item.id, priority: item.priority, item })),
 ];
 
-/** 本页一组的布局：几列、最多几格（候选里能提出来的数与上限取小）。首页窄缝的高度阶梯按它算本页占几行（useBravaisSeamTabsFit）。 */
+/** 本頁一組的佈局：幾列、最多幾格（候選裡能提出來的數與上限取小）。首頁窄縫的高度階梯按它算本頁佔幾行（useBravaisSeamTabsFit）。 */
 export const homePageLayout = (home: BravaisHomeSeam, compact: boolean) => {
     const promotable = pageCandidates(home, splitHomeTools(home.tools).page).filter(entry => entry.priority !== undefined).length;
     const columns = compact ? 1 : 2;
     return { columns, cells: Math.min(promotable, compact ? PAGE_CELLS.compact : PAGE_CELLS.wide) };
 };
 
-/** 工具格里固定的三格（加「⋯」共四格），按这个顺序；舞台（有时）单独一行排在最前。 */
+/** 工具格里固定的三格（加「⋯」共四格），按這個順序；舞臺（有時）單獨一行排在最前。 */
 const DOCK_TOOLS: readonly BravaisHomeToolId[] = ['stage', 'search', 'settings', 'queue'];
-/** 「⋯」里分隔线之后的 app 级入口。 */
+/** 「⋯」裡分隔線之後的 app 級入口。 */
 const APP_TOOLS: ReadonlySet<BravaisHomeToolId> = new Set(['player']);
 
-/** 把工具分成工具格里的（固定顺序）、「⋯」里本页签的、「⋯」里 app 级的（后两组保持原顺序）。 */
+/** 把工具分成工具格里的（固定順序）、「⋯」裡本頁籤的、「⋯」裡 app 級的（後兩組保持原順序）。 */
 export const splitHomeTools = (tools: readonly BravaisHomeTool[]) => ({
     dock: DOCK_TOOLS.flatMap(id => tools.filter(tool => tool.id === id)),
     page: tools.filter(tool => !DOCK_TOOLS.includes(tool.id) && !APP_TOOLS.has(tool.id)),
@@ -99,14 +99,14 @@ const BravaisSeamHomeTools: React.FC<{
     home: BravaisHomeSeam;
     compact: boolean;
     onExpand: () => void;
-    /** 中段放不下、挪进菜单的直达入口（在中段时为 null）。 */
+    /** 中段放不下、挪進選單的直達入口（在中段時為 null）。 */
     menuShortcuts?: readonly BravaisHomeShortcut[] | null;
     onOpenShortcut?: (shortcut: BravaisHomeShortcut) => void;
-    /** 一起挪进菜单的动作入口（在中段时为 null），排在直达入口后面。 */
+    /** 一起挪進選單的動作入口（在中段時為 null），排在直達入口後面。 */
     menuEntries?: readonly BravaisHomeEntry[] | null;
-    /** 本页一组最多画几格（竖的窄缝按高度阶梯、横条按宽度阶梯给；不给时画满上限）。 */
+    /** 本頁一組最多畫幾格（豎的窄縫按高度階梯、橫條按寬度階梯給；不給時畫滿上限）。 */
     pageLimit?: number;
-    /** 工具格下面不画提示文字、只在图标上点一个小点（书脊与宽信息条的书背：76px 放不下一行字）。 */
+    /** 工具格下面不畫提示文字、只在圖示上點一個小點（書脊與寬資訊條的書背：76px 放不下一行字）。 */
     noticeDot?: boolean;
 }> = ({ home, compact, onExpand, menuShortcuts, onOpenShortcut, menuEntries, pageLimit: limit, noticeDot = compact }) => {
     const menuOpen = useBravaisHomeUiStore(state => state.popover === 'menu');
@@ -124,31 +124,31 @@ const BravaisSeamHomeTools: React.FC<{
     const entries = menuEntries ?? [];
     const hasMenu = jumps.length > 0 || entries.length > 0 || page.length > 0 || local.length > 0 || app.length > 0;
     const open = menuOpen && hasMenu && !compact;
-    // 横的信息条在视口上半时菜单往下弹（工具格一直挂着，dockRef 在打开菜单的那次渲染里已经有值）。
+    // 橫的資訊條在視口上半時選單往下彈（工具格一直掛著，dockRef 在開啟選單的那次渲染裡已經有值）。
     const pop = bravaisPopMotion(seamPopAnchorFor(dockRef.current), useBravaisReducedTransitions());
 
-    // 方案 C：本页的项提成格子以后「⋯」可能整个不画；菜单开着时「⋯」没了，把开着的状态一起收掉，免得「⋯」再出现时
-    // 菜单自己弹出来。
+    // 方案 C：本頁的項提成格子以後「⋯」可能整個不畫；選單開著時「⋯」沒了，把開著的狀態一起收掉，免得「⋯」再出現時
+    // 選單自己彈出來。
     useEffect(() => {
         if (!hasMenu && menuOpen) closeBravaisHomePopover('menu');
     }, [hasMenu, menuOpen]);
 
-    // 书脊上点了「⋯」：缝展开成窄缝后在这里把它打开。
+    // 書脊上點了「⋯」：縫展開成窄縫後在這裡把它開啟。
     useEffect(() => {
         if (compact || request === null) return;
         setBravaisHomeOpenRequest(null);
         setBravaisHomePopover(request);
     }, [compact, request]);
 
-    // 卸载时收起自己开着的菜单，下次挂载不带着旧的开合。只收「这个实例开着的」：书脊翻成窄缝时新实例先挂上、经
-    // openRequest 打开菜单，旧的书脊实例后卸载，它没开过菜单，不能把新开的收掉。
+    // 解除安裝時收起自己開著的選單，下次掛載不帶著舊的開合。只收「這個例項開著的」：書脊翻成窄縫時新例項先掛上、經
+    // openRequest 開啟選單，舊的書脊例項後解除安裝，它沒開過選單，不能把新開的收掉。
     const shownRef = useRef(false);
     shownRef.current = open;
     useEffect(() => () => {
         if (shownRef.current) closeBravaisHomePopover('menu');
     }, []);
 
-    // 菜单开着时点别处收起（缝里、墙上都算）。
+    // 選單開著時點別處收起（縫裡、牆上都算）。
     useEffect(() => {
         if (!open) return undefined;
         const onPointerDown = (event: PointerEvent) => {
@@ -159,12 +159,12 @@ const BravaisSeamHomeTools: React.FC<{
         return () => document.removeEventListener('pointerdown', onPointerDown, true);
     }, [open]);
 
-    // 菜单开着时 Esc 先收起它（preventDefault 让墙的 Esc 阶梯跳过这次按键）。
+    // 選單開著時 Esc 先收起它（preventDefault 讓牆的 Esc 階梯跳過這次按鍵）。
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.key !== 'Escape' || !open) return;
         event.preventDefault();
         closeBravaisHomePopover('menu');
-        // 菜单要放完收起动画才卸载：焦点在菜单里的话先交回「⋯」，不跟着卸载的菜单丢掉。
+        // 選單要放完收起動畫才解除安裝：焦點在選單裡的話先交回「⋯」，不跟著解除安裝的選單丟掉。
         if (event.target instanceof Node && !moreRef.current?.contains(event.target)) moreRef.current?.focus({ preventScroll: true });
     };
 

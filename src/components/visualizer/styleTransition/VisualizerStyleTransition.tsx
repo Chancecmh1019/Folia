@@ -23,7 +23,7 @@ import { useLayerAnimation, useShownLayers, type LayerTransition, type ShownLaye
  * style that never says it has drawn still switches. Only the time before the start's long task
  * counts: a timer cannot fire inside a task, and one that runs out during it fires after it.
  * Measured on a production build limited to four slow cores, from the player panel: that task began
- * at most 0.4 s after the new style was mounted (the shaders of 商籁, 凝彩, 绘光 and 镜台, the layout
+ * at most 0.4 s after the new style was mounted (the shaders of 商籟, 凝彩, 繪光 and 鏡臺, the layout
  * of 浮名), and the switches waited 0.3 to 1.3 s, 浮名's first layout of a song 2.9 s (it is laid out
  * in slices since, which the timer runs between: the article was in 1.3 to 1.6 s after the click for
  * a 32-line song, so a longer song can outlast the limit and show its hourglass). This leaves

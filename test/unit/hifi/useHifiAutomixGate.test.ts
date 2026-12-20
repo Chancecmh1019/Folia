@@ -6,8 +6,8 @@ import type { SongResult } from '@/types';
 import type { HifiRuntimeStatus, PlaybackRoute } from '@/types/hifi';
 
 // test/unit/hifi/useHifiAutomixGate.test.ts
-// 智能过渡的 HiFi 闸门：正在 HiFi 上、当前这首或下一首（按 handleNextTrack 的下标规则，私人 FM 不绕回）会走 HiFi 时关掉；
-// 以及挂在 React 里时，设置、运行时、熔断一变就重新判。
+// 智慧過渡的 HiFi 閘門：正在 HiFi 上、當前這首或下一首（按 handleNextTrack 的下標規則，私人 FM 不繞回）會走 HiFi 時關掉；
+// 以及掛在 React 裡時，設定、執行時、熔斷一變就重新判。
 
 vi.hoisted(() => {
     const values = new Map<string, string>();
@@ -29,7 +29,7 @@ const navidrome = (id: string) => ({ id, name: id, isNavidrome: true, sourceRef:
 const online = (id: string) => ({ id, name: id, sourceRef: { kind: 'online', providerId: 'netease', mediaId: id } }) as unknown as SongResult;
 const stage = (id: string) => ({ id, name: id, sourceRef: { kind: 'stage', mediaId: id } }) as unknown as SongResult;
 
-/** 本地一律走 HiFi，Navidrome 看 navidromeOn；记下被问到的歌。 */
+/** 本地一律走 HiFi，Navidrome 看 navidromeOn；記下被問到的歌。 */
 const routeFor = (navidromeOn = true) => vi.fn((kind: 'local' | 'navidrome', _songKey: string): PlaybackRoute => (
     kind === 'local' || navidromeOn ? 'hifi' : 'web'
 ));

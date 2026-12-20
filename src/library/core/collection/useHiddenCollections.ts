@@ -4,8 +4,8 @@ import { isHideableDirectoryItem } from '../directory/directoryVisibility';
 import { useHiddenCollectionsStore } from './useHiddenCollectionsStore';
 
 // src/library/core/collection/useHiddenCollections.ts
-// 目录 renderer 读写某个作用域的隐藏项：订阅的是这个作用域的数组（别的作用域变了不重渲染），
-// 切换前先按 isHideableDirectoryItem 把关（专辑、歌手、文件夹的切换请求直接忽略）。
+// 目錄 renderer 讀寫某個作用域的隱藏項：訂閱的是這個作用域的陣列（別的作用域變了不重渲染），
+// 切換前先按 isHideableDirectoryItem 把關（專輯、歌手、資料夾的切換請求直接忽略）。
 
 export const useHiddenCollections = (scope: LibraryHiddenScope) => {
     const ids = useHiddenCollectionsStore(state => state.hiddenByScope[scope]);

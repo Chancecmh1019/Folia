@@ -3,7 +3,7 @@ import { Command, GripVertical, Search, Volume2 } from 'lucide-react';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/command/commandWindow.surface.tsx
-// 命令窗口的三副面孔：命令列表、播放队列、音量。三张都顶着同一条搜索栏。
+// 命令視窗的三副面孔：命令列表、播放佇列、音量。三張都頂著同一條搜尋欄。
 
 const PaletteHeader: React.FC<{ line: string; outline: string }> = ({ line, outline }) => (
     <div data-ponder-palette-header className="flex h-[22%] items-center gap-2 border-b px-[4%]" style={{ borderColor: outline }}>

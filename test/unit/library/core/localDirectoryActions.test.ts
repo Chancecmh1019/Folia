@@ -9,13 +9,13 @@ import {
 import { resolveDirectoryBatchContext } from '@/library/core/directory/directoryBatch';
 
 // test/unit/library/core/localDirectoryActions.test.ts
-// 本地目录批量动作（原 LocalGrid3DView 的批量配置）：用假端口记下每次服务调用，锁住文件夹删除的路径规则与
-// 调用顺序（与首页探针的四条用例同一套）、播放 / 入队 / 新建歌单的歌曲顺序、根目录动作后刷新曲库、
-// 一次只跑一个动作（重复提交返回 busy）、失败返回 failed、收尾在 pending 期间执行。
+// 本地目錄批次動作（原 LocalGrid3DView 的批次配置）：用假埠記下每次服務呼叫，鎖住資料夾刪除的路徑規則與
+// 呼叫順序（與首頁探針的四條用例同一套）、播放 / 入隊 / 新建歌單的歌曲順序、根目錄動作後刷新曲庫、
+// 一次只跑一個動作（重複提交返回 busy）、失敗返回 failed、收尾在 pending 期間執行。
 
 const song = (id: string, folderName: string): LocalSong => ({ id, folderName, fileName: `${id}.mp3` } as LocalSong);
 
-// 曲库：Music/Alpha（1、2）、Music/Alpha/Live（3）、Music/Beta（4）、Extra（5）。
+// 曲庫：Music/Alpha（1、2）、Music/Alpha/Live（3）、Music/Beta（4）、Extra（5）。
 const SONGS = [
     song('1', 'Music/Alpha'),
     song('2', 'Music/Alpha'),

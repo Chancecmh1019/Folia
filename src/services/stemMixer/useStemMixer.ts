@@ -13,40 +13,40 @@ import { STEM_MIXER_MAX_SECONDS, STEM_MIXER_TASK, stemMixerTask } from './stemMi
 import { stemMixerFailureFinal, stemMixerFailureOf } from './stemMixerFailure';
 
 // src/services/stemMixer/useStemMixer.ts
-// 分轨调音台的调度：开关开着、automix 关着、不在 HiFi / 外部播放器上、GPU 分得了时，为正在放的歌
-// 声明 'stemMixer'（analysis/trackStemRun.ts 的 claimStemTrack），在它的分轨运行上挂一个任务
-// （stemMixerTask.ts），分出来的块交给播放端（stemMixerPlayer.ts）。
+// 分軌調音臺的排程：開關開著、automix 關著、不在 HiFi / 外部播放器上、GPU 分得了時，為正在放的歌
+// 宣告 'stemMixer'（analysis/trackStemRun.ts 的 claimStemTrack），在它的分軌執行上掛一個任務
+// （stemMixerTask.ts），分出來的塊交給播放端（stemMixerPlayer.ts）。
 //
-// 只留播放头附近的一段：往后分到 AHEAD（够远了任务就 held，等播放头走近再接着分），往前留 BEHIND，之外的块
-// 丢掉。内存与歌长无关。跳到这段以外（往回跳出 BEHIND、或往前跳出正在分的地方 JUMP_AHEAD 以外）时放下任务、
-// 从新的播放头重开：这首的解码还在就立刻接着分，分完放下了就重新读、重新解码（一秒左右），其间放原曲。
+// 只留播放頭附近的一段：往後分到 AHEAD（夠遠了任務就 held，等播放頭走近再接著分），往前留 BEHIND，之外的塊
+// 丟掉。記憶體與歌長無關。跳到這段以外（往回跳出 BEHIND、或往前跳出正在分的地方 JUMP_AHEAD 以外）時放下任務、
+// 從新的播放頭重開：這首的解碼還在就立刻接著分，分完放下了就重新讀、重新解碼（一秒左右），其間放原曲。
 //
-// 解码好的整首（每分钟约 21 MB）在开着调音台时留到这首放完：它是往后分的输入。超过 STEM_MIXER_MAX_SECONDS 的
-// 歌不分。同一首歌换了地址（流地址刷新）只更新播放端认的地址，不重分。
+// 解碼好的整首（每分鐘約 21 MB）在開著調音臺時留到這首放完：它是往後分的輸入。超過 STEM_MIXER_MAX_SECONDS 的
+// 歌不分。同一首歌換了地址（流地址重新整理）只更新播放端認的地址，不重分。
 //
-// 读不到（在线歌曲还没缓存好）、某段分不了：隔 RETRY_DELAY_MS 再试，最多 RETRY_ATTEMPTS 次（同智能动感模式）；
-// 跳转时也再试。只有试听片段、解码不了的不自动重试（再读一遍也一样，在线歌还要再下载一遍），跳转时仍再试一次。
-// 试完了在音效窗口说明最后一次是哪种原因（StemMixerFailure，归类在 stemMixerFailure.ts）。
+// 讀不到（線上歌曲還沒快取好）、某段分不了：隔 RETRY_DELAY_MS 再試，最多 RETRY_ATTEMPTS 次（同智慧動感模式）；
+// 跳轉時也再試。只有試聽片段、解碼不了的不自動重試（再讀一遍也一樣，線上歌還要再下載一遍），跳轉時仍再試一次。
+// 試完了在音效視窗說明最後一次是哪種原因（StemMixerFailure，歸類在 stemMixerFailure.ts）。
 //
-// 换歌、关开关、automix 打开：放下声明（这首歌的分离在下一段之前停，除非智能动感模式还要它），worklet
-// 交叉回元素的声音。分轨运行只在 GPU 上，按屏上（onScreen）的紧急度排队。
+// 換歌、關開關、automix 開啟：放下宣告（這首歌的分離在下一段之前停，除非智慧動感模式還要它），worklet
+// 交叉回元素的聲音。分軌執行只在 GPU 上，按屏上（onScreen）的緊急度排隊。
 
 const STEM_RATE = 44100;
-/** 往后分到播放头之后多远。 */
+/** 往後分到播放頭之後多遠。 */
 const AHEAD = 30 * STEM_RATE;
-/** 往前留多远。 */
+/** 往前留多遠。 */
 const BEHIND = 15 * STEM_RATE;
-/** 往后留到多远：分到 AHEAD 时最后一段会多出一些，往回跳以后前面那些也先留着。 */
+/** 往後留到多遠：分到 AHEAD 時最後一段會多出一些，往回跳以後前面那些也先留著。 */
 const KEEP_AHEAD = AHEAD + 10 * STEM_RATE;
-/** 离播放头不到这么远时排在别人（智能动感模式的鼓点）前面分。 */
+/** 離播放頭不到這麼遠時排在別人（智慧動感模式的鼓點）前面分。 */
 const URGENT_AHEAD = 6 * STEM_RATE;
 const RETRY_ATTEMPTS = 4;
 const RETRY_DELAY_MS = 3000;
-/** 跳到正在分的地方之后多远就不等它，从新位置重开。 */
+/** 跳到正在分的地方之後多遠就不等它，從新位置重開。 */
 const JUMP_AHEAD = 10 * STEM_RATE;
-/** 多久看一次播放头（留哪段、要不要重开、状态）。 */
+/** 多久看一次播放頭（留哪段、要不要重開、狀態）。 */
 const TICK_MS = 500;
-/** 等 AudioContext（第一次播放时才建）的间隔。 */
+/** 等 AudioContext（第一次播放時才建）的間隔。 */
 const CONTEXT_POLL_MS = 500;
 
 interface UseStemMixerParams {
@@ -57,7 +57,7 @@ interface UseStemMixerParams {
     externalBlocked: boolean;
 }
 
-/** 已有块的区间里含 `at` 的那段，没有时为 null。 */
+/** 已有塊的區間裡含 `at` 的那段，沒有時為 null。 */
 const rangeAt = (covered: ReadonlyArray<readonly [number, number]>, at: number) => covered.find(([a, b]) => a <= at && at < b) ?? null;
 
 export function useStemMixer({ audioRef, audioContextRef, getActiveChain, hifiBlocked, externalBlocked }: UseStemMixerParams): void {
@@ -65,10 +65,10 @@ export function useStemMixer({ audioRef, audioContextRef, getActiveChain, hifiBl
     const automix = useAutomixSettingsStore(state => state.automixEnabled);
     const audioSrc = usePlaybackStore(state => state.audioSrc);
     const song = usePlaybackStore(state => state.currentSong);
-    // 每次渲染算：它还取决于音源登记表（转码回退后换成转码的 key），不只取决于 currentSong。
+    // 每次渲染算：它還取決於音源登記表（轉碼回退後換成轉碼的 key），不只取決於 currentSong。
     const key = song ? getPlaybackAnalysisTarget(song).key : null;
-    // 元素的 src 与它是哪首歌：audioSrc 变的那一刻 currentSong 已是这首（usePlaybackAudioBridge.ts），只在这时
-    // 记下这一对，换歌后、新地址落定前不把上一首的地址认成这首的。
+    // 元素的 src 與它是哪首歌：audioSrc 變的那一刻 currentSong 已是這首（usePlaybackAudioBridge.ts），只在這時
+    // 記下這一對，換歌后、新地址落定前不把上一首的地址認成這首的。
     const pairRef = useRef<{ key: string | null; src: string | null }>({ key: null, src: null });
     if (pairRef.current.src !== audioSrc) pairRef.current = { key, src: audioSrc };
     const playerRef = useRef<{ context: AudioContext; player: Promise<StemMixerPlayer | null> } | null>(null);
@@ -84,12 +84,12 @@ export function useStemMixer({ audioRef, audioContextRef, getActiveChain, hifiBl
         else if (block) setStemMixerStatus({ phase: 'blocked', block });
     }, [block, enabled]);
 
-    // 强度不经 React：拖推子时每一步都写 store，这里直接订阅推给播放端，不让 App 跟着重渲染。
+    // 強度不經 React：拖推子時每一步都寫 store，這裡直接訂閱推給播放端，不讓 App 跟著重渲染。
     useEffect(() => useStemMixerStore.subscribe((state, before) => {
         if (state.stemMixerGains !== before.stemMixerGains) void playerRef.current?.player.then(player => player?.setGains(state.stemMixerGains));
     }), []);
 
-    // 同一首歌换了地址：块照用。
+    // 同一首歌換了地址：塊照用。
     useEffect(() => {
         void playerRef.current?.player.then((player) => {
             const pair = pairRef.current;
@@ -124,13 +124,13 @@ export function useStemMixer({ audioRef, audioContextRef, getActiveChain, hifiBl
         let pollTimer: ReturnType<typeof setTimeout> | null = null;
         let tickTimer: ReturnType<typeof setInterval> | null = null;
         let element: HTMLAudioElement | null = null;
-        /** 正在跑的任务：分到了哪。 */
+        /** 正在跑的任務：分到了哪。 */
         let task: { reached: number } | null = null;
         let total: number | null = null;
-        /** 上一个任务读不到或没分完：等 retryTimer 或跳转再试。 */
+        /** 上一個任務讀不到或沒分完：等 retryTimer 或跳轉再試。 */
         let failed = false;
         let failures = 0;
-        /** 最后一次失败的原因：试完了在音效窗口说明。 */
+        /** 最後一次失敗的原因：試完了在音效視窗說明。 */
         let failure: StemMixerFailure | null = null;
         let retryTimer: ReturnType<typeof setTimeout> | null = null;
         let tooLong = false;
@@ -150,16 +150,16 @@ export function useStemMixer({ audioRef, audioContextRef, getActiveChain, hifiBl
 
         const readBytes = async () => {
             const read = await readTrackBytes(current, key, representation);
-            // 读不到时说清楚原因：「这首无法分离」可以是读不到、解码不了，也可以是某段在 GPU 上分不出来。
+            // 讀不到時說清楚原因：「這首無法分離」可以是讀不到、解碼不了，也可以是某段在 GPU 上分不出來。
             if (!read.bytes) console.warn(`[StemMixer] ${key}: no bytes to separate (${read.note ?? 'no reason given'})`);
             return read.bytes;
         };
-        /** 这首的地址（换歌后新地址还没落定时为 null：先不认）。 */
+        /** 這首的地址（換歌后新地址還沒落定時為 null：先不認）。 */
         const srcNow = () => (pairRef.current.key === key ? pairRef.current.src : null);
 
         const startTask = (player: StemMixerPlayer, from: number) => {
             if (task) releaseTrackStems(key, STEM_MIXER_TASK);
-            /** refused：播放端最后一次没收下块，用来分辨失败的原因。 */
+            /** refused：播放端最後一次沒收下塊，用來分辨失敗的原因。 */
             const mine = { reached: from, refused: false };
             task = mine;
             void runTrackStems(key, readBytes, stemMixerTask(from, {
@@ -176,9 +176,9 @@ export function useStemMixer({ audioRef, audioContextRef, getActiveChain, hifiBl
                     }
                     mine.refused = false;
                     mine.reached = b;
-                    // 又分得出来了：重试次数从头算。
+                    // 又分得出來了：重試次數從頭算。
                     failures = 0;
-                    // 在分离的这一趟里：别在这里重开任务、动 worklet，下一个微任务再看。
+                    // 在分離的這一趟裡：別在這裡重開任務、動 worklet，下一個微任務再看。
                     queueMicrotask(() => tick(player));
                     return true;
                 },
@@ -198,7 +198,7 @@ export function useStemMixer({ audioRef, audioContextRef, getActiveChain, hifiBl
                     claimStemTrack('stemMixer', null);
                     player.unload();
                 } else if (reached === null || total === null || reached < total) {
-                    // 分到歌尾才是分完；读不到、解码不了、某段分不了、GPU 不能用了：放原曲，过一会儿再试。
+                    // 分到歌尾才是分完；讀不到、解碼不了、某段分不了、GPU 不能用了：放原曲，過一會兒再試。
                     failed = true;
                     failures += 1;
                     failure = stemMixerFailureOf({ reached, missing: whyNoTrackBytes(key), undecodable: stemRunUndecodable(key), refused: mine.refused });
@@ -219,7 +219,7 @@ export function useStemMixer({ audioRef, audioContextRef, getActiveChain, hifiBl
             });
         };
 
-        /** 看一次播放头：留哪段、要不要（重）开任务、此刻的状态。 */
+        /** 看一次播放頭：留哪段、要不要（重）開任務、此刻的狀態。 */
         const tick = (player: StemMixerPlayer) => {
             if (cancelled) return;
             if (tooLong) {
@@ -230,7 +230,7 @@ export function useStemMixer({ audioRef, audioContextRef, getActiveChain, hifiBl
             player.follow(getActiveChainRef.current(), element);
             const head = player.playhead();
             if (head === null) return;
-            // 还没接到 deck（第一次播放前）、换歌后新地址还没落定：先不分，分了也送不进去。
+            // 還沒接到 deck（第一次播放前）、換歌后新地址還沒落定：先不分，分了也送不進去。
             if (!player.attached() || srcNow() === null) {
                 setStemMixerStatus({ phase: 'waiting' });
                 return;
@@ -238,18 +238,18 @@ export function useStemMixer({ audioRef, audioContextRef, getActiveChain, hifiBl
             if (player.loadedKey() === key) player.keep(head - BEHIND, head + KEEP_AHEAD);
             const covered = player.loadedKey() === key ? player.covered() : [];
             const here = rangeAt(covered, head);
-            // 从播放头起已经连着有的地方到哪。
+            // 從播放頭起已經連著有的地方到哪。
             const frontier = here ? here[1] : head;
             if (task) {
-                // 正在分的地方和播放头连着（播放头在它分好的那段里，或在它分到的地方前面不远）就等它，否则重开。
-                // 播放头没有块、又在它分到的地方之前：块已丢掉（往回跳出了窗口），它不会再分回来。
+                // 正在分的地方和播放頭連著（播放頭在它分好的那段裡，或在它分到的地方前面不遠）就等它，否則重開。
+                // 播放頭沒有塊、又在它分到的地方之前：塊已丟掉（往回跳出了視窗），它不會再分回來。
                 const joined = here ? here[1] >= task.reached : head >= task.reached && head <= task.reached + JUMP_AHEAD;
                 if (!joined) startTask(player, frontier);
             } else if (!failed && (total === null || frontier < total) && frontier < head + AHEAD) {
                 startTask(player, frontier);
             }
             let status: StemMixerStatus;
-            // 还要再试时先说「等待」，试完了才说分不了。
+            // 還要再試時先說「等待」，試完了才說分不了。
             if (failed && !here) status = retryTimer !== null ? { phase: 'waiting' } : { phase: 'failed', reason: failure ?? 'gpu' };
             else if (!here) status = task ? { phase: 'separating' } : { phase: 'waiting' };
             else if (element && !element.paused && !player.following()) status = { phase: 'notFollowing' };
@@ -258,14 +258,14 @@ export function useStemMixer({ audioRef, audioContextRef, getActiveChain, hifiBl
         };
 
         let seeked: (() => void) | null = null;
-        /** 跟着此刻的元素（每次看都对一下），换了就把 seeked 挪过去。 */
+        /** 跟著此刻的元素（每次看都對一下），換了就把 seeked 挪過去。 */
         const bindElement = (player: StemMixerPlayer) => {
             const next = audioRef.current;
             if (next === element) return;
             if (seeked) element?.removeEventListener('seeked', seeked);
             element = next;
             seeked = () => {
-                // 跳转了：失败过的也再试一次。
+                // 跳轉了：失敗過的也再試一次。
                 failed = false;
                 tick(player);
             };
@@ -303,7 +303,7 @@ export function useStemMixer({ audioRef, audioContextRef, getActiveChain, hifiBl
         };
     }, [active, audioContextRef, audioRef, hasSrc, key]);
 
-    // 卸载时交回元素。
+    // 解除安裝時交回元素。
     useEffect(() => () => {
         claimStemTrack('stemMixer', null);
         void playerRef.current?.player.then(player => player?.dispose());

@@ -3,9 +3,9 @@ import { resolveWallHandoffRole, useWallHandoffStore, type WallHandoffTiming } f
 import { resolveWallHandoffPresentation } from '../../../src/components/app/presentation/wallHandoffPresentation';
 
 // test/unit/stores/wallHandoffStore.test.ts
-// 翻牌交接的会话状态机（资料库墙 ↔ Lattice）：进 Lattice 要两边都准备好才开翻、等不到也会按时开翻；回资料库墙要等首页墙
-// 画好、等不到就放弃；降低动态效果是淡入淡出交叉；放弃 / 放完都清掉会话。另外核对 App 据会话摆的样子（首页层 / Lattice
-// 留不留、visualizer 垫不垫）。
+// 翻牌交接的會話狀態機（資料庫牆 ↔ Lattice）：進 Lattice 要兩邊都準備好才開翻、等不到也會按時開翻；回資料庫牆要等首頁牆
+// 畫好、等不到就放棄；降低動態效果是淡入淡出交叉；放棄 / 放完都清掉會話。另外核對 App 據會話擺的樣子（首頁層 / Lattice
+// 留不留、visualizer 墊不墊）。
 
 const TIMING: WallHandoffTiming = { waveMs: 780, fadeMs: 180, openMs: 400, closeTimeoutMs: 1200, waitTimeoutMs: 1600 };
 const store = () => useWallHandoffStore.getState();

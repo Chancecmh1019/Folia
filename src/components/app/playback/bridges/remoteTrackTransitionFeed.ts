@@ -22,8 +22,8 @@ export const createRemoteTrackTransitionFeed = (
 ): RemoteTrackTransitionFeed => {
     let latest: RemoteTrackTransition | null = null;
     const unsubscribe = subscribeToTransitionCue(cue => {
-        // 设置面板的演示 cue 既不是交接的开始也不是结束：真实混音正跑到一半时把它当成
-        // cue 结束会直接取消遥控窗口的交接，所以这里整条忽略。
+        // 設定面板的演示 cue 既不是交接的開始也不是結束：真實混音正跑到一半時把它當成
+        // cue 結束會直接取消遙控視窗的交接，所以這裡整條忽略。
         if (cue?.preview) {
             return;
         }

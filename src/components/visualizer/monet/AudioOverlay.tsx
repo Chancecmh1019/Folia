@@ -12,7 +12,7 @@ interface AudioOverlayProps {
     mode: MonetAudioStyle;
     staticMode?: boolean;
     isPreviewMode?: boolean;
-    /** 分辨率倍数（#929），乘在设备像素比上；预览由外壳传 1。 */
+    /** 解析度倍數（#929），乘在裝置畫素比上；預覽由外殼傳 1。 */
     renderScale?: LyricRenderScale;
 }
 

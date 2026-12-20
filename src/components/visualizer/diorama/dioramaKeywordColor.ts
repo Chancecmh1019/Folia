@@ -11,7 +11,7 @@ import {
 import { getDioramaParticleContrastRatio as wcagContrastRatio } from './dioramaParticleMaterials';
 
 // src/components/visualizer/diorama/dioramaKeywordColor.ts
-// 关键字着色 for the diorama, reusing the shared keyword system every other visualizer draws from:
+// 關鍵字著色 for the diorama, reusing the shared keyword system every other visualizer draws from:
 // the keywords and their colours are the theme's own `wordColors` - which the AI theme generates from
 // the song's own lyrics - matched by prepareWordColorMatchers.
 //
@@ -23,7 +23,7 @@ import { getDioramaParticleContrastRatio as wcagContrastRatio } from './dioramaP
 // It resolves by RANGE (character offsets), the way Monet and Claddagh do, NOT by token text the way
 // Fume does. Fume matches a token's text against the keyword with `bidirectional-contains`, which is
 // safe there because Fume's tokens are whole words. The diorama splits every CJK line into ONE-CHARACTER
-// units, and text matching on a single character bleeds: with a keyword 花火, the 火 of 火车 also matches
+// units, and text matching on a single character bleeds: with a keyword 花火, the 火 of 火車 also matches
 // and colours a character that is not part of any keyword. Ranges resolve by position, so only the real
 // 花火 colours.
 

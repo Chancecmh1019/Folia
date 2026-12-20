@@ -20,9 +20,9 @@ import { createStaticCollectionResource } from '@/library/core/collection/resour
 import { buildDuplicateOccurrences, entryKeyAt } from '@/library/core/collection/collectionEntries';
 
 // test/unit/library/core/collectionMutations.test.ts
-// 变更动作层：每个来源的删条目（重复条目的语义、原始下标、过期拒绝）、重复提交只发一次、
-// 订阅切换、每日推荐的次数上限与换日期、共用的来源动作标记，以及 dispose 之后晚到的结果。
-// omni 与宿主端口都是假的；资源用真实实现（在线资源的依赖照样注入），这样权威提交也一并验证。
+// 變更動作層：每個來源的刪條目（重複條目的語義、原始下標、過期拒絕）、重複提交只發一次、
+// 訂閱切換、每日推薦的次數上限與換日期、共用的來源動作標記，以及 dispose 之後晚到的結果。
+// omni 與宿主埠都是假的；資源用真實實現（線上資源的依賴照樣注入），這樣權威提交也一併驗證。
 
 type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void; reject: (error: unknown) => void };
 const deferred = <T,>(): Deferred<T> => {
@@ -35,7 +35,7 @@ const settle = async () => {
     for (let i = 0; i < 60; i += 1) await Promise.resolve();
 };
 
-// 失败用例会把 console.error 静音，别让它漏到后面的用例。
+// 失敗用例會把 console.error 靜音，別讓它漏到後面的用例。
 afterEach(() => {
     vi.restoreAllMocks();
 });
@@ -68,7 +68,7 @@ const naviSong = (id: string): SongResult => ({
 } as SongResult);
 const ids = (tracks: readonly SongResult[]) => tracks.map(track => String(track.id));
 
-/** 第 index 个条目的引用（条目键按重复序号，与网格卡片 id 同格式）。 */
+/** 第 index 個條目的引用（條目鍵按重複序號，與網格卡片 id 同格式）。 */
 const entryOf = (tracks: SongResult[], index: number): LibraryEntryRef => ({
     entryKey: entryKeyAt(tracks, buildDuplicateOccurrences(tracks, null).occurrences, index)!,
     track: tracks[index],
@@ -140,7 +140,7 @@ const fakePort = () => {
     return port satisfies LibraryMutationPort;
 };
 
-/** 一次取完的在线资源（首页里允许重复条目，与上游一致）；缓存写入记账。 */
+/** 一次取完的線上資源（首頁裡允許重複條目，與上游一致）；快取寫入記賬。 */
 const onlineResource = async (
     descriptor: OnlineGridViewCollectionDescriptor,
     tracks: SongResult[],
@@ -195,7 +195,7 @@ describe('removing an entry from an online playlist', () => {
         resource.subscribe(() => hints.push(resource.getSnapshot().hint));
         const { controller, omni, port, removeCacheEntry } = setup({ descriptor: ownedPlaylist(), resource });
 
-        // 删的是第二次出现的那一条：上游按歌删，所以两条都没了。
+        // 刪的是第二次出現的那一條：上游按歌刪，所以兩條都沒了。
         const result = await controller.removeEntry(entryIn(resource, 2));
 
         expect(result).toEqual({ ok: true });
@@ -304,7 +304,7 @@ describe('removing an entry from a local playlist', () => {
         const { controller } = setup({ descriptor: localPlaylist, resource: first, port });
 
         const pending = controller.removeEntry(entryIn(first, 0));
-        // 曲库刷新换了新的静态资源（例如别处改了歌单）：删除提交给新的那一个。
+        // 曲庫重新整理換了新的靜態資源（例如別處改了歌單）：刪除提交給新的那一個。
         const second = createStaticCollectionResource('k', [localSong('a'), localSong('b'), localSong('c')]);
         controller.update({ resource: second });
         upstream.resolve();
@@ -394,7 +394,7 @@ describe('removing an entry from a Navidrome playlist', () => {
         const { controller, port } = setup({ descriptor: naviPlaylist, resource });
 
         expect(await controller.removeEntry({ entryKey: 'navidrome:gone-0', track: naviSong('gone') })).toEqual({ ok: false, reason: 'stale' });
-        // 第二个 a 并不存在：重复序号对不上也算过期。
+        // 第二個 a 並不存在：重複序號對不上也算過期。
         expect(await controller.removeEntry({ entryKey: 'navidrome:a-1', track: naviSong('a') })).toEqual({ ok: false, reason: 'stale' });
         expect(port.navidrome.removePlaylistSongs).not.toHaveBeenCalled();
     });
@@ -456,7 +456,7 @@ describe('disliking a daily recommendation', () => {
         expect(ids(resource.getSnapshot().tracks)).toEqual(['d0', 'd1', 'd2']);
     });
 
-    // 有的平台的不喜欢是把歌拉进黑名单，没有替换曲：成功就把这一行从当天的列表里去掉（removed）。
+    // 有的平臺的不喜歡是把歌拉進黑名單，沒有替換曲：成功就把這一行從當天的列表裡去掉（removed）。
     it('removes the entry when the write succeeded without a replacement', async () => {
         const { resource } = await onlineResource(daily, dailyTracks());
         const omni = fakeOmni({ dislikeSong: vi.fn(async () => ({ removed: true })) });
@@ -772,7 +772,7 @@ describe('daily style recommendations (#938)', () => {
         expect(await controller.showDailyStyle()).toEqual({ ok: true });
         expect(omni.getDailyStyleGroups).toHaveBeenCalledTimes(1);
 
-        // 换回默认推荐（今天）。
+        // 換回預設推薦（今天）。
         expect(await controller.setDailyDate('')).toEqual({ ok: true });
         expect(controller.getSnapshot().dailyStyleShown).toBe(false);
         expect(ids(resource.getSnapshot().tracks)).toEqual(['fresh-0']);
@@ -861,7 +861,7 @@ describe('daily style recommendations (#938)', () => {
         expect(controller.getSnapshot()).toMatchObject({ dailyStyleShown: true, dailyStyleSelection: null });
         expect(controller.getSnapshot().capabilities.editCollection.supported).toBe(false);
 
-        // 第一个订阅者到来：取分组；资源加载完记下的风格到了就通知。
+        // 第一個訂閱者到來：取分組；資源載入完記下的風格到了就通知。
         const listener = vi.fn();
         controller.subscribe(listener);
         await settle();
@@ -876,10 +876,10 @@ describe('daily style recommendations (#938)', () => {
         expect(controller.getSnapshot().dailyStyleSelection).toBeNull();
         expect(await controller.showDailyStyle()).toEqual({ ok: true });
         expect(dailyMode.setPrefersStyle).toHaveBeenLastCalledWith(true);
-        // 换成功的风格写回，下一个控制器从它起步。
+        // 換成功的風格寫回，下一個控制器從它起步。
         expect(dailyMode.noteStyleSelection).toHaveBeenLastCalledWith({ groupId: '1000', tagIds: ['10004'] });
 
-        // 自动取分组只有第一次；宿主之后的 update 不再重发。
+        // 自動取分組只有第一次；宿主之後的 update 不再重發。
         controller.update({});
         controller.update({});
         expect(omni.getDailyStyleGroups).toHaveBeenCalledTimes(1);
@@ -951,15 +951,15 @@ describe('subscription', () => {
         const { controller, port } = setup({ descriptor: publicPlaylist, resource, omni });
 
         const first = controller.toggleSubscribe();
-        // 一按就变：请求还在路上，星星已经是「已订阅」，而且还能再按。
+        // 一按就變：請求還在路上，星星已經是「已訂閱」，而且還能再按。
         expect(controller.getSnapshot()).toMatchObject({ subscribed: true, subscribing: true, capabilities: { subscribe: { enabled: true, pending: false } } });
-        // 请求期间再按：只改「要的」，立即答 ok，请求跟着它走。
+        // 請求期間再按：只改「要的」，立即答 ok，請求跟著它走。
         expect(await controller.toggleSubscribe()).toEqual({ ok: true });
         expect(controller.getSnapshot().subscribed).toBe(false);
         upstream.resolve();
         expect(await first).toEqual({ ok: true });
 
-        // 状态还不知道时按「未订阅」处理，所以第一次是订阅；第二次按下跟着取消，一次一个。
+        // 狀態還不知道時按「未訂閱」處理，所以第一次是訂閱；第二次按下跟著取消，一次一個。
         expect(vi.mocked(omni.subscribe).mock.calls).toEqual([[publicPlaylist, true], [publicPlaylist, false]]);
         expect(controller.getSnapshot()).toMatchObject({ subscribed: false, subscribing: false });
         expect(port.onCollectionMutated).toHaveBeenCalledTimes(2);
@@ -1031,7 +1031,7 @@ describe('source actions', () => {
             capabilities: { rename: { enabled: false, pending: true, reason: 'pending' }, exportPlaylist: { enabled: false } },
         });
         expect(await controller.exportPlaylist()).toEqual({ ok: false, reason: 'busy' });
-        // 只打开对话框的动作不占这个标记。
+        // 只打開對話方塊的動作不佔這個標記。
         expect(await controller.matchSong(localSong('a'))).toEqual({ ok: true });
         upstream.resolve();
         expect(await rename).toEqual({ ok: true });
@@ -1040,7 +1040,7 @@ describe('source actions', () => {
         expect(port.local.matchSong).toHaveBeenCalledWith('a');
         expect(controller.getSnapshot().sourceActionPending).toBe(false);
 
-        // 空名字、与当前显示的名字相同（刚改成的那个）都是空操作。
+        // 空名字、與當前顯示的名字相同（剛改成的那個）都是空操作。
         expect(await controller.rename('New name ')).toEqual({ ok: true });
         expect(await controller.rename('   ')).toEqual({ ok: true });
         expect(port.local.renamePlaylist).toHaveBeenCalledTimes(1);
@@ -1056,14 +1056,14 @@ describe('source actions', () => {
         expect(controller.getSnapshot().renamedTo).toBe('Renamed');
         expect(descriptor.name).toBe('Navi');
 
-        // 改回原名不是空操作：上游现在叫 Renamed。
+        // 改回原名不是空操作：上游現在叫 Renamed。
         expect(await controller.rename('Navi')).toEqual({ ok: true });
         expect(port.navidrome.renamePlaylist).toHaveBeenLastCalledWith('np', 'Navi');
         expect(controller.getSnapshot().renamedTo).toBeNull();
 
         expect(await controller.rename('Third')).toEqual({ ok: true });
         expect(controller.getSnapshot().renamedTo).toBe('Third');
-        // 宿主带回了新名字（或者别处改了名）：以宿主为准。
+        // 宿主帶回了新名字（或者別處改了名）：以宿主為準。
         controller.update({ descriptor: { ...naviPlaylist, name: 'Third' } });
         expect(controller.getSnapshot().renamedTo).toBeNull();
         controller.update({ descriptor: { ...naviPlaylist, name: 'Navi' } });
@@ -1160,7 +1160,7 @@ describe('source actions', () => {
         expect(await controller.createPlaylist('Fresh', tracks)).toEqual({ ok: true });
         expect(port.navidrome.createPlaylist).toHaveBeenCalledWith('Fresh', tracks);
 
-        // Navidrome 歌单本身不提供「加入歌单」（与网格的按钮一致）。
+        // Navidrome 歌單本身不提供「加入歌單」（與網格的按鈕一致）。
         const navi = setup({ descriptor: naviPlaylist, resource });
         expect(await navi.controller.addToPlaylist('np', tracks)).toEqual({ ok: false, reason: 'unsupported' });
     });
@@ -1174,7 +1174,7 @@ describe('controller lifecycle', () => {
         controller.subscribe(listener);
         await settle();
         listener.mockClear();
-        // 用户信息还没到：看起来是别人的歌单，可以订阅、不能删。
+        // 使用者資訊還沒到：看起來是別人的歌單，可以訂閱、不能刪。
         expect(controller.getSnapshot().capabilities).toMatchObject({ subscribe: { supported: true }, removeEntry: { supported: false } });
 
         controller.update({ currentUserId: 'u1' });
@@ -1216,11 +1216,11 @@ describe('controller lifecycle', () => {
         expect(listener).not.toHaveBeenCalled();
         expect(controller.getSnapshot()).toBe(frozen);
         expect(omni.updateCollectionTracks).toHaveBeenCalledTimes(1);
-        // 上游已经删了：资源仍要与上游一致（在线资源可能留在 LRU 里，重进时被复用）。
+        // 上游已經刪了：資源仍要與上游一致（線上資源可能留在 LRU 裡，重進時被複用）。
         expect(ids(resource.getSnapshot().tracks)).toEqual(['s1']);
         expect(port.onCollectionMutated).toHaveBeenCalledTimes(1);
 
-        // 销毁之后的新动作一律不做。
+        // 銷燬之後的新動作一律不做。
         expect(await controller.removeEntry(entryIn(resource, 0))).toEqual({ ok: false, reason: 'stale' });
         expect(await controller.toggleSubscribe()).toEqual({ ok: false, reason: 'stale' });
         expect(await controller.rename('x')).toEqual({ ok: false, reason: 'stale' });

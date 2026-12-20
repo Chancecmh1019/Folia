@@ -2,14 +2,14 @@ const fs = require('fs');
 const path = require('path');
 
 // electron/stageConnectionFile.cjs
-// Stage API 的连接文件：Stage API 开着时把地址和 bearer token 写进一个只有本用户能读的文件，
-// 本机的外部程序（播放器插件、桥接脚本）读它就能连上，不用让用户去设置里复制 token。
-// token 照旧要带：它挡的是浏览器里的网页（Stage API 回 CORS *），本机同一用户的程序本来就读得到 Folia 的配置。
-// Linux 放 $XDG_RUNTIME_DIR/folia/stage.json（tmpfs，注销即清）；别的系统和没有 XDG_RUNTIME_DIR 时放 userData/stage/connection.json。
+// Stage API 的連線檔案：Stage API 開著時把地址和 bearer token 寫進一個只有本使用者能讀的檔案，
+// 本機的外部程式（播放器外掛、橋接指令碼）讀它就能連上，不用讓使用者去設定裡複製 token。
+// token 照舊要帶：它擋的是瀏覽器裡的網頁（Stage API 回 CORS *），本機同一使用者的程式本來就讀得到 Folia 的配置。
+// Linux 放 $XDG_RUNTIME_DIR/folia/stage.json（tmpfs，登出即清）；別的系統和沒有 XDG_RUNTIME_DIR 時放 userData/stage/connection.json。
 
 const CONNECTION_FILE_VERSION = 1;
 
-/** 连接文件的位置。 */
+/** 連線檔案的位置。 */
 function resolveStageConnectionFilePath({ platform = process.platform, env = process.env, userDataDir }) {
   const runtimeDir = env.XDG_RUNTIME_DIR;
   if (platform === 'linux' && typeof runtimeDir === 'string' && path.isAbsolute(runtimeDir)) {
@@ -18,7 +18,7 @@ function resolveStageConnectionFilePath({ platform = process.platform, env = pro
   return path.join(userDataDir, 'stage', 'connection.json');
 }
 
-/** 写、删连接文件：写的时候先写临时文件再改名，删的时候只删自己这个进程写的那份。 */
+/** 寫、刪連線檔案：寫的時候先寫臨時檔案再改名，刪的時候只刪自己這個程序寫的那份。 */
 function createStageConnectionFile({ filePath, pid = process.pid, log = () => {} }) {
   let written = false;
 
@@ -50,7 +50,7 @@ function createStageConnectionFile({ filePath, pid = process.pid, log = () => {}
     if (!filePath || !written) return false;
     written = false;
     try {
-      // 另一个 Folia 进程可能已经写了自己的那份：只删 pid 是自己的
+      // 另一個 Folia 程序可能已經寫了自己的那份：只刪 pid 是自己的
       const current = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
       if (current?.pid !== pid) return false;
       fs.rmSync(filePath, { force: true });

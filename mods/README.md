@@ -1,146 +1,146 @@
-# Folium 1：Folia 模组平台
+# Folium 1：Folia 模組平臺
 
-> **Folium 2 起模组系统默认开启，社区模组默认关闭。** 「设置 → 模组 → 模组系统」关着时命令面板没有「模组」命令，
-> 加载器也不扫描模组目录：**不加载模组目录里的任何模组代码**——不是隐藏 UI，而是已启用的模组也会被停用（执行它的
-> 清理函数），相关 IPC 一律拒绝。总开关下面的「社区模组」关着时，只有官方签名的音源模组能安装、能加载；这里的
-> 示范模组和其它模组要先打开它（开发版从仓库 `mods/` 加载时不受它限制）。开关都不替代单个模组的启用确认。
+> **Folium 2 起模組系統預設開啟，社群模組預設關閉。** 「設定 → 模組 → 模組系統」關著時命令面板沒有「模組」命令，
+> 載入器也不掃描模組目錄：**不載入模組目錄裡的任何模組程式碼**——不是隱藏 UI，而是已啟用的模組也會被停用（執行它的
+> 清理函式），相關 IPC 一律拒絕。總開關下面的「社群模組」關著時，只有官方簽名的音源模組能安裝、能載入；這裡的
+> 示範模組和其它模組要先開啟它（開發版從儲存庫 `mods/` 載入時不受它限制）。開關都不替代單個模組的啟用確認。
 
-Folium 是 Folia 的模组平台，形状参照 Minecraft Forge：模组通过**注册表**往宿主里加东西，
-通过**事件总线**介入宿主行为，通过**服务**调用宿主能力。
+Folium 是 Folia 的模組平臺，形狀參照 Minecraft Forge：模組通過**登入檔**往宿主里加東西，
+通過**事件匯流排**介入宿主行為，通過**服務**呼叫宿主能力。
 
-本文件就是 Folium 1 的规范。「稳定」的部分在 folium 1.x 内只增不改（见[版本与演进](#版本与演进)）；
-标了「实验」的部分需要在清单里显式选用，任何 minor 都可能变。
+本文件就是 Folium 1 的規範。「穩定」的部分在 folium 1.x 內只增不改（見[版本與演進](#版本與演進)）；
+標了「實驗」的部分需要在清單裡顯式選用，任何 minor 都可能變。
 
-> **模组开发与上架注意事项**
+> **模組開發與上架注意事項**
 >
-> - 稳定扩展接口目前只有 UI 相关部分、歌词原文解析（`folium.lyrics.parse` 与 `getLyrics` 的返回形状），以及播放控制补全（音量、静音、循环模式、播放队列）、首页页面（`homeTabs`）、播放失败通知（`playback.failed`）与 main 入口的文件目录（`api.storage.paths`）；1.7 加了 main 入口向本模组 client 推送消息（`api.rpc.send` / `folium.rpc.on`）、密钥类设置字段（`secret` 与 `folium.secrets` / `api.secrets`）、登录状态（`folium.account` 与 `account.changed`）、可以放进系统级全局快捷键的命令（`globalShortcut`）、整表替换播放队列（`folium.playback.replaceQueue`，权限 `playback.queue`），经 Omni 只读在线音源的 `folium.omni`（搜索、按 id 解析、歌词、专辑与歌手），以及宿主均衡器（`folium.equalizer` 与 `equalizer.changed`：读宿主的均衡器、切换用户的音效、施加模组自己的曲线；读不需要权限，写需 `equalizer.control`）；1.8 加了歌词显示设置 `folium.visualizer`：歌词画布渲染质量（`visualizer.renderQualityChanged`：读写「性能与动效」里 canvas / WebGL 歌词样式默认跟随的全局分辨率与抗锯齿），以及歌词动画模式、内置模式的样式参数和智能动感效果（`visualizer.modeChanged`、`visualizer.tuningChanged`、`visualizer.beatEffectsChanged`）；读都不需要权限，写分别需 `visualizer.renderQuality`、`visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`。其他部分，尤其是 `omni.providers` 等 Omni provider 接口和平台后端直通 `platform.raw`，仍属实验接口，尚不具备应用内置 Omni provider 的对等能力。完整的音源模组改用 Folium 2 的音源接口（`"folium": 2` 的清单 `sources`、`folium.sources` 与 main 入口给音源的 `api`），见[写一个音源模组](../docs/folium/sources.md)；这套接口和其它稳定接口一样只加不改。
-> - 任何尝试导出 provider 的原始音频流或解密之后的原始音频文件的模组，都有极高的平台法律风险。无论采用何种实现方式，此类模组都不会上架官方模组市场。
+> - 穩定擴充套件介面目前只有 UI 相關部分、歌詞原文解析（`folium.lyrics.parse` 與 `getLyrics` 的返回形狀），以及播放控制補全（音量、靜音、迴圈模式、播放佇列）、首頁頁面（`homeTabs`）、播放失敗通知（`playback.failed`）與 main 入口的檔案目錄（`api.storage.paths`）；1.7 加了 main 入口向本模組 client 推送消息（`api.rpc.send` / `folium.rpc.on`）、金鑰類設定欄位（`secret` 與 `folium.secrets` / `api.secrets`）、登入狀態（`folium.account` 與 `account.changed`）、可以放進系統級全域性快捷鍵的命令（`globalShortcut`）、整表替換播放佇列（`folium.playback.replaceQueue`，許可權 `playback.queue`），經 Omni 只讀線上音源的 `folium.omni`（搜索、按 id 解析、歌詞、專輯與歌手），以及宿主均衡器（`folium.equalizer` 與 `equalizer.changed`：讀宿主的均衡器、切換使用者的音效、施加模組自己的曲線；讀不需要許可權，寫需 `equalizer.control`）；1.8 加了歌詞顯示設定 `folium.visualizer`：歌詞畫布渲染質量（`visualizer.renderQualityChanged`：讀寫「效能與動效」裡 canvas / WebGL 歌詞樣式預設跟隨的全域性解析度與抗鋸齒），以及歌詞動畫模式、內建模式的樣式引數和智慧動感效果（`visualizer.modeChanged`、`visualizer.tuningChanged`、`visualizer.beatEffectsChanged`）；讀都不需要許可權，寫分別需 `visualizer.renderQuality`、`visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`。其他部分，尤其是 `omni.providers` 等 Omni provider 接口和平台后端直通 `platform.raw`，仍屬實驗介面，尚不具備應用內建 Omni provider 的對等能力。完整的音源模組改用 Folium 2 的音源接口（`"folium": 2` 的清單 `sources`、`folium.sources` 與 main 入口給音源的 `api`），見[寫一個音源模組](../docs/folium/sources.md)；這套介面和其它穩定介面一樣只加不改。
+> - 任何嘗試匯出 provider 的原始音訊流或解密之後的原始音訊檔案的模組，都有極高的平臺法律風險。無論採用何種實現方式，此類模組都不會上架官方模組市場。
 
-公开类型全部在 [`src/mods/folium/contract.ts`](../src/mods/folium/contract.ts)，这是契约的唯一来源；
-[`folium.d.ts`](folium.d.ts) 是从它生成的一份给编辑器用的类型文件。第一次写模组，先照
-[第一个模组：从零到跑起来](../docs/folium/quickstart.md)走一遍（一条命令生成起点，一条命令检查）。
-仓库里的样例模组都是按本规范写的，可以直接照抄：
+公開型別全部在 [`src/mods/folium/contract.ts`](../src/mods/folium/contract.ts)，這是契約的唯一來源；
+[`folium.d.ts`](folium.d.ts) 是從它生成的一份給編輯器用的型別檔案。第一次寫模組，先照
+[第一個模組：從零到跑起來](../docs/folium/quickstart.md)走一遍（一條命令生成起點，一條命令檢查）。
+儲存庫裡的樣例模組都是按本規範寫的，可以直接照抄：
 
-| 样例 | 演示 |
+| 樣例 | 演示 |
 | --- | --- |
-| `sample-aurora-visualizer` | 歌词动画模式（visualizers），纯 client |
-| `visualizer52hz` | 「52Hz」PixiJS 歌词动画：逐字点亮，按节拍沿字形轮廓发出年轮，纯音乐时从随机髓心生长；visualizers + settings + `ctx.audio` + 思索教程（`ponder.targets`，通用骨架 + 双语字幕）+ 模组自带第三方库 |
-| `k3panel` | 给内置模式「商籁」调参（tunings），纯 client |
-| `sample-transparent-mov-export` | client 注册命令，经 rpc 交给 main 调导出服务 |
-| `sample-progress-bar` | 改造进度条：按钮、样式、外部动态数据图层、设置分区、net.fetch、storage |
-| `more-progress-buttons` | 进度条两侧加「打乱队列」「音量」「喜爱」按钮，可分别关闭；用 `--folium-player-bar-extra` 把胶囊加宽补回轨道长度 |
-| `sample-rickroll` | 在播放页嵌入外部网页（stageLayers + ui.embed + embedOrigins） |
-| `sample-beta-hello` | 先行测试渠道的最小示例：启用后在控制台打印 hello world，用先行测试密钥签名 |
+| `sample-aurora-visualizer` | 歌詞動畫模式（visualizers），純 client |
+| `visualizer52hz` | 「52Hz」PixiJS 歌詞動畫：逐字點亮，按節拍沿字形輪廓發出年輪，純音樂時從隨機髓心生長；visualizers + settings + `ctx.audio` + 思索教程（`ponder.targets`，通用骨架 + 雙語字幕）+ 模組自帶第三方庫 |
+| `k3panel` | 給內建模式「商籟」調參（tunings），純 client |
+| `sample-transparent-mov-export` | client 註冊命令，經 rpc 交給 main 調匯出服務 |
+| `sample-progress-bar` | 改造進度條：按鈕、樣式、外部動態資料圖層、設定分割槽、net.fetch、storage |
+| `more-progress-buttons` | 進度條兩側加「打亂佇列」「音量」「喜愛」按鈕，可分別關閉；用 `--folium-player-bar-extra` 把膠囊加寬補回軌道長度 |
+| `sample-rickroll` | 在播放頁嵌入外部網頁（stageLayers + ui.embed + embedOrigins） |
+| `sample-beta-hello` | 先行測試渠道的最小示例：啟用後在控制台列印 hello world，用先行測試金鑰簽名 |
 
-`dev/folium/` 下还有几个示范模组：下表是 1.5、1.7 和 Folium 2 的，实验接口 `player.layout`、`remote.actions` 的示例见各自的小节。
-它们**没有签名**，开发版也**不会自动扫描**这个目录，需要手动安装：
-把模组目录打成 zip 拖到模组面板，或复制到用户模组目录（见[从 UI 安装与管理](#从-ui-安装与管理)），装好后显示为「未验证」。
+`dev/folium/` 下還有幾個示範模組：下表是 1.5、1.7 和 Folium 2 的，實驗介面 `player.layout`、`remote.actions` 的示例見各自的小節。
+它們**沒有簽名**，開發版也**不會自動掃描**這個目錄，需要手動安裝：
+把模組目錄打成 zip 拖到模組面板，或複製到使用者模組目錄（見[從 UI 安裝與管理](#從-ui-安裝與管理)），裝好後顯示為「未驗證」。
 
-| 样例 | 演示 |
+| 樣例 | 演示 |
 | --- | --- |
-| `dev/folium/sample-home-tab` | 首页页面（homeTabs + `ui.openHomeTab`）：双栏页面、输入不触发宿主快捷键、挂载与清理、注销入口后回到原生首页，纯 client、不需要权限 |
-| `dev/folium/sample-playback-console` | 首页页面里的播放控制台：音量、静音与循环模式可调，`getQueue` 分页列出队列并用 `playQueueItem` 点播，订阅 `volumeChanged` / `loopModeChanged` / `queueChanged` / `failed`；main 入口把失败记录追加到 `api.storage.paths.data` 下的日志，在 `paths.cache` 放一个可重建的缓存；1.7：`replaceQueue` 把队列倒过来 |
-| `dev/folium/sample-account-console` | Folium 1.7：设置区块里的 `secret` 字段（client 与 main 入口各读一次，只显示「已设置 / 未设置」）；main 入口定时和在 `rpc.handle` 里用 `api.rpc.send` 推消息，client 用 `folium.rpc.on` 收；`folium.account.getState()` 与 `account.changed`；实验接口 `platform.raw` 读 `user_record`（听歌排行），清单选用 `platform.raw`、声明 `platform.netease.read`；可以绑到系统级全局快捷键的命令（`globalShortcut`） |
-| `dev/folium/sample-omni-console` | Folium 1.7：`folium.omni` 列出音源与 `supports`、搜歌并用 `nextCursor` 翻页、`describeSong` 与歌词前几行、专辑第一页曲目（`getAlbum` → `getTracks`）、把存进 `folium.storage` 的 `{ source, id }` 在重启后用 `resolveSongs` 解析回来；`playback.control` 只用于加入队列，`filesystem.data` 只用于存键 |
-| `dev/folium/sample-equalizer-console` | Folium 1.7：设置分区里用 `folium.equalizer.getState()` 与 `equalizer.changed` 显示此刻听到的均衡器和最近一次变化的来源；`setMode` 切到内置音效、`applyCurve` 施加本模组的曲线、`releaseCurve` 撤下；「按歌自动施加」在换歌时施加曲线，来源是用户、命令面板或别的模组时停下（给用户让步），被拒 `panel-open` 时等 `writable` 变回 true 的那次 `equalizer.changed` 再补写；只有写需要 `equalizer.control`，纯 client |
-| `dev/folium/sample-source-full` | Folium 2：音源类模组，一个实现每个标准能力族的契约测试音源、一个外部播放器音源和一个自定义能力；不声明 `net.fetch`、`filesystem.data`，见[写一个音源模组](../docs/folium/sources.md) |
-| `dev/folium/sample-video-source` | Folium 2：`playback.surface@1`，三段测试视频在播放页上由模组自己的 `<video>` 放，一首歌走宿主音频（`routeOf`、`itemKinds`） |
+| `dev/folium/sample-home-tab` | 首頁頁面（homeTabs + `ui.openHomeTab`）：雙欄頁面、輸入不觸發宿主快捷鍵、掛載與清理、登出入口後回到原生首頁，純 client、不需要許可權 |
+| `dev/folium/sample-playback-console` | 首頁頁面裡的播放控制台：音量、靜音與迴圈模式可調，`getQueue` 分頁列出佇列並用 `playQueueItem` 點播，訂閱 `volumeChanged` / `loopModeChanged` / `queueChanged` / `failed`；main 入口把失敗記錄追加到 `api.storage.paths.data` 下的日志，在 `paths.cache` 放一個可重建的快取；1.7：`replaceQueue` 把佇列倒過來 |
+| `dev/folium/sample-account-console` | Folium 1.7：設定區塊裡的 `secret` 字段（client 與 main 入口各讀一次，只顯示「已設定 / 未設定」）；main 入口定時和在 `rpc.handle` 里用 `api.rpc.send` 推消息，client 用 `folium.rpc.on` 收；`folium.account.getState()` 與 `account.changed`；實驗介面 `platform.raw` 讀 `user_record`（聽歌排行），清單選用 `platform.raw`、宣告 `platform.netease.read`；可以綁到系統級全域性快捷鍵的命令（`globalShortcut`） |
+| `dev/folium/sample-omni-console` | Folium 1.7：`folium.omni` 列出音源與 `supports`、搜歌並用 `nextCursor` 翻頁、`describeSong` 與歌詞前幾行、專輯第一頁曲目（`getAlbum` → `getTracks`）、把存進 `folium.storage` 的 `{ source, id }` 在重啟後用 `resolveSongs` 解析回來；`playback.control` 只用於加入佇列，`filesystem.data` 只用於存鍵 |
+| `dev/folium/sample-equalizer-console` | Folium 1.7：設定分割槽裡用 `folium.equalizer.getState()` 與 `equalizer.changed` 顯示此刻聽到的均衡器和最近一次變化的來源；`setMode` 切到內建音效、`applyCurve` 施加本模組的曲線、`releaseCurve` 撤下；「按歌自動施加」在換歌時施加曲線，來源是使用者、命令面板或別的模組時停下（給使用者讓步），被拒 `panel-open` 時等 `writable` 變回 true 的那次 `equalizer.changed` 再補寫；只有寫需要 `equalizer.control`，純 client |
+| `dev/folium/sample-source-full` | Folium 2：音源類模組，一個實現每個標準能力族的契約測試音源、一個外部播放器音源和一個自定義能力；不宣告 `net.fetch`、`filesystem.data`，見[寫一個音源模組](../docs/folium/sources.md) |
+| `dev/folium/sample-video-source` | Folium 2：`playback.surface@1`，三段測試影片在播放頁上由模組自己的 `<video>` 放，一首歌走宿主音訊（`routeOf`、`itemKinds`） |
 
-## 安全声明（重要）
+## 安全宣告（重要）
 
-模组是**可信代码，不是沙箱**：`main` 入口运行在主进程，拥有完整 Node.js 权限；`client` 入口运行在
-主界面所在的渲染进程，能读写界面里的一切。`mod.json` 的 `permissions` 是功能开关约定（未声明的 API
-调用 fail closed），**不构成安全边界**。
+模組是**可信程式碼，不是沙箱**：`main` 入口執行在主程序，擁有完整 Node.js 許可權；`client` 入口執行在
+主介面所在的渲染程序，能讀寫介面裡的一切。`mod.json` 的 `permissions` 是功能開關約定（未宣告的 API
+呼叫 fail closed），**不構成安全邊界**。
 
-- **三道开关**：「设置 → 模组」里的「模组系统」总开关决定加载器是否工作；「社区模组」决定官方签名的音源模组以外的模组能不能装、能不能加载（主进程判断，打开时确认一次）；之后单个模组仍默认禁用，需逐个确认启用。
-- **启用需二次确认**：主进程原生确认窗口列出模组 id、安装位置、声明的权限、界面代码入口、选用的实验接口、
-  可嵌入的外部网页、需要的 Folia 版本与内容指纹，默认按钮为「取消」。窗口刻意不在渲染
-  进程绘制——那里的弹窗可被模组代码伪造或自动点击。
-- **信任绑定到内容**：确认结果与模组目录的内容摘要（sha256）一并保存。任何文件变化都会使摘要失配，
-  加载器随即**撤销授权并保持禁用**，需要重新确认。唯一的例外是**未打包的开发版**里、位于仓库 `mods/`
-  目录的模组：首次启用仍需确认，之后文件变化会把授权更新到新内容，方便开发调试。安装版不扫描仓库目录，
-  用户模组目录（`userData/mods`）与 `resources/mods` 永远没有这项豁免。
-- **官方签名只是标识**：带有效官方签名的模组在确认窗口和模组面板里标为「官方认证」，但照样要二次确认，
-  启用后也照样拥有完整权限。签名证明的是「Folium 审查过这些字节、之后没被改动」，不是沙箱。见[签名与官方认证](#签名与官方认证)。
-- 仅安装并启用可信来源的模组；启用前请审阅它的 `main` 与 `client` 代码。
+- **三道開關**：「設定 → 模組」裡的「模組系統」總開關決定載入器是否工作；「社群模組」決定官方簽名的音源模組以外的模組能不能裝、能不能載入（主程序判斷，開啟時確認一次）；之後單個模組仍預設停用，需逐個確認啟用。
+- **啟用需二次確認**：主程序原生確認視窗列出模組 id、安裝位置、宣告的許可權、介面程式碼入口、選用的實驗介面、
+  可嵌入的外部網頁、需要的 Folia 版本與內容指紋，預設按鈕為「取消」。視窗刻意不在渲染
+  程序繪製——那裡的彈窗可被模組程式碼偽造或自動點選。
+- **信任繫結到內容**：確認結果與模組目錄的內容摘要（sha256）一併儲存。任何檔案變化都會使摘要失配，
+  載入器隨即**撤銷授權並保持停用**，需要重新確認。唯一的例外是**未打包的開發版**裡、位於儲存庫 `mods/`
+  目錄的模組：首次啟用仍需確認，之後檔案變化會把授權更新到新內容，方便開發除錯。安裝版不掃描儲存庫目錄，
+  使用者模組目錄（`userData/mods`）與 `resources/mods` 永遠沒有這項豁免。
+- **官方簽名只是標識**：帶有效官方簽名的模組在確認視窗和模組面板裡標為「官方認證」，但照樣要二次確認，
+  啟用後也照樣擁有完整許可權。簽名證明的是「Folium 審查過這些位元組、之後沒被改動」，不是沙箱。見[簽名與官方認證](#簽名與官方認證)。
+- 僅安裝並啟用可信來源的模組；啟用前請審閱它的 `main` 與 `client` 程式碼。
 
-## 签名与官方认证
+## 簽名與官方認證
 
-官方模组和通过审查的第三方模组发布在 folium-compound 仓库，每个模组目录里带一个 `folium.sig.json`：
-用 Folium 签名私钥（Ed25519）对模组内容做的签名。宿主用内置的公钥校验，结果有四种：
+官方模組和通過審查的第三方模組釋出在 folium-compound 儲存庫，每個模組目錄裡帶一個 `folium.sig.json`：
+用 Folium 簽名私鑰（Ed25519）對模組內容做的簽名。宿主用內建的公鑰校驗，結果有四種：
 
-| 状态 | 含义 | 界面 |
+| 狀態 | 含義 | 界面 |
 | --- | --- | --- |
-| 官方认证（verified） | 签名有效，签名后文件没有改动 | 面板里模组名旁的绿色盾牌；确认窗口写明签名密钥 |
-| 先行测试（beta） | 签名有效，但签名密钥属于先行测试渠道（`channel: 'beta'`）：只通过了安全审查，不保证功能可用 | 面板里的紫色烧瓶；确认窗口换成先行测试的风险提示，不显示「官方认证」 |
-| 未验证（unsigned） | 没有签名文件，即未经 Folium 审查的第三方模组 | 展开后注明「未验证」；确认窗口保留完整风险提示 |
-| 签名不匹配（invalid） | 有签名文件但校验失败，附原因 | 黄色盾牌；按未验证处理，仍可启用，但会明确警告 |
+| 官方認證（verified） | 簽名有效，簽名後文件沒有改動 | 面板裡模組名旁的綠色盾牌；確認視窗寫明簽名金鑰 |
+| 先行測試（beta） | 簽名有效，但簽名金鑰屬於先行測試渠道（`channel: 'beta'`）：只通過了安全審查，不保證功能可用 | 面板裡的紫色燒瓶；確認視窗換成先行測試的風險提示，不顯示「官方認證」 |
+| 未驗證（unsigned） | 沒有簽名檔案，即未經 Folium 審查的第三方模組 | 展開後註明「未驗證」；確認視窗保留完整風險提示 |
+| 簽名不匹配（invalid） | 有簽名檔案但校驗失敗，附原因 | 黃色盾牌；按未驗證處理，仍可啟用，但會明確警告 |
 
-签名不匹配的原因：`digest-mismatch`（签名后文件被改动，最常见，包括你在本地改了官方模组）、`mod-mismatch`
-（签名对应的 id 或版本与 `mod.json` 不符）、`unknown-key` / `revoked-key`（密钥不受信任或已吊销）、
-`revoked-mod`（该版本已被官方撤回）、`bad-signature`、`malformed`、`unverifiable`。
+簽名不匹配的原因：`digest-mismatch`（簽名後文件被改動，最常見，包括您在本地改了官方模組）、`mod-mismatch`
+（簽名對應的 id 或版本與 `mod.json` 不符）、`unknown-key` / `revoked-key`（金鑰不受信任或已吊銷）、
+`revoked-mod`（該版本已被官方撤回）、`bad-signature`、`malformed`、`unverifiable`。
 
-**先行测试**：folium-compound 把社区模组分为正式发布和先行测试两个渠道。先行测试模组用单独的密钥
-（`folium-beta-2026-1`）签名，定位是「仅通过了安全审查，不保证功能实现的整洁，甚至功能可能完全无法工作」，
-主要供社区开发者做创意实验。渠道由签名密钥决定，写在 `trustedKeys.cjs` 里；不认识这把密钥的旧版宿主（Folia 0.7.20 之前）会把
-先行测试模组显示为签名不匹配（`unknown-key`）。宿主不认识的渠道值同样按 `unknown-key` 处理，不会退回官方认证。
+**先行測試**：folium-compound 把社群模組分為正式釋出和先行測試兩個渠道。先行測試模組用單獨的金鑰
+（`folium-beta-2026-1`）簽名，定位是「僅通過了安全審查，不保證功能實現的整潔，甚至功能可能完全無法工作」，
+主要供社群開發者做創意實驗。渠道由簽名金鑰決定，寫在 `trustedKeys.cjs` 裡；不認識這把金鑰的舊版宿主（Folia 0.7.20 之前）會把
+先行測試模組顯示為簽名不匹配（`unknown-key`）。宿主不認識的渠道值同樣按 `unknown-key` 處理，不會退回官方認證。
 
-**签名覆盖什么**（签名摘要 v1，与用于绑定启用确认的内容摘要是两套算法）：
+**簽名覆蓋什麼**（簽名摘要 v1，與用於繫結啟用確認的內容摘要是兩套演算法）：
 
-- 模组目录下的所有普通文件，**除了**根目录的 `folium.sig.json` 和任意位置的 `.DS_Store`、`Thumbs.db`、
-  `desktop.ini`（文件管理器会自动生成它们，不应让浏览一次目录就破坏签名）。
-- 每个文件一行 `<文件的 sha256> <相对路径>\n`，路径用 `/` 分隔并做 NFC 规范化，按码元顺序排序
-  （和 `sha256sum` 的输出格式相同，可以手工复现）；整份清单再做一次 sha256。
-- 目录里有符号链接或特殊文件时无法签名，也无法校验。
-- 被签名的消息是固定格式的几行文本：`folium-signature/1`、`modId=`、`modVersion=`、`digest=`、`keyId=`、
-  `signedAt=`。所以改 `mod.json` 里的版本号也会使签名失效，升级版本必须重新签名。
+- 模組目錄下的所有普通檔案，**除了**根目錄的 `folium.sig.json` 和任意位置的 `.DS_Store`、`Thumbs.db`、
+  `desktop.ini`（檔案管理器會自動生成它們，不應讓瀏覽一次目錄就破壞簽名）。
+- 每個檔案一行 `<文件的 sha256> <相對路徑>\n`，路徑用 `/` 分隔並做 NFC 規範化，按碼元順序排序
+  （和 `sha256sum` 的輸出格式相同，可以手工復現）；整份清單再做一次 sha256。
+- 目錄裡有符號連結或特殊檔案時無法簽名，也無法校驗。
+- 被簽名的訊息是固定格式的幾行文本：`folium-signature/1`、`modId=`、`modVersion=`、`digest=`、`keyId=`、
+  `signedAt=`。所以改 `mod.json` 裡的版本號也會使簽名失效，升級版本必須重新簽名。
 
-算法实现在 `electron/modSystem/modSignature.cjs`，folium-compound 的签名工具里有一份相同的实现；
-两边的单测钉住同一组测试向量，任何一边改了算法都会有一边测试失败。
+演算法實現在 `electron/modSystem/modSignature.cjs`，folium-compound 的簽名工具裡有一份相同的實現；
+兩邊的單測釘住同一組測試向量，任何一邊改了演算法都會有一邊測試失敗。
 
-**密钥**：受信任的公钥与撤回的模组列表在 `electron/modSystem/trustedKeys.cjs`，随宿主版本发布，没有联网
-查询；新增、吊销密钥或撤回模组都要发新版才生效。轮换密钥时先发布带新公钥的宿主，再用新密钥签名，最后才把
-旧密钥标为 `revoked`（用已吊销密钥做的签名会显示为签名不匹配）。私钥泄露时立即吊销。
+**金鑰**：受信任的公鑰與撤回的模組列表在 `electron/modSystem/trustedKeys.cjs`，隨宿主版本釋出，沒有聯網
+查詢；新增、吊銷金鑰或撤回模組都要發新版才生效。輪換金鑰時先發布帶新公鑰的宿主，再用新金鑰簽名，最後才把
+舊金鑰標為 `revoked`（用已吊銷金鑰做的簽名會顯示為簽名不匹配）。私鑰洩露時立即吊銷。
 
-本仓库 `mods/` 里的示范模组都已用官方密钥签名（`sample-beta-hello` 用先行测试密钥签名，演示「先行测试」状态），
-`sampleMods.test.ts` 会校验它们；改动任何示范模组后都要用 folium-compound 的 `tools/sign.mjs` 重新签名，否则测试失败，开发时面板里也会显示「签名不匹配」。
+本儲存庫 `mods/` 裡的示範模組都已用官方金鑰簽名（`sample-beta-hello` 用先行測試金鑰簽名，演示「先行測試」狀態），
+`sampleMods.test.ts` 會校驗它們；改動任何示範模組後都要用 folium-compound 的 `tools/sign.mjs` 重新簽名，否則測試失敗，開發時面板裡也會顯示「簽名不匹配」。
 
-**第三方模组作者**不需要做任何事：不带签名的模组照常可以安装和启用，只是显示为「未验证」。想获得官方认证，
-就把模组提交到 folium-compound，审查通过后由维护者签名。
+**第三方模組作者**不需要做任何事：不帶簽名的模組照常可以安裝和啟用，只是顯示為「未驗證」。想獲得官方認證，
+就把模組提交到 folium-compound，審查通過後由維護者簽名。
 
-## 目录结构
+## 目錄結構
 
 ```
 mods/
-  your-mod-id/            # 目录名任意，模组身份以 mod.json 的 id 为准
-    mod.json              # 必填：清单
-    index.cjs             # 可选：main 入口（Node）
-    client.mjs            # 可选：client 入口（渲染端 ESM），可以 import 同目录下的其它 .mjs/.js
+  your-mod-id/            # 目錄名任意，模組身份以 mod.json 的 id 為準
+    mod.json              # 必填：清單
+    index.cjs             # 可選：main 入口（Node）
+    client.mjs            # 可選：client 入口（渲染端 ESM），可以 import 同目錄下的其它 .mjs/.js
 ```
 
-`mod.json` 也可以放在模组目录下唯一的子文件夹里（`mods/your-mod-1.0.0/your-mod-id/mod.json`），规则与 zip 安装相同。
-手动解压下载的 zip 常会多出这一层，不需要再挪出来。
+`mod.json` 也可以放在模組目錄下唯一的子資料夾裡（`mods/your-mod-1.0.0/your-mod-id/mod.json`），規則與 zip 安裝相同。
+手動解壓下載的 zip 常會多出這一層，不需要再挪出來。
 
-client 只能用相对路径 import 模组目录里的 `.mjs/.js`，**不能 import 裸模块名**（`'pixi.js'`），也拿不到宿主
-打包进去的库。要用第三方库就把它的 ESM 构建放进模组目录（例如 `vendor/pixi.min.mjs`，附上许可证），
-再相对 import，见 `visualizer52hz`。
+client 只能用相對路徑 import 模組目錄裡的 `.mjs/.js`，**不能 import 裸模組名**（`'pixi.js'`），也拿不到宿主
+打包進去的庫。要用第三方庫就把它的 ESM 建置放進模組目錄（例如 `vendor/pixi.min.mjs`，附上許可證），
+再相對 import，見 `visualizer52hz`。
 
-扫描顺序见 `electron/modSystem/discovery.cjs` 的 `getModsDirectories`：开发版先扫仓库 `mods/`，
-再是 `userData/mods`、`resources/mods`；**同 id 只认先扫到的那一份**。改了文件却没生效时，先确认
-`userData/mods` 下没有同 id 的旧副本。
+掃描順序見 `electron/modSystem/discovery.cjs` 的 `getModsDirectories`：開發版先掃儲存庫 `mods/`，
+再是 `userData/mods`、`resources/mods`；**同 id 只認先掃到的那一份**。改了檔案卻沒生效時，先確認
+`userData/mods` 下沒有同 id 的舊副本。
 
-## 清单（mod.json）
+## 清單（mod.json）
 
-清单只放元数据，内容一律在代码里注册。
+清單隻放後設資料，內容一律在程式碼裡註冊。
 
 ```json
 {
   "folium": 1,
   "id": "your-mod-id",
-  "name": "显示名称",
+  "name": "顯示名稱",
   "version": "1.0.0",
-  "author": "可选",
-  "description": "可选",
+  "author": "可選",
+  "description": "可選",
   "main": "index.cjs",
   "client": "client.mjs",
   "preview": "preview.jpg",
@@ -152,289 +152,289 @@ client 只能用相对路径 import 模组目录里的 `.mjs/.js`，**不能 imp
 }
 ```
 
-| 字段 | 说明 |
+| 字段 | 說明 |
 | --- | --- |
-| `folium` | 必须是 `1` |
+| `folium` | 必須是 `1` |
 | `id` | `^[a-z0-9][a-z0-9-]*$`，全局唯一 |
 | `version` | `MAJOR.MINOR.PATCH` |
-| `main` / `client` | 都可选，至少一个。`main` 是模组目录下的单个 `.cjs/.js` 文件；`client` 是目录内的 `.mjs/.js` 相对路径。纯渲染端模组不写 `main`，Node 里就不执行它的任何代码 |
-| `preview` | 可选。模组目录里的一张介绍图片（`.png` / `.jpg` / `.webp`），模组市场在卡片顶部以 16:9 展示；宿主只校验路径与扩展名。提交到 folium-compound 的模组必须提供，推荐 1280×720、不超过 1 MB |
-| `depends` | 模组 id 或 `id@^1.2.3`（仅支持 `^` 与 `*`）。缺失、版本不符、成环或依赖未启用时，只有该依赖子图不加载 |
-| `permissions` | 见下表。未知权限直接拒绝 |
-| `embedOrigins` | `folium.ui.embed` 可以加载的 https origin（形如 `https://host[:port]`），需要 `net.embed` |
-| `experimental` | 选用的实验接口：`omni.providers`、`omni.hooks`、`ponder.targets`、`player.layout`、`remote.actions`、`platform.raw`（1.7） |
-| `folia` | 可选。宿主版本范围（空格分隔的比较式，支持 `>= > <= < = ^` 与 `*`）；宿主版本不在范围内时加载器拒绝加载（`host-version-mismatch`） |
-| `repository` | 可选，Folium 2.1，只限 `folium: 2`。源码仓库的 https 链接。「设置 → 模组」的详情里显示，用户由此找到作者 |
-| `bugs` | 可选，Folium 2.1，只限 `folium: 2`。反馈问题的 https 链接（例如仓库的 issues 页）。没写时面板用 `repository` 推出 `/issues`，再没有就用模组市场登记的来源仓库 |
+| `main` / `client` | 都可選，至少一個。`main` 是模組目錄下的單個 `.cjs/.js` 文件；`client` 是目錄內的 `.mjs/.js` 相對路徑。純渲染端模組不寫 `main`，Node 裡就不執行它的任何程式碼 |
+| `preview` | 可選。模組目錄裡的一張介紹圖片（`.png` / `.jpg` / `.webp`），模組市場在卡片頂部以 16:9 展示；宿主只校驗路徑與副檔名。提交到 folium-compound 的模組必須提供，推薦 1280×720、不超過 1 MB |
+| `depends` | 模組 id 或 `id@^1.2.3`（僅支援 `^` 與 `*`）。缺失、版本不符、成環或依賴未啟用時，只有該依賴子圖不載入 |
+| `permissions` | 見下表。未知許可權直接拒絕 |
+| `embedOrigins` | `folium.ui.embed` 可以載入的 https origin（形如 `https://host[:port]`），需要 `net.embed` |
+| `experimental` | 選用的實驗介面：`omni.providers`、`omni.hooks`、`ponder.targets`、`player.layout`、`remote.actions`、`platform.raw`（1.7） |
+| `folia` | 可選。宿主版本範圍（空格分隔的比較式，支援 `>= > <= < = ^` 與 `*`）；宿主版本不在範圍內時載入器拒絕載入（`host-version-mismatch`） |
+| `repository` | 可選，Folium 2.1，只限 `folium: 2`。原始碼儲存庫的 https 連結。「設定 → 模組」的詳情裡顯示，使用者由此找到作者 |
+| `bugs` | 可選，Folium 2.1，只限 `folium: 2`。意見回饋問題的 https 連結（例如儲存庫的 issues 頁）。沒寫時面板用 `repository` 推出 `/issues`，再沒有就用模組市場登記的來源儲存庫 |
 
-| 权限 | 解锁 |
+| 許可權 | 解鎖 |
 | --- | --- |
-| `filesystem.data` | `api.storage.*`（main）与 `folium.storage.*`（client），两边共用一个数据文件；main 入口还有文件目录 `api.storage.paths`（`data` / `cache`） |
+| `filesystem.data` | `api.storage.*`（main）與 `folium.storage.*`（client），兩邊共用一個資料檔案；main 入口還有檔案目錄 `api.storage.paths`（`data` / `cache`） |
 | `playback.read` | `api.runtime.getPlaybackSnapshot()`（main） |
 | `render.export` | `api.render.exportVideo()`（main） |
-| `playback.control` | `folium.playback` 的播放、暂停、跳转、切歌、入队、打乱队列、喜爱；1.5 起还有设置音量、静音、循环模式与点播队列里的歌 |
-| `playback.queue` | 1.7：`folium.playback.replaceQueue`（整表替换播放队列，并结束私人 FM）。不需要同时声明 `playback.control` |
-| `equalizer.control` | 1.7：`folium.equalizer` 的 `setMode`、`applyCurve`、`releaseCurve`（改写用户的音效设置） |
-| `visualizer.renderQuality` | 1.8：`folium.visualizer.setRenderQuality`（改写「性能与动效」里歌词画布的全局分辨率与抗锯齿） |
-| `visualizer.mode` | 1.8：`folium.visualizer.setMode`（切换歌词动画模式，和用户在播放页切换一样） |
-| `visualizer.tuning` | 1.8：`folium.visualizer.setTuning`（改写内置歌词模式的样式参数，画质设置除外） |
-| `visualizer.beatEffects` | 1.8：`folium.visualizer.setBeatEffects`（开关智能动感效果、调强度；智能动感模式本身不能改） |
-| `visualizer.background` | 1.9：`folium.visualizer.setBackground`（切换背景类型，和用户在背景选择器里切换一样） |
-| `visualizer.animationIntensity` | 1.9：`folium.visualizer.setAnimationIntensity`（改动画强度，和用户在播放页面板里改一样） |
-| `theme.write` | 1.10：`folium.theme.apply`、`folium.theme.release`（把模组自己的主题盖在歌曲主题上，或撤下它） |
-| `net.fetch` | `folium.net.fetch()`（经主进程代发，不受 CORS 限制） |
-| `net.embed` | `folium.ui.embed()`，还需要 `embedOrigins` |
-| `stageLayers` | `registries.stageLayers`（往播放页上画东西） |
-| `platform.<平台>.read` | 1.7，实验：`experimental['platform.raw'].request` 以用户在 Folia 登录的账号调用这个平台的只读接口。目前只有 `platform.netease.read` |
-| `platform.<平台>.write` | 1.7，实验：再加上会改动账号内容的接口（点赞、歌单、关注……）。目前只有 `platform.netease.write` |
+| `playback.control` | `folium.playback` 的播放、暫停、跳轉、切歌、入隊、打亂佇列、喜愛；1.5 起還有設定音量、靜音、迴圈模式與點播佇列裡的歌 |
+| `playback.queue` | 1.7：`folium.playback.replaceQueue`（整表替換播放佇列，並結束私人 FM）。不需要同時宣告 `playback.control` |
+| `equalizer.control` | 1.7：`folium.equalizer` 的 `setMode`、`applyCurve`、`releaseCurve`（改寫使用者的音效設定） |
+| `visualizer.renderQuality` | 1.8：`folium.visualizer.setRenderQuality`（改寫「效能與動效」裡歌詞畫布的全域性解析度與抗鋸齒） |
+| `visualizer.mode` | 1.8：`folium.visualizer.setMode`（切換歌詞動畫模式，和使用者在播放頁切換一樣） |
+| `visualizer.tuning` | 1.8：`folium.visualizer.setTuning`（改寫內建歌詞模式的樣式引數，畫質設定除外） |
+| `visualizer.beatEffects` | 1.8：`folium.visualizer.setBeatEffects`（開關智慧動感效果、調強度；智慧動感模式本身不能改） |
+| `visualizer.background` | 1.9：`folium.visualizer.setBackground`（切換背景型別，和使用者在背景選擇器裡切換一樣） |
+| `visualizer.animationIntensity` | 1.9：`folium.visualizer.setAnimationIntensity`（改動畫強度，和使用者在播放頁面板裡改一樣） |
+| `theme.write` | 1.10：`folium.theme.apply`、`folium.theme.release`（把模組自己的主題蓋在歌曲主題上，或撤下它） |
+| `net.fetch` | `folium.net.fetch()`（經主程序代發，不受 CORS 限制） |
+| `net.embed` | `folium.ui.embed()`，還需要 `embedOrigins` |
+| `stageLayers` | `registries.stageLayers`（往播放頁上畫東西） |
+| `platform.<平台>.read` | 1.7，實驗：`experimental['platform.raw'].request` 以使用者在 Folia 登入的帳號呼叫這個平臺的只讀介面。目前只有 `platform.netease.read` |
+| `platform.<平台>.write` | 1.7，實驗：再加上會改動帳號內容的介面（點贊、歌單、關注……）。目前只有 `platform.netease.write` |
 
-两个 `platform.*` 权限都要在 `experimental` 里选用 `platform.raw`，声明 `write` 也必须同时声明 `read`，否则清单校验不通过、模组不加载。
-启用确认窗口和模组面板的展开行会用一句话写明模组能以用户的账号读取（或改动）哪些平台的数据，见 [platform.raw](#platformraw实验17)。
-启用确认窗口和模组面板的展开行也会为 `playback.queue` 写一句说明：模组可以一次换掉整个播放队列并结束私人 FM，替换后宿主会提示是哪个模组换的，在队列再被改动之前可以撤销。
-密钥字段（`secret`）、`rpc.send` / `rpc.on`、`folium.account` 和 `folium.omni` 不需要权限。`folium.omni` 以你在 Folia 登录的平台账号向平台发请求，
-启用确认窗口里不会为它多写一句，见 [folium.omni](#foliumomni17)。`folium.equalizer` 的读和 `equalizer.changed` 也不需要权限；
-写需要 `equalizer.control`，启用确认窗口和模组面板会为它写一句「会改写你的音效设置」，见 [folium.equalizer](#foliumequalizer17)。
-`folium.visualizer` 的读和 `visualizer.*` 事件同样不需要权限；`setRenderQuality` 需要 `visualizer.renderQuality`，`setMode`、`setTuning`、`setBeatEffects` 分别需要 `visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`，启用确认窗口和模组面板会为每个写一句说明，见 [folium.visualizer](#foliumvisualizer18)。
-1.9 的 `setBackground`、`setAnimationIntensity` 分别需要 `visualizer.background`、`visualizer.animationIntensity`，同样各有一句说明，见[背景类型与动画强度](#背景类型与动画强度19)。
-1.10 的 `folium.theme.apply`、`release` 需要 `theme.write`，启用确认窗口和模组面板会为它写一句「会把模组自己的主题盖在歌曲主题上」；`getCurrent`、`getOverride`、`fromColors` 和 `theme.overrideChanged` 不需要权限，见 [folium.theme](#foliumtheme110)。
+兩個 `platform.*` 許可權都要在 `experimental` 裡選用 `platform.raw`，宣告 `write` 也必須同時宣告 `read`，否則清單校驗不通過、模組不載入。
+啟用確認視窗和模組面板的展開行會用一句話寫明模組能以使用者的帳號讀取（或改動）哪些平臺的資料，見 [platform.raw](#platformraw實驗17)。
+啟用確認視窗和模組面板的展開行也會為 `playback.queue` 寫一句說明：模組可以一次換掉整個播放佇列並結束私人 FM，替換後宿主會提示是哪個模組換的，在佇列再被改動之前可以撤銷。
+金鑰欄位（`secret`）、`rpc.send` / `rpc.on`、`folium.account` 和 `folium.omni` 不需要許可權。`folium.omni` 以您在 Folia 登入的平臺帳號向平臺發請求，
+啟用確認窗口裡不會為它多寫一句，見 [folium.omni](#foliumomni17)。`folium.equalizer` 的讀和 `equalizer.changed` 也不需要許可權；
+寫需要 `equalizer.control`，啟用確認視窗和模組面板會為它寫一句「會改寫您的音效設定」，見 [folium.equalizer](#foliumequalizer17)。
+`folium.visualizer` 的讀和 `visualizer.*` 事件同樣不需要許可權；`setRenderQuality` 需要 `visualizer.renderQuality`，`setMode`、`setTuning`、`setBeatEffects` 分別需要 `visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`，啟用確認視窗和模組面板會為每個寫一句說明，見 [folium.visualizer](#foliumvisualizer18)。
+1.9 的 `setBackground`、`setAnimationIntensity` 分別需要 `visualizer.background`、`visualizer.animationIntensity`，同樣各有一句說明，見[背景型別與動畫強度](#背景型別與動畫強度19)。
+1.10 的 `folium.theme.apply`、`release` 需要 `theme.write`，啟用確認視窗和模組面板會為它寫一句「會把模組自己的主題蓋在歌曲主題上」；`getCurrent`、`getOverride`、`fromColors` 和 `theme.overrideChanged` 不需要許可權，見 [folium.theme](#foliumtheme110)。
 
-每个权限解锁的成员以 API 参考的[权限一览](../docs/folium/api.md#权限一览)为准，`npm run folium:check` 用同一张表查模组。
-`platform.*` 例外：`folium:check` 只按代码里 `request('<平台>', …)` 写出的平台 id 查 `platform.<平台>.read`，平台 id 是变量时只提示一句，`.write` 查不到（要看调的接口）。
-为 Folium 1.5 写的清单里的旧权限名和不认识的字段，在 1.x 里只提醒、不拒绝，见[仍可用的旧名字](../docs/folium/api.md#仍可用的旧名字)。
+每個許可權解鎖的成員以 API 參考的[許可權一覽](../docs/folium/api.md#許可權一覽)為準，`npm run folium:check` 用同一張表查模組。
+`platform.*` 例外：`folium:check` 只按程式碼裡 `request('<平台>', …)` 寫出的平臺 id 查 `platform.<平台>.read`，平台 id 是變數時只提示一句，`.write` 查不到（要看調的介面）。
+為 Folium 1.5 寫的清單裡的舊許可權名和不認識的欄位，在 1.x 裡只提醒、不拒絕，見[仍可用的舊名字](../docs/folium/api.md#仍可用的舊名字)。
 
 ## client 入口
 
 ```js
 // client.mjs
 export default function activate(folium) {
-  folium.registries.visualizers.register({ id: 'my-mode', label: { 'zh-CN': '我的模式', en: 'My mode' }, mount });
+  folium.registries.visualizers.register({ id: 'my-mode', label: { 'zh-TW': '我的模式', en: 'My mode' }, mount });
   folium.events.on('playback.songChanged', (event) => { /* … */ });
-  return () => { /* 可选：清理自己开的定时器等 */ };
+  return () => { /* 可選：清理自己開的定時器等 */ };
 }
 ```
 
-- 启用并确认后，宿主从 `folia-mod://<id>/<client>?v=<指纹>` 导入它；指纹变了就是新模块，改完代码重载即生效。
-- **自动回收**：模组被禁用、重载或卸载时，宿主先调它返回的 disposer，再撤下它注册的所有条目与事件处理器。
-- **启动时限**：导入 `client` 加上 `activate`（返回 promise 的话，到它给出结果）一共 5 秒。超过了不算出错，算慢：宿主提示用户一次
-  「过了 5 秒还没有启动完」，接着启动下一个模组；这次启动不会被取消，之后完成了，登记的条目照样生效，模组那一行写着启动用了多少秒并标「慢」。
-  启动时抛错（不管是按时还是超时之后）才算出错；模组已经被禁用或被新代码换掉之后，旧的那次启动才抛的错不记在模组头上。
-- **第一屏**：应用打开时第一屏最多等所有模组 1.5 秒，没启动完的在第一屏出来之后继续启动；存着的歌词样式或背景等它启动完自动换回来。
-  晚启动的模组收不到第一首歌的 `lyrics.transform` 和 `playback.beforePlay`。导出窗口不设这 1.5 秒，等每个模组启动完（各自最多 5 秒）；
-  要导出的歌词样式所属的模组那时还在启动，导出就一直等到它启动完（可以取消导出）；它启动时出了错、或者没有这个模组，导出报错停下。
-- **错误隔离**：activate、每个事件处理器、每次 mount、经 `ctx` 和 `folium` 订的每个监听都在各自的错误边界里；出错只影响这个模组，
-  错误列在模组面板里该模组的「界面代码出错」下：每个出错的地方一行，写着出错几次、最近一次的时间和原因。
-- **出错提示**：模组的代码抛错（mount、绘制、监听、清理函数、activate）时，宿主提示用户一次，写明是哪个模组的哪一种条目；
-  每次运行每个模组最多提示一次，用户可以对这个模组选不再提示（这一个选择同时管它出错和启动慢两种提示）。宿主不会因为出错停用、替换或取消选中任何东西。
-  命令失败、音源方法失败、钩子超时或失败、模组自己调 `log.error` 是平常的结果：只记到那一行，不提示。
-- **运行环境**：`folium.env.context` 是 `'main'`（主窗口）或 `'export'`（透明视频导出窗口）。导出窗口里
-  只属于界面的注册表（[注册表一览](../docs/folium/api.md#注册表一览)里「导出窗口里」一列写着不生效的那些）
-  是空实现——照常调用、不生效，所以同一份代码两边都能跑；服务（playback / ui / net / storage / secrets / account / omni / equalizer / rpc）
-  在导出窗口里调用会抛 `*-unavailable-in-export-context`（返回 promise 的方法以这个错误拒绝）。例外：`ui.icon` 两边都能用；
-  `rpc.on` 和 `secrets.subscribe` 照常收下监听、返回取消函数，但导出窗口里从不调用它们。
-- `folium.host`：`{ folium: { major, minor }, folia: '<宿主版本>' }`，给显示和日志用。
+- 啟用並確認後，宿主從 `folia-mod://<id>/<client>?v=<指紋>` 匯入它；指紋變了就是新模組，改完程式碼過載即生效。
+- **自動回收**：模組被停用、過載或解除安裝時，宿主先調它返回的 disposer，再撤下它註冊的所有條目與事件處理器。
+- **啟動時限**：匯入 `client` 加上 `activate`（返回 promise 的話，到它給出結果）一共 5 秒。超過了不算出錯，算慢：宿主提示使用者一次
+  「過了 5 秒還沒有啟動完」，接著啟動下一個模組；這次啟動不會被取消，之後完成了，登記的條目照樣生效，模組那一行寫著啟動用了多少秒並標「慢」。
+  啟動時拋錯（不管是按時還是超時之後）才算出錯；模組已經被停用或被新程式碼換掉之後，舊的那次啟動才拋的錯不記在模組頭上。
+- **第一屏**：應用開啟時第一屏最多等所有模組 1.5 秒，沒啟動完的在第一屏出來之後繼續啟動；存著的歌詞樣式或背景等它啟動完自動換回來。
+  晚啟動的模組收不到第一首歌的 `lyrics.transform` 和 `playback.beforePlay`。匯出視窗不設這 1.5 秒，等每個模組啟動完（各自最多 5 秒）；
+  要匯出的歌詞樣式所屬的模組那時還在啟動，匯出就一直等到它啟動完（可以取消匯出）；它啟動時出了錯、或者沒有這個模組，匯出報錯停下。
+- **錯誤隔離**：activate、每個事件處理器、每次 mount、經 `ctx` 和 `folium` 訂的每個監聽都在各自的錯誤邊界裡；出錯隻影響這個模組，
+  錯誤列在模組面板裡該模組的「介面程式碼出錯」下：每個出錯的地方一行，寫著出錯幾次、最近一次的時間和原因。
+- **出錯提示**：模組的程式碼拋錯（mount、繪製、監聽、清理函式、activate）時，宿主提示使用者一次，寫明是哪個模組的哪一種條目；
+  每次執行每個模組最多提示一次，使用者可以對這個模組選不再提示（這一個選擇同時管它出錯和啟動慢兩種提示）。宿主不會因為出錯停用、替換或取消選中任何東西。
+  命令失敗、音源方法失敗、鉤子超時或失敗、模組自己調 `log.error` 是平常的結果：只記到那一行，不提示。
+- **執行環境**：`folium.env.context` 是 `'main'`（主窗口）或 `'export'`（透明影片匯出視窗）。匯出窗口裡
+  只屬於介面的登入檔（[登入檔一覽](../docs/folium/api.md#登入檔一覽)裡「匯出窗口裡」一列寫著不生效的那些）
+  是空實現——照常呼叫、不生效，所以同一份程式碼兩邊都能跑；服務（playback / ui / net / storage / secrets / account / omni / equalizer / rpc）
+  在匯出窗口裡呼叫會拋 `*-unavailable-in-export-context`（返回 promise 的方法以這個錯誤拒絕）。例外：`ui.icon` 兩邊都能用；
+  `rpc.on` 和 `secrets.subscribe` 照常收下監聽、返回取消函式，但匯出窗口裡從不呼叫它們。
+- `folium.host`：`{ folium: { major, minor }, folia: '<宿主版本>' }`，給顯示和日誌用。
 
-### folium 对象一览
+### folium 物件一覽
 
-| 成员 | 说明 |
+| 成員 | 說明 |
 | --- | --- |
-| `modId` / `host` / `env` / `log` | 基本信息与日志（`log.error` 会记到模组面板） |
-| `registries.*` | 见[注册表](#注册表) |
-| `events.on(type, handler, { priority })` | 见[事件](#事件)，返回取消函数 |
-| `playback` / `ui` / `net` | 见[服务](#服务) |
-| `storage.get/set/has/delete/keys` | 异步；需 `filesystem.data`；单模组数据上限 1 MB。更大的内容由 main 入口写成文件，放进 `api.storage.paths.data` |
-| `secrets.get/has/set/subscribe` | 1.7。本模组 `secret` 设置字段的值，和 main 入口的 `api.secrets` 是同一份；不需要权限。见[密钥字段](#密钥字段secret17) |
-| `rpc.call(name, ...args)` | 调用本模组 main 侧 `api.rpc.handle(name, fn)` 注册的函数；参数与返回值需可 JSON 序列化 |
-| `rpc.on(name, listener)` | 1.7。收本模组 main 入口 `api.rpc.send(name, payload)` 发来的消息，返回取消函数。见 [main 入口向 client 推送消息](#main-入口向-client-推送消息17) |
-| `account.getState(providerId?)` | 1.7。在线音源的登录状态，不需要权限。见 [folium.account](#foliumaccount17) |
-| `omni.*` | 1.7。经 Omni 只读在线音源：搜索、按 `{ source, id }` 解析、歌词、专辑与歌手；不需要权限，以你在 Folia 登录的平台账号发请求。见 [folium.omni](#foliumomni17) |
-| `equalizer.*` | 1.7。宿主的图形均衡器：`getState()` 读当前听到的均衡器（不需要权限）；`setMode` 切到宿主已有的音效、`applyCurve` 施加本模组的曲线、`releaseCurve` 撤下它（需 `equalizer.control`）。见 [folium.equalizer](#foliumequalizer17) |
-| `visualizer.*` | 1.8。歌词画布的全局渲染质量：`getRenderQuality()` 读（不需要权限），`setRenderQuality(patch)` 改（需 `visualizer.renderQuality`）；歌词动画模式 `listModes()` / `getMode()` / `setMode(id)`（需 `visualizer.mode`）、内置模式的样式参数 `getTuning(mode)` / `setTuning(mode, patch)`（需 `visualizer.tuning`）、智能动感效果 `getBeatEffects()` / `setBeatEffects(patch)`（需 `visualizer.beatEffects`）；1.9 加了背景类型 `listBackgrounds()` / `getBackground()` / `setBackground(id)`（需 `visualizer.background`）与动画强度 `getAnimationIntensity()` / `setAnimationIntensity(value)`（需 `visualizer.animationIntensity`）。见 [folium.visualizer](#foliumvisualizer18) |
-| `every(ms, fn)` / `onDispose(fn)` | 定时调用、登记清理函数；模组停掉时宿主替它停掉定时、调用清理函数。见[现成的函数](../docs/folium/contributing.md#现成的函数) |
-| `theme.*`（1.10） | 1.10。屏幕上的主题：`getCurrent()` 读、`getOverride()` 读是谁的主题（不需要权限），`fromColors(colors)` 按颜色做一套主题，`apply(theme)` 把本模组的主题盖在歌曲主题上、`release()` 撤下（需 `theme.write`）。见 [folium.theme](#foliumtheme110) |
-| `lyrics` / `theme` | 内置模式共用的函数，见[歌词与主题](#歌词与主题)；导出窗口里也能用。`lyrics.parse` 把歌词原文交给宿主解析；`lyrics.getLines()`、`lyrics.refresh()` 读正在显示的歌词（导出窗口里不能用） |
-| `experimental[name]` | 选用了才能访问，否则抛 `experimental-not-declared:<name>` |
+| `modId` / `host` / `env` / `log` | 基本資訊與日誌（`log.error` 會記到模組面板） |
+| `registries.*` | 見[登入檔](#登入檔) |
+| `events.on(type, handler, { priority })` | 見[事件](#事件)，返回取消函式 |
+| `playback` / `ui` / `net` | 見[服務](#服務) |
+| `storage.get/set/has/delete/keys` | 非同步；需 `filesystem.data`；單模組資料上限 1 MB。更大的內容由 main 入口寫成檔案，放進 `api.storage.paths.data` |
+| `secrets.get/has/set/subscribe` | 1.7。本模組 `secret` 設定欄位的值，和 main 入口的 `api.secrets` 是同一份；不需要許可權。見[金鑰欄位](#金鑰欄位secret17) |
+| `rpc.call(name, ...args)` | 呼叫本模組 main 側 `api.rpc.handle(name, fn)` 註冊的函式；引數與返回值需可 JSON 序列化 |
+| `rpc.on(name, listener)` | 1.7。收本模組 main 入口 `api.rpc.send(name, payload)` 發來的訊息，返回取消函式。見 [main 入口向 client 推送消息](#main-入口向-client-推送消息17) |
+| `account.getState(providerId?)` | 1.7。線上音源的登入狀態，不需要許可權。見 [folium.account](#foliumaccount17) |
+| `omni.*` | 1.7。經 Omni 只讀線上音源：搜尋、按 `{ source, id }` 解析、歌詞、專輯與歌手；不需要許可權，以您在 Folia 登入的平臺帳號發請求。見 [folium.omni](#foliumomni17) |
+| `equalizer.*` | 1.7。宿主的圖形均衡器：`getState()` 讀當前聽到的均衡器（不需要許可權）；`setMode` 切到宿主已有的音效、`applyCurve` 施加本模組的曲線、`releaseCurve` 撤下它（需 `equalizer.control`）。見 [folium.equalizer](#foliumequalizer17) |
+| `visualizer.*` | 1.8。歌詞畫布的全域性渲染質量：`getRenderQuality()` 讀（不需要許可權），`setRenderQuality(patch)` 改（需 `visualizer.renderQuality`）；歌詞動畫模式 `listModes()` / `getMode()` / `setMode(id)`（需 `visualizer.mode`）、內建模式的樣式引數 `getTuning(mode)` / `setTuning(mode, patch)`（需 `visualizer.tuning`）、智慧動感效果 `getBeatEffects()` / `setBeatEffects(patch)`（需 `visualizer.beatEffects`）；1.9 加了背景型別 `listBackgrounds()` / `getBackground()` / `setBackground(id)`（需 `visualizer.background`）與動畫強度 `getAnimationIntensity()` / `setAnimationIntensity(value)`（需 `visualizer.animationIntensity`）。見 [folium.visualizer](#foliumvisualizer18) |
+| `every(ms, fn)` / `onDispose(fn)` | 定時呼叫、登記清理函式；模組停掉時宿主替它停掉定時、呼叫清理函式。見[現成的函式](../docs/folium/contributing.md#現成的函式) |
+| `theme.*`（1.10） | 1.10。螢幕上的主題：`getCurrent()` 讀、`getOverride()` 讀是誰的主題（不需要許可權），`fromColors(colors)` 按顏色做一套主題，`apply(theme)` 把本模組的主題蓋在歌曲主題上、`release()` 撤下（需 `theme.write`）。見 [folium.theme](#foliumtheme110) |
+| `lyrics` / `theme` | 內建模式共用的函式，見[歌詞與主題](#歌詞與主題)；匯出窗口裡也能用。`lyrics.parse` 把歌詞原文交給宿主解析；`lyrics.getLines()`、`lyrics.refresh()` 讀正在顯示的歌詞（匯出窗口裡不能用） |
+| `experimental[name]` | 選用了才能訪問，否則拋 `experimental-not-declared:<name>` |
 
-## 注册表
+## 登入檔
 
-所有注册表同一种用法：`register(def)` 返回 `{ id, unregister() }`。`def.id` 是 `^[a-z0-9][a-z0-9-]*$`，
-宿主加上命名空间成为 `<modid>:<id>`（类似 Forge 的 ResourceLocation）；同一模组内重复 id 被拒绝。
+所有登入檔同一種用法：`register(def)` 返回 `{ id, unregister() }`。`def.id` 是 `^[a-z0-9][a-z0-9-]*$`，
+宿主加上名稱空間成為 `<modid>:<id>`（類似 Forge 的 ResourceLocation）；同一模組內重複 id 被拒絕。
 
-稳定的注册表有哪些，各自的用途、条目定义、需要的权限、在导出窗口里生不生效，都列在 API 参考的
-[注册表一览](../docs/folium/api.md#注册表一览)里：那张表是从宿主的代码生成的，这里不再抄一份。下面各小节写每一种的规则。
+穩定的登入檔有哪些，各自的用途、條目定義、需要的許可權、在匯出窗口裡生不生效，都列在 API 參考的
+[登入檔一覽](../docs/folium/api.md#登入檔一覽)裡：那張表是從宿主的程式碼生成的，這裡不再抄一份。下面各小節寫每一種的規則。
 
-实验性的两个不在那张表里：
+實驗性的兩個不在那張表裡：
 
-| 注册表 | 用途 | 稳定性 |
+| 登入檔 | 用途 | 穩定性 |
 | --- | --- | --- |
-| `experimental['omni.providers']` | 在线音乐源 | 实验 |
-| `experimental['ponder.targets']` | 思索（应用内教程）目标 | 实验 |
-| `FoliumStageContext.getLayout()` | 播放页只读布局快照（需选用 `player.layout`） | 实验 |
-| `experimental['remote.actions']` | 在独立遥控窗口末尾追加宿主绘制的按钮 | 实验 |
+| `experimental['omni.providers']` | 線上音樂源 | 實驗 |
+| `experimental['ponder.targets']` | 思索（應用內教程）目標 | 實驗 |
+| `FoliumStageContext.getLayout()` | 播放頁只讀佈局快照（需選用 `player.layout`） | 實驗 |
+| `experimental['remote.actions']` | 在獨立遙控視窗末尾追加宿主繪製的按鈕 | 實驗 |
 
 ### 宿主托管容器
 
-界面类条目都是 `mount(container, ctx) => dispose?`：宿主创建容器（面板、首页页面、图层、按钮放在 **ShadowRoot**
-里，样式互不泄漏），通过继承的 CSS 变量传主题色：`--folium-bg`、`--folium-primary`、`--folium-secondary`、
-`--folium-accent`、`--folium-font`；移除容器时调用 dispose。**模组不查询、不修改容器以外的宿主 DOM**，
-也不需要轮询——生命周期全部由宿主管。
+介面類條目都是 `mount(container, ctx) => dispose?`：宿主建立容器（面板、首頁頁面、圖層、按鈕放在 **ShadowRoot**
+裡，樣式互不洩漏），通過繼承的 CSS 變數傳主題色：`--folium-bg`、`--folium-primary`、`--folium-secondary`、
+`--folium-accent`、`--folium-font`；移除容器時呼叫 dispose。**模組不查詢、不修改容器以外的宿主 DOM**，
+也不需要輪詢——生命周期全部由宿主管。
 
-`mount` 可以是异步的（返回一个给出 dispose 的 promise）。每种 `ctx` 都有 `onChange`、`onFrame`、`onResize`、
-`every`、`onDispose`；歌词动画和舞台图层的 `ctx` 还有 `onLyricTime`，进度条按钮和图层的有 `onPlaybackTime`。
-用它们开的监听和定时器在挂载结束时由宿主停掉。每个函数的说明和例子见[现成的函数](../docs/folium/contributing.md#现成的函数)。
+`mount` 可以是非同步的（返回一個給出 dispose 的 promise）。每种 `ctx` 都有 `onChange`、`onFrame`、`onResize`、
+`every`、`onDispose`；歌詞動畫和舞臺圖層的 `ctx` 還有 `onLyricTime`，進度條按鈕和圖層的有 `onPlaybackTime`。
+用它們開的監聽和定時器在掛載結束時由宿主停掉。每個函式的說明和例子見[現成的函式](../docs/folium/contributing.md#現成的函式)。
 
-容器外层带三个属性，供思索的 `hoverSelector` 和 `dom` 锚点定位某一个条目：
-`data-folium-owner`（模组 id）、`data-folium-kind`（这是哪一种条目的容器，如 `visualizer`、`panel-tab`；每种注册表的取值见
-[注册表一览](../docs/folium/api.md#注册表一览)的最后一列）、`data-folium-entry`（带命名空间的条目 id，如 `visualizer52hz:rings`）。ShadowRoot 里面的元素
-选择器够不到，只能指到这个外层容器。
+容器外層帶三個屬性，供思索的 `hoverSelector` 和 `dom` 錨點定位某一個條目：
+`data-folium-owner`（模組 id）、`data-folium-kind`（這是哪一種條目的容器，如 `visualizer`、`panel-tab`；每種登入檔的取值見
+[登入檔一覽](../docs/folium/api.md#登入檔一覽)的最后一列）、`data-folium-entry`（帶名稱空間的條目 id，如 `visualizer52hz:rings`）。ShadowRoot 里面的元素
+選擇器夠不到，只能指到這個外層容器。
 
-### 设置 schema（FoliumSetting）
+### 設定 schema（FoliumSetting）
 
-设置分区、visualizer / background 设置、tunings 的 `settings` 和命令的 `params` 共用一种字段声明：
+設定分割槽、visualizer / background 設定、tunings 的 `settings` 和命令的 `params` 共用一種欄位宣告：
 
 ```js
-{ key: 'size', type: 'number', label: { 'zh-CN': '大小', en: 'Size' }, min: 0, max: 10, step: 0.5,
+{ key: 'size', type: 'number', label: { 'zh-TW': '大小', en: 'Size' }, min: 0, max: 10, step: 0.5,
   defaultValue: 4, description: { en: 'tooltip' }, group: { en: 'Layout' } }
 ```
 
-- `type`：`number`（滑块）/ `text` / `boolean` / `select`（需 `options: [{ value, label }]`）/ `color`（应用自己的取色器，值是小写的 `#rrggbb`）/
-  `secret`（1.7，密钥，只能用在设置分区里，见[密钥字段](#密钥字段secret17)）。
-- `group` 相同的字段放在同一个小标题下。没写 `step` 的数值：上下界都是整数按 1，否则按 0.01。
-- schema 是值的唯一来源：读到的值**已合并默认值**，写入时按 schema 校验（未知键丢弃、数值夹到范围内、
-  select 必须是声明过的选项）；非法字段声明（重复 key、未知类型、类型不对的默认值……）会被丢弃，「设置 → 模组」里这个模组那一行写明是哪个、为什么。
-- 值持久化在宿主，并随「视觉配置」导入导出一起走，也会带进导出窗口。`secret` 字段的值除外：它不在这些值里。
+- `type`：`number`（滑塊）/ `text` / `boolean` / `select`（需 `options: [{ value, label }]`）/ `color`（應用自己的取色器，值是小寫的 `#rrggbb`）/
+  `secret`（1.7，金鑰，只能用在設定分割槽裡，見[金鑰欄位](#金鑰欄位secret17)）。
+- `group` 相同的欄位放在同一個小標題下。沒寫 `step` 的數值：上下界都是整數按 1，否則按 0.01。
+- schema 是值的唯一來源：讀到的值**已合併預設值**，寫入時按 schema 校驗（未知鍵丟棄、數值夾到範圍內、
+  select 必須是宣告過的選項）；非法欄位宣告（重複 key、未知型別、型別不對的預設值……）會被丟棄，「設定 → 模組」裡這個模組那一行寫明是哪個、為什麼。
+- 值持久化在宿主，並隨「視覺配置」匯入匯出一起走，也會帶進匯出視窗。`secret` 欄位的值除外：它不在這些值裡。
 
 ### visualizers
 
 ```js
 folium.registries.visualizers.register({
   id: 'aurora-text',
-  label: { 'zh-CN': '虹光', en: 'Aurora' },
+  label: { 'zh-TW': '虹光', en: 'Aurora' },
   order: 420,
   mount(container, ctx) { /* … */ return () => { /* dispose */ }; },
-  settings: [/* FoliumSetting[]，可选 */],
-  settingsPanel(container, panelCtx) { /* 可选：自绘设置面板，值仍按 settings 存 */ },
+  settings: [/* FoliumSetting[]，可選 */],
+  settingsPanel(container, panelCtx) { /* 可選：自繪設定面板，值仍按 settings 存 */ },
   hostLayers: { background: true, subtitles: true },   // 缺省都是 true
 });
 ```
 
 模式 id 是 `mod:<modid>:<id>`。`mount` 拿到的 `FoliumStageContext`：
 
-| 成员 | 说明 |
+| 成員 | 說明 |
 | --- | --- |
-| `lines` / `song` / `staticMode` / `staticLineIndex` | 本次挂载内不变的快照；`lines` 的结构见[歌词与主题](#歌词与主题) |
-| `seed` | 内置模式用的几何种子（当前歌曲 id，没有时是按模式的回退值），预览、播放、导出一致；拿它做种子，随机结果与内置模式同步变化 |
-| `isPreview` | 是否在设置预览里渲染 |
-| `lyricTime.get()` / `onLyricTime(cb)` | 歌词时钟（秒）：歌词行的时间按它算。它可以和播放位置不同（用户调了歌词偏移、舞台源）；预览里是预览自己的时钟 |
-| `getDuration()` | 歌曲长度（秒），还不知道时是 0，知道了 `onChange` 会通知 |
-| `getLineIndex()` / `isPaused()` / `getTheme()` / `getSettings()` / `getSurface()` | 随时读取，每帧读也没问题 |
-| `getSubtitleTheme()` / `getCoverUrl()` / `getDisplay()` | 字幕主题（没有单独的字幕主题时等于 `getTheme()`）、封面地址、显示设置。`getDisplay()` 的字段与内置模式收到的同名 prop 一致：`showText`、`lyricsFontScale`、`subtitleFontScale`、`subtitleOverlayOpacity`、`subtitleOverlayBackground`、`subtitleUpcomingLyricsBlur`、`showHarmonySubtitle`、`harmonySubtitleBackground`、`showSubtitleTranslation`、`hideTranslationSubtitle`、`subtitleContentMode`、`isPlayerChromeHidden`、`isPanelOpen`、`visualizerOpacity`；值不变时返回同一个对象 |
-| `getLayout()`（实验） | 选用了 `player.layout` 时读取播放页布局与安全边距；未选用、预览、OBS 或导出中返回 `null`，见 [player.layout](#playerlayout实验只读) |
-| `onChange(cb)` | 行号、暂停、主题、字幕主题、封面、显示设置、模组设置、表面、时长任一变化时回调；选用了 `player.layout` 时也通知布局变化（暂停时时钟不走，靠它得知变化） |
-| `audio` | 音频分析：`getPower()`、`getBands()`（`bass` / `lowMid` / `mid` / `vocal` / `treble`）都是 0..1；`getSpectrum()` 是原始 FFT 幅值（0–255）或 `null`。每帧都在变且不通知，在自己的帧循环里读；`getBands()` 每次返回同一个对象、原地刷新，要保留读数就复制。预览里是宿主生成的模拟信号，静音或没有分析器时读到 0 |
+| `lines` / `song` / `staticMode` / `staticLineIndex` | 本次掛載內不變的快照；`lines` 的結構見[歌詞與主題](#歌詞與主題) |
+| `seed` | 內建模式用的幾何種子（當前歌曲 id，沒有時是按模式的回退值），預覽、播放、匯出一致；拿它做種子，隨機結果與內建模式同步變化 |
+| `isPreview` | 是否在設定預覽裡渲染 |
+| `lyricTime.get()` / `onLyricTime(cb)` | 歌詞時鐘（秒）：歌詞行的時間按它算。它可以和播放位置不同（使用者調了歌詞偏移、舞臺源）；預覽裡是預覽自己的時鐘 |
+| `getDuration()` | 歌曲長度（秒），還不知道時是 0，知道了 `onChange` 會通知 |
+| `getLineIndex()` / `isPaused()` / `getTheme()` / `getSettings()` / `getSurface()` | 隨時讀取，每幀讀也沒問題 |
+| `getSubtitleTheme()` / `getCoverUrl()` / `getDisplay()` | 字幕主題（沒有單獨的字幕主題時等於 `getTheme()`）、封面地址、顯示設定。`getDisplay()` 的欄位與內建模式收到的同名 prop 一致：`showText`、`lyricsFontScale`、`subtitleFontScale`、`subtitleOverlayOpacity`、`subtitleOverlayBackground`、`subtitleUpcomingLyricsBlur`、`showHarmonySubtitle`、`harmonySubtitleBackground`、`showSubtitleTranslation`、`hideTranslationSubtitle`、`subtitleContentMode`、`isPlayerChromeHidden`、`isPanelOpen`、`visualizerOpacity`；值不變時返回同一個物件 |
+| `getLayout()`（實驗） | 選用了 `player.layout` 時讀取播放頁佈局與安全邊距；未選用、預覽、OBS 或匯出中返回 `null`，見 [player.layout](#playerlayout實驗只讀) |
+| `onChange(cb)` | 行號、暫停、主題、字幕主題、封面、顯示設定、模組設定、表面、時長任一變化時回撥；選用了 `player.layout` 時也通知佈局變化（暫停時時鐘不走，靠它得知變化） |
+| `audio` | 音訊分析：`getPower()`、`getBands()`（`bass` / `lowMid` / `mid` / `vocal` / `treble`）都是 0..1；`getSpectrum()` 是原始 FFT 幅值（0–255）或 `null`。每幀都在變且不通知，在自己的幀迴圈裡讀；`getBands()` 每次返回同一個物件、原地重新整理，要保留讀數就複製。預覽裡是宿主生成的模擬訊號，靜音或沒有分析器時讀到 0 |
 
-- **只在歌词数据、歌曲、`staticMode` 或静态预览行变化时重挂载**；换行不会重挂载，行号从 `getLineIndex()` 读。
-- `hostLayers.background`：宿主在你下面画用户选的背景；`getSurface().hostBackground` 为真时，画满整屏且不透明
-  的模组应自己让位。`hostLayers.subtitles`：宿主在上面画底部字幕（翻译 / 下一句），走用户的字幕设置。
-- `settingsPanel` 必须配合 `settings`：它只替换「画法」，键、默认值和校验仍由 schema 决定，面板通过
-  `panelCtx.settings`（`get / set / reset / onChange`）读写。
-- 用户的全局歌词字号是 `getDisplay().lyricsFontScale`，内置模式都乘上它；模组关掉 `hostLayers.subtitles`
-  自己画字幕时，字幕相关设置也从 `getDisplay()` 读。
-- 舞台图层（stageLayers）拿到同一种上下文：显示设置读自播放页正在用的设置，`seed` 是当前歌曲 id；
-  `getSubtitleTheme()` 等于 `getTheme()`，`hideTranslationSubtitle` 恒为 `false`。
+- **只在歌詞資料、歌曲、`staticMode` 或靜態預覽行變化時重掛載**；換行不會重掛載，行號從 `getLineIndex()` 讀。
+- `hostLayers.background`：宿主在您下面畫使用者選的背景；`getSurface().hostBackground` 為真時，畫滿整屏且不透明
+  的模組應自己讓位。`hostLayers.subtitles`：宿主在上面畫底部字幕（翻譯 / 下一句），走使用者的字幕設定。
+- `settingsPanel` 必須配合 `settings`：它只替換「畫法」，鍵、預設值和校驗仍由 schema 決定，面板通過
+  `panelCtx.settings`（`get / set / reset / onChange`）讀寫。
+- 使用者的全域性歌詞字號是 `getDisplay().lyricsFontScale`，內建模式都乘上它；模組關掉 `hostLayers.subtitles`
+  自己畫字幕時，字幕相關設定也從 `getDisplay()` 讀。
+- 舞臺圖層（stageLayers）拿到同一種上下文：顯示設定讀自播放頁正在用的設定，`seed` 是當前歌曲 id；
+  `getSubtitleTheme()` 等于 `getTheme()`，`hideTranslationSubtitle` 恆為 `false`。
 
-### 歌词与主题
+### 歌詞與主題
 
-模组拿到的歌词行和主题与内置 visualizer 收到的 `Line` / `Theme` **同名同义**，内置模式的写法可以直接照搬。
-它们仍是宿主投影出的冻结副本，不是宿主对象本身。
+模組拿到的歌詞行和主題與內建 visualizer 收到的 `Line` / `Theme` **同名同義**，內建模式的寫法可以直接照搬。
+它們仍是宿主投影出的凍結副本，不是宿主物件本身。
 
 `FoliumLine`：
 
-| 字段 | 说明 |
+| 字段 | 說明 |
 | --- | --- |
-| `fullText` / `startTime` / `endTime` | 整行文字与歌词本身的起止时间。**`endTime` 是歌词原始结束时间**，这一行何时离开屏幕看 `renderHints.renderEndTime`（或 `folium.lyrics.getLineRenderEndTime(line)`） |
-| `words` | `{ text, startTime, endTime, syllables? }[]`；`syllables` 是音节（`{ text, startTime, endTime, endsWithSpace?, ruby?, obscene?, emptyBeat? }`，`ruby` 是注音） |
-| `renderHints` | 总是存在：`{ rawDuration, timingClass, renderEndTime, lineTransitionMode, wordRevealMode }`，内置模式用它决定短句、极短句的入场、逐字揭示与离场节奏 |
-| `translation` / `romanization` / `alternateTexts` | 翻译、罗马音；`alternateTexts` 是带语言与角色的多份替代文本 |
-| `id` / `agentId` / `songPart` / `blockIndex` | 行 id、演唱者、段落名（如 `Chorus`）、段落序号 |
-| `isChorus` / `chorusEffect` | 副歌标记与副歌效果（`bars` / `circles` / `beams`） |
-| `backgroundVocals` | 和声，结构同一行（`text`、时间、`words`、`agentId`、翻译……） |
-| `wordSegments` | 用户保存的分词，`join('')` 等于 `fullText`；分词用 `folium.lyrics.segmentWords(line)`，它和内置模式一样优先用这份 |
+| `fullText` / `startTime` / `endTime` | 整行文字與歌詞本身的起止時間。**`endTime` 是歌詞原始結束時間**，這一行何時離開螢幕看 `renderHints.renderEndTime`（或 `folium.lyrics.getLineRenderEndTime(line)`） |
+| `words` | `{ text, startTime, endTime, syllables? }[]`；`syllables` 是音節（`{ text, startTime, endTime, endsWithSpace?, ruby?, obscene?, emptyBeat? }`，`ruby` 是注音） |
+| `renderHints` | 總是存在：`{ rawDuration, timingClass, renderEndTime, lineTransitionMode, wordRevealMode }`，內建模式用它決定短句、極短句的入場、逐字揭示與離場節奏 |
+| `translation` / `romanization` / `alternateTexts` | 翻譯、羅馬音；`alternateTexts` 是帶語言與角色的多份替代文本 |
+| `id` / `agentId` / `songPart` / `blockIndex` | 行 id、演唱者、段落名（如 `Chorus`）、段落序號 |
+| `isChorus` / `chorusEffect` | 副歌標記與副歌效果（`bars` / `circles` / `beams`） |
+| `backgroundVocals` | 和聲，結構同一行（`text`、時間、`words`、`agentId`、翻譯……） |
+| `wordSegments` | 使用者儲存的分詞，`join('')` 等于 `fullText`；分詞用 `folium.lyrics.segmentWords(line)`，它和內建模式一樣優先用這份 |
 
-没有的可选字段直接不出现。用户保存分词后歌词会换成新数组，visualizer 随之重挂载，和内置模式重新排版的时机一致。
+沒有的可選欄位直接不出現。使用者儲存分詞後歌詞會換成新陣列，visualizer 隨之重掛載，和內建模式重新排版的時機一致。
 
 `FoliumTheme`：`name`、`backgroundColor`、`primaryColor`、`accentColor`、`secondaryColor`、`fontStyle`（`sans` / `serif` / `mono`）、
-`fontFamily?`（用户选的字体名，**不是**可直接用的 CSS 值）、`fontFamilyStack?`、`fontWeight?`、`animationIntensity`
-（`calm` / `normal` / `chaotic`）、`wordColors?`（关键词配色 `{ word, color }[]`）、`lyricsIcons?`、`provider?`、`description?`，
-再加上 Folium 唯一的附加字段 `isDaylight`（内置模式把它作为单独的 prop 收到）。
+`fontFamily?`（使用者選的字型名，**不是**可直接用的 CSS 值）、`fontFamilyStack?`、`fontWeight?`、`animationIntensity`
+（`calm` / `normal` / `chaotic`）、`wordColors?`（關鍵詞配色 `{ word, color }[]`）、`lyricsIcons?`、`provider?`、`description?`，
+再加上 Folium 唯一的附加字段 `isDaylight`（內建模式把它作為單獨的 prop 收到）。
 
-`folium.lyrics` / `folium.theme` 就是内置模式调用的那几个宿主函数：
+`folium.lyrics` / `folium.theme` 就是內建模式呼叫的那幾個宿主函式：
 
-| 函数 | 说明 |
+| 函式 | 說明 |
 | --- | --- |
-| `lyrics.getLineRenderEndTime(line)` | 行离开屏幕的时间 |
-| `lyrics.segmentWords(line)` | `{ segment, index, isWordLike }[]`：有效的用户分词优先，否则 `Intl.Segmenter` |
+| `lyrics.getLineRenderEndTime(line)` | 行離開螢幕的時間 |
+| `lyrics.segmentWords(line)` | `{ segment, index, isWordLike }[]`：有效的使用者分詞優先，否則 `Intl.Segmenter` |
 | `lyrics.getUpcomingLine(lines, index, time)` / `getUpcomingLines(lines, index, count = 2)` | 下一句 / 后几句 |
-| `lyrics.getRecentCompletedLine(lines, index, time)` | 没有当前行时（`index` 为 -1）最近唱完的一句，字幕在间隙里继续显示它 |
-| `lyrics.buildWordColorRanges(fullText, wordColors)` | 关键词配色区间 `{ startOffset, endOffset, color, priority }[]`（UTF-16 偏移，互不重叠） |
-| `lyrics.resolveWordColor(wordText, wordColors, fallback, { cjkMatchMode })` | 单个词的关键词颜色 |
-| `lyrics.parse(track)` | 异步。按本地歌词文件的流程解析[歌词原文](#歌词原文)，得到 `{ lines, isWordByWord }` |
-| `theme.resolveFontStack(theme)` / `resolveTranslationFontStack(theme)` | 歌词 / 翻译字幕的 CSS `font-family` 值 |
-| `theme.resolveFontWeight(theme, fallback)` | 规范化后的字重 |
+| `lyrics.getRecentCompletedLine(lines, index, time)` | 沒有當前行時（`index` 為 -1）最近唱完的一句，字幕在間隙裡繼續顯示它 |
+| `lyrics.buildWordColorRanges(fullText, wordColors)` | 關鍵詞配色區間 `{ startOffset, endOffset, color, priority }[]`（UTF-16 偏移，互不重疊） |
+| `lyrics.resolveWordColor(wordText, wordColors, fallback, { cjkMatchMode })` | 單個詞的關鍵詞顏色 |
+| `lyrics.parse(track)` | 非同步。按本地歌詞檔案的流程解析[歌詞原文](#歌詞原文)，得到 `{ lines, isWordByWord }` |
+| `theme.resolveFontStack(theme)` / `resolveTranslationFontStack(theme)` | 歌詞 / 翻譯字幕的 CSS `font-family` 值 |
+| `theme.resolveFontWeight(theme, fallback)` | 規範化後的字重 |
 
-`folium.lyrics` 另有两个读正在显示的歌词的成员，导出窗口里调用会抛 `lyrics-unavailable-in-export-context`：
-`getLines()` 返回屏幕上现在的行（没有时是空数组），比 `lyrics.loaded` 晚启动的模组先读一次，再跟着 `lyrics.loaded` 走；
-`refresh()` 用这首歌没改写过的歌词重跑一遍 `lyrics.transform` 并显示结果，不发 `lyrics.loaded`。
+`folium.lyrics` 另有兩個讀正在顯示的歌詞的成員，匯出窗口裡呼叫會拋 `lyrics-unavailable-in-export-context`：
+`getLines()` 返回螢幕上現在的行（沒有時是空陣列），比 `lyrics.loaded` 晚啟動的模組先讀一次，再跟著 `lyrics.loaded` 走；
+`refresh()` 用這首歌沒改寫過的歌詞重跑一遍 `lyrics.transform` 並顯示結果，不發 `lyrics.loaded`。
 
-#### 歌词原文
+#### 歌詞原文
 
 `lyrics.parse(track)` 和 `omni.providers` 的 `getLyrics` 都收 `FoliumLyricsTrack`：`{ format, text, translationText?, romanizationText? }`，
-宿主按本地歌词文件的流程解析，解析器在 worker 里运行。
+宿主按本地歌詞檔案的流程解析，解析器在 worker 裡執行。
 
 - `format` 取 `lrc`、`enhanced-lrc`、`yrc`、`qrc`、`krc`、`ttml`、`vtt`、`awlrc`。
-  - 宿主不嗅探格式：带 `<mm:ss.xx>` 逐字标记的 LRC 要写成 `enhanced-lrc`，写成 `lrc` 会把标记当成歌词文字。
-  - 和本地文件一样有两个例外：Folia 导出的 `.fia` 文档和带 `[awlrc:…]` 容器的 LRC，总是按内容读取。
-- **只接受上面列出的格式。** 平台私有的 JSON、SRT、ASS 或自定义的逐字格式，宿主一律不认，
-  音源模组必须先自己整理成其中一种再交出来：
-  - 有逐字时间时，优先转成 TTML，它能表达逐字、翻译、罗马音、背景人声和对唱；结构简单的也可以用 YRC 或 `enhanced-lrc`。
-  - 只有逐行时间时，转成 LRC。
-  - 时间轴需要偏移时（例如视频源和母带不同步），在转换时一并改好。宿主不提供偏移。
-- **`format` 必须和内容一致，宿主不检查。** 标错格式或写坏的文本有两种结果：
-  - 解析不出任何一行：逐字轨退回 `main`，`main` 也不行就当作没有歌词。
-  - 解析出错乱的行，宿主照样显示。
-  - 开发时用 `folium.lyrics.parse` 检查转换结果，它和 `getLyrics` 走同一条解析流程。
-- QRC、KRC 只收**解密后的明文**，宿主不负责解密。
-- `translationText` / `romanizationText` 的对齐规则：
-  - 和本地 `.t.lrc` 一样，按开始时间与正文对齐；`vtt` 轨道用 VTT cue。
-  - TTML 忽略这两项：翻译、罗马音、背景人声、对唱和 `songPart` 都从 TTML 内联读取。
-- 每段文本最多 1,048,576 个字符。以下轨道无效：格式不在列表里、`text` 为空、文本超长。
-  - `parse` 遇到无效轨道时抛 `TypeError('invalid-lyrics-track: …')`。
-  - `getLyrics` 遇到无效轨道时忽略它，并在控制台警告。
+  - 宿主不嗅探格式：帶 `<mm:ss.xx>` 逐字標記的 LRC 要寫成 `enhanced-lrc`，寫成 `lrc` 會把標記當成歌詞文字。
+  - 和本地檔案一樣有兩個例外：Folia 匯出的 `.fia` 文件和帶 `[awlrc:…]` 容器的 LRC，總是按內容讀取。
+- **只接受上面列出的格式。** 平台私有的 JSON、SRT、ASS 或自定義的逐字格式，宿主一律不認，
+  音源模組必須先自己整理成其中一種再交出來：
+  - 有逐字時間時，優先轉成 TTML，它能表達逐字、翻譯、羅馬音、背景人聲和對唱；結構簡單的也可以用 YRC 或 `enhanced-lrc`。
+  - 只有逐行時間時，轉成 LRC。
+  - 時間軸需要偏移時（例如影片源和母帶不同步），在轉換時一併改好。宿主不提供偏移。
+- **`format` 必須和內容一致，宿主不檢查。** 標錯格式或寫壞的文本有兩種結果：
+  - 解析不出任何一行：逐字軌退回 `main`，`main` 也不行就當作沒有歌詞。
+  - 解析出錯亂的行，宿主照樣顯示。
+  - 開發時用 `folium.lyrics.parse` 檢查轉換結果，它和 `getLyrics` 走同一條解析流程。
+- QRC、KRC 只收**解密后的明文**，宿主不負責解密。
+- `translationText` / `romanizationText` 的對齊規則：
+  - 和本地 `.t.lrc` 一樣，按開始時間與正文對齊；`vtt` 軌道用 VTT cue。
+  - TTML 忽略這兩項：翻譯、羅馬音、背景人聲、對唱和 `songPart` 都從 TTML 內聯讀取。
+- 每段文本最多 1,048,576 個字元。以下軌道無效：格式不在列表裡、`text` 為空、文本超長。
+  - `parse` 遇到無效軌道時拋 `TypeError('invalid-lyrics-track: …')`。
+  - `getLyrics` 遇到無效軌道時忽略它，並在控制台警告。
 - `parse` 的返回值：
-  - `lines` 是冻结的 `FoliumLine[]`，不套用户的歌词显示过滤。
-  - `isWordByWord` 表示时间来自真实的逐字标记，而不是宿主按行估算的。
+  - `lines` 是凍結的 `FoliumLine[]`，不套使用者的歌詞顯示過濾。
+  - `isWordByWord` 表示時間來自真實的逐字標記，而不是宿主按行估算的。
 
-`mount` 定义在模块顶层时拿不到 `folium`，在注册时包一层：`mount: (container, ctx) => mountMine(folium, container, ctx)`，
-见 `sample-aurora-visualizer`。
+`mount` 定義在模組頂層時拿不到 `folium`，在註冊時包一層：`mount: (container, ctx) => mountMine(folium, container, ctx)`，
+見 `sample-aurora-visualizer`。
 
 ### tunings
 
-内置模式在 registry 里声明 `foliumTunables`（键 → `{ min, max, identity }`），这些键名就是公开 API。
-目前只有「商籁」（`sonnet`）声明了 11 个倍率键（`cameraScale`、`motionScale`、`breathScale`、`parallaxScale`、
+內建模式在 registry 裡宣告 `foliumTunables`（鍵 → `{ min, max, identity }`），這些鍵名就是公開 API。
+目前只有「商籟」（`sonnet`）聲明瞭 11 個倍率鍵（`cameraScale`、`motionScale`、`breathScale`、`parallaxScale`、
 `mgSwimScale`、`driftScale`、`caScale`、`ghostScale`、`transitionMotionScale`、`transitionBlurScale`、
-`transitionGlitchScale`，范围 0~3，恒等值 1）。
+`transitionGlitchScale`，範圍 0~3，恆等值 1）。
 
 ```js
 folium.registries.tunings.register({ id: 'deep', target: 'sonnet', label: {…}, settings: [{ key: 'cameraScale', type: 'number', min: 0, max: 3 }] });
 ```
 
-只接受目标声明过的数值键，范围取两者交集；**同一目标的同一个键只归一个模组**，后注册的冲突项被丢弃并报告。
-卡片出现在目标模式的设置卡片下面，值持久化并进入导出。
+只接受目標宣告過的數值鍵，範圍取兩者交集；**同一目標的同一個鍵只歸一個模組**，後註冊的衝突項被丟棄並報告。
+卡片出現在目標模式的設定卡片下面，值持久化並進入匯出。
 
 ### backgrounds
 
-`mount(container, ctx: FoliumBackgroundContext)`，没有歌词和时钟：`staticMode`、`isPaused()`、`getTheme()`、
-`getSettings()`、`getCoverUrl()`、`audio`（同上），`onChange()` 在暂停、主题、设置、封面变化时回调。可带 `settings` / `settingsPanel`。
-透明表面（OBS、透明导出）下宿主不渲染背景。
+`mount(container, ctx: FoliumBackgroundContext)`，沒有歌詞和時鐘：`staticMode`、`isPaused()`、`getTheme()`、
+`getSettings()`、`getCoverUrl()`、`audio`（同上），`onChange()` 在暫停、主題、設定、封面變化時回撥。可帶 `settings` / `settingsPanel`。
+透明表面（OBS、透明匯出）下宿主不渲染背景。
 
 ### stageLayers（需 `stageLayers`）
 
@@ -444,58 +444,58 @@ folium.registries.stageLayers.register({ id: 'video', slot: 'player.stage.back',
 
 | slot | 位置 |
 | --- | --- |
-| `player.stage.back` | 背景之上、歌词之下 |
-| `player.stage.front` | 歌词之上、播放器控件之下 |
-| `app.overlay` | 整个应用最上层 |
+| `player.stage.back` | 背景之上、歌詞之下 |
+| `player.stage.front` | 歌詞之上、播放器控制元件之下 |
+| `app.overlay` | 整個應用最上層 |
 
-只在真实播放页渲染（预览、OBS、导出窗口里没有）。默认**不拦截指针**：要点击的元素自己设 `pointer-events: auto`；
-`interactive: true` 则整层接管指针。ctx 同 visualizer 的 `FoliumStageContext`。
+只在真實播放頁渲染（預覽、OBS、匯出窗口裡沒有）。預設**不攔截指標**：要點選的元素自己設 `pointer-events: auto`；
+`interactive: true` 則整層接管指標。ctx 同 visualizer 的 `FoliumStageContext`。
 
 ### settingsSections
 
 ```js
 const section = folium.registries.settingsSections.register({ id: 'prefs', label: {…}, description: {…}, settings: [...] });
-section.settings.get();           // 当前值（已合并默认值）
-section.settings.onChange(fn);    // 值变化时回调
+section.settings.get();           // 當前值（已合併預設值）
+section.settings.onChange(fn);    // 值變化時回撥
 ```
 
-显示在模组面板里：展开该模组即可看到，位于它的命令卡片上方。导出窗口里同样可用（只读值）。
+顯示在模組面板裡：展開該模組即可看到，位於它的命令卡片上方。匯出窗口裡同樣可用（只讀值）。
 
-#### 密钥字段（secret，1.7）
+#### 金鑰欄位（secret，1.7）
 
-用户要填自己的 API 密钥、令牌这类东西时，用 `type: 'secret'`，不要用 `text`，也不要用 `settingsPanel` 自绘再存进 `folium.storage`：
-`text` 的值和其它设置值存在同一张表里，随视觉配置导出、交给导出窗口，设置页也是明文显示。
+使用者要填自己的 API 金鑰、令牌這類東西時，用 `type: 'secret'`，不要用 `text`，也不要用 `settingsPanel` 自繪再存進 `folium.storage`：
+`text` 的值和其它設定值存在同一張表裡，隨視覺配置匯出、交給匯出視窗，設定頁也是明文顯示。
 
 ```js
 const section = folium.registries.settingsSections.register({
-  id: 'service', label: { 'zh-CN': '服务', en: 'Service' },
+  id: 'service', label: { 'zh-TW': '服務', en: 'Service' },
   settings: [
-    { key: 'apiKey', type: 'secret', label: { 'zh-CN': 'API 密钥', en: 'API key' }, placeholder: 'sk-…' },
+    { key: 'apiKey', type: 'secret', label: { 'zh-TW': 'API 金鑰', en: 'API key' }, placeholder: 'sk-…' },
     { key: 'model', type: 'text', label: { en: 'Model' }, defaultValue: 'default' },
   ],
 });
-section.settings.get();                    // { model: 'default' }：没有 apiKey
-const key = await folium.secrets.get('apiKey');   // 字符串，没填时是 null
-folium.secrets.subscribe((changedKey) => { /* 只给 key，不给值 */ });
+section.settings.get();                    // { model: 'default' }：沒有 apiKey
+const key = await folium.secrets.get('apiKey');   // 字串，沒填時是 null
+folium.secrets.subscribe((changedKey) => { /* 只給 key，不給值 */ });
 ```
 
-- **只能用在设置分区里。** visualizer / background 的设置、tunings、命令参数里的 `secret` 字段按未知类型丢弃，「设置 → 模组」里这个模组那一行写明原因。
-- **表单**：密码输入框，保存后不再显示值，只显示「已设置 / 未设置」和「清除」；宿主从不把存着的值取回窗口里画。
-  「恢复默认」不动密钥，分区里只有 `secret` 字段（又没有 `settingsPanel`）时不显示这个按钮。`secret` 字段的 `defaultValue` 被忽略。
-- **值不是分区设置值的一部分**：`settings.get()` 里没有它，`settings.set` 忽略它，它不进视觉配置的导入导出、导出窗口和日志。
-  导入的视觉配置里带了同名字段时直接忽略。字段原来是 `text`、改成 `secret` 之后，表里存着的旧值被删掉，不会搬进密钥存储：它可能已经随配置导出过，让用户重新填一次。
-- **读写**：client 用 `folium.secrets`，main 入口用 `api.secrets`，两边和设置表单是同一份，只能读写本模组自己的，不需要权限。
-  - `get(key)` 给值或 `null`（没填，或系统的凭据存储暂时解不开）；`has(key)` 只说有没有；`set(key, value)` 存，`null` 或空串清除；
-    值必须是字符串，最长 8 KB（UTF-8），超了拒绝为 `secret-too-large:8192`。
-  - `subscribe(listener)` 在任何一方（设置表单、client、main 入口）存或清除之后调用，参数只有 key；模组停掉时宿主替你取消。
-  - key 必须是本模组某个设置分区里声明为 `secret` 的，否则拒绝为 `secret-undeclared:<key>`。宿主是在 client 登记分区时才知道这些 key 的，
-    而每次启动 Folia，main 入口都比 client 先启动：client 登记之前，存着值的 key 照常读写，没有值的 key `get` 给 `null`、`has` 给 `false`，
-    `set` 它拒绝为 `secret-undeclared:<key>`（等 client 登记之后再写）。同一次运行里重载模组不受影响，宿主还记得这些 key。
-  - 导出窗口里 `get` / `has` / `set` 拒绝为 `secrets-unavailable-in-export-context`，`subscribe` 从不调用。
-- **存在哪**：主进程用系统的凭据存储加密（Windows 的 DPAPI、macOS 的钥匙串、Linux 的 libsecret 或 kwallet），只有密文写进
-  `<userData>/mods-data/<id>/secrets.json`（在 `api.storage.paths.data` 之外，算进模组面板的「数据」占用）。
-  系统没有可用的凭据存储（Linux 退回 `basic_text`）时只放内存，本次运行有效，表单会提示重启后要重新填；这时不会明文写盘。
-- **兼容**：Folium 1.6 的宿主不认识 `secret`，会丢掉这个字段；分区丢完字段一个不剩时 `register` 抛错。声明之前先检查 `folium.host.folium.minor >= 7`。
+- **只能用在設定分割槽裡。** visualizer / background 的設定、tunings、命令引數裡的 `secret` 欄位按未知型別丟棄，「設定 → 模組」裡這個模組那一行寫明原因。
+- **表單**：密碼輸入框，儲存後不再顯示值，只顯示「已設定 / 未設定」和「清除」；宿主從不把存著的值取回窗口裡畫。
+  「恢復預設」不動金鑰，分割槽裡只有 `secret` 欄位（又沒有 `settingsPanel`）時不顯示這個按鈕。`secret` 字段的 `defaultValue` 被忽略。
+- **值不是分割槽設定值的一部分**：`settings.get()` 裡沒有它，`settings.set` 忽略它，它不進視覺配置的匯入匯出、匯出視窗和日誌。
+  匯入的視覺配置裡帶了同名欄位時直接忽略。欄位原來是 `text`、改成 `secret` 之後，表裡存著的舊值被刪掉，不會搬進金鑰儲存：它可能已經隨配置匯出過，讓使用者重新填一次。
+- **讀寫**：client 用 `folium.secrets`，main 入口用 `api.secrets`，兩邊和設定表單是同一份，只能讀寫本模組自己的，不需要許可權。
+  - `get(key)` 給值或 `null`（沒填，或系統的憑據儲存暫時解不開）；`has(key)` 只說有沒有；`set(key, value)` 存，`null` 或空串清除；
+    值必須是字串，最長 8 KB（UTF-8），超了拒絕為 `secret-too-large:8192`。
+  - `subscribe(listener)` 在任何一方（設定表單、client、main 入口）存或清除之後呼叫，引數只有 key；模組停掉時宿主替您取消。
+  - key 必須是本模組某個設定分割槽裡宣告為 `secret` 的，否則拒絕為 `secret-undeclared:<key>`。宿主是在 client 登記分割槽時才知道這些 key 的，
+    而每次啟動 Folia，main 入口都比 client 先啟動：client 登記之前，存著值的 key 照常讀寫，沒有值的 key `get` 給 `null`、`has` 給 `false`，
+    `set` 它拒絕為 `secret-undeclared:<key>`（等 client 登記之後再寫）。同一次執行裡過載模組不受影響，宿主還記得這些 key。
+  - 匯出窗口裡 `get` / `has` / `set` 拒絕為 `secrets-unavailable-in-export-context`，`subscribe` 從不呼叫。
+- **存在哪**：主程序用系統的憑據儲存加密（Windows 的 DPAPI、macOS 的鑰匙串、Linux 的 libsecret 或 kwallet），只有密文寫進
+  `<userData>/mods-data/<id>/secrets.json`（在 `api.storage.paths.data` 之外，算進模組面板的「資料」佔用）。
+  系統沒有可用的憑據儲存（Linux 退回 `basic_text`）時只放記憶體，本次執行有效，表單會提示重啟後要重新填；這時不會明文寫盤。
+- **兼容**：Folium 1.6 的宿主不認識 `secret`，會丟掉這個欄位；分割槽丟完欄位一個不剩時 `register` 拋錯。宣告之前先檢查 `folium.host.folium.minor >= 7`。
 
 ### commands
 
@@ -503,46 +503,46 @@ folium.secrets.subscribe((changedKey) => { /* 只给 key，不给值 */ });
 folium.registries.commands.register({ id: 'toggle', label: {…}, description: {…}, keywords: ['…'], params: [...], run: async ({ values }) => result });
 ```
 
-出现在模组面板（带参数表单）与命令面板：无参数的命令直接执行；有参数的打开表单。`run` 在渲染端执行，
-需要 Node 的工作请经 `folium.rpc` 交给 main。返回值会作为结果摘要显示（字符串、`{ outputPath }` 或 `{ message }`）。
+出現在模組面板（帶參數列單）與命令面板：無引數的命令直接執行；有引數的開啟表單。`run` 在渲染端執行，
+需要 Node 的工作請經 `folium.rpc` 交給 main。返回值會作為結果摘要顯示（字串、`{ outputPath }` 或 `{ message }`）。
 
-#### 系统级全局快捷键（globalShortcut，1.7）
+#### 系統級全域性快捷鍵（globalShortcut，1.7）
 
 ```js
 folium.registries.commands.register({
-  id: 'ping', label: { en: 'Ping main entry', 'zh-CN': '让 main 入口回一声' },
+  id: 'ping', label: { en: 'Ping main entry', 'zh-TW': '讓 main 入口回一聲' },
   globalShortcut: true,
   run: async () => { const reply = await folium.rpc.call('ping'); folium.ui.toast(String(reply)); },
 });
 ```
 
-标了 `globalShortcut: true` 的命令会出现在桌面版「设置 → 快捷操作 → 全局快捷键」每个槽位的命令下拉框里，排在宿主的播放命令后面，
-名字前面带模组名。键由用户自己按出来：修饰键（Ctrl、Alt、Shift、Win/Command）自选，再加一个字母、数字、功能键、
-空格、方向键，或者退格、删除这类单键，共 5 个槽位；只有一个修饰键、只按 Shift、会打出字符或选中文字的组合、Win/Command 少于三个修饰键的组合和系统自己留着的组合（Alt+F4、Ctrl+Alt+F1 等）当场拒绝，重复组合、被别的程序占用的组合都按宿主的规则在设置里显示。
-模组看不到也选不了键，所以不需要权限，也不在确认窗口里申报：用户绑键这一步就是同意。
+標了 `globalShortcut: true` 的命令會出現在桌面版「設定 → 快捷操作 → 全域性快捷鍵」每個槽位的命令下拉框裡，排在宿主的播放命令後面，
+名字前面帶模組名。鍵由使用者自己按出來：修飾鍵（Ctrl、Alt、Shift、Win/Command）自選，再加一個字母、數字、功能鍵、
+空格、方向鍵，或者退格、刪除這類單鍵，共 5 個槽位；只有一個修飾鍵、只按 Shift、會打出字元或選中文字的組合、Win/Command 少於三個修飾鍵的組合和系統自己留著的組合（Alt+F4、Ctrl+Alt+F1 等）當場拒絕，重複組合、被別的程式佔用的組合都按宿主的規則在設定裡顯示。
+模組看不到也選不了鍵，所以不需要許可權，也不在確認窗口裡申報：使用者綁鍵這一步就是同意。
 
-- 只对没有 `params` 的命令有效（按一下键填不了表单）；带参数的命令宿主忽略这个标记，在控制台提醒一次。
-- 按下时执行 `run`，`values` 是空对象；结果不显示，需要反馈时自己用 `folium.ui.toast`。`run` 抛错或 reject 记进模组面板里这个模组的故障记录，不弹窗。
-- Folia 在后台时也会触发，所以只放不看窗口也说得通的动作。
-- 模组停用、卸载或还在启动时，绑定保留但键不注册，设置行显示「模组未启用」；命令重新登记后自动恢复，不用重绑。
-  模组运行着却不再提供这条命令（改了 id、去掉标记、加了参数）时，设置行显示「模组现在没有提供这条命令」。
-- 原生 Wayland 下暂不提供：那里由桌面环境的快捷键门户（portal）接管，宿主交过去的是固定的播放命令整表，设置页不列模组命令。
-- 不要在 main 入口 `require('electron').globalShortcut` 自己注册热键：会绕开上面这些规则，在 Windows 上独占别的程序的组合键，
-  还可能先占走宿主自己的键；`globalShortcut.unregisterAll()` 会把宿主的键一起清掉。媒体键归宿主的 Media Session，不要抢。
+- 只對沒有 `params` 的命令有效（按一下鍵填不了表單）；帶引數的命令宿主忽略這個標記，在控制台提醒一次。
+- 按下時執行 `run`，`values` 是空物件；結果不顯示，需要意見回饋時自己用 `folium.ui.toast`。`run` 拋錯或 reject 記進模組面板裡這個模組的故障記錄，不彈窗。
+- Folia 在後臺時也會觸發，所以只放不看視窗也說得通的動作。
+- 模組停用、解除安裝或還在啟動時，繫結保留但鍵不註冊，設定行顯示「模組未啟用」；命令重新登記後自動恢復，不用重綁。
+  模組執行著卻不再提供這條命令（改了 id、去掉標記、加了引數）時，設定行顯示「模組現在沒有提供這條命令」。
+- 原生 Wayland 下暫不提供：那裡由桌面環境的快捷鍵門戶（portal）接管，宿主交過去的是固定的播放命令整表，設定頁不列模組命令。
+- 不要在 main 入口 `require('electron').globalShortcut` 自己註冊熱鍵：會繞開上面這些規則，在 Windows 上獨佔別的程式的組合鍵，
+  還可能先佔走宿主自己的鍵；`globalShortcut.unregisterAll()` 會把宿主的鍵一起清掉。媒體鍵歸宿主的 Media Session，不要搶。
 
 ### playerPanelTabs
 
-`mount(container, ctx: FoliumPanelContext)`；标题取 `label`。`folium.ui.openPlayerPanel('<id>')`
-可以直接打开它。模组停用时若正开着它，面板回到封面页。
+`mount(container, ctx: FoliumPanelContext)`；標題取 `label`。`folium.ui.openPlayerPanel('<id>')`
+可以直接開啟它。模組停用時若正開著它，面板回到封面頁。
 
-1.9 起可以用 `icon` 给标签指定图标，写 lucide 图标名，和 `folium.ui.icon` 用的是同一套名字（例如 `'message-circle'`）。
-面板窄到放不下文字时，没选中的标签只显示图标，几个模组的标签靠它区分。不写 `icon`、或者写了宿主这版 lucide 里没有的名字，
-标签用拼图图标，不报错；旧宿主忽略这个字段。
+1.9 起可以用 `icon` 給標籤指定圖示，寫 lucide 圖示名，和 `folium.ui.icon` 用的是同一套名字（例如 `'message-circle'`）。
+面板窄到放不下文字時，沒選中的標籤只顯示圖示，幾個模組的標籤靠它區分。不寫 `icon`、或者寫了宿主這版 lucide 裡沒有的名字，
+標籤用拼圖圖示，不報錯；舊宿主忽略這個欄位。
 
 ```js
 folium.registries.playerPanelTabs.register({
   id: 'comments',
-  label: { 'zh-CN': '评论', en: 'Comments' },
+  label: { 'zh-TW': '評論', en: 'Comments' },
   icon: 'message-circle',
   order: 120,
   mount(container, ctx) { /* … */ },
@@ -554,525 +554,525 @@ folium.registries.playerPanelTabs.register({
 ```js
 folium.registries.homeTabs.register({
   id: 'console',
-  label: { 'zh-CN': '播放控制台', en: 'Playback console' },
+  label: { 'zh-TW': '播放控制台', en: 'Playback console' },
   order: 300,
-  mount(container, ctx) { /* … */ return () => { /* 离开页面时清理 */ }; },
+  mount(container, ctx) { /* … */ return () => { /* 離開頁面時清理 */ }; },
 });
 folium.ui.openHomeTab('console');
 ```
 
-- 入口接在 Grid 与 Bravais 首页导航的原生页签后面，原生页签的顺序不变；模组页面之间按 `order`（缺省 500）排，同值按 id。
-  TUI 首页没有入口，但 `openHomeTab` 打开的页面同样会盖在它上面。
-- 选中后宿主盖上一整页：顶部是宿主的页头（返回按钮、原生页签和模组页签），下面是模组的容器，在 ShadowRoot 里、大小确定。
-  页头让出自绘标题栏的 32px 拖拽区，整块可点。原生首页保持挂载但不可交互，返回后页签和状态都还在。
-  页面开着时主动打开集合（搜索结果、播放页面板里点专辑或歌手等）会先关闭页面。
-- `ctx` 与 playerPanelTabs 相同（[`FoliumPanelContext`](../docs/folium/api.md#foliumpanelcontext)）；换界面语言时以新的 `ctx.locale` 重新挂载。
-- 离开页面时调用 mount 返回的清理函数。首页整个藏起（切到播放页）时页面也卸载，回到首页时它仍开着，重新挂载。
-  注销显示中的入口、停用模组，都会立刻回到原生首页。
-- `openHomeTab(id)` 先切到首页再打开页面，只接受本模组已注册的本地 id，否则抛 `home-tab-not-registered:<id>`。
-  导出窗口里注册是空操作，`openHomeTab` 抛 `ui-unavailable-in-export-context`。
-- 页面开着时，页面里的按键不会触发宿主的全局快捷键（直接输入搜索、切页签等），只有 Ctrl+K（macOS 为 Cmd+K）放行给命令面板；
-  Bravais 下的 F6 / Shift+F6 由宿主接着切换首页页签。打开页面时不抢设置、命令面板等窗口的焦点。
-  键盘焦点的细节（Tab 绕回、F6、焦点归还）见 [首页页面](../docs/folium/home-tabs.md)。
+- 入口接在 Grid 與 Bravais 首頁導航的原生頁籤後面，原生頁籤的順序不變；模組頁面之間按 `order`（缺省 500）排，同值按 id。
+  TUI 首頁沒有入口，但 `openHomeTab` 開啟的頁面同樣會蓋在它上面。
+- 選中後宿主蓋上一整頁：頂部是宿主的頁頭（返回按鈕、原生頁籤和模組頁籤），下面是模組的容器，在 ShadowRoot 里、大小确定。
+  頁頭讓出自繪標題欄的 32px 拖拽區，整塊可點。原生首頁保持掛載但不可互動，返回後頁籤和狀態都還在。
+  頁面開著時主動開啟集合（搜尋結果、播放頁面板裡點專輯或歌手等）會先關閉頁面。
+- `ctx` 與 playerPanelTabs 相同（[`FoliumPanelContext`](../docs/folium/api.md#foliumpanelcontext)）；換介面語言時以新的 `ctx.locale` 重新掛載。
+- 離開頁面時呼叫 mount 返回的清理函式。首頁整個藏起（切到播放頁）時頁面也解除安裝，回到首頁時它仍開著，重新掛載。
+  登出顯示中的入口、停用模組，都會立刻回到原生首頁。
+- `openHomeTab(id)` 先切到首頁再開啟頁面，只接受本模組已註冊的本地 id，否則拋 `home-tab-not-registered:<id>`。
+  匯出窗口裡註冊是空操作，`openHomeTab` 拋 `ui-unavailable-in-export-context`。
+- 頁面開著時，頁面裡的按鍵不會觸發宿主的全域性快捷鍵（直接輸入搜尋、切頁籤等），只有 Ctrl+K（macOS 為 Cmd+K）放行給命令面板；
+  Bravais 下的 F6 / Shift+F6 由宿主接著切換首頁頁籤。開啟頁面時不搶設定、命令面板等視窗的焦點。
+  鍵盤焦點的細節（Tab 繞回、F6、焦點歸還）見 [首頁頁面](../docs/folium/home-tabs.md)。
 
-### progressButtons 与 progressLayers
+### progressButtons 與 progressLayers
 
-两者共用 `FoliumProgressContext`：`playbackTime`（播放时钟，`seek` 收的就是这个时间）和 `onPlaybackTime(cb)`、`getDuration()`、
-`timeToRatio(t)`、`seek(t)`、`getColors()`（宿主进度条的颜色）、`onChange()`（时长或颜色变化）。三处进度条（悬浮控件两处、Lattice）
-都渲染同一个宿主组件，所以扩展会同时出现在三处。
+兩者共用 `FoliumProgressContext`：`playbackTime`（播放時鐘，`seek` 收的就是這個時間）和 `onPlaybackTime(cb)`、`getDuration()`、
+`timeToRatio(t)`、`seek(t)`、`getColors()`（宿主進度條的顏色）、`onChange()`（時長或顏色變化）。三處進度條（懸浮控制元件兩處、Lattice）
+都渲染同一個宿主元件，所以擴充套件會同時出現在三處。
 
-- `progressButtons`：`slot` 为 `progress.leading` 或 `progress.trailing`，容器按内容大小排布。
-  `hideWhenCollapsed: true` 让按钮不出现在收起状态的悬浮胶囊里，只在展开的胶囊和 Lattice 显示；
-  收起的胶囊很窄，按钮多了会把进度条挤短。
-- `progressLayers`：容器铺满轨道且**不拦截指针**，拖动进度照常可用；标记等需要点击的元素自己设 `pointer-events: auto`。
-- 两者容器里的点击由宿主拦在容器内，不会冒泡到外层（悬浮控件的胶囊点击会跳到播放页），模组不需要自己 `stopPropagation()`。
+- `progressButtons`：`slot` 為 `progress.leading` 或 `progress.trailing`，容器按內容大小排布。
+  `hideWhenCollapsed: true` 讓按鈕不出現在收起狀態的懸浮膠囊裡，只在展開的膠囊和 Lattice 顯示；
+  收起的膠囊很窄，按鈕多了會把進度條擠短。
+- `progressLayers`：容器鋪滿軌道且**不攔截指標**，拖動進度照常可用；標記等需要點選的元素自己設 `pointer-events: auto`。
+- 兩者容器裡的點選由宿主攔在容器內，不會冒泡到外層（懸浮控制元件的膠囊點選會跳到播放頁），模組不需要自己 `stopPropagation()`。
 
-### styles 与公开 part
+### styles 與公開 part
 
 ```js
 folium.registries.styles.register({ id: 'look', css: '[data-folium-part="progress.fill"] { background: linear-gradient(90deg, #8b5cf6, #22c55e); }' });
 ```
 
-CSS 放进 `@layer folium-mods`（在 Tailwind 各层之后声明），不用 `!important` 就能覆盖宿主样式；模组撤下时样式同时撤下。
-**稳定的目标只有公开 part**；宿主元素上的其它 class 与结构都不是 API。
+CSS 放進 `@layer folium-mods`（在 Tailwind 各層之後宣告），不用 `!important` 就能覆蓋宿主樣式；模組撤下時樣式同時撤下。
+**穩定的目標只有公開 part**；宿主元素上的其它 class 與結構都不是 API。
 
 | part | 元素 |
 | --- | --- |
-| `progress.root` | 整条进度条（颜色变量 `--folium-progress-fill / -track / -text` 定义在这里） |
-| `progress.track` | 轨道 |
+| `progress.root` | 整條進度條（顏色變數 `--folium-progress-fill / -track / -text` 定義在這裡） |
+| `progress.track` | 軌道 |
 | `progress.fill` | 已播放部分 |
-| `progress.thumb` | 滑块（默认 `opacity: 0`，样式里设为可见即出现） |
-| `progress.time` / `progress.duration` | 当前时间 / 总时长 |
+| `progress.thumb` | 滑塊（預設 `opacity: 0`，樣式裡設為可見即出現） |
+| `progress.time` / `progress.duration` | 當前時間 / 總時長 |
 
-**公开变量**：`--folium-player-bar-extra`（长度，默认 `0px`）把悬浮胶囊加宽这么多，展开和收起两种状态都生效，
-超出视口时截止。用来补回在进度条两侧加按钮后被压短的轨道：
+**公開變數**：`--folium-player-bar-extra`（長度，預設 `0px`）把懸浮膠囊加寬這麼多，展開和收起兩種狀態都生效，
+超出視口時截止。用來補回在進度條兩側加按鈕後被壓短的軌道：
 `folium.registries.styles.register({ id: 'wider', css: ':root { --folium-player-bar-extra: 56px; }' })`。
-这个变量只有一个值，几个模组同时设置时后注册的生效。
+這個變數只有一個值，幾個模組同時設定時後註冊的生效。
 
-窗口窄于 960 px 时胶囊进紧凑档（`<html data-bottom-layout="compact">`）：最宽 520 px 再加这个变量，两侧至少留 12 px；
-收起时左半边是歌曲的封面和歌名，进度条是歌名下的细条（不显示时间，`hideWhenCollapsed` 的按钮照样不出），
-歌曲卡片设成限时或不显示时换回带时间的那条；展开后是完整的进度行。面板按钮挂在胶囊右端，`player.layout` 里
-它们仍是各自的障碍物。
+窗口窄于 960 px 時膠囊進緊湊檔（`<html data-bottom-layout="compact">`）：最寬 520 px 再加這個變數，兩側至少留 12 px；
+收起時左半邊是歌曲的封面和歌名，進度條是歌名下的細條（不顯示時間，`hideWhenCollapsed` 的按鈕照樣不出），
+歌曲卡片設成限時或不顯示時換回帶時間的那條；展開後是完整的進度行。面板按鈕掛在膠囊右端，`player.layout` 里
+它們仍是各自的障礙物。
 
 ## 事件
 
-`folium.events.on(type, handler, { priority })`，优先级 `highest / high / normal / low / lowest`，同级按注册顺序。
-每个处理器单独隔离错误；同步处理器超过 16ms 会记警告。
+`folium.events.on(type, handler, { priority })`，優先順序 `highest / high / normal / low / lowest`，同級按註冊順序。
+每個處理器單獨隔離錯誤；同步處理器超過 16ms 會記警告。
 
-**通知**（只读、冻结、事后发出）：
+**通知**（只讀、凍結、事後發出）：
 
-| 事件 | 载荷 |
+| 事件 | 載荷 |
 | --- | --- |
 | `playback.songChanged` | `{ song }` |
 | `playback.stateChanged` | `{ state: 'playing' \| 'paused' \| 'stopped' }` |
 | `playback.seeked` | `{ position }` |
 | `lyrics.loaded` | `{ song, lines }` |
 | `app.viewChanged` | `{ view }` |
-| `visualizer.modeChanged` | `{ mode, origin }`，每次切换发一次；`origin` 是 1.8 加的，说是谁换的（`user` / `mod`）。见 [folium.visualizer](#foliumvisualizer18) |
+| `visualizer.modeChanged` | `{ mode, origin }`，每次切換髮一次；`origin` 是 1.8 加的，說是誰換的（`user` / `mod`）。見 [folium.visualizer](#foliumvisualizer18) |
 | `theme.changed` | `{ theme }` |
-| `theme.overrideChanged` | 1.10。`{ override, origin }`：屏幕上是谁的主题变了，或 `apply` 能不能改它变了；`origin` 说是谁（`user` / `mod` / `host`），同一任务合成一次。见 [folium.theme](#foliumtheme110) |
-| `playback.likeChanged` | `{ liked }`，`getState().liked` 变了（喜爱、取消喜爱，或换到喜爱状态不同的歌） |
-| `playback.volumeChanged` | `{ volume, muted }`，音量或静音开关变了，不论是谁改的；`volume` 在 0–1 |
-| `playback.loopModeChanged` | `{ mode }`：`'off'`、`'all'`（列表循环）或 `'one'`（单曲循环） |
-| `playback.queueChanged` | `{ length, currentIndex, version, byThisMod }`，队列变了或显示中的歌在队列里换了位置；只是轮廓，歌曲用 `playback.getQueue()` 读。同一个任务里的多次变化合成一次，不按载荷去重（打乱后长度和位置可能都没变）。1.7 起多出 `version`（队列版本，和 `getQueue()` 的一样）与 `byThisMod`（只在本模组 `replaceQueue` 排出的那一个事件里为 `true`，见 [replaceQueue](#服务)）；automix 过渡结束时也发一次 |
-| `playback.failed` | `{ song, reason, phase, willAutoSkip }`，一首歌放不了，见下 |
-| `account.changed` | 1.7。`FoliumAccountState`（`{ providerId, status, user, accountKey }`），某个在线音源有人登录、退出或换了号，见 [folium.account](#foliumaccount17) |
-| `equalizer.changed` | 1.7。`{ state, origin }`：均衡器变了（开关、模式、增益、`hostPlaysAudio`、`writable`），`origin` 说是谁改的（`user` / `command` / `mod` / `host`），同一任务合成一次。见 [folium.equalizer](#foliumequalizer17) |
-| `visualizer.renderQualityChanged` | 1.8。`{ quality, origin }`：歌词画布的全局分辨率或抗锯齿变了，`origin` 说是谁改的（`user` / `mod`），同一任务合成一次。见 [folium.visualizer](#foliumvisualizer18) |
-| `visualizer.tuningChanged` | 1.8。`{ mode, tuning, origin }`：某个内置模式对模组开放的样式参数变了，同一任务每个模式合成一次。见 [folium.visualizer](#foliumvisualizer18) |
-| `visualizer.beatEffectsChanged` | 1.8。`{ state, origin }`：智能动感效果或智能动感模式开关变了，同一任务合成一次。见 [folium.visualizer](#foliumvisualizer18) |
-| `visualizer.backgroundChanged` | 1.9。`{ background, origin }`：背景类型变了，同一任务合成一次。见[背景类型与动画强度](#背景类型与动画强度19) |
-| `visualizer.animationIntensityChanged` | 1.9。`{ intensity, origin }`：动画强度变了。见[背景类型与动画强度](#背景类型与动画强度19) |
+| `theme.overrideChanged` | 1.10。`{ override, origin }`：螢幕上是誰的主題變了，或 `apply` 能不能改它變了；`origin` 說是誰（`user` / `mod` / `host`），同一任務合成一次。見 [folium.theme](#foliumtheme110) |
+| `playback.likeChanged` | `{ liked }`，`getState().liked` 變了（喜愛、取消喜愛，或換到喜愛狀態不同的歌） |
+| `playback.volumeChanged` | `{ volume, muted }`，音量或靜音開關變了，不論是誰改的；`volume` 在 0–1 |
+| `playback.loopModeChanged` | `{ mode }`：`'off'`、`'all'`（列表迴圈）或 `'one'`（單曲迴圈） |
+| `playback.queueChanged` | `{ length, currentIndex, version, byThisMod }`，佇列變了或顯示中的歌在佇列裡換了位置；只是輪廓，歌曲用 `playback.getQueue()` 讀。同一個任務裡的多次變化合成一次，不按載荷去重（打亂後長度和位置可能都沒變）。1.7 起多出 `version`（佇列版本，和 `getQueue()` 的一樣）與 `byThisMod`（只在本模組 `replaceQueue` 排出的那一個事件裡為 `true`，見 [replaceQueue](#服務)）；automix 過渡結束時也發一次 |
+| `playback.failed` | `{ song, reason, phase, willAutoSkip }`，一首歌放不了，見下 |
+| `account.changed` | 1.7。`FoliumAccountState`（`{ providerId, status, user, accountKey }`），某個線上音源有人登入、退出或換了號，見 [folium.account](#foliumaccount17) |
+| `equalizer.changed` | 1.7。`{ state, origin }`：均衡器變了（開關、模式、增益、`hostPlaysAudio`、`writable`），`origin` 說是誰改的（`user` / `command` / `mod` / `host`），同一任務合成一次。見 [folium.equalizer](#foliumequalizer17) |
+| `visualizer.renderQualityChanged` | 1.8。`{ quality, origin }`：歌詞畫布的全域性解析度或抗鋸齒變了，`origin` 說是誰改的（`user` / `mod`），同一任務合成一次。見 [folium.visualizer](#foliumvisualizer18) |
+| `visualizer.tuningChanged` | 1.8。`{ mode, tuning, origin }`：某個內建模式對模組開放的樣式引數變了，同一任務每個模式合成一次。見 [folium.visualizer](#foliumvisualizer18) |
+| `visualizer.beatEffectsChanged` | 1.8。`{ state, origin }`：智慧動感效果或智慧動感模式開關變了，同一任務合成一次。見 [folium.visualizer](#foliumvisualizer18) |
+| `visualizer.backgroundChanged` | 1.9。`{ background, origin }`：背景型別變了，同一任務合成一次。見[背景型別與動畫強度](#背景型別與動畫強度19) |
+| `visualizer.animationIntensityChanged` | 1.9。`{ intensity, origin }`：動畫強度變了。見[背景型別與動畫強度](#背景型別與動畫強度19) |
 
-**`playback.failed`**只在用户看得见「这首歌放不了」时报一次：
+**`playback.failed`**只在使用者看得見「這首歌放不了」時報一次：
 
-- 宿主自己的自动重试（网络错误、超时之后的几次重试）都失败了才报，中间几次不报。恢复上次播放时有备用源静默接管的，不报。
-  点歌或恢复还在加载时用户又点了别的歌的，前一首的失败不提示也不报。
-- `song` 是放不了的那首（`play` 时是点的那首，其余是当前歌曲），不知道是哪首时为 `null`。
-- `phase` 说的是在哪一步失败：
-  - `play`：点歌时宿主拿不到能播放的音源（需要登录或会员、已下架、取不到播放地址、本地文件找不到等）。
-  - `restore`：启动时恢复上次的播放，同样是拿不到音源。
-  - `mid-playback`：播放器在媒体本身上出错（加载不下来、解不了码或中途断流）。媒体出错一律算这一类，所以刚点的或刚恢复的歌
-    还没出声就出错，报的也是 `mid-playback`，不是 `play`。
-- `reason` 是粗分的五类，宿主自己的原因码不是 API：
-  - `auth`：需要登录，或登录已过期。
-  - `restricted`：需要会员、需要购买、当前账号没有播放权限、只能试听，或所在地区不能播放。
+- 宿主自己的自動重試（網路錯誤、超時之後的幾次重試）都失敗了才報，中間幾次不報。恢復上次播放時有備用源靜默接管的，不報。
+  點歌或恢復還在載入時使用者又點了別的歌的，前一首的失敗不提示也不報。
+- `song` 是放不了的那首（`play` 時是點的那首，其餘是當前歌曲），不知道是哪首時為 `null`。
+- `phase` 說的是在哪一步失敗：
+  - `play`：點歌時宿主拿不到能播放的音源（需要登入或會員、已下架、取不到播放地址、本地檔案找不到等）。
+  - `restore`：啟動時恢復上次的播放，同樣是拿不到音源。
+  - `mid-playback`：播放器在媒體本身上出錯（載入不下來、解不了碼或中途斷流）。媒體出錯一律算這一類，所以剛點的或剛恢復的歌
+    還沒出聲就出錯，報的也是 `mid-playback`，不是 `play`。
+- `reason` 是粗分的五類，宿主自己的原因碼不是 API：
+  - `auth`：需要登入，或登入已過期。
+  - `restricted`：需要會員、需要購買、當前帳號沒有播放許可權、只能試聽，或所在地區不能播放。
   - `taken-down`：歌曲已下架。
-  - `network`：网络错误、超时、服务暂时不可用或请求太频繁。
-  - `unknown`：其它原因，或这条失败路径没有原因码（本地文件、Navidrome、播放器本身的媒体错误）。
-- `willAutoSkip` 只代表事件发出那一刻宿主的打算：宿主正在倒计时跳过这首（按它的策略，或用户打开了「无法播放时自动跳过」），
-  这时模组不要自己调 `next()`。用户可能在倒计时里点「取消」，所以它为真也不保证真的跳了：取消后宿主按这个原因原本的方式处理
-  （例如停播并给出「重试 / 跳过」），不会再报第二次。`restore` 阶段总是 `false`。
-- 只在主窗口发出，导出窗口不发。
+  - `network`：網路錯誤、超時、服務暫時不可用或請求太頻繁。
+  - `unknown`：其它原因，或這條失敗路徑沒有原因碼（本地檔案、Navidrome、播放器本身的媒體錯誤）。
+- `willAutoSkip` 只代表事件發出那一刻宿主的打算：宿主正在倒計時跳過這首（按它的策略，或使用者打開了「無法播放時自動跳過」），
+  這時模組不要自己調 `next()`。使用者可能在倒計時裡點「取消」，所以它為真也不保證真的跳了：取消後宿主按這個原因原本的方式處理
+  （例如停播並給出「重試 / 跳過」），不會再報第二次。`restore` 階段總是 `false`。
+- 只在主視窗發出，匯出視窗不發。
 
-**钩子**（同一个事件对象依次经过每个处理器，处理器可以改它）：
+**鉤子**（同一個事件物件依次經過每個處理器，處理器可以改它）：
 
-| 钩子 | 说明 |
+| 鉤子 | 說明 |
 | --- | --- |
-| `lyrics.transform`（同步） | 新歌词进入播放页之前。给 `event.lines` 赋新数组即可改写；**原样保留的行对象**保留宿主的全部数据，新建或修改的行按 `FoliumLine` 的字段逐个校验后重建：`renderHints` 一律由宿主按新时间重算，不采用处理器给的值；和 `fullText` 拼不回去的 `wordSegments` 被丢弃。输入总是未改写的歌词，不会叠加到自己的输出上：宿主重建已显示的歌词（例如分词更新）时从未改写的版本重新跑一遍，处理器不需要幂等 |
-| `playback.beforePlay`（异步） | 任何歌曲开始播放之前。`event.cancel()` 取消；`event.replaceWith(song)` 换歌（song 必须带宿主给的 `ref`）。单个处理器超过 1.5s 被跳过。automix 过渡自动切到的下一首不经过它：过渡按固定时间表提前数秒启动下一首，不能等处理器 |
-| `omni.lyricsResolved` / `omni.audioSourceResolved`（异步，**实验**，需 `omni.hooks`） | Omni 拿到在线歌曲的歌词 / 音频地址之后，可改写行或给 `event.url` 赋新地址 |
+| `lyrics.transform`（同步） | 新歌詞進入播放頁之前。給 `event.lines` 賦新陣列即可改寫；**原樣保留的行物件**保留宿主的全部資料，新建或修改的行按 `FoliumLine` 的欄位逐個校驗後重建：`renderHints` 一律由宿主按新時間重算，不採用處理器給的值；和 `fullText` 拼不回去的 `wordSegments` 被丟棄。輸入總是未改寫的歌詞，不會疊加到自己的輸出上：宿主重建已顯示的歌詞（例如分詞更新）時從未改寫的版本重新跑一遍，處理器不需要冪等 |
+| `playback.beforePlay`（非同步） | 任何歌曲開始播放之前。`event.cancel()` 取消；`event.replaceWith(song)` 換歌（song 必須帶宿主給的 `ref`）。單個處理器超過 1.5s 被跳過。automix 過渡自動切到的下一首不經過它：過渡按固定時間表提前數秒啟動下一首，不能等處理器 |
+| `omni.lyricsResolved` / `omni.audioSourceResolved`（非同步，**實驗**，需 `omni.hooks`） | Omni 拿到線上歌曲的歌詞 / 音訊地址之後，可改寫行或給 `event.url` 賦新地址 |
 
-## 服务
+## 服務
 
 **`folium.playback`**：`getState()` 返回 `{ song, state, position, duration, liked, canLike }`；`play / pause / toggle / seek / seekToLyricTime / next / previous`、
-`playSong(song)`、`enqueue(song)`、`shuffleQueue()`、`toggleLike()` 需要 `playback.control`。歌曲 DTO 带不透明的 `ref`，宿主靠它找回真正的歌曲。
+`playSong(song)`、`enqueue(song)`、`shuffleQueue()`、`toggleLike()` 需要 `playback.control`。歌曲 DTO 帶不透明的 `ref`，宿主靠它找回真正的歌曲。
 
-- `enqueue(song)` 和宿主自己的「加入队列」一样，按用户的「加入队列方式」设置加（下一首或最后）：已经在队列里的歌挪过去、不加第二遍，
-  正在放的歌和平台标了不可用的歌不加，提示由宿主给出。`ref` 不认识时返回 `false`，其余返回 `true`（队列没变也是）。
-- `shuffleQueue()` 打乱播放队列，当前歌曲留在最前；私人 FM、队列只有一首、外部 Stage 播放时不动，返回 `false`。
-- `toggleLike()` 喜爱或取消喜爱正在显示的歌，和宿主的喜爱按钮相同，结果提示也由宿主给出；`canLike` 为 `false` 时
-  （没有歌、来源不支持、Stage 播放、播放控制被禁用）不动，返回 `false`。`liked` 的变化见 `playback.likeChanged` 事件。
+- `enqueue(song)` 和宿主自己的「加入佇列」一樣，按使用者的「加入佇列方式」設定加（下一首或最後）：已經在佇列裡的歌挪過去、不加第二遍，
+  正在放的歌和平臺標了不可用的歌不加，提示由宿主給出。`ref` 不認識時返回 `false`，其余返回 `true`（佇列沒變也是）。
+- `shuffleQueue()` 打亂播放佇列，當前歌曲留在最前；私人 FM、佇列只有一首、外部 Stage 播放時不動，返回 `false`。
+- `toggleLike()` 喜愛或取消喜愛正在顯示的歌，和宿主的喜愛按鈕相同，結果提示也由宿主給出；`canLike` 為 `false` 時
+  （沒有歌、來源不支援、Stage 播放、播放控制被停用）不動，返回 `false`。`liked` 的變化見 `playback.likeChanged` 事件。
 
-- `seek(seconds)` 跳到**播放时间**；`seekToLyricTime(seconds)` 跳到**歌词时间**，也就是内置模式点击歌词行的行为：
-  传 `line.startTime` 即可，宿主负责换算歌词偏移、处理只有歌词的舞台源，播放控制被禁用时忽略。歌词有偏移时
-  `seek(line.startTime)` 会跳偏，所以点歌词跳转一律用 `seekToLyricTime`。visualizer 容器本身接收指针事件，
-  在自己的元素上监听点击即可；在预览里（`ctx.isPreview`）不要触发跳转。
+- `seek(seconds)` 跳到**播放時間**；`seekToLyricTime(seconds)` 跳到**歌詞時間**，也就是內建模式點選歌詞行的行為：
+  傳 `line.startTime` 即可，宿主負責換算歌詞偏移、處理只有歌詞的舞臺源，播放控制被停用時忽略。歌詞有偏移時
+  `seek(line.startTime)` 會跳偏，所以點歌詞跳轉一律用 `seekToLyricTime`。visualizer 容器本身接收指標事件，
+  在自己的元素上監聽點選即可；在預覽裡（`ctx.isPreview`）不要觸發跳轉。
 
-1.5 补全了音量、循环模式和播放队列。读取不需要权限（和 `getState` 一样只要求在主窗口），写入需要 `playback.control`；1.7 的 `replaceQueue` 需要 `playback.queue`：
+1.5 補全了音量、迴圈模式和播放佇列。讀取不需要許可權（和 `getState` 一樣只要求在主視窗），寫入需要 `playback.control`；1.7 的 `replaceQueue` 需要 `playback.queue`：
 
-- `getVolume()` 返回 `{ volume, muted }`，`volume` 在 0–1，静音开关独立于音量。`setVolume(volume)` 夹到 0–1，和宿主的音量滑块一样，
-  不动静音开关；每次调用都会保存，所以只设最终值，不要拿它做渐变。`setMuted(muted)` 是设值而不是切换，两边同时操作不会互相抵消。
-  参数不是有限数 / 布尔值时抛错。
-- `getLoopMode()` / `setLoopMode(mode)`：`'off' | 'all' | 'one'`。设成新值时宿主像点自己的循环按钮一样弹提示；设成当前值什么都不做；
-  未知值抛错。外部 Stage 播放时也能设，循环模式是持久的偏好。
-- `getQueue({ offset, limit })` 返回队列的一页 `{ items, length, currentIndex, kind, version }`：
-  - `items` 是 `{ song, index }[]`，`index` 是在整个队列里的位置，`version` 一变就过期（见 `playback.queueChanged`）。
-  - `length` 是整个队列的长度；`currentIndex` 是显示中的歌在队列里第一次出现的位置，不在队列里时为 -1。
-  - `kind`：`queue`；`fm`（私人 FM，队列是当前这一批）；`stage`（外部 Stage 播放，队列与正在播放的内容无关）。
-  - `limit` 缺省 500，也最多 500，最少 1；不传 `offset` 时这一页以显示中的歌为中心（不在队列里时从头取），传了就夹到 `[0, length]`。
-    给了却不是有限数的 `offset` / `limit` 抛错，小数向下取整。
-  - 歌曲的 `ref` 和其它歌曲 DTO 共用一个 5,000 条的池，最久没被交出去的先失效：刚读到的这一页里每个 `ref` 都有效。
-    所以只读要显示的那几页，不要一次读完整个队列。
-  - 1.7：`version` 是队列的版本。字符串相同，就是同样的歌、同样的顺序、同样的 `kind`；只是显示中的歌换了位置时不变。它不透明、只在本次
-    会话有效：交给 `replaceQueue`，不要存起来。真要读完一个长队列，就在 `version` 不变的前提下翻页；某一页的 `version` 变了，说明队列变了，从头再读。
-- `playQueueItem(index, expectedRef?)` 播放队列里的第 `index` 项，播放和跳转与在宿主队列面板里点它相同；没播成时，失败提示里的
-  “重试”和“跳过”按按下那一刻的队列走。私人 FM 下宿主面板不列队列，用它点播不退出 FM。
-  给了 `expectedRef` 时，那个位置已经不是这首歌（两次调用之间队列变了）就不动、返回 `false`；比较的是同一首歌，宿主开播时把队列项
-  换成等值副本，之前拿到的 `ref` 照样认得。越界、外部 Stage 播放、`ref` 已失效时也返回 `false`。`index` 不是整数、没有 `playback.control`
-  时返回的 Promise 被拒绝。
+- `getVolume()` 返回 `{ volume, muted }`，`volume` 在 0–1，靜音開關獨立於音量。`setVolume(volume)` 夾到 0–1，和宿主的音量滑塊一樣，
+  不動靜音開關；每次呼叫都會儲存，所以只設最終值，不要拿它做漸變。`setMuted(muted)` 是設值而不是切換，兩邊同時操作不會互相抵消。
+  引數不是有限數 / 布林值時拋錯。
+- `getLoopMode()` / `setLoopMode(mode)`：`'off' | 'all' | 'one'`。設成新值時宿主像點自己的迴圈按鈕一樣彈提示；設成當前值什麼都不做；
+  未知值拋錯。外部 Stage 播放時也能設，迴圈模式是持久的偏好。
+- `getQueue({ offset, limit })` 返回佇列的一頁 `{ items, length, currentIndex, kind, version }`：
+  - `items` 是 `{ song, index }[]`，`index` 是在整個佇列裡的位置，`version` 一變就過期（見 `playback.queueChanged`）。
+  - `length` 是整個佇列的長度；`currentIndex` 是顯示中的歌在佇列裡第一次出現的位置，不在佇列裡時為 -1。
+  - `kind`：`queue`；`fm`（私人 FM，佇列是當前這一批）；`stage`（外部 Stage 播放，佇列與正在播放的內容無關）。
+  - `limit` 缺省 500，也最多 500，最少 1；不傳 `offset` 時這一頁以顯示中的歌為中心（不在佇列裡時從頭取），傳了就夾到 `[0, length]`。
+    給了卻不是有限數的 `offset` / `limit` 拋錯，小數向下取整。
+  - 歌曲的 `ref` 和其它歌曲 DTO 共用一個 5,000 條的池，最久沒被交出去的先失效：剛讀到的這一頁裡每個 `ref` 都有效。
+    所以只讀要顯示的那幾頁，不要一次讀完整個佇列。
+  - 1.7：`version` 是佇列的版本。字串相同，就是同樣的歌、同樣的順序、同樣的 `kind`；只是顯示中的歌換了位置時不變。它不透明、只在本次
+    會話有效：交給 `replaceQueue`，不要存起來。真要讀完一個長佇列，就在 `version` 不變的前提下翻頁；某一頁的 `version` 變了，說明佇列變了，從頭再讀。
+- `playQueueItem(index, expectedRef?)` 播放佇列裡的第 `index` 項，播放和跳轉與在宿主佇列面板裡點它相同；沒播成時，失敗提示裡的
+  “重試”和“跳過”按按下那一刻的佇列走。私人 FM 下宿主面板不列佇列，用它點播不退出 FM。
+  給了 `expectedRef` 時，那個位置已經不是這首歌（兩次呼叫之間佇列變了）就不動、返回 `false`；比較的是同一首歌，宿主開播時把佇列項
+  換成等值副本，之前拿到的 `ref` 照樣認得。越界、外部 Stage 播放、`ref` 已失效時也返回 `false`。`index` 不是整數、沒有 `playback.control`
+  時返回的 Promise 被拒絕。
 
-**`replaceQueue(songs, { expectedVersion })`**（1.7，需要 `playback.queue`，不需要 `playback.control`）一次换掉整个播放队列，给一起听、
-跨设备恢复这类要让本机队列「等于一份给定列表」的模组用：
+**`replaceQueue(songs, { expectedVersion })`**（1.7，需要 `playback.queue`，不需要 `playback.control`）一次換掉整個播放佇列，給一起聽、
+跨裝置恢復這類要讓本機佇列「等於一份給定列表」的模組用：
 
-- **条件提交**：`expectedVersion` 必填，是你最后读到的 `getQueue()` 那一页或 `playback.queueChanged` 事件里的 `version`。队列已经不是那个版本就
-  什么都不动，答 `stale-version`。想盲写也得先读一次 `getQueue().version`，默认的路径是安全的。
-- **全有或全无**：校验和写入在宿主的同一个同步块里，要么整个换掉，要么一点不变，中间不会插进别的写入。返回的 Promise 目前立即兑现。
-- **不切歌**：正在放的歌接着放，播放 / 暂停不变。它不在新队列里时 `currentIndex` 是 -1，下一首（包括播完自动下一首）从新队列第一首开始，
-  和用户在面板里删掉正在放的那首一样；这时从这首到第一首是普通切歌，没有 automix 过渡，也没有预取。这首歌之后被重试（失败提示里的「重试」）
-  或被宿主重载（本地歌换了歌词）时，宿主可能把它放回队首，这会以 `byThisMod: false` 的 `queueChanged` 到达。
-- **原样放进去**：顺序照给的；同一首给两次就是两次（宿主按第一次出现的位置找当前歌）；平台标了不可用的歌也留着，轮到它时宿主照常处理；
-  不受用户「加入队列方式」影响。
-- **结束私人 FM**：和「播放一个列表」一样，替换后 `kind` 是 `queue`。不在 FM 里、和现在的队列同歌同序时什么都不做，答 `replaced` 和原来的版本。
-  空数组清空队列。
-- **上限 5,000 首**，等于 ref 池的大小（见 `getQueue`）：每个 `ref` 都得还认得，所以替换之前现取。`getQueue` 一页最多 500，读完 5,000 首的队列
-  要在同一个 `version` 下翻 10 页，而队列、别的模组和 `folium.omni` 都在用这个池，`ref` 会被挤掉；镜像当前歌附近的一个窗口，比镜像一整张很长的
-  队列稳。
-- **拒绝靠返回值**：`{ status: 'refused', reason, version, index, retryAfterMs }`，`version` 是此刻的版本，`index` 只有歌曲那两种原因有，
-  `retryAfterMs` 只有 `rate-limited` 有，其余为 `null`。按下表从上到下检查，第一条成立的就是原因；歌曲从 `songs[0]` 往后查，第一首不行的
-  那首说了算（下标优先：`songs[0]` 是 Stage 的歌、`songs[3]` 的 `ref` 过期，答 `not-queueable`、`index: 0`）。以后的 minor 可能新增原因，
-  不认识的按 `transition` 处理。
+- **條件提交**：`expectedVersion` 必填，是您最後讀到的 `getQueue()` 那一頁或 `playback.queueChanged` 事件里的 `version`。佇列已經不是那個版本就
+  什麼都不動，答 `stale-version`。想盲寫也得先讀一次 `getQueue().version`，預設的路徑是安全的。
+- **全有或全無**：校驗和寫入在宿主的同一個同步塊裡，要麼整個換掉，要麼一點不變，中間不會插進別的寫入。返回的 Promise 目前立即兌現。
+- **不切歌**：正在放的歌接着放，播放 / 暫停不變。它不在新佇列裡時 `currentIndex` 是 -1，下一首（包括播完自動下一首）從新佇列第一首開始，
+  和使用者在面板裡刪掉正在放的那首一樣；這時從這首到第一首是普通切歌，沒有 automix 過渡，也沒有預取。這首歌之後被重試（失敗提示裡的「重試」）
+  或被宿主過載（本地歌換了歌詞）時，宿主可能把它放回隊首，這會以 `byThisMod: false` 的 `queueChanged` 到達。
+- **原樣放進去**：順序照給的；同一首給兩次就是兩次（宿主按第一次出現的位置找當前歌）；平臺標了不可用的歌也留著，輪到它時宿主照常處理；
+  不受使用者「加入佇列方式」影響。
+- **結束私人 FM**：和「播放一個列表」一樣，替換後 `kind` 是 `queue`。不在 FM 裡、和現在的佇列同歌同序時什麼都不做，答 `replaced` 和原來的版本。
+  空陣列清空佇列。
+- **上限 5,000 首**，等于 ref 池的大小（見 `getQueue`）：每個 `ref` 都得還認得，所以替換之前現取。`getQueue` 一頁最多 500，讀完 5,000 首的佇列
+  要在同一個 `version` 下翻 10 頁，而佇列、別的模組和 `folium.omni` 都在用這個池，`ref` 會被擠掉；映象當前歌附近的一個視窗，比映象一整張很長的
+  佇列穩。
+- **拒絕靠返回值**：`{ status: 'refused', reason, version, index, retryAfterMs }`，`version` 是此刻的版本，`index` 只有歌曲那兩種原因有，
+  `retryAfterMs` 只有 `rate-limited` 有，其餘為 `null`。按下表從上到下檢查，第一條成立的就是原因；歌曲從 `songs[0]` 往后查，第一首不行的
+  那首說了算（下標優先：`songs[0]` 是 Stage 的歌、`songs[3]` 的 `ref` 過期，答 `not-queueable`、`index: 0`）。以后的 minor 可能新增原因，
+  不認識的按 `transition` 處理。
 
-| 原因 | 什么时候 | 模组该怎么办 |
+| 原因 | 什麼時候 | 模組該怎麼辦 |
 | --- | --- | --- |
-| `stage` | 外部 Stage 播放占着播放器 | 等一个 `queueChanged`，`getQueue().kind` 不再是 `stage` 时再试 |
-| `transition` | automix 过渡中（几秒，很少超过半分钟） | 等 `queueChanged` 再试：过渡结束时宿主一定发一个；过渡中途也可能来一个（下一首落进队列），那时再试可能又答 `transition`，接着等 |
-| `stale-version` | 队列已经不是 `expectedVersion` 那一个（用户、宿主或别的模组改了它） | 重读、重新决定；不要拿新版本直接盲写 |
-| `stale-ref` | `songs[index]` 的 `ref` 已经认不出 | 重新取那首歌的 DTO |
-| `not-queueable` | `songs[index]` 不能进播放队列（外部 Stage 的歌） | 去掉它 |
-| `rate-limited` | 本模组上一次替换不到 1 秒 | `retryAfterMs` 之后用最新的列表再提交 |
+| `stage` | 外部 Stage 播放占着播放器 | 等一個 `queueChanged`，`getQueue().kind` 不再是 `stage` 時再試 |
+| `transition` | automix 過渡中（幾秒，很少超過半分鐘） | 等 `queueChanged` 再試：過渡結束時宿主一定發一個；過渡中途也可能來一個（下一首落進佇列），那時再試可能又答 `transition`，接着等 |
+| `stale-version` | 佇列已經不是 `expectedVersion` 那一個（使用者、宿主或別的模組改了它） | 重讀、重新決定；不要拿新版本直接盲寫 |
+| `stale-ref` | `songs[index]` 的 `ref` 已經認不出 | 重新取那首歌的 DTO |
+| `not-queueable` | `songs[index]` 不能進播放佇列（外部 Stage 的歌） | 去掉它 |
+| `rate-limited` | 本模組上一次替換不到 1 秒 | `retryAfterMs` 之后用最新的列表再提交 |
 
-- **调用写错才拒绝 Promise**：`songs` 不是数组或超过 5,000 首、某一项不是宿主给的歌曲 DTO（没有 `ref`，或者是 `folium.omni` 的专辑 / 歌手 DTO、
-  自己拼的对象）、没给 `expectedVersion` 字符串，都拒绝 `TypeError('invalid-arguments: …')`，不带 `code`；传错了种类重读也修不好，所以不算 `stale-ref`。
-  没声明 `playback.queue` 拒绝 `permission-denied:playback.queue`（声明了 `playback.control` 也一样），导出窗口里拒绝
+- **呼叫寫錯才拒絕 Promise**：`songs` 不是陣列或超過 5,000 首、某一項不是宿主給的歌曲 DTO（沒有 `ref`，或者是 `folium.omni` 的專輯 / 歌手 DTO、
+  自己拼的物件）、沒給 `expectedVersion` 字串，都拒絕 `TypeError('invalid-arguments: …')`，不帶 `code`；傳錯了種類重讀也修不好，所以不算 `stale-ref`。
+  沒宣告 `playback.queue` 拒絕 `permission-denied:playback.queue`（聲明瞭 `playback.control` 也一樣），匯出窗口裡拒絕
   `playback-unavailable-in-export-context`。
-- **提示与撤销**：替换后宿主的提示条写明是哪个模组换的，带「撤销」按钮；提示条一次只有一条、会被别的提示顶掉，所以命令面板里另有「撤销模组替换的
-  队列」。在队列再被改动之前都能撤销；同一个模组连续替换，撤销回到它第一次替换之前用户的队列，私人 FM 也一起还回去（显示的歌还是当时那首的话）。
-  撤销以 `byThisMod: false` 的 `queueChanged` 到达。替换和宿主自己的编辑一样，存进上次播放的记录。
-- **防回声**：`queueChanged` 的 `byThisMod` 只在本模组这次 `replaceQueue` 排出的那一个事件里为 `true`，而且要你在替换的那一刻就在听；别的模组、
-  用户的改动（包括撤销）、只是显示的歌换了位置，都是 `false`。同步模组靠它不把自己的替换当成用户的改动再广播出去。
-- **能力探测与 1.6**：`folium.host.folium.minor >= 7 && typeof folium.playback.replaceQueue === 'function'`。1.6 的宿主没有这个方法，而且声明了
-  `playback.queue` 的清单在 1.6 上整份被拒、模组根本不加载：要兼容 1.6 的模组不能声明它。main 入口没有 `replaceQueue`，用 `api.rpc.send` 让
-  client 去调，再 `folium.rpc.call` 把结果交回（结果是纯数据）。
+- **提示與撤銷**：替換後宿主的提示條寫明是哪個模組換的，帶「撤銷」按鈕；提示條一次只有一條、會被別的提示頂掉，所以命令面板裡另有「撤銷模組替換的
+  佇列」。在佇列再被改動之前都能撤銷；同一個模組連續替換，撤銷回到它第一次替換之前使用者的佇列，私人 FM 也一起還回去（顯示的歌還是當時那首的話）。
+  撤銷以 `byThisMod: false` 的 `queueChanged` 到達。替換和宿主自己的編輯一樣，存進上次播放的記錄。
+- **防回聲**：`queueChanged` 的 `byThisMod` 只在本模組這次 `replaceQueue` 排出的那一個事件裡為 `true`，而且要您在替換的那一刻就在聽；別的模組、
+  使用者的改動（包括撤銷）、只是顯示的歌換了位置，都是 `false`。同步模組靠它不把自己的替換當成使用者的改動再廣播出去。
+- **能力探測與 1.6**：`folium.host.folium.minor >= 7 && typeof folium.playback.replaceQueue === 'function'`。1.6 的宿主沒有這個方法，而且聲明瞭
+  `playback.queue` 的清單在 1.6 上整份被拒、模組根本不載入：要相容 1.6 的模組不能宣告它。main 入口沒有 `replaceQueue`，用 `api.rpc.send` 讓
+  client 去調，再 `folium.rpc.call` 把結果交回（結果是純資料）。
 
-一个同步模组的骨架（读 → 计算 → 提交 → 按原因重试），`resolve`、`broadcast` 和收到别的设备队列的 `onRemoteQueue` 是模组自己的。
-`version` 在做决定的那一刻读（收到远端队列时、或者重试时的那个 `queueChanged`），**在 `await resolve` 之前**：之后谁改了队列，
-提交都答 `stale-version`，不会被悄悄盖掉。先 `await` 再读版本，读到的永远是此刻的版本，条件提交就成了盲写。
+一個同步模組的骨架（讀 → 計算 → 提交 → 按原因重試），`resolve`、`broadcast` 和收到別的裝置佇列的 `onRemoteQueue` 是模組自己的。
+`version` 在做決定的那一刻讀（收到遠端佇列時、或者重試時的那個 `queueChanged`），**在 `await resolve` 之前**：之後誰改了佇列，
+提交都答 `stale-version`，不會被悄悄蓋掉。先 `await` 再讀版本，讀到的永遠是此刻的版本，條件提交就成了盲寫。
 
 ```js
 let waiting = null;
-// `version`：决定这次替换时读到的队列版本，重试同一个决定时沿用它
+// `version`：決定這次替換時讀到的佇列版本，重試同一個決定時沿用它
 const sync = async (wanted, version) => {
-  const songs = await resolve(wanted);            // 例如 folium.omni.resolveSongs，换成宿主的歌曲 DTO（要等网络）
+  const songs = await resolve(wanted);            // 例如 folium.omni.resolveSongs，換成宿主的歌曲 DTO（要等網路）
   const result = await folium.playback.replaceQueue(songs, { expectedVersion: version });
   if (result.status === 'replaced') return;
   if (result.reason === 'rate-limited') setTimeout(() => sync(wanted, version), result.retryAfterMs);
-  else if (result.reason === 'stale-ref') void sync(wanted, version);  // 重新取歌，还是同一个决定
-  else if (result.reason === 'not-queueable') { /* songs[result.index] 放不进队列：去掉它再提交 */ }
-  else if (result.reason === 'stale-version') { /* 决定之后有人改了队列（也可能在 resolve 期间）：重新决定要不要覆盖它 */ }
+  else if (result.reason === 'stale-ref') void sync(wanted, version);  // 重新取歌，還是同一個決定
+  else if (result.reason === 'not-queueable') { /* songs[result.index] 放不進佇列：去掉它再提交 */ }
+  else if (result.reason === 'stale-version') { /* 決定之後有人改了佇列（也可能在 resolve 期間）：重新決定要不要覆蓋它 */ }
   else waiting = wanted;                           // stage、transition 和以后的新原因：等 queueChanged，每次被拒都接着等
 };
 onRemoteQueue((wanted) => sync(wanted, folium.playback.getQueue({ limit: 1 }).version));
 folium.events.on('playback.queueChanged', (event) => {
-  if (event.byThisMod) return;                     // 自己的替换，不再广播
+  if (event.byThisMod) return;                     // 自己的替換，不再廣播
   if (waiting) {
-    if (folium.playback.getQueue({ limit: 1 }).kind === 'stage') return;  // 还是 Stage 的队列：接着等
+    if (folium.playback.getQueue({ limit: 1 }).kind === 'stage') return;  // 還是 Stage 的佇列：接著等
     const wanted = waiting;
     waiting = null;
-    void sync(wanted, event.version);              // 在这个事件上重新决定
+    void sync(wanted, event.version);              // 在這個事件上重新決定
     return;
   }
-  broadcast(event.version);                        // 把本机的改动告诉别的设备
+  broadcast(event.version);                        // 把本機的改動告訴別的裝置
 });
 ```
 
 **`folium.ui`**：
 
-| 方法 | 说明 |
+| 方法 | 說明 |
 | --- | --- |
-| `toast(message, { type, durationMs })` | 提示条 |
-| `openPlayerPanel(tabId?)` | 打开播放器面板，可指定本模组注册的标签 |
-| `openHomeTab(tabId)` | 切到首页并打开本模组注册的首页页面；没注册的 id 抛 `home-tab-not-registered:<id>`。见 [homeTabs](#hometabs) |
-| `navigate('home' \| 'player')` | 页面导航 |
-| `openVolume()` | 打开宿主的音量面板（命令面板里的音量命令） |
-| `back()` | 1.9。返回一层，和按一下 Esc 相同；宿主接了返回 `true`，没有可返回的界面返回 `false`。见 [folium.ui.back](#foliumuiback19) |
-| `pickFile({ accept: 'video' \| 'audio' \| 'image' \| 'any', persist })` | 原生选择框；返回 `{ url, name, size }` 或 `null`。`url` 是本次会话有效的 `folia-mod://_files/...`，支持 Range，可直接做 `<video>` 的 src。`persist: true` 时宿主记住这次选择，返回值多一个不透明的 `grantId` |
-| `restoreFile(grantId)` | 把之前 `persist` 选中的文件换成本次会话的新句柄（含同一个 `grantId`）；授权不属于本模组或文件已不存在时返回 `null`，后者的授权随即作废。模组始终拿不到文件路径 |
-| `releaseFile(grantId)` | 放弃授权；已经发出的 URL 本次会话内仍然有效 |
-| `embed(container, url, { title, allow })` | 在容器里建一个沙箱 iframe；origin 必须在 `embedOrigins` 里，需 `net.embed`。返回移除函数 |
-| `icon(name, { size, strokeWidth, color })` | 宿主的 lucide 图标，名字与 lucide.dev 一致（如 `play`、`skip-forward`）；异步，得到一个新建的 `<svg>` 元素，归模组所有，未知名字得到 `null`。默认 24px、描边 2、颜色 `currentColor`（跟随周围文字）。导出窗口里也能用。宿主只承诺图标名，图形随宿主的 lucide 版本更新 |
+| `toast(message, { type, durationMs })` | 提示條 |
+| `openPlayerPanel(tabId?)` | 開啟播放器面板，可指定本模組註冊的標籤 |
+| `openHomeTab(tabId)` | 切到首頁並開啟本模組註冊的首頁頁面；沒註冊的 id 拋 `home-tab-not-registered:<id>`。見 [homeTabs](#hometabs) |
+| `navigate('home' \| 'player')` | 頁面導航 |
+| `openVolume()` | 開啟宿主的音量面板（命令面板裡的音量命令） |
+| `back()` | 1.9。返回一層，和按一下 Esc 相同；宿主接了返回 `true`，沒有可返回的介面返回 `false`。見 [folium.ui.back](#foliumuiback19) |
+| `pickFile({ accept: 'video' \| 'audio' \| 'image' \| 'any', persist })` | 原生選擇框；返回 `{ url, name, size }` 或 `null`。`url` 是本次會話有效的 `folia-mod://_files/...`，支持 Range，可直接做 `<video>` 的 src。`persist: true` 時宿主記住這次選擇，返回值多一個不透明的 `grantId` |
+| `restoreFile(grantId)` | 把之前 `persist` 選中的檔案換成本次會話的新控制程式碼（含同一個 `grantId`）；授權不屬於本模組或檔案已不存在時返回 `null`，後者的授權隨即作廢。模組始終拿不到檔案路徑 |
+| `releaseFile(grantId)` | 放棄授權；已經發出的 URL 本次會話內仍然有效 |
+| `embed(container, url, { title, allow })` | 在容器裡建一個沙箱 iframe；origin 必須在 `embedOrigins` 里，需 `net.embed`。返回移除函式 |
+| `icon(name, { size, strokeWidth, color })` | 宿主的 lucide 圖示，名字與 lucide.dev 一致（如 `play`、`skip-forward`）；非同步，得到一個新建的 `<svg>` 元素，歸模組所有，未知名字得到 `null`。預設 24px、描邊 2、顏色 `currentColor`（跟隨周圍文字）。匯出窗口裡也能用。宿主只承諾圖示名，圖形隨宿主的 lucide 版本更新 |
 
-> 持久授权按模组 id 保存（每个模组最多 32 条，超出时丢弃最旧的），要跨重启使用就把 `grantId` 存进 `folium.storage`（需 `filesystem.data`）。
+> 持久授權按模組 id 儲存（每個模組最多 32 條，超出時丟棄最舊的），要跨重啟使用就把 `grantId` 存進 `folium.storage`（需 `filesystem.data`）。
 
-> 打包版从 `file://` 加载页面，部分站点（例如 YouTube）会因为缺少 Referer 拒绝播放（YouTube 报错 153），
-> 页面本身能加载。补 Referer 是后续改进。
+> 打包版從 `file://` 載入頁面，部分站點（例如 YouTube）會因為缺少 Referer 拒絕播放（YouTube 報錯 153），
+> 頁面本身能載入。補 Referer 是後續改進。
 
-**`folium.net.fetch(url, { method, headers, body, timeoutMs })`**：需 `net.fetch`；在主进程发出，只允许 http(s)，
-超时默认 15s（最长 60s），响应体上限 5 MB；返回 `{ ok, status, statusText, headers, text(), json() }`。
+**`folium.net.fetch(url, { method, headers, body, timeoutMs })`**：需 `net.fetch`；在主程序發出，只允許 http(s)，
+超時預設 15s（最長 60s），響應體上限 5 MB；返回 `{ ok, status, statusText, headers, text(), json() }`。
 
 ### folium.account（1.7）
 
-在线音源的登录状态，不需要权限。`getState(providerId?)` 返回冻结的 `FoliumAccountState`：
+線上音源的登入狀態，不需要許可權。`getState(providerId?)` 返回凍結的 `FoliumAccountState`：
 
-| 字段 | 说明 |
+| 字段 | 說明 |
 | --- | --- |
 | `providerId` | 音源，即 Omni provider id（和 `FoliumSong.source` 同一套名字） |
-| `status` | `signed-in`：有账号登录；`signed-out`：没人登录，或这个音源本来就没有账号（模组自己的音源）；`unknown`：宿主还不知道，比如启动时还在问平台，或者问不到 |
-| `user` | `{ nickname, avatarUrl? }`，只有宿主自己也显示的昵称和头像；没登录时是 `null` |
-| `accountKey` | 登录账号的不透明键，没登录时是 `null`。同一个账号在这台安装上总是同一个键，重启也不变；换一个账号就是另一个键 |
+| `status` | `signed-in`：有帳號登入；`signed-out`：沒人登入，或這個音源本來就沒有帳號（模組自己的音源）；`unknown`：宿主還不知道，比如啟動時還在問平臺，或者問不到 |
+| `user` | `{ nickname, avatarUrl? }`，只有宿主自己也顯示的暱稱和頭像；沒登入時是 `null` |
+| `accountKey` | 登入帳號的不透明鍵，沒登入時是 `null`。同一個帳號在這臺安裝上總是同一個鍵，重啟也不變；換一個帳號就是另一個鍵 |
 
-- 不传 `providerId` 读宿主当前选中的音源；宿主不认识的 id 返回 `null`。状态和宿主界面上显示的一致：界面显示着用户的就是 `signed-in`。
-- 不含用户 id、cookie、token 和会员等级。`accountKey` 推不回用户 id，用它给自己存的数据分账号，换号后丢掉旧键下的数据。
-- `account.changed` 事件的载荷就是新的状态：登录、退出、换号时每个音源发一次，同一个任务里的多次变化合成一次；只改昵称或头像不发，
-  同一个任务里退出又登回原账号也不发。状态从 `unknown` 定下来时也发（通常是启动后不久宿主问完了平台），这时可能还是原来那个账号，
-  丢数据前先比较 `accountKey`。宿主换了选中的音源不发这个事件（每个音源各自的状态没变），要跟着选中的音源走就在用的时候读 `getState()`。
-- 只在主窗口可用：导出窗口里 `getState` 抛 `account-unavailable-in-export-context`，`account.changed` 不发。Folium 1.6 的宿主没有 `folium.account`，先检查 `folium.host.folium.minor >= 7`。
+- 不傳 `providerId` 讀宿主當前選中的音源；宿主不認識的 id 返回 `null`。狀態和宿主介面上顯示的一致：介面顯示著使用者的就是 `signed-in`。
+- 不含使用者 id、cookie、token 和會員等級。`accountKey` 推不回使用者 id，用它給自己存的資料分帳號，換號後丟掉舊鍵下的資料。
+- `account.changed` 事件的載荷就是新的狀態：登入、退出、換號時每個音源發一次，同一個任務裡的多次變化合成一次；只改暱稱或頭像不發，
+  同一個任務裡退出又登回原帳號也不發。狀態從 `unknown` 定下來時也發（通常是啟動後不久宿主問完了平臺），這時可能還是原來那個帳號，
+  丟資料前先比較 `accountKey`。宿主換了選中的音源不發這個事件（每個音源各自的狀態沒變），要跟著選中的音源走就在用的時候讀 `getState()`。
+- 只在主視窗可用：匯出窗口裡 `getState` 拋 `account-unavailable-in-export-context`，`account.changed` 不發。Folium 1.6 的宿主沒有 `folium.account`，先檢查 `folium.host.folium.minor >= 7`。
 
 ### folium.omni（1.7）
 
-经宿主的 Omni 只读在线音源的公开数据：搜歌、按存下的 id 找回歌、读歌词、从一首歌走到它的专辑和歌手。拿到的歌带宿主的 `ref`，
-原样交给 `folium.playback.playSong` / `enqueue`（这两个要 `playback.control`）就能放、能入队。`folium.omni` 本身不需要权限，只在主窗口可用。
+經宿主的 Omni 只讀線上音源的公開資料：搜歌、按存下的 id 找回歌、讀歌詞、從一首歌走到它的專輯和歌手。拿到的歌帶宿主的 `ref`，
+原樣交給 `folium.playback.playSong` / `enqueue`（這兩個要 `playback.control`）就能放、能入隊。`folium.omni` 本身不需要許可權，只在主視窗可用。
 
 ```js
 export default function activate(folium) {
-  // 1.6 的宿主没有 folium.omni；导出窗口里它的每个方法都报错。
+  // 1.6 的宿主沒有 folium.omni；匯出窗口裡它的每個方法都報錯。
   if (folium.host.folium.minor < 7 || folium.env.context !== 'main') return;
   const { omni } = folium;
 
   async function firstHit(query, signal) {
-    const page = await omni.searchSongs(query, { limit: 20, signal });    // 当前选中的音源
+    const page = await omni.searchSongs(query, { limit: 20, signal });    // 當前選中的音源
     const song = page.items[0];
     if (!song) return null;
-    const details = omni.describeSong(song);                              // 同步，不问平台
-    const lyrics = await omni.getLyrics(song, { signal });                // lines 和 lyrics.parse 的一样
+    const details = omni.describeSong(song);                              // 同步，不問平臺
+    const lyrics = await omni.getLyrics(song, { signal });                // lines 和 lyrics.parse 的一樣
     const next = page.nextCursor && await omni.searchSongs(query, { cursor: page.nextCursor, signal });
     return { key: { source: song.source, id: song.id }, details, lyrics, next };   // 存 key，不存 ref
   }
 
-  async function playSaved(key) {                                         // 下次启动时
+  async function playSaved(key) {                                         // 下次啟動時
     const [resolution] = await omni.resolveSongs([key]);
     if (resolution.status === 'found') await folium.playback.playSong(resolution.song);
   }
 }
 ```
 
-| 方法 | 做什么 | 问不问平台 |
+| 方法 | 做什麼 | 問不問平臺 |
 | --- | --- | --- |
-| `listProviders()` | 本机的在线音源：id、名字、来自宿主还是模组、是不是当前选中的、配好了没有、支持哪些方法（`supports`） | 同步，不问 |
-| `searchSongs(query, { providerId, cursor, limit, signal })` | 在指定的音源、或宿主当前选中的音源搜歌，一页一页读 | 每页最多一次 |
-| `resolveSongs(keys, { signal })` | 把存下的 `{ source, id }` 找回成宿主的歌，一次 1–50 个 | 按音源分组：能一次查多首的音源一批一次（网易云一批 50 个，QQ 音乐一批 25 个），不能的每个键一次；可能用宿主最近读到的回答，不问 |
-| `describeSong(song)` | 时长、封面、可用性、平台上的网页地址 | 同步，不问 |
-| `getLyrics(song, { signal })` | 平台给的歌词，宿主解析好的行 | 一次 |
-| `getAlbum(song, { signal })` / `getArtists(song, { signal })` | 这首歌的专辑 / 歌手 | 最多一次（歌上带着的不问） |
-| `resolveCollection({ source, kind, id }, { signal })` | 按存下的键取专辑或歌手，带平台给的详情 | 一次 |
-| `getTracks(collection, { cursor, limit, signal })` | 专辑的曲目、歌手的歌，一页一页读 | 每页最多一次 |
-| `getArtistAlbums(artist, { cursor, limit, signal })` | 歌手的专辑，一页一页读 | 每页最多一次 |
+| `listProviders()` | 本機的線上音源：id、名字、來自宿主還是模組、是不是當前選中的、配好了沒有、支援哪些方法（`supports`） | 同步，不問 |
+| `searchSongs(query, { providerId, cursor, limit, signal })` | 在指定的音源、或宿主當前選中的音源搜歌，一頁一頁讀 | 每頁最多一次 |
+| `resolveSongs(keys, { signal })` | 把存下的 `{ source, id }` 找回成宿主的歌，一次 1–50 個 | 按音源分組：能一次查多首的音源一批一次（網易雲一批 50 個，QQ 音樂一批 25 個），不能的每個鍵一次；可能用宿主最近讀到的回答，不問 |
+| `describeSong(song)` | 時長、封面、可用性、平臺上的網頁地址 | 同步，不問 |
+| `getLyrics(song, { signal })` | 平臺給的歌詞，宿主解析好的行 | 一次 |
+| `getAlbum(song, { signal })` / `getArtists(song, { signal })` | 這首歌的專輯 / 歌手 | 最多一次（歌上帶著的不問） |
+| `resolveCollection({ source, kind, id }, { signal })` | 按存下的鍵取專輯或歌手，帶平臺給的詳情 | 一次 |
+| `getTracks(collection, { cursor, limit, signal })` | 專輯的曲目、歌手的歌，一頁一頁讀 | 每頁最多一次 |
+| `getArtistAlbums(artist, { cursor, limit, signal })` | 歌手的專輯，一頁一頁讀 | 每頁最多一次 |
 
-**命名**：说「歌或集合来自哪里」的字段叫 `source`（`FoliumSong.source`、`FoliumSongKey.source`、`FoliumCollection.source`、`FoliumCollectionKey.source`），
-说「音源本身」的叫 `providerId`（`listProviders()` 每项的 `providerId`、`searchSongs` 的 `options.providerId`，和 `FoliumAccountState.providerId` 一样）。
-两者是同一套 Omni provider id，值可以直接互用。音源信息的类型叫 `FoliumOmniProviderInfo`；实验接口里模组自己定义音源用的 `FoliumOmniProviderDef` 是另一回事。
+**命名**：說「歌或集合來自哪裡」的欄位叫 `source`（`FoliumSong.source`、`FoliumSongKey.source`、`FoliumCollection.source`、`FoliumCollectionKey.source`），
+說「音源本身」的叫 `providerId`（`listProviders()` 每項的 `providerId`、`searchSongs` 的 `options.providerId`，和 `FoliumAccountState.providerId` 一樣）。
+兩者是同一套 Omni provider id，值可以直接互用。音源資訊的型別叫 `FoliumOmniProviderInfo`；實驗接口裡模組自己定義音源用的 `FoliumOmniProviderDef` 是另一回事。
 
-**以登录的账号发请求**：请求以用户在 Folia 登录这个平台的账号发出，带着登录会话，和用户自己在界面上搜歌、打开专辑一样。读到的是公开的目录数据，
-但平台的风控记在用户的账号上，请求太密还可能影响用户自己播放。所以宿主给每个模组限了次数（见[额度与时限](#额度与时限)），又给每个
-Folia 自带的音源限了所有模组合计的次数：几个模组同时大批解析，也不会把对一个平台的请求翻成几倍。`folium.omni` 不需要权限，启用确认窗口和
-模组面板里不会为它多写一句，所以模组会这样访问平台时，在模组说明（`description`）里写清楚。
+**以登入的帳號發請求**：請求以使用者在 Folia 登入這個平臺的帳號發出，帶著登入會話，和使用者自己在介面上搜歌、開啟專輯一樣。讀到的是公開的目錄資料，
+但平臺的風控記在使用者的帳號上，請求太密還可能影響使用者自己播放。所以宿主給每個模組限了次數（見[額度與時限](#額度與時限)），又給每個
+Folia 自帶的音源限了所有模組合計的次數：幾個模組同時大批解析，也不會把對一個平臺的請求翻成幾倍。`folium.omni` 不需要許可權，啟用確認視窗和
+模組面板裡不會為它多寫一句，所以模組會這樣訪問平臺時，在模組說明（`description`）裡寫清楚。
 
 #### 音源：listProviders
 
-同步、不问平台，按宿主的顺序列出本机的在线音源，每项冻结：
+同步、不問平臺，按宿主的順序列出本機的線上音源，每項凍結：
 
-| 字段 | 说明 |
+| 字段 | 說明 |
 | --- | --- |
 | `providerId` | Omni provider id |
-| `displayName` / `shortName` | 音源切换器上的全名 / 搜索浮层来源按钮上的短名 |
-| `origin` | `host`：Folia 自带；`mod`：模组用 `omni.providers` 注册的，那个模组停用时就不在列表里 |
-| `selected` | 是不是宿主现在选中的音源（`searchSongs` 不传 `providerId` 时搜它） |
-| `configured` | 这个宿主里没配好时为 `false`；`true` 不保证请求一定成功 |
-| `supports` | `{ search, resolve, lyrics, albums, artists }`：各方法能不能用在它上面，为 `false` 的那个方法以 `unsupported` 拒绝（不发请求） |
+| `displayName` / `shortName` | 音源切換器上的全名 / 搜尋浮層來源按鈕上的短名 |
+| `origin` | `host`：Folia 自帶；`mod`：模組用 `omni.providers` 註冊的，那個模組停用時就不在列表裡 |
+| `selected` | 是不是宿主現在選中的音源（`searchSongs` 不傳 `providerId` 時搜它） |
+| `configured` | 這個宿主裡沒配好時為 `false`；`true` 不保證請求一定成功 |
+| `supports` | `{ search, resolve, lyrics, albums, artists }`：各方法能不能用在它上面，為 `false` 的那個方法以 `unsupported` 拒絕（不發請求） |
 
-- 不含账号、用户和歌单：登录状态读 [folium.account](#foliumaccount17)。本地文件、Navidrome、外部 Stage 不是在线音源，不在列表里。
-- 以后的 minor 可能给 `supports` 加标志，读不到的按 `false` 处理。
-- 音源只在模组注册、注销自己的音源时增减，没有变化事件：用的时候再读一次。宿主换了选中的音源也不发事件，`selected` 同样随用随读。
+- 不含帳號、使用者和歌單：登入狀態讀 [folium.account](#foliumaccount17)。本地文件、Navidrome、外部 Stage 不是線上音源，不在列表裡。
+- 以后的 minor 可能給 `supports` 加標誌，讀不到的按 `false` 處理。
+- 音源只在模組註冊、登出自己的音源時增減，沒有變化事件：用的時候再讀一次。宿主換了選中的音源也不發事件，`selected` 同樣隨用隨讀。
 
-#### 搜索与翻页
+#### 搜尋與翻頁
 
 **`searchSongs(query, options)`**：
 
-- `query` 去掉首尾空白后 1–200 个字符，否则以 `TypeError` 拒绝。
-- `options.providerId` 指定音源；不传就搜宿主现在选中的音源（没有选中的在线音源时回 `unsupported`）。没有这个音源，或者它的 `supports.search`
-  为 `false` 时回 `unsupported`，不回空页。
-- 不传 `providerId` 搜的，翻页途中宿主换了选中的音源，下一页回 `account-changed`：这一串结果属于原来那个音源。要一直搜同一个音源就传 `providerId`。
-- 不传 `cursor` 读第一页。`limit` 缺省 30、最多 50，小数向下取整，小于 1 按 1；给了却不是有限数时以 `TypeError` 拒绝。
+- `query` 去掉首尾空白后 1–200 個字元，否則以 `TypeError` 拒絕。
+- `options.providerId` 指定音源；不傳就搜宿主現在選中的音源（沒有選中的線上音源時回 `unsupported`）。沒有這個音源，或者它的 `supports.search`
+  為 `false` 時回 `unsupported`，不回空頁。
+- 不傳 `providerId` 搜的，翻頁途中宿主換了選中的音源，下一頁回 `account-changed`：這一串結果屬於原來那個音源。要一直搜同一個音源就傳 `providerId`。
+- 不傳 `cursor` 讀第一頁。`limit` 缺省 30、最多 50，小數向下取整，小於 1 按 1；給了卻不是有限數時以 `TypeError` 拒絕。
 
-`searchSongs`、`getTracks`、`getArtistAlbums` 都回一页 `{ items, nextCursor, total }`（冻结）：
+`searchSongs`、`getTracks`、`getArtistAlbums` 都回一頁 `{ items, nextCursor, total }`（凍結）：
 
-- 把 `nextCursor` 原样作为 `options.cursor` 传回去读下一页；`null` 表示平台说没有了。游标是不透明的字符串，只在这次运行里有效。宿主只留最近用过的一批
-  （所有模组共用），太久没用的会失效，再用就回 `stale-ref`：这时不带游标，从第一页重来。
-- 翻页时其余参数照第一页传：同一个 `query` 和 `providerId`，同一个专辑或歌手。专辑和歌手按 `source` + `kind` + `id` 认，不认是哪个 DTO：
-  `ref` 失效后用键重新取到的、或者别处又读到的同一张专辑，都能接着用这个游标。拿一个列表的游标去翻另一个列表，以
-  `TypeError`（`invalid-arguments: cursor is for another list`）拒绝。
-- **页长在第一页定下**：带 `cursor` 时 `limit` 被忽略，后面每页都按第一页的页长。`items` 不会多于这个数，但可能更少；平台说还有、这一页却回了
-  0 项时，照样给一个空页和下一个游标，宿主不替你接着追。
-- 各平台分页的方式不一样（例如网易云的专辑曲目不管要多少都一次回整张，酷狗的专辑把页长夹到 30，有的平台按页码翻），所以模组拿不到 offset，也不要自己算。
-  平台一次多给的，宿主先留着，下一页从里面切，不再问平台，也不计次数。
-- `total` 是平台说的整个列表的长度，没说时是 `null`。
+- 把 `nextCursor` 原樣作為 `options.cursor` 傳回去讀下一頁；`null` 表示平臺說沒有了。游標是不透明的字串，只在這次執行裡有效。宿主只留最近用過的一批
+  （所有模組共用），太久沒用的會失效，再用就回 `stale-ref`：這時不帶游標，從第一頁重來。
+- 翻頁時其餘引數照第一頁傳：同一個 `query` 和 `providerId`，同一個專輯或歌手。專輯和歌手按 `source` + `kind` + `id` 認，不認是哪個 DTO：
+  `ref` 失效後用鍵重新取到的、或者別處又讀到的同一張專輯，都能接著用這個游標。拿一個列表的游標去翻另一個列表，以
+  `TypeError`（`invalid-arguments: cursor is for another list`）拒絕。
+- **頁長在第一頁定下**：帶 `cursor` 時 `limit` 被忽略，後面每頁都按第一頁的頁長。`items` 不會多於這個數，但可能更少；平臺說還有、這一頁卻回了
+  0 項時，照樣給一個空頁和下一個游標，宿主不替您接著追。
+- 各平臺分頁的方式不一樣（例如網易雲的專輯曲目不管要多少都一次回整張，酷狗的專輯把頁長夾到 30，有的平臺按頁碼翻），所以模組拿不到 offset，也不要自己算。
+  平臺一次多給的，宿主先留著，下一頁從裡面切，不再問平臺，也不計次數。
+- `total` 是平臺說的整個列表的長度，沒說時是 `null`。
 
-#### 按键找回歌：resolveSongs
+#### 按鍵找回歌：resolveSongs
 
-**`resolveSongs(keys, options)`** 把存下来的 `{ source, id }`（就是歌曲 DTO 的 `source` 和 `id`）找回成宿主的歌：
+**`resolveSongs(keys, options)`** 把存下來的 `{ source, id }`（就是歌曲 DTO 的 `source` 和 `id`）找回成宿主的歌：
 
-- 一次 1–50 个键，每个键的 `source`、`id` 都是非空字符串，否则以 `TypeError` 拒绝。按键的顺序给回同样多个结果；重复的键只问一次。
-- 一个键查不到不会让整个调用失败：调用只在参数不对、导出窗口和 `aborted` 时拒绝。每个键一种结果：
+- 一次 1–50 個鍵，每個鍵的 `source`、`id` 都是非空字串，否則以 `TypeError` 拒絕。按鍵的順序給回同樣多個結果；重複的鍵只問一次。
+- 一個鍵查不到不會讓整個呼叫失敗：呼叫只在引數不對、匯出視窗和 `aborted` 時拒絕。每個鍵一種結果：
 
-  | `status` | 意思 | 怎么办 |
+  | `status` | 意思 | 怎麼辦 |
   | --- | --- | --- |
-  | `found` | `song` 是宿主的歌，带新的 `ref`，可以交给 `playSong` / `enqueue` | |
-  | `not-found` | 平台回答了：没有这首歌。平台拒绝了请求、或者宿主还不能按这个 id 查，都不是它，是 `failed` | 告诉用户；删不删由你定 |
-  | `unsupported` | 这台宿主现在查不了：没有这个音源（它的模组没启用、别的 Folia 版本才有的音源）、不是在线音源（`local`、`navidrome`、`stage`），或者这个音源不能按 id 查歌（`supports.resolve` 为 `false`） | **键留着**：音源回来之后（模组重新启用、换到装了它的宿主）就又能查 |
-  | `failed` | 没拿到回答，`code` 说为什么（见[错误码](#omni-的错误码)，永远不是 `unsupported`） | 以后再试可能就好了 |
+  | `found` | `song` 是宿主的歌，帶新的 `ref`，可以交給 `playSong` / `enqueue` | |
+  | `not-found` | 平臺回答了：沒有這首歌。平臺拒絕了請求、或者宿主還不能按這個 id 查，都不是它，是 `failed` | 告訴使用者；刪不刪由您定 |
+  | `unsupported` | 這臺宿主現在查不了：沒有這個音源（它的模組沒啟用、別的 Folia 版本才有的音源）、不是線上音源（`local`、`navidrome`、`stage`），或者這個音源不能按 id 查歌（`supports.resolve` 為 `false`） | **鍵留著**：音源回來之後（模組重新啟用、換到裝了它的宿主）就又能查 |
+  | `failed` | 沒拿到回答，`code` 說為什麼（見[錯誤碼](#omni-的錯誤碼)，永遠不是 `unsupported`） | 以後再試可能就好了 |
 
-  以后的 minor 可能加新的 `status`，不认识的按 `failed` 处理。
-- 宿主事先就知道查不了的键（没有这个音源、不是在线音源、`supports.resolve` 为 `false`）直接回 `unsupported`，不发请求；平台被问到之后说查不了的，
-  同样是 `unsupported`。能一次查多首的音源一批算一次（QQ 音乐 50 个键是两批）；不能一次查多首的音源逐个键问，每个键算一次（见[额度与时限](#额度与时限)）：只解析马上要显示的那一段，
-  不要一次把收藏全解析。中途超了额度，这个音源剩下的键回 `failed`（`code` 为 `rate-limited`），已经拿到的照常给。
-- 宿主可能直接用最近读到的回答（所有模组共用，「没有这首」也记下），这时不问平台、不计次数。某个音源换了登录的账号，宿主就丢掉那个音源的这些回答。
-- 解析只读元数据：不播放，不取音频地址，不触发 `omni.audioSourceResolved`。解析出来的歌和搜索结果一样带着平台的不可用标记，播放时宿主照常处理。
-- **哪些歌解析不回来**：键只有 `source + id`，平台挂在歌上的附加数据带不过去。
-  - 只在另一台设备上有的：本地文件、Navidrome，或者这里没装的模组音源（`unsupported`）。
-  - 云盘上传：网易云盘里和曲库匹配上的歌，id 就是曲库的 id，解析回来是公开的那一版；没匹配上的上传 id 不在曲库里，回 `not-found`。
-  - 酷狗的歌 id 是音频的 hash：同一段音频收在几张专辑里时（平台靠 albumAudioId 区分），解析回来的是平台按 hash 给的那一条，专辑可能不是存键时那张。
-  - QQ 音乐：歌的 `id` 是数字 songid，平台的播放键是 songmid（模组看不到）；宿主两种都能解析，解析回来的 `id` 仍是数字 songid。
+  以后的 minor 可能加新的 `status`，不認識的按 `failed` 處理。
+- 宿主事先就知道查不了的鍵（沒有這個音源、不是線上音源、`supports.resolve` 為 `false`）直接回 `unsupported`，不發請求；平臺被問到之後說查不了的，
+  同樣是 `unsupported`。能一次查多首的音源一批算一次（QQ 音樂 50 個鍵是兩批）；不能一次查多首的音源逐個鍵問，每個鍵算一次（見[額度與時限](#額度與時限)）：只解析馬上要顯示的那一段，
+  不要一次把收藏全解析。中途超了額度，這個音源剩下的鍵回 `failed`（`code` 為 `rate-limited`），已經拿到的照常給。
+- 宿主可能直接用最近讀到的回答（所有模組共用，「沒有這首」也記下），這時不問平臺、不計次數。某個音源換了登入的帳號，宿主就丟掉那個音源的這些回答。
+- 解析只讀後設資料：不播放，不取音訊地址，不觸發 `omni.audioSourceResolved`。解析出來的歌和搜尋結果一樣帶著平臺的不可用標記，播放時宿主照常處理。
+- **哪些歌解析不回來**：鍵只有 `source + id`，平臺掛在歌上的附加資料帶不過去。
+  - 只在另一臺裝置上有的：本地檔案、Navidrome，或者這裡沒裝的模組音源（`unsupported`）。
+  - 雲盤上傳：網易雲盤裡和曲庫匹配上的歌，id 就是曲庫的 id，解析回來是公開的那一版；沒匹配上的上傳 id 不在曲庫裡，回 `not-found`。
+  - 酷狗的歌 id 是音訊的 hash：同一段音訊收在幾張專輯裡時（平臺靠 albumAudioId 區分），解析回來的是平臺按 hash 給的那一條，專輯可能不是存鍵時那張。
+  - QQ 音樂：歌的 `id` 是數字 songid，平臺的播放鍵是 songmid（模組看不到）；宿主兩種都能解析，解析回來的 `id` 仍是數字 songid。
 
-#### 歌曲详情与歌词
+#### 歌曲詳情與歌詞
 
-**`describeSong(song)`** 同步、不问平台，只读宿主手里这首歌的数据，回冻结的 `{ durationMs, coverUrl, availability, pageUrl }`：
+**`describeSong(song)`** 同步、不問平臺，只讀宿主手裡這首歌的資料，回凍結的 `{ durationMs, coverUrl, availability, pageUrl }`：
 
-- 不是在线歌曲，或者它的 `ref` 已经失效时给 `null`；没有 `ref` 的 DTO 抛 `TypeError`。
-- `durationMs` 是毫秒，平台没给时长时为 `null`（有些平台和模组音源在搜索结果里填 0，宿主当作不知道，不当成 0 秒）。`coverUrl` 是封面，
-  `pageUrl` 是这首歌在平台上的公开网页，没有时都是 `null`。
+- 不是線上歌曲，或者它的 `ref` 已經失效時給 `null`；沒有 `ref` 的 DTO 拋 `TypeError`。
+- `durationMs` 是毫秒，平臺沒給時長時為 `null`（有些平臺和模組音源在搜尋結果裡填 0，宿主當作不知道，不當成 0 秒）。`coverUrl` 是封面，
+  `pageUrl` 是這首歌在平臺上的公開網頁，沒有時都是 `null`。
 - `availability`：
-  - `playable`：平台没标什么。不保证放得了，例如网易云需要会员的歌也算 `playable`；
+  - `playable`：平臺沒標什麼。不保證放得了，例如網易雲需要會員的歌也算 `playable`；
   - `taken-down`：平台下架了；
-  - `restricted`：平台标了限制（会员、地区），放不放得了要放的时候才知道；
-  - `unknown`：平台没说。
+  - `restricted`：平臺標了限制（會員、地區），放不放得了要放的時候才知道；
+  - `unknown`：平臺沒說。
 
-  它是平台对当前登录的账号说的，换个账号可能不同。以后的 minor 可能加新值，不认识的按 `unknown` 处理。
+  它是平臺對當前登入的帳號說的，換個帳號可能不同。以後的 minor 可能加新值，不認識的按 `unknown` 處理。
 
-**`getLyrics(song, options)`** 读一首在线歌曲的歌词：平台给的原样，宿主解析、标好副歌之后，任何模组改写之前的那一份。
+**`getLyrics(song, options)`** 讀一首線上歌曲的歌詞：平臺給的原樣，宿主解析、標好副歌之後，任何模組改寫之前的那一份。
 
-- 回冻结的 `{ lines, isWordByWord, isPureMusic }`：`lines`、`isWordByWord` 和 `folium.lyrics.parse` 给的一样（`FoliumLine[]`）；`isPureMusic`
-  是平台标了纯音乐。平台没有这首的歌词时 `lines` 是空数组。
-- **不跑 `omni.lyricsResolved` 钩子**：模组在自己的钩子里再读歌词就会调到自己，无限递归，还会把自己的请求位置永远占满。所以读到的不受任何模组影响；
-  要用户屏幕上那一份（含模组的改写），用 `folium.lyrics.getLines()`。
-- 副歌只在行的 `isChorus` 上（平台标的，或者宿主按重复的行认出来的），没有单独的副歌区间。
-- 不是在线歌曲，或者它的音源没有歌词（`supports.lyrics` 为 `false`）时回 `unsupported`。
+- 回凍結的 `{ lines, isWordByWord, isPureMusic }`：`lines`、`isWordByWord` 和 `folium.lyrics.parse` 給的一樣（`FoliumLine[]`）；`isPureMusic`
+  是平臺標了純音樂。平臺沒有這首的歌詞時 `lines` 是空陣列。
+- **不跑 `omni.lyricsResolved` 鉤子**：模組在自己的鉤子裡再讀歌詞就會調到自己，無限遞迴，還會把自己的請求位置永遠佔滿。所以讀到的不受任何模組影響；
+  要使用者螢幕上那一份（含模組的改寫），用 `folium.lyrics.getLines()`。
+- 副歌只在行的 `isChorus` 上（平臺標的，或者宿主按重複的行認出來的），沒有單獨的副歌區間。
+- 不是線上歌曲，或者它的音源沒有歌詞（`supports.lyrics` 為 `false`）時回 `unsupported`。
 
-#### 专辑与歌手
+#### 專輯與歌手
 
-`FoliumCollection` 是一张专辑或一位歌手（冻结）：`kind`（`album` / `artist`）、`source`、`id`、`name`、`artist`（专辑的歌手用 ` / ` 连起来；歌手本身、
-或者不知道时是 `''`）、`coverUrl`、`description`、`trackCount`（专辑）、`albumCount`（歌手）、`publishedAt`（专辑的发行时间，毫秒时间戳）、`ref`。
-后面这几个数和地址不知道时是 `null`。
+`FoliumCollection` 是一張專輯或一位歌手（凍結）：`kind`（`album` / `artist`）、`source`、`id`、`name`、`artist`（專輯的歌手用 ` / ` 連起來；歌手本身、
+或者不知道時是 `''`）、`coverUrl`、`description`、`trackCount`（專輯）、`albumCount`（歌手）、`publishedAt`（專輯的發行時間，毫秒時間戳）、`ref`。
+後面這幾個數和地址不知道時是 `null`。
 
-- 自己存数据用 `source` + `kind` + `id`，`resolveCollection({ source, kind, id })` 能找回来。`ref` 只在这次运行里有效（专辑和歌手另有一个池），
-  失效后用到它的方法回 `stale-ref`，用键再取一次。
-- `getAlbum(song)` / `getArtists(song)`：从一首在线歌曲走到它的专辑 / 歌手。给的是摘要：名字（专辑还有封面）取自歌曲，`trackCount`、`description` 等是 `null`，
-  要详情就拿它的键去 `resolveCollection`。没有专辑时 `getAlbum` 给 `null`；`getArtists` 只给平台能打开的歌手，没有时是空数组。
-  不是在线歌曲，或者音源的 `supports.albums` / `supports.artists` 为 `false` 时回 `unsupported`，不发请求。
-- `resolveCollection(key)`：平台没有这张专辑或这位歌手时给 `null`（平台回了一个没有名字的空壳也算没有）。有的平台对不认识的 id 直接报错，
-  这时回 `unavailable` 或 `network`。平台拒绝了这次请求（风控、本地服务连不上平台、要登录）时同样以错误码拒绝，不给 `null`：`null` 才是「没有」。
-- `getTracks(collection)`：专辑的曲目，或歌手的歌（多数平台按热度排）。`limit` 缺省 50、最多 100，分页同上。
-- `getArtistAlbums(artist)`：歌手的专辑，分页同 `getTracks`，只收歌手。
-- 这两个方法收到种类不对的 DTO（把专辑交给 `getArtistAlbums`，或者把歌曲交给它们）以 `TypeError` 拒绝；集合所在的音源不在了（它的模组停用了）时回 `unsupported`。
-- 以后的 minor 可能加新的 `kind`，不认识的当作读不了。
+- 自己存資料用 `source` + `kind` + `id`，`resolveCollection({ source, kind, id })` 能找回來。`ref` 只在這次執行裡有效（專輯和歌手另有一個池），
+  失效后用到它的方法回 `stale-ref`，用鍵再取一次。
+- `getAlbum(song)` / `getArtists(song)`：從一首線上歌曲走到它的專輯 / 歌手。給的是摘要：名字（專輯還有封面）取自歌曲，`trackCount`、`description` 等是 `null`，
+  要詳情就拿它的鍵去 `resolveCollection`。沒有專輯時 `getAlbum` 給 `null`；`getArtists` 只給平臺能開啟的歌手，沒有時是空陣列。
+  不是線上歌曲，或者音源的 `supports.albums` / `supports.artists` 為 `false` 時回 `unsupported`，不發請求。
+- `resolveCollection(key)`：平臺沒有這張專輯或這位歌手時給 `null`（平臺回了一個沒有名字的空殼也算沒有）。有的平臺對不認識的 id 直接報錯，
+  這時回 `unavailable` 或 `network`。平臺拒絕了這次請求（風控、本地服務連不上平臺、要登入）時同樣以錯誤碼拒絕，不給 `null`：`null` 才是「沒有」。
+- `getTracks(collection)`：專輯的曲目，或歌手的歌（多數平臺按熱度排）。`limit` 缺省 50、最多 100，分頁同上。
+- `getArtistAlbums(artist)`：歌手的專輯，分頁同 `getTracks`，只收歌手。
+- 這兩個方法收到種類不對的 DTO（把專輯交給 `getArtistAlbums`，或者把歌曲交給它們）以 `TypeError` 拒絕；集合所在的音源不在了（它的模組停用了）時回 `unsupported`。
+- 以后的 minor 可能加新的 `kind`，不認識的當作讀不了。
 
-#### 额度与时限
+#### 額度與時限
 
-宿主每替你问一次平台，就算一次，记在这个模组的额度上：
+宿主每替您問一次平臺，就算一次，記在這個模組的額度上：
 
-- 和 `platform.raw` 共用一份额度，按模组 id 计、整个页面只有一份：重载或停用后再启用模组，不会重置这一分钟的计数。
-- 目前每分钟 120 次：被接受时就算（排队中的也算），超了立即以 `rate-limited` 拒绝，不排到下一分钟。
-- 同时最多 8 个：再多的按先来后到排队，前面的回来了再发。
-- 宿主还给每个 Folia 自带的音源限了所有模组合计的次数和同时在途的个数：超了次数同样回 `rate-limited`，超了个数排队。宿主自己的请求不算在里面。
-- 模组提供的音源（`origin` 为 `mod`）的请求只算每分钟的次数，不占同时的位置，也不算进合计：模组 A 的音源在自己的 `search` 里再调 `folium.omni` 时，
-  外层占着位置，内层也不会永远等下去；每分钟的上限兜住了无限递归。
-- 不算次数的：`listProviders`、`describeSong`，翻页时从宿主留着的项里切出来的页，以及 `resolveSongs` 用宿主最近读到的回答时。
-- 一次请求从发起算（排队的时间也算）过了一段时间（目前 30 秒）还没有回答，调用以 `network` 拒绝。
-- `aborted`（你的 `signal` 中止了，或模组停了）只是丢掉回答：平台那边的请求可能还在跑，跑完之前照样占着位置。所以「发 8 个、全中止、马上再发」，
-  第 9 个要等前面的真正结束才发出；一个请求发出后一直不结束时，宿主过一阵（目前 2 分钟）强制让出它的位置。
-- 开发者日志里每次失败有一行 `[Folium:<模组 id>] omni.<方法> <音源 id>: <code>`，带平台原本的错误；超额拒绝也各有一行。
+- 和 `platform.raw` 共用一份額度，按模組 id 計、整個頁面只有一份：過載或停用後再啟用模組，不會重置這一分鐘的計數。
+- 目前每分鐘 120 次：被接受時就算（排隊中的也算），超了立即以 `rate-limited` 拒絕，不排到下一分鐘。
+- 同時最多 8 個：再多的按先來後到排隊，前面的回來了再發。
+- 宿主還給每個 Folia 自帶的音源限了所有模組合計的次數和同時在途的個數：超了次數同樣回 `rate-limited`，超了個數排隊。宿主自己的請求不算在裡面。
+- 模組提供的音源（`origin` 為 `mod`）的請求只算每分鐘的次數，不佔同時的位置，也不算進合計：模組 A 的音源在自己的 `search` 裡再調 `folium.omni` 時，
+  外層佔著位置，內層也不會永遠等下去；每分鐘的上限兜住了無限遞迴。
+- 不算次數的：`listProviders`、`describeSong`，翻頁時從宿主留著的項裡切出來的頁，以及 `resolveSongs` 用宿主最近讀到的回答時。
+- 一次請求從發起算（排隊的時間也算）過了一段時間（目前 30 秒）還沒有回答，呼叫以 `network` 拒絕。
+- `aborted`（您的 `signal` 中止了，或模組停了）只是丟掉回答：平臺那邊的請求可能還在跑，跑完之前照樣佔著位置。所以「發 8 個、全中止、馬上再發」，
+  第 9 個要等前面的真正結束才發出；一個請求發出後一直不結束時，宿主過一陣（目前 2 分鐘）強制讓出它的位置。
+- 開發者日誌裡每次失敗有一行 `[Folium:<模組 id>] omni.<方法> <音源 id>: <code>`，帶平臺原本的錯誤；超額拒絕也各有一行。
 
-#### ref 与键
+#### ref 與鍵
 
-- 歌曲 DTO 的 `ref` 和队列、事件里的共用一个 5,000 条的池（见 `playback.getQueue`），最久没被交出去的先失效：刚拿到的这一页里每个 `ref` 都有效。
-  所以只读要显示的那几页。
-- **`ref` 不是身份**：同一首歌从队列里读到一次、从 `resolveSongs` 又读到一次，`ref` 可能不同。判断是不是同一首歌比 `source` 和 `id`，不比 `ref`。
-- 要存下来的，歌存 `{ source, id }`，专辑和歌手存 `{ source, kind, id }`，下次启动用 `resolveSongs` / `resolveCollection` 找回来。
-- `ref` 失效后再用，异步方法回 `stale-ref`，`describeSong` 给 `null`：重新搜，或者用键再解析一次。
+- 歌曲 DTO 的 `ref` 和佇列、事件裡的共用一個 5,000 條的池（見 `playback.getQueue`），最久沒被交出去的先失效：剛拿到的這一頁裡每個 `ref` 都有效。
+  所以只讀要顯示的那幾頁。
+- **`ref` 不是身份**：同一首歌從佇列裡讀到一次、從 `resolveSongs` 又讀到一次，`ref` 可能不同。判斷是不是同一首歌比 `source` 和 `id`，不比 `ref`。
+- 要存下來的，歌存 `{ source, id }`，專輯和歌手存 `{ source, kind, id }`，下次啟動用 `resolveSongs` / `resolveCollection` 找回來。
+- `ref` 失效後再用，非同步方法回 `stale-ref`，`describeSong` 給 `null`：重新搜，或者用鍵再解析一次。
 
-#### omni 的错误码
+#### omni 的錯誤碼
 
-异步方法以带 `code` 的 Error 拒绝（`message` 就是 code）；`resolveSongs` 里单个键的失败放在那个结果的 `code` 上：
+非同步方法以帶 `code` 的 Error 拒絕（`message` 就是 code）；`resolveSongs` 裡單個鍵的失敗放在那個結果的 `code` 上：
 
-| code | 什么时候 |
+| code | 什麼時候 |
 | --- | --- |
-| `unsupported` | 音源不回答这个（`supports` 里对应的标志为 `false`），没有这个音源，或者不是在线歌曲 |
-| `unavailable` | 音源现在接不了请求：没配好、它的服务没在运行，或者它拒绝了 |
-| `region-restricted` | 音源不回答这个地区的请求 |
-| `not-signed-in` / `session-expired` | 平台要登录：没人登录 / 登录已过期 |
-| `vip-required` | 只有会员能看 |
-| `rate-limited` | 超了额度（见上），或者平台自己说太频繁 |
-| `network` | 没按时回答，或者平台没说原因的失败（模组音源抛的错也算这一类） |
-| `account-changed` | 请求途中宿主换了选中的音源，或者这个音源换了登录的账号，回答已丢弃 |
-| `stale-ref` | DTO 的 `ref`，或者 `cursor`，已经失效：重新读一次 |
-| `aborted` | 调用的 `signal` 中止了，或者模组停了 |
+| `unsupported` | 音源不回答這個（`supports` 裡對應的標誌為 `false`），沒有這個音源，或者不是線上歌曲 |
+| `unavailable` | 音源現在接不了請求：沒配好、它的服務沒在執行，或者它拒絕了 |
+| `region-restricted` | 音源不回答這個地區的請求 |
+| `not-signed-in` / `session-expired` | 平臺要登入：沒人登入 / 登入已過期 |
+| `vip-required` | 只有會員能看 |
+| `rate-limited` | 超了額度（見上），或者平臺自己說太頻繁 |
+| `network` | 沒按時回答，或者平臺沒說原因的失敗（模組音源拋的錯也算這一類） |
+| `account-changed` | 請求途中宿主換了選中的音源，或者這個音源換了登入的帳號，回答已丟棄 |
+| `stale-ref` | DTO 的 `ref`，或者 `cursor`，已經失效：重新讀一次 |
+| `aborted` | 呼叫的 `signal` 中止了，或者模組停了 |
 
-以后的 minor 可能加新的 code，不认识的按 `network` 处理。另外两种拒绝不带 `code`：参数不对时是 `TypeError`，message 以 `invalid-arguments:`
-开头（没有 `ref` 的歌曲 DTO、把歌曲交给要专辑的方法也算）；导出窗口里的见[下面](#导出窗口main-入口与旧宿主)。
+以后的 minor 可能加新的 code，不認識的按 `network` 處理。另外兩種拒絕不帶 `code`：引數不對時是 `TypeError`，message 以 `invalid-arguments:`
+開頭（沒有 `ref` 的歌曲 DTO、把歌曲交給要專輯的方法也算）；匯出窗口裡的見[下面](#匯出視窗main-入口與舊宿主)。
 
-#### 不开放的，与已知做不到的
+#### 不開放的，與已知做不到的
 
-`folium.omni` 只读公开的目录数据。下面这些不开放：
+`folium.omni` 只讀公開的目錄資料。下面這些不開放：
 
-- **音频地址与音质**：地址带签名、绑定账号的权益，配上 `net.fetch` 就能下载外传；取地址本身还有副作用（写宿主的响度缓存、跑别的模组的
-  `omni.audioSourceResolved`）。要放就交给 `playback.playSong(song)`，地址由宿主在播放时取，放不了照常发 `playback.failed`。
-- **账号自己的数据**：我的歌单、收藏、喜爱、云盘列表、每日推荐、听歌记录。这些是用户画像，1.7 不开放，以后要开会单独加权限。正在放的歌喜爱了没有，读
+- **音訊地址與音質**：地址帶簽名、繫結帳號的權益，配上 `net.fetch` 就能下載外傳；取地址本身還有副作用（寫宿主的響度快取、跑別的模組的
+  `omni.audioSourceResolved`）。要放就交給 `playback.playSong(song)`，地址由宿主在播放時取，放不了照常發 `playback.failed`。
+- **帳號自己的資料**：我的歌單、收藏、喜愛、雲盤列表、每日推薦、聽歌記錄。這些是使用者畫像，1.7 不開放，以後要開會單獨加許可權。正在放的歌喜愛了沒有，讀
   `playback.getState().liked`。
-- **歌单**：宿主分不出一个歌单是公开的还是私密的，读取又带着用户的会话，按 id 开放歌单就等于开放了私密歌单。`FoliumCollection.kind` 以后可能多出 `playlist`。
-- **写操作**：喜爱、收藏、往歌单里加删歌、上报听歌。
-- **登录、私人 FM、首页推荐与探索页**：会改登录状态，或者会消费、重置宿主界面正在用的推荐状态。
-- 平台专有、上面都没有的能力，后备是实验接口 [platform.raw](#platformraw实验17)。
+- **歌單**：宿主分不出一個歌單是公開的還是私密的，讀取又帶著使用者的會話，按 id 開放歌單就等於開放了私密歌單。`FoliumCollection.kind` 以后可能多出 `playlist`。
+- **寫操作**：喜愛、收藏、往歌單里加刪歌、上報聽歌。
+- **登入、私人 FM、首頁推薦與探索頁**：會改登入狀態，或者會消費、重置宿主介面正在用的推薦狀態。
+- 平臺專有、上面都沒有的能力，後備是實驗介面 [platform.raw](#platformraw實驗17)。
 
 已知做不到的：
 
-- **整表替换播放队列**不在 `folium.omni` 里：用 1.7 的 `folium.playback.replaceQueue`（权限 `playback.queue`，见[服务](#服务)）。不要拿 `enqueue`
-  一首首重建队列，那会走样：它按用户的「加入队列方式」加，设为「下一首」时一首首加进去，顺序整个反过来；已经在队列里的歌被挪过去、不加第二遍；
-  正在放的歌和平台标了不可用的歌不加；每加一首宿主都弹一次自己的提示；而且从不删歌。
+- **整表替換播放佇列**不在 `folium.omni` 里：用 1.7 的 `folium.playback.replaceQueue`（許可權 `playback.queue`，見[服務](#服務)）。不要拿 `enqueue`
+  一首首重建佇列，那會走樣：它按使用者的「加入佇列方式」加，設為「下一首」時一首首加進去，順序整個反過來；已經在佇列裡的歌被挪過去、不加第二遍；
+  正在放的歌和平臺標了不可用的歌不加；每加一首宿主都彈一次自己的提示；而且從不刪歌。
 
-#### 导出窗口、main 入口与旧宿主
+#### 匯出視窗、main 入口與舊宿主
 
-- 导出窗口里 `folium.omni` 在，但同步方法（`listProviders`、`describeSong`）抛、异步方法拒绝 `Error('omni-unavailable-in-export-context')`，不带 `code`。
-- main 入口没有 `omni`。要数据就让 client 去读：main 入口用 `api.rpc.send` 通知 client（或者由 client 自己发起），client 调 `folium.omni`，再用
-  `folium.rpc.call` 把结果交给 main 入口。DTO 都是能 JSON 序列化的纯数据；`ref` 到了 main 入口只是一个字符串，交回 client 照样能用（只要它还没失效）。
-- Folium 1.6 的宿主没有 `folium.omni`（读它得到 `undefined`，不会抛错）：先检查 `folium.host.folium.minor >= 7`。
+- 匯出窗口裡 `folium.omni` 在，但同步方法（`listProviders`、`describeSong`）拋、非同步方法拒絕 `Error('omni-unavailable-in-export-context')`，不帶 `code`。
+- main 入口沒有 `omni`。要資料就讓 client 去讀：main 入口用 `api.rpc.send` 通知 client（或者由 client 自己發起），client 調 `folium.omni`，再用
+  `folium.rpc.call` 把結果交給 main 入口。DTO 都是能 JSON 序列化的純資料；`ref` 到了 main 入口只是一個字串，交回 client 照樣能用（只要它還沒失效）。
+- Folium 1.6 的宿主沒有 `folium.omni`（讀它得到 `undefined`，不會拋錯）：先檢查 `folium.host.folium.minor >= 7`。
 
-完整的例子见 `dev/folium/sample-omni-console`。
+完整的例子見 `dev/folium/sample-omni-console`。
 
 ### folium.equalizer（1.7）
 
-宿主的图形均衡器（音频效果器里的十段频段）。读不需要权限，写（`setMode`、`applyCurve`、`releaseCurve`）需要 `equalizer.control`，只在主窗口可用。
-模组拿到的是均衡器的**设置**，不是音频节点：写入落在用户自己在面板里操作落到的同一处，面板和声音都跟着变，重启后还在。
+宿主的圖形均衡器（音訊效果器裡的十段頻段）。讀不需要許可權，寫（`setMode`、`applyCurve`、`releaseCurve`）需要 `equalizer.control`，只在主窗口可用。
+模組拿到的是均衡器的**設定**，不是音訊節點：寫入落在使用者自己在面板裡操作落到的同一處，面板和聲音都跟著變，重啟後還在。
 
 ```js
 export default function activate(folium) {
-  // 1.6 的宿主没有 folium.equalizer；导出窗口里它的每个方法都抛错。
+  // 1.6 的宿主沒有 folium.equalizer；匯出窗口裡它的每個方法都拋錯。
   if (folium.host.folium.minor < 7 || folium.env.context !== 'main') return;
   const { equalizer } = folium;
-  let following = true;   // 按歌自动施加；用户一改就停
+  let following = true;   // 按歌自動施加；使用者一改就停
 
   folium.events.on('equalizer.changed', ({ origin }) => {
-    // host（进出 Stage、开关面板、曲线暂停与恢复）不是谁改了音效，自己的写入也不算。
+    // host（進出 Stage、開關面板、曲線暫停與恢復）不是誰改了音效，自己的寫入也不算。
     if (origin.kind === 'host' || (origin.kind === 'mod' && origin.modId === folium.modId)) return;
-    following = false;   // 用户、宿主命令或别的模组改了：让步，等用户在本模组的设置里重新打开
+    following = false;   // 使用者、宿主命令或別的模組改了：讓步，等使用者在本模組的設定裡重新開啟
   });
 
   folium.events.on('playback.songChanged', () => {
@@ -1083,160 +1083,160 @@ export default function activate(folium) {
 }
 ```
 
-**快照**：`getState()` 同步返回冻结的 `FoliumEqualizerState`，报的是**此刻听到的**均衡器：
+**快照**：`getState()` 同步返回凍結的 `FoliumEqualizerState`，報的是**此刻聽到的**均衡器：
 
-| 字段 | 说明 |
+| 字段 | 說明 |
 | --- | --- |
-| `enabled` | 音频效果器的总开关。关着时增益保留但听不到，效果链也一起关着。开关是用户的，任何 `folium.equalizer` 写入都不会打开它 |
-| `mode` | 现在放的是什么：`{ kind: 'preset', id }`（内置音效 `flat`、`lofi`、`radio`、`hall`、`vocal`、`bass`）、`{ kind: 'custom', id }`（用户的 `custom1` / `custom2`）、`{ kind: 'mod', modId }`（某个模组施加的曲线）。以后的 minor 可能多出别的 `kind`：不认识的当成用户选的，别去动它 |
-| `gains` | 每段的增益（dB），按 `bands` 的顺序，在 `minGain`–`maxGain` 之间。`enabled` 为 `false` 时照样给，只是听不到 |
-| `bands` | 每段的 `{ frequency, shape }`，从低到高。1.7 是 10 段（31 Hz 到 16 kHz）；首段 `lowshelf`、末段 `highshelf`、其余 `peaking`，不认识的 `shape` 当成 `peaking`。每次读都是同一个冻结数组 |
-| `minGain` / `maxGain` | 一段增益的范围，1.7 是 -12 / 12 dB |
-| `hostPlaysAudio` | 声音是否经过宿主自己的音频（均衡器就在那里）。外部 Stage 播放时（别的播放器的正在播放、只有歌词没有音频的 Stage 源），以及平台用自己的播放器发声时（Apple Music 的页面、Spotify 的 Soloist 程序）为 `false`，均衡器没有东西可作用；设置等宿主自己放歌时照样生效 |
-| `writable` | 音频效果器开着时为 `false`：这时会改变东西的写入被拒 `panel-open`，窗口关上时发一次 `equalizer.changed`。权限和限频不算在里面 |
+| `enabled` | 音訊效果器的總開關。關著時增益保留但聽不到，效果鏈也一起關著。開關是使用者的，任何 `folium.equalizer` 寫入都不會開啟它 |
+| `mode` | 現在放的是什麼：`{ kind: 'preset', id }`（內建音效 `flat`、`lofi`、`radio`、`hall`、`vocal`、`bass`）、`{ kind: 'custom', id }`（使用者的 `custom1` / `custom2`）、`{ kind: 'mod', modId }`（某個模組施加的曲線）。以後的 minor 可能多出別的 `kind`：不認識的當成使用者選的，別去動它 |
+| `gains` | 每段的增益（dB），按 `bands` 的順序，在 `minGain`–`maxGain` 之間。`enabled` 為 `false` 時照樣給，只是聽不到 |
+| `bands` | 每段的 `{ frequency, shape }`，從低到高。1.7 是 10 段（31 Hz 到 16 kHz）；首段 `lowshelf`、末段 `highshelf`、其余 `peaking`，不認識的 `shape` 當成 `peaking`。每次讀都是同一個凍結陣列 |
+| `minGain` / `maxGain` | 一段增益的範圍，1.7 是 -12 / 12 dB |
+| `hostPlaysAudio` | 聲音是否經過宿主自己的音訊（均衡器就在那裡）。外部 Stage 播放時（別的播放器的正在播放、只有歌詞沒有音訊的 Stage 源），以及平臺用自己的播放器發聲時（Apple Music 的頁面、Spotify 的 Soloist 程式）為 `false`，均衡器沒有東西可作用；設定等宿主自己放歌時照樣生效 |
+| `writable` | 音訊效果器開著時為 `false`：這時會改變東西的寫入被拒 `panel-open`，視窗關上時發一次 `equalizer.changed`。許可權和限頻不算在裡面 |
 
-不交出来的：用户不在播放的那个自定义栏位的内容（用户数据；正在播放的那个，它的曲线就是 `gains`）；效果链的 9 项参数（预设的效果链只能随 `setMode` 整体切换）；
-Q 值（实现细节，可能调整）；任何音频节点、`AudioContext`（宿主每次设置一变就整体重写节点，直接改节点必然被刷回；频谱读数是另一项能力 `ctx.audio`）；
-曲线所属模组此刻是不是在跑（启动失败、重载中都难以如实回答，快照只报听到的声音）。
+不交出來的：使用者不在播放的那個自定義欄位的內容（使用者資料；正在播放的那個，它的曲線就是 `gains`）；效果鏈的 9 項引數（預設的效果鏈只能隨 `setMode` 整體切換）；
+Q 值（實現細節，可能調整）；任何音訊節點、`AudioContext`（宿主每次設定一變就整體重寫節點，直接改節點必然被刷回；頻譜讀數是另一項能力 `ctx.audio`）；
+曲線所屬模組此刻是不是在跑（啟動失敗、過載中都難以如實回答，快照只報聽到的聲音）。
 
-**两层写入**，都返回 `{ ok: true, state }`（`state` 是写入之后的均衡器）或 `{ ok: false, reason }`：
+**兩層寫入**，都返回 `{ ok: true, state }`（`state` 是寫入之後的均衡器）或 `{ ok: false, reason }`：
 
-- `setMode({ kind: 'preset' | 'custom', id })`：切到宿主已有的一个音效，和命令面板的音效命令一样，曲线和效果链一起换，在位的模组曲线（不论是谁的）随之结束。
-  **不写任何自定义栏位，不动总开关**。这一点和命令面板不同：命令面板是用户亲手选的，会打开总开关；模组按歌切换时打开总开关，会在用户关掉处理之后把预设的整套效果链（噪声、比特降质……）带出来。
-  宿主没有的音效（较新的 minor 加的 id，或不认识的 `kind`）回 `unknown-mode`，不抛错，为较新宿主写的模组在旧宿主上能降级；`kind: 'mod'` 和形状不对的参数抛 `TypeError`。
-- `applyCurve(gains)`：施加本模组自己的曲线，模式变成 `{ kind: 'mod', modId }`。1 到 `bands.length` 个有限数，从最低一段起；少给的段读 0，每个值夹到 `minGain`–`maxGain` 并取整到 0.1 dB，
-  `state.gains` 就是规范化之后的结果。空数组、超过段数、`NaN`、字符串抛 `TypeError`。效果链和总开关保持用户原来的。
-  曲线是独立于用户音效的一层：用户的预设、自定义栏位一个字节都不改，撤下就精确地回到施加前的音效。曲线一直在，重启、模组重载都在，直到用户或别的模组改了音效。
-- `releaseCurve()`：撤下本模组的曲线、回到用户自己的音效。在位的是本模组的曲线时返回 `true`；不是本模组的或者没有曲线时返回 `false`，什么都不变。不看面板开没开，也不计入限频。
+- `setMode({ kind: 'preset' | 'custom', id })`：切到宿主已有的一個音效，和命令面板的音效命令一樣，曲線和效果鏈一起換，在位的模組曲線（不論是誰的）隨之結束。
+  **不寫任何自定義欄位，不動總開關**。這一點和命令面板不同：命令面板是使用者親手選的，會開啟總開關；模組按歌切換時開啟總開關，會在使用者關掉處理之後把預設的整套效果鏈（噪聲、位元降質……）帶出來。
+  宿主沒有的音效（較新的 minor 加的 id，或不認識的 `kind`）回 `unknown-mode`，不拋錯，為較新宿主寫的模組在舊宿主上能降級；`kind: 'mod'` 和形狀不對的引數拋 `TypeError`。
+- `applyCurve(gains)`：施加本模組自己的曲線，模式變成 `{ kind: 'mod', modId }`。1 到 `bands.length` 個有限數，從最低一段起；少給的段讀 0，每個值夾到 `minGain`–`maxGain` 並取整到 0.1 dB，
+  `state.gains` 就是規範化之後的結果。空陣列、超過段數、`NaN`、字串拋 `TypeError`。效果鏈和總開關保持使用者原來的。
+  曲線是獨立於使用者音效的一層：使用者的預設、自定義欄位一個位元組都不改，撤下就精確地回到施加前的音效。曲線一直在，重啟、模組過載都在，直到使用者或別的模組改了音效。
+- `releaseCurve()`：撤下本模組的曲線、回到使用者自己的音效。在位的是本模組的曲線時返回 `true`；不是本模組的或者沒有曲線時返回 `false`，什麼都不變。不看面板開沒開，也不計入限頻。
 
-**用户优先，模组让步**：用户在音频效果器里的任何选择（点一个音效、把模组曲线存进自己的栏位、换回自己的音效）都结束模组曲线；
-命令面板的音效命令和「音效：换回我的音效」也是。跟着 `equalizer.changed` 走：`origin` 是 `user`、`command` 或别的模组时（`origin.kind === 'mod'` 且 `origin.modId` 不是你的 `folium.modId`），
-就停止自动施加，直到用户在你的模组里重新打开；在那之后再把曲线放回去，就是在覆盖用户的选择。`host` 不算用户的改动：进出 Stage、开关音频效果器、曲线暂停与恢复都报 `host`。
-不认识的 `origin.kind` 按 `user` 处理。模组接手了声音（这一次的写之前，音效是用户、命令、宿主或别的模组定的）时，宿主弹一条提示写明是哪个模组；同一个模组接着写只提示第一次，`releaseCurve` 不提示。
+**使用者優先，模組讓步**：使用者在音訊效果器裡的任何選擇（點一個音效、把模組曲線存進自己的欄位、換回自己的音效）都結束模組曲線；
+命令面板的音效命令和「音效：換回我的音效」也是。跟著 `equalizer.changed` 走：`origin` 是 `user`、`command` 或別的模組時（`origin.kind === 'mod'` 且 `origin.modId` 不是您的 `folium.modId`），
+就停止自動施加，直到使用者在您的模組裡重新開啟；在那之後再把曲線放回去，就是在覆蓋使用者的選擇。`host` 不算使用者的改動：進出 Stage、開關音訊效果器、曲線暫停與恢復都報 `host`。
+不認識的 `origin.kind` 按 `user` 處理。模組接手了聲音（這一次的寫之前，音效是使用者、命令、宿主或別的模組定的）時，宿主彈一條提示寫明是哪個模組；同一個模組接著寫只提示第一次，`releaseCurve` 不提示。
 
-**事件 `equalizer.changed`**：`{ state, origin }`，快照里任何一项变了就发（开关、模式、增益、`hostPlaysAudio`、`writable`）。`origin` 是 `{ kind, modId }`，`kind` 为 `user`（音频效果器）、
-`command`（宿主命令）、`mod`（某个模组经 `folium.equalizer`，`modId` 是它的 id）或 `host`（宿主自己，没人在改音效），只有 `mod` 带 `modId`，其余为 `null`。
-同一个任务里的多次变化合成一次，`origin` 取其中最后一个不是 `host` 的，全是 `host` 才报 `host`：用户改了音效、紧接着换歌，报的是 `user`。只换了歌（声音还是经过宿主）不发；
-改了又改回去不发；开始监听之前的变化不补发。导出窗口不发。
+**事件 `equalizer.changed`**：`{ state, origin }`，快照裡任何一項變了就發（開關、模式、增益、`hostPlaysAudio`、`writable`）。`origin` 是 `{ kind, modId }`，`kind` 為 `user`（音訊效果器）、
+`command`（宿主命令）、`mod`（某個模組經 `folium.equalizer`，`modId` 是它的 id）或 `host`（宿主自己，沒人在改音效），只有 `mod` 帶 `modId`，其餘為 `null`。
+同一個任務裡的多次變化合成一次，`origin` 取其中最後一個不是 `host` 的，全是 `host` 才報 `host`：使用者改了音效、緊接著換歌，報的是 `user`。只換了歌（聲音還是經過宿主）不發；
+改了又改回去不發；開始監聽之前的變化不補發。匯出視窗不發。
 
-**面板开着时**：用户正看着音频效果器，会改变东西的 `setMode` / `applyCurve` 被拒 `panel-open`，免得打乱用户手里的调整。等 `state.writable` 变回 `true` 的那次 `equalizer.changed` 再补写，不必轮询。
+**面板開著時**：使用者正看著音訊效果器，會改變東西的 `setMode` / `applyCurve` 被拒 `panel-open`，免得打亂使用者手裡的調整。等 `state.writable` 變回 `true` 的那次 `equalizer.changed` 再補寫，不必輪詢。
 `releaseCurve` 例外，照常生效。
 
-**「没有变化」**：写入算出的用户设置（开关、模式、增益、效果链、两个自定义栏位）与现在的完全相同，**并且**在位的曲线前后相同（同为没有，或同一个模组、增益逐段相等），就是没有变化。
-这样的写入回 `{ ok: true, state }`，不存盘、不计数、不发事件、不提示，**面板开着、冷却期内也照收**，所以按歌重复写同一个结果是安全的。注意：用户的旧设置里中性效果链的「Lo-Fi」，
-`setMode` 同一个 id 会换上它完整的效果链，这是一次变化。
+**「沒有變化」**：寫入算出的使用者設定（開關、模式、增益、效果鏈、兩個自定義欄位）與現在的完全相同，**並且**在位的曲線前後相同（同為沒有，或同一個模組、增益逐段相等），就是沒有變化。
+這樣的寫入回 `{ ok: true, state }`，不存檔、不計數、不發事件、不提示，**面板開著、冷卻期內也照收**，所以按歌重複寫同一個結果是安全的。注意：使用者的舊設定裡中性效果鏈的「Lo-Fi」，
+`setMode` 同一個 id 會換上它完整的效果鏈，這是一次變化。
 
-**检查顺序**（前面的成立就不再看后面的）：
+**檢查順序**（前面的成立就不再看后面的）：
 
-1. 没声明 `equalizer.control`：三个写方法都抛 `permission-denied:equalizer.control`。
-2. 导出窗口：每个方法（包括 `getState`）都抛 `equalizer-unavailable-in-export-context`，不带 `code`。
-3. 参数形状不对：`setMode` / `applyCurve` 抛 `TypeError`，message 以 `invalid-arguments:` 开头。
-4. 这个模组已经停下（旧的 `folium` 对象）：`setMode` / `applyCurve` 回 `stopped`，`releaseCurve` 回 `false`。
-5. 宿主没有这个音效：`setMode` 回 `unknown-mode`（面板开着也先报它，宿主本身没有这个音效和用户在不在面板前无关）。
-6. 没有变化：回 `{ ok: true, state }`。
-7. 音频效果器开着：回 `panel-open`。
-8. 限频：回 `rate-limited`。
+1. 沒宣告 `equalizer.control`：三個寫方法都拋 `permission-denied:equalizer.control`。
+2. 匯出視窗：每個方法（包括 `getState`）都拋 `equalizer-unavailable-in-export-context`，不帶 `code`。
+3. 引數形狀不對：`setMode` / `applyCurve` 拋 `TypeError`，message 以 `invalid-arguments:` 開頭。
+4. 這個模組已經停下（舊的 `folium` 物件）：`setMode` / `applyCurve` 回 `stopped`，`releaseCurve` 回 `false`。
+5. 宿主沒有這個音效：`setMode` 回 `unknown-mode`（面板開著也先報它，宿主本身沒有這個音效和使用者在不在面板前無關）。
+6. 沒有變化：回 `{ ok: true, state }`。
+7. 音訊效果器開著：回 `panel-open`。
+8. 限頻：回 `rate-limited`。
 
-以后的 minor 可能加新的拒绝原因：不认识的按 `rate-limited` 处理，过一会儿再试，不要在循环里重试。
+以后的 minor 可能加新的拒絕原因：不認識的按 `rate-limited` 處理，過一會兒再試，不要在迴圈裡重試。
 
-**限频**：目前每个模组离上一次被计数的写入不到 1 秒就拒，一分钟（滑动的 60 秒）里最多 20 次；按模组 id 计，重载模组不清零。只有真正改变了东西的写入才计数，被拒的、没有变化的都不算。
-每次改变东西的写入都会存盘：写你定下来的结果，不要拿它逐帧做动画。数值以后可能调整。
+**限頻**：目前每個模組離上一次被計數的寫入不到 1 秒就拒，一分鐘（滑動的 60 秒）里最多 20 次；按模組 id 計，過載模組不清零。只有真正改變了東西的寫入才計數，被拒的、沒有變化的都不算。
+每次改變東西的寫入都會存檔：寫您定下來的結果，不要拿它逐幀做動畫。數值以後可能調整。
 
-**automix 过渡**：智能过渡里能听到两首歌叠在一起的那几秒，宿主把模组的变化推迟到过渡结束才放进声音里（`getState()` 立刻就报新的设置），增益是滑过去的，不是跳过去的。
-推迟是因为效果链（饱和、比特降质）是瞬间切换的，均衡器又接在两首歌的混音点之后，过渡中途换会同时改变两首歌的音色。用户、命令面板、宿主的变化照旧立即生效。
+**automix 過渡**：智慧過渡裡能聽到兩首歌疊在一起的那幾秒，宿主把模組的變化推遲到過渡結束才放進聲音裡（`getState()` 立刻就報新的設定），增益是滑過去的，不是跳過去的。
+推遲是因為效果鏈（飽和、位元降質）是瞬間切換的，均衡器又接在兩首歌的混音點之後，過渡中途換會同時改變兩首歌的音色。使用者、命令面板、宿主的變化照舊立即生效。
 
-**外部 Stage**：`hostPlaysAudio` 为 `false` 时照常写入、照常存盘，只是这时听不到；宿主自己放歌时就生效。总开关关着时也一样：写入照常，`state.enabled === false` 告诉你听不到。
+**外部 Stage**：`hostPlaysAudio` 為 `false` 時照常寫入、照常存檔，只是這時聽不到；宿主自己放歌時就生效。總開關關著時也一樣：寫入照常，`state.enabled === false` 告訴您聽不到。
 
-**曲线所属的模组被停用或卸载**：曲线的记录保留；停用或卸载期间播的是用户自己的音效，`getState()` 报的、面板显示的也都是用户自己的模式和增益；模组重新启用后曲线自动回来，不需要模组再施加一次。
-看的是模组面板里的启用状态，不是 client 此刻有没有在跑：重载（没改文件，或者改的是开发版里仓库 `mods/` 下的模组）、`activate` 抛错、应用打开时没赶上第一屏，都不改变声音，也不发事件。暂停和恢复各发一次 `host` 来源的 `equalizer.changed`。
-装在用户模组目录里的模组改了文件再重载，授权随即撤销、模组保持禁用直到重新确认（见[安全声明](#安全声明重要)的「信任绑定到内容」）：确认之前它的曲线和停用时一样暂停，确认之后回来。
-暂停期间用户（或别的模组）改了音效，记录就清掉了，模组重新启用后不再恢复：用户已经做了新的选择。
+**曲線所屬的模組被停用或解除安裝**：曲線的記錄保留；停用或解除安裝期間播的是使用者自己的音效，`getState()` 報的、面板顯示的也都是使用者自己的模式和增益；模組重新啟用後曲線自動回來，不需要模組再施加一次。
+看的是模組面板裡的啟用狀態，不是 client 此刻有沒有在跑：過載（沒改檔案，或者改的是開發版裡儲存庫 `mods/` 下的模組）、`activate` 拋錯、應用開啟時沒趕上第一屏，都不改變聲音，也不發事件。暫停和恢復各發一次 `host` 來源的 `equalizer.changed`。
+裝在使用者模組目錄裡的模組改了檔案再過載，授權隨即撤銷、模組保持停用直到重新確認（見[安全宣告](#安全宣告重要)的「信任繫結到內容」）：確認之前它的曲線和停用時一樣暫停，確認之後回來。
+暫停期間使用者（或別的模組）改了音效，記錄就清掉了，模組重新啟用後不再恢復：使用者已經做了新的選擇。
 
-**音频效果器里**：模组曲线生效时，面板上方写明这条曲线来自哪个模组（用施加时的模组名，卸载之后也能显示），没有哪个预设亮着，频段和效果区只读：
-要在这条曲线上调整，先把它存进一个自定义栏位，免得一拖推子就把模组曲线写进用户自己的栏位。按钮有「换回我的音效」和「存进自定义 1」「存进自定义 2」（替换那个栏位原有的内容，切到它，总开关不动）。
-总开关在模组曲线下照常能拨，曲线保留。曲线暂停时面板写明它暂未生效，给一个「丢弃这条曲线」，这时频段和效果就是用户自己的，照常可编辑（在这里改音效也会丢弃那条暂停的曲线）。
-命令面板的「音效：换回我的音效」在两种状态下都能撤下或丢弃它。
+**音訊效果器裡**：模組曲線生效時，面板上方寫明這條曲線來自哪個模組（用施加時的模組名，解除安裝之後也能顯示），沒有哪個預設亮著，頻段和效果區只讀：
+要在這條曲線上調整，先把它存進一個自定義欄位，免得一拖推子就把模組曲線寫進使用者自己的欄位。按鈕有「換回我的音效」和「存進自定義 1」「存進自定義 2」（替換那個欄位原有的內容，切到它，總開關不動）。
+總開關在模組曲線下照常能撥，曲線保留。曲線暫停時面板寫明它暫未生效，給一個「丟棄這條曲線」，這時頻段和效果就是使用者自己的，照常可編輯（在這裡改音效也會丟棄那條暫停的曲線）。
+命令面板的「音效：換回我的音效」在兩種狀態下都能撤下或丟棄它。
 
-**权限与旧宿主**：启用确认窗口和模组面板会为 `equalizer.control` 写一句「会改写你的音效设置」。声明了 `equalizer.control` 的清单在 Folium 1.6 的宿主上**整份被拒**（未知权限一律拒绝）；
-要兼容 1.6 的模组只能只读：不声明权限，用 `folium.host.folium.minor >= 7` 判断有没有 `folium.equalizer`（1.6 上读它得到 `undefined`，不会抛错）。
+**許可權與舊宿主**：啟用確認視窗和模組面板會為 `equalizer.control` 寫一句「會改寫您的音效設定」。聲明瞭 `equalizer.control` 的清單在 Folium 1.6 的宿主上**整份被拒**（未知許可權一律拒絕）；
+要兼容 1.6 的模組只能只讀：不宣告許可權，用 `folium.host.folium.minor >= 7` 判斷有沒有 `folium.equalizer`（1.6 上讀它得到 `undefined`，不會拋錯）。
 
-**导出窗口与 main 入口**：导出窗口里 `folium.equalizer` 在，但每个方法都抛 `equalizer-unavailable-in-export-context`（写方法先查权限）。main 入口没有 `equalizer`：
-要改就用 `api.rpc.send` 通知本模组的 client，由 client 调 `folium.equalizer`。
+**匯出視窗與 main 入口**：匯出窗口裡 `folium.equalizer` 在，但每個方法都拋 `equalizer-unavailable-in-export-context`（寫方法先查許可權）。main 入口沒有 `equalizer`：
+要改就用 `api.rpc.send` 通知本模組的 client，由 client 調 `folium.equalizer`。
 
-完整的例子见 `dev/folium/sample-equalizer-console`。
+完整的例子見 `dev/folium/sample-equalizer-console`。
 
 ### folium.visualizer（1.8）
 
-歌词显示里模组可以共享的宿主设置：**歌词画布的全局渲染质量**（下面先讲），以及**歌词动画模式、内置模式的样式参数与智能动感效果**（见[后面一节](#歌词动画模式样式参数与智能动感效果)）。
-全局渲染质量即「设置 → 性能与动效」里的「歌词画布分辨率」和「歌词画布抗锯齿」。
-用 canvas / WebGL 画的歌词样式（町景、花火、绘光、雾笺等）默认跟随它；用户也能在某个样式自己的设置里单独指定，这些覆盖不经过 API，模组读不到也改不了。
-读不需要权限，`setRenderQuality` 需要 `visualizer.renderQuality`，只在主窗口可用。
+歌詞顯示裡模組可以共享的宿主設定：**歌詞畫布的全域性渲染質量**（下面先講），以及**歌詞動畫模式、內建模式的樣式引數與智慧動感效果**（見[後面一節](#歌詞動畫模式樣式引數與智慧動感效果)）。
+全域性渲染質量即「設定 → 效能與動效」裡的「歌詞畫布解析度」和「歌詞畫布抗鋸齒」。
+用 canvas / WebGL 畫的歌詞樣式（町景、花火、繪光、霧箋等）預設跟隨它；使用者也能在某個樣式自己的設定裡單獨指定，這些覆蓋不經過 API，模組讀不到也改不了。
+讀不需要許可權，`setRenderQuality` 需要 `visualizer.renderQuality`，只在主窗口可用。
 
 ```js
 export default function activate(folium) {
-  // 1.7 及更早的宿主没有 folium.visualizer；导出窗口里它的每个方法都抛错。
+  // 1.7 及更早的宿主沒有 folium.visualizer；匯出窗口裡它的每個方法都拋錯。
   if (folium.host.folium.minor < 8 || folium.env.context !== 'main') return;
   const { visualizer } = folium;
-  const usersScale = visualizer.getRenderQuality().scale;   // 播放时回到用户自己的挡位
+  const usersScale = visualizer.getRenderQuality().scale;   // 播放時回到使用者自己的擋位
   let following = true;
 
   folium.events.on('visualizer.renderQualityChanged', ({ origin }) => {
     if (origin.kind === 'mod' && origin.modId === folium.modId) return;
-    following = false;   // 用户（或别的模组）改了：让步
+    following = false;   // 使用者（或別的模組）改了：讓步
   });
 
   folium.events.on('playback.stateChanged', ({ state }) => {
     if (!following) return;
-    // 暂停时降到 0.5× 省电，播放时回到用户的挡位；同一个值重复写是安全的。
+    // 暫停時降到 0.5× 省電，播放時回到使用者的擋位；同一個值重複寫是安全的。
     const result = visualizer.setRenderQuality({ scale: state === 'playing' ? usersScale : 0.5 });
     if (!result.ok) folium.log.info('not now:', result.reason);   // rate-limited……
   });
 }
 ```
 
-**快照**：`getRenderQuality()` 同步返回冻结的 `{ scale, antialias }`，值不变时每次读都是同一个对象。
+**快照**：`getRenderQuality()` 同步返回凍結的 `{ scale, antialias }`，值不變時每次讀都是同一個物件。
 
-| 字段 | 说明 |
+| 字段 | 說明 |
 | --- | --- |
-| `scale` | 分辨率倍数：`0.5`、`0.75`、`1`、`1.5`、`2`，相对每个样式自己默认的像素密度（多数是屏幕的，最高按 2 算）。低于 1 画得少、更省也更糊；高于 1 是超采样，边缘更细，也更吃显卡 |
-| `antialias` | `auto`（各样式自己的默认）、`on`、`off` |
+| `scale` | 解析度倍數：`0.5`、`0.75`、`1`、`1.5`、`2`，相對每個樣式自己預設的畫素密度（多數是螢幕的，最高按 2 算）。低于 1 畫得少、更省也更糊；高於 1 是超取樣，邊緣更細，也更吃顯示卡 |
+| `antialias` | `auto`（各樣式自己的預設）、`on`、`off` |
 
-以后的 minor 可能加新的值：不认识的 `scale` 按最接近的认识的值理解，不认识的 `antialias` 按 `auto`。
+以后的 minor 可能加新的值：不認識的 `scale` 按最接近的認識的值理解，不認識的 `antialias` 按 `auto`。
 
-**写入**：`setRenderQuality(patch)` 只改 `patch` 里给了的字段，等同用户在「性能与动效」里改：设置页和所有跟随全局的样式一起变（样式可能为此重建渲染器），重启后还在。
-返回 `{ ok: true, quality }`（写入之后的挡位）或 `{ ok: false, reason }`。`scale` / `antialias` 不在上表里、`patch` 不是对象时抛 `TypeError`（message 以 `invalid-arguments:` 开头）；
-别的键忽略，`{}` 就是没有变化。
+**寫入**：`setRenderQuality(patch)` 只改 `patch` 裡給了的欄位，等同使用者在「效能與動效」裡改：設定頁和所有跟隨全域性的樣式一起變（樣式可能為此重建渲染器），重啟後還在。
+返回 `{ ok: true, quality }`（寫入之後的擋位）或 `{ ok: false, reason }`。`scale` / `antialias` 不在上表里、`patch` 不是物件時拋 `TypeError`（message 以 `invalid-arguments:` 開頭）；
+別的鍵忽略，`{}` 就是沒有變化。
 
-**用户优先**：挡位是用户的。跟着 `visualizer.renderQualityChanged` 走，`origin` 是用户或别的模组时就停下，不要再把自己的挡位写回去。
+**使用者優先**：擋位是使用者的。跟著 `visualizer.renderQualityChanged` 走，`origin` 是使用者或別的模組時就停下，不要再把自己的擋位寫回去。
 
-**事件 `visualizer.renderQualityChanged`**：`{ quality, origin }`，全局挡位变了就发，不论是谁改的。`origin` 是 `{ kind, modId }`：`user`（用户在设置里改的，或者宿主替用户改的）
-或 `mod`（某个模组经 `setRenderQuality`，`modId` 是它的 id），不认识的 `kind` 按 `user` 处理。同一个任务里的多次变化合成一次，`origin` 取最后一个；改了又改回去不发；
-只改了某个样式自己的覆盖不发；开始监听之前的变化不补发。导出窗口不发。
+**事件 `visualizer.renderQualityChanged`**：`{ quality, origin }`，全域性擋位變了就發，不論是誰改的。`origin` 是 `{ kind, modId }`：`user`（使用者在設定裡改的，或者宿主替使用者改的）
+或 `mod`（某個模組經 `setRenderQuality`，`modId` 是它的 id），不認識的 `kind` 按 `user` 處理。同一個任務裡的多次變化合成一次，`origin` 取最後一個；改了又改回去不發；
+只改了某個樣式自己的覆蓋不發；開始監聽之前的變化不補發。匯出視窗不發。
 
-**检查顺序**（前面的成立就不再看后面的）：
+**檢查順序**（前面的成立就不再看后面的）：
 
-1. 没声明 `visualizer.renderQuality`：`setRenderQuality` 抛 `permission-denied:visualizer.renderQuality`。
-2. 导出窗口：每个方法（包括 `getRenderQuality`）都抛 `visualizer-unavailable-in-export-context`。
-3. 参数不对：抛 `TypeError`。
-4. 这个模组已经停下（旧的 `folium` 对象）：回 `stopped`。
-5. 没有变化（写入后的挡位和现在的相同）：回 `{ ok: true, quality }`，不存盘、不计数、不发事件，冷却期内也照收。
-6. 限频：回 `rate-limited`。
+1. 沒宣告 `visualizer.renderQuality`：`setRenderQuality` 拋 `permission-denied:visualizer.renderQuality`。
+2. 匯出視窗：每個方法（包括 `getRenderQuality`）都拋 `visualizer-unavailable-in-export-context`。
+3. 引數不對：拋 `TypeError`。
+4. 這個模組已經停下（舊的 `folium` 物件）：回 `stopped`。
+5. 沒有變化（寫入後的擋位和現在的相同）：回 `{ ok: true, quality }`，不存檔、不計數、不發事件，冷卻期內也照收。
+6. 限頻：回 `rate-limited`。
 
-以后的 minor 可能加新的拒绝原因：不认识的按 `rate-limited` 处理，过一会儿再试，不要在循环里重试。
+以后的 minor 可能加新的拒絕原因：不認識的按 `rate-limited` 處理，過一會兒再試，不要在迴圈裡重試。
 
-**限频**：和 `folium.equalizer` 一样，目前每个模组离上一次被计数的写入不到 1 秒就拒，一分钟（滑动的 60 秒）里最多 20 次；按模组 id 计，重载模组不清零。
-每次改变挡位的写入都会存盘，还可能让样式重建渲染器：写你定下来的挡位，不要拿它做动画。数值以后可能调整。
+**限頻**：和 `folium.equalizer` 一樣，目前每個模組離上一次被計數的寫入不到 1 秒就拒，一分鐘（滑動的 60 秒）里最多 20 次；按模組 id 計，過載模組不清零。
+每次改變擋位的寫入都會存檔，還可能讓樣式重建渲染器：寫您定下來的擋位，不要拿它做動畫。數值以後可能調整。
 
-**权限与旧宿主**：启用确认窗口和模组面板会为 `visualizer.renderQuality` 写一句「会改写歌词画布的渲染质量」。声明了它的清单在 Folium 1.7 及更早的宿主上**整份被拒**（未知权限一律拒绝）；
-要兼容旧宿主的模组只能只读：不声明权限，用 `folium.host.folium.minor >= 8` 判断有没有 `folium.visualizer`（旧宿主上读它得到 `undefined`）。
+**許可權與舊宿主**：啟用確認視窗和模組面板會為 `visualizer.renderQuality` 寫一句「會改寫歌詞畫布的渲染質量」。聲明瞭它的清單在 Folium 1.7 及更早的宿主上**整份被拒**（未知許可權一律拒絕）；
+要相容舊宿主的模組只能只讀：不宣告許可權，用 `folium.host.folium.minor >= 8` 判斷有沒有 `folium.visualizer`（舊宿主上讀它得到 `undefined`）。
 
-**导出窗口与 main 入口**：导出窗口里 `folium.visualizer` 在，但每个方法都抛 `visualizer-unavailable-in-export-context`（写方法先查权限）：模组的 visualizer 也在导出窗口里画，用之前先看 `folium.env.context`。
-main 入口没有 `visualizer`：要改就用 `api.rpc.send` 通知本模组的 client。
+**匯出視窗與 main 入口**：匯出窗口裡 `folium.visualizer` 在，但每個方法都拋 `visualizer-unavailable-in-export-context`（寫方法先查許可權）：模組的 visualizer 也在匯出窗口裡畫，用之前先看 `folium.env.context`。
+main 入口沒有 `visualizer`：要改就用 `api.rpc.send` 通知本模組的 client。
 
-#### 歌词动画模式、样式参数与智能动感效果
+#### 歌詞動畫模式、樣式引數與智慧動感效果
 
-1.8 也让模组替用户切换**歌词动画模式**、改写**内置模式的样式参数**、开关各模式的**智能动感效果**，三者各要一个权限：`visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`。
-读都不需要权限。和 `setRenderQuality` 一样，写入等同用户自己在播放页或样式设置里改：界面跟着变，重启后还在。
+1.8 也讓模組替使用者切換**歌詞動畫模式**、改寫**內建模式的樣式引數**、開關各模式的**智慧動感效果**，三者各要一個許可權：`visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`。
+讀都不需要許可權。和 `setRenderQuality` 一樣，寫入等同使用者自己在播放頁或樣式設定裡改：介面跟著變，重啟後還在。
 
 ```js
 export default function activate(folium) {
@@ -1244,7 +1244,7 @@ export default function activate(folium) {
   const { visualizer } = folium;
   let userTookOver = false;
 
-  // 用户（或别的模组）动过就让路：看 origin，不用再靠「自己刚写过就忽略一会儿事件」。
+  // 使用者（或別的模組）動過就讓路：看 origin，不用再靠「自己剛寫過就忽略一會兒事件」。
   folium.events.on('visualizer.modeChanged', ({ origin }) => {
     if (origin.kind === 'mod' && origin.modId === folium.modId) return;
     userTookOver = true;
@@ -1252,7 +1252,7 @@ export default function activate(folium) {
 
   folium.events.on('playback.songChanged', () => {
     if (userTookOver) return;
-    const modes = visualizer.listModes();                      // 每项带 tuning（可写的键）和 beatEffects
+    const modes = visualizer.listModes();                      // 每項帶 tuning（可寫的鍵）和 beatEffects
     if (!modes.some((mode) => mode.id === 'machi')) return;
     visualizer.setMode('machi');
     const tuning = visualizer.setTuning('machi', { weather: 'rain', motion: true });
@@ -1262,53 +1262,53 @@ export default function activate(folium) {
 }
 ```
 
-**模式**：`listModes()` 按模式选择器的顺序列出现有的模式（内置的和模组提供的），冻结的 `{ id, label, kind, tuning, beatEffects }`：
-`label` 是用户当前语言的名字，`kind` 是 `builtin` 或 `mod`，`tuning` 是这个模式可写的样式参数（见下），`beatEffects` 是它的智能动感效果 `{ id, mode, label, source, parts }`，
-`source` 是 `beats`（按节拍）、`drums`（按鼓点）或 `stems`（鼓点加人声），`parts` 是有自己强度滑块的分项（多数为空）。模组提供的模式随模组来去，`tuning` 和 `beatEffects` 总是空的。
-`getMode()` 读当前模式。`setMode(id)` 切过去，和用户在播放页切换一样，但不弹「已切换」的提示；**和播放页一样，「每首歌随机歌词动画」也会随之关掉**。
-`id` 不是现有的模式时抛 `TypeError`；切到当前模式算没有变化，除非「每首歌随机歌词动画」开着，那时它照样把随机关掉。随机开着时，每换一首歌宿主自己先抽一个模式，`visualizer.modeChanged` 把这次抽选报成 `user`：要在切歌时导演的模组，第一次 `setMode` 之前不要把这次变化当成用户接手。返回 `{ ok: true, mode }` 或 `{ ok: false, reason }`。
+**模式**：`listModes()` 按模式選擇器的順序列出現有的模式（內建的和模組提供的），凍結的 `{ id, label, kind, tuning, beatEffects }`：
+`label` 是使用者當前語言的名字，`kind` 是 `builtin` 或 `mod`，`tuning` 是這個模式可寫的樣式引數（見下），`beatEffects` 是它的智慧動感效果 `{ id, mode, label, source, parts }`，
+`source` 是 `beats`（按節拍）、`drums`（按鼓點）或 `stems`（鼓點加人聲），`parts` 是有自己強度滑塊的分項（多數為空）。模組提供的模式隨模組來去，`tuning` 和 `beatEffects` 總是空的。
+`getMode()` 讀當前模式。`setMode(id)` 切過去，和使用者在播放頁切換一樣，但不彈「已切換」的提示；**和播放頁一樣，「每首歌隨機歌詞動畫」也會隨之關掉**。
+`id` 不是現有的模式時拋 `TypeError`；切到當前模式算沒有變化，除非「每首歌隨機歌詞動畫」開著，那時它照樣把隨機關掉。隨機開著時，每換一首歌宿主自己先抽一個模式，`visualizer.modeChanged` 把這次抽選報成 `user`：要在切歌時導演的模組，第一次 `setMode` 之前不要把這次變化當成使用者接手。返回 `{ ok: true, mode }` 或 `{ ok: false, reason }`。
 
-**样式参数**：每个内置模式自己声明哪些键可以给模组写，和它设置面板里的控件一致，`listModes()` 里的 `tuning` 逐键描述：
+**樣式引數**：每個內建模式自己宣告哪些鍵可以給模組寫，和它設定面板裡的控制元件一致，`listModes()` 里的 `tuning` 逐鍵描述：
 
-| `type` | 字段 | 写入时 |
+| `type` | 字段 | 寫入時 |
 | --- | --- | --- |
-| `number` | `min`、`max`、`step`（多数为 `null`）、`defaultValue` | 超出范围的钳到边上；有 `step` 的落到离 `min` 整数步的最近一格（数量一类） |
+| `number` | `min`、`max`、`step`（多數為 `null`）、`defaultValue` | 超出範圍的鉗到邊上；有 `step` 的落到離 `min` 整數步的最近一格（數量一類） |
 | `boolean` | `defaultValue` | 只收 `true` / `false` |
 | `choice` | `options`、`defaultValue` | 只收 `options` 里的值 |
 
-画面开销一类的设置（分辨率与抗锯齿覆盖、纹理分辨率、画质档、町景的画质）是用户的，不在里面；需要上传图片才有意义的选项（例如自定义头像）也不在里面。
-没有自己选项的模式（例如「静」）和模组的模式 `tuning` 为空。以后的 minor 可能加新的 `type`：不认识的键不要写。
+畫面開銷一類的設定（解析度與抗鋸齒覆蓋、紋理解析度、畫質檔、町景的畫質）是使用者的，不在裡面；需要上傳圖片才有意義的選項（例如自定義頭像）也不在裡面。
+沒有自己選項的模式（例如「靜」）和模組的模式 `tuning` 為空。以後的 minor 可能加新的 `type`：不認識的鍵不要寫。
 
-`getTuning(mode)` 返回冻结的 `{ 键: 值 }`，只含可写的键，值不变时每次读都是同一个对象。`setTuning(mode, patch)` 只改 `patch` 里给了的键，模式不在屏幕上也照样写。
-返回 `{ ok: true, tuning, ignored }`：`tuning` 是写入之后实际存下的值（钳过、落过格，或者像设置面板那样连带改了相关的键：云阶的一个错落值越过另一端时，另一端跟着移到同一个值），`ignored` 是这个模式不让模组写的键。
-值的类型不对、数字不是有限数、选项不在列表里、`patch` 不是对象时抛 `TypeError`，整个 `patch` 都不写；`mode` 不是现有的模式也抛 `TypeError`。
-`getTuning` 读出的值可能不在 `options` 里（留给用户的选项，例如群唱的自定义头像 `custom`）：和当前一样的值总是照收，所以先读后原样写回不会出错。
+`getTuning(mode)` 返回凍結的 `{ 鍵: 值 }`，只含可寫的鍵，值不變時每次讀都是同一個物件。`setTuning(mode, patch)` 只改 `patch` 裡給了的鍵，模式不在螢幕上也照樣寫。
+返回 `{ ok: true, tuning, ignored }`：`tuning` 是寫入之後實際存下的值（鉗過、落過格，或者像設定面板那樣連帶改了相關的鍵：雲階的一個錯落值越過另一端時，另一端跟著移到同一個值），`ignored` 是這個模式不讓模組寫的鍵。
+值的型別不對、數字不是有限數、選項不在列表裡、`patch` 不是物件時拋 `TypeError`，整個 `patch` 都不寫；`mode` 不是現有的模式也拋 `TypeError`。
+`getTuning` 讀出的值可能不在 `options` 裡（留給使用者的選項，例如群唱的自定義頭像 `custom`）：和當前一樣的值總是照收，所以先讀後原樣寫回不會出錯。
 
-**智能动感效果**：`getBeatEffects()` 返回冻结的 `{ smartBeat, effects }`。`smartBeat` 是用户的智能动感模式开关（`off` 关闭 / `cached` 只用已分析 / `on` 开启），只读：
-它决定新歌能不能在 GPU 上分析，模组不能改，效果也只在它不是 `off` 时播放。但在 `on` 下，分析什么由屏幕上的模式打开了哪些效果决定：按节拍的效果跑节拍模型，`drums` / `stems` 的效果要分离鼓声。模组打开这类效果，就会让每首没分析过的歌在 GPU 上做相应的分析，只打开画面真正要用的效果。`effects` 是每个内置模式的每个效果 `{ id, mode, on, strength, parts }`，强度 0–2，1 是原本的样子。
-`setBeatEffects(patch)` 一次改一个或多个效果：`patch` 以效果 id 为键，值是 `{ on?, strength?, parts? }`，没给的字段不变。返回 `{ ok: true, state, ignored }`；
-没有哪个模式提供的 id、效果没有的分项（记成 `<id>:<分项>`）进 `ignored`；`on` 不是布尔、强度不是有限数、`patch` 不是对象时抛 `TypeError`，整个 `patch` 都不写。
+**智慧動感效果**：`getBeatEffects()` 返回凍結的 `{ smartBeat, effects }`。`smartBeat` 是使用者的智慧動感模式開關（`off` 關閉 / `cached` 只用已分析 / `on` 開啟），只讀：
+它決定新歌能不能在 GPU 上分析，模組不能改，效果也只在它不是 `off` 時播放。但在 `on` 下，分析什麼由螢幕上的模式打開了哪些效果決定：按節拍的效果跑節拍模型，`drums` / `stems` 的效果要分離鼓聲。模組開啟這類效果，就會讓每首沒分析過的歌在 GPU 上做相應的分析，只打開畫面真正要用的效果。`effects` 是每個內建模式的每個效果 `{ id, mode, on, strength, parts }`，強度 0–2，1 是原本的樣子。
+`setBeatEffects(patch)` 一次改一個或多個效果：`patch` 以效果 id 為鍵，值是 `{ on?, strength?, parts? }`，沒給的欄位不變。返回 `{ ok: true, state, ignored }`；
+沒有哪個模式提供的 id、效果沒有的分項（記成 `<id>:<分項>`）進 `ignored`；`on` 不是布林、強度不是有限數、`patch` 不是物件時拋 `TypeError`，整個 `patch` 都不寫。
 
 **事件**：
 
-- `visualizer.modeChanged`：`{ mode, origin }`，每次切换都发一次（不合并）。1.7 及更早的宿主没有 `origin`。
-- `visualizer.tuningChanged`：`{ mode, tuning, origin }`，某个内置模式的可写键变了；同一任务里每个模式合成一次，`origin` 取最后一个；只改了不对模组开放的键（比如纹理分辨率）不发。
-- `visualizer.beatEffectsChanged`：`{ state, origin }`，效果设置或智能动感模式开关变了；同一任务合成一次。
+- `visualizer.modeChanged`：`{ mode, origin }`，每次切換都發一次（不合並）。1.7 及更早的宿主沒有 `origin`。
+- `visualizer.tuningChanged`：`{ mode, tuning, origin }`，某個內建模式的可寫鍵變了；同一任務裡每個模式合成一次，`origin` 取最後一個；只改了不對模組開放的鍵（比如紋理解析度）不發。
+- `visualizer.beatEffectsChanged`：`{ state, origin }`，效果設定或智慧動感模式開關變了；同一任務合成一次。
 
-`origin` 和 `visualizer.renderQualityChanged` 的一样：`user`（用户在设置、播放页、命令面板里改的，或宿主替用户改的，例如「每首歌随机歌词动画」、导入或同步的配置）或 `mod`（`modId` 是那个模组）。
-改了又改回去不发；开始监听之前的变化不补发；导出窗口不发。
+`origin` 和 `visualizer.renderQualityChanged` 的一樣：`user`（使用者在設定、播放頁、命令面板裡改的，或宿主替使用者改的，例如「每首歌隨機歌詞動畫」、匯入或同步的配置）或 `mod`（`modId` 是那個模組）。
+改了又改回去不發；開始監聽之前的變化不補發；匯出視窗不發。
 
-**检查顺序与限频**：和 `setRenderQuality` 相同：没声明对应权限抛 `permission-denied:<权限>`，导出窗口抛 `visualizer-unavailable-in-export-context`，参数不对抛 `TypeError`，
-模组已停下回 `stopped`，没有变化回 `ok: true`（不存盘、不计数、不发事件），然后才是限频 `rate-limited`。**四种写入各有各的额度**（渲染质量、模式、样式参数、智能动感效果），
-目前每种每个模组每秒 1 次、每分钟 20 次：换一次模式再写一次参数不会互相占用。改多个效果用一次 `setBeatEffects` 一起改。
+**檢查順序與限頻**：和 `setRenderQuality` 相同：沒宣告對應許可權拋 `permission-denied:<許可權>`，匯出視窗拋 `visualizer-unavailable-in-export-context`，引數不對拋 `TypeError`，
+模組已停下回 `stopped`，沒有變化回 `ok: true`（不存檔、不計數、不發事件），然後才是限頻 `rate-limited`。**四種寫入各有各的額度**（渲染質量、模式、樣式引數、智慧動感效果），
+目前每種每個模組每秒 1 次、每分鐘 20 次：換一次模式再寫一次引數不會互相佔用。改多個效果用一次 `setBeatEffects` 一起改。
 
-**权限与旧宿主**：启用确认窗口和模组面板会为三个新权限各写一句说明（`visualizer.beatEffects` 那句也说明了「开启」下打开效果会让 GPU 分析新歌）。声明了它们的清单在 Folium 1.7 及更早的宿主上**整份被拒**；
-要兼容旧宿主就只读、不声明这些权限，用 `folium.host.folium.minor >= 8` 判断。
+**許可權與舊宿主**：啟用確認視窗和模組面板會為三個新許可權各寫一句說明（`visualizer.beatEffects` 那句也說明了「開啟」下開啟效果會讓 GPU 分析新歌）。聲明瞭它們的清單在 Folium 1.7 及更早的宿主上**整份被拒**；
+要相容舊宿主就只讀、不宣告這些許可權，用 `folium.host.folium.minor >= 8` 判斷。
 
-#### 背景类型与动画强度（1.9）
+#### 背景型別與動畫強度（1.9）
 
-1.9 把另外两项面向所有歌词模式的设置也放进 `folium.visualizer`：**背景类型**和**动画强度**。读不需要权限，写各要一个：`visualizer.background`、`visualizer.animationIntensity`。
-写入等同用户自己在播放页面板或背景选择器里改：界面跟着变，重启后还在。
+1.9 把另外兩項面向所有歌詞模式的設定也放進 `folium.visualizer`：**背景型別**和**動畫強度**。讀不需要許可權，寫各要一個：`visualizer.background`、`visualizer.animationIntensity`。
+寫入等同使用者自己在播放頁面板或背景選擇器裡改：介面跟著變，重啟後還在。
 
 ```js
 export default function activate(folium) {
@@ -1330,35 +1330,35 @@ export default function activate(folium) {
 }
 ```
 
-**背景类型**：`listBackgrounds()` 按背景选择器的顺序列出现有的背景类型（内置的和模组提供的），冻结的 `{ id, label, kind }`；模组提供的 id 是 `mod:<模组 id>:<id>`，随模组来去。
-`getBackground()` 读用户选中的背景类型。`setBackground(id)` 切过去，和用户在背景选择器里切换一样；`id` 不是现有的背景类型时抛 `TypeError`。
-它只换类型：每种背景自己的素材和选项（例如自定义图片、网址背景的列表）仍是用户设的，用户没设置过的类型会显示它的空状态。
-模组提供的背景在模组停掉之后可能还留在选中状态（宿主这时画默认背景），所以 `getBackground()` 读到的 id 那段时间可能不在 `listBackgrounds()` 里。返回 `{ ok: true, background }` 或 `{ ok: false, reason }`。
+**背景型別**：`listBackgrounds()` 按背景選擇器的順序列出現有的背景型別（內建的和模組提供的），凍結的 `{ id, label, kind }`；模組提供的 id 是 `mod:<模組 id>:<id>`，隨模組來去。
+`getBackground()` 讀使用者選中的背景型別。`setBackground(id)` 切過去，和使用者在背景選擇器裡切換一樣；`id` 不是現有的背景型別時拋 `TypeError`。
+它只換型別：每種背景自己的素材和選項（例如自定義圖片、網址背景的列表）仍是使用者設的，使用者沒設定過的型別會顯示它的空狀態。
+模組提供的背景在模組停掉之後可能還留在選中狀態（宿主這時畫預設背景），所以 `getBackground()` 讀到的 id 那段時間可能不在 `listBackgrounds()` 里。返回 `{ ok: true, background }` 或 `{ ok: false, reason }`。
 
-**动画强度**：`getAnimationIntensity()` 返回 `'calm'`、`'normal'` 或 `'chaotic'`，就是播放页面板里的动画强度；`setAnimationIntensity(value)` 改它，不是这三个值时抛 `TypeError`。
-返回 `{ ok: true, intensity }` 或 `{ ok: false, reason }`。以后的 minor 可能加新的档位：不认识的当作 `normal`。
-应用还在启动、主题还没上屏时写它会抛 `visualizer-unavailable-in-main-context`（和那时调 `folium.ui` 一样）：在事件或用户操作里写，不要在 `activate` 里直接写。
+**動畫強度**：`getAnimationIntensity()` 返回 `'calm'`、`'normal'` 或 `'chaotic'`，就是播放頁面板裡的動畫強度；`setAnimationIntensity(value)` 改它，不是這三個值時拋 `TypeError`。
+返回 `{ ok: true, intensity }` 或 `{ ok: false, reason }`。以后的 minor 可能加新的檔位：不認識的當作 `normal`。
+應用還在啟動、主題還沒上屏時寫它會拋 `visualizer-unavailable-in-main-context`（和那時調 `folium.ui` 一樣）：在事件或使用者操作裡寫，不要在 `activate` 裡直接寫。
 
-**事件**：`visualizer.backgroundChanged`（`{ background, origin }`，同一任务合成一次，改了又改回去不发）和 `visualizer.animationIntensityChanged`（`{ intensity, origin }`）。
-`origin` 和别的 `visualizer.*` 事件一样，说是用户还是哪个模组改的。动画强度也在主题里（`theme.animationIntensity`），所以它变的时候 `theme.changed` 也会发。
+**事件**：`visualizer.backgroundChanged`（`{ background, origin }`，同一任務合成一次，改了又改回去不發）和 `visualizer.animationIntensityChanged`（`{ intensity, origin }`）。
+`origin` 和別的 `visualizer.*` 事件一樣，說是使用者還是哪個模組改的。動畫強度也在主題裡（`theme.animationIntensity`），所以它變的時候 `theme.changed` 也會發。
 
-**检查顺序与限频**和上面几种写入相同，这两种写入各有各的额度。声明了这两个权限的清单在 Folium 1.8 及更早的宿主上**整份被拒**；要兼容旧宿主就只读、不声明权限，用 `folium.host.folium.minor >= 9` 判断。
+**檢查順序與限頻**和上面幾種寫入相同，這兩種寫入各有各的額度。聲明瞭這兩個許可權的清單在 Folium 1.8 及更早的宿主上**整份被拒**；要相容舊宿主就只讀、不宣告許可權，用 `folium.host.folium.minor >= 9` 判斷。
 
 ### folium.theme（1.10）
 
-`folium.theme` 原来只有内置模式共用的三个字体函数；1.10 加了屏幕上的主题：读它、按颜色做一套主题、把模组自己的主题盖在歌曲主题上。
-读和 `fromColors` 不需要权限；`apply`、`release` 需要 `theme.write`。
+`folium.theme` 原來只有內建模式共用的三個字型函式；1.10 加了螢幕上的主題：讀它、按顏色做一套主題、把模組自己的主題蓋在歌曲主題上。
+讀和 `fromColors` 不需要許可權；`apply`、`release` 需要 `theme.write`。
 
-模组的主题是盖在歌曲主题上的一层，不是用户的主题：
+模組的主題是蓋在歌曲主題上的一層，不是使用者的主題：
 
-- 不存成用户的自定义主题，不写进这首歌的主题缓存，也不同步；只在这次运行里有效，模组启动时要再盖一次。
-- 换歌时它还在：宿主按歌恢复或自动生成的主题都在它下面。
-- 用户优先：用户自己选主题（播放页面板里点主题来源、应用默认或自定义主题、保存或编辑主题、手动生成主题），模组的主题就撤下；
-  用户打开「优先使用自定义主题」时不显示任何模组的主题，这时 `apply` 被拒 `custom-preferred`。
-- 模组被停用或删除时它也撤下。宿主会提示是哪个模组盖上了主题，播放页面板的主题来源下面会多一行，用户随时可以撤下。
+- 不存成使用者的自定義主題，不寫進這首歌的主題快取，也不同步；只在這次執行裡有效，模組啟動時要再蓋一次。
+- 換歌時它還在：宿主按歌恢復或自動生成的主題都在它下面。
+- 使用者優先：使用者自己選主題（播放頁面板裡點主題來源、應用預設或自定義主題、儲存或編輯主題、手動生成主題），模組的主題就撤下；
+  使用者開啟「優先使用自定義主題」時不顯示任何模組的主題，這時 `apply` 被拒 `custom-preferred`。
+- 模組被停用或刪除時它也撤下。宿主會提示是哪個模組蓋上了主題，播放頁面板的主題來源下面會多一行，使用者隨時可以撤下。
 
 ```js
-// 跟着壁纸换主题：拿到壁纸的主色后交给宿主做成主题，再盖上去；用户自己选了主题就停下。
+// 跟著桌布換主題：拿到桌布的主色後交給宿主做成主題，再蓋上去；使用者自己選了主題就停下。
 export default function activate(folium) {
   if (folium.host.folium.minor < 10 || folium.env.context !== 'main') return;
   let userTookOver = false;
@@ -1368,53 +1368,53 @@ export default function activate(folium) {
     if (origin.kind !== 'host') userTookOver = true;
   });
 
-  const followWallpaper = (colors) => {   // colors: ['#3a5f7d', '#d9c8a0', ...]，最显眼的在前
+  const followWallpaper = (colors) => {   // colors: ['#3a5f7d', '#d9c8a0', ...]，最顯眼的在前
     if (userTookOver) return;
     const result = folium.theme.apply(folium.theme.fromColors(colors));
     if (!result.ok) folium.log.info(`theme not applied: ${result.reason}`);
   };
-  // ……壁纸换了就调用 followWallpaper(主色)
+  // ……桌布換了就呼叫 followWallpaper(主色)
 }
 ```
 
-| 成员 | 说明 |
+| 成員 | 說明 |
 | --- | --- |
-| `getCurrent()` | 屏幕上现在的主题（当前日夜模式那一面），和 `theme.changed` 给的一样。没有挂载的代码用它；挂载里从 `ctx` 读 |
-| `getOverride()` | `{ modId, writable }`：盖在上面的是哪个模组的主题（没有是 `null`）；`writable` 为 `false` 表示用户正优先使用自定义主题 |
-| `fromColors(colors)` | 1–8 个十六进制颜色（`#rgb` / `#rrggbb`，最显眼的在前），按宿主「封面取色」的做法做出 `{ light, dark }` 两面主题：色相贴近给的颜色，文字推到够用的对比度。名字和描述从宿主的词表里随机挑。纯函数，导出窗口里也能用 |
-| `apply(theme)` | 把 `{ light, dark }` 盖在歌曲主题上，浅色模式用 `light`，深色模式用 `dark`。返回 `{ ok: true, override }` 或 `{ ok: false, reason }` |
-| `release()` | 撤下本模组的主题，歌曲主题重新显示。本模组的主题在上面时返回 `true`，否则 `false`、什么也不变 |
+| `getCurrent()` | 螢幕上現在的主題（當前日夜模式那一面），和 `theme.changed` 給的一樣。沒有掛載的程式碼用它；掛載裡從 `ctx` 讀 |
+| `getOverride()` | `{ modId, writable }`：蓋在上面的是哪個模組的主題（沒有是 `null`）；`writable` 為 `false` 表示使用者正優先使用自定義主題 |
+| `fromColors(colors)` | 1–8 個十六進位制顏色（`#rgb` / `#rrggbb`，最顯眼的在前），按宿主「封面取色」的做法做出 `{ light, dark }` 兩面主題：色相貼近給的顏色，文字推到夠用的對比度。名字和描述從宿主的詞表裡隨機挑。純函式，匯出窗口裡也能用 |
+| `apply(theme)` | 把 `{ light, dark }` 蓋在歌曲主題上，淺色模式用 `light`，深色模式用 `dark`。返回 `{ ok: true, override }` 或 `{ ok: false, reason }` |
+| `release()` | 撤下本模組的主題，歌曲主題重新顯示。本模組的主題在上面時返回 `true`，否則 `false`、什麼也不變 |
 
-**`apply` 的参数**：每一面都可以只写一部分字段，没写的用宿主的默认值：`name`（默认是模组名）、`backgroundColor`、`primaryColor`、`accentColor`、
-`secondaryColor`、`wordColors`（`{ word, color }[]`）、`lyricsIcons`（最多 12 个）、`description`。颜色只收十六进制，别的写法抛 `TypeError`（`invalid-arguments: …`）。
-动画强度和字体不从这里取，仍是用户的；`fromColors` 和 `getCurrent` 的结果可以原样传进来。
+**`apply` 的引數**：每一面都可以只寫一部分欄位，沒寫的用宿主的預設值：`name`（預設是模組名）、`backgroundColor`、`primaryColor`、`accentColor`、
+`secondaryColor`、`wordColors`（`{ word, color }[]`）、`lyricsIcons`（最多 12 個）、`description`。顏色只收十六進位制，別的寫法拋 `TypeError`（`invalid-arguments: …`）。
+動畫強度和字型不從這裡取，仍是使用者的；`fromColors` 和 `getCurrent` 的結果可以原樣傳進來。
 
-**检查顺序与限频**：先查权限（没有抛 `permission-denied:theme.write`）和参数；然后依次是 `stopped`（模组已停）、不改变任何东西的写入（同一个模组盖同一套主题：
-接受、不计数，也不会被下面两条拒）、`custom-preferred`、`rate-limited`（每个模组每秒一次、每分钟 20 次）。盖你定下来的主题，不要一帧帧地渐变。
+**檢查順序與限頻**：先查許可權（沒有拋 `permission-denied:theme.write`）和引數；然後依次是 `stopped`（模組已停）、不改變任何東西的寫入（同一個模組蓋同一套主題：
+接受、不計數，也不會被下面兩條拒）、`custom-preferred`、`rate-limited`（每個模組每秒一次、每分鐘 20 次）。蓋您定下來的主題，不要一幀幀地漸變。
 
-**事件**：`theme.overrideChanged`（`{ override, origin }`）在盖上主题的模组变了（盖上、撤下、换成别的模组）或 `writable` 变了时发，同一任务合成一次；
-同一个模组换一套主题只发 `theme.changed`。`origin` 是 `user` 时用户自己选了主题，是别的模组时被它换掉了：都应停下，不要马上再盖回去。
-`host` 是宿主自己（模组被停用或删除、「优先使用自定义主题」开关变了）。
+**事件**：`theme.overrideChanged`（`{ override, origin }`）在蓋上主題的模組變了（蓋上、撤下、換成別的模組）或 `writable` 變了時發，同一任務合成一次；
+同一個模組換一套主題只發 `theme.changed`。`origin` 是 `user` 時使用者自己選了主題，是別的模組時被它換掉了：都應停下，不要馬上再蓋回去。
+`host` 是宿主自己（模組被停用或刪除、「優先使用自定義主題」開關變了）。
 
-`getCurrent`、`getOverride`、`apply`、`release` 只在主窗口有，导出窗口里抛 `theme-unavailable-in-export-context`。声明了 `theme.write` 的清单在 Folium 1.9 及更早的宿主上**整份被拒**；
-要兼容旧宿主就不声明它，用 `folium.host.folium.minor >= 10` 判断。
+`getCurrent`、`getOverride`、`apply`、`release` 只在主視窗有，匯出窗口裡拋 `theme-unavailable-in-export-context`。聲明瞭 `theme.write` 的清單在 Folium 1.9 及更早的宿主上**整份被拒**；
+要相容舊宿主就不宣告它，用 `folium.host.folium.minor >= 10` 判斷。
 
 ### folium.ui.back（1.9）
 
-`folium.ui.back()` 请宿主返回一层，给把鼠标按键或手势绑成「返回」的模组用。它和用户按一下 Esc 是同一条路：最上面能返回的界面接这一下。
+`folium.ui.back()` 請宿主返回一層，給把滑鼠按鍵或手勢綁成「返回」的模組用。它和使用者按一下 Esc 是同一條路：最上面能返回的介面接這一下。
 
-- 开着对话框、命令面板或设置窗口：关掉最上面的那个。开着的窗口总是算接了，不关的也一样：正忙、暂时不能关的对话框，
-  或者本来就不响应 Esc 的窗口，它留着，下面的页面也不动。
-- 页面自己开着的东西（聚焦的卡片、列表面板、过滤词）：先收起它。
-- 再往下是页面本身：播放页先收起面板，再回到来的地方；歌曲墙回到来的地方；集合页回到上一层；搜索页和模组的首页页面关掉。
+- 開著對話方塊、命令面板或設定視窗：關掉最上面的那個。開著的視窗總是算接了，不關的也一樣：正忙、暫時不能關的對話方塊，
+  或者本來就不響應 Esc 的視窗，它留著，下面的頁面也不動。
+- 頁面自己開著的東西（聚焦的卡片、列表面板、過濾詞）：先收起它。
+- 再往下是頁面本身：播放頁先收起面板，再回到來的地方；歌曲牆回到來的地方；集合頁回到上一層；搜尋頁和模組的首頁頁面關掉。
 
-宿主接了返回 `true`，没有可返回的界面（首页、什么都没开）返回 `false`。一次调用只退一层，不要在循环里调用，也不要在 Esc 的按键监听里调用（Esc 宿主自己会应答，再调一次就退了两层）。
-和 Esc 不同的一处：它不退出全屏。导出窗口里抛 `ui-unavailable-in-export-context`。
+宿主接了返回 `true`，沒有可返回的介面（首頁、什麼都沒開）返回 `false`。一次呼叫只退一層，不要在迴圈裡呼叫，也不要在 Esc 的按鍵監聽裡呼叫（Esc 宿主自己會應答，再調一次就退了兩層）。
+和 Esc 不同的一處：它不退出全屏。匯出窗口裡拋 `ui-unavailable-in-export-context`。
 
-在按下的那一刻（`pointerdown`，捕获阶段）调用，不要等到 `contextmenu`：宿主里不少弹出层是「在外面按下就关」，等到 `contextmenu` 时它已经关了，`back()` 会再退一层。
+在按下的那一刻（`pointerdown`，捕獲階段）呼叫，不要等到 `contextmenu`：宿主裡不少彈出層是「在外面按下就關」，等到 `contextmenu` 時它已經關了，`back()` 會再退一層。
 
 ```js
-// 右键返回：按下时退一层；宿主接了就拦下随后的右键菜单，Shift + 右键保留原来的菜单。
+// 右鍵返回：按下時退一層；宿主接了就攔下隨後的右鍵選單，Shift + 右鍵保留原來的選單。
 if (folium.host.folium.minor >= 9) {
   let taken = false;
   window.addEventListener('pointerdown', (event) => {
@@ -1434,28 +1434,28 @@ if (folium.host.folium.minor >= 9) {
 // index.cjs
 module.exports = function activate(api) {
   api.rpc.handle('export', async (values) => api.render.exportVideo({ codec: 'vp9', width: 1920, height: 1080, fps: 30, background: 'transparent' }));
-  api.onDispose(() => { /* 释放定时器、子进程… */ });
+  api.onDispose(() => { /* 釋放定時器、子程序… */ });
 };
 ```
 
-| API | 说明 | 稳定性 |
+| API | 說明 | 穩定性 |
 | --- | --- | --- |
-| `api.manifest` / `api.host` / `api.log.*` | 冻结的清单、宿主版本、日志 | 稳定 |
-| `api.onDispose(fn)` | 禁用 / 重载 / 退出时执行，后登记的先执行；activate 直接 return 一个函数也算登记 | 稳定 |
-| `api.rpc.handle(name, fn)` | 供 client 的 `folium.rpc.call` 调用 | 稳定 |
-| `api.rpc.send(name, payload)` | 1.7。推一条消息给本模组在主窗口里的 client（`folium.rpc.on`），见[下面](#main-入口向-client-推送消息17) | 稳定 |
-| `api.storage.get/set/has/delete/keys` | 异步，需 `filesystem.data`，与 client 的 `folium.storage` 共用数据，上限 1 MB | 稳定 |
-| `api.secrets.get/has/set/subscribe` | 1.7。本模组 `secret` 设置字段的值，与 client 的 `folium.secrets` 是同一份，不需要权限；每次启动时 client 登记分区之前，没有值的 key 读出来是 `null`、不能写，见[密钥字段](#密钥字段secret17) | 稳定 |
-| `api.paths` | 可以写文件的用户目录：`documents`、`downloads`、`music`、`videos`；模组自己的文件放 `api.storage.paths` | 稳定 |
-| `api.storage.paths.data` / `.cache` | 模组自己写文件的目录，见下 | 稳定 |
-| `api.runtime.getPlaybackSnapshot()` | 需 `playback.read`；返回 `FoliumPlaybackSnapshot` DTO，`position` 在播放中按推送时间外推；还带音量 `volume`（0–1）、`muted` 与循环模式 `loopMode` | 稳定 |
-| `api.render.exportVideo(spec)` | 需 `render.export`；spec 只有输出参数 `{ codec: 'vp9' \| 'prores', width, height, fps, startSec, endSec, background: 'transparent' \| 'theme' }`，模式、调参、歌词、主题与 Folium 设置值由宿主按当前状态取 | 稳定 |
+| `api.manifest` / `api.host` / `api.log.*` | 凍結的清單、宿主版本、日誌 | 穩定 |
+| `api.onDispose(fn)` | 禁用 / 過載 / 退出時執行，後登記的先執行；activate 直接 return 一個函式也算登記 | 穩定 |
+| `api.rpc.handle(name, fn)` | 供 client 的 `folium.rpc.call` 呼叫 | 穩定 |
+| `api.rpc.send(name, payload)` | 1.7。推一條訊息給本模組在主窗口裡的 client（`folium.rpc.on`），見[下面](#main-入口向-client-推送消息17) | 穩定 |
+| `api.storage.get/set/has/delete/keys` | 非同步，需 `filesystem.data`，與 client 的 `folium.storage` 共用資料，上限 1 MB | 穩定 |
+| `api.secrets.get/has/set/subscribe` | 1.7。本模組 `secret` 設定欄位的值，與 client 的 `folium.secrets` 是同一份，不需要許可權；每次啟動時 client 登記分割槽之前，沒有值的 key 讀出來是 `null`、不能寫，見[金鑰欄位](#金鑰欄位secret17) | 穩定 |
+| `api.paths` | 可以寫檔案的使用者目錄：`documents`、`downloads`、`music`、`videos`；模組自己的檔案放 `api.storage.paths` | 穩定 |
+| `api.storage.paths.data` / `.cache` | 模組自己寫檔案的目錄，見下 | 穩定 |
+| `api.runtime.getPlaybackSnapshot()` | 需 `playback.read`；返回 `FoliumPlaybackSnapshot` DTO，`position` 在播放中按推送時間外推；還帶音量 `volume`（0–1）、`muted` 與迴圈模式 `loopMode` | 穩定 |
+| `api.render.exportVideo(spec)` | 需 `render.export`；spec 只有輸出引數 `{ codec: 'vp9' \| 'prores', width, height, fps, startSec, endSec, background: 'transparent' \| 'theme' }`，模式、調參、歌詞、主題與 Folium 設定值由宿主按當前狀態取 | 穩定 |
 
-导出上限（3840×2160、60fps、15 分钟、全局互斥）与 ffmpeg 查找顺序属于宿主行为，不属于契约，可能调整。
+匯出上限（3840×2160、60fps、15 分鐘、全域性互斥）與 ffmpeg 查詢順序屬於宿主行為，不屬於契約，可能調整。
 
 ### main 入口向 client 推送消息（1.7）
 
-`rpc.call` / `handle` 是 client 问、main 入口答；反方向用 `api.rpc.send`：本模组的 main 入口只能发给本模组的 client，不需要权限。
+`rpc.call` / `handle` 是 client 問、main 入口答；反方向用 `api.rpc.send`：本模組的 main 入口只能發給本模組的 client，不需要許可權。
 
 ```js
 // index.cjs
@@ -1467,40 +1467,40 @@ module.exports = function activate(api) {
 
 // client.mjs
 export default function activate(folium) {
-  folium.rpc.on('tick', (payload) => { /* payload 是 main 入口发的那份 JSON */ });
-  folium.rpc.call('state').then((state) => { /* 先监听，再取一次当前状态 */ });
+  folium.rpc.on('tick', (payload) => { /* payload 是 main 入口發的那份 JSON */ });
+  folium.rpc.call('state').then((state) => { /* 先監聽，再取一次當前狀態 */ });
 }
 ```
 
-- **不排队、不重放。** 只发给主窗口里正在运行的 client；client 还没激活、窗口重建中、没有主窗口时发的消息直接丢掉，不报错。
-  需要状态的一方在 client 激活后先 `rpc.on`，再用 `rpc.call` 主动取一次。导出窗口永远收不到。
-- **`name`** 和 `handle` 同一条规则：`/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/`。**`payload`** 必须能 JSON 序列化，序列化后最多 64 KB（UTF-8）；
-  不传时 client 收到 `null`。名字不合规则、payload 不能序列化（函数、`BigInt`、循环引用）时 `send` 在调用处同步抛错，
-  超过上限抛 `rpc-payload-too-large:65536`；这些检查不管有没有窗口在收都会做。
-- **`folium.rpc.on(name, listener)`** 返回取消函数。同一个名字可以有几个监听，每个拿到各自解析的一份 payload，互相改不到；
-  一个监听抛错记到模组那一行，不影响其它监听。只收本模组自己 main 入口发的消息。`name` 不合规则或 `listener` 不是函数时抛错。
-  模组停掉（停用、重载、client 卸载）时宿主替你取消；导出窗口里照常收下监听、从不调用。
-- 不放进 `folium.events`：那是宿主发出的、有类型的通知，模组自己的消息名混进去会和以后宿主新增的事件撞名。
-- Folium 1.6 的宿主没有 `send` 和 `on`，先检查 `api.host.folium.minor >= 7` / `folium.host.folium.minor >= 7`。
+- **不排隊、不重放。** 只發給主窗口裡正在執行的 client；client 還沒啟用、視窗重建中、沒有主視窗時發的訊息直接丟掉，不報錯。
+  需要狀態的一方在 client 激活后先 `rpc.on`，再用 `rpc.call` 主動取一次。匯出視窗永遠收不到。
+- **`name`** 和 `handle` 同一條規則：`/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/`。**`payload`** 必須能 JSON 序列化，序列化后最多 64 KB（UTF-8）；
+  不傳時 client 收到 `null`。名字不合規則、payload 不能序列化（函式、`BigInt`、迴圈引用）時 `send` 在呼叫處同步拋錯，
+  超過上限拋 `rpc-payload-too-large:65536`；這些檢查不管有沒有視窗在收都會做。
+- **`folium.rpc.on(name, listener)`** 返回取消函式。同一個名字可以有幾個監聽，每個拿到各自解析的一份 payload，互相改不到；
+  一個監聽拋錯記到模組那一行，不影響其它監聽。只收本模組自己 main 入口發的訊息。`name` 不合規則或 `listener` 不是函式時拋錯。
+  模組停掉（停用、過載、client 解除安裝）時宿主替您取消；匯出窗口裡照常收下監聽、從不呼叫。
+- 不放進 `folium.events`：那是宿主發出的、有型別的通知，模組自己的訊息名混進去會和以後宿主新增的事件撞名。
+- Folium 1.6 的宿主沒有 `send` 和 `on`，先檢查 `api.host.folium.minor >= 7` / `folium.host.folium.minor >= 7`。
 
-### 文件目录 api.storage.paths
+### 檔案目錄 api.storage.paths
 
-`api.storage` 适合设置大小的状态（上限 1 MB）；更大的内容、日志、下载的文件由 main 入口自己写成文件，放在宿主给的两个目录里：
+`api.storage` 適合設定大小的狀態（上限 1 MB）；更大的內容、日誌、下載的檔案由 main 入口自己寫成檔案，放在宿主給的兩個目錄裡：
 
-| 路径 | 位置 | 用途 |
+| 路徑 | 位置 | 用途 |
 | --- | --- | --- |
-| `api.storage.paths.data` | `<userData>/mods-data/<id>/files` | 要保留的文件。与 `api.storage` 的数据文件同在 `mods-data/<id>` 下，但不包含它 |
-| `api.storage.paths.cache` | `<userData>/mods-cache/<id>` | 可以重建的文件。用户随时可以在模组面板里清空它，模组运行时也一样，所以要预期文件会消失；宿主不限大小，上限自己控制 |
+| `api.storage.paths.data` | `<userData>/mods-data/<id>/files` | 要保留的檔案。與 `api.storage` 的資料檔案同在 `mods-data/<id>` 下，但不包含它 |
+| `api.storage.paths.cache` | `<userData>/mods-cache/<id>` | 可以重建的檔案。使用者隨時可以在模組面板裡清空它，模組執行時也一樣，所以要預期檔案會消失；宿主不限大小，上限自己控制 |
 
-- 两个都是 getter，每次读取都先检查 `filesystem.data`，没有就**同步**抛 `permission-denied:filesystem.data`；然后在目录不存在时创建它，
-  返回绝对路径。所以每次用的时候读一次，不要在 activate 里存下字符串就一直用。
-- 目录建不出来时 getter 抛文件系统的错误（如 `EEXIST`、`ENOENT`）：比如 `mods-cache/<id>` 的位置上是一个文件，或是目标已经不在的
-  链接 / junction。模组面板会把这样的缓存目录标成已损坏，「清空缓存」删掉这个条目后，下次读取就能重新建出目录。
-- 两个 getter 不可枚举：`JSON.stringify(api)`、`{ ...api.storage.paths }` 之类遍历属性的写法读不到它们，也就不会抛错或建目录。
-- 模组面板的「清空缓存」删除 `cache` 目录里的全部内容（包括子目录），保留目录本身；模组自己在里面建的子目录，用之前要自己再建一次。
-- `paths` 对象本身总是在（有没有权限都在），可以用 `'paths' in api.storage` 判断宿主有没有它。
-- 路径只用通过校验的清单 `id` 拼出来。client 拿不到路径：它没有文件系统。
-- 模组面板显示的「数据」统计整个 `mods-data/<id>`（含 `api.storage` 的数据文件），「缓存」统计 `mods-cache/<id>`，见[从 UI 安装与管理](#从-ui-安装与管理)。
+- 兩個都是 getter，每次讀取都先檢查 `filesystem.data`，沒有就**同步**拋 `permission-denied:filesystem.data`；然後在目錄不存在時建立它，
+  返回絕對路徑。所以每次用的時候讀一次，不要在 activate 里存下字符串就一直用。
+- 目錄建不出來時 getter 拋檔案系統的錯誤（如 `EEXIST`、`ENOENT`）：比如 `mods-cache/<id>` 的位置上是一個檔案，或是目標已經不在的
+  連結 / junction。模組面板會把這樣的快取目錄標成已損壞，「清空快取」刪掉這個條目後，下次讀取就能重新建出目錄。
+- 兩個 getter 不可列舉：`JSON.stringify(api)`、`{ ...api.storage.paths }` 之類遍歷屬性的寫法讀不到它們，也就不會拋錯或建目錄。
+- 模組面板的「清空快取」刪除 `cache` 目錄裡的全部內容（包括子目錄），保留目錄本身；模組自己在裡面建的子目錄，用之前要自己再建一次。
+- `paths` 物件本身總是在（有沒有許可權都在），可以用 `'paths' in api.storage` 判斷宿主有沒有它。
+- 路徑只用通過校驗的清單 `id` 拼出來。client 拿不到路徑：它沒有檔案系統。
+- 模組面板顯示的「資料」統計整個 `mods-data/<id>`（含 `api.storage` 的資料檔案），「快取」統計 `mods-cache/<id>`，見[從 UI 安裝與管理](#從-ui-安裝與管理)。
 
 ```js
 // index.cjs（需要 storage）
@@ -1514,21 +1514,21 @@ module.exports = function activate(api) {
 };
 ```
 
-完整的例子（追加日志、带上限的缓存、缓存被清空后从日志重建）见 `dev/folium/sample-playback-console/index.cjs`。
+完整的例子（追加日誌、帶上限的快取、快取被清空後從日誌重建）見 `dev/folium/sample-playback-console/index.cjs`。
 
-### 依赖 ffmpeg（导出类模组）
+### 依賴 ffmpeg（匯出類模組）
 
-- 查找顺序：`FOLIA_FFMPEG_PATH` 环境变量 → 应用目录下 `ffmpeg-8.1.2/ffmpeg(.exe)` → 打包资源目录下 `ffmpeg/ffmpeg(.exe)` → 系统 PATH。
-- 需要**完整** ffmpeg（`rawvideo` demuxer、`prores_ks` 或 `libvpx-vp9`、MOV/WebM 封装）。应用自带的 `ffmpeg-audio/`
-  只含 FLAC/WAV 音频转码，不能用于导出。
-- 输出目录：`视频/Folia Exports`。透明通道：Windows 完整支持；Linux/macOS 下可能不含 Alpha，返回值里会有警告。
+- 查詢順序：`FOLIA_FFMPEG_PATH` 環境變數 → 應用目錄下 `ffmpeg-8.1.2/ffmpeg(.exe)` → 打包資源目錄下 `ffmpeg/ffmpeg(.exe)` → 系統 PATH。
+- 需要**完整** ffmpeg（`rawvideo` demuxer、`prores_ks` 或 `libvpx-vp9`、MOV/WebM 封裝）。應用自帶的 `ffmpeg-audio/`
+  只含 FLAC/WAV 音訊轉碼，不能用於匯出。
+- 輸出目錄：`影片/Folia Exports`。透明通道：Windows 完整支持；Linux/macOS 下可能不含 Alpha，返回值裡會有警告。
 
-## 实验接口
+## 實驗介面
 
-选用方式：清单 `"experimental": ["omni.providers"]`，然后 `folium.experimental['omni.providers']`。
+選用方式：清單 `"experimental": ["omni.providers"]`，然后 `folium.experimental['omni.providers']`。
 
-**`omni.providers`**：注册一个在线音乐源，宿主把它适配成内置 provider 的形状（搜索、播放、歌词）。
-provider id 为 `folium.<modid>.<id>`；歌曲的 `mediaId` 就是模组自己的歌曲 id，模组停用后队列里的歌只是暂时不能播放。
+**`omni.providers`**：註冊一個線上音樂源，宿主把它適配成內建 provider 的形狀（搜尋、播放、歌詞）。
+provider id 為 `folium.<modid>.<id>`；歌曲的 `mediaId` 就是模組自己的歌曲 id，模組停用後佇列裡的歌只是暫時不能播放。
 
 ```js
 folium.experimental['omni.providers'].register({
@@ -1542,78 +1542,78 @@ folium.experimental['omni.providers'].register({
 });
 ```
 
-`getLyrics` 返回的 `FoliumLyricsResult` 是稳定形状，`omni.providers` 本身仍是实验接口：
+`getLyrics` 返回的 `FoliumLyricsResult` 是穩定形狀，`omni.providers` 本身仍是實驗介面：
 
-- 两条轨道都是[歌词原文](#歌词原文)。
-  - 有 `wordByWord` 时显示它；它解析失败或解析不出任何一行时，退回 `main`。
-  - `wordByWord` 没带翻译、罗马音时，沿用 `main` 的。
-- `isPureMusic: true` 时显示纯音乐视图，忽略两条轨道。
-- `chorusRanges: [{ startTime, endTime }]` 是歌词时间（秒），落在区间里的行显示副歌效果，最多 64 段。
-  - 没给时，宿主按重复的行自动识别。
-  - TTML 的 `songPart` 标记优先于这两者。
+- 兩條軌道都是[歌詞原文](#歌詞原文)。
+  - 有 `wordByWord` 時顯示它；它解析失敗或解析不出任何一行時，退回 `main`。
+  - `wordByWord` 沒帶翻譯、羅馬音時，沿用 `main` 的。
+- `isPureMusic: true` 時顯示純音樂檢視，忽略兩條軌道。
+- `chorusRanges: [{ startTime, endTime }]` 是歌詞時間（秒），落在區間裡的行顯示副歌效果，最多 64 段。
+  - 沒給時，宿主按重複的行自動識別。
+  - TTML 的 `songPart` 標記優先於這兩者。
 
-注册的音源在界面上可以选为当前音源：
+註冊的音源在介面上可以選為當前音源：
 
-- 它出现在首页右下角的音源切换器里，标着「无需登录」，点一下就切过去。和切换内置音源一样，不清空正在播放的歌和队列：队列里各首按自己的音源播放。
-  - 切换器、搜索浮层的来源按钮显示 `shortName`，没有时显示 `displayName`；头像是它的首字母。
-- 切过去之后，首页搜索框和搜索浮层都搜这个音源。
-- 首页的歌单、专辑、电台三个标签禁用，显示「将在 Folium v2 支持」的占位和一个「搜索歌曲」按钮。曲库能力留给 Folium v2 完整的 provider 接口。
-- 模组被停用、加载失败或在网页版运行时，已选中的它会回到网易云，并且记住这个结果；重新启用模组后要再切一次。
-  这一点和[缺失条目](#缺失条目)里的歌词动画、背景不同，那些选择会保留。
+- 它出現在首頁右下角的音源切換器裡，標著「無需登入」，點一下就切過去。和切換內建音源一樣，不清空正在播放的歌和佇列：佇列裡各首按自己的音源播放。
+  - 切換器、搜尋浮層的來源按鈕顯示 `shortName`，沒有時顯示 `displayName`；頭像是它的首字母。
+- 切過去之後，首頁搜尋框和搜尋浮層都搜這個音源。
+- 首頁的歌單、專輯、電臺三個標籤停用，顯示「將在 Folium v2 支援」的佔位和一個「搜尋歌曲」按鈕。曲庫能力留給 Folium v2 完整的 provider 接口。
+- 模組被停用、載入失敗或在網頁版執行時，已選中的它會回到網易雲，並且記住這個結果；重新啟用模組後要再切一次。
+  這一點和[缺失條目](#缺失條目)裡的歌詞動畫、背景不同，那些選擇會保留。
 
 **`omni.hooks`**：`folium.experimental['omni.hooks'].on('lyricsResolved' | 'audioSourceResolved', handler)`，
-或者直接 `folium.events.on('omni.…')`（未选用时抛错）。
+或者直接 `folium.events.on('omni.…')`（未選用時拋錯）。
 
-**`ponder.targets`**：往思索（应用内教程）注册表加目标，定义直接沿用宿主的 `PonderTargetDefinition`
-（`src/types/ponder.ts`），id 带 `<modid>:` 前缀。目标是纯数据：场景、骨架框（`anchors`）和时间线（`steps`：
-字幕、光标、按键、拖动、高亮、显隐），画面、播放控制、导航页和悬停提示都由宿主渲染，不需要任何外部库。
-完整样例见 `visualizer52hz/ponder.mjs`。只在主窗口可用（导出窗口里访问会抛错），注册前先判断
+**`ponder.targets`**：往思索（應用內教程）登入檔加目標，定義直接沿用宿主的 `PonderTargetDefinition`
+（`src/types/ponder.ts`），id 帶 `<modid>:` 字首。目標是純資料：場景、骨架框（`anchors`）和時間線（`steps`：
+字幕、游標、按鍵、拖動、高亮、顯隱），畫面、播放控制、導航頁和懸停提示都由宿主渲染，不需要任何外部庫。
+完整樣例見 `visualizer52hz/ponder.mjs`。只在主視窗可用（匯出窗口裡訪問會拋錯），註冊前先判斷
 `folium.env.context === 'main'`。
 
-- **文字字段**（目标的 `titleKey` / `summaryKey`、场景的 `titleKey`、`action.labelKey`、骨架框的 `labelKey`、
-  字幕的 `textKey`）不填翻译 key，直接写文字，或者按语言写 `{ 'zh-CN': '…', en: '…' }`，跟随界面语言切换，
-  缺的语言按其它模组标签的规则回退。文字里的 `{{mod}}` 会换成当前平台的修饰键（Ctrl / ⌘）。
-- **悬停提示**：`hoverSelector` 用上面的容器属性，例如 `[data-folium-entry="mymod:notes"]`。
-- **面板骨架**：`role: 'surface'` 的框不写 `surfaceKind` 时画成只有外框的 `plain`。也可以借用宿主的
-  界面骨架（`player-page`、`side-panel`、`settings-page`……），但它们画的是宿主界面，不是你的。
+- **文字字段**（目標的 `titleKey` / `summaryKey`、場景的 `titleKey`、`action.labelKey`、骨架框的 `labelKey`、
+  字幕的 `textKey`）不填翻譯 key，直接寫文字，或者按語言寫 `{ 'zh-TW': '…', en: '…' }`，跟隨介面語言切換，
+  缺的語言按其它模組標籤的規則回退。文字裡的 `{{mod}}` 會換成當前平臺的修飾鍵（Ctrl / ⌘）。
+- **懸停提示**：`hoverSelector` 用上面的容器屬性，例如 `[data-folium-entry="mymod:notes"]`。
+- **面板骨架**：`role: 'surface'` 的框不寫 `surfaceKind` 時畫成只有外框的 `plain`。也可以借用宿主的
+  界面骨架（`player-page`、`side-panel`、`settings-page`……），但它們畫的是宿主介面，不是您的。
 
-**限制**：模组画不出自己界面的骨架。`surfaceKind` 只有宿主预置的那些；模组的面板、按钮在 ShadowRoot 里，
-`dom` 锚点量不到里面的元素，只能量外层容器，或者用 `synthetic` / `relative` / `derived` 手写位置。
+**限制**：模組畫不出自己介面的骨架。`surfaceKind` 只有宿主預置的那些；模組的面板、按鈕在 ShadowRoot 里，
+`dom` 錨點量不到裡面的元素，只能量外層容器，或者用 `synthetic` / `relative` / `derived` 手寫位置。
 
-**建议**：别追求把界面画得像。用通用骨架勾出结构——一个 `surface` 面板、几个 `control` 按钮、几条 `rail`
-滑轨——再让字幕把意思讲清楚：每一步只讲一件事，用 `pointTo` 把字幕连到它讲的那个框，用 `highlight` 和
-`reveal` 标出「现在看这里」。这正是宿主思索的做法：骨架负责「在哪」，文字负责「是什么、为什么」。
+**建議**：別追求把介面畫得像。用通用骨架勾出結構——一個 `surface` 面板、幾個 `control` 按鈕、幾條 `rail`
+滑軌——再讓字幕把意思講清楚：每一步只講一件事，用 `pointTo` 把字幕連到它講的那個框，用 `highlight` 和
+`reveal` 標出「現在看這裡」。這正是宿主思索的做法：骨架負責「在哪」，文字負責「是什麼、為什麼」。
 
-### player.layout（实验，只读）
+### player.layout（實驗，只讀）
 
-清单声明 `"experimental": ["player.layout"]` 后，通过已有 `mount(container, ctx)` 的
-`ctx.getLayout(): FoliumPlayerLayout | null` 读取快照，布局变化并入已有 `ctx.onChange(listener)` 通知。
-此成员仍是 **EXPERIMENTAL (`player.layout`)**；
-没有单独的 `folium.experimental['player.layout']` 服务。类型定义在 `src/mods/folium/contract.ts` 的 Experimental 段。
+清單宣告 `"experimental": ["player.layout"]` 後，通過已有 `mount(container, ctx)` 的
+`ctx.getLayout(): FoliumPlayerLayout | null` 讀取快照，佈局變化併入已有 `ctx.onChange(listener)` 通知。
+此成員仍是 **EXPERIMENTAL (`player.layout`)**；
+沒有單獨的 `folium.experimental['player.layout']` 服務。型別定義在 `src/mods/folium/contract.ts` 的 Experimental 段。
 
-- `bounds` 是播放页范围，`insets: { top, right, bottom, left }` 是相对该范围四条边的安全预留像素。
-  模组先应用 `insets`，再依据 `obstacles` 逐个做矩形相交判断；局部面板不会把所在整列都变成禁区。
-  当前仅自定义标题栏提供顶部 56px 预留（按播放页高度裁剪），其他方向为 0；局部控件由障碍物矩形表达。
-- `obstacles` 每项只有粗粒度 `role`、`kind: 'control' | 'reveal-area'`、`rect`，不暴露内部组件 id。
-  `role` 可为 `navigation`、`window`、`playback`、`now-playing`、`panel`、`notification` 或其他字符串。
-  障碍物**不保证完整，数量、顺序和 role 都不承诺兼容**；同一 role 的多个矩形不能合并为一个大框。
-- `FoliumLayoutRect` 是 `{ left, top, width, height }`：坐标为**视口 CSS 像素**，原点在视口左上角，
-  与 `getBoundingClientRect()` 一致。`bounds` 和所有障碍物使用同一坐标系，障碍物已裁剪到 `bounds` 内。
-  快照深冻结，数值未变时引用不变。
-- 清单未选用、非播放页、舞台已卸载、设置预览、OBS 或导出场景返回 `null`。
-  无布局订阅或首次测量尚未完成时也返回 `null`；订阅启动测量后会通知新快照。
-  静态歌词播放页仍有原生控件，因此仍提供布局。
-- 只有选用了 `player.layout` 的模组通过 `ctx.onChange` 订阅时才测量；单独调用 `getLayout()` 不启动测量。
-  动画、滚动、resize 共用 80ms 合并测量，不逐帧更新 React；`ctx.onChange` 还会通知其他上下文变化，
-  可以比较快照引用来跳过无关更新。停用模组自动移除订阅；最后一个布局订阅取消或离开播放页后停止监听/测量。
+- `bounds` 是播放頁範圍，`insets: { top, right, bottom, left }` 是相對該範圍四條邊的安全預留畫素。
+  模組先應用 `insets`，再依据 `obstacles` 逐個做矩形相交判斷；區域性面板不會把所在整列都變成禁區。
+  當前僅自定義標題欄提供頂部 56px 預留（按播放頁高度裁剪），其他方向為 0；區域性控制元件由障礙物矩形表達。
+- `obstacles` 每項只有粗粒度 `role`、`kind: 'control' | 'reveal-area'`、`rect`，不暴露內部元件 id。
+  `role` 可為 `navigation`、`window`、`playback`、`now-playing`、`panel`、`notification` 或其他字符串。
+  障礙物**不保證完整，數量、順序和 role 都不承諾相容**；同一 role 的多個矩形不能合併為一個大框。
+- `FoliumLayoutRect` 是 `{ left, top, width, height }`：座標為**視口 CSS 像素**，原點在視口左上角，
+  與 `getBoundingClientRect()` 一致。`bounds` 和所有障礙物使用同一座標系，障礙物已裁剪到 `bounds` 內。
+  快照深凍結，數值未變時引用不變。
+- 清單未選用、非播放頁、舞臺已解除安裝、設定預覽、OBS 或匯出場景返回 `null`。
+  無佈局訂閱或首次測量尚未完成時也返回 `null`；訂閱啟動測量後會通知新快照。
+  靜態歌詞播放頁仍有原生控制元件，因此仍提供佈局。
+- 只有選用了 `player.layout` 的模組通過 `ctx.onChange` 訂閱時才測量；單獨呼叫 `getLayout()` 不啟動測量。
+  動畫、滾動、resize 共用 80ms 合併測量，不逐幀更新 React；`ctx.onChange` 還會通知其他上下文變化，
+  可以比較快照引用來跳過無關更新。停用模組自動移除訂閱；最後一個佈局訂閱取消或離開播放頁後停止監聽/測量。
 
-返回按钮保留完整 **120×120** 的鼠标唤出区域，而不只是按钮点击区域。鼠标在 `app.overlay` 的模组内容
-上移动不会穿透并唤出背后的返回按钮，模组应避开这块区域。标题栏预留为**整条宽、56px 高**，
-仅在自定义窗口标题栏启用时出现；使用原生窗口边框或浏览器时不预留这一条。
+返回按鈕保留完整 **120×120** 的滑鼠喚出區域，而不只是按鈕點選區域。滑鼠在 `app.overlay` 的模組內容
+上移動不會穿透並喚出背後的返回按鈕，模組應避開這塊區域。標題欄預留為**整條寬、56px 高**，
+僅在自定義視窗標題欄啟用時出現；使用原生視窗邊框或瀏覽器時不預留這一條。
 
-此接口不能修改原生控件、重排、隐藏或替换原生条目，也不提供原生 DOM。
-模组自己的完整组件仍挂在已有 `stageLayers` 的 `app.overlay` 槽位（需 `stageLayers`）；
-样式与交互由模组负责，通过现有 ShadowRoot 隔离，不增加另一套浮层渲染接口。
+此介面不能修改原生控制元件、重排、隱藏或替換原生條目，也不提供原生 DOM。
+模組自己的完整元件仍掛在已有 `stageLayers` 的 `app.overlay` 槽位（需 `stageLayers`）；
+樣式與互動由模組負責，通過現有 ShadowRoot 隔離，不增加另一套浮層渲染介面。
 
 ```js
 export default function activate(folium) {
@@ -1631,13 +1631,13 @@ export default function activate(folium) {
 }
 ```
 
-`dev/folium/player-layout-demo` 提供无账号、无网络、可停用恢复的完整示例。
+`dev/folium/player-layout-demo` 提供無帳號、無網路、可停用恢復的完整示例。
 
-### remote.actions：独立遥控窗口追加按钮
+### remote.actions：獨立遙控視窗追加按鈕
 
-清单声明 `"experimental": ["remote.actions"]`，在主窗口的 `client` 默认入口注册。
-这是 **EXPERIMENTAL (`remote.actions`)**。
-遥控窗口只接收可序列化的按钮定义，由宿主绘制；模组代码及 `run()` 始终在主窗口执行。
+清單宣告 `"experimental": ["remote.actions"]`，在主窗口的 `client` 預設入口註冊。
+這是 **EXPERIMENTAL (`remote.actions`)**。
+遙控視窗只接收可序列化的按鈕定義，由宿主繪製；模組程式碼及 `run()` 始終在主視窗執行。
 
 ```js
 export default function activate(folium) {
@@ -1646,7 +1646,7 @@ export default function activate(folium) {
     id: 'room-actions', order: 10,
     actions(context) {
       return [{
-        id: 'like', label: { 'zh-CN': '房间点赞', en: 'Like in room' },
+        id: 'like', label: { 'zh-TW': '房間點贊', en: 'Like in room' },
         icon: 'thumbs-up', count, disabled: !context.song,
         run() { count += 1; handle.invalidate(); },
       }];
@@ -1656,210 +1656,210 @@ export default function activate(folium) {
 }
 ```
 
-- `actions(context)` 同步返回追加按钮。上下文只有当前显示的 `song: FoliumSong | null` 和
-  `state: 'playing' | 'paused' | 'stopped'`。回调应只计算定义，副作用放进按钮的 `run()`。
-- 注册项有局部 `id` 和可选 `order`；按钮也有局部 `id`，宿主为其加上模组及注册项前缀。
-  `label` 是真正的多语言 `FoliumLabel`，由遥控窗口按自己的语言解析；`icon` 是 Lucide 图标名。
-  可选呈现字段为 `disabled`、`pressed`、非负有限数 `count`、`tone: 'normal' | 'alert'`。
-- `scope` 缺省为 `track`：按钮对应的显示曲目已变化或当前没有曲目时，旧点击不会执行。
-  `session` 允许跨歌执行，适合停止试听等会话动作。两者都检查注册仍有效及最新 `disabled`。
-- 状态变化后调用当前注册 handle 的 `invalidate()`，重新计算定义并刷新已打开的遥控窗口。
-  它只刷新模组按钮，不改变原生命令，也没有全局 `ui.refreshRemoteControls()`。
-  卸载后的旧 handle 不会影响同 id 的新注册；停用模组会自动清理注册及旧点击资格。
-- 模组按钮票据在相同注册周期和按钮 id 下稳定，计数、按下态等展示更新不会使第二次连续点击丢失。
-  原生播放、切歌、进度条及其他按钮仍直接发送原有命令，不经过模组动作票据。
-- 宿主在遥控窗口「更多」里多出的「模组」页绘制这些按钮，原生按键的位置不变；空间不足时内部滚动；没有模组加按钮时这一页不出现。
-  颜色、尺寸、图标和焦点样式由宿主统一，计数在悬停或键盘聚焦时显示为圆角标记。
-  每模组的最终按钮配额尚未冻结，宿主可限制过大的动作列表，模组应只提供少量必要动作。
-- 只在独立 Electron 遥控窗口里显示，主窗口里没有。
-  不提供自由组件、输入框或原生按钮的替换、重排、隐藏、禁用接口，也不授予额外播放权限。
+- `actions(context)` 同步返回追加按鈕。上下文只有當前顯示的 `song: FoliumSong | null` 和
+  `state: 'playing' | 'paused' | 'stopped'`。回撥應只計算定義，副作用放進按鈕的 `run()`。
+- 註冊項有區域性 `id` 和可選 `order`；按鈕也有區域性 `id`，宿主為其加上模組及註冊項字首。
+  `label` 是真正的多語言 `FoliumLabel`，由遙控視窗按自己的語言解析；`icon` 是 Lucide 圖示名。
+  可選呈現欄位為 `disabled`、`pressed`、非負有限數 `count`、`tone: 'normal' | 'alert'`。
+- `scope` 預設為 `track`：按鈕對應的顯示曲目已變化或當前沒有曲目時，舊點選不會執行。
+  `session` 允許跨歌執行，適合停止試聽等會話動作。兩者都檢查註冊仍有效及最新 `disabled`。
+- 狀態變化後呼叫當前註冊 handle 的 `invalidate()`，重新計算定義並重新整理已開啟的遙控視窗。
+  它只重新整理模組按鈕，不改變原生命令，也沒有全域性 `ui.refreshRemoteControls()`。
+  解除安裝後的舊 handle 不會影響同 id 的新註冊；停用模組會自動清理註冊及舊點選資格。
+- 模組按鈕票據在相同註冊週期和按鈕 id 下穩定，計數、按下態等展示更新不會使第二次連續點選丟失。
+  原生播放、切歌、進度條及其他按鈕仍直接傳送原有命令，不經過模組動作票據。
+- 宿主在遙控視窗「更多」裡多出的「模組」頁繪製這些按鈕，原生按鍵的位置不變；空間不足時內部滾動；沒有模組加按鈕時這一頁不出現。
+  顏色、尺寸、圖示和焦點樣式由宿主統一，計數在懸停或鍵盤聚焦時顯示為圓角標記。
+  每模組的最終按鈕配額尚未凍結，宿主可限制過大的動作列表，模組應只提供少量必要動作。
+- 只在獨立 Electron 遙控窗口裡顯示，主窗口裡沒有。
+  不提供自由元件、輸入框或原生按鈕的替換、重排、隱藏、停用介面，也不授予額外播放許可權。
 
-公开类型见 `src/mods/folium/contract.ts` 的 Experimental 段。
-离线示例：`dev/folium/sample-remote-actions`，可检查连续点击、键盘操作、状态刷新和停用恢复。
+公開型別見 `src/mods/folium/contract.ts` 的 Experimental 段。
+離線示例：`dev/folium/sample-remote-actions`，可檢查連續點選、鍵盤操作、狀態重新整理和停用恢復。
 
-### platform.raw（实验，1.7）
+### platform.raw（實驗，1.7）
 
-**后备方案。** 以用户在 Folia 登录的账号调用平台后端自己的接口，只用于 Omni 还没有提供的平台专有能力（例如听歌记录）。
-Omni 已经有的能力（搜索、歌词、歌单、喜爱……）用 Omni；其中有类型化接口的（搜索、按 id 读歌曲、歌词、专辑与歌手）用稳定的
-[folium.omni](#foliumomni17)，不要用 `platform.raw` 读。
+**後備方案。** 以使用者在 Folia 登入的帳號呼叫平臺後端自己的介面，只用於 Omni 還沒有提供的平臺專有能力（例如聽歌記錄）。
+Omni 已經有的能力（搜尋、歌詞、歌單、喜愛……）用 Omni；其中有型別化介面的（搜尋、按 id 讀歌曲、歌詞、專輯與歌手）用穩定的
+[folium.omni](#foliumomni17)，不要用 `platform.raw` 讀。
 
-清单选用 `"experimental": ["platform.raw"]`，再声明 `platform.<平台>.read`；要调改动账号内容的接口还要 `platform.<平台>.write`（见[权限表](#清单modjson)）。
-平台 id 就是 Omni provider id；音源声明了 `raw@1` 的平台才能直通（见 [`docs/folium/sources.md`](../docs/folium/sources.md)），仓库里随包的音源目前都没有声明。下面的例子用 `netease`，它由外部音源模组接管。
+清單選用 `"experimental": ["platform.raw"]`，再宣告 `platform.<平台>.read`；要調改動帳號內容的介面還要 `platform.<平台>.write`（見[許可權表](#清單modjson)）。
+平台 id 就是 Omni provider id；音源聲明瞭 `raw@1` 的平臺才能直通（見 [`docs/folium/sources.md`](../docs/folium/sources.md)），儲存庫裡隨包的音源目前都沒有宣告。下面的例子用 `netease`，它由外部音源模組接管。
 
 ```js
 const platform = folium.experimental['platform.raw'];
-platform.describe('netease');   // { supported: true, backend: { name, version } }：宿主钉住的后端库
+platform.describe('netease');   // { supported: true, backend: { name, version } }：宿主釘住的後端庫
 const { body, accountKey } = await platform.request('netease', 'user_record', { type: 1 }, { signal });
 ```
 
-- **为什么不是裸转发**：后端带着用户的会话，任意转发等于把 cookie 交出去，模组就能删歌单、改资料。所以请求仍然经过 Omni，
-  由平台的 provider 补上会话后发出，模组碰不到凭据。
-- **`describe(providerId)`** 不需要权限，说这个平台能不能直通，以及后端库的名字和版本（取自包本身，随宿主更新）。
-- **`endpoint`** 是钉住的后端库自己的接口名（如 `user_record`、`listen_data_total`）。
-  哪些能调由平台自己的分类表决定（音源 `raw@1` 的接口表）：
-  - 读接口要 `read`：听歌记录与听歌足迹、用户资料与关注、歌曲、歌单、专辑、歌手、排行榜、搜索、推荐等；
-  - 写接口另要 `write`：点赞、歌单增删歌和改名、收藏、关注、听歌上报、签到等；
-  - 永远拒绝：登录、注册、验证码、会话刷新、账号与绑定、设备、改资料，以及能把任意请求转发出去或解密流量的模块；
-  - 表外的模块一律拒绝。这三种拒绝都是 `endpoint-denied`。需要表里没有的模块，提 issue。
-- **`params`** 是纯对象，值是 JSON 值，参数名以字母开头、只含字母数字和 `_`，序列化后不超过 16 KB。后端当作请求选项读的字段
-  （`cookie`、`proxy`、`realIP`、`domain`、`headers`、`timeout` 等）只能由宿主设。后端会原样拼进上游请求路径的参数
-  （网易云如 `album` / `artist_album` / `comment_music` 的 `id`、`user_detail` 的 `uid`、`summary_annual` 的 `year`）只收非负整数
-  或纯数字字符串，免得 `../` 之类的值把带着会话的请求引到表外的接口。不合这些规则的以 `TypeError`（message 以 `invalid-params:` 开头）拒绝。
-  指明「当前用户」的参数（如 `user_record` 的 `uid`）不传时宿主填上当前账号的 id，所以模组永远不需要知道用户 id。
-- **返回** `{ body, accountKey }`。`body` 是平台原始 JSON，cookie、token、密码等凭据字段在任意深度都已剥掉；它跟着钉住的后端库变，
-  不承诺稳定，按字段防御着读。平台用别的码拒绝（登录失效和限流之外）不算失败，原样在 `body` 里。`accountKey` 与
-  `folium.account.getState(providerId).accountKey` 一致，用它丢掉换号前的数据。
-- **失败**时以 Error 拒绝，`code`（也是 message）是下面之一：
+- **為什麼不是裸轉發**：後端帶著使用者的會話，任意轉發等於把 cookie 交出去，模組就能刪歌單、改資料。所以請求仍然經過 Omni，
+  由平台的 provider 補上會話後發出，模組碰不到憑據。
+- **`describe(providerId)`** 不需要許可權，說這個平臺能不能直通，以及後端庫的名字和版本（取自包本身，隨宿主更新）。
+- **`endpoint`** 是釘住的後端庫自己的介面名（如 `user_record`、`listen_data_total`）。
+  哪些能調由平臺自己的分類表決定（音源 `raw@1` 的接口表）：
+  - 讀介面要 `read`：聽歌記錄與聽歌足跡、使用者資料與關注、歌曲、歌單、專輯、歌手、排行榜、搜尋、推薦等；
+  - 寫介面另要 `write`：點贊、歌單增刪歌和改名、收藏、關注、聽歌上報、簽到等；
+  - 永遠拒絕：登入、註冊、驗證碼、會話重新整理、帳號與繫結、裝置、改資料，以及能把任意請求轉發出去或解密流量的模組；
+  - 表外的模組一律拒絕。這三種拒絕都是 `endpoint-denied`。需要表裡沒有的模組，提 issue。
+- **`params`** 是純物件，值是 JSON 值，引數名以字母開頭、只含字母數字和 `_`，序列化後不超過 16 KB。後端當作請求選項讀的欄位
+  （`cookie`、`proxy`、`realIP`、`domain`、`headers`、`timeout` 等）只能由宿主設。後端會原樣拼進上游請求路徑的引數
+  （網易雲如 `album` / `artist_album` / `comment_music` 的 `id`、`user_detail` 的 `uid`、`summary_annual` 的 `year`）只收非負整數
+  或純數字字串，免得 `../` 之類的值把帶著會話的請求引到表外的介面。不合這些規則的以 `TypeError`（message 以 `invalid-params:` 開頭）拒絕。
+  指明「當前使用者」的引數（如 `user_record` 的 `uid`）不傳時宿主填上當前帳號的 id，所以模組永遠不需要知道使用者 id。
+- **返回** `{ body, accountKey }`。`body` 是平台原始 JSON，cookie、token、密碼等憑據欄位在任意深度都已剝掉；它跟著釘住的後端庫變，
+  不承諾穩定，按欄位防禦著讀。平臺用別的碼拒絕（登入失效和限流之外）不算失敗，原樣在 `body` 里。`accountKey` 與
+  `folium.account.getState(providerId).accountKey` 一致，用它丟掉換號前的資料。
+- **失敗**時以 Error 拒絕，`code`（也是 message）是下面之一：
 
-  | code | 什么时候 |
+  | code | 什麼時候 |
   | --- | --- |
-  | `permission-denied:<权限>` | 缺 `platform.<平台>.read`，或写接口缺 `.write` |
-  | `endpoint-denied` | 分类表不开放这个接口 |
-  | `unsupported` | 这个平台在这个宿主里不能直通 |
-  | `not-signed-in` / `session-expired` | 接口要登录而没人登录 / 登录已过期 |
-  | `vip-required` | 平台说只有会员能看 |
-  | `rate-limited` | 太频繁：这个模组一分钟内的请求超过 120 次（和 `folium.omni` 合计），或平台自己说太频繁 |
-  | `network` | 连不上平台或没有按时回答 |
-  | `account-changed` | 请求途中退出、换号或换了平台，回答已丢弃 |
-  | `aborted` | `options.signal` 中止（底层请求随之中止），或模组已经停掉（停掉时还在途中和排队中的请求由宿主中止） |
-- 每个模组同时最多 8 个请求在途，再多的按先来后到排队，等前面的回来再发，不会失败；排队中的请求同样算进每分钟的 120 次，
-  也能用 `signal` 中止。这两项额度按模组 id 计、在整个页面里只有一份：重载或停用后再启用模组，不会重置这一分钟的计数。
-  这份额度和 `folium.omni` 共用（见[额度与时限](#额度与时限)）；`platform.raw` 不算进按音源的所有模组合计，宿主也不另加回答时限（由平台的请求自己的时限管）。
-- 调用的接口 Omni 已经有对应能力时，开发者日志里提示改用 Omni（每个接口第一次调用时一条）；`folium.omni` 有对应方法的直接点出它
-  （例如 `song_detail` 提示 `folium.omni.resolveSongs`），没有的写明「还没有类型化接口」。宿主的日志只记平台、接口名和结论，不记参数。
-- 只在主窗口可用，导出窗口里访问会抛错。启用确认窗口和模组面板的展开行用一句话写明模组能以用户的账号读取（或改动）哪个平台的数据。
+  | `permission-denied:<許可權>` | 缺 `platform.<平台>.read`，或寫介面缺 `.write` |
+  | `endpoint-denied` | 分類表不開放這個介面 |
+  | `unsupported` | 這個平臺在這個宿主裡不能直通 |
+  | `not-signed-in` / `session-expired` | 介面要登入而沒人登入 / 登入已過期 |
+  | `vip-required` | 平臺說只有會員能看 |
+  | `rate-limited` | 太頻繁：這個模組一分鐘內的請求超過 120 次（和 `folium.omni` 合計），或平臺自己說太頻繁 |
+  | `network` | 連不上平臺或沒有按時回答 |
+  | `account-changed` | 請求途中退出、換號或換了平臺，回答已丟棄 |
+  | `aborted` | `options.signal` 中止（底層請求隨之中止），或模組已經停掉（停掉時還在途中和排隊中的請求由宿主中止） |
+- 每個模組同時最多 8 個請求在途，再多的按先來後到排隊，等前面的回來再發，不會失敗；排隊中的請求同樣算進每分鐘的 120 次，
+  也能用 `signal` 中止。這兩項額度按模組 id 計、在整個頁面裡只有一份：過載或停用後再啟用模組，不會重置這一分鐘的計數。
+  這份額度和 `folium.omni` 共用（見[額度與時限](#額度與時限)）；`platform.raw` 不算進按音源的所有模組合計，宿主也不另加回答時限（由平臺的請求自己的時限管）。
+- 呼叫的介面 Omni 已經有對應能力時，開發者日誌裡提示改用 Omni（每個介面第一次呼叫時一條）；`folium.omni` 有對應方法的直接點出它
+  （例如 `song_detail` 提示 `folium.omni.resolveSongs`），沒有的寫明「還沒有型別化介面」。宿主的日誌只記平臺、介面名和結論，不記引數。
+- 只在主視窗可用，匯出窗口裡訪問會拋錯。啟用確認視窗和模組面板的展開行用一句話寫明模組能以使用者的帳號讀取（或改動）哪個平臺的資料。
 
-完整示例：`dev/folium/sample-account-console` 用 `user_record` 读听歌排行，排行记在 `accountKey` 下，换号时丢掉。
+完整示例：`dev/folium/sample-account-console` 用 `user_record` 讀聽歌排行，排行記在 `accountKey` 下，換號時丟掉。
 
 ## internals（自由度出口）
 
-`folium.internals` 直接给出宿主内部对象：`React`、`ReactDOMClient`、各 zustand store（`stores.playback` 等）、
-`omni` 本体、原始 visualizer 注册表。**没有任何兼容承诺**，任何一个 Folia 版本都可能改。
+`folium.internals` 直接給出宿主內部物件：`React`、`ReactDOMClient`、各 zustand store（`stores.playback` 等）、
+`omni` 本體、原始 visualizer 登入檔。**沒有任何相容承諾**，任何一個 Folia 版本都可能改。
 
-前提是清单写了 `folia` 版本范围（就像 Forge 模组要钉死 MC 版本），否则访问即抛
-`internals-require-folia-range`；确认窗口与模组面板都会标出「使用内部接口」。只在主窗口可用。
+前提是清單寫了 `folia` 版本範圍（就像 Forge 模組要釘死 MC 版本），否則訪問即拋
+`internals-require-folia-range`；確認視窗與模組面板都會標出「使用內部介面」。只在主視窗可用。
 
-如果一个 internals 用法在多个模组里反复出现，说明它该变成稳定的注册表、事件或服务——请提 issue。
+如果一個 internals 用法在多個模組裡反覆出現，說明它該變成穩定的登入檔、事件或服務——請提 issue。
 
-拿 `internals.omni` 读在线音源（搜索、按 id 读歌曲、歌词、专辑与歌手）的，1.7 起改用稳定的 [folium.omni](#foliumomni17)：它有额度、不交出音频地址，
-在 Folium 1.x 里只增不改。`internals.omni` 照旧在，Folium 2 和整个 `internals` 一起去掉。
+拿 `internals.omni` 讀線上音源（搜尋、按 id 讀歌曲、歌詞、專輯與歌手）的，1.7 起改用穩定的 [folium.omni](#foliumomni17)：它有額度、不交出音訊地址，
+在 Folium 1.x 里只增不改。`internals.omni` 照舊在，Folium 2 和整個 `internals` 一起去掉。
 
-## 缺失条目
+## 缺失條目
 
-用户选中了某个模组的歌词动画或背景后，那个模组被停用或卸载时：**已保存的选择不会被改写**，界面先显示默认项，
-并提示「来自未运行的模组 X」；模组重新启用后自动恢复。队列里来自模组 provider 的歌同理，只是暂时不能播放。
-应用打开时没赶上第一屏的模组也是这样：第一屏先显示默认项，它启动完就换回来。
-模组施加的均衡器曲线同理：模组停用或卸载期间播你自己的音效，曲线保留，音频效果器里标出它来自哪个模组，重新启用后自动恢复；
-模组重载（没改文件，或开发目录里改了文件）、应用打开时没赶上第一屏都不影响声音；用户模组目录里的模组改了文件要重新确认，确认之前它的曲线和停用时一样暂停
-（见 [folium.equalizer](#foliumequalizer17)）。
+使用者選中了某個模組的歌詞動畫或背景後，那個模組被停用或解除安裝時：**已儲存的選擇不會被改寫**，介面先顯示預設項，
+並提示「來自未執行的模組 X」；模組重新啟用後自動恢復。佇列裡來自模組 provider 的歌同理，只是暫時不能播放。
+應用開啟時沒趕上第一屏的模組也是這樣：第一屏先顯示預設項，它啟動完就換回來。
+模組施加的均衡器曲線同理：模組停用或解除安裝期間播您自己的音效，曲線保留，音訊效果器裡標出它來自哪個模組，重新啟用後自動恢復；
+模組過載（沒改檔案，或開發目錄裡改了檔案）、應用開啟時沒趕上第一屏都不影響聲音；使用者模組目錄裡的模組改了檔案要重新確認，確認之前它的曲線和停用時一樣暫停
+（見 [folium.equalizer](#foliumequalizer17)）。
 
-## 版本与演进
+## 版本與演進
 
-- 清单里的 `folium: 1` 是 major；宿主通过 `folium.host.folium.minor` / `api.host.folium.minor` 暴露 minor。当前是 Folium 1.10，契约里的每个成员 1.10 的宿主上都有；
-  用到 1.7 新加的成员时先检查 `minor >= 7`，用到 1.8 新加的成员时先检查 `minor >= 8`，用到 1.9 新加的成员时先检查 `minor >= 9`，用到 1.10 新加的成员时先检查 `minor >= 10`，旧宿主上没有它们。
-- 1.x 内只做新增：可选的清单字段、新注册表、新事件、新服务方法、新权限、新设置字段类型、新公开 part。
-- DTO（`contract.ts`）字段只增不减；宿主内部类型不出现在任何稳定契约里。
-- 删除或改变语义必须升 major；之前至少有一个 minor 在日志里标记废弃。
-- 实验接口可以在任何 minor 变动；稳定下来后原名字保留，`experimental` 里的选用变成空操作。
-- Folium 2 要去掉的名字在 1.x 里照旧能用：为 Folium 1.5 写的模组不用改，用到一个旧名字，「设置 → 模组」里这个模组那一行提醒一次。
-  旧名字和现在的写法见 API 参考的[仍可用的旧名字](../docs/folium/api.md#仍可用的旧名字)，`npm run folium:check` 也会列出来。
-- 模组停掉之后，它原来那个 `folium` 对象的 `register` 和 `events.on` 不再生效；挂载结束之后经 `ctx` 订的监听同样不再生效。
-- 监听属于订阅它的那一次挂载：同一个函数在两处挂载里各订一次，每次变化各调用一次。
+- 清單裡的 `folium: 1` 是 major；宿主通過 `folium.host.folium.minor` / `api.host.folium.minor` 暴露 minor。當前是 Folium 1.10，契約裡的每個成員 1.10 的宿主上都有；
+  用到 1.7 新加的成員時先檢查 `minor >= 7`，用到 1.8 新加的成員時先檢查 `minor >= 8`，用到 1.9 新加的成員時先檢查 `minor >= 9`，用到 1.10 新加的成員時先檢查 `minor >= 10`，舊宿主上沒有它們。
+- 1.x 內只做新增：可選的清單欄位、新登入檔、新事件、新服務方法、新許可權、新設定欄位型別、新公開 part。
+- DTO（`contract.ts`）欄位只增不減；宿主內部型別不出現在任何穩定契約裡。
+- 刪除或改變語義必須升 major；之前至少有一個 minor 在日誌裡標記廢棄。
+- 實驗介面可以在任何 minor 變動；穩定下來後原名字保留，`experimental` 裡的選用變成空操作。
+- Folium 2 要去掉的名字在 1.x 裡照舊能用：為 Folium 1.5 寫的模組不用改，用到一箇舊名字，「設定 → 模組」裡這個模組那一行提醒一次。
+  舊名字和現在的寫法見 API 參考的[仍可用的舊名字](../docs/folium/api.md#仍可用的舊名字)，`npm run folium:check` 也會列出來。
+- 模組停掉之後，它原來那個 `folium` 物件的 `register` 和 `events.on` 不再生效；掛載結束之後經 `ctx` 訂的監聽同樣不再生效。
+- 監聽屬於訂閱它的那一次掛載：同一個函式在兩處掛載裡各訂一次，每次變化各呼叫一次。
 
-**Folium 2.2 的变化**（只加不改，为 2.1 写的模组不用改）：
+**Folium 2.2 的變化**（只加不改，為 2.1 寫的模組不用改）：
 
-- 音源模组的 `lyrics@1` 加一个可选成员 `getArtistAliases(songs)`：按歌手 id 答这些歌的歌手在音源资料里登记的别名（原文名、外文名），
-  宿主跨源配歌词、配信息时，用它让写法不同的同一位歌手对上。别名只取歌手自己的资料，不读歌的简介、歌词、专辑名。
-  不写它的音源宿主不问；2.1 及更早的宿主不认它，写了也照常加载。见 [sources.md](../docs/folium/sources.md) 的「歌手别名」。
+- 音源模組的 `lyrics@1` 加一個可選成員 `getArtistAliases(songs)`：按歌手 id 答這些歌的歌手在音源資料裡登記的別名（原文名、外文名），
+  宿主跨源配歌詞、配資訊時，用它讓寫法不同的同一位歌手對上。別名只取歌手自己的資料，不讀歌的簡介、歌詞、專輯名。
+  不寫它的音源宿主不問；2.1 及更早的宿主不認它，寫了也照常載入。見 [sources.md](../docs/folium/sources.md) 的「歌手別名」。
 
-**Folium 2.1 的变化**（只加不改，为 2.0 写的模组不用改）：
+**Folium 2.1 的變化**（只加不改，為 2.0 寫的模組不用改）：
 
-- 清单加两个可选字段 `repository`、`bugs`（https 链接，只限 `folium: 2`），「设置 → 模组」的详情与出错提示旁的「向作者反馈」用它们，让用户把模组的问题带给作者，而不是 Folia 主仓库。
-  `folium: 1` 的模组冻结在 1.10，不能写这两个字段；面板改用模组市场登记的来源仓库。
+- 清單加兩個可選欄位 `repository`、`bugs`（https 連結，只限 `folium: 2`），「設定 → 模組」的詳情與出錯提示旁的「向作者意見回饋」用它們，讓使用者把模組的問題帶給作者，而不是 Folia 主儲存庫。
+  `folium: 1` 的模組凍結在 1.10，不能寫這兩個欄位；面板改用模組市場登記的來源儲存庫。
 
-**Folium 1.10 的变化**（都是新增，为 1.9 写的模组不用改）：
+**Folium 1.10 的變化**（都是新增，為 1.9 寫的模組不用改）：
 
-- 屏幕上的主题：`folium.theme` 加 `getCurrent`、`getOverride`、`fromColors`、`apply`、`release`，通知事件 `theme.overrideChanged`；新权限 `theme.write`（`apply`、`release` 需要，别的不需要）。
-  模组的主题是盖在歌曲主题上的一层，不写用户的主题、歌曲主题缓存和同步，用户一选主题就撤下。稳定。见 [folium.theme](#foliumtheme110)。
+- 螢幕上的主題：`folium.theme` 加 `getCurrent`、`getOverride`、`fromColors`、`apply`、`release`，通知事件 `theme.overrideChanged`；新許可權 `theme.write`（`apply`、`release` 需要，別的不需要）。
+  模組的主題是蓋在歌曲主題上的一層，不寫使用者的主題、歌曲主題快取和同步，使用者一選主題就撤下。穩定。見 [folium.theme](#foliumtheme110)。
 
-**Folium 1.9 的变化**（都是新增，为 1.8 写的模组不用改）：
+**Folium 1.9 的變化**（都是新增，為 1.8 寫的模組不用改）：
 
-- 返回一层：`folium.ui.back()`，和按一下 Esc 相同，返回宿主有没有接。稳定，不需要权限。见 [folium.ui.back](#foliumuiback19)。
-- 播放器面板标签的图标：`playerPanelTabs` 的定义加可选的 `icon`（lucide 图标名）。稳定，旧宿主忽略它。见 [playerPanelTabs](#playerpaneltabs)。
-- 背景类型与动画强度：`folium.visualizer` 的 `listBackgrounds`、`getBackground` / `setBackground`、`getAnimationIntensity` / `setAnimationIntensity`，
-  通知事件 `visualizer.backgroundChanged`、`visualizer.animationIntensityChanged`；新权限 `visualizer.background`、`visualizer.animationIntensity`（写需要，读不需要）。
-  稳定。见[背景类型与动画强度](#背景类型与动画强度19)。
+- 返回一層：`folium.ui.back()`，和按一下 Esc 相同，返回宿主有沒有接。穩定，不需要許可權。見 [folium.ui.back](#foliumuiback19)。
+- 播放器面板標籤的圖示：`playerPanelTabs` 的定義加可選的 `icon`（lucide 圖示名）。穩定，舊宿主忽略它。見 [playerPanelTabs](#playerpaneltabs)。
+- 背景型別與動畫強度：`folium.visualizer` 的 `listBackgrounds`、`getBackground` / `setBackground`、`getAnimationIntensity` / `setAnimationIntensity`，
+  通知事件 `visualizer.backgroundChanged`、`visualizer.animationIntensityChanged`；新許可權 `visualizer.background`、`visualizer.animationIntensity`（寫需要，讀不需要）。
+  穩定。見[背景型別與動畫強度](#背景型別與動畫強度19)。
 
-**Folium 1.8 的变化**（都是新增，为 1.7 写的模组不用改）：
+**Folium 1.8 的變化**（都是新增，為 1.7 寫的模組不用改）：
 
-- 歌词画布的全局渲染质量：`folium.visualizer`（`getRenderQuality`、`setRenderQuality`）与通知事件 `visualizer.renderQualityChanged`；新权限 `visualizer.renderQuality`（写需要，读不需要）。
-  只管「性能与动效」里的全局挡位，各样式自己的覆盖不经过 API。稳定。见 [folium.visualizer](#foliumvisualizer18)。
-- 歌词动画模式、内置模式的样式参数与智能动感效果：`folium.visualizer` 的 `listModes`、`getMode` / `setMode`、`getTuning` / `setTuning`、`getBeatEffects` / `setBeatEffects`，
-  通知事件 `visualizer.tuningChanged`、`visualizer.beatEffectsChanged`，`visualizer.modeChanged` 多了 `origin`；新权限 `visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`（写需要，读不需要）。
-  智能动感模式开关本身和画面开销一类的设置仍只归用户。稳定。见 [folium.visualizer](#歌词动画模式样式参数与智能动感效果)。
+- 歌詞畫布的全域性渲染質量：`folium.visualizer`（`getRenderQuality`、`setRenderQuality`）與通知事件 `visualizer.renderQualityChanged`；新許可權 `visualizer.renderQuality`（寫需要，讀不需要）。
+  只管「效能與動效」裡的全域性擋位，各樣式自己的覆蓋不經過 API。穩定。見 [folium.visualizer](#foliumvisualizer18)。
+- 歌詞動畫模式、內建模式的樣式引數與智慧動感效果：`folium.visualizer` 的 `listModes`、`getMode` / `setMode`、`getTuning` / `setTuning`、`getBeatEffects` / `setBeatEffects`，
+  通知事件 `visualizer.tuningChanged`、`visualizer.beatEffectsChanged`，`visualizer.modeChanged` 多了 `origin`；新許可權 `visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`（寫需要，讀不需要）。
+  智慧動感模式開關本身和畫面開銷一類的設定仍只歸使用者。穩定。見 [folium.visualizer](#歌詞動畫模式樣式引數與智慧動感效果)。
 
-**Folium 1.7 的变化**（都是新增，为 1.6 写的模组不用改）：
+**Folium 1.7 的變化**（都是新增，為 1.6 寫的模組不用改）：
 
-- main 入口向本模组 client 推送消息：`api.rpc.send(name, payload)` 与 `folium.rpc.on(name, listener)`。稳定，不需要权限。见 [main 入口向 client 推送消息](#main-入口向-client-推送消息17)。
-- 密钥类设置字段：`FoliumSettingType` 加 `secret`（只用于设置分区），值由主进程加密保管，经 `folium.secrets` / `api.secrets` 读写，
-  不进设置值、视觉配置导入导出和导出窗口。稳定，不需要权限。见[密钥字段](#密钥字段secret17)。
-- 登录状态：`folium.account.getState(providerId?)` 与通知事件 `account.changed`，只给状态、昵称、头像和不透明的 `accountKey`。稳定，不需要权限。见 [folium.account](#foliumaccount17)。
-- 实验接口 `platform.raw`：经 Omni 以用户的账号调用平台后端的原始接口，新权限 `platform.netease.read` / `platform.netease.write`。
-  清单校验多两条：声明 `platform.*` 权限必须同时选用 `platform.raw`，声明 `write` 必须同时声明 `read`。见 [platform.raw](#platformraw实验17)。
-- 命令可以放进系统级全局快捷键：`FoliumCommandDef.globalShortcut`，只对没有参数的命令有效，键由用户在设置里按下组合键选定（一般两个以上修饰键，规则由宿主管），原生 Wayland 下暂不提供。
-  稳定，不需要权限。见[系统级全局快捷键](#系统级全局快捷键globalshortcut17)。
-- 经 Omni 只读在线音源：`folium.omni`（`listProviders`、`searchSongs`、`resolveSongs`、`describeSong`、`getLyrics`、`getAlbum`、`getArtists`、
-  `resolveCollection`、`getTracks`、`getArtistAlbums`），以用户在 Folia 登录的平台账号发请求，按模组限额。稳定，不需要权限。见 [folium.omni](#foliumomni17)。
-  随之：歌曲 `ref` 的池从 2,000 条扩到 5,000 条；`platform.raw` 的额度和 `folium.omni` 共用，改为按模组 id 计，重载模组不再重置这一分钟的计数。
-- 整表替换播放队列：`folium.playback.replaceQueue(songs, { expectedVersion })`，按队列版本条件提交，全有或全无，结束私人 FM。稳定，新权限
-  `playback.queue`。随之：`FoliumQueueSnapshot.version`；`playback.queueChanged` 多出 `version` 与 `byThisMod`，automix 过渡结束时也发一次；
-  替换后宿主提示是哪个模组换的，并可以撤销。见[服务](#服务)。
-- 宿主的图形均衡器：`folium.equalizer`（`getState`、`setMode`、`applyCurve`、`releaseCurve`）与通知事件 `equalizer.changed`；新权限 `equalizer.control`（写需要，读不需要）。
-  模组的曲线是独立于用户音效的一层，不写用户的自定义栏位，不打开总开关。稳定。见 [folium.equalizer](#foliumequalizer17)。
-- 示范模组：`dev/folium/sample-account-console` 演示推送消息、密钥字段、登录状态、`platform.raw` 和全局快捷键；`dev/folium/sample-omni-console` 演示 `folium.omni`；
-  `dev/folium/sample-playback-console` 演示 `replaceQueue`（把队列倒过来）；`dev/folium/sample-equalizer-console` 演示 `folium.equalizer`。
+- main 入口向本模組 client 推送消息：`api.rpc.send(name, payload)` 與 `folium.rpc.on(name, listener)`。穩定，不需要許可權。見 [main 入口向 client 推送消息](#main-入口向-client-推送消息17)。
+- 金鑰類設定欄位：`FoliumSettingType` 加 `secret`（只用於設定分割槽），值由主程序加密保管，經 `folium.secrets` / `api.secrets` 讀寫，
+  不進設定值、視覺配置匯入匯出和匯出視窗。穩定，不需要許可權。見[金鑰欄位](#金鑰欄位secret17)。
+- 登入狀態：`folium.account.getState(providerId?)` 與通知事件 `account.changed`，只給狀態、暱稱、頭像和不透明的 `accountKey`。穩定，不需要許可權。見 [folium.account](#foliumaccount17)。
+- 實驗介面 `platform.raw`：經 Omni 以使用者的帳號呼叫平臺後端的原始介面，新許可權 `platform.netease.read` / `platform.netease.write`。
+  清單校驗多兩條：宣告 `platform.*` 許可權必須同時選用 `platform.raw`，宣告 `write` 必須同時宣告 `read`。見 [platform.raw](#platformraw實驗17)。
+- 命令可以放進系統級全域性快捷鍵：`FoliumCommandDef.globalShortcut`，只對沒有引數的命令有效，鍵由使用者在設定裡按下組合鍵選定（一般兩個以上修飾鍵，規則由宿主管），原生 Wayland 下暫不提供。
+  穩定，不需要許可權。見[系統級全域性快捷鍵](#系統級全域性快捷鍵globalshortcut17)。
+- 經 Omni 只讀線上音源：`folium.omni`（`listProviders`、`searchSongs`、`resolveSongs`、`describeSong`、`getLyrics`、`getAlbum`、`getArtists`、
+  `resolveCollection`、`getTracks`、`getArtistAlbums`），以使用者在 Folia 登入的平臺帳號發請求，按模組限額。穩定，不需要許可權。見 [folium.omni](#foliumomni17)。
+  隨之：歌曲 `ref` 的池從 2,000 條擴到 5,000 條；`platform.raw` 的額度和 `folium.omni` 共用，改為按模組 id 計，過載模組不再重置這一分鐘的計數。
+- 整表替換播放佇列：`folium.playback.replaceQueue(songs, { expectedVersion })`，按佇列版本條件提交，全有或全無，結束私人 FM。穩定，新許可權
+  `playback.queue`。隨之：`FoliumQueueSnapshot.version`；`playback.queueChanged` 多出 `version` 與 `byThisMod`，automix 過渡結束時也發一次；
+  替換後宿主提示是哪個模組換的，並可以撤銷。見[服務](#服務)。
+- 宿主的圖形均衡器：`folium.equalizer`（`getState`、`setMode`、`applyCurve`、`releaseCurve`）與通知事件 `equalizer.changed`；新許可權 `equalizer.control`（寫需要，讀不需要）。
+  模組的曲線是獨立於使用者音效的一層，不寫使用者的自定義欄位，不開啟總開關。穩定。見 [folium.equalizer](#foliumequalizer17)。
+- 示範模組：`dev/folium/sample-account-console` 演示推送訊息、金鑰欄位、登入狀態、`platform.raw` 和全域性快捷鍵；`dev/folium/sample-omni-console` 演示 `folium.omni`；
+  `dev/folium/sample-playback-console` 演示 `replaceQueue`（把佇列倒過來）；`dev/folium/sample-equalizer-console` 演示 `folium.equalizer`。
 
-## 从 UI 安装与管理
+## 從 UI 安裝與管理
 
-「设置 → 模组」（和命令面板里的「模组」）是一个仿 VS Code 扩展视图的界面：左边是已安装的模组和模组市场合在一起的列表，右边是选中模组的详情；窄时只有一栏，点开一项进详情、带返回。代码在 `src/mods/market/`，主进程一侧在 `electron/modSystem/market.cjs`。
+「設定 → 模組」（和命令面板裡的「模組」）是一個仿 VS Code 擴充套件檢視的介面：左邊是已安裝的模組和模組市場合在一起的列表，右邊是選中模組的詳情；窄時只有一欄，點開一項進詳情、帶返回。程式碼在 `src/mods/market/`，主程序一側在 `electron/modSystem/market.cjs`。
 
-- **列表**：没有搜索词时分段列出「有更新」「版本声明过期」「已安装」、按分类分组的市场模组、「Awesome-Folia · 外部作品」，每段可以折叠。搜索框支持筛选词 `@installed` `@updates` `@enabled` `@disabled` `@builtin` `@source` `@beta` `@awesome` `@expired` `@category:<id>`，其余的词都要命中（名称、id、作者、描述、分类、标签）。
-- **从市场安装与更新**：主进程按目录里的地址下载（只接受市场站点 `/downloads/` 下的地址，大小上限同下面的 zip），校验 SHA-256，再交给同一个 zip 安装器，并多查三项：包里的模组 id、签名渠道（正式发布要「官方认证」，先行测试要「先行测试」）、签名摘要都必须和目录登记的一致，不一致就不换入（`market-id-mismatch`、`market-signature:*`、`market-digest-mismatch`）。信任锚定在应用内置的公钥上，目录只是一张清单。装好后照常弹原生确认窗；原来启用着的模组更新后同样要再确认。「全部更新」逐个进行。
-- **检查更新**：启动约一分钟后读一次目录，之后最多每 6 小时一次（「⋯」菜单里的「自动检查模组更新」可以关）；命令面板有「打开模组市场」「检查模组更新」。目录在 `userData/mod-market/` 缓存 10 分钟，带 ETag；离线时用上次的目录并注明。
-- **卸载**：只处理用户模组目录里的模组（`user` 与 `override` 层）。原生确认后先停用、卸载运行时，再把文件夹移进回收站（`shell.trashItem`，不直接删除），清掉启用与放行记录；数据目录保留。卸掉内置音源的覆盖副本后回落到内置副本。
-- **反馈问题**：详情页头、「⋯」菜单和错误提示旁都有「反馈问题」。地址依次取清单的 `bugs`、由 `repository` 推出的 issues 页、市场目录登记的仓库；内置模组指向 Folia 的 issues，官方模组指向 folium-compound 的 issues。
-- **版本声明过期**：`folia` 范围只是上界不满足（`<`、`<=`、`^` 的主版本、低于当前的精确版本）、下界都满足时，模组停在 `host-range-expired`，不报 `host-version-mismatch`。点「仍然尝试加载」（或该段的「全部尝试加载」）弹原生确认，写明声明的范围、当前版本和反馈地址；确认后按内容摘要记一条放行，照常加载，并标「强制加载」。模组文件变了，放行随之失效。可以在「⋯」里撤销。下界不满足（`too-old`）或范围写错的不给放行。启用一个只是范围过期的模组时，这条说明并进启用确认窗，一次确认就够。
-- **打开模组目录**：「⋯」菜单里的按钮，打开用户模组目录 `userData/mods`（打包版为 `%APPDATA%\Folia\mods`）。
-- **拖放 zip 安装**：把 `.zip` 拖到模组视图上；`mod.json` 可以在根目录或唯一顶层文件夹里。
-  - 安全校验：拒绝路径穿越与绝对路径；压缩包 ≤ 96 MB，解压后 ≤ 96 MB，单文件 ≤ 64 MB（Folium 2.0 方案 §6.2：音源模组的依赖归档是一个大文件），条目 ≤ 2000。
-  - **原子安装**：先解压到 `userData/mods/.staging/` 校验（清单、声明的 `main` / `client` 文件必须存在），通过后才换入；
-    失败则回滚，旧版本原样保留。
-  - 同 id 覆盖即升级；内容指纹改变后模组保持禁用，直到重新确认。
-- **占用与清空缓存**：声明了 `filesystem.data` 的模组，详情的「运行状态」页签里会显示「数据 X」「缓存 Y」两行和「清空缓存」按钮。
-  - 只在打开这个页签时统计，停用的模组也能查、能清。统计只算普通文件，不跟随符号链接或 junction。
-  - 「数据」是整个 `mods-data/<id>`（含 `api.storage` 的数据文件和 1.7 起的密钥文件 `secrets.json`），「缓存」是 `mods-cache/<id>`。
-  - 「清空缓存」删除缓存目录里的所有内容，保留目录本身，然后重新统计，并在面板上方的提示条里报告释放了多少。缓存为 0 或目录不存在时按钮不可用。
-    缓存目录的位置上是一个文件或目标已经不在的链接时（这时模组读 `paths.cache` 会一直抛错），面板显示缓存目录已损坏，按钮可用，
-    清空会删掉这个条目本身（不跟随链接），模组下次读取时重新建出目录。指向现存目录的链接照常可用，只是不统计。
-    运行中的模组占着某些文件删不掉时，其余照删，并提示「缓存未能全部清空」（`cache-clear-partial`），停用模组后再试。
-  - 这两项操作走 `window.electron.mods` 上的面板 IPC（`getModStorageUsage` / `clearModCache`，通道 `folia-mods:storage-usage`、
-    `folia-mods:clear-cache`），和 `folium.storage` 用的存储 IPC 一样，以渲染进程传来的模组 id 为准：同一个渲染进程里的模组代码
-    理论上也能调用它们，去查或清别的模组的缓存。
-    这与[安全声明](#安全声明重要)里的边界一致：client 能读写界面里的一切，权限不是安全边界。
+- **列表**：沒有搜尋詞時分段列出「有更新」「版本宣告過期」「已安裝」、按分類分組的市場模組、「Awesome-Folia · 外部作品」，每段可以摺疊。搜尋框支援篩選詞 `@installed` `@updates` `@enabled` `@disabled` `@builtin` `@source` `@beta` `@awesome` `@expired` `@category:<id>`，其餘的詞都要命中（名稱、id、作者、描述、分類、標籤）。
+- **從市場安裝與更新**：主程序按目錄裡的地址下載（只接受市場站點 `/downloads/` 下的地址，大小上限同下面的 zip），校驗 SHA-256，再交給同一個 zip 安裝器，並多查三項：包裡的模組 id、簽名渠道（正式釋出要「官方認證」，先行測試要「先行測試」）、簽名摘要都必須和目錄登記的一致，不一致就不換入（`market-id-mismatch`、`market-signature:*`、`market-digest-mismatch`）。信任錨定在應用內建的公鑰上，目錄只是一張清單。裝好後照常彈原生確認窗；原來啟用著的模組更新後同樣要再確認。「全部更新」逐個進行。
+- **檢查更新**：啟動約一分鐘後讀一次目錄，之後最多每 6 小時一次（「⋯」選單裡的「自動檢查模組更新」可以關）；命令面板有「開啟模組市場」「檢查模組更新」。目錄在 `userData/mod-market/` 快取 10 分鐘，帶 ETag；離線時用上次的目錄並註明。
+- **解除安裝**：只處理使用者模組目錄裡的模組（`user` 與 `override` 層）。原生確認後先停用、解除安裝執行時，再把資料夾移進回收站（`shell.trashItem`，不直接刪除），清掉啟用與放行記錄；資料目錄保留。卸掉內建音源的覆蓋副本後回落到內建副本。
+- **意見回饋問題**：詳情頁頭、「⋯」選單和錯誤提示旁都有「意見回饋問題」。地址依次取清單的 `bugs`、由 `repository` 推出的 issues 頁、市場目錄登記的儲存庫；內建模組指向 Folia 的 issues，官方模組指向 folium-compound 的 issues。
+- **版本宣告過期**：`folia` 範圍只是上界不滿足（`<`、`<=`、`^` 的主版本、低於當前的精確版本）、下界都滿足時，模組停在 `host-range-expired`，不報 `host-version-mismatch`。點「仍然嘗試載入」（或該段的「全部嘗試載入」）彈原生確認，寫明宣告的範圍、當前版本和意見回饋地址；確認後按內容摘要記一條放行，照常載入，並標「強制載入」。模組檔案變了，放行隨之失效。可以在「⋯」裡撤銷。下界不滿足（`too-old`）或範圍寫錯的不給放行。啟用一個只是範圍過期的模組時，這條說明並進啟用確認窗，一次確認就夠。
+- **開啟模組目錄**：「⋯」選單裡的按鈕，開啟使用者模組目錄 `userData/mods`（打包版為 `%APPDATA%\Folia\mods`）。
+- **拖放 zip 安裝**：把 `.zip` 拖到模組檢視上；`mod.json` 可以在根目錄或唯一頂層資料夾裡。
+  - 安全校驗：拒絕路徑穿越與絕對路徑；壓縮包 ≤ 96 MB，解壓後 ≤ 96 MB，單檔案 ≤ 64 MB（Folium 2.0 方案 §6.2：音源模組的依賴歸檔是一個大檔案），條目 ≤ 2000。
+  - **原子安裝**：先解壓到 `userData/mods/.staging/` 校驗（清單、宣告的 `main` / `client` 檔案必須存在），通過後才換入；
+    失敗則回滾，舊版本原樣保留。
+  - 同 id 覆蓋即升級；內容指紋改變後模組保持停用，直到重新確認。
+- **佔用與清空快取**：聲明瞭 `filesystem.data` 的模組，詳情的「執行狀態」頁籤裡會顯示「資料 X」「快取 Y」兩行和「清空快取」按鈕。
+  - 只在開啟這個頁籤時統計，停用的模組也能查、能清。統計只算普通檔案，不跟隨符號連結或 junction。
+  - 「資料」是整個 `mods-data/<id>`（含 `api.storage` 的資料檔案和 1.7 起的金鑰檔案 `secrets.json`），「快取」是 `mods-cache/<id>`。
+  - 「清空快取」刪除快取目錄裡的所有內容，保留目錄本身，然後重新統計，並在面板上方的提示條裡報告釋放了多少。快取為 0 或目錄不存在時按鈕不可用。
+    快取目錄的位置上是一個檔案或目標已經不在的連結時（這時模組讀 `paths.cache` 會一直拋錯），面板顯示快取目錄已損壞，按鈕可用，
+    清空會刪掉這個條目本身（不跟隨連結），模組下次讀取時重新建出目錄。指向現存目錄的連結照常可用，只是不統計。
+    執行中的模組佔著某些檔案刪不掉時，其餘照刪，並提示「快取未能全部清空」（`cache-clear-partial`），停用模組後再試。
+  - 這兩項操作走 `window.electron.mods` 上的面板 IPC（`getModStorageUsage` / `clearModCache`，通道 `folia-mods:storage-usage`、
+    `folia-mods:clear-cache`），和 `folium.storage` 用的儲存 IPC 一樣，以渲染程序傳來的模組 id 為準：同一個渲染程序裡的模組程式碼
+    理論上也能呼叫它們，去查或清別的模組的快取。
+    這與[安全宣告](#安全宣告重要)裡的邊界一致：client 能讀寫介面裡的一切，許可權不是安全邊界。
 
-## 稳定性约束
+## 穩定性約束
 
-- 单模组加载失败不影响宿主与其他模组；依赖图损坏只波及相关子图。
-- **开销看得见**：模组面板里每个运行中的模组展开后写着启动用了多久、运行时每秒约用多少毫秒、出错几次在几个地方，
-  以及 Node 入口在主进程里用掉的时间；慢的标「慢」（启动满 1.5 秒或过了 5 秒还没启动完、运行时每秒满 240 毫秒、主进程里一次调用满 100 毫秒）。
-  这些数是宿主调用模组时顺手记的，面板关着的时候不读也不画。宿主不会因为慢关掉任何东西。
-- **安全启动**：应用打开、有模组要启动时，主进程在用户数据目录写一个启动记号（`mod-start-note.json`）；
-  每个模组的界面代码都启动完（或过了 5 秒时限）、第一屏也挂载完之后撤掉。下次打开时记号还在，说明上次没有启动完：
-  宿主在运行任何模组代码之前问一次「这次要不要不带模组启动」（一个模组都没启用时不问，直接撤掉记号）；回答之前，谁来要求加载都不运行模组。
-  选「不带」只管这一次运行，不改任何设置，这期间模组面板里启用着的模组显示为「这次没有启动」。
-  启动还没完就正常退出（用户退出、系统关机、更新重启）也撤掉记号，只有被杀掉、崩溃、卡住才留着：启动期间页面每秒告诉主进程一次「我在响应」，
-  退出时最近 3 秒听到过就撤，页面已经不出声（可能卡在某个模组上）就留着。记号删不掉时另写一个文件把它作废，不会每次启动都问。
-- **窗口没有反应**：有模组在运行时窗口卡住，宿主弹一个系统对话框，可以继续等，也可以不带模组重新打开窗口（同样只管这一次运行）。
-  卡在启动阶段又选了「不带模组重新打开」的，启动记号留着，下次打开会问。
-- 每次加载周期先停用当前模组再重新激活，不会叠加多代定时器与监听器。
-- 导出会话全局互斥（`export-already-running`）；取消 / 失败时清理 ffmpeg 进程、离屏窗口与半成品文件。
+- 單模組載入失敗不影響宿主與其他模組；依賴圖損壞只波及相關子圖。
+- **開銷看得見**：模組面板裡每個執行中的模組展開後寫著啟動用了多久、執行時每秒約用多少毫秒、出錯幾次在幾個地方，
+  以及 Node 入口在主程序裡用掉的時間；慢的標「慢」（啟動滿 1.5 秒或過了 5 秒還沒啟動完、執行時每秒滿 240 毫秒、主程序裡一次呼叫滿 100 毫秒）。
+  這些數是宿主呼叫模組時順手記的，面板關著的時候不讀也不畫。宿主不會因為慢關掉任何東西。
+- **安全啟動**：應用開啟、有模組要啟動時，主程序在使用者資料目錄寫一個啟動記號（`mod-start-note.json`）；
+  每個模組的介面程式碼都啟動完（或過了 5 秒時限）、第一屏也掛載完之後撤掉。下次開啟時記號還在，說明上次沒有啟動完：
+  宿主在執行任何模組程式碼之前問一次「這次要不要不帶模組啟動」（一個模組都沒啟用時不問，直接撤掉記號）；回答之前，誰來要求載入都不執行模組。
+  選「不帶」只管這一次執行，不改任何設定，這期間模組面板裡啟用著的模組顯示為「這次沒有啟動」。
+  啟動還沒完就正常退出（使用者退出、系統關機、更新重啟）也撤掉記號，只有被殺掉、當機、卡住才留著：啟動期間頁面每秒告訴主程序一次「我在響應」，
+  退出時最近 3 秒聽到過就撤，頁面已經不出聲（可能卡在某個模組上）就留著。記號刪不掉時另寫一個檔案把它作廢，不會每次啟動都問。
+- **視窗沒有反應**：有模組在執行時視窗卡住，宿主彈一個系統對話方塊，可以繼續等，也可以不帶模組重新開啟視窗（同樣只管這一次執行）。
+  卡在啟動階段又選了「不帶模組重新開啟」的，啟動記號留著，下次開啟會問。
+- 每次載入週期先停用當前模組再重新啟用，不會疊加多代定時器與監聽器。
+- 匯出會話全域性互斥（`export-already-running`）；取消 / 失敗時清理 ffmpeg 程序、離屏視窗與半成品檔案。

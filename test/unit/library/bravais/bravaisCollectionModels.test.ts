@@ -17,9 +17,9 @@ import { decideDataUpdate } from '@/library/suites/bravais/bravaisDisplayUpdate'
 import { resolveBravaisKey } from '@/library/suites/bravais/bravaisKeyboardModel';
 
 // test/unit/library/bravais/bravaisCollectionModels.test.ts
-// B7 集合页的纯规则：双模式（有限拼贴的严格 rank、清空后翻回无限拼贴且起点偏移保留）、补页期间的循环周期（新页只让
-// 新 slot 翻牌）、反查某一项在墙上的 slot、remove-entry 的两段翻牌（先翻成墙面、再 rank 前移）、表单态状态机、
-// 状态投影（错误与空分开）与缝的开口目标（表单 > 面板 > 过滤临时展开 > 等级）。
+// B7 集合頁的純規則：雙模式（有限拼貼的嚴格 rank、清空後翻回無限拼貼且起點偏移保留）、補頁期間的迴圈週期（新頁只讓
+// 新 slot 翻牌）、反查某一項在牆上的 slot、remove-entry 的兩段翻牌（先翻成牆面、再 rank 前移）、表單態狀態機、
+// 狀態投影（錯誤與空分開）與縫的開口目標（表單 > 面板 > 過濾臨時展開 > 等級）。
 
 const metrics = { cellSize: 128, gap: 8 };
 const view = { width: 1140, height: 1100, scale: 0.76 };
@@ -78,7 +78,7 @@ describe('dual mode: finite (filtering) and infinite', () => {
         const back = createBravaisDisplay(layer(all), filtered.startSlotKey);
         expect(resolveSlotItem(back, start)?.key).toBe('t0');
         expect(shownKeys(back)).toEqual(shownKeys(infinite));
-        // 进出有限态：屏内内容变了的 slot 都翻（从缝开始错开由 planFlip 决定）。
+        // 進出有限態：屏內內容變了的 slot 都翻（從縫開始錯開由 planFlip 決定）。
         expect(diffDisplays(infinite, filtered, around(center)).filter(change => change.from !== change.to).length).toBeGreaterThan(0);
     });
 
@@ -175,7 +175,7 @@ describe('remove-entry: wall first, then the ranks move up', () => {
 
         const next = { ...createBravaisDisplay(layer(before.filter(item => item.key !== 't3')), null), finite };
         const secondChanges = diffDisplays(phaseOne, next, slots).filter(change => change.from !== change.to);
-        // rank 3 起每个 slot 换成原来的下一项，最后一个 rank 变成墙面；rank 0–2 不动。
+        // rank 3 起每個 slot 換成原來的下一項，最後一個 rank 變成牆面；rank 0–2 不動。
         expect(secondChanges.map(change => [finite.order.indexOf(change.slot), change.to])).toEqual([
             [3, 't4'], [4, 't5'], [5, 't6'], [6, 't7'], [7, null],
         ]);
@@ -277,7 +277,7 @@ describe('seam target', () => {
         expect(resolveSeamTarget({ ...base, filterOpen: true })).toEqual({ width: 300, variant: 'full' });
         expect(resolveSeamTarget({ ...base, level: 'hidden', filterOpen: true })).toEqual({ width: 300, variant: 'full' });
         expect(resolveSeamTarget(base)).toEqual({ width: 64, variant: 'spine' });
-        // B9：首页的目录树面板与列表面板同一种开口。
+        // B9：首頁的目錄樹面板與列表面板同一種開口。
         expect(resolveSeamTarget({ ...base, surface: 'home', panelOpen: true, level: 'full' })).toEqual({ width: 420, variant: 'panel' });
         expect(resolvePanelWidth(120)).toBe(160);
     });

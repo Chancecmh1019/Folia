@@ -11,9 +11,9 @@ import { useHifiTrackStore } from '../../services/hifi/hifiTrackStore';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 
 // src/components/hifi/useHifiMpris.ts
-// Linux：HiFi 在放时系统媒体控制由主进程登记的 MPRIS 提供（electron/hifi/mpris/），不靠页面里的静音保活：保活是
-// Chromium 的一路流，挡住 PipeWire 切换设备采样率（#835）。这里把当前曲目、播放状态和位置推过去，收它转来的按键，
-// 也收它登记成没成：没成（没有会话总线、名字拿不到）时页面退回静音保活，系统媒体控制总还有一路。
+// Linux：HiFi 在放時系統媒體控制由主程序登記的 MPRIS 提供（electron/hifi/mpris/），不靠頁面裡的靜音保活：保活是
+// Chromium 的一路流，擋住 PipeWire 切換裝置取樣率（#835）。這裡把當前曲目、播放狀態和位置推過去，收它轉來的按鍵，
+// 也收它登記成沒成：沒成（沒有會話匯流排、名字拿不到）時頁面退回靜音保活，系統媒體控制總還有一路。
 
 type UseHifiMprisOptions = Pick<UseMediaSessionBridgeOptions,
     | 'currentSong'
@@ -36,7 +36,7 @@ type HifiMprisApi = {
 
 const ARTWORK_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp']);
 
-/** 主进程登记 MPRIS 的接口；不是 Linux 或 preload 没有这几个方法时为 null，那时保活照旧。 */
+/** 主程序登記 MPRIS 的介面；不是 Linux 或 preload 沒有這幾個方法時為 null，那時保活照舊。 */
 export const getHifiMprisApi = (): HifiMprisApi | null => {
     if (typeof window === 'undefined' || window.electron?.platform !== 'linux') return null;
     const hifi = window.electron?.hifi;
@@ -49,15 +49,15 @@ export const getHifiMprisApi = (): HifiMprisApi | null => {
     };
 };
 
-/** 主进程报来的 MPRIS 登记结果；还没报过时为 null，那时先当作登记得上（不放会挡住 PipeWire 切采样率的保活）。 */
+/** 主程序報來的 MPRIS 登記結果；還沒報過時為 null，那時先當作登記得上（不放會擋住 PipeWire 切取樣率的保活）。 */
 export const useHifiMprisStatusStore = create<{ registered: boolean | null }>(() => ({ registered: null }));
 
-/** 系统媒体控制是不是由主进程的 MPRIS 给：是的话页面不放保活。主进程报了登记不上时为假，保活照旧。 */
+/** 系統媒體控制是不是由主程序的 MPRIS 給：是的話頁面不放保活。主程序報了登記不上時為假，保活照舊。 */
 export const hasMainProcessMediaControls = (registered = useHifiMprisStatusStore.getState().registered): boolean => (
     getHifiMprisApi() !== null && registered !== false
 );
 
-/** hasMainProcessMediaControls 的 hook 版：主进程报来新的登记结果时重新算。 */
+/** hasMainProcessMediaControls 的 hook 版：主程序報來新的登記結果時重新算。 */
 export const useMainProcessMediaControls = (): boolean => hasMainProcessMediaControls(useHifiMprisStatusStore(state => state.registered));
 
 export const mprisStatusOf = (playerState: PlayerState, isNowPlayingStageActive: boolean): 'Playing' | 'Paused' | 'Stopped' => {
@@ -65,7 +65,7 @@ export const mprisStatusOf = (playerState: PlayerState, isNowPlayingStageActive:
     return playerState === PlayerState.PLAYING ? 'Playing' : 'Paused';
 };
 
-/** 一次推送的状态：位置取 shim 的，配上取它的时刻。 */
+/** 一次推送的狀態：位置取 shim 的，配上取它的時刻。 */
 export const buildMprisState = ({ song, trackKey, status, unknownArtistLabel, seeked, nowMs }: {
     song: SongResult;
     trackKey: string;
@@ -91,8 +91,8 @@ export const buildMprisState = ({ song, trackKey, status, unknownArtistLabel, se
 };
 
 /**
- * 封面：先在页面里读成字节（blob:、本地封面的自定义协议主进程外面打不开），读不到时 http(s) 的交原址，
- * 由主进程下载成文件（原址可能带凭据，不挂到会话总线上）。
+ * 封面：先在頁面裡讀成位元組（blob:、本地封面的自定義協議主程序外面打不開），讀不到時 http(s) 的交原址，
+ * 由主程序下載成檔案（原址可能帶憑據，不掛到會話總線上）。
  */
 export const readMprisArtwork = async (url: string, fetchImpl: typeof fetch = fetch): Promise<HifiMprisArtwork | null> => {
     try {
@@ -103,13 +103,13 @@ export const readMprisArtwork = async (url: string, fetchImpl: typeof fetch = fe
             return { bytes: new Uint8Array(await blob.arrayBuffer()), mimeType: blob.type };
         }
     } catch (error) {
-        // 封面地址可能带着凭据（Navidrome 的 getCoverArt），不写进日志。
+        // 封面地址可能帶著憑據（Navidrome 的 getCoverArt），不寫進日誌。
         console.info('[MPRIS] could not read the cover in the page', error instanceof Error ? error.name : typeof error);
     }
     return /^https?:\/\//i.test(url) ? { url } : null;
 };
 
-// 挂在 App 里一次，挨着 useMediaSessionBridge，选项也和它的一样。
+// 掛在 App 裡一次，挨著 useMediaSessionBridge，選項也和它的一樣。
 export function useHifiMpris({
     currentSong,
     cachedCoverUrl,
@@ -125,7 +125,7 @@ export function useHifiMpris({
     const route = usePlaybackStore(state => state.playbackRoute);
     const hifiTrack = useHifiTrackStore(state => state.current);
     const trackKey = hifiTrack?.trackKey ?? null;
-    // 无缝换曲时 trackKey 先换、显示的歌后到：那一下用 HiFi 这首自己的歌，曲目 id、曲名和封面总是同一首的。
+    // 無縫換曲時 trackKey 先換、顯示的歌后到：那一下用 HiFi 這首自己的歌，曲目 id、曲名和封面總是同一首的。
     const displayIsTrack = currentSong !== null && hifiTrack !== null && getPlaybackSongKey(currentSong) === hifiTrack.songKey;
     const song = displayIsTrack ? currentSong : hifiTrack?.song ?? null;
     const api = useMemo(getHifiMprisApi, []);
@@ -133,7 +133,7 @@ export function useHifiMpris({
     const status = mprisStatusOf(playerState, isNowPlayingStageActive);
     const playerStateRef = useRef(playerState);
     playerStateRef.current = playerState;
-    // 推过活动状态之后才需要推一次不活动：Web 路线上换歌、播放暂停时不用每次都告诉主进程。
+    // 推過活動狀態之後才需要推一次不活動：Web 路線上換歌、播放暫停時不用每次都告訴主程序。
     const sentActiveRef = useRef(false);
 
     useEffect(() => {
@@ -152,7 +152,7 @@ export function useHifiMpris({
         const onChange = () => push(false);
         const onSeeked = () => push(true);
         push(false);
-        // 位置和时长只在这几个时刻重报：在放时主进程自己往后推。
+        // 位置和時長只在這幾個時刻重報：在放時主程序自己往後推。
         hifiMediaShim.addEventListener('durationchange', onChange);
         hifiMediaShim.addEventListener('playing', onChange);
         hifiMediaShim.addEventListener('pause', onChange);
@@ -184,7 +184,7 @@ export function useHifiMpris({
 
     useEffect(() => {
         if (!api) return;
-        // 和页面的 Media Session 处理一样：被禁用（Stage 接管）时不动。
+        // 和頁面的 Media Session 處理一樣：被停用（Stage 接管）時不動。
         return api.onMprisCommand(command => {
             if (usePlaybackStore.getState().playbackRoute !== 'hifi' || isNowPlayingControlDisabledRef.current) return;
             console.info('[MPRIS] system media control', { command });

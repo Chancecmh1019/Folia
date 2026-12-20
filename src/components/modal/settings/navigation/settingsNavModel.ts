@@ -80,8 +80,8 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
             { id: 'general', icon: SlidersHorizontal, labelKey: 'options.settingsPageGeneral' },
             { id: 'interaction', icon: Keyboard, labelKey: 'options.settingsPageInteraction' },
             { id: 'integration', icon: Link2, labelKey: 'options.settingsPageIntegration' },
-            // 所有 AI 功能共用的接口与密钥：主题生成以及之后用到 AI 的地方都读这一份。
-            // 网页版没有用户侧的密钥（部署自己配），所以只在桌面端出现。
+            // 所有 AI 功能共用的介面與金鑰：主題生成以及之後用到 AI 的地方都讀這一份。
+            // 網頁版沒有使用者側的金鑰（部署自己配），所以只在桌面端出現。
             { id: 'ai', icon: Sparkles, labelKey: 'options.settingsPageAi', electronOnly: true },
             { id: 'storage', icon: Database, labelKey: 'options.settingsPageStorage' },
             { id: 'desktop', icon: Monitor, labelKey: 'options.settingsPageDesktop', electronOnly: true },

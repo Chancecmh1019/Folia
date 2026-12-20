@@ -11,7 +11,7 @@ import type {
     HifiLoadResult,
 } from '../../../src/types/hifi';
 
-// 钉住 mpv 会话的状态机：假 mpv 子进程按 request_id 回话、推事件，覆盖载入落定、走带、时钟节流、无缝接续、停止和退出、崩溃熔断。
+// 釘住 mpv 會話的狀態機：假 mpv 子程序按 request_id 回話、推事件，覆蓋載入落定、走帶、時鐘節流、無縫接續、停止和退出、當機熔斷。
 
 type Json = Record<string, unknown>;
 type MpvRequest = { command: unknown[]; request_id: number };
@@ -52,13 +52,13 @@ const TRACK_LIST = [{
     'format-name': 's32',
 }];
 
-// mpv 那一端的 IPC 连接：记下会话写来的每条命令，按 request_id 在下一个微任务里回话；事件和属性变化由测试推。
+// mpv 那一端的 IPC 連線：記下會話寫來的每條命令，按 request_id 在下一個微任務裡回話；事件和屬性變化由測試推。
 class FakeMpvSocket extends EventEmitter {
     requests: MpvRequest[] = [];
     props: Record<string, unknown> = {};
-    /** 这些命令不回话（模拟 mpv 卡死）。 */
+    /** 這些命令不回話（模擬 mpv 卡死）。 */
     silent = new Set<string>();
-    /** 这些命令回 mpv 的错误。 */
+    /** 這些命令回 mpv 的錯誤。 */
     failing = new Set<string>();
     nextEntryId = 1;
     writableFinished = false;
@@ -204,7 +204,7 @@ const createHarness = ({ onSpawn, ...overrides }: HarnessOptions = {}) => {
         onError: (event: HifiErrorEvent) => errors.push(event),
         logInfo: () => {},
         logWarn: () => {},
-        // 不碰这台机器真的 /proc/asound：要 ALSA 设备的测试自己给。
+        // 不碰這臺機器真的 /proc/asound：要 ALSA 裝置的測試自己給。
         readFileFn: async (file: string) => {
             throw Object.assign(new Error(`ENOENT: ${file}`), { code: 'ENOENT' });
         },
@@ -218,7 +218,7 @@ const createHarness = ({ onSpawn, ...overrides }: HarnessOptions = {}) => {
 
 type Harness = ReturnType<typeof createHarness>;
 
-// mpv 开始放第 id 项：start-file → file-loaded → playback-restart，输出参数先放进 get_property 的答案里。
+// mpv 開始放第 id 項：start-file → file-loaded → playback-restart，輸出引數先放進 get_property 的答案裡。
 const startEntry = async (harness: Harness, id: number, { outParams = OUT_PARAMS as unknown } = {}) => {
     const mpv = harness.mpv();
     mpv.props['audio-params'] = OUT_PARAMS;
@@ -307,7 +307,7 @@ describe('mpv session: spawn and load', () => {
         await flush();
         expect(settled).toBeNull();
 
-        // 输出开起来了（换格式时 mpv 会推 audio-out-params）。
+        // 輸出開起來了（換格式時 mpv 會推 audio-out-params）。
         mpv.prop('audio-params', OUT_PARAMS);
         mpv.prop('audio-out-params', OUT_PARAMS);
         await flush();
@@ -348,11 +348,11 @@ describe('mpv session: spawn and load', () => {
         expect(await result).toEqual({ ok: false, errorCode: 'DEVICE_BUSY', detail: 'audio output initialization failed' });
         expect(harness.bridge.revoke).toHaveBeenCalledWith('tok1');
         expect(harness.lastState()).toMatchObject({ status: 'error', errorCode: 'DEVICE_BUSY', trackKey: 'local:a#1', processRunning: true });
-        // 载入的失败经结果报，不再另推 hifi:error。
+        // 載入的失敗經結果報，不再另推 hifi:error。
         expect(harness.errors).toEqual([]);
     });
 
-    // 输出开不起来：mpv 先报 playback-restart，再报两行错，最后 end-file error。
+    // 輸出開不起來：mpv 先報 playback-restart，再報兩行錯，最後 end-file error。
     const failToOpenOutput = async (harness: Harness, id: number, busy: boolean) => {
         const mpv = harness.mpv();
         mpv.event('start-file', { playlist_entry_id: id });
@@ -365,7 +365,7 @@ describe('mpv session: spawn and load', () => {
     };
 
     it('a quick second load right after DEVICE_BUSY plays, with nothing left over from the failed one', async () => {
-        // Windows：渲染端刚从 Web 引擎切过来，Chromium 隔几秒才放开它的共享流，渲染端过一会儿重试同一首。
+        // Windows：渲染端剛從 Web 引擎切過來，Chromium 隔幾秒才放開它的共享流，渲染端過一會兒重試同一首。
         const harness = createHarness({ idleExitMs: 1000 });
         const first = harness.session.load(localRequest('local:a#1'), { ownerId: 7 });
         await flush();
@@ -383,7 +383,7 @@ describe('mpv session: spawn and load', () => {
         ]);
         await startEntry(harness, 2);
         expect(await retry).toMatchObject({ ok: true, state: { status: 'playing', trackKey: 'local:a#2', errorCode: null, circuitOpen: false } });
-        // 同一个 mpv 接着用；失败不算崩溃，也没另推 hifi:error；失败后起的空闲计时被这次载入取消了。
+        // 同一個 mpv 接著用；失敗不算當機，也沒另推 hifi:error；失敗後起的空閒計時被這次載入取消了。
         expect(harness.spawnFn).toHaveBeenCalledTimes(1);
         expect(harness.errors).toEqual([]);
         await vi.advanceTimersByTimeAsync(1000);
@@ -409,14 +409,14 @@ describe('mpv session: spawn and load', () => {
         const loadedLines = () => logInfo.mock.calls.map(args => String(args[0])).filter(line => line.startsWith('[HiFi] loaded'));
         const first = harness.session.load(localRequest('local:a#1'), { ownerId: 7 });
         await flush();
-        // mpv 的输出已经开着，只是 current-ao 的变化还没推到。
+        // mpv 的輸出已經開著，只是 current-ao 的變化還沒推到。
         harness.mpv().props['current-ao'] = 'pipewire';
         await startEntry(harness, 1);
         expect(await first).toMatchObject({ ok: true });
         await flush();
         expect(loadedLines()).toEqual(['[HiFi] loaded local local:a#1 -> pipewire 96000 Hz s32 stereo']);
 
-        // 已经知道了：照样写，不再问。
+        // 已經知道了：照樣寫，不再問。
         harness.mpv().prop('current-ao', 'pipewire');
         await loadAndStart(harness, localRequest('local:b#2'), 2);
         await flush();
@@ -449,7 +449,7 @@ describe('mpv session: spawn and load', () => {
             'http://127.0.0.1:9/tok1/song.flac',
             'http://127.0.0.1:9/tok2/song.flac',
         ]);
-        // 旧的那一项开始又被停掉，它的事件不影响新的。
+        // 舊的那一項開始又被停掉，它的事件不影響新的。
         harness.mpv().event('start-file', { playlist_entry_id: 1 });
         harness.mpv().event('end-file', { reason: 'error', playlist_entry_id: 1, file_error: 'loading failed' });
         await startEntry(harness, 2);
@@ -525,9 +525,9 @@ describe('mpv session: transport and clock', () => {
         await harness.session.seek(42.5);
         expect(mpv.commands('set_property').slice(-2)).toEqual([['set_property', 'pause', true], ['set_property', 'pause', false]]);
         expect(mpv.commands('seek')).toEqual([['seek', 42.5, 'absolute']]);
-        // mpv 还在找位置：时钟按停着报，渲染端不往前外推。
+        // mpv 還在找位置：時鐘按停著報，渲染端不往前外推。
         expect(harness.clocks).toEqual([{ trackKey: 'local:a#1', positionSec: 42.5, paused: true, reason: 'seek', seq: expect.any(Number), sampledAtMs: expect.any(Number) }]);
-        // 状态里不算暂停：播放键不该在每次跳转时闪一下。
+        // 狀態裡不算暫停：播放鍵不該在每次跳轉時閃一下。
         await flush();
         expect(harness.lastState()).toMatchObject({ status: 'playing', paused: false });
 
@@ -537,7 +537,7 @@ describe('mpv session: transport and clock', () => {
         harness.clocks.length = 0;
         mpv.event('playback-restart');
         expect(harness.clocks).toEqual([{ trackKey: 'local:a#1', positionSec: 42.5, paused: false, reason: 'resume', seq: expect.any(Number), sampledAtMs: expect.any(Number) }]);
-        // 跳完的那次已经推过了，下一个 time-pos 照常节流。
+        // 跳完的那次已經推過了，下一個 time-pos 照常節流。
         mpv.prop('time-pos', 42.51);
         expect(harness.clocks).toHaveLength(1);
     });
@@ -577,7 +577,7 @@ describe('mpv session: transport and clock', () => {
 
         mpv.prop('paused-for-cache', true);
         expect(harness.clocks).toEqual([{ trackKey: 'local:a#1', positionSec: 3, paused: true, reason: 'tick', seq: expect.any(Number), sampledAtMs: expect.any(Number) }]);
-        // 缓存见底期间推的 tick 也是停着的。
+        // 快取見底期間推的 tick 也是停著的。
         await vi.advanceTimersByTimeAsync(300);
         mpv.prop('time-pos', 3.01);
         expect(harness.clocks.at(-1)).toMatchObject({ paused: true });
@@ -610,7 +610,7 @@ describe('mpv session: transport and clock', () => {
         await loadAndStart(harness, localRequest('local:a#1'), 1);
         const mpv = harness.mpv();
         harness.clocks.length = 0;
-        // 跳转后的第一个 time-pos 不等节流窗口。
+        // 跳轉後的第一個 time-pos 不等節流視窗。
         mpv.prop('time-pos', 0.01);
         expect(harness.clocks.map(update => update.reason)).toEqual(['load']);
 
@@ -622,7 +622,7 @@ describe('mpv session: transport and clock', () => {
         const ticks = harness.clocks.filter(update => update.reason === 'tick');
         expect(ticks.length).toBeGreaterThanOrEqual(3);
         expect(ticks.length).toBeLessThanOrEqual(4);
-        // 节流窗口里最后的位置由尾随定时器补上。
+        // 節流窗口裡最後的位置由尾隨定時器補上。
         await vi.advanceTimersByTimeAsync(250);
         expect(harness.clocks[harness.clocks.length - 1].positionSec).toBeCloseTo(1.01, 5);
 
@@ -668,7 +668,7 @@ describe('mpv session: transport and clock', () => {
     it('the state reports volume 100 before mpv has said anything', async () => {
         const harness = createHarness();
         expect(harness.session.getSnapshot()).toMatchObject({ status: 'stopped', volume: 100 });
-        // 软件音量的值要等 mpv 起来才下发，在那之前 mpv 会是 --volume=100。
+        // 軟體音量的值要等 mpv 起來才下發，在那之前 mpv 會是 --volume=100。
         await harness.session.configure({ mpvPath: null, audioDevice: 'auto', exclusive: false, dsdMode: 'pcm', softwareVolume: true, volume: 0 });
         expect(harness.session.getSnapshot().volume).toBe(100);
     });
@@ -694,7 +694,7 @@ describe('mpv session: transport and clock', () => {
         const result = harness.session.load(localRequest('local:a#1', { loopFile: false }), { ownerId: 7 });
         await flush();
         expect(harness.spawnFn).not.toHaveBeenCalled();
-        // 用户在 mpv 拉起期间切到单曲循环。
+        // 使用者在 mpv 拉起期間切到單曲迴圈。
         await harness.session.setLoopFile(true);
         releaseRuntime({ path: '/usr/bin/mpv', version: '0.41.0' });
         await flush();
@@ -724,10 +724,10 @@ describe('mpv session: the source breaks off mid-play', () => {
         expect(harness.errors).toEqual([{ code: 'SOURCE_UNREACHABLE', trackKey: 'local:a#1', detail: 'source ended early', fatal: true }]);
         expect(harness.states.some(state => state.status === 'ended')).toBe(false);
         expect(harness.lastState()).toMatchObject({ status: 'error', errorCode: 'SOURCE_UNREACHABLE', trackKey: 'local:a#1', paused: true });
-        // keep-open 还开着输出：停下，独占的设备放开。
+        // keep-open 還開著輸出：停下，獨佔的裝置放開。
         expect(harness.mpv().commands('stop')).toEqual([['stop']]);
         expect(harness.bridge.revoke).toHaveBeenCalledWith('tok1');
-        // 失败之后 mpv 迟到的位置不再算进这一首。
+        // 失敗之後 mpv 遲到的位置不再算進這一首。
         harness.clocks.length = 0;
         harness.mpv().prop('time-pos', 0.2);
         expect(harness.clocks).toEqual([]);
@@ -768,7 +768,7 @@ describe('mpv session: the source breaks off mid-play', () => {
         expect(await harness.session.preloadNext(localRequest('local:b#2'))).toBe(true);
         harness.bridge.errors.set('tok1', 'SOURCE_UNREACHABLE');
         harness.mpv().event('end-file', { reason: 'eof', playlist_entry_id: 1 });
-        // mpv 已经接上了预载项，这次 start-file 不再算数。
+        // mpv 已經接上了預載項，這次 start-file 不再算數。
         harness.mpv().event('start-file', { playlist_entry_id: 2 });
         await flush();
 
@@ -813,7 +813,7 @@ describe('mpv session: gapless', () => {
         expect(harness.mpv().commands('loadfile').at(-1)).toEqual(['loadfile', 'http://127.0.0.1:9/tok2/song.flac', 'append']);
         expect(harness.lastState()).toMatchObject({ trackKey: 'local:a#1', next: { trackKey: 'local:b#2', songKey: 'local:b' } });
 
-        // 有下一首时放到头不算 ended。
+        // 有下一首時放到頭不算 ended。
         harness.mpv().prop('eof-reached', true);
         await flush();
         expect(harness.lastState().status).toBe('playing');
@@ -889,7 +889,7 @@ describe('mpv session: gapless', () => {
         mpv.silent.add('loadfile');
         const appended = harness.session.preloadNext(localRequest('local:b#2'));
         await flush();
-        // append 还在路上，当前这首先到了头：keep-open 把它停在暂停里。
+        // append 還在路上，當前這首先到了頭：keep-open 把它停在暫停裡。
         mpv.prop('eof-reached', true);
         mpv.prop('pause', true);
         const append = mpv.requests.filter(request => request.command[0] === 'loadfile').at(-1)!;
@@ -975,7 +975,7 @@ describe('mpv session: stop and exit', () => {
         expect(harness.child().kill).not.toHaveBeenCalled();
         await vi.advanceTimersByTimeAsync(2000);
         expect(harness.child().kill).toHaveBeenCalledTimes(1);
-        // 退出是我们要的，不算崩溃。
+        // 退出是我們要的，不算當機。
         harness.child().exit(0);
         expect(harness.errors).toEqual([]);
     });
@@ -1031,7 +1031,7 @@ describe('mpv session: stop and exit', () => {
         expect(await whileStarting).toEqual({ ok: false, errorCode: 'LOAD_FAILED', detail: 'stopped' });
         release({ path: '/usr/bin/mpv', version: '0.41.0' });
         await flush();
-        // 拉起照常落地，但没人要了：不发 loadfile，计空闲。
+        // 拉起照常落地，但沒人要了：不發 loadfile，計空閒。
         expect(slow.mpv().commands('loadfile')).toEqual([]);
         expect(slow.errors).toEqual([]);
     });
@@ -1129,7 +1129,7 @@ describe('mpv session: crashes', () => {
         expect(harness.spawnFn).toHaveBeenCalledTimes(2);
         expect(harness.lastState()).toMatchObject({ status: 'playing', errorCode: null });
 
-        // 旧进程迟到的事件进不来。
+        // 舊程序遲到的事件進不來。
         first.socket.prop('pause', true);
         first.socket.event('end-file', { reason: 'error', playlist_entry_id: 1, file_error: 'loading failed' });
         first.exit(1);
@@ -1193,7 +1193,7 @@ describe('mpv session: configure and devices', () => {
         await loadAndStart(harness, localRequest('local:a#1'), 1);
         const [, args] = harness.spawnFn.mock.calls[0];
         expect(args).toEqual(expect.arrayContaining(['--audio-device=auto', '--audio-exclusive=yes', '--audio-spdif=dsd', '--volume=100']));
-        // 软件音量关着：不发 volume。
+        // 軟體音量關著：不發 volume。
         expect(harness.mpv().commands('set_property').filter(command => command[1] === 'volume')).toEqual([]);
         expect(harness.lastState()).toMatchObject({ exclusive: true, spdif: 'dsd', volume: 100 });
     });
@@ -1227,7 +1227,7 @@ describe('mpv session: configure and devices', () => {
         expect(mpv.commands('set_property').slice(before + 5)).toEqual([['set_property', 'volume', 100]]);
         await harness.session.configure({ mpvPath: null, audioDevice: device, exclusive: true, dsdMode: 'pcm', softwareVolume: false, volume: 70 });
         expect(mpv.commands('set_property').length).toBe(before + 6);
-        // 设备没换：之后的设置不再读设备表。
+        // 裝置沒換：之後的設定不再讀裝置表。
         expect(mpv.commands('get_property').filter(command => command[1] === 'audio-device-list')).toHaveLength(1);
     });
 
@@ -1261,7 +1261,7 @@ describe('mpv session: configure and devices', () => {
             { name: 'alsa/hw:CARD=D10,DEV=0', description: 'D10, USB Audio', driver: 'alsa', direct: true },
             { name: 'alsa/plughw:CARD=D10,DEV=0', description: 'D10, USB Audio (plug)', driver: 'alsa', direct: false },
         ]);
-        // 只为列设备拉起的进程空闲后退出。
+        // 只為列裝置拉起的程序空閒後退出。
         await vi.advanceTimersByTimeAsync(1000);
         expect(harness.mpv().commands('quit')).toEqual([['quit']]);
     });
@@ -1272,7 +1272,7 @@ describe('mpv session: configure and devices', () => {
         await harness.session.configure({ ...config, muted: true });
         const result = harness.session.load(localRequest('local:a#1'), { ownerId: 7 });
         await flush();
-        // 启动参数里没有静音：拉起后头一条 set_property 就是它，排在 loadfile 前面。
+        // 啟動引數裡沒有靜音：拉起後頭一條 set_property 就是它，排在 loadfile 前面。
         const sent = harness.mpv().requests.map(entry => entry.command)
             .filter(command => command[0] === 'set_property' || command[0] === 'loadfile');
         expect(sent[0]).toEqual(['set_property', 'mute', true]);
@@ -1325,7 +1325,7 @@ describe('mpv session: only devices mpv lists reach it', () => {
 
     it('spawns on auto, reads the device list, and switches to the configured device before the loadfile', async () => {
         const harness = deviceHarness();
-        // hw: 设备 mpv 不列，是主进程从 /proc/asound 补的：也算表里有。
+        // hw: 裝置 mpv 不列，是主程序從 /proc/asound 補的：也算表裡有。
         for (const device of ['pipewire/alsa_output.usb-Topping_D10-00.analog-stereo', 'alsa/hw:CARD=D10,DEV=0']) {
             const run = deviceHarness();
             await run.session.configure(config(device));
@@ -1361,7 +1361,7 @@ describe('mpv session: only devices mpv lists reach it', () => {
 
     it('a load that arrives while mpv is still being configured waits for the device, so no loadfile reaches mpv before it', async () => {
         const device = 'pipewire/alsa_output.usb-Topping_D10-00.analog-stereo';
-        // 拉起后读设备表那一问先不回：第二次载入正好落在“进程有了、设备还没发”的那一下。
+        // 拉起後讀裝置表那一問先不回：第二次載入正好落在“程序有了、裝置還沒發”的那一下。
         const harness = createHarness({
             onSpawn: child => {
                 child.socket.props['audio-device-list'] = LIST;
@@ -1385,7 +1385,7 @@ describe('mpv session: only devices mpv lists reach it', () => {
         expect(loadAts.length).toBeGreaterThan(0);
         expect(loadAts.every(index => index > setAt)).toBe(true);
         mpv.prop('audio-device', device);
-        // 先到的那次被后到的顶掉，可能连 loadfile 都没发：mpv 的条目号按实际发出的 loadfile 数。
+        // 先到的那次被後到的頂掉，可能連 loadfile 都沒發：mpv 的條目號按實際發出的 loadfile 數。
         await startEntry(harness, loadAts.length);
         expect((await second).ok).toBe(true);
         expect(await first).toMatchObject({ ok: false });
@@ -1397,10 +1397,10 @@ describe('mpv session: only devices mpv lists reach it', () => {
         await harness.session.configure(config(device));
         expect((await loadAndStart(harness, localRequest('local:a#1'), 1)).ok).toBe(true);
         expect(deviceListReads(harness)).toHaveLength(1);
-        // 刚读过：紧接着的载入不再读。
+        // 剛讀過：緊接著的載入不再讀。
         expect((await loadAndStart(harness, localRequest('local:b#2'), 2)).ok).toBe(true);
         expect(deviceListReads(harness)).toHaveLength(1);
-        // DAC 插上了，过一会儿再载入：重读设备表，换到它，然后才 loadfile。
+        // DAC 插上了，過一會兒再載入：重讀裝置表，換到它，然後才 loadfile。
         harness.mpv().props['audio-device-list'] = [...LIST, { name: device, description: 'Topping D10 again' }];
         vi.advanceTimersByTime(6000);
         const third = harness.session.load(localRequest('local:c#3'), { ownerId: 7 });
@@ -1418,7 +1418,7 @@ describe('mpv session: only devices mpv lists reach it', () => {
 
     it('a hostile ALSA name never reaches mpv, on the command line or by set_property', async () => {
         const hostile = 'alsa/file:|touch /tmp/x,raw';
-        // mpv 的表里就算有这个名字（不会有），设置也先被清成 auto。
+        // mpv 的表裡就算有這個名字（不會有），設定也先被清成 auto。
         const harness = deviceHarness([...LIST, { name: hostile, description: 'evil' }]);
         await harness.session.configure(config(hostile));
         await loadAndStart(harness, localRequest('local:a#1'), 1);
@@ -1436,16 +1436,16 @@ describe('mpv session: only devices mpv lists reach it', () => {
         await loadAndStart(harness, localRequest('local:a#1'), 1);
         await harness.session.listDevices();
         expect(deviceListReads(harness)).toHaveLength(1);
-        // DAC 刚插上：缓存的表里还没有它。
+        // DAC 剛插上：快取的表裡還沒有它。
         harness.mpv().props['audio-device-list'] = LIST;
         const dac = 'pipewire/alsa_output.usb-Topping_D10-00.analog-stereo';
         await harness.session.configure(config(dac));
         expect(deviceListReads(harness)).toHaveLength(2);
         expect(harness.mpv().commands('set_property').filter(command => command[1] === 'audio-device')).toEqual([['set_property', 'audio-device', dac]]);
-        // 只改了音量：不再读设备表。
+        // 只改了音量：不再讀裝置表。
         await harness.session.configure(config(dac, { softwareVolume: true, volume: 50 }));
         expect(deviceListReads(harness)).toHaveLength(2);
-        // 换成一个读两遍都没有的设备：回到 auto。
+        // 換成一個讀兩遍都沒有的裝置：回到 auto。
         await harness.session.configure(config('pipewire/gone'));
         expect(deviceListReads(harness)).toHaveLength(3);
         expect(harness.mpv().commands('set_property').filter(command => command[1] === 'audio-device').at(-1)).toEqual(['set_property', 'audio-device', 'auto']);
@@ -1478,7 +1478,7 @@ describe('mpv session: a PipeWire / PulseAudio stream that cannot reach its outp
         expect(harness.errors).toEqual([{ code: 'DEVICE_BUSY', trackKey: 'local:a#1', detail: expect.stringContaining('Stream in error state'), fatal: true }]);
         expect(harness.mpv().commands('stop')).toEqual([['stop']]);
         expect(harness.bridge.revoke).toHaveBeenCalledWith('tok1');
-        // mpv 丢着帧快进到了结尾：不是放完。
+        // mpv 丟著幀快進到了結尾：不是放完。
         harness.mpv().prop('eof-reached', true);
         await flush();
         expect(harness.states.some(state => state.status === 'ended')).toBe(false);
@@ -1500,7 +1500,7 @@ describe('mpv session: a PipeWire / PulseAudio stream that cannot reach its outp
         const harness = createHarness();
         const result = harness.session.load(localRequest('local:a#1'), { ownerId: 7 });
         await flush();
-        // 上一首的输出撤下时的那几行：这一首还没 start-file。
+        // 上一首的輸出撤下時的那幾行：這一首還沒 start-file。
         harness.mpv().event('log-message', lostLine);
         harness.mpv().event('log-message', { prefix: 'ffmpeg', level: 'warn', text: 'Stream in error state\n' });
         await startEntry(harness, 1);
@@ -1511,7 +1511,7 @@ describe('mpv session: a PipeWire / PulseAudio stream that cannot reach its outp
 });
 
 describe('mpv session: play at the end of a song', () => {
-    // 暂停着载入到末尾（窗口重建或交接后恢复出来的位置等于时长）：mpv 不推 eof-reached，问它才答 true。
+    // 暫停著載入到末尾（視窗重建或交接後恢復出來的位置等於時長）：mpv 不推 eof-reached，問它才答 true。
     const loadPausedAtEnd = async (harness: Harness, { duration = 20.004093 as number | null, timePos = 20 as number | null } = {}) => {
         await loadAndStart(harness, localRequest('local:dsd#1', { startSec: 20, paused: true }), 1);
         const mpv = harness.mpv();
@@ -1555,14 +1555,14 @@ describe('mpv session: play at the end of a song', () => {
     it('mpv pausing itself again at the end after an unpause reports ended', async () => {
         const harness = createHarness();
         await loadPausedAtEnd(harness, { duration: null, timePos: null });
-        // play 时 mpv 还说没到头（它还没真的放过）。
+        // play 時 mpv 還說沒到頭（它還沒真的放過）。
         harness.mpv().props['eof-reached'] = false;
         await harness.session.play();
         expect(harness.mpv().commands('seek')).toEqual([]);
         harness.mpv().prop('pause', false);
         await flush();
         expect(harness.lastState().status).toBe('playing');
-        // keep-open 马上又停下，eof-reached 却不推。
+        // keep-open 馬上又停下，eof-reached 卻不推。
         harness.mpv().props['eof-reached'] = true;
         harness.mpv().prop('pause', true);
         await flush();
@@ -1598,7 +1598,7 @@ describe('mpv session: play at the end of a song', () => {
     });
 });
 
-// 这台机器（Linux，HDA NVidia + SOF）上的 /proc/asound 原样，外加一块 USB DAC。
+// 這臺機器（Linux，HDA NVidia + SOF）上的 /proc/asound 原樣，外加一塊 USB DAC。
 const ALSA_CARDS = [
     ' 0 [NVidia         ]: HDA-Intel - HDA NVidia',
     '                      HDA NVidia at 0x84080000 irq 17',

@@ -1,3 +1,3 @@
-// 夹具：只有 ESM 的依赖，进 vendor.mjs。有默认导出也有具名导出。
+// 夾具：只有 ESM 的依賴，進 vendor.mjs。有預設匯出也有具名匯出。
 export const greet = (name) => `vendor:${name}`;
 export default { kind: 'esm-only' };

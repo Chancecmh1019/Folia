@@ -26,7 +26,7 @@ import {
 import { buildCladdaghGlowFilter } from './claddaghGlow';
 
 // src/components/visualizer/claddagh/CladdaghRingLine.tsx
-// 投影到 3D 椭圆环上的一行歌词：在 useLayoutEffect 里直接写每个字素 span 的变换与样式。
+// 投影到 3D 橢圓環上的一行歌詞：在 useLayoutEffect 裡直接寫每個字素 span 的變換與樣式。
 
 // The ring settle: one animation-frame callback for all ring lines on screen, which rewrites the
 // glyphs of a line whose ring turned in this frame and has not been rewritten since.

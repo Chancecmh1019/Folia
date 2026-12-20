@@ -7,33 +7,33 @@ import { ESLINT_SUPPRESSIONS_FILE, suppressionGrowthWithTransfers } from '../bas
 import { ESLINT_RULE_CODES } from '../codes.mjs';
 import { showAt } from '../git.mjs';
 // dev/dedicatus/eslint/run.mjs
-// 调用隔离环境（dev/dedicatus/lint）里的 ESLint，把结果换成 Dedicatus 的代码。
-// 现有违规由 ESLint 的批量抑制（eslint-suppressions.json，按“文件 × 规则”计数）挡掉。计数一超，ESLint 会把这个文件里
-// 这条规则的所有旧违规一起报出来；selectNewFindings 把它收窄到这次新写的行，收不窄的合成一条，不刷屏。
-// 有比较基点时只检查这次改过的文件（scopedLintTargets）：结果本来就只对碰过的文件下结论，全仓跑一遍要 7 GB 内存、
-// 两分钟，有的机器会 OOM；只跑改过的文件 2～3 GB、二十秒以内，每个文件的结果和全仓跑一样（2026-11-08 实测）。
+// 呼叫隔離環境（dev/dedicatus/lint）裡的 ESLint，把結果換成 Dedicatus 的程式碼。
+// 現有違規由 ESLint 的批次抑制（eslint-suppressions.json，按“檔案 × 規則”計數）擋掉。計數一超，ESLint 會把這個檔案裡
+// 這條規則的所有舊違規一起報出來；selectNewFindings 把它收窄到這次新寫的行，收不窄的合成一條，不刷屏。
+// 有比較基點時只檢查這次改過的檔案（scopedLintTargets）：結果本來就只對碰過的檔案下結論，全倉跑一遍要 7 GB 記憶體、
+// 兩分鐘，有的機器會 OOM；只跑改過的檔案 2～3 GB、二十秒以內，每個檔案的結果和全倉跑一樣（2026-11-08 實測）。
 
 const RUNTIME = 'dev/dedicatus/lint';
 
 const LINTABLE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-/** 目录里有没有可查的代码文件：交给 ESLint 一个没有代码文件的目录，它会报错退出。 */
+/** 目錄裡有沒有可查的程式碼檔案：交給 ESLint 一個沒有程式碼檔案的目錄，它會報錯退出。 */
 const hasLintableFiles = dir => fs.existsSync(dir) && fs.readdirSync(dir, { withFileTypes: true, recursive: true })
     .some(entry => entry.isFile() && LINTABLE.test(entry.name) && !entry.parentPath.split(path.sep).includes('node_modules'));
 
 /**
- * 要检查的目录和文件。显式列出而不是扫 `.`：主检出里 .claude/worktrees 下还嵌着别的工作树。
- * sources/（Folium 2.0 的音源模组）迁进第一家之前只有 tsconfig.json 和说明，有了代码文件才列进来。
+ * 要檢查的目錄和檔案。顯式列出而不是掃 `.`：主檢出裡 .claude/worktrees 下還嵌著別的工作樹。
+ * sources/（Folium 2.0 的音源模組）遷進第一家之前只有 tsconfig.json 和說明，有了程式碼檔案才列進來。
  */
 export const LINT_TARGETS = [
     'src', 'test', 'dev', 'electron', 'shared', 'api', 'api-ts', 'worker', 'packaging', 'build', 'deploy', 'public',
     'skills', 'sync-server', '.github/scripts', 'packages', ...(hasLintableFiles(path.join(REPO, 'sources')) ? ['sources'] : []),
     '*.ts', '*.js', '*.mjs',
 ];
-/** 一次交给 ESLint 的文件太多时改成全仓跑：Windows 的命令行最长 32767 个字符。 */
+/** 一次交給 ESLint 的檔案太多時改成全倉跑：Windows 的命令列最長 32767 個字元。 */
 const MAX_SCOPED_CHARS = 20000;
 
-/** 这个文件（仓库相对路径，正斜杠）是不是全仓跑时会检查的代码文件。 */
+/** 這個檔案（儲存庫相對路徑，正斜槓）是不是全倉跑時會檢查的程式碼檔案。 */
 export function isLintTarget(file) {
     if (!LINTABLE.test(file)) return false;
     return LINT_TARGETS.some(target => (target.startsWith('*.')
@@ -42,16 +42,16 @@ export function isLintTarget(file) {
 }
 
 /**
- * 有比较基点时要检查的文件：这次改过、现在还在的代码文件。没有就是空数组（不用跑 ESLint）；
- * 太多（命令行装不下）时返回 LINT_TARGETS。
- * @param {{ newPath: string | null }[]} files parseDiff 的结果
+ * 有比較基點時要檢查的檔案：這次改過、現在還在的程式碼檔案。沒有就是空陣列（不用跑 ESLint）；
+ * 太多（命令列裝不下）時返回 LINT_TARGETS。
+ * @param {{ newPath: string | null }[]} files parseDiff 的結果
  */
 export function scopedLintTargets(files) {
     const targets = [...new Set(files.map(file => file.newPath).filter(file => file && isLintTarget(file)))].sort();
     return targets.join(' ').length > MAX_SCOPED_CHARS ? LINT_TARGETS : targets;
 }
 
-/** 风格类代码：文件本来就是旧风格（已有这条规则的抑制）时不追究新行，等以后整文件格式化。 */
+/** 風格類程式碼：檔案本來就是舊風格（已有這條規則的抑制）時不追究新行，等以後整檔案格式化。 */
 const STYLE_CODES = new Set(['D430', 'D431', 'D432']);
 
 export function eslintBin(root) {
@@ -60,7 +60,7 @@ export function eslintBin(root) {
     return bin;
 }
 
-/** 以仓库根目录为工作目录跑 ESLint。类型感知的检查吃内存，给足堆。 */
+/** 以儲存庫根目錄為工作目錄跑 ESLint。型別感知的檢查吃記憶體，給足堆。 */
 export function spawnEslint(root, args, { capture = false } = {}) {
     return spawnSync(process.execPath, ['--max-old-space-size=8192', eslintBin(root), ...args], {
         cwd: root,
@@ -70,10 +70,10 @@ export function spawnEslint(root, args, { capture = false } = {}) {
     });
 }
 
-/** 消息里的代码（项目约定规则把它写在消息里；no-restricted-* 会在前面加自己的话，所以不一定在开头）。 */
+/** 訊息裡的程式碼（專案約定規則把它寫在訊息裡；no-restricted-* 會在前面加自己的話，所以不一定在開頭）。 */
 const CODE_IN_MESSAGE = /(?:^|\s)(D\d{3})[：:]\s*/;
 
-/** 一条 ESLint 消息的代码：消息里带代码的按消息，其余按规则 id 查表，查不到的是 D490。 */
+/** 一條 ESLint 訊息的程式碼：訊息裡帶程式碼的按訊息，其餘按規則 id 查表，查不到的是 D490。 */
 export function codeForMessage(message) {
     if (!message.ruleId) return message.fatal ? 'D004' : 'D420';
     if (/^Definition for rule .* was not found/.test(message.message)) return 'D420';
@@ -82,10 +82,10 @@ export function codeForMessage(message) {
     return ESLINT_RULE_CODES[message.ruleId] ?? 'D490';
 }
 
-/** hook 依赖（D407）报在依赖数组那一行，原因却在 hook 里面（新用到的变量），见 selectNewFindings。 */
+/** hook 依賴（D407）報在依賴陣列那一行，原因卻在 hook 裡面（新用到的變數），見 selectNewFindings。 */
 const HOOK_DEPS_RULE = 'react-hooks/exhaustive-deps';
 const HOOK_START = /\buse(?:Effect|LayoutEffect|InsertionEffect|Callback|Memo|ImperativeHandle)\s*\(/;
-/** 往上找 hook 调用开始的那一行（hook 不能嵌套，最近的那个就是它）。 */
+/** 往上找 hook 呼叫開始的那一行（hook 不能巢狀，最近的那個就是它）。 */
 const hookStartLine = (lines, line) => {
     for (let index = line - 1; index >= Math.max(0, line - 400); index--) {
         if (HOOK_START.test(lines[index] ?? '')) return index + 1;
@@ -94,8 +94,8 @@ const hookStartLine = (lines, line) => {
 };
 
 /**
- * ESLint 的 JSON 结果 → Dedicatus 的统一格式。hook 依赖的问题另带 span（hook 从哪一行到依赖数组那一行）
- * 和 names（消息里点名的变量），selectNewFindings 用完就去掉。
+ * ESLint 的 JSON 結果 → Dedicatus 的統一格式。hook 依賴的問題另帶 span（hook 從哪一行到依賴陣列那一行）
+ * 和 names（訊息裡點名的變數），selectNewFindings 用完就去掉。
  */
 export function toFindings(root, results) {
     const findings = [];
@@ -125,11 +125,11 @@ export function toFindings(root, results) {
     return findings;
 }
 
-/** 去掉只给挑选用的字段（span、names），输出（JSON 给 Aeolian）里不带。 */
+/** 去掉只給挑選用的欄位（span、names），輸出（JSON 給 Aeolian）裡不帶。 */
 const forOutput = ({ span: _span, names: _names, ...finding }) => finding;
 
 /**
- * 这次新写的行上出现的词（变量名等），按文件。hook 依赖的问题点名的变量在这里面，多半就是这次引起的。
+ * 這次新寫的行上出現的詞（變數名等），按檔案。hook 依賴的問題點名的變數在這裡面，多半就是這次引起的。
  * @param {{ newPath: string | null, added: { newLine: number, text: string }[] }[]} files
  * @param {Map<string, Set<number>> | null} written
  */
@@ -148,20 +148,20 @@ export function writtenWordsOf(files, written) {
     return words;
 }
 
-/** 一组（文件 × 规则）问题合成的一条。level 为 notice 时不阻断。 */
+/** 一組（檔案 × 規則）問題合成的一條。level 為 notice 時不阻斷。 */
 const folded = (code, file, rule, message, level) => ({
     code, file, rule, message, key: `${code}:${file}:folded:${rule}`, ...(level ? { level } : {}),
 });
 
 /**
- * 从 ESLint 报出来的问题里挑出这次真正新增的，按“文件 × 规则”分组：
- * - 没有规则 id 的（失效的抑制注释、解析失败）原样保留；
- * - 风格类规则在本来就是旧风格的文件里不追究；
- * - 没有比较基点时（本机看全貌）：没有抑制记录的原样保留；计数超了的合成一条；
- * - 有比较基点时：落在“新写的行”上的原样保留（挪过来的行不算新写）。其余多出来的：挪来没迁移 / 没登记的合成一条 D002；
- *   这次碰过的文件里另外多出来的合成一条 notice（目标分支上已有的，或别处改动引起的）；没碰过的文件不追究（目标分支自己的 CI 会报）。
- * - hook 依赖（D407）报在依赖数组那一行，不在作者写的行上（#1048 演习：新加的 isRemoteStageSource 让好几个旧 hook 缺依赖，
- *   只出了一条 notice）。多出来的先按“hook 里有新写的行”认领，点名了新写的行上出现的变量的优先，最多认领多出来的条数。
+ * 從 ESLint 報出來的問題裡挑出這次真正新增的，按“檔案 × 規則”分組：
+ * - 沒有規則 id 的（失效的抑制註釋、解析失敗）原樣保留；
+ * - 風格類規則在本來就是舊風格的檔案裡不追究；
+ * - 沒有比較基點時（本機看全貌）：沒有抑制記錄的原樣保留；計數超了的合成一條；
+ * - 有比較基點時：落在“新寫的行”上的原樣保留（挪過來的行不算新寫）。其餘多出來的：挪來沒遷移 / 沒登記的合成一條 D002；
+ *   這次碰過的檔案裡另外多出來的合成一條 notice（目標分支上已有的，或別處改動引起的）；沒碰過的檔案不追究（目標分支自己的 CI 會報）。
+ * - hook 依賴（D407）報在依賴陣列那一行，不在作者寫的行上（#1048 演習：新加的 isRemoteStageSource 讓好幾個舊 hook 缺依賴，
+ *   只出了一條 notice）。多出來的先按“hook 裡有新寫的行”認領，點名了新寫的行上出現的變數的優先，最多認領多出來的條數。
  * @param {import('../baseline.mjs').Finding[]} findings
  * @param {{ suppressions: object, written: Map<string, Set<number>> | null, moved?: Map<string, Set<number>>,
  *   renameMap?: Map<string, string>, newFiles?: Set<string>, touched?: Set<string>, writtenWords?: Map<string, Set<string>> }} context
@@ -230,10 +230,10 @@ export function selectNewFindings(findings, { suppressions, written, moved = new
 }
 
 /**
- * hook 依赖的问题里，算这次引起的：hook 里有新写的行；点名的变量出现在新写的行上的排前面，其余按行号。最多 limit 条。
- * @param {import('../baseline.mjs').Finding[]} candidates 不在新写的行上的
- * @param {Set<number>} lines 这个文件新写的行
- * @param {Set<string> | undefined} words 新写的行上出现的词
+ * hook 依賴的問題裡，算這次引起的：hook 裡有新寫的行；點名的變量出現在新寫的行上的排前面，其餘按行號。最多 limit 條。
+ * @param {import('../baseline.mjs').Finding[]} candidates 不在新寫的行上的
+ * @param {Set<number>} lines 這個檔案新寫的行
+ * @param {Set<string> | undefined} words 新寫的行上出現的詞
  */
 function claimHookFindings(candidates, lines, words, limit) {
     const inside = finding => finding.span && [...lines].some(line => line >= finding.span[0] && line <= finding.span[1]);
@@ -245,7 +245,7 @@ function claimHookFindings(candidates, lines, words, limit) {
 }
 
 /**
- * 每个“文件 × 规则”实际有多少违规：报出来的加上被批量抑制挡掉的（行内 eslint-disable 挡掉的不算）。
+ * 每個“檔案 × 規則”實際有多少違規：報出來的加上被批次抑制擋掉的（行內 eslint-disable 擋掉的不算）。
  * @returns {Map<string, Map<string, { count: number, lines: number[] }>>}
  */
 export function actualCounts(root, results) {
@@ -269,7 +269,7 @@ export function actualCounts(root, results) {
     return counts;
 }
 
-/** 抑制文件里记多了的“文件 × 规则”（违规已经修好、或者文件已经不在了）。 */
+/** 抑制檔案裡記多了的“檔案 × 規則”（違規已經修好、或者檔案已經不在了）。 */
 export function staleSuppressions(suppressions, counts) {
     const stale = [];
     for (const [file, rules] of Object.entries(suppressions ?? {})) {
@@ -282,8 +282,8 @@ export function staleSuppressions(suppressions, counts) {
 }
 
 /**
- * 跑一遍 ESLint，返回原始结果（JSON）。抑制文件有过期条目时 ESLint 以退出码 2 结束，但结果照常写出。
- * targets 是逐个列出的文件时，配置里忽略的文件（生成的、夹具）不报“被忽略了”。
+ * 跑一遍 ESLint，返回原始結果（JSON）。抑制檔案有過期條目時 ESLint 以退出碼 2 結束，但結果照常寫出。
+ * targets 是逐個列出的檔案時，配置裡忽略的檔案（生成的、夾具）不報“被忽略了”。
  */
 export function lintResults(root, extraArgs = [], targets = LINT_TARGETS) {
     if (targets.length === 0) return [];
@@ -307,17 +307,17 @@ export function readSuppressions(root) {
  * @param {string} root
  * @param {{ base?: string | null, written?: Map<string, Set<number>> | null, moved?: Map<string, Set<number>>,
  *   renameMap?: Map<string, string>, newFiles?: Set<string>, touched?: Set<string> }} context
- *   base 是已经解析好的比较基点（resolveBase 的结果），其余来自同一份 diff；没有基点时 written 为 null。
+ *   base 是已經解析好的比較基點（resolveBase 的結果），其餘來自同一份 diff；沒有基點時 written 為 null。
  */
 export async function runEslint(root, context = {}) {
     const { base = null, files = [], written = null, moved = new Map(), renameMap = new Map(), newFiles = new Set(), touched = new Set() } = context;
-    // 有比较基点时只检查改过的文件：没碰过的文件就算违规变多（别处改了类型），下面也不追究，全仓跑只是白占内存
+    // 有比較基點時只檢查改過的檔案：沒碰過的檔案就算違規變多（別處改了型別），下面也不追究，全倉跑只是白佔記憶體
     const results = lintResults(root, [], base ? scopedLintTargets(files) : LINT_TARGETS);
     const suppressions = readSuppressions(root);
     const counts = actualCounts(root, results);
     const fresh = selectNewFindings(toFindings(root, results), { suppressions, written, moved, renameMap, newFiles, touched, writtenWords: writtenWordsOf(files, written) });
 
-    // 记多了的抑制（修好了没 prune）：有基点时只追究这次碰过的文件，没碰过的是目标分支自己的事。
+    // 記多了的抑制（修好了沒 prune）：有基點時只追究這次碰過的檔案，沒碰過的是目標分支自己的事。
     const stale = staleSuppressions(suppressions, counts).filter(entry => !base || touched.has(entry.file));
     if (stale.length > 0) {
         const files = [...new Set(stale.map(entry => entry.file))];
@@ -363,10 +363,10 @@ export async function runEslint(root, context = {}) {
 }
 
 /**
- * 把这次新建的文件里现有的违规登记进抑制文件（拆文件时搬过去的旧账），再删掉这次改过的文件里记多了的
- * （旧账搬走的那些文件）。CI 会核对只是搬家。
- * @param {string[]} files 新建的文件
- * @param {string[]} pruneTargets 要清理记多了的条目的文件（scopedLintTargets 的结果）
+ * 把這次新建的檔案裡現有的違規登記進抑制檔案（拆檔案時搬過去的舊賬），再刪掉這次改過的檔案裡記多了的
+ * （舊賬搬走的那些檔案）。CI 會核對只是搬家。
+ * @param {string[]} files 新建的檔案
+ * @param {string[]} pruneTargets 要清理記多了的條目的檔案（scopedLintTargets 的結果）
  */
 export function adoptSuppressions(root, files, pruneTargets = LINT_TARGETS) {
     const lintable = files.filter(isLintTarget);

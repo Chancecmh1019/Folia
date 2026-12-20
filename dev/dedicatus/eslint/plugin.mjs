@@ -1,26 +1,26 @@
 import path from 'node:path';
 import { FORBIDDEN_ICON_LIBRARIES } from '../codes.mjs';
 // dev/dedicatus/eslint/plugin.mjs
-// Dedicatus 的项目约定规则（ESLint 本地插件，零依赖）。消息以代码开头，格式化时按消息里的代码归类。
-// - no-icon-libraries（D412）：图标只用 lucide-react；
-// - log-module-prefix（D413）：console 的第一个参数是字面量时以 `[模块名]` 开头；
-// - log-error-object（D414）：catch 到的错误整个交给 console，不要只交 `.message`（会丢调用栈）；
-// - credential-write-sites（D604）：账号凭据只在 dev/dedicatus/credentialWriters.mjs 登记过的函数里写；
-// - restricted-apis（D112、D124、D131、D312、D445–D447、D508、D605–D609、D612、D614）：某些 API 只在 dev/dedicatus/restrictedApis.mjs 登记过的地方用；
-// - registered-sites（D120、D121、D310、D442、D514）：某些写法只在 dev/dedicatus/registeredSites.mjs 登记过的函数里出现；
-// - preload-window-isolation（D605）：带 preload 的窗口建好后要过 isolateFirstPartyWindow；
+// Dedicatus 的專案約定規則（ESLint 本地外掛，零依賴）。訊息以程式碼開頭，格式化時按訊息裡的程式碼歸類。
+// - no-icon-libraries（D412）：圖示只用 lucide-react；
+// - log-module-prefix（D413）：console 的第一個引數是字面量時以 `[模組名]` 開頭；
+// - log-error-object（D414）：catch 到的錯誤整個交給 console，不要只交 `.message`（會丟呼叫棧）；
+// - credential-write-sites（D604）：賬號憑據只在 dev/dedicatus/credentialWriters.mjs 登記過的函數里寫；
+// - restricted-apis（D112、D124、D131、D312、D445–D447、D508、D605–D609、D612、D614）：某些 API 只在 dev/dedicatus/restrictedApis.mjs 登記過的地方用；
+// - registered-sites（D120、D121、D310、D442、D514）：某些寫法只在 dev/dedicatus/registeredSites.mjs 登記過的函數里出現；
+// - preload-window-isolation（D605）：帶 preload 的視窗建好後要過 isolateFirstPartyWindow；
 // - window-rebuild-handoff（D610）、stale-after-await（D311）、error-text-in-ui（D444）、hot-callback-state（D440）、
-//   effect-cleanup（D441）、ui-literal-text（D443）：各自的说明见规则定义处。
+//   effect-cleanup（D441）、ui-literal-text（D443）：各自的說明見規則定義處。
 
-/** 本文件在仓库里的相对路径（正斜杠）。 */
+/** 本檔案在儲存庫裡的相對路徑（正斜槓）。 */
 const repoPath = context => path.relative(context.cwd, context.filename).split(path.sep).join('/');
 
 const CONSOLE_METHODS = new Set(['log', 'info', 'warn', 'error', 'debug']);
 
-/** 名单按前缀匹配：`@tabler/icons` 同时挡住 `@tabler/icons-react`。 */
+/** 名單按字首匹配：`@tabler/icons` 同時擋住 `@tabler/icons-react`。 */
 const isForbiddenIcon = source => typeof source === 'string' && FORBIDDEN_ICON_LIBRARIES.some(prefix => source.startsWith(prefix));
 
-/** `console.xxx(...)` 的调用；不是返回 null。 */
+/** `console.xxx(...)` 的呼叫；不是返回 null。 */
 const consoleMethodOf = node => {
     const callee = node.callee;
     if (callee?.type !== 'MemberExpression' || callee.computed) return null;
@@ -29,7 +29,7 @@ const consoleMethodOf = node => {
     return CONSOLE_METHODS.has(name) ? name : null;
 };
 
-/** 字面量或模板字符串的开头文字；不是这两种返回 null。 */
+/** 字面量或模板字串的開頭文字；不是這兩種返回 null。 */
 const leadingText = node => {
     if (node?.type === 'Literal' && typeof node.value === 'string') return node.value;
     if (node?.type === 'TemplateLiteral') return node.quasis[0]?.value.cooked ?? '';
@@ -72,7 +72,7 @@ const logModulePrefix = {
                 const method = consoleMethodOf(node);
                 if (!method || node.arguments.length === 0) return;
                 const text = leadingText(node.arguments[0]);
-                // GitHub Actions 的工作流命令（::error ...）必须顶格，不算日志。
+                // GitHub Actions 的工作流命令（::error ...）必須頂格，不算日誌。
                 if (text === null || text.startsWith('::')) return;
                 if (/^\[[^\]\s][^\]]*\]/.test(text)) return;
                 context.report({ node: node.arguments[0], messageId: 'missing', data: { method } });
@@ -116,8 +116,8 @@ const logErrorObject = {
 };
 
 /**
- * 一个节点所在的、有名字的函数：`function f`、`const f = () => …`、`{ f() {} }`、`{ f: () => … }`、`obj.f = …`、类字段 `f = () => …`。
- * 匿名回调（forEach 里的箭头函数）往外找，算进外层有名字的函数；不在任何函数里是 `(module)`。
+ * 一個節點所在的、有名字的函式：`function f`、`const f = () => …`、`{ f() {} }`、`{ f: () => … }`、`obj.f = …`、類欄位 `f = () => …`。
+ * 匿名回撥（forEach 裡的箭頭函式）往外找，算進外層有名字的函式；不在任何函數里是 `(module)`。
  */
 const enclosingFunctionName = (sourceCode, node) => {
     const ancestors = sourceCode.getAncestors(node);
@@ -127,7 +127,7 @@ const enclosingFunctionName = (sourceCode, node) => {
         if (current.id?.name) return current.id.name;
         const parent = ancestors[i - 1];
         if (parent?.type === 'VariableDeclarator' && parent.id.type === 'Identifier') return parent.id.name;
-        // `const playSong = useCallback(async () => …)`：算 playSong，不算外面整个 hook
+        // `const playSong = useCallback(async () => …)`：算 playSong，不算外面整個 hook
         const grandparent = ancestors[i - 2];
         if (parent?.type === 'CallExpression' && parent.arguments[0] === current
             && ['useCallback', 'useMemo'].includes(parent.callee.type === 'MemberExpression' ? parent.callee.property.name : parent.callee.name)
@@ -138,18 +138,18 @@ const enclosingFunctionName = (sourceCode, node) => {
     return '(module)';
 };
 
-/** 编译期就能确定的字符串：字面量，或者没有插值的模板字符串。 */
+/** 編譯期就能確定的字串：字面量，或者沒有插值的模板字串。 */
 const literalString = node => {
     if (node?.type === 'Literal' && typeof node.value === 'string') return node.value;
     if (node?.type === 'TemplateLiteral' && node.expressions.length === 0) return node.quasis[0]?.value.cooked ?? null;
     return null;
 };
 
-/** 对象字面量里写到的键；有展开或计算出来的键时多算一个 `*`。 */
+/** 物件字面量裡寫到的鍵；有展開或計算出來的鍵時多算一個 `*`。 */
 const objectLiteralKeys = (node, isSameObject = () => false) => {
     if (node?.type !== 'ObjectExpression') return ['*'];
     return node.properties.flatMap(property => {
-        // 展开会话对象自己（`{ ...cookies, token }`）不带进新键
+        // 展開會話物件自己（`{ ...cookies, token }`）不帶進新鍵
         if (property.type === 'SpreadElement') return isSameObject(property.argument) ? [] : ['*'];
         if (property.type !== 'Property') return ['*'];
         if (!property.computed && property.key.type === 'Identifier') return [property.key.name];
@@ -166,11 +166,11 @@ const credentialWriteSites = {
             properties: {
                 keys: { type: 'array', items: { type: 'string' } },
                 calls: { type: 'array', items: { type: 'string' } },
-                // 文件 → 会话对象的名字 / 返回它的函数名：只在登记的文件里认，别处同名的变量和会话无关
+                // 檔案 → 會話物件的名字 / 返回它的函式名：只在登記的檔案裡認，別處同名的變數和會話無關
                 objects: { type: 'object' },
                 objectFactories: { type: 'object' },
                 storageKeyCalls: { type: 'array', items: { type: 'string' } },
-                // 返回同步页面存储的调用（folium.sources.pageStore(id)）：它的 `.set(键, 值)` 也是写会话值
+                // 返回同步頁面儲存的呼叫（folium.sources.pageStore(id)）：它的 `.set(鍵, 值)` 也是寫會話值
                 pageStoreCalls: { type: 'array', items: { type: 'string' } },
                 writers: { type: 'object' },
             },
@@ -185,7 +185,7 @@ const credentialWriteSites = {
         const credentialKeys = new Set(keys.map(key => key.toLowerCase()));
         const relative = repoPath(context);
         const allowed = writers[relative] ?? {};
-        // 写凭据的函数和会话对象可能被改名：`import { writeProviderSessionValue as w }`、`const jar = ensureCookies()`。
+        // 寫憑據的函式和會話物件可能被改名：`import { writeProviderSessionValue as w }`、`const jar = ensureCookies()`。
         const callNames = new Set(calls);
         const objectNames = new Set(objects[relative] ?? []);
         const factories = objectFactories[relative] ?? [];
@@ -194,17 +194,17 @@ const credentialWriteSites = {
             if (key !== '*' && !credentialKeys.has(key.toLowerCase())) return;
             const fn = enclosingFunctionName(context.sourceCode, node);
             const keysHere = (allowed[fn] ?? []).map(item => item.toLowerCase());
-            // `*` 只放行运行时才知道的键（`obj[key] = …`）：登记了 `*` 的函数照样不能直接写 token、userid。
+            // `*` 只放行執行時才知道的鍵（`obj[key] = …`）：登記了 `*` 的函式照樣不能直接寫 token、userid。
             if (keysHere.includes(key.toLowerCase())) return;
             context.report({ node, messageId: 'unregistered', data: { key: key === '*' ? '运行时才知道的键' : key, fn } });
         };
 
         const calleeName = callee => (callee.type === 'Identifier' ? callee.name
             : callee.type === 'MemberExpression' && !callee.computed ? callee.property.name : null);
-        /** 是不是会话对象：登记的名字、它的别名，或者直接是 `ensureCookies()` 的返回值。 */
+        /** 是不是會話物件：登記的名字、它的別名，或者直接是 `ensureCookies()` 的返回值。 */
         const isCredentialObject = node => (node.type === 'Identifier' && objectNames.has(node.name))
             || (node.type === 'CallExpression' && factories.includes(calleeName(node.callee) ?? ''));
-        // 同步页面存储：`folium.sources.pageStore(id)` 的返回值，和存着它的变量（`const store = …pageStore(id)`）。
+        // 同步頁面儲存：`folium.sources.pageStore(id)` 的返回值，和存著它的變數（`const store = …pageStore(id)`）。
         const pageStoreNames = new Set();
         const isPageStore = node => (node.type === 'Identifier' && pageStoreNames.has(node.name))
             || (node.type === 'CallExpression' && pageStoreCalls.includes(calleeName(node.callee) ?? ''));
@@ -225,18 +225,18 @@ const credentialWriteSites = {
                     check(node, literalString(node.arguments[1]) ?? '*');
                     return;
                 }
-                // 音源模组的会话值：`folium.sources.pageStore(id).set(键, 值)`、`store.set(键, 值)`（Folium 2.0 S5）
+                // 音源模組的會話值：`folium.sources.pageStore(id).set(鍵, 值)`、`store.set(鍵, 值)`（Folium 2.0 S5）
                 if (name === 'set' && node.callee.type === 'MemberExpression' && isPageStore(node.callee.object)) {
                     check(node, literalString(node.arguments[0]) ?? '*');
                     return;
                 }
-                // `localStorage.setItem(getProviderSessionKey(平台, 键), 值)`：绕过 writeProviderSessionValue 直接写
+                // `localStorage.setItem(getProviderSessionKey(平臺, 鍵), 值)`：繞過 writeProviderSessionValue 直接寫
                 const target = node.arguments[0];
                 if (name === 'setItem' && target?.type === 'CallExpression' && storageKeyCalls.includes(calleeName(target.callee) ?? '')) {
                     check(node, literalString(target.arguments[1]) ?? '*');
                     return;
                 }
-                // `Object.assign(会话对象, { token, … })`
+                // `Object.assign(會話物件, { token, … })`
                 if (name === 'assign' && node.callee.type === 'MemberExpression' && node.callee.object.type === 'Identifier'
                     && node.callee.object.name === 'Object' && target && isCredentialObject(target)) {
                     for (const source of node.arguments.slice(1)) for (const key of objectLiteralKeys(source)) check(node, key);
@@ -244,7 +244,7 @@ const credentialWriteSites = {
             },
             AssignmentExpression(node) {
                 const target = node.left;
-                // 整个换掉会话对象：`cookies = { ...cookies, token }`、`jar = ensureCookies()`（后者只是取别名）
+                // 整個換掉會話物件：`cookies = { ...cookies, token }`、`jar = ensureCookies()`（後者只是取別名）
                 if (target.type === 'Identifier' && objectNames.has(target.name)) {
                     if (isCredentialObject(node.right)) return;
                     for (const key of objectLiteralKeys(node.right, isCredentialObject)) check(node, key);
@@ -262,7 +262,7 @@ const credentialWriteSites = {
     },
 };
 
-/** 极简的路径 glob：`**` 跨目录，`*` 不跨目录。 */
+/** 極簡的路徑 glob：`**` 跨目錄，`*` 不跨目錄。 */
 export const globToRegExp = glob => {
     let out = '';
     for (let i = 0; i < glob.length; i++) {
@@ -311,7 +311,7 @@ const isDevFlag = node => node?.type === 'MemberExpression' && !node.computed &&
     && node.object.type === 'MemberExpression' && node.object.property.name === 'env'
     && node.object.object.type === 'MetaProperty';
 
-/** 条件成立时一定是开发环境：`DEV`、`DEV && x`、`!(!DEV)`；`DEV || x`、`!DEV` 不算。 */
+/** 條件成立時一定是開發環境：`DEV`、`DEV && x`、`!(!DEV)`；`DEV || x`、`!DEV` 不算。 */
 const truthyMeansDev = test => {
     if (isDevFlag(test)) return true;
     if (test?.type === 'UnaryExpression' && test.operator === '!') return falsyMeansDev(test.argument);
@@ -320,7 +320,7 @@ const truthyMeansDev = test => {
     return false;
 };
 
-/** 条件不成立时一定是开发环境：`!DEV`、`!DEV || x`。 */
+/** 條件不成立時一定是開發環境：`!DEV`、`!DEV || x`。 */
 const falsyMeansDev = test => {
     if (test?.type === 'UnaryExpression' && test.operator === '!') return truthyMeansDev(test.argument);
     if (test?.type === 'LogicalExpression' && test.operator === '||') return falsyMeansDev(test.left) || falsyMeansDev(test.right);
@@ -328,7 +328,7 @@ const falsyMeansDev = test => {
     return false;
 };
 
-/** 一条语句执行完一定离开当前块：return、throw，或者最后一句是它们的块。 */
+/** 一條語句執行完一定離開當前塊：return、throw，或者最後一句是它們的塊。 */
 const alwaysExits = statement => {
     if (!statement) return false;
     if (statement.type === 'ReturnStatement' || statement.type === 'ThrowStatement') return true;
@@ -336,8 +336,8 @@ const alwaysExits = statement => {
 };
 
 /**
- * 一个节点是不是只在开发环境下执行：在 `if (import.meta.env.DEV)` 的成立分支、`if (!import.meta.env.DEV)` 的 else 分支、
- * 三元和 `&&`/`||` 对应的那一支里，或者同一个块前面有 `if (!import.meta.env.DEV) return;`。
+ * 一個節點是不是只在開發環境下執行：在 `if (import.meta.env.DEV)` 的成立分支、`if (!import.meta.env.DEV)` 的 else 分支、
+ * 三元和 `&&`/`||` 對應的那一支裡，或者同一個塊前面有 `if (!import.meta.env.DEV) return;`。
  */
 const insideDevGuard = (sourceCode, node) => {
     const ancestors = sourceCode.getAncestors(node);
@@ -361,8 +361,8 @@ const insideDevGuard = (sourceCode, node) => {
 };
 
 /**
- * 登记过的写入点：某种写法（选择器）只能出现在登记过的文件，或登记过的“文件 → 函数”里（D121、D120、D442 等）。
- * 和 D604 一样按所在的有名字的函数放行；登记表在 dev/dedicatus/registeredSites.mjs。
+ * 登記過的寫入點：某種寫法（選擇器）只能出現在登記過的檔案，或登記過的“檔案 → 函式”裡（D121、D120、D442 等）。
+ * 和 D604 一樣按所在的有名字的函式放行；登記表在 dev/dedicatus/registeredSites.mjs。
  */
 const registeredSites = {
     meta: {
@@ -374,7 +374,7 @@ const registeredSites = {
     create(context) {
         const file = repoPath(context);
         const visitors = {};
-        // 同一函数同一行只报一次：`{ state: 'unavailable', reason: 'taken-down' }` 会被两个选择器各命中一次（#891 演习）
+        // 同一函式同一行只報一次：`{ state: 'unavailable', reason: 'taken-down' }` 會被兩個選擇器各命中一次（#891 演習）
         const reported = new Set();
         for (const entry of context.options[0]?.entries ?? []) {
             if (!matchesAny(file, entry.include ?? ['**'])) continue;
@@ -398,7 +398,7 @@ const registeredSites = {
     },
 };
 
-/** 一个函数自己的函数体里（不进里层的函数）满足条件的节点。 */
+/** 一個函式自己的函式體裡（不進裡層的函式）滿足條件的節點。 */
 const ownNodes = (sourceCode, fn, matches) => {
     const found = [];
     const visit = node => {
@@ -417,8 +417,8 @@ const ownNodes = (sourceCode, fn, matches) => {
 const OPAQUE = Symbol('opaque');
 
 /**
- * 对象字面量里一个键最后写的是什么：那条 Property；确定没有写时 null；看不出来时 OPAQUE（键是算出来的、展开的不是
- * 对象字面量）。展开认对象字面量、三元和 `&&` / `||` / `??` 的各支。
+ * 物件字面量裡一個鍵最後寫的是什麼：那條 Property；確定沒有寫時 null；看不出來時 OPAQUE（鍵是算出來的、展開的不是
+ * 物件字面量）。展開認物件字面量、三元和 `&&` / `||` / `??` 的各支。
  */
 const staticProperty = (object, name) => {
     const fromSpread = argument => {
@@ -450,16 +450,16 @@ const memberName = node => (node.type === 'Identifier' ? node.name
 const isInlineFunction = node => node?.type === 'ArrowFunctionExpression' || node?.type === 'FunctionExpression';
 
 /**
- * D605：`any` 级别的 IPC 通道之所以只有第一方窗口调得到，是因为带 preload 的窗口开不出别的窗口（window.open、
- * target="_blank"、中键点链接开出来的会继承 preload），也导航不到应用以外的页面。查三件事：
- * - `new BrowserWindow(…)`（`new electron.BrowserWindow(…)` 也算）的选项和 webPreferences 要内联写成对象字面量，
- *   否则看不出带不带 preload；
- * - webPreferences 里写了 preload 的，窗口要赋给一个变量，这个变量要作为实参交给隔离函数（按变量的引用找，
- *   所以两个窗口各要各的一次）；
- * - 隔离函数自己：setWindowOpenHandler 的回调内联写，每个 return（或箭头函数的表达式体）都是 `{ action: 'deny' }`，
- *   return 之前可以先做别的（把地址交给系统浏览器）；`.on('will-navigate', …)` 的处理函数内联写，函数体里（不算
- *   里层函数）要对第一个参数调 `.preventDefault()`。main.cjs 是“应用自己的页面放行、别的才 preventDefault”，
- *   所以只要求有这次调用，不要求每条路径都走到——判断放行条件对不对不归这条规则。
+ * D605：`any` 級別的 IPC 通道之所以只有第一方視窗調得到，是因為帶 preload 的視窗開不出別的視窗（window.open、
+ * target="_blank"、中鍵點連結開出來的會繼承 preload），也導航不到應用以外的頁面。查三件事：
+ * - `new BrowserWindow(…)`（`new electron.BrowserWindow(…)` 也算）的選項和 webPreferences 要內聯寫成物件字面量，
+ *   否則看不出帶不帶 preload；
+ * - webPreferences 裡寫了 preload 的，視窗要賦給一個變數，這個變數要作為實參交給隔離函式（按變數的引用找，
+ *   所以兩個視窗各要各的一次）；
+ * - 隔離函式自己：setWindowOpenHandler 的回撥內聯寫，每個 return（或箭頭函式的表示式體）都是 `{ action: 'deny' }`，
+ *   return 之前可以先做別的（把地址交給系統瀏覽器）；`.on('will-navigate', …)` 的處理函式內聯寫，函式體裡（不算
+ *   裡層函式）要對第一個引數調 `.preventDefault()`。main.cjs 是“應用自己的頁面放行、別的才 preventDefault”，
+ *   所以只要求有這次呼叫，不要求每條路徑都走到——判斷放行條件對不對不歸這條規則。
  */
 const preloadWindowIsolation = {
     meta: {
@@ -511,7 +511,7 @@ const preloadWindowIsolation = {
             ].filter(Boolean);
             if (missing.length > 0) context.report({ node, messageId: 'weakened', data: { isolate, missing: [...new Set(missing)].join('；') } });
         };
-        /** 带不带 preload：true、false，看不出来时 OPAQUE。 */
+        /** 帶不帶 preload：true、false，看不出來時 OPAQUE。 */
         const hasPreload = options => {
             if (!options) return false;
             if (options.type !== 'ObjectExpression') return OPAQUE;
@@ -550,7 +550,7 @@ const preloadWindowIsolation = {
     },
 };
 
-/** 从一个节点所在的作用域往外找一个名字的定义。 */
+/** 從一個節點所在的作用域往外找一個名字的定義。 */
 const findVariable = (sourceCode, node, name) => {
     for (let scope = sourceCode.getScope(node); scope; scope = scope.upper) {
         const variable = scope.set.get(name);
@@ -560,9 +560,9 @@ const findVariable = (sourceCode, node, name) => {
 };
 
 /**
- * D610：主进程重建主窗口一律带上播放交接快照（#1115 → #1122 → #1128 修了三次）。快照必须是同一函数（或外层函数）里
- * `await <交接函数>()` 得到的变量；原样往下传快照的函数登记在 dev/dedicatus/windowRebuild.mjs。刚建好、还没放歌的
- * 窗口（启动时那一处在匿名回调里，按函数名登记只能登记整个模块）在调用处写带原因的 eslint-disable-next-line。
+ * D610：主程序重建主視窗一律帶上播放交接快照（#1115 → #1122 → #1128 修了三次）。快照必須是同一函式（或外層函式）裡
+ * `await <交接函式>()` 得到的變數；原樣往下傳快照的函式登記在 dev/dedicatus/windowRebuild.mjs。剛建好、還沒放歌的
+ * 視窗（啟動時那一處在匿名回撥裡，按函式名登記只能登記整個模組）在呼叫處寫帶原因的 eslint-disable-next-line。
  */
 const windowRebuildHandoff = {
     meta: {
@@ -599,18 +599,18 @@ const windowRebuildHandoff = {
     },
 };
 
-/** 一个函数节点的第一个参数名（`.catch(error => …)` 的 error）。 */
+/** 一個函式節點的第一個引數名（`.catch(error => …)` 的 error）。 */
 const firstParamName = fn => (fn && /Function/.test(fn.type) && fn.params[0]?.type === 'Identifier' ? fn.params[0].name : null);
 
-/** 把错误原样变成字符串的函数：`errorMessage(error)`（src/utils/errorText.ts，返回的就是原文）、`String(error)`。 */
+/** 把錯誤原樣變成字串的函式：`errorMessage(error)`（src/utils/errorText.ts，返回的就是原文）、`String(error)`。 */
 const RAW_TEXT_FUNCTIONS = new Set(['errorMessage', 'String']);
 
 /**
- * D444：catch 到的错误的原文不直接交给界面的提示函数（登记的名字）或 JSX：界面按错误码显示翻译后的提示，
- * 原文只进日志（#353）。认 `try/catch` 的参数和 `.catch(error => …)` 回调的参数；原文指 `error.message`、
- * `errorMessage(error)`、`String(error)`、`error.toString()`，以及装着它们的模板字符串、三元、`||`/`??`、
- * 对象字面量的值（`setStatusMessage({ type: 'error', text: error.message })`）和先存进去的 const 变量。
- * 交给 `t('键', { error: … })` 插进翻译文案的不算。
+ * D444：catch 到的錯誤的原文不直接交給介面的提示函式（登記的名字）或 JSX：介面按錯誤碼顯示翻譯後的提示，
+ * 原文只進日誌（#353）。認 `try/catch` 的引數和 `.catch(error => …)` 回撥的引數；原文指 `error.message`、
+ * `errorMessage(error)`、`String(error)`、`error.toString()`，以及裝著它們的模板字串、三元、`||`/`??`、
+ * 物件字面量的值（`setStatusMessage({ type: 'error', text: error.message })`）和先存進去的 const 變數。
+ * 交給 `t('鍵', { error: … })` 插進翻譯文案的不算。
  */
 const errorTextInUi = {
     meta: {
@@ -623,7 +623,7 @@ const errorTextInUi = {
         const notifiers = new Set(context.options[0]?.notifiers ?? []);
         const caught = [];
         const isCaught = node => node?.type === 'Identifier' && caught.includes(node.name);
-        /** 一个表达式里直接装着的错误原文：返回那个错误变量的名字，没有返回 null。 */
+        /** 一個表示式裡直接裝著的錯誤原文：返回那個錯誤變數的名字，沒有返回 null。 */
         const rawErrorIn = (node, depth = 0) => {
             if (!node || depth > 4) return null;
             switch (node.type) {
@@ -640,7 +640,7 @@ const errorTextInUi = {
                     const callee = node.callee;
                     if (callee.type !== 'MemberExpression' || callee.computed) return null;
                     if (callee.property.name === 'toString' && isCaught(callee.object)) return callee.object.name;
-                    // 原文上再调字符串方法：`error.message.trim()`、`.slice(0, 80)`
+                    // 原文上再調字串方法：`error.message.trim()`、`.slice(0, 80)`
                     return rawErrorIn(callee.object, depth + 1);
                 }
                 case 'TemplateLiteral':
@@ -696,21 +696,21 @@ const errorTextInUi = {
     },
 };
 
-/** 调用的名字：`f()` 或 `obj.f()`。 */
+/** 呼叫的名字：`f()` 或 `obj.f()`。 */
 const calledName = node => (node.callee.type === 'Identifier' ? node.callee.name
     : node.callee.type === 'MemberExpression' && !node.callee.computed ? node.callee.property.name : null);
 
 /**
- * D311：播放路径里，async 函数每次 await 之后、调用登记的写状态函数之前，必须先问一次本次起播的令牌
- * （在条件里读令牌变量、调用发令牌的函数、或引用了它们的小函数），不新鲜就不写。按源码顺序近似判断：
- * - 互斥分支、以 return / throw 结束的分支里的 await 不算在写入之前；
- * - try 里的复核护不住 catch / finally 里的写入（等待抛错时复核根本没执行）；
- * - 循环里写入排在 await 前面的，经过回边也算在 await 之后；
- * - 只有在条件里（if、三元、&&、||、!、循环条件）读令牌才算复核，`stillWanted.abandon()`、`log(t)` 不算；
- *   写入函数自己收了令牌（`showSong(song, { stillWanted })`）的，由它自己复核；
- *   令牌交给被等待的函数、它过期时回空值，再用 `if (!结果) return;` 判这个结果的，算那一次 await 之后的复核。
- * 查的函数：自己拿了令牌（发令牌、读令牌、参数收令牌）的 async 函数；外层函数拿了令牌的 async 闭包；
- * 外层函数拿了令牌的 `.then` / `.catch` / `.finally` 回调（回调本身就在等待之后）。认不出属于哪一次起播的不查。
+ * D311：播放路徑裡，async 函式每次 await 之後、呼叫登記的寫狀態函式之前，必須先問一次本次起播的令牌
+ * （在條件裡讀令牌變數、呼叫發令牌的函式、或引用了它們的小函式），不新鮮就不寫。按原始碼順序近似判斷：
+ * - 互斥分支、以 return / throw 結束的分支裡的 await 不算在寫入之前；
+ * - try 裡的複核護不住 catch / finally 裡的寫入（等待拋錯時複核根本沒執行）；
+ * - 迴圈裡寫入排在 await 前面的，經過回邊也算在 await 之後；
+ * - 只有在條件裡（if、三元、&&、||、!、迴圈條件）讀令牌才算複核，`stillWanted.abandon()`、`log(t)` 不算；
+ *   寫入函式自己收了令牌（`showSong(song, { stillWanted })`）的，由它自己複核；
+ *   令牌交給被等待的函式、它過期時回空值，再用 `if (!結果) return;` 判這個結果的，算那一次 await 之後的複核。
+ * 查的函式：自己拿了令牌（發令牌、讀令牌、引數收令牌）的 async 函式；外層函式拿了令牌的 async 閉包；
+ * 外層函式拿了令牌的 `.then` / `.catch` / `.finally` 回撥（回撥本身就在等待之後）。認不出屬於哪一次起播的不查。
  */
 const staleAfterAwait = {
     meta: {
@@ -724,7 +724,7 @@ const staleAfterAwait = {
         if (!matchesAny(repoPath(context), options.files ?? [])) return {};
         const factories = new Set(options.factories ?? []);
         const writers = new Set(options.writers ?? []);
-        // 别的复核写法（问“还是不是刚才要的那首”）：算复核，但不算“拿了令牌”，免得范围又变宽
+        // 別的複核寫法（問“還是不是剛才要的那首”）：算複核，但不算“拿了令牌”，免得範圍又變寬
         const readers = new Set(options.readers ?? []);
         const namePattern = options.namePattern ? new RegExp(options.namePattern) : null;
         const sourceCode = context.sourceCode;
@@ -734,7 +734,7 @@ const staleAfterAwait = {
         const isLoop = node => /^(For|ForIn|ForOf|While|DoWhile)Statement$/.test(node.type);
         const within = (node, outer) => outer && node.range[0] >= outer.range[0] && node.range[1] <= outer.range[1];
 
-        /** 文件里的令牌：发令牌函数的返回值、按名字认的变量、引用了令牌的小函数。 */
+        /** 檔案裡的令牌：發令牌函式的返回值、按名字認的變數、引用了令牌的小函式。 */
         const collectTokens = program => {
             const helpers = [];
             const walk = node => {
@@ -751,8 +751,8 @@ const staleAfterAwait = {
                 }
             };
             walk(program);
-            // 引用了令牌（或发令牌函数）的小函数也算令牌：`const rewritten = () => wholeQueueWritesSoFar() !== atStart`；
-            // 只引用了别的复核写法的小函数算复核写法：`const overtaken = () => askedSongKeyRef.current !== key`
+            // 引用了令牌（或發令牌函式）的小函式也算令牌：`const rewritten = () => wholeQueueWritesSoFar() !== atStart`；
+            // 只引用了別的複核寫法的小函式算複核寫法：`const overtaken = () => askedSongKeyRef.current !== key`
             let grew = true;
             const mentions = (text, names) => [...names].some(name => new RegExp(`\\b${name}\\b`).test(text));
             while (grew) {
@@ -773,7 +773,7 @@ const staleAfterAwait = {
             }
         };
 
-        /** 一处读是不是在条件里：往上到语句为止，经过 if / 三元 / 循环的条件、switch 的判断值、&& || ?? 的左边。 */
+        /** 一處讀是不是在條件裡：往上到語句為止，經過 if / 三元 / 迴圈的條件、switch 的判斷值、&& || ?? 的左邊。 */
         const inCondition = node => {
             let child = node;
             for (const ancestor of sourceCode.getAncestors(node).reverse()) {
@@ -787,24 +787,24 @@ const staleAfterAwait = {
             return false;
         };
 
-        /** 令牌本身，或者令牌上的成员（`stillWanted.onceShown`）。 */
+        /** 令牌本身，或者令牌上的成員（`stillWanted.onceShown`）。 */
         const isTokenValue = node => (node?.type === 'Identifier' && tokens.has(node.name))
             || (node?.type === 'MemberExpression' && isTokenValue(node.object));
 
-        /** 令牌直接交给了写入函数（实参本身，或者对象字面量第一层的值：`showSong(song, { stillWanted })`）：它自己复核。 */
+        /** 令牌直接交給了寫入函式（實參本身，或者物件字面量第一層的值：`showSong(song, { stillWanted })`）：它自己複核。 */
         const delegates = call => call.arguments.some(argument => isTokenValue(argument)
             || (argument.type === 'ObjectExpression' && argument.properties.some(property => property.type === 'Property' && isTokenValue(property.value))));
 
-        /** 只是名字、不是读：声明处、对象的键、`x.名字`。 */
+        /** 只是名字、不是讀：宣告處、物件的鍵、`x.名字`。 */
         const isNameOnly = node => (node.parent?.type === 'VariableDeclarator' && node.parent.id === node)
             || (node.parent?.type === 'Property' && node.parent.key === node && !node.parent.computed && !node.parent.shorthand)
             || (node.parent?.type === 'MemberExpression' && node.parent.property === node && !node.parent.computed);
 
-        /** 令牌或别的复核写法本身（`stillWanted`、`askedSongKeyRef.current`、`stillWanted.onceShown`）。 */
+        /** 令牌或別的複核寫法本身（`stillWanted`、`askedSongKeyRef.current`、`stillWanted.onceShown`）。 */
         const isCheckValue = node => (node?.type === 'Identifier' && (tokens.has(node.name) || readers.has(node.name)))
             || (node?.type === 'MemberExpression' && isCheckValue(node.object));
 
-        /** 内联的判断函数：函数体就是对令牌的判断（`() => stillWanted()`、`() => !overtaken()`、`() => askedSongKeyRef.current === key`）。 */
+        /** 內聯的判斷函式：函式體就是對令牌的判斷（`() => stillWanted()`、`() => !overtaken()`、`() => askedSongKeyRef.current === key`）。 */
         const isCheckPredicate = node => {
             if (!node || (node.type !== 'ArrowFunctionExpression' && node.type !== 'FunctionExpression')) return false;
             let body = node.body;
@@ -818,14 +818,14 @@ const staleAfterAwait = {
             return core?.type === 'BinaryExpression' ? asks(strip(core.left)) || asks(strip(core.right)) : asks(core);
         };
 
-        /** 令牌直接交给了被等待的函数：实参本身是令牌或内联的判断函数，或者对象字面量第一层的值是它们。 */
+        /** 令牌直接交給了被等待的函式：實參本身是令牌或內聯的判斷函式，或者物件字面量第一層的值是它們。 */
         const passesCheck = argument => isCheckValue(argument) || isCheckPredicate(argument)
             || (argument.type === 'ObjectExpression' && argument.properties.some(property => property.type === 'Property'
                 && (isCheckValue(property.value) || isCheckPredicate(property.value))));
 
         /**
-         * `const track = await resolve(…, () => !overtaken())`：被等待的函数收了令牌，过期时回空值。
-         * @returns {string | null} 结果的变量名
+         * `const track = await resolve(…, () => !overtaken())`：被等待的函式收了令牌，過期時回空值。
+         * @returns {string | null} 結果的變數名
          */
         const delegatedResultOf = awaitNode => {
             const call = awaitNode.argument;
@@ -835,8 +835,8 @@ const staleAfterAwait = {
         };
 
         /**
-         * 一处读所在的 if（读在它的条件里）；不在任何 if 的条件里返回 null。写入实参里的三元、`&&`、`??` 不算：
-         * 过期时写进去的是空值。
+         * 一處讀所在的 if（讀在它的條件裡）；不在任何 if 的條件裡返回 null。寫入實參裡的三元、`&&`、`??` 不算：
+         * 過期時寫進去的是空值。
          */
         const ifTestOf = node => {
             let child = node;
@@ -849,10 +849,10 @@ const staleAfterAwait = {
             return null;
         };
 
-        /** 一个函数体里的事件：await 结束、读令牌（token：是不是令牌；check：算不算复核）、写状态。不进嵌套函数。 */
+        /** 一個函式體裡的事件：await 結束、讀令牌（token：是不是令牌；check：算不算複核）、寫狀態。不進巢狀函式。 */
         const eventsOf = fn => {
             const events = [];
-            /** 被等待的函数交回来的结果 → 产生它的那次 await。判这个结果只算那一次 await 之后的复核。 */
+            /** 被等待的函式交回來的結果 → 產生它的那次 await。判這個結果只算那一次 await 之後的複核。 */
             const delegatedResults = new Map();
             const walk = (node, root) => {
                 if (!node || typeof node.type !== 'string') return;
@@ -862,14 +862,14 @@ const staleAfterAwait = {
                 }
                 const guardIf = node.type === 'Identifier' && delegatedResults.has(node.name) && !isNameOnly(node) ? ifTestOf(node) : null;
                 if (guardIf) {
-                    // `if (!结果) return;` 护住后面所有写入；`if (结果) 写入` 只护住成立分支里的写入
+                    // `if (!結果) return;` 護住後面所有寫入；`if (結果) 寫入` 只護住成立分支裡的寫入
                     events.push({ kind: 'read', at: node.range[0], node, token: false, check: true, forAwait: delegatedResults.get(node.name), guardIf, exits: alwaysExits(guardIf.consequent) });
                 }
                 if (node.type === 'CallExpression') {
                     const name = calledName(node);
-                    // 发令牌、取快照本身就是一次新的起点
+                    // 發令牌、取快照本身就是一次新的起點
                     if (name && factories.has(name)) events.push({ kind: 'read', at: node.range[0], node, token: true, check: true });
-                    // 写入发生在实参算完之后：`setLyrics(await load())` 的 await 在写入之前
+                    // 寫入發生在實參算完之後：`setLyrics(await load())` 的 await 在寫入之前
                     if (name && writers.has(name)) events.push({ kind: 'write', at: node.range[1], node, name });
                 }
                 for (const key of visitorKeys[node.type] ?? []) {
@@ -890,12 +890,12 @@ const staleAfterAwait = {
         const holdsToken = fn => fn.params.some(param => param.type === 'Identifier' && tokens.has(param.name))
             || eventsOf(fn).some(event => event.kind === 'read' && event.token);
 
-        /** `.then(cb)`、`.catch(cb)`、`.finally(cb)` 的回调：整个回调都在等待之后。 */
+        /** `.then(cb)`、`.catch(cb)`、`.finally(cb)` 的回撥：整個回撥都在等待之後。 */
         const isPromiseCallback = fn => fn.parent?.type === 'CallExpression' && fn.parent.arguments.includes(fn)
             && fn.parent.callee.type === 'MemberExpression' && !fn.parent.callee.computed
             && ['then', 'catch', 'finally'].includes(fn.parent.callee.property.name);
 
-        /** 复核 r 护不住写入 w：r 在某个 try 的块里，w 在它的 catch / finally 里。 */
+        /** 複核 r 護不住寫入 w：r 在某個 try 的塊裡，w 在它的 catch / finally 裡。 */
         const skippedByThrow = (r, w) => sourceCode.getAncestors(r).some(ancestor => ancestor.type === 'TryStatement'
             && within(r, ancestor.block) && (within(w, ancestor.handler) || within(w, ancestor.finalizer)));
 
@@ -913,12 +913,12 @@ const staleAfterAwait = {
                 if (delegates(write.node)) continue;
                 const protects = read => !skippedByThrow(read.node, write.node)
                     && (!read.guardIf || read.exits || within(write.node, read.guardIf.consequent));
-                // 判被等待函数的结果只复核产生它的那一次 await
+                // 判被等待函式的結果只複核產生它的那一次 await
                 const answers = (read, wait) => !read.forAwait || read.forAwait === wait.node;
                 const stale = awaits.some(wait => {
                     if (inExclusiveBranches(wait.node, write.node) || exitsBefore(wait.node, write.node)) return false;
                     if (wait.at <= write.at) return !checks.some(read => read.at > wait.at && read.at < write.at && protects(read) && answers(read, wait));
-                    // 写入排在 await 前面：只有同一个循环（在这个函数里）的回边能让它在 await 之后执行
+                    // 寫入排在 await 前面：只有同一個迴圈（在這個函數里）的回邊能讓它在 await 之後執行
                     const loop = sourceCode.getAncestors(write.node).reverse()
                         .find(ancestor => isLoop(ancestor) && within(ancestor, fn.body) && within(wait.node, ancestor));
                     if (!loop) return false;
@@ -928,7 +928,7 @@ const staleAfterAwait = {
             }
         };
 
-        /** await 所在的 if 分支以 return / throw 结束，而写入不在这个分支里：执行流走不到写入。 */
+        /** await 所在的 if 分支以 return / throw 結束，而寫入不在這個分支裡：執行流走不到寫入。 */
         const exitsBefore = (awaitNode, writeNode) => {
             const ancestors = sourceCode.getAncestors(awaitNode);
             for (let i = ancestors.length - 1; i > 0; i--) {
@@ -941,7 +941,7 @@ const staleAfterAwait = {
             return false;
         };
 
-        /** 两个节点是不是分处同一个 if 或三元的两支。 */
+        /** 兩個節點是不是分處同一個 if 或三元的兩支。 */
         const inExclusiveBranches = (a, b) => {
             const chainA = [...sourceCode.getAncestors(a), a];
             const chainB = [...sourceCode.getAncestors(b), b];
@@ -963,7 +963,7 @@ const staleAfterAwait = {
     },
 };
 
-/** 一个调用是不是“注册高频回调”：返回回调参数的节点（内联函数，或者指向函数的名字），不是返回 null。 */
+/** 一個呼叫是不是“註冊高頻回撥”：返回回撥引數的節點（行內函數，或者指向函式的名字），不是返回 null。 */
 const hotCallbackOf = node => {
     const name = calledName(node);
     const args = node.arguments;
@@ -975,7 +975,7 @@ const hotCallbackOf = node => {
     return null;
 };
 
-/** 回调参数指向的函数节点：内联函数；作用域链上 `function f`、`const f = () => …`、`const f = useCallback(() => …)` 定义的名字。 */
+/** 回撥引數指向的函式節點：行內函數；作用域鏈上 `function f`、`const f = () => …`、`const f = useCallback(() => …)` 定義的名字。 */
 const functionNodeOf = (sourceCode, node) => {
     if (!node) return null;
     if (/Function/.test(node.type)) return node;
@@ -988,7 +988,7 @@ const functionNodeOf = (sourceCode, node) => {
     return null;
 };
 
-/** 函数式更新里自己比较了新旧值：`setX(prev => prev === next ? prev : next)`、`setX(prev => { if (…) return prev; … })`。 */
+/** 函式式更新裡自己比較了新舊值：`setX(prev => prev === next ? prev : next)`、`setX(prev => { if (…) return prev; … })`。 */
 const comparingUpdater = argument => {
     if (!argument || !/Function/.test(argument.type)) return false;
     const body = argument.body;
@@ -998,11 +998,11 @@ const comparingUpdater = argument => {
 };
 
 /**
- * D440：高频回调（useMotionValueEvent 的 change、MotionValue 的 `.on('change')`、requestAnimationFrame、useFrame、
- * useAnimationFrame、ResizeObserver、timeupdate 和 onTimeUpdate）里不无条件写 React 状态（useState 的 setter、
- * 从 store 取出来的 set*、store 的 setState / getState().set*）：要么有判断守卫（值真的变了才写：if、三元、
- * 前面的 `if (未变) return;`、自己比较新旧值的函数式更新），要么改用 ref / MotionValue
- * （frontend-runtime-guardrails；#913、#914 的无限更新）。回调可以内联，也可以是指向函数的名字（具名的帧循环）。
+ * D440：高頻回撥（useMotionValueEvent 的 change、MotionValue 的 `.on('change')`、requestAnimationFrame、useFrame、
+ * useAnimationFrame、ResizeObserver、timeupdate 和 onTimeUpdate）裡不無條件寫 React 狀態（useState 的 setter、
+ * 從 store 取出來的 set*、store 的 setState / getState().set*）：要麼有判斷守衛（值真的變了才寫：if、三元、
+ * 前面的 `if (未變) return;`、自己比較新舊值的函式式更新），要麼改用 ref / MotionValue
+ * （frontend-runtime-guardrails；#913、#914 的無限更新）。回撥可以內聯，也可以是指向函式的名字（具名的幀迴圈）。
  */
 const hotCallbackState = {
     meta: {
@@ -1020,7 +1020,7 @@ const hotCallbackState = {
             const name = calledName(node);
             if (!name) return false;
             if (node.callee.type === 'Identifier') return setters.has(name);
-            // store 的写入：useXStore.setState(…)、useXStore.getState().setY(…)
+            // store 的寫入：useXStore.setState(…)、useXStore.getState().setY(…)
             if (name === 'setState') return true;
             return /^set[A-Z]/.test(name) && node.callee.object.type === 'CallExpression' && calledName(node.callee.object) === 'getState';
         };
@@ -1050,7 +1050,7 @@ const hotCallbackState = {
                     const setter = node.id.elements[1];
                     if (setter?.type === 'Identifier') setters.add(setter.name);
                 }
-                // 从 store 取出来的写入函数：`const setX = useXStore(s => s.setX)`、`const { setX } = useXStore()`
+                // 從 store 取出來的寫入函式：`const setX = useXStore(s => s.setX)`、`const { setX } = useXStore()`
                 if (node.id.type === 'Identifier' && isStoreHook(init) && /^set[A-Z]/.test(node.id.name)) setters.add(node.id.name);
                 if (node.id.type === 'ObjectPattern' && isStoreHook(init)) {
                     for (const property of node.id.properties) {
@@ -1070,7 +1070,7 @@ const hotCallbackState = {
                     markHot(node.value.expression);
                 }
             },
-            // 具名的回调可能定义在注册之前：全部看完再判断
+            // 具名的回撥可能定義在註冊之前：全部看完再判斷
             'Program:exit'() {
                 for (const node of calls) {
                     if (!isSetter(node)) continue;
@@ -1084,7 +1084,7 @@ const hotCallbackState = {
     },
 };
 
-/** effect 里注册、要在 cleanup 里释放的东西。setTimeout 是一次性的，不算。 */
+/** effect 裡註冊、要在 cleanup 裡釋放的東西。setTimeout 是一次性的，不算。 */
 const isRegistration = node => {
     if (node.type === 'NewExpression') return node.callee.type === 'Identifier' && /^(Resize|Intersection|Mutation|Performance)Observer$/.test(node.callee.name);
     if (node.type !== 'CallExpression') return false;
@@ -1093,8 +1093,8 @@ const isRegistration = node => {
 };
 
 /**
- * D441：useEffect / useLayoutEffect 里注册了帧回调、定时器、监听、观察器、订阅，就要返回 cleanup 释放
- * （frontend-runtime-guardrails；#304、#568、#987）。表达式写法的箭头函数（直接返回注册的结果）算有返回。
+ * D441：useEffect / useLayoutEffect 裡註冊了幀回撥、定時器、監聽、觀察器、訂閱，就要返回 cleanup 釋放
+ * （frontend-runtime-guardrails；#304、#568、#987）。表示式寫法的箭頭函式（直接返回註冊的結果）算有返回。
  */
 const effectCleanup = {
     meta: {
@@ -1125,8 +1125,8 @@ const effectCleanup = {
                     }
                 };
                 walk(effect.body, true);
-                // 注册之后（或者注册本身就在 return 里：`return store.subscribe(…)`）的某个 return 交回了能释放的东西
-                // （函数、变量、调用结果）；`return;`、`return undefined;`、`return null;` 和注册之前的提前返回不算
+                // 註冊之後（或者註冊本身就在 return 裡：`return store.subscribe(…)`）的某個 return 交回了能釋放的東西
+                // （函式、變數、呼叫結果）；`return;`、`return undefined;`、`return null;` 和註冊之前的提前返回不算
                 const returnsCleanup = registration && returns.some(statement => statement.range[1] > registration.range[0]
                     && statement.argument && statement.argument.type !== 'Literal'
                     && !(statement.argument.type === 'Identifier' && statement.argument.name === 'undefined')
@@ -1140,16 +1140,16 @@ const effectCleanup = {
     },
 };
 
-/** 界面文字：含两个以上字母或汉字。纯符号、数字、单个字母不算。 */
+/** 介面文字：含兩個以上字母或漢字。純符號、數字、單個字母不算。 */
 const HUMAN_TEXT = /[A-Za-z぀-ヿ一-鿿]{2,}/;
 const TEXT_ATTRIBUTES = new Set(['title', 'aria-label', 'placeholder', 'alt', 'aria-description']);
-/** 网址、主机名、IP、主机:端口（地址栏的示例值，#689 演习的 `localhost:8765`）：不翻译。 */
+/** 網址、主機名、IP、主機:埠（位址列的示例值，#689 演習的 `localhost:8765`）：不翻譯。 */
 const ADDRESS = /^(?:[a-z][\w+.-]*:\/\/\S+|(?:localhost|\d{1,3}(?:\.\d{1,3}){3}|[\w-]+(?:\.[\w-]+)+)(?::\d+)?(?:\/\S*)?)$/i;
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * D443：JSX 文本和 title、aria-label、placeholder、alt 里的字面文字尽量走 i18n（t()），每个语言文件一起加（docs/repository-layout.md）。
- * warning，不阻断。品牌名、产品名、单位写进 allow：文字里去掉它们以后不剩别的字才算没问题（`OpenSubsonic (` 也认）。
+ * D443：JSX 文本和 title、aria-label、placeholder、alt 裡的字面文字儘量走 i18n（t()），每個語言檔案一起加（docs/repository-layout.md）。
+ * warning，不阻斷。品牌名、產品名、單位寫進 allow：文字裡去掉它們以後不剩別的字才算沒問題（`OpenSubsonic (` 也認）。
  */
 const uiLiteralText = {
     meta: {

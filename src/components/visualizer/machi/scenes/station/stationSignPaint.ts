@@ -1,8 +1,8 @@
 import { context2d, drawIcon, fitFont, fontSpec, strokeNeonText, type MachiFont } from '../../engine/signRaster';
 
 // src/components/visualizer/machi/scenes/station/stationSignPaint.ts
-// 加油站停车场各块招牌的 Canvas 2D 画法：罩棚的店招（主题图标 logo + 歌手当站名）、价格立柱（品牌色顶 + 三行七段数码管，
-// 数字是播放进度、总时长、第几句）、汽车旅馆立牌（竖排霓虹「MOTEL」、写曲名的横牌、VACANCY 小灯箱）。
+// 加油站停車場各塊招牌的 Canvas 2D 畫法：罩棚的店招（主題圖示 logo + 歌手當站名）、價格立柱（品牌色頂 + 三行七段數碼管，
+// 數字是播放進度、總時長、第幾句）、汽車旅館立牌（豎排霓虹「MOTEL」、寫曲名的橫牌、VACANCY 小燈箱）。
 
 export interface StationCanopyPaint {
     font: MachiFont;
@@ -14,7 +14,7 @@ export interface StationCanopyPaint {
     brand: readonly [string, string, string];
 }
 
-/** 罩棚前沿的店招：左边圆形 logo，中间站名，右边 SELF 小牌。 */
+/** 罩棚前沿的店招：左邊圓形 logo，中間站名，右邊 SELF 小牌。 */
 export const paintStationCanopy = (canvas: HTMLCanvasElement, paint: StationCanopyPaint) => {
     const context = context2d(canvas);
     const { width, height } = canvas;
@@ -46,12 +46,12 @@ export const paintStationCanopy = (canvas: HTMLCanvasElement, paint: StationCano
     context.fillText('SELF', width - tagWidth / 2 - height * 0.12, height * 0.53);
 };
 
-/** 七段数码管的段（a 上、b 右上、c 右下、d 下、e 左下、f 左上、g 中）。 */
+/** 七段數碼管的段（a 上、b 右上、c 右下、d 下、e 左下、f 左上、g 中）。 */
 const SEGMENTS: Record<string, string> = {
     0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g', ' ': '',
 };
 
-/** 一个七段数字：亮的段用 on 色，暗的段用 off 色（像没点亮的灯管）。 */
+/** 一個七段數字：亮的段用 on 色，暗的段用 off 色（像沒點亮的燈管）。 */
 const drawSevenSegment = (context: CanvasRenderingContext2D, char: string, x: number, y: number, w: number, h: number, on: string, off: string) => {
     const lit = SEGMENTS[char] ?? '';
     const t = w * 0.18;
@@ -88,7 +88,7 @@ const drawSevenSegment = (context: CanvasRenderingContext2D, char: string, x: nu
 
 export interface StationPylonRow {
     label: string;
-    /** 只有数字、空格、减号和一个冒号。 */
+    /** 只有數字、空格、減號和一個冒號。 */
     value: string;
 }
 
@@ -101,7 +101,7 @@ export interface StationPylonPaint {
     digit: string;
 }
 
-/** 价格立柱：上面品牌色块里一个大图标与 SELF，下面三行：左边白字标签，右边七段数字。 */
+/** 價格立柱：上面品牌色塊裡一個大圖示與 SELF，下面三行：左邊白字標籤，右邊七段數字。 */
 export const paintStationPylon = (canvas: HTMLCanvasElement, paint: StationPylonPaint) => {
     const context = context2d(canvas);
     const { width, height } = canvas;
@@ -119,10 +119,10 @@ export const paintStationPylon = (canvas: HTMLCanvasElement, paint: StationPylon
     context.textBaseline = 'middle';
     fitFont(context, { ...paint.font, weight: 800 }, 'SELF', width * 0.8, head * 0.2);
     context.fillText('SELF', width / 2, head * 0.84);
-    // 三行价格牌：深色底，标签在左上角一条小字，数字在它下面靠右。立柱很窄，标签和数字并排放会叠在一起。
+    // 三行價格牌：深色底，標籤在左上角一條小字，數字在它下面靠右。立柱很窄，標籤和數字並排放會疊在一起。
     const rowTop = head + height * 0.03;
     const rowHeight = (height - rowTop - height * 0.03) / paint.rows.length;
-    // 数字宽度按高度 1 量（数字之间留空，冒号窄一些），三行用同一个字高，取最宽那行放得下的大小。
+    // 數字寬度按高度 1 量（數字之間留空，冒號窄一些），三行用同一個字高，取最寬那行放得下的大小。
     const span = (value: string) => value.split('').reduce((sum, char, index) => sum + (char === ':' ? 0.26 : 0.52) + (index > 0 && char !== ':' && value[index - 1] !== ':' ? 0.1664 : 0), 0);
     const widest = Math.max(...paint.rows.map(row => span(row.value)), 1);
     const panelTop = rowHeight * 0.06;
@@ -162,7 +162,7 @@ export const paintStationPylon = (canvas: HTMLCanvasElement, paint: StationPylon
     });
 };
 
-/** 立牌顶上的竖灯箱：「MOTEL」五个字母竖排，霓虹色。 */
+/** 立牌頂上的豎燈箱：「MOTEL」五個字母豎排，霓虹色。 */
 export const paintMotelTall = (canvas: HTMLCanvasElement, font: MachiFont, neon: string) => {
     const context = context2d(canvas);
     const { width, height } = canvas;
@@ -176,7 +176,7 @@ export const paintMotelTall = (canvas: HTMLCanvasElement, font: MachiFont, neon:
     letters.forEach((letter, index) => strokeNeonText(context, letter, width / 2, step * (index + 0.6), neon, width * 0.08));
 };
 
-/** 名字横牌：曲名（放不下就缩字），霓虹描边。 */
+/** 名字橫牌：曲名（放不下就縮字），霓虹描邊。 */
 export const paintMotelName = (canvas: HTMLCanvasElement, font: MachiFont, title: string, neon: string) => {
     const context = context2d(canvas);
     const { width, height } = canvas;
@@ -188,7 +188,7 @@ export const paintMotelName = (canvas: HTMLCanvasElement, font: MachiFont, title
     strokeNeonText(context, title, width / 2, height * 0.54, neon, height * 0.1);
 };
 
-/** VACANCY 小灯箱：noLit 时前面的「NO」也亮（客满）。 */
+/** VACANCY 小燈箱：noLit 時前面的「NO」也亮（客滿）。 */
 export const paintMotelVacancy = (canvas: HTMLCanvasElement, font: MachiFont, noLit: boolean) => {
     const context = context2d(canvas);
     const { width, height } = canvas;

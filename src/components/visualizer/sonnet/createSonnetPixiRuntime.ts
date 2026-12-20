@@ -33,8 +33,8 @@ import {
 
 // src/components/visualizer/sonnet/createSonnetPixiRuntime.ts
 // Owns Pixi lifecycle and mutates bounded scene views directly from absolute playback time.
-// shot 逐帧姿态、场景转场选择、画框、片尾模糊与主题图标纹理在相邻模块；这里只管生命周期、
-// 段落场景缓存、换歌溶解和每帧调度。
+// shot 逐幀姿態、場景轉場選擇、畫框、片尾模糊與主題圖示紋理在相鄰模組；這裡只管生命週期、
+// 段落場景快取、換歌溶解和每幀排程。
 type PixiModule = typeof import('pixi.js');
 
 export interface SonnetSongMetadata {
@@ -75,18 +75,18 @@ export interface SonnetRuntimeOptions {
     theme: Theme;
     tuning: SonnetTuning;
     /**
-     * 分辨率倍数（#929，全局挡位叠上样式覆盖）：乘在 `textureResolution` 上再做纹理池吸附。
-     * 就地改，见 setRenderScale。
+     * 解析度倍數（#929，全域性擋位疊上樣式覆蓋）：乘在 `textureResolution` 上再做紋理池吸附。
+     * 就地改，見 setRenderScale。
      */
     renderScale: LyricRenderScale;
-    /** 画布开不开 MSAA（#929）：「自动」时就是原来的 `!postProcessEnabled`。只在建上下文时定，变了由外壳重建。 */
+    /** 畫布開不開 MSAA（#929）：「自動」時就是原來的 `!postProcessEnabled`。只在建上下文時定，變了由外殼重建。 */
     antialias: boolean;
     /**
-     * 抗锯齿设置本身（全局挡位叠上样式覆盖；预览里是 'auto'）：场景上的滤镜按它决定要不要多重采样
-     * （resolveSonnetSceneFilterAntialias）。和 antialias 一样只在创建时定，变了由外壳重建。
+     * 抗鋸齒設定本身（全域性擋位疊上樣式覆蓋；預覽裡是 'auto'）：場景上的濾鏡按它決定要不要多重取樣
+     * （resolveSonnetSceneFilterAntialias）。和 antialias 一樣只在建立時定，變了由外殼重建。
      */
     antialiasMode: LyricAntialias;
-    /** 智能动感模式 (`smartBeatActive`: on or cached); its strengths reach the frame through the beat clock. */
+    /** 智慧動感模式 (`smartBeatActive`: on or cached); its strengths reach the frame through the beat clock. */
     smartBeatEnabled: boolean;
     currentTime: MotionValue<number>;
     audioPower?: MotionValue<number>;
@@ -104,8 +104,8 @@ export interface SonnetRuntimeOptions {
 }
 
 /**
- * 渲染器实际用的 resolution：`textureResolution` 是样式原来的像素密度（base），乘上分辨率倍数（#929）
- * 后再吸附到纹理池档位。吸附随视口变，所以 resize 和倍数变化时都要重算。
+ * 渲染器實際用的 resolution：`textureResolution` 是樣式原來的畫素密度（base），乘上解析度倍數（#929）
+ * 後再吸附到紋理池檔位。吸附隨視口變，所以 resize 和倍數變化時都要重算。
  */
 const resolveSonnetRenderResolution = (
     width: number,
@@ -114,7 +114,7 @@ const resolveSonnetRenderResolution = (
     renderScale: LyricRenderScale,
 ) => snapResolutionToTexturePool(width, height, resolveLyricPixelRatio(tuning.textureResolution, renderScale));
 
-/** 两份 tuning 除了 render 一项之外全都一样（其余字段都是原始值）。 */
+/** 兩份 tuning 除了 render 一項之外全都一樣（其餘欄位都是原始值）。 */
 const onlyRenderChanged = (previous: SonnetTuning, next: SonnetTuning) => (
     (Object.keys(next) as Array<keyof SonnetTuning>).every(key => key === 'render' || previous[key] === next[key])
 );
@@ -133,7 +133,7 @@ export class SonnetPixiRuntime {
     private readonly iconUrls = new Set<string>();
     private activeParagraphIndex = -1;
     private destroyed = false;
-    /** 智能动感模式 frame reader; yields null unless it is on and the track's beats are installed. */
+    /** 智慧動感模式 frame reader; yields null unless it is on and the track's beats are installed. */
     private readonly readBeatFx = createSonnetBeatFxReader();
     /**
      * An in-flight song handover. Driven by the wall clock, unlike every other transition here:
@@ -176,7 +176,7 @@ export class SonnetPixiRuntime {
             // With post-processing the scene is drawn into the filter's own multisampled target and
             // the canvas only gets the filtered picture and the frame marks: its 4-sample buffers
             // would cost about 190 MB of video memory for those. The marks' edges are then not
-            // smoothed. That is the default; the 抗锯齿 setting (#929) can force it either way, and
+            // smoothed. That is the default; the 抗鋸齒 setting (#929) can force it either way, and
             // the resolved value is part of the host's rebuild key, so a change applies.
             antialias: options.antialias,
             powerPreference: 'high-performance',
@@ -341,7 +341,7 @@ export class SonnetPixiRuntime {
             shot.haloLayer.filters = null;
         });
         scene.postProcessFilters.forEach(filter => filter.destroy());
-        // 逐节点销毁：destroy({ children: true }) 会留下每个 Graphics 自建的 GraphicsContext 与它的 GPU 缓冲。
+        // 逐節點銷燬：destroy({ children: true }) 會留下每個 Graphics 自建的 GraphicsContext 與它的 GPU 緩衝。
         destroySonnetDisplayTree(scene.container);
     }
 
@@ -687,15 +687,15 @@ export class SonnetPixiRuntime {
         if (this.destroyed || this.options.tuning === tuning) return;
         const previous = this.options.tuning;
         this.options.tuning = tuning;
-        // 只动了 render（分辨率 / 抗锯齿覆盖）时场景不用重建：外壳把合出来的倍数经 setRenderScale 推来，
-        // 抗锯齿则在重建键里。
+        // 只動了 render（解析度 / 抗鋸齒覆蓋）時場景不用重建：外殼把合出來的倍數經 setRenderScale 推來，
+        // 抗鋸齒則在重建鍵裡。
         if (onlyRenderChanged(previous, tuning)) return;
         this.rebuildScenes();
     }
 
     /**
-     * 换分辨率倍数（#929）：就地改渲染器的 resolution，不重建 WebGL 上下文；场景按新 surface 重建一遍
-     * （文字纹理跟着新密度）。首次 resize 之前只记下来，install 的那次 resize 会用上。
+     * 換解析度倍數（#929）：就地改渲染器的 resolution，不重建 WebGL 上下文；場景按新 surface 重建一遍
+     * （文字紋理跟著新密度）。首次 resize 之前只記下來，install 的那次 resize 會用上。
      */
     setRenderScale(renderScale: LyricRenderScale) {
         if (this.destroyed || this.options.renderScale === renderScale) return;
@@ -708,8 +708,8 @@ export class SonnetPixiRuntime {
     }
 
     /**
-     * Switches 智能动感模式. Scenes are built with or without its MG onset pop and tear filter, so they
-     * are rebuilt like a tuning change; the 轻拍 / 重拍 strengths never come here, the beat clock
+     * Switches 智慧動感模式. Scenes are built with or without its MG onset pop and tear filter, so they
+     * are rebuilt like a tuning change; the 輕拍 / 重拍 strengths never come here, the beat clock
      * applies them to the signals every frame.
      */
     setSmartBeatEnabled(enabled: boolean) {

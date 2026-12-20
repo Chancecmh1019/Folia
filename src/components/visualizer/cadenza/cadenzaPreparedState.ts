@@ -7,7 +7,7 @@ import { buildLineFragments, buildSegmentMetas, findWordRanges } from './cadenza
 import { buildWordPlacements } from './cadenzaPlacements';
 
 // src/components/visualizer/cadenza/cadenzaPreparedState.ts
-// 一行歌词的完整准备：选字号、pretext 测量换行、切片段、算落点。整个模式最贵的一步，结果由组件缓存。
+// 一行歌詞的完整準備：選字號、pretext 測量換行、切片段、算落點。整個模式最貴的一步，結果由元件快取。
 
 const chooseFontPx = (width: number, line: Line) => {
     const graphemeCount = splitGraphemes(line.fullText).length || 1;

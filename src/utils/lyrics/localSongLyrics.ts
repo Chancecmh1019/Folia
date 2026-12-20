@@ -20,7 +20,7 @@ export const selectLocalSongLyricsSource = (
         return null;
     }
 
-    // 用户标记的纯音乐：没有显式选本地 / 内嵌时一律按纯音乐（空歌词），「不使用在线数据」等把来源清回自动也不例外。
+    // 使用者標記的純音樂：沒有顯式選本地 / 內嵌時一律按純音樂（空歌詞），「不使用線上資料」等把來源清回自動也不例外。
     if (song.markedPureMusic) return 'online';
     if (priority === 'online' && song.matchedLyrics) return 'online';
     if (song.hasLocalLyrics && song.localLyricsContent) return 'local';

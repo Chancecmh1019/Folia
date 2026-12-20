@@ -32,7 +32,7 @@ export class MediaShim extends EventTarget {
         this.readClock = readClock;
     }
 
-    // 只有 getter：漏改的 `media.currentTime = x` 在严格模式下直接抛 TypeError，不会悄悄只改掉本地值。
+    // 只有 getter：漏改的 `media.currentTime = x` 在嚴格模式下直接拋 TypeError，不會悄悄只改掉本地值。
     get currentTime(): number {
         if (this.trackKey === null) return 0;
         if (this.endedAtSec !== null) return this.endedAtSec;
@@ -69,12 +69,12 @@ export class MediaShim extends EventTarget {
         return this.currentSrc;
     }
 
-    /** 引擎的播放桥把它的时钟接进来。 */
+    /** 引擎的播放橋把它的時鐘接進來。 */
     setClockReader(readClock: () => number) {
         this.readClock = readClock;
     }
 
-    /** 换到一首新歌：和原生换源一样，先回到未就绪、暂停、时长未知。 */
+    /** 換到一首新歌：和原生換源一樣，先回到未就緒、暫停、時長未知。 */
     beginTrack(trackKey: string) {
         this.stopTimeupdates();
         this.trackKey = trackKey;
@@ -85,7 +85,7 @@ export class MediaShim extends EventTarget {
         this.endedAtSec = null;
     }
 
-    /** 时长第一次可用时派发 durationchange 和 loadedmetadata；之后只有值变了才再派发 durationchange。 */
+    /** 時長第一次可用時派發 durationchange 和 loadedmetadata；之後只有值變了才再派發 durationchange。 */
     setDuration(durationSec: number) {
         if (this.trackKey === null || !Number.isFinite(durationSec) || durationSec <= 0) return;
         if (this.metadataLoaded && durationSec === this.durationSec) return;
@@ -97,7 +97,7 @@ export class MediaShim extends EventTarget {
         }
     }
 
-    /** 按 HTML 的播放步骤：paused 置假，派发 play 和 playing，开始约 4 Hz 的 timeupdate；重新开始时清掉结束位置。 */
+    /** 按 HTML 的播放步驟：paused 置假，派發 play 和 playing，開始約 4 Hz 的 timeupdate；重新開始時清掉結束位置。 */
     markPlaying() {
         if (this.trackKey === null) return;
         const wasPaused = this.pausedFlag;
@@ -110,8 +110,8 @@ export class MediaShim extends EventTarget {
     }
 
     /**
-     * 播放器那一侧换到了一首引擎早已在放的歌（无缝接上的那首被 playSong 认领）：像新源开播那样再派发一次 play 和 playing。
-     * 换歌时才开始的观察者会话（Navidrome 的 now-playing）由此知道新歌在放；引擎接上时那一次派发，播放器还停在上一首。停着时不派发。
+     * 播放器那一側換到了一首引擎早已在放的歌（無縫接上的那首被 playSong 認領）：像新源開播那樣再派發一次 play 和 playing。
+     * 換歌時才開始的觀察者會話（Navidrome 的 now-playing）由此知道新歌在放；引擎接上時那一次派發，播放器還停在上一首。停著時不派發。
      */
     announceStart() {
         if (this.trackKey === null || this.pausedFlag) return;
@@ -119,7 +119,7 @@ export class MediaShim extends EventTarget {
         this.fire('playing');
     }
 
-    /** 按 HTML 的暂停步骤：paused 置真，补一次 timeupdate，再派发 pause。 */
+    /** 按 HTML 的暫停步驟：paused 置真，補一次 timeupdate，再派發 pause。 */
     markPaused() {
         if (this.pausedFlag) return;
         this.stopTimeupdates();
@@ -129,8 +129,8 @@ export class MediaShim extends EventTarget {
     }
 
     /**
-     * 跳转落定：timeupdate、seeked；还在放时再补一次 playing，和 <audio> 跳完的 seeking → waiting → seeked → canplay → playing
-     * 一样。Media Session 在 playing 上重报位置，少了它系统的媒体面板会一直从跳转前的位置往前外推。
+     * 跳轉落定：timeupdate、seeked；還在放時再補一次 playing，和 <audio> 跳完的 seeking → waiting → seeked → canplay → playing
+     * 一樣。Media Session 在 playing 上重報位置，少了它系統的媒體面板會一直從跳轉前的位置往前外推。
      */
     markSeeked() {
         if (this.trackKey === null) return;
@@ -141,7 +141,7 @@ export class MediaShim extends EventTarget {
         if (!this.pausedFlag) this.fire('playing');
     }
 
-    /** 按 HTML 的结束顺序：最后一次 timeupdate，然后 paused / ended 置真，再派发 pause 和 ended。 */
+    /** 按 HTML 的結束順序：最後一次 timeupdate，然後 paused / ended 置真，再派發 pause 和 ended。 */
     markEnded() {
         if (this.trackKey === null || this.endedFlag) return;
         this.stopTimeupdates();
@@ -154,7 +154,7 @@ export class MediaShim extends EventTarget {
         this.fire('ended');
     }
 
-    /** 离开引擎的路线或停掉播放：回到没有源的样子，不派发事件。 */
+    /** 離開引擎的路線或停掉播放：回到沒有源的樣子，不派發事件。 */
     reset() {
         this.stopTimeupdates();
         this.trackKey = null;

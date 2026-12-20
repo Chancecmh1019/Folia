@@ -3,23 +3,23 @@
 const { createSenderGuardedHandler } = require('./ipcAccessGuard.cjs');
 
 // electron/qishuiRetiredNotice.cjs
-// 内置汽水音源移除后的一次性说明（2026-12）：上游接口库 qishui-music-api 已清空归档，内置汽水音源随之删掉
-// （builtinSources.cjs 里那一行留着、标成 retired，只给模组市场里官方签名的存档版接管）。本机登录过汽水的人升级后，
-// 启动时弹一次说明，让他们选：装存档版接着用（登录留着，存档版凭受信表那一行拿到它），或者去模组市场找替代。
-// 用户作答后记下已经说过，以后不再弹；只有没选存档版时才清掉汽水留在主进程 electron-store 里的登录和设备 id。
-// 没作答（弹窗开着就退出、存档版没装上）不记，下次启动再问。没登录过的人不弹。渲染进程那一半在 src/components/qishui-retired/。
+// 內建汽水音源移除後的一次性說明（2026-12）：上游介面庫 qishui-music-api 已清空歸檔，內建汽水音源隨之刪掉
+// （builtinSources.cjs 裡那一行留著、標成 retired，只給模組市場裡官方簽名的存檔版接管）。本機登入過汽水的人升級後，
+// 啟動時彈一次說明，讓他們選：裝存檔版接著用（登入留著，存檔版憑受信表那一行拿到它），或者去模組市場找替代。
+// 使用者作答後記下已經說過，以後不再彈；只有沒選存檔版時才清掉汽水留在主程序 electron-store 裡的登入和裝置 id。
+// 沒作答（彈窗開著就退出、存檔版沒裝上）不記，下次啟動再問。沒登入過的人不彈。渲染程序那一半在 src/components/qishui-retired/。
 
-// 汽水音源存登录和设备 id 的两个键（原来在 sources/qishui/main/session.cjs）。登录是加密后的整份会话，这里只看在不在、删掉，不读内容。
+// 汽水音源存登入和裝置 id 的兩個鍵（原來在 sources/qishui/main/session.cjs）。登入是加密後的整份會話，這裡只看在不在、刪掉，不讀內容。
 const QISHUI_SESSION_KEY = 'QISHUI_SESSION_V1';
 const QISHUI_DEVICE_KEY = 'QISHUI_DEVICE_ID';
-// 说明已经答过：之后即使旧版本又存进汽水登录，也不再弹。
+// 說明已經答過：之後即使舊版本又存進汽水登入，也不再彈。
 const NOTICE_SHOWN_KEY = 'QISHUI_RETIRED_NOTICE_SHOWN';
-// 模组系统记的「哪个短 id 由哪个模组接管」（modSystem.cjs 的 SOURCE_CLAIMS_KEY），这里只读。
+// 模組系統記的「哪個短 id 由哪個模組接管」（modSystem.cjs 的 SOURCE_CLAIMS_KEY），這裡只讀。
 const SOURCE_CLAIMS_KEY = 'mods.sourceClaims';
 
 /**
- * 还欠不欠这次说明：本机存着汽水登录、还没答过，而且没有模组接管着 qishui。没走这个说明、直接从模组市场装上存档版并登录的人，
- * 那份登录是存档版在用的：不弹，免得关掉说明时把它删了。
+ * 還欠不欠這次說明：本機存著汽水登入、還沒答過，而且沒有模組接管著 qishui。沒走這個說明、直接從模組市場裝上存檔版並登入的人，
+ * 那份登入是存檔版在用的：不彈，免得關掉說明時把它刪了。
  */
 const isQishuiRetiredNoticeOwed = (store) => {
     if (store.get(NOTICE_SHOWN_KEY) === true || !store.has(QISHUI_SESSION_KEY)) return false;
@@ -29,8 +29,8 @@ const isQishuiRetiredNoticeOwed = (store) => {
 };
 
 /**
- * 用户答了：`keepSignIn` 为 true（装上了存档版）时登录和设备 id 都留着；否则先删掉它们，再记下已答过
- * （删的时候出错就不记，下次启动还会再问、再删）。
+ * 使用者答了：`keepSignIn` 為 true（裝上了存檔版）時登入和裝置 id 都留著；否則先刪掉它們，再記下已答過
+ * （刪的時候出錯就不記，下次啟動還會再問、再刪）。
  */
 const answerQishuiRetiredNotice = (store, { keepSignIn }) => {
     const hadSession = store.has(QISHUI_SESSION_KEY);
@@ -43,7 +43,7 @@ const answerQishuiRetiredNotice = (store, { keepSignIn }) => {
 };
 
 /**
- * 注册两条通道：查要不要弹；用户作答后记下，并按答案清理。isTrustedSender(event) 由宿主注入（electron/main.cjs）：只答第一方窗口。
+ * 註冊兩條通道：查要不要彈；使用者作答後記下，並按答案清理。isTrustedSender(event) 由宿主注入（electron/main.cjs）：只答第一方視窗。
  */
 function registerQishuiRetiredNoticeIpc({ ipcMain, store, isTrustedSender }) {
     const guarded = (channel, handler) => createSenderGuardedHandler({ channel, isTrusted: isTrustedSender, handler });
@@ -58,7 +58,7 @@ function registerQishuiRetiredNoticeIpc({ ipcMain, store, isTrustedSender }) {
     }));
 
     ipcMain.handle('qishui-retired-notice-answer', guarded('qishui-retired-notice-answer', (_event, answer) => {
-        // 只有明明白白的 true 才算留着；别的一律按「清掉」处理。
+        // 只有明明白白的 true 才算留著；別的一律按「清掉」處理。
         const keepSignIn = answer?.keepSignIn === true;
         try {
             const { hadSession } = answerQishuiRetiredNotice(store, { keepSignIn });

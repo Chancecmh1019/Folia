@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAppViewStore, type CommandFilterHandle } from '../../../src/stores/useAppViewStore';
 
 // test/unit/stores/commandFilterRegistration.test.ts
-// 三个网格在切换视图时以不确定的顺序装卸，注册所有权的交接规则必须自己成立，
-// 不能依赖「谁先谁后」。
+// 三個網格在切換檢視時以不確定的順序裝卸，註冊所有權的交接規則必須自己成立，
+// 不能依賴「誰先誰後」。
 
 const handle = (name: string): CommandFilterHandle => ({
     getQuery: () => name,
@@ -32,7 +32,7 @@ describe('command filter registration', () => {
 
         const releaseOutgoing = useAppViewStore.getState().registerCommandFilter(outgoing);
         useAppViewStore.getState().registerCommandFilter(incoming);
-        // 旧网格的清理晚于新网格的注册——React 卸载顺序不保证，这里必须无害。
+        // 舊網格的清理晚於新網格的註冊——React 解除安裝順序不保證，這裡必須無害。
         releaseOutgoing();
 
         expect(useAppViewStore.getState().commandFilter).toBe(incoming);

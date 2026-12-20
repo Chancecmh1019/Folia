@@ -6,7 +6,7 @@ import type { LineTransform } from './windowTypes';
 import { clamp01, easeInOutSine, LEAD, lerp, SLIDE } from './windowTiming';
 
 // src/components/visualizer/lumiere/text/windowProtection.ts
-// 当前行的保护框（lineClearance）：每帧按新旧当前行的换行进度建几个墨迹框，非当前行的字、径迹落进去就压暗。
+// 當前行的保護框（lineClearance）：每幀按新舊當前行的換行進度建幾個墨跡框，非當前行的字、徑跡落進去就壓暗。
 
 export interface WindowProtectionDeps {
     lines: readonly Line[];
@@ -17,15 +17,15 @@ export interface WindowProtectionDeps {
 export type WindowProtection = ReturnType<typeof createWindowProtection>;
 
 export const createWindowProtection = ({ lines, heroPx, lineOf }: WindowProtectionDeps) => {
-    // 当前行的保护框：每帧最多几个（换行交接时新旧当前行各一个，两次换行挨得很近时再多一两个），预先建好反复用。
+    // 當前行的保護框：每幀最多幾個（換行交接時新舊當前行各一個，兩次換行捱得很近時再多一兩個），預先建好反覆用。
     const protectBoxes = [createProtectBox(), createProtectBox(), createProtectBox(), createProtectBox()];
     let protectCount = 0;
 
     /**
-     * 这一帧的保护框：第 j 行作为当前行的权重 = 它这次换行的缓动进度 − 下一次换行的缓动进度（换行进度都是 t 的
-     * 连续函数，所以权重也连续，求和为 1）。框是第 j 行此刻的墨迹框（横竖 × 单行 / 折行按当前的朝向与折行程度混合），
-     * 跟着它的位置、缩放与转角。横竖转到一半时（字在飞、混合出来的框又宽又高，框边扫得很快）框渐隐，转完再回来。
-     * 要先算好这一帧所有行的变换（frameTransforms）。
+     * 這一幀的保護框：第 j 行作為當前行的權重 = 它這次換行的緩動進度 − 下一次換行的緩動進度（換行進度都是 t 的
+     * 連續函式，所以權重也連續，求和為 1）。框是第 j 行此刻的墨跡框（橫豎 × 單行 / 折行按當前的朝向與折行程度混合），
+     * 跟著它的位置、縮放與轉角。橫豎轉到一半時（字在飛、混合出來的框又寬又高，框邊掃得很快）框漸隱，轉完再回來。
+     * 要先算好這一幀所有行的變換（frameTransforms）。
      */
     const buildProtectBoxes = (time: number, current: number, low: number, frameTransforms: readonly LineTransform[]) => {
         protectCount = 0;
@@ -60,7 +60,7 @@ export const createWindowProtection = ({ lines, heroPx, lineOf }: WindowProtecti
 
     return {
         build: buildProtectBoxes,
-        /** 第 index 行一个字（画面坐标、半径）的保护系数：落进别的行的保护框就压暗，飞行途中按飞行强度不压。 */
+        /** 第 index 行一個字（畫面座標、半徑）的保護係數：落進別的行的保護框就壓暗，飛行途中按飛行強度不壓。 */
         shield: (index: number, x: number, y: number, radius: number, flying: number) => (
             protectCount > 0
                 ? protectedAlpha(protectionAt(protectBoxes, protectCount, index, x, y, radius) * (1 - flying))

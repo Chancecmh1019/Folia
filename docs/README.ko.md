@@ -13,4 +13,4 @@
 | 릴리스와 설치 | [릴리스 정책](release-policy.ko.md), [GitHub Releases](https://github.com/Chancecmh1019/Folia/releases), [macOS 보안 경고](desktop/macos-app-damaged.ko.md) · [Cloudflare 배포](../deploy/web/CLOUDFLARE_MIGRATION.md) · [Docker](deployment/docker-local.ko.md) · [Folia 동기화 서버 로컬 운영](deployment/sync-local.ko.md) · [데스크톱 배경화면 모드](desktop/wallpaper.ko.md) · [데스크톱 버전 확인 및 수동 업데이트](desktop/manual-update.ko.md) |
 | 유지 관리와 라이선스 | [번역 현황](../project/DOCUMENTATION_COVERAGE.json), [기여자](../CONTRIBUTORS.md), [라이선스](../LICENSE) · [클라이언트 로그](client-logging.ko.md) |
 
-공개된 웹 프리뷰는 프런트엔드 아카이브입니다. 호스팅 서비스가 아니며 네이티브 설치 파일은 포함하지 않습니다. 한국어판이 없는 기술 문서 링크는 기존 원문을 참조합니다. 번역 상태는 현황표에서 확인할 수 있습니다. 문서의 네 언어와 간체 중국어를 포함하는 앱의 다섯 언어 목표는 별개입니다.
+앱과 주요 문서는 번체 중국어, 영어, 일본어, 한국어를 지원합니다.

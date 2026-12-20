@@ -2,15 +2,15 @@ import type { CSSProperties } from 'react';
 import type { PonderRelativeRect } from '../../../types/ponder';
 
 // src/components/ponder/surfaces/relativeRectStyle.ts
-// 合成界面把一条尺寸记录翻成 CSS 定位用的那一个换算。
+// 合成介面把一條尺寸記錄翻成 CSS 定位用的那一個換算。
 //
-// 每张合成界面的尺寸在它自己旁边的 *.geometry.ts 里：界面用这里的 relativeRectStyle 定位，
-// 教程把同一条记录原样交给 relative 锚点。各写一遍百分比的写法做不到对齐 —— 高亮框会落在
-// 真实元素旁边几个百分点，指向线也跟着指偏，看起来就是骨架和界面对不上。
+// 每張合成介面的尺寸在它自己旁邊的 *.geometry.ts 裡：介面用這裡的 relativeRectStyle 定位，
+// 教程把同一條記錄原樣交給 relative 錨點。各寫一遍百分比的寫法做不到對齊 —— 高亮框會落在
+// 真實元素旁邊幾個百分點，指向線也跟著指偏，看起來就是骨架和介面對不上。
 //
-// 坐标系一律是「所属容器的 0..1」，和 CSS 的 inset / aspect-square 同义。
+// 座標系一律是「所屬容器的 0..1」，和 CSS 的 inset / aspect-square 同義。
 
-/** 相对矩形 → 绝对定位样式。和 resolvePonderAnchors 的 relativeRectToPx 必须是同一套换算。 */
+/** 相對矩形 → 絕對定位樣式。和 resolvePonderAnchors 的 relativeRectToPx 必須是同一套換算。 */
 export const relativeRectStyle = (rect: PonderRelativeRect): CSSProperties => {
     const pct = (value: number) => `${value * 100}%`;
     return {

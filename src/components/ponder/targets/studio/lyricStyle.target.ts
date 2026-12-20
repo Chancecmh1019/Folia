@@ -4,15 +4,15 @@ import { settingsPanel, settingsRegion } from '../settings/settingsSectionShared
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/studio/lyricStyle.target.ts
-// 歌词样式。埋在控制页「歌词样式 / 背景类型」那两行切换按钮上。
+// 歌詞樣式。埋在控制頁「歌詞樣式 / 背景型別」那兩行切換按鈕上。
 //
-// 只讲四件事，都是换样式时真会碰到的：
-// 1. 每种样式有自己的一整组设置，换样式就换一整页；
-// 2. 莫奈右边那几件东西怎么关 —— 被问得最多的一个；
-// 3. 背景和歌词样式各选各的，可以随意组合；
-// 4. 大多数样式共用底部那条副字幕，它的设置在「字幕」页，对这些样式一起生效。
+// 只講四件事，都是換樣式時真會碰到的：
+// 1. 每種樣式有自己的一整組設定，換樣式就換一整頁；
+// 2. 莫奈右邊那幾件東西怎麼關 —— 被問得最多的一個；
+// 3. 背景和歌詞樣式各選各的，可以隨意組合；
+// 4. 大多數樣式共用底部那條副字幕，它的設定在「字幕」頁，對這些樣式一起生效。
 //
-// 每章都带设置直达，去的是歌词样式窗口对应的那一页 —— 画面画的也正是那个窗口。
+// 每章都帶設定直達，去的是歌詞樣式視窗對應的那一頁 —— 畫面畫的也正是那個視窗。
 
 const previewPart = (rect: PonderRelativeRect, labelKey: string): PonderAnchorSource => (
     { kind: 'relative', from: 'preview', rect, role: 'region', labelKey }
@@ -28,12 +28,12 @@ const anchors = {
     settingsPanel: settingsRegion(G.panel, 'ponder.anchors.lyricStyle.settingsPanel'),
     tabs: panelPart(G.tabs, 'ponder.anchors.lyricStyle.tabs'),
     rows: panelPart(G.rows, 'ponder.anchors.lyricStyle.rows'),
-    // 莫奈那一页上要讲的三个开关：显示歌曲描述、拖拽调整按钮、显示音频图案。
+    // 莫奈那一頁上要講的三個開關：顯示歌曲描述、拖拽調整按鈕、顯示音訊圖案。
     monetDescriptionRow: panelPart(G.rowThree, 'ponder.anchors.lyricStyle.monetDescription'),
     monetHangerRow: panelPart(G.rowSix, 'ponder.anchors.lyricStyle.monetHanger'),
     monetAudioRow: panelPart(G.rowSeven, 'ponder.anchors.lyricStyle.monetAudio'),
     backgroundPictures: panelPart(G.backgroundPictures, 'ponder.anchors.lyricStyle.backgroundPictures'),
-    // 「字幕」页：副字幕内容在第二行，模糊在第五行，最下面一组是继承歌词字体和字幕缩放。
+    // 「字幕」頁：副字幕內容在第二行，模糊在第五行，最下面一組是繼承歌詞字型和字幕縮放。
     subtitleContent: panelPart(G.rowTwo, 'ponder.anchors.lyricStyle.rowTwo'),
     subtitleBlur: panelPart(G.rowFive, 'ponder.anchors.lyricStyle.rowFive'),
     subtitleFollowsFont: panelPart(G.rowEight, 'ponder.anchors.lyricStyle.subtitleFont'),
@@ -50,7 +50,7 @@ const openStyleSettings = {
     labelKey: 'ponder.actions.openLyricStyleSettings',
 } as const;
 
-/** 第一章：换样式换的是一整页设置，不是同一组参数换个名字。 */
+/** 第一章：換樣式換的是一整頁設定，不是同一組引數換個名字。 */
 const perStyle: PonderSceneScript = {
     id: 'lyric-style-per-style',
     titleKey: 'ponder.scenes.lyricStylePerStyle',
@@ -84,7 +84,7 @@ const perStyle: PonderSceneScript = {
     ],
 };
 
-/** 第二章：莫奈右边那几件怎么关。每件一拍，预览和右栏那一行同时亮。 */
+/** 第二章：莫奈右邊那幾件怎麼關。每件一拍，預覽和右欄那一行同時亮。 */
 const monet: PonderSceneScript = {
     id: 'lyric-style-monet',
     titleKey: 'ponder.scenes.lyricStyleMonet',
@@ -144,7 +144,7 @@ const monet: PonderSceneScript = {
     ],
 };
 
-/** 第三章：背景和歌词样式是两个独立的选择。先只换背景，再只换歌词。 */
+/** 第三章：背景和歌詞樣式是兩個獨立的選擇。先只換背景，再只換歌詞。 */
 const combine: PonderSceneScript = {
     id: 'lyric-style-combine',
     titleKey: 'ponder.scenes.lyricStyleCombine',
@@ -184,7 +184,7 @@ const combine: PonderSceneScript = {
     ],
 };
 
-/** 第四章：底部那条通用副字幕，以及它在「字幕」页上的几项。 */
+/** 第四章：底部那條通用副字幕，以及它在「字幕」頁上的幾項。 */
 const subtitle: PonderSceneScript = {
     id: 'lyric-style-subtitle',
     titleKey: 'ponder.scenes.lyricStyleSubtitle',

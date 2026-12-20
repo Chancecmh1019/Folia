@@ -129,8 +129,8 @@ const hasChorusMarkers = (lyrics: LyricData | null): boolean => (
     Boolean(lyrics?.lines.some(line => line.isChorus))
 );
 
-// AMLL 官方搜索直接返回已收录的歌曲，不用再先搜网易云 / QQ 后逐个探测（#515）。
-// 按 buildAmllDbSearchQueries 的顺序搜，有结果就停；请求失败（限流、网络错误）时直接停止，不再发兜底请求。
+// AMLL 官方搜尋直接返回已收錄的歌曲，不用再先搜網易雲 / QQ 後逐個探測（#515）。
+// 按 buildAmllDbSearchQueries 的順序搜，有結果就停；請求失敗（限流、網路錯誤）時直接停止，不再發兜底請求。
 export async function searchAmllDbLyricCandidates(
     query: string,
     target: LyricMatchSearchTarget,

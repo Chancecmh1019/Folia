@@ -18,64 +18,64 @@ import {
 } from '../../../services/onlineMusic/login/loginDiagnosticReport';
 
 // src/library/core/account/providerLoginSession.service.ts
-// 一次登录（扫码，或者在浏览器里确认）从开始到结束，按固定的几步走，每一步都进时间线（同一条记录经日志端口打出）：
-//   1. 能力判定：provider 没有 auth 能力就直接失败；
-//   2. 开始：等上一轮的开始请求结算后才发（后端同一时间只允许一个码在建会话，并发的会被拒 409），等待期间又被
-//      取代就不发；拿到 key 时已被取代，就把这把 key keyed 归还；
-//   3. 就绪：显示二维码；在浏览器里确认的当场打开登录的页面（provider 自己打开的除外，打不开说是一种情况，登录接着等）；
-//      声明了有效期的 provider 由前端计时（到期先停轮询并 keyed 取消，再报「已过期」）；
-//   4. 轮询：上一次结算后 2 秒才发下一次，不会重叠。网络层的瞬时失败（transient，码在平台那边仍有效）连续
-//      PROVIDER_LOGIN_TRANSIENT_POLL_LIMIT 次以内照常接着轮询，超过才算失败。扫过码、停在已扫码一分钟还没确认，
-//      就当这一次没有确认、到期结束（平台不一定会自己报过期）；回到等待扫码就重新算；
-//   5. 确认：会话已换成登录凭据，不再取消（后端要让在途轮询继续读到确认）；确认回调（读账号）返回 false
-//      记为 account-refresh-failed；
-//   6. 失败：停掉计时器，按事实分出是哪一种情况（services/onlineMusic/login/loginFailureCase），然后自动跑一次
-//      主动自检（没扫码就过期的除外），结论放进快照，界面据此说明卡在哪一层。
-// 代次：每次 start / stop / 到期都前进，每个 await 之后先验代次，晚到的结果作废。
-// 时间线与日志里记平台的原话和抛出的错的那句话（原文）：报告会被原样贴进公开的 issue，界面已告知用户其中有哪些数据。
-// 无 React、无 window、不直接碰 omni：auth 端口、时钟、诊断环境与日志出口都由调用方注入。
+// 一次登入（掃碼，或者在瀏覽器裡確認）從開始到結束，按固定的幾步走，每一步都進時間線（同一條記錄經日誌埠打出）：
+//   1. 能力判定：provider 沒有 auth 能力就直接失敗；
+//   2. 開始：等上一輪的開始請求結算後才發（後端同一時間只允許一個碼在建會話，併發的會被拒 409），等待期間又被
+//      取代就不發；拿到 key 時已被取代，就把這把 key keyed 歸還；
+//   3. 就緒：顯示二維碼；在瀏覽器裡確認的當場開啟登入的頁面（provider 自己開啟的除外，打不開說是一種情況，登入接著等）；
+//      聲明瞭有效期的 provider 由前端計時（到期先停輪詢並 keyed 取消，再報「已過期」）；
+//   4. 輪詢：上一次結算後 2 秒才發下一次，不會重疊。網路層的瞬時失敗（transient，碼在平臺那邊仍有效）連續
+//      PROVIDER_LOGIN_TRANSIENT_POLL_LIMIT 次以內照常接著輪詢，超過才算失敗。掃過碼、停在已掃碼一分鐘還沒確認，
+//      就當這一次沒有確認、到期結束（平臺不一定會自己報過期）；回到等待掃碼就重新算；
+//   5. 確認：會話已換成登入憑據，不再取消（後端要讓在途輪詢繼續讀到確認）；確認回撥（讀賬號）返回 false
+//      記為 account-refresh-failed；
+//   6. 失敗：停掉計時器，按事實分出是哪一種情況（services/onlineMusic/login/loginFailureCase），然後自動跑一次
+//      主動自檢（沒掃碼就過期的除外），結論放進快照，介面據此說明卡在哪一層。
+// 代次：每次 start / stop / 到期都前進，每個 await 之後先驗代次，晚到的結果作廢。
+// 時間線與日誌裡記平臺的原話和丟擲的錯的那句話（原文）：報告會被原樣貼進公開的 issue，介面已告知使用者其中有哪些資料。
+// 無 React、無 window、不直接碰 omni：auth 埠、時鐘、診斷環境與日誌出口都由呼叫方注入。
 
-/** 两次轮询之间的间隔（上一个请求结算之后才开始计）。 */
+/** 兩次輪詢之間的間隔（上一個請求結算之後才開始計）。 */
 export const PROVIDER_LOGIN_POLL_INTERVAL_MS = 2000;
 
-/** 轮询连续遇到网络层瞬时失败时容忍的次数；超过才算登录失败。 */
+/** 輪詢連續遇到網路層瞬時失敗時容忍的次數；超過才算登入失敗。 */
 export const PROVIDER_LOGIN_TRANSIENT_POLL_LIMIT = 2;
 
 /**
- * 扫过码、停在已扫码这么久还没有确认，就当这一次没有确认、到期结束。平台不一定会自己报过期：2026-10-16
- * 的日志里，扫码之后平台一直回「已扫码」，3 分 46 秒里没有一次过期；确认只用了 2 秒。
+ * 掃過碼、停在已掃碼這麼久還沒有確認，就當這一次沒有確認、到期結束。平臺不一定會自己報過期：2026-10-16
+ * 的日誌裡，掃碼之後平臺一直回「已掃碼」，3 分 46 秒裡沒有一次過期；確認只用了 2 秒。
  */
 export const PROVIDER_LOGIN_SCANNED_LIMIT_MS = 60_000;
 
-/** 生成诊断报告时最多等还在跑的自检多久（自检的每一项都有自己的超时，正常十秒内结束）。 */
+/** 生成診斷報告時最多等還在跑的自檢多久（自檢的每一項都有自己的超時，正常十秒內結束）。 */
 const SELF_CHECK_REPORT_WAIT_MS = 15_000;
 
-/** idle：还没开始过；loading：正在开始；其余是平台报的状态。 */
+/** idle：還沒開始過；loading：正在開始；其餘是平臺報的狀態。 */
 export type ProviderLoginSessionPhase = 'idle' | 'loading' | LoginState['state'];
 
-/** 会话的原始状态。没有变化时保持对象身份（useSyncExternalStore 友好）。 */
+/** 會話的原始狀態。沒有變化時保持物件身份（useSyncExternalStore 友好）。 */
 export type ProviderLoginSessionSnapshot = Readonly<{
-    /** 最近一次 start 领到的会话 id（每次开始都换新）；从没 start 过为 0。 */
+    /** 最近一次 start 領到的會話 id（每次開始都換新）；從沒 start 過為 0。 */
     sessionId: number;
-    /** 最近一次 start 的 provider；从没 start 过为 null。 */
+    /** 最近一次 start 的 provider；從沒 start 過為 null。 */
     providerId: OnlineProviderId | null;
     methodId: string | null;
     phase: ProviderLoginSessionPhase;
-    /** 在浏览器里确认的登录。 */
+    /** 在瀏覽器裡確認的登入。 */
     inBrowser: boolean;
-    /** 二维码图片地址；还没拿到、或者在浏览器里确认时为空串。 */
+    /** 二維碼圖片地址；還沒拿到、或者在瀏覽器裡確認時為空串。 */
     codeImage: string;
-    /** 这一次登录的页面能不能再打开一次（provider 自己打开的不能）。 */
+    /** 這一次登入的頁面能不能再開啟一次（provider 自己開啟的不能）。 */
     canReopenLoginPage: boolean;
-    /** 诊断报告 `failure:` 那一行的形态；没扫就过期、auth 能力缺失都不算，为 null。 */
+    /** 診斷報告 `failure:` 那一行的形態；沒掃就過期、auth 能力缺失都不算，為 null。 */
     failureKind: LoginFailureKind | null;
-    /** 这一次为什么没有成功（见 contracts/account 的 LibraryLoginSessionSnapshot.failure）。 */
+    /** 這一次為什麼沒有成功（見 contracts/account 的 LibraryLoginSessionSnapshot.failure）。 */
     failure: LoginFailure | null;
-    /** 失败后的主动自检；没有失败或不需要自检时为 null。 */
+    /** 失敗後的主動自檢；沒有失敗或不需要自檢時為 null。 */
     selfCheck: LibraryLoginSelfCheck | null;
 }>;
 
-/** 登录确认时交给确认回调的事件。 */
+/** 登入確認時交給確認回撥的事件。 */
 export type ProviderLoginConfirmedEvent = {
     sessionId: number;
     providerId: OnlineProviderId;
@@ -83,9 +83,9 @@ export type ProviderLoginConfirmedEvent = {
 };
 
 /**
- * 确认回调：确认后调用，用来读账号。resolve `false` 表示确认了却没拿到登录态，会话回到 error +
- * account-refresh-failed（没读到账号）；其余返回值都算完成。回调结算时会话代次已经变了（再次 start / stop），
- * 结果被丢弃。回调抛错也是没读到账号（报告里记为 check-error）。
+ * 確認回撥：確認後呼叫，用來讀賬號。resolve `false` 表示確認了卻沒拿到登入態，會話回到 error +
+ * account-refresh-failed（沒讀到賬號）；其餘返回值都算完成。回撥結算時會話代次已經變了（再次 start / stop），
+ * 結果被丟棄。回撥拋錯也是沒讀到賬號（報告裡記為 check-error）。
  */
 export type ProviderLoginConfirmedHandler = (
     event: ProviderLoginConfirmedEvent,
@@ -95,15 +95,15 @@ export type ProviderLoginSessionDeps = {
     auth: LibraryAccountAuthPort;
     clock: LibraryAccountClock;
     diagnostics: LibraryLoginDiagnosticsEnvironment;
-    /** 省略时打到 console（前缀 [ProviderLogin]）。 */
+    /** 省略時打到 console（字首 [ProviderLogin]）。 */
     log?: LibraryAccountLogger;
-    /** 省略时确认即完成（phase 停在 confirmed）。 */
+    /** 省略時確認即完成（phase 停在 confirmed）。 */
     onConfirmed?: ProviderLoginConfirmedHandler;
 };
 
 /**
- * start 的回执：sessionId 同步可得（会话已经进入 loading）；settled 在开始请求结算后 resolve
- * （拿到二维码或开始了浏览器登录、失败或被取代），之后的进度只在快照里。
+ * start 的回執：sessionId 同步可得（會話已經進入 loading）；settled 在開始請求結算後 resolve
+ * （拿到二維碼或開始了瀏覽器登入、失敗或被取代），之後的進度只在快照裡。
  */
 export type ProviderLoginStartTicket = {
     sessionId: number;
@@ -114,34 +114,34 @@ export interface ProviderLoginSession {
     getSnapshot(): ProviderLoginSessionSnapshot;
     subscribe(listener: () => void): () => void;
     /**
-     * 停掉上一轮（keyed 取消它的会话），换新的会话 id 并开始。methodId 是 provider 声明的登录方式；
-     * 不传由 provider 取默认值。
+     * 停掉上一輪（keyed 取消它的會話），換新的會話 id 並開始。methodId 是 provider 宣告的登入方式；
+     * 不傳由 provider 取預設值。
      */
     start(providerId: OnlineProviderId, methodId?: string): ProviderLoginStartTicket;
     /**
-     * 停轮询、清计时器、不再给还在计时的登录请求计时、keyed 取消当前会话（确认后的会话不取消）。
-     * 不改阶段；只在等的时候才成立的那一种情况（浏览器没有打开）随之清掉。
+     * 停輪詢、清計時器、不再給還在計時的登入請求計時、keyed 取消當前會話（確認後的會話不取消）。
+     * 不改階段；只在等的時候才成立的那一種情況（瀏覽器沒有開啟）隨之清掉。
      */
     stop(): void;
-    /** 在浏览器里确认的登录：再打开一次登录的页面。回 false 表示没打开（或者此刻不能打开）。 */
+    /** 在瀏覽器裡確認的登入：再開啟一次登入的頁面。回 false 表示沒開啟（或者此刻不能開啟）。 */
     openLoginPage(): Promise<boolean>;
-    /** 本轮时间线 + 自检 + provider 诊断；从没 start 过时为 null。自检还在跑时先等它（有上限）。 */
+    /** 本輪時間線 + 自檢 + provider 診斷；從沒 start 過時為 null。自檢還在跑時先等它（有上限）。 */
     buildDiagnosticReport(): Promise<string | null>;
-    /** stop 并放掉全部订阅；之后的 start 不再生效。 */
+    /** stop 並放掉全部訂閱；之後的 start 不再生效。 */
     dispose(): void;
 }
 
-/** 默认日志出口。 */
+/** 預設日誌出口。 */
 export const consoleProviderLoginLogger: LibraryAccountLogger = (level, event, detail) => {
     console[level](`[ProviderLogin] ${event}`, detail);
 };
 
-// 记住活跃会话归谁：keyed 取消必须向开始会话的 provider 发，只存 key 就不知道该向谁取消。
+// 記住活躍會話歸誰：keyed 取消必須向開始會話的 provider 發，只存 key 就不知道該向誰取消。
 type ActiveLoginSession = { providerId: OnlineProviderId; key: string };
 type ScheduledTimer = { handle: LibraryTimerHandle };
 /**
- * 一轮登录自己的进度（不进快照）：扫过没有、轮询了几次、连续瞬时失败几次、还在不在等结果
- * （会话建好之后是 true，读到确认、过期、出错，或者被停下之后是 false：浏览器打不开只在这段时间里算一种情况）。
+ * 一輪登入自己的進度（不進快照）：掃過沒有、輪詢了幾次、連續瞬時失敗幾次、還在不在等結果
+ * （會話建好之後是 true，讀到確認、過期、出錯，或者被停下之後是 false：瀏覽器打不開只在這段時間裡算一種情況）。
  */
 type RoundState = {
     sessionId: number;
@@ -180,7 +180,7 @@ const sameSnapshot = (a: ProviderLoginSessionSnapshot, b: ProviderLoginSessionSn
     && a.selfCheck === b.selfCheck
 );
 
-// 轮询报 error 时进时间线的字段：平台的原话、是否瞬时、平台说的码与 HTTP 状态和要求的等待。
+// 輪詢報 error 時進時間線的欄位：平臺的原話、是否瞬時、平臺說的碼與 HTTP 狀態和要求的等待。
 const describeErrorState = (result: Extract<LoginState, { state: 'error' }>): Record<string, unknown> => ({
     message: result.message,
     transient: result.transient,
@@ -188,7 +188,7 @@ const describeErrorState = (result: Extract<LoginState, { state: 'error' }>): Re
     retryAfterMs: result.failure?.retryAfterMs,
 });
 
-// provider 不在了（例如 mod 源刚被关掉）时问它的同步问题会抛错：当它说「不」。
+// provider 不在了（例如 mod 源剛被關掉）時問它的同步問題會拋錯：當它說「不」。
 const askSafely = (ask: () => boolean): boolean => {
     try {
         return ask();
@@ -197,15 +197,15 @@ const askSafely = (ask: () => boolean): boolean => {
     }
 };
 
-/** 建一个登录会话；同一时间只有一轮在跑，再次 start 会先停掉上一轮。 */
+/** 建一個登入會話；同一時間只有一輪在跑，再次 start 會先停掉上一輪。 */
 export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): ProviderLoginSession => {
     const { auth, clock, diagnostics, onConfirmed } = deps;
     const log = deps.log ?? consoleProviderLoginLogger;
     const listeners = new Set<() => void>();
     let snapshot = INITIAL_SNAPSHOT;
-    // 代次：start / stop / 到期都前进；每个 await 之后先验代次。
+    // 代次：start / stop / 到期都前進；每個 await 之後先驗代次。
     let generation = 0;
-    // 最近一轮的时间线：失败时连同自检与 provider 的诊断一起生成报告。只保留一轮，重新开始即清空。
+    // 最近一輪的時間線：失敗時連同自檢與 provider 的診斷一起生成報告。只保留一輪，重新開始即清空。
     let timeline: LoginTimelineEvent[] = [];
     let meta: { providerId: OnlineProviderId | null; methodId: string | null; startedAt: number } = {
         providerId: null,
@@ -217,9 +217,9 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
     let scannedTimer: ScheduledTimer | null = null;
     let activeSession: ActiveLoginSession | null = null;
     let currentRound: RoundState | null = null;
-    // 还在路上的开始请求（不论结果都会结算）。新一轮开始前先等它，同一时间只让一个开始请求到后端。
+    // 還在路上的開始請求（不論結果都會結算）。新一輪開始前先等它，同一時間只讓一個開始請求到後端。
     let pendingCreate: Promise<void> | null = null;
-    // 这一轮还在跑的自检：生成报告时先等它。
+    // 這一輪還在跑的自檢：生成報告時先等它。
     let pendingSelfCheck: { sessionId: number; done: Promise<void> } | null = null;
     let lastLoggedPhase: ProviderLoginSessionPhase = 'idle';
     let disposed = false;
@@ -246,7 +246,7 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
 
     const isCurrent = (round: RoundState): boolean => round.sessionId === generation;
 
-    // 同一条记录既进时间线，也经日志端口打出（打包版可在开发者设置的日志面板里看到）。
+    // 同一條記錄既進時間線，也經日誌埠打出（打包版可在開發者設定的日誌面板裡看到）。
     const note = (event: string, detail: Record<string, unknown> = {}, level: 'info' | 'warn' = 'info'): void => {
         const at = clock.now();
         const entry = { at, event, detail: { ...detail, elapsedMs: at - meta.startedAt } };
@@ -254,7 +254,7 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
         log(level, event, { providerId: meta.providerId, ...entry.detail });
     };
 
-    // 一次没有成功的登录：事实、按事实分出的情况、发生的时刻。
+    // 一次沒有成功的登入：事實、按事實分出的情況、發生的時刻。
     const failureAt = (
         round: RoundState,
         step: LoginStep,
@@ -264,8 +264,8 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
         return { case: loginCaseOf(facts), facts, at: clock.now() };
     };
 
-    // 取消是 keyed 的，只放掉自己这一把 key；全局清空会在多客户端场景下杀掉别人正在手机上确认的会话。
-    // Fire-and-forget：关窗时不该等后端回话，取消失败最多留下一个会自己过期的会话。
+    // 取消是 keyed 的，只放掉自己這一把 key；全域性清空會在多客戶端場景下殺掉別人正在手機上確認的會話。
+    // Fire-and-forget：關窗時不該等後端回話，取消失敗最多留下一個會自己過期的會話。
     const releaseSession = (session: ActiveLoginSession | null): void => {
         if (!session) return;
         const logCancelError = (error: unknown) => {
@@ -281,19 +281,19 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
     const stop = (): void => {
         generation += 1;
         clearRoundTimers();
-        // 此刻还在计时的登录请求不再计时：没有人等它们的结果了。
+        // 此刻還在計時的登入請求不再計時：沒有人等它們的結果了。
         auth.dropRequestLimits();
         releaseSession(activeSession);
         activeSession = null;
         if (currentRound) currentRound.awaiting = false;
-        // 只在等的时候才成立的那一种情况（浏览器没有打开）随停下清掉；结束了的登录的失败留着。
+        // 只在等的時候才成立的那一種情況（瀏覽器沒有開啟）隨停下清掉；結束了的登入的失敗留著。
         if (snapshot.failure?.facts.step === 'open') update({ failure: null });
     };
 
-    // ─── 第 6 步：失败后的主动自检 ─────────────────────────────────────
+    // ─── 第 6 步：失敗後的主動自檢 ─────────────────────────────────────
 
-    // 结果按会话 id 认领（而不是代次）：失败后关窗、到期都会推进代次，但这一轮的结论仍属于这一轮；
-    // 只有新的 start 换了会话 id 才作废。
+    // 結果按會話 id 認領（而不是代次）：失敗後關窗、到期都會推進代次，但這一輪的結論仍屬於這一輪；
+    // 只有新的 start 換了會話 id 才作廢。
     const runSelfCheck = (sessionId: number, providerId: OnlineProviderId): void => {
         if (!askSafely(() => auth.canRunLoginSelfCheck(providerId))) return;
         update({ selfCheck: { status: 'running' } });
@@ -327,35 +327,35 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
         pendingSelfCheck = { sessionId, done };
     };
 
-    /** 进入失败：停计时器，记下形态与情况；有失败形态的（没扫码就过期不算），自动跑一次自检。 */
+    /** 進入失敗：停計時器，記下形態與情況；有失敗形態的（沒掃碼就過期不算），自動跑一次自檢。 */
     const fail = (
         round: RoundState,
         phase: 'error' | 'expired',
         failureKind: LoginFailureKind | null,
         failure: LoginFailure,
     ): void => {
-        // 先把计时器收掉，再说是哪一种情况：不会留下一个到点把状态改成过期的计时器。
+        // 先把計時器收掉，再說是哪一種情況：不會留下一個到點把狀態改成過期的計時器。
         clearRoundTimers();
         round.awaiting = false;
         update({ phase, failureKind, failure });
         if (failureKind !== null) runSelfCheck(round.sessionId, round.providerId);
     };
 
-    // 前端计时到点：有效期到了（'ttl'），或者停在已扫码太久（'scanned'）。先停轮询并取消会话，再报「已过期」。
+    // 前端計時到點：有效期到了（'ttl'），或者停在已掃碼太久（'scanned'）。先停輪詢並取消會話，再報「已過期」。
     const expire = (round: RoundState, source: 'ttl' | 'scanned'): void => {
         note('state', { state: 'expired', source, scanned: round.scanned, polls: round.polls });
         stop();
         fail(round, 'expired', round.scanned ? 'expired-after-scan' : null, failureAt(round, 'wait'));
     };
 
-    // ─── 第 5 步：确认 ─────────────────────────────────────────────────
+    // ─── 第 5 步：確認 ─────────────────────────────────────────────────
 
     const confirm = async (round: RoundState): Promise<void> => {
         clearRoundTimers();
         round.awaiting = false;
-        // 会话已经换成登录凭据，不该再取消：后端要让在途的轮询继续读到确认。
+        // 會話已經換成登入憑據，不該再取消：後端要讓在途的輪詢繼續讀到確認。
         activeSession = null;
-        // 确认了：之前「浏览器没有打开」的那种情况不再成立。
+        // 確認了：之前「瀏覽器沒有開啟」的那種情況不再成立。
         update({ phase: 'confirmed', failure: null, failureKind: null });
         let completed: boolean | void;
         try {
@@ -364,7 +364,7 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
                 : undefined;
         } catch (error) {
             if (!isCurrent(round)) return;
-            // 读账号这一步抛了错：报告里照旧记为 check-error，窗口说的是没读到账号（停在 account 这一步）。
+            // 讀賬號這一步拋了錯：報告裡照舊記為 check-error，視窗說的是沒讀到賬號（停在 account 這一步）。
             note('check:error', { polls: round.polls, scanned: round.scanned, ...describeLoginError(error) }, 'warn');
             fail(round, 'error', 'check-error', failureAt(round, 'account', { error }));
             return;
@@ -374,7 +374,7 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
         if (completed === false) fail(round, 'error', 'account-refresh-failed', failureAt(round, 'account'));
     };
 
-    // ─── 第 4 步：轮询 ─────────────────────────────────────────────────
+    // ─── 第 4 步：輪詢 ─────────────────────────────────────────────────
 
     const scheduleNextPoll = (round: RoundState, key: string): void => {
         checkTimer = schedule(() => { void poll(round, key); }, PROVIDER_LOGIN_POLL_INTERVAL_MS);
@@ -382,7 +382,7 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
 
     const handlePollResult = async (round: RoundState, key: string, result: LoginState): Promise<void> => {
         if (result.state === 'error' && result.transient && round.transientFailures < PROVIDER_LOGIN_TRANSIENT_POLL_LIMIT) {
-            // 没拿到平台的回答，码在平台那边仍然有效：界面保持原样，接着轮询。
+            // 沒拿到平臺的回答，碼在平臺那邊仍然有效：介面保持原樣，接著輪詢。
             round.transientFailures += 1;
             note('poll:retry', { polls: round.polls, attempt: round.transientFailures, ...describeErrorState(result) }, 'warn');
             scheduleNextPoll(round, key);
@@ -403,7 +403,7 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
             case 'waiting':
             case 'scanned':
                 update({ phase: result.state });
-                // 停在已扫码的计时从第一次读到已扫码算起；回到等待扫码（可以再扫一次）就作废，再扫码时重新算。
+                // 停在已掃碼的計時從第一次讀到已掃碼算起；回到等待掃碼（可以再掃一次）就作廢，再掃碼時重新算。
                 if (result.state === 'scanned' && scannedTimer === null) {
                     scannedTimer = schedule(() => {
                         scannedTimer = null;
@@ -418,7 +418,7 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
                 await confirm(round);
                 return;
             case 'expired':
-                // 扫过码之后才过期，多半是手机端的确认被拒了，要当失败处理。
+                // 掃過碼之後才過期，多半是手機端的確認被拒了，要當失敗處理。
                 fail(round, 'expired', round.scanned ? 'expired-after-scan' : null, failureAt(round, 'wait', { detail: result.failure }));
                 return;
             case 'error':
@@ -427,7 +427,7 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
         }
     };
 
-    // 串行轮询：上一个 check 结算之后才排下一次，不会重叠。
+    // 序列輪詢：上一個 check 結算之後才排下一次，不會重疊。
     const poll = async (round: RoundState, key: string): Promise<void> => {
         if (!isCurrent(round)) return;
         let result: LoginState;
@@ -444,9 +444,9 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
         await handlePollResult(round, key, result);
     };
 
-    // ─── 第 3 步：就绪 ─────────────────────────────────────────────────
+    // ─── 第 3 步：就緒 ─────────────────────────────────────────────────
 
-    // 只有声明了这一次登录有效期的 provider 才由前端计时；其余仍旧等平台把过期报上来。
+    // 只有聲明瞭這一次登入有效期的 provider 才由前端計時；其餘仍舊等平臺把過期報上來。
     const armTtl = (round: RoundState): void => {
         const ttlMs = auth.getLoginTtlMs(round.providerId);
         if (ttlMs === null) return;
@@ -456,11 +456,11 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
         }, ttlMs);
     };
 
-    // 浏览器打不开：登录还在等，阶段不变，只把「浏览器没有打开」交出去；已经有别的失败时不盖掉它。
-    // 这一轮已经确认、结束或被停下了，这一种情况就不成立，什么都不设。
+    // 瀏覽器打不開：登入還在等，階段不變，只把「瀏覽器沒有開啟」交出去；已經有別的失敗時不蓋掉它。
+    // 這一輪已經確認、結束或被停下了，這一種情況就不成立，什麼都不設。
     const noteOpenPageFailure = (round: RoundState, error: unknown): void => {
         if (!isCurrent(round)) {
-            // 这时已经换了一次登录：这个错不是现在这一次的，不进它的时间线，只留一行日志。
+            // 這時已經換了一次登入：這個錯不是現在這一次的，不進它的時間線，只留一行日誌。
             log('warn', 'open-page:error (an earlier sign-in)', { providerId: round.providerId, ...describeLoginError(error) });
             return;
         }
@@ -468,9 +468,9 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
         if (round.awaiting && !snapshot.failure) update({ failure: failureAt(round, 'open', { error }) });
     };
 
-    // ─── 第 2 步：开始 ─────────────────────────────────────────────────
+    // ─── 第 2 步：開始 ─────────────────────────────────────────────────
 
-    /** 发出开始请求并登记为在途；同步抛错由调用方按 start-error 处理，此时没有在途请求，不必登记。 */
+    /** 發出開始請求並登記為在途；同步拋錯由呼叫方按 start-error 處理，此時沒有在途請求，不必登記。 */
     const requestStart = (round: RoundState): Promise<{ key: string; imageUrl: string }> => {
         const request = Promise.resolve(auth.startLogin(round.providerId, round.methodId));
         const settledRequest = request.then(() => undefined, () => undefined);
@@ -481,7 +481,7 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
         return request;
     };
 
-    // ─── 一轮登录 ─────────────────────────────────────────────────────
+    // ─── 一輪登入 ─────────────────────────────────────────────────────
 
     const run = async (round: RoundState): Promise<void> => {
         note('start', { methodId: round.methodId });
@@ -495,7 +495,7 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
         try {
             if (pendingCreate) {
                 await pendingCreate;
-                // 等的时候又被更新的 start（或 stop）取代：这一轮不再开始，交给更新的那一轮。
+                // 等的時候又被更新的 start（或 stop）取代：這一輪不再開始，交給更新的那一輪。
                 if (!isCurrent(round)) return;
             }
             started = await requestStart(round);
@@ -506,8 +506,8 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
             return;
         }
         if (!isCurrent(round)) {
-            // 这一轮已被更新的 start（或 stop）取代（例如连点刷新）：把刚拿到的会话还回去，
-            // 否则它会一直占着后端直到过期。
+            // 這一輪已被更新的 start（或 stop）取代（例如連點重新整理）：把剛拿到的會話還回去，
+            // 否則它會一直佔著後端直到過期。
             releaseSession({ providerId: round.providerId, key: started.key });
             return;
         }
@@ -518,7 +518,7 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
         update({ codeImage: started.imageUrl, phase: 'waiting', canReopenLoginPage: !opensItself });
         lastLoggedPhase = 'waiting';
         note('ready');
-        // 没有东西要先看：登录一开始就把浏览器打开（provider 自己已经打开的除外）。
+        // 沒有東西要先看：登入一開始就把瀏覽器開啟（provider 自己已經開啟的除外）。
         if (round.inBrowser && !opensItself) {
             void Promise.resolve()
                 .then(() => auth.openLoginPage(round.providerId, started.key))
@@ -563,7 +563,7 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
         return { sessionId, settled: run(round) };
     };
 
-    // 在浏览器里确认的登录：让 provider 在系统浏览器里把登录的页面再打开一次。
+    // 在瀏覽器裡確認的登入：讓 provider 在系統瀏覽器裡把登入的頁面再開啟一次。
     const openLoginPage = async (): Promise<boolean> => {
         const session = activeSession;
         const round = currentRound;
@@ -574,12 +574,12 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
             noteOpenPageFailure(round, error);
             return false;
         }
-        // 这一次打开了：在「打开」这一步记下的那一条不再成立（不管 provider 给它点了什么名），别的失败不动。
+        // 這一次打開了：在「開啟」這一步記下的那一條不再成立（不管 provider 給它點了什麼名），別的失敗不動。
         if (isCurrent(round) && snapshot.failure?.facts.step === 'open') update({ failure: null });
         return true;
     };
 
-    // 等还在跑的自检（属于当前会话的那个），最多等 SELF_CHECK_REPORT_WAIT_MS。
+    // 等還在跑的自檢（屬於當前會話的那個），最多等 SELF_CHECK_REPORT_WAIT_MS。
     const waitForSelfCheck = async (): Promise<void> => {
         const pending = pendingSelfCheck;
         if (!pending || pending.sessionId !== snapshot.sessionId) return;
@@ -591,7 +591,7 @@ export const createProviderLoginSession = (deps: ProviderLoginSessionDeps): Prov
         clearTimer(timer);
     };
 
-    // 生成可以直接贴进 issue 的诊断报告：本轮时间线 + 窗口显示的情况 + 自检 + provider 自己的诊断。
+    // 生成可以直接貼進 issue 的診斷報告：本輪時間線 + 視窗顯示的情況 + 自檢 + provider 自己的診斷。
     const buildDiagnosticReport = async (): Promise<string | null> => {
         const { providerId, methodId } = meta;
         if (providerId === null) return null;

@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { PixiSongSwap } from '@/components/visualizer/pixiSongSwap';
 
 // test/unit/visualizer/pixiSongSwap.test.ts
-// tempera / lumiere 共用的两帧换歌交接：第一帧 stage、第二帧 commit；abort 立即 commit，销毁时只丢弃 staged，
-// 等交接的 promise 无论哪条路都会 settle。
+// tempera / lumiere 共用的兩幀換歌交接：第一幀 stage、第二幀 commit；abort 立即 commit，銷燬時只丟棄 staged，
+// 等交接的 promise 無論哪條路都會 settle。
 
 const createSwap = (stageResult: string | null = 'scene') => {
     const hooks = {

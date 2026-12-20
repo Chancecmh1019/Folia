@@ -40,40 +40,40 @@ import LibraryTuiPrompt, { type LibraryTuiPromptRequest } from './LibraryTuiProm
 import { useLibraryTuiDirectoryKeys } from './useLibraryTuiHomeKeyboard';
 
 // src/library/suites/tui/LibraryTuiDirectory.tsx
-// TUI 首页的目录列表（网格的 GridMap 在 TUI 里的对应物）：当前页签 / section 的条目排成等宽列表，本地文件夹排成
-// 可展开的目录树。数据与行为全部来自 Library Core：
-// - 筛选词、批选、隐藏视图是目录会话（core/directory/useLibraryDirectorySessionStore，按目录 key），与 GridMap 读写
-//   同一份——网格里筛选、选中后切到 TUI，看到的是同一个范围；筛选经命令面板（与 GridMap 同一个 useGridCommandFilter）。
-// - 「目录打开 / 关闭」：TUI 的目录视图一直开着，显示哪个目录就 openDirectory 哪个（已经打开着就接着用它的会话）；
-//   Esc 先清筛选词，再按一次是关闭目录（closeDirectory：丢掉选择与管理隐藏视图，然后重新打开一个空会话）。
-//   与网格里关掉 GridMap 丢掉会话是同一条规则。
-// - 范围 = 可见（去隐藏）→ 筛选 → 选中（useLibraryDirectoryScope）；批量动作经批量控制器（useLibraryDirectoryActions /
-//   runDirectoryBatchAction），pending 与重复提交保护在控制器里；命令面板的目录 surface 与键盘同源。
-// - 条目与 GridMap 同一个映射（core/directory/directoryItems），行由 core/directory/directoryTree 排出来。
-// 这里不引用网格的任何实现。
+// TUI 首頁的目錄列表（網格的 GridMap 在 TUI 裡的對應物）：當前頁籤 / section 的條目排成等寬列表，本地資料夾排成
+// 可展開的目錄樹。資料與行為全部來自 Library Core：
+// - 篩選詞、批選、隱藏檢視是目錄會話（core/directory/useLibraryDirectorySessionStore，按目錄 key），與 GridMap 讀寫
+//   同一份——網格里篩選、選中後切到 TUI，看到的是同一個範圍；篩選經命令面板（與 GridMap 同一個 useGridCommandFilter）。
+// - 「目錄開啟 / 關閉」：TUI 的目錄檢視一直開著，顯示哪個目錄就 openDirectory 哪個（已經開啟著就接著用它的會話）；
+//   Esc 先清篩選詞，再按一次是關閉目錄（closeDirectory：丟掉選擇與管理隱藏檢視，然後重新開啟一個空會話）。
+//   與網格里關掉 GridMap 丟掉會話是同一條規則。
+// - 範圍 = 可見（去隱藏）→ 篩選 → 選中（useLibraryDirectoryScope）；批次動作經批次控制器（useLibraryDirectoryActions /
+//   runDirectoryBatchAction），pending 與重複提交保護在控制器裡；命令面板的目錄 surface 與鍵盤同源。
+// - 條目與 GridMap 同一個對映（core/directory/directoryItems），行由 core/directory/directoryTree 排出來。
+// 這裡不引用網格的任何實現。
 
-/** 每个目录最后的焦点（行 key），切 section、打开集合再回来、换 suite 再回来都落在原来那一项上。 */
+/** 每個目錄最後的焦點（行 key），切 section、開啟集合再回來、換 suite 再回來都落在原來那一項上。 */
 const focusMemory = new Map<string, string>();
 
 type LibraryTuiDirectoryProps = {
-    /** 目录会话 key（core/home/homeSources 的 resolveHomeDirectoryKey）。 */
+    /** 目錄會話 key（core/home/homeSources 的 resolveHomeDirectoryKey）。 */
     directoryKey: string;
     hiddenScope: LibraryHiddenScope;
-    /** 当前页签 / section 的全部卡片（隐藏的也在）。 */
+    /** 當前頁籤 / section 的全部卡片（隱藏的也在）。 */
     items: LibraryHomeCard[];
     isLoading: boolean;
     emptyMessage: string;
-    /** 本地 folders / albums / artists 的批量配置（其余目录没有批量）。 */
+    /** 本地 folders / albums / artists 的批次配置（其餘目錄沒有批次）。 */
     batchConfig?: LibraryDirectoryBatchConfig;
-    /** 本地文件夹的目录树（给了就排成树）。 */
+    /** 本地資料夾的目錄樹（給了就排成樹）。 */
     directoryTrees?: LibraryDirectoryNode[];
     declaredActions: LibraryDeclaredActions;
     isInteractive: boolean;
     accentColor: string;
     isDaylight: boolean;
-    /** 打开一张卡（Enter / 双击）：交给首页动作控制器（私人 FM 直接播放，其余打开集合）。 */
+    /** 開啟一張卡（Enter / 雙擊）：交給首頁動作控制器（私人 FM 直接播放，其餘開啟集合）。 */
     onOpen: (card: LibraryHomeCard) => void;
-    /** 提示状态由页面持有（页面级的按键在提示开着时让路）。 */
+    /** 提示狀態由頁面持有（頁面級的按鍵在提示開著時讓路）。 */
     prompt: LibraryTuiPromptRequest | null;
     onPromptChange: (prompt: LibraryTuiPromptRequest | null) => void;
 };
@@ -100,13 +100,13 @@ const LibraryTuiDirectory: React.FC<LibraryTuiDirectoryProps> = ({
     const listRegionRef = useRef<HTMLDivElement>(null);
     const listRef = useListRef(null);
 
-    // 显示的就是打开着的目录：挂载、切 section 时打开它（已经打开着——例如刚从网格的 GridMap 切过来——就接着用）。
+    // 顯示的就是開啟著的目錄：掛載、切 section 時開啟它（已經開啟著——例如剛從網格的 GridMap 切過來——就接著用）。
     useEffect(() => {
         useLibraryDirectorySessionStore.getState().openDirectory(directoryKey);
     }, [directoryKey]);
 
     const { query, setQuery, port: queryPort } = useLibraryDirectoryQuery(directoryKey);
-    // 筛选框贴在列表区域上；会话里已有筛选时首次可交互就把它带出来（例如从 GridMap 切过来）。
+    // 篩選框貼在列表區域上；會話裡已有篩選時首次可互動就把它帶出來（例如從 GridMap 切過來）。
     const isFiltering = useGridCommandFilter({
         isInteractive,
         port: queryPort,
@@ -137,7 +137,7 @@ const LibraryTuiDirectory: React.FC<LibraryTuiDirectoryProps> = ({
         collapsedIds,
     }), [batchConfig?.selectionType, collapsedIds, committedQuery, directoryTrees, displayItems]);
 
-    // 焦点按行 key 记（条目是 `item:${id}`，树节点是 `node:${id}`）；找不到时落在第一行。
+    // 焦點按行 key 記（條目是 `item:${id}`，樹節點是 `node:${id}`）；找不到時落在第一行。
     const [focusedKey, setFocusedKey] = useState<string | null>(() => focusMemory.get(directoryKey) ?? null);
     const [focusKeyOwner, setFocusKeyOwner] = useState(directoryKey);
     if (focusKeyOwner !== directoryKey) {
@@ -177,7 +177,7 @@ const LibraryTuiDirectory: React.FC<LibraryTuiDirectoryProps> = ({
         else setExpanded(row, !row.expanded);
     };
 
-    /** 这一行代表的条目 id（条目是它自己；树节点是子树里显示着的全部条目）。 */
+    /** 這一行代表的條目 id（條目是它自己；樹節點是子樹裡顯示著的全部條目）。 */
     const itemIdsOfRow = (row: LibraryDirectoryRow<LibraryTuiDirectoryEntry>): string[] => (
         row.kind === 'item'
             ? [String(row.item.id)]
@@ -188,7 +188,7 @@ const LibraryTuiDirectory: React.FC<LibraryTuiDirectoryProps> = ({
         void run(action, arg);
     }, [run]);
 
-    // Ctrl+Enter：有选中时播放 / 入队选中的范围，没有时是焦点那一行（条目或树节点的子树）的全部歌。
+    // Ctrl+Enter：有選中時播放 / 入隊選中的範圍，沒有時是焦點那一行（條目或樹節點的子樹）的全部歌。
     const playScope = (enqueue: boolean) => {
         if (!batchConfig || !focused) return;
         const action = enqueue ? 'enqueue' : 'play';
@@ -253,7 +253,7 @@ const LibraryTuiDirectory: React.FC<LibraryTuiDirectoryProps> = ({
         if (prompt.kind === 'text') {
             const name = value.trim();
             if (!name) return;
-            // 没建成就留在提示里（与网格的对话框一样：只在成功之后关闭）。
+            // 沒建成就留在提示裡（與網格的對話方塊一樣：只在成功之後關閉）。
             const result = await run('create-playlist', name);
             if (result.ok) onPromptChange(null);
             return;
@@ -263,7 +263,7 @@ const LibraryTuiDirectory: React.FC<LibraryTuiDirectoryProps> = ({
         else if (prompt.id.startsWith('remove-root:')) runBatch('remove-root', prompt.id.slice('remove-root:'.length));
     };
 
-    // 命令面板的目录 surface：动作 = core 判定（与键盘、行内入口同源）∩ 这套 suite 声明的首页动作。
+    // 命令面板的目錄 surface：動作 = core 判定（與鍵盤、行內入口同源）∩ 這套 suite 宣告的首頁動作。
     const availableActions = filterDeclaredDirectorySurfaceActions(resolveDirectorySurfaceActions({
         capabilities,
         context,
@@ -346,7 +346,7 @@ const LibraryTuiDirectory: React.FC<LibraryTuiDirectoryProps> = ({
             if (batchConfig) replaceSelection(displayItems.map(item => String(item.id)));
         },
         onPlayScope: playScope,
-        // 先收起行内提示，再撤掉筛选词，最后关闭目录（丢掉选择与管理隐藏视图，重新打开一个空会话）。
+        // 先收起行內提示，再撤掉篩選詞，最後關閉目錄（丟掉選擇與管理隱藏檢視，重新開啟一個空會話）。
         onEscape: () => {
             if (prompt) {
                 onPromptChange(null);
@@ -360,7 +360,7 @@ const LibraryTuiDirectory: React.FC<LibraryTuiDirectoryProps> = ({
         },
     });
 
-    // 等 react-window 量好视口再定位：刚挂载（例如从网格切过来）时列表还没有高度。
+    // 等 react-window 量好視口再定位：剛掛載（例如從網格切過來）時列表還沒有高度。
     useEffect(() => {
         if (focusedRow < 0) return;
         const frame = window.requestAnimationFrame(() => {
@@ -389,7 +389,7 @@ const LibraryTuiDirectory: React.FC<LibraryTuiDirectoryProps> = ({
         onFocusRow: focusRow,
         onActivateRow: openRow,
         onToggleHidden: hasHideableItems ? toggleHidden : undefined,
-    // openRow 每次渲染都是新函数，但它只读当前的 rows 与回调。
+    // openRow 每次渲染都是新函式，但它只讀當前的 rows 與回撥。
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [accentColor, batchConfig, displayItems, focusRow, focusedRow, hasHideableItems, hiddenIds, isDaylight, rows, selectedIds, t, toggleHidden, typeLabel]);
 

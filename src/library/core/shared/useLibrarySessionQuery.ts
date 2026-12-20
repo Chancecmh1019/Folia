@@ -3,9 +3,9 @@ import type { LibraryQueryPort } from './session.contract';
 import { getLibraryBrowseSession, useLibraryBrowseSessionStore } from './useLibraryBrowseSessionStore';
 
 // src/library/core/shared/useLibrarySessionQuery.ts
-// renderer 的筛选词读写会话，而不是自己的组件状态：换 renderer 时筛选还在。键入仍交给命令面板：
-// renderer 把这里给出的 LibraryQueryPort 连同自己的 anchor 交给 useGridCommandFilter 注册（anchor 是 DOM，
-// 只属于 renderer，core 不碰）；挂载时会话里已有筛选就把筛选框带出来，也在那里（reopenIfFiltered）。
+// renderer 的篩選詞讀寫會話，而不是自己的元件狀態：換 renderer 時篩選還在。鍵入仍交給命令面板：
+// renderer 把這裡給出的 LibraryQueryPort 連同自己的 anchor 交給 useGridCommandFilter 註冊（anchor 是 DOM，
+// 只屬於 renderer，core 不碰）；掛載時會話裡已有篩選就把篩選框帶出來，也在那裡（reopenIfFiltered）。
 
 export const useLibrarySessionQuery = (sessionKey: string) => {
     const query = useLibraryBrowseSessionStore(state => state.sessions[sessionKey]?.query ?? '');
@@ -13,7 +13,7 @@ export const useLibrarySessionQuery = (sessionKey: string) => {
         (next: string) => useLibraryBrowseSessionStore.getState().setQuery(sessionKey, next),
         [sessionKey],
     );
-    // 端口每次现读会话，命令面板拿到的总是最新的筛选词（不经过某一次渲染的闭包）。
+    // 埠每次現讀會話，命令面板拿到的總是最新的篩選詞（不經過某一次渲染的閉包）。
     const port = useMemo<LibraryQueryPort>(() => ({
         getQuery: () => getLibraryBrowseSession(sessionKey).query,
         setQuery,

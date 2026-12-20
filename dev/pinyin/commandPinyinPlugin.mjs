@@ -4,22 +4,22 @@ import { fileURLToPath } from 'node:url';
 import { parseAst } from 'vite';
 import { containsCjk, toFullPinyin, toInitials } from './pinyinTerms.mjs';
 
-// 解析器用 Vite 自带的 parseAst（rolldown 的解析器，直接吃 TS），而不是 typescript 包：
-// 仓库里的 typescript 已经是 7.x，经典的 ts.createSourceFile / ts.forEachChild 编译器 API
-// 不在包根了（根入口只剩 version.cjs，AST 挪到 typescript/unstable/*，也没有 createSourceFile）。
-// 插件本来就跑在 Vite 里，用它自己的解析器等于零新依赖。
+// 解析器用 Vite 自帶的 parseAst（rolldown 的解析器，直接吃 TS），而不是 typescript 包：
+// 儲存庫裡的 typescript 已經是 7.x，經典的 ts.createSourceFile / ts.forEachChild 編譯器 API
+// 不在包根了（根入口只剩 version.cjs，AST 挪到 typescript/unstable/*，也沒有 createSourceFile）。
+// 外掛本來就跑在 Vite 裡，用它自己的解析器等於零新依賴。
 
 // dev/pinyin/commandPinyinPlugin.mjs
-// 构建期生成命令面板检索用的拼音字典，以 Vite 虚拟模块形式提供，不签入仓库。
+// 建置期生成命令面板檢索用的拼音字典，以 Vite 虛擬模組形式提供，不簽入儲存庫。
 //
-// 为什么是「短语 -> 拼音」的扁平字典，而不是「命令 id -> 拼音」的索引：
-// 关键词经由八种不同的工厂位置参数传进命令对象（createSettingsCommand 的第 4 个参数、
-// createVisualizerCommand 的第 4 个参数、内联对象字面量……），构建期靠静态分析把字符串归属到
-// 具体命令并不可靠；而要拿到归属就得执行 registry，那会把 React、lucide、整张模块图都拖进
-// 构建脚本。改成按短语查表后，归属交给运行时的索引构建器——它本来就握着命令对象——
-// 这个插件只需要做纯静态扫描。
+// 為什麼是「短語 -> 拼音」的扁平字典，而不是「命令 id -> 拼音」的索引：
+// 關鍵詞經由八種不同的工廠位置引數傳進命令物件（createSettingsCommand 的第 4 個引數、
+// createVisualizerCommand 的第 4 個引數、內聯物件字面量……），建置期靠靜態分析把字串歸屬到
+// 具體命令並不可靠；而要拿到歸屬就得執行 registry，那會把 React、lucide、整張模組圖都拖進
+// 建置指令碼。改成按短語查表後，歸屬交給執行時的索引建置器——它本來就握著命令物件——
+// 這個外掛只需要做純靜態掃描。
 //
-// 语言库只在 devDependencies 里，运行时零字典体积。
+// 語言庫只在 devDependencies 裡，執行時零字典體積。
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
@@ -31,14 +31,14 @@ const ZH_LOCALE_PATH = path.join(ROOT, 'src/i18n/locales/zh-TW.ts');
 const COMMANDS_DIR = path.join(ROOT, 'src/components/command-palette/commands');
 const COMMAND_FACTORIES_PATH = path.join(ROOT, 'src/components/command-palette/commandFactories.ts');
 const LIBRARY_SUITES_DIR = path.join(ROOT, 'src/library/suites');
-/** library suite 的外观动作（manifest 的 chromeActions）只能声明在这两种文件里，关键词才会生成拼音。 */
+/** library suite 的外觀動作（manifest 的 chromeActions）只能宣告在這兩種檔案裡，關鍵詞才會生成拼音。 */
 const SUITE_CHROME_FILE_NAMES = ['entry.ts', 'chromeActions.ts'];
 const VISUALIZER_DIR = path.join(ROOT, 'src/components/visualizer');
 const MODE_ENTRY_FILE = 'entry.tsx';
 
 const parse = (filePath) => parseAst(fs.readFileSync(filePath, 'utf8'), { lang: filePath.endsWith('.tsx') ? 'tsx' : 'ts' });
 
-/** 泛型 ESTree 遍历：任何带 type 的对象都当节点，数组逐个下钻。 */
+/** 泛型 ESTree 遍歷：任何帶 type 的物件都當節點，陣列逐個下鑽。 */
 const walk = (node, visit) => {
     if (!node || typeof node !== 'object') {
         return;
@@ -73,7 +73,7 @@ const propertyKeyName = (property) => {
     return null;
 };
 
-/** 在一个对象字面量里按名字找属性值，找不到返回 null。 */
+/** 在一個物件字面量裡按名字找屬性值，找不到返回 null。 */
 const findProperty = (objectExpression, name) => {
     if (objectExpression?.type !== 'ObjectExpression') {
         return null;
@@ -86,14 +86,14 @@ const findProperty = (objectExpression, name) => {
     return null;
 };
 
-/** 找到 default export 的对象字面量；locale 文件整份就是一个大对象。 */
+/** 找到 default export 的物件字面量；locale 檔案整份就是一個大物件。 */
 const findExportedObject = (program) => {
     for (const statement of program.body) {
         if (statement.type === 'ExportDefaultDeclaration' && statement.declaration?.type === 'ObjectExpression') {
             return statement.declaration;
         }
     }
-    // `const zhCN = { ... }; export default zhCN;` 这种写法：取第一个够大的对象字面量。
+    // `const zhCN = { ... }; export default zhCN;` 這種寫法：取第一個夠大的物件字面量。
     let found = null;
     walk(program, (node) => {
         if (!found && node.type === 'ObjectExpression' && node.properties.length > 5) {
@@ -103,7 +103,7 @@ const findExportedObject = (program) => {
     return found;
 };
 
-/** 收集一棵子树里所有含 CJK 的字符串字面量。 */
+/** 收集一棵子樹裡所有含 CJK 的字串字面量。 */
 const collectCjkStrings = (node, sink) => {
     walk(node, (current) => {
         if (current.type === 'Literal' && typeof current.value === 'string' && containsCjk(current.value)) {
@@ -120,8 +120,8 @@ const collectCjkStrings = (node, sink) => {
 };
 
 /**
- * zh-CN 的 commandPalette.commands 区块。整份 locale 有两千多行中文，全收会让字典膨胀十几倍
- * 却对命令检索毫无用处，所以精确走到这一个节点再收。
+ * zh-CN 的 commandPalette.commands 區塊。整份 locale 有兩千多行中文，全收會讓字典膨脹十幾倍
+ * 卻對命令檢索毫無用處，所以精確走到這一個節點再收。
  */
 const collectLocaleCommandPhrases = (sink) => {
     const sourceFile = parse(ZH_LOCALE_PATH);
@@ -137,8 +137,8 @@ const collectLocaleCommandPhrases = (sink) => {
 };
 
 /**
- * 命令定义文件里的 CJK 字面量，也就是手写的中文同义词。
- * 不区分它属于哪条命令——字典按短语查，多收几个无害。
+ * 命令定義檔案裡的 CJK 字面量，也就是手寫的中文同義詞。
+ * 不區分它屬於哪條命令——字典按短語查，多收幾個無害。
  */
 const collectCommandSynonymPhrases = (sink) => {
     const files = fs.readdirSync(COMMANDS_DIR)
@@ -149,9 +149,9 @@ const collectCommandSynonymPhrases = (sink) => {
 };
 
 /**
- * library suite 的外观动作（B2）：命令由命令面板在启动时按各 suite manifest 的 chromeActions 生成，
- * 手写的中文关键词就在 `src/library/suites/<id>/entry.ts` 或同目录的 `chromeActions.ts` 里。
- * 只扫这两种文件（不扫整个 suite：组件里的中文字面量与命令检索无关）。
+ * library suite 的外觀動作（B2）：命令由命令面板在啟動時按各 suite manifest 的 chromeActions 生成，
+ * 手寫的中文關鍵詞就在 `src/library/suites/<id>/entry.ts` 或同目錄的 `chromeActions.ts` 裡。
+ * 只掃這兩種檔案（不掃整個 suite：元件裡的中文字面量與命令檢索無關）。
  */
 const listSuiteChromeFiles = () => {
     if (!fs.existsSync(LIBRARY_SUITES_DIR)) {
@@ -167,7 +167,7 @@ const collectSuiteChromePhrases = (sink) => {
     listSuiteChromeFiles().forEach(filePath => collectCjkStrings(parse(filePath), sink));
 };
 
-/** 歌词动画模式和背景的入口文件：visualizer/<mode>/entry.tsx 与 visualizer/backgrounds/<mode>/entry.tsx。 */
+/** 歌詞動畫模式和背景的入口檔案：visualizer/<mode>/entry.tsx 與 visualizer/backgrounds/<mode>/entry.tsx。 */
 const isModeEntryPath = (filePath) => {
     const modeDir = path.dirname(filePath);
     const parentDir = path.dirname(modeDir);
@@ -183,9 +183,9 @@ const listModeEntryPaths = () => [VISUALIZER_DIR, path.join(VISUALIZER_DIR, 'bac
 ));
 
 /**
- * 切换到某个歌词动画模式或背景的那条命令，文案写在该模式自己的 entry.tsx 的 command 里
- * （commands/visualizerCommands.ts 按 registry 生成命令），所以同义词也得到那里去收。
- * 只收 command 这个属性下面的字面量：入口文件里还有显示名之类的中文，和命令检索无关。
+ * 切換到某個歌詞動畫模式或背景的那條命令，文案寫在該模式自己的 entry.tsx 的 command 裡
+ * （commands/visualizerCommands.ts 按 registry 生成命令），所以同義詞也得到那裡去收。
+ * 只收 command 這個屬性下面的字面量：入口檔案裡還有顯示名之類的中文，和命令檢索無關。
  */
 const collectModeEntryCommandPhrases = (sink) => {
     listModeEntryPaths().forEach((entryPath) => {
@@ -207,8 +207,8 @@ export const collectPhrases = () => {
 };
 
 /**
- * 确定性输出：key 排序、固定缩进。产物虽然不进 git，但确定性让 dev 下的 HMR 失效不会因为
- * 顺序抖动而产生假变更，也让「同一份源码生成同一份字典」可被测试断言。
+ * 確定性輸出：key 排序、固定縮排。產物雖然不進 git，但確定性讓 dev 下的 HMR 失效不會因為
+ * 順序抖動而產生假變更，也讓「同一份原始碼生成同一份字典」可被測試斷言。
  */
 export const renderDictionary = () => {
     const phrases = [...collectPhrases()].sort();
@@ -221,7 +221,7 @@ export const renderDictionary = () => {
     return [
         '// 由 dev/pinyin/commandPinyinPlugin.mjs 在构建期生成，不签入仓库，不要手改。',
         '// 来源：src/i18n/locales/zh-TW.ts 的 commandPalette.commands，以及',
-        '//       src/components/command-palette/commands/*.ts 和各模式 entry.tsx 的 command 里手写的中文同义词，',
+        '//       src/components/command-palette/commands/*.ts 和各模式 entry.tsx 的 command 裡手寫的中文同義詞，',
         '//       src/library/suites/*/{entry,chromeActions}.ts 里外观动作的中文关键词。',
         '',
         '/** @type {Record<string, { full: string; initials: string }>} */',
@@ -234,16 +234,16 @@ export const renderDictionary = () => {
     ].join('\n');
 };
 
-/** 源文件变了就让虚拟模块失效——否则 dev 下改了中文文案，拼音还是旧的。 */
+/** 原始檔變了就讓虛擬模組失效——否則 dev 下改了中文文案，拼音還是舊的。 */
 const WATCHED_PATHS = [ZH_LOCALE_PATH, COMMANDS_DIR, COMMAND_FACTORIES_PATH];
 
-/** `src/library/suites/<id>/entry.ts` 或 `chromeActions.ts`（新增的 suite 也算，所以按形状判断而不是按清单）。 */
+/** `src/library/suites/<id>/entry.ts` 或 `chromeActions.ts`（新增的 suite 也算，所以按形狀判斷而不是按清單）。 */
 const isSuiteChromePath = (changedPath) => (
     path.dirname(path.dirname(changedPath)) === LIBRARY_SUITES_DIR
     && SUITE_CHROME_FILE_NAMES.includes(path.basename(changedPath))
 );
 
-// 模式目录里只认入口文件：整个 visualizer 目录都算进来的话，改任何一个 renderer 都会整页刷新。
+// 模式目錄裡只認入口檔案：整個 visualizer 目錄都算進來的話，改任何一個 renderer 都會整頁重新整理。
 const isWatchedPath = (changedPath) => isSuiteChromePath(changedPath) || isModeEntryPath(changedPath) || WATCHED_PATHS.some(watched => (
     changedPath === watched || changedPath.startsWith(`${watched}${path.sep}`)
 ));

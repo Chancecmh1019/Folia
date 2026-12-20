@@ -2,27 +2,27 @@ import { describe, expect, it } from 'vitest';
 import { getCommandPaletteMatches } from '../../../src/components/command-palette/commandRegistry';
 
 // test/unit/command-palette/commandRanking.test.ts
-// 新增的模糊档，以及 input 档那个切片修复。
+// 新增的模糊檔，以及 input 檔那個切片修復。
 //
-// 既有的档位语义由 commandRegistry.test.ts 覆盖（那份文件一行没改，正是它证明了这次重构
-// 没有让任何原本能匹配的东西倒退）。这里只补它没有的两块。
+// 既有的檔位語義由 commandRegistry.test.ts 覆蓋（那份檔案一行沒改，正是它證明了這次重構
+// 沒有讓任何原本能匹配的東西倒退）。這裡只補它沒有的兩塊。
 
 const idsOf = (query: string) => getCommandPaletteMatches(query).map(match => match.command.id);
 
 describe('command ranking: fuzzy tier', () => {
     it('finds a command by a subsequence that no exact tier would match', () => {
-        // 'vslzr' 既不是任何触发词的前缀，也不是任何触发词的子串——只有子序列匹配能命中。
+        // 'vslzr' 既不是任何觸發詞的字首，也不是任何觸發詞的子串——只有子序列匹配能命中。
         const ids = idsOf('vslzr');
         expect(ids.some(id => id.startsWith('visualizer'))).toBe(true);
     });
 
     it('ranks every fuzzy hit below every tiered hit', () => {
-        // 'que' 对 queue 是 prefix 档；同一批结果里若还有靠模糊命中的命令，必须全部排在其后。
+        // 'que' 對 queue 是 prefix 檔；同一批結果裡若還有靠模糊命中的命令，必須全部排在其後。
         const matches = getCommandPaletteMatches('que');
         const queueIndex = matches.findIndex(match => match.command.id === 'queue');
 
         expect(queueIndex).toBe(0);
-        // 模糊档的分数上限是 50，分档命中的最低分远高于它，所以用分数就能区分两类。
+        // 模糊檔的分數上限是 50，分檔命中的最低分遠高於它，所以用分數就能區分兩類。
         const tieredCount = matches.filter(match => match.score > 50).length;
         matches.slice(0, tieredCount).forEach(match => expect(match.score).toBeGreaterThan(50));
     });
@@ -32,28 +32,28 @@ describe('command ranking: fuzzy tier', () => {
     });
 
     it('does not match a repeated letter that only adds up across fields', () => {
-        // 真实回归：曾经把某条命令的标题、同义词、拼音拼成一整串再做子序列匹配，
-        // 光拼音里就凑出了 12 个 z，于是 zzzzzzzzzzzz 成了合法子序列，空态再也出不来。
-        // 模糊匹配必须逐字段进行。
+        // 真實迴歸：曾經把某條命令的標題、同義詞、拼音拼成一整串再做子序列匹配，
+        // 光拼音裡就湊出了 12 個 z，於是 zzzzzzzzzzzz 成了合法子序列，空態再也出不來。
+        // 模糊匹配必須逐欄位進行。
         expect(idsOf('zzzzzzzzzzzz')).toEqual([]);
     });
 
     it('withholds the fuzzy tier from single-character queries', () => {
-        // 单字符子序列几乎命中一切，只会把列表变成噪声。一个字符仍可以走 prefix/contains。
+        // 單字元子序列幾乎命中一切，只會把列表變成噪聲。一個字元仍可以走 prefix/contains。
         const matches = getCommandPaletteMatches('q');
         expect(matches.every(match => match.score > 50)).toBe(true);
     });
 
     it('withholds the fuzzy tier from CJK queries', () => {
-        // 中文查询要么子串命中，要么结果纯属噪声——逐字子序列在中文里没有意义。
+        // 中文查詢要麼子串命中，要麼結果純屬噪聲——逐字子序列在中文裡沒有意義。
         expect(idsOf('播歌词随便凑几个字')).toEqual([]);
     });
 });
 
 describe('command ranking: input tier', () => {
     it('slices the input by words, not by raw keyword length', () => {
-        // 原实现是 query.trim().slice(keyword.length)，拿原始查询按原始关键词的字符长度切。
-        // 查询里有折叠空白时偏移就错了。
+        // 原實現是 query.trim().slice(keyword.length)，拿原始查詢按原始關鍵詞的字元長度切。
+        // 查詢裡有摺疊空白時偏移就錯了。
         const [match] = getCommandPaletteMatches('search   touhou');
 
         expect(match.command.id).toBe('search-current');
@@ -68,8 +68,8 @@ describe('command ranking: input tier', () => {
     });
 
     it('slices on the longest matching trigger of the winning command', () => {
-        // search-local 同时声明了 'local' 和 'search local'。两个都能命中 input 档，
-        // 切片必须按最长的那个来，否则剩下的输入里会多带一个词。
+        // search-local 同時聲明瞭 'local' 和 'search local'。兩個都能命中 input 檔，
+        // 切片必須按最長的那個來，否則剩下的輸入裡會多帶一個詞。
         const [match] = getCommandPaletteMatches('search local Bad Apple');
 
         expect(match.command.id).toBe('search-local');

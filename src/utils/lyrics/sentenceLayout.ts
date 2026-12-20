@@ -334,22 +334,22 @@ class SentenceLayout implements LyricLayoutUnit {
                 currentSegment += char;
                 inCjkBlock = true;
             } else if (isWestern) {
-                // Western 字符跟随当前块（不做边界分割）
+                // Western 字元跟隨當前塊（不做邊界分割）
                 currentSegment += char;
             } else if (isSpace) {
-                // 空格处理：
-                // - 全角空格 → 总是触发分割，附到前段末尾
-                // - 半角空格在 CJK 后 → 分割；其他情况跟随
+                // 空格處理：
+                // - 全形空格 → 總是觸發分割，附到前段末尾
+                // - 半形空格在 CJK 後 → 分割；其他情況跟隨
                 const isFullWidthSpace = char === '\u3000';
                 
                 if (isFullWidthSpace && currentSegment.length > 0) {
-                    // 全角空格：完成当前段
+                    // 全形空格：完成當前段
                     currentSegment += char;
                     segments.push(currentSegment);
                     currentSegment = '';
                     inCjkBlock = false;
                 } else if (inCjkBlock && currentSegment.length > 0) {
-                    // 半角空格在 CJK 块中：检查前一个字符
+                    // 半形空格在 CJK 塊中：檢查前一個字元
                     const lastChar = currentSegment[currentSegment.length - 1];
                     if (CJK_REGEX.test(lastChar)) {
                         currentSegment += char;
@@ -362,7 +362,7 @@ class SentenceLayout implements LyricLayoutUnit {
                 } else if (currentSegment.length === 0 && segments.length > 0) {
                     segments[segments.length - 1] += char;
                 } else {
-                    // 其他情况的空格，跟随
+                    // 其他情況的空格，跟隨
                     currentSegment += char;
                 }
             } else {

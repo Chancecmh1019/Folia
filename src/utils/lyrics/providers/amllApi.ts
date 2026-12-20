@@ -1,12 +1,12 @@
 import type { AmllDbPlatform } from '../../../types';
 
 // src/utils/lyrics/providers/amllApi.ts
-// AMLL TTML DB 官方 API 客户端：https://amll.dev/reference/http-api/overview
+// AMLL TTML DB 官方 API 客戶端：https://amll.dev/reference/http-api/overview
 //
-// 请求路径：
-// - 网页版由浏览器直连（API 返回 CORS *）。不经 /api/lyric-proxy：经代理时所有用户共用出口 IP，
-//   容易撞上官方单 IP 平均 50 次/秒的限流。浏览器不允许改 UA，网页版请求带的是浏览器自己的 UA。
-// - Electron 走主进程代理，带上可识别的 UA（#515），方便上游区分官方构建和 fork。
+// 請求路徑：
+// - 網頁版由瀏覽器直連（API 返回 CORS *）。不經 /api/lyric-proxy：經代理時所有使用者共用出口 IP，
+//   容易撞上官方單 IP 平均 50 次/秒的限流。瀏覽器不允許改 UA，網頁版請求帶的是瀏覽器自己的 UA。
+// - Electron 走主程序代理，帶上可識別的 UA（#515），方便上游區分官方建置和 fork。
 
 const AMLL_API_BASE_URL = 'https://api.amll.dev';
 const AMLL_API_TIMEOUT_MS = 5000;
@@ -16,7 +16,7 @@ const PLATFORM_QUERY_KEYS: Record<AmllDbPlatform, string> = {
     qq: 'qqMusicId',
 };
 
-// 官方 API 的歌曲条目。搜索接口不返回 lyrics / format 字段。
+// 官方 API 的歌曲條目。搜尋介面不返回 lyrics / format 欄位。
 export interface AmllApiSongItem {
     id: number;
     filename: string;
@@ -46,13 +46,13 @@ export interface AmllApiSearchPage {
     };
 }
 
-// 同一平台传多个 ID 时官方按交集匹配，所以一次只查一个 ID
+// 同一平臺傳多個 ID 時官方按交集匹配，所以一次只查一個 ID
 export const buildAmllApiLyricsUrl = (platform: AmllDbPlatform, musicId: number | string): string => (
     `${AMLL_API_BASE_URL}/v1/lyrics/get?${new URLSearchParams({ [PLATFORM_QUERY_KEYS[platform]]: String(musicId) })}`
 );
 
-// q：按词匹配曲名、歌手、专辑和歌词正文，多个词之间取交集，不分大小写和顺序。
-// musicName / artistName：分别模糊包含曲名、歌手，参数之间取交集；不会匹配到歌词正文。
+// q：按詞匹配曲名、歌手、專輯和歌詞正文，多個詞之間取交集，不分大小寫和順序。
+// musicName / artistName：分別模糊包含曲名、歌手，引數之間取交集；不會匹配到歌詞正文。
 export type AmllApiSearchParams = { q: string } | { musicName: string; artistName?: string };
 
 export const buildAmllApiSearchUrl = (params: AmllApiSearchParams, pageSize: number): string => {
@@ -66,7 +66,7 @@ export const buildAmllApiSearchUrl = (params: AmllApiSearchParams, pageSize: num
     return `${AMLL_API_BASE_URL}/v1/lyrics/search?${search}`;
 };
 
-// 例：Folia/0.7.16-537fa57。单测等没有构建常量的环境返回 null。
+// 例：Folia/0.7.16-537fa57。單測等沒有建置常量的環境返回 null。
 function getAmllApiUserAgent(): string | null {
     if (typeof __APP_VERSION__ === 'undefined') {
         return null;
@@ -93,8 +93,8 @@ async function requestAmllApi(url: string): Promise<{ status: number; bodyText: 
     return { status: response.status, bodyText: await response.text() };
 }
 
-// 返回 { status, data } 里的 data。未收录（404）、限流（429）和其他非 200 都返回 null，不重试；
-// 网络错误、超时和响应体不是 JSON 时抛出，由调用方记日志。
+// 返回 { status, data } 裡的 data。未收錄（404）、限流（429）和其他非 200 都返回 null，不重試；
+// 網路錯誤、超時和響應體不是 JSON 時丟擲，由呼叫方記日誌。
 export async function getAmllApiData<T>(url: string): Promise<T | null> {
     const { status, bodyText } = await requestAmllApi(url);
     if (status === 429) {

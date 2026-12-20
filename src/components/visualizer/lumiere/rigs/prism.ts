@@ -5,18 +5,18 @@ import type { LumiereProfile } from '../types';
 import { familyOf, GLARE, rig, shaft, standardArt, STARFALL } from './base';
 
 // src/components/visualizer/lumiere/rigs/prism.ts
-// 棱镜族（色散）：白光经棱镜、晶片、水滴分成光谱。光谱色由色散模块按截面位置给出，饱和度受控。
-// 排版 4 横 / 3 竖 / 3 纵横。
+// 稜鏡族（色散）：白光經稜鏡、晶片、水滴分成光譜。光譜色由色散模組按截面位置給出，飽和度受控。
+// 排版 4 橫 / 3 豎 / 3 縱橫。
 const prism = familyOf('prism', { starfall: { ...STARFALL, rain: 50 } });
 
 const sparks = ({ aspect, random }: { aspect: number; random: () => number }) => scatteredSparks({ aspect, count: 16, random, delay: 0.3 });
 
-/** 一道光谱色的细光束（谱线、合光用）。 */
+/** 一道光譜色的細光束（譜線、合光用）。 */
 const tinted = (tint: [number, number, number], overrides: Parameters<typeof shaft>[0]) => shaft({
     spread: 0.012, width: 0.012, length: 1.4, intensity: 0.7, streaks: 0.2, streakFreq: 3, core: 0.7, sway: undefined, tint, ...overrides,
 });
 
-/** 分光（l）：一束白光从左边射进三棱镜，出射成一扇光谱，字落在光谱上。 */
+/** 分光（l）：一束白光從左邊射進三稜鏡，出射成一扇光譜，字落在光譜上。 */
 export const prismSplit = prism({
     kind: 'prism-split',
     label: '分光',
@@ -36,7 +36,7 @@ export const prismSplit = prism({
     decay: { strength: 1.2, delay: 0.8 },
 });
 
-/** 光谱带（n）：一条横贯画面的连续光谱带，字在带上。 */
+/** 光譜帶（n）：一條橫貫畫面的連續光譜帶，字在帶上。 */
 export const prismBand = prism({
     kind: 'prism-band',
     label: '光譜帶',
@@ -48,7 +48,7 @@ export const prismBand = prism({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 虹边（q）：顶光的边缘带一点点色散彩边。 */
+/** 虹邊（q）：頂光的邊緣帶一點點色散彩邊。 */
 export const prismFringe = prism({
     kind: 'prism-fringe',
     label: '虹邊',
@@ -63,7 +63,7 @@ export const prismFringe = prism({
     decay: { strength: 0.7, delay: 1.4 },
 });
 
-/** 碎晶（l）：散落的晶片各自折射出一小束光谱。 */
+/** 碎晶（l）：散落的晶片各自折射出一小束光譜。 */
 export const prismShard = prism({
     kind: 'prism-shard',
     label: '碎晶',
@@ -83,7 +83,7 @@ export const prismShard = prism({
     decay: { strength: 1.3, delay: 0.7 },
 });
 
-/** 谱线（q）：暗场里一排竖直的发射谱线，字像是谱线的标注。 */
+/** 譜線（q）：暗場裡一排豎直的發射譜線，字像是譜線的標註。 */
 export const prismLines = prism({
     kind: 'prism-lines',
     label: '譜線',
@@ -101,7 +101,7 @@ export const prismLines = prism({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 合光（n）：红绿蓝三束光汇到一点，合成一束白光往前走。 */
+/** 合光（n）：紅綠藍三束光匯到一點，合成一束白光往前走。 */
 export const prismMerge = prism({
     kind: 'prism-merge',
     label: '合光',
@@ -117,12 +117,12 @@ export const prismMerge = prism({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 分束（n）：一束光进入立方分光镜，一路直行、一路向下。 */
+/** 分束（n）：一束光進入立方分光鏡，一路直行、一路向下。 */
 export const prismCube = prism({
     kind: 'prism-cube',
     label: '分束',
     mood: 'neutral',
-    // 射程按高度单位算，光源 x 是画面宽度的比例：入射光要走到分光镜中心，得乘画幅比。
+    // 射程按高度單位算，光源 x 是畫面寬度的比例：入射光要走到分光鏡中心，得乘畫幅比。
     light: ({ aspect }) => rig([
         shaft({ x: -0.02, y: 0.34, angle: 0, spread: 0.01, width: 0.03, length: 3, intensity: 0.9, streaks: 0.2, sway: undefined, reach: (0.42 + 0.02) * aspect }),
         shaft({ x: 0.42, y: 0.34, angle: 0, spread: 0.01, width: 0.03, length: 3, intensity: 0.7, streaks: 0.2, sway: undefined, spectrum: 0.3 }),
@@ -134,7 +134,7 @@ export const prismCube = prism({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 虹扇（l）：色散光扇绕光源缓慢转动。 */
+/** 虹扇（l）：色散光扇繞光源緩慢轉動。 */
 export const prismWheel = prism({
     kind: 'prism-wheel',
     label: '虹扇',
@@ -148,7 +148,7 @@ export const prismWheel = prism({
     decay: { strength: 1.2, delay: 0.8 },
 });
 
-/** 虹霓（q）：雨后的光，一道淡淡的虹与霓。 */
+/** 虹霓（q）：雨後的光，一道淡淡的虹與霓。 */
 export const prismDroplet = prism({
     kind: 'prism-droplet',
     label: '虹霓',
@@ -162,7 +162,7 @@ export const prismDroplet = prism({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 扫谱（n）：光谱带像扫描一样沿字行扫过。 */
+/** 掃譜（n）：光譜帶像掃描一樣沿字行掃過。 */
 export const prismSweep = prism({
     kind: 'prism-sweep',
     label: '掃譜',

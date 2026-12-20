@@ -22,7 +22,7 @@ import { resetSongNotesBroadcast } from '@/components/song-notes/songNotesBroadc
 import type { SongResult } from '@/types';
 
 // test/unit/song-notes/songNotesFile.test.ts
-// 第三阶段：「时刻」自己的文件（导出再读回来）、「音乐笔记」模组导出的 JSON（v1 / v2）与它的库、只添加缺少的导入。
+// 第三階段：「時刻」自己的檔案（匯出再讀回來）、「音樂筆記」模組匯出的 JSON（v1 / v2）與它的庫、只新增缺少的匯入。
 
 const song = (id: number, name = `song ${id}`): SongResult => ({
     id,

@@ -8,13 +8,13 @@ import '../../dev/probes/homeBehavior/probeApi';
 import { BRAVAIS_NARROW_SEAM_VIEWPORT, homeGroupTab, selectOnlinePage } from './bravaisHomeNav';
 
 // test/component/bravaisHome.spec.ts
-// B9 bravais 首页的组件用例（homeBehavior 探针 + setSuite('bravais')），覆盖参数化用例（homeBehavior.spec）摸不到的
-// bravais 专属界面：换页的整墙出场 / 入场与 F6、私人 FM 直接播放、本地三行是缝里的二级切换（不换层）、目录树面板
-// （批量模式：墙退化为有限拼贴、点卡片只切换选中、批量按键、确认态、关面板丢掉选择）、管理隐藏视图与眼睛按钮、
-// 缝里的全局搜索（提交走 onSearchCommitted）、本地「⋯」与 Navidrome 刷新。
-// 首页是两级页签：缝里一级是组（Folia、当前在线音源、本地、Navidrome），在线组的歌单 / 电台 / 专辑是缝里的二级切换
-// （bravaisHomeNav 的 selectOnlinePage：先确保在在线组，再点二级）。
-// 墙是虚拟化的：只找此刻在 DOM 里的磁贴；探针左下角的 DEV 浮层可能盖住磁贴，点磁贴用派发点击（同一个 onClick）。
+// B9 bravais 首頁的元件用例（homeBehavior 探針 + setSuite('bravais')），覆蓋引數化用例（homeBehavior.spec）摸不到的
+// bravais 專屬介面：換頁的整牆出場 / 入場與 F6、私人 FM 直接播放、本地三行是縫裡的二級切換（不換層）、目錄樹面板
+// （批次模式：牆退化為有限拼貼、點卡片只切換選中、批次按鍵、確認態、關面板丟掉選擇）、管理隱藏檢視與眼睛按鈕、
+// 縫裡的全域性搜尋（提交走 onSearchCommitted）、本地「⋯」與 Navidrome 重新整理。
+// 首頁是兩級頁籤：縫裡一級是組（Folia、當前線上音源、本地、Navidrome），線上組的歌單 / 電臺 / 專輯是縫裡的二級切換
+// （bravaisHomeNav 的 selectOnlinePage：先確保在線上組，再點二級）。
+// 牆是虛擬化的：只找此刻在 DOM 裡的磁貼；探針左下角的 DEV 浮層可能蓋住磁貼，點磁貼用派發點選（同一個 onClick）。
 
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const seam = (page: Page) => page.locator('[data-bravais-seam]');
@@ -36,12 +36,12 @@ const mountBravais = async (mount: (id: string) => Promise<unknown>, page: Page)
     await settled(page);
 };
 
-/** fb3：二级切换（在线组的页、本地三行、Navidrome 的 section）只有激活项有文字，按 role / 可访问名（全名）找；只在中段里找，
- * 免得撞上同名的一级页签（Albums）。 */
+/** fb3：二級切換（線上組的頁、本地三行、Navidrome 的 section）只有啟用項有文字，按 role / 可訪問名（全名）找；只在中段裡找，
+ * 免得撞上同名的一級頁籤（Albums）。 */
 const section = (page: Page, name: string) => seam(page).locator('[data-bravais-home-body]').getByRole('tab', { name, exact: true });
 
-/** fb3：工具格固定四格，其余在「⋯」菜单里；方案 C 起目录、导入、刷新这些按优先级在工具格上面的本页一组里直接成格
- *  （放不下才进「⋯」）。本页一组里有就点它，否则打开菜单点那一项。 */
+/** fb3：工具格固定四格，其餘在「⋯」選單裡；方案 C 起目錄、匯入、重新整理這些按優先順序在工具格上面的本頁一組裡直接成格
+ *  （放不下才進「⋯」）。本頁一組裡有就點它，否則開啟選單點那一項。 */
 const runMenuItem = async (page: Page, id: string) => {
     const cell = seam(page).locator(`[data-bravais-page-tools] [data-bravais-seam-action="${id}"]`);
     if (await cell.count() > 0) {
@@ -59,7 +59,7 @@ const showLocal = async (page: Page) => {
     await expect(page.locator('.bravais-tile[data-library-card^="card:folder:"]').first()).toBeAttached();
 };
 
-// 按首页窄缝（120px）写的用例：视口钉在宽信息条的阈值（1100px）以下。
+// 按首頁窄縫（120px）寫的用例：視口釘在寬資訊條的閾值（1100px）以下。
 test.use({ viewport: BRAVAIS_NARROW_SEAM_VIEWPORT });
 
 test.describe('[bravais-only] home', () => {
@@ -68,8 +68,8 @@ test.describe('[bravais-only] home', () => {
     });
 
     test('switching pages lifts the whole wall off and lands the next one; F6 cycles the pages', async ({ page }) => {
-        // 整墙出场 / 入场：内容层先抬起（出场的 WAAPI 动画往上抬 90 个世界单位），翻牌期间 stage 挂着 settling。
-        // 点之前先装一个逐帧计数（记下同时在跑的「抬起」动画最多有几个）。
+        // 整牆出場 / 入場：內容層先抬起（出場的 WAAPI 動畫往上抬 90 個世界單位），翻牌期間 stage 掛著 settling。
+        // 點之前先裝一個逐幀計數（記下同時在跑的「抬起」動畫最多有幾個）。
         await page.evaluate(() => {
             const probe = window as unknown as { __b9Lifted: number };
             probe.__b9Lifted = 0;
@@ -92,7 +92,7 @@ test.describe('[bravais-only] home', () => {
         await expect(page.locator('.bravais-tile[data-library-card^="card:album:"]').first()).toBeAttached();
         await expect(page.locator('.bravais-tile[data-library-card^="card:playlist:"]')).toHaveCount(0);
 
-        // F6 按页一个个轮（不按组）：在线组的最后一页（专辑）之后是本地，一级页签跟着换组；Shift+F6 回到专辑。
+        // F6 按頁一個個輪（不按組）：線上組的最後一頁（專輯）之後是本地，一級頁籤跟著換組；Shift+F6 回到專輯。
         await expect(homeGroupTab(page, 'online')).toHaveAttribute('aria-selected', 'true');
         await page.keyboard.press('F6');
         await expect(stage(page)).toHaveAttribute('data-bravais-layer', 'home:local');
@@ -120,7 +120,7 @@ test.describe('[bravais-only] home', () => {
     test('the local rows switch inside the seam without changing the layer', async ({ page }) => {
         await showLocal(page);
         await expect(section(page, 'Folders')).toHaveAttribute('aria-selected', 'true');
-        // fb3：只有激活项显示竖排文字，其余只有图标（全名在 aria-label / title）。
+        // fb3：只有啟用項顯示豎排文字，其餘只有圖示（全名在 aria-label / title）。
         await expect(section(page, 'Folders').locator('.is-label')).toHaveText('Folders');
         await expect(section(page, 'Albums').locator('.is-label')).toHaveCount(0);
         await expect(section(page, 'Albums')).toHaveAttribute('title', 'Albums');
@@ -140,26 +140,26 @@ test.describe('[bravais-only] home', () => {
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'panel');
         await expect(seam(page).locator('[data-bravais-directory="home:local"]')).toBeVisible();
         await settled(page);
-        // 面板一打开就是批量模式：墙上每张卡都只有一份（有限拼贴），全都还没选中、灰着。
+        // 面板一開啟就是批次模式：牆上每張卡都只有一份（有限拼貼），全都還沒選中、灰著。
         const folderKeys = HOME_LOCAL_FOLDER_IDS.map(id => `card:folder:${id}`);
         await expect.poll(() => page.locator('.bravais-tile[data-library-card]').evaluateAll(
             elements => elements.map(element => element.getAttribute('data-library-card')).sort(),
         )).toEqual([...folderKeys].sort());
         await expect(page.locator('.bravais-tile[data-library-card][data-bravais-dimmed]')).toHaveCount(folderKeys.length);
 
-        // 点卡片只切换选中，绝不进入文件夹。
+        // 點卡片只切換選中，絕不進入資料夾。
         const beta = `card:folder:${homeFolderId('Music/Beta')}`;
         await card(page, beta).locator('article').dispatchEvent('click');
         await expect(card(page, beta)).not.toHaveAttribute('data-bravais-dimmed', /.*/);
         await expect(card(page, beta).locator('[data-bravais-selected]')).toHaveCount(1);
         expect(await stack(page)).toEqual([]);
         await expect.poll(async () => (await batchScope(page))?.itemIds).toEqual([homeFolderId('Music/Beta')]);
-        // 树上对应的节点跟着勾上（上层是部分）。
+        // 樹上對應的節點跟著勾上（上層是部分）。
         await expect(seam(page).locator(`[data-bravais-dir-row="item:${homeFolderId('Music/Beta')}"] [role="checkbox"]`)).toHaveAttribute('aria-checked', 'true');
         await expect(seam(page).locator('[data-bravais-dir-row]').filter({ has: page.locator('strong', { hasText: /^Music$/ }) })
             .locator('[role="checkbox"]')).toHaveAttribute('aria-checked', 'mixed');
 
-        // Ctrl+A 全选，Ctrl+Enter 播放所选，Delete 先翻成确认态，Esc 撤销确认态。
+        // Ctrl+A 全選，Ctrl+Enter 播放所選，Delete 先翻成確認態，Esc 撤銷確認態。
         await page.keyboard.press('Control+a');
         await expect.poll(async () => (await batchScope(page))?.itemIds.length).toBe(folderKeys.length);
         await page.evaluate(() => window.__homeProbe!.clearLog());
@@ -171,7 +171,7 @@ test.describe('[bravais-only] home', () => {
         await expect(seam(page).locator('[data-bravais-form-id="remove"]')).toHaveCount(0);
         expect(await page.evaluate(() => window.__homeProbe!.localSongIds())).toHaveLength(8);
 
-        // Esc 阶梯：先清掉点卡片时落下的键盘焦点，再关面板 = 退出批量模式：选择清空，墙翻回无限拼贴（不再灰）。
+        // Esc 階梯：先清掉點卡片時落下的鍵盤焦點，再關面板 = 退出批次模式：選擇清空，牆翻回無限拼貼（不再灰）。
         await page.keyboard.press('Escape');
         await expect(page.locator('[data-bravais-focused]')).toHaveCount(0);
         await page.keyboard.press('Escape');
@@ -198,7 +198,7 @@ test.describe('[bravais-only] home', () => {
     });
 
     test('manage hidden flips the hidden cards up greyed; hidden-only narrows it; Escape leaves the view', async ({ page }) => {
-        // 无限墙上同一张卡有好几份，挑此刻整张在视口里、没被缝挡住的那一份。
+        // 無限牆上同一張卡有好幾份，挑此刻整張在視口裡、沒被縫擋住的那一份。
         const ownedSlot = await page.evaluate(() => {
             const seamRect = document.querySelector('[data-bravais-seam]')!.getBoundingClientRect();
             const copies = [...document.querySelectorAll<HTMLElement>('.bravais-tile[data-library-card="card:playlist:owned"]')];
@@ -210,12 +210,12 @@ test.describe('[bravais-only] home', () => {
         });
         expect(ownedSlot).not.toBeNull();
         const owned = page.locator(`[data-bravais-slot="${ownedSlot}"]`);
-        // 平时没有眼睛按钮（悬停也不出现），只有「管理隐藏」里才有。
+        // 平時沒有眼睛按鈕（懸停也不出現），只有「管理隱藏」裡才有。
         await owned.hover();
         await expect(owned.locator('[data-bravais-action="toggle-hidden"]')).toBeHidden();
 
         await runMenuItem(page, 'manage-hidden');
-        // 管理模式里点眼睛隐藏一张：变灰留在原地。
+        // 管理模式裡點眼睛隱藏一張：變灰留在原地。
         await settled(page);
         await expect(owned.locator('[data-bravais-action="toggle-hidden"]')).toBeVisible();
         await owned.locator('[data-bravais-action="toggle-hidden"]').click();
@@ -224,7 +224,7 @@ test.describe('[bravais-only] home', () => {
         await expect(stage(page)).toHaveClass(/is-managing-hidden/);
         await settled(page);
         await expect(owned).toHaveAttribute('data-bravais-dimmed', 'true');
-        // 原地取消隐藏：变色不重排。
+        // 原地取消隱藏：變色不重排。
         const slot = await owned.getAttribute('data-bravais-slot');
         await owned.locator('[data-bravais-action="toggle-hidden"]').dispatchEvent('click');
         await expect(page.locator(`[data-bravais-slot="${slot}"]`)).not.toHaveAttribute('data-bravais-dimmed', /.*/);
@@ -251,8 +251,8 @@ test.describe('[bravais-only] home', () => {
         await page.evaluate(() => window.__homeProbe!.clearLog());
         await input.fill('blue train');
         await input.press('Enter');
-        // 在线页签的来源是当前 provider，不是页签名；提交前先真的搜过一次（搜索 store 里有这次的结果），
-        // 否则历史恢复查不到缓存，搜索页永远显示无结果。
+        // 線上頁籤的來源是當前 provider，不是頁簽名；提交前先真的搜過一次（搜尋 store 裡有這次的結果），
+        // 否則歷史恢復查不到快取，搜尋頁永遠顯示無結果。
         await expect.poll(async () => (await calls(page, 'searchCommitted')).map(call => [call.text, call.key])).toEqual([['blue train', PROBE_PROVIDER_A]]);
         expect(await page.evaluate(async () => {
             const modulePath = '/src/stores/useSearchNavigationStore.ts';
@@ -268,8 +268,8 @@ test.describe('[bravais-only] home', () => {
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home');
     });
 
-    // 设计稿 §7.6：每面墙都有当前页过滤——首页各页签也一样。墙上直接打字进缝里的输入位（窄缝里，平时不占地方），
-    // 过滤词是这一页的目录会话 query；它只收窄当前墙，不发 provider 请求。搜索在线平台是另一个入口（⌕ / `/`）。
+    // 設計稿 §7.6：每面牆都有當前頁過濾——首頁各頁籤也一樣。牆上直接打字進縫裡的輸入位（窄縫裡，平時不佔地方），
+    // 過濾詞是這一頁的目錄會話 query；它只收窄當前牆，不發 provider 請求。搜尋線上平臺是另一個入口（⌕ / `/`）。
     const filterField = (page: Page) => seam(page).locator('[data-bravais-input-kind="filter"]');
     const filterInput = (page: Page) => seam(page).locator('[data-bravais-filter-input]');
     const wallCards = (page: Page) => page.locator('.bravais-tile[data-library-card]').evaluateAll(
@@ -286,16 +286,16 @@ test.describe('[bravais-only] home', () => {
         await page.keyboard.type('wned');
         await expect(filterInput(page)).toHaveValue('owned');
         await expect.poll(() => page.evaluate(() => window.__homeProbe!.getQuery())).toBe('owned');
-        // 缝还是首页窄缝（不是搜索），墙退化为有限拼贴：只剩匹配的那张、不重复。
+        // 縫還是首頁窄縫（不是搜尋），牆退化為有限拼貼：只剩匹配的那張、不重複。
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home');
         await settled(page);
         await expect.poll(() => wallCards(page)).toEqual(['card:playlist:owned']);
         await expect(filterField(page).locator('[data-bravais-filter-count]')).toHaveText('1 / 5');
-        // 过滤不发请求、不走搜索提交。
+        // 過濾不發請求、不走搜尋提交。
         expect(await page.evaluate(() => window.__homeProbe!.requests())).toEqual([]);
         expect(await calls(page, 'searchCommitted')).toEqual([]);
 
-        // Esc：先清空（翻回无限拼贴），再结束输入（输入位收起，窄缝不留它）。
+        // Esc：先清空（翻回無限拼貼），再結束輸入（輸入位收起，窄縫不留它）。
         await page.keyboard.press('Escape');
         await expect.poll(() => page.evaluate(() => window.__homeProbe!.getQuery())).toBe('');
         await settled(page);
@@ -308,7 +308,7 @@ test.describe('[bravais-only] home', () => {
     });
 
     test('search and filter are told apart: the online search is its own box, the page filter its own line', async ({ page }) => {
-        // 搜索在线平台：`/`（或工具格的 ⌕）把缝换成搜索态——放大镜、带框的输入框、「搜索在线平台」、面包屑「书库 › 搜索」。
+        // 搜尋線上平臺：`/`（或工具格的 ⌕）把縫換成搜尋態——放大鏡、帶框的輸入框、「搜尋線上平臺」、麵包屑「書庫 › 搜尋」。
         await blur(page);
         await page.keyboard.press('/');
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'search');
@@ -320,13 +320,13 @@ test.describe('[bravais-only] home', () => {
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home');
         await expect(seam(page).locator('.bravais-seam-tools [data-bravais-seam-action="search"]')).toHaveAttribute('aria-label', 'Search online platforms');
 
-        // 过滤当前页：「⋯」里的「过滤当前页」（或直接打字）在窄缝里叫出下划线输入位，缝不换形态。
+        // 過濾當前頁：「⋯」裡的「過濾當前頁」（或直接打字）在窄縫裡叫出下劃線輸入位，縫不換形態。
         await runMenuItem(page, 'filter');
         await expect(filterInput(page)).toBeFocused();
         await expect(filterInput(page)).toHaveAttribute('placeholder', 'Filter this page');
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home');
         await expect(seam(page).locator('[data-bravais-input-kind="search"]')).toHaveCount(0);
-        // 输入位里 `/` 只是一个字符（焦点在输入框里，不开搜索）。
+        // 輸入位裡 `/` 只是一個字元（焦點在輸入框裡，不開搜尋）。
         await page.keyboard.type('a/b');
         await expect(filterInput(page)).toHaveValue('a/b');
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home');
@@ -346,15 +346,15 @@ test.describe('[bravais-only] home', () => {
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'panel');
         const panelInput = seam(page).locator('[data-bravais-directory] [data-bravais-filter-input]');
         await expect(panelInput).toHaveValue('beta');
-        // 面板里 `/` 是过滤字符（批量模式不开搜索）。
+        // 面板裡 `/` 是過濾字元（批次模式不開搜尋）。
         await blur(page);
         await page.keyboard.press('/');
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'panel');
         await expect(panelInput).toHaveValue('beta/');
         await page.keyboard.press('Backspace');
         await expect(panelInput).toHaveValue('beta');
-        // 结束输入，Esc 阶梯关面板（退出批量模式）：选择丢掉，过滤词留着。
-        // （先清掉 ↓ 落下的键盘焦点，再关面板。）
+        // 結束輸入，Esc 階梯關面板（退出批次模式）：選擇丟掉，過濾詞留著。
+        // （先清掉 ↓ 落下的鍵盤焦點，再關面板。）
         await blur(page);
         if (await page.locator('.bravais-tile[data-bravais-focused]').count() > 0) {
             await page.keyboard.press('Escape');
@@ -369,7 +369,7 @@ test.describe('[bravais-only] home', () => {
     test('the local seam menu imports a folder; the Navidrome seam refreshes the overview', async ({ page }) => {
         await showLocal(page);
         await page.evaluate(() => window.__homeProbe!.clearLog());
-        // 方案 C：导入文件夹在工具格上面的本页一组里直接成格。
+        // 方案 C：匯入資料夾在工具格上面的本頁一組裡直接成格。
         await expect(seam(page).locator('[data-bravais-page-tools] [data-bravais-seam-action="home-import-folder"]')).toBeVisible();
         await runMenuItem(page, 'home-import-folder');
         await expect.poll(async () => (await calls(page, 'service')).map(call => call.key)).toEqual(['importFolder']);
@@ -386,18 +386,18 @@ test.describe('[bravais-only] home', () => {
     });
 });
 
-// 合并 B8 后：从首页打开集合（B7）/ 歌手页（B8）再返回。首页层第一次画时没有起点（布局记忆里的起点是 null），
-// B8 的 stage 修复让返回时照记忆恢复——墙回到离开时的排法，压栈与返回各只翻一次（不走首页之间的整墙出场 / 入场）。
-// 歌单那条是这个修复的守卫（换回「一律取离缝最近的 slot」会失败）；本地页签是换页签（replace）落下的层，起点不是 null，
-// 那条只核对歌手页（bravais）与首页之间的往返。
+// 合併 B8 後：從首頁開啟集合（B7）/ 歌手頁（B8）再返回。首頁層第一次畫時沒有起點（佈局記憶裡的起點是 null），
+// B8 的 stage 修復讓返回時照記憶恢復——牆回到離開時的排法，壓棧與返回各只翻一次（不走首頁之間的整牆出場 / 入場）。
+// 歌單那條是這個修復的守衛（換回「一律取離縫最近的 slot」會失敗）；本地頁籤是換頁籤（replace）落下的層，起點不是 null，
+// 那條只核對歌手頁（bravais）與首頁之間的往返。
 test.describe('[bravais-only] home ↔ collection / artist', () => {
-    /** 墙上此刻有内容的磁贴：slot → 卡片键。 */
+    /** 牆上此刻有內容的磁貼：slot → 卡片鍵。 */
     const wallContent = (page: Page) => page.evaluate(() => Object.fromEntries(
         [...document.querySelectorAll<HTMLElement>('.bravais-tile')]
             .map(tile => [tile.dataset.bravaisSlot ?? '', tile.dataset.libraryCard ?? tile.dataset.libraryEntry ?? ''])
             .filter(([, entry]) => entry),
     ));
-    /** 从现在起数 stage 的翻牌次数（data-bravais-settling 出现一次算一次）与换过的层。 */
+    /** 從現在起數 stage 的翻牌次數（data-bravais-settling 出現一次算一次）與換過的層。 */
     const watchStage = (page: Page) => page.evaluate(() => {
         const root = document.querySelector('[data-library-stage="bravais"]')!;
         const record = { flips: 0, layers: [] as string[] };
@@ -416,16 +416,16 @@ test.describe('[bravais-only] home ↔ collection / artist', () => {
     const stageWatch = (page: Page) => page.evaluate(() => (
         (window as unknown as { __bravaisStageWatch?: { flips: number; layers: string[] } }).__bravaisStageWatch!
     ));
-    /** 等墙落定，再多等一拍（落定后不该再有数据更新的翻牌）。 */
+    /** 等牆落定，再多等一拍（落定後不該再有資料更新的翻牌）。 */
     const settle = async (page: Page) => {
         await settled(page);
         await page.waitForTimeout(500);
         await settled(page);
     };
-    /** 打开一张卡、再用缝里的返回按钮退回：压栈翻一次、返回翻一次，墙的每个 slot 与离开前一致。 */
+    /** 開啟一張卡、再用縫裡的返回按鈕退回：壓棧翻一次、返回翻一次，牆的每個 slot 與離開前一致。 */
     const openAndBack = async (page: Page, cardKey: string, homeLayer: string, surface: 'collection' | 'artist') => {
         await settle(page);
-        // 先把相机挪开（键盘焦点往下走几行），返回时「离缝最近的 slot」就不是第一次画时的原点。
+        // 先把相機挪開（鍵盤焦點往下走幾行），返回時「離縫最近的 slot」就不是第一次畫時的原點。
         await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
         await page.keyboard.press('ArrowRight');
         for (let step = 0; step < 8; step += 1) await page.keyboard.press('ArrowDown');
@@ -475,8 +475,8 @@ test.describe('[bravais-only] home ↔ collection / artist', () => {
     });
 });
 
-// B11：从搜索页 / 播放页打开的集合下面没有首页墙——整墙入场（磁贴从抬起落回，没有起点磁贴）；‹ 回到来源是整墙出场
-// （首页层在遮盖之下落回，相机回到离开时的位置）。探针里没有搜索页，用导航 store 以 search 来源打开同一个歌单。
+// B11：從搜尋頁 / 播放頁開啟的集合下面沒有首頁牆——整牆入場（磁貼從抬起落回，沒有起點磁貼）；‹ 回到來源是整牆出場
+// （首頁層在遮蓋之下落回，相機回到離開時的位置）。探針裡沒有搜尋頁，用導航 store 以 search 來源開啟同一個歌單。
 test.describe('[bravais-only] whole-wall entrance and exit from a source', () => {
     const wallContent = (page: Page) => page.evaluate(() => Object.fromEntries(
         [...document.querySelectorAll<HTMLElement>('.bravais-tile')]
@@ -496,10 +496,10 @@ test.describe('[bravais-only] whole-wall entrance and exit from a source', () =>
         }).observe(root, { attributes: true, attributeFilter: ['data-bravais-shift-seq'] });
     });
     const shifts = (page: Page) => page.evaluate(() => (window as unknown as { __shifts?: string[] }).__shifts ?? []);
-    /** 此刻磁贴内容层上的动画：抬起（整墙波次）、转（翻牌）、fill。 */
+    /** 此刻磁貼內容層上的動畫：抬起（整牆波次）、轉（翻牌）、fill。 */
     const tileAnimations = (page: Page) => page.evaluate(() => document.getAnimations()
         .filter(animation => {
-            // 只看磁贴自己放的 WAAPI 动画（CSS 的过渡 / 动画也在 getAnimations 里，例如悬停与日光切换的过渡）。
+            // 只看磁貼自己放的 WAAPI 動畫（CSS 的過渡 / 動畫也在 getAnimations 裡，例如懸停與日光切換的過渡）。
             if (animation instanceof CSSTransition || animation instanceof CSSAnimation) return false;
             const target = (animation.effect as KeyframeEffect | null)?.target;
             return target instanceof Element && target.classList.contains('bravais-tile-face');
@@ -515,7 +515,7 @@ test.describe('[bravais-only] whole-wall entrance and exit from a source', () =>
     });
 
     test('a playlist opened from the search enters the whole wall, and Back exits it with the home wall landing as it was', async ({ page }) => {
-        // 先从首页打开一次拿到描述（宿主收到的同一份），退回首页。
+        // 先從首頁開啟一次拿到描述（宿主收到的同一份），退回首頁。
         await card(page, 'card:playlist:owned').locator('article').dispatchEvent('click');
         await expect.poll(async () => (await stack(page)).length).toBe(1);
         const descriptor = await page.evaluate(async () => {
@@ -562,22 +562,22 @@ test.describe('[bravais-only] whole-wall entrance and exit from a source', () =>
     });
 });
 
-// fb2：首页窄缝（120px）重排。页签竖排、一列一个；纵向放不下全名时（按测量，不按断点）缩成一个字，全名留在
-// title / aria-label；导航区与工具格互不重叠，整体在播放条安全区之上。
-// fb2 第二轮：「书库」是页头最上面一行小字。缩减顺序（都按测量）：先隐藏标题（视觉隐藏，读屏仍有）→ 再缩页签
-// → 再不够导航区内部滚动。大高度：标题 + 全名；中等：无标题 + 全名；小：无标题 + 一个字。
-// 第三轮：折叠按钮单独一行，在标题之下、页签列之上，三级下都看得见、点得到。
-// fb3：工具格固定四格（搜索、设置、队列、「⋯」；探针没有队列入口，只有三格），其余（本页签的管理隐藏、目录…，
-// app 级的回到播放页…）在「⋯」里，本页签的在前、分隔线、app 级的在后。中段（二级切换、账户入口、状态）在页头与
-// 工具格之间竖直居中；二级切换只有激活项有竖排文字，short 时与页签一起缩成一个字。书脊上一列图标，「⋯」先展开缝再开菜单。
-// fb4：账户入口不在中段了——贴在工具格正上方（书脊上是工具列上面的一个图标）；平台列表从入口往上弹出、盖在导航区上，
-// 不推挤页签、不改变页签的缩减级别。中段（二级切换、状态）在页头与账户入口（没有入口时是工具格）之间竖直居中。
+// fb2：首頁窄縫（120px）重排。頁籤豎排、一列一個；縱向放不下全名時（按測量，不按斷點）縮成一個字，全名留在
+// title / aria-label；導航區與工具格互不重疊，整體在播放條安全區之上。
+// fb2 第二輪：「書庫」是頁頭最上面一行小字。縮減順序（都按測量）：先隱藏標題（視覺隱藏，讀屏仍有）→ 再縮頁籤
+// → 再不夠導航區內部滾動。大高度：標題 + 全名；中等：無標題 + 全名；小：無標題 + 一個字。
+// 第三輪：摺疊按鈕單獨一行，在標題之下、頁籤列之上，三級下都看得見、點得到。
+// fb3：工具格固定四格（搜尋、設定、佇列、「⋯」；探針沒有佇列入口，只有三格），其餘（本頁籤的管理隱藏、目錄…，
+// app 級的回到播放頁…）在「⋯」裡，本頁籤的在前、分隔線、app 級的在後。中段（二級切換、賬戶入口、狀態）在頁頭與
+// 工具格之間豎直居中；二級切換只有啟用項有豎排文字，short 時與頁籤一起縮成一個字。書脊上一列圖示，「⋯」先展開縫再開選單。
+// fb4：賬戶入口不在中段了——貼在工具格正上方（書脊上是工具列上面的一個圖示）；平臺列表從入口往上彈出、蓋在導航區上，
+// 不推擠頁籤、不改變頁籤的縮減級別。中段（二級切換、狀態）在頁頭與賬戶入口（沒有入口時是工具格）之間豎直居中。
 test.describe('[bravais-only] the narrow home seam layout', () => {
     type Box = { left: number; top: number; right: number; bottom: number };
     const root = (page: Page) => page.locator('[data-bravais-home-seam]');
     const overlaps = (a: Box, b: Box) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
 
-    /** 窄缝里各段的矩形、页签的文字与全名、工具格的按钮。 */
+    /** 窄縫裡各段的矩形、頁籤的文字與全名、工具格的按鈕。 */
     const seamLayout = (page: Page) => page.evaluate(() => {
         const box = (element: Element | null) => {
             if (!element) return null;
@@ -594,7 +594,7 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
             overflowing: root.querySelector('.bravais-seam-home-nav')!.classList.contains('is-overflowing'),
             head: box(root.querySelector('.bravais-seam-home-nav .bravais-seam-home-head')),
             middle: box(root.querySelector('[data-bravais-home-body]')),
-            // fb11：中段底部的直达入口（入口挪进菜单或没有入口时没有）：从看得见的第一样（分隔线或入口）量到入口底边。
+            // fb11：中段底部的直達入口（入口挪進選單或沒有入口時沒有）：從看得見的第一樣（分隔線或入口）量到入口底邊。
             jumps: (() => {
                 const wrap = root.querySelector('[data-bravais-home-jumps] .bravais-seam-shortcuts-wrap');
                 if (!wrap) return null;
@@ -639,22 +639,22 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         };
     });
 
-    /** 菜单里的东西（按钮的 id，分隔线记作 rule）。 */
+    /** 選單裡的東西（按鈕的 id，分隔線記作 rule）。 */
     const menuItems = (page: Page) => seam(page).locator('[data-bravais-seam-menu] > *').evaluateAll(elements => elements.map(
         element => (element as HTMLElement).dataset.bravaisSeamAction ?? (element.getAttribute('role') === 'separator' ? 'rule' : '?'),
     ));
 
     const expectTidy = async (page: Page, width = 120) => {
-        // 缝开到目标宽度（开合补间放完）再量。
+        // 縫開到目標寬度（開合補間放完）再量。
         await expect.poll(async () => Math.round((await seam(page).boundingBox())?.width ?? 0)).toBe(width);
         const toolSize = width === 120 ? 40 : 36;
-        // 缝里的过渡（整条翻、中段翻）放完再量（设计稿 §7「缝内的过渡」：过渡中的元素挂 data-bravais-seam-flip）。
+        // 縫裡的過渡（整條翻、中段翻）放完再量（設計稿 §7「縫內的過渡」：過渡中的元素掛 data-bravais-seam-flip）。
         await expect(seam(page).locator('[data-bravais-seam-flip]')).toHaveCount(0);
-        // 内容翻转（换成书脊 / 窄缝那一套）放完：工具按钮回到原尺寸。
+        // 內容翻轉（換成書脊 / 窄縫那一套）放完：工具按鈕回到原尺寸。
         await expect.poll(async () => (await seam(page).locator('.bravais-seam-tools [data-bravais-seam-action]').first().boundingBox())?.width ?? 0)
             .toBeGreaterThanOrEqual(toolSize - 0.5);
         const layout = await seamLayout(page);
-        // fb4：账户入口不在中段，在工具格正上方（与工具格之间只留一小段，书脊上 6px、窄缝 8px）。
+        // fb4：賬戶入口不在中段，在工具格正上方（與工具格之間只留一小段，書脊上 6px、窄縫 8px）。
         expect(layout.accountInMiddle).toBe(false);
         const account = layout.account;
         if (account) {
@@ -669,8 +669,8 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
             for (let i = 0; i < parts.length; i += 1) {
                 for (let j = i + 1; j < parts.length; j += 1) expect(overlaps(parts[i], parts[j])).toBe(false);
             }
-            // 中段在页头与下面那一段（账户入口，没有时是工具格）之间竖直居中（上下留白相等），不贴着页签。
-            // fb11：直达入口贴在中段底部（离下面那一段一个段间距），中段内层在页头与入口之间居中。
+            // 中段在頁頭與下面那一段（賬戶入口，沒有時是工具格）之間豎直居中（上下留白相等），不貼著頁籤。
+            // fb11：直達入口貼在中段底部（離下面那一段一個段間距），中段內層在頁頭與入口之間居中。
             const jumps = layout.jumps;
             if (jumps) {
                 expect(jumps.bottom).toBeLessThanOrEqual(lower.top - 10);
@@ -684,7 +684,7 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         expect(overlaps(layout.nav!, layout.dock!)).toBe(false);
         for (const tool of layout.tools) {
             expect(tool.right - tool.left).toBeGreaterThanOrEqual(toolSize - 0.5);
-            // fb11：舞台入口（舞台开着时）单独一行，宽同两格。
+            // fb11：舞臺入口（舞臺開著時）單獨一行，寬同兩格。
             expect(tool.bottom - tool.top).toBeGreaterThanOrEqual(toolSize - 0.5);
             expect(tool.left).toBeGreaterThanOrEqual(layout.seam!.left);
             expect(tool.right).toBeLessThanOrEqual(layout.seam!.right);
@@ -693,7 +693,7 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
             for (let j = i + 1; j < layout.tools.length; j += 1) expect(overlaps(layout.tools[i], layout.tools[j])).toBe(false);
         }
         expect(layout.dock!.bottom).toBeLessThanOrEqual(layout.safeBottom + 0.5);
-        // 折叠按钮单独一行：在标题之下（标题显示时）、页签列之上，不与页签并排；任何一级都看得见。
+        // 摺疊按鈕單獨一行：在標題之下（標題顯示時）、頁籤列之上，不與頁籤並排；任何一級都看得見。
         const fold = layout.fold!;
         expect(fold.bottom - fold.top).toBeGreaterThan(20);
         expect(fold.bottom).toBeLessThanOrEqual(layout.tabsBox!.top + 0.5);
@@ -706,33 +706,33 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         await mountBravais(mount, page);
     });
 
-    /** 改窗口大小，等两帧（ResizeObserver 量完、React 提交）。 */
+    /** 改視窗大小，等兩幀（ResizeObserver 量完、React 提交）。 */
     const resize = async (page: Page, height: number, width: number = BRAVAIS_NARROW_SEAM_VIEWPORT.width) => {
         await page.setViewportSize({ width, height });
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     };
 
     test('the title goes first, then the tabs shrink to one letter, and the tools never crowd', async ({ page }) => {
-        // 1440×1100：标题 + 全名。
+        // 1440×1100：標題 + 全名。
         let layout = await expectTidy(page);
         expect(layout.fit).toBe('titled');
         expect(layout.title).toMatchObject({ state: 'shown', text: 'Library' });
         expect(layout.title.height).toBeGreaterThan(10);
-        // 标题是横排的一行小字，不再与页签列并排占一大块。
+        // 標題是橫排的一行小字，不再與頁籤列並排佔一大塊。
         expect(layout.title.height).toBeLessThan(30);
-        // 一级那一排是组：Folia、当前在线音源（名字是音源的名字）、本地、Navidrome。
+        // 一級那一排是組：Folia、當前線上音源（名字是音源的名字）、本地、Navidrome。
         expect(layout.tabs.map(tab => tab.key)).toEqual(['folia', 'online', 'local', 'navidrome']);
         expect(layout.tabs.every(tab => !tab.short && tab.writingMode === 'vertical-rl' && tab.text === tab.title)).toBe(true);
         expect(layout.tabs.map(tab => tab.name)).toEqual(['Folia', PROBE_PROVIDER_A, 'Folder', 'Navi']);
-        // 在线组的页是中段的二级切换：歌单（激活，带文字）、电台、专辑。
+        // 線上組的頁是中段的二級切換：歌單（啟用，帶文字）、電臺、專輯。
         expect(layout.sections.map(entry => [entry.name, entry.active, entry.label])).toEqual([
             ['Playlists', true, 'Playlists'],
             ['Radio', false, null],
             ['Albums', false, null],
         ]);
-        // 工具格固定的几格（探针没有队列入口）；本页签的与 app 级的入口都在「⋯」里，本页签的在前、分隔线、app 级的在后。
+        // 工具格固定的幾格（探針沒有佇列入口）；本頁籤的與 app 級的入口都在「⋯」裡，本頁籤的在前、分隔線、app 級的在後。
         expect(layout.tools.map(tool => tool.id)).toEqual(['search', 'settings', 'more']);
-        // 「回到播放页」只在有当前歌曲时出现（与左上角返回同一个判断，selectBravaisHasCurrentSong）：探针起始没有歌。
+        // 「回到播放頁」只在有當前歌曲時出現（與左上角返回同一個判斷，selectBravaisHasCurrentSong）：探針起始沒有歌。
         await seam(page).locator('.bravais-seam-tools [data-bravais-seam-action="more"]').click();
         await expect(seam(page).locator('[data-bravais-seam-menu]')).toBeVisible();
         expect(await menuItems(page)).toEqual(['filter', 'finite-wall', 'manage-hidden']);
@@ -745,7 +745,7 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         await page.keyboard.press('Escape');
         await expect(seam(page).locator('[data-bravais-seam-menu]')).toHaveCount(0);
 
-        // 一路往下压窗口高度：级别只按 titled → untitled → short 的顺序走，三级都出现过。
+        // 一路往下壓視窗高度：級別只按 titled → untitled → short 的順序走，三級都出現過。
         const order = ['titled', 'untitled', 'short'];
         const firstAt = new Map<string, number>();
         let previous = 0;
@@ -759,7 +759,7 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         }
         expect([...firstAt.keys()]).toEqual(order);
 
-        // 中等高度：无标题 + 全名。标题视觉隐藏，可访问名还在（标题文字与页签列的 aria-label）。
+        // 中等高度：無標題 + 全名。標題視覺隱藏，可訪問名還在（標題文字與頁籤列的 aria-label）。
         await resize(page, firstAt.get('untitled')!);
         layout = await expectTidy(page);
         expect(layout.fit).toBe('untitled');
@@ -768,19 +768,19 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         expect(layout.tablistName).toBe('Library');
         expect(layout.tabs.every(tab => !tab.short && tab.text === tab.title)).toBe(true);
 
-        // 小高度：无标题 + 一个字，全名留在 aria-label / title。
+        // 小高度：無標題 + 一個字，全名留在 aria-label / title。
         await resize(page, firstAt.get('short')!);
         layout = await expectTidy(page);
         expect(layout.fit).toBe('short');
         expect(layout.title.state).toBe('hidden');
         expect(layout.tabs.map(tab => [tab.text, tab.name, tab.title])).toEqual([
-            // 一级是组。首字撞了的（Folia / Folder）各取两个字：首字加第一个分得开的字（前三个字母相同 → Fi / Fd）。
+            // 一級是組。首字撞了的（Folia / Folder）各取兩個字：首字加第一個分得開的字（前三個字母相同 → Fi / Fd）。
             ['Fi', 'Folia', 'Folia'],
             ['P', PROBE_PROVIDER_A, PROBE_PROVIDER_A],
             ['Fd', 'Folder', 'Folder'],
             ['N', 'Navi', 'Navi'],
         ]);
-        // 本地页签：二级切换在中段，激活项的文字与页签同级退让（short 时也是一个字）。
+        // 本地頁籤：二級切換在中段，啟用項的文字與頁籤同級退讓（short 時也是一個字）。
         await resize(page, 560);
         await seam(page).getByRole('tab', { name: 'Folder' }).click();
         await expect(stage(page)).toHaveAttribute('data-bravais-layer', 'home:local');
@@ -790,15 +790,15 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         expect(active.name).toBe('Folders');
         expect(active.label).toBe(layout.fit === 'short' ? 'F' : 'Folders');
 
-        // 再拉高：回到全名。方案 C：本地页签的工具格上面多了本页一组（目录、导入……）。两级页签之后一级只有四个组、
-        // 本地只剩三行、本页一组少了导入歌单文件，1100 高时标题也放得下了（原先五个页签 + 四行时标题要让出来）。
+        // 再拉高：回到全名。方案 C：本地頁籤的工具格上面多了本頁一組（目錄、匯入……）。兩級頁籤之後一級只有四個組、
+        // 本地只剩三行、本頁一組少了匯入歌單檔案，1100 高時標題也放得下了（原先五個頁籤 + 四行時標題要讓出來）。
         await resize(page, 1100);
         await expect(root(page)).toHaveAttribute('data-bravais-home-fit', 'titled');
         await expect(seam(page).locator('[data-bravais-tab][data-bravais-tab-short]')).toHaveCount(0);
         await expectTidy(page);
 
-        // 三级下折叠按钮都能点：小高度（标题隐藏、页签一个字）点它，缝折起来。
-        // firstAt 是在线组那一页量的；现在停在本地页签（三行，比在线页松），同一高度不一定到 short，压到最小的 480。
+        // 三級下摺疊按鈕都能點：小高度（標題隱藏、頁籤一個字）點它，縫折起來。
+        // firstAt 是線上組那一頁量的；現在停在本地頁籤（三行，比線上頁松），同一高度不一定到 short，壓到最小的 480。
         await resize(page, 480);
         await expect(root(page)).toHaveAttribute('data-bravais-home-fit', 'short');
         await seam(page).locator('[data-bravais-home-seam] [data-bravais-seam-action="hide"]').click();
@@ -809,7 +809,7 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         await showLocal(page);
         const layout = await expectTidy(page);
         expect(layout.fit).toBe('titled');
-        // 本地歌单并进了 Folia：本地只剩三行。
+        // 本地歌單並進了 Folia：本地只剩三行。
         expect(layout.sections.map(entry => [entry.name, entry.active, entry.label])).toEqual([
             ['Folders', true, 'Folders'],
             ['Albums', false, null],
@@ -817,13 +817,13 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         ]);
         expect(layout.sections.every(entry => entry.icon)).toBe(true);
         expect(layout.sections.find(entry => entry.active)!.writingMode).toBe('vertical-rl');
-        // 纵向一项一行：同一列、自上而下。
+        // 縱向一項一行：同一列、自上而下。
         for (let i = 1; i < layout.sections.length; i += 1) {
             expect(layout.sections[i].top).toBeGreaterThanOrEqual(layout.sections[i - 1].bottom - 0.5);
             expect(Math.abs((layout.sections[i].left + layout.sections[i].right) - (layout.sections[0].left + layout.sections[0].right))).toBeLessThanOrEqual(2);
         }
-        // 方案 C：本地页签的目录、导入文件夹、刷新在工具格上面的本页一组里（按优先级；导入歌单文件搬去了 Folia 页），目录是开关；
-        // 「⋯」里只剩本页的其余项，分隔线后是 app 级的（有当前歌曲才有「回到播放页」）。
+        // 方案 C：本地頁籤的目錄、匯入資料夾、重新整理在工具格上面的本頁一組裡（按優先順序；匯入歌單檔案搬去了 Folia 頁），目錄是開關；
+        // 「⋯」裡只剩本頁的其餘項，分隔線後是 app 級的（有當前歌曲才有「回到播放頁」）。
         const pageTools = seam(page).locator('[data-bravais-page-tools] > *');
         await expect.poll(() => pageTools.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-bravais-seam-action'))))
             .toEqual(['directory', 'home-import-folder', 'home-refresh-folders']);
@@ -853,8 +853,8 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home');
     });
 
-    // 账户入口贴在工具格正上方；点它打开共用的登录窗口（src/components/login/loginWindowStore.ts）。窗口本身挂在
-    // App 最外层（LoginHost），探针页没有挂它，所以读窗口的开关：开没开、开在哪个平台上。
+    // 賬戶入口貼在工具格正上方；點它開啟共用的登入視窗（src/components/login/loginWindowStore.ts）。視窗本身掛在
+    // App 最外層（LoginHost），探針頁沒有掛它，所以讀視窗的開關：開沒開、開在哪個平臺上。
     const headSnapshot = (page: Page) => root(page).evaluate(element => ({
         fit: element.getAttribute('data-bravais-home-fit'),
         tabs: [...element.querySelectorAll<HTMLElement>('[data-bravais-tab]')].map(tab => {
@@ -880,7 +880,7 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         await expect(input).toBeFocused();
         await page.keyboard.type('wned');
         await expect(input).toHaveValue('owned');
-        // ↓ 交给墙：输入结束，缩回书脊；书脊上是强调色的过滤图标。
+        // ↓ 交給牆：輸入結束，縮回書脊；書脊上是強調色的過濾圖示。
         await page.keyboard.press('ArrowDown');
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home-spine');
         await expect(seam(page).locator('[data-bravais-seam-action="filter"]')).toBeVisible();
@@ -916,7 +916,7 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         await seam(page).locator('[data-bravais-account-toggle="compact"]').click();
         await expect.poll(() => loginWindow(page)).toEqual({ isOpen: true, providerId: PROBE_PROVIDER_A });
     });
-    // fb8（用户实测）：「⋯」菜单盖住后面的账户入口（不透明底，层级在账户位之上）。
+    // fb8（使用者實測）：「⋯」選單蓋住後面的賬戶入口（不透明底，層級在賬戶位之上）。
     test('the more menu is opaque and covers the account entry', async ({ page }) => {
         await expectTidy(page);
         const toggle = seam(page).locator('[data-bravais-account-toggle="strip"]');
@@ -925,7 +925,7 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         await more.click();
         await expect(menu).toBeVisible();
         await expect.poll(() => menu.evaluate(node => Number(getComputedStyle(node).opacity))).toBe(1);
-        // 底色不透明（alpha = 1），菜单比工具格两侧各宽一些、仍在缝里。
+        // 底色不透明（alpha = 1），選單比工具格兩側各寬一些、仍在縫裡。
         const background = await menu.evaluate(node => getComputedStyle(node).backgroundColor);
         const alpha = /rgba?\(([^)]+)\)/.exec(background)?.[1].split(/[ ,/]+/).filter(Boolean)[3];
         expect(alpha === undefined || Number(alpha) === 1).toBe(true);
@@ -935,18 +935,18 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         expect(menuBox.width).toBeGreaterThan(dockBox.width);
         expect(menuBox.x).toBeGreaterThanOrEqual(seamBox.x - 0.5);
         expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(seamBox.x + seamBox.width + 0.5);
-        // 菜单与账户入口重叠的地方，最上面的是菜单（入口不透出来）。
+        // 選單與賬戶入口重疊的地方，最上面的是選單（入口不透出來）。
         const toggleBox = (await toggle.boundingBox())!;
         const probe = { x: toggleBox.x + toggleBox.width / 2, y: Math.max(toggleBox.y, menuBox.y) + 4 };
         expect(probe.y).toBeLessThan(menuBox.y + menuBox.height);
         expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-bravais-seam-menu]') !== null, probe)).toBe(true);
-        // 常见的中文项一行；用例跑英文，「Filter this page」这类长项在窄缝的菜单里折成两行（设计稿 fb3），不超过两行。
+        // 常見的中文項一行；用例跑英文，「Filter this page」這類長項在窄縫的選單裡折成兩行（設計稿 fb3），不超過兩行。
         const heights = await menu.locator('button').evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().height));
         expect(Math.max(...heights)).toBeLessThanOrEqual(Math.min(...heights) * 2);
 
     });
 
-    // fb8：入口是 grid 切换器的样子——头像 / 平台徽章 + 名字，不写账户状态（状态在可访问名与 title 里）。
+    // fb8：入口是 grid 切換器的樣子——頭像 / 平臺徽章 + 名字，不寫賬戶狀態（狀態在可訪問名與 title 裡）。
     test('the signed-in entry shows the avatar and the nickname, falling back to the platform badge', async ({ page }) => {
         await expectTidy(page);
         const toggle = seam(page).locator('[data-bravais-account-toggle="strip"]');
@@ -983,7 +983,7 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         expect(alpha === undefined || Number(alpha) === 1).toBe(true);
         expect(await menu.evaluate(node => getComputedStyle(node).boxShadow)).not.toBe('none');
     });
-    // fb8：「⋯」里的「回到播放页」与左上角返回同一个判断——没有当前歌曲时不显示（点了会进空的播放页），有了才出现、点了回播放页。
+    // fb8：「⋯」裡的「回到播放頁」與左上角返回同一個判斷——沒有當前歌曲時不顯示（點了會進空的播放頁），有了才出現、點了回播放頁。
     test('the more menu offers back to the player only while a song is loaded', async ({ page }) => {
         const more = seam(page).locator('.bravais-seam-tools [data-bravais-seam-action="more"]');
         const menu = seam(page).locator('[data-bravais-seam-menu]');
@@ -992,22 +992,22 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         await expect(menu).toBeVisible();
         await expect(player).toHaveCount(0);
         await expect(menu.locator('[role="separator"]')).toHaveCount(0);
-        // 菜单开着时歌加载进来：那一项（与分隔线）出现。
+        // 選單開著時歌載入進來：那一項（與分隔線）出現。
         await page.evaluate(() => window.__homeProbe!.setNowPlaying('online:probe:loaded', false));
         await expect(player).toBeVisible();
         await expect(player).toHaveText('Back to the player');
         await page.evaluate(() => window.__homeProbe!.clearLog());
         await player.click();
         await expect.poll(() => calls(page, 'backToPlayer')).toHaveLength(1);
-        // 歌没了：又不显示。
+        // 歌沒了：又不顯示。
         await page.evaluate(() => window.__homeProbe!.setNowPlaying(null));
         await more.click();
         await expect(menu).toBeVisible();
         await expect(player).toHaveCount(0);
     });
 
-    // fb11：舞台模式开着时（宿主给了 onOpenStagePlayer 且 stageEnabled）舞台入口单独占工具格最上面一行（窄缝里图标 +
-    // 短名，宽同两格；书脊上一列最上面的一个图标），不再在「⋯」里；舞台关着时工具格与菜单都与原来一样。
+    // fb11：舞臺模式開著時（宿主給了 onOpenStagePlayer 且 stageEnabled）舞臺入口單獨佔工具格最上面一行（窄縫裡圖示 +
+    // 短名，寬同兩格；書脊上一列最上面的一個圖示），不再在「⋯」裡；舞臺關著時工具格與選單都與原來一樣。
     test('with the stage on its entry gets a row of its own in the tools; with it off the tools and the menu are as before', async ({ page }) => {
         const tools = () => seam(page).locator('.bravais-seam-tools [data-bravais-seam-action]').evaluateAll(elements => elements.map(
             element => (element as HTMLElement).dataset.bravaisSeamAction,
@@ -1015,7 +1015,7 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         const more = seam(page).locator('.bravais-seam-tools [data-bravais-seam-action="more"]');
         const menu = seam(page).locator('[data-bravais-seam-menu]');
         const stageTool = seam(page).locator('.bravais-seam-tools [data-bravais-seam-action="stage"]');
-        // 舞台关着：工具格搜索、设置（探针没有队列）、「⋯」；菜单里也没有舞台。
+        // 舞臺關著：工具格搜尋、設定（探針沒有佇列）、「⋯」；選單裡也沒有舞臺。
         expect(await tools()).toEqual(['search', 'settings', 'more']);
         await more.click();
         await expect(menu).toBeVisible();
@@ -1028,14 +1028,14 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         await expect(stageTool).toHaveAccessibleName('Stage player');
         await expect(stageTool).toHaveText('Stage');
         await expect(stageTool).toHaveAttribute('data-stage-active', 'false');
-        // 一整行：宽同两格，在其余工具上面。
+        // 一整行：寬同兩格，在其餘工具上面。
         const wide = (await stageTool.boundingBox())!;
         const search = (await seam(page).locator('.bravais-seam-tools [data-bravais-seam-action="search"]').boundingBox())!;
         const settings = (await seam(page).locator('.bravais-seam-tools [data-bravais-seam-action="settings"]').boundingBox())!;
         expect(wide.y + wide.height).toBeLessThanOrEqual(search.y + 0.5);
         expect(Math.abs(wide.x - search.x)).toBeLessThan(1);
         expect(Math.abs((wide.x + wide.width) - (settings.x + settings.width))).toBeLessThan(1);
-        // 菜单里没有它。
+        // 選單裡沒有它。
         await more.click();
         await expect(menu).toBeVisible();
         await expect(menu.locator('[data-bravais-seam-action="stage"]')).toHaveCount(0);
@@ -1044,12 +1044,12 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         await page.evaluate(() => window.__homeProbe!.clearLog());
         await stageTool.click();
         await expect.poll(() => calls(page, 'openStagePlayer')).toHaveLength(1);
-        // 正在用舞台播放：与 grid 一样只标 data-stage-active，不是按下态。
+        // 正在用舞臺播放：與 grid 一樣只標 data-stage-active，不是按下態。
         await page.evaluate(() => window.__homeProbe!.setStage({ enabled: true, active: true }));
         await expect(stageTool).toHaveAttribute('data-stage-active', 'true');
         await expect(stageTool).not.toHaveAttribute('aria-pressed', /.*/);
 
-        // 书脊：一列，舞台入口在最上面，只有图标。
+        // 書脊：一列，舞臺入口在最上面，只有圖示。
         await page.setViewportSize({ width: 820, height: 900 });
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home-spine');
         await expect.poll(async () => Math.round((await seam(page).boundingBox())?.width ?? 0)).toBe(64);
@@ -1057,7 +1057,7 @@ test.describe('[bravais-only] the narrow home seam layout', () => {
         await expect(stageTool).toHaveText('');
         await expect.poll(async () => Math.round((await stageTool.boundingBox())?.width ?? 0)).toBe(36);
 
-        // 舞台关掉：回到原来的样子。
+        // 舞臺關掉：回到原來的樣子。
         await page.evaluate(() => window.__homeProbe!.setStage({ enabled: false }));
         await expect.poll(tools).toEqual(['search', 'settings', 'more']);
     });

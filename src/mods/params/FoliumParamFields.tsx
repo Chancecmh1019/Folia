@@ -200,7 +200,7 @@ export const FoliumParamFields: React.FC<FoliumParamFieldsProps> = ({
     renderSecretField,
 }) => {
     const { t, i18n } = useTranslation();
-    // 走 t：以前这里直接把 i18n key 当文案，于是所有布尔开关在任何语言下都显示 "mods.enabled"。
+    // 走 t：以前這裡直接把 i18n key 當文案，於是所有布林開關在任何語言下都顯示 "mods.enabled"。
     const onLabel = booleanLabels?.on ?? t('mods.enabled');
     const offLabel = booleanLabels?.off ?? t('mods.disabled');
     const groups = React.useMemo(

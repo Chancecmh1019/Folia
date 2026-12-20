@@ -1,9 +1,9 @@
 // src/library/core/collection/albumDuration.ts
-// 专辑总时长（集合描述的 albumDuration，单位秒）的写法：网格信息面板和 Bravais 专辑海报共用。
-// 现在只有 Navidrome 写这个字段（Subsonic 的 album.duration 就是秒）；以前按「大于 10000 当毫秒」猜单位，
-// 超过约 2 小时 47 分的专辑会显示成十几秒。
+// 專輯總時長（集合描述的 albumDuration，單位秒）的寫法：網格資訊面板和 Bravais 專輯海報共用。
+// 現在只有 Navidrome 寫這個欄位（Subsonic 的 album.duration 就是秒）；以前按「大於 10000 當毫秒」猜單位，
+// 超過約 2 小時 47 分的專輯會顯示成十幾秒。
 
-/** 专辑总时长：不足一小时写 m:ss，否则 h:mm:ss；没有或不是正数时为空串。 */
+/** 專輯總時長：不足一小時寫 m:ss，否則 h:mm:ss；沒有或不是正數時為空串。 */
 export const formatAlbumDuration = (durationSeconds?: number): string => {
     if (!durationSeconds || !Number.isFinite(durationSeconds) || durationSeconds <= 0) return '';
     const totalSeconds = Math.round(durationSeconds);

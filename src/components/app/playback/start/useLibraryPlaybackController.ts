@@ -256,7 +256,7 @@ export function useLibraryPlaybackController({
     // The records held now, for a listener that changes one field of them in place (below).
     const localSongsInMemoryRef = useRef<LocalSong[]>(localSongs);
     localSongsInMemoryRef.current = localSongs;
-    // 本地页签里的歌单就是 Folia 聚合歌单（旧的本地歌单已并进去）；数据在 useFoliaPlaylistsStore，改完会自己重读。
+    // 本地頁籤裡的歌單就是 Folia 聚合歌單（舊的本地歌單已並進去）；資料在 useFoliaPlaylistsStore，改完會自己重讀。
     const localPlaylists = useFoliaPlaylistsStore(state => state.playlists);
     // The window for matching lyrics by hand: the key of the song it was opened for, or none. It
     // is open only while that song plays, and another song closes it for good.
@@ -349,9 +349,9 @@ export function useLibraryPlaybackController({
         }
     }, []);
 
-    // 按 id 把给定的最新记录换进 localSongs，不重读整张 local_music 表。
-    // 内容与状态里那条相同的记录不换（库里读回的总是新对象，只比引用会每次都换），没有实际替换时保持原数组：
-    // localSongs 的引用一变，useLocalLibraryCatalog 就要整表重读目录，曲库视图也跟着重算。
+    // 按 id 把給定的最新記錄換進 localSongs，不重讀整張 local_music 表。
+    // 內容與狀態裡那條相同的記錄不換（庫裡讀回的總是新物件，只比引用會每次都換），沒有實際替換時保持原陣列：
+    // localSongs 的引用一變，useLocalLibraryCatalog 就要整表重讀目錄，曲庫檢視也跟著重算。
     const patchLocalSongsInState = useCallback((records: LocalSong[]) => {
         if (records.length === 0) return;
         const recordsById = new Map(records.map(record => [record.id, record]));
@@ -369,7 +369,7 @@ export function useLibraryPlaybackController({
 
     const loadFoliaPlaylists = useCallback(() => useFoliaPlaylistsStore.getState().refresh(), []);
 
-    // 后台补元数据（services/localMetadataFill.ts）按批报来改了的歌：只把这几条的最新记录换进 localSongs，不整表重读。
+    // 後臺補後設資料（services/localMetadataFill.ts）按批報來改了的歌：只把這幾條的最新記錄換進 localSongs，不整表重讀。
     useEffect(() => {
         const handleSongsPatched = (event: Event) => {
             const { songIds } = (event as CustomEvent<LocalSongsPatchedDetail>).detail;
@@ -496,7 +496,7 @@ export function useLibraryPlaybackController({
         () => localPlaylists.find(playlist => playlist.isFavorite) ?? null,
         [localPlaylists],
     );
-    // 红心的点亮状态只要 key：store 里常驻的那一份（只读主键，不读条目）。
+    // 紅心的點亮狀態只要 key：store 裡常駐的那一份（只讀主鍵，不讀條目）。
     const favoriteSongKeys = useFoliaPlaylistsStore(state => state.favoriteKeys);
 
     const loadBaseOnlineLyrics = useCallback(async (
@@ -524,10 +524,10 @@ export function useLibraryPlaybackController({
         };
     }, [loadBaseOnlineLyrics, lyrics]);
 
-    // 同一文件被导入两次时，歌单里留下的是 canonical 那一份的 id，而播放中的可能是另一份副本。
+    // 同一檔案被匯入兩次時，歌單裡留下的是 canonical 那一份的 id，而播放中的可能是另一份副本。
     const canonicalLocalSongIds = useMemo(() => buildCanonicalLocalSongIdIndex(localSongs), [localSongs]);
 
-    // 红心归 Folia 管的歌（本地歌、没有账号收藏能力的音源的歌，utils/foliaHeart）是不是在「我喜欢的音乐」里。
+    // 紅心歸 Folia 管的歌（本地歌、沒有賬號收藏能力的音源的歌，utils/foliaHeart）是不是在「我喜歡的音樂」裡。
     const isFoliaSongLiked = useCallback((song: SongResult | null) => {
         if (!song || !favoritePlaylist) {
             return false;
@@ -540,8 +540,8 @@ export function useLibraryPlaybackController({
         return favoriteSongKeys.has(foliaLocalSongKey(canonicalLocalSongIds.get(songId) ?? songId));
     }, [canonicalLocalSongIds, favoriteSongKeys, favoritePlaylist]);
 
-    // 把当前队列存成一张 Folia 歌单：任何来源的队列都行（一张歌单里可以混着各个来源），舞台歌不收。
-    // 一首都收不进时抛错。歌单的列表不用在这里重读：服务写完会通知 useFoliaPlaylistsStore。
+    // 把當前佇列存成一張 Folia 歌單：任何來源的佇列都行（一張歌單裡可以混著各個來源），舞臺歌不收。
+    // 一首都收不進時拋錯。歌單的列表不用在這裡重讀：服務寫完會通知 useFoliaPlaylistsStore。
     const saveCurrentQueueAsPlaylist = useCallback(async (name: string) => {
         const trimmedName = name.trim();
         if (!trimmedName) {
@@ -613,8 +613,8 @@ export function useLibraryPlaybackController({
 
         // Playing only matches lyrics: title, artist, album and cover are filled by the background metadata fill
         // (services/localMetadataFill.ts). Whether to match is judged inside, on the song's latest record;
-        // 标记为纯音乐的歌 matchLocalSongLyrics 整个不做，只有真要匹配时才提示「正在匹配歌词」：它是播放频道里的
-        // 延迟加载卡，预匹配命中、很快就匹配完的歌什么也不弹；匹配结束后静默收掉，换歌时随这首的卡一起被换掉。
+        // 標記為純音樂的歌 matchLocalSongLyrics 整個不做，只有真要匹配時才提示「正在匹配歌詞」：它是播放頻道里的
+        // 延遲載入卡，預匹配命中、很快就匹配完的歌什麼也不彈；匹配結束後靜默收掉，換歌時隨這首的卡一起被換掉。
         // Set from inside the call: an object, so the checks below read it as it is then. `read` is the record the
         // match judged on (the latest, or the one given when it could not be read).
         const matching = { started: false, read: localSong };
@@ -633,8 +633,8 @@ export function useLibraryPlaybackController({
         }
         cancelStatusLoading(loader);
         if (matching.started) {
-            // 只把这一首的最新记录换进 localSongs。以前这里整表 loadLocalSongs，换掉了预热正在写的那批对象，
-            // 预热结果因此到不了下一次切歌；整表替换还会让依赖 localSongs 的曲库视图跟着全量重算。
+            // 只把這一首的最新記錄換進 localSongs。以前這裡整表 loadLocalSongs，換掉了預熱正在寫的那批物件，
+            // 預熱結果因此到不了下一次切歌；整表替換還會讓依賴 localSongs 的曲庫檢視跟著全量重算。
             const found = await getLocalSong(localSong.id);
             if (found) {
                 updatedLocalSong = found;
@@ -744,8 +744,8 @@ export function useLibraryPlaybackController({
         });
     }, [persistLastPlaybackCache, queueAddBehavior, resolveLocalMetadataUI, setPlayQueue, setStatusMsg, t]);
 
-    // 预热一首本地歌曲的封面；提取了封面（写过库）时返回 true，供调用方回写到 localSongs。歌词不在这里匹配：
-    // 下一首的歌词由预取先匹配好、只放在内存里，等它真正播放时才写库（services/lyricPrematch.ts）。
+    // 預熱一首本地歌曲的封面；提取了封面（寫過庫）時返回 true，供呼叫方回寫到 localSongs。歌詞不在這裡匹配：
+    // 下一首的歌詞由預取先匹配好、只放在記憶體裡，等它真正播放時才寫庫（services/lyricPrematch.ts）。
     const prewarmLocalSongMetadata = useCallback(async (localSong: LocalSong): Promise<boolean> => {
         const preparedLocalSong = await ensureLocalSongCoverAsset(localSong);
         const coverExtracted = preparedLocalSong !== localSong;
@@ -777,9 +777,9 @@ export function useLibraryPlaybackController({
                 for (const nearbySong of nearbySongs) {
                     if (await prewarmLocalSongMetadata(nearbySong)) touchedSongIds.push(nearbySong.id);
                 }
-                // 预热结果必须回到 localSongs：队列与预热都从这里取记录，拿到旧快照就会重新提取封面。
-                // 等三首都做完才回写，此时才从库里读：每首做完就读的话，等后面几首提取封面的这段时间里，
-                // 用户的改动或切到这首后的匹配写回会被这份更早的读覆盖回去。攒齐一次性回写，曲库视图只重算一次。
+                // 預熱結果必須回到 localSongs：佇列與預熱都從這裡取記錄，拿到舊快照就會重新提取封面。
+                // 等三首都做完才回寫，此時才從庫裡讀：每首做完就讀的話，等後面幾首提取封面的這段時間裡，
+                // 使用者的改動或切到這首後的匹配寫回會被這份更早的讀覆蓋回去。攢齊一次性回寫，曲庫檢視只重算一次。
                 const records = await Promise.all(touchedSongIds.map(songId => getLocalSong(songId)));
                 patchLocalSongsInState(records.filter((record): record is LocalSong => Boolean(record)));
             })();
@@ -1246,8 +1246,8 @@ export function useLibraryPlaybackController({
             setCurrentLineIndex(-1);
             setCurrentSong(prev => {
                 if (!prev || !isSamePlaybackSong(prev, currentSong)) return prev;
-                // 显式来源下 isPureMusic 只在选 online 时取在线判定（与 buildUnifiedLocalSong 一致），
-                // 否则之后一次无关的 onRefreshLocalSongs 会把它当成纯音乐标记的切换。
+                // 顯式來源下 isPureMusic 只在選 online 時取線上判定（與 buildUnifiedLocalSong 一致），
+                // 否則之後一次無關的 onRefreshLocalSongs 會把它當成純音樂標記的切換。
                 return { ...prev, isPureMusic: source === 'online' ? Boolean(updatedLocalSong.matchedIsPureMusic) : false };
             });
             // The lyrics are set; a song still playing that was left without any may get some from a mod.
@@ -1502,7 +1502,7 @@ export function useLibraryPlaybackController({
 
         try {
             if (isLocalPlaybackSong(currentSong)) {
-                // 读库里的最新记录来定匹配用的标题、歌手和已选身份。写回只改歌词字段（patchLocalSongLyricMatch 在事务里改库里那一条）。
+                // 讀庫裡的最新記錄來定匹配用的標題、歌手和已選身份。寫回只改歌詞欄位（patchLocalSongLyricMatch 在事務裡改庫裡那一條）。
                 const localData = await resolveLatestLocalSongRecord(currentSong);
                 if (!localData) return false;
                 // Asked for by hand: the song's automatic lyric search, if stopped after misses in a row, goes again.
@@ -1540,12 +1540,12 @@ export function useLibraryPlaybackController({
                     matchedLyricsSource: bestMatch.source,
                     matchedLyricsProviderPlatform: bestMatch.matchedLyricsProviderPlatform,
                     matchedIsPureMusic: false,
-                    // 用户主动要了最佳歌词，纯音乐标记随之取消。
+                    // 使用者主動要了最佳歌詞，純音樂標記隨之取消。
                     markedPureMusic: undefined,
                     lyricsSource: 'online',
                     lyricSearchMisses: undefined,
                 });
-                // 快照的 isPureMusic 跟记录走（标记被清掉了），localSongs 也刷新，匹配窗口才不会还显示已标记。
+                // 快照的 isPureMusic 跟記錄走（標記被清掉了），localSongs 也重新整理，匹配窗口才不會還顯示已標記。
                 const updatedSong = { ...currentSong, isPureMusic: false };
                 setCurrentSong(prev => isSamePlaybackSong(prev, currentSong) ? updatedSong : prev);
                 setLyrics(bestMatch.lyrics);
@@ -1689,7 +1689,7 @@ export function useLibraryPlaybackController({
 
         const localSong = resolveLocalSongRecord(currentSong);
         if (isLocalPlaybackSong(currentSong) && localSong) {
-            // 进还是出由服务在事务里定：这里的那份歌单要等重读，连按两下时按它算会两下都算成「放进」。
+            // 進還是出由服務在事務裡定：這裡的那份歌單要等重讀，連按兩下時按它算會兩下都算成「放進」。
             try {
                 const nextLiked = await toggleLocalSongFavorite(localSong);
                 setStatusMsg({ type: 'success', text: nextLiked ? t('status.liked') : (t('status.unliked') || ''), channel: 'like' });
@@ -1756,7 +1756,7 @@ export function useLibraryPlaybackController({
             setStatusMsg({ type: 'error', text: t('status.likeFailed'), channel: 'like' });
             return;
         }
-        // 这个音源没有账号收藏能力：红心记在 Folia 的「我喜欢的音乐」里（规格 §7）。
+        // 這個音源沒有賬號收藏能力：紅心記在 Folia 的「我喜歡的音樂」裡（規格 §7）。
         if (likesGoToFolia(currentSong)) {
             try {
                 const nextLiked = await toggleFoliaSongFavorite(currentSong);

@@ -7,10 +7,10 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/wallpaperEntryConfirm.probe.tsx
 
 /**
- * 进入壁纸模式前的首次确认：真实的 store 动作 + 真实的 ConfirmDialog 属性 hook（AppDialogs 同一份）。
- * 「设置卡片 / 命令面板 / 托盘请求」三个入口最终都调 handleToggleWallpaperMode，探针里用按钮代表它们，
- * saveSettings 被替换成记录器，调用结果镜像到 data 属性供用例断言。第一次进入确认并记下已确认，
- * 之后再次进入不再弹窗。
+ * 進入桌布模式前的首次確認：真實的 store 動作 + 真實的 ConfirmDialog 屬性 hook（AppDialogs 同一份）。
+ * 「設定卡片 / 命令面板 / 托盤請求」三個入口最終都調 handleToggleWallpaperMode，探針裡用按鈕代表它們，
+ * saveSettings 被替換成記錄器，呼叫結果映象到 data 屬性供用例斷言。第一次進入確認並記下已確認，
+ * 之後再次進入不再彈窗。
  */
 const WallpaperEntryConfirmProbe: React.FC = () => {
     const [saved, setSaved] = useState<string[]>([]);

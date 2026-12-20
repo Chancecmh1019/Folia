@@ -1,12 +1,12 @@
 import { expect, test } from './fixtures';
 
 // test/component/foliumSelectField.spec.ts
-// 模组 select 参数换成宿主 CustomSelect（#485）后真实浏览器里的几件事：compact 触发按钮与文本框等高、
-// 等宽；触发按钮的可访问名是「字段名 当前值」；鼠标按下选项时焦点移到选项上（focusin）不会提前收起菜单；
-// 拦 mousedown 的容器（命令面板）里点别处能收起；Escape 只关菜单，外层收不到。
-// 审查后补的：触发按钮是 select-only combobox，aria-activedescendant 跟着高亮项走（读屏靠它听到 ↑↓）；
-// Enter 落在当前值上只收起；长列表（虚拟化分支）用键盘打开时当前项滚进视野，鼠标打开不滚。
-// 见 dev/probes/foliumSelectField.probe.tsx。
+// 模組 select 引數換成宿主 CustomSelect（#485）後真實瀏覽器裡的幾件事：compact 觸發按鈕與文本框等高、
+// 等寬；觸發按鈕的可訪問名是「欄位名 當前值」；滑鼠按下選項時焦點移到選項上（focusin）不會提前收起選單；
+// 攔 mousedown 的容器（命令面板）裡點別處能收起；Escape 只關選單，外層收不到。
+// 審查後補的：觸發按鈕是 select-only combobox，aria-activedescendant 跟著高亮項走（讀屏靠它聽到 ↑↓）；
+// Enter 落在當前值上只收起；長列表（虛擬化分支）用鍵盤開啟時當前項滾進視野，滑鼠開啟不滾。
+// 見 dev/probes/foliumSelectField.probe.tsx。
 
 test.describe('Folium select field', () => {
     test.use({ viewport: { width: 1280, height: 720 } });
@@ -16,7 +16,7 @@ test.describe('Folium select field', () => {
         const text = page.locator('[data-folium-entry] input[type="text"]');
         const select = page.getByRole('combobox', { name: 'Codec' });
         await expect(select).toHaveText('HEVC');
-        // 同原生 select 的「名字 + 值」：读屏不打开菜单也能听到当前值。
+        // 同原生 select 的「名字 + 值」：讀屏不開啟選單也能聽到當前值。
         await expect(select).toHaveAccessibleName('Codec HEVC');
 
         const textBox = (await text.boundingBox())!;
@@ -24,7 +24,7 @@ test.describe('Folium select field', () => {
         expect(Math.abs(selectBox.height - textBox.height)).toBeLessThanOrEqual(1);
         expect(Math.abs(selectBox.width - textBox.width)).toBeLessThanOrEqual(1);
 
-        // 底色与描边取自表单 token，和文本框一致。
+        // 底色與描邊取自表單 token，和文本框一致。
         const look = (selector: string) => page.locator(selector).first().evaluate((element) => {
             const style = getComputedStyle(element);
             return { background: style.backgroundColor, border: style.borderTopColor };
@@ -40,8 +40,8 @@ test.describe('Folium select field', () => {
         const listbox = page.getByRole('listbox', { name: 'Codec' });
         const option = listbox.getByRole('option', { name: 'H.264', exact: true });
 
-        // 菜单从不拿焦点（CustomSelectMenu 在 mousedown 上 preventDefault）：按下时焦点留在触发按钮上，
-        // 菜单不因为焦点移动而收起，否则松开时点不到选项。
+        // 選單從不拿焦點（CustomSelectMenu 在 mousedown 上 preventDefault）：按下時焦點留在觸發按鈕上，
+        // 選單不因為焦點移動而收起，否則鬆開時點不到選項。
         await option.hover();
         await page.mouse.down();
         await expect(select).toBeFocused();
@@ -76,7 +76,7 @@ test.describe('Folium select field', () => {
         await expect(outer).toHaveAttribute('data-probe-outer-escapes', '0');
         await expect(select).toBeFocused();
 
-        // Enter 打开、Enter 关闭：高亮停在当前值上，不算改值。
+        // Enter 開啟、Enter 關閉：高亮停在當前值上，不算改值。
         await page.keyboard.press('Enter');
         await expect(page.getByRole('listbox', { name: 'Codec' })).toBeVisible();
         await page.keyboard.press('Enter');
@@ -86,7 +86,7 @@ test.describe('Folium select field', () => {
         await page.keyboard.press('ArrowDown');
         const listbox = page.getByRole('listbox', { name: 'Codec' });
         await expect(listbox).toBeVisible();
-        // 焦点留在触发按钮上，aria-controls / aria-activedescendant 把高亮项告诉读屏。
+        // 焦點留在觸發按鈕上，aria-controls / aria-activedescendant 把高亮項告訴讀屏。
         await expect(select).toBeFocused();
         await expect(select).toHaveAttribute('aria-controls', (await listbox.getAttribute('id'))!);
         const hevc = listbox.getByRole('option', { name: 'HEVC', exact: true });

@@ -5,9 +5,9 @@ import { getContrastRatio } from '../../../utils/themeColorMath';
 // src/components/app/presentation/buildAppStyle.ts
 
 /**
- * 画在强调色上的前景色（--text-on-accent）：从底色与正文色里挑与强调色对比度更高的那个。
- * 缺省暗色主题的强调色就是正文色（#f4f4f5），正文色画在强调色上会白底白字；日光缺省主题里底色画在强调色上对比又不够。
- * 只在这两个主题色之间挑（不引入第三种颜色），相同时取底色。
+ * 畫在強調色上的前景色（--text-on-accent）：從底色與正文色裡挑與強調色對比度更高的那個。
+ * 預設暗色主題的強調色就是正文色（#f4f4f5），正文色畫在強調色上會白底白字；日光預設主題裡底色畫在強調色上對比又不夠。
+ * 只在這兩個主題色之間挑（不引入第三種顏色），相同時取底色。
  */
 export const resolveTextOnAccent = (accentColor: string, backgroundColor: string, primaryColor: string): string => (
     getContrastRatio(primaryColor, accentColor) > getContrastRatio(backgroundColor, accentColor)

@@ -19,7 +19,7 @@ const INSET = 0.08;
  * Captures the quad (in the coordinates of `box`) as a width × height picture; null when it cannot
  * (web build, the surface off the window, a minimised window).
  */
-// The rect goes in CSS pixels; the desktop app scales it by the page zoom (界面缩放) before cutting the window.
+// The rect goes in CSS pixels; the desktop app scales it by the page zoom (介面縮放) before cutting the window.
 export const sampleSurface = async (box: HTMLElement, quad: ScreenQuad, width: number, height: number): Promise<ImageBitmap | null> => {
     const api = sceneScreenApi();
     if (!api) return null;

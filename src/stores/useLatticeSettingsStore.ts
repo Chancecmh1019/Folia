@@ -5,11 +5,11 @@ import { getStoredBoolean, getStoredString, setStoredBoolean, setStoredString } 
 // Persistent queue-collage preferences. Deliberately separate from useLatticeControlsStore: that
 // store only publishes runtime state of the currently mounted wall.
 //
-// @note lattice_vignette、lattice_auto_focus_on_song_change、lattice_lights_on、lattice_poster_tint_*（4 个）、wall_tools_queue_island_open 是用户明确决定「不进外观配置导入导出」的设置（2026-11-08）：配置码也用于 web 版 OBS 链接，
-// 只加 OBS 页面看得到的，这些在 OBS 页面上看不到。不要按 settings-feature-integration「视觉设置必须进
-// buildCurrentConfig / compressConfig / decompressConfig / validKeys / handleImportConfig」的规则把它们补进短码或 JSON。
-// @note lattice_wall_form、lattice_radio_hide_upcoming 同上（2026-11-15）：Lattice 的墙面形态（海报墙 / 电台墙）与电台墙的问号卡，
-// OBS 页面上看不到这面墙，按同一个决定不进外观配置导入导出。
+// @note lattice_vignette、lattice_auto_focus_on_song_change、lattice_lights_on、lattice_poster_tint_*（4 個）、wall_tools_queue_island_open 是使用者明確決定「不進外觀配置匯入匯出」的設定（2026-11-08）：配置碼也用於 web 版 OBS 連結，
+// 只加 OBS 頁面看得到的，這些在 OBS 頁面上看不到。不要按 settings-feature-integration「視覺設定必須進
+// buildCurrentConfig / compressConfig / decompressConfig / validKeys / handleImportConfig」的規則把它們補進短碼或 JSON。
+// @note lattice_wall_form、lattice_radio_hide_upcoming 同上（2026-11-15）：Lattice 的牆面形態（海報牆 / 電臺牆）與電臺牆的問號卡，
+// OBS 頁面上看不到這面牆，按同一個決定不進外觀配置匯入匯出。
 
 const LATTICE_VIGNETTE_KEY = 'lattice_vignette';
 const LATTICE_AUTO_FOCUS_ON_SONG_CHANGE_KEY = 'lattice_auto_focus_on_song_change';
@@ -23,7 +23,7 @@ const WALL_TOOLS_QUEUE_ISLAND_OPEN_KEY = 'wall_tools_queue_island_open';
 const LATTICE_WALL_FORM_KEY = 'lattice_wall_form';
 const LATTICE_RADIO_HIDE_UPCOMING_KEY = 'lattice_radio_hide_upcoming';
 
-/** Lattice 画播放队列的形态：海报墙（PosterWall），或一圈卡牌的电台墙（radio/RadioWall）。私人 FM 下总是电台墙。 */
+/** Lattice 畫播放佇列的形態：海報牆（PosterWall），或一圈卡牌的電臺牆（radio/RadioWall）。私人 FM 下總是電臺牆。 */
 export type LatticeWallForm = 'poster' | 'radio';
 
 const readWallForm = (): LatticeWallForm => (getStoredString(LATTICE_WALL_FORM_KEY, 'poster') === 'radio' ? 'radio' : 'poster');
@@ -48,21 +48,21 @@ export type LatticeSettingsState = {
     latticePosterTintColor: string;
     latticePosterTintIntensity: number;
     /**
-     * 封面墙上只给正在播放的那首留序号角标（#930）：队列拼贴（Lattice）与 bravais 墙面上其他歌曲卡片的纯数字序号不画，
-     * 歌单 / 文件夹等卡片的类型标签照旧。默认关（保持原样）。放在这个 store 里，两面墙读同一份。
+     * 封面牆上只給正在播放的那首留序號角標（#930）：佇列拼貼（Lattice）與 bravais 牆面上其他歌曲卡片的純數字序號不畫，
+     * 歌單 / 資料夾等卡片的型別標籤照舊。預設關（保持原樣）。放在這個 store 裡，兩面牆讀同一份。
      */
     latticeBadgeCurrentOnly: boolean;
     /**
-     * 墙面工具面板（bravais 与 Lattice 共用）上方的队列浮岛上次是否展开着：下次打开面板时照旧。
-     * 这是面板的开合状态，不是设置——不进外观导入导出，也不注册命令面板（完整的队列编辑已经有 Ctrl+P 的队列命令）。
-     * 放在这个 store 里，bravais ↔ Lattice 交接时两面墙读同一份。
+     * 牆面工具面板（bravais 與 Lattice 共用）上方的佇列浮島上次是否展開著：下次打開面板時照舊。
+     * 這是面板的開合狀態，不是設定——不進外觀匯入匯出，也不註冊命令面板（完整的佇列編輯已經有 Ctrl+P 的佇列命令）。
+     * 放在這個 store 裡，bravais ↔ Lattice 交接時兩面牆讀同一份。
      */
     wallToolsQueueIslandOpen: boolean;
-    /** 普通队列用哪种墙（私人 FM 下不看它，总是电台墙）。默认海报墙。 */
+    /** 普通佇列用哪種牆（私人 FM 下不看它，總是電臺牆）。預設海報牆。 */
     latticeWallForm: LatticeWallForm;
     /**
-     * 普通队列的电台墙上，接下来的歌也背面朝上（隔着棱纹玻璃的模糊封面、曲名打码），轮到时才翻开。默认关：普通队列
-     * 接下来放什么是知道的，直接显示封面。私人 FM 下不看它，接下来的歌总是背面朝上。
+     * 普通佇列的電臺牆上，接下來的歌也背面朝上（隔著稜紋玻璃的模糊封面、曲名打碼），輪到時才翻開。預設關：普通佇列
+     * 接下來放什麼是知道的，直接顯示封面。私人 FM 下不看它，接下來的歌總是背面朝上。
      */
     latticeRadioHideUpcoming: boolean;
     handleSetLatticeWallForm: (form: LatticeWallForm) => void;

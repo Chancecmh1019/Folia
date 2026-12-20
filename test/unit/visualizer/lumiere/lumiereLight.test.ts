@@ -12,7 +12,7 @@ import { LUMIERE_PROFILES } from '@/components/visualizer/lumiere/catalog';
 import { hasLumiereCredits, resolveLumiereCreditsFrame } from '@/components/visualizer/lumiere/credits';
 
 // test/unit/visualizer/lumiere/lumiereLight.test.ts
-// 绘光 L0：光束的 CPU 公式（字与浮尘的亮度按它算）、逐字进度、窗口游标。（移植自 lumisynth test/unit/packs/lumiere.test.ts）
+// 繪光 L0：光束的 CPU 公式（字與浮塵的亮度按它算）、逐字進度、視窗游標。（移植自 lumisynth test/unit/packs/lumiere.test.ts）
 const rig: LightRig = {
     beams: [{
         x: 0.5, y: 0, angle: Math.PI / 2, spread: 0.1, width: 0.04, length: 0.8, softness: 0.5,
@@ -51,7 +51,7 @@ describe('光束公式', () => {
     it('光源处与射程末端都平滑收掉，没有硬边', () => {
         const wide: LightRig = { ...rig, beams: [{ ...rig.beams[0]!, width: 0.3, spread: 0.5, reach: 0.5 }] };
         const [w] = resolveBeams(wide, 0, aspect, drive);
-        // 光源处：紧贴光源几乎为 0，往外逐渐变亮（不会从 0 一步跳到满）。
+        // 光源處：緊貼光源幾乎為 0，往外逐漸變亮（不會從 0 一步跳到滿）。
         const near = beamMask(w!, aspect * 0.5, 0.005);
         const mid = beamMask(w!, aspect * 0.5, 0.15);
         expect(near).toBeLessThan(mid * 0.1);
@@ -61,7 +61,7 @@ describe('光束公式', () => {
             expect(Math.abs(value - previous)).toBeLessThan(0.12);
             previous = value;
         }
-        // 射程末端：宽光束按宽度收尾，末端前一小段已经明显变暗。
+        // 射程末端：寬光束按寬度收尾，末端前一小段已經明顯變暗。
         expect(beamMask(w!, aspect * 0.5, 0.49)).toBeLessThan(beamMask(w!, aspect * 0.5, 0.2) * 0.2);
         expect(beamMask(w!, aspect * 0.5, 0.51)).toBe(0);
     });
@@ -114,7 +114,7 @@ describe('逐字进度', () => {
         expect(glyphProgress(timing, 1.25)).toBeCloseTo(0.5);
         expect(glyphProgress(timing, 2)).toBe(1);
         expect(flashEnvelope(timing, 0.99)).toBe(0);
-        // 150ms 平滑升起，中点正好一半。
+        // 150ms 平滑升起，中點正好一半。
         expect(flashEnvelope(timing, 1.075)).toBeCloseTo(0.5);
         expect(flashEnvelope(timing, 1.15)).toBeCloseTo(1);
         expect(flashEnvelope(timing, 3)).toBeLessThan(0.05);
@@ -134,7 +134,7 @@ describe('窗口游标', () => {
         const middle = resolveWindowCursor(lines, 3.8 + 0.75);
         expect(middle.phase).toBeCloseTo(0.5);
         expect(middle.slide).toBeCloseTo(0.5);
-        // 缓入：前段比线性慢。
+        // 緩入：前段比線性慢。
         expect(resolveWindowCursor(lines, 3.8 + 0.2).slide).toBeLessThan(0.2 / 1.5);
         expect(resolveWindowCursor(lines, 5.3).slide).toBe(1);
         expect(resolveWindowCursor(lines, 20).current).toBe(2);
@@ -154,13 +154,13 @@ describe('窗口游标', () => {
 });
 
 describe('追字光斑', () => {
-    // 两个词之间有 0.4s 停顿，字宽 40px：不平滑时光斑逐字匀速、停顿处骤停骤起。
+    // 兩個詞之間有 0.4s 停頓，字寬 40px：不平滑時光斑逐字勻速、停頓處驟停驟起。
     const glyphs = Array.from({ length: 8 }, (_, i) => {
         const start = i < 4 ? i * 0.15 : 1 + (i - 4) * 0.15;
         return { center: i * 40, timing: { start, end: start + 0.15 } };
     });
     const frames = Array.from({ length: 150 }, (_, i) => i / 60);
-    /** 相邻两帧速度的最大变化（像素 / 帧²），越小越顺。 */
+    /** 相鄰兩幀速度的最大變化（畫素 / 幀²），越小越順。 */
     const maxJerk = (window: number) => {
         const xs = frames.map(t => resolveSpotX(glyphs, t, window));
         let worst = 0;
@@ -192,7 +192,7 @@ describe('十字爆闪的引爆计划', () => {
         plan.forEach(trigger => {
             expect(trigger.time).toBeCloseTo(lines[trigger.lineIndex]!.glyphs[trigger.glyphIndex]!.start);
         });
-        // 一行 10 个字里挑出一部分（不是一个也不是全部）。
+        // 一行 10 個字裡挑出一部分（不是一個也不是全部）。
         const perLine = plan.filter(trigger => trigger.lineIndex === 1).length;
         expect(perLine).toBeGreaterThan(0);
         expect(perLine).toBeLessThan(10);
@@ -291,7 +291,7 @@ describe('分词字号', () => {
         const custom = segmentWords({ fullText: '我把名字写进晨雾里', wordSegments: ['我把', '名字写', '进晨雾里'] });
         expect(custom.map(word => word.text)).toEqual(['我把', '名字写', '进晨雾里']);
         expect(custom.map(word => [word.start, word.end])).toEqual([[0, 2], [2, 5], [5, 9]]);
-        // 与原文拼不回去的旧分词被忽略，退回默认分词。
+        // 與原文拼不回去的舊分詞被忽略，退回預設分詞。
         const stale = segmentWords({ fullText: '我把名字写进晨雾里', wordSegments: ['别的', '歌词'] });
         expect(stale.at(-1)!.end).toBe(9);
     });

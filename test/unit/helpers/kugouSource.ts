@@ -5,32 +5,32 @@ import { getOnlineMusicProvider } from '@/services/onlineMusic/providerRegistry'
 import { normalizeKugouSong } from '../../../sources/kugou/core/kugouProvider';
 import { setBuiltinSourceRpc } from './builtinSources';
 // test/unit/helpers/kugouSource.ts
-// 酷狗音源模组（sources/kugou/）在单测里的样子，照 bodianSource.ts：它由 setupFiles（builtinSources.ts）用 core 的
-// createSource(测试 env) 经适配层注册，测试拿到的是宿主的 provider，走桌面版的 transport。到 main 入口的三个调用由
-// answerKugouRequests 的 vi.fn 接住，照 main/index.ts 的样子答：
-//   - request：回的值当作桥的 data（{ ok: true, data }），抛的错的 message 当作桥的那一行（{ ok: false, message }）；
-//     其中 song_url_new（VIP 的播放地址）另由 songUrlNew 接住，默认照桥在没有 VIP 凭据时那样答（没有地址），
-//     这样 request 的次数和顺序仍是 /song/url 那一串；
-//   - anonymousSearch / legacyPlayInfo：回的值当作酷狗的正文（{ status: 200, bodyText }）；抛的错带 httpStatus 时是酷狗回的
-//     那个状态，不带时是 main 没能问到（{ unreachable: true, message }）。
-// 窗口里的账号 id 提示在页面存储（online_provider:kugou:userid），由 signInKugouHint 写。
+// 酷狗音源模組（sources/kugou/）在單測裡的樣子，照 bodianSource.ts：它由 setupFiles（builtinSources.ts）用 core 的
+// createSource(測試 env) 經適配層註冊，測試拿到的是宿主的 provider，走桌面版的 transport。到 main 入口的三個呼叫由
+// answerKugouRequests 的 vi.fn 接住，照 main/index.ts 的樣子答：
+//   - request：回的值當作橋的 data（{ ok: true, data }），拋的錯的 message 當作橋的那一行（{ ok: false, message }）；
+//     其中 song_url_new（VIP 的播放地址）另由 songUrlNew 接住，預設照橋在沒有 VIP 憑據時那樣答（沒有地址），
+//     這樣 request 的次數和順序仍是 /song/url 那一串；
+//   - anonymousSearch / legacyPlayInfo：回的值當作酷狗的正文（{ status: 200, bodyText }）；拋的錯帶 httpStatus 時是酷狗回的
+//     那個狀態，不帶時是 main 沒能問到（{ unreachable: true, message }）。
+// 窗口裡的賬號 id 提示在頁面儲存（online_provider:kugou:userid），由 signInKugouHint 寫。
 
-/** 注册着的酷狗 provider（适配层组装的那一个）。 */
+/** 註冊著的酷狗 provider（適配層組裝的那一個）。 */
 export const kugouProvider = (): OnlineMusicProvider => {
     const provider = getOnlineMusicProvider('kugou');
     if (!provider) throw new Error('[kugouSource] kugou 没有注册：测试文件要写一行 // @builtin-sources（helpers/builtinSources.ts），并且在用例或 beforeAll 里取');
     return provider;
 };
 
-/** 注册着的酷狗 provider，在第一次用到时才去取（内置音源在 setup 的 beforeAll 里注册）。 */
+/** 註冊著的酷狗 provider，在第一次用到時才去取（內建音源在 setup 的 beforeAll 裡註冊）。 */
 export const lazyKugou = (): OnlineMusicProvider => new Proxy({} as OnlineMusicProvider, {
     get: (_target, key) => Reflect.get(kugouProvider(), key),
 });
 
-/** 迁之前 normalizeKugouSong 的宿主形状：原始记录经模组变成 DTO，再经宿主的 normalizeSong 变成宿主的歌。 */
+/** 遷之前 normalizeKugouSong 的宿主形狀：原始記錄經模組變成 DTO，再經宿主的 normalizeSong 變成宿主的歌。 */
 export const hostKugouSong = (raw: unknown): UnifiedSong => kugouProvider().normalizeSong(normalizeKugouSong(raw));
 
-/** 窗口里的账号 id 提示（桌面版 transport 的 userid）：给了就是登录着，'' 或 null 就是没有。 */
+/** 窗口裡的賬號 id 提示（桌面版 transport 的 userid）：給了就是登入著，'' 或 null 就是沒有。 */
 export const signInKugouHint = (userId: string | null): void => {
     const key = 'online_provider:kugou:userid';
     if (userId) localStorage.setItem(key, userId);
@@ -39,7 +39,7 @@ export const signInKugouHint = (userId: string | null): void => {
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-/** 酷狗回的非 2xx（anonymousSearch / legacyPlayInfo 的替身抛它）。 */
+/** 酷狗回的非 2xx（anonymousSearch / legacyPlayInfo 的替身拋它）。 */
 export const kugouHttpAnswer = (status: number): Error => Object.assign(new Error(`HTTP ${status}`), { httpStatus: status });
 
 const plainAnswer = async (answer: () => unknown) => {
@@ -52,10 +52,10 @@ const plainAnswer = async (answer: () => unknown) => {
     }
 };
 
-/** 桥在会话没有 VIP 凭据时给 song_url_new 的回答（kugouApiBridge.cjs）。 */
+/** 橋在會話沒有 VIP 憑據時給 song_url_new 的回答（kugouApiBridge.cjs）。 */
 export const KUGOU_NO_VIP_CREDENTIAL_ANSWER = { status: 0, data: null, vip_credential: false };
 
-/** 接住 client 到 main 入口的三个调用；交回记下每次参数的 vi.fn。 */
+/** 接住 client 到 main 入口的三個呼叫；交回記下每次引數的 vi.fn。 */
 export const answerKugouRequests = () => {
     const request = vi.fn<(operation: string, params: Record<string, unknown>) => unknown>();
     const songUrlNew = vi.fn<(params: Record<string, unknown>) => unknown>(() => KUGOU_NO_VIP_CREDENTIAL_ANSWER);

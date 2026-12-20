@@ -12,7 +12,7 @@ type LocaleTable = Record<string, Record<string, Entry>>;
 
 type AstNode = { type: string; start: number; end: number; [key: string]: unknown };
 
-/** 在一个文件里找 `const <name> = ...` 的初始值节点。 */
+/** 在一個檔案裡找 `const <name> = ...` 的初始值節點。 */
 const findInit = (node: unknown, name: string): AstNode | null => {
     if (!node || typeof node !== 'object') {
         return null;
@@ -42,11 +42,11 @@ const readTable = (file: string, name: string): LocaleTable => {
     if (!init) {
         throw new Error(`${file} 里找不到 ${name}`);
     }
-    // 只含字面量和只用参数的箭头函数（signIn.cjs 外面包了一层 Object.freeze），求值不会碰到别的绑定。
+    // 只含字面量和只用引數的箭頭函式（signIn.cjs 外面包了一層 Object.freeze），求值不會碰到別的繫結。
     return new Function(`return (${source.slice(init.start, init.end)});`)() as LocaleTable;
 };
 
-/** 函数条目用纯 ASCII 的实参调用再比，实参不会被转换，比出来的只是文案本身。 */
+/** 函式條目用純 ASCII 的實參呼叫再比，實參不會被轉換，比出來的只是文案本身。 */
 const render = (entry: Entry): string => (
     typeof entry === 'function' ? entry(...Array.from({ length: entry.length }, (_, index) => `arg${index}`)) : entry
 );

@@ -19,32 +19,32 @@ import type { BravaisFrameState } from './useBravaisFrame';
 import { seamBoundsOf } from './bravaisAnchor';
 
 // src/library/suites/bravais/useBravaisCamera.ts
-// 相机：真源是视图中心（缝基准线下的世界点，B5 的约定），存在帧状态里；拖动 / 滚轮 / 惯性复用 wall 的
-// useWallPointerPan（它说的是 Lattice 的平移相机，这里双向换算）。每次移动只写 DOM；裁剪范围（React state）
-// 只在快到已渲染范围的边缘时才更新一次，补间开始时预留目的地的范围（与 Lattice 的 reserveBounds 同理）。
+// 相機：真源是檢視中心（縫基準線下的世界點，B5 的約定），存在幀狀態裡；拖動 / 滾輪 / 慣性複用 wall 的
+// useWallPointerPan（它說的是 Lattice 的平移相機，這裡雙向換算）。每次移動只寫 DOM；裁剪範圍（React state）
+// 只在快到已渲染範圍的邊緣時才更新一次，補間開始時預留目的地的範圍（與 Lattice 的 reserveBounds 同理）。
 
-// 一次补间最多预留几屏的范围，再大就只留目的地（渲染上限装不下）。
+// 一次補間最多預留幾屏的範圍，再大就只留目的地（渲染上限裝不下）。
 const MAX_RESERVED_VIEWPORTS = 3;
 
 const area = (bounds: Bounds) => (bounds.right - bounds.left) * (bounds.bottom - bounds.top);
 
 /**
- * 当前可见的世界范围（缝张开时两半各让出半个开口，左右再放宽一个开口宽；横的缝放宽上下）。倾斜时再按反转回去的视口放宽
- * （getTiltReach）：支点跟着缝走，缝拖远了视口会整块偏开，不能只靠 overscan 兜着。
- * 翻牌 / 入场的范围、第一次按方向键的落点这些「在不在屏上」的判断也用它（不按缝放宽时给 seam: false）。
- * center 缺省是此刻的视图中心；给别的中心就是「相机到了那里时」的可见范围（补间的目的地、拖动与滚轮的下一步）——
- * 这几处也得按倾斜算：缝在远处时倾斜的视口整块偏开，按没倾斜的范围预留，飞行途中墙是空的；按没倾斜的范围判断
- * 「快到边缘」，每一帧都会重新裁剪。
+ * 當前可見的世界範圍（縫張開時兩半各讓出半個開口，左右再放寬一個開口寬；橫的縫放寬上下）。傾斜時再按反轉回去的視口放寬
+ * （getTiltReach）：支點跟著縫走，縫拖遠了視口會整塊偏開，不能只靠 overscan 兜著。
+ * 翻牌 / 入場的範圍、第一次按方向鍵的落點這些「在不在屏上」的判斷也用它（不按縫放寬時給 seam: false）。
+ * center 預設是此刻的檢視中心；給別的中心就是「相機到了那裡時」的可見範圍（補間的目的地、拖動與滾輪的下一步）——
+ * 這幾處也得按傾斜算：縫在遠處時傾斜的視口整塊偏開，按沒傾斜的範圍預留，飛行途中牆是空的；按沒傾斜的範圍判斷
+ * 「快到邊緣」，每一幀都會重新裁剪。
  */
 export const getVisibleWorldBounds = (
     state: BravaisFrameState,
     center: WallViewCenter = state.center,
-    { seam = true, overscan = 0 }: { /** 按缝的开口放宽（缺省放宽）。 */ seam?: boolean; /** 四周再多算的世界距离。 */ overscan?: number } = {},
+    { seam = true, overscan = 0 }: { /** 按縫的開口放寬（預設放寬）。 */ seam?: boolean; /** 四周再多算的世界距離。 */ overscan?: number } = {},
 ): Bounds | null => {
     const { view } = state;
     if (!view) return null;
     const flat = getViewWorldBounds(center, view, { ...(seam ? seamBoundsOf(state) : {}), overscan });
-    // 倾斜着换锚点时垫的那一段（两半墙在屏幕上多挪了 tiltLiftY，看到的世界范围反着挪）。
+    // 傾斜著換錨點時墊的那一段（兩半牆在螢幕上多挪了 tiltLiftY，看到的世界範圍反著挪）。
     const lift = state.anchorX === null ? 0 : state.tiltLiftY / view.scale;
     const bounds = lift === 0 ? flat : { ...flat, top: flat.top - lift, bottom: flat.bottom - lift };
     if (Math.abs(state.tiltDeg) < 0.001 || state.anchorX === null) return bounds;
@@ -68,9 +68,9 @@ export const getVisibleWorldBounds = (
 };
 
 /**
- * 翻牌、整墙波次与入场量的两个范围：视口本身（不按缝放宽；波次与入场从它的左上角量）和「会动的那一片」（按缝放宽、再外扩
- * overscan；之外的磁贴直接换、不翻）。都是倾斜后的可见范围——缝在远处时倾斜的视口整块偏开，按没倾斜的算，屏上的磁贴会被
- * 当成屏外的硬切。
+ * 翻牌、整牆波次與入場量的兩個範圍：視口本身（不按縫放寬；波次與入場從它的左上角量）和「會動的那一片」（按縫放寬、再外擴
+ * overscan；之外的磁貼直接換、不翻）。都是傾斜後的可見範圍——縫在遠處時傾斜的視口整塊偏開，按沒傾斜的算，屏上的磁貼會被
+ * 當成屏外的硬切。
  */
 export const getFlipRanges = (state: BravaisFrameState, overscan: number): { viewport: Bounds; visible: Bounds } | null => {
     const viewport = getVisibleWorldBounds(state, undefined, { seam: false });
@@ -78,14 +78,14 @@ export const getFlipRanges = (state: BravaisFrameState, overscan: number): { vie
     return viewport && visible ? { viewport, visible } : null;
 };
 
-/** 此刻在屏上的 slot（第一次按方向键从它们里挑离缝最近的）：同样按倾斜后的可见范围。 */
+/** 此刻在屏上的 slot（第一次按方向鍵從它們裡挑離縫最近的）：同樣按傾斜後的可見範圍。 */
 export const filterOnScreenSlots = <Slot extends { x: number; y: number; width: number; height: number }>(state: BravaisFrameState, slots: readonly Slot[]): Slot[] => {
     const visible = getVisibleWorldBounds(state, undefined, { seam: false });
     if (!visible) return [];
     return slots.filter(slot => slot.x < visible.right && slot.x + slot.width > visible.left && slot.y < visible.bottom && slot.y + slot.height > visible.top);
 };
 
-/** 可见范围离已裁剪范围的边缘还剩不到一截 overscan 时才需要重新裁剪。 */
+/** 可見範圍離已裁剪範圍的邊緣還剩不到一截 overscan 時才需要重新裁剪。 */
 export const needsRecull = (visible: Bounds, culled: Bounds | null) => {
     if (!culled) return true;
     const padding = BRAVAIS_OVERSCAN - BRAVAIS_CULL_EDGE_MARGIN;
@@ -108,13 +108,13 @@ export const useBravaisCamera = ({
     rootRef?: RefObject<HTMLElement | null>;
     reducedMotion: boolean;
 }) => {
-    // 已裁剪（渲染了 slot）的可见范围；墙渲染它外扩 overscan 的 slot。
+    // 已裁剪（渲染了 slot）的可見範圍；牆渲染它外擴 overscan 的 slot。
     const [bounds, setBounds] = useState<Bounds | null>(null);
     const boundsRef = useRef<Bounds | null>(null);
     boundsRef.current = bounds;
     const cullFrameRef = useRef<number | null>(null);
     const animationRef = useRef<{ stop: () => void } | null>(null);
-    // useWallPointerPan 读写的是 Lattice 形状的平移相机：每次移动都同步它。
+    // useWallPointerPan 讀寫的是 Lattice 形狀的平移相機：每次移動都同步它。
     const cameraRef = useRef<LatticeCamera>({ x: 0, y: 0, scale: 1 });
     const viewportRef = useRef({ width: 1, height: 1 });
 
@@ -125,7 +125,7 @@ export const useBravaisCamera = ({
         viewportRef.current = { width: view.width, height: view.height };
     }, [frameRef]);
 
-    /** 把裁剪范围换成此刻的可见范围（合并到下一帧，一帧最多一次 setState）。 */
+    /** 把裁剪範圍換成此刻的可見範圍（合併到下一幀，一幀最多一次 setState）。 */
     const scheduleRecull = useCallback(() => {
         if (cullFrameRef.current !== null) return;
         cullFrameRef.current = requestAnimationFrame(() => {
@@ -135,7 +135,7 @@ export const useBravaisCamera = ({
         });
     }, [frameRef]);
 
-    /** 移到一个视图中心：写 DOM；快到裁剪边缘时（或调用方要求时）重新裁剪。 */
+    /** 移到一個檢視中心：寫 DOM；快到裁剪邊緣時（或呼叫方要求時）重新裁剪。 */
     const moveTo = useCallback((center: WallViewCenter, forceRecull = false) => {
         frameRef.current.center = center;
         syncPointerCamera();
@@ -145,9 +145,9 @@ export const useBravaisCamera = ({
     }, [frameRef, renderFrame, scheduleRecull, syncPointerCamera]);
 
     /**
-     * 相机没动、可见范围变了（缝开口补间：两半各让出半个开口，可见的世界范围随之变宽）时按此刻的可见范围重新裁剪
-     * （B12a 发现 3：只写开口不裁剪，裁剪范围停在开口变化之前，第一次小幅拖动才补一次）。补间途中只在快到边缘时裁剪；
-     * `force`（开口落定）时无条件按含开口的可见范围裁剪一次，与相机补间落定时同理。真要裁剪才排一帧 setState。
+     * 相機沒動、可見範圍變了（縫開口補間：兩半各讓出半個開口，可見的世界範圍隨之變寬）時按此刻的可見範圍重新裁剪
+     * （B12a 發現 3：只寫開口不裁剪，裁剪範圍停在開口變化之前，第一次小幅拖動才補一次）。補間途中只在快到邊緣時裁剪；
+     * `force`（開口落定）時無條件按含開口的可見範圍裁剪一次，與相機補間落定時同理。真要裁剪才排一幀 setState。
      */
     const checkCull = useCallback((force = false) => {
         const visible = getVisibleWorldBounds(frameRef.current);
@@ -159,7 +159,7 @@ export const useBravaisCamera = ({
         animationRef.current = null;
     }, []);
 
-    /** 补间到一个视图中心；开始时把目的地并进裁剪范围，免得飞行途中墙是空的。 */
+    /** 補間到一個檢視中心；開始時把目的地並進裁剪範圍，免得飛行途中牆是空的。 */
     const tweenTo = useCallback((target: WallViewCenter, duration = BRAVAIS_CAMERA_TWEEN_S) => {
         stopCamera();
         const from = { ...frameRef.current.center };
@@ -199,7 +199,7 @@ export const useBravaisCamera = ({
         });
     }, [frameRef, moveTo, reducedMotion, renderFrame, stopCamera, syncPointerCamera]);
 
-    // B7 有限拼贴的相机范围：拖动中超出范围按阻尼走（弹性），惯性与滚轮硬钳制，松手后补间回范围里。
+    // B7 有限拼貼的相機範圍：拖動中超出範圍按阻尼走（彈性），慣性與滾輪硬鉗制，鬆手後補間回範圍裡。
     const rangeRef = useRef<WallCameraRange | null>(null);
     const draggingRef = useRef(false);
     const constrain = useCallback((center: WallViewCenter): WallViewCenter => {
@@ -213,7 +213,7 @@ export const useBravaisCamera = ({
             y: Math.min(range.maxY, Math.max(range.minY, center.y)),
         };
     }, []);
-    /** 落回范围里（松手、进入有限态）。 */
+    /** 落回範圍裡（鬆手、進入有限態）。 */
     const settle = useCallback(() => {
         const range = rangeRef.current;
         if (!range) return;
@@ -224,7 +224,7 @@ export const useBravaisCamera = ({
         };
         if (Math.abs(target.x - center.x) > 0.5 || Math.abs(target.y - center.y) > 0.5) tweenTo(target);
     }, [frameRef, tweenTo]);
-    /** 有限态给范围，回到无限态给 null；settle 为真时立即落回范围里。 */
+    /** 有限態給範圍，回到無限態給 null；settle 為真時立即落回範圍裡。 */
     const setRange = useCallback((range: WallCameraRange | null, settleNow = false) => {
         rangeRef.current = range;
         if (range && settleNow) settle();
@@ -253,7 +253,7 @@ export const useBravaisCamera = ({
         animationRef.current?.stop();
     }, []);
 
-    // 记下「正在拖」（弹性只在手指 / 鼠标按着时有），松手没有惯性就立即落回范围。
+    // 記下「正在拖」（彈性只在手指 / 滑鼠按著時有），鬆手沒有慣性就立即落回範圍。
     const { onPointerDown: panDown, onPointerUp: panUp, onPointerCancel: panCancel, onPointerMove, onClickCapture, didDragRef } = pointer;
     const pointerWithRange = useMemo(() => ({
         didDragRef,

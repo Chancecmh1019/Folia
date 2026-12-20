@@ -15,52 +15,52 @@ import { useWallToolsHost } from './wallToolsHost';
 import './WallToolsButton.css';
 
 // src/components/wall/WallToolsButton.tsx
-// 海报墙右下角的工具按钮（Lattice 与 bravais 共用）：点按打开锚定的玻璃面板，向左滑打开命令面板。
-// 面板从上到下：一排纯图标快捷格 → 音量 → 墙自己的条目 → 海报叠色 → 开灯 / 关灯与帮助。
-// 两面墙结构一致，只有和场景有关的部分由使用方传入：按钮上方的定位按钮（above）、快捷排里的 destination
-// （bravais 前往 Lattice、Lattice 回到首页）、自己的条目（bravais 的「墙面外观」与透光、Lattice 的墙面形态与切歌自动聚焦）
-// 和帮助内容。洗牌、主题、队列、播放器、设置五格与音量滑条是公共部分，由 useWallToolsCommonActions 从宿主（wallToolsHost）组装；
-// 快捷格的固定顺序是 shuffle-queue / generate-theme / queue / destination / open-player / open-settings，缺的跳过。
-// 面板与队列浮岛（WallToolsQueueIsland，由快捷排的「队列」格开合、偏好记在 useLatticeSettingsStore）都放在
-// .lattice-tools-stack 里、都在 rootRef 之内：点外部关闭天然把浮岛算作「里面」。stack 是 column-reverse：DOM 里面板在前、
-// 浮岛在后（Tab 顺序面板 → 浮岛 → 按钮），视觉上浮岛在面板上方。浮岛只在面板打开、偏好展开、有宿主且不在私人 FM 时显示；
-// Esc 先由浮岛撤自己的那一步（拖拽、内联输入、清空待确认，preventDefault），没有可撤的才收起面板与浮岛（偏好不变）。
-// 叠色与灯光读写同一个 useLatticeSettingsStore——一套墙面外观设置同时作用于 Lattice 与资料库墙。
-// 从 LatticeFocusButton 抽出（实测反馈 1），条目的行组件在 WallToolsRows。
-// 翻牌交接（设计稿 §7「进入队列」）：App 在首页层与 Lattice 之上挂一个 WallToolsDock，两面墙的按钮都「认领」进同一个
-// dock、由它画出唯一的一颗——进 / 出 Lattice 时按钮节点不重建、原地不动，只换条目与帮助（idPrefix 变了就先收起面板）。
-// 没有 dock 的地方（组件探针、Ponder 的合成界面）照旧就地渲染。
+// 海報牆右下角的工具按鈕（Lattice 與 bravais 共用）：點按開啟錨定的玻璃面板，向左滑開啟命令面板。
+// 面板從上到下：一排純圖示快捷格 → 音量 → 牆自己的條目 → 海報疊色 → 開燈 / 關燈與幫助。
+// 兩面牆結構一致，只有和場景有關的部分由使用方傳入：按鈕上方的定位按鈕（above）、快捷排裡的 destination
+// （bravais 前往 Lattice、Lattice 回到首頁）、自己的條目（bravais 的「牆面外觀」與透光、Lattice 的牆面形態與切歌自動聚焦）
+// 和幫助內容。洗牌、主題、佇列、播放器、設定五格與音量滑條是公共部分，由 useWallToolsCommonActions 從宿主（wallToolsHost）組裝；
+// 快捷格的固定順序是 shuffle-queue / generate-theme / queue / destination / open-player / open-settings，缺的跳過。
+// 面板與佇列浮島（WallToolsQueueIsland，由快捷排的「佇列」格開合、偏好記在 useLatticeSettingsStore）都放在
+// .lattice-tools-stack 裡、都在 rootRef 之內：點外部關閉天然把浮島算作「裡面」。stack 是 column-reverse：DOM 裡面板在前、
+// 浮島在後（Tab 順序面板 → 浮島 → 按鈕），視覺上浮島在面板上方。浮島只在面板開啟、偏好展開、有宿主且不在私人 FM 時顯示；
+// Esc 先由浮島撤自己的那一步（拖拽、內聯輸入、清空待確認，preventDefault），沒有可撤的才收起面板與浮島（偏好不變）。
+// 疊色與燈光讀寫同一個 useLatticeSettingsStore——一套牆面外觀設定同時作用於 Lattice 與資料庫牆。
+// 從 LatticeFocusButton 抽出（實測意見回饋 1），條目的行元件在 WallToolsRows。
+// 翻牌交接（設計稿 §7「進入佇列」）：App 在首頁層與 Lattice 之上掛一個 WallToolsDock，兩面牆的按鈕都「認領」進同一個
+// dock、由它畫出唯一的一顆——進 / 出 Lattice 時按鈕節點不重建、原地不動，只換條目與幫助（idPrefix 變了就先收起面板）。
+// 沒有 dock 的地方（元件探針、Ponder 的合成介面）照舊就地渲染。
 
 export type { WallToolsEntry, WallToolsQuickAction };
 
-/** 快捷格的槽：给函数时只在面板打开着渲染时求值（可用性随时变，例如正在播放的那首在不在墙上）。 */
+/** 快捷格的槽：給函式時只在面板開啟著渲染時求值（可用性隨時變，例如正在播放的那首在不在牆上）。 */
 export type WallToolsQuickSlot = WallToolsQuickAction | (() => WallToolsQuickAction);
 
 export type WallToolsButtonProps = {
-    /** 面板与帮助的 id 前缀（`<前缀>-panel` / `<前缀>-help`）。 */
+    /** 面板與幫助的 id 字首（`<字首>-panel` / `<字首>-help`）。 */
     idPrefix: string;
-    /** 按钮的 title 与面板的可访问名。 */
+    /** 按鈕的 title 與面板的可訪問名。 */
     label: string;
     isDaylight: boolean;
-    /** 快捷排第四格（播放器、设置之前）：这面墙的去处（bravais 是 open-lattice，Lattice 是 go-home）；不给时没有这一格。 */
+    /** 快捷排第四格（播放器、設定之前）：這面牆的去處（bravais 是 open-lattice，Lattice 是 go-home）；不給時沒有這一格。 */
     destination?: WallToolsQuickSlot;
-    /** 音量下面那几行（墙自己的条目）；给函数时只在面板打开着渲染时求值（条目的可用性随时变）。 */
+    /** 音量下面那幾行（牆自己的條目）；給函式時只在面板開啟著渲染時求值（條目的可用性隨時變）。 */
     entries: readonly WallToolsEntry[] | (() => readonly WallToolsEntry[]);
-    /** 帮助列表的内容（若干 `<li>`）。 */
+    /** 幫助列表的內容（若干 `<li>`）。 */
     help: ReactNode;
     /**
-     * 按钮正上方、面板之下的一样东西（Lattice 的定位按钮，与集合页的同一个）：与按钮排成一列，面板与浮岛整体上移让开。
-     * Lattice 与 bravais 都给（有歌在放时）。
+     * 按鈕正上方、面板之下的一樣東西（Lattice 的定位按鈕，與集合頁的同一個）：與按鈕排成一列，面板與浮島整體上移讓開。
+     * Lattice 與 bravais 都給（有歌在放時）。
      */
     above?: ReactNode;
     /**
-     * 在 dock 里时要不要认领（缺省要）：墙此刻不显示（首页层被盖住、当前层不归这面墙）时不认领，dock 里就没有它这一份。
-     * 不在 dock 里（就地渲染）时不看它。
+     * 在 dock 裡時要不要認領（預設要）：牆此刻不顯示（首頁層被蓋住、當前層不歸這面牆）時不認領，dock 裡就沒有它這一份。
+     * 不在 dock 裡（就地渲染）時不看它。
      */
     claimed?: boolean;
 };
 
-/** dock 的登记处（WallToolsDock 提供）：按钮把自己的 props 认领进去，dock 画最后认领的那一份。 */
+/** dock 的登記處（WallToolsDock 提供）：按鈕把自己的 props 認領進去，dock 畫最後認領的那一份。 */
 export type WallToolsDockRegistry = {
     claim: (id: string, props: WallToolsButtonProps) => void;
     release: (id: string) => void;
@@ -72,15 +72,15 @@ const resolveSlot = (slot: WallToolsQuickSlot | undefined): WallToolsQuickAction
     slot ? (typeof slot === 'function' ? slot() : slot) : null
 );
 
-/** 按钮与面板本身（dock 里与就地渲染都画这一份）。 */
+/** 按鈕與面板本身（dock 裡與就地渲染都畫這一份）。 */
 export function WallToolsSurface({ idPrefix, label, isDaylight, destination, entries, help, above }: WallToolsButtonProps) {
     const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const [showHelp, setShowHelp] = useState(false);
-    // 面板正在随这次打开浮现：浮岛与它同时挂上时晚一拍出现（下面的面板先到，浮岛跟上）；面板入场动画结束后复位，
-    // 之后在开着的面板上点「队列」格展开浮岛不再等。
+    // 面板正在隨這次開啟浮現：浮島與它同時掛上時晚一拍出現（下面的面板先到，浮島跟上）；面板入場動畫結束後復位，
+    // 之後在開著的面板上點「佇列」格展開浮島不再等。
     const [islandTrailsPanel, setIslandTrailsPanel] = useState(false);
-    // dock 里换了墙（Ctrl+B 进 / 出 Lattice、翻牌交接）：idPrefix 变了就收起面板，不让新墙接着开着旧墙的面板。
+    // dock 裡換了牆（Ctrl+B 進 / 出 Lattice、翻牌交接）：idPrefix 變了就收起面板，不讓新牆接著開著舊牆的面板。
     const [shownPrefix, setShownPrefix] = useState(idPrefix);
     if (shownPrefix !== idPrefix) {
         setShownPrefix(idPrefix);
@@ -94,8 +94,8 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
     const handleToggleLatticePosterTint = useLatticeSettingsStore(state => state.handleToggleLatticePosterTint);
     const isWideLayout = useMediaQuery('(min-width: 640px)');
     const bottomPx = usePlayerBottomBarBottomPx(isWideLayout ? 24 : 16);
-    // 紧凑档（窗口窄于 960，progress-bar v3）：按钮挂到进度条胶囊的右端（bottomDock.css 平移根节点，面板与浮岛跟着走），
-    // 上方那颗定位按钮不画，定位改由胶囊左端的封面按（Lattice / bravais 把定位动作登记进 useBottomDockStore）。
+    // 緊湊檔（視窗窄於 960，progress-bar v3）：按鈕掛到進度條膠囊的右端（bottomDock.css 平移根節點，面板與浮島跟著走），
+    // 上方那顆定位按鈕不畫，定位改由膠囊左端的封面按（Lattice / bravais 把定位動作登記進 useBottomDockStore）。
     const isDocked = useIsDockCompactWithCapsule();
     useEffect(() => {
         useBottomDockStore.getState().setCompanion(`wall-tools:${idPrefix}`, true);
@@ -108,7 +108,7 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
         useBottomDockStore.getState().setCompanionOpen('wall-tools', isOpen);
         return () => useBottomDockStore.getState().setCompanionOpen('wall-tools', false);
     }, [isOpen]);
-    // stack 的 max-height 要减掉按钮此刻的底距（随底栏抬升量变），经 CSS 变量交给样式。
+    // stack 的 max-height 要減掉按鈕此刻的底距（隨底欄抬升量變），經 CSS 變數交給樣式。
     const bottomVar = useTransform(bottomPx, value => `${value}px`);
     const host = useWallToolsHost();
 
@@ -128,9 +128,9 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
         };
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
-                // 面板里的东西（队列浮岛的拖拽、内联输入）已经用掉了这次 Esc：只撤那一步，面板不收。
+                // 面板裡的東西（佇列浮島的拖拽、內聯輸入）已經用掉了這次 Esc：只撤那一步，面板不收。
                 if (event.defaultPrevented) return;
-                // 这次 Esc 只用来收起面板：墙自己的 Esc 阶梯（bravais 在 window 上听、认 defaultPrevented）不再处理它。
+                // 這次 Esc 只用來收起面板：牆自己的 Esc 階梯（bravais 在 window 上聽、認 defaultPrevented）不再處理它。
                 event.preventDefault();
                 setIsOpen(false);
                 setShowHelp(false);
@@ -156,12 +156,12 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
     const common = useWallToolsCommonActions({ queueIslandId });
     const showQueueIsland = isOpen && common.queueIslandShown && host !== null;
     const rows = isOpen ? (typeof entries === 'function' ? entries() : entries) : [];
-    // 快捷排的固定顺序：洗牌、主题、队列、去处、播放器、设置；缺的跳过。
+    // 快捷排的固定順序：洗牌、主題、佇列、去處、播放器、設定；缺的跳過。
     const quick: WallToolsQuickAction[] = isOpen
         ? [common.shuffle, common.theme, common.queue, resolveSlot(destination), common.openPlayer, common.settings]
             .filter((action): action is WallToolsQuickAction => action !== null)
         : [];
-    // 叠色开关两边都有（颜色与强度的细调仍在设置页与命令面板）。
+    // 疊色開關兩邊都有（顏色與強度的細調仍在設定頁與命令面板）。
     const tintRow: WallToolsEntry = {
         kind: 'toggle',
         id: 'poster-tint',
@@ -176,11 +176,11 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
             ref={rootRef}
             style={{ '--wall-tools-bottom': bottomVar } as unknown as MotionStyle}
             className={`lattice-tools group dock-companion dock-companion--wall-tools ${isDocked ? 'is-docked' : ''} ${above && !isDocked ? 'has-above' : ''} ${isDaylight ? 'is-daylight' : ''}`}
-            // 挂在胶囊上时鼠标停在这里胶囊也算悬停；只认鼠标和笔，手指点完补发的 mouseenter 不算。
+            // 掛在膠囊上時滑鼠停在這裡膠囊也算懸停；只認滑鼠和筆，手指點完補發的 mouseenter 不算。
             onPointerEnter={(event) => { if (isDocked && event.pointerType !== 'touch') holdCompanionHover(); }}
             onPointerLeave={(event) => { if (event.pointerType !== 'touch') releaseCompanionHover(); }}
         >
-            {/* 面板与队列浮岛叠在按钮上方的一列里（column-reverse：面板在下、浮岛在上）：定位在 stack 上，面板自己不再 absolute。 */}
+            {/* 面板與佇列浮島疊在按鈕上方的一列裡（column-reverse：面板在下、浮島在上）：定位在 stack 上，面板自己不再 absolute。 */}
             <div className={showQueueIsland ? 'lattice-tools-stack has-queue-island' : 'lattice-tools-stack'}>
                 <AnimatePresence initial={false}>
                     {isOpen && (
@@ -272,15 +272,15 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
 }
 
 /**
- * 墙用的入口：外面有 dock 时把 props 认领进去、自己不画（dock 画唯一的一颗）；没有 dock 时就地渲染。
- * 在 AnimatePresence 里退场途中（Lattice 整层淡出）就撤回认领，免得按钮在已经离开的墙上多停一会儿。
+ * 牆用的入口：外面有 dock 時把 props 認領進去、自己不畫（dock 畫唯一的一顆）；沒有 dock 時就地渲染。
+ * 在 AnimatePresence 裡退場途中（Lattice 整層淡出）就撤回認領，免得按鈕在已經離開的牆上多停一會兒。
  */
 export default function WallToolsButton(props: WallToolsButtonProps) {
     const dock = useContext(WallToolsDockContext);
     const id = useId();
     const present = useIsPresent();
     const claimed = (props.claimed ?? true) && present;
-    // 每次提交都把最新的 props 交给 dock（条目、帮助随墙的状态变）；不认领时撤回。
+    // 每次提交都把最新的 props 交給 dock（條目、幫助隨牆的狀態變）；不認領時撤回。
     useLayoutEffect(() => {
         if (!dock) return;
         if (claimed) dock.claim(id, props);

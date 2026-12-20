@@ -1,30 +1,30 @@
-# 飞牛音乐（`fnmusic`，仅桌面端）
+# 飛牛音樂（`fnmusic`，僅桌面端）
 
-Folia 内置的飞牛音乐音源模组（Folium 2.0）。原来是 `src/services/onlineMusic/UPSTREAMS.md` 里的一节和
-`docs/fnmusic-protocol.md`（现在是本目录的 `PROTOCOL.md`），随平台搬到这里。构建、布局和依赖的规矩见 `dev/sources/README.md`。
+Folia 內建的飛牛音樂音源模組（Folium 2.0）。原來是 `src/services/onlineMusic/UPSTREAMS.md` 裡的一節和
+`docs/fnmusic-protocol.md`（現在是本目錄的 `PROTOCOL.md`），隨平臺搬到這裡。建置、佈局和依賴的規矩見 `dev/sources/README.md`。
 
-- **上游**：用户自己的飞牛（fnOS）NAS 上的飞牛音乐服务，走其网页端 HTTP API（`/music/api/v1/...`，fnOS 内网服务）。登录 `POST /music/api/v1/user/password-login`（SHA-256 密码摘要 + 32hex deviceId；2026-10-28 实测不需要 `authx` 签名），后续请求带设备 Cookie（`music-token`）。接口路径与答复字段见 `PROTOCOL.md`。
-- **版本**：无外部 npm 包；协议按用户机器上运行的 fnOS 网页端实测。没有要装的依赖，`package.json` 里没有 `dependencies`。
-- **怎么用**：main 入口（`main/index.ts`）在主进程里调 `main/fnmusicApiBridge.cjs` 的 `createFnmusicApiBridge({ store, safeStorage, mediaUrl })`：服务器地址、token 与设备 id 经 `api.legacy.store` 沿用迁移前的存储键（`fnmusic-config`、`fnmusic-device-id`），配置用 `api.seal` 加密（加密不可用时只在本次运行内保存）。请求由桥自己用 Node 的 `http` / `https` 发：私网地址（局域网 NAS 常见的自签名证书）放行证书校验，公网（FN Connect 中继）严格校验；`api.net.fetch` 是 Chromium 的网络栈，放不过自签名证书，所以不用它。清单里 `sources[].selfSignedUserServers: true` 如实声明这一点：第三方与覆盖副本的启用确认窗口里列出，内置副本不经确认，在「设置 → 音源」它那一行写明。这只是声明，放行与否仍由桥按私网 / 公网判断，宿主管不到 Node 直连。播放与封面是两条 `_media` 路由（`api.media.serve('stream')`、`api.media.serve('cover')`）：地址 `folia-mod://fnmusic/_media/stream?guid=…`、`…/cover?coverId=…&size=…` 不带凭据，路由转发到 NAS 时带上 Cookie 与 Range，回答带 `Access-Control-Allow-Origin: *`。迁移前存下的 `folia-fnmusic://` 地址由宿主交到同样的路由（受信表的 `legacyMediaSchemes`）；只交给这个内置模组，别的模组接管短 id `fnmusic`（takeover）时这些旧地址回 404。client 经 `folium.rpc` 的 `request` 发操作名（`login`、`logout`、`request`、`stream`、`getStatus`），不经手凭据与 token。
-- **我们不改上游**：Folia 不覆盖 fnOS 网页端文件，不保留客户端标识、签名或协议实现，只适配其公开 HTTP 接口。
-- **上游变了怎么跟**：fnOS 网页端改接口或字段后，`main/fnmusicApiBridge.cjs` 的请求与 `client/fnmusicProvider.ts` 的归一化要跟着改；登录失败、接口返回变化以 `[FnMusic]` 前缀日志为准。
-- **测试**：`test/unit/fnmusic/fnmusicProvider.test.ts` 经注册着的模组音源（`test/unit/helpers/fnmusicSource.ts`）覆盖归一化、登录参数、翻页、歌词和封面地址；`test/unit/electron/fnmusicApiBridge.test.ts` 用替身测服务器地址识别、中继 Cookie、加密配置恢复和两条媒体路由，并用假的 `api` 与假的 fnOS 服务测 main 入口接到 `api.*` 的那一层。
+- **上游**：使用者自己的飛牛（fnOS）NAS 上的飛牛音樂服務，走其網頁端 HTTP API（`/music/api/v1/...`，fnOS 內網服務）。登入 `POST /music/api/v1/user/password-login`（SHA-256 密碼摘要 + 32hex deviceId；2026-10-28 實測不需要 `authx` 簽名），後續請求帶裝置 Cookie（`music-token`）。介面路徑與答覆欄位見 `PROTOCOL.md`。
+- **版本**：無外部 npm 包；協議按使用者機器上執行的 fnOS 網頁端實測。沒有要裝的依賴，`package.json` 裡沒有 `dependencies`。
+- **怎麼用**：main 入口（`main/index.ts`）在主程序裡調 `main/fnmusicApiBridge.cjs` 的 `createFnmusicApiBridge({ store, safeStorage, mediaUrl })`：伺服器地址、token 與裝置 id 經 `api.legacy.store` 沿用遷移前的儲存鍵（`fnmusic-config`、`fnmusic-device-id`），配置用 `api.seal` 加密（加密不可用時只在本次執行內儲存）。請求由橋自己用 Node 的 `http` / `https` 發：私網地址（區域網 NAS 常見的自簽名證書）放行證書校驗，公網（FN Connect 中繼）嚴格校驗；`api.net.fetch` 是 Chromium 的網路棧，放不過自簽名證書，所以不用它。清單裡 `sources[].selfSignedUserServers: true` 如實宣告這一點：第三方與覆蓋副本的啟用確認窗口裡列出，內建副本不經確認，在「設定 → 音源」它那一行寫明。這只是宣告，放行與否仍由橋按私網 / 公網判斷，宿主管不到 Node 直連。播放與封面是兩條 `_media` 路由（`api.media.serve('stream')`、`api.media.serve('cover')`）：地址 `folia-mod://fnmusic/_media/stream?guid=…`、`…/cover?coverId=…&size=…` 不帶憑據，路由轉發到 NAS 時帶上 Cookie 與 Range，回答帶 `Access-Control-Allow-Origin: *`。遷移前存下的 `folia-fnmusic://` 地址由宿主交到同樣的路由（受信表的 `legacyMediaSchemes`）；只交給這個內建模組，別的模組接管短 id `fnmusic`（takeover）時這些舊地址回 404。client 經 `folium.rpc` 的 `request` 發操作名（`login`、`logout`、`request`、`stream`、`getStatus`），不經手憑據與 token。
+- **我們不改上游**：Folia 不覆蓋 fnOS 網頁端檔案，不保留客戶端標識、簽名或協議實現，只適配其公開 HTTP 接口。
+- **上游變了怎麼跟**：fnOS 網頁端改介面或欄位後，`main/fnmusicApiBridge.cjs` 的請求與 `client/fnmusicProvider.ts` 的歸一化要跟著改；登入失敗、介面返回變化以 `[FnMusic]` 字首日誌為準。
+- **測試**：`test/unit/fnmusic/fnmusicProvider.test.ts` 經註冊著的模組音源（`test/unit/helpers/fnmusicSource.ts`）覆蓋歸一化、登入引數、翻頁、歌詞和封面地址；`test/unit/electron/fnmusicApiBridge.test.ts` 用替身測伺服器地址識別、中繼 Cookie、加密配置恢復和兩條媒體路由，並用假的 `api` 與假的 fnOS 服務測 main 入口接到 `api.*` 的那一層。
 
 ## 能力
 
-表单登录（服务器地址、账号、密码；地址可以是局域网 IP[:端口]、带协议的地址，或一个纯 FN ID——依次试 `https://<fnid>.5ddd.com`、`https://<fnid>.fnos.net`）、歌曲搜索、按 id 读歌、歌词（飞牛给的是 Folia 歌词文档，交成 `folia` 格式的行轨，由宿主解析）、播放（原始文件，只列一档音质）、我的歌单与专辑列表、红心、歌单 / 专辑 / 歌手的歌曲与详情、红心增删、歌单加删歌、建歌单。没有推荐、探索页、收藏歌单（网页端没有这个功能）。不是别的歌的歌词来源。搜索在没登录时不列（`search@1` 的 `access: 'account'`，和迁移前「有登录的平台算要账号」一致）。
+表單登入（伺服器地址、帳號、密碼；地址可以是區域網 IP[:連接埠]、帶協議的地址，或一個純 FN ID——依次試 `https://<fnid>.5ddd.com`、`https://<fnid>.fnos.net`）、歌曲搜索、按 id 讀歌、歌詞（飛牛給的是 Folia 歌詞文件，交成 `folia` 格式的行軌，由宿主解析）、播放（原始檔案，只列一檔音質）、我的歌單與專輯列表、紅心、歌單 / 專輯 / 歌手的歌曲與詳情、紅心增刪、歌單加刪歌、建歌單。沒有推薦、探索頁、收藏歌單（網頁端沒有這個功能）。不是別的歌的歌詞來源。搜尋在沒登入時不列（`search@1` 的 `access: 'account'`，和遷移前「有登入的平臺算要帳號」一致）。
 
-登录表单的文字和错误提示都在本目录的 `locales/`：错误按错误码显示（`auth-required` 账号或密码错，`network` 连不上，`unavailable` 地址不成形，`invalid-response` 读不懂的答复）。
+登入表單的文字和錯誤提示都在本目錄的 `locales/`：錯誤按錯誤碼顯示（`auth-required` 帳號或密碼錯，`network` 連不上，`unavailable` 地址不成形，`invalid-response` 讀不懂的答覆）。
 
-## 目录
+## 目錄
 
-| 位置 | 是什么 |
+| 位置 | 是什麼 |
 | --- | --- |
-| `mod.json` | 清单：`folium: 2`，音源 `fnmusic`，四种语言的名字 |
-| `client/index.ts` | client 入口：接上请求通道，在第一个 `await` 前 `folium.sources.register` |
-| `client/fnmusicProvider.ts` | 音源定义：`search@1`、`songs@1`、`playback.audio@1`、`lyrics@1`、`auth@1`、`library@1`、`catalog@1`、`mutations@1`，以及归一化 |
-| `client/fnmusicTransport.ts` | 经 `folium.rpc` 调 main 入口，桥的失败翻成宿主的错误码；封面路由的地址 |
-| `main/index.ts` | main 入口：存储、加密、两条媒体路由与操作接到 `api.*` |
-| `main/fnmusicApiBridge.cjs` | 原 `electron/fnmusic/fnmusicApiBridge.cjs`，协议换成媒体路由 |
-| `locales/` | 短名、登录窗口、登录表单与它的错误提示；`zh-TW.json` 由构建生成 |
-| `PROTOCOL.md` | 飞牛音乐服务器协议的实测记录 |
+| `mod.json` | 清單：`folium: 2`，音源 `fnmusic`，四種語言的名字 |
+| `client/index.ts` | client 入口：接上請求通道，在第一個 `await` 前 `folium.sources.register` |
+| `client/fnmusicProvider.ts` | 音源定義：`search@1`、`songs@1`、`playback.audio@1`、`lyrics@1`、`auth@1`、`library@1`、`catalog@1`、`mutations@1`，以及歸一化 |
+| `client/fnmusicTransport.ts` | 經 `folium.rpc` 調 main 入口，橋的失敗翻成宿主的錯誤碼；封面路由的地址 |
+| `main/index.ts` | main 入口：儲存、加密、兩條媒體路由與操作接到 `api.*` |
+| `main/fnmusicApiBridge.cjs` | 原 `electron/fnmusic/fnmusicApiBridge.cjs`，協議換成媒體路由 |
+| `locales/` | 短名、登入視窗、登入表單與它的錯誤提示；`zh-TW.json` 由建置生成 |
+| `PROTOCOL.md` | 飛牛音樂伺服器協議的實測記錄 |

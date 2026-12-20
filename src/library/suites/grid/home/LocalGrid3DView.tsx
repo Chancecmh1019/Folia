@@ -18,8 +18,8 @@ import { useLibraryHomeListRegistration } from '../../../core/home/useLibraryHom
 
 // src/library/suites/grid/home/LocalGrid3DView.tsx
 // Desktop-only local music Grid3D overview that opens GridView instead of legacy carousel details.
-// 分组、section、卡片、导入动作与文件夹树都来自 Library Core 的首页模型（core/home/localHomeModel、
-// core/home/useLibraryHomeLocal、首页动作控制器）；这里只剩网格的展示：图标、焦点记忆、文件选择框。
+// 分組、section、卡片、匯入動作與資料夾樹都來自 Library Core 的首頁模型（core/home/localHomeModel、
+// core/home/useLibraryHomeLocal、首頁動作控制器）；這裡只剩網格的展示：圖示、焦點記憶、檔案選擇框。
 
 const SECTION_ICONS: Record<LocalHomeSectionKey, React.ReactNode> = {
     folders: <FolderOpen size={13} />,
@@ -34,7 +34,7 @@ const ACTION_ICONS: Record<string, React.ReactNode> = {
 
 interface LocalGrid3DViewProps {
     localSongs: LocalSong[];
-    /** 宿主的曲库实体快照（与应用其它地方同一份，不再自己另读一份）。 */
+    /** 宿主的曲庫實體快照（與應用其它地方同一份，不再自己另讀一份）。 */
     localLibraryCatalog: LibraryLocalCatalogSnapshot;
     activeRow: LocalHomeRow;
     setActiveRow: (row: LocalHomeRow) => void;
@@ -44,16 +44,16 @@ interface LocalGrid3DViewProps {
     setFocusedAlbumIndex: (index: number) => void;
     focusedArtistIndex: number;
     setFocusedArtistIndex: (index: number) => void;
-    /** 首页动作控制器（导入文件夹、刷新、打开分组；宿主创建）。 */
+    /** 首頁動作控制器（匯入資料夾、重新整理、開啟分組；宿主建立）。 */
     homeActions: LibraryHomeActionsController;
-    /** 本地文件夹树（首页宿主持有，见 homeResources.localDirectoryTrees；换 suite 不重读）。 */
+    /** 本地資料夾樹（首頁宿主持有，見 homeResources.localDirectoryTrees；換 suite 不重讀）。 */
     directoryTreesResource: LibraryLocalDirectoryTreesResource;
-    /** 首页模型算好的目录会话 key（core/home/homeSources 的 resolveHomeDirectoryKey）。 */
+    /** 首頁模型算好的目錄會話 key（core/home/homeSources 的 resolveHomeDirectoryKey）。 */
     directoryKey: string;
-    /** 网格 suite 声明的首页动作（交给 GridMap 的目录 surface 取交集）。 */
+    /** 網格 suite 宣告的首頁動作（交給 GridMap 的目錄 surface 取交集）。 */
     declaredHomeActions?: LibraryDeclaredActions;
     onOpenGridView?: (collection: GridViewCollectionDescriptor) => void;
-    /** 批量动作控制器（宿主创建；规则在 core/directory/localDirectoryActions.service）。没有时 GridMap 不提供批量。 */
+    /** 批次動作控制器（宿主建立；規則在 core/directory/localDirectoryActions.service）。沒有時 GridMap 不提供批次。 */
     directoryActions?: LibraryDirectoryBatchController;
     theme: Theme;
     isDaylight: boolean;
@@ -100,8 +100,8 @@ export const LocalGrid3DView: React.FC<LocalGrid3DViewProps> = ({
     const activeSection = local.activeSection;
     const [activeFocusedIndex, setActiveFocusedIndex] = focus[activeSection.key];
 
-    // 批量配置只装配 section 与目录树；动作的规则（路径规则、刷新顺序、pending 与重复提交）在 core 的控制器里。
-    // 删除与恢复忽略目录之后重读目录树（core 的 useLocalHomeBatchConfig，TUI 的目录列表用同一个）。
+    // 批次配置只裝配 section 與目錄樹；動作的規則（路徑規則、重新整理順序、pending 與重複提交）在 core 的控制器裡。
+    // 刪除與恢復忽略目錄之後重讀目錄樹（core 的 useLocalHomeBatchConfig，TUI 的目錄列表用同一個）。
     const { trees } = directoryTrees;
     const localBatchConfig: GridMapBatchConfig | undefined = useLocalHomeBatchConfig({
         controller: directoryActions,
@@ -136,7 +136,7 @@ export const LocalGrid3DView: React.FC<LocalGrid3DViewProps> = ({
 
     const isEmptyLibrary = directoryTrees.loaded && localSongs.length === 0 && trees.length === 0;
 
-    // 首页模型交给 core 的首页 surface 句柄（探针与以后的命令面板读它，不读组件树）。
+    // 首頁模型交給 core 的首頁 surface 控制程式碼（探針與以後的命令面板讀它，不讀元件樹）。
     useLibraryHomeListRegistration({
         enabled: !isEmptyLibrary,
         getState: (): LibraryHomeListState => ({

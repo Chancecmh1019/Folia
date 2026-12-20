@@ -1,9 +1,9 @@
 // src/components/visualizer/machi/types.ts
-// 町景的 tuning：哪个场景、什么时间、什么天气（三项都可以是“自动”：场景和天气按歌的 seed 选，时间跟本地时钟走），
-// 镜头（默认构图，或固定在自己调的视角上，每个场景各存一份；可以开着缓慢的运镜，快慢可调）与景深（光圈、强弱、清晰范围、移轴、对焦在哪），以及画质（分辨率、抗锯齿、阴影、
-// 倒影、辉光、自动降级；面板上的高 / 平衡 / 低只是几套细项，不单独存）。
+// 町景的 tuning：哪個場景、什麼時間、什麼天氣（三項都可以是“自動”：場景和天氣按歌的 seed 選，時間跟本地時鐘走），
+// 鏡頭（預設構圖，或固定在自己調的視角上，每個場景各存一份；可以開著緩慢的運鏡，快慢可調）與景深（光圈、強弱、清晰範圍、移軸、對焦在哪），以及畫質（解析度、抗鋸齒、陰影、
+// 倒影、輝光、自動降級；面板上的高 / 平衡 / 低只是幾套細項，不單獨存）。
 
-/** 场景：便利店街角、加油站停车场、城寨酒吧。 */
+/** 場景：便利店街角、加油站停車場、城寨酒吧。 */
 export const MACHI_SCENE_IDS = ['konbini', 'station', 'kowloon'] as const;
 export type MachiSceneId = typeof MACHI_SCENE_IDS[number];
 
@@ -13,17 +13,17 @@ export type MachiTimeOfDay = typeof MACHI_TIMES_OF_DAY[number];
 export const MACHI_WEATHERS = ['auto', 'clear', 'rain', 'snow', 'fog'] as const;
 export type MachiWeather = typeof MACHI_WEATHERS[number];
 
-/** 镜头：默认构图（拖动后过一会儿自己回正），或固定在自定义视角上（拖动后就停在那里并记住，每个场景各一份）。 */
+/** 鏡頭：預設構圖（拖動後過一會兒自己回正），或固定在自定義視角上（拖動後就停在那裡並記住，每個場景各一份）。 */
 export const MACHI_CAMERA_MODES = ['default', 'custom'] as const;
 export type MachiCameraMode = typeof MACHI_CAMERA_MODES[number];
 
-/** 对焦在哪：画面中心（镜头绕着转的那一点）、场景里的歌词屏、手动（画面中心往前往后挪）。 */
+/** 對焦在哪：畫面中心（鏡頭繞著轉的那一點）、場景裡的歌詞屏、手動（畫面中心往前往後挪）。 */
 export const MACHI_FOCUS_MODES = ['center', 'lyrics', 'manual'] as const;
 export type MachiFocusMode = typeof MACHI_FOCUS_MODES[number];
 
 /**
- * 自定义视角，相对场景的默认构图：水平转角与俯仰（度）、远近（默认缩放的倍数）、沿地面平移（米：左右、前后，
- * 按默认朝向）。每个场景各存一份。
+ * 自定義視角，相對場景的預設構圖：水平轉角與俯仰（度）、遠近（預設縮放的倍數）、沿地面平移（米：左右、前後，
+ * 按預設朝向）。每個場景各存一份。
  */
 export interface MachiCameraView {
     azimuth: number;
@@ -33,7 +33,7 @@ export interface MachiCameraView {
     panZ: number;
 }
 
-/** 自定义视角各项的范围（设置面板的滑块与归一化共用）。 */
+/** 自定義視角各項的範圍（設定面板的滑塊與歸一化共用）。 */
 export const MACHI_VIEW_LIMITS = {
     azimuth: { min: -75, max: 75 },
     elevation: { min: -12, max: 40 },
@@ -43,8 +43,8 @@ export const MACHI_VIEW_LIMITS = {
 } as const satisfies Record<keyof MachiCameraView, { min: number; max: number }>;
 
 /**
- * 景深各项的范围：光圈（f 值：越小光圈越大，清晰的那一层越薄、焦外越虚，灯光虚成圆形光斑；f/8 是原来的微缩感）、
- * 强度（0 关，1 是默认，到 2 更虚）、清晰范围的倍数、移轴、手动对焦的前后（米）。
+ * 景深各項的範圍：光圈（f 值：越小光圈越大，清晰的那一層越薄、焦外越虛，燈光虛成圓形光斑；f/8 是原來的微縮感）、
+ * 強度（0 關，1 是預設，到 2 更虛）、清晰範圍的倍數、移軸、手動對焦的前後（米）。
  */
 export const MACHI_DOF_LIMITS = {
     aperture: { min: 1.4, max: 16 },
@@ -54,43 +54,43 @@ export const MACHI_DOF_LIMITS = {
     focusOffset: { min: -10, max: 10 },
 } as const;
 
-/** 光圈的几档（f 值，相邻两档进光量差一倍）：滑块按档走，存的是 f 值。 */
+/** 光圈的幾檔（f 值，相鄰兩檔進光量差一倍）：滑塊按檔走，存的是 f 值。 */
 export const MACHI_APERTURE_STOPS = [1.4, 2, 2.8, 4, 5.6, 8, 11, 16] as const;
 
-/** 运镜速度的范围（倍数，1 是原来的快慢）。 */
+/** 運鏡速度的範圍（倍數，1 是原來的快慢）。 */
 export const MACHI_MOTION_SPEED_LIMITS = { min: 0.25, max: 3 } as const;
 
 /** 渲染分辨率：屏幕像素的几成（高 DPI 屏上最多按 2 倍 CSS 像素算）。 */
 export const MACHI_RENDER_SCALES = [1, 0.75, 0.5] as const;
 export type MachiRenderScale = typeof MACHI_RENDER_SCALES[number];
 
-/** 抗锯齿：关、FXAA（最省）、SMAA（几何边缘 MSAA，墨线与雨丝后期 SMAA）、超采样（按 2 倍分辨率画再缩回来）。 */
+/** 抗鋸齒：關、FXAA（最省）、SMAA（幾何邊緣 MSAA，墨線與雨絲後期 SMAA）、超取樣（按 2 倍解析度畫再縮回來）。 */
 export const MACHI_ANTIALIAS_MODES = ['off', 'fxaa', 'smaa', 'ssaa'] as const;
 export type MachiAntialias = typeof MACHI_ANTIALIAS_MODES[number];
 
-/** 分辨率、抗锯齿两项的「跟随全局」：用「动画与性能」里歌词画布的全局挡位（utils/lyricRenderQuality.ts）。 */
+/** 解析度、抗鋸齒兩項的「跟隨全域性」：用「動畫與效能」裡歌詞畫布的全域性擋位（utils/lyricRenderQuality.ts）。 */
 export const MACHI_FOLLOW_GLOBAL = 'global';
 
-/** 阴影、倒影的档：关、低、高。 */
+/** 陰影、倒影的檔：關、低、高。 */
 export const MACHI_DETAIL_LEVELS = ['off', 'low', 'high'] as const;
 export type MachiDetailLevel = typeof MACHI_DETAIL_LEVELS[number];
 
 export interface MachiQuality {
-    /** global：全局挡位的倍数（大于 1 时按超采样画）。 */
+    /** global：全域性擋位的倍數（大於 1 時按超取樣畫）。 */
     renderScale: MachiRenderScale | typeof MACHI_FOLLOW_GLOBAL;
-    /** global：全局挡位的抗锯齿开就是 SMAA（町景原来的默认），关就是关。 */
+    /** global：全域性擋位的抗鋸齒開就是 SMAA（町景原來的預設），關就是關。 */
     antialias: MachiAntialias | typeof MACHI_FOLLOW_GLOBAL;
-    /** 月光 / 太阳的阴影图：关、1024、2048。 */
+    /** 月光 / 太陽的陰影圖：關、1024、2048。 */
     shadows: MachiDetailLevel;
-    /** 湿路面的倒影贴图：关、0.3、0.5 倍分辨率。 */
+    /** 溼路面的倒影貼圖：關、0.3、0.5 倍解析度。 */
     reflections: MachiDetailLevel;
-    /** bloom 与横向镜头光条。 */
+    /** bloom 與橫向鏡頭光條。 */
     glow: boolean;
-    /** 帧时长期偏高时在这套设置之下逐步降低（不会高过这套设置）。 */
+    /** 幀時長期偏高時在這套設定之下逐步降低（不會高過這套設定）。 */
     adaptive: boolean;
     /**
-     * 存档的版本。没有它的是有「跟随全局」之前存的：那时分辨率 100%、SMAA 就是默认值（没人动过也会存下来），
-     * 读的时候换成跟随全局（normalizeMachiQuality），之后存的都带着它。
+     * 存檔的版本。沒有它的是有「跟隨全域性」之前存的：那時解析度 100%、SMAA 就是預設值（沒人動過也會存下來），
+     * 讀的時候換成跟隨全域性（normalizeMachiQuality），之後存的都帶著它。
      */
     revision?: typeof MACHI_QUALITY_REVISION;
 }
@@ -101,8 +101,8 @@ export const MACHI_QUALITY_PRESET_IDS = ['high', 'balanced', 'low'] as const;
 export type MachiQualityPresetId = typeof MACHI_QUALITY_PRESET_IDS[number];
 
 /**
- * 面板上的三档：每档是一套细项（自动降级不归预设管）。高档的分辨率和抗锯齿跟随全局：全局挡位是默认值时就是 1 倍 + SMAA
- * （MSAA×4 加 SMAA，高 DPI 屏最多按 2 倍算），和原来的高档一样。
+ * 面板上的三檔：每檔是一套細項（自動降級不歸預設管）。高檔的解析度和抗鋸齒跟隨全域性：全域性擋位是預設值時就是 1 倍 + SMAA
+ * （MSAA×4 加 SMAA，高 DPI 屏最多按 2 倍算），和原來的高檔一樣。
  */
 export const MACHI_QUALITY_PRESETS: Record<MachiQualityPresetId, Omit<MachiQuality, 'adaptive'>> = {
     high: { renderScale: MACHI_FOLLOW_GLOBAL, antialias: MACHI_FOLLOW_GLOBAL, shadows: 'high', reflections: 'high', glow: true },
@@ -117,11 +117,11 @@ export interface MachiTuning {
     timeOfDay: MachiTimeOfDay;
     weather: MachiWeather;
     camera: MachiCameraMode;
-    /** 各场景的自定义视角。 */
+    /** 各場景的自定義視角。 */
     views: Record<MachiSceneId, MachiCameraView>;
-    /** 运镜：镜头在静止位置附近缓慢地转、推拉、平移（随歌曲暂停）。 */
+    /** 運鏡：鏡頭在靜止位置附近緩慢地轉、推拉、平移（隨歌曲暫停）。 */
     motion: boolean;
-    /** 运镜的快慢（倍数）。 */
+    /** 運鏡的快慢（倍數）。 */
     motionSpeed: number;
     /** 光圈（f 值）。 */
     aperture: number;
@@ -130,7 +130,7 @@ export interface MachiTuning {
     tiltShift: number;
     focus: MachiFocusMode;
     focusOffset: number;
-    /** 模拟节拍：没开智能动感模式时，霓虹随拍和大屏闪拍按固定节拍走（engine/beatFx.ts 的 MACHI_BEAT.steady）。 */
+    /** 模擬節拍：沒開智慧動感模式時，霓虹隨拍和大屏閃拍按固定節拍走（engine/beatFx.ts 的 MACHI_BEAT.steady）。 */
     simulatedBeat: boolean;
     quality: MachiQuality;
 }

@@ -6,8 +6,8 @@ import type { NebbiaSegments } from './nebbiaSegments';
 import { putInkBead } from './nebbiaInkIce';
 
 // src/components/visualizer/nebbia/nebbiaInk.ts
-// 在擦痕遮罩（半分辨率，亮 = 擦开；线段先收进 nebbiaSegments.ts，再由 nebbiaMaskGl.ts 在 GPU 上画）上画手指写的字：按演唱时长一笔一笔写，笔尖前推着一颗收笔水珠，
-// 擦痕边凝出小水珠，少数笔画写完后淌下一颗水珠、留下水痕。着色器再按噪声给遮罩取阈值，边缘毛糙。
+// 在擦痕遮罩（半解析度，亮 = 擦開；線段先收進 nebbiaSegments.ts，再由 nebbiaMaskGl.ts 在 GPU 上畫）上畫手指寫的字：按演唱時長一筆一筆寫，筆尖前推著一顆收筆水珠，
+// 擦痕邊凝出小水珠，少數筆畫寫完後淌下一顆水珠、留下水痕。著色器再按噪聲給遮罩取閾值，邊緣毛糙。
 
 export interface InkContext {
     ctx: NebbiaSegments;
@@ -15,16 +15,16 @@ export interface InkContext {
     strokeWidth: number;
     writeSpeed: number;
     busSpeed: number;
-    /** 雪窗、凝露时收这一帧扫过的几段（笔尖、往下淌的水珠头；nebbiaSnow.ts 的 PEN_FLOATS 格式）：抹雪、吸水。雨窗 null。 */
+    /** 雪窗、凝露時收這一幀掃過的幾段（筆尖、往下淌的水珠頭；nebbiaSnow.ts 的 PEN_FLOATS 格式）：抹雪、吸水。雨窗 null。 */
     sweeps: number[] | null;
-    /** 雪窗、凝露时收这一帧写好、边上还挂着水珠的笔画（同样格式）：吸走挨着的雪水、小水珠。雨窗 null。 */
+    /** 雪窗、凝露時收這一幀寫好、邊上還掛著水珠的筆畫（同樣格式）：吸走挨著的雪水、小水珠。雨窗 null。 */
     wet: number[] | null;
-    /** 雪窗时收这一帧写字留下的水珠结的冰芯（nebbiaInkIce.ts）：out 是冰芯数据，k 是画面高 / 1000，H 是画面高；别的玻璃 null。 */
+    /** 雪窗時收這一幀寫字留下的水珠結的冰芯（nebbiaInkIce.ts）：out 是冰芯資料，k 是畫面高 / 1000，H 是畫面高；別的玻璃 null。 */
     ice: { out: number[]; k: number; H: number } | null;
 }
 
 
-/** 水珠流下来的水痕：宽度接近水珠本身，边缘起伏，越往上越细；wob(y) 是 y 处的横向偏移，和水珠头同一条。 */
+/** 水珠流下來的水痕：寬度接近水珠本身，邊緣起伏，越往上越細；wob(y) 是 y 處的橫向偏移，和水珠頭同一條。 */
 export const strokeTrail = (ctx: NebbiaSegments, x: number, y0: number, y1: number, width: number, v: number, seed: number, wob: (y: number) => number) => {
     if (y1 - y0 < 2) return;
     for (let y = y0; y < y1; y += 4) {
@@ -37,7 +37,7 @@ export const strokeTrail = (ctx: NebbiaSegments, x: number, y0: number, y1: numb
     }
 };
 
-// 某一笔在 [0, len] 上画到 l 的部分，放进 p 的当前路径
+// 某一筆在 [0, len] 上畫到 l 的部分，放進 p 的當前路徑
 const partialPath = (p: NebbiaSegments, st: GlyphStroke, l: number) => {
     const { pts, cum } = st;
     p.moveTo(pts[0][0], pts[0][1]);
@@ -51,13 +51,13 @@ const partialPath = (p: NebbiaSegments, st: GlyphStroke, l: number) => {
     }
 };
 
-// 字内 em 坐标 → 屏幕 CSS 像素
+// 字內 em 座標 → 螢幕 CSS 畫素
 const toScreen = (c: LaidChar, u: number, v: number): [number, number] => {
     const cs = Math.cos(c.rot), sn = Math.sin(c.rot), lx = (u - 0.5) * c.s, ly = (v - 0.5) * c.s;
     return [c.x + cs * lx - sn * ly, c.y + sn * lx + cs * ly];
 };
 
-/** 正在写的这一笔：笔尖和它身后 PEN_TAIL 像素那一段记进 sweeps（一帧笔尖能走好几像素，只记笔尖会漏掉路过的雪）。 */
+/** 正在寫的這一筆：筆尖和它身後 PEN_TAIL 畫素那一段記進 sweeps（一幀筆尖能走好幾畫素，只記筆尖會漏掉路過的雪）。 */
 const PEN_TAIL = 24;
 const pushPen = (pens: number[], c: LaidChar, st: GlyphStroke, drawn: number, width: number) => {
     const [ux, uy] = pointAt(st, drawn), [vx, vy] = pointAt(st, Math.max(0, drawn - PEN_TAIL / c.s));
@@ -65,7 +65,7 @@ const pushPen = (pens: number[], c: LaidChar, st: GlyphStroke, drawn: number, wi
     pens.push(x0, y0, x1, y1, width * c.s);
 };
 
-/** 这一笔已经写出来的部分，按屏幕坐标一段段记进 wet（宽是笔画宽）。 */
+/** 這一筆已經寫出來的部分，按螢幕座標一段段記進 wet（寬是筆畫寬）。 */
 const pushWet = (wet: number[], c: LaidChar, st: GlyphStroke, drawn: number, width: number) => {
     const { pts, cum } = st;
     let [x0, y0] = toScreen(c, pts[0][0], pts[0][1]);
@@ -77,7 +77,7 @@ const pushWet = (wet: number[], c: LaidChar, st: GlyphStroke, drawn: number, wid
     }
 };
 
-// 一颗往下淌的水珠：从笔画最低处出发，走走停停，越走越小，留下一道擦开的水痕
+// 一顆往下淌的水珠：從筆畫最低處出發，走走停停，越走越小，留下一道擦開的水痕
 const drawDrip = (ink: InkContext, c: LaidChar, st: GlyphStroke, d: Drip, age: number, width: number, clarity: number, beadV: number,
     alive: ((x: number, y: number) => number) | null) => {
     let bx = 0, by = -1e9;
@@ -87,19 +87,19 @@ const drawDrip = (ink: InkContext, c: LaidChar, st: GlyphStroke, d: Drip, age: n
     const dist = d.len * f, r = d.r * (1 - 0.35 * u);
     const wob = (y: number) => Math.sin(y * 0.07 + d.seed) * 1.6 + Math.sin(y * 0.023 + d.seed * 2) * 2.5 + windDrift(y, ink.busSpeed);
     if (dist > 1 && clarity > 0.002) strokeTrail(ink.ctx, bx, by, by + dist, r * 1.5, clarity * 0.95, d.seed, y => wob(y - by));
-    // 哈气盖掉的旧字只留擦痕的印子，水珠已经没了
+    // 哈氣蓋掉的舊字只留擦痕的印子，水珠已經沒了
     if (beadV <= 0.002) return;
-    // 走的时候被拉长，停下来变回圆一点；身后零星留下小水珠
+    // 走的時候被拉長，停下來變回圓一點；身後零星留下小水珠
     const speed = 1 - Math.cos(u * 6 * Math.PI);
-    // 手指搓过的地方（alive 为 0）水珠被带走
+    // 手指搓過的地方（alive 為 0）水珠被帶走
     for (let y = 14 + (d.seed % 7) * 2; y < dist - r * 2; y += 18 + ((y * 7 + d.seed * 13) % 11)) {
         const x = bx + wob(y), v = alive ? beadV * alive(x, by + y) : beadV;
         if (v > 0.002) ink.motion.put(x, by + y, r * (0.3 + 0.2 * (((y + d.seed) * 0.37) % 1)), v);
     }
-    // 淌完停住的那颗：停下以后算结冰（nebbiaInkIce.ts）
+    // 淌完停住的那顆：停下以後算結冰（nebbiaInkIce.ts）
     const ex = bx + wob(dist), ey = by + dist + r * 0.3, ev = alive ? beadV * alive(ex, ey) : beadV;
     if (ev > 0.002) putInkBead(ink, ex, ey, r, ev, u < 1 ? -1 : age - d.dur, d.seed + 0.5, 1, 1 + 0.35 * speed * (u < 1 ? 1 : 0));
-    // 雪窗、凝露：还在往下淌的水珠头扫过的一段（冲掉路上的雪和水珠）
+    // 雪窗、凝露：還在往下淌的水珠頭掃過的一段（沖掉路上的雪和水珠）
     if (ink.sweeps && u < 1 && dist > 1 && beadV > 0.3) {
         const ya = Math.max(0, dist - r * 3);
         ink.sweeps.push(bx + wob(ya), by + ya, bx + wob(dist), by + dist + r * 0.3, r * 2.4);
@@ -107,8 +107,8 @@ const drawDrip = (ink: InkContext, c: LaidChar, st: GlyphStroke, d: Drip, age: n
 };
 
 /**
- * 画一个字到时刻 T：从 c.wt 起用 c.wd 秒写完（整句的书写节奏在 nebbiaScene.ts 的 applyAppear）。clarity 管擦痕，beadV 管擦痕边的水珠
- * （水珠比擦痕晚很久才被雾吞掉）；alive(x, y) 为 0 的地方水珠已经被手指抹走。慢慢显现的字一次画全，不带水珠。
+ * 畫一個字到時刻 T：從 c.wt 起用 c.wd 秒寫完（整句的書寫節奏在 nebbiaScene.ts 的 applyAppear）。clarity 管擦痕，beadV 管擦痕邊的水珠
+ * （水珠比擦痕晚很久才被霧吞掉）；alive(x, y) 為 0 的地方水珠已經被手指抹走。慢慢顯現的字一次畫全，不帶水珠。
  */
 export const drawChar = (ink: InkContext, c: LaidChar, T: number, clarityIn: number, beadIn = clarityIn, alive: ((x: number, y: number) => number) | null = null) => {
     const g = c.glyph;
@@ -123,8 +123,8 @@ export const drawChar = (ink: InkContext, c: LaidChar, T: number, clarityIn: num
     let local = T - (fadeIn ? c.t : c.wt);
     const k = MASK_SCALE, cs = Math.cos(c.rot), sn = Math.sin(c.rot);
     ctx.setTransform(cs * c.s * k, sn * c.s * k, -sn * c.s * k, cs * c.s * k, (c.x - c.s / 2 * (cs - sn)) * k, (c.y - c.s / 2 * (sn + cs)) * k);
-    // 笔画多的字笔画收细一点，不然挤在一起糊成一团。宽度按字号（em）缩放：原来 8×thin 像素的下限在字号小于 8 / strokeWidth
-    // （默认约 89 像素）时盖过笔画粗细设置，字越小笔画相对越粗、堵住字腔。只留 0.6 个遮罩纹素的下限，半分辨率遮罩上细笔画不断成点
+    // 筆畫多的字筆畫收細一點，不然擠在一起糊成一團。寬度按字號（em）縮放：原來 8×thin 畫素的下限在字號小於 8 / strokeWidth
+    // （預設約 89 畫素）時蓋過筆畫粗細設定，字越小筆畫相對越粗、堵住字腔。只留 0.6 個遮罩紋素的下限，半解析度遮罩上細筆畫不斷成點
     const thin = clamp(Math.sqrt(9 / g.strokes.length), 0.55, 1);
     const width = Math.max(ink.strokeWidth * thin, 0.6 / (MASK_SCALE * c.s));
     const drips: [GlyphStroke, Drip, number][] = [];
@@ -142,12 +142,12 @@ export const drawChar = (ink: InkContext, c: LaidChar, T: number, clarityIn: num
                 const off = width / 2 + (b.r * 0.7 + b.j * 1.5) / c.s;
                 const [x, y] = toScreen(c, b.x + b.nx * off, b.y + b.ny * off);
                 const bv = alive && beadV > 0.002 ? beadV * alive(x, y) : beadV;
-                // 哈气盖掉的旧字只留擦痕的印子，水珠已经没了
+                // 哈氣蓋掉的舊字只留擦痕的印子，水珠已經沒了
                 if (bv <= 0.002) continue;
-                // 这一笔写完以后算结冰（nebbiaInkIce.ts）
+                // 這一筆寫完以後算結冰（nebbiaInkIce.ts）
                 putInkBead(ink, x, y, b.r * (0.55 + 0.45 * bv), bv, p >= 1 ? local - dur : -1, b.x * 131.7 + b.y * 71.3 + si, 1 + b.j * 0.25, 1 + (1 - b.j) * 0.3);
             }
-            // 收笔水珠：笔尖推着走的水越堆越多，写到哪跟到哪；大小跟字号走，字太小就不留
+            // 收筆水珠：筆尖推著走的水越堆越多，寫到哪跟到哪；大小跟字號走，字太小就不留
             if (NEBBIA_FIXED.endBead > 0 && drawn > 0 && c.s >= NEBBIA_FIXED.endBeadMin) {
                 const e = c.ends[si];
                 const [ux, uy] = pointAt(st, drawn), [vx, vy] = pointAt(st, Math.max(0, drawn - 2 / c.s));

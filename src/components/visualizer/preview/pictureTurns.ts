@@ -20,10 +20,10 @@ import { useSyncExternalStore } from 'react';
 //
 // And a third: no picture starts while the page switches its lyric style (holdTurns, whenFree). The
 // new style's own start is the same heavy moment, and the switch's transition plays over it:
-// measured in the player panel, the pictures the picker started after a switch to 商籁 made four
+// measured in the player panel, the pictures the picker started after a switch to 商籟 made four
 // WebGL contexts and a second of shader linking, in the middle of it. The rule holds where a picture
 // starts, not where it gets its turn: one whose turn came before the switch, still waiting for a
-// moment the page is idle, started making in the middle of a switch to 镜台.
+// moment the page is idle, started making in the middle of a switch to 鏡臺.
 
 const waiting: Array<() => void> = [];
 let current: (() => void) | null = null;

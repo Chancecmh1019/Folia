@@ -2,10 +2,10 @@ import { ONBOARDING_ILLUSTRATION } from './ponderOnboardingShared';
 import type { PonderAnchorSource, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/basics/helpPage.target.ts
-// Folia 的总览。第一次打开应用时那道门指向它，思索导航页上按 Ctrl+G 也是它。
+// Folia 的總覽。第一次開啟應用時那道門指向它，思索導航頁上按 Ctrl+G 也是它。
 //
-// 这里只放四个最短的入门章节：思索、命令面板、常用操作示例和官方文档。
-// 媒体键、完整快捷键、桌面端等细节仍各自作为导航页上的独立目标。
+// 這裡只放四個最短的入門章節：思索、命令面板、常用操作示例和官方文件。
+// 媒體鍵、完整快捷鍵、桌面端等細節仍各自作為導航頁上的獨立目標。
 
 const palette = {
     kind: 'synthetic',
@@ -48,11 +48,11 @@ const commandExampleAnchors = {
 } satisfies PonderSceneScript['anchors'];
 
 /**
- * 第一章：两种思索入口，以及不需要时可以关闭。
+ * 第一章：兩種思索入口，以及不需要時可以關閉。
  *
- * 先讲 Ctrl+G：它不依赖任何组件，在哪一页都能用，是最先该记住的那一下。
- * 然后才是悬停提示和长按 G。每一步单独一段字幕，停留比默认长，不把两件事塞进一句。
- * 结果层只能淡入、不能退回 base，所以 ponder-open 必须放在最后。
+ * 先講 Ctrl+G：它不依賴任何元件，在哪一頁都能用，是最先該記住的那一下。
+ * 然後才是懸停提示和長按 G。每一步單獨一段字幕，停留比預設長，不把兩件事塞進一句。
+ * 結果層只能淡入、不能退回 base，所以 ponder-open 必須放在最後。
  */
 const ponderOverview: PonderSceneScript = {
     id: 'help-page-overview',
@@ -109,7 +109,7 @@ const ponderOverview: PonderSceneScript = {
     ],
 };
 
-/** 第二章：命令面板是跨页面的主要操作入口。 */
+/** 第二章：命令面板是跨頁面的主要操作入口。 */
 const commandPalette: PonderSceneScript = {
     id: 'help-page-command-palette',
     titleKey: 'ponder.scenes.helpPageCommandPalette',
@@ -126,7 +126,7 @@ const commandPalette: PonderSceneScript = {
     ],
 };
 
-/** 第三章：用音量、队列搜索和当前歌单二次检索说明命令面板的用法。 */
+/** 第三章：用音量、佇列搜尋和當前歌單二次檢索說明命令面板的用法。 */
 const commandExamples: PonderSceneScript = {
     id: 'help-page-command-examples',
     titleKey: 'ponder.scenes.helpPageCommandExamples',
@@ -161,7 +161,7 @@ const commandExamples: PonderSceneScript = {
     ],
 };
 
-/** 第四章：从底部动作直达官方文档。 */
+/** 第四章：從底部動作直達官方文件。 */
 const docs: PonderSceneScript = {
     id: 'help-page-docs',
     titleKey: 'ponder.scenes.helpPageDocs',

@@ -21,6 +21,6 @@ export const buildSearchCommandContext = (
     localLibraryCatalog: deps.localLibraryCatalog,
     navigateToSearch: deps.navigateToSearch,
     submitSearch: useSearchNavigationStore.getState().submitSearch,
-    // 读的时候才取：上下文不随历史重建，命令窗口每次打开搜索命令时拿到的都是当时的历史。
+    // 讀的時候才取：上下文不隨歷史重建，命令視窗每次開啟搜尋命令時拿到的都是當時的歷史。
     searchHistory: () => useSearchNavigationStore.getState().searchHistory,
 });

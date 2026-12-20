@@ -5,16 +5,16 @@ import type { LibraryHomeCard, LibraryHomeListAction, LibraryNavidromeHomeData }
 import { createCoverPlaceholder, pickRandomSongCoverUrl } from '../../../../utils/coverPlaceholders';
 
 // src/library/core/home/navidrome/navidromeHomeModel.ts
-// Navidrome 页签的模型（原样搬自 NavidromeGrid3DView）：五个 section、各 section 的卡片（含两个虚拟歌单
-// 「随机」「收藏」，现在带 isVirtual）、打开卡片时的集合类型、刷新动作。封面 URL 要带服务器鉴权参数，由调用方
-// 注入（navidromeApi.getCoverArtUrl 绑好配置）；虚拟歌单的封面从歌曲里随机挑一张（与原先一样每次组装都重挑）。
+// Navidrome 頁籤的模型（原樣搬自 NavidromeGrid3DView）：五個 section、各 section 的卡片（含兩個虛擬歌單
+// 「隨機」「收藏」，現在帶 isVirtual）、開啟卡片時的集合型別、重新整理動作。封面 URL 要帶伺服器鑑權引數，由呼叫方
+// 注入（navidromeApi.getCoverArtUrl 綁好配置）；虛擬歌單的封面從歌曲裡隨機挑一張（與原先一樣每次組裝都重挑）。
 
 export type NavidromeHomeSection = 'albums' | 'recently-added' | 'recently-played' | 'playlists' | 'artists';
 
 export const NAVIDROME_RANDOM_PLAYLIST_ID = '__navi_random__';
 export const NAVIDROME_FAVORITES_PLAYLIST_ID = '__navi_favorites__';
 
-/** section 的顺序与文案 key。 */
+/** section 的順序與文案 key。 */
 export const NAVIDROME_HOME_SECTIONS: readonly { key: NavidromeHomeSection; labelKey: string }[] = [
     { key: 'albums', labelKey: 'navidrome.albums' },
     { key: 'recently-added', labelKey: 'navidrome.recentlyAdded' },
@@ -33,7 +33,7 @@ export const navidromeSectionLabelKey = (section: NavidromeHomeSection): string 
     NAVIDROME_HOME_SECTIONS.find(entry => entry.key === section)?.labelKey ?? 'navidrome.albums'
 );
 
-/** 列表为空时的文案 key。 */
+/** 列表為空時的文案 key。 */
 export const navidromeSectionEmptyKey = (section: NavidromeHomeSection): string => (
     section === 'playlists'
         ? 'navidrome.noPlaylistsFound'
@@ -42,10 +42,10 @@ export const navidromeSectionEmptyKey = (section: NavidromeHomeSection): string 
             : 'navidrome.noAlbumsFound'
 );
 
-/** Navidrome 封面 id → URL（navidromeApi.getCoverArtUrl 绑好当前配置）。 */
+/** Navidrome 封面 id → URL（navidromeApi.getCoverArtUrl 綁好當前配置）。 */
 export type NavidromeCoverArtUrl = (coverArtId: string, size?: number) => string;
 
-/** 专辑卡（全部专辑、最近添加、最近播放共用）。专辑卡没有 type（不可隐藏）。 */
+/** 專輯卡（全部專輯、最近新增、最近播放共用）。專輯卡沒有 type（不可隱藏）。 */
 export const buildNavidromeAlbumCards = (albums: readonly SubsonicAlbum[], coverArtUrl: NavidromeCoverArtUrl): LibraryHomeCard[] => (
     albums.map(album => ({
         id: album.id,
@@ -60,7 +60,7 @@ export const buildNavidromeAlbumCards = (albums: readonly SubsonicAlbum[], cover
     }))
 );
 
-/** 歌单卡：虚拟的「随机」「收藏」在前（isVirtual），然后是服务器上的歌单（可编辑）。 */
+/** 歌單卡：虛擬的「隨機」「收藏」在前（isVirtual），然後是伺服器上的歌單（可編輯）。 */
 export const buildNavidromePlaylistCards = (
     data: Pick<LibraryNavidromeHomeData, 'randomSongs' | 'favoriteSongs' | 'playlists'>,
     { t, coverArtUrl }: { t: TFunction; coverArtUrl: NavidromeCoverArtUrl },
@@ -98,7 +98,7 @@ export const buildNavidromePlaylistCards = (
     ];
 };
 
-/** 歌手卡（没有 type，不可隐藏）。 */
+/** 歌手卡（沒有 type，不可隱藏）。 */
 export const buildNavidromeArtistCards = (
     artists: readonly SubsonicArtist[],
     { t, coverArtUrl }: { t: TFunction; coverArtUrl: NavidromeCoverArtUrl },
@@ -112,7 +112,7 @@ export const buildNavidromeArtistCards = (
     trackCount: artist.albumCount,
 }));
 
-/** 某个 section 的卡片。 */
+/** 某個 section 的卡片。 */
 export const buildNavidromeSectionCards = (
     section: NavidromeHomeSection,
     data: LibraryNavidromeHomeData,
@@ -128,7 +128,7 @@ export const buildNavidromeSectionCards = (
     return [];
 };
 
-/** 打开卡片时的集合类型：三个专辑 section 是 album，歌手是 artist，歌单里两个虚拟歌单各有类型。 */
+/** 開啟卡片時的集合型別：三個專輯 section 是 album，歌手是 artist，歌單裡兩個虛擬歌單各有型別。 */
 export const resolveNavidromeCollectionType = (
     section: NavidromeHomeSection,
     cardId: string | number,
@@ -140,7 +140,7 @@ export const resolveNavidromeCollectionType = (
     return 'playlist';
 };
 
-/** Navidrome 页签右上角的刷新（读取中禁用）。 */
+/** Navidrome 頁籤右上角的重新整理（讀取中停用）。 */
 export const resolveNavidromeHomeActions = (isLoading: boolean): LibraryHomeListAction[] => [{
     id: 'refresh',
     labelKey: 'options.audioOutputRefresh',

@@ -60,33 +60,33 @@ import './bravaisHandoff.css';
 import './bravaisSeamLooks.css';
 
 // src/library/suites/bravais/BravaisStage.tsx
-// bravais 的常驻舞台（B1 的 stage 契约）：一面横跨首页与集合层的墙、相机、缝、翻牌、聚焦卡与键盘焦点。
-// 层描述从 suite 内的 stage store 读（surface 推进来），stage 不碰 core 的资源与控制器。视觉沿用 Lattice
-// （wall.css 的 .lattice-* 类与 --lattice-* 变量，跟随 Lattice 的染色与暗角设置），墙一律实色——透光（底板、窗、
-// reportPlayerOcclusion）在 B6b③。高频的东西（相机、缝的开合、翻牌）都不经过 React：帧状态 + 直接写 DOM。
-// 透光（B6b③，设计稿 §11）：实色档根节点画墙面并报告遮挡播放页；透明档根节点不画底，墙面交给世界层之下的实色底板
-// （useBravaisPlate，遮罩只在窗位挖洞），缝的纸条换成半透明。
-// B12b：底板改为按块的内联 SVG（useBravaisBlockPlates → BravaisWall 画进世界层、磁贴之下），不再有全屏遮罩底板与
-// 局部底板；聚焦卡让位只逐帧重画那一块。
-// B9：首页层的目录树面板与集合层的列表面板同一种开口；首页的全局搜索框开着时窄缝临时展开（search）；管理隐藏视图里
-// 根节点挂 is-managing-hidden（歌单类磁贴的眼睛按钮常驻）。
-// B10：登录与切换确认不在缝里（共用的登录窗口与回退到的 grid 确认框）。
-// 实测反馈 1：灯光（is-lights-out）与叠色同 Lattice 一样读 useLatticeSettingsStore（一套墙面外观设置）；左上角隐藏式返回
-// 与右下角工具按钮在 BravaisStageChrome，与 Lattice 共用 components/wall 的同一套控件。左上角返回的去处（bravaisBack）：
-// 不在首页根层时与缝里的 ‹ 同一个返回，首页根层有歌时回到播放页、没有歌时不画。
-// 2026-10-09：叠色与熄灯也作用到缝（bravaisAppearance.css）；集合的叠页边由根节点的 has-stack-edges 打开（设置可关）。
-// 2026-10-09（seam looks）：缝的材质——「始终透明」（has-clear-seam，透出 visualizer，实色墙也不报遮挡）与实色模式的预设
-// （data-bravais-seam-style + 根节点上的材质变量，bravaisSeamLooks.css）；透出画面的歌词 / 模糊经 reportPlayerBackdrop 报给宿主。
-// 实测反馈 fb3：宿主的播放开关与「进入播放视图」交给聚焦卡（正在播放的那首：暂停 / 继续 + 进入）；从墙上播放后那首的
-// 聚焦卡在回来 / 返回这一层时重新展开（useBravaisPlayingCard）。
-// 翻牌交接（设计稿 §7「进入队列」）：进 / 出 Lattice 时这面墙与 Lattice 叠着换内容（useBravaisWallHandoff）。交接期间
-// 缝的开口目标是 0（合上）、透光档墙面之下垫一层实色 veil（窗关上）、墙不接指针与键盘、根节点挂 data-wall-handoff；
-// 回来时会话结束才算落定；fb3 的正在播放那首在缝开始张开时就展开（2026-10-10）。工具按钮在离开途中仍认领 dock，
-// Lattice 后认领、盖在上面。
-// 空墙说明（BravaisWallHint）：首页的来源因为还没连在线平台、还没导入本地文件夹而空着时，墙面上画一段背景字（wall.hint）。
-// 信息条方向（useLibraryWallLookStore 的 seamDirection；两种自动都按视口是不是竖着的，转屏时缝合上再换方向张开）：横向时
-// 首页窄缝 / 书脊、信息条 / 书脊与搜索框从块的横向缝隙裂开
-// （resolveSeamAxis），墙上下分开；面板、表单与海报仍是竖的。根节点与缝挂 data-bravais-seam-axis（此刻画着的内容的方向）。
+// bravais 的常駐舞臺（B1 的 stage 契約）：一面橫跨首頁與集合層的牆、相機、縫、翻牌、聚焦卡與鍵盤焦點。
+// 層描述從 suite 內的 stage store 讀（surface 推進來），stage 不碰 core 的資源與控制器。視覺沿用 Lattice
+// （wall.css 的 .lattice-* 類與 --lattice-* 變數，跟隨 Lattice 的染色與暗角設定），牆一律實色——透光（底板、窗、
+// reportPlayerOcclusion）在 B6b③。高頻的東西（相機、縫的開合、翻牌）都不經過 React：幀狀態 + 直接寫 DOM。
+// 透光（B6b③，設計稿 §11）：實色檔根節點畫牆面並報告遮擋播放頁；透明檔根節點不畫底，牆面交給世界層之下的實色底板
+// （useBravaisPlate，遮罩只在窗位挖洞），縫的紙條換成半透明。
+// B12b：底板改為按塊的內聯 SVG（useBravaisBlockPlates → BravaisWall 畫進世界層、磁貼之下），不再有全屏遮罩底板與
+// 區域性底板；聚焦卡讓位只逐幀重畫那一塊。
+// B9：首頁層的目錄樹面板與集合層的列表面板同一種開口；首頁的全域性搜尋框開著時窄縫臨時展開（search）；管理隱藏視圖裡
+// 根節點掛 is-managing-hidden（歌單類磁貼的眼睛按鈕常駐）。
+// B10：登入與切換確認不在縫裡（共用的登入視窗與回退到的 grid 確認框）。
+// 實測意見回饋 1：燈光（is-lights-out）與疊色同 Lattice 一樣讀 useLatticeSettingsStore（一套牆面外觀設定）；左上角隱藏式返回
+// 與右下角工具按鈕在 BravaisStageChrome，與 Lattice 共用 components/wall 的同一套控制元件。左上角返回的去處（bravaisBack）：
+// 不在首頁根層時與縫裡的 ‹ 同一個返回，首頁根層有歌時回到播放頁、沒有歌時不畫。
+// 2026-10-09：疊色與熄燈也作用到縫（bravaisAppearance.css）；集合的疊頁邊由根節點的 has-stack-edges 開啟（設定可關）。
+// 2026-10-09（seam looks）：縫的材質——「始終透明」（has-clear-seam，透出 visualizer，實色牆也不報遮擋）與實色模式的預設
+// （data-bravais-seam-style + 根節點上的材質變數，bravaisSeamLooks.css）；透出畫面的歌詞 / 模糊經 reportPlayerBackdrop 報給宿主。
+// 實測意見回饋 fb3：宿主的播放開關與「進入播放檢視」交給聚焦卡（正在播放的那首：暫停 / 繼續 + 進入）；從牆上播放後那首的
+// 聚焦卡在回來 / 返回這一層時重新展開（useBravaisPlayingCard）。
+// 翻牌交接（設計稿 §7「進入佇列」）：進 / 出 Lattice 時這面牆與 Lattice 疊著換內容（useBravaisWallHandoff）。交接期間
+// 縫的開口目標是 0（合上）、透光檔牆面之下墊一層實色 veil（窗關上）、牆不接指標與鍵盤、根節點掛 data-wall-handoff；
+// 回來時會話結束才算落定；fb3 的正在播放那首在縫開始張開時就展開（2026-10-10）。工具按鈕在離開途中仍認領 dock，
+// Lattice 後認領、蓋在上面。
+// 空牆說明（BravaisWallHint）：首頁的來源因為還沒連線上平臺、還沒匯入本地資料夾而空著時，牆面上畫一段背景字（wall.hint）。
+// 資訊條方向（useLibraryWallLookStore 的 seamDirection；兩種自動都按視口是不是豎著的，轉屏時縫合上再換方向張開）：橫向時
+// 首頁窄縫 / 書脊、資訊條 / 書脊與搜尋框從塊的橫向縫隙裂開
+// （resolveSeamAxis），牆上下分開；面板、表單與海報仍是豎的。根節點與縫掛 data-bravais-seam-axis（此刻畫著的內容的方向）。
 
 const expandBounds = (bounds: { left: number; right: number; top: number; bottom: number }, by: number) => ({
     left: bounds.left - by,
@@ -96,8 +96,8 @@ const expandBounds = (bounds: { left: number; right: number; top: number; bottom
 });
 
 /**
- * 海报的取色来源（bravaisPosterPalette）：歌手页从这位歌手最火的三张专辑封面取；专辑页从这张专辑的封面取（专辑里有
- * 带自己封面的歌时，再补上它们）。
+ * 海報的取色來源（bravaisPosterPalette）：歌手頁從這位歌手最火的三張專輯封面取；專輯頁從這張專輯的封面取（專輯裡有
+ * 帶自己封面的歌時，再補上它們）。
  */
 const posterPaletteSourcesFor = (target: BravaisLayer | null): readonly string[] => {
     if (!target) return NO_SOURCES;
@@ -119,11 +119,11 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     onOpenLattice,
 }) => {
     const { t } = useTranslation();
-    // 交接会话：缝的开口、veil、颗粒与暗角、磁贴藏不藏都按它（纯计算）；排动画的 hook 在下面（要等显示）。
+    // 交接會話：縫的開口、veil、顆粒與暗角、磁貼藏不藏都按它（純計算）；排動畫的 hook 在下面（要等顯示）。
     const handoffSession = useWallHandoffStore(state => state.session);
     const handoff = resolveBravaisWallHandoffState(handoffSession);
-    // 进 Lattice 的那一刻导航层把集合栈清空（Lattice 的历史记录不带集合），墙不该在离开途中翻回首页层：离开期间沿用
-    // 交接开始前的导航快照（回来时历史后退会把集合栈恢复，stage 重新挂载时看的是恢复后的那份）。
+    // 進 Lattice 的那一刻導航層把集合棧清空（Lattice 的歷史記錄不帶集合），牆不該在離開途中翻回首頁層：離開期間沿用
+    // 交接開始前的導航快照（回來時歷史後退會把集合棧恢復，stage 重新掛載時看的是恢復後的那份）。
     const frozenNavigationRef = useRef(hostNavigation);
     if (handoff.role !== 'out') frozenNavigationRef.current = hostNavigation;
     const navigation = handoff.role === 'out' ? frozenNavigationRef.current : hostNavigation;
@@ -141,7 +141,7 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     const { wallLook, seamLook } = useBravaisWallLook(reportPlayerOcclusion, reportPlayerBackdrop);
     const view = useBravaisViewport(rootRef);
     const reducedMotion = useReducedMotionFor('lattice');
-    // B11：换层的翻牌 / 波次按「降低动态效果」降级成淡入淡出（lattice 或 collectionMorph，见 bravaisMotion）。
+    // B11：換層的翻牌 / 波次按「降低動態效果」降級成淡入淡出（lattice 或 collectionMorph，見 bravaisMotion）。
     const reducedTransitions = useBravaisReducedTransitions();
     const devicePixelRatio = useDevicePixelRatio();
     const vignette = useLatticeSettingsStore(state => state.latticeVignette);
@@ -156,19 +156,19 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     const collectionTilt = useLibraryWallLookStore(state => state.collectionTilt);
     const portrait = useMediaQuery(LIBRARY_WALL_PORTRAIT_QUERY);
     const seamHorizontal = resolveLibraryWallSeamHorizontal(seamDirection, portrait);
-    // 换层编排里按层算开口时读最新的（不进回调的依赖）。
+    // 換層編排裡按層算開口時讀最新的（不進回撥的依賴）。
     const seamHorizontalRef = useRef(seamHorizontal);
     seamHorizontalRef.current = seamHorizontal;
 
-    // 当前层：首页时是首页层，集合层打开时是顶层；顶层还没到（lazy、交接、回退给 grid）时沿用上一次画的层。
+    // 當前層：首頁時是首頁層，集合層開啟時是頂層；頂層還沒到（lazy、交接、回退給 grid）時沿用上一次畫的層。
     const home = useBravaisStageStore(state => state.home);
     const top = useBravaisStageStore(state => state.top);
     const previousLayerRef = useRef<BravaisLayer | null>(null);
     const { layer, owned } = resolveCurrentLayer({ depth: navigation.depth, home, top, previous: previousLayerRef.current });
     previousLayerRef.current = layer;
 
-    // B7：缝此刻的开口——等级之上还有表单态、列表面板与过滤输入位的临时展开（bravaisSeamTarget；正在输入过滤词时
-    // 书脊 / 折叠的缝展开成完整信息条，首页是窄缝）。
+    // B7：縫此刻的開口——等級之上還有表單態、列表面板與過濾輸入位的臨時展開（bravaisSeamTarget；正在輸入過濾詞時
+    // 書脊 / 摺疊的縫展開成完整資訊條，首頁是窄縫）。
     const seamLevel = useBravaisSeamStore(state => state.level);
     const panelFor = useBravaisUiStore(state => state.panelFor);
     const linkedKey = useBravaisUiStore(state => state.linkedKey);
@@ -192,7 +192,7 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
             panelOpen: current.panelFor === target.key && Boolean(target.entries?.hasPanel),
             filterOpen: current.filterOpen,
             searchOpen: current.searchOpen,
-            // 海报（歌手页、歌手的「全部歌曲」、专辑页）只画在无限拼贴上：过滤生效（有限拼贴）时 rank 围着锚点两边排，海报会挡住一半。
+            // 海報（歌手頁、歌手的「全部歌曲」、專輯頁）只畫在無限拼貼上：過濾生效（有限拼貼）時 rank 圍著錨點兩邊排，海報會擋住一半。
             poster: (target.surface === 'artist' || Boolean(target.seam.artistSongs) || Boolean(target.seam.album)) && target.mode !== 'finite',
             horizontal: seamHorizontalRef.current,
         };
@@ -200,13 +200,13 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     const resolvedSeamTarget = layer
         ? resolveSeamTarget({
             ...seamInputFor(layer, { level: seamLevel, panelFor, filterOpen: isFilterOpen && owned, searchOpen: isSearchOpen }),
-            // 与 seamInputFor 同一个退路：视口还没量到时按窗口宽，免得首帧先画窄缝、量到后再翻成宽版。
+            // 與 seamInputFor 同一個退路：視口還沒量到時按視窗寬，免得首幀先畫窄縫、量到後再翻成寬版。
             viewportWidth: view?.width ?? window.innerWidth,
             horizontal: seamHorizontal,
         })
         : { width: 0, variant: 'none' as const };
     const seamAxis = resolveSeamAxis(resolvedSeamTarget.variant, seamHorizontal);
-    // 交接时缝合上：只把开口目标换成 0，内容不换（缝里画的仍是这一层，开口补间让它随宽度淡出 / 淡入）。
+    // 交接時縫合上：只把開口目標換成 0，內容不換（縫裡畫的仍是這一層，開口補間讓它隨寬度淡出 / 淡入）。
     const seamTarget = handoff.seamClosed
         ? { width: 0, variant: resolvedSeamTarget.variant, axis: seamAxis }
         : { ...resolvedSeamTarget, axis: seamAxis };
@@ -216,13 +216,13 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     const posterFor = useCallback((target: BravaisLayer) => (
         resolveSeamTarget(seamInputFor(target)).variant === 'poster'
     ), [seamInputFor]);
-    // 这一层的缝开在哪个方向；折叠时（没有方向）按设置给恢复后多半会用的方向。
+    // 這一層的縫開在哪個方向；摺疊時（沒有方向）按設定給恢復後多半會用的方向。
     const axisFor = useCallback((target: BravaisLayer) => {
         const horizontal = seamHorizontalRef.current;
         return resolveSeamAxis(resolveSeamTarget(seamInputFor(target)).variant, horizontal) ?? (horizontal ? 'y' : 'x');
     }, [seamInputFor]);
 
-    // 这一层的缝落定时整层倾斜多少度（与下面交给 useBravaisTilt 的同一张表、同一套条件；排开口时据此离视口边多留一段）。
+    // 這一層的縫落定時整層傾斜多少度（與下面交給 useBravaisTilt 的同一張表、同一套條件；排開口時據此離視口邊多留一段）。
     const reducedMotionRef = useRef(reducedMotion);
     reducedMotionRef.current = reducedMotion;
     const collectionTiltRef = useRef(collectionTilt);
@@ -242,10 +242,10 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     }, [seamInputFor]);
 
     const camera = useBravaisCamera({ frameRef, renderFrame, fieldRef, rootRef, reducedMotion });
-    // 墙此刻的显示（useBravaisDisplay 提交时就写进它）：形状从它读，换形状的同一次提交里各处就按新形状找 slot。
+    // 牆此刻的顯示（useBravaisDisplay 提交時就寫進它）：形狀從它讀，換形狀的同一次提交裡各處就按新形狀找 slot。
     const displayBridgeRef = useRef<BravaisDisplay | null>(null);
     const getShape = useCallback(() => displayBridgeRef.current?.shape ?? BRAVAIS_BLOCK_SHAPE, []);
-    // 缝换完方向时让换层编排重算有限态的相机范围（编排的 hook 在下面，经 ref 接上）。
+    // 縫換完方向時讓換層編排重算有限態的相機範圍（編排的 hook 在下面，經 ref 接上）。
     const refreshFiniteRangeRef = useRef<(() => void) | null>(null);
     const onAxisSettled = useCallback(() => refreshFiniteRangeRef.current?.(), []);
     const seam = useBravaisSeam({
@@ -264,10 +264,10 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         tiltFor,
     });
     const { bottomPx, getBottomInset } = useBravaisPlayerSafeArea();
-    // 整层（两半墙与缝）一起倾斜，倾斜着照样拖动、滚动（useBravaisTilt）。转多少按缝里要画的内容定（bravaisTilt：歌手 / 专辑
-    // 海报、首页、集合页各一个角度，见 BRAVAIS_TILT_DEG）。从横的信息条换过来时等横条合上、竖的缝换上来再转（横条在场时
-    // 帧里没有倾斜，提前开始补间会在换方向那一刻跳一下）。缝里画着信息条 / 书脊 / 首页窄缝时内容随角度缩进（面板、表单、
-    // 搜索框与海报不缩进）。
+    // 整層（兩半牆與縫）一起傾斜，傾斜著照樣拖動、滾動（useBravaisTilt）。轉多少按縫裡要畫的內容定（bravaisTilt：歌手 / 專輯
+    // 海報、首頁、集合頁各一個角度，見 BRAVAIS_TILT_DEG）。從橫的資訊條換過來時等橫條合上、豎的縫換上來再轉（橫條在場時
+    // 幀裡沒有傾斜，提前開始補間會在換方向那一刻跳一下）。縫裡畫著資訊條 / 書脊 / 首頁窄縫時內容隨角度縮排（面板、表單、
+    // 搜尋框與海報不縮排）。
     const renderedTiltPage = resolveBravaisTiltPage(seam.rendered.variant);
     useBravaisTilt({
         frameRef,
@@ -283,12 +283,12 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
             collectionTilt,
         }),
         seamFollowsTilt: renderedTiltPage !== null && renderedTiltPage !== 'poster',
-        // 翻牌交接：缝一合上就量磁贴的位置，回正要赶上（useBravaisWallHandoff）。
+        // 翻牌交接：縫一合上就量磁貼的位置，回正要趕上（useBravaisWallHandoff）。
         quickOut: handoff.seamClosed,
         reducedMotion,
     });
 
-    // 量到视口（或尺寸变了）：写进帧状态，相机保持视图中心不动，重新裁剪；跨过窄屏阈值时缝回到新宽度的默认等级。
+    // 量到視口（或尺寸變了）：寫進幀狀態，相機保持檢視中心不動，重新裁剪；跨過窄屏閾值時縫回到新寬度的預設等級。
     useLayoutEffect(() => {
         if (!view) return;
         frameRef.current.view = view;
@@ -296,10 +296,10 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         camera.moveTo(frameRef.current.center, true);
     }, [camera.moveTo, frameRef, view]);
 
-    // 此刻渲染着的 slot（按显示的形状裁剪，见下面 useBravaisDisplay 之后）。
+    // 此刻渲染著的 slot（按顯示的形狀裁剪，見下面 useBravaisDisplay 之後）。
     const slotsRef = useRef<readonly WallSlot[]>([]);
 
-    // 键盘焦点换了：把 slot 换成条目 key 交给层描述（集合页据此写回浏览会话）。
+    // 鍵盤焦點換了：把 slot 換成條目 key 交給層描述（集合頁據此寫回瀏覽會話）。
     const onFocusEntry = useCallback((slotKey: string | null) => {
         const current = displayBridgeRef.current;
         const slot = bravaisSlotFromKey(slotKey, current?.shape);
@@ -328,7 +328,7 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         collapseFocusCard: focus.collapse,
         getFocusedSlotKey: () => focus.focusedRef.current,
         restoreFocus: key => focus.focusSlot(bravaisSlotFromKey(key, getShape())),
-        // 从 Lattice 翻牌交接回来：磁贴由交接翻进来，不再跑整墙入场。
+        // 從 Lattice 翻牌交接回來：磁貼由交接翻進來，不再跑整牆入場。
         suppressEntrance: () => resolveBravaisWallHandoffState(useWallHandoffStore.getState().session).role === 'in',
         displayRef: displayBridgeRef,
     });
@@ -338,7 +338,7 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         camera.bounds ? collectShapeSlots(shape, expandBounds(camera.bounds, BRAVAIS_OVERSCAN), FLIP_MAX_TILES) : []
     ), [camera.bounds, shape]);
     slotsRef.current = slots;
-    // B11 transitions.beforePush：宿主压栈之前，没经过墙上磁贴的打开用键盘焦点所在的 slot 当起点磁贴。
+    // B11 transitions.beforePush：宿主壓棧之前，沒經過牆上磁貼的開啟用鍵盤焦點所在的 slot 當起點磁貼。
     const getFocusedSlotKey = useCallback(() => focus.focusedRef.current, [focus.focusedRef]);
     useBravaisBeforePush(displayRef, getFocusedSlotKey);
 
@@ -358,14 +358,14 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         togglesCurrent: Boolean(onTogglePlayback),
         hasEnter: Boolean(onEnterPlaybackView),
     });
-    // 交接期间墙不算落定。fb3 的「正在播放那首重新展开」：从 Lattice 回来时在翻完、缝开始张开（opening）那一刻就展开，
-    // 与缝张开、窗打开同时进行（2026-10-10 用户：先等缝张开再放大，节奏拖沓）；相机让位按张开后的缝算。
+    // 交接期間牆不算落定。fb3 的「正在播放那首重新展開」：從 Lattice 回來時在翻完、縫開始張開（opening）那一刻就展開，
+    // 與縫張開、窗開啟同時進行（2026-10-10 使用者：先等縫張開再放大，節奏拖沓）；相機讓位按張開後的縫算。
     const settling = isSettling || (handoff.role !== null && !(handoff.role === 'in' && handoff.phase === 'opening'));
     useBravaisPlayingCard({ display, isSettling: settling, focus, frameRef });
-    // 透光以墙上此刻显示的档位为准（换档时与翻牌同一次提交）；还没有显示时看偏好。
+    // 透光以牆上此刻顯示的檔位為準（換檔時與翻牌同一次提交）；還沒有顯示時看偏好。
     const seeThrough = (display?.look ?? wallLook.look) !== 'solid';
-    // 透出播放页的地方：透光档的窗，或「始终透明」的缝（2026-10-09）。实色档 + 透明缝时根节点同样不画墙面、改由块底板铺
-    // （缝开口下面没有底板），交接时同样要先盖 veil、visualizer 等窗关上才卸载。
+    // 透出播放頁的地方：透光檔的窗，或「始終透明」的縫（2026-10-09）。實色檔 + 透明縫時根節點同樣不畫牆面、改由塊底板鋪
+    // （縫開口下面沒有底板），交接時同樣要先蓋 veil、visualizer 等窗關上才解除安裝。
     const backdropOpen = opensBackdropFor(display?.look ?? wallLook.look, seamLook.seamClear);
     useBravaisWallHandoff({
         session: handoffSession,
@@ -388,23 +388,23 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         anchorX: seam.anchor.x,
         anchorY: seam.anchor.y,
     });
-    // 聚焦卡块内让位：磁贴外框与透光底板的洞同一帧逐帧写（2026-10-09 起，不再是 CSS 过渡）。
+    // 聚焦卡塊內讓位：磁貼外框與透光底板的洞同一幀逐幀寫（2026-10-09 起，不再是 CSS 過渡）。
     const platesRef = useRef(plates);
     platesRef.current = plates;
     useBravaisReflowDriver({ reflow: focus.reflow, enabled: !reducedMotion, fieldRef, platesRef, getShape });
 
     const active = isInteractive && owned && Boolean(layer?.isInteractive) && handoff.role === null;
     useBravaisKeyboard(active, interactions.handleAction);
-    // B7 列表面板：打开是一次导航（写 history，面包屑多「列表」），打开时等级拉回 full；单击一行定位到离缝最近的一份并
-    // 聚焦（歌曲直接展开聚焦卡），双击播放。
+    // B7 列表面板：開啟是一次導航（寫 history，麵包屑多「列表」），開啟時等級拉回 full；單擊一行定位到離縫最近的一份並
+    // 聚焦（歌曲直接展開聚焦卡），雙擊播放。
     const openList = useCallback(() => {
         const current = displayRef.current?.layer;
         if (!current?.entries?.hasPanel) return;
         if (useBravaisSeamStore.getState().level !== 'full') useBravaisSeamStore.getState().setLevel('full');
         openBravaisPanel(current.key);
     }, [displayRef]);
-    // 定位到墙上的一份（列表面板的单击、「定位正在播放」）：键盘焦点落在它上面，相机把它移到屏幕中间（与网格集合页的定位
-    // 一样）；歌曲还展开聚焦卡，居中的是展开后的卡。
+    // 定位到牆上的一份（列表面板的單擊、「定位正在播放」）：鍵盤焦點落在它上面，相機把它移到螢幕中間（與網格集合頁的定位
+    // 一樣）；歌曲還展開聚焦卡，居中的是展開後的卡。
     const showSlot = useCallback((slot: WallSlot) => {
         const current = displayRef.current;
         const isTrack = current ? resolveSlotItem(current, slot)?.kind === 'track' : false;
@@ -421,31 +421,31 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         },
         play: itemKey => displayRef.current?.layer.onPlayItem?.(itemKey),
     }), [displayRef, frameRef, showSlot]);
-    // 浏览器后退 / 前进：面板开合跟着 history 记录上的标记走。回到首页（导航栈空了）时面板一定收起。
+    // 瀏覽器後退 / 前進：面板開合跟著 history 記錄上的標記走。回到首頁（導航棧空了）時面板一定收起。
     useEffect(() => {
         window.addEventListener('popstate', syncPanelWithHistory);
         return () => window.removeEventListener('popstate', syncPanelWithHistory);
     }, []);
     useEffect(() => {
-        // 首页层自己的面板（B9 的目录树）不在此列：它跟着首页层与 history 记录走。
+        // 首頁層自己的面板（B9 的目錄樹）不在此列：它跟著首頁層與 history 記錄走。
         const open = useBravaisUiStore.getState().panelFor;
         if (navigation.depth === 0 && open !== null && open !== useBravaisStageStore.getState().home?.layer.key) {
             useBravaisUiStore.setState({ panelFor: null });
         }
     }, [navigation.depth]);
-    // 过滤输入：换了层（push、返回、换页签）或 stage 卸载时结束（过滤词留在各层的会话里）。
+    // 過濾輸入：換了層（push、返回、換頁籤）或 stage 解除安裝時結束（過濾詞留在各層的會話裡）。
     const layerKey = layer?.key ?? null;
     useEffect(() => {
         setBravaisFilterEditing(false);
     }, [layerKey]);
     useEffect(() => () => setBravaisFilterEditing(false), []);
-    // B9 全局搜索框：折叠缝、离开首页层（打开了集合）时关上；stage 卸载（离开首页、换 suite）时也关上。
+    // B9 全域性搜尋框：摺疊縫、離開首頁層（打開了集合）時關上；stage 解除安裝（離開首頁、換 suite）時也關上。
     useEffect(() => {
         if (seamLevel === 'hidden' || navigation.depth > 0) setBravaisSearchOpen(false);
     }, [navigation.depth, seamLevel]);
     useEffect(() => () => setBravaisSearchOpen(false), []);
-    // 过滤输入位里按 ↓ / Enter（或命令面板浮层过滤框里按 ↓）：结束输入（过滤词保留，缝缩回原等级），键盘焦点交给墙上的
-    // 第 1 项（有限拼贴的 rank 0）。
+    // 過濾輸入位裡按 ↓ / Enter（或命令面板浮層過濾框裡按 ↓）：結束輸入（過濾詞保留，縫縮回原等級），鍵盤焦點交給牆上的
+    // 第 1 項（有限拼貼的 rank 0）。
     const { handleAction, focusWall } = interactions;
     useEffect(() => {
         if (!active) return;
@@ -470,9 +470,9 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         showSlot,
         openList,
     });
-    // 「定位正在播放」问到这一层时回答（集合层；首页层不被问）。
+    // 「定位正在播放」問到這一層時回答（集合層；首頁層不被問）。
     useBravaisLocate({ display, active, isSettling: settling, frameRef, showSlot });
-    // 工具按钮上方的定位按钮：有歌在放时画；首页层（定位器不问它）只在这首在墙上时画。
+    // 工具按鈕上方的定位按鈕：有歌在放時畫；首頁層（定位器不問它）只在這首在牆上時畫。
     const hasSong = usePlaybackStore(state => state.currentSong !== null);
     const locatePageKey = layer?.locate?.pageKey ?? null;
     const isPlayingHere = Boolean(layer?.nowPlayingKey);
@@ -482,8 +482,8 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     ), [hasSong, isPlayingHere, locatePageKey, locateRun]);
 
     const setLevel = useCallback((level: BravaisSeamLevel) => useBravaisSeamStore.getState().setLevel(level), []);
-    // 边缘标签：折叠时恢复，出屏收起时在这里裂开。键盘激活（Enter / Space，click 的 detail 为 0）时标签随即藏起，
-    // 焦点不落空：等缝张开后交进缝里（落点同 Tab 进缝）。
+    // 邊緣標籤：摺疊時恢復，出屏收起時在這裡裂開。鍵盤啟用（Enter / Space，click 的 detail 為 0）時標籤隨即藏起，
+    // 焦點不落空：等縫張開後交進縫裡（落點同 Tab 進縫）。
     const { focusSeamWhenOpen } = interactions;
     const onSeamTab = useCallback((event?: MouseEvent<HTMLButtonElement>) => {
         if (useBravaisSeamStore.getState().level === 'hidden') useBravaisSeamStore.getState().restore();
@@ -491,7 +491,7 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         if (event?.detail === 0) focusSeamWhenOpen();
     }, [focusSeamWhenOpen, seam.reopenHere]);
 
-    // 左上角返回（bravaisBack）：渲染时判一次（显不显示、可访问名），点击时按最新的层、面板与播放状态再判一次。
+    // 左上角返回（bravaisBack）：渲染時判一次（顯不顯示、可訪問名），點選時按最新的層、面板與播放狀態再判一次。
     const hasCurrentSong = usePlaybackStore(selectBravaisHasCurrentSong);
     const backToPlayerRef = useRef(onBackToPlayer);
     backToPlayerRef.current = onBackToPlayer;
@@ -516,8 +516,8 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     const backStep = resolveBackStep(display?.layer ?? layer, panelFor, hasCurrentSong);
     const back = useMemo(() => (backStep ? { step: backStep, run: runBack } : null), [backStep, runBack]);
 
-    // 空墙说明（层描述的 wall.hint）：跟着显示着的那一层走（换页签时随整墙出场 / 入场换），层里有条目就不画，交接时藏起；
-    // 没有说明时淡出，淡出途中留着上一条的文字。显示出来的那一刻按此刻的缝写一次横向区间（之后每帧由 renderFrame 写）。
+    // 空牆說明（層描述的 wall.hint）：跟著顯示著的那一層走（換頁籤時隨整牆出場 / 入場換），層裡有條目就不畫，交接時藏起；
+    // 沒有說明時淡出，淡出途中留著上一條的文字。顯示出來的那一刻按此刻的縫寫一次橫向區間（之後每幀由 renderFrame 寫）。
     const wallHint = display && display.layer.items.length === 0 ? display.layer.wall?.hint ?? null : null;
     const lastWallHintRef = useRef(wallHint);
     if (wallHint) lastWallHintRef.current = wallHint;
@@ -526,26 +526,26 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         if (wallHintShown) renderFrame();
     }, [renderFrame, wallHintShown]);
 
-    // 点墙面空白处（不是磁贴）收起聚焦卡；拖动后的残余点击已被 onClickCapture 吞掉。
+    // 點牆面空白處（不是磁貼）收起聚焦卡；拖動後的殘餘點選已被 onClickCapture 吞掉。
     const onFieldClick = useCallback((event: MouseEvent<HTMLDivElement>) => {
         if (event.target instanceof Element && event.target.closest('.bravais-tile')) return;
         focus.collapse();
     }, [focus.collapse]);
 
-    // 信息条的预设（§5「缝的材质」）：主题纸色以外的预设把材质写成根节点上的自定义属性；透明的缝不写（预设不生效）。
+    // 資訊條的預設（§5「縫的材質」）：主題紙色以外的預設把材質寫成根節點上的自定義屬性；透明的縫不寫（預設不生效）。
     const seamStyleVars = useMemo(() => (seamLook.seamStyle ? libraryWallSeamStyleVars(seamLook.seamStyle) : null), [seamLook.seamStyle]);
-    // 海报与旁边那面墙共用一套颜色（bravaisPosterPalette）：歌手页从这位歌手最火的三张专辑封面取；专辑页从这张专辑的
-    // 封面取（专辑里有带自己封面的歌时，再补上它们）。
+    // 海報與旁邊那面牆共用一套顏色（bravaisPosterPalette）：歌手頁從這位歌手最火的三張專輯封面取；專輯頁從這張專輯的
+    // 封面取（專輯裡有帶自己封面的歌時，再補上它們）。
     const posterActive = seamTarget.variant === 'poster';
     const albumPoster = posterActive && Boolean(layer?.seam.album);
     const renderedPosterLayer = seam.rendered.variant === 'poster' ? seam.rendered.layer : null;
-    // 同一层换形态（点过滤、开列表面板、表单）时目标先不是海报了，海报还要转出去半圈：颜色等它换下来再撤，不然转出的
-    // 那一拍回退成默认色（专辑页是藏青色块）。
+    // 同一層換形態（點過濾、開列表面板、表單）時目標先不是海報了，海報還要轉出去半圈：顏色等它換下來再撤，不然轉出的
+    // 那一拍回退成預設色（專輯頁是藏青色塊）。
     const paletteLayer = posterActive || (renderedPosterLayer && renderedPosterLayer.key === layer?.key) ? layer : null;
     const posterSources = useMemo(() => posterPaletteSourcesFor(paletteLayer), [paletteLayer]);
     const posterPalette = useBravaisPosterPalette(posterSources, Boolean(paletteLayer));
-    // 缝里此刻画着的海报可能还是上一层的（换层时缝的内容晚一拍才换，约 0.2s）：它的颜色也留着，不然那一拍里它读不到
-    // 自己的颜色、回退成默认色，看着像闪了一下。歌手与专辑两套变量名不同，可以同时在。
+    // 縫裡此刻畫著的海報可能還是上一層的（換層時縫的內容晚一拍才換，約 0.2s）：它的顏色也留著，不然那一拍裡它讀不到
+    // 自己的顏色、回退成預設色，看著像閃了一下。歌手與專輯兩套變數名不同，可以同時在。
     const lingeringPoster = renderedPosterLayer && renderedPosterLayer.key !== layer?.key ? renderedPosterLayer : null;
     const lingeringSources = useMemo(() => posterPaletteSourcesFor(lingeringPoster), [lingeringPoster]);
     const lingeringPalette = useBravaisPosterPalette(lingeringSources, Boolean(lingeringPoster));
@@ -565,7 +565,7 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         lightsOn ? '' : 'is-lights-out',
         tintEnabled ? 'has-poster-tint' : '',
         tintCustom ? 'uses-custom-poster-tint' : '',
-        // 「只显示正在播放的序号」（#930）：歌曲序号（.is-index）只留正在播放那张，wall.css。
+        // 「只顯示正在播放的序號」（#930）：歌曲序號（.is-index）只留正在播放那張，wall.css。
         badgeCurrentOnly ? 'has-badge-current-only' : '',
         stackEdges ? 'has-stack-edges' : '',
         layer?.wall?.loading ? 'is-loading' : '',
@@ -576,9 +576,9 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         seeThrough && BRAVAIS_SEAM_ACRYLIC_BLUR ? 'has-seam-blur' : '',
         display?.layer.seam.home?.manage ? 'is-managing-hidden' : '',
         display?.layer.home?.batch ? 'is-batch' : '',
-        // 歌手海报在场：墙上的磁贴改成海报的样子（间隔拉开、封面保持正方形，bravaisPoster.css）。
+        // 歌手海報在場：牆上的磁貼改成海報的樣子（間隔拉開、封面保持正方形，bravaisPoster.css）。
         posterActive && !albumPoster ? 'has-poster-wall' : '',
-        // 专辑海报在场：墙上的曲目画成这张封面的拼贴或碎片（bravaisAlbumPoster.css）。
+        // 專輯海報在場：牆上的曲目畫成這張封面的拼貼或碎片（bravaisAlbumPoster.css）。
         albumPoster ? 'has-album-wall' : '',
     ].filter(Boolean).join(' ');
 
@@ -598,8 +598,8 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
             data-library-stage="bravais"
             data-bravais-layer={display?.layer.key}
             data-bravais-active={active || undefined}
-            // 缝在轨道里自己写回了 pointer-events: auto（轨道不挡点击），宿主藏起首页、翻牌交接时祖先给的 none 传不到它，
-            // 由这里补上（bravais.css 的 .bravais-seam-track）。
+            // 縫在軌道里自己寫回了 pointer-events: auto（軌道不擋點選），宿主藏起首頁、翻牌交接時祖先給的 none 傳不到它，
+            // 由這裡補上（bravais.css 的 .bravais-seam-track）。
             data-bravais-seam-pointer={isInteractive && handoff.role === null ? undefined : 'off'}
             data-bravais-settling={settling || undefined}
             data-wall-handoff={handoff.role ?? undefined}
@@ -615,7 +615,7 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
             data-bravais-seam-axis={seam.rendered.axis ?? undefined}
             aria-label={t('libraryBravais.wallLabel')}
         >
-            {/* 交接时关窗：透光档墙面之下的一层实色（与实色档的墙面同一份底色与光晕），开 / 关各淡 0.2s。 */}
+            {/* 交接時關窗：透光檔牆面之下的一層實色（與實色檔的牆面同一份底色與光暈），開 / 關各淡 0.2s。 */}
             {backdropOpen && <div className="bravais-handoff-veil" data-veil={handoff.veilOn ? 'on' : 'off'} aria-hidden="true" />}
             <div
                 ref={fieldRef}

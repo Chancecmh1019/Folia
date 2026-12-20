@@ -14,8 +14,8 @@ import {
 } from '@/library/suites/bravais/bravaisStageStore';
 
 // test/unit/library/bravais/bravaisStageStore.test.ts
-// bravais 的层栈（B6）：surface 按 token 登记 / 放掉自己的层描述（AnimatePresence 换层时新旧先后不定，旧的放不掉新的），
-// stage 按导航深度挑当前层（顶层没到时沿用上一次画的层、并标成不归 bravais）；打开磁贴记下的起点只给它记下时的那一层用。
+// bravais 的層棧（B6）：surface 按 token 登記 / 放掉自己的層描述（AnimatePresence 換層時新舊先後不定，舊的放不掉新的），
+// stage 按導航深度挑當前層（頂層沒到時沿用上一次畫的層、並標成不歸 bravais）；開啟磁貼記下的起點只給它記下時的那一層用。
 
 const layer = (key: string, surface: BravaisLayer['surface'] = 'collection'): BravaisLayer => ({
     key,
@@ -44,7 +44,7 @@ describe('layer registrations', () => {
         const second = layer('b');
         state = applyLayerRegistration(state, 'top', 2, second);
         expect(state.top).toEqual({ token: 2, layer: second });
-        // 旧持有者晚一步卸载：放不掉新持有者。
+        // 舊持有者晚一步解除安裝：放不掉新持有者。
         expect(releaseLayerRegistration(state, 'top', 1)).toBe(state);
         expect(releaseLayerRegistration(state, 'top', 2).top).toBeNull();
     });

@@ -3,13 +3,13 @@ import { installBaseState, mockKugouApi, openApp } from './helpers/appFixtures';
 import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY, readExactEnglishReleaseIntro } from '../helpers/appState';
 
 // test/ui/startupOnboarding.spec.ts
-// 首启引导的两页提问（2026-10-10）：第 1 页选资料库界面（只有 Grid / Bravais，测试构建里可用的 TUI 不出现），
-// 第 2 页是原来的「播放后进入的视图」。覆盖：前进 / 后退不丢选择、点下即写进现有存储（`library_suite` 与
-// `playback_entry_view`）、关闭后记为已回答（关掉时把生效的界面记成选择）；新安装由启动顺序自动弹出。
-// 「资料库界面」那一页每个安装都问一次（自己的标记 `library_suite_prompt_seen`，不看版本——发版说明的版本号每版都变）：
-// 回答过旧版单页提问、这一版的启动顺序也走完了的安装，同样会被问一次，只有这一页。基础状态把它种成问过，用例按需去掉。
+// 首啟引導的兩頁提問（2026-10-10）：第 1 頁選資料庫介面（只有 Grid / Bravais，測試建置裡可用的 TUI 不出現），
+// 第 2 頁是原來的「播放後進入的檢視」。覆蓋：前進 / 後退不丟選擇、點下即寫進現有儲存（`library_suite` 與
+// `playback_entry_view`）、關閉後記為已回答（關掉時把生效的介面記成選擇）；新安裝由啟動順序自動彈出。
+// 「資料庫介面」那一頁每個安裝都問一次（自己的標記 `library_suite_prompt_seen`，不看版本——發版說明的版本號每版都變）：
+// 回答過舊版單頁提問、這一版的啟動順序也走完了的安裝，同樣會被問一次，只有這一頁。基礎狀態把它種成問過，用例按需去掉。
 
-/** 与 useStartupExperienceGate 的 LAST_SEEN_RELEASE_NOTES_VERSION_STORAGE_KEY 一致。 */
+/** 與 useStartupExperienceGate 的 LAST_SEEN_RELEASE_NOTES_VERSION_STORAGE_KEY 一致。 */
 const RELEASE_NOTES_SEEN_KEY = 'folia_last_seen_guide_version';
 
 const prompt = (page: Page) => page.getByTestId('playback-entry-view-prompt');
@@ -23,14 +23,14 @@ const requestPrompt = (page: Page) => page.evaluate(async () => {
     return requestPlaybackEntryViewPrompt({ withLibrarySuite: true }) as boolean;
 });
 
-/** 这个构建会不会自动跑启动顺序（只有当前版本有独立的发布说明时才跑）。 */
+/** 這個建置會不會自動跑啟動順序（只有當前版本有獨立的釋出說明時才跑）。 */
 const runsStartupSequence = (page: Page) => page.evaluate(async (appVersion) => {
     const modulePath = '/src/components/modal/newFeaturesRelease.ts';
     const { getReleaseNotes } = await import(/* @vite-ignore */ modulePath);
     return Boolean(getReleaseNotes(appVersion));
 }, APP_VERSION);
 
-/** 起应用；`seed` 在基础状态之后再改 localStorage（基础状态把思索引导记成当前版本已看过，启动顺序因此不动）。 */
+/** 起應用；`seed` 在基礎狀態之後再改 localStorage（基礎狀態把思索引導記成當前版本已看過，啟動順序因此不動）。 */
 const boot = async (page: Page, seed?: (keys: { guideKey: string; releaseKey: string; appVersion: string }) => void) => {
     await installBaseState(page, { kugouMode: 'guest' });
     if (seed) {
@@ -41,10 +41,10 @@ const boot = async (page: Page, seed?: (keys: { guideKey: string; releaseKey: st
 };
 
 test('the two-page prompt moves back and forth and writes each pick as it is made', async ({ page }) => {
-    // 基础状态里这一版的启动顺序已经走完；只去掉「问过界面」的标记，提问照样弹出（不看版本），两页都在（播放视图也没答过）。
+    // 基礎狀態裡這一版的啟動順序已經走完；只去掉「問過介面」的標記，提問照樣彈出（不看版本），兩頁都在（播放檢視也沒答過）。
     await boot(page, () => localStorage.removeItem('library_suite_prompt_seen'));
 
-    // 第 1 页：资料库界面，只有 Grid 与 Bravais；测试构建的初始选择钉在 grid，所以 Grid 是选中的。
+    // 第 1 頁：資料庫介面，只有 Grid 與 Bravais；測試建置的初始選擇釘在 grid，所以 Grid 是選中的。
     await expect(prompt(page)).toHaveAttribute('data-onboarding-page', 'library-suite');
     await expect(prompt(page).locator('[data-onboarding-step]')).toHaveAttribute('data-onboarding-step', '1');
     await expect(prompt(page).locator('[data-onboarding-library-suite]')).toHaveCount(2);
@@ -61,7 +61,7 @@ test('the two-page prompt moves back and forth and writes each pick as it is mad
     expect(await storageOf(page, 'library_suite')).toBe('bravais');
     await expect(page.locator('[data-library-stage="bravais"]')).toBeAttached();
 
-    // 第 2 页：播放后进入的视图。
+    // 第 2 頁：播放後進入的檢視。
     await page.getByTestId('playback-entry-view-prompt-next').click();
     await expect(prompt(page)).toHaveAttribute('data-onboarding-page', 'playback-entry-view');
     await expect(prompt(page).locator('[data-onboarding-step]')).toHaveAttribute('data-onboarding-step', '2');
@@ -72,7 +72,7 @@ test('the two-page prompt moves back and forth and writes each pick as it is mad
     await expect(entryCard(page, 'lattice')).toHaveAttribute('aria-pressed', 'true');
     expect(await storageOf(page, 'playback_entry_view')).toBe('lattice');
 
-    // 后退再前进：两页的选择都还在。
+    // 後退再前進：兩頁的選擇都還在。
     await page.getByTestId('playback-entry-view-prompt-back').click();
     await expect(prompt(page)).toHaveAttribute('data-onboarding-page', 'library-suite');
     await expect(suiteCard(page, 'bravais')).toHaveAttribute('aria-pressed', 'true');
@@ -85,7 +85,7 @@ test('the two-page prompt moves back and forth and writes each pick as it is mad
     expect(await storageOf(page, 'library_suite_prompt_seen')).toBe('true');
     expect(await storageOf(page, 'library_suite')).toBe('bravais');
     expect(await storageOf(page, 'playback_entry_view')).toBe('lattice');
-    // 回答过就不再打开。
+    // 回答過就不再開啟。
     expect(await requestPrompt(page)).toBe(false);
 });
 
@@ -112,24 +112,24 @@ test('a fresh install is asked after the release notes, and the sequence moves o
 
     await expect(prompt(page)).toBeVisible();
     await expect(prompt(page)).toHaveAttribute('data-onboarding-page', 'library-suite');
-    // 背景点掉也算回答过：两项都有可用的默认值。
+    // 背景點掉也算回答過：兩項都有可用的預設值。
     await prompt(page).locator('..').click({ position: { x: 8, y: 550 } });
     await expect(prompt(page)).toHaveCount(0);
     expect(await storageOf(page, 'playback_entry_view_chosen')).toBe('true');
-    // 没点过卡片也算选了：关掉时把生效的界面（测试构建钉在 grid）记下来，之后改初始选择不会把人带走。
+    // 沒點過卡片也算選了：關掉時把生效的介面（測試建置釘在 grid）記下來，之後改初始選擇不會把人帶走。
     expect(await storageOf(page, 'library_suite')).toBe('grid');
     await expect(page.getByTestId('ponder-onboarding')).toBeVisible();
 });
 
 test('an install that answered the old single-page prompt is asked for the library interface once, whatever the release', async ({ page }) => {
     await boot(page, () => {
-        // 「播放后进入的视图」早就答过、这一版的启动顺序也走完了（基础状态）——但从没见过资料库界面那一页。
+        // 「播放後進入的檢視」早就答過、這一版的啟動順序也走完了（基礎狀態）——但從沒見過資料庫介面那一頁。
         localStorage.removeItem('library_suite_prompt_seen');
         localStorage.setItem('playback_entry_view', 'stay');
         localStorage.setItem('playback_entry_view_chosen', 'true');
     });
 
-    // 只有资料库界面这一页：没有步数点、没有「下一步」，直接确认。
+    // 只有資料庫介面這一頁：沒有步數點、沒有「下一步」，直接確認。
     await expect(prompt(page)).toBeVisible();
     await expect(prompt(page)).toHaveAttribute('data-onboarding-page', 'library-suite');
     await expect(prompt(page).locator('[data-onboarding-step]')).toHaveCount(0);

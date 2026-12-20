@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY, waitForAppMounted } from '../helpers/appState';
 
 // test/ui/capsuleQuickActionsTouch.spec.ts
-// 手机上胶囊上方那排命令：手指没有悬停，播放页上点开胶囊、或者一暂停就直接浮出，4 秒没碰连胶囊一起收起，
-// 点别处立刻收；手指点开的这排没有音量（手机有实体音量键），按钮放大到 44px。桌面上开发时看不出来，钉在这里。
+// 手機上膠囊上方那排命令：手指沒有懸停，播放頁上點開膠囊、或者一暫停就直接浮出，4 秒沒碰連膠囊一起收起，
+// 點別處立刻收；手指點開的這排沒有音量（手機有實體音量鍵），按鈕放大到 44px。桌面上開發時看不出來，釘在這裡。
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, screenshot: 'only-on-failure' });
 
@@ -13,7 +13,7 @@ const SONGS = [
 ];
 
 const openPlayerWithSong = async (page: Page) => {
-    // 假时钟照常走，只在要看 4 秒那一下时快进，不按真实时间等。
+    // 假時鐘照常走，只在要看 4 秒那一下時快進，不按真即時間等。
     await page.clock.install();
     await page.addInitScript(([version, guideKey]) => {
         localStorage.clear();
@@ -43,7 +43,7 @@ const openPlayerWithSong = async (page: Page) => {
     await expect(page.locator('[data-ponder="player-bar"]')).toBeVisible();
 };
 
-/** 直接写播放状态：这里要的只是「从播放到暂停」那一下，不需要真的出声。 */
+/** 直接寫播放狀態：這裡要的只是「從播放到暫停」那一下，不需要真的出聲。 */
 const setPlayerState = (page: Page, state: 'PLAYING' | 'PAUSED') => page.evaluate(async ([storePath, next]) => {
     const { usePlaybackStore } = await import(storePath) as {
         usePlaybackStore: { getState: () => { setPlayerState: (value: string) => void } };
@@ -64,9 +64,9 @@ test('a tap on the capsule floats the row up without volume, and it folds away a
     const capsule = page.locator('[data-ponder="player-bar"]');
     await expect(quickActions(page)).toHaveCount(0);
 
-    // 点在收起的胶囊正中偏下、进度条外的内边距上：这里浏览器会补发 click（点在进度条上不发），
-    // 胶囊撑开后这个位置是播放键。Chromium 的 click 还落在原来的节点上，别的浏览器可能按新布局落，
-    // 所以这一下只点出那排、不能动播放状态。
+    // 點在收起的膠囊正中偏下、進度條外的內邊距上：這裡瀏覽器會補發 click（點在進度條上不發），
+    // 膠囊撐開後這個位置是播放鍵。Chromium 的 click 還落在原來的節點上，別的瀏覽器可能按新佈局落，
+    // 所以這一下只點出那排、不能動播放狀態。
     const collapsedBox = (await capsule.boundingBox())!;
     await page.touchscreen.tap(collapsedBox.x + collapsedBox.width / 2, collapsedBox.y + collapsedBox.height - 4);
     await expect(quickActions(page)).toBeVisible();
@@ -76,7 +76,7 @@ test('a tap on the capsule floats the row up without volume, and it folds away a
     const box = await quickActions(page).locator('[data-capsule-action="open-command-palette"]').boundingBox();
     expect(box?.width).toBe(44);
 
-    // 还在 4 秒里：浮着；过了 4 秒：连同胶囊一起收起。
+    // 還在 4 秒裡：浮著；過了 4 秒：連同膠囊一起收起。
     await page.clock.fastForward(2_500);
     await expect(quickActions(page)).toBeVisible();
     await page.clock.fastForward(2_000);
@@ -95,7 +95,7 @@ test('with the row up, a second tap on the capsule opens the command palette', a
 
     await capsule.tap();
     await expect(quickActions(page)).toBeVisible();
-    // 点胶囊上标题那一行的空处，不点到里面的按钮。
+    // 點膠囊上標題那一行的空處，不點到裡面的按鈕。
     const capsuleBox = await capsule.boundingBox();
     await page.touchscreen.tap(capsuleBox!.x + 16, capsuleBox!.y + 16);
     await expect(page.getByTestId('command-palette-panel')).toBeVisible();

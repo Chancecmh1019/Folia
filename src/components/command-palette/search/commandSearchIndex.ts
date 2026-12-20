@@ -5,15 +5,15 @@ import type { CommandPaletteCommand } from '../types';
 import { normalizeSearchText, splitWords } from './normalize';
 
 // src/components/command-palette/search/commandSearchIndex.ts
-// 把命令注册表编译成检索用的索引：每条命令一份预规范化的触发词、拼音首字母和语料。
+// 把命令登入檔編譯成檢索用的索引：每條命令一份預規範化的觸發詞、拼音首字母和語料。
 //
-// 这取代了原来「只扫 command.keywords，且每次击键把全部约 780 个关键词重新规范化一遍」的做法。
-// 现在关键词只承载**人写的同义词**，检索主体是本地化 title/description 加构建期生成的拼音。
+// 這取代了原來「只掃 command.keywords，且每次擊鍵把全部約 780 個關鍵詞重新規範化一遍」的做法。
+// 現在關鍵詞只承載**人寫的同義詞**，檢索主體是本地化 title/description 加建置期生成的拼音。
 //
-// 语料的语言策略（见计划）：
-//   - 恒定入索引：手写同义词、英文 title/description、zh-CN 文案派生的拼音
-//   - 随当前语言变：该语言的 title/description
-// 拼音是独立的一条常开车道，与界面语言无关——英文界面下打 shezhi 一样要能命中。
+// 語料的語言策略（見計劃）：
+//   - 恆定入索引：手寫同義詞、英文 title/description、zh-CN 文案派生的拼音
+//   - 隨當前語言變：該語言的 title/description
+// 拼音是獨立的一條常開車道，與介面語言無關——英文介面下打 shezhi 一樣要能命中。
 
 type LocaleCommandText = Record<string, { title?: string; description?: string }>;
 
@@ -24,46 +24,46 @@ const LOCALE_COMMAND_TEXT: Record<string, LocaleCommandText> = {
 
 const CJK = /[一-鿿㐀-䶿]/;
 
-/** 触发词最短要求：英文标题里的单字/双字词（of、to、a）当触发词只会制造噪声。 */
+/** 觸發詞最短要求：英文標題裡的單字/雙字詞（of、to、a）當觸發詞只會製造噪聲。 */
 const MIN_TITLE_WORD_LENGTH = 3;
 
 export type CommandSearchEntry = {
     command: CommandPaletteCommand;
     /**
-     * 参与 exact / prefix / input / contains 四档的触发词，全额计分。来源都是「有人刻意写下的
-     * 检索词」：手写同义词、同义词的拼音、以及完整的本地化标题。已规范化、去重、按长度升序。
+     * 參與 exact / prefix / input / contains 四檔的觸發詞，全額計分。來源都是「有人刻意寫下的
+     * 檢索詞」：手寫同義詞、同義詞的拼音、以及完整的本地化標題。已規範化、去重、按長度升序。
      */
     triggers: string[];
     /**
-     * 从标题里切出来的单词。走同样的四档，但**扣分**。
+     * 從標題裡切出來的單詞。走同樣的四檔，但**扣分**。
      *
-     * 不扣分会出事：`Panel: queue` 切出的 `queue` 会和 `queue` 命令自己写的同义词 `queue` 打成
-     * 平手（都是 exact、都是 120 分），最后由标题的字典序决定谁排前面——`Panel: queue` <
-     * `Queue`，于是输入 queue 排第一的是面板而不是队列。`search` / `player` 也是同一个坑。
-     * 从标题里机械切出来的词，本来就该弱于有人专门写下的别名。
+     * 不扣分會出事：`Panel: queue` 切出的 `queue` 會和 `queue` 命令自己寫的同義詞 `queue` 打成
+     * 平手（都是 exact、都是 120 分），最後由標題的字典序決定誰排前面——`Panel: queue` <
+     * `Queue`，於是輸入 queue 排第一的是面板而不是佇列。`search` / `player` 也是同一個坑。
+     * 從標題裡機械切出來的詞，本來就該弱於有人專門寫下的別名。
      */
     titleWords: string[];
-    /** 拼音首字母。只参与 prefix/exact，且查询至少 2 个字符，见 rankCommands。 */
+    /** 拼音首字母。只參與 prefix/exact，且查詢至少 2 個字元，見 rankCommands。 */
     initials: string[];
-    /** contains 档的语料。字段之间用 ' | ' 隔开，避免子串跨字段假命中。 */
+    /** contains 檔的語料。欄位之間用 ' | ' 隔開，避免子串跨欄位假命中。 */
     haystack: string;
     /**
-     * 模糊档的语料，**逐字段分开**：标题和触发词各是一条，不含 description。
+     * 模糊檔的語料，**逐欄位分開**：標題和觸發詞各是一條，不含 description。
      *
-     * 拼成一整串会让子序列匹配失去意义——某条命令的标题+同义词+拼音拼起来后，光拼音里就有
-     * 12 个 z，`zzzzzzzzzzzz` 于是成了它的合法子序列。逐字段打分再取最高，既保住了语义，
-     * 也让长度惩罚回到有效量级。
+     * 拼成一整串會讓子序列匹配失去意義——某條命令的標題+同義詞+拼音拼起來後，光拼音裡就有
+     * 12 個 z，`zzzzzzzzzzzz` 於是成了它的合法子序列。逐欄位打分再取最高，既保住了語義，
+     * 也讓長度懲罰回到有效量級。
      */
     fuzzyTargets: string[];
-    /** 取代 command.keywords[0]：UI 上那个等宽提示 chip 和「全部命令」点击回填都用它。 */
+    /** 取代 command.keywords[0]：UI 上那個等寬提示 chip 和「全部命令」點選回填都用它。 */
     primaryTerm: string;
 };
 
 export type CommandSearchIndex = {
     entries: CommandSearchEntry[];
     /**
-     * 触发词 -> 命令，注册表顺序。空格转 pill 的效果每次原始击键都会跑（不在 120ms 防抖后面），
-     * 必须是 O(1) 查表而不是扫注册表。
+     * 觸發詞 -> 命令，登入檔順序。空格轉 pill 的效果每次原始擊鍵都會跑（不在 120ms 防抖後面），
+     * 必須是 O(1) 查表而不是掃登入檔。
      */
     triggerIndex: Map<string, CommandPaletteCommand[]>;
     byId: Map<string, CommandSearchEntry>;
@@ -83,7 +83,7 @@ const pushUnique = (sink: Set<string>, value: string | undefined | null) => {
     }
 };
 
-/** 把一段可能含 CJK 的文本的全拼与首字母分别投进两个桶。 */
+/** 把一段可能含 CJK 的文本的全拼與首字母分別投進兩個桶。 */
 const pushPinyin = (fullSink: Set<string>, initialsSink: Set<string>, phrase: string | undefined) => {
     if (!phrase || !CJK.test(phrase)) {
         return;
@@ -103,7 +103,7 @@ const buildEntry = (command: CommandPaletteCommand, locale: string): CommandSear
     const haystackParts: string[] = [];
     const fuzzyParts: string[] = [];
 
-    // 1. 手写同义词。中文同义词是拼音的来源，所以必须活着（见 codemod 的保留规则）。
+    // 1. 手寫同義詞。中文同義詞是拼音的來源，所以必須活著（見 codemod 的保留規則）。
     command.keywords.forEach(keyword => {
         pushUnique(triggers, keyword);
         pushPinyin(triggers, initials, keyword);
@@ -117,7 +117,7 @@ const buildEntry = (command: CommandPaletteCommand, locale: string): CommandSear
     const activeText = runtimeText ?? (locale === 'en' ? undefined : localeText(locale, command.id));
     const chineseText = localeText('zh-TW', command.id);
 
-    // 2. 英文标题恒定入索引：删掉手写英文别名后，中文界面下仍要能用英文搜到。
+    // 2. 英文標題恆定入索引：刪掉手寫英文別名後，中文介面下仍要能用英文搜到。
     if (englishText?.title) {
         pushUnique(triggers, englishText.title);
         splitWords(normalizeSearchText(englishText.title))
@@ -131,7 +131,7 @@ const buildEntry = (command: CommandPaletteCommand, locale: string): CommandSear
         haystackParts.push(englishText.description);
     }
 
-    // 3. 当前语言的文案。
+    // 3. 當前語言的文案。
     if (activeText?.title) {
         pushUnique(triggers, activeText.title);
         haystackParts.push(activeText.title);
@@ -141,7 +141,7 @@ const buildEntry = (command: CommandPaletteCommand, locale: string): CommandSear
         haystackParts.push(activeText.description);
     }
 
-    // 4. 拼音是常开车道，不看当前语言：中文文案的全拼与首字母始终可检索。
+    // 4. 拼音是常開車道，不看當前語言：中文文案的全拼與首字母始終可檢索。
     pushPinyin(triggers, initials, chineseText?.title);
     const chineseTitlePinyin = chineseText?.title ? pinyinOf(chineseText.title) : undefined;
     const chineseDescriptionPinyin = chineseText?.description ? pinyinOf(chineseText.description) : undefined;
@@ -155,21 +155,21 @@ const buildEntry = (command: CommandPaletteCommand, locale: string): CommandSear
 
     const byLength = (a: string, b: string) => a.length - b.length || a.localeCompare(b);
     const triggerList = [...triggers].sort(byLength);
-    // 已经是全额触发词的，不必再在扣分档里出现一次。
+    // 已經是全額觸發詞的，不必再在扣分檔裡出現一次。
     const titleWordList = [...titleWords].filter(word => !triggers.has(word)).sort(byLength);
     fuzzyParts.push(...triggerList, ...titleWordList);
     const fuzzyTargets = [...new Set(fuzzyParts.map(normalizeSearchText).filter(Boolean))];
 
     /**
-     * 行上那个等宽提示 chip 显示的就是它，语义是「把这段原样打进去就能精确命中这条命令」。
+     * 行上那個等寬提示 chip 顯示的就是它，語義是「把這段原樣打進去就能精確命中這條命令」。
      *
-     * 必须先看英文标题，不能从 triggerList 里挑：triggerList 按长度升序排，而生成的拼音缩写
-     * 几乎总是最短的那个，于是 chip 会显示 `fmms`、`xuanzekeshihua`、`mg pv` 这种东西。
-     * 英文标题本身就是全额触发词（上面 pushUnique 进去的），所以拿它当提示词既是人能读的英文，
-     * 也保证打进去精确命中。
+     * 必須先看英文標題，不能從 triggerList 裡挑：triggerList 按長度升序排，而生成的拼音縮寫
+     * 幾乎總是最短的那個，於是 chip 會顯示 `fmms`、`xuanzekeshihua`、`mg pv` 這種東西。
+     * 英文標題本身就是全額觸發詞（上面 pushUnique 進去的），所以拿它當提示詞既是人能讀的英文，
+     * 也保證打進去精確命中。
      *
-     * 退一步才用人写的英文同义词，且**按作者写下的顺序**取——不是按长度。再退一步才是 id。
-     * 生成的拼音永远不会进这个字段：这里根本不看 triggerList。
+     * 退一步才用人寫的英文同義詞，且**按作者寫下的順序**取——不是按長度。再退一步才是 id。
+     * 生成的拼音永遠不會進這個欄位：這裡根本不看 triggerList。
      */
     const englishTitleTerm = normalizeSearchText(englishText?.title ?? '');
     const authoredAsciiKeyword = command.keywords
@@ -188,18 +188,18 @@ const buildEntry = (command: CommandPaletteCommand, locale: string): CommandSear
 };
 
 /**
- * 条目缓存：语言 -> 命令对象 -> 条目。
+ * 條目快取：語言 -> 命令物件 -> 條目。
  *
- * 一条命令的条目内容**只由它自己的文案推导**——同义词、拼音、本地化标题——和它当下是否可用
- * 毫无关系。而下面那层索引缓存是按「可用命令数组的身份」建的，可用集一变就是新数组，于是
- * 整份索引重建：实测 3.1ms，其中约 93% 花在重新推导那 125 条条目的文本上，而这些条目里
- * 通常有 120 多条一个字都没变。
+ * 一條命令的條目內容**只由它自己的文案推導**——同義詞、拼音、本地化標題——和它當下是否可用
+ * 毫無關係。而下面那層索引快取是按「可用命令陣列的身份」建的，可用集一變就是新陣列，於是
+ * 整份索引重建：實測 3.1ms，其中約 93% 花在重新推導那 125 條條目的文本上，而這些條目裡
+ * 通常有 120 多條一個字都沒變。
  *
- * 按命令对象缓存之后，可用集变化只需要重新装配 triggerIndex 和 byId 两张查找表，条目直接复用。
- * 可用集真正会变的时刻是首页 ↔ 播放页切换、设置开关这类导航动作（稳定播放期间不会变），
- * 频率不高，但这份开销本来就是纯浪费。
+ * 按命令物件快取之後，可用集變化只需要重新裝配 triggerIndex 和 byId 兩張查詢表，條目直接複用。
+ * 可用集真正會變的時刻是首頁 ↔ 播放頁切換、設定開關這類導航動作（穩定播放期間不會變），
+ * 頻率不高，但這份開銷本來就是純浪費。
  *
- * WeakMap 以命令对象为键：注册表是模块常量，条目随进程存活；测试里临时构造的命令数组用完即被回收。
+ * WeakMap 以命令物件為鍵：登入檔是模組常量，條目隨程序存活；測試裡臨時構造的命令陣列用完即被回收。
  */
 const entryCacheByLocale = new Map<string, WeakMap<CommandPaletteCommand, CommandSearchEntry>>();
 
@@ -241,13 +241,13 @@ const buildCommandSearchIndex = (commands: CommandPaletteCommand[], locale: stri
 };
 
 /**
- * 索引缓存，照抄 queueEvaluation.ts 的形状：命令数组身份 -> 语言 -> 索引。
+ * 索引快取，照抄 queueEvaluation.ts 的形狀：命令陣列身份 -> 語言 -> 索引。
  *
- * 失效条件只有两个，都写在键里：命令数组换了实例（WeakMap，随数组一起回收），或界面语言变了
- * （每个语言一个条目，至多三个）。索引不依赖任何其它运行时状态——尤其不依赖 context，
- * 所以换歌、调音量这些让 context 重建的事件不会让它失效（可用集不变时上游会返回同一个数组）。
+ * 失效條件只有兩個，都寫在鍵裡：命令陣列換了例項（WeakMap，隨陣列一起回收），或介面語言變了
+ * （每個語言一個條目，至多三個）。索引不依賴任何其它執行時狀態——尤其不依賴 context，
+ * 所以換歌、調音量這些讓 context 重建的事件不會讓它失效（可用集不變時上游會返回同一個陣列）。
  *
- * 这一层未命中时的代价由上面的条目缓存兜住：重建的只是两张查找表，不是 125 条条目的文本推导。
+ * 這一層未命中時的代價由上面的條目快取兜住：重建的只是兩張查詢表，不是 125 條條目的文本推導。
  */
 const indexCache = new WeakMap<CommandPaletteCommand[], Map<string, CommandSearchIndex>>();
 
@@ -271,7 +271,7 @@ export const getCommandSearchIndex = (
     return built;
 };
 
-/** 空格转 pill 用：给定一个完整触发词，返回声明了它的命令（注册表顺序）。 */
+/** 空格轉 pill 用：給定一個完整觸發詞，返回聲明瞭它的命令（登入檔順序）。 */
 export const findCommandsByTrigger = (
     commands: CommandPaletteCommand[],
     term: string,
@@ -280,7 +280,7 @@ export const findCommandsByTrigger = (
     getCommandSearchIndex(commands, locale).triggerIndex.get(normalizeSearchText(term)) ?? []
 );
 
-/** UI 提示词。索引里没有这条命令时回落到 id，绝不返回空串。 */
+/** UI 提示詞。索引裡沒有這條命令時回落到 id，絕不返回空串。 */
 export const getCommandPrimaryTerm = (
     commands: CommandPaletteCommand[],
     command: CommandPaletteCommand,

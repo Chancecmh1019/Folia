@@ -3,16 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { explore, type FormalAction } from './explorer';
 
 // test/formal/windowPlaybackHandoff.model.test.ts
-// 主窗口重建 / 整个进程重启时暂存播放现场的小仓库（electron/windowPlaybackHandoff.cjs）的有界穷举模型：存 A、存 B、
-// 存一份不合法的、两个窗口和“没有窗口”来读、peek、询问窗口、carryForward、时钟走一格、重启（同一份磁盘上新建仓库），
-// 这些动作的所有交错。要保证的是：过期的读不到也带不走；一次授予（一次 save 或一次成功的 carryForward）最多交出一次；
-// 新的 save 之后旧的那份不再出现；carryForward 只对最近读到的那个窗口、在它被询问之后读的、且没有东西在等时成功；
-// 还活着的交接过得了重启，过期和读走的不会在重启后回来；peek 不改变后面任何结果。
+// 主視窗重建 / 整個程序重啟時暫存播放現場的小儲存庫（electron/windowPlaybackHandoff.cjs）的有界窮舉模型：存 A、存 B、
+// 存一份不合法的、兩個視窗和“沒有視窗”來讀、peek、詢問視窗、carryForward、時鐘走一格、重啟（同一份磁碟上新建儲存庫），
+// 這些動作的所有交錯。要保證的是：過期的讀不到也帶不走；一次授予（一次 save 或一次成功的 carryForward）最多交出一次；
+// 新的 save 之後舊的那份不再出現；carryForward 只對最近讀到的那個視窗、在它被詢問之後讀的、且沒有東西在等時成功；
+// 還活著的交接過得了重啟，過期和讀走的不會在重啟後回來；peek 不改變後面任何結果。
 //
-// 模块把状态藏在闭包里，所以性质对着测试台自己记的账（ghost）来核对：授予了什么、到什么时候、谁最后读到、什么时候读的。
-// 账里的时刻在观察值里都换成相对现在的格数，过了再也用不上的时候就截断，状态空间因此有限。每一步模块交回来的东西
-// （last）只给“每一步”的性质看，不算进状态的指纹：它是这一步的输出，不影响后面。
-// peek 没有副作用这一条用影子仓库核对：影子收到同样的动作，只是从不 peek，两边 consume / carryForward 的结果必须一样。
+// 模組把狀態藏在閉包裡，所以性質對著測試臺自己記的賬（ghost）來核對：授予了什麼、到什麼時候、誰最後讀到、什麼時候讀的。
+// 賬裡的時刻在觀察值裡都換成相對現在的格數，過了再也用不上的時候就截斷，狀態空間因此有限。每一步模組交回來的東西
+// （last）只給“每一步”的性質看，不算進狀態的指紋：它是這一步的輸出，不影響後面。
+// peek 沒有副作用這一條用影子儲存庫核對：影子收到同樣的動作，只是從不 peek，兩邊 consume / carryForward 的結果必須一樣。
 
 const require = createRequire(import.meta.url);
 
@@ -33,14 +33,14 @@ const { createWindowPlaybackHandoffStore } = require('../../electron/windowPlayb
     createWindowPlaybackHandoffStore: (options: { ttlMs: number; now: () => number; storage: HandoffStorage; storageKey: string }) => HandoffStore;
 };
 
-/** 交接的寿命，单位是时钟的格。到期那一格还读得到，再走一格才算过期。 */
+/** 交接的壽命，單位是時鐘的格。到期那一格還讀得到，再走一格才算過期。 */
 const TTL = 2;
 const STORAGE_KEY = 'handoff';
 const WINDOWS = ['w1', 'w2'] as const;
 
 type Item = 'A' | 'B';
 type Win = typeof WINDOWS[number];
-/** 最近一次成功读取之后发生过的事，只记种类。 */
+/** 最近一次成功讀取之後發生過的事，只記種類。 */
 type SinceEvent = 'save' | 'miss' | 'carry' | 'relaunch';
 
 interface Disk {
@@ -53,15 +53,15 @@ interface Side {
     store: HandoffStore;
 }
 
-/** 最后一个动作从模块拿到的东西。 */
+/** 最後一個動作從模組拿到的東西。 */
 interface Last {
-    /** consume / peek 交出来的：哪一份、什么都没有，或者一份谁也没存过的（'?'）。 */
+    /** consume / peek 交出來的：哪一份、什麼都沒有，或者一份誰也沒存過的（'?'）。 */
     got?: Item | '?' | null;
     /** save / carryForward 的返回值。 */
     ok?: boolean;
-    /** 从不 peek 的影子仓库，这一步的结果和主仓库一样不一样。 */
+    /** 從不 peek 的影子儲存庫，這一步的結果和主儲存庫一樣不一樣。 */
     twin?: boolean;
-    /** 重启前后各 peek 一次的结果。 */
+    /** 重啟前後各 peek 一次的結果。 */
     peeks?: [Item | '?' | null, Item | '?' | null];
 }
 
@@ -70,38 +70,38 @@ interface System {
     handoffs: Record<Item, object>;
     windows: Record<Win, object>;
     main: Side;
-    /** 和 main 收到同样的动作，只是从不 peek。 */
+    /** 和 main 收到同樣的動作，只是從不 peek。 */
     shadow: Side;
     /** 最近一次授予：一次合法的 save，或一次成功的 carryForward。不合法的 save 把它撤掉。 */
     grant: null | { item: Item; until: number; delivered: boolean };
-    /** 最近一次成功的 consume：谁读的、读到哪一份、什么时候、那一份当时还能活到什么时候。 */
+    /** 最近一次成功的 consume：誰讀的、讀到哪一份、什麼時候、那一份當時還能活到什麼時候。 */
     read: null | { by: Win | null; item: Item; at: number; until: number; since: Set<SinceEvent> };
     askedAt: Record<Win, number | null>;
     last: Last | null;
-    /** 最近一次调用模块的动作（时钟走一格和询问窗口不碰模块，不算）。 */
+    /** 最近一次呼叫模組的動作（時鐘走一格和詢問視窗不碰模組，不算）。 */
     trail: string | null;
 }
 
 interface Observed {
-    /** 交出去的和过期的不再分是哪一份：之后它们都不该再出现。 */
+    /** 交出去的和過期的不再分是哪一份：之後它們都不該再出現。 */
     grant: null | 'expired' | 'delivered' | { item: Item; left: number };
     /**
-     * 'expired'：读到的那一份已经过了它当时的寿命，再也带不走。'superseded'：之后又有过新的 save，也带不走了。
-     * since 是读到之后有没有过别的事（没读到东西的 consume、成功的 carryForward、重启）：模块在这些之后不再认这次读取。
+     * 'expired'：讀到的那一份已經過了它當時的壽命，再也帶不走。'superseded'：之後又有過新的 save，也帶不走了。
+     * since 是讀到之後有沒有過別的事（沒讀到東西的 consume、成功的 carryForward、重啟）：模組在這些之後不再認這次讀取。
      */
     read: null | 'expired' | 'superseded' | { by: Win | null; item: Item; left: number; since: boolean };
     /**
-     * 各窗口被询问的情况。时刻只在和“这个窗口最近那次还带得走的读取”比先后时有用，所以只留三种：
-     * 没问过、'late'（那次读取之后才问的）、'early'（其余：在那次读取当时或之前问的，或者它没有这样的读取）。
+     * 各視窗被詢問的情況。時刻只在和“這個視窗最近那次還帶得走的讀取”比先後時有用，所以只留三種：
+     * 沒問過、'late'（那次讀取之後才問的）、'early'（其餘：在那次讀取當時或之前問的，或者它沒有這樣的讀取）。
      */
     asked: Record<Win, null | 'early' | 'late'>;
     disks: Array<null | 'expired' | { item: Item | '?'; left: number }>;
     /**
-     * 最近一次调用模块的是哪个动作。账只记规格关心的事，模块里藏着的状态却可能被一次“按规格什么都不该变”的调用改掉；
-     * 把它算进指纹，这样的调用之后的状态也会被展开一遍，而不是和调用之前并成同一个。
+     * 最近一次呼叫模組的是哪個動作。賬只記規格關心的事，模組裡藏著的狀態卻可能被一次“按規格什麼都不該變”的呼叫改掉；
+     * 把它算進指紋，這樣的呼叫之後的狀態也會被展開一遍，而不是和呼叫之前併成同一個。
      */
     trail: string | null;
-    /** 不可枚举，JSON.stringify 看不到。 */
+    /** 不可列舉，JSON.stringify 看不到。 */
     last?: Last | null;
 }
 
@@ -308,7 +308,7 @@ describe('formal: window playback handoff', () => {
                     if (!win || !after.last?.ok) return null;
                     if (!before.read) return `${label} 成功了，可是没有窗口读到过东西`;
                     const read = carriableRead(before);
-                    // 过期和被新的 save 盖过的两种，归上面两条性质管。
+                    // 過期和被新的 save 蓋過的兩種，歸上面兩條性質管。
                     if (!read) return null;
                     if (read.by !== win) return `${label} 成功了，最近读到的是 ${read.by ?? '没有窗口'}`;
                     if (before.asked[win] !== 'early') return `${label} 成功了，可是这个窗口${before.asked[win] ? '是在读到之后才被询问的' : '没被询问过'}`;
@@ -339,7 +339,7 @@ describe('formal: window playback handoff', () => {
                 },
             },
         });
-        // 状态空间是有限的：深度内必须走完，否则上面的结论只对短序列成立。
+        // 狀態空間是有限的：深度內必須走完，否則上面的結論只對短序列成立。
         expect(result.exhausted).toBe(true);
         expect(result.states).toBeGreaterThan(1000);
     });

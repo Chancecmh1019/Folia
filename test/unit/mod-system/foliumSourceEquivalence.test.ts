@@ -50,7 +50,7 @@ import { isPureMusicLyricText } from '@/utils/lyrics/pureMusic';
 import { buildFoliaLyricDocument, parseFoliaLyricDocument, serializeFoliaLyricDocument } from '@/utils/lyrics/foliaLyricDocument';
 
 // test/unit/mod-system/foliumSourceEquivalence.test.ts
-// Gate 5 of Folium 2.0 S3 (plan §11, "契约等价"): for one operation, a source made by the adapter and a built-in
+// Gate 5 of Folium 2.0 S3 (plan §11, "契約等價"): for one operation, a source made by the adapter and a built-in
 // provider give the same shape of identity, result and error. The lyrics are held to it with platform answers
 // as the built-in providers get them (recorded payload shapes): the built-in path's LyricData against the one
 // the new path parses from the same text handed over as a source's tracks.

@@ -2,9 +2,9 @@ import React from 'react';
 import type { LucideIcon } from 'lucide-react';
 
 // src/library/suites/grid/home/HomeNoticePanel.tsx
-// 网格首页上一页没有卡片可铺时居中的说明：一个图标、一句标题、一段话，下面最多一个按钮。
-// Folia 组的占位（聚合歌单的页面还没做，先给打开速记簿的入口）与「一个在线音源都没启用」用它；
-// 样子跟在线页的「无账户」面板（OnlineProviderAccountlessPanel）一致。
+// 網格首頁上一頁沒有卡片可鋪時居中的說明：一個圖示、一句標題、一段話，下面最多一個按鈕。
+// Folia 組的佔位（聚合歌單的頁面還沒做，先給開啟速記簿的入口）與「一個線上音源都沒啟用」用它；
+// 樣子跟線上頁的「無賬戶」面板（OnlineProviderAccountlessPanel）一致。
 
 type HomeNoticePanelProps = {
     icon: LucideIcon;

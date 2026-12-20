@@ -1,9 +1,9 @@
 import { parseThemeColor, rgbToHex, type Rgb } from '../../../utils/themeColorMath';
 
 // src/components/login/done/platformShades.ts
-// 登录成功时铺满窗口的那一面颜色：平台的颜色做成有深浅的一面，左上亮一点、右下暗一点，都在同一个
-// 色相里（在 OKLCH 里只动明度，彩度几乎不动，所以不发灰、不偏色）。样机用的是 CSS 的
-// oklch(from …)；网页版可能跑在不认它的浏览器里，所以深浅在这里算成普通的颜色。
+// 登入成功時鋪滿視窗的那一面顏色：平臺的顏色做成有深淺的一面，左上亮一點、右下暗一點，都在同一個
+// 色相里（在 OKLCH 裡只動明度，彩度幾乎不動，所以不發灰、不偏色）。樣機用的是 CSS 的
+// oklch(from …)；網頁版可能跑在不認它的瀏覽器裡，所以深淺在這裡算成普通的顏色。
 
 type Oklch = { l: number; c: number; h: number };
 
@@ -40,18 +40,18 @@ const toRgb = ({ l, c, h }: Oklch): Rgb => {
 };
 
 export interface PlatformShades {
-    /** 亮的一头（左上）和暗的一头（右下）。 */
+    /** 亮的一頭（左上）和暗的一頭（右下）。 */
     light: string;
     dark: string;
-    /** 右下角再压暗的那一块，七成不透明。 */
+    /** 右下角再壓暗的那一塊，七成不透明。 */
     corner: string;
-    /** 白色圆底上的对勾：平台的颜色，太亮的（黄、浅绿）压到在白底上看得清。 */
+    /** 白色圓底上的對勾：平臺的顏色，太亮的（黃、淺綠）壓到在白底上看得清。 */
     tick: string;
-    /** 这一面颜色，可以直接当 background。 */
+    /** 這一面顏色，可以直接當 background。 */
     surface: string;
 }
 
-/** 从平台的颜色算出那一面的深浅。认不出的颜色原样用，没有深浅。 */
+/** 從平臺的顏色算出那一面的深淺。認不出的顏色原樣用，沒有深淺。 */
 export const platformShades = (color: string): PlatformShades => {
     const rgb = parseThemeColor(color);
     if (!rgb) return { light: color, dark: color, corner: 'transparent', tick: color, surface: color };

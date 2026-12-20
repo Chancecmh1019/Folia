@@ -6,20 +6,20 @@ import { MACHI_GLOSS } from '../sheen';
 import { resolveMachiCar, type MachiLane } from './schedules';
 
 // src/components/visualizer/machi/engine/actors/traffic.ts
-// 偶尔开过的车：一辆轻型车（有时是出租车，车顶亮着灯），按 schedules 的窗口挑车道、颜色；车道和路面高度由场景给。
-// 车身、车灯都带底座边缘的裁切面，所以车是从底座边缘“开出来”的，不会悬在底座外面。裁切写在车自己的着色器里（clipToBase），
-// 不用 three 的 clippingPlanes：那个的程序变体取决于画的时候渲染器的裁切状态，起步预编（programWarmup.ts）编不到，
-// 第一辆车开进画面时会在帧里同步编译。前灯在湿路面上照出一块会移动的光斑，
-// 前灯和尾灯进倒影图层，水洼里映得出来。脚下一块软阴影代替投影（阴影图不为它重画）。
+// 偶爾開過的車：一輛輕型車（有時是計程車，車頂亮著燈），按 schedules 的視窗挑車道、顏色；車道和路面高度由場景給。
+// 車身、車燈都帶底座邊緣的裁切面，所以車是從底座邊緣“開出來”的，不會懸在底座外面。裁切寫在車自己的著色器裡（clipToBase），
+// 不用 three 的 clippingPlanes：那個的程式變體取決於畫的時候渲染器的裁切狀態，起步預編（programWarmup.ts）編不到，
+// 第一輛車開進畫面時會在幀裡同步編譯。前燈在溼路面上照出一塊會移動的光斑，
+// 前燈和尾燈進倒影圖層，水窪裡映得出來。腳下一塊軟陰影代替投影（陰影圖不為它重畫）。
 
 const WHEEL_RADIUS = 0.27;
-/** 开过的车的车身尺寸（沿车长、车宽）：场景按它定路宽和车道。 */
+/** 開過的車的車身尺寸（沿車長、車寬）：場景按它定路寬和車道。 */
 export const MACHI_TRAFFIC_CAR = { length: 3.3, width: 1.46 } as const;
-/** 车身颜色：白、银、黑、藏青、红，最后一个是出租车（黄、车顶灯）。 */
+/** 車身顏色：白、銀、黑、藏青、紅，最後一個是計程車（黃、車頂燈）。 */
 const CAR_COLORS = ['#e8eaee', '#aeb5bf', '#25292f', '#22385f', '#b8322e', '#f0c23a'];
 const TAXI_INDEX = CAR_COLORS.length - 1;
 
-/** 底座边缘的四个裁切面（只留 |x|、|z| ≤ 6 的部分）。 */
+/** 底座邊緣的四個裁切面（只留 |x|、|z| ≤ 6 的部分）。 */
 export const createBaseClippingPlanes = (half = 6) => [
     new THREE.Plane(new THREE.Vector3(-1, 0, 0), half),
     new THREE.Plane(new THREE.Vector3(1, 0, 0), half),
@@ -28,8 +28,8 @@ export const createBaseClippingPlanes = (half = 6) => [
 ];
 
 /**
- * 在材质的着色器里按 planes 裁掉底座外面的部分（three 的约定：distanceToPoint < 0 的一侧裁掉）。接在材质原有的
- * onBeforeCompile 后面，程序缓存键另加一段，和不裁切的同类材质分开。车不投影，阴影图那一遍不用管。
+ * 在材質的著色器裡按 planes 裁掉底座外面的部分（three 的約定：distanceToPoint < 0 的一側裁掉）。接在材質原有的
+ * onBeforeCompile 後面，程式快取鍵另加一段，和不裁切的同類材質分開。車不投影，陰影圖那一遍不用管。
  */
 const clipToBase = <T extends THREE.Material>(material: T, planes: readonly THREE.Plane[]): T => {
     const uniform = { value: planes.map(plane => new THREE.Vector4(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant)) };
@@ -54,7 +54,7 @@ for (int i = 0; i < ${planes.length}; i++) {
     return material;
 };
 
-/** 柔边的椭圆贴图：脚下阴影、前灯光斑共用。 */
+/** 柔邊的橢圓貼圖：腳下陰影、前燈光斑共用。 */
 export const createSoftEllipseTexture = (forward = false) => {
     const size = 128;
     const canvas = document.createElement('canvas');
@@ -67,7 +67,7 @@ export const createSoftEllipseTexture = (forward = false) => {
             const u = (x + 0.5) / size * 2 - 1;
             const v = (y + 0.5) / size * 2 - 1;
             const d = Math.hypot(u, v);
-            // 前灯光斑：靠车的一侧（u 小）更亮。
+            // 前燈光斑：靠車的一側（u 小）更亮。
             const bias = forward ? 0.45 + 0.55 * (1 - (u + 1) / 2) : 1;
             const value = Math.round(255 * Math.max(0, 1 - d) ** 1.6 * bias);
             const index = (y * size + x) * 4;
@@ -95,7 +95,7 @@ export class MachiTraffic {
     private readonly textures: THREE.Texture[] = [];
     private readonly geometries: THREE.BufferGeometry[] = [];
     private colorIndex = -1;
-    /** 这一帧路上有没有车（暂停时补帧、阴影都不用管它）。 */
+    /** 這一幀路上有沒有車（暫停時補幀、陰影都不用管它）。 */
     active = false;
 
     constructor(
@@ -126,7 +126,7 @@ export class MachiTraffic {
             this.car.add(mesh);
             return mesh;
         };
-        // 车身沿 +x，车头在 +x。
+        // 車身沿 +x，車頭在 +x。
         part(roundedBox(MACHI_TRAFFIC_CAR.length, 0.56, MACHI_TRAFFIC_CAR.width, 0.15), this.body, 0, 0.5, 0, 'Body');
         part(roundedBox(1.92, 0.5, 1.32, 0.13), glass, -0.22, 1.02, 0, 'Cabin');
         part(roundedBox(1.78, 0.08, 1.36, 0.04), this.body, -0.22, 1.3, 0, 'Roof');
@@ -167,7 +167,7 @@ export class MachiTraffic {
         this.pool.color.copy(this.blend.get('streetLight')).multiplyScalar(0.3);
     }
 
-    /** 按氛围时间摆车；没有车时藏起来。 */
+    /** 按氛圍時間擺車；沒有車時藏起來。 */
     update(time: number, seed: string | number, chance: number) {
         const pass = resolveMachiCar(time, seed, this.lanes, chance);
         this.active = !!pass;

@@ -229,7 +229,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                 },
                 getSearchAlias: ytmLyricSearchAlias,
                 // A song is named as the pages of the app's language name it, and each language renames some
-                // artists: the Chinese pages give a few non-Chinese acts a Chinese name ("绿洲合唱团" for Oasis),
+                // artists: the Chinese pages give a few non-Chinese acts a Chinese name ("綠洲合唱團" for Oasis),
                 // the English ones romanise Chinese names ("Eason Chan"). Other sources list an artist under one of
                 // the two. A name that is not in Latin letters is looked up on the English page, any other on the
                 // Chinese one; the name itself decides, because a song may have been read in another language.

@@ -4,11 +4,11 @@ import type { BravaisSeamTab } from './bravaisLayer';
 import type { BravaisWallHint } from './bravaisSeamModels';
 
 // src/library/suites/bravais/bravaisEmptyWallHint.ts
-// 首页空墙上的说明（BravaisWallHint 画的背景字）写什么：在线页签（歌单 / 电台 / 专辑 / 探索）还没连上在线平台、本地页签
-// 还没导入文件夹时，说这面墙会铺什么、从缝里哪个按钮开始。按钮名取它们自己的文案（缝里的「连接在线平台」、「⋯」里的
-// 「导入文件夹」、本地页签名），按钮改名说明跟着变。别的空墙（空歌单、过滤没有匹配、读取中）不给说明，只在缝的状态行说。
+// 首頁空牆上的說明（BravaisWallHint 畫的背景字）寫什麼：線上頁籤（歌單 / 電臺 / 專輯 / 探索）還沒連上線上平臺、本地頁籤
+// 還沒匯入資料夾時，說這面牆會鋪什麼、從縫裡哪個按鈕開始。按鈕名取它們自己的文案（縫裡的「連線線上平臺」、「⋯」裡的
+// 「匯入資料夾」、本地頁簽名），按鈕改名說明跟著變。別的空牆（空歌單、過濾沒有匹配、讀取中）不給說明，只在縫的狀態行說。
 
-/** 在线来源没登录时的说明（登录过期另说一句）；已登录、解析中、无账户的平台不给。localTab 是能去的本地页签名，没有就不提本地。 */
+/** 線上來源沒登入時的說明（登入過期另說一句）；已登入、解析中、無賬戶的平臺不給。localTab 是能去的本地頁簽名，沒有就不提本地。 */
 export const onlineWallHint = (
     online: Pick<LibraryHomeOnlineSource, 'accountView' | 'needsRelogin' | 'providerLabel'>,
     localTab: string | null,
@@ -30,13 +30,13 @@ export const onlineWallHint = (
     };
 };
 
-/** 本地曲库空着（没有歌、也没导入过文件夹）时的说明；canImport 是缝的「⋯」里有没有「导入文件夹」。 */
+/** 本地曲庫空著（沒有歌、也沒匯入過資料夾）時的說明；canImport 是縫的「⋯」裡有沒有「匯入資料夾」。 */
 export const localWallHint = (canImport: boolean, t: TFunction): BravaisWallHint => ({
     title: t('libraryBravaisHome.wallHint.localTitle'),
     body: canImport ? t('libraryBravaisHome.wallHint.localBody', { action: t('localMusic.importFolder') }) : undefined,
 });
 
-/** 页签条里能去的本地页签名（有、且没被禁用）。 */
+/** 頁籤條裡能去的本地頁簽名（有、且沒被停用）。 */
 export const availableLocalTabLabel = (tabs: readonly BravaisSeamTab[] | undefined): string | null => (
     tabs?.find(tab => tab.key === 'local' && !tab.disabled)?.label ?? null
 );

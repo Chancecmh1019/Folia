@@ -4,10 +4,10 @@ import { BRAVAIS_METRICS } from './bravaisConstants';
 import { BRAVAIS_BLOCK_SHAPE, type BravaisWallShape } from './bravaisWallShape';
 
 // src/library/suites/bravais/bravaisNavigation.ts
-// 方向键在 bravais 墙上走到哪一张（纯计算）：打分复用 wall 的 pickAdjacentRect（与 Lattice 的
-// findAdjacentInstance 同一套），候选是周围块里有内容的 slot，矩形用聚焦让位后的实际矩形。bravais 的块场按绝对块坐标
-// 取模板（不按 Lattice 的循环 cell），所以候选在这里按块坐标列，而不是借 Lattice 的几何。
-// 周围一圈块里找不到（有限墙的空画框，B7）时再向外扩，最多三圈（原型）。
+// 方向鍵在 bravais 牆上走到哪一張（純計算）：打分複用 wall 的 pickAdjacentRect（與 Lattice 的
+// findAdjacentInstance 同一套），候選是周圍塊裡有內容的 slot，矩形用聚焦讓位後的實際矩形。bravais 的塊場按絕對塊座標
+// 取模板（不按 Lattice 的迴圈 cell），所以候選在這裡按塊座標列，而不是借 Lattice 的幾何。
+// 周圍一圈塊裡找不到（有限牆的空畫框，B7）時再向外擴，最多三圈（原型）。
 
 export const findAdjacentSlot = (
     from: WallSlot,
@@ -17,10 +17,10 @@ export const findAdjacentSlot = (
         hasContent,
         shape = BRAVAIS_BLOCK_SHAPE,
     }: {
-        /** slot 此刻画在哪（聚焦卡所在的块已让位）。 */
+        /** slot 此刻畫在哪（聚焦卡所在的塊已讓位）。 */
         drawn?: (slot: WallSlot) => WallRect;
         hasContent: (slot: WallSlot) => boolean;
-        /** 墙的形状：块按它取（探索形状的地是座位与标题）。 */
+        /** 牆的形狀：塊按它取（探索形狀的地是座位與標題）。 */
         shape?: BravaisWallShape;
     },
 ): WallSlot | null => {

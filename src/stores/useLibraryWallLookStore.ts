@@ -8,32 +8,32 @@ import { normalizeLibraryWallSeamStyle, type LibraryWallSeamStyle } from '../uti
 import { normalizeLibraryWallSeamDirection, type LibraryWallSeamDirection } from '../utils/libraryWallSeamDirection';
 
 // src/stores/useLibraryWallLookStore.ts
-// bravais 资料库界面的墙面偏好：「透光」档位 look（实色 / 部分透明 / 全透明，默认实色）与部分透明时每块的窗数
-// windowsPerBlock（1–6，默认 3）；集合磁贴的叠页边开关 collectionStackEdges（默认开，设计稿 §7.7）；
-// 集合页张开竖的信息条时整层倾不倾斜 collectionTilt（默认开；关掉就是集合页的倾斜角取 0，见 bravaisTilt）；
-// 信息条（缝）的材质：始终透明 seamClear（默认开，用户定 2026-10-09）与实色模式的预设 seamStyle（默认主题纸色，透明开着时不生效）；
-// 透出的播放页画面（backdrop）要不要画歌词文字 backdropLyrics、要不要模糊 backdropBlur（都默认关，§11「墙后的画面」）；
-// 信息条的方向 seamDirection：竖向 / 横向（从块的横向缝隙裂开成横条）/ 自动（按视口宽高比，默认）/ 自动（反向），见 utils/libraryWallSeamDirection。
-// 首页只用有限墙 homeFinite（默认关）：开着时首页墙不再无限循环重复，浏览与管理隐藏也是以缝为中心、按 rank 排、不重复的
-// 有限拼贴（过滤、批量、只看隐藏时本来就是），见 bravaisHomeProjection 的 resolveHomeWallMode；探索页签的版面不受它管。
-// 放在 app 层而不是 suite 里，因为设置 UI（components/modal/settings）不能 import suite；bravais 的 stage 读这里。
-// 只在 bravais 是生效 suite 时才有界面入口（library/app/bravaisLibraryActive；界面设置的「Bravais」分组）。
+// bravais 資料庫介面的牆面偏好：「透光」檔位 look（實色 / 部分透明 / 全透明，預設實色）與部分透明時每塊的窗數
+// windowsPerBlock（1–6，預設 3）；集合磁貼的疊頁邊開關 collectionStackEdges（預設開，設計稿 §7.7）；
+// 集合頁張開豎的資訊條時整層傾不傾斜 collectionTilt（預設開；關掉就是集合頁的傾斜角取 0，見 bravaisTilt）；
+// 資訊條（縫）的材質：始終透明 seamClear（預設開，使用者定 2026-10-09）與實色模式的預設 seamStyle（預設主題紙色，透明開著時不生效）；
+// 透出的播放頁畫面（backdrop）要不要畫歌詞文字 backdropLyrics、要不要模糊 backdropBlur（都預設關，§11「牆後的畫面」）；
+// 資訊條的方向 seamDirection：豎向 / 橫向（從塊的橫向縫隙裂開成橫條）/ 自動（按視口寬高比，預設）/ 自動（反向），見 utils/libraryWallSeamDirection。
+// 首頁只用有限牆 homeFinite（預設關）：開著時首頁牆不再無限迴圈重複，瀏覽與管理隱藏也是以縫為中心、按 rank 排、不重複的
+// 有限拼貼（過濾、批次、只看隱藏時本來就是），見 bravaisHomeProjection 的 resolveHomeWallMode；探索頁籤的版面不受它管。
+// 放在 app 層而不是 suite 裡，因為設定 UI（components/modal/settings）不能 import suite；bravais 的 stage 讀這裡。
+// 只在 bravais 是生效 suite 時才有介面入口（library/app/bravaisLibraryActive；介面設定的「Bravais」分組）。
 //
-// @note look 与 windowsPerBlock 是用户明确决定「不进外观配置导入导出」的视觉偏好（2026-10-06）。不要按
-// settings-feature-integration「视觉设置必须进 buildCurrentConfig / compressConfig / decompressConfig / validKeys /
-// handleImportConfig」的规则把它们补进短码或 JSON，也不进同步的视觉设置快照。
-// collectionStackEdges 没有这样的用户决定，按规则进了外观配置的导入导出（visualSettingsConfig、appearanceCodec 的 bse、
-// 导入确认的「资料库墙」组）；不进同步快照（同步只覆盖播放页的视觉设置）。
-// seamClear / seamStyle / backdropLyrics / backdropBlur / seamDirection 同样没有用户例外，按规则进外观配置导入导出
+// @note look 與 windowsPerBlock 是使用者明確決定「不進外觀配置匯入匯出」的視覺偏好（2026-10-06）。不要按
+// settings-feature-integration「視覺設定必須進 buildCurrentConfig / compressConfig / decompressConfig / validKeys /
+// handleImportConfig」的規則把它們補進短碼或 JSON，也不進同步的視覺設定快照。
+// collectionStackEdges 沒有這樣的使用者決定，按規則進了外觀配置的匯入匯出（visualSettingsConfig、appearanceCodec 的 bse、
+// 匯入確認的「資料庫牆」組）；不進同步快照（同步只覆蓋播放頁的視覺設定）。
+// seamClear / seamStyle / backdropLyrics / backdropBlur / seamDirection 同樣沒有使用者例外，按規則進外觀配置匯入匯出
 // （libraryWallSeamClear / libraryWallSeamStyle / libraryWallBackdropLyrics / libraryWallBackdropBlur / libraryWallSeamDirection，
-// 短码 lwsc / lwss / lwbl / lwbb / lwsd），同样不进同步快照。
-// collectionTilt 按用户 2026-11-08 的决定不进外观配置导入导出：配置码也用于 web 版 OBS 链接，只加 OBS 页面看得到的，
-// OBS 页面没有资料库墙（src/services/settingsTransfer/settingDestinations.ts 记着原因）。
+// 短碼 lwsc / lwss / lwbl / lwbb / lwsd），同樣不進同步快照。
+// collectionTilt 按使用者 2026-11-08 的決定不進外觀配置匯入匯出：配置碼也用於 web 版 OBS 連結，只加 OBS 頁面看得到的，
+// OBS 頁面沒有資料庫牆（src/services/settingsTransfer/settingDestinations.ts 記著原因）。
 //
-// homeFinite 按 collectionTilt 那条同样的决定不进外观配置导入导出：它管的是首页墙怎么排，OBS 页面同样看不到这面墙。
+// homeFinite 按 collectionTilt 那條同樣的決定不進外觀配置匯入匯出：它管的是首頁牆怎麼排，OBS 頁面同樣看不到這面牆。
 //
-// 存储读写都包 try/catch：存储不可用（隐私模式、配额满）时本次会话照常用内存里的值。
-// 读到非法档位回默认档，读到越界或非数字的窗数钳制 / 回默认（规则在 utils/libraryWallLook）。
+// 儲存讀寫都包 try/catch：儲存不可用（隱私模式、配額滿）時本次會話照常用記憶體裡的值。
+// 讀到非法檔位回預設檔，讀到越界或非數字的窗數鉗制 / 回預設（規則在 utils/libraryWallLook）。
 
 const LIBRARY_WALL_LOOK_KEY = 'library_wall_look';
 const LIBRARY_WALL_WINDOWS_PER_BLOCK_KEY = 'library_wall_windows_per_block';
@@ -66,11 +66,11 @@ const writeStored = (key: string, value: string) => {
 
 const readStoredLook = (): LibraryWallLook => normalizeLibraryWallLook(readStored(LIBRARY_WALL_LOOK_KEY));
 const readStoredWindowsPerBlock = (): number => clampLibraryWallWindowsPerBlock(readStored(LIBRARY_WALL_WINDOWS_PER_BLOCK_KEY));
-/** 默认开；只认 'false' 为关（读不到、非法值都按默认）。 */
+/** 預設開；只認 'false' 為關（讀不到、非法值都按預設）。 */
 const readStoredStackEdges = (): boolean => readStored(LIBRARY_WALL_STACK_EDGES_KEY) !== 'false';
-/** 默认关的开关：只认 'true' 为开。 */
+/** 預設關的開關：只認 'true' 為開。 */
 const readStoredFlag = (key: string): boolean => readStored(key) === 'true';
-/** 信息条始终透明：默认开（用户定，2026-10-09）；只认 'false' 为关。 */
+/** 資訊條始終透明：預設開（使用者定，2026-10-09）；只認 'false' 為關。 */
 const readStoredSeamClear = (): boolean => readStored(LIBRARY_WALL_SEAM_CLEAR_KEY) !== 'false';
 const readStoredSeamStyle = (): LibraryWallSeamStyle => normalizeLibraryWallSeamStyle(readStored(LIBRARY_WALL_SEAM_STYLE_KEY));
 
@@ -83,53 +83,53 @@ const readAll = () => ({
     backdropLyrics: readStoredFlag(LIBRARY_WALL_BACKDROP_LYRICS_KEY),
     backdropBlur: readStoredFlag(LIBRARY_WALL_BACKDROP_BLUR_KEY),
     seamDirection: normalizeLibraryWallSeamDirection(readStored(LIBRARY_WALL_SEAM_DIRECTION_KEY)),
-    /** 默认开；只认 'false' 为关。 */
+    /** 預設開；只認 'false' 為關。 */
     collectionTilt: readStored(LIBRARY_WALL_COLLECTION_TILT_KEY) !== 'false',
-    /** 默认关；只认 'true' 为开。 */
+    /** 預設關；只認 'true' 為開。 */
     homeFinite: readStoredFlag(LIBRARY_WALL_HOME_FINITE_KEY),
 });
 
 export type LibraryWallLookState = {
     look: LibraryWallLook;
-    /** 部分透明时每块（12 个 slot）开几个窗；档位不是部分透明时保留原值，切回来照旧。 */
+    /** 部分透明時每塊（12 個 slot）開幾個窗；檔位不是部分透明時保留原值，切回來照舊。 */
     windowsPerBlock: number;
-    /** 集合磁贴（专辑 / 歌单 / 文件夹 / 每日推荐）右下边缘的叠页边；关掉时集合就是普通海报（曲目数仍在标签里）。 */
+    /** 集合磁貼（專輯 / 歌單 / 資料夾 / 每日推薦）右下邊緣的疊頁邊；關掉時集合就是普通海報（曲目數仍在標籤裡）。 */
     collectionStackEdges: boolean;
     /**
-     * 信息条始终透明：缝（首页窄缝 / 书脊、集合与歌手页的信息条、面板）不画实色纸，透出后面的 visualizer。
-     * 开着时实色墙也不算完全遮挡（visualizer 不卸载），seamStyle 不生效。
+     * 資訊條始終透明：縫（首頁窄縫 / 書脊、集合與歌手頁的資訊條、面板）不畫實色紙，透出後面的 visualizer。
+     * 開著時實色牆也不算完全遮擋（visualizer 不解除安裝），seamStyle 不生效。
      */
     seamClear: boolean;
-    /** 信息条实色模式的预设（seamClear 开着时不生效，值保留）。 */
+    /** 資訊條實色模式的預設（seamClear 開著時不生效，值保留）。 */
     seamStyle: LibraryWallSeamStyle;
-    /** 透出的 visualizer（窗、透明的缝）画不画歌词文字；只影响首页墙后面，播放页照常。 */
+    /** 透出的 visualizer（窗、透明的縫）畫不畫歌詞文字；隻影響首頁牆後面，播放頁照常。 */
     backdropLyrics: boolean;
-    /** 透出的 visualizer 加模糊（visualizer 那一层的 CSS filter，只在有透出时生效）。 */
+    /** 透出的 visualizer 加模糊（visualizer 那一層的 CSS filter，只在有透出時生效）。 */
     backdropBlur: boolean;
     /**
-     * 信息条的方向：横向时首页窄缝 / 书脊与集合、歌手页的信息条 / 书脊从块的横向缝隙裂开，墙上下分开（列表面板、表单与
-     * 歌手 / 专辑海报仍是竖的开口）；自动时竖着的屏幕用横向。
+     * 資訊條的方向：橫向時首頁窄縫 / 書脊與集合、歌手頁的資訊條 / 書脊從塊的橫向縫隙裂開，牆上下分開（列表面板、表單與
+     * 歌手 / 專輯海報仍是豎的開口）；自動時豎著的螢幕用橫向。
      */
     seamDirection: LibraryWallSeamDirection;
-    /** 集合页（歌单、专辑与不画海报的歌手页）张开竖的信息条时整层倾斜；关掉时集合页端正（海报页照旧倾斜）。 */
+    /** 集合頁（歌單、專輯與不畫海報的歌手頁）張開豎的資訊條時整層傾斜；關掉時集合頁端正（海報頁照舊傾斜）。 */
     collectionTilt: boolean;
-    /** 首页只用有限墙：开着时首页墙一直是以缝为中心、不重复的有限拼贴（拖到尽头停住），关掉是平常的无限拼贴。 */
+    /** 首頁只用有限牆：開著時首頁牆一直是以縫為中心、不重複的有限拼貼（拖到盡頭停住），關掉是平常的無限拼貼。 */
     homeFinite: boolean;
-    /** 非法值回默认档后再写入。 */
+    /** 非法值回預設檔後再寫入。 */
     setLook: (look: LibraryWallLook) => void;
-    /** 先钳到 1–6 再写入。 */
+    /** 先鉗到 1–6 再寫入。 */
     setWindowsPerBlock: (windowsPerBlock: number) => void;
     setCollectionStackEdges: (enabled: boolean) => void;
     setSeamClear: (enabled: boolean) => void;
-    /** 非法值回默认（主题纸色）后再写入。 */
+    /** 非法值回預設（主題紙色）後再寫入。 */
     setSeamStyle: (style: LibraryWallSeamStyle) => void;
     setBackdropLyrics: (enabled: boolean) => void;
     setBackdropBlur: (enabled: boolean) => void;
-    /** 非法值回默认（自动）后再写入。 */
+    /** 非法值回預設（自動）後再寫入。 */
     setSeamDirection: (direction: LibraryWallSeamDirection) => void;
     setCollectionTilt: (enabled: boolean) => void;
     setHomeFinite: (enabled: boolean) => void;
-    /** 从存储重新读一遍（存储被别处改写、或测试模拟重启时用）。 */
+    /** 從儲存重新讀一遍（儲存被別處改寫、或測試模擬重啟時用）。 */
     hydrate: () => void;
 };
 

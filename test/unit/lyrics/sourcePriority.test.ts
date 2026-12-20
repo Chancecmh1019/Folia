@@ -23,7 +23,7 @@ describe('lyric source priority', () => {
         expect(migratePreferredLyricSource(42, 'kugou')).toBe('qq');
     });
 
-    // Folium 2.0 方案 §7.1：存着的首选来源不改写，没注册的来源按缺失条目处理，排在最前、匹配时被跳过。
+    // Folium 2.0 方案 §7.1：存著的首選來源不改寫，沒註冊的來源按缺失條目處理，排在最前、匹配時被跳過。
     it('keeps a versioned preference that names no registered source, and puts it first', () => {
         expect(migratePreferredLyricSource('folium.mod.lyrics', 'kugou')).toBe('folium.mod.lyrics');
         expect(buildLyricSourceOrder('folium.mod.lyrics')).toEqual(['folium.mod.lyrics', 'amll', 'qq', 'kugou', 'spotify', 'appleMusic']);

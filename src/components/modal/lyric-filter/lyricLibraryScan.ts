@@ -32,7 +32,7 @@ export interface LibraryRuleStats {
     unfinished?: boolean;
 }
 
-/** One song in the 听过的歌 tab: the lines the rules that are on remove from it, in its order. */
+/** One song in the 聽過的歌 tab: the lines the rules that are on remove from it, in its order. */
 export interface LibrarySongHits {
     key: string;
     title: string | null;
@@ -52,7 +52,7 @@ export interface LibraryScan {
     removedSongs: number;
     midLines: number;
     /**
-     * The songs with a line removed as the 听过的歌 tab shows them, those with a line removed in the
+     * The songs with a line removed as the 聽過的歌 tab shows them, those with a line removed in the
      * middle first, cut after LIBRARY_ROWS lines: removedLines counts the rest.
      */
     songs: LibrarySongHits[];

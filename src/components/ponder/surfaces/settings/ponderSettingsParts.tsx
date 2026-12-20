@@ -4,11 +4,11 @@ import type { PonderRelativeRect } from '../../../../types/ponder';
 import { relativeRectStyle } from '../relativeRectStyle';
 
 // src/components/ponder/surfaces/settings/ponderSettingsParts.tsx
-// 设置类合成界面的几个小件：分组标题、一行开关、一行名字加控件、分段控件。
+// 設定類合成介面的幾個小件：分組標題、一行開關、一行名字加控制元件、分段控制元件。
 //
-// 抽出来是因为设置面板在真实界面里本来就是同一套形状，此前每个 surface 文件各写了一份 ——
-// 第三份出现的时候，「改一次开关的画法」就变成了在三个文件里找同名组件。
-// 各处的细微差别（图标 58% 还是 62%）是抄来抄去的噪声，不是设计，这里统一成一套。
+// 抽出來是因為設定面板在真實介面裡本來就是同一套形狀，此前每個 surface 檔案各寫了一份 ——
+// 第三份出現的時候，「改一次開關的畫法」就變成了在三個檔案裡找同名元件。
+// 各處的細微差別（圖示 58% 還是 62%）是抄來抄去的噪聲，不是設計，這裡統一成一套。
 
 export type PonderSettingsSurfaceProps = {
     accent: string;
@@ -17,7 +17,7 @@ export type PonderSettingsSurfaceProps = {
     registerStateNode?: PonderSurfaceStateRegistrar;
 };
 
-/** 分组标题：一条标题文字。真实的分组标题只有字，没有图标。 */
+/** 分組標題：一條標題文字。真實的分組標題只有字，沒有圖示。 */
 export const SettingsHeading: React.FC<{
     rect: PonderRelativeRect;
     line: string;
@@ -27,7 +27,7 @@ export const SettingsHeading: React.FC<{
     </span>
 );
 
-/** 一行开关：左边标题（可带说明），右边 48×24 的滑块。 */
+/** 一行開關：左邊標題（可帶說明），右邊 48×24 的滑塊。 */
 export const SettingsToggleRow: React.FC<{
     rect: PonderRelativeRect;
     line: string;
@@ -41,7 +41,7 @@ export const SettingsToggleRow: React.FC<{
             <span className="h-1.5 w-[40%] rounded-full" style={{ backgroundColor: line }} />
             {withDesc && <span className="h-1 w-[74%] rounded-full opacity-45" style={{ backgroundColor: line }} />}
         </span>
-        {/* 开着的那条槽是实心的：它常常盖在同一颗关着的开关上，透明的话底下那颗把手会透出来。 */}
+        {/* 開著的那條槽是實心的：它常常蓋在同一顆關著的開關上，透明的話底下那顆把手會透出來。 */}
         <span
             className="relative h-4 w-8 shrink-0 rounded-full"
             style={{ backgroundColor: on ? accent : line }}
@@ -51,7 +51,7 @@ export const SettingsToggleRow: React.FC<{
     </div>
 );
 
-/** 设置里的一行：左边名字，右边的控件由 children 摆。 */
+/** 設定裡的一行：左邊名字，右邊的控制元件由 children 擺。 */
 export const SettingsLabelRow: React.FC<{
     rect: PonderRelativeRect;
     line: string;
@@ -64,7 +64,7 @@ export const SettingsLabelRow: React.FC<{
     </div>
 );
 
-/** 几段里选一段的那种控件。active 是选中的第几段。 */
+/** 幾段裡選一段的那種控制元件。active 是選中的第幾段。 */
 export const SettingsSegments: React.FC<{ count: number; active: number; className: string; line: string; outline: string; accent: string }> = ({
     count, active, className, line, outline, accent,
 }) => (
@@ -81,7 +81,7 @@ export const SettingsSegments: React.FC<{ count: number; active: number; classNa
     </span>
 );
 
-/** 分段控件里的一段：选中的那段有底色。外面那条槽由各张图自己按尺寸表摆。 */
+/** 分段控制元件裡的一段：選中的那段有底色。外面那條槽由各張圖自己按尺寸表擺。 */
 export const SettingsSegment: React.FC<{
     rect: PonderRelativeRect;
     outline: string;

@@ -7,10 +7,10 @@ import { APPEARANCE_SHORT_KEYS } from '../../../../dev/dedicatus/appearanceShort
 import { storageKeysInFiles } from '../../../../dev/dedicatus/storageKeys/scanStorageKeys.mjs';
 
 // test/unit/dedicatus/contracts/appearanceConfig.test.ts
-// D512：外观配置码 / OBS 配置码只加不改：登记过的“字段 → 短键”不改名、不复用、不删（#1028）；新加的追加进登记表。
-// D511：外观类 store 的每个持久化键都登记了去向（src/services/settingsTransfer/settingDestinations.ts）：进配置码的
-// 哪个字段（config），或者不进和原因（bundle 的 notInConfig，或 local 的原因）。新字段忘了接导入导出，换机、同步、OBS 都静默读不到它（#719 第 4 条）。另外配置码编码的字段和
-// 导入时认的字段一一对应：只编码不导入，导入别人的码时这一项被静默丢掉；只导入不编码，自己导出的码里没有它。
+// D512：外觀配置碼 / OBS 配置碼只加不改：登記過的“欄位 → 短鍵”不改名、不復用、不刪（#1028）；新加的追加進登記表。
+// D511：外觀類 store 的每個持久化鍵都登記了去向（src/services/settingsTransfer/settingDestinations.ts）：進配置碼的
+// 哪個欄位（config），或者不進和原因（bundle 的 notInConfig，或 local 的原因）。新欄位忘了接匯入匯出，換機、同步、OBS 都靜默讀不到它（#719 第 4 條）。另外配置碼編碼的欄位和
+// 匯入時認的欄位一一對應：只編碼不匯入，匯入別人的碼時這一項被靜默丟掉；只匯入不編碼，自己匯出的碼裡沒有它。
 
 const ROOT = path.resolve(__dirname, '../../../..');
 
@@ -49,16 +49,16 @@ describe('D512 appearance short codes only grow', () => {
 });
 
 const TRANSFER = 'src/components/modal/settings/pages/storage/visualConfigTransfer.ts';
-/** 外观类 store 之外、也要登记去向的文件：store 经它读写持久化的视觉设置。 */
+/** 外觀類 store 之外、也要登記去向的檔案：store 經它讀寫持久化的視覺設定。 */
 const EXTRA_VISUAL_STORE_FILES = ['src/stores/visualizerSettingsPersistence.ts'];
 /**
- * 配置码带、但不在 compressConfig 的字段对照里的字段：主题整个经 compressTheme 编成 `t`（明暗两份），不是一个
- * 字段 → 短键的对照，readEncodedConfigFields 读不到它。
+ * 配置碼帶、但不在 compressConfig 的欄位對照裡的欄位：主題整個經 compressTheme 編成 `t`（明暗兩份），不是一個
+ * 欄位 → 短鍵的對照，readEncodedConfigFields 讀不到它。
  */
 const ENCODED_OUTSIDE_THE_FIELD_TABLE = ['theme'];
 /**
- * 配置码带、但不是外观类 store 存的键：主题和随歌主题的开关（themePreferences、主题控制器）、模组参数（paramStore）、
- * URL 背景（背景自己的 settings.ts）。visualConfigTransfer.ts 直接读写它们。其余 config 键都必须在外观类 store 里。
+ * 配置碼帶、但不是外觀類 store 存的鍵：主題和隨歌主題的開關（themePreferences、主題控制器）、模組引數（paramStore）、
+ * URL 背景（背景自己的 settings.ts）。visualConfigTransfer.ts 直接讀寫它們。其餘 config 鍵都必須在外觀類 store 裡。
  */
 const CONFIG_KEYS_OUTSIDE_VISUAL_STORES = [
     'custom_dual_theme',
@@ -88,14 +88,14 @@ describe('D511 every appearance setting says where it goes', () => {
         const missing = [...current].filter(([key]) => {
             const destination = SETTING_DESTINATIONS[key] as (typeof SETTING_DESTINATIONS)[string] | undefined;
             if (!destination) return true;
-            // 进配置码，或者写明了不进的原因：local 的原因本身就是，bundle 要另写 notInConfig。
+            // 進配置碼，或者寫明瞭不進的原因：local 的原因本身就是，bundle 要另寫 notInConfig。
             return destination.to === 'bundle' && !destination.notInConfig;
         }).map(([key, file]) => `${file} ${key}`);
         expect(missing, 'D511：新的外观设置要接进配置导入导出（settings-feature-integration），在 settingDestinations.ts 写 config(字段)；不进必须是用户的决定，写进 notInConfig').toEqual([]);
     });
 
-    // 反过来：表里按外观设置登记的键（config，或带 notInConfig 的 bundle）还在外观类 store 里。visualConfigTransfer
-    // 不再导入某个 store、或者键挪去别的 store 时，表里的 config 就成了空话：配置码不带它，全部设置也不带它。
+    // 反過來：表裡按外觀設定登記的鍵（config，或帶 notInConfig 的 bundle）還在外觀類 store 裡。visualConfigTransfer
+    // 不再匯入某個 store、或者鍵挪去別的 store 時，表裡的 config 就成了空話：配置碼不帶它，全部設定也不帶它。
     it('keeps every key registered as an appearance setting in a visual store', () => {
         const outside = new Set(CONFIG_KEYS_OUTSIDE_VISUAL_STORES);
         const stale = Object.entries(SETTING_DESTINATIONS)

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/onlineMusic/qqServerlessAdapter.test.ts
-// 两个平台的部署 adapter 只负责一件事：把 `/api/qq/...` 还原成后端 `./serverless` 认识的路径。
-// 这里断言的是「还原结果」，不是后端行为 —— 后端契约由 qq-music-api 自己的测试守。
+// 兩個平臺的部署 adapter 只負責一件事：把 `/api/qq/...` 還原成後端 `./serverless` 認識的路徑。
+// 這裡斷言的是「還原結果」，不是後端行為 —— 後端契約由 qq-music-api 自己的測試守。
 
 const handleRequestMock = vi.hoisted(() => vi.fn());
 
@@ -12,12 +12,12 @@ vi.mock('@yakult-green-tea/qq-music-api/serverless', () => ({
 
 import { handleQq } from '../../../worker/qq';
 
-// 取出 adapter 实际转发给后端的那个 Request 的 URL。
+// 取出 adapter 實際轉發給後端的那個 Request 的 URL。
 const forwardedUrl = (): URL => new URL(handleRequestMock.mock.calls[0][0].url);
 const forwardedEnv = () => handleRequestMock.mock.calls[0][1];
 const forwardedRelay = () => handleRequestMock.mock.calls[0][2]?.qqRelay;
 
-/** 一个假的 DO namespace：记下每次拿到的对象名和转发给 stub 的请求。 */
+/** 一個假的 DO namespace：記下每次拿到的物件名和轉發給 stub 的請求。 */
 const createNamespace = (respond: (operation: string) => Response = () => new Response('{}')) => {
     const names: string[] = [];
     const operations: string[] = [];
@@ -100,8 +100,8 @@ describe('QQ serverless deployment adapters', () => {
 
     describe('QQ scan channel relay', () => {
         it('offers no relay when the Durable Object is not bound', async () => {
-            // 🔴 没绑定不是错误，是能力声明：后端据此只宣告微信。binding 故意不在入库的
-            // wrangler.jsonc 里，所以这才是绝大多数部署的形态。
+            // 🔴 沒繫結不是錯誤，是能力宣告：後端據此只宣告微信。binding 故意不在入庫的
+            // wrangler.jsonc 裡，所以這才是絕大多數部署的形態。
             await handleQq(new Request('https://folia.example/api/qq/login/channels'), {
                 QQ_SESSION_SECRET: 'secret',
             });
@@ -110,7 +110,7 @@ describe('QQ serverless deployment adapters', () => {
         });
 
         it('offers no relay without a secret, so nobody scans a code that cannot be exchanged', async () => {
-            // 没有 secret 时登录路由本来就回 501；此时宣告一条点进去必定失败的通道只会白扫一次。
+            // 沒有 secret 時登入路由本來就回 501；此時宣告一條點進去必定失敗的通道只會白掃一次。
             await handleQq(new Request('https://folia.example/api/qq/login/channels'), {
                 QQ_QR_CHANNEL: createNamespace().namespace,
             });
@@ -143,8 +143,8 @@ describe('QQ serverless deployment adapters', () => {
         });
 
         it('does not use the qrcodeID as the object name', async () => {
-            // qrcodeID 就印在二维码图里，扫过的人都知道。对外确实要有合法 unikey 才进得来，但把
-            // 对象名做成不可猜是零成本的纵深。
+            // qrcodeID 就印在二維碼圖裡，掃過的人都知道。對外確實要有合法 unikey 才進得來，但把
+            // 物件名做成不可猜是零成本的縱深。
             const fake = createNamespace();
             await handleQq(new Request('https://folia.example/api/qq/login/qr/check'), {
                 QQ_SESSION_SECRET: 'secret',
@@ -176,7 +176,7 @@ describe('QQ serverless deployment adapters', () => {
         });
 
         it('surfaces a failed channel call instead of reporting an empty observation', async () => {
-            // 静默回空会让 checkLogin 一路回 801：二维码明明已经废了，界面却一直转。
+            // 靜默回空會讓 checkLogin 一路回 801：二維碼明明已經廢了，介面卻一直轉。
             const fake = createNamespace(() => new Response('{}', { status: 500 }));
             await handleQq(new Request('https://folia.example/api/qq/login/qr/check'), {
                 QQ_SESSION_SECRET: 'secret',

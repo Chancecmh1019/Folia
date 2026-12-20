@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 // test/unit/sources/depsArchiveSamples.test.ts
-// 依赖归档样例（test/fixtures/folium-sources/deps-archive/）钉的上游版本要和根 package.json 的一致：构建按样例钉的版本核对
-// 装着的包，升级上游时只改了根 package.json 的话，样例构建会报版本不符，而它的 CI 冒烟不一定在那个 PR 上跑。这里先报出来。
+// 依賴歸檔樣例（test/fixtures/folium-sources/deps-archive/）釘的上游版本要和根 package.json 的一致：建置按樣例釘的版本核對
+// 裝著的包，升級上游時只改了根 package.json 的話，樣例建置會報版本不符，而它的 CI 冒煙不一定在那個 PR 上跑。這裡先報出來。
 
 const ROOT = path.resolve(__dirname, '../../..');
 const SAMPLES = path.join(ROOT, 'test/fixtures/folium-sources/deps-archive');

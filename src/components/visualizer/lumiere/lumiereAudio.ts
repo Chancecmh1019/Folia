@@ -4,15 +4,15 @@ import type { AudioBands } from '../../../types';
 import type { LumiereAudioFrame } from './lumiereKernel';
 
 // src/components/visualizer/lumiere/lumiereAudio.ts
-// folia 的音频 MotionValue → 绘光场景要的 audioAt 帧（bass / treble / power，0..1）。
+// folia 的音訊 MotionValue → 繪光場景要的 audioAt 幀（bass / treble / power，0..1）。
 //
-// 量纲：主播放器（usePlaybackVisualizerBridge）写的是 0..255（getByteFrequencyData 的均值再做 pow 压缩），
-// 没在出声时是 0..40 的「呼吸」；VisPlayground / ThemePark 的预览时钟与 OBS 的音频桥写的是 0..1。
-// 同一个源不会混用两种量纲，所以和 claddagh 一样按「见过 > 1 的值就认定是 0..255」粘住判断——
-// 单看当前值会把 0..255 源里安静段的 0.3 当成 0.3 而不是 0.001。
+// 量綱：主播放器（usePlaybackVisualizerBridge）寫的是 0..255（getByteFrequencyData 的均值再做 pow 壓縮），
+// 沒在出聲時是 0..40 的「呼吸」；VisPlayground / ThemePark 的預覽時鐘與 OBS 的音訊橋寫的是 0..1。
+// 同一個源不會混用兩種量綱，所以和 claddagh 一樣按「見過 > 1 的值就認定是 0..255」粘住判斷——
+// 單看當前值會把 0..255 源裡安靜段的 0.3 當成 0.3 而不是 0.001。
 //
-// 平滑：原始频段值逐帧抖动，直接推光束亮度会闪。起音快（~60ms）、释放慢（~250ms），跟得上鼓点又不闪。
-// 暂停时整帧归零（场景当作安静），不读呼吸值。
+// 平滑：原始頻段值逐幀抖動，直接推光束亮度會閃。起音快（~60ms）、釋放慢（~250ms），跟得上鼓點又不閃。
+// 暫停時整幀歸零（場景當作安靜），不讀呼吸值。
 
 export interface LumiereAudioSources {
     audioPower: MotionValue<number>;
@@ -20,9 +20,9 @@ export interface LumiereAudioSources {
 }
 
 export interface LumiereAudioSampler {
-    /** 每帧调一次：读 MotionValue、归一化、平滑，结果写进 frame。 */
+    /** 每幀調一次：讀 MotionValue、歸一化、平滑，結果寫進 frame。 */
     sample: (nowMs: number, paused: boolean) => void;
-    /** 最近一次 sample 的结果（同一个对象，场景的 audioAt 直接返回它）。 */
+    /** 最近一次 sample 的結果（同一個物件，場景的 audioAt 直接返回它）。 */
     readonly frame: LumiereAudioFrame;
     setSources: (sources: LumiereAudioSources) => void;
 }
@@ -30,13 +30,13 @@ export interface LumiereAudioSampler {
 const ATTACK_SECONDS = 0.06;
 const RELEASE_SECONDS = 0.25;
 
-/** 单个值归一化到 0..1；rawScale 为 true 时按 0..255 换算。 */
+/** 單個值歸一化到 0..1；rawScale 為 true 時按 0..255 換算。 */
 export const normalizeLumiereAudioValue = (value: number, rawScale: boolean) => {
     if (!Number.isFinite(value) || value <= 0) return 0;
     return Math.min(1, rawScale ? value / 255 : value);
 };
 
-/** 一阶低通，起音与释放各自的时间常数；dt 秒。 */
+/** 一階低通，起音與釋放各自的時間常數；dt 秒。 */
 export const smoothLumiereAudioValue = (current: number, target: number, dt: number) => {
     const tau = target > current ? ATTACK_SECONDS : RELEASE_SECONDS;
     const k = 1 - Math.exp(-Math.max(0, dt) / tau);
@@ -71,7 +71,7 @@ export const createLumiereAudioSampler = (initial: LumiereAudioSources): Lumiere
                 frame.power = 0;
                 return;
             }
-            // 三个都先读一遍，量纲判断对三者一致。
+            // 三個都先讀一遍，量綱判斷對三者一致。
             const bass = read(sources.audioBands.bass);
             const treble = read(sources.audioBands.treble);
             const power = read(sources.audioPower);

@@ -2,13 +2,13 @@ import { GRID_ACTION_BUTTON_GEOMETRY as G } from '../../surfaces/library/gridVie
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/library/gridActionButton.target.ts
-// 集合页和海报墙右下角那颗按钮。
+// 集合頁和海報牆右下角那顆按鈕。
 //
-// 它和播放页那颗侧边手柄是同一个手势 —— 点击一个动作，向左滑是另一个。现有的
-// panel-slide 只教了播放页那一颗，学会的人没有任何理由猜到这里也能滑。
+// 它和播放頁那顆側邊手柄是同一個手勢 —— 點選一個動作，向左滑是另一個。現有的
+// panel-slide 只教了播放頁那一顆，學會的人沒有任何理由猜到這裡也能滑。
 //
-// 而且滑到哪是可配置的（设置 · 交互 → 海报墙操作按钮），轨道尽头那枚图标会跟着变，
-// 但不滑一次永远看不到那枚图标。
+// 而且滑到哪是可配置的（設定 · 互動 → 海報牆操作按鈕），軌道盡頭那枚圖示會跟著變，
+// 但不滑一次永遠看不到那枚圖示。
 
 const page = {
     kind: 'synthetic',
@@ -30,7 +30,7 @@ const anchors = {
     filterBar: region(G.filterBar, 'ponder.anchors.gridActionButton.slideTarget'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：点一下开曲目列表。 */
+/** 第一章：點一下開曲目列表。 */
 const tapOpensList: PonderSceneScript = {
     id: 'grid-action-button-list',
     titleKey: 'ponder.scenes.gridActionButtonList',
@@ -56,7 +56,7 @@ const tapOpensList: PonderSceneScript = {
     ],
 };
 
-/** 第二章：往左滑是第二个动作，而且那个动作是可配置的。 */
+/** 第二章：往左滑是第二個動作，而且那個動作是可配置的。 */
 const slideOpensTarget: PonderSceneScript = {
     id: 'grid-action-button-slide',
     titleKey: 'ponder.scenes.gridActionButtonSlide',

@@ -17,12 +17,12 @@ const MOD_ID = 'sample-video-source';
 // ---- the catalog: three clips and a song
 
 const CLIPS = [
-    { id: 'v-a', title: '测试图卡 A', file: 'clip-a.webm', color: '#3b82f6' },
-    { id: 'v-b', title: '彩条 B', file: 'clip-b.webm', color: '#f59e0b' },
-    { id: 'v-c', title: '测试图卡 C', file: 'clip-c.webm', color: '#10b981' },
+    { id: 'v-a', title: '測試圖卡 A', file: 'clip-a.webm', color: '#3b82f6' },
+    { id: 'v-b', title: '彩條 B', file: 'clip-b.webm', color: '#f59e0b' },
+    { id: 'v-c', title: '測試圖卡 C', file: 'clip-c.webm', color: '#10b981' },
 ].map((clip) => ({ ...clip, kind: 'video', durationMs: 12000 }));
 
-const SONGS = [{ id: 's-tone', title: '间奏（音频）', tone: 392, color: '#a855f7', kind: 'song', durationMs: 8000 }];
+const SONGS = [{ id: 's-tone', title: '間奏（音訊）', tone: 392, color: '#a855f7', kind: 'song', durationMs: 8000 }];
 
 const ITEMS = [...CLIPS, ...SONGS];
 
@@ -186,8 +186,8 @@ export default function activate(folium) {
     const player = createVideoPlayer(folium.log);
     const handle = folium.sources.register({
         id: 'clips',
-        displayName: { 'zh-CN': '示范视频源', en: 'Sample video source' },
-        shortName: { 'zh-CN': '示范视频', en: 'Sample video' },
+        displayName: { 'zh-TW': '示範影片源', en: 'Sample video source' },
+        shortName: { 'zh-TW': '示範影片', en: 'Sample video' },
         mark: { letter: '影', color: '#0ea5e9' },
         // Videos have no lyrics, are not liked and not reported; the song is a song.
         itemKinds: { video: { lyrics: 'none', likable: false, reported: false } },

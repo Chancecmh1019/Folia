@@ -11,7 +11,7 @@ import { usePlaybackStore } from '../../../../stores/usePlaybackStore';
 import { getObservedMedia } from '../../../../services/hifi/hifiMediaShim';
 
 // src/components/app/playback/bridges/usePlaybackReporter.ts
-// Turns real playback of a track of a provider that takes them into one listening report (听歌打卡).
+// Turns real playback of a track of a provider that takes them into one listening report (聽歌打卡).
 //
 // Everything here is written against one failure mode: reporting a play that did not happen. The
 // duration comes from PlaybackListenTracker, which only counts audio it saw advance; the rate comes

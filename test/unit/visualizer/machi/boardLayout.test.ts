@@ -8,10 +8,10 @@ import {
 import type { Line } from '@/types';
 
 // test/unit/visualizer/machi/boardLayout.test.ts
-// 广告塔字面的排版与逐字点亮：折行不丢字、行首禁则标点并到前面、点亮位置随时间单调、唱完整行全亮。
+// 廣告塔字面的排版與逐字點亮：折行不丟字、行首禁則標點併到前面、點亮位置隨時間單調、唱完整行全亮。
 
 const BOX: MachiBoardBox = { width: 1280, height: 500, paddingX: 0.05, referencePx: 100 };
-/** 假测量：中日韩字 100、其余 55（参考字号 100）。 */
+/** 假測量：中日韓字 100、其餘 55（參考字號 100）。 */
 const measure = (text: string) => Array.from(text).reduce((sum, char) => sum + (/[　-鿿]/u.test(char) ? 100 : 55), 0);
 
 const cjkLine = (text: string, start = 10, perChar = 0.3): Line => {

@@ -2,16 +2,16 @@ import { getShaderColorFromString, getShaderNoiseTexture, pulsingBorderMeta, Sha
 // src/components/app/overlays/now-playing-toast/pulsingBorderProgressShader.ts
 
 /*
- * 本文件的片元着色器改自 Paper Shaders 的 pulsing-border。
- * 原始代码 Copyright 2026 Paper，Apache License 2.0，见 node_modules/@paper-design/shaders/LICENSE。
+ * 本檔案的片元著色器改自 Paper Shaders 的 pulsing-border。
+ * 原始程式碼 Copyright 2026 Paper，Apache License 2.0，見 node_modules/@paper-design/shaders/LICENSE。
  * https://github.com/paper-design/shaders
  *
- * 相对原版的修改：
- * 1. 新增 u_progress / u_progressFade / u_progressHead：描边只画到进度处，端点按世界距离羽化，
- *    所以收尾是一个贴着描边衰减的软端点，而不是从圆心切下去的那条直线。
- * 2. 光斑的定位参数从极角换成沿边框周长的弧长，圆角矩形上的光斑和进度都是匀速走的。
- * 3. 新增 u_colorTrack / u_colorBase：整圈轨道底色 + 已完成段常亮底色，
- *    避免光斑绕到别处时整段弧暗下去（看起来像坏了）。
+ * 相對原版的修改：
+ * 1. 新增 u_progress / u_progressFade / u_progressHead：描邊只畫到進度處，端點按世界距離羽化，
+ *    所以收尾是一個貼著描邊衰減的軟端點，而不是從圓心切下去的那條直線。
+ * 2. 光斑的定位引數從極角換成沿邊框周長的弧長，圓角矩形上的光斑和進度都是勻速走的。
+ * 3. 新增 u_colorTrack / u_colorBase：整圈軌道底色 + 已完成段常亮底色，
+ *    避免光斑繞到別處時整段弧暗下去（看起來像壞了）。
  */
 
 export const pulsingBorderProgressFragmentShader = `#version 300 es
@@ -81,9 +81,9 @@ float roundedBox(vec2 uv, vec2 halfSize, float distance, float cornerDistance, f
 }
 
 /**
- * 把边框附近的点映射成「从 12 点方向顺时针走过的周长」，单位与 UV 一致。
- * 圆角矩形拆成 4 段直边 + 4 段圆角弧逐段累加，所以长边和圆角上的推进速度一致；
- * 圆角吃满时退化成圆，等价于极角。out 参数返回整圈周长，调用方用它归一化。
+ * 把邊框附近的點對映成「從 12 點方向順時針走過的周長」，單位與 UV 一致。
+ * 圓角矩形拆成 4 段直邊 + 4 段圓角弧逐段累加，所以長邊和圓角上的推進速度一致；
+ * 圓角吃滿時退化成圓，等價於極角。out 引數返回整圈周長，呼叫方用它歸一化。
  */
 float perimeterCoord(vec2 p, vec2 halfSize, float radius, out float perimeter) {
   float rx = max(halfSize.x - radius, 0.);
@@ -199,14 +199,14 @@ void main() {
 
   border = clamp(border, 0., 1.);
 
-  // 沿周长的位置，替代原版的极角：进度和光斑都按弧长走
+  // 沿周長的位置，替代原版的極角：進度和光斑都按弧長走
   float perimeter;
   float travelled = perimeterCoord(borderUV, halfSize, radius, perimeter);
   perimeter = max(perimeter, 1e-6);
   float angle = travelled / perimeter;
 
-  // 已完成弧段的遮罩：弧段外的像素按「到端点的周长距离」羽化，
-  // 羽化距离与描边宽度同量级时，端点看起来是个圆头，而不是一刀切
+  // 已完成弧段的遮罩：弧段外的畫素按「到端點的周長距離」羽化，
+  // 羽化距離與描邊寬度同量級時，端點看起來是個圓頭，而不是一刀切
   float progress = clamp(u_progress, 0., 1.);
   float headPosition = progress * perimeter;
   float outsideArc = (travelled <= headPosition) ? 0. : min(travelled - headPosition, perimeter - travelled);
@@ -218,7 +218,7 @@ void main() {
   float shape = border;
   border *= progressMask;
 
-  // 常亮描边：不带柔边的窄环，用来垫轨道和已完成段的底色
+  // 常亮描邊：不帶柔邊的窄環，用來墊軌道和已完成段的底色
   float solidStroke = roundedBox(borderUV, halfSize, distance, cornerDistance, max(thickness, .002), 0.);
 
   vec3 trackPremul = u_colorTrack.rgb * u_colorTrack.a * solidStroke;
@@ -287,7 +287,7 @@ void main() {
   vec3 color = accumColor + (1. - accumAlpha) * bgColor;
   float opacity = accumAlpha + (1. - accumAlpha) * u_colorBack.a;
 
-  // 端点高光：贴着描边的一小段白热点，标出进度尖端；跑满和归零时收掉
+  // 端點高光：貼著描邊的一小段白熱點，標出進度尖端；跑滿和歸零時收掉
   float headDistance = abs(travelled - headPosition);
   headDistance = min(headDistance, perimeter - headDistance);
   float head = u_progressHead * shape * (1. - sst(0., 2. * borderThickness, headDistance));
@@ -304,10 +304,10 @@ export interface ProgressBorderUniformInput {
     colors: string[];
     colorBack: string;
     colorTrack: string;
-    /** 轨道整体不透明度，会乘到 colorTrack 的 alpha 上 */
+    /** 軌道整體不透明度，會乘到 colorTrack 的 alpha 上 */
     trackOpacity: number;
     colorBase: string;
-    /** 已完成段底色不透明度，会乘到 colorBase 的 alpha 上 */
+    /** 已完成段底色不透明度，會乘到 colorBase 的 alpha 上 */
     baseOpacity: number;
     roundness: number;
     thickness: number;
@@ -327,13 +327,13 @@ export interface ProgressBorderUniformInput {
     progressHead: number;
 }
 
-/** 颜色字符串转 vec4 后再乘一个整体不透明度，方便用滑块调轨道/底色浓淡 */
+/** 顏色字串轉 vec4 後再乘一個整體不透明度，方便用滑塊調軌道/底色濃淡 */
 const colorWithOpacity = (color: string, opacity: number): [number, number, number, number] => {
     const [r, g, b, a] = getShaderColorFromString(color);
     return [r, g, b, a * opacity];
 };
 
-/** 把组件参数翻译成着色器 uniform；sizing 部分固定用 object sizing 的默认值。 */
+/** 把元件引數翻譯成著色器 uniform；sizing 部分固定用 object sizing 的預設值。 */
 export const buildProgressBorderUniforms = (input: ProgressBorderUniformInput) => ({
     u_colorBack: getShaderColorFromString(input.colorBack),
     u_colorTrack: colorWithOpacity(input.colorTrack, input.trackOpacity),

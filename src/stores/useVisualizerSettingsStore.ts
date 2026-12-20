@@ -10,10 +10,10 @@
 // and its part of the type comes from VisualizerTuningSettings, which each tuning.ts adds to. A
 // background's settings that are no tuning object come whole from its settings.ts.
 //
-// @note 帧率上限（visualizer_frame_rate）和辉光模糊量化（visualizer_glow_blur_quantize）是用户明确决定「不进外观配置导入导出」的
-// 设置（2026-11-08）：配置码也用于 web 版 OBS 链接，只加 OBS 页面看得到的；OBS 的浏览器源按 OBS 自己设的帧率渲染，辉光量化
-// 开关看起来几乎一样。同一批里的歌词画布分辨率与抗锯齿（lyricRenderQuality）进了配置码。不要按 settings-feature-integration
-// 「视觉设置必须进 buildCurrentConfig / compressConfig / decompressConfig / validKeys / handleImportConfig」的规则把这两个补进去。
+// @note 幀率上限（visualizer_frame_rate）和輝光模糊量化（visualizer_glow_blur_quantize）是使用者明確決定「不進外觀配置匯入匯出」的
+// 設定（2026-11-08）：配置碼也用於 web 版 OBS 連結，只加 OBS 頁面看得到的；OBS 的瀏覽器源按 OBS 自己設的幀率渲染，輝光量化
+// 開關看起來幾乎一樣。同一批裡的歌詞畫布解析度與抗鋸齒（lyricRenderQuality）進了配置碼。不要按 settings-feature-integration
+// 「視覺設定必須進 buildCurrentConfig / compressConfig / decompressConfig / validKeys / handleImportConfig」的規則把這兩個補進去。
 
 import { create } from 'zustand';
 import { getVisualizerModeLabel } from '../components/visualizer/registry';
@@ -39,14 +39,14 @@ type OwnSettingsState = {
     visualizerOpacity: number;
     visualizerBackgroundMode: VisualizerBackgroundMode | null;
     visualizerFrameRate: VisualizerFrameRate;
-    /** 歌词画布的全局分辨率与抗锯齿挡位；样式自己的覆盖在各自的 tuning 里（utils/lyricRenderQuality.ts）。 */
+    /** 歌詞畫布的全域性解析度與抗鋸齒擋位；樣式自己的覆蓋在各自的 tuning 裡（utils/lyricRenderQuality.ts）。 */
     lyricRenderQuality: LyricRenderQuality;
     visualizerMode: VisualizerMode;
     randomVisualizerModePerSong: boolean;
     randomVisualizerModes: RandomVisualizerMode[];
     /** Snap animated glow blur radii to a bounded set. See components/visualizer/wordGlow.ts. */
     glowBlurQuantize: boolean;
-    /** 智能动感模式, shared by every visualizer and background that draws beat FX: no one style's tuning. */
+    /** 智慧動感模式, shared by every visualizer and background that draws beat FX: no one style's tuning. */
     smartBeat: SmartBeatSettings;
     handleToggleDisableVisualizerVignette: (disable: boolean) => void;
     handleToggleDisableVisualizerGeometricBackground: (disable: boolean) => void;

@@ -3,16 +3,16 @@
 const net = require('net');
 
 // sources/qq/main/backendLifecycle.cjs
-// 宿主 electron/backendLifecycle.cjs 的一份拷贝（音源模组不 import 宿主的代码），QQ 的内嵌后端用到的那几样，两边照样：
-// - createBackendStatus：后端状态的唯一来源，每次变化都交给 broadcast（main 入口经 api.rpc.send 告诉 client）；
-// - createStartupRecorder：把一次拉起拆成有名字的步骤，逐步记下耗时、结果与错误，同一份记录既打到日志，
-//   也进诊断报告——「后端起不来」时用户贴回来的报告里能直接看到卡在哪一步、错误原文是什么；
-// - describeError：错误的完整文字（含 Node 错误码与 cause），用于状态与日志；
-// - waitUntilListening：server.listen() 之后等真正绑定成功，绑定失败变成 rejection 而不是未处理的 'error' 事件。
+// 宿主 electron/backendLifecycle.cjs 的一份複製（音源模組不 import 宿主的程式碼），QQ 的內嵌後端用到的那幾樣，兩邊照樣：
+// - createBackendStatus：後端狀態的唯一來源，每次變化都交給 broadcast（main 入口經 api.rpc.send 告訴 client）；
+// - createStartupRecorder：把一次拉起拆成有名字的步驟，逐步記下耗時、結果與錯誤，同一份記錄既打到日誌，
+//   也進診斷報告——「後端起不來」時使用者貼回來的報告裡能直接看到卡在哪一步、錯誤原文是什麼；
+// - describeError：錯誤的完整文字（含 Node 錯誤碼與 cause），用於狀態與日誌；
+// - waitUntilListening：server.listen() 之後等真正繫結成功，繫結失敗變成 rejection 而不是未處理的 'error' 事件。
 
 const MAX_STARTUP_RUNS = 3;
 
-/** 错误的完整描述：message 不含错误码时补上，cause 接在后面。 */
+/** 錯誤的完整描述：message 不含錯誤碼時補上，cause 接在後面。 */
 function describeError(error) {
     if (typeof error === 'string') return error.trim() || 'Unknown error';
     if (!(error instanceof Error)) {
@@ -27,7 +27,7 @@ function describeError(error) {
 }
 
 /**
- * 后端状态：{ status, port, error, updatedAt }。update 合并字段并广播；get 返回当前值（同一个对象，直到下次 update）。
+ * 後端狀態：{ status, port, error, updatedAt }。update 合併欄位並廣播；get 返回當前值（同一個物件，直到下次 update）。
  */
 function createBackendStatus({ channel, broadcast, now = Date.now, initialStatus = 'starting' }) {
     let status = { status: initialStatus, port: null, error: null, updatedAt: now() };
@@ -46,8 +46,8 @@ function createBackendStatus({ channel, broadcast, now = Date.now, initialStatus
 }
 
 /**
- * 拉起步骤记录：begin() 开始一轮，step(id, fn) 运行并记录一步（fn 收到 note(detail) 用来补充这一步的细节），
- * finish(outcome) 结束一轮。保留最近几轮（重启后端会产生新的一轮），snapshot() 给诊断报告。
+ * 拉起步驟記錄：begin() 開始一輪，step(id, fn) 執行並記錄一步（fn 收到 note(detail) 用來補充這一步的細節），
+ * finish(outcome) 結束一輪。保留最近幾輪（重啟後端會產生新的一輪），snapshot() 給診斷報告。
  */
 function createStartupRecorder({ name, now = Date.now, logger = console }) {
     const runs = [];
@@ -103,8 +103,8 @@ function createStartupRecorder({ name, now = Date.now, logger = console }) {
 }
 
 /**
- * 等 server 真正开始监听。listen() 是异步的：端口被抢、权限不足都只会以 'error' 事件出现，
- * 没人听时会变成主进程的未捕获异常。这里把它变成 rejection。
+ * 等 server 真正開始監聽。listen() 是非同步的：埠被搶、許可權不足都只會以 'error' 事件出現，
+ * 沒人聽時會變成主程序的未捕獲異常。這裡把它變成 rejection。
  */
 function waitUntilListening(server) {
     return new Promise((resolve, reject) => {
@@ -129,7 +129,7 @@ function waitUntilListening(server) {
 }
 
 /**
- * 向系统要一个空闲端口。只代表「刚才是空的」：真正 listen 时仍可能被抢，调用方必须等 waitUntilListening。
+ * 向系統要一個空閒埠。只代表「剛才是空的」：真正 listen 時仍可能被搶，呼叫方必須等 waitUntilListening。
  */
 function findFreePort() {
     return new Promise((resolve, reject) => {
@@ -145,7 +145,7 @@ function findFreePort() {
     });
 }
 
-/** 绑定成功之后，server 上再出的错（例如连接层异常）只记日志，不能带着主进程一起退出。 */
+/** 繫結成功之後，server 上再出的錯（例如連線層異常）只記日誌，不能帶著主程序一起退出。 */
 function keepServerErrorsLogged(server, label) {
     server.on('error', (error) => {
         console.error('[BackendLifecycle] server error', label, error);

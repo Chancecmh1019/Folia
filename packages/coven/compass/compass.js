@@ -1,6 +1,6 @@
 // packages/coven/compass/compass.js
-// Coven Compass 的页面脚本（浏览器里跑，不 import 任何东西）。数据都从本机服务（src/compass.mjs）的 /api/ 来，
-// 请求带页面里的一次性令牌。所有来自 GitHub 和账本的文字都用 textContent 放进页面，不拼 HTML。
+// Coven Compass 的頁面指令碼（瀏覽器裡跑，不 import 任何東西）。資料都從本機服務（src/compass.mjs）的 /api/ 來，
+// 請求帶頁面裡的一次性令牌。所有來自 GitHub 和賬本的文字都用 textContent 放進頁面，不拼 HTML。
 'use strict';
 
 (() => {
@@ -87,7 +87,7 @@
         container.replaceChildren(...children.flat().filter(Boolean));
     }
 
-    // ---- 运行 ----
+    // ---- 執行 ----
 
     function renderRun() {
         const overview = view.overview;
@@ -177,7 +177,7 @@
                 h('span', null, entry.note ?? '')))));
     }
 
-    // ---- 认领 ----
+    // ---- 認領 ----
 
     function renderClaims() {
         const claims = view.claims;
@@ -230,11 +230,11 @@
             setStatus('读认领失败', true);
         }
         renderClaims();
-        // 候选里标的“谁持有”跟着更新
+        // 候選裡標的“誰持有”跟著更新
         if (view.scope.list) await listCandidates({ quiet: true, source: view.scope.list.source, options: view.scope.list.options });
     }
 
-    // ---- 划范围 ----
+    // ---- 劃範圍 ----
 
     const scopeKey = (source, options) => `${source}?${Object.entries(options).map(([key, values]) => `${key}=${values.join(',')}`).join('&')}`;
     const splitValues = text => text.split(',').map(value => value.trim()).filter(Boolean);
@@ -260,7 +260,7 @@
             cartCard()));
     }
 
-    // 选项框和提示按钮只改状态、就地更新，不重画整页：重画会把正要点的按钮换成新元素，那一下点击就丢了
+    // 選項框和提示按鈕只改狀態、就地更新，不重畫整頁：重畫會把正要點的按鈕換成新元素，那一下點選就丟了
     function optionField(option) {
         const scope = view.scope;
         const hints = scope.hints[option] ?? [];
@@ -296,7 +296,7 @@
             buttons.length > 0 ? h('div', { class: 'hints' }, buttons) : null);
     }
 
-    // 切来源、重新列候选时，晚到的旧响应不能盖掉新的：每次请求记一个序号，回来时对不上就丢掉
+    // 切來源、重新列候選時，晚到的舊響應不能蓋掉新的：每次請求記一個序號，回來時對不上就丟掉
     let listSeq = 0;
 
     async function selectSource(name) {
@@ -318,7 +318,7 @@
         renderScope();
     }
 
-    /** 列候选。默认用页面上现在的来源和选项；重读认领后刷新标注时，用上次列的那组。 */
+    /** 列候選。預設用頁面上現在的來源和選項；重讀認領後重新整理標註時，用上次列的那組。 */
     async function listCandidates({ quiet = false, source = view.scope.source, options = view.scope.options } = {}) {
         const scope = view.scope;
         if (!source) return;
@@ -353,7 +353,7 @@
         });
     }
 
-    // 候选卡片：工具栏（筛选框、风险、隐藏已占的）只建一次，筛选时只换下面的表，输入框和输入法的组字都不受影响
+    // 候選卡片：工具欄（篩選框、風險、隱藏已佔的）只建一次，篩選時只換下面的表，輸入框和輸入法的組字都不受影響
     function candidatesCard() {
         const scope = view.scope;
         if (scope.listError) return h('div', { class: 'card' }, h('h2', null, '候选'), h('div', { class: 'notice bad' }, scope.listError));
@@ -381,7 +381,7 @@
                 type: 'checkbox', checked: scope.filter.hideTaken, disabled: !readAt,
                 onchange: event => { scope.filter.hideTaken = event.target.checked; refreshCandidates(); },
             }), '藏起别人持有的和已完成的'));
-        // 标注用的是最近一次读到的认领：写明是什么时候读的，旧了可以重读
+        // 標註用的是最近一次讀到的認領：寫明是什麼時候讀的，舊了可以重讀
         const claimsLine = h('p', { class: 'faint small' },
             readAt ? `候选上标的认领读于 ${time(readAt)}（${ago(readAt)}）。` : '还没读过认领，候选上标不出谁持有。',
             ' ', h('button', { type: 'button', class: 'btn link', onclick: () => loadClaims(true) }, readAt ? '重读认领' : '现在读认领'));
@@ -436,7 +436,7 @@
             h('tbody', null, rows)))];
     }
 
-    /** 勾选变了：只换候选表和右边的范围，不重画整页（筛选框、滚动位置都留着）。 */
+    /** 勾選變了：只換候選表和右邊的範圍，不重畫整頁（篩選框、滾動位置都留著）。 */
     function refreshPicks() {
         refreshCandidates();
         const cart = document.getElementById('cart');
@@ -444,7 +444,7 @@
         else renderScope();
     }
 
-    /** 敏感原因：一个目录型的条目可能碰到十几个敏感文件，只摆前三条，其余收起来。 */
+    /** 敏感原因：一個目錄型的條目可能碰到十幾個敏感檔案，只擺前三條，其餘收起來。 */
     function reasonsBlock(reasons) {
         if (reasons.length === 0) return null;
         const line = reason => h('div', { class: 'small reason' }, reason);
@@ -493,7 +493,7 @@
             scope.notice = h('div', { class: 'notice ok' },
                 `存好了：${saved.file}（${saved.count} 条）。把它交给监控 session，比如说“用范围 ${saved.name} 开一次运行”；它会跑：`,
                 h('pre', null, `${command('state', `init --scope ${saved.name}`)}\n${command('state', `hd HD1 --note "范围 ${saved.name}"`)}`));
-            // 范围已经存好；刷新“已有的范围”失败不算存失败，不然维护者会以为没存上、再存一次
+            // 範圍已經存好；重新整理“已有的範圍”失敗不算存失敗，不然維護者會以為沒存上、再存一次
             try {
                 view.overview = await api('/api/overview');
             } catch {
@@ -543,7 +543,7 @@
         renderScope();
     }
 
-    // ---- 历史 ----
+    // ---- 歷史 ----
 
     function renderHistory() {
         const runs = view.overview?.runs ?? [];
@@ -578,7 +578,7 @@
         renderHistory();
     }
 
-    // ---- 总调度 ----
+    // ---- 總排程 ----
 
     const RENDER = { run: renderRun, claims: renderClaims, scope: renderScope, history: renderHistory };
 
@@ -590,7 +590,7 @@
         if (tab === 'claims' && !view.claims && !view.claimsError && view.overview?.config?.trackingIssue) loadClaims(false);
     }
 
-    // 自动刷新时，内容没变就不重画；维护者正选着文字（比如要复制的命令）也先不重画，下一轮再说
+    // 自動重新整理時，內容沒變就不重畫；維護者正選著文字（比如要複製的命令）也先不重畫，下一輪再說
     let renderedSignature = null;
 
     async function refreshOverview() {
@@ -615,7 +615,7 @@
 
     for (const button of document.querySelectorAll('.tabs button')) button.addEventListener('click', () => showTab(button.dataset.tab));
     refreshOverview().then(() => showTab(view.tab));
-    // 只在“运行”页、而且页面在前台时自动刷新
+    // 只在“執行”頁、而且頁面在前臺時自動重新整理
     setInterval(() => {
         if (view.tab === 'run' && document.visibilityState === 'visible') refreshOverview();
     }, POLL_MS);

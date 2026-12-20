@@ -21,7 +21,7 @@
 //
 // The app ships one copy of each model, htdemucs-wgsl.bin (build/htdemucs_wgsl/export_weights.py), and
 // both runtimes read it: the renderer's WebGPU path (src/services/analysis/htdemucsWgsl) for
-// 智能动感模式's drum stem, and this, automix's separation in the analysis worker. The network is
+// 智慧動感模式's drum stem, and this, automix's separation in the analysis worker. The network is
 // written out here as MNN expressions over tensors worker.cjs reads from that file and hands in one at
 // a time - step for step the graph of htdemucsWgsl/runtime.ts, which is the published htdemucs.onnx's -
 // then saved and loaded back as an ordinary fixed-shape model: one input `mix` [1, 2, 172032], one

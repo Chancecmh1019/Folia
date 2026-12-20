@@ -33,7 +33,7 @@ export const QQ_OPERATIONS = [
 export type QqOperation = typeof QQ_OPERATIONS[number];
 export type QqParams = Record<string, string | number | boolean | undefined>;
 
-// 写入路由只收 POST + JSON 正文；GET 会回 405。
+// 寫入路由只收 POST + JSON 正文；GET 會回 405。
 const POST_OPERATIONS: ReadonlySet<QqOperation> = new Set<QqOperation>([
     'login_refresh',
     'user_playlist_tracks', 'user_playlist_subscribe', 'user_song_like', 'user_album_subscribe',
@@ -47,51 +47,51 @@ const ENDPOINTS: Record<QqOperation, string> = {
     login_qr_cancel: '/login/qr/cancel',
     login_status: '/login/status',
     logout: '/logout',
-    // 只有 3.0.0 之后的后端有这条路由，旧后端回 404，调用方要把它当成「没有声明」而不是错误。
+    // 只有 3.0.0 之後的後端有這條路由，舊後端回 404，呼叫方要把它當成「沒有宣告」而不是錯誤。
     login_channels: '/login/channels',
-    // 3.3.2 起的主动续期：Serverless 在快到期时换新 token。旧后端照例 404 → `unsupported`（qqSessionRefresh.ts）。
+    // 3.3.2 起的主動續期：Serverless 在快到期時換新 token。舊後端照例 404 → `unsupported`（qqSessionRefresh.ts）。
     login_refresh: '/login/refresh',
     user_detail: '/user/detail',
     user_playlist: '/user/playlist',
     user_albums: '/user/albums',
     user_liked_songs: '/user/liked-songs',
-    // 带凭据地读登录用户自己的歌单。匿名的 `song_list_detail` 读不了不公开的歌单，这条可以。
-    // 与 `login_channels` 同样的处境：旧后端没有这条路由，回 404，调用方要当成「没有声明」。
+    // 帶憑據地讀登入使用者自己的歌單。匿名的 `song_list_detail` 讀不了不公開的歌單，這條可以。
+    // 與 `login_channels` 同樣的處境：舊後端沒有這條路由，回 404，呼叫方要當成「沒有宣告」。
     user_playlist_detail: '/user/playlist-detail',
-    // 以下是 3.2.0 / 3.3.0 新增的路由：推荐三条要登录（推荐歌单可匿名），写入两条只对本人的歌单生效。
-    // 旧后端一律 404，transport 照例报成 `unsupported`，由调用方决定回落还是报错。
+    // 以下是 3.2.0 / 3.3.0 新增的路由：推薦三條要登入（推薦歌單可匿名），寫入兩條只對本人的歌單生效。
+    // 舊後端一律 404，transport 照例報成 `unsupported`，由呼叫方決定回落還是報錯。
     user_guess_you_like: '/user/guess-you-like',
     user_daily_songs: '/user/daily-songs',
-    // 3.3.6 的私人 FM（`page` 1–100，后端不记批次位置）。旧后端回 404，调用方回落到猜你喜欢。
+    // 3.3.6 的私人 FM（`page` 1–100，後端不記批次位置）。舊後端回 404，呼叫方回落到猜您喜歡。
     user_personal_fm: '/user/personal-fm',
-    // 3.3.6 的每日 30 首历史：日期列表与某一天的歌，只读本人。旧后端回 404。
+    // 3.3.6 的每日 30 首歷史：日期列表與某一天的歌，只讀本人。舊後端回 404。
     user_daily_history_dates: '/user/daily-songs/history/dates',
     user_daily_history: '/user/daily-songs/history',
-    // 3.3.6 的歌曲不喜欢：只送 `songs` 时默认开放；写一次、读首屏确认，结果不明不重送。
+    // 3.3.6 的歌曲不喜歡：只送 `songs` 時預設開放；寫一次、讀首屏確認，結果不明不重送。
     user_blacklist_add: '/user/blacklist/add',
-    // 3.3.6 的本人听歌排行（range=week|year）。旧后端回 404，没有排行条目。
+    // 3.3.6 的本人聽歌排行（range=week|year）。舊後端回 404，沒有排行條目。
     user_listening_rank: '/user/listening-rank',
-    // 3.3.6 的猜你喜欢听歌模式目录与按模式（pool）取一批，只读，不写账号的模式设置。旧后端 404。
+    // 3.3.6 的猜您喜歡聽歌模式目錄與按模式（pool）取一批，只讀，不寫賬號的模式設定。舊後端 404。
     user_guess_you_like_modes: '/user/guess-you-like/modes',
     user_guess_you_like_tracks: '/user/guess-you-like/tracks',
-    // 3.3.6 的客户端首页 feed 第 1 页（只有歌曲与歌单）。旧后端回 404，探索页就不出这几栏。
+    // 3.3.6 的客戶端首頁 feed 第 1 頁（只有歌曲與歌單）。舊後端回 404，探索頁就不出這幾欄。
     recommend_feed: '/recommend/feed',
-    // 3.3.6 的账号音乐偏好（私人 FM 和每日 30 首共用一份）：读，和只改指定项的写入（写一次、读回核对，不重送）。
+    // 3.3.6 的賬號音樂偏好（私人 FM 和每日 30 首共用一份）：讀，和只改指定項的寫入（寫一次、讀回核對，不重送）。
     user_recommendation_preferences: '/user/recommendation-preferences',
     user_recommendation_preferences_update: '/user/recommendation-preferences/update',
     recommend_playlists: '/recommend/playlists',
     user_playlist_tracks: '/user/playlist/tracks',
     user_playlist_subscribe: '/user/playlist/subscribe',
     user_subscription_status: '/user/subscription-status',
-    // 3.3.1 的红心与收藏专辑：写一次、读回确认后才回成功，结果不明回 502。
+    // 3.3.1 的紅心與收藏專輯：寫一次、讀回確認後才回成功，結果不明回 502。
     user_song_like: '/user/song/like',
     user_album_subscribe: '/user/album/subscribe',
-    // 3.3.3：会员等级、音乐云盘、建自己的歌单，都要登录。
+    // 3.3.3：會員等級、音樂雲盤、建自己的歌單，都要登入。
     user_vip: '/user/vip',
     user_cloud: '/user/cloud',
     user_playlist_create: '/user/playlist/create',
-    // 3.3.3 探索页用的路由。新歌、新碟、排行榜、歌单分类读的是公开内容，刷歌模式没登录也能读；
-    // 电台和相似歌曲要登录。没有数据回 422，旧后端没有这些路由回 404。
+    // 3.3.3 探索頁用的路由。新歌、新碟、排行榜、歌單分類讀的是公開內容，刷歌模式沒登入也能讀；
+    // 電臺和相似歌曲要登入。沒有資料回 422，舊後端沒有這些路由回 404。
     recommend_new_songs: '/recommend/new-songs',
     recommend_new_albums: '/recommend/new-albums',
     recommend_toplists: '/recommend/toplists',
@@ -102,18 +102,18 @@ const ENDPOINTS: Record<QqOperation, string> = {
     radio_list: '/radio/list',
     radio_tracks: '/radio/tracks',
     song_similar: '/song/similar',
-    // 3.3.6 的替代歌曲（要会话）：原曲拿不到链接、命中地区、会员或下架规则时找一个能放的其他版本；只读。旧后端 404。
+    // 3.3.6 的替代歌曲（要會話）：原曲拿不到連結、命中地區、會員或下架規則時找一個能放的其他版本；只讀。舊後端 404。
     song_replacement: '/song/replacement',
     music_play: '/getMusicPlay',
     song_list_detail: '/getSongListDetail',
     song_info: '/getSongInfo',
-    // 曲库端点用领域语汇命名，与 provider 的 getAlbum* / getArtist* 一一对应，不沿用上游的 singer_* 路径名。
-    // 上游这三条路由虽然声明了路径参数，但 controller 只读 ctx.query，所以一律走 query string。
+    // 曲庫端點用領域語彙命名，與 provider 的 getAlbum* / getArtist* 一一對應，不沿用上游的 singer_* 路徑名。
+    // 上游這三條路由雖然聲明瞭路徑引數，但 controller 只讀 ctx.query，所以一律走 query string。
     album_info: '/getAlbumInfo',
     artist_albums: '/getSingerAlbum',
     artist_songs: '/getSingerHotsong',
-    // 3.3.1 的关键字搜索：有会话就带会话搜。匿名搜歌常被上游以 2001 拒绝（#473），带会话的不受这个限额影响。
-    // 拒绝回 502 `search.rejected`；旧后端没有这条路由，照例 404 → `unsupported`。
+    // 3.3.1 的關鍵字搜尋：有會話就帶會話搜。匿名搜歌常被上游以 2001 拒絕（#473），帶會話的不受這個限額影響。
+    // 拒絕回 502 `search.rejected`；舊後端沒有這條路由，照例 404 → `unsupported`。
     search: '/search',
 };
 
@@ -132,8 +132,8 @@ const ONLINE_REQUESTS: ReadonlySet<QqOperation> = new Set([
 export const QQ_ONLINE_REQUEST_LIMIT_MS = 70_000;
 
 /**
- * 给一个请求加上 `limitMs` 的时限（宿主 failure/onlineRequestLimit.ts 的同一个做法）。`run` 拿到的 signal 交给 fetch：
- * 到点时请求被中止，以 network 的错失败。在时限内有了结果的，成功和失败都原样交出去。
+ * 給一個請求加上 `limitMs` 的時限（宿主 failure/onlineRequestLimit.ts 的同一個做法）。`run` 拿到的 signal 交給 fetch：
+ * 到點時請求被中止，以 network 的錯失敗。在時限內有了結果的，成功和失敗都原樣交出去。
  */
 const withOnlineRequestLimit = <T>(run: (signal: AbortSignal) => Promise<T>, limitMs: number): Promise<T> => {
     const controller = new AbortController();
@@ -200,15 +200,15 @@ export const forgetQqBackendPort = (): void => {
     electronApiBase = null;
 };
 
-// 内嵌后端没在监听时，把主进程报的状态与故障原因带进错误：时间线里直接能看到它为什么没起来。
+// 內嵌後端沒在監聽時，把主程序報的狀態與故障原因帶進錯誤：時間線裡直接能看到它為什麼沒起來。
 const describeEmbeddedStatus = (status: QqBackendStatus | null): string => (
     status ? ` (status ${status.status}${status.error ? `: ${status.error}` : ''})` : ''
 );
 
-// 主进程这次启动没能读出加密的登录仓库（main/qqAuthSessionRepository.cjs：这次没有系统加密），这次运行里也还没有
-// 新登录替掉它：内嵌后端里没有一个会话是这次运行之前的。网页版没有这个仓库；状态问不到时也当作读出来了，和以前一样。
-// 读得出（或被替掉）以后整次运行都不会再变回去，所以只记下「读得出」；读不出时每次现问，这次运行里的新登录一到，下一个
-// 请求就照常带上它（页面重新载入以后也是）。lastStoreUnreadable 是最近一次问到的答案，给要同步判断的地方用（hasUsableQqSession）。
+// 主程序這次啟動沒能讀出加密的登入儲存庫（main/qqAuthSessionRepository.cjs：這次沒有系統加密），這次執行裡也還沒有
+// 新登入替掉它：內嵌後端裡沒有一個會話是這次執行之前的。網頁版沒有這個儲存庫；狀態問不到時也當作讀出來了，和以前一樣。
+// 讀得出（或被替掉）以後整次執行都不會再變回去，所以只記下「讀得出」；讀不出時每次現問，這次執行裡的新登入一到，下一個
+// 請求就照常帶上它（頁面重新載入以後也是）。lastStoreUnreadable 是最近一次問到的答案，給要同步判斷的地方用（hasUsableQqSession）。
 let storeReadable = false;
 let lastStoreUnreadable = false;
 const isQqSessionStoreUnreadable = async (): Promise<boolean> => {
@@ -228,7 +228,7 @@ const isQqSessionStoreUnreadable = async (): Promise<boolean> => {
 const resolveApiBase = async (): Promise<string> => {
     if (isQqDesktop()) {
         if (electronApiBase) return electronApiBase;
-        // 第一次问的时候 main 入口才把后端拉起来（启用与只用于匹配都一样），等它监听上再答。
+        // 第一次問的時候 main 入口才把後端拉起來（啟用與只用於匹配都一樣），等它監聽上再答。
         const status = await readQqBackendStatus();
         if (!status?.port) {
             throw qqError('unavailable', `${QQ_API_NOT_RUNNING}${describeEmbeddedStatus(status)}`);
@@ -239,7 +239,7 @@ const resolveApiBase = async (): Promise<string> => {
 
     const base = getWebApiBase();
     if (!base) {
-        // 网页版没配后端地址：这里用不了 QQ 音乐，再试也一样（qqFailure.ts 说它是「没有配置」）。
+        // 網頁版沒配後端地址：這裡用不了 QQ 音樂，再試也一樣（qqFailure.ts 說它是「沒有配置」）。
         throw qqError('unavailable', QQ_API_BASE_MISSING);
     }
     return base;
@@ -251,7 +251,7 @@ const getWebSessionCookie = (): string => readQqStoredSession();
 const SESSION_COOKIE_NAME = 'qqmusic_session';
 const SESSION_HEADER_NAME = 'X-QQ-Session';
 
-// 后端两个入口的语义不同，不能互换：header 收的是裸 token，`?cookie=` 收的是整串 cookie。
+// 後端兩個入口的語義不同，不能互換：header 收的是裸 token，`?cookie=` 收的是整串 cookie。
 const tokenFromCookieString = (cookie: string): string => {
     for (const entry of cookie.split(';')) {
         const separator = entry.indexOf('=');
@@ -261,25 +261,25 @@ const tokenFromCookieString = (cookie: string): string => {
     return '';
 };
 
-// 同源部署（`/api/qq`、`/qq`）改走 header：sealed token 是密文本身，query 是它唯一会被 CDN 与
-// edge access log 完整记下来的地方 —— 那是 sealed 相对不透明 token 唯一真正新增的泄漏面。
-// 外部 URL 与 Electron 维持 `?cookie=`：跨源发自定义头会触发 preflight，而后端是
-// `Access-Control-Allow-Origin: *`，按规范不允许搭配 credentials。
+// 同源部署（`/api/qq`、`/qq`）改走 header：sealed token 是密文本身，query 是它唯一會被 CDN 與
+// edge access log 完整記下來的地方 —— 那是 sealed 相對不透明 token 唯一真正新增的洩漏面。
+// 外部 URL 與 Electron 維持 `?cookie=`：跨源發自定義頭會觸發 preflight，而後端是
+// `Access-Control-Allow-Origin: *`，按規範不允許搭配 credentials。
 const isSameOriginBase = (base: string): boolean => base.startsWith('/');
 
 export const hasQqSession = (): boolean => Boolean(getWebSessionCookie());
 
 /**
- * 存着的 session 是不是停用的那个：主进程这次启动没读出加密的登录仓库、这次运行里也还没有新登录（isQqSessionStoreUnreadable），
- * 存着的就只能是之前一次运行的，后端不可能认得，带上它每个要登录的请求（连播放）都回 401。所以这次不带它（requestQq），按游客播放；
- * 它照旧存着，等能读出仓库的那次启动，读账号时报「查不到」而不是「没登录」（qqProvider 的 getLoginStatus）。这次运行里扫码登录过，
- * 仓库里读不出的那份就被替掉了：之后存着的 session 照常带，到期了也照常清掉。
+ * 存著的 session 是不是停用的那個：主程序這次啟動沒讀出加密的登入儲存庫、這次執行裡也還沒有新登入（isQqSessionStoreUnreadable），
+ * 存著的就只能是之前一次執行的，後端不可能認得，帶上它每個要登入的請求（連播放）都回 401。所以這次不帶它（requestQq），按遊客播放；
+ * 它照舊存著，等能讀出儲存庫的那次啟動，讀賬號時報「查不到」而不是「沒登入」（qqProvider 的 getLoginStatus）。這次執行裡掃碼登入過，
+ * 儲存庫裡讀不出的那份就被替掉了：之後存著的 session 照常帶，到期了也照常清掉。
  */
 export const isQqSessionParked = async (): Promise<boolean> => hasQqSession() && await isQqSessionStoreUnreadable();
 
 /**
- * 有 session，而且这次请求会带上它：只有登录才有的栏目、推荐、收藏状态、试听按它分开走，停用的 session（isQqSessionParked）照游客走。
- * 要同步回答，用的是最近一次问到的仓库状态；还没问过时当作能带。读账号、退出登录、续期仍看 hasQqSession。
+ * 有 session，而且這次請求會帶上它：只有登入才有的欄目、推薦、收藏狀態、試聽按它分開走，停用的 session（isQqSessionParked）照遊客走。
+ * 要同步回答，用的是最近一次問到的儲存庫狀態；還沒問過時當作能帶。讀賬號、退出登入、續期仍看 hasQqSession。
  */
 export const hasUsableQqSession = (): boolean => hasQqSession() && !lastStoreUnreadable;
 
@@ -287,8 +287,8 @@ export const clearQqSession = (): void => {
     qqEnv().pageStore('qq').set('cookie', null);
 };
 
-// 后端的退避时长（qq-music-api 在 429 的响应体里给 retryAfterMs，同时带 Retry-After 头，单位是秒）。
-// 只收非负安全整数，读不出就不给，调用方按普通失败处理。
+// 後端的退避時長（qq-music-api 在 429 的響應體裡給 retryAfterMs，同時帶 Retry-After 頭，單位是秒）。
+// 只收非負安全整數，讀不出就不給，呼叫方按普通失敗處理。
 const readRetryAfterMs = (body: unknown, response: Response): number | undefined => {
     const fromBody = body && typeof body === 'object' ? (body as { retryAfterMs?: unknown }).retryAfterMs : undefined;
     if (typeof fromBody === 'number' && Number.isSafeInteger(fromBody) && fromBody >= 0) return fromBody;
@@ -306,9 +306,9 @@ const readJsonBody = async (response: Response): Promise<any> => {
     }
 };
 
-// 后端失败正文的原文：多数路由写在 `message`，播放等路由的 500 只给 `{ error }`（observability.js），两处都认。
-// 3.2.0 起的新路由另带固定的 `errorKey`（如 `playlist.already-applied`）与可选的上游数字码，`message` 只是通用英文，
-// 所以把这两样一起写进原文，诊断里才看得出是哪一类失败。
+// 後端失敗正文的原文：多數路由寫在 `message`，播放等路由的 500 只給 `{ error }`（observability.js），兩處都認。
+// 3.2.0 起的新路由另帶固定的 `errorKey`（如 `playlist.already-applied`）與可選的上游數字碼，`message` 只是通用英文，
+// 所以把這兩樣一起寫進原文，診斷裡才看得出是哪一類失敗。
 export const readBackendMessage = (failure: any): string => {
     let text = '';
     for (const candidate of [failure?.message, failure?.error]) {
@@ -323,12 +323,12 @@ export const readBackendMessage = (failure: any): string => {
     return `${errorKey}${upstreamCode}${text ? `: ${text}` : ''}`;
 };
 
-// qq-music-api 的 QqProtocolError 模板（dist/src/services/auth/qrLogin.js 的 callMusicu）：musicu 已经应答（HTTP 2xx），
-// 只是带了非零的全局码或 req_0 码，后端的 handleControllerError 一律把它包成 500 `{ error }`。
+// qq-music-api 的 QqProtocolError 模板（dist/src/services/auth/qrLogin.js 的 callMusicu）：musicu 已經應答（HTTP 2xx），
+// 只是帶了非零的全域性碼或 req_0 碼，後端的 handleControllerError 一律把它包成 500 `{ error }`。
 const QQ_PROTOCOL_REFUSAL = /\bfailed \(HTTP 2\d\d, global=(-?\d+), code=(-?\d+|unknown)\)/;
 
-// 从 500 正文里认出「上游有应答、只是业务拒绝」，返回上游码：req_0 的码优先，缺失时退回全局码，
-// 两者都没有（应答里没有 req_0）记作 'missing'。认不出就返回 undefined，按普通 5xx 处理。
+// 從 500 正文裡認出「上游有應答、只是業務拒絕」，返回上游碼：req_0 的碼優先，缺失時退回全域性碼，
+// 兩者都沒有（應答裡沒有 req_0）記作 'missing'。認不出就返回 undefined，按普通 5xx 處理。
 export const readUpstreamRefusalCode = (backendText: string): number | string | undefined => {
     const match = QQ_PROTOCOL_REFUSAL.exec(backendText);
     if (!match) return undefined;
@@ -338,15 +338,15 @@ export const readUpstreamRefusalCode = (backendText: string): number | string | 
     return 'missing';
 };
 
-// 曲库三条路由被上游拒收时仍然回 HTTP 200，状态码藏在响应体里，而且层级还不一样：
-// `/getAlbumInfo` 直接是 `response.code`（参数类型错时是 1101 `para error!`），
-// 两条歌手路由的 `response.code` 恒为 0，真正的状态在 `response.singer.code`（400 / 104400）。
-// 不看这两层就会把「被拒收」当成「这个专辑没有曲目」，UI 只剩一片空白，线上很难定位。
-// 登录与播放路由用的是另一套码值（如 `login_status` 回 200），故不纳入此检查。
+// 曲庫三條路由被上游拒收時仍然回 HTTP 200，狀態碼藏在響應體裡，而且層級還不一樣：
+// `/getAlbumInfo` 直接是 `response.code`（引數型別錯時是 1101 `para error!`），
+// 兩條歌手路由的 `response.code` 恆為 0，真正的狀態在 `response.singer.code`（400 / 104400）。
+// 不看這兩層就會把「被拒收」當成「這個專輯沒有曲目」，UI 只剩一片空白，線上很難定位。
+// 登入與播放路由用的是另一套碼值（如 `login_status` 回 200），故不納入此檢查。
 const CATALOG_STATUS_NODES: Partial<Record<QqOperation, string[][]>> = {
     album_info: [['response']],
-    // 歌单详情的上游是匿名 CGI：歌单不存在、不公开或参数不被接受时它照样回 HTTP 200，
-    // 差别只在这个 `code` 上。不登记的话拒绝会一路变成空歌单，UI 只剩「暂无内容」。
+    // 歌單詳情的上游是匿名 CGI：歌單不存在、不公開或引數不被接受時它照樣回 HTTP 200，
+    // 差別只在這個 `code` 上。不登記的話拒絕會一路變成空歌單，UI 只剩「暫無內容」。
     song_list_detail: [['response']],
     artist_songs: [['response'], ['response', 'singer']],
     artist_albums: [['response'], ['response', 'singer']],
@@ -378,7 +378,7 @@ const persistConfirmedSession = (operation: QqOperation, body: any): void => {
     if (typeof cookie === 'string' && cookie) qqEnv().pageStore('qq').set('cookie', cookie);
 };
 
-/** 网页版配置的远端 API 地址（自检与诊断报告用）；桌面版走内嵌后端，返回 null。 */
+/** 網頁版配置的遠端 API 地址（自檢與診斷報告用）；桌面版走內嵌後端，返回 null。 */
 export const getQqRemoteApiBase = (): string | null => (isQqDesktop() ? null : getWebApiBase() || null);
 
 export const getQqTransportAvailability = () => {
@@ -424,8 +424,8 @@ const dropSessionSent = (sent: string): void => {
     if (getWebSessionCookie() === sent) clearQqSession();
 };
 
-// 一个不是 login_status 的请求带着 session 回了 401：问一次 login_status。后端不再认出这个用户、存着的又还是吃了 401 的
-// 那个 session，就清掉它，之后的请求按游客走（免费的歌照常能播）；还认得就留着，问不到也留着。同一时间只问一次。
+// 一個不是 login_status 的請求帶著 session 回了 401：問一次 login_status。後端不再認出這個使用者、存著的又還是吃了 401 的
+// 那個 session，就清掉它，之後的請求按遊客走（免費的歌照常能播）；還認得就留著，問不到也留著。同一時間只問一次。
 let sessionCheck: Promise<void> | null = null;
 const checkSessionAfterRefusal = (sent: string): void => {
     if (sessionCheck || getWebSessionCookie() !== sent) return;
@@ -442,7 +442,7 @@ const checkSessionAfterRefusal = (sent: string): void => {
 
 // Routes one provider request through the embedded Electron server or the configured Web base URL.
 // It carries the session as the page keeps it when the request is made, before the first wait.
-// 写入路由（POST_OPERATIONS）的参数放在 JSON 正文 `payload` 里；会话照旧走 header 或 `?cookie=`，后端两条路由都认。
+// 寫入路由（POST_OPERATIONS）的引數放在 JSON 正文 `payload` 裡；會話照舊走 header 或 `?cookie=`，後端兩條路由都認。
 export const requestQq = async <T = unknown>(
     operation: QqOperation,
     params: QqParams = {},
@@ -467,7 +467,7 @@ export const requestQq = async <T = unknown>(
     if (cookie) {
         if (isSameOriginBase(base)) {
             const token = tokenFromCookieString(cookie);
-            // 同源请求不允许把未知格式的 session 放回 URL；清掉无效值，交给后端按未登录处理。
+            // 同源請求不允許把未知格式的 session 放回 URL；清掉無效值，交給後端按未登入處理。
             if (token) headers[SESSION_HEADER_NAME] = token;
             else dropSessionSent(cookie);
         } else {
@@ -498,7 +498,7 @@ export const requestQq = async <T = unknown>(
             if (operation !== 'login_status' && cookie) checkSessionAfterRefusal(cookie);
             throw qqError('auth-required', 'QQMusicApi login required', body, response.status);
         }
-        // 旧后端缺路由会回 404；旧版 Serverless 则回带固定文案的 501。其他 501 仍是配置错误。
+        // 舊後端缺路由會回 404；舊版 Serverless 則迴帶固定文案的 501。其他 501 仍是配置錯誤。
         const missingServerlessRoute = response.status === 501 && typeof body?.message === 'string' && (
             body.message.endsWith(' is not implemented by the serverless runtime.')
             || body.message.endsWith(' is not implemented by the serverless runtime. See /login/channels for what this deployment serves.')
@@ -531,21 +531,21 @@ export interface QqMusicuAnswer {
     data: unknown;
 }
 
-// QQ 自己的 musicu 入口。QQ 歌词与匿名搜歌也发到这里（qqLyricProvider.ts）。
+// QQ 自己的 musicu 入口。QQ 歌詞與匿名搜歌也發到這裡（qqLyricProvider.ts）。
 export const QQ_MUSICU_URL = 'https://u.y.qq.com/cgi-bin/musicu.fcg';
 
-// 和上游 qq-music-api 的 getSongInfo 发的 comm 相同。
+// 和上游 qq-music-api 的 getSongInfo 發的 comm 相同。
 const QQ_MUSICU_COMM = { ct: 24, cv: 0 };
 
-// 时限：实测一次 0.3–3.1 s；比 folium.omni 闸门每次的 30 s 短，到点是我们自己的 network（OnlineRequestTimeout），请求被中止。
+// 時限：實測一次 0.3–3.1 s；比 folium.omni 閘門每次的 30 s 短，到點是我們自己的 network（OnlineRequestTimeout），請求被中止。
 export const QQ_MUSICU_REQUEST_LIMIT_MS = 20_000;
 
-// 网页中转（api-ts/lyric-proxy.ts、worker/lyric-proxy.ts）自己的回答带 X-Folia-Relay（refused：不在放行表里；failed：
-// 没连上、超时、回答太大），它的状态说的不是 QQ。还没更新的旧中转不带这个头，自己连不上时回 500 / 502，照旧当中转的。
+// 網頁中轉（api-ts/lyric-proxy.ts、worker/lyric-proxy.ts）自己的回答帶 X-Folia-Relay（refused：不在放行表裡；failed：
+// 沒連上、超時、回答太大），它的狀態說的不是 QQ。還沒更新的舊中轉不帶這個頭，自己連不上時回 500 / 502，照舊當中轉的。
 const RELAY_OUTCOME_HEADER = 'X-Folia-Relay';
 const isLyricProxyOwnFailureStatus = (status: number): boolean => status === 500 || status === 502;
 
-// 一个子请求的码：有数就是那个数，缺失、空值或读不成数就是 undefined（不能让 null 被读成 0）。
+// 一個子請求的碼：有數就是那個數，缺失、空值或讀不成數就是 undefined（不能讓 null 被讀成 0）。
 const readMusicuCode = (value: unknown): number | undefined => {
     if (typeof value !== 'number' && typeof value !== 'string') return undefined;
     if (typeof value === 'string' && !value.trim()) return undefined;
@@ -561,10 +561,10 @@ const readRetryAfterHeader = (raw: string | null | undefined): number | undefine
 };
 
 /**
- * 把一份 musicu 正文（`comm` 加各子请求）发出去：桌面版交给 main 入口（`musicu`），网页版经歌词代理。子请求只能是
- * qqMusicuCalls.ts 登记过的（QqMusicuRequest），网页中转的放行表按那份登记写。答 QQ 的状态与正文（只有 2xx 读正文）；
- * 连不上、到点没有回答时抛 network 的错。`direct`：状态是 QQ 自己的（不是网页中转的）。`relay`：网页中转自己答的
- * （refused / failed，见 RELAY_OUTCOME_HEADER），这时 `text` 是它说的原因。
+ * 把一份 musicu 正文（`comm` 加各子請求）發出去：桌面版交給 main 入口（`musicu`），網頁版經歌詞代理。子請求只能是
+ * qqMusicuCalls.ts 登記過的（QqMusicuRequest），網頁中轉的放行表按那份登記寫。答 QQ 的狀態與正文（只有 2xx 讀正文）；
+ * 連不上、到點沒有回答時拋 network 的錯。`direct`：狀態是 QQ 自己的（不是網頁中轉的）。`relay`：網頁中轉自己答的
+ * （refused / failed，見 RELAY_OUTCOME_HEADER），這時 `text` 是它說的原因。
  */
 export const sendQqMusicuPayload = async (
     comm: Readonly<Record<string, unknown>>,
@@ -586,7 +586,7 @@ export const sendQqMusicuPayload = async (
     const url = env.web.relayUrl(QQ_MUSICU_URL);
     const init: RequestInit = {
         method: 'POST',
-        // 网页版要带上同源的 cookie：用於同源的站點存取控制。
+        // 網頁版要帶上同源的 cookie：用於同源的站點存取控制。
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -604,7 +604,7 @@ export const sendQqMusicuPayload = async (
             };
         }, limitMs);
     } catch (error) {
-        // 到点没有回答：那本身就是 network 的错，原样交出去。
+        // 到點沒有回答：那本身就是 network 的錯，原樣交出去。
         if (isQqError(error)) throw error;
         throw qqError('network', `QQ musicu unreachable: ${errorMessage(error)}`, error);
     }
@@ -616,10 +616,10 @@ export type QqMusicuReply =
     | { unreachable: true; message: string };
 
 /**
- * 直接向 QQ 的 musicu 发一次匿名请求（不经 qq-music-api 后端）：`requests` 的每个 key 是一个子请求，一次交给 musicu。
- * 桌面版交给 main 入口发（`musicu`：只发这一个地址，不带会话），网页版经前端同源的 `/api/lyric-proxy`；
- * 不看内嵌后端的端口和 VITE_QQ_API_BASE，两者都没有时也能发。不带会话：这里只读公开数据，也不随登录状态变。
- * 返回每个 key 的 { code, data }；整次被拒（全局 code ≠ 0）、读不出、连不上时抛 qqError。
+ * 直接向 QQ 的 musicu 發一次匿名請求（不經 qq-music-api 後端）：`requests` 的每個 key 是一個子請求，一次交給 musicu。
+ * 桌面版交給 main 入口發（`musicu`：只發這一個地址，不帶會話），網頁版經前端同源的 `/api/lyric-proxy`；
+ * 不看內嵌後端的埠和 VITE_QQ_API_BASE，兩者都沒有時也能發。不帶會話：這裡只讀公開資料，也不隨登入狀態變。
+ * 返回每個 key 的 { code, data }；整次被拒（全域性 code ≠ 0）、讀不出、連不上時拋 qqError。
  */
 export const requestQqMusicu = async (
     requests: Readonly<Record<string, QqMusicuRequest>>,
@@ -627,9 +627,9 @@ export const requestQqMusicu = async (
     const answer = await sendQqMusicuPayload(QQ_MUSICU_COMM, requests, QQ_MUSICU_REQUEST_LIMIT_MS);
     const { status, text, direct, relay } = answer;
     if (relay || status < 200 || status > 299) {
-        // 直连时状态就是 QQ 的；经网页中转时，中转自己的回答（X-Folia-Relay，旧中转的 500 / 502）不带状态，其余是
-        // QQ 的状态由中转转来（没有中转的静态站点回的 404 / 405 也在这里：是 network，不是 unsupported）。
-        // Retry-After 由中转转来；读不到时 429 也照样算限流（看 httpStatus）。
+        // 直連時狀態就是 QQ 的；經網頁中轉時，中轉自己的回答（X-Folia-Relay，舊中轉的 500 / 502）不帶狀態，其餘是
+        // QQ 的狀態由中轉轉來（沒有中轉的靜態站點回的 404 / 405 也在這裡：是 network，不是 unsupported）。
+        // Retry-After 由中轉轉來；讀不到時 429 也照樣算限流（看 httpStatus）。
         const ownAnswer = !direct && (Boolean(relay) || isLyricProxyOwnFailureStatus(status));
         const httpStatus = ownAnswer ? undefined : status;
         const said = relay ? ` (relay ${relay}: ${text.slice(0, 200)})` : '';
@@ -640,7 +640,7 @@ export const requestQqMusicu = async (
     try {
         body = JSON.parse(text);
     } catch (error) {
-        // 例如只托管静态文件的站点把 POST 回成 index.html。
+        // 例如只託管靜態檔案的站點把 POST 回成 index.html。
         throw qqError('invalid-response', 'QQ musicu returned an unreadable body', error);
     }
     if (!body || typeof body !== 'object') {
@@ -648,7 +648,7 @@ export const requestQqMusicu = async (
     }
     const code = readMusicuCode(body.code);
     if (code !== 0) {
-        // 实测一次超过 30 个子请求时整次 500000，各子请求也都是 500000、没有 data。
+        // 實測一次超過 30 個子請求時整次 500000，各子請求也都是 500000、沒有 data。
         throw qqError('invalid-response', `QQ musicu refused the request (code ${code ?? 'missing'})`, { code });
     }
 

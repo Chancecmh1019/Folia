@@ -34,13 +34,13 @@ import { projectBravaisSeamAlbum } from './bravaisAlbumModel';
 import { assignAlbumCoverArt } from './bravaisAlbumWall';
 
 // src/library/suites/bravais/BravaisCollection.tsx
-// 集合 surface（B7：全部 23 个动作）。它不画墙：订阅 core binding，把曲目投影成层描述推进 stage store，再向命令面板注册
-// 集合动作（useGridSurfaceRegistration + buildCoreSurfaceParams，按 entry 的声明过滤）。画面上只有一个不可见、铺满的
-// 锚点（页面教程的 none 标记与探针要的语义属性）。
-// 双模式（设计稿 §4）：没有过滤时层是无限拼贴（全部条目），过滤时退化为有限拼贴（只放匹配项，严格 rank），清空后翻回
-// 无限拼贴、起点偏移保留——这两种层只差 mode / items / wall.filterKey，stage 按它们翻牌。缝里的集合块、列表面板、
-// 表单态与结果提示的投影在 useBravaisCollectionSeam，过滤在 useBravaisCollectionFilter。
-// Folia 歌单的删除模式（useBravaisDeleteMode）也是有限拼贴：草稿里移出的条目从墙和列表上藏起，其余的带上 X。
+// 集合 surface（B7：全部 23 個動作）。它不畫牆：訂閱 core binding，把曲目投影成層描述推進 stage store，再向命令面板註冊
+// 集合動作（useGridSurfaceRegistration + buildCoreSurfaceParams，按 entry 的宣告過濾）。畫面上只有一個不可見、鋪滿的
+// 錨點（頁面教程的 none 標記與探針要的語義屬性）。
+// 雙模式（設計稿 §4）：沒有過濾時層是無限拼貼（全部條目），過濾時退化為有限拼貼（只放匹配項，嚴格 rank），清空後翻回
+// 無限拼貼、起點偏移保留——這兩種層只差 mode / items / wall.filterKey，stage 按它們翻牌。縫裡的集合塊、列表面板、
+// 表單態與結果提示的投影在 useBravaisCollectionSeam，過濾在 useBravaisCollectionFilter。
+// Folia 歌單的刪除模式（useBravaisDeleteMode）也是有限拼貼：草稿裡移出的條目從牆和列表上藏起，其餘的帶上 X。
 
 const NO_KEYS: ReadonlySet<string> = new Set();
 
@@ -67,7 +67,7 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     const { snapshot } = useCollectionResourceState(resource);
     const tracks = useMemo(() => snapshot?.tracks ?? [], [snapshot?.tracks]);
     const filter = useBravaisCollectionFilter({ sessionKey, isActive });
-    // 与网格、TUI 同一条规则：只有本地文件夹（含「全部歌曲」）按本地排序。
+    // 與網格、TUI 同一條規則：只有本地資料夾（含「全部歌曲」）按本地排序。
     const supportsLocalTrackSorting = collection.source === 'local' && collection.type === 'folder';
     const sortField = useLocalTrackSortStore(state => state.field);
     const sortDirection = useLocalTrackSortStore(state => state.direction);
@@ -79,13 +79,13 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     ), [localSongsById, sortDirection, sortField, supportsLocalTrackSorting]);
     const view = useCollectionView({ tracks, committedQuery: filter.committedQuery, localSort });
     const mutationSnapshot = useCollectionMutationSnapshot(mutations);
-    // 收进速记簿时记下的出处：改过名就用新名字（与缝里的标题一致）。
+    // 收進速記簿時記下的出處：改過名就用新名字（與縫裡的標題一致）。
     const actions = useCollectionActions({
         resource, snapshot, view, port: playback, collectionType: collection.type,
         collectionName: mutationSnapshot.renamedTo ?? collection.name,
     });
 
-    // 入口：suite 声明了、控制器也说这个集合支持（声明 ∩ 能力）。
+    // 入口：suite 聲明瞭、控制器也說這個集合支援（宣告 ∩ 能力）。
     const offered = useMemo(
         () => new Set<LibraryActionId>(mutations ? resolveDeclaredMutationActions(declaredActions, mutationSnapshot.capabilities) : []),
         [declaredActions, mutationSnapshot.capabilities, mutations],
@@ -96,8 +96,8 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     const focus = useBravaisSessionFocus(sessionKey);
     const { playbackKey, queuedPlaybackKeys } = useBravaisPlaybackMarks();
     const unknownArtist = t('player.unknownArtist');
-    // 专辑页：曲目封面的画法（整面墙拼成封面，或带单曲封面时切成碎片，bravaisAlbumWall）；只在专辑海报在场时画出来。
-    // 墙画的是曲目，用自动封面（由歌推出来的那张）：本地专辑设了自定义集合封面时，海报换成那张，墙上的曲目不变。
+    // 專輯頁：曲目封面的畫法（整面牆拼成封面，或帶單曲封面時切成碎片，bravaisAlbumWall）；只在專輯海報在場時畫出來。
+    // 牆畫的是曲目，用自動封面（由歌推出來的那張）：本地專輯設了自定義集合封面時，海報換成那張，牆上的曲目不變。
     const wallCoverUrl = collection.source === 'local' && collection.automaticCoverUrl !== undefined
         ? collection.automaticCoverUrl
         : collection.coverUrl;
@@ -106,11 +106,11 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     const isFoliaPlaylist = collection.source === 'local' && collection.type === 'playlist' && Boolean(collection.playlistId);
     const projectedItems = useMemo(() => {
         const listenCountLabel = (count: number) => t('listeningRank.listenCount', { count });
-        // Folia 聚合歌单混着各个来源：每首的副标题带上来源。
+        // Folia 聚合歌單混著各個來源：每首的副標題帶上來源。
         const describe = isFoliaPlaylist ? (track: SongResult) => describeBravaisSourcedTrack(track, t) : describeBravaisTrack;
         const projected = projectCollectionTracks(view.displayTracks, view.entryKeyAt, describe, unknownArtist, listenCountLabel);
         return isAlbum ? assignAlbumCoverArt(projected, albumCoverUrl) : projected;
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- view.playableTracks 跟着音源登记表换新：来源停用、启用后副标题与灰显重算
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- view.playableTracks 跟著音源登記表換新：來源停用、啟用後副標題與灰顯重算
     }, [albumCoverUrl, isAlbum, isFoliaPlaylist, t, unknownArtist, view.displayTracks, view.entryKeyAt, view.playableTracks]);
     const trackByKey = useMemo(() => {
         const map = new Map<string, SongResult>();
@@ -120,7 +120,7 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
         });
         return map;
     }, [view]);
-    // 删除模式：进入 = 打开列表面板 + 有限拼贴；草稿里的条目藏起来，退出时整批写进歌单。
+    // 刪除模式：進入 = 開啟列表面板 + 有限拼貼；草稿裡的條目藏起來，退出時整批寫進歌單。
     const notice = useBravaisMutationNotice();
     const deleteModeEnabled = isFoliaPlaylist && Boolean(mutations) && offers('remove-entry');
     const deleteMode = useBravaisDeleteMode({
@@ -138,7 +138,7 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
         const kept = deleteHidden.size > 0 ? projectedItems.filter(item => !deleteHidden.has(item.key)) : projectedItems;
         return deleting ? kept.map(item => ({ ...item, removable: true })) : kept;
     }, [deleteHidden, deleting, projectedItems]);
-    // 命令面板：与网格、TUI 同一个构建函数，按 entry 的声明过滤；网格的三个局部动作里 bravais 只声明编辑模式（= 删除模式，见 entry）。
+    // 命令面板：與網格、TUI 同一個建置函式，按 entry 的宣告過濾；網格的三個區域性動作裡 bravais 只宣告編輯模式（= 刪除模式，見 entry）。
     const surfaceParams = buildCoreSurfaceParams({
         declaredActions,
         supportsLocalTrackSorting,
@@ -158,7 +158,7 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
         mutations,
     }, {
         ...NO_RENDERER_SURFACE_ACTIONS,
-        // 命令面板的「切换编辑模式」就是删除模式。
+        // 命令面板的「切換編輯模式」就是刪除模式。
         canEditPlaylist: deleteModeEnabled,
         isEditMode: deleteMode.active,
         toggleEditMode: deleteMode.toggle,
@@ -169,7 +169,7 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
         run: action => runGridSurfaceAction(action, surfaceParams),
     });
 
-    // 过滤时只放匹配项（序号徽标保留它在整张列表里的位置）。
+    // 過濾時只放匹配項（序號徽標保留它在整張列表裡的位置）。
     const items = useMemo<readonly BravaisItem[]>(() => {
         if (!view.matchIndexes) return allItems;
         const byKey = new Map(allItems.map(item => [item.key, item]));
@@ -183,7 +183,7 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
         [items, queuedPlaybackKeys],
     );
 
-    // 表单态与结果提示。
+    // 表單態與結果提示。
     const displayTitle = mutationSnapshot.renamedTo ?? collection.name;
     const latest = useRef({ trackByKey, actions, view, onOpenAlbum, onOpenArtist, onBack, onDone, declaredActions, focus, filter });
     latest.current = { trackByKey, actions, view, onOpenAlbum, onOpenArtist, onBack, onDone, declaredActions, focus, filter };
@@ -229,7 +229,7 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
         deleteMode: deleteModeEnabled ? { active: deleting, toggle: deleteMode.toggle, model: deleteMode.model } : undefined,
     });
 
-    // 回调身份稳定：执行时读最新的映射、动作与导航（层描述因此只在数据变化时换身份）。
+    // 回撥身份穩定：執行時讀最新的對映、動作與導航（層描述因此只在資料變化時換身份）。
     const callbacks = useMemo(() => {
         const trackOf = (key: string) => latest.current.trackByKey.get(key);
         const declared = (action: LibraryActionId) => latest.current.declaredActions.actions.includes(action);
@@ -293,7 +293,7 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
         };
     }, []);
 
-    // 「定位正在播放」：与网格的集合页同一个页键（导航栈栈顶的那一份），列表全不全的读法也与网格相同（GridView）。
+    // 「定位正在播放」：與網格的集合頁同一個頁鍵（導航棧棧頂的那一份），列表全不全的讀法也與網格相同（GridView）。
     const navigationPageKey = useNavigationPageKey();
     const locatePageKey = navigationPageKey ?? sessionKey;
     const isFiltered = Boolean(filter.query || filter.committedQuery);
@@ -313,9 +313,9 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     const declaresScope = declaredActions.actions.includes('play-scope');
     const declaresShuffleScope = declaredActions.actions.includes('shuffle-scope');
     const declaresEnqueueScope = declaredActions.actions.includes('enqueue-scope');
-    // 专辑页的海报信息（左边的凝彩海报）：只有专辑类型的集合有，详情盖在集合描述上。
+    // 專輯頁的海報資訊（左邊的凝彩海報）：只有專輯型別的集合有，詳情蓋在集合描述上。
     const totalTracks = snapshot?.detail?.trackCount ?? collection.trackCount ?? allItems.length;
-    // 专辑歌手可以点开歌手页（#1058）：能打开的（core/shared/collectionArtistLinks）交给宿主的 onOpenArtist（不带曲目，按这张专辑的来源打开）。
+    // 專輯歌手可以點開歌手頁（#1058）：能開啟的（core/shared/collectionArtistLinks）交給宿主的 onOpenArtist（不帶曲目，按這張專輯的來源開啟）。
     const declaresOpenArtist = declaredActions.actions.includes('open-artist');
     const seamAlbum = useMemo(() => {
         const album = projectBravaisSeamAlbum({
@@ -334,7 +334,7 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
             },
         };
     }, [collection, declaresOpenArtist, snapshot?.detail, t, totalTracks]);
-    // 歌手的「全部歌曲」（#918）：完整等级画成歌手海报的变体（大字是歌手名，热门三首换成歌曲总数）。
+    // 歌手的「全部歌曲」（#918）：完整等級畫成歌手海報的變體（大字是歌手名，熱門三首換成歌曲總數）。
     const seamArtistSongs = useMemo<BravaisSeamArtistSongs | undefined>(() => (
         collection.type === ARTIST_SONGS_COLLECTION_TYPE
             ? { name: collection.artists?.[0]?.name || displayTitle, coverUrl: collection.coverUrl, trackCount: totalTracks }
@@ -343,7 +343,7 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     const seam = useMemo<BravaisSeamModel>(() => ({
         title: displayTitle,
         crumb: displayTitle,
-        // 过滤中显示「匹配 / 总数」（书脊上也是它）。
+        // 過濾中顯示「匹配 / 總數」（書脊上也是它）。
         meta: view.isFilterActive ? matchLabel : t('libraryBravais.trackCount', { count: allItems.length }),
         onPlayScope: declaresScope && scopeEnabled ? callbacks.onPlayScope : undefined,
         onShuffleScope: declaresShuffleScope && scopeEnabled ? callbacks.onShuffleScope : undefined,
@@ -385,7 +385,7 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     }), [callbacks, deleting, entries, focus.initialKey, isActive, items, locate, popTo, nowPlayingKey, queuedKeys, seam, sessionKey, view.isFilterActive, wall]);
     useBravaisLayerRegistration('top', layer, isPresent);
 
-    // 不可见的锚点：铺满但不接指针，画面全在 stage 里。Ponder 的页面标记（bravais-wall）要有尺寸才参与解析。
+    // 不可見的錨點：鋪滿但不接指標，畫面全在 stage 裡。Ponder 的頁面標記（bravais-wall）要有尺寸才參與解析。
     return (
         <div
             data-library-renderer="bravais"

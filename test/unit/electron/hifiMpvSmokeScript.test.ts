@@ -3,9 +3,9 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// 钉住 test/manual/hifiMpvSmoke.mjs 在 pactl 的列表里认 mpv 那路流的办法：按 mpv 起的时候用的 --audio-client-name
-// （mpvArgs.cjs 的 AUDIO_CLIENT_NAME），不按字面的 "mpv"。脚本本身要真的 mpv，不能在这里跑：
-// 那个函数从源码里原样取出来，把它用到的名字当参数传进去执行。
+// 釘住 test/manual/hifiMpvSmoke.mjs 在 pactl 的列表裡認 mpv 那路流的辦法：按 mpv 起的時候用的 --audio-client-name
+// （mpvArgs.cjs 的 AUDIO_CLIENT_NAME），不按字面的 "mpv"。指令碼本身要真的 mpv，不能在這裡跑：
+// 那個函式從原始碼裡原樣取出來，把它用到的名字當引數傳進去執行。
 
 const require = createRequire(import.meta.url);
 const { AUDIO_CLIENT_NAME } = require('../../../electron/hifi/mpvArgs.cjs') as { AUDIO_CLIENT_NAME: string };
@@ -22,7 +22,7 @@ const compileSinkInputs = (spawnSync: SpawnSync) => new Function(
     `return () => {\n${sinkInputsBody}\n};`,
 )(spawnSync, AUDIO_CLIENT_NAME) as () => string[] | null;
 
-/** pactl list sink-inputs 的两块：Folia 起的 mpv，和用户自己开的另一个 mpv。 */
+/** pactl list sink-inputs 的兩塊：Folia 起的 mpv，和使用者自己開的另一個 mpv。 */
 const PACTL_OUTPUT = [
     'Sink Input #101',
     '\tDriver: PipeWire',

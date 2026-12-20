@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/playback/transcodeAutoplayIntent.test.ts
-// 仓库的 vitest 跑在 node 环境，没有 jsdom，也没有 testing-library：按 usePersonalFmModeController
-// 的做法就地复刻 useRef/useEffect/useCallback，直接驱动 usePlaybackAudioBridge 的真实实现，
-// 只断言自动播放 effect 对「这一路 source 已经失败、转码正在进行中」的处理。
+// 儲存庫的 vitest 跑在 node 環境，沒有 jsdom，也沒有 testing-library：按 usePersonalFmModeController
+// 的做法就地復刻 useRef/useEffect/useCallback，直接驅動 usePlaybackAudioBridge 的真實實現，
+// 只斷言自動播放 effect 對「這一路 source 已經失敗、轉碼正在進行中」的處理。
 
 const reactHooks = vi.hoisted(() => {
     const refs: { current: unknown }[] = [];
@@ -112,7 +112,7 @@ describe('autoplay intent while a failed source is being transcoded', () => {
     beforeEach(() => {
         reactHooks.refs.length = 0;
         setPlayerStateMock.mockClear();
-        // node 环境下没有可写的 localStorage，被测 hook 会往里写 replaygain 模式。
+        // node 環境下沒有可寫的 localStorage，被測 hook 會往裡寫 replaygain 模式。
         globalThis.localStorage = { setItem: () => {}, getItem: () => null } as never;
     });
 

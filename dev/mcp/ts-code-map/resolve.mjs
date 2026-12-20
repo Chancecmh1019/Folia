@@ -5,17 +5,17 @@ import { rankSymbols } from './format.mjs';
 // dev/mcp/ts-code-map/resolve.mjs
 
 /**
- * 把 agent 说得出口的东西（符号名、文件名）解析成 LSP 要的 position。
+ * 把 agent 說得出口的東西（符號名、檔名）解析成 LSP 要的 position。
  *
- * agent 不知道行列号，所有工具因此都按名字寻址，位置解析集中在这里。
+ * agent 不知道行列號，所有工具因此都按名字定址，位置解析集中在這裡。
  */
 
 /**
- * 标出所有 import / re-export 声明占用的行。
+ * 標出所有 import / re-export 宣告佔用的行。
  *
- * documentSymbol 会把 import 说明符当成 Variable 符号返回（`import React` 里的 React
- * 会以 kind=13 出现在第 0 行），不滤掉的话每个 outline 顶部都是一堆假符号。
- * 支持跨行的 `import {\n A,\n B\n} from '...'`。
+ * documentSymbol 會把 import 說明符當成 Variable 符號返回（`import React` 裡的 React
+ * 會以 kind=13 出現在第 0 行），不濾掉的話每個 outline 頂部都是一堆假符號。
+ * 支援跨行的 `import {\n A,\n B\n} from '...'`。
  */
 export function importLineSet(text) {
     const lines = text.split('\n');
@@ -23,7 +23,7 @@ export function importLineSet(text) {
     for (let i = 0; i < lines.length; i++) {
         if (!/^\s*(import\b|export\s+(type\s+)?\{)/.test(lines[i])) continue;
         marked.add(i);
-        // 单行就结束的情况：本行已经出现 from '...' 或以 ; 收尾。
+        // 單行就結束的情況：本行已經出現 from '...' 或以 ; 收尾。
         if (/\bfrom\s*['"]/.test(lines[i]) || /;\s*$/.test(lines[i])) continue;
         for (let j = i + 1; j < lines.length && j <= i + 60; j++) {
             marked.add(j);
@@ -33,7 +33,7 @@ export function importLineSet(text) {
     return marked;
 }
 
-/** 取文件的符号树，并滤掉 import 噪声。 */
+/** 取檔案的符號樹，並濾掉 import 噪聲。 */
 export async function outlineOf(client, relPath) {
     const uri = await client.ensureOpen(relPath);
     const symbols = (await client.request('textDocument/documentSymbol', { textDocument: { uri } })) ?? [];
@@ -45,7 +45,7 @@ export async function outlineOf(client, relPath) {
     return { uri, symbols: keep(symbols), lines: text.split('\n') };
 }
 
-/** 在符号树里按名字深度优先查找，收集所有同名命中。 */
+/** 在符號樹裡按名字深度優先查詢，收集所有同名命中。 */
 export function collectByName(symbols, name, out = []) {
     for (const symbol of symbols) {
         if (symbol.name === name) out.push(symbol);
@@ -55,8 +55,8 @@ export function collectByName(symbols, name, out = []) {
 }
 
 /**
- * 分层角色排序：越靠前越可能是「定义处」而不是「使用处」。
- * 组件几乎总是消费方，测试永远排最后。
+ * 分層角色排序：越靠前越可能是「定義處」而不是「使用處」。
+ * 元件幾乎總是消費方，測試永遠排最後。
  */
 const ROLE_ORDER = [
     [/^src\/(stores|library\/core\/state)\//, 0],
@@ -72,7 +72,7 @@ const roleRank = rel => ROLE_ORDER.find(([pattern]) => pattern.test(rel))?.[1] ?
 
 /**
  * 解析成 { relPath, uri, position, symbol }。
- * 给了 file 就在该文件内定位；没给就走 workspace/symbol 全库找并排序取最优。
+ * 給了 file 就在該檔案內定位；沒給就走 workspace/symbol 全庫找並排序取最優。
  */
 export async function resolveTarget(client, { symbol: name, file, line }) {
     if (!name) throw new Error('缺少 symbol 参数');
@@ -102,12 +102,12 @@ export async function resolveTarget(client, { symbol: name, file, line }) {
     const relOf = s => client.relFor(s.location.uri);
     let ranked = rankSymbols(pool, name, relOf);
 
-    // 同名声明有多个时怎么选主声明。
+    // 同名宣告有多個時怎麼選主宣告。
     //
-    // 按 LSP 返回顺序会挑中函数内的局部变量（lyricsFontScale 曾解析到某个 hook 里只用两次的
-    // 局部值）；纯按文本密度又会挑中用得最凶的消费方（VisualizerFume 里出现 24 次）。
-    // 两者都不是「定义在哪」。这里改用分层角色排序：状态和契约层比消费层更可能是源头，
-    // 同层内再按密度。这只是启发式，所以候选列表一定要报给调用方自己判断。
+    // 按 LSP 返回順序會挑中函式內的區域性變數（lyricsFontScale 曾解析到某個 hook 裡只用兩次的
+    // 區域性值）；純按文本密度又會挑中用得最兇的消費方（VisualizerFume 裡出現 24 次）。
+    // 兩者都不是「定義在哪」。這裡改用分層角色排序：狀態和契約層比消費層更可能是源頭，
+    // 同層內再按密度。這只是啟發式，所以候選列表一定要報給呼叫方自己判斷。
     let candidates = [];
     if (ranked.length > 1) {
         const weights = textualHits(client.root, name);

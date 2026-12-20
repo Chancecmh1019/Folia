@@ -1,33 +1,33 @@
-# 各平台依赖的上游
+# 各平臺依賴的上游
 
-每个在线平台靠什么拿到数据和音频、版本钉在哪里、我们在上面包了或改了什么、上游变了怎么跟。平台清单以 `sources/` 下的目录为准（每个目录是一个音源模组，目录名就是短音源 id）；接入一个新平台见同目录 `README.md` 的“接入一个新平台”。
+每個線上平臺靠什麼拿到資料和音訊、版本釘在哪裡、我們在上面包了或改了什麼、上游變了怎麼跟。平臺清單以 `sources/` 下的目錄為準（每個目錄是一個音源模組，目錄名就是短音源 id）；接入一個新平臺見同目錄 `README.md` 的“接入一個新平臺”。
 
-Folium 2.0 起每个平台是仓库内的一个音源模组（`sources/<id>/`），原来这里的各家一节都搬进了它自己的 `sources/<id>/README.md`：
+Folium 2.0 起每個平臺是儲存庫內的一個音源模組（`sources/<id>/`），原來這裡的各家一節都搬進了它自己的 `sources/<id>/README.md`：
 
 | 平台 | 去哪里看 |
 | --- | --- |
-| 酷狗音乐 | [`sources/kugou/README.md`](../../../sources/kugou/README.md) |
-| QQ 音乐 | [`sources/qq/README.md`](../../../sources/qq/README.md) |
-| 波点 | [`sources/bodian/README.md`](../../../sources/bodian/README.md) |
+| 酷狗音樂 | [`sources/kugou/README.md`](../../../sources/kugou/README.md) |
+| QQ 音樂 | [`sources/qq/README.md`](../../../sources/qq/README.md) |
+| 波點 | [`sources/bodian/README.md`](../../../sources/bodian/README.md) |
 | YouTube Music | [`sources/ytm/README.md`](../../../sources/ytm/README.md) |
 | Spotify | [`sources/spotify/README.md`](../../../sources/spotify/README.md) |
 | Apple Music | [`sources/appleMusic/README.md`](../../../sources/appleMusic/README.md) |
-| 飞牛音乐 | [`sources/fnmusic/README.md`](../../../sources/fnmusic/README.md) |
-| 洛雪音源（用户导入的自定义源脚本） | [`sources/lxmusic/README.md`](../../../sources/lxmusic/README.md) |
+| 飛牛音樂 | [`sources/fnmusic/README.md`](../../../sources/fnmusic/README.md) |
+| 洛雪音源（使用者匯入的自定義源指令碼） | [`sources/lxmusic/README.md`](../../../sources/lxmusic/README.md) |
 
-网易云音乐不随包（受信表 `electron/modSystem/builtinSources.cjs` 里是 `external` 行），由外部音源模组接管，它的上游不在这里跟。
+網易雲音樂不隨包（受信表 `electron/modSystem/builtinSources.cjs` 里是 `external` 行），由外部音源模組接管，它的上游不在這裡跟。
 
-新平台的那一节也写在它自己的 `sources/<id>/README.md` 里，不加到这里。这里只剩各平台通用的事实和不是 Omni provider 的 Navidrome。
+新平臺的那一節也寫在它自己的 `sources/<id>/README.md` 裡，不加到這裡。這裡只剩各平臺通用的事實和不是 Omni provider 的 Navidrome。
 
-几条各平台通用的事实：
+幾條各平臺通用的事實：
 
-- 上游库的版本钉在这一家的 `sources/<id>/package.json`（构建核对装着的版本，不一致就报错），依赖怎么打进模组见 `dev/sources/README.md`。版本以 `package-lock.json` 为准。`npm ci` 按锁文件装，`package.json` 里写的范围只在改依赖时起作用。
-- 网页版内置的两个平台（酷狗、QQ）要一个部署好的服务，地址写在环境变量里（`.env.example` 的 `VITE_KUGOU_API_BASE`、`VITE_QQ_API_BASE`）；别的平台经外部网页音源模块接入，见 [`docs/folium/web-sources.md`](../../../docs/folium/web-sources.md)。Docker 部署的那份在 `deploy/docker/<平台>-api/package.json`，版本和根目录的分开钉，升级时两处都要改。
-- `deploy/docker/**` 有改动时，CI 的 `docker-stack-check` 会构建镜像，并用 `deploy/docker/scripts/smoke-test.sh` 请求一次 `/kugou/`、`/qq/login/status`。
-- 下面“哪些测试能抓到”只算单元测试。大多数测试用替身代替上游的包，上游换了答复的样子它们照样通过；这种情况写明“抓不到”，升级后要在应用里用真账号试。
+- 上游庫的版本釘在這一家的 `sources/<id>/package.json`（建置核對裝著的版本，不一致就報錯），依賴怎麼打進模組見 `dev/sources/README.md`。版本以 `package-lock.json` 為準。`npm ci` 按鎖檔案裝，`package.json` 裡寫的範圍只在改依賴時起作用。
+- 網頁版內建的兩個平臺（酷狗、QQ）要一個部署好的服務，地址寫在環境變數裡（`.env.example` 的 `VITE_KUGOU_API_BASE`、`VITE_QQ_API_BASE`）；別的平臺經外部網頁音源模組接入，見 [`docs/folium/web-sources.md`](../../../docs/folium/web-sources.md)。Docker 部署的那份在 `deploy/docker/<平台>-api/package.json`，版本和根目錄的分開釘，升級時兩處都要改。
+- `deploy/docker/**` 有改動時，CI 的 `docker-stack-check` 會建置映象，並用 `deploy/docker/scripts/smoke-test.sh` 請求一次 `/kugou/`、`/qq/login/status`。
+- 下面“哪些測試能抓到”只算單元測試。大多數測試用替身代替上游的包，上游換了答覆的樣子它們照樣通過；這種情況寫明“抓不到”，升級後要在應用裡用真帳號試。
 
 ## Navidrome（不是 Omni 的 provider）
 
-- **上游**：用户自己的 Navidrome 服务，走 Subsonic API（`/rest/<接口>`），入口是 `src/services/navidromeService.ts`。歌词等扩展先问 `getOpenSubsonicExtensions` 再决定用不用。
-- **版本**：请求里写 `v=1.16.1`（Subsonic API 版本）、`c=Folia`；鉴权用 `md5(密码 + salt)` 的 token。没有要装的包。
-- **上游变了怎么跟**：Subsonic 是公开的协议，服务端版本由用户自己定。`test/unit/navidrome/navidromeService.test.ts` 用替身代替服务端，管的是我们拼请求和读答复的写法。
+- **上游**：使用者自己的 Navidrome 服務，走 Subsonic API（`/rest/<接口>`），入口是 `src/services/navidromeService.ts`。歌詞等擴充套件先問 `getOpenSubsonicExtensions` 再決定用不用。
+- **版本**：請求裡寫 `v=1.16.1`（Subsonic API 版本）、`c=Folia`；鑑權用 `md5(密碼 + salt)` 的 token。沒有要裝的包。
+- **上游變了怎麼跟**：Subsonic 是公開的協議，服務端版本由使用者自己定。`test/unit/navidrome/navidromeService.test.ts` 用替身代替服務端，管的是我們拼請求和讀答覆的寫法。

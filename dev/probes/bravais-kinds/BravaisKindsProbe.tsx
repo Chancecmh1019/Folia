@@ -12,20 +12,20 @@ import { DAYLIGHT_THEME, DEFAULT_THEME } from '../../../src/services/baseThemes'
 import { buildKindsItems, KINDS_DEFAULT_CURRENT, loadKindsCovers, type KindsCovers } from './kindsData';
 
 // dev/probes/bravais-kinds/BravaisKindsProbe.tsx
-// 磁贴种类区分的探针（?probe=bravaisKinds，设计稿 §7.7）：真实的 BravaisStage + 一面歌曲 / 专辑 / 歌单 / 歌手 / 特殊卡混排
-// 的首页墙（合成封面）。给组件用例、截图与双色调的开销对比用。
-// 选项（mount 的 props，或 URL 参数，props 优先）：
-//   theme=midnight|daylight|vivid  主题（午夜墨染 / 日光素白 / 一套彩色强调色的暗色主题）
-//   look=solid|partial|clear       透光三档（写 useLibraryWallLookStore 的内存值，不写存储）
-//   lights=on|off  tint=on|off     熄灯、海报叠色（写 useLatticeSettingsStore 的内存值）
-//   edges=on|off                   集合叠页边（设置「集合叠页边」，写 useLibraryWallLookStore 的内存值；默认开）
-//   seam=paper|white|black|frost|dots|hatch|contour|check  信息条实色模式的预设（内存值；默认 paper）
-//   clearSeam=on|off               信息条始终透明（内存值；默认关）
-//   lyrics=on|off  blur=on|off     墙后画面的歌词 / 模糊（内存值；默认关）。stage 报的遮挡与 backdrop 记在
-//                                  window.__bravaisKindsProbe.reports() 里（探针下面没有 visualizer）
-//   current=<条目 key>|none        正在播放的那一项（默认第 2 首歌；给歌手 / 专辑的 key 可以强行让它挂 is-current）
-//   mix=mixed|artists              混排，或整面墙只有歌手（双色调开销的最坏情况）
-// 自动化入口 window.__bravaisKindsProbe：ready() 封面画好、层已登记。
+// 磁貼種類區分的探針（?probe=bravaisKinds，設計稿 §7.7）：真實的 BravaisStage + 一面歌曲 / 專輯 / 歌單 / 歌手 / 特殊卡混排
+// 的首頁牆（合成封面）。給元件用例、截圖與雙色調的開銷對比用。
+// 選項（mount 的 props，或 URL 引數，props 優先）：
+//   theme=midnight|daylight|vivid  主題（午夜墨染 / 日光素白 / 一套彩色強調色的暗色主題）
+//   look=solid|partial|clear       透光三檔（寫 useLibraryWallLookStore 的記憶體值，不寫儲存）
+//   lights=on|off  tint=on|off     熄燈、海報疊色（寫 useLatticeSettingsStore 的記憶體值）
+//   edges=on|off                   集合疊頁邊（設定「集合疊頁邊」，寫 useLibraryWallLookStore 的記憶體值；預設開）
+//   seam=paper|white|black|frost|dots|hatch|contour|check  資訊條實色模式的預設（記憶體值；預設 paper）
+//   clearSeam=on|off               資訊條始終透明（記憶體值；預設關）
+//   lyrics=on|off  blur=on|off     牆後畫面的歌詞 / 模糊（記憶體值；預設關）。stage 報的遮擋與 backdrop 記在
+//                                  window.__bravaisKindsProbe.reports() 裡（探針下面沒有 visualizer）
+//   current=<條目 key>|none        正在播放的那一項（預設第 2 首歌；給歌手 / 專輯的 key 可以強行讓它掛 is-current）
+//   mix=mixed|artists              混排，或整面牆只有歌手（雙色調開銷的最壞情況）
+// 自動化入口 window.__bravaisKindsProbe：ready() 封面畫好、層已登記。
 
 export type KindsTheme = 'midnight' | 'daylight' | 'vivid';
 
@@ -41,7 +41,7 @@ export type BravaisKindsProbeProps = {
     blur?: 'on' | 'off';
     current?: string;
     mix?: 'mixed' | 'artists';
-    /** 再加一位歌手、头像是这个地址（只从 props 给）。 */
+    /** 再加一位歌手、頭像是這個地址（只從 props 給）。 */
     extraArtistCover?: string;
 };
 
@@ -72,7 +72,7 @@ declare global {
     interface Window {
         __bravaisKindsProbe?: {
             ready: () => boolean;
-            /** stage 最近一次报的遮挡与透出画面（没报过时为 null）。 */
+            /** stage 最近一次報的遮擋與透出畫面（沒報過時為 null）。 */
             reports: () => { occludes: boolean | null; backdrop: { lyrics: boolean; blur: boolean } | null };
         };
     }
@@ -150,7 +150,7 @@ const BravaisKindsProbe: React.FC<BravaisKindsProbeProps> = (props) => {
         return () => { alive = false; };
     }, []);
 
-    // 外观偏好只写 store 的内存值（不经 setter，不写 localStorage）。
+    // 外觀偏好只寫 store 的記憶體值（不經 setter，不寫 localStorage）。
     useEffect(() => {
         useLibraryWallLookStore.setState({
             look: options.look,

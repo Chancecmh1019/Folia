@@ -10,11 +10,11 @@ import type { BravaisLayerEntries, BravaisLayerWall, BravaisSeamArtist, BravaisS
 import type { useBravaisMutationNotice } from './useBravaisMutationNotice';
 
 // src/library/suites/bravais/useBravaisArtistSeam.ts
-// 歌手页在缝与墙上的投影（设计稿 §10.4 / §10.6）：缝里的「关于艺术家」（头像、名字、别名、简介、统计附注）、过滤输入位（只筛专辑名）、
-// 专辑分页进度 / 续页、状态行（加载、错误 + 重试、空、过滤无结果）、「⋯ 更多」（重新拉取、编辑本地歌手实体）与缝底的
-// 提示；墙的内容规则（专辑分页期间的循环周期、有限拼贴的规划条目数、过滤身份、首屏呼吸）；列表面板。
-// 缝里的集合块（BravaisSeamCollection）与集合页同一套组件，所以这里产出同一个形状。入口只在「声明 ∩ 能力」时出现。
-// 回调一律经 latest ref 读最新的视图与动作，层描述只在显示的东西变了时换身份。
+// 歌手頁在縫與牆上的投影（設計稿 §10.4 / §10.6）：縫裡的「關於藝術家」（頭像、名字、別名、簡介、統計附註）、過濾輸入位（只篩專輯名）、
+// 專輯分頁進度 / 續頁、狀態行（載入、錯誤 + 重試、空、過濾無結果）、「⋯ 更多」（重新拉取、編輯本地歌手實體）與縫底的
+// 提示；牆的內容規則（專輯分頁期間的迴圈週期、有限拼貼的規劃條目數、過濾身份、首屏呼吸）；列表面板。
+// 縫裡的集合塊（BravaisSeamCollection）與集合頁同一套元件，所以這裡產出同一個形狀。入口只在「宣告 ∩ 能力」時出現。
+// 回撥一律經 latest ref 讀最新的檢視與動作，層描述只在顯示的東西變了時換身份。
 
 type Notice = ReturnType<typeof useBravaisMutationNotice>;
 
@@ -22,9 +22,9 @@ export type BravaisArtistSeamInput = {
     collection: LibraryArtistSurfaceProps['collection'];
     snapshot: LibraryArtistSnapshot | null;
     view: ArtistView;
-    /** 墙上实际显示的专辑数（按提交了的过滤词）。 */
+    /** 牆上實際顯示的專輯數（按提交了的過濾詞）。 */
     shownAlbumCount: number;
-    /** 会话里的过滤词与墙用的过滤词（防抖、组词按住之后）。 */
+    /** 會話裡的過濾詞與牆用的過濾詞（防抖、組詞按住之後）。 */
     query: string;
     committedQuery: string;
     setQuery: (query: string) => void;
@@ -45,7 +45,7 @@ export const useBravaisArtistSeam = (input: BravaisArtistSeamInput) => {
     const topSongCount = snapshot?.topSongs.length ?? 0;
     const albumCount = snapshot?.albums.length ?? 0;
 
-    // 状态行与专辑分页（错误与空分开；分页失败时整行是「续页」）。
+    // 狀態行與專輯分頁（錯誤與空分開；分頁失敗時整行是「續頁」）。
     const projection = projectArtistStatus(
         { snapshot, albumTotal, shownAlbumCount: input.shownAlbumCount, isFilterActive },
         {
@@ -71,8 +71,8 @@ export const useBravaisArtistSeam = (input: BravaisArtistSeamInput) => {
     const status = projection.status;
     const sync = projection.sync;
 
-    // 「⋯ 更多」：重新拉取（在线 / Navidrome）、编辑本地歌手实体（宿主对话框）。方案 C：两项都带图标与优先级，动作格
-    // 放得下时直接成一格（BravaisSeamCollectionMenu）。
+    // 「⋯ 更多」：重新拉取（線上 / Navidrome）、編輯本地歌手實體（宿主對話方塊）。方案 C：兩項都帶圖示與優先順序，動作格
+    // 放得下時直接成一格（BravaisSeamCollectionMenu）。
     const reloadEnabled = capabilities.reload.enabled;
     const reloadPending = capabilities.reload.pending;
     const menu = useMemo<BravaisSeamMenuItem[]>(() => {
@@ -90,12 +90,12 @@ export const useBravaisArtistSeam = (input: BravaisArtistSeamInput) => {
             });
         }
         return items;
-        // declares 每次渲染新建，按它背后的 offers 比较。
+        // declares 每次渲染新建，按它背後的 offers 比較。
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [offers, reloadEnabled, reloadPending, t]);
 
     const matchLabel = t('libraryBravaisArtist.albumMatchCount', { matches: input.shownAlbumCount, total: albumCount });
-    // 缝里的过滤输入位（只筛专辑名，core 约定；占位文字照实说「过滤专辑」）。
+    // 縫裡的過濾輸入位（只篩專輯名，core 約定；佔位文字照實說「過濾專輯」）。
     const filter = useMemo<BravaisSeamFilter | undefined>(() => (offers('filter') ? {
         query: input.query,
         placeholder: t('libraryBravaisArtist.filterPlaceholder'),
@@ -112,12 +112,12 @@ export const useBravaisArtistSeam = (input: BravaisArtistSeamInput) => {
         moreLabel: t('libraryBravaisCollection.more'),
         listLabel: t('libraryBravaisCollection.list'),
         form: null,
-    // status / sync 是每次渲染新算的小对象：按它们的文案比较，免得层描述白换身份。
+    // status / sync 是每次渲染新算的小物件：按它們的文案比較，免得層描述白換身份。
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [menu, notice.notice, status?.tone, status?.text, sync?.state, sync?.label, t]);
 
-    // 统计只有一行：「N 首歌 · M 张专辑」（详情里的总数；专辑数没有就用上游总数或已载的条数）。热门歌曲契约里固定 10 首，
-    // 不是信息，不显示。书脊与元数据行用的也是它，完整信息条里它作为「关于艺术家」的附注，元数据行不再重复。
+    // 統計只有一行：「N 首歌 · M 張專輯」（詳情裡的總數；專輯數沒有就用上游總數或已載的條數）。熱門歌曲契約裡固定 10 首，
+    // 不是資訊，不顯示。書脊與後設資料行用的也是它，完整資訊條裡它作為「關於藝術家」的附註，後設資料行不再重複。
     const detailTrackCount = typeof detail?.trackCount === 'number' && detail.trackCount > 0 ? detail.trackCount : 0;
     const statsAlbumCount = albumTotal ?? albumCount;
     const stats = [
@@ -125,7 +125,7 @@ export const useBravaisArtistSeam = (input: BravaisArtistSeamInput) => {
         statsAlbumCount > 0 || detailTrackCount === 0 ? t('libraryBravaisArtist.albumCount', { count: statsAlbumCount }) : '',
     ].filter(Boolean).join(' · ');
 
-    // 缝里的「关于艺术家」（ArtistGridView 的头像、简介、统计，加上别名）。
+    // 縫裡的「關於藝術家」（ArtistGridView 的頭像、簡介、統計，加上別名）。
     const seamArtist = useMemo<BravaisSeamArtist | undefined>(() => {
         if (!detail) return undefined;
         const aliases = (detail.aliases ?? []).map(alias => alias.trim()).filter(Boolean);
@@ -138,7 +138,7 @@ export const useBravaisArtistSeam = (input: BravaisArtistSeamInput) => {
         };
     }, [detail, stats, t]);
 
-    // 墙的内容规则：专辑分页期间的循环周期（新页只翻新 slot）、有限拼贴的规划条目数、过滤身份、首屏呼吸。
+    // 牆的內容規則：專輯分頁期間的迴圈週期（新頁只翻新 slot）、有限拼貼的規劃條目數、過濾身份、首屏呼吸。
     const periodCount = resolveArtistWallPeriod({ topSongCount, albumCount, albumTotal, albumSync });
     const wall = useMemo<BravaisLayerWall>(() => ({
         periodCount,
@@ -147,7 +147,7 @@ export const useBravaisArtistSeam = (input: BravaisArtistSeamInput) => {
         loading: projection.loading,
     }), [input.committedQuery, isFilterActive, periodCount, projection.loading]);
 
-    // 列表面板（热门歌曲与专辑按墙上的顺序）；没有条目动作（歌手页的条目不进「⋯」）。
+    // 列表面板（熱門歌曲與專輯按牆上的順序）；沒有條目動作（歌手頁的條目不進「⋯」）。
     const hasQuery = Boolean(input.query);
     const entries = useMemo<BravaisLayerEntries>(() => ({
         hasPanel: true,
@@ -158,7 +158,7 @@ export const useBravaisArtistSeam = (input: BravaisArtistSeamInput) => {
         hasForm: false,
     }), [hasQuery, t]);
 
-    // 元数据行：统计那一行（过滤中是专辑的「匹配 / 总数」）。
+    // 後設資料行：統計那一行（過濾中是專輯的「匹配 / 總數」）。
     const meta = isFilterActive ? matchLabel : stats;
 
     return { seamCollection, seamArtist, filter, wall, entries, meta, isFilterActive };

@@ -23,7 +23,7 @@ export default defineVisualizer({
     labelFallback: 'Monet',
     previewSeed: 'monet',
     previewStartOffset: 0,
-    // 莫奈：左侧关键字，右侧立绘
+    // 莫奈：左側關鍵字，右側立繪
     glyph: (
         <>
             <path d="M3 9.5h7" />
@@ -34,10 +34,10 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Monet',
         description: 'Switch to Monet visualizer',
-        keywords: ['monet', '莫奈', '切换到可视化：莫奈', '切换到可视化莫奈'],
+        keywords: ['monet', '莫奈', '切換到視覺化：莫奈', '切換到視覺化莫奈'],
     },
     seeksOnLineClick: true,
-    // 混音过渡时背景和封面随过渡换成下一首，文字和歌词在交叉点换（VisualizerMonet）
+    // 混音過渡時背景和封面隨過渡換成下一首，文字和歌詞在交叉點換（VisualizerMonet）
     followsSongHandoff: true,
     render: props => {
         const monetTuning = props.monetTuning ?? DEFAULT_MONET_TUNING;

@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY, waitForAppMounted } from '../helpers/appState';
 
 // test/ui/commandPalette.spec.ts
-// 覆盖命令面板的三类入口：默认匹配列表、surface 接管（音量 / 队列 / 模式选择器），
-// 以及执行模式的单键立即执行。这些路径在重构后不再有按 id 硬编码的分支，需要真实浏览器验证。
+// 覆蓋命令面板的三類入口：預設匹配列表、surface 接管（音量 / 佇列 / 模式選擇器），
+// 以及執行模式的單鍵立即執行。這些路徑在重構後不再有按 id 硬編碼的分支，需要真實瀏覽器驗證。
 
 // How long the songs say they are and how long the audio mockQueueAudio caches for them is: the same.
 // Playback drops a cached copy shorter than half its song as a preview clip (src/services/wholeSongCheck.ts)
@@ -61,7 +61,7 @@ const openPlayerPage = async (page: import('@playwright/test').Page) => {
 
     await page.goto('/');
     await waitForAppMounted(page);
-    // 种数据要等模块图和 IndexedDB 都就绪。定长 sleep 只是在赌，改成重试到真的写进去为止。
+    // 種資料要等模組圖和 IndexedDB 都就緒。定長 sleep 只是在賭，改成重試到真的寫進去為止。
     await expect.poll(async () => page.evaluate(async (songs) => {
         try {
             const dbModulePath = '/src/services/db.ts';
@@ -75,24 +75,24 @@ const openPlayerPage = async (page: import('@playwright/test').Page) => {
     }, QUEUE_FIXTURE)).toBe(true);
     await page.reload();
     await waitForAppMounted(page);
-    // 重载后不再定长等待：下面每个入口要么轮询按键，要么轮询 store，自己会等。
+    // 過載後不再定長等待：下面每個入口要麼輪詢按鍵，要麼輪詢 store，自己會等。
 };
 
 const palette = (page: import('@playwright/test').Page) => page.getByTestId('command-palette-panel');
 const paletteInput = (page: import('@playwright/test').Page) => palette(page).getByRole('combobox');
 
-// 首页没有可播放的曲目，也不需要——这几条只关心面板本身在首页能不能开、开出什么。
+// 首頁沒有可播放的曲目，也不需要——這幾條只關心面板本身在首頁能不能開、開出什麼。
 const openHomePage = async (page: import('@playwright/test').Page) => {
     await seedApp(page, false);
     await page.goto('/');
     await waitForAppMounted(page);
-    // 不定长等待：紧接着的 pressUntilPaletteOpens 会一直敲到面板真的响应为止。
+    // 不定長等待：緊接著的 pressUntilPaletteOpens 會一直敲到面板真的響應為止。
 };
 
 /**
- * 全局键盘监听比首屏晚装上一拍，定长 sleep 只是赌它已经装好了——本文件长期偶发的
- * 「面板没打开」就是这么来的，并发负载下等待窗口不够。改成反复敲入口键直到面板真的响应。
- * 顺带让「不该打开」那条断言变得有意义：先证明监听器在，再证明它没反应。
+ * 全域性鍵盤監聽比首屏晚裝上一拍，定長 sleep 只是賭它已經裝好了——本檔案長期偶發的
+ * 「面板沒開啟」就是這麼來的，併發負載下等待視窗不夠。改成反覆敲入口鍵直到面板真的響應。
+ * 順帶讓「不該開啟」那條斷言變得有意義：先證明監聽器在，再證明它沒反應。
  */
 const pressUntilPaletteOpens = async (page: import('@playwright/test').Page, key = 'ControlOrMeta+k') => {
     await expect.poll(async () => {
@@ -102,11 +102,11 @@ const pressUntilPaletteOpens = async (page: import('@playwright/test').Page, key
 };
 
 /**
- * 输入查询并等匹配列表真的跟上。
+ * 輸入查詢並等匹配列表真的跟上。
  *
- * 匹配走 120ms 防抖，之后还要重排；「等 400ms」只是在赌这段够用，机器一忙就不够——本文件
- * 那几条偶发失败（surface 没打开、picker 一行都没有）全是这么来的：回车打在了旧列表上。
- * 改成等某一行真的出现，Playwright 的断言自己会重试。
+ * 匹配走 120ms 防抖，之後還要重排；「等 400ms」只是在賭這段夠用，機器一忙就不夠——本檔案
+ * 那幾條偶發失敗（surface 沒開啟、picker 一行都沒有）全是這麼來的：回車打在了舊列表上。
+ * 改成等某一行真的出現，Playwright 的斷言自己會重試。
  */
 const typeUntilRow = async (page: import('@playwright/test').Page, query: string, rowTitle: string) => {
     await paletteInput(page).fill(query);
@@ -125,8 +125,8 @@ test('opens on home with the primary modifier and K', async ({ page }) => {
 test('still opens with bare s on the home shelf', async ({ page }) => {
     await openHomePage(page);
 
-    // 首页这一层没有任何东西读单字符，所以裸键 s 和播放页一样管用。让位只发生在网格里，
-    // 那里注册了筛选。
+    // 首頁這一層沒有任何東西讀單字元，所以裸鍵 s 和播放頁一樣管用。讓位只發生在網格里，
+    // 那裡註冊了篩選。
     await pressUntilPaletteOpens(page, 's');
     await expect(palette(page)).toBeVisible();
 });
@@ -135,13 +135,13 @@ test('withdraws the player-surface commands on home', async ({ page }) => {
     await openHomePage(page);
     await pressUntilPaletteOpens(page);
 
-    // 先拿落地列表当锚：队列在首页可用，所以打字前它一定在。
+    // 先拿落地列表當錨：佇列在首頁可用，所以打字前它一定在。
     await expect(palette(page).getByText('队列', { exact: true }).first()).toBeVisible();
     await paletteInput(page).fill('panel cover');
-    // 它消失了，才说明排序确实按新查询跑过一遍——否则下面那条断言只是在对着旧列表空转。
+    // 它消失了，才說明排序確實按新查詢跑過一遍——否則下面那條斷言只是在對著舊列表空轉。
     await expect(palette(page).getByText('队列', { exact: true })).toHaveCount(0);
 
-    // 面板长在播放页上；首页没有可开的东西，所以这条命令连匹配都不该产生。
+    // 面板長在播放頁上；首頁沒有可開的東西，所以這條命令連匹配都不該產生。
     await expect(palette(page).getByText('面板：封面', { exact: true })).toHaveCount(0);
 });
 
@@ -167,7 +167,7 @@ test('volume command takes over the panel with a slider surface', async ({ page 
     await pressUntilPaletteOpens(page, 's');
     await (await typeUntilRow(page, 'volume', '音量条')).click();
 
-    // Surface 接管后输入框变成数字输入，面板主体是滑块而不是匹配列表。
+    // Surface 接管後輸入框變成數字輸入，面板主體是滑塊而不是匹配列表。
     await expect(paletteInput(page)).toHaveAttribute('type', 'number');
     await expect(palette(page).locator('input[type="range"]')).toBeVisible();
 });
@@ -179,7 +179,7 @@ test('queue command parses the batch syntax and stages a preview', async ({ page
     await paletteInput(page).fill('--rm @artist:Alpha');
     await expect(palette(page).getByText('移除匹配歌曲')).toBeVisible();
 
-    // Escape 先摘掉批量动作，再摘掉筛选，最后才关闭面板。
+    // Escape 先摘掉批次動作，再摘掉篩選，最後才關閉面板。
     await page.keyboard.press('Escape');
     await expect(paletteInput(page)).toHaveValue('@artist:Alpha');
     await expect(palette(page)).toBeVisible();
@@ -322,8 +322,8 @@ test('queue smoothly centers the playing song after Enter', async ({ page }) => 
 });
 
 /**
- * 执行模式的入口是单键 ':'，进去之后每个字符都会被当成命令键，所以不能像 s 那样反复敲到开为止。
- * 先用 s 探一次全局监听是否已装好（开了就关掉，无副作用），再精确敲一次 ':'。
+ * 執行模式的入口是單鍵 ':'，進去之後每個字元都會被當成命令鍵，所以不能像 s 那樣反覆敲到開為止。
+ * 先用 s 探一次全域性監聽是否已裝好（開了就關掉，無副作用），再精確敲一次 ':'。
  */
 const openExecuteMode = async (page: import('@playwright/test').Page) => {
     await pressUntilPaletteOpens(page, 's');
@@ -335,7 +335,7 @@ const openExecuteMode = async (page: import('@playwright/test').Page) => {
     await expect(palette(page).getByText('执行模式')).toBeVisible();
 };
 
-/** 打开可视化选择器：等命令行出现再回车，再等 surface 的行画出来。 */
+/** 開啟視覺化選擇器：等命令列出現再回車，再等 surface 的行畫出來。 */
 const openVisualizerPicker = async (page: import('@playwright/test').Page) => {
     await typeUntilRow(page, '选择可视化', '选择可视化');
     await page.keyboard.press('Enter');
@@ -354,7 +354,7 @@ test('visualizer picker switches the mode from the list', async ({ page }) => {
     await expect(target).toBeVisible();
     await target.click();
 
-    // 切换是异步落到 store 的，轮询而不是睡一觉再读。
+    // 切換是非同步落到 store 的，輪詢而不是睡一覺再讀。
     await expect.poll(() => readStore(page, 'visualizerMode')).toBe('partita');
     await expect(palette(page)).toBeHidden();
 });
@@ -368,14 +368,14 @@ test('visualizer picker walks the mode list and marks the live mode', async ({ p
     const modes = await rows.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-picker-mode')));
     expect(modes.length).toBeGreaterThan(2);
 
-    // 当前生效的模式带勾选标记，且只有一个。
+    // 當前生效的模式帶勾選標記，且只有一個。
     await expect(palette(page).locator('[data-picker-selected="true"]')).toHaveCount(1);
     expect(await palette(page).locator('[data-picker-selected="true"]').getAttribute('data-picker-mode')).toBe('classic');
 
     const activeMode = () => palette(page).locator('[data-picker-active="true"]').getAttribute('data-picker-mode');
     expect(await activeMode()).toBe(modes[0]);
 
-    // 单列列表，上下一次一行；首行再往上停在边界。
+    // 單列列表，上下一次一行；首行再往上停在邊界。
     await page.keyboard.press('ArrowDown');
     expect(await activeMode()).toBe(modes[1]);
 
@@ -385,7 +385,7 @@ test('visualizer picker walks the mode list and marks the live mode', async ({ p
     await page.keyboard.press('ArrowUp');
     expect(await activeMode()).toBe(modes[0]);
 
-    // 走到第一个不是初始模式的行再回车，避免断言被「本来就是 classic」蒙混过去。
+    // 走到第一個不是初始模式的行再回車，避免斷言被「本來就是 classic」矇混過去。
     const targetIndex = modes.findIndex(mode => mode !== 'classic');
     expect(targetIndex).toBeGreaterThanOrEqual(0);
     for (let step = 0; step < targetIndex; step += 1) {
@@ -433,7 +433,7 @@ test('execute mode runs a command from a single key', async ({ page }) => {
     await openPlayerPage(page);
     await openExecuteMode(page);
 
-    // d 是明暗切换；敲下去应立即执行并关闭面板，不需要回车。
+    // d 是明暗切換；敲下去應立即執行並關閉面板，不需要回車。
     const before = await readStore(page, 'isDaylight');
     await paletteInput(page).pressSequentially('d');
 
@@ -460,7 +460,7 @@ const openFmModeSurface = async (page: import('@playwright/test').Page) => {
     await pressUntilPaletteOpens(page, 's');
     await typeUntilRow(page, '私人 FM 模式', '私人 FM 模式');
     await page.keyboard.press('Enter');
-    // Surface 是 React.lazy，dev 下要现拉 chunk。等它的第一行真的画出来，别赌一个时长。
+    // Surface 是 React.lazy，dev 下要現拉 chunk。等它的第一行真的畫出來，別賭一個時長。
     await expect(palette(page).locator('[data-fm-option]').first()).toBeVisible();
 };
 
@@ -469,7 +469,7 @@ test('fm mode picker selects scene mode straight from a scene pill', async ({ pa
     expect(await readPersonalFmSelection(page)).toEqual({ mode: 'DEFAULT', scene: null });
 
     await openFmModeSurface(page);
-    // 模式行 5 个 + 场景 42 个，全部是同一种 pill。
+    // 模式行 5 個 + 場景 42 個，全部是同一種 pill。
     await expect(palette(page).locator('[data-fm-option]')).toHaveCount(47);
     await expect(palette(page).locator('[data-fm-option="fm-mode-pick-DEFAULT"][data-fm-selected="true"]')).toBeVisible();
 
@@ -482,7 +482,7 @@ test('fm mode picker filters to one section and walks it with arrows', async ({ 
     await openPlayerPage(page);
     await openFmModeSurface(page);
 
-    // 筛选后剩下的必须比全量少，也必须不为空——两头都钉住，才说明筛选真的生效过。
+    // 篩選後剩下的必須比全量少，也必須不為空——兩頭都釘住，才說明篩選真的生效過。
     await paletteInput(page).fill('语');
     const filtered = palette(page).locator('[data-fm-option]');
     await expect.poll(() => filtered.count()).toBeGreaterThan(0);
@@ -500,8 +500,8 @@ test('fm mode picker filters to one section and walks it with arrows', async ({ 
     await page.keyboard.press('ArrowLeft');
     expect(await activeOption()).toBe('fm-mode-pick-DEFAULT');
 
-    // 上下走的是实际渲染出来的行。分类内部会折行（场景 2 行、曲风 3 行），按分类跳会漏掉
-    // 折下来的那几行，只能靠左右键够到——这里逐行断言，防止再退回按分类跳。
+    // 上下走的是實際渲染出來的行。分類內部會折行（場景 2 行、曲風 3 行），按分類跳會漏掉
+    // 折下來的那幾行，只能靠左右鍵夠到——這裡逐行斷言，防止再退回按分類跳。
     const rowHeads = await palette(page).locator('[data-fm-option]').evaluateAll(nodes => {
         const rows = new Map<number, string>();
         nodes.forEach(node => {

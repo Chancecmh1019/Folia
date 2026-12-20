@@ -21,11 +21,11 @@ export default defineVisualizerTuning<CadenzaTuning>({
         // The style was once spelled "cadenze".
         olderKeys: ['cadenze_tuning'],
         // The beam is gone from the style: whatever was stored or is asked for, it stays 0.
-        // 分辨率覆盖（#929）：旧存档没有 render 就是全跟随全局，不认识的值回退。
+        // 解析度覆蓋（#929）：舊存檔沒有 render 就是全跟隨全域性，不認識的值回退。
         read: (stored: Partial<CadenzaTuning>) => ({ ...DEFAULT_CADENZA_TUNING, ...stored, beamIntensity: 0, render: normalizeLyricRenderOverride(stored.render) }),
         merge: (held, patch) => ({ ...held, ...patch, beamIntensity: 0, render: normalizeLyricRenderOverride(patch.render ?? held.render) }),
         resetNotice: 'notifications.cadenzaReset',
-        // 面板上只有「渲染」一组：「默认」只把它还原，fontScale 这些面板上没有的（只能靠导入得到）留着。
+        // 面板上只有「渲染」一組：「預設」只把它還原，fontScale 這些面板上沒有的（只能靠匯入得到）留著。
         reset: (held, defaults) => ({ ...held, render: defaults.render }),
     },
     apply: (props, tuning) => ({ ...props, cadenzaTuning: tuning }),

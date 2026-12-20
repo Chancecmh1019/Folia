@@ -4,18 +4,18 @@ import { getLineRenderEndTime } from '../../utils/lyrics/renderHints';
 import { segmentLyricWords } from '../../utils/lyrics/wordSegmentation';
 
 // src/components/visualizer/paragraphStructure.ts
-// 歌词分段（绘光、花火共用）：与 tempera / sonnet 的分段规则相同（空隙中位数 × 2.5 定阈值、元数据变化切段、超限段落在
-// 最大空隙处切开、按副歌标记 / 时长 / 词数 / 标点分类），取自 lumisynth 编译器的 structure 步骤。
-// 唯一的差别是超限段落的左半部分也继续切（lumisynth 的 recursiveSplit，folia 原版只切右半部分）。
-// tempera / sonnet 的分段函数是模块私有的，所以这里带一份。
+// 歌詞分段（繪光、花火共用）：與 tempera / sonnet 的分段規則相同（空隙中位數 × 2.5 定閾值、後設資料變化切段、超限段落在
+// 最大空隙處切開、按副歌標記 / 時長 / 詞數 / 標點分類），取自 lumisynth 編譯器的 structure 步驟。
+// 唯一的差別是超限段落的左半部分也繼續切（lumisynth 的 recursiveSplit，folia 原版只切右半部分）。
+// tempera / sonnet 的分段函式是模組私有的，所以這裡帶一份。
 
-/** 段落性质（与 tempera / sonnet 的分段分类相同）。 */
+/** 段落性質（與 tempera / sonnet 的分段分類相同）。 */
 export type ParagraphKind = 'breath' | 'verse' | 'lift' | 'chorus' | 'break' | 'outro';
 
-/** 段落从哪里切开：歌曲开头、时间空隙、歌词元数据（blockIndex / songPart）变化、超出时长或行数上限；intro / instrumental 为各模式自己补的间奏段。 */
+/** 段落從哪裡切開：歌曲開頭、時間空隙、歌詞後設資料（blockIndex / songPart）變化、超出時長或行數上限；intro / instrumental 為各模式自己補的間奏段。 */
 export type ParagraphBoundary = 'song-start' | 'time-gap' | 'metadata' | 'duration-cap' | 'line-cap' | 'intro' | 'instrumental';
 
-/** 编译时的一行：全曲行序号、行本身、视觉结束时间（不越过下一行开始）。 */
+/** 編譯時的一行：全曲行序號、行本身、視覺結束時間（不越過下一行開始）。 */
 export interface StructureLine {
     sourceIndex: number;
     line: Line;
@@ -23,14 +23,14 @@ export interface StructureLine {
 }
 
 export interface ParagraphStructureParams {
-    /** 段落切分阈值 = 相邻行空隙中位数 × multiplier，钳在 [min, max] 秒。 */
+    /** 段落切分閾值 = 相鄰行空隙中位數 × multiplier，鉗在 [min, max] 秒。 */
     gapMultiplier: number;
     gapMin: number;
     gapMax: number;
-    /** 超过行数或时长的段落在最大空隙处切开。 */
+    /** 超過行數或時長的段落在最大空隙處切開。 */
     maxLines: number;
     maxDuration: number;
-    /** 超限段落的左半部分也继续切。 */
+    /** 超限段落的左半部分也繼續切。 */
     recursiveSplit: boolean;
 }
 
@@ -54,7 +54,7 @@ const median = (values: number[]) => {
         : sorted[middle]!;
 };
 
-/** 编译用的行：视觉结束时间可以超出 endTime，但不越过下一行开始。 */
+/** 編譯用的行：視覺結束時間可以超出 endTime，但不越過下一行開始。 */
 export const buildStructureLines = (lines: readonly Line[]): StructureLine[] => lines.map((line, sourceIndex) => ({
     sourceIndex,
     line,
@@ -76,7 +76,7 @@ export const metadataChanged = (previous: Line, next: Line) => (
     || (previous.songPart !== undefined && next.songPart !== undefined && previous.songPart !== next.songPart)
 );
 
-/** 超过行数或时长的段落在最大空隙处切开；recursiveSplit 时左半部分也继续切。 */
+/** 超過行數或時長的段落在最大空隙處切開；recursiveSplit 時左半部分也繼續切。 */
 export const splitOversizedDraft = (draft: ParagraphDraft, params: ParagraphStructureParams): ParagraphDraft[] => {
     const output: ParagraphDraft[] = [];
     let remaining = draft.lines;
@@ -100,7 +100,7 @@ export const splitOversizedDraft = (draft: ParagraphDraft, params: ParagraphStru
     return output;
 };
 
-/** 自动分段：元数据变化或空隙超过阈值处切开，再按上限切开超长的段落。 */
+/** 自動分段：後設資料變化或空隙超過閾值處切開，再按上限切開超長的段落。 */
 export const draftParagraphs = (
     lines: readonly StructureLine[],
     threshold: number,
@@ -126,10 +126,10 @@ export const draftParagraphs = (
     return drafts;
 };
 
-/** 一行里「像词」的片段数。 */
+/** 一行裡「像詞」的片段數。 */
 export const countWordLike = (line: Line) => segmentLyricWords(line).filter(part => part.isWordLike).length;
 
-/** 段落性质：副歌标记 → 间奏标记 → 最后一段是尾声 → 短或词少是换气 → 标点多或词密是上扬 → 其余是主歌。 */
+/** 段落性質：副歌標記 → 間奏標記 → 最後一段是尾聲 → 短或詞少是換氣 → 標點多或詞密是上揚 → 其餘是主歌。 */
 export const classifyParagraph = (lines: readonly StructureLine[], index: number, total: number): ParagraphKind => {
     if (lines.some(item => item.line.isChorus || /chorus|副歌/i.test(item.line.songPart ?? ''))) return 'chorus';
     if (lines.some(item => /bridge|break|間奏|ブリッジ/i.test(item.line.songPart ?? ''))) return 'break';

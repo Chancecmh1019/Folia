@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/stores/ponderStore.test.ts
-// 思索的会话状态与持久化。要紧的是两条容错方向：读坏的可见性退回 unseen，
-// 读不到的「已看过」当作没看过 —— 宁可多提示，也不能让功能对某个用户彻底消失。
+// 思索的會話狀態與持久化。要緊的是兩條容錯方向：讀壞的可見性退回 unseen，
+// 讀不到的「已看過」當作沒看過 —— 寧可多提示，也不能讓功能對某個使用者徹底消失。
 
 describe('ponder store', () => {
     let values: Map<string, string>;

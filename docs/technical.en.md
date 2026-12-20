@@ -50,6 +50,6 @@ Use `npm run stage:client` for the local [Stage API test client](../test/manual/
 | Local music, transitions, and providers | `src/services/localMusicService.ts`, `src/services/automix/`, `sources/` |
 | Desktop process and packaging | `electron/`, `build/`, `packaging/` |
 
-Documentation uses four languages. App locales are maintained separately; this documentation migration does not remove Simplified Chinese from the interface.
+The interface and core documentation support Traditional Chinese, English, Japanese and Korean.
 
 The [earlier documentation snapshot](https://github.com/Chancecmh1019/Folia/blob/360aeedd3720ed716789c8d6c0cdaa201e1e0f86/docs/technical.md) preserves historical upstream integration and Linux window-rule details. It is not current installation, update, or deployment guidance for this distribution.

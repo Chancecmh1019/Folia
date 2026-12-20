@@ -3,16 +3,16 @@ import { makeTex, type Tex } from './nebbiaGlUtils';
 import { NEBBIA_FIRE_GLSL } from './nebbiaFireGlsl';
 
 // src/components/visualizer/nebbia/nebbiaSnowGl.ts
-// 雪窗的雪花在 WebGL 里画（nebbiaGl.ts 在主画面之后调）：全部阶段贴图拼成一张图集（nebbiaSnowFlakes.ts），每片雪一个实例，预乘透明度叠上去。
-// 雪被身后窗外的光照着：取主画面已经预渲染好的那层大范围糊的窗外（雾的光晕层，uFogGlow），暖橙的灯下泛一点暖黄、蓝的地方带一点冷蓝、
-// 暗的地方暗下去；逆光时像冰一样被照透，透过它看到身后折过来的窗外，冰棱和身后的光成固定角度时闪出色散的火彩（nebbiaFireGlsl.ts）；靠近亮光的雪外面再散一圈很淡、不大的柔光。透明、或不能预渲染雾时没有这层，雪按中等亮度、不上色画。
-// 雪跟玻璃一起颠（和水珠纹理一样按 glassShift 挪）。
+// 雪窗的雪花在 WebGL 裡畫（nebbiaGl.ts 在主畫面之後調）：全部階段貼圖拼成一張圖集（nebbiaSnowFlakes.ts），每片雪一個例項，預乘透明度疊上去。
+// 雪被身後窗外的光照著：取主畫面已經預渲染好的那層大範圍糊的窗外（霧的光暈層，uFogGlow），暖橙的燈下泛一點暖黃、藍的地方帶一點冷藍、
+// 暗的地方暗下去；逆光時像冰一樣被照透，透過它看到身後折過來的窗外，冰稜和身後的光成固定角度時閃出色散的火彩（nebbiaFireGlsl.ts）；靠近亮光的雪外面再散一圈很淡、不大的柔光。透明、或不能預渲染霧時沒有這層，雪按中等亮度、不上色畫。
+// 雪跟玻璃一起顛（和水珠紋理一樣按 glassShift 挪）。
 
-/** 一片雪的实例：x、y、半径（CSS 像素）、转角；融化阶段（0..STAGES-1）、图集里第几行、透明度、清楚的程度（1 = 贴上了、对上焦；飘过来时、窗外的雪小于 1，越小越糊）；横、竖压扁。 */
+/** 一片雪的例項：x、y、半徑（CSS 畫素）、轉角；融化階段（0..STAGES-1）、圖集裡第幾行、透明度、清楚的程度（1 = 貼上了、對上焦；飄過來時、窗外的雪小於 1，越小越糊）；橫、豎壓扁。 */
 export const FLAKE_FLOATS = 10;
-/** 火彩把贴图分成几乘几格（每格一块冰面，各有自己的折射角）。 */
+/** 火彩把貼圖分成幾乘幾格（每格一塊冰面，各有自己的折射角）。 */
 const GLINT_GRID = '9.0';
-/** 实例方块的半边长是雪花半径的几倍（要盖住整张贴图和飘过来时的糊光）。 */
+/** 例項方塊的半邊長是雪花半徑的幾倍（要蓋住整張貼圖和飄過來時的糊光）。 */
 const EXT = 2.6;
 
 export const NEBBIA_FLAKE_VS = /* glsl */ `#version 300 es
@@ -24,11 +24,11 @@ void main() {
   float cs = cos(aA.w), sn = sin(aA.w);
   vec2 off = c * aA.z;
   vec2 p = aA.xy + vec2(off.x * cs - off.y * sn, off.x * sn + off.y * cs) + uShift;
-  // vLocal：贴图里的坐标（单位是雪花半径，压扁之前）；vHalo：糊光、柔光用的（不压扁）
+  // vLocal：貼圖裡的座標（單位是雪花半徑，壓扁之前）；vHalo：糊光、柔光用的（不壓扁）
   vLocal = c / aC; vHalo = c; vB = aB; vR = aA.z;
-  // 每片雪自己的随机数（闪光用）：贴上以后转角、种类都不再变
+  // 每片雪自己的隨機數（閃光用）：貼上以後轉角、種類都不再變
   vSeed = fract(sin(aA.w * 12.9898 + aB.y * 78.233) * 43758.5453);
-  // 雾的预渲染纹理第 0 行是屏幕底部
+  // 霧的預渲染紋理第 0 行是螢幕底部
   vFu = vec2(p.x / uView.x, 1.0 - p.y / uView.y);
   gl_Position = vec4(p.x / uView.x * 2.0 - 1.0, 1.0 - p.y / uView.y * 2.0, 0.0, 1.0);
 }`;
@@ -44,24 +44,24 @@ vec4 tile(float col, vec2 t, float bias) { return texture(uAtlas, (vec2(col, vB.
 void main() {
   float p = vB.w;
   vec2 t = 0.5 + vLocal * ${(FLAKE_FILL / 2).toFixed(3)};
-  // 相邻两个融化阶段交叉；还没飘到焦点上的取更糊的一级。不放在分支里取（分支里取样的 mipmap 级别不可靠），格子外面乘 0
+  // 相鄰兩個融化階段交叉；還沒飄到焦點上的取更糊的一級。不放在分支裡取（分支裡取樣的 mipmap 級別不可靠），格子外面乘 0
   float st = floor(vB.x), fr = vB.x - st, bias = 2.0 * (1.0 - p);
   vec2 tc = clamp(t, 0.0, 1.0);
   vec4 c = mix(tile(st, tc, bias), tile(min(st + 1.0, uGrid.x - 1.0), tc, bias), fr);
   c *= vB.z * float(t == tc);
-  // 身后的光：颜色带大半（还看得出是白雪），亮度跟着走：暗处压得很暗，灯下亮过雾
+  // 身後的光：顏色帶大半（還看得出是白雪），亮度跟著走：暗處壓得很暗，燈下亮過霧
   vec3 L = uLit ? texture(uGlow, vFu).rgb : vec3(0.42);
   float lum = dot(L, vec3(0.3, 0.59, 0.11));
   vec3 hue = clamp(mix(vec3(1.0), L / max(lum, 0.02), 0.8), 0.0, 2.2);
   vec3 lit = hue * clamp(0.22 + 2.5 * lum, 0.0, 1.4);
   vec3 rgb = c.rgb * lit;
-  // 逆光（身后有亮光）：雪像冰一样被照透。冰晶的厚薄（贴图的不透明度）当成表面的起伏，斜的地方把身后的窗外往里折（取主画面那层稍糊的窗外，uBehind），
-  // 透过来的光比四周亮一点；薄的边、斜面上再亮一道。暗处照旧是白雪。只在对上焦（贴上玻璃）后，化得越多越弱（化成水交给水珠去折射）
+  // 逆光（身後有亮光）：雪像冰一樣被照透。冰晶的厚薄（貼圖的不透明度）當成表面的起伏，斜的地方把身後的窗外往裡折（取主畫面那層稍糊的窗外，uBehind），
+  // 透過來的光比四周亮一點；薄的邊、斜面上再亮一道。暗處照舊是白雪。只在對上焦（貼上玻璃）後，化得越多越弱（化成水交給水珠去折射）
   float back = float(uLit) * smoothstep(0.08, 0.45, lum) * p * (1.0 - 0.7 * vB.x / ${(FLAKE_STAGES - 1).toFixed(1)});
   float a0 = c.a / max(vB.z, 0.001);
   vec2 n = vec2(dFdx(a0), dFdy(a0)) * vR;
   float edge = clamp(length(n) * 0.5, 0.0, 1.0);
-  // 色散（比真冰放大了不少，要看得出）：红、绿、蓝折得不一样多，棱上再沿斜的方向分开一点，透过来的窗外在边上错出彩边、颜色加浓；
+  // 色散（比真冰放大了不少，要看得出）：紅、綠、藍折得不一樣多，稜上再沿斜的方向分開一點，透過來的窗外在邊上錯出彩邊、顏色加濃；
   vec2 bend = n * vR * 0.7 / uView, split = n / max(length(n), 0.001) * vR * 0.35 * edge / uView;
   vec3 through = vec3(texture(uBehind, vFu - bend * 0.8 - split).r, texture(uBehind, vFu - bend).g, texture(uBehind, vFu - bend * 1.25 + split).b);
   vec3 gray = vec3(dot(through, vec3(0.3333)));
@@ -69,14 +69,14 @@ void main() {
   vec3 ice = (through * (1.1 + 0.3 * edge) + min(L, vec3(1.2)) * edge * 0.3) * c.a + c.rgb * lit * 0.15;
   rgb = mix(rgb, ice, back * 0.85);
   float d = length(vHalo);
-  // 还没飘到焦点上：外面套一圈糊的
+  // 還沒飄到焦點上：外面套一圈糊的
   float ha = 0.35 * (1.0 - p) * max(0.0, 1.0 - d / (1.6 - 0.6 * p));
   rgb = vec3(0.92, 0.95, 1.0) * lit * ha + rgb * (1.0 - ha);
   float a = ha + c.a * (1.0 - ha);
-  // 靠近亮光：外面散一圈很淡的柔光（只加颜色，比雪花大不了多少），化得越多越淡；没有光照（透明）时不加
+  // 靠近亮光：外面散一圈很淡的柔光（只加顏色，比雪花大不了多少），化得越多越淡；沒有光照（透明）時不加
   float soft = float(uLit) * smoothstep(0.12, 0.6, lum) * 0.45 * exp(-d * d * 2.4) * vB.z * (1.0 - vB.x / ${(FLAKE_STAGES - 1).toFixed(1)});
-  // 火彩（色散）：贴图按格子分，每格一块冰面、有自己固定的折射角，只有冰棱上（斜面）的格子会出；颜色由斜面和光的方向定（nebbiaFireGlsl.ts），
-  // 只加光，亮度按身后光的亮度给，不跟灯的颜色走；约四成格子有朝得对的冰面
+  // 火彩（色散）：貼圖按格子分，每格一塊冰面、有自己固定的折射角，只有冰稜上（斜面）的格子會出；顏色由斜面和光的方向定（nebbiaFireGlsl.ts），
+  // 只加光，亮度按身後光的亮度給，不跟燈的顏色走；約四成格子有朝得對的冰面
   vec2 g = tc * ${GLINT_GRID}, gc = floor(g), gf = fract(g) - 0.5;
   float h = fract(sin(dot(gc, vec2(12.9898, 78.233)) + vSeed * 91.7) * 43758.5453);
   vec3 fire = fixedFire(uGlow, vFu, n, fract(h * 7.31)) * step(h, 0.4);
@@ -93,7 +93,7 @@ export class NebbiaSnowGl {
     private uShift: WebGLUniformLocation | null = null;
     private uGrid: WebGLUniformLocation | null = null;
     private rows = 0;
-    /** 实例缓冲分配了多少个数（只在要放的比这多时重新分配，平时每帧只覆盖内容）。 */
+    /** 例項緩衝分配了多少個數（只在要放的比這多時重新分配，平時每幀只覆蓋內容）。 */
     private capacity = 0;
 
     constructor(private readonly gl: WebGL2RenderingContext, unit: number) {
@@ -113,7 +113,7 @@ export class NebbiaSnowGl {
         gl.bindVertexArray(null);
     }
 
-    /** 程序编好时调：取 uniform 位置、指好图集、雾的光晕层（glowUnit）和稍糊的窗外（behindUnit，冰折射用）；lit 为假时不取光。 */
+    /** 程式編好時調：取 uniform 位置、指好圖集、霧的光暈層（glowUnit）和稍糊的窗外（behindUnit，冰折射用）；lit 為假時不取光。 */
     attach(prog: WebGLProgram, glowUnit: number, behindUnit: number, lit: boolean) {
         const { gl } = this;
         this.prog = prog;
@@ -127,7 +127,7 @@ export class NebbiaSnowGl {
         gl.uniform1i(gl.getUniformLocation(prog, 'uLit'), lit ? 1 : 0);
     }
 
-    /** 上传图集（每种一行、每个阶段一格），带 mipmap：小雪花、飘过来时的糊都从这里取。 */
+    /** 上傳圖集（每種一行、每個階段一格），帶 mipmap：小雪花、飄過來時的糊都從這裡取。 */
     setAtlas(canvas: HTMLCanvasElement, rows: number) {
         const { gl } = this;
         this.rows = rows;
@@ -138,18 +138,18 @@ export class NebbiaSnowGl {
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-        // 再小格子就和隔壁的阶段混了
+        // 再小格子就和隔壁的階段混了
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 4);
     }
 
-    /** 叠到当前帧缓冲上：data 里 count 片雪，W、H 是 CSS 像素，shift 是玻璃颠簸（CSS 像素）。 */
+    /** 疊到當前幀緩衝上：data 裡 count 片雪，W、H 是 CSS 畫素，shift 是玻璃顛簸（CSS 畫素）。 */
     draw(data: Float32Array, count: number, W: number, H: number, shift: [number, number]) {
         const { gl } = this;
         if (!this.prog || !this.rows || !count) return;
         gl.useProgram(this.prog);
         gl.bindVertexArray(this.vao);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
-        // 按 data 的容量分配一次（它变大了才重新分配），之后每帧只传这一帧用到的那段
+        // 按 data 的容量分配一次（它變大了才重新分配），之後每幀只傳這一幀用到的那段
         if (data.length > this.capacity) {
             gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
             this.capacity = data.length;

@@ -33,7 +33,7 @@ interface Grid3DSliderProps {
     emptyMessage?: string;
     isDaylight: boolean;
     hasFloatingPlayer?: boolean;
-    /** 卡与卡之间的空隙（px）；缺省 GRID3D_CARD_GAP。首页 Folia 的标签页签给得更宽（用户定，和歌单区分开）。 */
+    /** 卡與卡之間的空隙（px）；預設 GRID3D_CARD_GAP。首頁 Folia 的標籤頁籤給得更寬（使用者定，和歌單區分開）。 */
     cardGap?: number;
 }
 
@@ -46,9 +46,9 @@ const compactDescription = (description?: string, maxLength = 72) => {
 type Grid3DSliderTextItem = Pick<Grid3DSliderItem, 'type' | 'description' | 'summary'>
     & Partial<Pick<Grid3DSliderItem, 'name' | 'isVirtual'>>;
 
-// 文件夹卡片的第二行 / 信息行显示文件夹路径（= 名称）。虚拟的「全部歌曲」没有真实路径，但同一个位置照样
-// 显示它的名称（「All Songs / 全部歌曲」），不退回描述「Folder / 本地」：这是一直以来的可见文字，
-// test/ui 的 local-library 截图基线锁着它。isVirtual 只用于语义判断（批量删除不按文件夹删它）。
+// 資料夾卡片的第二行 / 資訊行顯示資料夾路徑（= 名稱）。虛擬的「全部歌曲」沒有真實路徑，但同一個位置照樣
+// 顯示它的名稱（「All Songs / 全部歌曲」），不退回描述「Folder / 本地」：這是一直以來的可見文字，
+// test/ui 的 local-library 截圖基線鎖著它。isVirtual 只用於語義判斷（批次刪除不按資料夾刪它）。
 const getLocalFolderPath = (item: Grid3DSliderTextItem): string => (
     item.type === 'folder' && typeof item.name === 'string'
         ? item.name
@@ -608,8 +608,8 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                 if (diff < PROGRAMMATIC_SCROLL_SETTLE_PX) {
                     clearProgrammaticScrollState();
                 } else {
-                    // 原生平滑滚动仍在活跃推进中：通过空闲看门狗续期抑制窗口，防止远距离平滑滚动超过初始超时而提前上报中间焦点。
-                    // 只要浏览器仍在触发 scroll 事件朝目标推进就持续抑制；若滚动停止或卡死，将在空闲超时后兜底恢复。
+                    // 原生平滑滾動仍在活躍推進中：通過空閒看門狗續期抑制視窗，防止遠距離平滑滾動超過初始超時而提前上報中間焦點。
+                    // 只要瀏覽器仍在觸發 scroll 事件朝目標推進就持續抑制；若滾動停止或卡死，將在空閒超時後兜底恢復。
                     armProgrammaticScrollTimeout(PROGRAMMATIC_SCROLL_IDLE_TIMEOUT_MS);
                 }
             } else {
@@ -627,7 +627,7 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
     const handleMouseDown = (event: React.MouseEvent) => {
         if (!isInteractive || !scrollContainerRef.current || event.button !== 0) return;
 
-        // 用户主动拖拽接管滚动，解除程序化滚动的抑制并恢复焦点实时上报，避免拖拽打断期间焦点被卡住。
+        // 使用者主動拖拽接管滾動，解除程式化滾動的抑制並恢復焦點即時上報，避免拖拽打斷期間焦點被卡住。
         clearProgrammaticScrollState();
         stopKineticScroll();
         isDraggingRef.current = true;
@@ -708,7 +708,7 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
         const handleWheelEvent = (event: WheelEvent) => {
             event.preventDefault();
 
-            // 用户滚轮主动接管滚动，解除程序化抑制并打断惯性滚动。
+            // 使用者滾輪主動接管滾動，解除程式化抑制並打斷慣性滾動。
             clearProgrammaticScrollState();
             stopMomentum();
             const wheelInput = resolveGrid3DWheelInput(

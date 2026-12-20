@@ -11,8 +11,8 @@ import { getPlaybackSongKey } from '@/utils/appPlaybackGuards';
 import type { SongResult } from '@/types';
 
 // test/unit/library/core/collectionEntries.test.ts
-// 条目键必须与网格卡片 id 完全一致：焦点、恢复记录和删除动画都按这个键对上号，
-// 换一个 renderer 也要能认出同一个条目。
+// 條目鍵必須與網格卡片 id 完全一致：焦點、恢復記錄和刪除動畫都按這個鍵對上號，
+// 換一個 renderer 也要能認出同一個條目。
 
 const online = (id: string): SongResult => ({
     id,
@@ -62,15 +62,15 @@ describe('focus after removing the focused entry', () => {
     });
 
     it('counts the rows before it that survived, so removing every copy of a song still lands on the next row', () => {
-        // 在线 / 本地歌单按歌删：焦点在 a 的第二个条目上，a 的两个条目都没了。
+        // 線上 / 本地歌單按歌刪：焦點在 a 的第二個條目上，a 的兩個條目都沒了。
         const before = ['a-0', 'b-0', 'a-1', 'c-0', 'd-0'];
         expect(resolveRowAfterRemoval(before, 2, ['b-0', 'c-0', 'd-0'])).toBe(1);
-        // 删的是最后一个同歌条目，后面没有了：落到上一行。
+        // 刪的是最後一個同歌條目，後面沒有了：落到上一行。
         expect(resolveRowAfterRemoval(['b-0', 'a-0', 'c-0', 'a-1'], 3, ['b-0', 'c-0'])).toBe(1);
     });
 
     it('is not fooled by later duplicates whose occurrence shifts down', () => {
-        // Navidrome 只删一个下标：a 的第二个条目（a-1）没了，原来的 a-2 变成 a-1，正是下一行。
+        // Navidrome 只刪一個下標：a 的第二個條目（a-1）沒了，原來的 a-2 變成 a-1，正是下一行。
         const before = ['a-0', 'b-0', 'a-1', 'a-2'];
         const after = ['a-0', 'b-0', 'a-1'];
         expect(after[resolveRowAfterRemoval(before, 2, after)]).toBe('a-1');
@@ -78,7 +78,7 @@ describe('focus after removing the focused entry', () => {
     });
 
     it('keeps the position when the entry was replaced in place', () => {
-        // 每日推荐的「不喜欢」：原位换上新歌。
+        // 每日推薦的「不喜歡」：原位換上新歌。
         expect(resolveRowAfterRemoval(['a-0', 'b-0', 'c-0'], 1, ['a-0', 'x-0', 'c-0'])).toBe(1);
     });
 });

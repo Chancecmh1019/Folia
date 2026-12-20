@@ -6,12 +6,12 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/library/gridPage.surface.tsx
-// 位置一律来自 gridPage.geometry —— 这里和 gridPage.target.ts 的锚点是同一组数。
+// 位置一律來自 gridPage.geometry —— 這裡和 gridPage.target.ts 的錨點是同一組數。
 //
-// 卡片轨道刻意用绝对定位而不是 flex + scale：flex 算出来的位置和 scale 之后的视觉尺寸
-// 都表达不成锚点里的比例，卡片一缩放，高亮框就落在卡片旁边。
+// 卡片軌道刻意用絕對定位而不是 flex + scale：flex 算出來的位置和 scale 之後的視覺尺寸
+// 都表達不成錨點裡的比例，卡片一縮放，高亮框就落在卡片旁邊。
 
-/** 卡片轨道所在的层。换源时只替换它，页头留在 base 上。 */
+/** 卡片軌道所在的層。換源時只替換它，頁頭留在 base 上。 */
 const GRID_RAIL_STATE = 'rail';
 
 type PonderGridPageSurfaceProps = {
@@ -43,8 +43,8 @@ const Honeycomb: React.FC<{ line: string; outline: string; accent: string }> = (
 );
 
 /**
- * 卡片轨道。卡片和 shelf 都按页面坐标摆（平级，不嵌套），锚点用的就是这同一批数；
- * 中间那张是 focusedCard 锚点，所以它不做任何 transform —— 缩放会让高亮框落在卡片旁边。
+ * 卡片軌道。卡片和 shelf 都按頁面座標擺（平級，不巢狀），錨點用的就是這同一批數；
+ * 中間那張是 focusedCard 錨點，所以它不做任何 transform —— 縮放會讓高亮框落在卡片旁邊。
  */
 const CardShelf: React.FC<{ accent: string; line: string; outline: string }> = ({ accent, line, outline }) => (
     <>
@@ -120,7 +120,7 @@ const PonderGridPageSurface: React.FC<PonderGridPageSurfaceProps> = ({
 
         </PonderSurfaceBase>
 
-        {/* 轨道单独成层：换源只换这一条，页头和来源动作留在 base 上不动。 */}
+        {/* 軌道單獨成層：換源只換這一條，頁頭和來源動作留在 base 上不動。 */}
         <PonderSurfaceStateLayer state={GRID_RAIL_STATE} registerStateNode={registerStateNode} visible>
             <CardShelf accent={accent} line={line} outline={outline} />
             <div
@@ -133,8 +133,8 @@ const PonderGridPageSurface: React.FC<PonderGridPageSurfaceProps> = ({
             </div>
         </PonderSurfaceStateLayer>
 
-        {/* 换标签页只换轨道上摆的是哪一批卡：替换轨道层，页头和来源动作留着 —— 这一章
-            后半段还要讲来源动作，拿一块不透明的底去盖轨道会把它们一起埋掉。 */}
+        {/* 換標籤頁只換軌道上擺的是哪一批卡：替換軌道層，頁頭和來源動作留著 —— 這一章
+            後半段還要講來源動作，拿一塊不透明的底去蓋軌道會把它們一起埋掉。 */}
         <PonderSurfaceStateLayer state="tab-switched" registerStateNode={registerStateNode} replaces={GRID_RAIL_STATE}>
             <div
                 className="rounded-full"
@@ -205,7 +205,7 @@ const PonderGridPageSurface: React.FC<PonderGridPageSurfaceProps> = ({
                 className="overflow-hidden rounded-[5%] border bg-zinc-950/95"
                 style={{ ...relativeRectStyle(G.command), borderColor: outline }}
             >
-                {/* 从控制条长出来的样子：结果在上，搜索行在底。 */}
+                {/* 從控制條長出來的樣子：結果在上，搜尋行在底。 */}
                 <div className="flex h-[78%] flex-col justify-evenly px-[6%]">
                     {[76, 58, 84].map(width => <Line key={width} width={`${width}%`} line={line} className="h-[7%]" />)}
                 </div>

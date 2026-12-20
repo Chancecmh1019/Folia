@@ -2,15 +2,15 @@ import { GRID_VIEW_CARDS_GEOMETRY as G } from '../../surfaces/library/gridView.g
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/library/gridViewEditMode.target.ts
-// 集合页信息面板里的「编辑」。
+// 集合頁資訊面板裡的「編輯」。
 //
-// 三件事都会让人做错：
-// 1. 进去之后卡片上的播放和加入队列**消失**，只剩一个移除用的叉。不是换图标，是整排换掉。
-// 2. 本地和 Navidrome 歌单在编辑模式里标题变成输入框，改名**退出时才提交** ——
-//    中途按 Esc 或者直接关掉，改动就没了。
-// 3. 在线的自有歌单走的是另一条路：就地编辑，没有那个提交步骤。
+// 三件事都會讓人做錯：
+// 1. 進去之後卡片上的播放和加入佇列**消失**，只剩一個移除用的叉。不是換圖示，是整排換掉。
+// 2. 本地和 Navidrome 歌單在編輯模式裡標題變成輸入框，改名**退出時才提交** ——
+//    中途按 Esc 或者直接關掉，改動就沒了。
+// 3. 線上的自有歌單走的是另一條路：就地編輯，沒有那個提交步驟。
 //
-// 移除是立即生效、没有确认的，所以这一章要先说清楚那个叉是什么。
+// 移除是立即生效、沒有確認的，所以這一章要先說清楚那個叉是什麼。
 
 const page = {
     kind: 'synthetic',
@@ -42,7 +42,7 @@ const anchors = {
     removeBadge: onCard(G.removeBadge, 'ponder.anchors.gridViewCards.remove'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：进去之后卡片变成什么样。 */
+/** 第一章：進去之後卡片變成什麼樣。 */
 const whatChanges: PonderSceneScript = {
     id: 'grid-view-edit-mode-cards',
     titleKey: 'ponder.scenes.gridViewEditModeCards',
@@ -67,7 +67,7 @@ const whatChanges: PonderSceneScript = {
     ],
 };
 
-/** 第二章：同一颗按钮对不同来源走的是两条路。 */
+/** 第二章：同一顆按鈕對不同來源走的是兩條路。 */
 const renameCommit: PonderSceneScript = {
     id: 'grid-view-edit-mode-rename',
     titleKey: 'ponder.scenes.gridViewEditModeRename',

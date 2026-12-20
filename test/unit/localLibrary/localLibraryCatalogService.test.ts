@@ -235,7 +235,7 @@ describe('localLibraryCatalogService', () => {
 
     it('drops an automatic match write-back once the song has been marked as instrumental', async () => {
         await assignImportedSongs([song('marked')]);
-        // 自动匹配开始之后、写回之前，用户标记了纯音乐。
+        // 自動匹配開始之後、寫回之前，使用者標記了純音樂。
         await applyMatchedMetadata('marked', {}, {
             lyricsOnly: true,
             songPatch: { markedPureMusic: true, matchedIsPureMusic: true, lyricsSource: 'online', hasManualLyricSelection: true },
@@ -272,7 +272,7 @@ describe('localLibraryCatalogService', () => {
         }, { songPatch: { useOnlineCover: true } });
         const before = await appDatabase.local_library_assignments.get('lyrics-only');
 
-        // AMLL 歌词匹配走的就是这条路径（见 resolveLyricMatchMetadataSelection）
+        // AMLL 歌詞匹配走的就是這條路徑（見 resolveLyricMatchMetadataSelection）
         await applyMatchedMetadata('lyrics-only', {}, {
             lyricsOnly: true,
             songPatch: { matchedLyricsSource: 'amll', lyricsSource: 'online' },

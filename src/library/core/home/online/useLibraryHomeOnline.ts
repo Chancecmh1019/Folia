@@ -13,15 +13,15 @@ import { useLibraryHomeOnlineFeeds } from './useLibraryHomeOnlineFeeds';
 import type { LibraryHomeSources } from '../useLibraryHomeSources';
 
 // src/library/core/home/online/useLibraryHomeOnline.ts
-// 在线页签的列表：账户歌单 / 收藏专辑 / 电台三份卡片（core/home/homeCards），当前页签的标题、加载态与
-// 不可用原因。收藏专辑与电台来自宿主的首页资源（归属与读取见 useLibraryHomeOnlineFeeds）。
+// 線上頁籤的列表：賬戶歌單 / 收藏專輯 / 電臺三份卡片（core/home/homeCards），當前頁籤的標題、載入態與
+// 不可用原因。收藏專輯與電臺來自宿主的首頁資源（歸屬與讀取見 useLibraryHomeOnlineFeeds）。
 
 export type LibraryHomeOnlineList = {
-    /** 当前在线页签的卡片（不在在线页签时为空）。 */
+    /** 當前線上頁籤的卡片（不在線上頁籤時為空）。 */
     items: LibraryHomeCard[];
     title: string;
     isLoading: boolean;
-    /** 列表为空时显示的文案：页签不可用的原因，否则是「加载中」。 */
+    /** 列表為空時顯示的文案：頁籤不可用的原因，否則是「載入中」。 */
     emptyMessage: string;
 };
 

@@ -56,17 +56,17 @@ describe('command palette registry contract', () => {
     });
 
     it('enumerates the chrome actions the available suites declare (bravais only: grid and TUI declare none)', () => {
-        // B6 起 bravais 进 registry，这里列出它在 manifest 里声明的外观动作（`bravais-<动作 id>`）。
+        // B6 起 bravais 進 registry，這裡列出它在 manifest 裡宣告的外觀動作（`bravais-<動作 id>`）。
         expect(SUITE_CHROME_COMMANDS.map(command => command.id)).toEqual([
             'bravais-seam-full',
             'bravais-seam-spine',
             'bravais-seam-hide',
             'bravais-seam-here',
             'bravais-list',
-            // B9：首页本地的目录树面板（批量模式）。
+            // B9：首頁本地的目錄樹面板（批次模式）。
             'bravais-directory',
             'bravais-locate-playing',
-            // B6b③ 透光：循环档位、每块多开 / 少开一个窗。
+            // B6b③ 透光：迴圈檔位、每塊多開 / 少開一個窗。
             'bravais-wall-look',
             'bravais-more-windows',
             'bravais-fewer-windows',
@@ -104,25 +104,25 @@ describe('command palette registry contract', () => {
         expect(leaked).toEqual([]);
     });
 
-    // 旧规则是「每条命令必须写有中文关键词和拉丁关键词」，那是在检索完全依赖手写关键词的年代
-    // 用形状去逼近意图。现在拼音由构建期生成、本地化标题恒定入索引，形状规则既过时又会阻止清理，
-    // 所以换成三条直接检查**结果**的规则。
+    // 舊規則是「每條命令必須寫有中文關鍵詞和拉丁關鍵詞」，那是在檢索完全依賴手寫關鍵詞的年代
+    // 用形狀去逼近意圖。現在拼音由建置期生成、本地化標題恆定入索引，形狀規則既過時又會阻止清理，
+    // 所以換成三條直接檢查**結果**的規則。
 
     it('keeps keywords free of generated pinyin and of title restatements', () => {
-        // 迁移从此自我保持：谁再往 keywords 里手写一份能被生成出来的拼音，这条就会红。
-        // 规则本体（含「照抄标题只对纯 ASCII 关键词成立」的理由）搬到了 commandContractChecks 的
-        // findKeywordOffenders，好让外观动作的夹具跑同一套检查。
+        // 遷移從此自我保持：誰再往 keywords 裡手寫一份能被生成出來的拼音，這條就會紅。
+        // 規則本體（含「照抄標題只對純 ASCII 關鍵詞成立」的理由）搬到了 commandContractChecks 的
+        // findKeywordOffenders，好讓外觀動作的夾具跑同一套檢查。
         const offenders = findKeywordOffenders(CONTRACT_COMMANDS, LOCALES, zhTW, PINYIN_BY_PHRASE);
 
         expect(offenders).toEqual([]);
     });
 
     it('reaches every static command from a Latin-only keyboard', () => {
-        // 旧的「必须有拉丁关键词」真正想保证的东西：不会中文输入也能把每条命令搜出来。
-        // 直接验结果，而不是验有没有那个字段。
-        // 总体用「无 context 时实际可用的命令」，而不是全部静态命令：少数命令的 isAvailable
-        // 在没有 context 时刻意返回 false（playback-fm-mode、playback-station-mode），它们压根不进
-        // 可用集，搜不到是门控的结果而不是检索的缺陷。
+        // 舊的「必須有拉丁關鍵詞」真正想保證的東西：不會中文輸入也能把每條命令搜出來。
+        // 直接驗結果，而不是驗有沒有那個欄位。
+        // 總體用「無 context 時實際可用的命令」，而不是全部靜態命令：少數命令的 isAvailable
+        // 在沒有 context 時刻意返回 false（playback-fm-mode、playback-station-mode），它們壓根不進
+        // 可用集，搜不到是門控的結果而不是檢索的缺陷。
         const reachablePopulation = getAvailableCommandPaletteCommands()
             .filter(command => command.textSource !== 'runtime' && !command.hidden);
 
@@ -140,7 +140,7 @@ describe('command palette registry contract', () => {
     });
 
     it('gives every static command a non-empty primary term', () => {
-        // UI 上那个等宽提示 chip 和「全部命令」的点击回填都读它；空串会渲染出一个空徽章。
+        // UI 上那個等寬提示 chip 和「全部命令」的點選回填都讀它；空串會渲染出一個空徽章。
         const empty = staticCommands
             .filter(command => !getCommandPrimaryTerm(CONTRACT_COMMANDS, command))
             .map(command => command.id);

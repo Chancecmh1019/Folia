@@ -123,8 +123,8 @@ export function reducePlayerCapEvent(
     }
 
     // Both carry the real playback position, so both re-anchor from it rather than from an
-    // extrapolation. The contract asks for exactly this: "前端收到 playback_pause 应停止时间插值，
-    // 收到 playback_resume 应以 position 为锚点重新开始插值".
+    // extrapolation. The contract asks for exactly this: "前端收到 playback_pause 應停止時間插值，
+    // 收到 playback_resume 應以 position 為錨點重新開始插值".
     //
     // It matters most on resume, which is also the seek notification: the jumped-to position is in
     // this event and nowhere else, so waiting for the next lyric_update leaves the previous line on

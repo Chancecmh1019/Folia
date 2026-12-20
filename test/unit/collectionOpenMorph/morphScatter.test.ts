@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { scatterPush } from '@/library/suites/grid/transitions/morphScatter';
 
 // test/unit/collectionOpenMorph/morphScatter.test.ts
-// 返回时其余卡片散开的几何：每张卡沿自己的方向被推出去多远、转多少、晚多久出发。
+// 返回時其餘卡片散開的幾何：每張卡沿自己的方向被推出去多遠、轉多少、晚多久出發。
 
 describe('scatterPush', () => {
     const origin = { x: 720, y: 520 };

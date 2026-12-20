@@ -24,7 +24,7 @@ export default defineVisualizer({
     labelFallback: 'Pendolo',
     previewSeed: 'pendolo',
     previewStartOffset: 0,
-    // 时计：左侧齿轮，右侧歌词
+    // 時計：左側齒輪，右側歌詞
     glyph: (
         <>
             <circle cx="8" cy="12" r="5" />
@@ -36,10 +36,10 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Pendolo',
         description: 'Switch to Pendolo visualizer',
-        keywords: ['pendolo', '擒纵', '摆轮', 'pd', '切换到可视化：擒纵', '切换到可视化擒纵'],
+        keywords: ['pendolo', '擒縱', '擺輪', 'pd', '切換到視覺化：擒縱', '切換到視覺化擒縱'],
     },
     seeksOnLineClick: true,
-    // 智能动感模式: the dial plays the track's drum hits once its drum stem is read (htdemucs_gpu,
+    // 智慧動感模式: the dial plays the track's drum hits once its drum stem is read (htdemucs_gpu,
     // usePendoloBeatFx.ts). The clockwork stepping on beat_this' beats (PendoloClockworkCanvas.tsx)
     // is retired, its code kept: the user set it aside on 2026-10-17.
     beatEffects: [

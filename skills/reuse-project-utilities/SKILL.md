@@ -5,46 +5,46 @@ description: Use before writing a new utility function, hand-rolling something a
 
 # Reuse Project Utilities
 
-写新工具函数之前，先用 rg 在同一个领域里找现成的；项目已装的库能做的事不手写低配版。
+寫新工具函式之前，先用 rg 在同一個領域裡找現成的；專案已裝的庫能做的事不手寫低配版。
 
-- 现成的 helper 不够用：扩展它的参数或返回值（保持现有调用兼容、补单测），不另起一个名字相近的 `formatXxx` / `parseXxx` / `measureXxx` / `mixXxx`。
-- 只有职责确实不同、扩展会让原 helper 变乱时才新建。
+- 現成的 helper 不夠用：擴充套件它的引數或返回值（保持現有呼叫相容、補單測），不另起一個名字相近的 `formatXxx` / `parseXxx` / `measureXxx` / `mixXxx`。
+- 只有職責確實不同、擴充套件會讓原 helper 變亂時才新建。
 
 ## 先看哪里
 
-每个文件导出什么，读文件本身；这里只说哪类事去哪找。
+每個檔案匯出什麼，讀檔案本身；這裡只說哪類事去哪找。
 
-| 要做的事 | 去处 |
+| 要做的事 | 去處 |
 | --- | --- |
-| 文字测量、换行、排版 | `@chenglou/pretext`（见下面“文字测量”） |
-| visualizer 的当前行、上一行、下一行、预热窗口 | `src/components/visualizer/runtime.ts`（`useVisualizerRuntime` 等）。不重写扫描逻辑 |
-| 一行歌词视觉上何时结束、短行的快速 reveal | `src/utils/lyrics/renderHints.ts`。不直接假设 `line.endTime` 就是渲染结束时间 |
-| CJK 语义分组、sticky 标点、英文 contraction | `src/utils/lyrics/cjkSemanticLayout.ts` 的 layout units |
-| 按词分词 | `src/utils/lyrics/wordSegmentation.ts`（见下面“按词分词”） |
-| 逐字、逐 grapheme 的时间 | `src/utils/lyrics/graphemeTiming.ts`。不用字符串搜索猜重复词、空格、标点的时间范围 |
-| 字体栈、字重 | `src/utils/fontStacks.ts`；自定义字体 `src/services/customLyricsFont.ts`。CSS `fontFamily`、canvas `font`、pretext `fontSpec` 都从这里取；字重规则见 `frontend-runtime-guardrails` |
-| 颜色混合、加 alpha | `src/utils/colorMix.ts` 的 `colorWithAlpha`、`mixColors`。不重写 hex / rgb 解析 |
-| 主题、封面取色、缓存 | `src/hooks/themeControllerState.ts`、`src/utils/colorExtractor.ts`、`src/services/themeCache.ts`、`src/services/coverCache.ts` |
-| 弹窗 | `src/components/shared/Sheet.tsx`（见下面“弹窗”） |
-| 长列表 | `react-window` 的 `List`、`useListRef`。队列、字体列表、大量歌曲不用普通 `.map()` 渲染 |
-| 动画 | `framer-motion`；高频路径见 `frontend-runtime-guardrails` |
-| 到应用外面打开一个地址 | `openOutsideLink`（`src/utils/system/outsideLink.ts`）。不自己写 `window.electron?.openExternalUrl` 或 `window.open` |
-| 把文字放上剪贴板 | `copyText`（`src/utils/system/clipboard.ts`）。不直接写 `navigator.clipboard`；成功和失败的提示调用方自己管 |
-| 把抛出的错拆成字段或一句话 | `errorFields` / `errorMessage`（`src/utils/errorText.ts`）。打日志能直接交 Error 本身就直接交 |
-| 这是不是 Mac / Windows | `src/utils/platform.ts` |
-| 播放队列、播放结构适配 | `src/services/playbackAdapters.ts`、`src/utils/appPlaybackHelpers.ts` |
-| 两首歌是不是同一首、去重 | `src/utils/appPlaybackGuards.ts`（带 `sourceRef` / `providerId`，不只比 `song.id`） |
-| 在线歌曲的一切 | `src/services/onlineMusic/omni.ts`，见 `online-song-omni-routing` |
-| Navidrome / 本地音乐 | `src/services/navidromeService.ts`、`src/services/localMusicService.ts`；本地库索引 `src/utils/localLibraryIndex.ts` |
-| IndexedDB、队列预取 | `src/services/db.ts`、`src/services/prefetchService.ts` |
-| 同步服务 | `src/services/sync/*`（动作经 `syncCoordinator.ts`）。不直接对同步服务发 fetch，不直接读写主题同步 registry |
-| Stage / OBS / PlayerCap 的数据转换 | `src/utils/appStageHelpers.ts`、`src/utils/stagePlayerSnapshot.ts`、`src/utils/obs*.ts`、`src/utils/playerCap*.ts` |
-| app 级的 props、导航和动作组装 | `src/components/app/*/build*.ts`、`create*.ts`。不在 `App.tsx` 再抄一套映射 |
-| 设置、命令面板 | 见 `settings-feature-integration` |
+| 文字測量、換行、排版 | `@chenglou/pretext`（見下面“文字測量”） |
+| visualizer 的當前行、上一行、下一行、預熱視窗 | `src/components/visualizer/runtime.ts`（`useVisualizerRuntime` 等）。不重寫掃描邏輯 |
+| 一行歌詞視覺上何時結束、短行的快速 reveal | `src/utils/lyrics/renderHints.ts`。不直接假設 `line.endTime` 就是渲染結束時間 |
+| CJK 語義分組、sticky 標點、英文 contraction | `src/utils/lyrics/cjkSemanticLayout.ts` 的 layout units |
+| 按詞分詞 | `src/utils/lyrics/wordSegmentation.ts`（見下面“按詞分詞”） |
+| 逐字、逐 grapheme 的時間 | `src/utils/lyrics/graphemeTiming.ts`。不用字串搜尋猜重複詞、空格、標點的時間範圍 |
+| 字型棧、字重 | `src/utils/fontStacks.ts`；自定義字型 `src/services/customLyricsFont.ts`。CSS `fontFamily`、canvas `font`、pretext `fontSpec` 都從這裡取；字重規則見 `frontend-runtime-guardrails` |
+| 顏色混合、加 alpha | `src/utils/colorMix.ts` 的 `colorWithAlpha`、`mixColors`。不重寫 hex / rgb 解析 |
+| 主題、封面取色、快取 | `src/hooks/themeControllerState.ts`、`src/utils/colorExtractor.ts`、`src/services/themeCache.ts`、`src/services/coverCache.ts` |
+| 彈窗 | `src/components/shared/Sheet.tsx`（見下面“彈窗”） |
+| 長列表 | `react-window` 的 `List`、`useListRef`。佇列、字型列表、大量歌曲不用普通 `.map()` 渲染 |
+| 動畫 | `framer-motion`；高頻路徑見 `frontend-runtime-guardrails` |
+| 到應用外面開啟一個地址 | `openOutsideLink`（`src/utils/system/outsideLink.ts`）。不自己寫 `window.electron?.openExternalUrl` 或 `window.open` |
+| 把文字放上剪貼簿 | `copyText`（`src/utils/system/clipboard.ts`）。不直接寫 `navigator.clipboard`；成功和失敗的提示呼叫方自己管 |
+| 把丟擲的錯拆成欄位或一句話 | `errorFields` / `errorMessage`（`src/utils/errorText.ts`）。打日志能直接交 Error 本身就直接交 |
+| 這是不是 Mac / Windows | `src/utils/platform.ts` |
+| 播放佇列、播放結構適配 | `src/services/playbackAdapters.ts`、`src/utils/appPlaybackHelpers.ts` |
+| 兩首歌是不是同一首、去重 | `src/utils/appPlaybackGuards.ts`（帶 `sourceRef` / `providerId`，不只比 `song.id`） |
+| 線上歌曲的一切 | `src/services/onlineMusic/omni.ts`，見 `online-song-omni-routing` |
+| Navidrome / 本機音樂 | `src/services/navidromeService.ts`、`src/services/localMusicService.ts`；本地庫索引 `src/utils/localLibraryIndex.ts` |
+| IndexedDB、佇列預取 | `src/services/db.ts`、`src/services/prefetchService.ts` |
+| 同步服務 | `src/services/sync/*`（動作經 `syncCoordinator.ts`）。不直接對同步服務發 fetch，不直接讀寫主題同步 registry |
+| Stage / OBS / PlayerCap 的資料轉換 | `src/utils/appStageHelpers.ts`、`src/utils/stagePlayerSnapshot.ts`、`src/utils/obs*.ts`、`src/utils/playerCap*.ts` |
+| app 級的 props、導航和動作組裝 | `src/components/app/*/build*.ts`、`create*.ts`。不在 `App.tsx` 再抄一套映射 |
+| 設定、命令面板 | 見 `settings-feature-integration` |
 
-新数据流放哪，见 `file-modularization`。
+新資料流放哪，見 `file-modularization`。
 
-## 文字测量
+## 文字測量
 
 ```ts
 import { prepareWithSegments, layoutWithLines } from '@chenglou/pretext';
@@ -53,13 +53,13 @@ const prepared = prepareWithSegments(text, fontSpec);
 const layout = layoutWithLines(prepared, maxWidth, lineHeightPx);
 ```
 
-`text.length * fontSize` 只能当 fallback，不当主测量逻辑。
+`text.length * fontSize` 只能當 fallback，不當主測量邏輯。
 
-### 测量必须和真实渲染结构一致
+### 測量必須和真實渲染結構一致
 
-`prepareWithSegments(fullText, fontSpec)` 把整行当成一个可以任意断开的字符串，只有 DOM 里这行也是普通 inline 文本流时才成立。
+`prepareWithSegments(fullText, fontSpec)` 把整行當成一個可以任意斷開的字串，只有 DOM 裡這行也是普通 inline 文本流時才成立。
 
-渲染时把每个词包成 `display: inline-block`（逐字扫光、逐词上色、chip 都会这样）时，它是原子行内盒，内部不断行，浏览器只能在 token 之间断。中日文词间没有空格，pretext 会在任意字之间断，行数会少算一两行，预留高度不够，多出来的行压到下一个区块。这时用 rich-inline，把原子 token 标成 `break: 'never'`：
+渲染時把每個詞包成 `display: inline-block`（逐字掃光、逐詞上色、chip 都會這樣）時，它是原子行內盒，內部不斷行，瀏覽器只能在 token 之間斷。中日文詞間沒有空格，pretext 會在任意字之間斷，行數會少算一兩行，預留高度不夠，多出來的行壓到下一個區塊。這時用 rich-inline，把原子 token 標成 `break: 'never'`：
 
 ```ts
 import { measureRichInlineStats, prepareRichInline, type RichInlineItem } from '@chenglou/pretext/rich-inline';
@@ -72,39 +72,39 @@ const items: RichInlineItem[] = tokens.map(token => ({
 const { lineCount } = measureRichInlineStats(prepareRichInline(items), maxWidthPx);
 ```
 
-参考实现：`measureLyricLineStats`（`src/components/visualizer/monet/monetLyricsModel.ts`）。
+參考實現：`measureLyricLineStats`（`src/components/visualizer/monet/monetLyricsModel.ts`）。
 
-其它要对齐的地方：
+其它要對齊的地方：
 
-- **`whiteSpace`**：`prepare()` / `prepareWithSegments()` 默认按 `white-space: normal`。DOM 上写了 `whitespace-pre-wrap` 就传 `{ whiteSpace: 'pre-wrap' }`，否则连续空格被折叠，行数少算。
-- **`letterSpacing` / `wordBreak`**：CSS 上有 `letter-spacing`、`word-break: keep-all` 时同样作为 options 传进去。
-- **零宽字符挡不住断行**：U+2060、U+FEFF 宽度为 0，断点照旧。要原子性就用 rich-inline 的 `break: 'never'`。
-- **超宽 token 仍不准**：token 自然宽度超过列宽时，浏览器对 `inline-block` 是溢出而不是内部换行，rich-inline 没有建模。这种情形不靠测量值，改用内容自撑高度。
-- **`system-ui` 不可靠**：pretext 不保证对 `system-ui` 的精度，字体栈里优先落到具名字体。
-- **单测要 mock 子路径**：`vi.mock('@chenglou/pretext')` 不覆盖 `@chenglou/pretext/rich-inline`，两个都要 mock，否则 node 环境抛 `Text measurement requires OffscreenCanvas or a DOM canvas context.`。
+- **`whiteSpace`**：`prepare()` / `prepareWithSegments()` 預設按 `white-space: normal`。DOM 上寫了 `whitespace-pre-wrap` 就傳 `{ whiteSpace: 'pre-wrap' }`，否則連續空格被摺疊，行數少算。
+- **`letterSpacing` / `wordBreak`**：CSS 上有 `letter-spacing`、`word-break: keep-all` 時同樣作為 options 傳進去。
+- **零寬字元擋不住斷行**：U+2060、U+FEFF 寬度為 0，斷點照舊。要原子性就用 rich-inline 的 `break: 'never'`。
+- **超寬 token 仍不准**：token 自然寬度超過列寬時，瀏覽器對 `inline-block` 是溢位而不是內部換行，rich-inline 沒有建模。這種情形不靠測量值，改用內容自撐高度。
+- **`system-ui` 不可靠**：pretext 不保證對 `system-ui` 的精度，字型棧裡優先落到具名字型。
+- **單測要 mock 子路徑**：`vi.mock('@chenglou/pretext')` 不覆蓋 `@chenglou/pretext/rich-inline`，兩個都要 mock，否則 node 環境拋 `Text measurement requires OffscreenCanvas or a DOM canvas context.`。
 
-## 按词分词
+## 按詞分詞
 
-歌词按词分词只有一个入口 `src/utils/lyrics/wordSegmentation.ts`：`segmentLyricWords(line)`（有用户保存的精细分词就用它，否则 `Intl.Segmenter`）、没有 `Line` 时的 `segmentTextWords(text)`。
+歌詞按詞分詞只有一個入口 `src/utils/lyrics/wordSegmentation.ts`：`segmentLyricWords(line)`（有使用者儲存的精細分詞就用它，否則 `Intl.Segmenter`）、沒有 `Line` 時的 `segmentTextWords(text)`。
 
-不在别处写 `new Intl.Segmenter(..., { granularity: 'word' })`：用户保存的精细分词（命令 `lyric-segmentation`）只有经过这个入口才生效。`granularity: 'grapheme'` 不在此列，走 `graphemeTiming.ts`。
+不在別處寫 `new Intl.Segmenter(..., { granularity: 'word' })`：使用者儲存的精細分詞（命令 `lyric-segmentation`）只有經過這個入口才生效。`granularity: 'grapheme'` 不在此列，走 `graphemeTiming.ts`。
 
-新的按词排版的 visualizer 在 `entry.tsx` 上标 `usesWordSegmentation: true`，面板快捷按钮和命令的可用性读这个字段。
+新的按詞排版的 visualizer 在 `entry.tsx` 上標 `usesWordSegmentation: true`，面板快捷按鈕和命令的可用性讀這個欄位。
 
-## 颜色
+## 顏色
 
-组件颜色从当前 `Theme` / `DualTheme` 派生（`theme.backgroundColor`、`primaryColor`、`accentColor`、`secondaryColor`），不把只适合一种明暗背景的固定 hex / rgba 写死成主色；alpha、shadow、gradient 也从主题色用 `colorWithAlpha` / `mixColors` 生成。明暗两套都要有可读的对比。
+元件顏色從當前 `Theme` / `DualTheme` 派生（`theme.backgroundColor`、`primaryColor`、`accentColor`、`secondaryColor`），不把只适合一种明暗背景的固定 hex / rgba 寫死成主色；alpha、shadow、gradient 也從主題色用 `colorWithAlpha` / `mixColors` 生成。明暗兩套都要有可讀的對比。
 
-## 弹窗
+## 彈窗
 
-弹窗的外框只有 `src/components/shared/Sheet.tsx`。Esc 只关最上面一层、焦点进出、明暗主题和动效都在外框里，新弹窗不自己写遮罩和键盘监听。
+彈窗的外框只有 `src/components/shared/Sheet.tsx`。Esc 只關最上面一層、焦點進出、明暗主題和動效都在外框裡，新彈窗不自己寫遮罩和鍵盤監聽。
 
-- 一句话加两个按钮的确认：`ConfirmDialog`；会删除或覆盖东西的传 `confirmVariant="danger"`。
-- 异步流程中间要问一句：`useConfirmDialog`（`await ask(...)` 得到 true / false）。
-- 带标题、说明和自己内容的弹窗：`ThemedDialog`，底部按钮用 `SheetButton`。
-- 不用浏览器自带的 `confirm()` / `alert()` / `prompt()`；只是告知结果用 `setStatusMessage`。
+- 一句話加兩個按鈕的確認：`ConfirmDialog`；會刪除或覆蓋東西的傳 `confirmVariant="danger"`。
+- 非同步流程中間要問一句：`useConfirmDialog`（`await ask(...)` 得到 true / false）。
+- 帶標題、說明和自己內容的彈窗：`ThemedDialog`，底部按鈕用 `SheetButton`。
+- 不用瀏覽器自帶的 `confirm()` / `alert()` / `prompt()`；只是告知結果用 `setStatusMessage`。
 
-## 验证
+## 驗證
 
-- 纯工具、歌词、颜色、字体：补或跑相关 Vitest 单测。
-- service 改动：照现有 service 单测或相邻的 mock 写法，不打真实的外部服务。
+- 純工具、歌詞、顏色、字型：補或跑相關 Vitest 單測。
+- service 改動：照現有 service 單測或相鄰的 mock 寫法，不打真實的外部服務。

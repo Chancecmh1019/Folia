@@ -3,8 +3,8 @@ import type { ProbeDefinition } from './definition';
 import type { BravaisKindsProbeProps } from './bravais-kinds/BravaisKindsProbe';
 
 // dev/probes/bravaisKinds.probe.tsx
-// bravais 磁贴种类区分（书脊 / 双色调人像，设计稿 §7.7）的探针登记。主体在 bravais-kinds/ 里，按需加载：探针 registry 是
-// eager glob，静态 import BravaisStage 会把 bravais 的样式带进每一个探针页面。
+// bravais 磁貼種類區分（書脊 / 雙色調人像，設計稿 §7.7）的探針登記。主體在 bravais-kinds/ 裡，按需載入：探針 registry 是
+// eager glob，靜態 import BravaisStage 會把 bravais 的樣式帶進每一個探針頁面。
 
 const BravaisKindsProbe = React.lazy(() => import('./bravais-kinds/BravaisKindsProbe'));
 

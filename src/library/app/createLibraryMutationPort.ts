@@ -15,9 +15,9 @@ import { localCollectionCovers } from '../core/collection/cover/localCollectionC
 import { openFoliaExportDialog, openFoliaTransferDialog } from '../../components/folia-playlists/foliaPlaylistDialogStore';
 
 // src/library/app/createLibraryMutationPort.ts
-// 把首页 surface 上的来源动作装配成 Library Core 的变更端口：本地曲库与 Navidrome 的读写、
-// 宿主挂载的对话框（实体编辑、整理、匹配、集合封面、歌单排序）、账户刷新与应用内通知。实现原样搬自 GridViewOverlayHost 的 sourceActions，
-// 行为不变；在线集合的变更不在这里（控制器经由 omni 完成）。
+// 把首頁 surface 上的來源動作裝配成 Library Core 的變更埠：本地曲庫與 Navidrome 的讀寫、
+// 宿主掛載的對話方塊（實體編輯、整理、匹配、集合封面、歌單排序）、賬戶重新整理與應用內通知。實現原樣搬自 GridViewOverlayHost 的 sourceActions，
+// 行為不變；線上集合的變更不在這裡（控制器經由 omni 完成）。
 
 type MutationSurface = Pick<
     HomeSurfaceProps,
@@ -83,7 +83,7 @@ export const createLibraryMutationPort = ({
                 await surface.onRefreshLocalSongs();
                 return;
             }
-            // 歌单 id 不会再出现：它的自定义封面一并删掉（失败只记一行，歌单已经删了）。
+            // 歌單 id 不會再出現：它的自定義封面一併刪掉（失敗只記一行，歌單已經刪了）。
             const coverKey = localCollectionCoverKey({ type: 'playlist', id: playlistId, playlistId });
             if (coverKey) {
                 void localCollectionCovers.clear(coverKey).catch(error => (
@@ -96,7 +96,7 @@ export const createLibraryMutationPort = ({
             const playlist = surface.localPlaylists.find(item => item.id === playlistId);
             if (playlist) dialogs.reorderPlaylist(playlist);
         },
-        // 只是打开宿主的导出对话框（选保存格式：JSON 是全的，M3U8 只装得下本地文件），下载与提示都在那里。
+        // 只是開啟宿主的匯出對話方塊（選儲存格式：JSON 是全的，M3U8 只裝得下本地檔案），下載與提示都在那裡。
         exportPlaylist: (playlistId) => {
             if (surface.localPlaylists.some(item => item.id === playlistId)) openFoliaExportDialog(playlistId);
         },
@@ -104,7 +104,7 @@ export const createLibraryMutationPort = ({
             await removeFoliaPlaylistEntries(playlistId, entryKeys);
         },
     },
-    // 转存与从原歌单更新：只是打开宿主的对话框（FoliaTransferDialog），读原歌单、问音源、写歌单都在那里。
+    // 轉存與從原歌單更新：只是開啟宿主的對話方塊（FoliaTransferDialog），讀原歌單、問音源、寫歌單都在那裡。
     folia: {
         saveCollection: collection => openFoliaTransferDialog({ mode: 'save', collection }),
         refreshFromOrigin: playlistId => openFoliaTransferDialog({ mode: 'refresh', playlistId }),

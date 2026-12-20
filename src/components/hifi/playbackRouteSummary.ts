@@ -1,11 +1,11 @@
 import type { HifiSignalPath } from '../../types/hifi';
 import type { webAudioSignal } from './webAudioSignal';
 
-// 信号链路入口和 Web 面板上的一词概括：原生直通 / 原生处理 / 原生（未确认）/ 转码播放 / Web 引擎；没有音频时为 null。
+// 訊號鏈路入口和 Web 面板上的一詞概括：原生直通 / 原生處理 / 原生（未確認）/ 轉碼播放 / Web 引擎；沒有音訊時為 null。
 
 export type PlaybackRouteSummary = 'nativePassthrough' | 'nativeProcessed' | 'nativeUnconfirmed' | 'transcoded' | 'webEngine';
 
-/** HiFi 路线按结论分直通和处理（经 PipeWire 的采样率直通也算处理）；Web 路线按当前源是不是 Folia 的转码副本分。 */
+/** HiFi 路線按結論分直通和處理（經 PipeWire 的取樣率直通也算處理）；Web 路線按當前源是不是 Folia 的轉碼副本分。 */
 export const playbackRouteSummary = (
     hifiPath: HifiSignalPath | null,
     web: ReturnType<typeof webAudioSignal>,

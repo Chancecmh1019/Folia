@@ -58,16 +58,16 @@ type AppOverlaysAmbient = {
     prevTrackLabel: string;
     nextTrackLabel: string;
     /**
-     * now playing 卡片（playing-toast 样式）的封面。
+     * now playing 卡片（playing-toast 樣式）的封面。
      *
-     * 混音期间必须和上面的 `currentSong` 描述同一首歌，所以调用方传的是冻结画面里的那张，不是实时的。
-     * 也不要在这儿补 `cachedCoverUrl` 兜底：混音中冻结封面为 null 是「这首歌本来就没有封面」的合法
-     * 取值，退回实时缓存等于把下一首的封面贴到上一首的标题下面。
+     * 混音期間必須和上面的 `currentSong` 描述同一首歌，所以呼叫方傳的是凍結畫面裡的那張，不是即時的。
+     * 也不要在這兒補 `cachedCoverUrl` 兜底：混音中凍結封面為 null 是「這首歌本來就沒有封面」的合法
+     * 取值，退回即時快取等於把下一首的封面貼到上一首的標題下面。
      */
     coverUrl: string | null;
     stageTrackPillMode: 'auto' | 'always' | 'never';
     stageTrackPillTimeoutSec: number;
-    /** 卡片上的两种动作各自的无障碍名字 */
+    /** 卡片上的兩種動作各自的無障礙名字 */
     stageTrackPillOpenPlayerLabel: string;
     stageTrackPillOpenSongCardLabel: string;
     stageTrackPillFocusLatticeLabel: string;
@@ -89,9 +89,9 @@ export type AppOverlaysDeps = {
     handleSearchResultArtistOpen: SearchOverlayProps['onOpenArtist'];
     handleSearchResultAlbumOpen: SearchOverlayProps['onOpenAlbum'];
     handleSearchResultCollectionOpen: SearchOverlayProps['onOpenCollection'];
-    /** 搜索结果按当前本地曲库目录重算展示（见 SearchWorkspace 的同名 prop）。 */
+    /** 搜尋結果按當前本地曲庫目錄重算展示（見 SearchWorkspace 的同名 prop）。 */
     resolveSearchResultDisplay: NonNullable<SearchOverlayProps['resolveTrackDisplay']>;
-    /** 本地曲库里有没有歌（搜索页据此列不列「本地」来源）。 */
+    /** 本地曲庫裡有沒有歌（搜尋頁據此列不列「本地」來源）。 */
     hasLocalSongs: boolean;
     devDebugSnapshot: any;
     effectiveLoopMode: 'off' | 'all' | 'one';
@@ -115,13 +115,13 @@ export type AppOverlaysDeps = {
     isDisplaySongLiked: boolean;
     invokeCommandById: (commandId: string) => void;
     canInvokeCommandById: (commandId: string) => boolean;
-    /** 自动切歌预览（下一首）；isNextUp 时整卡展示它 */
+    /** 自動切歌預覽（下一首）；isNextUp 時整卡展示它 */
     stageNextUp: { title: string; artist: string | null; coverUrl: string | null; album?: string | null } | null;
-    /** 预览态：接下来播放标签 + 挂起 auto 隐藏计时。这里只算混音；普通曲末的倒计时由 AppOverlays 从 trackEndCountdownStore 补上 */
+    /** 預覽態：接下來播放標籤 + 掛起 auto 隱藏計時。這裡只算混音；普通曲末的倒計時由 AppOverlays 從 trackEndCountdownStore 補上 */
     stageIsNextUp: boolean;
-    /** 当前页面 + 显示模式允许卡片在场（歌词页总是，首页看设置）；App 里算好的单一来源 */
+    /** 當前頁面 + 顯示模式允許卡片在場（歌詞頁總是，首頁看設定）；App 裡算好的單一來源 */
     stageTrackPillOnScreen: boolean;
-    /** 点卡片时展开右侧面板的歌曲卡片（切到 cover 页并打开） */
+    /** 點卡片時展開右側面板的歌曲卡片（切到 cover 頁並開啟） */
     openSongCardPanel: () => void;
 };
 
@@ -309,7 +309,7 @@ export const buildAppOverlaysModel = ({
                 slotSecondary: playerControlSlotSecondary,
                 slotContext: playerControlSlotContext,
                 onCommitBottomBarOffset: onCommitPlayerBottomBarOffset,
-                // 紧凑档（窗口窄于 960）里卡片收进胶囊左端：同一份数据、同一个“能不能在这一页出现”的判断。
+                // 緊湊檔（視窗窄於 960）裡卡片收進膠囊左端：同一份資料、同一個“能不能在這一頁出現”的判斷。
                 card: nowPlayingToast
                     ? {
                         song: nowPlayingToast.song,

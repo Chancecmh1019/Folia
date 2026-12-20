@@ -7,10 +7,10 @@ import type { HanabiProgram } from './hanabiProgram';
 import type { HanabiTextures, HanabiTuning, PixiModule } from './types';
 
 // src/components/visualizer/hanabi/hanabiCreditsLayer.ts
-// 运行时里的片尾卡层（同绘光的 lumiereCreditsLayer）：最后一句唱完前几秒才建，歌曲信息、主题、尺寸或 tuning 变了就作废，
-// 下次需要时再建。纯音乐（lyricEndTime 为 null）与没有任何歌曲信息时没有片尾卡，歌词也不会淡出。
+// 執行時裡的片尾卡層（同繪光的 lumiereCreditsLayer）：最後一句唱完前幾秒才建，歌曲資訊、主題、尺寸或 tuning 變了就作廢，
+// 下次需要時再建。純音樂（lyricEndTime 為 null）與沒有任何歌曲資訊時沒有片尾卡，歌詞也不會淡出。
 
-/** 最后一句唱完前多少秒开始预建。 */
+/** 最後一句唱完前多少秒開始預建。 */
 const PREBUILD_SECONDS = 4;
 
 const INACTIVE: CreditsFrame = { active: false, lyricAlpha: 1, lyricBlur: 0, posterAlpha: 0, posterOffsetY: 0, posterScale: 1 };
@@ -56,7 +56,7 @@ export class HanabiCreditsLayer {
         return hasHanabiCredits(toSongMetadata(metadata));
     }
 
-    /** 片尾时间线帧；没有片尾卡时恒为 inactive（歌词不淡出）。 */
+    /** 片尾時間線幀；沒有片尾卡時恆為 inactive（歌詞不淡出）。 */
     resolveFrame(time: number, program: HanabiProgram, metadata: HanabiCreditsMetadata): CreditsFrame {
         if (program.lyricEndTime === null || !this.hasMetadata(metadata)) return INACTIVE;
         this.lyricEndTime = program.lyricEndTime;
@@ -86,7 +86,7 @@ export class HanabiCreditsLayer {
         this.holder.pivot.set(context.width / 2, context.height / 2);
     }
 
-    /** 片尾卡以画面中心缩放、上下偏移；没激活时整层不画。 */
+    /** 片尾卡以畫面中心縮放、上下偏移；沒啟用時整層不畫。 */
     update(time: number, frame: CreditsFrame, width: number, height: number) {
         const credits = this.credits;
         this.holder.visible = Boolean(credits) && frame.active && frame.posterAlpha > 0.002;
@@ -97,7 +97,7 @@ export class HanabiCreditsLayer {
         credits.update(time - this.lyricEndTime);
     }
 
-    /** 作废当前片尾卡（下次需要时重建）。 */
+    /** 作廢當前片尾卡（下次需要時重建）。 */
     invalidate() {
         if (!this.credits) return;
         const credits = this.credits;

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 chthollyphile
 // src/components/visualizer/pixiFilterVertex.ts
-// Pixi 8 自定义 Filter 共用的顶点着色器：把单位方块铺到 filter 的输出区域上，并按输入纹理尺寸换算 vTextureCoord。
-// 各模式的 filter 只写自己的片元着色器，顶点阶段统一用这一份。
+// Pixi 8 自定義 Filter 共用的頂點著色器：把單位方塊鋪到 filter 的輸出區域上，並按輸入紋理尺寸換算 vTextureCoord。
+// 各模式的 filter 只寫自己的片元著色器，頂點階段統一用這一份。
 
 export const PIXI_FILTER_VERTEX = `
 in vec2 aPosition;

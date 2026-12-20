@@ -1,11 +1,11 @@
 import { RISKS } from '../risk.mjs';
 import { VERDICTS } from './machine.mjs';
 // packages/coven/src/aeolian/intake.mjs
-// worker 第一轮给出的结论（回复、缺信息、重复、实现、交给维护者）怎么核对。提示和契约的部分在 implement.mjs。
-// 不合格按 D851 处理，不猜。
+// worker 第一輪給出的結論（回覆、缺資訊、重複、實現、交給維護者）怎麼核對。提示和契約的部分在 implement.mjs。
+// 不合格按 D851 處理，不猜。
 
 /**
- * 结论合不合格。合格时返回规整后的结论，否则抛错（D851）。
+ * 結論合不合格。合格時返回規整後的結論，否則拋錯（D851）。
  * @param {any} json
  * @param {{ number: number, candidates: number[] }} context
  */

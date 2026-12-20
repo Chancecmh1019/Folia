@@ -14,7 +14,7 @@ export default defineVisualizerBackground({
     order: 50,
     labelKey: 'options.visualizerBackgroundModeSora',
     labelFallback: 'Sora',
-    // 空：稀疏星点
+    // 空：稀疏星點
     glyph: (
         <>
             <path d="M12 5.5l1.2 2.9 2.9 1.2-2.9 1.2L12 13.7l-1.2-2.9-2.9-1.2 2.9-1.2z" />
@@ -24,7 +24,7 @@ export default defineVisualizerBackground({
     command: {
         title: 'Background: Sora',
         description: 'Switch background to Sora (starry sky) layout',
-        keywords: ['sora', 'starry sky', 'star', '星空', '空', '背景切换到 空', '背景切换到空', '背景切换到Sora', '背景切换到星空'],
+        keywords: ['sora', 'starry sky', 'star', '星空', '空', '背景切換到 空', '背景切換到空', '背景切換到Sora', '背景切換到星空'],
     },
     // No `song`: the stars draw the theme colours only, and blend to new ones in place (blendMs).
     // Blank mode never mounts the WebGL canvas: just a static black (night) / white (daylight) frame.

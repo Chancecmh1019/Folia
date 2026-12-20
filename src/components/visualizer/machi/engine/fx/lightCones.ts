@@ -3,8 +3,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { MachiColorBlend, MachiMaterials } from '../materials';
 
 // src/components/visualizer/machi/engine/fx/lightCones.ts
-// 雨雾里看得见的光柱：场景给几束开口圆锥（路灯往下、罩棚灯……），合成一个 draw call，加色混合、不写深度；
-// 越靠灯头越亮，越靠锥面边缘越淡（按法线与视线的夹角），再叠一点缓慢流动的噪声像雨雾里的光。
+// 雨霧裡看得見的光柱：場景給幾束開口圓錐（路燈往下、罩棚燈……），合成一個 draw call，加色混合、不寫深度；
+// 越靠燈頭越亮，越靠錐面邊緣越淡（按法線與視線的夾角），再疊一點緩慢流動的噪聲像雨霧裡的光。
 
 const VERTEX = /* glsl */ `
 varying vec2 vUv;
@@ -20,7 +20,7 @@ void main() {
     vWorld = world.xyz;
     vec4 view = viewMatrix * world;
     vNormalView = normalize(normalMatrix * normal);
-    // 正交投影：视线方向处处一样。
+    // 正交投影：視線方向處處一樣。
     vViewDir = vec3(0.0, 0.0, 1.0);
     gl_Position = projectionMatrix * view;
 }
@@ -44,7 +44,7 @@ float cNoise(vec2 p) {
 }
 void main() {
     float facing = abs(dot(normalize(vNormalView), vViewDir));
-    // 插值出来的 uv 可能是极小的负数，pow 的底必须夹到非负，否则 D3D 下得到 NaN，bloom 会把它铺满全屏。
+    // 插值出來的 uv 可能是極小的負數，pow 的底必須夾到非負，否則 D3D 下得到 NaN，bloom 會把它鋪滿全屏。
     float axial = pow(clamp(vUv.y, 0.0, 1.0), 1.6);
     float haze = 0.7 + 0.6 * cNoise(vec2(vWorld.x * 1.3 + vWorld.z, vWorld.y * 2.0 - uTime * 0.6));
     float alpha = facing * facing * axial * haze * vGain * uLevel;
@@ -54,7 +54,7 @@ void main() {
 }
 `;
 
-/** 一束光柱：从 apex（灯头）指向 target，底面半径与亮度。 */
+/** 一束光柱：從 apex（燈頭）指向 target，底面半徑與亮度。 */
 export interface MachiLightCone {
     apex: THREE.Vector3;
     target: THREE.Vector3;
@@ -62,10 +62,10 @@ export interface MachiLightCone {
     gain: number;
 }
 
-/** 一个从 apex 指向 target 的开口圆锥（uv.y：灯头处为 1）。 */
+/** 一個從 apex 指向 target 的開口圓錐（uv.y：燈頭處為 1）。 */
 const cone = (apex: THREE.Vector3, target: THREE.Vector3, radius: number, gain: number) => {
     const height = apex.distanceTo(target);
-    // ConeGeometry 的尖在 +h/2、底在 -h/2：往下挪半个高，尖落在原点，轴朝 -y，再转向 target。
+    // ConeGeometry 的尖在 +h/2、底在 -h/2：往下挪半個高，尖落在原點，軸朝 -y，再轉向 target。
     const geometry = new THREE.ConeGeometry(radius, height, 20, 1, true);
     geometry.translate(0, -height / 2, 0);
     const direction = target.clone().sub(apex).normalize();

@@ -6,9 +6,9 @@ import type { LibraryHomeGroupView } from '../../../core/home/homeModel.contract
 import type { LibraryHomeExtraTab } from '../../../core/suite/suite.contract';
 
 // src/library/suites/grid/home/Grid3DHomeTabs.tsx
-// 网格首页顶部的胶囊：首页两级页签的一级那一排——Folia、当前在线音源（名字跟着当前音源，只是一个页签；换音源在账户 / 登录窗口里做）、本地、
-// Navidrome，后面接模组的首页页面、舞台与队列拼贴这几个「去哪儿」。二级页签在它正下方的小胶囊里（GridViewTabs：
-// 在线组的歌单 / 推荐 / 探索 / 专辑，本地与 Navidrome 的 section）。数据都是 Grid3D 给的，这里只画。
+// 網格首頁頂部的膠囊：首頁兩級頁籤的一級那一排——Folia、當前線上音源（名字跟著當前音源，只是一個頁籤；換音源在賬戶 / 登入窗口裡做）、本地、
+// Navidrome，後面接模組的首頁頁面、舞臺與佇列拼貼這幾個「去哪兒」。二級頁簽在它正下方的小膠囊裡（GridViewTabs：
+// 線上組的歌單 / 推薦 / 探索 / 專輯，本地與 Navidrome 的 section）。資料都是 Grid3D 給的，這裡只畫。
 
 const HIGHLIGHT_LAYOUT_ID = 'home-active-tab-pill-desktop';
 
@@ -18,7 +18,7 @@ type Grid3DHomeTabsProps = {
     extraTabs?: readonly LibraryHomeExtraTab[];
     isDaylight: boolean;
     stage: { enabled: boolean; active: boolean; open?: () => void };
-    /** 队列拼贴（或探索页上的探索拼贴）的入口；不该出现时为 null。 */
+    /** 佇列拼貼（或探索頁上的探索拼貼）的入口；不該出現時為 null。 */
     lattice: { explore: boolean; open: () => void } | null;
 };
 
@@ -37,7 +37,7 @@ export const Grid3DHomeTabs: React.FC<Grid3DHomeTabsProps> = ({
 
     return (
         <div className={`relative ${navPillBg} backdrop-blur-md p-1 rounded-3xl scale-90 md:scale-100 origin-center max-w-full`}>
-            {/* 窄窗口里放不下一行时折成两行（圆角是 3xl：一行时仍是胶囊形）。 */}
+            {/* 窄窗口裡放不下一行時折成兩行（圓角是 3xl：一行時仍是膠囊形）。 */}
             <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-0" role="navigation">
                 {groups.map((group) => {
                     return (
@@ -58,7 +58,7 @@ export const Grid3DHomeTabs: React.FC<Grid3DHomeTabsProps> = ({
                                         transition={{ type: 'spring', stiffness: 460, damping: 36, mass: 0.9 }}
                                     />
                                 )}
-                                {/* 在线组的名字是音源的名字，长短不定：太长的截断，全名在 title。 */}
+                                {/* 線上組的名字是音源的名字，長短不定：太長的截斷，全名在 title。 */}
                                 <span className="relative z-10 block max-w-[9rem] truncate">{group.label}</span>
                             </button>
                         </span>
@@ -79,12 +79,12 @@ export const Grid3DHomeTabs: React.FC<Grid3DHomeTabsProps> = ({
                         <span className="relative z-10">{t('home.stage')}</span>
                     </button>
                 )}
-                {/* 播放队列的海报视图和 Stage 一样属于「去哪儿」，所以它在这一排，
-                    而不是标题旁的工具图标。没有在播歌曲时队列也是空的，直接不出现。
-                    平时只占一个图标的宽度，指针悬停或键盘聚焦时才展开文字——这一排
-                    已经有几个内容 tab，多一个常驻文字就把胶囊撑得太长。点击始终直达。
-                    在「探索」页签上它打开的是同一面墙，铺的是探索页的条目（探索拼贴）：
-                    探索页有条目可铺时出现，不看有没有在播歌曲。 */}
+                {/* 播放佇列的海報檢視和 Stage 一樣屬於「去哪兒」，所以它在這一排，
+                    而不是標題旁的工具圖示。沒有在播歌曲時佇列也是空的，直接不出現。
+                    平時只佔一個圖示的寬度，指標懸停或鍵盤聚焦時才展開文字——這一排
+                    已經有幾個內容 tab，多一個常駐文字就把膠囊撐得太長。點選始終直達。
+                    在「探索」頁簽上它開啟的是同一面牆，鋪的是探索頁的條目（探索拼貼）：
+                    探索頁有條目可鋪時出現，不看有沒有在播歌曲。 */}
                 {lattice && (
                     <button
                         onClick={lattice.open}

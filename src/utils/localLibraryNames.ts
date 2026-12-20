@@ -60,10 +60,10 @@ export const getAlbumImportContextKey = (song: LocalSong, albumName: string): st
 );
 
 /**
- * 一首歌导入时的专辑上下文键（文件夹 + 导入的专辑名），没有专辑名时没有。
- * 每次写进 local_music 时重新算一遍存成带索引的 albumContextKey，导入归属按它找同文件夹的同名专辑，不用读整张表。
- * 存下来的是算好的值：改这个函数、getAlbumImportContextKey、getRelativeParentFolder 或 normalizeLocalLibraryName
- * 的结果，要同时升 appDatabase 的版本、在升级里重新回填，不然已存的键对不上，同文件夹消歧会悄悄失效。
+ * 一首歌匯入時的專輯上下文鍵（資料夾 + 匯入的專輯名），沒有專輯名時沒有。
+ * 每次寫進 local_music 時重新算一遍存成帶索引的 albumContextKey，匯入歸屬按它找同資料夾的同名專輯，不用讀整張表。
+ * 存下來的是算好的值：改這個函式、getAlbumImportContextKey、getRelativeParentFolder 或 normalizeLocalLibraryName
+ * 的結果，要同時升 appDatabase 的版本、在升級裡重新回填，不然已存的鍵對不上，同資料夾消歧會悄悄失效。
  */
 export const getLocalSongAlbumContextKey = (song: LocalSong): string | undefined => {
   const albumName = getImportedAlbumName(song);

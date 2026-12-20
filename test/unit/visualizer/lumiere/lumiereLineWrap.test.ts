@@ -16,8 +16,8 @@ import { segmentWords } from '@/components/visualizer/lumiere/text/wordStyle';
 import { installFakeTextMeasure } from './lumiereFixtures';
 
 // test/unit/visualizer/lumiere/lumiereLineWrap.test.ts
-// 歌词窗口的折行（lineWrap）：pretext 量宽、按词（含用户保存的分词）断开、标点黏着、两行均衡、竖排右起、折开后中心对齐、
-// 太长的单词才拆字、最多两行，以及「先给地方、再轻微缩小、最后才折」的判断。pretext 用假的 OffscreenCanvas 量字。
+// 歌詞視窗的折行（lineWrap）：pretext 量寬、按詞（含使用者儲存的分詞）斷開、標點黏著、兩行均衡、豎排右起、折開後中心對齊、
+// 太長的單詞才拆字、最多兩行，以及「先給地方、再輕微縮小、最後才折」的判斷。pretext 用假的 OffscreenCanvas 量字。
 installFakeTextMeasure();
 
 const HERO = 100;
@@ -25,7 +25,7 @@ const SPACING = 0.04;
 const measurer = createTextMeasurer('sans-serif', 500, SPACING);
 const LIMITS = { horizontal: 1e6, vertical: 1e6 };
 
-/** 与假字形条一致的逐字画布宽度（含字距），字号倍率统一为 1。 */
+/** 與假字形條一致的逐字畫布寬度（含字距），字號倍率統一為 1。 */
 const glyphsOf = (text: string) => Array.from(text).map(char => {
     const upright = isUprightGlyph(char);
     return { char, scale: 1, advance: HERO * ((char.trim() === '' ? 0.3 : upright ? 1 : 0.55) + SPACING), upright, jag: 0 };
@@ -36,7 +36,7 @@ const flow = (fullText: string, wordSegments?: string[], limits = LIMITS) => {
     return { words, flow: flowLine(measurer, glyphsOf(fullText), words, { heroPx: HERO, limits }) };
 };
 
-/** 每个字所在的行（列）：横排按行心 y、竖排按列心 x 分组，按阅读顺序编号。 */
+/** 每個字所在的行（列）：橫排按行心 y、豎排按列心 x 分組，按閱讀順序編號。 */
 const linesOf = (variant: LineVariant, orient: 0 | 1) => {
     const keys = variant.spots.map(spot => (orient === 0 ? spot.y : -spot.x));
     const order = [...new Set(keys)].sort((a, b) => a - b);
@@ -79,7 +79,7 @@ describe('折行：两行 / 两列', () => {
             const inWord = rows.slice(word.start, word.end);
             expect(new Set(inWord).size, word.text).toBe(1);
         }
-        // 用户分词 [3,3,4,2]：均衡的断点在「无边际」之后（6 | 6）。
+        // 使用者分詞 [3,3,4,2]：均衡的斷點在「無邊際」之後（6 | 6）。
         expect(rows).toEqual([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]);
     });
 
@@ -92,7 +92,7 @@ describe('折行：两行 / 两列', () => {
         const ys = [...new Set(wrapped.spots.map(spot => spot.y))].sort((a, b) => a - b);
         expect(ys[1]! - ys[0]!).toBeCloseTo(ROW_PITCH * HERO);
         expect(wrapped.across).toBeCloseTo(ROW_PITCH * HERO + HERO);
-        // 每行居中：首字左边与末字右边关于 0 对称。
+        // 每行居中：首字左邊與末字右邊關於 0 對稱。
         for (const r of [0, 1]) {
             const xs = wrapped.points.filter((_, index) => rows[index] === r).map(point => point.x);
             const half = (HERO * (1 + SPACING)) / 2;
@@ -124,7 +124,7 @@ describe('折行：两行 / 两列', () => {
     });
 
     it('折开后中心对齐：竖排各列的中心在同一条横线上，横排各行的中心在同一条竖线上', () => {
-        // 词长 3 / 3 / 4 / 4，均衡断开是 6 + 8：两段不一样长，才看得出是顶端对齐还是居中。
+        // 詞長 3 / 3 / 4 / 4，均衡斷開是 6 + 8：兩段不一樣長，才看得出是頂端對齊還是居中。
         const text = '迷失在无边际这幽深的森林啊呀';
         const segments = ['迷失在', '无边际', '这幽深的', '森林啊呀'];
         const { flow: [[, rows], [, columns]] } = flow(text, segments);
@@ -161,7 +161,7 @@ describe('折行：两行 / 两列', () => {
         const text = 'supercalifragilistic love';
         const whole = flow(text, undefined, LIMITS).flow[0][1];
         const rowsWhole = linesOf(whole, 0);
-        // 不拆：长词整个在第一行，love 在第二行。
+        // 不拆：長詞整個在第一行，love 在第二行。
         expect(new Set(rowsWhole.slice(0, 20)).size).toBe(1);
         const limit = HERO * 6;
         const split = flow(text, undefined, { horizontal: limit, vertical: limit }).flow[0][1];

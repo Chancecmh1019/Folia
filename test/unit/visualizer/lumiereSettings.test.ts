@@ -8,7 +8,7 @@ import { buildVisualSettingsConfig } from '@/services/obs/visualSettingsConfig';
 import { buildSyncedVisualSettings, readSyncableSettingsState } from '@/services/sync/settingsSnapshot';
 
 // test/unit/visualizer/lumiereSettings.test.ts
-// Verifies 绘光 tuning normalization, its appearance short-code round trip and the store setter/reset.
+// Verifies 繪光 tuning normalization, its appearance short-code round trip and the store setter/reset.
 const createLocalStorageMock = (): Storage => {
     const values = new Map<string, string>();
     return {
@@ -23,7 +23,7 @@ const createLocalStorageMock = (): Storage => {
     };
 };
 
-// render 留默认：旧的 lmt 短码不带它（见下面「分辨率与抗锯齿」一组），这样短码的测试都能整份比较。
+// render 留預設：舊的 lmt 短碼不帶它（見下面「解析度與抗鋸齒」一組），這樣短碼的測試都能整份比較。
 const NON_DEFAULT_TUNING: LumiereTuning = {
     render: { ...DEFAULT_LYRIC_RENDER_OVERRIDE },
     lightIntensity: 1.6,
@@ -127,7 +127,7 @@ describe('Lumiere appearance codec', () => {
 
     it('decodes an old short code without the darkField key to the default', () => {
         const encoded = compressConfig({ lumiereTuning: NON_DEFAULT_TUNING });
-        // 短码是 base64 的 JSON：解开、去掉 df（旧版本没有这个短键）再编回去。
+        // 短碼是 base64 的 JSON：解開、去掉 df（舊版本沒有這個短鍵）再編回去。
         const prefix = 'folia-theme://';
         const legacy = JSON.parse(atob(encoded.slice(prefix.length)));
         expect(legacy.lmt.df).toBe(0.25);

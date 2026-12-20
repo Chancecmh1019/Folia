@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
-/* Tailwind 自动扫描整个仓库找类名，而且在 dev 服务器的主线程上同步扫。dev/prototypes 里是独立的原型页面，
-   不用 Tailwind，却可能放着几 MB 的单行数据文件（fog-write/strokes.js 一行 4.4 MB），类名提取器碰上
-   这种文件要扫好几分钟，期间 dev 服务器一个请求都不回，页面和 Electron 窗口就一直停在开屏。 */
+/* Tailwind 自動掃描整個儲存庫找類名，而且在 dev 伺服器的主執行緒上同步掃。dev/prototypes 裡是獨立的原型頁面，
+   不用 Tailwind，卻可能放著幾 MB 的單行資料檔案（fog-write/strokes.js 一行 4.4 MB），類名提取器碰上
+   這種檔案要掃好幾分鐘，期間 dev 伺服器一個請求都不回，頁面和 Electron 視窗就一直停在開屏。 */
 @source not "../dev/prototypes";
 
 /* Folium mod stylesheets (registries.styles) live in this layer. Declaring it
@@ -10,10 +10,10 @@
    !important, independent of when a mod's <style> is injected. */
 @layer folium-mods;
 
-/* 全局字体栈（#659）：Tailwind 默认的 --font-sans / --font-serif 里没有任何 CJK 家族，中文只能靠系统回退。
-   Arch 系默认回退到文泉驿正黑，它的竖排度量是坏的（大量字形 advanceHeight = 0），Bravais 墙面等
-   writing-mode: vertical-rl 的中文会叠在同一点。这里在通用族之前补上与 src/utils/fontStacks.ts 一致的 CJK 家族，
-   拉丁文仍走原来的系统字体。 */
+/* 全域性字型棧（#659）：Tailwind 預設的 --font-sans / --font-serif 裡沒有任何 CJK 家族，中文只能靠系統回退。
+   Arch 系預設回退到文泉驛正黑，它的豎排度量是壞的（大量字形 advanceHeight = 0），Bravais 牆面等
+   writing-mode: vertical-rl 的中文會疊在同一點。這裡在通用族之前補上與 src/utils/fontStacks.ts 一致的 CJK 家族，
+   拉丁文仍走原來的系統字型。 */
 @theme {
   --font-cjk-sans: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans JP", "Source Han Sans JP";
   --font-cjk-serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", "Noto Serif JP", "Source Han Serif JP";
@@ -21,9 +21,9 @@
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, var(--font-cjk-serif), serif;
 }
 
-/* 越南语一个字母上常叠两个符号（ệ、ộ、ở）。中文 Windows 上 system-ui 解析成 Microsoft YaHei UI，没装 Inter 时
-   body 也落到 Microsoft YaHei；它们缺大部分越南语预组合字母，排版时拆成字母加组合符号，符号落在字母旁边。
-   界面是越南语时把越南语字形齐全的 Segoe UI 放到它们前面；别的系统没有 Segoe UI，照旧往后找（macOS 的 system-ui 本身就齐全）。 */
+/* 越南語一個字母上常疊兩個符號（ệ、ộ、ở）。中文 Windows 上 system-ui 解析成 Microsoft YaHei UI，沒裝 Inter 時
+   body 也落到 Microsoft YaHei；它們缺大部分越南語預組合字母，排版時拆成字母加組合符號，符號落在字母旁邊。
+   介面是越南語時把越南語字形齊全的 Segoe UI 放到它們前面；別的系統沒有 Segoe UI，照舊往後找（macOS 的 system-ui 本身就齊全）。 */
 :root:lang(vi) {
   --font-sans: "Segoe UI", ui-sans-serif, system-ui, var(--font-cjk-sans), sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
@@ -56,19 +56,19 @@ body:lang(vi) {
   font-family: 'Inter', "Segoe UI", system-ui, var(--font-cjk-sans), sans-serif;
 }
 
-/* 播放页空闲时隐藏鼠标指针。挂点在播放页的视觉层容器上，弹窗和浮动控件都在它外面，
-   不会被波及，所以不需要 !important。
-   后代选择器压得住 Tailwind 的 cursor-* 靠的不是特异性，而是这条规则**不在任何
-   @layer 里**：Tailwind v4 的工具类全在 @layer utilities 中，无层规则整体优先于有层
-   规则，与特异性无关（作用域内有 18 处 disabled:cursor-not-allowed，特异性比这条高）。
-   别把它挪进 @layer 或改写成 @utility，那会让这些元素在指针隐藏时露出光标。 */
+/* 播放頁空閒時隱藏滑鼠指標。掛點在播放頁的視覺層容器上，彈窗和浮動控制元件都在它外面，
+   不會被波及，所以不需要 !important。
+   後代選擇器壓得住 Tailwind 的 cursor-* 靠的不是特異性，而是這條規則**不在任何
+   @layer 裡**：Tailwind v4 的工具類全在 @layer utilities 中，無層規則整體優先於有層
+   規則，與特異性無關（作用域內有 18 處 disabled:cursor-not-allowed，特異性比這條高）。
+   別把它挪進 @layer 或改寫成 @utility，那會讓這些元素在指標隱藏時露出游標。 */
 .cursor-auto-hidden,
 .cursor-auto-hidden * {
   cursor: none;
 }
 
 /* The same layer, when the visualizer is put back in it after the entrance of a collection's
-   page that was opened from the wall (拼贴): it comes up in a fade and not in one frame, whatever
+   page that was opened from the wall (拼貼): it comes up in a fade and not in one frame, whatever
    is over it by then. Opacity alone, of the layer. When the class is set is wallLayer.ts's
    (`fadesIn`); with the wall's motion reduced it never is. */
 .visualizer-comes-up {
@@ -209,17 +209,17 @@ html[data-click-through='active'] body .click-through-interactive * {
   animation: remote-progress-transition-glow 2.4s ease-in-out infinite;
 }
 
-/* 降级状态由 useMotionSettingsStore 同步到 <html data-reduce-motion>，不再直接跟随系统偏好。
-   见 stores/useMotionSettingsStore.ts。 */
+/* 降級狀態由 useMotionSettingsStore 同步到 <html data-reduce-motion>，不再直接跟隨系統偏好。
+   見 stores/useMotionSettingsStore.ts。 */
 :root[data-reduce-motion~='uiMicroMotion'] .remote-progress-transition-glow {
   animation: none;
   opacity: 0.85;
   box-shadow: 0 0 6px 0 var(--transition-glow-color);
 }
 
-/* Grid 顶部标题的面板开关：用户第一次进入 grid 视图时，让开关自己呼吸几下并把
-   "展开"文案短暂推出来，把"标题可以点开左侧面板"这件事主动说一次。
-   两段动画都有固定的结束时间，跑完自动还原成 hover 控制的静止态，不需要计时器。 */
+/* Grid 頂部標題的面板開關：使用者第一次進入 grid 檢視時，讓開關自己呼吸幾下並把
+   "展開"文案短暫推出來，把"標題可以點開左側面板"這件事主動說一次。
+   兩段動畫都有固定的結束時間，跑完自動還原成 hover 控制的靜止態，不需要計時器。 */
 @keyframes grid-panel-toggle-hint {
 
   0%,
@@ -257,7 +257,7 @@ html[data-click-through='active'] body .click-through-interactive * {
   animation: grid-panel-toggle-hint-label 4.2s ease-in-out 1;
 }
 
-/* 关掉动画的用户改为静态展示文案，仍然拿得到这条提示。 */
+/* 關掉動畫的使用者改為靜態展示文案，仍然拿得到這條提示。 */
 :root[data-reduce-motion~='uiMicroMotion'] .grid-panel-toggle-hint {
   animation: none;
 }
@@ -268,9 +268,9 @@ html[data-click-through='active'] body .click-through-interactive * {
   opacity: 1;
 }
 
-/* 思索：自动进入下一章的读条。走 CSS 而不是 React state：它每帧都在变，
-   进 state 等于让整个教程层按帧重渲染，正是 frontend-runtime-guardrails 要挡的形状。
-   时长由内联的 animation-duration 给，因为它是 DSL 里的一个常量。 */
+/* 思索：自動進入下一章的讀條。走 CSS 而不是 React state：它每幀都在變，
+   進 state 等於讓整個教程層按幀重渲染，正是 frontend-runtime-guardrails 要擋的形狀。
+   時長由內聯的 animation-duration 給，因為它是 DSL 裡的一個常量。 */
 @keyframes ponder-next-cue-countdown {
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
@@ -283,12 +283,12 @@ html[data-click-through='active'] body .click-through-interactive * {
     transform-origin: left center;
 }
 
-/* 思索：骨架框逐个落位。
+/* 思索：骨架框逐個落位。
 
-   一进场整幅骨架整齐地出现在那里，读起来像一张静态插图；让它们按声明顺序错开几十毫秒
-   落位，眼睛才会跟着「先是这一页，再是页里的这几块」走一遍，和字幕的讲述顺序对上。
+   一進場整幅骨架整齊地出現在那裡，讀起來像一張靜態插圖；讓它們按宣告順序錯開幾十毫秒
+   落位，眼睛才會跟著「先是這一頁，再是頁裡的這幾塊」走一遍，和字幕的講述順序對上。
 
-   幅度压得很小：它是入场，不是表演，落位之后紧接着就是真正要看的那段演示。 */
+   幅度壓得很小：它是入場，不是表演，落位之後緊接著就是真正要看的那段演示。 */
 @keyframes ponder-skeleton-in {
     from { opacity: 0; transform: scale(0.97); }
     to { opacity: 1; transform: scale(1); }
@@ -302,8 +302,8 @@ html[data-click-through='active'] body .click-through-interactive * {
     animation: none;
 }
 
-/* 探索页：“换一批”时旧内容留在原地等新的，呼吸般地一明一暗表示正在读。
-   其余的移动都在 src/components/app/home/explore/exploreMotion.ts。 */
+/* 探索頁：“換一批”時舊內容留在原地等新的，呼吸般地一明一暗表示正在讀。
+   其餘的移動都在 src/components/app/home/explore/exploreMotion.ts。 */
 @keyframes explore-waiting {
     from { opacity: 1; }
     to { opacity: 0.72; }
@@ -318,18 +318,18 @@ html[data-click-through='active'] body .click-through-interactive * {
     animation: none;
 }
 
-/* 探索页：指针指着一个条目时，它的图片朝指针倾斜，一道高光跟着指针走。
-   指针在图片上的位置由 exploreTilt.ts 每帧写到 [data-explore-tilt] 上：--ex-rx / --ex-ry 是角度，
-   --ex-px / --ex-py 是 -1…1（左、上为负）。这里只负责画。
-   只有正在跟指针的那一张带 transform：不动的图片不该各占一个合成层。 */
+/* 探索頁：指標指著一個條目時，它的圖片朝指標傾斜，一道高光跟著指標走。
+   指標在圖片上的位置由 exploreTilt.ts 每幀寫到 [data-explore-tilt] 上：--ex-rx / --ex-ry 是角度，
+   --ex-px / --ex-py 是 -1…1（左、上為負）。這裡只負責畫。
+   只有正在跟指標的那一張帶 transform：不動的圖片不該各佔一個合成層。 */
 [data-explore-tilt] {
-    /* 指针离开后慢慢回正。抬起（translate）和原来一样快。 */
+    /* 指標離開後慢慢回正。抬起（translate）和原來一樣快。 */
     transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1), translate 300ms ease-out;
 }
 
 [data-explore-tilt][data-explore-tilting] {
     transform: perspective(900px) rotateX(var(--ex-rx, 0deg)) rotateY(var(--ex-ry, 0deg));
-    /* 跟着指针时只留很短的过渡，抹平两帧之间的跳动。 */
+    /* 跟著指標時只留很短的過渡，抹平兩幀之間的跳動。 */
     transition-duration: 140ms, 300ms;
 }
 
@@ -347,7 +347,7 @@ html[data-click-through='active'] body .click-through-interactive * {
     opacity: 1;
 }
 
-/* 图片上的播放钮比图片“高”一层：图片倾斜时它朝指针那边挪一点，不倾斜时回到原位。 */
+/* 圖片上的播放鈕比圖片“高”一層：圖片傾斜時它朝指標那邊挪一點，不傾斜時回到原位。 */
 .explore-float {
     transition: translate 140ms ease-out;
 }
@@ -356,7 +356,7 @@ html[data-click-through='active'] body .click-through-interactive * {
     translate: calc(var(--ex-px, 0) * 6px) calc(var(--ex-py, 0) * 6px);
 }
 
-/* 专辑封面后面的唱片：纹路、两道反光、中间的标签。滑出和转动写在元素自己的类名上。 */
+/* 專輯封面後面的唱片：紋路、兩道反光、中間的標籤。滑出和轉動寫在元素自己的類名上。 */
 .explore-record {
     background:
         radial-gradient(circle, #0c0c0d 0 2.5%, color-mix(in srgb, var(--text-primary) 55%, #0c0c0d) 3% 15%, transparent 15.5%),
@@ -365,10 +365,10 @@ html[data-click-through='active'] body .click-through-interactive * {
     box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 10px 22px -10px rgb(0 0 0 / 0.7);
 }
 
-/* 探索页：正在播放的那首歌。ExplorePlaying.tsx 把正在响的声音每帧写到它的条目上：
+/* 探索頁：正在播放的那首歌。ExplorePlaying.tsx 把正在響的聲音每幀寫到它的條目上：
    --ex-beat 是拍子，--ex-low / --ex-mid / --ex-high 是低、中、高三段的音量，都是 0…1。
-   暂停时这些变量不在，各处回到下面写的静止值。 */
-/* 两个放大量加起来，一张宽图每边多出不到 9 像素：一行图片四周只留了 8 像素。 */
+   暫停時這些變數不在，各處回到下面寫的靜止值。 */
+/* 兩個放大量加起來，一張寬圖每邊多出不到 9 畫素：一行圖片四周只留了 8 畫素。 */
 [data-explore-playing='sounding'] [data-explore-beat] {
     scale: calc(1 + var(--ex-beat, 0) * 0.03);
 }
@@ -410,7 +410,7 @@ html[data-click-through='active'] body .click-through-interactive * {
     transition: none;
 }
 
-/* 收藏星星：按下就是新状态，弹一下表示“记下了”。向平台发的请求在后台走，不让人等。 */
+/* 收藏星星：按下就是新狀態，彈一下表示“記下了”。向平臺發的請求在後臺走，不讓人等。 */
 @keyframes star-pop {
     0% { transform: scale(0.55); }
     60% { transform: scale(1.2); }
@@ -425,8 +425,8 @@ html[data-click-through='active'] body .click-through-interactive * {
     animation: none;
 }
 
-/* “定位正在播放的歌”按钮：按下时一圈光从按钮上散开，准星转一下落定，表示“去找了”。
-   歌单还没读完、要等后面的歌时，光圈一圈接一圈地散，直到找到或确定没有。 */
+/* “定位正在播放的歌”按鈕：按下時一圈光從按鈕上散開，準星轉一下落定，表示“去找了”。
+   歌單還沒讀完、要等後面的歌時，光圈一圈接一圈地散，直到找到或確定沒有。 */
 @keyframes locate-ring {
     from { transform: scale(1); opacity: 0.9; }
     to { transform: scale(1.9); opacity: 0; }
@@ -457,7 +457,7 @@ html[data-click-through='active'] body .click-through-interactive * {
     animation: none;
 }
 
-/* 不动的时候留一圈静止的光，仍然看得出还在找。 */
+/* 不動的時候留一圈靜止的光，仍然看得出還在找。 */
 :root[data-reduce-motion~='uiMicroMotion'] .locate-seeking {
     animation: none;
     opacity: 0.9;

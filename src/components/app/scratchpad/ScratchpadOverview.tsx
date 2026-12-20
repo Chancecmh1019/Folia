@@ -21,25 +21,25 @@ import { clientToLocal } from './scratchpadTilt';
 import type { ScratchpadPlayback, ScratchpadQueuePort } from './ScratchpadHost';
 
 // src/components/app/scratchpad/ScratchpadOverview.tsx
-// 总览（设计稿 F 的 Rows，2026-11-24 照 G 组加成四行）里的四行卡：每页的信息条（ScratchpadSheet 画，进出总览时挪动、长高）下面一行这一页的头几张卡
-// （速记簿的头几首、最近放的几首、正在播的那首起的几格胶片、最近评论过的几首的目录卡），行尾一块「还有几首 · 展开整页 ›」。在空白处拖出框选（跟着纸斜的矩形，可以跨行），Ctrl 点加选；
-// 选中后在卡片下面浮出一块墨色的板：加入队列、加入歌单（同一来源时）、加入速记簿（选了历史、队列或评论里的歌时）、移除
-// （速记簿里的移出、历史里的删记录；队列里的歌要到播放队列那一页移出，评论不在这里删）。双击播放。不能在这里拖动重排（各页展开整页里拖）。
-// 纸的倾斜由 ScratchpadSheet 给；坐标换算与展开整页的画布同一套（scratchpadTilt）。
+// 總覽（設計稿 F 的 Rows，2026-11-24 照 G 組加成四行）裡的四行卡：每頁的資訊條（ScratchpadSheet 畫，進出總覽時挪動、長高）下面一行這一頁的頭幾張卡
+// （速記簿的頭幾首、最近放的幾首、正在播的那首起的幾格膠片、最近評論過的幾首的目錄卡），行尾一塊「還有幾首 · 展開整頁 ›」。在空白處拖出框選（跟著紙斜的矩形，可以跨行），Ctrl 點加選；
+// 選中後在卡片下面浮出一塊墨色的板：加入佇列、加入歌單（同一來源時）、加入速記簿（選了歷史、佇列或評論裡的歌時）、移除
+// （速記簿裡的移出、歷史裡的刪記錄；佇列裡的歌要到播放佇列那一頁移出，評論不在這裡刪）。雙擊播放。不能在這裡拖動重排（各頁展開整頁裡拖）。
+// 紙的傾斜由 ScratchpadSheet 給；座標換算與展開整頁的畫布同一套（scratchpadTilt）。
 
-/** 纸比窗口上边多出来的那一截：行的顶边（窗口坐标，overviewRowTops）加上它才是纸上的位置。 */
+/** 紙比視窗上邊多出來的那一截：行的頂邊（視窗座標，overviewRowTops）加上它才是紙上的位置。 */
 const SHEET_BLEED_Y = 130;
-/** 一行里卡片的左边、相对信息条顶边往下多少，右边留给跳到栏的宽度。 */
+/** 一行裡卡片的左邊、相對資訊條頂邊往下多少，右邊留給跳到欄的寬度。 */
 const CARDS_LEFT = 196;
 const CARDS_BELOW_BAND = 84;
 const RIGHT_ROOM = 184 + 170;
 
 const ROW_SPACING: Record<ScratchpadTab, Spacing> = { notes: NOTE_ROW_SPACING, history: PHOTO_ROW_SPACING, queue: FILM_ROW_SPACING, comments: CATALOG_ROW_SPACING };
 const ROW_VARIANT: Record<ScratchpadTab, CardVariant> = { notes: 'note', history: 'photo', queue: 'film', comments: 'catalog' };
-/** 每行最多几张。 */
+/** 每行最多幾張。 */
 const ROW_CAP: Record<ScratchpadTab, number> = { notes: 10, history: 8, queue: 10, comments: 8 };
 
-/** 一张卡：哪一行的，以及它在那一行的什么歌。 */
+/** 一張卡：哪一行的，以及它在那一行的什麼歌。 */
 type OverviewEntry = CanvasEntry & { tab: ScratchpadTab; sourceKey: string };
 
 const noopRegister = (_key: string, _motion: CardMotion | null) => undefined;
@@ -52,7 +52,7 @@ type ScratchpadOverviewProps = {
     /** 窗口的高度：三行按它排。 */
     viewHeight: number;
     onOpenPage: (tab: ScratchpadTab) => void;
-    /** 没有选择时按 Esc：收回左缘的面板。 */
+    /** 沒有選擇時按 Esc：收回左緣的面板。 */
     onEscape: () => void;
 };
 
@@ -70,7 +70,7 @@ const ScratchpadOverview: React.FC<ScratchpadOverviewProps> = ({ playback, queue
     const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
     const [boxing, setBoxing] = useState(false);
 
-    // 每行的卡：放得下几张就几张（不超过 ROW_CAP），剩下的写在行尾。
+    // 每行的卡：放得下幾張就幾張（不超過 ROW_CAP），剩下的寫在行尾。
     const rows = useMemo(() => {
         const fit = (tab: ScratchpadTab) => {
             const { width } = cardSize(ROW_SPACING[tab]);
@@ -106,16 +106,16 @@ const ScratchpadOverview: React.FC<ScratchpadOverviewProps> = ({ playback, queue
         };
     }, [commented, displaySong, i18n.language, notes, playQueue, plays, sheetWidth, t, tagNames]);
     const all = useMemo(() => SCRATCHPAD_TABS.flatMap(tab => rows[tab].entries), [rows]);
-    // 与信息条（ScratchpadSheet）同一套排法：纸斜着时行的右端低一截，底下让出来。
+    // 與資訊條（ScratchpadSheet）同一套排法：紙斜著時行的右端低一截，底下讓出來。
     const tops = useMemo(() => overviewRowTops(viewHeight, overviewBottomInset(sheetWidth, tilt)), [sheetWidth, tilt, viewHeight]);
 
-    // 挂上时焦点不在任何地方（点的「‹ 三行总览」跟着信息条一起卸掉了）：接过焦点，Esc 与快捷键才归总览。
+    // 掛上時焦點不在任何地方（點的「‹ 三行總覽」跟著資訊條一起卸掉了）：接過焦點，Esc 與快捷鍵才歸總覽。
     useEffect(() => {
         const active = document.activeElement;
         if (!active || active === document.body || active.closest('.scratchpad-drawer.is-panel')) rootRef.current?.focus({ preventScroll: true });
     }, []);
 
-    // 行里的卡换了（收进新歌、切了歌）时，选择里也去掉不在了的。
+    // 行裡的卡換了（收進新歌、切了歌）時，選擇裡也去掉不在了的。
     useEffect(() => {
         const keys = new Set(all.map(entry => entry.key));
         setSelected(current => {
@@ -124,7 +124,7 @@ const ScratchpadOverview: React.FC<ScratchpadOverviewProps> = ({ playback, queue
         });
     }, [all]);
 
-    /** 一行里第 index 张卡在总览坐标里的矩形（行的顶边量 offsetTop）。 */
+    /** 一行裡第 index 張卡在總覽座標裡的矩形（行的頂邊量 offsetTop）。 */
     const cardBox = useCallback((tab: ScratchpadTab, index: number): Rect | null => {
         const row = rowRefs.current.get(tab);
         if (!row) return null;
@@ -137,7 +137,7 @@ const ScratchpadOverview: React.FC<ScratchpadOverviewProps> = ({ playback, queue
 
     const selectedEntries = useMemo(() => all.filter(entry => selected.has(entry.key)), [all, selected]);
 
-    // —— 选择 ——
+    // —— 選擇 ——
     const handleCardDown = useCallback((entry: CanvasEntry, event: React.PointerEvent<HTMLDivElement>) => {
         if (event.button !== 0) return;
         event.stopPropagation();
@@ -158,7 +158,7 @@ const ScratchpadOverview: React.FC<ScratchpadOverviewProps> = ({ playback, queue
         else playback.playNow(item.song);
     }, [playback, queue]);
 
-    // —— 空白处框选（总览坐标里的矩形，跟着纸斜，可以跨行）——
+    // —— 空白處框選（總覽座標裡的矩形，跟著紙斜，可以跨行）——
     const applyBox = (clientX: number, clientY: number) => {
         const root = rootRef.current;
         const drag = dragRef.current;
@@ -195,7 +195,7 @@ const ScratchpadOverview: React.FC<ScratchpadOverviewProps> = ({ playback, queue
             start: clientToLocal(rootRef.current, { x: event.clientX, y: event.clientY }, tilt),
             base: additive ? selected : new Set(),
             moved: false,
-            // 空着的地方点一下、又没有选中什么：收回左缘的面板（同 Esc，用户要的「点空白处退出」）。
+            // 空著的地方點一下、又沒有選中什麼：收回左緣的面板（同 Esc，使用者要的「點空白處退出」）。
             collapses: !additive && selected.size === 0,
         };
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -217,9 +217,9 @@ const ScratchpadOverview: React.FC<ScratchpadOverviewProps> = ({ playback, queue
         else if (drag.base.size === 0) setSelected(new Set());
     };
 
-    // —— 选中后的动作 ——
+    // —— 選中後的動作 ——
     const songs = selectedEntries.map(entry => entry.song);
-    // 选中的全是速记簿里的歌时，这一批算「速记簿存成歌单」（成功提示里带清空速记簿）。
+    // 選中的全是速記簿裡的歌時，這一批算「速記簿存成歌單」（成功提示裡帶清空速記簿）。
     const fromNotesOnly = selectedEntries.length > 0 && selectedEntries.every(entry => entry.tab === 'notes');
     const fromQueue = selectedEntries.some(entry => entry.tab === 'queue');
     const fromComments = selectedEntries.some(entry => entry.tab === 'comments');
@@ -264,7 +264,7 @@ const ScratchpadOverview: React.FC<ScratchpadOverviewProps> = ({ playback, queue
         }
     };
 
-    // 浮动的板：放在选中卡片的外框下面（最下面那一行时放到上面），跟着纸一起斜。
+    // 浮動的板：放在選中卡片的外框下面（最下面那一行時放到上面），跟著紙一起斜。
     let menuStyle: React.CSSProperties | null = null;
     if (selectedEntries.length > 0 && !boxing) {
         const boxes = selectedEntries.flatMap(entry => {
@@ -314,7 +314,7 @@ const ScratchpadOverview: React.FC<ScratchpadOverviewProps> = ({ playback, queue
                         }}
                         className="scratchpad-overview-row"
                         data-page={tab}
-                        // 一行卡放在这一行信息条下面 84px（信息条本身由 ScratchpadSheet 画，挪动、长高都在那边）。
+                        // 一行卡放在這一行資訊條下面 84px（資訊條本身由 ScratchpadSheet 畫，挪動、長高都在那邊）。
                         style={{ top: SHEET_BLEED_Y + tops[order] + CARDS_BELOW_BAND, height }}
                     >
                         <div className="scratchpad-overview-cards" style={{ height }}>

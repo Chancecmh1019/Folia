@@ -11,20 +11,20 @@ import { ACCOUNT_NETEASE } from './accountBehavior/accountFixtureRules';
 // dev/probes/accountBehavior.probe.tsx
 
 /**
- * 在线账户（扫码登录、选平台、切换、登出）的行为回归探针：挂真实的 `Home`（registry 解析出的首页 surface，
- * 网格 suite 下就是 Grid3D，右下角的切换器与未登录时的「登录」按钮都在里面），和 App 一样在旁边挂一个共用的
- * 登录窗口（LoginHost：选平台、登录、切换、退出登录都在那个窗口里）。账户状态来自真实的账户 controller
- * （useLibraryAccountController），登出表与 App 同形，读账号走默认装配（omni.readAccount → 假 provider），
- * 切换清理是应用的端口外包一层记账（accountBehavior/probeSwitchCleanup.ts）。账户面板（AccountTab）按
- * UnifiedPanel 的方式可选挂上。
+ * 線上賬戶（掃碼登入、選平臺、切換、登出）的行為迴歸探針：掛真實的 `Home`（registry 解析出的首頁 surface，
+ * 網格 suite 下就是 Grid3D，右下角的切換器與未登入時的「登入」按鈕都在裡面），和 App 一樣在旁邊掛一個共用的
+ * 登入視窗（LoginHost：選平臺、登入、切換、退出登入都在那個窗口裡）。賬戶狀態來自真實的賬戶 controller
+ * （useLibraryAccountController），登出表與 App 同形，讀賬號走預設裝配（omni.readAccount → 假 provider），
+ * 切換清理是應用的埠外包一層記賬（accountBehavior/probeSwitchCleanup.ts）。賬戶面板（AccountTab）按
+ * UnifiedPanel 的方式可選掛上。
  *
- * 选中 TUI 时首页是 TUI 首页（在线页签的平台列表）：选已登录的平台直接切，选未登录的平台打开同一个登录窗口。
+ * 選中 TUI 時首頁是 TUI 首頁（線上頁籤的平臺列表）：選已登入的平臺直接切，選未登入的平臺開啟同一個登入視窗。
  *
- * 它是 Library v2 账户重构（A0 起）的回归闸门：test/component/accountBehavior.spec.ts 通过 window.__accountProbe
- * 编排假 auth provider、网易本地后端与账户种子，读调用账（要码 / 轮询 / 取消 / 读账号 / 登出 / 切换清理）。
- * 读到的账号会照应用的做法存一份快照（IndexedDB），每条用例是新的浏览器上下文，互不影响。
+ * 它是 Library v2 賬戶重構（A0 起）的迴歸閘門：test/component/accountBehavior.spec.ts 通過 window.__accountProbe
+ * 編排假 auth provider、網易本地後端與賬戶種子，讀呼叫賬（要碼 / 輪詢 / 取消 / 讀賬號 / 登出 / 切換清理）。
+ * 讀到的賬號會照應用的做法存一份快照（IndexedDB），每條用例是新的瀏覽器上下文，互不影響。
  *
- * 宿主区域套了一层 transform：首页里的 fixed 层（确认框、弹窗）以这块区域为包含块。
+ * 宿主區域套了一層 transform：首頁裡的 fixed 層（確認框、彈窗）以這塊區域為包含塊。
  */
 const AccountTabPanel: React.FC<{ account: LibraryAccountController }> = ({ account }) => {
     return (
@@ -46,7 +46,7 @@ const AccountProbeStage: React.FC = () => {
     return (
         <>
             <Home model={model} />
-            {/* 和 App.tsx 一样：登录窗口挂一个，接同一个账户 controller。 */}
+            {/* 和 App.tsx 一樣：登入視窗掛一個，接同一個賬戶 controller。 */}
             <LoginHost account={account} />
             {accountTabVisible && <AccountTabPanel account={account} />}
         </>

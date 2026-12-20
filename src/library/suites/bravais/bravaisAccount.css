@@ -1,17 +1,17 @@
 /* src/library/suites/bravais/bravaisAccount.css
-   B10 账户的样式（设计稿 §10.7）：首页在线页签窄缝里的平台切换。登录与切换确认不在缝里（共用的登录窗口与
-   grid 的确认框）。单独成文件，不改 bravais.css / bravaisCollection.css / bravaisHome.css 的已有块。
-   颜色都跟主题变量走。 */
+   B10 賬戶的樣式（設計稿 §10.7）：首頁線上頁籤窄縫裡的平臺切換。登入與切換確認不在縫裡（共用的登入視窗與
+   grid 的確認框）。單獨成檔案，不改 bravais.css / bravaisCollection.css / bravaisHome.css 的已有塊。
+   顏色都跟主題變數走。 */
 
-/* ---------- 首页窄缝：平台切换 ---------- */
+/* ---------- 首頁窄縫：平臺切換 ---------- */
 
 .bravais-account-switcher { position: relative; display: flex; width: 100%; flex-direction: column; gap: 4px; }
 
-/* fb8（用户实测）：入口改成 grid 账户切换器的样子——圆形头像 / 平台徽章（BravaisProviderAvatar）在上，名字在下
-   （已登录是昵称，无需登录是平台名，未登录是「连接在线平台」）；不再显示账户状态字（挪进 aria-label / title）。
-   窄缝只有约 100px 宽，横排放不下昵称，所以竖排居中。
-   fb9 追加（用户实测）：不要描边。静止时无框（透明边只占位），悬停 / 菜单展开是浅底，键盘焦点用缝里按钮共用的
-   focus-visible 环；书脊上的那颗（.bravais-account-spine）悬停也只出底色，不出 .bravais-seam-icon 的悬停框。 */
+/* fb8（使用者實測）：入口改成 grid 賬戶切換器的樣子——圓形頭像 / 平臺徽章（BravaisProviderAvatar）在上，名字在下
+   （已登入是暱稱，無需登入是平臺名，未登入是「連線線上平臺」）；不再顯示賬戶狀態字（挪進 aria-label / title）。
+   窄縫只有約 100px 寬，橫排放不下暱稱，所以豎排居中。
+   fb9 追加（使用者實測）：不要描邊。靜止時無框（透明邊只佔位），懸停 / 選單展開是淺底，鍵盤焦點用縫裡按鈕共用的
+   focus-visible 環；書脊上的那顆（.bravais-account-spine）懸停也只出底色，不出 .bravais-seam-icon 的懸停框。 */
 .bravais-seam .bravais-account-entry {
     display: flex;
     width: 100%;
@@ -39,10 +39,10 @@
     white-space: nowrap;
 }
 
-/* 「连接在线平台」可以折行（四到五个字一行），昵称与平台名一行截断。 */
+/* 「連線線上平臺」可以折行（四到五個字一行），暱稱與平臺名一行截斷。 */
 .bravais-account-connect .is-name { text-align: center; white-space: normal; overflow-wrap: anywhere; }
 
-/* 头像 / 徽章：圆形；徽章是纯色底 + 白字（与 grid 切换器同一套），连接图标是浅底圆。 */
+/* 頭像 / 徽章：圓形；徽章是純色底 + 白字（與 grid 切換器同一套），連線圖示是淺底圓。 */
 .bravais-account-avatar {
     display: grid;
     width: 32px;
@@ -59,11 +59,11 @@
 .bravais-account-avatar.is-connect { background: color-mix(in srgb, currentColor 12%, transparent); }
 .bravais-account-avatar.is-connect svg { width: 16px; height: 16px; }
 
-/* 书脊：36px 的图标按钮里放 28px 的头像 / 徽章 / 连接图标。 */
+/* 書脊：36px 的圖示按鈕裡放 28px 的頭像 / 徽章 / 連線圖示。 */
 .bravais-seam .bravais-account-spine { padding: 0; }
 .bravais-seam .bravais-account-spine:hover { border-color: transparent; }
 .bravais-account-spine .bravais-account-avatar { width: 28px; height: 28px; }
 .bravais-account-spine .bravais-account-avatar.is-badge { font-size: 12px; }
 
-/* 书脊上只留一个图标按钮：点它打开登录窗口。 */
+/* 書脊上只留一個圖示按鈕：點它開啟登入視窗。 */
 .bravais-account-switcher.is-compact { align-items: center; }

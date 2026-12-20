@@ -71,7 +71,7 @@ for (const [file, { language, group }] of reviewed) {
     const local = path.relative(root, destination);
     if (local.startsWith('..') || path.isAbsolute(local)) { report(file, `link escapes repository: ${raw}`); continue; }
     try { statSync(destination); } catch { report(file, `missing local link or image: ${raw}`); continue; }
-    resolved.add(local);
+    resolved.add(local.split(path.sep).join('/'));
     if (anchor && /\.(?:md|html?)$/i.test(local)) {
       let targetText;
       try { targetText = read(local); } catch { report(file, `unreadable fragment: ${raw}`); continue; }

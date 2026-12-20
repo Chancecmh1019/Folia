@@ -4,27 +4,27 @@ import { getPlaybackSongKey, isStagePlaybackSong } from './appPlaybackGuards';
 import { toStoredSongSnapshot } from './songSnapshot';
 
 // src/utils/foliaPlaylistTransfer.ts
-// 把平台歌单转存成 Folia 歌单、以及之后「从原歌单刷新」的纯规则（不碰数据库、不问音源）。
-// 存储在 src/services/foliaPlaylist/foliaPlaylistService.ts；「对应歌曲」是调用方先问好了传进来的
-// （counterparts：原歌的 key → 目标音源的那首）。
+// 把平臺歌單轉存成 Folia 歌單、以及之後「從原歌單重新整理」的純規則（不碰資料庫、不問音源）。
+// 儲存在 src/services/foliaPlaylist/foliaPlaylistService.ts；「對應歌曲」是呼叫方先問好了傳進來的
+// （counterparts：原歌的 key → 目標音源的那首）。
 //
-// 条目上的两个标记：
-// - fromOrigin：这一条是跟着原歌单来的（转存时带进来，或刷新时加的）。用户自己加进这张歌单的没有它。
-// - originalKey：换了音源的条目记着原歌单里是哪首。一条条目在原歌单那边的身份是 `originalKey ?? key`。
+// 條目上的兩個標記：
+// - fromOrigin：這一條是跟著原歌單來的（轉存時帶進來，或重新整理時加的）。使用者自己加進這張歌單的沒有它。
+// - originalKey：換了音源的條目記著原歌單裡是哪首。一條條目在原歌單那邊的身份是 `originalKey ?? key`。
 //
-// 刷新的规则（保守，只加不删）：
-// - 原歌单里现在有的歌：歌单里已经有它（按原歌的 key 找，或按它在目标音源的那首的 key 找）就留着那一条，
-//   还没换音源、现在能换的顺手换掉；没有的加进来（能换就换）。
-// - 认下来的那一条如果是用户自己加的（没有 fromOrigin）：这一次只打上标记，不换音源、不挪位置；
-//   从下一次刷新起它才跟着原歌单走。第 1 步存下的旧转存歌单（条目上都没有标记）也是这样过渡的。
-// - 原歌单里已经没有的歌：留在歌单里，位置不动，只把 fromOrigin 去掉（从此算用户自己的，不再跟着原歌单）。
-// - 用户自己加的条目：原样留着，位置不动。
-// - 顺序：原歌单的歌（留下的和新加的）之间按原歌单现在的顺序排，先填跟着原歌单的旧条目原来占的那些位置，填不下的排在最后。
-//   歌单里只有原歌单的歌时，结果就是原歌单的顺序。
-// - 同一个 key 在歌单里只有一条：换音源会撞上已有条目时不换；新加的歌撞上已有条目时不加。
+// 重新整理的規則（保守，只加不刪）：
+// - 原歌單裡現在有的歌：歌單裡已經有它（按原歌的 key 找，或按它在目標音源的那首的 key 找）就留著那一條，
+//   還沒換音源、現在能換的順手換掉；沒有的加進來（能換就換）。
+// - 認下來的那一條如果是使用者自己加的（沒有 fromOrigin）：這一次只打上標記，不換音源、不挪位置；
+//   從下一次重新整理起它才跟著原歌單走。第 1 步存下的舊轉存歌單（條目上都沒有標記）也是這樣過渡的。
+// - 原歌單裡已經沒有的歌：留在歌單裡，位置不動，只把 fromOrigin 去掉（從此算使用者自己的，不再跟著原歌單）。
+// - 使用者自己加的條目：原樣留著，位置不動。
+// - 順序：原歌單的歌（留下的和新加的）之間按原歌單現在的順序排，先填跟著原歌單的舊條目原來佔的那些位置，填不下的排在最後。
+//   歌單裡只有原歌單的歌時，結果就是原歌單的順序。
+// - 同一個 key 在歌單裡只有一條：換音源會撞上已有條目時不換；新加的歌撞上已有條目時不加。
 
 /**
- * 要转存的集合里一首能放进歌单的都没有（比如全是舞台歌）：不建歌单。`rejected` 是不收的首数。
+ * 要轉存的集合裡一首能放進歌單的都沒有（比如全是舞臺歌）：不建歌單。`rejected` 是不收的首數。
  */
 export class FoliaNothingToSaveError extends Error {
     readonly rejected: number;
@@ -37,24 +37,24 @@ export class FoliaNothingToSaveError extends Error {
 }
 
 export interface FoliaTransferCounts {
-    /** 换成目标音源来播的条目数。 */
+    /** 換成目標音源來播的條目數。 */
     swapped: number;
-    /** 没换的条目数（没有目标音源、目标音源没有对应的、或这首本来就不是能问的来源）。 */
+    /** 沒換的條目數（沒有目標音源、目標音源沒有對應的、或這首本來就不是能問的來源）。 */
     notSwapped: number;
-    /** 传进来的歌里重复的（同一首，或换完之后和别的条目是同一首）。 */
+    /** 傳進來的歌裡重複的（同一首，或換完之後和別的條目是同一首）。 */
     duplicates: number;
     /** 不收的：舞台歌。 */
     rejected: number;
 }
 
 export interface FoliaRefreshCounts {
-    /** 原歌单里新出现、加进歌单的。 */
+    /** 原歌單裡新出現、加進歌單的。 */
     added: number;
-    /** 这次换成目标音源来播的（新加的和原来没换的都算）。 */
+    /** 這次換成目標音源來播的（新加的和原來沒換的都算）。 */
     swapped: number;
-    /** 原歌单里已经没有、留在歌单里改算用户自己的。 */
+    /** 原歌單裡已經沒有、留在歌單裡改算使用者自己的。 */
     detached: number;
-    /** 原歌单里的歌因为和歌单里已有的条目重复而没加的。 */
+    /** 原歌單裡的歌因為和歌單裡已有的條目重複而沒加的。 */
     duplicates: number;
     /** 不收的：舞台歌。 */
     rejected: number;
@@ -62,10 +62,10 @@ export interface FoliaRefreshCounts {
 
 export type FoliaCounterparts = ReadonlyMap<string, SongResult>;
 
-/** 一条条目在原歌单那边的身份。 */
+/** 一條條目在原歌單那邊的身份。 */
 export const getFoliaEntryOriginKey = (entry: Pick<FoliaPlaylistEntry, 'key' | 'originalKey'>): string => entry.originalKey ?? entry.key;
 
-/** 调用方问回来的答案（和 songs 一一对应）整理成「原歌的 key → 对应的那首」。 */
+/** 呼叫方問回來的答案（和 songs 一一對應）整理成「原歌的 key → 對應的那首」。 */
 export const toFoliaCounterparts = (
     songs: readonly SongResult[],
     answers: readonly (SongResult | null | undefined)[],
@@ -87,7 +87,7 @@ const originEntry = (song: SongResult, counterpart: SongResult | undefined, adde
         : { key: originKey, song: toStoredSongSnapshot(song), addedAt, fromOrigin: true };
 };
 
-/** 转存：原歌单的歌按原来的顺序变成条目，有对应的换成目标音源的那首并记下原来是哪首。 */
+/** 轉存：原歌單的歌按原來的順序變成條目，有對應的換成目標音源的那首並記下原來是哪首。 */
 export const buildFoliaTransferEntries = (
     songs: readonly SongResult[],
     counterparts: FoliaCounterparts = new Map(),
@@ -109,7 +109,7 @@ export const buildFoliaTransferEntries = (
         }
         originKeys.add(originKey);
         const counterpart = counterparts.get(originKey);
-        // 换过去会和已有条目是同一首（两首原歌对应到同一首）：这首不换，照原样留。
+        // 換過去會和已有條目是同一首（兩首原歌對應到同一首）：這首不換，照原樣留。
         const swap = counterpart && !playKeys.has(getPlaybackSongKey(counterpart)) ? counterpart : undefined;
         const entry = originEntry(song, swap, now);
         if (playKeys.has(entry.key)) {
@@ -124,7 +124,7 @@ export const buildFoliaTransferEntries = (
     return { entries, counts };
 };
 
-/** 从原歌单刷新：见文件头的规则。`changed` 为 false 时 entries 就是传进来的那个数组。 */
+/** 從原歌單重新整理：見檔案頭的規則。`changed` 為 false 時 entries 就是傳進來的那個陣列。 */
 export const refreshFoliaPlaylistEntries = (
     entries: readonly FoliaPlaylistEntry[],
     originSongs: readonly SongResult[],
@@ -135,18 +135,18 @@ export const refreshFoliaPlaylistEntries = (
     const indexByOriginKey = new Map<string, number>();
     const indexByKey = new Map<string, number>();
     entries.forEach((entry, index) => {
-        // 跟着原歌单来的条目优先：同一首原歌，用户又手动加了一条没换音源的，认原来那条。
+        // 跟著原歌單來的條目優先：同一首原歌，使用者又手動加了一條沒換音源的，認原來那條。
         const originKey = getFoliaEntryOriginKey(entry);
         const known = indexByOriginKey.get(originKey);
         if (known === undefined || (entry.fromOrigin && !entries[known].fromOrigin)) indexByOriginKey.set(originKey, index);
         indexByKey.set(entry.key, index);
     });
 
-    // 现在歌单里用着的 key（换音源、加歌之前都要看会不会撞上）。
+    // 現在歌單裡用著的 key（換音源、加歌之前都要看會不會撞上）。
     const usedKeys = new Set(entries.map(entry => entry.key));
-    // 被原歌单里的歌认领了的旧条目：旧下标 → 刷新之后的那一条。
+    // 被原歌單裡的歌認領了的舊條目：舊下標 → 重新整理之後的那一條。
     const claimed = new Map<number, FoliaPlaylistEntry>();
-    // 原歌单的顺序：认领的旧条目（记下标）和新加的条目。这一次才认下的用户条目不在里面（它不挪位置）。
+    // 原歌單的順序：認領的舊條目（記下標）和新加的條目。這一次才認下的使用者條目不在裡面（它不挪位置）。
     const ordered: Array<{ index: number } | { entry: FoliaPlaylistEntry }> = [];
     const adopted = new Set<number>();
     const seenOriginKeys = new Set<string>();
@@ -164,7 +164,7 @@ export const refreshFoliaPlaylistEntries = (
 
         let index = indexByOriginKey.get(originKey);
         if (index !== undefined && claimed.has(index)) index = undefined;
-        // 歌单里没有这首原歌，但已经有它在目标音源的那首（用户自己加的）：就认那一条。
+        // 歌單裡沒有這首原歌，但已經有它在目標音源的那首（使用者自己加的）：就認那一條。
         let viaCounterpart = false;
         if (index === undefined && counterpartKey !== null) {
             const other = indexByKey.get(counterpartKey);
@@ -178,11 +178,11 @@ export const refreshFoliaPlaylistEntries = (
             const old = entries[index];
             let next = old;
             if (!old.fromOrigin) {
-                // 用户自己加的条目：只认下来，不换音源、不挪位置。
+                // 使用者自己加的條目：只認下來，不換音源、不挪位置。
                 next = { ...old, ...(viaCounterpart ? { originalKey: originKey } : {}), fromOrigin: true };
                 adopted.add(index);
             } else if (counterpart && counterpartKey !== null && old.originalKey === undefined && !usedKeys.has(counterpartKey)) {
-                // 还没换音源、现在能换：换掉，加进歌单的时间不变。
+                // 還沒換音源、現在能換：換掉，加進歌單的時間不變。
                 next = { ...old, key: counterpartKey, song: toStoredSongSnapshot(counterpart), originalKey: originKey, fromOrigin: true };
                 usedKeys.delete(old.key);
                 usedKeys.add(counterpartKey);
@@ -205,7 +205,7 @@ export const refreshFoliaPlaylistEntries = (
         if (swap) counts.swapped += 1;
     }
 
-    // 认领的旧条目原来占的位置，按原歌单的顺序重新填（新加的也排在这个顺序里）；没被认领的条目位置不动。
+    // 認領的舊條目原來佔的位置，按原歌單的順序重新填（新加的也排在這個順序裡）；沒被認領的條目位置不動。
     const queue = ordered.map(item => ('index' in item ? claimed.get(item.index) as FoliaPlaylistEntry : item.entry));
     let cursor = 0;
     const next: FoliaPlaylistEntry[] = entries.map((entry, index) => {
@@ -216,7 +216,7 @@ export const refreshFoliaPlaylistEntries = (
             return filled;
         }
         if (!entry.fromOrigin) return entry;
-        // 原歌单里已经没有了：留着，改算用户自己的。
+        // 原歌單裡已經沒有了：留著，改算使用者自己的。
         counts.detached += 1;
         const { fromOrigin: _fromOrigin, ...detached } = entry;
         return detached;
@@ -228,8 +228,8 @@ export const refreshFoliaPlaylistEntries = (
 };
 
 /**
- * 这张歌单的出处是不是还要用户确认一次才能拿去「从原歌单更新」：出处是读入的文件说的（fromFile），而且还没确认过。
- * 自己转存来的歌单没有 fromFile，不用问。
+ * 這張歌單的出處是不是還要使用者確認一次才能拿去「從原歌單更新」：出處是讀入的檔案說的（fromFile），而且還沒確認過。
+ * 自己轉存來的歌單沒有 fromFile，不用問。
  */
 export const foliaOriginNeedsConfirmation = (origin: Pick<FoliaPlaylistOrigin, 'fromFile' | 'confirmedAt'> | null | undefined): boolean => (
     Boolean(origin?.fromFile) && !(typeof origin?.confirmedAt === 'number' && origin.confirmedAt > 0)

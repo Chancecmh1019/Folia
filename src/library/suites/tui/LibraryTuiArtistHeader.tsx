@@ -4,9 +4,9 @@ import type { LibraryCollectionDescriptor } from '../../core/collection/collecti
 import type { LibraryArtistCapabilities, LibraryArtistSnapshot } from '../../core/artist/artist.contract';
 
 // src/library/suites/tui/LibraryTuiArtistHeader.tsx
-// TUI 歌手页的状态栏：返回、歌手名（与别名）、来源、热门歌曲与专辑数、加载状态（加载中 / 专辑分页中 / 分页失败可续 /
-// 加载失败可重试）、重新加载、「加入热门歌曲」、编辑本地歌手，可展开的简介，以及当前筛选。按钮只在 suite 声明了、
-// 且 core 说这个歌手支持时出现（调用方传 offers）；文案沿用网格歌手页与集合页已有的条目，两套 UI 对同一状态说同一句话。
+// TUI 歌手頁的狀態列：返回、歌手名（與別名）、來源、熱門歌曲與專輯數、載入狀態（載入中 / 專輯分頁中 / 分頁失敗可續 /
+// 載入失敗可重試）、重新載入、「加入熱門歌曲」、編輯本地歌手，可展開的簡介，以及當前篩選。按鈕只在 suite 聲明瞭、
+// 且 core 說這個歌手支援時出現（呼叫方傳 offers）；文案沿用網格歌手頁與集合頁已有的條目，兩套 UI 對同一狀態說同一句話。
 
 type LibraryTuiArtistHeaderProps = {
     collection: LibraryCollectionDescriptor;
@@ -51,7 +51,7 @@ const LibraryTuiArtistHeader: React.FC<LibraryTuiArtistHeaderProps> = ({
     const status = snapshot?.status ?? 'idle';
     const isLoading = status === 'idle' || status === 'loading';
     const albumSync = snapshot?.albumSync ?? { state: 'none' as const };
-    // 被暂停的分页（资源刚被复用、ensure 马上会续上）按「还在加载」显示。
+    // 被暫停的分頁（資源剛被複用、ensure 馬上會續上）按「還在載入」顯示。
     const albumsLoading = albumSync.state === 'syncing' || (albumSync.state === 'interrupted' && albumSync.reason === 'paused');
     const albumsFailed = albumSync.state === 'interrupted' && albumSync.reason === 'failed';
     const albumCount = snapshot?.albums.length ?? 0;

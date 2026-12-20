@@ -2,16 +2,16 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // test/component/playerBarModButtons.spec.ts
-// 模组按钮压短进度条后，--folium-player-bar-extra 要把轨道长度补回来。宽度由真实 Tailwind 产物里的
-// min()/calc() 决定，只能在真实浏览器里量。见 dev/probes/playerBarModButtons.probe.tsx。
+// 模組按鈕壓短進度條後，--folium-player-bar-extra 要把軌道長度補回來。寬度由真實 Tailwind 產物裡的
+// min()/calc() 決定，只能在真實瀏覽器裡量。見 dev/probes/playerBarModButtons.probe.tsx。
 
 const TRACK = '[data-folium-part="progress.track"]';
 
-// 连续这么多次采样都不动才算停下。spring 收尾时每 50ms 只挪零点几像素，负载高、帧变慢时
-// 更明显；只比相邻两次会在离终点还差 2–3px 时提前返回。
+// 連續這麼多次取樣都不動才算停下。spring 收尾時每 50ms 只挪零點幾畫素，負載高、幀變慢時
+// 更明顯；只比相鄰兩次會在離終點還差 2–3px 時提前返回。
 const STABLE_SAMPLES = 4;
 
-/** 等胶囊的 layout spring 停下来，返回稳定后的轨道宽度 */
+/** 等膠囊的 layout spring 停下來，返回穩定後的軌道寬度 */
 async function settledTrackWidth(page: Page): Promise<number> {
     const track = page.locator(TRACK).first();
     let previous = -1;

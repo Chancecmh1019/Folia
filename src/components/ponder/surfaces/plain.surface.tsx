@@ -1,7 +1,7 @@
 import type { PonderSurfaceDeclarations } from './surfaceDeclarations';
 
 // src/components/ponder/surfaces/plain.surface.tsx
-// 只有面板外框、里面什么都不画的那一种。模组的面板默认用它。
+// 只有面板外框、裡面什麼都不畫的那一種。模組的面板預設用它。
 
 export default {
     plain: () => null,

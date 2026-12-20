@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createWorkbench } from '../../src/aeolian/workbench.mjs';
 
 // packages/coven/test/aeolian/workbench.test.mjs
-// 工作台对真的 git 做了什么：临时目录里一个裸仓库当 origin、一个检出当维护者的仓库。
+// 工作臺對真的 git 做了什麼：臨時目錄裡一個裸儲存庫當 origin、一個檢出當維護者的儲存庫。
 
 let tmp;
 let remote;
@@ -44,7 +44,7 @@ describe('aeolian workbench', () => {
         fs.writeFileSync(path.join(dir, 'a.txt'), 'two\n');
         const sha = wb.commit(dir, 'fix: 改一行', start);
         expect(git(dir, 'log', '-1', '--format=%s')).toBe('fix: 改一行');
-        // evaluator 的实验改动做完丢掉
+        // evaluator 的實驗改動做完丟掉
         fs.writeFileSync(path.join(dir, 'scratch.txt'), 'x');
         wb.resetTo(dir, sha);
         expect(fs.existsSync(path.join(dir, 'scratch.txt'))).toBe(false);
@@ -64,11 +64,11 @@ describe('aeolian workbench', () => {
         ({ dir, start } = wb.prepareIssue(item, { fresh: false }));
         expect(start).toBe(first);
         expect(fs.existsSync(path.join(dir, 'leftover.txt'))).toBe(false);
-        // 依赖没变就不重装
+        // 依賴沒變就不重灌
         expect(setups).toHaveLength(1);
         expect(() => wb.commit(dir, 'fix: 空', start)).toThrow(/没有改任何文件/);
 
-        // 别人往分支上推了提交
+        // 別人往分支上推了提交
         const other = path.join(tmp, 'other');
         git(tmp, 'clone', '-q', '-b', 'aeolian/issue-7', remote, other);
         fs.writeFileSync(path.join(other, 'b.txt'), 'theirs\n');
@@ -78,9 +78,9 @@ describe('aeolian workbench', () => {
         fs.writeFileSync(path.join(dir, 'a.txt'), 'three\n');
         const second = wb.commit(dir, 'fix: 二', start);
         expect(() => wb.push(item, { dir, sha: second, expected: first })).toThrow(/不覆盖/);
-        // 新的一次触发不知道上次推了什么（expected 为空）也不覆盖
+        // 新的一次觸發不知道上次推了什麼（expected 為空）也不覆蓋
         expect(() => wb.push(item, { dir, sha: second })).toThrow(/不覆盖/);
-        // 远端已经是要推的提交：推过了，不再推
+        // 遠端已經是要推的提交：推過了，不再推
         const theirs = git(remote, 'rev-parse', 'refs/heads/aeolian/issue-7');
         expect(wb.push(item, { dir, sha: theirs, expected: 'whatever' })).toBe(theirs);
     });
@@ -104,12 +104,12 @@ describe('aeolian workbench', () => {
         const pull = { number: 21, head, base: 'main', headRef: 'patch', crossRepo: false };
         const item = { kind: 'pr', number: 21 };
         const screened = wb.preparePr(item, pull, { sha: head, install: false });
-        // 改名的新旧路径都算
+        // 改名的新舊路徑都算
         expect(wb.changedFiles(screened.dir, screened.base).sort()).toEqual(['a.txt', 'b.txt']);
         const reviewed = wb.preparePr(item, pull, { sha: head, install: true });
         expect(reviewed.dir).not.toBe(screened.dir);
         expect(setups).toEqual([reviewed.dir]);
-        // 评审之后再 screen 一次（作者又推了）也不撞分支
+        // 評審之後再 screen 一次（作者又推了）也不撞分支
         expect(() => wb.preparePr(item, pull, { sha: head, install: false })).not.toThrow();
         expect(() => wb.preparePr(item, pull, { sha: head, install: true })).not.toThrow();
     });
@@ -120,7 +120,7 @@ describe('aeolian workbench', () => {
         git(root, 'add', '-A');
         git(root, ...IDENTITY, 'commit', '-q', '-m', 'pr');
         const head = git(root, 'rev-parse', 'HEAD');
-        // GitHub 的 PR 头在 refs/pull/<号>/head
+        // GitHub 的 PR 頭在 refs/pull/<號>/head
         git(root, 'push', '-q', 'origin', `${head}:refs/pull/20/head`);
         const pull = { number: 20, head, base: 'main', headRef: 'patch', crossRepo: false };
         const { dir, start } = wb.preparePr({ kind: 'pr', number: 20 }, pull, { sha: head, install: false });

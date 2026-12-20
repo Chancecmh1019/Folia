@@ -5,8 +5,8 @@ import { tiltedScreenBox } from '@/library/suites/bravais/bravaisTiltReveal';
 import { resolveBravaisTiltDeg, resolveBravaisTiltPage, type BravaisTiltInput } from '@/library/suites/bravais/bravaisTilt';
 
 // test/unit/library/bravais/bravaisTilt.test.ts
-// 整层的倾斜角：哪一套缝的内容算哪一种页面（首页 / 集合页 / 海报，各取 BRAVAIS_TILT_DEG 里的角度），什么时候不倾斜
-// （面板、表单、搜索框、折叠、横向的缝、合上的缝、有限拼贴、降低动态效果），以及倾斜的信息条里内容上下缩进多少。
+// 整層的傾斜角：哪一套縫的內容算哪一種頁面（首頁 / 集合頁 / 海報，各取 BRAVAIS_TILT_DEG 裡的角度），什麼時候不傾斜
+// （面板、表單、搜尋框、摺疊、橫向的縫、合上的縫、有限拼貼、降低動態效果），以及傾斜的資訊條裡內容上下縮排多少。
 
 const input = (patch: Partial<BravaisTiltInput> = {}): BravaisTiltInput => ({
     variant: 'poster',
@@ -19,7 +19,7 @@ const input = (patch: Partial<BravaisTiltInput> = {}): BravaisTiltInput => ({
     ...patch,
 });
 
-// 每一格角度都不一样、都不是 0：出厂的表里首页与集合页是 0，拿它测分不清「取了这一格」和「没倾斜」。
+// 每一格角度都不一樣、都不是 0：出廠的表裡首頁與集合頁是 0，拿它測分不清「取了這一格」和「沒傾斜」。
 const TABLE = { home: -4, collection: -6, poster: -10 };
 const tilt = (patch: Partial<BravaisTiltInput> = {}) => resolveBravaisTiltDeg(input(patch), TABLE);
 
@@ -58,7 +58,7 @@ describe('resolveBravaisTiltDeg', () => {
         expect(resolveBravaisTiltDeg(input({ variant: 'spine' }))).toBe(-4);
     });
 
-    // 下面每一条只动一个条件，其余都是「会倾斜」的样子（集合页的信息条，表里 −6）。
+    // 下面每一條只動一個條件，其餘都是「會傾斜」的樣子（集合頁的資訊條，表裡 −6）。
     it('straightens while the seam is shut', () => {
         expect(tilt({ variant: 'full', openWidth: 0 })).toBe(0);
     });
@@ -105,7 +105,7 @@ describe('rotateAround', () => {
 });
 
 describe('seamTiltInsets', () => {
-    // 内容那一列（右缘是转轴所在的缝右缘，宽 width，上下各缩进 insets）转过去之后四个角的屏幕 y。
+    // 內容那一列（右緣是轉軸所在的縫右緣，寬 width，上下各縮排 insets）轉過去之後四個角的螢幕 y。
     const cornerYs = (width: number, height: number, deg: number) => {
         const { top, bottom } = seamTiltInsets({ width, height, deg });
         const pivot = { pivotX: width, pivotY: height / 2 };
@@ -128,7 +128,7 @@ describe('seamTiltInsets', () => {
     });
 
     it('insets the side whose corner the turn pushes out, and no more than that', () => {
-        // 逆时针（负）：左下角往下掉；顺时针：左上角往上翘。
+        // 逆時針（負）：左下角往下掉；順時針：左上角往上翹。
         const counter = seamTiltInsets({ width: 300, height: 900, deg: -10 });
         expect(counter.top).toBe(0);
         expect(counter.bottom).toBeGreaterThan(40);
@@ -155,12 +155,12 @@ describe('reanchorLift', () => {
         tiltDeg: -4,
         ...patch,
     });
-    /** 一个世界点此刻画在屏幕上的哪里（两半墙的让位、倾斜与垫的那一截都算上）。 */
+    /** 一個世界點此刻畫在螢幕上的哪裡（兩半牆的讓位、傾斜與墊的那一截都算上）。 */
     const drawn = (frame: BravaisFrameInput, x: number, y: number) => {
         const box = tiltedScreenBox({ x, y, width: 0, height: 0 }, frame);
         return { x: box.left, y: box.top };
     };
-    // 缝被拖到右边 3000 世界单位外（收起了），在视口里另一条块边界上重新裂开。
+    // 縫被拖到右邊 3000 世界單位外（收起了），在視口裡另一條塊邊界上重新裂開。
     const next = 0;
     const pivotShift = (3000 - next) * view.scale;
 
@@ -175,21 +175,21 @@ describe('reanchorLift', () => {
         for (const tiltDeg of [-4, -10, 6]) {
             const before = frameAt({ tiltDeg });
             const lift = reanchorLift(before, next);
-            // 墙上的一点（两条锚点都在它右边，落在同一半面）。
+            // 牆上的一點（兩條錨點都在它右邊，落在同一半面）。
             const [x, y] = [-600, 250];
             const from = drawn(before, x, y);
             const jumped = drawn({ ...before, anchorX: next }, x, y);
             const held = drawn({ ...before, anchorX: next, liftY: lift }, x, y);
-            // 不垫：顺着纸的竖向跳了约 支点挪的距离 × |sin|。
+            // 不墊：順著紙的豎向跳了約 支點挪的距離 × |sin|。
             expect(Math.hypot(jumped.x - from.x, jumped.y - from.y)).toBeGreaterThan(pivotShift * Math.abs(Math.sin(tiltDeg * Math.PI / 180)) * 0.95);
-            // 垫上：只剩垂直于纸竖向的那一点（支点挪的距离 × (1 − cos)）。
+            // 墊上：只剩垂直於紙豎向的那一點（支點挪的距離 × (1 − cos)）。
             const left = Math.hypot(held.x - from.x, held.y - from.y);
             expect(left).toBeLessThanOrEqual(pivotShift * (1 - Math.cos(tiltDeg * Math.PI / 180)) + 0.01);
         }
     });
 
     it('measures the pivot as it is drawn at that moment, opening included', () => {
-        // 新缝立刻张着 300（开口没有归零）：支点还多挪了半个开口。
+        // 新縫立刻張著 300（開口沒有歸零）：支點還多挪了半個開口。
         const closed = reanchorLift(frameAt(), next);
         const open = reanchorLift(frameAt({ openWidth: 300 }), next);
         expect(open - closed).toBeCloseTo(150 * Math.sin(-4 * Math.PI / 180));
@@ -204,7 +204,7 @@ describe('tiltEdgeRoom', () => {
     });
 
     it('covers how far the ends of a tilted strip lean out past its own left and right edges', () => {
-        // 缝的右缘半高是转轴。逆时针（负）：上端往左、下端往右；往外探出缝自己左右缘的距离不超过它。
+        // 縫的右緣半高是轉軸。逆時針（負）：上端往左、下端往右；往外探出縫自己左右緣的距離不超過它。
         const [width, height, deg] = [300, 900, -4];
         const pivot = { pivotX: width, pivotY: height / 2 };
         const room = tiltEdgeRoom(height, deg);
@@ -219,7 +219,7 @@ describe('tiltEdgeRoom', () => {
         const room = tiltEdgeRoom(900, -4);
         expect(seamPlanEdge({ view: { width: 1440, height: 900 }, openWidth: 300, tiltDeg: -4, edge: 14 })).toBeCloseTo(14 + room);
         expect(seamPlanEdge({ view: { width: 1440, height: 900 }, openWidth: 300, tiltDeg: 0, edge: 14 })).toBe(14);
-        // 正好放得下 / 差一点放不下。
+        // 正好放得下 / 差一點放不下。
         const fits = 300 + 2 * (14 + room);
         expect(seamPlanEdge({ view: { width: fits, height: 900 }, openWidth: 300, tiltDeg: -4, edge: 14 })).toBeCloseTo(14 + room);
         expect(seamPlanEdge({ view: { width: fits - 1, height: 900 }, openWidth: 300, tiltDeg: -4, edge: 14 })).toBe(14);

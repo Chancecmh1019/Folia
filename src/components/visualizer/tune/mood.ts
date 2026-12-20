@@ -6,7 +6,7 @@ import type { Line } from '../../../types';
 // at a line as it starts. A pose holds at least MIN_HOLD and changes on a beat, and crouching sits between standing,
 // sitting and jumping, so nothing flickers.
 //
-// The beat comes from beat_this' list when 智能动感模式 has one for this track (the runtime passes it), otherwise
+// The beat comes from beat_this' list when 智慧動感模式 has one for this track (the runtime passes it), otherwise
 // from bass onsets; loudness from the playback analyser's power, which is 0..255 and breathes 0..40 without a signal.
 
 /**
@@ -75,7 +75,7 @@ export type Hearing = {
      * a made-up breath: then loudness says nothing, and the character neither sits it out nor stops walking.
      */
     signal: boolean;
-    /** beat_this' list while 智能动感模式 has it for this track; null otherwise. */
+    /** beat_this' list while 智慧動感模式 has it for this track; null otherwise. */
     beats: readonly BeatMark[] | null;
     /**
      * The time those beats are heard at: the audio clock less the output latency, without the lyric offsets that

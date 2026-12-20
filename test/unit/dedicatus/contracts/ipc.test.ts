@@ -6,19 +6,19 @@ import { IPC_CHANNELS, IPC_DYNAMIC_PREFIXES } from '../../../../dev/dedicatus/ip
 import { GUARD_FACTORIES, scanMainChannels, scanPreloadChannels } from '../../../../dev/dedicatus/ipc/scanIpc.mjs';
 
 // test/unit/dedicatus/contracts/ipc.test.ts
-// D605：主进程每个 IPC 通道都登记了信任级别（dev/dedicatus/ipcChannels.mjs）；只给第一方窗口的通道必须真的校验来源；
-// 平台请求通道不能任意窗口都调；交给守卫工厂的判断函数收的东西要对（#874：把收 webContents 的函数当成收 event 的
-// isTrusted，判断恒为 false）；守卫工厂本身还在校验。
-// D606：preload 调的通道主进程都注册了（invoke ↔ handle、send ↔ on），否则运行时报 No handler。
+// D605：主程序每個 IPC 通道都登記了信任級別（dev/dedicatus/ipcChannels.mjs）；只給第一方視窗的通道必須真的校驗來源；
+// 平臺請求通道不能任意視窗都調；交給守衛工廠的判斷函式收的東西要對（#874：把收 webContents 的函式當成收 event 的
+// isTrusted，判斷恆為 false）；守衛工廠本身還在校驗。
+// D606：preload 調的通道主程序都註冊了（invoke ↔ handle、send ↔ on），否則執行時報 No handler。
 
 const ROOT = path.resolve(__dirname, '../../../..');
 const main = scanMainChannels(ROOT);
 const preload = scanPreloadChannels(ROOT);
 const isDynamic = (channel: string) => Object.keys(IPC_DYNAMIC_PREFIXES).some(prefix => channel.startsWith(prefix));
 
-/** 收 webContents（不是 event）的判断函数。 */
+/** 收 webContents（不是 event）的判斷函式。 */
 const TAKES_WEB_CONTENTS = ['isTrustedMainWindowContents', 'isTrustedRemoteControlContents', 'isTrustedMainWindowRequest'];
-/** 名字以 -request 结尾、但不是平台请求的通道。 */
+/** 名字以 -request 結尾、但不是平臺請求的通道。 */
 const NOT_PLATFORM_REQUESTS: Record<string, string> = { 'transcode-fallback-request': '本地转码的回退，不连平台' };
 
 describe('D605 IPC channels and who may call them', () => {
@@ -65,8 +65,8 @@ describe('D605 IPC channels and who may call them', () => {
 });
 
 describe('D605 scanner sees guards behind a local wrapper', () => {
-    // #654：一组通道共用一个本地的 guarded(channel, handler)，里面交给 createSenderGuardedHandler。
-    // 认不出的话这些通道算没守卫，作者照实登记成 first-party 反而过不了上面的检查。
+    // #654：一組通道共用一個本地的 guarded(channel, handler)，裡面交給 createSenderGuardedHandler。
+    // 認不出的話這些通道算沒守衛，作者照實登記成 first-party 反而過不了上面的檢查。
     const dir = mkdtempSync(path.join(tmpdir(), 'd605-'));
     afterAll(() => rmSync(dir, { recursive: true, force: true }));
     mkdirSync(path.join(dir, 'electron'), { recursive: true });
@@ -90,7 +90,7 @@ describe('D605 scanner sees guards behind a local wrapper', () => {
             "ipcMain.handle('gpu', async (event) => {\n  if (process.platform !== 'win32' || !isTrustedMainWindowContents(event.sender)) {\n    return null;\n  }\n});",
             "ipcMain.handle('export', (event, filePath) => {\n  assertTrustedWriter(event);\n  return open(filePath);\n});",
             "ipcMain.handle('throttle', (event) => (\n  isTrustedMainWindowContents(event.sender) ? state() : { active: false }\n));",
-            // && 连着的只在条件成立时才校验，不算
+            // && 連著的只在條件成立時才校驗，不算
             "ipcMain.handle('half', (event) => {\n  if (dev && !isTrustedMainWindowContents(event.sender)) return null;\n});",
             '',
         ].join('\n'));

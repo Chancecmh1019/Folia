@@ -4,22 +4,22 @@ import { runnerImport } from 'vite';
 import { LYRIC_FALLBACK_PLATFORMS, relayLyricFallbackRequest } from '../../shared/lyricRelay.mjs';
 
 // test/manual/lyricFallbackProbe.mjs
-// 匿名歌词保底的真实接口探针：每个平台用包里的真实代码（packages/lyric-fallback/src/<id>/）经中转的真实放行规则
-// （shared/lyricRelay.mjs 的 relayLyricFallbackRequest，桌面主进程和各网页中转用的同一个函数）真的问一次：搜歌、取歌词、取副歌、
-// 取详情。只打印通过与否和拿回来多少（几首歌、几行、有没有翻译），不打印歌词正文。另外核对两件只有真接口能答的事：
-// - 网易云匿名带 yv=1 问歌词，答不答逐字的 yrc；
-// - 网易云一首纯音乐（没有歌词）的歌，答的是不是 nolyric 加 pureMusic（netease/lyrics.ts 现在把单独的 nolyric 当「没有歌词」，
-//   不当纯音乐）。
+// 匿名歌詞保底的真實介面探針：每個平臺用包裡的真實程式碼（packages/lyric-fallback/src/<id>/）經中轉的真實放行規則
+// （shared/lyricRelay.mjs 的 relayLyricFallbackRequest，桌面主程序和各網頁中轉用的同一個函式）真的問一次：搜歌、取歌詞、取副歌、
+// 取詳情。只打印通過與否和拿回來多少（幾首歌、幾行、有沒有翻譯），不列印歌詞正文。另外核對兩件只有真介面能答的事：
+// - 網易雲匿名帶 yv=1 問歌詞，答不答逐字的 yrc；
+// - 網易雲一首純音樂（沒有歌詞）的歌，答的是不是 nolyric 加 pureMusic（netease/lyrics.ts 現在把單獨的 nolyric 當「沒有歌詞」，
+//   不當純音樂）。
 //
-// 不进 CI（它联网、看平台脸色），发版前跑一下、看一眼（docs/release-policy.zh-TW.md）：
+// 不進 CI（它聯網、看平臺臉色），發版前跑一下、看一眼（docs/release-policy.zh-TW.md）：
 //
 //   npm run manual:lyric-fallback-probe
-//   npm run manual:lyric-fallback-probe -- qq kugou                 只问这几家
-//   npm run manual:lyric-fallback-probe -- --query "晴天 周杰伦"     换一首歌问
-//   npm run manual:lyric-fallback-probe -- --netease-word-id 1234    yv=1 那项换成这首网易云歌（默认 186016）
-//   npm run manual:lyric-fallback-probe -- --netease-pure-id 1234    纯音乐那项换成这首网易云歌
+//   npm run manual:lyric-fallback-probe -- qq kugou                 只問這幾家
+//   npm run manual:lyric-fallback-probe -- --query "晴天 周杰倫"     換一首歌問
+//   npm run manual:lyric-fallback-probe -- --netease-word-id 1234    yv=1 那項換成這首網易雲歌（預設 186016）
+//   npm run manual:lyric-fallback-probe -- --netease-pure-id 1234    純音樂那項換成這首網易雲歌
 //
-// 有一家没过时退出码是 1；两项网易云核对只打印结果，不算过不过。
+// 有一家沒過時退出碼是 1；兩項網易雲核對只打印結果，不算過不過。
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -29,16 +29,16 @@ const optionOf = (name, fallback) => {
     return at >= 0 && args[at + 1] ? args[at + 1] : fallback;
 };
 const QUERY = optionOf('--query', '晴天 周杰伦');
-// 「晴天」在网易云的 id：yv=1 那一项问它（它有逐字歌词）。
+// 「晴天」在網易雲的 id：yv=1 那一項問它（它有逐字歌詞）。
 const NETEASE_WORD_TIMED_ID = optionOf('--netease-word-id', '186016');
-// 一首网易云标成纯音乐的歌：钢琴曲 River Flows In You（Yiruma）。换了的话用 --netease-pure-id。
+// 一首網易雲標成純音樂的歌：鋼琴曲 River Flows In You（Yiruma）。換了的話用 --netease-pure-id。
 const NETEASE_PURE_QUERY = 'River Flows In You Yiruma';
 const NETEASE_PURE_ID = optionOf('--netease-pure-id', '');
 const valueOptions = new Set(['--query', '--netease-word-id', '--netease-pure-id']);
 const wanted = args.filter((arg, index) => !arg.startsWith('--') && !valueOptions.has(args[index - 1]));
 const platforms = wanted.length > 0 ? LYRIC_FALLBACK_PLATFORMS.filter(id => wanted.includes(id)) : [...LYRIC_FALLBACK_PLATFORMS];
 
-/** 一个 TS 模块，按单测的别名解析（vitest.config.ts）。 */
+/** 一個 TS 模組，按單測的別名解析（vitest.config.ts）。 */
 const load = async (file) => (await runnerImport(pathToFileURL(path.join(ROOT, file)).href, {
     configFile: false,
     root: ROOT,
@@ -51,7 +51,7 @@ const load = async (file) => (await runnerImport(pathToFileURL(path.join(ROOT, f
     },
 })).module;
 
-/** 包的一个请求经中转的放行规则发出去，像 src/services/lyricFallback/transport.ts 那样读回答。 */
+/** 包的一個請求經中轉的放行規則發出去，像 src/services/lyricFallback/transport.ts 那樣讀回答。 */
 const request = async ({ url, method = 'GET', headers = {}, body }) => {
     const given = Object.fromEntries(Object.entries(headers).map(([name, value]) => [name.toLowerCase(), value]));
     const answer = await relayLyricFallbackRequest({
@@ -72,7 +72,7 @@ const request = async ({ url, method = 'GET', headers = {}, body }) => {
     return { status: answer.status, text: new TextDecoder().decode(answer.body) };
 };
 
-/** 一段歌词文本里带时间的行数（LRC、YRC、QRC、KRC 的行都以 `[数字` 开头），不看内容。 */
+/** 一段歌詞文本里帶時間的行數（LRC、YRC、QRC、KRC 的行都以 `[數字` 開頭），不看內容。 */
 const timedLines = text => (text ? text.split(/\r?\n/).filter(line => /^\s*\[\d/.test(line)).length : 0);
 
 const describeTrack = (track) => {
@@ -135,7 +135,7 @@ const probePlatform = async (id) => {
     return passed;
 };
 
-/** 网易云的歌词接口原样的回答（只读几个标记，不读歌词）。 */
+/** 網易雲的歌詞介面原樣的回答（只讀幾個標記，不讀歌詞）。 */
 const neteaseLyricAnswer = async (id) => {
     const { lyricRequest, readAnswer } = await load('packages/lyric-fallback/src/netease/requests.ts');
     return readAnswer(await request(lyricRequest(id)), 'lyric');

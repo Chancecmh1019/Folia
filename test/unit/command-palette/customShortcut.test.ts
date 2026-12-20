@@ -10,9 +10,9 @@ import {
 import type { CommandPaletteCommand } from '../../../src/components/command-palette/types';
 
 // test/unit/command-palette/customShortcut.test.ts
-// 自定义快捷键的三条规则：不能撞已有快捷键、只能绑在任何界面都可用的命令上、
-// 存进去的值不算数——每次都重新判定。后两条是防御性的：今天没有 Alt 快捷键，
-// 但一个「当时合法、后来被占用」的绑定必须自己安静下来，而不是和新主人打架。
+// 自定義快捷鍵的三條規則：不能撞已有快捷鍵、只能綁在任何介面都可用的命令上、
+// 存進去的值不算數——每次都重新判定。後兩條是防禦性的：今天沒有 Alt 快捷鍵，
+// 但一個「當時合法、後來被佔用」的繫結必須自己安靜下來，而不是和新主人打架。
 
 const commandWith = (overrides: Partial<CommandPaletteCommand>): CommandPaletteCommand => ({
     id: 'test-command',
@@ -70,12 +70,12 @@ describe('which commands may be bound', () => {
 
     it('keeps the ones that work anywhere, state gating included', () => {
         const bindable = COMMAND_PALETTE_COMMANDS.filter(isScopeIndependentCommand).map(command => command.id);
-        // 因为暂时不可用（私人 FM 开着、队列是空的）而被收起的命令仍然可以绑：
-        // 设置面板选的是「以后按这个键做什么」，不是「此刻能不能做」。
+        // 因為暫時不可用（私人 FM 開著、佇列是空的）而被收起的命令仍然可以綁：
+        // 設定面板選的是「以後按這個鍵做什麼」，不是「此刻能不能做」。
         expect(bindable).toContain('playback-shuffle');
         expect(bindable).toContain('playback-next');
         expect(bindable).toContain('navigate-home');
-        // 控制面板那几个动作正是加进来给这个绑定用的。
+        // 控制面板那幾個動作正是加進來給這個繫結用的。
         expect(bindable).toContain('playback-like');
         expect(bindable).toContain('playback-mute');
     });

@@ -45,7 +45,7 @@ export const createPlayerPanelCollectionEntries = ({
     navigateToCollection,
     t,
 }: PlayerPanelCollectionEntriesParams): PlayerPanelCollectionEntries => {
-    // 当前这首本地歌归属的专辑 / 歌手：解析规则与宿主的嵌套打开、歌手页同一份（core/shared/localCatalogLinks）。
+    // 當前這首本地歌歸屬的專輯 / 歌手：解析規則與宿主的巢狀開啟、歌手頁同一份（core/shared/localCatalogLinks）。
     const resolveCurrentLocalLink = (kind: 'album' | 'artist', requestedEntityId?: string) => {
         if (!currentSong || !isLocalPlaybackSong(currentSong)) return null;
         const catalogIndex = buildLocalCatalogIndex(localLibraryCatalog);

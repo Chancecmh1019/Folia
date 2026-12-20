@@ -1,7 +1,7 @@
 // sources/kugou/core/kugouRequests.ts
-// 不经 KuGouMusicApi 的两个请求怎么拼：匿名搜索（酷狗安卓客户端的签名搜索）和旧的手机版播放信息接口。core 的两条
-// transport 和 main 入口都用它：桌面版由 main 入口拼好地址自己去问（api.net.fetch，没有跨域，也不开一个任意地址的中转），
-// 网页版经歌词代理去问。纯函数，md5 由调用方给（main 用 node:crypto，网页版用 blueimp-md5）。
+// 不經 KuGouMusicApi 的兩個請求怎麼拼：匿名搜尋（酷狗安卓客戶端的簽名搜尋）和舊的手機版播放資訊介面。core 的兩條
+// transport 和 main 入口都用它：桌面版由 main 入口拼好地址自己去問（api.net.fetch，沒有跨域，也不開一個任意地址的中轉），
+// 網頁版經歌詞代理去問。純函式，md5 由呼叫方給（main 用 node:crypto，網頁版用 blueimp-md5）。
 
 const ANONYMOUS_SEARCH_SALT = 'LnT6xpN3khm36zse0QzvmgTZ3waWdRSA';
 const ANONYMOUS_SEARCH_URL = 'http://complexsearch.kugou.com/v2/search/song';

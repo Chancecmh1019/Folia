@@ -9,12 +9,12 @@ import type {
 import type { LibraryHomeMessage } from '../home/homeModel.contract';
 
 // src/library/core/account/loginSelfCheckRules.ts
-// 扫码登录自检的纯规则：从自检结果（主进程或网页版探测得到的结构化数据）推出一个结论，以及界面上逐项显示的检查结果。
-// 结论按「离用户最近、最确定」的顺序取第一个命中的：本地后端 → 凭据保存 → DNS → 整个域名都连不上 → 只有 IPv6 不通 →
-// HTTPS 失败 → 系统时间 → 都正常。代理只作为附加提示（TUN 模式的 fake-ip、系统代理、环境变量代理）。
-// 这里只返回 i18n key 与参数，翻译在绑定 / UI。
+// 掃碼登入自檢的純規則：從自檢結果（主程序或網頁版探測得到的結構化資料）推出一個結論，以及介面上逐項顯示的檢查結果。
+// 結論按「離使用者最近、最確定」的順序取第一個命中的：本地後端 → 憑據儲存 → DNS → 整個域名都連不上 → 只有 IPv6 不通 →
+// HTTPS 失敗 → 系統時間 → 都正常。代理只作為附加提示（TUN 模式的 fake-ip、系統代理、環境變數代理）。
+// 這裡只返回 i18n key 與引數，翻譯在繫結 / UI。
 
-/** 时钟偏差超过它才算问题：Date 头只到秒，几十秒的偏差对登录没有影响。 */
+/** 時鐘偏差超過它才算問題：Date 頭只到秒，幾十秒的偏差對登入沒有影響。 */
 export const LOGIN_SELF_CHECK_CLOCK_SKEW_LIMIT_MS = 5 * 60_000;
 
 const errorLabel = (error: { code: string | null; message: string } | null | undefined): string => (
@@ -54,7 +54,7 @@ const isResetError = (error: { code: string | null; message: string } | null): b
     error && (error.code === 'ECONNRESET' || /ECONNRESET|socket hang up|disconnected before secure TLS/i.test(error.message)),
 );
 
-// 一个域名所有握手都失败：有 TLS 阶段被重置的就报 tls-reset，否则报连不上。
+// 一個域名所有握手都失敗：有 TLS 階段被重置的就報 tls-reset，否則報連不上。
 const unreachableHost = (host: LoginSelfCheckHost): LoginSelfCheckVerdict | null => {
     if (host.connections.length === 0 || host.connections.some(connection => !connection.error)) return null;
     const reset = host.connections.find(connection => connection.error?.phase === 'tls' && isResetError(connection.error));
@@ -66,7 +66,7 @@ const unreachableHost = (host: LoginSelfCheckHost): LoginSelfCheckVerdict | null
     };
 };
 
-/** 从自检结果推出结论。 */
+/** 從自檢結果推出結論。 */
 export const resolveLoginSelfCheckVerdict = (result: LoginSelfCheckResult): LoginSelfCheckVerdict => {
     const proxy = resolveProxyKind(result);
     const verdict = (kind: LoginSelfCheckVerdictKind, detail: string | null = null): LoginSelfCheckVerdict => ({ kind, detail, proxy });
@@ -103,7 +103,7 @@ export const resolveLoginSelfCheckVerdict = (result: LoginSelfCheckResult): Logi
     if (httpsFailure) return verdict('https-failed', `${httpsFailure.host}: ${errorLabel(httpsFailure.https?.error)}`);
 
     const skewed = result.hosts.find(host => Math.abs(host.https?.clockSkewMs ?? 0) > LOGIN_SELF_CHECK_CLOCK_SKEW_LIMIT_MS);
-    // 界面只说差了多少分钟；方向（快还是慢）在报告里的原始值上看。
+    // 介面只說差了多少分鐘；方向（快還是慢）在報告裡的原始值上看。
     if (skewed) return verdict('clock-skew', String(Math.abs(Math.round((skewed.https?.clockSkewMs ?? 0) / 60_000))));
 
     return verdict('network-ok');
@@ -119,7 +119,7 @@ const familyItem = (result: LoginSelfCheckResult, family: 4 | 6): LoginSelfCheck
         : { id, state: 'ok', detail: null };
 };
 
-/** 界面上逐项显示的检查结果；网页版只有一项（远端 API）。 */
+/** 介面上逐項顯示的檢查結果；網頁版只有一項（遠端 API）。 */
 export const summarizeLoginSelfCheck = (result: LoginSelfCheckResult): LoginSelfCheckItem[] => {
     const backend = backendProblem(result);
     const items: LoginSelfCheckItem[] = [{
@@ -144,7 +144,7 @@ export const summarizeLoginSelfCheck = (result: LoginSelfCheckResult): LoginSelf
         ? { id: 'https', state: 'skip', detail: null }
         : { id: 'https', state: httpsFailure ? 'fail' : 'ok', detail: httpsFailure ? `${httpsFailure.host}: ${errorLabel(httpsFailure.https?.error)}` : null });
 
-    // 系统代理只是一条信息：内嵌后端的请求不走它（Node 不读系统代理）；fake-ip 接管与环境变量代理才会影响登录请求。
+    // 系統代理只是一條資訊：內嵌後端的請求不走它（Node 不讀系統代理）；fake-ip 接管與環境變數代理才會影響登入請求。
     const proxy = resolveProxyKind(result);
     items.push({
         id: 'proxy',
@@ -191,7 +191,7 @@ const ITEM_LABEL_KEYS: Readonly<Record<LoginSelfCheckItemId, string>> = {
     clock: 'home.qrSelfCheckItemClock',
 };
 
-/** 结论的文案（i18n key 与参数）。 */
+/** 結論的文案（i18n key 與引數）。 */
 export const resolveLoginSelfCheckVerdictMessage = (
     verdict: LoginSelfCheckVerdict,
     providerLabel: string,
@@ -200,7 +200,7 @@ export const resolveLoginSelfCheckVerdictMessage = (
     values: { provider: providerLabel, detail: verdict.detail ?? '' },
 });
 
-/** 代理提示的文案：只有会影响登录请求的代理（fake-ip 接管、环境变量代理）才提示；其余为 null。 */
+/** 代理提示的文案：只有會影響登入請求的代理（fake-ip 接管、環境變數代理）才提示；其餘為 null。 */
 export const resolveLoginSelfCheckProxyMessage = (
     verdict: LoginSelfCheckVerdict,
     providerLabel: string,
@@ -209,12 +209,12 @@ export const resolveLoginSelfCheckProxyMessage = (
     return key ? { key, values: { provider: providerLabel } } : null;
 };
 
-/** 逐项结果的标签；网页版的「后端」是远端 API。 */
+/** 逐項結果的標籤；網頁版的「後端」是遠端 API。 */
 export const resolveLoginSelfCheckItemLabel = (id: LoginSelfCheckItemId, runtime: LoginSelfCheckResult['runtime']): LibraryHomeMessage => ({
     key: id === 'backend' && runtime === 'web' ? 'home.qrSelfCheckItemRemote' : ITEM_LABEL_KEYS[id],
 });
 
-/** 自检还在跑、或自检本身出错时的一行文案。 */
+/** 自檢還在跑、或自檢本身出錯時的一行文案。 */
 export const LOGIN_SELF_CHECK_COPY: Readonly<{ title: LibraryHomeMessage; running: LibraryHomeMessage; failedKey: string }> = {
     title: { key: 'home.qrSelfCheckTitle' },
     running: { key: 'home.qrSelfCheckRunning' },

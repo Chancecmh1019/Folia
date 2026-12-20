@@ -5,9 +5,9 @@ const { desktopIdentity } = require('../../desktopIdentity.cjs');
 const { variant } = require('./dbusWire.cjs');
 const { BUS_NAME, BUS_PATH, DbusError } = require('./dbusConnection.cjs');
 
-// Linux：HiFi 在放时由主进程在会话总线上登记 MPRIS（org.mpris.MediaPlayer2），代替页面里的静音保活。
-// 保活是 Chromium 的一路流，PipeWire 设备上有别的流在放就不切采样率（#835）。状态由渲染进程推来，按键转回渲染进程。
-// 离开 HiFi 路线时交还总线名，Web 路线上照旧由 Chromium 自己登记。
+// Linux：HiFi 在放時由主程序在會話總線上登記 MPRIS（org.mpris.MediaPlayer2），代替頁面裡的靜音保活。
+// 保活是 Chromium 的一路流，PipeWire 裝置上有別的流在放就不切取樣率（#835）。狀態由渲染程序推來，按鍵轉回渲染程序。
+// 離開 HiFi 路線時交還匯流排名，Web 路線上照舊由 Chromium 自己登記。
 
 const OBJECT_PATH = '/org/mpris/MediaPlayer2';
 const ROOT_INTERFACE = 'org.mpris.MediaPlayer2';
@@ -23,10 +23,10 @@ const DESKTOP_ENTRY = desktopIdentity.desktopEntry;
 const REQUEST_NAME_DO_NOT_QUEUE = 4;
 const REQUEST_NAME_PRIMARY_OWNER = 1;
 const REQUEST_NAME_ALREADY_OWNER = 4;
-// 连不上总线时过这么久再试；连上后断了，过一小会儿就重连。HiFi 在放时由定时器自己再试，不等下一次推送。
+// 連不上匯流排時過這麼久再試；連上後斷了，過一小會兒就重連。HiFi 在放時由定時器自己再試，不等下一次推送。
 const RECONNECT_DELAY_MS = 30000;
 const RECONNECT_AFTER_DROP_MS = 1000;
-// 渲染进程推来的命令；Stop 也只是暂停，Folia 没有「停止」。
+// 渲染程序推來的命令；Stop 也只是暫停，Folia 沒有「停止」。
 const PLAYER_COMMANDS = Object.freeze({
     Play: 'play',
     Pause: 'pause',
@@ -111,12 +111,12 @@ const INTROSPECTION_XML = `<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Obje
 </node>
 `;
 
-/** 曲目的对象路径：trackKey 的哈希，只用对象路径收得下的字符。 */
+/** 曲目的物件路徑：trackKey 的雜湊，只用物件路徑收得下的字元。 */
 const trackIdPath = trackKey => `/top/izuna/folia/track/t${crypto.createHash('sha1').update(trackKey).digest('hex').slice(0, 24)}`;
 
 const toMicroseconds = seconds => BigInt(Math.max(0, Math.round(seconds * 1e6)));
 
-/** Metadata 属性（a{sv}）：没有曲目时只有 NoTrack 的 trackid。 */
+/** Metadata 屬性（a{sv}）：沒有曲目時只有 NoTrack 的 trackid。 */
 const buildMetadata = (state, artUrl) => {
     if (!state.active) return [['mpris:trackid', variant('o', NO_TRACK_PATH)]];
     const entries = [['mpris:trackid', variant('o', trackIdPath(state.trackKey))]];
@@ -128,7 +128,7 @@ const buildMetadata = (state, artUrl) => {
     return entries;
 };
 
-/** 推来时的位置按推来的时刻往后外推；暂停、停止时不动。不超过时长。 */
+/** 推來時的位置按推來的時刻往後外推；暫停、停止時不動。不超過時長。 */
 const currentPositionSec = (state, nowMs) => {
     if (!state.active) return 0;
     let position = state.positionSec;
@@ -147,7 +147,7 @@ const rootProperties = () => ({
     SupportedMimeTypes: variant('as', []),
 });
 
-// CanSeek 为假：页面的 Media Session 也没登记跳转，系统面板里拖进度条在 Web 路线上同样不行。
+// CanSeek 為假：頁面的 Media Session 也沒登記跳轉，系統面板裡拖進度條在 Web 路線上同樣不行。
 const playerProperties = (state, artUrl, nowMs) => {
     const controllable = state.active === true;
     return {
@@ -167,21 +167,21 @@ const playerProperties = (state, artUrl, nowMs) => {
     };
 };
 
-// 变了要发 PropertiesChanged 的属性。Position 按规范不发，跳转另发 Seeked。
+// 變了要發 PropertiesChanged 的屬性。Position 按規範不發，跳轉另發 Seeked。
 const WATCHED_PLAYER_PROPERTIES = Object.freeze(['PlaybackStatus', 'Metadata', 'CanGoNext', 'CanGoPrevious', 'CanPlay', 'CanPause']);
 
 const sameValue = (left, right) => JSON.stringify(left, (_key, value) => (typeof value === 'bigint' ? `${value}n` : value))
     === JSON.stringify(right, (_key, value) => (typeof value === 'bigint' ? `${value}n` : value));
 
-/** 两次属性快照之间变了的那些，按 WATCHED_PLAYER_PROPERTIES 的顺序。 */
+/** 兩次屬性快照之間變了的那些，按 WATCHED_PLAYER_PROPERTIES 的順序。 */
 const changedPlayerProperties = (before, after) => WATCHED_PLAYER_PROPERTIES
     .filter(name => !before || !sameValue(before[name], after[name]))
     .map(name => [name, after[name]]);
 
 /**
- * connect() → Promise<连接>（dbusConnection.cjs 的 connectBus 绑好地址和 uid）；onCommand(命令) 把按键交给渲染进程；
- * onRaise() 把主窗口拿到前面；readMachineId() 给 Peer.GetMachineId；onRegistered(是否) 在 HiFi 在放时每走一遍都报
- * 登记成没成（页面重新载入后也能马上知道），渲染进程据此决定要不要退回页面里的静音保活。
+ * connect() → Promise<連線>（dbusConnection.cjs 的 connectBus 綁好地址和 uid）；onCommand(命令) 把按鍵交給渲染程序；
+ * onRaise() 把主視窗拿到前面；readMachineId() 給 Peer.GetMachineId；onRegistered(是否) 在 HiFi 在放時每走一遍都報
+ * 登記成沒成（頁面重新載入後也能馬上知道），渲染程序據此決定要不要退回頁面裡的靜音保活。
  */
 const createMprisService = ({
     connect,
@@ -198,7 +198,7 @@ const createMprisService = ({
     let artwork = { trackKey: null, url: null };
     let connection = null;
     let ownedName = null;
-    /** 上次发出去（或登记总线名时）的 Player 属性快照。 */
+    /** 上次發出去（或登記匯流排名時）的 Player 屬性快照。 */
     let published = null;
     let seekPending = false;
     let retryAtMs = 0;
@@ -215,7 +215,7 @@ const createMprisService = ({
         }
     };
 
-    // HiFi 在放、却没登记上时，到点自己再走一遍；不在 HiFi 路线上就不用。
+    // HiFi 在放、卻沒登記上時，到點自己再走一遍；不在 HiFi 路線上就不用。
     const retryIn = delayMs => {
         if (disposed || retryTimer) return;
         retryTimer = setTimer(() => {
@@ -235,7 +235,7 @@ const createMprisService = ({
     };
 
     const handlePlayerCall = member => {
-        if (member === 'Seek' || member === 'SetPosition') return {}; // CanSeek 为假：按规范什么也不做。
+        if (member === 'Seek' || member === 'SetPosition') return {}; // CanSeek 為假：按規範什麼也不做。
         if (member === 'OpenUri') throw new DbusError('org.freedesktop.DBus.Error.NotSupported', 'Folia does not open URIs');
         const command = PLAYER_COMMANDS[member];
         if (!command) throw new DbusError('org.freedesktop.DBus.Error.UnknownMethod', `No method ${member}`);
@@ -263,7 +263,7 @@ const createMprisService = ({
                 const [targetInterface, name] = message.body;
                 const properties = propertiesOf(targetInterface);
                 if (!properties[name]) throw new DbusError('org.freedesktop.DBus.Error.UnknownProperty', `No property ${name}`);
-                // Rate 和 Volume 规范上可写，写了不生效；HiFi 的音量在 Folia 里调。
+                // Rate 和 Volume 規範上可寫，寫了不生效；HiFi 的音量在 Folia 裡調。
                 if (targetInterface === PLAYER_INTERFACE && (name === 'Rate' || name === 'Volume')) return {};
                 throw new DbusError('org.freedesktop.DBus.Error.PropertyReadOnly', `Property ${name} is read-only`);
             }
@@ -283,7 +283,7 @@ const createMprisService = ({
                 onRaise();
                 return {};
             }
-            if (member === 'Quit') return {}; // CanQuit 为假。
+            if (member === 'Quit') return {}; // CanQuit 為假。
             throw new DbusError('org.freedesktop.DBus.Error.UnknownMethod', `No method ${member}`);
         }
         if (iface === PLAYER_INTERFACE || iface === null) return handlePlayerCall(member);
@@ -299,7 +299,7 @@ const createMprisService = ({
         body,
     });
 
-    // 先要本发行版专用的总线名；被占了（另一个 Folia 的 profile）就加上 .instance<pid>。
+    // 先要本發行版專用的匯流排名；被佔了（另一個 Folia 的 profile）就加上 .instance<pid>。
     const requestName = async () => {
         for (const name of [BUS_NAME_BASE, `${BUS_NAME_BASE}.instance${pid}`]) {
             const reply = await busCall('RequestName', 'su', [name, REQUEST_NAME_DO_NOT_QUEUE]);
@@ -355,7 +355,7 @@ const createMprisService = ({
             return;
         }
         if (!ownedName) {
-            // 属性先就位再要名字：媒体面板一看到名字就会来读。
+            // 屬性先就位再要名字：媒體面板一看到名字就會來讀。
             published = snapshot();
             seekPending = false;
             ownedName = await requestName();
@@ -389,7 +389,7 @@ const createMprisService = ({
         }
     };
 
-    // 推送随时会来，总线上的动作一次只做一组：在做时来的推送等这一组做完再按最新的状态补一次。
+    // 推送隨時會來，總線上的動作一次只做一組：在做時來的推送等這一組做完再按最新的狀態補一次。
     const schedule = () => {
         if (disposed) return;
         if (running) {
@@ -415,14 +415,14 @@ const createMprisService = ({
     };
 
     return {
-        /** 渲染进程推来的状态（mprisIpc.cjs 校验过）；seeked 为真时补发 Seeked。 */
+        /** 渲染程序推來的狀態（mprisIpc.cjs 校驗過）；seeked 為真時補發 Seeked。 */
         update: state => {
             if (state.active && desired.active && state.trackKey !== desired.trackKey) seekPending = false;
             desired = state.active ? state : INACTIVE_STATE;
             if (state.active && state.seeked) seekPending = true;
             schedule();
         },
-        /** 这首的封面（file:// 或 http(s)），null 为没有。 */
+        /** 這首的封面（file:// 或 http(s)），null 為沒有。 */
         setArtwork: (trackKey, url) => {
             artwork = { trackKey, url };
             schedule();

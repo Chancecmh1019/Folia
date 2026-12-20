@@ -3,10 +3,10 @@ import { settingsPanel, settingsRegion } from './settingsSectionShared';
 import type { PonderAnchorSource, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/queueSettings.target.ts
-// 设置 · 播放控制 · 播放行为里的「加入队列的默认位置」。
+// 設定 · 播放控制 · 播放行為裡的「加入佇列的預設位置」。
 //
-// 只有两个选项，但它改的是全应用所有「加入队列」的语义：卡片上那颗、队列行悬停浮出
-// 的那颗、命令窗口里那条，全部跟着它走。一个设置改十处行为，值得单独说一句。
+// 只有兩個選項，但它改的是全應用所有「加入佇列」的語義：卡片上那顆、佇列行懸停浮出
+// 的那顆、命令窗口裡那條，全部跟著它走。一個設定改十處行為，值得單獨說一句。
 
 const anchors = {
     panel: settingsPanel('queue-settings', 'ponder.anchors.queueSettings.panel', { top: 0.3, width: 0.42, height: 0.22 }),

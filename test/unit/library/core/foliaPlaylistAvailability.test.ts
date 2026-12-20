@@ -4,7 +4,7 @@ import type { FoliaEntryAvailabilityDeps, FoliaPlaylistEntry } from '@/library/c
 import type { SongResult } from '@/types';
 
 // test/unit/library/core/foliaPlaylistAvailability.test.ts
-// Folia 聚合歌单的条目：来源停用、卸载、本地歌不在、Navidrome 没配置时怎么判断。
+// Folia 聚合歌單的條目：來源停用、解除安裝、本地歌不在、Navidrome 沒配置時怎麼判斷。
 
 const entry = (sourceRef: SongResult['sourceRef']): FoliaPlaylistEntry => ({
     key: 'k',

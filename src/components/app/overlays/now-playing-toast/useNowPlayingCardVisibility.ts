@@ -2,20 +2,20 @@ import { useEffect, useState } from 'react';
 import type { StageTrackPillMode } from '../NowPlayingToast';
 
 // src/components/app/overlays/now-playing-toast/useNowPlayingCardVisibility.ts
-// 歌曲卡片什么时候在场：never 不在；always 常驻；auto 换歌后显示 timeoutSec 秒再退。预告下一首、混音、
-// 拖位置的时候按住不退。宽屏的卡片（NowPlayingToast）和紧凑档里胶囊左端的那一份（progress-bar v3）共用这一个判断，
-// 两处的计时和例外永远一样。
+// 歌曲卡片什麼時候在場：never 不在；always 常駐；auto 換歌后顯示 timeoutSec 秒再退。預告下一首、混音、
+// 拖位置的時候按住不退。寬屏的卡片（NowPlayingToast）和緊湊檔裡膠囊左端的那一份（progress-bar v3）共用這一個判斷，
+// 兩處的計時和例外永遠一樣。
 
 type CardVisibilityInput = {
     mode: StageTrackPillMode;
     timeoutSec: number;
-    /** 当前曲目的稳定身份：换歌重新计时。 */
+    /** 當前曲目的穩定身份：換歌重新計時。 */
     trackKey: string;
-    /** 自动切歌预览：挂起计时，翻回 false 后（即使 trackKey 没变）重新计时。 */
+    /** 自動切歌預覽：掛起計時，翻回 false 後（即使 trackKey 沒變）重新計時。 */
     isNextUp: boolean;
-    /** 正在混音（卡片描边在画）：卡片必须留着，描边挂在它上面。 */
+    /** 正在混音（卡片描邊在畫）：卡片必須留著，描邊掛在它上面。 */
     isMixing: boolean;
-    /** 正在拖卡片的位置：never 也要露出来让人拖。 */
+    /** 正在拖卡片的位置：never 也要露出來讓人拖。 */
     isPositioning?: boolean;
 };
 
@@ -37,7 +37,7 @@ export const useNowPlayingCardVisibility = ({
         }
         setVisible(true);
         if (holdOpen) return;
-        // 上一轮的 cleanup 一定在本轮之前跑完，所以不需要额外记 timeout id
+        // 上一輪的 cleanup 一定在本輪之前跑完，所以不需要額外記 timeout id
         const timer = window.setTimeout(() => setVisible(false), hideDelayMs);
         return () => window.clearTimeout(timer);
     }, [mode, hideDelayMs, trackKey, holdOpen, isPositioning]);

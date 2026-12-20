@@ -7,8 +7,8 @@ import { isSongUnavailable } from '../../../services/onlineMusic/songAvailabilit
 import { formatTime } from '../../../utils/appPlaybackHelpers';
 
 // src/library/suites/tui/LibraryTuiArtistRows.tsx
-// TUI 歌手页的两种行：热门歌曲（序号、歌名、歌手、专辑、时长、[+]）与专辑（名字、年份）。等宽排列，单击移动焦点，
-// 双击播放 / 打开；歌曲行上的歌手名与专辑名在能解析出目录引用时是按钮，点了打开嵌套的歌手页 / 专辑。
+// TUI 歌手頁的兩種行：熱門歌曲（序號、歌名、歌手、專輯、時長、[+]）與專輯（名字、年份）。等寬排列，單擊移動焦點，
+// 雙擊播放 / 開啟；歌曲行上的歌手名與專輯名在能解析出目錄引用時是按鈕，點了開啟巢狀的歌手頁 / 專輯。
 
 export const LIBRARY_TUI_ARTIST_ROW_HEIGHT = 28;
 export const LIBRARY_TUI_ARTIST_SONG_COLUMNS = 'grid-cols-[2ch_4ch_minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)_6ch_4ch]';
@@ -17,7 +17,7 @@ export const LIBRARY_TUI_ARTIST_ALBUM_COLUMNS = 'grid-cols-[2ch_6ch_minmax(0,1fr
 const cell = 'truncate whitespace-pre';
 const linkClass = 'hover:underline hover:opacity-100';
 
-/** 一首热门歌曲在行上要显示的东西（链接由调用方按「声明 ∩ 能力」与目录引用规则算好）。 */
+/** 一首熱門歌曲在行上要顯示的東西（連結由呼叫方按「宣告 ∩ 能力」與目錄引用規則算好）。 */
 export type LibraryTuiArtistSongRowProps = {
     song: SongResult;
     index: number;
@@ -29,7 +29,7 @@ export type LibraryTuiArtistSongRowProps = {
     unavailableLabel: string;
     videoLabel: string;
     artistLinks: TrackArtistLink[];
-    /** 能打开专辑时给出打开它的回调。 */
+    /** 能開啟專輯時給出開啟它的回撥。 */
     onOpenAlbum?: () => void;
     onOpenArtist?: (link: TrackArtistLink) => void;
     onFocus: () => void;
@@ -134,7 +134,7 @@ export const LibraryTuiArtistSongRow: React.FC<LibraryTuiArtistSongRowProps> = (
     );
 };
 
-/** 专辑列表（react-window）的行参数。 */
+/** 專輯列表（react-window）的行引數。 */
 export type LibraryTuiArtistAlbumRowProps = {
     albums: readonly LibraryArtistAlbum[];
     entryKeys: readonly string[];

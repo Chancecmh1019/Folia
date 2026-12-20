@@ -57,7 +57,7 @@ const LyricStaffSection: React.FC<LyricStaffSectionProps> = ({
     return (
         <Group def={STAFF_GROUP}>
             <Row label={t('lyricStaff.policy')} hint={t(POLICY_LABEL_KEYS[policy].description)}>
-                {/* 两组选项结构完全一致，靠 data-staff-*-group 区分，测试才能只挑其中一组断言。 */}
+                {/* 兩組選項結構完全一致，靠 data-staff-*-group 區分，測試才能只挑其中一組斷言。 */}
                 <div data-staff-policy-group="" className="contents">
                     <PictureChoice
                         value={policy}
@@ -82,7 +82,7 @@ const LyricStaffSection: React.FC<LyricStaffSectionProps> = ({
                         format={seconds => t('lyricStaff.minDwellValue', { seconds: seconds.toFixed(1) })}
                     />
                 </Row>
-                {/* 只在 smart 下露出：吸收的边界面就是上面那个滑块的阈值，而 hide 压根不做吸收。 */}
+                {/* 只在 smart 下露出：吸收的邊介面就是上面那個滑塊的閾值，而 hide 壓根不做吸收。 */}
                 <Row sub label={t('lyricStaff.absorb')} note={t(ABSORB_LABEL_KEYS[absorbMode].description)}>
                     <div data-staff-absorb-group="" className="contents">
                         <Segmented

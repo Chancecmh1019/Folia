@@ -6,56 +6,56 @@ import type {
 } from '../collection/collection.contract';
 
 // src/library/core/shared/ports.contract.ts
-// 宿主提供给 Library Core 的端口：播放端口（交给应用的播放控制器）与变更动作的来源端口
-// （本地曲库、Navidrome、对话框、账户刷新、应用内通知）。Core 只依赖这些接口，不知道它们怎么实现。
+// 宿主提供給 Library Core 的埠：播放埠（交給應用的播放控制器）與變更動作的來源埠
+// （本地曲庫、Navidrome、對話方塊、賬戶重新整理、應用內通知）。Core 只依賴這些介面，不知道它們怎麼實現。
 
-/** 把「播放 / 入队」交给应用现有的播放控制器；核心层不知道队列怎么构造。 */
+/** 把「播放 / 入隊」交給應用現有的播放控制器；核心層不知道佇列怎麼構造。 */
 export interface LibraryPlaybackPort {
     playTrack(track: SongResult, queue: SongResult[]): void;
-    /** 以这些歌为队列从头播放；`shuffle` 时先打乱再入队（怎么打乱由宿主的播放控制器决定：均匀洗牌，或开着「一轮不重复」时按轮洗）。 */
+    /** 以這些歌為佇列從頭播放；`shuffle` 時先打亂再入隊（怎麼打亂由宿主的播放控制器決定：均勻洗牌，或開著「一輪不重複」時按輪洗）。 */
     playAll(tracks: SongResult[], options?: LibraryPlayAllOptions): void;
     enqueueTrack(track: SongResult): void;
     /**
-     * 整批入队。`suppressToast` 让队列不弹自己的「已加入」提示（调用方要报自己的，例如歌手页的「已加入 N 首热门歌曲」）；
-     * 返回队列真正收下的条数（已在队列里的不算），宿主不报数时为 void。
+     * 整批入隊。`suppressToast` 讓佇列不彈自己的「已加入」提示（呼叫方要報自己的，例如歌手頁的「已加入 N 首熱門歌曲」）；
+     * 返回佇列真正收下的條數（已在佇列裡的不算），宿主不報數時為 void。
      */
     enqueueAll(tracks: SongResult[], options?: LibraryEnqueueOptions): number | void;
     /**
-     * fb3：暂停 / 继续正在播放的那首（宿主的播放开关）。「播放后进入的视图」是「留在原处」时，网格卡片上正在播放的
-     * 那首的播放键改为它。宿主没给时为 undefined（卡片照旧「立即播放」）。
+     * fb3：暫停 / 繼續正在播放的那首（宿主的播放開關）。「播放後進入的檢視」是「留在原處」時，網格卡片上正在播放的
+     * 那首的播放鍵改為它。宿主沒給時為 undefined（卡片照舊「立即播放」）。
      */
     togglePlayback?(): void;
     /**
-     * 收进速记簿（不动队列的暂存区）：这一首或这一批，origin 说从哪收来的（集合名）。宿主没给时为 undefined，
-     * 集合的 collect / collect-scope 入口就不出现。和播放、入队一样是「这些歌交给应用」，所以放在播放端口上。
+     * 收進速記簿（不動佇列的暫存區）：這一首或這一批，origin 說從哪收來的（集合名）。宿主沒給時為 undefined，
+     * 集合的 collect / collect-scope 入口就不出現。和播放、入隊一樣是「這些歌交給應用」，所以放在播放埠上。
      */
     collectTracks?(tracks: SongResult[], origin?: LibraryCollectOrigin): void;
     /**
-     * 打开应用的歌单选择器（按歌自己的来源列歌单，在线歌还有「我喜欢」一行），把这几首放进去；与集合变更里只管
-     * Navidrome 的 add-to-playlist 不是一回事。宿主没给时为 undefined。
+     * 開啟應用的歌單選擇器（按歌自己的來源列歌單，線上歌還有「我喜歡」一行），把這幾首放進去；與集合變更裡只管
+     * Navidrome 的 add-to-playlist 不是一回事。宿主沒給時為 undefined。
      */
     pickPlaylistFor?(tracks: SongResult[]): void;
-    /** 这首能不能交给选择器（来源支持歌单或红心）；与 pickPlaylistFor 一起给。 */
+    /** 這首能不能交給選擇器（來源支援歌單或紅心）；與 pickPlaylistFor 一起給。 */
     canPickPlaylistFor?(track: SongResult): boolean;
 }
 
-/** 整批播放的选项。`shuffle`：以打乱后的顺序入队（随机播放），不是只打乱已有的队列。 */
+/** 整批播放的選項。`shuffle`：以打亂後的順序入隊（隨機播放），不是隻打亂已有的佇列。 */
 export type LibraryPlayAllOptions = { shuffle?: boolean };
 
-/** 收进速记簿时记下的出处（速记簿行上的小字）。 */
+/** 收進速記簿時記下的出處（速記簿行上的小字）。 */
 export type LibraryCollectOrigin = { label: string };
 
-/** 整批入队的选项（与应用播放控制器 addOnlineSongsToQueue 的同名选项一致）。 */
+/** 整批入隊的選項（與應用播放控制器 addOnlineSongsToQueue 的同名選項一致）。 */
 export type LibraryEnqueueOptions = { suppressToast?: boolean };
 
-/** 「加入歌单」选择器里的一项。 */
+/** 「加入歌單」選擇器裡的一項。 */
 export type LibraryPlaylistOption = { id: string | number; name: string; description?: string };
 
-/** 本地曲库的来源动作；编辑对话框由宿主挂载。 */
+/** 本地曲庫的來源動作；編輯對話方塊由宿主掛載。 */
 export interface LibraryLocalMutationPort {
-    /** 从 Folia 聚合歌单里移除条目，按条目的 key（foliaPlaylistEntryKeyOf）。 */
+    /** 從 Folia 聚合歌單裡移除條目，按條目的 key（foliaPlaylistEntryKeyOf）。 */
     removePlaylistSongs?: (playlistId: string, entryKeys: string[]) => Promise<void> | void;
-    /** 重新读取本地曲库（歌单、歌曲）。 */
+    /** 重新讀取本地曲庫（歌單、歌曲）。 */
     refresh?: () => Promise<void> | void;
     renamePlaylist?: (playlistId: string, name: string) => Promise<void> | void;
     deletePlaylist?: (playlistId: string) => Promise<void> | void;
@@ -67,24 +67,24 @@ export interface LibraryLocalMutationPort {
     editEntity?: (entityId: string) => Promise<void> | void;
     organizeFolder?: (collection: LocalGridViewCollectionDescriptor) => Promise<void> | void;
     matchSong?: (songId: string) => Promise<void> | void;
-    /** 本地文件夹 / 专辑 / 歌单的自定义封面对话框。 */
+    /** 本地資料夾 / 專輯 / 歌單的自定義封面對話方塊。 */
     editCover?: (collection: LocalGridViewCollectionDescriptor) => Promise<void> | void;
 }
 
 /**
- * Folia 聚合歌单的转存：把一张平台歌单 / 专辑存成 Folia 歌单，以及转存来的歌单从原歌单更新。
- * 两个动作都只是请宿主打开它的对话框（名字、「改由……播放」的选择、读原歌单的进度都在那里）。
+ * Folia 聚合歌單的轉存：把一張平臺歌單 / 專輯存成 Folia 歌單，以及轉存來的歌單從原歌單更新。
+ * 兩個動作都只是請宿主開啟它的對話方塊（名字、「改由……播放」的選擇、讀原歌單的進度都在那裡）。
  */
 export interface LibraryFoliaMutationPort {
-    /** 打开「存成 Folia 歌单」的对话框。 */
+    /** 開啟「存成 Folia 歌單」的對話方塊。 */
     saveCollection?: (collection: OnlineGridViewCollectionDescriptor | NavidromeGridViewCollectionDescriptor) => void;
-    /** 打开「从原歌单更新」的对话框。 */
+    /** 開啟「從原歌單更新」的對話方塊。 */
     refreshFromOrigin?: (playlistId: string) => void;
-    /** 这张 Folia 歌单是不是转存来的（记着出处）。同步读此刻的歌单；出处建歌单时就定了，之后不变。 */
+    /** 這張 Folia 歌單是不是轉存來的（記著出處）。同步讀此刻的歌單；出處建歌單時就定了，之後不變。 */
     hasOrigin?: (playlistId: string) => boolean;
 }
 
-/** Navidrome 的来源动作。删歌按资源里的原始下标，不是界面上的显示下标。 */
+/** Navidrome 的來源動作。刪歌按資源裡的原始下標，不是介面上的顯示下標。 */
 export interface LibraryNavidromeMutationPort {
     availablePlaylists?: LibraryPlaylistOption[];
     removePlaylistSongs?: (playlistId: string, rawIndexes: number[]) => Promise<void> | void;
@@ -95,19 +95,19 @@ export interface LibraryNavidromeMutationPort {
 }
 
 /**
- * 宿主提供的来源动作。在线集合的变更走 omni（由控制器注入），这里只有应用侧才做得到的事：
- * 本地曲库与 Navidrome 的读写、对话框、账户刷新和应用内通知。
+ * 宿主提供的來源動作。線上集合的變更走 omni（由控制器注入），這裡只有應用側才做得到的事：
+ * 本地曲庫與 Navidrome 的讀寫、對話方塊、賬戶重新整理和應用內通知。
  */
 export interface LibraryMutationPort {
     local?: LibraryLocalMutationPort;
     navidrome?: LibraryNavidromeMutationPort;
     folia?: LibraryFoliaMutationPort;
-    /** 集合在上游变了（删歌、订阅）：刷新账户里的歌单列表等。 */
+    /** 集合在上游變了（刪歌、訂閱）：重新整理賬戶裡的歌單列表等。 */
     onCollectionMutated?: () => Promise<void> | void;
-    /** renderer 把动作结果翻译成文案后经由这里显示；控制器自己只返回判别式。 */
+    /** renderer 把動作結果翻譯成文案後經由這裡顯示；控制器自己只返回判別式。 */
     statusMessage?: (message: StatusMessage) => void;
-    /** 收藏的专辑变了（订阅 / 取消订阅专辑）。 */
+    /** 收藏的專輯變了（訂閱 / 取消訂閱專輯）。 */
     notifyFavoriteAlbumsChanged?: () => void;
-    /** 平台确认了一个在线集合的收藏状态变了（收藏 / 取消收藏）：探索页不再列出从曲库里拿掉的集合。 */
+    /** 平臺確認了一個線上集合的收藏狀態變了（收藏 / 取消收藏）：探索頁不再列出從曲庫裡拿掉的集合。 */
     onCollectionSaved?: (collection: OnlineGridViewCollectionDescriptor, saved: boolean) => void;
 }

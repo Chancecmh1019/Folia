@@ -5,7 +5,7 @@ import { isSyncConfigured } from '../services/sync/syncConfig';
 import { setStatusMessage } from '../stores/useStatusMessageStore';
 
 // src/hooks/useThemeSyncAction.ts
-// 面板底部主题同步按钮的 idle / syncing / complete 状态机。
+// 面板底部主題同步按鈕的 idle / syncing / complete 狀態機。
 
 const COMPLETE_STATE_HOLD_MS = 1600;
 

@@ -7,16 +7,16 @@ import { resolveBravaisTypingKey } from './bravaisKeyboardModel';
 import { setBravaisFilterEditing, useBravaisUiStore } from './bravaisUiStore';
 
 // src/library/suites/bravais/useBravaisSeamFilter.ts
-// 每面墙的「当前页过滤」（设计稿 §7.6「过滤：缝里的输入位」）：过滤词落在这一层的 core 会话 query 上（集合 / 歌手页是
-// 浏览会话 useLibrarySessionQuery，首页各页签是目录会话 useLibraryDirectoryQuery，换 suite 不丢），输入位是缝自己的
-// （BravaisSeamFilterField）。这里向命令面板注册同一个 query（scope.filter：命令面板的 filter-view 与 `--play` / `--add`
-// 仍作用于它），并声明 ownInput：墙上打字时命令面板留下自己的 `:`（与可选的 `s`）之后把按键交给缝——
-// - 输入位挂着（缝是完整信息条 / 首页窄缝 / 面板）：把焦点挪进去、不 preventDefault，这一下按键本身落进输入框；
-// - 还没挂（书脊、折叠、翻牌途中）：标记「正在输入」让缝临时展开，字符先追加进 query（输入法的开头没有字，只展开），
-//   输入位挂上时拿焦点、光标在末尾。
-// 输入法组词期间墙用的过滤词停在组词开始前的那一个，组完再提交（filterComposing 由输入位报告）。
+// 每面牆的「當前頁過濾」（設計稿 §7.6「過濾：縫裡的輸入位」）：過濾詞落在這一層的 core 會話 query 上（集合 / 歌手頁是
+// 瀏覽會話 useLibrarySessionQuery，首頁各頁籤是目錄會話 useLibraryDirectoryQuery，換 suite 不丟），輸入位是縫自己的
+// （BravaisSeamFilterField）。這裡向命令面板註冊同一個 query（scope.filter：命令面板的 filter-view 與 `--play` / `--add`
+// 仍作用於它），並宣告 ownInput：牆上打字時命令面板留下自己的 `:`（與可選的 `s`）之後把按鍵交給縫——
+// - 輸入位掛著（縫是完整資訊條 / 首頁窄縫 / 面板）：把焦點挪進去、不 preventDefault，這一下按鍵本身落進輸入框；
+// - 還沒掛（書脊、摺疊、翻牌途中）：標記「正在輸入」讓縫臨時展開，字元先追加進 query（輸入法的開頭沒有字，只展開），
+//   輸入位掛上時拿焦點、游標在末尾。
+// 輸入法組詞期間牆用的過濾詞停在組詞開始前的那一個，組完再提交（filterComposing 由輸入位報告）。
 
-/** 把焦点挪进此刻挂着的输入位（光标放到末尾）；挪不进去（没挂、在翻走的那一半里）返回 false。 */
+/** 把焦點挪進此刻掛著的輸入位（游標放到末尾）；挪不進去（沒掛、在翻走的那一半里）返回 false。 */
 export const focusBravaisFilterInput = (): boolean => {
     const input = useBravaisUiStore.getState().filterInput;
     if (!input || !input.isConnected || input.closest('[inert]')) return false;
@@ -25,20 +25,20 @@ export const focusBravaisFilterInput = (): boolean => {
         try {
             input.setSelectionRange(end, end);
         } catch {
-            // 个别输入类型不支持选区：照样聚焦。
+            // 個別輸入型別不支援選區：照樣聚焦。
         }
         input.focus({ preventScroll: true });
     }
     return document.activeElement === input;
 };
 
-/** 打开过滤输入位（命令面板的 openCommandFilter 请求、首页「⋯」里的「过滤当前页」、书脊上的过滤图标）。 */
+/** 開啟過濾輸入位（命令面板的 openCommandFilter 請求、首頁「⋯」裡的「過濾當前頁」、書脊上的過濾圖示）。 */
 export const openBravaisFilter = () => {
     setBravaisFilterEditing(true);
     focusBravaisFilterInput();
 };
 
-/** 墙上的一下打字：交给缝里的输入位（见文件头）。返回 false 时按键原样放行。 */
+/** 牆上的一下打字：交給縫裡的輸入位（見檔案頭）。返回 false 時按鍵原樣放行。 */
 const takeBravaisFilterKey = (event: KeyboardEvent, port: LibraryQueryPort, reserved: readonly string[]): boolean => {
     const kind = resolveBravaisTypingKey(event, reserved);
     if (!kind || hasBlockingWindow()) return false;
@@ -51,7 +51,7 @@ const takeBravaisFilterKey = (event: KeyboardEvent, port: LibraryQueryPort, rese
     return true;
 };
 
-/** 组词期间按住的过滤词（组词开始前的值）；不在组词就是传入的值。 */
+/** 組詞期間按住的過濾詞（組詞開始前的值）；不在組詞就是傳入的值。 */
 const useCompositionHold = (query: string) => {
     const isComposing = useBravaisUiStore(state => state.filterComposing);
     const heldRef = useRef(query);
@@ -60,8 +60,8 @@ const useCompositionHold = (query: string) => {
 };
 
 /**
- * 注册这一层的过滤（只在这一层可交互时）并给出墙与范围实际用的过滤词（防抖、组词按住之后）。
- * `reserved`：这一层上不当过滤字符的键（首页非批量模式时的 `/` 是全局搜索），按下时现读。
+ * 註冊這一層的過濾（只在這一層可互動時）並給出牆與範圍實際用的過濾詞（防抖、組詞按住之後）。
+ * `reserved`：這一層上不當過濾字元的鍵（首頁非批次模式時的 `/` 是全域性搜尋），按下時現讀。
  */
 export const useBravaisSeamFilter = ({
     port,
@@ -82,7 +82,7 @@ export const useBravaisSeamFilter = ({
         return registerCommandFilter({
             getQuery: () => latest.current.port.getQuery(),
             setQuery: next => latest.current.port.setQuery(next),
-            // 缝自己画输入位：命令面板的 filter-view（列表里选它、Ctrl/Cmd+F）没有锚点可贴，退回它自己的浮层。
+            // 縫自己畫輸入位：命令面板的 filter-view（列表裡選它、Ctrl/Cmd+F）沒有錨點可貼，退回它自己的浮層。
             getAnchor: () => null,
             focusResults: () => useBravaisUiStore.getState().focusFirst?.() ?? false,
             ownInput: {

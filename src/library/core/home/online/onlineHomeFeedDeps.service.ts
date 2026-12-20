@@ -3,8 +3,8 @@ import { getSongCoverUrl } from '../../../../services/onlineMusic/songMetadata';
 import type { OnlineHomeFeedDeps } from './onlineHomeFeeds.service';
 
 // src/library/core/home/online/onlineHomeFeedDeps.service.ts
-// 在线首页资源的默认装配：上游都经 omni（按当前 provider 调用，provider 切换后它自己也会拒绝旧应答），
-// 封面按 provider 解析。单测直接给 createFavoriteAlbumsFeed / createRadioFeed 注入假 deps，不经过这里。
+// 線上首頁資源的預設裝配：上游都經 omni（按當前 provider 呼叫，provider 切換後它自己也會拒絕舊應答），
+// 封面按 provider 解析。單測直接給 createFavoriteAlbumsFeed / createRadioFeed 注入假 deps，不經過這裡。
 
 export const onlineHomeFeedDeps: OnlineHomeFeedDeps = {
     getUserAlbums: (userId, page) => omni.getUserAlbums(userId, page),

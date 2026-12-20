@@ -57,7 +57,7 @@ describe('EmbeddedLyricAdapter', () => {
             '[00:18.25]埋もれた鉄くずから',
             '[00:18.25]在积埋的金属废墟中',
         ].join('\n');
-        // 另一个标签是无时间戳的纯文本翻译，正文里对齐好的译文轨应该赢过它。
+        // 另一個標籤是無時間戳的純文本翻譯，正文裡對齊好的譯文軌應該贏過它。
         const translationTag = ['一瞬的感质', '在积埋的金属废墟中'].join('\n');
 
         await new EmbeddedLyricAdapter().parse({

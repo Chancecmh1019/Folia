@@ -7,8 +7,8 @@ import { kugouPlaybackUrl } from '../../../sources/kugou/core/kugouProvider';
 import { KUGOU_NO_VIP_CREDENTIAL_ANSWER, answerKugouRequests, hostKugouSong, kugouHttpAnswer, lazyKugou, signInKugouHint } from '../helpers/kugouSource';
 
 // test/unit/onlineMusic/kugouProvider.test.ts
-// 酷狗音源模组经注册着的音源跑（helpers/kugouSource.ts）：桌面版的 transport，到 main 入口的 request、anonymousSearch、
-// legacyPlayInfo 用替身答。请求失败时替身抛的错的 message 就是桥的那一行（KuGouApi[...]），由 transport 读成宿主的错。
+// 酷狗音源模組經註冊著的音源跑（helpers/kugouSource.ts）：桌面版的 transport，到 main 入口的 request、anonymousSearch、
+// legacyPlayInfo 用替身答。請求失敗時替身拋的錯的 message 就是橋的那一行（KuGouApi[...]），由 transport 讀成宿主的錯。
 
 const {
     request: requestMock, songUrlNew: songUrlNewMock, anonymousSearch: anonymousSearchMock, legacyPlayInfo: legacyPlayInfoMock,
@@ -20,7 +20,7 @@ const resolveKugouSongCatalogRefs = (song: Parameters<NonNullable<NonNullable<ty
 );
 
 describe('kugouProvider', () => {
-    // 字段取自 2026-10-31 `/search?type=album` 与 `type=special` 的实测回答（裁剪过）。
+    // 欄位取自 2026-10-31 `/search?type=album` 與 `type=special` 的實測回答（裁剪過）。
     it('searches albums and playlists and opens a playlist by its gid', async () => {
         requestMock.mockResolvedValueOnce({
             status: 1, error_code: 0,
@@ -35,7 +35,7 @@ describe('kugouProvider', () => {
         });
         const albums = await kugouProvider.search!.searchAlbums!('周杰伦', 30, 0);
         expect(requestMock).toHaveBeenLastCalledWith('search', expect.objectContaining({ keywords: '周杰伦', type: 'album', page: 1, pagesize: 30 }));
-        // 按页码翻：下一页从第 2 页（offset 30）起，不管这一页实际几条。
+        // 按頁碼翻：下一頁從第 2 頁（offset 30）起，不管這一頁實際幾條。
         expect(albums).toMatchObject({ total: 500, hasMore: true, nextOffset: 30 });
         expect(albums.items[0]).toMatchObject({
             providerId: 'kugou', id: '960399', type: 'album', name: '魔杰座', trackCount: 11, artists: [{ name: '周杰伦' }],
@@ -62,8 +62,8 @@ describe('kugouProvider', () => {
     });
 
     beforeEach(async () => {
-        // 音源里的"我喜欢"歌单引用和行号缓存按会话生命周期清理；用例之间必须先登出，
-        // 否则上一条用例写进去的引用会让下一条跳过 user_playlist 请求。
+        // 音源裡的"我喜歡"歌單引用和行號快取按會話生命週期清理；用例之間必須先登出，
+        // 否則上一條用例寫進去的引用會讓下一條跳過 user_playlist 請求。
         requestMock.mockReset();
         requestMock.mockResolvedValue(undefined);
         await kugouProvider.auth?.logout?.();
@@ -74,7 +74,7 @@ describe('kugouProvider', () => {
         legacyPlayInfoMock.mockReset();
         songUrlNewMock.mockReset();
         songUrlNewMock.mockReturnValue(KUGOU_NO_VIP_CREDENTIAL_ANSWER);
-        // 登出也清掉了窗口里的账号 id 提示：每条用例从登录着的账号开始。
+        // 登出也清掉了窗口裡的賬號 id 提示：每條用例從登入著的賬號開始。
         signInKugouHint('web-session-user');
     });
 
@@ -297,7 +297,7 @@ describe('kugouProvider', () => {
         expect(song.album.catalogRef).toEqual({ providerId: 'kugou', kind: 'album', id: '9' });
     });
 
-    // 专辑曲目：歌名带后缀，后缀另在 trans_param.songname_suffix，没有 OriSongName（2026-11-05 album_songs 实测）。
+    // 專輯曲目：歌名帶字尾，字尾另在 trans_param.songname_suffix，沒有 OriSongName（2026-11-05 album_songs 實測）。
     it('takes the suffix off an album track title and offers the rest as the lyric search alias', async () => {
         const song = normalizeKugouSong({
             hash: 'ab12cd',
@@ -314,7 +314,7 @@ describe('kugouProvider', () => {
         });
     });
 
-    // 搜索条目没有 SongName：歌名取自 OriSongName，本来就是原名（2026-11-04 实测）。
+    // 搜尋條目沒有 SongName：歌名取自 OriSongName，本來就是原名（2026-11-04 實測）。
     it('offers no alias when the title already is OriSongName', async () => {
         const song = normalizeKugouSong({
             FileHash: 'ab12cd',
@@ -1375,7 +1375,7 @@ describe('kugouProvider', () => {
         expect(playlists?.items.find(item => item.id === 'album')).toBeUndefined();
     });
 
-    // 外壳取自 2026-11-03 `/user/listen` 的实测回答（那个账号没有收听记录）；条目的字段照同一模块别的客户端在真账号上读到的样子写。
+    // 外殼取自 2026-11-03 `/user/listen` 的實測回答（那個賬號沒有收聽記錄）；條目的欄位照同一模組別的客戶端在真賬號上讀到的樣子寫。
     const listenAnswer = (lists: unknown[]) => ({
         data: { data_date: 0, servertime: 1793709882, lists, total_history: lists.length, total_week: 0, hide_mixsongids: [] },
         status: 1, error_code: 0,
@@ -2001,10 +2001,10 @@ describe('kugouProvider', () => {
             mixsongid: 34,
         });
 
-        // 服务端本来就没有这首歌，目标状态已经达成：不发删除请求，也不能抛错把心形卡在点亮状态。
+        // 服務端本來就沒有這首歌，目標狀態已經達成：不發刪除請求，也不能拋錯把心形卡在點亮狀態。
         await expect(kugouProvider.mutations?.likeSong?.(song, false)).resolves.toBeUndefined();
         expect(requestMock).not.toHaveBeenCalledWith('playlist_tracks_del', expect.anything());
-        // 下结论之前必须绕过 10 秒缓存重扫一次。
+        // 下結論之前必須繞過 10 秒快取重掃一次。
         expect(requestMock.mock.calls.filter(([endpoint]) => endpoint === 'playlist_track_all')).toHaveLength(2);
     });
 
@@ -2247,7 +2247,7 @@ describe('kugouProvider', () => {
         await kugouProvider.mutations?.likeSong?.(song, false);
         expect(requestMock).toHaveBeenNthCalledWith(1, 'user_playlist', expect.anything());
 
-        // 第二次取消收藏直接吃缓存，不再拉歌单列表——先证明缓存确实在用。
+        // 第二次取消收藏直接吃快取，不再拉歌單列表——先證明快取確實在用。
         requestMock.mockClear();
         await kugouProvider.mutations?.likeSong?.(song, false);
         expect(asked('user_playlist')).toBe(0);
@@ -2306,7 +2306,7 @@ describe('kugouProvider', () => {
             .mockResolvedValueOnce({});
         await kugouProvider.mutations?.likeSong?.(song, true);
 
-        // 残缺引用要是被缓存下来，下一次取消收藏就会跳过 user_playlist 直接失败，一直粘到登出。
+        // 殘缺引用要是被快取下來，下一次取消收藏就會跳過 user_playlist 直接失敗，一直粘到登出。
         requestMock.mockReset();
         requestMock.mockImplementation(likedAnswers(2, 'collection_3_recovered', 987));
         await kugouProvider.mutations?.likeSong?.(song, false);
@@ -2319,7 +2319,7 @@ describe('kugouProvider', () => {
         signInKugouHint('');
         const song = normalizeKugouSong({ hash: 'abc123', name: 'Song 1', album_id: 12, mixsongid: 34 });
 
-        // 静默 return 会被 omni 当成 mutation 成功，心形照样翻转。
+        // 靜默 return 會被 omni 當成 mutation 成功，心形照樣翻轉。
         await expect(kugouProvider.mutations?.likeSong?.(song, true)).rejects.toMatchObject({
             code: 'auth-required',
         });

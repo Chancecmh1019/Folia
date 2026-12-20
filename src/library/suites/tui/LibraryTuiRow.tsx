@@ -11,20 +11,20 @@ import { canResolveSongCatalogRef } from '../../../services/onlineMusic/catalogR
 import { resolveTrackAlbumLink, resolveTrackArtistLinks, type TrackArtistLink } from '../../core/shared/trackLinks';
 
 // src/library/suites/tui/LibraryTuiRow.tsx
-// TUI 的一行：序号、歌名、歌手、专辑、时长，等宽排列。单击移动焦点，双击播放，[+] 入队；
-// 本地歌在集合支持时多一个 [i]（手动匹配在线信息，打开宿主挂载的对话框）。删除请求还没回来的行标 `~` 并变淡。
-// 歌手名与专辑名在能解析出目录引用时是按钮（P4.4，规则与网格卡片同一份：core/shared/trackLinks），点了打开嵌套的
-// 歌手页 / 专辑；样式与歌手页歌曲行上的链接一致（data-tui-link）。
+// TUI 的一行：序號、歌名、歌手、專輯、時長，等寬排列。單擊移動焦點，雙擊播放，[+] 入隊；
+// 本地歌在集合支援時多一個 [i]（手動匹配線上資訊，開啟宿主掛載的對話方塊）。刪除請求還沒回來的行標 `~` 並變淡。
+// 歌手名與專輯名在能解析出目錄引用時是按鈕（P4.4，規則與網格卡片同一份：core/shared/trackLinks），點了開啟巢狀的
+// 歌手頁 / 專輯；樣式與歌手頁歌曲行上的連結一致（data-tui-link）。
 
 export const LIBRARY_TUI_ROW_HEIGHT = 28;
 
 export type LibraryTuiRowProps = {
     tracks: SongResult[];
     rowDisplayIndexes: number[];
-    /** 每行的条目键（与网格卡片 id 同一格式）。 */
+    /** 每行的條目鍵（與網格卡片 id 同一格式）。 */
     rowKeys: string[];
     focusedRow: number;
-    /** 删除请求还没回来的条目键。 */
+    /** 刪除請求還沒回來的條目鍵。 */
     pendingKeys: ReadonlySet<string>;
     accentBackground: string;
     accentColor: string;
@@ -35,11 +35,11 @@ export type LibraryTuiRowProps = {
     onFocusRow: (row: number) => void;
     onPlayRow: (row: number) => void;
     onEnqueueRow: (row: number) => void;
-    /** 集合支持手动匹配时才给；只对本地歌显示。 */
+    /** 集合支援手動匹配時才給；只對本地歌顯示。 */
     onMatchRow?: (row: number) => void;
-    /** suite 声明了 open-album 才给：能解析出专辑目录引用的行把专辑名画成按钮。 */
+    /** suite 聲明瞭 open-album 才給：能解析出專輯目錄引用的行把專輯名畫成按鈕。 */
     onOpenAlbumRow?: (row: number) => void;
-    /** suite 声明了 open-artist 才给：能解析出目录引用的歌手名画成按钮。 */
+    /** suite 聲明瞭 open-artist 才給：能解析出目錄引用的歌手名畫成按鈕。 */
     onOpenArtistRow?: (row: number, link: TrackArtistLink) => void;
 };
 

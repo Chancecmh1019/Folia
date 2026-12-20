@@ -1,9 +1,9 @@
 // dev/dedicatus/registeredSites.mjs
-// 登记过的写入点：某种写法只能出现在登记过的文件（allowFiles），或登记过的“文件 → 函数”（sites）里。
-// 由本地规则 dedicatus/registered-sites 检查（dev/dedicatus/eslint/plugin.mjs），按所在的有名字的函数放行
-// （匿名回调算外层函数）。每个登记都写原因；新加一处要改这张表，审查时看得见。
+// 登記過的寫入點：某種寫法只能出現在登記過的檔案（allowFiles），或登記過的“檔案 → 函式”（sites）裡。
+// 由本地規則 dedicatus/registered-sites 檢查（dev/dedicatus/eslint/plugin.mjs），按所在的有名字的函式放行
+// （匿名回撥算外層函式）。每個登記都寫原因；新加一處要改這張表，審查時看得見。
 
-/** “哪首歌是当前歌曲”只在这两个文件里改（D310）。 */
+/** “哪首歌是當前歌曲”只在這兩個檔案裡改（D310）。 */
 const CURRENT_SONG_FILES = [
     { path: 'src/components/app/playback/currentSong.ts', why: '改当前歌曲的模块本身' },
     { path: 'src/stores/usePlaybackStore.ts', why: 'store 本身：定义那个模块调用的 setter' },
@@ -18,17 +18,17 @@ export const REGISTERED_SITES = [
     {
         code: 'D121',
         message: '“已下架”只能来自平台明确的下架记录：会员、地区、网络失败、空地址、空答复都不能推断成下架（#619、#891）。在登记的函数里给出，并写明依据的平台字段',
-        // 'taken-down' 出现在任何给出值的位置（对象的值、return、箭头函数的返回值、变量、成员赋值、三元的一支、
-        // 交给别的函数……）；读不算：比较（=== 'taken-down'、case 'taken-down':）、数组元素、对象的键和下标（TEXTS['taken-down']）、
-        // 类型，以及交给查询函数（.includes / .has / .get / .indexOf…，isX / hasX）。
-        // 静态的 state: 'unavailable' 只认对象的值和成员赋值（'unavailable' 这个词在别处还有别的意思）。
+        // 'taken-down' 出現在任何給出值的位置（物件的值、return、箭頭函式的返回值、變數、成員賦值、三元的一支、
+        // 交給別的函式……）；讀不算：比較（=== 'taken-down'、case 'taken-down':）、陣列元素、物件的鍵和下標（TEXTS['taken-down']）、
+        // 型別，以及交給查詢函式（.includes / .has / .get / .indexOf…，isX / hasX）。
+        // 靜態的 state: 'unavailable' 只認物件的值和成員賦值（'unavailable' 這個詞在別處還有別的意思）。
         selectors: [
             "Literal[value='taken-down']:not(BinaryExpression > Literal, SwitchCase > Literal.test, Property > Literal.key, ArrayExpression > Literal, TSLiteralType > Literal, TSEnumMember > Literal, MemberExpression[computed=true] > Literal.property, CallExpression[callee.property.name=/^(includes|has|get|indexOf|lastIndexOf|startsWith|endsWith|delete)$/] > Literal, CallExpression[callee.name=/^(is|has)[A-Z]/] > Literal, CallExpression[callee.property.name=/^(is|has)[A-Z]/] > Literal)",
             "Property[key.name='state'] > Literal.value[value='unavailable']",
             "Property[key.name='state'] > ConditionalExpression.value > Literal[value='unavailable']",
             "AssignmentExpression[left.property.name='state'] > Literal.right[value='unavailable']",
         ],
-        // Folium 2.0：平台逐家搬进 sources/<id>/（S5），一起查。
+        // Folium 2.0：平臺逐家搬進 sources/<id>/（S5），一起查。
         include: ['src/**', 'electron/**', 'sources/**'],
         allowFiles: [
             { path: 'src/types/**', why: '类型与契约' },
@@ -55,7 +55,7 @@ export const REGISTERED_SITES = [
     {
         code: 'D442',
         message: '调试挂件（window.__*、globalThis.__* 赋值）只能放在 src/dev/ 里，或者 import.meta.env.DEV 守卫的分支里，不能进正式包（#987、#304）',
-        // `window.__x =`、`window['__x'] =`、`(window as …).__x =`（TS 里最常见的写法，#987 原代码就是这样）、
+        // `window.__x =`、`window['__x'] =`、`(window as …).__x =`（TS 裡最常見的寫法，#987 原始碼就是這樣）、
         // `Object.assign(window, { __x })`
         selectors: [
             'AssignmentExpression > MemberExpression.left:matches([property.name=/^__/], [property.value=/^__/]):matches([object.name=/^(window|globalThis|self)$/], [object.expression.name=/^(window|globalThis|self)$/], [object.expression.expression.name=/^(window|globalThis|self)$/])',

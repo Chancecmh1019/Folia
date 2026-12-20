@@ -1,21 +1,21 @@
 import type { FoliumSourceForeignSong, FoliumSourceSong } from '@folia/folium';
 
 // sources/lxmusic/client/lxCounterparts.ts
-// 「对应歌曲」（songs@1.counterpartSources / getCounterparts）：别家音源的一首歌，在洛雪这边是哪一首。
-// 洛雪的歌 id 是 `<平台键>:<平台自己的 id>`，所以三家可以只凭 id 换算，不联网、不搜索：
-//   网易云（netease）→ `wy:<数字 id>`；QQ 音乐（qq）→ `tx:<songmid>`；酷狗（kugou）→ `kg:<小写的 hash>`。
-// 只做这种精确的换算：id 的样子不对（QQ 的歌没有 songmid、酷狗的不是 hash）就答没有，不按歌名歌手去找。
-// 只答当前脚本支持的平台：脚本取不了某家的地址，把歌换过去也播不了。
-// 答出来的歌带上传进来的歌名、歌手、专辑名、封面、时长（界面要显示），不为此发请求。专辑、歌手都开不了页面。
+// 「對應歌曲」（songs@1.counterpartSources / getCounterparts）：別家音源的一首歌，在洛雪這邊是哪一首。
+// 洛雪的歌 id 是 `<平臺鍵>:<平臺自己的 id>`，所以三家可以只憑 id 換算，不聯網、不搜尋：
+//   網易雲（netease）→ `wy:<數字 id>`；QQ 音樂（qq）→ `tx:<songmid>`；酷狗（kugou）→ `kg:<小寫的 hash>`。
+// 只做這種精確的換算：id 的樣子不對（QQ 的歌沒有 songmid、酷狗的不是 hash）就答沒有，不按歌名歌手去找。
+// 只答當前指令碼支援的平臺：指令碼取不了某家的地址，把歌換過去也播不了。
+// 答出來的歌帶上傳進來的歌名、歌手、專輯名、封面、時長（介面要顯示），不為此發請求。專輯、歌手都開不了頁面。
 
-/** 别家音源的 id → 洛雪的平台键。酷我没有对应的内置音源。 */
+/** 別家音源的 id → 洛雪的平臺鍵。酷我沒有對應的內建音源。 */
 export const LX_PLATFORM_OF_SOURCE: Readonly<Record<string, string>> = Object.freeze({
     netease: 'wy',
     qq: 'tx',
     kugou: 'kg',
 });
 
-/** 当前脚本支持的平台里，能替哪些别家音源答。 */
+/** 當前指令碼支援的平臺裡，能替哪些別家音源答。 */
 export const counterpartSourcesOf = (platforms: readonly string[]): string[] => (
     Object.keys(LX_PLATFORM_OF_SOURCE).filter(sourceId => platforms.includes(LX_PLATFORM_OF_SOURCE[sourceId]))
 );
@@ -27,13 +27,13 @@ const KUGOU_HASH = /^[0-9a-fA-F]{32}$/;
 
 const clip = (value: unknown, max = 512): string => (typeof value === 'string' ? value.slice(0, max) : '');
 
-/** 那首歌在它平台上、洛雪脚本认的 id；认不出来回 null。 */
+/** 那首歌在它平臺上、洛雪指令碼認的 id；認不出來回 null。 */
 const nativeIdOf = (platform: string, song: FoliumSourceForeignSong): string | null => {
     const id = typeof song.id === 'string' ? song.id : '';
     if (platform === 'wy') return NETEASE_ID.test(id) ? id : null;
     if (platform === 'kg') return KUGOU_HASH.test(id) ? id.toLowerCase() : null;
     if (platform === 'tx') {
-        // QQ 的歌 id 是 songmid；上游没给 songmid 时那边拿数字 id 顶上，这种换不了（脚本认的是 songmid）。
+        // QQ 的歌 id 是 songmid；上游沒給 songmid 時那邊拿數字 id 頂上，這種換不了（指令碼認的是 songmid）。
         if (!QQ_SONGMID.test(id)) return null;
         const hasNumericPublicId = typeof song.publicId === 'string' && QQ_NUMERIC_ID.test(song.publicId);
         return hasNumericPublicId || /[A-Za-z]/.test(id) ? id : null;
@@ -41,7 +41,7 @@ const nativeIdOf = (platform: string, song: FoliumSourceForeignSong): string | n
     return null;
 };
 
-/** 一首别家的歌在洛雪这边的那首；没有精确对应回 null。`platforms` 是当前脚本支持的平台键。 */
+/** 一首別家的歌在洛雪這邊的那首；沒有精確對應回 null。`platforms` 是當前指令碼支援的平臺鍵。 */
 export const counterpartOf = (song: FoliumSourceForeignSong | null | undefined, platforms: readonly string[]): FoliumSourceSong | null => {
     if (!song || typeof song !== 'object' || typeof song.sourceId !== 'string') return null;
     if (!Object.hasOwn(LX_PLATFORM_OF_SOURCE, song.sourceId)) return null;
@@ -63,12 +63,12 @@ export const counterpartOf = (song: FoliumSourceForeignSong | null | undefined, 
         ...(albumName || coverUrl ? { album: { id: '', name: albumName, ref: false, ...(coverUrl ? { coverUrl } : {}) } } : {}),
         ...(durationMs ? { durationMs } : {}),
         ...(coverUrl ? { coverUrl } : {}),
-        // 和 main 入口自己读出来的歌同一个形状（catalog.ts 的 songOf）：QQ 的数字 id 有些脚本要用。
+        // 和 main 入口自己讀出來的歌同一個形狀（catalog.ts 的 songOf）：QQ 的數字 id 有些指令碼要用。
         data: { platform, ...(numericId ? { songId: numericId } : {}) },
     };
 };
 
-/** 一批；和传入的顺序一一对应。 */
+/** 一批；和傳入的順序一一對應。 */
 export const counterpartsOf = (songs: readonly FoliumSourceForeignSong[], platforms: readonly string[]): (FoliumSourceSong | null)[] => (
     (Array.isArray(songs) ? songs as readonly FoliumSourceForeignSong[] : []).map(song => counterpartOf(song, platforms))
 );

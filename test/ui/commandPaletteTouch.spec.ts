@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY, waitForAppMounted } from '../helpers/appState';
 
 // test/ui/commandPaletteTouch.spec.ts
-// 触屏上打开命令面板不拿输入框的焦点：拿了会先弹出输入法，入场动画一结束又被 blurInputOnTouch
-// 收起（CommandPalette.tsx），输入法闪一下。在桌面上开发时看不出来，所以钉在这里；点输入框照样聚焦。
+// 觸屏上開啟命令面板不拿輸入框的焦點：拿了會先彈出輸入法，入場動畫一結束又被 blurInputOnTouch
+// 收起（CommandPalette.tsx），輸入法閃一下。在桌面上開發時看不出來，所以釘在這裡；點輸入框照樣聚焦。
 
 test.use({ hasTouch: true, viewport: { width: 390, height: 844 }, screenshot: 'only-on-failure' });
 

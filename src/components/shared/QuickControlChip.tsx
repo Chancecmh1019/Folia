@@ -2,10 +2,10 @@ import React from 'react';
 import { Tooltip } from '../modal/settings/kit/Tooltip';
 
 // src/components/shared/QuickControlChip.tsx
-// 播放面板里紧凑参数控件的两种形态：短文字胶囊和图标开关。
-// 放在 shared/ 下，让面板和各 visualizer 背景模式都能用，不产生反向依赖。
-// 两种都画成控制页那几格的样子（QuickTile）：平时是一层淡底，开着的开关抬起一层、图标用强调色；
-// 颜色全取面板的 --st-* 变量，亮暗跟着面板走，不用调用方再传。
+// 播放面板裡緊湊引數控制元件的兩種形態：短文字膠囊和圖示開關。
+// 放在 shared/ 下，讓面板和各 visualizer 背景模式都能用，不產生反向依賴。
+// 兩種都畫成控制頁那幾格的樣子（QuickTile）：平時是一層淡底，開著的開關抬起一層、圖示用強調色；
+// 顏色全取面板的 --st-* 變數，亮暗跟著面板走，不用呼叫方再傳。
 
 const BASE = 'st-t-fast st-focus-inside inline-flex h-7 shrink-0 items-center justify-center rounded-lg transition-[background-color,color,box-shadow,scale,opacity] enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40';
 

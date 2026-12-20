@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 
 // src/library/suites/bravais/BravaisSeamSearchHistory.tsx
-// 缝里那个全局搜索框的搜索历史：贴在「搜索」按钮下面，一条一个标签，标签点了就再搜一次，
-// 右边的叉删这一条，右上角「清空」删整份。数据是全局那一份（useSearchNavigationStore 的 searchHistory）。
-// 这里不用 Tailwind 的玻璃面板，样式在 bravaisHome.css 的 `.bravais-search-history`：缝里的底色是墙的，
-// 只能靠 currentColor 混出来，和首页那层浮在 3D 墙上的面板不是一回事。
+// 縫裡那個全域性搜尋框的搜尋歷史：貼在「搜尋」按鈕下面，一條一個標籤，標籤點了就再搜一次，
+// 右邊的叉刪這一條，右上角「清空」刪整份。資料是全域性那一份（useSearchNavigationStore 的 searchHistory）。
+// 這裡不用 Tailwind 的玻璃面板，樣式在 bravaisHome.css 的 `.bravais-search-history`：縫裡的底色是牆的，
+// 只能靠 currentColor 混出來，和首頁那層浮在 3D 牆上的面板不是一回事。
 
 type BravaisSeamSearchHistoryProps = {
     items: readonly string[];

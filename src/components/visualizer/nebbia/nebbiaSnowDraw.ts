@@ -4,36 +4,36 @@ import type { WaterDrop } from './nebbiaSnowWater';
 import { ICE_FLOATS } from './nebbiaInkIce';
 
 // src/components/visualizer/nebbia/nebbiaSnowDraw.ts
-// 雪窗的雪花怎么摆（nebbiaSnow.ts 用）：每片雪算出这一帧的位置、大小、压扁、透明度、融化阶段，排成实例交给 WebGL 画（nebbiaSnowGl.ts）。
+// 雪窗的雪花怎麼擺（nebbiaSnow.ts 用）：每片雪算出這一幀的位置、大小、壓扁、透明度、融化階段，排成例項交給 WebGL 畫（nebbiaSnowGl.ts）。
 
 export interface Flake {
     x: number; y: number; r: number; rot: number; spin: number; kind: FlakeKind;
     age: number; hold: number; dur: number; melt: number;
-    /** 飘过来：用 app 秒，从落点偏 (ox, oy) 处出发，路线往一侧弯 curl，飘晃频率 ff、幅度 fa、相位 fp。 */
+    /** 飄過來：用 app 秒，從落點偏 (ox, oy) 處出發，路線往一側彎 curl，飄晃頻率 ff、幅度 fa、相位 fp。 */
     app: number; ox: number; oy: number; curl: number; ff: number; fa: number; fp: number;
-    /** 已经化出来的水（质量）；还在化的雪底下钉住的水珠，每处疙瘩一颗。 */
+    /** 已經化出來的水（質量）；還在化的雪底下釘住的水珠，每處疙瘩一顆。 */
     water: number; drops: (WaterDrop | null)[] | null;
-    /** 落在水上：水已经并进去了，雪只是很快化没。 */
+    /** 落在水上：水已經並進去了，雪只是很快化沒。 */
     quick: boolean;
 }
 
 /**
- * 排一片雪的实例（FLAKE_FLOATS 个数，写到 out 的 o 处）：从远处飘过来，按透视变大：先是窗外远层那么小、那么淡、那么糊的一点，跟着窗外的雪往下落，
- * 越近长得越快，最后一下子变大、变清楚、贴上；一路转着、轻轻晃，快到时慢下来；
- * 贴上去轻轻压扁一下再回来，不弹；化的时候冰往上缩一点，水在底下积。
+ * 排一片雪的例項（FLAKE_FLOATS 個數，寫到 out 的 o 處）：從遠處飄過來，按透視變大：先是窗外遠層那麼小、那麼淡、那麼糊的一點，跟著窗外的雪往下落，
+ * 越近長得越快，最後一下子變大、變清楚、貼上；一路轉著、輕輕晃，快到時慢下來；
+ * 貼上去輕輕壓扁一下再回來，不彈；化的時候冰往上縮一點，水在底下積。
  */
-/** 飘过来时出发的地方离玻璃是贴上时的几倍远（出发时看着是贴上时的 1/这个，和窗外远层的雪差不多大）。 */
+/** 飄過來時出發的地方離玻璃是貼上時的幾倍遠（出發時看著是貼上時的 1/這個，和窗外遠層的雪差不多大）。 */
 const APPROACH_Z = 5;
 
 const packFlake = (f: Flake, out: Float32Array, o: number) => {
     let x = f.x, y = f.y, r = f.r, scx = 1, scy = 1, alpha = 0.92, focus = 1;
     const p = Math.min(1, f.age / f.app);
     if (p < 1) {
-        // 离落点还差 q（前面像窗外的雪一样匀速落，快到才慢下来），路线往一侧弯，再加上越近越小的飘晃
+        // 離落點還差 q（前面像窗外的雪一樣勻速落，快到才慢下來），路線往一側彎，再加上越近越小的飄晃
         const q = (1 - p) ** 1.2, bend = Math.sin(Math.PI * p) * f.curl, fl = f.fa * q;
         x += f.ox * q - f.oy * bend + Math.sin(f.age * f.ff + f.fp) * fl;
         y += f.oy * q + f.ox * bend + Math.cos(f.age * f.ff * 0.7 + f.fp) * fl;
-        // 离玻璃的远近 z 匀速从 APPROACH_Z 倍减到 1，看着的大小是 1/z；清楚的程度跟着大小走（远的一直糊，最后才对上焦）；刚出现时淡入
+        // 離玻璃的遠近 z 勻速從 APPROACH_Z 倍減到 1，看著的大小是 1/z；清楚的程度跟著大小走（遠的一直糊，最後才對上焦）；剛出現時淡入
         const s = 1 / (1 + (APPROACH_Z - 1) * (1 - p));
         r *= s; focus = (s - 1 / APPROACH_Z) / (1 - 1 / APPROACH_Z);
         alpha *= Math.min(1, p / 0.15) * (0.35 + 0.65 * focus);
@@ -47,7 +47,7 @@ const packFlake = (f: Flake, out: Float32Array, o: number) => {
     out[o + 8] = scx; out[o + 9] = scy;
 };
 
-/** 全部雪排进 buf 的第 start 片起（前面留给窗外的雪；不够大时换一个更大的），返回用到的那个。 */
+/** 全部雪排進 buf 的第 start 片起（前面留給窗外的雪；不夠大時換一個更大的），返回用到的那個。 */
 export const packFlakes = (flakes: readonly Flake[], buf: Float32Array, start = 0): Float32Array => {
     const n = start + flakes.length;
     if (buf.length < n * FLAKE_FLOATS) buf = new Float32Array(Math.ceil(n * 1.5) * FLAKE_FLOATS);
@@ -56,8 +56,8 @@ export const packFlakes = (flakes: readonly Flake[], buf: Float32Array, start = 
 };
 
 /**
- * 结了冰的水珠的冰芯（nebbiaSnowWater.ts 的 ice > 0）排在 buf 的第 start 片起：冰芯和看得见的水珠差不多大、放在水滴下面圆的那团（重心）上，冻得越透阶段越靠前
- * （bead 贴图的阶段倒过来用，冰芯从中间往外长），跟着水珠被拉长的样子压扁；返回用到的 buf 和排了几颗。
+ * 結了冰的水珠的冰芯（nebbiaSnowWater.ts 的 ice > 0）排在 buf 的第 start 片起：冰芯和看得見的水珠差不多大、放在水滴下面圓的那團（重心）上，凍得越透階段越靠前
+ * （bead 貼圖的階段倒過來用，冰芯從中間往外長），跟著水珠被拉長的樣子壓扁；返回用到的 buf 和排了幾顆。
  */
 export const packIce = (drops: readonly WaterDrop[], radius: (d: WaterDrop) => number, beads: readonly FlakeKind[], buf: Float32Array, start: number): [Float32Array, number] => {
     let n = 0;
@@ -71,7 +71,7 @@ export const packIce = (drops: readonly WaterDrop[], radius: (d: WaterDrop) => n
     for (const d of drops) {
         if (!(d.ice > 0) || d.dead) continue;
         const kind = beads[Math.floor(d.rot * 10) % beads.length];
-        // 水珠精灵是水滴形（上面尖、下面圆），重心在圆的那团里，比水珠的位置偏下；被拉长时更靠下
+        // 水珠精靈是水滴形（上面尖、下面圓），重心在圓的那團裡，比水珠的位置偏下；被拉長時更靠下
         const r = radius(d);
         buf[o] = d.x; buf[o + 1] = d.y + r * (0.42 + 0.2 * d.sy); buf[o + 2] = r * 1.05; buf[o + 3] = d.rot + d.tilt;
         buf[o + 4] = Math.min((1 - d.ice) * (FLAKE_STAGES - 1), FLAKE_STAGES - 1.001); buf[o + 5] = kind.row;
@@ -82,7 +82,7 @@ export const packIce = (drops: readonly WaterDrop[], radius: (d: WaterDrop) => n
     return [buf, n];
 };
 
-/** 写字留下的水珠结的冰芯（nebbiaInkIce.ts 收的，ICE_FLOATS 个数一颗，位置已经放好）排在 buf 的第 start 片起；返回用到的 buf 和排了几颗。 */
+/** 寫字留下的水珠結的冰芯（nebbiaInkIce.ts 收的，ICE_FLOATS 個數一顆，位置已經放好）排在 buf 的第 start 片起；返回用到的 buf 和排了幾顆。 */
 export const packInkIce = (ice: readonly number[], beads: readonly FlakeKind[], buf: Float32Array, start: number): [Float32Array, number] => {
     const n = ice.length / ICE_FLOATS;
     if (buf.length < (start + n) * FLAKE_FLOATS) {

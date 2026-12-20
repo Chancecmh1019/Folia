@@ -500,7 +500,7 @@ describe('restoring the last session and the current song', () => {
         expect(useStatusMessageStore.getState().message).toBeNull();
     });
 
-    // Folium 2.0 方案 §2 第 3 条、§7 第二行：音源不在的歌留在队列里（标为不可播），不滤掉，下一次存队列也就不会丢它。
+    // Folium 2.0 方案 §2 第 3 條、§7 第二行：音源不在的歌留在佇列裡（標為不可播），不濾掉，下一次存佇列也就不會丟它。
     it('keeps a song whose platform is missing in the restored queue', async () => {
         const { refs, setLyrics } = watchWithRefs();
         const goneSong: SongResult = { ...onlineSong, id: 'g1', name: 'G', sourceRef: { kind: 'online', providerId: 'gone-source', mediaId: 'g1' } };
@@ -517,7 +517,7 @@ describe('restoring the last session and the current song', () => {
         expect(refs.currentSongRef.current).toBe('online:bodian:x1');
     });
 
-    // 审查第 3 条：上次在放的那首自己的音源不在时，会话照样恢复（停着、不取音频），队列不丢。
+    // 審查第 3 條：上次在放的那首自己的音源不在時，會話照樣恢復（停著、不取音訊），佇列不丟。
     it('restores the session around a remembered song whose platform is missing, paused and without fetching its audio', async () => {
         const { refs, watch, setLyrics } = watchWithRefs();
         useAudioSettingsStore.setState({ autoPlayOnLaunch: true });
@@ -536,7 +536,7 @@ describe('restoring the last session and the current song', () => {
         expect(usePlaybackStore.getState().audioSrc).toBeNull();
         expect(refs.shouldAutoPlay.current).toBe(false);
 
-        // 第二轮审查：音源回来后补一次完整的来源恢复（地址、歌词、主题），仍然停着。
+        // 第二輪審查：音源回來後補一次完整的來源恢復（地址、歌詞、主題），仍然停著。
         const { registerOnlineMusicProvider, unregisterOnlineMusicProvider } = await import('@/services/onlineMusic/providerRegistry');
         registerOnlineMusicProvider({ id: 'gone-source', displayName: 'Gone', capabilities: {} as never, normalizeSong: () => goneSong as never });
         env.goneBack = true;

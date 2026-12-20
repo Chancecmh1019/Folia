@@ -3,9 +3,9 @@ import { createBloomFilter, type BloomFilter } from '../../pixi/bloomFilter';
 import type { PixiModule } from '../types';
 
 // src/components/visualizer/hanabi/mg/glow.ts
-// 烟花层的辉光：复用共享的 dual-filter bloom（pixi/bloomFilter.ts：亮部提取 → 逐级降采样 → 上采样叠加），参数调成花火的「热芯 + 宽光晕」。
-// 只在 tuning.glow > 0 时由 scene 挂到烟花层上；强度随 tuning 变化时调 setHanabiGlow，不必重建。
-// 滤镜区域跟着烟花层的包围盒走，刚升空的一颗火星只有一两个像素宽：共享 bloom 在一级都降不了时原样透传，不会让整帧中断。
+// 煙花層的輝光：複用共享的 dual-filter bloom（pixi/bloomFilter.ts：亮部提取 → 逐級降取樣 → 上取樣疊加），引數調成花火的「熱芯 + 寬光暈」。
+// 只在 tuning.glow > 0 時由 scene 掛到煙花層上；強度隨 tuning 變化時調 setHanabiGlow，不必重建。
+// 濾鏡區域跟著煙花層的包圍盒走，剛升空的一顆火星只有一兩個畫素寬：共享 bloom 在一級都降不了時原樣透傳，不會讓整幀中斷。
 
 const BASE = {
     strength: 1.1,
@@ -17,13 +17,13 @@ const BASE = {
 };
 
 export interface HanabiGlowQuality {
-    /** filter 分辨率：null = 跟渲染分辨率（满画质）；画质档降了时是降过的数值（hanabiTuning.ts）。 */
+    /** filter 解析度：null = 跟渲染解析度（滿畫質）；畫質檔降了時是降過的數值（hanabiTuning.ts）。 */
     resolution: number | null;
-    /** 相对满画质少降几级（分辨率降了 2^k 倍就少 k 级，辉光宽度不变）。 */
+    /** 相對滿畫質少降幾級（解析度降了 2^k 倍就少 k 級，輝光寬度不變）。 */
     levelDrop: number;
 }
 
-/** amount = tuning.glow（0..2）；padding 让光晕能晕出烟花层的包围盒（逻辑像素）。 */
+/** amount = tuning.glow（0..2）；padding 讓光暈能暈出煙花層的包圍盒（邏輯畫素）。 */
 export const createHanabiGlow = (
     pixi: PixiModule,
     amount: number,
@@ -36,8 +36,8 @@ export const createHanabiGlow = (
         levels: Math.max(1, BASE.levels - quality.levelDrop),
         padding,
     });
-    // 满画质跟渲染分辨率：Pixi 的 Filter 默认 resolution 是 1，1.5× / 2× 渲染时烟花层会先画成 1× 再被拉伸（lumisynth 在
-    // 共享 bloom 里设，folia 的共享 bloom 由各自的运行时设：绘光在 lumiereGroupFilters，花火在这里）。降档时按画质档的数值。
+    // 滿畫質跟渲染解析度：Pixi 的 Filter 預設 resolution 是 1，1.5× / 2× 渲染時煙花層會先畫成 1× 再被拉伸（lumisynth 在
+    // 共享 bloom 裡設，folia 的共享 bloom 由各自的執行時設：繪光在 lumiereGroupFilters，花火在這裡）。降檔時按畫質檔的數值。
     filter.resolution = quality.resolution ?? 'inherit';
     return filter;
 };

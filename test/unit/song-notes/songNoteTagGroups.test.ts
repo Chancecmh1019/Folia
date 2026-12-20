@@ -7,7 +7,7 @@ import { resolveHomeWallMode } from '@/library/suites/bravais/bravaisHomeProject
 import type { SongResult } from '@/types';
 
 // test/unit/song-notes/songNoteTagGroups.test.ts
-// 「时刻」展开整页按标签分组、另外三页卡片上那一小行、命令 #标签、首页标签页签的有限墙。
+// 「時刻」展開整頁按標籤分組、另外三頁卡片上那一小行、命令 #標籤、首頁標籤頁籤的有限牆。
 
 const row = (key: string, tags: Record<string, number>, updatedAt: number, commentCount = 0): SongNoteRow => ({
     key,

@@ -14,11 +14,11 @@ import type { BravaisSeamForm } from './bravaisSeamModels';
 import { useBravaisMutationNotice } from './useBravaisMutationNotice';
 
 // src/library/suites/bravais/useBravaisDirectoryPanel.ts
-// 目录树面板（GridMap 的批量模式）的模型与动作（设计稿 §5「目录树」、§10.5）：树的行与三态（core 的纯规则，见
-// bravaisHomeProjection）、展开 / 收起、全选、底部批量操作与根节点行的悬停操作；建歌单（输入）、移除所选与移除根（确认）
-// 在面板底部翻成表单态，没做成就停在表单态并显示原因。批量动作经 core 的批量控制器（useLibraryDirectoryActions 给的
-// run），结果判别式在面板底部提示几秒（useBravaisMutationNotice），不走 toast。墙上的批量动作（点卡片切换选中、
-// Insert / Ctrl+A / Ctrl+Enter / Delete）也从这里出。
+// 目錄樹面板（GridMap 的批次模式）的模型與動作（設計稿 §5「目錄樹」、§10.5）：樹的行與三態（core 的純規則，見
+// bravaisHomeProjection）、展開 / 收起、全選、底部批次操作與根節點行的懸停操作；建歌單（輸入）、移除所選與移除根（確認）
+// 在面板底部翻成表單態，沒做成就停在表單態並顯示原因。批次動作經 core 的批次控制器（useLibraryDirectoryActions 給的
+// run），結果判別式在面板底部提示幾秒（useBravaisMutationNotice），不走 toast。牆上的批次動作（點卡片切換選中、
+// Insert / Ctrl+A / Ctrl+Enter / Delete）也從這裡出。
 
 type DirectoryForm = { id: 'create-playlist' } | { id: 'remove' } | { id: 'remove-root'; path: string };
 type DirectoryFormState = { form: DirectoryForm; error: string | null };
@@ -26,10 +26,10 @@ type DirectoryFormState = { form: DirectoryForm; error: string | null };
 export type BravaisDirectoryPanelInput = {
     directoryKey: string;
     batchConfig: LibraryDirectoryBatchConfig | undefined;
-    /** 面板开着（= 批量模式）。 */
+    /** 面板開著（= 批次模式）。 */
     panelOpen: boolean;
     title: string;
-    /** 筛选之后显示的条目（墙上与树上同一份）。 */
+    /** 篩選之後顯示的條目（牆上與樹上同一份）。 */
     displayItems: readonly BravaisHomeEntry[];
     query: string;
     selectedIds: ReadonlySet<string>;
@@ -39,7 +39,7 @@ export type BravaisDirectoryPanelInput = {
     setSelected: (ids: readonly string[], selected: boolean) => void;
     toggleSelected: (id: string) => void;
     replaceSelection: (ids: readonly string[]) => void;
-    /** 面板没开时先打开它（命令面板的全选 / 移除可以从关着的面板发起）。 */
+    /** 面板沒開時先開啟它（命令面板的全選 / 移除可以從關著的面板發起）。 */
     openPanel: () => void;
 };
 
@@ -55,7 +55,7 @@ export const useBravaisDirectoryPanel = (input: BravaisDirectoryPanelInput) => {
     const latest = useRef(input);
     latest.current = input;
 
-    // 面板关上（退出批量模式）或换了目录：表单态一起收起。
+    // 面板關上（退出批次模式）或換了目錄：表單態一起收起。
     useEffect(() => {
         if (!panelOpen) setFormState(null);
     }, [panelOpen]);
@@ -75,7 +75,7 @@ export const useBravaisDirectoryPanel = (input: BravaisDirectoryPanelInput) => {
     const projectedRef = useRef(projected);
     projectedRef.current = projected;
 
-    /** 跑一个批量动作：失败与限制类在面板底部提示。 */
+    /** 跑一個批次動作：失敗與限制類在面板底部提示。 */
     const runAction = useCallback((action: LibraryDirectoryBatchActionId, arg?: string) => (
         notice.run(() => latest.current.run(action, arg))
     ), [notice]);
@@ -193,7 +193,7 @@ export const useBravaisDirectoryPanel = (input: BravaisDirectoryPanelInput) => {
                 const row = projectedRef.current?.rows.find(candidate => candidate.key === rowKey);
                 const nodeId = row?.nodeId;
                 if (!row?.expandable || !nodeId) return;
-                // 收起的节点按节点 id 记（core 的 resolveDirectoryRows 认它），换了目录就从全部展开开始。
+                // 收起的節點按節點 id 記（core 的 resolveDirectoryRows 認它），換了目錄就從全部展開開始。
                 setCollapsed(previous => {
                     const ids = new Set(previous.key === latest.current.directoryKey ? previous.ids : NO_COLLAPSED);
                     if (ids.has(nodeId)) ids.delete(nodeId); else ids.add(nodeId);
@@ -233,7 +233,7 @@ export const useBravaisDirectoryPanel = (input: BravaisDirectoryPanelInput) => {
         batch,
         hasForm: formState !== null,
         cancelForm,
-        /** 命令面板的「移除所选」：与面板按钮同一个确认态。 */
+        /** 命令面板的「移除所選」：與面板按鈕同一個確認態。 */
         requestRemove: () => openForm({ id: 'remove' }),
         runAction,
     };

@@ -1,14 +1,14 @@
 import type { PonderAnchorSource, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/command/commandPalette.target.ts
-// 命令窗口本身，作为一个可单独思索的组件。
+// 命令視窗本身，作為一個可單獨思索的元件。
 //
-// 和播放页那一章的分工：播放页讲「它在哪、怎么叫出来」，这里讲「叫出来之后它怎么用」。
-// 三章对应它真正的三种用法 —— 挑一条命令执行、给一条命令带参数、用 `:` 一个键跑完。
+// 和播放頁那一章的分工：播放頁講「它在哪、怎麼叫出來」，這裡講「叫出來之後它怎麼用」。
+// 三章對應它真正的三種用法 —— 挑一條命令執行、給一條命令帶引數、用 `:` 一個鍵跑完。
 //
-// 窗口画成整屏居中的一块，而不是嵌在播放页里：这里讲的是窗口里面怎么用，哪个页面都一样，
-// 摆进某个页面反而暗示它只属于那一页。画的是没有控制条时那种从上方落下、输入行在顶的样子；
-// 控制条在屏幕上时它从控制条长出来、输入行在底、结果倒排，那一种在 player-bar 和 player-page 两处教程里讲。
+// 視窗畫成整屏居中的一塊，而不是嵌在播放頁裡：這裡講的是窗口裡面怎麼用，哪個頁面都一樣，
+// 擺進某個頁面反而暗示它只屬於那一頁。畫的是沒有控制條時那種從上方落下、輸入行在頂的樣子；
+// 控制條在螢幕上時它從控制條長出來、輸入行在底、結果倒排，那一種在 player-bar 和 player-page 兩處教程裡講。
 
 const palette = {
     kind: 'synthetic',
@@ -20,19 +20,19 @@ const palette = {
 
 const anchors = {
     palette,
-    /** 顶上那条输入行。命令是搜出来的，不是翻出来的，所以一切都从这里开始。 */
+    /** 頂上那條輸入行。命令是搜出來的，不是翻出來的，所以一切都從這裡開始。 */
     input: {
         kind: 'relative', from: 'palette',
         rect: { left: 0.04, right: 0.04, top: 0.03, height: 0.16 },
         role: 'region', labelKey: 'ponder.anchors.commandPalette.input',
     },
-    /** 输入行下面的结果列表。 */
+    /** 輸入行下面的結果列表。 */
     results: {
         kind: 'relative', from: 'palette',
         rect: { left: 0.04, right: 0.04, top: 0.24, bottom: 0.04 },
         role: 'region', labelKey: 'ponder.anchors.commandPalette.results',
     },
-    /** 结果里的第一条，回车执行的就是它。 */
+    /** 結果裡的第一條，回車執行的就是它。 */
     firstResult: {
         kind: 'relative', from: 'palette',
         rect: { left: 0.04, right: 0.04, top: 0.26, height: 0.2 },
@@ -40,7 +40,7 @@ const anchors = {
     },
 } satisfies PonderSceneScript['anchors'];
 
-/** 第一章：搜出来，回车执行。 */
+/** 第一章：搜出來，回車執行。 */
 const searchAndRun: PonderSceneScript = {
     id: 'command-palette-search',
     titleKey: 'ponder.scenes.commandPaletteSearch',
@@ -65,7 +65,7 @@ const searchAndRun: PonderSceneScript = {
     ],
 };
 
-/** 第二章：需要参数的命令会变成一枚 pill，窗口留在原地继续收参数。 */
+/** 第二章：需要引數的命令會變成一枚 pill，視窗留在原地繼續收引數。 */
 const argumentMode: PonderSceneScript = {
     id: 'command-palette-argument',
     titleKey: 'ponder.scenes.commandPaletteArgument',
@@ -91,12 +91,12 @@ const argumentMode: PonderSceneScript = {
 };
 
 /**
- * 第三章：`:` 进执行模式，一个键跑完一条命令。
+ * 第三章：`:` 進執行模式，一個鍵跑完一條命令。
  *
- * `:` 是**窗口关着时**按的：它在 executeModeCommand 里声明成不带修饰键的 openHotkey，
- * 而 useCommandPalette 会把这类裸键在焦点落在输入框时全部让路（isTextEntryTarget）。
- * 所以 keypress 不能落在输入行上 —— 画在那儿读起来就是「在这个框里打一个冒号」，
- * 而那样做只会往查询里插一个冒号。
+ * `:` 是**視窗關著時**按的：它在 executeModeCommand 裡宣告成不帶修飾鍵的 openHotkey，
+ * 而 useCommandPalette 會把這類裸鍵在焦點落在輸入框時全部讓路（isTextEntryTarget）。
+ * 所以 keypress 不能落在輸入行上 —— 畫在那兒讀起來就是「在這個框裡打一個冒號」，
+ * 而那樣做只會往查詢裡插一個冒號。
  */
 const executeMode: PonderSceneScript = {
     id: 'command-palette-execute-mode',
@@ -127,7 +127,7 @@ export default {
     titleKey: 'ponder.targets.commandPalette',
     category: 'basics',
     summaryKey: 'ponder.summaries.command_palette',
-    // 窗口开着的时候才指得到它；关着时从别处的「本页可单独思索的组件」进来。
+    // 視窗開著的時候才指得到它；關著時從別處的「本頁可單獨思索的元件」進來。
     hoverSelector: '[data-testid="command-palette-panel"]',
     relatedTargetIds: ['panel-slide'],
     scenes: [searchAndRun, argumentMode, executeMode],

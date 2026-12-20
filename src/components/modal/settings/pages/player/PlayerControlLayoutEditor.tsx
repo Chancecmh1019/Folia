@@ -18,31 +18,31 @@ import {
 import { Menu, kitTransition, useKitReducedMotion, type MenuItem } from '../../kit';
 
 // src/components/modal/settings/pages/player/PlayerControlLayoutEditor.tsx
-// 进度条上的按钮怎么摆：右侧两个槽位和指针停在胶囊上时浮出的那一排（浮岛）合在一起编辑，像 iOS 控制中心那样拖。
-// 上面是缩小的胶囊（浮岛一排在上，进度条和两个槽位在下），下面是没摆出去的控件。
-// - 从下面拖到浮岛上插进去，拖到槽位上替换（原来的回到下面）；点一下加到浮岛末尾；
-// - 浮岛里拖着挪位置，拖回下面或点角上的「−」拿下；有焦点时左右方向键挪、Delete 拿下；
-// - 槽位不能空：槽位里的拖到另一个槽位互换，拖到浮岛的某一个上和它互换；点槽位从菜单里挑一个换上。
-// 一个控件只在一处，规则在 types/playerControlSlots 的 placePlayerControl，store 也用它。
+// 進度條上的按鈕怎麼擺：右側兩個槽位和指標停在膠囊上時浮出的那一排（浮島）合在一起編輯，像 iOS 控制中心那樣拖。
+// 上面是縮小的膠囊（浮島一排在上，進度條和兩個槽位在下），下面是沒擺出去的控制元件。
+// - 從下面拖到浮島上插進去，拖到槽位上替換（原來的回到下面）；點一下加到浮島末尾；
+// - 浮島裡拖著挪位置，拖回下面或點角上的「−」拿下；有焦點時左右方向鍵挪、Delete 拿下；
+// - 槽位不能空：槽位裡的拖到另一個槽位互換，拖到浮島的某一個上和它互換；點槽位從選單裡挑一個換上。
+// 一個控制元件只在一處，規則在 types/playerControlSlots 的 placePlayerControl，store 也用它。
 //
-// 拖动跟着指针走的那个影子只在 pointermove 里改 transform（不进 React state）；
-// 落点（插到第几个、换哪个槽位）变了才 setState，预览按落点重新排一遍，框架的 layout 动画让别的格子让位。
+// 拖動跟著指標走的那個影子只在 pointermove 裡改 transform（不進 React state）；
+// 落點（插到第幾個、換哪個槽位）變了才 setState，預覽按落點重新排一遍，框架的 layout 動畫讓別的格子讓位。
 
 /**
- * 胶囊模型里一格的大小和间距（px）：落点按这个算，不量格子，排的过程中格子在动也不会来回跳。
- * 一格最大 36；窄窗口（主窗口最窄 350，网页版可能在手机上）里按编辑器的宽度缩，保证放满时一排也装得下。
+ * 膠囊模型裡一格的大小和間距（px）：落點按這個算，不量格子，排的過程中格子在動也不會來回跳。
+ * 一格最大 36；窄視窗（主視窗最窄 350，網頁版可能在手機上）裡按編輯器的寬度縮，保證放滿時一排也裝得下。
  */
 const TILE_MAX = 36;
 const TILE_MIN = 24;
 const GAP = 4;
-/** 一排除了格子以外占的宽：外框内边距 24、浮岛内边距 12、命令面板前的分隔线 13。 */
+/** 一排除了格子以外佔的寬：外框內邊距 24、浮島內邊距 12、命令面板前的分隔線 13。 */
 const ISLAND_CHROME = 24 + 12 + 13;
 const tileFor = (width: number) => {
     if (width <= 0) return TILE_MAX;
     const fit = Math.floor((width - ISLAND_CHROME - GAP * (CAPSULE_ISLAND_MAX - 1)) / (CAPSULE_ISLAND_MAX + 1));
     return Math.max(TILE_MIN, Math.min(TILE_MAX, fit));
 };
-/** 按下后挪这么远才算开始拖，不然是点。 */
+/** 按下後挪這麼遠才算開始拖，不然是點。 */
 const DRAG_THRESHOLD = 4;
 
 type DragSession = {
@@ -53,7 +53,7 @@ type DragSession = {
     started: boolean;
 };
 
-/** 落点：一个能成立的摆法，或「浮岛满了」（拖着下面的控件悬在浮岛上）。 */
+/** 落點：一個能成立的擺法，或「浮島滿了」（拖著下面的控制元件懸在浮島上）。 */
 type DropTarget = PlayerControlPlacement | { kind: 'island-full' };
 
 const targetKey = (target: DropTarget | null) => (target ? `${target.kind}:${'index' in target ? target.index : 'slot' in target ? target.slot : ''}` : '');
@@ -64,7 +64,7 @@ const sameLayout = (a: PlayerControlLayout, b: PlayerControlLayout) => (
     a.primary === b.primary && a.secondary === b.secondary && a.island.join('\n') === b.island.join('\n')
 );
 
-/** 影子的左上角放到指针上（它自己用负外边距把中心对上指针）。 */
+/** 影子的左上角放到指標上（它自己用負外邊距把中心對上指標）。 */
 const placeGhost = (ghost: HTMLElement | null, x: number, y: number) => {
     if (ghost) ghost.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 };
@@ -98,7 +98,7 @@ const PlayerControlLayoutEditor: React.FC = () => {
     const islandTilesRef = useRef<HTMLDivElement>(null);
     const slotRefs = { primary: useRef<HTMLButtonElement>(null), secondary: useRef<HTMLButtonElement>(null) };
     const poolRef = useRef<HTMLDivElement>(null);
-    // 编辑器的宽度只在窗口变宽变窄时量（ResizeObserver），格子大小由它算出来。
+    // 編輯器的寬度只在視窗變寬變窄時量（ResizeObserver），格子大小由它算出來。
     const [width, setWidth] = useState(0);
     const widthRef = useRef(0);
     useLayoutEffect(() => {
@@ -116,17 +116,17 @@ const PlayerControlLayoutEditor: React.FC = () => {
     const TILE = tileFor(width);
     const PITCH = TILE + GAP;
     const iconSize = TILE >= 32 ? 16 : 14;
-    /** 拖完松手后紧跟着的那个 click 不算点。 */
+    /** 拖完鬆手後緊跟著的那個 click 不算點。 */
     const swallowClickRef = useRef(false);
     const [menuSide, setMenuSide] = useState<PlayerControlSlotSide | null>(null);
-    /** 键盘挪过的那一格：重排后焦点还给它。 */
+    /** 鍵盤挪過的那一格：重排後焦點還給它。 */
     const refocusRef = useRef<PlayerControlSlotActionId | null>(null);
 
     const apply = (next: PlayerControlLayout | null) => {
         if (next && !sameLayout(next, layoutRef.current)) setLayout(next);
     };
 
-    /** 指针下面是哪个落点。 */
+    /** 指標下面是哪個落點。 */
     const hitTest = (id: PlayerControlSlotActionId, x: number, y: number): DropTarget | null => {
         const current = layoutRef.current;
         const from = locatePlayerControl(current, id);
@@ -145,7 +145,7 @@ const PlayerControlLayoutEditor: React.FC = () => {
             }
             if (from === 'pool' && current.island.length >= CAPSULE_ISLAND_MAX) return { kind: 'island-full' };
             const rest = current.island.length - (from === 'pool' ? 0 : 1);
-            // 指针在第几格上就插到第几格：占位总在指针下面（格子等宽，不会来回跳）。
+            // 指標在第幾格上就插到第幾格：佔位總在指標下面（格子等寬，不會來回跳）。
             return { kind: 'island', index: Math.max(0, Math.min(rest, Math.floor(offset))) };
         }
         if (contains(poolRef.current?.getBoundingClientRect(), x, y, 8)) {
@@ -174,7 +174,7 @@ const PlayerControlLayoutEditor: React.FC = () => {
     const handleMove = (event: PointerEvent) => {
         const session = sessionRef.current;
         if (!session || event.pointerId !== session.pointerId) return;
-        // 松手没传到这里（按着键切走了窗口）：不让影子接着跟着空着的鼠标走，下一次点击才把它放下。
+        // 鬆手沒傳到這裡（按著鍵切走了視窗）：不讓影子接著跟著空著的滑鼠走，下一次點選才把它放下。
         if (event.pointerType === 'mouse' && event.buttons === 0) {
             endDrag(false);
             return;
@@ -193,8 +193,8 @@ const PlayerControlLayoutEditor: React.FC = () => {
             setTarget(next);
         }
     };
-    // 按下之后才在 window 上听：拖的那一格在预览里会换地方、甚至被换下去，不能靠它自己的 pointer capture。
-    // 监听只挂一次，处理函数从 ref 里取最新的那一版。
+    // 按下之後才在 window 上聽：拖的那一格在預覽裡會換地方、甚至被換下去，不能靠它自己的 pointer capture。
+    // 監聽只掛一次，處理函式從 ref 裡取最新的那一版。
     const handlersRef = useRef({ move: handleMove, end: endDrag });
     handlersRef.current = { move: handleMove, end: endDrag };
     const [pressing, setPressing] = useState(false);
@@ -208,7 +208,7 @@ const PlayerControlLayoutEditor: React.FC = () => {
         const onCancel = (event: PointerEvent) => {
             if (pointerOf(event)) handlersRef.current.end(false);
         };
-        // 拖着的时候按 Esc：放弃这一下（不让它再关掉设置）。
+        // 拖著的時候按 Esc：放棄這一下（不讓它再關掉設定）。
         const onKey = (event: KeyboardEvent) => {
             if (event.key !== 'Escape' || !sessionRef.current?.started) return;
             event.preventDefault();
@@ -229,7 +229,7 @@ const PlayerControlLayoutEditor: React.FC = () => {
             window.removeEventListener('keydown', onKey, true);
         };
     }, [pressing]);
-    // 影子挂上的那一刻就放到指针下面，不等下一次 pointermove；颜色从设置窗口的变量里抄过来（影子挂在 body 上，拿不到它们）。
+    // 影子掛上的那一刻就放到指標下面，不等下一次 pointermove；顏色從設定視窗的變數裡抄過來（影子掛在 body 上，拿不到它們）。
     useLayoutEffect(() => {
         const ghost = ghostRef.current;
         if (!dragging || !ghost) return;
@@ -251,8 +251,8 @@ const PlayerControlLayoutEditor: React.FC = () => {
         setPressing(true);
     };
     /**
-     * 一个 click 是不是拖完松手带出来的（是的话吞掉）。键盘按出来的 click（detail 为 0）从来不是：
-     * 拖到别处松手时原来那格收不到 click，标记会一直留着，不能让它吃掉下一次 Enter。
+     * 一個 click 是不是拖完鬆手帶出來的（是的話吞掉）。鍵盤按出來的 click（detail 為 0）從來不是：
+     * 拖到別處鬆手時原來那格收不到 click，標記會一直留著，不能讓它吃掉下一次 Enter。
      */
     const takeSwallowedClick = (event: React.MouseEvent) => {
         const swallowed = swallowClickRef.current && event.detail !== 0;
@@ -260,7 +260,7 @@ const PlayerControlLayoutEditor: React.FC = () => {
         return swallowed;
     };
 
-    // 预览：按落点排出来的样子；落点不成立时照原样。
+    // 預覽：按落點排出來的樣子；落點不成立時照原樣。
     const preview = useMemo(() => {
         if (!dragging || !target || target.kind === 'island-full') return layout;
         return placePlayerControl(layout, dragging, target) ?? layout;
@@ -285,7 +285,7 @@ const PlayerControlLayoutEditor: React.FC = () => {
         islandTilesRef.current?.querySelector<HTMLElement>(`[data-control-tile="${id}"]`)?.focus();
     }, [island]);
 
-    // 拿下、加上之后原来那格没了：焦点交给浮岛里挨着的那格 / 刚加上的那格，不掉回页面顶上。
+    // 拿下、加上之後原來那格沒了：焦點交給浮島裡挨著的那格 / 剛加上的那格，不掉回頁面頂上。
     const removeFromIsland = (id: PlayerControlSlotActionId) => {
         const index = layout.island.indexOf(id);
         const neighbour = index + 1 < layout.island.length ? index + 1 : index - 1;
@@ -359,7 +359,7 @@ const PlayerControlLayoutEditor: React.FC = () => {
 
     return (
         <div ref={rootRef} className="flex flex-col gap-3" data-testid="player-control-layout-editor">
-            {/* 缩小的胶囊：浮岛一排在上，进度条和两个槽位在下。 */}
+            {/* 縮小的膠囊：浮島一排在上，進度條和兩個槽位在下。 */}
             <div className="flex flex-col items-stretch gap-2 rounded-xl bg-[var(--st-fill)] p-3">
                 <div className="flex items-baseline justify-between text-xs text-[color:var(--st-t3)]">
                     <span>{t('options.playerControlLayoutIsland')}</span>
@@ -439,7 +439,7 @@ const PlayerControlLayoutEditor: React.FC = () => {
                                 );
                             })}
                         </div>
-                        {/* 最右固定一个命令面板按钮：不能挪、不能拿下，画淡一点。 */}
+                        {/* 最右固定一個命令面板按鈕：不能挪、不能拿下，畫淡一點。 */}
                         <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-[var(--st-t3)] opacity-40" />
                         <span
                             className="flex shrink-0 items-center justify-center text-[color:var(--st-t3)]"
@@ -474,7 +474,7 @@ const PlayerControlLayoutEditor: React.FC = () => {
                 align="end"
             />
 
-            {/* 没摆出去的控件：拖上去，或点一下加到浮岛末尾。 */}
+            {/* 沒擺出去的控制元件：拖上去，或點一下加到浮島末尾。 */}
             <div
                 ref={poolRef}
                 className={`flex min-h-[44px] flex-wrap gap-1.5 rounded-xl p-1 transition-[background-color] ${target?.kind === 'pool' ? 'bg-[var(--st-fill)]' : ''}`}
@@ -503,7 +503,7 @@ const PlayerControlLayoutEditor: React.FC = () => {
                                 className={`st-t-fast flex h-8 cursor-grab select-none items-center gap-1.5 rounded-lg bg-[var(--st-fill)] pl-2 pr-2.5 text-[13px] text-[color:var(--st-t1)] outline-none transition-[background-color,opacity] hover:bg-[var(--st-fill2)] focus-visible:ring-2 focus-visible:ring-[var(--st-accent)] active:cursor-grabbing ${isSource ? 'opacity-30' : ''}`}
                                 onPointerDown={event => startPress(option.id, event)}
                                 onClick={event => {
-                                    // 浮岛满了点一下加不上去（拖到槽位上照样能换）。
+                                    // 浮島滿了點一下加不上去（拖到槽位上照樣能換）。
                                     if (takeSwallowedClick(event) || islandFull) return;
                                     addToIsland(option.id);
                                 }}

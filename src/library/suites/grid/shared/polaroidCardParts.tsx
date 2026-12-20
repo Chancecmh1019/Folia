@@ -177,8 +177,8 @@ export const PolaroidCardActions: React.FC<{
     onSelect: () => void;
     onAddQueue?: () => void;
     /**
-     * fb3：「留在原处」时正在播放的这首：播放键画成暂停（在播）/ 继续（暂停中），onSelect 由调用方路由到播放开关
-     * （useGridStayPlayback）。null / 不给时是普通的「播放」。
+     * fb3：「留在原處」時正在播放的這首：播放鍵畫成暫停（在播）/ 繼續（暫停中），onSelect 由呼叫方路由到播放開關
+     * （useGridStayPlayback）。null / 不給時是普通的「播放」。
      */
     playbackMark?: GridPlaybackMark | null;
     t: any;
@@ -223,10 +223,10 @@ export const PolaroidCardActions: React.FC<{
 );
 
 /**
- * 封面右上角的两颗悬浮按钮：加入速记簿、收藏到歌单（应用的歌单选择器，含「我喜欢」）。平时看不见也点不到，指针移到卡片上
- * （卡片根节点的 group/card）或键盘聚焦到它们时才出现；只是 CSS 显隐，不为悬停多一次 React 渲染。编辑模式里不出。
- * 没有悬停的设备（触屏）只在聚焦的那张上常驻，免得点卡片右上角时误触看不见的按钮。
- * 尺寸、图标和悬停反色与卡片右下角的播放 / 加入队列同一套；只有底色不同：它们压在封面上，用深色半透明底才看得清。
+ * 封面右上角的兩顆懸浮按鈕：加入速記簿、收藏到歌單（應用的歌單選擇器，含「我喜歡」）。平時看不見也點不到，指標移到卡片上
+ * （卡片根節點的 group/card）或鍵盤聚焦到它們時才出現；只是 CSS 顯隱，不為懸停多一次 React 渲染。編輯模式裡不出。
+ * 沒有懸停的裝置（觸屏）只在聚焦的那張上常駐，免得點卡片右上角時誤觸看不見的按鈕。
+ * 尺寸、圖示和懸停反色與卡片右下角的播放 / 加入佇列同一套；只有底色不同：它們壓在封面上，用深色半透明底才看得清。
  */
 export const PolaroidCardQuickActions: React.FC<{
     onCollect?: () => void;
@@ -247,7 +247,7 @@ export const PolaroidCardQuickActions: React.FC<{
                     type="button"
                     onClick={(e) => {
                         e.stopPropagation();
-                        // 鼠标点的：焦点别留在按钮上（否则网格的方向键被它挡住、按钮一直亮着）。
+                        // 滑鼠點的：焦點別留在按鈕上（否則網格的方向鍵被它擋住、按鈕一直亮著）。
                         if (e.detail > 0) e.currentTarget.blur();
                         run();
                     }}

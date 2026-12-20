@@ -7,7 +7,7 @@ import { getCharacterRevealPlan } from './cappellaReveal';
 import { formatTimestamp, getAvatarPosition } from './cappellaMessageLayout';
 
 // src/components/visualizer/cappella/CappellaBubbleParts.tsx
-// 气泡内的小组件：头像、文字、时间戳、尺寸动画外框、逐字出现的正文与气泡 glow。
+// 氣泡內的小元件：頭像、文字、時間戳、尺寸動畫外框、逐字出現的正文與氣泡 glow。
 
 export const CappellaAvatar: React.FC<{
     avatarUrl?: string | null;
@@ -139,7 +139,7 @@ export const ActiveCappellaText: React.FC<{
     const visibleFadeDurations = revealPlan.fadeDurationsMs.slice(0, Math.max(0, visibleCharacterCount));
 
     return (
-        // 保持普通 inline 文本流，使 DOM 的字形塑形和换行规则与 pretext 的连续文本量度一致。
+        // 保持普通 inline 文本流，使 DOM 的字形塑形和換行規則與 pretext 的連續文本量度一致。
         <span>
             {visibleCharacters.map((character, index) => (
                 <span

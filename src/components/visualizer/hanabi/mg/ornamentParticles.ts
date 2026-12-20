@@ -4,12 +4,12 @@ import type { GlyphInfo, Kit, OrnamentBuilder, Site, SitePos } from './ornamentK
 import { beatSteps, clamp01, easeInCubic, easeOutBack, easeOutCubic, fract, hash01, lerp, spring, TAU, wrap } from './mgMath';
 
 // src/components/visualizer/hanabi/mg/ornamentParticles.ts
-// 粒子类装饰件：四角星闪、＋号、彩纸、三角碎片、樱花瓣、速度线、>>> 箭头、字边光点。
-// 全部是共享纹理的 Sprite（箭头、＋号用共享的 GraphicsContext），位置由 (种子, t) 的闭式式子给出。
+// 粒子類裝飾件：四角星閃、＋號、彩紙、三角碎片、櫻花瓣、速度線、>>> 箭頭、字邊光點。
+// 全部是共享紋理的 Sprite（箭頭、＋號用共享的 GraphicsContext），位置由 (種子, t) 的閉式式子給出。
 
 const newPos = (): SitePos => ({ x: 0, y: 0, alpha: 1, size: 0 });
 
-/** 字被唱到的触发时刻列表；没有字（间奏）时按入场到退场均匀排。 */
+/** 字被唱到的觸發時刻列表；沒有字（間奏）時按入場到退場均勻排。 */
 const triggers = (kit: Kit, count: number): Array<{ at: number; glyph: GlyphInfo | null }> => {
     if (kit.glyphs.length > 0) {
         const limit = Math.max(1, Math.min(kit.glyphs.length, count));
@@ -22,7 +22,7 @@ const triggers = (kit: Kit, count: number): Array<{ at: number; glyph: GlyphInfo
     return Array.from({ length: count }, (_, i) => ({ at: kit.start + (span * i) / count, glyph: null }));
 };
 
-// ─── sparkle：四角星，贴着被唱到的字闪 ─────────────────────────────────
+// ─── sparkle：四角星，貼著被唱到的字閃 ─────────────────────────────────
 export const sparkleOrnament: OrnamentBuilder = kit => {
     const onGlyph = kit.spec.placement === 'glyphs';
     const sites = kit.sites('scatter', 1);
@@ -68,7 +68,7 @@ export const sparkleOrnament: OrnamentBuilder = kit => {
                 cx = p.x + it.ox;
                 cy = p.y + it.oy;
             }
-            // 弹出 → 0.7 秒后缩成一颗小星，余下时间慢慢闪。
+            // 彈出 → 0.7 秒後縮成一顆小星，餘下時間慢慢閃。
             const pop = spring(local, 3.2, 8);
             const settle = clamp01((local - 0.45) / 0.35);
             const idle = 0.32 + 0.1 * Math.sin(time * 5 + i * 1.7);
@@ -97,7 +97,7 @@ export const sparkleOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── cross：＋号散布，一拍转 90° ────────────────────────────────────────
+// ─── cross：＋號散佈，一拍轉 90° ────────────────────────────────────────
 export const crossOrnament: OrnamentBuilder = kit => {
     const shape = kit.context();
     shape.rect(-5, -1.4, 10, 2.8).rect(-1.4, -5, 2.8, 10).fill({ color: 0xffffff });
@@ -146,7 +146,7 @@ export const crossOrnament: OrnamentBuilder = kit => {
     };
 };
 
-/** 彩纸 / 花瓣共用的循环下落：piece 在落点区域的上缘出现、下缘消失，横向摇摆、3D 翻转。 */
+/** 彩紙 / 花瓣共用的迴圈下落：piece 在落點區域的上緣出現、下緣消失，橫向搖擺、3D 翻轉。 */
 interface Faller {
     sprite: Sprite;
     site: Site;
@@ -160,7 +160,7 @@ interface Faller {
     size: number;
     aspect: number;
     delay: number;
-    /** 入场时从中心炸开的初速度（px/s）。 */
+    /** 入場時從中心炸開的初速度（px/s）。 */
     vx: number;
     vy: number;
 }
@@ -171,7 +171,7 @@ const fallerLayout = (kit: Kit, site: Site) => {
     return { top, bottom };
 };
 
-// ─── confetti：彩纸片炸开后翻飞下落，之后循环飘落 ───────────────────────
+// ─── confetti：彩紙片炸開後翻飛下落，之後迴圈飄落 ───────────────────────
 export const confettiOrnament: OrnamentBuilder = kit => {
     const sites = kit.sites('scatter', 6);
     const n = kit.count(26, 8);
@@ -214,7 +214,7 @@ export const confettiOrnament: OrnamentBuilder = kit => {
             let oy: number;
             let alpha = 1;
             if (local < burstLife) {
-                // 第一程：从落点中心炸开，阻尼 + 重力的闭式解，渐隐交给循环。
+                // 第一程：從落點中心炸開，阻尼 + 重力的閉式解，漸隱交給迴圈。
                 const drag = 2.6;
                 const fall = kit.size * 1.6;
                 const e = Math.exp(-drag * local);
@@ -240,7 +240,7 @@ export const confettiOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── petals：樱花瓣斜着飘 ──────────────────────────────────────────────
+// ─── petals：櫻花瓣斜著飄 ──────────────────────────────────────────────
 export const petalsOrnament: OrnamentBuilder = kit => {
     const sites = kit.sites('scatter', 4);
     const n = kit.count(16, 5);
@@ -278,7 +278,7 @@ export const petalsOrnament: OrnamentBuilder = kit => {
             const { top, bottom } = fallerLayout(kit, it.site);
             const cycle = fract(local / it.period + it.offset);
             const span = it.site.w + kit.size * 2;
-            // 风从左往右：横向随下落漂移，在落点宽度里循环；退场时被一阵风吹走。
+            // 風從左往右：橫向隨下落漂移，在落點寬度裡迴圈；退場時被一陣風吹走。
             const drift = wrap(it.x0 + span + cycle * kit.size * 2.5 + span, span * 2) - span;
             const ox = drift + Math.sin(local * it.swayFreq * TAU) * it.sway + kit.size * 6 * x * x;
             const oy = lerp(top, bottom, cycle);
@@ -295,7 +295,7 @@ export const petalsOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── shards：三角碎片从字组边缘向外飞，悬停漂移 ──────────────────────────
+// ─── shards：三角碎片從字組邊緣向外飛，懸停漂移 ──────────────────────────
 export const shardsOrnament: OrnamentBuilder = kit => {
     const oneShot = kit.spec.placement === 'glyphs';
     const big = kit.spec.placement === 'behind' || kit.spec.placement === 'around' || kit.spec.placement === 'screen';
@@ -330,7 +330,7 @@ export const shardsOrnament: OrnamentBuilder = kit => {
                 continue;
             }
             kit.pos(s.site, anchors, p);
-            // 迅速冲出去（阻尼），之后以很小的速度继续向外漂。
+            // 迅速衝出去（阻尼），之後以很小的速度繼續向外漂。
             const out = s.reach * (1 - Math.exp(-5 * local)) + kit.size * 0.08 * local + kit.size * 4 * easeInCubic(x);
             const r = s.edge + out;
             let scale = easeOutBack(local / 0.2, 2) * lerp(1, 0.7, clamp01(local / 3)) * (1 - x);
@@ -350,7 +350,7 @@ export const shardsOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── streaks：纵向速度线（强调上升） ───────────────────────────────────
+// ─── streaks：縱向速度線（強調上升） ───────────────────────────────────
 export const streaksOrnament: OrnamentBuilder = kit => {
     const sites = kit.sites('scatter', 6);
     const n = kit.count(kit.spec.placement === 'screen' ? 30 : 20, 6);
@@ -358,7 +358,7 @@ export const streaksOrnament: OrnamentBuilder = kit => {
         const site = sites[i % sites.length]!;
         const [ox] = kit.scatter(site);
         const sprite = kit.sprite('streak');
-        // 纹理上亮下暗；线往下掠过（世界在上升），亮头朝下。
+        // 紋理上亮下暗；線往下掠過（世界在上升），亮頭朝下。
         sprite.rotation = Math.PI;
         sprite.tint = kit.color(i);
         return {
@@ -384,7 +384,7 @@ export const streaksOrnament: OrnamentBuilder = kit => {
             kit.pos(l.site, anchors, p);
             const top = -l.site.h - kit.size * 2 - l.length;
             const span = l.site.h * 2 + kit.size * 4 + l.length * 2;
-            // 入场时加速，退场时再猛冲一下。
+            // 入場時加速，退場時再猛衝一下。
             const travel = l.speed * (local + 2 * x * x);
             const y = top + wrap(l.y0 * span + travel, span);
             const cycle = (y - top) / span;
@@ -399,7 +399,7 @@ export const streaksOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── chevrons：^^^ 箭头沿上升方向一拍一格地流动 ───────────────────────────
+// ─── chevrons：^^^ 箭頭沿上升方向一拍一格地流動 ───────────────────────────
 export const chevronsOrnament: OrnamentBuilder = kit => {
     const shape = kit.context();
     shape.moveTo(-5, 3).lineTo(0, -2).lineTo(5, 3).stroke({ width: 2.4, color: 0xffffff, cap: 'square', join: 'miter' });
@@ -439,7 +439,7 @@ export const chevronsOrnament: OrnamentBuilder = kit => {
             kit.pos(col.site, anchors, p);
             const s = spacing * col.scale;
             const total = perColumn * s;
-            // 一拍一格往上走，每格落定时有过冲。
+            // 一拍一格往上走，每格落定時有過沖。
             const travel = beatSteps(local * 3.2, 0.4) * s * 0.5 + x * x * s * 6;
             const y = wrap(j * s - travel, total);
             const k = y / total;
@@ -456,8 +456,8 @@ export const chevronsOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── glints：字被唱到时，一粒光点沿字的轮廓跑一圈 ─────────────────────────
-/** 方框周长参数化：u ∈ [0, 1) → 边上的点（从左上角顺时针）。 */
+// ─── glints：字被唱到時，一粒光點沿字的輪廓跑一圈 ─────────────────────────
+/** 方框周長引數化：u ∈ [0, 1) → 邊上的點（從左上角順時針）。 */
 export const aroundBox = (u: number, halfW: number, halfH: number): [number, number] => {
     const perimeter = 4 * (halfW + halfH);
     let d = fract(u) * perimeter;
@@ -528,7 +528,7 @@ export const glintsOrnament: OrnamentBuilder = kit => {
                     it.tail.height = hs * 0.25;
                     it.tail.alpha = alpha * 0.7;
                 }
-                // 跑完一圈：在某个角上留下一颗闪着的小星。
+                // 跑完一圈：在某個角上留下一顆閃著的小星。
                 const [cx, cy] = aroundBox(it.corner, half, half);
                 const after = local - run;
                 const twinkle = after < 0 ? 0 : spring(after, 2.5, 6) * (0.55 + 0.45 * Math.sin(time * 7 + it.corner * 20));
@@ -541,7 +541,7 @@ export const glintsOrnament: OrnamentBuilder = kit => {
             });
         };
     }
-    // 不贴字：一粒光点绕着落点的方框循环跑，每个字被唱到时加速、变亮。
+    // 不貼字：一粒光點繞著落點的方框迴圈跑，每個字被唱到時加速、變亮。
     const sites = kit.sites('single', 1);
     const runners = sites.flatMap((site, si) => [0, 0.5].map((phase, r) => {
         const head = kit.sprite('glow');

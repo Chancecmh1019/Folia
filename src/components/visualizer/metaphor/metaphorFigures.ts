@@ -9,24 +9,24 @@ import {
 } from './metaphorShapes';
 
 // src/components/visualizer/metaphor/metaphorFigures.ts
-// 隐喻的线稿（纯函数）：用细线、弧、波浪线、点和注记小字画出来的图，像论文和演算纸上的插图。两类：
-// 1. 图（planMetaphorFigures）：行星轨道、星图、晶格、晶胞、分子、对撞机探测器的截面、费曼图、路径积分、演算草稿，
-//    和十张高能物理的草稿图——电磁簇射、衰变链、气泡室照片、不变质量谱、企鹅图、箱图、加速器环、希格斯势、跑动耦合常数、切伦科夫光锥。
-//    一个 cue 挑几张，摆在字的包围盒外面的四边（间奏时在舞台里排开），一笔一笔隔 0.2 秒冒出来，冒出来以后不动（轨道上的行星除外）。
-//    另外有一张大的垫在字后面：只进半调（网点画出来的粗线），不是墨，不碍着读字——全景里字占满画面时，看得见的主要是它。
-// 2. 版面（planMetaphorBackdrop）：字后面的一层网点（色带、方格纸、同心弧、点阵），和贴着字块的规线、裁切标记、
-//    行号与时间码——版面设计里的那些零件。
-// 注记是公式和标签，用另一种字体（metaphorGlyphs.ts 的注记字体）画成细的墨字；这里只管放在哪，字宽由外面量。
+// 隱喻的線稿（純函式）：用細線、弧、波浪線、點和註記小字畫出來的圖，像論文和演算紙上的插圖。兩類：
+// 1. 圖（planMetaphorFigures）：行星軌道、星圖、晶格、晶胞、分子、對撞機探測器的截面、費曼圖、路徑積分、演算草稿，
+//    和十張高能物理的草稿圖——電磁簇射、衰變鏈、氣泡室照片、不變質量譜、企鵝圖、箱圖、加速器環、希格斯勢、跑動耦合常數、切倫科夫光錐。
+//    一個 cue 挑幾張，擺在字的包圍盒外面的四邊（間奏時在舞臺裡排開），一筆一筆隔 0.2 秒冒出來，冒出來以後不動（軌道上的行星除外）。
+//    另外有一張大的墊在字後面：只進半調（網點畫出來的粗線），不是墨，不礙著讀字——全景裡字佔滿畫面時，看得見的主要是它。
+// 2. 版面（planMetaphorBackdrop）：字後面的一層網點（色帶、方格紙、同心弧、點陣），和貼著字塊的規線、裁切標記、
+//    行號與時間碼——版面設計裡的那些零件。
+// 註記是公式和標籤，用另一種字型（metaphorGlyphs.ts 的註記字型）畫成細的墨字；這裡只管放在哪，字寬由外面量。
 
 export interface MetaphorNote {
     text: string;
-    /** 锚点：align 是 0 时是左端，0.5 是中点，1 是右端；竖直方向是字的中线。 */
+    /** 錨點：align 是 0 時是左端，0.5 是中點，1 是右端；豎直方向是字的中線。 */
     x: number; y: number;
-    /** 字高（em 的倍数）。 */
+    /** 字高（em 的倍數）。 */
     size: number;
     rot: number;
     align: number;
-    /** cue 开始后多久冒出来。 */
+    /** cue 開始後多久冒出來。 */
     born: number;
 }
 
@@ -36,28 +36,28 @@ export interface MetaphorFigures { shapes: MetaphorShape[]; notes: MetaphorNote[
 
 export const METAPHOR_FIGURE_KINDS = [
     'orbit', 'starmap', 'lattice', 'cell', 'molecule', 'detector', 'feynman', 'paths', 'draft',
-    // 高能物理的草稿图
+    // 高能物理的草稿圖
     'shower', 'decay', 'bubble', 'spectrum', 'penguin', 'box', 'collider', 'potential', 'running', 'cherenkov',
 ] as const;
 export type MetaphorFigureKind = typeof METAPHOR_FIGURE_KINDS[number];
 
-/** 一张图、一层版面各自最多这么多个图形。 */
+/** 一張圖、一層版面各自最多這麼多個圖形。 */
 const FIGURE_LIMIT = 240;
 const BACKDROP_LIMIT = 48;
 
 const TAU = Math.PI * 2;
-/** 线的半宽（世界单位）。 */
+/** 線的半寬（世界單位）。 */
 const STROKE = 0.016;
-/** 融球阈值以上的那块是它半轴的多少（metaphorShaders.ts 的融球：k³ × 1.45 过 0.5）。 */
+/** 融球閾值以上的那塊是它半軸的多少（metaphorShaders.ts 的融球：k³ × 1.45 過 0.5）。 */
 const BLOB_CORE = 0.55;
-/** 弧画在它那一格的多少处（metaphorShaders.ts 的 ARC_AT）。 */
+/** 弧畫在它那一格的多少處（metaphorShaders.ts 的 ARC_AT）。 */
 const ARC_AT = 0.9;
-/** 波浪线的振幅是它那一格半高的多少（metaphorShaders.ts 的 WAVE_AMP）。 */
+/** 波浪線的振幅是它那一格半高的多少（metaphorShaders.ts 的 WAVE_AMP）。 */
 const WAVE_AMP = 0.75;
 
 type Rng = () => number;
 
-/** 一支笔：在一张图自己的坐标里画（图大约占半径 1），落到世界里时平移、缩放、转一个角度。 */
+/** 一支筆：在一張圖自己的座標裡畫（圖大約佔半徑 1），落到世界裡時平移、縮放、轉一個角度。 */
 class Pen {
     readonly shapes: MetaphorShape[] = [];
     readonly notes: MetaphorNote[] = [];
@@ -68,7 +68,7 @@ class Pen {
     constructor(
         private readonly cx: number, private readonly cy: number, private readonly scale: number, private readonly rot: number,
         private readonly delay: number, private readonly mix: Pick<MetaphorShape, 'ink' | 'tone' | 'accent'> = { ink: 1, tone: 0, accent: 0 },
-        /** 线宽的倍数。 */
+        /** 線寬的倍數。 */
         private readonly heavy = 1,
     ) {
         this.cos = Math.cos(rot);
@@ -79,7 +79,7 @@ class Pen {
         return [this.cx + (x * this.cos - y * this.sin) * this.scale, this.cy + (x * this.sin + y * this.cos) * this.scale];
     }
 
-    /** 三笔一组，一组比上一组晚 0.2 秒。 */
+    /** 三筆一組，一組比上一組晚 0.2 秒。 */
     private born() {
         const born = this.delay + Math.floor(this.stroke / 3) * 0.2;
         this.stroke += 1;
@@ -95,7 +95,7 @@ class Pen {
         }));
     }
 
-    /** 两点之间的波浪线：halfWaves 个半波（两头都落在点上），amp 是振幅。 */
+    /** 兩點之間的波浪線：halfWaves 個半波（兩頭都落在點上），amp 是振幅。 */
     wave(x0: number, y0: number, x1: number, y1: number, halfWaves: number, amp: number) {
         const [ax, ay] = this.at(x0, y0);
         const [bx, by] = this.at(x1, y1);
@@ -105,7 +105,7 @@ class Pen {
         }));
     }
 
-    /** 圆弧：圆心、半径、弧的中点方向和半张角（默认整圆）。 */
+    /** 圓弧：圓心、半徑、弧的中點方向和半張角（預設整圓）。 */
     arc(x: number, y: number, radius: number, mid = 0, half = Math.PI, weight = 1) {
         const [cx, cy] = this.at(x, y);
         const size = (radius * this.scale) / ARC_AT;
@@ -120,7 +120,7 @@ class Pen {
         this.shapes.push(staticMetaphorShape(METAPHOR_SHAPE_BLOB, { x: cx, y: cy, sx: size, sy: size, born: this.born(), ...this.mix }));
     }
 
-    /** 绕着一个点匀速转的点（行星）。 */
+    /** 繞著一個點勻速轉的點（行星）。 */
     orbiter(x: number, y: number, orbit: number, radius: number, speed: number, phase: number) {
         const [cx, cy] = this.at(x, y);
         const size = (radius * this.scale) / BLOB_CORE;
@@ -129,7 +129,7 @@ class Pen {
         }));
     }
 
-    /** 带箭头的线：箭头在线上 at 处，朝终点。 */
+    /** 帶箭頭的線：箭頭在線上 at 處，朝終點。 */
     arrow(x0: number, y0: number, x1: number, y1: number, at = 0.55) {
         this.line(x0, y0, x1, y1);
         const angle = Math.atan2(y1 - y0, x1 - x0);
@@ -157,7 +157,7 @@ const shuffle = <T>(rng: Rng, items: readonly T[]): T[] => {
     return list;
 };
 
-/** 行星轨道：太阳、几圈轨道和轨道上慢慢走的行星（外圈走得慢），一条量半长轴的虚线。 */
+/** 行星軌道：太陽、幾圈軌道和軌道上慢慢走的行星（外圈走得慢），一條量半長軸的虛線。 */
 const drawOrbit = (pen: Pen, rng: Rng) => {
     const rings = 3 + Math.floor(rng() * 2);
     pen.dot(0, 0, 0.085);
@@ -170,11 +170,11 @@ const drawOrbit = (pen: Pen, rng: Rng) => {
     pen.line(0, 0, Math.cos(angle), Math.sin(angle), 9);
     pen.arc(0, 0, 0.16, angle / 2, angle / 2);
     pen.note(choose(rng, ['T² ∝ a³', 'a = 1.52 AU', 'e = 0.0167', 'v² = GM/r']), Math.cos(angle) * 1.08, Math.sin(angle) * 1.08, 0.15);
-    // 一段彗星的远轨道
+    // 一段彗星的遠軌道
     pen.arc(span(rng, -0.4, 0.4), span(rng, 0.9, 1.3), 1.5, -Math.PI / 2, 0.55);
 };
 
-/** 星图：几颗星连成的星座，一颗圈起来标了名，一颗打了十字，一段带刻度的赤经弧。 */
+/** 星圖：幾顆星連成的星座，一顆圈起來標了名，一顆打了十字，一段帶刻度的赤經弧。 */
 const drawStarmap = (pen: Pen, rng: Rng) => {
     const stars: Array<[number, number]> = [];
     for (let tries = 0; stars.length < 7 && tries < 60; tries += 1) {
@@ -204,7 +204,7 @@ const drawStarmap = (pen: Pen, rng: Rng) => {
     pen.note(choose(rng, ['δ −05° 23′', 'RA 05h 35m', 'z = 0.0073', 'd = 4.2 ly']), -0.95, -1.05, 0.14);
 };
 
-/** 晶格：斜的二维点阵和键，一个描粗的原胞，两条基矢的名字，布拉格条件。 */
+/** 晶格：斜的二維點陣和鍵，一個描粗的原胞，兩條基矢的名字，布拉格條件。 */
 const drawLattice = (pen: Pen, rng: Rng) => {
     const gamma = choose(rng, [Math.PI / 3, Math.PI / 2, 1.3]);
     const pitch = 0.46;
@@ -224,7 +224,7 @@ const drawLattice = (pen: Pen, rng: Rng) => {
     pen.line(ox, oy, ...at(1, 1), 0, 2.2);
     pen.note('a', ox + pitch / 2, oy - 0.14, 0.16, 0.5);
     pen.note('b', ox + bx / 2 - 0.14, oy + by / 2, 0.16, 0.5);
-    // 原胞里的第二种原子：空心圆
+    // 原胞裡的第二種原子：空心圓
     for (let column = 0; column < 3; column += 1) {
         const [x, y] = at(column, 1);
         pen.arc(x + (pitch + bx) / 2, y + by / 2, 0.05);
@@ -232,7 +232,7 @@ const drawLattice = (pen: Pen, rng: Rng) => {
     pen.note(choose(rng, ['nλ = 2d sinθ', 'a = 5.43 Å', '(1 1 1)', 'G · R = 2πn']), -0.9, -0.82, 0.15);
 };
 
-/** 晶胞：斜着看的立方体（后面的棱是虚线），角上的原子，面心或体心。 */
+/** 晶胞：斜著看的立方體（後面的稜是虛線），角上的原子，面心或體心。 */
 const drawCell = (pen: Pen, rng: Rng) => {
     const half = 0.52;
     const front: Array<[number, number]> = [[-half - 0.2, -half - 0.14], [half - 0.2, -half - 0.14], [half - 0.2, half - 0.14], [-half - 0.2, half - 0.14]];
@@ -260,7 +260,7 @@ const drawCell = (pen: Pen, rng: Rng) => {
     pen.note(choose(rng, ['a = 3.61 Å', 'a = 2.87 Å', '[1 0 0]', 'Z = 4']), -half - 0.2, -half - 0.36, 0.14);
 };
 
-/** 分子：苯环的骨架式（带取代基），或者球棍式的小分子（标着键角）。 */
+/** 分子：苯環的骨架式（帶取代基），或者球棍式的小分子（標著鍵角）。 */
 const drawMolecule = (pen: Pen, rng: Rng) => {
     if (rng() < 0.55) {
         const vertex = (index: number, radius: number): [number, number] => [Math.cos(Math.PI / 6 + (index * Math.PI) / 3) * radius, Math.sin(Math.PI / 6 + (index * Math.PI) / 3) * radius];
@@ -298,7 +298,7 @@ const drawMolecule = (pen: Pen, rng: Rng) => {
     pen.note(formula, 0, -0.95, 0.18, 0.5);
 };
 
-/** 探测器的截面：几层探测器，从对撞点出来、在磁场里弯的径迹，外面一圈量能器的能量柱。 */
+/** 探測器的截面：幾層探測器，從對撞點出來、在磁場裡彎的徑跡，外面一圈量能器的能量柱。 */
 const drawDetector = (pen: Pen, rng: Rng) => {
     pen.arc(0, 0, 0.32);
     pen.arc(0, 0, 0.62);
@@ -322,7 +322,7 @@ const drawDetector = (pen: Pen, rng: Rng) => {
     pen.note(choose(rng, ['√s = 13 TeV', 'pT > 20 GeV', '|η| < 2.5', 'B = 3.8 T']), -1, -1.3, 0.14);
 };
 
-/** 费曼图：s 道湮灭、t 道交换，或者传播子上的一个圈。 */
+/** 費曼圖：s 道湮滅、t 道交換，或者傳播子上的一個圈。 */
 const drawFeynman = (pen: Pen, rng: Rng) => {
     const variant = Math.floor(rng() * 3);
     if (variant === 0) {
@@ -370,7 +370,7 @@ const drawFeynman = (pen: Pen, rng: Rng) => {
     pen.note('t', 1, -1, 0.14);
 };
 
-/** 路径积分：两点之间所有可能的路径——一条直的经典路径和一族越绕越远的。 */
+/** 路徑積分：兩點之間所有可能的路徑——一條直的經典路徑和一族越繞越遠的。 */
 const drawPaths = (pen: Pen, rng: Rng) => {
     pen.dot(-0.9, 0, 0.06);
     pen.dot(0.9, 0, 0.06);
@@ -386,7 +386,7 @@ const FORMULAS = [
     'Σ 1/n² = π²/6', 'H ψ = E ψ', '∂μ Fμν = Jν', 'T = 2.725 K', 'F = G m₁m₂/r²', 'dS ≥ 0', 'β = −11 + 2n/3',
 ] as const;
 
-/** 演算草稿：几行公式，一行划掉、一行底下划线、一行框起来；旁边一张小图，共振峰上落着数据点。 */
+/** 演算草稿：幾行公式，一行劃掉、一行底下劃線、一行框起來；旁邊一張小圖，共振峰上落著資料點。 */
 const drawDraft = (pen: Pen, rng: Rng) => {
     const lines = shuffle(rng, FORMULAS).slice(0, 4);
     const struck = Math.floor(rng() * 2);
@@ -419,7 +419,7 @@ const drawDraft = (pen: Pen, rng: Rng) => {
     pen.note(choose(rng, ['∴', '= 0 ?', '→ ∞', '+ h.c.', 'QED']), 0.55, 0.55, 0.2);
 };
 
-/** 电磁簇射：一个电子进来，每过一个辐射长度一分为二（电子辐射出光子，光子变成电子对），四代以后是一把刷子。 */
+/** 電磁簇射：一個電子進來，每過一個輻射長度一分為二（電子輻射出光子，光子變成電子對），四代以後是一把刷子。 */
 const drawShower = (pen: Pen, rng: Rng) => {
     pen.arrow(-1.05, 0, -0.6, 0);
     pen.note('e⁻', -1.05, 0.16, 0.16);
@@ -443,7 +443,7 @@ const drawShower = (pen: Pen, rng: Rng) => {
     pen.note(choose(rng, ['N ≈ 2ⁿ', 'E/2ⁿ < Ec', 'tmax ∝ ln E']), 0.2, 1.1, 0.14);
 };
 
-/** 衰变链：一个重粒子衰变成两个玻色子，各自再衰变成一对，末态四个粒子。 */
+/** 衰變鏈：一個重粒子衰變成兩個玻色子，各自再衰變成一對，末態四個粒子。 */
 const drawDecay = (pen: Pen, rng: Rng) => {
     const [parent, boson, a, b, c, d, tail] = choose(rng, [
         ['H', 'Z', 'μ⁺', 'μ⁻', 'e⁺', 'e⁻', 'm = 125 GeV'],
@@ -469,7 +469,7 @@ const drawDecay = (pen: Pen, rng: Rng) => {
     pen.note(tail, -1, -1, 0.14);
 };
 
-/** 一条越卷越紧的螺旋：几段半圆接起来，圆心在两个点之间来回换，每换一次半径小一截。flip 是 -1 时上下反过来卷。 */
+/** 一條越卷越緊的螺旋：幾段半圓接起來，圓心在兩個點之間來回換，每換一次半徑小一截。flip 是 -1 時上下反過來卷。 */
 const spiral = (pen: Pen, x: number, y: number, radius: number, shrink: number, direction: number, flip: number) => {
     for (let turn = 0; turn < 5 && radius - turn * shrink > 0.03; turn += 1) {
         const centre = x + direction * (radius - (turn % 2 === 0 ? 0 : shrink));
@@ -477,7 +477,7 @@ const spiral = (pen: Pen, x: number, y: number, radius: number, shrink: number, 
     }
 };
 
-/** 气泡室照片：一条看不见的中性粒子飞进来，在一点上变出一对电荷相反、在磁场里往两边卷的螺旋，再带几条直的径迹和定位十字。 */
+/** 氣泡室照片：一條看不見的中性粒子飛進來，在一點上變出一對電荷相反、在磁場裡往兩邊卷的螺旋，再帶幾條直的徑跡和定位十字。 */
 const drawBubble = (pen: Pen, rng: Rng) => {
     const [vx, vy] = [span(rng, -0.15, 0.15), span(rng, -0.25, 0.05)];
     pen.line(-1.1, vy - 0.25, vx, vy, 9);
@@ -488,7 +488,7 @@ const drawBubble = (pen: Pen, rng: Rng) => {
         const angle = span(rng, -0.5, 0.5);
         pen.line(vx, vy, vx + Math.cos(angle) * 1.1, vy + Math.sin(angle) * 1.1);
     }
-    // 一条慢的径迹：一串越来越密的气泡
+    // 一條慢的徑跡：一串越來越密的氣泡
     for (let bubble = 0; bubble < 7; bubble += 1) pen.dot(-0.95 + bubble * (0.2 - bubble * 0.012), 0.75 + bubble * 0.03, 0.02);
     for (const [cx, cy] of [[-0.85, -0.85], [0.85, 0.8]]) {
         pen.line(cx - 0.1, cy, cx + 0.1, cy);
@@ -498,7 +498,7 @@ const drawBubble = (pen: Pen, rng: Rng) => {
     pen.note(choose(rng, ['B = 2 T', 'p = 0.3 B r', 'Λ → p π⁻']), 0.3, -1, 0.14);
 };
 
-/** 不变质量谱：指数下降的本底上鼓起一个峰；每个 bin 一段台阶、一个带误差棒的数据点。 */
+/** 不變質量譜：指數下降的本底上鼓起一個峰；每個 bin 一段臺階、一個帶誤差棒的資料點。 */
 const drawSpectrum = (pen: Pen, rng: Rng) => {
     const [ox, oy] = [-0.9, -0.8];
     pen.line(ox, oy, 1, oy);
@@ -523,7 +523,7 @@ const drawSpectrum = (pen: Pen, rng: Rng) => {
     pen.note(choose(rng, ['5σ', 'S/√B', 'χ²/ndf = 1.1']), px + 0.12, oy + 1.02, 0.16);
 };
 
-/** 企鹅图：b 夸克借一个 W 圈变成 s 夸克，圈上掉下来一个胶子，再变成一对夸克。 */
+/** 企鵝圖：b 夸克借一個 W 圈變成 s 夸克，圈上掉下來一個膠子，再變成一對夸克。 */
 const drawPenguin = (pen: Pen, rng: Rng) => {
     pen.arrow(-1.05, 0.15, -0.45, 0.15);
     pen.arrow(-0.45, 0.15, 0.45, 0.15, 0.3);
@@ -546,7 +546,7 @@ const drawPenguin = (pen: Pen, rng: Rng) => {
     pen.note(choose(rng, ['b → s g', 'Vtb V*ts', 'O(GF αs)']), -1, -0.95, 0.14);
 };
 
-/** 箱图：中性介子和自己的反粒子互相变——两条夸克线、两条 W，围成一个方框。 */
+/** 箱圖：中性介子和自己的反粒子互相變——兩條夸克線、兩條 W，圍成一個方框。 */
 const drawBox = (pen: Pen, rng: Rng) => {
     const [meson, upper, lower] = choose(rng, [['K⁰', 's', 'd'], ['B⁰', 'b', 'd'], ['D⁰', 'c', 'u']] as const);
     pen.arrow(-1.05, 0.38, -0.42, 0.38);
@@ -572,7 +572,7 @@ const drawBox = (pen: Pen, rng: Rng) => {
     pen.note(choose(rng, ['Δm', 'ΔF = 2', 'ε ≈ 2.2×10⁻³']), -0.3, -1, 0.15);
 };
 
-/** 加速器：直线加速器、增强器、注入环一级一级送进大环，大环上四个对撞点，两束粒子相向而行。 */
+/** 加速器：直線加速器、增強器、注入環一級一級送進大環，大環上四個對撞點，兩束粒子相向而行。 */
 const drawCollider = (pen: Pen, rng: Rng) => {
     pen.arc(0.15, 0.1, 0.85, 0, Math.PI, 1.4);
     pen.arc(0.15, 0.1, 0.79);
@@ -589,7 +589,7 @@ const drawCollider = (pen: Pen, rng: Rng) => {
         pen.line(0.15 + cos * 0.7, 0.1 + sin * 0.7, 0.15 + cos * 0.95, 0.1 + sin * 0.95, 0, 1.6);
         pen.note(`IP${[1, 2, 5, 8][point]}`, 0.15 + cos * 1.12, 0.1 + sin * 1.12, 0.13, 0.5);
     }
-    // 两束粒子的方向：环上相对的两处各一个箭头
+    // 兩束粒子的方向：環上相對的兩處各一個箭頭
     for (const [angle, radius, way] of [[turn + 0.8, 0.85, 1], [turn + 0.8 + Math.PI, 0.79, -1]]) {
         const [x, y] = [0.15 + Math.cos(angle) * radius, 0.1 + Math.sin(angle) * radius];
         const along = angle + (way * Math.PI) / 2;
@@ -600,7 +600,7 @@ const drawCollider = (pen: Pen, rng: Rng) => {
     pen.note('LINAC', -1.3, -1.18, 0.12);
 };
 
-/** 希格斯势：中间鼓、两边有谷的那条曲线；小球从顶上滚进一边的谷底，对称就破了。 */
+/** 希格斯勢：中間鼓、兩邊有谷的那條曲線；小球從頂上滾進一邊的谷底，對稱就破了。 */
 const drawPotential = (pen: Pen, rng: Rng) => {
     const curve = (x: number) => 3.2 * (x * x - 0.5) ** 2 - 0.6;
     pen.line(-1.15, -0.78, 1.15, -0.78);
@@ -623,7 +623,7 @@ const drawPotential = (pen: Pen, rng: Rng) => {
     pen.note(choose(rng, ['v = 246 GeV', 'μ² < 0', 'V = μ²φ² + λφ⁴', 'mH² = 2λv²']), -1.1, -1.12, 0.14);
 };
 
-/** 跑动耦合常数：三种相互作用强度的倒数随能量走的三条直线，在很高的能量上差一点交到一起。 */
+/** 跑動耦合常數：三種相互作用強度的倒數隨能量走的三條直線，在很高的能量上差一點交到一起。 */
 const drawRunning = (pen: Pen, rng: Rng) => {
     const [ox, oy] = [-0.9, -0.8];
     pen.line(ox, oy, 1.05, oy);
@@ -644,7 +644,7 @@ const drawRunning = (pen: Pen, rng: Rng) => {
     pen.note(choose(rng, ['β₀ = 11 − 2n/3', 'dα/d ln Q = β(α)', 'SUSY ?']), 0, 0.92, 0.14);
 };
 
-/** 切伦科夫光：带电粒子跑得比介质里的光快，一路发出的球面波叠成一个锥面。 */
+/** 切倫科夫光：帶電粒子跑得比介質裡的光快，一路發出的球面波疊成一個錐面。 */
 const drawCherenkov = (pen: Pen, rng: Rng) => {
     const sine = span(rng, 0.42, 0.6);
     const angle = Math.asin(sine);
@@ -657,7 +657,7 @@ const drawCherenkov = (pen: Pen, rng: Rng) => {
     const reach = 1.75 * Math.cos(angle);
     for (const side of [1, -1]) {
         pen.line(0.9, 0, 0.9 - Math.cos(angle) * reach, side * Math.sin(angle) * reach, 0, 1.5);
-        // 光是垂直于锥面往外走的
+        // 光是垂直於錐面往外走的
         const [fx, fy] = [0.9 - Math.cos(angle) * reach * 0.55, side * Math.sin(angle) * reach * 0.55];
         pen.wave(fx, fy, fx + Math.sin(angle) * 0.5, fy + side * Math.cos(angle) * 0.5, 6, 0.035);
     }
@@ -674,11 +674,11 @@ const DRAW: Record<MetaphorFigureKind, (pen: Pen, rng: Rng) => void> = {
     box: drawBox, collider: drawCollider, potential: drawPotential, running: drawRunning, cherenkov: drawCherenkov,
 };
 
-/** 垫在字后面的那张：只进半调，线粗到网点画得出来。 */
+/** 墊在字後面的那張：只進半調，線粗到網點畫得出來。 */
 const TONE_MIX = { ink: 0, tone: 0.75, accent: 0 };
 const TONE_HEAVY = 2.6;
 
-/** 一张图单独画出来：中心在 (x, y)，大小 scale。toned 时画成垫在字后面的那种（只进半调、粗线、不带注记）。 */
+/** 一張圖單獨畫出來：中心在 (x, y)，大小 scale。toned 時畫成墊在字後面的那種（只進半調、粗線、不帶註記）。 */
 export const drawMetaphorFigure = (
     kind: MetaphorFigureKind, rng: Rng, x = 0, y = 0, scale = 1, rot = 0, delay = 0, toned = false,
 ): MetaphorFigures => {
@@ -688,19 +688,19 @@ export const drawMetaphorFigure = (
     return { shapes: pen.shapes, notes: pen.notes };
 };
 
-/** 间奏时图摆在舞台的这几处（半宽、半高的倍数）。 */
+/** 間奏時圖擺在舞臺的這幾處（半寬、半高的倍數）。 */
 const STAGE_SLOTS: ReadonlyArray<[number, number]> = [[-0.72, 0.3], [0.72, -0.3], [0, -0.1]];
-/** 一张图连注记大约占它 scale 的多少倍。 */
+/** 一張圖連註記大約佔它 scale 的多少倍。 */
 const FIGURE_REACH = 1.35;
 
-/** 全景镜头留的边（metaphorCamera.ts 的 WIDE_MARGIN）；图往画面外再多排这么多，远一点的镜头里也有东西。 */
+/** 全景鏡頭留的邊（metaphorCamera.ts 的 WIDE_MARGIN）；圖往畫面外再多排這麼多，遠一點的鏡頭裡也有東西。 */
 const WIDE_MARGIN = 1.1;
 const FRAME_SPILL = 1.15;
 
 /**
- * 歌词的图摆在哪：把全景镜头看得见的那一块（按画面的宽高比算）切成几个大格，去掉碰到字的，剩下的格子里挑一半左右，
- * 一格一张。字偏在一边、另一边空着一大片时，空的那片也分得到图；但只挑一部分格子，画面不会四处都匀匀地摆满。
- * 画面太窄、字块外面没有整格时返回空（调用方改成贴着字块的四边摆）。
+ * 歌詞的圖擺在哪：把全景鏡頭看得見的那一塊（按畫面的寬高比算）切成幾個大格，去掉碰到字的，剩下的格子裡挑一半左右，
+ * 一格一張。字偏在一邊、另一邊空著一大片時，空的那片也分得到圖；但只挑一部分格子，畫面不會四處都勻勻地擺滿。
+ * 畫面太窄、字塊外面沒有整格時返回空（呼叫方改成貼著字塊的四邊擺）。
  */
 const freeCells = (halfW: number, halfH: number, aspect: number, rng: Rng) => {
     const frameH = Math.max(halfH, 0.6, Math.max(halfW, 0.8) / aspect) * WIDE_MARGIN * FRAME_SPILL;
@@ -723,8 +723,8 @@ const freeCells = (halfW: number, halfH: number, aspect: number, rng: Rng) => {
 };
 
 /**
- * 一个 cue 的几张图。歌词：摆在字的包围盒外面、画面里空着的地方（aspect 是画面的宽高比），不压字。间奏：在舞台里排开。
- * amount 是设置里「融球」的倍数（0 就没有）。
+ * 一個 cue 的幾張圖。歌詞：擺在字的包圍盒外面、畫面裡空著的地方（aspect 是畫面的寬高比），不壓字。間奏：在舞臺裡排開。
+ * amount 是設定裡「融球」的倍數（0 就沒有）。
  */
 export const planMetaphorFigures = (bounds: MetaphorRect, rng: Rng, amount: number, interlude: boolean, aspect = 1.6): MetaphorFigures => {
     const figures: MetaphorFigures = { shapes: [], notes: [] };
@@ -737,7 +737,7 @@ export const planMetaphorFigures = (bounds: MetaphorRect, rng: Rng, amount: numb
     const total = interlude ? Math.min(STAGE_SLOTS.length, 1 + Math.round(amount)) : Math.min(4, Math.max(1, Math.round(wanted)));
     const kinds = shuffle(rng, METAPHOR_FIGURE_KINDS);
     const sides = shuffle(rng, [0, 1, 2, 3]);
-    // 垫在字后面的那张：和字块差不多大，略偏一点
+    // 墊在字後面的那張：和字塊差不多大，略偏一點
     const under = drawMetaphorFigure(
         kinds[total], rng, span(rng, -0.35, 0.35) * halfW, span(rng, -0.35, 0.35) * halfH,
         reach * (interlude ? 0.6 : 0.85) * span(rng, 0.85, 1.2), span(rng, -0.3, 0.3), 0, true,
@@ -752,7 +752,7 @@ export const planMetaphorFigures = (bounds: MetaphorRect, rng: Rng, amount: numb
             x = slotX * halfW + span(rng, -0.25, 0.25);
             y = slotY * halfH + span(rng, -0.3, 0.3);
         } else if (index < cells.length) {
-            // 格子里：图比格子小一圈，在里面挪一点
+            // 格子裡：圖比格子小一圈，在裡面挪一點
             const cell = cells[index];
             const fit = span(rng, 0.7, 0.95);
             scale = Math.max(0.8, cell.scale * fit);
@@ -775,9 +775,9 @@ export const planMetaphorFigures = (bounds: MetaphorRect, rng: Rng, amount: numb
 };
 
 export interface MetaphorCueInfo {
-    /** 第几句（从 1 数），间奏是 0。 */
+    /** 第幾句（從 1 數），間奏是 0。 */
     index: number;
-    /** 开唱的时刻（秒）。 */
+    /** 開唱的時刻（秒）。 */
     time: number;
 }
 
@@ -785,8 +785,8 @@ const pad2 = (value: number) => String(Math.max(0, Math.floor(value))).padStart(
 const timecode = (seconds: number) => `${pad2(seconds / 60)}:${pad2(seconds % 60)}`;
 
 /**
- * 一个 cue 的版面：字后面的一层网点，和贴着字块的规线、裁切标记、行号与时间码（只有歌词有）。
- * 网点那层只进半调，不是墨，压在字后面不碍着读字。
+ * 一個 cue 的版面：字後面的一層網點，和貼著字塊的規線、裁切標記、行號與時間碼（只有歌詞有）。
+ * 網點那層只進半調，不是墨，壓在字後面不礙著讀字。
  */
 export const planMetaphorBackdrop = (bounds: MetaphorRect, rng: Rng, amount: number, interlude: boolean, info: MetaphorCueInfo): MetaphorFigures => {
     const halfW = (bounds.x1 - bounds.x0) / 2;
@@ -798,7 +798,7 @@ export const planMetaphorBackdrop = (bounds: MetaphorRect, rng: Rng, amount: num
     if (amount > 0) {
         const layer = choose(rng, ['band', 'band', 'grid', 'arcs', 'dots', 'plain'] as const);
         if (layer === 'band') {
-            // 一条平的网点色带，横着、竖着或者斜着穿过字块
+            // 一條平的網點色帶，橫著、豎著或者斜著穿過字塊
             const upright = rng() < 0.3;
             const half = (upright ? halfW : halfH) * span(rng, 0.3, 0.75);
             const shift = (upright ? halfW : halfH) * span(rng, -0.7, 0.7);
@@ -807,7 +807,7 @@ export const planMetaphorBackdrop = (bounds: MetaphorRect, rng: Rng, amount: num
                 rot: (upright ? Math.PI / 2 : 0) + (rng() < 0.4 ? span(rng, -0.2, 0.2) : 0),
             });
         } else if (layer === 'grid') {
-            // 方格纸
+            // 方格紙
             const pitch = Math.max(1, reach / 3.5);
             const columns = Math.min(7, Math.ceil((halfW + pitch * 2) / pitch));
             const rows = Math.min(5, Math.ceil((halfH + pitch * 2) / pitch));
@@ -818,14 +818,14 @@ export const planMetaphorBackdrop = (bounds: MetaphorRect, rng: Rng, amount: num
                 tone(METAPHOR_SHAPE_BAR, { y: row * pitch, sx: columns * pitch, sy: 0.022, tone: row === 0 ? 0.8 : 0.4 });
             }
         } else if (layer === 'arcs') {
-            // 圆心在画外一角的几圈同心弧
+            // 圓心在畫外一角的幾圈同心弧
             const cx = (rng() < 0.5 ? -1 : 1) * (halfW + reach * 0.6);
             const cy = (rng() < 0.5 ? -1 : 1) * (halfH + reach * 0.4);
             for (let ring = 1; ring <= 5; ring += 1) {
                 tone(METAPHOR_SHAPE_ARC, { x: cx, y: cy, sx: (reach * 0.7 * ring) / ARC_AT, sy: 2.5, param: 1, tone: 0.55 });
             }
         } else if (layer === 'dots') {
-            // 点阵
+            // 點陣
             const pitch = Math.max(0.9, reach / 3);
             const skew = rng() < 0.5 ? 0.5 : 0;
             for (let row = -2; row <= 2; row += 1) {
@@ -838,20 +838,20 @@ export const planMetaphorBackdrop = (bounds: MetaphorRect, rng: Rng, amount: num
     shapes.length = Math.min(shapes.length, BACKDROP_LIMIT);
     if (interlude) return { shapes, notes: [] };
 
-    // 版面零件：贴着字块，画成墨线，开头就在
+    // 版面零件：貼著字塊，畫成墨線，開頭就在
     const pen = new Pen(0, 0, 1, 0, 0);
     const furniture = choose(rng, ['rules', 'rules', 'crop', 'margin', 'none'] as const);
     const left = -halfW - 0.1;
     const right = halfW + 0.1;
     const size = Math.min(0.34, Math.max(0.2, reach * 0.07));
     if (furniture === 'rules') {
-        // 上面一道粗线、下面一道细线，行号和时间码压在线外
+        // 上面一道粗線、下面一道細線，行號和時間碼壓線上外
         pen.line(left, halfH + 0.3, right, halfH + 0.3, 0, 2.6);
         pen.line(left, -halfH - 0.3, right, -halfH - 0.3);
         pen.note(pad2(info.index), left, halfH + 0.3 + size * 0.95, size);
         pen.note(timecode(info.time), right, -halfH - 0.3 - size * 0.95, size, 1);
     } else if (furniture === 'crop') {
-        // 四角的裁切标记
+        // 四角的裁切標記
         for (const sx of [-1, 1]) {
             for (const sy of [-1, 1]) {
                 const x = sx * (halfW + 0.3);
@@ -862,7 +862,7 @@ export const planMetaphorBackdrop = (bounds: MetaphorRect, rng: Rng, amount: num
         }
         pen.note(`${pad2(info.index)} — ${timecode(info.time)}`, 0, -halfH - 0.3 - size * 1.1, size, 0.5);
     } else if (furniture === 'margin') {
-        // 左边一道竖线带刻度，行号竖着写在线外
+        // 左邊一道豎線帶刻度，行號豎著寫線上外
         const x = left - 0.3;
         pen.line(x, -halfH, x, halfH, 0, 1.8);
         for (let tick = 0; tick <= 4; tick += 1) {
@@ -874,7 +874,7 @@ export const planMetaphorBackdrop = (bounds: MetaphorRect, rng: Rng, amount: num
     return { shapes: [...shapes, ...pen.shapes], notes: pen.notes };
 };
 
-/** 注记排成一个个字：按量出来的字宽沿注记的方向排开。 */
+/** 註記排成一個個字：按量出來的字寬沿註記的方向排開。 */
 export const layoutMetaphorNotes = (notes: readonly MetaphorNote[], measure: MetaphorMeasure): MetaphorNoteGlyph[] => {
     const glyphs: MetaphorNoteGlyph[] = [];
     for (const note of notes) {

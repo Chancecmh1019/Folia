@@ -6,15 +6,15 @@ import { buildModuleGraph, edgeKey } from '../../../dev/mcp/ts-code-map/graph/mo
 import { scanModuleSpecifiers } from '../../../dev/mcp/ts-code-map/graph/specifiers.mjs';
 
 // test/unit/codemap/moduleGraph.test.ts
-// codemap 的模块图（dev/mcp/ts-code-map/graph）按词读 import / export：写成多行的语句也要进图，
-// 注释、字符串、模板串里长得像 import 的文字不算。分层检查（dev/dedicatus/rules.mjs 的 BOUNDARY_RULES）只看这张图，
-// 漏一条边就漏报一条违规。
+// codemap 的模組圖（dev/mcp/ts-code-map/graph）按詞讀 import / export：寫成多行的語句也要進圖，
+// 註釋、字串、模板串里長得像 import 的文字不算。分層檢查（dev/dedicatus/rules.mjs 的 BOUNDARY_RULES）只看這張圖，
+// 漏一條邊就漏報一條違規。
 
 const { fixtureFiles } = vi.hoisted(() => ({ fixtureFiles: [] as string[] }));
-// 图的文件清单平时来自 git ls-files；临时目录不是仓库，直接给定。
+// 圖的檔案清單平時來自 git ls-files；臨時目錄不是儲存庫，直接給定。
 vi.mock('../../../dev/mcp/ts-code-map/files.mjs', () => ({ listFiles: () => fixtureFiles }));
 
-/** 说明符连同标记写成一行，方便整组比对。 */
+/** 說明符連同標記寫成一行，方便整組比對。 */
 const specifiersOf = (text: string, file = 'src/example.ts') => scanModuleSpecifiers(text, file)
     .map(({ specifier, typeOnly, dynamic }) => `${specifier}${typeOnly ? ' (type)' : ''}${dynamic ? ' (dynamic)' : ''}`);
 
@@ -103,7 +103,7 @@ describe('codemap module specifiers', () => {
     });
 
     it('reads past escaped quotes, regex character classes, private names and CRLF line ends', () => {
-        // 每一处读错都会把后面的反引号当成模板串的开头，一路吞到文件尾
+        // 每一處讀錯都會把後面的反引號當成模板串的開頭，一路吞到檔案尾
         expect(specifiersOf(source(
             "const quote = 'it\\'s `'; const double = \"say \\\"hi\\\"\";",
             "import { afterEscapes } from './afterEscapes';",
@@ -169,7 +169,7 @@ describe('codemap module graph', () => {
             "} from 'react';",
             'export const Panel = () => useState(0);',
         ),
-        // 同一个模块：只有 import type / 另有值导入 / 另有动态 import() / 另经 glob 拉进来
+        // 同一個模組：只有 import type / 另有值匯入 / 另有動態 import() / 另經 glob 拉進來
         'src/utils/themeTypesOnly.ts': source(
             "import type { Theme } from '../services/themePreferences';",
             'export type {',
@@ -220,10 +220,10 @@ describe('codemap module graph', () => {
         const preferences = 'src/services/themePreferences.ts';
 
         expect(typeOnly('src/utils/themeTypesOnly.ts', preferences)).toBe(true);
-        // 类型位置的 import() 和 `import type` 一样只在编译期存在
+        // 型別位置的 import() 和 `import type` 一樣只在編譯期存在
         expect(typeOnly('src/utils/themeTypePositions.ts', preferences)).toBe(true);
         expect(graph.dynamic.has(edgeKey('src/utils/themeTypePositions.ts', preferences))).toBe(false);
-        // 另有一条值导入、动态 import() 或 glob，这条依赖在运行时就成立，分层检查不能跳过它
+        // 另有一條值匯入、動態 import() 或 glob，這條依賴在執行時就成立，分層檢查不能跳過它
         expect(typeOnly('src/utils/themeMixed.ts', preferences)).toBe(false);
         expect(typeOnly('src/utils/themeLazy.ts', preferences)).toBe(false);
         expect(graph.dynamic.has(edgeKey('src/utils/themeLazy.ts', preferences))).toBe(true);

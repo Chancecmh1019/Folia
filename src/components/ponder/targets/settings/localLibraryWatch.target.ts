@@ -3,11 +3,11 @@ import { settingsPanel, settingsRegion } from './settingsSectionShared';
 import type { PonderAnchorSource, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/localLibraryWatch.target.ts
-// 设置 · 本地曲库里的「本地文件夹监视」。
+// 設定 · 本地曲庫裡的「本地資料夾監視」。
 //
-// 值得单独讲的是那张列表：开关打开之后才展开，每一行的图标有两种 —— 正常的眼睛，
-// 和警告的三角。后者意味着这个文件夹的监视已经失效（路径没了、权限没了），
-// 而失效之后扫描只是静静地不再发生，界面上不会有任何别的提示。
+// 值得單獨講的是那張列表：開關開啟之後才展開，每一行的圖示有兩種 —— 正常的眼睛，
+// 和警告的三角。後者意味著這個資料夾的監視已經失效（路徑沒了、許可權沒了），
+// 而失效之後掃描只是靜靜地不再發生，介面上不會有任何別的提示。
 
 const anchors = {
     panel: settingsPanel('library-watch-settings', 'ponder.anchors.libraryWatch.panel', { top: 0.18, width: 0.4, height: 0.48 }),

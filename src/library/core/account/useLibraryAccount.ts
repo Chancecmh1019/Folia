@@ -25,11 +25,11 @@ import {
 } from './loginSelfCheckRules';
 
 // src/library/core/account/useLibraryAccount.ts
-// 在线账户 controller 的 React 绑定：useSyncExternalStore 订阅 controller 快照，把切换确认与失败后的自检翻译好
-// 交给 suite 与登录窗口。细粒度 selector 只订阅快照里的一块（controller 保证各块在未变时保持身份），
-// 登录窗口不会因为账户列表刷新而重渲染。controller 由宿主创建（A4），这里不创建、不 dispose。
+// 線上賬戶 controller 的 React 繫結：useSyncExternalStore 訂閱 controller 快照，把切換確認與失敗後的自檢翻譯好
+// 交給 suite 與登入視窗。細粒度 selector 只訂閱快照裡的一塊（controller 保證各塊在未變時保持身份），
+// 登入視窗不會因為賬戶列表重新整理而重渲染。controller 由宿主建立（A4），這裡不建立、不 dispose。
 
-/** 订阅快照里的一块；selector 必须返回快照里已有的引用（或原始值），不能每次新建对象。 */
+/** 訂閱快照裡的一塊；selector 必須返回快照裡已有的引用（或原始值），不能每次新建物件。 */
 export const useLibraryAccountSelector = <T,>(
     controller: LibraryAccountController,
     selector: (snapshot: LibraryAccountSnapshot) => T,
@@ -44,28 +44,28 @@ const selectPendingSwitch = (snapshot: LibraryAccountSnapshot) => snapshot.pendi
 const selectProviders = (snapshot: LibraryAccountSnapshot) => snapshot.providers;
 const selectActiveProviderId = (snapshot: LibraryAccountSnapshot) => snapshot.activeProviderId;
 const selectSnapshot = (snapshot: LibraryAccountSnapshot) => snapshot;
-/** 有一个平台正在同步数据（同一时间只有一个）：「同步数据」按钮据它转圈、不可再按。 */
+/** 有一個平臺正在同步資料（同一時間只有一個）：「同步資料」按鈕據它轉圈、不可再按。 */
 export const selectAccountSyncPending = (snapshot: LibraryAccountSnapshot) => snapshot.sync.status === 'pending';
-/** 正在同步数据的那个平台；没有在同步是 null。 */
+/** 正在同步資料的那個平臺；沒有在同步是 null。 */
 export const selectAccountSyncProviderId = (snapshot: LibraryAccountSnapshot) => snapshot.sync.providerId;
 
-/** 已翻译的失败后自检。 */
+/** 已翻譯的失敗後自檢。 */
 export type LibraryLoginSelfCheckView = {
     title: string;
-    /** 还在检查：界面显示 runningText。 */
+    /** 還在檢查：介面顯示 runningText。 */
     running: boolean;
     runningText: string;
-    /** 结论；还在跑或自检本身出错时为 null。 */
+    /** 結論；還在跑或自檢本身出錯時為 null。 */
     verdict: string | null;
-    /** 代理提示；没有会影响登录请求的代理时为 null。 */
+    /** 代理提示；沒有會影響登入請求的代理時為 null。 */
     proxyNote: string | null;
-    /** 自检本身出错时的说明。 */
+    /** 自檢本身出錯時的說明。 */
     error: string | null;
-    /** 逐项结果（标签已翻译，detail 是错误码、域名等原文）。 */
+    /** 逐項結果（標籤已翻譯，detail 是錯誤碼、域名等原文）。 */
     items: Array<LoginSelfCheckItem & { label: string }>;
 };
 
-/** 翻译失败后的自检（纯函数）。 */
+/** 翻譯失敗後的自檢（純函式）。 */
 export const translateLoginSelfCheck = (
     t: TFunction,
     selfCheck: LibraryLoginSessionSnapshot['selfCheck'],
@@ -102,20 +102,20 @@ export const translateLoginSelfCheck = (
     };
 };
 
-/** 已翻译的切换确认。 */
+/** 已翻譯的切換確認。 */
 export type LibraryProviderSwitchView = {
     request: LibraryProviderSwitchRequest;
     title: string;
     description: string;
 };
 
-// 确认框里的平台名：与 omni.getProviderLabel 相同的取法（shortName → displayName → id）。
+// 確認框裡的平臺名：與 omni.getProviderLabel 相同的取法（shortName → displayName → id）。
 const providerLabelOf = (providers: readonly ProviderAccountSummary[], providerId: OnlineProviderId): string => {
     const provider = providers.find(candidate => candidate.providerId === providerId);
     return provider?.shortName || provider?.displayName || providerId;
 };
 
-/** 翻译一个待确认切换（纯函数）。 */
+/** 翻譯一個待確認切換（純函式）。 */
 export const translateProviderSwitch = (
     t: TFunction,
     request: LibraryProviderSwitchRequest,
@@ -134,17 +134,17 @@ const LOGIN_REPORT_ENVIRONMENT: LibraryLoginReportEnvironment = {
     web: typeof window !== 'undefined' && !window.electron,
 };
 
-/** 这一次登录的诊断报告该交给谁（core/account/accountRules 的 resolveLoginReportRoute，环境是这个页面的）。 */
+/** 這一次登入的診斷報告該交給誰（core/account/accountRules 的 resolveLoginReportRoute，環境是這個頁面的）。 */
 export const resolveLoginSessionReportRoute = (
     session: Pick<LibraryLoginSessionSnapshot, 'failure' | 'selfCheck'>,
 ): LibraryLoginReportRoute => resolveLoginReportRoute(LOGIN_REPORT_ENVIRONMENT, session);
 
-/** 只订阅登录会话（原始快照，登录窗口自己定画什么）：没有登录时为 null。 */
+/** 只訂閱登入會話（原始快照，登入視窗自己定畫什麼）：沒有登入時為 null。 */
 export const useLibraryAccountLogin = (controller: LibraryAccountController): LibraryLoginSessionSnapshot | null => (
     useLibraryAccountSelector(controller, selectLogin)
 );
 
-/** 只订阅待确认切换（平台名要读 provider 列表，所以也订阅它）：没有待确认请求时为 null。 */
+/** 只訂閱待確認切換（平臺名要讀 provider 列表，所以也訂閱它）：沒有待確認請求時為 null。 */
 export const useLibraryAccountPendingSwitch = (controller: LibraryAccountController): LibraryProviderSwitchView | null => {
     const { t } = useTranslation();
     const request = useLibraryAccountSelector(controller, selectPendingSwitch);
@@ -152,7 +152,7 @@ export const useLibraryAccountPendingSwitch = (controller: LibraryAccountControl
     return useMemo(() => (request ? translateProviderSwitch(t, request, providers) : null), [providers, request, t]);
 };
 
-/** 只订阅 provider 列表与当前平台（账户列表 / 切换器用）。 */
+/** 只訂閱 provider 列表與當前平臺（賬戶列表 / 切換器用）。 */
 export const useLibraryAccountProviders = (controller: LibraryAccountController): {
     providers: ProviderAccountSummary[];
     activeProviderId: OnlineProviderId;
@@ -167,7 +167,7 @@ export type LibraryAccountView = {
     pendingSwitch: LibraryProviderSwitchView | null;
 };
 
-/** 整份快照 + 已翻译的切换确认（account surface 一次拿全用）。 */
+/** 整份快照 + 已翻譯的切換確認（account surface 一次拿全用）。 */
 export const useLibraryAccount = (controller: LibraryAccountController): LibraryAccountView => {
     const snapshot = useLibraryAccountSelector(controller, selectSnapshot);
     const pendingSwitch = useLibraryAccountPendingSwitch(controller);

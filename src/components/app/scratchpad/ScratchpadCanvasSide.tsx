@@ -3,24 +3,24 @@ import ScratchpadShape from './ScratchpadShape';
 import type { ScratchpadShapeKind } from './scratchpadLook';
 
 // src/components/app/scratchpad/ScratchpadCanvasSide.tsx
-// 展开整页时卡片右边的那一列（ScratchpadCanvas 的 side）：跳到栏（一组一项，只有一组时一段一项；看得见的那几项垫一档浅黑，
-// 正在播的那一项记号用点缀色），下面「定位正在播放」，再下面贴着底的几条操作提示。
-// 自己听画布的滚动，只在「看得见的是哪几项」变了时才重渲染，不连累整块画布。
+// 展開整頁時卡片右邊的那一列（ScratchpadCanvas 的 side）：跳到欄（一組一項，只有一組時一段一項；看得見的那幾項墊一檔淺黑，
+// 正在播的那一項記號用點綴色），下面「定位正在播放」，再下面貼著底的幾條操作提示。
+// 自己聽畫布的滾動，只在「看得見的是哪幾項」變了時才重渲染，不連累整塊畫布。
 
-/** 跳到栏与操作提示（展开整页时卡片右边那一列）。 */
+/** 跳到欄與操作提示（展開整頁時卡片右邊那一列）。 */
 export type CanvasSide = {
     jumpLabel: string;
     tipsLabel: string;
-    /** 跳到栏、提示前面的小几何体。 */
+    /** 跳到欄、提示前面的小几何體。 */
     mark: ScratchpadShapeKind;
     tips: readonly { key: string; label: string }[];
-    /** 只有一组时每段多少首（播放队列）。 */
+    /** 只有一組時每段多少首（播放佇列）。 */
     chunk?: number;
-    /** 跳到栏下面「定位正在播放」那一颗的字（给了 focusKey 才有）。 */
+    /** 跳到欄下面「定位正在播放」那一顆的字（給了 focusKey 才有）。 */
     locateLabel?: string;
 };
 
-/** 跳到栏的一项：一组（或一组里的一段）从哪张卡开始，以及它在内容坐标里的上下沿。 */
+/** 跳到欄的一項：一組（或一組裡的一段）從哪張卡開始，以及它在內容座標裡的上下沿。 */
 export type JumpTarget = {
     id: string;
     groupKey: string;
@@ -39,7 +39,7 @@ type ScratchpadCanvasSideProps = {
     onLocate?: () => void;
 };
 
-/** 此刻看得见的那几项，写成一个字符串（比较用）。 */
+/** 此刻看得見的那幾項，寫成一個字串（比較用）。 */
 const visibleIds = (targets: readonly JumpTarget[], element: HTMLDivElement) => {
     const top = element.scrollTop;
     const bottom = top + element.clientHeight;
@@ -48,7 +48,7 @@ const visibleIds = (targets: readonly JumpTarget[], element: HTMLDivElement) => 
 
 const ScratchpadCanvasSide: React.FC<ScratchpadCanvasSideProps> = ({ side, targets, scrollRef, onLocate }) => {
     const [inView, setInView] = useState('');
-    // 滚动里读这一刻的项（项随列数、组变）。
+    // 滾動裡讀這一刻的項（項隨列數、組變）。
     const targetsRef = useRef(targets);
     targetsRef.current = targets;
     useEffect(() => {
@@ -73,7 +73,7 @@ const ScratchpadCanvasSide: React.FC<ScratchpadCanvasSideProps> = ({ side, targe
             if (frame) cancelAnimationFrame(frame);
         };
     }, [scrollRef]);
-    // 项本身变了（量到了网格、换了列数）时重算一次。
+    // 項本身變了（量到了網格、換了列數）時重算一次。
     useEffect(() => {
         const element = scrollRef.current;
         if (!element) return;

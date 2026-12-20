@@ -1,11 +1,11 @@
 // .github/scripts/triage/lib/config.mjs
-// triage 配置的校验与查询。结构不对就直接 throw：workflow 变红比带着错配置去改 issue 安全。
+// triage 配置的校驗與查詢。結構不對就直接 throw：workflow 變紅比帶著錯配置去改 issue 安全。
 
 const REQUIRED_SECTIONS = ['labels', 'modules', 'supportedPlatforms', 'aggregates', 'outOfScope', 'providerRequest', 'pausedAreas', 'thresholds', 'llm', 'breaker', 'pr', 'wishlist', 'stale'];
 
 export const MODES = ['off', 'dry-run', 'live'];
 
-// 校验并返回配置对象；只做结构检查，不补默认值，配置文件就是唯一真相。
+// 校驗並返回配置物件；只做結構檢查，不補預設值，配置檔案就是唯一真相。
 export function validateConfig(config) {
     if (!config || typeof config !== 'object') throw new Error('triage config: 不是对象');
     if (config.version !== 1) throw new Error(`triage config: 不支持的 version ${config.version}`);
@@ -25,7 +25,7 @@ export function validateConfig(config) {
 
 export const moduleLabel = id => `module: ${id}`;
 
-// 标签白名单支持末尾 `*` 通配，例如 `module: *`。
+// 標籤白名單支援末尾 `*` 通配，例如 `module: *`。
 export function matchesLabelPattern(name, patterns) {
     return patterns.some(pattern => (pattern.endsWith('*') ? name.startsWith(pattern.slice(0, -1)) : name === pattern));
 }
@@ -35,8 +35,8 @@ export const canBotRemove = (config, name) => matchesLabelPattern(name, config.l
 
 export const isMaintainerAssociation = (config, association) => config.maintainerAssociations.includes(association);
 
-// 生效模式：dispatch 勾选 dry_run 时强制 dry-run；否则仓库变量优先于配置。
-// dispatch 不能把模式抬得比仓库变量更高，live 只能由仓库变量显式打开。
+// 生效模式：dispatch 勾選 dry_run 時強制 dry-run；否則儲存庫變數優先於配置。
+// dispatch 不能把模式抬得比儲存庫變數更高，live 只能由儲存庫變數顯式開啟。
 export function resolveMode({ dispatchDryRun, varMode, configMode }) {
     const base = MODES.includes(varMode) ? varMode : configMode;
     if (base === 'off') return 'off';

@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events';
 import { describe, expect, it, vi } from 'vitest';
 
 // test/unit/electron/loginSelfCheck.test.ts
-// 自检的每一层都换成可编排的假模块：DNS 应答、按地址决定 TCP / TLS 握手的结局、HTTPS 响应。
+// 自檢的每一層都換成可編排的假模組：DNS 應答、按地址決定 TCP / TLS 握手的結局、HTTPS 響應。
 
 const { isFakeIp, maskProxyCredentials, runLoginSelfCheck } = require('../../../electron/loginSelfCheck.cjs') as {
     isFakeIp: (address: string) => boolean;

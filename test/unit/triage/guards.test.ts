@@ -53,7 +53,7 @@ describe('canClose', () => {
     it('needs both an empty body and a confident LLM to close as invalid', () => {
         const invalid = (evidence: Record<string, unknown>) => close({ reason: 'invalid', evidence }).allowed;
         expect(invalid({ effectivelyEmpty: true, llmSuggestion: 'invalid', llmConfidence: 0.97 })).toBe(true);
-        // 注入用例：LLM 被操纵成「invalid、置信度 1」，但正文并不空 → 不关。
+        // 注入用例：LLM 被操縱成「invalid、置信度 1」，但正文並不空 → 不關。
         expect(invalid({ effectivelyEmpty: false, llmSuggestion: 'invalid', llmConfidence: 1 })).toBe(false);
         expect(invalid({ effectivelyEmpty: true, llmSuggestion: 'none', llmConfidence: 0 })).toBe(false);
     });
@@ -76,7 +76,7 @@ describe('canClose', () => {
         expect(aeolian({ ...ok, verdict: 'needs-info' })).toBe(false);
         expect(aeolian({ ...ok, replied: false })).toBe(false);
         expect(aeolian({ ...ok, requestedBy: null })).toBe(false);
-        // 其余护栏照常：维护者是作者、重开过的不关
+        // 其餘護欄照常：維護者是作者、重開過的不關
         expect(aeolian(ok, { issue: makeIssue({ authorAssociation: 'OWNER' }) })).toBe(false);
         expect(aeolian(ok, { history: { ...noHistory, reopened: true } })).toBe(false);
     });

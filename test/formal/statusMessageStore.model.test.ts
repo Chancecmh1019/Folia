@@ -4,23 +4,23 @@ import type { StatusChannel, StatusMessage } from '../../src/types';
 import { explore, FormalViolation, type FormalAction, type FormalModel } from './explorer';
 
 // test/formal/statusMessageStore.model.test.ts
-// 提示条堆栈（src/stores/useStatusMessageStore.ts）的有界穷举模型。两个播放加载操作 a、b 都在 playback-load 频道
-// （b 是下一首：它一开始，a 就不再是想要的那次），各自开始、改字、完成、失败、取消，或者像真实的失败路径那样
-// 经 sayStatusResult 在频道里说出失败、此后不再了结自己的加载器；其间别的四个频道各来一条（song-theme、volume、
-// sleep-timer、queue-edit，加上播放频道和普通提示，栈能堆到 6 张以上，上限和挤出才有得查）、来一条没有频道的普通
-// 提示、关掉 playback-load、关掉最上面那张、全清，以及延迟显示加载卡的计时器到点，这些动作的所有交错。
-// 要保证的是（模块对外的承诺，见文件头）：
-//   - key 不重复；关掉的卡的 key 不再给新卡（它可能还在退场动画里，同一个 key 会把它拉回来，计时已停）；
-//     最多 5 张；每个频道最多一张；
-//   - 了结过（完成、失败、取消、说出了结果）的加载器不再以 loading 留在栈里，也不会晚些再冒出来；
-//   - 每一步里（store 的每次变化，不论经 setMessage、updateChannel 还是 updateActivity）：留下的卡相对次序不变，
-//     新卡只压在最上面，满 5 张时挤掉的是最老的那张；同一频道的卡换内容时原地替换（key 不变），revision 加一，
-//     内容没变的卡 revision 不变；
-//   - 加载器到点时不盖掉频道里的错误卡；
-//   - 取消只拿掉自己那张，别的卡原样不动；完成把自己那张原地变成结果，key 不变，不论它在栈里的哪一层；
-//   - 放着不管，所有还在跑的操作都了结、计时器都放完以后，没有常驻的 loading 卡（说过失败的操作不会再来了结）。
-// 变异检查：完成、失败、取消只看栈顶；频道不去重；新卡沿用频道名当 key；替换时 revision 不加；updateChannel 删掉再压栈；
-// 加载器不避让错误卡；去掉 5 张上限；说结果时不收掉还在等的加载器——模型都要报错。
+// 提示條堆疊（src/stores/useStatusMessageStore.ts）的有界窮舉模型。兩個播放載入操作 a、b 都在 playback-load 頻道
+// （b 是下一首：它一開始，a 就不再是想要的那次），各自開始、改字、完成、失敗、取消，或者像真實的失敗路徑那樣
+// 經 sayStatusResult 在頻道里說出失敗、此後不再了結自己的載入器；其間別的四個頻道各來一條（song-theme、volume、
+// sleep-timer、queue-edit，加上播放頻道和普通提示，棧能堆到 6 張以上，上限和擠出才有得查）、來一條沒有頻道的普通
+// 提示、關掉 playback-load、關掉最上面那張、全清，以及延遲顯示載入卡的計時器到點，這些動作的所有交錯。
+// 要保證的是（模組對外的承諾，見檔案頭）：
+//   - key 不重複；關掉的卡的 key 不再給新卡（它可能還在退場動畫裡，同一個 key 會把它拉回來，計時已停）；
+//     最多 5 張；每個頻道最多一張；
+//   - 了結過（完成、失敗、取消、說出了結果）的載入器不再以 loading 留在棧裡，也不會晚些再冒出來；
+//   - 每一步裡（store 的每次變化，不論經 setMessage、updateChannel 還是 updateActivity）：留下的卡相對次序不變，
+//     新卡只壓在最上面，滿 5 張時擠掉的是最老的那張；同一頻道的卡換內容時原地替換（key 不變），revision 加一，
+//     內容沒變的卡 revision 不變；
+//   - 載入器到點時不蓋掉頻道里的錯誤卡；
+//   - 取消只拿掉自己那張，別的卡原樣不動；完成把自己那張原地變成結果，key 不變，不論它在棧裡的哪一層；
+//   - 放著不管，所有還在跑的操作都了結、計時器都放完以後，沒有常駐的 loading 卡（說過失敗的操作不會再來了結）。
+// 變異檢查：完成、失敗、取消只看棧頂；頻道不去重；新卡沿用頻道名當 key；替換時 revision 不加；updateChannel 刪掉再壓棧；
+// 載入器不避讓錯誤卡；去掉 5 張上限；說結果時不收掉還在等的載入器——模型都要報錯。
 
 type Op = 'a' | 'b';
 const OPS: Op[] = ['a', 'b'];
@@ -367,7 +367,7 @@ describe('formal: status message stack', () => {
         expect(result.exhausted).toBe(true);
     }, 900_000);
 
-    // 只看栈顶：加载卡被别的频道压住以后完成不了，卡住不消失；频道不去重：同一频道连发堆成好几张。
+    // 只看棧頂：載入卡被別的頻道壓住以後完成不了，卡住不消失；頻道不去重：同一頻道連發堆成好幾張。
     it.each([
         ['top-only', '都了结、时间走完后没有常驻的 loading 卡'],
         ['no-channel-dedup', '每个频道最多一张'],

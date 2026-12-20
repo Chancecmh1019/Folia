@@ -28,8 +28,8 @@ import { isNavidromeEnabled } from './services/navidromeService';
 import { setNavidromeEnabledState } from './stores/useLibraryStore';
 import { installUiZoom } from './services/uiZoomRuntime';
 import { isMainAppSurface, isObsBrowserSourceSurface, isPerfCheckSurface, isRemoteControlSurface, obsSourceKind } from './utils/appSurface';
-// 副作用 import：store 在模块加载时就把 `<html data-reduce-motion>` 写好并保持同步。放在 bootstrap
-// 而不是 App 里，是因为下面按 URL 挂的根不止 App —— 远程控制窗口的进度辉光也读这个属性。
+// 副作用 import：store 在模組載入時就把 `<html data-reduce-motion>` 寫好並保持同步。放在 bootstrap
+// 而不是 App 裡，是因為下面按 URL 掛的根不止 App —— 遠端控制視窗的進度輝光也讀這個屬性。
 import './stores/useMotionSettingsStore';
 
 // src/bootstrap.tsx
@@ -125,30 +125,30 @@ if (isMainApp) installSourceSwitchCommands();
 // One #tag command per song-note tag (opens the scratchpad's Moments sheet at that tag), following the tags.
 if (isMainApp) installSongNoteTagCommands();
 
-// 界面缩放（#1264）在首屏渲染前套上，免得先按 100% 排一遍版再缩。只缩主窗口。
+// 介面縮放（#1264）在首屏渲染前套上，免得先按 100% 排一遍版再縮。只縮主視窗。
 if (isMainApp) installUiZoom();
 
-// 保存的歌词样式可以趁首屏加载遮罩还在时先准备（雾笺在后台编着色器，见 visualizer/prewarmVisualizers.ts）。
-// 不等它，和下面的 mod 加载一起跑；别的启动慢的样式等首屏出来、页面空闲时再准备（FirstScreenMounted）。
+// 儲存的歌詞樣式可以趁首屏載入遮罩還在時先準備（霧箋在後臺編著色器，見 visualizer/prewarmVisualizers.ts）。
+// 不等它，和下面的 mod 載入一起跑；別的啟動慢的樣式等首屏出來、頁面空閒時再準備（FirstScreenMounted）。
 if (isMainApp) prewarmSavedVisualizer();
 
 const bootFolium = async () => {
     if (!isMainApp) return;
-    // 显式打开集合时关掉开着的模组首页页面；与 Home 挂没挂着无关，所以在这里装（见 foliumHomePageDismissal）。
+    // 顯式開啟集合時關掉開著的模組首頁頁面；與 Home 掛沒掛著無關，所以在這裡裝（見 foliumHomePageDismissal）。
     installFoliumHomePageDismissal();
     await startFoliumForMainWindow({ firstScreenWaitMs: FIRST_SCREEN_MOD_WAIT_MS });
 };
 
-// Docker 预置的 Navidrome 凭据要在渲染前落进 localStorage（原因见 services/navidromeServerPreset.ts）。
-// 和 mod 加载并行跑，自带超时，失败只是这次不套用。
+// Docker 預置的 Navidrome 憑據要在渲染前落進 localStorage（原因見 services/navidromeServerPreset.ts）。
+// 和 mod 載入並行跑，自帶超時，失敗只是這次不套用。
 const bootNavidrome = async () => {
     if (!isMainApp) return;
     const result = await bootNavidromeServerPreset();
-    // useLibraryStore 在模块加载时就读过开关，这里补一次同步。
+    // useLibraryStore 在模組載入時就讀過開關，這裡補一次同步。
     if (result === 'applied') setNavidromeEnabledState(isNavidromeEnabled());
 };
 
-// allSettled：mod 加载失败也要等预置写完再渲染，失败原因单独打出来，不吞掉。
+// allSettled：mod 載入失敗也要等預置寫完再渲染，失敗原因單獨打出來，不吞掉。
 void Promise.allSettled([bootFolium(), bootNavidrome(), externalWebSourcesUp])
     .then(([folium, navidrome]) => {
         if (folium.status === 'rejected') console.error('[Bootstrap] Folium boot failed:', folium.reason);

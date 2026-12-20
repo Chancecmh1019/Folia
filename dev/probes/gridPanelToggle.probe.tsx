@@ -5,17 +5,17 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/gridPanelToggle.probe.tsx
 
 /**
- * Grid 顶部标题的面板开关提示。
+ * Grid 頂部標題的面板開關提示。
  *
- * 这个东西存在的原因是发现性：面板从左侧切入，但标题看起来只是标题，大量用户没发现能点。
- * 需要在真实浏览器里确认三件事，单测都盖不住：
+ * 這個東西存在的原因是發現性：面板從左側切入，但標題看起來只是標題，大量使用者沒發現能點。
+ * 需要在真實瀏覽器裡確認三件事，單測都蓋不住：
  *
- * 1. hover 整块标题时，"展开/收起"文案从图标右边推出来——靠命名 group
- *    `group/grid-title` 跨组件边界生效，Tailwind v4 的语法必须用真实产物验证。
- * 2. 首次进入的一次性提示动画跑完会自己停，之后交还给 hover 控制，不留残影。
- * 3. StrictMode 下 effect 双调用不会把提示吃掉（初始化读的是 useState 的惰性值）。
+ * 1. hover 整塊標題時，"展開/收起"文案從圖示右邊推出來——靠命名 group
+ *    `group/grid-title` 跨元件邊界生效，Tailwind v4 的語法必須用真實產物驗證。
+ * 2. 首次進入的一次性提示動畫跑完會自己停，之後交還給 hover 控制，不留殘影。
+ * 3. StrictMode 下 effect 雙呼叫不會把提示吃掉（初始化讀的是 useState 的惰性值）。
  *
- * 提示只弹一次，所以带一个重置按钮：清掉 localStorage 的 key 并强制重挂。
+ * 提示只彈一次，所以帶一個重置按鈕：清掉 localStorage 的 key 並強制重掛。
  */
 const HINT_STORAGE_KEY = 'folia:gridPanelToggleHintSeen';
 
@@ -44,7 +44,7 @@ const TitleBlock: React.FC<{ label: string; isDaylight: boolean }> = ({ label, i
                 }}
             >
                 <h2 className="flex items-center justify-center gap-1.5 text-lg font-bold tracking-tight">
-                    夏日的告别
+                    夏日的告別
                     <GridPanelToggleIndicator isOpen={isOpen} />
                 </h2>
                 <p className="mt-0.5 text-xs opacity-50">28 首歌曲</p>
@@ -67,7 +67,7 @@ const ProbeBody: React.FC = () => {
                     setMountKey(current => current + 1);
                 }}
             >
-                重置首次提示并重挂
+                重置首次提示並重掛
             </button>
             <div key={mountKey} className="flex flex-col gap-6">
                 <TitleBlock label="dark" isDaylight={false} />

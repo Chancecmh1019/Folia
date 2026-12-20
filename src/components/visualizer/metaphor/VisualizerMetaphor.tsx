@@ -15,9 +15,9 @@ import type { MetaphorRuntime, MetaphorSong } from './createMetaphorRuntime';
 import type { MetaphorTuning } from './types';
 
 // src/components/visualizer/metaphor/VisualizerMetaphor.tsx
-// 隐喻的 React 外壳：挂共享 shell 与底部字幕层，把按需加载的 three.js 运行时建一次（useVisualizerPixiHost 托管，
-// 它与渲染器无关），换歌、换主题、换设置、暂停、静态模式都就地推给运行时。WebGL 上下文丢了就换一个 epoch 重建；
-// 播放页透明与否切换时也重建（画布带不带 alpha 只能在建上下文时定）。每帧的时间只在运行时的循环里读 currentTime，不进 React state。
+// 隱喻的 React 外殼：掛共享 shell 與底部字幕層，把按需載入的 three.js 執行時建一次（useVisualizerPixiHost 託管，
+// 它與渲染器無關），換歌、換主題、換設定、暫停、靜態模式都就地推給執行時。WebGL 上下文丟了就換一個 epoch 重建；
+// 播放頁透明與否切換時也重建（畫布帶不帶 alpha 只能在建上下文時定）。每幀的時間只在執行時的迴圈裡讀 currentTime，不進 React state。
 
 const EMPTY_LINES: Line[] = [];
 
@@ -50,21 +50,21 @@ const VisualizerMetaphor: React.FC<VisualizerMetaphorProps> = (props) => {
         subtitleOverlayBackground,
         subtitleUpcomingLyricsBlur,
     } = props;
-    // 播放页透明：纸不画，只留墨、强调色和网点。样式小图也把背景标成透明，那只是「不画共用背景」，小图照样画纸。
+    // 播放頁透明：紙不畫，只留墨、強調色和網點。樣式小圖也把背景標成透明，那只是「不畫共用背景」，小圖照樣畫紙。
     const seeThrough = !isPreviewMode && (props.background?.transparent ?? false);
     const { t } = useTranslation();
     const hostRef = useRef<HTMLDivElement>(null);
     const [runtimeFailed, setRuntimeFailed] = useState(false);
     const [contextEpoch, setContextEpoch] = useState(0);
-    // 全屏着色器没有 MSAA，只跟分辨率倍数；预览的小图保持原来的像素密度
+    // 全屏著色器沒有 MSAA，只跟解析度倍數；預覽的小圖保持原來的畫素密度
     const renderQuality = useLyricRenderQuality(metaphorTuning.render);
     const renderScale = isPreviewMode ? 1 : renderQuality.scale;
 
-    // 运行时创建期间这些输入可能已经变了；create 完成后按最新值补一次。
+    // 執行時建立期間這些輸入可能已經變了；create 完成後按最新值補一次。
     const latestRef = useRef({ theme, paused, showText, staticMode, metaphorTuning, renderScale });
     latestRef.current = { theme, paused, showText, staticMode, metaphorTuning, renderScale };
 
-    // 真正在画的歌：切歌时滞后于 props，免得对着还没到的歌词编分镜（songHandover.ts）。
+    // 真正在畫的歌：切歌時滯後於 props，免得對著還沒到的歌詞編分鏡（songHandover.ts）。
     const committedSong = useVisualizerSongCommit({ seed, lines, currentTime, readyGraceMs: 3000 });
     const committedLines = committedSong.isInstrumental ? EMPTY_LINES : committedSong.lines;
 
@@ -84,7 +84,7 @@ const VisualizerMetaphor: React.FC<VisualizerMetaphorProps> = (props) => {
     const runtimeRef = useVisualizerPixiHost<MetaphorRuntime, MetaphorSong>({
         hostRef,
         label: 'Metaphor',
-        // 只有真正需要新 WebGL 上下文的输入；歌、主题、暂停、静态模式都就地推给运行时。
+        // 只有真正需要新 WebGL 上下文的輸入；歌、主題、暫停、靜態模式都就地推給執行時。
         rebuildKey: [currentTime, audioPower, seeThrough, contextEpoch],
         song,
         create: async (host, initialSong, signal) => {
@@ -124,13 +124,13 @@ const VisualizerMetaphor: React.FC<VisualizerMetaphorProps> = (props) => {
     useEffect(() => { runtimeRef.current?.setShowText(showText); }, [showText, runtimeRef]);
     useEffect(() => { runtimeRef.current?.setPlayback(paused, staticMode); }, [paused, staticMode, runtimeRef]);
 
-    // 暂停时循环停着，拖动进度要手动补一帧。
+    // 暫停時迴圈停著，拖動進度要手動補一幀。
     useEffect(() => currentTime.on('change', () => {
         if (paused) runtimeRef.current?.requestFrame();
     }), [currentTime, paused, runtimeRef]);
 
     const subtitleFontSizes = resolveSubtitleFontSizes(lyricsFontScale);
-    // 运行时建不起来时的退路：直接写当前这一句（还没唱到第一句时 currentLineIndex 是 -1）
+    // 執行時建不起來時的退路：直接寫當前這一句（還沒唱到第一句時 currentLineIndex 是 -1）
     const fallbackText = currentLineIndex >= 0 && currentLineIndex < lines.length ? lines[currentLineIndex].fullText : '';
 
     return (

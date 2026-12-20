@@ -1,14 +1,14 @@
 // src/components/song-notes/songNotesBroadcast.ts
-// 评论被改了这件事在窗口之间怎么传（照 foliaPlaylistBroadcast.ts 的写法，简化）：一个窗口的写事务提交之后，
-// 在 BroadcastChannel 上说一声「哪几首歌的评论变了」（只有歌的 key，不带评论内容），别的窗口听到后自己去库里重读。
-// 只有写事务会发话，听到话之后做的只是读，所以两个窗口不会互相触发。自己发的不处理；看不懂的话当成「都变了」。
+// 評論被改了這件事在視窗之間怎麼傳（照 foliaPlaylistBroadcast.ts 的寫法，簡化）：一個視窗的寫事務提交之後，
+// 在 BroadcastChannel 上說一聲「哪幾首歌的評論變了」（只有歌的 key，不帶評論內容），別的視窗聽到後自己去庫裡重讀。
+// 只有寫事務會發話，聽到話之後做的只是讀，所以兩個視窗不會互相觸發。自己發的不處理；看不懂的話當成「都變了」。
 
 export const SONG_NOTES_CHANNEL = 'folia-song-notes-changed';
 const COALESCE_MS = 40;
 const MAX_KEYS = 256;
 const MAX_KEY_LENGTH = 512;
 
-/** 别的窗口传来的改动。all：不知道具体哪首，全部重读。 */
+/** 別的視窗傳來的改動。all：不知道具體哪首，全部重讀。 */
 export type SongNotesRemoteChange = { songKeys: readonly string[]; all: boolean };
 
 type Wire = { v: 1; from: string; songKeys?: string[]; all?: boolean };
@@ -19,7 +19,7 @@ export type SongNotesChannelLike = {
     onmessage: ((event: { data: unknown }) => void) | null;
 };
 
-// 单测不开频道（Node 自带的 BroadcastChannel 会在测试线程之间串话）。
+// 單測不開頻道（Node 自帶的 BroadcastChannel 會在測試執行緒之間串話）。
 const defaultFactory: ((name: string) => SongNotesChannelLike) | null = (
     import.meta.env.MODE !== 'test' && typeof window !== 'undefined' && typeof BroadcastChannel === 'function'
         ? name => new BroadcastChannel(name) as unknown as SongNotesChannelLike
@@ -80,17 +80,17 @@ const openChannel = (): SongNotesChannelLike | null => {
     return state.channel;
 };
 
-/** 开始听别的窗口的改动（只有一个听的人：useSongNotesStore）。 */
+/** 開始聽別的視窗的改動（只有一個聽的人：useSongNotesStore）。 */
 export const listenSongNotesBroadcast = (handler: (change: SongNotesRemoteChange) => void): void => {
     state.handler = handler;
     openChannel();
 };
 
-/** 本窗口的写事务提交之后叫：告诉别的窗口哪几首歌的评论变了。发不出去只记日志。 */
+/** 本視窗的寫事務提交之後叫：告訴別的視窗哪幾首歌的評論變了。發不出去只記日誌。 */
 export const announceSongNotesChange = (songKeys: readonly string[] | 'all'): void => {
     const channel = openChannel();
     if (!channel) return;
-    // 'all'：改的是标签本身（改名、合并、删除、换先后）或一大批歌，别的窗口全部重读。
+    // 'all'：改的是標籤本身（改名、合併、刪除、換先後）或一大批歌，別的視窗全部重讀。
     const message: Wire = songKeys === 'all' || songKeys.length > MAX_KEYS
         ? { v: 1, from: state.senderId, all: true }
         : { v: 1, from: state.senderId, songKeys: [...songKeys] };
@@ -101,7 +101,7 @@ export const announceSongNotesChange = (songKeys: readonly string[] | 'all'): vo
     }
 };
 
-/** 单测用：换一个频道的造法，并当成一个刚打开的窗口。 */
+/** 單測用：換一個頻道的造法，並當成一個剛開啟的視窗。 */
 export const resetSongNotesBroadcast = (factory: ((name: string) => SongNotesChannelLike) | null = defaultFactory): void => {
     if (state.timer !== null) clearTimeout(state.timer);
     state.timer = null;

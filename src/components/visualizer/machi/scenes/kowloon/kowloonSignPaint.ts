@@ -1,9 +1,9 @@
 import { fitFont, fontSpec, strokeNeonText, type MachiFont } from '../../engine/signRaster';
 
 // src/components/visualizer/machi/scenes/kowloon/kowloonSignPaint.ts
-// 城寨酒吧各块招牌的 Canvas 2D 画法，都画进同一张图集里的一格：霓虹招牌（深色底、灯管字、一圈灯管边框）、
-// 灯箱招牌（亮色板面、粗字），竖招牌把字一个个竖着排（太长的拉丁字转 90° 横写）；酒吧门头（左边一只鸡尾酒杯，
-// 中间曲名，右边「酒吧」）。
+// 城寨酒吧各塊招牌的 Canvas 2D 畫法，都畫進同一張圖集裡的一格：霓虹招牌（深色底、燈管字、一圈燈管邊框）、
+// 燈箱招牌（亮色板面、粗字），豎招牌把字一個個豎著排（太長的拉丁字轉 90° 橫寫）；酒吧門頭（左邊一隻雞尾酒杯，
+// 中間曲名，右邊「酒吧」）。
 
 export interface KowloonSignRect {
     x: number;
@@ -21,14 +21,14 @@ export interface KowloonSignPaint {
     text: string;
     vertical: boolean;
     style: KowloonSignStyle;
-    /** 竖招牌下面一行小字（英文店名之类），可空。 */
+    /** 豎招牌下面一行小字（英文店名之類），可空。 */
     caption?: string;
 }
 
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 const NEON_BACKGROUND = '#130f19';
 
-/** 竖排：中日韩字、或不超过 7 个字母的拉丁字一个个竖着排；其余转 90° 横写。 */
+/** 豎排：中日韓字、或不超過 7 個字母的拉丁字一個個豎著排；其餘轉 90° 橫寫。 */
 export const resolveKowloonVerticalText = (text: string): { mode: 'stack'; glyphs: string[] } | { mode: 'rotate'; text: string } => {
     const compact = text.replace(/\s+/g, '');
     const glyphs = Array.from(compact);
@@ -44,7 +44,7 @@ const roundRect = (context: CanvasRenderingContext2D, x: number, y: number, widt
     context.roundRect(x, y, width, height, radius);
 };
 
-/** 板面：霓虹是深色底加一圈灯管边，灯箱是亮色板面加一道内边。返回写字用的颜色与写法。 */
+/** 板面：霓虹是深色底加一圈燈管邊，燈箱是亮色板面加一道內邊。返回寫字用的顏色與寫法。 */
 const paintPanel = (context: CanvasRenderingContext2D, rect: KowloonSignRect, style: KowloonSignStyle) => {
     const { x, y, width, height } = rect;
     const unit = Math.min(width, height);
@@ -62,7 +62,7 @@ const paintPanel = (context: CanvasRenderingContext2D, rect: KowloonSignRect, st
         context.restore();
         return;
     }
-    // 灯箱的板面压暗一点：大块的亮面会被镜头光条拉出长长的横光。
+    // 燈箱的板面壓暗一點：大塊的亮面會被鏡頭光條拉出長長的橫光。
     context.fillStyle = style.background;
     context.fillRect(x, y, width, height);
     context.fillStyle = 'rgba(0, 0, 0, 0.16)';
@@ -76,7 +76,7 @@ const paintPanel = (context: CanvasRenderingContext2D, rect: KowloonSignRect, st
     context.globalAlpha = 1;
 };
 
-/** 写一段字：霓虹是灯管（填色 + 光晕 + 白芯），灯箱是实心粗字。 */
+/** 寫一段字：霓虹是燈管（填色 + 光暈 + 白芯），燈箱是實心粗字。 */
 const writeText = (context: CanvasRenderingContext2D, text: string, cx: number, cy: number, px: number, style: KowloonSignStyle) => {
     if (style.kind === 'neon') {
         context.save();
@@ -92,7 +92,7 @@ const writeText = (context: CanvasRenderingContext2D, text: string, cx: number, 
     context.fillText(text, cx, cy);
 };
 
-/** 一块店招（横或竖）。 */
+/** 一塊店招（橫或豎）。 */
 export const paintKowloonSign = (context: CanvasRenderingContext2D, rect: KowloonSignRect, paint: KowloonSignPaint) => {
     const { x, y, width, height } = rect;
     context.save();
@@ -141,7 +141,7 @@ export interface KowloonBarSignPaint {
     mark: string;
 }
 
-/** 一只鸡尾酒杯（灯管）：倒三角的杯身、杯脚、底座、一颗橄榄。 */
+/** 一隻雞尾酒杯（燈管）：倒三角的杯身、杯腳、底座、一顆橄欖。 */
 const drawCocktail = (context: CanvasRenderingContext2D, cx: number, cy: number, size: number, color: string) => {
     context.save();
     context.shadowColor = color;
@@ -167,7 +167,7 @@ const drawCocktail = (context: CanvasRenderingContext2D, cx: number, cy: number,
     context.restore();
 };
 
-/** 酒吧门头：深色灯箱，左边鸡尾酒杯，中间曲名（灯管字），右边竖着的「酒吧」。 */
+/** 酒吧門頭：深色燈箱，左邊雞尾酒杯，中間曲名（燈管字），右邊豎著的「酒吧」。 */
 export const paintKowloonBarSign = (context: CanvasRenderingContext2D, rect: KowloonSignRect, paint: KowloonBarSignPaint) => {
     const { x, y, width, height } = rect;
     context.save();

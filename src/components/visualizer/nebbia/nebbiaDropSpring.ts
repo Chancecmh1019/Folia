@@ -1,22 +1,22 @@
 import { clamp } from './nebbiaConstants';
 
 // src/components/visualizer/nebbia/nebbiaDropSpring.ts
-// 水珠的惯性：玻璃跟车身一震，挂在玻璃上的水珠被表面张力拉着，像挂在弹簧上一样先被甩开、再阻尼回弹。
-// 每颗水珠相对玻璃的偏移是一个弹簧阻尼振子 u'' + 2ζω u' + ω² u = -G·g''（g 是玻璃在屏幕上的位移）：
-// 大水珠重、弹簧软，频率低、甩得开，回弹慢；小水珠被玻璃粘住，不动（PIN_R 以下），中间渐变。
-// 按几个半径各算一个振子，中间插值。
-// 振子只跟真实时间走（颠簸本来就不跟歌词时间），暂停时停住。
+// 水珠的慣性：玻璃跟車身一震，掛在玻璃上的水珠被表面張力拉著，像掛在彈簧上一樣先被甩開、再阻尼回彈。
+// 每顆水珠相對玻璃的偏移是一個彈簧阻尼振子 u'' + 2ζω u' + ω² u = -G·g''（g 是玻璃在螢幕上的位移）：
+// 大水珠重、彈簧軟，頻率低、甩得開，回彈慢；小水珠被玻璃粘住，不動（PIN_R 以下），中間漸變。
+// 按幾個半徑各算一個振子，中間插值。
+// 振子只跟真即時間走（顛簸本來就不跟歌詞時間），暫停時停住。
 
-/** 振子对应的可见半径（CSS 像素）和固有频率（Hz）。 */
+/** 振子對應的可見半徑（CSS 畫素）和固有頻率（Hz）。 */
 const RADII = [1.5, 3, 5, 8];
 const FREQ = [11, 8, 5.5, 3.6];
 const ZETA = 0.18;
-/** 玻璃位移在屏幕上只有车身位移的 0.35（nebbiaFrameUniforms.ts 的 glassShift），水珠被甩开的幅度放大一点才看得出。 */
+/** 玻璃位移在螢幕上只有車身位移的 0.35（nebbiaFrameUniforms.ts 的 glassShift），水珠被甩開的幅度放大一點才看得出。 */
 const GLASS = 0.35;
 const GAIN = 3;
-/** 半径（CSS 像素）在 PIN_R 以下的水珠被粘住不动，到 FREE_R 才完全甩得动。 */
+/** 半徑（CSS 畫素）在 PIN_R 以下的水珠被粘住不動，到 FREE_R 才完全甩得動。 */
 const PIN_R = 2.5, FREE_R = 6;
-/** 积分步长和二阶差分的间隔（秒）。 */
+/** 積分步長和二階差分的間隔（秒）。 */
 const STEP = 1 / 480;
 
 export class NebbiaDropSpring {
@@ -24,12 +24,12 @@ export class NebbiaDropSpring {
     private readonly v = RADII.map(() => [0, 0]);
     private last = -1;
 
-    /** 推进到 now：`shakeAt(t)` 是车身在 t 时刻的位移。frozen 时只记下时刻。 */
+    /** 推進到 now：`shakeAt(t)` 是車身在 t 時刻的位移。frozen 時只記下時刻。 */
     step(now: number, frozen: boolean, shakeAt: (t: number) => [number, number]) {
         const from = this.last;
         this.last = now;
         if (frozen || from < 0 || now <= from) return;
-        // 掉帧或切走很久回来：只补最后 0.1 秒，不一下子积分一大段
+        // 掉幀或切走很久回來：只補最後 0.1 秒，不一下子積分一大段
         let t = Math.max(from, now - 0.1);
         while (t < now) {
             const h = Math.min(STEP, now - t);
@@ -39,7 +39,7 @@ export class NebbiaDropSpring {
                 RADII.forEach((_, i) => {
                     const w = FREQ[i] * Math.PI * 2;
                     const a = acc - 2 * ZETA * w * this.v[i][axis] - w * w * this.u[i][axis];
-                    // 半隐式欧拉：先更新速度再更新位置，弹簧不会越积越大
+                    // 半隱式尤拉：先更新速度再更新位置，彈簧不會越積越大
                     this.v[i][axis] += a * h;
                     this.u[i][axis] += this.v[i][axis] * h;
                 });
@@ -48,7 +48,7 @@ export class NebbiaDropSpring {
         }
     }
 
-    /** 半径 r 的水珠这一帧相对玻璃的偏移 [dx, dy]，和顺着甩动方向的拉长量（正 = 竖着拉长）。 */
+    /** 半徑 r 的水珠這一幀相對玻璃的偏移 [dx, dy]，和順著甩動方向的拉長量（正 = 豎著拉長）。 */
     offset(r: number): [number, number, number] {
         let i = 0;
         while (i < RADII.length - 2 && r > RADII[i + 1]) i += 1;
@@ -56,7 +56,7 @@ export class NebbiaDropSpring {
         const free = clamp((r - PIN_R) / (FREE_R - PIN_R));
         const dx = (this.u[i][0] + (this.u[i + 1][0] - this.u[i][0]) * f) * free;
         const dy = (this.u[i][1] + (this.u[i + 1][1] - this.u[i][1]) * f) * free;
-        // 甩得越远拉得越长：偏移和半径比，竖的比横的明显
+        // 甩得越遠拉得越長：偏移和半徑比，豎的比橫的明顯
         const stretch = clamp((Math.abs(dy) - Math.abs(dx) * 0.5) / Math.max(r, 1) * 0.12, -0.25, 0.35);
         return [dx, dy, stretch];
     }

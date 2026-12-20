@@ -1,8 +1,8 @@
 // dev/dedicatus/appearanceShortKeys.mjs
-// D512 的登记表：外观配置码（folia-theme:// 短码，也是 OBS 浏览器源 URL 的 cfg 参数）里每个字段的短键，写成 <作用域>.<字段>=<短键>。
-// 用户存着的配置码和 OBS URL 要一直能解：已登记的对照只能保留，不改名、不复用、不删（#1028、configSurfaceContract 的文件头）。
-// 新加字段时把新的一对追加进来。检查在 test/unit/dedicatus/contracts/appearanceConfig.test.ts，读法在 appearanceCodecKeys.mjs。
-// 初始名单是 2026-11-08 的现状（255 对）。
+// D512 的登記表：外觀配置碼（folia-theme:// 短碼，也是 OBS 瀏覽器源 URL 的 cfg 引數）裡每個欄位的短鍵，寫成 <作用域>.<欄位>=<短鍵>。
+// 使用者存著的配置碼和 OBS URL 要一直能解：已登記的對照只能保留，不改名、不復用、不刪（#1028、configSurfaceContract 的檔案頭）。
+// 新加欄位時把新的一對追加進來。檢查在 test/unit/dedicatus/contracts/appearanceConfig.test.ts，讀法在 appearanceCodecKeys.mjs。
+// 初始名單是 2026-11-08 的現狀（255 對）。
 
 export const APPEARANCE_SHORT_KEYS = [
     'LUMIERE_SHORT_KEYS.audioResponse=ar',

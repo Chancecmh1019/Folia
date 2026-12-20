@@ -42,8 +42,8 @@ import {
 import { navidromeSourceSpec } from './sourceSpec';
 
 // src/services/hifi/hifiPlayback.ts
-// HiFi 路线的数据流入口：判定一首歌走不走 mpv、起播（或接管窗口重建前还在放的那首，或停着的恢复先不载入）、装上推送驱动和路由守卫。
-// 曲目 store、载入（含延后载入和 DEVICE_BUSY 重试）、无缝接播（hifiGapless）、驱动、守卫和传输控制在相邻文件里，经这里导出；React 那一侧（自动播放、结束换歌、失败回落）在 useHifiPlaybackBridge。
+// HiFi 路線的資料流入口：判定一首歌走不走 mpv、起播（或接管視窗重建前還在放的那首，或停著的恢復先不載入）、裝上推送驅動和路由守衛。
+// 曲目 store、載入（含延後載入和 DEVICE_BUSY 重試）、無縫接播（hifiGapless）、驅動、守衛和傳輸控制在相鄰檔案裡，經這裡匯出；React 那一側（自動播放、結束換歌、失敗回落）在 useHifiPlaybackBridge。
 
 export { getHifiPosition, hifiPlaybackClock, useHifiTrackStore } from './hifiTrackStore';
 export type { HifiLoadState, HifiNextTrack, HifiTrack, HifiTrackStoreState } from './hifiTrackStore';
@@ -57,18 +57,18 @@ export type BeginHifiTrackOptions = {
     song: SongResult;
     source: HifiTrackSource;
     startSec: number;
-    /** 只给恢复路径用：主进程里还在放同一首时接管它，不重新载入。 */
+    /** 只給恢復路徑用：主程序裡還在放同一首時接管它，不重新載入。 */
     adoptRunning?: boolean;
     /**
-     * 只给恢复路径用：没能接管时先不载入（loadState 'deferred'），停着的恢复不去占输出设备；第一次播放、跳转或自动播放时
-     * 由 loadDeferredHifiTrack 从那时的位置载入。
+     * 只給恢復路徑用：沒能接管時先不載入（loadState 'deferred'），停著的恢復不去佔輸出裝置；第一次播放、跳轉或自動播放時
+     * 由 loadDeferredHifiTrack 從那時的位置載入。
      */
     deferLoad?: boolean;
-    /** 起播时 startPlay() 的 onceShown（恢复时 startRestore()）给的答案，记在曲目上，见 HifiTrack.stillWanted。不给时一直答是。 */
+    /** 起播時 startPlay() 的 onceShown（恢復時 startRestore()）給的答案，記在曲目上，見 HifiTrack.stillWanted。不給時一直答是。 */
     stillWanted?: () => boolean;
 };
 
-/** 一首本地或 Navidrome 歌曲该走哪套引擎，按设置、运行时、熔断和本次会话的回落记录判定。 */
+/** 一首本地或 Navidrome 歌曲該走哪套引擎，按設定、執行時、熔斷和本次會話的回落記錄判定。 */
 export const hifiRouteFor = (kind: 'local' | 'navidrome', songKey: string): PlaybackRoute => {
     const settings = useHifiSettingsStore.getState();
     const engine = useHifiEngineStore.getState();
@@ -86,8 +86,8 @@ let installed = false;
 let runtimeKnown: Promise<void> = Promise.resolve();
 
 /**
- * 桥挂载时调用，重复调用无副作用：订阅主进程推送、接上时钟和 shim、装上路由守卫、取一次运行时状态，再取一份引擎快照，
- * 记下上一个窗口留下的那一首（没人接管就由路由守卫停掉）。
+ * 橋掛載時呼叫，重複呼叫無副作用：訂閱主程序推送、接上時鐘和 shim、裝上路由守衛、取一次執行時狀態，再取一份引擎快照，
+ * 記下上一個視窗留下的那一首（沒人接管就由路由守衛停掉）。
  */
 export const installHifiPlayback = () => {
     if (installed) return;
@@ -96,7 +96,7 @@ export const installHifiPlayback = () => {
     hifiEngine.attach();
     hifiEngine.onState((state) => {
         forgetUnclaimedUnless(state.trackKey);
-        // mpv 无缝接上了预载的那一首：先把它换成当前曲目，驱动再按这份状态给它派发播放。
+        // mpv 無縫接上了預載的那一首：先把它換成當前曲目，驅動再按這份狀態給它派發播放。
         promoteHifiNextIfStarted(state);
         applyHifiEngineState(state);
     });
@@ -106,7 +106,7 @@ export const installHifiPlayback = () => {
     void hifiEngine.getSnapshot().then(noteUnclaimedHifiTrack);
 };
 
-/** 第一次运行时状态问到之后 resolve；恢复路径先等它再判路由，免得启动时 runtime 还是 null 就判成 web。 */
+/** 第一次執行時狀態問到之後 resolve；恢復路徑先等它再判路由，免得啟動時 runtime 還是 null 就判成 web。 */
 export const whenHifiRuntimeKnown = () => {
     installHifiPlayback();
     return runtimeKnown;
@@ -124,7 +124,7 @@ const canAdopt = (snapshot: HifiEngineState | null, songKey: string, source: Hif
     && (source.kind !== 'local' || snapshot.localSourceKey !== null)
 );
 
-/** 接管主进程里还在放的同一首：把文件登记回原来的 sourceKey，时钟和 shim 照快照摆好，不重新载入。 */
+/** 接管主程序裡還在放的同一首：把檔案登記回原來的 sourceKey，時鐘和 shim 照快照擺好，不重新載入。 */
 const adoptRunningTrack = (
     attempt: number,
     snapshot: AdoptableState,
@@ -141,27 +141,27 @@ const adoptRunningTrack = (
     );
     applyHifiEngineState(snapshot);
     loadSourceSpec(attempt, source);
-    // 上一个窗口排在它后面的下一首：那个文件登记在上一个窗口里，这个窗口读不到它。撤掉，这个窗口自己再排。
+    // 上一個視窗排在它後面的下一首：那個檔案登記在上一個窗口裡，這個視窗讀不到它。撤掉，這個視窗自己再排。
     if (snapshot.next) void hifiEngine.clearNext();
     console.info('[HiFi] adopted the track mpv is still playing', { trackKey: snapshot.trackKey, status: snapshot.status });
 };
 
 type GaplessAdoption = { song: SongResult; source: HifiTrackSource; stillWanted: () => boolean };
 
-/** 无缝接上的那一首（promotedByGapless）就是这次要放的歌：认领它，不重新载入。歌换成这次播放给的对象，曲目记下这次播放的 stillWanted。 */
+/** 無縫接上的那一首（promotedByGapless）就是這次要放的歌：認領它，不重新載入。歌換成這次播放給的物件，曲目記下這次播放的 stillWanted。 */
 const adoptGaplessTrack = (track: HifiTrack, { song, source, stillWanted }: GaplessAdoption): BeginHifiTrackOutcome => {
     dropDeferredHifiLoad();
     useHifiTrackStore.setState({ current: { ...track, song, stillWanted, promotedByGapless: false } });
-    // Navidrome：这次播放刚把服务器记的原文件格式写到歌上。本地文件的格式在接上时就开始读了。
+    // Navidrome：這次播放剛把伺服器記的原檔案格式寫到歌上。本地檔案的格式在接上時就開始讀了。
     if (source.kind === 'navidrome') useHifiTrackStore.setState({ sourceSpec: navidromeSourceSpec(source.carrier.navidromeData) });
     console.info('[HiFi] took over the song mpv switched to gaplessly', { trackKey: track.trackKey });
     return 'adopted';
 };
 
 /**
- * 在 HiFi 路线上起播一首：Web 源清空、路线切到 hifi、登记本地文件、后台读源格式，然后一律暂停着载入——开始播放归桥的
- * 自动播放。被更新的起播或离开路线顶替时，await 回来什么都不写。
- * mpv 无缝接上的那一首（还等着认领）正是这首歌时直接认领它（'adopted'），不载入；排着的下一首随新的载入一起丢掉。
+ * 在 HiFi 路線上起播一首：Web 源清空、路線切到 hifi、登記本地檔案、後臺讀源格式，然後一律暫停著載入——開始播放歸橋的
+ * 自動播放。被更新的起播或離開路線頂替時，await 回來什麼都不寫。
+ * mpv 無縫接上的那一首（還等著認領）正是這首歌時直接認領它（'adopted'），不載入；排著的下一首隨新的載入一起丟掉。
  */
 export const beginHifiTrack = async ({
     song,
@@ -172,7 +172,7 @@ export const beginHifiTrack = async ({
     stillWanted = () => true,
 }: BeginHifiTrackOptions): Promise<BeginHifiTrackOutcome> => {
     const songKey = getPlaybackSongKey(song);
-    // 认领在第一个 await 之前同步落定：onPlay* 紧接着写播放器状态，桥据此把它摆回“在放”。
+    // 認領在第一個 await 之前同步落定：onPlay* 緊接著寫播放器狀態，橋據此把它擺回“在放”。
     const promoted = useHifiTrackStore.getState().current;
     if (promoted?.promotedByGapless && promoted.songKey === songKey && promoted.origin === source.kind && isHifiRoute()) {
         return adoptGaplessTrack(promoted, { song, source, stillWanted });
@@ -203,7 +203,7 @@ export const beginHifiTrack = async ({
     const trackKey = `${songKey}#${createSourceKey().slice(0, 12)}`;
     const localSourceKey = source.kind === 'local' ? createSourceKey() : null;
     if (source.kind === 'local' && localSourceKey) hifiEngine.responder.register(localSourceKey, source.file);
-    // 停在结尾的那一首（放完之后恢复）从头载入，见 hifiLoadStartSec。
+    // 停在結尾的那一首（放完之後恢復）從頭載入，見 hifiLoadStartSec。
     const safeStartSec = hifiLoadStartSec(startSec, songDurationSec(song.durationMs));
     const job: HifiLoadJob = { attempt, track: { trackKey, songKey, origin: source.kind, song, localSourceKey, stillWanted }, source };
     if (deferLoad) {

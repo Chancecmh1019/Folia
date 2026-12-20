@@ -26,16 +26,16 @@ import {
 
 // src/components/app/home/FoliumHomePage.tsx
 // The host provides a full-page box and native navigation; the mod owns only its ShadowRoot.
-// 只在有页面开着时挂载：原生页签（useLibraryHomeSources）、日夜间这些订阅都在这里，Home 外壳不常驻订阅它们。
-// 页面盖住整个首页（z-[60]）：页面开着时 Home 把原生首页那一层设成 inert 并自成层叠上下文（isolate），集合层
-// （GridView / GridMap / TUI 的 z-[110]）、过渡背板 z-[49]、宿主对话框都只在那一层里比高低，整层压在页面下面；
-// 就地渲染的登录弹窗（LibraryAccountHost，z-[100]）不在那一层里，仍在页面之上。顶上让出自绘标题栏的拖拽区（pt-8，与 TUI 首页一致）。
-// 焦点：打开时交给当前页签；页内 Tab 顺序交给浏览器，首尾各一个守卫，焦点落到守卫上才绕回另一头（见 foliumHomePageFocus）；
-// 关闭时还给打开它的那个元素。
-// 打开时不从设置、命令面板这些接管键盘的窗口里抢焦点（claimHomePageFocus）；bravais 的 F6 在页面里经首页 surface 的
-// 页签句柄接着循环。显式打开集合、首页 surface 不在时命令面板选原生页签，都会从外面关掉页面（foliumHomePageDismissal）。
+// 只在有頁面開著時掛載：原生頁籤（useLibraryHomeSources）、日夜間這些訂閱都在這裡，Home 外殼不常駐訂閱它們。
+// 頁面蓋住整個首頁（z-[60]）：頁面開著時 Home 把原生首頁那一層設成 inert 並自成層疊上下文（isolate），集合層
+// （GridView / GridMap / TUI 的 z-[110]）、過渡背板 z-[49]、宿主對話方塊都只在那一層裡比高低，整層壓在頁面下面；
+// 就地渲染的登入彈窗（LibraryAccountHost，z-[100]）不在那一層裡，仍在頁面之上。頂上讓出自繪標題欄的拖拽區（pt-8，與 TUI 首頁一致）。
+// 焦點：開啟時交給當前頁籤；頁內 Tab 順序交給瀏覽器，首尾各一個守衛，焦點落到守衛上才繞回另一頭（見 foliumHomePageFocus）；
+// 關閉時還給開啟它的那個元素。
+// 開啟時不從設定、命令面板這些接管鍵盤的窗口裡搶焦點（claimHomePageFocus）；bravais 的 F6 在頁面裡經首頁 surface 的
+// 頁籤控制程式碼接著迴圈。顯式開啟集合、首頁 surface 不在時命令面板選原生頁籤，都會從外面關掉頁面（foliumHomePageDismissal）。
 
-/** 页面里的 F6 / Shift+F6（不带 Ctrl、Alt、Meta，不是按住重复，不在输入框里）：往后 / 往前切首页页签，与 bravais 墙上同一对键。 */
+/** 頁面裡的 F6 / Shift+F6（不帶 Ctrl、Alt、Meta，不是按住重複，不在輸入框裡）：往後 / 往前切首頁頁籤，與 bravais 牆上同一對鍵。 */
 const resolveHomePageCycleKey = (event: KeyboardEvent): 1 | -1 | null => {
     if (event.key !== 'F6' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return null;
     if (isTextEntryTarget(event.composedPath()[0] ?? event.target)) return null;
@@ -45,7 +45,7 @@ const resolveHomePageCycleKey = (event: KeyboardEvent): 1 | -1 | null => {
 type FoliumHomePageProps = {
     entry: FoliumRegistryEntry<FoliumHomeTabDef>;
     extraTabs: readonly LibraryHomeExtraTab[];
-    /** 原生页签条的数据来源（与首页 surface 同一套 core 绑定）。 */
+    /** 原生頁籤條的資料來源（與首頁 surface 同一套 core 繫結）。 */
     account: LibraryAccountController;
     surfaceProps: Pick<LibraryHomeData, 'theme' | 'user' | 'playlists' | 'cloudPlaylist' | 'navidromeEnabled'>;
 };
@@ -54,8 +54,8 @@ export function FoliumHomePage({ entry, extraTabs, account, surfaceProps }: Foli
     const { t, i18n } = useTranslation();
     const { theme, user, playlists, cloudPlaylist, navidromeEnabled } = surfaceProps;
     const isDaylight = useThemeSettingsStore(state => state.isDaylight);
-    // 首页是两级页签的 suite（网格、Bravais：页签句柄交出了 groups）时，页头里列的是一级的组，与它的首页一致；
-    // 点一个组去它记住的那一页。别的 suite（TUI）照旧一页一个。
+    // 首頁是兩級頁籤的 suite（網格、Bravais：頁籤控制程式碼交出了 groups）時，頁頭裡列的是一級的組，與它的首頁一致；
+    // 點一個組去它記住的那一頁。別的 suite（TUI）照舊一頁一個。
     const twoLevel = Boolean(useLibraryHomeSurfaceStore(state => state.tabs)?.getState().groups);
     const nativeSources = useLibraryHomeSources({ account, user, playlists, cloudPlaylist, navidromeEnabled, folia: twoLevel });
     const ctx = useFoliumPanelContext(theme, isDaylight, i18n.language);
@@ -63,11 +63,11 @@ export function FoliumHomePage({ entry, extraTabs, account, surfaceProps }: Foli
     const label = resolveFoliumLabel(entry.def.label, i18n.language, entry.name);
     const sectionRef = useRef<HTMLElement>(null);
     const activeTabRef = useRef<HTMLButtonElement>(null);
-    // 打开页面的那个元素。在渲染时取：提交之后原生首页变成 inert，浏览器会把焦点从它上面挪走。
-    // 页面在几个模组页之间切换时不卸载，这个元素一直是最初打开页面的那一个。
+    // 開啟頁面的那個元素。在渲染時取：提交之後原生首頁變成 inert，瀏覽器會把焦點從它上面挪走。
+    // 頁面在幾個模組頁之間切換時不解除安裝，這個元素一直是最初開啟頁面的那一個。
     const [opener] = useState(deepActiveElement);
 
-    // 打开时把焦点交给当前页签，但不从设置、命令面板这些窗口里抢（页面那时开在它们下面）：等它们关掉、焦点空出来再交。
+    // 開啟時把焦點交給當前頁籤，但不從設定、命令面板這些窗口裡搶（頁面那時開在它們下面）：等它們關掉、焦點空出來再交。
     useEffect(() => {
         const page = sectionRef.current;
         return page ? claimHomePageFocus(page, () => activeTabRef.current) : undefined;
@@ -75,8 +75,8 @@ export function FoliumHomePage({ entry, extraTabs, account, surfaceProps }: Foli
     useEffect(() => {
         const page = sectionRef.current;
         return () => {
-            // 不抢别人的焦点：命令面板或别的窗口开在页面上面时焦点在它们那里，只在焦点随页面消失（落到 body）
-            // 或还留在页面里时才还回去。卸载时原生首页的 inert 已经在同一次提交里撤掉。
+            // 不搶別人的焦點：命令面板或別的視窗開在頁面上面時焦點在它們那裡，只在焦點隨頁面消失（落到 body）
+            // 或還留在頁面裡時才還回去。解除安裝時原生首頁的 inert 已經在同一次提交裡撤掉。
             const active = document.activeElement;
             const lostWithPage = !active || active === document.body || Boolean(page?.contains(active));
             if (lostWithPage && opener instanceof HTMLElement && opener !== document.body && opener.isConnected) {
@@ -85,8 +85,8 @@ export function FoliumHomePage({ entry, extraTabs, account, surfaceProps }: Foli
         };
     }, [opener]);
 
-    // 首尾守卫（属性名即 HOME_PAGE_FOCUS_GUARD）：浏览器的 Tab 把焦点送到这里，说明焦点要离开页面了；
-    // 模组自己 preventDefault 的 Tab 不挪焦点，也就走不到这里。
+    // 首尾守衛（屬性名即 HOME_PAGE_FOCUS_GUARD）：瀏覽器的 Tab 把焦點送到這裡，說明焦點要離開頁面了；
+    // 模組自己 preventDefault 的 Tab 不挪焦點，也就走不到這裡。
     const focusGuard = (guard: HomePageFocusGuard) => <span tabIndex={0} data-folium-focus-guard={guard}
         className="sr-only" onFocus={event => {
             const page = sectionRef.current;
@@ -100,9 +100,9 @@ export function FoliumHomePage({ entry, extraTabs, account, surfaceProps }: Foli
             // Keep the host's explicit global palette entry reachable, including from a ShadowRoot input.
             if (isCommandPaletteShortcut(event.nativeEvent)) return;
             event.stopPropagation();
-            // 首页自己的页签循环键（bravais 的 F6）：页面开着时墙的按键监听让出，这里经首页 surface 的页签句柄接着循环——
-            // 切到下一个模组页面，或绕回原生页签（随之关掉页面）。模组自己 preventDefault 的、在输入框里按的不接，
-            // 没有这个循环的 suite（网格、TUI）不接。
+            // 首頁自己的頁籤迴圈鍵（bravais 的 F6）：頁面開著時牆的按鍵監聽讓出，這裡經首頁 surface 的頁籤控制程式碼接著迴圈——
+            // 切到下一個模組頁面，或繞回原生頁籤（隨之關掉頁面）。模組自己 preventDefault 的、在輸入框裡按的不接，
+            // 沒有這個迴圈的 suite（網格、TUI）不接。
             const delta = resolveHomePageCycleKey(event.nativeEvent);
             if (delta && !event.defaultPrevented && useLibraryHomeSurfaceStore.getState().tabs?.cycleTab?.(delta)) event.preventDefault();
         }}>

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/hifi/useHifiSettingsStore.test.ts
-// HiFi 设置：默认值、写进各自的键并在下次启动读回、DSD 方式只认 'dop'、拼给主进程的 HifiEngineConfig。
+// HiFi 設定：預設值、寫進各自的鍵並在下次啟動讀回、DSD 方式只認 'dop'、拼給主程序的 HifiEngineConfig。
 
 let values: Map<string, string>;
 

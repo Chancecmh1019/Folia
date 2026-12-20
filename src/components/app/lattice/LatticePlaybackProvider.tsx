@@ -16,12 +16,12 @@ export type LatticePlaybackActions = {
     loopMode: PlayerControlSlotContext['loopMode'];
     invokeCommandById: PlayerControlSlotContext['invokeCommandById'];
     canInvokeCommandById: PlayerControlSlotContext['canInvokeCommandById'];
-    /** 私人 FM 的「不喜欢」：记下不喜欢并切到下一首（与播放页电台面板的垃圾桶同一个动作）。 */
+    /** 私人 FM 的「不喜歡」：記下不喜歡並切到下一首（與播放頁電臺面板的垃圾桶同一個動作）。 */
     fmDislike: () => void;
     isStageActive?: boolean;
     disabled?: boolean;
 };
-/** 主播放条槽位的上下文，加上电台墙要的「不喜欢」。 */
+/** 主播放條槽位的上下文，加上電臺牆要的「不喜歡」。 */
 export type LatticePlaybackContext = PlayerControlSlotContext & {
     isFmMode: boolean;
     onDislike: () => void;

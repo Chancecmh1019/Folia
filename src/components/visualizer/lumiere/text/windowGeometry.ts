@@ -27,14 +27,14 @@ import {
 import { awayOf, CROSSED_CLEARANCE, fixedSlot, sameSlot, stackX } from './windowSlots';
 
 // src/components/visualizer/lumiere/text/windowGeometry.ts
-// 歌词窗口的几何（只由 t 决定）：每行在当前行、排版下的槽位（含折行与放进画框的整体偏移），
-// 叠加式的行变换（滑动、漂移、让开当前行），字在行内的位置（飞行、聚拢、崩解、呼吸），
-// 以及这一帧要画哪几行。行按需从行仓库取。
+// 歌詞視窗的幾何（只由 t 決定）：每行在當前行、排版下的槽位（含折行與放進畫框的整體偏移），
+// 疊加式的行變換（滑動、漂移、讓開當前行），字在行內的位置（飛行、聚攏、崩解、呼吸），
+// 以及這一幀要畫哪幾行。行按需從行儲存庫取。
 
-/** 当前行前后各画几行。 */
+/** 當前行前後各畫幾行。 */
 const WINDOW_REACH = 3;
 
-/** 行内坐标 → 画面坐标（行的转角、缩放、位置）。 */
+/** 行內座標 → 畫面座標（行的轉角、縮放、位置）。 */
 export const toWorld = (transform: LineTransform, point: Point): Point => {
     const cos = Math.cos(transform.rotation);
     const sin = Math.sin(transform.rotation);
@@ -47,7 +47,7 @@ export const toWorld = (transform: LineTransform, point: Point): Point => {
 export interface WindowGeometryDeps {
     options: LyricWindowOptions;
     lineCount: number;
-    /** 画框（高度单位）：横排宽度上限、竖排列高上限都从它来。 */
+    /** 畫框（高度單位）：橫排寬度上限、豎排列高上限都從它來。 */
     band: ReturnType<typeof frameBand>;
     columnCap: number;
     maxWidthOf: (kind: WindowTypography) => number;
@@ -63,14 +63,14 @@ export const createWindowGeometry = ({
     const { height, region, heroPx, typography, decay } = options;
     const fontH = heroPx / height;
     const driftScale = options.drift ?? 1;
-    /** 第 c 行成为当前行时的排版（c = −1 即第一行之前，按第一行的排版）。 */
+    /** 第 c 行成為當前行時的排版（c = −1 即第一行之前，按第一行的排版）。 */
     const typographyAt = (c: number): WindowTypography => (
         options.typographyOf ? options.typographyOf(Math.max(0, Math.min(lineCount - 1, c))) : typography
     );
 
     /**
-     * 第 index 行在槽位缩放 scale、朝向 orient 下落定的样子：单行缩到 SINGLE_MIN_FIT 还放不下才折，
-     * 折了还放不下再整体缩小（邻行本身已经小，很少需要折）。
+     * 第 index 行在槽位縮放 scale、朝向 orient 下落定的樣子：單行縮到 SINGLE_MIN_FIT 還放不下才折，
+     * 折了還放不下再整體縮小（鄰行本身已經小，很少需要折）。
      */
     const settle = (index: number, kind: WindowTypography, orient: 0 | 1, scale: number) => {
         const flow = lineOf(index).flow[orient];
@@ -79,13 +79,13 @@ export const createWindowGeometry = ({
         const variant: LineVariant = flow[wrap];
         return { wrap, variant, scale: scale * fitScale(variant.along, budget, scale) };
     };
-    /** 第 index 行垂直于行方向的厚度（高度单位，已缩放）；不存在的行（第一行之前）按一个字号。 */
+    /** 第 index 行垂直於行方向的厚度（高度單位，已縮放）；不存在的行（第一行之前）按一個字號。 */
     const acrossOf = (index: number, kind: WindowTypography, orient: 0 | 1, scale: number) => {
         if (index < 0 || index >= lineCount) return fontH * scale;
         const settled = settle(index, kind, orient, scale);
         return (settled.variant.across / height) * settled.scale;
     };
-    /** 把当前行整块放进画框的偏移（高度单位）：整个窗口一起挪，行距不变。文字区的中心仍是锚点。 */
+    /** 把當前行整塊放進畫框的偏移（高度單位）：整個視窗一起挪，行距不變。文字區的中心仍是錨點。 */
     const windowShift = (current: number, kind: WindowTypography): Point => {
         if (current < 0 || current >= lineCount) return { x: 0, y: 0 };
         const orient = kind === 'vertical' ? 1 : 0;
@@ -98,9 +98,9 @@ export const createWindowGeometry = ({
         };
     };
 
-    // 槽位是（行、当前行、排版）的纯函数，每帧会反复查（径迹还要回溯几十个时刻），缓存起来。
+    // 槽位是（行、當前行、排版）的純函式，每幀會反覆查（徑跡還要回溯幾十個時刻），快取起來。
     const slotCache = new Map<string, Slot>();
-    /** 当前行为 current、排版为 kind 时第 index 行的槽位（含把当前行放进画框的整体偏移与这一行的折行）。 */
+    /** 當前行為 current、排版為 kind 時第 index 行的槽位（含把當前行放進畫框的整體偏移與這一行的折行）。 */
     const slotOf = (index: number, current: number, kind: WindowTypography): Slot => {
         const key = `${index}|${current}|${kind}`;
         const cached = slotCache.get(key);
@@ -111,8 +111,8 @@ export const createWindowGeometry = ({
         let slot: Slot;
         let wrap: number | null = null;
         if (kind === 'crossed' && clamped !== 0) {
-            // 纵横交错：自由落点在当前行的上半圈 / 下半圈，但要让开当前行（折成两行时更高）：邻行整块的上下边
-            // 与当前行之间至少留一段空隙。竖着的邻行很长，当前行与画框之间放不下时先折成两列，还放不下再缩小。
+            // 縱橫交錯：自由落點在當前行的上半圈 / 下半圈，但要讓開當前行（折成兩行時更高）：鄰行整塊的上下邊
+            // 與當前行之間至少留一段空隙。豎著的鄰行很長，當前行與畫框之間放不下時先折成兩列，還放不下再縮小。
             const base = view.placements.get(clamped)!;
             const baseOrient = base.orient >= 0.5 ? 1 : 0;
             const sign = base.dy < 0 ? -1 : 1;
@@ -127,7 +127,7 @@ export const createWindowGeometry = ({
             const room = sign < 0 ? centerY - currentHalf - gap - band.top : band.bottom - (centerY + currentHalf + gap);
             const flow = view.flow[baseOrient];
             const budget = baseOrient === 1 ? columnCap : maxWidthOf(kind);
-            /** 在缩放 s、折法 w 下这一行整块（含落点的倾斜）的高度（高度单位）。 */
+            /** 在縮放 s、折法 w 下這一行整塊（含落點的傾斜）的高度（高度單位）。 */
             const tilt = Math.abs(base.rotation) + 0.03;
             const heightOf = (w: 0 | 1, s: number) => (
                 ((flow[w].inkHeight * Math.cos(tilt) + flow[w].inkWidth * Math.sin(tilt)) / height) * s * fitScale(flow[w].along, budget, s)
@@ -142,7 +142,7 @@ export const createWindowGeometry = ({
             wrap = w;
             const clearance = currentHalf + gap + heightOf(w, scale) / 2;
             const dy = sign * Math.max(Math.abs(base.dy), clearance);
-            // 竖着的邻行折成两列时更宽，沿原来的方向再推开多出来的那一半。
+            // 豎著的鄰行折成兩列時更寬，沿原來的方向再推開多出來的那一半。
             const wider = baseOrient === 1 ? Math.max(0, acrossOf(index, kind, 1, scale) - fontH * scale) / 2 : 0;
             slot = { ...base, scale, dy, dx: base.dx + Math.sign(base.dx) * wider };
         } else {
@@ -162,8 +162,8 @@ export const createWindowGeometry = ({
     };
 
     /**
-     * 时刻 time 起还没「走完多时」的第一次换行（current + 1 = 全都走完了）：更早的换行对每一行都已滑完、径迹也已收拢
-     * （按最晚的起步 SLIDE_LAG 估，保守）。行的开始时刻是升序的，从当前行往回找几步就到。
+     * 時刻 time 起還沒「走完多時」的第一次換行（current + 1 = 全都走完了）：更早的換行對每一行都已滑完、徑跡也已收攏
+     * （按最晚的起步 SLIDE_LAG 估，保守）。行的開始時刻是升序的，從當前行往回找幾步就到。
      */
     const firstLiveChange = (time: number, current: number) => {
         let c = current;
@@ -172,12 +172,12 @@ export const createWindowGeometry = ({
     };
 
     /**
-     * 第 index 行在时刻 time 的位置（逻辑像素）、缩放、转角、透明度与槽位切换信息。纯函数，径迹与爆闪也用它。
+     * 第 index 行在時刻 time 的位置（邏輯畫素）、縮放、轉角、透明度與槽位切換資訊。純函式，徑跡與爆閃也用它。
      *
-     * 叠加式：位置 = 第一行开始前的槽位 + Σ 每次换行带来的槽位差 × 这次换行对这一行的缓动进度。
-     * 每次换行对各行错开起步（离场的先走），两行间隔很短、上一次还没走完时也连续，不会跳。
-     * 已经走完多时的换行进度都是 1，前后相消（槽位差首尾相接），所以直接从它们之后的槽位起叠：
-     * 与从头叠加结果相同，只用到当前行附近几行的排版（整首歌一个单元时不用构建前面所有的行）。
+     * 疊加式：位置 = 第一行開始前的槽位 + Σ 每次換行帶來的槽位差 × 這次換行對這一行的緩動進度。
+     * 每次換行對各行錯開起步（離場的先走），兩行間隔很短、上一次還沒走完時也連續，不會跳。
+     * 已經走完多時的換行進度都是 1，前後相消（槽位差首尾相接），所以直接從它們之後的槽位起疊：
+     * 與從頭疊加結果相同，只用到當前行附近幾行的排版（整首歌一個單元時不用建置前面所有的行）。
      */
     const lineTransform = (index: number, time: number): LineTransform => {
         const view = lineOf(index);
@@ -188,20 +188,20 @@ export const createWindowGeometry = ({
         const initial = slotOf(index, base, initialKind);
         let dx = initial.dx, dy = initial.dy, scale = initial.scale, rotation = initial.rotation;
         let alpha = initial.alpha, orient = initial.orient, wrap = initial.wrap;
-        // 最近一次正在（或刚刚）作用于这一行的换行：给字的飞行曲线与径迹用。
+        // 最近一次正在（或剛剛）作用於這一行的換行：給字的飛行曲線與徑跡用。
         let latest: { before: Slot; after: Slot; phase: number; start: number; kind: WindowTypography } | null = null;
         let restOrient = initial.orient;
         let restWrap = initial.wrap;
         const moves: LineTransform['moves'] = [];
-        // 随排版变化的量（宽度上限、错落）也跟着换行叠加，排版切换时不跳。
+        // 隨排版變化的量（寬度上限、錯落）也跟著換行疊加，排版切換時不跳。
         let widthCap = maxWidthOf(initialKind);
         let jitterOn = initialKind === 'crossed' ? 0 : 1;
-        // 间隙：背离当前行的方向（x、y 各一份，堆叠轴上的 ±1 × 作为邻行的权重）与作为当前行的权重，
-        // 同样按换行叠加，换行与排版切换时连续。
+        // 間隙：背離當前行的方向（x、y 各一份，堆疊軸上的 ±1 × 作為鄰行的權重）與作為當前行的權重，
+        // 同樣按換行疊加，換行與排版切換時連續。
         let awayX = stackX(initialKind) * awayOf(index, base, initialKind);
         let awayY = (1 - stackX(initialKind)) * awayOf(index, base, initialKind);
         let hero = index === base ? 1 : 0;
-        // 槽位差为 0 的换行直接跳过。
+        // 槽位差為 0 的換行直接跳過。
         const last = Math.min(lineCount - 1, current);
         for (let c = first; c <= last; c += 1) {
             const beforeKind = typographyAt(c - 1);
@@ -221,7 +221,7 @@ export const createWindowGeometry = ({
             awayX += (stackX(afterKind) * awayAfter - stackX(beforeKind) * awayBefore) * k;
             awayY += ((1 - stackX(afterKind)) * awayAfter - (1 - stackX(beforeKind)) * awayBefore) * k;
             hero += ((index === c ? 1 : 0) - (index === c - 1 ? 1 : 0)) * k;
-            // 透明度不跟位移同一条曲线：要淡出的先走（前 60%），要淡入的后到（后 60%）。
+            // 透明度不跟位移同一條曲線：要淡出的先走（前 60%），要淡入的後到（後 60%）。
             const fade = after.alpha < before.alpha
                 ? easeInOutCubic(phase / 0.6)
                 : after.alpha > before.alpha ? easeInOutCubic((phase - 0.4) / 0.6) : k;
@@ -246,7 +246,7 @@ export const createWindowGeometry = ({
                 });
             }
         }
-        // 太长时整体缩小，不出画框（横排看宽度、竖排看长度；单行 / 折行按折行程度混合）。
+        // 太長時整體縮小，不出畫框（橫排看寬度、豎排看長度；單行 / 折行按折行程度混合）。
         const o = clamp01(orient);
         const w = clamp01(wrap);
         const [hSingle, hWrapped] = view.flow[0];
@@ -254,10 +254,10 @@ export const createWindowGeometry = ({
         const fitH = lerp(fitScale(hSingle.along, widthCap, scale), fitScale(hWrapped.along, widthCap, scale), w);
         const fitV = lerp(fitScale(vSingle.along, columnCap, scale), fitScale(vWrapped.along, columnCap, scale), w);
         const fitted = scale * lerp(fitH, fitV, o);
-        // 错落只作用在固定槽位的邻行上（横排时横向、竖排时纵向），当前行居中。
+        // 錯落只作用在固定槽位的鄰行上（橫排時橫向、豎排時縱向），當前行居中。
         const jitter = jitterOn * view.jitter * region.w * clamp01((1 - scale) / 0.5);
-        // 固定槽位里每一行沿自己的方向不出画框（横排左右、竖排上下）：邻行排在垂直于行的方向上，挪了也压不到
-        // 当前行。纵横交错的邻行是自由落点，沿行挪可能挪进当前行里，保持原样（和错落一样只作用在固定槽位上）。
+        // 固定槽位裡每一行沿自己的方向不出畫框（橫排左右、豎排上下）：鄰行排在垂直於行的方向上，挪了也壓不到
+        // 當前行。縱橫交錯的鄰行是自由落點，沿行挪可能挪進當前行裡，保持原樣（和錯落一樣只作用在固定槽位上）。
         // 漂移不算在里面，照常漂。
         const baseX = region.cx + dx + jitter * (1 - orient);
         const baseY = region.cy + dy + jitter * 0.5 * orient;
@@ -265,8 +265,8 @@ export const createWindowGeometry = ({
         const alongV = (lerp(vSingle.inkHeight, vWrapped.inkHeight, w) / height) * fitted;
         const x = baseX + (clampInto(baseX, alongH, band.left, band.right) - baseX) * (1 - o) * jitterOn;
         const y = baseY + (clampInto(baseY, alongV, band.top, band.bottom) - baseY) * o * jitterOn;
-        // 永不停止的漂移：以这一行开始唱的时刻为零点匀速漂（唱的时候正好在槽位上），再叠一点绕行、摆动与呼吸。
-        // 让开当前行（lineClearance）：邻行朝当前行的那一份翻成背离；当前行不越漂越远，绕一个小圆，速度不变。
+        // 永不停止的漂移：以這一行開始唱的時刻為零點勻速漂（唱的時候正好在槽位上），再疊一點繞行、擺動與呼吸。
+        // 讓開當前行（lineClearance）：鄰行朝當前行的那一份翻成背離；當前行不越漂越遠，繞一個小圓，速度不變。
         const age = time - view.line.startTime;
         const m = view.motionPhase;
         const { x: vx, y: vy } = view.velocity;
@@ -291,7 +291,7 @@ export const createWindowGeometry = ({
             wrap: w,
             orient: o,
             phase: latest ? latest.phase : 1,
-            // 纵横交错时每次换槽位都飞；另两种排版只在朝向变化时飞。
+            // 縱橫交錯時每次換槽位都飛；另兩種排版只在朝向變化時飛。
             fly: latest !== null && latest.phase < 1
                 && (options.alwaysFly === true || latest.kind === 'crossed' || latest.before.orient !== latest.after.orient),
             slideStart: latest ? latest.start : Number.NEGATIVE_INFINITY,
@@ -302,13 +302,13 @@ export const createWindowGeometry = ({
     };
 
     /**
-     * 字在行内的位置（未缩放）、转角与缩放：换槽位时沿自己的贝塞尔曲线飞过去，途中缩小、转动、发亮
-     * （flying 为飞行强度 0..1）。再加上聚合、崩解与呼吸。
+     * 字在行內的位置（未縮放）、轉角與縮放：換槽位時沿自己的貝塞爾曲線飛過去，途中縮小、轉動、發亮
+     * （flying 為飛行強度 0..1）。再加上聚合、崩解與呼吸。
      */
     const glyphLocal = (view: LineView, glyph: GlyphView, time: number, transform: LineTransform) => {
         const at = (orient: number, wrap: number) => view.flow[orient >= 0.5 ? 1 : 0][wrap >= 0.5 ? 1 : 0].points[glyph.index]!;
-        // 从上一次走完的换位的终点出发，依次叠上还在进行的换位：每一次都从上一次此刻的位置起飞（或滑过去），
-        // 前一次还没飞完就换行时，字接着从它在曲线上的位置出发，不会跳回起点。
+        // 從上一次走完的換位的終點出發，依次疊上還在進行的換位：每一次都從上一次此刻的位置起飛（或滑過去），
+        // 前一次還沒飛完就換行時，字接著從它在曲線上的位置出發，不會跳回起點。
         let point = at(transform.restOrient, transform.restWrap);
         let orientation = transform.restOrient;
         let flying = 0;
@@ -320,7 +320,7 @@ export const createWindowGeometry = ({
                 orientation = lerp(orientation, move.toOrient, s);
                 flying = Math.max(flying, Math.sin(Math.PI * s));
             } else {
-                // 不飞的时候，单行与折行之间（邻行变成当前行、需要折开时）字随滑动缓动过去。
+                // 不飛的時候，單行與折行之間（鄰行變成當前行、需要折開時）字隨滑動緩動過去。
                 const k = easeInOutSine(move.phase);
                 point = lerpPoint(point, target, k);
                 orientation = lerp(orientation, move.toOrient, k);
@@ -330,17 +330,17 @@ export const createWindowGeometry = ({
         let y = point.y;
         let rotation = glyph.vRotation * orientation + glyph.flight.spin * flying;
         const pulse = 1 - 0.28 * flying;
-        // 聚合：未唱的行从散开的位置逐渐收拢。
+        // 聚合：未唱的行從散開的位置逐漸收攏。
         const gather = smooth((time - (view.line.startTime - LEAD - GATHER_LEAD)) / GATHER);
         const scatter = (1 - gather) ** 2 * decay.strength;
         x += glyph.scatter.x * heroPx * scatter;
         y += glyph.scatter.y * heroPx * scatter;
-        // 崩解：点亮一会儿之后沿各自的方向漂离、转动。
+        // 崩解：點亮一會兒之後沿各自的方向漂離、轉動。
         const amount = decayAmount(decay, glyph.timing.start, time) * glyph.drift.speed;
         x += glyph.drift.dx * heroPx * amount;
         y += glyph.drift.dy * heroPx * amount;
         rotation += glyph.drift.spin * amount * 0.18;
-        // 呼吸：一直有一点轻微晃动。
+        // 呼吸：一直有一點輕微晃動。
         const breath = heroPx * 0.022 * Math.min(1, decay.strength + 0.3);
         x += Math.sin(time * 0.9 + glyph.phase) * breath;
         y += Math.cos(time * 1.13 + glyph.phase * 1.7) * breath;
@@ -348,8 +348,8 @@ export const createWindowGeometry = ({
     };
 
     /**
-     * 这一帧要画的行：当前行前后各 WINDOW_REACH 行，还在滑动（或径迹还没收拢）的换行再往前 WINDOW_REACH 行——
-     * 槽位要看当前行 ±2 行的排版，更远的行透明度都是 0。只由时刻决定。
+     * 這一幀要畫的行：當前行前後各 WINDOW_REACH 行，還在滑動（或徑跡還沒收攏）的換行再往前 WINDOW_REACH 行——
+     * 槽位要看當前行 ±2 行的排版，更遠的行透明度都是 0。只由時刻決定。
      */
     const activeRange = (time: number) => {
         const { current } = resolveWindowCursor(options.lines, time);

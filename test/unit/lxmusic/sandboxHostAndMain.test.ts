@@ -5,8 +5,8 @@ import { createEgress } from '../../../sources/lxmusic/main/egress';
 import { answerLxRequest, createLxSandbox, SANDBOX_PARTITION } from '../../../sources/lxmusic/main/sandboxHost';
 
 // test/unit/lxmusic/sandboxHostAndMain.test.ts
-// 洛雪音源的沙箱窗口宿主和 main 入口，Electron 换成假的：分区怎么配（本地应答、拒权限、死代理、CSP）、
-// 页面发来的请求哪些接、哪些 403，被拦的去处不回内容，窗口什么时候销毁；以及没导入脚本时 main 入口不开窗口、不联网。
+// 洛雪音源的沙箱視窗宿主和 main 入口，Electron 換成假的：分割槽怎麼配（本地應答、拒許可權、死代理、CSP）、
+// 頁面發來的請求哪些接、哪些 403，被攔的去處不回內容，視窗什麼時候銷燬；以及沒匯入指令碼時 main 入口不開視窗、不聯網。
 
 type Serve = (request: Request) => Response | Promise<Response>;
 

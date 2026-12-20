@@ -7,7 +7,7 @@ import { buildCharacterFadeDurationsMs, buildCharacterRevealTimes, getLineCharac
 import { rememberBounded } from '../../../utils/textMeasureCache';
 
 // src/components/visualizer/cappella/cappellaBubbleMetrics.ts
-// 用 pretext 测量气泡文字并缓存尺寸（按字体、宽度、文本键控）。
+// 用 pretext 測量氣泡文字並快取尺寸（按字型、寬度、文本鍵控）。
 
 export const measureBubbleText = ({
     text,

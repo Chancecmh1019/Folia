@@ -7,8 +7,8 @@ import {
 } from '@/components/modal/settings/pages/sources/lyricFallbackStatus';
 
 // test/unit/settings/lyricFallbackStatus.test.ts
-// 设置 → 音源「匿名保底」一组每个平台那一行（由音源提供 / 保底在用 / 你停用了这个平台 / 暂停到 hh:mm / 这个版本不带，
-// 外加还没定的「还没开始」）怎么从路由和闸门得出；命令面板的总开关命令。「匿名」小标记见 test/unit/settings/anonymousSourceTag.test.ts。
+// 設定 → 音源「匿名保底」一組每個平臺那一行（由音源提供 / 保底在用 / 您停用了這個平臺 / 暫停到 hh:mm / 這個版本不帶，
+// 外加還沒定的「還沒開始」）怎麼從路由和閘門得出；命令面板的總開關命令。「匿名」小標記見 test/unit/settings/anonymousSourceTag.test.ts。
 
 const UNTIL = Date.UTC(2026, 11, 13, 7, 45);
 

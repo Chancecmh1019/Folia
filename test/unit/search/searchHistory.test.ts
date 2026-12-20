@@ -8,7 +8,7 @@ import {
 } from '@/utils/searchHistory';
 
 // test/unit/search/searchHistory.test.ts
-// 搜索历史列表的规则：最近的在前、同一个词只留一条、超上限从尾部淘汰、太长的不记、读回来的脏数据整理干净。
+// 搜尋歷史列表的規則：最近的在前、同一個詞只留一條、超上限從尾部淘汰、太長的不記、讀回來的髒資料整理乾淨。
 
 describe('search history list', () => {
     it('puts the newest word first and moves a repeated word up instead of keeping two', () => {

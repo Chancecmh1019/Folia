@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { describeDailyStyle, sameDailyStyle, toggleDailyStyleTag } from '@/library/core/collection/dailyStyle';
 
 // test/unit/library/core/dailyStyle.test.ts
-// 风格推荐（#938）选择器的两条规则：选中的风格写成一行字，点一个风格之后的选择（一次只选一组）。
+// 風格推薦（#938）選擇器的兩條規則：選中的風格寫成一行字，點一個風格之後的選擇（一次只選一組）。
 
 const groups = [
     { id: '1000', name: '曲风', tags: [{ id: '10004', name: '电音' }, { id: '10015', name: '二次元' }] },

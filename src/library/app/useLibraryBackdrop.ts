@@ -3,7 +3,7 @@ import type { LibrarySuiteBackdrop } from '../core/suite/suite.contract';
 import { NEUTRAL_LIBRARY_BACKDROP } from '../core/suite/libraryBackdrop';
 
 // src/library/app/useLibraryBackdrop.ts
-// 宿主消费 suite 的背景板快照；切换 suite 时 React 自动换订阅，SSR 使用中性背景板。
+// 宿主消費 suite 的背景板快照；切換 suite 時 React 自動換訂閱，SSR 使用中性背景板。
 const readNeutral = () => NEUTRAL_LIBRARY_BACKDROP;
 const subscribeNeutral = () => () => {};
 

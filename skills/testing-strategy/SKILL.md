@@ -5,47 +5,47 @@ description: Use when deciding whether a change needs a new test, which kind (un
 
 # Testing Strategy
 
-什么样的测试该写、不该写，规则在 `docs/repository-layout.md` 的“测试”和“形式化检查”。这里是怎么选和怎么跑。
+什麼樣的測試該寫、不該寫，規則在 `docs/repository-layout.md` 的“測試”和“形式化檢查”。這裡是怎麼選和怎麼跑。
 
-## 写哪一种
+## 寫哪一種
 
-| 要保证的是 | 写成 |
+| 要保證的是 | 寫成 |
 | --- | --- |
-| 具体输入得到具体输出（分支规则、换算、存下来的数据） | Vitest 单测，`test/unit/<区域>/` |
-| 修好的毛病复发时没人会马上看到 | 一个能抓住它的单测 |
-| 动作先后不同结果不同（状态机、调度、令牌、并发的异步） | 形式化模型，`test/formal/`，登记在 `dev/dedicatus/formalModels.mjs` |
-| “这里不许引用那里”“这种写法只能在某处” | Dedicatus 规则，不是测试 |
-| “每个 X 都登记在表里” | 登记表加契约测试，`test/unit/dedicatus/contracts/` |
-| 只在真浏览器里出现的毛病（层叠与命中、Tailwind 类名语法、StrictMode 双调用、props 晚到的中间态） | Playwright component test，`test/component/` |
-| 靠看来判断的（布局、动效、时间感） | 不加测试，交给维护者看；截图测试只在维护者要求时加 |
+| 具體輸入得到具體輸出（分支規則、換算、存下來的資料） | Vitest 單測，`test/unit/<區域>/` |
+| 修好的毛病復發時沒人會馬上看到 | 一個能抓住它的單測 |
+| 動作先後不同結果不同（狀態機、排程、令牌、併發的非同步） | 形式化模型，`test/formal/`，登記在 `dev/dedicatus/formalModels.mjs` |
+| “這裡不許引用那裡”“這種寫法只能在某處” | Dedicatus 規則，不是測試 |
+| “每個 X 都登記在表裡” | 登記表加契約測試，`test/unit/dedicatus/contracts/` |
+| 只在真瀏覽器裡出現的毛病（層疊與命中、Tailwind 類名語法、StrictMode 雙呼叫、props 晚到的中間態） | Playwright component test，`test/component/` |
+| 靠看來判斷的（佈局、動效、時間感） | 不加測試，交給維護者看；截圖測試只在維護者要求時加 |
 
-一个测试失败，先当作是你的改动弄坏的。在你改动之前的那个提交上跑一次：那里也失败，才说明不是你弄的，在交接里写一句。
+一個測試失敗，先當作是您的改動弄壞的。在您改動之前的那個提交上跑一次：那裡也失敗，才說明不是您弄的，在交接裡寫一句。
 
-## 怎么验证
+## 怎麼驗證
 
-- 已经有热加载的开发服务器在跑（`vite`、`npm run dev`、`npm run dev:electron`）时，读它的报错和浏览器里的反馈，不另跑 `npm run build`，也不再起第二个。
-- 逻辑改动：`npm run test:unit -- <路径>` 跑相关的文件，不默认全量。
-- 形式化模型：日常改动跑 `npm run test:formal:changed`，提交 PR 前或改了共用部分跑全量 `npm run test:formal`；CI 跑全量。
-- 界面回归：`npm run test:ui`（整页和组件两种都跑）；基线在 `test/ui/*.spec.ts-snapshots/`，`test-results/` 是临时产物不提交。
-- Electron、打包、发布流程：先读 workflow、脚本和日志；只有问题只在打包阶段出现或任务明确要求时才跑对应的构建。主进程和 IPC 的改动按 `run-desktop` 在真桌面版里看。
-- 只改文档：核对提到的路径和命令（`npm run dedicatus` 的 D703 会查规则文档）。
-- 同步相关的测试 mock 本地存储、IndexedDB 和远端 client，不连真实的同步服务。
+- 已經有熱載入的開發伺服器在跑（`vite`、`npm run dev`、`npm run dev:electron`）時，讀它的報錯和瀏覽器裡的意見回饋，不另跑 `npm run build`，也不再起第二個。
+- 邏輯改動：`npm run test:unit -- <路徑>` 跑相關的檔案，不預設全量。
+- 形式化模型：日常改動跑 `npm run test:formal:changed`，提交 PR 前或改了共用部分跑全量 `npm run test:formal`；CI 跑全量。
+- 介面迴歸：`npm run test:ui`（整頁和元件兩種都跑）；基線在 `test/ui/*.spec.ts-snapshots/`，`test-results/` 是臨時產物不提交。
+- Electron、打包、釋出流程：先讀 workflow、指令碼和日誌；只有問題只在打包階段出現或任務明確要求時才跑對應的建置。主程序和 IPC 的改動按 `run-desktop` 在真桌面版里看。
+- 只改文件：核對提到的路徑和命令（`npm run dedicatus` 的 D703 會查規則文件）。
+- 同步相關的測試 mock 本地儲存、IndexedDB 和遠端 client，不連真實的同步服務。
 
-## 浏览器里的开发捷径
+## 瀏覽器裡的開發捷徑
 
-只在开发构建里有（`src/dev/devLaunchFlags.ts`），可以一起用，如 `http://localhost:3000/?skipStartup&mockSong`：
+只在開發建置裡有（`src/dev/devLaunchFlags.ts`），可以一起用，如 `http://localhost:3000/?skipStartup&mockSong`：
 
-- `?skipStartup`：不弹更新说明、界面选择、思索引导；不写 localStorage，去掉参数就恢复。
-- `?mockSong`（或 `await window.__foliaDev.playMockSong()`）：一段合成音频加逐字歌词和封面，写进 OPFS 后按本地文件夹导入再播放，走真实的本地播放和歌词链路，不需要网络和登录。浏览器拦自动播放时点一下播放键。
-- `?mockLibrary`（或 `await window.__foliaDev.loadMockLibrary()`）：一套多歌手多专辑的短曲入队，用来测队列、打乱和随机播放。
+- `?skipStartup`：不彈更新說明、介面選擇、思索引導；不寫 localStorage，去掉引數就恢復。
+- `?mockSong`（或 `await window.__foliaDev.playMockSong()`）：一段合成音訊加逐字歌詞和封面，寫進 OPFS 後按本地資料夾匯入再播放，走真實的本地播放和歌詞鏈路，不需要網路和登入。瀏覽器攔自動播放時點一下播放鍵。
+- `?mockLibrary`（或 `await window.__foliaDev.loadMockLibrary()`）：一套多歌手多專輯的短曲入隊，用來測佇列、打亂和隨機播放。
 
 ## Component test
 
-用 `@playwright/test` 内置的 `mount` fixture，`dev-probe.html` 是它的 gallery 页。
+用 `@playwright/test` 內建的 `mount` fixture，`dev-probe.html` 是它的 gallery 頁。
 
-- 用例：`test/component/*.spec.ts`，从 `./fixtures` 取 `test` / `expect`；`const component = await mount('<探针 id>')` 返回 `#root` 的 Locator。参考 `test/component/trackTitleNavigator.spec.ts`。
-- 探针：`dev/probes/*.probe.tsx`，默认导出 `ProbeDefinition` 即自动注册。探针页开着 `React.StrictMode`，用真实的 vite 和 Tailwind，不加载首页数据和背景。
-- 命令：`npm run test:component`；人工调试 `npm run dev:probe`，`?probe=<id>` 挂单个组件。
-- 探针里要复刻真实环境的异步时序（例如切歌的 props 晚几帧到），否则中间态的毛病复现不出来。
-- `mount(id, props)` 的 props 要跨页面序列化：`motionValue`、组件、回调都过不去。复杂场景把 props 写死在探针里；组件要回调时，探针自己持有状态、把结果记进一个隐藏表单，用例断言那个值。
-- 改 localStorage 走 `page.addInitScript`，并排在 `fixtures` 的种子脚本之后：store 在模块 import 时就读 localStorage，种子脚本会先清空。`page.reload()` 不会重新挂载探针，要重挂就再 `mount()` 一次。
+- 用例：`test/component/*.spec.ts`，從 `./fixtures` 取 `test` / `expect`；`const component = await mount('<探針 id>')` 返回 `#root` 的 Locator。參考 `test/component/trackTitleNavigator.spec.ts`。
+- 探針：`dev/probes/*.probe.tsx`，預設匯出 `ProbeDefinition` 即自動註冊。探針頁開著 `React.StrictMode`，用真實的 vite 和 Tailwind，不載入首頁資料和背景。
+- 命令：`npm run test:component`；人工除錯 `npm run dev:probe`，`?probe=<id>` 掛單個元件。
+- 探針裡要復刻真實環境的非同步時序（例如切歌的 props 晚幾幀到），否則中間態的毛病復現不出來。
+- `mount(id, props)` 的 props 要跨頁面序列化：`motionValue`、元件、回撥都過不去。複雜場景把 props 寫死在探針裡；元件要回調時，探針自己持有狀態、把結果記進一個隱藏表單，用例斷言那個值。
+- 改 localStorage 走 `page.addInitScript`，並排在 `fixtures` 的種子指令碼之後：store 在模組 import 時就讀 localStorage，種子指令碼會先清空。`page.reload()` 不會重新掛載探針，要重掛就再 `mount()` 一次。

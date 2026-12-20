@@ -5,12 +5,12 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/activeGridMarker.probe.tsx
 
 /**
- * 「哪一层网格是当前那层」这个标记本身。移形换影的测量靠它把范围关在活动网格里 ——
- * 出栈的旧网格在退出动画期间还留在 DOM 里、卡片属性一模一样，不限范围就会量到旧网格的
- * 卡片，飞行目标就飞到上一页去了。
+ * 「哪一層網格是當前那層」這個標記本身。移形換影的測量靠它把範圍關在活動網格里 ——
+ * 出棧的舊網格在退出動畫期間還留在 DOM 裡、卡片屬性一模一樣，不限範圍就會量到舊網格的
+ * 卡片，飛行目標就飛到上一頁去了。
  *
- * 这里挂的是真实机制：AnimatePresence + useIsPresent + 标记元素，只不过网格是假的两块
- * 方块。要看的是「两层同时在 DOM 里时，标记只在一层里，而且是新的那层」。
+ * 這裡掛的是真實機制：AnimatePresence + useIsPresent + 標記元素，只不過網格是假的兩塊
+ * 方塊。要看的是「兩層同時在 DOM 裡時，標記只在一層裡，而且是新的那層」。
  */
 
 const FakeGrid: React.FC<{ label: string; color: string }> = ({ label, color }) => {
@@ -50,11 +50,11 @@ const ActiveGridMarkerProbe: React.FC = () => {
                 className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold"
                 onClick={() => setLevel(value => value + 1)}
             >
-                推入下一层网格
+                推入下一層網格
             </button>
             <p className="mt-3 text-xs text-zinc-400">
-                当前层：<span data-probe-level={level}>{level}</span>
-                {' · '}断言写在 spec 里，直接从 DOM 查标记与网格数量（渲染期读 DOM 只会读到上一帧）。
+                當前層：<span data-probe-level={level}>{level}</span>
+                {' · '}斷言寫在 spec 裡，直接從 DOM 查標記與網格數量（渲染期讀 DOM 只會讀到上一幀）。
             </p>
 
             <AnimatePresence initial={false}>

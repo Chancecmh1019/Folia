@@ -8,8 +8,8 @@ import { installFakeTextMeasure, syntheticSong } from './lumiereFixtures';
 import { fakePixi, fakeSprites, type FakeContainer } from './lumiereWindowFakes';
 
 // test/unit/visualizer/lumiere/lumiereLineClearance.test.ts
-// 当前行与邻行的间隙：邻行的漂移不朝当前行走（当前行在堆叠方向上只小幅漂），非当前行的字落进当前行墨迹框
-// （外扩一点）时压暗。量的是假精灵上真实画出来的字：位置、字号与透明度。
+// 當前行與鄰行的間隙：鄰行的漂移不朝當前行走（當前行在堆疊方向上只小幅漂），非當前行的字落進當前行墨跡框
+// （外擴一點）時壓暗。量的是假精靈上真實畫出來的字：位置、字號與透明度。
 vi.mock('@/components/visualizer/lumiere/text/glyphLine', async importOriginal => (
     (await import('./lumiereWindowFakes')).fakeGlyphLineModule(await importOriginal())
 ));
@@ -18,7 +18,7 @@ installFakeTextMeasure();
 const WIDTH = 1600;
 const HEIGHT = 900;
 const aspect = WIDTH / HEIGHT;
-/** 设了就只把测量结果写到这个文件（改动前后对比用），不做断言。 */
+/** 設了就只把測量結果寫到這個檔案（改動前後對比用），不做斷言。 */
 const REPORT = process.env.LUMIERE_CLEARANCE_OUT;
 
 const line = (fullText: string, startTime: number): Line => {
@@ -31,7 +31,7 @@ const line = (fullText: string, startTime: number): Line => {
     };
 };
 
-/** 长短句交替、段间有长间隙（老的邻行漂得最远）。 */
+/** 長短句交替、段間有長間隙（老的鄰行漂得最遠）。 */
 const MIXED = [
     line('光落在晨雾里', 2),
     line('我们慢慢走回去，星河与风一起落在很远很远的地方', 6),
@@ -85,10 +85,10 @@ interface InkGlyph {
     alpha: number;
 }
 
-/** 字层里每行一个容器，label 是「line-行号」。 */
+/** 字層裡每行一個容器，label 是「line-行號」。 */
 const lineOfHolder = (holder: FakeContainer) => Number(holder.label.replace('line-', ''));
 
-/** 从假精灵读出画面上每个可见字：世界坐标（行的位置、缩放、转角 × 字的行内位置）、字号与透明度。 */
+/** 從假精靈讀出畫面上每個可見字：世界座標（行的位置、縮放、轉角 × 字的行內位置）、字號與透明度。 */
 const readInk = (window: TestWindow, heroPx: number): InkGlyph[] => {
     const glyphLayer = window.view.children[3] as unknown as FakeContainer;
     const out: InkGlyph[] = [];
@@ -108,7 +108,7 @@ const readInk = (window: TestWindow, heroPx: number): InkGlyph[] => {
                 glyph: glyphIndex,
                 x: holder.position.x + lx * cos - ly * sin,
                 y: holder.position.y + lx * sin + ly * cos,
-                // 精灵缩放 = 词字号倍率 / MAX_WORD_SCALE（1.32）。
+                // 精靈縮放 = 詞字號倍率 / MAX_WORD_SCALE（1.32）。
                 size: heroPx * holder.scale.x * glyph.scale.x * 1.32,
                 alpha: glyph.alpha,
             });
@@ -117,7 +117,7 @@ const readInk = (window: TestWindow, heroPx: number): InkGlyph[] => {
     return out;
 };
 
-/** 所有看得见的字精灵的透明度，按「行:字」记（窗口只建当前行附近几行，没建的、看不见的都算 0）。 */
+/** 所有看得見的字精靈的透明度，按「行:字」記（視窗只建當前行附近幾行，沒建的、看不見的都算 0）。 */
 const readAlphas = (window: TestWindow) => {
     const glyphLayer = window.view.children[3] as unknown as FakeContainer;
     const out = new Map<string, number>();
@@ -131,7 +131,7 @@ const readAlphas = (window: TestWindow) => {
     }
     return out;
 };
-/** 两帧之间每个字透明度之差的最大值。 */
+/** 兩幀之間每個字透明度之差的最大值。 */
 const alphaDelta = (a: Map<string, number>, b: Map<string, number>) => {
     let worst = 0;
     for (const [key, value] of a) worst = Math.max(worst, Math.abs(value - (b.get(key) ?? 0)));
@@ -139,7 +139,7 @@ const alphaDelta = (a: Map<string, number>, b: Map<string, number>) => {
     return worst;
 };
 
-/** 两个字（字心 ± 半个字号的方块）重叠面积占 b 的比例。 */
+/** 兩個字（字心 ± 半個字號的方塊）重疊面積佔 b 的比例。 */
 const overlapFraction = (a: InkGlyph, b: InkGlyph) => {
     const w = Math.min(a.x + a.size / 2, b.x + b.size / 2) - Math.max(a.x - a.size / 2, b.x - b.size / 2);
     const h = Math.min(a.y + a.size / 2, b.y + b.size / 2) - Math.max(a.y - a.size / 2, b.y - b.size / 2);
@@ -147,17 +147,17 @@ const overlapFraction = (a: InkGlyph, b: InkGlyph) => {
 };
 
 interface ClearanceStats {
-    /** 邻行字压进当前行字的面积（以一个字为 1，每帧求和、再按帧平均；只算整行透明度 ≥ 0.3 的邻行）。 */
+    /** 鄰行字壓進當前行字的面積（以一個字為 1，每幀求和、再按幀平均；只算整行透明度 ≥ 0.3 的鄰行）。 */
     overlap: number;
-    /** 同上，但按字实际的透明度加权（当前行的保护会压低它）。 */
+    /** 同上，但按字實際的透明度加權（當前行的保護會壓低它）。 */
     visibleOverlap: number;
-    /** 有重叠的帧占比。 */
+    /** 有重疊的幀佔比。 */
     overlapFrames: number;
 }
 
 /**
- * 按 step 采样整首：当前行（光标所指）与其余可见行的字之间的重叠。只看换行滑动结束之后的帧
- * （新当前行开始前 1.2 秒起滑，最晚的邻行在开始后 0.9 秒到位）：滑动途中字本来就要飞过彼此。
+ * 按 step 取樣整首：當前行（游標所指）與其餘可見行的字之間的重疊。只看換行滑動結束之後的幀
+ * （新當前行開始前 1.2 秒起滑，最晚的鄰行在開始後 0.9 秒到位）：滑動途中字本來就要飛過彼此。
  */
 const measure = (profileIndex: number, typography: WindowTypography, lines: Line[], step: number): ClearanceStats => {
     const { window, heroPx } = buildWindow(profileIndex, typography, lines);
@@ -193,7 +193,7 @@ const measure = (profileIndex: number, typography: WindowTypography, lines: Line
 };
 
 const TYPOGRAPHIES = ['horizontal', 'vertical', 'crossed'] as const;
-// 五个族的第一个光位（文字区、字号、崩解各不相同）。
+// 五個族的第一個光位（文字區、字號、崩解各不相同）。
 const PROFILES = [0, 20, 40, 60, 80];
 const SONGS: Line[][] = [MIXED, syntheticSong(1)];
 
@@ -213,7 +213,7 @@ const measureAll = (typography: WindowTypography): ClearanceStats => {
 };
 
 
-/** 换行前后（从开始滑动前 0.5 秒到滑动全部结束）按 60fps 采样，所有字精灵透明度相邻两帧之差的最大值。 */
+/** 換行前後（從開始滑動前 0.5 秒到滑動全部結束）按 60fps 取樣，所有字精靈透明度相鄰兩幀之差的最大值。 */
 const maxAlphaStep = (typography: WindowTypography) => {
     let worst = 0;
     for (const profileIndex of [0, 40]) {
@@ -232,7 +232,7 @@ const maxAlphaStep = (typography: WindowTypography) => {
     return worst;
 };
 
-/** 看得见的行（整行透明度 ≥ 0.3）里「几乎静止」（每秒不到 9 像素）的帧占比，按 30fps 采样整首。 */
+/** 看得見的行（整行透明度 ≥ 0.3）裡「幾乎靜止」（每秒不到 9 畫素）的幀佔比，按 30fps 取樣整首。 */
 const stillFraction = (typography: WindowTypography) => {
     let still = 0, total = 0;
     for (const profileIndex of PROFILES) {
@@ -252,9 +252,9 @@ const stillFraction = (typography: WindowTypography) => {
 };
 
 /**
- * 改动前（漂移不让开当前行、没有保护框）同一组光位与歌词的测量值（lyricWindow.ts 在 fe670509 的版本）。
- * overlap 与 visibleOverlap 以一个字的面积为 1、按帧平均；overlapFrames 是有重叠的帧占比；
- * alphaStep 是换行前后相邻两帧透明度之差的最大值，still 是看得见的行里几乎静止的帧占比。
+ * 改動前（漂移不讓開當前行、沒有保護框）同一組光位與歌詞的測量值（lyricWindow.ts 在 fe670509 的版本）。
+ * overlap 與 visibleOverlap 以一個字的面積為 1、按幀平均；overlapFrames 是有重疊的幀佔比；
+ * alphaStep 是換行前後相鄰兩幀透明度之差的最大值，still 是看得見的行裡幾乎靜止的幀佔比。
  */
 const BEFORE: Record<WindowTypography, ClearanceStats & { alphaStep: number; still: number }> = {
     horizontal: { overlap: 1.7105, visibleOverlap: 0.3664, overlapFrames: 0.521, alphaStep: 0.041, still: 0.105 },
@@ -276,14 +276,14 @@ describe('当前行与邻行的间隙', () => {
         it.each(TYPOGRAPHIES)('%s：邻行压进当前行的面积与帧数比改动前少得多，看得见的部分更少', typography => {
             const stats = measureAll(typography);
             const before = BEFORE[typography];
-            // 实测：面积 0.4% / 4.8% / 0.04%，帧数 6% / 18% / 1%，看得见的部分 0.03% / 1% / 0%（横 / 竖 / 纵横交错）。
+            // 實測：面積 0.4% / 4.8% / 0.04%，幀數 6% / 18% / 1%，看得見的部分 0.03% / 1% / 0%（橫 / 豎 / 縱橫交錯）。
             expect(stats.overlap).toBeLessThan(before.overlap * 0.1);
             expect(stats.overlapFrames).toBeLessThan(before.overlapFrames * 0.3);
             expect(stats.visibleOverlap).toBeLessThan(before.visibleOverlap * 0.02);
         }, 60_000);
 
         it.each(TYPOGRAPHIES)('%s：邻行的漂移不朝当前行走，当前行只在槽位附近绕小圈', typography => {
-            // 漂移 = 同一个窗口开 / 关漂移时行心之差（槽位、错落、放进画框都一样）。只看落定的帧。
+            // 漂移 = 同一個視窗開 / 關漂移時行心之差（槽位、錯落、放進畫框都一樣）。只看落定的幀。
             const moving = buildWindow(0, typography, MIXED, 0).window;
             const still = buildWindow(0, typography, MIXED, 0, 0).window;
             const vertical = typography === 'vertical';
@@ -298,11 +298,11 @@ describe('当前行与邻行的间隙', () => {
                     const dy = (a.y - b.y) / HEIGHT;
                     const label = `${typography} ${time.toFixed(2)} ${current}/${index}`;
                     if (index === current) {
-                        // 小圆的直径 + 绕行幅度（x 0.03、y 0.021）。
+                        // 小圓的直徑 + 繞行幅度（x 0.03、y 0.021）。
                         expect(Math.abs(dx), label).toBeLessThanOrEqual(2 * HOLD + 0.03 + 1e-6);
                         expect(Math.abs(dy), label).toBeLessThanOrEqual(2 * HOLD + 0.021 + 1e-6);
                     } else {
-                        // 横排与纵横交错：上一行在上、下一行在下；竖排右起：上一行在右、下一行在左。
+                        // 橫排與縱橫交錯：上一行在上、下一行在下；豎排右起：上一行在右、下一行在左。
                         const away = (index < current ? -1 : 1) * (vertical ? -1 : 1);
                         expect((vertical ? dx : dy) * away, label).toBeGreaterThanOrEqual(-1e-6);
                     }
@@ -316,7 +316,7 @@ describe('当前行与邻行的间隙', () => {
             let protectedSamples = 0;
             for (const typography of TYPOGRAPHIES) {
                 for (const profileIndex of PROFILES) {
-                    // 崩解加倍：邻字散进当前行的情况多一些。
+                    // 崩解加倍：鄰字散進當前行的情況多一些。
                     const { window, heroPx, decay } = buildWindow(profileIndex, typography, SONGS[1]!, 2);
                     const lines = SONGS[1]!;
                     for (let time = lines[0]!.startTime; time < lines[lines.length - 1]!.endTime; time += 0.2) {
@@ -325,7 +325,7 @@ describe('当前行与邻行的间隙', () => {
                         window.update(frameAt(time));
                         const ink = readInk(window, heroPx);
                         const starts = new Map(window.glyphTimes(current).map(({ glyphIndex, start }) => [glyphIndex, start]));
-                        // 还没开始崩解的当前字一定在墨迹框里。
+                        // 還沒開始崩解的當前字一定在墨跡框裡。
                         const hero = ink.filter(glyph => glyph.line === current && time < (starts.get(glyph.glyph) ?? 0) + decay.delay);
                         for (const other of ink) {
                             if (other.line === current || !hero.some(glyph => overlapFraction(glyph, other) >= 0.25)) continue;
@@ -333,7 +333,7 @@ describe('当前行与邻行的间隙', () => {
                             expect(other.alpha, `${typography} ${profileIndex} ${time.toFixed(1)}`).toBeLessThanOrEqual(lineAlpha * (PROTECT_FLOOR + 0.02));
                             protectedSamples += 1;
                         }
-                        // 当前行的字不被自己的框压暗：唱过的字至少是整行透明度 × 0.55 × 聚合完成的 1。
+                        // 當前行的字不被自己的框壓暗：唱過的字至少是整行透明度 × 0.55 × 聚合完成的 1。
                         for (const glyph of ink) {
                             if (glyph.line !== current || !starts.has(glyph.glyph) || time < starts.get(glyph.glyph)! + 0.5) continue;
                             if (time > starts.get(glyph.glyph)! + decay.delay) continue;
@@ -350,7 +350,7 @@ describe('当前行与邻行的间隙', () => {
             for (const profileIndex of [0, 40]) {
                 const { window } = buildWindow(profileIndex, typography, MIXED);
                 for (const item of MIXED) {
-                    // 光标换行的瞬间与各槽位起步的瞬间（离场的先走，当前行晚 0.3 秒，新来的晚 0.5–0.6 秒）。
+                    // 游標換行的瞬間與各槽位起步的瞬間（離場的先走，當前行晚 0.3 秒，新來的晚 0.5–0.6 秒）。
                     for (const lag of [0, 0.15, 0.3, 0.5, 0.6]) {
                         const t0 = item.startTime - 1.2 + lag;
                         window.update(frameAt(t0 - 1e-4));
@@ -388,7 +388,7 @@ describe('间隙的纯函数', () => {
         expect(awayDrift(-0.1, -1)).toBeCloseTo(-0.1 + 0.005, 3);
         expect(awayDrift(0.1, -1)).toBeLessThan(-0.09);
         expect(awayDrift(0.07, 0)).toBe(0.07);
-        // 权重一半时在原样与翻转之间。
+        // 權重一半時在原樣與翻轉之間。
         expect(awayDrift(-0.1, 0.5)).toBeCloseTo((awayDrift(-0.1, 1) - 0.1) / 2);
         for (let d = -0.05; d < 0.05; d += 0.0005) {
             expect(Math.abs(awayDrift(d + 0.0005, 1) - awayDrift(d, 1))).toBeLessThanOrEqual(0.0005 + 1e-9);
@@ -413,12 +413,12 @@ describe('间隙的纯函数', () => {
     it('protectionAt：框里为 1，渐变边外为 0，按那一行的转角看，自己那一行不算，权重相加封顶 1', () => {
         const box = { ...createProtectBox(), line: 2, x: 100, y: 50, cos: 1, sin: 0, halfW: 80, halfH: 20, margin: 10, weight: 1 };
         expect(protectionAt([box], 1, 1, 100, 50, 5)).toBe(1);
-        // 字的方块碰到墨迹框就算在里面：x = 100 + 80 + 5。
+        // 字的方塊碰到墨跡框就算在裡面：x = 100 + 80 + 5。
         expect(protectionAt([box], 1, 1, 185, 50, 5)).toBe(1);
         expect(protectionAt([box], 1, 1, 190, 50, 5)).toBeCloseTo(0.5);
         expect(protectionAt([box], 1, 1, 195, 50, 5)).toBe(0);
         expect(protectionAt([box], 1, 2, 100, 50, 5)).toBe(0);
-        // 渐变单调、连续。
+        // 漸變單調、連續。
         let previous = 1;
         for (let x = 180; x <= 200; x += 0.5) {
             const value = protectionAt([box], 1, 1, x, 50, 5);
@@ -426,11 +426,11 @@ describe('间隙的纯函数', () => {
             expect(previous - value).toBeLessThan(0.1);
             previous = value;
         }
-        // 转 90°：长边变成竖的。
+        // 轉 90°：長邊變成豎的。
         const turned = { ...box, cos: 0, sin: 1 };
         expect(protectionAt([turned], 1, 1, 100, 50 + 70, 5)).toBe(1);
         expect(protectionAt([turned], 1, 1, 100 + 70, 50, 5)).toBe(0);
-        // 交接：两个框各一半。
+        // 交接：兩個框各一半。
         const half = { ...box, weight: 0.5 };
         expect(protectionAt([half], 1, 1, 100, 50, 5)).toBeCloseTo(0.5);
         expect(protectionAt([half, { ...half, line: 3 }], 2, 1, 100, 50, 5)).toBeCloseTo(1);

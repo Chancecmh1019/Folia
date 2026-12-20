@@ -1,7 +1,7 @@
 // src/components/panelTab/controls/panelPictures.ts
 // When the player panel's small pictures of lyric styles and backgrounds are made. The panel lies
 // over the playing page, and making an image draws a second copy of a style as large as the window:
-// measured on a production build with a song playing, one such copy of 绘光, 凝彩 or 商籁 is a long
+// measured on a production build with a song playing, one such copy of 繪光, 凝彩 or 商籟 is a long
 // task of 90 to 110 ms in the middle of the lyrics, and a song change under an open picker made
 // eleven of them again. So while a song plays, images are made only for a picker that is open, and
 // a new theme (with AI themes, every song has one) reaches the pictures only when a picker opens.

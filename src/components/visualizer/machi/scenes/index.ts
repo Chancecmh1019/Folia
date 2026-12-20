@@ -5,7 +5,7 @@ import { STATION_SCENE } from './station/stationScene';
 import type { MachiSceneDefinition } from './types';
 
 // src/components/visualizer/machi/scenes/index.ts
-// 町景的场景表：场景 id → 场景定义。场景都跟运行时在同一个按需加载的块里。
+// 町景的場景表：場景 id → 場景定義。場景都跟執行時在同一個按需載入的塊裡。
 
 export const MACHI_SCENES: Record<MachiSceneId, MachiSceneDefinition> = {
     konbini: KONBINI_SCENE,

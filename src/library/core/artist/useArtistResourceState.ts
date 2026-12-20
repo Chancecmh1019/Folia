@@ -3,9 +3,9 @@ import type { LibraryArtistResource, LibraryArtistSnapshot } from './artist.cont
 import { createSnapshotGate, type SnapshotGate } from '../shared/snapshotGate';
 
 // src/library/core/artist/useArtistResourceState.ts
-// suite 订阅歌手资源的快照：紧急更新（详情、热门歌曲、状态）直接提交；专辑的后台分页放进 transition，
-// holdBackground 为真时（网格拖拽中）先暂存，flushHeld 时再提交——与集合资源的 useCollectionResourceState
-// 同一道门（core/shared/snapshotGate）。资源对象换了就在渲染期直接取新快照，不等 effect。
+// suite 訂閱歌手資源的快照：緊急更新（詳情、熱門歌曲、狀態）直接提交；專輯的後臺分頁放進 transition，
+// holdBackground 為真時（網格拖拽中）先暫存，flushHeld 時再提交——與集合資源的 useCollectionResourceState
+// 同一道門（core/shared/snapshotGate）。資源物件換了就在渲染期直接取新快照，不等 effect。
 
 type MirroredState = {
     resource: LibraryArtistResource | null;
@@ -41,7 +41,7 @@ export const useArtistResourceState = (
         });
         gateRef.current = gate;
         const unsubscribe = resource.subscribe(() => gate.offer(resource.getSnapshot()));
-        // 渲染与订阅之间可能已经有更新：订阅后补读一次。
+        // 渲染與訂閱之間可能已經有更新：訂閱後補讀一次。
         commit(resource.getSnapshot());
         return () => {
             unsubscribe();

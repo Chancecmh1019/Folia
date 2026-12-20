@@ -4,8 +4,8 @@ import { buildObsAppearanceFromShortcode, parseObsAiParams, parseObsWebParams } 
 import { buildObsSourceUrl, extractCfgFromInput } from '@/utils/obsUrl';
 
 // test/unit/obs/obsWebAppearance.test.ts
-// OBS web 外观：cfg shortcode 经 compressConfig→decompress→映射到 VisualizerRenderer props 的 round-trip，
-// 以及 URL 入参解析、导入剥壳、复制链接组装。
+// OBS web 外觀：cfg shortcode 經 compressConfig→decompress→對映到 VisualizerRenderer props 的 round-trip，
+// 以及 URL 入參解析、匯入剝殼、複製連結組裝。
 
 const sampleConfig = {
     theme: {
@@ -96,7 +96,7 @@ describe('buildObsAppearanceFromShortcode', () => {
 
     // An older link carries none of the above. Leaving each undefined is what lets the renderer apply
     // its own default, so a pre-existing OBS source keeps rendering exactly as it did.
-    // 用户 2026-11-08 定：配置码只加 OBS 页面看得到的；歌词画布的分辨率与抗锯齿在 OBS 页面看得到，进了配置码（短码 lrq）
+    // 使用者 2026-11-08 定：配置碼只加 OBS 頁面看得到的；歌詞畫布的解析度與抗鋸齒在 OBS 頁面看得到，進了配置碼（短碼 lrq）
     it('carries the lyric render quality, read into valid values', () => {
         const withQuality = compressConfig({ visualizerMode: 'monet', lyricRenderQuality: { scale: 1.5, antialias: 'on' } });
         expect(buildObsAppearanceFromShortcode(withQuality, { isDaylight: false, transparent: false }).lyricRenderQuality)
@@ -146,7 +146,7 @@ describe('buildObsAppearanceFromShortcode', () => {
 
     it('lets an explicit visualizer override win, ignoring an invalid one', () => {
         expect(buildObsAppearanceFromShortcode(shortcode, { isDaylight: false, transparent: true, visualizerOverride: 'classic' }).mode).toBe('classic');
-        // 非法覆盖回退到 cfg 的 mode
+        // 非法覆蓋回退到 cfg 的 mode
         expect(buildObsAppearanceFromShortcode(shortcode, { isDaylight: false, transparent: true, visualizerOverride: 'not-a-mode' }).mode).toBe('monet');
     });
 
@@ -196,7 +196,7 @@ describe('parseObsWebParams', () => {
         expect(p.host).toBe('localhost:9863');
         expect(p.cfg).toBe('folia-theme://abc');
         expect(p.isDaylight).toBe(true);
-        expect(p.transparent).toBe(false); // 缺省=显示背景
+        expect(p.transparent).toBe(false); // 預設=顯示背景
         expect(p.visualizer).toBe('cadenza');
     });
 
@@ -207,7 +207,7 @@ describe('parseObsWebParams', () => {
 
     it('defaults to dark + background (opaque), and transparent only when transparent=1', () => {
         expect(parseObsWebParams('').isDaylight).toBe(false);
-        expect(parseObsWebParams('').transparent).toBe(false); // 缺省当 transparent=0
+        expect(parseObsWebParams('').transparent).toBe(false); // 預設當 transparent=0
         expect(parseObsWebParams('?transparent=0').transparent).toBe(false);
         expect(parseObsWebParams('?transparent=1').transparent).toBe(true);
     });
@@ -299,7 +299,7 @@ describe('buildObsSourceUrl', () => {
         expect(url.searchParams.get('host')).toBe('localhost:9863');
         expect(url.searchParams.has('cfg')).toBe(false);
         expect(url.hash).toBe('#cfg=folia-theme%3A%2F%2Fabc');
-        // round-trip：从组装的 URL 再剥回 cfg。
+        // round-trip：從組裝的 URL 再剝回 cfg。
         expect(extractCfgFromInput(url.href)).toBe('folia-theme://abc');
     });
 

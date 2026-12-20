@@ -3,8 +3,8 @@ import type { LibraryHomeActionsController, LibraryHomeActionsSnapshot } from '.
 import { homeScanPercent, isHomeImportBusy } from './homeSources';
 
 // src/library/core/home/useLibraryHomeActions.ts
-// 首页动作控制器的绑定：订阅快照（哪个导入在进行、扫描进度），给出三个导入按钮共用的「忙」与扫描百分比。
-// 订阅本身让控制器开始听扫描进度（最后一个订阅者离开时停）。
+// 首頁動作控制器的繫結：訂閱快照（哪個匯入在進行、掃描進度），給出三個匯入按鈕共用的「忙」與掃描百分比。
+// 訂閱本身讓控制器開始聽掃描進度（最後一個訂閱者離開時停）。
 
 export const useLibraryHomeActions = (controller: LibraryHomeActionsController): {
     snapshot: LibraryHomeActionsSnapshot;

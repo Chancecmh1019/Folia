@@ -3,7 +3,7 @@
 export interface PixiDisplayNode {
     children?: PixiDisplayNode[];
     visible?: boolean;
-    /** Graphics 的 GraphicsContext：大号（不走合批）的 context 各自持有 batcher 与顶点 / 索引缓冲。 */
+    /** Graphics 的 GraphicsContext：大號（不走合批）的 context 各自持有 batcher 與頂點 / 索引緩衝。 */
     context?: { unload?: () => void };
     unload?: () => void;
     destroy?: () => void;
@@ -14,8 +14,8 @@ export const unloadPixiDisplayTree = (root: PixiDisplayNode) => {
     while (stack.length > 0) {
         const node = stack.pop()!;
         if (node.children?.length) stack.push(...node.children);
-        // Graphics.unload() 只放视图自己的批数据，缓冲挂在 context 上，要单独 unload；再画到它时 Pixi 自动重建、重传。
-        // 共享的 context 也只是被迫重传一次，不会画错。
+        // Graphics.unload() 只放檢視自己的批資料，緩衝掛在 context 上，要單獨 unload；再畫到它時 Pixi 自動重建、重傳。
+        // 共享的 context 也只是被迫重傳一次，不會畫錯。
         node.context?.unload?.();
         node.unload?.();
     }
@@ -29,14 +29,14 @@ export const setPixiDisplayTreeVisibility = (root: PixiDisplayNode, visible: boo
 };
 
 /**
- * 销毁整棵显示树，Graphics 自建的 GraphicsContext 一并销毁，构造时传进来的共享 context 不动。
- * 不能用 destroy({ children: true })：Container 会把这份选项原样传给子节点，而 Pixi 8 的 Graphics.destroy
- * 只要收到选项对象、却没写 context: true，就不销毁自建的 context，它的 GPU 批数据要等 Pixi 的 GC 空闲 60 秒才收；
- * 写 context: true 又会把共享的 context 一起销毁。所以逐个节点不带参数 destroy()——Graphics 只在这时按归属销毁
- * 自建的 context；其余节点不带参数与 { children: true } 一样，都不动纹理。
+ * 銷燬整棵顯示樹，Graphics 自建的 GraphicsContext 一併銷燬，構造時傳進來的共享 context 不動。
+ * 不能用 destroy({ children: true })：Container 會把這份選項原樣傳給子節點，而 Pixi 8 的 Graphics.destroy
+ * 只要收到選項物件、卻沒寫 context: true，就不銷燬自建的 context，它的 GPU 批資料要等 Pixi 的 GC 空閒 60 秒才收；
+ * 寫 context: true 又會把共享的 context 一起銷燬。所以逐個節點不帶引數 destroy()——Graphics 只在這時按歸屬銷燬
+ * 自建的 context；其餘節點不帶引數與 { children: true } 一樣，都不動紋理。
  */
 export const destroyPixiDisplayTree = (root: PixiDisplayNode) => {
-    // 先序收集再倒着销毁：子节点总在父节点之前，父节点 destroy() 时已经没有子节点要处理。
+    // 先序收集再倒著銷燬：子節點總在父節點之前，父節點 destroy() 時已經沒有子節點要處理。
     const order: PixiDisplayNode[] = [];
     const stack = [root];
     while (stack.length > 0) {

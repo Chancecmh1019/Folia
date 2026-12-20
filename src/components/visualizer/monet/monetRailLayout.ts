@@ -6,7 +6,7 @@ import { buildMonetLayoutCacheKey, measureMonetLineLayout, type MonetLineLayoutI
 import { rememberBounded } from '../../../utils/textMeasureCache';
 
 // src/components/visualizer/monet/monetRailLayout.ts
-// Monet 歌词栏的排布：栏尺寸与间距常量、行色调与状态、可滚动条目、测量缓存，以及按固定轨道算出的行位置。
+// Monet 歌詞欄的排布：欄尺寸與間距常量、行色調與狀態、可捲軸目、測量快取，以及按固定軌道算出的行位置。
 
 export interface MonetRailSize {
     width: number;

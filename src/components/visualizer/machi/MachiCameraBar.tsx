@@ -32,13 +32,13 @@ import {
 } from './types';
 
 // src/components/visualizer/machi/MachiCameraBar.tsx
-// 播放页上町景的取景控制条（像游戏里的拍照模式）：画面上叠取景框的四角、三分线和画面中心（镜头绕着转、对焦“画面中心”
-// 对的那一点）；底部一条半透明的横条分三页：视角（默认构图 / 自定义，正在画的这个场景的五个滑块，一动就固定成自定义
-// 视角；默认构图下滑块从默认构图读、从默认构图改起）、对焦与光圈（光圈、对焦在哪、手动对焦的前后、清晰范围、景深强度、
-// 移轴）、运镜（开关、快慢）。右端是这一页的复位和收起。改的都是 tuning 里的同一套值（和设置面板一样）：滑块拖动时只经
-// onPreview 推给画面，松手（指针抬起、键盘改完）再 onCommit 存下，免得每动一格都写存储、整个应用跟着重渲染；
-// 选项和开关一点就经 onTuningChange 存。横条放在底部字幕的位置（开着时字幕让开），跟字幕一样让开播放页底部的控制条。
-// 横条的控件用设置窗口的那套（kit），颜色固定成深色玻璃上的浅色字，不跟主题的明暗走。
+// 播放頁上町景的取景控制條（像遊戲裡的拍照模式）：畫面上疊取景框的四角、三分線和畫面中心（鏡頭繞著轉、對焦“畫面中心”
+// 對的那一點）；底部一條半透明的橫條分三頁：視角（預設構圖 / 自定義，正在畫的這個場景的五個滑塊，一動就固定成自定義
+// 視角；預設構圖下滑塊從預設構圖讀、從預設構圖改起）、對焦與光圈（光圈、對焦在哪、手動對焦的前後、清晰範圍、景深強度、
+// 移軸）、運鏡（開關、快慢）。右端是這一頁的復位和收起。改的都是 tuning 裡的同一套值（和設定面板一樣）：滑塊拖動時只經
+// onPreview 推給畫面，鬆手（指標抬起、鍵盤改完）再 onCommit 存下，免得每動一格都寫儲存、整個應用跟著重渲染；
+// 選項和開關一點就經 onTuningChange 存。橫條放在底部字幕的位置（開著時字幕讓開），跟字幕一樣讓開播放頁底部的控制條。
+// 橫條的控制元件用設定視窗的那套（kit），顏色固定成深色玻璃上的淺色字，不跟主題的明暗走。
 
 type BarTab = 'view' | 'lens' | 'motion';
 
@@ -48,27 +48,27 @@ const TABS: { id: BarTab; labelKey: string }[] = [
     { id: 'motion', labelKey: 'options.machiCameraBarMotion' },
 ];
 
-/** 上次停在哪一页：收起再打开还在那一页。 */
+/** 上次停在哪一頁：收起再開啟還在那一頁。 */
 let lastTab: BarTab = 'view';
 
 interface MachiCameraBarProps {
     tuning: MachiTuning;
-    /** 正在画的场景：视角的滑块调它那一份。 */
+    /** 正在畫的場景：視角的滑塊調它那一份。 */
     scene: MachiSceneId;
     theme: Theme;
     t: (key: string) => string;
-    /** 播放页底部的控制条藏着没有：横条按它让位。 */
+    /** 播放頁底部的控制條藏著沒有：橫條按它讓位。 */
     isPlayerChromeHidden: boolean;
-    /** 滑块拖动中：只推给画面，不存。 */
+    /** 滑塊拖動中：只推給畫面，不存。 */
     onPreview: (patch: Partial<MachiTuning>) => void;
-    /** 滑块松手：把拖动中的改动存下。 */
+    /** 滑塊鬆手：把拖動中的改動存下。 */
     onCommit: () => void;
-    /** 选项、开关、复位：立即存下。 */
+    /** 選項、開關、復位：立即存下。 */
     onTuningChange: (patch: Partial<MachiTuning>) => void;
     onClose: () => void;
 }
 
-/** 一格：上面一行是名字和读数，下面是滑块（名字包着整格，滑块读得出自己叫什么）。 */
+/** 一格：上面一行是名字和讀數，下面是滑塊（名字包著整格，滑塊讀得出自己叫什麼）。 */
 const BarSlider: React.FC<{ label: string } & React.ComponentProps<typeof Slider>> = ({ label, ...slider }) => (
     <label className="flex min-w-0 flex-wrap items-center gap-x-2">
         <span className={`text-[12px] text-[color:var(--st-t2)]${slider.disabled ? ' opacity-40' : ''}`}>{label}</span>
@@ -76,7 +76,7 @@ const BarSlider: React.FC<{ label: string } & React.ComponentProps<typeof Slider
     </label>
 );
 
-/** 一格里放的是一组选择（或开关）：名字在上，控件在下。 */
+/** 一格里放的是一組選擇（或開關）：名字在上，控制元件在下。 */
 const BarChoice: React.FC<{ label: string; labelId?: string; children: React.ReactNode }> = ({ label, labelId, children }) => (
     <div className="flex min-w-0 flex-col gap-1.5">
         <span id={labelId} className="text-[12px] text-[color:var(--st-t2)]">{label}</span>
@@ -84,7 +84,7 @@ const BarChoice: React.FC<{ label: string; labelId?: string; children: React.Rea
     </div>
 );
 
-/** 取景框：四角、三分线、画面中心的准星。 */
+/** 取景框：四角、三分線、畫面中心的準星。 */
 const Viewfinder: React.FC = () => (
     <div aria-hidden className="pointer-events-none absolute inset-0">
         {[['left-6 top-6', 'border-l-2 border-t-2'], ['right-6 top-6', 'border-r-2 border-t-2'], ['bottom-6 left-6', 'border-b-2 border-l-2'], ['bottom-6 right-6', 'border-b-2 border-r-2']].map(([place, sides]) => (
@@ -104,10 +104,10 @@ const MachiCameraBar: React.FC<MachiCameraBarProps> = ({ tuning, scene, theme, t
     const [tab, setTab] = useState<BarTab>(lastTab);
     const motionLabelId = useId();
     const bottom = usePlayerSubtitleBottomPx(isPlayerChromeHidden);
-    // 默认构图下画面就是默认构图：滑块从它读，拖哪一项就从它改起（不是存着的旧自定义视角，不然一拖画面会跳过去）。
+    // 預設構圖下畫面就是預設構圖：滑塊從它讀，拖哪一項就從它改起（不是存著的舊自定義視角，不然一拖畫面會跳過去）。
     const view = tuning.camera === 'custom' ? tuning.views[scene] : DEFAULT_MACHI_VIEW;
     const setView = (next: MachiCameraView) => onPreview({ camera: 'custom', views: { ...tuning.views, [scene]: next } });
-    // 指针在哪抬起都算松手（拖出滑块外抬起时滑块自己不一定收得到）。
+    // 指標在哪抬起都算鬆手（拖出滑塊外抬起時滑塊自己不一定收得到）。
     useEffect(() => {
         window.addEventListener('pointerup', onCommit);
         return () => window.removeEventListener('pointerup', onCommit);
@@ -128,7 +128,7 @@ const MachiCameraBar: React.FC<MachiCameraBarProps> = ({ tuning, scene, theme, t
         }
     };
     const dofOff = tuning.dof === 0;
-    // 深色玻璃上的浅色字：kit 的颜色变量按深色算，文字色不跟主题走。
+    // 深色玻璃上的淺色字：kit 的顏色變數按深色算，文字色不跟主題走。
     const tokens = { ...settingsTokens(false, theme), '--text-primary': '#f4f4f5' } as React.CSSProperties;
 
     return (
@@ -141,15 +141,15 @@ const MachiCameraBar: React.FC<MachiCameraBarProps> = ({ tuning, scene, theme, t
                         aria-label={t('options.machiCameraBar')}
                         style={tokens}
                         className="pointer-events-auto w-full max-w-[920px] rounded-2xl border border-white/10 bg-[rgba(18,18,20,0.74)] text-[13px] text-[color:var(--st-t1)] shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl"
-                        // Esc 收起（只在焦点在横条里时：别处的 Esc 还归原来的用处）；空格、回车是横条里按钮和开关的，
-                        // 不让播放页的全局快捷键拿去暂停。
+                        // Esc 收起（只在焦點在橫條裡時：別處的 Esc 還歸原來的用處）；空格、回車是橫條裡按鈕和開關的，
+                        // 不讓播放頁的全域性快捷鍵拿去暫停。
                         onKeyDown={event => {
                             if (event.key === ' ' || event.key === 'Enter') event.stopPropagation();
                             if (event.key !== 'Escape') return;
                             event.stopPropagation();
                             onClose();
                         }}
-                        // 键盘改完一格：存下。
+                        // 鍵盤改完一格：存下。
                         onKeyUp={onCommit}
                     >
                         <Tabs

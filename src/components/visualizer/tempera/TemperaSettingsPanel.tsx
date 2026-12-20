@@ -9,10 +9,10 @@ import { resolveTemperaPalette } from './temperaPalette';
 
 // src/components/visualizer/tempera/TemperaSettingsPanel.tsx
 // Keeps Tempera's tuning controls adjacent to the mode implementation: seven groups of the settings kit
-// (渲染一组是分辨率 / 抗锯齿，#929).
+// (渲染一組是解析度 / 抗鋸齒，#929).
 const IMAGE_GROUP: SettingsGroupDef = { id: 'vis-tempera-image', titleKey: 'options.temperaImageSection' };
 const QUALITY_GROUP: SettingsGroupDef = { id: 'vis-tempera-quality', titleKey: 'options.temperaQualitySection' };
-/** 分辨率倍数（乘在上面的纹理分辨率上）与抗锯齿，默认跟随「动画与性能」的全局挡位（#929）。 */
+/** 解析度倍數（乘在上面的紋理解析度上）與抗鋸齒，預設跟隨「動畫與效能」的全域性擋位（#929）。 */
 const RENDER_GROUP: SettingsGroupDef = { id: 'vis-tempera-render', titleKey: 'options.lyricRenderSection' };
 const MOTION_GROUP: SettingsGroupDef = { id: 'vis-tempera-motion', titleKey: 'options.temperaMotionSection' };
 const POST_PROCESS_GROUP: SettingsGroupDef = { id: 'vis-tempera-post-process', titleKey: 'options.temperaPostProcessSection' };
@@ -30,7 +30,7 @@ const MOTION_CONTROLS: Array<{ key: Extract<keyof TemperaTuning, 'cameraIntensit
     { key: 'glyphMotion', labelKey: 'options.temperaGlyphMotion' },
 ];
 
-/** 墨染奥行's three strengths; its ink takes the beat effect's own strength in 智能动感. */
+/** 墨染奧行's three strengths; its ink takes the beat effect's own strength in 智慧動感. */
 const DEPTH_CONTROLS: Array<{ key: Extract<keyof TemperaTuning, 'depthOfField' | 'depthPan' | 'glyphDepth'>; labelKey: string }> = [
     { key: 'depthOfField', labelKey: 'options.temperaDepthOfField' },
     { key: 'depthPan', labelKey: 'options.temperaDepthPan' },

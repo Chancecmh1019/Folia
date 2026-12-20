@@ -1,10 +1,10 @@
 import { expect, test } from './fixtures';
 
 // test/component/lyricSegmentationSurface.spec.ts
-// 命令面板 body 的高度是一条硬契约（见 test/ui/commandPaletteSizing.spec.ts）。歌词分词面板是
-// 唯一内容长度跟歌词走、没有上限的新 surface，所以这里单独把「装满也撑不开」量出来。
+// 命令面板 body 的高度是一條硬契約（見 test/ui/commandPaletteSizing.spec.ts）。歌詞分詞面板是
+// 唯一內容長度跟歌詞走、沒有上限的新 surface，所以這裡單獨把「裝滿也撐不開」量出來。
 //
-// 走组件探针而不是整应用：整应用的夹具只塞了歌曲，没有已加载的歌词，那条路径量到的是空态。
+// 走元件探針而不是整應用：整應用的夾具只塞了歌曲，沒有已載入的歌詞，那條路徑量到的是空態。
 
 const body = '[data-probe-body]';
 
@@ -15,11 +15,11 @@ test('预览再长也不会撑开固定高度的 body', async ({ mount, page }) 
     const box = await page.locator(body).boundingBox();
     expect(box).not.toBeNull();
 
-    // 盒子自身钉在 min(496px, 50vh)。
+    // 盒子自身釘在 min(496px, 50vh)。
     const viewportHeight = page.viewportSize()!.height;
     expect(Math.round(box!.height)).toBe(Math.min(496, Math.round(viewportHeight / 2)));
 
-    // 而且它自己不滚动：滚动发生在内部那一层，否则动作行和导入框会被推出视野。
+    // 而且它自己不滾動：滾動發生在內部那一層，否則動作行和匯入框會被推出視野。
     const scroll = await page.locator(body).evaluate(node => ({
         scrollHeight: node.scrollHeight,
         clientHeight: node.clientHeight,
@@ -33,22 +33,22 @@ test('AI 跑完后按钮回到可用状态，不会永远转圈', async ({ mount
         contentType: 'application/json',
         body: JSON.stringify({ error: 'Mock segmentation failure' }),
     }));
-    // 探针页开着 StrictMode，effect 会 mount → cleanup → mount。isMountedRef 的 setup 一旦漏掉
-    // 重新置 true，cleanup 写下的 false 就会伴随组件整个生命周期，于是进度不动、结果不保存、
-    // finally 也不复位——按钮永远停在「取消 · Ns」。这条就是钉住那个失效模式。
+    // 探針頁開著 StrictMode，effect 會 mount → cleanup → mount。isMountedRef 的 setup 一旦漏掉
+    // 重新置 true，cleanup 寫下的 false 就會伴隨元件整個生命週期，於是進度不動、結果不儲存、
+    // finally 也不復位——按鈕永遠停在「取消 · Ns」。這條就是釘住那個失效模式。
     //
-    // 探针没有 electron bridge，所以走 /api/segment-lyrics，这里显式 mock 每批快速失败，
-    // 不调用真实 AI。失败与否不重要，重要的是跑完之后按钮必须回到初始态。
+    // 探針沒有 electron bridge，所以走 /api/segment-lyrics，這裡顯式 mock 每批快速失敗，
+    // 不呼叫真實 AI。失敗與否不重要，重要的是跑完之後按鈕必須回到初始態。
     const component = await mount('lyricSegmentationSurface');
     const aiButton = component.getByRole('button', { name: /Segment with AI|Cancel/ });
     await expect(aiButton).toHaveText(/Segment with AI/);
 
     await aiButton.click();
 
-    // 转圈期间标签是「Cancel · Ns」；结束后必须变回去。
+    // 轉圈期間標籤是「Cancel · Ns」；結束後必須變回去。
     await expect(aiButton).toHaveText(/Segment with AI/, { timeout: 30_000 });
     await expect(aiButton).toBeEnabled();
-    // 全部批次失败时要给出错误，而不是静默什么都不做。
+    // 全部批次失敗時要給出錯誤，而不是靜默什麼都不做。
     await expect(page.locator('[data-probe-body] .text-red-400')).toBeVisible();
 });
 

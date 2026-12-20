@@ -6,9 +6,9 @@ import BravaisSeamAbout from './BravaisSeamAbout';
 import './bravaisArtist.css';
 
 // src/library/suites/bravais/BravaisSeamArtist.tsx
-// 完整信息条里歌手页的「关于艺术家」（设计稿 §10.4「缝承载 ArtistGridView 的信息」）：像书勒口上的作者简介——
-// 不加小节标题，头像与名字（下面一行别名）作为署名，简介是正文（截断 + 展开 / 收起，与集合页的描述共用 BravaisSeamAbout），
-// 统计（「N 首歌 · M 张专辑」）是最后一行附注；元数据行与它相同时缝不再重复显示（BravaisSeamContent）。文案都由 surface 翻译好。
+// 完整資訊條裡歌手頁的「關於藝術家」（設計稿 §10.4「縫承載 ArtistGridView 的資訊」）：像書勒口上的作者簡介——
+// 不加小節標題，頭像與名字（下面一行別名）作為署名，簡介是正文（截斷 + 展開 / 收起，與集合頁的描述共用 BravaisSeamAbout），
+// 統計（「N 首歌 · M 張專輯」）是最後一行附註；後設資料行與它相同時縫不再重複顯示（BravaisSeamContent）。文案都由 surface 翻譯好。
 
 const AVATAR_PX = 40;
 

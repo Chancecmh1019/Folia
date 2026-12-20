@@ -18,22 +18,22 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/collectionGrid.probe.tsx
 
 /**
- * 歌单页（真实的 GridView）的三件事。
+ * 歌單頁（真實的 GridView）的三件事。
  *
- * 一，歌曲分批到达。在线歌单是一页一页读的：先显示第一页，其余的在后台补上，YouTube Music
- * 一页只有 15 或 100 首，一张大歌单要补很多次。这里的歌由探针给（探针自己的集合资源），按一次
- * 按钮多给一页，和后台补齐对网格来说是一回事：卡片数变多，已有的卡片位置不变。“还在到达”
- * 打开时，网格把自己当作还没读完；“读取失败”打开时，给它的歌算作没读全，也不会再来。
+ * 一，歌曲分批到達。線上歌單是一頁一頁讀的：先顯示第一頁，其餘的在後臺補上，YouTube Music
+ * 一頁只有 15 或 100 首，一張大歌單要補很多次。這裡的歌由探針給（探針自己的集合資源），按一次
+ * 按鈕多給一頁，和後臺補齊對網格來說是一回事：卡片數變多，已有的卡片位置不變。“還在到達”
+ * 開啟時，網格把自己當作還沒讀完；“讀取失敗”開啟時，給它的歌算作沒讀全，也不會再來。
  *
- * 二，“定位正在播放的歌”。探针把这一页登记成正在看的那一页，按钮让某一首成为正在播放的歌；
- * 页面右下角的定位按钮（列表面板里还有一个）只在这一页已有的卡片里找，按下就回答，不等，也不去别的歌单；
- * 状态栏的话、还没人回答的提问都能在这里看到。“3000 首”用来量大歌单上按下到卡片居中的时间。
+ * 二，“定位正在播放的歌”。探針把這一頁登記成正在看的那一頁，按鈕讓某一首成為正在播放的歌；
+ * 頁面右下角的定位按鈕（列表面板裡還有一個）只在這一頁已有的卡片裡找，按下就回答，不等，也不去別的歌單；
+ * 狀態列的話、還沒人回答的提問都能在這裡看到。“3000 首”用來量大歌單上按下到卡片居中的時間。
  *
- * 三，第二张歌单“Loaded Playlist”：它的歌不由探针给，由在线集合资源（宿主给歌单页的那一种）向一个假平台一页
- * 一页读（和读 YouTube Music、网易云的歌单是同一段代码）。每一次读取都被探针扣着，按“放行”
- * 才答（开发环境下页面的读取会启动两次，所以同一页可能被读两次，一起放行）。
- * “从 Loaded Playlist 播放”让队列算作从那张歌单开始；“回到开始播放的歌单”是播放器封面上那个按钮做的事
- * （`locatePlayingSong`）：换到 Loaded Playlist 去找，歌还没读到之前页面不该说“没有”。
+ * 三，第二張歌單“Loaded Playlist”：它的歌不由探針給，由線上集合資源（宿主給歌單頁的那一種）向一個假平臺一頁
+ * 一頁讀（和讀 YouTube Music、網易雲的歌單是同一段程式碼）。每一次讀取都被探針扣著，按“放行”
+ * 才答（開發環境下頁面的讀取會啟動兩次，所以同一頁可能被讀兩次，一起放行）。
+ * “從 Loaded Playlist 播放”讓佇列算作從那張歌單開始；“回到開始播放的歌單”是播放器封面上那個按鈕做的事
+ * （`locatePlayingSong`）：換到 Loaded Playlist 去找，歌還沒讀到之前頁面不該說“沒有”。
  */
 
 const PLAYLIST = {
@@ -143,9 +143,9 @@ const createGivenResource = (): CollectionResource & { give: (tracks: SongResult
 const CollectionGridProbe: React.FC = () => {
     const [count, setCount] = React.useState(FIRST_PAGE);
     const [isArriving, setIsArriving] = React.useState(false);
-    // 给这一页的歌没读全（Navidrome 的页面就是这样拿歌的：读取失败时，给它的可能只是一部分，或一首都没有）。
+    // 給這一頁的歌沒讀全（Navidrome 的頁面就是這樣拿歌的：讀取失敗時，給它的可能只是一部分，或一首都沒有）。
     const [hasGivenFailed, setHasGivenFailed] = React.useState(false);
-    // 每按一次“歌单变了”加一：Loaded Playlist 的歌曲数变了，页面会自己把它重读一遍。
+    // 每按一次“歌單變了”加一：Loaded Playlist 的歌曲數變了，頁面會自己把它重讀一遍。
     const [loadedChanges, setLoadedChanges] = React.useState(0);
     const loaded = React.useMemo(() => (loadedChanges === 0 ? LOADED : { ...LOADED, trackCount: LOADED_TOTAL + loadedChanges }), [loadedChanges]);
     const tracks = React.useMemo(() => Array.from({ length: count }, (_, index) => makeTrack(index)), [count]);
@@ -197,30 +197,30 @@ const CollectionGridProbe: React.FC = () => {
             data-probe-held={held}
             data-probe-read={readUpTo}
         >
-            {/* 工具条必须在网格之上：GridView 是 fixed inset-0 z-[110]。 */}
+            {/* 工具條必須在網格之上：GridView 是 fixed inset-0 z-[110]。 */}
             <div className="flex flex-wrap items-center gap-2 p-4" style={{ position: 'relative', zIndex: 200 }}>
                 <button type="button" data-probe-add-page className={buttonClass} onClick={() => setCount(current => current + PAGE)}>
-                    再到一页（{PAGE} 首）
+                    再到一頁（{PAGE} 首）
                 </button>
                 <button type="button" data-probe-arriving={isArriving ? 'on' : 'off'} className={buttonClass} onClick={() => setIsArriving(current => !current)}>
-                    还在到达：{isArriving ? '是' : '否'}
+                    還在到達：{isArriving ? '是' : '否'}
                 </button>
                 <button type="button" data-probe-given-failed={hasGivenFailed ? 'on' : 'off'} className={buttonClass} onClick={() => setHasGivenFailed(current => !current)}>
-                    读取失败：{hasGivenFailed ? '是' : '否'}
+                    讀取失敗：{hasGivenFailed ? '是' : '否'}
                 </button>
                 {PLAYABLE.map(index => (
                     <button key={index} type="button" data-probe-play={index} className={buttonClass} onClick={() => usePlaybackStore.setState({ currentSong: makeTrack(index), playQueue: [makeTrack(index)] })}>
                         播放第 {index} 首
                     </button>
                 ))}
-                {/* 问的是另一张歌单的页面：这一页不该动，也不该替它回答。 */}
+                {/* 問的是另一張歌單的頁面：這一頁不該動，也不該替它回答。 */}
                 <button
                     type="button"
                     data-probe-ask-another
                     className={buttonClass}
                     onClick={() => usePlayingSongLocatorStore.getState().setRequest({ nonce: -1, collectionKey: 'online:playlist:another', songKey: getPlaybackSongKey(makeTrack(5)), waits: true })}
                 >
-                    问另一页
+                    問另一頁
                 </button>
                 {PLAYABLE_FROM_LOADED.map(index => (
                     <button
@@ -233,31 +233,31 @@ const CollectionGridProbe: React.FC = () => {
                             usePlaybackStore.setState({ currentSong: makeTrack(index), playQueue: [makeTrack(index)] });
                         }}
                     >
-                        从 Loaded Playlist 播放第 {index} 首
+                        從 Loaded Playlist 播放第 {index} 首
                     </button>
                 ))}
-                {/* 播放器封面上的“来自某歌单”按钮做的事：回到队列开始的那张歌单。 */}
+                {/* 播放器封面上的“來自某歌單”按鈕做的事：回到佇列開始的那張歌單。 */}
                 <button type="button" data-probe-go-to-source className={buttonClass} onClick={locatePlayingSong}>
-                    回到开始播放的歌单
+                    回到開始播放的歌單
                 </button>
-                {/* 筛选框归命令面板管，这里没有面板：直接把筛选词交给页面登记的那个入口。 */}
+                {/* 篩選框歸命令面板管，這裡沒有面板：直接把篩選詞交給頁面登記的那個入口。 */}
                 <button type="button" data-probe-filter className={buttonClass} onClick={() => useAppViewStore.getState().commandFilter?.setQuery('Track 03')}>
-                    筛选“Track 03”
+                    篩選“Track 03”
                 </button>
                 <button type="button" data-probe-many className={buttonClass} onClick={() => setCount(MANY)}>
                     {MANY} 首
                 </button>
                 <button type="button" data-probe-release className={buttonClass} disabled={held === 0} onClick={() => [...heldReads].forEach(letGo => letGo())}>
-                    放行（扣着 {held} 次读取）
+                    放行（扣着 {held} 次讀取）
                 </button>
-                {/* 之后放行的读取都失败：补齐重试几次后放弃，歌单停在没读完的地方。 */}
+                {/* 之後放行的讀取都失敗：補齊重試幾次後放棄，歌單停在沒讀完的地方。 */}
                 <button type="button" data-probe-refuse-reads className={buttonClass} onClick={() => { refusesReads = true; }}>
-                    之后的读取都失败
+                    之後的讀取都失敗
                 </button>
                 <button type="button" data-probe-change-loaded className={buttonClass} onClick={() => setLoadedChanges(count => count + 1)}>
-                    Loaded Playlist 变了
+                    Loaded Playlist 變了
                 </button>
-                <span className="text-xs opacity-60">现在 {count} 首 · 正在看 {isLoadedOpen ? 'Loaded Playlist' : 'Paged Playlist'}</span>
+                <span className="text-xs opacity-60">現在 {count} 首 · 正在看 {isLoadedOpen ? 'Loaded Playlist' : 'Paged Playlist'}</span>
             </div>
             {isLoadedOpen ? (
                 <GridView

@@ -4,8 +4,8 @@ import { getPlaybackSongKey } from '../../../../utils/appPlaybackGuards';
 import { fmLookaheadWanted, topUpPersonalFm } from './personalFmLookahead';
 
 // src/components/app/playback/start/usePersonalFmLookahead.ts
-// 私人 FM 里正在播放的歌一落到队列最后两首就提前续一批（personalFmLookahead.ts）。每首歌最多试一次：
-// 电台给回来的全是队列里已有的歌时，不对同一首反复请求，留给「下一首」自己再续。舞台接管播放时不续。
+// 私人 FM 里正在播放的歌一落到佇列最後兩首就提前續一批（personalFmLookahead.ts）。每首歌最多試一次：
+// 電臺給回來的全是佇列裡已有的歌時，不對同一首反覆請求，留給「下一首」自己再續。舞臺接管播放時不續。
 
 export function usePersonalFmLookahead(isNowPlayingStageActive: boolean) {
     const isFmMode = usePlaybackStore(state => state.isFmMode);

@@ -7,8 +7,8 @@ import {
 import { answerLxRequest } from '../../../sources/lxmusic/main/sandboxHost';
 
 // test/unit/lxmusic/rateLimit.test.ts
-// 洛雪出口的三道限制：每秒请求数（按主机、按模组）、同时在途数（排队与拒绝）、音频回答的字节上限与空闲超时。
-// 时间都是假的（vi.useFakeTimers），没有一个请求真的发出去。
+// 洛雪出口的三道限制：每秒請求數（按主機、按模組）、同時在途數（排隊與拒絕）、音訊回答的位元組上限與空閒超時。
+// 時間都是假的（vi.useFakeTimers），沒有一個請求真的發出去。
 
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });

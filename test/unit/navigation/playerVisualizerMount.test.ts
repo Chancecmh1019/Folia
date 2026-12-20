@@ -3,7 +3,7 @@ import { buildHomeSurfacePresentation } from '../../../src/components/app/presen
 import { shouldMountPlayerVisualizer } from '../../../src/components/app/presentation/playerVisualizerMount';
 
 // test/unit/navigation/playerVisualizerMount.test.ts
-// App 背景层 visualizer 的挂载条件：Lattice 的既有条件不变，再加「首页显示着 + stage 报遮挡 + 已稳定」时卸载（B6b）。
+// App 背景層 visualizer 的掛載條件：Lattice 的既有條件不變，再加「首頁顯示著 + stage 報遮擋 + 已穩定」時解除安裝（B6b）。
 
 type Case = {
     currentView: string;
@@ -14,7 +14,7 @@ type Case = {
     hasLibraryOcclusionSettled: boolean;
 };
 
-/** 走 App 的真实组装：shouldRevealHomeSurface 来自 buildHomeSurfacePresentation。 */
+/** 走 App 的真實組裝：shouldRevealHomeSurface 來自 buildHomeSurfacePresentation。 */
 const mounts = ({
     currentView,
     isSettingsModalOpen = false,
@@ -56,12 +56,12 @@ describe('shouldMountPlayerVisualizer', () => {
         expect(mounts({ currentView: 'home', isPanelOpen: true, ...occluded })).toBe(true);
     });
 
-    // 2026-10-09：设置弹窗盖着首页时墙仍显示在半透明遮罩下面，透出来的是墙不是播放页：实色墙照旧遮挡，不重挂。
+    // 2026-10-09：設定彈窗蓋著首頁時牆仍顯示在半透明遮罩下面，透出來的是牆不是播放頁：實色牆照舊遮擋，不重掛。
     it('stays unmounted under the settings dialog over a solid home', () => {
         const occluded = { libraryOccludesPlayer: true, hasLibraryOcclusionSettled: true };
         expect(mounts({ currentView: 'home', isSettingsModalOpen: true, ...occluded })).toBe(false);
         expect(mounts({ currentView: 'home', isSettingsModalOpen: true, libraryOccludesPlayer: false, hasLibraryOcclusionSettled: false })).toBe(true);
-        // 播放页上打开设置不受影响。
+        // 播放頁上開啟設定不受影響。
         expect(mounts({ currentView: 'player', isSettingsModalOpen: true, ...occluded })).toBe(true);
     });
 
@@ -70,7 +70,7 @@ describe('shouldMountPlayerVisualizer', () => {
             for (const hasLibraryOcclusionSettled of [false, true]) {
                 const library = { libraryOccludesPlayer, hasLibraryOcclusionSettled };
                 expect(mounts({ currentView: 'lattice', hasLatticeExited: false, ...library })).toBe(false);
-                // 刚离开 Lattice、退出动画还没结束。
+                // 剛離開 Lattice、退出動畫還沒結束。
                 expect(mounts({ currentView: 'player', hasLatticeExited: false, ...library })).toBe(false);
                 expect(mounts({ currentView: 'home', hasLatticeExited: false, ...library })).toBe(false);
             }

@@ -11,19 +11,19 @@ import BravaisSeamCrumbs from './BravaisSeamCrumbs';
 import BravaisSeamPlayScope from './BravaisSeamPlayScope';
 
 // src/library/suites/bravais/BravaisListPanel.tsx
-// 列表面板（设计稿 §5「面板」「歌曲列表」）：缝加宽到 min(420, 视口 − 52)，标题横排压在顶部，下面是工具行（本地文件夹的
-// 排序）、可滚动列表（react-window 虚拟化）和底部的播放 / 入队。列表顺序 = 层的条目顺序，过滤时只列匹配项。
-// 列表 ↔ 墙双向联动：悬停一行，墙上这一项的所有可见副本高亮（is-linked）；单击一行，相机飞到离缝最近的那一份并聚焦它
-// （歌曲直接展开聚焦卡）；双击播放；悬停墙上的磁贴，这一行高亮并滚到可见。面板是导航状态：返回（‹、Esc、浏览器后退）
-// 先关它；面包屑多一级「列表」。
-// 删除模式（useBravaisDeleteMode）：标题下面多一条模式栏（已移出几首 · 撤销 · 重做 · 完成），每行末尾一个 X，
-// 底部的播放全部 / 入队收起（草稿里移出的歌还在歌单里，不该被它们带进队列）。没开着时底部靠右有「移除歌曲」入口。
+// 列表面板（設計稿 §5「面板」「歌曲列表」）：縫加寬到 min(420, 視口 − 52)，標題橫排壓在頂部，下面是工具行（本地資料夾的
+// 排序）、可滾動列表（react-window 虛擬化）和底部的播放 / 入隊。列表順序 = 層的條目順序，過濾時只列匹配項。
+// 列表 ↔ 牆雙向聯動：懸停一行，牆上這一項的所有可見副本高亮（is-linked）；單擊一行，相機飛到離縫最近的那一份並聚焦它
+// （歌曲直接展開聚焦卡）；雙擊播放；懸停牆上的磁貼，這一行高亮並滾到可見。面板是導航狀態：返回（‹、Esc、瀏覽器後退）
+// 先關它；麵包屑多一級「列表」。
+// 刪除模式（useBravaisDeleteMode）：標題下面多一條模式欄（已移出幾首 · 撤銷 · 重做 · 完成），每行末尾一個 X，
+// 底部的播放全部 / 入隊收起（草稿裡移出的歌還在歌單裡，不該被它們帶進佇列）。沒開著時底部靠右有「移除歌曲」入口。
 
 export const BRAVAIS_LIST_ROW_HEIGHT = 44;
 
 export type BravaisPanelActions = {
     close: () => void;
-    /** 定位到离缝最近的一份并聚焦（歌曲展开聚焦卡）。 */
+    /** 定位到離縫最近的一份並聚焦（歌曲展開聚焦卡）。 */
     locate: (itemKey: string) => void;
     play: (itemKey: string) => void;
     fold: () => void;
@@ -96,21 +96,21 @@ const BravaisListPanel: React.FC<{ layer: BravaisLayer; depth: number; actions: 
     const highlightKey = wallHoverKey ?? linkedKey;
     const items = layer.items;
 
-    // 悬停墙上的磁贴：滚到对应的行（离散事件，不跟指针逐帧）。
+    // 懸停牆上的磁貼：滾到對應的行（離散事件，不跟指標逐幀）。
     useEffect(() => {
         if (!wallHoverKey) return;
         const index = items.findIndex(item => item.key === wallHoverKey);
         if (index >= 0) listRef.current?.scrollToRow({ index, align: 'smart', behavior: 'smooth' });
     }, [items, listRef, wallHoverKey]);
 
-    // 面板关掉时撤掉联动高亮。
+    // 面板關掉時撤掉聯動高亮。
     useEffect(() => () => {
         setBravaisLinkedKey(null);
         useBravaisUiStore.setState({ wallHoverKey: null });
     }, []);
 
     const deleteMode = entries?.deleteMode;
-    // 用键盘按底部的「移除歌曲」进入：那个按钮随即卸掉，焦点交给模式栏的「完成」，不掉到 body 上。
+    // 用鍵盤按底部的「移除歌曲」進入：那個按鈕隨即卸掉，焦點交給模式欄的「完成」，不掉到 body 上。
     const focusDoneRef = useRef(false);
     const doneRef = useRef<HTMLButtonElement>(null);
     useEffect(() => {

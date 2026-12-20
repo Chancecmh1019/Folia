@@ -52,8 +52,8 @@ const CRASHED = Symbol('crashed');
  *   holds both models (modelPaths.cjs).
  */
 const createAnalysisHost = ({ app, ipcMain, getModelsDir, isTrustedSender, idleMs = IDLE_MS }) => {
-    // 只给第一方窗口（主窗口、遥控窗口）：判断由宿主 main.cjs 注入，没注入时按不可信处理（fail closed）。
-    // 单向的 send 通道对不可信来源静默忽略：监听函数里抛错会变成主进程的未捕获异常。
+    // 只給第一方視窗（主視窗、遙控視窗）：判斷由宿主 main.cjs 注入，沒注入時按不可信處理（fail closed）。
+    // 單向的 send 通道對不可信來源靜默忽略：監聽函數里拋錯會變成主程序的未捕獲異常。
     const isTrusted = event => typeof isTrustedSender === 'function' && isTrustedSender(event);
     const firstParty = (channel, handler) => createSenderGuardedHandler({ channel, isTrusted, handler });
     const firstPartyEvent = (channel, handler) => createSenderGuardedHandler({ channel, isTrusted, handler, onUntrusted: () => undefined });
@@ -269,7 +269,7 @@ const createAnalysisHost = ({ app, ipcMain, getModelsDir, isTrustedSender, idleM
      * files are the worker's CPU models too; tensors and manifest are one file (packedWeights.cjs),
      * split here.
      *
-     * The channel keeps its automix- name: the beat FX (智能动感模式) ask it for final0 as well, and
+     * The channel keeps its automix- name: the beat FX (智慧動感模式) ask it for final0 as well, and
      * for htdemucs, whose file is the same packed format.
      */
     ipcMain.handle('automix-beat-this-gpu-weights', async (_event, model) => {

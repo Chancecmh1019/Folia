@@ -5,37 +5,37 @@ import { createRng } from './hanabiRandom';
 import type { BurstKind, BurstSpec } from './types';
 
 // src/components/visualizer/hanabi/hanabiBeatFx.ts
-// 花火在智能动感模式里的两个效果（纯数据与包络运算，不碰 Pixi）：
-//   随拍开花 hanabi.beatBursts <- beat_this 的节拍表本身：每拍在夜空上半部开一朵小烟花；小节第一拍提前升空、正好在拍上
-//                                 开一朵大的。重音强的拍开得更大（resolveBeatFxAccentGain），没有节奏的小节不开。
-//                                 用的是整张节拍表而不是「刚触发的拍」：哪一拍在哪开、开多大只由拍的时刻与种子决定，
-//                                 画面仍然只由时间决定，拖进度、暂停补帧都对，升空尾迹也能提前起飞、正好在拍上开花。
-//   随拍推镜 hanabi.beatPulse  <- beatImpact / downbeatImpact 包络：整个画面每拍推近一下、左右交替轻轻一摆，
-//                                 小节第一拍推得更深（resolveHanabiBeatPulse）。
-// 节拍表没装好（isBeatFxReady 为 false）、效果关着时什么都不做，画面与关掉智能动感模式时一模一样。
+// 花火在智慧動感模式裡的兩個效果（純資料與包絡運算，不碰 Pixi）：
+//   隨拍開花 hanabi.beatBursts <- beat_this 的節拍表本身：每拍在夜空上半部開一朵小煙花；小節第一拍提前升空、正好在拍上
+//                                 開一朵大的。重音強的拍開得更大（resolveBeatFxAccentGain），沒有節奏的小節不開。
+//                                 用的是整張節拍表而不是「剛觸發的拍」：哪一拍在哪開、開多大隻由拍的時刻與種子決定，
+//                                 畫面仍然只由時間決定，拖進度、暫停補幀都對，升空尾跡也能提前起飛、正好在拍上開花。
+//   隨拍推鏡 hanabi.beatPulse  <- beatImpact / downbeatImpact 包絡：整個畫面每拍推近一下、左右交替輕輕一擺，
+//                                 小節第一拍推得更深（resolveHanabiBeatPulse）。
+// 節拍表沒裝好（isBeatFxReady 為 false）、效果關著時什麼都不做，畫面與關掉智慧動感模式時一模一樣。
 
-/** 一拍的烟花（画面坐标按比例给，场景再换算进那时所在的镜头）。 */
+/** 一拍的煙花（畫面座標按比例給，場景再換算進那時所在的鏡頭）。 */
 export interface HanabiBeatShell {
     t: number;
     downbeat: boolean;
-    /** 开花的位置（画面宽 / 高的比例）。 */
+    /** 開花的位置（畫面寬 / 高的比例）。 */
     sx: number;
     sy: number;
     spec: BurstSpec;
-    /** 小节第一拍从画面底边升空，到达时刻 = t。 */
+    /** 小節第一拍從畫面底邊升空，到達時刻 = t。 */
     launch: boolean;
     seed: string;
 }
 
-/** 一拍的烟花从开花到熄灭最多多久（秒）；场景按它取时间窗。 */
+/** 一拍的煙花從開花到熄滅最多多久（秒）；場景按它取時間窗。 */
 export const HANABI_BEAT_SHELL_LIFE = 1.8;
 
 const BEAT_KINDS: BurstKind[] = ['botan', 'senrin', 'strobe', 'star', 'heart', 'ring'];
 const DOWNBEAT_KINDS: BurstKind[] = ['kiku', 'ring', 'willow-ring', 'crossette', 'palm'];
 
 /**
- * 一拍的烟花；没有节奏的小节（accent gain 为 0）返回 null。strength 是效果强度 0..2（1 是调好的样子）：
- * 粒子数与半径都跟着它，重音强度只改半径。
+ * 一拍的煙花；沒有節奏的小節（accent gain 為 0）返回 null。strength 是效果強度 0..2（1 是調好的樣子）：
+ * 粒子數與半徑都跟著它，重音強度只改半徑。
  */
 export const resolveHanabiBeatShell = (
     event: BeatFxEvent,
@@ -58,7 +58,7 @@ export const resolveHanabiBeatShell = (
     return {
         t: event.t,
         downbeat,
-        // 小烟花散在夜空上半部与两侧，大的开在上方中间一带；都在字底色块后面。
+        // 小煙花散在夜空上半部與兩側，大的開在上方中間一帶；都在字底色塊後面。
         sx: downbeat ? 0.2 + random() * 0.6 : 0.06 + random() * 0.88,
         sy: downbeat ? 0.12 + random() * 0.2 : 0.07 + random() * 0.36,
         spec,
@@ -67,7 +67,7 @@ export const resolveHanabiBeatShell = (
     };
 };
 
-/** events（按时刻排好）里第一个 t ≥ time 的下标。 */
+/** events（按時刻排好）裡第一個 t ≥ time 的下標。 */
 export const firstBeatAtOrAfter = (events: readonly BeatFxEvent[], time: number) => {
     let low = 0;
     let high = events.length;
@@ -79,18 +79,18 @@ export const firstBeatAtOrAfter = (events: readonly BeatFxEvent[], time: number)
     return low;
 };
 
-// ─── 随拍推镜 ───────────────────────────────────────────────────────────
+// ─── 隨拍推鏡 ───────────────────────────────────────────────────────────
 
 export const HANABI_BEAT_PULSE = {
-    /** 每拍推近的比例与重拍额外推近的比例（强度 1 时）。 */
+    /** 每拍推近的比例與重拍額外推近的比例（強度 1 時）。 */
     zoom: 0.035,
     downbeatZoom: 0.045,
-    /** 每拍左右交替摆的角度（度，跟 beatFxLive 的 getBeatFxRotationSign 换边）。 */
+    /** 每拍左右交替擺的角度（度，跟 beatFxLive 的 getBeatFxRotationSign 換邊）。 */
     kickDeg: 1.6,
 } as const;
 
 /**
- * 一帧的推镜：k / d 是这个效果自己强度下的拍 / 重拍包络（0..2）。返回整个场景层的缩放与额外旋转（弧度）。
+ * 一幀的推鏡：k / d 是這個效果自己強度下的拍 / 重拍包絡（0..2）。返回整個場景層的縮放與額外旋轉（弧度）。
  */
 export const resolveHanabiBeatPulse = (k: number, d: number, rotationSign: number) => ({
     scale: 1 + HANABI_BEAT_PULSE.zoom * Math.max(0, k) + HANABI_BEAT_PULSE.downbeatZoom * Math.max(0, d),
@@ -98,8 +98,8 @@ export const resolveHanabiBeatPulse = (k: number, d: number, rotationSign: numbe
 });
 
 /**
- * 时钟的包络已经乘了「这个画面上第一个读节拍表的效果」的强度（beatFxLive 的 setBeatFxIntensities）；
- * 花火有两个读节拍表的效果，推镜按自己的强度换算回来：除掉时钟的强度、乘上自己的。时钟强度为 0 时没有包络可用。
+ * 時鐘的包絡已經乘了「這個畫面上第一個讀節拍表的效果」的強度（beatFxLive 的 setBeatFxIntensities）；
+ * 花火有兩個讀節拍表的效果，推鏡按自己的強度換算回來：除掉時鐘的強度、乘上自己的。時鐘強度為 0 時沒有包絡可用。
  */
 export const rescaleBeatEnvelope = (envelope: number, clockStrength: number, ownStrength: number) => (
     clockStrength > 1e-3 ? (envelope / clockStrength) * ownStrength : 0

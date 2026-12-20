@@ -71,23 +71,23 @@ describe('startup experience gate', () => {
         expect(resolveStartupExperienceStep({ ...readyState, isCurrentRelease: false })).toBeNull();
     });
 
-    // 2026-10-10：「资料库界面」那一页每个安装都问一次，不看版本（发版说明的版本号每版都变，不能拿来门控它）。
+    // 2026-10-10：「資料庫介面」那一頁每個安裝都問一次，不看版本（發版說明的版本號每版都變，不能拿來門控它）。
     it('asks for the library interface once on every install, whatever the release', () => {
         const owed = { ...readyState, needsLibrarySuitePrompt: true };
-        // 发版说明照旧排在前面。
+        // 發版說明照舊排在前面。
         expect(resolveStartupExperienceStep(owed)).toBe('release-notes');
         expect(resolveStartupExperienceStep({ ...owed, hasSeenReleaseNotes: true })).toBe('playback-entry-view');
-        // 答过旧版单页提问、这一版的流程也走完了的老安装：仍然问一次。
+        // 答過舊版單頁提問、這一版的流程也走完了的老安裝：仍然問一次。
         const answered = { ...owed, hasSeenReleaseNotes: true, hasChosenPlaybackEntryView: true, hasSeenPonder: true, hasFinishedThisRelease: true };
         expect(resolveStartupExperienceStep(answered)).toBe('playback-entry-view');
-        // 不是自动弹发版说明的那一版也问。
+        // 不是自動彈發版說明的那一版也問。
         expect(resolveStartupExperienceStep({ ...owed, isCurrentRelease: false, hasChosenPlaybackEntryView: true })).toBe('playback-entry-view');
-        // 问过就不再问；开着时等它关。
+        // 問過就不再問；開著時等它關。
         expect(resolveStartupExperienceStep({ ...answered, needsLibrarySuitePrompt: false })).toBeNull();
         expect(resolveStartupExperienceStep({ ...answered, isPlaybackEntryViewPromptOpen: true })).toBeNull();
     });
 
-    // Folium 2.0 S8：全新安装欠「你用哪些平台听歌」那一页，不看版本；答过（主进程记成 done）就不欠了。
+    // Folium 2.0 S8：全新安裝欠「您用哪些平臺聽歌」那一頁，不看版本；答過（主程序記成 done）就不欠了。
     it('opens the prompt for a fresh profile that owes the sources page, whatever the release', () => {
         const owed = { ...readyState, needsSourcesPrompt: true };
         expect(resolveStartupExperienceStep(owed)).toBe('release-notes');

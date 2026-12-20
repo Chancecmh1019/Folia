@@ -13,15 +13,15 @@ import { LoginRequestTimeout } from '@folia/folium-source-kit';
 import { OnlineProviderError, type LoginSelfCheckResult, type LoginState } from '@/types/onlineMusic';
 
 // test/unit/library/core/providerLoginSession.test.ts
-// 登录会话：一次登录（扫码或在浏览器里确认）从开始到结束的每一步。原来登录窗口的 hook（useProviderLogin）的
-// 每一条行为都在这里（标注 [hook]），加上会话自己的竞态、串行开始、瞬时失败、自检与日志。没有成功时交出的是哪一种情况
-// （services/onlineMusic/login/loginFailureCase）按 A 到 G 七类逐条钉住。时钟注入一个手动推进的假时钟。
+// 登入會話：一次登入（掃碼或在瀏覽器裡確認）從開始到結束的每一步。原來登入視窗的 hook（useProviderLogin）的
+// 每一條行為都在這裡（標註 [hook]），加上會話自己的競態、序列開始、瞬時失敗、自檢與日誌。沒有成功時交出的是哪一種情況
+// （services/onlineMusic/login/loginFailureCase）按 A 到 G 七類逐條釘住。時鐘注入一個手動推進的假時鐘。
 
 const POLL = PROVIDER_LOGIN_POLL_INTERVAL_MS;
-// qqProvider 声明的这一次登录的有效期：175 秒，比后端的 180 秒早一步。
+// qqProvider 宣告的這一次登入的有效期：175 秒，比後端的 180 秒早一步。
 const QR_TTL_MS = 175_000;
 
-/** 手动时钟：advance 按到期顺序逐个触发计时器，每次触发前后把微任务排空（让 await 链走完）。 */
+/** 手動時鐘：advance 按到期順序逐個觸發計時器，每次觸發前後把微任務排空（讓 await 鏈走完）。 */
 const createManualClock = (start = 1_700_000_000_000) => {
     let now = start;
     let seq = 0;
@@ -76,7 +76,7 @@ const createSession = (overrides: { onConfirmed?: ProviderLoginConfirmedHandler 
     })
 );
 
-/** 在浏览器里确认的登录（Spotify 那样）：没有二维码，开始就打开登录的页面。 */
+/** 在瀏覽器裡確認的登入（Spotify 那樣）：沒有二維碼，開始就開啟登入的頁面。 */
 const inBrowser = () => {
     auth.confirmsLoginInBrowser.mockReturnValue(true);
     auth.startLogin.mockResolvedValue({ key: 'web-key-1', imageUrl: '' });
@@ -110,7 +110,7 @@ beforeEach(() => {
     };
 });
 
-// ─── 一次登录的每一步 ────────────────────────────────────────────────────
+// ─── 一次登入的每一步 ────────────────────────────────────────────────────
 
 describe('providerLoginSession', () => {
     it('[hook] cancels the session with the provider that started it', async () => {
@@ -394,7 +394,7 @@ describe('providerLoginSession', () => {
     });
 });
 
-// ─── 在浏览器里确认的登录 ────────────────────────────────────────────────
+// ─── 在瀏覽器裡確認的登入 ────────────────────────────────────────────────
 
 describe('providerLoginSession · a sign-in confirmed in the browser', () => {
     it('[hook] opens the provider page at once, and has no code to show', async () => {
@@ -517,7 +517,7 @@ describe('providerLoginSession · a sign-in confirmed in the browser', () => {
     });
 });
 
-// ─── 没有成功时是哪一种情况（A 到 G） ───────────────────────────────────
+// ─── 沒有成功時是哪一種情況（A 到 G） ───────────────────────────────────
 
 describe('providerLoginSession · why the sign-in did not succeed', () => {
     it('kind A: a scanned code ended with a wait named by the platform keeps the wait, and the refresh waits for it', async () => {
@@ -636,7 +636,7 @@ describe('providerLoginSession · why the sign-in did not succeed', () => {
     });
 });
 
-// ─── 串行开始、瞬时失败与自检 ────────────────────────────────────────────
+// ─── 序列開始、瞬時失敗與自檢 ────────────────────────────────────────────
 
 describe('providerLoginSession · serial starts, transient checks and the self-check', () => {
     it('sends only the latest of several quick starts, after the one already in flight settles', async () => {

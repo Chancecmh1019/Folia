@@ -112,7 +112,7 @@ export const useCommandPaletteContext = (
         queue,
         isFmMode,
         isRecommendationPreferencesOffered,
-        // 首页 surface 不在时选原生页签：写 homeViewTab，并关掉开着的模组首页页面（见 foliumHomePageDismissal）。
+        // 首頁 surface 不在時選原生頁籤：寫 homeViewTab，並關掉開著的模組首頁頁面（見 foliumHomePageDismissal）。
         selectHomeViewTab: selectNativeHomeTabWithoutSurface,
         setPanelTab,
         setIsPanelOpen,

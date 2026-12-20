@@ -8,30 +8,30 @@ import { loginDoneFrame, type LoginDoneFrame } from './loginDoneFrame';
 import { platformShades } from './platformShades';
 
 // src/components/login/done/LoginDone.tsx
-// 登录成功的动画画出来的三样：那一块画里的一层（颜色长满它，手机，人，圈和弧），铺满窗口的那一面
-// 颜色（头像、两行字、水印、圈和对勾），和飞向切换器的头像。每一帧画什么不在这里定：一个 rAF 循环
-// 拿「离扫码、确认、读到账号各过了多久」去问 loginDoneFrame，把回来的数写到这些元素的 style 上
-// （不经 React 的 state，一帧不重画一次组件）。动效关着的时候这三样都不挂。
+// 登入成功的動畫畫出來的三樣：那一塊畫裡的一層（顏色長滿它，手機，人，圈和弧），鋪滿視窗的那一面
+// 顏色（頭像、兩行字、水印、圈和對勾），和飛向切換器的頭像。每一幀畫什麼不在這裡定：一個 rAF 迴圈
+// 拿「離掃碼、確認、讀到賬號各過了多久」去問 loginDoneFrame，把回來的數寫到這些元素的 style 上
+// （不經 React 的 state，一幀不重畫一次元件）。動效關著的時候這三樣都不掛。
 
-/** 画的人要写 style 的那些元素，按名字记着。 */
+/** 畫的人要寫 style 的那些元素，按名字記著。 */
 export type LoginDoneParts = Record<string, HTMLElement | SVGElement | null>;
 
 const TILE = 200;
 const PICTURE = 88;
-/** 切换器上头像的大小：飞过去的头像缩到这么大。 */
+/** 切換器上頭像的大小：飛過去的頭像縮到這麼大。 */
 const PILL_PICTURE = 40;
 const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 
 type Geometry = {
-    /** 窗口的大小，和那一块画的中心在窗口里的位置。 */
+    /** 視窗的大小，和那一塊畫的中心在窗口裡的位置。 */
     width: number; height: number; x: number; y: number;
-    /** 飞的那一段：头像在屏幕上从哪到哪。切换器不在屏幕上、或者它画的是别的平台，就是 null，头像不飞。 */
+    /** 飛的那一段：頭像在螢幕上從哪到哪。切換器不在螢幕上、或者它畫的是別的平臺，就是 null，頭像不飛。 */
     flight: { fromX: number; fromY: number; toX: number; toY: number } | null;
 };
 
 /**
- * 头像要飞去的地方：切换器上画头像的那一格，只在它画的就是这个平台的时候（它在 data-login-pill 上写着自己
- * 画的是谁）。登录了却没有切过去（切换被拒了），切换器上还是原来那个平台的账号：没有地方可去。
+ * 頭像要飛去的地方：切換器上畫頭像的那一格，只在它畫的就是這個平臺的時候（它在 data-login-pill 上寫著自己
+ * 畫的是誰）。登入了卻沒有切過去（切換被拒了），切換器上還是原來那個平臺的賬號：沒有地方可去。
  */
 export const loginDonePill = (providerId: OnlineProviderId): HTMLElement | null => {
     const pill = document.querySelector<HTMLElement>('[data-login-pill]');
@@ -43,9 +43,9 @@ const style = (parts: LoginDoneParts, name: string, values: Record<string, strin
     if (element) Object.assign(element.style, values);
 };
 
-/** 把一帧写到元素上。 */
+/** 把一幀寫到元素上。 */
 const paint = (parts: LoginDoneParts, frame: LoginDoneFrame, at: Geometry | null): void => {
-    // 那一块画里。
+    // 那一塊畫裡。
     const grown = TILE / 2 * frame.cover;
     style(parts, 'source', { opacity: frame.source });
     style(parts, 'colour', { clipPath: `inset(${TILE / 2 - grown}px round ${mix(grown, 12, frame.cover)}px)` });
@@ -59,7 +59,7 @@ const paint = (parts: LoginDoneParts, frame: LoginDoneFrame, at: Geometry | null
     });
     style(parts, 'arc', { opacity: frame.arc.opacity, transform: `rotate(${frame.arc.turn}deg)` });
 
-    // 铺满窗口的那一面。
+    // 鋪滿視窗的那一面。
     const flooding = frame.front !== null && at !== null;
     style(parts, 'flood', { visibility: flooding ? 'visible' : 'hidden' });
     if (!flooding || frame.front === null || !at) return;
@@ -73,7 +73,7 @@ const paint = (parts: LoginDoneParts, frame: LoginDoneFrame, at: Geometry | null
         background: `radial-gradient(${centre}, transparent ${radius - 30}px, rgba(255, 255, 255, ${frame.light}) ${radius - 11}px, transparent ${radius - 1}px)`,
     });
     const { picture } = frame;
-    // 飞向切换器的头像：量到了那一段路才飞。切换器不在屏幕上就不飞，窗口里的那一个留着，跟窗口一起淡出。
+    // 飛向切換器的頭像：量到了那一段路才飛。切換器不在螢幕上就不飛，窗口裡的那一個留著，跟視窗一起淡出。
     const path = at.flight;
     const flying = frame.flight !== null && path !== null;
     style(parts, 'picture', {
@@ -100,16 +100,16 @@ const paint = (parts: LoginDoneParts, frame: LoginDoneFrame, at: Geometry | null
     style(parts, 'flightMark', { opacity: frame.flight.mark });
 };
 
-/** 屏幕上一个元素的框；没有这个元素、或者它没有大小（没画出来）是 null。 */
+/** 螢幕上一個元素的框；沒有這個元素、或者它沒有大小（沒畫出來）是 null。 */
 const boxOf = (element: Element | null | undefined): DOMRect | null => {
     const box = element?.getBoundingClientRect();
     return box && box.width > 0 && box.height > 0 ? box : null;
 };
 
 /**
- * 放动画：`playing` 的时候每一帧问一次 loginDoneFrame 并画出来。三个时刻从 `scanned`、`confirmed`、`read`
- * 第一次变成 true 的那一刻记起。动画说窗口该走了调 `onLeave`，放完了调 `onEnd`。`providerId` 是登录的
- * 那个平台：头像只飞向画着它的切换器。回的 `parts` 交给下面三个部件，它们把自己的元素记进去。
+ * 放動畫：`playing` 的時候每一幀問一次 loginDoneFrame 並畫出來。三個時刻從 `scanned`、`confirmed`、`read`
+ * 第一次變成 true 的那一刻記起。動畫說視窗該走了調 `onLeave`，放完了調 `onEnd`。`providerId` 是登入的
+ * 那個平臺：頭像只飛向畫著它的切換器。回的 `parts` 交給下面三個部件，它們把自己的元素記進去。
  */
 export const useLoginDone = ({ playing, providerId, scanned, confirmed, read, onLeave, onEnd }: {
     playing: boolean;
@@ -147,7 +147,7 @@ export const useLoginDone = ({ playing, providerId, scanned, confirmed, read, on
             const since = (moment: number | null) => (moment === null ? null : Math.max(0, now - moment));
             const frame = loginDoneFrame({ scan: since(at.scan), confirm: since(at.confirm), read: since(at.read) }, now);
             const { tile, flood, picture } = parts.current;
-            // 颜色离开那一块画的那一刻量一次：窗口多大，那一块画的中心在哪。
+            // 顏色離開那一塊畫的那一刻量一次：視窗多大，那一塊畫的中心在哪。
             if (frame.front !== null && !geometry) {
                 const frameBox = boxOf(flood);
                 const tileBox = boxOf(tile);
@@ -155,7 +155,7 @@ export const useLoginDone = ({ playing, providerId, scanned, confirmed, read, on
                     geometry = { width: frameBox.width, height: frameBox.height, x: tileBox.left + tileBox.width / 2 - frameBox.left, y: tileBox.top + tileBox.height / 2 - frameBox.top, flight: null };
                 }
             }
-            // 窗口要走的那一刻、它还没有放大之前量一次：头像在哪，切换器在哪。然后让窗口走。
+            // 視窗要走的那一刻、它還沒有放大之前量一次：頭像在哪，切換器在哪。然後讓視窗走。
             if (frame.leaving && !left) {
                 left = true;
                 const from = boxOf(picture);
@@ -175,7 +175,7 @@ export const useLoginDone = ({ playing, providerId, scanned, confirmed, read, on
         request = requestAnimationFrame(step);
         return () => {
             cancelAnimationFrame(request);
-            // 那一块画是窗口自己的，动画只是借它：还回去时把写在它上面的颜色和圆角拿掉。
+            // 那一塊畫是視窗自己的，動畫只是借它：還回去時把寫在它上面的顏色和圓角拿掉。
             style(parts.current, 'tile', { background: '', borderRadius: '' });
         };
     }, [playing]);
@@ -189,18 +189,18 @@ const keep = (parts: React.RefObject<LoginDoneParts>, name: string) => (element:
 
 type TileLayerProps = {
     parts: React.RefObject<LoginDoneParts>;
-    /** 这一面颜色（platformShades 的 surface）。 */
+    /** 這一面顏色（platformShades 的 surface）。 */
     surface: string;
-    /** 颜色长出来之前那一块画里的东西：二维码，或者浏览器的小画。 */
+    /** 顏色長出來之前那一塊畫裡的東西：二維碼，或者瀏覽器的小畫。 */
     source: React.ReactNode;
-    /** 底下是二维码：它有一张白底，和它一起淡掉。 */
+    /** 底下是二維碼：它有一張白底，和它一起淡掉。 */
     onPaper: boolean;
 };
 
-/** 那一块画里的一层。颜色和窗口上铺的那一面是同一幅画的同一处，所以颜色离开这一块时什么都不跳。 */
+/** 那一塊畫裡的一層。顏色和視窗上鋪的那一面是同一幅畫的同一處，所以顏色離開這一塊時什麼都不跳。 */
 export const LoginDoneTile: React.FC<TileLayerProps> = ({ parts, surface, source, onPaper }) => {
     const root = useRef<HTMLDivElement>(null);
-    // 这一块画在窗口里的位置，量出来给那一面颜色对齐用。
+    // 這一塊畫在窗口裡的位置，量出來給那一面顏色對齊用。
     useLayoutEffect(() => {
         const layer = root.current;
         const frame = boxOf(parts.current.flood);
@@ -236,13 +236,13 @@ export const LoginDoneTile: React.FC<TileLayerProps> = ({ parts, surface, source
 type DoneProps = {
     parts: React.RefObject<LoginDoneParts>;
     providerId: OnlineProviderId;
-    /** 平台的名字：读到的账号没有资料时写它。 */
+    /** 平臺的名字：讀到的賬號沒有資料時寫它。 */
     label: string;
-    /** 读到的账号。 */
+    /** 讀到的賬號。 */
     user: ProviderUser | null;
 };
 
-// 头像外面的圈和对勾的底在每一种平台的颜色上都是白的（样机定的），只有字跟着「深色还是白色」的规则走。
+// 頭像外面的圈和對勾的底在每一種平臺的顏色上都是白的（樣機定的），只有字跟著「深色還是白色」的規則走。
 const WHITE_RING = '0 0 0 3px #fff, 0 14px 30px -8px rgba(0, 0, 0, 0.4)';
 
 const DonePicture: React.FC<Pick<DoneProps, 'providerId' | 'label' | 'user'> & { cornerRef?: React.Ref<HTMLSpanElement> }> = ({ providerId, label, user, cornerRef }) => (
@@ -254,14 +254,14 @@ const DonePicture: React.FC<Pick<DoneProps, 'providerId' | 'label' | 'user'> & {
 type FloodProps = DoneProps & {
     surface: string;
     tickColour: string;
-    /** 读到了账号：这一面的内容挂上。之前只有一个空框，给画的人量窗口用。 */
+    /** 讀到了賬號：這一面的內容掛上。之前只有一個空框，給畫的人量視窗用。 */
     shown: boolean;
     title: string;
-    /** 头像那一行离窗口左边多远。 */
+    /** 頭像那一行離視窗左邊多遠。 */
     left: number;
 };
 
-/** 铺满窗口的那一面颜色：它带着自己的头像、两行字和水印，底下的东西不用跟着变色。 */
+/** 鋪滿視窗的那一面顏色：它帶著自己的頭像、兩行字和水印，底下的東西不用跟著變色。 */
 export const LoginDoneFlood: React.FC<FloodProps> = ({ parts, providerId, label, user, surface, tickColour, shown, title, left }) => (
     <div ref={keep(parts, 'flood')} className="absolute inset-0 overflow-hidden text-[color:var(--login-on-pc)]" style={{ visibility: 'hidden' }}>
         {shown && (
@@ -299,8 +299,8 @@ export const LoginDoneFlood: React.FC<FloodProps> = ({ parts, providerId, label,
 );
 
 /**
- * 飞向切换器的头像：画在窗口外面，窗口淡出之后它还在路上。白圈一路淡掉，角上平台的记号一路出来。
- * 它在应用的颜色变量够不着的地方，所以自己带着（没有头像的账号画的那个字要用）。
+ * 飛向切換器的頭像：畫在視窗外面，視窗淡出之後它還在路上。白圈一路淡掉，角上平臺的記號一路出來。
+ * 它在應用的顏色變數夠不著的地方，所以自己帶著（沒有頭像的賬號畫的那個字要用）。
  */
 export const LoginDoneFlight: React.FC<DoneProps> = ({ parts, providerId, label, user }) => {
     const { isDaylight, theme } = useSettingsKitTheme();
@@ -318,7 +318,7 @@ export const LoginDoneFlight: React.FC<DoneProps> = ({ parts, providerId, label,
     );
 };
 
-/** 一个平台的那一面颜色和对勾的颜色。 */
+/** 一個平臺的那一面顏色和對勾的顏色。 */
 export const loginDoneColours = (providerId: OnlineProviderId, label: string) => {
     const shades = platformShades(platformMarkOf(providerId, label).color);
     return { surface: shades.surface, tick: shades.tick };

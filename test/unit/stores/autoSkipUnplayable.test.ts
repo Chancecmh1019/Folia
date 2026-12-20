@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/stores/autoSkipUnplayable.test.ts
-// 「无法播放时自动跳过」：默认关，开关写进自己的 key，下次启动读回；它不进同步快照，
-// 但作为音频设置整体编辑的一部分出现在 selectAudioSettingsSnapshot 里。
+// 「無法播放時自動跳過」：預設關，開關寫進自己的 key，下次啟動讀回；它不進同步快照，
+// 但作為音訊設定整體編輯的一部分出現在 selectAudioSettingsSnapshot 裡。
 
 let values: Map<string, string>;
 

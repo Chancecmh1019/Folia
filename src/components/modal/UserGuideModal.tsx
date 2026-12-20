@@ -10,7 +10,7 @@ import { openPerfCheck } from '../perfCheck/openPerfCheck';
 import { PRIMARY_MODIFIER_LABEL } from '../../utils/platform';
 
 // src/components/modal/UserGuideModal.tsx
-// 版本后的旧帮助轮播已由 Ponder 取代。这个门只教入口；真正的页面说明在 Ponder 里完成。
+// 版本後的舊幫助輪播已由 Ponder 取代。這個門只教入口；真正的頁面說明在 Ponder 裡完成。
 
 export const UserGuideModal: React.FC<{ theme?: Theme | null }> = ({ theme }) => {
     const { t } = useTranslation();

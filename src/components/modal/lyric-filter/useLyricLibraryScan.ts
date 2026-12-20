@@ -75,7 +75,7 @@ interface MadeScan {
 
 /**
  * Checks `songs` with every item of `items` on its own (cards and suggestions), and with `onRules`
- * together (the 听过的歌 tab and the footer). `onRules` are items too, by the same rule ids.
+ * together (the 聽過的歌 tab and the footer). `onRules` are items too, by the same rule ids.
  */
 export const useLyricLibraryScan = (
     songs: LibrarySong[] | null,

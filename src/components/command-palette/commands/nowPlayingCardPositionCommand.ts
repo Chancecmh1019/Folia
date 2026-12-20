@@ -7,7 +7,7 @@ export const nowPlayingCardPositionCommand = defineCommand({
     group: 'settings',
     title: 'Reposition song card',
     description: 'Drag the now playing card to a new position',
-    keywords: ['move track toast', 'card placement', '歌曲卡片位置', '移动卡片'],
+    keywords: ['move track toast', 'card placement', '歌曲卡片位置', '移動卡片'],
     isAvailable: canPositionNowPlayingCard,
     execute: () => {
         if (!canPositionNowPlayingCard()) return false;

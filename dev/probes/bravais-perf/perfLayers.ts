@@ -4,19 +4,19 @@ import { projectCollectionTracks, projectHomeCards, type TrackDescription } from
 import type { SongResult } from '../../../src/types';
 
 // dev/probes/bravais-perf/perfLayers.ts
-// 性能探针喂给真实 BravaisStage 的层描述。数据是合成的（不发请求、不经 core），但走的是 surface 用的同一套投影
-// （projectCollectionTracks / projectHomeCards），形状与真实层一致：
-// - 集合层：N 首曲目的无限拼贴，和「过滤中」的有限拼贴（每 7 首留 1 首，planCount 仍是全量 N）——两者只差 mode / items /
-//   wall.filterKey，stage 判成 filter，从缝的两侧边缘整面翻；
-// - 首页层：歌单 / 专辑两个页签（层 key home:playlist / home:albums），换页签是整墙出场 → 入场。
-// 封面是画布生成的 JPEG（blob URL），数量有限、在墙上循环出现，解码成本接近真实封面而不受网络影响。
+// 效能探針餵給真實 BravaisStage 的層描述。資料是合成的（不發請求、不經 core），但走的是 surface 用的同一套投影
+// （projectCollectionTracks / projectHomeCards），形狀與真實層一致：
+// - 集合層：N 首曲目的無限拼貼，和「過濾中」的有限拼貼（每 7 首留 1 首，planCount 仍是全量 N）——兩者只差 mode / items /
+//   wall.filterKey，stage 判成 filter，從縫的兩側邊緣整面翻；
+// - 首頁層：歌單 / 專輯兩個頁籤（層 key home:playlist / home:albums），換頁籤是整牆出場 → 入場。
+// 封面是畫布生成的 JPEG（blob URL），數量有限、在牆上迴圈出現，解碼成本接近真實封面而不受網路影響。
 
 const COVER_COUNT = 64;
 const COVER_PX = 300;
 
 let coversPromise: Promise<string[]> | null = null;
 
-/** 生成一组确定的封面（渐变 + 圆斑，JPEG）。整页只生成一次。 */
+/** 生成一組確定的封面（漸變 + 圓斑，JPEG）。整頁只生成一次。 */
 export const loadPerfCovers = (): Promise<string[]> => {
     coversPromise ??= Promise.all(Array.from({ length: COVER_COUNT }, (_, index) => new Promise<string>((resolve) => {
         const canvas = document.createElement('canvas');
@@ -44,7 +44,7 @@ const ARTISTS = ['Aurora Lane', '青木 遥', 'The Driftwood', 'Mira Sol', '夜�
 const NOOP = () => { };
 const EMPTY_KEYS: ReadonlySet<string> = new Set();
 
-/** 合成曲目：每首各自一个 id，封面按专辑（每 8 首一张专辑）循环。 */
+/** 合成曲目：每首各自一個 id，封面按專輯（每 8 首一張專輯）迴圈。 */
 const makeTracks = (count: number): SongResult[] => Array.from({ length: count }, (_, index) => ({
     id: 2_000_000 + index,
     name: `Perf Track ${index + 1}`,
@@ -55,7 +55,7 @@ const makeTracks = (count: number): SongResult[] => Array.from({ length: count }
 
 export type PerfCollectionLayers = { all: BravaisLayer; filtered: BravaisLayer };
 
-/** 集合层：无限拼贴（全部）与有限拼贴（过滤中）。条目投影在这里做一次（真实 surface 也在数据到达时投影一次）。 */
+/** 集合層：無限拼貼（全部）與有限拼貼（過濾中）。條目投影在這裡做一次（真實 surface 也在資料到達時投影一次）。 */
 export const buildCollectionLayers = (count: number, covers: readonly string[]): PerfCollectionLayers => {
     const tracks = makeTracks(count);
     const describe = (track: SongResult): TrackDescription => {
@@ -101,7 +101,7 @@ export const buildCollectionLayers = (count: number, covers: readonly string[]):
 
 export type PerfHomeTab = 'playlist' | 'albums';
 
-/** 首页层：两个页签各 N 张卡片（歌单 / 专辑），缝里列出页签，onSelectTab 由探针接（换页签就是换层）。 */
+/** 首頁層：兩個頁籤各 N 張卡片（歌單 / 專輯），縫裡列出頁籤，onSelectTab 由探針接（換頁籤就是換層）。 */
 export const buildHomeLayers = (
     count: number,
     covers: readonly string[],

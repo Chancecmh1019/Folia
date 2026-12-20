@@ -5,7 +5,7 @@ import { colorWithAlpha } from '../../../utils/colorMix';
 import type { ResolvedLineRenderTiming } from './cadenzaTypes';
 
 // src/components/visualizer/cadenza/cadenzaEnvelopes.ts
-// 按播放时间算每个词 / 整行的状态与包络：waiting/active/passed、glow 强度、正文混色、入场离场、passed 漂移。
+// 按播放時間算每個詞 / 整行的狀態與包絡：waiting/active/passed、glow 強度、正文混色、入場離場、passed 漂移。
 
 const graphemeSegmenter = typeof Intl !== 'undefined'
     ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })

@@ -3,16 +3,16 @@ import { settingsPanel, settingsRegion } from '../settings/settingsSectionShared
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/studio/themePark.target.ts
-// Theme Park：设置 · 外观「主题」那一组里「打开 Theme Park」那一行打开的配色编辑窗口。
+// Theme Park：設定 · 外觀「主題」那一組裡「開啟 Theme Park」那一行開啟的配色編輯視窗。
 //
-// 它在 theme-settings 里只当一个一闪而过的结果层出现，而它本身是一整个窗口、
-// 四页标签、两套明暗配色的编辑器，藏着三件说不清就走不通的事：
+// 它在 theme-settings 裡只當一個一閃而過的結果層出現，而它本身是一整個視窗、
+// 四頁標籤、兩套明暗配色的編輯器，藏著三件說不清就走不通的事：
 //
-// - 标题旁边那对切的是「在编辑哪一份主题」（这首歌的 AI 主题 / 你保存的自定义主题），
-//   两份草稿同时活着，保存按钮的字跟着它变，存的也只是选中的那一份；
-// - 亮和暗是两份独立配色，右栏那对切的是「现在编辑哪一面」，不是预览开关；
-// - 保存会因为名字没填而灰着 —— 而名字的输入框在「信息」那一页，不在你正看着的
-//   「配色」这一页上。按不动的原因在另一页，这是最典型的「屏幕上没写」。
+// - 標題旁邊那對切的是「在編輯哪一份主題」（這首歌的 AI 主題 / 您儲存的自定義主題），
+//   兩份草稿同時活著，儲存按鈕的字跟著它變，存的也只是選中的那一份；
+// - 亮和暗是兩份獨立配色，右欄那對切的是「現在編輯哪一面」，不是預覽開關；
+// - 儲存會因為名字沒填而灰著 —— 而名字的輸入框在「資訊」那一頁，不在您正看著的
+//   「配色」這一頁上。按不動的原因在另一頁，這是最典型的「螢幕上沒寫」。
 
 const headerPart = (rect: PonderRelativeRect, labelKey: string): PonderAnchorSource => (
     { kind: 'relative', from: 'header', rect, role: 'region', labelKey }
@@ -39,7 +39,7 @@ const anchors = {
     recommended: panelPart(G.recommended, 'ponder.anchors.themePark.recommended'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：你正在编辑哪一份主题。 */
+/** 第一章：您正在編輯哪一份主題。 */
 const target: PonderSceneScript = {
     id: 'theme-park-target',
     titleKey: 'ponder.scenes.themeParkTarget',
@@ -69,7 +69,7 @@ const target: PonderSceneScript = {
     ],
 };
 
-/** 第二章：亮和暗是两份配色，以及改颜色的那几样工具。 */
+/** 第二章：亮和暗是兩份配色，以及改顏色的那幾樣工具。 */
 const colors: PonderSceneScript = {
     id: 'theme-park-colors',
     titleKey: 'ponder.scenes.themeParkColors',
@@ -103,7 +103,7 @@ const colors: PonderSceneScript = {
     ],
 };
 
-/** 第三章：保存为什么按不动 —— 原因在另一页上。 */
+/** 第三章：儲存為什麼按不動 —— 原因在另一頁上。 */
 const saving: PonderSceneScript = {
     id: 'theme-park-saving',
     titleKey: 'ponder.scenes.themeParkSaving',

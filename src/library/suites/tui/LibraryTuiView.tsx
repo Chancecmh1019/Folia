@@ -27,15 +27,15 @@ import { useLibraryTuiFocus } from './useLibraryTuiFocus';
 import { useLibraryTuiKeyboard } from './useLibraryTuiKeyboard';
 
 // src/library/suites/tui/LibraryTuiView.tsx
-// 集合详情的第二个 renderer：终端风格的等宽列表。它只做展示和按键映射——曲目、筛选、排序、
-// 播放范围与动作全部来自与网格相同的 Library Core（资源、浏览会话、useCollectionView、
-// useCollectionActions），并向命令面板注册同一个 surface，只是没有信息面板、侧栏与编辑模式。
-// 这里不引用网格、六边形视口或转场的任何实现。
+// 集合詳情的第二個 renderer：終端風格的等寬列表。它只做展示和按鍵對映——曲目、篩選、排序、
+// 播放範圍與動作全部來自與網格相同的 Library Core（資源、瀏覽會話、useCollectionView、
+// useCollectionActions），並向命令面板註冊同一個 surface，只是沒有資訊面板、側欄與編輯模式。
+// 這裡不引用網格、六邊形視口或轉場的任何實現。
 
-// 宿主交给任何 suite 的集合 surface 输入（core/suite/suite.contract）。变更（删条目 / 不喜欢、订阅、改名、删除集合、
-// 每日推荐日期、手动匹配）都经宿主传来的变更控制器，与网格是同一个实例、同一份快照；TUI 只是换了入口：
-// Delete 键、状态栏上的 [★] / [改名] / [删除]、行上的 [i]，以及命令面板（core 动作与网格同源，
-// 发布哪些由 entry.ts 的声明决定）。按钮只在「声明 ∩ 控制器能力」时出现。
+// 宿主交給任何 suite 的集合 surface 輸入（core/suite/suite.contract）。變更（刪條目 / 不喜歡、訂閱、改名、刪除集合、
+// 每日推薦日期、手動匹配）都經宿主傳來的變更控制器，與網格是同一個例項、同一份快照；TUI 只是換了入口：
+// Delete 鍵、狀態列上的 [★] / [改名] / [刪除]、行上的 [i]，以及命令面板（core 動作與網格同源，
+// 釋出哪些由 entry.ts 的宣告決定）。按鈕只在「宣告 ∩ 控制器能力」時出現。
 const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
     collection,
     resource,
@@ -62,7 +62,7 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
     const { snapshot } = useCollectionResourceState(resource);
     const tracks = useMemo(() => snapshot?.tracks ?? [], [snapshot?.tracks]);
     const { query, setQuery, port: queryPort } = useLibrarySessionQuery(sessionKey);
-    // 筛选框贴在列表区域上；会话里已有筛选时首次可交互就把它带出来（与网格一致）。
+    // 篩選框貼在列表區域上；會話裡已有篩選時首次可互動就把它帶出來（與網格一致）。
     const isFiltering = useGridCommandFilter({
         isInteractive: isActive,
         port: queryPort,
@@ -72,7 +72,7 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
     const mutationSnapshot = useCollectionMutationSnapshot(mutations);
     const committedQuery = useCommittedQuery(query);
 
-    // 与网格同一条规则：只有本地文件夹（含「全部歌曲」）按本地排序。
+    // 與網格同一條規則：只有本地資料夾（含「全部歌曲」）按本地排序。
     const supportsLocalTrackSorting = collection.source === 'local' && collection.type === 'folder';
     const sortField = useLocalTrackSortStore(state => state.field);
     const sortDirection = useLocalTrackSortStore(state => state.direction);
@@ -91,8 +91,8 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
         return displayIndex === undefined ? undefined : view.displayTracks[displayIndex];
     };
 
-    // 命令面板能对这个集合做的事：只有核心动作（播放 / 入队范围、重新拉取、本地排序、来源维护、订阅），
-    // 与网格同一个构建函数、同一份控制器快照，再按 entry.ts 的声明过滤；TUI 没有 renderer 局部动作。
+    // 命令面板能對這個集合做的事：只有核心動作（播放 / 入隊範圍、重新拉取、本地排序、來源維護、訂閱），
+    // 與網格同一個建置函式、同一份控制器快照，再按 entry.ts 的宣告過濾；TUI 沒有 renderer 區域性動作。
     const surfaceParams = buildCoreSurfaceParams({
         declaredActions,
         supportsLocalTrackSorting,
@@ -115,7 +115,7 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
         run: action => runGridSurfaceAction(action, surfaceParams),
     });
 
-    // 变更动作：suite 声明了、控制器也说这个集合支持（声明 ∩ 能力），才有入口。
+    // 變更動作：suite 聲明瞭、控制器也說這個集合支援（宣告 ∩ 能力），才有入口。
     const mutationCapabilities = mutationSnapshot.capabilities;
     const offeredMutations = useMemo(
         () => new Set(mutations ? resolveDeclaredMutationActions(declaredActions, mutationCapabilities) : []),
@@ -128,7 +128,7 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
     const pendingKeys = useMemo(() => new Set(mutationSnapshot.pendingEntryKeys), [mutationSnapshot.pendingEntryKeys]);
     const [prompt, setPrompt] = useState<LibraryTuiPromptRequest | null>(null);
 
-    // 删除的结果可能在 TUI 卸载之后才回来（控制器属于集合会话）：那时什么都不用做。
+    // 刪除的結果可能在 TUI 解除安裝之後才回來（控制器屬於集合會話）：那時什麼都不用做。
     const isMountedRef = useRef(false);
     useEffect(() => {
         isMountedRef.current = true;
@@ -137,9 +137,9 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
         };
     }, []);
 
-    // 删焦点条目（每日推荐是「不喜欢并换一首」）。控制器在上游确认后直接提交给资源，TUI 没有退出动画，
-    // 不需要按住展示；焦点在条目消失时落到原位置的下一行。进行中再按一次由控制器挡掉（busy，不发第二个请求）。
-    // 结果文案与网格一致：次数用完提示一次，每日推荐失败报错；其它失败由控制器经端口报出。
+    // 刪焦點條目（每日推薦是「不喜歡並換一首」）。控制器在上游確認後直接提交給資源，TUI 沒有退出動畫，
+    // 不需要按住展示；焦點在條目消失時落到原位置的下一行。進行中再按一次由控制器擋掉（busy，不發第二個請求）。
+    // 結果文案與網格一致：次數用完提示一次，每日推薦失敗報錯；其它失敗由控制器經埠報出。
     const removeFocused = useCallback(async () => {
         if (!mutations || !canRemoveEntry) return;
         const row = focus.focusedRow;
@@ -156,7 +156,7 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
             result = { ok: false, reason: 'failed' };
         }
         if (!isMountedRef.current || result.ok) return;
-        // busy：第一次的请求还在路上，它的焦点标记要留着。
+        // busy：第一次的請求還在路上，它的焦點標記要留著。
         if (result.reason !== 'busy') focus.clearRemoval(entryKey);
         if (result.reason === 'limit-reached') {
             onStatusMessage?.({ type: 'info', text: t('home.noMoreDailyRecommendations'), nonce: Date.now() });
@@ -175,12 +175,12 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
     const openRenamePrompt = () => setPrompt({ kind: 'rename', initialValue: displayTitle });
     const openDeletePrompt = () => setPrompt({
         kind: 'confirm-delete',
-        // 文件夹沿用网格确认框的说明（子文件夹与根文件夹的后果不同）。
+        // 資料夾沿用網格確認框的說明（子資料夾與根資料夾的後果不同）。
         message: isLocalFolder
             ? t(collection.name.replace(/\\/g, '/').includes('/') ? 'localMusic.deleteSubfolderMessage' : 'localMusic.deleteRootFolderMessage', { folderName: collection.name })
             : t('libraryTui.confirmDelete', { name: displayTitle }),
     });
-    // 改名没改成就留在提示里（与网格留在编辑模式一致）；删除先收起提示，成功才返回上一层。
+    // 改名沒改成就留在提示裡（與網格留在編輯模式一致）；刪除先收起提示，成功才返回上一層。
     const submitPrompt = async (value: string) => {
         if (!prompt || !mutations) return;
         if (prompt.kind === 'rename') {
@@ -193,8 +193,8 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
         if (isMountedRef.current && result.ok) onBack();
     };
 
-    // 行上的专辑 / 歌手：suite 声明了 open-album / open-artist、且这一行能解析出目录引用（core/shared/trackLinks，
-    // 与网格卡片上的链接同一条规则）才能打开。压入下一层之前把焦点写回会话：返回时焦点回到这一行。
+    // 行上的專輯 / 歌手：suite 聲明瞭 open-album / open-artist、且這一行能解析出目錄引用（core/shared/trackLinks，
+    // 與網格卡片上的連結同一條規則）才能開啟。壓入下一層之前把焦點寫回會話：返回時焦點回到這一行。
     const canOpenAlbum = declaredActions.actions.includes('open-album');
     const canOpenArtist = declaredActions.actions.includes('open-artist');
     const openAlbumAt = (row: number) => {
@@ -208,7 +208,7 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
     const openArtistAt = (row: number, link?: TrackArtistLink) => {
         const track = trackAtRow(row);
         if (!track || !canOpenArtist) return;
-        // 键盘没有指定哪一位歌手：打开这一行上第一个能打开的。
+        // 鍵盤沒有指定哪一位歌手：開啟這一行上第一個能開啟的。
         const target = link ?? resolveTrackArtistLinks(track, canResolveSongCatalogRef).find(candidate => candidate.targetId !== undefined);
         if (!target || target.targetId === undefined) return;
         focus.focusRow(row);
@@ -242,11 +242,11 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
         onOpenAlbumFocused: () => openAlbumAt(focus.focusedRow),
         onOpenArtistFocused: () => openArtistAt(focus.focusedRow),
         isPromptOpen: prompt !== null,
-        // 先收起行内提示；与网格一致：再撤掉筛选，最后离开。
+        // 先收起行內提示；與網格一致：再撤掉篩選，最後離開。
         onEscape: () => (prompt ? setPrompt(null) : query ? setQuery('') : onBack()),
     });
 
-    // 等 react-window 量好视口再定位：刚挂载（例如从网格切过来）时列表还没有高度。
+    // 等 react-window 量好視口再定位：剛掛載（例如從網格切過來）時列表還沒有高度。
     useEffect(() => {
         if (focus.focusedRow < 0) return;
         const frame = window.requestAnimationFrame(() => {
@@ -274,7 +274,7 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
         onMatchRow: canMatchSong ? matchRow : undefined,
         onOpenAlbumRow: canOpenAlbum ? openAlbumAt : undefined,
         onOpenArtistRow: canOpenArtist ? openArtistAt : undefined,
-    // playRow / enqueueRow / matchRow / openAlbumAt / openArtistAt 每次渲染都是新函数，但它们只读当前的 focus、view 与控制器。
+    // playRow / enqueueRow / matchRow / openAlbumAt / openArtistAt 每次渲染都是新函式，但它們只讀當前的 focus、view 與控制器。
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [accentColor, canMatchSong, canOpenAlbum, canOpenArtist, focus.focusRow, focus.focusedRow, focus.rowDisplayIndexes, focus.rowKeys, isDaylight, pendingKeys, t, view.displayTracks]);
 
@@ -286,8 +286,8 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
             ? t('playlist.loading')
             : view.isFilterActive ? t('home.gridSearchNoResults') : t('home.loadingLibrary');
 
-    // 顶上让出桌面版自绘标题栏的拖拽区（h-8，z-[9999] 盖在整个窗口最上面），否则页头那一行（[← Back]、订阅、改名）
-    // 点不到；与 TUI 首页的 pt-8 一致（网格的集合页把按钮放在 top-5 往下，按钮中心同样避开了这一条）。
+    // 頂上讓出桌面版自繪標題欄的拖拽區（h-8，z-[9999] 蓋在整個視窗最上面），否則頁頭那一行（[← Back]、訂閱、改名）
+    // 點不到；與 TUI 首頁的 pt-8 一致（網格的集合頁把按鈕放在 top-5 往下，按鈕中心同樣避開了這一條）。
     return (
         <div
             data-library-renderer="tui"
@@ -315,7 +315,7 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
                 scopeCount={view.contextTracks.length}
                 reload={actions.capabilities.reload}
                 accentColor={accentColor}
-                // 状态栏的 [← Back] 是显式的返回按钮 = 完成（宿主清会话与布局记录）；Esc 走 onBack，离开但保留。
+                // 狀態列的 [← Back] 是顯式的返回按鈕 = 完成（宿主清會話與佈局記錄）；Esc 走 onBack，離開但保留。
                 onBack={onDone}
                 onReload={actions.reload}
                 onResumeSync={actions.resumeSync}

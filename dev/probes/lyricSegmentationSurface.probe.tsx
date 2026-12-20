@@ -11,11 +11,11 @@ import type { CommandSurfaceRenderArgs } from '../../src/components/command-pale
 // dev/probes/lyricSegmentationSurface.probe.tsx
 
 /**
- * 歌词分词面板，装在一个和命令面板 body 一样的固定高度盒子里。
+ * 歌詞分詞面板，裝在一個和命令面板 body 一樣的固定高度盒子裡。
  *
- * 盯的是「内容再多也不能把盒子撑开」：预览行数跟着歌词走、没有上限，靠 min-h-0 flex-1 从固定
- * 父级分高度。这条只有在真实浏览器里量得出来，整应用的 UI 测试又拿不到已加载的歌词
- * （测试夹具只塞了歌曲，没有歌词），所以放在探针里。
+ * 盯的是「內容再多也不能把盒子撐開」：預覽行數跟著歌詞走、沒有上限，靠 min-h-0 flex-1 從固定
+ * 父級分高度。這條只有在真實瀏覽器裡量得出來，整應用的 UI 測試又拿不到已載入的歌詞
+ * （測試夾具只塞了歌曲，沒有歌詞），所以放在探針裡。
  */
 const LINE_COUNT = 60;
 
@@ -25,7 +25,7 @@ const SAMPLE = Array.from({ length: LINE_COUNT }, (_, index) => {
     return `[${minutes}:${seconds}.00]我想要说的话，你听见了吗`;
 }).join('\n');
 
-/** 与命令面板 body 的 h-[min(496px,50vh)] 同形：高度由 CSS 给死，不随内容变。 */
+/** 與命令面板 body 的 h-[min(496px,50vh)] 同形：高度由 CSS 給死，不隨內容變。 */
 const BODY_HEIGHT_CLASS = 'h-[min(496px,50vh)] overflow-y-auto p-2';
 
 const LyricSegmentationSurfaceProbe: React.FC<{ lyricDelayMs?: number }> = ({ lyricDelayMs = 250 }) => {

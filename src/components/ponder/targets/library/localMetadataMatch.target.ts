@@ -2,11 +2,11 @@ import { GRID_VIEW_CARDS_GEOMETRY as G } from '../../surfaces/library/gridView.g
 import type { PonderAnchorSource, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/library/localMetadataMatch.target.ts
-// 卡片上那颗「手动匹配歌曲信息」的铅笔。
+// 卡片上那顆「手動匹配歌曲資訊」的鉛筆。
 //
-// 三重条件叠在一起才看得到它：卡片得是**当前聚焦**的那张、歌曲得是本地的、
-// 指针还得停在歌名那一块上 —— 而且浮出来也只有 65% 不透明度。
-// 静态画面上它是零像素，不演一遍没人知道有这回事。
+// 三重條件疊在一起才看得到它：卡片得是**當前聚焦**的那張、歌曲得是本地的、
+// 指標還得停在歌名那一塊上 —— 而且浮出來也只有 65% 不透明度。
+// 靜態畫面上它是零畫素，不演一遍沒人知道有這回事。
 
 const page = {
     kind: 'synthetic',

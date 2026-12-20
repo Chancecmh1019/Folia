@@ -5,8 +5,8 @@ import { getSongArtistLabel } from '../../../services/onlineMusic/songMetadata';
 import { scratchpadCoverUrl } from './scratchpadCover';
 
 // src/components/app/scratchpad/ScratchpadRow.tsx
-// 速记簿列表的一行：封面、标题、歌手 · 从哪收来的（来源写在组头上）；悬停 / 聚焦时出现四个动作（播放、加入队列、加入歌单、移除）。
-// 点标题播放：插进当前队列播放，不换队列（宿主的 playNow）。
+// 速記簿列表的一行：封面、標題、歌手 · 從哪收來的（來源寫在組頭上）；懸停 / 聚焦時出現四個動作（播放、加入佇列、加入歌單、移除）。
+// 點標題播放：插進當前佇列播放，不換佇列（宿主的 playNow）。
 
 export type ScratchpadRowActions = {
     play: (entry: ScratchpadEntry) => void;
@@ -26,7 +26,7 @@ type ScratchpadRowProps = {
     entry: ScratchpadEntry;
     canAddToPlaylist: boolean;
     isFresh: boolean;
-    /** 这首的标签与评论数（「#夜车 · 3 条」），没有就不画。 */
+    /** 這首的標籤與評論數（「#夜車 · 3 條」），沒有就不畫。 */
     noteLine?: string;
     actions: ScratchpadRowActions;
     labels: ScratchpadRowLabels;
@@ -35,7 +35,7 @@ type ScratchpadRowProps = {
 const ScratchpadRow: React.FC<ScratchpadRowProps> = ({ entry, canAddToPlaylist, isFresh, noteLine, actions, labels }) => {
     const { song } = entry;
     const coverUrl = scratchpadCoverUrl(song, 96);
-    // 本地歌的封面是上次启动的 blob 地址，重启后就读不到了：读不到时换成占位图标。
+    // 本地歌的封面是上次啟動的 blob 地址，重啟後就讀不到了：讀不到時換成佔位圖示。
     const [coverFailed, setCoverFailed] = useState(false);
     const artist = getSongArtistLabel(song);
     const rowActions = [
@@ -81,7 +81,7 @@ const ScratchpadRow: React.FC<ScratchpadRowProps> = ({ entry, canAddToPlaylist, 
                         title={label}
                         aria-label={label}
                         onClick={event => {
-                            // 鼠标点的：这一行可能马上消失（移除），焦点别留在按钮上露出聚焦框。
+                            // 滑鼠點的：這一行可能馬上消失（移除），焦點別留在按鈕上露出聚焦框。
                             if (event.detail > 0) event.currentTarget.blur();
                             run(entry);
                         }}

@@ -14,7 +14,7 @@ import { CopyButton, Row, Segmented } from '../kit';
 // src/components/modal/settings/pages/ObsLinkRows.tsx
 // The web build's link for an OBS browser source, two rows: which theme the link carries, and the
 // buttons that copy the link and, while an uploaded picture is in use, the CSS that carries it.
-// Drawn under the stage mode of 连接与集成 and beside the config code of 存储与备份, in both
+// Drawn under the stage mode of 連線與整合 and beside the config code of 儲存與備份, in both
 // places only while a web stage source is on: the link is for that source.
 
 const THEME_MODE_HINT = {

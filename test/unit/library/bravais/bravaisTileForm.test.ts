@@ -3,8 +3,8 @@ import { averagePixelColor, resolveArtistToneLight } from '@/library/suites/brav
 import { formatCollectionBadge, resolveBravaisTileForm, resolveCollectionTrackCount } from '@/library/suites/bravais/bravaisTileForm';
 
 // test/unit/library/bravais/bravaisTileForm.test.ts
-// 磁贴的种类区分（设计稿 §7.7）：哪种条目是集合（叠页边）/ 双色调 / 保持海报，集合的曲目数与带曲目数的类型标签，
-// 以及双色调亮端的取色换算。
+// 磁貼的種類區分（設計稿 §7.7）：哪種條目是集合（疊頁邊）/ 雙色調 / 保持海報，集合的曲目數與帶曲目數的型別標籤，
+// 以及雙色調亮端的取色換算。
 
 describe('resolveBravaisTileForm', () => {
     it('makes collections a stack, artists a portrait and keeps tracks and the FM stream as posters', () => {

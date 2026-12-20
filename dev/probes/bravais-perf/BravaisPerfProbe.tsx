@@ -14,23 +14,23 @@ import './probeApi';
 import './probe.css';
 
 // dev/probes/bravais-perf/BravaisPerfProbe.tsx
-// bravais 性能探针的主体（?probe=bravaisPerf）：底下可选一个真实 visualizer，上面挂真实的 BravaisStage，按任务矩阵
-// （条目数 × 场景 × 透光档 × 每块窗数 × 缝 blur × 重复）一轮一轮地跑：每轮重新挂 stage（首屏）→ 预热 → 运动 → 停稳。
-// 空闲时显示一份可拖动、可点的预览。用法、URL 参数与换机实测步骤见同目录 README.md。
+// bravais 效能探針的主體（?probe=bravaisPerf）：底下可選一個真實 visualizer，上面掛真實的 BravaisStage，按任務矩陣
+// （條目數 × 場景 × 透光檔 × 每塊窗數 × 縫 blur × 重複）一輪一輪地跑：每輪重新掛 stage（首屏）→ 預熱 → 運動 → 停穩。
+// 空閒時顯示一份可拖動、可點的預覽。用法、URL 引數與換機實測步驟見同目錄 README.md。
 //
-// 自动化入口 window.__bravaisPerfProbe（类型在 probeApi.ts）：ready()，run(request?) → Promise<PerfResult[]>，results()，rows()，table()，
+// 自動化入口 window.__bravaisPerfProbe（型別在 probeApi.ts）：ready()，run(request?) → Promise<PerfResult[]>，results()，rows()，table()，
 // busy()，status()。
 
 type ActiveJob = { job: PerfJob; index: number };
 
 const DEFAULTS = readPerfDefaults(window.location.search);
 const AUTORUN = new URLSearchParams(window.location.search).get('autorun') === '1';
-/** 两轮之间留白：上一轮的 stage 卸载、实色档卸掉的 visualizer 重新挂上，都不算进下一轮的首屏。 */
+/** 兩輪之間留白：上一輪的 stage 解除安裝、實色檔卸掉的 visualizer 重新掛上，都不算進下一輪的首屏。 */
 const GAP_MS = 400;
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-/** 每轮从同一个起点开始：清掉布局记忆（相机、缝锚点、起点）与面板。 */
+/** 每輪從同一個起點開始：清掉佈局記憶（相機、縫錨點、起點）與面板。 */
 const resetBravaisSession = () => {
     try {
         for (let index = sessionStorage.length - 1; index >= 0; index -= 1) {
@@ -38,12 +38,12 @@ const resetBravaisSession = () => {
             if (key?.startsWith(BRAVAIS_LAYOUT_STORAGE_PREFIX)) sessionStorage.removeItem(key);
         }
     } catch {
-        // sessionStorage 不可用：本来也没有记忆。
+        // sessionStorage 不可用：本來也沒有記憶。
     }
     useBravaisUiStore.setState({ panelFor: null });
 };
 
-/** 透光偏好直接写 store 的内存值（不经 setLook，不写 localStorage，不影响同源的真实应用）。 */
+/** 透光偏好直接寫 store 的記憶體值（不經 setLook，不寫 localStorage，不影響同源的真實應用）。 */
 const applyWallLook = (job: Pick<PerfJob, 'look' | 'windows'>) => {
     const look = job.look === 'solid-keep' ? 'solid' : job.look;
     useLibraryWallLookStore.setState(current => ({ look, windowsPerBlock: job.windows > 0 ? job.windows : current.windowsPerBlock }));
@@ -161,23 +161,23 @@ const BravaisPerfProbe: React.FC = () => {
         void run();
     }, [covers, run]);
 
-    // 切到后台时 rAF 停摆，读数没有意义：停掉，已完成的结果保留。
+    // 切到後臺時 rAF 停擺，讀數沒有意義：停掉，已完成的結果保留。
     useEffect(() => {
         const onHidden = () => { if (document.hidden) abortRef.current?.abort(); };
         document.addEventListener('visibilitychange', onHidden);
         return () => document.removeEventListener('visibilitychange', onHidden);
     }, []);
 
-    // 空闲预览：按面板上的选择挂一份（可以拖动、点磁贴）。
+    // 空閒預覽：按面板上的選擇掛一份（可以拖動、點磁貼）。
     const previewJob = useMemo(() => makePreviewJob(preview.items, preview.look, preview.windows, preview.scenario), [preview]);
     useEffect(() => { if (!busy) applyWallLook(previewJob); }, [busy, previewJob]);
     const shown: ActiveJob | null = busy ? active : { job: previewJob, index: -1 };
 
-    // 宿主的遮挡通道：stage 报遮挡（实色档）时卸载 visualizer；stage 卸载时复位（与 App 的 useLibraryPlayerOcclusionStore 同语义）。
+    // 宿主的遮擋通道：stage 報遮擋（實色檔）時解除安裝 visualizer；stage 解除安裝時復位（與 App 的 useLibraryPlayerOcclusionStore 同語義）。
     const onOcclusion = useCallback((occludes: boolean) => setOccluded(occludes), []);
     useEffect(() => { if (!shown) setOccluded(false); }, [shown]);
     const job = shown?.job ?? previewJob;
-    // 只有 solid 照真实应用卸载；solid-keep 同样报遮挡，但对照组故意不卸。
+    // 只有 solid 照真實應用解除安裝；solid-keep 同樣報遮擋，但對照組故意不卸。
     const showVisualizer = job.visualizer !== 'none' && (job.look !== 'solid' || !occluded);
     const rows = useMemo(() => aggregateResults(results), [results]);
 
@@ -199,10 +199,10 @@ const BravaisPerfProbe: React.FC = () => {
                     <output data-testid="bperf-status">{status.done + 1}/{status.total} {status.label}</output>
                 ) : (
                     <>
-                        <h1>bravais 性能探针</h1>
-                        <p>真实 BravaisStage + 合成层描述；visualizer：{DEFAULTS.visualizer}（{DEFAULTS.quality}，showText {String(DEFAULTS.showText)}）；帧率限制 {String(DEFAULTS.fpsCap)}。每轮：挂载 → 预热 {DEFAULTS.warmupMs}ms → 运动 {DEFAULTS.seconds}s → 停稳 {DEFAULTS.settleMs}ms。保持页面前台、只开这一个探针页面。</p>
+                        <h1>bravais 效能探針</h1>
+                        <p>真實 BravaisStage + 合成層描述；visualizer：{DEFAULTS.visualizer}（{DEFAULTS.quality}，showText {String(DEFAULTS.showText)}）；幀率限制 {String(DEFAULTS.fpsCap)}。每輪：掛載 → 預熱 {DEFAULTS.warmupMs}ms → 運動 {DEFAULTS.seconds}s → 停穩 {DEFAULTS.settleMs}ms。保持頁面前臺、只開這一個探針頁面。</p>
                         <fieldset disabled={!covers}>
-                            <span>预览</span>
+                            <span>預覽</span>
                             <select value={preview.items} onChange={event => setPreview(current => ({ ...current, items: Number(event.target.value) }))}>
                                 {[...new Set([...DEFAULTS.items, 500, 5000])].map(value => <option key={value} value={value}>{value} 首</option>)}
                             </select>
@@ -210,23 +210,23 @@ const BravaisPerfProbe: React.FC = () => {
                                 {PERF_LOOKS.map(value => <option key={value} value={value}>{value}</option>)}
                             </select>
                             <select value={preview.windows} disabled={preview.look !== 'partial'} onChange={event => setPreview(current => ({ ...current, windows: Number(event.target.value) }))}>
-                                {[1, 2, 3, 4, 5, 6].map(value => <option key={value} value={value}>每块 {value} 窗</option>)}
+                                {[1, 2, 3, 4, 5, 6].map(value => <option key={value} value={value}>每塊 {value} 窗</option>)}
                             </select>
                             <select value={preview.scenario} onChange={event => setPreview(current => ({ ...current, scenario: event.target.value as PerfScenario }))}>
                                 {PERF_SCENARIOS.map(value => <option key={value} value={value}>{value === 'tab' ? '首页层' : `集合层（${value}）`}</option>)}
                             </select>
-                            <button type="button" onClick={() => void run()}>运行 URL 参数的矩阵（{buildPerfJobs(DEFAULTS).length} 轮）</button>
+                            <button type="button" onClick={() => void run()}>執行 URL 引數的矩陣（{buildPerfJobs(DEFAULTS).length} 輪）</button>
                         </fieldset>
                         <fieldset>
-                            <button type="button" disabled={!results.length} onClick={() => download(resultsRef.current)}>导出 JSON</button>
-                            <button type="button" disabled={!results.length} onClick={() => void navigator.clipboard?.writeText(formatPerfTable(rows))}>复制 Markdown 表</button>
+                            <button type="button" disabled={!results.length} onClick={() => download(resultsRef.current)}>匯出 JSON</button>
+                            <button type="button" disabled={!results.length} onClick={() => void navigator.clipboard?.writeText(formatPerfTable(rows))}>複製 Markdown 表</button>
                             <button type="button" disabled={!results.length} onClick={() => { resultsRef.current = []; setResults([]); }}>清空</button>
                             <output data-testid="bperf-status">{status.label}</output>
                         </fieldset>
                         {rows.length > 0 && (
                             <table>
                                 <thead>
-                                    <tr><th>条目</th><th>场景</th><th>档位</th><th>fps</th><th>p95</th><th>p99</th><th>&gt;33</th><th>LoAF</th><th>底板重画</th><th>磁贴渲染</th><th>动画峰值</th><th>首块 ms</th><th>堆 MB</th><th>vis</th></tr>
+                                    <tr><th>條目</th><th>場景</th><th>檔位</th><th>fps</th><th>p95</th><th>p99</th><th>&gt;33</th><th>LoAF</th><th>底板重畫</th><th>磁貼渲染</th><th>動畫峰值</th><th>首塊 ms</th><th>堆 MB</th><th>vis</th></tr>
                                 </thead>
                                 <tbody>
                                     {rows.map(row => (

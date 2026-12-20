@@ -2,9 +2,9 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // test/component/globalLyricOffsetRuler.spec.ts
-// 全局时间偏移的刻度尺：中线固定、刻度带跟手。这些都是只有真实浏览器才成立的性质
-// （pointer capture 拖动、mask 之后中线仍要可见、刻度带的 transform 不能吃掉命中区），
-// 所以走 dev 组件探针，见 dev/probes/globalLyricOffsetRuler.probe.tsx。
+// 全域性時間偏移的刻度尺：中線固定、刻度帶跟手。這些都是只有真實瀏覽器才成立的性質
+// （pointer capture 拖動、mask 之後中線仍要可見、刻度帶的 transform 不能吃掉命中區），
+// 所以走 dev 元件探針，見 dev/probes/globalLyricOffsetRuler.probe.tsx。
 
 const RULER = '[role="slider"]';
 const TAPE = '[role="slider"] .absolute.inset-0 > div';
@@ -13,7 +13,7 @@ const readOffset = async (page: Page): Promise<number> => Number(
     await page.locator('[data-probe-offset]').getAttribute('data-probe-offset'),
 );
 
-/** 从刻度尺中心水平拖动 dx 像素 */
+/** 從刻度尺中心水平拖動 dx 畫素 */
 async function dragBy(page: Page, dx: number): Promise<void> {
     const box = (await page.locator(RULER).boundingBox())!;
     const y = box.y + box.height / 2;
@@ -39,14 +39,14 @@ test('刻度带跟手：向右拖动让更小的值落到中线上', async ({ pa
 test('中线不被刻度带盖住，也不被边缘遮罩吃掉', async ({ page }) => {
     const box = (await page.locator(RULER).boundingBox())!;
 
-    // 曾经的风险：刻度带是后插入的定位元素，会盖在中线之上；边缘 mask 也可能连中线一起裁掉
+    // 曾經的風險：刻度帶是後插入的定位元素，會蓋在中線之上；邊緣 mask 也可能連中線一起裁掉
     const centerOpacity = await page
         .locator(RULER)
         .locator('div.pointer-events-none.absolute.left-1\\/2.top-0.h-10 > div.flex-1')
         .evaluate(el => Number(getComputedStyle(el).opacity));
     expect(centerOpacity).toBe(1);
 
-    // 中线所在的位置必须仍然由刻度尺自身接收指针事件，拖动才可能从中心起手
+    // 中線所在的位置必須仍然由刻度尺自身接收指標事件，拖動才可能從中心起手
     const owner = await page.evaluate(
         ([x, y]) => document.elementFromPoint(x, y)?.closest('[role="slider"]') !== null,
         [box.x + box.width / 2, box.y + box.height / 2],

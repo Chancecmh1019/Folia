@@ -3,10 +3,10 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // test/unit/library/suiteEntries.test.ts
-// suite 目录的形状：每个 suite 文件夹都有 entry.ts（registry 用 eager glob 发现它们），src/library 里没有会把一套 suite
-// 侧着拉进来的 barrel 文件。entry.ts 能静态 import 什么、stage 必须是 React.lazy，由 Dedicatus D309 查
-// （dev/dedicatus/checks/suiteEntries.mjs，默认 suite 的清单在 dev/dedicatus/suiteEntries.mjs；它的单测在
-// test/unit/dedicatus/suiteEntries.test.ts）。开发验证 TUI 启用/关闭与真实 registry 回退的行为矩阵在 tuiAvailability.test.ts。
+// suite 目錄的形狀：每個 suite 資料夾都有 entry.ts（registry 用 eager glob 發現它們），src/library 裡沒有會把一套 suite
+// 側著拉進來的 barrel 檔案。entry.ts 能靜態 import 什麼、stage 必須是 React.lazy，由 Dedicatus D309 查
+// （dev/dedicatus/checks/suiteEntries.mjs，預設 suite 的清單在 dev/dedicatus/suiteEntries.mjs；它的單測在
+// test/unit/dedicatus/suiteEntries.test.ts）。開發驗證 TUI 啟用/關閉與真實 registry 回退的行為矩陣在 tuiAvailability.test.ts。
 
 const ROOT = path.resolve(__dirname, '../../..');
 const SUITES_DIR = 'src/library/suites';

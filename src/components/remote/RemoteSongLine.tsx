@@ -10,9 +10,9 @@ import { HANDOFF_RETURN_SECONDS } from './useRemoteHandoffClock';
 // cover when the window is not in use; the two texts cross-fade.
 // A song change cross-fades the faces the hand-off hook hands over.
 
-/** 换歌：封面和歌名一起淡入淡出。 */
+/** 換歌：封面和歌名一起淡入淡出。 */
 const SWITCH_SECONDS = 0.3;
-/** 音频交接：进出场交给本地的不透明度时间轴，外层只需要一个线性的短过渡。 */
+/** 音訊交接：進出場交給本地的不透明度時間軸，外層只需要一個線性的短過渡。 */
 const HANDOFF_TRANSITION = { duration: 0.55, ease: 'linear' } as const;
 
 /** A cover as a CSS background. Quoted: a cover address may hold brackets, which end a bare url(). */
@@ -21,9 +21,9 @@ export const remoteCoverImage = (url: string | null): string | undefined => (
 );
 
 /**
- * 一张面里跟着音频交接走的那一层不透明度：交接进行时跟着交接的时间轴，交接一停（走完、提前结束、
- * 被取消）就从停下的位置缓回 1。不能在交接停下时直接从 style 里拿掉那个 MotionValue：
- * framer-motion 不会清掉它最后写到元素上的值，面就一直停在半透明（取消过渡后封面变暗）。
+ * 一張面裡跟著音訊交接走的那一層不透明度：交接進行時跟著交接的時間軸，交接一停（走完、提前結束、
+ * 被取消）就從停下的位置緩回 1。不能在交接停下時直接從 style 裡拿掉那個 MotionValue：
+ * framer-motion 不會清掉它最後寫到元素上的值，面就一直停在半透明（取消過渡後封面變暗）。
  */
 const useHandoffFade = (follow: MotionValue<number> | undefined, reduceMotion: boolean): MotionValue<number> => {
     const opacity = useMotionValue(follow ? follow.get() : 1);
@@ -68,8 +68,8 @@ type RemoteCoverFacesProps = {
 
 /** One picture per face. During an audio hand-off the two pictures trade opacity on the hand-off's own clock. */
 export const RemoteCoverFaces: React.FC<RemoteCoverFacesProps> = ({ handoff, imageClassName, reduceMotion }) => (
-    // 交接的不透明度单独挂在内层：外层只管进出场，两层 opacity 天然相乘，
-    // 本地 MotionValue 就不会和 initial/animate/exit 抢同一个 opacity。
+    // 交接的不透明度單獨掛在內層：外層只管進出場，兩層 opacity 天然相乘，
+    // 本地 MotionValue 就不會和 initial/animate/exit 搶同一個 opacity。
     <AnimatePresence initial={false}>
         {handoff.coverFaces.map(face => {
             const handoffOpacity = face.mode === 'incoming'
@@ -98,7 +98,7 @@ export const RemoteCoverFaces: React.FC<RemoteCoverFacesProps> = ({ handoff, ima
     </AnimatePresence>
 );
 
-/** 柔焦的模糊上限，与主窗口风格切换的 softFocus 一致；四舍五入到 0.25px，看不出变化的那几帧不重绘。 */
+/** 柔焦的模糊上限，與主視窗風格切換的 softFocus 一致；四捨五入到 0.25px，看不出變化的那幾幀不重繪。 */
 const RECEDE_BLUR_PX = 8;
 const toRecedeBlur = (opacity: number): string => {
     const px = Math.round((1 - opacity) * RECEDE_BLUR_PX * 4) / 4;
@@ -112,8 +112,8 @@ type RemoteOutgoingRecedeProps = {
 };
 
 /**
- * 交接期跟着上一首的封面和标题一起退场的部分（歌词行）：同一条退场曲线上的不透明度和柔焦，
- * 从外面套上，里面的组件不用知道交接。平时这一层不带任何样式，和直接放在舞台上一样。
+ * 交接期跟著上一首的封面和標題一起退場的部分（歌詞行）：同一條退場曲線上的不透明度和柔焦，
+ * 從外面套上，裡面的元件不用知道交接。平時這一層不帶任何樣式，和直接放在舞臺上一樣。
  */
 export const RemoteOutgoingRecede: React.FC<RemoteOutgoingRecedeProps> = ({ handoff, reduceMotion, children }) => {
     const opacity = useHandoffFade(handoff.isHandoffActive ? handoff.handoffOutgoingOpacity : undefined, reduceMotion);

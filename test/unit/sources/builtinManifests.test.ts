@@ -5,12 +5,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkBuiltinSourceDir, checkBuiltinSources } from '../../../dev/sources/manifestCheck.mjs';
 
 // test/unit/sources/builtinManifests.test.ts
-// 内置音源的清单校验（Folium 2.0 方案 §10「另加一个内置清单校验测试」）：sampleMods.test.ts 只扫 mods/ 的签名，
-// sources/ 不签名，这里扫 sources/*/mod.json。还没有音源时 sources/ 是空集，所以下面用构建夹具证明每一条都会报。
+// 內建音源的清單校驗（Folium 2.0 方案 §10「另加一個內建清單校驗測試」）：sampleMods.test.ts 只掃 mods/ 的簽名，
+// sources/ 不簽名，這裡掃 sources/*/mod.json。還沒有音源時 sources/ 是空集，所以下面用建置夾具證明每一條都會報。
 
 const ROOT = path.resolve(__dirname, '../../..');
 const FIXTURE = path.join(ROOT, 'test/fixtures/folium-sources/fixture-source');
-/** 把夹具当成受信表里的一行：模组 fixture-source 认领短 id probe。 */
+/** 把夾具當成受信表裡的一行：模組 fixture-source 認領短 id probe。 */
 const TABLE = { 'fixture-source': { sources: ['probe'] } };
 
 let work: string;
@@ -21,7 +21,7 @@ afterAll(() => {
     fs.rmSync(work, { recursive: true, force: true });
 });
 
-/** 夹具拷到 `<临时>/<目录名>`，`edit` 改它。 */
+/** 夾具拷到 `<臨時>/<目錄名>`，`edit` 改它。 */
 const copy = (dirName: string, edit: (dir: string) => void = () => {}) => {
     const dir = path.join(fs.mkdtempSync(path.join(work, 'case-')), dirName);
     fs.cpSync(FIXTURE, dir, { recursive: true });

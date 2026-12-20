@@ -1,5 +1,5 @@
 // .github/scripts/triage/lib/version.mjs
-// Folia 版本号解析与比较，用于判断 QR 诊断是否还该并入旧的汇总 issue。
+// Folia 版本號解析與比較，用於判斷 QR 診斷是否還該併入舊的彙總 issue。
 
 export function parseVersion(value) {
     const match = /^v?(\d+)\.(\d+)\.(\d+)(?:-([\w.]+))?/.exec(String(value ?? '').trim());
@@ -7,7 +7,7 @@ export function parseVersion(value) {
     return { major: +match[1], minor: +match[2], patch: +match[3], pre: match[4] ?? null };
 }
 
-// 返回 -1/0/1；预发布版本按 semver 规则低于同号正式版。无法解析时返回 null。
+// 返回 -1/0/1；預釋出版本按 semver 規則低於同號正式版。無法解析時返回 null。
 export function compareVersions(a, b) {
     const left = parseVersion(a);
     const right = parseVersion(b);

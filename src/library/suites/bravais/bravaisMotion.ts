@@ -1,19 +1,19 @@
 import { resolveReducedMotion, useMotionSettingsStore, type MotionSettingsState } from '../../../stores/useMotionSettingsStore';
 
 // src/library/suites/bravais/bravaisMotion.ts
-// bravais 的换层转场怎么解析「降低动态效果」（B11，设计稿 §10.8 的 backdrop 一行）：翻牌换成 0.18s 淡入淡出
-// （BRAVAIS_REDUCED_FADE_MS），整墙波次（换首页页签、从搜索 / 播放页整墙入场 / 出场）一并关掉、也换成淡入淡出。
-// 「队列拼贴」（lattice，bravais 沿用它的视觉与相机 / 缝 / 悬停的降级）与「歌单展开转场」（collectionMorph，网格的
-// 打开集合转场）任一降级就算：两者在 bravais 里都对应「换层时墙怎么动」。透光、相机、缝的补间不受这里影响（相机与缝
+// bravais 的換層轉場怎麼解析「降低動態效果」（B11，設計稿 §10.8 的 backdrop 一行）：翻牌換成 0.18s 淡入淡出
+// （BRAVAIS_REDUCED_FADE_MS），整牆波次（換首頁頁籤、從搜尋 / 播放頁整牆入場 / 出場）一併關掉、也換成淡入淡出。
+// 「佇列拼貼」（lattice，bravais 沿用它的視覺與相機 / 縫 / 懸停的降級）與「歌單展開轉場」（collectionMorph，網格的
+// 開啟集合轉場）任一降級就算：兩者在 bravais 裡都對應「換層時牆怎麼動」。透光、相機、縫的補間不受這裡影響（相機與縫
 // 仍只看 lattice）。
 //
-// 没有声明成 manifest 的 transitions.backdrop：宿主只拿 backdrop 做两件事——集合层的中性背景板（bravais 的层由 stage
-// 画，宿主不垫）与 enabled 门控 beforePush / beforeBack（bravais 的 beforePush 记的是起点磁贴，降级时也要记，
-// 不能被门控掉）。所以由 stage 直接读这里。
+// 沒有宣告成 manifest 的 transitions.backdrop：宿主只拿 backdrop 做兩件事——集合層的中性背景板（bravais 的層由 stage
+// 畫，宿主不墊）與 enabled 門控 beforePush / beforeBack（bravais 的 beforePush 記的是起點磁貼，降級時也要記，
+// 不能被門控掉）。所以由 stage 直接讀這裡。
 
 type MotionState = Pick<MotionSettingsState, 'reducedMotionSurfaces' | 'followSystemReducedMotion' | 'systemPrefersReducedMotion'>;
 
-/** 换层转场要不要降级成淡入淡出。 */
+/** 換層轉場要不要降級成淡入淡出。 */
 export const resolveBravaisReducedTransitions = (state: MotionState): boolean => (
     resolveReducedMotion(state, 'lattice') || resolveReducedMotion(state, 'collectionMorph')
 );

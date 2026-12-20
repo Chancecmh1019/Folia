@@ -9,25 +9,25 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/ponderHint.probe.tsx
 
 /**
- * 思索的进入链路：悬停提示胶囊 + 长按 G。
+ * 思索的進入鏈路：懸停提示膠囊 + 長按 G。
  *
- * 这条链路单测盖不住，因为它整个建立在真实指针事件、WAAPI 动画和「不产生 React 重渲染」
- * 这三件只有浏览器里才成立的事情上。需要在真实浏览器里确认：
+ * 這條鏈路單測蓋不住，因為它整個建立在真實指標事件、WAAPI 動畫和「不產生 React 重渲染」
+ * 這三件只有瀏覽器裡才成立的事情上。需要在真實瀏覽器裡確認：
  *
- * 1. 悬停满 600ms 才出胶囊，不到就不出。
- * 2. 胶囊真的不可点击（pointer-events: none），点它命中的是底下的东西。
- * 3. 长按 G 不到 400ms 松手会取消，擦除回弹；按满才开教程层。
- * 4. 输入框里按 G 什么都不发生。
- * 5. 三档可见性里的「关闭」连提示都不出。
- * 6. 移动 100 次指针，PonderHost 的渲染次数不变 —— 光标坐标全程走 MotionValue。
- * 7. 指针停在带悬停说明（设置 kit 的 Tooltip）的东西上时，说明出来、胶囊让开；按住 G 说明收起，胶囊带着进度回来。
+ * 1. 懸停滿 600ms 才出膠囊，不到就不出。
+ * 2. 膠囊真的不可點選（pointer-events: none），點它命中的是底下的東西。
+ * 3. 長按 G 不到 400ms 鬆手會取消，擦除回彈；按滿才開教程層。
+ * 4. 輸入框裡按 G 什麼都不發生。
+ * 5. 三檔可見性裡的「關閉」連提示都不出。
+ * 6. 移動 100 次指標，PonderHost 的渲染次數不變 —— 游標座標全程走 MotionValue。
+ * 7. 指標停在帶懸停說明（設定 kit 的 Tooltip）的東西上時，說明出來、膠囊讓開；按住 G 說明收起，膠囊帶著進度回來。
  *
- * 真实目标（侧栏开关）只在播放页存在，所以这里放一个带同样 data-testid 的替身，
- * 让注册表里的 panel-slide 能命中。
+ * 真實目標（側欄開關）只在播放頁存在，所以這裡放一個帶同樣 data-testid 的替身，
+ * 讓登入檔裡的 panel-slide 能命中。
  */
 const VISIBILITIES: PonderHintVisibility[] = ['always', 'unseen', 'off'];
 
-/** 骨架、指向线和高亮都吃强调色，给一个便于在真实主题下核对观感。 */
+/** 骨架、指向線和高亮都吃強調色，給一個便於在真實主題下核對觀感。 */
 const PROBE_THEME = { accentColor: '#f43f5e' } as Theme;
 
 const ProbeBody: React.FC = () => {
@@ -71,7 +71,7 @@ const ProbeBody: React.FC = () => {
                     }}
                     className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-white/10"
                 >
-                    清掉已看过并重载
+                    清掉已看過並重載
                 </button>
                 <button
                     type="button"
@@ -79,11 +79,11 @@ const ProbeBody: React.FC = () => {
                     onClick={openNavigation}
                     className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-white/10"
                 >
-                    打开帮助导航页
+                    開啟幫助導航頁
                 </button>
             </div>
 
-            {/* Playwright 读这几个属性，不必去猜内部状态。 */}
+            {/* Playwright 讀這幾個屬性，不必去猜內部狀態。 */}
             <div
                 data-probe-state
                 data-probe-hovered={hoveredTargetId ?? ''}
@@ -94,8 +94,8 @@ const ProbeBody: React.FC = () => {
                 hovered: {hoveredTargetId ?? '—'} · session: {hasSession ? 'open' : 'closed'} · clicks: {clicks}
             </div>
 
-            {/* 侧栏开关的替身：同样的 data-testid，注册表按它命中 panel-slide。
-                外层 div 对应真实结构里那个带入场动画的 motion.div，内层 button 是锚点。 */}
+            {/* 側欄開關的替身：同樣的 data-testid，登入檔按它命中 panel-slide。
+                外層 div 對應真實結構裡那個帶入場動畫的 motion.div，內層 button 是錨點。 */}
             <div className="flex items-center gap-8">
                 <div
                     data-testid="panel-toggle"
@@ -112,26 +112,26 @@ const ProbeBody: React.FC = () => {
                     </div>
                 </div>
 
-                <span className="text-xs text-zinc-500">← 悬停这里 600ms</span>
+                <span className="text-xs text-zinc-500">← 懸停這裡 600ms</span>
             </div>
 
-            {/* 右侧控制面板的替身：同样的 data-testid，注册表按它命中 side-panel。里面一条带悬停说明的来源，
-                和本地页签「信息」里的来源一样。 */}
+            {/* 右側控制面板的替身：同樣的 data-testid，登入檔按它命中 side-panel。裡面一條帶懸停說明的來源，
+                和本地頁籤「資訊」裡的來源一樣。 */}
             <div data-testid="unified-panel-surface" className="w-64 rounded-xl border border-white/15 bg-white/5 p-4 text-sm text-zinc-200">
-                <Tooltip text="文件标签：读自音频文件里写的标签" className="inline-block">
-                    <span data-probe-tooltip-anchor>文件标签</span>
+                <Tooltip text="檔案標籤：讀自音訊檔案裡寫的標籤" className="inline-block">
+                    <span data-probe-tooltip-anchor>檔案標籤</span>
                 </Tooltip>
             </div>
 
             <div className="flex flex-col gap-2">
                 <label className="text-xs text-zinc-400" htmlFor="probe-input">
-                    输入框里按 G 应该什么都不发生
+                    輸入框裡按 G 應該什麼都不發生
                 </label>
                 <input
                     id="probe-input"
                     data-probe-input
                     className="w-64 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-zinc-100 outline-none"
-                    placeholder="在这里打字"
+                    placeholder="在這裡打字"
                 />
             </div>
 

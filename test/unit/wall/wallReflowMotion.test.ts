@@ -3,8 +3,8 @@ import { calcGeneratorDuration, spring } from 'framer-motion';
 import { createWallReflowCurve, wallReflowSettleMs } from '@/components/wall/wallReflowMotion';
 
 // test/unit/wall/wallReflowMotion.test.ts
-// 块内让位的共享运动参数：Lattice 海报的弹簧本身，以及 bravais 用的 CSS linear() 采样——与 framer 的弹簧逐点一致、
-// 单调不过冲、首尾是 0 和 1、时长是 framer 把这段位移走到静止的时刻。
+// 塊內讓位的共享運動引數：Lattice 海報的彈簧本身，以及 bravais 用的 CSS linear() 取樣——與 framer 的彈簧逐點一致、
+// 單調不過沖、首尾是 0 和 1、時長是 framer 把這段位移走到靜止的時刻。
 
 const framerSpring = (distance: number) => spring({ stiffness: 300, damping: 34, keyframes: [0, distance] });
 

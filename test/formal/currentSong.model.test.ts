@@ -4,26 +4,26 @@ import type { SongResult } from '../../src/types';
 import { explore, type FormalAction, type FormalModel } from './explorer';
 
 // test/formal/currentSong.model.test.ts
-// “哪首歌是当前歌”的模块（src/components/app/playback/currentSong.ts）的有界穷举模型：两三个同时在路上的播放
-// （startPlay → 等 → 问答案 → askForSong → 等 → 问答案 → showSong，或者中途放弃：withdrawAsk、abandon）、一次恢复
-// （makeSongCurrent + startRestore，走完时 replaceShownSong）、离开主播放器去舞台（dropPlaysInFlight +
-// makeSongCurrent）、单独的 dropPlaysInFlight、退出一个平台（dropPlaysOfProvider）、亮着的歌文件没了
-// （replaceShownSong(shown, null)），这些动作的所有交错。播放都守规矩：被答了否就不再写任何东西。
-// 要保证的（都出自那个文件头的说明）：答“还要”的只有最新开始、没被作废的那一个播放；答过否就一直是否，后来的播放
-// 放弃了也不变；dropPlaysInFlight 让之前开始的播放全部答否，dropPlaysOfProvider 只让那个平台的答否；
-// onceShown 在更新的播放还在路上或已经亮出时答否，更新的播放全都放弃后再答是；被问的 key 要么是最近那次还没亮出、
-// 没撤回的询问的歌，要么就是亮着的歌（所以没有播放停在“问了没亮”时，key 等于亮着的歌）；replaceShownSong 不从更新的
-// 询问手里拿走 key；亮着的歌只由最新的播放、舞台、恢复和文件没了这几条路改；恢复在歌被再问过或播放被作废后答否，
-// 它替换的只会是它自己亮出的那首。
-// 模块里的计数只增不减，观察值只看关系：哪些播放在路上、各自的答案、key 和亮着的歌。
-// 两个范围：三个播放加两个平台的退出（查答案）；两个播放加舞台、作废、文件没了和恢复（查 key 和亮着的歌）。合在一起
-// 有三万多个状态，要跑二十多秒。同一首歌被播两次的两条另跑（这个模型查出过 withdrawAsk、replaceShownSong 只比 key 的问题）。
-// 没有建模的：PLAYS_KEPT = 64（要 65 个同时站着的播放才碰得到，小模型够不着）、
-// providerDropsSoFar / keepSongsOfProvidersStanding（队列过滤）、playsDroppedSoFar、不守规矩的播放。
+// “哪首歌是當前歌”的模組（src/components/app/playback/currentSong.ts）的有界窮舉模型：兩三個同時在路上的播放
+// （startPlay → 等 → 問答案 → askForSong → 等 → 問答案 → showSong，或者中途放棄：withdrawAsk、abandon）、一次恢復
+// （makeSongCurrent + startRestore，走完時 replaceShownSong）、離開主播放器去舞臺（dropPlaysInFlight +
+// makeSongCurrent）、單獨的 dropPlaysInFlight、退出一個平臺（dropPlaysOfProvider）、亮著的歌檔案沒了
+// （replaceShownSong(shown, null)），這些動作的所有交錯。播放都守規矩：被答了否就不再寫任何東西。
+// 要保證的（都出自那個檔案頭的說明）：答“還要”的只有最新開始、沒被作廢的那一個播放；答過否就一直是否，後來的播放
+// 放棄了也不變；dropPlaysInFlight 讓之前開始的播放全部答否，dropPlaysOfProvider 只讓那個平臺的答否；
+// onceShown 在更新的播放還在路上或已經亮出時答否，更新的播放全都放棄後再答是；被問的 key 要麼是最近那次還沒亮出、
+// 沒撤回的詢問的歌，要麼就是亮著的歌（所以沒有播放停在“問了沒亮”時，key 等於亮著的歌）；replaceShownSong 不從更新的
+// 詢問手裡拿走 key；亮著的歌只由最新的播放、舞臺、恢復和檔案沒了這幾條路改；恢復在歌被再問過或播放被作廢後答否，
+// 它替換的只會是它自己亮出的那首。
+// 模組裡的計數只增不減，觀察值只看關係：哪些播放在路上、各自的答案、key 和亮著的歌。
+// 兩個範圍：三個播放加兩個平臺的退出（查答案）；兩個播放加舞臺、作廢、檔案沒了和恢復（查 key 和亮著的歌）。合在一起
+// 有三萬多個狀態，要跑二十多秒。同一首歌被播兩次的兩條另跑（這個模型查出過 withdrawAsk、replaceShownSong 只比 key 的問題）。
+// 沒有建模的：PLAYS_KEPT = 64（要 65 個同時站著的播放才碰得到，小模型夠不著）、
+// providerDropsSoFar / keepSongsOfProvidersStanding（佇列過濾）、playsDroppedSoFar、不守規矩的播放。
 
-// 真的 usePlaybackStore 在 node 下能加载，但它带着一大串依赖：每条路径都要 vi.resetModules 后重新加载一遍，实测一次
-// 18 毫秒、内存只涨不退，几万条路径走不完。currentSong.ts 只用它的两样东西（写 currentSong、读 currentSong），这里
-// 换成只有这两样的一份，亮着的歌记在 shownHolder 里，setup 时清空。
+// 真的 usePlaybackStore 在 node 下能載入，但它帶著一大串依賴：每條路徑都要 vi.resetModules 後重新載入一遍，實測一次
+// 18 毫秒、記憶體只漲不退，幾萬條路徑走不完。currentSong.ts 只用它的兩樣東西（寫 currentSong、讀 currentSong），這裡
+// 換成只有這兩樣的一份，亮著的歌記在 shownHolder 裡，setup 時清空。
 const shownHolder = vi.hoisted(() => ({ song: null as unknown }));
 vi.mock('../../src/stores/usePlaybackStore', () => ({
     setCurrentSong: (next: unknown) => { shownHolder.song = next; },
@@ -47,14 +47,14 @@ interface PlaySpec { label: string; song: SongResult; provider: string }
 interface Universe {
     plays: PlaySpec[];
     providers: string[];
-    /** 去舞台、单独作废、文件没了这几条路。 */
+    /** 去舞臺、單獨作廢、檔案沒了這幾條路。 */
     routes: boolean;
     /**
-     * 有没有恢复。恢复只在没有播放停在“问了没亮”时开始：这是调用方自己保证的（会话恢复在 key 不是 null 时不开始，
-     * useSessionRestoreController.ts），模块本身不管。
+     * 有沒有恢復。恢復只在沒有播放停在“問了沒亮”時開始：這是呼叫方自己保證的（會話恢復在 key 不是 null 時不開始，
+     * useSessionRestoreController.ts），模組本身不管。
      */
     restore: boolean;
-    /** 播放一个接一个：前一个亮出或放弃之后，下一个才开始。 */
+    /** 播放一個接一個：前一個亮出或放棄之後，下一個才開始。 */
     sequential?: boolean;
 }
 
@@ -64,11 +64,11 @@ interface Play {
     spec: PlaySpec;
     handle: PlayStart | null;
     phase: Phase;
-    /** 第几个开始的。 */
+    /** 第幾個開始的。 */
     seq: number;
-    /** 开始之后被 dropPlaysInFlight 或它那个平台的 dropPlaysOfProvider 作废过。 */
+    /** 開始之後被 dropPlaysInFlight 或它那個平臺的 dropPlaysOfProvider 作廢過。 */
     dropped: boolean;
-    /** 问完歌马上读到的 startOfAskedSong：撤回询问时交回去。 */
+    /** 問完歌馬上讀到的 startOfAskedSong：撤回詢問時交回去。 */
     askedStart: number;
 }
 
@@ -77,14 +77,14 @@ interface System {
     api: Api;
     plays: Play[];
     started: number;
-    /** 最近一次询问还没亮出、也没撤回的那个播放：key 该是它的歌。没有时 key 该是亮着的歌。 */
+    /** 最近一次詢問還沒亮出、也沒撤回的那個播放：key 該是它的歌。沒有時 key 該是亮著的歌。 */
     askInFlight: string | null;
     restore: { phase: 'idle' | 'running' | 'done'; check: (() => boolean) | null; overtaken: boolean };
 }
 
 interface ObservedPlay {
     phase: Exclude<Phase, 'idle'>;
-    /** 在开始过的播放里排第几（0 最早）。 */
+    /** 在開始過的播放裡排第幾（0 最早）。 */
     order: number;
     dropped: boolean;
     wanted: boolean;
@@ -106,7 +106,7 @@ const playbackKey = (shown: SongResult) => {
 const shownSong = () => shownHolder.song as SongResult | null;
 const startedPlays = (system: System) => system.plays.filter(play => play.phase !== 'idle').sort((a, b) => a.seq - b.seq);
 
-/** 一个播放放弃：问过就撤回询问，然后 abandon。 */
+/** 一個播放放棄：問過就撤回詢問，然後 abandon。 */
 const giveUp = (system: System, play: Play) => {
     if (play.phase === 'asked') {
         system.api.withdrawAsk(play.spec.song, play.askedStart);
@@ -116,7 +116,7 @@ const giveUp = (system: System, play: Play) => {
     play.phase = 'gone';
 };
 
-/** 一个播放等完一次，问答案，照答案往下走。 */
+/** 一個播放等完一次，問答案，照答案往下走。 */
 const step = (system: System, play: Play) => {
     if (!play.handle!()) {
         giveUp(system, play);
@@ -199,7 +199,7 @@ const actions = (system: System): FormalAction<System>[] => {
         list.push({
             label: '恢复走完',
             run: () => {
-                // 和 restorePlaybackSource.ts 的 overtaken() 一样：答案是否，或 key 已经不是它的歌，就什么都不写。
+                // 和 restorePlaybackSource.ts 的 overtaken() 一樣：答案是否，或 key 已經不是它的歌，就什麼都不寫。
                 if (restore.check!() && api.askedSongKeyRef.current === playbackKey(RESTORED_SONG)) api.replaceShownSong(RESTORED_SONG, REBUILT_SONG);
                 restore.phase = 'done';
             },
@@ -341,7 +341,7 @@ describe('formal: current song', () => {
             routes: false,
             restore: false,
         }, 16));
-        // 每个播放只开始一次，状态空间是有限的：深度内必须走完。
+        // 每個播放只開始一次，狀態空間是有限的：深度內必須走完。
         expect(result.exhausted).toBe(true);
         expect(result.states).toBeGreaterThan(1000);
     }, 60_000);
@@ -365,13 +365,13 @@ describe('formal: current song', () => {
         { label: 'P2', song: song('online', 'a', X), provider: X },
     ];
 
-    // 同一首歌连播两次，两次询问的 key 一样，靠 startOfAskedSong 分开：被顶掉的那次撤回询问，不动后一次的。
+    // 同一首歌連播兩次，兩次詢問的 key 一樣，靠 startOfAskedSong 分開：被頂掉的那次撤回詢問，不動後一次的。
     it('withdrawAsk of an overtaken play leaves a newer ask for the same song standing', async () => {
         const result = await explore(model('currentSong（同一首歌播两次）', { plays: SAME_SONG, providers: [], routes: false, restore: false }, 10));
         expect(result.exhausted).toBe(true);
     }, 60_000);
 
-    // 亮着的歌又被播一次：亮着的那首文件没了，key 留给后一次询问。
+    // 亮著的歌又被播一次：亮著的那首檔案沒了，key 留給後一次詢問。
     it('replaceShownSong leaves the key with a newer ask for the same song', async () => {
         const result = await explore(model('currentSong（亮着的歌又被播一次）', { plays: SAME_SONG, providers: [], routes: true, restore: false, sequential: true }, 10));
         expect(result.exhausted).toBe(true);

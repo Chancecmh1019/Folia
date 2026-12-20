@@ -6,8 +6,8 @@ import { resolveHanabiPalette } from './color';
 import type { HanabiTuning, PixiModule } from './types';
 
 // src/components/visualizer/hanabi/overlay.ts
-// 花火的画框装饰：左上角一枚「花火」朱印，右缘竖排的小字 HANABI，左下三颗烟花色的圆点 + 细线，右下一个角标。
-// 静态、小而淡，离画面边缘留足（内核的镜头畸变会把边缘 5% 推出画面）。
+// 花火的畫框裝飾：左上角一枚「花火」朱印，右緣豎排的小字 HANABI，左下三顆煙花色的圓點 + 細線，右下一個角標。
+// 靜態、小而淡，離畫面邊緣留足（核心的鏡頭畸變會把邊緣 5% 推出畫面）。
 
 export const buildHanabiOverlay = (
     pixi: PixiModule,
@@ -41,7 +41,7 @@ export const buildHanabiOverlay = (
     sealText.anchor.set(0.5);
     sealText.position.set(sealX, sealY);
 
-    // 右缘竖排的 HANABI。
+    // 右緣豎排的 HANABI。
     const letterSize = unit * 0.017;
     const letters = Array.from('HANABI').map((char, i) => {
         const label = new pixi.Text({
@@ -57,14 +57,14 @@ export const buildHanabiOverlay = (
     const stemTop = padY + letterSize * (0.6 + 6 * 1.5);
     g.moveTo(width - padX, stemTop).lineTo(width - padX, stemTop + unit * 0.08).stroke({ color: palette.paper, width: line, alpha: 0.35 });
 
-    // 左下三颗圆点 + 细线。
+    // 左下三顆圓點 + 細線。
     const dotY = height - padY;
     palette.sparks.slice(0, 3).forEach((color, i) => {
         g.circle(padX + i * unit * 0.018, dotY, unit * 0.0055).fill({ color, alpha: 0.85 });
     });
     g.moveTo(padX + unit * 0.05, dotY).lineTo(padX + unit * 0.16, dotY).stroke({ color: palette.paper, width: line, alpha: 0.35 });
 
-    // 右下角标。
+    // 右下角標。
     const arm = unit * 0.035;
     g.moveTo(width - padX - arm, height - padY).lineTo(width - padX, height - padY).lineTo(width - padX, height - padY - arm)
         .stroke({ color: palette.accent, width: line * 1.4, alpha: 0.6 });

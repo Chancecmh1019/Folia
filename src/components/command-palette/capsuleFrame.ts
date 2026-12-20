@@ -1,23 +1,23 @@
 // src/components/command-palette/capsuleFrame.ts
-// 面板从进度条胶囊原地长出来时用到的几何：打开那一刻量一次胶囊，算出面板贴底的位置、
-// body 在胶囊上方还放得下多高，以及从胶囊形状展开到整块面板的 clip-path 起点。
+// 面板從進度條膠囊原地長出來時用到的幾何：開啟那一刻量一次膠囊，算出面板貼底的位置、
+// body 在膠囊上方還放得下多高，以及從膠囊形狀展開到整塊面板的 clip-path 起點。
 
-/** 面板最宽 42rem（max-w-2xl），两侧各留 1rem（外层 px-4）。 */
+/** 面板最寬 42rem（max-w-2xl），兩側各留 1rem（外層 px-4）。 */
 const PANEL_MAX_WIDTH_PX = 672;
 const PANEL_SIDE_GUTTER_PX = 16;
 /**
- * body 以外占掉的高度：底部输入行、顶上的置顶命令行，再留一点到屏幕顶的空。
- * body 只在胶囊抬得很高、窗口又矮时才会被这一项压低，平时仍是 min(496px, 50vh)。
+ * body 以外佔掉的高度：底部輸入行、頂上的置頂命令列，再留一點到螢幕頂的空。
+ * body 只在膠囊抬得很高、視窗又矮時才會被這一項壓低，平時仍是 min(496px, 50vh)。
  */
 const PANEL_CHROME_PX = 160;
-/** 展开后的面板圆角，和 rounded-3xl 一致。 */
+/** 展開後的面板圓角，和 rounded-3xl 一致。 */
 const OPEN_RADIUS_PX = 24;
 
-/** 从胶囊展开、收回胶囊各用多久（秒）。 */
+/** 從膠囊展開、收回膠囊各用多久（秒）。 */
 export const CAPSULE_MORPH_DURATION_S = 0.28;
 /**
- * 收起时多久把外壳交还给胶囊（毫秒）：比收回动画略早，胶囊在面板最后那点淡出里接上，
- * 两者在同一个位置交叉一下，而不是面板先没了、胶囊再冒出来，或者两个一起缩放。
+ * 收起時多久把外殼交還給膠囊（毫秒）：比收回動畫略早，膠囊在面板最後那點淡出裡接上，
+ * 兩者在同一個位置交叉一下，而不是面板先沒了、膠囊再冒出來，或者兩個一起縮放。
  */
 export const CAPSULE_HANDBACK_DELAY_MS = 200;
 
@@ -25,21 +25,21 @@ export type CapsuleFrame = {
     left: number;
     width: number;
     height: number;
-    /** 胶囊下沿到视口底的距离：面板下沿贴在这里。 */
+    /** 膠囊下沿到視口底的距離：面板下沿貼在這裡。 */
     bottomGap: number;
     viewportWidth: number;
     /**
-     * 打开面板的那一下点击落在哪（视口坐标）；不是刚点出来的（快捷键、打字）为 null。
-     * 面板里要接着拖的控件（音量条）按它对齐，点完按钮不用挪鼠标就在条上。
+     * 打開面板的那一下點選落在哪（視口座標）；不是剛點出來的（快捷鍵、打字）為 null。
+     * 面板裡要接著拖的控制元件（音量條）按它對齊，點完按鈕不用挪滑鼠就在條上。
      */
     openPointer: { x: number; y: number } | null;
 };
 
-/** 点击要在打开前这么久之内，才算是它把面板点出来的（毫秒）。 */
+/** 點選要在開啟前這麼久之內，才算是它把面板點出來的（毫秒）。 */
 const OPEN_POINTER_MAX_AGE_MS = 1000;
 let lastPointerUp: { x: number; y: number; at: number } | null = null;
 
-/** 记下最近一次松开指针的位置。面板常驻挂载，由它在捕获阶段装一次。 */
+/** 記下最近一次鬆開指標的位置。面板常駐掛載，由它在捕獲階段裝一次。 */
 export const installOpenPointerTracker = () => {
     const remember = (event: PointerEvent) => {
         lastPointerUp = { x: event.clientX, y: event.clientY, at: performance.now() };
@@ -54,7 +54,7 @@ const readOpenPointer = () => (
         : null
 );
 
-/** 打开那一刻量一次胶囊。胶囊不在、没挂上或没有尺寸时返回 null，面板回到普通的遮罩样式。 */
+/** 開啟那一刻量一次膠囊。膠囊不在、沒掛上或沒有尺寸時返回 null，面板回到普通的遮罩樣式。 */
 export const readCapsuleFrame = (anchor: HTMLElement | null): CapsuleFrame | null => {
     if (!anchor || !anchor.isConnected || typeof window === 'undefined') {
         return null;
@@ -73,7 +73,7 @@ export const readCapsuleFrame = (anchor: HTMLElement | null): CapsuleFrame | nul
     };
 };
 
-/** 胶囊模式下 body 的高度：原来的 min(496px, 50vh)，再加上「胶囊上方放得下」这一条。仍由 CSS 解出。 */
+/** 膠囊模式下 body 的高度：原來的 min(496px, 50vh)，再加上「膠囊上方放得下」這一條。仍由 CSS 解出。 */
 export const capsuleBodyHeight = (frame: CapsuleFrame) => (
     `min(496px, 50vh, calc(100vh - ${Math.round(frame.bottomGap + PANEL_CHROME_PX)}px))`
 );
@@ -81,8 +81,8 @@ export const capsuleBodyHeight = (frame: CapsuleFrame) => (
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 /**
- * 面板外框从胶囊形状开始的 clip-path：只露出底部胶囊那么高、那么宽的一段，圆角是胶囊的半高。
- * 和 PANEL_OPEN_CLIP 的数字个数、单位一一对应，framer-motion 才能逐项插值。
+ * 面板外框從膠囊形狀開始的 clip-path：只露出底部膠囊那麼高、那麼寬的一段，圓角是膠囊的半高。
+ * 和 PANEL_OPEN_CLIP 的數字個數、單位一一對應，framer-motion 才能逐項插值。
  */
 export const capsuleClipPath = (frame: CapsuleFrame) => {
     const panelWidth = Math.min(PANEL_MAX_WIDTH_PX, frame.viewportWidth - PANEL_SIDE_GUTTER_PX * 2);
@@ -96,8 +96,8 @@ export const capsuleClipPath = (frame: CapsuleFrame) => {
 export const PANEL_OPEN_CLIP = `inset(calc(0% - 0px) 0px 0px 0px round ${OPEN_RADIUS_PX}px)`;
 
 /**
- * 匹配列表里一次方向键挪几格。胶囊模式下列表倒着排（第一名贴着底部的输入框），
- * 向上键是离输入框更远、也就是往后一名。
+ * 匹配列表裡一次方向鍵挪幾格。膠囊模式下列表倒著排（第一名貼著底部的輸入框），
+ * 向上鍵是離輸入框更遠、也就是往後一名。
  */
 export const listArrowStep = (key: string, isReversed: boolean): number => {
     if (key !== 'ArrowDown' && key !== 'ArrowUp') {

@@ -1,7 +1,7 @@
 
 
 // src/components/visualizer/diorama/dioramaSceneConstants.ts
-// 镜台场景的窗口、字号、雾带、生命周期、配色阻尼与跟唱上限常量，以及邻行透明度曲线和包络步进。
+// 鏡臺場景的視窗、字號、霧帶、生命週期、配色阻尼與跟唱上限常量，以及鄰行透明度曲線和包絡步進。
 
 // Which lines get mounted as 3D text + formations, relative to the current line. Past lines stay
 // mounted so a finished line recedes visibly instead of vanishing; upcoming lines mount ahead and are
@@ -17,7 +17,7 @@ export const OUTGOING_LINES_AHEAD = 1;
 // point stops existing past DIORAMA_SHAPE_FADE_IN_END (27) and fog closes at FOG_FAR (30), so an end
 // nearer than that is a hole you can look through. Lines sit DIORAMA_STEP_DISTANCE (8) apart, and the
 // camera trails the read head by DIORAMA_HERO_DISTANCE (5.2), stretched to ~15 in the worst case (the
-// widest shot pulls back to 2x hero, and 运镜幅度 scales that excursion by up to 1.6):
+// widest shot pulls back to 2x hero, and 運鏡幅度 scales that excursion by up to 1.6):
 //   ahead:  7 * 8 - 3.4 (nearest shot) = 52 units clear - most visible at a song's start, staring down
 //           the tunnel from line 0.
 //   behind: 6 * 8 - 15 (widest shot)   = 33 units clear. This was 2, i.e. 16 - 15 = ONE unit clear: any
@@ -83,19 +83,19 @@ export const COLOR_DAMP_RATE = 1.2;
 // finished unit returns to plain bright text.
 export const ACTIVE_LINE_OPACITY = 0.92;
 export const UNSUNG_UNIT_OPACITY = 0.5;
-// Ceiling for the glow plane's additive opacity (scaled by the per-frame level and the 辉光 slider).
+// Ceiling for the glow plane's additive opacity (scaled by the per-frame level and the 輝光 slider).
 export const UNIT_GLOW_MAX_OPACITY = 0.9;
-// 灵魂出窍跟唱: an additive GHOST copy of the sung glyph (the crisp base raster, not the blurred
+// 靈魂出竅跟唱: an additive GHOST copy of the sung glyph (the crisp base raster, not the blurred
 // glow). While the unit is being sung the ghost hovers just off the text; once the unit finishes,
 // its envelope releases slowly and the ghost DETACHES - rising, swelling and fading out, like the
-// glyph's energy layer leaving the body. All ceilings scale with the 灵魂出窍 slider.
+// glyph's energy layer leaving the body. All ceilings scale with the 靈魂出竅 slider.
 export const SOUL_MAX_OPACITY = 0.6;
 export const SOUL_ACTIVE_LIFT_EM = 0.06;
 export const SOUL_DETACH_LIFT_EM = 0.5;
 export const SOUL_ACTIVE_SWELL = 0.1;
 export const SOUL_DETACH_SWELL = 0.3;
-// How long AFTER a glyph finishes the ghost eases from "registered on the glyph" (当前字漂移) to full
-// "out-of-body flight" (灵魂出窍强度). Read from the clock, so it is exactly 0 the whole time the glyph
+// How long AFTER a glyph finishes the ghost eases from "registered on the glyph" (當前字漂移) to full
+// "out-of-body flight" (靈魂出竅強度). Read from the clock, so it is exactly 0 the whole time the glyph
 // is being sung - the currently-sung glyph can never pick up the flight, no matter its envelope charge.
 export const SOUL_HANDOFF_SECONDS = 0.5;
 
@@ -109,7 +109,7 @@ export const stepEnvelope = (current: number, target: number, attack: number, re
 
 export const smoothstep01 = (t: number): number => t * t * (3 - 2 * t);
 
-// 渐变跟唱 wake, in seconds AFTER a unit stops being sung: a brief hold at full tint, then a bounded
+// 漸變跟唱 wake, in seconds AFTER a unit stops being sung: a brief hold at full tint, then a bounded
 // decay that lands on exactly 0. Total wake is HOLD + TRAIL, the same order as the trail this replaces.
 export const GRADIENT_HOLD_SECONDS = 0.35;
 export const GRADIENT_TRAIL_SECONDS = 1.8;

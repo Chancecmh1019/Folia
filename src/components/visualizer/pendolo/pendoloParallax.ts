@@ -1,23 +1,23 @@
 // src/components/visualizer/pendolo/pendoloParallax.ts
-// 时计的分层视差：表盘倾斜时，每一层按自己离表盘平面的高度浮起来（pendoloDialProjection.ts 的
-// buildPendoloLayerProjection 和着色器里同一个公式），近的层错开得多。高度按轮盘半径的比例给，
-// 再乘「分层视差」的强度。不倾斜时高度不起作用，画面和原来一样。
+// 時計的分層視差：錶盤傾斜時，每一層按自己離錶盤平面的高度浮起來（pendoloDialProjection.ts 的
+// buildPendoloLayerProjection 和著色器裡同一個公式），近的層錯開得多。高度按輪盤半徑的比例給，
+// 再乘「分層視差」的強度。不傾斜時高度不起作用，畫面和原來一樣。
 
-/** 表盘平面上的东西：中心渐变、封面、外圈刻度环。 */
+/** 錶盤平面上的東西：中心漸變、封面、外圈刻度環。 */
 const DIAL_FACE = 0;
 
-/** 几根轴上最上面那层齿轮的顶面高度（轮盘半径的比例）；中心环和宝石跟着它们。行星轮、惰轮的宝石按前缀和齿轮同高。 */
+/** 幾根軸上最上面那層齒輪的頂面高度（輪盤半徑的比例）；中心環和寶石跟著它們。行星輪、惰輪的寶石按字首和齒輪同高。 */
 const MAIN_SUN_TOP = 0.09;
 const SECOND_TOP = 0.1;
 const TRANS_TOP = 0.14;
-/** 摆轮（最高的齿轮）顶面的高度。 */
+/** 擺輪（最高的齒輪）頂面的高度。 */
 const PENDOLO_BALANCE_TOP = 0.2;
 
-/** 网格各部件离表盘平面的高度（轮盘半径的比例）；按 pendoloClockworkMeshes 里 pushPart 的 key 前缀找。 */
+/** 網格各部件離錶盤平面的高度（輪盤半徑的比例）；按 pendoloClockworkMeshes 裡 pushPart 的 key 字首找。 */
 const PART_HEIGHTS: Array<[prefix: string, height: number]> = [
     ['main-static', DIAL_FACE],
-    // 各齿轮中心的环和宝石都和那根轴上最上面一层齿轮同高：高低不一时倾斜下各自往不同方向挪，
-    // 看着不在齿轮正中。同高也不会被齿轮自己的面挡住（遮挡面那一遍往下压了一点）
+    // 各齒輪中心的環和寶石都和那根軸上最上面一層齒輪同高：高低不一時傾斜下各自往不同方向挪，
+    // 看著不在齒輪正中。同高也不會被齒輪自己的面擋住（遮擋面那一遍往下壓了一點）
     ['main-jewel', MAIN_SUN_TOP],
     ['main-ticks', 0.02],
     ['main-esc', 0.05],
@@ -29,31 +29,31 @@ const PART_HEIGHTS: Array<[prefix: string, height: number]> = [
     ['planet-', 0.11],
     ['trans-spin', TRANS_TOP],
     ['trans-jewel', TRANS_TOP],
-    // 游丝和摆轮上的图标也和摆轮顶面同高
+    // 遊絲和擺輪上的圖示也和擺輪頂面同高
     ['balance-static', PENDOLO_BALANCE_TOP],
     ['balance-gear', PENDOLO_BALANCE_TOP],
     ['hairspring', PENDOLO_BALANCE_TOP],
-    // 刻度针（焦点轴）指着焦点句，和歌词在同一层，略高于主轮，倾斜时一起浮起来
+    // 刻度針（焦點軸）指著焦點句，和歌詞在同一層，略高於主輪，傾斜時一起浮起來
     ['axis', 0.1],
 ];
 
 /**
- * 歌词弧线那一层：和刻度针同高，针尖始终指着焦点句。只略高于主轮：浮得太高（之前 0.28），
- * 倾斜加上视差强度后整层会被甩离表盘，看起来错位。
+ * 歌詞弧線那一層：和刻度針同高，針尖始終指著焦點句。只略高於主輪：浮得太高（之前 0.28），
+ * 傾斜加上視差強度後整層會被甩離錶盤，看起來錯位。
  */
 export const PENDOLO_LYRIC_LAYER_HEIGHT = 0.1;
-/** 摆轮上的主题图标：和摆轮顶面同高，倾斜时才正好落在摆轮中心。 */
+/** 擺輪上的主題圖示：和擺輪頂面同高，傾斜時才正好落在擺輪中心。 */
 export const PENDOLO_BALANCE_ICON_HEIGHT = PENDOLO_BALANCE_TOP;
-/** 随拍的叠加层（刻度点亮、宝石闪光、火花）：贴着刻度。 */
+/** 隨拍的疊加層（刻度點亮、寶石閃光、火花）：貼著刻度。 */
 export const PENDOLO_BEAT_OVERLAY_HEIGHT = 0.02;
 
-/** 齿轮的厚度（轮盘半径的比例）：低处线比高处线低这么多，不低于表盘平面。0.05 时小齿轮显得太厚。 */
+/** 齒輪的厚度（輪盤半徑的比例）：低處線比高處線低這麼多，不低於錶盤平面。0.05 時小齒輪顯得太厚。 */
 export const PENDOLO_GEAR_THICKNESS = 0.025;
 
-/** 部件 key 加上它，就是这个齿轮的低处线（齿轮底面那圈齿形）。 */
+/** 部件 key 加上它，就是這個齒輪的低處線（齒輪底面那圈齒形）。 */
 export const PENDOLO_PART_BASE_SUFFIX = '#base';
 
-/** 一个网格部件的高度（轮盘半径的比例）；没登记的部件留在表盘平面上。 */
+/** 一個網格部件的高度（輪盤半徑的比例）；沒登記的部件留在錶盤平面上。 */
 export const resolvePendoloPartHeight = (partKey: string): number => {
     if (partKey.endsWith(PENDOLO_PART_BASE_SUFFIX)) {
         const top = resolvePendoloPartHeight(partKey.slice(0, -PENDOLO_PART_BASE_SUFFIX.length));

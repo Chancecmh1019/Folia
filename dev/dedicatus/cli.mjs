@@ -35,27 +35,27 @@ import { addedFiles, movedLines, parseDiff, renames, withUntracked, writtenLines
 import { diffFrom, extractTree, hasRef, resolveBase, showAt, untrackedFiles } from './git.mjs';
 import { levelOf, printGithub, printJson, printText } from './report.mjs';
 // dev/dedicatus/cli.mjs
-// Dedicatus 的命令行入口（npm run dedicatus）。默认跑模块图检查（分层边界、循环依赖）并和基线对账；
-// 有比较基点时再查基线有没有变大（D001）和 `@note` 有没有被动（D506）；--lint / --all 跑 ESLint。
+// Dedicatus 的命令列入口（npm run dedicatus）。預設跑模組圖檢查（分層邊界、迴圈依賴）並和基線對賬；
+// 有比較基點時再查基線有沒有變大（D001）和 `@note` 有沒有被動（D506）；--lint / --all 跑 ESLint。
 //
-//   npm run dedicatus                        文本输出；本机有 origin/main 时自动拿它当比较基点
-//   npm run dedicatus -- --base <ref>        指定比较基点（CI 传 PR 合并提交的第一个父提交）
+//   npm run dedicatus                        文本輸出；本機有 origin/main 時自動拿它當比較基點
+//   npm run dedicatus -- --base <ref>        指定比較基點（CI 傳 PR 合併提交的第一個父提交）
 //   npm run dedicatus -- --no-base           不和任何分支比
 //   npm run dedicatus -- --json              JSON（Aeolian 用）
 //   npm run dedicatus -- --github            GitHub 注解 + job summary（CI 用）
-//   npm run dedicatus -- --prune             删掉基线里已经修好的条目（只删不加）
-//   npm run dedicatus -- --migrate-renames   挪了文件以后，把基线和 ESLint 抑制里的旧路径换成新路径
-//   npm run dedicatus -- --adopt-moved       拆文件以后，把新文件里搬过去的旧违规登记进基线和抑制（CI 核对只是搬家）
+//   npm run dedicatus -- --prune             刪掉基線裡已經修好的條目（只刪不加）
+//   npm run dedicatus -- --migrate-renames   挪了檔案以後，把基線和 ESLint 抑制裡的舊路徑換成新路徑
+//   npm run dedicatus -- --adopt-moved       拆檔案以後，把新檔案裡搬過去的舊違規登記進基線和抑制（CI 核對只是搬家）
 //   npm run dedicatus -- --lint              只跑 ESLint
-//   npm run dedicatus -- --all               模块图检查 + ESLint
-//   npm run dedicatus -- --show-known        连基线内的已知问题一起列
+//   npm run dedicatus -- --all               模組圖檢查 + ESLint
+//   npm run dedicatus -- --show-known        連基線內的已知問題一起列
 //
-// 模式：report 照常输出但退出码恒为 0；enforce 有新的 error 就退出 1。默认见 codes.mjs，--mode 或环境变量 DEDICATUS_MODE 覆盖。
+// 模式：report 照常輸出但退出碼恆為 0；enforce 有新的 error 就退出 1。預設見 codes.mjs，--mode 或環境變數 DEDICATUS_MODE 覆蓋。
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const AUTO_BASE = 'origin/main';
 
-/** 当前生效的模式；参数解析之前出错时按环境变量和默认值算。 */
+/** 當前生效的模式；引數解析之前出錯時按環境變數和預設值算。 */
 let activeMode = process.env.DEDICATUS_MODE ?? DEFAULT_MODE;
 
 function parseArgs(argv) {
@@ -78,13 +78,13 @@ function parseArgs(argv) {
         else if (arg === '') continue;
         else throw new Error(`不认识的参数：${arg}`);
     }
-    // --all 不论和 --lint 谁先谁后都是两样都跑；只有 --lint 时才只跑 ESLint。
+    // --all 不論和 --lint 誰先誰後都是兩樣都跑；只有 --lint 時才只跑 ESLint。
     options.runGraph = options.all || !options.lint;
     options.runLint = options.all || options.lint;
     return options;
 }
 
-/** 比较基点和这次的 diff（含还没 git add 的新文件）。没指定时本机有 origin/main 就用它。 */
+/** 比較基點和這次的 diff（含還沒 git add 的新檔案）。沒指定時本機有 origin/main 就用它。 */
 function loadDiffContext(options) {
     const ref = options.base === undefined ? (hasRef(root, AUTO_BASE) ? AUTO_BASE : null) : options.base;
     if (!ref) return { base: null, files: [], written: null, moved: new Map(), renameMap: new Map(), newFiles: new Set(), touched: new Set() };
@@ -94,12 +94,12 @@ function loadDiffContext(options) {
     return { base, files, written: writtenLines(files), moved: movedLines(files), renameMap: renames(files), newFiles: addedFiles(files), touched };
 }
 
-/** 工作区的文件文本，一次运行里每个文件只读一次（几项检查各自要读一大片 src）。 */
+/** 工作區的檔案文本，一次執行裡每個檔案只讀一次（幾項檢查各自要讀一大片 src）。 */
 const readWorkspace = cachedReader(root);
 
 /**
- * 模块图上的全部检查：分层边界、循环依赖、模组接入点、首屏重型包，以及登记表驱动的几项（入口闭包 D114、点名文件的
- * import 规矩 D201 / D208–D211、suite 入口 D309、store 之间的依赖 D313）。结果都能进基线。dir 是这张图对应的代码目录。
+ * 模組圖上的全部檢查：分層邊界、迴圈依賴、模組接入點、首屏重型包，以及登記表驅動的幾項（入口閉包 D114、點名檔案的
+ * import 規矩 D201 / D208–D211、suite 入口 D309、store 之間的依賴 D313）。結果都能進基線。dir 是這張圖對應的程式碼目錄。
  */
 const graphFindings = (graph, dir = root) => {
     const read = dir === root ? readWorkspace : cachedReader(dir);
@@ -110,7 +110,7 @@ const graphFindings = (graph, dir = root) => {
     ];
 };
 
-/** 比较基点上的模块图检查结果（key 已按这次的改名换成新路径），以及那时的基线。 */
+/** 比較基點上的模組圖檢查結果（key 已按這次的改名換成新路徑），以及那時的基線。 */
 const BASE_TREE_PATHS = ['src', 'electron', 'dev', 'test', 'shared', 'worker', 'api-ts', 'api'];
 function baseGraphState(context) {
     const tree = extractTree(root, context.base, BASE_TREE_PATHS);
@@ -127,7 +127,7 @@ function baseGraphState(context) {
     }
 }
 
-/** 挪了文件以后，把基线和 ESLint 抑制里的旧路径换成新路径（不增不减）。 */
+/** 挪了檔案以後，把基線和 ESLint 抑制裡的舊路徑換成新路徑（不增不減）。 */
 function migrateRenames(context) {
     if (!context.base) throw new Error('--migrate-renames 需要比较基点（--base <ref>，或本机有 origin/main）');
     if (context.renameMap.size === 0) {
@@ -144,7 +144,7 @@ function migrateRenames(context) {
     console.error(`[Dedicatus] 已按 ${context.renameMap.size} 个改名迁移 ${BASELINE_FILE} 和 ${ESLINT_SUPPRESSIONS_FILE}。`);
 }
 
-/** 拆文件以后：把新文件里现有的违规登记进基线和 ESLint 抑制，再删掉别处记多了的。只是搬家，CI 会按挪过来的行核对。 */
+/** 拆檔案以後：把新檔案裡現有的違規登記進基線和 ESLint 抑制，再刪掉別處記多了的。只是搬家，CI 會按挪過來的行核對。 */
 async function adoptMoved(context) {
     if (!context.base) throw new Error('--adopt-moved 需要比较基点（--base <ref>，或本机有 origin/main）');
     const files = [...context.newFiles];
@@ -162,7 +162,7 @@ async function adoptMoved(context) {
     console.error(`[Dedicatus] 已登记 ${adopted.length} 条基线、${linted} 个文件的 ESLint 抑制，并删掉了记多的条目。`);
 }
 
-/** 比较基点上没有某个记账文件时的提醒（warning，不阻断）。 */
+/** 比較基點上沒有某個記賬檔案時的提醒（warning，不阻斷）。 */
 const staleBaseWarning = (base, file) => ({
     code: 'D004',
     level: 'warning',
@@ -171,7 +171,7 @@ const staleBaseWarning = (base, file) => ({
     key: `D004:${file}:stale-base`,
 });
 
-/** 模块图检查：边界 + 环，和基线对账；有比较基点时再查基线增长与 @note。 */
+/** 模組圖檢查：邊界 + 環，和基線對賬；有比較基點時再查基線增長與 @note。 */
 function runGraphChecks(options, context) {
     const graph = buildModuleGraph(root);
     const findings = graphFindings(graph);
@@ -186,12 +186,12 @@ function runGraphChecks(options, context) {
 }
 
 function finishGraphChecks(options, context, entries, comparison, baseState) {
-    // --prune 删掉所有已经修好的条目，包括目标分支上就已经过期的；报 D002 时才只追究这次的。
+    // --prune 刪掉所有已經修好的條目，包括目標分支上就已經過期的；報 D002 時才只追究這次的。
     const allStale = [...comparison.stale];
     const baseText = context.base ? showAt(root, context.base, BASELINE_FILE) : null;
     const baseEntries = baseText === null ? null : parseBaseline(baseText);
     if (baseState) {
-        // 目标分支上就已经有的问题不算这次的（目标分支自己的 CI 会报）。
+        // 目標分支上就已經有的問題不算這次的（目標分支自己的 CI 會報）。
         comparison.fresh = comparison.fresh.filter(finding => !baseState.findings.has(finding.key));
         if (baseEntries) {
             const staleAtBase = new Set(migrateKeys(baseEntries, context.renameMap).filter(key => !baseState.findings.has(key)));
@@ -215,13 +215,13 @@ function finishGraphChecks(options, context, entries, comparison, baseState) {
         fresh.push({ code: 'D003', file: BASELINE_FILE, message: `基线条目的代码不存在或已废弃：${key}`, key: `D003:${key}` });
     }
 
-    // 7xx（单测读文件、形式化模型、规则文档）只读工作区，不进基线，有没有比较基点都查。
+    // 7xx（單測讀檔案、形式化模型、規則文件）只讀工作區，不進基線，有沒有比較基點都查。
     fresh.push(...checkRepoHygiene(root));
-    // 平台点名的行数（D123）和 t() 的字面量键（D448）同样只读工作区、不进基线。--prune 顺带把 D123 登记表里偏高的数字降下来。
+    // 平臺點名的行數（D123）和 t() 的字面量鍵（D448）同樣只讀工作區、不進基線。--prune 順帶把 D123 登記表裡偏高的數字降下來。
     fresh.push(...checkPlatformNames(root, { prune: options.prune, read: readWorkspace }), ...checkI18nKeys(root, { read: readWorkspace }));
 
     if (context.base) {
-        // 基点上没有基线文件：基点太旧（本机的 origin/main 没 fetch），D001 没法查，要明说而不是悄悄跳过（2026-11-08 云端实测）
+        // 基點上沒有基線檔案：基點太舊（本機的 origin/main 沒 fetch），D001 沒法查，要明說而不是悄悄跳過（2026-11-08 雲端實測）
         if (baseEntries === null) fresh.push(staleBaseWarning(context.base, BASELINE_FILE));
         const { growth } = baselineGrowthWithTransfers(entries, baseEntries, context.renameMap, context.newFiles);
         for (const key of growth) {
@@ -283,9 +283,9 @@ async function main() {
 }
 
 main().catch(error => {
-    // 工具自己坏了（参数、配置、基线文件格式、找不到比较基点、ESLint 没跑完或没装）：D004，退出码 2，不能显示成“通过”
-    // （2026-11-08 云端实测：被 OOM 杀掉的 lint 只留一条 D004，退出码却是 0，代理以为过了）。
-    // 只有 GitHub Actions 上的 report 模式例外：模块图检查在必需的 “Run unit tests” 任务里，工具自己的故障不挡 PR，注解照样标红。
+    // 工具自己壞了（引數、配置、基線檔案格式、找不到比較基點、ESLint 沒跑完或沒裝）：D004，退出碼 2，不能顯示成“通過”
+    // （2026-11-08 雲端實測：被 OOM 殺掉的 lint 只留一條 D004，退出碼卻是 0，代理以為過了）。
+    // 只有 GitHub Actions 上的 report 模式例外：模組圖檢查在必需的 “Run unit tests” 任務裡，工具自己的故障不擋 PR，註解照樣標紅。
     const text = String(error?.message ?? error);
     console.error(`[Dedicatus] D004 配置或运行出错：${text}`);
     if (process.env.GITHUB_ACTIONS) console.log(`::error title=D004::${text.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`);

@@ -8,16 +8,16 @@ import { writeSongComment } from '../../song-notes/songNoteActions';
 import { useSongNotesStore } from '../../song-notes/useSongNotesStore';
 
 // src/components/app/scratchpad/ScratchpadCommentComposer.tsx
-// 「评论」页底部的输入框（设计稿 G 组 Comments）：Enter 记下、Shift + Enter 换行；旁边一颗「挂在 01:47」的开关
-// （只在看的是正在播的那首时能开，开着时这条评论挂在按下 Enter 那一刻的位置）。没发出去的字是这首歌的草稿（useSongNotesStore.drafts），
-// 换歌时留在原来那首上。开关上的时间直接写进按钮的字（订阅 currentTime，秒数变了才写），不进 React state。
+// 「評論」頁底部的輸入框（設計稿 G 組 Comments）：Enter 記下、Shift + Enter 換行；旁邊一顆「掛在 01:47」的開關
+// （只在看的是正在播的那首時能開，開著時這條評論掛在按下 Enter 那一刻的位置）。沒發出去的字是這首歌的草稿（useSongNotesStore.drafts），
+// 換歌時留在原來那首上。開關上的時間直接寫進按鈕的字（訂閱 currentTime，秒數變了才寫），不進 React state。
 
 type ScratchpadCommentComposerProps = {
     song: SongResult;
     songKey: string;
-    /** 看的就是正在播的那首：能挂时刻。 */
+    /** 看的就是正在播的那首：能掛時刻。 */
     canPin: boolean;
-    /** 记下了一条（列表滚过去）。 */
+    /** 記下了一條（列表滾過去）。 */
     onWritten: (id: string) => void;
 };
 
@@ -47,8 +47,8 @@ const ScratchpadCommentComposer: React.FC<ScratchpadCommentComposerProps> = ({ s
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const pinActive = pinned && canPin;
 
-    // 命令「写评论」：输入框接焦点（输入框挂上之前就要的，挂上时接）。
-    // 布局阶段就接：输入框已经挂上了，不用等下一帧（等一帧要在清理里取消，StrictMode 跑两遍时要求已被第一遍领走，第二遍就没人接了）。
+    // 命令「寫評論」：輸入框接焦點（輸入框掛上之前就要的，掛上時接）。
+    // 佈局階段就接：輸入框已經掛上了，不用等下一幀（等一幀要在清理裡取消，StrictMode 跑兩遍時要求已被第一遍領走，第二遍就沒人接了）。
     useLayoutEffect(() => {
         if (!useSongNotesStore.getState().takeCompose()) return;
         inputRef.current?.focus({ preventScroll: true });
@@ -63,7 +63,7 @@ const ScratchpadCommentComposer: React.FC<ScratchpadCommentComposerProps> = ({ s
         const result = await writeSongComment(song, text, at);
         setBusy(false);
         if (!result.ok) return;
-        // 草稿按歌记：写完时用户可能已经换了一首，清的是写进去的那首。
+        // 草稿按歌記：寫完時使用者可能已經換了一首，清的是寫進去的那首。
         useSongNotesStore.getState().setDraft(songKey, '');
         setPinned(false);
         onWritten(result.value.id);
@@ -75,7 +75,7 @@ const ScratchpadCommentComposer: React.FC<ScratchpadCommentComposerProps> = ({ s
             event.preventDefault();
             void submit();
         } else if (event.key === 'Escape' && draft) {
-            // 有字时 Esc 只是离开输入框（字留作草稿），不收起抽屉；空着时照常收起。
+            // 有字時 Esc 只是離開輸入框（字留作草稿），不收起抽屜；空著時照常收起。
             event.preventDefault();
             inputRef.current?.blur();
         }
@@ -93,7 +93,7 @@ const ScratchpadCommentComposer: React.FC<ScratchpadCommentComposerProps> = ({ s
                 ref={inputRef}
                 className="scratchpad-composer-input"
                 value={draft}
-                // 存的那一下（几毫秒）不收新字：存完会清空草稿，这期间打的字会跟着丢。
+                // 存的那一下（幾毫秒）不收新字：存完會清空草稿，這期間打的字會跟著丟。
                 readOnly={busy}
                 rows={Math.min(5, Math.max(2, draft.split('\n').length))}
                 maxLength={10_000}

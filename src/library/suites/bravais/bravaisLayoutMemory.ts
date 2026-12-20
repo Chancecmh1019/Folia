@@ -3,25 +3,25 @@ import { BRAVAIS_LAYOUT_STORAGE_PREFIX } from './entry';
 import { BRAVAIS_BLOCK_SHAPE, EXPLORE_BLOCK_SIZE, nearestShapeBoundaryX, nearestShapeBoundaryY, type BravaisWallShape } from './bravaisWallShape';
 
 // src/library/suites/bravais/bravaisLayoutMemory.ts
-// 每一层的布局记忆（设计稿 §10.8）：相机（视图中心）、缝的锚点（块边界的世界 x；横的缝是块行边界的世界 y）、无限拼贴的起点 slot、
-// 键盘焦点所在的 slot。放 sessionStorage 而不是组件状态：离开首页约 350ms 后 stage 卸载（B1），回来时按层恢复。
-// 键前缀定义在 entry.ts（manifest 的 layout.forget 就在那里按会话键删掉，entry 不能静态 import 本模块）。
-// 每次都直接读写 sessionStorage，不在内存里另存一份：forget 只删存储，不会留下一份过期的缓存。
-// 记忆带着记下时墙的形状种类（首页各页签共用一份记忆，块与探索的锚点、slot 键不通用）：用的时候先搬到要用的
-// 形状上（fitBravaisLayoutToShape）。
+// 每一層的佈局記憶（設計稿 §10.8）：相機（檢視中心）、縫的錨點（塊邊界的世界 x；橫的縫是塊行邊界的世界 y）、無限拼貼的起點 slot、
+// 鍵盤焦點所在的 slot。放 sessionStorage 而不是元件狀態：離開首頁約 350ms 後 stage 解除安裝（B1），回來時按層恢復。
+// 鍵字首定義在 entry.ts（manifest 的 layout.forget 就在那裡按會話鍵刪掉，entry 不能靜態 import 本模組）。
+// 每次都直接讀寫 sessionStorage，不在記憶體裡另存一份：forget 只刪儲存，不會留下一份過期的快取。
+// 記憶帶著記下時牆的形狀種類（首頁各頁籤共用一份記憶，塊與探索的錨點、slot 鍵不通用）：用的時候先搬到要用的
+// 形狀上（fitBravaisLayoutToShape）。
 
 export type BravaisLayoutRecord = {
-    /** 视图中心（缝基准线下的世界点）。 */
+    /** 檢視中心（縫基準線下的世界點）。 */
     center: { x: number; y: number } | null;
-    /** 缝的锚点（块边界的世界 x）。 */
+    /** 縫的錨點（塊邊界的世界 x）。 */
     anchorX: number | null;
-    /** 横的缝的锚点（块行边界的世界 y）；与 anchorX 至多一个不是 null，旧记录里没有这一项。 */
+    /** 橫的縫的錨點（塊行邊界的世界 y）；與 anchorX 至多一個不是 null，舊記錄裡沒有這一項。 */
     anchorY?: number | null;
-    /** 无限拼贴的起点 slot（显示第 1 项的那个）。 */
+    /** 無限拼貼的起點 slot（顯示第 1 項的那個）。 */
     startSlotKey: string | null;
-    /** 离开时键盘焦点所在的 slot（返回时焦点回到当初被点的那张）。 */
+    /** 離開時鍵盤焦點所在的 slot（返回時焦點回到當初被點的那張）。 */
     focusSlotKey: string | null;
-    /** 记下时墙的形状种类（锚点、起点与焦点 slot 是按它说的）；缺省是块。 */
+    /** 記下時牆的形狀種類（錨點、起點與焦點 slot 是按它說的）；預設是塊。 */
     shapeKind?: BravaisWallShape['kind'];
 };
 
@@ -43,7 +43,7 @@ const storage = (): Storage | null => {
 const isFiniteNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const asString = (value: unknown) => (typeof value === 'string' && value ? value : null);
 
-/** 解析一份记录；任何字段坏了就当没有（不让一份脏数据把相机扔到无穷远）。 */
+/** 解析一份記錄；任何欄位壞了就當沒有（不讓一份髒資料把相機扔到無窮遠）。 */
 export const parseBravaisLayoutRecord = (raw: string | null): BravaisLayoutRecord | null => {
     if (!raw) return null;
     try {
@@ -64,8 +64,8 @@ export const parseBravaisLayoutRecord = (raw: string | null): BravaisLayoutRecor
 };
 
 /**
- * 一份记忆搬到要用的形状上：锚点落到这个形状最近的块边界上；种类不同时起点换成它所在块的中心在这个形状上的
- * 起点（与换形状时搬起点同一个做法），焦点 slot 丢掉（那个键在这里是另一处，焦点改按会话的条目放）。
+ * 一份記憶搬到要用的形狀上：錨點落到這個形狀最近的塊邊界上；種類不同時起點換成它所在塊的中心在這個形狀上的
+ * 起點（與換形狀時搬起點同一個做法），焦點 slot 丟掉（那個鍵在這裡是另一處，焦點改按會話的條目放）。
  */
 export const fitBravaisLayoutToShape = (record: BravaisLayoutRecord, shape: BravaisWallShape): BravaisLayoutRecord => {
     const anchorX = record.anchorX === null ? null : nearestShapeBoundaryX(shape, record.anchorX);
@@ -88,6 +88,6 @@ export const writeBravaisLayout = (sessionKey: string, record: BravaisLayoutReco
     try {
         storage()?.setItem(BRAVAIS_LAYOUT_STORAGE_PREFIX + sessionKey, JSON.stringify(record));
     } catch {
-        // 配额满了或被禁用：布局记忆只是锦上添花。
+        // 配額滿了或被停用：佈局記憶只是錦上添花。
     }
 };

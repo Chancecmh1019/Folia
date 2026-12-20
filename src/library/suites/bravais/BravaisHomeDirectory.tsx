@@ -27,22 +27,22 @@ import { useBravaisSeamStore } from './bravaisSeamLevel';
 import { useLibraryWallLookStore } from '../../../stores/useLibraryWallLookStore';
 
 // src/library/suites/bravais/BravaisHomeDirectory.tsx
-// 首页一个来源的墙（设计稿 §10.5）：当前页签 / section 的卡片就是一个目录（与 GridMap、TUI 读写同一份目录会话：
-// 隐藏视图、批选、目录过滤，换 suite 不丢），投影成首页层推进 stage。墙一直是这个目录（显示它就 openDirectory 它）。
-// - 设置「首页只用有限墙」（useLibraryWallLookStore 的 homeFinite）开着、来源有卡片时，下面各处的无限拼贴都换成以缝为中心的
-//   有限拼贴（探索页签不是这个组件，版面照旧，见 BravaisHomeExplore）。
-// - 浏览：去掉隐藏的，无限拼贴；歌单类磁贴悬停右上角有眼睛按钮（隐藏后那一格翻成墙面、后面的 rank 前移）。
-// - 管理隐藏（视图模式，不是导航）：整面翻牌，已隐藏的也翻上来、灰度 + 半透明，眼睛按钮常驻、原地变色不重排；
-//   「只看隐藏」退化为有限拼贴；退出整面翻回浏览。
-// - 目录树面板（本地有批量的几行，窄缝的 ▤）= 批量模式：面板一打开墙就退化为以缝为中心的有限拼贴，没选中的灰度 +
-//   半透明，点卡片只切换选中；面板里的输入位就是这一页的过滤（同一个目录 query）。关面板 = 退出批量模式：丢掉选择
-//   （过滤词留着，墙仍按它收窄），翻回无限拼贴（有过滤词时是有限拼贴）。
-// - 当前页过滤（设计稿 §7.6）：过滤词是目录会话的 query（与 GridMap、TUI 读写同一份；换页签 / section 换目录、离开首页时
-//   由 core 的目录开关规则丢掉）。墙上打字进缝里的输入位（useBravaisSeamFilter），过滤时墙退化为以缝为中心的有限拼贴。
-//   非批量模式下 `/` 留给全局搜索（「搜索在线平台」），不是过滤字符。
-// - 特殊集合（我喜欢的音乐、私人 FM、全部歌曲…）：磁贴的类型标签换样式；缝里二级切换下面是它们的直达入口，数据来自
-//   shortcutCards（这个来源里不限当前 section 的卡片），只列此刻真有、没被隐藏的（projectHomeShortcuts）。
-// 这个组件只渲染 null；被探针读 props（directoryKey、items、hiddenScope、batchConfig、layerKey、onOpen）。
+// 首頁一個來源的牆（設計稿 §10.5）：當前頁籤 / section 的卡片就是一個目錄（與 GridMap、TUI 讀寫同一份目錄會話：
+// 隱藏檢視、批選、目錄過濾，換 suite 不丟），投影成首頁層推進 stage。牆一直是這個目錄（顯示它就 openDirectory 它）。
+// - 設定「首頁只用有限牆」（useLibraryWallLookStore 的 homeFinite）開著、來源有卡片時，下面各處的無限拼貼都換成以縫為中心的
+//   有限拼貼（探索頁籤不是這個元件，版面照舊，見 BravaisHomeExplore）。
+// - 瀏覽：去掉隱藏的，無限拼貼；歌單類磁貼懸停右上角有眼睛按鈕（隱藏後那一格翻成牆面、後面的 rank 前移）。
+// - 管理隱藏（檢視模式，不是導航）：整面翻牌，已隱藏的也翻上來、灰度 + 半透明，眼睛按鈕常駐、原地變色不重排；
+//   「只看隱藏」退化為有限拼貼；退出整面翻回瀏覽。
+// - 目錄樹面板（本地有批次的幾行，窄縫的 ▤）= 批次模式：面板一開啟牆就退化為以縫為中心的有限拼貼，沒選中的灰度 +
+//   半透明，點卡片只切換選中；面板裡的輸入位就是這一頁的過濾（同一個目錄 query）。關面板 = 退出批次模式：丟掉選擇
+//   （過濾詞留著，牆仍按它收窄），翻回無限拼貼（有過濾詞時是有限拼貼）。
+// - 當前頁過濾（設計稿 §7.6）：過濾詞是目錄會話的 query（與 GridMap、TUI 讀寫同一份；換頁籤 / section 換目錄、離開首頁時
+//   由 core 的目錄開關規則丟掉）。牆上打字進縫裡的輸入位（useBravaisSeamFilter），過濾時牆退化為以縫為中心的有限拼貼。
+//   非批次模式下 `/` 留給全域性搜尋（「搜尋線上平臺」），不是過濾字元。
+// - 特殊集合（我喜歡的音樂、私人 FM、全部歌曲…）：磁貼的型別標籤換樣式；縫裡二級切換下面是它們的直達入口，資料來自
+//   shortcutCards（這個來源裡不限當前 section 的卡片），只列此刻真有、沒被隱藏的（projectHomeShortcuts）。
+// 這個元件只渲染 null；被探針讀 props（directoryKey、items、hiddenScope、batchConfig、layerKey、onOpen）。
 
 const NO_KEYS: ReadonlySet<string> = new Set();
 
@@ -58,45 +58,45 @@ const KIND_LABEL_KEYS: Record<BravaisItemKind, string> = {
 
 export type BravaisHomeDirectoryProps = {
     chrome: BravaisHomeChrome;
-    /** 首页层的身份：`home:<页签>`（本地四行、Navidrome 的 section 不换层，只整面翻牌）。 */
+    /** 首頁層的身份：`home:<頁籤>`（本地四行、Navidrome 的 section 不換層，只整面翻牌）。 */
     layerKey: string;
-    /** 卡片来源（特殊集合按来源判定）。 */
+    /** 卡片來源（特殊集合按來源判定）。 */
     source: LibraryHomeCardSource;
-    /** 二级切换的 section（在线页签给页签自己）：进了墙的过滤身份。 */
+    /** 二級切換的 section（線上頁籤給頁籤自己）：進了牆的過濾身份。 */
     section: string;
     directoryKey: string;
     hiddenScope: LibraryHiddenScope;
-    /** 当前页签 / section 的全部卡片（隐藏的也在）。 */
+    /** 當前頁籤 / section 的全部卡片（隱藏的也在）。 */
     items: LibraryHomeCard[];
     isLoading: boolean;
-    /** 没有卡片时缝里的说明（登录过期、未配置、空曲库、空列表）；fb3：未登录时不给（缝里只有「连接在线平台」入口）。 */
+    /** 沒有卡片時縫裡的說明（登入過期、未配置、空曲庫、空列表）；fb3：未登入時不給（縫裡只有「連線線上平臺」入口）。 */
     emptyMessage?: string;
-    /** 没有卡片、又是因为还没连在线平台 / 还没导入本地文件夹时，墙面上的背景说明（bravaisEmptyWallHint）。 */
+    /** 沒有卡片、又是因為還沒連線上平臺 / 還沒匯入本地資料夾時，牆面上的背景說明（bravaisEmptyWallHint）。 */
     wallHint?: BravaisWallHint;
-    /** 缝的元数据行（来源）。 */
+    /** 縫的後設資料行（來源）。 */
     meta: string;
     sections?: readonly BravaisHomeSection[];
     onSelectSection?: (key: string) => void;
     menu?: readonly BravaisSeamMenuItem[];
-    /** 来源自己的按钮（Navidrome 的刷新），插在搜索之后、app 入口之前。 */
+    /** 來源自己的按鈕（Navidrome 的重新整理），插在搜尋之後、app 入口之前。 */
     sourceTools?: readonly BravaisHomeTool[];
     account?: BravaisHomeAccount | null;
-    /** 只在首页宽信息条里画的账户入口（Folia 页签，见 BravaisHomeSeam.wideAccount）。 */
+    /** 只在首頁寬資訊條裡畫的賬戶入口（Folia 頁籤，見 BravaisHomeSeam.wideAccount）。 */
     wideAccount?: BravaisHomeAccount | null;
-    /** 本地 folders / albums / artists 的批量配置（有它才有目录树面板）。 */
+    /** 本地 folders / albums / artists 的批次配置（有它才有目錄樹面板）。 */
     batchConfig?: LibraryDirectoryBatchConfig;
-    /** 面板标题（section 名）。 */
+    /** 面板標題（section 名）。 */
     panelTitle: string;
     declaredActions: LibraryDeclaredActions;
     isInteractive: boolean;
     onOpen: (card: LibraryHomeCard) => void;
-    /** 点了直接播放、不进新层的卡（私人 FM）。 */
+    /** 點了直接播放、不進新層的卡（私人 FM）。 */
     isDirect?: (card: LibraryHomeCard) => boolean;
-    /** 直达入口从这些卡片里挑（不给就用 items：只看当前页签）。 */
+    /** 直達入口從這些卡片裡挑（不給就用 items：只看當前頁籤）。 */
     shortcutCards?: readonly LibraryHomeCard[];
-    /** 不经墙打开直达入口的那张卡（不给就是 onOpen；Navidrome 要按卡片自己的 section 定集合类型）。 */
+    /** 不經牆開啟直達入口的那張卡（不給就是 onOpen；Navidrome 要按卡片自己的 section 定集合型別）。 */
     openShortcut?: (card: LibraryHomeCard) => void;
-    /** 一直是有限墙（不循环重复，拖到尽头停住）：首页 Folia 的标签页签（用户定，和歌单墙区分开）。 */
+    /** 一直是有限牆（不迴圈重複，拖到盡頭停住）：首頁 Folia 的標籤頁籤（使用者定，和歌單牆區分開）。 */
     bounded?: boolean;
 };
 
@@ -132,7 +132,7 @@ const BravaisHomeDirectory: React.FC<BravaisHomeDirectoryProps> = ({
 }) => {
     const { t } = useTranslation();
 
-    // 墙显示的就是打开着的目录（与 TUI 一样；已经打开着——例如刚从网格的 GridMap 切过来——就接着用它的会话）。
+    // 牆顯示的就是開啟著的目錄（與 TUI 一樣；已經開啟著——例如剛從網格的 GridMap 切過來——就接著用它的會話）。
     useEffect(() => {
         useLibraryDirectorySessionStore.getState().openDirectory(directoryKey);
     }, [directoryKey]);
@@ -144,7 +144,7 @@ const BravaisHomeDirectory: React.FC<BravaisHomeDirectoryProps> = ({
         if (useBravaisSeamStore.getState().level !== 'full') useBravaisSeamStore.getState().setLevel('full');
         openBravaisPanel(layerKey);
     }, [batchConfig, layerKey]);
-    // 面板开在这一层、但这一行没有批量（切到了本地歌单）：收起它。
+    // 面板開在這一層、但這一行沒有批次（切到了本地歌單）：收起它。
     useEffect(() => {
         if (!batchConfig && useBravaisUiStore.getState().panelFor === layerKey) closeBravaisPanel();
     }, [batchConfig, layerKey]);
@@ -155,14 +155,14 @@ const BravaisHomeDirectory: React.FC<BravaisHomeDirectoryProps> = ({
         port,
         query,
         isActive: isInteractive && declaresFilter,
-        // 非批量模式下 `/` 是全局搜索；面板开着时它是过滤字符（与面板之前的目录过滤一致）。
+        // 非批次模式下 `/` 是全域性搜尋；面板開著時它是過濾字元（與面板之前的目錄過濾一致）。
         reserved: () => (useBravaisUiStore.getState().panelFor === layerKey ? [] : ['/']),
     });
     const { selectedIds, setSelected, toggleSelected, replaceSelection } = useLibraryDirectorySelection(directoryKey);
     const { visibilityMode, setVisibilityMode, toggleManageHidden, toggleHiddenOnly } = useLibraryDirectoryVisibility(directoryKey);
     const { hiddenIds, toggleHidden } = useHiddenCollections(hiddenScope);
 
-    // 关面板 = 退出批量模式：丢掉选择（过滤词是这一页的，留着），墙翻回无限拼贴（还有过滤词、或开着「首页只用有限墙」时是有限拼贴）。
+    // 關面板 = 退出批次模式：丟掉選擇（過濾詞是這一頁的，留著），牆翻回無限拼貼（還有過濾詞、或開著「首頁只用有限牆」時是有限拼貼）。
     const panelOpenRef = useRef(panelOpen);
     useEffect(() => {
         const wasOpen = panelOpenRef.current;
@@ -181,7 +181,7 @@ const BravaisHomeDirectory: React.FC<BravaisHomeDirectoryProps> = ({
     });
     const { capabilities, run } = useLibraryDirectoryActions(batchConfig, context);
 
-    // 缝里的过滤输入位（首页窄缝、目录面板里同一个）：读写目录会话的 query。
+    // 縫裡的過濾輸入位（首頁窄縫、目錄面板裡同一個）：讀寫目錄會話的 query。
     const filter = useMemo<BravaisSeamFilter | undefined>(() => (declaresFilter ? {
         query,
         placeholder: t('libraryBravais.filterPlaceholder'),
@@ -207,7 +207,7 @@ const BravaisHomeDirectory: React.FC<BravaisHomeDirectoryProps> = ({
         openPanel,
     });
 
-    // 墙上键盘焦点的那一张（命令面板「隐藏焦点歌单」用）。
+    // 牆上鍵盤焦點的那一張（命令面板「隱藏焦點歌單」用）。
     const [focusedKey, setFocusedKey] = useState<string | null>(null);
     const focusedEntry = useMemo(() => (focusedKey ? displayItems.find(entry => entry.itemKey === focusedKey) ?? null : null), [displayItems, focusedKey]);
     useBravaisHomeDirectorySurface({
@@ -229,7 +229,7 @@ const BravaisHomeDirectory: React.FC<BravaisHomeDirectoryProps> = ({
         runAction: directoryPanel.runAction,
     });
 
-    // ---- 墙 ----
+    // ---- 牆 ----
     const labels = useMemo(() => ({
         kindLabel: (kind: BravaisItemKind) => t(KIND_LABEL_KEYS[kind]),
         trackCount: (count: number) => t('libraryBravais.trackCount', { count }),
@@ -244,9 +244,9 @@ const BravaisHomeDirectory: React.FC<BravaisHomeDirectoryProps> = ({
         isDirect: card => isDirectRef.current(card),
         source,
     }, labels, cacheRef.current), [displayItems, hiddenIds, labels, panelOpen, selectedIds, source, visibilityMode]);
-    // 「首页只用有限墙」只在来源有卡片时生效：加载中、没登录、没导入时仍是无限墙，空 slot 画成空画框（有限墙的空 slot 在
-    // 透明档是窗，见 bravaisLook 的 resolveEmptySlotKind，加载期间整面墙会透成一片、也没有加载的呼吸）。卡片到了再翻成有限墙。
-    // 一直是有限墙的页（bounded，首页 Folia 的标签页签）同一条规则，只是不看开关。
+    // 「首頁只用有限牆」只在來源有卡片時生效：載入中、沒登入、沒匯入時仍是無限牆，空 slot 畫成空畫框（有限牆的空 slot 在
+    // 透明檔是窗，見 bravaisLook 的 resolveEmptySlotKind，載入期間整面牆會透成一片、也沒有載入的呼吸）。卡片到了再翻成有限牆。
+    // 一直是有限牆的頁（bounded，首頁 Folia 的標籤頁籤）同一條規則，只是不看開關。
     const homeFinite = useLibraryWallLookStore(state => state.homeFinite);
     const finiteOnly = (homeFinite || bounded) && items.length > 0;
     const { mode, filterKey } = resolveHomeWallMode({ section, visibilityMode, batch: panelOpen, query: effectiveQuery, finiteOnly });
@@ -258,7 +258,7 @@ const BravaisHomeDirectory: React.FC<BravaisHomeDirectoryProps> = ({
         hint: items.length === 0 ? wallHint : undefined,
     }), [filterKey, isLoading, items.length, planCount, wallHint]);
 
-    // 回调执行时读最新的映射（身份稳定，层描述不因它们换身份）。
+    // 回撥執行時讀最新的對映（身份穩定，層描述不因它們換身份）。
     const latest = useRef({ displayItems, onOpen, toggleHidden, openShortcut });
     latest.current = { displayItems, onOpen, toggleHidden, openShortcut };
     const onOpenItem = useCallback((key: string) => {
@@ -270,8 +270,8 @@ const BravaisHomeDirectory: React.FC<BravaisHomeDirectoryProps> = ({
         if (entry) latest.current.toggleHidden(entry);
     }, []);
 
-    // ---- 缝 ----
-    // 直达入口：只随「有哪几张、叫什么、在墙上是哪个 key」变（卡片数据就地更新不换身份）。
+    // ---- 縫 ----
+    // 直達入口：只隨「有哪幾張、叫什麼、在牆上是哪個 key」變（卡片資料就地更新不換身份）。
     const shortcutSpecs = useMemo(
         () => projectHomeShortcuts(shortcutCards ?? items, { source, hiddenIds, isDirect: card => isDirectRef.current(card) }),
         [hiddenIds, items, shortcutCards, source],
@@ -289,14 +289,14 @@ const BravaisHomeDirectory: React.FC<BravaisHomeDirectoryProps> = ({
             const { openShortcut: openCard, onOpen: open } = latest.current;
             (openCard ?? open)(card);
         },
-    // 按内容比较（specs 每次是新数组）。
+    // 按內容比較（specs 每次是新陣列）。
     // eslint-disable-next-line react-hooks/exhaustive-deps
     })), [shortcutsKey]);
     const tools = useMemo<BravaisHomeTool[]>(() => [
         chrome.searchTool,
-        // 「⋯」里的「过滤当前页」：打字之外，用鼠标也能把首页窄缝里的过滤输入位叫出来。
+        // 「⋯」裡的「過濾當前頁」：打字之外，用滑鼠也能把首頁窄縫裡的過濾輸入位叫出來。
         ...(declaresFilter ? [{ id: 'filter' as const, label: t('libraryBravais.filterPlaceholder'), run: openBravaisFilter }] : []),
-        // 「有限墙模式」：切换设置「首页只用有限墙」（全局，不分页签）。标签页本来就是有限墙，不给。
+        // 「有限牆模式」：切換設定「首頁只用有限牆」（全域性，不分頁籤）。標籤頁本來就是有限牆，不給。
         ...(bounded ? [] : [{
             id: 'finite-wall' as const,
             label: t('libraryBravaisHome.finiteWall'),

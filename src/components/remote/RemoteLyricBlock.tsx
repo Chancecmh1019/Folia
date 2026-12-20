@@ -47,7 +47,7 @@ const renderSegments = (
     setNode?: (index: number, node: HTMLSpanElement | null) => void,
 ) => {
     if (segments.length === 0) {
-        // 只按行计时的歌词：整行都是唱到的颜色。
+        // 只按行計時的歌詞：整行都是唱到的顏色。
         return <span className="remote-lyric__whole">{line.fullText}</span>;
     }
 
@@ -233,7 +233,7 @@ const RemoteLyricBlock: React.FC<RemoteLyricBlockProps> = ({
 
     return (
         <div className="remote-lyric" data-shown={Boolean(line)}>
-            {/* 换行：旧的一对先淡出并上移 6px，走完之后新的一对再从下方 6px 进来。两句不叠在一起。 */}
+            {/* 換行：舊的一對先淡出並上移 6px，走完之後新的一對再從下方 6px 進來。兩句不疊在一起。 */}
             {shown && (
                 <motion.div
                     key={getLineKey(shown.line)}

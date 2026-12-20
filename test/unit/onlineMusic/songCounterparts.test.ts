@@ -11,7 +11,7 @@ import type { SongResult, UnifiedSong } from '@/types';
 import type { ForeignSongQuery, OnlineMusicProvider } from '@/types/onlineMusic';
 
 // test/unit/onlineMusic/songCounterparts.test.ts
-// 「对应歌曲」宿主这一侧：什么时候问、问的时候给音源看什么、批量与时限、答回来的东西收不收。
+// 「對應歌曲」宿主這一側：什麼時候問、問的時候給音源看什麼、批次與時限、答回來的東西收不收。
 
 const SECRET = 'cookie=very-secret';
 const song = (providerId: string, mediaId: string, patch: Partial<UnifiedSong> = {}): SongResult => ({
@@ -82,7 +82,7 @@ describe('when a source is asked', () => {
             [deps(null), 'not-registered'],
             [deps(provider({ getCounterparts }), { isSwitchedOn: () => false }), 'switched-off'],
             [deps(provider({ getCounterparts }, false)), 'not-configured'],
-            // 没配好的音源说不出能答哪些来源：原因还是「没配好」。
+            // 沒配好的音源說不出能答哪些來源：原因還是「沒配好」。
             [deps(provider({ getCounterparts, counterpartSources: [] }, false)), 'not-configured'],
             [deps(provider({ getCounterparts, counterpartSources: [] })), 'unsupported'],
             [deps(provider({ getCounterparts: undefined })), 'unsupported'],
@@ -120,7 +120,7 @@ describe('when a source is asked', () => {
         const answer = await resolveSongCounterparts('target', mixed, deps(provider({ getCounterparts })));
         expect(getCounterparts).toHaveBeenCalledTimes(1);
         expect(getCounterparts.mock.calls[0][0].map(query => `${query.sourceId}:${query.id}`)).toEqual(['netease:1', 'qq:mid00001']);
-        // 给音源看的东西里没有原音源自己的数据。
+        // 給音源看的東西里沒有原音源自己的資料。
         expect(JSON.stringify(getCounterparts.mock.calls[0][0])).not.toContain('secret');
         expect(answer.songs.map(found => found?.id ?? null)).toEqual(['x:1', null, null, null, 'x:mid00001']);
         expect(answer).toMatchObject({ asked: 2, failed: 0 });

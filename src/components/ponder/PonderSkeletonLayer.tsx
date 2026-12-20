@@ -4,19 +4,19 @@ import type { PonderStageNodes } from './ponderStageNodes';
 import PonderSurfaceContents from './PonderSurfaceContents';
 
 // src/components/ponder/PonderSkeletonLayer.tsx
-// 骨架：每个解析出来的锚点画一个框。
+// 骨架：每個解析出來的錨點畫一個框。
 //
-// 框本身是静态的 —— 位置在进入瞬间量一次就定了。会动的只有每个框里那层高亮填充，
-// 由时间线的 highlight 步骤驱动，所以它要把自己登记进节点表。
+// 框本身是靜態的 —— 位置在進入瞬間量一次就定了。會動的只有每個框裡那層高亮填充，
+// 由時間線的 highlight 步驟驅動，所以它要把自己登記進節點表。
 //
-// 按角色分别画，而不是清一色的圆角矩形：一块纯色方块读起来是「一块色」，
-// 而带标题栏和几行占位内容的面才读得出是「一个面板」。这是骨架能不能替代真实界面的关键。
+// 按角色分別畫，而不是清一色的圓角矩形：一塊純色方塊讀起來是「一塊色」，
+// 而帶標題欄和幾行佔位內容的面才讀得出是「一個面板」。這是骨架能不能替代真實介面的關鍵。
 //
-// 入场按声明顺序错开落位（CSS 里的 ponder-skeleton-in）。声明 startsHidden 的框不参与 ——
-// 它们是某个动作的结果，要等时间线的 reveal 步骤才出现，一进场就摆着的话，
-// 「按 S 打开命令面板」就成了旁白。
+// 入場按宣告順序錯開落位（CSS 裡的 ponder-skeleton-in）。宣告 startsHidden 的框不參與 ——
+// 它們是某個動作的結果，要等時間線的 reveal 步驟才出現，一進場就擺著的話，
+// 「按 S 開啟命令面板」就成了旁白。
 //
-// 锚点的名字不在这里画：字幕讲到哪个锚点，聚焦框就带着它的名字落过去（PonderFocusFrame）。
+// 錨點的名字不在這裡畫：字幕講到哪個錨點，聚焦框就帶著它的名字落過去（PonderFocusFrame）。
 
 type PonderSkeletonLayerProps = {
     rects: Record<string, PonderRect>;
@@ -39,8 +39,8 @@ const PonderSkeletonLayer: React.FC<PonderSkeletonLayerProps> = ({
     const line = isDaylight ? 'rgba(24, 24, 27, 0.1)' : 'rgba(255, 255, 255, 0.1)';
 
     const shapeFor = (role: PonderAnchorRole) => {
-        // region 只是一块几何：它身处的 synthetic surface 已经把真实控件画出来了，
-        // 再套一层描边就是同一个东西画两遍，两层边框互相压着。
+        // region 只是一塊幾何：它身處的 synthetic surface 已經把真實控制元件畫出來了，
+        // 再套一層描邊就是同一個東西畫兩遍，兩層邊框互相壓著。
         if (role === 'region') {
             return { className: 'absolute overflow-hidden rounded-lg', style: {} as React.CSSProperties };
         }
@@ -54,8 +54,8 @@ const PonderSkeletonLayer: React.FC<PonderSkeletonLayerProps> = ({
             };
         }
         if (role === 'surface') {
-            // 描边走 inset box-shadow 而不是 border：surface 里的合成界面全按百分比定位，
-            // 1px 的 border 会把内容盒缩掉 1px，里面每个元素都和自己的锚点差这 1px。
+            // 描邊走 inset box-shadow 而不是 border：surface 裡的合成介面全按百分比定位，
+            // 1px 的 border 會把內容盒縮掉 1px，裡面每個元素都和自己的錨點差這 1px。
             return {
                 className: 'absolute overflow-hidden rounded-xl',
                 style: { boxShadow: `inset 0 0 0 1px ${outline}`, backgroundColor: face },
@@ -70,10 +70,10 @@ const PonderSkeletonLayer: React.FC<PonderSkeletonLayerProps> = ({
                 const source = anchors[name];
                 const role: PonderAnchorRole = source?.role ?? 'control';
                 const shape = shapeFor(role);
-                // 量到了真实圆角就照搬，角色自带的那套圆角只是没量到时的兜底。
+                // 量到了真實圓角就照搬，角色自帶的那套圓角只是沒量到時的兜底。
                 const radiusStyle = rect.radius ? { borderRadius: rect.radius } : {};
                 const startsHidden = Boolean(source?.startsHidden);
-                // 错开的上限压在 0.32s：锚点多的页面不该让最后一个框姗姗来迟。
+                // 錯開的上限壓在 0.32s：錨點多的頁面不該讓最後一個框姍姍來遲。
                 const entranceDelay = `${Math.min(index * 45, 320)}ms`;
 
                 return (

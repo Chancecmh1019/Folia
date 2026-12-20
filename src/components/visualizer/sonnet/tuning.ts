@@ -14,7 +14,7 @@ const switchOr = (value: unknown, fallback: boolean) => (typeof value === 'boole
 
 /** The tuning `values` ask for, with `base` where they say nothing or something that cannot be: every number inside its range. */
 const resolve = (values: Partial<SonnetTuning>, base: SonnetTuning): SonnetTuning => ({
-    // 分辨率与抗锯齿的覆盖（#929）：旧存档没有这项就是全跟随全局；只改一半的补丁保留另一半，不认识的值回到「跟随全局」。
+    // 解析度與抗鋸齒的覆蓋（#929）：舊存檔沒有這項就是全跟隨全域性；只改一半的補丁保留另一半，不認識的值回到「跟隨全域性」。
     render: normalizeLyricRenderOverride({ ...base.render, ...(values.render ?? {}) }),
     cameraIntensity: numberWithin(values.cameraIntensity, base.cameraIntensity, 0, 2),
     typographyMotion: numberWithin(values.typographyMotion, base.typographyMotion, 0, 2),

@@ -3,11 +3,11 @@ import { isGridLibraryActive } from '../../../../library/app/gridLibraryActive';
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/gridViewCardSettings.target.ts
-// 设置 · 主页与歌单里的「网格卡片」。
+// 設定 · 主頁與歌單裡的「網格卡片」。
 //
-// 这一组管的是集合页那片蜂窝网格上每张卡的样子。两处不直观：
-// 「正方形卡片」要先打开「全画幅封面」才存在；两条滑杆调的不是卡片大小本身，
-// 而是「离中心越远衰减到多少」—— 名字里的「最小」指的是衰减的下限，不是尺寸下限。
+// 這一組管的是集合頁那片蜂窩網格上每張卡的樣子。兩處不直觀：
+// 「正方形卡片」要先開啟「全畫幅封面」才存在；兩條滑桿調的不是卡片大小本身，
+// 而是「離中心越遠衰減到多少」—— 名字裡的「最小」指的是衰減的下限，不是尺寸下限。
 
 const panel = {
     kind: 'synthetic',
@@ -30,7 +30,7 @@ const anchors = {
     reset: region(G.reset, 'ponder.anchors.gridViewCard.reset'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：一个开关解锁另一个开关。 */
+/** 第一章：一個開關解鎖另一個開關。 */
 const coverShape: PonderSceneScript = {
     id: 'grid-view-card-cover',
     titleKey: 'ponder.scenes.gridViewCardCover',
@@ -61,7 +61,7 @@ const coverShape: PonderSceneScript = {
     ],
 };
 
-/** 第二章：两条滑杆调的是衰减，不是尺寸。 */
+/** 第二章：兩條滑桿調的是衰減，不是尺寸。 */
 const falloff: PonderSceneScript = {
     id: 'grid-view-card-falloff',
     titleKey: 'ponder.scenes.gridViewCardFalloff',
@@ -101,7 +101,7 @@ export default {
     category: 'appearance',
     summaryKey: 'ponder.summaries.grid_view_card_settings',
     hoverSelector: '[data-settings-anchor="gridViewCardSettings"]',
-    // 只有网格界面有这一组（设置页同一个谓词），别的资料库界面下无处可讲。
+    // 只有網格介面有這一組（設定頁同一個謂詞），別的資料庫介面下無處可講。
     isAvailable: isGridLibraryActive,
     relatedTargetIds: ['grid3d-card-style', 'lattice-style-settings', 'grid-view-page'],
     scenes: [coverShape, falloff],

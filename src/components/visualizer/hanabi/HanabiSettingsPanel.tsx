@@ -7,8 +7,8 @@ import LyricRenderQualityRows from '../renderQuality/LyricRenderQualityRows';
 import { DEFAULT_HANABI_TUNING, type HanabiTuning } from './types';
 
 // src/components/visualizer/hanabi/HanabiSettingsPanel.tsx
-// 花火的参数面板：烟花、画面、文字、装饰、配色、性能、渲染（分辨率 / 抗锯齿，#929）几组，每组是设置套件的一个 Group；
-// 滑块遵循 VisPlayground 的草稿 / 松手提交语义。
+// 花火的引數面板：煙花、畫面、文字、裝飾、配色、效能、渲染（解析度 / 抗鋸齒，#929）幾組，每組是設定套件的一個 Group；
+// 滑塊遵循 VisPlayground 的草稿 / 鬆手提交語義。
 
 type NumberKey = { [K in keyof HanabiTuning]: HanabiTuning[K] extends number ? K : never }[keyof HanabiTuning];
 type BooleanKey = { [K in keyof HanabiTuning]: HanabiTuning[K] extends boolean ? K : never }[keyof HanabiTuning];

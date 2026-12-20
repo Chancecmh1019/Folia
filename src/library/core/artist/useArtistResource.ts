@@ -7,21 +7,21 @@ import { createArtistResourceDeps } from './artistResourceDeps.service';
 import { artistResourceRegistry } from './artistResourceRegistry.service';
 
 // src/library/core/artist/useArtistResource.ts
-// 宿主用：为当前打开的歌手页拿到歌手资源并持有它（与 useCollectionResource 同一套做法）。渲染期只 peek / 创建
-// 对象，effect 里 retain 与 ensure；宿主自己不订阅快照（专辑分页到达不会让首页这棵大树重渲染），suite 经
-// useArtistResourceState 订阅。本地歌手的 catalog 与歌曲每次变化都交给资源（资源按引用去重、同步重算）。
+// 宿主用：為當前開啟的歌手頁拿到歌手資源並持有它（與 useCollectionResource 同一套做法）。渲染期只 peek / 建立
+// 物件，effect 裡 retain 與 ensure；宿主自己不訂閱快照（專輯分頁到達不會讓首頁這棵大樹重渲染），suite 經
+// useArtistResourceState 訂閱。本地歌手的 catalog 與歌曲每次變化都交給資源（資源按引用去重、同步重算）。
 
 type UseArtistResourceParams = {
-    /** 资源的身份（宿主用导航栈里那一层的 collectionKey；本地描述的 id 会在 catalog 就绪后被改写，不能拿它算）。 */
+    /** 資源的身份（宿主用導航棧裡那一層的 collectionKey；本地描述的 id 會在 catalog 就緒後被改寫，不能拿它算）。 */
     key: string | null;
-    /** 当前的歌手描述（非歌手时传 null）。 */
+    /** 當前的歌手描述（非歌手時傳 null）。 */
     descriptor: LibraryCollectionDescriptor | null;
     local: LibraryArtistLocalLibrary;
 };
 
 export const useArtistResource = ({ key, descriptor, local }: UseArtistResourceParams): LibraryArtistResource | null => {
     const { t } = useTranslation();
-    // 资源被 registry 回收时（例如长时间只 peek 未 retain），换一代重新拿。
+    // 資源被 registry 回收時（例如長時間只 peek 未 retain），換一代重新拿。
     const [peekEpoch, setPeekEpoch] = useState(0);
     const active = Boolean(key && descriptor);
 
@@ -30,7 +30,7 @@ export const useArtistResource = ({ key, descriptor, local }: UseArtistResourceP
         return artistResourceRegistry.peekOrCreate(key, descriptor, () => (
             createArtistResource(key, descriptor, createArtistResourceDeps(t))
         ));
-        // descriptor / t 不进依赖：同一个 key 下的描述变化由 ensure 处理；翻译函数在调用时读当前语言。
+        // descriptor / t 不進依賴：同一個 key 下的描述變化由 ensure 處理；翻譯函式在呼叫時讀當前語言。
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [key, active, peekEpoch]);
 

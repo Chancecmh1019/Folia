@@ -16,7 +16,7 @@ export default defineVisualizer({
     labelFallback: 'Luminous',
     previewSeed: 'classic',
     previewStartOffset: 0,
-    // 流光：单行居中歌词，逐字点亮
+    // 流光：單行居中歌詞，逐字點亮
     glyph: (
         <>
             <path d="M3 12h18" opacity="0.35" />

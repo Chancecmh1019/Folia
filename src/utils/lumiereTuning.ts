@@ -2,7 +2,7 @@ import { DEFAULT_LUMIERE_TUNING, type LumiereRenderQuality, type LumiereTuning }
 import { normalizeLyricRenderOverride } from './lyricRenderQuality';
 
 // src/utils/lumiereTuning.ts
-// 绘光 tuning 的归一化：localStorage、同步、外观短码 / JSON 导入和 store setter 共用同一套钳制规则。
+// 繪光 tuning 的歸一化：localStorage、同步、外觀短碼 / JSON 匯入和 store setter 共用同一套鉗制規則。
 
 const clampNumber = (value: unknown, fallback: number, min: number, max: number) => (
     typeof value === 'number' && Number.isFinite(value)
@@ -15,15 +15,15 @@ const pickBoolean = (value: unknown, fallback: boolean) => (typeof value === 'bo
 const RENDER_QUALITIES: readonly LumiereRenderQuality[] = ['full', 'balanced', 'low'];
 
 /**
- * 把任意输入收敛成合法的 LumiereTuning：数值钳到各自区间，缺失或类型不对的字段回落到默认值，
- * 枚举只认已知取值。输入不是对象时直接返回默认值。
+ * 把任意輸入收斂成合法的 LumiereTuning：數值鉗到各自區間，缺失或型別不對的欄位回落到預設值，
+ * 列舉只認已知取值。輸入不是物件時直接返回預設值。
  */
 export const normalizeLumiereTuning = (value: unknown): LumiereTuning => {
     const raw = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
     const d = DEFAULT_LUMIERE_TUNING;
     const fogOctaves = clampNumber(raw.fogOctaves, d.fogOctaves, 2, 6);
     return {
-        // 分辨率与抗锯齿的覆盖（#929）：旧存档没有这一项就是全跟随全局。
+        // 解析度與抗鋸齒的覆蓋（#929）：舊存檔沒有這一項就是全跟隨全域性。
         render: normalizeLyricRenderOverride(raw.render),
         lightIntensity: clampNumber(raw.lightIntensity, d.lightIntensity, 0.3, 2),
         audioResponse: clampNumber(raw.audioResponse, d.audioResponse, 0, 2),

@@ -2,11 +2,11 @@ import { expect, test } from '@playwright/test';
 import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY, waitForAppMounted } from '../helpers/appState';
 
 // test/ui/interactionSettingsSection.spec.ts
-// 确认这一分区在侧栏里、在「控制」这一组下、点得进去，三项设置都真的渲染出来，
-// 以及按键录制的四条规则：记下按键、拒绝并说明原因、不让这一次按键漏进 app、可以清除。
+// 確認這一分割槽在側欄裡、在「控制」這一組下、點得進去，三項設定都真的渲染出來，
+// 以及按鍵錄製的四條規則：記下按鍵、拒絕並說明原因、不讓這一次按鍵漏進 app、可以清除。
 
-// 按键框：「自定义快捷键」那一行里的按钮，名字是这一行的标题加上它显示的键；
-// 它的文字就是 Alt、加号和录到的键（或「未设置」「按下一个键…」）。
+// 按鍵框：「自定義快捷鍵」那一行裡的按鈕，名字是這一行的標題加上它顯示的鍵；
+// 它的文字就是 Alt、加號和錄到的鍵（或「未設定」「按下一個鍵…」）。
 const keyField = (page: import('@playwright/test').Page) => (
     page.locator('[data-settings-row="customShortcut"]').getByRole('button', { name: /^Custom shortcut/ })
 );
@@ -53,7 +53,7 @@ test('lists Shortcuts under App and opens it', async ({ page }) => {
 
 test('records the shortcut key by capturing the next press', async ({ page }) => {
     await openInteractionSettings(page);
-    // Alt 是画出来的、不可编辑的那一半；只有右边这个位子是录的。
+    // Alt 是畫出來的、不可編輯的那一半；只有右邊這個位子是錄的。
     await expect(keyField(page)).toHaveText('Alt+Not set');
 
     await keyField(page).click();
@@ -70,7 +70,7 @@ test('refuses a key it cannot bind, and says why', async ({ page }) => {
     await page.keyboard.press('1');
 
     await expect(page.getByText('Letters A–Z only')).toBeVisible();
-    // 还在等：拒绝一个键不该把录制模式也一起关掉。
+    // 還在等：拒絕一個鍵不該把錄製模式也一起關掉。
     await expect(keyField(page)).toHaveText('Alt+Press a key…');
 
     await page.keyboard.press('k');
@@ -81,7 +81,7 @@ test('does not let the captured key reach the app', async ({ page }) => {
     await openInteractionSettings(page);
     await keyField(page).click();
 
-    // S 是播放页打开命令面板的键。录制期间它必须只被记下来，而不是同时把面板拉开。
+    // S 是播放頁開啟命令面板的鍵。錄製期間它必須只被記下來，而不是同時把面板拉開。
     await page.keyboard.press('s');
 
     await expect(keyField(page)).toHaveText('Alt+S');
@@ -123,20 +123,20 @@ test('lands on the section a command names, not the top of its page', async ({ p
     const contentsEntry = (label: string) => page.locator('header').getByRole('button', { name: label, exact: true });
     const lastGroup = page.locator('[data-settings-anchor="labPlayerUi"] [data-settings-fold]');
 
-    // 播放页足够长，末尾那一组不滚是够不着的——先确认这一点，否则下面那条断言只是在
-    // 陈述页面本来就短。
+    // 播放頁足夠長，末尾那一組不滾是夠不著的——先確認這一點，否則下面那條斷言只是在
+    // 陳述頁面本來就短。
     await openPlayerPage(null);
     await expect(page.getByRole('heading', { name: 'View', exact: true }).first()).toBeVisible();
     await expect(contentsEntry('Player Page UI')).not.toHaveAttribute('aria-current', 'true');
     await expect(lastGroup).not.toBeInViewport();
 
-    // 这正是一条锚点级设置命令的调用形状：页 + 页内分组。落点是一个折叠的分组，落过去要把它打开。
+    // 這正是一條錨點級設定命令的呼叫形狀：頁 + 頁內分組。落點是一個摺疊的分組，落過去要把它開啟。
     await openPlayerPage('labPlayerUi');
     await expect(contentsEntry('Player Page UI')).toHaveAttribute('aria-current', 'true');
     await expect(lastGroup).toBeInViewport();
     await expect(lastGroup.locator('button[aria-expanded]').first()).toHaveAttribute('aria-expanded', 'true');
 
-    // 有些锚点现在落在分组里的某一行上，而不是一个分组上。
+    // 有些錨點現在落在分組裡的某一行上，而不是一個分組上。
     await page.evaluate(async () => {
         const storeModulePath = '/src/stores/useSettingsModalStore.ts';
         const { useSettingsModalStore } = await import(storeModulePath);

@@ -32,7 +32,7 @@ export type RuntimeProps = VisualizerSharedProps & TuneTuning & {
     reserveTop: number;
 };
 const SCENE_FPS = 30;
-/** The song picks the scene under 自动; a fixed choice holds across songs. */
+/** The song picks the scene under 自動; a fixed choice holds across songs. */
 export const sceneId = (song: Song, choice: SceneChoice) =>
     choice === 'auto' ? hashVisualizerSeed(String(song.seed)) % scenes.length : scenes.indexOf(choice);
 
@@ -172,7 +172,7 @@ export async function createRuntime(host: HTMLDivElement, song: Song, signal: Ab
     /** The mood alone: the music's and the lyrics' moves. */
     function pace(props: RuntimeProps, now: number, dt: number, act: string) {
         if (props.staticMode) return { pose: REST, beat: 0, hold: false, kind: 'idle' as const };
-        // 角色随拍 on: beat_this' list and its strength for the jump (0 keeps the feet down). Off or not ready yet:
+        // 角色隨拍 on: beat_this' list and its strength for the jump (0 keeps the feet down). Off or not ready yet:
         // beats guessed from the bass, jumping at full height. A list emptied by a song change counts as none.
         const playing = isBeatFxReady() && isBeatEffectPlaying(BEAT_EFFECT_IDS.tuneActorBeat);
         const events = playing ? getBeatFxEvents() : null;

@@ -5,11 +5,11 @@ const { Readable, pipeline } = require('stream');
 const { inspect } = require('util');
 const { createHifiError, sanitizeDetail } = require('./hifiErrors.cjs');
 
-// 只听 127.0.0.1 的来源桥：mpv 凭随机令牌取音频，本地 File 按块向渲染端要，Navidrome 由主进程 fetch 后转给 mpv。
+// 只聽 127.0.0.1 的來源橋：mpv 憑隨機令牌取音訊，本地 File 按塊向渲染端要，Navidrome 由主程序 fetch 後轉給 mpv。
 
 const DEFAULT_CHUNK_SIZE = 1024 * 1024;
 const TOKEN_PATTERN = /^\/([a-f0-9]{32})(?:\/|$)/;
-// Navidrome 出错时常回 200 加 Subsonic 的 JSON / XML 错误体，代理或登录页回 HTML：都不是音频。
+// Navidrome 出錯時常回 200 加 Subsonic 的 JSON / XML 錯誤體，代理或登入頁回 HTML：都不是音訊。
 const REJECTED_CONTENT_TYPE = /json|xml|html/i;
 const FORWARDED_REMOTE_HEADERS = [
     ['content-type', 'Content-Type'],
@@ -17,15 +17,15 @@ const FORWARDED_REMOTE_HEADERS = [
     ['content-range', 'Content-Range'],
     ['accept-ranges', 'Accept-Ranges'],
 ];
-// 只认可见 ASCII 的 MIME，渲染端传来的值不合规时 setHeader 会抛错。
+// 只認可見 ASCII 的 MIME，渲染端傳來的值不合規時 setHeader 會拋錯。
 const SAFE_MIME_TYPE = /^[\x21-\x7e][\x20-\x7e]{0,254}$/;
-// Subsonic 的认证参数：u 用户名，t/s 令牌和盐，p 旧式密码，apiKey 是 OpenSubsonic 的密钥。
+// Subsonic 的認證引數：u 使用者名稱，t/s 令牌和鹽，p 舊式密碼，apiKey 是 OpenSubsonic 的金鑰。
 const CREDENTIAL_PARAMS = ['u', 't', 's', 'p', 'apiKey'];
 
 const tokenLabel = token => token.slice(0, 8);
 
 /**
- * 按源大小解析单个 `bytes=a-b | a- | -n`。null 表示整段回 200（没有 Range、多段 Range 或写错的 Range 都忽略），
+ * 按源大小解析單個 `bytes=a-b | a- | -n`。null 表示整段回 200（沒有 Range、多段 Range 或寫錯的 Range 都忽略），
  * `{ unsatisfiable: true }` 表示回 416。
  */
 const parseRangeHeader = (value, size) => {
@@ -70,7 +70,7 @@ const cancelBody = response => {
     try {
         response?.body?.cancel().catch(() => {});
     } catch {
-        // body 已被读过或已锁住，没有可释放的
+        // body 已被讀過或已鎖住，沒有可釋放的
     }
 };
 
@@ -85,7 +85,7 @@ const credentialFragments = url => {
     }
 };
 
-// 抛出的错原样交给日志；只有它的文字带着 stream 地址的查询串或凭据值时，换成去掉这些的副本。
+// 丟擲的錯原樣交給日誌；只有它的文字帶著 stream 地址的查詢串或憑據值時，換成去掉這些的副本。
 const redactRemoteError = (error, url) => {
     const secrets = credentialFragments(url);
     if (!secrets.some(secret => inspect(error).includes(secret))) return error;
@@ -114,7 +114,7 @@ function createSourceBridge(options = {}) {
     /** token → { kind: 'local', sourceKey, size, mimeType, ownerId } | { kind: 'remote', url, host } */
     const sources = new Map();
     const sourceErrors = new Map();
-    /** token → 正在服务这个令牌的连接，撤销令牌时一并断开 */
+    /** token → 正在服務這個令牌的連線，撤銷令牌時一併斷開 */
     const activeConnections = new Map();
     let server = null;
     let startPromise = null;
@@ -188,20 +188,20 @@ function createSourceBridge(options = {}) {
 
     const getSourceError = token => sourceErrors.get(token) ?? null;
 
-    // 令牌还登记着时才记错：撤销后的断流是我们自己断的，不算源的错。
+    // 令牌還登記著時才記錯：撤銷後的斷流是我們自己斷的，不算源的錯。
     const recordError = (token, entry, code) => {
         if (sources.get(token) === entry && !sourceErrors.has(token)) sourceErrors.set(token, code);
     };
 
-    // 同一个令牌后来有一次请求把它要的范围完整送到了（mpv 重连成功）：之前记的错作废，
-    // 免得会话把一次已经恢复的断流当成这首歌放完时、或之后不相干的出错时的原因。
+    // 同一個令牌後來有一次請求把它要的範圍完整送到了（mpv 重連成功）：之前記的錯作廢，
+    // 免得會話把一次已經恢復的斷流當成這首歌放完時、或之後不相干的出錯時的原因。
     const clearError = (token, entry) => {
         if (sources.get(token) === entry && sourceErrors.delete(token)) {
             logInfo(`[HiFi] bridge ${tokenLabel(token)} served a full request again, dropping the earlier error`);
         }
     };
 
-    // 跟住一条 mpv 连接：响应发完、mpv 断开（seek 时会断）或令牌被撤销后 closed 为 true，之后不再写也不再拉。
+    // 跟住一條 mpv 連線：響應發完、mpv 斷開（seek 時會斷）或令牌被撤銷後 closed 為 true，之後不再寫也不再拉。
     const watchConnection = (token, res, onGone = () => {}) => {
         const connection = {
             closed: false,
@@ -225,7 +225,7 @@ function createSourceBridge(options = {}) {
         return connection;
     };
 
-    // 向渲染端要一块；源不认识（窗口重建后还没重新登记那个 File）时每隔一会儿再问，过了期限才放弃。
+    // 向渲染端要一塊；源不認識（視窗重建後還沒重新登記那個 File）時每隔一會兒再問，過了期限才放棄。
     const readChunk = async (token, entry, offset, length, connection) => {
         let firstUnknownAt = null;
         for (;;) {
@@ -254,7 +254,7 @@ function createSourceBridge(options = {}) {
         }
     };
 
-    // 把 [offset, endExclusive) 一块块从渲染端搬给 mpv；mpv 不读时等 drain，不往前多拉。返回失败原因或 null。
+    // 把 [offset, endExclusive) 一塊塊從渲染端搬給 mpv；mpv 不讀時等 drain，不往前多拉。返回失敗原因或 null。
     const pumpLocal = async (token, entry, res, offset, endExclusive, connection) => {
         let position = offset;
         while (position < endExclusive && !connection.closed) {
@@ -294,7 +294,7 @@ function createSourceBridge(options = {}) {
         const failure = await pumpLocal(token, entry, res, start, end + 1, connection);
         if (connection.closed) return;
         if (failure) {
-            // 头已经发了，只能断开连接让 mpv 看到截断；end-file 归因时读 getSourceError。
+            // 頭已經發了，只能斷開連線讓 mpv 看到截斷；end-file 歸因時讀 getSourceError。
             recordError(token, entry, 'SOURCE_UNREACHABLE');
             logWarn(`[HiFi] bridge ${tokenLabel(token)} local read ${failure.reason} at byte ${failure.offset}, dropping the connection`);
             res.destroy();
@@ -344,7 +344,7 @@ function createSourceBridge(options = {}) {
             const value = upstream.headers.get(name);
             if (value !== null) forwarded[header] = value;
         }
-        // fetch 已经解了压缩，上游的长度对不上解出来的字节，改走分块。
+        // fetch 已經解了壓縮，上游的長度對不上解出來的位元組，改走分塊。
         const encoding = upstream.headers.get('content-encoding');
         if (encoding && encoding.toLowerCase() !== 'identity') delete forwarded['Content-Length'];
         res.writeHead(upstream.status, forwarded);
@@ -355,7 +355,7 @@ function createSourceBridge(options = {}) {
         }
         const body = Readable.fromWeb(upstream.body);
         let upstreamError = null;
-        // mpv 断开时 pipeline 也会让 body 报错，那时 connection 已经 closed，不算上游的错。
+        // mpv 斷開時 pipeline 也會讓 body 報錯，那時 connection 已經 closed，不算上游的錯。
         body.once('error', error => {
             if (!connection.closed) upstreamError = error;
         });
@@ -404,7 +404,7 @@ function createSourceBridge(options = {}) {
             next.listen(0, '127.0.0.1', () => {
                 next.off('error', onError);
                 if (server !== next) {
-                    // 还没听上就被 stop 了
+                    // 還沒聽上就被 stop 了
                     next.close();
                     resolve();
                     return;

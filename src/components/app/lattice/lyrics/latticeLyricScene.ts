@@ -96,7 +96,7 @@ export function createLatticeLineView(pixi: Pixi, raster: LatticeRaster, parent:
         near.renderable = far.renderable = glowing;
     };
     return { container, blur, layout, entry, update,
-        // quad.destroy(true) 连顶点 / 索引缓冲一起删；不传 true 时 Geometry 不动缓冲，要等 Pixi 的 GC 空闲 60 秒才删。
+        // quad.destroy(true) 連頂點 / 索引緩衝一起刪；不傳 true 時 Geometry 不動緩衝，要等 Pixi 的 GC 空閒 60 秒才刪。
         destroy() { pieces.forEach(destroyPiece); pieces.clear(); blur.destroy(); glowFilters.forEach(f => f.destroy()); container.destroy({ children: true }); quad.destroy(true); },
     };
 }
