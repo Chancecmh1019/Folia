@@ -96,7 +96,11 @@ function exploreItemFromEntry(entry) {
   const title = card ? card.title : columns[0];
   const name = textOf(title);
   // The row of a song leads nowhere itself: its title does.
-  const endpoint = (card ?? row)?.navigationEndpoint ?? title?.runs?.[0]?.navigationEndpoint;
+  const primary = (card ?? row)?.navigationEndpoint ?? title?.runs?.[0]?.navigationEndpoint;
+  const play = card?.thumbnailOverlay?.musicItemThumbnailOverlayRenderer?.content?.musicPlayButtonRenderer?.playNavigationEndpoint;
+  const mixId = play?.watchPlaylistEndpoint?.playlistId ?? play?.watchEndpoint?.playlistId;
+  const endpoint = typeof mixId === 'string' && /^RD(?:TM|EM|AO|MM|CLAK)/.test(mixId)
+    && LIST_ID.test(mixId) && !primary?.watchEndpoint?.videoId ? play : primary;
   if (!name || !endpoint) return null;
   const thumbnails = (card?.thumbnailRenderer ?? row?.thumbnail)?.musicThumbnailRenderer?.thumbnail?.thumbnails;
   const coverUrl = thumbnailUrl(thumbnails);

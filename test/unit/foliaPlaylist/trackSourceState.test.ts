@@ -54,11 +54,11 @@ describe('track source state', () => {
         expect(getTrackUnplayableLabel(online('alpha', '1'), t, 'gone')).toBe('');
     });
 
-    it('does not include private uploads as in-app playable but leaves public catalog songs alone', () => {
+    it('allows account uploads and public songs through to the player', () => {
         sources({ ytm: 'on' });
         const song = online('ytm', 'upload00001', { itemKind: 'private-upload' });
-        expect(isTrackShownUnplayable(song)).toBe(true);
-        expect(getTrackUnplayableLabel(song, t, 'gone')).toBe('status.openYtmUpload');
+        expect(isTrackShownUnplayable(song)).toBe(false);
+        expect(getTrackUnplayableLabel(song, t, 'gone')).toBe('');
         expect(isTrackShownUnplayable(online('ytm', 'catalog0001'))).toBe(false);
     });
 

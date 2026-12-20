@@ -3,7 +3,7 @@ import type {
     FoliumSourceSong, FoliumSourceUser, FoliumText,
 } from '@folia/folium';
 import { noteYtmAccount, ytmHasPremium } from './ytmAccount';
-import { requestYtm, ytmError } from './ytmTransport';
+import { requestYtm } from './ytmTransport';
 import type { YtmWireCollection, YtmWirePage, YtmWireSong, YtmWireWebLoginState } from './ytmTransport';
 import { createYtmPager, normalizeYtmCollection, normalizeYtmSong, normalizeYtmUser } from './ytmNormalize';
 import { clearYtmCatalogCache, ytmCatalog } from './ytmCatalog';
@@ -55,7 +55,7 @@ async function ytmLyricSearchAlias(song: FoliumSourceSong) {
         EAST_ASIAN_TITLE.test(song.title) ? 'song_detail_en' : 'song_detail_ja', { id: song.id },
     );
     const title = detail?.name?.trim();
-    if (!detail || detail.id !== song.id || !title || aliasTitleKey(title) === aliasTitleKey(song.title)
+    if (!detail || detail.id !== song.id || !title
         || !Number.isFinite(detail.durationMs) || detail.durationMs <= 0 || Math.abs(detail.durationMs - durationMs) > 4000) return null;
     const originalArtistIds = song.artists.map(artist => artist.id);
     const alternativeArtistIds = detail.artists.map(artist => artist.id);
@@ -66,7 +66,9 @@ async function ytmLyricSearchAlias(song: FoliumSourceSong) {
         if (original.size !== alternative.size || [...original].some(id => !alternative.has(id))) return null;
     }
     const artist = detail.artists.map(item => item.name?.trim()).filter(Boolean).join(', ');
-    if (!artist) return null;
+    const currentArtist = song.artists.map(item => item.name.trim()).filter(Boolean).join(', ');
+    if (!artist || (aliasTitleKey(title) === aliasTitleKey(song.title)
+        && aliasTitleKey(artist) === aliasTitleKey(currentArtist))) return null;
     const album = detail.album?.name?.trim();
     return { title, artist, ...(album ? { album } : {}) };
 }
@@ -184,9 +186,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                 // A music video a list showed as itself, its song not known in time, is played as that song.
                 getPageUrl: (song: FoliumSourceSong) => song.kind === 'private-upload' && /^[\w-]{11}$/.test(song.id)
                     ? `https://music.youtube.com/watch?v=${song.id}` : null,
-                getAvailability: (song: FoliumSourceSong) => song.kind === 'private-upload'
-                    ? { state: 'unknown' as const, reason: 'restricted' as const }
-                    : { state: 'unknown' as const },
+                getAvailability: () => ({ state: 'unknown' as const }),
                 async getPlayedSong(song: FoliumSourceSong) {
                     if (song.kind === 'private-upload') return null;
                     const { song: played } = await requestYtm<{ song: YtmWireSong | null }>('played_as', { id: song.id });
@@ -207,12 +207,11 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                 // be had at 'ultra' is served at 'high': the answer then names that level, so a copy kept of the
                 // song is of the level it was served at.
                 async getAudioSource(song: FoliumSourceSong, quality: FoliumSourceAudioQuality) {
-                    if (song.kind === 'private-upload') throw ytmError('unsupported', 'Open your private upload in YouTube Music to play it');
                     const startedAt = Date.now();
-                    const audio = await requestYtm<{ url: string; route: string; itag?: number; bitrate?: number; level?: 'high'; loudnessDb?: number }>('audio', { id: song.id, quality });
+                    const audio = await requestYtm<{ url: string; route: string; itag?: number; bitrate?: number; level?: 'high'; loudnessDb?: number }>('audio', { id: song.id, quality, ...(song.kind === 'private-upload' ? { privateUpload: '1' } : {}) });
                     const served = audio.level ?? quality;
                     const format = audio.itag ? ` (itag ${audio.itag}, ${Math.round((audio.bitrate ?? 0) / 1000)} kbit/s)` : '';
-                    console.log(`[Ytm] Audio for "${song.title}" (${song.id}) at ${quality}${served === quality ? '' : ` (served at ${served})`} is ready by the ${audio.route} route${format} after ${Date.now() - startedAt}ms`);
+                    if (song.kind !== 'private-upload') console.log(`[Ytm] Audio for "${song.title}" (${song.id}) at ${quality}${served === quality ? '' : ` (served at ${served})`} is ready by the ${audio.route} route${format} after ${Date.now() - startedAt}ms`);
                     // YouTube turns a track down by how much louder than its playback level it is: that is its
                     // track gain. A quieter one it leaves as it is, and so does this: with no peak known, a lift could clip.
                     const replayGain = typeof audio.loudnessDb === 'number' && Number.isFinite(audio.loudnessDb) ? { trackGain: Math.min(0, -audio.loudnessDb) } : undefined;

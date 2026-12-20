@@ -314,6 +314,10 @@ export async function loadOnlineSongLyrics(
         && !keepsOwnWordByWord(parsedLyrics);
 
     if (shouldAutoMatch) {
+        // QQ Only must not flash the provider's cached lines or retain them after a miss.
+        const strictQQ = settingsLyricSettings.automaticLyricSourceMode === 'qq-only'
+            && song.sourceRef?.kind === 'online' && song.sourceRef.providerId !== 'qq';
+        if (strictQQ) resolvedLyrics = null;
         // The lyrics in hand are already displayable, so hand them over and report done BEFORE the
         // search below. `onDone` is what releases the audio: playback waits on it, and this search
         // asks every provider for a better lyric file - seconds when it finds none, which is

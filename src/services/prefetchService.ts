@@ -510,6 +510,7 @@ const prefetchSong = async (
                 const shouldAutoMatch = autoUseBest && itemTraits(song).lyrics === 'match' && onlineLyricsState?.lyricsSource !== 'imported' && !onlineLyricsState?.hasOnlineOverride && !keepsOwnWordTiming;
 
                 if (shouldAutoMatch) {
+                    if (automaticSourceMode === 'qq-only' && sourceRef.providerId !== 'qq') finalLyrics = null;
                     try {
                         const metadata = getProviderSongMetadata(song);
                         const artistName = metadata.artists.map(a => a.name).join(', ');

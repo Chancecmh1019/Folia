@@ -1,5 +1,4 @@
 import { YtmUploadPageAction } from '../../../../components/shared/YtmUploadPageAction';
-import { isYtmPrivateUpload } from '../../../../services/onlineMusic/ytmUploadPage';
 import React, { useMemo } from 'react';
 import { Pencil } from 'lucide-react';
 import type { TFunction } from 'i18next';
@@ -173,7 +172,7 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                 e.stopPropagation();
                 return;
             }
-            if (!isYtmPrivateUpload(item.rawTrack) && openWhenFocusedOnCardClick && isFocused) {
+            if (openWhenFocusedOnCardClick && isFocused) {
                 onSelect();
                 return;
             }
@@ -280,19 +279,16 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                                     </>
                                 )}
                             </div>
-                            {ytmUploadPageUrl && !isEditMode ? (
-                                <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />
-                            ) : (
-                                <PolaroidCardActions
-                                    mode={mode}
-                                    isEditMode={isEditMode}
-                                    isUnavailable={isUnavailable}
-                                    onSelect={onSelect}
-                                    onAddQueue={onAddQueue}
-                                    playbackMark={playbackMark}
-                                    t={t}
-                                />
-                            )}
+                            {ytmUploadPageUrl && !isEditMode && <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />}
+                            <PolaroidCardActions
+                                mode={mode}
+                                isEditMode={isEditMode}
+                                isUnavailable={isUnavailable}
+                                onSelect={onSelect}
+                                onAddQueue={onAddQueue}
+                                playbackMark={playbackMark}
+                                t={t}
+                            />
                         </div>
                     </div>
                 </div>
@@ -375,19 +371,16 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                         </div>
 
                         {/* Right: Buttons in bottom right corner */}
-                        {ytmUploadPageUrl && !isEditMode ? (
-                            <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />
-                        ) : (
-                            <PolaroidCardActions
-                                mode={mode}
-                                isEditMode={isEditMode}
-                                isUnavailable={isUnavailable}
-                                onSelect={onSelect}
-                                onAddQueue={onAddQueue}
-                                playbackMark={playbackMark}
-                                t={t}
-                            />
-                        )}
+                        {ytmUploadPageUrl && !isEditMode && <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />}
+                        <PolaroidCardActions
+                            mode={mode}
+                            isEditMode={isEditMode}
+                            isUnavailable={isUnavailable}
+                            onSelect={onSelect}
+                            onAddQueue={onAddQueue}
+                            playbackMark={playbackMark}
+                            t={t}
+                        />
                     </div>
                 </div>
             </div>

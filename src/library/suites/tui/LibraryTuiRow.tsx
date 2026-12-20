@@ -160,7 +160,8 @@ const LibraryTuiRow = ({
                         [i]
                     </button>
                 ) : <span className="w-[3ch]" />}
-                {uploadPageUrl ? <YtmUploadPageAction url={uploadPageUrl} t={t} /> : <button
+                {uploadPageUrl && <YtmUploadPageAction url={uploadPageUrl} t={t} />}
+                <button
                     type="button"
                     title={enqueueLabel}
                     aria-label={enqueueLabel}
@@ -172,7 +173,7 @@ const LibraryTuiRow = ({
                     disabled={unavailable}
                 >
                     [+]
-                </button>}
+                </button>
             </span>
         </div>
     );

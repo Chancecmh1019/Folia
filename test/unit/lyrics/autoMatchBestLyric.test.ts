@@ -1888,6 +1888,18 @@ describe('autoMatchBestLyric', () => {
             expect(alias).toHaveBeenCalledOnce();
         });
 
+        it('retries QQ with a localized artist on a YouTube Music recording with the same title', async () => {
+            const song = { id: 'm9SMT5ipbxk', name: 'Lemon', durationMs: 214000,
+                artists: [{ id: '', name: 'Kenshi Yonezu' }], album: { id: '', name: '' },
+                sourceRef: { kind: 'online' as const, providerId: 'ytm', mediaId: 'm9SMT5ipbxk' } };
+            const searchAlias = async () => ({ song, title: 'Lemon', artist: '米津玄師' });
+            searchQQLyricsMock.mockImplementation(async query => query.includes('米津玄師')
+                ? [qqSong('Lemon', '米津玄師', 214100)] : []);
+            fetchQQLyricsMock.mockResolvedValue(createLyrics(true));
+            await expect(autoMatchBestLyric(song.name, 'Kenshi Yonezu', song.durationMs, { searchAlias, automaticSourceMode: 'qq-only' }))
+                .resolves.toMatchObject({ source: 'qq', id: 201, lyrics: { isWordByWord: true } });
+        });
+
         it('uses a YouTube Music Japanese alias without taking a live, cover or unknown-duration candidate', async () => {
             const song = { id: 'm9SMT5ipbxk', name: 'Idol', durationMs: 214000,
                 artists: [{ id: '', name: 'YOASOBI' }], album: { id: '', name: '' },

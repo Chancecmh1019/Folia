@@ -1,13 +1,8 @@
 // dev/build/buildIdentity.mjs
 // 构建期解析「这份构建来自哪个仓库、哪个 commit」，写进请求 AMLL TTML DB 官方 API 的 UA，
 // 方便上游区分官方构建和 fork（#515）。
-//
-// 仓库名不写死：写死的话 fork 会原样继承，流量就和官方混在一起了。
-// fork 在自己的 Actions / Cloudflare 上构建时，环境变量自然是 fork 的仓库名。
-
-// 只有本仓库自己的 GitHub Actions 构建出来的才算官方版本。这里必须写死：
-// fork 的 Actions 里 GITHUB_REPOSITORY 是 fork 自己，本地构建根本没有 GITHUB_ACTIONS。
-export const OFFICIAL_BUILD_REPO = 'chthollyphile/folia-major';
+// GitHub keeps the repository ID stable across account renames.
+export const OFFICIAL_BUILD_REPO_ID = '1496164571';
 
 const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const COMMIT_PATTERN = /^[0-9a-f]{7,40}$/i;
@@ -101,7 +96,7 @@ export function shouldLookupCommitName(env, hash) {
 export function resolveBuildKind(env) {
   if (env.APP_RELEASE_CHANNEL?.trim().toLowerCase() === 'docker') return { kind: 'self-hosted', host: 'docker' };
   if (env.CF_PAGES === '1' || env.WORKERS_CI === '1') return { kind: 'self-hosted', host: 'cloudflare' };
-  if (env.GITHUB_ACTIONS === 'true' && String(env.GITHUB_REPOSITORY ?? '').trim() === OFFICIAL_BUILD_REPO) {
+  if (env.GITHUB_ACTIONS === 'true' && String(env.GITHUB_REPOSITORY_ID ?? '').trim() === OFFICIAL_BUILD_REPO_ID) {
     return { kind: 'official', host: null };
   }
   return { kind: 'unofficial', host: null };
