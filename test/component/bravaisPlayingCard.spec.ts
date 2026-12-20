@@ -5,13 +5,13 @@ import { buildServiceStubModule, LOCAL_MUSIC_SERVICE_ROUTE } from '../../dev/pro
 import '../../dev/probes/homeBehavior/probeApi';
 
 // test/component/bravaisPlayingCard.spec.ts
-// 实测反馈 fb3 的组件用例（homeBehavior 探针；播放、暂停 / 继续、进入播放视图都只记账，正在播放的那首由
-// __homeProbe.setNowPlaying 模拟应用的播放器）：
-// - bravais：正在播放的聚焦卡上播放键变成暂停 / 继续（交给宿主的播放开关，不再立即播放），多一个按设置去 Lattice /
-//   播放页的「进入」按钮（留在原处时去播放页）；从墙上播放之后 stage 重新挂载（离开首页再回来），那首歌的聚焦卡是展开的，
-//   用户自己收起之后不再保持。
-// - 网格：「留在原处」时正在播放的那首的卡片播放键变成暂停 / 继续，点了切换播放状态而不是重新播放；另外两个值下不变。
-// 探针左下角的 DEV 浮层可能盖住磁贴，点磁贴用 article 的 click（磁贴都在屏幕中部）。
+// 實測意見回饋 fb3 的元件用例（homeBehavior 探針；播放、暫停 / 繼續、進入播放檢視都只記賬，正在播放的那首由
+// __homeProbe.setNowPlaying 模擬應用的播放器）：
+// - bravais：正在播放的聚焦卡上播放鍵變成暫停 / 繼續（交給宿主的播放開關，不再立即播放），多一個按設定去 Lattice /
+//   播放頁的「進入」按鈕（留在原處時去播放頁）；從牆上播放之後 stage 重新掛載（離開首頁再回來），那首歌的聚焦卡是展開的，
+//   使用者自己收起之後不再保持。
+// - 網格：「留在原處」時正在播放的那首的卡片播放鍵變成暫停 / 繼續，點了切換播放狀態而不是重新播放；另外兩個值下不變。
+// 探針左下角的 DEV 浮層可能蓋住磁貼，點磁貼用 article 的 click（磁貼都在螢幕中部）。
 
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const settled = (page: Page) => expect(stage(page)).not.toHaveAttribute('data-bravais-settling', /.*/, { timeout: 10_000 });
@@ -40,8 +40,8 @@ const mountBravais = async (mount: (id: string) => Promise<unknown>, page: Page)
 };
 
 /**
- * 一张此刻在视口中部、没被缝盖住的磁贴（slot key）。集合页整层倾斜着：磁贴与缝的外接框都是转过的（缝还带上下的出血），
- * 所以按磁贴的中心点找——中心在视口中部、最上层就是它自己。
+ * 一張此刻在視口中部、沒被縫蓋住的磁貼（slot key）。集合頁整層傾斜著：磁貼與縫的外接框都是轉過的（縫還帶上下的出血），
+ * 所以按磁貼的中心點找——中心在視口中部、最上層就是它自己。
  */
 const middleTile = (page: Page, attribute: 'data-library-card' | 'data-library-entry') => page.evaluate(name => {
     const tile = [...document.querySelectorAll<HTMLElement>(`.bravais-tile[${name}]`)].find((element) => {
@@ -66,7 +66,7 @@ const openCard = async (page: Page) => {
     await settled(page);
 };
 
-/** 点开一首歌的聚焦卡，返回卡片、条目 key 与播放键。 */
+/** 點開一首歌的聚焦卡，返回卡片、條目 key 與播放鍵。 */
 const expandSong = async (page: Page) => {
     const slot = await middleTile(page, 'data-library-entry');
     expect(slot).not.toBeNull();
@@ -77,7 +77,7 @@ const expandSong = async (page: Page) => {
     return { card, entry, playbackKey: entry.replace(/-\d+$/, '') };
 };
 
-/** 聚焦卡整张在视口里（相机做过最小平移）。 */
+/** 聚焦卡整張在視口裡（相機做過最小平移）。 */
 const isInViewport = (page: Page) => page.locator('[data-bravais-expanded]').evaluate(node => {
     const rect = node.getBoundingClientRect();
     return rect.left >= -1 && rect.top >= -1 && rect.right <= window.innerWidth + 1 && rect.bottom <= window.innerHeight + 1;
@@ -91,12 +91,12 @@ test.describe('[bravais-only] the playing song on the wall', () => {
         const play = card.locator('[data-bravais-action="play"]');
         const enter = card.locator('[data-bravais-action="enter"]');
 
-        // 不是正在播放的那首：立即播放，没有「进入」。
+        // 不是正在播放的那首：立即播放，沒有「進入」。
         await expect(play).toHaveAccessibleName('Play now');
         await expect(play).not.toHaveAttribute('data-bravais-playback', /.*/);
         await expect(enter).toHaveCount(0);
 
-        // 正在播放：暂停（纯图标、可访问名与 title 同步），点了交给播放开关，不再立即播放。
+        // 正在播放：暫停（純圖示、可訪問名與 title 同步），點了交給播放開關，不再立即播放。
         await setNowPlaying(page, playbackKey, true);
         await expect(card).toHaveAttribute('data-bravais-current', 'true');
         await expect(play).toHaveAttribute('data-bravais-playback', 'playing');
@@ -108,7 +108,7 @@ test.describe('[bravais-only] the playing song on the wall', () => {
         await expect.poll(async () => (await calls(page, 'togglePlayback')).length).toBe(1);
         expect(await calls(page, 'playSong')).toHaveLength(0);
 
-        // 暂停中：继续。
+        // 暫停中：繼續。
         await setNowPlaying(page, playbackKey, false);
         await expect(play).toHaveAttribute('data-bravais-playback', 'paused');
         await expect(play).toHaveAccessibleName('Resume');
@@ -116,7 +116,7 @@ test.describe('[bravais-only] the playing song on the wall', () => {
         await expect.poll(async () => (await calls(page, 'togglePlayback')).length).toBe(2);
         expect(await calls(page, 'playSong')).toHaveLength(0);
 
-        // 「进入」：同一族的纯图标按钮，名字跟着设置走；留在原处时去播放页。
+        // 「進入」：同一族的純圖示按鈕，名字跟著設定走；留在原處時去播放頁。
         await expect(enter).toHaveCount(1);
         await expect(enter).toHaveClass(/\bis-icon\b/);
         await expect(enter).toHaveAccessibleName('Open the player');
@@ -130,11 +130,11 @@ test.describe('[bravais-only] the playing song on the wall', () => {
         await setEntryView(page, 'stay');
         await expect(enter).toHaveAccessibleName('Open the player');
         await expect(enter).toHaveAttribute('data-bravais-enter', 'player');
-        // 点按钮不会收起聚焦卡、不会打开别的层。
+        // 點按鈕不會收起聚焦卡、不會開啟別的層。
         await expect(card).toHaveCount(1);
         expect(await stack(page)).toHaveLength(1);
 
-        // 换成别的歌在播：这张回到立即播放，「进入」消失。
+        // 換成別的歌在播：這張回到立即播放，「進入」消失。
         await setNowPlaying(page, 'online:elsewhere:1', true);
         await expect(play).toHaveAccessibleName('Play now');
         await expect(enter).toHaveCount(0);
@@ -147,12 +147,12 @@ test.describe('[bravais-only] the playing song on the wall', () => {
         await clearLog(page);
         await card.locator('[data-bravais-action="play"]').dispatchEvent('click');
         await expect.poll(async () => (await calls(page, 'playSong')).map(call => call.ids[0])).toEqual([playbackKey]);
-        // 应用开始播放这首（探针只记账，这里替它摆上正在播放）；在原处（留在原处 / 探针不跳转）卡片保持展开。
+        // 應用開始播放這首（探針只記賬，這裡替它擺上正在播放）；在原處（留在原處 / 探針不跳轉）卡片保持展開。
         await setNowPlaying(page, playbackKey, true);
         await expect(card).toHaveAttribute('data-library-entry', entry);
         await expect(card.locator('[data-bravais-action="play"]')).toHaveAccessibleName('Pause');
 
-        // 离开首页再回来：stage 重新挂载，那首的聚焦卡又是展开的，键盘焦点在它上面，相机让它整张可见。
+        // 離開首頁再回來：stage 重新掛載，那首的聚焦卡又是展開的，鍵盤焦點在它上面，相機讓它整張可見。
         await page.evaluate(() => window.__homeProbe!.remount());
         await expect(stage(page)).toHaveAttribute('data-bravais-layer', /.+/);
         await settled(page);
@@ -164,7 +164,7 @@ test.describe('[bravais-only] the playing song on the wall', () => {
         await expect.poll(() => isInViewport(page)).toBe(true);
         expect(await stack(page)).toHaveLength(1);
 
-        // 正在播放的换成同一层里的另一首（自动切歌）：回来时展开的是新的那首。
+        // 正在播放的換成同一層裡的另一首（自動切歌）：回來時展開的是新的那首。
         const other = await page.evaluate(current => {
             const keys = [...document.querySelectorAll<HTMLElement>('.bravais-tile[data-library-entry]')]
                 .map(element => element.dataset.libraryEntry!)
@@ -177,7 +177,7 @@ test.describe('[bravais-only] the playing song on the wall', () => {
         await settled(page);
         await expect(page.locator('[data-bravais-expanded]')).toHaveAttribute('data-library-entry', other!, { timeout: 10_000 });
 
-        // 用户自己收起（Esc）之后不再保持。
+        // 使用者自己收起（Esc）之後不再保持。
         await page.locator('[data-bravais-expanded] article').evaluate(node => (node as HTMLElement).blur());
         await page.keyboard.press('Escape');
         await expect(page.locator('[data-bravais-expanded]')).toHaveCount(0);
@@ -196,8 +196,8 @@ test.describe('[bravais-only] the playing song on the wall', () => {
         await setNowPlaying(page, playbackKey, true);
         await expect(card).toHaveAttribute('data-library-entry', entry);
 
-        // 回资料库墙的翻牌交接（探针里没有 Lattice：直接开一次会话，stage 重新挂载后报准备好，之后按时间表
-        // 翻进 → 缝张开 → 结束）。逐帧记下聚焦卡第一次出现时根节点的交接阶段（2026-10-10：在缝开始张开时就展开）。
+        // 回資料庫牆的翻牌交接（探針裡沒有 Lattice：直接開一次會話，stage 重新掛載後報準備好，之後按時間表
+        // 翻進 → 縫張開 → 結束）。逐幀記下聚焦卡第一次出現時根節點的交接階段（2026-10-10：在縫開始張開時就展開）。
         await page.evaluate(async () => {
             const storePath = '/src/stores/useWallHandoffStore.ts';
             const timingPath = '/src/components/wall/wallHandoff.ts';
@@ -234,7 +234,7 @@ test.describe('[bravais-only] the playing song on the wall', () => {
         await card.locator('[data-bravais-action="play"]').dispatchEvent('click');
         await setNowPlaying(page, playbackKey, true);
 
-        // 这一层里没有正在播放的歌（换成了别处的歌）：回来时不展开。
+        // 這一層裡沒有正在播放的歌（換成了別處的歌）：回來時不展開。
         await setNowPlaying(page, 'online:elsewhere:1', true);
         await page.evaluate(() => window.__homeProbe!.remount());
         await settled(page);
@@ -256,11 +256,11 @@ test.describe('[grid] stay here', () => {
         await expect.poll(async () => (await calls(page, 'playSong')).length).toBe(1);
         const playbackKey = (await calls(page, 'playSong'))[0].ids[0];
 
-        // 播放后进入播放页（默认）：卡片照旧是播放键，再点仍是立即播放。
+        // 播放後進入播放頁（預設）：卡片照舊是播放鍵，再點仍是立即播放。
         await setNowPlaying(page, playbackKey, true);
         await expect(page.locator('[data-grid-card-play="playing"]')).toHaveCount(0);
 
-        // 留在原处：正在播放的那张变成暂停，点了切换播放状态。
+        // 留在原處：正在播放的那張變成暫停，點了切換播放狀態。
         await setEntryView(page, 'stay');
         const playing = page.locator('[data-grid-card-play="playing"]').first();
         await expect(playing).toBeAttached();
@@ -278,11 +278,11 @@ test.describe('[grid] stay here', () => {
         await expect.poll(async () => (await calls(page, 'togglePlayback')).length).toBe(2);
         expect(await calls(page, 'playSong')).toHaveLength(0);
 
-        // 别的卡仍是立即播放。
+        // 別的卡仍是立即播放。
         await page.locator('[data-grid-card-play="play"]').first().dispatchEvent('click');
         await expect.poll(async () => (await calls(page, 'playSong')).length).toBe(1);
 
-        // 换回播放页：不再有暂停键。
+        // 換回播放頁：不再有暫停鍵。
         await setEntryView(page, 'player');
         await expect(page.locator('[data-grid-card-play="playing"], [data-grid-card-play="paused"]')).toHaveCount(0);
     });

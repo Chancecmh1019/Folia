@@ -13,9 +13,9 @@ import { CHINESE_NON_HOSTS, CHINESE_TRAILING_PARTICLES } from './lexicon';
 //                                     back (故事 / 的 -> 故事的), so a unit is one content word plus
 //                                     what hangs off it, the same grain as a bunsetsu
 //
-// Mixed lyrics need no special case: in "I love you 君が好き" or "Baby 我想你" the scripts are
+// Mixed lyrics need no special case: in "I love you 君が好き" or "Baby 我想您" the scripts are
 // already separate ICU pieces. What still goes wrong is Chinese and Japanese inside ONE run with no
-// space or punctuation between them (我们看过的桜の花): the kana makes the whole run Japanese. That
+// space or punctuation between them (我們看過的桜の花): the kana makes the whole run Japanese. That
 // case is rare in real lyrics and is kept as a known gap in the test corpus.
 
 export interface IcuFoliaEngines {

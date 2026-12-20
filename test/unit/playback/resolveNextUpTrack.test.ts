@@ -3,8 +3,8 @@ import { resolveNextUpTrack } from '../../../src/components/app/overlays/now-pla
 import type { SongResult } from '../../../src/types';
 
 // test/unit/playback/resolveNextUpTrack.test.ts
-// now playing 卡片的「接下来播放」预览必须和 handleNextTrack 的下标规则一致：
-// 预览错一首比不预览更难看，所以推不出来时一律 null。
+// now playing 卡片的「接下來播放」預覽必須和 handleNextTrack 的下標規則一致：
+// 預覽錯一首比不預覽更難看，所以推不出來時一律 null。
 
 const song = (id: string, name: string): SongResult => ({
     id,
@@ -52,18 +52,18 @@ describe('resolveNextUpTrack', () => {
         expect(resolve({ playQueue: [] })).toBeNull();
     });
 
-    // FM 只在队尾那一首上不确定：它的后继是刚拉回来的第一首，此刻还不存在。
+    // FM 只在隊尾那一首上不確定：它的後繼是剛拉回來的第一首，此刻還不存在。
     it('returns null on the last FM track', () => {
         expect(resolve({ song: queue[2], isFmMode: true })).toBeNull();
     });
 
-    // 倒数第二首上 handleNextTrack 也会去拉新曲目，但拉完播的是 nextQueue[currentIndex + 1]，
-    // 也就是旧队列的最后一首 —— 已经在手里了，所以这一首照常预览。
+    // 倒數第二首上 handleNextTrack 也會去拉新曲目，但拉完播的是 nextQueue[currentIndex + 1]，
+    // 也就是舊佇列的最後一首 —— 已經在手裡了，所以這一首照常預覽。
     it('previews the known successor on the penultimate FM track', () => {
         expect(resolve({ song: queue[1], isFmMode: true })?.name).toBe('Charlie');
     });
 
-    // 队尾也不能落到 loopMode === 'all' 那条：FM 到底是拉新歌，不是回到队首。
+    // 隊尾也不能落到 loopMode === 'all' 那條：FM 到底是拉新歌，不是回到隊首。
     it('does not offer the FM queue head as the successor of the last track', () => {
         expect(resolve({ song: queue[2], isFmMode: true, loopMode: 'all' })).toBeNull();
     });

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FULL_RUN_FILES, selectChangedModels } from '../../../dev/formal/selectChangedModels.mjs';
 
 // test/unit/formal/selectChangedModels.test.ts
-// `npm run test:formal:changed` 怎么挑模型：沿模块图（只算值导入）找到改动的文件、登记表补上图里看不到的依赖、共用部分改了全跑。
+// `npm run test:formal:changed` 怎麼挑模型：沿模組圖（只算值匯入）找到改動的檔案、登記表補上圖裡看不到的依賴、共用部分改了全跑。
 
 const LYRIC = 'test/formal/lyricPrematch.model.test.ts';
 const STATUS = 'test/formal/statusMessageStore.model.test.ts';
@@ -14,7 +14,7 @@ const REGISTRY = [
     { module: 'src/services/lyricPrematch.ts', model: LYRIC },
     { module: 'src/stores/useStatusMessageStore.ts', model: STATUS },
     { module: 'src/components/external-sources/externalSourcesNotice.ts', model: NOTICE },
-    // 模型经 createRequire 载入，模块图里没有这条边。
+    // 模型經 createRequire 載入，模組圖裡沒有這條邊。
     { module: 'electron/windowPlaybackHandoff.cjs', model: HANDOFF },
 ];
 
@@ -23,7 +23,7 @@ const FORWARD = new Map<string, Set<string>>([
     ['src/services/lyricPrematch.ts', new Set(['src/services/localLyricsMatch.ts'])],
     ['src/services/localLyricsMatch.ts', new Set(['src/utils/lyrics/normalize.ts'])],
     [STATUS, new Set(['test/formal/explorer.ts', 'src/stores/useStatusMessageStore.ts'])],
-    // 这个模型 vi.mock 掉了状态卡 store，导入仍在图里，但模型并不依赖它的实现。
+    // 這個模型 vi.mock 掉了狀態卡 store，匯入仍在圖裡，但模型並不依賴它的實現。
     [NOTICE, new Set(['test/formal/explorer.ts', 'src/components/external-sources/externalSourcesNotice.ts', 'src/stores/useStatusMessageStore.ts'])],
     [HANDOFF, new Set(['test/formal/explorer.ts'])],
 ]);

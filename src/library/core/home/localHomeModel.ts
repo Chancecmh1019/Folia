@@ -9,14 +9,14 @@ import { isHomeImportBusy } from './homeSources';
 
 // src/library/core/home/localHomeModel.ts
 // Builds local-library overview groups for the desktop Grid3D surface.
-// P3.3 起放在 core（原 suites/grid/home/localGrid3DModel.ts）：本地页签的分组（文件夹含虚拟「全部歌曲」、专辑、
-// 歌手）、三个 section 的定义、卡片视图模型、批量 section、右上角三个导入动作——任何 suite 的首页共用。
-// 本地封面的 URL 由调用方注入（解析封面资源要看运行环境，属于 service），这里保持纯函数。
+// P3.3 起放在 core（原 suites/grid/home/localGrid3DModel.ts）：本地頁籤的分組（資料夾含虛擬「全部歌曲」、專輯、
+// 歌手）、三個 section 的定義、卡片檢視模型、批次 section、右上角三個匯入動作——任何 suite 的首頁共用。
+// 本地封面的 URL 由呼叫方注入（解析封面資源要看執行環境，屬於 service），這裡保持純函式。
 
-/** 本地封面资源 id → URL（services/localCoverAssetUrl 的 getLocalCoverAssetUrl）。 */
+/** 本地封面資源 id → URL（services/localCoverAssetUrl 的 getLocalCoverAssetUrl）。 */
 export type LocalCoverAssetUrlResolver = (assetId: string | undefined, size?: number) => string | null;
 
-/** 一组本地歌的自动封面（最近加入、带封面的那首的封面）。集合封面对话框预览「恢复默认」后的样子也用它。 */
+/** 一組本地歌的自動封面（最近加入、帶封面的那首的封面）。集合封面對話方塊預覽「恢復預設」後的樣子也用它。 */
 export const getLocalCoverUrl = (songs: LocalSong[], coverAssetUrl: LocalCoverAssetUrlResolver): string | undefined => {
     const sortedSongs = [...songs].sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
     const preferredSong = sortedSongs.find(song => {
@@ -37,14 +37,14 @@ export const getLocalCoverUrl = (songs: LocalSong[], coverAssetUrl: LocalCoverAs
     return localCoverUrl || preferredSong.onlineMetadata?.coverUrl;
 };
 
-/** 文件夹页签最前面那张虚拟的「全部歌曲」卡的 id。 */
+/** 資料夾頁籤最前面那張虛擬的「全部歌曲」卡的 id。 */
 export const LOCAL_ALL_SONGS_ID = 'folder-__all-songs__';
 
 const sortByName = <T extends { name: string }>(items: T[]) => (
     items.sort((a, b) => a.name.localeCompare(b.name))
 );
 
-/** 本地页签的三组条目（歌单已并进 Folia 聚合歌单，在首页的 Folia 组里，见 foliaHomeModel）。catalog（曲库实体）读好之前按歌曲的原始标签分专辑 / 歌手。 */
+/** 本地頁籤的三組條目（歌單已並進 Folia 聚合歌單，在首頁的 Folia 組裡，見 foliaHomeModel）。catalog（曲庫實體）讀好之前按歌曲的原始標籤分專輯 / 歌手。 */
 export const buildLocalHomeGroups = (
     localSongs: LocalSong[],
     t: TFunction,
@@ -213,8 +213,8 @@ export const buildLocalHomeGroups = (
 export type LocalHomeGroups = ReturnType<typeof buildLocalHomeGroups>;
 
 /**
- * 本地页签的 section（顺序即 activeRow 0–2）。以前还有第 3 行「歌单」：本地歌单并进 Folia 聚合歌单之后没有了，
- * 存着 3 的旧存档落回文件夹（localHomeSectionOfRow 越界回 folders，useAppNavigation 读的时候也收到 0）。
+ * 本地頁籤的 section（順序即 activeRow 0–2）。以前還有第 3 行「歌單」：本地歌單並進 Folia 聚合歌單之後沒有了，
+ * 存著 3 的舊存檔落迴資料夾（localHomeSectionOfRow 越界回 folders，useAppNavigation 讀的時候也收到 0）。
  */
 export type LocalHomeSectionKey = 'folders' | 'albums' | 'artists';
 export type LocalHomeRow = 0 | 1 | 2;
@@ -223,7 +223,7 @@ export type LocalHomeSectionDefinition = {
     key: LocalHomeSectionKey;
     row: LocalHomeRow;
     labelKey: string;
-    /** labelKey 翻译为空时改用的 key。 */
+    /** labelKey 翻譯為空時改用的 key。 */
     fallbackLabelKey?: string;
     emptyKey: string;
 };
@@ -234,12 +234,12 @@ export const LOCAL_HOME_SECTIONS: readonly LocalHomeSectionDefinition[] = [
     { key: 'artists', row: 2, labelKey: 'localMusic.artists', emptyKey: 'localMusic.noArtistsFound' },
 ];
 
-/** activeRow 对应的 section（越界时回到 folders）。 */
+/** activeRow 對應的 section（越界時回到 folders）。 */
 export const localHomeSectionOfRow = (row: number): LocalHomeSectionDefinition => (
     LOCAL_HOME_SECTIONS.find(section => section.row === row) ?? LOCAL_HOME_SECTIONS[0]
 );
 
-/** 本地分组 → 首页卡片（带歌曲 id，批量范围按它去重保序；raw 是分组本身，打开集合时用）。 */
+/** 本地分組 → 首頁卡片（帶歌曲 id，批次範圍按它去重保序；raw 是分組本身，開啟集合時用）。 */
 export const buildLocalHomeCards = (groups: readonly LocalLibraryGroup[]): LibraryHomeCard[] => groups.map(group => ({
     id: group.id,
     name: group.name,
@@ -252,10 +252,10 @@ export const buildLocalHomeCards = (groups: readonly LocalLibraryGroup[]): Libra
     raw: group,
 }));
 
-/** 本地 section 的批量类型（文件夹、专辑、歌手都支持）。 */
+/** 本地 section 的批次型別（資料夾、專輯、歌手都支援）。 */
 export const localBatchSelectionType = (section: LocalHomeSectionKey): LibraryDirectorySelectionType | null => section;
 
-/** 本地页签右上角的两个导入动作（导入歌单文件搬去了 Folia 页）：文案随进行中的动作变，任何一个在进行或扫描中时都禁用。 */
+/** 本地頁籤右上角的兩個匯入動作（匯入歌單檔案搬去了 Folia 頁）：文案隨進行中的動作變，任何一個在進行或掃描中時都停用。 */
 export const resolveLocalHomeActions = (snapshot: LibraryHomeActionsSnapshot): LibraryHomeListAction[] => {
     const busy = isHomeImportBusy(snapshot);
     const scanning = Boolean(snapshot.scan?.active) || snapshot.refreshingFolders;

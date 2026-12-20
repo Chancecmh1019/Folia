@@ -10,7 +10,7 @@
 // The algorithm follows jieba (and jieba-rs, which jieba-wasm wraps) step for step, including how
 // ties are broken, so with `maxHmmWordLength: Infinity` it produces jieba's split. icu-folia caps HMM
 // words at two characters: in lyrics, a three-character "word" the HMM invents from leftovers is
-// usually wrong (天钓临 out of 杏花天钓临芳草地), while two-character ones are usually right.
+// usually wrong (天釣臨 out of 杏花天釣臨芳草地), while two-character ones are usually right.
 
 export interface JiebaData {
     /** Every dictionary word, sorted by code unit, joined with '\n'. */

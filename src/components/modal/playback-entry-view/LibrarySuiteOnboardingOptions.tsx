@@ -10,9 +10,9 @@ import {
 import type { LibrarySuiteId } from '../../../library/core/suite/suite.contract';
 
 // src/components/modal/playback-entry-view/LibrarySuiteOnboardingOptions.tsx
-// 首启引导第一页：资料库用哪套界面（网格 / bravais）。卡片与第二页「播放后进入的视图」同一份 OnboardingChoiceCards。
-// 写入走设置页「资料库界面」同一条路（chooseLibrarySuite → switchLibrarySuite → useLibrarySuiteStore 的 `library_suite`），
-// 高亮的是实际生效的 suite；点的就是正在用的那套时什么都不写（与设置页一致：没选过的人继续跟随初始选择）。
+// 首啟引導第一頁：資料庫用哪套介面（網格 / bravais）。卡片與第二頁「播放後進入的檢視」同一份 OnboardingChoiceCards。
+// 寫入走設定頁「資料庫介面」同一條路（chooseLibrarySuite → switchLibrarySuite → useLibrarySuiteStore 的 `library_suite`），
+// 高亮的是實際生效的 suite；點的就是正在用的那套時什麼都不寫（與設定頁一致：沒選過的人繼續跟隨初始選擇）。
 
 const ART_BY_SUITE: Readonly<Record<string, OnboardingChoiceArt>> = {
     grid: GridSuiteArt,

@@ -10,8 +10,8 @@ import {
 import { readShuffleRoundState, SHUFFLE_ROUND_STATE_KEY, writeShuffleRoundState } from '@/components/app/playback/shuffle/shuffleRoundState';
 
 // test/unit/playback/shuffleRound.test.ts
-// 「一轮不重复」的规则：听过的排到后面、整轮听完清零、播不了的不拦住一轮、只认洗出来的那一队、同一批歌接着
-// 上一轮；切歌时记下 / 重洗的判断；存下来的那一轮读坏数据时的容错。
+// 「一輪不重複」的規則：聽過的排到後面、整輪聽完清零、播不了的不攔住一輪、只認洗出來的那一隊、同一批歌接著
+// 上一輪；切歌時記下 / 重洗的判斷；存下來的那一輪讀壞資料時的容錯。
 
 const keyOf = (song: string) => song;
 const SONGS = ['a', 'b', 'c', 'd', 'e', 'f'];

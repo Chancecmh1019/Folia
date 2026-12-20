@@ -3,8 +3,8 @@ import type { CollectionResource } from '../../../src/library/core/shared/resour
 import { createCollectionResourceState } from '../../../src/library/core/collection/resource/collectionResourceState.service';
 
 // dev/probes/gridEntrancePerf/scriptedPagingResource.ts
-// 按真实在线集合的节奏「分页到达」的资源：先给 150 首首页，之后每 100ms 一页 1000 首，全部作为
-// 后台更新（与在线资源一致），用来量网格在分页过程中付出的主线程成本。不发任何请求。
+// 按真實線上集合的節奏「分頁到達」的資源：先給 150 首首頁，之後每 100ms 一頁 1000 首，全部作為
+// 後臺更新（與線上資源一致），用來量網格在分頁過程中付出的主執行緒成本。不發任何請求。
 
 export const createScriptedPagingResource = (key: string, tracks: SongResult[]): CollectionResource => {
     const state = createCollectionResourceState(key, 'online', { status: 'loading' });

@@ -5,11 +5,11 @@ import type { CollectionMutationController, LibraryMutationResult } from '../../
 import { reduceBravaisForm, type BravaisPlaylistScope } from './bravaisFormModel';
 
 // src/library/suites/bravais/useBravaisCollectionForms.ts
-// 缝的表单态的执行端（状态机在 bravaisFormModel）：改名提交 mutations.rename，没改成停在表单态；删除确认提交
-// deleteCollection，成功后 onBack（整墙翻回父层）；加入歌单在选择态里挑一张可写的 Navidrome 歌单（addToPlaylist），
-// 「新建歌单…」在同一个表单里展开输入框（createPlaylist）。作用的歌由调用方给：聚焦卡上的那一首，或整个集合的可播放曲目。
-// 每日推荐的风格选择确认后交给 setDailyStyle（存到账号上再换歌），没换成就停在表单态。
-// 结果的提示与失败原因走 useBravaisMutationNotice。
+// 縫的表單態的執行端（狀態機在 bravaisFormModel）：改名提交 mutations.rename，沒改成停在表單態；刪除確認提交
+// deleteCollection，成功後 onBack（整牆翻回父層）；加入歌單在選擇態裡挑一張可寫的 Navidrome 歌單（addToPlaylist），
+// 「新建歌單…」在同一個表單裡展開輸入框（createPlaylist）。作用的歌由呼叫方給：聚焦卡上的那一首，或整個集合的可播放曲目。
+// 每日推薦的風格選擇確認後交給 setDailyStyle（存到賬號上再換歌），沒換成就停在表單態。
+// 結果的提示與失敗原因走 useBravaisMutationNotice。
 
 type Run = (action: () => Promise<LibraryMutationResult>) => Promise<LibraryMutationResult | null>;
 
@@ -23,7 +23,7 @@ export const useBravaisCollectionForms = ({
 }: {
     mutations: CollectionMutationController | null;
     displayTitle: string;
-    /** 加入 / 新建歌单作用的歌。 */
+    /** 加入 / 新建歌單作用的歌。 */
     tracksFor: (scope: BravaisPlaylistScope) => SongResult[];
     onBack: () => void;
     run: Run;
@@ -48,7 +48,7 @@ export const useBravaisCollectionForms = ({
     const startCreate = useCallback(() => dispatch({ type: 'start-create' }), []);
     const cancel = useCallback(() => dispatch({ type: 'cancel' }), []);
 
-    /** 表单的提交：改名（输入的名字）、删除确认、新建歌单（输入的名字）。 */
+    /** 表單的提交：改名（輸入的名字）、刪除確認、新建歌單（輸入的名字）。 */
     const submit = useCallback(async (value: string) => {
         const { state: current, mutations: controller, tracksFor: tracksOf, run: execute } = latest.current;
         if (!current || !controller) return;
@@ -65,14 +65,14 @@ export const useBravaisCollectionForms = ({
         if (current.kind === 'pick-playlist' && current.creating) settle(await execute(() => controller.createPlaylist(value, tracksOf(current.scope))));
     }, [settle]);
 
-    /** 选择态里挑了一张歌单。 */
+    /** 選擇態裡挑了一張歌單。 */
     const pick = useCallback(async (playlistId: string | number) => {
         const { state: current, mutations: controller, tracksFor: tracksOf, run: execute } = latest.current;
         if (current?.kind !== 'pick-playlist' || !controller) return;
         settle(await execute(() => controller.addToPlaylist(playlistId, tracksOf(current.scope))));
     }, [settle]);
 
-    /** 风格选择里确认了一组风格。 */
+    /** 風格選擇裡確認了一組風格。 */
     const pickDailyStyle = useCallback(async (selection: DailyStyleSelection) => {
         const { state: current, mutations: controller, run: execute } = latest.current;
         if (current?.kind !== 'pick-daily-style' || !controller) return;

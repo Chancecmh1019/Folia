@@ -10,34 +10,34 @@ const {
 } = require('./backendLifecycle.cjs');
 
 // sources/qq/main/qqBackend.cjs
-// QQ 音乐本地 API（@yakult-green-tea/qq-music-api）在主进程里的生命周期与诊断（由模组的 main 入口建，main/index.ts）。
-// start()：port → listen（加载包即监听，等绑定成功）→ login-hooks，每一步经启动记录留下耗时与结果。
-// 包只回给客户端白名单过滤过的失败类别（failureStage / failureReason），扫码之后失败时界面只拿到一句
-// 「QR login failed」，包自己的 qq-auth.session-failed 日志也只记了错误的 name。为了让诊断报告里有真实原因，
-// login-hooks 在包加载后挂两处钩子（只读、透传，原逻辑照常执行）：
-// - 扫码服务实例的 failSession / failBootstrap：记下原始错误（name、message、Node 错误码、上游 HTTP 状态、cause、栈顶几行）；
-// - 包的 logger：记下 qq-auth.* 事件（会话被抢占、登录确认、凭据交换回退等），日志照常输出。
-// 钩子依赖包的内部文件布局（package.json 把版本钉死在一个确切版本）；布局变了就只记一条「钩子不可用」，不影响启动。
-// 「重启」不可能：require 缓存让第二次加载拿到的仍是旧的 server（见 qqApiStartup.cjs），所以这里没有 restart；
-// 模组停用再启用时宿主清掉模组目录的缓存，main 入口重新加载，才是新的一个。
+// QQ 音樂本地 API（@yakult-green-tea/qq-music-api）在主程序裡的生命週期與診斷（由模組的 main 入口建，main/index.ts）。
+// start()：port → listen（載入包即監聽，等繫結成功）→ login-hooks，每一步經啟動記錄留下耗時與結果。
+// 包只回給客戶端白名單過濾過的失敗類別（failureStage / failureReason），掃碼之後失敗時介面只拿到一句
+// 「QR login failed」，包自己的 qq-auth.session-failed 日誌也只記了錯誤的 name。為了讓診斷報告裡有真實原因，
+// login-hooks 在包載入後掛兩處鉤子（只讀、透傳，原邏輯照常執行）：
+// - 掃碼服務例項的 failSession / failBootstrap：記下原始錯誤（name、message、Node 錯誤碼、上游 HTTP 狀態、cause、棧頂幾行）；
+// - 包的 logger：記下 qq-auth.* 事件（會話被搶佔、登入確認、憑據交換回退等），日誌照常輸出。
+// 鉤子依賴包的內部檔案佈局（package.json 把版本釘死在一個確切版本）；佈局變了就只記一條「鉤子不可用」，不影響啟動。
+// 「重啟」不可能：require 快取讓第二次載入拿到的仍是舊的 server（見 qqApiStartup.cjs），所以這裡沒有 restart；
+// 模組停用再啟用時宿主清掉模組目錄的快取，main 入口重新載入，才是新的一個。
 
 const STATUS_CHANNEL = 'qq-api-status-changed';
 const MAX_RECORDS = 40;
 const STACK_LINES = 4;
-// 自检时要连的上游：扫码建码与凭据交换（musicu）、扫码事件（MQTT over wss）、设备初始化（QIMEI）、微信扫码。
+// 自檢時要連的上游：掃碼建碼與憑據交換（musicu）、掃碼事件（MQTT over wss）、裝置初始化（QIMEI）、微信掃碼。
 const SELF_CHECK_HOSTS = ['u.y.qq.com', 'mu.y.qq.com', 'api.tencentmusic.com', 'open.weixin.qq.com'];
-// 包内部文件（相对包根目录）。包的 exports 不导出它们，只能按绝对路径加载；模块缓存按文件路径作键，拿到的就是包自己在用的实例。
+// 包內部檔案（相對包根目錄）。包的 exports 不匯出它們，只能按絕對路徑載入；模組快取按檔案路徑作鍵，拿到的就是包自己在用的例項。
 const QR_SERVICE_FILE = 'dist/src/services/auth/qrLogin.node.js';
 const LOGGER_FILE = 'dist/src/util/logger.js';
 
-// 栈里的文件路径只留包内那一段（node_modules/ 或 app.asar/ 之后）：安装目录在用户文件夹下，整条交给诊断报告的
-// 清洗规则，会连文件名和行号一起抹掉。
+// 棧裡的檔案路徑只留包內那一段（node_modules/ 或 app.asar/ 之後）：安裝目錄在使用者資料夾下，整條交給診斷報告的
+// 清洗規則，會連檔名和行號一起抹掉。
 const packageFrame = (line) => {
   const cut = line.replace(/(\(|at )[^()]*[\\/](?:node_modules|app\.asar(?:\.unpacked)?)[\\/]/, '$1');
   return cut === line ? line : cut.replace(/\\/g, '/');
 };
 
-// 只取对排查有用、可以序列化的字段；axios 错误整个序列化会把请求头（含 Cookie）一起带出来，所以逐项挑。
+// 只取對排查有用、可以序列化的欄位；axios 錯誤整個序列化會把請求頭（含 Cookie）一起帶出來，所以逐項挑。
 const describeFailureError = (error) => {
   if (!(error instanceof Error)) return { message: String(error) };
   const record = /** @type {Record<string, any>} */ (error);
@@ -63,7 +63,7 @@ const pushBounded = (list, item) => {
 };
 
 /**
- * 在已加载的包上挂诊断钩子，返回 { installed, error }。failures / authEvents 是调用方持有的环形记录。
+ * 在已載入的包上掛診斷鉤子，返回 { installed, error }。failures / authEvents 是呼叫方持有的環形記錄。
  */
 function installQqLoginHooks({ packageRoot, loadFile = require, failures, authEvents, now = Date.now }) {
   const installed = [];
@@ -77,7 +77,7 @@ function installQqLoginHooks({ packageRoot, loadFile = require, failures, authEv
         errors.push(`${method} not found`);
         continue;
       }
-      // 3.1.2：failSession(session, error)、failBootstrap(error)；3.1.3 多一个 stage 参数。按位置读，全部透传。
+      // 3.1.2：failSession(session, error)、failBootstrap(error)；3.1.3 多一個 stage 引數。按位置讀，全部透傳。
       qrLoginService[method] = function hookedQqLoginFailure(...args) {
         const [first, second, third] = args;
         const isSession = method === 'failSession';
@@ -125,8 +125,8 @@ function installQqLoginHooks({ packageRoot, loadFile = require, failures, authEv
 }
 
 /**
- * 建 QQ 后端的控制面。getStateFilePath() 给设备标识文件的路径（拉起时才取，userData 路径在 app ready 前可能还会变）；
- * authSessionRepository 是主进程的加密凭据仓库。
+ * 建 QQ 後端的控制面。getStateFilePath() 給裝置標識檔案的路徑（拉起時才取，userData 路徑在 app ready 前可能還會變）；
+ * authSessionRepository 是主程序的加密憑據儲存庫。
  */
 function createQqBackend({
   broadcast,
@@ -169,9 +169,9 @@ function createQqBackend({
         return started;
       });
 
-      // 加密的登录仓库这次没读出来（qqAuthSessionRepository）：后端里一个会话都没有，渲染进程不能把「后端不认这个 session」
-      // 当成登录没了（qqProvider 的 getLoginStatus 据此报「查不到」）。仓库在加载包时就读过了（qqApiStartup）。
-      // 渲染进程拿到的是 getStatus 每次现问的答案（sessionStoreUnreadable）：这次运行里一有新登录，仓库就把读不出的那份删了。
+      // 加密的登入儲存庫這次沒讀出來（qqAuthSessionRepository）：後端裡一個會話都沒有，渲染程序不能把「後端不認這個 session」
+      // 當成登入沒了（qqProvider 的 getLoginStatus 據此報「查不到」）。儲存庫在載入包時就讀過了（qqApiStartup）。
+      // 渲染程序拿到的是 getStatus 每次現問的答案（sessionStoreUnreadable）：這次執行裡一有新登入，儲存庫就把讀不出的那份刪了。
       if (authSessionRepository?.loadFailed?.()) logger.warn('[QQ API] the encrypted sign-in store could not be read; kept sign-ins are unknown this run');
 
       await step('login-hooks', async (note) => {
@@ -182,7 +182,7 @@ function createQqBackend({
         } catch (error) {
           hooks = { installed: [], error: describeError(error) };
         }
-        // 钩子装不上只影响诊断的详细程度，不算拉起失败。
+        // 鉤子裝不上隻影響診斷的詳細程度，不算拉起失敗。
         note({ version: packageVersion, installed: hooks.installed, ...(hooks.error ? { error: hooks.error } : {}) });
       });
 
@@ -190,7 +190,7 @@ function createQqBackend({
       startup.finish('running');
     } catch (error) {
       handle = null;
-      // 打包时漏了这个包：永远恢复不了，报 unavailable；其余（端口被抢、包内部抛错）是真正的运行时故障。
+      // 打包時漏了這個包：永遠恢復不了，報 unavailable；其餘（埠被搶、包內部拋錯）是真正的執行時故障。
       if (isModuleNotFound(error)) {
         status.update({ status: 'unavailable', port: null, error: describeError(error) });
         startup.finish('unavailable');
@@ -212,9 +212,9 @@ function createQqBackend({
     }
   };
 
-  // 这次启动没读出的加密登录仓库还在磁盘上（qqAuthSessionRepository 的 loadFailed）。后端在跑时才答：仓库是在拉起时读的。
+  // 這次啟動沒讀出的加密登入儲存庫還在磁碟上（qqAuthSessionRepository 的 loadFailed）。後端在跑時才答：儲存庫是在拉起時讀的。
   const sessionStoreUnreadable = () => status.get().status === 'running' && Boolean(authSessionRepository?.loadFailed?.());
-  // 渲染进程问到的状态：主进程的状态加上上面那个现问的答案。
+  // 渲染程序問到的狀態：主程序的狀態加上上面那個現問的答案。
   const statusForRenderer = () => ({ ...status.get(), sessionStoreUnreadable: sessionStoreUnreadable() });
 
   const getDiagnostics = () => ({
@@ -224,7 +224,7 @@ function createQqBackend({
     hooks: { installed: [...hooks.installed], error: hooks.error },
     failures: failures.map(item => ({ ...item, error: { ...item.error } })),
     authEvents: authEvents.map(item => ({ ...item })),
-    // 模组拿不到主进程的网络记录：不交 connections，宿主按音源 id 补上（api.diagnostics.snapshot）。
+    // 模組拿不到主程序的網路記錄：不交 connections，宿主按音源 id 補上（api.diagnostics.snapshot）。
     ...(networkRecorder ? { connections: networkRecorder.snapshot('qq') } : {}),
   });
 

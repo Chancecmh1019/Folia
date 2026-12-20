@@ -125,8 +125,8 @@ describe('the preferred lyric source setting', () => {
         expect(values.get(SETTING_KEY)).toBe(name);
     });
 
-    // Folium 2.0 方案 §7、§7.1：歌词来源表是开放的登记表，存着的选择不改写。没有注册的来源（音源没启用、模组还没加载）
-    // 按缺失条目处理：值留着，匹配时用下一个能用的来源，它回来后自动用回它。只有根本不像来源 id 的值才换成默认。
+    // Folium 2.0 方案 §7、§7.1：歌詞來源表是開放的登記表，存著的選擇不改寫。沒有註冊的來源（音源沒啟用、模組還沒載入）
+    // 按缺失條目處理：值留著，匹配時用下一個能用的來源，它回來後自動用回它。只有根本不像來源 id 的值才換成預設。
     it('reads nothing stored as QQ and stores that; keeps a text that names no registered source as it is', async () => {
         expect((await loadStore()).getState().preferredAlternativeLyricSource).toBe('qq');
         expect(values.get(SETTING_KEY)).toBe('qq');

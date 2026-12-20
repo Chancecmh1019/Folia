@@ -5,20 +5,20 @@ import { numberWithin } from '../tuningDefinition';
 import { DEFAULT_HANABI_TUNING, type HanabiRenderQuality, type HanabiTuning } from './types';
 
 // src/components/visualizer/hanabi/hanabiTuning.ts
-// 花火 tuning 的归一化与运行时分类：存档、导入、同步、滑块拖动都经 normalizeHanabiTuning 补齐字段、钳住范围；
-// 运行时按 HANABI_LIVE_KEYS 区分「每帧现读、改了立刻生效」与「烘焙进场景、改了要重建」的字段。
-// 画质档的数值也在这里（纯函数，运行时与单测共用）。
+// 花火 tuning 的歸一化與執行時分類：存檔、匯入、同步、滑塊拖動都經 normalizeHanabiTuning 補齊欄位、鉗住範圍；
+// 執行時按 HANABI_LIVE_KEYS 區分「每幀現讀、改了立刻生效」與「烘焙進場景、改了要重建」的欄位。
+// 畫質檔的數值也在這裡（純函式，執行時與單測共用）。
 
-/** 屏幕密度最多按 2 倍算：烟花是成千上万的小精灵，3 倍屏上满分辨率只换来更贵的填充。 */
+/** 螢幕密度最多按 2 倍算：煙花是成千上萬的小精靈，3 倍屏上滿解析度只換來更貴的填充。 */
 const MAX_BASE_RESOLUTION = 2;
 
-/** 花火自己的像素密度（分辨率倍数为 1 时就是它，和没有这个设置时一样）；字形图集按渲染倍率除以它算出超采样倍数。 */
+/** 花火自己的畫素密度（解析度倍數為 1 時就是它，和沒有這個設定時一樣）；字形圖集按渲染倍率除以它算出超取樣倍數。 */
 export const resolveHanabiBaseResolution = (devicePixelRatio: number) => Math.min(MAX_BASE_RESOLUTION, Math.max(1, devicePixelRatio || 1));
 
 const COLOR_MODES: HanabiTuning['colorMode'][] = ['theme', 'vivid', 'mixed'];
 const RENDER_QUALITIES: HanabiRenderQuality[] = ['full', 'balanced', 'low'];
 
-/** 任何存下来的值 → 完整、合法的 tuning（缺字段走默认，越界钳住）。 */
+/** 任何存下來的值 → 完整、合法的 tuning（缺欄位走預設，越界鉗住）。 */
 export const normalizeHanabiTuning = (raw: unknown): HanabiTuning => {
     const input = { ...DEFAULT_HANABI_TUNING, ...(raw && typeof raw === 'object' ? raw as Partial<HanabiTuning> : {}) };
     const d = DEFAULT_HANABI_TUNING;
@@ -45,14 +45,14 @@ export const normalizeHanabiTuning = (raw: unknown): HanabiTuning => {
 };
 
 /**
- * 每帧现读、改了不用重建场景的字段（夜空、全屏辉光）；画框另由 HANABI_OVERLAY_KEYS 决定是否重画。
- * render（分辨率 / 抗锯齿）不经 setTuning：外壳把合出来的倍数和抗锯齿另外推给运行时，而且每次归一化都是新对象，按引用比会次次重建。
+ * 每幀現讀、改了不用重建場景的欄位（夜空、全屏輝光）；畫框另由 HANABI_OVERLAY_KEYS 決定是否重畫。
+ * render（解析度 / 抗鋸齒）不經 setTuning：外殼把合出來的倍數和抗鋸齒另外推給執行時，而且每次歸一化都是新物件，按引用比會次次重建。
  */
 const HANABI_LIVE_KEYS: ReadonlyArray<keyof HanabiTuning> = ['render', 'sky', 'overlayFrame', 'bloom', 'chorusBloom'];
-/** 改了要重画画框的字段。 */
+/** 改了要重畫畫框的欄位。 */
 export const HANABI_OVERLAY_KEYS: ReadonlyArray<keyof HanabiTuning> = ['overlayFrame', 'colorMode', 'textOnly'];
 
-/** 两份 tuning 之间有没有烘焙进场景的字段变了（变了就防抖重建场景与片尾卡）。 */
+/** 兩份 tuning 之間有沒有烘焙進場景的欄位變了（變了就防抖重建場景與片尾卡）。 */
 export const requiresHanabiSceneRebuild = (previous: HanabiTuning, next: HanabiTuning) => (
     (Object.keys(next) as Array<keyof HanabiTuning>).some(key => !HANABI_LIVE_KEYS.includes(key) && previous[key] !== next[key])
 );
@@ -61,21 +61,21 @@ export const changedHanabiKeys = (previous: HanabiTuning, next: HanabiTuning, ke
     keys.some(key => previous[key] !== next[key])
 );
 
-// ─── 画质档 ────────────────────────────────────────────────────────────
-// 只动开销最大、又最不怕软的那一块：每个镜头烟花层上的辉光（离屏画一遍烟花，再走一条整条降采样链）。
-// 烟花本来就是柔光，降分辨率几乎看不出来；字、色块、拼贴和全屏辉光仍按满分辨率合成，歌词保持清晰。
+// ─── 畫質檔 ────────────────────────────────────────────────────────────
+// 只動開銷最大、又最不怕軟的那一塊：每個鏡頭煙花層上的輝光（離屏畫一遍煙花，再走一條整條降取樣鏈）。
+// 煙花本來就是柔光，降解析度幾乎看不出來；字、色塊、拼貼和全屏輝光仍按滿解析度合成，歌詞保持清晰。
 
 export interface HanabiQualityProfile {
-    /** 烟花辉光相对渲染分辨率的倍率（按轴）；像素数是它的平方。 */
+    /** 煙花輝光相對渲染解析度的倍率（按軸）；畫素數是它的平方。 */
     glowScale: number;
-    /** 环境粒子（星点、火星、远方小烟花）数量倍率（乘在用户设置上）。 */
+    /** 環境粒子（星點、火星、遠方小煙花）數量倍率（乘在使用者設定上）。 */
     ambientScale: number;
 }
 
 /**
- * - full：与屏幕同分辨率（默认，画面与没有画质档时完全一样）。
- * - balanced：烟花辉光每轴 0.7（像素约 49%），辉光少降一级，宽度不变。
- * - low（省电）：烟花辉光每轴 0.5（像素 25%），环境粒子 ×0.6。
+ * - full：與螢幕同分辨率（預設，畫面與沒有畫質檔時完全一樣）。
+ * - balanced：煙花輝光每軸 0.7（畫素約 49%），輝光少降一級，寬度不變。
+ * - low（省電）：煙花輝光每軸 0.5（畫素 25%），環境粒子 ×0.6。
  */
 export const HANABI_QUALITY_PROFILES: Record<HanabiRenderQuality, HanabiQualityProfile> = {
     full: { glowScale: 1, ambientScale: 1 },
@@ -83,21 +83,21 @@ export const HANABI_QUALITY_PROFILES: Record<HanabiRenderQuality, HanabiQualityP
     low: { glowScale: 0.5, ambientScale: 0.6 },
 };
 
-/** 烟花辉光的 filter 分辨率：满画质时就是渲染分辨率；降档时乘倍率，再按 Pixi 纹理池的 2 的幂分桶往下吸附。 */
+/** 煙花輝光的 filter 解析度：滿畫質時就是渲染解析度；降檔時乘倍率，再按 Pixi 紋理池的 2 的冪分桶往下吸附。 */
 export const resolveHanabiGlowResolution = (width: number, height: number, renderResolution: number, quality: HanabiRenderQuality) => {
     const { glowScale } = HANABI_QUALITY_PROFILES[quality] ?? HANABI_QUALITY_PROFILES.full;
     if (glowScale >= 1) return renderResolution;
     return snapResolutionToTexturePool(width, height, renderResolution * glowScale);
 };
 
-/** 输入已经降了 2^k 倍，bloom 就少降 k 级：最小一级的纹素（决定辉光多宽）才和满画质一样大。 */
+/** 輸入已經降了 2^k 倍，bloom 就少降 k 級：最小一級的紋素（決定輝光多寬）才和滿畫質一樣大。 */
 export const resolveHanabiGlowLevelDrop = (renderResolution: number, glowResolution: number) => (
     glowResolution > 0 && glowResolution < renderResolution
         ? Math.max(0, Math.round(Math.log2(renderResolution / glowResolution)))
         : 0
 );
 
-/** 烟花辉光 filter 的画质参数（mg/glow.ts 的 HanabiGlowQuality）：满画质时 resolution 为 null，跟渲染分辨率。 */
+/** 煙花輝光 filter 的畫質引數（mg/glow.ts 的 HanabiGlowQuality）：滿畫質時 resolution 為 null，跟渲染解析度。 */
 export const resolveHanabiGlowQuality = (width: number, height: number, renderResolution: number, quality: HanabiRenderQuality) => {
     const resolution = resolveHanabiGlowResolution(width, height, renderResolution, quality);
     return {

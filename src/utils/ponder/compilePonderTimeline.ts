@@ -8,21 +8,21 @@ import {
 } from '../../types/ponder';
 
 // src/utils/ponder/compilePonderTimeline.ts
-// 把场景脚本铺平成一条带绝对时间的时间线。
+// 把場景指令碼鋪平成一條帶絕對時間的時間線。
 //
-// 这里刻意不认识 animejs：编译是纯算术，放在 node 环境下就能单测（vitest 跑 node，见
-// vitest.config.ts:17），而把 plan 翻译成 timeline.add(...) 的那一步留在懒加载 chunk 里。
+// 這裡刻意不認識 animejs：編譯是純算術，放在 node 環境下就能單測（vitest 跑 node，見
+// vitest.config.ts:17），而把 plan 翻譯成 timeline.add(...) 的那一步留在懶載入 chunk 裡。
 
-/** 一步占多长。pause 用 dwellMs，其余用自己的 durationMs。 */
+/** 一步佔多長。pause 用 dwellMs，其餘用自己的 durationMs。 */
 const stepDurationMs = (step: PonderStep): number => (
     step.kind === 'pause' ? (step.dwellMs ?? PONDER_DEFAULT_DWELL_MS) : step.durationMs
 );
 
 /**
- * 顺序铺开所有步骤，算出每一步的起始时间、整段总时长和关键帧位置。
+ * 順序鋪開所有步驟，算出每一步的起始時間、整段總時長和關鍵幀位置。
  *
- * withPrevious 的语义是「和上一个顺序步同时开始」，所以它不推进游标 —— 字幕配着动作跑、
- * 却不把后面的步骤往后挤，靠的就是这条。但它仍然计入总时长：一段比动作长的字幕不该被截断。
+ * withPrevious 的語義是「和上一個順序步同時開始」，所以它不推進游標 —— 字幕配著動作跑、
+ * 卻不把後面的步驟往後擠，靠的就是這條。但它仍然計入總時長：一段比動作長的字幕不該被截斷。
  */
 export const compilePonderScene = (scene: PonderSceneScript): PonderTimelinePlan => {
     const entries: PonderTimelineEntry[] = [];
@@ -44,13 +44,13 @@ export const compilePonderScene = (scene: PonderSceneScript): PonderTimelinePlan
         }
         endMs = Math.max(endMs, atMs + durationMs);
 
-        // pausePoint 必然是关键帧 —— 这两个概念在这套 UX 里本来就是同一个东西。
+        // pausePoint 必然是關鍵幀 —— 這兩個概念在這套 UX 裡本來就是同一個東西。
         if (step.keyframe || step.kind === 'pause') {
             keyframes.push({ stepId: step.id, atMs });
         }
     }
 
-    // 同一时刻可能被多个步骤同时标成关键帧（动作 + 并行字幕），进度条上只该有一根刻度。
+    // 同一時刻可能被多個步驟同時標成關鍵幀（動作 + 並行字幕），進度條上只該有一根刻度。
     const deduped: PonderKeyframe[] = [];
     for (const keyframe of [...keyframes].sort((a, b) => a.atMs - b.atMs)) {
         if (deduped.length === 0 || deduped[deduped.length - 1].atMs !== keyframe.atMs) {

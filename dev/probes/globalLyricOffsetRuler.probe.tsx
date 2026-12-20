@@ -8,8 +8,8 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/globalLyricOffsetRuler.probe.tsx
 
 /**
- * 刻度尺的坑都在浏览器里：mask 裁掉边缘后中线还得留住、刻度带的 transform 与命中区
- * 是否互相盖住、pointer capture 拖动是否跟手。这里复刻校准卡片的深色外框来看真实观感。
+ * 刻度尺的坑都在瀏覽器裡：mask 裁掉邊緣後中線還得留住、刻度帶的 transform 與命中區
+ * 是否互相蓋住、pointer capture 拖動是否跟手。這裡復刻校準卡片的深色外框來看真實觀感。
  */
 const GlobalLyricOffsetRulerProbe: React.FC = () => {
     const [valueMs, setValueMs] = useState(0);
@@ -17,7 +17,7 @@ const GlobalLyricOffsetRulerProbe: React.FC = () => {
     return (
         <div
             className="flex min-h-screen items-center justify-center p-10"
-            // 刻度尺的颜色和动效取设置外框给的变量，平时由弹窗给，探针里自己给。
+            // 刻度尺的顏色和動效取設定外框給的變數，平時由彈窗給，探針裡自己給。
             style={{ ['--text-primary' as string]: '#fafafa', ...settingsTokens(false, DEFAULT_THEME), ...kitMotionTokens(false) }}
             data-probe-offset={valueMs}
         >

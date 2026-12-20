@@ -18,7 +18,7 @@ export type SettingsModalInitialTab = 'help' | 'options';
 
 export type SettingsSubviewId = 'appearance' | 'player' | 'home' | 'playback' | 'lyrics' | 'localLibrary' | 'sources' | 'general' | 'interaction' | 'integration' | 'ai' | 'storage' | 'desktop' | 'remote' | 'graphics' | 'mods' | 'visualizer' | 'themePark' | 'scene' | 'modsWindow' | 'lyricFilter' | 'globalLyricOffset';
 
-/** 歌词动画调参台的五页。列成数组是为了让「思索」的设置直达在单测里能核对 section 真实存在。 */
+/** 歌詞動畫調參臺的五頁。列成陣列是為了讓「思索」的設定直達在單測裡能核對 section 真實存在。 */
 export const VISUALIZER_SETTINGS_SECTIONS = ['common', 'background', 'visualizer', 'subtitle', 'global'] as const;
 export type VisualizerSettingsSection = typeof VISUALIZER_SETTINGS_SECTIONS[number];
 
@@ -38,7 +38,7 @@ export type SettingsModalState = {
     /**
      * Counts openSettings calls. The dialog applies a request (tab, subview, the work window it names or
      * the page under it) whenever this changes, so asking again for the subview already set still acts:
-     * the mods window's 「去音源设置」 while the request was already `sources`, or `modsWindow` again after
+     * the mods window's 「去音源設定」 while the request was already `sources`, or `modsWindow` again after
      * the window was closed with its back button.
      */
     requestSeq?: number;

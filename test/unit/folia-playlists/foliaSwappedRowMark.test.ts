@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { TFunction } from 'i18next';
 
 // test/unit/folia-playlists/foliaSwappedRowMark.test.ts
-// 换过来源的条目在歌单详情的行上带一个记号：记号从条目的 originalKey 来，悬停说明原来是哪个来源的歌。
+// 換過來源的條目在歌單詳情的行上帶一個記號：記號從條目的 originalKey 來，懸停說明原來是哪個來源的歌。
 
 vi.mock('@/services/onlineMusic/omni', () => ({
     omni: {
@@ -33,7 +33,7 @@ describe('the mark on a row that was switched to another source', () => {
             entries: [
                 { key: 'online:beta:1', song: snapshot('1'), addedAt: 1, originalKey: 'online:alpha:x1', fromOrigin: true },
                 { key: 'online:beta:2', song: snapshot('2'), addedAt: 1 },
-                // 快照里带着别处留下的记号，这一条自己没换过：拿掉。
+                // 快照裡帶著別處留下的記號，這一條自己沒換過：拿掉。
                 { key: 'online:beta:3', song: snapshot('3', { foliaOriginalKey: 'online:alpha:stale' }), addedAt: 1 },
             ],
         }, []) as UnifiedSong[];

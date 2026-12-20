@@ -3,26 +3,26 @@ import type { PlaybackRoute } from '../../types/hifi';
 import { isLocalPlaybackSong, isNavidromePlaybackSong, isStagePlaybackSong } from '../../utils/appPlaybackGuards';
 
 // src/services/hifi/hifiEligibility.ts
-// 一首歌该走哪套引擎：只有本地曲库和（开了开关的）Navidrome 走 mpv，其余一律留在 Web 引擎。
+// 一首歌該走哪套引擎：只有本地曲庫和（開了開關的）Navidrome 走 mpv，其餘一律留在 Web 引擎。
 
 export type PlaybackKind = 'local' | 'navidrome' | 'online' | 'stage';
 
 export type HifiRouteContext = {
     /** 桌面版且 preload 暴露了 window.electron.hifi。 */
     supported: boolean;
-    /** 设置里开了 HiFi。 */
+    /** 設定裡開了 HiFi。 */
     enabled: boolean;
-    /** 设置里允许 Navidrome 走 HiFi。 */
+    /** 設定裡允許 Navidrome 走 HiFi。 */
     navidromeEnabled: boolean;
     /** 找到了可用的 mpv。 */
     runtimeAvailable: boolean;
-    /** 本次会话 mpv 连续崩溃，熔断后整段会话回落 Web。 */
+    /** 本次會話 mpv 連續當機，熔斷後整段會話回落 Web。 */
     circuitOpen: boolean;
-    /** 这首歌在本次会话里 HiFi 起播失败过，已回落 Web。 */
+    /** 這首歌在本次會話裡 HiFi 起播失敗過，已回落 Web。 */
     forcedWeb: boolean;
 };
 
-/** Stage 先判：Stage 推来的歌可能也带着 isLocal 之类的字段，但它的声音不归播放器管。 */
+/** Stage 先判：Stage 推來的歌可能也帶著 isLocal 之類的欄位，但它的聲音不歸播放器管。 */
 export const playbackKindOfSong = (song: SongResult): PlaybackKind => {
     if (isStagePlaybackSong(song)) return 'stage';
     if (isLocalPlaybackSong(song)) return 'local';

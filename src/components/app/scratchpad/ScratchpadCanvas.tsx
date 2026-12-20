@@ -27,38 +27,38 @@ import type { ScratchpadAction } from './scratchpadModel';
 export type { CanvasSide } from './ScratchpadCanvasSide';
 
 // src/components/app/scratchpad/ScratchpadCanvas.tsx
-// 抽屉展开后的卡片画布（设计稿 plan/scratchpad-spec.md「画布的交互细则」），速记簿、播放历史、播放队列三页共用：
-// 分组、组头按钮、选中后的菜单、能不能拖都由调用方给。每组一块卡片网格：
-// - 拖动（鼠标、笔；只有给了 onMove 时）：按下卡片走过 4px 才算拖；卡片跟着指针走（直接写它的 MotionValue），同组其余卡片
-//   实时让出落点；松手吸附到最近的索引位（onMove）。拖的是已选中的卡时，同组选中的一起挪；卡片不跨组。
-// - 拖动（触屏）：手指按住卡片不动 0.4 秒拿起来（轻震一下），之后和鼠标一样拖；没拿起来之前手指一划就是滚动画布。
-//   拿起来之后画布不再跟着手指滚（touchmove 被拦下）。
-// - 框选：在空白处按下拖出矩形，碰到的卡片选中；Shift / Ctrl 追加。单击卡片选它一张，Ctrl 单击切换，Shift 单击选到上一次点的那张。
-//   触屏上没有框选：已经有选中的卡时，点一下卡片是加选 / 取消（手机上多选的习惯），没有时点一下选它一张。
-// - 选中后在选中的卡片上方浮出一个菜单（按钮由调用方给）与「取消选择」；拖动、框选进行中先收起，滚动时留在看得见的地方。
-//   Delete 交给 onDelete，Ctrl+A 全选，Esc 先取消选择、再交给抽屉收起。
-// - 卡片多（播放队列可能上千首）时只挂看得见的那几行附近的卡片：滚动时按 400px 一档换，档没变不重渲染。
-// 指针移动里只 set MotionValue 和直接改框选框的样式；进 React state 的只有离散的落点序号、选择集与可见的那一档（变了才 set）。
-// - 倾斜（tilt，展开整页那张转了 4° 的纸）：指针的屏幕坐标先换算到网格、内容自己的坐标里再算（scratchpadTilt），
-//   位置一律用 offsetTop / offsetLeft 与滚动量，不拿外接框相减（转过的元素外接框是斜的）。框选框是纸上的矩形，跟着纸一起斜
-//   （用户定，2026-11-07；原来是屏幕方向的）：起点与指针都换成内容坐标，两点围成的矩形直接和卡片比。浮动菜单在内容里，也跟着纸斜。
-// - 跳到栏与操作提示（side）：展开整页时画在卡片右边那一列；跳到栏按组（只有一组时按一段段）滚过去。
-// - 点开（onActivate，「时刻」页）：给了它时，单击卡片（不带 Ctrl / Shift，触屏上没有选中的卡时）是打开这一首，不是选它；
-//   多选照旧用框选、Ctrl 单击、Shift 单击（Shift 单击没有起点时选它一张、记成起点，不打开）。
-// - 卡片封面上的「评论」钮（onComment，速记簿、播放历史、播放队列三页）：看这首的评论与标签。
+// 抽屜展開後的卡片畫布（設計稿 plan/scratchpad-spec.md「畫布的互動細則」），速記簿、播放歷史、播放佇列三頁共用：
+// 分組、組頭按鈕、選中後的選單、能不能拖都由呼叫方給。每組一塊卡片網格：
+// - 拖動（滑鼠、筆；只有給了 onMove 時）：按下卡片走過 4px 才算拖；卡片跟著指標走（直接寫它的 MotionValue），同組其餘卡片
+//   即時讓出落點；鬆手吸附到最近的索引位（onMove）。拖的是已選中的卡時，同組選中的一起挪；卡片不跨組。
+// - 拖動（觸屏）：手指按住卡片不動 0.4 秒拿起來（輕震一下），之後和滑鼠一樣拖；沒拿起來之前手指一劃就是滾動畫布。
+//   拿起來之後畫布不再跟著手指滾（touchmove 被攔下）。
+// - 框選：在空白處按下拖出矩形，碰到的卡片選中；Shift / Ctrl 追加。單擊卡片選它一張，Ctrl 單擊切換，Shift 單擊選到上一次點的那張。
+//   觸屏上沒有框選：已經有選中的卡時，點一下卡片是加選 / 取消（手機上多選的習慣），沒有時點一下選它一張。
+// - 選中後在選中的卡片上方浮出一個選單（按鈕由呼叫方給）與「取消選擇」；拖動、框選進行中先收起，滾動時留在看得見的地方。
+//   Delete 交給 onDelete，Ctrl+A 全選，Esc 先取消選擇、再交給抽屜收起。
+// - 卡片多（播放佇列可能上千首）時只掛看得見的那幾行附近的卡片：滾動時按 400px 一檔換，檔沒變不重渲染。
+// 指標移動裡只 set MotionValue 和直接改框選框的樣式；進 React state 的只有離散的落點序號、選擇集與可見的那一檔（變了才 set）。
+// - 傾斜（tilt，展開整頁那張轉了 4° 的紙）：指標的螢幕座標先換算到網格、內容自己的座標裡再算（scratchpadTilt），
+//   位置一律用 offsetTop / offsetLeft 與滾動量，不拿外接框相減（轉過的元素外接框是斜的）。框選框是紙上的矩形，跟著紙一起斜
+//   （使用者定，2026-11-07；原來是螢幕方向的）：起點與指標都換成內容座標，兩點圍成的矩形直接和卡片比。浮動選單在內容裡，也跟著紙斜。
+// - 跳到欄與操作提示（side）：展開整頁時畫在卡片右邊那一列；跳到欄按組（只有一組時按一段段）滾過去。
+// - 點開（onActivate，「時刻」頁）：給了它時，單擊卡片（不帶 Ctrl / Shift，觸屏上沒有選中的卡時）是開啟這一首，不是選它；
+//   多選照舊用框選、Ctrl 單擊、Shift 單擊（Shift 單擊沒有起點時選它一張、記成起點，不開啟）。
+// - 卡片封面上的「評論」鈕（onComment，速記簿、播放歷史、播放佇列三頁）：看這首的評論與標籤。
 
 
 export type CanvasGroup<E extends CanvasEntry = CanvasEntry> = {
     key: string;
     label: string;
     entries: E[];
-    /** 组头上「选中本组」之后的按钮。 */
+    /** 組頭上「選中本組」之後的按鈕。 */
     buttons?: ScratchpadAction[];
-    /** 组头前面的几何体（展开整页）。 */
+    /** 組頭前面的幾何體（展開整頁）。 */
     mark?: ScratchpadShapeKind;
-    /** 组头里大号的字（播放历史那一天是几号），写在名字前面。 */
+    /** 組頭裡大號的字（播放歷史那一天是幾號），寫在名字前面。 */
     lead?: string;
-    /** 跳到栏里这一组的短名字（缺省用 label）。 */
+    /** 跳到欄裡這一組的短名字（預設用 label）。 */
     jumpLabel?: string;
 };
 
@@ -67,52 +67,52 @@ type ScratchpadCanvasProps<E extends CanvasEntry> = {
     freshKeys?: ReadonlySet<string>;
     ariaLabel: string;
     testId?: string;
-    /** 卡片上播放钮的名字。 */
+    /** 卡片上播放鈕的名字。 */
     playLabel: string;
     onPlay: (entry: E) => void;
-    /** 有它才能拖：把 keys（同一组）挪到组里剩下的卡之间第 targetIndex 个位置。 */
+    /** 有它才能拖：把 keys（同一組）挪到組裡剩下的卡之間第 targetIndex 個位置。 */
     onMove?: (groupKey: string, keys: string[], targetIndex: number) => void;
-    /** 一次拖动开始 / 结束（不论有没有放下；放下时 onMove 在结束之后）。 */
+    /** 一次拖動開始 / 結束（不論有沒有放下；放下時 onMove 在結束之後）。 */
     onDragStart?: () => void;
     onDragEnd?: () => void;
-    /** 有选中时按 Delete。 */
+    /** 有選中時按 Delete。 */
     onDelete?: (entries: E[]) => void;
-    /** 选中后浮动菜单里的按钮。 */
+    /** 選中後浮動選單裡的按鈕。 */
     selectionActions: (entries: E[]) => ScratchpadAction[];
-    /** 没有选择时按 Esc：交给抽屉（收回列表）。 */
+    /** 沒有選擇時按 Esc：交給抽屜（收回列表）。 */
     onEscape: () => void;
     spacing?: Spacing;
-    /** 打开时把这张卡滚到看得见的地方（播放队列里正在播的那首）。 */
+    /** 開啟時把這張卡滾到看得見的地方（播放佇列里正在播的那首）。 */
     focusKey?: string;
-    /** 卡片画成哪一种（展开整页：笔记本 / 相片 / 胶片）。 */
+    /** 卡片畫成哪一種（展開整頁：筆記本 / 相片 / 膠片）。 */
     variant?: CardVariant;
-    /** 画布所在的纸转了几度（展开整页 4°，降低动态效果时 0）。 */
+    /** 畫布所在的紙轉了幾度（展開整頁 4°，降低動態效果時 0）。 */
     tilt?: number;
-    /** 卡片右边的跳到栏与操作提示（展开整页）。 */
+    /** 卡片右邊的跳到欄與操作提示（展開整頁）。 */
     side?: CanvasSide;
-    /** 胶片里正在播的那一格片边印的字。 */
+    /** 膠片里正在播的那一格片邊印的字。 */
     currentLabel?: string;
-    /** 单击卡片是打开它（见文件头）。 */
+    /** 單擊卡片是開啟它（見檔案頭）。 */
     onActivate?: (entry: E) => void;
-    /** 卡片封面上的「评论」钮。 */
+    /** 卡片封面上的「評論」鈕。 */
     onComment?: (entry: E) => void;
     commentLabel?: string;
 };
 
-/** 按下之后走过这么远才算拖（以内是点击）。 */
+/** 按下之後走過這麼遠才算拖（以內是點選）。 */
 const DRAG_THRESHOLD = 4;
-/** 手指按住卡片多久拿起来。 */
+/** 手指按住卡片多久拿起來。 */
 const LONG_PRESS_MS = 400;
-/** 手指按住期间走过这么远就算在滚动（拿起来之前）。比鼠标的门槛宽：手指按着总会抖一点。 */
+/** 手指按住期間走過這麼遠就算在滾動（拿起來之前）。比滑鼠的門檻寬：手指按著總會抖一點。 */
 const TOUCH_SLOP = 10;
-/** 一起被拖的几张卡错开叠放的距离。 */
+/** 一起被拖的幾張卡錯開疊放的距離。 */
 const STACK_OFFSET = 6;
-/** 一起拖的卡最多画几张叠在指针下（其余的只在按下那张的角标上算个数）。 */
+/** 一起拖的卡最多畫幾張疊在指標下（其餘的只在按下那張的角標上算個數）。 */
 const STACK_VISIBLE = 5;
-/** 浮动菜单与选中卡片之间的空隙，以及它离画布内容上边至少要留出的高度（不够就放到卡片下面）。 */
+/** 浮動選單與選中卡片之間的空隙，以及它離畫布內容上邊至少要留出的高度（不夠就放到卡片下面）。 */
 const MENU_GAP = 8;
 const MENU_ROOM_ABOVE = 52;
-/** 只挂看得见的卡片：可见范围上下各多挂这么高，按这么大一档换。 */
+/** 只掛看得見的卡片：可見範圍上下各多掛這麼高，按這麼大一檔換。 */
 const WINDOW_OVERSCAN = 800;
 const WINDOW_STEP = 400;
 
@@ -121,19 +121,19 @@ type Press = {
     groupKey: string;
     pointerId: number;
     start: Point;
-    /** 指针相对卡片左上角的位置（拖动时保持不变）。 */
+    /** 指標相對卡片左上角的位置（拖動時保持不變）。 */
     grab: Point;
     modifiers: { shift: boolean; toggle: boolean };
     dragging: boolean;
-    /** 手指按的：拿起来之前一划就是滚动；拿起来要按住 LONG_PRESS_MS。 */
+    /** 手指按的：拿起來之前一劃就是滾動；拿起來要按住 LONG_PRESS_MS。 */
     isTouch: boolean;
-    /** 手指按住时等着拿起来的计时器。 */
+    /** 手指按住時等著拿起來的計時器。 */
     longPress?: number;
 };
 
 /**
- * moving 是要挪的全部卡；跟着指针走、画出来的只有 stack（按下的那张在最前，再叠几张）：选了几百张一起拖时，
- * 不挂几百张卡、不每次移动写几百个 MotionValue。其余要挪的卡在拖动期间不画，松手后在新格子里挂回来。
+ * moving 是要挪的全部卡；跟著指標走、畫出來的只有 stack（按下的那張在最前，再疊幾張）：選了幾百張一起拖時，
+ * 不掛幾百張卡、不每次移動寫幾百個 MotionValue。其餘要挪的卡在拖動期間不畫，鬆手後在新格子裡掛回來。
  */
 type Drag = { groupKey: string; moving: ReadonlySet<string>; stack: readonly string[]; dropIndex: number };
 
@@ -142,19 +142,19 @@ type Marquee = {
     start: Point;
     base: ReadonlySet<string>;
     moved: boolean;
-    /** 松手时没拖就收回（按下时没有选中什么、不是加选、不在组头上）。 */
+    /** 鬆手時沒拖就收回（按下時沒有選中什麼、不是加選、不在組頭上）。 */
     collapses: boolean;
-    /** 框选开始时各组网格原点（内容坐标）与它们的条目。 */
+    /** 框選開始時各組網格原點（內容座標）與它們的條目。 */
     grids: { origin: Point; keys: string[] }[];
-    /** 还没处理的最近一次指针位置（视口坐标）：指针事件可能一帧来好几次（高回报率的鼠标上千次每秒），每帧只算一次。 */
+    /** 還沒處理的最近一次指標位置（視口座標）：指標事件可能一幀來好幾次（高回報率的滑鼠上千次每秒），每幀只算一次。 */
     pending: { clientX: number; clientY: number } | null;
     frame: number;
 };
 
-/** 浮动菜单落在哪：选中卡片的外框中线上，外框上方（或放不下时下方）。内容坐标。 */
+/** 浮動選單落在哪：選中卡片的外框中線上，外框上方（或放不下時下方）。內容座標。 */
 type MenuAnchor = { centerX: number; y: number; placement: 'above' | 'below' };
 
-/** 挂卡片的那一档（内容坐标）。 */
+/** 掛卡片的那一檔（內容座標）。 */
 type Band = { top: number; bottom: number };
 
 
@@ -198,7 +198,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
     const gridRefs = useRef(new Map<string, HTMLDivElement>());
     const motions = useRef(new Map<string, CardMotion>());
     const pressRef = useRef<Press | null>(null);
-    // 拖动状态的即时值（指针事件里读写），drag state 只是它的离散快照，用来重排让位的卡片。
+    // 拖動狀態的即時值（指標事件裡讀寫），drag state 只是它的離散快照，用來重排讓位的卡片。
     const dragRef = useRef<Drag | null>(null);
     const marqueeStateRef = useRef<Marquee | null>(null);
     const anchorRef = useRef<string | null>(null);
@@ -208,10 +208,10 @@ function ScratchpadCanvas<E extends CanvasEntry>({
     const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
     const [isBoxSelecting, setIsBoxSelecting] = useState(false);
     const [menu, setMenu] = useState<MenuAnchor | null>(null);
-    // 画布滚动、改变大小时加一：浮动菜单据此重新落位（只在有选中时才加，免得滚动时整块画布跟着重渲染）。
+    // 畫布滾動、改變大小時加一：浮動選單據此重新落位（只在有選中時才加，免得滾動時整塊畫布跟著重渲染）。
     const [viewTick, setViewTick] = useState(0);
     const [band, setBand] = useState<Band>(() => bandOf(0, typeof window === 'undefined' ? 1200 : window.innerHeight));
-    // 各组网格的顶边（内容坐标）：只挂看得见的卡片时按它算每一行在哪。
+    // 各組網格的頂邊（內容座標）：只掛看得見的卡片時按它算每一行在哪。
     const [gridTops, setGridTops] = useState<ReadonlyMap<string, number>>(() => new Map());
     const hasSelectionRef = useRef(false);
     hasSelectionRef.current = selected.size > 0;
@@ -223,12 +223,12 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         return map;
     }, [groups]);
 
-    // 计时器里（手指按住 0.4 秒之后）读的是这一刻的值，不是按下那一刻的。
+    // 計時器裡（手指按住 0.4 秒之後）讀的是這一刻的值，不是按下那一刻的。
     const latest = useRef({ groupOf, columns, selected, spacing, onMove, onDragStart, onDragEnd, tilt, onActivate });
     latest.current = { groupOf, columns, selected, spacing, onMove, onDragStart, onDragEnd, tilt, onActivate };
     const card = cardSize(spacing);
 
-    // 条目被移走（这里删的、别处删的）时，选择里也去掉它们。
+    // 條目被移走（這裡刪的、別處刪的）時，選擇裡也去掉它們。
     useEffect(() => {
         setSelected(current => {
             const next = new Set([...current].filter(key => groupOf.has(key)));
@@ -236,12 +236,12 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         });
     }, [groupOf]);
 
-    // 列数随画布宽度：ResizeObserver 里只在列数真的变了时 set。
+    // 列數隨畫布寬度：ResizeObserver 裡只在列數真的變了時 set。
     useLayoutEffect(() => {
         const element = scrollRef.current;
         if (!element) return;
         const measure = () => {
-            // 藏起来（display: none）时宽度是 0：不当成一列，免得回来时所有卡片从一列弹回网格。
+            // 藏起來（display: none）時寬度是 0：不當成一列，免得回來時所有卡片從一列彈回網格。
             if (element.clientWidth === 0) return;
             const next = columnsFor(element.clientWidth - (latest.current.spacing.edge ?? CONTENT_EDGE) * 2, latest.current.spacing);
             setColumns(current => (current === next ? current : next));
@@ -255,7 +255,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         return () => observer.disconnect();
     }, []);
 
-    // 各组网格的顶边：组、列数变了（网格高度跟着变）之后量一次，变了才 set。
+    // 各組網格的頂邊：組、列數變了（網格高度跟著變）之後量一次，變了才 set。
     useLayoutEffect(() => {
         const next = new Map<string, number>();
         for (const group of groups) {
@@ -267,7 +267,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         ));
     }, [columns, groups]);
 
-    /** focusKey 那张卡在内容坐标里的顶边（还没量到网格时是 null）。 */
+    /** focusKey 那張卡在內容座標裡的頂邊（還沒量到網格時是 null）。 */
     const focusTop = useCallback((): number | null => {
         if (!focusKey) return null;
         const group = groupOf.get(focusKey);
@@ -277,7 +277,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         return gridTop + slotPosition(index, columns, spacing).y;
     }, [columns, focusKey, gridTops, groupOf, spacing]);
 
-    // 打开时滚到 focusKey 那张卡（量到网格顶边之后，只做一次）：它落在可视高度的三分之一处。
+    // 開啟時滾到 focusKey 那張卡（量到網格頂邊之後，只做一次）：它落在可視高度的三分之一處。
     const didFocusRef = useRef(false);
     useLayoutEffect(() => {
         if (didFocusRef.current || !focusKey) return;
@@ -291,8 +291,8 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         scroller.scrollTop = Math.max(0, top - scroller.clientHeight / 3);
     }, [columns, focusKey, gridTops, groupOf, spacing]);
 
-    // 手指拿起卡片之后，拦下 touchmove，画布不再跟着手指滚（卡片上是 touch-action: pan-y，只能这样收回来）。
-    // React 的 onTouchMove 是被动监听，拦不住，所以直接挂原生的。
+    // 手指拿起卡片之後，攔下 touchmove，畫布不再跟著手指滾（卡片上是 touch-action: pan-y，只能這樣收回來）。
+    // React 的 onTouchMove 是被動監聽，攔不住，所以直接掛原生的。
     useEffect(() => {
         const element = scrollRef.current;
         if (!element) return;
@@ -303,7 +303,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         return () => element.removeEventListener('touchmove', holdStill);
     }, []);
 
-    // 滚动：每帧至多一次——换挂卡片的那一档（档变了才 set），有选中时浮动菜单重新落位。
+    // 滾動：每幀至多一次——換掛卡片的那一檔（檔變了才 set），有選中時浮動選單重新落位。
     useEffect(() => {
         const element = scrollRef.current;
         if (!element) return;
@@ -324,14 +324,14 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         };
     }, []);
 
-    // 挂上时焦点不在任何地方（点的那颗按钮跟着上一页一起卸掉了：面板的「展开整页」、细纸带、换页）：接过焦点，
-    // Esc、Delete、方向键才归画布与抽屉，不会落到被盖住的资料库墙上。
+    // 掛上時焦點不在任何地方（點的那顆按鈕跟著上一頁一起卸掉了：面板的「展開整頁」、細紙帶、換頁）：接過焦點，
+    // Esc、Delete、方向鍵才歸畫布與抽屜，不會落到被蓋住的資料庫牆上。
     useEffect(() => {
         const active = document.activeElement;
         if (!active || active === document.body || active.closest('.scratchpad-drawer.is-panel')) scrollRef.current?.focus({ preventScroll: true });
     }, []);
 
-    // 卸载时还在等的长按计时器。
+    // 解除安裝時還在等的長按計時器。
     useEffect(() => () => {
         if (pressRef.current?.longPress) window.clearTimeout(pressRef.current.longPress);
     }, []);
@@ -341,12 +341,12 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         else motions.current.delete(key);
     }, []);
 
-    // 只在浮动菜单出来时才要（框选途中每帧都换选择，不跟着把整块画布的条目过滤一遍）；Delete 键自己现算。
+    // 只在浮動選單出來時才要（框選途中每幀都換選擇，不跟著把整塊畫布的條目過濾一遍）；Delete 鍵自己現算。
     const selectedEntries = useMemo(() => (menu ? entries.filter(entry => selected.has(entry.key)) : []), [entries, menu, selected]);
 
-    // —— 卡片：点击选择、拖动排序 ——
+    // —— 卡片：點選選擇、拖動排序 ——
 
-    /** 一次拖动结束（放下、取消都算）：收起拖动状态，告诉调用方。 */
+    /** 一次拖動結束（放下、取消都算）：收起拖動狀態，告訴呼叫方。 */
     const endDrag = useCallback(() => {
         const wasDragging = dragRef.current !== null;
         dragRef.current = null;
@@ -354,11 +354,11 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         if (wasDragging) latest.current.onDragEnd?.();
     }, []);
 
-    /** 按下的卡（和同组选中的）开始跟着指针走。 */
+    /** 按下的卡（和同組選中的）開始跟著指標走。 */
     const startDrag = useCallback((press: Press) => {
         const { groupOf: groupsByKey, selected: chosen } = latest.current;
         press.dragging = true;
-        // 拖的是选中的卡：同组选中的一起走；否则只拖这一张，并把选择换成它。
+        // 拖的是選中的卡：同組選中的一起走；否則只拖這一張，並把選擇換成它。
         const group = groupsByKey.get(press.entry.key);
         const moving = chosen.has(press.entry.key) && group
             ? new Set(group.entries.filter(entry => chosen.has(entry.key)).map(entry => entry.key))
@@ -372,7 +372,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         latest.current.onDragStart?.();
     }, []);
 
-    /** 被拖的卡跟到指针下，落点变了才 set。 */
+    /** 被拖的卡跟到指標下，落點變了才 set。 */
     const followPointer = useCallback((press: Press, clientX: number, clientY: number) => {
         const { groupOf: groupsByKey, columns: columnCount, spacing: gaps } = latest.current;
         const grid = gridRefs.current.get(press.groupKey);
@@ -381,7 +381,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         if (!grid || !group || !current) return;
         const point = clientToLocal(grid, { x: clientX, y: clientY }, latest.current.tilt);
         const topLeft = { x: point.x - press.grab.x, y: point.y - press.grab.y };
-        // 被拖的卡：按下的那张在指针下，同组其余选中的错开叠在它后面。
+        // 被拖的卡：按下的那張在指標下，同組其餘選中的錯開疊在它後面。
         current.stack.forEach((key, order) => {
             const motion = motions.current.get(key);
             motion?.x.set(topLeft.x + order * STACK_OFFSET);
@@ -397,7 +397,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
     const handleCardPointerDown = useCallback((entry: CanvasEntry, event: React.PointerEvent<HTMLDivElement>) => {
         if (event.button !== 0) return;
         event.stopPropagation();
-        // 已经有一根手指（或一个指针）按着：第二根不接，否则先按的那根的移动与抬起都对不上号，拖着的卡就停在半空。
+        // 已經有一根手指（或一個指標）按著：第二根不接，否則先按的那根的移動與抬起都對不上號，拖著的卡就停在半空。
         if (pressRef.current && pressRef.current.pointerId !== event.pointerId) return;
         const group = groupOf.get(entry.key);
         const motion = motions.current.get(entry.key);
@@ -421,9 +421,9 @@ function ScratchpadCanvas<E extends CanvasEntry>({
             event.currentTarget.setPointerCapture(event.pointerId);
             return;
         }
-        // 不能拖的画布：手指点一下只是选择，不等长按。
+        // 不能拖的畫布：手指點一下只是選擇，不等長按。
         if (!latest.current.onMove) return;
-        // 手指：按住不动才拿起来（触屏的指针本来就隐式捕获在按下的元素上）。
+        // 手指：按住不動才拿起來（觸屏的指標本來就隱式捕獲在按下的元素上）。
         press.longPress = window.setTimeout(() => {
             press.longPress = undefined;
             if (pressRef.current !== press) return;
@@ -436,7 +436,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
     const handleCardPointerMove = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
         const press = pressRef.current;
         if (!press || press.pointerId !== event.pointerId) return;
-        // 鼠标的主键已经松开了（松手时卡片被卸掉、没收到 pointerup）：这一下按压作废，不能没按键还跟着指针拖。
+        // 滑鼠的主鍵已經鬆開了（鬆手時卡片被卸掉、沒收到 pointerup）：這一下按壓作廢，不能沒按鍵還跟著指標拖。
         if (!press.isTouch && (event.buttons & 1) === 0) {
             pressRef.current = null;
             if (press.dragging) endDrag();
@@ -445,7 +445,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         if (!press.dragging) {
             const distance = Math.hypot(event.clientX - press.start.x, event.clientY - press.start.y);
             if (press.isTouch) {
-                // 还没拿起来手指就划开了：那是在滚动，这一下既不拖也不算点击。
+                // 還沒拿起來手指就劃開了：那是在滾動，這一下既不拖也不算點選。
                 if (distance >= TOUCH_SLOP) {
                     if (press.longPress) window.clearTimeout(press.longPress);
                     pressRef.current = null;
@@ -453,7 +453,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
                 return;
             }
             if (distance < DRAG_THRESHOLD) return;
-            // 不能拖的画布：按着走开的这一下既不拖也不算点击。
+            // 不能拖的畫布：按著走開的這一下既不拖也不算點選。
             if (!latest.current.onMove) {
                 pressRef.current = null;
                 return;
@@ -474,7 +474,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
             if (current) latest.current.onMove?.(current.groupKey, [...current.moving], current.dropIndex);
             return;
         }
-        // 点击：选择。
+        // 點選：選擇。
         const key = press.entry.key;
         if (press.modifiers.shift && anchorRef.current && groupOf.get(anchorRef.current) === groupOf.get(key)) {
             const groupEntries = groupOf.get(key)!.entries;
@@ -485,14 +485,14 @@ function ScratchpadCanvas<E extends CanvasEntry>({
             return;
         }
         anchorRef.current = key;
-        // 「时刻」页：单击是打开这一首（不带修饰键；触屏上已经有选中的卡时仍是加选 / 取消）。
+        // 「時刻」頁：單擊是開啟這一首（不帶修飾鍵；觸屏上已經有選中的卡時仍是加選 / 取消）。
         const activate = latest.current.onActivate;
         if (activate && !press.modifiers.toggle && !press.modifiers.shift && !(press.isTouch && latest.current.selected.size > 0)) {
             activate(press.entry as E);
             return;
         }
         setSelected(current => {
-            // Ctrl 单击切换；手指点的，已经有选中的卡时也是切换（触屏多选）。
+            // Ctrl 單擊切換；手指點的，已經有選中的卡時也是切換（觸屏多選）。
             if (!press.modifiers.toggle && !(press.isTouch && current.size > 0)) return new Set([key]);
             const next = new Set(current);
             if (next.has(key)) next.delete(key);
@@ -507,7 +507,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         endDrag();
     }, [endDrag]);
 
-    // —— 空白处：框选 ——
+    // —— 空白處：框選 ——
 
     const contentPoint = (event: { clientX: number; clientY: number }) => (
         clientToLocal(contentRef.current!, { x: event.clientX, y: event.clientY }, tilt)
@@ -515,10 +515,10 @@ function ScratchpadCanvas<E extends CanvasEntry>({
 
     const handleCanvasPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
         if (event.button !== 0 || !contentRef.current) return;
-        // 手指在空白处是滚动（touch-action: pan-y），不框选。
+        // 手指在空白處是滾動（touch-action: pan-y），不框選。
         if (event.pointerType === 'touch') return;
         if ((event.target as HTMLElement).closest('button, .scratchpad-card')) return;
-        // 按在滚动条上（Chromium 也派发 pointerdown）：是滚动，不框选，也不清掉选择。
+        // 按在捲軸上（Chromium 也派發 pointerdown）：是滾動，不框選，也不清掉選擇。
         const scroller = scrollRef.current;
         if (scroller && clientToLocal(scroller, { x: event.clientX, y: event.clientY }, tilt).x >= scroller.clientWidth) return;
         scrollRef.current?.focus({ preventScroll: true });
@@ -528,7 +528,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
             start: contentPoint(event),
             base: additive ? selected : new Set(),
             moved: false,
-            // 空着的地方点一下、又没有选中什么：收回（同 Esc，用户要的「点空白处退出」）。组头不算空着的地方。
+            // 空著的地方點一下、又沒有選中什麼：收回（同 Esc，使用者要的「點空白處退出」）。組頭不算空著的地方。
             collapses: !additive && selected.size === 0 && !(event.target as HTMLElement).closest('.scratchpad-group-header'),
             grids: groups.flatMap(group => {
                 const grid = gridRefs.current.get(group.key);
@@ -541,14 +541,14 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         event.currentTarget.setPointerCapture(event.pointerId);
     };
 
-    /** 按指针这一刻的位置更新框和选择。读一次内容的外框、写一次框的样式、至多 set 一次选择。 */
+    /** 按指標這一刻的位置更新框和選擇。讀一次內容的外框、寫一次框的樣式、至多 set 一次選擇。 */
     const applyMarquee = (marquee: Marquee, client: { clientX: number; clientY: number }) => {
         const point = contentPoint(client);
         if (!marquee.moved && Math.hypot(point.x - marquee.start.x, point.y - marquee.start.y) < DRAG_THRESHOLD) return;
         if (!marquee.moved) setIsBoxSelecting(true);
         marquee.moved = true;
         const box = marqueeRef.current;
-        // 框就是内容坐标里两点围成的矩形（起点按内容坐标记着，滚动过也对得上）；纸斜着时它跟着纸斜。
+        // 框就是內容座標裡兩點圍成的矩形（起點按內容座標記著，滾動過也對得上）；紙斜著時它跟著紙斜。
         const rect = rectFromPoints(marquee.start, point);
         const hits = (cardBox: Rect) => rectsIntersect(rect, cardBox);
         if (box) {
@@ -566,7 +566,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         setSelected(current => (sameSet(current, next) ? current : next));
     };
 
-    // 指针事件只记下位置，下一帧再算：一帧里来多少次都只重算、重渲染一次。
+    // 指標事件只記下位置，下一幀再算：一幀裡來多少次都只重算、重渲染一次。
     const handleCanvasPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
         const marquee = marqueeStateRef.current;
         if (!marquee || marquee.pointerId !== event.pointerId) return;
@@ -583,33 +583,33 @@ function ScratchpadCanvas<E extends CanvasEntry>({
     const handleCanvasPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
         const marquee = marqueeStateRef.current;
         if (!marquee || marquee.pointerId !== event.pointerId) return;
-        // 还没轮到的最后一次移动先补上：松手那一刻框到哪就选到哪。
+        // 還沒輪到的最後一次移動先補上：鬆手那一刻框到哪就選到哪。
         if (marquee.frame) cancelAnimationFrame(marquee.frame);
         if (marquee.pending) applyMarquee(marquee, marquee.pending);
         marqueeStateRef.current = null;
         setIsBoxSelecting(false);
         if (marqueeRef.current) marqueeRef.current.hidden = true;
-        // 在空白处点一下（没拖）：取消选择；本来就没选中什么时收回（同 Esc）。
+        // 在空白處點一下（沒拖）：取消選擇；本來就沒選中什麼時收回（同 Esc）。
         if (marquee.moved) return;
         if (marquee.collapses) onEscape();
         else if (marquee.base.size === 0) setSelected(new Set());
     };
 
-    // 卸载时还在等的那一帧。
+    // 解除安裝時還在等的那一幀。
     useEffect(() => () => {
         const marquee = marqueeStateRef.current;
         if (marquee?.frame) cancelAnimationFrame(marquee.frame);
     }, []);
 
-    // 长按在有的浏览器上还会弹出系统菜单（复制图片、选文字）：拿卡片的那一下不要它。
+    // 長按在有的瀏覽器上還會彈出系統選單（複製圖片、選文字）：拿卡片的那一下不要它。
     const handleContextMenu = (event: React.MouseEvent<HTMLDivElement>) => {
         if (pressRef.current?.isTouch || dragRef.current) event.preventDefault();
     };
 
-    // —— 选中后的浮动菜单 ——
+    // —— 選中後的浮動選單 ——
 
-    // 落在选中卡片的外框上方；上方在看得见的范围里放不下时放到下方；外框整个在视口外（或比视口还高）时贴着视口的
-    // 上沿或下沿，总之看得见、够得着。拖动、框选进行中先收起来。
+    // 落在選中卡片的外框上方；上方在看得見的範圍裡放不下時放到下方；外框整個在視口外（或比視口還高）時貼著視口的
+    // 上沿或下沿，總之看得見、夠得著。拖動、框選進行中先收起來。
     useLayoutEffect(() => {
         const content = contentRef.current;
         const scroller = scrollRef.current;
@@ -635,7 +635,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
             return;
         }
         const box: Rect = union;
-        // 看得见的那一段，内容坐标（内容挂在滚动容器里，滚过的量就是看得见的顶边）。
+        // 看得見的那一段，內容座標（內容掛在滾動容器裡，滾過的量就是看得見的頂邊）。
         const viewTop = scroller.scrollTop - content.offsetTop;
         const viewBottom = viewTop + scroller.clientHeight;
         const centerX = (box.left + box.right) / 2;
@@ -654,7 +654,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         ));
     }, [columns, drag, groups, isBoxSelecting, selected, spacing, viewTick]);
 
-    // 横向：以选中外框的中线居中，但不超出画布内容的左右边（菜单宽度要画出来才量得到）。
+    // 橫向：以選中外框的中線居中，但不超出畫布內容的左右邊（選單寬度要畫出來才量得到）。
     useLayoutEffect(() => {
         const element = menuRef.current;
         const content = contentRef.current;
@@ -664,7 +664,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
         element.style.left = `${left}px`;
     }, [menu, selected.size, viewTick]);
 
-    // —— 键盘 ——
+    // —— 鍵盤 ——
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
         if (event.key === 'Escape') {
@@ -690,7 +690,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
 
     const menuButtons = menu ? selectionActions(selectedEntries) : [];
 
-    // 跳到栏：一组一项（只有一组、给了 chunk 时一段一项）；上下沿按量到的网格顶边算（还没量到的组不列）。
+    // 跳到欄：一組一項（只有一組、給了 chunk 時一段一項）；上下沿按量到的網格頂邊算（還沒量到的組不列）。
     const jumpTargets = useMemo(() => {
         if (!side) return [];
         const targets: JumpTarget[] = [];
@@ -721,7 +721,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
             }
             const box = span(group.key, 0, Math.max(0, group.entries.length - 1));
             if (!box) continue;
-            // 组头也算这一项：跳过去时组名露在顶上。
+            // 組頭也算這一項：跳過去時組名露在頂上。
             targets.push({
                 id: group.key, groupKey: group.key, index: 0, count: group.entries.length, holdsFocus: focusIndex >= 0,
                 label: group.jumpLabel ?? group.label, top: box.top - 44, bottom: box.bottom,
@@ -756,7 +756,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
                 <div
                     ref={contentRef}
                     className="scratchpad-canvas-content"
-                    // 左右留白跟着空隙走：时间轴第一列前面的节点要伸出网格。
+                    // 左右留白跟著空隙走：時間軸第一列前面的節點要伸出網格。
                     style={spacing.edge === undefined ? undefined : { paddingLeft: spacing.edge, paddingRight: spacing.edge }}
                 >
                     {groups.map(group => {
@@ -792,11 +792,11 @@ function ScratchpadCanvas<E extends CanvasEntry>({
                                 >
                                     {group.entries.map((entry, index) => {
                                         const isMoving = Boolean(drag?.moving.has(entry.key));
-                                        // 一起挪、但不在叠起来的那几张里的卡：拖动期间不画。
+                                        // 一起挪、但不在疊起來的那幾張裡的卡：拖動期間不畫。
                                         if (isMoving && !drag?.stack.includes(entry.key)) return null;
                                         const slot = slotPosition(preview?.get(entry.key) ?? index, columns, spacing);
-                                        // 只挂看得见的那一档附近的卡片；被拖的卡总在。网格顶边还没量到时（刚打开、刚多出一组）
-                                        // 一张都不挂：layout effect 量完会同步重渲染，画出来之前就补上了，长队列不会先全挂一遍。
+                                        // 只掛看得見的那一檔附近的卡片；被拖的卡總在。網格頂邊還沒量到時（剛開啟、剛多出一組）
+                                        // 一張都不掛：layout effect 量完會同步重渲染，畫出來之前就補上了，長佇列不會先全掛一遍。
                                         if (!isMoving) {
                                             if (gridTop === undefined) return null;
                                             const top = gridTop + slot.y;
@@ -838,7 +838,7 @@ function ScratchpadCanvas<E extends CanvasEntry>({
                             role="toolbar"
                             aria-label={t('scratchpad.selectedCount', { count: selected.size })}
                             data-testid="scratchpad-selection-menu"
-                            // 菜单上按下不是在空白处按下：不框选，也不清掉选择。
+                            // 選單上按下不是在空白處按下：不框選，也不清掉選擇。
                             onPointerDown={event => event.stopPropagation()}
                         >
                             <span className="scratchpad-selection-count">{t('scratchpad.selectedCount', { count: selected.size })}</span>

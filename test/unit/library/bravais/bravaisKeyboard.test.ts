@@ -5,8 +5,8 @@ import { findAdjacentSlot } from '@/library/suites/bravais/bravaisNavigation';
 import { resolveFocusReflow } from '@/library/suites/bravais/bravaisDisplay';
 
 // test/unit/library/bravais/bravaisKeyboard.test.ts
-// 墙上的按键规则（设计稿 §7.6）：只认不可打印键、修饰键组合只处理 Alt+Enter 一族、Esc 不响应长按；Esc 阶梯每次一级；
-// 方向键在绝对块坐标的墙上走到相邻的有内容磁贴，聚焦卡所在块按让位后的矩形走。
+// 牆上的按鍵規則（設計稿 §7.6）：只認不可列印鍵、修飾鍵組合只處理 Alt+Enter 一族、Esc 不響應長按；Esc 階梯每次一級；
+// 方向鍵在絕對塊座標的牆上走到相鄰的有內容磁貼，聚焦卡所在塊按讓位後的矩形走。
 
 const metrics = { cellSize: 128, gap: 8 };
 const key = (input: Partial<BravaisKeyInput> & { key: string }): BravaisKeyInput => ({
@@ -58,7 +58,7 @@ describe('resolveEscapeStep', () => {
         expect(resolveEscapeStep({ ...all, hasForm: false, hasFocusCard: false, hasKeyboardFocus: false })).toBe('panel');
         expect(resolveEscapeStep({ hasFocusCard: false, hasKeyboardFocus: false, hasQuery: true, canGoBack: true })).toBe('query');
         expect(resolveEscapeStep({ hasFocusCard: false, hasKeyboardFocus: false, canGoBack: true })).toBe('back');
-        // 首页没有 onBack：最后一级什么都不做（不吞掉 Esc）。
+        // 首頁沒有 onBack：最後一級什麼都不做（不吞掉 Esc）。
         expect(resolveEscapeStep({ hasFocusCard: false, hasKeyboardFocus: false, canGoBack: false })).toBeNull();
     });
 

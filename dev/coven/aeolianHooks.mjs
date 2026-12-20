@@ -6,21 +6,21 @@ import { canClose } from '../../.github/scripts/triage/lib/guards.mjs';
 import { summarizeTimeline } from '../../.github/scripts/triage/lib/model.mjs';
 import { prepareBodyForLlm, scrubCredentials } from '../../.github/scripts/triage/lib/sanitize.mjs';
 // dev/coven/aeolianHooks.mjs
-// Aeolian 的 Folia 部分（适配层的 aeolian 段）：两个角色（worker、reviewer）提示里的项目片段、送进模型前的正文压缩和凭据擦除、
-// 分类机器人（.github/scripts/triage/）已有结论的摘要，以及关闭前的护栏。清洗和护栏直接用分类机器人的那一份，
-// 已知问题从它的登录诊断表（login-playbook.json）和超范围主题生成，不另抄一份。
+// Aeolian 的 Folia 部分（適配層的 aeolian 段）：兩個角色（worker、reviewer）提示裡的專案片段、送進模型前的正文壓縮和憑據擦除、
+// 分類機器人（.github/scripts/triage/）已有結論的摘要，以及關閉前的護欄。清洗和護欄直接用分類機器人的那一份，
+// 已知問題從它的登入診斷表（login-playbook.json）和超範圍主題生成，不另抄一份。
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const readJson = file => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
 
 let cached = null;
-/** 分类机器人的配置和登录诊断表（只读，进程内读一次）。 */
+/** 分類機器人的配置和登入診斷表（只讀，程序內讀一次）。 */
 function triage() {
     cached ??= { config: readJson('.github/triage/config.json'), playbook: readJson('.github/triage/login-playbook.json') };
     return cached;
 }
 
-/** worker 读的正文比分类机器人宽：它要真的回答问题，报错栈和复现步骤要多留一些。 */
+/** worker 讀的正文比分類機器人寬：它要真的回答問題，報錯棧和復現步驟要多留一些。 */
 const PREPARE_LIMITS = { headChars: 8000, tailChars: 2000, codeBlockMaxLines: 80 };
 
 export function knownIssues() {
@@ -33,7 +33,7 @@ export function knownIssues() {
     return [...causes, ...outOfScope].join('\n');
 }
 
-/** 分类机器人在这个 issue 上已经给出的结论（它的隐藏标记里存着）。 */
+/** 分類機器人在這個 issue 上已經給出的結論（它的隱藏標記裡存著）。 */
 export function triageFacts(comments) {
     const { config } = triage();
     const found = findBotComment(comments, config.botLogin, 'triage');
@@ -52,8 +52,8 @@ export function triageFacts(comments) {
 }
 
 /**
- * 关闭前的护栏：分类机器人的 canClose，理由 aeolian。维护者是作者、有 assignee 或 milestone、锁定、重开过、
- * 机器人关过、带 announcement / bot: skip 的都不关，停下来等维护者。
+ * 關閉前的護欄：分類機器人的 canClose，理由 aeolian。維護者是作者、有 assignee 或 milestone、鎖定、重開過、
+ * 機器人關過、帶 announcement / bot: skip 的都不關，停下來等維護者。
  */
 export function canCloseForAeolian({ issue, verdict, timeline, requestedBy }) {
     const { config } = triage();
@@ -65,14 +65,14 @@ export function canCloseForAeolian({ issue, verdict, timeline, requestedBy }) {
     return canClose({
         reason: 'aeolian', issue: normalized, history: { ...history, maintainerCommented: false },
         evidence: { verdict: verdict.verdict, requestedBy, replied: true },
-        // 干跑时由 tracker 不写，这里照真跑判断，干跑的日志才看得出真跑会不会关
+        // 幹跑時由 tracker 不寫，這裡照真跑判斷，幹跑的日誌才看得出真跑會不會關
         mode: 'live', closesSoFar: 0, config,
     });
 }
 
 export const aeolianHooks = {
     prompts: {
-        // worker：第一轮判断、写契约、实现，之后的轮次按问题接着改
+        // worker：第一輪判斷、寫契約、實現，之後的輪次按問題接著改
         worker: () => ({
             about: 'Folia 是一个中文为主的音乐播放器（Electron 桌面版为主，也有自行部署的网页版），支持本地音乐库、Navidrome 和网易云、QQ 音乐、酷狗等在线音源，以歌词可视化（多种歌词样式）为特色。在线音源以音源模组的形式放在 `sources/<id>/`，模组 API 叫 Folium。',
             reading: [
@@ -117,7 +117,7 @@ export const aeolianHooks = {
                 '- 加 `eslint-disable`。',
             ].join('\n'),
         }),
-        // reviewer：外部 PR 先只读地看（screen）、评审 PR（reviewChecks）、复核 worker 的改动（evaluateChecks）
+        // reviewer：外部 PR 先只讀地看（screen）、評審 PR（reviewChecks）、複核 worker 的改動（evaluateChecks）
         reviewer: () => ({
             reading: [
                 '- `docs/repository-layout.md`：目录、模块边界、提交和测试的规矩。',

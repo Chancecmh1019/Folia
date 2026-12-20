@@ -15,18 +15,18 @@ import {
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/library/scratchpad.target.ts
-// 速记簿：从左缘滑出来的歌曲暂存区。
+// 速記簿：從左緣滑出來的歌曲暫存區。
 //
-// 单独成目标的理由：入口全藏在悬停后面（磁贴、曲目行、搜索结果右上角的那颗只在指针停着时出现），
-// 标签平时只是左缘一个小而半透明的记号，指针移到左缘上部才展开；放进去的歌不进播放队列，处理过也不会自己消失；
-// 分组按的是来源而不是出处，因为一个歌单只收一个来源的歌；展开整页里的拖动只在组内、松手吸附。
-// 这些在画面上都看不出来。
+// 單獨成目標的理由：入口全藏在懸停後面（磁貼、曲目行、搜尋結果右上角的那顆只在指標停著時出現），
+// 標籤平時只是左緣一個小而半透明的記號，指標移到左緣上部才展開；放進去的歌不進播放佇列，處理過也不會自己消失；
+// 分組按的是來源而不是出處，因為一個歌單隻收一個來源的歌；展開整頁裡的拖動只在組內、鬆手吸附。
+// 這些在畫面上都看不出來。
 //
-// 几何来自 scratchpad.geometry，和 scratchpad.surface.tsx 画的是同一组数。
+// 幾何來自 scratchpad.geometry，和 scratchpad.surface.tsx 畫的是同一組數。
 
 const page = {
     kind: 'synthetic',
-    // aspect 是 900 ÷ 1440：画的是一整页，抽屉和画布按它们在页面里的真实比例盖在上面。
+    // aspect 是 900 ÷ 1440：畫的是一整頁，抽屜和畫布按它們在頁面裡的真實比例蓋在上面。
     rect: { left: 0.5, top: 0.09, width: 0.6, height: 0.6, aspect: 0.625, anchorX: 'center' },
     role: 'surface',
     surfaceKind: 'scratchpad',
@@ -61,7 +61,7 @@ const anchors = {
     selection: region('canvas', C.menu, 'ponder.anchors.scratchpad.selection'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：指针停在一张歌曲磁贴上，右上角出两颗；点左边那颗，这首就进了速记簿，把手上多出首数。 */
+/** 第一章：指標停在一張歌曲磁貼上，右上角出兩顆；點左邊那顆，這首就進了速記簿，把手上多出首數。 */
 const collect: PonderSceneScript = {
     id: 'scratchpad-collect',
     titleKey: 'ponder.scenes.scratchpadCollect',
@@ -107,7 +107,7 @@ const collect: PonderSceneScript = {
     ],
 };
 
-/** 第二章：打开抽屉。按来源分组；组头和每一行右端的按钮；最底下一排；第二页播放历史。 */
+/** 第二章：開啟抽屜。按來源分組；組頭和每一行右端的按鈕；最底下一排；第二頁播放歷史。 */
 const drawer: PonderSceneScript = {
     id: 'scratchpad-drawer',
     titleKey: 'ponder.scenes.scratchpadDrawer',
@@ -124,7 +124,7 @@ const drawer: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readOpen' },
 
-        // 标签本身可以长按拖动上下挪，松手存进设置里的「悬浮标签高度」。
+        // 標籤本身可以長按拖動上下挪，鬆手存進設定裡的「懸浮標籤高度」。
         { kind: 'highlight', id: 'markHandleDrag', anchor: 'handle', intensity: [0, 0.9], durationMs: 420, keyframe: true },
         {
             kind: 'caption', id: 'handleDrag',
@@ -182,7 +182,7 @@ const drawer: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readHistory' },
 
-        // 不点页签也能换页：Tab 往后、Shift + Tab 往前（四页轮着走）。这里按 Shift + Tab 从播放历史回到速记簿。
+        // 不點頁籤也能換頁：Tab 往後、Shift + Tab 往前（四頁輪著走）。這裡按 Shift + Tab 從播放歷史回到速記簿。
         { kind: 'highlight', id: 'dimHistoryTab', anchor: 'historyTab', intensity: [0.8, 0], durationMs: 300, keyframe: true },
         { kind: 'keypress', id: 'shiftTabKey', keys: ['Shift Tab'], at: 'bottom', durationMs: 1000, withPrevious: true },
         { kind: 'surfaceState', id: 'backToNotes', anchor: 'page', state: 'drawer', durationMs: 420 },
@@ -195,7 +195,7 @@ const drawer: PonderSceneScript = {
     ],
 };
 
-/** 第三章：展开成画布。组内拖动、松手吸附；在空白处拖出框来多选，最底下一排换成对选中的那几颗。 */
+/** 第三章：展開成畫布。組內拖動、鬆手吸附；在空白處拖出框來多選，最底下一排換成對選中的那幾顆。 */
 const canvas: PonderSceneScript = {
     id: 'scratchpad-canvas',
     titleKey: 'ponder.scenes.scratchpadCanvas',
@@ -250,7 +250,7 @@ export default {
     titleKey: 'ponder.targets.scratchpad',
     category: 'browsing',
     summaryKey: 'ponder.summaries.scratchpad',
-    // 左缘的把手和打开的抽屉（含展开成的画布）都挂 data-ponder="scratchpad"。
+    // 左緣的把手和開啟的抽屜（含展開成的畫布）都掛 data-ponder="scratchpad"。
     hoverSelector: '[data-ponder="scratchpad"]',
     relatedTargetIds: ['command-palette'],
     scenes: [collect, drawer, canvas],

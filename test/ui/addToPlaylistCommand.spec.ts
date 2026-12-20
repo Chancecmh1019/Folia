@@ -2,13 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 import { installBaseState, localImportFixture, mockKugouApi, openApp } from './helpers/appFixtures';
 
 // test/ui/addToPlaylistCommand.spec.ts
-// 歌单选择器从 UnifiedPanel 里搬了出来，于是有两条都必须成立：命令能在面板关着的时候
-// 把它拉起来，而面板上那颗星仍然照常工作——星星的可用性现在由搬出去的宿主发布，
-// 宿主没挂上的话它会安静地消失。
+// 歌單選擇器從 UnifiedPanel 裡搬了出來，於是有兩條都必須成立：命令能在面板關著的時候
+// 把它拉起來，而面板上那顆星仍然照常工作——星星的可用性現在由搬出去的宿主釋出，
+// 宿主沒掛上的話它會安靜地消失。
 
 const dialog = (page: Page) => page.getByText('Add to Playlist', { exact: true });
 
-/** 直接写 store：这里验的是选择器的归属，不是本地库的导入流程。 */
+/** 直接寫 store：這裡驗的是選擇器的歸屬，不是本地庫的匯入流程。 */
 const seedLocalSong = (page: Page) => page.evaluate(async () => {
     const storeModulePath = '/src/stores/usePlaybackStore.ts';
     const { usePlaybackStore } = await import(storeModulePath);
@@ -49,7 +49,7 @@ test('a shortcut opens the picker with the panel closed', async ({ page }) => {
         return dialog(page).count();
     }).toBeGreaterThan(0);
 
-    // 没有导航、没有开面板——这正是「全局可用」要保证的。
+    // 沒有導航、沒有開面板——這正是「全域性可用」要保證的。
     const view = await page.evaluate(async () => {
         const storeModulePath = '/src/stores/useAppViewStore.ts';
         const { useAppViewStore } = await import(storeModulePath);
@@ -61,7 +61,7 @@ test('a shortcut opens the picker with the panel closed', async ({ page }) => {
 
 test('the panel star still reaches the same dialog', async ({ page }) => {
     await openLocalLibrary(page);
-    // 面板只长在播放页上，所以先过去；切页会重放它自己的恢复流程，所以歌曲在那之后再放。
+    // 面板只長在播放頁上，所以先過去；切頁會重放它自己的恢復流程，所以歌曲在那之後再放。
     await page.getByRole('button', { name: 'Back to Player' }).first().click();
     await page.waitForTimeout(1200);
     await seedLocalSong(page);
@@ -73,13 +73,13 @@ test('the panel star still reaches the same dialog', async ({ page }) => {
         useAppViewStore.getState().setIsPanelOpen(true);
     });
 
-    // 星星的可用性由搬出去的宿主发布；宿主没挂上的话它根本不会出现。
-    // 它只在指针停在封面上时才露出来，所以先悬停。
+    // 星星的可用性由搬出去的宿主釋出；宿主沒掛上的話它根本不會出現。
+    // 它只在指標停在封面上時才露出來，所以先懸停。
     const star = page.getByRole('button', { name: 'Add to Playlist' });
     await expect(star).toBeAttached();
     await expect(star).toBeEnabled();
-    // 通过 DOM 触发而不是真实指针：这颗星藏在封面的悬停层里，那层的显隐是本次没有改动的
-    // 既有 UI。这里要验的是它按下去之后还连着谁。
+    // 通過 DOM 觸發而不是真實指標：這顆星藏在封面的懸停層裡，那層的顯隱是本次沒有改動的
+    // 既有 UI。這裡要驗的是它按下去之後還連著誰。
     await star.evaluate(node => (node as HTMLElement).click());
 
     await expect(dialog(page)).toBeVisible();

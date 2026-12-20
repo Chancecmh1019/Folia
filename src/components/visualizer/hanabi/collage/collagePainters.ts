@@ -6,14 +6,14 @@ import type { PixiModule } from '../types';
 import { CANDY, CANDY_INK, HANABI_FALLBACK_ICON, type PatchPattern, type StickerShape, type StripStyle, type TapePattern } from './collagePlan';
 
 // src/components/visualizer/hanabi/collage/collagePainters.ts
-// 拼贴件的纹理：在 Canvas 2D 上画好（带白边、硬阴影、花纹），按渲染倍率画，按 key 缓存在一个场景单元里，单元销毁时一起释放。
-// 贴纸是「模切贴纸」的样子：形状 + 一圈粗白边 + 偏移的浅阴影；胶带半透明、两端锯齿；拟声字用圆体粗字。
-// 装饰带是可以平铺的一节：胶片（齿孔挖空、一格格粉彩画面）、剪切线（一段虚线）、蕾丝花边（一个波浪 + 孔眼），
-// 沿带子方向重复；剪切线另有一把剪刀。
-// 图标贴纸：主题的 lucide 图标按 SVG 节点画进画布（Path2D 直接吃 path 的 d），一圈粗白边 + 浅阴影 + 彩色描线。
-// 颜色直接画进纹理（白边、深色字不能跟着 tint 变），所以 key 里带颜色；同一首歌里重复的组合不多。
+// 拼貼件的紋理：在 Canvas 2D 上畫好（帶白邊、硬陰影、花紋），按渲染倍率畫，按 key 快取在一個場景單元裡，單元銷燬時一起釋放。
+// 貼紙是「模切貼紙」的樣子：形狀 + 一圈粗白邊 + 偏移的淺陰影；膠帶半透明、兩端鋸齒；擬聲字用圓體粗字。
+// 裝飾帶是可以平鋪的一節：膠片（齒孔挖空、一格格粉彩畫面）、剪下線（一段虛線）、蕾絲花邊（一個波浪 + 孔眼），
+// 沿帶子方向重複；剪下線另有一把剪刀。
+// 圖示貼紙：主題的 lucide 圖示按 SVG 節點畫進畫布（Path2D 直接吃 path 的 d），一圈粗白邊 + 淺陰影 + 彩色描線。
+// 顏色直接畫進紋理（白邊、深色字不能跟著 tint 變），所以 key 裡帶顏色；同一首歌裡重複的組合不多。
 
-/** 装饰字用的圆体：系统里有就用，没有回落到主题字体。 */
+/** 裝飾字用的圓體：系統裡有就用，沒有回落到主題字型。 */
 export const POP_FONT_FAMILIES = '"M PLUS Rounded 1c", "Zen Maru Gothic", "Kosugi Maru", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "Yu Gothic UI", "Meiryo UI", "Microsoft YaHei UI"';
 
 type Context2D = CanvasRenderingContext2D;
@@ -23,24 +23,24 @@ const css = (color: number, alpha = 1) => `rgba(${(color >> 16) & 255},${(color 
 export interface CollageTextureCache {
     sticker: (shape: StickerShape, color: number, label: string | null) => Texture;
     tape: (color: number, pattern: TapePattern) => Texture;
-    /** 纸片 / 窗口的花纹小格（白色，靠 tint 上色；平铺用）。 */
+    /** 紙片 / 視窗的花紋小格（白色，靠 tint 上色；平鋪用）。 */
     pattern: (pattern: Exclude<PatchPattern, 'plain'>) => Texture;
-    /** 装饰带沿长度方向平铺的一节（纹理的高 = 带子的粗细）。 */
+    /** 裝飾帶沿長度方向平鋪的一節（紋理的高 = 帶子的粗細）。 */
     strip: (style: StripStyle, color: number, thickness: number) => Texture;
-    /** 剪切线的剪刀（尖朝 +x），边长约是线粗的 2.3 倍。 */
+    /** 剪下線的剪刀（尖朝 +x），邊長約是線粗的 2.3 倍。 */
     scissors: (thickness: number) => Texture;
-    /** 重复字的一个单元：空心描边字（或淡的实心字）+ 间隔。 */
+    /** 重複字的一個單元：空心描邊字（或淡的實心字）+ 間隔。 */
     echo: (text: string, color: number, size: number, axis: 'x' | 'y') => Texture;
-    /** 粗字贴纸（开场标题卡的曲名）：彩色粗字 + 粗白边 + 深色硬阴影。 */
+    /** 粗字貼紙（開場標題卡的曲名）：彩色粗字 + 粗白邊 + 深色硬陰影。 */
     sound: (text: string, color: number, size: number) => Texture;
-    /** 图标贴纸：lucide 图标（导出名，须已加载）+ 粗白边；边长 size。图标取不到时退回花。 */
+    /** 圖示貼紙：lucide 圖示（匯出名，須已載入）+ 粗白邊；邊長 size。圖示取不到時退回花。 */
     icon: (name: string, color: number, size: number) => Texture;
-    /** 标签：圆角胶囊里一行小字。 */
+    /** 標籤：圓角膠囊裡一行小字。 */
     label: (text: string, color: number, size: number) => Texture;
     destroy: () => void;
 }
 
-/** 贴纸纹理的基准边长（逻辑像素）；精灵按需要的尺寸缩放。 */
+/** 貼紙紋理的基準邊長（邏輯畫素）；精靈按需要的尺寸縮放。 */
 export const STICKER_PX = 112;
 
 const pathHeart = (context: Context2D, c: number, r: number) => {
@@ -88,7 +88,7 @@ const pathCloud = (context: Context2D, c: number, r: number) => {
 };
 
 const pathRibbon = (context: Context2D, c: number, r: number) => {
-    // 蝴蝶结：两片圆角三角 + 中间的结。
+    // 蝴蝶結：兩片圓角三角 + 中間的結。
     context.moveTo(c, c);
     context.bezierCurveTo(c - r * 0.5, c - r * 0.75, c - r * 1.05, c - r * 0.55, c - r * 0.95, c);
     context.bezierCurveTo(c - r * 1.05, c + r * 0.55, c - r * 0.5, c + r * 0.75, c, c);
@@ -99,7 +99,7 @@ const pathRibbon = (context: Context2D, c: number, r: number) => {
 };
 
 const pathCat = (context: Context2D, c: number, r: number) => {
-    // 猫脸：圆脸 + 两只三角耳。
+    // 貓臉：圓臉 + 兩隻三角耳。
     context.moveTo(c + r * 0.78, c + r * 0.12);
     context.arc(c, c + r * 0.12, r * 0.78, 0, Math.PI * 2);
     context.moveTo(c - r * 0.72, c - r * 0.2);
@@ -135,7 +135,7 @@ const SHAPE_PATHS: Record<StickerShape, (context: Context2D, c: number, r: numbe
     bubble: pathBubble,
 };
 
-/** 圆体粗字的 font 串。 */
+/** 圓體粗字的 font 串。 */
 const popFont = (px: number, fallback: string) => `800 ${px}px ${POP_FONT_FAMILIES}, ${fallback}`;
 
 export const createCollageTextureCache = (pixi: PixiModule, resolution: number, fallbackFont: string): CollageTextureCache => {
@@ -143,7 +143,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
     const cache = new Map<string, Texture>();
     const measureContext = document.createElement('canvas').getContext('2d')!;
 
-    /** 按逻辑尺寸开一张画布，返回已经按倍率缩放好的 context。 */
+    /** 按邏輯尺寸開一張畫布，返回已經按倍率縮放好的 context。 */
     const canvasOf = (width: number, height: number) => {
         const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.ceil(width * scale));
@@ -175,7 +175,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
         const path = SHAPE_PATHS[shape];
         context.lineJoin = 'round';
         context.lineCap = 'round';
-        // 阴影：整个贴纸（含白边）往右下偏一点的半透明深色。
+        // 陰影：整個貼紙（含白邊）往右下偏一點的半透明深色。
         context.save();
         context.translate(side * 0.035, side * 0.05);
         context.beginPath();
@@ -186,7 +186,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
         context.stroke();
         context.fill();
         context.restore();
-        // 白边：描粗边再填充。
+        // 白邊：描粗邊再填充。
         context.beginPath();
         path(context, c, r);
         context.lineWidth = side * 0.13;
@@ -194,12 +194,12 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
         context.fillStyle = '#ffffff';
         context.stroke();
         context.fill();
-        // 本体。
+        // 本體。
         context.beginPath();
         path(context, c, r);
         context.fillStyle = css(color);
         context.fill();
-        // 高光：左上一小块白。
+        // 高光：左上一小塊白。
         context.save();
         context.beginPath();
         path(context, c, r);
@@ -210,7 +210,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
         context.fill();
         context.restore();
         if (shape === 'cat') {
-            // 眼睛与嘴。
+            // 眼睛與嘴。
             context.fillStyle = css(0x2b1f3d);
             context.beginPath();
             context.arc(c - r * 0.3, c + r * 0.08, r * 0.08, 0, Math.PI * 2);
@@ -246,7 +246,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
         const width = 48;
         const { canvas, context } = canvasOf(length, width);
         const tooth = 6;
-        // 两端锯齿的胶带外形。
+        // 兩端鋸齒的膠帶外形。
         context.beginPath();
         context.moveTo(0, 0);
         for (let y = 0; y <= width; y += tooth) context.lineTo(y % (tooth * 2) === 0 ? 0 : tooth * 0.7, y);
@@ -311,14 +311,14 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
         return canvas;
     });
 
-    /** 胶片：深色片基，上下两排齿孔挖空透出后面，中间三格画面（三种粉彩，各有一个白色小图案）。 */
+    /** 膠片：深色片基，上下兩排齒孔挖空透出後面，中間三格畫面（三種粉彩，各有一個白色小圖案）。 */
     const paintFilm = (color: number, height: number) => {
         const frame = height * 1.18;
         const width = Math.round(frame * 3);
         const { canvas, context } = canvasOf(width, height);
         context.fillStyle = css(CANDY_INK, 0.92);
         context.fillRect(0, 0, width, height);
-        // 齿孔：每格四个，圆角小方孔，挖空（destination-out）。
+        // 齒孔：每格四個，圓角小方孔，挖空（destination-out）。
         const pitch = frame / 4;
         const holeW = pitch * 0.48;
         const holeH = height * 0.11;
@@ -333,7 +333,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
             });
         }
         context.restore();
-        // 画面格：主色与两种糖果色轮着，左上一道浅色高光，中间一个白色小图案。
+        // 畫面格：主色與兩種糖果色輪著，左上一道淺色高光，中間一個白色小圖案。
         const base = Math.max(0, (CANDY as readonly number[]).indexOf(color));
         const colors = [color, CANDY[(base + 2) % CANDY.length]!, CANDY[(base + 4) % CANDY.length]!];
         const icons: StickerShape[] = ['heart', 'star', 'sparkle'];
@@ -361,7 +361,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
         return canvas;
     };
 
-    /** 剪切线：一段虚线（圆头）+ 底下一道浅阴影，线上下留白给剪刀。 */
+    /** 剪下線：一段虛線（圓頭）+ 底下一道淺陰影，線上下留白給剪刀。 */
     const paintCut = (color: number, height: number) => {
         const period = Math.max(10, height * 0.9);
         const { canvas, context } = canvasOf(period, height);
@@ -383,8 +383,8 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
     };
 
     /**
-     * 蕾丝花边：白色蕾丝带身，上下两排细密的小波浪边（每个波浪里镂一个小孔），带身靠边各一排孔眼，
-     * 中间穿一条糖果色缎带（带一道高光）。一节两个波浪。
+     * 蕾絲花邊：白色蕾絲帶身，上下兩排細密的小波浪邊（每個波浪裡鏤一個小孔），帶身靠邊各一排孔眼，
+     * 中間穿一條糖果色緞帶（帶一道高光）。一節兩個波浪。
      */
     const paintLace = (color: number, height: number) => {
         const scallop = Math.max(3, height * 0.21);
@@ -409,7 +409,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
         context.fillStyle = 'rgba(255,255,255,0.96)';
         shape(0);
         context.fill();
-        // 镂空：波浪里的小孔、带身边上的孔眼（透出后面）。
+        // 鏤空：波浪裡的小孔、帶身邊上的孔眼（透出後面）。
         context.save();
         context.globalCompositeOperation = 'destination-out';
         centers.forEach(cx => {
@@ -421,7 +421,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
                 });
         });
         context.restore();
-        // 缎带。
+        // 緞帶。
         const ribbonTop = height * 0.4;
         const ribbonHeight = height * 0.2;
         context.fillStyle = css(color);
@@ -440,7 +440,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
         ));
     };
 
-    /** 剪刀：两个指环 + 两片在轴心交叉的刀刃，白身深色描边（像贴纸），尖朝 +x。 */
+    /** 剪刀：兩個指環 + 兩片在軸心交叉的刀刃，白身深色描邊（像貼紙），尖朝 +x。 */
     const scissors = (thickness: number) => {
         const side = Math.max(20, Math.round(thickness * 2.3));
         return cached(`scissors:${side}`, () => {
@@ -458,14 +458,14 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
                 context.fillStyle = fill;
                 context.fill();
             };
-            // 两片刀刃：从轴心往右上 / 右下伸出的细长尖叶。
+            // 兩片刀刃：從軸心往右上 / 右下伸出的細長尖葉。
             [-1, 1].forEach(dir => outline(() => {
                 context.moveTo(c - side * 0.12, c + dir * side * 0.1);
                 context.quadraticCurveTo(c + side * 0.15, c - dir * side * 0.02, c + side * 0.46, c - dir * side * 0.06);
                 context.quadraticCurveTo(c + side * 0.12, c + dir * side * 0.08, c - side * 0.12, c + dir * side * 0.16);
                 context.closePath();
             }, '#ffffff'));
-            // 两个指环（粉色）。
+            // 兩個指環（粉色）。
             [-1, 1].forEach(dir => {
                 context.beginPath();
                 context.arc(c - side * 0.28, c + dir * side * 0.2, ring, 0, Math.PI * 2);
@@ -476,7 +476,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
                 context.strokeStyle = css(CANDY[0]);
                 context.stroke();
             });
-            // 轴钉。
+            // 軸釘。
             context.beginPath();
             context.arc(c - side * 0.06, c, side * 0.04, 0, Math.PI * 2);
             context.fillStyle = css(CANDY_INK);
@@ -510,7 +510,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
         const side = Math.max(16, Math.round(size));
         return cached(`icon:${node ? name : '-'}:${color}:${side}`, () => {
             const { canvas, context } = canvasOf(side, side);
-            // 24 单位的图标放进边长 side、四周留出白边与阴影的余量。
+            // 24 單位的圖示放進邊長 side、四周留出白邊與陰影的餘量。
             const pad = side * 0.16;
             const scale = (side - pad * 2) / 24;
             context.translate(pad, pad);
@@ -525,7 +525,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
                 context.lineWidth = width;
                 if (path) context.stroke(path);
                 else {
-                    // lucide 没加载上：画一朵五瓣小花（与贴纸的花同形）。
+                    // lucide 沒載入上：畫一朵五瓣小花（與貼紙的花同形）。
                     context.beginPath();
                     SHAPE_PATHS.flower(context, 12, 8);
                     context.stroke();
@@ -554,7 +554,7 @@ export const createCollageTextureCache = (pixi: PixiModule, resolution: number, 
             context.textAlign = 'center';
             context.textBaseline = 'middle';
             context.lineJoin = 'round';
-            // 硬阴影 → 白边 → 彩色字 → 字里一道浅色高光边。
+            // 硬陰影 → 白邊 → 彩色字 → 字裡一道淺色高光邊。
             context.lineWidth = stroke * 2;
             context.strokeStyle = 'rgba(43,31,61,0.9)';
             context.strokeText(text, x + shadow, y + shadow);

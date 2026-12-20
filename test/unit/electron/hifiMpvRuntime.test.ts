@@ -2,7 +2,7 @@ import { createRequire } from 'module';
 import { describe, expect, it } from 'vitest';
 import type { HifiRuntimeStatus } from '../../../src/types/hifi';
 
-// 钉住 mpv 版本解析和排序、最低版本和 DoP 判断，以及检测顺序：手动路径 → 下载的运行时 → FOLIA_MPV_PATH → PATH → 常见位置。
+// 釘住 mpv 版本解析和排序、最低版本和 DoP 判斷，以及檢測順序：手動路徑 → 下載的執行時 → FOLIA_MPV_PATH → PATH → 常見位置。
 
 type ExecFileCallback = (error: Error | null, stdout: string, stderr: string) => void;
 type ExecFileFn = (file: string, args: string[], options: Record<string, unknown>, callback: ExecFileCallback) => void;
@@ -63,7 +63,7 @@ const VERSION_OUTPUT = 'mpv v0.41.0 Copyright © 2000-2025 mpv/MPlayer/mplayer2 
 
 type FileSpec = { executable?: boolean; directory?: boolean; hang?: boolean };
 
-/** 只认 files 里列出的路径；executable 决定 X_OK，hang 的 stat 永远不回（断开的网络盘）。stats 记下每次 stat。 */
+/** 只認 files 裡列出的路徑；executable 決定 X_OK，hang 的 stat 永遠不回（斷開的網路盤）。stats 記下每次 stat。 */
 const createFakeFsp = (files: Record<string, FileSpec>): FakeFsp & { stats: string[] } => {
     const stats: string[] = [];
     return {
@@ -82,7 +82,7 @@ const createFakeFsp = (files: Record<string, FileSpec>): FakeFsp & { stats: stri
     };
 };
 
-/** outputs 里有的路径照着回 stdout，其余像找不到文件那样报错；calls 记下每次探测。 */
+/** outputs 裡有的路徑照著回 stdout，其餘像找不到檔案那樣報錯；calls 記下每次探測。 */
 const createFakeExecFile = (outputs: Record<string, string>) => {
     const calls: Array<{ file: string; args: string[]; options: Record<string, unknown> }> = [];
     const execFileFn: ExecFileFn = (file, args, options, callback) => {
@@ -95,7 +95,7 @@ const createFakeExecFile = (outputs: Record<string, string>) => {
 
 const silent = { logInfo: () => { }, logWarn: () => { } };
 
-/** 等到 condition 成立；检测里每一步都是异步的，假的 execFile 回调要等它真被调到再触发。 */
+/** 等到 condition 成立；檢測裡每一步都是非同步的，假的 execFile 回撥要等它真被調到再觸發。 */
 const until = async (condition: () => boolean) => {
     for (let index = 0; index < 100 && !condition(); index += 1) {
         await new Promise(resolve => setTimeout(resolve, 0));
@@ -138,7 +138,7 @@ describe('parseMpvVersion', () => {
         expect(parseMpvVersion('mpv 0.41.0-123-gabcdef0 Copyright © 2000-2025 mpv/MPlayer/mplayer2 projects')?.version)
             .toBe('0.41.0-123-gabcdef0');
         expect(parseMpvVersion('mpv v0.40.0-dirty')?.version).toBe('0.40.0-dirty');
-        // 官方 0.41.0 的 Windows / macOS 构建就是这样印的。
+        // 官方 0.41.0 的 Windows / macOS 建置就是這樣印的。
         expect(parseMpvVersion('mpv v0.41.0-dev-g41f6a6450 Copyright © 2000-2025 mpv/MPlayer/mplayer2 projects')?.version)
             .toBe('0.41.0-dev-g41f6a6450');
         expect(parseMpvVersion('\r\nmpv v0.39.0 Copyright\r\n')?.version).toBe('0.39.0');
@@ -162,7 +162,7 @@ describe('compareMpvVersions', () => {
     });
 
     it('treats -dev-g<hash> and -dirty as the base version', () => {
-        // 官方 CI 构建 git describe 找不到标签时印 x.y.z-dev-g<hash>，说明不了比 x.y.z 新。
+        // 官方 CI 建置 git describe 找不到標籤時印 x.y.z-dev-g<hash>，說明不了比 x.y.z 新。
         expect(compareMpvVersions('0.41.0-dev-g41f6a6450', '0.41.0')).toBe(0);
         expect(compareMpvVersions('0.40.0-dirty', '0.40.0')).toBe(0);
     });
@@ -188,9 +188,9 @@ describe('isDopCapable', () => {
 describe('isSupportedMpvVersion', () => {
     it('needs 0.39.0 or newer, counting the official -dev-g form as its base', () => {
         expect(MIN_MPV_VERSION).toBe('0.39.0');
-        // Ubuntu 24.04 带 0.37.0：没有 --media-controls，也不认带位置的五元素 loadfile。
+        // Ubuntu 24.04 帶 0.37.0：沒有 --media-controls，也不認帶位置的五元素 loadfile。
         expect(isSupportedMpvVersion(parseMpvVersion('mpv v0.37.0 Copyright © 2000-2023 mpv/MPlayer/mplayer2 projects')?.version)).toBe(false);
-        // 0.38.0 认五元素 loadfile，但还没有 --media-controls。
+        // 0.38.0 認五元素 loadfile，但還沒有 --media-controls。
         expect(isSupportedMpvVersion(parseMpvVersion('mpv v0.38.0 Copyright')?.version)).toBe(false);
         expect(isSupportedMpvVersion('0.38.0-512-gabcdef0')).toBe(false);
         expect(isSupportedMpvVersion(parseMpvVersion('mpv v0.39.0 Copyright')?.version)).toBe(true);
@@ -269,7 +269,7 @@ describe('createMpvRuntime detect', () => {
     it('rejects an unusable manual path and keeps detecting', async () => {
         const { runtime: garbageRuntime } = darwinRuntime(['downloaded'], {});
         const cases = [
-            'mpv', // 不是绝对路径
+            'mpv', // 不是絕對路徑
             '/missing/mpv', // 不存在
         ];
         for (const manualPath of cases) {
@@ -283,7 +283,7 @@ describe('createMpvRuntime detect', () => {
             });
         }
 
-        // 存在、可执行，但 --version 印的不是 mpv。
+        // 存在、可執行，但 --version 印的不是 mpv。
         const exec = createFakeExecFile({ '/opt/not-mpv': 'ffmpeg version 8.1', [sources.downloaded]: VERSION_OUTPUT });
         const runtime = createMpvRuntime({
             platform: 'darwin',
@@ -298,7 +298,7 @@ describe('createMpvRuntime detect', () => {
         expect(status.manualPathRejected).toBe(true);
         expect(status.source).toBe('downloaded');
 
-        // 一个目录也不行。
+        // 一個目錄也不行。
         const directoryRuntime = createMpvRuntime({
             platform: 'darwin',
             arch: 'arm64',
@@ -414,7 +414,7 @@ describe('createMpvRuntime detect', () => {
         });
         const status = await brokenNewest.detect();
         expect(status.path).toBe(older);
-        // 0.41.0 的文件在，但起不来：不算装好，界面才会提供重新下载。
+        // 0.41.0 的檔案在，但起不來：不算裝好，介面才會提供重新下載。
         expect(status.download.installedVersion).toBe('0.40.0');
         expect(status.download.updateAvailable).toBe(true);
     });
@@ -559,7 +559,7 @@ describe('createMpvRuntime detect', () => {
         const hung = '/net/bin/mpv';
         const fsp = createFakeFsp({ [hung]: { hang: true }, '/usr/bin/mpv': { executable: true } });
         const delays: number[] = [];
-        // 只把 2 s 的检查超时换成立刻到；其余计时照旧。
+        // 只把 2 s 的檢查超時換成立刻到；其餘計時照舊。
         const setTimeoutFn: TimerFn = (callback, ms) => {
             delays.push(ms);
             return setTimeout(callback, ms === CHECK_TIMEOUT_MS ? 0 : ms);
@@ -628,7 +628,7 @@ describe('createMpvRuntime detect', () => {
     });
 
     it('falls back to the newest listed build the system can take, never past the recommended one', () => {
-        // 真清单：0.42.0 的 Apple Silicon 构建要 macOS 15，macOS 14 退回 0.41.0；Intel 两个版本都要 15。
+        // 真清單：0.42.0 的 Apple Silicon 建置要 macOS 15，macOS 14 退回 0.41.0；Intel 兩個版本都要 15。
         const manifest = require('../../../shared/mpvRuntimeManifest.json');
         const target = (platform: string, arch: string, systemVersion: string | null = null) =>
             resolveInstallTarget({ manifest, platform, arch, systemVersion })?.version ?? null;
@@ -638,7 +638,7 @@ describe('createMpvRuntime detect', () => {
         expect(target('darwin', 'x64', '14.7.2')).toBeNull();
         expect(target('win32', 'x64')).toBe('0.42.0');
 
-        // 比推荐版本新的条目不拿；推荐版本缺这个平台时退到旧版本。
+        // 比推薦版本新的條目不拿；推薦版本缺這個平臺時退到舊版本。
         const ahead = { ...twoVersionManifest, recommended: '0.40.0' };
         expect(resolveInstallTarget({ manifest: ahead, platform: 'win32', arch: 'x64' })?.version).toBe('0.40.0');
         const gap = {
@@ -701,7 +701,7 @@ describe('createMpvRuntime detect', () => {
             return { runtime, calls: exec.calls };
         };
 
-        // GUI 子系统的 mpv.exe 往管道里什么都没写。
+        // GUI 子系統的 mpv.exe 往管道里什麼都沒寫。
         const silentExe = windows({ [exe]: {}, [com]: {} }, { [exe]: '', [com]: 'mpv v0.41.0-dev-g41f6a6450 Copyright' });
         expect(await silentExe.runtime.detect()).toMatchObject({
             available: true,
@@ -711,12 +711,12 @@ describe('createMpvRuntime detect', () => {
         expect(silentExe.calls.map(call => call.file)).toEqual([exe, com]);
         expect(silentExe.calls[1]).toMatchObject({ args: ['--version'], options: { timeout: 8000, windowsHide: true } });
 
-        // 能直接读到版本时不再问 mpv.com。
+        // 能直接讀到版本時不再問 mpv.com。
         const talkingExe = windows({ [exe]: {}, [com]: {} }, { [exe]: VERSION_OUTPUT, [com]: VERSION_OUTPUT });
         await talkingExe.runtime.detect();
         expect(talkingExe.calls.map(call => call.file)).toEqual([exe]);
 
-        // 旁边没有 mpv.com：这个 mpv.exe 不算。
+        // 旁邊沒有 mpv.com：這個 mpv.exe 不算。
         const noWrapper = windows({ [exe]: {} }, { [exe]: '', [com]: VERSION_OUTPUT });
         expect(await noWrapper.runtime.detect()).toMatchObject({ available: false, errorCode: 'MPV_NOT_FOUND' });
         expect(noWrapper.calls.map(call => call.file)).toEqual([exe]);

@@ -2,30 +2,30 @@ import type { LyricRenderOverride } from '../../../types';
 import { DEFAULT_LYRIC_RENDER_OVERRIDE } from '../../../utils/lyricRenderQuality';
 
 // src/components/visualizer/metaphor/types.ts
-// 隐喻（Metaphor）的 tuning：类型、默认值、每个数值项的范围。
+// 隱喻（Metaphor）的 tuning：型別、預設值、每個數值項的範圍。
 
 export interface MetaphorTuning {
-    /** 分辨率（全屏着色器没有 MSAA，只看倍数）。 */
+    /** 解析度（全屏著色器沒有 MSAA，只看倍數）。 */
     render: LyricRenderOverride;
-    /** 镜头切换的快慢，倍数：越大一句里切得越多。 */
+    /** 鏡頭切換的快慢，倍數：越大一句裡切得越多。 */
     cutPace: number;
-    /** 运镜幅度（推拉、手持晃动、倾斜角度），0 是每个镜头都锁死。 */
+    /** 運鏡幅度（推拉、手持晃動、傾斜角度），0 是每個鏡頭都鎖死。 */
     cameraMotion: number;
-    /** 流体：墨的边缘被流场推着晃的幅度。 */
+    /** 流體：墨的邊緣被流場推著晃的幅度。 */
     flow: number;
-    /** 融球和装饰图形的多少。 */
+    /** 融球和裝飾圖形的多少。 */
     blobs: number;
-    /** 半调网点的大小，倍数。 */
+    /** 半調網點的大小，倍數。 */
     halftone: number;
-    /** 砂纸颗粒的强度。 */
+    /** 砂紙顆粒的強度。 */
     grain: number;
-    /** 反相镜头：一部分镜头纸和墨对调。 */
+    /** 反相鏡頭：一部分鏡頭紙和墨對調。 */
     negative: boolean;
-    /** 画面反相：纸和墨整个对调，等于把对主题明暗的反应翻过来（深色主题出白纸黑墨，浅色主题出黑纸白墨）。 */
+    /** 畫面反相：紙和墨整個對調，等於把對主題明暗的反應翻過來（深色主題出白紙黑墨，淺色主題出黑紙白墨）。 */
     flip: boolean;
-    /** 关键字着色：主题的关键字（wordColors）各用自己的颜色；关着（默认）就和别的字一样是墨色。 */
+    /** 關鍵字著色：主題的關鍵字（wordColors）各用自己的顏色；關著（預設）就和別的字一樣是墨色。 */
     keywordColors: boolean;
-    /** 句与句之间的转场（漫墨、冲镜）；关掉就全是硬切。 */
+    /** 句與句之間的轉場（漫墨、衝鏡）；關掉就全是硬切。 */
     transitions: boolean;
 }
 

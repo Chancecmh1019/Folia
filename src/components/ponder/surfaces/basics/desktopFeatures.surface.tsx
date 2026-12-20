@@ -6,11 +6,11 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/basics/desktopFeatures.surface.tsx
-// 桌面端那三样东西：壁纸模式、系统托盘、遥控窗口。
+// 桌面端那三樣東西：桌布模式、系統托盤、遙控視窗。
 //
-// 画一整块桌面而不是画应用界面：这三样讲的都是「Folia 和操作系统之间的关系」——
-// 窗口沉到哪一层、图标停在系统的哪一侧、另开的那个窗口浮在谁上面。
-// 只画应用自己的界面，这三件事一件也说不清。
+// 畫一整塊桌面而不是畫應用介面：這三樣講的都是「Folia 和作業系統之間的關係」——
+// 視窗沉到哪一層、圖示停在系統的哪一側、另開的那個視窗浮在誰上面。
+// 只畫應用自己的介面，這三件事一件也說不清。
 
 type SurfaceProps = {
     accent: string;
@@ -19,14 +19,14 @@ type SurfaceProps = {
     registerStateNode?: PonderSurfaceStateRegistrar;
 };
 
-/** 一扇窗：标题栏加三颗窗口按钮，下面是内容。 */
+/** 一扇窗：標題欄加三顆視窗按鈕，下面是內容。 */
 const WindowFrame: React.FC<{
     marker: string;
     rect: Parameters<typeof relativeRectStyle>[0];
     accent: string;
     line: string;
     outline: string;
-    /** 壁纸模式下的主窗口：没有边框、没有标题栏，整块就是歌词。 */
+    /** 桌布模式下的主視窗：沒有邊框、沒有標題欄，整塊就是歌詞。 */
     sunken?: boolean;
     children?: React.ReactNode;
 }> = ({ marker, rect, accent, line, outline, sunken, children }) => (
@@ -67,7 +67,7 @@ const WindowFrame: React.FC<{
 const PonderDesktopFeaturesSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-desktop-features-structure>
         <PonderSurfaceBase registerStateNode={registerStateNode}>
-            {/* 桌面本身：一块带壁纸的底。 */}
+            {/* 桌面本身：一塊帶桌布的底。 */}
             <span
                 data-ponder-desktop
                 className="rounded-lg"
@@ -90,7 +90,7 @@ const PonderDesktopFeaturesSurface: React.FC<SurfaceProps> = ({ accent, line, ou
             />
         </PonderSurfaceBase>
 
-        {/* 壁纸模式：主窗口沉到桌面最底层，边框和标题栏都没了，只剩歌词。 */}
+        {/* 桌布模式：主視窗沉到桌面最底層，邊框和標題欄都沒了，只剩歌詞。 */}
         <PonderSurfaceStateLayer state="wallpaper-on" registerStateNode={registerStateNode} replaces>
             <span
                 className="rounded-lg"
@@ -123,7 +123,7 @@ const PonderDesktopFeaturesSurface: React.FC<SurfaceProps> = ({ accent, line, ou
             />
         </PonderSurfaceStateLayer>
 
-        {/* 托盘菜单：从托盘图标上方弹出的一列。 */}
+        {/* 托盤選單：從托盤圖示上方彈出的一列。 */}
         <PonderSurfaceStateLayer state="tray-menu" registerStateNode={registerStateNode}>
             <div
                 data-ponder-desktop-tray-menu
@@ -141,7 +141,7 @@ const PonderDesktopFeaturesSurface: React.FC<SurfaceProps> = ({ accent, line, ou
             </div>
         </PonderSurfaceStateLayer>
 
-        {/* 遥控窗口：另一个窗口，浮在主窗口之上，可以置顶、透明、点击穿透。 */}
+        {/* 遙控視窗：另一個視窗，浮在主視窗之上，可以置頂、透明、點選穿透。 */}
         <PonderSurfaceStateLayer state="remote-open" registerStateNode={registerStateNode}>
             <WindowFrame
                 marker="data-ponder-desktop-remote"

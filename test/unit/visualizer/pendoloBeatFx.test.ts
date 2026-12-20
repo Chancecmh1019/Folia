@@ -21,7 +21,7 @@ import {
 } from '@/components/visualizer/pendolo/pendoloBeatFx';
 
 // test/unit/visualizer/pendoloBeatFx.test.ts
-// 时计's beat effects: what each kind of beat fires, how the effects evolve, and that strengths of 0
+// 時計's beat effects: what each kind of beat fires, how the effects evolve, and that strengths of 0
 // draw nothing.
 
 const FRAME = 1 / 60;

@@ -10,7 +10,7 @@ import type * as LyricMatchSources from '@/utils/lyrics/lyricMatchSources';
 
 // test/unit/lyrics/localSongLyricMatchInfo.test.ts
 // What the lyric match window of a local file searches for and scores against: the song as it is shown (its
-// assignment), never the stored online match as a whole. 「不使用在线数据」 forgets the match and the song shows the
+// assignment), never the stored online match as a whole. 「不使用線上資料」 forgets the match and the song shows the
 // file's values again (a record from before it forgot the match may still hold one); a strict match leaves a tagged
 // artist shown; a manual match shows its own values.
 // The window searches once what the song shows is read, or once reading it failed (the file's values then). Another

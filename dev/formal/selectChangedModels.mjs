@@ -1,9 +1,9 @@
 // dev/formal/selectChangedModels.mjs
-// `npm run test:formal:changed` 的选择逻辑（纯函数，单测见 test/unit/formal/selectChangedModels.test.ts）：
-// 给定改动的文件、模型文件、登记表（dev/dedicatus/formalModels.mjs）和模块图，挑出要跑的形式模型并写明为什么。
-// 模块图看不到的依赖（vi.mock 掉的模块、createRequire 载入的 .cjs）靠登记表的 `module` 字段补；共用部分改了就全跑。
+// `npm run test:formal:changed` 的選擇邏輯（純函式，單測見 test/unit/formal/selectChangedModels.test.ts）：
+// 給定改動的檔案、模型檔案、登記表（dev/dedicatus/formalModels.mjs）和模組圖，挑出要跑的形式模型並寫明為什麼。
+// 模組圖看不到的依賴（vi.mock 掉的模組、createRequire 載入的 .cjs）靠登記表的 `module` 欄位補；共用部分改了就全跑。
 
-/** 这些文件改了就全跑：vitest 配置和 setupFiles、依赖版本。test/formal/ 下不是模型的文件（explorer.ts 等）另算。 */
+/** 這些檔案改了就全跑：vitest 配置和 setupFiles、依賴版本。test/formal/ 下不是模型的檔案（explorer.ts 等）另算。 */
 export const FULL_RUN_FILES = [
     'vitest.config.ts',
     'package.json',
@@ -13,11 +13,11 @@ export const FULL_RUN_FILES = [
 ];
 
 /**
- * 从一个模型沿值导入往下走（`import type` 运行时不存在，不算），记下每个文件是从哪个文件引进来的。
+ * 從一個模型沿值匯入往下走（`import type` 執行時不存在，不算），記下每個檔案是從哪個檔案引進來的。
  * @param {string} model
- * @param {Map<string, Set<string>>} forward 文件 -> 它导入的文件
+ * @param {Map<string, Set<string>>} forward 檔案 -> 它匯入的檔案
  * @param {(from: string, to: string) => boolean} isTypeOnly
- * @returns {Map<string, string | null>} 走到的文件 -> 引进它的文件（模型自己是 null）
+ * @returns {Map<string, string | null>} 走到的檔案 -> 引進它的檔案（模型自己是 null）
  */
 function reachableFrom(model, forward, isTypeOnly) {
     const parent = new Map([[model, null]]);
@@ -33,7 +33,7 @@ function reachableFrom(model, forward, isTypeOnly) {
     return parent;
 }
 
-/** 从模型到某个文件的导入链，`a → b → c`。 */
+/** 從模型到某個檔案的匯入鏈，`a → b → c`。 */
 function chainTo(file, parent) {
     const chain = [];
     for (let at = file; at !== null; at = parent.get(at)) chain.unshift(at);
@@ -49,9 +49,9 @@ function chainTo(file, parent) {
  *   isTypeOnly?: (from: string, to: string) => boolean,
  *   modelDir?: string,
  *   modelSuffix?: string,
- * }} input 路径都是仓库根下的相对路径、用 `/` 分隔
+ * }} input 路徑都是儲存庫根下的相對路徑、用 `/` 分隔
  * @returns {{ all: string | null, selected: { model: string, reasons: string[] }[] }}
- *   `all` 不为 null 时要全跑，值是原因；否则 `selected` 是要跑的模型（按 models 的顺序），可能为空。
+ *   `all` 不為 null 時要全跑，值是原因；否則 `selected` 是要跑的模型（按 models 的順序），可能為空。
  */
 export function selectChangedModels({
     changed,

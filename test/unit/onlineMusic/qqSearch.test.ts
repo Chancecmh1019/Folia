@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/onlineMusic/qqSearch.test.ts
-// 经注册着的 QQ 音源模组跑（helpers/qqSource.ts），结果是宿主的形状；transport 与匿名搜歌用替身。
+// 經註冊著的 QQ 音源模組跑（helpers/qqSource.ts），結果是宿主的形狀；transport 與匿名搜歌用替身。
 
 const requestMock = vi.hoisted(() => vi.fn());
 const searchQQSongsMock = vi.hoisted(() => vi.fn());
@@ -31,7 +31,7 @@ const searchQqCollections = (type: 'album' | 'playlist', query: string, limit: n
     type === 'album' ? qq.search!.searchAlbums!(query, limit, offset) : qq.search!.searchPlaylists!(query, limit, offset)
 );
 
-// 后端 `/search` 原样交出的精简版搜索条目（字段按 qq-music-api 3.3.1 文档，标识符取公开曲目）。
+// 後端 `/search` 原樣交出的精簡版搜尋條目（欄位按 qq-music-api 3.3.1 文件，識別符號取公開曲目）。
 const LITE_ITEM = {
     id: 5105918,
     mid: '003rJSwm3TechU',
@@ -42,7 +42,7 @@ const LITE_ITEM = {
     file: { media_mid: '003rJSwm3TechU' },
 };
 
-// 匿名路径的结果：歌词模块已经归一成模组的歌，只剩 songmid 与数字 songid（专辑、歌手没有 mid）。
+// 匿名路徑的結果：歌詞模組已經歸一成模組的歌，只剩 songmid 與數字 songid（專輯、歌手沒有 mid）。
 const ANONYMOUS_RESULT = {
     id: '003rJSwm3TechU',
     title: '海阔天空',
@@ -66,7 +66,7 @@ describe('searchQqSongs', () => {
         searchQQSongsMock.mockReset();
         transportState.hasSession = true;
         transportState.remote = null;
-        // 回退过匿名的关键词记在模块里；不清的话前一条用例的回退会把后一条的后续页送去匿名。
+        // 回退過匿名的關鍵詞記在模組裡；不清的話前一條用例的回退會把後一條的後續頁送去匿名。
         resetQqSearchFallbackMemory();
     });
 
@@ -75,7 +75,7 @@ describe('searchQqSongs', () => {
 
         const page = await searchQqSongs('  海阔天空  ', 30, 20);
 
-        // 搜索页一页要 30 条，后端最多给 20：页长压到 20，offset 20 就是第 2 页。
+        // 搜尋頁一頁要 30 條，後端最多給 20：頁長壓到 20，offset 20 就是第 2 頁。
         expect(requestMock).toHaveBeenCalledWith('search', { keyword: '海阔天空', type: 'song', page: 2, limit: 20 });
         expect(searchQQSongsMock).not.toHaveBeenCalled();
         expect(page).toMatchObject({ total: 36, hasMore: true, nextOffset: 40 });
@@ -173,7 +173,7 @@ describe('searchQqSongs', () => {
         expect(searchQQSongsMock).not.toHaveBeenCalled();
     });
 
-    // 会话的空页说不准是真没有：匿名重试失败时报错，不交空页（空页在宿主那边是「确实没有」）。
+    // 會話的空頁說不準是真沒有：匿名重試失敗時報錯，不交空頁（空頁在宿主那邊是「確實沒有」）。
     it('throws when the anonymous retry of an empty session page fails, asking it once', async () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {});
         requestMock.mockResolvedValue({ code: 200, more: false, total: 0, items: [] });
@@ -209,7 +209,7 @@ describe('searchQqSongs', () => {
         requestMock.mockRejectedValue(rejected());
 
         await expect(searchQqSongs('搁浅', 20, 0)).rejects.toMatchObject({ code: 'network', httpStatus: 502 });
-        // 带会话都被拒时，匿名只会更容易被拒，不再白打一次。
+        // 帶會話都被拒時，匿名只會更容易被拒，不再白打一次。
         expect(searchQQSongsMock).not.toHaveBeenCalled();
     });
 
@@ -276,7 +276,7 @@ describe('searchQqSongs', () => {
     });
 });
 
-// 条目字段取自 2026-10-31 后端 `/search` type album / playlist 不带会话的实测回答（裁剪过）。
+// 條目欄位取自 2026-10-31 後端 `/search` type album / playlist 不帶會話的實測回答（裁剪過）。
 describe('searchQqCollections', () => {
     beforeEach(() => {
         requestMock.mockReset();
@@ -300,7 +300,7 @@ describe('searchQqCollections', () => {
             providerId: 'qq', id: '0041WVfh2vtlJE', type: 'album', name: '太阳之子',
             artists: [{ name: '周杰伦' }], publishedAt: Date.parse('2026-03-25'),
         });
-        // 上游的 song_num 一律是 0，不当成曲目数。
+        // 上游的 song_num 一律是 0，不當成曲目數。
         expect(page.items[0].trackCount).toBeUndefined();
     });
 

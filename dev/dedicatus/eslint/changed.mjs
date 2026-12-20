@@ -2,9 +2,9 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 // dev/dedicatus/eslint/changed.mjs
-// 本机的 lint 命令（lint:fix-style、lint:prune）只处理“这次改过的文件”：相对目标分支的分叉点，含没提交的改动和新文件。
-// 目标分支先找指向主仓库（chthollyphile/folia-major）的远程的 main（fork 里 origin 往往是自己的 fork），
-// 再找 upstream/main、origin/main、main；命令行的 --base <ref> 可换。
+// 本機的 lint 命令（lint:fix-style、lint:prune）只處理“這次改過的檔案”：相對目標分支的分叉點，含沒提交的改動和新檔案。
+// 目標分支先找指向主儲存庫（chthollyphile/folia-major）的遠端的 main（fork 裡 origin 往往是自己的 fork），
+// 再找 upstream/main、origin/main、main；命令列的 --base <ref> 可換。
 
 const UPSTREAM_REPO = /[/:]chthollyphile\/folia-major(\.git)?\/?$/i;
 const FALLBACK_BASES = ['upstream/main', 'origin/main', 'main'];
@@ -20,7 +20,7 @@ const refExists = (root, ref) => {
     }
 };
 
-/** 目标分支：指向主仓库的远程的 main 优先。 */
+/** 目標分支：指向主儲存庫的遠端的 main 優先。 */
 const findBase = root => {
     const upstreamRemotes = git(root, ['remote', '-v']).split('\n')
         .map(line => line.split(/\s+/))
@@ -29,7 +29,7 @@ const findBase = root => {
     return [...new Set([...upstreamRemotes, ...FALLBACK_BASES])].find(ref => refExists(root, ref)) ?? null;
 };
 
-/** `--base <ref>` 或 `--base=<ref>`；没给是 undefined，给了但没值是空字符串。 */
+/** `--base <ref>` 或 `--base=<ref>`；沒給是 undefined，給了但沒值是空字串。 */
 const baseArgument = args => {
     const joined = args.find(arg => arg.startsWith('--base='));
     if (joined !== undefined) return joined.slice('--base='.length);
@@ -38,7 +38,7 @@ const baseArgument = args => {
 };
 
 /**
- * 目标分支和分叉点。出错时 error 是给人看的一句话（调用方打印后以退出码 2 结束）。
+ * 目標分支和分叉點。出錯時 error 是給人看的一句話（呼叫方列印後以退出碼 2 結束）。
  * @returns {{ base: string, forkPoint: string } | { error: string }}
  */
 export function resolveForkPoint(root, args) {
@@ -60,7 +60,7 @@ export function resolveForkPoint(root, args) {
 }
 
 /**
- * 这次改过、现在还在的文件：分叉点之后提交的、没提交的，加上还没 add 的新文件；改了名的记下改名前的路径。
+ * 這次改過、現在還在的檔案：分叉點之後提交的、沒提交的，加上還沒 add 的新檔案；改了名的記下改名前的路徑。
  * @returns {{ file: string, from?: string }[]}
  */
 export function changedFiles(root, forkPoint) {

@@ -11,7 +11,7 @@ import { useSettingsPage } from '../settingsPageContext';
 import { O } from './options';
 
 // src/components/modal/settings/pages/integration/StageModeRows.tsx
-// The stage mode rows of the 连接与集成 page. The desktop app and the web build each have their
+// The stage mode rows of the 連線與整合 page. The desktop app and the web build each have their
 // own switch and their own list of sources; the rows of the PlayerCap and Now Playing sources are
 // the same in both. The connection states come from the settings dialog, the PlayerCap settings
 // from their store.

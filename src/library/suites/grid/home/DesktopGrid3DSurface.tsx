@@ -36,7 +36,7 @@ interface DesktopGrid3DSurfaceProps {
     onFocusedIndexChange: (index: number) => void;
     onSelect: (item: Grid3DSliderItem, index: number) => void;
     tabs?: DesktopGrid3DAction[];
-    /** 二级页签那一组的读屏名。 */
+    /** 二級頁籤那一組的讀屏名。 */
     tabsLabel?: string;
     actions?: DesktopGrid3DAction[];
     isInteractive?: boolean;
@@ -45,16 +45,16 @@ interface DesktopGrid3DSurfaceProps {
     theme: Theme;
     isDaylight: boolean;
     hasFloatingPlayer?: boolean;
-    /** 隐藏项的作用域（隐藏表与规则在 core：useHiddenCollectionsStore / directoryVisibility）。 */
+    /** 隱藏項的作用域（隱藏表與規則在 core：useHiddenCollectionsStore / directoryVisibility）。 */
     playlistVisibilityScope?: LibraryHiddenScope;
-    /** 这个列表的目录会话 key（core/directory/directorySession 的 directoryKey）：GridMap 的筛选与批选存在这里。 */
+    /** 這個列表的目錄會話 key（core/directory/directorySession 的 directoryKey）：GridMap 的篩選與批選存在這裡。 */
     directoryKey?: string;
-    /** 网格 suite 声明的首页动作（交给 GridMap 的目录 surface 取交集）。 */
+    /** 網格 suite 宣告的首頁動作（交給 GridMap 的目錄 surface 取交集）。 */
     declaredHomeActions?: LibraryDeclaredActions;
     batchConfig?: GridMapBatchConfig;
     ponderControls?: 'local-grid-controls';
     gridMapPonderScope?: 'local-grid-map-page';
-    /** 卡与卡之间的空隙（px），缺省照滑轨自己的。 */
+    /** 卡與卡之間的空隙（px），預設照滑軌自己的。 */
     cardGap?: number;
 }
 
@@ -83,11 +83,11 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
     gridMapPonderScope,
     cardGap,
 }) => {
-    // GridMap 就是网格里「打开着的目录」（core 的目录会话 store 记着打开的是哪个，见 useLibraryDirectorySessionStore）：
-    // 打开地图 = openDirectory，关掉地图 = closeDirectory（退场动画结束之后：地图还在淡出，筛选结果不能先跳回全部；
-    // 关掉时的 key 记下来，退场期间换了 section 也关对的那个）。挂载不算打开、卸载不算关闭——换 suite 卸载网格时
-    // 会话留给下一套 suite。挂载时这个目录若已经打开着、会话里有筛选 / 选择 / 管理隐藏视图（例如刚从 TUI 切过来），
-    // 地图直接开着把它们显示出来；打开着却是空会话就当它关了（网格里地图关着）。
+    // GridMap 就是網格里「開啟著的目錄」（core 的目錄會話 store 記著開啟的是哪個，見 useLibraryDirectorySessionStore）：
+    // 開啟地圖 = openDirectory，關掉地圖 = closeDirectory（退場動畫結束之後：地圖還在淡出，篩選結果不能先跳回全部；
+    // 關掉時的 key 記下來，退場期間換了 section 也關對的那個）。掛載不算開啟、解除安裝不算關閉——換 suite 解除安裝網格時
+    // 會話留給下一套 suite。掛載時這個目錄若已經開啟著、會話裡有篩選 / 選擇 / 管理隱藏檢視（例如剛從 TUI 切過來），
+    // 地圖直接開著把它們顯示出來；開啟著卻是空會話就當它關了（網格里地圖關著）。
     const [showGridMap, setShowGridMap] = useState(() => {
         const { openDirectoryKey } = useLibraryDirectorySessionStore.getState();
         return openDirectoryKey === directoryKey && hasDirectorySessionState(getLibraryDirectorySession(directoryKey));
@@ -96,16 +96,16 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
     useEffect(() => {
         const { openDirectoryKey, closeDirectory } = useLibraryDirectorySessionStore.getState();
         if (!showGridMap && openDirectoryKey === directoryKey) closeDirectory(directoryKey);
-        // 只在挂载时对一次（之后的开关都经下面的回调）。
+        // 只在掛載時對一次（之後的開關都經下面的回撥）。
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-    // 地图开着时换了目录（切 section）：新目录成为打开着的那个（之前的随之关掉，与原先换 key 丢筛选一致）。
+    // 地圖開著時換了目錄（切 section）：新目錄成為開啟著的那個（之前的隨之關掉，與原先換 key 丟篩選一致）。
     useEffect(() => {
         if (showGridMap) useLibraryDirectorySessionStore.getState().openDirectory(directoryKey);
     }, [directoryKey, showGridMap]);
     const openGridMap = useCallback(() => {
         const store = useLibraryDirectorySessionStore.getState();
-        // 退场还没结束就重新打开：上一次的关闭照样算数（会话丢掉，新地图从空会话开始）。
+        // 退場還沒結束就重新開啟：上一次的關閉照樣算數（會話丟掉，新地圖從空會話開始）。
         if (closingDirectoryKeyRef.current) store.closeDirectory(closingDirectoryKeyRef.current);
         closingDirectoryKeyRef.current = null;
         store.openDirectory(directoryKey);
@@ -213,10 +213,10 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
                         directoryKey={directoryKey}
                         declaredHomeActions={declaredHomeActions}
                         title={title}
-                        // 文件夹卡的描述是它的名称（路径）——虚拟的「全部歌曲」也一样，标题下一行照旧是
-                        // 「All Songs / 全部歌曲」。path 只给真实文件夹（契约：虚拟条目没有路径）；GridMap 的卡片
-                        // 按 resolveGridMapFolderLabel 把虚拟文件夹的名称放在路径的位置（含「本目录 N 首」）。
-                        // 规则在 core/directory/directoryItems，TUI 的目录列表用同一条。
+                        // 資料夾卡的描述是它的名稱（路徑）——虛擬的「全部歌曲」也一樣，標題下一行照舊是
+                        // 「All Songs / 全部歌曲」。path 只給真實資料夾（契約：虛擬條目沒有路徑）；GridMap 的卡片
+                        // 按 resolveGridMapFolderLabel 把虛擬資料夾的名稱放在路徑的位置（含「本目錄 N 首」）。
+                        // 規則在 core/directory/directoryItems，TUI 的目錄列表用同一條。
                         items={items.map(item => ({
                             ...homeCardToDirectoryItem({
                                 ...item,

@@ -2,12 +2,12 @@ import * as THREE from 'three';
 import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
 
 // src/components/visualizer/machi/engine/fx/postPasses.ts
-// 町景后处理的两道自定义 pass（镜头 pass 在 lensPass.ts）与它们共用的小工具：
-// - 氛围（MachiAtmospherePass）：深度拉普拉斯墨线；由深度还原世界坐标，画贴地的薄雾（随风漂的噪声，靠近店门和路灯时
-//   被灯染暖，像光在雾里散开），雾天再按深度蒙一层灰；天空像素上画慢慢漂的云（云量随天气）和闪电（透明模式 MACHI_CUTOUT 下天空不画）。
-// - 光条（MachiStreakPass）：亮处在四分之一分辨率上只做横向模糊，成为横向的镜头光条（变形宽银幕镜头那种）。
-// 都只用全屏四边形，额外的贴图都在低分辨率上。bloom（bloomPass.ts）和光条都不整屏叠回去：结果留在各自的低分辨率贴图上，
-// 后面的 pass 取样时用 GLOW_GLSL 现加（镜头 pass 最后一次画出加好的画面），少两道全分辨率的读写。
+// 町景後處理的兩道自定義 pass（鏡頭 pass 在 lensPass.ts）與它們共用的小工具：
+// - 氛圍（MachiAtmospherePass）：深度拉普拉斯墨線；由深度還原世界座標，畫貼地的薄霧（隨風漂的噪聲，靠近店門和路燈時
+//   被燈染暖，像光在霧裡散開），霧天再按深度蒙一層灰；天空畫素上畫慢慢漂的雲（雲量隨天氣）和閃電（透明模式 MACHI_CUTOUT 下天空不畫）。
+// - 光條（MachiStreakPass）：亮處在四分之一解析度上只做橫向模糊，成為橫向的鏡頭光條（變形寬銀幕鏡頭那種）。
+// 都只用全屏四邊形，額外的貼圖都在低解析度上。bloom（bloomPass.ts）和光條都不整屏疊回去：結果留在各自的低解析度貼圖上，
+// 後面的 pass 取樣時用 GLOW_GLSL 現加（鏡頭 pass 最後一次畫出加好的畫面），少兩道全解析度的讀寫。
 
 const FULLSCREEN_VERTEX = /* glsl */ `
 varying vec2 vUv;
@@ -38,9 +38,9 @@ float pFbm(vec2 p) {
 `;
 
 /**
- * 场景画进的目标：在合成器自己来回交换的两张缓冲之外单独一张（带 MSAA 和深度贴图），后面的 pass 随时取它的深度，
- * 不会碰上“正在写的帧缓冲上挂着的贴图又被采样”的反馈环。lit 是氛围 pass 画好的 HDR 画面（bloom、光条、镜头都读它）：
- * 也在合成器的缓冲之外，合成器那两张只装色调映射之后的颜色，用 8 位就够。
+ * 場景畫進的目標：在合成器自己來回交換的兩張緩衝之外單獨一張（帶 MSAA 和深度貼圖），後面的 pass 隨時取它的深度，
+ * 不會碰上“正在寫的幀緩衝上掛著的貼圖又被取樣”的意見回饋環。lit 是氛圍 pass 畫好的 HDR 畫面（bloom、光條、鏡頭都讀它）：
+ * 也在合成器的緩衝之外，合成器那兩張只裝色調對映之後的顏色，用 8 位就夠。
  */
 export interface MachiSceneTarget {
     target: THREE.WebGLRenderTarget;
@@ -48,8 +48,8 @@ export interface MachiSceneTarget {
 }
 
 /**
- * 氛围之后的画面加上光晕：machiBloomed 加 bloom（post.ts 的 BLOOM_SCALE 分之一分辨率，双线性放大，已乘强度），machiGlowed 再加横向光条。
- * 用它的材质要有 tDiffuse（氛围画好的画面）和 MachiGlowUniforms 那几项。
+ * 氛圍之後的畫面加上光暈：machiBloomed 加 bloom（post.ts 的 BLOOM_SCALE 分之一解析度，雙線性放大，已乘強度），machiGlowed 再加橫向光條。
+ * 用它的材質要有 tDiffuse（氛圍畫好的畫面）和 MachiGlowUniforms 那幾項。
  */
 export const GLOW_GLSL = /* glsl */ `
 uniform sampler2D tBloom;
@@ -60,7 +60,7 @@ vec3 machiBloomed(vec2 uv) { return texture2D(tDiffuse, uv).rgb + texture2D(tBlo
 vec3 machiGlowed(vec2 uv) { return machiBloomed(uv) + texture2D(tStreak, uv).rgb * uStreakTint * uStreakStrength; }
 `;
 
-/** GLOW_GLSL 的 uniform：光条、镜头 pass 共用同一份，MachiPost 每帧按 bloom、光条开没开填（关着的是一张黑贴图）。 */
+/** GLOW_GLSL 的 uniform：光條、鏡頭 pass 共用同一份，MachiPost 每幀按 bloom、光條開沒開填（關著的是一張黑貼圖）。 */
 export interface MachiGlowUniforms {
     tBloom: THREE.IUniform<THREE.Texture | null>;
     tStreak: THREE.IUniform<THREE.Texture | null>;
@@ -75,7 +75,7 @@ export const createGlowUniforms = (): MachiGlowUniforms => ({
     uStreakStrength: { value: 0 },
 });
 
-/** 全屏 pass 的材质：不做深度测试、不写深度。 */
+/** 全屏 pass 的材質：不做深度測試、不寫深度。 */
 export const fullscreenMaterial = (parameters: THREE.ShaderMaterialParameters) => new THREE.ShaderMaterial({
     vertexShader: FULLSCREEN_VERTEX,
     depthTest: false,
@@ -118,7 +118,7 @@ void main() {
     float raw = texture2D(tDepth, vUv).x;
     float d = raw * uDepthRange;
     bool sky = raw > 0.9999;
-    // 墨线：平面上深度的二阶差分为零，只有轮廓和折角不为零。取样步长按屏幕像素（超采样时 uInkScale > 1），线宽不随超采样变。
+    // 墨線：平面上深度的二階差分為零，只有輪廓和折角不為零。取樣步長按螢幕畫素（超取樣時 uInkScale > 1），線寬不隨超取樣變。
     vec2 inkStep = uTexel * uInkScale;
     float l = depthAt(vUv - vec2(inkStep.x, 0.0));
     float r = depthAt(vUv + vec2(inkStep.x, 0.0));
@@ -134,7 +134,7 @@ void main() {
 
     if (sky) {
 #ifndef MACHI_CUTOUT
-        // 天空：两层慢慢漂的云，闪电时从云里亮起来。
+        // 天空：兩層慢慢漂的雲，閃電時從雲裡亮起來。
         vec2 p = vec2(vUv.x * uAspect, vUv.y) * 2.4 + vec2(uTime * 0.012, 0.0);
         float cloud = smoothstep(mix(0.62, 0.38, uCloudAmount), 0.85, pFbm(p)) * smoothstep(0.0, 0.55, vUv.y) * (0.35 + 0.65 * uCloudAmount);
         float wisp = smoothstep(0.55, 0.9, pFbm(p * 2.3 + vec2(uTime * 0.02, 3.1))) * (0.5 + 0.5 * uCloudAmount);
@@ -143,7 +143,7 @@ void main() {
         rgb = mix(rgb, uMistColor, uHaze * 0.7);
 #endif
     } else {
-        // 还原世界坐标，画贴地的雾。
+        // 還原世界座標，畫貼地的霧。
         vec4 ndc = vec4(vUv * 2.0 - 1.0, raw * 2.0 - 1.0, 1.0);
         vec4 view = uProjInv * ndc;
         view /= view.w;
@@ -151,14 +151,14 @@ void main() {
         float height = max(world.y, 0.0);
         float drift = pFbm(world.xz * 0.32 + uWind * uTime) * 0.65 + pFbm(world.xz * 0.9 - uWind * uTime * 1.7) * 0.35;
         float density = uMistAmount * exp(-height / uMistHeight) * (0.35 + 0.9 * drift);
-        // 灯在雾里散开：离店门、路灯越近，雾越亮越暖。
+        // 燈在霧裡散開：離店門、路燈越近，霧越亮越暖。
         vec2 da = world.xz - uGlowA.xz;
         vec2 db = world.xz - uGlowB.xz;
         vec3 lit = uMistColor
             + uGlowColorA * exp(-dot(da, da) / (uGlowA.w * uGlowA.w)) * exp(-height / 2.2)
             + uGlowColorB * exp(-dot(db, db) / (uGlowB.w * uGlowB.w)) * exp(-height / 3.0);
         rgb = mix(rgb, lit, clamp(density, 0.0, 0.85));
-        // 雾天：离镜头越远越灰。
+        // 霧天：離鏡頭越遠越灰。
         rgb = mix(rgb, uMistColor, uHaze * (0.3 + 0.7 * smoothstep(uHazeRange.x, uHazeRange.y, d)));
         rgb += rgb * uLightning * 0.18;
     }
@@ -170,7 +170,7 @@ export class MachiAtmospherePass extends Pass {
     readonly material: THREE.ShaderMaterial;
     private readonly quad: FullScreenQuad;
 
-    /** cutout：透明模式，天空像素上不画云、闪电和雾天的灰。 */
+    /** cutout：透明模式，天空畫素上不畫雲、閃電和霧天的灰。 */
     constructor(private readonly scene: MachiSceneTarget, cutout = false) {
         super();
         this.needsSwap = false;
@@ -214,7 +214,7 @@ export class MachiAtmospherePass extends Pass {
         this.material.uniforms.uAspect!.value = width / Math.max(1, height);
     }
 
-    /** 读的是单独的场景目标，画进 scene.lit（都不是合成器的缓冲）。 */
+    /** 讀的是單獨的場景目標，畫進 scene.lit（都不是合成器的緩衝）。 */
     render(renderer: THREE.WebGLRenderer) {
         this.material.uniforms.tDiffuse!.value = this.scene.target.texture;
         this.material.uniforms.tDepth!.value = this.scene.target.depthTexture;
@@ -261,12 +261,12 @@ void main() {
 }
 `;
 
-/** 低分辨率的 HDR 中间贴图（尺寸由用它的 pass 定）。 */
+/** 低解析度的 HDR 中間貼圖（尺寸由用它的 pass 定）。 */
 export const halfFloatTarget = () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
 
 /**
- * 横向镜头光条：亮处（氛围的画面加上 bloom）降到四分之一分辨率，横向越扩越宽地模糊三次，结果留在 texture 上
- * （镜头 pass 叠，强度、色调在 MachiGlowUniforms 里）。
+ * 橫向鏡頭光條：亮處（氛圍的畫面加上 bloom）降到四分之一解析度，橫向越擴越寬地模糊三次，結果留在 texture 上
+ * （鏡頭 pass 疊，強度、色調在 MachiGlowUniforms 裡）。
  */
 export class MachiStreakPass extends Pass {
     private readonly targets = [halfFloatTarget(), halfFloatTarget()];
@@ -274,7 +274,7 @@ export class MachiStreakPass extends Pass {
     private readonly blur: THREE.ShaderMaterial;
     private readonly quad = new FullScreenQuad();
     private width = 1;
-    /** 模糊完的光条（最后一次模糊画进 targets 里的哪张：三次来回，落在第二张）。 */
+    /** 模糊完的光條（最後一次模糊畫進 targets 裡的哪張：三次來回，落在第二張）。 */
     readonly texture: THREE.Texture;
 
     constructor(private readonly scene: MachiSceneTarget, glow: MachiGlowUniforms) {

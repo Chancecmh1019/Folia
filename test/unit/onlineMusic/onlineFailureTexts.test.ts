@@ -50,7 +50,7 @@ describe('the texts of the cases', () => {
         const label = omni.getProviderLabel('netease');
         expect(onlineFailureMessage(failure({ case: 'unreachable' }), zhT)).toEqual({ title: `無法連線${label}`, note: "請檢查網路" });
         expect(onlineFailureMessage(failure({ case: 'local-service-stopped' }), zhT).note).toBe("請重新啟動 Folia");
-        // 「要求稍后再试」的标题自己说了该做什么；不知道平台时标题只剩「播放失败」，要补上这一句。
+        // 「要求稍後再試」的標題自己說了該做什麼；不知道平臺時標題只剩「播放失敗」，要補上這一句。
         expect(onlineFailureMessage(failure({ case: 'retry-later' }), zhT).note).toBeUndefined();
         expect(onlineFailureMessage(failure({ case: 'retry-later' }, 'audio', null), zhT)).toEqual({ title: "播放失敗", note: "請稍後重試" });
         // Only the platform's own record says a song is taken down (getAvailability).

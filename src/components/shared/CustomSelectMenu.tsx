@@ -7,21 +7,21 @@ import { useReducedMotionFor } from '../../hooks/useReducedMotionFor';
 // CustomSelectMenu.tsx
 // Renders the viewport-anchored option menu used by CustomSelect.
 //
-// 选项超过 VIRTUALIZE_THRESHOLD 时改走 react-window。命令面板的固定命令设置和自定义快捷键
-// 选择器各要铺约 125 条命令，是仓库里最长的两个下拉；其余三十来个下拉只有 2-8 项，走原来的
-// 分支，标记除了读屏要用的选项 id 之外不变，不承担任何风险。
+// 選項超過 VIRTUALIZE_THRESHOLD 時改走 react-window。命令面板的固定命令設定和自定義快捷鍵
+// 選擇器各要鋪約 125 條命令，是儲存庫裡最長的兩個下拉；其餘三十來個下拉只有 2-8 項，走原來的
+// 分支，標記除了讀屏要用的選項 id 之外不變，不承擔任何風險。
 //
-// 高度策略：**不引入任何新测量**。虚拟化分支消费的是 CustomSelect.updateDropdownPosition
-// 已经算好的 position.maxHeight（开合与 resize/scroll 时更新），只是把它减去内边距当成列表高度。
+// 高度策略：**不引入任何新測量**。虛擬化分支消費的是 CustomSelect.updateDropdownPosition
+// 已經算好的 position.maxHeight（開合與 resize/scroll 時更新），只是把它減去內邊距當成列表高度。
 //
-// 高亮项（activeIndex）由 CustomSelect 的 useCustomSelectNavigation 持有：指针移动和键盘都改它，
-// 两个分支的底色都从它渲染。只有键盘移动或用键盘打开（followActive）才把高亮项滚进视野，指针高亮不滚，
-// 免得列表在鼠标下面跑。
+// 高亮項（activeIndex）由 CustomSelect 的 useCustomSelectNavigation 持有：指標移動和鍵盤都改它，
+// 兩個分支的底色都從它渲染。只有鍵盤移動或用鍵盤開啟（followActive）才把高亮項滾進視野，指標高亮不滾，
+// 免得列表在滑鼠下面跑。
 //
-// 读屏：菜单从不拿焦点（mousedown 上 preventDefault），焦点一直留在触发按钮（role=combobox）上，由它的
-// aria-activedescendant 指向高亮项，所以每个选项都有由 listboxId 和下标拼成的 id（customSelectOptionId，
-// 两个分支一样）。虚拟化分支里 react-window 的容器默认是 role=list，夹在 listbox 和 option 之间会断开
-// 归属，这里改成 presentation；没渲染出来的行由 aria-setsize / aria-posinset 补上「第几项，共几项」。
+// 讀屏：選單從不拿焦點（mousedown 上 preventDefault），焦點一直留在觸發按鈕（role=combobox）上，由它的
+// aria-activedescendant 指向高亮項，所以每個選項都有由 listboxId 和下標拼成的 id（customSelectOptionId，
+// 兩個分支一樣）。虛擬化分支裡 react-window 的容器預設是 role=list，夾在 listbox 和 option 之間會斷開
+// 歸屬，這裡改成 presentation；沒渲染出來的行由 aria-setsize / aria-posinset 補上「第幾項，共幾項」。
 
 export interface CustomSelectOption {
     /** What tells the option from the others of its list: no two options of a list have the same value. */
@@ -43,12 +43,12 @@ export interface CustomSelectMenuPosition {
     placement: 'top' | 'bottom' | 'viewport';
 }
 
-/** 选项的 DOM id：触发按钮的 aria-activedescendant 用它指向高亮项。 */
+/** 選項的 DOM id：觸發按鈕的 aria-activedescendant 用它指向高亮項。 */
 export const customSelectOptionId = (listboxId: string, index: number) => `${listboxId}-option-${index}`;
 
 interface CustomSelectMenuProps {
     menuRef: React.RefObject<HTMLDivElement | null>;
-    /** 列表的 id：触发按钮的 aria-controls 指向它，选项的 id 也由它派生。 */
+    /** 列表的 id：觸發按鈕的 aria-controls 指向它，選項的 id 也由它派生。 */
     listboxId: string;
     position: CustomSelectMenuPosition;
     options: CustomSelectOption[];
@@ -62,24 +62,24 @@ interface CustomSelectMenuProps {
     accentColor: string;
     textColor: string;
     borderColor: string;
-    /** 高亮项下标，-1 表示没有。 */
+    /** 高亮項下標，-1 表示沒有。 */
     activeIndex: number;
-    /** 高亮来自键盘：要把它滚进视野。 */
+    /** 高亮來自鍵盤：要把它滾進視野。 */
     followActive: boolean;
-    /** 指针移到某个选项上，参数是它的值。 */
+    /** 指標移到某個選項上，引數是它的值。 */
     onActivate: (value: string) => void;
     onPointerLeave: () => void;
     onSelect: (value: string) => void;
 }
 
 const VIRTUALIZE_THRESHOLD = 24;
-/** 对应 space-y-0.5。虚拟化分支里改成行容器的下内边距，视觉一致。 */
+/** 對應 space-y-0.5。虛擬化分支裡改成行容器的下內邊距，視覺一致。 */
 const OPTION_ROW_GAP = 2;
 /** px-3 py-2.5 text-sm：10 + 20 + 10；p-1.5，上下各 6。 */
 const REGULAR_METRICS = { rowHeight: 40, menuPadding: 12 };
 /** A 30px row of 13px text; p-1. */
 const COMPACT_METRICS = { rowHeight: 30, menuPadding: 8 };
-/** 菜单刚挂上时 react-window 的容器元素可能还没登记到 listRef，最多再等这么多帧。 */
+/** 選單剛掛上時 react-window 的容器元素可能還沒登記到 listRef，最多再等這麼多幀。 */
 const LIST_READY_MAX_FRAMES = 5;
 
 /** How many options a menu of this height shows at once: what PageUp and PageDown move by. */
@@ -108,7 +108,7 @@ type OptionRowProps = {
     onSelect: (value: string) => void;
 };
 
-// 选中项用强调色底；高亮（悬停或键盘）的非选中项用悬停底色。
+// 選中項用強調色底；高亮（懸停或鍵盤）的非選中項用懸停底色。
 const optionBackground = (isSelected: boolean, isActive: boolean, isDaylight: boolean, accentColor: string) => {
     if (isSelected) return isDaylight ? `${accentColor}12` : `${accentColor}18`;
     if (isActive) return isDaylight ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.06)';
@@ -119,7 +119,7 @@ const OptionButton: React.FC<Pick<OptionRowProps, 'compact' | 'reducedMotion' | 
     id: string;
     option: CustomSelectOption;
     index: number;
-    /** 虚拟化分支：选项总数，与 index 一起写成 aria-setsize / aria-posinset。 */
+    /** 虛擬化分支：選項總數，與 index 一起寫成 aria-setsize / aria-posinset。 */
     setSize?: number;
     isSelected: boolean;
     isActive: boolean;
@@ -146,7 +146,7 @@ const OptionButton: React.FC<Pick<OptionRowProps, 'compact' | 'reducedMotion' | 
             backgroundColor: optionBackground(isSelected, isActive, isDaylight, accentColor),
             ...(fixedHeight ? { height: fixedHeight, paddingTop: 0, paddingBottom: 0 } : {}),
         }}
-        // mousemove 而不是 mouseenter：键盘把列表滚动后，停着不动的指针下面换了一行，不该把高亮抢走。
+        // mousemove 而不是 mouseenter：鍵盤把列表滾動後，停著不動的指標下面換了一行，不該把高亮搶走。
         onMouseMove={option.disabled || isActive ? undefined : () => onActivate(option.value)}
     >
         <span className="truncate mr-2">{option.label}</span>
@@ -238,7 +238,7 @@ export const CustomSelectMenu: React.FC<CustomSelectMenuProps> = ({
         ),
     );
 
-    // 键盘移动高亮、或用键盘打开菜单后，把高亮项滚进视野（就近对齐，已经看得见就不动）。
+    // 鍵盤移動高亮、或用鍵盤開啟選單後，把高亮項滾進視野（就近對齊，已經看得見就不動）。
     useEffect(() => {
         if (!followActive || activeIndex < 0 || activeIndex >= options.length) return undefined;
         if (!isVirtualized) {
@@ -246,8 +246,8 @@ export const CustomSelectMenu: React.FC<CustomSelectMenuProps> = ({
             row?.scrollIntoView?.({ block: 'nearest' });
             return undefined;
         }
-        // react-window 把容器元素记在自己的 state 里，菜单刚挂上的这一轮里 listRef 可能还拿不到
-        // 元素（scrollToRow 会什么都不做）；那就等下一帧再滚，它报出尺寸时（listReady）也再滚一次。
+        // react-window 把容器元素記在自己的 state 裡，選單剛掛上的這一輪裡 listRef 可能還拿不到
+        // 元素（scrollToRow 會什麼都不做）；那就等下一幀再滾，它報出尺寸時（listReady）也再滾一次。
         let frame = 0;
         let framesLeft = LIST_READY_MAX_FRAMES;
         const scrollToActive = () => {

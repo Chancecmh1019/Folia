@@ -2,24 +2,24 @@ import type { LibraryDirectoryItem, LibraryDirectoryNode } from './directory.con
 import { compactDirectoryTrees, filterDirectoryTreesByItems, flattenExpandedDirectoryNodes } from './directoryBatch';
 
 // src/library/core/directory/directoryTree.ts
-// 目录的「列表 / 树」行（纯函数）：本地文件夹按导入根的目录树排成可展开的树，其余目录是平铺的条目。
-// 给列表形态的 renderer（TUI 的目录列表）用：树的筛选、压缩单子链、展开都用批量面板同一套纯函数
-// （core/directory/directoryBatch），只是这里把树节点与目录条目对上——节点的路径正好是某个文件夹条目时，
-// 这一行就是那个条目（能打开、能选）；对不上的节点（没有直属歌曲的上层文件夹、被忽略的文件夹）是只用于
-// 展示层级的节点行。没有路径的条目（虚拟的「全部歌曲」）与树里找不到的条目排在树的前面。
+// 目錄的「列表 / 樹」行（純函式）：本地資料夾按匯入根的目錄樹排成可展開的樹，其餘目錄是平鋪的條目。
+// 給列表形態的 renderer（TUI 的目錄列表）用：樹的篩選、壓縮單子鏈、展開都用批次面板同一套純函式
+// （core/directory/directoryBatch），只是這裡把樹節點與目錄條目對上——節點的路徑正好是某個資料夾條目時，
+// 這一行就是那個條目（能開啟、能選）；對不上的節點（沒有直屬歌曲的上層資料夾、被忽略的資料夾）是只用於
+// 展示層級的節點行。沒有路徑的條目（虛擬的「全部歌曲」）與樹裡找不到的條目排在樹的前面。
 
 export type LibraryDirectoryRow<TItem extends LibraryDirectoryItem = LibraryDirectoryItem> =
     | {
         kind: 'item';
-        /** 行的身份：`item:${id}`（焦点按它记，树形与平铺下同一个条目是同一个 key）。 */
+        /** 行的身份：`item:${id}`（焦點按它記，樹形與平鋪下同一個條目是同一個 key）。 */
         key: string;
         item: TItem;
         depth: number;
-        /** 树里对应的节点（平铺目录、树外的条目没有）。 */
+        /** 樹裡對應的節點（平鋪目錄、樹外的條目沒有）。 */
         node?: LibraryDirectoryNode;
         expandable: boolean;
         expanded: boolean;
-        /** 上一级行的 key（树的根与平铺的行为 null）。 */
+        /** 上一級行的 key（樹的根與平鋪的行為 null）。 */
         parentKey: string | null;
     }
     | {
@@ -47,9 +47,9 @@ const collectNodeIds = (nodes: readonly LibraryDirectoryNode[], into: string[] =
 };
 
 /**
- * 目录此刻的行。displayItems 是已经按隐藏视图与筛选词过滤过的条目（与批量范围同一份）；trees 给了（本地文件夹）
- * 就排成树：有筛选词时只留匹配的文件夹与它们的上层（filterDirectoryTreesByItems），压缩单子链，collapsedIds 里的
- * 节点不展开（默认全部展开）。
+ * 目錄此刻的行。displayItems 是已經按隱藏檢視與篩選詞過濾過的條目（與批次範圍同一份）；trees 給了（本地資料夾）
+ * 就排成樹：有篩選詞時只留匹配的資料夾與它們的上層（filterDirectoryTreesByItems），壓縮單子鏈，collapsedIds 裡的
+ * 節點不展開（預設全部展開）。
  */
 export const resolveDirectoryRows = <TItem extends LibraryDirectoryItem>({
     displayItems,
@@ -81,19 +81,19 @@ export const resolveDirectoryRows = <TItem extends LibraryDirectoryItem>({
     const expanded = new Set(collectNodeIds(compacted).filter(id => !collapsed.has(id)));
     const nodes = flattenExpandedDirectoryNodes(compacted, expanded);
 
-    // 节点 → 条目：只认真实文件夹（有 path、不是虚拟条目），按规范化的路径对。
+    // 節點 → 條目：只認真實資料夾（有 path、不是虛擬條目），按規範化的路徑對。
     const itemsByPath = new Map<string, TItem>();
     displayItems.forEach(item => {
         if (item.path && !item.isVirtual) itemsByPath.set(normalizePath(item.path), item);
     });
 
-    // 树里有位置的条目（含折叠起来看不见的）：它们不算「树外的条目」，折叠时不跑到树前面去。
+    // 樹裡有位置的條目（含摺疊起來看不見的）：它們不算「樹外的條目」，摺疊時不跑到樹前面去。
     const matched = new Set<TItem>();
     flattenExpandedDirectoryNodes(compacted, new Set(collectNodeIds(compacted))).forEach(node => {
         const item = itemsByPath.get(normalizePath(node.path));
         if (item) matched.add(item);
     });
-    // 展开后的顺序里父节点总在子节点前面：走到父节点时记下它的行 key，子节点据此知道自己的上一级。
+    // 展開後的順序裡父節點總在子節點前面：走到父節點時記下它的行 key，子節點據此知道自己的上一級。
     const parentKeyOf = new Map<string, string>();
     const treeRows: LibraryDirectoryRow<TItem>[] = [];
     nodes.forEach(node => {

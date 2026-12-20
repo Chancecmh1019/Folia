@@ -1,50 +1,50 @@
 import type { LibraryNavigationCrumb } from '../../core/suite/suite.contract';
 
 // src/library/suites/bravais/bravaisCrumbs.ts
-// 缝里的面包屑（设计稿 §5，B11）：「书库 › 中间层… › 当前层（› 列表）」。纯计算，组件在 BravaisSeamCrumbs。
-// - 每一项知道点了去哪：根（书库 / 搜索 / 播放页）与中间层给 onPopTo 的 depth（保留的层数，按导航栈里的位置算——
-//   N1 只折叠紧邻往返，栈里可以有重复的集合，点哪一项退到哪一层）；当前层只在面板开着时可点（= 关面板）。
-// - 中间层多于 1 层时折叠成「…」，只留紧挨当前层的那一层；点「…」原地展开全部层（展开状态在组件里，换层复位）。
-// - 中间层的名字来自宿主的 trail（导航栈投影）。trail 与正在画的那一层对不上时（缝的内容翻转途中，旧内容还在、
-//   导航已经换了）退回旧的画法：中间层只画一个不可点的「…」。
+// 縫裡的麵包屑（設計稿 §5，B11）：「書庫 › 中間層… › 當前層（› 列表）」。純計算，元件在 BravaisSeamCrumbs。
+// - 每一項知道點了去哪：根（書庫 / 搜尋 / 播放頁）與中間層給 onPopTo 的 depth（保留的層數，按導航棧裡的位置算——
+//   N1 只摺疊緊鄰往返，棧裡可以有重複的集合，點哪一項退到哪一層）；當前層只在面板開著時可點（= 關面板）。
+// - 中間層多於 1 層時摺疊成「…」，只留緊挨當前層的那一層；點「…」原地展開全部層（展開狀態在元件裡，換層復位）。
+// - 中間層的名字來自宿主的 trail（導航棧投影）。trail 與正在畫的那一層對不上時（縫的內容翻轉途中，舊內容還在、
+//   導航已經換了）退回舊的畫法：中間層只畫一個不可點的「…」。
 
-/** 折叠时保留紧挨当前层的几层中间层。 */
+/** 摺疊時保留緊挨當前層的幾層中間層。 */
 export const BRAVAIS_CRUMB_VISIBLE_LAYERS = 1;
 
 export type BravaisCrumbTarget = { label: string; depth: number };
 
 export type BravaisCrumb =
-    /** 根：depth 0 = 整个关掉（回到书库首页，或从搜索 / 播放页打开时回到那里）。 */
+    /** 根：depth 0 = 整個關掉（回到書庫首頁，或從搜尋 / 播放頁開啟時回到那裡）。 */
     | { kind: 'root'; label: string; depth: 0 }
-    /** 中间层：退到第 depth 层（保留 depth 层）。 */
+    /** 中間層：退到第 depth 層（保留 depth 層）。 */
     | { kind: 'layer'; label: string; depth: number }
-    /** 折叠起来的中间层；hidden 为空表示名字不知道（不可点）。 */
+    /** 摺疊起來的中間層；hidden 為空表示名字不知道（不可點）。 */
     | { kind: 'more'; hidden: readonly BravaisCrumbTarget[] }
-    /** 正在看的这一层；面板开着时点它关面板。 */
+    /** 正在看的這一層；面板開著時點它關面板。 */
     | { kind: 'current'; label: string; closesPanel: boolean }
-    /** 面板（「列表」「目录」「搜索」）。 */
+    /** 面板（「列表」「目錄」「搜尋」）。 */
     | { kind: 'panel'; label: string };
 
 export type BravaisCrumbsInput = {
     rootLabel: string;
-    /** 导航深度（首页为 0）。 */
+    /** 導航深度（首頁為 0）。 */
     depth: number;
     trail: readonly LibraryNavigationCrumb[] | undefined;
-    /** 正在画的那一层的键（集合 / 歌手页是 collectionKey）。 */
+    /** 正在畫的那一層的鍵（集合 / 歌手頁是 collectionKey）。 */
     layerKey: string;
     currentLabel: string;
-    /** 面板开着时它的名字（「列表」）；没有面板为 undefined。 */
+    /** 面板開著時它的名字（「列表」）；沒有面板為 undefined。 */
     panelLabel?: string;
-    /** 用户点开了「…」。 */
+    /** 使用者點開了「…」。 */
     expanded: boolean;
 };
 
-/** trail 是不是正描述着这一层（栈顶就是它，长度与深度一致）。 */
+/** trail 是不是正描述著這一層（棧頂就是它，長度與深度一致）。 */
 const trailMatches = (trail: readonly LibraryNavigationCrumb[] | undefined, depth: number, layerKey: string) => (
     Boolean(trail) && trail!.length === depth && depth > 0 && trail![depth - 1].key === layerKey
 );
 
-/** 面包屑的各项（自左向右）。 */
+/** 麵包屑的各項（自左向右）。 */
 export const buildBravaisCrumbs = ({
     rootLabel,
     depth,

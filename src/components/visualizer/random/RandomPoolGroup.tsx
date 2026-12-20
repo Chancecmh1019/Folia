@@ -5,7 +5,7 @@ import { drawRandomPoolChoice } from './lyricStyleChoices';
 import { useRandomPool } from './useRandomPool';
 
 // src/components/visualizer/random/RandomPoolGroup.tsx
-// The 歌词动画 tab of the lyric style window while 随机 is chosen on the shelf: the random pool as
+// The 歌詞動畫 tab of the lyric style window while 隨機 is chosen on the shelf: the random pool as
 // tiles of the built-in styles, each switched on and off by itself, and the style this song drew.
 // A tile shows the style's glyph, not a live picture: the shelf above has those already, and
 // fourteen more would only cost. No style's own options are here: random plays each style with

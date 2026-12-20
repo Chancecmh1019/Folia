@@ -78,8 +78,8 @@ export const resolvePlayerCapsuleNavigationTarget = (
     playbackEntryView: PlaybackEntryView,
 ): 'player' | 'lattice' | null => {
     if (view === 'lattice') return null;
-    // fb3：「留在原处」没有自己的视图，显式要求进入播放视图（胶囊、启动、bravais 的「进入」）时去播放页。
-    // 私人 FM 也去 Lattice：那里换成电台墙（lattice/radio/）。
+    // fb3：「留在原處」沒有自己的檢視，顯式要求進入播放檢視（膠囊、啟動、bravais 的「進入」）時去播放頁。
+    // 私人 FM 也去 Lattice：那裡換成電臺牆（lattice/radio/）。
     return resolvePlaybackSurface(playbackEntryView) === 'lattice' ? 'lattice' : 'player';
 };
 
@@ -87,7 +87,7 @@ const getSearchHistorySnapshot = (): NavigationHistoryState['search'] => {
     const searchState = useSearchNavigationStore.getState();
     return searchState.isSearchOpen
         ? {
-            // 记下的是搜出当前结果的词：恢复时按它查缓存，输入框里没提交的字查不到。
+            // 記下的是搜出當前結果的詞：恢復時按它查快取，輸入框裡沒提交的字查不到。
             query: searchState.submittedQuery,
             sourceTab: searchState.searchSourceTab,
             kind: searchState.searchKind,
@@ -136,9 +136,9 @@ const getStartupView = (): ViewState => resolveStartupView({
 
 const LOCAL_MUSIC_LAST_ROW_KEY = 'folia_local_music_last_row';
 
-// 折叠往返（history.back()）与面包屑跳层（history.go(-k)）是异步的：popstate 到来之前 store 还是退回前的栈，这时
-// 再点一次会按旧栈再算一遍、多退几步。等 popstate 期间新的压栈 / 跳层都忽略；popstate 一直不来（理论上不会）时
-// 最多等这么久。应用内返回不受它限制（连按返回本来就该一层层退）。
+// 摺疊往返（history.back()）與麵包屑跳層（history.go(-k)）是非同步的：popstate 到來之前 store 還是退回前的棧，這時
+// 再點一次會按舊棧再算一遍、多退幾步。等 popstate 期間新的壓棧 / 跳層都忽略；popstate 一直不來（理論上不會）時
+// 最多等這麼久。應用內返回不受它限制（連按返回本來就該一層層退）。
 const COLLECTION_TRAVERSAL_TIMEOUT_MS = 1000;
 
 export function useAppNavigation() {
@@ -147,7 +147,7 @@ export function useAppNavigation() {
     const currentView = useAppViewStore(state => state.view);
     const setCurrentView = useAppViewStore(state => state.setView);
     const [focusedPlaylistIndex, setFocusedPlaylistIndex] = useState(0);
-    // 应用历史记录的内存日志（N1）：面包屑跳层（popCollectionTo）据此算出要后退几步。寿命与这个 hook 相同（App 只挂一份）。
+    // 應用歷史記錄的記憶體日誌（N1）：麵包屑跳層（popCollectionTo）據此算出要後退幾步。壽命與這個 hook 相同（App 只掛一份）。
     const [historyJournal] = useState(createNavigationHistoryJournal);
     const pendingTraversalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const [navidromeFocusedAlbumIndex, setNavidromeFocusedAlbumIndex] = useState(0);
@@ -157,7 +157,7 @@ export function useAppNavigation() {
             const saved = localStorage.getItem(LOCAL_MUSIC_LAST_ROW_KEY);
             if (saved !== null) {
                 const parsed = parseInt(saved, 10);
-                // 以前的第 3 行是「歌单」，本地歌单并进 Folia 之后没有了：存着 3 的落回文件夹（0）。
+                // 以前的第 3 行是「歌單」，本地歌單並進 Folia 之後沒有了：存著 3 的落迴資料夾（0）。
                 if (!isNaN(parsed) && parsed >= 0 && parsed <= 2) {
                     savedRow = parsed;
                 }
@@ -185,13 +185,13 @@ export function useAppNavigation() {
         }
     }, [localMusicState.activeRow]);
 
-    /** 折叠往返 / 跳层的历史后退已经落地（popstate）或等不来了：放开压栈与跳层。 */
+    /** 摺疊往返 / 跳層的歷史後退已經落地（popstate）或等不來了：放開壓棧與跳層。 */
     const finishCollectionTraversal = useCallback(() => {
         if (pendingTraversalRef.current !== null) clearTimeout(pendingTraversalRef.current);
         pendingTraversalRef.current = null;
     }, []);
 
-    /** 发出一次历史后退之前调用：在它的 popstate 落地之前忽略新的压栈与跳层。 */
+    /** 發出一次歷史後退之前呼叫：在它的 popstate 落地之前忽略新的壓棧與跳層。 */
     const beginCollectionTraversal = useCallback(() => {
         finishCollectionTraversal();
         pendingTraversalRef.current = setTimeout(finishCollectionTraversal, COLLECTION_TRAVERSAL_TIMEOUT_MS);
@@ -236,7 +236,7 @@ export function useAppNavigation() {
             ...(latticeSource === 'explore' ? { latticeSource } : {}),
         };
         const method = replace ? window.history.replaceState.bind(window.history) : window.history.pushState.bind(window.history);
-        // 当前记录可能是别处直接 pushState 写的（例如 suite 自己的面板记录），压栈前先把它同步进日志。
+        // 當前記錄可能是別處直接 pushState 寫的（例如 suite 自己的面板記錄），壓棧前先把它同步進日誌。
         if (!replace) historyJournal.observe(window.history.state);
         method(nextState, '', hash ?? window.location.hash);
         historyJournal.record(nextState, replace ? 'replace' : 'push');
@@ -318,8 +318,8 @@ export function useAppNavigation() {
                 return;
             }
             historyJournal.observe(state);
-            // 历史后退弹掉集合层时（浏览器后退，或应用内返回走的 history.back()），先在 store 变化之前通知：
-            // 集合宿主据此让渲染这一层的 suite 跑 beforeBack（网格的反向移形换影），和应用内返回一致。
+            // 歷史後退彈掉集合層時（瀏覽器後退，或應用內返回走的 history.back()），先在 store 變化之前通知：
+            // 集合宿主據此讓渲染這一層的 suite 跑 beforeBack（網格的反向移形換影），和應用內返回一致。
             notifyCollectionPop(state.collection ?? null);
             restoreHistoryState(state);
         };
@@ -391,8 +391,8 @@ export function useAppNavigation() {
         const view = useAppViewStore.getState().view;
         if (view === 'lattice') return;
         const entryView = usePlaybackEntryViewStore.getState().playbackEntryView;
-        // fb3「留在原处」：播放不带人去任何地方——资料库的卡片 / 墙自己显示正在播放（暂停 / 继续）。
-        // 已经在播放页上（例如自动切歌）时照旧走下面的 navigateToPlayer，与另外两个值一致。
+        // fb3「留在原處」：播放不帶人去任何地方——資料庫的卡片 / 牆自己顯示正在播放（暫停 / 繼續）。
+        // 已經在播放頁上（例如自動切歌）時照舊走下面的 navigateToPlayer，與另外兩個值一致。
         if (entryView === 'stay' && view !== 'player') return;
         if (entryView === 'lattice' && view !== 'player') {
             navigateToLattice();
@@ -457,7 +457,7 @@ export function useAppNavigation() {
         returnView?: SearchReturnView;
     }) => {
         useCollectionNavigationStore.getState().clear();
-        // 搜索先提交、再压历史：种类按提交时定下的记（来源搜不到的种类已退回单曲）。
+        // 搜尋先提交、再壓歷史：種類按提交時定下的記（來源搜不到的種類已退回單曲）。
         const search = { query, sourceTab, kind: useSearchNavigationStore.getState().searchKind, returnView };
         pushNavigationState({
             view: 'home',
@@ -494,13 +494,13 @@ export function useAppNavigation() {
     }, [pushNavigationState]);
 
     /**
-     * 把集合栈退到 to（更浅的一层；null 是整个关掉），浏览器历史同步退回（N1，popCollectionTo 用）。
+     * 把集合棧退到 to（更淺的一層；null 是整個關掉），瀏覽器歷史同步退回（N1，popCollectionTo 用）。
      *
-     * 只改 store、或者再写一条截短的记录都不够：下一次浏览器后退会回到前面那条带着长栈的记录，退掉的层又被恢复出来。
-     * 所以先在历史日志里找 to 对应的那条记录，history.go(-k) 退过去；之后与浏览器后退完全同路：popstate →
-     * notifyCollectionPop（一次弹多层，宿主让 suite 只跑一次 beforeBack）→ restoreHistoryState。
-     * 找不到（刷新后日志为空、记录被别处改写过……）时兜底：先通知弹栈，再压一条截短的记录。已知限制：兜底之后的
-     * 浏览器后退可能回到跳层之前的位置。
+     * 只改 store、或者再寫一條截短的記錄都不夠：下一次瀏覽器後退會回到前面那條帶著長棧的記錄，退掉的層又被恢復出來。
+     * 所以先在歷史日誌裡找 to 對應的那條記錄，history.go(-k) 退過去；之後與瀏覽器後退完全同路：popstate →
+     * notifyCollectionPop（一次彈多層，宿主讓 suite 只跑一次 beforeBack）→ restoreHistoryState。
+     * 找不到（重新整理後日志為空、記錄被別處改寫過……）時兜底：先通知彈棧，再壓一條截短的記錄。已知限制：兜底之後的
+     * 瀏覽器後退可能回到跳層之前的位置。
      */
     const traverseCollectionTo = useCallback((to: CollectionNavigationSnapshot | null) => {
         const from = useCollectionNavigationStore.getState().snapshot;
@@ -523,7 +523,7 @@ export function useAppNavigation() {
             });
             return;
         }
-        // 整个关掉：落回根集合打开之前的地方（与没有历史记录时从根返回一致：播放器打开的回播放器）。
+        // 整個關掉：落回根集合開啟之前的地方（與沒有歷史記錄時從根返回一致：播放器開啟的回播放器）。
         const search = from.origin === 'search' ? getSearchHistorySnapshot() : null;
         const view: ViewState = from.origin === 'player' ? 'player' : 'home';
         pushNavigationState({
@@ -537,8 +537,8 @@ export function useAppNavigation() {
     }, [beginCollectionTraversal, historyJournal, pushNavigationState]);
 
     /**
-     * 应用内返回一层（返回按钮、Escape，以及折叠往返）：当前历史记录带集合就 history.back()，之后与浏览器后退同路
-     * （popstate → 弹栈通知 → 恢复）；没有历史记录时手动弹一层，同样先通知再改 store。返回值是走了哪条路。
+     * 應用內返回一層（返回按鈕、Escape，以及摺疊往返）：當前歷史記錄帶集合就 history.back()，之後與瀏覽器後退同路
+     * （popstate → 彈棧通知 → 恢復）；沒有歷史記錄時手動彈一層，同樣先通知再改 store。返回值是走了哪條路。
      */
     const popCollectionLayer = useCallback((options?: { leaveLayer?: boolean }): 'history' | 'local' | 'none' => {
         const snapshot = useCollectionNavigationStore.getState().snapshot;
@@ -546,8 +546,8 @@ export function useAppNavigation() {
             return 'none';
         }
         if (window.history.state?.collection) {
-            // leaveLayer（折叠往返）：当前层之上若压着 suite 自己的面板记录（同一个栈，例如 bravais 的列表面板），
-            // 连它们一起退，落到上一层；只退一步会只关掉面板、留在这一层。应用内返回不传——返回先关面板。
+            // leaveLayer（摺疊往返）：當前層之上若壓著 suite 自己的面板記錄（同一個棧，例如 bravais 的列表面板），
+            // 連它們一起退，落到上一層；只退一步會只關掉面板、留在這一層。應用內返回不傳——返回先關面板。
             const index = getAppHistoryIndex(window.history.state);
             if (options?.leaveLayer) historyJournal.observe(window.history.state);
             const steps = options?.leaveLayer ? index - findLayerBaseIndex(historyJournal, index) + 1 : 1;
@@ -575,8 +575,8 @@ export function useAppNavigation() {
         if (pendingTraversalRef.current !== null) return;
         const decision = useCollectionNavigationStore.getState().push(collection);
         if (decision.kind === 'back') {
-            // 要进入的正好是上一层（歌手 ↔ 专辑来回点）：当作一次应用内返回，而不是再压一层（N1 折叠紧邻往返）。
-            // beforeBack 由弹栈通知跑一次（宿主在这条路上不跑 beforePush / beforeBack）。
+            // 要進入的正好是上一層（歌手 ↔ 專輯來回點）：當作一次應用內返回，而不是再壓一層（N1 摺疊緊鄰往返）。
+            // beforeBack 由彈棧通知跑一次（宿主在這條路上不跑 beforePush / beforeBack）。
             if (popCollectionLayer({ leaveLayer: true }) === 'history') beginCollectionTraversal();
             return;
         }
@@ -593,10 +593,10 @@ export function useAppNavigation() {
     }, [beginCollectionTraversal, popCollectionLayer, pushNavigationState]);
 
     /**
-     * 跳到集合栈的第 depth 层（面包屑点击用）：depth 是保留的层数，与 LibraryNavigationContext.depth 同一种量；
-     * 0 表示整个关掉。不比当前浅的 depth 什么都不做；栈里有重复的集合时按位置算（点哪一项就退到哪一层）。
-     * 走浏览器历史（history.go(-k)），beforeBack 由 popstate 的弹栈通知触发一次，调用方（宿主 / suite）不要自己
-     * 再跑 beforeBack。上一次跳层 / 折叠的 popstate 还没落地时忽略。
+     * 跳到集合棧的第 depth 層（麵包屑點選用）：depth 是保留的層數，與 LibraryNavigationContext.depth 同一種量；
+     * 0 表示整個關掉。不比當前淺的 depth 什麼都不做；棧裡有重複的集合時按位置算（點哪一項就退到哪一層）。
+     * 走瀏覽器歷史（history.go(-k)），beforeBack 由 popstate 的彈棧通知觸發一次，呼叫方（宿主 / suite）不要自己
+     * 再跑 beforeBack。上一次跳層 / 摺疊的 popstate 還沒落地時忽略。
      */
     const popCollectionTo = useCallback((depth: number) => {
         if (pendingTraversalRef.current !== null) return;

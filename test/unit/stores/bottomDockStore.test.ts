@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { selectWallLocate, useBottomDockStore } from '../../../src/stores/useBottomDockStore';
 
 // test/unit/stores/bottomDockStore.test.ts
-// progress-bar v3 底部那一排的离散状态：挂件按登记者记、墙定位动作最后登记的生效、更新不改顺序。
+// progress-bar v3 底部那一排的離散狀態：掛件按登記者記、牆定位動作最後登記的生效、更新不改順序。
 
 const action = (title: string) => ({ run: () => undefined, isHere: false, isSeeking: false, title });
 

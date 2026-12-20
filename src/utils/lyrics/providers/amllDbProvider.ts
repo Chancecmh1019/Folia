@@ -24,8 +24,8 @@ export function clearAmllDbLyricsCache(): void {
     lyricsCache.clear();
 }
 
-// AMLL 里 QQ 歌曲有的按 mid 收录，有的按数字 ID 收录（约 2:1），两种都要试；mid 在前。
-// 音源模组的歌 id 就是 mid，数字 ID 在 sourceRef.providerData.songId（模组归一时放的）；旧的歌 id 本身就是数字 ID。
+// AMLL 裡 QQ 歌曲有的按 mid 收錄，有的按數字 ID 收錄（約 2:1），兩種都要試；mid 在前。
+// 音源模組的歌 id 就是 mid，數字 ID 在 sourceRef.providerData.songId（模組歸一時放的）；舊的歌 id 本身就是數字 ID。
 const numericSongIdOf = (ref: SongResult['sourceRef']): AmllDbMusicId => {
     const songId = ref?.kind === 'online' ? ref.providerData?.songId : undefined;
     return typeof songId === 'number' || typeof songId === 'string' ? songId : undefined;
@@ -76,7 +76,7 @@ function fetchAmllDbLyricsCached(platform: AmllDbPlatform, id: string): Promise<
     return request;
 }
 
-// 传入多个 ID 时按顺序逐个查询，返回第一个有歌词的结果
+// 傳入多個 ID 時按順序逐個查詢，返回第一個有歌詞的結果
 export async function fetchAmllDbLyrics(
     platform: AmllDbPlatform,
     musicId: AmllDbMusicId | readonly AmllDbMusicId[],
@@ -90,7 +90,7 @@ export async function fetchAmllDbLyrics(
     return null;
 }
 
-// 官方搜索。没有结果返回空列表；限流、服务端错误、网络错误返回 null，调用方据此区分「搜不到」和「没搜成」
+// 官方搜尋。沒有結果返回空列表；限流、服務端錯誤、網路錯誤返回 null，呼叫方據此區分「搜不到」和「沒搜成」
 export async function searchAmllDbSongs(
     params: AmllApiSearchParams,
     pageSize: number,

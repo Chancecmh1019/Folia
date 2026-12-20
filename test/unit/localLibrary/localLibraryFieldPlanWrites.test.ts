@@ -162,7 +162,7 @@ describe('local song field plan writes', () => {
         });
     });
 
-    // #1415：判断有没有本地封面读库里的最新记录，不读调用方手里的旧对象。
+    // #1415：判斷有沒有本地封面讀庫裡的最新記錄，不讀呼叫方手裡的舊物件。
     it('keeps the online cover out when the latest record has a local cover the passed copy lacks', async () => {
         await assignImportedSongs([fromFileName('cover')]);
         const stale = (await appDatabase.local_music.get('cover'))!;
@@ -184,7 +184,7 @@ describe('local song field plan writes', () => {
         expect((await appDatabase.local_music.get('none'))?.metadataMatchState).toMatchObject({ result: 'no-match' });
     });
 
-    // 解耦：歌词匹配只写歌词字段（#1395：歌词流程即使采纳了别的歌，曲库 assignment 也不变）。
+    // 解耦：歌詞匹配只寫歌詞欄位（#1395：歌詞流程即使採納了別的歌，曲庫 assignment 也不變）。
     it('leaves title, assignment and cover choice alone when a lyric match is written', async () => {
         await assignImportedSongs([fromFileName('lyrics')]);
         await fill('lyrics');
@@ -335,7 +335,7 @@ describe('local song field plan writes', () => {
         expect(await appDatabase.local_music.get('off')).toEqual(before);
     });
 
-    // 中-3：扫描快速阶段的半成品（标签还没读）不参与计划：不补、不还原、不改。
+    // 中-3：掃描快速階段的半成品（標籤還沒讀）不參與計劃：不補、不還原、不改。
     it('leaves a record whose tags are not read yet as it is', async () => {
         await assignImportedSongs([fromFileName('mid-scan')]);
         await fill('mid-scan');
@@ -350,8 +350,8 @@ describe('local song field plan writes', () => {
         expect((await appDatabase.local_music.get('mid-scan'))?.onlineMetadata?.title).toBe('Online Title');
     });
 
-    // 第二轮中-1：上一版（版本 7）扫过、没有 artistSource 的记录升级后照样能补、能被关开关收回、能还原，
-    // 包括旧的宽松流程按 auto-match 写进去的专辑。
+    // 第二輪中-1：上一版（版本 7）掃過、沒有 artistSource 的記錄升級後照樣能補、能被關開關收回、能還原，
+    // 包括舊的寬鬆流程按 auto-match 寫進去的專輯。
     it('plans a record the previous release scanned like a current one', async () => {
         const previous = {
             embeddedMetadataVersion: 7,
@@ -376,7 +376,7 @@ describe('local song field plan writes', () => {
         expect(await shown('filled')).toMatchObject({ title: 'Name Title', titleOrigin: 'import', useOnlineCover: false });
     });
 
-    // 第二轮中-1：还没读标签的记录（快速阶段）连"没找到"也不记，免得它读完标签后被当成找过。
+    // 第二輪中-1：還沒讀標籤的記錄（快速階段）連"沒找到"也不記，免得它讀完標籤後被當成找過。
     it('records no search outcome for a record whose tags are not read yet', async () => {
         await assignImportedSongs([fromFileName('quick', { embeddedMetadataVersion: undefined })]);
         const before = await appDatabase.local_music.get('quick');
@@ -386,7 +386,7 @@ describe('local song field plan writes', () => {
         expect(await appDatabase.local_music.get('quick')).toEqual(before);
     });
 
-    // 第三轮低-2：没写就报没写（歌不在、标签没读），补全据此知道这次失败没进库、撤回时不扣。
+    // 第三輪低-2：沒寫就報沒寫（歌不在、標籤沒讀），補全據此知道這次失敗沒進庫、撤回時不扣。
     it('says whether it wrote the search outcome', async () => {
         await assignImportedSongs([fromFileName('quick', { embeddedMetadataVersion: undefined }), fromFileName('read')]);
         const failed = () => ({ attemptedAt: 1, result: 'failed' as const, failures: 1 });
@@ -396,7 +396,7 @@ describe('local song field plan writes', () => {
         await expect(recordLocalSongMetadataMatchState('read', failed)).resolves.toBe(true);
     });
 
-    // 中-5：旧的宽松匹配显示着的字段：打开开关（fill）不收回；新的严格匹配缺的字段也不清掉旧值。
+    // 中-5：舊的寬鬆匹配顯示著的欄位：開啟開關（fill）不收回；新的嚴格匹配缺的欄位也不清掉舊值。
     it('takes back nothing an older loose match shows when a switch is turned on or a strict match lacks the field', async () => {
         await assignImportedSongs([fromFileName('old')]);
         await fill('old');
@@ -410,7 +410,7 @@ describe('local song field plan writes', () => {
         expect(await shown('old')).toEqual({ ...shownByOldMatch, title: 'Strict Title' });
     });
 
-    // 中-4：在跑的那次在写库前发现自己已被放弃（signal 已 abort），就什么都不写。
+    // 中-4：在跑的那次在寫庫前發現自己已被放棄（signal 已 abort），就什麼都不寫。
     it('writes nothing for a run aborted while it searched', async () => {
         await assignImportedSongs([fromFileName('aborted')]);
         const search = deferred<OnlineMetadataCandidate | null>();
@@ -428,7 +428,7 @@ describe('local song field plan writes', () => {
         expect(await appDatabase.local_music.get('aborted')).toEqual(before);
     });
 
-    // 中-4(b)：封面下载带 signal（封面那一路的）；下载完时库里已经不显示这张在线封面（被还原了）就不写缓存。
+    // 中-4(b)：封面下載帶 signal（封面那一路的）；下載完時庫裡已經不顯示這張線上封面（被還原了）就不寫快取。
     it('does not cache a downloaded cover the song no longer shows', async () => {
         await assignImportedSongs([fromFileName('restored')]);
         const download = deferred<Blob>();
@@ -461,7 +461,7 @@ describe('local song field plan writes', () => {
             .toBeGreaterThan(vi.mocked(storeLocalSongOnlineCover).mock.invocationCallOrder[0]);
     });
 
-    // 第二轮中-3：已经显示着在线封面、新的严格匹配换了封面地址：按封面变化处理，清掉旧图的缓存、按新地址重新缓存。
+    // 第二輪中-3：已經顯示著線上封面、新的嚴格匹配換了封面地址：按封面變化處理，清掉舊圖的快取、按新地址重新快取。
     it('re-caches the cover when a new strict match moves a shown online cover to another picture', async () => {
         await assignImportedSongs([fromFileName('moved', {
             useOnlineCover: true,
@@ -479,8 +479,8 @@ describe('local song field plan writes', () => {
             .toBeLessThan(vi.mocked(storeLocalSongOnlineCover).mock.invocationCallOrder[0]);
     });
 
-    // 第二轮中-3：已经显示着的在线封面不动：新匹配没有封面、封面是早先选的（v8 迁移来的算手动）、
-    // 或封面开关关着（新匹配不许补封面）时，留着原来的封面地址，也不动封面缓存。
+    // 第二輪中-3：已經顯示著的線上封面不動：新匹配沒有封面、封面是早先選的（v8 遷移來的算手動）、
+    // 或封面開關關著（新匹配不許補封面）時，留著原來的封面地址，也不動封面快取。
     it('keeps a shown online cover when the new strict match has none or may not fill the cover', async () => {
         const showing = (matchMode: 'auto' | 'legacy') => ({
             useOnlineCover: true,
@@ -509,7 +509,7 @@ describe('local song field plan writes', () => {
         expect(storeLocalSongOnlineCover).not.toHaveBeenCalled();
     });
 
-    // 第二轮中-5：歌词窗口里只换歌词、没动元数据和封面开关：补上的专辑和在线封面都不动，不按文件值还原，存着的匹配也不换。
+    // 第二輪中-5：歌詞窗口裡只換歌詞、沒動後設資料和封面開關：補上的專輯和線上封面都不動，不按檔案值還原，存著的匹配也不換。
     it('keeps what was filled when only the lyrics are picked in the lyric match window', async () => {
         await assignImportedSongs([tagged('mix', {
             importedMetadata: { title: 'Tag Title', titleSource: 'embedded', artistNames: ['Tag Artist'], artistSource: 'embedded' },
@@ -533,7 +533,7 @@ describe('local song field plan writes', () => {
         expect(removeCachedCover).not.toHaveBeenCalled();
     });
 
-    // 第二轮中-5：只打开元数据开关、封面开关没动：名字换成选的结果，正显示的在线封面地址不跟着换（换了列表和播放器会两张图）。
+    // 第二輪中-5：只打開後設資料開關、封面開關沒動：名字換成選的結果，正顯示的線上封面地址不跟著換（換了列表和播放器會兩張圖）。
     it('keeps the shown online cover when only the metadata of a picked result is taken', async () => {
         await assignImportedSongs([fromFileName('names-only')]);
         await fill('names-only');
@@ -555,7 +555,7 @@ describe('local song field plan writes', () => {
         expect(removeCachedCover).not.toHaveBeenCalled();
     });
 
-    // 第二轮中-5：元数据窗口里只开了封面开关、没碰元数据开关：元数据不动（不按文件值还原，手改的歌手也留着）。
+    // 第二輪中-5：後設資料窗口裡只開了封面開關、沒碰後設資料開關：後設資料不動（不按檔案值還原，手改的歌手也留著）。
     it('touches no metadata when only the cover is taken in the metadata dialog', async () => {
         await assignImportedSongs([tagged('cover-only')]);
         await applyManualMetadata('cover-only', ['Hand Artist'], 'Tag Album');
@@ -566,7 +566,7 @@ describe('local song field plan writes', () => {
         expect(await shown('cover-only')).toEqual({ ...before, useOnlineCover: true });
     });
 
-    // 低-1：没有能用的元数据源不记 no-match，留给下次。
+    // 低-1：沒有能用的後設資料源不記 no-match，留給下次。
     it('records nothing when no source can match a local song right now', async () => {
         await assignImportedSongs([fromFileName('offline')]);
         sources.ready = [];
@@ -578,7 +578,7 @@ describe('local song field plan writes', () => {
         expect(await appDatabase.local_music.get('offline')).toEqual(before);
     });
 
-    // 低-6：没有 assignment 的歌只重算专辑时，歌手按文件值补上，不被写空。
+    // 低-6：沒有 assignment 的歌只重算專輯時，歌手按檔案值補上，不被寫空。
     it('fills in the artist from the file when only the album of a song without an assignment is planned', async () => {
         await assignImportedSongs([fromFileName('bare')]);
         await appDatabase.local_library_assignments.delete('bare');

@@ -9,19 +9,19 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/visualizerMemory.probe.tsx
 
 /**
- * 单个 visualizer 的长跑内存/性能台架。
+ * 單個 visualizer 的長跑記憶體/效能臺架。
  *
- * 存在的理由：visualizer 的内存可能来自 JS 堆之外的 canvas backing store、合成层和 GPU
- * 资源，单测和 jsdom 无法覆盖这些路径。这个探针只挂一个 visualizer，用加速时间轴喂它
- * 合成歌词，配合 `npm run manual:visualizer-memory` 采样 Chromium 各进程的工作集，可用于
- * 横向对比不同 visualizer，或者 A/B 同一个 visualizer 改动前后的稳态占用。
+ * 存在的理由：visualizer 的記憶體可能來自 JS 堆之外的 canvas backing store、合成層和 GPU
+ * 資源，單測和 jsdom 無法覆蓋這些路徑。這個探針只掛一個 visualizer，用加速時間軸餵它
+ * 合成歌詞，配合 `npm run manual:visualizer-memory` 取樣 Chromium 各程序的工作集，可用於
+ * 橫向對比不同 visualizer，或者 A/B 同一個 visualizer 改動前後的穩態佔用。
  *
- * 用法见文件末尾的 description，或直接 `?probe=visualizerMemory&vis=<mode>`。
+ * 用法見檔案末尾的 description，或直接 `?probe=visualizerMemory&vis=<mode>`。
  */
 
 const WORDS = ['echo', 'lantern', 'drift', 'harbour', 'salt', 'quiet', 'ember', 'tide', 'glass', 'shore'];
 
-/** 每行 3 秒、逐字计时的合成歌词，长度足够让窗口化的行布局反复进出。 */
+/** 每行 3 秒、逐字計時的合成歌詞，長度足夠讓視窗化的行佈局反覆進出。 */
 const buildLines = (count: number): Line[] => {
     const lines: Line[] = [];
     for (let index = 0; index < count; index += 1) {
@@ -47,7 +47,7 @@ const buildLines = (count: number): Line[] => {
 
 const SECONDS_PER_LINE = 3;
 
-/** 中文长短句（2–32 字，含逗号与中英混排），测竖排 / 横排的折行与缩字。 */
+/** 中文長短句（2–32 字，含逗號與中英混排），測豎排 / 橫排的折行與縮字。 */
 const CJK_LINES = [
     '迷失在无边际这幽深的森林',
     '风吹过',
@@ -61,7 +61,7 @@ const CJK_LINES = [
     '我听见远方的海潮一遍一遍拍打着沉默的礁石和那座早已熄灭多年的灯塔',
 ];
 
-/** 与 buildLines 同样的节奏，但歌词是 CJK_LINES 循环、逐字计时（分词交给 Intl.Segmenter）。 */
+/** 與 buildLines 同樣的節奏，但歌詞是 CJK_LINES 迴圈、逐字計時（分詞交給 Intl.Segmenter）。 */
 const buildCjkLines = (count: number): Line[] => Array.from({ length: count }, (_, index) => {
     const start = index * SECONDS_PER_LINE;
     const fullText = CJK_LINES[index % CJK_LINES.length]!;
@@ -79,12 +79,12 @@ const buildCjkLines = (count: number): Line[] => Array.from({ length: count }, (
 });
 
 const LONG_SONG_WORDS = ['hello', 'again', 'midnight', 'river', 'we', 'were', 'young', 'under', 'neon', 'rain', 'hold', 'on'];
-/** 长歌的段落长度（行数）循环。 */
+/** 長歌的段落長度（行數）迴圈。 */
 const LONG_SONG_PARAGRAPHS = [4, 6, 8, 5, 6, 7];
 
 /**
- * 长歌：80 行、约 5 分钟，中文长短句与英文行 2:1 混排，行长 2.4–4.2 秒，4–8 行一个段落、段落之间空 3 秒，
- * 前奏 6 秒，隔一个段落标一次副歌。测整首编成一个单元（轨迹过渡）时的构建耗时与内存。
+ * 長歌：80 行、約 5 分鐘，中文長短句與英文行 2:1 混排，行長 2.4–4.2 秒，4–8 行一個段落、段落之間空 3 秒，
+ * 前奏 6 秒，隔一個段落標一次副歌。測整首編成一個單元（軌跡過渡）時的建置耗時與記憶體。
  */
 const buildLongSong = (): Line[] => {
     const lines: Line[] = [];
@@ -132,64 +132,64 @@ const COVER_URL = `data:image/svg+xml;utf8,${encodeURIComponent(
 
 const params = new URLSearchParams(window.location.search);
 const MODE = params.get('vis') ?? 'pendolo';
-/** 时间轴倍速。8x 意味着每 0.375 秒过一行，几分钟就能跑完一整首歌的行切换量。 */
+/** 時間軸倍速。8x 意味著每 0.375 秒過一行，幾分鐘就能跑完一整首歌的行切換量。 */
 const SPEED = Number(params.get('speed') ?? '8');
-/** 中文长短句歌词（默认是拉丁合成词）。 */
+/** 中文長短句歌詞（預設是拉丁合成詞）。 */
 const CJK = params.get('cjk') === '1';
-/** 长歌（80 行、约 5 分钟、中英混排、有段落空隙，见 buildLongSong）；给了它 lines= 与 cjk= 不起作用。 */
+/** 長歌（80 行、約 5 分鐘、中英混排、有段落空隙，見 buildLongSong）；給了它 lines= 與 cjk= 不起作用。 */
 const LONG_SONG = params.get('long') === '1';
 const LINES = LONG_SONG ? buildLongSong() : (CJK ? buildCjkLines : buildLines)(Number(params.get('lines') ?? '400'));
-/** 最后一行之后再放多少秒才循环（片尾卡之类在歌词唱完后才出现的东西要用）。 */
+/** 最後一行之後再放多少秒才迴圈（片尾卡之類在歌詞唱完後才出現的東西要用）。 */
 const TAIL_SECONDS = Number(params.get('tail') ?? '0');
 const TOTAL_SECONDS = (LONG_SONG ? LINES.at(-1)!.endTime + 1 : LINES.length * SECONDS_PER_LINE) + TAIL_SECONDS;
-/** 从第几秒开始放；配合 speed=0 可以停在一帧上持续渲染（测稳态帧时间）。 */
+/** 從第幾秒開始放；配合 speed=0 可以停在一幀上持續渲染（測穩態幀時間）。 */
 const START_SECONDS = Number(params.get('start') ?? '0');
-/** 每隔 N 秒换一次 seed，模拟切歌时输入 seed 变化；是否重挂载由宿主的 key 策略决定。0 表示不换。 */
+/** 每隔 N 秒換一次 seed，模擬切歌時輸入 seed 變化；是否重掛載由宿主的 key 策略決定。0 表示不換。 */
 const SWITCH_SECONDS = Number(params.get('switch') ?? '0');
-/** 冻结在固定一帧，用来逐像素比对改动前后的渲染结果。 */
+/** 凍結在固定一幀，用來逐畫素比對改動前後的渲染結果。 */
 const FREEZE = params.get('freeze') === '1';
 const HIDE_TEXT = params.get('notext') === '1';
-/** 打开该 visualizer 全部可选装饰，测最坏情况。 */
+/** 開啟該 visualizer 全部可選裝飾，測最壞情況。 */
 const HEAVY = params.get('heavy') === '1';
-/** 商籁后处理默认关闭；测试时开启，用于覆盖含滤镜的缩放路径。 */
+/** 商籟後處理預設關閉；測試時開啟，用於覆蓋含濾鏡的縮放路徑。 */
 const SONNET_TUNING = params.get('postprocess') === '1'
     ? { ...DEFAULT_SONNET_TUNING, postProcessEnabled: true }
     : DEFAULT_SONNET_TUNING;
 /**
- * Pendolo 专用消融开关，用来把内存归因到具体图层：
- * - `canvas` 整个机芯 canvas 不挂载
- * - `gears` canvas 照常每帧重绘，但只画中心渐变，不画齿轮线条
+ * Pendolo 專用消融開關，用來把記憶體歸因到具體圖層：
+ * - `canvas` 整個機芯 canvas 不掛載
+ * - `gears` canvas 照常每幀重繪，但只畫中心漸變，不畫齒輪線條
  */
 const ABLATE = params.get('ablate');
 
-/** 给主题加上 wordColors / lyricsIcons（关键字着色与主题图标）。 */
+/** 給主題加上 wordColors / lyricsIcons（關鍵字著色與主題圖示）。 */
 const KEYWORDS = params.get('keywords') === '1';
-/** 浅色主题（绘光的暗场有 0.94 的保底）。 */
+/** 淺色主題（繪光的暗場有 0.94 的保底）。 */
 const DAYLIGHT = params.get('daylight') === '1';
-/** 带曲名 / 艺人 / 专辑，走到片尾卡（配合 lines= 让歌词早点唱完）。 */
+/** 帶曲名 / 藝人 / 專輯，走到片尾卡（配合 lines= 讓歌詞早點唱完）。 */
 const META = params.get('meta') === '1';
-/** 绘光画质档：full / balanced / low。 */
+/** 繪光畫質檔：full / balanced / low。 */
 const LUMIERE_QUALITY = (params.get('quality') ?? 'full') as LumiereRenderQuality;
-/** 绘光暗场强度（0..1）；不给用默认值。 */
+/** 繪光暗場強度（0..1）；不給用預設值。 */
 const LUMIERE_DARK_FIELD = params.has('dark') ? Number(params.get('dark')) : DEFAULT_LUMIERE_TUNING.darkField;
-/** 绘光轨迹过渡（整首歌一个单元，段落之间也走光位交接）。 */
+/** 繪光軌跡過渡（整首歌一個單元，段落之間也走光位交接）。 */
 const LUMIERE_SEAMLESS = params.get('seamless') === '1';
-/** 绘光仅显示歌词文字（光源、烟雾等装饰都不画）。 */
+/** 繪光僅顯示歌詞文字（光源、煙霧等裝飾都不畫）。 */
 const LUMIERE_TEXT_ONLY = params.get('textonly') === '1';
-/** 绘光主题色占比（0..1）；不给用默认值。 */
+/** 繪光主題色佔比（0..1）；不給用預設值。 */
 const LUMIERE_THEME_MIX = params.has('mix') ? Number(params.get('mix')) : DEFAULT_LUMIERE_TUNING.themeColorMix;
-/** 覆盖主题色：colors=<强调>,<主>,<次>（不带 #），用来看主题色占比的效果。 */
-/** 绘光图形 / 文字辉光倍率（两者同值）；不给用默认值。bloom=0 用来排查辉光滤镜的问题。 */
+/** 覆蓋主題色：colors=<強調>,<主>,<次>（不帶 #），用來看主題色佔比的效果。 */
+/** 繪光圖形 / 文字輝光倍率（兩者同值）；不給用預設值。bloom=0 用來排查輝光濾鏡的問題。 */
 const LUMIERE_BLOOM = params.has('bloom') ? Number(params.get('bloom')) : null;
 const THEME_COLORS = params.get('colors')?.split(',').map(hex => `#${hex}`) ?? null;
-/** 花火 tuning 覆盖：hanabi=<JSON>（例如 {"sky":0,"collage":2}），缺的字段走默认。 */
+/** 花火 tuning 覆蓋：hanabi=<JSON>（例如 {"sky":0,"collage":2}），缺的欄位走預設。 */
 const HANABI_TUNING = normalizeHanabiTuning(params.has('hanabi') ? JSON.parse(params.get('hanabi')!) : {});
-/** 所选样式自己的 tuning 覆盖：tuning=<JSON>（例如流光、云阶的 {"avoidOverlap":true}），按样式的读法补齐默认。 */
+/** 所選樣式自己的 tuning 覆蓋：tuning=<JSON>（例如流光、雲階的 {"avoidOverlap":true}），按樣式的讀法補齊預設。 */
 const MODE_TUNING = params.has('tuning') ? JSON.parse(params.get('tuning')!) : null;
-/** 主题的动效强度：intensity=calm|normal|chaotic。 */
+/** 主題的動效強度：intensity=calm|normal|chaotic。 */
 const INTENSITY = params.get('intensity') as Theme['animationIntensity'] | null;
 
-/** 时刻 time 的当前行（第一行之前算第一行）。 */
+/** 時刻 time 的當前行（第一行之前算第一行）。 */
 const lineIndexAt = (time: number) => {
     let index = 0;
     for (let i = 0; i < LINES.length; i += 1) if (LINES[i]!.startTime <= time) index = i;
@@ -275,7 +275,7 @@ const VisualizerMemoryProbe: React.FC = () => {
             elapsed = (elapsed + dt * SPEED) % TOTAL_SECONDS;
             currentTime.set(elapsed);
 
-            // 合成一点频谱起伏，让依赖音频的图层走到它们的活跃分支。
+            // 合成一點頻譜起伏，讓依賴音訊的圖層走到它們的活躍分支。
             const phase = now / 1000;
             bass.set(0.35 + 0.3 * Math.sin(phase * 2.1));
             lowMid.set(0.35 + 0.3 * Math.sin(phase * 1.7));

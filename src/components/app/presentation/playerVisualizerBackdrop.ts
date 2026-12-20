@@ -1,21 +1,21 @@
 import type { CSSProperties } from 'react';
 
 // src/components/app/presentation/playerVisualizerBackdrop.ts
-// 首页墙后面透出来的播放页 visualizer 怎么画（bravais「墙后的画面」设置，设计稿 §11）。资料库 stage 经契约的
-// reportPlayerBackdrop 报两个开关（useLibraryPlayerOcclusionStore 的 selectLibraryPlayerBackdrop），App 只认报告、
-// 不认识 suite，也不读 suite 的偏好：
-// - 歌词文字：visualizer 的 showText 原来只在播放页为真（首页的 visualizer 不画文字，省开销、首页不花）；stage 报了
-//   lyrics 时首页显示着（不被面板盖住；设置弹窗盖着时首页仍显示在遮罩下面，照画，墙后的画面不随设置开关变）也画。
-//   播放页不受影响（设置弹窗盖着时不画）。
-// - 模糊：visualizer 那一层（player-visual-surface）加一层 CSS filter 的模糊。只在首页墙显示着时（含设置弹窗盖着、
-//   进 Lattice 的交接期间，墙的窗还开着）；回播放页立即撤掉（过渡 300ms）。选它而不是 backdrop-filter：一次合成层的模糊、开销与透光处
-//   的多少无关；backdrop-filter 要先把背后的画面拷出来、而且每个窗 / 缝各算一遍。
-// stage 只在墙或缝真的透着时才报 true，完全实色时 visualizer 本来就卸载了。
+// 首頁牆後面透出來的播放頁 visualizer 怎麼畫（bravais「牆後的畫面」設定，設計稿 §11）。資料庫 stage 經契約的
+// reportPlayerBackdrop 報兩個開關（useLibraryPlayerOcclusionStore 的 selectLibraryPlayerBackdrop），App 只認報告、
+// 不認識 suite，也不讀 suite 的偏好：
+// - 歌詞文字：visualizer 的 showText 原來只在播放頁為真（首頁的 visualizer 不畫文字，省開銷、首頁不花）；stage 報了
+//   lyrics 時首頁顯示著（不被面板蓋住；設定彈窗蓋著時首頁仍顯示在遮罩下面，照畫，牆後的畫面不隨設定開關變）也畫。
+//   播放頁不受影響（設定彈窗蓋著時不畫）。
+// - 模糊：visualizer 那一層（player-visual-surface）加一層 CSS filter 的模糊。只在首頁牆顯示著時（含設定彈窗蓋著、
+//   進 Lattice 的交接期間，牆的窗還開著）；回播放頁立即撤掉（過渡 300ms）。選它而不是 backdrop-filter：一次合成層的模糊、開銷與透光處
+//   的多少無關；backdrop-filter 要先把背後的畫面拷出來、而且每個窗 / 縫各算一遍。
+// stage 只在牆或縫真的透著時才報 true，完全實色時 visualizer 本來就解除安裝了。
 
-/** 模糊半径。够大（≥ 20px）时合成器的模糊会先降采样，开销基本不随半径涨。 */
+/** 模糊半徑。夠大（≥ 20px）時合成器的模糊會先降取樣，開銷基本不隨半徑漲。 */
 export const LIBRARY_BACKDROP_BLUR_PX = 24;
 
-/** visualizer 画不画歌词文字：播放页照旧（设置弹窗盖住时不画）；首页显示着（设置弹窗盖着也算）且 stage 报了 lyrics 时也画。 */
+/** visualizer 畫不畫歌詞文字：播放頁照舊（設定彈窗蓋住時不畫）；首頁顯示著（設定彈窗蓋著也算）且 stage 報了 lyrics 時也畫。 */
 export const resolveVisualizerShowText = ({
     currentView,
     isSettingsModalOpen,
@@ -31,7 +31,7 @@ export const resolveVisualizerShowText = ({
     || (currentView === 'home' && !isPanelOpen && backdropLyrics)
 );
 
-/** visualizer 那一层要不要模糊：首页墙露着（buildHomeSurfacePresentation 的 shouldRevealHomeSurface）且 stage 报了 blur。 */
+/** visualizer 那一層要不要模糊：首頁牆露著（buildHomeSurfacePresentation 的 shouldRevealHomeSurface）且 stage 報了 blur。 */
 export const resolveVisualizerBackdropBlur = ({
     shouldRevealHomeSurface,
     backdropBlur,
@@ -43,5 +43,5 @@ export const resolveVisualizerBackdropBlur = ({
 const BLURRED: CSSProperties = Object.freeze({ filter: `blur(${LIBRARY_BACKDROP_BLUR_PX}px)`, transition: 'filter 300ms ease' });
 const SHARP: CSSProperties = Object.freeze({ transition: 'filter 300ms ease' });
 
-/** player-visual-surface 的内联样式（引用稳定，不让 App 每次渲染都换一个 style 对象）。 */
+/** player-visual-surface 的內聯樣式（引用穩定，不讓 App 每次渲染都換一個 style 物件）。 */
 export const visualizerBackdropStyle = (blurred: boolean): CSSProperties => (blurred ? BLURRED : SHARP);

@@ -4,41 +4,41 @@ import type * as InstallModule from '../../src/components/external-sources/exter
 import { explore, type FormalAction } from './explorer';
 
 // test/formal/externalSourcesNotice.model.test.ts
-// 外部音源提示（src/components/external-sources/externalSourcesNotice.ts）和它用的按音源去重的安装
-// （src/components/external-sources/externalSourceInstall.ts）的有界穷举模型。两个音源排队：a 是“用过”的（有「移除」），
-// b 是开箱引导里没装上的；动作是启动流程打开提示、提示里的三条路（移除、下载推荐模组、去模组市场）和关掉、「设置 → 音源」
-// 那一行的安装（提示是模态的，只在提示没开着时能点）、社区模组确认答应或不答应，以及在路上的下载、清除各自以各种结果了结，
-// 这些动作的所有交错。
-// 要保证的是（模块对外的承诺，见两个文件的文件头）：
-//   - 同一音源同时只下载一次，谁来要都并到正在进行的那次；running 和在路上的下载一致；
-//   - 安装中、移除中按钮互斥：移除中别的回答都不起作用、也关不掉；安装中（包括别处发起的同一音源的安装）不能移除；
-//   - 每个音源的回答一次运行里最多记一次；安装失败、社区模组没答应、清除被拒或失败都不记，之后关掉也不记；
-//   - 从提示发起的安装装上了就记 installed，提示中途关掉也照常记，并用提示条说结果；只从音源页发起的不记；
-//   - 清除成功或部分成功记 removed 并轮到下一个；
-//   - 放着不管，在路上的下载和清除都了结后，不再有安装中、移除中的标记，也没有音源停在 running。
+// 外部音源提示（src/components/external-sources/externalSourcesNotice.ts）和它用的按音源去重的安裝
+// （src/components/external-sources/externalSourceInstall.ts）的有界窮舉模型。兩個音源排隊：a 是“用過”的（有「移除」），
+// b 是開箱引導裡沒裝上的；動作是啟動流程開啟提示、提示裡的三條路（移除、下載推薦模組、去模組市場）和關掉、「設定 → 音源」
+// 那一行的安裝（提示是模態的，只在提示沒開著時能點）、社群模組確認答應或不答應，以及在路上的下載、清除各自以各種結果了結，
+// 這些動作的所有交錯。
+// 要保證的是（模組對外的承諾，見兩個檔案的檔案頭）：
+//   - 同一音源同時只下載一次，誰來要都併到正在進行的那次；running 和在路上的下載一致；
+//   - 安裝中、移除中按鈕互斥：移除中別的回答都不起作用、也關不掉；安裝中（包括別處發起的同一音源的安裝）不能移除；
+//   - 每個音源的回答一次執行裡最多記一次；安裝失敗、社群模組沒答應、清除被拒或失敗都不記，之後關掉也不記；
+//   - 從提示發起的安裝裝上了就記 installed，提示中途關掉也照常記，並用提示條說結果；只從音源頁發起的不記；
+//   - 清除成功或部分成功記 removed 並輪到下一個；
+//   - 放著不管，在路上的下載和清除都了結後，不再有安裝中、移除中的標記，也沒有音源停在 running。
 //
-// 依赖都换成这里的替身：下载（模组市场的 install）和清除（clearSourceData）交回一个由动作来了结的 promise，社区模组确认、
-// 打开模组、读持有情况都立即答。每个动作之后等到微任务和动态 import 都跑完再看结果。提示里哪些安装在等结果、关没关掉
-// （模块里的 installingUnseen）由模型自己按规格记账，放进观察值。
+// 依賴都換成這裡的替身：下載（模組市場的 install）和清除（clearSourceData）交回一個由動作來了結的 promise，社群模組確認、
+// 開啟模組、讀持有情況都立即答。每個動作之後等到微任務和動態 import 都跑完再看結果。提示裡哪些安裝在等結果、關沒關掉
+// （模組裡的 installingUnseen）由模型自己按規格記賬，放進觀察值。
 
 type SourceId = 'a' | 'b';
 const SOURCES: SourceId[] = ['a', 'b'];
 const AWESOME: Record<SourceId, string> = { a: 'a-mod', b: 'b-mod' };
 
 const world = vi.hoisted(() => ({
-    /** 社区模组的原生确认答不答应。 */
+    /** 社群模組的原生確認答不答應。 */
     communityDeclines: false,
-    /** 还在路上的下载，按先后。 */
+    /** 還在路上的下載，按先後。 */
     downloads: [] as Array<{ modId: string; settle: (ok: boolean) => void }>,
-    /** 还在路上的清除，按先后。 */
+    /** 還在路上的清除，按先後。 */
     clears: [] as Array<{ sourceId: string; settle: (answer: { ok: boolean; error?: string }) => void }>,
-    /** 装上了推荐模组的音源（之后读持有情况时它有一行）。 */
+    /** 裝上了推薦模組的音源（之後讀持有情況時它有一行）。 */
     held: new Set<string>(),
-    /** 记下来的回答（externalSourcesNotice 的 ANSWERS_KEY）。 */
+    /** 記下來的回答（externalSourcesNotice 的 ANSWERS_KEY）。 */
     stored: new Map<string, string>(),
-    /** 每个音源的回答被写了几次。 */
+    /** 每個音源的回答被寫了幾次。 */
     writes: {} as Record<string, number>,
-    /** 最近一条提示条。 */
+    /** 最近一條提示條。 */
     toasts: [] as string[],
 }));
 
@@ -126,9 +126,9 @@ vi.mock('../../src/components/external-sources/externalSourceUsage', () => ({
 interface System {
     notice: typeof NoticeModule;
     install: typeof InstallModule;
-    /** 规格的账：提示发起（或并进去）、还在等结果的安装，以及等的时候提示关没关掉。 */
+    /** 規格的賬：提示發起（或並進去）、還在等結果的安裝，以及等的時候提示關沒關掉。 */
     awaiting: Partial<Record<SourceId, 'seen' | 'unseen'>>;
-    /** 这一步里新出现的提示条。 */
+    /** 這一步裡新出現的提示條。 */
     lastToasts: string[];
 }
 
@@ -149,11 +149,11 @@ interface Observed {
     writes: Record<string, number>;
     communityDeclines: boolean;
     awaiting: Partial<Record<SourceId, 'seen' | 'unseen'>>;
-    /** 不可枚举，JSON.stringify 看不到。 */
+    /** 不可列舉，JSON.stringify 看不到。 */
     lastToasts?: string[];
 }
 
-/** 等到微任务和动态 import（替身模块已预先载入）都跑完。 */
+/** 等到微任務和動態 import（替身模組已預先載入）都跑完。 */
 const quiesce = async () => {
     for (let round = 0; round < 4; round += 1) await new Promise<void>((resolve) => { setImmediate(resolve); });
 };
@@ -169,7 +169,7 @@ const step = async (system: System, act: () => void) => {
 
 const first = (system: System) => system.notice.useExternalSourcesNoticeStore.getState().items.at(0) ?? null;
 
-/** 提示里点「下载推荐模组」：之后提示在等这个音源的结果（发起了，或并进了别处的那次）。 */
+/** 提示裡點「下載推薦模組」：之後提示在等這個音源的結果（發起了，或並進了別處的那次）。 */
 const installFromNotice = (system: System) => {
     const item = first(system);
     const wasInstalling = system.notice.useExternalSourcesNoticeStore.getState().installing;
@@ -178,7 +178,7 @@ const installFromNotice = (system: System) => {
     if (item && !wasInstalling && !wasRemoving) system.awaiting[item.sourceId as SourceId] = 'seen';
 };
 
-/** 关掉提示：安装中关掉的那个音源，之后由安装自己记结果。 */
+/** 關掉提示：安裝中關掉的那個音源，之後由安裝自己記結果。 */
 const closeNotice = (system: System) => {
     const state = system.notice.useExternalSourcesNoticeStore.getState();
     const item = state.items.at(0);
@@ -188,7 +188,7 @@ const closeNotice = (system: System) => {
     }
 };
 
-/** 「去模组市场找更多」：和关掉一样。 */
+/** 「去模組市場找更多」：和關掉一樣。 */
 const openMarket = (system: System) => {
     system.notice.openExternalSourceMarket();
 };
@@ -207,7 +207,7 @@ const actions = (system: System): FormalAction<System>[] => {
         list.push({ label: 'open', run: s => step(s, () => s.notice.openExternalSourcesPrompt()) });
     }
     if (item && state.isOpen) {
-        // 按钮在界面上会变灰，这里照样去按：模块自己的守法要挡住。
+        // 按鈕在介面上會變灰，這裡照樣去按：模組自己的守法要擋住。
         list.push(
             { label: 'install', run: s => step(s, () => installFromNotice(s)) },
             { label: 'close', run: s => step(s, () => closeNotice(s)) },
@@ -215,7 +215,7 @@ const actions = (system: System): FormalAction<System>[] => {
         );
         if (item.reason === 'used') list.push({ label: 'remove', run: s => step(s, () => { void s.notice.removeFromExternalSourcesPrompt(); }) });
     }
-    // 「设置 → 音源」那一行：提示是模态的，开着时点不到；装上了的音源不再有这一行。
+    // 「設定 → 音源」那一行：提示是模態的，開著時點不到；裝上了的音源不再有這一行。
     if (!state.isOpen) {
         for (const sourceId of SOURCES) {
             if (!world.held.has(sourceId)) {
@@ -271,7 +271,7 @@ const observe = (system: System): Observed => {
     return observed;
 };
 
-/** 下载的结果到了：提示在等它的那一份账结掉。 */
+/** 下載的結果到了：提示在等它的那一份賬結掉。 */
 const settleAwaiting = (system: System) => {
     for (const sourceId of SOURCES) {
         if (system.awaiting[sourceId] && !world.downloads.some(download => download.modId === AWESOME[sourceId])
@@ -296,7 +296,7 @@ describe('formal: external sources notice', () => {
     it('installs a source once at a time, keeps install and remove apart, records each answer once and never a failure', async () => {
         const result = await explore<System, Observed>({
             name: 'externalSourcesNotice',
-            // 约一千个状态，14 步内走完；留两步余量。
+            // 約一千個狀態，14 步內走完；留兩步餘量。
             maxDepth: 16,
             maxStates: 60000,
             setup: async () => {
@@ -419,7 +419,7 @@ describe('formal: external sources notice', () => {
                 },
             },
         });
-        // 状态空间有限：深度内必须走完，否则上面的结论只对短序列成立。
+        // 狀態空間有限：深度內必須走完，否則上面的結論只對短序列成立。
         expect(result.exhausted).toBe(true);
         expect(result.states).toBeGreaterThan(500);
     }, 600_000);

@@ -1,12 +1,12 @@
 import type { CommandPaletteCommand } from '../../../src/components/command-palette/types';
 
 // test/unit/command-palette/commandContractChecks.ts
-// 命令契约的检查逻辑（文案覆盖、关键词规则），从 commandRegistryContract.test.ts 抽出来：同一套检查既跑真实的命令
-// 列表（静态命令 + registry 里各 suite 的外观动作），也跑测试夹具里的假 suite（B2），后者证明契约确实枚举到了
-// manifest 的 chromeActions。不是测试文件本身（vitest 只收 *.test.ts）。
+// 命令契約的檢查邏輯（文案覆蓋、關鍵詞規則），從 commandRegistryContract.test.ts 抽出來：同一套檢查既跑真實的命令
+// 列表（靜態命令 + registry 裡各 suite 的外觀動作），也跑測試夾具裡的假 suite（B2），後者證明契約確實列舉到了
+// manifest 的 chromeActions。不是測試檔案本身（vitest 只收 *.test.ts）。
 
 export type CommandText = { title?: string; description?: string };
-/** 只看 commandPalette.commands 这一块；真实 locale 与夹具拼出来的 locale 都满足。 */
+/** 只看 commandPalette.commands 這一塊；真實 locale 與夾具拼出來的 locale 都滿足。 */
 export type CommandLocale = { commandPalette?: { commands?: Record<string, CommandText> } };
 export type PinyinDictionary = Record<string, { full: string; initials: string }>;
 
@@ -21,7 +21,7 @@ export const listStaticCommands = (commands: readonly CommandPaletteCommand[]) =
     command => command.textSource !== 'runtime' && !command.hidden,
 );
 
-/** 在这份 locale 里缺标题或描述的静态命令。 */
+/** 在這份 locale 裡缺標題或描述的靜態命令。 */
 export const findUntranslatedCommands = (commands: readonly CommandPaletteCommand[], locale: CommandLocale): string[] => (
     listStaticCommands(commands)
         .filter(command => {
@@ -32,9 +32,9 @@ export const findUntranslatedCommands = (commands: readonly CommandPaletteComman
 );
 
 /**
- * 关键词规则：不手写能由构建期生成的拼音，ASCII 关键词不照抄任何一份 locale 的标题 / 描述。
- * 旧规则是「每条命令必须写有中文关键词和拉丁关键词」，那是在检索完全依赖手写关键词的年代用形状去逼近意图。
- * 现在拼音由构建期生成、本地化标题恒定入索引，形状规则既过时又会阻止清理，所以换成直接检查**结果**的规则。
+ * 關鍵詞規則：不手寫能由建置期生成的拼音，ASCII 關鍵詞不照抄任何一份 locale 的標題 / 描述。
+ * 舊規則是「每條命令必須寫有中文關鍵詞和拉丁關鍵詞」，那是在檢索完全依賴手寫關鍵詞的年代用形狀去逼近意圖。
+ * 現在拼音由建置期生成、本地化標題恆定入索引，形狀規則既過時又會阻止清理，所以換成直接檢查**結果**的規則。
  */
 export const findKeywordOffenders = (
     commands: readonly CommandPaletteCommand[],
@@ -77,9 +77,9 @@ export const findKeywordOffenders = (
                 offenders.push(`${command.id}: "${keyword}" is generated pinyin`);
                 return;
             }
-            // 「照抄标题」只对纯 ASCII 关键词成立。中文关键词即使和 zh 标题逐字相同也不冗余：
-            // zh 标题只在中文界面下进语料，而中文关键词在任何界面语言下都是触发词——
-            // 删了它，英文界面就再也打不出 `音量条` 这种词。
+            // 「照抄標題」只對純 ASCII 關鍵詞成立。中文關鍵詞即使和 zh 標題逐字相同也不冗餘：
+            // zh 標題只在中文介面下進語料，而中文關鍵詞在任何介面語言下都是觸發詞——
+            // 刪了它，英文介面就再也打不出 `音量條` 這種詞。
             const isAsciiKeyword = /^[\x20-\x7e]+$/.test(keyword);
             if (isAsciiKeyword && localizedText.has(normalized)) {
                 offenders.push(`${command.id}: "${keyword}" restates a localized title`);
@@ -90,7 +90,7 @@ export const findKeywordOffenders = (
     return offenders;
 };
 
-/** 给 locale 补上（或覆盖）几条命令文案，夹具用；不改原对象。 */
+/** 給 locale 補上（或覆蓋）幾條命令文案，夾具用；不改原物件。 */
 export const withCommandText = (locale: CommandLocale, extra: Record<string, CommandText>): CommandLocale => ({
     ...locale,
     commandPalette: {

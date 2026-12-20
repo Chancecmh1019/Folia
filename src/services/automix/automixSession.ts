@@ -497,7 +497,7 @@ export const createAutomixSession = (ports: AutomixSessionPorts) => {
          * So they are ANDed, and only in the direction where both are strong: the voice is called absent
          * when the stem found none AND the first boundary is beyond the window's far end. On one real
          * session this fired on exactly one transition out of twenty-seven - a 6.57s blend under an 8.19s
-         * intro - the one the listener reported as 压音. The other stem negative in that session was
+         * intro - the one the listener reported as 壓音. The other stem negative in that session was
          * overruled by a boundary at 6.5s of a 16.6s window, the case this conjunction exists to catch.
          */
         const introAt = args.incomingSectionStart === null

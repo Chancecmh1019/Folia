@@ -2,19 +2,19 @@ import React from 'react';
 
 // src/components/ponder/surfaces/PonderSurfaceStateLayer.tsx
 
-/** 基础结构层在登记表里的名字。时间线用它找到「操作之前的那一屏」。 */
+/** 基礎結構層在登記表裡的名字。時間線用它找到「操作之前的那一屏」。 */
 export const PONDER_SURFACE_BASE_STATE = 'base';
 
 export type PonderSurfaceStateOptions = {
     /**
-     * 这一层盖上来的时候，底下哪一层该退场。
+     * 這一層蓋上來的時候，底下哪一層該退場。
      *
-     * `false`（默认）是纯叠加：工具面板、命令面板、半透明遮罩下的展开海报都属于这一类，
-     * 底下那屏要留着，否则就丢掉了「它盖在页面上」这个事实。
-     * `true` 是整屏替换：重画一遍海报墙的结果层如果只是淡入，屏幕上就同时存在两面墙、
-     * 还差着一点位移，看起来正是「骨架和真实元素错位」。
-     * 给一个层名则是只替换那一层 —— 换源只换轨道上的卡，页头和来源动作要留在原处，
-     * 用一块不透明的底去盖会连它们一起埋掉，还得去凑页面底色。
+     * `false`（預設）是純疊加：工具面板、命令面板、半透明遮罩下的展開海報都屬於這一類，
+     * 底下那屏要留著，否則就丟掉了「它蓋在頁面上」這個事實。
+     * `true` 是整屏替換：重畫一遍海報牆的結果層如果只是淡入，螢幕上就同時存在兩面牆、
+     * 還差著一點位移，看起來正是「骨架和真實元素錯位」。
+     * 給一個層名則是隻替換那一層 —— 換源只換軌道上的卡，頁頭和來源動作要留在原處，
+     * 用一塊不透明的底去蓋會連它們一起埋掉，還得去湊頁面底色。
      */
     replaces?: boolean | string;
 };
@@ -30,7 +30,7 @@ type PonderSurfaceStateLayerProps = PonderSurfaceStateOptions & {
     registerStateNode?: PonderSurfaceStateRegistrar;
     children: React.ReactNode;
     className?: string;
-    /** 操作之前就在屏幕上的层（基础结构、可被单独替换的子层）。 */
+    /** 操作之前就在螢幕上的層（基礎結構、可被單獨替換的子層）。 */
     visible?: boolean;
 };
 
@@ -53,7 +53,7 @@ const PonderSurfaceStateLayer: React.FC<PonderSurfaceStateLayerProps> = ({
     </div>
 );
 
-/** 操作之前的那一屏。和结果层一样登记进节点表，时间线才能在结果出现时把它淡出。 */
+/** 操作之前的那一屏。和結果層一樣登記進節點表，時間線才能在結果出現時把它淡出。 */
 export const PonderSurfaceBase: React.FC<{
     registerStateNode?: PonderSurfaceStateRegistrar;
     children: React.ReactNode;

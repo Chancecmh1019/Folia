@@ -109,7 +109,7 @@ describe('local metadata fill breaker', () => {
         expect(queue.getState().retrySongIds).toContain('s0');
     });
 
-    // 中-A：两首一直失败的歌（审查的复现）：熔断不能让「三次后放弃」失效，补全最终停下。
+    // 中-A：兩首一直失敗的歌（審查的復現）：熔斷不能讓「三次後放棄」失效，補全最終停下。
     it('still gives up two songs that always fail, and stops', async () => {
         const { queue, runs, live, finish, fire } = harness(4);
         let ran = 0;
@@ -128,7 +128,7 @@ describe('local metadata fill breaker', () => {
         expect(ran).toBe(2 * 3);
     });
 
-    // 中-A：每首最多被放过一次：放过之后再失败照常计次，三次后照常放弃；音源一直不通时所有歌最终放弃。
+    // 中-A：每首最多被放過一次：放過之後再失敗照常計次，三次後照常放棄；音源一直不通時所有歌最終放棄。
     it('lets each song off once: after the pause its failures count, and every song is given up in the end', async () => {
         const count = LOCAL_METADATA_FILL_BREAKER_THRESHOLD + 1;
         const { queue, runs, live, forgiven, finish, fire } = harness(4);
@@ -262,7 +262,7 @@ const MINUTE = 60_000;
 const isPause = (timer: Timer) => timer.delayMs >= LOCAL_METADATA_FILL_BREAKER_PAUSE_MS;
 
 describe('local metadata fill breaker: one fill at a time', () => {
-    // 中-1：这一串连续失败跨过空闲不清零，熔断扣的是上一轮的次数，进度变负数、上一轮放弃的歌被重新排进来。
+    // 中-1：這一串連續失敗跨過空閒不清零，熔斷扣的是上一輪的次數，進度變負數、上一輪放棄的歌被重新排進來。
     it('does not carry the run of failures of a fill that ended into the next one', async () => {
         const { queue, runs, live, forgiven, finish, fire } = harness();
         queue.enqueue(['a', 'b', 'c', 'd']);
@@ -282,7 +282,7 @@ describe('local metadata fill breaker: one fill at a time', () => {
         expect(queue.getProgress()).toMatchObject({ completed: 1, total: 1 });
     });
 
-    // 低-1：暂停里失败、被放过的那首正好又被外面排进来：它的这一次不该在 total 里多占一格。
+    // 低-1：暫停裡失敗、被放過的那首正好又被外面排進來：它的這一次不該在 total 裡多佔一格。
     it('ends at all songs done when a song let off during the pause was queued again while it ran', async () => {
         const { queue, runs, live, finish, fire } = harness(2);
         queue.enqueue(['a', 'b', 'c', 'd', 'e', 'f']);
@@ -302,7 +302,7 @@ describe('local metadata fill breaker: one fill at a time', () => {
         expect(progress.completed).toBe(progress.total);
     });
 
-    // 低-2：每一次失败各带「写没写进库」，跟着这一串走；撤回时如实交出。
+    // 低-2：每一次失敗各帶「寫沒寫進庫」，跟著這一串走；撤回時如實交出。
     it('hands back with each failure taken back whether its run stored it', async () => {
         const { queue, forgivenFailures, finish } = harness();
         queue.enqueue(songs(LOCAL_METADATA_FILL_BREAKER_THRESHOLD));
@@ -316,7 +316,7 @@ describe('local metadata fill breaker: one fill at a time', () => {
         }))]);
     });
 
-    // 低-3（R7）：不在暂停时手动「匹配全部」不动速度。
+    // 低-3（R7）：不在暫停時手動「匹配全部」不動速度。
     it('leaves the speed alone when lifted while not paused', async () => {
         const { queue, finish, advance } = harness();
         queue.enqueue(songs(6));
@@ -482,7 +482,7 @@ const simulate = async (songCount: number, answer: (call: number, now: number) =
 };
 
 describe('local metadata fill breaker: the sources down for good', () => {
-    // 第四轮中-1：小曲库最后一次熔断时已经没事可做，不再空停四十、六十分钟，结局是连不上而不是完成。
+    // 第四輪中-1：小曲庫最後一次熔斷時已經沒事可做，不再空停四十、六十分鐘，結局是連不上而不是完成。
     for (const count of [5, 10]) {
         it(`ends a fill of ${count} songs as out of reach, never paused with nothing to do`, async () => {
             const { queue, idlePaused, pauses } = await simulate(count);
@@ -493,7 +493,7 @@ describe('local metadata fill breaker: the sources down for good', () => {
         });
     }
 
-    // 维护者定的 B：六十分钟这一档连续暂停满两次、其间没有回答，这一轮结束；大曲库一直有能撤回的失败也一样。
+    // 維護者定的 B：六十分鐘這一檔連續暫停滿兩次、其間沒有回答，這一輪結束；大麴庫一直有能撤回的失敗也一樣。
     for (const count of [10, 2000]) {
         it(`ends a fill of ${count} songs as out of reach within 3 h 30 min`, async () => {
             const { queue, hours, pauses } = await simulate(count);
@@ -549,7 +549,7 @@ describe('local metadata fill breaker: the sources down for good', () => {
 });
 
 describe('local metadata fill breaker: what does not start the backoff over', () => {
-    // 第四轮低-1（K4）：skipped 不算回答。
+    // 第四輪低-1（K4）：skipped 不算回答。
     it('keeps the backoff over a skipped run', async () => {
         const { queue, live, finish, fire } = harness(1, { breakerThreshold: 1, maxFailures: 10 });
         queue.enqueue(['s0', 's1']);
@@ -561,7 +561,7 @@ describe('local metadata fill breaker: what does not start the backoff over', ()
         expect(queue.getState().backoffMs).toBe(10 * MINUTE);
     });
 
-    // 第四轮低-1（K5）：lift 只解除这一次暂停。
+    // 第四輪低-1（K5）：lift 只解除這一次暫停。
     it('keeps the backoff when a pause is lifted by hand', async () => {
         const { queue, finish } = harness(1, { breakerThreshold: 1, maxFailures: 10 });
         queue.enqueue(['s0', 's1']);
@@ -575,7 +575,7 @@ describe('local metadata fill breaker: what does not start the backoff over', ()
 });
 
 describe('local metadata fill: asked again by hand', () => {
-    // 桌面复测 A：只有在等重试时用户点「匹配全部」，计数和速度从这次重新算，等重试的也在新的 total 里。
+    // 桌面複測 A：只有在等重試時使用者點「匹配全部」，計數和速度從這次重新算，等重試的也在新的 total 裡。
     it('counts afresh, the retries waiting included, when nothing is running', async () => {
         const { queue, finish, advance } = harness();
         queue.enqueue(songs(3));
@@ -608,7 +608,7 @@ describe('local metadata fill: asked again by hand', () => {
         expect(queue.getProgress()).toMatchObject({ completed: 1, total: LOCAL_METADATA_FILL_BREAKER_THRESHOLD });
     });
 
-    // 第五轮低-1：restart 预先算进 total 的等重试，到点时不再算一次，最后 total 等于 completed。
+    // 第五輪低-1：restart 預先算進 total 的等重試，到點時不再算一次，最後 total 等於 completed。
     it('counts a retry the restart counted once, when it comes up', async () => {
         const { queue, live, finish, fire } = harness();
         queue.enqueue(['a', 'b']);
@@ -665,7 +665,7 @@ describe('local metadata fill: asked again by hand', () => {
         expect(queue.getProgress()).toMatchObject({ active: false, completed: 1, total: 1 });
     });
 
-    // 第五轮低-2（L11）：restart 只重算计数和速度，不清退避。
+    // 第五輪低-2（L11）：restart 只重算計數和速度，不清退避。
     it('keeps the backoff over a restart', async () => {
         const { queue, runs, finish } = harness(1, { breakerThreshold: 1, maxFailures: 10 });
         queue.enqueue(['s0']);

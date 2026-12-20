@@ -5,18 +5,18 @@ import { buildMachiPlinth, machiSurface as surface } from '../../engine/geometry
 import { boxSpan, group, mesh, roundedBox } from '../../engine/geometry/shapes';
 
 // src/components/visualizer/machi/scenes/konbini/base.ts
-// 底座 Group "Base"：分层的微缩台座（沥青面、碎石层、土层、深色底框），两条路、路缘、店前的混凝土场地、
-// 路对面的窄人行道、两组斑马线和路边线（InstancedMesh）、井盖、排水沟盖板。
-// 路面与场地的顶面单独做成薄板（Base/Surfaces），湿路面材质在第三阶段换上去。
+// 底座 Group "Base"：分層的微縮臺座（瀝青面、碎石層、土層、深色底框），兩條路、路緣、店前的混凝土場地、
+// 路對面的窄人行道、兩組斑馬線和路邊線（InstancedMesh）、井蓋、排水溝蓋板。
+// 路面與場地的頂面單獨做成薄板（Base/Surfaces），溼路面材質在第三階段換上去。
 
 export interface KonbiniBaseParts {
     group: THREE.Group;
-    /** 沥青路面、场地 / 人行道的顶面：湿路面材质装在它们上面。 */
+    /** 瀝青路面、場地 / 人行道的頂面：溼路面材質裝在它們上面。 */
     roadSurface: THREE.Mesh;
     lotSurfaces: THREE.Mesh[];
 }
 
-/** 店前场地与路对面人行道：抬高的混凝土板，四边是路缘石。 */
+/** 店前場地與路對面人行道：抬高的混凝土板，四邊是路緣石。 */
 const buildLots = (materials: MachiMaterials) => {
     const h = BASE.half;
     const slabs: [number, number, number, number][] = [
@@ -31,7 +31,7 @@ const buildLots = (materials: MachiMaterials) => {
     slabs.forEach(([x0, x1, z0, z1], index) => {
         parts.push(boxSpan(concrete, x0 + 0.002, x1 - 0.002, LEVEL.road, LEVEL.lot - 0.004, z0 + 0.002, z1 - 0.002, { radius: 0.01, name: `Lot/slab${index}` }));
     });
-    // 路缘石：贴着路的那几条边，比场地略高一点点。
+    // 路緣石：貼著路的那幾條邊，比場地略高一點點。
     const c = ROAD.curbWidth;
     const curbTop = LEVEL.lot + 0.012;
     const curbs: [number, number, number, number][] = [
@@ -50,21 +50,21 @@ const buildLots = (materials: MachiMaterials) => {
     return group('Base/Lots', ...parts);
 };
 
-/** 斑马线、路边线、停止线：同一种白漆，一个 InstancedMesh。 */
+/** 斑馬線、路邊線、停止線：同一種白漆，一個 InstancedMesh。 */
 const buildRoadPaint = (materials: MachiMaterials) => {
     const h = BASE.half;
     const bars: { x: number; z: number; w: number; d: number }[] = [];
-    // 前路上的斑马线：横跨道路，条纹沿 x，间隔沿 z。
+    // 前路上的斑馬線：橫跨道路，條紋沿 x，間隔沿 z。
     const crossA = { x0: 0.15, x1: 1.95 };
     for (let z = ROAD.inner + 0.42; z < ROAD.outer - 0.3; z += 0.8) {
         bars.push({ x: (crossA.x0 + crossA.x1) / 2, z: z + 0.2, w: crossA.x1 - crossA.x0, d: 0.4 });
     }
-    // 右路上的斑马线。
+    // 右路上的斑馬線。
     const crossB = { z0: -0.95, z1: 0.85 };
     for (let x = ROAD.inner + 0.42; x < ROAD.outer - 0.3; x += 0.8) {
         bars.push({ x: x + 0.2, z: (crossB.z0 + crossB.z1) / 2, w: 0.4, d: crossB.z1 - crossB.z0 });
     }
-    // 路边线（外侧线），在路口处断开。
+    // 路邊線（外側線），在路口處斷開。
     const inset = ROAD.edgeLineInset;
     const lineWidth = 0.1;
     const frontLineSpans: [number, number][] = [[-h, crossA.x0 - 0.3], [crossA.x1 + 0.3, ROAD.inner - 0.1]];
@@ -77,7 +77,7 @@ const buildRoadPaint = (materials: MachiMaterials) => {
         bars.push({ x: ROAD.inner + inset, z: (z0 + z1) / 2, w: lineWidth, d: z1 - z0 });
         bars.push({ x: ROAD.outer - inset, z: (z0 + z1) / 2, w: lineWidth, d: z1 - z0 });
     });
-    // 停止线：斑马线前一条粗白线。
+    // 停止線：斑馬線前一條粗白線。
     bars.push({ x: crossA.x0 - 0.45, z: (ROAD.inner + ROAD.outer) / 2 + 0.85, w: 0.3, d: (ROAD.outer - ROAD.inner) / 2 - 0.2 });
     bars.push({ x: (ROAD.inner + ROAD.outer) / 2 - 0.85, z: crossB.z0 - 0.45, w: (ROAD.outer - ROAD.inner) / 2 - 0.2, d: 0.3 });
 
@@ -95,14 +95,14 @@ const buildRoadPaint = (materials: MachiMaterials) => {
     return paint;
 };
 
-/** 井盖与排水沟盖板。 */
+/** 井蓋與排水溝蓋板。 */
 const buildRoadFixtures = (materials: MachiMaterials) => {
     const darkMetal = materials.toon('darkMetal');
     const parts: THREE.Object3D[] = [];
     const manhole = mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.02, 24), darkMetal, { name: 'Manhole', castShadow: false });
     manhole.position.set(-2.4, LEVEL.road + 0.01, (ROAD.inner + ROAD.outer) / 2 + 0.3);
     parts.push(manhole);
-    // 排水沟盖板：沿店前路缘每隔一米一块。
+    // 排水溝蓋板：沿店前路緣每隔一米一塊。
     const grateGeometry = roundedBox(0.7, 0.012, 0.22, 0.004);
     const grates = new THREE.InstancedMesh(grateGeometry, darkMetal, 14);
     grates.name = 'Grates';

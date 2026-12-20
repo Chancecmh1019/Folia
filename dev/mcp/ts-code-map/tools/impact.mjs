@@ -40,8 +40,8 @@ export default {
             })) ?? [];
             const direct = [...new Set(refs.map(ref => client.relFor(ref.uri)))];
 
-            // 只看一个声明会严重低估：lyricsFontScale 曾经解析到某个函数内的局部变量，
-            // 于是把一个横跨 46 个文件的功能面报成 3 个。同名声明和文本命中必须一起算。
+            // 只看一個宣告會嚴重低估：lyricsFontScale 曾經解析到某個函式內的區域性變數，
+            // 於是把一個橫跨 46 個檔案的功能面報成 3 個。同名宣告和文本命中必須一起算。
             const sameName = ((await client.request('workspace/symbol', { query: target })) ?? [])
                 .filter(s => s.name === target)
                 .map(s => client.relFor(s.location.uri))

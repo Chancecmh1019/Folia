@@ -39,7 +39,7 @@ describe('online provider account store', () => {
         expect(storage.getItem('active_online_provider_id')).toBe('kugou');
     });
 
-    // Folium 2.0 方案 §2 第 3 条、§7 第一行：选中的平台不在时只在内存里回落，不写回；它回来后自动恢复。
+    // Folium 2.0 方案 §2 第 3 條、§7 第一行：選中的平臺不在時只在記憶體裡回落，不寫回；它回來後自動恢復。
     it('falls back in memory while the chosen platform is missing, and takes it back when it returns', async () => {
         const storage = createStorage({ active_online_provider_id: 'qq' });
         vi.stubGlobal('localStorage', storage);

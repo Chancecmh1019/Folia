@@ -29,6 +29,6 @@ npm run build
 
 ## 文件與授權
 
-文件以繁體中文為主，並維護英文、日文與韓文版本。這和應用程式的語言範圍不同；請勿移除簡體中文介面資源。請查閱[文件索引](docs/README.md)及[發布政策](docs/release-policy.zh-TW.md)。
+文件以繁體中文為主，並維護英文、日文與韓文版本。請查閱[文件索引](docs/README.md)及[發布政策](docs/release-policy.zh-TW.md)。
 
 僅提交您有權提供的內容，並依[本儲存庫授權](LICENSE)提供貢獻。原作者、[貢獻者](CONTRIBUTORS.md)及第三方的授權聲明必須保留。

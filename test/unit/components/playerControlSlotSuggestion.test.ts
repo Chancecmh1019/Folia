@@ -14,7 +14,7 @@ import {
 import { usePlayerChromeSettingsStore } from '../../../src/stores/usePlayerChromeSettingsStore';
 import { createSlotSuggestionCandidateTracker } from '../../../src/components/floating-player/slotSuggestionCandidateTracker';
 
-// 进度条槽位的「常用命令放上来？」提议：哪条命令对应哪个槽位、什么时候提、每个动作只提一次。
+// 進度條槽位的「常用命令放上來？」提議：哪條命令對應哪個槽位、什麼時候提、每個動作只提一次。
 
 describe('槽位动作和命令的对应', () => {
     it('表里的每条命令都真实存在于命令面板', () => {
@@ -106,7 +106,7 @@ describe('createSlotSuggestionCandidateTracker', () => {
         tracker.recordUse('playback-like');
         expect(tracker.takeCandidate(false)).toBeNull();
 
-        // 上一次会话关掉后也不会残留成「用户会话」。
+        // 上一次會話關掉後也不會殘留成「使用者會話」。
         tracker.openSession('user');
         tracker.closeSession();
         tracker.recordUse('playback-shuffle');

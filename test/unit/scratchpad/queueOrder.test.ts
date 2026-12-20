@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { moveBlockToIndex, rebaseOrder } from '../../../src/components/app/scratchpad/queueOrder';
 
 // test/unit/scratchpad/queueOrder.test.ts
-// 速记簿「播放队列」展开视图的整块挪动，以及草稿接到换了对象的新队列上。
+// 速記簿「播放佇列」展開檢視的整塊挪動，以及草稿接到換了物件的新佇列上。
 
 const items = ['a', 'b', 'c', 'd', 'e'];
 

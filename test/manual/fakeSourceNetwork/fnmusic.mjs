@@ -1,20 +1,20 @@
 // test/manual/fakeSourceNetwork/fnmusic.mjs
-// 飞牛音乐的假应答（fakeSourceNetwork.mjs 的路由表）。只给桌面实测用：证明的是管道（模组注册、rpc、加密配置、两条
-// _media 路由与旧的 folia-fnmusic:// 地址、登录表单、曲库与改动），证明不了真实 fnOS 接口的兼容性。
+// 飛牛音樂的假應答（fakeSourceNetwork.mjs 的路由表）。只給桌面實測用：證明的是管道（模組註冊、rpc、加密配置、兩條
+// _media 路由與舊的 folia-fnmusic:// 地址、登入表單、曲庫與改動），證明不了真實 fnOS 介面的相容性。
 //
-// 飞牛的服务器地址是用户自己填的，main 入口用 Node 的 http / https 直连，不经 Chromium 的代理：所以这张表是 `direct`，
-// 假服务就是服务器本身，登录表单里填 http://127.0.0.1:<端口>，不用装 install.js。FN Connect 中继（纯 FN ID → *.5ddd.com /
-// *.fnos.net）要改 DNS 才能假，这里不测。
+// 飛牛的伺服器地址是使用者自己填的，main 入口用 Node 的 http / https 直連，不經 Chromium 的代理：所以這張表是 `direct`，
+// 假服務就是伺服器本身，登入表單裡填 http://127.0.0.1:<埠>，不用裝 install.js。FN Connect 中繼（純 FN ID → *.5ddd.com /
+// *.fnos.net）要改 DNS 才能假，這裡不測。
 //
-// 形状的依据：sources/fnmusic/PROTOCOL.md 与 main/fnmusicApiBridge.cjs、client/fnmusicProvider.ts 读的路径与字段——信封
-// { code, msg, data }（code 0 成功，120001 账号或密码错），登录 POST /music/api/v1/user/password-login
-// { username, password: sha256, deviceId } → { userToken, user }，之后带 Cookie: music-token；列表 { total, list }，page 从 1 起；
-// 歌曲字段 guid / title / artists[{guid,name}] / album{guid,name,coverId} / duration(ms) / coverId；歌词 { list, preferred }，
-// 每项的文字是 Folia 歌词文档（.fia 的 JSON）；track/stream?guid= 与 static/cover?coverId= 回文件。音频是自己生成的
-// 30 秒音调，封面是单色 PNG。
+// 形狀的依據：sources/fnmusic/PROTOCOL.md 與 main/fnmusicApiBridge.cjs、client/fnmusicProvider.ts 讀的路徑與欄位——信封
+// { code, msg, data }（code 0 成功，120001 賬號或密碼錯），登入 POST /music/api/v1/user/password-login
+// { username, password: sha256, deviceId } → { userToken, user }，之後帶 Cookie: music-token；列表 { total, list }，page 從 1 起；
+// 歌曲欄位 guid / title / artists[{guid,name}] / album{guid,name,coverId} / duration(ms) / coverId；歌詞 { list, preferred }，
+// 每項的文字是 Folia 歌詞文件（.fia 的 JSON）；track/stream?guid= 與 static/cover?coverId= 迴文件。音訊是自己生成的
+// 30 秒音調，封面是單色 PNG。
 //
-// 账号：任意用户名，密码 folia-fake（别的密码回 120001）。
-// 控制（GET http://127.0.0.1:<端口>/__control/<动作>）：state（红心、自建歌单、登录过的设备 id）、expire（让 token 失效）。
+// 賬號：任意使用者名稱，密碼 folia-fake（別的密碼回 120001）。
+// 控制（GET http://127.0.0.1:<埠>/__control/<動作>）：state（紅心、自建歌單、登入過的裝置 id）、expire（讓 token 失效）。
 
 import crypto from 'node:crypto';
 import { ranged, solidPng, toneWav } from './fakeMedia.mjs';
@@ -45,7 +45,7 @@ const TRACKS = [
 ];
 const byId = new Map(TRACKS.map((item) => [item.guid, item]));
 
-// 一份 Folia 歌词文档（src/utils/lyrics/foliaLyricDocument.ts 的信封），三行，逐字。
+// 一份 Folia 歌詞文件（src/utils/lyrics/foliaLyricDocument.ts 的信封），三行，逐字。
 const lyricDocument = (title) => JSON.stringify({
     format: 'folia-lyricdata',
     version: 1,
@@ -72,7 +72,7 @@ const page = (items, url) => {
 };
 
 export default {
-    // 服务器地址就是假服务本身：登录表单填 http://127.0.0.1:<端口>（fakeSourceNetwork.mjs 的 direct 模式）。
+    // 伺服器地址就是假服務本身：登入表單填 http://127.0.0.1:<埠>（fakeSourceNetwork.mjs 的 direct 模式）。
     direct: true,
     hosts: ['127.0.0.1'],
 
@@ -112,16 +112,16 @@ export default {
             if (token) state.tokens.delete(decodeURIComponent(token));
             return ok(null);
         }
-        // 没登录（或 token 失效）的请求：HTTP 401，桥读作 auth-required。
+        // 沒登入（或 token 失效）的請求：HTTP 401，橋讀作 auth-required。
         if (!signedIn) return { status: 401, body: { code: 401, msg: 'unauthorized', data: null } };
 
-        // 媒体
+        // 媒體
         if (path === '/track/stream') {
             return byId.has(url.searchParams.get('guid')) ? ranged({ headers }, state.tone, 'audio/wav') : { status: 404, body: { code: 404 } };
         }
         if (path === '/static/cover') return { headers: { 'content-type': 'image/png' }, body: state.png };
 
-        // 搜索、歌曲、歌词
+        // 搜尋、歌曲、歌詞
         if (path === '/search/track') {
             const q = url.searchParams.get('q') ?? '';
             return ok(page(TRACKS.filter((item) => q && (item.title.includes(q) || '假歌手'.includes(q) || q.includes('假'))), url));
@@ -135,7 +135,7 @@ export default {
             return ok(item ? { preferred: 0, list: [{ lyric: lyricDocument(item.title) }] } : { list: [] });
         }
 
-        // 曲库
+        // 曲庫
         if (path === '/playlist/list') {
             return ok(page([{ guid: 'fn-playlist-1', name: '假的自建歌单', coverId: 'cover-playlist', trackCount: state.owned.length }], url));
         }
@@ -154,7 +154,7 @@ export default {
         }
         if (path === '/playlist/create') return ok({ guid: `fn-playlist-${Date.now()}`, name: json.name, trackCount: 0 });
 
-        // 目录
+        // 目錄
         if (path === '/playlist/detail') return ok({ guid: url.searchParams.get('guid'), name: '假的自建歌单', coverId: 'cover-playlist', trackCount: state.owned.length });
         if (path === '/album/detail') return ok({ guid: 'fake-album', name: '假专辑', coverId: 'cover-album', trackCount: TRACKS.length, artists: [{ guid: 'fake-artist', name: '假歌手' }] });
         if (path === '/artist/detail') return ok({ guid: 'fake-artist', name: '假歌手', coverId: 'cover-artist', trackCount: TRACKS.length, albumCount: 1 });

@@ -3,34 +3,34 @@ import { createScheduler, DEADLINE_HORIZON_MS, DEADLINE_MARGIN_MS, type FrameWat
 import { explore, type FormalAction, type FormalModel } from './explorer';
 
 // test/formal/analysisScheduler.model.test.ts
-// 模型推理的调度器（src/services/analysis/scheduler.ts 的 createScheduler）的有界穷举模型：交单元、跑完（有值、空、
-// 失败、run() 当场抛错）、不要了、暂停与恢复、提高紧急程度、时间过去一秒、单元底下掉不掉帧、等帧的结果，这些动作的
-// 所有交错。时钟、帧观察和每个单元的 promise 都由模型掌握；每个动作做完都把计时器和微任务放干净，状态停稳了才看。
-// 要保证的是：同一时刻最多一个单元在跑；每个单元恰好交一次回答（它的值、它的错，被丢掉时是 null），没跑完不会先交；
-// 暂停的不跑也不丢，不要了的不会被跑；交出去的单元没有被排在它前面的压着（顺序照文件头的说明：期限近的按余量，再按
-// 紧急程度，后台的等满一秒算作屏幕上的，最后按先来后到）；让帧档位在 0..8，不为赶期限的单元起等帧；放着不管，
-// 队列一定清空、调度器不再忙（“一直忙”“一直在等帧”这类错会破坏这一条）。
-// 两个范围：第一个带帧观察，查让帧、暂停、丢弃、失败；第二个不带帧观察，查期限、变老和提高紧急程度的排序。
-// 不变量只在第一次到达一个状态时核对，所以它们看的东西都在观察值里（动作途中核对出的问题也记在里面）。
-// 没有建模的：耗时的移动平均与 estimateFinish 的数值（只拿它读让帧档位）、noteLoad、期限由远变近的那一刻
-// （期限只有“近”和“远到不算”两种）、watchFrames 自己。
+// 模型推理的排程器（src/services/analysis/scheduler.ts 的 createScheduler）的有界窮舉模型：交單元、跑完（有值、空、
+// 失敗、run() 當場拋錯）、不要了、暫停與恢復、提高緊急程度、時間過去一秒、單元底下掉不掉幀、等幀的結果，這些動作的
+// 所有交錯。時鐘、幀觀察和每個單元的 promise 都由模型掌握；每個動作做完都把計時器和微任務放乾淨，狀態停穩了才看。
+// 要保證的是：同一時刻最多一個單元在跑；每個單元恰好交一次回答（它的值、它的錯，被丟掉時是 null），沒跑完不會先交；
+// 暫停的不跑也不丟，不要了的不會被跑；交出去的單元沒有被排在它前面的壓著（順序照檔案頭的說明：期限近的按餘量，再按
+// 緊急程度，後臺的等滿一秒算作螢幕上的，最後按先來後到）；讓幀檔位在 0..8，不為趕期限的單元起等幀；放著不管，
+// 佇列一定清空、排程器不再忙（“一直忙”“一直在等幀”這類錯會破壞這一條）。
+// 兩個範圍：第一個帶幀觀察，查讓幀、暫停、丟棄、失敗；第二個不帶幀觀察，查期限、變老和提高緊急程度的排序。
+// 不變數只在第一次到達一個狀態時核對，所以它們看的東西都在觀察值裡（動作途中核對出的問題也記在裡面）。
+// 沒有建模的：耗時的移動平均與 estimateFinish 的數值（只拿它讀讓幀檔位）、noteLoad、期限由遠變近的那一刻
+// （期限只有“近”和“遠到不算”兩種）、watchFrames 自己。
 
-/** scheduler.ts 里没有导出的两个常数，照抄；改了那边这里的性质会跟着报错。 */
+/** scheduler.ts 裡沒有匯出的兩個常數，照抄；改了那邊這裡的性質會跟著報錯。 */
 const BACKGROUND_AGE_MS = 1000;
 const MAX_YIELD_FRAMES = 8;
 const KIND = 'unit';
 const URGENCY_RANK: Record<Urgency, number> = { transition: 0, onScreen: 1, background: 2 };
-/** 远到不算的期限：每步只走一秒，任何走得到的深度内都到不了 DEADLINE_HORIZON_MS 以内。 */
+/** 遠到不算的期限：每步只走一秒，任何走得到的深度內都到不了 DEADLINE_HORIZON_MS 以內。 */
 const FAR_MS = 1e12;
 
 interface TaskSpec {
     label: string;
     urgency: Urgency;
-    /** 交的时候期限在多少毫秒以后；不写就是没有期限。 */
+    /** 交的時候期限在多少毫秒以後；不寫就是沒有期限。 */
     deadlineIn?: number;
     pausable?: boolean;
     droppable?: boolean;
-    /** 可以交一个 run() 当场抛错的单元。 */
+    /** 可以交一個 run() 當場拋錯的單元。 */
     mayThrow?: boolean;
     raisable?: boolean;
 }
@@ -56,11 +56,11 @@ interface Unit {
     paused: boolean;
     throws: boolean;
     phase: 'queued' | 'running' | 'finished';
-    /** run() 以什么结束。 */
+    /** run() 以什麼結束。 */
     outcome: Outcome | null;
-    /** submit 的 promise 交回了什么。 */
+    /** submit 的 promise 交回了什麼。 */
     settled: Outcome | null;
-    /** 排着队的时候，为下一次交付等过帧。 */
+    /** 排著隊的時候，為下一次交付等過幀。 */
     sawWait: boolean;
     finish: { resolve: (value: unknown) => void; reject: (error: unknown) => void } | null;
 }
@@ -69,16 +69,16 @@ type Property = '互斥' | '回答' | '暂停与丢弃' | '顺序' | '让帧' | 
 
 interface System {
     universe: Universe;
-    /** 连“期限近的单元陪着等了帧”也算问题（单独的一条用例）。 */
+    /** 連“期限近的單元陪著等了幀”也算問題（單獨的一條用例）。 */
     strictDeadline: boolean;
     scheduler: Scheduler;
     clock: { t: number };
     units: Unit[];
-    /** 每个任务还没交回答的那个单元。 */
+    /** 每個任務還沒交回答的那個單元。 */
     open: Map<string, Unit>;
-    /** onUnit 报的：有单元在跑。 */
+    /** onUnit 報的：有單元在跑。 */
     active: boolean;
-    /** frames.begin() 到 end() 之间。 */
+    /** frames.begin() 到 end() 之間。 */
     watching: boolean;
     /** 下一次 frames.end() 的回答，用一次就回到 kept。 */
     endResult: FramesSeen;
@@ -88,38 +88,38 @@ interface System {
 }
 
 interface ObservedTask {
-    /** finished：run() 结束了，回答还没交回来（停稳之后不该看到）。 */
+    /** finished：run() 結束了，回答還沒交回來（停穩之後不該看到）。 */
     phase: Unit['phase'];
     wanted: boolean;
     paused: boolean;
     throws: boolean;
     urgency: Urgency;
-    /** 等满一秒没有；只在它影响排序时才看。 */
+    /** 等滿一秒沒有；只在它影響排序時才看。 */
     aged: boolean | null;
-    /** 在排着队的单元里第几个到的。 */
+    /** 在排著隊的單元裡第幾個到的。 */
     arrival: number;
-    /** 照文件头的顺序排第几（不看暂停和不要）。 */
+    /** 照檔案頭的順序排第幾（不看暫停和不要）。 */
     rank: number;
 }
 
 interface Observed {
     tasks: Record<string, ObservedTask | null>;
     active: boolean;
-    /** frames.begin() 到 end() 之间。 */
+    /** frames.begin() 到 end() 之間。 */
     watching: boolean;
-    /** 调度器自己说排着几个。 */
+    /** 排程器自己說排著幾個。 */
     queued: number;
     yieldFrames: number;
-    /** 正在等的帧数，没在等是 null。 */
+    /** 正在等的幀數，沒在等是 null。 */
     wait: number | null;
     /**
-     * 上一次等帧结束后还没有单元交出去（等的那个被丢掉或暂停了）。调度器里对应的记号从外面读不到，由模型记着：
-     * 少了它，这个状态会和“没等过”的状态算成同一个，之后交进来的单元是不是自己再等一次就没人查了。
+     * 上一次等幀結束後還沒有單元交出去（等的那個被丟掉或暫停了）。排程器裡對應的記號從外面讀不到，由模型記著：
+     * 少了它，這個狀態會和“沒等過”的狀態算成同一個，之後交進來的單元是不是自己再等一次就沒人查了。
      */
     waitUnused: boolean;
     /**
-     * 动作途中（run()、frames.wait()、回答交回来的那一刻）核对出的问题。放进观察值里，是为了出了问题的状态不会被
-     * 当成一个见过的状态跳过去；没出问题时是空的。
+     * 動作途中（run()、frames.wait()、回答交回來的那一刻）核對出的問題。放進觀察值裡，是為了出了問題的狀態不會被
+     * 當成一個見過的狀態跳過去；沒出問題時是空的。
      */
     problems: string[];
 }
@@ -133,7 +133,7 @@ const near = (unit: Unit, system: System) => slackOf(unit, system) < DEADLINE_MA
 const rankOf = (unit: Unit, system: System) => (
     unit.urgency === 'background' && aged(unit, system) ? URGENCY_RANK.onScreen : URGENCY_RANK[unit.urgency]
 );
-/** 文件头说的顺序：负数是 a 先。期限近的在前、按余量；再按紧急程度（后台等满一秒算屏幕上的）；最后先来后到。 */
+/** 檔案頭說的順序：負數是 a 先。期限近的在前、按餘量；再按緊急程度（後臺等滿一秒算螢幕上的）；最後先來後到。 */
 const byPriority = (system: System) => (a: Unit, b: Unit) => {
     const pressingA = pressing(a, system);
     const pressingB = pressing(b, system);
@@ -145,7 +145,7 @@ const byPriority = (system: System) => (a: Unit, b: Unit) => {
 const queuedUnits = (system: System) => system.units.filter(unit => unit.phase === 'queued' && unit.settled === null);
 const runningUnit = (system: System) => system.units.find(unit => unit.phase === 'running');
 const candidates = (system: System) => queuedUnits(system).filter(unit => unit.wanted && !unit.paused).sort(byPriority(system));
-/** 让帧档位：estimateFinish 里每个单元多算的那几帧（帧长在这里是 1 毫秒）。 */
+/** 讓幀檔位：estimateFinish 裡每個單元多算的那幾幀（幀長在這裡是 1 毫秒）。 */
 const yieldOf = (system: System) => Math.round(
     system.scheduler.estimateFinish('probe', 2, 'background') - system.scheduler.estimateFinish('probe', 1, 'background') - system.scheduler.unitMs('probe'),
 );
@@ -240,7 +240,7 @@ const submit = (system: System, spec: TaskSpec, throws: boolean) => {
             if (best && best !== unit && byPriority(system)(best, unit) < 0) report('顺序', `交出了 ${spec.label}，${best.spec.label} 排在它前面`);
             if (yieldOf(system) > 0 && !near(unit, system) && !unit.sawWait) report('让帧', `档位 ${yieldOf(system)}，${spec.label} 没等帧就交出去了`);
             if (near(unit, system) && unit.sawWait) report('期限近的等了帧', `${spec.label} 的期限不到 ${DEADLINE_MARGIN_MS} 毫秒，交出去之前陪着等了帧`);
-            // 等过的帧只算给这一次交付：剩下的单元轮到时要自己再等。
+            // 等過的幀只算給這一次交付：剩下的單元輪到時要自己再等。
             for (const other of queuedUnits(system)) other.sawWait = false;
             system.waitUnused = false;
             unit.phase = 'running';
@@ -271,7 +271,7 @@ const finishRunning = (system: System, { how, frames }: Pick<Finish, 'how' | 'fr
     }
 };
 
-/** 把计时器和微任务放干净：调度器跑完一个单元后用 setTimeout(…, 0) 找下一个。 */
+/** 把計時器和微任務放乾淨：排程器跑完一個單元后用 setTimeout(…, 0) 找下一個。 */
 const quiesce = async () => {
     for (;;) {
         for (let tick = 0; tick < 12; tick += 1) await Promise.resolve();
@@ -342,7 +342,7 @@ const observe = (system: System): Observed => {
     };
 };
 
-/** 走到过的让帧档位和等帧帧数，用来确认模型没有空转。 */
+/** 走到過的讓幀檔位和等幀幀數，用來確認模型沒有空轉。 */
 const reached = { yields: new Set<number>(), waits: new Set<number>() };
 
 const reported = (system: System, property: Property) => system.problems.find(problem => problem.property === property)?.detail ?? null;
@@ -407,7 +407,7 @@ const model = (name: string, universe: Universe, maxDepth: number, strictDeadlin
     },
 });
 
-/** 带帧观察：一个赶期限的、一个屏幕上的（可以当场抛错）、一个后台的（可以暂停、不要、变老）。 */
+/** 帶幀觀察：一個趕期限的、一個螢幕上的（可以當場拋錯）、一個後臺的（可以暫停、不要、變老）。 */
 const YIELDING: Universe = {
     frames: true,
     tasks: [
@@ -423,7 +423,7 @@ const YIELDING: Universe = {
     ],
 };
 
-/** 不带帧观察，只看排序：两个期限近的（余量谁小看交的先后）、一个期限远到不算的后台、一个屏幕上的。 */
+/** 不帶幀觀察，只看排序：兩個期限近的（餘量誰小看交的先後）、一個期限遠到不算的後臺、一個螢幕上的。 */
 const ORDERING: Universe = {
     frames: false,
     tasks: [
@@ -441,10 +441,10 @@ describe('formal: analysis scheduler', () => {
 
     it('runs one unit at a time, answers each once, keeps paused units, yields within bounds and never stays busy', async () => {
         const result = await explore(model('analysisScheduler（让帧、暂停、丢弃、失败）', YIELDING, 40));
-        // 状态空间是有限的（档位只有 0、1、2、4、8，每个任务最多一个单元在里面）：深度内必须走完。
+        // 狀態空間是有限的（檔位只有 0、1、2、4、8，每個任務最多一個單元在裡面）：深度內必須走完。
         expect(result.exhausted).toBe(true);
         expect(result.states).toBeGreaterThan(500);
-        // 每个档位都走到过，每种帧数都等过。
+        // 每個檔位都走到過，每種幀數都等過。
         expect([...reached.yields].sort((a, b) => a - b)).toEqual([0, 1, 2, 4, 8]);
         expect([...reached.waits].sort((a, b) => a - b)).toEqual([1, 2, 4, 8]);
     });
@@ -455,8 +455,8 @@ describe('formal: analysis scheduler', () => {
         expect(result.states).toBeGreaterThan(100);
     });
 
-    // 期限近的单元不会为它自己开始一次等帧，但等帧已经开始之后才交进来的要等完这一次（scheduler.test.ts 的
-    // 'takes a unit submitted during a wait after it' 定的）：这条性质成立的范围就到这里，更严的那条不成立。
+    // 期限近的單元不會為它自己開始一次等幀，但等幀已經開始之後才交進來的要等完這一次（scheduler.test.ts 的
+    // 'takes a unit submitted during a wait after it' 定的）：這條性質成立的範圍就到這裡，更嚴的那條不成立。
     it('a unit whose deadline is under the margin can still sit through a wait that started before it came', async () => {
         const error = await explore(model('analysisScheduler（期限近的不等帧）', YIELDING, 8, true)).then(() => null, (thrown: unknown) => thrown);
         expect(String(error)).toContain('期限近的单元不陪着等帧');

@@ -34,7 +34,7 @@ export default defineVisualizerBackground({
     order: 35,
     labelKey: 'options.visualizerBackgroundModeLatent',
     labelFallback: 'Latent',
-    // 隐现：上层像素点阵，下层流体
+    // 隱現：上層畫素點陣，下層流體
     glyph: (
         <>
             <path d="M4.5 7.5h.01M9 7.5h.01M13.5 7.5h.01M18 7.5h.01" strokeWidth="2.2" opacity="0.55" />
@@ -44,9 +44,9 @@ export default defineVisualizerBackground({
     command: {
         title: 'Background: Latent',
         description: 'Switch background to cover-colored audio-reactive shaders',
-        keywords: ['latent', 'latent background', 'shader background', '隐现', '隐现背景', '音频响应背景'],
+        keywords: ['latent', 'latent background', 'shader background', '隱現', '隱現背景', '音訊響應背景'],
     },
-    // 智能动感模式: the beats replace the band onset in the speed pulse (LatentBackground.tsx).
+    // 智慧動感模式: the beats replace the band onset in the speed pulse (LatentBackground.tsx).
     // Retired, its code kept: the user set it aside on 2026-10-17.
     beatEffects: [{
         id: BEAT_EFFECT_IDS.latentPulse,

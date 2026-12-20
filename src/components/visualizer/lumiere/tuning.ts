@@ -4,7 +4,7 @@ import { normalizeLumiereTuning } from '../../../utils/lumiereTuning';
 import { defineVisualizerTuning, modNumber, MOD_SWITCH, type StoredTuningFields } from '../tuningDefinition';
 
 // src/components/visualizer/lumiere/tuning.ts
-// 绘光's tuning: its defaults, the settings store fields it lives in, where it is stored and how
+// 繪光's tuning: its defaults, the settings store fields it lives in, where it is stored and how
 // a stored value and a change are read, and the renderer prop it is put on.
 
 declare module '../tuningDefinition' {

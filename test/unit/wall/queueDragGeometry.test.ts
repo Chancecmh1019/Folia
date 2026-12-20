@@ -12,8 +12,8 @@ import {
 import { moveQueueItem } from '../../../src/utils/queueReorder';
 
 // test/unit/wall/queueDragGeometry.test.ts
-// 队列浮岛拖拽排序的纯几何：落点下标、落点两侧的行让开多少、贴边自动滚动的速度与起点边缘区的抑制；
-// 以及「行按 queueRowShift 让开后，被拖的那首正好占住落点的槽」与 moveQueueItem 的结果一致。
+// 佇列浮島拖拽排序的純幾何：落點下標、落點兩側的行讓開多少、貼邊自動滾動的速度與起點邊緣區的抑制；
+// 以及「行按 queueRowShift 讓開後，被拖的那首正好佔住落點的槽」與 moveQueueItem 的結果一致。
 
 const ROW = QUEUE_ISLAND_ROW_HEIGHT;
 
@@ -52,7 +52,7 @@ describe('queueRowShift', () => {
     it('lands the dragged song in the drop slot, exactly where moveQueueItem puts it', () => {
         const queue = Array.from({ length: 9 }, (_, index) => `song-${index}`);
         for (const [from, to] of [[1, 6], [7, 0], [4, 4], [0, 8], [8, 3]]) {
-            // 每一行让开之后的槽位：被拖的那首占 to，其余按位移落位。
+            // 每一行讓開之後的槽位：被拖的那首佔 to，其餘按位移落位。
             const slots: string[] = [];
             queue.forEach((song, index) => {
                 const slot = index === from ? to : index + queueRowShift(index, from, to) / ROW;
@@ -80,7 +80,7 @@ describe('autoScrollVelocity', () => {
     });
 
     it('narrows the edge zones on a list too short to hold both', () => {
-        // 40px 高：每边只有 20px，正中不滚。
+        // 40px 高：每邊只有 20px，正中不滾。
         expect(autoScrollVelocity({ top: 0, bottom: 40, pointerY: 20 })).toBe(0);
         expect(autoScrollVelocity({ top: 0, bottom: 40, pointerY: 10 })).toBeCloseTo(-QUEUE_AUTOSCROLL_MAX_SPEED / 2);
         expect(autoScrollVelocity({ top: 0, bottom: 0, pointerY: 0 })).toBe(0);
@@ -104,15 +104,15 @@ describe('resolveAutoScroll', () => {
     const box = { top: 100, bottom: 420 };
 
     it('holds the edge a drag started in until the pointer leaves that zone', () => {
-        // 从最下一行的手柄开始拖：起点就在下边缘区里，那一侧先不滚。
+        // 從最下一行的手柄開始拖：起點就在下邊緣區裡，那一側先不滾。
         let state = resolveAutoScroll({ ...box, pointerY: 412, suppressedEdge: 'bottom' });
         expect(state).toEqual({ velocity: 0, suppressedEdge: 'bottom' });
         state = resolveAutoScroll({ ...box, pointerY: 418, suppressedEdge: state.suppressedEdge });
         expect(state).toEqual({ velocity: 0, suppressedEdge: 'bottom' });
-        // 离开下边缘区：抑制解除。
+        // 離開下邊緣區：抑制解除。
         state = resolveAutoScroll({ ...box, pointerY: 300, suppressedEdge: state.suppressedEdge });
         expect(state).toEqual({ velocity: 0, suppressedEdge: null });
-        // 再回到下边缘：照常滚。
+        // 再回到下邊緣：照常滾。
         state = resolveAutoScroll({ ...box, pointerY: box.bottom, suppressedEdge: state.suppressedEdge });
         expect(state.velocity).toBe(QUEUE_AUTOSCROLL_MAX_SPEED);
         expect(state.suppressedEdge).toBeNull();

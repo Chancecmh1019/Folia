@@ -10,13 +10,13 @@ import ScratchpadRow, { type ScratchpadRowActions, type ScratchpadRowLabels } fr
 import { getPlaybackSongKey } from '../../../utils/appPlaybackGuards';
 
 // src/components/app/scratchpad/ScratchpadList.tsx
-// 速记簿收起状态（抽屉）里的分组列表：每个来源一组，组头带整组动作，组内一行一首。
+// 速記簿收起狀態（抽屜）裡的分組列表：每個來源一組，組頭帶整組動作，組內一行一首。
 
-/** 抽屉交给列表与画布的动作（ScratchpadHost 组装）。 */
+/** 抽屜交給列表與畫布的動作（ScratchpadHost 組裝）。 */
 export type ScratchpadPanelActions = {
     play: (entry: ScratchpadEntry) => void;
     enqueue: (entries: ScratchpadEntry[]) => void;
-    /** 打开歌单选择器；entries 必须同一来源（同一组）。 */
+    /** 開啟歌單選擇器；entries 必須同一來源（同一組）。 */
     addToPlaylist: (entries: ScratchpadEntry[]) => void;
     remove: (keys: string[]) => void;
     move: (groupKey: string, keys: string[], targetIndex: number) => void;
@@ -24,7 +24,7 @@ export type ScratchpadPanelActions = {
     canAddToPlaylist: (song: SongResult) => boolean;
 };
 
-/** 一个来源组的组头按钮（列表与画布同一份）：整组入队、整组加入歌单（这一组的来源允许时）。 */
+/** 一個來源組的組頭按鈕（列表與畫布同一份）：整組入隊、整組加入歌單（這一組的來源允許時）。 */
 export const sourceGroupButtons = (
     t: TFunction,
     canAddToPlaylist: boolean,
@@ -40,13 +40,13 @@ type ScratchpadListProps = {
     freshKeys: ReadonlySet<string>;
     actions: ScratchpadPanelActions;
     listRef: React.Ref<HTMLDivElement>;
-    /** 歌的 key → 那一小行标签与评论数（useSongNoteChipLines）。 */
+    /** 歌的 key → 那一小行標籤與評論數（useSongNoteChipLines）。 */
     noteLines?: ReadonlyMap<string, string>;
 };
 
 const ScratchpadList: React.FC<ScratchpadListProps> = ({ groups, freshKeys, actions, listRef, noteLines }) => {
     const { t } = useTranslation();
-    // 身份稳定，行不因为它重渲染（actions 本身由宿主保持稳定）。
+    // 身份穩定，行不因為它重渲染（actions 本身由宿主保持穩定）。
     const rowActions = useMemo<ScratchpadRowActions>(() => ({
         play: entry => actions.play(entry),
         enqueue: entry => actions.enqueue([entry]),

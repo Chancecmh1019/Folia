@@ -35,7 +35,7 @@ const added = (mode: VisualizerMode, prewarm?: () => void, prewarmWhenIdle = fal
 
 const save = (mode: VisualizerMode) => useVisualizerSettingsStore.setState({ visualizerMode: mode });
 
-// The built-in styles that prewarm when idle (雾笺) stay out of these counts.
+// The built-in styles that prewarm when idle (霧箋) stay out of these counts.
 const silenceBuiltins = () => {
     for (const entry of VISUALIZER_REGISTRY) if (entry.prewarm && entry.mode !== ADDED && entry.mode !== OTHER) vi.spyOn(entry, 'prewarm').mockImplementation(() => undefined);
 };

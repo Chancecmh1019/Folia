@@ -1,5 +1,5 @@
 // dev/folium/sample-account-console/client.mjs
-// Folium 1.7 sample, renderer half: a settings section and a home page ("账号与消息" /
+// Folium 1.7 sample, renderer half: a settings section and a home page ("賬號與訊息" /
 // "Account & messages") with four cards.
 //
 //   - Secret key: the settings section declares a `secret` field (`apiKey`) next to an ordinary
@@ -33,53 +33,53 @@ const MESSAGE_NAMES = ['heartbeat', 'pong', 'secretStatus'];
 // What the shortcut command's toast says. It runs with no page open, so there is no `ctx.locale`:
 // the host's document language stands in.
 const PING_TOAST = {
-  zh: (sent) => `main 入口已回 pong（它共发出 ${sent} 条消息）`,
+  zh: (sent) => `main 入口已回 pong（它共發出 ${sent} 條訊息）`,
   en: (sent) => `The main entry sent a pong (${sent} messages so far)`,
 };
 
 const TEXT = {
   zh: {
-    secretTitle: '密钥字段',
-    secretHint: '在模组面板展开「账号与消息（样例）」，在它的设置里填写或清除。页面只显示有没有值，不显示值本身。',
-    secretClient: 'client 读到',
-    secretMain: 'main 入口读到',
-    secretStatus: { set: '已设置', unset: '未设置', error: '读取失败', unknown: '…' },
-    secretClear: '清除密钥',
-    settingsKeys: (keys) => `settings.get() 里的键：${keys.join('、') || '（无）'}`,
-    messagesTitle: '来自 main 入口的消息',
-    messagesHint: 'main 入口每 15 秒发一条 heartbeat；点按钮时它在 rpc.handle 里回一条 pong。',
-    messagesEmpty: '还没有收到消息。',
-    mainStatus: (status) => `main 入口启动于 ${status.started}，取状态时已发出 ${status.sent} 条`,
-    ping: '让 main 入口回一条消息',
-    accountTitle: '登录状态',
-    accountNone: '宿主没有选中的在线音源。',
-    accountStatus: { 'signed-in': '已登录', 'signed-out': '未登录', unknown: '还不知道（宿主正在问平台）' },
+    secretTitle: '金鑰欄位',
+    secretHint: '在模組面板展開「賬號與訊息（樣例）」，在它的設定裡填寫或清除。頁面只顯示有沒有值，不顯示值本身。',
+    secretClient: 'client 讀到',
+    secretMain: 'main 入口讀到',
+    secretStatus: { set: '已設定', unset: '未設定', error: '讀取失敗', unknown: '…' },
+    secretClear: '清除金鑰',
+    settingsKeys: (keys) => `settings.get() 裡的鍵：${keys.join('、') || '（無）'}`,
+    messagesTitle: '來自 main 入口的消息',
+    messagesHint: 'main 入口每 15 秒發一條 heartbeat；點按鈕時它在 rpc.handle 裡回一條 pong。',
+    messagesEmpty: '還沒有收到訊息。',
+    mainStatus: (status) => `main 入口啟動於 ${status.started}，取狀態時已發出 ${status.sent} 條`,
+    ping: '讓 main 入口回一條訊息',
+    accountTitle: '登入狀態',
+    accountNone: '宿主沒有選中的線上音源。',
+    accountStatus: { 'signed-in': '已登入', 'signed-out': '未登入', unknown: '還不知道（宿主正在問平臺）' },
     accountKey: 'accountKey',
     accountChanged: (time) => `最近一次 account.changed：${time}`,
-    recordsTitle: '听歌排行（实验接口 platform.raw）',
-    recordsUnsupported: '这个宿主不能直通这个平台。',
-    recordsBackend: (backend) => `后端库 ${backend.name} ${backend.version}；回答跟着它变，不承诺稳定。`,
-    recordsLoad: '读取',
-    recordsLoading: '读取中…',
-    recordsEmpty: '平台没有返回排行（可能还没有听歌记录）。',
+    recordsTitle: '聽歌排行（實驗介面 platform.raw）',
+    recordsUnsupported: '這個宿主不能直通這個平臺。',
+    recordsBackend: (backend) => `後端庫 ${backend.name} ${backend.version}；回答跟著它變，不承諾穩定。`,
+    recordsLoad: '讀取',
+    recordsLoading: '讀取中…',
+    recordsEmpty: '平臺沒有返回排行（可能還沒有聽歌記錄）。',
     recordsRefused: (code, message) => `平台的回答：code ${code}${message ? `，${message}` : ''}`,
-    recordsFor: (key) => `账号 ${key}`,
+    recordsFor: (key) => `賬號 ${key}`,
     plays: (count) => `${count} 次`,
     errors: {
-      'not-signed-in': '没有登录这个平台。',
-      'session-expired': '登录已过期，请在宿主里重新登录。',
-      'endpoint-denied': '平台不开放这个接口。',
-      unsupported: '这个宿主不能直通这个平台。',
-      'rate-limited': '请求太频繁，稍后再试。',
-      network: '连不上平台。',
-      'account-changed': '请求途中换了账号，回答已丢弃。',
-      'vip-required': '平台说只有会员能看。',
+      'not-signed-in': '沒有登入這個平臺。',
+      'session-expired': '登入已過期，請在宿主裡重新登入。',
+      'endpoint-denied': '平臺不開放這個介面。',
+      unsupported: '這個宿主不能直通這個平臺。',
+      'rate-limited': '請求太頻繁，稍後再試。',
+      network: '連不上平臺。',
+      'account-changed': '請求途中換了賬號，回答已丟棄。',
+      'vip-required': '平臺說只有會員能看。',
     },
-    failed: '操作失败',
+    failed: '操作失敗',
   },
   en: {
     secretTitle: 'Secret field',
-    secretHint: 'Expand "账号与消息（样例）" in the mods panel and fill in or clear the key in its settings. The page shows whether a value is set, never the value.',
+    secretHint: 'Expand "賬號與訊息（樣例）" in the mods panel and fill in or clear the key in its settings. The page shows whether a value is set, never the value.',
     secretClient: 'As the client reads it',
     secretMain: 'As the main entry reads it',
     secretStatus: { set: 'Set', unset: 'Not set', error: 'Could not read', unknown: '…' },
@@ -429,23 +429,23 @@ export default function activate(folium) {
 
   const section = folium.registries.settingsSections.register({
     id: 'keys',
-    label: { 'zh-CN': '账号与消息', en: 'Account & messages' },
-    description: { 'zh-CN': '密钥字段的值不进视觉配置导出，也不会显示出来。', en: 'The secret field is never exported with the visual config, nor shown again.' },
+    label: { 'zh-TW': '賬號與訊息', en: 'Account & messages' },
+    description: { 'zh-TW': '金鑰欄位的值不進視覺配置匯出，也不會顯示出來。', en: 'The secret field is never exported with the visual config, nor shown again.' },
     settings: [
       {
         key: SECRET_KEY,
         type: 'secret',
-        label: { 'zh-CN': '示范 API 密钥', en: 'Sample API key' },
-        description: { 'zh-CN': '随便填一段文字试试，这个样例不会把它发到任何地方。', en: 'Type anything: this sample sends it nowhere.' },
+        label: { 'zh-TW': '示范 API 金鑰', en: 'Sample API key' },
+        description: { 'zh-TW': '隨便填一段文字試試，這個樣例不會把它發到任何地方。', en: 'Type anything: this sample sends it nowhere.' },
         placeholder: 'sk-…',
       },
       {
         key: 'range',
         type: 'select',
-        label: { 'zh-CN': '听歌排行的范围', en: 'Listening records range' },
+        label: { 'zh-TW': '聽歌排行的範圍', en: 'Listening records range' },
         options: [
-          { value: 'week', label: { 'zh-CN': '最近一周', en: 'Last week' } },
-          { value: 'all', label: { 'zh-CN': '所有时间', en: 'All time' } },
+          { value: 'week', label: { 'zh-TW': '最近一周', en: 'Last week' } },
+          { value: 'all', label: { 'zh-TW': '所有時間', en: 'All time' } },
         ],
         defaultValue: 'week',
       },
@@ -455,24 +455,24 @@ export default function activate(folium) {
   const desk = createDesk(folium, section);
   folium.registries.homeTabs.register({
     id: 'desk',
-    label: { 'zh-CN': '账号与消息', en: 'Account & messages' },
+    label: { 'zh-TW': '賬號與訊息', en: 'Account & messages' },
     order: 310,
     mount: (container, ctx) => mountDesk(folium, section, desk, container, ctx),
   });
   folium.registries.commands.register({
     id: 'open',
-    label: { 'zh-CN': '打开账号与消息', en: 'Open account & messages' },
-    description: { 'zh-CN': '首页里的密钥状态、main 入口消息、登录状态与听歌排行', en: 'Secret status, main entry messages, sign-in state and listening records on the home page' },
-    keywords: ['account', 'secret', 'rpc', '账号', '密钥', '听歌排行'],
+    label: { 'zh-TW': '開啟賬號與訊息', en: 'Open account & messages' },
+    description: { 'zh-TW': '首頁裡的金鑰狀態、main 入口消息、登入狀態與聽歌排行', en: 'Secret status, main entry messages, sign-in state and listening records on the home page' },
+    keywords: ['account', 'secret', 'rpc', '賬號', '金鑰', '聽歌排行'],
     run: () => { folium.ui.openHomeTab('desk'); },
   });
   // Offered in Settings → Global shortcuts: no params, and the user picks the key. A throw (the main
   // entry not running, say) is recorded in this mod's row of the mods panel; nothing pops up.
   folium.registries.commands.register({
     id: 'ping',
-    label: { 'zh-CN': '让 main 入口回一声', en: 'Ping the main entry' },
-    description: { 'zh-CN': '可以在「设置 → 全局快捷键」里绑一个键，Folia 在后台时也能按', en: 'Bind it to a key in Settings → Global shortcuts; it works while Folia is in the background' },
-    keywords: ['ping', 'pong', 'shortcut', '快捷键'],
+    label: { 'zh-TW': '讓 main 入口回一聲', en: 'Ping the main entry' },
+    description: { 'zh-TW': '可以在「設定 → 全域性快捷鍵」裡綁一個鍵，Folia 在後臺時也能按', en: 'Bind it to a key in Settings → Global shortcuts; it works while Folia is in the background' },
+    keywords: ['ping', 'pong', 'shortcut', '快捷鍵'],
     globalShortcut: true,
     run: async () => {
       const { sent } = await folium.rpc.call('ping', 'from a global shortcut');

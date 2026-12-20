@@ -6,7 +6,7 @@ import { useBackgroundLyricHold } from '@/components/app/backgroundThrottling/us
 import { isBackgroundLyricHeld } from '@/components/app/backgroundThrottling/backgroundLyricHoldStore';
 
 // test/unit/app/backgroundLyricHold.test.ts
-// When 后台节流 holds the lyric animation: only while the main process says the switch is in force,
+// When 後臺節流 holds the lyric animation: only while the main process says the switch is in force,
 // and only while the window is minimised / hidden (or the page is hidden); losing the focus alone
 // never holds it.
 

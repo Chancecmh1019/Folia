@@ -1,6 +1,6 @@
 {
   "id": "sample-remote-actions",
-  "name": "遥控附加按钮示例",
+  "name": "遙控附加按鈕示例",
   "version": "2.0.0",
   "folium": 1,
   "client": "client.mjs",

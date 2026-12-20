@@ -11,8 +11,8 @@ import {
 } from '@/library/core/home/online/onlineHomeFeeds.service';
 
 // test/unit/library/core/onlineHomeFeeds.test.ts
-// 在线首页资源（原 Grid3D 的收藏专辑 / 电台加载）：分页读完、换归属清空并作废进行中的读取、晚到的应答
-// 按 generation 丢掉（切 provider 的竞态）、ensure 只读一次、reload 重新读、失败保留数据。
+// 線上首頁資源（原 Grid3D 的收藏專輯 / 電臺載入）：分頁讀完、換歸屬清空並作廢進行中的讀取、晚到的應答
+// 按 generation 丟掉（切 provider 的競態）、ensure 只讀一次、reload 重新讀、失敗保留資料。
 
 const album = (providerId: string, index: number): ProviderCollection => ({
     providerId,
@@ -21,7 +21,7 @@ const album = (providerId: string, index: number): ProviderCollection => ({
     type: 'album',
 });
 
-/** 可控的延迟：每次调用返回一个由测试决定何时完成的 promise。 */
+/** 可控的延遲：每次呼叫返回一個由測試決定何時完成的 promise。 */
 const deferred = <T>() => {
     let resolve!: (value: T) => void;
     let reject!: (error: unknown) => void;
@@ -262,7 +262,7 @@ describe('online home feeds', () => {
         expect(feed.getSnapshot().data).toEqual({ personalFmCoverUrl: undefined, hasPersonalFm: false, dailyCoverUrl: '', dailyCount: 0, recommended: [], supportsDailySongs: true });
     });
 
-    // 一块没读到时照常显示读到的部分，但不记成读过：下次进电台页再读，偶发的失败不会在整个会话里留下一张空卡。
+    // 一塊沒讀到時照常顯示讀到的部分，但不記成讀過：下次進電臺頁再讀，偶發的失敗不會在整個會話裡留下一張空卡。
     it('shows a partial radio feed but reads it again on the next visit', async () => {
         const recommended = [album('a', 9)];
         const getHomeFeed = vi.fn()

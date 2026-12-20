@@ -5,19 +5,19 @@ import { listFiles } from '../../mcp/ts-code-map/files.mjs';
 import { PLACE_KINDS, PLATFORM_NAME_PLACES } from '../platformNamePlaces.mjs';
 import { readText } from './sourceText.mjs';
 // dev/dedicatus/checks/platformNames.mjs
-// D123：平台自己的目录之外点名平台的地方只减不增。一处是一行；每个文件每个平台的行数登记在
-// dev/dedicatus/platformNamePlaces.mjs。超过登记的行数、或者没登记的文件点了名，报 D123；登记的比实际多（拿掉了几处
-// 没降数字）也报，`npm run dedicatus -- --prune` 会把数字降下来。
-//   node dev/dedicatus/checks/platformNames.mjs            按类别的汇总表
-//   node dev/dedicatus/checks/platformNames.mjs --files    汇总表，加每个文件现在的行数（登记表的写法）
+// D123：平臺自己的目錄之外點名平臺的地方只減不增。一處是一行；每個檔案每個平臺的行數登記在
+// dev/dedicatus/platformNamePlaces.mjs。超過登記的行數、或者沒登記的檔案點了名，報 D123；登記的比實際多（拿掉了幾處
+// 沒降數字）也報，`npm run dedicatus -- --prune` 會把數字降下來。
+//   node dev/dedicatus/checks/platformNames.mjs            按類別的彙總表
+//   node dev/dedicatus/checks/platformNames.mjs --files    彙總表，加每個檔案現在的行數（登記表的寫法）
 //
-// 数的是行，比的只是数，所以一个平台的规则仍有六种办法进共用代码而不被发现：
-//   1. 登记过的文件里拿掉一行点名的、又放进另一行：数字没变；
-//   2. 把名字加在已经点名那个平台的行上：一行只算一次；
-//   3. 名字是拼出来的，或者拆在几行里；
-//   4. 用了 PLATFORM_NAMES 里没有的写法：`xeapi`（网易的密钥名）、163.com 这样的主机名；
-//   5. 文件在不读的目录里（ROOTS 之外：mods/、deploy/、dev/），或者是不读的扩展名（.json、.svg、.mts）；
-//   6. 别处新建了一个和平台 id 同名的目录：里面的文件算那个平台自己的。
+// 數的是行，比的只是數，所以一個平臺的規則仍有六種辦法進共用程式碼而不被發現：
+//   1. 登記過的檔案裡拿掉一行點名的、又放進另一行：數字沒變；
+//   2. 把名字加在已經點名那個平臺的行上：一行只算一次；
+//   3. 名字是拼出來的，或者拆在幾行裡；
+//   4. 用了 PLATFORM_NAMES 裡沒有的寫法：`xeapi`（網易的金鑰名）、163.com 這樣的主機名；
+//   5. 檔案在不讀的目錄裡（ROOTS 之外：mods/、deploy/、dev/），或者是不讀的副檔名（.json、.svg、.mts）；
+//   6. 別處新建了一個和平臺 id 同名的目錄：裡面的檔案算那個平臺自己的。
 
 export const LIST_FILE = 'dev/dedicatus/platformNamePlaces.mjs';
 
@@ -34,28 +34,28 @@ export const PLATFORM_NAMES = {
 };
 
 export const COUNTED_PLATFORMS = Object.keys(PLATFORM_NAMES);
-/** 任何一个平台的名字：绝大多数文件一个都不提，先拿它整个文件筛一遍，再逐行逐平台数。 */
+/** 任何一個平臺的名字：絕大多數檔案一個都不提，先拿它整個檔案篩一遍，再逐行逐平臺數。 */
 const ANY_NAME = new RegExp(Object.values(PLATFORM_NAMES).map(pattern => pattern.source).join('|'), 'i');
 
-// 跑应用的代码所在的目录。测试和开发脚本里是夹具，不数。音源模组（sources/<id>/，目录名就是平台自己的目录）和它们
-// 共用的包（packages/）也跑应用。
+// 跑應用的程式碼所在的目錄。測試和開發腳本里是夾具，不數。音源模組（sources/<id>/，目錄名就是平臺自己的目錄）和它們
+// 共用的包（packages/）也跑應用。
 const ROOTS = /^(src|electron|api|api-ts|worker|sources|packages)\//;
 const SOURCE_FILE = /\.(ts|tsx|cjs|mjs|js|css|md)$/;
-// 语言文件是写平台文案的地方，文档是讲平台的地方：都可以点名，单独数、不登记。
+// 語言檔案是寫平臺文案的地方，文件是講平臺的地方：都可以點名，單獨數、不登記。
 const LANGUAGE_FILE = /^src\/i18n\/locales\//;
 const DOCUMENT = /\.md$/;
-// 不读：里面没有我们的平台规则，也不该打开。
+// 不讀：裡面沒有我們的平臺規則，也不該開啟。
 const SKIPPED_FILE = /^sources\/ytm\/main\/poToken\.cjs$/;
-// 碰巧拼出平台名字的别的东西。
+// 碰巧拼出平臺名字的別的東西。
 const NOT_A_NAME = /MmLlHhVvCcSsQqTtAaZz|'quanqiu', 'qq'/g;
 const COMMENT_LINE = /^\s*(\/\/|\/?\*|\{\/\*)/;
 
-/** 以平台命名的目录是那个平台自己的：sources/qq/、electron/qq/。 */
+/** 以平臺命名的目錄是那個平臺自己的：sources/qq/、electron/qq/。 */
 const isOwnFile = (file, platform) => file.split('/').slice(0, -1).includes(platform);
 
 export const totalOf = count => (count ? count.code + count.note : 0);
 
-/** 一个文件里每个平台被点名的行数（code：代码行，note：注释行）；一个都没提是 null。 */
+/** 一個檔案裡每個平臺被點名的行數（code：程式碼行，note：註釋行）；一個都沒提是 null。 */
 export function countFile(file, text) {
     if (!ANY_NAME.test(text)) return null;
     const counts = {};
@@ -73,7 +73,7 @@ export function countFile(file, text) {
 }
 
 /**
- * 数一遍。files 是仓库里的文件清单（默认取 git 认得的文件：跟踪的，加上没被忽略的新文件）。
+ * 數一遍。files 是儲存庫裡的檔案清單（預設取 git 認得的檔案：跟蹤的，加上沒被忽略的新檔案）。
  * @returns {{ places: Map<string, object>, language: Map<string, object>, documents: Map<string, object> }}
  */
 export function countPlatformNames(root, files = listFiles(root), read = file => readText(root, file)) {
@@ -93,7 +93,7 @@ export function countPlatformNames(root, files = listFiles(root), read = file =>
     return { places, language, documents };
 }
 
-/** 数出来的和登记的不一样的地方。gained：超过登记的（或没登记）；lowered：登记的比实际多。 */
+/** 數出來的和登記的不一樣的地方。gained：超過登記的（或沒登記）；lowered：登記的比實際多。 */
 export function comparePlatformNames(places, registry = PLATFORM_NAME_PLACES) {
     const gained = [];
     const lowered = [];
@@ -109,8 +109,8 @@ export function comparePlatformNames(places, registry = PLATFORM_NAME_PLACES) {
 }
 
 /**
- * 把登记表的文本改成现在的数字：只降不升，一个平台都不提了的文件整行删掉，没登记的文件不加。
- * 登记表每个文件一行：`    '<路径>': { n: { … }, kind: …`。
+ * 把登記表的文本改成現在的數字：只降不升，一個平臺都不提了的檔案整行刪掉，沒登記的檔案不加。
+ * 登記表每個檔案一行：`    '<路徑>': { n: { … }, kind: …`。
  */
 export function lowerListText(text, places, registry = PLATFORM_NAME_PLACES) {
     return text.split('\n').flatMap((line) => {
@@ -127,7 +127,7 @@ export function lowerListText(text, places, registry = PLATFORM_NAME_PLACES) {
 }
 
 /**
- * D123。prune 为 true 时先把登记表里偏高的数字降下来（写文件），降下来的就不再报。
+ * D123。prune 為 true 時先把登記表裡偏高的數字降下來（寫檔案），降下來的就不再報。
  * @param {string} root
  * @param {{ prune?: boolean, registry?: typeof PLATFORM_NAME_PLACES, files?: string[], read?: (file: string) => string | null }} [options]
  */
@@ -163,7 +163,7 @@ export function checkPlatformNames(root, { prune = false, registry = PLATFORM_NA
     ];
 }
 
-/** 汇总表：每个平台的代码行按文件的类别分、注释行单列；语言文件和文档另数。showFiles 时再按登记表的写法列每个文件。 */
+/** 彙總表：每個平臺的程式碼行按檔案的類別分、註釋行單列；語言檔案和文件另數。showFiles 時再按登記表的寫法列每個檔案。 */
 function printTable(root, showFiles) {
     const { places, language, documents } = countPlatformNames(root);
     const kinds = [...Object.keys(PLACE_KINDS), 'unlisted'];

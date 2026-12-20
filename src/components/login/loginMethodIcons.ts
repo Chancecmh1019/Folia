@@ -1,8 +1,8 @@
 // src/components/login/loginMethodIcons.ts
-// 登录方式的图标。平台只声明图标的名字（LoginMethod.iconKey），这里按名字到 src/assets/providers/
-// 里取同名的 .svg；没有这个文件就没有图标。加一种登录方式的图标只要往那个文件夹放一个文件（原来的几个随平台迁进了
-// 音源模组的 core，现在这里没有文件）。
-// Folium 2.0 的音源模组给的是图片的地址（模组目录里的图片，folia-mod://；或 https、data: 地址），原样用。
+// 登入方式的圖示。平臺只宣告圖示的名字（LoginMethod.iconKey），這裡按名字到 src/assets/providers/
+// 裡取同名的 .svg；沒有這個檔案就沒有圖示。加一種登入方式的圖示只要往那個資料夾放一個檔案（原來的幾個隨平臺遷進了
+// 音源模組的 core，現在這裡沒有檔案）。
+// Folium 2.0 的音源模組給的是圖片的地址（模組目錄裡的圖片，folia-mod://；或 https、data: 地址），原樣用。
 
 const ICONS = import.meta.glob<string>('../../assets/providers/*.svg', { eager: true, query: '?url', import: 'default' });
 

@@ -35,9 +35,9 @@ import md5 from 'blueimp-md5';
 const CONFIG_KEY = 'navidrome_config';
 const ENABLED_KEY = 'navidrome_enabled';
 const SERVER_PROFILE_KEY = 'navidrome_server_profile';
-// 配置从哪来：'server' 表示 Docker 预置写入的，缺省是用户自己填的。预置只覆盖前者。
+// 配置從哪來：'server' 表示 Docker 預置寫入的，預設是使用者自己填的。預置只覆蓋前者。
 const CONFIG_ORIGIN_KEY = 'navidrome_config_origin';
-// 用户在这个浏览器里清除过配置：之后不再自动套用 Docker 预置，免得刚登出一刷新又登回去。
+// 使用者在這個瀏覽器裡清除過配置：之後不再自動套用 Docker 預置，免得剛登出一重新整理又登回去。
 const PRESET_DISMISSED_KEY = 'navidrome_server_preset_dismissed';
 const MAX_STABLE_URL_SALT_CACHE_ENTRIES = 512;
 // Mornye's optional search appends remote Spotify rows as sp-<track id>.
@@ -95,7 +95,7 @@ export const clearNavidromeConfig = (): void => {
     clearNavidromeServerProfile();
 };
 
-// 只给设置页「清除」按钮用：用户主动登出才算放弃预置，程序内部的清除不该连带关掉它。
+// 只給設定頁「清除」按鈕用：使用者主動登出才算放棄預置，程式內部的清除不該連帶關掉它。
 export const dismissNavidromeServerPreset = (): void => {
     localStorage.setItem(PRESET_DISMISSED_KEY, 'true');
 };

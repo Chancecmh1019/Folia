@@ -2,15 +2,15 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // src/library/suites/bravais/BravaisSeamBlurb.tsx
-// 完整信息条里的一段说明文字：歌手页的简介、集合页的描述（歌单简介、专辑介绍）共用。默认收成 4 行，点一下展开 /
-// 收起（只在缝里，不弹浮层，没有过渡：与歌手简介一致）；展开后封顶 14em，再长就在这一块里滚动，并且这一块在缝的
-// 纵向空间不够时先让位（bravais.css），按钮不会被挤出可视区。文本按纯文本显示、保留换行（white-space: pre-wrap）。
-// 展开状态跟着文本走：换了一段文字（换层、详情到达）就回到收起。
+// 完整資訊條裡的一段說明文字：歌手頁的簡介、集合頁的描述（歌單簡介、專輯介紹）共用。預設收成 4 行，點一下展開 /
+// 收起（只在縫裡，不彈浮層，沒有過渡：與歌手簡介一致）；展開後封頂 14em，再長就在這一塊裡滾動，並且這一塊在縫的
+// 縱向空間不夠時先讓位（bravais.css），按鈕不會被擠出可視區。文本按純文本顯示、保留換行（white-space: pre-wrap）。
+// 展開狀態跟著文本走：換了一段文字（換層、詳情到達）就回到收起。
 
 type BravaisSeamBlurbProps = {
     text: string;
     className?: string;
-    /** 额外挂上的 data-* 属性（用例按它找这一块），值是 expanded / collapsed。 */
+    /** 額外掛上的 data-* 屬性（用例按它找這一塊），值是 expanded / collapsed。 */
     dataAttribute: `data-${string}`;
 };
 

@@ -6,9 +6,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { purgeModuleCache } from '../../../electron/modSystem/nodeEntry.cjs';
 
 // test/unit/qq/qqMain.test.ts
-// QQ 音乐音源模组的 main 入口（sources/qq/main/index.ts）：迁之前 main.cjs 里的 createQqBackend、get-qq-port 通道与状态推送、
-// CORS 名单和歌词中转的 QQ 主机，现在接在宿主给的 api.* 上。这里用替身 api 驱动它，后端（qqBackend.cjs）换成假的
-// （vi.doMock），不加载 qq-music-api、不监听端口、不问 QQ。后端本身在 test/unit/electron/qqBackend.test.ts 与 qqApiStartup.test.ts。
+// QQ 音樂音源模組的 main 入口（sources/qq/main/index.ts）：遷之前 main.cjs 裡的 createQqBackend、get-qq-port 通道與狀態推送、
+// CORS 名單和歌詞中轉的 QQ 主機，現在接在宿主給的 api.* 上。這裡用替身 api 驅動它，後端（qqBackend.cjs）換成假的
+// （vi.doMock），不載入 qq-music-api、不監聽埠、不問 QQ。後端本身在 test/unit/electron/qqBackend.test.ts 與 qqApiStartup.test.ts。
 
 interface FakeBackend {
     start: ReturnType<typeof vi.fn>;

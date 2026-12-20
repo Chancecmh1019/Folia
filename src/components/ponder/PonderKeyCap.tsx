@@ -2,27 +2,27 @@ import React from 'react';
 import { PRIMARY_MODIFIER_LABEL } from '../../utils/platform';
 
 // src/components/ponder/PonderKeyCap.tsx
-// 思索里所有按键的画法，只此一份。
+// 思索裡所有按鍵的畫法，只此一份。
 //
-// 以前两处各画各的：演示里的按键是键帽，外框底下那行图例却是一串用「·」挤在一起的纯文字，
-// 读者得自己从 "← → 关键帧 · [ ] 章节" 里分辨哪几个字是键、哪几个字是说明。键就画成键帽，
-// 说明就是说明，一眼能分开。
+// 以前兩處各畫各的：演示裡的按鍵是鍵帽，外框底下那行圖例卻是一串用「·」擠在一起的純文字，
+// 讀者得自己從 "← → 關鍵幀 · [ ] 章節" 裡分辨哪幾個字是鍵、哪幾個字是說明。鍵就畫成鍵帽，
+// 說明就是說明，一眼能分開。
 //
-// 修饰键分两种写法，不要混：
-// - `Mod` 是「这个平台的主修饰键」，macOS 上是 Cmd，其余是 Ctrl。命令窗口的 Ctrl/Cmd+K
-//   这类由 openHotkey 的 `ctrl` 声明出来的快捷键都属于它，页面级思索的 Mod+G 也是。
-// - `Ctrl` 是字面意义的 Ctrl，哪个平台都是 Ctrl。
+// 修飾鍵分兩種寫法，不要混：
+// - `Mod` 是「這個平臺的主修飾鍵」，macOS 上是 Cmd，其餘是 Ctrl。命令視窗的 Ctrl/Cmd+K
+//   這類由 openHotkey 的 `ctrl` 宣告出來的快捷鍵都屬於它，頁面級思索的 Mod+G 也是。
+// - `Ctrl` 是字面意義的 Ctrl，哪個平臺都是 Ctrl。
 
-/** 脚本里写 `Mod` 的地方，落到画面上是这个。 */
+/** 腳本里寫 `Mod` 的地方，落到畫面上是這個。 */
 export const PONDER_MODIFIER_TOKEN = 'Mod';
 
 export const ponderModifierLabel = PRIMARY_MODIFIER_LABEL;
 
 /**
- * 把一条快捷键写法拆成一串键帽标签。
+ * 把一條快捷鍵寫法拆成一串鍵帽標籤。
  *
- * 脚本里用空格分隔（`'Mod K'`、`'Shift ; C'`），因为键与键之间是「同时按下」，
- * 用 `+` 拼成一整块反而看不出有几个键。
+ * 腳本里用空格分隔（`'Mod K'`、`'Shift ; C'`），因為鍵與鍵之間是「同時按下」，
+ * 用 `+` 拼成一整塊反而看不出有幾個鍵。
  */
 export const splitPonderKeys = (combo: string): string[] => (
     combo
@@ -31,7 +31,7 @@ export const splitPonderKeys = (combo: string): string[] => (
         .map(key => (key === PONDER_MODIFIER_TOKEN ? ponderModifierLabel : key))
 );
 
-/** 安静的键帽：图例、退出按钮、提示胶囊和教程索引里的键都用这一组颜色，不抢画面。 */
+/** 安靜的鍵帽：圖例、退出按鈕、提示膠囊和教程索引裡的鍵都用這一組顏色，不搶畫面。 */
 export const PONDER_QUIET_CAP = { accent: 'var(--st-line2)', surface: 'var(--st-fill)', text: 'var(--st-t2)' };
 
 type PonderKeyCapProps = {
@@ -52,14 +52,14 @@ const PonderKeyCap: React.FC<PonderKeyCapProps> = ({ label, accent, surface, tex
 );
 
 type PonderKeyComboProps = {
-    /** 空格分隔的一条快捷键，例如 `'Mod K'`。 */
+    /** 空格分隔的一條快捷鍵，例如 `'Mod K'`。 */
     combo: string;
     accent: string;
     surface: string;
     text: string;
 };
 
-/** 一条快捷键：几个键帽并排。 */
+/** 一條快捷鍵：幾個鍵帽並排。 */
 export const PonderKeyCombo: React.FC<PonderKeyComboProps> = ({ combo, accent, surface, text }) => (
     <span data-ponder-key-combo className="inline-flex items-center gap-1">
         {splitPonderKeys(combo).map((key, index) => (

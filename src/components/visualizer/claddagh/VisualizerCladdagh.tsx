@@ -37,10 +37,10 @@ const VisualizerCladdagh: React.FC<VisualizerSharedProps> = (props) => {
         paused = false,
     } = props;
 
-    // 圆环的位置（#1124）：画面宽、高的百分比，0 在正中。轴线和歌词一起挪。
+    // 圓環的位置（#1124）：畫面寬、高的百分比，0 在正中。軸線和歌詞一起挪。
     const positionX = claddaghTuning.positionX ?? 0;
     const positionY = claddaghTuning.positionY ?? 0;
-    // 沿圆环的翻译（#1124）：只在开关打开时画，字体跟副字幕的主题。
+    // 沿圓環的翻譯（#1124）：只在開關開啟時畫，字型跟副字幕的主題。
     const showRingTranslation = claddaghTuning.showTranslation === true;
     const translationFontStack = resolveThemeTranslationFontStack(subtitleTheme ?? theme);
     const translationFontWeight = resolveThemeFontWeight(subtitleTheme ?? theme, 600);
@@ -205,7 +205,7 @@ const VisualizerCladdagh: React.FC<VisualizerSharedProps> = (props) => {
         return buildMeasuredSpacingInfo(timeline, fontSpec, baseFontSize, Rx, activeTextSpacingScale, claddaghTuning.letterSpacingOffset);
     }, [lines, renderBaseIndex, fontSpec, baseFontSize, Rx, activeTextSpacingScale, claddaghTuning.letterSpacingOffset]);
 
-    // Coordinate rotation offsets using MotionValue for line transition自转 animations
+    // Coordinate rotation offsets using MotionValue for line transition自轉 animations
     const lineOffset = useMotionValue(centerLineIndex * Math.PI);
     const lastIndexRef = useRef(centerLineIndex);
 

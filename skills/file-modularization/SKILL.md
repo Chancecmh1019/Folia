@@ -3,78 +3,78 @@ name: file-modularization
 description: Use when adding a feature or a file, moving or renaming files, or refactoring in this repository. Decides where new code goes (a feature's code kept together in one place of its own, flat until the folder is hard to scan), what must not be moved because a tool finds it by path, how a move is committed, and the size limits that keep entry files, page roots and App.tsx from growing.
 ---
 
-# 一个功能的代码放在一起
+# 一個功能的程式碼放在一起
 
-先按功能分，再按代码种类（界面、状态、数据读取、纯计算、类型）分。一个功能的文件放进这个功能自己的一处；功能之外只留几个接入点（注册的一行、装配的一两行）。
+先按功能分，再按程式碼種類（介面、狀態、資料讀取、純計算、型別）分。一個功能的檔案放進這個功能自己的一處；功能之外只留幾個接入點（註冊的一行、裝配的一兩行）。
 
-检查方法：删掉那一处和那几个接入点，功能就删干净了，别处不留没用的代码。
+檢查方法：刪掉那一處和那幾個接入點，功能就刪乾淨了，別處不留沒用的程式碼。
 
-## 适用范围
+## 適用範圍
 
-- 新加的代码，和正在统一、解耦的模块：账号、平台接入、登录、播放、歌词显示、歌词动画样式、设置、弹窗、mod。在这个范围里，按本规则放是默认；不这样放要在提交说明或文件头写明原因。
-- 没人在动的旧代码留在原处。挪它要先写计划（挪哪些文件、挪到哪、为什么、哪些按路径找它的地方要跟着改），等维护者同意再挪。
-- `src/hooks`、`src/utils`、`src/services` 是两个以上功能共用的东西的去处，不是新代码按种类分开放的理由。
+- 新加的程式碼，和正在統一、解耦的模組：帳號、平臺接入、登入、播放、歌詞顯示、歌詞動畫樣式、設定、彈窗、mod。在這個範圍裡，按本規則放是預設；不這樣放要在提交說明或檔案頭寫明原因。
+- 沒人在動的舊程式碼留在原處。挪它要先寫計劃（挪哪些檔案、挪到哪、為什麼、哪些按路徑找它的地方要跟著改），等維護者同意再挪。
+- `src/hooks`、`src/utils`、`src/services` 是兩個以上功能共用的東西的去處，不是新程式碼按種類分開放的理由。
 
-## 怎么放
+## 怎麼放
 
-- **先平铺。** 一个目录难以一眼看完（大约 15 个文件以上）才加子目录。不预先建空目录。
-- **代码跟着它服务的东西走。** 只服务一个变体（一个平台、一种后端、一种设备）的代码放在那个变体那里。两个功能都用到了，才挪到共用的地方。
-- **服务层不能 import 界面层。** Dedicatus 按路径检查依赖方向（`dev/dedicatus/rules.mjs` 的 `BOUNDARY_RULES`，`npm run dedicatus`）：`src/services`、`src/stores`、`src/utils`、`src/types` 下的文件不能在运行时 import `src/components` 下的文件。所以一个功能的数据部分要给服务层用时，这个功能可以分两处：数据一半在 `src/services/...`，界面一半在 `src/components/...`。在两边的文件头写明这个选择和原因。
-- **类型。** 只属于一个功能的类型放在功能目录里；多个功能共用的契约（例如在线平台的 `src/types/onlineMusic.ts`）放 `src/types.ts` / `src/types/*`。
-- **测试跟着功能走。** `vitest.config.ts` 收 `test/unit/**/*.test.ts`，放在 `test/unit/<功能>/` 下照样会跑。
+- **先平鋪。** 一個目錄難以一眼看完（大約 15 個檔案以上）才加子目錄。不預先建空目錄。
+- **程式碼跟著它服務的東西走。** 只服務一個變體（一個平臺、一種後端、一種裝置）的程式碼放在那個變體那裡。兩個功能都用到了，才挪到共用的地方。
+- **服務層不能 import 介面層。** Dedicatus 按路徑檢查依賴方向（`dev/dedicatus/rules.mjs` 的 `BOUNDARY_RULES`，`npm run dedicatus`）：`src/services`、`src/stores`、`src/utils`、`src/types` 下的檔案不能在執行時 import `src/components` 下的檔案。所以一個功能的資料部分要給服務層用時，這個功能可以分兩處：資料一半在 `src/services/...`，界面一半在 `src/components/...`。在兩邊的檔案頭寫明這個選擇和原因。
+- **型別。** 只屬於一個功能的型別放在功能目錄裡；多個功能共用的契約（例如線上平臺的 `src/types/onlineMusic.ts`）放 `src/types.ts` / `src/types/*`。
+- **測試跟著功能走。** `vitest.config.ts` 收 `test/unit/**/*.test.ts`，放在 `test/unit/<功能>/` 下照樣會跑。
 
-现有的例子：
+現有的例子：
 
-- 一个平台：音源模组 `sources/ytm/`（client、main 入口、语言表都在里面）、测试 `test/unit/ytm/`（Spotify 同样）。目录名就是平台的短 id：D123 按这个名字认平台自己的文件。
-- 登录：界面和 hook 在 `src/components/login/`，不认识平台的失败分类和请求时限在 `src/services/onlineMusic/login/`（两处，因为 transport 要用请求时限）。
-- 探索页：`src/components/app/home/explore/`，包括它自己的播放记录和动效。
-- 一个歌词动画样式：`src/components/visualizer/<mode>/`（`entry.tsx`、`tuning.ts`、设置面板、渲染器）。
+- 一個平臺：音源模組 `sources/ytm/`（client、main 入口、語言表都在裡面）、測試 `test/unit/ytm/`（Spotify 同樣）。目錄名就是平臺的短 id：D123 按這個名字認平臺自己的檔案。
+- 登入：介面和 hook 在 `src/components/login/`，不認識平臺的失敗分類和請求時限在 `src/services/onlineMusic/login/`（兩處，因為 transport 要用請求時限）。
+- 探索頁：`src/components/app/home/explore/`，包括它自己的播放記錄和動效。
+- 一個歌詞動畫樣式：`src/components/visualizer/<mode>/`（`entry.tsx`、`tuning.ts`、設定面板、渲染器）。
 
 ## 不能挪的
 
-语言或工具按路径找到的东西，留在被找到的地方。挪文件之前先 rg 一遍这些：
+語言或工具按路徑找到的東西，留在被找到的地方。挪檔案之前先 rg 一遍這些：
 
-- 测试的收集范围：`vitest.config.ts` 的 `include`，`playwright.config.ts` 各 project 的 `testDir`。
-- `import.meta.glob` 找的文件：歌词样式 `src/components/visualizer/<mode>/entry.tsx` 和 `<mode>/tuning.ts`，背景 `backgrounds/<name>/entry.tsx`、`tuning.ts`、`settings.ts`，开发探针 `dev/probes/*.probe.tsx`，登录方式图标 `src/assets/providers/*.svg`，ponder 的 `src/components/ponder/targets/**/*.target.ts` 和 `surfaces/**/*.surface.tsx`。
-- Dedicatus 按路径登记的文件：`dev/dedicatus/` 下的登记表（例如 `platformNamePlaces.mjs`、`importPins.mjs`）和基线。登记表里的路径跟着手改；基线和 ESLint 抑制里的旧路径用 `npm run dedicatus -- --migrate-renames` 换。
-- 代码地图生成器 `dev/mcp/ts-code-map/codemap.mjs`：区域和依赖方向都按路径判断。
+- 測試的收集範圍：`vitest.config.ts` 的 `include`，`playwright.config.ts` 各 project 的 `testDir`。
+- `import.meta.glob` 找的檔案：歌詞樣式 `src/components/visualizer/<mode>/entry.tsx` 和 `<mode>/tuning.ts`，背景 `backgrounds/<name>/entry.tsx`、`tuning.ts`、`settings.ts`，開發探針 `dev/probes/*.probe.tsx`，登入方式圖示 `src/assets/providers/*.svg`，ponder 的 `src/components/ponder/targets/**/*.target.ts` 和 `surfaces/**/*.surface.tsx`。
+- Dedicatus 按路徑登記的檔案：`dev/dedicatus/` 下的登記表（例如 `platformNamePlaces.mjs`、`importPins.mjs`）和基線。登記表裡的路徑跟著手改；基線和 ESLint 抑制裡的舊路徑用 `npm run dedicatus -- --migrate-renames` 換。
+- 程式碼地圖生成器 `dev/mcp/ts-code-map/codemap.mjs`：區域和依賴方向都按路徑判斷。
 
-挪完以后 rg 一遍旧路径（文档、配置、测试），一起改掉。
+挪完以后 rg 一遍舊路徑（文件、配置、測試），一起改掉。
 
-## 怎么挪
+## 怎麼挪
 
-- 挪已有的文件，先有维护者同意过的计划（见“适用范围”）。
-- 挪文件是单独一个提交，只挪不改内容。这样 git 的历史和合并能跟上挪动。
-- 内容的修改放在后面的提交里。
+- 挪已有的檔案，先有維護者同意過的計劃（見“適用範圍”）。
+- 挪檔案是單獨一個提交，只挪不改內容。這樣 git 的歷史和合並能跟上挪動。
+- 內容的修改放在後面的提交裡。
 
 ## 大小警戒值
 
-这些是写新代码时的警戒值，不用为了它们去重写旧文件：
+這些是寫新程式碼時的警戒值，不用為了它們去重寫舊檔案：
 
-- `src/index.tsx`、新页面根组件、全局 provider 装配文件：尽量不超过 180 行。
-- 普通容器、页面组件、复杂 hook：尽量不超过 220 行。
-- 展示组件、工具、适配器：尽量不超过 160 行。
-- 单次需求若要向现有文件追加超过 80 行，先判断是否应新建模块。
-- `src/App.tsx`、`SettingsModal.tsx`、`VisPlayground.tsx` 和各个 visualizer 的主文件已经超过这些值：碰到相关区域时抽到相邻的功能目录，不再往里加大段实现。
+- `src/index.tsx`、新頁面根元件、全域性 provider 裝配檔案：儘量不超過 180 行。
+- 普通容器、頁面元件、複雜 hook：儘量不超過 220 行。
+- 展示元件、工具、介面卡：儘量不超過 160 行。
+- 單次需求若要向現有檔案追加超過 80 行，先判斷是否應新建模組。
+- `src/App.tsx`、`SettingsModal.tsx`、`VisPlayground.tsx` 和各個 visualizer 的主檔案已經超過這些值：碰到相關區域時抽到相鄰的功能目錄，不再往裡加大段實現。
 
-## 入口文件只装配
+## 入口檔案只裝配
 
-页面根组件只保留传参、组合和必要分支，实现放在相邻文件：
+頁面根元件只保留傳參、組合和必要分支，實現放在相鄰檔案：
 
-- `src/components/app/Home.tsx` -> `components/app/home/*`（`buildHomeModel.ts`、collection adapters）与 `src/library/`（集合宿主 `app/GridViewOverlayHost.tsx`、网格 suite `suites/grid/*` 里本地和 Navidrome 的网格视图）。
+- `src/components/app/Home.tsx` -> `components/app/home/*`（`buildHomeModel.ts`、collection adapters）與 `src/library/`（集合宿主 `app/GridViewOverlayHost.tsx`、網格 suite `suites/grid/*` 里本地和 Navidrome 的網格檢視）。
 - `src/components/app/PlayerPanel.tsx` -> `components/app/player-panel/*`。
 - `src/components/app/overlays/AppOverlays.tsx` -> `components/app/overlays/*`。
 - `src/components/app/dialogs/AppDialogs.tsx` -> `components/app/dialogs/*`。
-- 播放恢复、在线回退、缓存 -> `components/app/playback/*`。
-- 搜索工作台和搜索动作 -> `components/app/search/*`。
-- 主进程：一个平台的主进程代码是它音源模组的 main 入口（`sources/<id>/main/`，经 `api.*` 接线），不进 `electron/`；更新通道在 `electron/updateChannels.cjs`；不要把新的 Electron 逻辑都塞回 `electron/main.cjs`，那里只留创建和接线。
+- 播放恢復、線上回退、快取 -> `components/app/playback/*`。
+- 搜尋工作臺和搜尋動作 -> `components/app/search/*`。
+- 主程序：一個平臺的主程序程式碼是它音源模組的 main 入口（`sources/<id>/main/`，經 `api.*` 接線），不進 `electron/`；更新通道在 `electron/updateChannels.cjs`；不要把新的 Electron 邏輯都塞回 `electron/main.cjs`，那裡只留建立和接線。
 
-## 拆分信号
+## 拆分訊號
 
-- 一个文件同时新增界面、请求、副作用、状态派生、事件处理和类型定义：拆分不足。
-- JSX 跨越多个主要视觉区域：拆组件。
-- 同类 state/effect 成组且与界面弱相关：拆 hook，放在功能自己的目录里。
-- 只服务一个页面的无生命周期组装：拆成相邻的 `build*.ts` / `create*.ts`。
-- 包含请求、解析、适配、排序、缓存或序列化：拆成功能目录里的单独文件；两个功能都用到才放进共用的 `services` / `utils`。
-- 需要独立测试，或让当前文件多一种职责：不要留在原文件。
-- 拆出来的文件只是转发、没有自己的职责：不算拆分，合回去。
+- 一個檔案同時新增介面、請求、副作用、狀態派生、事件處理和型別定義：拆分不足。
+- JSX 跨越多個主要視覺區域：拆元件。
+- 同類 state/effect 成組且與介面弱相關：拆 hook，放在功能自己的目錄裡。
+- 只服務一個頁面的無生命週期組裝：拆成相鄰的 `build*.ts` / `create*.ts`。
+- 包含請求、解析、適配、排序、快取或序列化：拆成功能目錄裡的單獨檔案；兩個功能都用到才放進共用的 `services` / `utils`。
+- 需要獨立測試，或讓當前檔案多一種職責：不要留在原檔案。
+- 拆出來的檔案只是轉發、沒有自己的職責：不算拆分，合回去。

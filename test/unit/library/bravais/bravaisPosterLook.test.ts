@@ -14,8 +14,8 @@ import {
 } from '@/library/suites/bravais/bravaisPosterPalette';
 
 // test/unit/library/bravais/bravaisPosterLook.test.ts
-// 歌手海报的构图与颜色：构图按种子定死（同一个歌手每次一样、换歌手会变，几何形不压到下面的文字区）；颜色从最火的三张
-// 专辑封面取（热门歌曲所属专辑在前、去重、不够再用墙上的专辑），走凝彩的渐变调色板，取不到时回退到 CSS 的灰。
+// 歌手海報的構圖與顏色：構圖按種子定死（同一個歌手每次一樣、換歌手會變，幾何形不壓到下面的文字區）；顏色從最火的三張
+// 專輯封面取（熱門歌曲所屬專輯在前、去重、不夠再用牆上的專輯），走凝彩的漸變調色盤，取不到時回退到 CSS 的灰。
 
 const track = (key: string, coverUrl?: string): BravaisItem => ({ key, kind: 'track', title: key, subtitle: '', badge: '', coverUrl });
 const album = (key: string, coverUrl?: string): BravaisItem => ({ key, kind: 'album', title: key, subtitle: '', badge: '', coverUrl });
@@ -38,7 +38,7 @@ describe('poster composition', () => {
             });
             else expect(shape.cy).toBeLessThanOrEqual(40);
             expect(scraps).toHaveLength(2);
-            // 没有三角形（倒三角太像梗图模板）：多边形至少四个角。
+            // 沒有三角形（倒三角太像梗圖模板）：多邊形至少四個角。
             if (shape.kind === 'polygon') expect(shape.points.length).toBeGreaterThanOrEqual(4);
             expect(through).toHaveLength(2);
         }
@@ -50,15 +50,15 @@ describe('poster composition', () => {
             for (let a = 0; a < scraps.length; a += 1) for (let b = a + 1; b < scraps.length; b += 1) {
                 expect(Math.abs(scraps[a].y - scraps[b].y)).toBeGreaterThanOrEqual(10);
             }
-            // 都在上半，不压在热门歌与按钮底下。
+            // 都在上半，不壓在熱門歌與按鈕底下。
             scraps.forEach(scrap => expect(scrap.y).toBeLessThan(50));
         }
     });
 
     it('extends shapes that touch the top edge up along their own sides', () => {
-        // 侧边是竖的：直接往上；斜的：沿斜边继续走（[18,0]→[46,74] 这条线在 y = -74 处 x = -10）。
+        // 側邊是豎的：直接往上；斜的：沿斜邊繼續走（[18,0]→[46,74] 這條線在 y = -74 處 x = -10）。
         expect(risePosterPoints([[18, 0], [100, 0], [100, 58], [46, 74]], 74)).toEqual([[-10, -74], [100, -74], [100, 58], [46, 74]]);
-        // 不贴上缘的点不动。
+        // 不貼上緣的點不動。
         expect(risePosterPoints([[10, 5], [90, 5], [50, 60]])).toEqual([[10, 5], [90, 5], [50, 60]]);
     });
 

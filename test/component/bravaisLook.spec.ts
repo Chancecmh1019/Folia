@@ -4,15 +4,15 @@ import { buildServiceStubModule, LOCAL_MUSIC_SERVICE_ROUTE } from '../../dev/pro
 import '../../dev/probes/homeBehavior/probeApi';
 
 // test/component/bravaisLook.spec.ts
-// bravais 的透光（B6b③，设计稿 §11），挂真实的 Home（homeBehavior 探针）切到 bravais：
-// - 默认实色（2026-10-08 起）：没有窗、没有底板，stage 报遮挡；其余用例先把存储种成部分透明再挂载；
-// - 部分透明：每块 k 个窗，窗不可点、方向键跳过，实色底板只在窗位挖洞；
-// - 外观动作换窗数与循环三档：窗数跟着变，全透明时墙上只剩标题（聚焦卡照常有封面），实色档没有底板；
-// - 聚焦卡让位期间局部底板顶上，落定后收起；
-// - 拖动只改底板遮罩的位置，不重建遮罩、不重渲染磁贴。
-// B12b：底板改为按块的 SVG（世界层里、磁贴之下，没有 CSS 遮罩）——让位期间只逐帧重画聚焦那一块、洞跟着窗磁贴的实时矩形；
-// 拖动时底板随世界层平移，块底板与磁贴都不重画。
-// 探针里没有 visualizer，窗里露出的是页面底色；visualizer 的挂载 / 卸载在 e2e 的 bravaisVisualizerMount 里。
+// bravais 的透光（B6b③，設計稿 §11），掛真實的 Home（homeBehavior 探針）切到 bravais：
+// - 預設實色（2026-10-08 起）：沒有窗、沒有底板，stage 報遮擋；其餘用例先把儲存種成部分透明再掛載；
+// - 部分透明：每塊 k 個窗，窗不可點、方向鍵跳過，實色底板只在窗位挖洞；
+// - 外觀動作換窗數與迴圈三檔：窗數跟著變，全透明時牆上只剩標題（聚焦卡照常有封面），實色檔沒有底板；
+// - 聚焦卡讓位期間區域性底板頂上，落定後收起；
+// - 拖動只改底板遮罩的位置，不重建遮罩、不重渲染磁貼。
+// B12b：底板改為按塊的 SVG（世界層裡、磁貼之下，沒有 CSS 遮罩）——讓位期間只逐幀重畫聚焦那一塊、洞跟著窗磁貼的即時矩形；
+// 拖動時底板隨世界層平移，塊底板與磁貼都不重畫。
+// 探針裡沒有 visualizer，窗裡露出的是頁面底色；visualizer 的掛載 / 解除安裝在 e2e 的 bravaisVisualizerMount 裡。
 
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const plates = (page: Page) => page.locator('[data-bravais-plate-block]');
@@ -22,10 +22,10 @@ const plateHoleCounts = (page: Page) => page.evaluate(() => [...new Set([...docu
 const runChrome = (page: Page, id: string) => page.evaluate(actionId => window.__homeProbe!.runChrome(actionId), id);
 const chromeAvailable = (page: Page) => page.evaluate(() => window.__homeProbe!.chrome()?.available ?? []);
 
-/** 挂 bravais 首页；`look` 非 null 时先把透光档位种进存储（store 在 import 时读存储），null 表示不种、走默认档。 */
+/** 掛 bravais 首頁；`look` 非 null 時先把透光檔位種進儲存（store 在 import 時讀儲存），null 表示不種、走預設檔。 */
 /**
- * 信息条始终透明 2026-10-09 起默认开；这里的用例看的是墙的透光档，默认把缝种成实色（`seamClear: false`），
- * `seamClear: null` 时不种、走默认。
+ * 資訊條始終透明 2026-10-09 起預設開；這裡的用例看的是牆的透光檔，預設把縫種成實色（`seamClear: false`），
+ * `seamClear: null` 時不種、走預設。
  */
 const mountBravais = async (mount: (id: string) => Promise<unknown>, page: Page, look: 'solid' | 'partial' | 'clear' | null = 'partial',
     { seamClear = false }: { seamClear?: boolean | null } = {}) => {
@@ -42,7 +42,7 @@ const mountBravais = async (mount: (id: string) => Promise<unknown>, page: Page,
     await expect(page.locator('[data-library-card]').first()).toBeAttached();
 };
 
-/** 渲染完整（12 个 slot 都在 DOM 里）的块，各有几个窗。 */
+/** 渲染完整（12 個 slot 都在 DOM 裡）的塊，各有幾個窗。 */
 const windowsPerRenderedBlock = (page: Page) => page.evaluate(() => {
     const blocks = new Map<string, { slots: number; windows: number }>();
     document.querySelectorAll<HTMLElement>('.bravais-tile[data-bravais-slot]').forEach((tile) => {
@@ -55,7 +55,7 @@ const windowsPerRenderedBlock = (page: Page) => page.evaluate(() => {
     return [...new Set([...blocks.values()].filter(block => block.slots === 12).map(block => block.windows))];
 });
 
-/** 一张完整在视口里、没被缝挡住的磁贴（按选择器挑）。 */
+/** 一張完整在視口裡、沒被縫擋住的磁貼（按選擇器挑）。 */
 const visibleSlot = (page: Page, selector: string) => page.evaluate((query) => {
     const seamRect = document.querySelector('[data-bravais-seam]')?.getBoundingClientRect();
     const fits = (rect: DOMRect) => rect.left > 8 && rect.top > 8
@@ -67,10 +67,10 @@ const visibleSlot = (page: Page, selector: string) => page.evaluate((query) => {
 
 const tile = (page: Page, slotKey: string) => page.locator(`[data-bravais-slot="${slotKey}"]`);
 
-/** 墙面颗粒噪点叠层（.lattice-root::after）的 display。 */
+/** 牆面顆粒噪點疊層（.lattice-root::after）的 display。 */
 const noiseOverlay = (page: Page) => stage(page).evaluate(element => getComputedStyle(element, '::after').display);
 
-/** 打开一张首页卡片，等集合层的曲目铺满墙。 */
+/** 開啟一張首頁卡片，等集合層的曲目鋪滿牆。 */
 const openCollection = async (page: Page) => {
     const slot = await visibleSlot(page, '.bravais-tile[data-library-card]');
     expect(slot).not.toBeNull();
@@ -81,15 +81,15 @@ const openCollection = async (page: Page) => {
 };
 
 /**
- * 每次块底板的路径被写（MutationObserver 的微任务，与写入同一帧）：记下是哪一块，并把路径里的洞对照块里窗磁贴
- * 此刻的实际位置（世界层里的坐标；磁贴越出块外框的部分先裁掉，洞本来就裁到外框里）。
+ * 每次塊底板的路徑被寫（MutationObserver 的微任務，與寫入同一幀）：記下是哪一塊，並把路徑裡的洞對照塊裡窗磁貼
+ * 此刻的實際位置（世界層裡的座標；磁貼越出塊外框的部分先裁掉，洞本來就裁到外框裡）。
  */
 const watchPlateWrites = (page: Page, blockKey: string) => page.evaluate((key) => {
     const countWindow = window as CountWindow;
     countWindow.__plateWrites = [];
     countWindow.__reflowError = [];
-    // 洞与窗磁贴都按世界层里的坐标量（块底板与磁贴在同一个世界层里，各自的 translate + 尺寸），再乘世界层的缩放换成屏幕
-    // 像素：集合页整层倾斜着，getBoundingClientRect 给的是转过之后的外接框，拿它对不上。
+    // 洞與窗磁貼都按世界層裡的座標量（塊底板與磁貼在同一個世界層裡，各自的 translate + 尺寸），再乘世界層的縮放換成螢幕
+    // 畫素：集合頁整層傾斜著，getBoundingClientRect 給的是轉過之後的外接框，拿它對不上。
     const translateOf = (element: Element) => {
         const transform = getComputedStyle(element).transform;
         const matrix = new DOMMatrixReadOnly(transform === 'none' ? undefined : transform);
@@ -100,7 +100,7 @@ const watchPlateWrites = (page: Page, blockKey: string) => page.evaluate((key) =
     const measure = (svg: SVGSVGElement) => {
         const origin = translateOf(svg);
         const box = { left: origin.x, top: origin.y, right: origin.x + svg.viewBox.baseVal.width, bottom: origin.y + svg.viewBox.baseVal.height };
-        // 底板与它盖着的磁贴在同一个世界层（同一半面墙）里：只跟这一层里的窗磁贴比。
+        // 底板與它蓋著的磁貼在同一個世界層（同一半面牆）裡：只跟這一層裡的窗磁貼比。
         const world = svg.closest('.lattice-world')!;
         const scale = translateOf(world).scale;
         const holes = [...svg.querySelector('path')!.getAttribute('d')!.matchAll(/M(-?[\d.]+) (-?[\d.]+)h(-?[\d.]+)v(-?[\d.]+)/g)]
@@ -123,9 +123,9 @@ const watchPlateWrites = (page: Page, blockKey: string) => page.evaluate((key) =
                 bottom: Math.min(box.bottom, rect.bottom),
             });
         });
-        // 让位途中两张窗磁贴会叠在一起，洞是它们的并集（路径把并集切成几条矩形），所以不逐张对矩形：窗磁贴往里收 1.5 屏幕像素
-        // 的四个角与中心都落在某个洞里，洞往里收同样多的四个角与中心也都落在某张窗磁贴里——两边的并集在 1.5 像素内重合。
-        // 对得上记 0，对不上记 MISALIGNED（下面断言 < 1.5）。
+        // 讓位途中兩張窗磁貼會疊在一起，洞是它們的並集（路徑把並集切成幾條矩形），所以不逐張對矩形：窗磁貼往裡收 1.5 螢幕畫素
+        // 的四個角與中心都落在某個洞裡，洞往裡收同樣多的四個角與中心也都落在某張窗磁貼裡——兩邊的並集在 1.5 畫素內重合。
+        // 對得上記 0，對不上記 MISALIGNED（下面斷言 < 1.5）。
         const tolerance = 1.5 / scale;
         const probes = (rect: Rect) => (rect.right - rect.left <= tolerance * 2 || rect.bottom - rect.top <= tolerance * 2 ? [] : [
             [rect.left + tolerance, rect.top + tolerance], [rect.right - tolerance, rect.top + tolerance],
@@ -166,7 +166,7 @@ test.describe('[bravais] default look', () => {
         await expect.poll(() => windowsPerRenderedBlock(page)).toEqual([0]);
         await expect(page.locator('.bravais-tile[data-bravais-see-through], .bravais-tile[data-bravais-kind="window"]')).toHaveCount(0);
         expect(await stage(page).evaluate(element => getComputedStyle(element).backgroundImage)).toContain('radial-gradient');
-        // 窗数动作只在部分透明时可用；循环档位从实色进到部分透明。
+        // 窗數動作只在部分透明時可用；迴圈檔位從實色進到部分透明。
         await expect.poll(() => chromeAvailable(page)).toContain('wall-look');
         expect(await chromeAvailable(page)).not.toContain('more-windows');
         expect(await runChrome(page, 'wall-look')).toBe(true);
@@ -184,10 +184,10 @@ test.describe('[bravais] see-through wall', () => {
         await expect(stage(page)).toHaveAttribute('data-bravais-look', 'partial');
         await expect(stage(page)).toHaveClass(/is-see-through/);
         expect(await stage(page).evaluate(element => getComputedStyle(element).backgroundImage)).toBe('none');
-        // 墙面的颗粒噪点（全屏 ::after）不画：否则它压在窗上，等于给下面的 visualizer 蒙一层噪点。
+        // 牆面的顆粒噪點（全屏 ::after）不畫：否則它壓在窗上，等於給下面的 visualizer 蒙一層噪點。
         expect(await noiseOverlay(page)).toBe('none');
         await expect.poll(() => windowsPerRenderedBlock(page)).toEqual([3]);
-        // 底板：每个已挂载的块一张 SVG（evenodd 路径 = 外框减去 3 个窗洞），在世界层里、磁贴之前；整个 stage 没有 CSS 遮罩。
+        // 底板：每個已掛載的塊一張 SVG（evenodd 路徑 = 外框減去 3 個窗洞），在世界層裡、磁貼之前；整個 stage 沒有 CSS 遮罩。
         await expect(plates(page).first()).toBeAttached();
         const plateShape = await page.evaluate(() => {
             const all = [...document.querySelectorAll<SVGSVGElement>('[data-bravais-plate-block]')];
@@ -204,14 +204,14 @@ test.describe('[bravais] see-through wall', () => {
         expect(plateShape).toEqual({ holes: ['3'], subpaths: [4], fillRule: 'evenodd', beforeTiles: true, masked: 0 });
         await expect(page.locator('.bravais-tile[data-bravais-kind="window"][data-library-card]')).toHaveCount(0);
 
-        // 点窗：不聚焦、不展开、不打开下一层。
+        // 點窗：不聚焦、不展開、不開啟下一層。
         const windowSlot = await visibleSlot(page, '.bravais-tile[data-bravais-kind="window"]');
         expect(windowSlot).not.toBeNull();
         await tile(page, windowSlot!).locator('article').click();
         await expect(page.locator('[data-bravais-focused]')).toHaveCount(0);
         await expect(stage(page)).toHaveAttribute('data-bravais-layer', 'home:playlist');
 
-        // 方向键在墙上走，永远不落在窗上。
+        // 方向鍵在牆上走，永遠不落在窗上。
         await page.locator('.bravais-field').focus();
         for (const key of ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowRight']) {
             await page.keyboard.press(key);
@@ -228,7 +228,7 @@ test.describe('[bravais] see-through wall', () => {
         expect(await runChrome(page, 'fewer-windows')).toBe(true);
         await expect.poll(() => windowsPerRenderedBlock(page)).toEqual([2]);
 
-        // 全透明：墙上没有结构窗，内容磁贴只留标题（2026-10-09 起没有封面底条），底板在它们上面挖洞。
+        // 全透明：牆上沒有結構窗，內容磁貼只留標題（2026-10-09 起沒有封面底條），底板在它們上面挖洞。
         expect(await runChrome(page, 'wall-look')).toBe(true);
         await expect(stage(page)).toHaveAttribute('data-bravais-look', 'clear');
         await expect.poll(() => windowsPerRenderedBlock(page)).toEqual([0]);
@@ -241,7 +241,7 @@ test.describe('[bravais] see-through wall', () => {
         await expect(seeThrough.locator('.lattice-poster-copy strong')).toHaveCount(1);
         expect(await noiseOverlay(page)).toBe('none');
 
-        // 聚焦卡照常显示封面。
+        // 聚焦卡照常顯示封面。
         await openCollection(page);
         const track = await visibleSlot(page, '.bravais-tile[data-library-entry]');
         await tile(page, track!).locator('article').click();
@@ -249,13 +249,13 @@ test.describe('[bravais] see-through wall', () => {
         await expect(tile(page, track!)).not.toHaveAttribute('data-bravais-see-through', /.*/);
         expect(await tile(page, track!).locator('article').first().evaluate(element => element.style.backgroundImage)).not.toBe('');
 
-        // 实色：没有底板、没有窗，根节点画墙面。
+        // 實色：沒有底板、沒有窗，根節點畫牆面。
         expect(await runChrome(page, 'wall-look')).toBe(true);
         await expect(stage(page)).toHaveAttribute('data-bravais-look', 'solid');
         await expect(plates(page)).toHaveCount(0);
         await expect(page.locator('.bravais-tile[data-bravais-see-through], .bravais-tile[data-bravais-kind="window"]')).toHaveCount(0);
         expect(await stage(page).evaluate(element => getComputedStyle(element).backgroundImage)).toContain('radial-gradient');
-        // 实色档照旧有颗粒噪点（与 Lattice 一致）。
+        // 實色檔照舊有顆粒噪點（與 Lattice 一致）。
         expect(await noiseOverlay(page)).toBe('block');
     });
 
@@ -264,10 +264,10 @@ test.describe('[bravais] see-through wall', () => {
         await expect(plates(page).first()).toBeAttached();
         const track = await visibleSlot(page, '.bravais-tile[data-library-entry]');
         const blockKey = track!.split(',').slice(0, 2).join(',');
-        // 每次块底板的路径被写：记下是哪一块，并对照洞与窗磁贴此刻的实际位置（watchPlateWrites）。
+        // 每次塊底板的路徑被寫：記下是哪一塊，並對照洞與窗磁貼此刻的實際位置（watchPlateWrites）。
         await watchPlateWrites(page, blockKey);
         await tile(page, track!).locator('article').click();
-        // 让位期间：只有聚焦的块挂着 data-bravais-plate-live；落定后摘掉。
+        // 讓位期間：只有聚焦的塊掛著 data-bravais-plate-live；落定後摘掉。
         await expect(page.locator('[data-bravais-plate-live]')).toHaveAttribute('data-bravais-plate-block', blockKey);
         await expect(page.locator('[data-bravais-plate-live]')).toHaveCount(0, { timeout: 3_000 });
         await expect(tile(page, track!)).toHaveAttribute('data-bravais-expanded', 'true');
@@ -275,10 +275,10 @@ test.describe('[bravais] see-through wall', () => {
             writes: (window as CountWindow).__plateWrites ?? [],
             error: (window as CountWindow).__reflowError ?? [],
         }));
-        // 逐帧重画的只有这一块（远多于落定时的一次），别的块一次都没重画。
+        // 逐幀重畫的只有這一塊（遠多於落定時的一次），別的塊一次都沒重畫。
         expect(new Set(result.writes)).toEqual(new Set([blockKey]));
         expect(result.writes.length).toBeGreaterThan(5);
-        // 洞贴着窗磁贴走：每次写入时的误差都在 1.5 屏幕像素以内（磁贴外框与洞在同一帧里写，useBravaisReflowDriver）。
+        // 洞貼著窗磁貼走：每次寫入時的誤差都在 1.5 螢幕畫素以內（磁貼外框與洞在同一幀裡寫，useBravaisReflowDriver）。
         expect(result.error.length).toBeGreaterThan(5);
         expect(Math.max(...result.error)).toBeLessThan(1.5);
     });
@@ -288,7 +288,7 @@ test.describe('[bravais] see-through wall', () => {
         const field = await page.locator('.bravais-field').boundingBox();
         const x = field!.x + field!.width * 0.25;
         const y = field!.y + field!.height * 0.4;
-        /** 拖一段再停稳（末尾原地停几帧，松手时没有惯性）。 */
+        /** 拖一段再停穩（末尾原地停幾幀，鬆手時沒有慣性）。 */
         const drag = async (fromX: number, fromY: number, dx: number, dy: number) => {
             await page.mouse.move(fromX, fromY);
             await page.mouse.down();
@@ -299,8 +299,8 @@ test.describe('[bravais] see-through wall', () => {
             }
             await page.mouse.up();
         };
-        // 缝开口的补间按含开口的可见范围补裁剪（B12b 修了 B12a 发现 3），挂载落定后的小幅拖动就在已裁剪的范围里，
-        // 不必再先拖一段让裁剪跟上。鼠标先停到起点（进入磁贴的悬停不算拖动的开销）。
+        // 縫開口的補間按含開口的可見範圍補裁剪（B12b 修了 B12a 發現 3），掛載落定後的小幅拖動就在已裁剪的範圍裡，
+        // 不必再先拖一段讓裁剪跟上。滑鼠先停到起點（進入磁貼的懸停不算拖動的開銷）。
         await page.mouse.move(x, y);
         await page.waitForTimeout(500);
         await page.evaluate(() => {
@@ -327,24 +327,24 @@ test.describe('[bravais] see-through wall', () => {
         const worldAfter = await page.locator('[data-bravais-half="right"]').evaluate(element => element.style.transform);
         const boxAfter = await plate.boundingBox();
         const tileAfter = await firstTile.boundingBox();
-        // 底板与磁贴一起随世界层平移（同一个 transform），自己什么都不写。
+        // 底板與磁貼一起隨世界層平移（同一個 transform），自己什麼都不寫。
         expect(worldAfter).not.toBe(worldBefore);
         expect(Math.abs(boxAfter!.x - boxBefore!.x) + Math.abs(boxAfter!.y - boxBefore!.y)).toBeGreaterThan(10);
         expect(boxAfter!.x - boxBefore!.x).toBeCloseTo(tileAfter!.x - tileBefore!.x, 1);
         expect(boxAfter!.y - boxBefore!.y).toBeCloseTo(tileAfter!.y - tileBefore!.y, 1);
         const counts = await page.evaluate(() => ({ renders: (window as CountWindow).__renderCounts ?? {}, writes: (window as CountWindow).__plateWrites ?? [] }));
-        // 已裁剪的范围里拖动：块底板不重画、不新挂块、不新挂磁贴（没有重新裁剪），也不重渲染。
+        // 已裁剪的範圍裡拖動：塊底板不重畫、不新掛塊、不新掛磁貼（沒有重新裁剪），也不重渲染。
         expect(counts.writes).toEqual([]);
         expect(counts.renders.BravaisBlockPlate ?? 0).toBe(0);
         expect(counts.renders.BravaisTile ?? 0).toBe(0);
     });
 });
 
-// fb2：窗不是墙面。聚焦卡展开时点窗（结构窗、透明档有限墙的空 slot）没有任何反应——聚焦卡仍展开、键盘焦点不动、
-// 不换层不翻牌、相机不动；拖动结束在窗上也一样。实色空画框（实色档 / 无限墙的空画框）才算空白墙面，点它收起
-// 聚焦卡，让位那一块沿同一条弹簧回到原位（逐帧驱动，动着的磁贴挂 data-bravais-reflowing）。
+// fb2：窗不是牆面。聚焦卡展開時點窗（結構窗、透明檔有限牆的空 slot）沒有任何反應——聚焦卡仍展開、鍵盤焦點不動、
+// 不換層不翻牌、相機不動；拖動結束在窗上也一樣。實色空畫框（實色檔 / 無限牆的空畫框）才算空白牆面，點它收起
+// 聚焦卡，讓位那一塊沿同一條彈簧回到原位（逐幀驅動，動著的磁貼掛 data-bravais-reflowing）。
 
-/** 中心点在视口里（避开缝与底部播放条一带）、中心点上最上层就是它自己的磁贴（按选择器挑，可排除某个块）。 */
+/** 中心點在視口裡（避開縫與底部播放條一帶）、中心點上最上層就是它自己的磁貼（按選擇器挑，可排除某個塊）。 */
 const topmostSlot = (page: Page, selector: string, excludeBlock: string | null = null) => page.evaluate(([query, skip]) => {
     const seamRect = document.querySelector('[data-bravais-seam]')?.getBoundingClientRect();
     const tile = [...document.querySelectorAll<HTMLElement>(query)].find((element) => {
@@ -362,10 +362,10 @@ const topmostSlot = (page: Page, selector: string, excludeBlock: string | null =
 
 const blockOf = (slotKey: string) => slotKey.split(',').slice(0, 2).join(',');
 const expanded = (page: Page) => page.locator('.bravais-tile[data-bravais-expanded]');
-/** 让位放完：没有磁贴还挂着 data-bravais-reflowing（useBravaisReflowDriver 逐帧驱动时挂上，放完摘掉）。 */
+/** 讓位放完：沒有磁貼還掛著 data-bravais-reflowing（useBravaisReflowDriver 逐幀驅動時掛上，放完摘掉）。 */
 const reflowSettled = (page: Page) => expect(page.locator('.bravais-tile[data-bravais-reflowing]')).toHaveCount(0, { timeout: 3_000 });
 
-/** 此刻点不动的那些东西：聚焦卡、键盘焦点、DOM 焦点、换层序号、两半世界层的位置、在跑的翻牌（WAAPI）。 */
+/** 此刻點不動的那些東西：聚焦卡、鍵盤焦點、DOM 焦點、換層序號、兩半世界層的位置、在跑的翻牌（WAAPI）。 */
 const wallSnapshot = (page: Page) => page.evaluate(() => ({
     expanded: document.querySelector<HTMLElement>('.bravais-tile[data-bravais-expanded]')?.dataset.bravaisSlot ?? null,
     focused: document.querySelector<HTMLElement>('.bravais-tile[data-bravais-focused]')?.dataset.bravaisSlot ?? null,
@@ -397,10 +397,10 @@ test.describe('[bravais] clicking a window', () => {
         await tile(page, windowSlot!).locator('article').click();
         await page.waitForTimeout(300);
         expect(await wallSnapshot(page)).toEqual(before);
-        // 也没有收起：外框上没有起过渡。
+        // 也沒有收起：外框上沒有起過渡。
         await reflowSettled(page);
 
-        // 在窗上按下、拖一段、松手：只是拖动（相机跟手），松手后的残余点击不收起聚焦卡、不动焦点。
+        // 在窗上按下、拖一段、鬆手：只是拖動（相機跟手），鬆手後的殘餘點選不收起聚焦卡、不動焦點。
         const box = (await tile(page, windowSlot!).boundingBox())!;
         const x = box.x + box.width / 2;
         const y = box.y + box.height / 2;
@@ -415,7 +415,7 @@ test.describe('[bravais] clicking a window', () => {
         expect(dragged.worlds).not.toEqual(before.worlds);
         expect({ ...dragged, worlds: before.worlds }).toEqual(before);
 
-        // 残余点击已经吞掉：接下来点别的歌照常展开（拖动标记没有残留在窗上）。
+        // 殘餘點選已經吞掉：接下來點別的歌照常展開（拖動標記沒有殘留在窗上）。
         const other = await topmostSlot(page, '.bravais-tile[data-library-entry]:not([data-bravais-expanded])', blockOf(track!));
         expect(other).not.toBeNull();
         await tile(page, other!).locator('article').click();
@@ -433,7 +433,7 @@ test.describe('[bravais] clicking a window', () => {
         await expect(page.locator('[data-bravais-plate-live]')).toHaveCount(0, { timeout: 3_000 });
         const blockKey = blockOf(track!);
         await watchPlateWrites(page, blockKey);
-        // Esc 的第一级收起聚焦卡：这一块沿同一条弹簧归位，期间块底板与磁贴同一帧逐帧重画，放完摘掉 live。
+        // Esc 的第一級收起聚焦卡：這一塊沿同一條彈簧歸位，期間塊底板與磁貼同一幀逐幀重畫，放完摘掉 live。
         await page.keyboard.press('Escape');
         await expect(expanded(page)).toHaveCount(0);
         await expect(page.locator('[data-bravais-plate-live]')).toHaveAttribute('data-bravais-plate-block', blockKey);
@@ -449,13 +449,13 @@ test.describe('[bravais] clicking a window', () => {
     });
 
     test('a solid empty frame folds the focus card back with the reflow transition', async ({ page }) => {
-        // 实色档：partial → clear → solid。
+        // 實色檔：partial → clear → solid。
         expect(await runChrome(page, 'wall-look')).toBe(true);
         expect(await runChrome(page, 'wall-look')).toBe(true);
         await expect(stage(page)).toHaveAttribute('data-bravais-look', 'solid');
         await openCollection(page);
         await expect(stage(page)).not.toHaveAttribute('data-bravais-settling', /.*/, { timeout: 10_000 });
-        // 过滤成有限拼贴：结果之外的 slot 是实色空画框。
+        // 過濾成有限拼貼：結果之外的 slot 是實色空畫框。
         const title = await page.locator('.bravais-tile[data-library-entry] .lattice-poster-copy strong').first().textContent();
         await expect.poll(() => page.evaluate(query => window.__homeProbe!.setQuery(query), title!.trim())).toBe(true);
         await expect(page.locator('.bravais-tile[data-bravais-kind="wall"]').first()).toBeAttached();
@@ -471,13 +471,13 @@ test.describe('[bravais] clicking a window', () => {
         expect(frame).not.toBeNull();
         await tile(page, frame!).locator('article').click();
         await expect(expanded(page)).toHaveCount(0);
-        // 收起的那一刻：原来展开的那张正在缩回原位（挂着 data-bravais-reflowing，宽度还在 6×6 与原位之间）。
+        // 收起的那一刻：原來展開的那張正在縮回原位（掛著 data-bravais-reflowing，寬度還在 6×6 與原位之間）。
         const returning = await tile(page, track!).evaluate(element => ({
             reflowing: element.hasAttribute('data-bravais-reflowing'),
             width: element.getBoundingClientRect().width,
         }));
         expect(returning.reflowing).toBe(true);
-        // 放完后摘掉，宽度落到原位（比收起那一刻窄）。
+        // 放完後摘掉，寬度落到原位（比收起那一刻窄）。
         await reflowSettled(page);
         const settledWidth = await tile(page, track!).evaluate(element => element.getBoundingClientRect().width);
         expect(settledWidth).toBeLessThan(returning.width);

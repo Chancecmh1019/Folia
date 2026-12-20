@@ -31,9 +31,9 @@ const mountModButton = (icon: string) => (container: HTMLElement, ctx: FoliumPro
 };
 
 /**
- * 模组往进度条两侧加按钮会压短轨道，公开变量 --folium-player-bar-extra 把胶囊加宽补回来。
- * 宽度是真实 Tailwind 产物里 min()/calc() 算出来的，只有真实浏览器量得准。
- * 探针可以切换：模组按钮有无、变量有无、胶囊展开（暂停）或收起（播放）。
+ * 模組往進度條兩側加按鈕會壓短軌道，公開變數 --folium-player-bar-extra 把膠囊加寬補回來。
+ * 寬度是真實 Tailwind 產物裡 min()/calc() 算出來的，只有真實瀏覽器量得準。
+ * 探針可以切換：模組按鈕有無、變數有無、膠囊展開（暫停）或收起（播放）。
  */
 const PlayerBarModButtonsProbe: React.FC = () => {
     const [buttons, setButtons] = useState(false);

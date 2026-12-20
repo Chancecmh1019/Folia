@@ -21,9 +21,9 @@ import { readFumeAudioLevels, type FumeStageDriver, type FumeStageScene } from '
 // was built and measured as the alternative: no less CPU, 85 MiB more video memory
 // (docs/linux-glyph-cache-fd-leak.md).
 //
-// 分辨率倍数（#929）乘在三处密度上：舞台画布的位图（原来是 devicePixelRatio）、等待 / 唱过的文字快照
-// （原来是 clamp(devicePixelRatio, 1, 2)，快照的缓存键带着它，倍数变了自然画新的）、打字中那块的光栅
-// （FumeLiveRaster 按相机缩放 × 舞台像素密度选级）。>1 的倍数由 resolveLyricPixelRatio 封顶。
+// 解析度倍數（#929）乘在三處密度上：舞臺畫布的點陣圖（原來是 devicePixelRatio）、等待 / 唱過的文字快照
+// （原來是 clamp(devicePixelRatio, 1, 2)，快照的快取鍵帶著它，倍數變了自然畫新的）、打字中那塊的光柵
+// （FumeLiveRaster 按相機縮放 × 舞臺畫素密度選級）。>1 的倍數由 resolveLyricPixelRatio 封頂。
 
 /** A snapshot unused this long is released; it is cheap to draw again. */
 const SNAPSHOT_IDLE_MS = 15_000;
@@ -79,7 +79,7 @@ export const useFumeCanvasStage = (
 
         const width = Math.max(Math.floor(viewport.width), 1);
         const height = Math.max(Math.floor(viewport.height), 1);
-        // 舞台画布的像素密度与文字快照的光栅密度，都按样式原来的算法乘上分辨率倍数。
+        // 舞臺畫布的畫素密度與文字快照的光柵密度，都按樣式原來的演算法乘上解析度倍數。
         const resolveStagePixelRatio = () => resolveLyricPixelRatio(window.devicePixelRatio || 1, renderScale);
         const resolveSnapshotScale = () => resolveLyricPixelRatio(clamp(window.devicePixelRatio || 1, 1, 2), renderScale);
         const dpr = resolveStagePixelRatio();

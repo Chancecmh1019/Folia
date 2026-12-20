@@ -11,12 +11,12 @@ export class LocalFileLyricAdapter implements LyricAdapter<RawLocalFileLyric> {
     async parse(source: RawLocalFileLyric, options: LyricProcessingOptions = {}): Promise<LyricData | null> {
         if (!source.lrcContent) return null;
 
-        // Folia 自己导出的 `.fia` 已经是解析好的 LyricData，直接加载，不再过解析器。
+        // Folia 自己匯出的 `.fia` 已經是解析好的 LyricData，直接載入，不再過解析器。
         const foliaLyrics = parseFoliaLyricDocument(source.lrcContent);
         if (foliaLyrics) return foliaLyrics;
 
-        // 酷狗/洛雪导出的 LRC 把权威数据放在末尾的 `[awlrc:...]` 容器里，正文的分块布局只是冗余显示层。
-        // 命中容器时直接取容器，跳过 splitCombinedTimeline 与格式嗅探。
+        // 酷狗/洛雪匯出的 LRC 把權威資料放在末尾的 `[awlrc:...]` 容器裡，正文的分塊佈局只是冗餘顯示層。
+        // 命中容器時直接取容器，跳過 splitCombinedTimeline 與格式嗅探。
         const container = extractAwlrcContainer(source.lrcContent);
         if (container?.awlrc || container?.lrc) {
             const translation = source.tLrcContent || container.tlrc || '';

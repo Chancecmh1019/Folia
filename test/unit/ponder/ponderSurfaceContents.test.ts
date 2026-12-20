@@ -115,7 +115,7 @@ describe('PonderSurfaceContents', () => {
         expect(markup).toContain('data-ponder-bravais-wall-structure');
         expect(markup).toContain('data-ponder-bravais-seam="home"');
         expect(markup).toContain('data-ponder-bravais-seam="collection"');
-        // 四种样子都在墙上：歌曲海报、集合（叠页边 + 「种类 · N」）、歌手人像、强调色底的特殊标签。
+        // 四種樣子都在牆上：歌曲海報、集合（疊頁邊 + 「種類 · N」）、歌手人像、強調色底的特殊標籤。
         ['track', 'album', 'playlist', 'artist', 'folder', 'feed'].forEach(kind => {
             expect(markup).toContain(`data-kind="${kind}"`);
         });
@@ -154,13 +154,13 @@ describe('PonderSurfaceContents', () => {
         ['play', 'title', 'progress'].forEach(part => {
             expect(markup).toContain(`data-ponder-bar-${part}`);
         });
-        // 槽位层、随机层、音量层、按住层各画一对，所以是 8 个；同一时刻只有一层是可见的。
+        // 槽位層、隨機層、音量層、按住層各畫一對，所以是 8 個；同一時刻只有一層是可見的。
         expect(markup.match(/data-ponder-bar-slot=/g)).toHaveLength(8);
-        // 随机和音量不按槽位里此刻放着什么筛，两层都必须预渲染在场。
+        // 隨機和音量不按槽位裡此刻放著什麼篩，兩層都必須預渲染在場。
         ['title-hovered', 'slots-shuffle', 'slots-volume', 'slots-holding', 'collapsed'].forEach(state => {
             expect(markup).toContain(`data-ponder-surface-state="${state}"`);
         });
-        // 按住层的外圈只画在第一个槽位上：讲的是「按住这一颗」。
+        // 按住層的外圈只畫在第一個槽位上：講的是「按住這一顆」。
         expect(markup.match(/data-ponder-bar-slot-hold/g)).toHaveLength(1);
     });
 
@@ -191,7 +191,7 @@ describe('PonderSurfaceContents', () => {
         expect(markup).toContain('data-ponder-shortcut-alt');
         expect(markup).toContain('data-ponder-shortcut-key');
         expect(markup).toContain('data-ponder-shortcut-command');
-        // 被退回的那颗字母、以及筛过的命令列表，是这一组仅有的两件界面上没写的事。
+        // 被退回的那顆字母、以及篩過的命令列表，是這一組僅有的兩件介面上沒寫的事。
         ['key-refused', 'command-list'].forEach(state => {
             expect(markup).toContain(`data-ponder-surface-state="${state}"`);
         });
@@ -212,7 +212,7 @@ describe('PonderSurfaceContents', () => {
         ['off', 'track', 'album'].forEach(mode => {
             expect(markup).toContain(`data-ponder-replay-gain-${mode}`);
         });
-        // 没有这一行就讲不出「模式选了却没生效，是这首歌没带标签」。
+        // 沒有這一行就講不出「模式選了卻沒生效，是這首歌沒帶標籤」。
         expect(markup).toContain('data-ponder-replay-gain-summary');
         expect(markup).toContain('data-ponder-surface-state="panel-mirror"');
     });
@@ -223,7 +223,7 @@ describe('PonderSurfaceContents', () => {
         expect(markup).toContain('data-ponder-import-textarea');
         expect(markup).toContain('data-ponder-import-button');
         expect(markup).toContain('data-ponder-import-dialog');
-        // 勾不掉的那几条是这个确认框存在的理由，所以它们得自成一块。
+        // 勾不掉的那幾條是這個確認框存在的理由，所以它們得自成一塊。
         expect(markup).toContain('data-ponder-import-derived-block');
         expect(markup.match(/data-ponder-import-derived="true"/g)).toHaveLength(2);
         expect(markup).toContain('data-ponder-surface-state="import-plan"');
@@ -234,7 +234,7 @@ describe('PonderSurfaceContents', () => {
         expect(markup).toContain('data-ponder-audio-equalizer-structure');
         expect(markup).toContain('data-ponder-eq-presets');
         expect(markup).toContain('data-ponder-eq-custom-slots');
-        // 两排各十根：拖之前一层、拖之后一层，同一时刻只有一层看得见。
+        // 兩排各十根：拖之前一層、拖之後一層，同一時刻只有一層看得見。
         expect(markup.match(/data-ponder-eq-band(?![-a-z])/g)).toHaveLength(20);
         expect(markup).toContain('data-ponder-surface-state="custom-written"');
     });
@@ -245,19 +245,19 @@ describe('PonderSurfaceContents', () => {
         ['background', 'visualizer', 'subtitle'].forEach(region => {
             expect(markup).toContain(`data-ponder-playground-hotspot-${region}`);
         });
-        // 三块显形的边框只在那一层里；基础层画出来就等于把这一章讲反了。
+        // 三塊顯形的邊框只在那一層裡；基礎層畫出來就等於把這一章講反了。
         expect(markup.match(/data-ponder-playground-hotspot-shown/g)).toHaveLength(3);
         expect(markup).toContain('data-ponder-surface-state="hotspots-visible"');
 
-        // 右栏四页各是一层，而且每层都带一颗只管本页的「默认」。
+        // 右欄四頁各是一層，而且每層都帶一顆只管本頁的「預設」。
         ['section-background', 'section-common', 'section-subtitle'].forEach(state => {
             expect(markup).toContain(`data-ponder-surface-state="${state}"`);
         });
         expect(markup.match(/data-ponder-playground-section-reset/g)).toHaveLength(4);
-        // 「通用」那一层：预览文本和歌词字体两行是这一页独有的。
+        // 「通用」那一層：預覽文本和歌詞字型兩行是這一頁獨有的。
         expect(markup).toContain('data-ponder-playground-preview-text');
         expect(markup).toContain('data-ponder-playground-font');
-        // 字幕页的内容三选一，和那颗决定字体跟不跟歌词走的开关。
+        // 字幕頁的內容三選一，和那顆決定字型跟不跟歌詞走的開關。
         expect(markup).toContain('data-ponder-playground-subtitle-content');
         expect(markup).toContain('data-ponder-playground-subtitle-font');
     });
@@ -270,7 +270,7 @@ describe('PonderSurfaceContents', () => {
         });
         expect(markup).toContain('data-ponder-park-mode');
         expect(markup.match(/data-ponder-park-color-well/g)).toHaveLength(4);
-        // 按不动的那颗和能解决它的那一格必须在同一层里，否则连不成一句话。
+        // 按不動的那顆和能解決它的那一格必須在同一層裡，否則連不成一句話。
         expect(markup).toContain('data-ponder-park-save-blocked');
         expect(markup).toContain('data-ponder-park-tab-details');
         expect(markup).toContain('data-ponder-surface-state="save-blocked"');
@@ -278,15 +278,15 @@ describe('PonderSurfaceContents', () => {
 
     it('控制面板多出两副面孔：展开的模式列表，和 FM 下的电台页', () => {
         const markup = renderSurface('side-panel');
-        // 歌词样式那一行中间是一颗按钮，它得是一块独立元素才指得住。
+        // 歌詞樣式那一行中間是一顆按鈕，它得是一塊獨立元素才指得住。
         expect(markup).toContain('data-ponder-panel-mode-name');
-        // 点开是三列两排的一格图。
+        // 點開是三列兩排的一格圖。
         expect(markup.match(/data-ponder-panel-mode-option/g)).toHaveLength(6);
-        // 图底下那一条是「更多设置」，不是第七张图。
+        // 圖底下那一條是「更多設定」，不是第七張圖。
         expect(markup).toContain('data-ponder-panel-mode-list-footer');
         expect(markup).toContain('data-ponder-surface-state="controls-mode-list"');
 
-        // 电台页没有队列行，只有一颗写着模式的按钮、三颗传送和两端的丢弃、喜欢。
+        // 電臺頁沒有佇列行，只有一顆寫著模式的按鈕、三顆傳送和兩端的丟棄、喜歡。
         expect(markup).toContain('data-ponder-panel-fm-mode');
         expect(markup).toContain('data-ponder-panel-fm-transport');
         expect(markup.match(/data-ponder-panel-fm-action(?![-a-z])/g)).toHaveLength(2);

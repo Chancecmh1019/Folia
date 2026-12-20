@@ -19,11 +19,11 @@ import { directoryKey } from '../directory/directorySession';
 import { onlineHiddenScope } from '../directory/directoryVisibility';
 
 // src/library/core/home/homeSources.ts
-// 首页的来源与页签（纯规则，原样搬自 Grid3D）：当前在线 provider 的账户、歌单与能力；一级页签的列表、顺序与
-// 不可用原因（原先直接写在 Grid3D 的 JSX 里）；在线列表的加载态；本地导入的「忙」与扫描百分比。
-// 文案只给 i18n key（LibraryHomeMessage），由绑定翻译。
-// 首页是两级页签：一级是组（Folia、当前在线音源、本地、Navidrome），二级是组里的页。存下来的是「页」，组由页推出
-// （homeGroupOfTab）；resolveHomeTabs 给全部的页，resolveHomeGroups 把它们分进组、定每个组点了去哪一页。
+// 首頁的來源與頁籤（純規則，原樣搬自 Grid3D）：當前線上 provider 的賬戶、歌單與能力；一級頁籤的列表、順序與
+// 不可用原因（原先直接寫在 Grid3D 的 JSX 裡）；線上列表的載入態；本地匯入的「忙」與掃描百分比。
+// 文案只給 i18n key（LibraryHomeMessage），由繫結翻譯。
+// 首頁是兩級頁籤：一級是組（Folia、當前線上音源、本地、Navidrome），二級是組裡的頁。存下來的是「頁」，組由頁推出
+// （homeGroupOfTab）；resolveHomeTabs 給全部的頁，resolveHomeGroups 把它們分進組、定每個組點了去哪一頁。
 
 const ONLINE_TABS: readonly LibraryHomeOnlineTab[] = ['playlist', 'radio', 'albums', 'explore'];
 
@@ -31,20 +31,20 @@ export const isOnlineHomeTab = (tab: LibraryHomeTabKey): tab is LibraryHomeOnlin
     (ONLINE_TABS as readonly string[]).includes(tab)
 );
 
-/** 这一页在哪个一级组里。 */
+/** 這一頁在哪個一級組裡。 */
 export const homeGroupOfTab = (tab: LibraryHomeTabKey): LibraryHomeGroupKey => (
     tab === 'folia' ? 'folia' : tab === 'local' ? 'local' : tab === 'navidrome' ? 'navidrome' : 'online'
 );
 
-/** 翻译一条首页文案；翻译为空时用 fallback。 */
+/** 翻譯一條首頁文案；翻譯為空時用 fallback。 */
 export const translateHomeMessage = (t: TFunction, message: LibraryHomeMessage): string => (
     (message.values ? t(message.key, message.values) : t(message.key)) || message.fallback || ''
 );
 
 /**
- * 当前在线来源。账户与歌单只取 provider 的账户摘要（账号层），没有摘要（平台不在、零音源）时就是没有账户；原来
- * 只给网易云的「应用传入的旧账户与歌单」那条退路已删（Folium 2.0 方案 §7）。能力缺失按「全不支持」处理（provider
- * 可能刚被 mod 移除）。
+ * 當前線上來源。賬戶與歌單隻取 provider 的賬戶摘要（賬號層），沒有摘要（平臺不在、零音源）時就是沒有賬戶；原來
+ * 只給網易雲的「應用傳入的舊賬戶與歌單」那條退路已刪（Folium 2.0 方案 §7）。能力缺失按「全不支援」處理（provider
+ * 可能剛被 mod 移除）。
  */
 export const resolveHomeOnlineSource = ({
     providerId,
@@ -56,7 +56,7 @@ export const resolveHomeOnlineSource = ({
     providerId: string;
     provider?: ProviderAccountSummary;
     capabilities: OmniProviderCapabilities;
-    /** provider 摘要里没有名字时的标签（omni.getProviderLabel）。 */
+    /** provider 摘要裡沒有名字時的標籤（omni.getProviderLabel）。 */
     fallbackLabel: string;
     platformAvailable: boolean;
 }): LibraryHomeOnlineSource => {
@@ -77,7 +77,7 @@ export const resolveHomeOnlineSource = ({
     };
 };
 
-/** 某个在线页签为什么不可用（可用时为 undefined）。 */
+/** 某個線上頁簽為什麼不可用（可用時為 undefined）。 */
 export const resolveOnlineTabUnavailableReason = (
     source: Pick<LibraryHomeOnlineSource, 'providerLabel' | 'canUsePlaylists' | 'canUseAlbums' | 'canUseRadio' | 'canUseExplore'>,
     tab: LibraryHomeOnlineTab,
@@ -89,15 +89,15 @@ export const resolveOnlineTabUnavailableReason = (
     return source.canUseRadio ? undefined : { key: 'status.providerRecommendationsUnavailable', values };
 };
 
-/** 本地曲库为什么不可用（可用时为 undefined）。 */
+/** 本地曲庫為什麼不可用（可用時為 undefined）。 */
 export const resolveLocalUnavailableReason = (availability: LibraryHomeLocalAvailability): LibraryHomeMessage | undefined => {
     if (availability.supported) return undefined;
     return { key: availability.reason === 'insecure-http' ? 'localMusic.insecureHttpDisabled' : 'localMusic.importNotSupported' };
 };
 
-/** 首页设置里各页签的显示开关（Navidrome 由是否启用决定）。 */
+/** 首頁設定裡各頁籤的顯示開關（Navidrome 由是否啟用決定）。 */
 export type LibraryHomeTabVisibility = {
-    /** Folia 组（聚合歌单）。 */
+    /** Folia 組（聚合歌單）。 */
     folia: boolean;
     playlist: boolean;
     radio: boolean;
@@ -107,9 +107,9 @@ export type LibraryHomeTabVisibility = {
 };
 
 /**
- * 全部的页：顺序是 Folia、歌单、电台、探索、专辑、本地、Navidrome（组的顺序是 Folia、在线、本地、Navidrome，
- * 在线组里四页的顺序照旧）；隐藏的页不出现，不可用的带原因。
- * 探索只在平台有推荐页时出现（没有时不是「不可用」，是没有这一页）。
+ * 全部的頁：順序是 Folia、歌單、電臺、探索、專輯、本地、Navidrome（組的順序是 Folia、線上、本地、Navidrome，
+ * 線上組裡四頁的順序照舊）；隱藏的頁不出現，不可用的帶原因。
+ * 探索只在平臺有推薦頁時出現（沒有時不是「不可用」，是沒有這一頁）。
  */
 export const resolveHomeTabs = ({
     visibility,
@@ -132,8 +132,8 @@ export const resolveHomeTabs = ({
 ];
 
 /**
- * 在列表里按 delta 找下一个可用项（绕回）；全都不可用时返回 -1。两套首页的 Tab / F6 循环共用。
- * current 不在列表里（-1）时，往后从第一个找起，往前从最后一个找起。
+ * 在列表裡按 delta 找下一個可用項（繞回）；全都不可用時返回 -1。兩套首頁的 Tab / F6 迴圈共用。
+ * current 不在列表裡（-1）時，往後從第一個找起，往前從最後一個找起。
  */
 export const cycleIndex = <T,>(items: readonly T[], current: number, delta: 1 | -1, enabled: (item: T) => boolean): number => {
     const start = current >= 0 ? current : delta === 1 ? -1 : items.length;
@@ -144,21 +144,21 @@ export const cycleIndex = <T,>(items: readonly T[], current: number, delta: 1 | 
     return -1;
 };
 
-/** 翻译页签（label 与不可用原因）。 */
+/** 翻譯頁籤（label 與不可用原因）。 */
 export const translateHomeTabs = (tabs: readonly LibraryHomeTab[], t: TFunction): LibraryHomeTabView[] => tabs.map(tab => ({
     key: tab.key,
     label: translateHomeMessage(t, tab.label),
     ...(tab.disabledReason ? { disabledReason: translateHomeMessage(t, tab.disabledReason) } : {}),
 }));
 
-/** 在线页签的标题文案 key。 */
+/** 線上頁籤的標題文案 key。 */
 export const onlineHomeTitleKey = (tab: LibraryHomeOnlineTab): string => (
     tab === 'playlist' ? 'home.playlists' : tab === 'albums' ? 'home.albums' : tab === 'explore' ? 'home.explore' : 'home.radioTab'
 );
 
 /**
- * 在线列表是否在加载：歌单页签在账户已登录、歌单还没到时；专辑 / 电台页签在对应资源读取中时。
- * 页签不可用时不算加载（显示不可用原因）。
+ * 線上列表是否在載入：歌單頁簽在賬戶已登入、歌單還沒到時；專輯 / 電臺頁簽在對應資源讀取中時。
+ * 頁籤不可用時不算載入（顯示不可用原因）。
  */
 export const resolveOnlineHomeLoading = ({
     tab,
@@ -176,7 +176,7 @@ export const resolveOnlineHomeLoading = ({
     || (tab === 'radio' && source.canUseRadio && radioFeedLoading)
 );
 
-/** 三个本地导入动作（导入文件夹、刷新、导入歌单文件）此刻是否都该禁用：任何一个在进行，或扫描在进行。 */
+/** 三個本地匯入動作（匯入資料夾、重新整理、匯入歌單檔案）此刻是否都該停用：任何一個在進行，或掃描在進行。 */
 export const isHomeImportBusy = (snapshot: LibraryHomeActionsSnapshot): boolean => (
     snapshot.importingFolder
     || snapshot.importingPlaylist
@@ -184,7 +184,7 @@ export const isHomeImportBusy = (snapshot: LibraryHomeActionsSnapshot): boolean 
     || Boolean(snapshot.scan?.active)
 );
 
-/** 扫描进度的百分比（0–100，取整）。 */
+/** 掃描進度的百分比（0–100，取整）。 */
 export const homeScanPercent = (scan: LibraryHomeScanProgress | null): number => (
     scan?.totalSongs
         ? Math.min(100, Math.round((scan.completedSongs / scan.totalSongs) * 100))
@@ -192,8 +192,8 @@ export const homeScanPercent = (scan: LibraryHomeScanProgress | null): number =>
 );
 
 /**
- * 首页当前列表的目录会话 key（GridMap / TUI 目录的筛选与批选按它分开）。原先三个首页视图各自在 JSX 里算，
- * 现在只在这里：在线按 provider 与页签（歌单页签记作 playlists），本地与 Navidrome 按 section。
+ * 首頁當前列表的目錄會話 key（GridMap / TUI 目錄的篩選與批選按它分開）。原先三個首頁檢視各自在 JSX 裡算，
+ * 現在只在這裡：線上按 provider 與頁籤（歌單頁籤記作 playlists），本地與 Navidrome 按 section。
  */
 export const resolveHomeDirectoryKey = ({
     tab,
@@ -206,7 +206,7 @@ export const resolveHomeDirectoryKey = ({
     localSection: string;
     navidromeSection: string;
 }): string => {
-    // Folia 组只有聚合歌单这一个列表：自己的 key，不和别的列表共用筛选与批选。
+    // Folia 組只有聚合歌單這一個列表：自己的 key，不和別的列表共用篩選與批選。
     if (tab === 'folia') return 'home:folia';
     if (tab === 'local') return directoryKey({ source: 'local', section: localSection });
     if (tab === 'navidrome') return directoryKey({ source: 'navidrome', section: navidromeSection });
@@ -214,8 +214,8 @@ export const resolveHomeDirectoryKey = ({
 };
 
 /**
- * 首页当前列表的隐藏作用域：在线按 provider，本地与 Navidrome 各一个。Folia 的歌单沿用本地那一个
- * （它们是从本地歌单迁来的，卡片 id 没变，以前隐藏过的仍然隐藏）。
+ * 首頁當前列表的隱藏作用域：線上按 provider，本地與 Navidrome 各一個。Folia 的歌單沿用本地那一個
+ * （它們是從本地歌單遷來的，卡片 id 沒變，以前隱藏過的仍然隱藏）。
  */
 export const resolveHomeHiddenScope = (tab: LibraryHomeTabKey, providerId: string): LibraryHiddenScope => (
     tab === 'local' || tab === 'folia' ? 'local' : tab === 'navidrome' ? 'navidrome' : onlineHiddenScope(providerId)
@@ -224,10 +224,10 @@ export const resolveHomeHiddenScope = (tab: LibraryHomeTabKey, providerId: strin
 const GROUP_ORDER: readonly LibraryHomeGroupKey[] = ['folia', 'online', 'local', 'navidrome'];
 
 /**
- * 把全部的页分进一级组（两级页签的首页——网格与 Bravais——按它画一级那一排）。一页都没有的组不出现。
- * - 在线组的名字是 onlineLabel（当前在线音源的列表名；一个音源都没启用时调用方给通用的词），其余组用自己那一页的名字。
- * - target：组里记住的那一页可用就是它（在线组是 rememberedOnlineTab，当前页在这个组里时就是当前页），否则第一个可用的。
- *   在线组一页都不可用时仍给第一页、不带 disabledReason：那一页自己说明为什么不可用（没登录、没启用音源）。
+ * 把全部的頁分進一級組（兩級頁籤的首頁——網格與 Bravais——按它畫一級那一排）。一頁都沒有的組不出現。
+ * - 線上組的名字是 onlineLabel（當前線上音源的列表名；一個音源都沒啟用時呼叫方給通用的詞），其餘組用自己那一頁的名字。
+ * - target：組裡記住的那一頁可用就是它（線上組是 rememberedOnlineTab，當前頁在這個組裡時就是當前頁），否則第一個可用的。
+ *   線上組一頁都不可用時仍給第一頁、不帶 disabledReason：那一頁自己說明為什麼不可用（沒登入、沒啟用音源）。
  */
 export const resolveHomeGroups = ({
     tabs,
@@ -258,18 +258,18 @@ export const resolveHomeGroups = ({
         }];
     });
 };
-/** 首页的一个来源：在线（歌单 / 电台 / 探索 / 专辑）、本地、Navidrome。 */
+/** 首頁的一個來源：線上（歌單 / 電臺 / 探索 / 專輯）、本地、Navidrome。 */
 export type LibraryHomeSourceGroup = {
     source: 'online' | 'local' | 'navidrome';
-    /** 这个来源下的页签（在线最多四个，本地与 Navidrome 各一个），顺序同一级页签。 */
+    /** 這個來源下的頁籤（線上最多四個，本地與 Navidrome 各一個），順序同一級頁籤。 */
     tabs: LibraryHomeTabView[];
-    /** 全部页签都不可用时为第一个页签的原因（来源整个不可用）。 */
+    /** 全部頁籤都不可用時為第一個頁籤的原因（來源整個不可用）。 */
     disabledReason?: string;
 };
 
 /**
- * 把一级页签按来源分组（列表形态的首页——TUI——用两级：来源、来源下的分区）。隐藏了的页签不在 tabs 里，
- * 一个页签都没有的来源不出现。
+ * 把一級頁籤按來源分組（列表形態的首頁——TUI——用兩級：來源、來源下的分割槽）。隱藏了的頁籤不在 tabs 裡，
+ * 一個頁籤都沒有的來源不出現。
  */
 export const resolveHomeSourceGroups = (tabs: readonly LibraryHomeTabView[]): LibraryHomeSourceGroup[] => {
     const groups: LibraryHomeSourceGroup[] = [];

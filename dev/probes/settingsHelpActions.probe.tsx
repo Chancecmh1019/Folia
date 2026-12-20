@@ -9,8 +9,8 @@ import { DEFAULT_THEME } from '../../src/services/baseThemes';
 import type { ProbeDefinition } from './definition';
 
 // dev/probes/settingsHelpActions.probe.tsx
-// 只挂帮助页，不挂真的 SettingsModal：页面从设置窗口拿的只有更新状态（这里没有新版本）和
-// 打开两个对话框的回调。
+// 只掛幫助頁，不掛真的 SettingsModal：頁面從設定視窗拿的只有更新狀態（這裡沒有新版本）和
+// 開啟兩個對話方塊的回撥。
 
 const PAGE_CONTEXT = {
     viewProps: {

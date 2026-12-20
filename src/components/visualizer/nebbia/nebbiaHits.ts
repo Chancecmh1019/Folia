@@ -6,25 +6,25 @@ import { createVisualizerRng, mixVisualizerSeed } from '../visualizerSeedHash';
 import { VOCAL_FPS, type VocalEnvelope } from '../../../services/analysis/vocalEnvelope';
 
 // src/components/visualizer/nebbia/nebbiaHits.ts
-// 雨点打在玻璃上，跟人声走：
-// - 小雨点：每 20 毫秒一格，按这一格的人声能量以泊松速率 0.15–7 个/秒落下；每格的随机数只由歌和格号决定，
-//   同一时刻同一首歌落在同一处。
-// - 大雨点：每个吐字砸一颗，溅出一圈小水珠，躲开正在唱的那句。整首一次排好。
-// 落定前先被拍扁一下；大雨点砸开一个不规则的小清点，0.4 秒后用 0.3 × 起雾时间回雾。
+// 雨點打在玻璃上，跟人聲走：
+// - 小雨點：每 20 毫秒一格，按這一格的人聲能量以泊松速率 0.15–7 個/秒落下；每格的隨機數只由歌和格號決定，
+//   同一時刻同一首歌落在同一處。
+// - 大雨點：每個吐字砸一顆，濺出一圈小水珠，躲開正在唱的那句。整首一次排好。
+// 落定前先被拍扁一下；大雨點砸開一個不規則的小清點，0.4 秒後用 0.3 × 起霧時間回霧。
 //
-// 人声有两个来源：
-// - 智能动感模式的「疏雨轻车」开着（雨点跟人声）、这首歌分析过时，用 HTDemucs 分出的人声轨（services/analysis/vocalEnvelope.ts）：
-//   能量是逐帧响度按这首歌自己 ±1.5 秒内的人声范围归一（和原型 vocal-fx-demo 的「吐字明暗」一样），
-//   大雨点砸在真实的起音上（够响的都砸，轻的三成）。整首按时间定死，拖进度、暂停都对得上。
-// - 否则退回播放器的人声频段（1–3.5 kHz，按最近几秒自己的范围归一），大雨点砸在六成的词开唱处。
-// 中途切到雾笺时人声轨只从切过来时的播放位置往后分（包络的 `from`）：那之前的格子和词照旧走频段这条路。
+// 人聲有兩個來源：
+// - 智慧動感模式的「疏雨輕車」開著（雨點跟人聲）、這首歌分析過時，用 HTDemucs 分出的人聲軌（services/analysis/vocalEnvelope.ts）：
+//   能量是逐幀響度按這首歌自己 ±1.5 秒內的人聲範圍歸一（和原型 vocal-fx-demo 的「吐字明暗」一樣），
+//   大雨點砸在真實的起音上（夠響的都砸，輕的三成）。整首按時間定死，拖進度、暫停都對得上。
+// - 否則退回播放器的人聲頻段（1–3.5 kHz，按最近幾秒自己的範圍歸一），大雨點砸在六成的詞開唱處。
+// 中途切到霧箋時人聲軌只從切過來時的播放位置往後分（包絡的 `from`）：那之前的格子和詞照舊走頻段這條路。
 
 export interface Hit { t: number; x: number; y: number; R: number; big: boolean; sat: [number, number, number][] | null; seed: number }
 
-/** 一格 20 毫秒，正好是人声包络的一帧。 */
+/** 一格 20 毫秒，正好是人聲包絡的一幀。 */
 const BUCKET = 1 / VOCAL_FPS;
 
-/** 升序数组里第一个不小于 v 的位置。 */
+/** 升序數組裡第一個不小於 v 的位置。 */
 const lowerBound = (sorted: number[], v: number) => {
     let lo = 0, hi = sorted.length;
     while (lo < hi) { const m = (lo + hi) >> 1; if (sorted[m] < v) lo = m + 1; else hi = m; }
@@ -32,8 +32,8 @@ const lowerBound = (sorted: number[], v: number) => {
 };
 
 /**
- * 人声轨逐帧能量 0..1：按 ±1.5 秒内唱着的帧（高于 top − 28 dB）的 10%–95% 范围归一，再 ^1.2。按包络缓存。
- * 窗口是一个随帧滑动的有序数组，进一帧插一个、出一帧删一个，不再每帧重排（结果逐位相同）。
+ * 人聲軌逐幀能量 0..1：按 ±1.5 秒內唱著的幀（高於 top − 28 dB）的 10%–95% 範圍歸一，再 ^1.2。按包絡快取。
+ * 視窗是一個隨幀滑動的有序陣列，進一幀插一個、出一幀刪一個，不再每幀重排（結果逐位相同）。
  */
 const energies = new WeakMap<VocalEnvelope, Float32Array>();
 export const vocalEnvelopeEnergy = (env: VocalEnvelope): Float32Array => {
@@ -42,7 +42,7 @@ export const vocalEnvelopeEnergy = (env: VocalEnvelope): Float32Array => {
     const { db, top, fps } = env;
     const n = db.length, reach = Math.round(1.5 * fps), floor = top - 28;
     const e = new Float32Array(n);
-    // 帧 i 的窗口是 [i − reach, i + reach)
+    // 幀 i 的視窗是 [i − reach, i + reach)
     const win: number[] = [];
     for (let j = 0; j < Math.min(n, reach); j += 1) if (db[j] > floor) win.splice(lowerBound(win, db[j]), 0, db[j]);
     for (let i = 0; i < n; i += 1) {
@@ -60,16 +60,16 @@ export const vocalEnvelopeEnergy = (env: VocalEnvelope): Float32Array => {
 };
 
 /**
- * 整首歌唱得多响，乘在人声轨的小雨点密度上：上面的逐帧能量只看前后几秒的起伏，一首从头喊到尾的和轻声的慢歌
- * 平均下来雨一样大。按人声轨的 `top`（响的那一档）算：−17.4 dB（郑润泽《你》）为 1 倍，每响 8 dB 翻一倍，
- * 夹在 0.5–3 倍（《凤舞九天》的 −3.8 dB 约 3 倍）。
+ * 整首歌唱得多響，乘在人聲軌的小雨點密度上：上面的逐幀能量只看前後幾秒的起伏，一首從頭喊到尾的和輕聲的慢歌
+ * 平均下來雨一樣大。按人聲軌的 `top`（響的那一檔）算：−17.4 dB（鄭潤澤《您》）為 1 倍，每響 8 dB 翻一倍，
+ * 夾在 0.5–3 倍（《鳳舞九天》的 −3.8 dB 約 3 倍）。
  */
 export const songLoudness = (top: number) => clamp(2 ** ((top + 17.4) / 8), 0.5, 3);
 
-/** 某时刻正在唱的那句（原型 activeRect：开唱前 0.3 秒到唱完后 1 秒）。 */
+/** 某時刻正在唱的那句（原型 activeRect：開唱前 0.3 秒到唱完後 1 秒）。 */
 const activeLine = (laid: LaidLine[], t: number) => laid.find(line => t >= line.t - 0.3 && t <= line.end + 1) ?? null;
 
-/** 人声频段的自适应归一：峰值慢慢回落、底慢慢抬升，大约对应原型的「±1.5 秒内的人声范围」。 */
+/** 人聲頻段的自適應歸一：峰值慢慢回落、底慢慢抬升，大約對應原型的「±1.5 秒內的人聲範圍」。 */
 export class VocalEnergy {
     private floor = 0;
     private peak = 1;
@@ -88,18 +88,18 @@ export class NebbiaHits {
     private big: Hit[] = [];
     private small: Hit[] = [];
     private lastBucket = -1;
-    /** 人声轨的逐帧能量（帧 = 20 毫秒 = 一格），没有人声轨时 null。 */
+    /** 人聲軌的逐幀能量（幀 = 20 毫秒 = 一格），沒有人聲軌時 null。 */
     private vocal: Float32Array | null = null;
-    /** 人声轨从哪一格起有（包络的 `from`），之前的格子走频段。 */
+    /** 人聲軌從哪一格起有（包絡的 `from`），之前的格子走頻段。 */
     private vocalFrom = 0;
-    /** 整首的响度倍数（songLoudness），只乘人声轨的格子。 */
+    /** 整首的響度倍數（songLoudness），只乘人聲軌的格子。 */
     private loud = 1;
 
     constructor(private seed: number) {}
 
     /**
-     * 排好整首的大雨点，W、H 是 CSS 像素，大小按 1 倍排、画的时候再乘（`draw` 的 size），拖强度滑杆不用重排。
-     * 有人声轨（`env`）时砸在起音上，否则砸在词开唱处；小雨点也改用人声轨逐格的能量。
+     * 排好整首的大雨點，W、H 是 CSS 畫素，大小按 1 倍排、畫的時候再乘（`draw` 的 size），拖強度滑桿不用重排。
+     * 有人聲軌（`env`）時砸在起音上，否則砸在詞開唱處；小雨點也改用人聲軌逐格的能量。
      */
     buildBig(laid: LaidLine[], words: number[][][], W: number, H: number, env: VocalEnvelope | null = null) {
         this.big = [];
@@ -124,7 +124,7 @@ export class NebbiaHits {
             });
             this.big.push({ t, x, y, R, big: true, sat, seed: rnd() * 100 });
         };
-        // 人声轨开始之前（没有人声轨时是整首）砸在词开唱处，之后砸在起音上
+        // 人聲軌開始之前（沒有人聲軌時是整首）砸在詞開唱處，之後砸在起音上
         const vocalStart = env && this.vocal ? this.vocalFrom / env.fps : Infinity;
         laid.forEach((line, li) => {
             for (const w of words[li] ?? []) {
@@ -140,8 +140,8 @@ export class NebbiaHits {
     }
 
     /**
-     * 补上新到的格子里的小雨点；拖进度时只补最近 life 秒。有人声轨时每格用那一格的能量，
-     * 否则用这一帧播放器频段的 `energy`。
+     * 補上新到的格子裡的小雨點；拖進度時只補最近 life 秒。有人聲軌時每格用那一格的能量，
+     * 否則用這一幀播放器頻段的 `energy`。
      */
     advance(T: number, energy: number, density: number, life: number, W: number, H: number) {
         const bucket = Math.floor(T / BUCKET);
@@ -163,7 +163,7 @@ export class NebbiaHits {
         while (this.small.length && this.small[0].t < T - life) this.small.shift();
     }
 
-    /** 画还活着的雨点：清点进遮罩，水珠进 motion。`size` 乘大雨点的半径和溅开的距离，半径不到 1 像素的不画。 */
+    /** 畫還活著的雨點：清點進遮罩，水珠進 motion。`size` 乘大雨點的半徑和濺開的距離，半徑不到 1 畫素的不畫。 */
     draw(ctx: NebbiaSegments, motion: NebbiaGlassMotion, T: number, refog: number, beadHold: number, size: number) {
         const fogT = refog * 0.3, life = 0.4 + fogT + beadHold * 0.5 + refog;
         let lo = 0, hi = this.big.length;
@@ -174,7 +174,7 @@ export class NebbiaHits {
             const age = T - h.t;
             const v = 1 - smooth(clamp((age - 0.4) / fogT));
             const bv = 1 - smooth(clamp((age - 0.4 - beadHold * 0.5) / refog));
-            // 大雨点砸开的清点比水珠略大一圈、很快回雾，不然显成一个暗环
+            // 大雨點砸開的清點比水珠略大一圈、很快回霧，不然顯成一個暗環
             if (h.big && v > 0.002) {
                 for (let j = 0; j < 7; j += 1) {
                     const a = h.seed + j * 0.9, d = R * 0.3;
@@ -185,7 +185,7 @@ export class NebbiaHits {
                 ctx.stroke(R * 1.3, v);
             }
             if (bv > 0.01) {
-                // 刚砸上时拍扁、横向摊开，0.12 秒内回弹
+                // 剛砸上時拍扁、橫向攤開，0.12 秒內回彈
                 const sq = Math.exp(-age / 0.05);
                 motion.put(h.x, h.y + R * 0.1, R * 0.9 * (0.6 + 0.4 * bv), bv, 1 + 0.5 * sq, 1 - 0.35 * sq);
                 if (h.sat) for (const [dx0, dy0, r] of h.sat) {
@@ -199,12 +199,12 @@ export class NebbiaHits {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
 
-    /** 排好的大雨点和还留着的小雨点（单测读）。 */
+    /** 排好的大雨點和還留著的小雨點（單測讀）。 */
     scheduled(): { big: readonly Hit[]; small: readonly Hit[] } {
         return { big: this.big, small: this.small };
     }
 
-    /** 一颗雨点从落下到完全消失要几秒。 */
+    /** 一顆雨點從落下到完全消失要幾秒。 */
     static lifeOf(refog: number, beadHold: number) {
         return 0.4 + refog * 0.3 + beadHold * 0.5 + refog;
     }

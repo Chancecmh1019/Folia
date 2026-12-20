@@ -11,14 +11,14 @@ const {
     authExternalLine,
 } = require('./dbusWire.cjs');
 
-// 连会话总线的最小客户端：unix 套接字、EXTERNAL 认证、Hello，之后收发方法调用、回应和信号。一条连接只给 MPRIS 用。
+// 連會話匯流排的最小客戶端：unix 套接字、EXTERNAL 認證、Hello，之後收發方法呼叫、回應和訊號。一條連線只給 MPRIS 用。
 
 const BUS_NAME = 'org.freedesktop.DBus';
 const BUS_PATH = '/org/freedesktop/DBus';
 const DEFAULT_TIMEOUT_MS = 5000;
 const MAX_AUTH_LINE_BYTES = 4096;
 
-/** 对端回的错误，或者要回给对端的错误：name 是 D-Bus 的错误名。 */
+/** 對端回的錯誤，或者要回給對端的錯誤：name 是 D-Bus 的錯誤名。 */
 class DbusError extends Error {
     constructor(name, message) {
         super(message || name);
@@ -28,7 +28,7 @@ class DbusError extends Error {
 }
 
 const connectSocket = (endpoint, netImpl) => new Promise((resolve, reject) => {
-    // Node 在 Linux 上把以 \0 开头的路径当作抽象套接字。
+    // Node 在 Linux 上把以 \0 開頭的路徑當作抽象套接字。
     const socket = netImpl.connect({ path: endpoint.path ?? `\0${endpoint.abstract}` });
     const onError = error => {
         socket.destroy();
@@ -41,7 +41,7 @@ const connectSocket = (endpoint, netImpl) => new Promise((resolve, reject) => {
     });
 });
 
-// 发认证行，读到 OK 后发 BEGIN。返回 OK 那一行之后已经收到的字节（正常是空的）。
+// 發認證行，讀到 OK 後發 BEGIN。返回 OK 那一行之後已經收到的位元組（正常是空的）。
 const authenticate = (socket, uid, timeoutMs) => new Promise((resolve, reject) => {
     let received = Buffer.alloc(0);
     const finish = (error, rest) => {
@@ -77,10 +77,10 @@ const authenticate = (socket, uid, timeoutMs) => new Promise((resolve, reject) =
 });
 
 /**
- * 按地址里的顺序连第一个连得上的 unix 端点，认证、Hello。返回的连接：
- * - call({ destination, path, interface, member, signature, body }) → Promise<{ signature, body }>，对端回错误时 reject 一个 DbusError；
+ * 按地址裡的順序連第一個連得上的 unix 端點，認證、Hello。返回的連線：
+ * - call({ destination, path, interface, member, signature, body }) → Promise<{ signature, body }>，對端回錯誤時 reject 一個 DbusError；
  * - emitSignal({ path, interface, member, signature, body })；
- * - onMethodCall(handler)：handler(message) 返回 { signature, body }（或 Promise），抛 DbusError 回对应的错误；
+ * - onMethodCall(handler)：handler(message) 返回 { signature, body }（或 Promise），拋 DbusError 回對應的錯誤；
  * - onSignal(handler)、onClose(handler)、close()。
  */
 const connectBus = async ({ address, uid, netImpl = net, timeoutMs = DEFAULT_TIMEOUT_MS }) => {
@@ -212,7 +212,7 @@ const connectBus = async ({ address, uid, netImpl = net, timeoutMs = DEFAULT_TIM
                 dispatch(message);
             }
         } catch (error) {
-            // 拆不开的字节流没法再对齐到下一条消息：断开。
+            // 拆不開的位元組流沒法再對齊到下一條訊息：斷開。
             shutdown(error);
         }
     };

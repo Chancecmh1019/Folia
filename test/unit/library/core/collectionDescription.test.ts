@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveCollectionDescription } from '@/library/core/collection/collectionDescription';
 
 // test/unit/library/core/collectionDescription.test.ts
-// 集合页描述的取法：详情盖在集合描述上（与网格信息面板的合并规则一致），只去首尾空白。
+// 集合頁描述的取法：詳情蓋在集合描述上（與網格資訊面板的合併規則一致），只去首尾空白。
 
 describe('resolveCollectionDescription', () => {
     it('falls back to the descriptor when there is no detail', () => {

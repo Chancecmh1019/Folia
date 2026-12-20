@@ -3,10 +3,10 @@ import type { LibraryHiddenCollections, LibraryHiddenScope } from '../directory/
 import { parseHiddenCollections, setHiddenCollection, toggleHiddenCollection } from '../directory/directoryVisibility';
 
 // src/library/core/collection/useHiddenCollectionsStore.ts
-// 首页目录的隐藏项（产品语义见 core/directory/directoryVisibility 的文件头）。原来是 DesktopGrid3DSurface 的组件状态，
-// 每次挂载读一遍 localStorage；提到 store 后网格滑条、GridMap 和以后的 TUI 目录读同一份。
-// localStorage 键与格式原样保留（`Record<scope, id[]>`），已有的隐藏不会丢。
-// 这里不判断条目能不能隐藏——调用方先用 isHideableDirectoryItem 把关（store 只认作用域与 id）。
+// 首頁目錄的隱藏項（產品語義見 core/directory/directoryVisibility 的檔案頭）。原來是 DesktopGrid3DSurface 的元件狀態，
+// 每次掛載讀一遍 localStorage；提到 store 後網格滑條、GridMap 和以後的 TUI 目錄讀同一份。
+// localStorage 鍵與格式原樣保留（`Record<scope, id[]>`），已有的隱藏不會丟。
+// 這裡不判斷條目能不能隱藏——呼叫方先用 isHideableDirectoryItem 把關（store 只認作用域與 id）。
 
 const HIDDEN_COLLECTIONS_STORAGE_KEY = 'hidden_grid_playlists';
 
@@ -29,16 +29,16 @@ const writeStoredHiddenCollections = (table: LibraryHiddenCollections) => {
 };
 
 type HiddenCollectionsState = {
-    /** 作用域 → 隐藏的条目 id；与存储里的格式相同。 */
+    /** 作用域 → 隱藏的條目 id；與儲存裡的格式相同。 */
     hiddenByScope: LibraryHiddenCollections;
     toggleHidden: (scope: LibraryHiddenScope, id: string) => void;
     setHidden: (scope: LibraryHiddenScope, id: string, hidden: boolean) => void;
-    /** 从存储重新读一遍（存储被别处改写、或探针模拟重启时用）。 */
+    /** 從儲存重新讀一遍（儲存被別處改寫、或探針模擬重啟時用）。 */
     hydrate: () => void;
 };
 
 export const useHiddenCollectionsStore = create<HiddenCollectionsState>((set, get) => {
-    // 状态没变就不写存储、不通知订阅者。
+    // 狀態沒變就不寫儲存、不通知訂閱者。
     const commit = (next: LibraryHiddenCollections) => {
         if (next === get().hiddenByScope) return;
         writeStoredHiddenCollections(next);

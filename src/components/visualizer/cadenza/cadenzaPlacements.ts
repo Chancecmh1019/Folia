@@ -4,7 +4,7 @@ import type { WordFragment, WordPlacement } from './cadenzaTypes';
 import { clamp, isCJK, splitGraphemes } from './cadenzaEnvelopes';
 
 // src/components/visualizer/cadenza/cadenzaPlacements.ts
-// 片段 → 屏幕落点：强调权重、位置、旋转、缩放、入场偏移与 passed 漂移，全部由行种子确定。
+// 片段 → 螢幕落點：強調權重、位置、旋轉、縮放、入場偏移與 passed 漂移，全部由行種子確定。
 
 const buildEmphasisMap = (
     lineData: Array<{

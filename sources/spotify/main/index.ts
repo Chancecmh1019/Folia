@@ -5,27 +5,27 @@ import { createSpotifyApiBridge } from './spotifyApiBridge.cjs';
 import type { SpotifySafeStorage } from './spotifyApiBridge.cjs';
 
 // sources/spotify/main/index.ts
-// Spotify 音源模组的 main 入口：迁之前 main.cjs 里的那一块（createSpotifyApiBridge、folia-spotify 协议、
-// spotify-api-request 通道、媒体缓存里的 spotify: 条目、没人接手时暂停 Soloist、退出前的等待）接到 api.* 上：
-//   - 登录：api.legacy.store（受信表认领的 SPOTIFY_SESSION_V1、SPOTIFY_SOLOIST_V1、SPOTIFY_PLAYBACK_V1、
-//     SPOTIFY_DEVICE_ID，升级来的登录、播放方式、Soloist 的设置和设备名都还在），加密用 api.seal（Linux 的
-//     basic_text 读作不可用，和以前 soloist.cjs 自己的判断一致）；授权页经 api.shell.openExternal 在系统浏览器里
-//     打开，回调仍由 signIn.cjs 在 127.0.0.1:5588 上听；
-//   - 请求：认领的内存分区 folia-spotify（api.net.session），跟系统代理，一律 credentials: 'omit'；页面语言是
-//     宿主的界面语言（api.host.locale）；
-//   - 播放：librespot 由宿主按名字加载应用带的那份（api.native.load('librespot')，打包后在 asarUnpack 里）；
-//     以前的 folia-spotify://audio/<id>?k=<key> 换成 folia-mod://spotify/_media/audio/<id>?once=<key>
-//     （api.media.serve），key 一次运行内有效，所以旧地址不必认；
-//   - 缓存：加密的音频文件仍在用户设的媒体缓存目录下的 spotify/（api.cache.legacyDir，受信表认领），经
-//     api.cache.provideEntries 交给宿主的缓存预算一起算、一起清，写完一个文件请宿主按预算修剪（api.cache.requestPrune）；
-//   - Soloist：可执行文件由用户自己选（api.dialog.pickFile），它的资料夹是认领的 userData 目录 soloist
-//     （api.paths.legacy），升级来的配对还在；主窗口重建后没有窗口接手播放（api.onPlayersOrphaned）就暂停它；
-//   - 窗口经 folium.rpc 的 `request` 发操作（宿主只放主窗口的调用进来，和以前 spotify-api-request 的来源校验一样），
-//     操作白名单仍由 spotifyApiBridge.cjs 核对；
-//   - 退出前停掉 Soloist、等进行中的换令牌存好（bridge.shutdown，最多 3 秒）。只在 Soloist 在跑或正在换令牌时登记
-//     api.onBeforeQuit：登记着就让宿主每次退出都多等一轮，以前是 main.cjs 的 quitHoldingBridges；
-//   - 停用或清除数据（api.onBeforeUnload）：同样停掉 Soloist、等换令牌，再关掉登录的本地端口和 librespot 的连接，
-//     并撤掉进程退出时停 Soloist 的监听。
+// Spotify 音源模組的 main 入口：遷之前 main.cjs 裡的那一塊（createSpotifyApiBridge、folia-spotify 協議、
+// spotify-api-request 通道、媒體快取裡的 spotify: 條目、沒人接手時暫停 Soloist、退出前的等待）接到 api.* 上：
+//   - 登入：api.legacy.store（受信表認領的 SPOTIFY_SESSION_V1、SPOTIFY_SOLOIST_V1、SPOTIFY_PLAYBACK_V1、
+//     SPOTIFY_DEVICE_ID，升級來的登入、播放方式、Soloist 的設定和裝置名都還在），加密用 api.seal（Linux 的
+//     basic_text 讀作不可用，和以前 soloist.cjs 自己的判斷一致）；授權頁經 api.shell.openExternal 在系統瀏覽器裡
+//     開啟，回撥仍由 signIn.cjs 在 127.0.0.1:5588 上聽；
+//   - 請求：認領的記憶體分割槽 folia-spotify（api.net.session），跟系統代理，一律 credentials: 'omit'；頁面語言是
+//     宿主的介面語言（api.host.locale）；
+//   - 播放：librespot 由宿主按名字載入應用帶的那份（api.native.load('librespot')，打包後在 asarUnpack 裡）；
+//     以前的 folia-spotify://audio/<id>?k=<key> 換成 folia-mod://spotify/_media/audio/<id>?once=<key>
+//     （api.media.serve），key 一次執行內有效，所以舊地址不必認；
+//   - 快取：加密的音訊檔案仍在使用者設的媒體快取目錄下的 spotify/（api.cache.legacyDir，受信表認領），經
+//     api.cache.provideEntries 交給宿主的快取預算一起算、一起清，寫完一個檔案請宿主按預算修剪（api.cache.requestPrune）；
+//   - Soloist：執行檔由使用者自己選（api.dialog.pickFile），它的資料夾是認領的 userData 目錄 soloist
+//     （api.paths.legacy），升級來的配對還在；主視窗重建後沒有視窗接手播放（api.onPlayersOrphaned）就暫停它；
+//   - 視窗經 folium.rpc 的 `request` 發操作（宿主只放主視窗的呼叫進來，和以前 spotify-api-request 的來源校驗一樣），
+//     操作白名單仍由 spotifyApiBridge.cjs 核對；
+//   - 退出前停掉 Soloist、等進行中的換令牌存好（bridge.shutdown，最多 3 秒）。只在 Soloist 在跑或正在換令牌時登記
+//     api.onBeforeQuit：登記著就讓宿主每次退出都多等一輪，以前是 main.cjs 的 quitHoldingBridges；
+//   - 停用或清除資料（api.onBeforeUnload）：同樣停掉 Soloist、等換令牌，再關掉登入的本地埠和 librespot 的連線，
+//     並撤掉程序退出時停 Soloist 的監聽。
 
 /** api.seal in the shape the session repository and Soloist read (Electron's safeStorage): what main.cjs handed in before. */
 const sealAsSafeStorage = (seal: FoliumSourceSeal): SpotifySafeStorage => ({

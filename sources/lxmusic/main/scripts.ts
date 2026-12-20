@@ -1,44 +1,44 @@
 import type { LxScriptInfo } from './sandbox/runtime.ts';
 
 // sources/lxmusic/main/scripts.ts
-// 洛雪自定义源脚本的静态处理和脚本库：读头注释、基本校验、把 { script } 这类 JSON 包装剥掉，校验脚本在
-// inited 里声明的平台，以及把脚本存进模组自己的 api.storage。这里不运行脚本（运行在 sandboxHost.ts）。
-// 头注释的解析、校验规则和 JSON 包装的处理取自 PR #1177（作者 baixiao0919）的 lxSourceParser.ts。
+// 洛雪自定義源指令碼的靜態處理和指令碼庫：讀頭註釋、基本校驗、把 { script } 這類 JSON 包裝剝掉，校驗指令碼在
+// inited 裡宣告的平臺，以及把指令碼存進模組自己的 api.storage。這裡不執行指令碼（執行在 sandboxHost.ts）。
+// 頭註釋的解析、校驗規則和 JSON 包裝的處理取自 PR #1177（作者 baixiao0919）的 lxSourceParser.ts。
 
-/** 洛雪脚本用的平台键里这个模组有曲库的四家。 */
+/** 洛雪指令碼用的平臺鍵裡這個模組有曲庫的四家。 */
 export const LX_PLATFORMS = ['kw', 'kg', 'tx', 'wy'] as const;
 export type LxPlatform = typeof LX_PLATFORMS[number];
-/** 洛雪的音质档，从低到高。 */
+/** 洛雪的音質檔，從低到高。 */
 export const LX_QUALITIES = ['128k', '320k', 'flac', 'flac24bit'] as const;
 export type LxQuality = typeof LX_QUALITIES[number];
 const LX_ACTIONS = ['musicUrl', 'lyric', 'pic'] as const;
 export type LxAction = typeof LX_ACTIONS[number];
 
-/** 单个脚本的大小上限（UTF-8 字节）。 */
+/** 單個指令碼的大小上限（UTF-8 位元組）。 */
 export const MAX_SCRIPT_BYTES = 2 * 1024 * 1024;
-/** 脚本库里最多存几个。 */
+/** 指令碼庫裡最多存幾個。 */
 export const MAX_SCRIPTS = 16;
 
 export const isLxPlatform = (value: unknown): value is LxPlatform => (LX_PLATFORMS as readonly unknown[]).includes(value);
 
-/** 脚本对一家平台声明的能力。 */
+/** 指令碼對一家平臺宣告的能力。 */
 export interface LxPlatformSupport {
     actions: LxAction[];
     qualities: LxQuality[];
 }
 export type LxDeclaredSources = Partial<Record<LxPlatform, LxPlatformSupport>>;
 
-/** 脚本库里的一条（不含脚本原文）。 */
+/** 指令碼庫裡的一條（不含指令碼原文）。 */
 export interface LxScriptRecord {
     id: string;
     info: LxScriptInfo;
     sources: LxDeclaredSources;
     importedAt: number;
-    /** 导入时的文件名，只是给人看的。 */
+    /** 匯入時的檔名，只是給人看的。 */
     fileName: string;
 }
 
-/** 导入失败的原因，client 按它给出本地化的提示。 */
+/** 匯入失敗的原因，client 按它給出本地化的提示。 */
 export type LxImportFailure = 'too-large' | 'not-a-script' | 'no-platform' | 'too-many' | 'load-failed' | 'unreadable';
 
 export class LxImportError extends Error {
@@ -52,11 +52,11 @@ export class LxImportError extends Error {
 
 const clip = (value: string, max: number) => value.trim().slice(0, max);
 
-/** 从脚本开头的块注释里读 @name 等信息。 */
+/** 從指令碼開頭的塊註釋裡讀 @name 等資訊。 */
 export const parseLxHeader = (code: string, fallbackName: string): LxScriptInfo => {
     const info: LxScriptInfo = { name: clip(fallbackName, 48) || 'script' };
     const header = code.slice(0, 4000);
-    // 只扫开头的块注释，免得命中正文里的 @xxx。
+    // 只掃開頭的塊註釋，免得命中正文裡的 @xxx。
     const block = /\/\*\*?([\s\S]*?)\*\//.exec(header);
     const pattern = /@(\w+)[ \t]+(.+)/g;
     for (let match = pattern.exec(block ? block[1] : ''); match; match = pattern.exec(block ? block[1] : '')) {
@@ -70,7 +70,7 @@ export const parseLxHeader = (code: string, fallbackName: string): LxScriptInfo 
     return info;
 };
 
-/** 把文件内容规整成脚本文本：有的「音源」以 JSON 分发（{ name, script }）。 */
+/** 把檔案內容規整成指令碼文本：有的「音源」以 JSON 分發（{ name, script }）。 */
 export const normalizeLxScript = (raw: string): string => {
     const text = raw.replace(/^\uFEFF/, '').trim();
     if (text.startsWith('{') && text.endsWith('}')) {
@@ -81,15 +81,15 @@ export const normalizeLxScript = (raw: string): string => {
                 if (typeof value === 'string' && value.length > 0) return value.trim();
             }
         } catch {
-            // 不是 JSON，当脚本看。
+            // 不是 JSON，當指令碼看。
         }
     }
     return text;
 };
 
 /**
- * 不运行脚本的基本检查。不要求字面的 `globalThis.lx`：混淆过的脚本写的是 `globalThis['\x6c\x78']`，
- * 真正的判定是运行时它有没有 send('inited')。
+ * 不執行指令碼的基本檢查。不要求字面的 `globalThis.lx`：混淆過的指令碼寫的是 `globalThis['\x6c\x78']`，
+ * 真正的判定是執行時它有沒有 send('inited')。
  */
 export const validateLxScript = (code: string): void => {
     if (Buffer.byteLength(code, 'utf8') > MAX_SCRIPT_BYTES) throw new LxImportError('too-large');
@@ -97,8 +97,8 @@ export const validateLxScript = (code: string): void => {
     if (!/globalThis|EVENT_NAMES|\brequest\b|\bsend\b|\blx\b/.test(code)) throw new LxImportError('not-a-script');
 };
 
-// 洛雪脚本声明里音质字段拼作 `qualitys`，我们存盘的记录用 `qualities`：两处读同一份清洗逻辑，字段名不能混用，
-// 否则存盘的记录读回来找不到音质，会被当成“没写音质”降到 128k。
+// 洛雪指令碼聲明裡音質欄位拼作 `qualitys`，我們存檔的記錄用 `qualities`：兩處讀同一份清洗邏輯，欄位名不能混用，
+// 否則存檔的記錄讀回來找不到音質，會被當成“沒寫音質”降到 128k。
 const sanitizeSources = (raw: unknown, qualityKey: 'qualitys' | 'qualities'): LxDeclaredSources => {
     const out: LxDeclaredSources = {};
     if (!raw || typeof raw !== 'object') return out;
@@ -112,20 +112,20 @@ const sanitizeSources = (raw: unknown, qualityKey: 'qualitys' | 'qualities'): Lx
             qualities: LX_QUALITIES.filter(quality => Array.isArray(qualities) && qualities.includes(quality)),
         };
         if (!kept.actions.includes('musicUrl')) continue;
-        // 没写音质的脚本按最低一档算。
+        // 沒寫音質的指令碼按最低一檔算。
         if (kept.qualities.length === 0) kept.qualities = ['128k'];
         out[platform] = kept;
     }
     return out;
 };
 
-/** 脚本在 inited 里声明的 `sources`：只留认得的平台、动作、音质，别的都丢掉（它是第三方代码给的数据）。 */
+/** 指令碼在 inited 裡宣告的 `sources`：只留認得的平臺、動作、音質，別的都丟掉（它是第三方程式碼給的資料）。 */
 export const sanitizeDeclaredSources = (raw: unknown): LxDeclaredSources => sanitizeSources(raw, 'qualitys');
 
-/** 从 storage 读回的记录里的 `sources`（已是清洗后的形状），再按同样的白名单过一遍。 */
+/** 從 storage 讀回的記錄裡的 `sources`（已是清洗後的形狀），再按同樣的白名單過一遍。 */
 const sanitizeStoredSources = (raw: unknown): LxDeclaredSources => sanitizeSources(raw, 'qualities');
 
-/** 模组 storage 里这里用到的那几个方法。 */
+/** 模組 storage 裡這裡用到的那幾個方法。 */
 export interface ScriptStorage {
     get<T = unknown>(key: string): Promise<T | undefined>;
     set(key: string, value: unknown): Promise<void>;
@@ -143,7 +143,7 @@ const isRecord = (value: unknown): value is LxScriptRecord => (
     && typeof (value as LxScriptRecord).info?.name === 'string'
 );
 
-/** 脚本库：清单、原文、当前用哪个、搜哪家平台。都在模组自己的 storage 里。 */
+/** 指令碼庫：清單、原文、當前用哪個、搜哪家平臺。都在模組自己的 storage 裡。 */
 export const createScriptLibrary = (storage: ScriptStorage) => {
     let cache: { records: LxScriptRecord[]; activeId: string | null; platform: LxPlatform | null } | null = null;
 
@@ -161,7 +161,7 @@ export const createScriptLibrary = (storage: ScriptStorage) => {
     };
 
     return {
-        /** 清单、当前的脚本和当前的搜索平台（脚本不支持存着的那家时落到它支持的第一家）。 */
+        /** 清單、當前的指令碼和當前的搜尋平臺（指令碼不支援存著的那家時落到它支援的第一家）。 */
         async state() {
             const { records, activeId, platform } = await read();
             const active = records.find(record => record.id === activeId) ?? null;
@@ -177,7 +177,7 @@ export const createScriptLibrary = (storage: ScriptStorage) => {
             const code = await storage.get(codeKey(id));
             return typeof code === 'string' ? code : null;
         },
-        /** 存一个脚本并设为当前的。 */
+        /** 存一個指令碼並設為當前的。 */
         async add(record: LxScriptRecord, code: string) {
             const state = await read();
             if (state.records.length >= MAX_SCRIPTS) throw new LxImportError('too-many');

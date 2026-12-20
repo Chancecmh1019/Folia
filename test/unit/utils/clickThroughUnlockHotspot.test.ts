@@ -117,7 +117,7 @@ describe('click-through unlock hotspot', () => {
         expect(inside(resolveWindowControlsExtent({ hasFullscreenButton: false, nativeTrafficLights, side }) - 1)).toBe(false);
     });
 
-    // 界面缩放: the page is zoomed but the macOS traffic lights are not, so their room stays the same in
+    // 介面縮放: the page is zoomed but the macOS traffic lights are not, so their room stays the same in
     // window pixels and the lock still lands inside what the main process polls.
     it.each([0.5, 0.8, 1.5].flatMap(zoom => (['left', 'right'] as const).map(side => ({ zoom, side }))))(
         'keeps the lock inside the hotspot and clear of the traffic lights at a page zoom: %o', ({ zoom, side }) => {

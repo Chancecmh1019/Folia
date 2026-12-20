@@ -64,7 +64,7 @@ export const readLocalSongs = async (): Promise<LocalSong[]> => (
   migrateStoredLocalSongs(await appDatabase.local_music.toArray())
 );
 
-// 按主键读一条记录，读时迁移与 readLocalSongs 一致；播放和匹配路径只关心一首歌时用它，不读整张表。
+// 按主鍵讀一條記錄，讀時遷移與 readLocalSongs 一致；播放和匹配路徑只關心一首歌時用它，不讀整張表。
 export const readLocalSong = async (id: string): Promise<LocalSong | undefined> => {
   const storedSong = await appDatabase.local_music.get(id);
   return storedSong ? migrateStoredLocalSongs([storedSong])[0] : undefined;

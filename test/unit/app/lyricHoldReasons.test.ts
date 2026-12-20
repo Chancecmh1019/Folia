@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setLyricHoldReason, useBackgroundLyricHoldStore } from '@/components/app/backgroundThrottling/backgroundLyricHoldStore';
 
 // test/unit/app/lyricHoldReasons.test.ts
-// The lyric animation is held for either of two reasons - 后台节流 with the window out of sight, or the
+// The lyric animation is held for either of two reasons - 後臺節流 with the window out of sight, or the
 // performance check measuring from its own window - and neither lets go of the other's hold.
 
 afterEach(() => {

@@ -3,13 +3,13 @@ import type { LibrarySuiteId } from './suite.contract';
 import { LIBRARY_SUITE_INITIAL_CHOICE } from './librarySuites';
 
 // src/library/core/suite/useLibrarySuiteStore.ts
-// 集合浏览用哪套 UI suite 展示（R3 之前是 useLibraryRendererStore 的 renderer）。
-// B0 起是正式设置项（界面设置的「资料库界面」与命令面板），选择持久化到 localStorage（`library_suite`），
-// 但只在用户主动选择时写入：没有记录时用初始选择（LIBRARY_SUITE_INITIAL_CHOICE）作初值，所以初始选择改了，
-// 没选过的人会跟着走。不进外观配置的导入导出（界面偏好，不是视觉调参）。
-// 合法的 id 由 registry 决定（state 不 import registry）：这里存的可能是当前构建里没有的 suite（初始选择、旧版本的记录），
-// 渲染照常经 registry 回退；展示「当前 suite」的地方要用 registry 的 resolveActiveLibrarySuiteId 解析出实际生效的那套。
-// 切换走 app/switchLibrarySuite，它会先校验。
+// 集合瀏覽用哪套 UI suite 展示（R3 之前是 useLibraryRendererStore 的 renderer）。
+// B0 起是正式設定項（介面設定的「資料庫介面」與命令面板），選擇持久化到 localStorage（`library_suite`），
+// 但只在使用者主動選擇時寫入：沒有記錄時用初始選擇（LIBRARY_SUITE_INITIAL_CHOICE）作初值，所以初始選擇改了，
+// 沒選過的人會跟著走。不進外觀配置的匯入匯出（介面偏好，不是視覺調參）。
+// 合法的 id 由 registry 決定（state 不 import registry）：這裡存的可能是當前建置裡沒有的 suite（初始選擇、舊版本的記錄），
+// 渲染照常經 registry 回退；展示「當前 suite」的地方要用 registry 的 resolveActiveLibrarySuiteId 解析出實際生效的那套。
+// 切換走 app/switchLibrarySuite，它會先校驗。
 
 const LIBRARY_SUITE_STORAGE_KEY = 'library_suite';
 
@@ -32,11 +32,11 @@ const writeStoredSuite = (suite: LibrarySuiteId) => {
 };
 
 type LibrarySuiteState = {
-    /** 选中的 suite（用户的选择或初始选择），不一定可用；实际生效的经 registry 解析。 */
+    /** 選中的 suite（使用者的選擇或初始選擇），不一定可用；實際生效的經 registry 解析。 */
     suite: LibrarySuiteId;
-    /** 用户选择：写入存储。只由 app/switchLibrarySuite（设置、命令面板、DEV 浮层）与探针调用。 */
+    /** 使用者選擇：寫入儲存。只由 app/switchLibrarySuite（設定、命令面板、DEV 浮層）與探針呼叫。 */
     setSuite: (suite: LibrarySuiteId) => void;
-    /** 从存储重新读一遍（存储被别处改写、或探针模拟重启时用）；没有记录时回到初始选择。 */
+    /** 從儲存重新讀一遍（儲存被別處改寫、或探針模擬重啟時用）；沒有記錄時回到初始選擇。 */
     hydrate: () => void;
 };
 

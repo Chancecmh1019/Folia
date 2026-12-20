@@ -9,7 +9,7 @@ import { isAudible, TYPICAL_SIZE, VOLUME_BALANCE_TARGET_DB, whyNotWholePlay, typ
 
 // src/services/volumeBalance/balanceRecords.ts
 // What the volume balance knows of each song, in records of its own (cache keys volume_balance_*, their own
-// 智能平衡数据 category on the storage page): the file's measured loudness, the loudness learned from a whole play, and the gains
+// 智慧平衡資料 category on the storage page): the file's measured loudness, the loudness learned from a whole play, and the gains
 // of the last whole readings for the typical guess. Read straight from the cache when a song starts or
 // prefetch names it, never behind the analysis queue. Nothing here writes into an automix profile.
 

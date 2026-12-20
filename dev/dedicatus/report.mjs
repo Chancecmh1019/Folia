@@ -1,33 +1,33 @@
 import fs from 'node:fs';
 import { codeInfo } from './codes.mjs';
 // dev/dedicatus/report.mjs
-// 把检查结果写出来：给人读的文本、给 Aeolian 读的 JSON、给 GitHub 的注解和 job summary。
-// 对外输出要克制（README 的“输出”一节）：每条一行，只写代码和位置；不发 PR 评论，job summary 最多列 SUMMARY_LIMIT 行；
-// 给人看的版本先排序，GitHub 上再合并（compressForReaders）。
+// 把檢查結果寫出來：給人讀的文本、給 Aeolian 讀的 JSON、給 GitHub 的註解和 job summary。
+// 對外輸出要剋制（README 的“輸出”一節）：每條一行，只寫程式碼和位置；不發 PR 評論，job summary 最多列 SUMMARY_LIMIT 行；
+// 給人看的版本先排序，GitHub 上再合併（compressForReaders）。
 
 const SUMMARY_LIMIT = 30;
-/** 同一文件同一条通用规则超过这么多处，合成一行。 */
+/** 同一檔案同一條通用規則超過這麼多處，合成一行。 */
 const FOLD_AT = 3;
-/** 风格类（缩进、引号、换行）：都能自动修。 */
+/** 風格類（縮排、引號、換行）：都能自動修。 */
 const STYLE_CODE = /^D43[0-2]$/;
-/** 通用的 ESLint 规则（typescript-eslint、react-hooks、通用约定、抑制注释、其他严格规则、多余的条件判断）。 */
+/** 通用的 ESLint 規則（typescript-eslint、react-hooks、通用約定、抑制註釋、其他嚴格規則、多餘的條件判斷）。 */
 const GENERIC_CODE = /^D4([0-2]\d|9\d)$/;
 export const FIX_STYLE_COMMAND = 'npm run lint:fix-style';
 
-/** 一条结果的级别：结果自己带的（合成的提示是 notice），否则按代码表。 */
+/** 一條結果的級別：結果自己帶的（合成的提示是 notice），否則按程式碼表。 */
 export const levelOf = finding => finding.level ?? codeInfo(finding.code)?.level ?? 'error';
 
 /**
- * 排序：项目规则（边界、播放、凭据、IPC……）在前，通用 ESLint 规则其次，风格再次；合成的提示（notice：“另有 N 条
- * 不在新写的行上”）放最后，它们没有行号、作者也改不了，排在前面会把真问题挤出 GitHub 的前 10 条注解（#741 演习里占了 8 条）。
+ * 排序：專案規則（邊界、播放、憑據、IPC……）在前，通用 ESLint 規則其次，風格再次；合成的提示（notice：“另有 N 條
+ * 不在新寫的行上”）放最後，它們沒有行號、作者也改不了，排在前面會把真問題擠出 GitHub 的前 10 條註解（#741 演習裡佔了 8 條）。
  */
 const rankOf = finding => (finding.level === 'notice' ? 3 : STYLE_CODE.test(finding.code) ? 2 : GENERIC_CODE.test(finding.code) ? 1 : 0);
 
 /**
- * 给人看的版本：项目规则排在最前面。GitHub 注解和 job summary 还要合并（fold）：风格问题每个“文件 × 规则”合成一行，
- * 指向自动修复的命令；同一文件同一条通用规则超过 FOLD_AT 处的也合成一行。GitHub 每个步骤只显示前 10 个注解、
- * summary 只列前 SUMMARY_LIMIT 行，不合并的话一个 2 空格缩进的新文件就能把真正要看的问题全挤掉。
- * 本机的文字输出只排序不合并：要改的人得看到每一处在哪一行。JSON（给 Aeolian）既不排序也不合并。
+ * 給人看的版本：專案規則排在最前面。GitHub 註解和 job summary 還要合併（fold）：風格問題每個“檔案 × 規則”合成一行，
+ * 指向自動修復的命令；同一檔案同一條通用規則超過 FOLD_AT 處的也合成一行。GitHub 每個步驟只顯示前 10 個註解、
+ * summary 只列前 SUMMARY_LIMIT 行，不合並的話一個 2 空格縮排的新檔案就能把真正要看的問題全擠掉。
+ * 本機的文字輸出只排序不合並：要改的人得看到每一處在哪一行。JSON（給 Aeolian）既不排序也不合並。
  * @param {import('./baseline.mjs').Finding[]} fresh
  * @param {{ fold?: boolean }} [options]
  * @returns {{ findings: import('./baseline.mjs').Finding[], styleCount: number }}
@@ -96,7 +96,7 @@ export function summaryLine(result) {
     return `Dedicatus：${parts.join('，')}`;
 }
 
-/** GitHub 工作流命令的转义：消息里转义 % \r \n，属性里再加 : 和 ,。 */
+/** GitHub 工作流命令的轉義：訊息裡轉義 % \r \n，屬性裡再加 : 和 ,。 */
 const escapeData = text => String(text).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 const escapeProperty = text => escapeData(text).replace(/:/g, '%3A').replace(/,/g, '%2C');
 

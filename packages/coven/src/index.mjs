@@ -1,5 +1,5 @@
 // packages/coven/src/index.mjs
-// 给适配层和测试用的公开接口。命令行入口在 bin/coven.mjs。
+// 給適配層和測試用的公開介面。命令列入口在 bin/coven.mjs。
 
 export { defineAdapter, deterministicKinds, manualKinds, validateAdapter } from './adapter.mjs';
 export { catalogueLabel, GENRES, runLabel, scopeLabel, taskLabel, TEMPOS, tempoLabel } from './catalogue.mjs';

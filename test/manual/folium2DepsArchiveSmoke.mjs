@@ -8,21 +8,21 @@ import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import { buildSource } from '../../dev/sources/build.mjs';
 // test/manual/folium2DepsArchiveSmoke.mjs
-// Folium 2.0 方案 §10「剩余阶段的顺序」第 2 步：真实上游库（酷狗、QQ）的依赖归档样例的冒烟。
+// Folium 2.0 方案 §10「剩餘階段的順序」第 2 步：真實上游庫（酷狗、QQ）的依賴歸檔樣例的冒煙。
 //
-//   node test/manual/folium2DepsArchiveSmoke.mjs [--out <目录>] [--report <文件>] [--strict-request]
+//   node test/manual/folium2DepsArchiveSmoke.mjs [--out <目錄>] [--report <檔案>] [--strict-request]
 //
-// 1. 用 dev/sources/build.mjs 构建 test/fixtures/folium-sources/deps-archive/ 下的样例：上游库的生产依赖闭包
-//    各打成 deps.<指纹>.asar，记下大小、包数、文件数和构建耗时（冷构建：输出目录是新的）。
-// 2. 摆出一个安装版的布局：复制一份 Electron 的发行目录，冒烟的主进程打成 resources/app.asar（宿主代码在 asar 里），
-//    样例放进 resources/builtin-mods/（和安装包的 extraResources 一样），Windows、Linux 上把可执行文件改名（app.isPackaged 为真）。
-// 3. 启动它：主进程从 asar 里的入口逐个加载样例，样例从自己目录里的归档 require 上游库、起后端、发一个不需要登录的请求
+// 1. 用 dev/sources/build.mjs 建置 test/fixtures/folium-sources/deps-archive/ 下的樣例：上游庫的生產依賴閉包
+//    各打成 deps.<指紋>.asar，記下大小、包數、檔案數和建置耗時（冷建置：輸出目錄是新的）。
+// 2. 擺出一個安裝版的佈局：複製一份 Electron 的發行目錄，冒煙的主程序打成 resources/app.asar（宿主程式碼在 asar 裡），
+//    樣例放進 resources/builtin-mods/（和安裝包的 extraResources 一樣），Windows、Linux 上把執行檔改名（app.isPackaged 為真）。
+// 3. 啟動它：主程序從 asar 裡的入口逐個載入樣例，樣例從自己目錄裡的歸檔 require 上游庫、起後端、發一個不需要登入的請求
 //    （folium2DepsArchiveSmokeMain.cjs）。
-// 4. 打印每家的「加载 / 后端起来 / 请求」结果和耗时，再把模组目录的大小和覆盖包上限对一下。
+// 4. 列印每家的「載入 / 後端起來 / 請求」結果和耗時，再把模組目錄的大小和覆蓋包上限對一下。
 //
-// 退出码：有一家加载或后端没起来是 1；请求失败默认不算（CI 上的网络连不到国内的服务），带 --strict-request 时，
-// 不是网络造成的请求失败也算 1。不传 --ignore-gpu-blocklist；不登录、不读写任何账号。
-// --out 不给时在系统临时目录里新建一个；脚本只删它自己建的这个目录（--keep 保留，方便看产物）。
+// 退出碼：有一家載入或後端沒起來是 1；請求失敗預設不算（CI 上的網路連不到國內的服務），帶 --strict-request 時，
+// 不是網路造成的請求失敗也算 1。不傳 --ignore-gpu-blocklist；不登入、不讀寫任何賬號。
+// --out 不給時在系統臨時目錄裡新建一個；指令碼只刪它自己建的這個目錄（--keep 保留，方便看產物）。
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SAMPLES = path.join(ROOT, 'test/fixtures/folium-sources/deps-archive');
@@ -31,12 +31,12 @@ const MAIN_FILE = path.join(ROOT, 'test/manual/folium2DepsArchiveSmokeMain.cjs')
 const requireHere = createRequire(import.meta.url);
 const MiB = 1024 * 1024;
 const { INSTALL_LIMITS } = requireHere('../../electron/modSystem/zipInstall.cjs');
-/** 覆盖包的上限：现在 electron/modSystem/zipInstall.cjs 的（直接读它），和方案 §6.2 要提到的。 */
+/** 覆蓋包的上限：現在 electron/modSystem/zipInstall.cjs 的（直接讀它），和方案 §6.2 要提到的。 */
 const LIMITS = {
     current: { file: INSTALL_LIMITS.maxFileBytes, total: INSTALL_LIMITS.maxTotalBytes, zip: INSTALL_LIMITS.maxArchiveBytes, entries: INSTALL_LIMITS.maxEntries },
     plan: { file: 64 * MiB, total: 96 * MiB },
 };
-/** 冒烟进程每次写一份新的报告（不会读到上一次留下的），跑完由本脚本合进 --report。 */
+/** 冒煙程序每次寫一份新的報告（不會讀到上一次留下的），跑完由本指令碼合進 --report。 */
 const LAUNCH_TIMEOUT_MS = 10 * 60 * 1000;
 
 const args = process.argv.slice(2);
@@ -57,8 +57,8 @@ if (outGiven && fs.existsSync(out) && fs.readdirSync(out).length > 0) {
     process.exit(2);
 }
 /*
- * 输出目录往上不能有 node_modules：归档里的 require 找不到的包会顺着上级目录找，闭包漏掉的包就会从那里悄悄取到，
- * 「从归档加载」的结论就不可信了（比如 --out 指到仓库里）。
+ * 輸出目錄往上不能有 node_modules：歸檔裡的 require 找不到的包會順著上級目錄找，閉包漏掉的包就會從那裡悄悄取到，
+ * 「從歸檔載入」的結論就不可信了（比如 --out 指到儲存庫裡）。
  */
 for (let dir = path.dirname(out); ; dir = path.dirname(dir)) {
     if (fs.existsSync(path.join(dir, 'node_modules'))) {
@@ -69,7 +69,7 @@ for (let dir = path.dirname(out); ; dir = path.dirname(dir)) {
 }
 const runReport = path.join(out, 'electron-report.json');
 
-/** Electron 发行目录里的东西在哪：要复制的目录、复制后的可执行文件、resources 目录。 */
+/** Electron 發行目錄裡的東西在哪：要複製的目錄、複製後的執行檔、resources 目錄。 */
 const electronLayout = (appDir) => {
     const executable = requireHere('electron');
     if (process.platform === 'darwin') {
@@ -93,7 +93,7 @@ const electronLayout = (appDir) => {
     };
 };
 
-/** 一个目录下的文件（相对路径与大小）。 */
+/** 一個目錄下的檔案（相對路徑與大小）。 */
 const filesUnder = (dir) => {
     const found = [];
     const walk = (relative) => {
@@ -107,7 +107,7 @@ const filesUnder = (dir) => {
     return found;
 };
 
-/** 模组目录打成覆盖包（zip，deflate）大约多大：逐个文件压一遍再加上每项的头。 */
+/** 模組目錄打成覆蓋包（zip，deflate）大約多大：逐個檔案壓一遍再加上每項的頭。 */
 const zipEstimate = (dir, files) => files.reduce((sum, file) => (
     sum + zlib.deflateRawSync(fs.readFileSync(path.join(dir, file.name))).length + 2 * (46 + file.name.length)
 ), 22);
@@ -133,7 +133,7 @@ const layout = async (appDir) => {
     const startedAt = performance.now();
     fs.cpSync(where.from, where.to, { recursive: true, verbatimSymlinks: true });
     if (where.rename) fs.renameSync(where.rename.from, where.rename.to);
-    // 冒烟的主进程打成 app.asar：先摆进一个新建的临时目录，打完删掉它。
+    // 冒煙的主程序打成 app.asar：先擺進一個新建的臨時目錄，打完刪掉它。
     const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'folia-deps-smoke-app-'));
     try {
         fs.writeFileSync(path.join(staging, 'package.json'), `${JSON.stringify({ name: 'folia-deps-archive-smoke', version: '1.0.0', main: 'main.cjs' }, null, 2)}\n`);
@@ -149,14 +149,14 @@ const layout = async (appDir) => {
 const launch = (where) => new Promise((resolve) => {
     const env = { ...process.env, FOLIA_DEPS_SMOKE_REPORT: runReport };
     delete env.ELECTRON_RUN_AS_NODE;
-    // Linux：复制出来的 chrome-sandbox 没有 setuid，CI 的容器里也起不了沙箱。
+    // Linux：複製出來的 chrome-sandbox 沒有 setuid，CI 的容器裡也起不了沙箱。
     const launchArgs = process.platform === 'linux' ? ['--no-sandbox'] : [];
     const startedAt = performance.now();
-    // 工作目录放在输出目录：上游有按 cwd 读 .env、config/ 的（QQ 的 config/user-info），别读到仓库里的。
+    // 工作目錄放在輸出目錄：上游有按 cwd 讀 .env、config/ 的（QQ 的 config/user-info），別讀到儲存庫裡的。
     const child = spawn(where.executable, launchArgs, { cwd: out, env, stdio: ['ignore', 'pipe', 'pipe'] });
     child.stdout.on('data', (chunk) => process.stdout.write(chunk));
     child.stderr.on('data', (chunk) => process.stderr.write(chunk));
-    // 总时限：冒烟进程卡住时（比如一个后端一直不答）不等到 CI 的 job 超时。
+    // 總時限：冒煙程序卡住時（比如一個後端一直不答）不等到 CI 的 job 超時。
     const timer = setTimeout(() => {
         console.error(`[deps-smoke] 冒烟进程 ${LAUNCH_TIMEOUT_MS} ms 没有退出，结束它`);
         child.kill();
@@ -236,7 +236,7 @@ const main = async () => {
 main().then(
     (code) => {
         if (!outGiven && !keep) {
-            // 只删脚本自己在系统临时目录里建的目录；报告留着的话先挪出去。
+            // 只刪指令碼自己在系統臨時目錄裡建的目錄；報告留著的話先挪出去。
             if (reportFile.startsWith(out + path.sep) && fs.existsSync(reportFile)) {
                 const kept = path.join(os.tmpdir(), `folia-deps-archive-report-${process.pid}.json`);
                 fs.copyFileSync(reportFile, kept);
@@ -245,7 +245,7 @@ main().then(
             try {
                 fs.rmSync(out, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
             } catch (error) {
-                // Electron 刚退出时它的子进程可能还占着可执行文件（Windows）：删不掉只记一行，结果不变。
+                // Electron 剛退出時它的子程序可能還佔著執行檔（Windows）：刪不掉只記一行，結果不變。
                 log(`临时目录 ${out} 没删掉（${error.code ?? error.message}），留给系统清理`);
             }
         }

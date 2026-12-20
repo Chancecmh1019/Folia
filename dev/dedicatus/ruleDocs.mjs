@@ -1,12 +1,12 @@
 // dev/dedicatus/ruleDocs.mjs
-// D703 / D704 的登记表：给代理和贡献者看的规则文档。它们提到的仓库路径和 npm 脚本必须还在，
-// 否则读的人（多半是代理）会照着一个已经不存在的东西去做。每个 skill 的 SKILL.md 自动算在内，不用登记。
+// D703 / D704 的登記表：給代理和貢獻者看的規則文件。它們提到的儲存庫路徑和 npm 指令碼必須還在，
+// 否則讀的人（多半是代理）會照著一個已經不存在的東西去做。每個 skill 的 SKILL.md 自動算在內，不用登記。
 
-/** skill 的目录，和列出它们的索引（“当前项目内 skills”一节）。 */
+/** skill 的目錄，和列出它們的索引（“當前專案內 skills”一節）。 */
 export const SKILLS_DIR = 'skills';
 export const SKILL_INDEX = 'docs/repository-layout.md';
 
-/** skill 以外的规则文档。 */
+/** skill 以外的規則文件。 */
 export const RULE_DOCS = [
     'docs/repository-layout.md',
     'CONTRIBUTING.md',
@@ -14,7 +14,7 @@ export const RULE_DOCS = [
 ];
 
 /**
- * 故意提到不存在的路径的地方（讲“这个旧名字已经没有了”的句子）。reference 是文档里反引号中的原文。
+ * 故意提到不存在的路徑的地方（講“這個舊名字已經沒有了”的句子）。reference 是文件裡反引號中的原文。
  * @type {{ doc: string, reference: string, why: string }[]}
  */
 export const DOC_REFERENCE_EXEMPTIONS = [];

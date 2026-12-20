@@ -5,9 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { bundleFiles, buildStrokeData, CHANGE_NOTICE, nebbiaStrokesPlugin, readCache } from '../../../dev/nebbia/nebbiaStrokesPlugin.mjs';
 
 // test/unit/visualizer/nebbiaStrokesPlugin.test.ts
-// 构建时从 AnimCJK graphics 数据抽笔画中线：y 翻成向下、丢掉方格外的辅助笔画、同一个字先出现的文件优先；
-// 产物里 JSON 自带修改说明、附 NOTICE 和授权原文（APL 第 2(a) 条）；坏了的缓存不拿来用；
-// 开发服务器的中间件只接这几个文件，别的请求（包括坏的百分号编码）原样放过、不触发下载。
+// 建置時從 AnimCJK graphics 資料抽筆畫中線：y 翻成向下、丟掉方格外的輔助筆畫、同一個字先出現的檔案優先；
+// 產物裡 JSON 自帶修改說明、附 NOTICE 和授權原文（APL 第 2(a) 條）；壞了的快取不拿來用；
+// 開發伺服器的中介軟體只接這幾個檔案，別的請求（包括壞的百分號編碼）原樣放過、不觸發下載。
 
 const line = (character: string, medians: [number, number][][]) => JSON.stringify({ character, strokes: ['M0,0'], medians });
 

@@ -17,7 +17,7 @@ import type {
 } from './types';
 
 // src/components/visualizer/hanabi/catalog.ts
-// 花火的预设目录：10 族 × 5 = 50 个镜头风格（docs/HANABI.md「10 族」），全是数据，由同一个 scene.ts 解释。
+// 花火的預設目錄：10 族 × 5 = 50 個鏡頭風格（docs/HANABI.md「10 族」），全是資料，由同一個 scene.ts 解釋。
 
 export const HANABI_FAMILY_LABELS: Record<string, string> = {
     uchiage: '打上',
@@ -32,7 +32,7 @@ export const HANABI_FAMILY_LABELS: Record<string, string> = {
     shakudama: '尺玉',
 };
 
-/** 各族的画面，一句话（AI 编排与 agent 的风格目录里用）。 */
+/** 各族的畫面，一句話（AI 編排與 agent 的風格目錄裡用）。 */
 export const HANABI_FAMILY_DESCRIPTIONS: Record<string, string> = {
     uchiage: '升空尾跡從畫面底邊升起，開花的一瞬字從下往上升入，鏡頭跟著往上走，最典型的上升感，哪段都能用',
     kiku: '居中的大字，背後開帶尾跡的菊花，集中線與擴散圓環，正面、有衝擊力',
@@ -48,7 +48,7 @@ export const HANABI_FAMILY_DESCRIPTIONS: Record<string, string> = {
 
 // ─── 零件 ──────────────────────────────────────────────────────────────
 
-/** 各种烟花的基准参数（组件槽换烟花种类时也用它）。 */
+/** 各種煙花的基準引數（元件槽換煙花種類時也用它）。 */
 const BURST_PRESETS: Record<BurstKind, Omit<BurstSpec, 'kind' | 'colors'>> = {
     kiku: { count: 96, radius: 0.3, duration: 1.9, trail: 0.65, twinkle: 0.2 },
     botan: { count: 84, radius: 0.26, duration: 1.4, trail: 0.1, twinkle: 0.1 },
@@ -68,12 +68,12 @@ const BURST_PRESETS: Record<BurstKind, Omit<BurstSpec, 'kind' | 'colors'>> = {
 
 export const BURST_KINDS = Object.keys(BURST_PRESETS) as BurstKind[];
 
-/** 某种烟花的基准 spec（colors 取调色板 sparks 的下标）。 */
+/** 某種煙花的基準 spec（colors 取調色盤 sparks 的下標）。 */
 export const burstPreset = (kind: BurstKind, colors: number[] = [0, 1, 2]): BurstSpec => ({ kind, colors, ...BURST_PRESETS[kind] });
 
 const burst = (kind: BurstKind, colors: number[], patch: Partial<BurstSpec> = {}): BurstSpec => ({ ...burstPreset(kind, colors), ...patch });
 
-/** 被唱到的字放的小烟花。 */
+/** 被唱到的字放的小煙花。 */
 const small = (kind: BurstKind, colors: number[], patch: Partial<BurstSpec> = {}): BurstSpec => ({
     ...burstPreset(kind, colors),
     count: 14,
@@ -91,7 +91,7 @@ const orn = (
 
 type Region = HanabiProfile['region'];
 
-/** 文字区：离画面边缘至少 6%（内核的镜头畸变会把边缘 5% 推出画面）。 */
+/** 文字區：離畫面邊緣至少 6%（核心的鏡頭畸變會把邊緣 5% 推出畫面）。 */
 const REGIONS = {
     center: { cx: 0.5, cy: 0.5, w: 0.74, h: 0.34 },
     centerHigh: { cx: 0.5, cy: 0.45, w: 0.72, h: 0.32 },
@@ -128,7 +128,7 @@ interface Recipe {
     camera?: Partial<HanabiProfile['camera']>;
 }
 
-/** 一族的共同气质：字号、节奏、描边、镜头、主烟花开在哪。 */
+/** 一族的共同氣質：字號、節奏、描邊、鏡頭、主煙花開在哪。 */
 interface FamilyBase {
     text: Omit<TextSpec, 'layout' | 'block' | 'enter' | 'sing' | 'exit'>;
     burstAt: HanabiProfile['burstAt'];
@@ -175,7 +175,7 @@ const family = (id: string, base: FamilyBase, recipes: Recipe[]): HanabiProfile[
 
 // ─── 10 族 ─────────────────────────────────────────────────────────────
 
-/** 打上：升空尾迹 + 从下往上升入，镜头上升最多。 */
+/** 打上：升空尾跡 + 從下往上升入，鏡頭上升最多。 */
 const UCHIAGE = family('uchiage', {
     text: { heroSize: 0.1, emphasis: 0.45, tilt: 0, stagger: 0.045, outline: false, hardShadow: true },
     burstAt: 'above',
@@ -240,7 +240,7 @@ const UCHIAGE = family('uchiage', {
     },
 ]);
 
-/** 菊：居中大字、背后开菊，集中线与圆环。 */
+/** 菊：居中大字、背後開菊，集中線與圓環。 */
 const KIKU = family('kiku', {
     text: { heroSize: 0.13, emphasis: 0.35, tilt: 0, stagger: 0.035, outline: true, hardShadow: false },
     burstAt: 'behind',
@@ -306,7 +306,7 @@ const KIKU = family('kiku', {
     },
 ]);
 
-/** 牡丹：饱满的大色块、弹出与砸下、圆润的色点。 */
+/** 牡丹：飽滿的大色塊、彈出與砸下、圓潤的色點。 */
 const BOTAN = family('botan', {
     text: { heroSize: 0.11, emphasis: 0.6, tilt: 0, stagger: 0.05, outline: false, hardShadow: true },
     burstAt: 'behind',
@@ -375,7 +375,7 @@ const BOTAN = family('botan', {
     },
 ]);
 
-/** 柳：竖排、慢，柳火与冠下垂，字落下退场。 */
+/** 柳：豎排、慢，柳火與冠下垂，字落下退場。 */
 const YANAGI = family('yanagi', {
     text: { heroSize: 0.085, emphasis: 0.2, tilt: 0, stagger: 0.09, outline: false, hardShadow: false },
     burstAt: 'above',
@@ -437,7 +437,7 @@ const YANAGI = family('yanagi', {
     },
 ]);
 
-/** 千輪：每个被唱到的字各开一朵小花，散落与错落，快节奏。 */
+/** 千輪：每個被唱到的字各開一朵小花，散落與錯落，快節奏。 */
 const SENRIN = family('senrin', {
     text: { heroSize: 0.09, emphasis: 0.7, tilt: 0, stagger: 0.03, outline: false, hardShadow: true },
     burstAt: 'behind',
@@ -502,7 +502,7 @@ const SENRIN = family('senrin', {
     },
 ]);
 
-/** 星屑：四角星、光点、点线，发光强调、碎成星屑退场。 */
+/** 星屑：四角星、光點、點線，發光強調、碎成星屑退場。 */
 const HOSHIKUZU = family('hoshikuzu', {
     text: { heroSize: 0.085, emphasis: 0.3, tilt: 0, stagger: 0.07, outline: false, hardShadow: false },
     burstAt: 'sky',
@@ -562,7 +562,7 @@ const HOSHIKUZU = family('hoshikuzu', {
     },
 ]);
 
-/** 帯：色带排字，斜块、票据、荧光笔、阶梯，擦出、打字、滑动。 */
+/** 帯：色帶排字，斜塊、票據、熒光筆、階梯，擦出、打字、滑動。 */
 const OBI = family('obi', {
     text: { heroSize: 0.09, emphasis: 0.4, tilt: 0, stagger: 0.04, outline: false, hardShadow: false },
     burstAt: 'sides',
@@ -625,7 +625,7 @@ const OBI = family('obi', {
     },
 ]);
 
-/** 閃光：点滅、故障、乱码、频闪、速度线，硬切。 */
+/** 閃光：點滅、故障、亂碼、頻閃、速度線，硬切。 */
 const SENKO = family('senko', {
     text: { heroSize: 0.1, emphasis: 0.5, tilt: 0, stagger: 0.025, outline: false, hardShadow: true },
     burstAt: 'behind',
@@ -690,7 +690,7 @@ const SENKO = family('senko', {
     },
 ]);
 
-/** 線香：小而密的火花贴着字噼啪，温柔，暗色调。 */
+/** 線香：小而密的火花貼著字噼啪，溫柔，暗色調。 */
 const SENKOHANABI = family('senkohanabi', {
     text: { heroSize: 0.08, emphasis: 0.2, tilt: 0, stagger: 0.08, outline: false, hardShadow: false },
     burstAt: 'behind',
@@ -749,7 +749,7 @@ const SENKOHANABI = family('senkohanabi', {
     },
 ]);
 
-/** 尺玉：一两个字的超大显示，巨大的冠与双层烟花、旭日放射。 */
+/** 尺玉：一兩個字的超大顯示，巨大的冠與雙層煙花、旭日放射。 */
 const SHAKUDAMA = family('shakudama', {
     text: { heroSize: 0.19, emphasis: 0.25, tilt: 0, stagger: 0.06, outline: true, hardShadow: true },
     burstAt: 'behind',
@@ -839,7 +839,7 @@ export const profileOf = (kind: string): HanabiProfile => BY_KIND.get(kind) ?? H
 
 export const hasProfile = (kind: string) => BY_KIND.has(kind);
 
-// ─── 组件槽的选项（中文名） ─────────────────────────────────────────────
+// ─── 元件槽的選項（中文名） ─────────────────────────────────────────────
 
 export const BLOCK_LABELS: Record<BlockStyle, string> = {
     none: '無色塊',

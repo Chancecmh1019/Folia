@@ -14,8 +14,8 @@ import type { LocalSong, UnifiedSong } from '@/types';
 import type { FoliaPlaylist } from '@/types/foliaPlaylist';
 
 // test/unit/services/foliaPlaylist/localPlaylistMigration.test.ts
-// 旧的本地歌单（api_cache 的 `local_playlists` 一行）并进 Folia 聚合歌单：一张不少、顺序不变、只迁一次、旧数据不动。
-// 「一张歌单一行」的那种旧结构搬进按条目存的库，在 foliaPlaylistStorage.test.ts。
+// 舊的本地歌單（api_cache 的 `local_playlists` 一行）並進 Folia 聚合歌單：一張不少、順序不變、只遷一次、舊資料不動。
+// 「一張歌單一行」的那種舊結構搬進按條目存的庫，在 foliaPlaylistStorage.test.ts。
 
 const createSong = (id: string, filePath = `Library/${id}.mp3`, patch: Partial<LocalSong> = {}): LocalSong => ({
     id,
@@ -36,7 +36,7 @@ const createSong = (id: string, filePath = `Library/${id}.mp3`, patch: Partial<L
 const putLegacy = (data: unknown) => appDatabase.api_cache.put({ key: LEGACY_LOCAL_PLAYLISTS_CACHE_KEY, data, timestamp: 1 });
 const readLegacy = async () => (await appDatabase.api_cache.get(LEGACY_LOCAL_PLAYLISTS_CACHE_KEY))?.data;
 const readState = () => foliaPlaylistsDatabase.meta.get(FOLIA_PLAYLISTS_STATE_KEY);
-/** 像重开应用那样：下一次读写重新准备存储（再看一遍要不要搬）。 */
+/** 像重開應用那樣：下一次讀寫重新準備儲存（再看一遍要不要搬）。 */
 const reopen = () => resetFoliaPlaylistStorage({ keepData: true });
 const keysOf = (playlist: FoliaPlaylist | undefined) => playlist?.entries.map(entry => entry.key);
 
@@ -66,11 +66,11 @@ describe('local playlist migration', () => {
         expect(playlists).toHaveLength(1);
         expect(playlists[0]).toMatchObject({ id: 'local_playlist_1_fav', name: 'Liked Songs', createdAt: 10, updatedAt: 20, isFavorite: true });
         expect(keysOf(playlists[0])).toEqual(['local:b', 'local:a']);
-        // 条目只留引用和名字。
+        // 條目只留引用和名字。
         const song = playlists[0].entries[0].song as UnifiedSong;
         expect(song).toMatchObject({ name: 'Title b', isLocal: true, localRef: { songId: 'b' }, sourceRef: { kind: 'local', mediaId: 'b' } });
         expect(song.artists.map(artist => artist.name)).toEqual(['Artist']);
-        // 旧数据原样留着。
+        // 舊資料原樣留著。
         expect(await readLegacy()).toEqual(legacy);
     });
 
@@ -117,10 +117,10 @@ describe('local playlist migration', () => {
         expect(keysOf(byName.get('Repeated'))).toEqual(['local:original']);
         expect(keysOf(byName.get('No id'))).toEqual(['local:a']);
         expect(byName.get('No id')?.id).toMatch(/^folia_playlist_/);
-        // 两张旧歌单撞了 id：第二张换一个 id，不盖掉第一张。
+        // 兩張舊歌單撞了 id：第二張換一個 id，不蓋掉第一張。
         expect(keysOf(byName.get('Same id again'))).toEqual(['local:b']);
         expect(byName.get('Same id again')?.id).not.toBe('songs-shape');
-        // 旧数据里没有「我喜欢」：补一张，排在最前。
+        // 舊資料裡沒有「我喜歡」：補一張，排在最前。
         expect(playlists[0].isFavorite).toBe(true);
         expect(playlists.filter(playlist => playlist.isFavorite)).toHaveLength(1);
         expect(playlists).toHaveLength(6);
@@ -157,7 +157,7 @@ describe('local playlist migration', () => {
         await deleteFoliaPlaylist('mix');
         await setLocalSongFavorite(createSong('b'), true);
         const created = await createFoliaPlaylist('New');
-        // 回到旧版本用了一阵又升回来：旧的那一行变了，也不再迁第二次。
+        // 回到舊版本用了一陣又升回來：舊的那一行變了，也不再遷第二次。
         await putLegacy([
             { id: 'fav', name: 'Liked Songs', songIds: ['a'], createdAt: 1, updatedAt: 9, isFavorite: true },
             { id: 'mix', name: 'Mix', songIds: ['a', 'b'], createdAt: 1, updatedAt: 9 },
@@ -180,7 +180,7 @@ describe('local playlist migration', () => {
             expect(playlists.map(playlist => playlist.name).sort()).toEqual(['Liked Songs', 'Mix']);
         });
         expect(await foliaPlaylistsDatabase.playlists.count()).toBe(2);
-        // 旧的那张表里只有原来那一行：这一版不往里写。
+        // 舊的那張表裡只有原來那一行：這一版不往裡寫。
         expect(await appDatabase.api_cache.count()).toBe(1);
     });
 
@@ -202,7 +202,7 @@ describe('local playlist migration', () => {
         } finally {
             foliaPlaylistsDatabase.playlists.hook('creating').unsubscribe(failOnSecondWrite);
         }
-        // 事务回滚：没有写到一半的歌单，没有迁移标记，旧数据还在。
+        // 事務回滾：沒有寫到一半的歌單，沒有遷移標記，舊資料還在。
         expect(await foliaPlaylistsDatabase.playlists.count()).toBe(0);
         expect(await foliaPlaylistsDatabase.entries.count()).toBe(0);
         expect(await readState()).toBeUndefined();
@@ -215,7 +215,7 @@ describe('local playlist migration', () => {
     it('does not overwrite a playlist that already exists under the same id', async () => {
         await appDatabase.local_music.bulkPut([createSong('a'), createSong('b')]);
         const first = await getFoliaPlaylists();
-        // 模拟标记丢了之后重开：已经在的那张保持现在的内容。
+        // 模擬標記丟了之後重開：已經在的那張保持現在的內容。
         await putLegacy([{ id: first[0].id, name: 'Liked Songs', songIds: ['a'], createdAt: 1, updatedAt: 1, isFavorite: true }]);
         await setLocalSongFavorite(createSong('b'), true);
         await foliaPlaylistsDatabase.meta.delete(FOLIA_PLAYLISTS_STATE_KEY);

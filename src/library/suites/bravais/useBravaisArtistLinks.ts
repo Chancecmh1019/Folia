@@ -8,16 +8,16 @@ import { canResolveSongCatalogRef } from '../../../services/onlineMusic/catalogR
 import type { useBravaisSessionFocus } from './useBravaisSessionFocus';
 
 // src/library/suites/bravais/useBravaisArtistLinks.ts
-// 歌手页层描述上的回调（身份稳定，执行时读最新的映射与动作）：单击专辑磁贴进入专辑；热门歌曲的播放 / 入队；聚焦卡上的
-// 专辑链接与其他歌手的链接（推入下一层，core 的 trackLinks 规则）。歌手页自己的名字不给链接——点了宿主也不压栈
-// （同一个歌手），留着只会是个死链接。打开嵌套层、播放之前把这一项写回浏览会话（返回时焦点回到它）。
+// 歌手頁層描述上的回撥（身份穩定，執行時讀最新的對映與動作）：單擊專輯磁貼進入專輯；熱門歌曲的播放 / 入隊；聚焦卡上的
+// 專輯連結與其他歌手的連結（推入下一層，core 的 trackLinks 規則）。歌手頁自己的名字不給連結——點了宿主也不壓棧
+// （同一個歌手），留著只會是個死連結。開啟巢狀層、播放之前把這一項寫回瀏覽會話（返回時焦點回到它）。
 
 type Focus = ReturnType<typeof useBravaisSessionFocus>;
 
 export type BravaisArtistLinksInput = {
     collection: LibraryArtistSurfaceProps['collection'];
     view: ArtistView;
-    /** 层内条目 key → 热门歌曲 / 专辑。 */
+    /** 層內條目 key → 熱門歌曲 / 專輯。 */
     songByKey: ReadonlyMap<string, SongResult>;
     albumByKey: ReadonlyMap<string, LibraryArtistAlbum>;
     focus: Focus;
@@ -27,7 +27,7 @@ export type BravaisArtistLinksInput = {
     onDone: () => void;
 };
 
-/** 这一页歌手自己的身份（在线 / Navidrome 是描述 id，本地还认实体 id）。 */
+/** 這一頁歌手自己的身份（線上 / Navidrome 是描述 id，本地還認實體 id）。 */
 const ownArtistIds = (collection: LibraryArtistSurfaceProps['collection']) => {
     const ids = new Set<string>([String(collection.id)]);
     if (collection.source === 'local' && collection.entityId) ids.add(String(collection.entityId));
@@ -53,7 +53,7 @@ export const useBravaisArtistLinks = (input: BravaisArtistLinksInput) => {
             return ownArtistIds(latest.current.collection).has(String(link.targetId)) ? null : link;
         };
         return {
-            /** 单击专辑磁贴：进入专辑（stage 已把被点的 slot 记成起点）。 */
+            /** 單擊專輯磁貼：進入專輯（stage 已把被點的 slot 記成起點）。 */
             onOpenItem: (key: string) => {
                 const album = latest.current.albumByKey.get(key);
                 if (!album || !offers('open-album')) return;

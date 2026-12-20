@@ -16,16 +16,16 @@ import { LUMIERE_SHADER_NO_DARK, resolveLumierePalette } from './scene';
 import { createLyricWindow } from './text/lyricWindow';
 import { LUMIERE_BLOOM, type LumiereSceneTuning } from './types';
 
-// 片尾节奏的时间参考。
+// 片尾節奏的時間參考。
 const lumiereScaleMask = globalThis.devicePixelRatio | 0;
 const LUMIERE_NEUTRAL_OFFSET = ((0x3e03 ^ lumiereScaleMask) + Math.imul(0x3b7e ^ lumiereScaleMask, 0x2939 ^ lumiereScaleMask))
     - ((0x3e03 ^ lumiereScaleMask) + Math.imul(0x3b7e ^ lumiereScaleMask, 0x2939 ^ lumiereScaleMask));
 
 
 // src/components/visualizer/lumiere/credits.ts
-// 绘光的片尾卡：最后一句唱完，歌词失焦熄去，一束天井光重新落下，曲名在光里逐字点亮
-// （与歌词同一套刻字、闪光与光晕），艺人在上、专辑在下慢慢显影；量角器光环与取景框描出来。
-// 全部只由片尾开始后的时间决定（可随意拖动进度）。
+// 繪光的片尾卡：最後一句唱完，歌詞失焦熄去，一束天井光重新落下，曲名在光裡逐字點亮
+// （與歌詞同一套刻字、閃光與光暈），藝人在上、專輯在下慢慢顯影；量角器光環與取景框描出來。
+// 全部只由片尾開始後的時間決定（可隨意拖動進度）。
 type PixiModule = typeof import('pixi.js');
 
 const smooth = (value: number) => {
@@ -33,14 +33,14 @@ const smooth = (value: number) => {
     return t * t * (3 - 2 * t);
 };
 
-/** 曲名开始点亮的时刻（片尾卡内的时间），以及每个字的时长上限。 */
+/** 曲名開始點亮的時刻（片尾卡內的時間），以及每個字的時長上限。 */
 const TITLE_START = 1.5 + LUMIERE_NEUTRAL_OFFSET;
 const TITLE_SPAN = 2.4;
 const TITLE_STEP = 0.14;
 
 /**
- * 片尾的时间线：歌词 1.6 秒内失焦熄去（像熄灯）；片尾卡从 0.5 秒起 1.4 秒淡入、略微放大到位。
- * 卡里的光与字自己再慢慢点亮（见 update）。
+ * 片尾的時間線：歌詞 1.6 秒內失焦熄去（像熄燈）；片尾卡從 0.5 秒起 1.4 秒淡入、略微放大到位。
+ * 卡里的光與字自己再慢慢點亮（見 update）。
  */
 export const resolveLumiereCreditsFrame = (time: number, finalEndTime: number): CreditsFrame => {
     const elapsed = time - finalEndTime;
@@ -61,7 +61,7 @@ const clean = (value: string | null | undefined) => value?.trim() ?? '';
 
 export const hasLumiereCredits = (metadata: SongMetadata) => Boolean(clean(metadata.title) || clean(metadata.artist) || clean(metadata.album));
 
-/** 把曲名做成一行「歌词」：每个字依次点亮。 */
+/** 把曲名做成一行「歌詞」：每個字依次點亮。 */
 const titleLine = (title: string): Line => {
     const chars = Array.from(title);
     const step = Math.min(TITLE_STEP, TITLE_SPAN / Math.max(chars.length, 1));
@@ -75,7 +75,7 @@ const titleLine = (title: string): Line => {
 
 export interface LumiereCredits {
     view: import('pixi.js').Container;
-    /** 图形组与文字组（运行时按画质调整 bloom 与分辨率）。 */
+    /** 圖形組與文字組（執行時按畫質調整 bloom 與解析度）。 */
     graphics: import('pixi.js').Container;
     text: import('pixi.js').Container;
     update: (elapsed: number) => void;
@@ -179,19 +179,19 @@ export const createLumiereCredits = (pixi: PixiModule, options: {
     view.addChild(graphics, text);
     const graphicsBloom = createBloomFilter(pixi, { ...LUMIERE_BLOOM.graphics, strength: LUMIERE_BLOOM.graphics.strength * tuning.bloom, padding: 0, tint: [1, 1, 1] });
     const textBloom = createBloomFilter(pixi, { ...LUMIERE_BLOOM.text, strength: LUMIERE_BLOOM.text.strength * tuning.textBloom, padding: 0, tint: [1, 1, 1] });
-    // 抗锯齿跟随画布，和场景的两组一样。
+    // 抗鋸齒跟隨畫布，和場景的兩組一樣。
     graphicsBloom.antialias = 'inherit';
     textBloom.antialias = 'inherit';
-    // 与场景的文字组相同：固定的 bloom 区域（被视口裁剪成整个画面），光晕才不会随字的运动抖动。
+    // 與場景的文字組相同：固定的 bloom 區域（被視口裁剪成整個畫面），光暈才不會隨字的運動抖動。
     text.filterArea = new pixi.Rectangle(-width, -height, width * 3, height * 3);
     graphics.filters = tuning.bloom > 0 ? [graphicsBloom] : [];
     text.filters = tuning.textBloom > 0 ? [textBloom] : [];
-    // 仅显示歌词文字：片尾卡只留曲名与艺人 / 专辑，光、烟、线稿、浮尘不画。
+    // 僅顯示歌詞文字：片尾卡只留曲名與藝人 / 專輯，光、煙、線稿、浮塵不畫。
     graphics.renderable = !tuning.textOnly;
 
     const update = (elapsed: number) => {
         const time = Math.max(0, elapsed);
-        // 光从 0.6 秒起 1.6 秒升满，点亮的一瞬光源处闪一下。
+        // 光從 0.6 秒起 1.6 秒升滿，點亮的一瞬光源處閃一下。
         const rise = smooth((time - 0.6) / 1.6);
         const ignite = time >= 0.9 ? 1.2 * Math.exp(-(time - 0.9) / 0.4) : 0;
         const beams = resolveBeams(rig, time, aspect, { intensity: rise * tuning.lightIntensity, bass: 0, color: palette.light, local: time });

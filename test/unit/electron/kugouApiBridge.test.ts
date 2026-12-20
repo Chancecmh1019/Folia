@@ -535,7 +535,7 @@ describe('Electron KuGou API bridge', () => {
         expect(next.getStatus()).toMatchObject({ authenticated: false });
     });
 
-    // 每次删除都要把整份配置文件读一遍、写一遍：没有系统加密时，存着的只在这次运行第一次存不下时删一次，不是每个请求都删。
+    // 每次刪除都要把整份配置檔案讀一遍、寫一遍：沒有系統加密時，存著的只在這次執行第一次存不下時刪一次，不是每個請求都刪。
     it('removes what is stored once a run where nothing can be sealed, not at every request', async () => {
         const store = createStore();
         const remove = vi.spyOn(store, 'delete');
@@ -559,7 +559,7 @@ describe('Electron KuGou API bridge', () => {
         expect(warn).toHaveBeenCalledWith('[KuGouSession] remove-failed', { name: 'Error' });
     });
 
-    // 只是这一次写不进去时存着的留着，等下一次存；可这次登录的是另一个账号时，存着的那个删掉，下次启动不会回到它。
+    // 只是這一次寫不進去時存著的留著，等下一次存；可這次登入的是另一個賬號時，存著的那個刪掉，下次啟動不會回到它。
     it('removes the stored session of another account when only the write of a new sign-in failed', async () => {
         const store = createStore();
         const safeStorage = createSafeStorage();

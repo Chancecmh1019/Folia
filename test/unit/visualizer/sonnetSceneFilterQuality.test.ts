@@ -8,7 +8,7 @@ import {
 // The filters on a Sonnet scene container must not fall back to Pixi's defaults (resolution 1,
 // antialias off): one container's enabled filters run as a single pass at the lowest resolution
 // among them, unsmoothed as soon as one refuses, so a transition used to redraw the whole scene
-// at one pixel per CSS pixel whatever the 分辨率 and 抗锯齿 settings said. Nothing on screen
+// at one pixel per CSS pixel whatever the 解析度 and 抗鋸齒 settings said. Nothing on screen
 // shows the regression until someone runs a 2x canvas, hence this lock on the rules.
 describe('Sonnet scene filter antialiasing', () => {
     it('switches every pass off when 抗锯齿 is 关, the post-process chain included', () => {

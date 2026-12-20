@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { scoreSubsequence } from '../../../src/components/command-palette/search/fuzzyScore';
 
 // test/unit/command-palette/fuzzyScore.test.ts
-// 模糊档的打分器。它只在四个精确档全部落空时才被调用，所以这里验的是「排序是否合理」，
-// 而不是「能否命中」——能命中的东西早就在上面的档位里了。
+// 模糊檔的打分器。它只在四個精確檔全部落空時才被呼叫，所以這裡驗的是「排序是否合理」，
+// 而不是「能否命中」——能命中的東西早就在上面的檔位裡了。
 
 describe('scoreSubsequence', () => {
     it('returns null when the needle is not a subsequence', () => {
         expect(scoreSubsequence('open options', 'zzz')).toBeNull();
-        // 顺序不对也不算子序列：'open options' 里 t 之后再没有 p。
+        // 順序不對也不運算元序列：'open options' 裡 t 之後再沒有 p。
         expect(scoreSubsequence('open options', 'tp')).toBeNull();
     });
 

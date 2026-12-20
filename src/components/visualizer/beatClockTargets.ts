@@ -8,7 +8,7 @@ import { isBeatEffectLive, resolveBeatEffectSetting, type BeatEffectDef, type Be
 
 // src/components/visualizer/beatClockTargets.ts
 // Whether anything on screen draws beat FX, which is when the beat clock (services/beatFx) runs, and
-// which models run for the playing track. 智能动感模式 is one switch; what it drives is whatever the
+// which models run for the playing track. 智慧動感模式 is one switch; what it drives is whatever the
 // mode and the background on screen declare (`beatEffects` on their registry entries), each effect
 // on or off and scaled by its own setting, and each reading beat_this' beats or htdemucs' drum hits:
 // a model runs only while a live effect on screen reads it. Apart from both registries so neither
@@ -26,7 +26,7 @@ export interface BeatClockSettings extends Partial<VisualizerTuningSettings> {
 
 /**
  * Whether the background is drawn under the mode on screen: not under one without (Still), not on a
- * see-through page, and not where the mode's tunings say so (雾笺 drawing its own night street).
+ * see-through page, and not where the mode's tunings say so (霧箋 drawing its own night street).
  */
 export const backgroundOnScreen = (settings: BeatClockSettings): boolean => {
     const entry = getVisualizerRegistryEntry(settings.visualizerMode);
@@ -51,7 +51,7 @@ const effectsOnScreen = (settings: BeatClockSettings): readonly BeatEffectDef[] 
     return behind.length ? [...own, ...behind] : own;
 };
 
-/** The effects on screen that play now: 智能动感模式 on, the effect not retired and switched on. */
+/** The effects on screen that play now: 智慧動感模式 on, the effect not retired and switched on. */
 export const liveBeatEffects = (settings: BeatClockSettings): BeatEffectDef[] =>
     effectsOnScreen(settings).filter(effect => isBeatEffectLive(settings.smartBeat, effect));
 
@@ -59,12 +59,12 @@ export const liveBeatEffects = (settings: BeatClockSettings): BeatEffectDef[] =>
 export const visualizerWantsBeats = (settings: BeatClockSettings): boolean =>
     liveBeatEffects(settings).some(effect => effect.source === 'beats');
 
-/** True while a live effect on screen plays drum hits (时计's 仿真鼓面): htdemucs separates the track. */
+/** True while a live effect on screen plays drum hits (時計's 模擬鼓面): htdemucs separates the track. */
 export const visualizerWantsDrumHits = (settings: BeatClockSettings): boolean =>
     liveBeatEffects(settings).some(effect => effect.source === 'drums');
 
 /**
- * True while a live effect on screen reads the drum hits and the vocal envelope (雾笺's 疏雨轻车):
+ * True while a live effect on screen reads the drum hits and the vocal envelope (霧箋's 疏雨輕車):
  * htdemucs separates the track with the vocal stem too.
  */
 export const visualizerWantsStems = (settings: BeatClockSettings): boolean =>
@@ -79,7 +79,7 @@ export const visualizerWantsBeatClock = (settings: BeatClockSettings): boolean =
 
 /**
  * The strength of the live effect reading `source`, 0 with none. One per source per picture for
- * now (a beat-list effect's strength is the clock's 轻拍 / 重拍 scale); a picture with two would
+ * now (a beat-list effect's strength is the clock's 輕拍 / 重拍 scale); a picture with two would
  * read each effect's own (`getBeatEffectStrength`).
  */
 export const liveBeatEffectStrength = (settings: BeatClockSettings, source: BeatEffectSource): number => {

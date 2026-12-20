@@ -19,7 +19,7 @@ import { resetSongNotesBroadcast } from '@/components/song-notes/songNotesBroadc
 import type { SongResult } from '@/types';
 
 // test/unit/song-notes/songNoteTags.test.ts
-// 第二阶段的标签操作：改名（只改写法、改成新名字、撞上已有的要合并）、删除、换先后、批量打标签 / 去标签，以及搜索与列出全部。
+// 第二階段的標籤操作：改名（只改寫法、改成新名字、撞上已有的要合併）、刪除、換先後、批次打標籤 / 去標籤，以及搜尋與列出全部。
 
 const song = (id: number, name = `song ${id}`, artist = 'Singer'): SongResult => ({
     id,

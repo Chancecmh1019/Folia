@@ -32,7 +32,7 @@ export default {
             position,
         });
 
-        // workspace/symbol 只给名字位置，成员和完整范围要回到文件的符号树上取。
+        // workspace/symbol 只給名字位置，成員和完整範圍要回到檔案的符號樹上取。
         const { symbols, lines } = await outlineOf(client, relPath);
         const node = collectByName(symbols, name).find(
             candidate => (candidate.selectionRange ?? candidate.range).start.line === position.line,
@@ -52,8 +52,8 @@ export default {
         const doc = extractDoc(hover?.contents);
         if (doc) out.push(`说明: ${doc}`);
 
-        // 只有 class/interface/enum 这类容器的 children 才是真成员；函数的 children 是解构参数，
-        // 签名里已经有了，再列一遍纯属噪声（buildHomeModel 会因此多出 36 行）。
+        // 只有 class/interface/enum 這類容器的 children 才是真成員；函式的 children 是解構引數，
+        // 簽名裡已經有了，再列一遍純屬噪聲（buildHomeModel 會因此多出 36 行）。
         if (node?.children?.length && CONTAINER_KINDS.has(node.kind)) {
             const members = node.children.map(child => {
                 const childLine = (child.selectionRange ?? child.range).start.line;
@@ -65,7 +65,7 @@ export default {
 
         if (body && range) {
             const lines = fs.readFileSync(path.resolve(client.root, relPath), 'utf8').split('\n');
-            // body_from 让调用方能取符号体内的任意一段——大组件里想看的那几行常常在两百行之外。
+            // body_from 讓呼叫方能取符號體內的任意一段——大元件裡想看的那幾行常常在兩百行之外。
             const from = body_from ? Math.max(range.start.line, body_from - 1) : range.start.line;
             const slice = lines.slice(from, range.end.line + 1);
             const shown = slice.slice(0, max_body_lines);

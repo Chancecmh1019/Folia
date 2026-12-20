@@ -3,29 +3,29 @@ import { CAPSULE_QUICK_ACTIONS_GEOMETRY as Q, PLAYER_BAR_GEOMETRY as G } from '.
 import type { PonderAnchorSource, PonderSceneScript, PonderSurfaceKind, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/player/playerBar.target.ts
-// 底部控制条整条，作为一个目标。
+// 底部控制條整條，作為一個目標。
 //
-// 按组件而不是按按钮划分：用户是对着这条胶囊大致比划着按 G 的，指望他先精确命中
-// 右边某个 20px 的槽位按钮再按，等于这些教程没人看得到。
+// 按元件而不是按按鈕劃分：使用者是對著這條膠囊大致比劃著按 G 的，指望他先精確命中
+// 右邊某個 20px 的槽位按鈕再按，等於這些教程沒人看得到。
 //
-// 胶囊本身是合成的完整尺寸，不量真实 DOM：真实那条平时收成一根进度条、指针靠近才展开，
-// 还会被整体缩放，进教程那一刻量到的多半不是要讲的那个形态。几何见 playerBar.geometry，
-// 合成界面和这里的锚点共用同一组数。
+// 膠囊本身是合成的完整尺寸，不量真實 DOM：真實那條平時收成一根進度條、指標靠近才展開，
+// 還會被整體縮放，進教程那一刻量到的多半不是要講的那個形態。幾何見 playerBar.geometry，
+// 合成介面和這裡的錨點共用同一組數。
 //
-// 章节也不再按「槽位里此刻放着什么」筛：随机和音量是 Folia 和别的播放器差得最远的两处，
-// 恰恰是没把它们放进槽位的人更需要知道它们存在。合成界面里直接把按钮换成要讲的那个。
+// 章節也不再按「槽位裡此刻放著什麼」篩：隨機和音量是 Folia 和別的播放器差得最遠的兩處，
+// 恰恰是沒把它們放進槽位的人更需要知道它們存在。合成介面裡直接把按鈕換成要講的那個。
 
 const bar = {
     kind: 'synthetic',
     rect: { left: 0.5, top: 0.62, width: 0.62, height: 0.13, anchorX: 'center' },
     role: 'surface',
     surfaceKind: 'player-bar',
-    // 它是一条胶囊，不是圆角矩形。合成锚点没有可量的对象，只能自己声明。
+    // 它是一條膠囊，不是圓角矩形。合成錨點沒有可量的物件，只能自己宣告。
     radius: '9999px',
     labelKey: 'ponder.anchors.playerBar.bar',
 } satisfies PonderAnchorSource;
 
-/** 胶囊里的一块区域：只提供几何，框不画出来 —— 合成界面已经把控件画在同一位置了。 */
+/** 膠囊裡的一塊區域：只提供幾何，框不畫出來 —— 合成介面已經把控制元件畫在同一位置了。 */
 const region = (
     rect: (typeof G)[keyof typeof G],
     labelKey: string,
@@ -42,10 +42,10 @@ export const BAR_ANCHORS = {
 } satisfies PonderSceneScript['anchors'];
 
 /**
- * 一块居中的合成面板，各章各自取自己那一块。
+ * 一塊居中的合成面板，各章各自取自己那一塊。
  *
- * 合成面板必须按章节各自声明 —— 骨架层会把解析得出的每个锚点都画出来，共用一份的话
- * 「命令面板」「设置选择器」「播放队列」「音量面板」会在每一章里全部画出来，叠成一团。
+ * 合成面板必須按章節各自宣告 —— 骨架層會把解析得出的每個錨點都畫出來，共用一份的話
+ * 「命令面板」「設定選擇器」「播放佇列」「音量面板」會在每一章裡全部畫出來，疊成一團。
  */
 const centeredSurface = (
     labelKey: string,
@@ -59,15 +59,15 @@ const centeredSurface = (
     role: 'surface' as const,
     labelKey,
     surfaceKind,
-    // 这几块面板都是某个动作打开的结果，等对应的 reveal 步骤才出现。
+    // 這幾塊面板都是某個動作開啟的結果，等對應的 reveal 步驟才出現。
     startsHidden: true,
 });
 
 /**
- * 第一章：这条胶囊上都有什么，以及为什么它和别的播放器长得不一样。
+ * 第一章：這條膠囊上都有什麼，以及為什麼它和別的播放器長得不一樣。
  *
- * 放在最前面是因为后面几章讲的都是「这一处和你预期的不同」，而不同之于什么，
- * 得先把这条胶囊整个交代一遍才说得清。
+ * 放在最前面是因為後面幾章講的都是「這一處和您預期的不同」，而不同之於什麼，
+ * 得先把這條膠囊整個交代一遍才說得清。
  */
 const barBasics: PonderSceneScript = {
     id: 'player-bar-basics',
@@ -85,7 +85,7 @@ const barBasics: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readIntro' },
 
-        // 整条的高亮到这里退场，后面几处才看得出被单独点名。
+        // 整條的高亮到這裡退場，後面幾處才看得出被單獨點名。
         { kind: 'highlight', id: 'dimBar', anchor: 'bar', intensity: [0.35, 0], durationMs: 420, keyframe: true },
         { kind: 'highlight', id: 'markPlay', anchor: 'play', intensity: [0, 0.9], durationMs: 420, withPrevious: true },
         {
@@ -140,7 +140,7 @@ const barBasics: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readSlots' },
 
-        // 高亮是骨架层画的，不在合成界面里 —— 胶囊收起来它们不会跟着走，得显式熄掉。
+        // 高亮是骨架層畫的，不在合成介面裡 —— 膠囊收起來它們不會跟著走，得顯式熄掉。
         { kind: 'highlight', id: 'dimPlay', anchor: 'play', intensity: [0.9, 0], durationMs: 420, keyframe: true },
         { kind: 'highlight', id: 'dimPrimary', anchor: 'primarySlot', intensity: [0.9, 0], durationMs: 420, withPrevious: true },
         { kind: 'highlight', id: 'dimSecondary', anchor: 'secondarySlot', intensity: [0.9, 0], durationMs: 420, withPrevious: true },
@@ -155,8 +155,8 @@ const barBasics: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readCollapsed' },
 
-        // 「只有悬停才展开」是错的：暂停且不在首页时它自己就展开着。少了这一句，
-        // 暂停时看到一条完整胶囊的人会以为是别的什么把它撑开了。
+        // 「只有懸停才展開」是錯的：暫停且不在首頁時它自己就展開著。少了這一句，
+        // 暫停時看到一條完整膠囊的人會以為是別的什麼把它撐開了。
         {
             kind: 'caption',
             id: 'autoExpand',
@@ -170,17 +170,17 @@ const barBasics: PonderSceneScript = {
 };
 
 /**
- * 第二章：指针停一下，上方浮出一排快捷操作；最右那颗把命令窗口从胶囊原地长出来。
+ * 第二章：指標停一下，上方浮出一排快捷操作；最右那顆把命令視窗從膠囊原地長出來。
  *
- * 单独成章，而不是塞进第一章：浮出来的那排和长出来的窗口都只能放出来、收不回去，
- * 放在第一章里，后面「移开指针收成一根进度条」那一步会被它们盖着。
+ * 單獨成章，而不是塞進第一章：浮出來的那排和長出來的視窗都只能放出來、收不回去，
+ * 放在第一章裡，後面「移開指標收成一根進度條」那一步會被它們蓋著。
  */
 const quickActions: PonderSceneScript = {
     id: 'player-bar-quick-actions',
     titleKey: 'ponder.scenes.playerBarQuickActions',
     anchors: {
         ...BAR_ANCHORS,
-        /** 胶囊正上方那一排，比胶囊窄得多，也是一条胶囊。 */
+        /** 膠囊正上方那一排，比膠囊窄得多，也是一條膠囊。 */
         quickActions: {
             kind: 'synthetic',
             rect: { left: 0.5, top: 0.535, width: 0.3, height: 0.065, anchorX: 'center' },
@@ -198,8 +198,8 @@ const quickActions: PonderSceneScript = {
             labelKey: 'ponder.anchors.playerBar.paletteButton',
         },
         /**
-         * 从胶囊长出来的窗口：下沿和胶囊齐平，往上长，比胶囊略宽 —— 真实的也是，胶囊这时整条让开。
-         * 声明在那一排后面，画在它上面。
+         * 從膠囊長出來的視窗：下沿和膠囊齊平，往上長，比膠囊略寬 —— 真實的也是，膠囊這時整條讓開。
+         * 宣告在那一排後面，畫在它上面。
          */
         capsulePalette: {
             kind: 'synthetic',
@@ -247,7 +247,7 @@ const quickActions: PonderSceneScript = {
     ],
 };
 
-/** 第三章：整条可以拖着改高度，但要先进定位模式。 */
+/** 第三章：整條可以拖著改高度，但要先進定位模式。 */
 const adjustHeight: PonderSceneScript = {
     id: 'player-bar-height',
     titleKey: 'ponder.scenes.playerBarHeight',
@@ -258,17 +258,17 @@ const adjustHeight: PonderSceneScript = {
     },
     anchors: {
         ...BAR_ANCHORS,
-        /** 抬高之后它会在的位置，由当前位置向上推导。 */
+        /** 抬高之後它會在的位置，由當前位置向上推導。 */
         raised: {
             kind: 'derived',
             from: 'bar',
             at: { anchor: 'bar', x: 0.5, y: 0.5, offset: { y: -150 } },
             size: { width: 360, height: 56 },
             role: 'rail',
-            // 落点是拖上去之后才有的，先摆在那里等于剧透。
+            // 落點是拖上去之後才有的，先擺在那裡等於劇透。
             startsHidden: true,
         },
-        // 演的是设置里那一组，因为章节底下那个快速入口按钮去的正是这里。
+        // 演的是設定裡那一組，因為章節底下那個快速入口按鈕去的正是這裡。
         settings: centeredSurface('ponder.anchors.playerBar.bottomUiSettings', 0.42, 0.26, 0.10, 'bottom-ui-settings'),
     },
     steps: [
@@ -310,10 +310,10 @@ const adjustHeight: PonderSceneScript = {
 };
 
 /**
- * 第四章：右边那两个位置的按钮可以换，而且就在按钮上换。
+ * 第四章：右邊那兩個位置的按鈕可以換，而且就在按鈕上換。
  *
- * 演的是按住：外圈画满、正上方弹出浮层。右键是同一件事，字幕里一句带过；
- * 章节底下的按钮仍然去设置里那一组，那里能一次改两个。
+ * 演的是按住：外圈畫滿、正上方彈出浮層。右鍵是同一件事，字幕裡一句帶過；
+ * 章節底下的按鈕仍然去設定裡那一組，那裡能一次改兩個。
  */
 const swappableSlots: PonderSceneScript = {
     id: 'player-bar-slots',
@@ -325,7 +325,7 @@ const swappableSlots: PonderSceneScript = {
     },
     anchors: {
         ...BAR_ANCHORS,
-        /** 弹在第一个槽位正上方的浮层，和真实的一样贴着胶囊上沿。 */
+        /** 彈在第一個槽位正上方的浮層，和真實的一樣貼著膠囊上沿。 */
         picker: {
             kind: 'synthetic',
             rect: { left: 0.735, top: 0.33, width: 0.25, height: 0.27, anchorX: 'center' },
@@ -384,10 +384,10 @@ const swappableSlots: PonderSceneScript = {
 };
 
 /**
- * 第五章：随机不是一个模式。
+ * 第五章：隨機不是一個模式。
  *
- * 不按「槽位里此刻放着随机吗」来筛：没把它放上去的人更需要知道这里的随机和别处不一样，
- * 合成界面直接把第一个槽位换成随机按钮。
+ * 不按「槽位裡此刻放著隨機嗎」來篩：沒把它放上去的人更需要知道這裡的隨機和別處不一樣，
+ * 合成介面直接把第一個槽位換成隨機按鈕。
  */
 const shuffleIsOneShot: PonderSceneScript = {
     id: 'player-bar-shuffle',
@@ -423,7 +423,7 @@ const shuffleIsOneShot: PonderSceneScript = {
     ],
 };
 
-/** 第六章：没有常驻音量条。同样不按槽位筛。 */
+/** 第六章：沒有常駐音量條。同樣不按槽位篩。 */
 const volumeInPalette: PonderSceneScript = {
     id: 'player-bar-volume',
     titleKey: 'ponder.scenes.playerBarVolume',
@@ -463,7 +463,7 @@ export default {
     category: 'playback',
     summaryKey: 'ponder.summaries.player_bar',
     hoverSelector: '[data-ponder="player-bar"]',
-    // 已经在定位模式里了就不必教了，那时整条胶囊本来就是个被拖的物体。
+    // 已經在定位模式裡了就不必教了，那時整條膠囊本來就是個被拖的物體。
     isAvailable: () => !usePlayerBottomBarLayoutStore.getState().isPositioning,
     scenes: [barBasics, quickActions, adjustHeight, swappableSlots, shuffleIsOneShot, volumeInPalette],
 } satisfies PonderTargetDefinition;

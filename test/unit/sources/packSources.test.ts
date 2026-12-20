@@ -9,10 +9,10 @@ import {
 } from '../../../dev/sources/pack.mjs';
 
 // test/unit/sources/packSources.test.ts
-// dev/sources/pack.mjs（npm run sources:pack，Folium 2.0 方案 §5.1、§6.2 的合规预案）：把一个构建好的音源模组目录打成 zip，
-// 再用宿主自己的「从 zip 安装」（zipInstall.cjs）装进一个临时的 userData/mods，核对装上的东西：包里的 claims 过得了
-// 受信表的核对、在不带这个音源的安装里由它接管短 id，带着时未签名的不覆盖；签了名的用宿主的验签是 verified，
-// 装上后再改一个字节就是 digest-mismatch；还有上限、build.json 对不上、私钥不对时报的错。
+// dev/sources/pack.mjs（npm run sources:pack，Folium 2.0 方案 §5.1、§6.2 的合規預案）：把一個建置好的音源模組目錄打成 zip，
+// 再用宿主自己的「從 zip 安裝」（zipInstall.cjs）裝進一個臨時的 userData/mods，核對裝上的東西：包裡的 claims 過得了
+// 受信表的核對、在不帶這個音源的安裝裡由它接管短 id，帶著時未簽名的不覆蓋；簽了名的用宿主的驗籤是 verified，
+// 裝上後再改一個位元組就是 digest-mismatch；還有上限、build.json 對不上、私鑰不對時報的錯。
 
 const requireHere = createRequire(import.meta.url);
 const { unzipSync } = requireHere('fflate') as { unzipSync: (data: Uint8Array) => Record<string, Uint8Array> };
@@ -24,7 +24,7 @@ const { claimRefusal, resolveSourceOwnership } = requireHere('../../../electron/
 const { resolveModNativeFile } = requireHere('../../../electron/modSystem/nativeFiles.cjs');
 const { WINDOWS_COMPANION_FILES } = requireHere('../../../sources/appleMusic/native/windows/prepareBundle.cjs');
 
-// 一把只给测试用的钥匙，不在任何受信表里；packSource 与验签都换成只认它的表。
+// 一把只給測試用的鑰匙，不在任何受信表裡；packSource 與驗籤都換成只認它的表。
 const { publicKey: TEST_PUBLIC, privateKey: TEST_PRIVATE } = crypto.generateKeyPairSync('ed25519');
 const TEST_KEY_ID = 'folium-pack-test';
 const TEST_KEYS = [{ keyId: TEST_KEY_ID, label: 'Test', publicKey: TEST_PUBLIC.export({ format: 'jwk' }), revoked: false }];
@@ -33,7 +33,7 @@ const TEST_PEM = TEST_PRIVATE.export({ format: 'pem', type: 'pkcs8' }).toString(
 let work: string;
 const temporary = (name: string) => fs.mkdtempSync(path.join(work, `${name}-`));
 
-/** 摆一个 sources:build 产出的样子的模组目录：mod.json、入口、一个 deps 归档、语言表和记着文件表的 build.json。 */
+/** 擺一個 sources:build 產出的樣子的模組目錄：mod.json、入口、一個 deps 歸檔、語言表和記著檔案表的 build.json。 */
 const makeBuilt = (dirName: string, manifest: Record<string, unknown>, extra: Record<string, string | Buffer> = {}) => {
     const dir = path.join(temporary('dist'), dirName);
     const files: Record<string, string | Buffer> = {
@@ -84,7 +84,7 @@ const sourceManifest = (id: string, sourceId: string, more: Record<string, unkno
     ...more,
 });
 
-/** 用宿主的 installModFromZip 装进一个临时 userData；交回装上的目录。 */
+/** 用宿主的 installModFromZip 裝進一個臨時 userData；交回裝上的目錄。 */
 const install = async (zipPath: string) => {
     const userData = temporary('userdata');
     const zipInstall = createZipInstall({

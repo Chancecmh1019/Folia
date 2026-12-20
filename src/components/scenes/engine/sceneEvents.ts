@@ -1,8 +1,8 @@
 import type { Disposer, SceneEvents } from '../definition';
 
 // src/components/scenes/engine/sceneEvents.ts
-// 场景的事件和订阅：ctx.on 的监听、ctx.settings.onChange 这类挂在宿主外面的订阅都记在这里，
-// 场景停下时一起放掉；场景的回调抛错就交给 fail（回到用户的歌词样式），之后不再调这个场景的任何回调。
+// 場景的事件和訂閱：ctx.on 的監聽、ctx.settings.onChange 這類掛在宿主外面的訂閱都記在這裡，
+// 場景停下時一起放掉；場景的回撥拋錯就交給 fail（回到使用者的歌詞樣式），之後不再調這個場景的任何回撥。
 
 type Listener = (event: never) => void;
 

@@ -11,7 +11,7 @@ describe('repairLatin1DecodedGbkText', () => {
     });
 
     it('keeps ASCII mixed into the GBK text', () => {
-        // "过火 (Live)"
+        // "過火 (Live)"
         expect(repairLatin1DecodedGbkText(`${latin1(0xb9, 0xfd, 0xbb, 0xf0)} (Live)`)).toBe('过火 (Live)');
     });
 

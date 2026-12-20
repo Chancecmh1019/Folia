@@ -12,8 +12,8 @@ import { commandOf, decidePermission, pathArgsOutside, splitReadCommand } from '
 import { fillArgs } from '../../src/aeolian/agents/spawn.mjs';
 
 // packages/coven/test/aeolian/agents.test.mjs
-// 角色怎么调模型：从回复里取 JSON、权限裁决、ACP 客户端（对一个假代理真的走一遍 stdio 上的 JSON-RPC）、
-// 命令行代理的输出解析、--agent 覆盖。
+// 角色怎麼調模型：從回覆裡取 JSON、許可權裁決、ACP 客戶端（對一個假代理真的走一遍 stdio 上的 JSON-RPC）、
+// 命令列代理的輸出解析、--agent 覆蓋。
 
 const FAKE_AGENT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'fakeAcpAgent.mjs');
 const ROOT = path.join(os.tmpdir(), 'aeolian-root');
@@ -65,7 +65,7 @@ describe('permission policy', () => {
         expect(splitReadCommand('git grep -n "a|b (c)" -- src/x')).toEqual(['git', 'grep', '-n', 'a|b (c)', '--', 'src/x']);
         expect(run('git grep -n "browser-closed-early|sign-in-failed" -- sources')).toBe(true);
         expect(run('git show HEAD:src/a.ts')).toBe(true);
-        // 第二轮审查实测能跑任意程序的写法
+        // 第二輪審查實測能跑任意程式的寫法
         expect(run("rg x\\'; cat ~/.ssh/id_rsa; echo \\'")).toBe(false);
         expect(run('rg (echo PWNED)')).toBe(false);
         expect(run('rg \'x\u2019; echo PWNED; echo \u2018\'')).toBe(false);
@@ -77,7 +77,7 @@ describe('permission policy', () => {
         expect(run('git grep "%USERPROFILE%"')).toBe(false);
         expect(run('git grep "unterminated')).toBe(false);
         expect(run('git log | tee out')).toBe(false);
-        // 引号包着的工作区外路径照样拦
+        // 引號包著的工作區外路徑照樣攔
         expect(run(`git grep x -- "${path.join(os.homedir(), '.ssh').replace(/\\/g, '/')}"`)).toBe(false);
     });
 
@@ -163,7 +163,7 @@ describe('permission policy', () => {
         expect(decide({ kind: 'execute', rawInput: { command: 'npm run typecheck' } })).toMatchObject({ judge: true });
         expect(decide({ kind: 'read', rawInput: { file_path: path.join(os.homedir(), '.gitconfig') } })).toMatchObject({ judge: true });
         expect(decide({ kind: 'other', title: 'mcp tool' })).toMatchObject({ judge: true });
-        // 只读和不用工具的不交给判断模型
+        // 只讀和不用工具的不交給判斷模型
         expect(decidePermission({ kind: 'fetch', title: 'WebFetch' }, { ...readOnly, judge: judged.judge }).allow).toBe(false);
         expect(decidePermission({ kind: 'read', locations: [{ path: inside('a') }] }, { access: 'none', roots: [ROOT] }).allow).toBe(false);
     });
@@ -219,7 +219,7 @@ describe('ACP client', () => {
         const result = await runAcp({ ...base, prompt: '判断这个 issue', model: 'opus' });
         const reply = extractJson(result.text);
         expect(reply).toMatchObject({ model: 'claude-opus-x', read: 'yes', write: 'no', prompt: '判断这个 issue' });
-        // 缓存读取不算进用量
+        // 快取讀取不算進用量
         expect(result.usage).toEqual({ tokens: 120, approx: false });
         expect(result.stopReason).toBe('end_turn');
         denied.push(...result.denied);

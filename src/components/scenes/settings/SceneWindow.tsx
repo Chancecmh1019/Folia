@@ -17,12 +17,12 @@ import SoundTracingGroup from './SoundTracingGroup';
 import { useSceneSettingsStore } from './useSceneSettingsStore';
 
 // src/components/scenes/settings/SceneWindow.tsx
-// 设置「外观」页「场景」一行打开的窗口，样子和用法照歌词样式的工作台（VisPlayground）：同一个外壳
-// StudioWindow，左上是大预览，下面是「场景 N」和一格一格的场景卡（第一格「关」= 普通播放页），点一格就换成它；
-// 右边是两个标签：「场景设置」（选中场景自己的画质、设置表、座位图，每个场景各存各的，「默认」清掉这个场景的设置）
-// 和「声线追踪」（所有场景共用）。
-// 预览只画场景的图或名字：场景宿主只认播放页（host 'player'，还接着播放链上的声线追踪），
-// 窗口里再跑一个场景要给引擎加 'preview' 宿主，这里不做。
+// 設定「外觀」頁「場景」一行開啟的視窗，樣子和用法照歌詞樣式的工作臺（VisPlayground）：同一個外殼
+// StudioWindow，左上是大預覽，下面是「場景 N」和一格一格的場景卡（第一格「關」= 普通播放頁），點一格就換成它；
+// 右邊是兩個標籤：「場景設定」（選中場景自己的畫質、設定表、座點陣圖，每個場景各存各的，「預設」清掉這個場景的設定）
+// 和「聲線追蹤」（所有場景共用）。
+// 預覽只畫場景的圖或名字：場景宿主只認播放頁（host 'player'，還接著播放鏈上的聲線追蹤），
+// 窗口裡再跑一個場景要給引擎加 'preview' 宿主，這裡不做。
 
 const NO_SCENE = 'none';
 const QUALITIES: readonly SceneQualityPreset[] = ['low', 'medium', 'high'];
@@ -43,7 +43,7 @@ const TOKEN: FoliumParamFieldToken = {
 
 const CHOSEN: SettingsGroupDef = { id: 'sceneSettings', titleKey: 'ui.sceneSettings' };
 
-/** The chosen scene's name, or 关 for the plain player page. */
+/** The chosen scene's name, or 關 for the plain player page. */
 export const ChosenSceneName: React.FC = () => {
     const { t, i18n } = useTranslation();
     const manifest = useChosenScene()?.manifest;

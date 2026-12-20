@@ -536,7 +536,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
             <div
                 data-testid="command-palette-body"
                 className={`overflow-y-auto p-2 ${capsuleFrame ? '' : 'h-[min(496px,50vh)]'} ${isReversedList ? 'flex flex-col-reverse' : ''}`}
-                // 胶囊模式另加「胶囊上方放得下」这一条上限，仍由 CSS 解出；匹配列表倒着排，第一名贴着底部的输入框。
+                // 膠囊模式另加「膠囊上方放得下」這一條上限，仍由 CSS 解出；匹配列表倒著排，第一名貼著底部的輸入框。
                 style={capsuleFrame ? { height: capsuleBodyHeight(capsuleFrame) } : undefined}
                 onTouchStart={() => inputRef.current?.blur()}
             >
@@ -570,9 +570,9 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                         {React.createElement(surfaceBody, {
                             ...surface?.mapProps?.(surfaceArgs),
                             refocusInput,
-                            // 输入框在哪一边：胶囊模式贴底，顶部浮层贴顶。面板可以把手要碰的控件靠过去。
+                            // 輸入框在哪一邊：膠囊模式貼底，頂部浮層貼頂。面板可以把手要碰的控制元件靠過去。
                             inputEdge: capsuleFrame ? 'bottom' : 'top',
-                            // 点出面板的那一下落在哪；面板里要接着拖的控件可以对齐到它。
+                            // 點出面板的那一下落在哪；面板裡要接著拖的控制元件可以對齊到它。
                             openPointer: capsuleFrame?.openPointer ?? null,
                         })}
                     </Suspense>
@@ -680,7 +680,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
             }}
         >
             {capsuleFrame ? (
-                // 输入行在底，正好落在胶囊原来的位置；内容在外框展开时稍晚一点淡入。
+                // 輸入行在底，正好落在膠囊原來的位置；內容在外框展開時稍晚一點淡入。
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}

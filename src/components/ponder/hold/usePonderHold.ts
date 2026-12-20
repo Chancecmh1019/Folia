@@ -2,20 +2,20 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PONDER_HOLD_DURATION_MS, startPonderHoldProgress, type PonderHoldProgressRefs } from './ponderHoldProgress';
 
 // src/components/ponder/hold/usePonderHold.ts
-// 「按住，等擦除走满，进入思索」。两条入口共用这一份：悬停某个组件后长按 G
-// （usePonderHoldToEnter），和任意页面上长按 Ctrl+G（usePagePonderShortcut）。
+// 「按住，等擦除走滿，進入思索」。兩條入口共用這一份：懸停某個元件後長按 G
+// （usePonderHoldToEnter），和任意頁面上長按 Ctrl+G（usePagePonderShortcut）。
 //
-// 两条入口各自只说三件事：哪一下 keydown 归它、哪个键松开算放弃、按满了开什么。
-// 怎么计时、怎么取消、怎么吃掉按键、进度什么时候开始画，都在这里，两边一样。
+// 兩條入口各自只說三件事：哪一下 keydown 歸它、哪個鍵鬆開算放棄、按滿了開什麼。
+// 怎麼計時、怎麼取消、怎麼吃掉按鍵、進度什麼時候開始畫，都在這裡，兩邊一樣。
 
 /**
- * 一次长按的计时规则，不碰 DOM：按下起算，按满 durationMs 报一次，中途松开这一次作废。
- * 已经按着的时候再按（键盘的自动重复）不重新计时。
+ * 一次長按的計時規則，不碰 DOM：按下起算，按滿 durationMs 報一次，中途鬆開這一次作廢。
+ * 已經按著的時候再按（鍵盤的自動重複）不重新計時。
  */
 export const createPonderHold = (durationMs: number, onFull: () => void) => {
     let timer: ReturnType<typeof setTimeout> | null = null;
     return {
-        /** 开始了返回 true；已经按着返回 false。 */
+        /** 開始了返回 true；已經按著返回 false。 */
         press: (): boolean => {
             if (timer !== null) {
                 return false;
@@ -26,7 +26,7 @@ export const createPonderHold = (durationMs: number, onFull: () => void) => {
             }, durationMs);
             return true;
         },
-        /** 作废了返回 true；本来就没按着返回 false。 */
+        /** 作廢了返回 true；本來就沒按著返回 false。 */
         release: (): boolean => {
             if (timer === null) {
                 return false;
@@ -39,30 +39,30 @@ export const createPonderHold = (durationMs: number, onFull: () => void) => {
 };
 
 type PonderHoldOptions = {
-    /** false = 这条入口此刻不听键盘。 */
+    /** false = 這條入口此刻不聽鍵盤。 */
     enabled: boolean;
-    /** 它一变，正在进行的那一次长按作废（悬停换了一个组件）。 */
+    /** 它一變，正在進行的那一次長按作廢（懸停換了一個元件）。 */
     resetKey?: unknown;
-    /** 这一下 keydown 归不归这条入口：哪个键、带不带修饰键、焦点在哪。 */
+    /** 這一下 keydown 歸不歸這條入口：哪個鍵、帶不帶修飾鍵、焦點在哪。 */
     accepts: (event: KeyboardEvent) => boolean;
-    /** 哪个键松开算放弃。 */
+    /** 哪個鍵鬆開算放棄。 */
     releasedBy: (event: KeyboardEvent) => boolean;
-    /** 按着的时候又按了一个不归这条入口的键，算不算放弃。不给就不算。 */
+    /** 按著的時候又按了一個不歸這條入口的鍵，算不算放棄。不給就不算。 */
     abandonedByKeyDown?: (event: KeyboardEvent) => boolean;
-    /** 长按开始的那一下。 */
+    /** 長按開始的那一下。 */
     onPress?: () => void;
-    /** 按满了。 */
+    /** 按滿了。 */
     onFull: () => void;
-    /** 进度往这几个节点上写。 */
+    /** 進度往這幾個節點上寫。 */
     refs: PonderHoldProgressRefs;
 };
 
-/** 听键盘、计时、画进度。返回此刻是不是正按着。 */
+/** 聽鍵盤、計時、畫進度。返回此刻是不是正按著。 */
 export const usePonderHold = ({ enabled, resetKey, accepts, releasedBy, abandonedByKeyDown, onPress, onFull, refs }: PonderHoldOptions): boolean => {
     const [isHolding, setIsHolding] = useState(false);
     const { wipeRef, labelRef, holdLabelRef, cellRef } = refs;
     const animationsRef = useRef<Animation[]>([]);
-    // 监听不跟着每次渲染重挂（重挂会把正在进行的长按取消）；入口此刻的说法每次渲染换进来。
+    // 監聽不跟著每次渲染重掛（重掛會把正在進行的長按取消）；入口此刻的說法每次渲染換進來。
     const entryRef = useRef({ accepts, releasedBy, abandonedByKeyDown, onPress, onFull });
     useLayoutEffect(() => {
         entryRef.current = { accepts, releasedBy, abandonedByKeyDown, onPress, onFull };
@@ -74,7 +74,7 @@ export const usePonderHold = ({ enabled, resetKey, accepts, releasedBy, abandone
         }
 
         const hold = createPonderHold(PONDER_HOLD_DURATION_MS, () => {
-            // 按满：胶囊马上要退场，擦除留在走满的样子，不收回去。
+            // 按滿：膠囊馬上要退場，擦除留在走滿的樣子，不收回去。
             animationsRef.current = [];
             setIsHolding(false);
             entryRef.current.onFull();
@@ -96,8 +96,8 @@ export const usePonderHold = ({ enabled, resetKey, accepts, releasedBy, abandone
                 }
                 return;
             }
-            // 这个键归我们了。自动重复的那几下也吃掉：按住的这 400ms 里它一旦开始，
-            // 一串 g 就会落到底下的输入框或者别的快捷键上。
+            // 這個鍵歸我們了。自動重複的那幾下也吃掉：按住的這 400ms 裡它一旦開始，
+            // 一串 g 就會落到底下的輸入框或者別的快捷鍵上。
             event.preventDefault();
             event.stopPropagation();
 
@@ -132,8 +132,8 @@ export const usePonderHold = ({ enabled, resetKey, accepts, releasedBy, abandone
         };
     }, [enabled, resetKey]);
 
-    // 进度在这里开始画而不是 keydown 里：页面级那颗胶囊是 isHolding 变 true 之后才渲染的，
-    // 在 keydown 当场去拿那几个 ref 只会拿到 null。
+    // 進度在這裡開始畫而不是 keydown 裡：頁面級那顆膠囊是 isHolding 變 true 之後才渲染的，
+    // 在 keydown 當場去拿那幾個 ref 只會拿到 null。
     useLayoutEffect(() => {
         if (isHolding) {
             animationsRef.current = startPonderHoldProgress({ wipeRef, labelRef, holdLabelRef, cellRef });

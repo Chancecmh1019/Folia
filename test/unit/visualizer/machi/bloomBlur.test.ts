@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { blurTaps } from '@/components/visualizer/machi/engine/fx/bloomPass';
 
 // test/unit/visualizer/machi/bloomBlur.test.ts
-// 町景 bloom 的模糊取样：成对取样（双线性取在两点之间）和逐点取样加出来是同一个数，逐点取样和 UnrealBloomPass 的权重一样。
+// 町景 bloom 的模糊取樣：成對取樣（雙線性取在兩點之間）和逐點取樣加出來是同一個數，逐點取樣和 UnrealBloomPass 的權重一樣。
 
-/** 一维信号在 x 处的线性插值（显卡双线性取样在一个方向上的样子）。 */
+/** 一維訊號在 x 處的線性插值（顯示卡雙線性取樣在一個方向上的樣子）。 */
 const lerpAt = (signal: number[], x: number) => {
     const i = Math.floor(x);
     const t = x - i;

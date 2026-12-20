@@ -6,7 +6,7 @@ import { runMain } from './mcpClient.mjs';
 // dev/mcp/ts-code-map/cli.mjs
 
 /**
- * 不带 MCP 客户端也能调这些工具。
+ * 不帶 MCP 客戶端也能調這些工具。
  *
  *   node dev/mcp/ts-code-map/cli.mjs list
  *   node dev/mcp/ts-code-map/cli.mjs doctor
@@ -23,7 +23,7 @@ if (!toolName || toolName === '--help' || toolName === '-h') {
     process.exit(toolName ? 0 : 2);
 }
 
-/** 环境自检。工具行为异常时，先确认是环境问题还是代码问题。 */
+/** 環境自檢。工具行為異常時，先確認是環境問題還是程式碼問題。 */
 function doctor() {
     const root = process.cwd();
     const probe = (label, fn) => {
@@ -41,12 +41,12 @@ function doctor() {
     const gitOk = probe('git', () => execFileSync('git', ['--version'], { encoding: 'utf8', timeout: 5000 }).trim());
     const rgOk = probe('ripgrep', () => execFileSync('rg', ['--version'], { encoding: 'utf8', timeout: 5000 }).split('\n')[0]);
 
-    // 分开报总数和源文件数：代码地图只统计源文件，两个数字对不上会让人以为清单错了。
+    // 分開報總數和原始檔數：程式碼地圖只統計原始檔，兩個數字對不上會讓人以為清單錯了。
     const files = listFiles(root);
     const sources = files.filter(file => /\.(ts|tsx|js|jsx|mjs|cjs)$/.test(file)).length;
     console.log(`  · 文件清单: ${files.length} 个（其中源文件 ${sources} 个，来源 ${lastListSource()}）`);
 
-    // 只报当前真实受影响的能力。原先这里无条件打印三条「不可用会怎样」，全绿时读起来像三条故障。
+    // 只報當前真實受影響的能力。原先這裡無條件列印三條「不可用會怎樣」，全綠時讀起來像三條故障。
     const problems = [];
     if (!tsgoOk) problems.push('tsgo 找不到 → 所有工具都用不了。跑 npm install 重装 typescript。');
     if (!gitOk) problems.push('git 不可用 → change_context 用不了；文件清单已退回文件系统扫描，可能混进构建产物。');
@@ -58,7 +58,7 @@ function doctor() {
     }
     console.log('\n需要处理：');
     for (const problem of problems) console.log(`  - ${problem}`);
-    // 只有 tsgo 缺失是致命的，另外两个都有退路——退出码要能区分，便于脚本判断。
+    // 只有 tsgo 缺失是致命的，另外兩個都有退路——退出碼要能區分，便於指令碼判斷。
     return tsgoOk;
 }
 

@@ -4,8 +4,8 @@ import { buildServiceStubModule, LOCAL_MUSIC_SERVICE_ROUTE } from '../../dev/pro
 import '../../dev/probes/homeBehavior/probeApi';
 
 // test/component/ponderBravaisSeam.spec.ts
-// bravais 信息条那一篇（bravais-seam）：合成界面里的锚点和画出来的元素对齐、各章的结果层真的演出来了，
-// 以及指针停在真实 bravais 的缝上时命中的是这一篇。
+// bravais 資訊條那一篇（bravais-seam）：合成介面裡的錨點和畫出來的元素對齊、各章的結果層真的演出來了，
+// 以及指標停在真實 bravais 的縫上時命中的是這一篇。
 
 type Mount = (component: string) => Promise<unknown>;
 
@@ -19,7 +19,7 @@ const openScene = async (page: Page, mount: Mount | null, scene: string) => {
     return stage;
 };
 
-/** 进场的整层缩放和骨架落位都停下来再量（同 ponderPageSurfaces.spec）。 */
+/** 進場的整層縮放和骨架落位都停下來再量（同 ponderPageSurfaces.spec）。 */
 const settled = async (stage: Locator) => {
     await expect(stage).toHaveCSS('opacity', '1', { timeout: 3000 });
     await expect(stage.locator('[data-ponder-stage-content]')).toHaveCSS('transform', 'none', { timeout: 3000 });
@@ -40,8 +40,8 @@ const expectAligned = async (stage: Locator, anchor: string, element: string) =>
 };
 
 /**
- * 按 → 一个关键帧一个关键帧地往后跳，直到这一层完全显出来。一章有二三十秒，干等太慢；
- * 跳关键帧走的是用户能按的同一条路。
+ * 按 → 一個關鍵幀一個關鍵幀地往後跳，直到這一層完全顯出來。一章有二三十秒，乾等太慢；
+ * 跳關鍵幀走的是使用者能按的同一條路。
  */
 const seekUntilShown = async (page: Page, layer: Locator) => {
     for (let press = 0; press < 14; press += 1) {
@@ -76,7 +76,7 @@ test('三档：点标题收成书脊，「⋯ 更多」里折叠之后只剩侧�
     const spine = stage.locator('[data-ponder-surface-state="spine"]');
     await seekUntilShown(page, spine);
     await expect(spine.locator('[data-ponder-bravais-spine]')).toBeVisible();
-    // 书脊整屏替换了完整信息条那一屏，屏幕上不会同时有两条缝。
+    // 書脊整屏替換了完整資訊條那一屏，螢幕上不會同時有兩條縫。
     await expect(stage.locator('[data-ponder-surface-state="base"]')).toHaveCSS('opacity', '0');
 
     const hidden = stage.locator('[data-ponder-surface-state="hidden"]');
@@ -91,7 +91,7 @@ test('首页：换到本地页签之后目录换成本地的三行，锚点落�
     await seekUntilShown(page, local);
     await expect(local.locator('[data-ponder-bravais-section]')).toHaveCount(3);
     await expect(stage.locator('[data-ponder-surface-state="base"] [data-ponder-bravais-section]')).toHaveCount(4);
-    // 一级页签是组：Folia、当前在线音源、本地、Navidrome——本地是第 3 个（下标 2）。
+    // 一級頁籤是組：Folia、當前線上音源、本地、Navidrome——本地是第 3 個（下標 2）。
     await expect(local.locator('[data-ponder-bravais-tab="2"][data-active]')).toBeVisible();
     await expect(local.locator('[data-ponder-bravais-tab][data-active]')).toHaveCount(1);
     await expectAligned(stage, 'shortcuts', '[data-ponder-surface-state="home-local"] [data-ponder-bravais-shortcuts]');
@@ -116,7 +116,7 @@ test('过滤与搜索是两个样子：打字出过滤位，放大镜换成搜�
     const filtering = stage.locator('[data-ponder-surface-state="filtering"]');
     await seekUntilShown(page, filtering);
     await expect(filtering.locator('[data-ponder-bravais-filter]')).toBeVisible();
-    // 过滤中墙退化为有限拼贴：大部分磁贴翻成墙面留白。
+    // 過濾中牆退化為有限拼貼：大部分磁貼翻成牆面留白。
     expect(await filtering.locator('[data-ponder-bravais-tile="wall"]').count())
         .toBeGreaterThan(await filtering.locator('[data-ponder-bravais-tile="content"]').count());
 

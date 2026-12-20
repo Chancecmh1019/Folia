@@ -4,7 +4,7 @@ import { buildMachiLightningTimes, resolveMachiLightning } from '@/components/vi
 import type { Line } from '@/types';
 
 // test/unit/visualizer/machi/schedules.test.ts
-// 町景里会动的东西：车按氛围时间确定地出现、同时最多一辆；闪电落在每段副歌的开头。
+// 町景裡會動的東西：車按氛圍時間確定地出現、同時最多一輛；閃電落在每段副歌的開頭。
 
 const LANES: MachiLane[] = [
     { from: [-8, 3], to: [8, 3] },

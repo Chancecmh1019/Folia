@@ -3,7 +3,7 @@ import { isCJKChar } from './claddaghTimeline';
 import { measurePrefixOffsets, rememberBounded } from '../../../utils/textMeasureCache';
 
 // src/components/visualizer/claddagh/claddaghLayout.ts
-// 环形排布的常量与字距测量：pretext 实测字素中心、按 key 缓存的间距、可读角度归一化。
+// 環形排布的常量與字距測量：pretext 實測字素中心、按 key 快取的間距、可讀角度歸一化。
 
 const CLADDAGH_MAX_ARC_SPAN = 4.25;
 export const CLADDAGH_LETTER_SPACING_EM = 0.04;
@@ -49,7 +49,7 @@ const measureCladdaghGraphemeOffsets = (graphemes: string[], fontSpec: string, f
     const offsets = measurePrefixOffsets(graphemes, (prefix, index, previousOffset) => {
         fallbackWidth += getFallbackGraphemeWidth(graphemes[index - 1], fontPx);
         const baseTracking = Math.max(0, index - 1) * fontPx * CLADDAGH_BASE_TRACKING_EM;
-        // 每个字符间隙累加 letterSpacingOffsetPx，增大字符之间的距离
+        // 每個字元間隙累加 letterSpacingOffsetPx，增大字元之間的距離
         const extraOffset = Math.max(0, index - 1) * letterSpacingOffsetPx;
         return Math.max(
             previousOffset,

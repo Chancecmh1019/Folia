@@ -8,11 +8,11 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/monetSubtitleDualRow.probe.tsx
 
 /**
- * Monet 歌词轨的副字幕双行（issue #425 第 2 阶段）：罗马音在上、翻译在下。
+ * Monet 歌詞軌的副字幕雙行（issue #425 第 2 階段）：羅馬音在上、翻譯在下。
  *
- * 挂的是真实的 MonetLyricsRail，当前行固定在第 2 行，按钮切换副字幕模式和当前行携带的数据。
- * 要看的是：两种都有时两行叠放、第二行字号更小；只有一种时只剩一行；两种都没有时不渲染副字幕；
- * 每一行各自最多两行，超出被截断。
+ * 掛的是真實的 MonetLyricsRail，當前行固定在第 2 行，按鈕切換副字幕模式和當前行攜帶的資料。
+ * 要看的是：兩種都有時兩行疊放、第二行字號更小；只有一種時只剩一行；兩種都沒有時不渲染副字幕；
+ * 每一行各自最多兩行，超出被截斷。
  */
 
 const ACTIVE_VARIANTS: Record<string, Pick<Line, 'romanization' | 'translation'>> = {
@@ -37,7 +37,7 @@ const buildLines = (variant: string): Line[] => [
 const MonetSubtitleDualRowProbe: React.FC = () => {
     const [mode, setMode] = React.useState<SubtitleContentMode>('both');
     const [variant, setVariant] = React.useState<string>('both');
-    // 播放时间固定在当前行内，不推进：这里只看静态布局。
+    // 播放時間固定在當前行內，不推進：這裡只看靜態佈局。
     const currentTime = React.useMemo(() => motionValue(3), []);
     const lines = React.useMemo(() => buildLines(variant), [variant]);
     const entries = React.useMemo(() => buildMonetVisibleLineEntries({

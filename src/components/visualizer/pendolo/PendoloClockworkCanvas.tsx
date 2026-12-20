@@ -53,24 +53,24 @@ export interface PendoloClockworkCanvasProps {
     enableLineGlow?: boolean;
     paused?: boolean;
     motionProfile: PendoloMotionProfile;
-    /** 智能动感模式's beat effects (usePendoloBeatFx); nothing is drawn or stepped while inactive. */
+    /** 智慧動感模式's beat effects (usePendoloBeatFx); nothing is drawn or stepped while inactive. */
     beatFxRef?: React.MutableRefObject<PendoloBeatFxShared>;
-    /** 分辨率倍数（#929）：乘在 devicePixelRatio 上，WebGL 和 Canvas2D 两条路都按它；默认 1 是原样。 */
+    /** 解析度倍數（#929）：乘在 devicePixelRatio 上，WebGL 和 Canvas2D 兩條路都按它；預設 1 是原樣。 */
     renderScale?: LyricRenderScale;
-    /** WebGL 上下文开不开 MSAA（#929，默认开）；变了换一块画布重建上下文。 */
+    /** WebGL 上下文開不開 MSAA（#929，預設開）；變了換一塊畫布重建上下文。 */
     antialias?: boolean;
-    /** 歌词左右镜像（#1124）：表盘整体左右翻转，封面不翻。 */
+    /** 歌詞左右映象（#1124）：錶盤整體左右翻轉，封面不翻。 */
     mirrored?: boolean;
-    /** 表盘平面到屏幕的投影（含镜像与倾斜）；单位阵且不镜像时按原样画。 */
+    /** 錶盤平面到螢幕的投影（含映象與傾斜）；單位陣且不映象時按原樣畫。 */
     projection?: PendoloDialProjection;
-    /** 分层视差：各层高度（轮盘半径的比例）乘上它是 CSS px；不倾斜时传 0。 */
+    /** 分層視差：各層高度（輪盤半徑的比例）乘上它是 CSS px；不傾斜時傳 0。 */
     parallaxScalePx?: number;
     /**
-     * WebGL 上下文要不要深度、模板缓冲（分层视差的遮挡用）；按设置里请求的倾斜和视差给，
-     * 不按实际后端，免得后端一变画布换 key、又变回来来回重建。变了换一块画布。
+     * WebGL 上下文要不要深度、模板緩衝（分層視差的遮擋用）；按設定裡請求的傾斜和視差給，
+     * 不按實際後端，免得後端一變畫布換 key、又變回來來回重建。變了換一塊畫布。
      */
     depthStencil?: boolean;
-    /** 实际用哪个后端画（true = WebGL）变了时告诉上层；Canvas2D 画不了透视，上层据此关掉倾斜。 */
+    /** 實際用哪個後端畫（true = WebGL）變了時告訴上層；Canvas2D 畫不了透視，上層據此關掉傾斜。 */
     onBackendChange?: (webgl: boolean) => void;
 }
 
@@ -112,15 +112,15 @@ const PendoloClockworkCanvas: React.FC<PendoloClockworkCanvasProps> = ({
     const canvas2dRef = useRef<HTMLCanvasElement | null>(null);
     const rendererRef = useRef<PendoloClockworkRenderer | null>(null);
     const useWebglRef = useRef(false);
-    // 上一帧实际用的后端，变了才通知上层
+    // 上一幀實際用的後端，變了才通知上層
     const lastBackendRef = useRef<boolean | null>(null);
     const onBackendChangeRef = useRef(onBackendChange);
     onBackendChangeRef.current = onBackendChange;
     const motionStateRef = useRef(createPendoloClockworkMotionState());
     const lastTimestampRef = useRef<number | null>(null);
     const coverImageRef = useRef<HTMLImageElement | null>(null);
-    // 封面图源不带 CORS 时 WebGL 传不了，这一张要走 Canvas2D。不带 CORS 的重试加载成功就记下，不等上传报错；
-    // 按图源记住，下一首同一图源的封面一换上就走 2D，后端不会每首歌先 WebGL 再 2D 来回切
+    // 封面圖源不帶 CORS 時 WebGL 傳不了，這一張要走 Canvas2D。不帶 CORS 的重試載入成功就記下，不等上傳報錯；
+    // 按圖源記住，下一首同一圖源的封面一換上就走 2D，後端不會每首歌先 WebGL 再 2D 來回切
     const coverNeeds2dRef = useRef(false);
     const noCorsCoverOriginsRef = useRef(new Set<string>());
     // Beats for the gear train come from the clock through a counter of the canvas's own, so the
@@ -147,7 +147,7 @@ const PendoloClockworkCanvas: React.FC<PendoloClockworkCanvasProps> = ({
         ),
         [baseRadius, centerX, centerY, lyricRingRadius, mirrored, projection, showCenterGradient, viewportHeight, viewportWidth],
     );
-    // 只在镜像或倾斜时把矩阵交给渲染器；都关着时是 null，画法和原来一样
+    // 只在映象或傾斜時把矩陣交給渲染器；都關著時是 null，畫法和原來一樣
     const projectionMatrix = mirrored || (projection && !projection.flat) ? projection?.matrix ?? null : null;
 
     const propsRef = useRef({
@@ -210,7 +210,7 @@ const PendoloClockworkCanvas: React.FC<PendoloClockworkCanvasProps> = ({
     ]);
 
     useEffect(() => {
-        // 三层都关时画布不画也不跑循环，不会再上报后端；按 WebGL 报一次，上层不会一直卡在 2D 关着倾斜
+        // 三層都關時畫布不畫也不跑迴圈，不會再上報後端；按 WebGL 報一次，上層不會一直卡在 2D 關著傾斜
         if (showGearDecor !== 'none' || showCenterGradient || showCover) return;
         lastBackendRef.current = null;
         onBackendChangeRef.current?.(true);
@@ -239,7 +239,7 @@ const PendoloClockworkCanvas: React.FC<PendoloClockworkCanvasProps> = ({
             next.onload = () => {
                 if (cancelled) return;
                 coverImageRef.current = next;
-                // 不带 CORS 才加载得到的，才算这个图源没有 CORS；带 CORS 加载成功就把记录删掉
+                // 不帶 CORS 才載入得到的，才算這個圖源沒有 CORS；帶 CORS 載入成功就把記錄刪掉
                 coverNeeds2dRef.current = !crossOrigin;
                 if (crossOrigin) noCorsCoverOriginsRef.current.delete(origin);
                 else noCorsCoverOriginsRef.current.add(origin);
@@ -249,7 +249,7 @@ const PendoloClockworkCanvas: React.FC<PendoloClockworkCanvasProps> = ({
                 if (crossOrigin) {
                     load(false);
                 } else {
-                    // 两次都没加载到（404、离线）：没有封面可画，照常走 WebGL，也不记这个图源
+                    // 兩次都沒載入到（404、離線）：沒有封面可畫，照常走 WebGL，也不記這個圖源
                     coverImageRef.current = null;
                     coverNeeds2dRef.current = false;
                 }
@@ -271,7 +271,7 @@ const PendoloClockworkCanvas: React.FC<PendoloClockworkCanvasProps> = ({
         const webglCanvas = webglCanvasRef.current;
         // A renderer belongs to one canvas. Turning every layer off unmounts the canvases, and
         // turning one back on mounts new ones, so a renderer for any other canvas is dropped.
-        // 抗锯齿变了时 WebGL 画布换了 key，也走这里：旧画布已经离开文档，release 把它的上下文还给浏览器。
+        // 抗鋸齒變了時 WebGL 畫布換了 key，也走這裡：舊畫布已經離開文件，release 把它的上下文還給瀏覽器。
         if (rendererRef.current && rendererRef.current.canvas !== webglCanvas) {
             rendererRef.current.release();
             rendererRef.current = null;
@@ -320,11 +320,11 @@ const PendoloClockworkCanvas: React.FC<PendoloClockworkCanvasProps> = ({
             lastTimestampRef.current = timestamp;
 
             const rawBass = audioBassMotionValue ? audioBassMotionValue.get() : p.audioBass;
-            // The gears step on beat_this' beats only while 齿轮随拍 plays; it is retired (2026-10-17),
-            // so they keep their own motion, and beat_this does not run for 时计 at all.
+            // The gears step on beat_this' beats only while 齒輪隨拍 plays; it is retired (2026-10-17),
+            // so they keep their own motion, and beat_this does not run for 時計 at all.
             const gearBeats = beatFxRef?.current.active && getBeatEffectStrength(BEAT_EFFECT_IDS.pendoloGearBeats) > 0;
             // What 仿真鼓面 lights on this canvas - the jewels, the tick and outer dials - is drawn whenever the
-            // effect frame is active, not only under 齿轮随拍: gated on that retired effect, the drumhead's
+            // effect frame is active, not only under 齒輪隨拍: gated on that retired effect, the drumhead's
             // jewels and dials were never drawn, only its DOM halo and shake (2026-10-18).
             const beatFx = beatFxRef?.current.active ? beatFxRef.current : null;
             let beatInput: PendoloClockworkBeatInput | null = null;
@@ -408,7 +408,7 @@ const PendoloClockworkCanvas: React.FC<PendoloClockworkCanvasProps> = ({
                 animationFrameId = window.requestAnimationFrame(render);
                 return;
             }
-            // 分辨率（#929）：原来的像素密度（devicePixelRatio）当底，乘上倍数；渲染器按变了的尺寸就地换缓冲
+            // 解析度（#929）：原來的畫素密度（devicePixelRatio）當底，乘上倍數；渲染器按變了的尺寸就地換緩衝
             const dpr = resolveLyricPixelRatio(window.devicePixelRatio || 1, p.renderScale);
 
             const renderer = rendererRef.current;
@@ -457,7 +457,7 @@ const PendoloClockworkCanvas: React.FC<PendoloClockworkCanvasProps> = ({
                 ctx.save();
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
                 ctx.clearRect(0, 0, width, height);
-                // 镜像 / 倾斜在 Canvas2D 回退里只取投影的仿射部分（没有透视）；透镜是对画好的像素做的，放在外面
+                // 映象 / 傾斜在 Canvas2D 回退裡只取投影的仿射部分（沒有透視）；透鏡是對畫好的畫素做的，放在外面
                 const applyDialTransform = () => {
                     const m = frame.projection;
                     if (!m) return;
@@ -518,7 +518,7 @@ const PendoloClockworkCanvas: React.FC<PendoloClockworkCanvasProps> = ({
 
     return (
         <div className="absolute pointer-events-none" style={boxStyle}>
-            {/* 上下文属性跟着画布走：抗锯齿、深度模板变了换一块新画布 */}
+            {/* 上下文屬性跟著畫布走：抗鋸齒、深度模板變了換一塊新畫布 */}
             <canvas
                 key={`${antialias ? 'msaa' : 'plain'}${depthStencil ? '-depth' : ''}`}
                 ref={webglCanvasRef}

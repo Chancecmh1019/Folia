@@ -17,7 +17,7 @@ const createSong = (fileName: string, patch: Partial<LocalSong> = {}): LocalSong
     ...patch,
 });
 
-// 专辑号排序按导入元数据里的专辑名分组，所以这些用例需要显式带上专辑名。
+// 專輯號排序按匯入後設資料裡的專輯名分組，所以這些用例需要顯式帶上專輯名。
 const createAlbumSong = (fileName: string, albumName: string, patch: Partial<LocalSong> = {}): LocalSong => {
     const song = createSong(fileName, patch);
     return { ...song, importedMetadata: { ...song.importedMetadata, albumName } };
@@ -72,7 +72,7 @@ describe('localSongSorting', () => {
         ]);
     });
 
-    // 没有专辑号的统一放最后面，降序也一样：缺一个号码不是「号码很小」，它在这个序里根本没有位置。
+    // 沒有專輯號的統一放最後面，降序也一樣：缺一個號碼不是「號碼很小」，它在這個序里根本沒有位置。
     it('keeps unnumbered tracks last in both directions', () => {
         const songs = [
             createSong('no-number-b.mp3'),
@@ -95,8 +95,8 @@ describe('localSongSorting', () => {
         ]);
     });
 
-    // 文件夹里混装多张专辑，或者在「全部歌曲」里选专辑号时，先按专辑分组再按音轨号，
-    // 否则每张专辑的第 1 轨会全挤在最前面。
+    // 資料夾裡混裝多張專輯，或者在「全部歌曲」裡選專輯號時，先按專輯分組再按音軌號，
+    // 否則每張專輯的第 1 軌會全擠在最前面。
     it('groups by album before track number', () => {
         const songs = [
             createAlbumSong('b1.mp3', 'Beta', { trackNumber: 1 }),
@@ -119,7 +119,7 @@ describe('localSongSorting', () => {
         ]);
     });
 
-    // 专辑归属以实体为准：调用方给出 entityId 时，同名的两张专辑不会被并成一组。
+    // 專輯歸屬以實體為準：呼叫方給出 entityId 時，同名的兩張專輯不會被併成一組。
     it('keeps same-named albums apart when the caller resolves album entities', () => {
         const songs = [
             createAlbumSong('b1.mp3', 'Greatest Hits', { id: 'b1', trackNumber: 1 }),
@@ -143,7 +143,7 @@ describe('localSongSorting', () => {
         ]);
     });
 
-    // 有音轨号但没有专辑名的曲目同样在这个序里没有位置，和缺号码的一样沉底。
+    // 有音軌號但沒有專輯名的曲目同樣在這個序裡沒有位置，和缺號碼的一樣沉底。
     it('keeps numbered tracks without an album name after the named albums', () => {
         const songs = [
             createSong('loose.mp3', { trackNumber: 1 }),
@@ -163,8 +163,8 @@ describe('localSongSorting', () => {
         ]);
     });
 
-    // 号码相同（多张碟各自从 1 开始而 discNumber 缺失，或者标签本身重复）时按文件名兜底，
-    // 保证排序稳定而不是看输入顺序。
+    // 號碼相同（多張碟各自從 1 開始而 discNumber 缺失，或者標籤本身重複）時按檔名兜底，
+    // 保證排序穩定而不是看輸入順序。
     it('falls back to the file name when two tracks claim the same number', () => {
         const songs = [
             createSong('b.mp3', { trackNumber: 1 }),
@@ -209,7 +209,7 @@ describe('localSongSorting', () => {
 describe('formatLocalAlbumTrackLabel', () => {
     it('names the track number on its own for a single-disc album', () => {
         expect(formatLocalAlbumTrackLabel(createSong('a.mp3', { trackNumber: 7 }))).toBe('7');
-        // discNumber 1 是绝大多数专辑的值，每行都挂个「1-」只是噪音
+        // discNumber 1 是絕大多數專輯的值，每行都掛個「1-」只是噪音
         expect(formatLocalAlbumTrackLabel(createSong('a.mp3', { trackNumber: 7, discNumber: 1 }))).toBe('7');
     });
 
@@ -219,7 +219,7 @@ describe('formatLocalAlbumTrackLabel', () => {
 
     it('is null when the file carries no number', () => {
         expect(formatLocalAlbumTrackLabel(createSong('a.mp3'))).toBeNull();
-        // 只有碟号没有音轨号，说不出这首是第几首
+        // 只有碟號沒有音軌號，說不出這首是第幾首
         expect(formatLocalAlbumTrackLabel(createSong('a.mp3', { discNumber: 2 }))).toBeNull();
     });
 });

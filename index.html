@@ -28,8 +28,8 @@
   }
 }
 </script>
-    <!-- 首屏加载遮罩：内联样式，随 HTML 首帧一起绘制，不等 index.css 与 JS bundle。
-         由 src/utils/appSplash.ts 在 React 挂载后淡出并移除。 -->
+    <!-- 首屏載入遮罩：內聯樣式，隨 HTML 首幀一起繪製，不等 index.css 與 JS bundle。
+         由 src/utils/appSplash.ts 在 React 掛載後淡出並移除。 -->
     <style>
       html,
       body {
@@ -59,11 +59,11 @@
         align-items: center;
         gap: 28px;
         opacity: 0;
-        /* 延迟淡入：命中缓存的秒开不会闪一下遮罩内容。 */
+        /* 延遲淡入：命中快取的秒開不會閃一下遮罩內容。 */
         animation: app-splash-in 420ms ease 180ms forwards;
       }
 
-      /* 四块色块拼成的 F（版型同 public/icon.svg，配色同 build/icon-color.svg）。
+      /* 四塊色塊拼成的 F（版型同 public/icon.svg，配色同 build/icon-color.svg）。
          容器按 250:340 的比例定宽，色块用百分比定位，跟着视口缩放。
          循环动画：色块从上到下一块接一块向右滑一格，整个 F 像履带一样往右爬；
          容器同时匀速向左退同样的距离，所以 F 留在原地、色块一直单向滑动，不走回头路。 */
@@ -74,7 +74,7 @@
         animation: app-splash-drift 2400ms linear infinite;
       }
 
-      /* 每块两个动画：位移一圈 2400ms，颜色四圈换完一轮（每滑一次换一个颜色）。 */
+      /* 每塊兩個動畫：位移一圈 2400ms，顏色四圈換完一輪（每滑一次換一個顏色）。 */
       #app-splash .app-splash-blocks span {
         position: absolute;
         border-radius: clamp(4px, 0.6vw, 6px);
@@ -125,7 +125,7 @@
         }
       }
 
-      /* 一圈里四块各向右滑 100/250 = 40% 的容器宽度，容器就向左退 40%，首尾相接。 */
+      /* 一圈裡四塊各向右滑 100/250 = 40% 的容器寬度，容器就向左退 40%，首尾相接。 */
       @keyframes app-splash-drift {
         from {
           transform: translateX(20%);
@@ -135,7 +135,7 @@
         }
       }
 
-      /* 位移是色块自身宽度的百分比，都等于容器宽度的 40%。 */
+      /* 位移是色塊自身寬度的百分比，都等於容器寬度的 40%。 */
       @keyframes app-splash-top-slide {
         0% {
           transform: translateX(0);
@@ -174,7 +174,7 @@
         }
       }
 
-      /* 位移是色块自身宽度的百分比，都等于容器宽度的 40%。 */
+      /* 位移是色塊自身寬度的百分比，都等於容器寬度的 40%。 */
       @keyframes app-splash-stem-slide {
         0%,
         25% {
@@ -215,7 +215,7 @@
         }
       }
 
-      /* 位移是色块自身宽度的百分比，都等于容器宽度的 40%。 */
+      /* 位移是色塊自身寬度的百分比，都等於容器寬度的 40%。 */
       @keyframes app-splash-middle-slide {
         0%,
         50% {
@@ -256,7 +256,7 @@
         }
       }
 
-      /* 位移是色块自身宽度的百分比，都等于容器宽度的 40%。 */
+      /* 位移是色塊自身寬度的百分比，都等於容器寬度的 40%。 */
       @keyframes app-splash-foot-slide {
         0%,
         75% {
@@ -303,7 +303,7 @@
           animation: none;
         }
 
-        /* 不动，保持拼好的 F。 */
+        /* 不動，保持拼好的 F。 */
         #app-splash .app-splash-blocks,
         #app-splash .app-splash-blocks span {
           animation: none;
@@ -325,8 +325,8 @@
     <script>
       (function () {
         try {
-          // 需要透明背景的入口不能盖遮罩：OBS 浏览器源会被直接推流捕获，
-          // Electron 的透明播放背景 / 壁纸窗口（main.cjs 传 splash=0）会在桌面上闪一个黑块。
+          // 需要透明背景的入口不能蓋遮罩：OBS 瀏覽器源會被直接推流捕獲，
+          // Electron 的透明播放背景 / 桌布視窗（main.cjs 傳 splash=0）會在桌面上閃一個黑塊。
           var params = new URLSearchParams(window.location.search);
           if (params.get('obs') === '1' || window.location.pathname === '/obs' || params.get('splash') === '0') {
             var splash = document.getElementById('app-splash');
@@ -336,7 +336,7 @@
             return;
           }
         } catch (error) {
-          // 探测失败时保留遮罩，React 挂载后仍会移除它。
+          // 探測失敗時保留遮罩，React 掛載後仍會移除它。
         }
       })();
     </script>

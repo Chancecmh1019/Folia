@@ -4,8 +4,8 @@ import { COMMAND_PALETTE_COMMANDS, isCommandPaletteCommandEnabled } from '../../
 import type { CommandPaletteContext } from '../../../src/components/command-palette/types';
 
 // test/unit/command-palette/artistCommands.test.ts
-// 歌手页的命令（P4.2）：只有歌手页注册了 artist surface 才出现，且只出现它此刻提供的动作（core 能力 ∩ suite 声明）；
-// 执行时把动作原样交给歌手页。
+// 歌手頁的命令（P4.2）：只有歌手頁註冊了 artist surface 才出現，且只出現它此刻提供的動作（core 能力 ∩ suite 宣告）；
+// 執行時把動作原樣交給歌手頁。
 
 const surfaceState = (availableActions: LibraryArtistSurfaceState['availableActions']): LibraryArtistSurfaceState => ({
     artistKey: 'online:probe-a:artist:1',

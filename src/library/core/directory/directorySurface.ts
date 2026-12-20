@@ -8,10 +8,10 @@ import type { LibraryDeclaredActions, LibraryHomeActionId } from '../suite/suite
 import { canRunDirectoryBatchAction } from './directoryBatch';
 
 // src/library/core/directory/directorySurface.ts
-// 目录的命令面板 surface 此刻提供哪些动作。批量动作与面板按钮同源（resolveDirectoryBatchCapabilities）：
-// 面板按钮不可点的时候，命令也不出现。「管理隐藏」只在没有批量的目录里有（两者在 GridMap 侧面板里互斥）。
-// 作用于焦点那一项的动作（隐藏焦点条目、导入根上的重扫 / 移除、恢复忽略目录）只在调用方给出焦点时才有：
-// 有焦点概念的目录（TUI 的列表）给，网格的 GridMap 不给（它用卡片与目录树上的按钮做这些）。
+// 目錄的命令面板 surface 此刻提供哪些動作。批次動作與面板按鈕同源（resolveDirectoryBatchCapabilities）：
+// 面板按鈕不可點的時候，命令也不出現。「管理隱藏」只在沒有批次的目錄裡有（兩者在 GridMap 側面板裡互斥）。
+// 作用於焦點那一項的動作（隱藏焦點條目、匯入根上的重掃 / 移除、恢復忽略目錄）只在呼叫方給出焦點時才有：
+// 有焦點概念的目錄（TUI 的列表）給，網格的 GridMap 不給（它用卡片與目錄樹上的按鈕做這些）。
 
 const SCOPE_COMMANDS: Array<[LibraryDirectorySurfaceActionId, 'play' | 'enqueue' | 'create-playlist' | 'remove']> = [
     ['play-selection', 'play'],
@@ -20,7 +20,7 @@ const SCOPE_COMMANDS: Array<[LibraryDirectorySurfaceActionId, 'play' | 'enqueue'
     ['remove-selection', 'remove'],
 ];
 
-/** 目录 surface 动作 → 首页 surface 的语义动作（suite 在 entry 的 home 声明里列的那套）。 */
+/** 目錄 surface 動作 → 首頁 surface 的語義動作（suite 在 entry 的 home 聲明裡列的那套）。 */
 export const DIRECTORY_SURFACE_ACTION_SOURCES: Readonly<Record<LibraryDirectorySurfaceActionId, LibraryHomeActionId>> = {
     'play-selection': 'directory-play-selection',
     'enqueue-selection': 'directory-enqueue-selection',
@@ -35,7 +35,7 @@ export const DIRECTORY_SURFACE_ACTION_SOURCES: Readonly<Record<LibraryDirectoryS
     'clear-ignore': 'directory-clear-ignore',
 };
 
-/** 目录 surface 的可用动作（固定顺序）。 */
+/** 目錄 surface 的可用動作（固定順序）。 */
 export const resolveDirectorySurfaceActions = ({
     capabilities,
     context,
@@ -44,16 +44,16 @@ export const resolveDirectorySurfaceActions = ({
     hasHideableItems,
     focused,
 }: {
-    /** 批量能力；目录没有批量（在线、Navidrome、本地歌单）时为 null。 */
+    /** 批次能力；目錄沒有批次（線上、Navidrome、本地歌單）時為 null。 */
     capabilities: LibraryDirectoryBatchCapabilities | null;
-    /** 当前批量范围（筛选后选中的条目与歌）。 */
+    /** 當前批次範圍（篩選後選中的條目與歌）。 */
     context: Pick<LibraryDirectoryBatchContext, 'items'>;
-    /** 筛选之后显示的条目数。 */
+    /** 篩選之後顯示的條目數。 */
     displayItemCount: number;
-    /** 会话里选中的条目数（含被筛掉的）。 */
+    /** 會話裡選中的條目數（含被篩掉的）。 */
     selectedItemCount: number;
     hasHideableItems: boolean;
-    /** 焦点那一项（只有有焦点概念的目录给）。 */
+    /** 焦點那一項（只有有焦點概念的目錄給）。 */
     focused?: LibraryDirectoryFocusedTarget | null;
 }): LibraryDirectorySurfaceActionId[] => {
     if (!capabilities) {
@@ -65,7 +65,7 @@ export const resolveDirectorySurfaceActions = ({
         .map(([command]) => command);
     if (displayItemCount > 0 && context.items.length < displayItemCount) actions.push('select-all');
     if (selectedItemCount > 0) actions.push('clear-selection');
-    // 根上的动作同一时间也只能做一个（与目录树上的按钮一样，进行中时不可用）。
+    // 根上的動作同一時間也只能做一個（與目錄樹上的按鈕一樣，進行中時不可用）。
     if (!capabilities.pending) {
         if (focused?.rootPath && capabilities.actions.includes('rescan-root')) actions.push('rescan-root');
         if (focused?.rootPath && capabilities.actions.includes('remove-root')) actions.push('remove-root');
@@ -74,7 +74,7 @@ export const resolveDirectorySurfaceActions = ({
     return actions;
 };
 
-/** 只留下渲染首页的那套 suite 声明了的动作（声明 ∩ core 判定，顺序按 actions）。 */
+/** 只留下渲染首頁的那套 suite 聲明瞭的動作（宣告 ∩ core 判定，順序按 actions）。 */
 export const filterDeclaredDirectorySurfaceActions = (
     actions: readonly LibraryDirectorySurfaceActionId[],
     declared: LibraryDeclaredActions,

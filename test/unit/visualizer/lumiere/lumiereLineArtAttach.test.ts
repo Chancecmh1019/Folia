@@ -3,7 +3,7 @@ import * as pixi from 'pixi.js';
 import { showLineArtLayer, type LineArtLayer } from '@/components/visualizer/lumiere/lineart/lineArt';
 
 // test/unit/visualizer/lumiere/lumiereLineArtAttach.test.ts
-// 藏起来的线稿组从显示树上摘下、出现时再挂回：挂回后的叠放次序必须与一直挂着时一样（按镜头顺序）。
+// 藏起來的線稿組從顯示樹上摘下、出現時再掛回：掛回後的疊放次序必須與一直掛著時一樣（按鏡頭順序）。
 
 const layersOf = (count: number) => Array.from({ length: count }, () => ({ view: new pixi.Container() }) as unknown as LineArtLayer);
 
@@ -16,7 +16,7 @@ describe('showLineArtLayer', () => {
         [0, 1, 2, 3].forEach(index => showLineArtLayer(holder, layers, index, false));
         expect(holder.children).toHaveLength(0);
 
-        // 乱序出现：后面的镜头先亮，前面的再插到它前面。
+        // 亂序出現：後面的鏡頭先亮，前面的再插到它前面。
         showLineArtLayer(holder, layers, 2, true);
         showLineArtLayer(holder, layers, 0, true);
         showLineArtLayer(holder, layers, 3, true);

@@ -12,12 +12,12 @@ import {
 import type { CollectionSyncPage } from './onlineCollectionSync.service';
 
 // src/library/core/collection/resource/onlineCollectionCache.service.ts
-// 在线集合曲目的本地缓存：键怎么拼、读回来怎么解析、什么时候算有效。原先散在 GridView 里。
+// 線上集合曲目的本地快取：鍵怎麼拼、讀回來怎麼解析、什麼時候算有效。原先散在 GridView 裡。
 //
-// 键的前缀 `playlist_tracks_` 不能动：歌词导出靠它找曲目名，缓存分类与清理按它归类，加入歌单
-// 后也按这个键作废。歌单的键保持原样；其余类型（专辑、每日推荐……）在 id 前加上类型，
-// 否则同一个 provider 下专辑与歌单同 id 时会互相覆盖。专辑没有曲目更新时间，原本就从不命中
-// 缓存，换键不丢任何东西。
+// 鍵的字首 `playlist_tracks_` 不能動：歌詞匯出靠它找曲目名，快取分類與清理按它歸類，加入歌單
+// 後也按這個鍵作廢。歌單的鍵保持原樣；其餘型別（專輯、每日推薦……）在 id 前加上型別，
+// 否則同一個 provider 下專輯與歌單同 id 時會互相覆蓋。專輯沒有曲目更新時間，原本就從不命中
+// 快取，換鍵不丟任何東西。
 
 export const ONLINE_TRACKS_CACHE_SCHEMA_VERSION = COLLECTION_TRACK_SNAPSHOT_SCHEMA_VERSION;
 
@@ -35,7 +35,7 @@ export type OnlineTracksCacheEntry = {
 type StoredOnlineTracks = Partial<OnlineTracksCacheEntry> | SongResult[];
 export type OnlineTracksCacheProgress = Pick<CollectionSyncPage<SongResult>, 'nextOffset' | 'hasMore' | 'total'>;
 
-/** 缓存键的 provider 内部分（不含 provider 命名空间）。 */
+/** 快取鍵的 provider 內部分（不含 provider 名稱空間）。 */
 export const resolveOnlineTracksCacheSuffix = (
     collection: Pick<OnlineTracksCacheIdentity, 'type' | 'id'>,
     currentUserId?: MediaId | null,
@@ -53,12 +53,12 @@ export const resolveOnlineTracksCacheKey = (
     currentUserId?: MediaId | null,
 ): string => getProviderCacheKey(collection.providerId, resolveOnlineTracksCacheSuffix(collection, currentUserId));
 
-/** 缓存快照对应的集合版本：曲目更新时间，没有就用集合更新时间；都没有为 0（永不命中）。 */
+/** 快取快照對應的集合版本：曲目更新時間，沒有就用集合更新時間；都沒有為 0（永不命中）。 */
 export const resolveOnlineTracksTargetTime = (
     collection: Pick<OnlineGridViewCollectionDescriptor, 'tracksUpdatedAt' | 'updatedAt'>,
 ): number => collection.tracksUpdatedAt || collection.updatedAt || 0;
 
-/** 解析存储里的值；旧版本直接存的数组视为没有快照时间。 */
+/** 解析儲存裡的值；舊版本直接存的陣列視為沒有快照時間。 */
 export const parseCachedOnlineTracks = (stored: StoredOnlineTracks | null | undefined): OnlineTracksCacheEntry => {
     if (Array.isArray(stored)) {
         return { tracks: stored, snapshotTime: 0, schemaVersion: 0 };
@@ -69,7 +69,7 @@ export const parseCachedOnlineTracks = (stored: StoredOnlineTracks | null | unde
     return { tracks: [], snapshotTime: 0, schemaVersion: 0 };
 };
 
-/** 只有快照时间与集合版本对得上、且结构版本是当前版本时，缓存才能直接用。 */
+/** 只有快照時間與集合版本對得上、且結構版本是當前版本時，快取才能直接用。 */
 export const isOnlineTracksCacheValid = (entry: OnlineTracksCacheEntry, targetTime: number): boolean => (
     readCollectionTrackSnapshot<SongResult>(entry, targetTime) !== null
 );
@@ -83,8 +83,8 @@ export const readOnlineTracksCache = async (
     return parseCachedOnlineTracks(stored);
 };
 
-/** 写一份快照。`snapshotTime` 与集合版本不一致的写入（例如本地删歌后）会让下次打开重新拉取。 */
-// 原始游标与 hasMore 必须随页保存；可见行数可能已去重或过滤，不能用来推断续传位置。
+/** 寫一份快照。`snapshotTime` 與集合版本不一致的寫入（例如本地刪歌后）會讓下次開啟重新拉取。 */
+// 原始游標與 hasMore 必須隨頁儲存；可見行數可能已去重或過濾，不能用來推斷續傳位置。
 export const writeOnlineTracksCache = (
     cacheKey: string,
     tracks: SongResult[],

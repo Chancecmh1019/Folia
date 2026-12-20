@@ -102,7 +102,7 @@ const REASONING_SUPPRESSION_ATTEMPTS = [
 // over-split (摘不下 and 盒子里 survive as one segment, which rule 3 already asked for) and English
 // output was byte-identical. Gemini gains the same way, 2.8 segments per line to 3.4.
 //
-// The bracket clause in rule 7 pays for itself: without it the added rules pull (拼图女孩) apart
+// The bracket clause in rule 7 pays for itself: without it the added rules pull (拼圖女孩) apart
 // into three segments.
 const SEGMENTATION_SYSTEM_PROMPT = [
   'You segment song lyrics into words for a typography engine.',

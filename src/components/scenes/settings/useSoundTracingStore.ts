@@ -2,10 +2,10 @@ import { create } from 'zustand';
 import { getStoredBoolean, getStoredString, setStoredBoolean, setStoredString } from '../../../stores/storagePrimitives';
 
 // src/components/scenes/settings/useSoundTracingStore.ts
-// 声线追踪的设置，所有场景共用：开不开、用耳机还是音箱听（用户自己选，不按设备猜）。默认关，用户自己打开。
-// 和场景的画面设置（useSceneSettingsStore）分开存。
+// 聲線追蹤的設定，所有場景共用：開不開、用耳機還是音箱聽（使用者自己選，不按裝置猜）。預設關，使用者自己開啟。
+// 和場景的畫面設定（useSceneSettingsStore）分開存。
 
-// 键名是这个功能叫「房间声音」时定的；用户已经存了值，所以不改名。
+// 鍵名是這個功能叫「房間聲音」時定的；使用者已經存了值，所以不改名。
 export const SOUND_TRACING_ENABLED_KEY = 'scene_room_sound';
 export const SOUND_TRACING_OUTPUT_KEY = 'scene_room_output';
 

@@ -2,16 +2,16 @@ import { expect, test, type Page } from '@playwright/test';
 import { installBaseState, localImportFixture, mockKugouApi, openApp, svgDataUrl } from './helpers/appFixtures';
 
 // test/ui/wallHandoff.spec.ts
-// 翻牌交接（设计稿 §7「进入队列」：资料库墙 bravais ↔ Lattice）在真实应用里的接缝：
-// - 进 / 出 Lattice 时两面墙确有重叠期（各自根节点的 data-wall-handoff = out / in），结束后只剩一面；
-// - 右下角工具按钮是 App 的 dock 里同一个节点，整个交接期间不重建、不挪位置；
-// - 降低动态效果时是短淡入淡出交叉（mode = fade），没有合缝 / 翻牌阶段；
-// - 透光档下 visualizer：进 Lattice 时窗关上（closing 结束）之前一直挂着、之后卸载；回来时窗打开（opening）之前已经挂上；
-//   实色档下整个交接都不挂；
-// - grid 下进出 Lattice 不走交接（没有任何 data-wall-handoff），Lattice 照旧整层淡出；
-// - 工具面板上方队列浮岛的开合偏好（useLatticeSettingsStore）两面墙共用：交接前后照旧展开；Lattice 的 go-home 翻牌回到 #home。
-// installBaseState 默认把所有动效面降级（截图基线要静止画面）；要看翻牌的用例把 lattice 与 collectionMorph 两面放开。
-// 每一帧的状态由页面里的 rAF 采样器记下来（交接只有一秒多，轮询会漏掉中间的阶段）。
+// 翻牌交接（設計稿 §7「進入佇列」：資料庫牆 bravais ↔ Lattice）在真實應用裡的接縫：
+// - 進 / 出 Lattice 時兩面牆確有重疊期（各自根節點的 data-wall-handoff = out / in），結束後只剩一面；
+// - 右下角工具按鈕是 App 的 dock 裡同一個節點，整個交接期間不重建、不挪位置；
+// - 降低動態效果時是短淡入淡出交叉（mode = fade），沒有合縫 / 翻牌階段；
+// - 透光檔下 visualizer：進 Lattice 時窗關上（closing 結束）之前一直掛著、之後解除安裝；回來時窗開啟（opening）之前已經掛上；
+//   實色檔下整個交接都不掛；
+// - grid 下進出 Lattice 不走交接（沒有任何 data-wall-handoff），Lattice 照舊整層淡出；
+// - 工具面板上方佇列浮島的開合偏好（useLatticeSettingsStore）兩面牆共用：交接前後照舊展開；Lattice 的 go-home 翻牌回到 #home。
+// installBaseState 預設把所有動效面降級（截圖基線要靜止畫面）；要看翻牌的用例把 lattice 與 collectionMorph 兩面放開。
+// 每一幀的狀態由頁面裡的 rAF 取樣器記下來（交接只有一秒多，輪詢會漏掉中間的階段）。
 
 test.use({ screenshot: 'only-on-failure' });
 
@@ -40,7 +40,7 @@ const boot = async (page: Page, { suite, look = null, motion }: { suite: 'bravai
     await page.addInitScript(([suiteId, wallLook, fullMotion]) => {
         localStorage.setItem('library_suite', suiteId as string);
         if (wallLook) localStorage.setItem('library_wall_look', wallLook as string);
-        // 信息条始终透明 2026-10-09 起默认开；这里的用例按「实色墙 = 实色缝」写，显式关掉。
+        // 資訊條始終透明 2026-10-09 起預設開；這裡的用例按「實色牆 = 實色縫」寫，顯式關掉。
         localStorage.setItem('library_wall_seam_clear', 'false');
         if (fullMotion) {
             localStorage.removeItem('reduce_motion_lattice');
@@ -51,7 +51,7 @@ const boot = async (page: Page, { suite, look = null, motion }: { suite: 'bravai
     await openApp(page);
 };
 
-/** 队列里放 24 首（带封面），第一首在播：Lattice 有海报，进 Lattice 时正在播放那首展开。 */
+/** 佇列裡放 24 首（帶封面），第一首在播：Lattice 有海報，進 Lattice 時正在播放那首展開。 */
 const seedQueue = (page: Page) => page.evaluate(async (covers) => {
     const path = '/src/stores/usePlaybackStore.ts';
     const { usePlaybackStore } = await import(/* @vite-ignore */ path);
@@ -77,7 +77,7 @@ const bravaisSettled = async (page: Page) => {
     await expect(stage(page)).not.toHaveAttribute('data-bravais-settling', /.*/, { timeout: 15_000 });
 };
 
-/** 开始逐帧采样（记下此刻的工具按钮节点，之后每帧比对是不是同一个）。 */
+/** 開始逐幀取樣（記下此刻的工具按鈕節點，之後每幀比對是不是同一個）。 */
 const startSampling = (page: Page) => page.evaluate(() => {
     const w = window as unknown as { __handoffSamples: unknown[]; __handoffStop: boolean; __handoffTools: Element | null };
     w.__handoffSamples = [];
@@ -136,7 +136,7 @@ test('[bravais] entering and leaving Lattice flips one wall into the other, with
     await expect(page.locator('.lattice-tools')).toHaveCount(1);
     const before = await toolsRect(page);
 
-    // 进 Lattice。
+    // 進 Lattice。
     await startSampling(page);
     await setView(page, 'lattice');
     await expect(stage(page)).toHaveCount(0, { timeout: 10_000 });
@@ -146,7 +146,7 @@ test('[bravais] entering and leaving Lattice flips one wall into the other, with
     expect(overlapIn.length).toBeGreaterThan(0);
     expect(new Set(samples.map(sample => sample.homePhase))).toEqual(new Set(['closing', 'flipping', null]));
     expect(samples.every(sample => sample.homeMode === null || sample.homeMode === 'flip')).toBe(true);
-    // 合缝的那一段 Lattice 已经挂着、海报侧立着等；翻完只剩 Lattice。
+    // 合縫的那一段 Lattice 已經掛著、海報側立著等；翻完只剩 Lattice。
     expect(overlapIn.some(sample => sample.homePhase === 'closing' && sample.posters > 0)).toBe(true);
     const last = samples[samples.length - 1];
     expect(last).toMatchObject({ stage: 0, lattice: 1, latticeRole: null });
@@ -163,7 +163,7 @@ test('[bravais] entering and leaving Lattice flips one wall into the other, with
     const overlapOut = samples.filter(sample => sample.homeRole === 'in' && sample.latticeRole === 'out');
     expect(overlapOut.length).toBeGreaterThan(0);
     expect(overlapOut.some(sample => sample.homePhase === 'flipping')).toBe(true);
-    // Lattice 在翻完时卸载（AnimatePresence 的零时长退场要一两帧），缝张开（opening）的其余时间只剩资料库墙。
+    // Lattice 在翻完時解除安裝（AnimatePresence 的零時長退場要一兩幀），縫張開（opening）的其餘時間只剩資料庫牆。
     const opening = samples.filter(sample => sample.homePhase === 'opening');
     expect(opening.length).toBeGreaterThan(0);
     expect(opening.filter(sample => sample.lattice > 0).every(sample => sample.t - opening[0].t < 120)).toBe(true);
@@ -179,7 +179,7 @@ test('[bravais] the tools panel goes to Lattice through the host entry: the same
     await bravaisSettled(page);
     const before = await toolsRect(page);
 
-    // 工具面板顶部「前往 Lattice」：宿主的 onOpenLattice（首页工具格「队列拼贴」同一个入口），面板先收起。
+    // 工具面板頂部「前往 Lattice」：宿主的 onOpenLattice（首頁工具格「佇列拼貼」同一個入口），面板先收起。
     await page.getByRole('button', { name: 'Wall tools', exact: true }).click();
     const lattice = page.getByRole('menu', { name: 'Wall tools', exact: true }).locator('[data-wall-tools-quick="open-lattice"]');
     await expect(lattice).toHaveAccessibleName('Go to Lattice');
@@ -206,7 +206,7 @@ test('[bravais] with reduced motion the walls cross-fade instead of flipping', a
     let samples = await stopSampling(page);
     let overlap = samples.filter(sample => sample.homeRole === 'out' && sample.latticeRole === 'in');
     expect(overlap.length).toBeGreaterThan(0);
-    // 没有合缝、没有翻牌：等 Lattice 画出来（closing）之后整层淡入（flipping 这一段就是 0.18s 的交叉）。
+    // 沒有合縫、沒有翻牌：等 Lattice 畫出來（closing）之後整層淡入（flipping 這一段就是 0.18s 的交叉）。
     expect(overlap.every(sample => sample.homeMode === 'fade')).toBe(true);
     const crossFade = overlap.filter(sample => sample.homePhase === 'flipping');
     expect(crossFade.length).toBeGreaterThan(0);
@@ -238,7 +238,7 @@ test('[bravais] a see-through wall keeps the visualizer until its windows close,
     const closing = samples.filter(sample => sample.homePhase === 'closing');
     expect(closing.length).toBeGreaterThan(0);
     expect(closing.every(sample => sample.visualizer)).toBe(true);
-    // 开翻之后（窗已经关上）卸载，翻完更不挂。
+    // 開翻之後（窗已經關上）解除安裝，翻完更不掛。
     expect(samples.filter(sample => sample.homePhase === 'flipping').some(sample => !sample.visualizer)).toBe(true);
     expect(samples[samples.length - 1].visualizer).toBe(false);
 
@@ -283,7 +283,7 @@ test('[grid] entering and leaving Lattice keeps the old fade and never starts a 
     await expect(page.locator('.lattice-poster').first()).toBeVisible();
     await page.waitForTimeout(400);
     await setView(page, 'home');
-    // Lattice 照旧整层淡出 0.62s：切回首页 0.2s 后它还在，透明度在往下走。
+    // Lattice 照舊整層淡出 0.62s：切回首頁 0.2s 後它還在，透明度在往下走。
     await page.waitForTimeout(200);
     const fading = await page.locator('[data-wall-handoff-layer="lattice"]').evaluate(node => Number(getComputedStyle(node).opacity));
     expect(fading).toBeGreaterThan(0);
@@ -313,7 +313,7 @@ test('[bravais] entering Lattice from the playing focus card lands Lattice\'s op
     await expect(page.locator('.bravais-tile[data-library-entry]').first()).toBeAttached();
     await expect(stage(page)).not.toHaveAttribute('data-bravais-settling', /.*/, { timeout: 15_000 });
 
-    // 屏幕中部的一首：点开聚焦卡、立即播放（留在原处），再把「播放后进入的视图」换成 Lattice。
+    // 螢幕中部的一首：點開聚焦卡、立即播放（留在原處），再把「播放後進入的檢視」換成 Lattice。
     const slot = await page.evaluate(() => {
         const seamRect = document.querySelector('[data-bravais-seam]')?.getBoundingClientRect();
         const fits = (rect: DOMRect) => rect.left > 200 && rect.top > 120
@@ -327,7 +327,7 @@ test('[bravais] entering Lattice from the playing focus card lands Lattice\'s op
     const card = page.locator('[data-bravais-expanded]');
     await expect(card).toHaveCount(1);
     await card.locator('[data-bravais-action="play"]').click();
-    // 播放是异步的（本地文件）：等它真的开始了再改设置，免得「播放后进入的视图」读到新值、直接跳去 Lattice。
+    // 播放是非同步的（本地檔案）：等它真的開始了再改設定，免得「播放後進入的檢視」讀到新值、直接跳去 Lattice。
     await expect.poll(() => page.evaluate(async () => {
         const path = '/src/stores/usePlaybackStore.ts';
         const { usePlaybackStore } = await import(/* @vite-ignore */ path);
@@ -343,7 +343,7 @@ test('[bravais] entering Lattice from the playing focus card lands Lattice\'s op
     await expect(stage(page)).not.toHaveAttribute('data-bravais-settling', /.*/, { timeout: 15_000 });
     await page.waitForTimeout(700);
 
-    // 合缝之后（两半墙靠拢，卡片会挪）首页墙报上来的那张卡（会话的 align.card），就是 Lattice 展开的海报要落的位置。
+    // 合縫之後（兩半牆靠攏，卡片會挪）首頁牆報上來的那張卡（會話的 align.card），就是 Lattice 展開的海報要落的位置。
     await page.evaluate(async () => {
         const path = '/src/stores/useWallHandoffStore.ts';
         const { useWallHandoffStore } = await import(/* @vite-ignore */ path);
@@ -363,7 +363,7 @@ test('[bravais] entering Lattice from the playing focus card lands Lattice\'s op
     await expect(stage(page)).toHaveCount(0, { timeout: 10_000 });
     const poster = page.locator('.lattice-poster.is-expanded');
     await expect(poster).toHaveCount(1);
-    // 海报的展开弹簧放完再量（它的 transform 里没有翻牌的透视之后就是落定的样子）。
+    // 海報的展開彈簧放完再量（它的 transform 裡沒有翻牌的透視之後就是落定的樣子）。
     await expect.poll(() => poster.evaluate(node => node.style.transform.includes('perspective'))).toBe(false);
     await page.waitForTimeout(400);
     const latticeCard = await poster.evaluate(node => {
@@ -379,19 +379,19 @@ test('[bravais] the queue island stays open across the handoff, and the Lattice 
     await boot(page, { suite: 'bravais', look: 'solid', motion: 'full' });
     await seedQueue(page);
     await bravaisSettled(page);
-    // 同一颗按钮，名字随墙变（资料库墙「Wall tools」、Lattice「Lattice tools」）。
+    // 同一顆按鈕，名字隨牆變（資料庫牆「Wall tools」、Lattice「Lattice tools」）。
     const tools = page.getByRole('button', { name: /^(Wall|Lattice) tools$/ });
     const panel = page.getByRole('menu', { name: /^(Wall|Lattice) tools$/ });
     const island = page.getByRole('region', { name: 'Play queue', exact: true });
 
-    // 资料库墙上展开浮岛，再收起面板（偏好记着展开）。
+    // 資料庫牆上展開浮島，再收起面板（偏好記著展開）。
     await tools.click();
     await panel.locator('[data-wall-tools-quick="queue"]').click();
     await expect(island).toBeVisible();
     await tools.click();
     await expect(island).toHaveCount(0);
 
-    // 进 Lattice：同一颗按钮，打开面板时浮岛照旧展开。
+    // 進 Lattice：同一顆按鈕，打開面板時浮島照舊展開。
     await setView(page, 'lattice');
     await expect(stage(page)).toHaveCount(0, { timeout: 10_000 });
     await expect(latticeRoot(page)).not.toHaveAttribute('data-wall-handoff', /.*/);
@@ -400,7 +400,7 @@ test('[bravais] the queue island stays open across the handoff, and the Lattice 
     await expect(panel.locator('[data-wall-tools-quick="queue"]')).toHaveAttribute('aria-expanded', 'true');
     await expect(island.locator('.lattice-tools-island-heading')).toHaveText('Play queue · 24 songs');
 
-    // Lattice 的「回到主页」：翻牌回资料库墙，hash 回到 #home；面板收起，偏好仍是展开。
+    // Lattice 的「回到主頁」：翻牌回資料庫牆，hash 回到 #home；面板收起，偏好仍是展開。
     await panel.locator('[data-wall-tools-quick="go-home"]').click();
     await expect(latticeRoot(page)).toHaveCount(0, { timeout: 10_000 });
     await expect(stage(page)).not.toHaveAttribute('data-wall-handoff', /.*/, { timeout: 10_000 });

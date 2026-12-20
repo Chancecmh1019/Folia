@@ -2,35 +2,35 @@ import { create } from 'zustand';
 import type { LibraryBrowseSession } from './session.contract';
 
 // src/library/core/shared/useLibraryBrowseSessionStore.ts
-// 集合的浏览会话：筛选词和语义焦点（条目键）。跨 renderer 保留——从网格切到列表再切回来，
-// 筛选和「看到哪首」都还在。布局坐标（网格的拖拽位置）不在这里，由各 renderer 自己存。
+// 集合的瀏覽會話：篩選詞和語義焦點（條目鍵）。跨 renderer 保留——從網格切到列表再切回來，
+// 篩選和「看到哪首」都還在。佈局座標（網格的拖拽位置）不在這裡，由各 renderer 自己存。
 //
-// 只在内存里：页面刷新本来就不会恢复打开的集合（启动时会替换掉历史记录）。会话按集合身份分开，
-// 返回按钮会清掉它（与原先清掉网格恢复记录一致），Escape 与浏览器后退则保留。P4.5 起「返回按钮 = 完成」由宿主
-// 统一执行（library/app 的 GridViewOverlayHost：清会话 + 让每套 suite 忘掉布局记录），不再写在各 suite 的按钮里。
+// 只在記憶體裡：頁面重新整理本來就不會恢復開啟的集合（啟動時會替換掉歷史記錄）。會話按集合身份分開，
+// 返回按鈕會清掉它（與原先清掉網格恢復記錄一致），Escape 與瀏覽器後退則保留。P4.5 起「返回按鈕 = 完成」由宿主
+// 統一執行（library/app 的 GridViewOverlayHost：清會話 + 讓每套 suite 忘掉佈局記錄），不再寫在各 suite 的按鈕裡。
 //
-// 清掉之后，正在离开的那一层卸载时可能还想把焦点写回（TUI 的卸载写回）：每次清会话把这个键的「代」加一，
-// 离开时的写回带着挂载时的代（getLibrarySessionGeneration），代变了就不写，免得把刚清掉的会话又写出来。
+// 清掉之後，正在離開的那一層解除安裝時可能還想把焦點寫回（TUI 的解除安裝寫回）：每次清會話把這個鍵的「代」加一，
+// 離開時的寫回帶著掛載時的代（getLibrarySessionGeneration），代變了就不寫，免得把剛清掉的會話又寫出來。
 
 const MAX_SESSIONS = 32;
 
-/** 每个会话键被清过几次（「完成」一次加一）；只在内存里，不进 store 状态（不触发订阅者）。 */
+/** 每個會話鍵被清過幾次（「完成」一次加一）；只在記憶體裡，不進 store 狀態（不觸發訂閱者）。 */
 const sessionGenerations = new Map<string, number>();
 
-/** 这个会话键现在的代。离开时的写回先比一比：挂载以来被清过（用户点了返回按钮），就不写。 */
+/** 這個會話鍵現在的代。離開時的寫回先比一比：掛載以來被清過（使用者點了返回按鈕），就不寫。 */
 export const getLibrarySessionGeneration = (sessionKey: string): number => sessionGenerations.get(sessionKey) ?? 0;
 const EMPTY_SESSION: LibraryBrowseSession = { query: '', focusedEntryKey: null };
 
 type LibraryBrowseSessionState = {
     sessions: Record<string, LibraryBrowseSession>;
-    /** 最近使用在后；超过上限时从前面丢。 */
+    /** 最近使用在後；超過上限時從前面丟。 */
     order: string[];
     setQuery: (sessionKey: string, query: string) => void;
     setFocusedEntry: (sessionKey: string, focusedEntryKey: string | null) => void;
     clearSession: (sessionKey: string) => void;
 };
 
-// 写一条会话并把它挪到最近使用的位置；超出上限时丢掉最久没用的。
+// 寫一條會話並把它挪到最近使用的位置；超出上限時丟掉最久沒用的。
 const writeSession = (
     state: Pick<LibraryBrowseSessionState, 'sessions' | 'order'>,
     sessionKey: string,
@@ -57,7 +57,7 @@ export const useLibraryBrowseSessionStore = create<LibraryBrowseSessionState>((s
         set(state => writeSession(state, sessionKey, { focusedEntryKey }));
     },
     clearSession: (sessionKey) => {
-        // 没有会话也要换代：正在离开的那一层可能马上就要写回焦点。
+        // 沒有會話也要換代：正在離開的那一層可能馬上就要寫回焦點。
         sessionGenerations.set(sessionKey, getLibrarySessionGeneration(sessionKey) + 1);
         if (!get().sessions[sessionKey]) return;
         set(state => {
@@ -72,11 +72,11 @@ export const getLibraryBrowseSession = (sessionKey: string): LibraryBrowseSessio
     useLibraryBrowseSessionStore.getState().sessions[sessionKey] ?? EMPTY_SESSION
 );
 
-// renderer 把「当前看到哪首」写回会话的时机：网格只在点卡片、嵌套跳转时持久化焦点，切 renderer
-// 之前要额外问它一次。每个会话只认最后注册的那个 renderer，旧实例卸载时不会注销新实例。
+// renderer 把「當前看到哪首」寫回會話的時機：網格只在點卡片、巢狀跳轉時持久化焦點，切 renderer
+// 之前要額外問它一次。每個會話只認最後註冊的那個 renderer，舊例項解除安裝時不會登出新例項。
 const sessionFlushers = new Map<string, () => void>();
 
-/** 注册「把焦点写回会话」的回调，返回注销函数。 */
+/** 註冊「把焦點寫回會話」的回撥，返回登出函式。 */
 export const registerLibrarySessionFlush = (sessionKey: string, flush: () => void): (() => void) => {
     sessionFlushers.set(sessionKey, flush);
     return () => {

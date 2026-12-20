@@ -4,12 +4,12 @@ import { appendUniqueByKey } from '../collectionPaging';
 // Background paging for large online collections (GridView fills the rest after the first page).
 // (Moved from components/folia-grid: the paging loop is collection IO, not grid presentation.)
 //
-// 进度按上游的原始 offset 推进，而不是按去重后的条数：上游歌单里可能有重复条目，
-// 拿去重后的长度去比 total 永远到不了终点，只能白跑请求直到撞上安全上限。
-// 单页失败先按退避重试，还失败才把中断点交回调用方，由界面决定怎么展示和续传。
-// 什么时候停：上游这一页说没有了，或者读到了上游自己答出的总数（upstreamTotal，首页回答里带的）。传进来的
-// total 多半是集合描述里记的曲目数，可能早已过期（曲目页不带总数的平台，歌单记着 150 首、实际 200 首时，按它
-// 停就只剩第一页），不拿它提前结束；它只用来兜底：读过了它，翻来的一页又没有新条目，说明上游在原地打转，这时才停。
+// 進度按上游的原始 offset 推進，而不是按去重後的條數：上游歌單裡可能有重複條目，
+// 拿去重後的長度去比 total 永遠到不了終點，只能白跑請求直到撞上安全上限。
+// 單頁失敗先按退避重試，還失敗才把中斷點交回呼叫方，由介面決定怎麼展示和續傳。
+// 什麼時候停：上游這一頁說沒有了，或者讀到了上游自己答出的總數（upstreamTotal，首頁回答裡帶的）。傳進來的
+// total 多半是集合描述裡記的曲目數，可能早已過期（曲目頁不帶總數的平臺，歌單記著 150 首、實際 200 首時，按它
+// 停就只剩第一頁），不拿它提前結束；它只用來兜底：讀過了它，翻來的一頁又沒有新條目，說明上游在原地打轉，這時才停。
 
 export type CollectionSyncPage<T> = {
     items: T[];
@@ -45,14 +45,14 @@ export type CollectionSyncOptions<T> = {
     shouldRetry?: (error: unknown) => boolean;
 };
 
-/** 打开时先取的那一页；够首屏铺满，又不至于让大歌单的首次请求太慢。 */
+/** 開啟時先取的那一頁；夠首屏鋪滿，又不至於讓大歌單的首次請求太慢。 */
 export const ONLINE_COLLECTION_FIRST_PAGE_SIZE = 150;
-/** 后台补页每次取的条数。 */
+/** 後臺補頁每次取的條數。 */
 export const ONLINE_COLLECTION_BACKGROUND_PAGE_SIZE = 1000;
 
 export const COLLECTION_SYNC_PAGE_INTERVAL_MS = 100;
 export const COLLECTION_SYNC_RETRY_DELAYS_MS = [500, 1500, 4000] as const;
-// 最后的兜底：上游一直说还有、每页又都有新条目时，翻到这么多页为止。
+// 最後的兜底：上游一直說還有、每頁又都有新條目時，翻到這麼多頁為止。
 const MAX_PAGES = 1000;
 
 const defaultWait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
@@ -93,9 +93,9 @@ export const syncRemainingCollectionPages = async <T>(
     let offset = options.startOffset;
     let whole = false;
 
-    // 补页只在上一页说了「还有」时才开始（首页、缓存里记着 hasMore、续传）；之后每页说没有了就停（见循环末尾）。
-    // 这里只按上游答出的总数先停（恰好整页时不再多发一次越界请求）；集合描述里记的 total 不算：offset 已经到了
-    // 旧的总数，上游却还说有，就再读一页。
+    // 補頁只在上一頁說了「還有」時才開始（首頁、快取裡記著 hasMore、續傳）；之後每頁說沒有了就停（見迴圈末尾）。
+    // 這裡只按上游答出的總數先停（恰好整頁時不再多發一次越界請求）；集合描述裡記的 total 不算：offset 已經到了
+    // 舊的總數，上游卻還說有，就再讀一頁。
     for (let pageIndex = 0; pageIndex < MAX_PAGES; pageIndex++) {
         if (upstreamTotal !== undefined && offset >= upstreamTotal) break;
         await wait(COLLECTION_SYNC_PAGE_INTERVAL_MS);
@@ -121,8 +121,8 @@ export const syncRemainingCollectionPages = async <T>(
         options.onPage(items, offset, page.hasMore);
 
         if (!page.hasMore || offset <= previousOffset) break;
-        // 一整页都是旧条目，通常说明上游忽略了 offset，继续翻只会原地打转。总数之内的一页可能恰好全是重复的
-        // 条目，照读；没有总数或已经读过总数时就停。
+        // 一整頁都是舊條目，通常說明上游忽略了 offset，繼續翻只會原地打轉。總數之內的一頁可能恰好全是重複的
+        // 條目，照讀；沒有總數或已經讀過總數時就停。
         if ((total === undefined || offset >= total) && items.length === previousLength) break;
     }
 

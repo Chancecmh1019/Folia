@@ -2,7 +2,7 @@
 
 [繁體中文](local-library-management.md) · **English** · [日本語](local-library-management.ja.md) · [한국어](local-library-management.ko.md)
 
-Folia indexes local tracks for browsing, playback, organization, and playlists. Scanning does not upload the original audio to a Folia service. If online enrichment is on, searches may still send terms such as track titles to configured providers. Browser import and playback depend on the environment; the [public Web preview](../README.en.md#downloads-and-release-status) is not a released native installer.
+Folia indexes local tracks for browsing, playback, organization, and playlists. Scanning does not upload the original audio to a Folia service. If online enrichment is on, searches may still send terms such as track titles to configured providers. Browser import and playback depend on the environment; the [public Web preview](../README.en.md#choose-your-edition) is not a released native installer.
 
 ## Import, rescan, and restore access
 

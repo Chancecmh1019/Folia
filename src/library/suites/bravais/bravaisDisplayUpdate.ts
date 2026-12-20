@@ -3,11 +3,11 @@ import type { BravaisLayer } from './bravaisLayer';
 import { detectRemovedEntries } from './bravaisRemoval';
 
 // src/library/suites/bravais/bravaisDisplayUpdate.ts
-// 同一层的数据更新（加载、补页、过滤、排序、移除、正在播放换了）该怎么换上墙，纯规则：
-// - refresh：墙上的内容规则没变（只是缝里的东西、回调、正在播放 / 队列标记变了），不比较、不翻牌；
-// - filter：进出有限态或过滤词变了——屏内内容变了的 slot 都翻，从缝的两侧边缘开始（设计稿 §7 转场表）；
-// - removal：一次移除——先把消失的条目翻成墙面、翻完再换上新数据（展示层按住旧帧，bravaisRemoval）；
-// - update：其余（数据到达、补页、排序、换日期、重新拉取）只翻变了的 slot，从起点磁贴或缝开始。
+// 同一層的資料更新（載入、補頁、過濾、排序、移除、正在播放換了）該怎麼換上牆，純規則：
+// - refresh：牆上的內容規則沒變（只是縫裡的東西、回撥、正在播放 / 佇列標記變了），不比較、不翻牌；
+// - filter：進出有限態或過濾詞變了——屏內內容變了的 slot 都翻，從縫的兩側邊緣開始（設計稿 §7 轉場表）；
+// - removal：一次移除——先把消失的條目翻成牆面、翻完再換上新資料（展示層按住舊幀，bravaisRemoval）；
+// - update：其餘（資料到達、補頁、排序、換日期、重新拉取）只翻變了的 slot，從起點磁貼或縫開始。
 
 export type BravaisDataUpdate =
     | { kind: 'refresh' }

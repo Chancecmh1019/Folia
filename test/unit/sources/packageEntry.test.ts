@@ -5,9 +5,9 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { packageEntry } from '../../../dev/sources/dependencies.mjs';
 
 // test/unit/sources/packageEntry.test.ts
-// dev/sources/dependencies.mjs 的 packageEntry：vendor 文件的入口和 file: 包按它找文件。子路径写在 exports 里的包
-// （googlevideo/sabr-stream、bgutils-js/botguard，YouTube Music 的 main 入口用到）按 exports 找，exports 里没有的子路径
-// 仍是包目录下的那个文件。
+// dev/sources/dependencies.mjs 的 packageEntry：vendor 檔案的入口和 file: 包按它找檔案。子路徑寫在 exports 裡的包
+// （googlevideo/sabr-stream、bgutils-js/botguard，YouTube Music 的 main 入口用到）按 exports 找，exports 裡沒有的子路徑
+// 仍是包目錄下的那個檔案。
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'folia-package-entry-'));
 afterAll(() => { fs.rmSync(dir, { recursive: true, force: true }); });

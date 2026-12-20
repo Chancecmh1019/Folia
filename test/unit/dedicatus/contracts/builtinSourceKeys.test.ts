@@ -4,8 +4,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // test/unit/dedicatus/contracts/builtinSourceKeys.test.ts
-// D507：内建音源的可信表（electron/modSystem/builtinSources.cjs 的 storeKeys）写的键，就是各平台自己的常量。
-// 表里的键是手写的：平台改了常量而表没跟着改，这个平台的会话就不再算它自己的。
+// D507：內建音源的可信表（electron/modSystem/builtinSources.cjs 的 storeKeys）寫的鍵，就是各平臺自己的常量。
+// 表裡的鍵是手寫的：平臺改了常量而表沒跟著改，這個平臺的會話就不再算它自己的。
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '../../../..');
@@ -17,12 +17,12 @@ const constant = (file: string, name: string) => {
     return value;
 };
 
-/** 每个平台的键在哪个文件的哪个常量里。 */
+/** 每個平臺的鍵在哪個檔案的哪個常量裡。 */
 const KEY_CONSTANTS: Record<string, Array<[file: string, name: string]>> = {
     kugou: [['sources/kugou/main/kugouApiBridge.cjs', 'SESSION_KEY'], ['sources/kugou/main/kugouApiBridge.cjs', 'LEGACY_SESSION_KEY']],
     qq: [['sources/qq/main/qqAuthSessionRepository.cjs', 'SESSION_KEY']],
     bodian: [['sources/bodian/main/session.cjs', 'SESSION_KEY'], ['sources/bodian/main/session.cjs', 'DEVICE_KEY']],
-    // 已退役的内建音源：移除提示读、清的是同样两个键。
+    // 已退役的內建音源：移除提示讀、清的是同樣兩個鍵。
     qishui: [['electron/qishuiRetiredNotice.cjs', 'QISHUI_SESSION_KEY'], ['electron/qishuiRetiredNotice.cjs', 'QISHUI_DEVICE_KEY']],
     ytm: [['sources/ytm/main/session.cjs', 'SESSION_KEY'], ['sources/ytm/main/webSignIn.cjs', 'WEB_SESSION_KEY']],
     spotify: [

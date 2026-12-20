@@ -1,13 +1,13 @@
 // .github/scripts/triage/lib/parse-issue.mjs
-// 从 issue 标题和正文里提取确定性事实：模板类型、版本号、部署类型、报错、QR 诊断、是否为空、平台请求等。
-// 这些事实决定追问和关闭，不依赖 LLM。
+// 從 issue 標題和正文裡提取確定性事實：模板型別、版本號、部署型別、報錯、QR 診斷、是否為空、平臺請求等。
+// 這些事實決定追問和關閉，不依賴 LLM。
 
 import { stripHtmlComments } from './sanitize.mjs';
 
 const QR_TITLE = /^\s*\[QR login\]\s*(\w+)\s+login failed/i;
 const QR_HEADING = '### Folia QR login diagnostics';
 
-// 从模板文件内容里取出可比对的行（去掉 front matter 和空行），用于识别「没改过的模板文字」。
+// 從模板檔案內容裡取出可比對的行（去掉 front matter 和空行），用於識別「沒改過的模板文字」。
 // Older reports keep their original headings after the public templates are localized.
 const LEGACY_ISSUE_TEMPLATE_HEADINGS = [
     '**需求描述**', '**建议方案**', '**可替代方案**',
@@ -42,10 +42,10 @@ export function parseQr(title, body) {
     const text = String(body ?? '');
     const hasDiagnostics = text.includes(QR_HEADING);
     if (!titleMatch && !hasDiagnostics) return null;
-    // 正文和补充评论里可能有多份报告，取最后一份的字段。
+    // 正文和補充評論裡可能有多份報告，取最後一份的欄位。
     const line = key => [...text.matchAll(new RegExp(`^${key}:\\s*(.+)$`, 'gm'))].at(-1)?.[1].trim() ?? null;
     const appVersion = line('app');
-    // build 行：official / self-hosted <平台> / unofficial (owner/repo@commit)；0.7.17 及更早的报告没有这一行，为 null。
+    // build 行：official / self-hosted <平臺> / unofficial (owner/repo@commit)；0.7.17 及更早的報告沒有這一行，為 null。
     const build = /^(official|self-hosted|unofficial)\b/.exec(line('build') ?? '')?.[1] ?? null;
     return {
         provider: (line('provider')?.split(/\s/)[0] ?? titleMatch?.[1] ?? '').toLowerCase() || null,
@@ -57,7 +57,7 @@ export function parseQr(title, body) {
     };
 }
 
-// 去掉模板原文、示例、标题行、隐藏注释和 QR 诊断块后剩下的「用户真正写的内容」。
+// 去掉模板原文、示例、標題行、隱藏註釋和 QR 診斷塊後剩下的「使用者真正寫的內容」。
 export function effectiveText(body, templateLines) {
     const withoutQr = stripHtmlComments(body).replace(/### Folia QR login diagnostics\s*```[\s\S]*?```/g, '');
     return withoutQr
@@ -79,7 +79,7 @@ const VERSION_PATTERNS = [
     /^app:\s*(\d+\.\d+\.\d+(?:-[\w.]+)?)/m,
     /版本[号]?\s*[:：]?\s*v?(\d+\.\d+\.\d+(?:-[\w.]+)?)/,
     /\bv(\d+\.\d+\.\d+(?:-[\w.]+)?)\b/,
-    // Folia 仍是 0.x：裸写的 `0.7.13beta` 也算；前后不能再接 `.数字`，避免把 IP 当成版本号。
+    // Folia 仍是 0.x：裸寫的 `0.7.13beta` 也算；前後不能再接 `.數字`，避免把 IP 當成版本號。
     /(?<![\w./])(0\.\d{1,2}\.\d{1,3})(?!\.?\d)/,
 ];
 
@@ -115,7 +115,7 @@ export function hasErrorLog(text) {
         || /^\s*at\s+\S+.*:\d+/m.test(text);
 }
 
-// 去掉代码块、图片后的正文长度，用来判断是否值得生成 TL;DR。
+// 去掉程式碼塊、圖片後的正文長度，用來判斷是否值得生成 TL;DR。
 export function proseLength(text) {
     return String(text ?? '')
         .replace(/```[\s\S]*?```/g, '')
@@ -130,7 +130,7 @@ const REQUEST_VERBS = /支持|接入|添加|加个|加入|增加|适配|对接|�
 const REMOVAL_WORDS = /移除|去掉|去除|删除|删掉|拿掉|不接|不要|不需要|不含|关闭|禁用|remove|without|disable/i;
 const isHeadingLine = line => /^\s*#{1,6}\s+\S/.test(line) || /^\s*\*\*[^*]+\*\*\s*[:：]?\s*$/.test(line);
 
-// 提到平台名的行里，排除「要去掉这些平台」的说法：所在行或所在小节标题带有移除一类的词（#1298：「完全移除的部分」下列出 Spotify / YouTube）。
+// 提到平臺名的行裡，排除「要去掉這些平臺」的說法：所在行或所在小節標題帶有移除一類的詞（#1298：「完全移除的部分」下列出 Spotify / YouTube）。
 function platformMentionLines(text) {
     const lines = [];
     let removingSection = false;
@@ -141,8 +141,8 @@ function platformMentionLines(text) {
     return lines.join('\n');
 }
 
-// 平台请求的确定性兜底：提到受支持列表之外的平台名，并带有「支持 / 接入」一类的动词。
-// 动词在用户写的内容（text）里找；平台名在保留了小节标题的原文（rawText）里找，才认得出「移除」小节。
+// 平臺請求的確定性兜底：提到受支援列表之外的平臺名，並帶有「支援 / 接入」一類的動詞。
+// 動詞在使用者寫的內容（text）裡找；平臺名在保留了小節標題的原文（rawText）裡找，才認得出「移除」小節。
 export function detectProviderRequest(title, text, kind, providerConfig, rawText = text) {
     if (kind === 'bug' || kind === 'qr') return { isRequest: false, platforms: [] };
     const haystack = `${title ?? ''}\n${text}`;
@@ -151,8 +151,8 @@ export function detectProviderRequest(title, text, kind, providerConfig, rawText
     return { isRequest: platforms.length > 0 && REQUEST_VERBS.test(haystack), platforms };
 }
 
-// 正文结构的计数（去掉代码块、模板原文）：列表项条数与小节标题数（`#` 标题或独占一行的粗体）。
-// 用来给「一个 issue 塞了一长串需求」的判断兜底，LLM 判了也要过这道确定性门槛。
+// 正文結構的計數（去掉程式碼塊、模板原文）：列表項條數與小節標題數（`#` 標題或獨佔一行的粗體）。
+// 用來給「一個 issue 塞了一長串需求」的判斷兜底，LLM 判了也要過這道確定性門檻。
 export function countStructure(body, templateLines) {
     const lines = stripHtmlComments(String(body ?? ''))
         .replace(/```[\s\S]*?```/g, '')
@@ -164,10 +164,10 @@ export function countStructure(body, templateLines) {
     };
 }
 
-// 汇总所有确定性事实。`extraText` 是作者后续的补充评论，追问是否补齐时一起算。
+// 彙總所有確定性事實。`extraText` 是作者後續的補充評論，追問是否補齊時一起算。
 export function extractFacts({ title, body, labels, extraText = '' }, { templateLines, config }) {
     const kind = detectKind(title, labels);
-    // 诊断报告也可能是作者后来在评论里补的。
+    // 診斷報告也可能是作者後來在評論裡補的。
     const qr = parseQr(title, `${body ?? ''}\n${extraText}`);
     const text = `${effectiveText(body, templateLines)}\n${extraText}`.trim();
     const rawWithExtra = `${body ?? ''}\n${extraText}`;
@@ -175,7 +175,7 @@ export function extractFacts({ title, body, labels, extraText = '' }, { template
     return {
         kind,
         qr,
-        // 构建类别：诊断报告的 build 行，或设置里复制的版本信息行末尾的固定标记（src/utils/buildProvenance.ts）。
+        // 建置類別：診斷報告的 build 行，或設定裡複製的版本資訊行末尾的固定標記（src/utils/buildProvenance.ts）。
         unofficialBuild: qr?.build === 'unofficial' || /·\s*Unofficial build\b/.test(rawWithExtra),
         selfHosted: qr?.build === 'self-hosted' || /·\s*Self-hosted\b/.test(rawWithExtra),
         version: extractVersion(rawWithExtra.replace(/例如[:：]\s*`[^`]*`/g, '').replace(/\[例如[:：][^\]]*\]/g, '')),

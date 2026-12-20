@@ -18,7 +18,7 @@ import {
 } from '@/components/app/lattice/radio/radioWallModel';
 
 // test/unit/lattice/radioWallModel.test.ts
-// 电台墙（私人 FM 下的 Lattice）挑哪几张卡、怎么摆。
+// 電臺牆（私人 FM 下的 Lattice）挑哪幾張卡、怎麼擺。
 
 const song = (index: number): SongResult => ({
     id: String(index), name: `Song ${index}`, artists: [{ id: 1, name: 'Artist' }],
@@ -139,7 +139,7 @@ describe('radio wall layout', () => {
 });
 
 describe('radio wall station lines', () => {
-    // 台线的端点：卡下沿中点顺着卡自己的「向下」（跟着倾斜转）走 drop。
+    // 臺線的端點：卡下沿中點順著卡自己的「向下」（跟著傾斜轉）走 drop。
     const endpoint = (offset: number, metrics: ReturnType<typeof resolveRadioMetrics>) => {
         const rect = radioCardRect(offset, metrics);
         const theta = rect.rotate * Math.PI / 180;
@@ -155,12 +155,12 @@ describe('radio wall station lines', () => {
         it(`hangs every side card on the band, the neighbours by the tick length (${label})`, () => {
             const center = radioWaveCenter(metrics);
             const radius = radioStationRadius(metrics);
-            // 台线顺着卡自己的倾斜量，电台带的半径沿径向定：差不到一像素。
+            // 臺線順著卡自己的傾斜量，電臺帶的半徑沿徑向定：差不到一畫素。
             expect(Math.abs(endpoint(1, metrics).drop - RADIO_STATION_TICK_PX)).toBeLessThan(1);
             expect(Math.abs(endpoint(-1, metrics).drop - RADIO_STATION_TICK_PX)).toBeLessThan(1);
-            // 正中那张大，下沿在电台带以下：不画台线。
+            // 正中那張大，下沿在電臺帶以下：不畫臺線。
             expect(endpoint(0, metrics).drop).toBe(0);
-            // 轨道上任意位置（拖动、切歌途中），有台线的卡端点都落在电台带上。
+            // 軌道上任意位置（拖動、切歌途中），有臺線的卡端點都落在電臺帶上。
             for (const offset of [-3, -2.4, -1.5, 1.25, 2, 2.7, 3]) {
                 const end = endpoint(offset, metrics);
                 expect(end.drop).toBeGreaterThan(0);

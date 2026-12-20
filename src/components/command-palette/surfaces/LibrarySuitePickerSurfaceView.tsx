@@ -6,8 +6,8 @@ import type { CommandPaletteMatch } from '../types';
 import { readLibrarySuitePick } from './librarySuitePickerSurface';
 
 // src/components/command-palette/surfaces/LibrarySuitePickerSurfaceView.tsx
-// 资料库界面 picker 的列表：与可视化 / 背景 picker 同一个列表外形（标题栏 + 默认样式的行），
-// 没有模式图标；打勾的是实际生效的 suite。
+// 資料庫介面 picker 的列表：與視覺化 / 背景 picker 同一個列表外形（標題欄 + 預設樣式的行），
+// 沒有模式圖示；打勾的是實際生效的 suite。
 
 type LibrarySuitePickerSurfaceViewProps = {
     matches: CommandPaletteMatch[];

@@ -246,10 +246,10 @@ describe('YouTube Music desktop bridge', () => {
         expect(yt.libraries.Parser.parseResponse).toHaveBeenCalledWith({ answer: 'raw' });
         fetch.mockResolvedValueOnce(json({}));
         await bridge.request('song_detail_zh', { id: VIDEO });
-        expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({ context: { client: { clientName: 'WEB_REMIX', clientVersion: '1.20250219', hl: 'zh-CN' } }, videoId: VIDEO });
+        expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({ context: { client: { clientName: 'WEB_REMIX', clientVersion: '1.20250219', hl: 'zh-TW' } }, videoId: VIDEO });
         fetch.mockResolvedValueOnce(json({}));
         await bridge.request('song_detail_ja', { id: VIDEO });
-        expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({ context: { client: { clientName: 'WEB_REMIX', clientVersion: '1.20250219', hl: 'ja' } }, videoId: VIDEO });
+        expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({ context: { client: { clientName: 'WEB_REMIX', clientVersion: '1.20250219', hl: 'ja', gl: 'JP' } }, videoId: VIDEO });
         expect(fetch.mock.calls[2][1].headers).toEqual({ 'Content-Type': 'application/json' });
         // The sessions that name songs go on asking in the app's language: none was built or touched for this.
         expect(yt.create).not.toHaveBeenCalled();
@@ -689,14 +689,14 @@ describe('YouTube Music desktop bridge', () => {
         // The session that only plays names nothing, and asks in no language.
         expect(built()).toEqual(['guest en', 'web en', 'player undefined']);
 
-        // `in` is the app's key for Indonesian, which YouTube calls `id`.
-        appLanguage = 'in';
+        // Only supported locales create new sessions.
+        appLanguage = 'ko';
         await ask();
-        expect(built().slice(3)).toEqual(['guest id', 'web id']);
-        expect(log).toHaveBeenCalledWith('[Ytm] The web session (pages in id) is ready after 0ms');
+        expect(built().slice(3)).toEqual(['guest ko', 'web ko']);
+        expect(log).toHaveBeenCalledWith('[Ytm] The web session (pages in ko) is ready after 0ms');
         appLanguage = 'zh-CN';
         await ask();
-        expect(built().slice(5)).toEqual(['guest zh-CN', 'web zh-CN']);
+        expect(built().slice(5)).toEqual(['guest zh-TW', 'web zh-TW']);
     });
 
     it('prefers Japanese metadata without changing the UI locale or playback client', async () => {
@@ -719,8 +719,8 @@ describe('YouTube Music desktop bridge', () => {
 
         expect(await bridge.request('set_metadata_language', { language: 'ja' })).toEqual({ ok: true, data: 'ja' });
         await ask();
-        expect(built().slice(3)).toEqual([['guest', 'ja', 'JP'], ['web', 'ja', undefined]]);
-        appLanguage = 'in';
+        expect(built().slice(3)).toEqual([['guest', 'ja', 'JP'], ['web', 'ja', 'JP']]);
+        appLanguage = 'ko';
         await ask();
         expect(built()).toHaveLength(5);
 
@@ -733,7 +733,7 @@ describe('YouTube Music desktop bridge', () => {
         expect(await bridge.request('set_metadata_language', { language: 'arbitrary' })).toMatchObject({ ok: false, error: { code: 'invalid-response' } });
         expect(await bridge.request('set_metadata_language', { language: 'auto' })).toMatchObject({ ok: true });
         await ask();
-        expect(built().slice(5)).toEqual([['guest', 'id', undefined], ['web', 'id', undefined]]);
+        expect(built().slice(5)).toEqual([['guest', 'ko', undefined], ['web', 'ko', undefined]]);
     });
 
     it('applies explicit Korean and Chinese only to catalog sessions and follows Traditional Chinese in auto', async () => {
@@ -748,7 +748,7 @@ describe('YouTube Music desktop bridge', () => {
             expect(await bridge.request('audio', { id: VIDEO })).toMatchObject({ ok: true });
         };
         await ask();
-        for (const language of ['ko', 'zh-CN', 'zh-TW', 'en']) {
+        for (const language of ['ko', 'zh-TW', 'en']) {
             expect(await bridge.request('set_metadata_language', { language })).toEqual({ ok: true, data: language });
             await ask();
         }
@@ -757,7 +757,7 @@ describe('YouTube Music desktop bridge', () => {
         ]);
         expect(built).toEqual([
             ['guest', 'zh-TW', undefined], ['web', 'zh-TW', undefined], ['player', undefined, undefined],
-            ...['ko', 'zh-CN', 'zh-TW', 'en'].flatMap(language => [
+            ...['ko', 'zh-TW', 'en'].flatMap(language => [
                 ['guest', language, undefined], ['web', language, undefined],
             ]),
         ]);
@@ -1124,17 +1124,20 @@ describe('YouTube Music mixes and public playlists', () => {
         advance(30_001);
         expect((await bridge.request('mix', { id: 'RDEMfixturefixturefixture01' })).data).toEqual({ items: [songOf(SONG, 'Mood'), songOf(VIDEO, 'Queued')] });
         expect(log).toHaveBeenCalledWith('[Ytm] 1 music video(s) in a list, 1 shown as their song');
+        // Count both clients because a guest response triggers fresh account verification.
+        const pairReads = () => yt.created.filter(client => client.kind === 'web')
+            .flatMap(client => client.actions.execute.mock.calls).filter(([endpoint]) => endpoint === '/next');
         // Asked once a run for each video.
         await bridge.request('mix', { id: 'RDEMfixturefixturefixture01' });
-        expect(yt.clients.web.actions.execute.mock.calls.filter(([endpoint]: [string]) => endpoint === '/next')).toHaveLength(2);
+        expect(pairReads()).toHaveLength(2);
         // The app's record of the songs played here asks with the tracks it holds; the pair is the one known.
         expect((await bridge.request('song_versions', { ids: MUSIC_VIDEO })).data).toEqual({ songs: { [MUSIC_VIDEO]: songOf(SONG, 'Mood') } });
-        expect(yt.clients.web.actions.execute.mock.calls.filter(([endpoint]: [string]) => endpoint === '/next')).toHaveLength(2);
+        expect(pairReads()).toHaveLength(2);
         expect((await bridge.request('song_versions', { ids: `${MUSIC_VIDEO},not an id` })).ok).toBe(false);
         // The song of a pair found is a song, with no other song of its own: it is answered with null and not asked about.
         expect((await bridge.request('song_versions', { ids: `${MUSIC_VIDEO},${SONG}` })).data).toEqual({ songs: { [MUSIC_VIDEO]: songOf(SONG, 'Mood'), [SONG]: null } });
         expect(log).toHaveBeenCalledWith('[Ytm] 2 recorded track(s) asked about (0 of them asked of YouTube): 1 shown as their song, 0 not answered');
-        expect(yt.clients.web.actions.execute.mock.calls.filter(([endpoint]: [string]) => endpoint === '/next')).toHaveLength(2);
+        expect(pairReads()).toHaveLength(2);
         // A track that could not be asked about is left out, and asked about again.
         const OTHER = 'otherVideo1';
         asGuest = true;
@@ -1294,7 +1297,26 @@ describe('YouTube Music mixes and public playlists', () => {
         expect(await bridge.request('user_upload_tracks', { owner, continuation: 'private-page-2' }))
             .toMatchObject({ ok: true, data: { items: [{ id: 'upload00001', privateUpload: true }] } });
         expect(Object.keys(yt.clients)).toEqual(['web']);
+        const params = { id: 'upload00001', privateUpload: '1', quality: 'high' };
+        expect(await bridge.request('audio', { ...params, id: 'unknown0001' })).toMatchObject({ ok: false, error: { code: 'not-public' } });
+        const original = yt.libraries.Innertube.create.getMockImplementation()!;
+        yt.libraries.Innertube.create.mockImplementation(async options => {
+            const client = await original(options);
+            if (client.kind === 'member') client.getBasicInfo.mockResolvedValue({
+                playability_status: { status: 'OK' },
+                streaming_data: { adaptive_formats: [audioFormat(251, 160000)], server_abr_streaming_url: 'https://rr1.googlevideo.com/videoplayback?n=locked' },
+                player_config: { media_common_config: { media_ustreamer_request_config: { video_playback_ustreamer_config: 'ustreamer' } } },
+            });
+            return client;
+        });
+        const result = await bridge.request('audio', params);
+        expect(result).toMatchObject({ ok: true, data: { route: 'member' } });
+        expect(yt.clients.player).toBeUndefined();
+        const read = { videoId: params.id, level: 'high', key: new URL(result.data.url).searchParams.get('k') };
+        expect((await bridge.serveAudio(read)).status).toBe(200);
         await bridge.request('logout');
+        expect((await bridge.serveAudio(read)).ok).toBe(false);
+        expect(await bridge.request('audio', params)).toMatchObject({ ok: false, error: { code: 'not-public' } });
         expect(await bridge.request('user_upload_tracks', { owner, continuation: 'private-page-2' }))
             .toMatchObject({ ok: false, error: { code: 'auth-required' } });
     });

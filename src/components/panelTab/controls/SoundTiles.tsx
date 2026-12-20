@@ -11,7 +11,7 @@ import { loopModeIcon, loopModeLabelName } from '../../shared/loopModeDisplay';
 import { QuickTile } from './QuickTile';
 
 // src/components/panelTab/controls/SoundTiles.tsx
-// 音量下面的三块：循环（名字就是当前状态）、智能过渡、音频效果器（打开效果器窗口，处理开着时亮起）。
+// 音量下面的三塊：迴圈（名字就是當前狀態）、智慧過渡、音訊效果器（開啟效果器視窗，處理開著時亮起）。
 
 interface SoundTilesProps {
     loopMode: 'off' | 'all' | 'one';
@@ -26,7 +26,7 @@ const SoundTiles: React.FC<SoundTilesProps> = ({ loopMode, onToggleLoop, loopTog
     const openAudioEqualizer = useAudioSettingsStore(state => state.openAudioEqualizer);
     const automixEnabled = useAutomixSettingsStore(state => state.automixEnabled);
     const toggleAutomix = useAutomixSettingsStore(state => state.handleToggleAutomix);
-    // 不在 HiFi 路线上时为 null。HiFi 上智能过渡和效果器都被绕过，两块换成一块打开信号链路面板的格子。
+    // 不在 HiFi 路線上時為 null。HiFi 上智慧過渡和效果器都被繞過，兩塊換成一塊開啟訊號鏈路面板的格子。
     const hifiSignalPath = useHifiSignalPath();
     const LoopIcon = loopModeIcon(loopMode);
 
@@ -45,7 +45,7 @@ const SoundTiles: React.FC<SoundTilesProps> = ({ loopMode, onToggleLoop, loopTog
                 }}
             />
             {hifiSignalPath ? (
-                // QuickTile 不收 className：外面包一层占两列，grid 让里面那层撑满。
+                // QuickTile 不收 className：外面包一層佔兩列，grid 讓裡面那層撐滿。
                 <div className="col-span-2 grid min-w-0">
                     <QuickTile
                         kind="open"

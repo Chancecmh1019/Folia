@@ -437,7 +437,7 @@ describe('buildSignalPath', () => {
         expect(dsd.stages[2]).toMatchObject({ id: 'decode', status: 'converted', conversions: ['dsd-to-pcm'] });
         expect(dsd.stages[4]).toMatchObject({ id: 'output', status: 'passthrough', conversions: [] });
 
-        // 应用音量 65% 时 mpv 的 volume 是它的立方根乘 100（selectHifiEngineConfig）。
+        // 應用音量 65% 時 mpv 的 volume 是它的立方根乘 100（selectHifiEngineConfig）。
         const volume = buildSignalPath(
             pcmSpec(16, 44100),
             engine({ volume: Math.cbrt(0.65) * 100, audioParams: params('s16', 44100), audioOutParams: params('s16', 44100) }),
@@ -456,11 +456,11 @@ describe('buildSignalPath', () => {
             engine({ volume: mpvVolume, audioParams: params('s16', 44100), audioOutParams: params('s16', 44100) }),
             { ...settings, softwareVolume: true, volume: 50 },
         ).stages[3];
-        // 应用 50% → mpv 79.37；mpv 自己的数字是 79%。
+        // 應用 50% → mpv 79.37；mpv 自己的數字是 79%。
         expect(at(79.37)).toMatchObject({ status: 'converted', conversions: ['volume'], detail: '50%' });
         expect(at(Math.cbrt(0.2) * 100).detail).toBe('20%');
         expect(at(0).detail).toBe('0%');
-        // 软件音量开着时，满音量也算改了采样值（规则没变）。
+        // 軟體音量開著時，滿音量也算改了取樣值（規則沒變）。
         expect(at(100)).toMatchObject({ status: 'converted', conversions: ['volume'], detail: '100%' });
     });
 

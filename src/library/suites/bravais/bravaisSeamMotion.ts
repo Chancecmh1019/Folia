@@ -2,14 +2,14 @@ import type { Transition } from 'framer-motion';
 import { BRAVAIS_REDUCED_FADE_MS, BRAVAIS_SEAM_FLIP_IN_MS, BRAVAIS_SEAM_FLIP_OUT_MS } from './bravaisConstants';
 
 // src/library/suites/bravais/bravaisSeamMotion.ts
-// 缝里的动效词汇（设计稿 §7「缝内的过渡」）：只动 transform / opacity，两类——
-// - 换内容 = 翻牌：与墙上磁贴同一种半圈（转到 90° 换内容，再从 −90° 转回来），时长与缓动用缝的翻转常量
-//   （BRAVAIS_SEAM_FLIP_OUT_MS / IN_MS）。整条缝（换层、换形态）与竖着的一块（首页中段）绕 Y 轴转，与墙一致；横着的一行
-//   （过滤位、表单里的一排按钮、状态行、计数）绕 X 轴转，像翻牌显示板的一格。
-// - 弹出 = 从锚点方向放大 + 位移 + 淡入，收起反过来（framer-motion 的 AnimatePresence）。
-// 「降低动态效果」沿用 B11 的判断（bravaisMotion：lattice 或 collectionMorph 任一降级）：翻牌换成 0.18s 淡出 → 换 →
-// 淡入（BRAVAIS_REDUCED_FADE_MS，各占一半），弹出只淡入淡出。
-// 正在过渡的元素挂 data-bravais-seam-flip（flip-out / flip-in / fade-out / fade-in），放完摘掉：用例等它消失再量。
+// 縫裡的動效詞彙（設計稿 §7「縫內的過渡」）：只動 transform / opacity，兩類——
+// - 換內容 = 翻牌：與牆上磁貼同一種半圈（轉到 90° 換內容，再從 −90° 轉回來），時長與緩動用縫的翻轉常量
+//   （BRAVAIS_SEAM_FLIP_OUT_MS / IN_MS）。整條縫（換層、換形態）與豎著的一塊（首頁中段）繞 Y 軸轉，與牆一致；橫著的一行
+//   （過濾位、表單裡的一排按鈕、狀態行、計數）繞 X 軸轉，像翻牌顯示板的一格。
+// - 彈出 = 從錨點方向放大 + 位移 + 淡入，收起反過來（framer-motion 的 AnimatePresence）。
+// 「降低動態效果」沿用 B11 的判斷（bravaisMotion：lattice 或 collectionMorph 任一降級）：翻牌換成 0.18s 淡出 → 換 →
+// 淡入（BRAVAIS_REDUCED_FADE_MS，各佔一半），彈出只淡入淡出。
+// 正在過渡的元素掛 data-bravais-seam-flip（flip-out / flip-in / fade-out / fade-in），放完摘掉：用例等它消失再量。
 
 export type BravaisSeamFlipAxis = 'x' | 'y';
 export type BravaisSeamFlipPhase = 'flip-out' | 'flip-in' | 'fade-out' | 'fade-in';
@@ -18,7 +18,7 @@ export const BRAVAIS_SEAM_FLIP_ATTRIBUTE = 'data-bravais-seam-flip';
 const PERSPECTIVE_PX = 1400;
 export const BRAVAIS_SEAM_FLIP_OUT_EASING = 'ease-in';
 export const BRAVAIS_SEAM_FLIP_IN_EASING = 'cubic-bezier(.2,.7,.25,1)';
-/** 同一条转进缓动给 framer-motion 用的写法。 */
+/** 同一條轉進緩動給 framer-motion 用的寫法。 */
 export const BRAVAIS_SEAM_FLIP_IN_EASING_BEZIER = [0.2, 0.7, 0.25, 1] as const;
 const FADE_HALF_MS = BRAVAIS_REDUCED_FADE_MS / 2;
 
@@ -31,7 +31,7 @@ const setPhase = (element: HTMLElement, phase: BravaisSeamFlipPhase | null) => {
     else element.removeAttribute(BRAVAIS_SEAM_FLIP_ATTRIBUTE);
 };
 
-/** 转出半圈（降级时是淡出的前一半）：停在 90° / 透明，等调用方换内容。 */
+/** 轉出半圈（降級時是淡出的前一半）：停在 90° / 透明，等呼叫方換內容。 */
 export const playSeamFlipOut = (element: HTMLElement, axis: BravaisSeamFlipAxis, reduced: boolean): Animation => {
     setPhase(element, reduced ? 'fade-out' : 'flip-out');
     return reduced
@@ -43,8 +43,8 @@ export const playSeamFlipOut = (element: HTMLElement, axis: BravaisSeamFlipAxis,
 };
 
 /**
- * 转进半圈（降级时是淡入的后一半）：新内容从 −90° / 透明回正。放完摘掉过渡标记（被下一次打断时由下一次接手标记）。
- * `onSettled` 只在自然放完时调用。
+ * 轉進半圈（降級時是淡入的後一半）：新內容從 −90° / 透明回正。放完摘掉過渡標記（被下一次打斷時由下一次接手標記）。
+ * `onSettled` 只在自然放完時呼叫。
  */
 export const playSeamFlipIn = (element: HTMLElement, axis: BravaisSeamFlipAxis, reduced: boolean, onSettled?: () => void): Animation => {
     setPhase(element, reduced ? 'fade-in' : 'flip-in');
@@ -61,12 +61,12 @@ export const playSeamFlipIn = (element: HTMLElement, axis: BravaisSeamFlipAxis, 
     return animation;
 };
 
-/** 过渡被取消（卸载、又换了）：摘掉标记。 */
+/** 過渡被取消（解除安裝、又換了）：摘掉標記。 */
 export const clearSeamFlipPhase = (element: HTMLElement | null) => {
     if (element) setPhase(element, null);
 };
 
-/** 换内容时焦点在旧内容里：新内容渲染出来后落到哪里（选中的那一项，否则第一个能聚焦的）。 */
+/** 換內容時焦點在舊內容裡：新內容渲染出來後落到哪裡（選中的那一項，否則第一個能聚焦的）。 */
 const FOCUS_TARGETS = [
     '[aria-selected="true"]:not(:disabled)',
     '[aria-pressed="true"]:not(:disabled)',
@@ -84,12 +84,12 @@ export const refocusWithin = (element: HTMLElement) => {
     }
 };
 
-/** 弹出类（菜单、弹层）从哪个方向长出来。 */
+/** 彈出類（選單、彈層）從哪個方向長出來。 */
 export type BravaisPopAnchor = 'below' | 'above';
 
 /**
- * 弹出 / 收起的 framer-motion 参数：从锚点那一侧放大、位移、淡入；收起更快一点、不接指针。降级时只淡入淡出。
- * `above`：菜单长在锚点上方（首页工具格的「⋯」），从底边长出来；`below`：长在锚点下方（集合层的「⋯ 更多」）。
+ * 彈出 / 收起的 framer-motion 引數：從錨點那一側放大、位移、淡入；收起更快一點、不接指標。降級時只淡入淡出。
+ * `above`：選單長在錨點上方（首頁工具格的「⋯」），從底邊長出來；`below`：長在錨點下方（集合層的「⋯ 更多」）。
  */
 export const bravaisPopMotion = (anchor: BravaisPopAnchor, reduced: boolean) => {
     const direction = anchor === 'above' ? 1 : -1;
@@ -106,15 +106,15 @@ export const bravaisPopMotion = (anchor: BravaisPopAnchor, reduced: boolean) => 
 };
 
 /**
- * 缝里的菜单往哪边弹：横的信息条在视口上半时往下（bravaisSeamRow.css 按 data-bravais-seam-half 把菜单放到按钮下方），
- * 其余往上。读的是缝节点上 renderFrame 写的属性，菜单挂载的那一次渲染里调（动画参数只在挂载时取）。
+ * 縫裡的選單往哪邊彈：橫的資訊條在視口上半時往下（bravaisSeamRow.css 按 data-bravais-seam-half 把選單放到按鈕下方），
+ * 其餘往上。讀的是縫節點上 renderFrame 寫的屬性，選單掛載的那一次渲染裡調（動畫引數只在掛載時取）。
  */
 export const seamPopAnchorFor = (element: Element | null): BravaisPopAnchor => {
     const seam = element?.closest<HTMLElement>('[data-bravais-seam]');
     return seam?.dataset.bravaisSeamAxis === 'y' && seam.dataset.bravaisSeamHalf === 'top' ? 'below' : 'above';
 };
 
-/** 出现 / 消失的小块（结果提示、管理隐藏的开关、扫描进度）：淡入 + 轻微位移；降级时只淡入淡出。 */
+/** 出現 / 消失的小塊（結果提示、管理隱藏的開關、掃描進度）：淡入 + 輕微位移；降級時只淡入淡出。 */
 export const bravaisRevealMotion = (reduced: boolean) => ({
     initial: reduced ? { opacity: 0 } : { opacity: 0, y: 6 },
     animate: { opacity: 1, y: 0, transition: { duration: reduced ? BRAVAIS_REDUCED_FADE_MS / 1000 : 0.2, ease: BRAVAIS_SEAM_FLIP_IN_EASING_BEZIER } },

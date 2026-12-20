@@ -3,7 +3,7 @@ import { bodianError, requestBodian } from './bodianTransport';
 import { clearBodianLibraryCache } from './bodianLibrary';
 
 // sources/bodian/client/bodianMutations.ts
-// 红心与歌单增删。宿主只把波点自己的歌和歌单交到这里（omni 按歌的音源分派），给的是 DTO 或只给 id。
+// 紅心與歌單增刪。宿主只把波點自己的歌和歌單交到這裡（omni 按歌的音源分派），給的是 DTO 或只給 id。
 
 const songId = (song: string | FoliumSourceSong): string => (typeof song === 'object' ? song.id : song);
 

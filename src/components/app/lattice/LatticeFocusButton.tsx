@@ -16,20 +16,20 @@ import { locatePlayingSongOnWall, useWallPageKey } from './wallLocate';
 // src/components/app/lattice/LatticeFocusButton.tsx
 // The wall's corner. A compact Lattice-only utility panel: it borrows UnifiedPanel's anchored
 // glass surface without bringing its cover, tabs or player-only state into the poster wall.
-// 实测反馈 1 起按钮、面板、灯光 / 叠色开关、帮助的外壳都在共享的 components/wall/WallToolsButton（bravais 也用）；
-// 洗牌、主题、队列、播放器四格与音量也由 wall 从 App 的墙面工具宿主组装（与 bravais 同一套结构）。
-// 这里只给 Lattice 自己的：destination（主页：总是回首页）与帮助内容，以及按钮上方的定位按钮（`above`）：
-// 一个集合页的定位按钮（GridLocateButton），意思和在那里一样——正在播放的歌在这面墙上有封面时亮起，按下是向墙要
-// 那张封面（wallLocate.ts）。「聚焦当前歌曲」不在面板里，定位由上方的按钮做。
-// 「切歌时自动聚焦」是面板里的一个开关（命令面板的「Lattice 自动聚焦」是同一个设置），只在海报墙上给：
-// 跟随切歌只有 PosterWall（useLatticePlaybackFocus）读这个设置，电台墙不读，那里不画这一行。
-// 电台墙（isRadio）：定位按钮同样在这里，按下回到正在播放那张（浏览到别处时用；RadioWall 答这一问）；帮助换成电台墙的操作。
-// 播放队列的墙（showsWallForm）面板里有一格「墙面形态」：海报墙 / 电台墙来回切；私人 FM 下固定是电台墙，这一格置灰。
+// 實測意見回饋 1 起按鈕、面板、燈光 / 疊色開關、幫助的外殼都在共享的 components/wall/WallToolsButton（bravais 也用）；
+// 洗牌、主題、佇列、播放器四格與音量也由 wall 從 App 的牆面工具宿主組裝（與 bravais 同一套結構）。
+// 這裡只給 Lattice 自己的：destination（主頁：總是回首頁）與幫助內容，以及按鈕上方的定位按鈕（`above`）：
+// 一個集合頁的定位按鈕（GridLocateButton），意思和在那裡一樣——正在播放的歌在這面牆上有封面時亮起，按下是向牆要
+// 那張封面（wallLocate.ts）。「聚焦當前歌曲」不在面板裡，定位由上方的按鈕做。
+// 「切歌時自動聚焦」是面板裡的一個開關（命令面板的「Lattice 自動聚焦」是同一個設定），只在海報牆上給：
+// 跟隨切歌只有 PosterWall（useLatticePlaybackFocus）讀這個設定，電臺牆不讀，那裡不畫這一行。
+// 電臺牆（isRadio）：定位按鈕同樣在這裡，按下回到正在播放那張（瀏覽到別處時用；RadioWall 答這一問）；幫助換成電臺牆的操作。
+// 播放佇列的牆（showsWallForm）面板裡有一格「牆面形態」：海報牆 / 電臺牆來回切；私人 FM 下固定是電臺牆，這一格置灰。
 export default function LatticeFocusButton({ isDaylight, tiles, isRadio = false, showsWallForm = false, onGoHome }: {
     isDaylight: boolean;
     tiles: LatticeTile[];
     isRadio?: boolean;
-    /** 这面墙画的是播放队列（不是探索页的条目）：面板里给切换墙面形态的那一格。 */
+    /** 這面牆畫的是播放佇列（不是探索頁的條目）：面板裡給切換牆面形態的那一格。 */
     showsWallForm?: boolean;
     onGoHome?: () => void;
 }) {
@@ -76,7 +76,7 @@ export default function LatticeFocusButton({ isDaylight, tiles, isRadio = false,
         onSelect: onGoHome,
     } : undefined;
 
-    // 紧凑档里上方的定位按钮不画，定位由进度条胶囊的封面按（progress-bar v3）。
+    // 緊湊檔裡上方的定位按鈕不畫，定位由進度條膠囊的封面按（progress-bar v3）。
     const locates = playingSongKey !== null;
     const locateTitle = t(isRadio ? 'home.latticeRadioBackToNow' : 'playlist.locatePlaying');
     useRegisterWallLocate('lattice', locates ? {

@@ -11,44 +11,44 @@ import type {
 } from '../../types/hifi';
 
 // src/services/hifi/signalPathSystem.ts
-// 信号链路里 mpv 之后的 PipeWire 那一级（system）：拿 Linux 上 pw-dump 的探测结果（HifiOutputProbe）和 mpv 交出的格式比，
-// 逐项列出设备采样率、滤波链、流和设备的软件音量、同设备上别的流、声道。只照 PipeWire 报的原样比，不推断；
-// 链路停在虚拟设备（EasyEffects 这类）时只说到那里为止，不替看不见的声卡说什么。
-// DAC 实际收到什么采样率，要在实机上由人看 DAC 的指示确认。结论怎么判在 signalPath.ts。
+// 訊號鏈路裡 mpv 之後的 PipeWire 那一級（system）：拿 Linux 上 pw-dump 的探測結果（HifiOutputProbe）和 mpv 交出的格式比，
+// 逐項列出裝置取樣率、濾波鏈、流和裝置的軟體音量、同裝置上別的流、聲道。只照 PipeWire 報的原樣比，不推斷；
+// 鏈路停在虛擬裝置（EasyEffects 這類）時只說到那裡為止，不替看不見的音效卡說什麼。
+// DAC 實際收到什麼取樣率，要在實機上由人看 DAC 的指示確認。結論怎麼判在 signalPath.ts。
 
 const positiveOrNull = (value: number | null | undefined): number | null => (
     typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null
 );
 
-/** 音量算不算 100%：PipeWire 的音量是浮点，存取一次会有很小的误差。 */
+/** 音量算不算 100%：PipeWire 的音量是浮點，存取一次會有很小的誤差。 */
 const UNITY_TOLERANCE = 1e-4;
 
 const isUnity = (value: number) => Number.isFinite(value) && Math.abs(value - 1) <= UNITY_TOLERANCE;
 
-/** 几个线性音量写成百分比，相同的只写一次：[0.87, 0.87] → '87%'，[1, 0.5] → '100% / 50%'。 */
+/** 幾個線性音量寫成百分比，相同的只寫一次：[0.87, 0.87] → '87%'，[1, 0.5] → '100% / 50%'。 */
 const percentText = (values: number[]): string => {
     const percents = [...new Set(values.filter(Number.isFinite).map(value => `${Math.round(value * 100)}%`))];
     return percents.join(' / ');
 };
 
 /**
- * rate 一项的 detail 为它时：链路停在没有 link-group 的虚拟 sink（EasyEffects 这类）或没接上声卡的滤波链，
- * PipeWire 报不出声音最后到了哪块声卡、以什么采样率运行。
+ * rate 一項的 detail 為它時：鏈路停在沒有 link-group 的虛擬 sink（EasyEffects 這類）或沒接上音效卡的濾波鏈，
+ * PipeWire 報不出聲音最後到了哪塊音效卡、以什麼取樣率執行。
  */
 export const SYSTEM_DEVICE_UNKNOWN = 'unknown';
 
-/** PipeWire 那一级是不是停在了虚拟设备上、不知道真正的声卡。 */
+/** PipeWire 那一級是不是停在了虛擬裝置上、不知道真正的音效卡。 */
 export const isSystemDeviceUnknown = (report: HifiSystemReport | null | undefined): boolean => Boolean(
     report?.checks.some(check => check.id === 'rate' && check.detail === SYSTEM_DEVICE_UNKNOWN),
 );
 
-/** 别的流里来自 Folia 自己进程的那几路，在说明里这样标出来（名字后面）。 */
+/** 別的流裡來自 Folia 自己程序的那幾路，在說明裡這樣標出來（名字後面）。 */
 export const OWN_STREAM_MARK = ' (Folia)';
 
-/** 一条「同设备上别的流」的说明里有没有 Folia 自己的流（Web 引擎的；Linux 上系统媒体控制不再放静音保活）。 */
+/** 一條「同裝置上別的流」的說明裡有沒有 Folia 自己的流（Web 引擎的；Linux 上系統媒體控制不再放靜音保活）。 */
 export const listsOwnStream = (detail: string | null) => Boolean(detail?.split(', ').some(name => name.endsWith(OWN_STREAM_MARK)));
 
-/** PipeWire 的格式名 → 有效位宽：S16LE → 16、S24_32LE → 24、S32LE → 32、F32P → 32；认不出时为 null。 */
+/** PipeWire 的格式名 → 有效位寬：S16LE → 16、S24_32LE → 24、S32LE → 32、F32P → 32；認不出時為 null。 */
 const pipewireFormatWidth = (format: string | null): number | null => {
     const match = /^[SUF](8|16|24|32|64)(?:_|LE|BE|P|$)/i.exec(format?.trim() ?? '');
     return match ? Number(match[1]) : null;
@@ -63,8 +63,8 @@ const formatOfPipewire = (format: HifiPipewireFormat): HifiSignalFormat => ({
 });
 
 /**
- * 流上的音量：总音量、每声道音量、软件音量都要是 100%，也没静音，PipeWire 才没在这路流上缩放采样。
- * 流没有 Props（读不到音量）时不出这一项，不替它说没缩放。
+ * 流上的音量：總音量、每聲道音量、軟體音量都要是 100%，也沒靜音，PipeWire 才沒在這路流上縮放取樣。
+ * 流沒有 Props（讀不到音量）時不出這一項，不替它說沒縮放。
  */
 const streamVolumeCheck = (volume: HifiPipewireVolume | null): HifiSystemCheck | null => {
     if (!volume) return null;
@@ -75,15 +75,15 @@ const streamVolumeCheck = (volume: HifiPipewireVolume | null): HifiSystemCheck |
     ];
     const muted = volume.mute || volume.softMute === true;
     const ok = !muted && values.every(isUnity);
-    // 说明里写听得出的那个数：每声道音量乘总音量；它是 100% 而软件音量不是时写软件音量。
+    // 說明裡寫聽得出的那個數：每聲道音量乘總音量；它是 100% 而軟體音量不是時寫軟體音量。
     const effective = volume.channelVolumes.map(channel => channel * (volume.volume ?? 1));
     const shown = [effective, volume.softVolumes ?? [], values].find(list => list.some(value => !isUnity(value))) ?? values;
     return { id: 'streamVolume', ok, detail: ok ? null : muted ? '0%' : percentText(shown) };
 };
 
 /**
- * 设备上的软件音量：声卡的硬件音量调不到的那部分由 PipeWire 在软件里乘上去（softVolumes），那才改了采样值；
- * 硬件音量（channelVolumes）是声卡自己的事，不算。没有 softVolumes 时也不出这一项。
+ * 裝置上的軟體音量：音效卡的硬體音量調不到的那部分由 PipeWire 在軟體里乘上去（softVolumes），那才改了取樣值；
+ * 硬體音量（channelVolumes）是音效卡自己的事，不算。沒有 softVolumes 時也不出這一項。
  */
 const deviceVolumeCheck = (volume: HifiPipewireVolume | null): HifiSystemCheck | null => {
     if (!volume || volume.softVolumes === null) return null;
@@ -101,8 +101,8 @@ const filtersCheck = (probe: HifiOutputProbe): HifiSystemCheck => ({
 });
 
 /**
- * 探测读到的 mpv 那路流的格式（PipeWire 报的采样率、声道）和 mpv 现在交出的对不上：那是 mpv 换格式之前的探测，
- * 拿它比会把旧的设备采样率说成一次重采样。PipeWire 没报的那一项不比。
+ * 探測讀到的 mpv 那路流的格式（PipeWire 報的取樣率、聲道）和 mpv 現在交出的對不上：那是 mpv 換格式之前的探測，
+ * 拿它比會把舊的裝置取樣率說成一次重取樣。PipeWire 沒報的那一項不比。
  */
 const isStaleProbe = (out: HifiMpvAudioParams, probe: HifiOutputProbe) => {
     const rate = positiveOrNull(probe.stream.format.rate);
@@ -111,17 +111,17 @@ const isStaleProbe = (out: HifiMpvAudioParams, probe: HifiOutputProbe) => {
 };
 
 export type SystemFindings = {
-    /** status 由 signalPath 按 conversions 定，和别的级同一条规则。 */
+    /** status 由 signalPath 按 conversions 定，和別的級同一條規則。 */
     stage: Omit<HifiSignalStage, 'status'>;
     report: HifiSystemReport;
-    /** 设备的采样率和 mpv 交出的一样。 */
+    /** 裝置的取樣率和 mpv 交出的一樣。 */
     ratePasses: boolean;
 };
 
 /**
- * 链路停在虚拟 sink 或没接上声卡的滤波链（device 为 null、filters 不空）：声音进了 EasyEffects 这类音效程序或虚拟设备，
- * 之后到了哪块声卡、以什么采样率运行，PipeWire 的连接里看不出来。采样率一项记成不知道（不通过，结论是经过系统混音器），
- * 不替看不见的设备说采样率、声道、设备音量和别的流；流上的音量照报。
+ * 鏈路停在虛擬 sink 或沒接上音效卡的濾波鏈（device 為 null、filters 不空）：聲音進了 EasyEffects 這類音效程式或虛擬裝置，
+ * 之後到了哪塊音效卡、以什麼取樣率執行，PipeWire 的連線裡看不出來。取樣率一項記成不知道（不通過，結論是經過系統混音器），
+ * 不替看不見的裝置說取樣率、聲道、裝置音量和別的流；流上的音量照報。
  */
 const buildUnknownDeviceFindings = (probe: HifiOutputProbe): SystemFindings => {
     const checks: HifiSystemCheck[] = [
@@ -153,9 +153,9 @@ const buildUnknownDeviceFindings = (probe: HifiOutputProbe): SystemFindings => {
 };
 
 /**
- * mpv 之后 PipeWire 那一段：设备的采样率、声道和 mpv 交出的对不对得上，途中有没有滤波链，流和设备上有没有软件音量，
- * 同一设备上还有没有别的流在放。只用在 mpv 走 pipewire / pulse 输出的时候。探测找到了设备时逐项比；链路停在虚拟设备时
- * 只说到那里（buildUnknownDeviceFindings）；没连上任何地方、或者探测读的是 mpv 换格式之前的流时为 null。
+ * mpv 之後 PipeWire 那一段：裝置的取樣率、聲道和 mpv 交出的對不對得上，途中有沒有濾波鏈，流和裝置上有沒有軟體音量，
+ * 同一裝置上還有沒有別的流在放。只用在 mpv 走 pipewire / pulse 輸出的時候。探測找到了裝置時逐項比；鏈路停在虛擬裝置時
+ * 只說到那裡（buildUnknownDeviceFindings）；沒連上任何地方、或者探測讀的是 mpv 換格式之前的流時為 null。
  */
 export const buildSystemFindings = (out: HifiMpvAudioParams, probe: HifiOutputProbe): SystemFindings | null => {
     if (isStaleProbe(out, probe)) return null;
@@ -185,11 +185,11 @@ export const buildSystemFindings = (out: HifiMpvAudioParams, probe: HifiOutputPr
     }
 
     const conversions: HifiSignalConversion[] = [];
-    // PipeWire 没报设备的采样率时不说它重采样了：只说不知道（verdictDescription / systemRateHints 照这个判断）。
+    // PipeWire 沒報裝置的取樣率時不說它重取樣了：只說不知道（verdictDescription / systemRateHints 照這個判斷）。
     if (!ratePasses && deviceRate !== null) conversions.push('resample');
     if (!channelsPass) conversions.push('channels');
     if (probe.filters.length > 0) conversions.push('filter');
-    // PipeWire 在流或设备上乘了软件音量：每个采样都被缩放，这一级算改过。
+    // PipeWire 在流或裝置上乘了軟體音量：每個取樣都被縮放，這一級算改過。
     if (streamVolume?.ok === false || deviceVolume?.ok === false) conversions.push('volume');
 
     return {

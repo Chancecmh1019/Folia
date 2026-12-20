@@ -19,7 +19,7 @@
 // A leaf on purpose - it imports nothing from the app. beatThis.ts and stems.ts both read it, and
 // stems.ts already imports beatThis.ts, so anything shared between them has to sit below both.
 
-/** htdemucs_gpu: htdemucs' WebGPU export, the drum stem of 智能动感模式 (electron/analysis/modelPaths.cjs). */
+/** htdemucs_gpu: htdemucs' WebGPU export, the drum stem of 智慧動感模式 (electron/analysis/modelPaths.cjs). */
 export type AutomixModelName = 'beat_this' | 'htdemucs' | 'htdemucs_gpu';
 
 export type AutomixModelsPresent = Readonly<Record<AutomixModelName, boolean>>;
@@ -28,7 +28,7 @@ export type AutomixModelsPresent = Readonly<Record<AutomixModelName, boolean>>;
  * What the browser build answers forever, and what every build answers until the first check lands.
  *
  * False rather than "unknown", because the two consumers of this turn it into a claim shown to the
- * listener: the engine badge and the 表现模式 switch. Starting at false understates this build for
+ * listener: the engine badge and the 表現模式 switch. Starting at false understates this build for
  * one IPC round trip and then corrects upward; starting at true is a page promising stem separation
  * over an empty directory, which is the exact failure that let a gesture run zero times for a day.
  */
@@ -100,7 +100,7 @@ export const refreshModelAvailability = async (): Promise<AutomixModelsPresent> 
 
 /**
  * Re-checks disk after a run came back with nothing, so the rest of the app stops believing in an
- * engine whose weights just vanished. The engine badge and the 表现模式 switch are drawn from this.
+ * engine whose weights just vanished. The engine badge and the 表現模式 switch are drawn from this.
  *
  * It does NOT disable the model for the session - see `modelCanRun` for why that latch was removed.
  * An empty answer is not evidence the runtime is broken: the worker returns the same nothing when

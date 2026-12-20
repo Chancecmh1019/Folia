@@ -23,7 +23,7 @@ import {
 import { scatterCards } from './morphScatter';
 
 // src/library/suites/grid/transitions/CollectionMorphOverlay.tsx
-// The「移形换影」transition: the card that was clicked flies to the page that opens, and the card
+// The「移形換影」transition: the card that was clicked flies to the page that opens, and the card
 // at the middle of a page that is left flies back to it, while the page's other cards are pushed
 // out of its way.
 //
@@ -96,8 +96,8 @@ interface Flight {
 
 interface CollectionMorphOverlayProps {
     /**
-     * 是否允许播放转场。由宿主读「降低动态效果」的 collectionMorph 面得出，为 false 时
-     * 既不挂捕获监听也不起飞 —— 转场是纯装饰，降级时应当完全不出现，而不是缩短。
+     * 是否允許播放轉場。由宿主讀「降低動態效果」的 collectionMorph 面得出，為 false 時
+     * 既不掛捕獲監聽也不起飛 —— 轉場是純裝飾，降級時應當完全不出現，而不是縮短。
      */
     enabled?: boolean;
 }

@@ -2,23 +2,23 @@ import { memo, useEffect, useRef } from 'react';
 import { spectrum } from '../../../../stores/motionSignals';
 
 // src/components/app/lattice/radio/RadioSpectrum.tsx
-// 电台墙左上角发射点外面的一圈圆形频谱：一圈径向短条，长短跟着播放器分析器的频谱（motionSignals.spectrum，
-// 播放循环每帧写）。只画在一块 canvas 上，不进 React state；播放时自己跑 requestAnimationFrame，
-// 暂停后短条缩回去、缩完就停；降低动态效果时只画一圈静止的短刻度。低频在下半圈（上半圈伸出画面外）。
+// 電臺牆左上角發射點外面的一圈圓形頻譜：一圈徑向短條，長短跟著播放器分析器的頻譜（motionSignals.spectrum，
+// 播放迴圈每幀寫）。只畫在一塊 canvas 上，不進 React state；播放時自己跑 requestAnimationFrame，
+// 暫停後短條縮回去、縮完就停；降低動態效果時只畫一圈靜止的短刻度。低頻在下半圈（上半圈伸出畫面外）。
 
 const BAR_COUNT = 36;
-/** 短条内端所在的圆（相对画布边长）。 */
+/** 短條內端所在的圓（相對畫布邊長）。 */
 const INNER_RADIUS = 0.17;
-/** 静止时的短条长度与最长时多出来的长度（相对画布边长）。 */
+/** 靜止時的短條長度與最長時多出來的長度（相對畫布邊長）。 */
 const REST_LENGTH = 0.02;
 const REACH = 0.25;
-/** 每帧向目标靠拢的比例：起得快、落得慢一点，不至于闪。 */
+/** 每幀向目標靠攏的比例：起得快、落得慢一點，不至於閃。 */
 const RISE = 0.45;
 const FALL = 0.12;
-/** 画布的像素比上限：都是细线，再高只是多传像素（3 倍屏上画布是 2 倍时的 2.25 倍大）。 */
+/** 畫布的畫素比上限：都是細線，再高只是多傳畫素（3 倍屏上畫布是 2 倍時的 2.25 倍大）。 */
 const MAX_PIXEL_RATIO = 2;
 
-/** 第 i 根短条读的频谱位置（0 = 低频，1 = 高频）：左右对称，低频在正下方，高频在正上方。 */
+/** 第 i 根短條讀的頻譜位置（0 = 低頻，1 = 高頻）：左右對稱，低頻在正下方，高頻在正上方。 */
 const barFrequency = (index: number) => {
     return Math.abs(1 - (index / BAR_COUNT) * 2);
 };
@@ -29,22 +29,22 @@ const readTargets = (targets: Float32Array, playing: boolean) => {
         targets.fill(0);
         return;
     }
-    // 跳过最低的几个 bin（直流和次声），只用到频谱的前 45%：再往上几乎总是空的。
+    // 跳過最低的幾個 bin（直流和次聲），只用到頻譜的前 45%：再往上幾乎總是空的。
     const low = 4;
     const high = Math.max(low + 1, Math.floor(data.length * 0.45));
     for (let index = 0; index < BAR_COUNT; index += 1) {
-        // 低频占得多一些（接近对数刻度）。
+        // 低頻佔得多一些（接近對數刻度）。
         const position = barFrequency(index) ** 1.6;
         const bin = Math.min(high - 1, low + Math.floor(position * (high - low)));
         const value = (data[bin] + data[Math.min(high - 1, bin + 1)]) / 510;
-        // 压一下中间值，安静处更稀疏，不至于一圈都顶满。
+        // 壓一下中間值，安靜處更稀疏，不至於一圈都頂滿。
         targets[index] = value ** 1.7;
     }
 };
 
 function RadioSpectrum({ playing, reducedMotion }: { playing: boolean; reducedMotion: boolean }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    // 跨过播放 / 暂停的切换留着：暂停时从当时的长度缩回去，而不是一下子归零。
+    // 跨過播放 / 暫停的切換留著：暫停時從當時的長度縮回去，而不是一下子歸零。
     const levelsRef = useRef<Float32Array>(new Float32Array(BAR_COUNT));
 
     useEffect(() => {
@@ -65,7 +65,7 @@ function RadioSpectrum({ playing, reducedMotion }: { playing: boolean; reducedMo
             size = Math.min(box.width, box.height);
             canvas.width = Math.max(1, Math.round(box.width * ratio));
             canvas.height = Math.max(1, Math.round(box.height * ratio));
-            // 颜色来自主题（RadioWall.css 给画布的 color）：尺寸变时、以及播放中每隔一阵重读一次。
+            // 顏色來自主題（RadioWall.css 給畫布的 color）：尺寸變時、以及播放中每隔一陣重讀一次。
             ink = getComputedStyle(canvas).color;
         };
 
@@ -104,9 +104,9 @@ function RadioSpectrum({ playing, reducedMotion }: { playing: boolean; reducedMo
                 levels[index] += delta * (delta > 0 ? RISE : FALL);
                 if (Math.abs(delta) > 0.002) moving = true;
             }
-            // 短条都没动（分析器没有数据：音频跨域、还没接上）时不重画同一帧：每画一次画布都要整块重新交给合成器。
+            // 短條都沒動（分析器沒有資料：音訊跨域、還沒接上）時不重畫同一幀：每畫一次畫布都要整塊重新交給合成器。
             if (moving || frame % 120 === 0) draw();
-            // 暂停后缩回静止长度就停，不空转。
+            // 暫停後縮回靜止長度就停，不空轉。
             if (playing || moving) raf = requestAnimationFrame(tick);
         };
 

@@ -17,8 +17,8 @@ import { useCollectionNavigationStore } from '@/stores/useCollectionNavigationSt
 import type { GridViewCollectionDescriptor } from '@/components/app/home/gridViewCollectionAdapters';
 
 // test/unit/collectionOpenMorph/collectionMorphStore.test.ts
-// 转场状态机：采集 → 观察窗口 → 计划 → 退出。这些分支以前完全没有测试，而它们的失败
-// 方式都是「界面看起来没反应」或者「下次打开时卡片莫名其妙是空的」，靠肉眼很难定位。
+// 轉場狀態機：採集 → 觀察視窗 → 計劃 → 退出。這些分支以前完全沒有測試，而它們的失敗
+// 方式都是「介面看起來沒反應」或者「下次開啟時卡片莫名其妙是空的」，靠肉眼很難定位。
 
 const rect = (x: number, y: number, width = 200, height = 200): CollectionMorphRect => ({ x, y, width, height });
 
@@ -57,7 +57,7 @@ const emptyState = {
     exit: null,
 };
 
-/** 使用不同集合构造导航栈，允许测试通过真实 push 模拟后续导航。 */
+/** 使用不同集合構造導航棧，允許測試通過真實 push 模擬後續導航。 */
 const openAtDepth = (depth: number) => {
     useCollectionNavigationStore.setState({
         snapshot: {
@@ -112,7 +112,7 @@ describe('collection morph store', () => {
             useCollectionMorphStore.getState().commitPlan({ kind: 'morph' }, 1);
             useCollectionMorphStore.getState().ackPending();
 
-            // 观察窗口已经过去（discard 会调 consume 清掉 plan），但还没到 plan 自己的 TTL。
+            // 觀察視窗已經過去（discard 會調 consume 清掉 plan），但還沒到 plan 自己的 TTL。
             vi.advanceTimersByTime(COLLECTION_MORPH_OBSERVATION_WINDOW_MS + 100);
             expect(useCollectionMorphStore.getState().plan).toEqual({ kind: 'morph' });
         });
@@ -168,7 +168,7 @@ describe('collection morph store', () => {
 
             const exit = useCollectionMorphStore.getState().exit;
             expect(exit).toMatchObject({ from: hero(), sourceKey: 'grid3d:2', nested: false, armedDepth: 1 });
-            // 退出时 plan 必须让位，否则网格会一直等着一个不会发生的入场。
+            // 退出時 plan 必須讓位，否則網格會一直等著一個不會發生的入場。
             expect(useCollectionMorphStore.getState().plan).toBeNull();
         });
     });
@@ -180,7 +180,7 @@ describe('collection morph store', () => {
         it('does not fly onto the card of the collection a click opened before it', () => {
             openAtDepth(1);
             useCollectionMorphStore.getState().setLastHome(home);
-            // 那一次看完退出；之后从没有卡片的地方（探索页、“定位正在播放的歌”）打开了另一个集合。
+            // 那一次看完退出；之後從沒有卡片的地方（探索頁、“定位正在播放的歌”）打開了另一個集合。
             useCollectionNavigationStore.getState().openRoot(another, 'home');
 
             useCollectionMorphStore.getState().armExit(hero());
@@ -267,7 +267,7 @@ describe('collection morph store', () => {
 
             useCollectionMorphStore.getState().armNestedExit(hero());
 
-            // 对不上的卡片不拿来用：上一页的替身卡画飞回去的那张图。
+            // 對不上的卡片不拿來用：上一頁的替身卡畫飛回去的那張圖。
             expect(useCollectionMorphStore.getState().plan).toEqual({ kind: 'morph', coverUrl: 'song.jpg', title: 'Song Title' });
         });
     });

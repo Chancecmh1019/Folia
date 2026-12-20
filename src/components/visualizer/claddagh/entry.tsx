@@ -16,7 +16,7 @@ export default defineVisualizer({
     labelFallback: 'Claddagh',
     previewSeed: 'claddagh',
     previewStartOffset: 0,
-    // 回环：倾斜的椭圆轨道
+    // 迴環：傾斜的橢圓軌道
     glyph: (
         <>
             <ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-18 12 12)" />
@@ -26,7 +26,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Claddagh',
         description: 'Switch to Claddagh visualizer',
-        keywords: ['claddagh', '回环'],
+        keywords: ['claddagh', '迴環'],
     },
     render: props => <VisualizerCladdagh {...props} />,
     renderSettingsPanel: props => <CladdaghSettingsPanel {...props} />,

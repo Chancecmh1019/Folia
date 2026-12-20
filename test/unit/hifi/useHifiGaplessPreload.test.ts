@@ -17,10 +17,10 @@ import type { HifiApi } from '@/services/hifi/hifiEngine';
 import type { HifiGaplessInput } from '@/components/hifi/useHifiGaplessPreload';
 
 // test/unit/hifi/useHifiGaplessPreload.test.ts
-// 无缝接播在 React 这一侧，挂在真的播放桥和 hifiPlayback 服务上，主进程换成假的 window.electron.hifi：什么时候该排下一首
-// （纯函数的条件矩阵）、满 2 秒才预载、mpv 接上后经 handleNextTrack 换过去而不走放完那条路、playSong 认领后播放器回到在放、
-// 改队列 / 打乱 / 单曲循环时撤掉、接上时已有更新的播放在路上（以及那次播放没放成、放弃了）、队列在这一下到头、预载着时按了下一首，
-// 以及认领之后 Navidrome 收到新歌的 now-playing。
+// 無縫接播在 React 這一側，掛在真的播放橋和 hifiPlayback 服務上，主程序換成假的 window.electron.hifi：什麼時候該排下一首
+// （純函式的條件矩陣）、滿 2 秒才預載、mpv 接上後經 handleNextTrack 換過去而不走放完那條路、playSong 認領後播放器回到在放、
+// 改佇列 / 打亂 / 單曲迴圈時撤掉、接上時已有更新的播放在路上（以及那次播放沒放成、放棄了）、佇列在這一下到頭、預載著時按了下一首，
+// 以及認領之後 Navidrome 收到新歌的 now-playing。
 
 vi.hoisted(() => {
     const values = new Map<string, string>();
@@ -48,7 +48,7 @@ const sources = vi.hoisted(() => ({
 vi.mock('@/components/app/playback/source/songAudioSource', () => ({
     loadQueuedSongHifiSource: vi.fn(async (song: { id: string }) => sources.sourceFor(song.id)),
 }));
-// 只在挂了上报的那几个用例里有 Navidrome 配置；上报记在 scrobbles 里。
+// 只在掛了上報的那幾個用例裡有 Navidrome 配置；上報記在 scrobbles 裡。
 const scrobbles = vi.hoisted(() => ({ configured: false, sent: [] as Array<{ id: string; submission: boolean }> }));
 vi.mock('@/services/navidromeService', async importOriginal => {
     const actual = await importOriginal<typeof import('@/services/navidromeService')>();
@@ -210,7 +210,7 @@ const mount = (overrides: Partial<BridgeParams> = {}, { withScrobbleReporter = f
     return { params, rerender };
 };
 
-/** 让假计时器走 ms 毫秒，途中的微任务和 React 提交都落定。 */
+/** 讓假計時器走 ms 毫秒，途中的微任務和 React 提交都落定。 */
 const advance = async (ms = 0) => {
     await act(async () => {
         await vi.advanceTimersByTimeAsync(ms);
@@ -224,7 +224,7 @@ const pushState = async (overrides: Partial<HifiEngineState>) => {
     });
 };
 
-/** 像 onPlayLocalSong 那样起播一首（歌设成当前、起播），主进程随后报它在放。 */
+/** 像 onPlayLocalSong 那樣起播一首（歌設成當前、起播），主程序隨後報它在放。 */
 const playOnHifi = async (target: SongResult, stillWanted?: () => boolean) => {
     usePlaybackStore.setState({ currentSong: target });
     await act(async () => {
@@ -238,7 +238,7 @@ const playOnHifi = async (target: SongResult, stillWanted?: () => boolean) => {
     return current;
 };
 
-/** 像 playSong → onPlayLocalSong 落到一首歌那样：意图、当前歌、beginHifiTrack，紧接着 startLoadingToPlay，全在同一段同步代码里。 */
+/** 像 playSong → onPlayLocalSong 落到一首歌那樣：意圖、當前歌、beginHifiTrack，緊接著 startLoadingToPlay，全在同一段同步程式碼裡。 */
 const landPlay = async (shouldAutoPlayRef: { current: boolean }, target: SongResult, stillWanted?: () => boolean) => {
     let outcome: Promise<unknown> | null = null;
     await act(async () => {

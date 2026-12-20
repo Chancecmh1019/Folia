@@ -15,10 +15,10 @@ import type { NavidromeSong } from '@/types/navidrome';
 import type { HifiApi } from '@/services/hifi/hifiEngine';
 
 // test/unit/hifi/hifiPlayback.test.ts
-// HiFi 路线的数据流：路由判定、起播的请求形状（本地 / Navidrome）、被顶替的起播不写 store、失败和取消、接管窗口重建前
-// 还在放的那首、路由守卫在同一次 setState 里停掉 mpv，以及按推送驱动时钟和 shim。
-// 后半是停着的恢复先不载入、刚离开 Web 引擎时 DEVICE_BUSY 的重试、曲目带着起播的 stillWanted，以及上一个窗口留下、
-// 这个窗口没接管的那一首什么时候停掉。
+// HiFi 路線的資料流：路由判定、起播的請求形狀（本地 / Navidrome）、被頂替的起播不寫 store、失敗和取消、接管視窗重建前
+// 還在放的那首、路由守衛在同一次 setState 裡停掉 mpv，以及按推送驅動時鐘和 shim。
+// 後半是停著的恢復先不載入、剛離開 Web 引擎時 DEVICE_BUSY 的重試、曲目帶著起播的 stillWanted，以及上一個視窗留下、
+// 這個視窗沒接管的那一首什麼時候停掉。
 
 const audio = vi.hoisted(() => ({ state: { loopMode: 'off' as 'off' | 'all' | 'one' } }));
 vi.mock('@/stores/useAudioSettingsStore', () => ({ useAudioSettingsStore: { getState: () => audio.state } }));
@@ -106,7 +106,7 @@ const deferred = <T>() => {
     return { promise, resolve };
 };
 
-/** 一份假的 window.electron.hifi：onX 的回调存进 push 里由测试代主进程推送；load 默认成功，状态带着请求的 trackKey。 */
+/** 一份假的 window.electron.hifi：onX 的回撥存進 push 裡由測試代主程序推送；load 預設成功，狀態帶著請求的 trackKey。 */
 const makeApi = () => {
     const push: {
         state?: (state: HifiEngineState) => void;
@@ -162,10 +162,10 @@ const makeApi = () => {
     return { api, push, nextSeq };
 };
 
-/** 每个用例一套新的模块单例（播放 store、引擎、shim、曲目 store），再装上假的 window.electron.hifi。 */
+/** 每個用例一套新的模組單例（播放 store、引擎、shim、曲目 store），再裝上假的 window.electron.hifi。 */
 const setup = async ({ install = true } = {}) => {
     vi.resetModules();
-    // 先单独载入被 mock 的模块：异步的 mock 工厂和并行的动态 import 一起跑时，别的模块可能拿到原版。
+    // 先單獨載入被 mock 的模組：非同步的 mock 工廠和並行的動態 import 一起跑時，別的模組可能拿到原版。
     const sourceSpec = await import('@/services/hifi/sourceSpec');
     const [playback, engineModule, shimModule, playbackStore, settings] = await Promise.all([
         import('@/services/hifi/hifiPlayback'),
@@ -217,8 +217,8 @@ const record = (target: EventTarget) => {
 
 let shims: Array<{ reset: () => void }> = [];
 
-// 第一次 import 这串模块（music-metadata 最重）要转译好几秒：整套并行跑时第一个用例会撞上 5 秒的超时。先在这里热一遍，
-// 之后每个用例 resetModules 再 import 时只是重新求值。
+// 第一次 import 這串模組（music-metadata 最重）要轉譯好幾秒：整套並行跑時第一個用例會撞上 5 秒的超時。先在這裡熱一遍，
+// 之後每個用例 resetModules 再 import 時只是重新求值。
 beforeAll(async () => {
     await import('@/services/hifi/sourceSpec');
     await import('@/services/hifi/hifiPlayback');
@@ -309,7 +309,7 @@ describe('beginHifiTrack', () => {
         await flush();
         expect(track().sourceSpec).toMatchObject({ codec: 'FLAC', bitDepth: 24 });
 
-        // 主进程按块来要字节，responder 从登记的文件里切出来回送。
+        // 主程序按塊來要位元組，responder 從登記的檔案裡切出來回送。
         push.read?.({ readId: 'read-1', sourceKey: current.localSourceKey!, offset: 1, length: 3 });
         await flush();
         expect(api.respondRead).toHaveBeenCalledWith('read-1', { status: 'ok', data: new Uint8Array([2, 3, 4]) });
@@ -535,17 +535,17 @@ describe('clock and shim driving', () => {
         expect(playback.getHifiPosition()).toBeGreaterThanOrEqual(10);
         expect(playback.getHifiPosition()).toBeLessThan(11);
 
-        // 主进程 400 ms 前读到的 10.2 s：补上路上的 400 ms，不把画面拉回 10.2。
+        // 主程序 400 ms 前讀到的 10.2 s：補上路上的 400 ms，不把畫面拉回 10.2。
         push.clock?.({ trackKey, positionSec: 10.2, paused: false, reason: 'tick', seq: 3, sampledAtMs: Date.now() - 400 });
         expect(playback.getHifiPosition()).toBeGreaterThanOrEqual(10.6);
         expect(playback.getHifiPosition()).toBeLessThan(10.7);
 
         push.clock?.({ trackKey, positionSec: 60, paused: true, reason: 'seek', seq: 3, sampledAtMs: Date.now() });
-        // 还在放：和 <audio> 一样跳完再补一次 playing。
+        // 還在放：和 <audio> 一樣跳完再補一次 playing。
         expect(events.slice(-2)).toEqual(['seeked', 'playing']);
         expect(playback.getHifiPosition()).toBe(60);
 
-        // 被换下的那首（这里冒充成主进程的预载项）推来的状态和时钟都不理。
+        // 被換下的那首（這裡冒充成主程序的預載項）推來的狀態和時鐘都不理。
         push.state?.(state({ trackKey: 'local:other#x', next: { trackKey, songKey: 'local:song-1' }, status: 'paused' }));
         push.clock?.({ trackKey: 'local:other#x', positionSec: 5, paused: true, reason: 'seek', seq: 4, sampledAtMs: Date.now() });
         expect(shim.paused).toBe(false);

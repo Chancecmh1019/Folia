@@ -4,12 +4,12 @@ import { FORMAL_MODELS, FORMAL_MODEL_DIR, FORMAL_MODEL_SUFFIX } from '../formalM
 import { DOC_REFERENCE_EXEMPTIONS, RULE_DOCS, SKILL_INDEX, SKILLS_DIR } from '../ruleDocs.mjs';
 import { TEST_FILE_READS, TEST_READ_KINDS } from '../testFileReads.mjs';
 // dev/dedicatus/checks/repoHygiene.mjs
-// 7xx：测试、形式化模型和给代理看的规则文档自己的规矩。都只读工作区里的文件，不看模块图，也不进基线：
-// 登记表就是例外的唯一入口，改登记表的 diff 审查时看得见。
-//   D701 单测读文件要登记读的是什么（数据 / 拿来执行 / 契约），不许读源码文本去断言“代码是这样写的”；
-//   D702 登记要有形式化模型的模块，模型文件在、而且真的引了那个模块；test/formal 下的模型都登记了；
-//   D703 规则文档（docs/repository-layout.md、skills、Dedicatus README）里提到的仓库路径和 npm 脚本都还在；
-//   D704 docs/repository-layout.md 的 skill 索引和 skills/ 目录一一对应，frontmatter 的 name 等于目录名。
+// 7xx：測試、形式化模型和給代理看的規則文件自己的規矩。都只讀工作區裡的檔案，不看模組圖，也不進基線：
+// 登記表就是例外的唯一入口，改登記表的 diff 審查時看得見。
+//   D701 單測讀檔案要登記讀的是什麼（資料 / 拿來執行 / 契約），不許讀原始碼文本去斷言“程式碼是這樣寫的”；
+//   D702 登記要有形式化模型的模組，模型檔案在、而且真的引了那個模組；test/formal 下的模型都登記了；
+//   D703 規則文件（docs/repository-layout.md、skills、Dedicatus README）裡提到的儲存庫路徑和 npm 指令碼都還在；
+//   D704 docs/repository-layout.md 的 skill 索引和 skills/ 目錄一一對應，frontmatter 的 name 等於目錄名。
 
 const read = (root, file) => {
     try {
@@ -20,7 +20,7 @@ const read = (root, file) => {
 };
 const exists = (root, file) => fs.existsSync(path.join(root, file));
 
-/** 递归列出目录下的文件（仓库相对路径，正斜杠）。目录不存在时是空的。 */
+/** 遞迴列出目錄下的檔案（儲存庫相對路徑，正斜槓）。目錄不存在時是空的。 */
 function listFiles(root, dir) {
     const out = [];
     const walk = (relative) => {
@@ -40,7 +40,7 @@ function listFiles(root, dir) {
     return out.sort();
 }
 
-/** 测试文件里读文件内容的写法。只认调用，不认 import 行（很多测试 import 了 fs 只为建临时目录）。 */
+/** 測試檔案裡讀檔案內容的寫法。只認呼叫，不認 import 行（很多測試 import 了 fs 只為建臨時目錄）。 */
 const FILE_READ = /\b(readFileSync|readFile|createReadStream)\s*\(|\?raw['"]/;
 
 /** D701 */
@@ -92,7 +92,7 @@ export function checkFormalModels(root, registry = FORMAL_MODELS) {
         if (!model.startsWith(FORMAL_MODEL_DIR) || !model.endsWith(FORMAL_MODEL_SUFFIX)) {
             findings.push({ code: 'D702', file: table, message: `模型 ${model} 要放在 ${FORMAL_MODEL_DIR} 下、以 ${FORMAL_MODEL_SUFFIX} 结尾，否则单测不会跑它`, key: `D702:${module}:place` });
         }
-        // 模型要检查真的代码：文件里得出现被检查模块的路径（去掉扩展名的末两段，import 和 vi.mock 都这样写）。
+        // 模型要檢查真的程式碼：檔案裡得出現被檢查模組的路徑（去掉副檔名的末兩段，import 和 vi.mock 都這樣寫）。
         const stem = module.replace(/\.[^./]+$/, '').split('/').slice(-2).join('/');
         if (!text.includes(stem) || !/\bexplore\s*[<(]/.test(text)) {
             findings.push({ code: 'D702', file: model, message: `这个模型没有用 explore() 检查 ${module}（文件里找不到 ${stem}）`, key: `D702:${module}:unused` });
@@ -109,15 +109,15 @@ export function checkFormalModels(root, registry = FORMAL_MODELS) {
     return findings;
 }
 
-/** 文档里看起来像仓库路径的写法：反引号里、以仓库顶层目录或根文件开头。 */
+/** 文件裡看起來像儲存庫路徑的寫法：反引號裡、以儲存庫頂層目錄或根檔案開頭。 */
 const TOP_LEVEL = ['src', 'electron', 'dev', 'test', 'docs', 'sources', 'packages', 'skills', 'shared', 'mods', 'api-ts', 'api', 'worker', 'packaging', 'deploy', 'build', 'sync-server', '.github'];
 const PATH_LIKE = new RegExp(`^(${TOP_LEVEL.map(name => name.replace('.', '\\.')).join('|')})/[\\w./@-]+$`);
-/** 占位或通配：不是一个具体的路径，不查。 */
+/** 佔位或通配：不是一個具體的路徑，不查。 */
 const PLACEHOLDER = /[*<>{}…]|\.\.\./;
-/** 装出来的依赖目录：在不在看这台机器装没装，不进 git，查了本机和 CI 结论会不一样。 */
+/** 裝出來的依賴目錄：在不在看這臺機器裝沒裝，不進 git，查了本機和 CI 結論會不一樣。 */
 const INSTALLED = /(^|\/)node_modules(\/|$)/;
 
-/** 一份文档里所有要核对的引用：`路径`（可带 :行号）和 `npm run 脚本`。 */
+/** 一份文件裡所有要核對的引用：`路徑`（可帶 :行號）和 `npm run 指令碼`。 */
 export function docReferences(text) {
     const references = [];
     const lines = text.split('\n');
@@ -126,7 +126,7 @@ export function docReferences(text) {
             const raw = match[1].trim();
             const script = /^npm run ([\w:.-]+)/.exec(raw);
             if (script) {
-                // `npm run coven:*`、`npm run lint:fix -- <路径>` 的脚本名后面紧跟通配的不是一个具体脚本。
+                // `npm run coven:*`、`npm run lint:fix -- <路徑>` 的指令碼名後面緊跟通配的不是一個具體指令碼。
                 if (/^[*<]/.test(raw.slice(script[0].length))) continue;
                 references.push({ kind: 'script', value: script[1], line: index + 1 });
                 continue;
@@ -176,7 +176,7 @@ export function checkDocReferences(root, docs = ruleDocFiles(root), exemptions =
     return findings;
 }
 
-/** 规则文档：登记的几份，加上每个 skill 的 SKILL.md。 */
+/** 規則文件：登記的幾份，加上每個 skill 的 SKILL.md。 */
 export function ruleDocFiles(root) {
     const skills = listFiles(root, SKILLS_DIR).filter(file => file.endsWith('/SKILL.md'));
     return [...RULE_DOCS, ...skills].filter((file, index, all) => all.indexOf(file) === index);
@@ -210,7 +210,7 @@ export function checkSkillIndex(root) {
     return findings;
 }
 
-/** 7xx 的全部检查。 */
+/** 7xx 的全部檢查。 */
 export const checkRepoHygiene = root => [
     ...checkTestFileReads(root),
     ...checkFormalModels(root),

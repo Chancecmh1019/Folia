@@ -15,9 +15,9 @@ import { installFakeTextMeasure, syntheticSong } from './lumiereFixtures';
 import { FakeGraphics, fakePixi, fakeSprites } from './lumiereWindowFakes';
 
 // test/unit/visualizer/lumiere/lumiereGpuRelease.test.ts
-// 单元被丢掉时，绘光自建的 GPU 资源要当场放掉，不能留给 Pixi 的 GC（空闲 60 秒才收）。
-// 起因：Graphics.destroy({ children: true }) 不销毁 Graphics 自建的 GraphicsContext，每个 context 在渲染器里
-// 挂着一个 batcher 和两块 WebGL 缓冲；段落一换，线稿、径迹层就各漏一份，长跑时缓冲涨到上百 MB。
+// 單元被丟掉時，繪光自建的 GPU 資源要當場放掉，不能留給 Pixi 的 GC（空閒 60 秒才收）。
+// 起因：Graphics.destroy({ children: true }) 不銷燬 Graphics 自建的 GraphicsContext，每個 context 在渲染器裡
+// 掛著一個 batcher 和兩塊 WebGL 緩衝；段落一換，線稿、徑跡層就各漏一份，長跑時緩衝漲到上百 MB。
 vi.mock('@/components/visualizer/lumiere/text/glyphLine', async importOriginal => (
     (await import('./lumiereWindowFakes')).fakeGlyphLineModule(await importOriginal())
 ));
@@ -50,7 +50,7 @@ describe('绘光图层销毁时放掉 GPU 资源', () => {
             nodes: [{ at: [0.5, 0.2], size: 0.01, delay: 0.1, twinklePhase: 0 }],
         };
         const art = createLineArt(pixi, { height: 900, spec, starTexture: pixi.Texture.WHITE });
-        // 画线动画期间每帧 clear() 重画，context 始终是同一个。
+        // 畫線動畫期間每幀 clear() 重畫，context 始終是同一個。
         for (let draw = 0; draw <= 1; draw += 0.1) art.update(draw * 4, draw, 1, [], 0xffffff);
         const contexts = (art.view.children[0]!.children as pixi.Graphics[]).map(graphics => graphics.context);
         expect(contexts).toHaveLength(2);
@@ -86,8 +86,8 @@ describe('绘光图层销毁时放掉 GPU 资源', () => {
     });
 
     it('光场：网格的顶点 / 索引缓冲随光场销毁', () => {
-        // 编着色器要 WebGL 上下文，node 里没有；只替换程序与着色器，几何与网格用真的 Pixi。
-        class HeadlessShader { destroy() { /* 没有 GPU 程序可放 */ } }
+        // 編著色器要 WebGL 上下文，node 裡沒有；只替換程式與著色器，幾何與網格用真的 Pixi。
+        class HeadlessShader { destroy() { /* 沒有 GPU 程式可放 */ } }
         const headless = { ...pixi, GlProgram: { from: () => ({}) }, Shader: HeadlessShader } as unknown as typeof pixi;
         const field = createLightField(headless, 1600, 900, 40);
         const { buffers, indexBuffer } = (field.view as Mesh).geometry;
@@ -97,7 +97,7 @@ describe('绘光图层销毁时放掉 GPU 资源', () => {
 });
 
 describe('轨迹过渡：藏起来的线稿放掉 GPU 数据（滞回）', () => {
-    // 整首一个单元时，每个镜头的线稿都活到单元销毁；画过的每条线留着一个 batcher 和两块缓冲，要在藏够、且短期不再用时放掉。
+    // 整首一個單元時，每個鏡頭的線稿都活到單元銷燬；畫過的每條線留著一個 batcher 和兩塊緩衝，要在藏夠、且短期不再用時放掉。
     const spec: LineArtSpec = {
         paths: [
             { points: [[0.1, 0.1], [0.5, 0.2], [0.8, 0.6]], width: 0.002, alpha: 0.8, delay: 0, span: 0.5 },
@@ -138,9 +138,9 @@ describe('轨迹过渡：藏起来的线稿放掉 GPU 数据（滞回）', () =>
         unloads.forEach(unload => expect(unload).not.toHaveBeenCalled());
         hideFor(art, 4 + LINE_ART_UNLOAD_AFTER - 0.1, 10, () => Infinity);
         unloads.forEach(unload => expect(unload).toHaveBeenCalledOnce());
-        // 只放 GPU 数据，几何指令还在，再画时 Pixi 按指令重传，不会少一帧线。
+        // 只放 GPU 資料，幾何指令還在，再畫時 Pixi 按指令重傳，不會少一幀線。
         expect(contexts.every(context => !context.destroyed && context.instructions.length > 0)).toBe(true);
-        // 再画一次又算驻留，重新藏够才会再放。
+        // 再畫一次又算駐留，重新藏夠才會再放。
         art.update(20, 1, 1, [], 0xffffff);
         hideFor(art, 20 + FRAME, LINE_ART_UNLOAD_AFTER + 1, () => Infinity);
         unloads.forEach(unload => expect(unload).toHaveBeenCalledTimes(2));

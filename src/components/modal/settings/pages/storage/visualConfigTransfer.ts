@@ -314,7 +314,7 @@ export const applyImportedConfig = (config: any, keys: string[], theme: ConfigTh
     }
 
     // The now playing card. Applied through the store's own setters, the ones its three controls
-    // on the 播放页 page use, so an import and a click land in the same place.
+    // on the 播放頁 page use, so an import and a click land in the same place.
     //
     // The mode is checked against the three known values rather than handed straight to the
     // setter: it is persisted verbatim, so an unknown string would be stored and only fall
@@ -340,7 +340,7 @@ export const applyImportedConfig = (config: any, keys: string[], theme: ConfigTh
         storeStageSettings.handleToggleStageTrackPillInObs(Boolean(config.stageTrackPillInObs));
     }
     // The bravais wall: the collections' stack edges, the seam's material and direction, and the picture behind
-    // the wall, through the setters the Bravais group on the 主页与歌单 page uses. The seam style
+    // the wall, through the setters the Bravais group on the 主頁與歌單 page uses. The seam style
     // is taken only when it is a known preset, as the import plan's guard does.
     const storeLibraryWall = useLibraryWallLookStore.getState();
     if (has('libraryWallStackEdges')) {
@@ -361,11 +361,11 @@ export const applyImportedConfig = (config: any, keys: string[], theme: ConfigTh
     if (has('libraryWallSeamDirection') && isLibraryWallSeamDirection(config.libraryWallSeamDirection)) {
         storeLibraryWall.setSeamDirection(config.libraryWallSeamDirection);
     }
-    // The scratchpad side tab's resting look (the 主页与歌单 page's scratchpad group writes it).
+    // The scratchpad side tab's resting look (the 主頁與歌單 page's scratchpad group writes it).
     if (has('scratchpadHandleStyle') && isScratchpadHandleStyle(config.scratchpadHandleStyle)) {
         useScratchpadSettingsStore.getState().setHandleStyle(config.scratchpadHandleStyle);
     }
-    // Numbering only the playing song, on both tile walls (the 播放页 page's tile wall group writes it).
+    // Numbering only the playing song, on both tile walls (the 播放頁 page's tile wall group writes it).
     if (has('latticeBadgeCurrentOnly')) {
         useLatticeSettingsStore.getState().handleToggleLatticeBadgeCurrentOnly(Boolean(config.latticeBadgeCurrentOnly));
     }

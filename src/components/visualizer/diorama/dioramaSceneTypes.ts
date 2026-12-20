@@ -4,7 +4,7 @@ import { type DioramaTextPlacement } from './cameraPath';
 import { type DioramaUnitRaster } from './dioramaTextRaster';
 
 // src/components/visualizer/diorama/dioramaSceneTypes.ts
-// 镜台场景内部结构：可见行、阻尼主题色、当前行的单元与其栅格。
+// 鏡臺場景內部結構：可見行、阻尼主題色、當前行的單元與其柵格。
 
 export interface VisibleLineEntry {
     index: number;
@@ -24,8 +24,8 @@ export interface DampedThemeColors {
     bg: THREE.Color;
 }
 
-// One "unit" of the active line, rendered as its OWN plane: a single grapheme for CJK (每个字单独),
-// a whole word for other scripts (每个词单独). charStart/charEnd are code-unit indices into the line
+// One "unit" of the active line, rendered as its OWN plane: a single grapheme for CJK (每個字單獨),
+// a whole word for other scripts (每個詞單獨). charStart/charEnd are code-unit indices into the line
 // string, used to measure the unit's exact slot in the full-line layout (kerning preserved).
 export interface LyricUnit {
     text: string;

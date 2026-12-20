@@ -389,8 +389,8 @@ const songDetailOf = (song: UnifiedSong | null | undefined): OmniSongDetail => (
     song ? { status: 'found', song } : { status: 'missing' }
 );
 
-// 点赞状态改完要落盘：只更内存的话，重启后靠快照 hydration 的那一帧会恢复旧心形，
-// 后台刷新再失败就一直是旧的。
+// 點贊狀態改完要落盤：只更記憶體的話，重啟後靠快照 hydration 的那一幀會恢復舊心形，
+// 後臺重新整理再失敗就一直是舊的。
 const persistProviderLikedSongIds = async (providerId: OmniProviderId): Promise<void> => {
     const account = useOnlineProviderAccountStore.getState().accounts[providerId];
     if (!account?.user) return;
@@ -401,7 +401,7 @@ const persistProviderLikedSongIds = async (providerId: OmniProviderId): Promise<
             likedSongIds: account.likedSongIds || [],
         });
     } catch (error) {
-        // 落盘失败不能把一次成功的 mutation 变成失败，下一次刷新会补上。
+        // 落盤失敗不能把一次成功的 mutation 變成失敗，下一次重新整理會補上。
         console.warn('[Omni] Failed to persist liked songs after a like mutation', { providerId }, error);
     }
 };
@@ -445,7 +445,7 @@ const sendSongLike = async (
         || String(useOnlineProviderAccountStore.getState().accounts[source.providerId]?.user?.id) === String(sentAs)
     );
 
-    // 失败时点赞状态保持原样，错误往上抛给调用方。
+    // 失敗時點贊狀態保持原樣，錯誤往上拋給呼叫方。
     await provider.mutations.likeSong(song, liked);
 
     // An answer to a request that was given up (the heart was put back and the run ended as
@@ -462,13 +462,13 @@ const sendSongLike = async (
         return;
     }
 
-    // 成功之后写 likedSongIds：直接调 likeSong 的入口（例如"我喜欢"网格里删歌）也必须让账号缓存
-    // 跟着走，否则和 toggleSongLike 两个入口语义不同。
+    // 成功之後寫 likedSongIds：直接調 likeSong 的入口（例如"我喜歡"網格里刪歌）也必須讓賬號快取
+    // 跟著走，否則和 toggleSongLike 兩個入口語義不同。
     //
-    // @note 网易云不再是例外（2026-10-09）：它的点赞集合原来由 useNeteaseLibrary 的本地 state 当家，
-    // 再单向镜像到这个 store，所以从 GridView 直接调用这里时网易云的播放器心形不会跟着变。现在那份
-    // state 已经挪进这个 store，useNeteaseLibrary 不再交出点赞的集合，播放器的心形直接读这个 store
-    // （usePlayerPanelModel），这里写完心形就跟着变。
+    // @note 網易雲不再是例外（2026-10-09）：它的點贊集合原來由 useNeteaseLibrary 的本地 state 當家，
+    // 再單向映象到這個 store，所以從 GridView 直接呼叫這裡時網易雲的播放器心形不會跟著變。現在那份
+    // state 已經挪進這個 store，useNeteaseLibrary 不再交出點讚的集合，播放器的心形直接讀這個 store
+    // （usePlayerPanelModel），這裡寫完心形就跟著變。
     const latest = useOnlineProviderAccountStore.getState().accounts[source.providerId];
     const likedSongIds = (latest?.likedSongIds || []).filter(id => String(id) !== songKey);
     useOnlineProviderAccountStore.getState().updateAccount(source.providerId, {
@@ -778,12 +778,12 @@ export const omni = {
         return { ...found, items: found.items.filter(collection => collection.providerId === providerId) };
     },
 
-    // 平台的记号（一个字和一种颜色）。平台没有声明就回 null，界面自己从它的短名取。
+    // 平臺的記號（一個字和一種顏色）。平臺沒有宣告就回 null，介面自己從它的短名取。
     getProviderMark(providerId: OmniProviderId): ProviderMark | null {
         return getOnlineMusicProvider(providerId)?.mark ?? null;
     },
 
-    // 登录窗口里这个平台自己的标题和说明（i18n key）；没有声明就回 null。
+    // 登入窗口裡這個平臺自己的標題和說明（i18n key）；沒有宣告就回 null。
     getLoginTexts(providerId: OmniProviderId): LoginTexts | null {
         return getOnlineMusicProvider(providerId)?.auth?.getLoginTexts?.() ?? null;
     },
@@ -813,12 +813,12 @@ export const omni = {
         };
     },
 
-    // 登录要靠的、可以在登录窗口里重启的本地服务；这个平台没有就回 null。
+    // 登入要靠的、可以在登入窗口裡重啟的本地服務；這個平臺沒有就回 null。
     getLoginLocalService(providerId: OmniProviderId): LoginLocalService | null {
         return getOnlineMusicProvider(providerId)?.auth?.localService ?? null;
     },
 
-    // 没有这个能力就回空数组，UI 据此走单步流程；netease / kugou 完全不受影响。
+    // 沒有這個能力就回空陣列，UI 據此走單步流程；netease / kugou 完全不受影響。
     getLoginMethods(providerId: OmniProviderId): LoginMethod[] {
         return requireOnlineMusicProvider(providerId).auth?.getLoginMethods?.() ?? [];
     },
@@ -829,20 +829,28 @@ export const omni = {
         return auth.resolveLoginMethods?.() ?? auth.getLoginMethods?.() ?? [];
     },
 
-    // 表单式登录：provider 声明了字段，登录窗口按声明渲染表单；没有就回 null（UI 走扫码/浏览器流程）。
-    // 宽松查询（像 getLoginTexts）：界面在选中一行时就要问，平台未注册时也要能回答“没有表单”。
+    // 表單式登入：provider 聲明瞭欄位，登入視窗按宣告渲染表單；沒有就回 null（UI 走掃碼/瀏覽器流程）。
+    // 寬鬆查詢（像 getLoginTexts）：介面在選中一行時就要問，平臺未註冊時也要能回答“沒有表單”。
     getLoginForm(providerId: OmniProviderId): ProviderLoginForm | null {
         return getOnlineMusicProvider(providerId)?.auth?.getLoginForm?.() ?? null;
     },
 
-    // 提交表单式登录：字段值交给 provider 自己完成登录。
+    // 提交表單式登入：欄位值交給 provider 自己完成登入。
     async submitLoginForm(providerId: OmniProviderId, values: Record<string, string>): Promise<unknown> {
         const auth = requireOnlineMusicProvider(providerId).auth;
         if (!auth?.submitLoginForm) return unsupported(providerId, 'form-login');
         return runLoginStep(auth, 'form', () => auth.submitLoginForm!(values));
     },
 
-    // 扫码的 provider 回二维码图片；在浏览器里确认的登录没有图片，回空串。
+    // 提交某一種登入方式自帶的表單（LoginMethod.form）：欄位值連同那一種方式的 id 交給 provider。
+    async submitLoginMethodForm(providerId: OmniProviderId, methodId: string, values: Record<string, string>): Promise<unknown> {
+        const auth = requireOnlineMusicProvider(providerId).auth;
+        const submit = auth?.submitLoginMethodForm?.bind(auth);
+        if (!auth || !submit) return unsupported(providerId, 'form-login');
+        return runLoginStep(auth, 'form', () => submit(methodId, values));
+    },
+
+    // 掃碼的 provider 回二維碼圖片；在瀏覽器裡確認的登入沒有圖片，回空串。
     async startLogin(providerId: OmniProviderId, methodId?: string): Promise<{ key: string; imageUrl: string }> {
         const provider = requireOnlineMusicProvider(providerId);
         const auth = provider.auth;
@@ -853,13 +861,13 @@ export const omni = {
         });
     },
 
-    // 在浏览器里确认的登录：没有二维码，UI 留一个打开浏览器的按钮。
+    // 在瀏覽器裡確認的登入：沒有二維碼，UI 留一個開啟瀏覽器的按鈕。
     confirmsLoginInBrowser(providerId: OmniProviderId): boolean {
         const auth = requireOnlineMusicProvider(providerId).auth;
         return Boolean(auth?.openLoginPage && !auth.createQr);
     },
 
-    // 这一次登录的页面由 provider 自己打开、不能再打开一次（`opensLoginPageItself`）。
+    // 這一次登入的頁面由 provider 自己開啟、不能再開啟一次（`opensLoginPageItself`）。
     opensLoginPageItself(providerId: OmniProviderId, key: string): boolean {
         return requireOnlineMusicProvider(providerId).auth?.opensLoginPageItself?.(key) === true;
     },
@@ -876,12 +884,12 @@ export const omni = {
         return runLoginStep(auth, 'check', () => auth.checkLogin!(key));
     },
 
-    // 没有这个能力就静默 no-op：netease / kugou 的扫码流程完全不受影响。
+    // 沒有這個能力就靜默 no-op：netease / kugou 的掃碼流程完全不受影響。
     async cancelLogin(providerId: OmniProviderId, key: string): Promise<void> {
         await requireOnlineMusicProvider(providerId).auth?.cancelLogin?.(key);
     },
 
-    // 诊断是失败之后的补救手段，自己不能再失败：provider 没实现就回空，抛错就把错误写进报告。
+    // 診斷是失敗之後的補救手段，自己不能再失敗：provider 沒實現就回空，拋錯就把錯誤寫進報告。
     async getLoginDiagnostics(providerId: OmniProviderId): Promise<LoginDiagnosticLine[]> {
         try {
             return await requireOnlineMusicProvider(providerId).auth?.getLoginDiagnostics?.() ?? [];
@@ -890,8 +898,8 @@ export const omni = {
         }
     },
 
-    // 登录失败后的主动自检：没有这个能力的 provider（mod 源也是）回 false / null。
-    // 自检本身出错时照常抛出，由登录记进时间线与报告。
+    // 登入失敗後的主動自檢：沒有這個能力的 provider（mod 源也是）回 false / null。
+    // 自檢本身出錯時照常丟擲，由登入記進時間線與報告。
     canRunLoginSelfCheck(providerId: OmniProviderId): boolean {
         return Boolean(requireOnlineMusicProvider(providerId).auth?.canRunLoginSelfCheck?.());
     },
@@ -900,17 +908,17 @@ export const omni = {
         return await requireOnlineMusicProvider(providerId).auth?.runLoginSelfCheck?.() ?? null;
     },
 
-    // 登录读到账号之后还要不要多查一步（`checkAfterLogin`）。宽松查询：平台不在了就是不查。
+    // 登入讀到賬號之後還要不要多查一步（`checkAfterLogin`）。寬鬆查詢：平臺不在了就是不查。
     checksAfterLogin(providerId: OmniProviderId): boolean {
         return Boolean(getOnlineMusicProvider(providerId)?.auth?.checkAfterLogin);
     },
 
-    // 登录之后的那一步检查：回一份要用的人做完的配置清单，没有要做的回 null。抛错照常抛出，由账户 controller 记日志。
+    // 登入之後的那一步檢查：回一份要用的人做完的配置清單，沒有要做的回 null。拋錯照常丟擲，由賬戶 controller 記日誌。
     async checkAfterLogin(providerId: OmniProviderId, methodId: string | null): Promise<ProviderSetupView | null> {
         return await requireOnlineMusicProvider(providerId).auth?.checkAfterLogin?.(methodId) ?? null;
     },
 
-    // 平台有没有配置清单（账号那一幅、命令面板与播放失败的提示据它给「播放设置」的入口）。宽松查询。
+    // 平臺有沒有配置清單（賬號那一幅、命令面板與播放失敗的提示據它給「播放設定」的入口）。寬鬆查詢。
     hasSetup(providerId: OmniProviderId): boolean {
         return Boolean(getOnlineMusicProvider(providerId)?.auth?.getSetup);
     },
@@ -925,7 +933,7 @@ export const omni = {
         return auth.runSetupAction(stepId, actionId, value);
     },
 
-    // 只有明确声明了这一次登录有效期的 provider 才由前端计时；其余照旧只认后端报出的过期状态。
+    // 只有明確聲明瞭這一次登入有效期的 provider 才由前端計時；其餘照舊只認後端報出的過期狀態。
     getLoginTtlMs(providerId: OmniProviderId): number | null {
         const ttlMs = requireOnlineMusicProvider(providerId).auth?.getLoginTtlMs?.();
         return typeof ttlMs === 'number' && ttlMs > 0 ? ttlMs : null;
@@ -1040,7 +1048,7 @@ export const omni = {
             && Boolean(provider?.recommendations?.dislikeSong);
     },
 
-    /** 每日推荐里「不喜欢并换一首」：集合所属 provider 有 dislikeSong 才能管理推荐（有日推不等于能不喜欢）。 */
+    /** 每日推薦裡「不喜歡並換一首」：集合所屬 provider 有 dislikeSong 才能管理推薦（有日推不等於能不喜歡）。 */
     canDislikeCollectionSongs(collection: OmniCollection): boolean {
         const provider = getOnlineMusicProvider(collection.providerId);
         return providerSupports(provider, 'recommendations')
@@ -1058,8 +1066,8 @@ export const omni = {
             return false;
         }
         if (collection.type === 'album') return Boolean(provider?.mutations?.subscribeAlbum);
-        // 自己的歌单（含「我喜欢」）谈不上收藏。以前靠「能编辑就不显示收藏」挡住，但有的平台能收藏歌单却不能红心，
-        // 「我喜欢」编辑不了，会落到收藏分支，一点就是去收藏自己的 201 目录。
+        // 自己的歌單（含「我喜歡」）談不上收藏。以前靠「能編輯就不顯示收藏」擋住，但有的平臺能收藏歌單卻不能紅心，
+        // 「我喜歡」編輯不了，會落到收藏分支，一點就是去收藏自己的 201 目錄。
         if (collection.isOwned === true || collection.isLiked === true) return false;
         return Boolean(provider?.mutations?.subscribePlaylist);
     },
@@ -1085,13 +1093,13 @@ export const omni = {
         personalFm: UnifiedSong[];
         dailySongs: UnifiedSong[];
         recommendedCollections: OmniCollection[];
-        /** 有一块失败、按空处理了：调用方可以照常显示，但下次应该再读一遍。 */
+        /** 有一塊失敗、按空處理了：呼叫方可以照常顯示，但下次應該再讀一遍。 */
         partial?: true;
     }> {
         return withActiveProvider(async provider => {
             const recommendations = provider.recommendations;
-            // 三块各自成败：一块失败（例如日推被上游拒绝）只让那一块为空、结果标成 partial，不把 FM 与推荐歌单
-            // 一起拖下去；三块都失败才算这次首页推荐失败。作废（AbortError）不算某一块的失败，整次照常作废。
+            // 三塊各自成敗：一塊失敗（例如日推被上游拒絕）只讓那一塊為空、結果標成 partial，不把 FM 與推薦歌單
+            // 一起拖下去；三塊都失敗才算這次首頁推薦失敗。作廢（AbortError）不算某一塊的失敗，整次照常作廢。
             const [personalFm, dailySongs, recommendedCollections] = await Promise.allSettled([
                 recommendations?.getPersonalFm?.() ?? [],
                 recommendations?.getDailySongs?.() ?? [],
@@ -1714,7 +1722,7 @@ export const omni = {
         const provider = providerForSong(song);
         if (!this.canLikeSong(song) || !provider.mutations?.likeSong) return unsupported(provider.id, 'likes');
 
-        // canLikeSong 已经保证了这一点，这里只是把类型收窄；真走到就说明上面的判断被绕过了。
+        // canLikeSong 已經保證了這一點，這裡只是把型別收窄；真走到就說明上面的判斷被繞過了。
         const source = likeSourceOf(song);
         if (source.kind !== 'online') return unsupported(provider.id, 'likes');
 
@@ -1837,29 +1845,29 @@ export const omni = {
         return providerForSong(song).getSongPageUrl?.(song) ?? null;
     },
 
-    // ---- 平台后端的原始接口（OnlineRawRequestProvider）：调用平台专有能力的后备通道，只给 Folium 的
-    // 实验接口 platform.raw 用。omni 已有对应能力的接口，调用方应改用 omni（分类表的 `omni` 一列）。
+    // ---- 平臺後端的原始介面（OnlineRawRequestProvider）：呼叫平臺專有能力的後備通道，只給 Folium 的
+    // 實驗介面 platform.raw 用。omni 已有對應能力的介面，呼叫方應改用 omni（分類表的 `omni` 一列）。
 
-    // 这个平台能否直通：后端库的名字和版本，和宿主自己设置的参数名。不能直通回 null。
+    // 這個平臺能否直通：後端庫的名字和版本，和宿主自己設定的引數名。不能直通回 null。
     getRawRequestInfo(providerId: OmniProviderId): { backend: { name: string; version: string }; reservedParams: readonly string[] } | null {
         const raw = getOnlineMusicProvider(providerId)?.raw;
         return raw ? { backend: { name: raw.backend.name, version: raw.backend.version }, reservedParams: raw.reservedParams } : null;
     },
 
-    // 一个接口在平台分类表里的那一行；不能直通的平台、表外的接口回 null。
+    // 一個介面在平臺分類表裡的那一行；不能直通的平臺、表外的介面回 null。
     describeRawEndpoint(providerId: OmniProviderId, endpoint: string): ProviderRawEndpoint | null {
         return getOnlineMusicProvider(providerId)?.raw?.describeEndpoint(endpoint) ?? null;
     },
 
-    // 参数的取值有没有问题（平台的 checkParams，比如会拼进上游路径的参数只收数字）：有回一句说明，没有回 null。
-    // 调用方在发请求之前问，把问题当作参数错误报给它的调用方；requestProviderRaw 自己也会再挡一次。
+    // 引數的取值有沒有問題（平臺的 checkParams，比如會拼進上游路徑的引數只收數字）：有回一句說明，沒有回 null。
+    // 呼叫方在發請求之前問，把問題當作引數錯誤報給它的呼叫方；requestProviderRaw 自己也會再擋一次。
     checkRawParams(providerId: OmniProviderId, endpoint: string, params: Record<string, JsonValue>): string | null {
         return getOnlineMusicProvider(providerId)?.raw?.checkParams?.(endpoint, params) ?? null;
     },
 
-    // 以当前登录的会话调用一个平台接口，回平台原始的 JSON，凭据字段（rawResponse.ts）已经剥掉。
-    // 权限由调用方查；这里再挡一次表外和永远拒绝的接口、宿主自己设置的参数、取值不合平台格式的参数（unsupported）。
-    // 分类表说接口要「当前用户」而调用方没给时，填上当前账号的用户 id；没有登录就是 auth-required。
+    // 以當前登入的會話呼叫一個平臺介面，回平臺原始的 JSON，憑據欄位（rawResponse.ts）已經剝掉。
+    // 許可權由呼叫方查；這裡再擋一次表外和永遠拒絕的介面、宿主自己設定的引數、取值不合平臺格式的引數（unsupported）。
+    // 分類表說介面要「當前使用者」而呼叫方沒給時，填上當前賬號的使用者 id；沒有登入就是 auth-required。
     async requestProviderRaw(
         providerId: OmniProviderId,
         endpoint: string,

@@ -29,7 +29,7 @@ describe('network error text', () => {
         expect(isNetworkFailureMessage(input)).toBe(expected.network);
     });
 
-    // 主进程用 .cjs、渲染进程用 .mjs，两份必须给出同样的结果。
+    // 主程序用 .cjs、渲染程序用 .mjs，兩份必須給出同樣的結果。
     it('keeps the CommonJS twin identical', () => {
         for (const [input] of SAMPLES) {
             expect(cjs.isConnectionResetMessage(input)).toBe(isConnectionResetMessage(input));

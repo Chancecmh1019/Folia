@@ -2,12 +2,12 @@ import type { SongResult } from '../types';
 import { isStagePlaybackSong } from './appPlaybackGuards';
 
 // src/utils/queueReorder.ts
-// 播放队列的纯变换与判定：单项移动（墙面工具的队列浮岛拖拽、Electron 舞台的 move 请求共用）、「下一首播放」的挪动，
-// 以及「当前队列能不能存成本地歌单」（播放页面板的队列页与墙面工具的队列浮岛共用同一个判定）。
+// 播放佇列的純變換與判定：單項移動（牆面工具的佇列浮島拖拽、Electron 舞臺的 move 請求共用）、「下一首播放」的挪動，
+// 以及「當前佇列能不能存成本地歌單」（播放頁面板的佇列頁與牆面工具的佇列浮島共用同一個判定）。
 
 /**
- * 把 from 位置的一项移到 to 位置（to 是移动完成后它所在的下标）。
- * from === to 或任一下标越界时原样返回同一个数组（调用方可以据此判断「没变」）。
+ * 把 from 位置的一項移到 to 位置（to 是移動完成後它所在的下標）。
+ * from === to 或任一下標越界時原樣返回同一個陣列（呼叫方可以據此判斷「沒變」）。
  */
 export const moveQueueItem = <T>(queue: readonly T[], from: number, to: number): T[] => {
     const length = queue.length;
@@ -20,9 +20,9 @@ export const moveQueueItem = <T>(queue: readonly T[], from: number, to: number):
 };
 
 /**
- * 「下一首播放」：把 index 那一项挪到 currentIndex 的下一位（currentIndex 是正在播放那首的下标，不在队列里时为 -1，
- * 这时挪到队首）。插入位置按「移除前」算成 currentIndex + 1，移除后再插入自然落在当前那首后面——当前那首在队尾时也一样
- * （不能把目标夹到 length − 1，否则会插到当前那首前面）。index 越界、本来就在那里、或就是当前那一项时原样返回同一个数组。
+ * 「下一首播放」：把 index 那一項挪到 currentIndex 的下一位（currentIndex 是正在播放那首的下標，不在佇列裡時為 -1，
+ * 這時挪到隊首）。插入位置按「移除前」算成 currentIndex + 1，移除後再插入自然落在當前那首後面——當前那首在隊尾時也一樣
+ * （不能把目標夾到 length − 1，否則會插到當前那首前面）。index 越界、本來就在那裡、或就是當前那一項時原樣返回同一個陣列。
  */
 export const moveQueueItemToNext = <T>(queue: readonly T[], index: number, currentIndex: number): T[] => {
     const target = currentIndex + 1;
@@ -33,8 +33,8 @@ export const moveQueueItemToNext = <T>(queue: readonly T[], index: number, curre
 };
 
 /**
- * 当前队列能不能存成一张 Folia 歌单：有正在播放的歌，队列里至少有一首有来源的歌（本地、Navidrome、任何在线音源，
- * 混着也行）。舞台歌没有来源，进不了歌单；整个队列都是它时不能存。
+ * 當前佇列能不能存成一張 Folia 歌單：有正在播放的歌，佇列裡至少有一首有來源的歌（本地、Navidrome、任何線上音源，
+ * 混著也行）。舞臺歌沒有來源，進不了歌單；整個佇列都是它時不能存。
  */
 export const canSaveQueueAsPlaylist = (currentSong: SongResult | null | undefined, queue: readonly SongResult[]): boolean => (
     Boolean(currentSong) && queue.some(song => !isStagePlaybackSong(song))

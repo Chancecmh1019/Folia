@@ -19,9 +19,9 @@ import {
 import { BRAVAIS_BLOCK_SHAPE, EXPLORE_BLOCK_SIZE } from '@/library/suites/bravais/bravaisWallShape';
 
 // test/unit/library/bravais/bravaisBlockPlate.test.ts
-// 透光的实色底板按块画（B12b，设计稿 §11）：每块的洞（窗、全透明的内容、让位后的矩形）、外框只向左 / 上多盖 2px
-// （缝右侧第一列多盖一个 GAP，缝的开口下面没有底板、两侧也不漏缝）、路径（evenodd、洞裁进外框）、
-// 洞只看块不看裁剪（拖动不改已挂块的路径）。
+// 透光的實色底板按塊畫（B12b，設計稿 §11）：每塊的洞（窗、全透明的內容、讓位後的矩形）、外框只向左 / 上多蓋 2px
+// （縫右側第一列多蓋一個 GAP，縫的開口下面沒有底板、兩側也不漏縫）、路徑（evenodd、洞裁進外框）、
+// 洞只看塊不看裁剪（拖動不改已掛塊的路徑）。
 
 const metrics = { cellSize: 128, gap: 8 };
 const items = (count: number): BravaisItem[] => Array.from({ length: count }, (_, index) => ({
@@ -79,7 +79,7 @@ describe('collectBlockHoles', () => {
     });
 
     it('does not depend on how much of the block is mounted', () => {
-        // 拖动 / 补挂改变的是裁剪：同一块的路径不变，已挂的块不重画。
+        // 拖動 / 補掛改變的是裁剪：同一塊的路徑不變，已掛的塊不重畫。
         const whole = buildPlateBlock(2, 1, partial, null, NO_REFLOW, null);
         const again = buildPlateBlock(2, 1, partial, null, NO_REFLOW, null);
         expect(isSamePlateBlock(whole, again)).toBe(true);
@@ -103,7 +103,7 @@ describe('plate frame', () => {
             width: block.width + PLATE_BLEED,
             height: block.height + PLATE_BLEED,
         });
-        // 2px 落在前一块的尾部缝隙（GAP = 8）里，不碰前一块的磁贴；右 / 下止于本块尾部缝隙末尾，不碰下一块的磁贴。
+        // 2px 落在前一塊的尾部縫隙（GAP = 8）裡，不碰前一塊的磁貼；右 / 下止於本塊尾部縫隙末尾，不碰下一塊的磁貼。
         const previous = getBlockSlots(-1, 0, metrics);
         expect(Math.max(...previous.map(slot => slot.x + slot.width))).toBeLessThanOrEqual(block.x - PLATE_BLEED);
         const next = getBlockSlots(1, 0, metrics);

@@ -1,3 +1,3 @@
-// 夹具：deps 归档里由目录扫描载入的模块之一。
+// 夾具：deps 歸檔裡由目錄掃描載入的模組之一。
 'use strict';
 exports.name = 'alpha';

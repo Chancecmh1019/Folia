@@ -1,18 +1,18 @@
 // dev/dedicatus/checks/notes.mjs
-// D506：`@note` 注释被删除、改写或翻译。docs/repository-layout.md 规定没有明确指令不能动 `@note`，这里拿 diff 机器核对。
-// 保护的是整条注释：`@note` 那一行，加上紧跟着的注释续行（多行说明、水印下面配套的那行）。
-// 字符串和文档里提到这个词不算。只是挪了位置（同一行原样出现在新增的行里，哪个文件都算，按出现次数配对）不报。
-// 得到明确指令的改动登记在 `dev/dedicatus/noteApprovals.json`：只认这次 diff 新加的条目（和基点上的表比），
-// 一条只放行它点名的那个文件；合进 main 以后它就成了基点上的旧条目，不再放行以后的改动。
+// D506：`@note` 註釋被刪除、改寫或翻譯。docs/repository-layout.md 規定沒有明確指令不能動 `@note`，這裡拿 diff 機器核對。
+// 保護的是整條註釋：`@note` 那一行，加上緊跟著的註釋續行（多行說明、水印下面配套的那行）。
+// 字串和文件裡提到這個詞不算。只是挪了位置（同一行原樣出現在新增的行裡，哪個檔案都算，按出現次數配對）不報。
+// 得到明確指令的改動登記在 `dev/dedicatus/noteApprovals.json`：只認這次 diff 新加的條目（和基點上的表比），
+// 一條只放行它點名的那個檔案；合進 main 以後它就成了基點上的舊條目，不再放行以後的改動。
 
 const NOTE_COMMENT = /^\s*(?:\/\/+|\/\*+|\*+|#+)\s*@note\b/;
 const COMMENT_LINE = /^\s*(?:\/\/|\/\*|\*|#)/;
 
-/** 一行是不是 `@note` 注释的开头。 */
+/** 一行是不是 `@note` 註釋的開頭。 */
 export const isNoteComment = text => NOTE_COMMENT.test(text);
 
 /**
- * 一个文件里属于 `@note` 注释的行号（从 1 起）：`@note` 那行，以及紧跟着的、不空的注释行。
+ * 一個檔案裡屬於 `@note` 註釋的行號（從 1 起）：`@note` 那行，以及緊跟著的、不空的註釋行。
  * @param {string} text
  * @returns {Set<number>}
  */
@@ -28,10 +28,10 @@ export function noteBlockLines(text) {
 }
 
 /**
- * 被删掉、且没有原样出现在新增行里的 `@note` 注释行（含续行）。
- * @param {import('../diff.mjs').FileDiff[]} files parseDiff 的结果
- * @param {(oldPath: string) => string | null} readOld 改动前的文件内容（用来认出续行）；读不到就只认 `@note` 那一行
- * @returns {{ file: string, line: number | null, text: string }[]} file、line 尽量给改动后的位置（注解要落在 PR 的新代码上）
+ * 被刪掉、且沒有原樣出現在新增行裡的 `@note` 註釋行（含續行）。
+ * @param {import('../diff.mjs').FileDiff[]} files parseDiff 的結果
+ * @param {(oldPath: string) => string | null} readOld 改動前的檔案內容（用來認出續行）；讀不到就只認 `@note` 那一行
+ * @returns {{ file: string, line: number | null, text: string }[]} file、line 儘量給改動後的位置（註解要落在 PR 的新程式碼上）
  */
 export function findNoteChanges(files, readOld = () => null) {
     const addedCounts = new Map();
@@ -63,10 +63,10 @@ export function findNoteChanges(files, readOld = () => null) {
     return changes;
 }
 
-/** 记录 `@note` 改动得到明确指令的登记表（仓库根目录起的路径）。 */
+/** 記錄 `@note` 改動得到明確指令的登記表（儲存庫根目錄起的路徑）。 */
 export const NOTE_APPROVALS_FILE = 'dev/dedicatus/noteApprovals.json';
 
-/** 登记表的条目；文本读不出或格式不对时抛错。缺文件（null）当成空表。 */
+/** 登記表的條目；文本讀不出或格式不對時拋錯。缺檔案（null）當成空表。 */
 function parseApprovals(text) {
     if (text === null) return [];
     const data = JSON.parse(text);
@@ -77,10 +77,10 @@ function parseApprovals(text) {
 const approvalKey = entry => JSON.stringify([entry?.file, entry?.reason, entry?.approvedBy]);
 
 /**
- * 这次 diff 新加的批准：当前登记表里有、基点上的登记表里没有的条目（改过任何字段的旧条目也算新加的）。
- * 每条要写 `file`（改动后的路径，删掉的文件写原路径）、`reason`（改了什么）、`approvedBy`（谁、在哪里给的指令，如 PR 或 issue 链接），缺一项报问题、不放行。
- * @param {string | null} currentText 当前（工作区）的登记表
- * @param {string | null} baseText 基点上的登记表
+ * 這次 diff 新加的批准：當前登記表裡有、基點上的登記表裡沒有的條目（改過任何欄位的舊條目也算新加的）。
+ * 每條要寫 `file`（改動後的路徑，刪掉的檔案寫原路徑）、`reason`（改了什麼）、`approvedBy`（誰、在哪裡給的指令，如 PR 或 issue 連結），缺一項報問題、不放行。
+ * @param {string | null} currentText 當前（工作區）的登記表
+ * @param {string | null} baseText 基點上的登記表
  * @returns {{ files: Set<string>, problems: string[] }}
  */
 export function newNoteApprovals(currentText, baseText) {
@@ -94,7 +94,7 @@ export function newNoteApprovals(currentText, baseText) {
     try {
         base = parseApprovals(baseText);
     } catch {
-        // 基点上的表坏了就分不出哪些是新加的：一条都不放行，免得旧条目全被当成新的
+        // 基點上的表壞了就分不出哪些是新加的：一條都不放行，免得舊條目全被當成新的
         return { files: new Set(), problems: [] };
     }
     const old = new Set(base.map(approvalKey));
@@ -113,7 +113,7 @@ export function newNoteApprovals(currentText, baseText) {
 }
 
 /**
- * D506 的结果。approvals 是 newNoteApprovals 的结果：点名的文件里的改动不报，登记表本身的问题报在登记表上。
+ * D506 的結果。approvals 是 newNoteApprovals 的結果：點名的檔案裡的改動不報，登記表本身的問題報在登記表上。
  * @param {import('../diff.mjs').FileDiff[]} files
  * @param {(oldPath: string) => string | null} readOld
  * @param {{ files: Set<string>, problems: string[] }} [approvals]
@@ -125,7 +125,7 @@ export function checkNotes(files, readOld, approvals = { files: new Set(), probl
         message: `@note 改动登记表有问题，没有放行：${problem}`,
         key: `D506:${NOTE_APPROVALS_FILE}:${problem}`,
     }));
-    // findNoteChanges 给的 file 是改动后的路径，删掉的文件是原路径，和登记表的写法一致
+    // findNoteChanges 給的 file 是改動後的路徑，刪掉的檔案是原路徑，和登記表的寫法一致
     return [...findings, ...findNoteChanges(files, readOld).filter(entry => !approvals.files.has(entry.file)).map(entry => ({
         code: 'D506',
         file: entry.file,

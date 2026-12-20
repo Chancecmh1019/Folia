@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
-    // jsdom 环境下 node 自带的 localStorage 占位没有 getItem，i18n 初始化会直接抛。
+    // jsdom 環境下 node 自帶的 localStorage 佔位沒有 getItem，i18n 初始化會直接拋。
     const entries = new Map<string, string>();
     Object.defineProperty(globalThis, 'localStorage', {
         value: {
@@ -29,10 +29,10 @@ import { useAppViewStore } from '@/stores/useAppViewStore';
 import type { GridViewCollectionDescriptor } from '@/library/core/collection/collection.contract';
 
 // test/unit/navigation/collectionNavigationHistory.test.ts
-// N1 在导航层的落地（真实的 useAppNavigation + jsdom 的 history）：要进入的正好是上一层时折成一次应用内返回
-// （有历史就 history.back()，之后与浏览器后退同路：popstate → 弹栈通知一次 → 恢复；没有历史时手动弹一层）；
-// 更早的层照常压栈、返回路径完整；popCollectionTo 跳层走历史日志 + history.go(-k)，找不到对应记录时兜底
-// （先通知，再压一条截短的记录）。弹栈通知的次数就是宿主让 suite 跑 beforeBack 的次数。
+// N1 在導航層的落地（真實的 useAppNavigation + jsdom 的 history）：要進入的正好是上一層時折成一次應用內返回
+// （有歷史就 history.back()，之後與瀏覽器後退同路：popstate → 彈棧通知一次 → 恢復；沒有歷史時手動彈一層）；
+// 更早的層照常壓棧、返回路徑完整；popCollectionTo 跳層走歷史日誌 + history.go(-k)，找不到對應記錄時兜底
+// （先通知，再壓一條截短的記錄）。彈棧通知的次數就是宿主讓 suite 跑 beforeBack 的次數。
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -68,7 +68,7 @@ const ids = (snapshot: { stack: GridViewCollectionDescriptor[] } | null | undefi
 );
 const stackIds = () => ids(useCollectionNavigationStore.getState().snapshot);
 const historyState = () => window.history.state as NavigationHistoryState;
-/** history.back / go 的 popstate 是异步的：等它落地。 */
+/** history.back / go 的 popstate 是非同步的：等它落地。 */
 const settle = () => act(async () => {
     for (let i = 0; i < 5; i += 1) await new Promise(resolve => setTimeout(resolve, 0));
 });
@@ -92,7 +92,7 @@ afterEach(async () => {
     await settle();
 });
 
-/** 首页 → 根歌单 → Skyline → Polaris。 */
+/** 首頁 → 根歌單 → Skyline → Polaris。 */
 const openThreeLayers = () => {
     run(() => navigation.navigateToCollection(root, 'home'));
     run(() => navigation.pushCollection(skyline));
@@ -107,7 +107,7 @@ describe('folding an immediate round trip into a back', () => {
         const go = vi.spyOn(window.history, 'go');
 
         run(() => navigation.pushCollection(skyline));
-        // 与应用内返回同一条路：history.back()，store 不先动，等 popstate。
+        // 與應用內返回同一條路：history.back()，store 不先動，等 popstate。
         expect(back).toHaveBeenCalledTimes(1);
         expect(go).not.toHaveBeenCalled();
         expect(stackIds()).toEqual(['root', 'skyline', 'polaris']);
@@ -115,7 +115,7 @@ describe('folding an immediate round trip into a back', () => {
 
         expect(stackIds()).toEqual(['root', 'skyline']);
         expect(historyState().appHistoryIndex).toBe(startIndex - 1);
-        // 一次弹栈通知（宿主据此只跑一次 beforeBack）。
+        // 一次彈棧通知（宿主據此只跑一次 beforeBack）。
         expect(pops).toHaveBeenCalledTimes(1);
         expect(ids(pops.mock.calls[0][0])).toEqual(['root', 'skyline', 'polaris']);
         expect(ids(pops.mock.calls[0][1])).toEqual(['root', 'skyline']);
@@ -137,14 +137,14 @@ describe('folding an immediate round trip into a back', () => {
         }
         expect(pops).toHaveBeenCalledTimes(4);
 
-        // 应用内返回一次落到上一个不同的集合，历史记录与 store 一致。
+        // 應用內返回一次落到上一個不同的集合，歷史記錄與 store 一致。
         run(() => navigation.backCollection());
         await settle();
         expect(stackIds()).toEqual(['root', 'skyline']);
         expect(ids(historyState().collection)).toEqual(['root', 'skyline']);
         expect(pops).toHaveBeenCalledTimes(5);
 
-        // 浏览器后退与应用内返回落在同一层：前进回到 Polaris，再用浏览器后退。
+        // 瀏覽器後退與應用內返回落在同一層：前進回到 Polaris，再用瀏覽器後退。
         window.history.forward();
         await settle();
         expect(stackIds()).toEqual(['root', 'skyline', 'polaris']);
@@ -155,7 +155,7 @@ describe('folding an immediate round trip into a back', () => {
     });
 
     it('still pushes a collection deeper in the stack, and back returns along the full path', async () => {
-        // A B C D E 再点 B → A B C D E B；返回回到 E。
+        // A B C D E 再點 B → A B C D E B；返回回到 E。
         run(() => navigation.navigateToCollection(root, 'home'));
         for (const collection of [skyline, polaris, delta, echo]) run(() => navigation.pushCollection(collection));
         const index = historyState().appHistoryIndex;
@@ -180,7 +180,7 @@ describe('folding an immediate round trip into a back', () => {
         const back = vi.spyOn(window.history, 'back');
         const go = vi.spyOn(window.history, 'go');
         run(() => navigation.pushCollection(skyline));
-        // 按旧栈再算一遍还是 back：不能再退一层。新的压栈、跳层也等它落地。
+        // 按舊棧再算一遍還是 back：不能再退一層。新的壓棧、跳層也等它落地。
         run(() => navigation.pushCollection(skyline));
         run(() => navigation.pushCollection(online('album', 'other')));
         run(() => navigation.popCollectionTo(1));
@@ -197,7 +197,7 @@ describe('folding an immediate round trip into a back', () => {
 
     it('pops locally (notify, then restore) when there is no history entry for the collection', () => {
         openThreeLayers();
-        // 例如集合层不是经由带集合的历史记录到达的：应用内返回没有历史可退。
+        // 例如集合層不是經由帶集合的歷史記錄到達的：應用內返回沒有歷史可退。
         window.history.replaceState({ ...historyState(), collection: null }, '');
         const back = vi.spyOn(window.history, 'back');
 
@@ -253,7 +253,7 @@ describe('popCollectionTo', () => {
         expect(stackIds()).toEqual(['root', 'skyline', 'polaris', 'delta', 'echo', 'skyline']);
         const go = vi.spyOn(window.history, 'go');
 
-        // 面包屑上靠前的那个 Skyline（第 2 层）：退 4 步，而不是落到栈顶那一份。
+        // 麵包屑上靠前的那個 Skyline（第 2 層）：退 4 步，而不是落到棧頂那一份。
         run(() => navigation.popCollectionTo(2));
         expect(go).toHaveBeenCalledWith(-4);
         await settle();
@@ -263,7 +263,7 @@ describe('popCollectionTo', () => {
 
     it('falls back to notify-then-push when the history entry cannot be found', async () => {
         openThreeLayers();
-        // 当前记录换成另一个页面会话写的（例如刷新之前留下的）：日志对不上了。
+        // 當前記錄換成另一個頁面會話寫的（例如重新整理之前留下的）：日誌對不上了。
         const current = historyState();
         window.history.replaceState({ ...current, appHistorySession: 'before-reload' }, '');
         const go = vi.spyOn(window.history, 'go');

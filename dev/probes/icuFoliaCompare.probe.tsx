@@ -10,14 +10,14 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/icuFoliaCompare.probe.tsx
 
 /**
- * 同一首中文歌、同一时刻，分别用旧的默认分词（Intl.Segmenter）和 icu-folia 渲染一个 visualizer，
- * 用来对比两套分词在凝彩（hero 词、按词入场）等按词排版的模式里的效果。
+ * 同一首中文歌、同一時刻，分別用舊的預設分詞（Intl.Segmenter）和 icu-folia 渲染一個 visualizer，
+ * 用來對比兩套分詞在凝彩（hero 詞、按詞入場）等按詞排版的模式裡的效果。
  *
  * `?probe=icuFoliaCompare&seg=icu|folia|both&song=wanfeng|songbie&vis=tempera&t=<秒>`
- * 给了 t 就定格在那一刻；不给就按 speed 倍速循环播放。icu-folia 的引擎异步加载，烘焙完成后
- * `document.body.dataset.segReady` 置为 1，截图脚本等它再拍。
+ * 給了 t 就定格在那一刻；不給就按 speed 倍速迴圈播放。icu-folia 的引擎非同步載入，烘焙完成後
+ * `document.body.dataset.segReady` 置為 1，截圖指令碼等它再拍。
  *
- * seg=both 左右并排两个 iframe（左旧右新），共用同一个 epoch 时钟，所以两边逐帧同步。
+ * seg=both 左右並排兩個 iframe（左舊右新），共用同一個 epoch 時鐘，所以兩邊逐幀同步。
  */
 
 const params = new URLSearchParams(window.location.search);
@@ -86,7 +86,7 @@ const IcuFoliaCompareProbe: React.FC = () => {
                 audioBands,
                 showText: true,
                 paused: false,
-                // 同一个 seed：两边的随机排版只因分词不同而不同。
+                // 同一個 seed：兩邊的隨機排版只因分詞不同而不同。
                 seed: `icu-folia-compare-${SONG.id}`,
                 coverUrl: null,
                 songTitle: SONG.title,

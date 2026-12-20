@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SongResult } from '@/types';
 
 // test/unit/playback/personalFmLookahead.test.ts
-// 私人 FM 的提前续歌：当前曲目落到队列最后两首就向电台要一批接在后面（直接点了后面的一首也续上），
-// 等这一批时电台或队列变了就丢掉。
+// 私人 FM 的提前續歌：當前曲目落到佇列最後兩首就向電臺要一批接在後面（直接點了後面的一首也續上），
+// 等這一批時電臺或佇列變了就丟掉。
 
 const omniMock = vi.hoisted(() => ({
     getPersonalFm: vi.fn<(options?: unknown) => Promise<SongResult[]>>(async () => []),

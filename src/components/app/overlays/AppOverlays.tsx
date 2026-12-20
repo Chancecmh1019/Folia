@@ -22,14 +22,14 @@ type AppOverlaysProps = {
 const AppOverlays: React.FC<AppOverlaysProps> = ({ model }) => {
     countRender('AppOverlays');
     const isCurrentSongPosterVisible = useLatticeControlsStore(state => state.isCurrentSongPosterVisible);
-    // 主窗口按宽度在紧凑档和桌面档之间切换（progress-bar v3）。紧凑档里卡片收进胶囊左端，这里不再单独画它；
-    // 拖卡片位置的时候例外（那是给宽屏用的位置，得让人看见卡片才能拖）。
+    // 主視窗按寬度在緊湊檔和桌面檔之間切換（progress-bar v3）。緊湊檔裡卡片收進膠囊左端，這裡不再單獨畫它；
+    // 拖卡片位置的時候例外（那是給寬屏用的位置，得讓人看見卡片才能拖）。
     useBottomLayoutTracking();
     const isCompact = useBottomDockStore(state => state.layout === 'compact');
     const isPositioningCard = useNowPlayingCardLayoutStore(state => state.isPositioning);
     const { searchOverlay, debugOverlay, memoryMonitor } = model;
-    // 模型里的 isNextUp 只算混音。普通曲末的倒计时每首歌翻两次，放在 App 里每翻一次整棵重渲染一遍，
-    // 所以在这里读，合进卡片和胶囊拿到的 props；没在倒计时就原样传下去。
+    // 模型裡的 isNextUp 只算混音。普通曲末的倒計時每首歌翻兩次，放在 App 裡每翻一次整棵重渲染一遍，
+    // 所以在這裡讀，合進卡片和膠囊拿到的 props；沒在倒計時就原樣傳下去。
     const isTrackEndCountdownActive = useTrackEndCountdownStore(state => state.active);
     const nowPlayingToast = useMemo(
         () => withTrackEndCountdown(model.nowPlayingToast, isTrackEndCountdownActive),
@@ -43,9 +43,9 @@ const AppOverlays: React.FC<AppOverlaysProps> = ({ model }) => {
 
     const showsCapsule = Boolean(floatingControls)
         && (floatingControls?.currentView !== 'lattice' || !isCurrentSongPosterVisible);
-    // 紧凑档里卡片在胶囊左端；胶囊不在（播放页关掉了进度条、Lattice 上当前歌海报盖着）时卡片退回宽屏的样子，
-    // 不能两边都不画。胶囊在但隐身了（播放页控件自动隐藏、纯歌词页）时，卡片必须在场的几种情况（常驻、
-    // 预告下一首、混音描边）也退回宽屏的样子；限时显示的那次报幕不退，否则每次控件一隐藏卡片就重新弹一次。
+    // 緊湊檔裡卡片在膠囊左端；膠囊不在（播放頁關掉了進度條、Lattice 上當前歌海報蓋著）時卡片退回寬屏的樣子，
+    // 不能兩邊都不畫。膠囊在但隱身了（播放頁控制元件自動隱藏、純歌詞頁）時，卡片必須在場的幾種情況（常駐、
+    // 預告下一首、混音描邊）也退回寬屏的樣子；限時顯示的那次報幕不退，否則每次控制元件一隱藏卡片就重新彈一次。
     const transitionCue = useTransitionBorderCue();
     const cardMustStay = nowPlayingToast !== null && nowPlayingToast !== undefined
         && (nowPlayingToast.mode === 'always' || nowPlayingToast.isNextUp === true || transitionCue !== null);

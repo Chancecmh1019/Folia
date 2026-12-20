@@ -1,5 +1,5 @@
 // src/utils/lyrics/lyricOffsetMemory.ts
-// Per-song memory for the manual lyric-timeline offset (the "歌词时间轴偏移" control).
+// Per-song memory for the manual lyric-timeline offset (the "歌詞時間軸偏移" control).
 //
 // The playback engine already exposes ONE shared, offset-applied lyric clock that every
 // visualizer consumes, so this module deliberately does NOT touch any parsing, timing or

@@ -7,14 +7,14 @@ import { resolveReducedMotion, useMotionSettingsStore } from '../../stores/useMo
 import { useIsBottomLayoutCompact } from '../../stores/useBottomDockStore';
 
 // src/library/app/DevLibraryRendererSwitch.tsx
-// 开发验证浮层：在各套 UI suite 之间切换当前打开的集合，
-// 用来验收 Library Core（换 UI 不重新请求、不丢筛选与焦点）。保留作开发验证入口，默认关闭；
-// 只有开发版显式启用额外 suite 时才装配（TUI 使用 VITE_LIBRARY_TUI=true），不作为正式设置项。
-// 按钮列表来自 registry（R3 之前是写死的 grid / tui）；data-renderer 沿用旧名，e2e 用它定位。
-// P3.4 起首页上也出现（切换首页 surface）：首页上贴着左下角（bottom-2）——稍高一点的位置是 GridMap 批量面板的
-// 按钮，右下角是在线 provider 切换器，顶上是桌面版的标题栏与首页页头；集合层上仍在原来的位置。
-// P4.3 起歌手页上也出现：贴着底边居中——左边是网格歌手页的信息面板（编辑歌手的按钮在它底部），右边是专辑列表按钮。
-// B0 起和设置项写同一个 store；按下的按钮是实际生效的 suite（store 里的选择可能在这个构建里不可用）。
+// 開發驗證浮層：在各套 UI suite 之間切換當前開啟的集合，
+// 用來驗收 Library Core（換 UI 不重新請求、不丟篩選與焦點）。保留作開發驗證入口，預設關閉；
+// 只有開發版顯式啟用額外 suite 時才裝配（TUI 使用 VITE_LIBRARY_TUI=true），不作為正式設定項。
+// 按鈕列表來自 registry（R3 之前是寫死的 grid / tui）；data-renderer 沿用舊名，e2e 用它定位。
+// P3.4 起首頁上也出現（切換首頁 surface）：首頁上貼著左下角（bottom-2）——稍高一點的位置是 GridMap 批次面板的
+// 按鈕，右下角是線上 provider 切換器，頂上是桌面版的標題欄與首頁頁頭；集合層上仍在原來的位置。
+// P4.3 起歌手頁上也出現：貼著底邊居中——左邊是網格歌手頁的資訊面板（編輯歌手的按鈕在它底部），右邊是專輯列表按鈕。
+// B0 起和設定項寫同一個 store；按下的按鈕是實際生效的 suite（store 裡的選擇可能在這個建置裡不可用）。
 
 const PLACEMENT_CLASS = {
     collection: 'bottom-12 left-4',
@@ -29,7 +29,7 @@ const DevLibraryRendererSwitch: React.FC<{ sessionKey: string; placement?: keyof
     const { t } = useTranslation();
     const activeSuite = useActiveLibrarySuiteId();
     const reduceMotion = useMotionSettingsStore(state => resolveReducedMotion(state, 'uiMicroMotion'));
-    // 紧凑档（窗口窄于 960，progress-bar v3）底部只留进度条胶囊，这条挪到左上角（标题栏和墙的返回按钮下面）。
+    // 緊湊檔（視窗窄於 960，progress-bar v3）底部只留進度條膠囊，這條挪到左上角（標題欄和牆的返回按鈕下面）。
     const isCompact = useIsBottomLayoutCompact();
 
     return (

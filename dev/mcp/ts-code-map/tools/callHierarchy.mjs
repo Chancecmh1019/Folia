@@ -16,19 +16,19 @@ async function prepare(client, target, name) {
     return items[0];
 }
 
-/** 依赖库里的东西（Array.filter 之类）对理解本项目代码没有价值，默认不展示。 */
+/** 依賴庫裡的東西（Array.filter 之類）對理解本專案程式碼沒有價值，預設不展示。 */
 const isVendor = rel => rel.startsWith('node_modules/') || rel.includes('/node_modules/') || rel.endsWith('.d.ts');
 
 /**
- * 模块顶层的调用，LSP 给的 item.name 是文件的绝对路径，直接显示很难看也没信息量。
+ * 模組頂層的呼叫，LSP 給的 item.name 是檔案的絕對路徑，直接顯示很難看也沒資訊量。
  */
 const displayName = (name, rel) =>
     (path.isAbsolute(name) || name === rel) ? `<模块顶层> ${path.basename(rel)}` : name;
 
 /**
- * 沿调用链走 depth 层。
- * 环要挡住（互相调用的两个函数会无限递归），重复展开也要挡（同一个函数在多条路径上出现时
- * 只展开一次，否则宽的调用图会指数爆炸）。
+ * 沿呼叫鏈走 depth 層。
+ * 環要擋住（互相呼叫的兩個函式會無限遞迴），重複展開也要擋（同一個函式在多條路徑上出現時
+ * 只展開一次，否則寬的呼叫圖會指數爆炸）。
  */
 async function walk(client, item, direction, depth, expanded, rows, level, stats) {
     if (depth <= 0 || rows.length >= MAX_ROWS) return;

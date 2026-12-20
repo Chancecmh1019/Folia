@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/electron/fnmusicApiBridge.test.ts — persistence, parameter validation, the media routes and their
-// addresses for the fnOS (飞牛) music bridge, and the source mod's main entry that runs it (sources/fnmusic/main/).
+// addresses for the fnOS (飛牛) music bridge, and the source mod's main entry that runs it (sources/fnmusic/main/).
 
 const require = createRequire(import.meta.url);
 const { createFnmusicApiBridge: createBridge, resolveServerCandidates, normalizeBase, buildAuthCookie } = require('../../../sources/fnmusic/main/fnmusicApiBridge.cjs');
@@ -126,7 +126,7 @@ describe('FnMusic desktop bridge', () => {
     });
 
     it('refuses to read persisted config when system encryption is unavailable', () => {
-        // 加密不可用时：不落盘、不读盘，只在本次运行内保存。
+        // 加密不可用時：不落盤、不讀盤，只在本次執行內儲存。
         const bridge = createFnmusicApiBridge({ store: seededStore(), safeStorage: noEncryptionCipher() });
         expect(bridge.getStatus()).toMatchObject({ configured: false });
     });
@@ -158,11 +158,11 @@ describe('FnMusic desktop bridge', () => {
     });
 
     it('clears config on logout and reports unconfigured afterwards', async () => {
-        // 未配置时登出不应触发任何网络请求，直接清状态。
+        // 未配置時登出不應觸發任何網路請求，直接清狀態。
         const emptyBridge = createFnmusicApiBridge({ store: createStore(), safeStorage: cipher() });
         await emptyBridge.logout();
         expect(emptyBridge.getStatus()).toMatchObject({ configured: false, authenticated: false });
-        // 已配置时登出即使 NAS 不可达也要清掉本地配置（网络错误被吞掉，不阻塞登出）。
+        // 已配置時登出即使 NAS 不可達也要清掉本地配置（網路錯誤被吞掉，不阻塞登出）。
         const store = createStore();
         store.set(CONFIG_STORE_KEY, cipher().encryptString(JSON.stringify({ base: 'http://127.0.0.1:1', token: 'fixture-private-token', username: 'fixture-user' })).toString('base64'));
         const bridge = createFnmusicApiBridge({ store, safeStorage: cipher() });
@@ -172,9 +172,9 @@ describe('FnMusic desktop bridge', () => {
     });
 
     describe('FN Connect relay requests', () => {
-        // 拦下 https.request：记下目标与请求头。answer 决定每个主机的结局：返回字符串当作 Node 的
-        // 系统错误码（如 ENOTFOUND）让请求失败，{ raw } 原样作答复正文（如网页），其余对象当作 JSON 答复；
-        // 默认以网络错误结束（不真的连公网）。
+        // 攔下 https.request：記下目標與請求頭。answer 決定每個主機的結局：返回字串當作 Node 的
+        // 系統錯誤碼（如 ENOTFOUND）讓請求失敗，{ raw } 原樣作答覆正文（如網頁），其餘物件當作 JSON 答覆；
+        // 預設以網路錯誤結束（不真的連公網）。
         type Answer = string | { raw: string } | Record<string, unknown>;
         const captureHttps = (answer: (url: URL) => Answer = () => 'ECONNRESET') => {
             const calls: Array<{ url: URL; headers: Record<string, string>; rejectUnauthorized: boolean }> = [];

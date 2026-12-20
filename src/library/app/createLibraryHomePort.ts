@@ -21,9 +21,9 @@ import {
 } from '../../components/app/home/gridViewCollectionAdapters';
 
 // src/library/app/createLibraryHomePort.ts
-// 把首页 surface 的回调与本地曲库服务、omni、集合描述工厂装配成首页动作的端口（照 createLibraryDirectoryBatchPort
-// 的做法）。core 的 libraryHomeActions 只说「导入文件夹、刷新曲库、播放私人 FM、打开这张卡」；调哪个服务、
-// 提示怎么翻译与显示（alert 仍是 window.alert，状态消息走 onStatusMessage），都在这里。surface 按调用现读。
+// 把首頁 surface 的回撥與本地曲庫服務、omni、集合描述工廠裝配成首頁動作的埠（照 createLibraryDirectoryBatchPort
+// 的做法）。core 的 libraryHomeActions 只說「匯入資料夾、刷新曲庫、播放私人 FM、開啟這張卡」；調哪個服務、
+// 提示怎麼翻譯與顯示（alert 仍是 window.alert，狀態訊息走 onStatusMessage），都在這裡。surface 按呼叫現讀。
 
 type HomePortSurface = Pick<HomeSurfaceProps, 'localSongs' | 'onRefreshLocalSongs' | 'onStatusMessage' | 'onPlaySong'>;
 
@@ -36,7 +36,7 @@ export const createLibraryHomePort = (getSurface: () => HomePortSurface): Librar
         localAvailability: () => getLocalLibraryAvailability(),
         importFolder: async () => (await importFolder()).length,
         resyncAllFolders: async () => (await resyncAllFolders())?.length ?? 0,
-        // 交给宿主的导入对话框：它读文件（JSON 与 M3U 都认）、给预览、确认后才写，结果也是它来说。
+        // 交給宿主的匯入對話方塊：它讀檔案（JSON 與 M3U 都認）、給預覽、確認後才寫，結果也是它來說。
         importPlaylistFile: async (file) => {
             const outcome = await requestFoliaPlaylistImport(file);
             return { playlistName: outcome.playlistName, matchedCount: outcome.count, skippedCount: 0, reported: true };

@@ -6,7 +6,7 @@ import { useSettingsPage } from '../settingsPageContext';
 import { O } from './options';
 
 // src/components/modal/settings/pages/integration/NavidromeRows.tsx
-// The Navidrome rows of the 连接与集成 page: the switch, the server address and sign-in under it,
+// The Navidrome rows of the 連線與整合 page: the switch, the server address and sign-in under it,
 // and a last row that says whether a connection is saved and tests the one typed. The form is the
 // settings dialog's own state; a test that succeeds is what saves it. Where a Docker deployment
 // set a preset account, the last row says when it is the one in use and can go back to it.

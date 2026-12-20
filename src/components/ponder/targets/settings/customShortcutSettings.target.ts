@@ -3,12 +3,12 @@ import { settingsPanel, settingsRegion } from './settingsSectionShared';
 import type { PonderAnchorSource, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/customShortcutSettings.target.ts
-// 设置 · 快捷操作 · 命令窗口里的「自定义快捷键」。
+// 設定 · 快捷操作 · 命令窗口裡的「自定義快捷鍵」。
 //
-// 这一组有两件事只写在代码里，界面上一个字都没有：
-// 一是修饰键固定成 Alt —— 字段只收一颗字母，想录 Ctrl+Shift+X 那种组合是录不进去的；
-// 二是命令下拉被 isScopeIndependentCommand 筛过 —— 只有「在哪儿都成立」的命令进得来，
-// 所以在命令窗口里找得到的某条命令，在这里可能根本不在列表上，而屏幕上不会解释为什么。
+// 這一組有兩件事只寫在程式碼裡，介面上一個字都沒有：
+// 一是修飾鍵固定成 Alt —— 欄位只收一顆字母，想錄 Ctrl+Shift+X 那種組合是錄不進去的；
+// 二是命令下拉被 isScopeIndependentCommand 篩過 —— 只有「在哪兒都成立」的命令進得來，
+// 所以在命令窗口裡找得到的某條命令，在這裡可能根本不在列表上，而螢幕上不會解釋為什麼。
 
 const anchors = {
     panel: settingsPanel('custom-shortcut-settings', 'ponder.anchors.customShortcut.panel', { top: 0.24, width: 0.46, height: 0.36 }),
@@ -20,7 +20,7 @@ const anchors = {
     rejection: settingsRegion(G.rejection, 'ponder.anchors.customShortcut.rejection'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：Alt 是印死的，录的只有那一颗字母；被占掉的字母会被当场退回。 */
+/** 第一章：Alt 是印死的，錄的只有那一顆字母；被佔掉的字母會被當場退回。 */
 const theKey: PonderSceneScript = {
     id: 'custom-shortcut-key',
     titleKey: 'ponder.scenes.customShortcutKey',
@@ -50,7 +50,7 @@ const theKey: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readCapture' },
 
-        // 被占掉的字母是这一章唯一会出错的地方，所以它要真的演一遍被退回。
+        // 被佔掉的字母是這一章唯一會出錯的地方，所以它要真的演一遍被退回。
         { kind: 'surfaceState', id: 'refuse', anchor: 'panel', state: 'key-refused', durationMs: 460, keyframe: true },
         {
             kind: 'caption', id: 'taken',
@@ -70,7 +70,7 @@ const theKey: PonderSceneScript = {
     ],
 };
 
-/** 第二章：右边那个下拉为什么比命令窗口里的列表短。 */
+/** 第二章：右邊那個下拉為什麼比命令窗口裡的列表短。 */
 const theCommand: PonderSceneScript = {
     id: 'custom-shortcut-command',
     titleKey: 'ponder.scenes.customShortcutCommand',

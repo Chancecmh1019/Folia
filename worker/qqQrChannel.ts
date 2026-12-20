@@ -3,23 +3,23 @@ import { createMqttListenOver, type MqttConnect, type QrEvent, type QrEventListe
 // worker/qqQrChannel.ts
 
 /**
- * QQ 扫码登录通道在 Cloudflare 上的宿主：一个 Durable Object，持有一条出向 MQTT WebSocket。
+ * QQ 掃碼登入通道在 Cloudflare 上的宿主：一個 Durable Object，持有一條出向 MQTT WebSocket。
  *
- * 为什么非要 DO 不可：这条通道的 CONNECT 请求的是 clean session、订阅是 unicast，断连期间上游
- * 既不保留也不补送。Worker 的一次调用结束连接就没了，下一次 `/login/qr/check` 重新连上时
- * `scanned`、`cookies` 已经错过——`cookies` 里装的是换凭证用的令牌，漏掉就是死局。所以必须有个
- * 能跨调用活着的东西握住这条连接，Cloudflare 上只有 DO 能做到。
+ * 為什麼非要 DO 不可：這條通道的 CONNECT 請求的是 clean session、訂閱是 unicast，斷連期間上游
+ * 既不保留也不補送。Worker 的一次呼叫結束連線就沒了，下一次 `/login/qr/check` 重新連上時
+ * `scanned`、`cookies` 已經錯過——`cookies` 裡裝的是換憑證用的令牌，漏掉就是死局。所以必須有個
+ * 能跨呼叫活著的東西握住這條連線，Cloudflare 上只有 DO 能做到。
  *
- * 🔴 它只搬运登录阶段的暂态：`qrcodeID`、二维码图、以及到目前为止收到的 MQTT 事件。凭证交换留在
- * 请求侧（后端的 `exchangeQqLogin` 用的是请求作用域的 HTTP client 与 device），所以这里从头到尾
- * 看不到 credential、musickey 或 sealed token，也就没有什么值得长存的东西。
+ * 🔴 它只搬運登入階段的暫態：`qrcodeID`、二維碼圖、以及到目前為止收到的 MQTT 事件。憑證交換留在
+ * 請求側（後端的 `exchangeQqLogin` 用的是請求作用域的 HTTP client 與 device），所以這裡從頭到尾
+ * 看不到 credential、musickey 或 sealed token，也就沒有什麼值得長存的東西。
  *
- * 🔴 成本：出向 WebSocket 不支持 hibernation，二维码活着的时候按 wall-clock 计费。所以「一个二维码
- * 只开一条 socket」和「一定关得掉」是硬要求，不是优化——三重保险见 `open` 的幂等、`close` 的显式
- * 释放，以及 `alarm` 的兜底。
+ * 🔴 成本：出向 WebSocket 不支援 hibernation，二維碼活著的時候按 wall-clock 計費。所以「一個二維碼
+ * 只開一條 socket」和「一定關得掉」是硬要求，不是最佳化——三重保險見 `open` 的冪等、`close` 的顯式
+ * 釋放，以及 `alarm` 的兜底。
  *
- * 平台类型在这里自己声明：仓库没有装 `@cloudflare/workers-types`，而 DO 与出向 WebSocket 都不在
- * DOM lib 里。声明面刻意收到只用得到的那几个成员。
+ * 平臺型別在這裡自己宣告：儲存庫沒有裝 `@cloudflare/workers-types`，而 DO 與出向 WebSocket 都不在
+ * DOM lib 裡。宣告面刻意收到只用得到的那幾個成員。
  */
 
 interface DurableObjectStateLike {
@@ -29,14 +29,14 @@ interface DurableObjectStateLike {
     };
 }
 
-/** 二维码最长活 3 分钟（后端 `QR_TTL_MS`）；再长的 ttl 一律截断，计费面不能靠调用方自觉。 */
+/** 二維碼最長活 3 分鐘（後端 `QR_TTL_MS`）；再長的 ttl 一律截斷，計費面不能靠呼叫方自覺。 */
 const MAX_TTL_MS = 180_000;
 
 /**
  * Cloudflare 的 `MqttConnect`。
  *
- * Cloudflare 支持标准的出向 WebSocket constructor。这里必须等 `open` 才 resolve：协议层会在
- * `MqttConnect` resolve 后立刻发送 CONNECT，提早 resolve 会把第一帧丢在握手期间。
+ * Cloudflare 支援標準的出向 WebSocket constructor。這裡必須等 `open` 才 resolve：協議層會在
+ * `MqttConnect` resolve 後立刻傳送 CONNECT，提早 resolve 會把第一幀丟在握手期間。
  */
 export const cloudflareMqttConnect: MqttConnect = (url, protocol, handlers) =>
     new Promise((resolve, reject) => {
@@ -52,8 +52,8 @@ export const cloudflareMqttConnect: MqttConnect = (url, protocol, handlers) =>
             clearTimeout(timer);
             socket.removeEventListener('open', onOpen);
             resolve({
-                // 🔴 只发这个视图覆盖的字节，不是它背后的 ArrayBuffer。协议侧的包是 Node `Buffer` 语义的
-                // 分配，可能是一块共享池的切片；直接把 `data.buffer` 交出去会把池里无关的内存一起发上线。
+                // 🔴 只發這個檢視覆蓋的位元組，不是它背後的 ArrayBuffer。協議側的包是 Node `Buffer` 語義的
+                // 分配，可能是一塊共享池的切片；直接把 `data.buffer` 交出去會把池裡無關的記憶體一起發上線。
                 send: data => {
                     const frame = new Uint8Array(data.byteLength);
                     frame.set(data);
@@ -77,7 +77,7 @@ export const cloudflareMqttConnect: MqttConnect = (url, protocol, handlers) =>
         });
     });
 
-/** 只有这些事件代表「调用方还不知道的状态变化」；`waiting` 是它重建会话时就假定了的。 */
+/** 只有這些事件代表「呼叫方還不知道的狀態變化」；`waiting` 是它重建會話時就假定了的。 */
 const isStateChange = (event: QrEvent): boolean => event.type !== 'waiting';
 
 const json = (body: unknown, status = 200): Response =>
@@ -95,7 +95,7 @@ export class QqQrChannel {
     private image = '';
     private waiters: Array<() => void> = [];
 
-    // 第三个参数只有测试会传；Cloudflare 具现化 DO 时只给前两个。
+    // 第三個引數只有測試會傳；Cloudflare 具現化 DO 時只給前兩個。
     public constructor(state: DurableObjectStateLike, _env: unknown, connect: MqttConnect = cloudflareMqttConnect) {
         this.state = state;
         this.connect = connect;
@@ -110,8 +110,8 @@ export class QqQrChannel {
                 return json({ ok: true });
             }
             if (url.pathname === '/image') {
-                // 被回收过的 DO 没有图。如实回 404 让 `/login/qr/create` 变成 502，比回一个空图好：
-                // 空图在界面上是一个永远扫不出来的方块。
+                // 被回收過的 DO 沒有圖。如實回 404 讓 `/login/qr/create` 變成 502，比回一個空圖好：
+                // 空圖在介面上是一個永遠掃不出來的方塊。
                 if (!this.image) return json({ error: 'no qr image' }, 404);
                 return json({ image: this.image });
             }
@@ -125,22 +125,22 @@ export class QqQrChannel {
             }
             return json({ error: 'unknown channel operation' }, 404);
         } catch {
-            // 不把底层异常对象写进平台日志，避免未来的 transport 错误夹带 URL 或会话细节。
+            // 不把底層異常物件寫進平臺日誌，避免未來的 transport 錯誤夾帶 URL 或會話細節。
             console.error('[qq-qr-channel] operation failed');
             return json({ error: 'channel operation failed' }, 502);
         }
     }
 
-    /** 兜底：即使 `/close` 没送到、监听器也没能自己收尾，二维码到期时连接一定被释放。 */
+    /** 兜底：即使 `/close` 沒送到、監聽器也沒能自己收尾，二維碼到期時連線一定被釋放。 */
     public async alarm(): Promise<void> {
         await this.release();
     }
 
     /**
-     * 连上并订阅，**订阅成功（SUBACK）才返回**。
+     * 連上並訂閱，**訂閱成功（SUBACK）才返回**。
      *
-     * 必须等：二维码显示出去之前订阅就得存在，否则「显示后、订阅前」这一小段时间里被扫，事件不会补送。
-     * 同一个二维码重复调用是幂等的——多开一条 socket 就是同一次登录被计两份 wall-clock。
+     * 必須等：二維碼顯示出去之前訂閱就得存在，否則「顯示後、訂閱前」這一小段時間裡被掃，事件不會補送。
+     * 同一個二維碼重複呼叫是冪等的——多開一條 socket 就是同一次登入被計兩份 wall-clock。
      */
     private async open(qrcodeId: string, image: string, ttlMs: number): Promise<void> {
         if (!qrcodeId) throw new Error('open requires a qrcodeId');
@@ -151,7 +151,7 @@ export class QqQrChannel {
         this.opening = (async () => {
             const listener = createMqttListenOver(this.connect)(qrcodeId, event => this.record(event), ttl);
             this.listener = listener;
-            // 监听器自己会在 `ttl` 到期时收尾，alarm 只是它没能收尾时的第二道防线。
+            // 監聽器自己會在 `ttl` 到期時收尾，alarm 只是它沒能收尾時的第二道防線。
             void listener.done.catch(() => this.record({ type: 'loginFailed', payload: null }));
             await this.state.storage.setAlarm(Date.now() + ttl);
             await listener.ready;
@@ -167,15 +167,15 @@ export class QqQrChannel {
     }
 
     /**
-     * 一次限时观察。
+     * 一次限時觀察。
      *
-     * 回的是**到目前为止的完整事件列**而不是增量：调用方是无状态的，每次都把会话重建成 `waiting`，
-     * 只回新事件会让它永远停在 801。等待条件相应地是「出现了 `waiting` 以外的事件」——那才是它还
-     * 不知道的东西，否则没人扫的时候每 2 秒一次的轮询会立刻返回，白白浪费这个预算。
+     * 回的是**到目前為止的完整事件列**而不是增量：呼叫方是無狀態的，每次都把會話重建成 `waiting`，
+     * 只回新事件會讓它永遠停在 801。等待條件相應地是「出現了 `waiting` 以外的事件」——那才是它還
+     * 不知道的東西，否則沒人掃的時候每 2 秒一次的輪詢會立刻返回，白白浪費這個預算。
      */
     private async poll(budgetMs: number): Promise<QrEvent[]> {
-        // 被回收过的 DO 没有 socket 也没有事件，这个二维码已经废了。如实说「超时」，让用户看到一个
-        // 可重试的「已过期」，而不是一个永远转下去的圈。重连没有意义：那是一条新的 MQTT 会话。
+        // 被回收過的 DO 沒有 socket 也沒有事件，這個二維碼已經廢了。如實說「超時」，讓使用者看到一個
+        // 可重試的「已過期」，而不是一個永遠轉下去的圈。重連沒有意義：那是一條新的 MQTT 會話。
         if (!this.listener) return [{ type: 'timeout', payload: null }];
         if (this.events.some(isStateChange)) return [...this.events];
         await this.waitForChange(Math.min(Math.max(budgetMs, 0), MAX_TTL_MS));
@@ -203,7 +203,7 @@ export class QqQrChannel {
         for (const waiter of [...this.waiters]) waiter();
     }
 
-    /** 关 socket、清暂态、撤销 alarm。可以重复调用。 */
+    /** 關 socket、清暫態、撤銷 alarm。可以重複呼叫。 */
     private async release(): Promise<void> {
         this.listener?.close();
         this.listener = null;

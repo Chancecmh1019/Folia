@@ -25,12 +25,12 @@ import {
 } from './onlineCollectionSync.service';
 
 // src/library/core/collection/resource/onlineCollectionResource.service.ts
-// 在线集合资源：读缓存 → 取首页 → 后台补页，以及详情、重新加载、续传。逻辑搬自 GridView 的
-// loadTracks / fetchRemainingTracks；无版本歌单与专辑另有短时内存复用，请求归属在资源上，而不是某个网格实例上：
-// - 每个异步步骤都比对代数，资源被重新加载、暂停或销毁后，晚到的结果既不提交也不写缓存；
-// - 删除过的歌记成墓碑，后续分页不会把它带回来。集合给每一行起了名字时（collectionRowId，YouTube Music 的歌单）
-//   按行记：同一首歌的两行是两行，删掉的只是那一行。
-// - 读不出来时把抛出的错交给快照（`cause`）：界面按 onlineFailureOf 分成有名字的情况再说；日志只记分好类的那一行。
+// 線上集合資源：讀快取 → 取首頁 → 後臺補頁，以及詳情、重新載入、續傳。邏輯搬自 GridView 的
+// loadTracks / fetchRemainingTracks；無版本歌單與專輯另有短時記憶體複用，請求歸屬在資源上，而不是某個網格例項上：
+// - 每個非同步步驟都比對代數，資源被重新載入、暫停或銷燬後，晚到的結果既不提交也不寫快取；
+// - 刪除過的歌記成墓碑，後續分頁不會把它帶回來。集合給每一行起了名字時（collectionRowId，YouTube Music 的歌單）
+//   按行記：同一首歌的兩行是兩行，刪掉的只是那一行。
+// - 讀不出來時把丟擲的錯交給快照（`cause`）：介面按 onlineFailureOf 分成有名字的情況再說；日誌只記分好類的那一行。
 
 export type OnlineCollectionResourceDeps = {
     getCollectionTracks: (collection: OmniCollection, page: { limit: number; offset: number }) => Promise<OmniPage<SongResult>>;
@@ -39,13 +39,13 @@ export type OnlineCollectionResourceDeps = {
     getDailySongs: () => Promise<SongResult[]>;
     readCache: (collection: OnlineGridViewCollectionDescriptor, currentUserId?: MediaId | null) => Promise<OnlineTracksCacheEntry>;
     writeCache: (cacheKey: string, tracks: SongResult[], snapshotTime: number, progress?: OnlineTracksCacheProgress) => Promise<void>;
-    /** 补页间隔与重试退避用的等待；单测里换成立即返回。 */
+    /** 補頁間隔與重試退避用的等待；單測裡換成立即返回。 */
     wait?: (ms: number) => Promise<void>;
-    /** 无版本集合的内存复用时限；测试可以注入时钟。 */
+    /** 無版本集合的記憶體複用時限；測試可以注入時鐘。 */
     now?: () => number;
     /**
-     * 账号自己的「我喜欢」歌单从第一页起读的开始与结束（omni.beginLikedListRead / endLikedListRead）：整份读完之后，
-     * 红心跟着这份歌单走。别的集合开始时得到 null。不给时（单测）什么都不记。
+     * 賬號自己的「我喜歡」歌單從第一頁起讀的開始與結束（omni.beginLikedListRead / endLikedListRead）：整份讀完之後，
+     * 紅心跟著這份歌單走。別的集合開始時得到 null。不給時（單測）什麼都不記。
      */
     beginLikedListRead?: (collection: OmniCollection) => LikedListRead | null;
     endLikedListRead?: (read: LikedListRead, songs: SongResult[], whole: boolean) => void;
@@ -67,8 +67,8 @@ export const UNVERSIONED_COLLECTION_REUSE_MS = 5 * 60 * 1000;
 const isPersonalFm = (collection: OnlineGridViewCollectionDescriptor) => collection.type === 'radio' && collection.id === 'personal_fm';
 const isDailyRecommendations = (collection: OnlineGridViewCollectionDescriptor) => collection.type === 'daily_recommendations';
 /**
- * 没有版本、但短时间里不会变的集合：读完之后在 UNVERSIONED_COLLECTION_REUSE_MS 内可以原样复用。歌手的「全部歌曲」
- * （artist_songs，#918）也算：从它打开一张专辑再返回，不该把几百上千首从头再读一遍。
+ * 沒有版本、但短時間裡不會變的集合：讀完之後在 UNVERSIONED_COLLECTION_REUSE_MS 內可以原樣複用。歌手的「全部歌曲」
+ * （artist_songs，#918）也算：從它開啟一張專輯再返回，不該把幾百上千首從頭再讀一遍。
  */
 const isShortlyReusable = (collection: OnlineGridViewCollectionDescriptor) => (
     collection.type === 'playlist' || collection.type === 'album' || collection.type === 'artist_songs'
@@ -83,12 +83,12 @@ export const createOnlineCollectionResource = (key: string, deps: OnlineCollecti
     let loading = false;
     const now = deps.now ?? Date.now;
     let reusableUntil = 0;
-    /** 首页加载与重新加载的代数；补页另有自己的代数。 */
+    /** 首頁載入與重新載入的代數；補頁另有自己的代數。 */
     let loadGeneration = 0;
     let syncGeneration = 0;
-    /** 上游原始 offset（含重复条目），续传从这里开始。 */
+    /** 上游原始 offset（含重複條目），續傳從這裡開始。 */
     let upstreamOffset = 0;
-    /** pause 时补页还没走完的位置；再次 ensure 时从这里接着补。 */
+    /** pause 時補頁還沒走完的位置；再次 ensure 時從這裡接著補。 */
     let pausedSyncOffset: number | null = null;
     const tombstones = new Set<string>();
 
@@ -97,7 +97,7 @@ export const createOnlineCollectionResource = (key: string, deps: OnlineCollecti
         tombstones.size === 0 ? tracks : tracks.filter(track => !tombstones.has(getPlaybackSongKey(track)) && !tombstones.has(rowKeyOf(track)))
     );
 
-    // 详情只取一次；没有总数的详情沿用之前拿到的总数。
+    // 詳情只取一次；沒有總數的詳情沿用之前拿到的總數。
     const fetchDetail = (collection: OnlineGridViewCollectionDescriptor) => {
         if (collection.type !== 'album' && collection.type !== 'playlist') return;
         const generation = loadGeneration;
@@ -117,7 +117,7 @@ export const createOnlineCollectionResource = (key: string, deps: OnlineCollecti
             .catch(error => console.warn('[LibraryUi] Failed to fetch collection detail:', error));
     };
 
-    // 后台补齐剩余页，从 startOffset 续上。
+    // 後臺補齊剩餘頁，從 startOffset 續上。
     // `likedListRead` comes with the account's liked list read in one go from its first page; a
     // sync that starts from a kept snapshot or goes on after a failure has none, and changes no heart.
     const startSync = async (
@@ -143,7 +143,7 @@ export const createOnlineCollectionResource = (key: string, deps: OnlineCollecti
             initialItems: initialTracks,
             startOffset,
             total: totalTracks,
-            // 只有刚读的首页回答里带的总数可信到能直接收尾；缓存、续传时的总数可能来自过期的集合描述。
+            // 只有剛讀的首頁回答裡帶的總數可信到能直接收尾；快取、續傳時的總數可能來自過期的集合描述。
             ...(upstreamTotal !== undefined ? { upstreamTotal } : {}),
             fetchPage: pageOffset => deps.getCollectionTracks(collection, { limit: ONLINE_COLLECTION_BACKGROUND_PAGE_SIZE, offset: pageOffset }),
             shouldRetry: error => !isYtmUploadsReadFailure(collection, error),
@@ -181,7 +181,7 @@ export const createOnlineCollectionResource = (key: string, deps: OnlineCollecti
         state.set({ sync: { status: 'none' } }, 'urgent');
     };
 
-    // 从头加载：缓存有效就直接用（不完整时接着补页），否则取首页再补页。
+    // 從頭載入：快取有效就直接用（不完整時接著補頁），否則取首頁再補頁。
     const load = async ({ bypassCache = false }: { bypassCache?: boolean } = {}) => {
         const collection = descriptor;
         if (!collection || disposed) return;
@@ -190,8 +190,8 @@ export const createOnlineCollectionResource = (key: string, deps: OnlineCollecti
         pausedSyncOffset = null;
         loading = true;
         reusableUntil = 0;
-        // 重读之前手上是不是整张读完的那份（同一版本、没有在补页、没有补页中断；上一次重读失败时留下的也算）：
-        // 这次再失败，曲目没动，列表还是全的。
+        // 重讀之前手上是不是整張讀完的那份（同一版本、沒有在補頁、沒有補頁中斷；上一次重讀失敗時留下的也算）：
+        // 這次再失敗，曲目沒動，列表還是全的。
         const before = state.get();
         const keepsWhole = before.revision === collectionRevision(collection)
             && before.sync.status === 'none'
@@ -256,14 +256,14 @@ export const createOnlineCollectionResource = (key: string, deps: OnlineCollecti
                 return;
             }
 
-            // 大歌单的整表更新交给 renderer 走 transition：打开的同时转场还在飞，不能把它堵住。
+            // 大歌單的整表更新交給 renderer 走 transition：開啟的同時轉場還在飛，不能把它堵住。
             const tracks = withoutTombstones(responseTracks);
             upstreamOffset = nextOffset || responseTracks.length;
             state.set({ status: 'ready', tracks }, 'background');
             void deps.writeCache(cacheKey(), tracks, targetTime, { nextOffset: upstreamOffset, hasMore, total });
             if (hasMore) {
-                // 首页回答里的总数要比已经读到的位置大，才当上游的总数用：读到了「总数」却还说有，说明那个数只是
-                // 这一页的条数（有的平台的 count 就是这样），拿它收尾就只剩第一页。
+                // 首頁回答裡的總數要比已經讀到的位置大，才當上遊的總數用：讀到了「總數」卻還說有，說明那個數只是
+                // 這一頁的條數（有的平臺的 count 就是這樣），拿它收尾就只剩第一頁。
                 const upstreamTotal = typeof total === 'number' && total > upstreamOffset ? total : undefined;
                 void startSync(tracks, targetTime, total, upstreamOffset, likedListRead, upstreamTotal);
             }
@@ -288,13 +288,13 @@ export const createOnlineCollectionResource = (key: string, deps: OnlineCollecti
             context = nextContext;
             if (!started) {
                 started = true;
-                // load 先同步换代，详情再记下这一代：之后的重新加载会让还没回来的详情作废。
+                // load 先同步換代，詳情再記下這一代：之後的重新載入會讓還沒回來的詳情作廢。
                 void load();
                 fetchDetail(next);
                 return;
             }
             if (collectionRevision(next) !== state.get().revision) {
-                // 集合版本变了：已加载的曲目需要重新校验；详情先清掉，首页的总数会再填回来。
+                // 集合版本變了：已載入的曲目需要重新校驗；詳情先清掉，首頁的總數會再填回來。
                 tombstones.clear();
                 state.set({ detail: null }, 'urgent');
                 void load();
@@ -346,14 +346,14 @@ export const createOnlineCollectionResource = (key: string, deps: OnlineCollecti
             // A row the collection names is buried by its name: the song's other rows stay.
             removed.forEach(track => tombstones.add((track as UnifiedSong).collectionRowId === undefined ? getPlaybackSongKey(track) : rowKeyOf(track)));
             commitTracks(state.get().tracks.filter(track => !match(track)));
-            // 快照时间写成 0：与集合版本对不上，下次打开会重新拉取。
+            // 快照時間寫成 0：與集合版本對不上，下次開啟會重新拉取。
             // Removing a track shifts server page boundaries; reload instead of resuming an old cursor.
             await deps.writeCache(cacheKey(), state.get().tracks.filter(track => !match(track)), 0);
         },
         removeAt: (index, expectedKey) => {
             const current = state.get().tracks;
             if (!current[index] || getPlaybackSongKey(current[index]) !== expectedKey) return false;
-            // 墓碑按歌记：同一首还有别的条目时，记了会连它们一起藏掉，不记又会被补页带回来。
+            // 墓碑按歌記：同一首還有別的條目時，記了會連它們一起藏掉，不記又會被補頁帶回來。
             if (current.some((track, position) => position !== index && getPlaybackSongKey(track) === expectedKey)) return false;
             tombstones.add(expectedKey);
             const next = current.filter((_, position) => position !== index);
@@ -377,7 +377,7 @@ export const createOnlineCollectionResource = (key: string, deps: OnlineCollecti
             try {
                 const tracks = await loadAll();
                 if (disposed || generation !== loadGeneration) return false;
-                // 换好了就不再是之前那次读取的失败（每日推荐从读失败的那份换到另一份时）。
+                // 換好了就不再是之前那次讀取的失敗（每日推薦從讀失敗的那份換到另一份時）。
                 state.set({ status: 'ready', tracks, error: null }, 'urgent');
                 return true;
             } catch (error) {

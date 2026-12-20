@@ -1,6 +1,6 @@
 // .github/scripts/triage/lib/plan.mjs
-// Plan 是决策层的唯一输出：要加/撤的标签、要 upsert 或新发的评论、是否关闭。
-// 执行层只认 Plan；dry-run 时把它渲染成 job summary，不做任何写入。
+// Plan 是決策層的唯一輸出：要加/撤的標籤、要 upsert 或新發的評論、是否關閉。
+// 執行層只認 Plan；dry-run 時把它渲染成 job summary，不做任何寫入。
 
 import { canBotAdd, canBotRemove } from './config.mjs';
 
@@ -8,7 +8,7 @@ export function createPlan(number, kind) {
     return { number, kind, labelsAdd: [], labelsRemove: [], upsert: null, comments: [], close: null, notes: [], blocked: [] };
 }
 
-// 只保留白名单内、且确实需要变化的标签；被白名单挡掉的记进 notes。
+// 只保留白名單內、且確實需要變化的標籤；被白名單擋掉的記進 notes。
 export function finalizePlan(plan, currentLabels, config) {
     const current = new Set(currentLabels);
     const add = [];
@@ -32,7 +32,7 @@ export const isEmptyPlan = plan => !plan.labelsAdd.length && !plan.labelsRemove.
 
 const cell = value => String(value ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
-// 渲染成 job summary 的 Markdown：一行概要表格加折叠的评论预览和拦截原因。
+// 渲染成 job summary 的 Markdown：一行概要表格加摺疊的評論預覽和攔截原因。
 export function renderPlanSummary(plans, { mode, title }) {
     const lines = [`## ${title}`, '', `模式：\`${mode}\``, ''];
     if (plans.length === 0) {

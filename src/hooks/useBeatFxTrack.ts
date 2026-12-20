@@ -15,18 +15,18 @@ import { setStemDrumsWanted } from '../services/analysis/stemRange';
 
 // src/hooks/useBeatFxTrack.ts
 // Loads the beat list of the on-screen track into the live beat clock whenever the track changes,
-// while 智能动感模式 is on, a live beat effect on screen reads beats
+// while 智慧動感模式 is on, a live beat effect on screen reads beats
 // (components/visualizer/beatClockTargets.ts) and static mode is off. Also hands the clock the
-// 轻拍 / 重拍 strengths it scales the envelopes by (the strength of the beat-list effect on screen)
+// 輕拍 / 重拍 strengths it scales the envelopes by (the strength of the beat-list effect on screen)
 // and every live effect's strength. Only the track identity, those answers and the strengths enter
 // React; the per-frame clock lives in services/beatFx/beatFxLive. While a live effect on screen plays
-// drum hits (时计's 仿真鼓面), the track's drum hits are read, on their own: a picture with no live
+// drum hits (時計's 模擬鼓面), the track's drum hits are read, on their own: a picture with no live
 // beat-list effect never runs beat_this, and the clock then only carries the track and its time. A live
-// effect that reads the vocal envelope too (雾笺's 疏雨轻车) asks the same separation for the vocal stem.
+// effect that reads the vocal envelope too (霧箋's 疏雨輕車) asks the same separation for the vocal stem.
 // A drum separation started for the track stops (at its next segment) when the picture, the track or
-// the switch changes, and keeps where it was to carry on from when 时计 is back (see the note at the
+// the switch changes, and keeps where it was to carry on from when 時計 is back (see the note at the
 // end; until the analysis service's 2b it ran on behind another picture).
-// Under 智能动感模式's `cached` both are read from what is stored only (`storedOnly`, see
+// Under 智慧動感模式's `cached` both are read from what is stored only (`storedOnly`, see
 // services/beatFx/beatFxSource.ts) and nothing is run; switching between `cached` and `on` mid-track
 // reloads both, so `on` analyses the track at once and `cached` stops a separation in flight.
 // Also tells the stem segments (services/analysis/stemRange.ts) for which tracks the drums automix
@@ -43,7 +43,7 @@ export function useBeatFxTrack(): boolean {
     const pageTransparent = usePlayerChromeSettingsStore(state => state.transparentPlayerBackground || state.enablePlayerPageNativeBlur);
     const beatsWanted = useVisualizerSettingsStore(state => visualizerWantsBeats({ ...state, pageTransparent })) && !staticMode;
     const drumsWanted = useVisualizerSettingsStore(state => visualizerWantsDrumHits({ ...state, pageTransparent })) && !staticMode;
-    // 雾笺's 疏雨轻车 reads the drum hits and the vocal envelope, which the same separation reads (analysis/vocalEnvelope.ts).
+    // 霧箋's 疏雨輕車 reads the drum hits and the vocal envelope, which the same separation reads (analysis/vocalEnvelope.ts).
     const vocalsWanted = useVisualizerSettingsStore(state => visualizerWantsStems({ ...state, pageTransparent })) && !staticMode;
     const separationWanted = drumsWanted || vocalsWanted;
     const wanted = beatsWanted || separationWanted;
@@ -65,7 +65,7 @@ export function useBeatFxTrack(): boolean {
     // Asked again when htdemucs_gpu's answer arrives (the startup check; the file ships with the app).
     const drumModel = useSyncExternalStore(subscribeModelAvailability, modelsPresent).htdemucs_gpu;
 
-    // Whether a track's drum hits may still be separated, on any picture (时计 or 凝彩 may come on later): only
+    // Whether a track's drum hits may still be separated, on any picture (時計 or 凝彩 may come on later): only
     // then are the drums automix's segments leave behind kept (services/analysis/stemRange.ts), and only
     // for a track whose hits are not all in yet. "All in" is drumHits.ts' settled set, drumless tracks
     // included (from the PR #750 review: the hit lists in memory hold neither those nor more than 24).
@@ -180,17 +180,17 @@ export function useBeatFxTrack(): boolean {
     }, [identity, separationWanted, vocalsWanted, drumModel, storedOnly]);
 
     // Until the analysis service's 2b: a separation still running stopped (at its next segment) when the
-    // track changed, or 智能动感模式 or static mode was switched off - not when the picture did. Stopped
-    // on a picture switch, it dropped the hits it had so far, and coming back to 时计 separated the
+    // track changed, or 智慧動感模式 or static mode was switched off - not when the picture did. Stopped
+    // on a picture switch, it dropped the hits it had so far, and coming back to 時計 separated the
     // track again from the start: no drumhead for the seconds that took (2026-10-17, on
     // v0.7.21-rc.1). Left running, it finished and was stored, at the cost of sharing the GPU for a
-    // while with whatever the new picture ran; the memory it held was what it held on 时计. Switching
+    // while with whatever the new picture ran; the memory it held was what it held on 時計. Switching
     // to `cached` stops it too: that mode runs nothing.
-    // (`storedOnly` is also true while 智能动感模式 is off.)
+    // (`storedOnly` is also true while 智慧動感模式 is off.)
     // @note That was PR #734's stopgap. Since the analysis service's 2b (docs/analysis-service-plan.md)
     // a picture switch stops it again, in the drum hits' cleanup above, and it no longer starts over: the
     // hits so far and where it was are kept in memory (drumHits.ts, DrumResume), the hits play as soon as
-    // 时计 is back, and the separation carries on from the segment it stopped before. The decoded track
+    // 時計 is back, and the separation carries on from the segment it stopped before. The decoded track
     // and the stem are let go meanwhile, and the GPU is the new picture's.
 
     return wanted;

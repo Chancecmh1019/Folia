@@ -4,9 +4,9 @@ import type { MachiColorBlend, MachiMaterials } from '../../engine/materials';
 import { BAR, HOLOGRAM, LEVEL, SCREEN, STALL } from './layout';
 
 // src/components/visualizer/machi/scenes/kowloon/kowloonLights.ts
-// 城寨酒吧的灯：店里一盏暖里带粉的点光、歌词屏前一盏按屏幕字色的弱光、招牌那一角一盏粉色一盏青色的点光
-// （把左排楼面和巷子染上霓虹色）、全息投影一盏青色弱光、大排档一盏暖光、电线杆的街灯一盏朝下的冷白聚光。
-// 地上的光斑用加色贴片：门前一片暖、招牌下粉青两片、全息下一片、档口一片、街灯下一圈。夜里霓虹的颜色映在湿地上。
+// 城寨酒吧的燈：店裡一盞暖裡帶粉的點光、歌詞屏前一盞按螢幕字色的弱光、招牌那一角一盞粉色一盞青色的點光
+// （把左排樓面和巷子染上霓虹色）、全息投影一盞青色弱光、大排檔一盞暖光、電線杆的街燈一盞朝下的冷白聚光。
+// 地上的光斑用加色貼片：門前一片暖、招牌下粉青兩片、全息下一片、檔口一片、街燈下一圈。夜裡霓虹的顏色映在溼地上。
 
 export interface KowloonLightLevels {
     bar: number;
@@ -15,7 +15,7 @@ export interface KowloonLightLevels {
     holo: number;
     stall: number;
     lamp: number;
-    /** 地上的光斑（白天被日光盖掉）。 */
+    /** 地上的光斑（白天被日光蓋掉）。 */
     pools: number;
 }
 
@@ -25,7 +25,7 @@ export class KowloonLights {
     readonly group = new THREE.Group();
     private readonly points: { light: THREE.PointLight; key: string; intensity: number; source: LevelKey }[] = [];
     private readonly lamp: THREE.SpotLight;
-    /** 满城霓虹映在墙上的一层底光（夜里才有）。 */
+    /** 滿城霓虹映在牆上的一層底光（夜裡才有）。 */
     private readonly glow = new THREE.AmbientLight(0xffffff, 0);
     private readonly pools: { mesh: THREE.Mesh; material: THREE.MeshBasicMaterial; key: string; level: number; source: LevelKey }[] = [];
     private readonly texture = createSoftEllipseTexture();

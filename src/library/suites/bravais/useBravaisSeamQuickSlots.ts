@@ -2,10 +2,10 @@ import { useLayoutEffect, useState, type RefObject } from 'react';
 import { quickSlotsForWidth } from './bravaisSeamQuickCells';
 
 // src/library/suites/bravais/useBravaisSeamQuickSlots.ts
-// 量动作格那一排放得下几格（方案 C）：容器宽 ÷（格宽 + 间距）。格宽取排里第一格的实际宽度（缝里 36px、海报上 46px、
-// 首页工具格 40px，各处样式自己定），间距取容器的 column-gap。容器的样式要让它的宽度不随格子数变（contain: inline-size），
-// 量出来的就是它能占的宽度，不会因为少画一格又变窄。首帧前同步量一次（useLayoutEffect），之后窗口或字号变了由
-// ResizeObserver 重量；格数没变不 setState。
+// 量動作格那一排放得下幾格（方案 C）：容器寬 ÷（格寬 + 間距）。格寬取排裡第一格的實際寬度（縫裡 36px、海報上 46px、
+// 首頁工具格 40px，各處樣式自己定），間距取容器的 column-gap。容器的樣式要讓它的寬度不隨格子數變（contain: inline-size），
+// 量出來的就是它能佔的寬度，不會因為少畫一格又變窄。首幀前同步量一次（useLayoutEffect），之後視窗或字號變了由
+// ResizeObserver 重量；格數沒變不 setState。
 
 export const useBravaisSeamQuickSlots = (ref: RefObject<HTMLElement | null>, fallbackCell = 36): number | null => {
     const [slots, setSlots] = useState<number | null>(null);

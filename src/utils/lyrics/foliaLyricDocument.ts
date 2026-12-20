@@ -3,12 +3,12 @@ import { ensureLyricDataRenderHints } from './renderHints';
 import { isValidWordSegmentation } from './wordSegmentation';
 
 // src/utils/lyrics/foliaLyricDocument.ts
-// Folia 自有歌词格式 `.fia`：把歌词流水线的产物 LyricData 原样装进一个带版本号的 JSON 信封，
-// 导入时跳过所有解析器直接加载。
+// Folia 自有歌詞格式 `.fia`：把歌詞流水線的產物 LyricData 原樣裝進一個帶版本號的 JSON 信封，
+// 匯入時跳過所有解析器直接載入。
 //
-// 装进去的是「解析之后、setter 之前」的数据，再加上用户保存的分词（wordSegments）。合唱效果、
-// 默认分词（Intl.Segmenter，以及 icu-folia 烘焙上去的 autoWordSegments）和 renderHints 都不写：它们是派生数据，导入时经过 setter 会重新算，
-// 写进文件反而会把渲染参数的某一版冻结在用户的文件里。
+// 裝進去的是「解析之後、setter 之前」的資料，再加上使用者儲存的分詞（wordSegments）。合唱效果、
+// 預設分詞（Intl.Segmenter，以及 icu-folia 烘焙上去的 autoWordSegments）和 renderHints 都不寫：它們是派生資料，匯入時經過 setter 會重新算，
+// 寫進檔案反而會把渲染引數的某一版凍結在使用者的檔案裡。
 
 export const FOLIA_LYRIC_DOCUMENT_FORMAT = 'folia-lyricdata';
 export const FOLIA_LYRIC_DOCUMENT_VERSION = 1;
@@ -17,7 +17,7 @@ export const FOLIA_LYRIC_FILE_EXTENSION = 'fia';
 export type FoliaLyricDocumentSource = 'online' | 'imported' | 'local' | 'embedded' | 'navidrome';
 
 export interface FoliaLyricDocumentSong {
-    /** `getPlaybackSongKey` 的结果，例如 `online:netease:123`；只作记录，导入时不用它定位歌曲。 */
+    /** `getPlaybackSongKey` 的結果，例如 `online:netease:123`；只作記錄，匯入時不用它定位歌曲。 */
     key?: string;
     title?: string;
     artist?: string;
@@ -31,7 +31,7 @@ export interface FoliaLyricDocument {
     exportedAt: string;
     song: FoliaLyricDocumentSong;
     source?: FoliaLyricDocumentSource;
-    /** 导出时这首歌的手动时间轴偏移。只是元数据：时间轴本身没有被平移。 */
+    /** 匯出時這首歌的手動時間軸偏移。只是後設資料：時間軸本身沒有被平移。 */
     offsetMs?: number;
     lyrics: LyricData;
 }
@@ -45,7 +45,7 @@ export interface FoliaLyricDocumentMeta {
 
 const stripLineRenderHints = (line: Line): Line => {
     if (!line.renderHints && !line.autoWordSegments) return line;
-    // autoWordSegments 是 icu-folia 的派生分词，和 renderHints 一样不进文件。
+    // autoWordSegments 是 icu-folia 的派生分詞，和 renderHints 一樣不進檔案。
     const { renderHints: _renderHints, autoWordSegments: _autoWordSegments, ...rest } = line;
     return rest;
 };
@@ -62,7 +62,7 @@ const compactSong = (song: FoliaLyricDocumentSong | undefined): FoliaLyricDocume
     return result;
 };
 
-/** 把一份 LyricData 装进 `.fia` 信封；renderHints 和 autoWordSegments 被剥掉，其余字段原样保留。 */
+/** 把一份 LyricData 裝進 `.fia` 信封；renderHints 和 autoWordSegments 被剝掉，其餘欄位原樣保留。 */
 export const buildFoliaLyricDocument = (lyrics: LyricData, meta: FoliaLyricDocumentMeta = {}): FoliaLyricDocument => {
     const document: FoliaLyricDocument = {
         format: FOLIA_LYRIC_DOCUMENT_FORMAT,
@@ -96,7 +96,7 @@ const isValidWord = (value: unknown): value is Word => (
     && isFiniteNumber(value.endTime)
 );
 
-/** 必需字段：缺了哪个都不是一行歌词，整份文件按不认识处理。 */
+/** 必需欄位：缺了哪個都不是一行歌詞，整份檔案按不認識處理。 */
 const isValidLine = (value: unknown): value is Line => (
     isRecord(value)
     && typeof value.fullText === 'string'
@@ -118,15 +118,15 @@ const isValidBackgroundVocal = (value: unknown): value is LyricBackgroundVocal =
 const optionalString = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined);
 
 /**
- * 可选字段逐个收窄：类型不对的直接丢掉，而不是整份拒收。
+ * 可選欄位逐個收窄：型別不對的直接丟掉，而不是整份拒收。
  *
- * `.fia` 可能被手改或由第三方生成，而渲染路径对这些字段不设防 —— `translation` 不是字符串时
- * `.trim()` 会抛错，`wordSegments` 不是数组时分词会崩。丢掉一个坏字段只损失那一点信息。
+ * `.fia` 可能被手改或由第三方生成，而渲染路徑對這些欄位不設防 —— `translation` 不是字串時
+ * `.trim()` 會拋錯，`wordSegments` 不是陣列時分詞會崩。丟掉一個壞欄位只損失那一點資訊。
  */
 const sanitizeLine = (line: Line): Line => {
     const {
         translation, romanization, wordSegments, alternateTexts, backgroundVocal, backgroundVocals,
-        // 派生字段，文件里本不该有；有也丢掉，由 setter 按当前的 icu-folia 重新烘焙。
+        // 派生欄位，檔案裡本不該有；有也丟掉，由 setter 按當前的 icu-folia 重新烘焙。
         autoWordSegments: _autoWordSegments,
         ...rest
     } = line as Line & Record<string, unknown>;
@@ -160,15 +160,15 @@ const sanitizeLine = (line: Line): Line => {
     return result;
 };
 
-/** 只看信封的前几个字节，决定要不要花力气 JSON.parse；普通 LRC/TTML 走不到 parse。 */
+/** 只看信封的前幾個位元組，決定要不要花力氣 JSON.parse；普通 LRC/TTML 走不到 parse。 */
 export const looksLikeFoliaLyricDocument = (text: string): boolean => {
     const trimmed = text.replace(/^\uFEFF/, '').trimStart();
     return trimmed.startsWith('{') && trimmed.includes(`"${FOLIA_LYRIC_DOCUMENT_FORMAT}"`);
 };
 
 /**
- * 解析 `.fia` 文本。不是这个格式、版本不认识或结构不对时返回 null，由调用方回退到普通解析。
- * 返回的 LyricData 已补回 renderHints，可以直接交给 setter。
+ * 解析 `.fia` 文本。不是這個格式、版本不認識或結構不對時返回 null，由呼叫方回退到普通解析。
+ * 返回的 LyricData 已補回 renderHints，可以直接交給 setter。
  */
 export const parseFoliaLyricDocument = (text: string): LyricData | null => {
     if (!looksLikeFoliaLyricDocument(text)) return null;

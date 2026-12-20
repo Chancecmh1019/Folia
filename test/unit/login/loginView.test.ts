@@ -166,6 +166,9 @@ describe('the scene on the right of the column', () => {
         expect(scene(null, 'waiting', { failed: true })).toBe('none');
         expect(scene('sign-in', 'choosing-method')).toBe('methods');
         expect(scene('sign-in', 'ready', { inBrowser: true })).toBe('browser-ready');
+        // A way that signs in with a form: its form, for a code or a browser sign-in alike.
+        expect(scene('sign-in', 'form')).toBe('form');
+        expect(scene('sign-in', 'form', { inBrowser: true })).toBe('form');
         expect(scene('account', null)).toBe('account');
         expect(scene('accountless', 'error', { failed: true })).toBe('accountless');
     });
@@ -362,7 +365,7 @@ describe('the texts the window can ask for', () => {
         const notes = Object.fromEntries(listOnlineMusicProviders().map(provider => [provider.id, omni.getLoginTexts(provider.id)?.caseNotes ?? null]));
         expect(notes).toEqual({
             kugou: null, bodian: null, fnmusic: null, appleMusic: null, lxmusic: null,
-            // 扫错 App 的那一句按后端有没有 QQ 音乐 App 扫码说（这里还没问到后端）。
+            // 掃錯 App 的那一句按後端有沒有 QQ 音樂 App 掃碼說（這裡還沒問到後端）。
             qq: { 'local-service-unavailable': 'folium-mod/qq:login.case.restart', 'wrong-scan-app': 'folium-mod/qq:login.case.wrongScanAppMobileOnly', 'device-limit': 'folium-mod/qq:login.case.deviceLimit' },
             ytm: { 'browser-unfinished': 'folium-mod/ytm:login.unfinished', 'no-browser': 'folium-mod/ytm:login.noBrowser' },
             spotify: { 'browser-unfinished': 'folium-mod/spotify:login.unfinished', 'not-authorized': 'folium-mod/spotify:login.denied', 'cannot-listen': 'folium-mod/spotify:login.port' },

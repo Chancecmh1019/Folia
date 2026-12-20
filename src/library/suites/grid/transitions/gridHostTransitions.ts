@@ -4,11 +4,11 @@ import { cardOf, probeCentredCard } from './morphProbes';
 import { gridBackdrop } from './gridBackdrop';
 
 // src/library/suites/grid/transitions/gridHostTransitions.ts
-// 网格交给集合宿主的转场钩子（移形换影）：压栈前给新网格提交入场计划，返回前量好正在离开的那一页中间的卡片、
-// 武装飞回去的那一趟，切换 suite 时丢掉没用掉的计划。逻辑原样来自 GridViewOverlayHost 的
-// handlePushCollection / handleBackCollection 与 switchLibraryRenderer；宿主只在网格渲染当前集合层、
-// 且没关闭动态效果时调用（见 core/suite/suite.contract 的 LibrarySuiteTransitions）。
-// 从首页打开的那一页不经过这里：它的计划随点击的采集一起提交（CollectionMorphOverlay）。
+// 網格交給集合宿主的轉場鉤子（移形換影）：壓棧前給新網格提交入場計劃，返回前量好正在離開的那一頁中間的卡片、
+// 武裝飛回去的那一趟，切換 suite 時丟掉沒用掉的計劃。邏輯原樣來自 GridViewOverlayHost 的
+// handlePushCollection / handleBackCollection 與 switchLibraryRenderer；宿主只在網格渲染當前集合層、
+// 且沒關閉動態效果時呼叫（見 core/suite/suite.contract 的 LibrarySuiteTransitions）。
+// 從首頁開啟的那一頁不經過這裡：它的計劃隨點選的採集一起提交（CollectionMorphOverlay）。
 
 export const gridHostTransitions: Omit<LibrarySuiteTransitions, 'Overlay'> = {
     backdrop: gridBackdrop,
@@ -39,6 +39,6 @@ export const gridHostTransitions: Omit<LibrarySuiteTransitions, 'Overlay'> = {
             morphStore.armNestedExit(from);
         }
     },
-    // 切换 suite 时清掉还没用掉的转场计划（它是给网格入场准备的）。
+    // 切換 suite 時清掉還沒用掉的轉場計劃（它是給網格入場準備的）。
     reset: () => useCollectionMorphStore.getState().clear(),
 };

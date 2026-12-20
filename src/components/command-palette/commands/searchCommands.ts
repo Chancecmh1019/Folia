@@ -57,7 +57,7 @@ const runSearch = async (
     const didSearch = await context.search.submitSearch({
         query: trimmedQuery,
         sourceTab,
-        // 命令窗口的搜索说的是「搜索歌曲」，不跟搜索页上次停在的种类走。
+        // 命令視窗的搜尋說的是「搜尋歌曲」，不跟搜尋頁上次停在的種類走。
         kind: 'song',
         deps: {
             localSongs: context.search.localSongs,
@@ -92,7 +92,7 @@ const toHistoryCommand = (
     id: `${HISTORY_ID_PREFIX}${index}`,
     group: 'search',
     title: query,
-    // 标题是搜过的词本身，不是 commandPalette.commands.<id>。
+    // 標題是搜過的詞本身，不是 commandPalette.commands.<id>。
     textSource: 'runtime',
     description: context.shared.t('commandPalette.searchHistoryRow', 'Recent search · {{source}}')
         .replace('{{source}}', isCurrentSource
@@ -114,7 +114,7 @@ const buildSearchMatches = (
     sourceTab: SearchSource,
     isCurrentSource: boolean,
 ): CommandPaletteMatch[] => {
-    // 历史里的词存进去时已经整理过（utils/searchHistory），这里只整理打的字。
+    // 歷史裡的詞存進去時已經整理過（utils/searchHistory），這裡只整理打的字。
     const typed = normalizeSearchHistoryQuery(query).toLowerCase();
     const history = context.search.searchHistory()
         .filter(item => !typed || (item.toLowerCase().includes(typed) && item.toLowerCase() !== typed))
@@ -167,8 +167,8 @@ const createSearchCommand = (
 
 export const searchCommands: CommandPaletteCommand[] = [
     createSearchCommand('search-current', 'Search songs', 'Search songs in the current source', ['search', 'find', 'song', '搜索', '搜歌'], context => context.search.currentSearchSourceTab, { executeShortcut: 'f' }),
-    createSearchCommand('search-local', 'Search local songs', 'Search local library', ['local', 'local search', 'search local', '本地', '本地音乐'], () => 'local'),
-    createSearchCommand('search-navidrome', 'Search Navidrome songs', 'Search Navidrome library', ['navi', 'navidrome', 'search navidrome', '导航', '服务器'], () => 'navidrome'),
+    createSearchCommand('search-local', 'Search local songs', 'Search local library', ['local', 'local search', 'search local', '本地', '本機音樂'], () => 'local'),
+    createSearchCommand('search-navidrome', 'Search Navidrome songs', 'Search Navidrome library', ['navi', 'navidrome', 'search navidrome', '導航', '伺服器'], () => 'navidrome'),
 ];
 
 /**

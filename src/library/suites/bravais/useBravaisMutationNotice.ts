@@ -5,10 +5,10 @@ import { describeMutationResult, type MutationNoticeLabels } from './bravaisColl
 import type { BravaisSeamNotice } from './bravaisSeamModels';
 
 // src/library/suites/bravais/useBravaisMutationNotice.ts
-// 动作结果的提示（设计稿 §10.6）：判别式在 bravais 里翻译，显示在缝底的状态行里几秒，不走 toast（不挡住墙）；busy 不提示。
-// 也负责把变更调用包一层：控制器抛错当作 failed，组件卸载以后回来的结果不再提示。
+// 動作結果的提示（設計稿 §10.6）：判別式在 bravais 裡翻譯，顯示在縫底的狀態行裡幾秒，不走 toast（不擋住牆）；busy 不提示。
+// 也負責把變更呼叫包一層：控制器拋錯當作 failed，元件解除安裝以後回來的結果不再提示。
 
-/** 提示在缝底停留的时长。 */
+/** 提示在縫底停留的時長。 */
 export const BRAVAIS_NOTICE_MS = 4200;
 
 type RunOptions = { isDailyRemoval?: boolean };
@@ -48,7 +48,7 @@ export const useBravaisMutationNotice = () => {
         }, BRAVAIS_NOTICE_MS);
     }, []);
 
-    /** 跑一个变更动作：结果判别式 → 提示；返回结果（卸载后返回 null）。 */
+    /** 跑一個變更動作：結果判別式 → 提示；返回結果（解除安裝後返回 null）。 */
     const run = useCallback(async (action: () => Promise<LibraryMutationResult>, options: RunOptions = {}) => {
         let result: LibraryMutationResult;
         try {
@@ -63,11 +63,11 @@ export const useBravaisMutationNotice = () => {
         return result;
     }, [show]);
 
-    /** 表单里显示的失败原因（与提示同一句）。 */
+    /** 表單裡顯示的失敗原因（與提示同一句）。 */
     const describe = useCallback((result: LibraryMutationResult, options: RunOptions = {}) => (
         describeMutationResult(result, labelsRef.current, options)?.text
     ), []);
 
-    // B8：show 也给歌手页「加入热门歌曲」的条数提示用（不走 toast，显示在缝底）。
+    // B8：show 也給歌手頁「加入熱門歌曲」的條數提示用（不走 toast，顯示在縫底）。
     return { notice, run, describe, show };
 };

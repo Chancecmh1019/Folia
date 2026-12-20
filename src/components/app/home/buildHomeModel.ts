@@ -11,11 +11,11 @@ import { noteQueueStarted } from '../playing-song-locator/playingSongLocator';
 
 export type HomeViewModel = {
     surfaceProps: HomeSurfaceProps;
-    /** 在线账户 controller（App 持有，见 library/app/useLibraryAccountController），首页外壳交给首页 surface。 */
+    /** 線上賬戶 controller（App 持有，見 library/app/useLibraryAccountController），首頁外殼交給首頁 surface。 */
     account: LibraryAccountController;
     onOpenCollection: (collection: GridViewCollectionDescriptor) => void;
     onPushCollection: (collection: GridViewCollectionDescriptor) => void;
-    /** 跳到集合栈的第 depth 层（保留的层数，0 为整个关掉），浏览器历史同步退回；见 useAppNavigation 的 popCollectionTo。 */
+    /** 跳到集合棧的第 depth 層（保留的層數，0 為整個關掉），瀏覽器歷史同步退回；見 useAppNavigation 的 popCollectionTo。 */
     onPopCollectionTo: (depth: number) => void;
     onBackCollection: () => void;
 };
@@ -32,15 +32,15 @@ const NO_PLAYLISTS: HomeSurfaceProps['playlists'] = [];
 
 export type HomeModelDeps = {
     account: LibraryAccountController;
-    /** controller 快照里的当前平台摘要（未变时身份稳定）；首页的账户与在线歌单优先取它。 */
+    /** controller 快照裡的當前平臺摘要（未變時身份穩定）；首頁的賬戶與線上歌單優先取它。 */
     activeProvider?: ProviderAccountSummary;
     // App's playSong: its 4th argument is navigation options, not the surface's `from`, so it is wrapped below.
     playSong: (song: SongResult, queue?: SongResult[], isFmCall?: boolean) => void;
     navigateToPlayer: HomeSurfaceProps['onBackToPlayer'];
     navigateToLattice: NonNullable<HomeSurfaceProps['onOpenLattice']>;
-    /** fb3：暂停 / 继续（应用的 togglePlay；useHomeModel 给它稳定身份）。 */
+    /** fb3：暫停 / 繼續（應用的 togglePlay；useHomeModel 給它穩定身份）。 */
     togglePlayback: NonNullable<HomeSurfaceProps['onTogglePlayback']>;
-    /** fb3：按「播放后进入的视图」进入播放视图（播放胶囊的同一个导航）。 */
+    /** fb3：按「播放後進入的檢視」進入播放檢視（播放膠囊的同一個導航）。 */
     enterPlaybackView: NonNullable<HomeSurfaceProps['onEnterPlaybackView']>;
     refreshOnlineProviderPlaylists: () => Promise<unknown>;
     focusedPlaylistIndex?: HomeSurfaceProps['focusedPlaylistIndex'];
@@ -61,7 +61,7 @@ export type HomeModelDeps = {
     openStagePlayer: () => Promise<void>;
     theme: HomeSurfaceProps['theme'];
     playAll: (songs: SongResult[]) => void;
-    /** 随机播放：这批歌打乱后再从头播（播放控制器决定怎么洗，「一轮不重复」也在那里）。 */
+    /** 隨機播放：這批歌打亂後再從頭播（播放控制器決定怎麼洗，「一輪不重複」也在那裡）。 */
     shufflePlayAll: (songs: SongResult[]) => void;
     addAllToQueue: (songs: SongResult[], options?: { suppressToast?: boolean }) => number | void;
     addSongToQueue: (song: SongResult) => void;
@@ -142,7 +142,7 @@ export const buildHomeModel = ({
             currentTrack: currentSong,
             onPlayAll: (songs, from, options) => {
                 noteQueueStarted(from ?? null, songs);
-                // 随机播放：整批交给播放控制器打乱再播，第一首也是随机的。
+                // 隨機播放：整批交給播放控制器打亂再播，第一首也是隨機的。
                 if (options?.shuffle) shufflePlayAll(songs);
                 else playAll(songs);
             },

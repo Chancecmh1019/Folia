@@ -6,18 +6,18 @@ import type { LumiereProfile, RigContext } from '../types';
 import { fan, familyOf, GLARE, MOTES, rig, shaft, STARFALL } from './base';
 
 // src/components/visualizer/lumiere/rigs/astral.ts
-// 星象族：日食、日冕、轨道、星轨、星座、月与星云。默认带满天的星（星空点亮的星多、光雨少）。
-// 排版 4 横 / 3 竖 / 3 纵横。
+// 星象族：日食、日冕、軌道、星軌、星座、月與星雲。預設帶滿天的星（星空點亮的星多、光雨少）。
+// 排版 4 橫 / 3 豎 / 3 縱橫。
 const astral = familyOf('astral', {
     starfall: { ...STARFALL, stars: 620, rain: 20, brightness: 1.1 },
     motes: { ...MOTES, count: 160 },
-    // 轨道、星轨、星座、浑天仪的线稿是这一族的主角。
+    // 軌道、星軌、星座、渾天儀的線稿是這一族的主角。
     artGain: 2,
 });
 
 const sparks = ({ aspect, random }: RigContext) => scatteredSparks({ aspect, count: 20, random, delay: 0.3 });
 
-/** 从圆盘 (cx, cy, r) 的边缘向外放射的一圈光束（日冕、日食）。 */
+/** 從圓盤 (cx, cy, r) 的邊緣向外放射的一圈光束（日冕、日食）。 */
 const radial = (cx: number, cy: number, r: number, aspect: number, count: number, overrides: Partial<BeamSpec> = {}): BeamSpec[] => (
     Array.from({ length: count }, (_, k) => {
         const angle = (k / count) * Math.PI * 2 + 0.3;
@@ -29,7 +29,7 @@ const radial = (cx: number, cy: number, r: number, aspect: number, count: number
     })
 );
 
-/** 日食（l）：黑盘周围一圈日冕光，边上一颗贝利珠闪光。 */
+/** 日食（l）：黑盤周圍一圈日冕光，邊上一顆貝利珠閃光。 */
 export const astralEclipse = astral({
     kind: 'astral-eclipse',
     label: '日食',
@@ -46,7 +46,7 @@ export const astralEclipse = astral({
     decay: { strength: 1.3, delay: 0.7 },
 });
 
-/** 轨道（q）：同心的椭圆轨道，行星光点在上面。 */
+/** 軌道（q）：同心的橢圓軌道，行星光點在上面。 */
 export const astralOrbit = astral({
     kind: 'astral-orbit',
     label: '軌道',
@@ -58,7 +58,7 @@ export const astralOrbit = astral({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 星轨（q）：绕着天极缓慢旋转的一圈圈星轨。 */
+/** 星軌（q）：繞著天極緩慢旋轉的一圈圈星軌。 */
 export const astralTrail = astral({
     kind: 'astral-trail',
     label: '星軌',
@@ -70,7 +70,7 @@ export const astralTrail = astral({
     decay: { strength: 0.5, delay: 1.8 },
 });
 
-/** 六分仪（n）：刻度弧、两条半径与一条对准太阳的视线。 */
+/** 六分儀（n）：刻度弧、兩條半徑與一條對準太陽的視線。 */
 export const astralSextant = astral({
     kind: 'astral-sextant',
     label: '六分儀',
@@ -82,7 +82,7 @@ export const astralSextant = astral({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 星座（n）：星星连成一个星座，字像是星名。 */
+/** 星座（n）：星星連成一個星座，字像是星名。 */
 export const astralConstellation = astral({
     kind: 'astral-constellation',
     label: '星座',
@@ -97,7 +97,7 @@ export const astralConstellation = astral({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 日冕（l）：太阳在画面上方，边缘放射出丝丝的冕光。 */
+/** 日冕（l）：太陽在畫面上方，邊緣放射出絲絲的冕光。 */
 export const astralCorona = astral({
     kind: 'astral-corona',
     label: '日冕',
@@ -114,7 +114,7 @@ export const astralCorona = astral({
     decay: { strength: 1.3, delay: 0.7 },
 });
 
-/** 月光（q）：右上角一弯新月，冷色的光斜照下来，云雾流动。 */
+/** 月光（q）：右上角一彎新月，冷色的光斜照下來，雲霧流動。 */
 export const astralMoon = astral({
     kind: 'astral-moon',
     label: '月光',
@@ -127,7 +127,7 @@ export const astralMoon = astral({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 星云（n）：大片带颜色的烟，光从里面透出来。 */
+/** 星雲（n）：大片帶顏色的煙，光從裡面透出來。 */
 export const astralNebula = astral({
     kind: 'astral-nebula',
     label: '星雲',
@@ -141,7 +141,7 @@ export const astralNebula = astral({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 浑天（n）：浑天仪的几个环缓慢转动。 */
+/** 渾天（n）：渾天儀的幾個環緩慢轉動。 */
 export const astralArmillary = astral({
     kind: 'astral-armillary',
     label: '渾天',
@@ -153,7 +153,7 @@ export const astralArmillary = astral({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 流星（l）：几道斜着划过的光迹与拖尾。 */
+/** 流星（l）：幾道斜著劃過的光跡與拖尾。 */
 export const astralMeteor = astral({
     kind: 'astral-meteor',
     label: '流星',

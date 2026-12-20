@@ -13,7 +13,7 @@ const llmValue = (patch: Record<string, unknown> = {}) => ({
     outOfScopeTopic: null, needsErrorLog: false, tldr: null, reason: '分类依据', ...patch,
 });
 
-// 用真实的事实提取跑一次决策；llm 传 null 表示 LLM 不可用。
+// 用真實的事實提取跑一次決策；llm 傳 null 表示 LLM 不可用。
 function decide(issuePatch: Record<string, unknown>, options: Record<string, unknown> = {}) {
     const issue = makeIssue(issuePatch);
     const facts = extractFacts({ title: issue.title, body: issue.body, labels: issue.labels }, { templateLines, config });
@@ -157,7 +157,7 @@ describe('decideIssue', () => {
 });
 
 describe('decideIssue wishlist', () => {
-    // 结构上像 #1298：好几个小节、十几条互不相关的需求。
+    // 結構上像 #1298：好幾個小節、十幾條互不相關的需求。
     const wishlistBody = [
         '### 一句话诉求', '想要一个只放本地歌的版本。',
         '### 为什么', '- 用不到账号', '- 启动太慢', '- 状态太多',
@@ -179,7 +179,7 @@ describe('decideIssue wishlist', () => {
         expect(plan.upsert?.body).toContain('请拆分或改写这个 issue');
         expect(plan.upsert?.body).toContain('7 天内');
         expect(plan.upsert?.body).not.toMatch(/AI 写|AI 生成的内容/);
-        // 新 issue 的 triage 评论本身会通知作者，不用再另发一条。
+        // 新 issue 的 triage 評論本身會通知作者，不用再另發一條。
         expect(plan.comments).toEqual([]);
     });
 

@@ -2,9 +2,9 @@ import React, { Suspense } from 'react';
 import type { ProbeDefinition } from './definition';
 
 // dev/probes/bravaisPerf.probe.tsx
-// bravais 性能探针的登记（B12a）。主体在 bravais-perf/ 里，按需加载：探针 registry 是 eager glob，这里若静态 import
-// BravaisStage，bravais.css / wall.css 会进入每一个探针页面（包括别的组件用例的截图）。
-// 用法、URL 参数与换机实测步骤见 dev/probes/bravais-perf/README.md。
+// bravais 效能探針的登記（B12a）。主體在 bravais-perf/ 裡，按需載入：探針 registry 是 eager glob，這裡若靜態 import
+// BravaisStage，bravais.css / wall.css 會進入每一個探針頁面（包括別的元件用例的截圖）。
+// 用法、URL 引數與換機實測步驟見 dev/probes/bravais-perf/README.md。
 
 const BravaisPerfProbe = React.lazy(() => import('./bravais-perf/BravaisPerfProbe'));
 

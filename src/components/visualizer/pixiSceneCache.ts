@@ -1,17 +1,17 @@
 // Copyright (c) 2026 chthollyphile
 // src/components/visualizer/pixiSceneCache.ts
-// 段落场景缓存（sonnet、tempera、lumiere 共用）：按段落下标缓存当前段 ±1 的场景，换歌时整批换下（retire），
-// 换下的场景由调用方在空闲帧一帧销毁一个。缓存只管存取与销毁；哪一帧建什么、按什么优先级预建邻段，
-// 仍由各运行时自己的 renderFrame 决定。
+// 段落場景快取（sonnet、tempera、lumiere 共用）：按段落下標快取當前段 ±1 的場景，換歌時整批換下（retire），
+// 換下的場景由呼叫方在空閒幀一幀銷燬一個。快取只管存取與銷燬；哪一幀建什麼、按什麼優先順序預建鄰段，
+// 仍由各執行時自己的 renderFrame 決定。
 
 export interface PixiSceneCacheHooks<TScene> {
-    /** 当前歌的段落数，ensure 越界时不建。 */
+    /** 當前歌的段落數，ensure 越界時不建。 */
     count: () => number;
-    /** 按当前歌建一个段落场景并挂到场景层上。 */
+    /** 按當前歌建一個段落場景並掛到場景層上。 */
     build: (index: number) => TScene;
-    /** 销毁一个场景（含从场景层摘下）。 */
+    /** 銷燬一個場景（含從場景層摘下）。 */
     destroy: (scene: TScene) => void;
-    /** 只从场景层摘下、暂不销毁；retireAll 用。 */
+    /** 只從場景層摘下、暫不銷燬；retireAll 用。 */
     detach?: (scene: TScene) => void;
 }
 
@@ -23,7 +23,7 @@ export class PixiSceneCache<TScene> {
      * lands is exactly the stall the wipe was supposed to hide. They are dropped one per frame
      * once the sweep is over instead.
      *
-     * 换歌时换下来的场景，之后一帧销毁一个，免得交接那一帧卡住。
+     * 換歌時換下來的場景，之後一幀銷燬一個，免得交接那一幀卡住。
      */
     private readonly retired: TScene[] = [];
 
@@ -33,7 +33,7 @@ export class PixiSceneCache<TScene> {
         return this.scenes.size;
     }
 
-    /** 还有等着销毁的换下场景。 */
+    /** 還有等著銷燬的換下場景。 */
     get hasRetired() {
         return this.retired.length > 0;
     }
@@ -50,7 +50,7 @@ export class PixiSceneCache<TScene> {
         this.scenes.forEach(callback);
     }
 
-    /** 取缓存里的场景，没有就建；越界返回 null。 */
+    /** 取快取裡的場景，沒有就建；越界返回 null。 */
     ensure(index: number) {
         if (index < 0 || index >= this.hooks.count()) return null;
         const cached = this.scenes.get(index);
@@ -60,12 +60,12 @@ export class PixiSceneCache<TScene> {
         return scene;
     }
 
-    /** 收下一个在缓存外建好的场景（换歌交接的 staged）。 */
+    /** 收下一個在快取外建好的場景（換歌交接的 staged）。 */
     adopt(index: number, scene: TScene) {
         this.scenes.set(index, scene);
     }
 
-    /** 销毁离 index 超过一段、且不在 keep 里的场景。 */
+    /** 銷燬離 index 超過一段、且不在 keep 裡的場景。 */
     prune(index: number, keep?: ReadonlySet<number>) {
         this.scenes.forEach((scene, sceneIndex) => {
             if (Math.abs(sceneIndex - index) <= 1 || keep?.has(sceneIndex)) return;
@@ -74,13 +74,13 @@ export class PixiSceneCache<TScene> {
         });
     }
 
-    /** 立即销毁全部缓存场景（不含已换下的）。 */
+    /** 立即銷燬全部快取場景（不含已換下的）。 */
     clear() {
         this.scenes.forEach(scene => this.hooks.destroy(scene));
         this.scenes.clear();
     }
 
-    /** 整批换下：摘离场景层但不销毁，留给 drainRetired 一帧一个地释放。 */
+    /** 整批換下：摘離場景層但不銷燬，留給 drainRetired 一幀一個地釋放。 */
     retireAll() {
         this.scenes.forEach(scene => {
             this.hooks.detach?.(scene);
@@ -90,7 +90,7 @@ export class PixiSceneCache<TScene> {
     }
 
     /**
-     * 销毁一个换下的场景；没有可销毁的返回 false。
+     * 銷燬一個換下的場景；沒有可銷燬的返回 false。
      *
      * Frees one retired scene. Called on frames that are not doing anything else expensive.
      */
@@ -102,7 +102,7 @@ export class PixiSceneCache<TScene> {
         return true;
     }
 
-    /** 运行时销毁：缓存与换下的场景全部释放。 */
+    /** 執行時銷燬：快取與換下的場景全部釋放。 */
     destroyAll() {
         this.clear();
         this.retired.forEach(scene => this.hooks.destroy(scene));

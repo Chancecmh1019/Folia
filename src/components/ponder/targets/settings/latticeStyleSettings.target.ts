@@ -2,11 +2,11 @@ import { LATTICE_STYLE_GEOMETRY as G } from '../../surfaces/settings/appearanceS
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/latticeStyleSettings.target.ts
-// 设置 · 播放页 · 视图里管拼贴墙外观的那几行 —— Lattice 那面海报墙（以及 bravais 资料库墙）长什么样。
+// 設定 · 播放頁 · 視圖裡管拼貼牆外觀的那幾行 —— Lattice 那面海報牆（以及 bravais 資料庫牆）長什麼樣。
 //
-// 这一组是全设置里层层嵌套最深的一处：叠色关着时下面什么都没有，开了才有强度和
-// 「自定义颜色」，再开自定义颜色才有取色器。不演一遍的话，看到的只是两个开关，
-// 而「叠色强度在哪调」这个问题永远问不出答案。
+// 這一組是全設定裡層層巢狀最深的一處：疊色關著時下面什麼都沒有，開了才有強度和
+// 「自定義顏色」，再開自定義顏色才有取色器。不演一遍的話，看到的只是兩個開關，
+// 而「疊色強度在哪調」這個問題永遠問不出答案。
 
 const panel = {
     kind: 'synthetic',
@@ -29,7 +29,7 @@ const anchors = {
     intensity: region(G.intensity, 'ponder.anchors.latticeStyle.intensity'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：暗角，以及打开叠色之后长出来的强度。 */
+/** 第一章：暗角，以及開啟疊色之後長出來的強度。 */
 const tintBasics: PonderSceneScript = {
     id: 'lattice-style-tint',
     titleKey: 'ponder.scenes.latticeStyleTint',
@@ -69,7 +69,7 @@ const tintBasics: PonderSceneScript = {
     ],
 };
 
-/** 第二章：再往里一层 —— 固定颜色和取色器。 */
+/** 第二章：再往裡一層 —— 固定顏色和取色器。 */
 const customColor: PonderSceneScript = {
     id: 'lattice-style-custom-color',
     titleKey: 'ponder.scenes.latticeStyleCustomColor',

@@ -4,12 +4,12 @@ import type { BurstEvent, CreateFireworks, LaunchEvent } from '../types';
 import { burstActive, drawBursts, drawLaunch, launchDemand, launchEnd, planBurst, type BurstPlan, type SparkEmit, type SparkTexture } from './burstPlan';
 
 // src/components/visualizer/hanabi/mg/fireworks.ts
-// 烟花层：精灵池（上限 maxParticles）+ burstPlan 的闭式解。每帧 update(time, bursts, launches) 把池里的精灵
-// 重新分配给此刻仍在燃烧的星、尾迹、闪光与升空尾迹，多出来的隐藏。画面只由 time 与事件决定。
-// 每帧都有精灵显隐：Pixi 里改 visible / blendMode 会让所在渲染组整组重排绘制指令，所以烟花层自己是一个渲染组
-// （重排只排这一池），叠加的闪光另用一个池画在上面，精灵不再来回换混合模式。
+// 煙花層：精靈池（上限 maxParticles）+ burstPlan 的閉式解。每幀 update(time, bursts, launches) 把池裡的精靈
+// 重新分配給此刻仍在燃燒的星、尾跡、閃光與升空尾跡，多出來的隱藏。畫面只由 time 與事件決定。
+// 每幀都有精靈顯隱：Pixi 裡改 visible / blendMode 會讓所在渲染組整組重排繪製指令，所以煙花層自己是一個渲染組
+// （重排只排這一池），疊加的閃光另用一個池畫在上面，精靈不再來回換混合模式。
 
-/** 方案缓存上限：超过就只保留此刻还活着的。 */
+/** 方案快取上限：超過就只保留此刻還活著的。 */
 const PLAN_CACHE_LIMIT = 160;
 
 interface SpritePool {
@@ -32,7 +32,7 @@ export const createFireworks: CreateFireworks = (pixi, textures, options) => {
     const normal = poolOf('normal');
     const additive = poolOf('add');
     let used = 0;
-    // 事件对象在场景里是建好就不变的（节拍烟花按拍缓存），直接按对象缓存方案，不必每帧拼键。
+    // 事件物件在場景裡是建好就不變的（節拍煙花按拍快取），直接按物件快取方案，不必每幀拼鍵。
     const plans = new Map<BurstEvent, BurstPlan>();
     const active: BurstPlan[] = [];
 
@@ -44,7 +44,7 @@ export const createFireworks: CreateFireworks = (pixi, textures, options) => {
         flash: textures.glow,
     };
 
-    // 池按需增长（两个池合起来不超过上限），之后只复用，不再新建。
+    // 池按需增長（兩個池合起來不超過上限），之後只複用，不再新建。
     const emit: SparkEmit = (texture, x, y, width, height, rotation, alpha, tint) => {
         if (used >= maxParticles) return false;
         const pool = texture === 'flash' ? additive : normal;
@@ -86,7 +86,7 @@ export const createFireworks: CreateFireworks = (pixi, textures, options) => {
     const update = (time: number, bursts: readonly BurstEvent[], launches: readonly LaunchEvent[]) => {
         used = 0;
         active.length = 0;
-        // 先粗筛时间窗（duration 是上限），只给可能在燃烧的事件取方案。
+        // 先粗篩時間窗（duration 是上限），只給可能在燃燒的事件取方案。
         for (const event of bursts) {
             if (time < event.at || time > event.at + event.spec.duration) continue;
             const plan = planOf(event);
@@ -96,7 +96,7 @@ export const createFireworks: CreateFireworks = (pixi, textures, options) => {
             const keep = new Set(active);
             for (const [event, plan] of plans) if (!keep.has(plan)) plans.delete(event);
         }
-        // 升空尾迹在下面、先画；它的精灵数很少，余下的全给烟花。
+        // 升空尾跡在下面、先畫；它的精靈數很少，餘下的全給煙花。
         let launchBudget = 0;
         for (const launch of launches) {
             if (time < launch.at || time > launchEnd(launch)) continue;

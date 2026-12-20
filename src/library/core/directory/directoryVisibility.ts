@@ -6,20 +6,20 @@ import type {
 } from './directory.contract';
 
 // src/library/core/directory/directoryVisibility.ts
-// 目录条目的隐藏规则（原网格的 gridItemVisibility，以及 DesktopGrid3DSurface / GridMap 各写一份的隐藏过滤）。
+// 目錄條目的隱藏規則（原網格的 gridItemVisibility，以及 DesktopGrid3DSurface / GridMap 各寫一份的隱藏過濾）。
 //
-// 隐藏项的产品语义：
-// - 只有「歌单类」条目可隐藏：在线歌单 / 云盘 / 听歌排行 / 电台 / 每日推荐、本地自建歌单（含「我喜欢」）、
-//   Navidrome 歌单（含随机 / 收藏两个虚拟歌单）。专辑、歌手、文件夹不可隐藏。
-// - 隐藏按来源作用域记：`online:${providerId}`、`local`、`navidrome`（没声明作用域的目录落在 `default`）；
-//   同一 id 在不同作用域互不影响。存储 key 与格式不变（localStorage `hidden_grid_playlists`，
-//   `Record<scope, id[]>`），旧数据原样可读；取消隐藏后作用域留空数组。
-// - 隐藏的条目不出现在浏览、筛选结果和任何批量范围里（browse 视图先去掉隐藏的，筛选与批选都在它之上）；
-//   只有「管理隐藏」视图（manage：显示全部并标出隐藏的；manage-hidden-only：只看隐藏的）能看到并取消隐藏。
-// - 隐藏只影响首页目录的展示：不删除、不改上游，不影响搜索结果和已打开的集合；不进入视觉配置导入导出
-//   （它不是设置项）。
-// - 同一份隐藏状态由一个 store 提供（core/collection/useHiddenCollectionsStore），网格滑条、GridMap 和
-//   以后的 TUI 目录读同一份。
+// 隱藏項的產品語義：
+// - 只有「歌單類」條目可隱藏：線上歌單 / 雲盤 / 聽歌排行 / 電臺 / 每日推薦、本地自建歌單（含「我喜歡」）、
+//   Navidrome 歌單（含隨機 / 收藏兩個虛擬歌單）。專輯、歌手、資料夾不可隱藏。
+// - 隱藏按來源作用域記：`online:${providerId}`、`local`、`navidrome`（沒宣告作用域的目錄落在 `default`）；
+//   同一 id 在不同作用域互不影響。儲存 key 與格式不變（localStorage `hidden_grid_playlists`，
+//   `Record<scope, id[]>`），舊資料原樣可讀；取消隱藏後作用域留空陣列。
+// - 隱藏的條目不出現在瀏覽、篩選結果和任何批次範圍裡（browse 檢視先去掉隱藏的，篩選與批選都在它之上）；
+//   只有「管理隱藏」檢視（manage：顯示全部並標出隱藏的；manage-hidden-only：只看隱藏的）能看到並取消隱藏。
+// - 隱藏隻影響首頁目錄的展示：不刪除、不改上游，不影響搜尋結果和已開啟的集合；不進入視覺配置匯入匯出
+//   （它不是設定項）。
+// - 同一份隱藏狀態由一個 store 提供（core/collection/useHiddenCollectionsStore），網格滑條、GridMap 和
+//   以後的 TUI 目錄讀同一份。
 
 const HIDEABLE_DIRECTORY_ITEM_TYPES = new Set([
     'playlist',
@@ -32,18 +32,18 @@ const HIDEABLE_DIRECTORY_ITEM_TYPES = new Set([
 export type DirectoryVisibilityTarget = Pick<LibraryDirectoryItem, 'type' | 'hideable'>;
 type IdentifiedVisibilityTarget = DirectoryVisibilityTarget & Pick<LibraryDirectoryItem, 'id'>;
 
-/** 只有歌单类条目可隐藏；条目显式给了 `hideable` 时以它为准。 */
+/** 只有歌單類條目可隱藏；條目顯式給了 `hideable` 時以它為準。 */
 export const isHideableDirectoryItem = (item: DirectoryVisibilityTarget): boolean => (
     item.hideable ?? Boolean(item.type && HIDEABLE_DIRECTORY_ITEM_TYPES.has(item.type))
 );
 
-/** 条目此刻是否处于隐藏状态：可隐藏、且 id 在当前作用域的隐藏集合里。 */
+/** 條目此刻是否處於隱藏狀態：可隱藏、且 id 在當前作用域的隱藏集合裡。 */
 export const isDirectoryItemHidden = (
     item: IdentifiedVisibilityTarget,
     hiddenIds: ReadonlySet<string>,
 ): boolean => isHideableDirectoryItem(item) && hiddenIds.has(String(item.id));
 
-/** 按隐藏视图过滤目录条目（保持原顺序）。browse 去掉隐藏的；manage 全部；manage-hidden-only 只留隐藏的。 */
+/** 按隱藏檢視過濾目錄條目（保持原順序）。browse 去掉隱藏的；manage 全部；manage-hidden-only 只留隱藏的。 */
 export const filterDirectoryByVisibility = <TItem extends IdentifiedVisibilityTarget>(
     items: readonly TItem[],
     hiddenIds: ReadonlySet<string>,
@@ -54,7 +54,7 @@ export const filterDirectoryByVisibility = <TItem extends IdentifiedVisibilityTa
     return items.filter(item => !isDirectoryItemHidden(item, hiddenIds));
 };
 
-/** 来源列表里的焦点下标在可见列表里的位置；焦点条目被隐藏（或越界）时回到 0。按对象身份匹配。 */
+/** 來源列表裡的焦點下標在可見列表裡的位置；焦點條目被隱藏（或越界）時回到 0。按物件身份匹配。 */
 export const resolveVisibleDirectoryIndex = <TItem>(
     sourceItems: readonly TItem[],
     visibleItems: readonly TItem[],
@@ -65,7 +65,7 @@ export const resolveVisibleDirectoryIndex = <TItem>(
     return visibleIndex >= 0 ? visibleIndex : 0;
 };
 
-/** 可见列表里的下标对应来源列表的下标；找不到时 -1。按对象身份匹配。 */
+/** 可見列表裡的下標對應來源列表的下標；找不到時 -1。按物件身份匹配。 */
 export const resolveSourceDirectoryIndex = <TItem>(
     sourceItems: readonly TItem[],
     visibleItems: readonly TItem[],
@@ -75,18 +75,18 @@ export const resolveSourceDirectoryIndex = <TItem>(
     return item === undefined ? -1 : sourceItems.indexOf(item);
 };
 
-/** 在线 provider 的隐藏作用域。 */
+/** 線上 provider 的隱藏作用域。 */
 export const onlineHiddenScope = (providerId: string): LibraryHiddenScope => `online:${providerId}`;
 
-/** 一个作用域的隐藏 id 集合（作用域没有记录时为空）。 */
+/** 一個作用域的隱藏 id 集合（作用域沒有記錄時為空）。 */
 export const hiddenIdsOf = (
     table: LibraryHiddenCollections,
     scope: LibraryHiddenScope,
 ): ReadonlySet<string> => new Set(table[scope] || []);
 
 /**
- * 把存储里读出的 JSON 规整成隐藏表：不是对象（或是数组）就当空表；每个作用域只留字符串 id，
- * 不是数组的作用域记成空数组。与原 DesktopGrid3DSurface 的读取校验一致。
+ * 把儲存裡讀出的 JSON 規整成隱藏表：不是物件（或是陣列）就當空表；每個作用域只留字串 id，
+ * 不是陣列的作用域記成空陣列。與原 DesktopGrid3DSurface 的讀取校驗一致。
  */
 export const parseHiddenCollections = (raw: unknown): LibraryHiddenCollections => {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
@@ -99,8 +99,8 @@ export const parseHiddenCollections = (raw: unknown): LibraryHiddenCollections =
 };
 
 /**
- * 设置一个 id 在某作用域的隐藏状态，返回新表；状态本来就是这样时原样返回同一个表（调用方据此跳过写入）。
- * 隐藏追加到末尾；取消隐藏只把它从数组里拿掉，作用域留下（可能是空数组）——与原来的存储格式一致。
+ * 設定一個 id 在某作用域的隱藏狀態，返回新表；狀態本來就是這樣時原樣返回同一個表（呼叫方據此跳過寫入）。
+ * 隱藏追加到末尾；取消隱藏只把它從數組裡拿掉，作用域留下（可能是空陣列）——與原來的儲存格式一致。
  */
 export const setHiddenCollection = (
     table: LibraryHiddenCollections,
@@ -116,7 +116,7 @@ export const setHiddenCollection = (
     };
 };
 
-/** 切换一个 id 在某作用域的隐藏状态。 */
+/** 切換一個 id 在某作用域的隱藏狀態。 */
 export const toggleHiddenCollection = (
     table: LibraryHiddenCollections,
     scope: LibraryHiddenScope,

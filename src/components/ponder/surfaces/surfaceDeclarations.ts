@@ -3,12 +3,12 @@ import type { PonderSurfaceKind } from '../../../types/ponder';
 import type { PonderSurfaceStateRegistrar } from './PonderSurfaceStateLayer';
 
 // src/components/ponder/surfaces/surfaceDeclarations.ts
-// 一张合成界面怎么报上自己的名字。
+// 一張合成介面怎麼報上自己的名字。
 //
-// 每个 *.surface.tsx 默认导出一张「kind → 画它的组件」的表，PonderSurfaceContents 用 glob 收齐。
-// 新增一种 kind：在 types/ponder.ts 的 PonderSurfaceKind 里登记名字，再写它的 *.surface.tsx
-// （或者加进画同一屏的那个文件）。它的尺寸放在旁边的 *.geometry.ts 里，教程从那里引用 ——
-// 尺寸不和组件写在同一个文件：教程文件随注册表在启动时加载，不能把组件一起拖进来。
+// 每個 *.surface.tsx 預設匯出一張「kind → 畫它的元件」的表，PonderSurfaceContents 用 glob 收齊。
+// 新增一種 kind：在 types/ponder.ts 的 PonderSurfaceKind 裡登記名字，再寫它的 *.surface.tsx
+// （或者加進畫同一屏的那個檔案）。它的尺寸放在旁邊的 *.geometry.ts 裡，教程從那裡引用 ——
+// 尺寸不和元件寫在同一個檔案：教程檔案隨登入檔在啟動時載入，不能把元件一起拖進來。
 
 export type PonderSurfaceProps = {
     accent: string;

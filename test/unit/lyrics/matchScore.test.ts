@@ -333,7 +333,7 @@ describe('who a song is', () => {
         expect(takenForLyrics(calculateMatchScoreDetails(target, other, 'lyrics'))).toBe(false);
     });
 
-    // Issue #1415: "I wish" by 来栖りん was given 椎名真昼's cover.
+    // Issue #1415: "I wish" by 來棲りん was given 椎名真晝's cover.
     it('does not take another singer\'s cover of the song', () => {
         const target = { title: 'I wish', artist: '来栖りん', durationMs: 192_000 };
         for (const other of [
@@ -381,9 +381,9 @@ describe('artist names in Han characters and kana', () => {
         ['桜井和寿', '樱井和寿'],
         ['斎藤千和', '斋藤千和'],
         ['水樹奈々', '水樹奈奈'],
-        // Only one name once 桜 is folded to 樱: two of four characters in common otherwise.
+        // Only one name once 桜 is folded to 櫻: two of four characters in common otherwise.
         ['桜井翔', '樱井翔'],
-        // Two Han characters and kana: one name only once 沢 is folded to 泽.
+        // Two Han characters and kana: one name only once 沢 is folded to 澤.
         ['沢城みゆき', '泽城みゆき'],
         // Three of five characters in common once 斉 and 斎 are folded: the least share taken (HAN_NAME_MIN_SHARE).
         ['斉藤壮馬', '斎藤壮馬'],

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { setLyricHoldReason } from './backgroundLyricHoldStore';
 
 // src/components/app/backgroundThrottling/useBackgroundLyricHold.ts
-// Holds the lyric animation while 后台节流 is in force and the window is out of sight. The main
+// Holds the lyric animation while 後臺節流 is in force and the window is out of sight. The main
 // process says both (electron/backgroundThrottling.cjs): whether the switch is in force, and whether
 // the window is minimised or hidden to the tray. A page Chromium reports hidden (covered, where it
 // can tell) counts too. Losing the focus alone does not: a window still on screen keeps moving.

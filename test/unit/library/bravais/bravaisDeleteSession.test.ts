@@ -11,7 +11,7 @@ import {
 } from '@/library/suites/bravais/bravaisDeleteSession';
 
 // test/unit/library/bravais/bravaisDeleteSession.test.ts
-// 删除模式的草稿：按 X、撤销、重做、退出成为写入中的一批、写入回来放开。所有先后顺序由 test/formal 的模型穷举，这里是几条具体的走法。
+// 刪除模式的草稿：按 X、撤銷、重做、退出成為寫入中的一批、寫入回來放開。所有先後順序由 test/formal 的模型窮舉，這裡是幾條具體的走法。
 
 const sorted = (keys: Iterable<string>) => [...keys].sort();
 

@@ -9,7 +9,7 @@ import { openOutsideLink } from '../../utils/system/outsideLink';
 import { iconLabel } from './settings/pages/iconLabel';
 
 // src/components/modal/AiHelpPromptModal.tsx
-// The 遇到问题？ dialog of the Help page: where to read and where to ask, and a prompt to copy for
+// The 遇到問題？ dialog of the Help page: where to read and where to ask, and a prompt to copy for
 // an AI model, which names the guide and the repository.
 
 const FOLIA_DOCS_URL = `${FOLIA_PROJECT_URL}#readme`;

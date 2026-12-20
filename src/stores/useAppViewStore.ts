@@ -131,7 +131,7 @@ export const useAppViewStore = create<AppViewState>((set, get) => ({
     latticeReturnTileId: null,
     isLatticeLeftForPage: false,
     isPanelOpen: false,
-    // 面板按钮第一次打开落在控制页；之后切到过哪一页（或者别处指定了一页），这一次运行里再打开就还是那一页。
+    // 面板按鈕第一次開啟落在控制頁；之後切到過哪一頁（或者別處指定了一頁），這一次執行裡再開啟就還是那一頁。
     panelTab: 'controls',
     isHomeFullyHidden: false,
     commandFilter: null,

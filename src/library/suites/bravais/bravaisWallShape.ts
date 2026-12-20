@@ -18,41 +18,41 @@ import { BRAVAIS_METRICS } from './bravaisConstants';
 import type { BravaisItem } from './bravaisLayer';
 
 // src/library/suites/bravais/bravaisWallShape.ts
-// 墙的形状（纯计算）：块场怎么切成 slot。一层墙只有一种形状，显示（BravaisDisplay.shape）带着它，stage 里凡是按块找 slot
-// 的地方（裁剪、键盘走位、聚焦让位、反查、底板、缝的块边界）都问它，不再直接问 wall 的块模板。
-// - 块（blocks）：wall 引擎的 12 × 8 块、每块 12 个模板 slot，块与块只隔一道 GAP。集合、歌手页与首页的卡片页签都是它。
-// - 探索（explore）：网格探索拼贴的排法（lattice/exploreLayout）原样搬上来——一个 section 一块地（lot），地上是标题
-//   与 1–13 个座位（lotSeats），地与地之间多半格的街；块 (column, row) 放第 lotIndexAt(column − 原点列, row − 原点行)
-//   块地，所以原点那一块是第一个 section，往下按页面顺序，每一列是同一条地带错开 stride 块地。座位 i 是 slot i，标题是
-//   最后一个 slot（座位数那个序号）。原点是起点 slot 所在的块（一般是离缝最近的那块）。
-// 形状只决定 slot 在哪、显示第几项；翻牌、波次与入场都按 slot key 走，换形状时由 useBravaisDisplay 先在旧形状上整墙
-// 出场、再在新形状上整墙入场（磁贴按块的矩形套 blockKey 重新挂载，不会在原地跳）；探索页的 section 补到时
-// （isGrownExploreShape）原地重排，只有换了地的块重新挂载落回。
+// 牆的形狀（純計算）：塊場怎麼切成 slot。一層牆只有一種形狀，顯示（BravaisDisplay.shape）帶著它，stage 裡凡是按塊找 slot
+// 的地方（裁剪、鍵盤走位、聚焦讓位、反查、底板、縫的塊邊界）都問它，不再直接問 wall 的塊模板。
+// - 塊（blocks）：wall 引擎的 12 × 8 塊、每塊 12 個模板 slot，塊與塊只隔一道 GAP。集合、歌手頁與首頁的卡片頁籤都是它。
+// - 探索（explore）：網格探索拼貼的排法（lattice/exploreLayout）原樣搬上來——一個 section 一塊地（lot），地上是標題
+//   與 1–13 個座位（lotSeats），地與地之間多半格的街；塊 (column, row) 放第 lotIndexAt(column − 原點列, row − 原點行)
+//   塊地，所以原點那一塊是第一個 section，往下按頁面順序，每一列是同一條地帶錯開 stride 塊地。座位 i 是 slot i，標題是
+//   最後一個 slot（座位數那個序號）。原點是起點 slot 所在的塊（一般是離縫最近的那塊）。
+// 形狀只決定 slot 在哪、顯示第幾項；翻牌、波次與入場都按 slot key 走，換形狀時由 useBravaisDisplay 先在舊形狀上整牆
+// 出場、再在新形狀上整牆入場（磁貼按塊的矩形套 blockKey 重新掛載，不會在原地跳）；探索頁的 section 補到時
+// （isGrownExploreShape）原地重排，只有換了地的塊重新掛載落回。
 
 type SlotAddress = { column: number; row: number; slotIndex: number };
 type Point = { x: number; y: number };
 
 export type BravaisWallShape = {
-    /** 形状的身份：变了就是另一套 slot 矩形（磁贴按它重新挂载）。 */
+    /** 形狀的身份：變了就是另一套 slot 矩形（磁貼按它重新掛載）。 */
     id: string;
     kind: 'blocks' | 'explore';
-    /** 相邻两块左上角的距离（探索形状含街）。 */
+    /** 相鄰兩塊左上角的距離（探索形狀含街）。 */
     blockSize: { width: number; height: number };
     blockSlots: (column: number, row: number) => WallSlot[];
     slotAt: (column: number, row: number, slotIndex: number) => WallSlot | null;
-    /** 聚焦卡展开时这一块的新矩形（slot 序号不变）；不能展开时为 null。 */
+    /** 聚焦卡展開時這一塊的新矩形（slot 序號不變）；不能展開時為 null。 */
     grownBlock: (column: number, row: number, slotIndex: number) => WallSlot[] | null;
-    /** 这个 slot 显示第几项；null 的形状（块）按 wall/startTile 的循环规则算。 */
+    /** 這個 slot 顯示第幾項；null 的形狀（塊）按 wall/startTile 的迴圈規則算。 */
     entryAt: ((slot: SlotAddress) => number | null) | null;
-    /** 这个 slot 是不是 section 标题（给出它是第几个 section）。 */
+    /** 這個 slot 是不是 section 標題（給出它是第幾個 section）。 */
     headingAt: (slot: SlotAddress) => number | null;
-    /** 第 index 项离 near 最近的那一份；null 的形状（块）按循环规则倒推（bravaisItemSlots）。 */
+    /** 第 index 項離 near 最近的那一份；null 的形狀（塊）按迴圈規則倒推（bravaisItemSlots）。 */
     nearestEntry: ((index: number, near: Point) => WallSlot | null) | null;
-    /** 一个世界点所在的块里当起点的 slot key（换形状时起点从旧形状搬过来）。 */
+    /** 一個世界點所在的塊裡當起點的 slot key（換形狀時起點從舊形狀搬過來）。 */
     startKeyAt: (point: Point) => string;
-    /** 这一块的矩形套是哪一份（磁贴按它挂载：两个形状在同一块上给同一个值，这块的 slot 矩形就一样）。 */
+    /** 這一塊的矩形套是哪一份（磁貼按它掛載：兩個形狀在同一塊上給同一個值，這塊的 slot 矩形就一樣）。 */
     blockKey: (column: number, row: number) => string;
-    /** 探索形状的原点与地带（每块地的 section、分段、座位数与条目）；块是 null。 */
+    /** 探索形狀的原點與地帶（每塊地的 section、分段、座位數與條目）；塊是 null。 */
     strip: { origin: { column: number; row: number }; lots: readonly string[] } | null;
 };
 
@@ -94,7 +94,7 @@ export const BRAVAIS_BLOCK_SHAPE: BravaisWallShape = {
     strip: null,
 };
 
-/** 探索形状的块距：一块地加半格的街（与 exploreLayout 的 pitchX / pitchY 相同）。 */
+/** 探索形狀的塊距：一塊地加半格的街（與 exploreLayout 的 pitchX / pitchY 相同）。 */
 export const EXPLORE_BLOCK_SIZE = {
     width: LOT_COLS * PITCH + BRAVAIS_METRICS.cellSize / 2,
     height: LOT_ROWS * PITCH + BRAVAIS_METRICS.cellSize / 2,
@@ -120,20 +120,20 @@ const toSlot = (column: number, row: number, slotIndex: number, rect: BlockSlot)
     };
 };
 
-/** 一块地的矩形：座位按序号，标题排在最后。 */
+/** 一塊地的矩形：座位按序號，標題排在最後。 */
 const lotRects = (lot: Lot, seats: readonly BlockSlot[] = lot.seats) => [...seats, lot.heading];
 
 export const createExploreShape = (sections: readonly WallSection[], origin: { column: number; row: number }): BravaisWallShape => {
     const standing = sections.filter(section => section.entries.length > 0);
     const lots = buildStrip(standing);
-    // 反查第几项离哪最近：沿用网格探索墙的 nearest（它的块地坐标 = 这里的块坐标减去原点）。
+    // 反查第幾項離哪最近：沿用網格探索牆的 nearest（它的塊地座標 = 這裡的塊座標減去原點）。
     const layout = createExploreLayout(standing, BRAVAIS_METRICS);
     const lotAt = (column: number, row: number) => lots[lotIndexAt(column - origin.column, row - origin.row, lots.length)];
     const slotAt = (column: number, row: number, slotIndex: number) => {
         const rect = lotRects(lotAt(column, row))[slotIndex];
         return rect ? toSlot(column, row, slotIndex, rect) : null;
     };
-    // 一块地的矩形只由 section（定镜像）、分段与座位数决定。
+    // 一塊地的矩形只由 section（定映象）、分段與座位數決定。
     const lotKey = (lot: Lot) => `${standing[lot.section].key}/${lot.part}/${lot.seats.length}`;
     return {
         id: `explore:${origin.column},${origin.row}:${lots.map(lot => `${standing[lot.section].key}/${lot.seats.length}`).join('|')}`,
@@ -169,8 +169,8 @@ export const createExploreShape = (sections: readonly WallSection[], origin: { c
 };
 
 /**
- * 探索页的 section 补到了：原点不变、原来的地原样排在地带前面（条目也一样）。这时原地重排，不整墙出入场——
- * 地数变了，lotIndexAt 让原点那一列以外的块多半换了地；换了地的块重新挂载落回，没换的原样不动。
+ * 探索頁的 section 補到了：原點不變、原來的地原樣排在地帶前面（條目也一樣）。這時原地重排，不整牆出入場——
+ * 地數變了，lotIndexAt 讓原點那一列以外的塊多半換了地；換了地的塊重新掛載落回，沒換的原樣不動。
  */
 export const isGrownExploreShape = (from: BravaisWallShape, to: BravaisWallShape) => {
     if (!from.strip || !to.strip) return false;
@@ -181,8 +181,8 @@ export const isGrownExploreShape = (from: BravaisWallShape, to: BravaisWallShape
 };
 
 /**
- * 原地重排时已渲染的 slot 分两份：块换了地的（按新的 blockKey 重新挂载、落回）与留在原地的（磁贴不重新挂载，
- * 同一个序号上的条目变了就照平常的数据更新翻）。两个形状的块距一样，同一个 slot 键在同一块上。
+ * 原地重排時已渲染的 slot 分兩份：塊換了地的（按新的 blockKey 重新掛載、落回）與留在原地的（磁貼不重新掛載，
+ * 同一個序號上的條目變了就照平常的資料更新翻）。兩個形狀的塊距一樣，同一個 slot 鍵在同一塊上。
  */
 export const splitGrownSlots = (from: BravaisWallShape, to: BravaisWallShape, slots: readonly WallSlot[]) => {
     const kept: WallSlot[] = [];
@@ -193,19 +193,19 @@ export const splitGrownSlots = (from: BravaisWallShape, to: BravaisWallShape, sl
     return { kept, remounted };
 };
 
-/** 层描述里的形状（只有探索页签有）：section 的排法与每个 section 的标题磁贴。 */
+/** 層描述裡的形狀（只有探索頁簽有）：section 的排法與每個 section 的標題磁貼。 */
 export type BravaisLayerShape = {
     kind: 'explore';
     sections: readonly WallSection[];
-    /** 每个有条目的 section 一张标题磁贴（按 section 的序号；不能点、不进键盘走位）。 */
+    /** 每個有條目的 section 一張標題磁貼（按 section 的序號；不能點、不進鍵盤走位）。 */
     headings: readonly BravaisItem[];
 };
 
 const exploreShapes = new WeakMap<readonly WallSection[], Map<string, BravaisWallShape>>();
 
 /**
- * 一层的形状：没给（或探索页还没有可铺的 section）就是块；探索按起点 slot 所在的块定原点。同一份 section、同一个原点
- * 给同一个对象（显示每次重建，形状不跟着换身份）。
+ * 一層的形狀：沒給（或探索頁還沒有可鋪的 section）就是塊；探索按起點 slot 所在的塊定原點。同一份 section、同一個原點
+ * 給同一個物件（顯示每次重建，形狀不跟著換身份）。
  */
 export const resolveLayerShape = (shape: BravaisLayerShape | undefined, startSlotKey: string | null): BravaisWallShape => {
     if (!shape || !shape.sections.some(section => section.entries.length > 0)) return BRAVAIS_BLOCK_SHAPE;
@@ -227,8 +227,8 @@ export const shapeSlotFromKey = (shape: BravaisWallShape, key: string | null): W
 };
 
 /**
- * 探索形状上的起点：落在座位上就照用；标题、地外的序号（另一种形状记下的键）换成同一块的第一个座位，
- * 键盘焦点不会落在标题上。
+ * 探索形狀上的起點：落在座位上就照用；標題、地外的序號（另一種形狀記下的鍵）換成同一塊的第一個座位，
+ * 鍵盤焦點不會落在標題上。
  */
 export const exploreStartKey = (shape: BravaisWallShape, key: string | null): string | null => {
     const address = key ? parseWallSlotKey(key) : null;
@@ -236,7 +236,7 @@ export const exploreStartKey = (shape: BravaisWallShape, key: string | null): st
     return shape.entryAt?.(address) != null ? key : wallSlotKey(address.column, address.row, 0);
 };
 
-/** 旧形状上的一个起点 slot 搬到新形状上：它中心所在的那一块里当起点的 slot。 */
+/** 舊形狀上的一個起點 slot 搬到新形狀上：它中心所在的那一塊裡當起點的 slot。 */
 export const moveStartSlotKey = (key: string | null, from: BravaisWallShape, to: BravaisWallShape): string | null => {
     if (from.id === to.id) return key;
     const slot = shapeSlotFromKey(from, key);
@@ -244,8 +244,8 @@ export const moveStartSlotKey = (key: string | null, from: BravaisWallShape, to:
 };
 
 /**
- * 换层的起点只搬一次：旧墙上的 slot（被点的那张、离缝最近的）从旧形状搬到这一层的形状上；记忆里的已经搬好
- * （fitBravaisLayoutToShape），照用。slot 是翻牌从哪开始（世界坐标，两边都可以用）。
+ * 換層的起點只搬一次：舊牆上的 slot（被點的那張、離縫最近的）從舊形狀搬到這一層的形狀上；記憶裡的已經搬好
+ * （fitBravaisLayoutToShape），照用。slot 是翻牌從哪開始（世界座標，兩邊都可以用）。
  */
 export const resolveShiftStart = (
     start: { onPrevious: string | null } | { remembered: string },
@@ -261,7 +261,7 @@ export const resolveShiftStart = (
     };
 };
 
-/** 与世界矩形相交的 slot（有上限，缩得很小时也不会卡住一帧）：与 wall 的 collectWallSlots 同一个做法，块按形状取。 */
+/** 與世界矩形相交的 slot（有上限，縮得很小時也不會卡住一幀）：與 wall 的 collectWallSlots 同一個做法，塊按形狀取。 */
 export const collectShapeSlots = (shape: BravaisWallShape, bounds: Bounds, limit = Number.POSITIVE_INFINITY): WallSlot[] => {
     const { width, height } = shape.blockSize;
     const result: WallSlot[] = [];
@@ -277,12 +277,12 @@ export const collectShapeSlots = (shape: BravaisWallShape, bounds: Bounds, limit
     return result;
 };
 
-/** 离 x 最近的块边界（缝开在它上面；探索形状的边界在街的正中）。 */
+/** 離 x 最近的塊邊界（縫開在它上面；探索形狀的邊界在街的正中）。 */
 export const nearestShapeBoundaryX = (shape: BravaisWallShape, x: number) => (
     nearestSeamBoundaryX(x, BRAVAIS_METRICS, shape.blockSize.width)
 );
 
-/** 离 y 最近的块行边界（横向的缝开在它上面；探索形状的边界在街的正中）。 */
+/** 離 y 最近的塊行邊界（橫向的縫開在它上面；探索形狀的邊界在街的正中）。 */
 export const nearestShapeBoundaryY = (shape: BravaisWallShape, y: number) => (
     nearestSeamBoundaryY(y, BRAVAIS_METRICS, shape.blockSize.height)
 );

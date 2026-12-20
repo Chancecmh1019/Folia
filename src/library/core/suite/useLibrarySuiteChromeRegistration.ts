@@ -3,12 +3,12 @@ import type { LibrarySuiteChromeHandler, LibrarySuiteChromeHandlers } from './su
 import { registerLibrarySuiteChrome } from './useLibrarySuiteChromeStore';
 
 // src/library/core/suite/useLibrarySuiteChromeRegistration.ts
-// 把一套 suite 的外观动作交给命令面板（B2），做法与 useLibraryArtistSurfaceRegistration 相同：只在可交互时注册，
-// isInteractive 变假或组件卸载（换 suite 时随组件卸载）就注销；面板拿到的句柄经 latest-ref 读最近一次渲染的
-// handlers，不读注册那一刻的闭包，handlers 每次渲染换新对象也不会重新注册。
-// 动作的元数据（文案、关键词、执行键）在 manifest 的 chromeActions 里，这里只有实现。
+// 把一套 suite 的外觀動作交給命令面板（B2），做法與 useLibraryArtistSurfaceRegistration 相同：只在可互動時註冊，
+// isInteractive 變假或元件解除安裝（換 suite 時隨元件解除安裝）就登出；面板拿到的控制程式碼經 latest-ref 讀最近一次渲染的
+// handlers，不讀註冊那一刻的閉包，handlers 每次渲染換新物件也不會重新註冊。
+// 動作的後設資料（文案、關鍵詞、執行鍵）在 manifest 的 chromeActions 裡，這裡只有實現。
 
-/** 自有属性才算实现（handlers 是普通对象，`constructor` 之类的原型键不是动作）。 */
+/** 自有屬性才算實現（handlers 是普通物件，`constructor` 之類的原型鍵不是動作）。 */
 const handlerOf = (handlers: LibrarySuiteChromeHandlers, actionId: string): LibrarySuiteChromeHandler | null => (
     Object.prototype.hasOwnProperty.call(handlers, actionId) ? handlers[actionId] : null
 );
@@ -18,14 +18,14 @@ export const useLibrarySuiteChromeRegistration = ({
     isInteractive,
     handlers,
 }: {
-    /** 注册方所属的 suite（manifest 的 id）：命令面板只让这套 suite 声明的外观动作可用。 */
+    /** 註冊方所屬的 suite（manifest 的 id）：命令面板只讓這套 suite 宣告的外觀動作可用。 */
     suiteId: string;
-    /** 只有用户正看着的那套外观发布动作。 */
+    /** 只有使用者正看著的那套外觀釋出動作。 */
     isInteractive: boolean;
-    /** 动作 id → 实现；可以每次渲染给新对象。 */
+    /** 動作 id → 實現；可以每次渲染給新物件。 */
     handlers: LibrarySuiteChromeHandlers;
 }) => {
-    // 渲染时赋值而不是在 effect 里：effect 之前的窗口里面板会读到上一次渲染的闭包。
+    // 渲染時賦值而不是在 effect 裡：effect 之前的窗口裡面板會讀到上一次渲染的閉包。
     const latestRef = useRef(handlers);
     latestRef.current = handlers;
 
@@ -36,7 +36,7 @@ export const useLibrarySuiteChromeRegistration = ({
             isAvailable: (actionId) => handlerOf(latestRef.current, actionId)?.isAvailable() ?? false,
             run: (actionId) => {
                 const handler = handlerOf(latestRef.current, actionId);
-                // 执行时再问一次：面板打开后状态可能已经变了（执行模式按键直达，不经过列表）。
+                // 執行時再問一次：面板開啟後狀態可能已經變了（執行模式按鍵直達，不經過列表）。
                 if (!handler?.isAvailable()) return false;
                 handler.run();
                 return true;

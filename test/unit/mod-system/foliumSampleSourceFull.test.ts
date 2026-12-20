@@ -65,7 +65,7 @@ const SOURCE = 'folium.sample-source-full.fixture';
 const EXTERNAL = 'folium.sample-source-full.fixture-external';
 
 const mod: ModRuntimeInfo = {
-    id: MOD_ID, name: '契约测试音源（样例）', version: '1.0.0', author: null, description: null, permissions: [],
+    id: MOD_ID, name: '契約測試音源（樣例）', version: '1.0.0', author: null, description: null, permissions: [],
     status: 'loaded', error: null, enabled: true, trustStale: false,
     signature: { status: 'unsigned', reason: null, keyId: null, keyLabel: null, signedAt: null },
     devSource: false, experimental: [], embedOrigins: [], folia: null, hasMain: true, clientUrl: null,
@@ -88,7 +88,7 @@ const first = async (query: string, providerId = SOURCE): Promise<UnifiedSong> =
 beforeAll(async () => {
     // The mod's locale files, as the client loader would load them (runtime/modLocales.ts).
     const fs = await import('node:fs');
-    for (const language of ['zh-CN', 'en']) {
+    for (const language of ['zh-TW', 'en', 'ja', 'ko']) {
         const file = path.resolve(__dirname, '../../../dev/folium/sample-source-full/locales', `${language}.json`);
         i18n.addResourceBundle(language, `folium-mod/${MOD_ID}`, JSON.parse(fs.readFileSync(file, 'utf8')), true, true);
     }
@@ -115,10 +115,10 @@ describe('sample-source-full through omni', () => {
     });
 
     it('registers both sources, with names from its own locale files and flags from its capabilities', () => {
-        expect(api.host.folium).toEqual({ major: 2, minor: 2 });
+        expect(api.host.folium).toEqual({ major: 2, minor: 3 });
         const summary = omni.getProviderSummaries().find((entry) => entry.providerId === SOURCE);
         expect(summary).toBeDefined();
-        expect(i18n.t(summary!.shortNameKey!, { lng: 'zh-CN' })).toBe('契约测试');
+        expect(i18n.t(summary!.shortNameKey!, { lng: 'zh-TW' })).toBe('契約測試');
         expect(i18n.t(summary!.shortNameKey!, { lng: 'en' })).toBe('Fixture');
         expect(omni.getProviderMark(SOURCE)).toEqual({ letter: '契', color: '#6b7cff' });
         expect(omni.getProviderCapabilities(SOURCE)).toMatchObject({
@@ -131,11 +131,11 @@ describe('sample-source-full through omni', () => {
     });
 
     it('search@1: songs, albums and playlists', async () => {
-        const song = await first('城市灯火');
+        const song = await first('城市燈火');
         expect(song).toMatchObject({
-            id: 's-3', name: '城市灯火', durationMs: 6000,
-            artists: [{ id: 'ar-1', name: '晨雾乐队', catalogRef: { providerId: SOURCE, kind: 'artist', id: 'ar-1' } }],
-            album: { id: 'al-1', name: '雾中的城', catalogRef: { providerId: SOURCE, kind: 'album', id: 'al-1' } },
+            id: 's-3', name: '城市燈火', durationMs: 6000,
+            artists: [{ id: 'ar-1', name: '晨霧樂隊', catalogRef: { providerId: SOURCE, kind: 'artist', id: 'ar-1' } }],
+            album: { id: 'al-1', name: '霧中的城', catalogRef: { providerId: SOURCE, kind: 'album', id: 'al-1' } },
             sourceRef: { kind: 'online', providerId: SOURCE, mediaId: 's-3' },
         });
         expect(omni.getProviderSearchKinds(SOURCE)).toEqual(['song', 'album', 'playlist']);
@@ -155,7 +155,7 @@ describe('sample-source-full through omni', () => {
     });
 
     it('playback.audio@1: an address at a level it lists', async () => {
-        const song = await first('灯塔');
+        const song = await first('燈塔');
         expect(omni.getAudioQualityLevels(SOURCE)).toEqual(['standard', 'high']);
         const source = await omni.getAudioSource(song, 'hires');
         expect(source?.url).toMatch(/^data:audio\/wav;base64,/);
@@ -164,7 +164,7 @@ describe('sample-source-full through omni', () => {
     });
 
     it('playback.external@1: play, follow the clock, pause, seek', async () => {
-        const song = await first('城市灯火', EXTERNAL);
+        const song = await first('城市燈火', EXTERNAL);
         expect(omni.canPlayExternally(song)).toBe(true);
         await omni.playSongExternally(song, 1);
         const status = await omni.getExternalPlaybackStatus(song);
@@ -177,7 +177,7 @@ describe('sample-source-full through omni', () => {
     });
 
     it('reports@1: a finished play reaches the source', async () => {
-        const song = await first('回声');
+        const song = await first('回聲');
         expect(omni.canReportPlayback(song)).toBe(true);
         await omni.reportPlayback(song, { playedSeconds: 5, totalSeconds: 6 });
         const stats = api.omni.capability(SOURCE, 'x.sample-source-full.stats@1') as { reportCount(): number };
@@ -189,11 +189,11 @@ describe('sample-source-full through omni', () => {
         const song = await first('潮汐');
         const result = await omni.getLyrics(song);
         expect(result.lyrics?.isWordByWord).toBe(true);
-        expect(result.lyrics?.lines.map((line) => line.fullText)).toEqual(['潮汐', '北岸 · 潮汐表', '契约测试的第三行', '最后一行']);
+        expect(result.lyrics?.lines.map((line) => line.fullText)).toEqual(['潮汐', '北岸 · 潮汐表', '契約測試的第三行', '最後一行']);
         expect(result.lyrics?.lines[0].translation).toBe('(1) 潮汐');
         expect(result.mainText).toContain('[00:00.00]潮汐');
         expect(result.wordByWordText).toContain('(0,');
-        expect(result.lyrics?.lines.filter((line) => line.isChorus).map((line) => line.fullText)).toEqual(['契约测试的第三行']);
+        expect(result.lyrics?.lines.filter((line) => line.isChorus).map((line) => line.fullText)).toEqual(['契約測試的第三行']);
         expect(await omni.getChorusRanges(song)).toEqual([{ startTime: 3, endTime: 4.5 }]);
         expect(await omni.getLyricSearchAlias(song)).toMatchObject({ title: '潮汐 (sample)', artist: '北岸' });
         expect(await omni.getAlternateArtistName(await first('Slow River'))).toBe('Lumen 三重奏');
@@ -211,7 +211,7 @@ describe('sample-source-full through omni', () => {
     });
 
     it('auth@1: a sign-in by code, the account, and signing out', async () => {
-        expect(i18n.t(omni.getLoginTexts(SOURCE)!.title, { lng: 'zh-CN' })).toBe('登录契约测试音源');
+        expect(i18n.t(omni.getLoginTexts(SOURCE)!.title, { lng: 'zh-TW' })).toBe('登入契約測試音源');
         const { key, imageUrl } = await omni.startLogin(SOURCE);
         expect(imageUrl).toMatch(/^data:image\/svg\+xml,/);
         expect(omni.getLoginTtlMs(SOURCE)).toBe(120000);
@@ -270,8 +270,8 @@ describe('sample-source-full through omni', () => {
         expect((await omni.getCollectionTracks(own, { limit: 10, offset: 0 })).items.map((item) => item.id)).toEqual(['s-1', 's-4', 's-7']);
         await omni.likeSong(song, true);
         expect((await omni.getProviderLikedSongIds(SOURCE, 'fixture-user')).ids).toEqual(['s-6']);
-        await omni.createPlaylistWithSongs([song], '新歌单');
-        expect((await omni.getUserPlaylists('fixture-user', { limit: 10, offset: 0 })).items.map((item) => item.name)).toEqual(['契约测试歌单', '新歌单']);
+        await omni.createPlaylistWithSongs([song], '新歌單');
+        expect((await omni.getUserPlaylists('fixture-user', { limit: 10, offset: 0 })).items.map((item) => item.name)).toEqual(['契約測試歌單', '新歌單']);
     });
 
     it('covers@1: its picture host is sized, named and taken back to the original by its rule', () => {

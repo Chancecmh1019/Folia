@@ -17,10 +17,10 @@ import {
 } from './fixtureRules';
 
 // dev/probes/libraryBehavior/localFixtures.ts
-// 本地曲库 fixture。非沙盒模式只放在内存里；沙盒模式才写进 IndexedDB，让本地歌单删歌、
-// 专辑实体这些依赖真实存储的路径也能跑到。
+// 本地曲庫 fixture。非沙盒模式只放在記憶體裡；沙盒模式才寫進 IndexedDB，讓本地歌單刪歌、
+// 專輯實體這些依賴真實儲存的路徑也能跑到。
 
-/** 一首本地歌：文件名、修改时间、专辑号三种排序各给出不同的顺序。 */
+/** 一首本地歌：檔名、修改時間、專輯號三種排序各給出不同的順序。 */
 export const makeLocalSong = (index: number): LocalSong => {
     const title = localSongTitle(index);
     const folderName = localFolderName(index);
@@ -49,7 +49,7 @@ export const makeLocalSong = (index: number): LocalSong => {
 
 export const LOCAL_FIXTURE_SONGS: LocalSong[] = range(LOCAL_SONG_COUNT, 1).map(makeLocalSong);
 
-/** 非沙盒模式下的内存歌单：只有摘要（库里没有它的条目），只用来看首页上的那张卡。 */
+/** 非沙盒模式下的記憶體歌單：只有摘要（庫裡沒有它的條目），只用來看首頁上的那張卡。 */
 export const IN_MEMORY_LOCAL_PLAYLIST: FoliaPlaylistSummary = {
     id: 'probe-memory-playlist',
     name: LOCAL_PLAYLIST_NAME,
@@ -59,7 +59,7 @@ export const IN_MEMORY_LOCAL_PLAYLIST: FoliaPlaylistSummary = {
     updatedAt: LOCAL_BASE_TIME,
 };
 
-/** 把 fixture 写进 IndexedDB（可重复调用），返回存储里的曲目与歌单。 */
+/** 把 fixture 寫進 IndexedDB（可重複呼叫），返回儲存裡的曲目與歌單。 */
 export const seedLocalLibrary = async (): Promise<{ songs: LocalSong[]; playlists: FoliaPlaylistSummary[] }> => {
     const stored = await getLocalSongs();
     const storedIds = new Set(stored.map(song => song.id));
@@ -74,7 +74,7 @@ export const seedLocalLibrary = async (): Promise<{ songs: LocalSong[]; playlist
     return readLocalLibrary();
 };
 
-/** 从 IndexedDB 读回探针用到的曲目与歌单（只取 fixture 自己的那部分）。 */
+/** 從 IndexedDB 讀回探針用到的曲目與歌單（只取 fixture 自己的那部分）。 */
 export const readLocalLibrary = async (): Promise<{ songs: LocalSong[]; playlists: FoliaPlaylistSummary[] }> => {
     const fixtureIds = new Set(LOCAL_FIXTURE_SONGS.map(song => song.id));
     const [songs, playlists] = await Promise.all([getLocalSongs(), getFoliaPlaylistSummaries()]);

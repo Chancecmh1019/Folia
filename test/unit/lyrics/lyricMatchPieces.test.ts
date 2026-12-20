@@ -161,7 +161,7 @@ describe('the three kinds of lyric match window, between the window and the save
         expect(onMatch).toHaveBeenCalledTimes(1);
     });
 
-    // 第二轮中-5：没碰元数据和封面开关就保存，这两项交出去的是"没动"（undefined → keep），不是当前显示的开或关。
+    // 第二輪中-5：沒碰後設資料和封面開關就儲存，這兩項交出去的是"沒動"（undefined → keep），不是當前顯示的開或關。
     it('a local file: saves the lyrics switch as it stands, the cover and metadata switches as untouched, and a chosen result turns the lyrics switch to the match', async () => {
         env.saveLocal.mockResolvedValue({});
         await draw(LocalSongLyricMatch, localSong);

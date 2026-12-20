@@ -13,38 +13,38 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/exploreSurface.probe.tsx
 
 /**
- * 首页的“探索”分页只有登录了带推荐页的平台才出现，整应用测试走不到。这里挂一个假平台：
- * 第一页六栏（比窗口高，要滚动才到底），第一栏的“更多”再给三首。滚到底时，下一页是空的，
- * 再下一页第一次读失败、重试后给出最后一栏。
- * 用来看卡片排版、明暗两套配色，以及点歌、点卡片、读更多、读失败后重试、收起再回来这几条路。
- * 每逢第二次读第一页，头两栏对调着给（真实平台每次给的顺序不一样）；页面该按第一次的顺序排。
- * “换一批”平时不重读页面：第一栏换成“更多”后面那三首，别的栏没有可换的。要看重读页面的那条路，
- * 先按“sections have no further items”（之后栏内“更多”答“没有了”），再按“换一批”。
- * 顶上的按钮还能让下一次读第一页停住不答、放行，或者失败一次，以及把“Playlist 1”当作刚被取消收藏。
- * “hear a song”当作刚在应用里听了一首新歌（应用自己的“最近播放”一栏就出现在最前面），
- * “hear the oldest again”当作把最早听的那首又听了一遍，“hear the second again”是第二首：
- * 听过不止一次的歌另有一栏“再听一次”，排在“最近播放”后面。每次打开页面，这份记录从空开始。
- * 点一首歌，它就成了播放器上正在响的那首（真应用里是播放器做的事）；“pause”让它停住。
- * “hum”开始像播放器那样每帧写音量，是一段平平的低音；“kick”是这段低音里的一记鼓。
- * 地址带 `&slow=<毫秒>` 时，每次读取都等这么久才答，用来看读取期间的样子。
+ * 首頁的“探索”分頁只有登入了帶推薦頁的平臺才出現，整應用測試走不到。這裡掛一個假平臺：
+ * 第一頁六欄（比視窗高，要滾動才到底），第一欄的“更多”再給三首。滾到底時，下一頁是空的，
+ * 再下一頁第一次讀失敗、重試後給出最後一欄。
+ * 用來看卡片排版、明暗兩套配色，以及點歌、點卡片、讀更多、讀失敗後重試、收起再回來這幾條路。
+ * 每逢第二次讀第一頁，頭兩欄對調著給（真實平臺每次給的順序不一樣）；頁面該按第一次的順序排。
+ * “換一批”平時不重讀頁面：第一欄換成“更多”後面那三首，別的欄沒有可換的。要看重讀頁面的那條路，
+ * 先按“sections have no further items”（之後欄內“更多”答“沒有了”），再按“換一批”。
+ * 頂上的按鈕還能讓下一次讀第一頁停住不答、放行，或者失敗一次，以及把“Playlist 1”當作剛被取消收藏。
+ * “hear a song”當作剛在應用裡聽了一首新歌（應用自己的“最近播放”一欄就出現在最前面），
+ * “hear the oldest again”當作把最早聽的那首又聽了一遍，“hear the second again”是第二首：
+ * 聽過不止一次的歌另有一欄“再聽一次”，排在“最近播放”後面。每次開啟頁面，這份記錄從空開始。
+ * 點一首歌，它就成了播放器上正在響的那首（真應用裡是播放器做的事）；“pause”讓它停住。
+ * “hum”開始像播放器那樣每幀寫音量，是一段平平的低音；“kick”是這段低音裡的一記鼓。
+ * 地址帶 `&slow=<毫秒>` 時，每次讀取都等這麼久才答，用來看讀取期間的樣子。
  *
- * 地址带 `&sample=page` 时，第一页换成照真实推荐页的构成编的内容：歌曲和合辑是 16:9 的视频
- * 截图，歌手是圆头像，标题有长有短，有一栏只有一首，最后一栏只有一首但还有“更多”。不带时是上面那六栏。
- * 再带 `&stills=<视频 id>,<视频 id>…` 时，宽封面换成这些公开视频的真实截图（要联网）。
+ * 地址帶 `&sample=page` 時，第一頁換成照真實推薦頁的構成編的內容：歌曲和合輯是 16:9 的影片
+ * 截圖，歌手是圓頭像，標題有長有短，有一欄只有一首，最後一欄只有一首但還有“更多”。不帶時是上面那六欄。
+ * 再帶 `&stills=<影片 id>,<影片 id>…` 時，寬封面換成這些公開影片的真實截圖（要聯網）。
  */
 const PROVIDER_ID = 'explore-probe';
 const showsSamplePage = new URLSearchParams(window.location.search).get('sample') === 'page';
 const stills = (new URLSearchParams(window.location.search).get('stills') ?? '').split(',').filter(id => /^[\w-]{11}$/.test(id));
 const slowMs = Number(new URLSearchParams(window.location.search).get('slow')) || 0;
 const slowly = () => new Promise<void>(resolve => { setTimeout(resolve, slowMs); });
-// 应用自己的“最近播放”存在 localStorage 里；每次打开页面从空开始，测试之间互不相干。
+// 應用自己的“最近播放”存在 localStorage 裡；每次開啟頁面從空開始，測試之間互不相干。
 localStorage.removeItem('folia_recent_plays');
 resetRecentPlays();
 const ACCOUNT_ID = 'probe';
 let songsHeard = 0;
 let refusalsLeft = 1;
 let firstPageReads = 0;
-// 停住时，读第一页要等到放行；`refusesFirstPage` 让下一次读第一页失败一次。
+// 停住時，讀第一頁要等到放行；`refusesFirstPage` 讓下一次讀第一頁失敗一次。
 let release: (() => void) | null = null;
 let held: Promise<void> | null = null;
 let refusesFirstPage = false;
@@ -128,13 +128,13 @@ const previewSections = (): ProviderExploreSection[] => [
     { id: 'next', title: '接着听', items: [previewSong(22)], moreCursor: 'more-next' },
 ];
 
-// 打开后，之后读到的第一页各栏的 id 和上一次读到的一样（契约没有说 id 每次都换）。
+// 開啟後，之後讀到的第一頁各欄的 id 和上一次讀到的一樣（契約沒有說 id 每次都換）。
 let keepsSectionIds = false;
-// 平台有两种：有的每次读第一页都给另一批条目，有的几乎原样给回来（实测 YouTube 是后一种）。
-// 默认是前一种：第二次起读到的条目另有一套 id（名字和图不变），页面把它们当成别的条目。打开后是后一种。
+// 平臺有兩種：有的每次讀第一頁都給另一批條目，有的幾乎原樣給回來（實測 YouTube 是後一種）。
+// 預設是前一種：第二次起讀到的條目另有一套 id（名字和圖不變），頁面把它們當成別的條目。開啟後是後一種。
 let handsSameEntriesBack = false;
-// “换一批”先换每一栏自己后面的条目，所有栏都没有没显示过的条目了才从头重读页面。打开后，栏内“更多”
-// 一律答“没有了”：每次“换一批”都是重读页面。
+// “換一批”先換每一欄自己後面的條目，所有欄都沒有沒顯示過的條目了才從頭重讀頁面。開啟後，欄內“更多”
+// 一律答“沒有了”：每次“換一批”都是重讀頁面。
 let hasNoFurtherItems = false;
 const ofRead = (item: ProviderExploreItem, read: number): ProviderExploreItem => {
     if (read === 1 || handsSameEntriesBack) return item;
@@ -161,7 +161,7 @@ const provider: OnlineMusicProvider = {
             await held;
             if (refusesFirstPage) { refusesFirstPage = false; throw new Error('The probe refuses this read once'); }
             firstPageReads += 1;
-            // 真实平台的栏目除了标题没有别的标识，每次读到的 id 都是新的。
+            // 真實平臺的欄目除了標題沒有別的標識，每次讀到的 id 都是新的。
             const sections = (showsSamplePage ? previewSections() : classicSections()).map(section => ({
                 ...section, id: keepsSectionIds ? section.id : `${section.id}-${firstPageReads}`, items: section.items.map(item => ofRead(item, firstPageReads)),
             }));
@@ -176,20 +176,20 @@ const provider: OnlineMusicProvider = {
     },
 };
 registerOnlineMusicProvider(provider);
-// 一首刚听过的歌：样例页里是它那种带宽截图的歌。
+// 一首剛聽過的歌：樣例頁裡是它那種頻寬截圖的歌。
 const heardSong = (index: number): UnifiedSong => {
     const sample = showsSamplePage ? previewSong(index) : null;
     return sample?.kind === 'song' ? sample.song : song(index);
 };
-// 应用里一首歌从头听过一半时，播放记录先后收到的就是这两句：响够几秒算播放过，听够一半算听过一次。
-// 交给它的歌长是 1 毫秒：播放记录把“隔得比歌本身还短”的两次收听算作同一次，探针里连着按两次按钮要算两次收听。
+// 應用裡一首歌從頭聽過一半時，播放記錄先後收到的就是這兩句：響夠幾秒算播放過，聽夠一半算聽過一次。
+// 交給它的歌長是 1 毫秒：播放記錄把“隔得比歌本身還短”的兩次收聽算作同一次，探針裡連著按兩次按鈕要算兩次收聽。
 const hearThrough = (index: number) => {
     noteSongPlayed(heardSong(index), ACCOUNT_ID);
     noteSongListened(heardSong(index), ACCOUNT_ID, 1, false);
 };
 useOnlineProviderAccountStore.getState().setActiveProviderId(PROVIDER_ID);
-// 播放器每帧往全应用写一次各频段的音量。“hum”从此照样每帧写：一段平平的低音（两个相邻的数来回，
-// 连写同一个数不算变化，听的人收不到）；“kick”让接下来的两帧顶到最高，是一记鼓。
+// 播放器每幀往全應用寫一次各頻段的音量。“hum”從此照樣每幀寫：一段平平的低音（兩個相鄰的數來回，
+// 連寫同一個數不算變化，聽的人收不到）；“kick”讓接下來的兩幀頂到最高，是一記鼓。
 let kickFrames = 0;
 let humming = false;
 const hum = () => {
@@ -229,14 +229,14 @@ const ExploreSurfaceProbe: React.FC = () => {
         >
             <div className="flex gap-2 self-start p-2 text-xs">
                 <button data-probe-toggle="daylight" onClick={() => setIsDaylight(value => !value)}>toggle daylight</button>
-                {/* 首页被播放页盖住时整个卸载，回来时重新挂上。 */}
+                {/* 首頁被播放頁蓋住時整個解除安裝，回來時重新掛上。 */}
                 <button data-probe-toggle="surface" onClick={() => setIsShown(value => !value)}>toggle surface</button>
-                {/* 切换平台时正在读的那一页作废，store 里什么都不留。 */}
+                {/* 切換平臺時正在讀的那一頁作廢，store 裡什麼都不留。 */}
                 <button data-probe-forget onClick={() => useExploreFeedStore.getState().clear()}>forget page</button>
                 <button data-probe-hold onClick={() => { held = new Promise(resolve => { release = resolve; }); }}>hold reads</button>
                 <button data-probe-release onClick={() => { release?.(); held = null; }}>release</button>
                 <button data-probe-refuse onClick={() => { refusesFirstPage = true; }}>refuse next read</button>
-                {/* 在集合界面取消收藏之后，探索页收到的就是这一句。 */}
+                {/* 在集合介面取消收藏之後，探索頁收到的就是這一句。 */}
                 <button data-probe-take-out onClick={() => useExploreFeedStore.getState().noteSaved({ providerId: PROVIDER_ID, type: 'playlist', id: 'playlist-1' }, false)}>take Playlist 1 out</button>
                 <button data-probe-hear onClick={() => { songsHeard += 1; hearThrough(100 + songsHeard); }}>hear a song</button>
                 <button data-probe-hear-again onClick={() => hearThrough(101)}>hear the oldest again</button>

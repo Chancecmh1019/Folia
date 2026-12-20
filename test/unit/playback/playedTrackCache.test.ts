@@ -454,7 +454,7 @@ describe('cachePlayedTrackAssets', () => {
         expect(saveToCache).not.toHaveBeenCalled();
     });
 
-    // 缓存命中优先于 provider：一份错误页一旦被存成音频，之后每次播放都会顶替真音源。
+    // 快取命中優先於 provider：一份錯誤頁一旦被存成音訊，之後每次播放都會頂替真音源。
     describe('the audio write guard', () => {
         const stubAudioDownload = (response: ReturnType<typeof audioResponse>) => {
             vi.stubGlobal('fetch', vi.fn(async (url: string) => (url.endsWith('.mp3') ? response : audioResponse())));
@@ -501,7 +501,7 @@ describe('cachePlayedTrackAssets', () => {
         });
     });
 
-    // 缓存 blob 解码失败后本会话不再信任它；这首歌完整播放一遍（走的是 provider 地址）就用合格的下载覆盖掉坏的那份。
+    // 快取 blob 解碼失敗後本會話不再信任它；這首歌完整播放一遍（走的是 provider 地址）就用合格的下載覆蓋掉壞的那份。
     it('rewrites a distrusted cached song and clears the distrust', async () => {
         hasCachedSongAudio.mockResolvedValue(true);
         hasCachedSongCover.mockResolvedValue(true);

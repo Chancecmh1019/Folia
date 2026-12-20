@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { compileInto } from '../programWarmup';
 
 // src/components/visualizer/machi/engine/fx/reflection.ts
-// 水洼里的倒影：把正交镜头按地面（y = planeY）镜像，只渲染 REFLECT 图层上的亮东西（招牌、灯箱、天花灯、
-// 灯头、贩卖机、只在倒影里出现的“橱窗光”）到半分辨率的 HDR 贴图；湿路面的着色器按 textureMatrix 投影取样。
-// 暗的墙和地本来就映不出什么，不画它们，倒影一帧只多十几个 draw call。
+// 水窪裡的倒影：把正交鏡頭按地面（y = planeY）映象，只渲染 REFLECT 圖層上的亮東西（招牌、燈箱、天花燈、
+// 燈頭、販賣機、只在倒影裡出現的“櫥窗光”）到半解析度的 HDR 貼圖；溼路面的著色器按 textureMatrix 投影取樣。
+// 暗的牆和地本來就映不出什麼，不畫它們，倒影一幀只多十幾個 draw call。
 
-/** 只在倒影里出现、或者主画面和倒影都要出现的图层。 */
+/** 只在倒影裡出現、或者主畫面和倒影都要出現的圖層。 */
 export const MACHI_REFLECT_LAYER = 1;
 
 export class MachiReflection {
@@ -18,13 +18,13 @@ export class MachiReflection {
     private readonly forward = new THREE.Vector3();
     private scale: number;
 
-    /** 镜像平面的高度（换场景时由场景给）。 */
+    /** 映象平面的高度（換場景時由場景給）。 */
     planeY: number;
 
     constructor(planeY: number, scale: number) {
         this.planeY = planeY;
         this.scale = scale;
-        // 带 mipmap：湿路面按粗糙度取糊一点的那一级，倒影不至于像镜子。
+        // 帶 mipmap：溼路面按粗糙度取糊一點的那一級，倒影不至於像鏡子。
         this.target = new THREE.WebGLRenderTarget(1, 1, {
             type: THREE.HalfFloatType,
             depthBuffer: true,
@@ -45,8 +45,8 @@ export class MachiReflection {
     }
 
     /**
-     * 预编倒影那一遍的着色器（programWarmup.ts）：只编镜像镜头看得到的 REFLECT 图层，灯也只取这一层的
-     * （所以是另一套变体），雾和天空像真正画时一样先摘掉。
+     * 預編倒影那一遍的著色器（programWarmup.ts）：只編映象鏡頭看得到的 REFLECT 圖層，燈也只取這一層的
+     * （所以是另一套變體），霧和天空像真正畫時一樣先摘掉。
      */
     compile(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
         const background = scene.background;
@@ -61,7 +61,7 @@ export class MachiReflection {
         }
     }
 
-    /** 跟着主镜头更新镜像镜头和投影矩阵，再把 REFLECT 图层画进贴图。 */
+    /** 跟著主鏡頭更新映象鏡頭和投影矩陣，再把 REFLECT 圖層畫進貼圖。 */
     render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.OrthographicCamera) {
         const y = this.planeY;
         this.mirror.left = camera.left;

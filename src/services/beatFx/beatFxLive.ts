@@ -7,7 +7,7 @@ import type { BeatFxSourceKind } from './beatFxSource';
 // existing playback RAF loop, and written into the `beatImpact` / `downbeatImpact` MotionValues.
 // No React state anywhere on this path.
 //
-// The MotionValues carry the envelopes already scaled by 智能动感模式's 轻拍 / 重拍 strengths
+// The MotionValues carry the envelopes already scaled by 智慧動感模式's 輕拍 / 重拍 strengths
 // (`setBeatFxIntensities`: both the strength of the beat-list effect on screen, since effects have
 // their own), so every visualizer reading them gets the user's strengths without reading settings
 // itself. An effect not driven by these signals asks `getBeatEffectStrength` for its own. Discrete
@@ -103,13 +103,13 @@ export const resolveBeatFxBeatPeriod = (events: readonly BeatFxEvent[]): number 
 };
 const firedCounts = { beats: 0, downbeats: 0 };
 
-/** The 轻拍 / 重拍 strengths (0..2) the envelopes are scaled by from the next step on. */
+/** The 輕拍 / 重拍 strengths (0..2) the envelopes are scaled by from the next step on. */
 export const setBeatFxIntensities = (beat: number, downbeat: number) => {
     intensities.beat = beat;
     intensities.downbeat = downbeat;
 };
 
-/** The current 轻拍 / 重拍 strengths; one shared object, read it rather than keep it. */
+/** The current 輕拍 / 重拍 strengths; one shared object, read it rather than keep it. */
 export const getBeatFxIntensities = (): Readonly<{ beat: number; downbeat: number }> => intensities;
 
 /** The live effects on screen and their strengths (beatClockTargets.ts `liveBeatEffects`). */
@@ -126,7 +126,7 @@ export const setBeatFxLiveEffects = (strengths: Readonly<Record<string, number>>
 /** The strength an effect plays at now, 0..2; 0 while it does not play (off, retired, not on screen). */
 export const getBeatEffectStrength = (id: string): number => liveEffects[id] ?? 0;
 
-/** Whether an effect plays now, its strength turned down to 0 included (雾笺: 0 is no rain, not the fallback). */
+/** Whether an effect plays now, its strength turned down to 0 included (霧箋: 0 is no rain, not the fallback). */
 export const isBeatEffectPlaying = (id: string): boolean => id in liveEffects;
 
 /**
@@ -197,7 +197,7 @@ export const isBeatFxHearing = (): boolean => hearing;
 /** The installed track's key and the time in it the listener hears (null while nothing plays). */
 export const getBeatFxHeard = (): Readonly<{ key: string | null; time: number | null }> => ({ key: trackKey, time: heardAt });
 
-/** Where `key` was last heard playing (s), 0 if it has not been: the playhead 雾笺's vocals start from. */
+/** Where `key` was last heard playing (s), 0 if it has not been: the playhead 霧箋's vocals start from. */
 export const getBeatFxLastHeard = (key: string): number => (lastHeard.key === key ? lastHeard.time : 0);
 
 /** Stops the clock and zeroes both envelopes; called when the FX are switched off. */

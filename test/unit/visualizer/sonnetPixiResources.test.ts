@@ -26,7 +26,7 @@ describe('Sonnet Pixi resource lifecycle', () => {
 
         destroySonnetContainerChildren({ removeChildren });
 
-        // 逐节点、不带参数销毁（Graphics 只有这样才按归属放掉自建的 context），子节点先于父节点。
+        // 逐節點、不帶引數銷燬（Graphics 只有這樣才按歸屬放掉自建的 context），子節點先於父節點。
         expect(leafDestroy).toHaveBeenCalledWith();
         expect(destroy).toHaveBeenCalledWith();
         expect(leafDestroy.mock.invocationCallOrder[0]).toBeLessThan(destroy.mock.invocationCallOrder[0]!);

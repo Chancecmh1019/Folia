@@ -2,12 +2,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/player-panel/accountTabLogout.test.ts
-// 面板账户页（AccountTab）的登出按钮跟账户 controller 的判定走（A4 遗留①）：网易启动 / 首次刷新时，App 的 user
-// 已经有了（面板显示昵称），账户 store 却还没写成 authenticated，controller 这时会以 not-authenticated 拒绝登出。
-// 按钮在这段窗口里不可用（而不是点了没反应）；controller 判定可登出后才可用，登出进行中再次不可用。
+// 面板賬戶頁（AccountTab）的登出按鈕跟賬戶 controller 的判定走（A4 遺留①）：網易啟動 / 首次重新整理時，App 的 user
+// 已經有了（面板顯示暱稱），賬戶 store 卻還沒寫成 authenticated，controller 這時會以 not-authenticated 拒絕登出。
+// 按鈕在這段窗口裡不可用（而不是點了沒反應）；controller 判定可登出後才可用，登出進行中再次不可用。
 
 vi.hoisted(() => {
-    // jsdom 环境下 node 自带的 localStorage 占位没有 getItem，i18n 初始化会直接抛。
+    // jsdom 環境下 node 自帶的 localStorage 佔位沒有 getItem，i18n 初始化會直接拋。
     const entries = new Map<string, string>();
     Object.defineProperty(globalThis, 'localStorage', {
         value: {
@@ -50,7 +50,7 @@ const netease = (status: ProviderAccountSummary['status'], user: ProviderUser | 
     hydration: status === 'unknown' ? 'loading' : 'ready',
 });
 
-/** 只实现 AccountTab 用到的那一面：快照、订阅与登出；快照可以由用例改写并通知。 */
+/** 只實現 AccountTab 用到的那一面：快照、訂閱與登出；快照可以由用例改寫並通知。 */
 const createFakeController = (initial: LibraryAccountSnapshot) => {
     let snapshot = initial;
     const listeners = new Set<() => void>();
@@ -107,7 +107,7 @@ const renderAccountTab = (controller: LibraryAccountController) => {
 
 describe('account tab logout', () => {
     it('shows the cached NetEase user but keeps logout unavailable until the controller would accept it', () => {
-        // 刷新落定之前：快照里网易还是 unknown，账号已经是缓存的那个。
+        // 重新整理落定之前：快照裡網易還是 unknown，賬號已經是快取的那個。
         const fake = createFakeController(snapshotWith(netease('unknown', cachedUser)));
         const { host, logoutButton } = renderAccountTab(fake.controller);
 
@@ -117,7 +117,7 @@ describe('account tab logout', () => {
         act(() => logoutButton()!.click());
         expect(fake.logout).not.toHaveBeenCalled();
 
-        // 刷新落定、controller 判定可登出：按钮可用，点了走 controller 的登出。
+        // 重新整理落定、controller 判定可登出：按鈕可用，點了走 controller 的登出。
         fake.update({ providers: [netease('authenticated', cachedUser)] });
         expect(logoutButton()!.getAttribute('aria-disabled') === 'true').toBe(false);
         act(() => logoutButton()!.click());

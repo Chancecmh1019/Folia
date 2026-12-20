@@ -3,8 +3,8 @@ import { compilePonderScene } from '@/utils/ponder/compilePonderTimeline';
 import { PONDER_DEFAULT_DWELL_MS, type PonderSceneScript, type PonderStep } from '@/types/ponder';
 
 // test/unit/ponder/compilePonderTimeline.test.ts
-// 编译的全部价值在两件事上：withPrevious 不推进游标（字幕才能配着动作跑），
-// 以及 pausePoint 既占时长又自动成为关键帧。其余都是加法。
+// 編譯的全部價值在兩件事上：withPrevious 不推進游標（字幕才能配著動作跑），
+// 以及 pausePoint 既佔時長又自動成為關鍵幀。其餘都是加法。
 
 const scene = (steps: PonderStep[]): PonderSceneScript => ({
     id: 'test-scene',

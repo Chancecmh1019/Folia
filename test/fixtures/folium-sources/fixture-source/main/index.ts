@@ -8,9 +8,9 @@ import { label } from 'fixture-bundle-dep';
 import esmDefault, { greet } from 'fixture-esm-only';
 import type { WorkerAnswer, WorkerQuestion } from './protocol';
 // test/fixtures/folium-sources/fixture-source/main/index.ts
-// 构建夹具音源的 main 入口：搜索的答案由四条构建路径各出一段——打进 bundle 的包（label）、deps 归档里的包
-// （catalog，它扫自己的 module/ 目录）、worker 线程（worker.cjs，它也从归档取依赖）、vendor.mjs 里的 ESM-only 包。
-// 桌面实测从搜索结果就能看出每条路径都通了；`probe` 交回归档的实际位置，和经 `@folia/source-deps` 按路径找到的一个包内文件。
+// 建置夾具音源的 main 入口：搜尋的答案由四條建置路徑各出一段——打進 bundle 的包（label）、deps 歸檔裡的包
+// （catalog，它掃自己的 module/ 目錄）、worker 執行緒（worker.cjs，它也從歸檔取依賴）、vendor.mjs 裡的 ESM-only 包。
+// 桌面實測從搜尋結果就能看出每條路徑都通了；`probe` 交回歸檔的實際位置，和經 `@folia/source-deps` 按路徑找到的一個包內檔案。
 
 /** main 入口。 */
 export default function activate(api: FoliumSourceMainApi): void {

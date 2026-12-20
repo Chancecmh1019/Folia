@@ -7,7 +7,7 @@ const { createHifiError, isHifiErrorCode, toHifiErrorCode, sanitizeDetail, class
 const { buildMpvArgs, buildPipeName, buildLoadfileCommand, sanitizeAudioDevice, effectiveExclusive } = require('./mpvArgs.cjs');
 const { createMpvIpcClient, connectNamedPipe } = require('./mpvIpcClient.cjs');
 
-// mpv 会话的状态机：按需拉起 mpv，经 JSON IPC 下发载入和走带，把事件和属性变化归成 HifiEngineState 和节流后的时钟。
+// mpv 會話的狀態機：按需拉起 mpv，經 JSON IPC 下發載入和走帶，把事件和屬性變化歸成 HifiEngineState 和節流後的時鐘。
 
 const OBSERVED_PROPERTIES = Object.freeze([
     'time-pos',
@@ -28,25 +28,25 @@ const RECENT_LOG_LIMIT = 20;
 const QUIT_GRACE_MS = 2000;
 const STDERR_TAIL_CHARS = 2000;
 const FAILURE_LOG_LEVELS = new Set(['fatal', 'error', 'warn']);
-// Linux 上绕过混音器直连声卡的 ALSA 设备名；plughw 会在 mpv 背后转采样率和格式，不算直连。
+// Linux 上繞過混音器直連音效卡的 ALSA 裝置名；plughw 會在 mpv 背後轉取樣率和格式，不算直連。
 const DIRECT_ALSA_DEVICE = /^alsa\/hw:/i;
-// 设置里的设备不在表里、退回 auto 之后，至少隔这么久才在载入前重读设备表。
+// 設定裡的裝置不在表裡、退回 auto 之後，至少隔這麼久才在載入前重讀裝置表。
 const DEVICE_RECHECK_MS = 5000;
-// 内核列声卡和 PCM 的地方：mpv 的 audio-device-list 把 hw: 设备都滤掉了，直连设备从这里补。
+// 核心列音效卡和 PCM 的地方：mpv 的 audio-device-list 把 hw: 裝置都濾掉了，直連裝置從這裡補。
 const ALSA_CARDS_PATH = '/proc/asound/cards';
 const ALSA_PCM_PATH = '/proc/asound/pcm';
-// ` 0 [NVidia         ]: HDA-Intel - HDA NVidia`：编号、id、驱动 - 名字。
+// ` 0 [NVidia         ]: HDA-Intel - HDA NVidia`：編號、id、驅動 - 名字。
 const ALSA_CARD_LINE = /^\s*(\d+)\s+\[([^\]]+)\]:\s*(.*)$/;
-// `00-03: HDMI 0 : HDMI 0 : playback 1`：声卡-设备号，后面是 id : 名字 : 各方向的子设备数。
+// `00-03: HDMI 0 : HDMI 0 : playback 1`：音效卡-裝置號，後面是 id : 名字 : 各方向的子裝置數。
 const ALSA_PCM_LINE = /^(\d+)-(\d+):\s?(.*)$/;
-// ALSA 的声卡 id 只有这些字符；别的不拿来拼设备名。
+// ALSA 的音效卡 id 只有這些字元；別的不拿來拼裝置名。
 const ALSA_CARD_ID = /^[A-Za-z0-9_-]{1,32}$/;
-// 桥记着源的错时，停在离时长这么远之外的“放完”算源中途断了，不算正常放到底。
+// 橋記著源的錯時，停在離時長這麼遠之外的“放完”算源中途斷了，不算正常放到底。
 const END_TOLERANCE_SEC = 2;
-// 按播放时位置离时长不到这么多就算停在了末尾（暂停着载入到末尾时 mpv 不推 eof-reached）。
+// 按播放時位置離時長不到這麼多就算停在了末尾（暫停著載入到末尾時 mpv 不推 eof-reached）。
 const AT_END_TOLERANCE_SEC = 0.05;
 
-// 渲染端还没推设置时的取值：不独占，免得没人要求就把设备锁住。
+// 渲染端還沒推設定時的取值：不獨佔，免得沒人要求就把裝置鎖住。
 const DEFAULT_CONFIG = Object.freeze({
     mpvPath: null,
     audioDevice: 'auto',
@@ -60,7 +60,7 @@ const DEFAULT_CONFIG = Object.freeze({
 const numberOrNull = value => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 const stringOrNull = value => (typeof value === 'string' && value !== '' ? value : null);
 
-/** mpv 的 audio-params / audio-out-params 换成驼峰键；属性不可用（undefined）或不像样时为 null。 */
+/** mpv 的 audio-params / audio-out-params 換成駝峰鍵；屬性不可用（undefined）或不像樣時為 null。 */
 const toAudioParams = value => {
     if (!value || typeof value !== 'object') return null;
     const samplerate = numberOrNull(value.samplerate);
@@ -73,7 +73,7 @@ const toAudioParams = value => {
     };
 };
 
-/** track-list 里选中的音轨；没有音轨时为 null。 */
+/** track-list 裡選中的音軌；沒有音軌時為 null。 */
 const toTrackInfo = trackList => {
     if (!Array.isArray(trackList)) return null;
     const audioTracks = trackList.filter(item => item && item.type === 'audio');
@@ -90,7 +90,7 @@ const toTrackInfo = trackList => {
     };
 };
 
-/** audio-device-list 的一项换成 HifiDevice；没有名字的项丢掉。 */
+/** audio-device-list 的一項換成 HifiDevice；沒有名字的項丟掉。 */
 const toDevice = (platform, item) => {
     if (!item || typeof item.name !== 'string' || item.name === '') return null;
     const slash = item.name.indexOf('/');
@@ -102,7 +102,7 @@ const toDevice = (platform, item) => {
     };
 };
 
-/** /proc/asound/cards 换成 编号 → { id, name }；认不出的行跳过（每块卡的第二行是长名字）。 */
+/** /proc/asound/cards 換成 編號 → { id, name }；認不出的行跳過（每塊卡的第二行是長名字）。 */
 const parseAlsaCards = text => {
     const cards = new Map();
     for (const line of String(text).split('\n')) {
@@ -118,7 +118,7 @@ const parseAlsaCards = text => {
     return cards;
 };
 
-/** /proc/asound/pcm 里能放音的 PCM：[{ card, device, label }]；只能录音的跳过。 */
+/** /proc/asound/pcm 裡能放音的 PCM：[{ card, device, label }]；只能錄音的跳過。 */
 const parseAlsaPlaybackPcms = text => {
     const pcms = [];
     for (const line of String(text).split('\n')) {
@@ -126,14 +126,14 @@ const parseAlsaPlaybackPcms = text => {
         if (!match) continue;
         const [id = '', name = '', ...streams] = match[3].split(' : ');
         if (!streams.some(stream => /^playback\s+\d+$/.test(stream.trim()))) continue;
-        // SOF 的 PCM 名后面带个 (*)，不是名字的一部分。
+        // SOF 的 PCM 名後面帶個 (*)，不是名字的一部分。
         const label = (name.trim() || id.trim()).replace(/\s*\(\*\)$/, '').trim();
         pcms.push({ card: Number(match[1]), device: Number(match[2]), label });
     }
     return pcms;
 };
 
-/** 两份 /proc 文本拼出 alsa/hw:CARD=<id>,DEV=<n> 设备（直连，不过混音器也不转换）。 */
+/** 兩份 /proc 文本拼出 alsa/hw:CARD=<id>,DEV=<n> 裝置（直連，不過混音器也不轉換）。 */
 const listAlsaHwDevices = (cardsText, pcmText) => {
     const cards = parseAlsaCards(cardsText);
     const devices = [];
@@ -151,8 +151,8 @@ const listAlsaHwDevices = (cardsText, pcmText) => {
 };
 
 /**
- * mpv 的设备列表里补上 hw: 直连设备，排在 'auto' 后面，mpv 自己列了的不重复。mpv 一个 alsa/ 设备都没列时
- * 不补（它没编进 ALSA 输出，或连不上 ALSA，选了也开不了）。
+ * mpv 的裝置列表裡補上 hw: 直連裝置，排在 'auto' 後面，mpv 自己列了的不重複。mpv 一個 alsa/ 裝置都沒列時
+ * 不補（它沒編進 ALSA 輸出，或連不上 ALSA，選了也開不了）。
  */
 const mergeAlsaHwDevices = (devices, hwDevices) => {
     if (hwDevices.length === 0 || !devices.some(device => device.driver === 'alsa')) return devices;
@@ -180,16 +180,16 @@ const normalizeConfig = (config, previous) => {
     };
 };
 
-// 关掉软件音量时 mpv 固定 100：音量交给 DAC / 功放，数据不过乘法。
+// 關掉軟體音量時 mpv 固定 100：音量交給 DAC / 功放，資料不過乘法。
 const volumeFor = config => (config.softwareVolume ? config.volume : 100);
 const spdifFor = config => (config.dsdMode === 'dop' ? 'dsd' : '');
 const isLoopFileOn = value => value !== undefined && value !== false && value !== 'no' && value !== 0;
-// 带码的错只留它的说明（码已经单独报了），别的错原样留着给说明。
+// 帶碼的錯只留它的說明（碼已經單獨報了），別的錯原樣留著給說明。
 const detailOf = error => (error && isHifiErrorCode(error.code) ? error.hifiDetail ?? null : error);
 
 const createFileProps = () => ({
     timePos: null,
-    // 读到 timePos 时的 now()，随时钟推送带给渲染进程。
+    // 讀到 timePos 時的 now()，隨時鐘推送帶給渲染程序。
     timePosAt: null,
     duration: null,
     eofReached: false,
@@ -200,7 +200,7 @@ const createFileProps = () => ({
 const createMpvProps = () => ({
     ...createFileProps(),
     paused: false,
-    /** mpv 的缓存见底、在等数据（paused-for-cache）。 */
+    /** mpv 的快取見底、在等資料（paused-for-cache）。 */
     pausedForCache: false,
     currentAo: null,
     audioDevice: null,
@@ -239,22 +239,22 @@ const createMpvSession = ({
 
     const isWindows = platform === 'win32';
     let config = { ...DEFAULT_CONFIG };
-    /** 已连上、在用的进程：{ child, client, exited, intentional, ... }。 */
+    /** 已連上、在用的程序：{ child, client, exited, intentional, ... }。 */
     let proc = null;
-    /** 正在拉起、还没连好 IPC 的进程；它的事件也要收（订阅后 mpv 马上推一遍初值）。 */
+    /** 正在拉起、還沒連好 IPC 的程序；它的事件也要收（訂閱後 mpv 馬上推一遍初值）。 */
     let launching = null;
     let starting = null;
-    /** 已发 quit、等它退出的进程。 */
+    /** 已發 quit、等它退出的程序。 */
     const dying = new Set();
     let disposed = false;
 
-    /** 状态里报告的那一项；载入中就是正在载入的那一项。 */
+    /** 狀態裡報告的那一項；載入中就是正在載入的那一項。 */
     let current = null;
-    /** loadfile append 预载的下一项。 */
+    /** loadfile append 預載的下一項。 */
     let next = null;
-    /** 还没落定的载入：{ entry, settle, timer, done }。 */
+    /** 還沒落定的載入：{ entry, settle, timer, done }。 */
     let pending = null;
-    /** 被替换下来、等 mpv 放手后撤销令牌的项。 */
+    /** 被替換下來、等 mpv 放手後撤銷令牌的項。 */
     const retired = new Set();
     let startedEntryId = null;
     let recentLogs = [];
@@ -262,8 +262,8 @@ const createMpvSession = ({
     let mpv = createMpvProps();
     let track = null;
     /**
-     * mpv 眼下的设置。audioDevice 是真交给 mpv 的设备（'auto'，或核对过设备表的名字），requestedDevice 是那时设置里要的那个：
-     * 两者不同说明设置里的设备不在表里。
+     * mpv 眼下的設定。audioDevice 是真交給 mpv 的裝置（'auto'，或核對過裝置表的名字），requestedDevice 是那時設定裡要的那個：
+     * 兩者不同說明設定裡的裝置不在表裡。
      */
     let applied = {
         requestedDevice: 'auto',
@@ -285,20 +285,20 @@ const createMpvSession = ({
     let lastClockAt = Number.NEGATIVE_INFINITY;
     let clockTimer = null;
     let forcedClockReason = null;
-    /** 发了 seek、还没等到它的 playback-restart：这段时间 mpv 在找位置，时钟不走。 */
+    /** 發了 seek、還沒等到它的 playback-restart：這段時間 mpv 在找位置，時鐘不走。 */
     let seekPending = false;
-    /** pause() 被调过几次；预载和 EOF 撞车时据此分辨暂停是用户按的还是 keep-open 加的。 */
+    /** pause() 被調過幾次；預載和 EOF 撞車時據此分辨暫停是使用者按的還是 keep-open 加的。 */
     let pauseRequests = 0;
-    /** 发过几次跳转；问 mpv 途中又跳转过的，问来的结果作废。 */
+    /** 發過幾次跳轉；問 mpv 途中又跳轉過的，問來的結果作廢。 */
     let seekRequests = 0;
 
     const owns = record => record !== null && (record === proc || record === launching);
     const isPlayingEntry = () => Boolean(current && !current.failed);
-    // 当前项放到了头：keep-open 停在末尾（eof-reached），或 mpv 放完它以后接上了一个正在撤下的预载项（见 handleEndFile）。
+    // 當前項放到了頭：keep-open 停在末尾（eof-reached），或 mpv 放完它以後接上了一個正在撤下的預載項（見 handleEndFile）。
     const isAtEnd = () => mpv.eofReached || current?.movedPast === true;
-    // mpv 眼下放的是不是当前项：clearNext 和换曲撞上时，它可能已经在放一个正被撤下的预载项，那一项的位置和时长不归当前项。
+    // mpv 眼下放的是不是當前項：clearNext 和換曲撞上時，它可能已經在放一個正被撤下的預載項，那一項的位置和時長不歸當前項。
     const isOnCurrentEntry = () => Boolean(current?.started && current.mpvId === startedEntryId);
-    // 时钟只在真出声时走：暂停、缓存见底、跳转途中都按停着报，渲染端不往前外推。
+    // 時鐘只在真出聲時走：暫停、快取見底、跳轉途中都按停著報，渲染端不往前外推。
     const isClockPaused = () => !isPlayingEntry() || mpv.paused || mpv.pausedForCache || seekPending;
 
     const callListener = (listener, value, what) => {
@@ -356,7 +356,7 @@ const createMpvSession = ({
         callListener(onState, buildState(), 'state');
     };
 
-    // 同一批 IPC 行里的多处变化合成一次推送。
+    // 同一批 IPC 行裡的多處變化合成一次推送。
     const scheduleState = () => {
         if (stateScheduled || disposed) return;
         stateScheduled = true;
@@ -381,14 +381,14 @@ const createMpvSession = ({
             paused: isClockPaused(),
             reason,
             seq: clockSeq,
-            // 尾随定时器推的是窗口里最后一个 time-pos，读到它的时刻比推送早；渲染进程按这个补。
+            // 尾隨定時器推的是窗口裡最後一個 time-pos，讀到它的時刻比推送早；渲染程序按這個補。
             sampledAtMs: fromTimePos ? mpv.timePosAt : lastClockAt,
         }, 'clock');
     };
 
-    // time-pos 每帧都变：最多每 clockIntervalMs 推一次，窗口内最后一个值用尾随定时器补上；跳转后的第一个值立刻推。
+    // time-pos 每幀都變：最多每 clockIntervalMs 推一次，視窗內最後一個值用尾隨定時器補上；跳轉後的第一個值立刻推。
     const noteTimePos = value => {
-        // 当前项已经失败时 mpv 可能还在报别的项的位置（停下之前接上了预载项），不收；mpv 在放别的项时也不收。
+        // 當前項已經失敗時 mpv 可能還在報別的項的位置（停下之前接上了預載項），不收；mpv 在放別的項時也不收。
         if (typeof value !== 'number' || !Number.isFinite(value) || !isOnCurrentEntry() || current.failed) return;
         mpv.timePos = value;
         mpv.timePosAt = now();
@@ -419,7 +419,7 @@ const createMpvSession = ({
 
     const hasActiveEntry = () => Boolean(pending || next || (current && current.loaded));
 
-    // 进程开着却什么都没放：过 idleExitMs 让它退出，不在后台一直挂着。
+    // 程序開著卻什麼都沒放：過 idleExitMs 讓它退出，不在後臺一直掛著。
     const armIdleTimer = () => {
         clearIdleTimer();
         if (!proc || disposed || hasActiveEntry()) return;
@@ -478,7 +478,7 @@ const createMpvSession = ({
     const send = (record, args) => {
         if (!record?.client) return Promise.reject(createHifiError('MPV_CRASHED', 'mpv is not running'));
         return record.client.command(args).catch(error => {
-            // mpv 不回话就是卡死了：杀掉，按崩溃记一次。
+            // mpv 不回話就是卡死了：殺掉，按當機記一次。
             if (error?.code === 'IPC_TIMEOUT' && record === proc) {
                 logWarn(`[HiFi] mpv did not answer ${args[0]}, killing it`, error);
                 handleCrash(record, 'IPC_TIMEOUT', String(args[0]));
@@ -487,7 +487,7 @@ const createMpvSession = ({
         });
     };
 
-    // 走带这类命令失败了只记一行：调用方是 void 接口，崩溃另有通道报。
+    // 走帶這類命令失敗了只記一行：呼叫方是 void 介面，當機另有通道報。
     const runCommand = async (record, args) => {
         try {
             await send(record, args);
@@ -527,8 +527,8 @@ const createMpvSession = ({
     };
 
     /**
-     * 载入成功记一行，带上输出驱动。输出刚开时 current-ao 的变化常常晚于 audio-out-params 才推到，
-     * 这时当场问 mpv 一次（输出已经开着，它答得上来），这一行就总是同一个样子。
+     * 載入成功記一行，帶上輸出驅動。輸出剛開時 current-ao 的變化常常晚於 audio-out-params 才推到，
+     * 這時當場問 mpv 一次（輸出已經開著，它答得上來），這一行就總是同一個樣子。
      */
     const logLoaded = (record, entry, out) => {
         const write = currentAo => logInfo(`[HiFi] loaded ${entry.sourceKind} ${entry.trackKey}`
@@ -586,7 +586,7 @@ const createMpvSession = ({
         }
     };
 
-    // 不再用这个进程：先摘掉引用（它迟到的事件就进不来），再请它退出或直接杀掉。
+    // 不再用這個程序：先摘掉引用（它遲到的事件就進不來），再請它退出或直接殺掉。
     const retireProcess = (record, { graceful }) => {
         if (proc === record) {
             proc = null;
@@ -622,7 +622,7 @@ const createMpvSession = ({
         return exited;
     };
 
-    // mpv 不是我们让它走的却没了（进程退出、IPC 断开、命令超时）：这一曲停了，下次载入重新拉起。
+    // mpv 不是我們讓它走的卻沒了（程序退出、IPC 斷開、命令超時）：這一曲停了，下次載入重新拉起。
     const handleCrash = (record, code, detail) => {
         if (record !== proc) return;
         const trackKey = pending?.entry.trackKey ?? current?.trackKey ?? null;
@@ -657,8 +657,8 @@ const createMpvSession = ({
     };
 
     /**
-     * PipeWire / PulseAudio 的流连不上输出（别的流独占着节点、节点没了）：mpv 不报错，丢着帧快进到结尾再报放完。
-     * 不等那个假的“放完”，这一首当场按 DEVICE_BUSY 失败：还在载入的让载入失败，已经在放的按中途出错报给渲染端回落。
+     * PipeWire / PulseAudio 的流連不上輸出（別的流獨佔著節點、節點沒了）：mpv 不報錯，丟著幀快進到結尾再報放完。
+     * 不等那個假的“放完”，這一首當場按 DEVICE_BUSY 失敗：還在載入的讓載入失敗，已經在放的按中途出錯報給渲染端回落。
      */
     const noteOutputStreamLost = line => {
         const detail = `${line.prefix}: ${line.text}`;
@@ -671,13 +671,13 @@ const createMpvSession = ({
 
     const startEntry = entry => {
         if (entry === next) {
-            // 无缝接上了预载的那一首：它成为当前项，上一首的令牌等会儿撤销。
+            // 無縫接上了預載的那一首：它成為當前項，上一首的令牌等會兒撤銷。
             if (current && current !== entry) retire(current);
             current = entry;
             next = null;
             entry.loaded = true;
             errorCode = null;
-            // 时长还是上一首的：这一首的随 file-loaded 推来，没推（两首一样长时 mpv 可能不推）就由 refreshFormat 读。
+            // 時長還是上一首的：這一首的隨 file-loaded 推來，沒推（兩首一樣長時 mpv 可能不推）就由 refreshFormat 讀。
             mpv.duration = null;
             logInfo(`[HiFi] gapless switch to ${entry.trackKey}`);
         }
@@ -700,8 +700,8 @@ const createMpvSession = ({
         });
     };
 
-    // 同格式换曲时 mpv 不重开输出，audio-out-params 不会再推一次：开始播放时主动读一遍，读到非空就算载入成功。
-    // 时长一起读：无缝换曲时两首一样长，duration 不会再推。
+    // 同格式換曲時 mpv 不重開輸出，audio-out-params 不會再推一次：開始播放時主動讀一遍，讀到非空就算載入成功。
+    // 時長一起讀：無縫換曲時兩首一樣長，duration 不會再推。
     const refreshFormat = (record, entry) => {
         void Promise.all([getProperty(record, 'audio-params'), getProperty(record, 'audio-out-params'), getProperty(record, 'duration')])
             .then(([params, outParams, duration]) => {
@@ -714,8 +714,8 @@ const createMpvSession = ({
             });
     };
 
-    // 已经在放的那一首中途出错（源断了、输出设备没了）：报给渲染端回落。预载的下一首也不接着放，
-    // 渲染端会把这一首换到 Web 重放；mpv 停下，keep-open 留着的输出（独占的设备）随之放开。
+    // 已經在放的那一首中途出錯（源斷了、輸出裝置沒了）：報給渲染端回落。預載的下一首也不接著放，
+    // 渲染端會把這一首換到 Web 重放；mpv 停下，keep-open 留著的輸出（獨佔的裝置）隨之放開。
     const failPlayingEntry = (entry, code, detail) => {
         entry.loaded = false;
         entry.failed = true;
@@ -733,8 +733,8 @@ const createMpvSession = ({
         scheduleState();
     };
 
-    // mpv 读到截断的流（来源桥断了连接，ffmpeg 重连几次后放弃）只会报放完：桥记着这个源的错，
-    // 位置又明显没到时长（或时长不知道），就是源中途断了。返回桥记的码，正常放完时为 null。
+    // mpv 讀到截斷的流（來源橋斷了連線，ffmpeg 重連幾次後放棄）只會報放完：橋記著這個源的錯，
+    // 位置又明顯沒到時長（或時長不知道），就是源中途斷了。返回橋記的碼，正常放完時為 null。
     const sourceBrokeEarly = entry => {
         const code = entry.token ? bridge.getSourceError(entry.token) : null;
         if (!code) return null;
@@ -757,15 +757,15 @@ const createMpvSession = ({
             return;
         }
         if (message.reason === 'eof') {
-            // 后面排着预载项时 keep-open 不起作用，放完的那一首报 end-file eof 而不是 eof-reached。
+            // 後面排著預載項時 keep-open 不起作用，放完的那一首報 end-file eof 而不是 eof-reached。
             if (entry !== current || !entry.loaded || entry.failed) return;
             const code = sourceBrokeEarly(entry);
             if (code) {
                 failPlayingEntry(entry, code, 'source ended early');
                 return;
             }
-            // 没有预载项却报了 eof：clearNext 正在撤的那一项没来得及删掉，mpv 已经接上了它（随后被删掉，mpv 停下）。
-            // 当前这首就是放完了，按 ended 报，渲染端照常换下一首；不然状态会一直停在“在放”。
+            // 沒有預載項卻報了 eof：clearNext 正在撤的那一項沒來得及刪掉，mpv 已經接上了它（隨後被刪掉，mpv 停下）。
+            // 當前這首就是放完了，按 ended 報，渲染端照常換下一首；不然狀態會一直停在“在放”。
             if (!next) {
                 entry.movedPast = true;
                 logInfo(`[HiFi] ${entry.trackKey} reached the end while its queued song was being removed`);
@@ -815,7 +815,7 @@ const createMpvSession = ({
                 forcedClockReason = current.restarted ? 'seek' : 'load';
                 current.restarted = true;
                 if (seekPending) {
-                    // 我们发的跳转落定了：立刻推一次让时钟接着走（跳转时推的那次是停着的）。
+                    // 我們發的跳轉落定了：立刻推一次讓時鐘接著走（跳轉時推的那次是停著的）。
                     seekPending = false;
                     forcedClockReason = null;
                     pushClock(isClockPaused() ? 'seek' : 'resume');
@@ -831,10 +831,10 @@ const createMpvSession = ({
         }
     };
 
-    // keep-open 停在了当前项的末尾（mpv.eofReached 已经置上）。
+    // keep-open 停在了當前項的末尾（mpv.eofReached 已經置上）。
     const noteEofReached = () => {
         seekPending = false;
-        // 排着预载项时 keep-open 本不会停在末尾：说明 append 晚于 EOF 才到 mpv，它接上时会停在暂停里。
+        // 排著預載項時 keep-open 本不會停在末尾：說明 append 晚於 EOF 才到 mpv，它接上時會停在暫停裡。
         if (next && !next.started) next.queuedAfterEof = true;
         if (!current?.loaded || current.failed) return;
         const code = sourceBrokeEarly(current);
@@ -846,8 +846,8 @@ const createMpvSession = ({
     };
 
     /**
-     * mpv 停回了暂停：可能是 keep-open 停在了末尾。暂停着载入到末尾再放开时 mpv 马上又停下，却不推 eof-reached，
-     * 状态会一直是“暂停”。问它一次，真到了头就按放完报，渲染端照常换下一首或停下。
+     * mpv 停回了暫停：可能是 keep-open 停在了末尾。暫停著載入到末尾再放開時 mpv 馬上又停下，卻不推 eof-reached，
+     * 狀態會一直是“暫停”。問它一次，真到了頭就按放完報，渲染端照常換下一首或停下。
      */
     const checkPausedAtEnd = record => {
         const entry = current;
@@ -877,7 +877,7 @@ const createMpvSession = ({
             break;
         }
         case 'paused-for-cache': {
-            // 缓存见底只停时钟，不算暂停（像 <audio> 的 waiting，paused 不变），状态里也不体现。
+            // 快取見底只停時鐘，不算暫停（像 <audio> 的 waiting，paused 不變），狀態裡也不體現。
             const buffering = value === true;
             if (buffering === mpv.pausedForCache) return;
             mpv.pausedForCache = buffering;
@@ -885,7 +885,7 @@ const createMpvSession = ({
             return;
         }
         case 'duration':
-            // 正被撤下的预载项（mpv 已经接上了它）的时长不归当前项。
+            // 正被撤下的預載項（mpv 已經接上了它）的時長不歸當前項。
             if (current?.movedPast && !isOnCurrentEntry()) return;
             mpv.duration = numberOrNull(value);
             break;
@@ -898,7 +898,7 @@ const createMpvSession = ({
             break;
         case 'audio-out-params':
             mpv.audioOutParams = toAudioParams(value);
-            // 开了新的输出（换了格式或设备），说明这一项的声音出来了。
+            // 開了新的輸出（換了格式或裝置），說明這一項的聲音出來了。
             if (mpv.audioOutParams && pending?.entry.started && pending.entry === current) resolveAttempt(pending);
             break;
         case 'current-ao':
@@ -944,10 +944,10 @@ const createMpvSession = ({
         handleCrash(record, 'MPV_CRASHED', `exit code ${code}, signal ${signal}`);
     };
 
-    // 拉起一个 mpv 并连好 IPC：Unix 走 spawn 出的 socketpair（fd 3，父进程没了 mpv 也跟着退），Windows 走随机命名管道。
+    // 拉起一個 mpv 並連好 IPC：Unix 走 spawn 出的 socketpair（fd 3，父程序沒了 mpv 也跟著退），Windows 走隨機命名管道。
     const spawnProcess = async () => {
         const runtime = await resolveRuntime();
-        // 检测途中会话被收掉了（退出时的 killSync）：不再拉起。
+        // 檢測途中會話被收掉了（退出時的 killSync）：不再拉起。
         if (disposed) throw createHifiError('LOAD_FAILED', 'stopped');
         if (!runtime || typeof runtime.path !== 'string' || runtime.path === '') throw createHifiError('MPV_NOT_FOUND');
         const spawnConfig = { ...config };
@@ -979,7 +979,7 @@ const createMpvSession = ({
             killTimer: null,
             exitWaiters: [],
             nextEntryId: 1,
-            /** 这个 mpv 列出的设备名（加上主进程补的 hw:）；还没读过时为 null。 */
+            /** 這個 mpv 列出的裝置名（加上主程序補的 hw:）；還沒讀過時為 null。 */
             deviceNames: null,
             abort: new AbortController(),
             failStartup: () => {},
@@ -1031,12 +1031,12 @@ const createMpvSession = ({
         } catch (error) {
             if (launching === record) launching = null;
             void retireProcess(record, { graceful: false });
-            // 是 dispose / killSync 在启动途中把它收掉的：不算 mpv 起不来，也不计进熔断。
+            // 是 dispose / killSync 在啟動途中把它收掉的：不算 mpv 起不來，也不計進熔斷。
             if (disposed) throw createHifiError('LOAD_FAILED', 'stopped');
             logWarn('[HiFi] mpv did not start', error);
             throw createHifiError('MPV_SPAWN_FAILED', detailOf(error) ?? error?.code);
         }
-        // 启动期间被 dispose / killSync 收掉了：不算 mpv 的错。
+        // 啟動期間被 dispose / killSync 收掉了：不算 mpv 的錯。
         if (disposed || launching !== record) {
             if (launching === record) launching = null;
             void retireProcess(record, { graceful: false });
@@ -1045,30 +1045,30 @@ const createMpvSession = ({
         launching = null;
         proc = record;
         applied = {
-            // 启动参数里的设备总是 auto，设置里的设备核对过设备表才换过去。
+            // 啟動引數裡的裝置總是 auto，設定裡的裝置核對過裝置表才換過去。
             requestedDevice: 'auto',
             audioDevice: 'auto',
             exclusive: effectiveExclusive(platform, spawnConfig.exclusive),
             spdif: spdifFor(spawnConfig),
             volume: 100,
-            // 启动参数里没有 --mute：mpv 起来时不静音。
+            // 啟動引數裡沒有 --mute：mpv 起來時不靜音。
             mute: false,
         };
         logInfo(`[HiFi] ${runtime.version ? `mpv ${runtime.version}` : 'mpv'} started (pid ${child.pid ?? '?'})`);
-        // 设置里的设备、启动期间又变了的设置、软件音量和静音：补发和启动参数不同的那几项。等它们发完才交出进程，
-        // 这些都在任何 loadfile 之前到 mpv（设备要先读一遍设备表）。
+        // 設定裡的裝置、啟動期間又變了的設定、軟體音量和靜音：補發和啟動引數不同的那幾項。等它們發完才交出程序，
+        // 這些都在任何 loadfile 之前到 mpv（裝置要先讀一遍裝置表）。
         await applyConfig(record);
         return record;
     };
 
     const ensureProcess = () => {
-        // 拉起中先等它：proc 在补发设置（设备要读设备表）之前就有了，这时直接拿 proc 的 loadfile 会赶在设备之前到 mpv。
+        // 拉起中先等它：proc 在補發設定（裝置要讀裝置表）之前就有了，這時直接拿 proc 的 loadfile 會趕在裝置之前到 mpv。
         if (starting) return starting;
         if (proc) return Promise.resolve(proc);
         starting = spawnProcess().then(
             record => {
                 starting = null;
-                // 拉起期间载入被 stop 收掉了：没人用它，照常计空闲。
+                // 拉起期間載入被 stop 收掉了：沒人用它，照常計空閒。
                 armIdleTimer();
                 scheduleState();
                 return record;
@@ -1098,13 +1098,13 @@ const createMpvSession = ({
         loaded: false,
         failed: false,
         seekAfterLoad: null,
-        /** 预载项的 append 晚于上一首的 EOF 才到 mpv。 */
+        /** 預載項的 append 晚於上一首的 EOF 才到 mpv。 */
         queuedAfterEof: false,
-        /** 放完以后 mpv 接上了正被撤下的预载项：这一项算放完了（ended）。 */
+        /** 放完以後 mpv 接上了正被撤下的預載項：這一項算放完了（ended）。 */
         movedPast: false,
     });
 
-    // 在来源桥上登记，拿到给 mpv 的 127.0.0.1 地址；Navidrome 带凭据的地址只留在桥里。
+    // 在來源橋上登記，拿到給 mpv 的 127.0.0.1 地址；Navidrome 帶憑據的地址只留在橋裡。
     const registerSource = (entry, source) => {
         const registered = source.kind === 'local'
             ? bridge.registerLocal({
@@ -1119,7 +1119,7 @@ const createMpvSession = ({
         return registered.url;
     };
 
-    // mpv 的 playlist_entry_id 从 1 起逐个分配；发 loadfile 时就记下预计的 id，start-file 可能比回复先到。
+    // mpv 的 playlist_entry_id 從 1 起逐個分配；發 loadfile 時就記下預計的 id，start-file 可能比回覆先到。
     const sendLoadfile = async (record, entry, url, mode, startSec) => {
         entry.mpvId = record.nextEntryId;
         record.nextEntryId += 1;
@@ -1140,15 +1140,15 @@ const createMpvSession = ({
         if (pending !== attempt || proc !== record) return;
         const url = registerSource(attempt.entry, request.source);
         await send(record, ['set_property', 'pause', request.paused === true]);
-        // 用会话眼下的值，不用请求里的：load() 已经当场记下请求的值，拉起 mpv 期间 setLoopFile 改过的以后者为准。
+        // 用會話眼下的值，不用請求裡的：load() 已經當場記下請求的值，拉起 mpv 期間 setLoopFile 改過的以後者為準。
         await send(record, ['set_property', 'loop-file', loopFile ? 'inf' : 'no']);
         if (pending !== attempt || proc !== record) return;
         await sendLoadfile(record, attempt.entry, url, 'replace', attempt.entry.startSec);
     };
 
-    /** 用 loadfile replace 载入一首；声音输出真的开起来（audio-out-params 非空）才算成功。 */
+    /** 用 loadfile replace 載入一首；聲音輸出真的開起來（audio-out-params 非空）才算成功。 */
     const load = (request, { ownerId = null } = {}) => {
-        // 会话已收掉（dispose，或退出时的 killSync）：和被 stop 收掉的载入同样回 'stopped'，渲染端不当成失败。
+        // 會話已收掉（dispose，或退出時的 killSync）：和被 stop 收掉的載入同樣回 'stopped'，渲染端不當成失敗。
         if (disposed) return Promise.resolve({ ok: false, errorCode: 'LOAD_FAILED', detail: 'stopped' });
         if (circuitOpen) return Promise.resolve({ ok: false, errorCode: 'CIRCUIT_OPEN' });
         if (!request || !request.source || (request.source.kind !== 'local' && request.source.kind !== 'navidrome')) {
@@ -1161,7 +1161,7 @@ const createMpvSession = ({
             attempt.settle = resolve;
         });
         clearIdleTimer();
-        // replace 会清掉整个播放列表：当前项和预载项都退下。
+        // replace 會清掉整個播放列表：當前項和預載項都退下。
         if (current && current !== previousAttempt?.entry) retire(current);
         if (next) {
             retire(next);
@@ -1169,7 +1169,7 @@ const createMpvSession = ({
         }
         pending = attempt;
         current = entry;
-        // 当场记下：之后（mpv 还在拉起时）的 setLoopFile 能盖过它，runLoad 发的是那时的值。
+        // 當場記下：之後（mpv 還在拉起時）的 setLoopFile 能蓋過它，runLoad 發的是那時的值。
         loopFile = request.loopFile === true;
         errorCode = null;
         recentLogs = [];
@@ -1189,15 +1189,15 @@ const createMpvSession = ({
         return result;
     };
 
-    // 先按目标位置推一次停着的时钟（mpv 还在找位置、没出声），跳完的 playback-restart 时再推一次让它接着走。
-    // seek 命令失败就等不到 playback-restart：当场放开时钟。
+    // 先按目標位置推一次停著的時鐘（mpv 還在找位置、沒出聲），跳完的 playback-restart 時再推一次讓它接著走。
+    // seek 命令失敗就等不到 playback-restart：當場放開時鐘。
     const seekTo = async (record, target) => {
         seekRequests += 1;
         mpv.timePos = target;
         mpv.timePosAt = now();
         mpv.eofReached = false;
         seekPending = true;
-        // 上一次 playback-restart 留下的“下一个 time-pos 立刻推”作废：这次跳转自己会推。
+        // 上一次 playback-restart 留下的“下一個 time-pos 立刻推”作廢：這次跳轉自己會推。
         forcedClockReason = null;
         pushClock('seek');
         try {
@@ -1212,8 +1212,8 @@ const createMpvSession = ({
     };
 
     /**
-     * 当前项是不是停在了末尾。缓存的 eof-reached 靠不住：暂停着载入到末尾（恢复出来的位置等于时长）时 mpv 不推它，
-     * 所以先看位置有没有到时长，再当场问 mpv。
+     * 當前項是不是停在了末尾。快取的 eof-reached 靠不住：暫停著載入到末尾（恢復出來的位置等於時長）時 mpv 不推它，
+     * 所以先看位置有沒有到時長，再當場問 mpv。
      */
     const isStoppedAtEnd = async record => {
         if (mpv.eofReached) return true;
@@ -1227,9 +1227,9 @@ const createMpvSession = ({
         if (!record || !entry || entry.failed) return;
         const pausesBefore = pauseRequests;
         const seeksBefore = seekRequests;
-        // 问 mpv 的途中按了暂停、换了曲或换了进程：这次播放作废，不把后来的暂停盖掉。
+        // 問 mpv 的途中按了暫停、換了曲或換了程序：這次播放作廢，不把後來的暫停蓋掉。
         const stale = () => proc !== record || current !== entry || pauseRequests !== pausesBefore;
-        // keep-open 停在了末尾：像 <audio> 那样从头再放。问 mpv 的途中跳转过的，就按那次跳转的位置放。
+        // keep-open 停在了末尾：像 <audio> 那樣從頭再放。問 mpv 的途中跳轉過的，就按那次跳轉的位置放。
         if (entry.loaded && !next && isOnCurrentEntry() && await isStoppedAtEnd(record)) {
             if (stale()) return;
             if (!next && seekRequests === seeksBefore) await seekTo(record, 0);
@@ -1263,7 +1263,7 @@ const createMpvSession = ({
         scheduleState();
     };
 
-    // 按 id 在 mpv 的播放列表里找到预载项再删；它要是已经开始播了就不动。
+    // 按 id 在 mpv 的播放列表裡找到預載項再刪；它要是已經開始播了就不動。
     const removeQueuedEntry = async (record, entry) => {
         if (entry.mpvId === null) return;
         const playlist = await getProperty(record, 'playlist');
@@ -1274,8 +1274,8 @@ const createMpvSession = ({
     };
 
     /**
-     * 用 loadfile append 预载下一首，接在当前这首后面无缝播放。当前没在放、或已经放到末尾时返回 false：
-     * keep-open 停在末尾时已经把 pause 置上，这时再 append，mpv 会接上下一首却停在暂停里，渲染端该走普通载入。
+     * 用 loadfile append 預載下一首，接在當前這首後面無縫播放。當前沒在放、或已經放到末尾時返回 false：
+     * keep-open 停在末尾時已經把 pause 置上，這時再 append，mpv 會接上下一首卻停在暫停裡，渲染端該走普通載入。
      */
     const preloadNext = async (request, { ownerId = null } = {}) => {
         if (disposed || circuitOpen || !proc || pending || !current?.loaded || isAtEnd()) return false;
@@ -1315,7 +1315,7 @@ const createMpvSession = ({
             scheduleState();
             return false;
         }
-        // append 在途时当前这首放到了头：keep-open 加的暂停会带到接上的这一首，没人按过暂停就放开。
+        // append 在途時當前這首放到了頭：keep-open 加的暫停會帶到接上的這一首，沒人按過暫停就放開。
         if (entry.queuedAfterEof && pauseRequests === pausesBefore && proc === record && (next === entry || current === entry)) {
             logInfo(`[HiFi] ${entry.trackKey} was queued after the end of the previous song, resuming`);
             await runCommand(record, ['set_property', 'pause', false]);
@@ -1336,7 +1336,7 @@ const createMpvSession = ({
         }
     };
 
-    /** 停下并让 mpv 关掉音频输出（独占的设备立刻还给系统），进程留着，空闲一段时间后再退出。 */
+    /** 停下並讓 mpv 關掉音訊輸出（獨佔的裝置立刻還給系統），程序留著，空閒一段時間後再退出。 */
     const stop = async () => {
         settleQuietly(pending);
         const record = proc;
@@ -1355,11 +1355,11 @@ const createMpvSession = ({
         armIdleTimer();
     };
 
-    // mpv 的设备表，Linux 上补上 hw: 直连设备；名字记在这个进程上，配置设备时只认表里有的。
+    // mpv 的裝置表，Linux 上補上 hw: 直連裝置；名字記在這個程序上，配置裝置時只認表裡有的。
     const fetchDevices = async record => {
         const list = await send(record, ['get_property', 'audio-device-list']);
         const devices = Array.isArray(list) ? list.map(item => toDevice(platform, item)).filter(Boolean) : [];
-        // mpv 的 ALSA 设备表把 hw: 都滤掉了（只留 plughw、dmix 这些），可 --audio-device=alsa/hw:... 照样开得了。
+        // mpv 的 ALSA 裝置表把 hw: 都濾掉了（只留 plughw、dmix 這些），可 --audio-device=alsa/hw:... 照樣開得了。
         const merged = platform === 'linux' ? mergeAlsaHwDevices(devices, await readAlsaHwDevices()) : devices;
         record.deviceNames = new Set(merged.map(device => device.name));
         record.deviceListReadAt = now();
@@ -1367,8 +1367,8 @@ const createMpvSession = ({
     };
 
     /**
-     * 设置里的设备交不交给 mpv：只认 'auto' 和这个 mpv 自己列出的（加上主进程补的 hw:）设备，表里没有先重读一次，
-     * 还没有就留在 auto。渲染端给的别的名字一律不发：ALSA 会把 file:|… 这样的设备名当成命令执行。
+     * 設定裡的裝置交不交給 mpv：只認 'auto' 和這個 mpv 自己列出的（加上主程序補的 hw:）裝置，表裡沒有先重讀一次，
+     * 還沒有就留在 auto。渲染端給的別的名字一律不發：ALSA 會把 file:|… 這樣的裝置名當成命令執行。
      */
     const resolveDevice = async (record, name) => {
         if (name === 'auto') return 'auto';
@@ -1383,9 +1383,9 @@ const createMpvSession = ({
         return 'auto';
     };
 
-    // 运行中的 mpv 和设置对不上的项逐个 set_property；只发变了的，audio-device / audio-exclusive / audio-spdif 一改 mpv 就重开输出。
-    // 设置里的设备换了才核对设备表（之后的音量、静音不再重读）；核对期间又换了设备或换了进程，交给后来的那次。
-    // 静音不看软件音量开没开（应用里静音了就得没声）；没静音时 mute 关着，样本照旧原样出去。
+    // 執行中的 mpv 和設定對不上的項逐個 set_property；只發變了的，audio-device / audio-exclusive / audio-spdif 一改 mpv 就重開輸出。
+    // 設定裡的裝置換了才核對裝置表（之後的音量、靜音不再重讀）；核對期間又換了裝置或換了程序，交給後來的那次。
+    // 靜音不看軟體音量開沒開（應用裡靜音了就得沒聲）；沒靜音時 mute 關著，樣本照舊原樣出去。
     const applyConfig = async record => {
         const requestedDevice = config.audioDevice;
         let audioDevice = applied.audioDevice;
@@ -1412,8 +1412,8 @@ const createMpvSession = ({
         await Promise.all(commands.map(command => runCommand(record, command)));
     };
 
-    // 设置里的设备当时不在设备表里（比如 DAC 还没插上）、留在了 auto：载入前再核对一次，插上了就换过去。
-    // 刚读过设备表（拉起时、设置刚改过）就不再读。
+    // 設定裡的裝置當時不在裝置表裡（比如 DAC 還沒插上）、留在了 auto：載入前再核對一次，插上了就換過去。
+    // 剛讀過裝置表（拉起時、設定剛改過）就不再讀。
     const recheckFallenBackDevice = async record => {
         if (proc !== record || applied.requestedDevice === 'auto' || applied.audioDevice !== 'auto') return;
         if (record.deviceListReadAt !== undefined && now() - record.deviceListReadAt < DEVICE_RECHECK_MS) return;
@@ -1427,7 +1427,7 @@ const createMpvSession = ({
         if (proc) await applyConfig(proc);
     };
 
-    // Linux：从 /proc/asound 读出能放音的 hw: 设备；读不到（没有声卡、容器里）就没有，只用 mpv 自己列的。
+    // Linux：從 /proc/asound 讀出能放音的 hw: 裝置；讀不到（沒有音效卡、容器裡）就沒有，只用 mpv 自己列的。
     const readAlsaHwDevices = async () => {
         try {
             const [cardsText, pcmText] = await Promise.all([readFileFn(ALSA_CARDS_PATH), readFileFn(ALSA_PCM_PATH)]);
@@ -1450,7 +1450,7 @@ const createMpvSession = ({
 
     const getSnapshot = () => buildState();
 
-    /** 慢慢退：请 mpv 自己 quit，2 秒不走再杀。 */
+    /** 慢慢退：請 mpv 自己 quit，2 秒不走再殺。 */
     const dispose = async () => {
         if (disposed) return;
         disposed = true;
@@ -1465,14 +1465,14 @@ const createMpvSession = ({
     };
 
     /**
-     * app.exit 之类马上就走的路径：同步杀掉所有 mpv，不等也不推状态。会话从此收掉：之后的 load / listDevices /
-     * preloadNext 不再拉起 mpv，正在检测或连 IPC 的那次拉起一落地就被杀掉。
+     * app.exit 之類馬上就走的路徑：同步殺掉所有 mpv，不等也不推狀態。會話從此收掉：之後的 load / listDevices /
+     * preloadNext 不再拉起 mpv，正在檢測或連 IPC 的那次拉起一落地就被殺掉。
      */
     const killSync = () => {
         disposed = true;
         clearIdleTimer();
         clearClockTimer();
-        // 还在连 IPC 的那个：让它的启动立刻失败（Windows 上不再等管道），catch 里按 'stopped' 收尾。
+        // 還在連 IPC 的那個：讓它的啟動立刻失敗（Windows 上不再等管道），catch 裡按 'stopped' 收尾。
         launching?.failStartup(createHifiError('LOAD_FAILED', 'stopped'));
         for (const record of [proc, launching, ...dying]) {
             if (!record) continue;

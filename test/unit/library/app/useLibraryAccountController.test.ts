@@ -3,14 +3,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/library/app/useLibraryAccountController.test.ts
-// 应用持有的在线账户 controller（A4）用真实的默认装配（omni、账户 store、provider 注册表）跑：
-// - 原 test/unit/onlineMusic/onlineProviderPlatform.test.ts 的几条（Folium mod 源运行时增删：列表跟着注册表、
-//   不经切换写入的当前平台也跟、mod 源消失时回落到列表里第一个平台并记住）迁到这里；切换不问、不重置搜索（搜索的来源由搜索页
-//   自己按可用性回落，见 test/unit/search/searchSources.test.ts）；
-// - 宿主表（退出、退出前的那一问、播放器端口）经 ref 现读最新的一份；卸载时 dispose。
+// 應用持有的線上賬戶 controller（A4）用真實的預設裝配（omni、賬戶 store、provider 登入檔）跑：
+// - 原 test/unit/onlineMusic/onlineProviderPlatform.test.ts 的幾條（Folium mod 源執行時增刪：列表跟著登入檔、
+//   不經切換寫入的當前平臺也跟、mod 源消失時回落到列表裡第一個平臺並記住）遷到這裡；切換不問、不重置搜尋（搜尋的來源由搜尋頁
+//   自己按可用性回落，見 test/unit/search/searchSources.test.ts）；
+// - 宿主表（退出、退出前的那一問、播放器埠）經 ref 現讀最新的一份；解除安裝時 dispose。
 
 const storage = vi.hoisted(() => {
-    // jsdom 环境下 node 自带的 localStorage 占位没有 getItem，store 初始化会直接抛。
+    // jsdom 環境下 node 自帶的 localStorage 佔位沒有 getItem，store 初始化會直接拋。
     const entries = new Map<string, string>();
     Object.defineProperty(globalThis, 'localStorage', {
         value: {
@@ -89,7 +89,7 @@ const rerender = (next: LibraryAccountHostTables) => {
     act(() => root!.render(React.createElement(Probe, { tables: next })));
 };
 
-/** 请求切换：不问，直接切。 */
+/** 請求切換：不問，直接切。 */
 const requestSwitch = async (providerId: OnlineProviderId) => {
     const current = controller!;
     let result: Awaited<ReturnType<LibraryAccountController['requestSwitch']>> | null = null;
@@ -149,7 +149,7 @@ describe('application account controller with Folium mod sources', () => {
         expect(cleanup.leaveProvider).not.toHaveBeenCalled();
     });
 
-    // Folium 2.0 方案 §7 第一行：只在内存里回落，存的选择不改；音源回来后自动又是当前平台。
+    // Folium 2.0 方案 §7 第一行：只在記憶體裡回落，存的選擇不改；音源回來後自動又是當前平臺。
     it('falls back in memory when the active mod source goes away, and takes it back when it returns', async () => {
         registerOnlineMusicProvider(modProvider);
         useOnlineProviderAccountStore.getState().setActiveProviderId(MOD_PROVIDER_ID);

@@ -6,8 +6,8 @@ import type { Theme } from '../../src/types';
 import type { ProbeDefinition } from './definition';
 
 // dev/probes/ponderBravaisSeam.probe.tsx
-// bravais 信息条那一篇（bravais-seam）的六章，各一颗按钮直接开到那一章。
-// 不并进 ponderPageSurfaces 的那张大表：墙那一篇（bravais-wall）是分头写的，各有各的探针，合并时不抢同一处。
+// bravais 資訊條那一篇（bravais-seam）的六章，各一顆按鈕直接開到那一章。
+// 不併進 ponderPageSurfaces 的那張大表：牆那一篇（bravais-wall）是分頭寫的，各有各的探針，合併時不搶同一處。
 
 const PROBE_THEME = { accentColor: '#f43f5e' } as Theme;
 

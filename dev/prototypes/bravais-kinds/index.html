@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bravais 磁贴种类</title>
-<!-- Bravais 磁贴种类区分原型：歌曲保持满版海报，专辑 / 歌单左侧加书脊（曲目数竖排），歌手换成双色调人像、名字放大，悬停恢复原色。
-     块模板、尺寸、海报样式抄自 src/components/wall（blockTemplates.ts、wall.css）与 bravais.css，主题预设抄自 src/services/baseThemes.ts；
-     封面是程序生成的假图。单文件、不依赖构建。 -->
+<title>Bravais 磁貼種類</title>
+<!-- Bravais 磁貼種類區分原型：歌曲保持滿版海報，專輯 / 歌單左側加書脊（曲目數豎排），歌手換成雙色調人像、名字放大，懸停恢復原色。
+     塊模板、尺寸、海報樣式抄自 src/components/wall（blockTemplates.ts、wall.css）與 bravais.css，主題預設抄自 src/services/baseThemes.ts；
+     封面是程式生成的假圖。單檔案、不依賴建置。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;650;800&family=Noto+Sans+SC:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -51,7 +51,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 .block { position: absolute; }
 
-/* ---- 海报：与 wall.css / bravais.css 相同 ---- */
+/* ---- 海報：與 wall.css / bravais.css 相同 ---- */
 .tile { position: absolute; }
 .tile:hover { z-index: 3; }
 .tile.is-focused { z-index: 4; }
@@ -97,12 +97,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .copy small { font-size: 13px; font-weight: 650; opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ---- 书脊（专辑 / 歌单）---- */
+/* ---- 書脊（專輯 / 歌單）---- */
 .spine {
     position: absolute; left: 0; top: 0; bottom: 0; width: var(--spine-w); z-index: 4; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
 }
-/* 封面压暗：书脊用封面自己左缘那一条，压暗后像封套折进去的侧边。 */
+/* 封面壓暗：書脊用封面自己左緣那一條，壓暗後像封套摺進去的側邊。 */
 .spine.from-cover::before {
     content: ''; position: absolute; inset: 0; background-image: var(--cover); background-size: var(--cover-size); background-position: left center;
     filter: brightness(.42) saturate(1.25);
@@ -120,7 +120,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .has-spine .badge { left: calc(var(--spine-w) + 12px); }
 .has-spine .copy { left: calc(var(--spine-w) + 15px); }
 
-/* ---- 歌手：双色调人像，悬停 / 聚焦 / 正在播放恢复原色 ---- */
+/* ---- 歌手：雙色調人像，懸停 / 聚焦 / 正在播放恢復原色 ---- */
 .duo { position: absolute; inset: 0; isolation: isolate; background: var(--duo-light); transition: opacity .3s ease-out; }
 .duo i {
     position: absolute; inset: 0; background-image: var(--cover); background-size: cover; background-position: center;
@@ -134,7 +134,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .is-artist .copy small { display: none; }
 .artist-names-big .is-artist .copy small { display: none; }
 
-/* 对照：批量模式的「未选中」（只出现在本地目录面板的文件夹卡片上）。 */
+/* 對照：批量模式的「未選中」（只出現在本地目錄面板的資料夾卡片上）。 */
 .tile.is-unselected .poster { filter: grayscale(1); opacity: .35; }
 
 /* ---- 面板 ---- */
@@ -167,33 +167,33 @@ button { font: inherit; color: inherit; cursor: pointer; }
 <div id="field"><div id="world"></div></div>
 
 <div id="panel">
-    <h1>磁贴种类</h1>
+    <h1>磁貼種類</h1>
     <button class="collapse" data-collapse>收起</button>
     <div class="row"><div class="lab">方案</div><div class="seg" data-opt="mode">
-        <button data-v="kinds">书脊 + 双色调</button><button data-v="current">现状（只有标签）</button></div></div>
-    <div class="row"><div class="lab">书脊底色</div><div class="seg" data-opt="spine">
-        <button data-v="cover">封面压暗</button><button data-v="shade">遮罩色（同标签）</button><button data-v="hairline">只一道线</button></div></div>
-    <div class="row"><div class="lab">书脊宽度</div><div class="seg" data-opt="spineW">
+        <button data-v="kinds">書脊 + 雙色調</button><button data-v="current">現狀（只有標籤）</button></div></div>
+    <div class="row"><div class="lab">書脊底色</div><div class="seg" data-opt="spine">
+        <button data-v="cover">封面壓暗</button><button data-v="shade">遮罩色（同標籤）</button><button data-v="hairline">只一道線</button></div></div>
+    <div class="row"><div class="lab">書脊寬度</div><div class="seg" data-opt="spineW">
         <button data-v="12">12</button><button data-v="18">18</button><button data-v="24">24</button></div></div>
-    <div class="row"><div class="lab">书脊文字</div><div class="seg" data-opt="spineText">
-        <button data-v="count">曲目数</button><button data-v="none">无</button></div></div>
-    <div class="row"><div class="lab">歌单</div><div class="seg" data-opt="playlist">
-        <button data-v="spine">也有书脊</button><button data-v="plain">不加</button></div></div>
-    <div class="row"><div class="lab">歌手双色调的亮色</div><div class="seg" data-opt="duo">
-        <button data-v="photo">取自头像</button><button data-v="accent">主题强调色</button><button data-v="secondary">主题第二色</button><button data-v="off">不处理</button></div></div>
-    <div class="row"><div class="lab">主题</div><div class="seg" data-opt="theme">
-        <button data-v="midnight">午夜墨染（默认）</button><button data-v="daylight">日光素白</button><button data-v="vivid">彩色主题</button></div></div>
-    <div class="row"><div class="lab">海报叠色</div><div class="seg" data-opt="tint">
-        <button data-v="off">关</button><button data-v="on">开</button></div></div>
-    <div class="row"><div class="lab">对照：批量未选中（灰度 + 35%）</div><div class="seg" data-opt="unsel">
-        <button data-v="off">不显示</button><button data-v="on">混入几张</button></div></div>
-    <div class="row"><div class="lab">缩放 <span id="zoomOut"></span></div>
+    <div class="row"><div class="lab">書脊文字</div><div class="seg" data-opt="spineText">
+        <button data-v="count">曲目數</button><button data-v="none">無</button></div></div>
+    <div class="row"><div class="lab">歌單</div><div class="seg" data-opt="playlist">
+        <button data-v="spine">也有書脊</button><button data-v="plain">不加</button></div></div>
+    <div class="row"><div class="lab">歌手雙色調的亮色</div><div class="seg" data-opt="duo">
+        <button data-v="photo">取自頭像</button><button data-v="accent">主題強調色</button><button data-v="secondary">主題第二色</button><button data-v="off">不處理</button></div></div>
+    <div class="row"><div class="lab">主題</div><div class="seg" data-opt="theme">
+        <button data-v="midnight">午夜墨染（預設）</button><button data-v="daylight">日光素白</button><button data-v="vivid">彩色主題</button></div></div>
+    <div class="row"><div class="lab">海報疊色</div><div class="seg" data-opt="tint">
+        <button data-v="off">關</button><button data-v="on">開</button></div></div>
+    <div class="row"><div class="lab">對照：批次未選中（灰度 + 35%）</div><div class="seg" data-opt="unsel">
+        <button data-v="off">不顯示</button><button data-v="on">混入幾張</button></div></div>
+    <div class="row"><div class="lab">縮放 <span id="zoomOut"></span></div>
         <input type="range" min="0.35" max="1.2" step="0.05" id="zoom"></div>
 </div>
-<div id="hint">拖动 / 滚轮平移 · 点击磁贴看聚焦环 · 悬停歌手恢复原色</div>
+<div id="hint">拖動 / 滾輪平移 · 點選磁貼看聚焦環 · 懸停歌手恢復原色</div>
 
 <script>
-// ---- 几何：与 src/components/wall/blockTemplates.ts、bravaisConstants.ts 相同 ----
+// ---- 几何：與 src/components/wall/blockTemplates.ts、bravaisConstants.ts 相同 ----
 const CELL = 128, GAP = 8, PITCH = CELL + GAP;
 const BLOCK_COLS = 12, BLOCK_ROWS = 8;
 const BLOCK_W = BLOCK_COLS * PITCH, BLOCK_H = BLOCK_ROWS * PITCH;
@@ -221,46 +221,46 @@ const blockTemplate = (c, r) => {
 const hash3 = (a, b, c) => mixBlock(mixBlock(a, b), c);
 const hashStr = s => [...s].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0, 0x811c9dc5);
 
-// ---- 主题：与 src/services/baseThemes.ts 相同，外加一套彩色主题看强调色有颜色时的样子 ----
+// ---- 主題：與 src/services/baseThemes.ts 相同，外加一套彩色主題看強調色有顏色時的樣子 ----
 const THEMES = {
     midnight: { bg: '#09090b', primary: '#f4f4f5', accent: '#f4f4f5', secondary: '#71717a', day: false },
     daylight: { bg: '#f5f5f4', primary: '#1c1917', accent: '#ea580c', secondary: '#44403c', day: true },
     vivid: { bg: '#0b0a0c', primary: '#f7f4ee', accent: '#fd5c47', secondary: '#6a48ff', day: false },
 };
 
-// ---- 假数据 ----
+// ---- 假資料 ----
 const TRACKS = [
-    ['夜に駆ける', 'YOASOBI'], ['カタオモイ', 'Aimer'], ['Lemon', '米津玄師'], ['残響散歌', 'Aimer'], ['群青', 'YOASOBI'],
-    ['晴天', '周杰伦'], ['稻香', '周杰伦'], ['KICK BACK', '米津玄師'], ['春泥棒', 'ヨルシカ'], ['ただ君に晴れ', 'ヨルシカ'],
-    ['阿楚姑娘', '许巍'], ['蓝莲花', '许巍'], ['Pretender', 'Official髭男dism'], ['Subtitle', 'Official髭男dism'],
+    ['夜に駆ける', 'YOASOBI'], ['カタオモイ', 'Aimer'], ['Lemon', '米津玄師'], ['殘響散歌', 'Aimer'], ['群青', 'YOASOBI'],
+    ['晴天', '周杰倫'], ['稻香', '周杰倫'], ['KICK BACK', '米津玄師'], ['春泥棒', 'ヨルシカ'], ['ただ君に晴れ', 'ヨルシカ'],
+    ['阿楚姑娘', '許巍'], ['藍蓮花', '許巍'], ['Pretender', 'Official髭男dism'], ['Subtitle', 'Official髭男dism'],
     ['水星', 'tofubeats'], ['白日', 'King Gnu'], ['逆夢', 'King Gnu'], ['花に亡霊', 'ヨルシカ'], ['勇者', 'YOASOBI'],
-    ['平凡之路', '朴树'], ['那些花儿', '朴树'], ['Plastic Love', '竹内まりや'], ['真夜中のドア', '松原みき'], ['愛にできることはまだあるかい', 'RADWIMPS'],
+    ['平凡之路', '朴樹'], ['那些花兒', '朴樹'], ['Plastic Love', '竹內まりや'], ['真夜中のドア', '松原みき'], ['愛にできることはまだあるかい', 'RADWIMPS'],
 ].map(([title, sub], i) => ({ id: 't' + i, kind: 'track', title, sub }));
 const ALBUMS = [
     ['THE BOOK', 'YOASOBI · 2021', 12], ['Walpurgis', 'Aimer · 2021', 14], ['STRAY SHEEP', '米津玄師 · 2020', 15],
-    ['盗作', 'ヨルシカ · 2020', 14], ['CEREMONY', 'King Gnu · 2020', 13], ['叶惠美', '周杰伦 · 2003', 11],
-    ['时光·漫步', '许巍 · 2002', 10], ['我去2000年', '朴树 · 1999', 10], ['Editorial', 'Official髭男dism · 2021', 14],
-    ['VARIETY', '竹内まりや · 1984', 11], ['人間開花', 'RADWIMPS · 2016', 15], ['LOST CORNER', '米津玄師 · 2024', 20],
+    ['盜作', 'ヨルシカ · 2020', 14], ['CEREMONY', 'King Gnu · 2020', 13], ['叶惠美', '周杰倫 · 2003', 11],
+    ['時光·漫步', '許巍 · 2002', 10], ['我去2000年', '朴樹 · 1999', 10], ['Editorial', 'Official髭男dism · 2021', 14],
+    ['VARIETY', '竹內まりや · 1984', 11], ['人間開花', 'RADWIMPS · 2016', 15], ['LOST CORNER', '米津玄師 · 2024', 20],
 ].map(([title, sub, n], i) => ({ id: 'a' + i, kind: 'album', title, sub, count: n }));
 const ARTISTS = [
     ['YOASOBI', 'ヨアソビ'], ['Aimer', 'エメ'], ['米津玄師', 'Kenshi Yonezu'], ['ヨルシカ', 'Yorushika'],
-    ['周杰伦', 'Jay Chou'], ['许巍', 'Xu Wei'], ['King Gnu', 'キングヌー'], ['朴树', 'Pu Shu'],
+    ['周杰倫', 'Jay Chou'], ['許巍', 'Xu Wei'], ['King Gnu', 'キングヌー'], ['朴樹', 'Pu Shu'],
 ].map(([title, sub], i) => ({ id: 'r' + i, kind: 'artist', title, sub }));
 const PLAYLISTS = [
-    ['深夜通勤', 48], ['雨の日に', 31], ['写代码', 112], ['City Pop 入门', 60], ['周末下午', 27], ['跑步 170 BPM', 44],
-].map(([title, n], i) => ({ id: 'p' + i, kind: 'playlist', title, sub: '我的歌单', count: n }));
-const BADGE = { track: '歌曲', album: '专辑', artist: '歌手', playlist: '歌单' };
-// 混合墙（首页 / 歌手页 / 搜索）的大致比例：歌曲一半，其余三种分。
+    ['深夜通勤', 48], ['雨の日に', 31], ['寫程式碼', 112], ['City Pop 入門', 60], ['周末下午', 27], ['跑步 170 BPM', 44],
+].map(([title, n], i) => ({ id: 'p' + i, kind: 'playlist', title, sub: '我的歌單', count: n }));
+const BADGE = { track: '歌曲', album: '專輯', artist: '歌手', playlist: '歌單' };
+// 混合牆（首頁 / 歌手頁 / 搜索）的大致比例：歌曲一半，其余三种分。
 const POOL = [...TRACKS, ...TRACKS, ...ALBUMS, ...ALBUMS, ...ARTISTS, ...ARTISTS, ...PLAYLISTS];
 const NOW_PLAYING = 't1';
 
-// ---- 程序生成的封面 / 人像（替代真图）----
+// ---- 程序生成的封面 / 人像（替代真圖）----
 const covers = new Map();
 function rng(seed) {
     let s = seed >>> 0 || 1;
     return () => ((s = Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x6d2b79f5 >>> 0) / 4294967296);
 }
-// 按条目 id 画一张 320px 的假封面，同时算出平均色（「取自头像」的双色调用它）。
+// 按條目 id 畫一張 320px 的假封面，同時算出平均色（「取自頭像」的雙色呼叫它）。
 function coverFor(item) {
     if (covers.has(item.id)) return covers.get(item.id);
     const S = 320, cv = document.createElement('canvas');
@@ -320,7 +320,7 @@ function coverFor(item) {
     covers.set(item.id, entry);
     return entry;
 }
-// 平均色 → 同色相、提饱和提亮度的一色，当双色调的亮端（每位歌手一色，但处理方式统一）。
+// 平均色 → 同色相、提飽和提亮度的一色，當雙色調的亮端（每位歌手一色，但處理方式統一）。
 function photoLight([r, g, b]) {
     r /= 255; g /= 255; b /= 255;
     const max = Math.max(r, g, b), min = Math.min(r, g, b);
@@ -333,7 +333,7 @@ function photoLight([r, g, b]) {
     return `hsl(${Math.round(h)} 62% 66%)`;
 }
 
-// ---- 选项 ----
+// ---- 選項 ----
 const opts = { mode: 'kinds', spine: 'cover', spineW: '18', spineText: 'count', playlist: 'spine', duo: 'photo', theme: 'midnight', tint: 'off', unsel: 'off', zoom: innerWidth < 640 ? 0.52 : innerWidth < 1100 ? 0.64 : 0.76 };
 
 function tileEl(item, rect, hv) {
@@ -375,7 +375,7 @@ function tileEl(item, rect, hv) {
     const strong = poster.querySelector('strong');
     strong.style.fontSize = fs + 'px';
     strong.textContent = item.title;
-    // 书脊上已经写了曲目数，副标题只留「歌手 · 年份」；现状下把曲目数拼回副标题。
+    // 書脊上已經寫了曲目數，副標題只留「歌手 · 年份」；現狀下把曲目數拼回副標題。
     poster.querySelector('small').textContent = item.count && !hasSpine ? `${item.sub} · ${item.count} 首` : item.sub;
     return el;
 }
@@ -393,7 +393,7 @@ function blockEl(c, r) {
     return el;
 }
 
-// ---- 相机 ----
+// ---- 相機 ----
 const field = document.getElementById('field'), world = document.getElementById('world');
 const cam = { x: BLOCK_W * .2, y: BLOCK_H * .15 };
 const blocks = new Map();
@@ -425,7 +425,7 @@ field.addEventListener('pointerup', e => {
     field.classList.remove('dragging');
     const moved = drag?.moved; drag = null;
     if (moved) return;
-    // pointer capture 让 target 变成 field，按坐标找真正点到的磁贴。
+    // pointer capture 讓 target 變成 field，按座標找真正點到的磁貼。
     const tile = document.elementFromPoint(e.clientX, e.clientY)?.closest('.tile:not(.is-wall)');
     focused?.classList.remove('is-focused');
     focused = tile && tile !== focused ? tile : null;
@@ -450,7 +450,7 @@ function syncPanel() {
     zoom.value = opts.zoom; zoomOut.textContent = Math.round(opts.zoom * 100) + '%';
 }
 panel.addEventListener('click', e => {
-    if (e.target.matches('[data-collapse]')) { panel.classList.toggle('min'); e.target.textContent = panel.classList.contains('min') ? '展开' : '收起'; return; }
+    if (e.target.matches('[data-collapse]')) { panel.classList.toggle('min'); e.target.textContent = panel.classList.contains('min') ? '展開' : '收起'; return; }
     const b = e.target.closest('.seg button'); if (!b) return;
     const key = b.parentElement.dataset.opt;
     opts[key] = b.dataset.v;

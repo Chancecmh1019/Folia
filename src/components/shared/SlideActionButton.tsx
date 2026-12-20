@@ -27,12 +27,12 @@ export interface SlideActionButtonProps {
     onSlide: () => void;
     isDaylight: boolean;
     accentColor: string;
-    /** 拖满时按钮变成强调色底，上面图标的颜色（缺省白色；强调色可能本身就很浅，例如墙面工具按钮读 --text-on-accent）。 */
+    /** 拖滿時按鈕變成強調色底，上面圖示的顏色（預設白色；強調色可能本身就很淺，例如牆面工具按鈕讀 --text-on-accent）。 */
     accentForeground?: string;
     disabled?: boolean;
     /**
-     * 挂在紧凑档进度条胶囊的右端（progress-bar v3）：缩成 40、不再半藏在窗口边上、去掉自己的底色
-     * （胶囊的玻璃就是它的底），也没有左滑那一下（滑轨会横在胶囊上），只剩点按。位置由调用方平移。
+     * 掛在緊湊檔進度條膠囊的右端（progress-bar v3）：縮成 40、不再半藏在視窗邊上、去掉自己的底色
+     * （膠囊的玻璃就是它的底），也沒有左滑那一下（滑軌會橫在膠囊上），只剩點按。位置由呼叫方平移。
      */
     docked?: boolean;
     /** Touch-first surfaces keep the full target inset, including when docked. */
@@ -197,7 +197,7 @@ export const SlideActionButton: React.FC<SlideActionButtonProps> = ({
                 type="button"
                 disabled={disabled}
                 onPointerDown={(event) => {
-                    // 挂在胶囊上（docked）时没有滑动，按下就是一次普通的点按。
+                    // 掛在膠囊上（docked）時沒有滑動，按下就是一次普通的點按。
                     if (disabled || docked) return;
                     gestureRef.current = { startX: event.clientX, startY: event.clientY, triggered: false };
                     suppressClickRef.current = false;

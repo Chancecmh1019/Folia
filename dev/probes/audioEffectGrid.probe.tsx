@@ -9,13 +9,13 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/audioEffectGrid.probe.tsx
 
 /**
- * 效果链滑块，主要用来看「噪声」标注。
+ * 效果鏈滑塊，主要用來看「噪聲」標註。
  *
- * 九个滑块里只有两个会自己发出声音——黑胶噪声和比特降质。这两个被当成故障报过：
- * 在安静的前奏上，它们听起来就是「这版本坏了」，而不是「我开了个效果器」。标注要
- * 在滑块还没推上去的时候就看得见，所以中性和激活两种状态都得检查。
+ * 九個滑塊裡只有兩個會自己發出聲音——黑膠噪聲和位元降質。這兩個被當成故障報過：
+ * 在安靜的前奏上，它們聽起來就是「這版本壞了」，而不是「我開了個效果器」。標註要
+ * 在滑塊還沒推上去的時候就看得見，所以中性和啟用兩種狀態都得檢查。
  *
- * 两种主题都挂出来，是因为激活时标注用的是强调色（--st-accent），亮色和暗色下是两个值。
+ * 兩種主題都掛出來，是因為啟用時標註用的是強調色（--st-accent），亮色和暗色下是兩個值。
  */
 const PRESETS = ['flat', 'lofi', 'radio', 'vocal'] as const;
 
@@ -44,8 +44,8 @@ const AudioEffectGridProbe: React.FC = () => {
                     <div
                         key={String(isDaylight)}
                         data-probe-daylight={String(isDaylight)}
-                        // 效果链用设置窗口的共用变量画，文字颜色、颜色和动效变量平时由对话框外框给，探针里自己给；
-                        // 宽度和对话框里那一块一样，所以也是三列。
+                        // 效果鏈用設定視窗的共用變數畫，文字顏色、顏色和動效變數平時由對話方塊外框給，探針裡自己給；
+                        // 寬度和對話方塊裡那一塊一樣，所以也是三列。
                         className="st-window w-full max-w-[864px] rounded-2xl bg-[var(--st-win)] p-4 text-[color:var(--st-t1)]"
                         style={{
                             ['--text-primary' as string]: theme.primaryColor,

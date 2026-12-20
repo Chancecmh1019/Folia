@@ -7,14 +7,14 @@ import type { PerfCheckProcessMemory, PerfCheckSettings } from './components/per
 declare global {
   const __COMMIT_HASH__: string;
   const __GIT_BRANCH__: string;
-  /** 构建来源仓库（owner/repo），拿不到时为 'unknown'。 */
+  /** 建置來源儲存庫（owner/repo），拿不到時為 'unknown'。 */
   const __BUILD_REPO__: string;
-  /** 十六进制短 commit，拿不到时为 'dev'。 */
+  /** 十六進位制短 commit，拿不到時為 'dev'。 */
   const __BUILD_COMMIT__: string;
   const __BUILD_SOURCE_SHA__: string | null;
-  /** 构建类别 official / self-hosted / unofficial（见 dev/build/buildIdentity.mjs）。 */
+  /** 建置類別 official / self-hosted / unofficial（見 dev/build/buildIdentity.mjs）。 */
   const __BUILD_KIND__: string;
-  /** 自部署平台 docker / cloudflare；其他类别为空串。 */
+  /** 自部署平臺 docker / cloudflare；其他類別為空串。 */
   const __BUILD_HOST__: string;
   const __APP_VERSION__: string;
   const __APP_VERSION_LABEL__: string;
@@ -37,9 +37,9 @@ declare global {
       /** Whether this managed host can create a QQ playback session, not whether a track is playable. */
       qqPlaybackLoginConfigured?: boolean;
       musicApiBases?: Partial<Record<'qq' | 'kugou', string>>;
-      /** Docker gateway 注入 'docker'；其他部署不带这个字段。 */
+      /** Docker gateway 注入 'docker'；其他部署不帶這個欄位。 */
       deployment?: 'docker';
-      /** 部署者配置的外部网页音源（gateway 按 FOLIA_EXTRA_SOURCES 生成）；读法见 services/onlineMusic/web/externalWebSourceConfig.ts。 */
+      /** 部署者配置的外部網頁音源（gateway 按 FOLIA_EXTRA_SOURCES 生成）；讀法見 services/onlineMusic/web/externalWebSourceConfig.ts。 */
       webSources?: Array<{ module: string; apiBase: string }>;
     };
   }
@@ -108,8 +108,8 @@ declare global {
     relay?: 'refused' | 'failed';
   }
 
-  // 内嵌后端的诊断快照（electron/loginBackendIpc.cjs 的 get-login-diagnostics）。报告会原样贴进 issue；
-  // 界面已告知用户其中包含哪些数据，登录凭据（cookie、token）的值不在其中。
+  // 內嵌後端的診斷快照（electron/loginBackendIpc.cjs 的 get-login-diagnostics）。報告會原樣貼進 issue；
+  // 介面已告知使用者其中包含哪些資料，登入憑據（cookie、token）的值不在其中。
 
   interface ElectronAppEnvironment {
     version: string;
@@ -123,11 +123,11 @@ declare global {
     locale: string | null;
     timeZone: string | null;
     uptimeSec: number;
-    /** safeStorage 的状态；Linux 上 backend 为 basic_text 时要加密保存登录的凭据仓库会拒绝保存登录态。 */
+    /** safeStorage 的狀態；Linux 上 backend 為 basic_text 時要加密儲存登入的憑據儲存庫會拒絕儲存登入態。 */
     credentialStore: { encryptionAvailable?: boolean; backend?: string | null; error?: string } | null;
   }
 
-  /** 拉起后端的一步（音源模组 main/backendLifecycle.cjs 的 createStartupRecorder）。 */
+  /** 拉起後端的一步（音源模組 main/backendLifecycle.cjs 的 createStartupRecorder）。 */
   interface ElectronBackendStartupStep {
     id: string;
     startedAt: number;
@@ -149,7 +149,7 @@ declare global {
     message: string;
   }
 
-  /** 一次出站请求的连接过程（electron/networkRecorder.cjs）。 */
+  /** 一次出站請求的連線過程（electron/networkRecorder.cjs）。 */
   interface ElectronNetworkConnection {
     at?: number;
     tag?: string | null;
@@ -171,8 +171,8 @@ declare global {
   }
 
   /**
-   * get-login-diagnostics 的回答：宿主补的应用环境与连接记录，加上登记的后端自己的 getDiagnostics()。后端都在音源模组里，
-   * 各家快照的其余字段由模组自己解读（在模组自己的 sources/<id>/ 里）。
+   * get-login-diagnostics 的回答：宿主補的應用環境與連線記錄，加上登記的後端自己的 getDiagnostics()。後端都在音源模組裡，
+   * 各家快照的其餘欄位由模組自己解讀（在模組自己的 sources/<id>/ 裡）。
    */
   interface ElectronLoginDiagnostics {
     providerId: string;
@@ -759,13 +759,13 @@ declare global {
       ) => Promise<{ beat: Float32Array[]; downbeat: Float32Array[] } | null>;
       /**
        * The WebGPU export of Beat This! (fp16 tensors + manifest, one file), read by the main process.
-       * final0, shipped with the app, which automix and 智能动感模式 both run. Null when absent.
+       * final0, shipped with the app, which automix and 智慧動感模式 both run. Null when absent.
        */
       getBeatThisGpuWeights?: (model?: 'beat_this') => Promise<{
         weights: Uint8Array<ArrayBuffer>;
         manifest: import('./services/analysis/beatThisWgsl/runtime').BeatThisWgslManifest;
       } | null>;
-      /** htdemucs' WebGPU export, shipped with the app, for the drum stem of 智能动感模式; null when absent. */
+      /** htdemucs' WebGPU export, shipped with the app, for the drum stem of 智慧動感模式; null when absent. */
       getHtdemucsGpuWeights?: () => Promise<{
         weights: Uint8Array<ArrayBuffer>;
         manifest: import('./services/analysis/htdemucsWgsl/runtime').HtdemucsWgslManifest;
@@ -875,7 +875,7 @@ declare global {
       setWallpaperHitRegions?: (rects: Array<{ left: number; top: number; width: number; height: number }>) => void;
       setPlaybackDisplaySleepBlockingActive: (active: boolean) => Promise<boolean>;
       /**
-       * The 后台节流 switch for the main window: `active` while it is on and not standing down
+       * The 後臺節流 switch for the main window: `active` while it is on and not standing down
        * (wallpaper, video export, OBS browser source); `hidden` while it is and the window is
        * minimised or hidden to the tray.
        */
@@ -945,9 +945,9 @@ declare global {
           use?: 'fallback';
         },
       ) => Promise<ElectronLyricProxyResponse>;
-      /** 内嵌后端（音源模组 api.diagnostics 登记的）的诊断快照；没有内嵌后端的 provider 回 null。 */
+      /** 內嵌後端（音源模組 api.diagnostics 登記的）的診斷快照；沒有內嵌後端的 provider 回 null。 */
       getLoginDiagnostics?: (providerId: string) => Promise<ElectronLoginDiagnostics | null>;
-      /** 扫码登录失败后的主动自检（electron/loginSelfCheck.cjs）。 */
+      /** 掃碼登入失敗後的主動自檢（electron/loginSelfCheck.cjs）。 */
       runLoginSelfCheck?: (providerId: string) => Promise<import('./types/onlineMusic').LoginSelfCheckResult | null>;
       minimizeWindow: () => Promise<boolean>;
       toggleMaximizeWindow: () => Promise<boolean>;
@@ -977,9 +977,9 @@ declare global {
       setKeyCaptureActive?: (active: boolean) => void;
       getMainWindowClickThroughEnabled: () => Promise<boolean>;
       setMainWindowClickThroughEnabled: (enabled: boolean) => Promise<boolean>;
-      /** 界面缩放：只缩放调用它的这个窗口（0.25–5，超出的不理）。 */
+      /** 介面縮放：只縮放呼叫它的這個視窗（0.25–5，超出的不理）。 */
       setPageZoomFactor: (factor: number) => void;
-      /** 这个窗口现在的缩放倍数（也算上默认菜单的 Ctrl+=/-/0 改过的）。 */
+      /** 這個視窗現在的縮放倍數（也算上預設選單的 Ctrl+=/-/0 改過的）。 */
       getPageZoomFactor: () => number;
       // Optional: a web page with a stand-in `window.electron` (tests, previews) has no such method.
       setMainWindowClickThroughUnlockHover?: (active: boolean, viewportWidth?: number, coordinates?: { screenX: number; clientX: number }, side?: 'left' | 'right') => Promise<boolean>;
@@ -1115,11 +1115,11 @@ declare global {
         onModRpcMessage: (callback: (message: ModRpcMessage) => void) => () => void;
         onModSecretChanged: (callback: (change: ModSecretChange) => void) => () => void;
       };
-      /** HiFi 原生直通后端（mpv 子进程）。只在桌面版存在。 */
+      /** HiFi 原生直通後端（mpv 子程序）。只在桌面版存在。 */
       hifi?: {
         getRuntimeStatus: () => Promise<import('./types/hifi').HifiRuntimeStatus>;
         detectRuntime: () => Promise<import('./types/hifi').HifiRuntimeStatus>;
-        /** 弹系统文件框选 mpv 可执行文件；取消时为 null。 */
+        /** 彈系統檔案框選 mpv 執行檔；取消時為 null。 */
         pickRuntimePath: () => Promise<string | null>;
         installRuntime: () => Promise<import('./types/hifi').HifiInstallResult>;
         cancelInstall: () => Promise<void>;
@@ -1134,14 +1134,14 @@ declare global {
         preloadNext: (request: import('./types/hifi').HifiLoadRequest) => Promise<boolean>;
         clearNext: () => Promise<void>;
         getSnapshot: () => Promise<import('./types/hifi').HifiEngineState>;
-        /** Linux：用 pw-dump 读 mpv 那路流在 PipeWire 里的去向；不是 PipeWire、没有 pw-dump、找不到流时为 null。 */
+        /** Linux：用 pw-dump 讀 mpv 那路流在 PipeWire 裡的去向；不是 PipeWire、沒有 pw-dump、找不到流時為 null。 */
         probeOutput: () => Promise<import('./types/hifi').HifiOutputProbe | null>;
         respondRead: (readId: string, response: import('./types/hifi').HifiReadResponse) => Promise<void>;
-        /** Linux：HiFi 在放时主进程登记的 MPRIS 的状态；active 为假时交还总线名。别的平台没有处理方。 */
+        /** Linux：HiFi 在放時主程序登記的 MPRIS 的狀態；active 為假時交還匯流排名。別的平臺沒有處理方。 */
         setMprisState?: (state: import('./types/hifi').HifiMprisState) => Promise<void>;
         setMprisArtwork?: (trackKey: string, artwork: import('./types/hifi').HifiMprisArtwork | null) => Promise<void>;
         onMprisCommand?: (callback: (command: import('./types/hifi').HifiMprisCommand) => void) => () => void;
-        /** HiFi 在放时主进程登记 MPRIS 成没成（每次推送后报）；没成时页面退回静音保活。 */
+        /** HiFi 在放時主程序登記 MPRIS 成沒成（每次推送後報）；沒成時頁面退回靜音保活。 */
         onMprisStatus?: (callback: (status: import('./types/hifi').HifiMprisStatus) => void) => () => void;
         onState: (callback: (state: import('./types/hifi').HifiEngineState) => void) => () => void;
         onClock: (callback: (update: import('./types/hifi').HifiClockUpdate) => void) => () => void;

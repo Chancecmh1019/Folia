@@ -1,8 +1,8 @@
 import type { LyricRenderQuality, SubtitleContentMode, SubtitleOverlayLayout, Theme, VisualizerMode } from '../types';
 import type { VisualizerTuningBundle } from '../components/visualizer/tuningRegistry';
 import type { VisualizerBackgroundConfig } from '../components/visualizer/backgrounds/definition';
-// OBS 覆盖层不加载 mods（initModVisualizers 需要 Electron 桥接，web 上是 no-op），
-// 所以短码里的模式只可能是内建的。
+// OBS 覆蓋層不載入 mods（initModVisualizers 需要 Electron 橋接，web 上是 no-op），
+// 所以短碼裡的模式只可能是內建的。
 import { DEFAULT_VISUALIZER_MODE, isBuiltinVisualizerMode } from '../types/visualizerModes';
 import { decompressConfig } from './appearanceCodec';
 import { parseSubtitleOverlayLayout } from './lyrics/subtitleOverlayLayout';
@@ -57,7 +57,7 @@ export interface ObsWebAppearance {
   subtitleOverlayBackground?: boolean;
   subtitleUpcomingLyricsBlur?: boolean;
   subtitleOverlayOpacity?: number;
-  /** 歌词画布的分辨率与抗锯齿；配置码里没有时是 undefined，OBS 页面用默认。 */
+  /** 歌詞畫布的解析度與抗鋸齒；配置碼裡沒有時是 undefined，OBS 頁面用預設。 */
   lyricRenderQuality?: LyricRenderQuality;
   showHarmonySubtitle?: boolean;
   harmonySubtitleBackground?: boolean;
@@ -113,7 +113,7 @@ interface BuildAppearanceOptions {
   themeMode?: ObsThemeMode | null;
 }
 
-/** 配置码里的歌词画布分辨率与抗锯齿，读成合法值；没有这一项是 undefined（OBS 页面用默认）。 */
+/** 配置碼裡的歌詞畫布解析度與抗鋸齒，讀成合法值；沒有這一項是 undefined（OBS 頁面用預設）。 */
 const readLyricRenderQuality = (decoded: unknown): LyricRenderQuality | undefined => {
   const raw = decoded && typeof decoded === 'object' ? (decoded as { lyricRenderQuality?: unknown }).lyricRenderQuality : undefined;
   return raw ? normalizeLyricRenderQuality(raw) : undefined;
@@ -189,7 +189,7 @@ export function buildObsAppearanceFromShortcode(
     subtitleOverlayBackground: decoded?.subtitleOverlayBackground,
     subtitleUpcomingLyricsBlur: decoded?.subtitleUpcomingLyricsBlur,
     subtitleOverlayOpacity: decoded?.subtitleOverlayOpacity,
-    // 配置码可能是手改的 JSON：读成合法值再交出去（渲染器直接用它算像素密度）
+    // 配置碼可能是手改的 JSON：讀成合法值再交出去（渲染器直接用它算畫素密度）
     lyricRenderQuality: readLyricRenderQuality(decoded),
     showHarmonySubtitle: decoded?.showHarmonySubtitle,
     harmonySubtitleBackground: decoded?.harmonySubtitleBackground,

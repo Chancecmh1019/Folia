@@ -16,7 +16,7 @@ import { BASELINE_COMMAND, LARGE_VIEWPORT, NOISE_SCENARIOS, OUTSIDE_LOAD, SCENAR
 // page that only says how to take the baseline. A folder without `_run.json`, or with a run in it
 // that did not finish, is said so at the top of the table.
 //
-// The graphics-card classes come from claude-notes/perf/显卡换算.md (figures collected from search
+// The graphics-card classes come from claude-notes/perf/顯示卡換算.md (figures collected from search
 // summaries and marked unverified there): this file only applies that table's lines.
 
 const PROFILE_ORDER = ['laptop', 'old', 'host'];
@@ -29,7 +29,7 @@ const LIMIT_WORDS = { processors: '处理器', 'held processors': '限定的核'
 /** A scenario that ran at less than this share of its profile's empty-page frame rate is marked: its per-frame numbers do not compare with full-rate rows. */
 const FULL_RATE_SHARE = 0.95;
 
-/** The lines of 显卡换算.md: the share of this RTX 4090 at 1920x1080 and 60 frames a second that each class of graphics can carry. */
+/** The lines of 顯示卡換算.md: the share of this RTX 4090 at 1920x1080 and 60 frames a second that each class of graphics can carry. */
 const GRAPHICS_CLASSES = [
     [1, 'UHD 620 一档的老核显'],
     [2, 'UHD 770'],

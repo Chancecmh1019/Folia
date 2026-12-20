@@ -48,14 +48,14 @@ import { probeSwitchCleanup } from './probeSwitchCleanup';
 import type { AccountProbeApi } from './probeApi';
 
 // dev/probes/accountBehavior/useAccountProbeHarness.ts
-// 账户探针的「假 App」，分两段：
-// - useAccountProbeEnvironment：挂载时把内置 provider 换成六个假 provider、种好账户与当前平台（假网易的本地后端
-//   也在 fakeAuthProviders 里），卸载时全部还原；就绪前不渲染首页（平台 hook 第一次跑时 provider 必须已经注册，
-//   否则它会把当前平台回退成 netease 并写进 localStorage）。
-// - useAccountProbeModel：按 App 的方式装出 HomeViewModel——真实的账户 controller（useLibraryAccountController，
-//   登出表与 App 同形、只记账，切换清理是应用的端口外包一层记账；读账号走默认装配 omni.readAccount），交给真实的
-//   Home（registry 解析出的网格首页 Grid3D）；登录画在共用的登录窗口里（src/components/login 的 LoginHost，
-//   由 accountBehavior.probe.tsx 照 App 挂一个）；同时安装 window.__accountProbe。
+// 賬戶探針的「假 App」，分兩段：
+// - useAccountProbeEnvironment：掛載時把內建 provider 換成六個假 provider、種好賬戶與當前平臺（假網易的本地後端
+//   也在 fakeAuthProviders 裡），解除安裝時全部還原；就緒前不渲染首頁（平臺 hook 第一次跑時 provider 必須已經註冊，
+//   否則它會把當前平臺回退成 netease 並寫進 localStorage）。
+// - useAccountProbeModel：按 App 的方式裝出 HomeViewModel——真實的賬戶 controller（useLibraryAccountController，
+//   登出表與 App 同形、只記賬，切換清理是應用的埠外包一層記賬；讀賬號走預設裝配 omni.readAccount），交給真實的
+//   Home（registry 解析出的網格首頁 Grid3D）；登入畫在共用的登入窗口裡（src/components/login 的 LoginHost，
+//   由 accountBehavior.probe.tsx 照 App 掛一個）；同時安裝 window.__accountProbe。
 
 const ACTIVE_PROVIDER_STORAGE_KEY = 'active_online_provider_id';
 
@@ -75,7 +75,7 @@ const seedAccount = (providerId: string, status: 'authenticated' | 'anonymous'):
     });
 };
 
-/** 装好探针环境；返回是否就绪。 */
+/** 裝好探針環境；返回是否就緒。 */
 export const useAccountProbeEnvironment = (): boolean => {
     const [ready, setReady] = useState(false);
 
@@ -89,7 +89,7 @@ export const useAccountProbeEnvironment = (): boolean => {
         const previousAccounts = accountStore.accounts;
         const previousProviderId = accountStore.activeProviderId;
         const previousStoredProviderId = localStorage.getItem(ACTIVE_PROVIDER_STORAGE_KEY);
-        // 直接 setState，不走 setActiveProviderId：后者写 localStorage（切换时平台照常会写，卸载时还原）。
+        // 直接 setState，不走 setActiveProviderId：後者寫 localStorage（切換時平臺照常會寫，解除安裝時還原）。
         useOnlineProviderAccountStore.setState({ accounts: {}, activeProviderId: ACCOUNT_INITIAL_ACTIVE });
         ACCOUNT_PROVIDERS.forEach(rule => {
             if (rule.initial) seedAccount(rule.id, rule.initial);
@@ -113,11 +113,11 @@ export const useAccountProbeEnvironment = (): boolean => {
     return ready;
 };
 
-// ---- 宿主注入给账户 controller 的表：与 App 的同形（退出、退出前的那一问、播放器端口），只记账 ----
-// 读账号不由宿主注入：controller 走默认装配（omni.readAccount），落到假 provider 的 getLoginStatus，
-// 那里记 refresh、按 failRefresh 的编排失败（fakeAuthProviders.ts）。
+// ---- 宿主注入給賬戶 controller 的表：與 App 的同形（退出、退出前的那一問、播放器埠），只記賬 ----
+// 讀賬號不由宿主注入：controller 走預設裝配（omni.readAccount），落到假 provider 的 getLoginStatus，
+// 那裡記 refresh、按 failRefresh 的編排失敗（fakeAuthProviders.ts）。
 
-// 宿主登出：先记一笔，再走 omni.logout 和清账户（酷狗等 provider 的登出还会清自己的完整登录态）。
+// 宿主登出：先記一筆，再走 omni.logout 和清賬戶（酷狗等 provider 的登出還會清自己的完整登入態）。
 const logoutProbeAccount = async (providerId: OnlineProviderId): Promise<void> => {
     recordAccountCall({ op: 'host-logout', providerId });
     await omni.signOutAccount(providerId);
@@ -154,7 +154,7 @@ export type AccountProbeModel = {
     accountTabVisible: boolean;
 };
 
-/** 首页模型（交给真实的 Home）、账户 controller 与账户面板开关；同时安装 window.__accountProbe。 */
+/** 首頁模型（交給真實的 Home）、賬戶 controller 與賬戶面板開關；同時安裝 window.__accountProbe。 */
 export const useAccountProbeModel = (): AccountProbeModel => {
     const [localMusicState, setLocalMusicState] = useState<HomeLocalMusicState>(INITIAL_LOCAL_STATE);
     const [accountTabVisible, setAccountTabVisible] = useState(false);

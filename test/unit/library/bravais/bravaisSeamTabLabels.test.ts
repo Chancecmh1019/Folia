@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { abbreviateSeamTabLabel, abbreviateSeamTabLabels } from '@/library/suites/bravais/bravaisSeamTabLabels';
 
 // test/unit/library/bravais/bravaisSeamTabLabels.test.ts
-// fb2：首页窄缝页签放不下全名时的「一个字」短形——从已翻译的全名推，三份 locale 的页签都分得开。
+// fb2：首頁窄縫頁籤放不下全名時的「一個字」短形——從已翻譯的全名推，三份 locale 的頁籤都分得開。
 
 describe('abbreviateSeamTabLabels', () => {
     it('takes the first character of each Chinese tab', () => {
@@ -22,12 +22,12 @@ describe('abbreviateSeamTabLabels', () => {
     });
 
     it('looks further along when the first letters are the same too, so two tabs never read alike', () => {
-        // 首页两级页签的一级：Folia 和英文的「本地」（Folder）前三个字母相同。
+        // 首頁兩級頁籤的一級：Folia 和英文的「本地」（Folder）前三個字母相同。
         expect(abbreviateSeamTabLabels(['Folia', 'NetEase', 'Folder', 'Navi'])).toEqual(['Fi', 'Ne', 'Fd', 'Na']);
         expect(abbreviateSeamTabLabels(['Folia', 'Probe', 'Folder'])).toEqual(['Fi', 'P', 'Fd']);
-        // 一个是另一个的开头：短的那个只剩首字，仍然分得开。
+        // 一個是另一個的開頭：短的那個只剩首字，仍然分得開。
         expect(abbreviateSeamTabLabels(['Fol', 'Folder'])).toEqual(['F', 'Fd']);
-        // 全名相同时分不开，各取前两个字。
+        // 全名相同時分不開，各取前兩個字。
         expect(abbreviateSeamTabLabels(['Folia', 'Folia'])).toEqual(['Fo', 'Fo']);
     });
 });

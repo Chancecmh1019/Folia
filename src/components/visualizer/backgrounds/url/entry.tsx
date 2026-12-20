@@ -11,7 +11,7 @@ export default defineVisualizerBackground({
     order: 40,
     labelKey: 'options.visualizerBackgroundModeUrl',
     labelFallback: 'Embed',
-    // 嵌入：网页框
+    // 嵌入：網頁框
     glyph: (
         <>
             <rect x="3.5" y="5" width="17" height="14" rx="2" />
@@ -21,7 +21,7 @@ export default defineVisualizerBackground({
     command: {
         title: 'Background: Embedded Background',
         description: 'Switch background to embedded webpage mode',
-        keywords: ['embedded background', 'embed background', 'background embed', 'background url', 'url background', 'url', 'webpage', '嵌入背景', '网页背景', '背景切换到 嵌入背景', '背景切换到嵌入背景'],
+        keywords: ['embedded background', 'embed background', 'background embed', 'background url', 'url background', 'url', 'webpage', '嵌入背景', '網頁背景', '背景切換到 嵌入背景', '背景切換到嵌入背景'],
     },
     render: ({ config }) => (
         <UrlBackgroundLayer

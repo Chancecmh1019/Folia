@@ -13,7 +13,7 @@ import { isConsoleCaptureEnabled, setConsoleCaptureEnabled, subscribeToConsoleLo
 import { Button, Group, Keys, Reveal, Row, Segmented, Toggle, option, useSettingsKitTheme, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 
 // src/components/modal/settings/pages/DeveloperPage.tsx
-// The 开发者 page: the debug module's switches. Two recordings, each with a switch for whether
+// The 開發者 page: the debug module's switches. Two recordings, each with a switch for whether
 // anything is kept at all and, under it, whether what is kept is also written to a file: the
 // session log (with the log itself to read, filter and copy) and the memory monitor. The packaged
 // desktop app has no console, so this page and the two shortcuts printed on it are the way in.
@@ -75,7 +75,7 @@ const DeveloperPage: React.FC = () => {
             </Row>
             {/* No samples are taken with the monitor off, so no file is written and no interval runs. */}
             <Reveal when={debug.memoryMonitorEnabled}>
-                {/* Named by `label`, not an option: the search already lists 写入本地文件 once, for the row above. */}
+                {/* Named by `label`, not an option: the search already lists 寫入本地檔案 once, for the row above. */}
                 <Row sub desktopOnly label={t('options.debugLogsToFile')} hint={filePath(debug.memoryFile ?? debug.logsRoot)}>
                     <Button icon={FolderOpen} tip={t('options.debugLogsOpenFolder')} onClick={() => void openDebugLogsFolder('memory')} />
                     <Segmented

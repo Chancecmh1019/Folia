@@ -1,6 +1,6 @@
 // .github/scripts/triage/bin/triage-stale.mjs
-// triage-stale workflow 的入口（每天一次）：needs-info 超期、长期无活动、stale 超期，
-// 以及熔断解除后补跑带 `bot: rate-limited` 的 issue。
+// triage-stale workflow 的入口（每天一次）：needs-info 超期、長期無活動、stale 超期，
+// 以及熔斷解除後補跑帶 `bot: rate-limited` 的 issue。
 
 import { loadConfig, loadPrompts, loadTemplateLines, modeFromEnv } from '../io/context.mjs';
 import { createDeepSeek } from '../io/deepseek.mjs';
@@ -26,7 +26,7 @@ const day = offset => new Date(now - offset * DAY_MS).toISOString().slice(0, 10)
 const plans = [];
 const notices = [];
 
-// search 只做粗筛：updated_at 只会比最后一次人类活动更晚，所以 `updated:<` 不会漏掉真正陈旧的条目。
+// search 只做粗篩：updated_at 只會比最後一次人類活動更晚，所以 `updated:<` 不會漏掉真正陳舊的條目。
 const queries = [
     'is:open label:needs-info',
     'is:open label:needs-rewrite',
@@ -49,7 +49,7 @@ for (const raw of [...seen.values()].sort((a, b) => a.number - b.number)) {
     if (mode === 'live' && !isEmptyPlan(plan)) await executePlan(gh, plan, config, { comments });
 }
 
-// 补跑熔断期间延后的 LLM 分类；仍处于熔断时 runIssueTriage 会再次跳过 LLM。
+// 補跑熔斷期間延後的 LLM 分類；仍處於熔斷時 runIssueTriage 會再次跳過 LLM。
 if (env.DEEPSEEK_API_KEY) {
     const rateLimited = await gh.searchIssues('is:issue is:open label:"bot: rate-limited"', config.stale.rateLimitedRerunsPerRun);
     const prompts = loadPrompts(config);

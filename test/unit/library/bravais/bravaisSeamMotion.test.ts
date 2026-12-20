@@ -4,8 +4,8 @@ import { resolveSeamContentIdentity } from '@/library/suites/bravais/bravaisSeam
 import type { BravaisLayer } from '@/library/suites/bravais/bravaisLayer';
 
 // test/unit/library/bravais/bravaisSeamMotion.test.ts
-// 缝里的动效词汇（设计稿 §7「缝内的过渡」）：翻牌绕的轴、弹出从锚点那一侧长出来、降低动效时只淡入淡出；
-// 整条缝翻不翻的身份（首页各页签是同一套内容，换页签只翻中段）。
+// 縫裡的動效詞彙（設計稿 §7「縫內的過渡」）：翻牌繞的軸、彈出從錨點那一側長出來、降低動效時只淡入淡出；
+// 整條縫翻不翻的身份（首頁各頁籤是同一套內容，換頁籤只翻中段）。
 
 const layer = (key: string, surface: BravaisLayer['surface']) => ({ key, surface }) as BravaisLayer;
 
@@ -30,21 +30,21 @@ describe('seam motion vocabulary', () => {
     });
 
     it('tells seam contents apart by layer key, home tabs included', () => {
-        // 2026-10-09：首页换页签也整条翻（与原型一致）。
+        // 2026-10-09：首頁換頁籤也整條翻（與原型一致）。
         expect(resolveSeamContentIdentity(layer('home:playlist', 'home'))).not.toBe(resolveSeamContentIdentity(layer('home:local', 'home')));
         expect(resolveSeamContentIdentity(layer('collection:a', 'collection'))).not.toBe(resolveSeamContentIdentity(layer('collection:b', 'collection')));
         expect(resolveSeamContentIdentity(layer('artist:a', 'artist'))).toBe('artist:a');
     });
 
     it('treats the pages of the online group as one seam content', () => {
-        // 2026-11-22：在线组里换歌单 / 电台 / 探索 / 专辑只是二级切换，缝不整条翻。
+        // 2026-11-22：線上組裡換歌單 / 電臺 / 探索 / 專輯只是二級切換，縫不整條翻。
         const online = resolveSeamContentIdentity(layer('home:playlist', 'home'));
         expect(resolveSeamContentIdentity(layer('home:radio', 'home'))).toBe(online);
         expect(resolveSeamContentIdentity(layer('home:albums', 'home'))).toBe(online);
         expect(resolveSeamContentIdentity(layer('home:explore', 'home'))).toBe(online);
         expect(resolveSeamContentIdentity(layer('home:folia', 'home'))).not.toBe(online);
         expect(resolveSeamContentIdentity(layer('home:navidrome', 'home'))).not.toBe(online);
-        // 别的 surface 碰巧叫这个 key 也不算。
+        // 別的 surface 碰巧叫這個 key 也不算。
         expect(resolveSeamContentIdentity(layer('home:radio', 'collection'))).toBe('home:radio');
     });
 });

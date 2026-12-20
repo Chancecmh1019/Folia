@@ -15,23 +15,23 @@ import { findPresentComponent, findPresentComponents, firstHostElement, propsOf,
 import type { ProbeArtistAlbum, ProbeArtistView } from './probeApi';
 
 // dev/probes/libraryBehavior/artistProbeView.ts
-// 歌手页的语义视图（`__libraryProbe.artist()`）与几个歌手页动作。P4.1 起歌手数据在宿主持有的歌手资源里：
-// artist() 找到在场（不在退场中）的歌手页 surface——任何一套 suite 的（registry 里各 suite 解析出的 artist 组件，
-// lazy 组件按 elementType 认）——读宿主交给它的资源（`resource` prop）的快照，再按浏览会话里的筛选词
-// （P4.2 起歌手页的 query 在会话里，键是资源的 key）用 core 的 filterArtistAlbums 算出「当前显示的专辑」，
-// 专辑的链接提示用 core 的 artistAlbumLink（网格专辑卡带的就是它）。网格的面板开合仍从组件树上读（TUI 没有这两个
-// 面板，恒为 false）。签名与 P4.0 相同，status 多了 error。
+// 歌手頁的語義檢視（`__libraryProbe.artist()`）與幾個歌手頁動作。P4.1 起歌手資料在宿主持有的歌手資源裡：
+// artist() 找到在場（不在退場中）的歌手頁 surface——任何一套 suite 的（registry 裡各 suite 解析出的 artist 元件，
+// lazy 元件按 elementType 認）——讀宿主交給它的資源（`resource` prop）的快照，再按瀏覽會話裡的篩選詞
+// （P4.2 起歌手頁的 query 在會話裡，鍵是資源的 key）用 core 的 filterArtistAlbums 算出「當前顯示的專輯」，
+// 專輯的連結提示用 core 的 artistAlbumLink（網格專輯卡帶的就是它）。網格的面板開合仍從元件樹上讀（TUI 沒有這兩個
+// 面板，恆為 false）。簽名與 P4.0 相同，status 多了 error。
 
-/** 歌手页 surface 上探针要读的两个 prop（宿主交给任何 suite 的同一份契约输入）。 */
+/** 歌手頁 surface 上探針要讀的兩個 prop（宿主交給任何 suite 的同一份契約輸入）。 */
 type ArtistViewProps = { collection?: LibraryCollectionDescriptor; resource?: LibraryArtistResource | null };
 
-/** 在场（不在退场中）的歌手页 surface 实例，不论哪套 suite 渲染。 */
+/** 在場（不在退場中）的歌手頁 surface 例項，不論哪套 suite 渲染。 */
 const artistFiber = (): ProbeFiber | null => {
     const components = [...new Set(listLibrarySuites().map(suite => resolveLibrarySurface('artist', suite.id).component))];
     return components.flatMap(component => findPresentComponents(component))[0] ?? null;
 };
 
-/** 在场歌手页的资源（宿主持有的那一个）。 */
+/** 在場歌手頁的資源（宿主持有的那一個）。 */
 export const presentArtistResource = (): LibraryArtistResource | null => (
     propsOf<ArtistViewProps>(artistFiber())?.resource ?? null
 );
@@ -46,7 +46,7 @@ const statusOf = (snapshot: LibraryArtistSnapshot): ProbeArtistView['status'] =>
     return 'ready';
 };
 
-/** 当前在场歌手页的语义视图；没有歌手页时为 null。 */
+/** 當前在場歌手頁的語義檢視；沒有歌手頁時為 null。 */
 export const readArtistView = (): ProbeArtistView | null => {
     const fiber = artistFiber();
     if (!fiber) return null;
@@ -56,7 +56,7 @@ export const readArtistView = (): ProbeArtistView | null => {
     const query = collection ? getLibraryBrowseSession(artistSessionKey(collection, props?.resource)).query : '';
     const detail = snapshot?.status === 'ready' ? snapshot.detail : null;
     const songs = detail ? snapshot!.topSongs : [];
-    // 网格只在有详情时摆卡片；专辑按当前筛选。
+    // 網格只在有詳情時擺卡片；專輯按當前篩選。
     const shownAlbums = detail ? filterArtistAlbums(snapshot!.albums, query ?? '') : [];
     const albums: ProbeArtistAlbum[] = shownAlbums.map(album => {
         const link = artistAlbumLink(album, {
@@ -88,7 +88,7 @@ export const readArtistView = (): ProbeArtistView | null => {
     };
 };
 
-/** 让在场歌手页的资源从头重新加载（与错误态的重试同一个入口）；没有歌手页时返回 false。 */
+/** 讓在場歌手頁的資源從頭重新載入（與錯誤態的重試同一個入口）；沒有歌手頁時返回 false。 */
 export const reloadArtist = (): boolean => {
     const resource = presentArtistResource();
     if (!resource) return false;
@@ -107,9 +107,9 @@ type SidePanelProps = {
 };
 
 /**
- * 打开歌手页上的一张专辑。网格：与点专辑侧栏那一行同一个回调（先把相机挪过去，320ms 后压栈）。TUI：双击那一行
- * （专辑列表是窗口化的，行不在 DOM 里时退回 surface 收到的 onOpenAlbum，链接提示用 core 的 artistAlbumLink——
- * 与 TUI 自己打开专辑时交给宿主的同一份）。
+ * 開啟歌手頁上的一張專輯。網格：與點專輯側欄那一行同一個回撥（先把相機挪過去，320ms 後壓棧）。TUI：雙擊那一行
+ * （專輯列表是視窗化的，行不在 DOM 裡時退回 surface 收到的 onOpenAlbum，連結提示用 core 的 artistAlbumLink——
+ * 與 TUI 自己開啟專輯時交給宿主的同一份）。
  */
 export const openArtistAlbum = (albumId: string): boolean => {
     const fiber = artistFiber();
@@ -139,14 +139,14 @@ export const openArtistAlbum = (albumId: string): boolean => {
     return true;
 };
 
-/** 浏览会话里在场歌手页的语义焦点（条目键 song:… / album:…）；没有歌手页时为 null。 */
+/** 瀏覽會話裡在場歌手頁的語義焦點（條目鍵 song:… / album:…）；沒有歌手頁時為 null。 */
 export const readArtistFocus = (): string | null => {
     const props = propsOf<ArtistViewProps>(artistFiber());
     if (!props?.collection) return null;
     return getLibraryBrowseSession(artistSessionKey(props.collection, props.resource)).focusedEntryKey;
 };
 
-/** 网格歌手页此刻聚焦的那张卡的条目键（头像 / 简介卡或不是网格时为 null）。 */
+/** 網格歌手頁此刻聚焦的那張卡的條目鍵（頭像 / 簡介卡或不是網格時為 null）。 */
 export const readArtistGridFocus = (): string | null => {
     const focused = findPresentComponents(PolaroidCard, artistFiber())
         .map(card => propsOf<{ isFocused?: boolean; item?: { rawTrack?: SongResult; rawCollection?: { id: string | number } } }>(card))
@@ -157,7 +157,7 @@ export const readArtistGridFocus = (): string | null => {
     return null;
 };
 
-/** 打开网格歌手页的专辑侧栏或信息面板（侧栏按钮的回调；标题是一个可点的按钮）；TUI 没有这两个面板，返回 false。 */
+/** 開啟網格歌手頁的專輯側欄或資訊面板（側欄按鈕的回撥；標題是一個可點的按鈕）；TUI 沒有這兩個面板，返回 false。 */
 export const openArtistPanel = (panel: 'side' | 'cut-in'): boolean => {
     const fiber = artistFiber();
     if (!fiber) return false;

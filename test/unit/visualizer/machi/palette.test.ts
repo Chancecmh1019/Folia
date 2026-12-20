@@ -7,8 +7,8 @@ import { getContrastRatio, hexToHsl } from '@/utils/themeColorMath';
 import type { Theme } from '@/types';
 
 // test/unit/visualizer/machi/palette.test.ts
-// 町景调色板：主题色只在限定范围里推场景（品牌三色、屏幕字、天空色相），偏灰主题回退经典配色，亮色主题换白底屏幕；
-// 场景自己的颜色（便利店的墙、自行车……）放进 art，摊平后与共用的颜色一起插值。
+// 町景調色盤：主題色只在限定範圍裡推場景（品牌三色、螢幕字、天空色相），偏灰主題回退經典配色，亮色主題換白底螢幕；
+// 場景自己的顏色（便利店的牆、腳踏車……）放進 art，攤平後與共用的顏色一起插值。
 
 const COLORFUL: Theme = {
     ...DEFAULT_THEME,

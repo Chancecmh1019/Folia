@@ -567,7 +567,7 @@ export const ensureTrackProfile = async (request: ProfileRequest): Promise<void>
             // spectrogram, the beat model - is the expensive part it would be buying for nobody.
             // Asked before the bytes are kept too (from the PR #750 review): a dropped song's bytes would
             // push the current or next song's out of the shared cache.
-            // The whole song, read or downloaded under this file's rules, is kept for 智能动感模式 and
+            // The whole song, read or downloaded under this file's rules, is kept for 智慧動感模式 and
             // the stems (analysis/trackBytes.ts), so neither reads or streams it again. Only kept from
             // here, never taken: this read's download is also the media-cache write above, which a
             // copy handed over from elsewhere would skip.

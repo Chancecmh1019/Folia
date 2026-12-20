@@ -9,8 +9,8 @@ import { getPlaybackSongKey } from '@/utils/appPlaybackGuards';
 import { createCollectionResourceRegistry } from '@/library/core/collection/resource/collectionResourceRegistry.service';
 
 // test/unit/library/core/onlineCollectionResource.test.ts
-// 在线集合资源：读缓存 → 首页 → 后台补页的规则与 GridView 原先一致；请求归属在资源上，
-// 重新加载、版本变化、销毁之后晚到的结果一律作废。依赖全部注入，不碰真实 omni 与 IndexedDB。
+// 線上集合資源：讀快取 → 首頁 → 後臺補頁的規則與 GridView 原先一致；請求歸屬在資源上，
+// 重新載入、版本變化、銷燬之後晚到的結果一律作廢。依賴全部注入，不碰真實 omni 與 IndexedDB。
 
 const TARGET_TIME = 1000;
 const song = (index: number, prefix = 's'): SongResult => ({
@@ -43,7 +43,7 @@ const deferred = <T,>(): Deferred<T> => {
     return { promise, resolve, reject };
 };
 
-/** 让排队的微任务（含多层 await）全部跑完。 */
+/** 讓排隊的微任務（含多層 await）全部跑完。 */
 const settle = async () => {
     for (let i = 0; i < 60; i += 1) await Promise.resolve();
 };
@@ -252,7 +252,7 @@ describe('online collection resource: loading', () => {
         expect(ids(resource.getSnapshot().tracks)).toEqual(ids(all));
         expect(resource.getSnapshot().status).toBe('ready');
         expect(resource.getSnapshot().sync).toEqual({ status: 'none' });
-        // 缓存命中立即提交，补页是后台更新。
+        // 快取命中立即提交，補頁是後臺更新。
         expect(hints).toContain('urgent');
         expect(hints).toContain('background');
     });
@@ -404,12 +404,12 @@ describe('online collection resource: loading', () => {
         await settle();
         expect(resource.getSnapshot()).toMatchObject({ status: 'error', error: { kind: 'generic', message: 'boom' } });
         expect(resource.getSnapshot().tracks).toHaveLength(10);
-        // 手上是整张读完的那份、集合没变：列表仍然是全的；再失败一次也一样。
+        // 手上是整張讀完的那份、集合沒變：列表仍然是全的；再失敗一次也一樣。
         expect(resource.getSnapshot().tracksWhole).toBe(true);
         resource.reload();
         await settle();
         expect(resource.getSnapshot()).toMatchObject({ status: 'error', tracksWhole: true });
-        // 集合版本变了（多了歌）之后的重读失败：手上的那份已知过期，不算全。
+        // 集合版本變了（多了歌）之後的重讀失敗：手上的那份已知過期，不算全。
         resource.ensure(playlist({ trackCount: 11 }), {});
         await settle();
         expect(resource.getSnapshot()).toMatchObject({ status: 'error', tracksWhole: false });
@@ -568,7 +568,7 @@ describe('online collection resource: edit bridge', () => {
         const hints: string[] = [];
         resource.subscribe(() => hints.push(resource.getSnapshot().hint));
         const removal = resource.removeTracks(track => track.id === 's-0');
-        // 不等缓存写完：调用的那一刻就提交了。
+        // 不等快取寫完：呼叫的那一刻就提交了。
         expect(ids(resource.getSnapshot().tracks)).toEqual(['s-1', 's-2', 's-3', 's-4']);
         expect(hints).toEqual(['urgent']);
         await removal;

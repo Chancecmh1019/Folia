@@ -2,9 +2,9 @@ import React, { useId } from 'react';
 import { FRAME_PROPS, type ArtProps } from './playbackEntryViewArt';
 
 // src/components/modal/playback-entry-view/librarySuiteArt.tsx
-// 首启引导第一页（资料库界面）的两张示意图：网格（经典）与 bravais（无限）。
-// 和 playbackEntryViewArt 同一套画法：160×100 的框、`currentColor` 画结构、主题强调色只给选中 / 正在播放的那一块，
-// 两页的卡片因此一眼看得出是同一组。
+// 首啟引導第一頁（資料庫介面）的兩張示意圖：網格（經典）與 bravais（無限）。
+// 和 playbackEntryViewArt 同一套畫法：160×100 的框、`currentColor` 畫結構、主題強調色只給選中 / 正在播放的那一塊，
+// 兩頁的卡片因此一眼看得出是同一組。
 
 const GRID_COLUMNS = 4;
 const GRID_ROWS = 2;
@@ -16,7 +16,7 @@ const GRID_LEFT = (160 - (GRID_COLUMNS * GRID_CARD_WIDTH + (GRID_COLUMNS - 1) * 
 const GRID_TOP = 26;
 const GRID_PLAYING_INDEX = 1;
 
-/** 网格：上面一条搜索栏，下面整齐的封面卡片，每张卡下一行标题——熟悉的卡片网格。 */
+/** 網格：上面一條搜尋欄，下面整齊的封面卡片，每張卡下一行標題——熟悉的卡片網格。 */
 export const GridSuiteArt: React.FC<ArtProps> = ({ accentColor, className }) => (
     <svg viewBox="0 0 160 100" className={className} role="presentation" aria-hidden="true">
         <rect {...FRAME_PROPS} />
@@ -52,9 +52,9 @@ const WALL_LEFT = -8;
 const WALL_TOP = -6;
 const WALL_COLUMNS = 10;
 const WALL_ROWS = 7;
-/** 墙裂开的那道缝所在的列：缝里放这一层的信息，墙在缝两侧继续铺。 */
+/** 牆裂開的那道縫所在的列：縫裡放這一層的資訊，牆在縫兩側繼續鋪。 */
 const WALL_SEAM_COLUMN = 6;
-/** 2×2 的大磁贴（左上角所在的格）；第一块是聚焦着的那首，贴着缝。 */
+/** 2×2 的大磁貼（左上角所在的格）；第一塊是聚焦著的那首，貼著縫。 */
 const WALL_BIG_TILES: ReadonlyArray<readonly [number, number]> = [[4, 2], [1, 1], [7, 0], [7, 4], [0, 4]];
 
 const isCoveredByBigTile = (column: number, row: number) => WALL_BIG_TILES.some(([c, r]) => (
@@ -62,8 +62,8 @@ const isCoveredByBigTile = (column: number, row: number) => WALL_BIG_TILES.some(
 ));
 
 /**
- * bravais：一整面磁贴墙，大小磁贴交错、四边都铺出框外（墙没有尽头），中间裂开一道缝放这一层的信息，
- * 聚焦的那块贴着缝。
+ * bravais：一整面磁貼牆，大小磁貼交錯、四邊都鋪出框外（牆沒有盡頭），中間裂開一道縫放這一層的資訊，
+ * 聚焦的那塊貼著縫。
  */
 export const BravaisSuiteArt: React.FC<ArtProps> = ({ accentColor, className }) => {
     const clipId = `bravais-art-${useId().replace(/:/g, '')}`;

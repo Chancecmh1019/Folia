@@ -152,19 +152,19 @@ describe('onlineMetadataSearchService', () => {
         expect(searchQq).toHaveBeenCalledTimes(1);
     });
 
-    // #1391：本地标题和歌手都有，在线只有同名不同歌手的结果 → 不采纳。
+    // #1391：本地標題和歌手都有，線上只有同名不同歌手的結果 → 不採納。
     it('takes no same-title song by another artist', async () => {
         searchQq.mockResolvedValue(results([{ ...qqSong, artists: [{ id: 1, name: 'Someone Else' }], album: { id: 2, name: 'Other Album' } }]));
         await expect(findAutomaticOnlineMetadataCandidate(song)).resolves.toBeNull();
     });
 
-    // #1395：歌手不同但专辑名相近的同名歌，专辑相似不能顶替歌手。
+    // #1395：歌手不同但專輯名相近的同名歌，專輯相似不能頂替歌手。
     it('takes no same-title song by another artist even from a similar album', async () => {
         searchQq.mockResolvedValue(results([{ ...qqSong, artists: [{ id: 1, name: 'Someone Else' }], album: { id: 2, name: 'Target Album' } }]));
         await expect(findAutomaticOnlineMetadataCandidate(song)).resolves.toBeNull();
     });
 
-    // 文件标题把演唱者和翻唱标记写进去了（「Henceforth / 結城さくな(Cover)」），歌手是频道式写法：采纳翻唱者自己的那一版，不采纳原唱。
+    // 檔案標題把演唱者和翻唱標記寫進去了（「Henceforth / 結城さくな(Cover)」），歌手是頻道式寫法：採納翻唱者自己的那一版，不採納原唱。
     describe('a cover whose title names the singer', () => {
         const cover: typeof song = {
             ...song,
@@ -192,7 +192,7 @@ describe('onlineMetadataSearchService', () => {
             expect(searchQq).toHaveBeenCalledWith('Henceforth (Cover) - Sakuna Ch. 結城さくな', 10, 0);
         });
 
-        // #1391、#1395 的同类：标题带演唱者后缀，在线只有同名、同专辑名但歌手不同的歌 → 不采纳。
+        // #1391、#1395 的同類：標題帶演唱者字尾，線上只有同名、同專輯名但歌手不同的歌 → 不採納。
         it('takes no same-title song by another singer from an album of the same name', async () => {
             const named: typeof song = {
                 ...song,
@@ -203,7 +203,7 @@ describe('onlineMetadataSearchService', () => {
             await expect(findAutomaticOnlineMetadataCandidate(named)).resolves.toBeNull();
         });
 
-        // 元数据只取演唱者本人的录音：标题点名了演唱者时，原唱同名、同专辑名、时长也对上也不采纳（歌词路径另算）。
+        // 後設資料只取演唱者本人的錄音：標題點名了演唱者時，原唱同名、同專輯名、時長也對上也不採納（歌詞路徑另算）。
         it.each([
             ['夜に駆ける / 結城さくな', ['Sakuna Ch. 結城さくな'], '夜に駆ける', 'YOASOBI'],
             ['打上花火 / DAOKO', ['DAOKO'], '打上花火', '米津玄師'],
@@ -220,7 +220,7 @@ describe('onlineMetadataSearchService', () => {
         });
     });
 
-    // #1415：本地「I wish」（来栖りん，3:12，标题没有翻唱标记），在线只有别人的翻唱：时长差在三秒内也不采纳。
+    // #1415：本地「I wish」（來棲りん，3:12，標題沒有翻唱標記），線上只有別人的翻唱：時長差在三秒內也不採納。
     it.each([
         ['I wish (Covered by 椎名真昼)', '椎名真昼(CV.石見舞菜香)'],
         ['I wish', '椎名真昼（石見舞菜香）'],
@@ -237,7 +237,7 @@ describe('onlineMetadataSearchService', () => {
         }
     });
 
-    // #1395：OST 里的「Main Theme」（TENMON，5 秒的假文件），在线只有别的歌手、专辑名相近的同名歌：时长对不对得上都不采纳。
+    // #1395：OST 裡的「Main Theme」（TENMON，5 秒的假檔案），線上只有別的歌手、專輯名相近的同名歌：時長對不對得上都不採納。
     it.each([5000, 180000])('takes no Main Theme by another artist from a similar album (%i ms)', async (durationMs) => {
         const mainTheme: typeof song = {
             ...song,
@@ -267,7 +267,7 @@ describe('onlineMetadataSearchService', () => {
         expect(acceptsAutomaticMetadataCandidate(target, { ...passing, score: 74 })).toBe(false);
     });
 
-    // 五项全关：本地歌不发任何请求——元数据源和歌词源都是零次。
+    // 五項全關：本地歌不發任何請求——後設資料源和歌詞源都是零次。
     it('asks no source at all with every auto-match switch off', async () => {
         useLocalLibrarySettingsStore.setState({
             autoMatchLyrics: false, autoMatchTitle: false, autoMatchArtists: false, autoMatchAlbum: false, autoMatchCover: false,
@@ -493,7 +493,7 @@ describe('onlineMetadataSearchService', () => {
             expect(aliases).toHaveBeenCalledTimes(1);
         });
 
-        // A candidate taken as written, but not by the artist alone: the original by 爱缪 scores higher with the alias.
+        // A candidate taken as written, but not by the artist alone: the original by 愛繆 scores higher with the alias.
         it('still asks the aliases when the candidate taken as written is not by the artist alone', async () => {
             const collab: UnifiedSong = {
                 ...qqOf('マリーゴールド', 'someone', '某人', 'マリーゴールド', 307000),

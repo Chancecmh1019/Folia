@@ -66,7 +66,7 @@ describe('applyImportedConfig', () => {
         expect([card.stageTrackPillMode, card.stageTrackPillTimeoutSec]).toEqual(['never', 12]);
     });
 
-    // 用户 2026-11-08 定：歌词画布的分辨率与抗锯齿进外观配置（OBS 页面看得到）；导出带上，导入读成合法值
+    // 使用者 2026-11-08 定：歌詞畫布的解析度與抗鋸齒進外觀配置（OBS 頁面看得到）；匯出帶上，匯入讀成合法值
     it('exports and imports the lyric render quality', () => {
         useVisualizerSettingsStore.getState().handleSetLyricRenderQuality({ scale: 1.5, antialias: 'on' });
         expect((buildCurrentConfig(controls(), 'none') as Record<string, unknown>).lyricRenderQuality).toEqual({ scale: 1.5, antialias: 'on' });

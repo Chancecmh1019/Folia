@@ -21,7 +21,7 @@ describe('local metadata fill queue at scale', () => {
         expect(queue.getState().pendingSongIds).toHaveLength(2);
     });
 
-    // 第二轮中-6：入队去重按集合查，不按数组逐个比；上万首入队的耗时随规模线性增长。
+    // 第二輪中-6：入隊去重按集合查，不按陣列逐個比；上萬首入隊的耗時隨規模線性增長。
     it('queues tens of thousands of songs without a quadratic cost', () => {
         const queue = idleQueue();
         const library = songIds(40_000);

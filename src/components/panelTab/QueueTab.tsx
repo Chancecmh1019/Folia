@@ -41,7 +41,7 @@ interface QueueTabProps {
     canSavePlaylist?: boolean;
     /** Opens the same queue as a poster wall; absent when the host has no wall to show. */
     onOpenLattice?: () => void;
-    /** 在速记簿里展开队列（打开速记簿的播放队列页、展开成画布）。 */
+    /** 在速記簿裡展開佇列（開啟速記簿的播放佇列頁、展開成畫布）。 */
     onOpenScratchpadQueue?: () => void;
     onSaveCurrentQueueAsPlaylist?: (name: string) => Promise<void>;
     isDaylight?: boolean;

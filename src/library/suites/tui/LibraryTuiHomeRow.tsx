@@ -8,12 +8,12 @@ import { resolveDirectoryNodeSelection } from '../../core/directory/directoryBat
 import { isDirectoryItemHidden, isHideableDirectoryItem } from '../../core/directory/directoryVisibility';
 
 // src/library/suites/tui/LibraryTuiHomeRow.tsx
-// TUI 首页目录的一行：焦点 / 选中标记、名称（本地文件夹按目录树缩进，可展开的节点带 ▾ / ▸）、类型、曲目数、
-// 说明，等宽排列。文件夹的说明格放路径（虚拟的「全部歌曲」放它的名称，规则见 core/directory/directoryItems）；
-// 树上对不上条目的节点（没有直属歌曲的上层文件夹、被忽略的文件夹）只用来表达层级。单击移动焦点，双击打开
-// （节点是展开 / 折叠）；可隐藏的条目行尾有 [隐藏] / [取消隐藏]。
+// TUI 首頁目錄的一行：焦點 / 選中標記、名稱（本地資料夾按目錄樹縮排，可展開的節點帶 ▾ / ▸）、型別、曲目數、
+// 說明，等寬排列。資料夾的說明格放路徑（虛擬的「全部歌曲」放它的名稱，規則見 core/directory/directoryItems）；
+// 樹上對不上條目的節點（沒有直屬歌曲的上層資料夾、被忽略的資料夾）只用來表達層級。單擊移動焦點，雙擊開啟
+// （節點是展開 / 摺疊）；可隱藏的條目行尾有 [隱藏] / [取消隱藏]。
 
-/** TUI 目录里的一项：目录条目（与 GridMap 同一个映射）带着它背后的首页卡片（打开时用）。 */
+/** TUI 目錄裡的一項：目錄條目（與 GridMap 同一個對映）帶著它背後的首頁卡片（開啟時用）。 */
 export type LibraryTuiDirectoryEntry = LibraryDirectoryItem & { card: LibraryHomeCard };
 
 export const LIBRARY_TUI_HOME_ROW_HEIGHT = 28;
@@ -21,12 +21,12 @@ export const LIBRARY_TUI_HOME_COLUMNS = 'grid-cols-[2ch_2ch_minmax(0,3fr)_9ch_6c
 
 export type LibraryTuiHomeRowProps = {
     rows: LibraryDirectoryRow<LibraryTuiDirectoryEntry>[];
-    /** 筛选、隐藏视图之后的条目（树节点的选中状态按它算）。 */
+    /** 篩選、隱藏檢視之後的條目（樹節點的選中狀態按它算）。 */
     displayItems: LibraryTuiDirectoryEntry[];
     focusedRow: number;
     selectedIds: ReadonlySet<string>;
     hiddenIds: ReadonlySet<string>;
-    /** 这个目录有批量：显示选中标记。 */
+    /** 這個目錄有批次：顯示選中標記。 */
     showSelection: boolean;
     accentBackground: string;
     accentColor: string;
@@ -37,7 +37,7 @@ export type LibraryTuiHomeRowProps = {
     unhideLabel: string;
     onFocusRow: (row: number) => void;
     onActivateRow: (row: number) => void;
-    /** 没有给时不显示隐藏按钮。 */
+    /** 沒有給時不顯示隱藏按鈕。 */
     onToggleHidden?: (item: LibraryTuiDirectoryEntry) => void;
 };
 

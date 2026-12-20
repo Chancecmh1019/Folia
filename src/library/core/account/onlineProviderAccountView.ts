@@ -1,8 +1,8 @@
 import type { ProviderAccountSummary } from '../../../types/onlineMusic';
 
 // src/library/core/account/onlineProviderAccountView.ts
-// 在线 provider 的账户视图（纯规则）：首页与账户切换器共用。P3.3 从 components/app/home 挪进 core，
-// 任何 suite 的首页都按它决定显示列表、登录入口还是「无账户」面板。
+// 線上 provider 的賬戶檢視（純規則）：首頁與賬戶切換器共用。P3.3 從 components/app/home 挪進 core，
+// 任何 suite 的首頁都按它決定顯示列表、登入入口還是「無賬戶」面板。
 
 /** `accountless`: a provider with no account at all (a Folium mod source), so no library to show either. */
 export type OnlineProviderAccountView = 'resolving' | 'guest' | 'authenticated' | 'accountless';

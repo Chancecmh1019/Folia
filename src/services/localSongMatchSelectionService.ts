@@ -35,7 +35,7 @@ export interface ApplyLocalSongMatchSelectionInput {
    * taken (restoreImportedMetadata).
    */
   forgetOnlineMatch?: boolean;
-  /** true = 标记为纯音乐（不再自动匹配歌词），false = 取消标记；不传则不动。优先于 lyrics 的选择。 */
+  /** true = 標記為純音樂（不再自動匹配歌詞），false = 取消標記；不傳則不動。優先於 lyrics 的選擇。 */
   setPureMusicMark?: boolean;
   lyricsFailed?: boolean;
 }
@@ -74,10 +74,10 @@ export const resolveMatchSwitchSelection = (
   return { candidate: metadata !== 'keep' || cover === 'online' ? candidate : undefined, metadata, cover };
 };
 
-// 歌词匹配弹窗确认时，按来源和开关决定元数据与封面怎么处理。
-// 不提供元数据的来源（AMLL）只写歌词：不传候选，元数据和封面保持原样，
-// 否则别名会被当成多位歌手写进本地库，没有封面的候选还会清掉已缓存的在线封面。
-// 没碰过的开关（undefined）那一项也保持原样：只换歌词时，补上的字段和在线封面都不动。
+// 歌詞匹配彈窗確認時，按來源和開關決定後設資料與封面怎麼處理。
+// 不提供後設資料的來源（AMLL）只寫歌詞：不傳候選，後設資料和封面保持原樣，
+// 否則別名會被當成多位歌手寫進本地庫，沒有封面的候選還會清掉已快取的線上封面。
+// 沒碰過的開關（undefined）那一項也保持原樣：只換歌詞時，補上的欄位和線上封面都不動。
 export const resolveLyricMatchMetadataSelection = (
   source: LyricProviderSource,
   candidate: OnlineMetadataCandidate,
@@ -119,7 +119,7 @@ const buildSongPatch = (input: ApplyLocalSongMatchSelectionInput) => {
     patch.matchedLyricsProviderPlatform = input.onlineLyrics.providerPlatform;
     patch.lyricsSource = 'online';
     patch.hasManualLyricSelection = true;
-    // 手动选了在线歌词，就不再是用户标记的纯音乐。
+    // 手動選了線上歌詞，就不再是使用者標記的純音樂。
     patch.markedPureMusic = undefined;
   } else if (input.lyrics === 'local' || input.lyrics === 'embedded') {
     patch.lyricsSource = input.lyrics;
@@ -129,8 +129,8 @@ const buildSongPatch = (input: ApplyLocalSongMatchSelectionInput) => {
     patch.hasManualLyricSelection = false;
   }
   if (input.setPureMusicMark === true) {
-    // 纯音乐标记复用已有的「在线判定为纯音乐」：播放时歌词为空、isPureMusic、导出跳过、自动匹配跳过都现成。
-    // lyricsSource 钉在 online，否则按优先级会改用本地 / 内嵌歌词；hasManualLyricSelection 防止旧记录刷新逻辑重新匹配。
+    // 純音樂標記複用已有的「線上判定為純音樂」：播放時歌詞為空、isPureMusic、匯出跳過、自動匹配跳過都現成。
+    // lyricsSource 釘在 online，否則按優先順序會改用本地 / 內嵌歌詞；hasManualLyricSelection 防止舊記錄重新整理邏輯重新匹配。
     patch.markedPureMusic = true;
     patch.matchedIsPureMusic = true;
     patch.matchedLyrics = undefined;
@@ -140,7 +140,7 @@ const buildSongPatch = (input: ApplyLocalSongMatchSelectionInput) => {
     patch.lyricsSource = 'online';
     patch.hasManualLyricSelection = true;
   } else if (input.setPureMusicMark === false) {
-    // 取消标记回到自动：没有在线歌词也没有纯音乐判定，下次播放会照常自动匹配。
+    // 取消標記回到自動：沒有線上歌詞也沒有純音樂判定，下次播放會照常自動匹配。
     patch.markedPureMusic = undefined;
     patch.matchedIsPureMusic = undefined;
     patch.lyricsSource = undefined;
@@ -189,7 +189,7 @@ export const applyLocalSongMatchSelection = async (
   };
 };
 
-// 两个歌词匹配窗口与命令面板共用：只改纯音乐标记，元数据、封面和其他歌词选择都不动。
+// 兩個歌詞匹配視窗與命令面板共用：只改純音樂標記，後設資料、封面和其他歌詞選擇都不動。
 export const setLocalSongPureMusicMark = async (songId: string, marked: boolean): Promise<void> => {
   await applyLocalSongMatchSelection({
     songId,

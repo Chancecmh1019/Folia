@@ -6,19 +6,19 @@ import { getPlaybackSongKey } from '@/utils/appPlaybackGuards';
 import { explore, type FormalAction } from './explorer';
 
 // test/formal/foliumQueueVersion.model.test.ts
-// 播放队列版本号和“这次变化是哪个模组的 replaceQueue 写的”这个记号（src/mods/runtime/queue/queueVersion.ts）的有界穷举模型：
-// 读版本、宿主写回一份内容相同的新数组、宿主加歌 / 去歌 / 换顺序、切换队列种类、两个模组各自 replaceQueue、
-// queueChanged 事件到来（takeFoliumQueueChange）、微任务里丢掉记号（dropFoliumQueueWriter），这些动作的所有交错。
-// 要保证的是：版本号变不变只看歌的顺序和种类自上次读以来变没变（相同内容的新数组不变，replace 一定是新的）；
-// 一个版本号只属于一份内容，换过之后不再发出来；事件只在“那个模组的 replace 写下的正是现在这份内容、中间没有发过别的版本号”
-// 时点它的名，而且一次 replace 最多点一次；记号丢掉之后直到下一次 replace 都不再点名。
+// 播放佇列版本號和“這次變化是哪個模組的 replaceQueue 寫的”這個記號（src/mods/runtime/queue/queueVersion.ts）的有界窮舉模型：
+// 讀版本、宿主寫回一份內容相同的新陣列、宿主加歌 / 去歌 / 換順序、切換佇列種類、兩個模組各自 replaceQueue、
+// queueChanged 事件到來（takeFoliumQueueChange）、微任務裡丟掉記號（dropFoliumQueueWriter），這些動作的所有交錯。
+// 要保證的是：版本號變不變只看歌的順序和種類自上次讀以來變沒變（相同內容的新陣列不變，replace 一定是新的）；
+// 一個版本號只屬於一份內容，換過之後不再發出來；事件只在“那個模組的 replace 寫下的正是現在這份內容、中間沒有發過別的版本號”
+// 時點它的名，而且一次 replace 最多點一次；記號丟掉之後直到下一次 replace 都不再點名。
 //
-// “中间没有别人改过歌”按最严的读法（宿主动过就不算）不成立：replace 之后宿主把歌改走又改回原样、其间没有人读过版本号，
-// 事件仍然点那个模组的名（m1 replace same → host remove → host append → event）。模块只认内容，分不出这种情况；
-// 事件报的内容和版本号都正是那次 replace 写下的，所以这里按“内容相同、中间没发过别的版本号”来查。
+// “中間沒有別人改過歌”按最嚴的讀法（宿主動過就不算）不成立：replace 之後宿主把歌改走又改回原樣、其間沒有人讀過版本號，
+// 事件仍然點那個模組的名（m1 replace same → host remove → host append → event）。模組只認內容，分不出這種情況；
+// 事件報的內容和版本號都正是那次 replace 寫下的，所以這裡按“內容相同、中間沒發過別的版本號”來查。
 //
-// 版本号本身只增不减，不进观察值：观察值里只有“现在的内容”“上次读到版本时的内容”和记号的账，
-// 每一步拿到的版本号只归成三类（和上次一样 / 从没见过 / 以前发过的旧号）交给“每一步”的性质看，不算进状态的指纹。
+// 版本號本身只增不減，不進觀察值：觀察值裡只有“現在的內容”“上次讀到版本時的內容”和記號的賬，
+// 每一步拿到的版本號只歸成三類（和上次一樣 / 從沒見過 / 以前發過的舊號）交給“每一步”的性質看，不算進狀態的指紋。
 
 type QueueKind = FoliumQueueSnapshot['kind'];
 type QueueVersionModule = typeof QueueVersion;
@@ -32,16 +32,16 @@ const KINDS: QueueKind[] = ['queue', 'fm'];
 const MODS = ['m1', 'm2'] as const;
 type Mod = typeof MODS[number];
 
-/** 一份内容：种类加上歌的顺序。 */
+/** 一份內容：種類加上歌的順序。 */
 const contentOf = (queue: readonly SongResult[], kind: QueueKind) => `${kind}|${queue.map(getPlaybackSongKey).join(',')}`;
 
-/** 最后一个动作从模块拿到的东西。 */
+/** 最後一個動作從模組拿到的東西。 */
 interface Last {
-    /** 拿到的版本号：和上次拿到的一样、从没发过、还是以前发过又被换掉的旧号。 */
+    /** 拿到的版本號：和上次拿到的一樣、從沒發過、還是以前發過又被換掉的舊號。 */
     version?: 'same' | 'fresh' | 'old';
-    /** 这个版本号以前是不是发给过另一份内容。 */
+    /** 這個版本號以前是不是發給過另一份內容。 */
     clash?: boolean;
-    /** 事件点了谁的名。 */
+    /** 事件點了誰的名。 */
     writer?: string | null;
 }
 
@@ -49,35 +49,35 @@ interface System {
     module: QueueVersionModule;
     queue: SongResult[];
     kind: QueueKind;
-    /** 上一次拿到版本号（读、事件、replace）时的内容、数组和版本号。 */
+    /** 上一次拿到版本號（讀、事件、replace）時的內容、陣列和版本號。 */
     read: null | { content: string; array: readonly SongResult[]; version: string };
-    /** 发过的每个版本号，和它是为哪份内容发的。 */
+    /** 發過的每個版本號，和它是為哪份內容發的。 */
     handedOut: Map<string, string>;
-    /** 最近一次 replace：谁写的、写下的内容、之后宿主改没改过歌或种类，以及它的记号是怎么了结的。 */
+    /** 最近一次 replace：誰寫的、寫下的內容、之後宿主改沒改過歌或種類，以及它的記號是怎麼了結的。 */
     replace: null | { mod: Mod; content: string; version: string; touched: boolean; closed: null | 'taken' | 'dropped' };
     last: Last | null;
-    /** 最近一次调用模块的动作（宿主自己改队列不碰模块，不算）。 */
+    /** 最近一次呼叫模組的動作（宿主自己改佇列不碰模組，不算）。 */
     trail: string | null;
 }
 
 interface Observed {
     content: string;
-    /** 现在的数组是不是上次拿版本号时的那一个。 */
+    /** 現在的陣列是不是上次拿版本號時的那一個。 */
     sameArray: boolean;
-    /** 上次拿版本号时的内容。 */
+    /** 上次拿版本號時的內容。 */
     read: string | null;
-    /** current：replace 之后还没有发过别的版本号。 */
+    /** current：replace 之後還沒有發過別的版本號。 */
     replace: null | 'taken' | 'dropped' | { mod: Mod; content: string; touched: boolean; current: boolean };
     /**
-     * 最近一次调用模块的是哪个动作。账只记规格关心的事，模块里藏着的状态却可能被一次“按规格什么都不该变”的调用改掉；
-     * 把它算进指纹，这样的调用之后的状态也会被展开一遍，而不是和调用之前并成同一个。
+     * 最近一次呼叫模組的是哪個動作。賬只記規格關心的事，模組裡藏著的狀態卻可能被一次“按規格什麼都不該變”的呼叫改掉；
+     * 把它算進指紋，這樣的呼叫之後的狀態也會被展開一遍，而不是和呼叫之前併成同一個。
      */
     trail: string | null;
-    /** 不可枚举，JSON.stringify 看不到。 */
+    /** 不可列舉，JSON.stringify 看不到。 */
     last?: Last | null;
 }
 
-/** 记下模块交出的一个版本号，归类。 */
+/** 記下模組交出的一個版本號，歸類。 */
 const note = (system: System, version: string): Pick<Last, 'version' | 'clash'> => {
     const content = contentOf(system.queue, system.kind);
     const known = system.handedOut.get(version);
@@ -90,7 +90,7 @@ const note = (system: System, version: string): Pick<Last, 'version' | 'clash'> 
     return result;
 };
 
-/** 宿主自己改了歌或种类：还没了结的 replace 记一笔“中间有人改过”。 */
+/** 宿主自己改了歌或種類：還沒了結的 replace 記一筆“中間有人改過”。 */
 const hostWrites = (system: System, queue: SongResult[], kind: QueueKind = system.kind) => {
     system.queue = queue;
     system.kind = kind;
@@ -119,7 +119,7 @@ const actions = (system: System): FormalAction<System>[] => {
     list.push({ label: 'switch kind', run: () => hostWrites(system, system.queue, KINDS[(KINDS.indexOf(system.kind) + 1) % KINDS.length]) });
 
     for (const mod of MODS) {
-        // 和 hostQueueReplace.ts 一样：先记版本，再写进 store；写下的队列总是普通队列（私人 FM 随之关掉）。
+        // 和 hostQueueReplace.ts 一樣：先記版本，再寫進 store；寫下的佇列總是普通佇列（私人 FM 隨之關掉）。
         const replaceWith = (next: SongResult[]) => {
             const version = module.recordFoliumQueueReplace(next, 'queue', mod);
             system.queue = next;
@@ -208,7 +208,7 @@ describe('formal: folium queue version', () => {
                 '事件只给自己的、内容没被换掉的 replace 点名': (before, label, after) => {
                     if (label !== 'event' || !after.last?.writer) return null;
                     const replace = openReplace(before);
-                    // 已经点过名、已经丢掉记号的两种，归下面两条性质管。
+                    // 已經點過名、已經丟掉記號的兩種，歸下面兩條性質管。
                     if (!replace) return before.replace ? null : `点了 ${after.last.writer} 的名，可是没有人 replace 过`;
                     if (after.last.writer !== replace.mod) return `点了 ${after.last.writer} 的名，最近 replace 的是 ${replace.mod}`;
                     if (replace.content !== before.content) return `点了 ${replace.mod} 的名，可是它写的是 ${replace.content}，现在是 ${before.content}`;
@@ -226,7 +226,7 @@ describe('formal: folium queue version', () => {
                 },
             },
         });
-        // 状态空间是有限的：深度内必须走完，否则上面的结论只对短序列成立。
+        // 狀態空間是有限的：深度內必須走完，否則上面的結論只對短序列成立。
         expect(result.exhausted).toBe(true);
         expect(result.states).toBeGreaterThan(1000);
     }, 60_000);

@@ -1,13 +1,13 @@
 import type { PlayerControlSlotActionId } from '../../types/playerControlSlots';
 
 // src/components/floating-player/capsuleQuickActionSelection.ts
-// 胶囊上方那排浮动控件（浮岛）此刻画哪几个。
+// 膠囊上方那排浮動控制元件（浮島）此刻畫哪幾個。
 //
-// 放什么、按什么顺序是用户在设置里摆的（usePlayerChromeSettingsStore 的 playerCapsuleIsland，和两个槽位共用一个控件池）。
-// 这里只做三件事：已经在槽位里的不重复（存储层已经保证，这里再防一手），此刻用不了的不画（灰掉的按钮占着位置，
-// 还会把能用的挤出这一排），放不下时从末尾截掉。
+// 放什麼、按什麼順序是使用者在設定裡擺的（usePlayerChromeSettingsStore 的 playerCapsuleIsland，和兩個槽位共用一個控制元件池）。
+// 這裡只做三件事：已經在槽位裡的不重複（儲存層已經保證，這裡再防一手），此刻用不了的不畫（灰掉的按鈕佔著位置，
+// 還會把能用的擠出這一排），放不下時從末尾截掉。
 
-/** 手指点开的那一排不放音量：手机有实体音量键，音量滑块也不好用手指拖。 */
+/** 手指點開的那一排不放音量：手機有實體音量鍵，音量滑塊也不好用手指拖。 */
 const MOUSE_ONLY: ReadonlySet<PlayerControlSlotActionId> = new Set(['volume']);
 
 export type CapsuleQuickActionsInput = {
@@ -15,9 +15,9 @@ export type CapsuleQuickActionsInput = {
     slots: readonly PlayerControlSlotActionId[];
     /** 此刻能不能用：槽位解析出的 disabled 取反。 */
     isAvailable: (id: PlayerControlSlotActionId) => boolean;
-    /** 最多几个；缺省不截。 */
+    /** 最多幾個；預設不截。 */
     limit?: number;
-    /** 这一排是手指点开的。 */
+    /** 這一排是手指點開的。 */
     touch?: boolean;
 };
 

@@ -1,35 +1,35 @@
 import type { LatticeSongTile, LatticeTile } from '../latticeModel';
 
 // src/components/app/lattice/radio/radioWallModel.ts
-// 电台墙（Lattice 的第二种形态；私人 FM 下总是它）摆哪几张卡、每张摆在哪：一圈带轻微弧度的卡牌，正在播放的
-// 那张在弧顶揭开，左边是刚听过的几张，右边是接下来的几首（私人 FM 时是已经拉到的、背面朝上）；越往两边越低、
-// 越斜。左右浏览时这一圈整体沿弧挪动（位置可以是小数）。纯函数，不碰 React 和 store。
+// 電臺牆（Lattice 的第二種形態；私人 FM 下總是它）擺哪幾張卡、每張擺在哪：一圈帶輕微弧度的卡牌，正在播放的
+// 那張在弧頂揭開，左邊是剛聽過的幾張，右邊是接下來的幾首（私人 FM 時是已經拉到的、背面朝上）；越往兩邊越低、
+// 越斜。左右瀏覽時這一圈整體沿弧挪動（位置可以是小數）。純函式，不碰 React 和 store。
 
 export type RadioCardRole = 'played' | 'now' | 'upcoming';
 
 export type RadioCard = {
     /**
-     * 这张卡的身份（React key、轨道上的位置都按它）。通常就是歌的 id；列表循环时浏览得比一圈还远，同一首歌会在
-     * 另一圈再出现一张，那一张带上圈数（`id@圈`）。
+     * 這張卡的身份（React key、軌道上的位置都按它）。通常就是歌的 id；列表迴圈時瀏覽得比一圈還遠，同一首歌會在
+     * 另一圈再出現一張，那一張帶上圈數（`id@圈`）。
      */
     key: string;
     tile: LatticeSongTile;
     role: RadioCardRole;
-    /** 相对正在播放那张的位置：负数在左（听过的），正数在右（接下来的），0 是正在播放。 */
+    /** 相對正在播放那張的位置：負數在左（聽過的），正數在右（接下來的），0 是正在播放。 */
     offset: number;
 };
 
-/** 左边留几张听过的；再往前的翻面销毁。 */
+/** 左邊留幾張聽過的；再往前的翻面銷燬。 */
 export const RADIO_PLAYED_CARDS = 2;
-/** 右边摆几张接下来的；电台拉回来的更多的先不发，轮到时再补。 */
+/** 右邊擺幾張接下來的；電臺拉回來的更多的先不發，輪到時再補。 */
 export const RADIO_UPCOMING_CARDS = 3;
 
 /**
- * 从队列墙的磁贴（buildLatticeTiles，按队列顺序、标好了 played / now / upcoming）里挑出这一行卡。
- * 正在播放的不在队列里时（FM 刚开、还没对上）没有中间那张，右边从队首起摆。
- * wrap（普通队列开着列表循环）：两边都按播放会走的顺序绕过去——右边放到队尾之后接上队首，左边在队首之前接上队尾
- * （「上一首」会放的就是它），和切歌时卡的移动方向一致。先排右边，左边只取右边没用到的（队列很短时右边优先；
- * prefer 为 played 时反过来，算往左最远能走到哪时用），同一首不出现两次。
+ * 從佇列牆的磁貼（buildLatticeTiles，按佇列順序、標好了 played / now / upcoming）裡挑出這一行卡。
+ * 正在播放的不在佇列裡時（FM 剛開、還沒對上）沒有中間那張，右邊從隊首起擺。
+ * wrap（普通佇列開著列表迴圈）：兩邊都按播放會走的順序繞過去——右邊放到隊尾之後接上隊首，左邊在隊首之前接上隊尾
+ * （「上一首」會放的就是它），和切歌時卡的移動方向一致。先排右邊，左邊只取右邊沒用到的（佇列很短時右邊優先；
+ * prefer 為 played 時反過來，算往左最遠能走到哪時用），同一首不出現兩次。
  */
 export const buildRadioCards = (
     tiles: readonly LatticeTile[],
@@ -42,7 +42,7 @@ export const buildRadioCards = (
 ): RadioCard[] => {
     const songs = tiles.filter((tile): tile is LatticeSongTile => tile.kind === 'song');
     const currentIndex = songs.findIndex(tile => tile.section === 'now');
-    // 不在队列里时把「正在播放」放在队首之前，右边从第一首起算。
+    // 不在佇列裡時把「正在播放」放在隊首之前，右邊從第一首起算。
     const anchor = currentIndex >= 0 ? currentIndex : -1;
     const used = new Set<number>(anchor >= 0 ? [anchor] : []);
 
@@ -84,8 +84,8 @@ export const buildRadioCards = (
 };
 
 /**
- * 这一行卡在一条连续轨道上的位置：anchor 是正在播放那张所在的格，每张卡在 anchor + offset。
- * 切歌时还在这一行里的卡位置不变，只是 anchor 挪过去，于是整行沿弧滑过去，而不是每张卡各自跳到新位置。
+ * 這一行卡在一條連續軌道上的位置：anchor 是正在播放那張所在的格，每張卡在 anchor + offset。
+ * 切歌時還在這一行裡的卡位置不變，只是 anchor 挪過去，於是整行沿弧滑過去，而不是每張卡各自跳到新位置。
  */
 export type RadioRowPlacement = {
     anchor: number;
@@ -93,8 +93,8 @@ export type RadioRowPlacement = {
 };
 
 /**
- * 按上一次的位置摆这一行：先找正在播放那张（往回点过、往前走过时它原来就在这一行里），没有就找任何一张
- * 还在的卡，由它的旧位置推出 anchor；一张都不在（换了队列、换了模式）就在原地重新摆。
+ * 按上一次的位置擺這一行：先找正在播放那張（往回點過、往前走過時它原來就在這一行裡），沒有就找任何一張
+ * 還在的卡，由它的舊位置推出 anchor；一張都不在（換了佇列、換了模式）就在原地重新擺。
  */
 export const placeRadioRow = (cards: readonly RadioCard[], previous: RadioRowPlacement | null): RadioRowPlacement => {
     const reference = previous
@@ -107,7 +107,7 @@ export const placeRadioRow = (cards: readonly RadioCard[], previous: RadioRowPla
     return { anchor, positions: new Map(cards.map(card => [card.key, anchor + card.offset])) };
 };
 
-/** 一段文字大约占几个全角字：中日韩字算一个，其余（拉丁字母、数字、空格）算半个多一点。 */
+/** 一段文字大約佔幾個全形字：中日韓字算一個，其餘（拉丁字母、數字、空格）算半個多一點。 */
 const textUnits = (text: string) => {
     let units = 0;
     for (const char of text) units += /[⺀-鿿가-힯豈-﫿＀-￯]/u.test(char) ? 1 : 0.55;
@@ -115,7 +115,7 @@ const textUnits = (text: string) => {
 };
 
 /**
- * 背面朝上的卡上那两道打码条的长度（占卡宽的百分比）：按曲名、歌手的字数，长歌名长一点，但不超出卡面，
+ * 背面朝上的卡上那兩道打碼條的長度（佔卡寬的百分比）：按曲名、歌手的字數，長歌名長一點，但不超出卡面，
  * 也不短到看不出是一行字。
  */
 export const radioRedactionWidths = (title: string, artist: string) => ({
@@ -123,17 +123,17 @@ export const radioRedactionWidths = (title: string, artist: string) => ({
     artist: Math.round(Math.min(46, Math.max(14, 8 + textUnits(artist) * 4))),
 });
 
-/** 浏览时视野两边各多摆几张卡（正中那张之外）：再宽的窗口也够看到两边的边。 */
+/** 瀏覽時視野兩邊各多擺幾張卡（正中那張之外）：再寬的視窗也夠看到兩邊的邊。 */
 const BROWSE_REACH = 3;
 
 /**
- * 左右浏览能走到哪（相对正在播放那张的格数）：队列里已有的歌都能看（列表循环时往两边都能绕整整一圈），
- * 但只是队列里已有的——私人 FM 不为浏览去向电台要新歌。
+ * 左右瀏覽能走到哪（相對正在播放那張的格數）：佇列裡已有的歌都能看（列表迴圈時往兩邊都能繞整整一圈），
+ * 但只是佇列裡已有的——私人 FM 不為瀏覽去向電臺要新歌。
  */
 export const radioBrowseRange = (tiles: readonly LatticeTile[], { wrap = false }: { wrap?: boolean } = {}) => {
     const right = buildRadioCards(tiles, { wrap, played: 0, upcoming: Number.POSITIVE_INFINITY });
     const left = buildRadioCards(tiles, { wrap, played: Number.POSITIVE_INFINITY, upcoming: 0, prefer: 'played' });
-    // 两边的偏移都是按顺序排的：最左一张、最右一张就是两头（不用展开求最值，很长的队列会撑爆参数）。
+    // 兩邊的偏移都是按順序排的：最左一張、最右一張就是兩頭（不用展開求最值，很長的佇列會撐爆引數）。
     return {
         min: Math.min(0, left[0]?.offset ?? 0),
         max: Math.max(0, right.at(-1)?.offset ?? 0),
@@ -141,13 +141,13 @@ export const radioBrowseRange = (tiles: readonly LatticeTile[], { wrap = false }
 };
 
 /**
- * 浏览到 from..to 之间（相对正在播放那张的格数，拖动时轨道可能横跨几格）时这一行要摆哪些卡：平时左边两张听过的、
- * 右边三张接下来的；往哪边看，哪边就多摆到视野之外 BROWSE_REACH 张。
- * 浏览时平常那一行的卡一张都不动（同一张卡不换位置、不换角色），只在浏览的那一边往外接。列表循环时按播放顺序
- * 一格一格往外接（第 k 格是队列里 current + k 那首，绕过队头队尾），比一圈还远时同一首歌会再出现一张，带上圈数
- * 作 key。圈数按「平常那一行右端往左数一整圈」那一段算：这一段里每首歌各一张（就是平常那一行，以及往左接的、
- * 平常没摆的那些），段外的是别的圈。另一圈里那张的角色跟着它在这一段里的那张走：右边接下来的歌在左边再出现时
- * 仍算「接下来的」，盖着的不会因为往左浏览而揭开。
+ * 瀏覽到 from..to 之間（相對正在播放那張的格數，拖動時軌道可能橫跨幾格）時這一行要擺哪些卡：平時左邊兩張聽過的、
+ * 右邊三張接下來的；往哪邊看，哪邊就多擺到視野之外 BROWSE_REACH 張。
+ * 瀏覽時平常那一行的卡一張都不動（同一張卡不換位置、不換角色），只在瀏覽的那一邊往外接。列表迴圈時按播放順序
+ * 一格一格往外接（第 k 格是佇列裡 current + k 那首，繞過隊頭隊尾），比一圈還遠時同一首歌會再出現一張，帶上圈數
+ * 作 key。圈數按「平常那一行右端往左數一整圈」那一段算：這一段裡每首歌各一張（就是平常那一行，以及往左接的、
+ * 平常沒擺的那些），段外的是別的圈。另一圈裡那張的角色跟著它在這一段裡的那張走：右邊接下來的歌在左邊再出現時
+ * 仍算「接下來的」，蓋著的不會因為往左瀏覽而揭開。
  */
 export const buildRadioBrowseCards = (
     tiles: readonly LatticeTile[],
@@ -157,7 +157,7 @@ export const buildRadioBrowseCards = (
     const upcoming = to > 0 ? Math.max(RADIO_UPCOMING_CARDS, BROWSE_REACH + to) : RADIO_UPCOMING_CARDS;
     const row = buildRadioCards(tiles, { wrap });
     const now = row.find(card => card.role === 'now');
-    // 不循环时两边各是队列的一头，不会撞上：直接多取。
+    // 不迴圈時兩邊各是佇列的一頭，不會撞上：直接多取。
     if (!wrap || !now) return buildRadioCards(tiles, { wrap, played, upcoming });
 
     const songs = tiles.filter((tile): tile is LatticeSongTile => tile.kind === 'song');
@@ -189,38 +189,38 @@ export const buildRadioBrowseCards = (
     return cards;
 };
 
-/** 卡的外框（容器坐标，未旋转时的位置）和顺着弧的倾斜角（度）。 */
+/** 卡的外框（容器座標，未旋轉時的位置）和順著弧的傾斜角（度）。 */
 export type RadioRect = { x: number; y: number; width: number; height: number; rotate: number };
 
 export type RadioMetrics = {
-    /** 正中那张（通常是正在播放的）的边长。 */
+    /** 正中那張（通常是正在播放的）的邊長。 */
     nowSize: number;
-    /** 紧挨着正中那张的卡的边长；再往外每一张按 RADIO_CARD_TAPER 缩小。 */
+    /** 緊挨著正中那張的卡的邊長；再往外每一張按 RADIO_CARD_TAPER 縮小。 */
     cardSize: number;
     gap: number;
     centerX: number;
-    /** 正中那张的中心高度：画面偏下（RADIO_CENTER_HEIGHT），上方留给发射点和刻度。 */
+    /** 正中那張的中心高度：畫面偏下（RADIO_CENTER_HEIGHT），上方留給發射點和刻度。 */
     centerY: number;
     width: number;
-    /** 两边弧的半径：越大越平。 */
+    /** 兩邊弧的半徑：越大越平。 */
     radius: number;
-    /** 两边的卡比弧再沉下去多少：从紧挨着正中那张起整排一起沉，不和大卡齐平。 */
+    /** 兩邊的卡比弧再沉下去多少：從緊挨著正中那張起整排一起沉，不和大卡齊平。 */
     sideDrop: number;
 };
 
-/** 窄屏（手机）：正在播放那张占满宽度，两边的卡只从边上露出一点。 */
+/** 窄屏（手機）：正在播放那張佔滿寬度，兩邊的卡只從邊上露出一點。 */
 export const RADIO_COMPACT_WIDTH = 640;
 
-/** 往外每一张卡比里面那张缩小到这个比例：从大卡到小卡一路渐变，接缝处不跳一大截。 */
+/** 往外每一張卡比裡面那張縮小到這個比例：從大卡到小卡一路漸變，接縫處不跳一大截。 */
 export const RADIO_CARD_TAPER = 0.9;
 
-/** 往外每一张卡多斜的角度（度）。不跟着弧的切线：相邻两张的角度差一大，卡缝就成了尖角。 */
+/** 往外每一張卡多斜的角度（度）。不跟著弧的切線：相鄰兩張的角度差一大，卡縫就成了尖角。 */
 export const RADIO_CARD_TILT_DEG = 1.6;
 
-/** 正中那张的中心在窗口高度的哪里。 */
+/** 正中那張的中心在視窗高度的哪裡。 */
 export const RADIO_CENTER_HEIGHT = 0.55;
 
-/** 由容器大小算出卡的尺寸。只在容器尺寸变时算一次。 */
+/** 由容器大小算出卡的尺寸。只在容器尺寸變時算一次。 */
 export const resolveRadioMetrics = (width: number, height: number): RadioMetrics => {
     const compact = width < RADIO_COMPACT_WIDTH;
     const nowSize = Math.max(160, Math.round(compact
@@ -233,12 +233,12 @@ export const resolveRadioMetrics = (width: number, height: number): RadioMetrics
     return { nowSize, cardSize, gap, centerX: width / 2, centerY: height * RADIO_CENTER_HEIGHT, width, radius, sideDrop };
 };
 
-/** 离正中那张第 steps 张卡的边长（steps ≥ 1）。 */
+/** 離正中那張第 steps 張卡的邊長（steps ≥ 1）。 */
 const sideCardSize = (steps: number, metrics: RadioMetrics) => (
     Math.max(56, Math.round(metrics.cardSize * RADIO_CARD_TAPER ** (steps - 1)))
 );
 
-/** 整数位置上的卡（offset 为整数）。 */
+/** 整數位置上的卡（offset 為整數）。 */
 const slotRect = (offset: number, metrics: RadioMetrics): RadioRect => {
     const { nowSize, gap, centerX, centerY, radius, sideDrop } = metrics;
     if (offset === 0) {
@@ -246,7 +246,7 @@ const slotRect = (offset: number, metrics: RadioMetrics): RadioRect => {
     }
     const steps = Math.abs(offset);
     const sign = Math.sign(offset);
-    // 沿弧从大卡边缘走到这张卡的中心。
+    // 沿弧從大卡邊緣走到這張卡的中心。
     let along = 0;
     let size = 0;
     for (let step = 1; step <= steps; step += 1) {
@@ -266,13 +266,13 @@ const slotRect = (offset: number, metrics: RadioMetrics): RadioRect => {
     };
 };
 
-/** 弧上最远算到第几张：再往外的位置按这一张算（离场、浏览越界时不会飞到很远的地方）。 */
+/** 弧上最遠算到第幾張：再往外的位置按這一張算（離場、瀏覽越界時不會飛到很遠的地方）。 */
 const MAX_SLOT = 6;
 
 /**
- * 一张卡在这一圈里的位置。正中那张直立；两边的弧从它的左右边缘起弯，整排比弧再沉 sideDrop，
- * 越往外越低、越小，每张多斜 RADIO_CARD_TILT_DEG。卡与卡之间沿弧隔一个间距。
- * offset 可以是小数（拖动浏览、切歌途中）：取两边整数位置之间按比例插值，卡沿弧连续地变大变小。
+ * 一張卡在這一圈裡的位置。正中那張直立；兩邊的弧從它的左右邊緣起彎，整排比弧再沉 sideDrop，
+ * 越往外越低、越小，每張多斜 RADIO_CARD_TILT_DEG。卡與卡之間沿弧隔一個間距。
+ * offset 可以是小數（拖動瀏覽、切歌途中）：取兩邊整數位置之間按比例插值，卡沿弧連續地變大變小。
  */
 export const radioCardRect = (offset: number, metrics: RadioMetrics): RadioRect => {
     const clamped = Math.max(-MAX_SLOT, Math.min(MAX_SLOT, offset));
@@ -291,19 +291,19 @@ export const radioCardRect = (offset: number, metrics: RadioMetrics): RadioRect 
     };
 };
 
-/** 拖过多远算走一格（px）：大约是正中那张和旁边一张的中心距。 */
+/** 拖過多遠算走一格（px）：大約是正中那張和旁邊一張的中心距。 */
 export const radioStepPx = (metrics: RadioMetrics) => metrics.nowSize / 2 + metrics.gap + metrics.cardSize / 2;
 
-/** 电波同心圆（和卡牌那一圈弧同心）的圆心：在正中下方一个半径处，跟着两边的卡一起沉。 */
+/** 電波同心圓（和卡牌那一圈弧同心）的圓心：在正中下方一個半徑處，跟著兩邊的卡一起沉。 */
 export const radioWaveCenter = (metrics: RadioMetrics) => ({
     x: metrics.centerX,
     y: metrics.centerY + metrics.radius + metrics.sideDrop,
 });
 
-/** 电台带（radioStationRadius）落在紧挨着正中那张的卡下沿以下多远（px）：那张卡的台线就这么长。 */
+/** 電臺帶（radioStationRadius）落在緊挨著正中那張的卡下沿以下多遠（px）：那張卡的臺線就這麼長。 */
 export const RADIO_STATION_TICK_PX = 14;
 
-/** 卡的下沿中点和卡自己的「向下」方向（跟着卡的倾斜转）。 */
+/** 卡的下沿中點和卡自己的「向下」方向（跟著卡的傾斜轉）。 */
 const cardBottom = (rect: RadioRect) => {
     const theta = rect.rotate * Math.PI / 180;
     const down = { x: -Math.sin(theta), y: Math.cos(theta) };
@@ -315,8 +315,8 @@ const cardBottom = (rect: RadioRect) => {
 };
 
 /**
- * 电台带：和电波同心的一道弧，从两边卡牌的下面穿过（正中那张大，弧在它背后穿过），每张卡垂一根台线落在上面，
- * 卡就像刻度盘上的一个个台。半径按紧挨着正中那张的卡定：它的下沿往下 RADIO_STATION_TICK_PX。
+ * 電臺帶：和電波同心的一道弧，從兩邊卡牌的下面穿過（正中那張大，弧在它背後穿過），每張卡垂一根臺線落在上面，
+ * 卡就像刻度盤上的一個個臺。半徑按緊挨著正中那張的卡定：它的下沿往下 RADIO_STATION_TICK_PX。
  */
 export const radioStationRadius = (metrics: RadioMetrics) => {
     const center = radioWaveCenter(metrics);
@@ -325,14 +325,14 @@ export const radioStationRadius = (metrics: RadioMetrics) => {
 };
 
 /**
- * 一张卡的台线有多长（px）：从卡的下沿中点顺着卡自己的「向下」走到电台带上。卡的下沿已经在电台带以下（正中那张）
- * 时为 0，那张卡不画台线。rect 可以是轨道上任意位置（拖动、切歌途中），台线的端点始终落在电台带上。
+ * 一張卡的臺線有多長（px）：從卡的下沿中點順著卡自己的「向下」走到電臺帶上。卡的下沿已經在電臺帶以下（正中那張）
+ * 時為 0，那張卡不畫臺線。rect 可以是軌道上任意位置（拖動、切歌途中），臺線的端點始終落在電臺帶上。
  */
 export const radioStationDrop = (rect: RadioRect, metrics: RadioMetrics) => {
     const center = radioWaveCenter(metrics);
     const radius = radioStationRadius(metrics);
     const { x, y, down } = cardBottom(rect);
-    // |bottom + t·down − center| = radius，取最小的正根：从卡下沿往下第一次碰到电台带。
+    // |bottom + t·down − center| = radius，取最小的正根：從卡下沿往下第一次碰到電臺帶。
     const px = x - center.x;
     const py = y - center.y;
     const b = down.x * px + down.y * py;
@@ -343,15 +343,15 @@ export const radioStationDrop = (rect: RadioRect, metrics: RadioMetrics) => {
     return Math.max(0, -b - Math.sqrt(disc));
 };
 
-/** 卡牌每走一格，同心圆、刻度、上部轨道跟着转的角度（度）。 */
+/** 卡牌每走一格，同心圓、刻度、上部軌道跟著轉的角度（度）。 */
 export const RADIO_WAVE_TURN_DEG = 3;
 
-/** 上部轨道的圆顶在正中那张卡上沿以上的哪里（占卡上沿到窗口顶的比例，从上往下）。 */
+/** 上部軌道的圓頂在正中那張卡上沿以上的哪裡（佔卡上沿到視窗頂的比例，從上往下）。 */
 const UPPER_RING_TOPS = [0.2, 0.45, 0.7] as const;
 
 /**
- * 画面上半部的几道轨道（和电波同心）：卡牌那一圈的同心圆半径都很大，落在正中那张卡上方的几乎没有，上半屏只剩
- * 两侧的弧边。这几道按卡上方的空白定半径，圆顶落在空白里。
+ * 畫面上半部的幾道軌道（和電波同心）：卡牌那一圈的同心圓半徑都很大，落在正中那張卡上方的幾乎沒有，上半屏只剩
+ * 兩側的弧邊。這幾道按卡上方的空白定半徑，圓頂落在空白裡。
  */
 export const radioUpperRings = (metrics: RadioMetrics): number[] => {
     const center = radioWaveCenter(metrics);
@@ -360,8 +360,8 @@ export const radioUpperRings = (metrics: RadioMetrics): number[] => {
 };
 
 /**
- * 这张卡在不在窗口里（左右各留半张小卡的余量，倾斜的卡外框会比 rect 稍宽）。整张在窗口外的卡不挂：
- * 窄窗口（手机）上两边远处的卡看不见，挂着只占封面解码和图层。走进窗口时再从弧上发进来。
+ * 這張卡在不在窗口裡（左右各留半張小卡的餘量，傾斜的卡外框會比 rect 稍寬）。整張在視窗外的卡不掛：
+ * 窄視窗（手機）上兩邊遠處的卡看不見，掛著只佔封面解碼和圖層。走進視窗時再從弧上發進來。
  */
 export const radioCardInView = (rect: RadioRect, metrics: RadioMetrics): boolean => {
     const margin = metrics.cardSize / 2;

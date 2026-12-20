@@ -9,8 +9,8 @@ import type { LumiereProfile, RigContext } from '../types';
 import { FOG, familyOf, MOTES } from './base';
 
 // src/components/visualizer/lumiere/rigs/optics.ts
-// 光路族（光学图解）：光路图里的每一段光线是一条带射程的细光束，线稿画同一条路径与透镜、镜面、焦点。
-// 蓝图式，字多排在图解下方。排版 4 横 / 3 竖 / 3 纵横。
+// 光路族（光學圖解）：光路圖裡的每一段光線是一條帶射程的細光束，線稿畫同一條路徑與透鏡、鏡面、焦點。
+// 藍圖式，字多排在圖解下方。排版 4 橫 / 3 豎 / 3 縱橫。
 const optics = familyOf('optics', {
     region: { cx: 0.5, cy: 0.74, w: 0.72, h: 0.3 },
     heroSize: 0.075,
@@ -19,7 +19,7 @@ const optics = familyOf('optics', {
 
 type Frac = [number, number];
 
-/** 从 a 到 b（画面比例）的一段光线：细光束，射程正好到 b（b 为 null 时一直延伸）。 */
+/** 從 a 到 b（畫面比例）的一段光線：細光束，射程正好到 b（b 為 null 時一直延伸）。 */
 const ray = (aspect: number, a: Frac, b: Frac, overrides: Partial<BeamSpec> = {}, open = false): BeamSpec => {
     const dx = (b[0] - a[0]) * aspect;
     const dy = b[1] - a[1];
@@ -31,7 +31,7 @@ const ray = (aspect: number, a: Frac, b: Frac, overrides: Partial<BeamSpec> = {}
     };
 };
 
-/** 同一条路径的线稿（画面比例 → 高度单位）。 */
+/** 同一條路徑的線稿（畫面比例 → 高度單位）。 */
 const rayArt = (aspect: number, points: Frac[], delay = 0.2): LineArtSpec => rayPath(points.map(([x, y]) => [x * aspect, y] as Point), { delay });
 
 const opticsRig = (beams: BeamSpec[], glare: LightRig['glare'] = null): LightRig => ({
@@ -44,7 +44,7 @@ const sparks = ({ aspect, random }: RigContext) => scatteredSparks({ aspect, cou
 
 const AXIS = 0.4;
 
-/** 会聚（n）：平行光经凸透镜会聚到焦点。 */
+/** 會聚（n）：平行光經凸透鏡會聚到焦點。 */
 export const opticsConvex = optics({
     kind: 'optics-convex',
     label: '會聚',
@@ -63,7 +63,7 @@ export const opticsConvex = optics({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 发散（q）：凹透镜把平行光打散，虚焦点在透镜前面（虚线）。 */
+/** 發散（q）：凹透鏡把平行光打散，虛焦點在透鏡前面（虛線）。 */
 export const opticsConcave = optics({
     kind: 'optics-concave',
     label: '發散',
@@ -86,7 +86,7 @@ export const opticsConcave = optics({
     decay: { strength: 0.7, delay: 1.4 },
 });
 
-/** 反射（q）：光线打在平面镜上，入射角等于反射角，法线与角标。 */
+/** 反射（q）：光線打在平面鏡上，入射角等於反射角，法線與角標。 */
 export const opticsMirror = optics({
     kind: 'optics-mirror',
     label: '反射',
@@ -106,7 +106,7 @@ export const opticsMirror = optics({
     decay: { strength: 0.7, delay: 1.4 },
 });
 
-/** 折射（n）：光线穿过介质界面向法线偏折。 */
+/** 折射（n）：光線穿過介質介面向法線偏折。 */
 export const opticsRefract = optics({
     kind: 'optics-refract',
     label: '折射',
@@ -128,7 +128,7 @@ export const opticsRefract = optics({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 光具座（n）：横向光学台上一串透镜与刻度尺，一束光依次穿过。 */
+/** 光具座（n）：橫向光學臺上一串透鏡與刻度尺，一束光依次穿過。 */
 export const opticsBench = optics({
     kind: 'optics-bench',
     label: '光具座',
@@ -148,7 +148,7 @@ export const opticsBench = optics({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 潜望（n）：光线在两面镜之间折返，从上面拐到下面。 */
+/** 潛望（n）：光線在兩面鏡之間折返，從上面拐到下面。 */
 export const opticsPeriscope = optics({
     kind: 'optics-periscope',
     label: '潛望',
@@ -169,7 +169,7 @@ export const opticsPeriscope = optics({
     decay: { strength: 0.8, delay: 1.2 },
 });
 
-/** 光纤（l）：光在一条弯曲的光纤里全反射前进，从另一头喷出一锥光。 */
+/** 光纖（l）：光在一條彎曲的光纖裡全反射前進，從另一頭噴出一錐光。 */
 export const opticsFiber = optics({
     kind: 'optics-fiber',
     label: '光纖',
@@ -190,7 +190,7 @@ export const opticsFiber = optics({
     starfall: { stars: 380, opening: 3, rain: 60, rainSpeed: 0.3, rainSpread: 0.8, brightness: 1 },
 });
 
-/** 暗箱（q）：一道光经小孔穿进暗箱（过孔会聚再散开），背面是倒立的像。 */
+/** 暗箱（q）：一道光經小孔穿進暗箱（過孔會聚再散開），背面是倒立的像。 */
 export const opticsPinhole = optics({
     kind: 'optics-pinhole',
     label: '暗箱',
@@ -208,7 +208,7 @@ export const opticsPinhole = optics({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 望远（l）：物镜把平行光聚到焦点，目镜再把它变成更细的平行光。 */
+/** 望遠（l）：物鏡把平行光聚到焦點，目鏡再把它變成更細的平行光。 */
 export const opticsTelescope = optics({
     kind: 'optics-telescope',
     label: '望遠',
@@ -230,7 +230,7 @@ export const opticsTelescope = optics({
     decay: { strength: 1.2, delay: 0.8 },
 });
 
-/** 追迹（l）：几条光线在画面里反复折射，织成一张网。 */
+/** 追跡（l）：幾條光線在畫面裡反覆折射，織成一張網。 */
 export const opticsRaytrace = optics({
     kind: 'optics-raytrace',
     label: '追跡',

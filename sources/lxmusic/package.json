@@ -1,7 +1,7 @@
 {
   "name": "@folia-sources/lxmusic",
   "private": true,
-  "description": "洛雪音源模组：没有 npm 依赖。sandbox 是注入隐藏沙箱窗口的运行环境（main/sandbox/entry.ts → sandbox.cjs），不是工作线程。",
+  "description": "洛雪音源模組：沒有 npm 依賴。sandbox 是注入隱藏沙箱視窗的執行環境（main/sandbox/entry.ts → sandbox.cjs），不是工作執行緒。",
   "folia": {
     "workers": { "sandbox": "main/sandbox/entry.ts" }
   }

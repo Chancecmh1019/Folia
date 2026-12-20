@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { lerpQuad } from '@/library/suites/bravais/bravaisCoverFlight';
 
 // test/unit/library/bravais/bravaisCoverFlight.test.ts
-// 封面飞行的插值：中心、宽高线性走，角度走最近的那一边（不绕一整圈）。
+// 封面飛行的插值：中心、寬高線性走，角度走最近的那一邊（不繞一整圈）。
 
 describe('cover flight interpolation', () => {
     const quad = (x: number, size: number, angle: number) => ({ center: { x, y: 0 }, width: size, height: size, angle });

@@ -20,12 +20,12 @@ import {
 } from './layout';
 
 // src/components/visualizer/machi/scenes/kowloon/street.ts
-// 城寨酒吧的巷子：底座与地面（一整片湿地面，沿左排楼脚一道明渠、一个冒白气的沙井盖）、各家铺面（卷闸、冰室、
-// 楼梯口、半开的卷闸透出暖光、通往深处的暗巷口与一根日光灯管）、伸出楼面的招牌箱与拉杆、B0 楼顶的广告架、
-// 右前的大排档（绿铁皮档口、红白条帆布篷、一颗灯泡、镬与汤锅、折台与塑料凳）、电线杆（横担、变压器、街灯）、
-// 横七竖八的电线、贩卖机、全息投影机的底座，以及几样杂物。招牌的字面另挂（kowloonSigns.ts），这里只给位置。
+// 城寨酒吧的巷子：底座與地面（一整片溼地面，沿左排樓腳一道明渠、一個冒白氣的沙井蓋）、各家鋪面（卷閘、冰室、
+// 樓梯口、半開的卷閘透出暖光、通往深處的暗巷口與一根日光燈管）、伸出樓面的招牌箱與拉桿、B0 樓頂的廣告架、
+// 右前的大排檔（綠鐵皮檔口、紅白條帆布篷、一顆燈泡、鑊與湯鍋、折檯與塑膠凳）、電線杆（橫擔、變壓器、街燈）、
+// 橫七豎八的電線、販賣機、全息投影機的底座，以及幾樣雜物。招牌的字面另掛（kowloonSigns.ts），這裡只給位置。
 
-/** 一块招牌面：中心、朝向（绕 y）、宽高。 */
+/** 一塊招牌面：中心、朝向（繞 y）、寬高。 */
 export interface KowloonPlacement {
     position: THREE.Vector3;
     rotationY: number;
@@ -42,20 +42,20 @@ export interface KowloonStreetParts {
     group: THREE.Group;
     surface: THREE.Mesh;
     signs: KowloonSignPlacement[];
-    /** 街灯灯头、档口灯泡、镬口（冒白气）、沙井盖。 */
+    /** 街燈燈頭、檔口燈泡、鑊口（冒白氣）、沙井蓋。 */
     lampHead: THREE.Vector3;
     stallBulb: THREE.Vector3;
     wok: THREE.Vector3;
     manhole: THREE.Vector3;
-    /** 招牌占的地方（楼面上的冷气机、铁笼让开它们）。 */
+    /** 招牌佔的地方（樓面上的冷氣機、鐵籠讓開它們）。 */
     signBoxes: THREE.Box3[];
-    /** 楼脚的铺面、贩卖机、杂物各占的地方（墙上的水管碰到就不落地）。 */
+    /** 樓腳的鋪面、販賣機、雜物各佔的地方（牆上的水管碰到就不落地）。 */
     footing: THREE.Box3[];
 }
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
-/** 伸出楼面的招牌占的盒子（含一点余量）。 */
+/** 伸出樓面的招牌佔的盒子（含一點餘量）。 */
 export const hangingSignBox = (sign: KowloonHangingSign, margin = 0) => {
     const [a, b] = [Math.min(sign.wall, sign.tip), Math.max(sign.wall, sign.tip)];
     const half = SIGN_DEPTH / 2 + margin;
@@ -64,19 +64,19 @@ export const hangingSignBox = (sign: KowloonHangingSign, margin = 0) => {
         : new THREE.Box3(v(sign.at - half, sign.y0 - margin, a - margin), v(sign.at + half, sign.y1 + margin, b + margin));
 };
 
-/** 不铺窗的地方：歌词屏（含外框）、楼顶广告架。 */
+/** 不鋪窗的地方：歌詞屏（含外框）、樓頂廣告架。 */
 export const kowloonWindowAvoid = () => [
     new THREE.Box3(v(SCREEN.x - SCREEN.width / 2 - 0.25, SCREEN.y - SCREEN.height / 2 - 0.25, -1.9), v(SCREEN.x + SCREEN.width / 2 + 0.25, SCREEN.y + SCREEN.height / 2 + 0.1, -1.0)),
     new THREE.Box3(v(ROOF_BILLBOARD.x0 - 0.3, ROOF_BILLBOARD.y0 - 0.5, ROOF_BILLBOARD.z - 0.6), v(ROOF_BILLBOARD.x1 + 0.3, ROOF_BILLBOARD.y1 + 0.3, ROOF_BILLBOARD.z + 0.6)),
 ];
 
-/** 歌词屏前面与上沿一层：楼面上伸出去的冷气机、晾衫竹不放这里，免得挡字。 */
+/** 歌詞屏前面與上沿一層：樓面上伸出去的冷氣機、晾衫竹不放這裡，免得擋字。 */
 export const kowloonScreenFront = () => new THREE.Box3(
     v(SCREEN.x - SCREEN.width / 2 - 0.4, SCREEN.y - SCREEN.height / 2 - 0.3, SCREEN.z - 0.2),
     v(SCREEN.x + SCREEN.width / 2 + 0.4, SCREEN.y + SCREEN.height / 2 + 1.2, SCREEN.z + 1.6),
 );
 
-/** 底座、地面、明渠、沙井盖。 */
+/** 底座、地面、明渠、沙井蓋。 */
 const buildGround = (materials: MachiMaterials) => {
     const h = MACHI_BASE.half;
     const surface = machiSurface(materials.toon('concrete'), -h, h, -h, h, LEVEL.ground, 'Surface/alley');
@@ -85,7 +85,7 @@ const buildGround = (materials: MachiMaterials) => {
     const drain = materials.toon('drain');
     const curb = materials.toon('curb');
     const parts: THREE.Object3D[] = [];
-    // 明渠：沿左排楼脚，楼面在哪就跟到哪；外沿一道矮路缘。
+    // 明渠：沿左排樓腳，樓面在哪就跟到哪；外沿一道矮路緣。
     BLOCKS.filter(block => block.name.startsWith('L')).forEach(block => {
         const z0 = Math.max(block.z0, -1.8);
         if (block.z1 <= z0) return;
@@ -98,7 +98,7 @@ const buildGround = (materials: MachiMaterials) => {
     return { base: group('Base', buildMachiPlinth(materials), group('Base/Alley', ...parts), surfaces), surface, manhole: manhole.position.clone() };
 };
 
-/** 各家铺面：贴在楼面上的卷闸、玻璃、灯箱。 */
+/** 各家鋪面：貼在樓面上的卷閘、玻璃、燈箱。 */
 const buildShopfronts = (materials: MachiMaterials) => {
     const shutter = materials.toon('shutter');
     const shutterDark = materials.toon('shutterDark');
@@ -109,28 +109,28 @@ const buildShopfronts = (materials: MachiMaterials) => {
         const block = BLOCKS.find(candidate => candidate.name === name)!;
         return name.startsWith('L') ? block.x1 : block.z1;
     };
-    /** 一道卷闸（沿 x，贴在 z 的墙面上）：横条纹、顶上的卷轴箱；open 是卷起来的高度。 */
+    /** 一道卷閘（沿 x，貼在 z 的牆面上）：橫條紋、頂上的卷軸箱；open 是捲起來的高度。 */
     const shutterX = (x0: number, x1: number, z: number, top: number, open = 0) => {
         parts.push(boxSpan(shutterDark, x0 - 0.05, x1 + 0.05, top, top + 0.28, z, z + 0.2, { radius: 0.02, name: 'ShutterBox' }));
         for (let y = open; y < top - 0.05; y += 0.16) {
             parts.push(boxSpan(y % 0.32 < 0.16 ? shutter : shutterDark, x0, x1, y, Math.min(top, y + 0.15), z, z + 0.04, { radius: 0, name: 'Shutter' }));
         }
     };
-    /** 同上，贴在 x 的墙面上（左排楼），沿 z。 */
+    /** 同上，貼在 x 的牆面上（左排樓），沿 z。 */
     const shutterZ = (z0: number, z1: number, x: number, top: number, open = 0) => {
         parts.push(boxSpan(shutterDark, x, x + 0.2, top, top + 0.28, z0 - 0.05, z1 + 0.05, { radius: 0.02, name: 'ShutterBox' }));
         for (let y = open; y < top - 0.05; y += 0.16) {
             parts.push(boxSpan(y % 0.32 < 0.16 ? shutter : shutterDark, x, x + 0.04, y, Math.min(top, y + 0.15), z0, z1, { radius: 0, name: 'Shutter' }));
         }
     };
-    /** 左排楼面上一个暗门洞（带门框）。 */
+    /** 左排樓面上一個暗門洞（帶門框）。 */
     const doorZ = (z0: number, z1: number, x: number, top = 2.3) => {
         parts.push(boxSpan(dark, x, x + 0.03, 0, top, z0, z1, { radius: 0, name: 'Door' }));
         parts.push(boxSpan(frame, x, x + 0.08, 0, top + 0.1, z0 - 0.07, z0, { radius: 0.01, name: 'Jamb' }));
         parts.push(boxSpan(frame, x, x + 0.08, 0, top + 0.1, z1, z1 + 0.07, { radius: 0.01, name: 'Jamb' }));
         parts.push(boxSpan(frame, x, x + 0.08, top, top + 0.12, z0 - 0.07, z1 + 0.07, { radius: 0.01, name: 'Jamb' }));
     };
-    /** 左排楼面上一扇亮着的橱窗：发光的店里、竖框、踢脚。 */
+    /** 左排樓面上一扇亮著的櫥窗：發光的店裡、豎框、踢腳。 */
     const windowZ = (z0: number, z1: number, x: number, glow: string) => {
         parts.push(boxSpan(materials.glow(glow), x, x + 0.02, 0.45, 2.3, z0, z1, { radius: 0, name: 'ShopGlow' }));
         const count = Math.max(1, Math.round((z1 - z0) / 0.65));
@@ -141,7 +141,7 @@ const buildShopfronts = (materials: MachiMaterials) => {
         parts.push(boxSpan(frame, x, x + 0.08, 0, 0.45, z0 - 0.03, z1 + 0.03, { radius: 0.01, name: 'Kick' }));
         parts.push(boxSpan(frame, x, x + 0.08, 2.3, 2.42, z0 - 0.03, z1 + 0.03, { radius: 0.01, name: 'Head' }));
     };
-    // B0：一道落了的卷闸。B0b（往里收一点）：一间亮着的冰室（暖光、竖框、两张卡座的剪影）。
+    // B0：一道落了的卷閘。B0b（往裡收一點）：一間亮著的冰室（暖光、豎框、兩張卡座的剪影）。
     shutterX(-2.9, -1.7, face('B0'), 2.45);
     const cafe = face('B0b');
     parts.push(boxSpan(materials.glow('cafe'), -1.5, -0.42, 0.4, 2.4, cafe, cafe + 0.02, { radius: 0, name: 'ShopGlow' }));
@@ -150,7 +150,7 @@ const buildShopfronts = (materials: MachiMaterials) => {
     [-1.53, -0.96, -0.39].forEach(x => parts.push(boxSpan(frame, x - 0.03, x + 0.03, 0.4, 2.4, cafe, cafe + 0.07, { radius: 0.01, name: 'Mullion' })));
     parts.push(boxSpan(dark, -1.42, -1.04, 0.4, 0.95, cafe + 0.02, cafe + 0.035, { radius: 0, name: 'Booth' }));
     parts.push(boxSpan(dark, -0.88, -0.5, 0.4, 0.95, cafe + 0.02, cafe + 0.035, { radius: 0, name: 'Booth' }));
-    // L1：楼梯口与信箱。L2：亮着的药房。L3：卷闸半开，底下透出暖光。L4：暗门与一扇小面档的窗。L5：暗门。
+    // L1：樓梯口與信箱。L2：亮著的藥房。L3：卷閘半開，底下透出暖光。L4：暗門與一扇小面檔的窗。L5：暗門。
     const l1 = face('L1');
     doorZ(-1.55, -0.85, l1);
     parts.push(boxSpan(materials.toon('rust'), l1, l1 + 0.1, 1.1, 1.6, -0.65, -0.32, { radius: 0.01, name: 'Mailbox' }));
@@ -162,12 +162,12 @@ const buildShopfronts = (materials: MachiMaterials) => {
     doorZ(3.05, 3.7, l4);
     windowZ(3.9, 4.4, l4, 'shopGlow');
     doorZ(4.8, 5.5, face('L5'), 2.2);
-    // B2：通往城寨深处的暗巷口，门洞上一根日光灯管。
+    // B2：通往城寨深處的暗巷口，門洞上一根日光燈管。
     const b2 = face('B2');
     parts.push(boxSpan(dark, 5.3, 5.95, 0, 2.4, b2, b2 + 0.03, { radius: 0, name: 'Passage' }));
     parts.push(boxSpan(frame, 5.22, 5.3, 0, 2.5, b2, b2 + 0.08, { radius: 0.01, name: 'Jamb' }));
     parts.push(boxSpan(materials.glow('tube'), 5.35, 5.9, 2.55, 2.59, b2, b2 + 0.06, { radius: 0.01, name: 'Tube' }));
-    // 楼脚一道道电线、电表箱。
+    // 樓腳一道道電線、電錶箱。
     const wire = materials.toon('wire');
     BLOCKS.filter(block => block.name.startsWith('L') && block.z1 > -1.8).forEach(block => {
         for (let z = block.z0 + 0.1; z < block.z1 - 0.3; z += 0.7) {
@@ -179,7 +179,7 @@ const buildShopfronts = (materials: MachiMaterials) => {
     return group('Shopfronts', ...parts);
 };
 
-/** 伸出楼面的招牌箱：箱体、拉杆；返回字面位置（左排楼的朝 +z，后排楼的朝 +x）。 */
+/** 伸出樓面的招牌箱：箱體、拉桿；返回字面位置（左排樓的朝 +z，後排樓的朝 +x）。 */
 const buildHangingSigns = (materials: MachiMaterials) => {
     const box = materials.toon('signBox');
     const rod = materials.toon('antenna');
@@ -190,7 +190,7 @@ const buildHangingSigns = (materials: MachiMaterials) => {
         parts.push(boxSpan(box, bounds.min.x, bounds.max.x, bounds.min.y, bounds.max.y, bounds.min.z, bounds.max.z, { radius: 0.02, name: `Sign${index}` }));
         const length = Math.abs(sign.tip - sign.wall);
         const direction = Math.sign(sign.tip - sign.wall);
-        // 拉杆：从墙上高处斜拉到招牌外端的上沿。
+        // 拉桿：從牆上高處斜拉到招牌外端的上沿。
         const along = (offset: number, y: number) => (sign.axis === 'x' ? v(sign.wall + direction * offset, y, sign.at) : v(sign.at, y, sign.wall + direction * offset));
         parts.push(tubeBetween(rod, along(0, sign.y1 + 0.45), along(length * 0.85, sign.y1 + 0.02), 0.015, { name: 'Rod', castShadow: false }));
         parts.push(tubeBetween(rod, along(0, sign.y1 + 0.02), along(0.06, sign.y1 + 0.02), 0.03, { name: 'Rod', castShadow: false }));
@@ -205,7 +205,7 @@ const buildHangingSigns = (materials: MachiMaterials) => {
     return { group: group('HangingSigns', ...parts), placements };
 };
 
-/** B1 楼顶的广告架（在歌词屏正上方）：两根立柱、斜撑、背板。 */
+/** B1 樓頂的廣告架（在歌詞屏正上方）：兩根立柱、斜撐、背板。 */
 const buildRoofBillboard = (materials: MachiMaterials) => {
     const steel = materials.toon('antenna');
     const { x0, x1, z, y0, y1 } = ROOF_BILLBOARD;
@@ -222,7 +222,7 @@ const buildRoofBillboard = (materials: MachiMaterials) => {
     return { group: group('Billboard', ...parts), placement };
 };
 
-/** 大排档：档口、帆布篷、灯泡、镬与汤锅、折台与塑料凳。 */
+/** 大排檔：檔口、帆布篷、燈泡、鑊與湯鍋、折檯與塑膠凳。 */
 const buildStall = (materials: MachiMaterials) => {
     const green = materials.toon('stallGreen');
     const steel = materials.toon('chrome');
@@ -235,11 +235,11 @@ const buildStall = (materials: MachiMaterials) => {
         boxSpan(green, x1 - 0.05, x1, counter, back, z0, z1, { radius: 0.01, name: 'Side' }),
         boxSpan(materials.toon('slab'), x0 + 0.1, x1 - 0.1, 1.55, 1.58, z0 + 0.06, z0 + 0.3, { radius: 0, name: 'Shelf' }),
     ];
-    // 招牌板：立在帆布篷后沿上面，两根短杆撑着（字面另挂）。
+    // 招牌板：立在帆布篷後沿上面，兩根短杆撐著（字面另掛）。
     const board = { x0: x0 + 0.2, x1: x1 - 0.2, y0: canopy + 0.12, y1: canopy + 0.52 };
     parts.push(boxSpan(materials.toon('signBox'), board.x0, board.x1, board.y0, board.y1, z0 - 0.1, z0 - 0.02, { radius: 0.015, name: 'Board' }));
     [board.x0 + 0.15, board.x1 - 0.15].forEach(x => parts.push(boxSpan(steel, x - 0.02, x + 0.02, back, board.y0, z0 - 0.08, z0 - 0.04, { radius: 0, name: 'BoardPost' })));
-    // 帆布篷：红白条，从后板顶斜着伸到档口前面，前面两根杆撑着。
+    // 帆布篷：紅白條，從後板頂斜著伸到檔口前面，前面兩根杆撐著。
     const tarp = new THREE.Group();
     tarp.name = 'Tarp';
     const stripes = 8;
@@ -256,20 +256,20 @@ const buildStall = (materials: MachiMaterials) => {
     const front = z0 - 0.1 + depth * Math.cos(0.2) - 0.06;
     const frontY = canopy - depth * Math.sin(0.2);
     [x0 - 0.1, x1 + 0.1].forEach(x => parts.push(cylinderAt(steel, 0.025, frontY, [x, 0, front], { name: 'Pole', segments: 6 })));
-    // 灯泡：篷下垂一颗。
+    // 燈泡：篷下垂一顆。
     const bulb = v((x0 + x1) / 2 + 0.2, frontY - 0.35, (z1 + front) / 2);
     parts.push(cylinderAt(materials.toon('wire'), 0.006, 0.3, [bulb.x, bulb.y + 0.05, bulb.z], { name: 'Cord', segments: 4 }));
     const glow = mesh(new THREE.SphereGeometry(0.07, 10, 8), materials.glow('stallBulb'), { name: 'Bulb', castShadow: false });
     glow.position.copy(bulb);
     parts.push(glow);
-    // 镬（炉头上一只黑镬）与汤锅。
+    // 鑊（爐頭上一隻黑鑊）與湯鍋。
     const wok = v(x0 + 0.5, counter + 0.04, (z0 + z1) / 2 + 0.1);
     parts.push(cylinderAt(materials.toon('darkMetal'), 0.2, 0.08, [wok.x, wok.y, wok.z], { name: 'Burner', segments: 12 }));
     const pan = mesh(new THREE.SphereGeometry(0.24, 14, 6, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38), materials.toon('darkMetal'), { name: 'Wok' });
     pan.position.set(wok.x, wok.y + 0.32, wok.z);
     parts.push(pan);
     parts.push(cylinderAt(steel, 0.2, 0.36, [x1 - 0.45, counter + 0.04, (z0 + z1) / 2], { name: 'Pot', segments: 14 }));
-    // 折台与四张塑料凳。
+    // 折檯與四張塑膠凳。
     const table = STALL_TABLE;
     parts.push(boxAt(materials.toon('table'), [0.85, 0.04, 0.85], [table.x, 0.7, table.z], { radius: 0.01, name: 'Table' }));
     [[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.36], [0.36, 0.36]].forEach(([dx, dz]) => parts.push(boxAt(steel, [0.03, 0.7, 0.03], [table.x + dx!, 0, table.z + dz!], { radius: 0, name: 'TableLeg' })));
@@ -287,7 +287,7 @@ const buildStall = (materials: MachiMaterials) => {
     return { group: group('Stall', ...parts), placement, bulb, wok: wok.clone().setY(counter + 0.45) };
 };
 
-/** 电线杆：杆、两道横担与瓷碗、变压器、街灯（灯臂伸向巷子）。返回灯头与横担上拉线的点。 */
+/** 電線杆：杆、兩道橫擔與瓷碗、變壓器、街燈（燈臂伸向巷子）。返回燈頭與橫擔上拉線的點。 */
 const buildPole = (materials: MachiMaterials) => {
     const { x, z, height, lampArm, lampY } = POLE;
     const steel = materials.toon('antenna');
@@ -305,7 +305,7 @@ const buildPole = (materials: MachiMaterials) => {
     });
     parts.push(cylinderAt(materials.toon('tank'), 0.24, 0.62, [x + 0.3, height - 2.2, z], { name: 'Transformer', segments: 12 }));
     parts.push(boxSpan(steel, x + 0.05, x + 0.1, height - 2.0, height - 1.9, z - 0.04, z + 0.04, { radius: 0, name: 'Bracket' }));
-    // 街灯：灯臂往前（+z）伸，灯头朝下，照在酒吧门右边，光柱不挡歌词屏。
+    // 街燈：燈臂往前（+z）伸，燈頭朝下，照在酒吧門右邊，光柱不擋歌詞屏。
     const head = v(x - 0.05, lampY + 0.12, z + lampArm);
     parts.push(tubeBetween(steel, v(x, lampY - 0.15, z + 0.1), v(head.x, head.y + 0.08, head.z - 0.2), 0.03, { name: 'LampArm' }));
     parts.push(boxSpan(materials.toon('darkMetal'), head.x - 0.13, head.x + 0.13, head.y, head.y + 0.1, head.z - 0.26, head.z + 0.26, { radius: 0.03, name: 'LampHead' }));
@@ -313,14 +313,14 @@ const buildPole = (materials: MachiMaterials) => {
     return { group: group('Pole', ...parts), lampHead: head.clone().setY(head.y - 0.04), anchors };
 };
 
-/** 电线：电线杆横担往楼顶拉一把，左边楼面与后排楼面之间斜着交错一堆（都在招牌那一角，不横过歌词屏）。 */
+/** 電線：電線杆橫擔往樓頂拉一把，左邊樓面與後排樓面之間斜著交錯一堆（都在招牌那一角，不橫過歌詞屏）。 */
 const buildCables = (materials: MachiMaterials, anchors: THREE.Vector3[], random: () => number) => {
     const wire = materials.toon('wire');
     const parts: THREE.Object3D[] = [];
     const b1 = BLOCKS.find(block => block.name === 'B1')!;
     const b2 = BLOCKS.find(block => block.name === 'B2')!;
     const l1 = BLOCKS.find(block => block.name === 'L1')!;
-    // 杆 → 后排楼顶、B2 楼顶、远远拉向左排楼的高处。
+    // 杆 → 後排樓頂、B2 樓頂、遠遠拉向左排樓的高處。
     anchors.slice(0, 4).forEach((anchor, index) => {
         const to = index < 2
             ? v(3.4 + index * 0.5, b1.height + 0.2, b1.z1 - 0.3 - index * 0.4)
@@ -331,7 +331,7 @@ const buildCables = (materials: MachiMaterials, anchors: THREE.Vector3[], random
         const to = v(l1.x1, l1.height - 0.25 - index * 0.12, l1.z0 + 0.4 + index * 0.25);
         parts.push(sagWire(wire, anchor, to, 0.3 + random() * 0.2, 0.013));
     });
-    // 左排楼面 ↔ 后排楼面：在巷子那一角上空交错。
+    // 左排樓面 ↔ 後排樓面：在巷子那一角上空交錯。
     for (let index = 0; index < 11; index += 1) {
         const z = -1.6 + random() * 4.4;
         const from = v(leftFaceAt(z), 3.3 + random() * 2.8, z);
@@ -342,14 +342,14 @@ const buildCables = (materials: MachiMaterials, anchors: THREE.Vector3[], random
     return group('Cables', ...parts);
 };
 
-/** 贩卖机（发光的正面）、杂物（木箱、垃圾袋、石油气罐）、全息投影机的底座。 */
+/** 販賣機（發光的正面）、雜物（木箱、垃圾袋、石油氣罐）、全息投影機的底座。 */
 const buildProps = (materials: MachiMaterials, random: () => number) => {
     const parts: THREE.Object3D[] = [];
     const { x, z } = VENDING;
     parts.push(boxSpan(materials.toon('vendingBody'), x - 0.34, x + 0.34, 0, 1.8, z - 0.32, z + 0.28, { radius: 0.03, name: 'Vending' }));
     parts.push(boxSpan(materials.glow('vending'), x - 0.27, x + 0.27, 0.75, 1.65, z + 0.28, z + 0.3, { radius: 0, name: 'Vending/face' }));
     parts.push(boxSpan(materials.toon('windowDark'), x - 0.24, x + 0.24, 0.18, 0.4, z + 0.28, z + 0.31, { radius: 0.01, name: 'Vending' }));
-    // 木箱一摞、几只垃圾袋、两罐石油气：L3 门口、L1 楼脚。
+    // 木箱一摞、幾隻垃圾袋、兩罐石油氣：L3 門口、L1 樓腳。
     const crate = materials.toon('crate');
     [[-3.45, 5.75, 0], [-3.45, 5.75, 0.36], [-3.0, 5.6, 0]].forEach(([cx, cz, cy]) => {
         parts.push(boxAt(crate, [0.5, 0.36, 0.42], [cx!, cy!, cz!], { radius: 0.02, name: 'Crate' }));
@@ -363,10 +363,10 @@ const buildProps = (materials: MachiMaterials, random: () => number) => {
     [[-3.1, 4.25], [-3.1, 3.95]].forEach(([cx, cz]) => {
         parts.push(cylinderAt(materials.toon('gas'), 0.13, 0.62, [cx!, LEVEL.ground, cz!], { name: 'Gas', segments: 10 }));
     });
-    // 全息投影机：一只矮铁盒，顶上一圈发光的镜头。
+    // 全息投影機：一隻矮鐵盒，頂上一圈發光的鏡頭。
     parts.push(boxAt(materials.toon('holoBase'), [0.46, 0.24, 0.46], [HOLOGRAM.x, 0, HOLOGRAM.z], { radius: 0.04, name: 'Projector' }));
     parts.push(cylinderAt(materials.glow('holoLens'), 0.13, 0.03, [HOLOGRAM.x, 0.24, HOLOGRAM.z], { name: 'Projector/lens', segments: 14 }));
-    // 左排楼脚并排停着两架电单车；大排档旁一架木头手推车、一摞胶箱。
+    // 左排樓腳並排停著兩架電單車；大排檔旁一架木頭手推車、一摞膠箱。
     [[-2.75, 4.75, 'scooterA'], [-2.75, 5.35, 'scooterB']].forEach(([sx, sz, color]) => {
         parts.push(buildScooter(materials, color as string, v(sx as number, LEVEL.ground, sz as number), Math.PI / 2 + (random() - 0.5) * 0.3));
     });
@@ -389,7 +389,7 @@ const buildProps = (materials: MachiMaterials, random: () => number) => {
     return group('Props', ...parts);
 };
 
-/** 一架电单车（停着）：车身、踏板、座位、前挡、车头与把手、前后轮；车头朝 rotationY 方向的 +x。 */
+/** 一架電單車（停著）：車身、踏板、座位、前擋、車頭與把手、前後輪；車頭朝 rotationY 方向的 +x。 */
 const buildScooter = (materials: MachiMaterials, color: string, at: THREE.Vector3, rotationY: number) => {
     const body = materials.toon(color);
     const dark = materials.toon('rubber');
@@ -412,7 +412,7 @@ const buildScooter = (materials: MachiMaterials, color: string, at: THREE.Vector
     return scooter;
 };
 
-/** 巷子里除了楼以外的固定几何。 */
+/** 巷子裡除了樓以外的固定幾何。 */
 export const buildKowloonStreet = (materials: MachiMaterials, seed: string | number): KowloonStreetParts => {
     const random = createVisualizerRng(`kowloon:street:${seed}`);
     const ground = buildGround(materials);
@@ -423,7 +423,7 @@ export const buildKowloonStreet = (materials: MachiMaterials, seed: string | num
     const cables = buildCables(materials, pole.anchors, random);
     const shopfronts = buildShopfronts(materials);
     const props = buildProps(materials, random);
-    // 楼脚沿墙拉的电线不算（水管跟电线交叉无所谓）。
+    // 樓腳沿牆拉的電線不算（水管跟電線交叉無所謂）。
     const footing = [...shopfronts.children, ...props.children]
         .filter(part => !(part instanceof THREE.Mesh && part.geometry instanceof THREE.TubeGeometry))
         .map(part => new THREE.Box3().setFromObject(part));
@@ -440,7 +440,7 @@ export const buildKowloonStreet = (materials: MachiMaterials, seed: string | num
     };
 };
 
-/** 默认构图要框进去的点：底座顶面四角与两侧厚度、各栋楼顶的外角、广告架顶、电线杆顶。 */
+/** 預設構圖要框進去的點：底座頂面四角與兩側厚度、各棟樓頂的外角、廣告架頂、電線杆頂。 */
 export const kowloonFramingPoints = () => {
     const h = MACHI_BASE.half;
     const points: THREE.Vector3[] = [];

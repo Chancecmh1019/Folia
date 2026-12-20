@@ -20,8 +20,8 @@ type PageHeaderProps = {
     closeLabel: string;
     onClose: () => void;
     /**
-     * 紧凑档的关闭按钮在顶上那条导航栏的右端（搜索框右边），这里就不再画一颗。
-     * 默认画，宽屏照旧。
+     * 緊湊檔的關閉按鈕在頂上那條導航欄的右端（搜尋框右邊），這裡就不再畫一顆。
+     * 預設畫，寬屏照舊。
      */
     showClose?: boolean;
 };

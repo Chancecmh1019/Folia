@@ -2,8 +2,8 @@ import { create } from 'zustand';
 import type { LocalSongFolderSortDirection, LocalSongFolderSortField } from '../../../utils/localSongSorting';
 
 // src/library/core/directory/useLocalTrackSortStore.ts
-// 本地文件夹 / 全部歌曲的排序选择。原先是 GridView 的组件状态；换 renderer 也必须是同一个顺序，
-// 所以提到 store。两个 localStorage 键与取值校验原样保留，已有的选择不会丢。
+// 本地資料夾 / 全部歌曲的排序選擇。原先是 GridView 的元件狀態；換 renderer 也必須是同一個順序，
+// 所以提到 store。兩個 localStorage 鍵與取值校驗原樣保留，已有的選擇不會丟。
 
 const LOCAL_TRACK_SORT_FIELD_STORAGE_KEY = 'local_track_sort_field';
 const LOCAL_TRACK_SORT_DIRECTION_STORAGE_KEY = 'local_track_sort_direction';

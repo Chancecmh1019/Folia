@@ -6,20 +6,20 @@ import { getQqRemoteApiBase, hasUsableQqSession, requestQq } from './qqTransport
 
 // sources/qq/core/qqSearch.ts
 //
-// QQ 的在线搜歌。匿名搜歌常被上游以 2001 拒绝，而且一旦被标记，低频请求也会周期性被拒（#473）；
-// 2026-10-16 扫码对照实测：同一时段带会话的搜索一次都没有被拒，只换设备指纹、不带凭据则和匿名一样。
-// 所以有会话时走后端 `/search`（带会话搜），没有会话、或后端这条路用不了时退回匿名直连。
-// 2026-10-17 对照（#695）：匿名直连当时每次都是 2001，原因是请求里的 search_type 0 已被上游弃用，
-// 改成 7 后匿名也能搜到；会话路径不受影响，路由照旧。
-// 歌词匹配（lyrics@1.crossSource）由宿主经 search@1 搜，也走这里：有会话带会话，没有时匿名。
+// QQ 的線上搜歌。匿名搜歌常被上游以 2001 拒絕，而且一旦被標記，低頻請求也會週期性被拒（#473）；
+// 2026-10-16 掃碼對照實測：同一時段帶會話的搜尋一次都沒有被拒，只換裝置指紋、不帶憑據則和匿名一樣。
+// 所以有會話時走後端 `/search`（帶會話搜），沒有會話、或後端這條路用不了時退回匿名直連。
+// 2026-10-17 對照（#695）：匿名直連當時每次都是 2001，原因是請求裡的 search_type 0 已被上游棄用，
+// 改成 7 後匿名也能搜到；會話路徑不受影響，路由照舊。
+// 歌詞匹配（lyrics@1.crossSource）由宿主經 search@1 搜，也走這裡：有會話帶會話，沒有時匿名。
 
-/** 后端 `/search` 一页最多 20 条；匿名路径也用同一页长，两条路径之间切换时页码才对得上。 */
+/** 後端 `/search` 一頁最多 20 條；匿名路徑也用同一頁長，兩條路徑之間切換時頁碼才對得上。 */
 const QQ_SEARCH_MAX_PAGE_SIZE = 20;
-/** 上游精简版搜索最多收 60 个字，后端超长回 400。 */
+/** 上游精簡版搜尋最多收 60 個字，後端超長回 400。 */
 const QQ_SEARCH_MAX_KEYWORD_LENGTH = 60;
 
-// 会话搜索空、匿名有结果时，后续页仍会走会话；记住这次回退的关键词，避免第 2 页又回到空清单。
-// 首页会话重新有结果时再忘掉它；上限只防长期运行累积。
+// 會話搜尋空、匿名有結果時，後續頁仍會走會話；記住這次回退的關鍵詞，避免第 2 頁又回到空清單。
+// 首頁會話重新有結果時再忘掉它；上限只防長期執行累積。
 const ANONYMOUS_FALLBACK_KEYWORD_LIMIT = 100;
 const anonymousSearchFallbackKeywords = new Set<string>();
 
@@ -37,7 +37,7 @@ const forgetAnonymousSearchFallback = (keyword: string): void => {
     anonymousSearchFallbackKeywords.delete(keyword);
 };
 
-/** 测试与重置运行时缓存用：忘掉所有回退过匿名的关键词。 */
+/** 測試與重置執行時快取用：忘掉所有回退過匿名的關鍵詞。 */
 export const resetQqSearchFallbackMemory = (): void => {
     anonymousSearchFallbackKeywords.clear();
 };
@@ -61,7 +61,7 @@ const searchWithBackend = async (keyword: string, page: number, pageSize: number
     if (!Array.isArray(body?.items)) {
         throw qqError('invalid-response', 'QQMusicApi search returned no items', body);
     }
-    // 后端原样交出上游条目，带着专辑与歌手的 mid，直接正规化。
+    // 後端原樣交出上游條目，帶著專輯與歌手的 mid，直接正規化。
     const items = body.items.map(normalizeQqSong);
     const total = Number(body.total);
     return {
@@ -77,7 +77,7 @@ const searchAnonymously = async (keyword: string, page: number, pageSize: number
     try {
         results = await searchQQSongs(keyword, page, pageSize);
     } catch (error) {
-        // 被拒不能当成「搜不到」：抛出去，搜索页才显示错误与重试。上游的码和抛出的错留在 cause 上。
+        // 被拒不能當成「搜不到」：丟擲去，搜尋頁才顯示錯誤與重試。上游的碼和丟擲的錯留在 cause 上。
         const upstreamCode = readUpstreamCode(error);
         throw qqError(
             'network',
@@ -90,9 +90,9 @@ const searchAnonymously = async (keyword: string, page: number, pageSize: number
 };
 
 /**
- * 按 offset 翻页搜歌。有会话先走后端；后端被上游拒绝（`search.rejected`）就直接报错，
- * 其他失败（旧后端 404、会话失效 401、后端没起来）退回匿名直连。
- * 第一页回退过匿名的关键词，后续页也直接走匿名。
+ * 按 offset 翻頁搜歌。有會話先走後端；後端被上游拒絕（`search.rejected`）就直接報錯，
+ * 其他失敗（舊後端 404、會話失效 401、後端沒起來）退回匿名直連。
+ * 第一頁回退過匿名的關鍵詞，後續頁也直接走匿名。
  */
 export const searchQqSongs = async (query: string, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceSong>> => {
     const keyword = query.trim().slice(0, QQ_SEARCH_MAX_KEYWORD_LENGTH);
@@ -106,7 +106,7 @@ export const searchQqSongs = async (query: string, limit: number, offset: number
     // Do not retry a refusal, throttle or valid empty result through another route.
     if (!hasSession && getQqRemoteApiBase()) return searchWithBackend(keyword, page, pageSize);
     if (hasSession) {
-        // 首页已确认会拿到空清单时，后续页直接走匿名，别让列表又断在 20 条。
+        // 首頁已確認會拿到空清單時，後續頁直接走匿名，別讓列表又斷在 20 條。
         if (offset > 0 && anonymousSearchFallbackKeywords.has(keyword)) {
             return searchAnonymously(keyword, page, pageSize);
         }
@@ -119,8 +119,8 @@ export const searchQqSongs = async (query: string, limit: number, offset: number
             rememberAnonymousSearchFallback(keyword);
             return searchAnonymously(keyword, page, pageSize);
         }
-        // 会话路径固定送 search_type 0；上游对部分账号会回 200 + 空清单（匿名路径的 7 正常）。
-        // 只有第一页又空又没有下一页时才重试匿名，别把上游的拒绝显示成「没有结果」。
+        // 會話路徑固定送 search_type 0；上游對部分賬號會回 200 + 空清單（匿名路徑的 7 正常）。
+        // 只有第一頁又空又沒有下一頁時才重試匿名，別把上游的拒絕顯示成「沒有結果」。
         if (sessionPage.items.length > 0 || sessionPage.hasMore) {
             if (offset === 0) forgetAnonymousSearchFallback(keyword);
             return sessionPage;
@@ -128,17 +128,17 @@ export const searchQqSongs = async (query: string, limit: number, offset: number
         if (offset > 0) return sessionPage;
         console.warn('[QQProvider] session search returned no items, retrying anonymously');
         rememberAnonymousSearchFallback(keyword);
-        // 匿名也失败时照样抛出，不交会话的空页：那一页可能只是上游对这个账号回的空清单，说不准是真没有。
-        // 空页在宿主那边是「确实没有」（docs/folium/sources.md 第 3 节）。
+        // 匿名也失敗時照樣丟擲，不交會話的空頁：那一頁可能只是上游對這個賬號回的空清單，說不準是真沒有。
+        // 空頁在宿主那邊是「確實沒有」（docs/folium/sources.md 第 3 節）。
         return searchAnonymously(keyword, page, pageSize);
     }
     return searchAnonymously(keyword, page, pageSize);
 };
 
-// 后端 `/search` 搜专辑（type album）与歌单（type playlist）的条目，换成 normalizeQqCollection 认的字段名。
-// 2026-10-31 不带会话实测两种都有结果：专辑给 albummid / name / pic / publish_date，歌手只有一个名字（singer）；
-// song_num 一律是 0，不当曲目数。歌单给 dissid / dissname / logo / songnum / listennum / nickname / uin，
-// 条目自带的数字 `type` 不是集合种类，不交下去；description 是「99首 某某 4.2亿次播放」这样拼出来的一句，不是简介。
+// 後端 `/search` 搜專輯（type album）與歌單（type playlist）的條目，換成 normalizeQqCollection 認的欄位名。
+// 2026-10-31 不帶會話實測兩種都有結果：專輯給 albummid / name / pic / publish_date，歌手只有一個名字（singer）；
+// song_num 一律是 0，不當曲目數。歌單給 dissid / dissname / logo / songnum / listennum / nickname / uin，
+// 條目自帶的數字 `type` 不是集合種類，不交下去；description 是「99首 某某 4.2億次播放」這樣拼出來的一句，不是簡介。
 const searchedQqAlbum = (raw: any): FoliumSourceCollection => normalizeQqCollection({
     albummid: raw?.albummid,
     name: raw?.name,
@@ -156,7 +156,7 @@ const searchedQqPlaylist = (raw: any): FoliumSourceCollection => normalizeQqColl
     ...(raw?.nickname ? { creator: { nick: raw.nickname, uin: raw?.uin } } : {}),
 }, 'playlist');
 
-/** 按 offset 翻页搜专辑或歌单，只走后端 `/search`：有会话带会话，没有时后端用匿名身份。 */
+/** 按 offset 翻頁搜專輯或歌單，只走後端 `/search`：有會話帶會話，沒有時後端用匿名身份。 */
 export const searchQqCollections = async (
     kind: 'album' | 'playlist',
     query: string,

@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import type { LyricPhase, SceneContext } from '../definition';
 
 // src/components/scenes/kit/camera.ts
-// 可选工具箱：机位和导演。viewpointRig 坐在座位上；pathRig 沿 path 锚点慢慢走；phaseDirector 按歌词阶段选机位：
-// 下一句还很远时去巡游，下一句前几秒回到座位。用户按住拖动转头（Head，turnHead），viewpointRig 和拿到 Head 的机位
-// 在自己看的方向上再转这么多。只动摄像机，听者不跟它。
+// 可選工具箱：機位和導演。viewpointRig 坐在座位上；pathRig 沿 path 錨點慢慢走；phaseDirector 按歌詞階段選機位：
+// 下一句還很遠時去巡遊，下一句前幾秒回到座位。使用者按住拖動轉頭（Head，turnHead），viewpointRig 和拿到 Head 的機位
+// 在自己看的方向上再轉這麼多。只動攝像機，聽者不跟它。
 
 export interface CameraRig {
     update: (camera: THREE.PerspectiveCamera, dt: number) => void;

@@ -3,13 +3,13 @@ import type { LibraryNavidromeHomeResource, LibraryNavidromeHomeSnapshot } from 
 import { EMPTY_NAVIDROME_HOME_DATA } from './navidromeHomeModel';
 
 // src/library/core/home/navidrome/navidromeHomeLibrary.service.ts
-// Navidrome 首页概览的读取（原 suites/grid/home/useNavidromeGridLibrary 的请求部分）：字母序专辑按页读完
-// （每页 500，最多 20 页），最近添加 / 最近播放各取 500（保持服务器顺序），再并行取歌单、歌手、100 首随机歌、
-// 收藏的歌。每次 load 先重读服务器配置（设置里改了配置，下次进 Navidrome 页签就生效），领一个 generation，
-// 旧的读取晚到时丢掉。上游经注入的 deps（默认装配在 navidromeHomeLibraryDeps）。
-// 资源由首页宿主持有（library/app/useLibraryHomeResources），显示 Navidrome 页签的 surface 挂载时 ensure：
-// 换 suite 时新 surface 的 ensure 不会再读；宿主在离开 Navidrome 页签或首页时 invalidate，下次进来重读
-// （与原先「每次进页签都重新请求」一致）。
+// Navidrome 首頁概覽的讀取（原 suites/grid/home/useNavidromeGridLibrary 的請求部分）：字母序專輯按頁讀完
+// （每頁 500，最多 20 頁），最近新增 / 最近播放各取 500（保持伺服器順序），再並行取歌單、歌手、100 首隨機歌、
+// 收藏的歌。每次 load 先重讀伺服器配置（設定裡改了配置，下次進 Navidrome 頁籤就生效），領一個 generation，
+// 舊的讀取晚到時丟掉。上游經注入的 deps（預設裝配在 navidromeHomeLibraryDeps）。
+// 資源由首頁宿主持有（library/app/useLibraryHomeResources），顯示 Navidrome 頁籤的 surface 掛載時 ensure：
+// 換 suite 時新 surface 的 ensure 不會再讀；宿主在離開 Navidrome 頁籤或首頁時 invalidate，下次進來重讀
+// （與原先「每次進頁籤都重新請求」一致）。
 
 export const NAVIDROME_ALBUM_PAGE_SIZE = 500;
 export const NAVIDROME_MAX_ALBUM_PAGES = 20;
@@ -25,7 +25,7 @@ export type NavidromeHomeLibraryDeps = {
     getStarred2(config: NavidromeConfig): Promise<SubsonicSong[]>;
 };
 
-/** 读完全部字母序专辑：某一页不满一页就停；读取作废时不再请求后面的页。 */
+/** 讀完全部字母序專輯：某一頁不滿一頁就停；讀取作廢時不再請求後面的頁。 */
 export const loadAllNavidromeAlbums = async (
     deps: Pick<NavidromeHomeLibraryDeps, 'getAlbumList2'>,
     config: NavidromeConfig,
@@ -43,7 +43,7 @@ export const loadAllNavidromeAlbums = async (
 export const createNavidromeHomeLibrary = (deps: NavidromeHomeLibraryDeps): LibraryNavidromeHomeResource => {
     let snapshot: LibraryNavidromeHomeSnapshot = { config: deps.getConfig(), isLoading: false, data: EMPTY_NAVIDROME_HOME_DATA };
     let generation = 0;
-    /** 作废之后发起过读取（正在读或已经读完）：ensure 不再读。 */
+    /** 作廢之後發起過讀取（正在讀或已經讀完）：ensure 不再讀。 */
     let requested = false;
     let inFlight: Promise<void> = Promise.resolve();
     const listeners = new Set<() => void>();
@@ -72,7 +72,7 @@ export const createNavidromeHomeLibrary = (deps: NavidromeHomeLibraryDeps): Libr
         },
     };
 
-    /** 读一次概览：先重读配置，领一个 generation，作废的读取不再写入。 */
+    /** 讀一次概覽：先重讀配置，領一個 generation，作廢的讀取不再寫入。 */
     async function load(): Promise<void> {
         const ticket = ++generation;
         const isCurrent = () => ticket === generation;

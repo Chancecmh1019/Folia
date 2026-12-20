@@ -5,34 +5,34 @@ import ThemedDialog from './ThemedDialog';
 import { SheetButton } from './Sheet';
 
 // src/components/shared/PlaylistSelectionDialog.tsx
-// 「收藏到歌单」的选择器（播放页星标、速记簿、资料库卡片上的悬浮按钮共用；网格的 Navidrome 集合也用它）。
-// 从上到下：要放进去的歌（封面叠放 + 标题 / 歌手或首数），歌单多时的搜索框，一张列表卡——「我喜欢」排在最前
-// （红心图标，已经喜欢时写一句），其余歌单带封面缩略图与首数，点了就放、这一行转圈、放好关掉；列表下面是新建歌单：
-// 给了 onCreateNamed 就在这里展开输入框直接建，只给 onCreate 时交给调用方自己的对话框。
-// 给了两栏（panes，播放页与速记簿的收藏框：Folia | 歌所属的来源）时，歌的下面多一排切换；列表、搜索、新建都是
-// 当前那一栏的，由调用方按 activePane 给。上次选过的那张歌单（recent）行尾写一句，打开时滚到它。
+// 「收藏到歌單」的選擇器（播放頁星標、速記簿、資料庫卡片上的懸浮按鈕共用；網格的 Navidrome 集合也用它）。
+// 從上到下：要放進去的歌（封面疊放 + 標題 / 歌手或首數），歌單多時的搜尋框，一張列表卡——「我喜歡」排在最前
+// （紅心圖示，已經喜歡時寫一句），其餘歌單帶封面縮圖與首數，點了就放、這一行轉圈、放好關掉；列表下面是新建歌單：
+// 給了 onCreateNamed 就在這裡展開輸入框直接建，只給 onCreate 時交給呼叫方自己的對話方塊。
+// 給了兩欄（panes，播放頁與速記簿的收藏框：Folia | 歌所屬的來源）時，歌的下面多一排切換；列表、搜尋、新建都是
+// 當前那一欄的，由呼叫方按 activePane 給。上次選過的那張歌單（recent）行尾寫一句，開啟時滾到它。
 
 export interface PlaylistSelectionDialogItem {
     id: string | number;
     name: string;
     description?: string;
-    /** 歌单封面（缩略图）；没有就画占位图标。 */
+    /** 歌單封面（縮圖）；沒有就畫佔位圖示。 */
     coverUrl?: string;
-    /** 「我喜欢」：红心图标、排在最前、不参与搜索。 */
+    /** 「我喜歡」：紅心圖示、排在最前、不參與搜尋。 */
     kind?: 'liked';
-    /** 行尾的一句状态（「我喜欢」已经喜欢时）。 */
+    /** 行尾的一句狀態（「我喜歡」已經喜歡時）。 */
     note?: string;
-    /** 上次选的就是这张：行尾写「上次用的」，打开时滚到它。 */
+    /** 上次選的就是這張：行尾寫「上次用的」，開啟時滾到它。 */
     recent?: boolean;
 }
 
-/** 选择器的一栏（Folia、歌所属的来源）。 */
+/** 選擇器的一欄（Folia、歌所屬的來源）。 */
 export interface PlaylistSelectionPane {
     id: string;
     label: string;
 }
 
-/** 要放进歌单的歌：标题、副标题（歌手 · 来源，或首数）与最多三张封面。 */
+/** 要放進歌單的歌：標題、副標題（歌手 · 來源，或首數）與最多三張封面。 */
 export interface PlaylistSelectionSubject {
     title: string;
     subtitle?: string;
@@ -48,18 +48,18 @@ interface PlaylistSelectionDialogProps {
     isDaylight?: boolean;
     onClose: () => void;
     onSelect: (playlistId: string | number) => Promise<void> | void;
-    /** 调用方自己的「新建歌单」对话框。 */
+    /** 呼叫方自己的「新建歌單」對話方塊。 */
     onCreate?: () => void;
-    /** 就地新建：输入名字后建好并放进去；给了它就不用 onCreate。 */
+    /** 就地新建：輸入名字後建好並放進去；給了它就不用 onCreate。 */
     onCreateNamed?: (name: string) => Promise<void>;
     createLabel?: string;
-    /** 两栏：不到两栏时不画切换。 */
+    /** 兩欄：不到兩欄時不畫切換。 */
     panes?: readonly PlaylistSelectionPane[];
     activePane?: string;
     onPaneChange?: (paneId: string) => void;
 }
 
-/** 歌单超过这么多个才出搜索框。 */
+/** 歌單超過這麼多個才出搜尋框。 */
 const SEARCH_THRESHOLD = 6;
 
 const Thumb: React.FC<{ url?: string; className: string; fallback: React.ReactNode }> = ({ url, className, fallback }) => {
@@ -92,10 +92,10 @@ const PlaylistSelectionDialog: React.FC<PlaylistSelectionDialogProps> = ({
     const { t } = useTranslation();
     const [submittingId, setSubmittingId] = React.useState<string | number | null>(null);
     const [query, setQuery] = React.useState('');
-    // 就地新建：null 是收着；字符串是正在输入的名字。
+    // 就地新建：null 是收著；字串是正在輸入的名字。
     const [draftName, setDraftName] = React.useState<string | null>(null);
     const [isCreating, setIsCreating] = React.useState(false);
-    // 每次打开记一代：一个慢请求结束时只关它自己那一次打开的选择器，不关之后又打开的那个。
+    // 每次開啟記一代：一個慢請求結束時只關它自己那一次開啟的選擇器，不關之後又開啟的那個。
     const openRunRef = React.useRef(0);
     if (isOpen && openRunRef.current % 2 === 0) openRunRef.current += 1;
     if (!isOpen && openRunRef.current % 2 === 1) openRunRef.current += 1;
@@ -142,13 +142,13 @@ const PlaylistSelectionDialog: React.FC<PlaylistSelectionDialogProps> = ({
         }
     };
 
-    // 换栏：搜索词和没建完的名字是上一栏的，丢掉。
+    // 換欄：搜尋詞和沒建完的名字是上一欄的，丟掉。
     React.useEffect(() => {
         setQuery('');
         setDraftName(null);
     }, [activePane]);
 
-    // 上次选的那张在长列表里可能在下面：打开或换栏时滚到它。
+    // 上次選的那張在長列表裡可能在下面：開啟或換欄時滾到它。
     const recentRef = React.useRef<HTMLButtonElement | null>(null);
     React.useEffect(() => {
         if (isOpen) recentRef.current?.scrollIntoView({ block: 'nearest' });
@@ -166,7 +166,7 @@ const PlaylistSelectionDialog: React.FC<PlaylistSelectionDialogProps> = ({
             description={subject ? undefined : description}
             size="m"
             fill
-            // 放进去的请求还在走（一组逐首点红心可能要好几秒）：先不让关，关了也停不下它。
+            // 放進去的請求還在走（一組逐首點紅心可能要好幾秒）：先不讓關，關了也停不下它。
             closeDisabled={busy}
             closeDisabledTitle={t('playlist.saving')}
         >
@@ -297,7 +297,7 @@ const PlaylistSelectionDialog: React.FC<PlaylistSelectionDialogProps> = ({
                                     event.preventDefault();
                                     void confirmCreate();
                                 } else if (event.key === 'Escape') {
-                                    // 只收起输入框，不关整个选择器（Sheet 认 defaultPrevented 为「已经有人处理了」）。
+                                    // 只收起輸入框，不關整個選擇器（Sheet 認 defaultPrevented 為「已經有人處理了」）。
                                     event.preventDefault();
                                     setDraftName(null);
                                 }

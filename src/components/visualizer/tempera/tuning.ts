@@ -45,7 +45,7 @@ const sanitizeLayerImages = (value: unknown): TemperaLayerImage[] => {
 
 /** The tuning `values` ask for, with `base` where they say nothing or something that cannot be: every number inside its range. */
 const resolve = (values: Partial<TemperaTuning>, base: TemperaTuning): TemperaTuning => ({
-    // 分辨率与抗锯齿的覆盖（#929）：旧存档没有这项就是全跟随全局；只改一半的补丁保留另一半，不认识的值回到「跟随全局」。
+    // 解析度與抗鋸齒的覆蓋（#929）：舊存檔沒有這項就是全跟隨全域性；只改一半的補丁保留另一半，不認識的值回到「跟隨全域性」。
     render: normalizeLyricRenderOverride({ ...base.render, ...(values.render ?? {}) }),
     cameraIntensity: numberWithin(values.cameraIntensity, base.cameraIntensity, 0, 2),
     glyphMotion: numberWithin(values.glyphMotion, base.glyphMotion, 0, 2),
@@ -114,8 +114,8 @@ export default defineVisualizerTuning<TemperaTuning>({
     },
     // The renderer's resolution reallocates the Pixi backing surface: the sample stays on the saved
     // one while its slider moves and takes the new one once it is saved.
-    // render（分辨率 / 抗锯齿覆盖，#929）不用这样留：那两行是下拉和分段按钮，选了就保存，没有拖动中的草稿；
-    // 而且样式窗口的小图是预览，本来就不跟这两个设置，改了只有窗口后面正在播的画面跟着变。
+    // render（解析度 / 抗鋸齒覆蓋，#929）不用這樣留：那兩行是下拉和分段按鈕，選了就儲存，沒有拖動中的草稿；
+    // 而且樣式視窗的小圖是預覽，本來就不跟這兩個設定，改了只有視窗後面正在播的畫面跟著變。
     preview: (draft, saved) => ({ ...draft, textureResolution: saved.textureResolution }),
     apply: (props, tuning) => ({ ...props, temperaTuning: tuning }),
 });

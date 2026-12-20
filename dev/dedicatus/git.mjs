@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 // dev/dedicatus/git.mjs
-// Dedicatus 用到的几个 git 读操作：取某个版本的文件、算比较基点、取 diff。只读，不改仓库。
+// Dedicatus 用到的幾個 git 讀操作：取某個版本的檔案、算比較基點、取 diff。只讀，不改儲存庫。
 
 const git = (root, args) => execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
     cwd: root,
@@ -12,7 +12,7 @@ const git = (root, args) => execFileSync('git', ['-c', 'core.quotePath=false', .
     stdio: ['ignore', 'pipe', 'ignore'],
 });
 
-/** `ref:path` 的内容；那个版本里没有这个文件返回 null。ref 本身必须存在（由 resolveBase 保证）。 */
+/** `ref:path` 的內容；那個版本里沒有這個檔案返回 null。ref 本身必須存在（由 resolveBase 保證）。 */
 export function showAt(root, ref, file) {
     try {
         return git(root, ['show', `${ref}:${file}`]);
@@ -22,9 +22,9 @@ export function showAt(root, ref, file) {
 }
 
 /**
- * 比较基点。ref 不存在直接抛错（报 D004），免得浅克隆缺了基点时 D001 悄悄跳过。
- * 本机有完整历史时取和 HEAD 的 merge-base，只看这条分支自己的改动；
- * CI 里是浅克隆、算不出 merge-base，就直接用给的 ref（CI 传的是 PR 合并提交的第一个父提交，本来就是基点）。
+ * 比較基點。ref 不存在直接拋錯（報 D004），免得淺克隆缺了基點時 D001 悄悄跳過。
+ * 本機有完整歷史時取和 HEAD 的 merge-base，只看這條分支自己的改動；
+ * CI 裡是淺克隆、算不出 merge-base，就直接用給的 ref（CI 傳的是 PR 合併提交的第一個父提交，本來就是基點）。
  */
 export function resolveBase(root, ref) {
     try {
@@ -39,7 +39,7 @@ export function resolveBase(root, ref) {
     }
 }
 
-/** 这个 ref 在本机存不存在（不抛错）。 */
+/** 這個 ref 在本機存不存在（不拋錯）。 */
 export function hasRef(root, ref) {
     try {
         git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
@@ -50,8 +50,8 @@ export function hasRef(root, ref) {
 }
 
 /**
- * 把某个版本的几个目录解到临时目录里（git archive + tar），给“目标分支上本来就有哪些问题”用。
- * 只取代码目录，约 50MB；用完调用返回的 cleanup。
+ * 把某個版本的幾個目錄解到臨時目錄裡（git archive + tar），給“目標分支上本來就有哪些問題”用。
+ * 只取程式碼目錄，約 50MB；用完呼叫返回的 cleanup。
  * @returns {{ dir: string, cleanup: () => void }}
  */
 export function extractTree(root, ref, pathspecs) {
@@ -71,7 +71,7 @@ export function extractTree(root, ref, pathspecs) {
             }
         });
         git(root, ['archive', '--format=tar', '-o', archive, ref, '--', ...present]);
-        // 用相对路径：Windows 上的 GNU tar 会把 `C:\...` 当成远程主机名。
+        // 用相對路徑：Windows 上的 GNU tar 會把 `C:\...` 當成遠端主機名。
         execFileSync('tar', ['-xf', `../${path.basename(archive)}`], { cwd: dir, stdio: 'ignore' });
         return { dir, cleanup };
     } catch (error) {
@@ -81,19 +81,19 @@ export function extractTree(root, ref, pathspecs) {
 }
 
 /**
- * 基点到工作区（含未提交的改动）的 diff：零上下文、识别改名、固定 a/ b/ 前缀（不受用户 diff 配置影响）。
- * 不含还没 `git add` 的新文件，它们由 untrackedFiles + diff.mjs 的 addedFileDiff 补上。
+ * 基點到工作區（含未提交的改動）的 diff：零上下文、識別改名、固定 a/ b/ 字首（不受使用者 diff 配置影響）。
+ * 不含還沒 `git add` 的新檔案，它們由 untrackedFiles + diff.mjs 的 addedFileDiff 補上。
  */
 export function diffFrom(root, base) {
     return git(root, ['diff', '-U0', '-M', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/', base]);
 }
 
-/** 文本文件最大读多少：再大的多半是生成的数据，不当成这次写的代码。 */
+/** 文本檔案最大讀多少：再大的多半是生成的資料，不當成這次寫的程式碼。 */
 const MAX_UNTRACKED_BYTES = 2 * 1024 * 1024;
 
 /**
- * 还没 `git add` 的新文件（遵守 .gitignore），连同内容。代理和人常在 add 之前就跑检查，
- * 漏了它们的话新文件里的问题一条都不报（2026-11-08 云端实测）。目录（嵌套的仓库）、二进制和太大的文件跳过。
+ * 還沒 `git add` 的新檔案（遵守 .gitignore），連同內容。代理和人常在 add 之前就跑檢查，
+ * 漏了它們的話新檔案裡的問題一條都不報（2026-11-08 雲端實測）。目錄（巢狀的儲存庫）、二進位制和太大的檔案跳過。
  * @returns {{ file: string, text: string }[]}
  */
 export function untrackedFiles(root) {

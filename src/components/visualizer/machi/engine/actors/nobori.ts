@@ -3,9 +3,9 @@ import type { MachiMaterials } from '../materials';
 import { createCanvas, drawIcon, fontSpec, type MachiFont } from '../signRaster';
 
 // src/components/visualizer/machi/engine/actors/nobori.ts
-// のぼり旗：几面竖长的布旗插在场地边上，随风飘（顶点着色器里沿布面法线的波，离旗杆越远摆得越大，
-// 只读氛围时钟，暂停时停住）。摆在哪、每面写什么由场景给（便利店是曲名、主题名、おでん；加油站是セルフ……），
-// 底色用主题的品牌色。
+// のぼり旗：幾面豎長的布旗插在場地邊上，隨風飄（頂點著色器裡沿布面法線的波，離旗杆越遠擺得越大，
+// 只讀氛圍時鐘，暫停時停住）。擺在哪、每面寫什麼由場景給（便利店是曲名、主題名、おでん；加油站是セルフ……），
+// 底色用主題的品牌色。
 
 const FLAG = { width: 0.46, height: 1.5, bottom: 0.62 };
 const WAVE_SEGMENTS = 10;
@@ -17,7 +17,7 @@ uniform float uPhase;
 `;
 
 const WAVE_VERTEX = /* glsl */ `
-// 布面沿本地 +x 从旗杆往外，离旗杆越远摆幅越大。
+// 布面沿本地 +x 從旗杆往外，離旗杆越遠擺幅越大。
 float kFlagU = clamp(position.x / ${FLAG.width.toFixed(3)}, 0.0, 1.0);
 float kWave = sin(position.x * 7.0 - uTime * (3.2 + uWind * 2.0) + uPhase + position.y * 1.3)
     + 0.4 * sin(position.x * 13.0 - uTime * 5.1 + uPhase * 1.7);
@@ -25,7 +25,7 @@ transformed.z += kWave * kFlagU * (0.035 + 0.05 * uWind);
 transformed.x -= abs(kWave) * kFlagU * 0.012;
 `;
 
-/** 一面旗插在哪：地面上的位置与朝向（布面朝向，弧度）。 */
+/** 一面旗插在哪：地面上的位置與朝向（布面朝向，弧度）。 */
 export interface MachiNoboriSpot {
     x: number;
     y: number;
@@ -33,7 +33,7 @@ export interface MachiNoboriSpot {
     rotationY: number;
 }
 
-/** 一面旗的布面：底色、字色、竖排的字、可选的顶上图标。 */
+/** 一面旗的布面：底色、字色、豎排的字、可選的頂上圖示。 */
 export interface MachiNoboriFace {
     background: string;
     ink: string;
@@ -47,7 +47,7 @@ export interface MachiNoboriPaint {
     faces: MachiNoboriFace[];
 }
 
-/** 竖排写字：中日韩逐字竖排，拉丁字转 90° 顺着写；放不下就缩字。 */
+/** 豎排寫字：中日韓逐字豎排，拉丁字轉 90° 順著寫；放不下就縮字。 */
 const drawVertical = (context: CanvasRenderingContext2D, font: MachiFont, text: string, x: number, top: number, bottom: number, maxWidth: number) => {
     const chars = Array.from(text.trim() || ' ');
     const latin = !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text);
@@ -122,7 +122,7 @@ export class MachiNobori {
         });
     }
 
-    /** 换歌 / 换主题时重画所有旗。 */
+    /** 換歌 / 換主題時重畫所有旗。 */
     paint(paint: MachiNoboriPaint) {
         this.flags.forEach((flag, index) => {
             const content = paint.faces[index % paint.faces.length]!;
@@ -130,7 +130,7 @@ export class MachiNobori {
             const { width, height } = flag.canvas;
             context.fillStyle = content.background;
             context.fillRect(0, 0, width, height);
-            // 上下各一道白边、旗杆一侧一条深色的穿杆布。
+            // 上下各一道白邊、旗杆一側一條深色的穿杆布。
             context.fillStyle = 'rgba(255,255,255,0.85)';
             context.fillRect(0, height * 0.03, width, height * 0.012);
             context.fillRect(0, height * 0.955, width, height * 0.012);

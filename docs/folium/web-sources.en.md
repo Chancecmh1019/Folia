@@ -25,7 +25,7 @@ export const locales = { en: { /* ... */ } };
 export function createSource(env) { /* FoliumSourceDef or FoliumSourceDef[] */ }
 ```
 
-The manifest follows desktop `mod.json`: include `id`, `name`, `version`, and at least one entry in `sources`. Module IDs match `[a-z0-9][a-z0-9-]*`; source IDs match `[A-Za-z0-9][A-Za-z0-9_-]{0,63}` and are used without a module prefix. A source name can be a string or per-language map, with optional `requires` and `keepForMatching`. Supply language tables independently; the app does not derive Traditional Chinese from Simplified Chinese.
+The manifest follows desktop `mod.json`: include `id`, `name`, `version`, and at least one entry in `sources`. Module IDs match `[a-z0-9][a-z0-9-]*`; source IDs match `[A-Za-z0-9][A-Za-z0-9_-]{0,63}` and are used without a module prefix. A source name can be a string or per-language map, with optional `requires` and `keepForMatching`. Supply language tables independently.
 
 `createSource(env)` returns a definition or an array. Every ID must be declared; if one definition fails validation, the module registers no sources. The environment supplies `modId`, `text`, `translate`, `error`, `isPureMusicText`, `pageStore`, and `web.apiBase`. There is no desktop main process: `env.call` is unavailable.
 

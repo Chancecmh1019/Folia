@@ -58,8 +58,8 @@ export const readStoredSubtitleContentMode = (): SubtitleContentMode => {
 };
 
 /**
- * The bottom subtitle's rows. Before it had its own, it followed 副字幕内容: the first read derives the
- * layout from that and keeps it, so changing 副字幕内容 afterwards (for Monet and the rest) leaves it be.
+ * The bottom subtitle's rows. Before it had its own, it followed 副字幕內容: the first read derives the
+ * layout from that and keeps it, so changing 副字幕內容 afterwards (for Monet and the rest) leaves it be.
  */
 export const readStoredSubtitleOverlayLayout = (): SubtitleOverlayLayout => {
     if (typeof window === 'undefined') {

@@ -20,8 +20,8 @@ import { compileLumiereProgram } from './lumiereProgram';
 import { resolveLumiereCompileOptions } from './lumiereRuntimeTuning';
 
 // src/components/visualizer/lumiere/VisualizerLumiere.tsx
-// 绘光的 React 外壳：挂共享 shell / 字幕层，把按需加载的 Pixi 运行时建一次，换歌、tuning、暂停都就地推给它。
-// 每帧的时间只在运行时的 draw loop 里读 currentTime，不进 React state。
+// 繪光的 React 外殼：掛共享 shell / 字幕層，把按需載入的 Pixi 執行時建一次，換歌、tuning、暫停都就地推給它。
+// 每幀的時間只在執行時的 draw loop 裡讀 currentTime，不進 React state。
 const EMPTY_LUMIERE_LINES: Line[] = [];
 
 const VisualizerLumiere: React.FC<VisualizerSharedProps> = (props) => {
@@ -55,19 +55,19 @@ const VisualizerLumiere: React.FC<VisualizerSharedProps> = (props) => {
     const hostRef = useRef<HTMLDivElement>(null);
     const [runtimeFailed, setRuntimeFailed] = useState(false);
 
-    // 分辨率与抗锯齿（#929）：全局挡位叠上本样式的覆盖。预览（样式架小图、主题乐园）保持原来的密度、不开 MSAA。
-    // 抗锯齿原来写死关着，「自动」就是关。画质档（renderQuality）照旧在 tuning 里，从乘过倍数的渲染分辨率往下降图形组。
+    // 解析度與抗鋸齒（#929）：全域性擋位疊上本樣式的覆蓋。預覽（樣式架小圖、主題樂園）保持原來的密度、不開 MSAA。
+    // 抗鋸齒原來寫死關著，「自動」就是關。畫質檔（renderQuality）照舊在 tuning 裡，從乘過倍數的渲染解析度往下降圖形組。
     const renderQuality = useLyricRenderQuality(lumiereTuning.render);
     const renderScale = isPreviewMode ? 1 : renderQuality.scale;
     const antialias = isPreviewMode ? false : resolveLyricAntialias(renderQuality.antialias, false);
 
-    // 运行时创建期间这些输入可能已经变了；create 完成后按最新值补一次。
+    // 執行時建立期間這些輸入可能已經變了；create 完成後按最新值補一次。
     const latestRef = useRef({ tuning: lumiereTuning, paused, showText, staticMode, audioPower, audioBands, renderScale });
     latestRef.current = { tuning: lumiereTuning, paused, showText, staticMode, audioPower, audioBands, renderScale };
     const metadataRef = useRef<LumiereSongMetadata>({ title: songTitle, artist: songArtist, album: songAlbum });
     metadataRef.current = { title: songTitle, artist: songArtist, album: songAlbum };
 
-    // 真正在画的歌：切歌时滞后于 props，免得对着还没到的歌词重建场景（songHandover.ts）。
+    // 真正在畫的歌：切歌時滯後於 props，免得對著還沒到的歌詞重建場景（songHandover.ts）。
     const committedSong = useVisualizerSongCommit({
         seed,
         lines,
@@ -77,9 +77,9 @@ const VisualizerLumiere: React.FC<VisualizerSharedProps> = (props) => {
     const committedSeed = committedSong.seed;
     const committedLines = committedSong.isInstrumental ? EMPTY_LUMIERE_LINES : committedSong.lines;
 
-    // 纯音乐 / 歌词还没到：编译成只有间奏镜头的程序（folia 不给 visualizer 传歌曲时长，用编译器的缺省时长），
-    // 光照照常，不造 ♪ 虚拟行。showText 关掉时仍按真实歌词编译，镜头节奏跟着歌走，只是不画字。
-    // 轨迹过渡改变编译结果：切换时重新编译，新程序走同曲替换（swapSong → commitSong 清场景缓存），不重建 WebGL。
+    // 純音樂 / 歌詞還沒到：編譯成只有間奏鏡頭的程式（folia 不給 visualizer 傳歌曲時長，用編譯器的預設時長），
+    // 光照照常，不造 ♪ 虛擬行。showText 關掉時仍按真實歌詞編譯，鏡頭節奏跟著歌走，只是不畫字。
+    // 軌跡過渡改變編譯結果：切換時重新編譯，新程式走同曲替換（swapSong → commitSong 清場景快取），不重建 WebGL。
     const seamlessTransitions = lumiereTuning.seamlessTransitions;
     const program = useMemo(
         () => compileLumiereProgram(committedLines, committedSeed, {}, resolveLumiereCompileOptions({ seamlessTransitions })),
@@ -100,10 +100,10 @@ const VisualizerLumiere: React.FC<VisualizerSharedProps> = (props) => {
     const runtimeRef = useVisualizerPixiHost<LumierePixiRuntime, LumiereSongContext>({
         hostRef,
         label: 'Lumiere',
-        // 只有真正需要新 WebGL 上下文的输入（抗锯齿只能建上下文时定）；歌、tuning、分辨率、暂停、静态模式都就地推给运行时。
+        // 只有真正需要新 WebGL 上下文的輸入（抗鋸齒只能建上下文時定）；歌、tuning、解析度、暫停、靜態模式都就地推給執行時。
         rebuildKey: [currentTime, antialias],
         song: songContext,
-        // 场景同步建，主题图标线稿只画已加载的图标：建运行时和换歌前先把这首歌的主题图标加载好。
+        // 場景同步建，主題圖示線稿只畫已載入的圖示：建執行時和換歌前先把這首歌的主題圖示載入好。
         create: async (host, song, signal) => {
             const [{ LumierePixiRuntime }] = await Promise.all([
                 import('./createLumierePixiRuntime'),
@@ -171,7 +171,7 @@ const VisualizerLumiere: React.FC<VisualizerSharedProps> = (props) => {
         runtimeRef.current?.setPaused(paused);
     }, [paused, runtimeRef]);
 
-    // 暂停时 ticker 停着，拖动进度要手动补一帧。
+    // 暫停時 ticker 停著，拖動進度要手動補一幀。
     useEffect(() => currentTime.on('change', () => {
         if (paused) runtimeRef.current?.renderOnce();
     }), [currentTime, paused, runtimeRef]);
@@ -180,7 +180,7 @@ const VisualizerLumiere: React.FC<VisualizerSharedProps> = (props) => {
     const fallbackFontWeight = resolveThemeFontWeight(theme, 500);
     const subtitleFontSizes = resolveSubtitleFontSizes(lyricsFontScale);
     const finalLine = lines.at(-1);
-    // 片尾卡出来以后不再在字幕里重复最后一句。
+    // 片尾卡出來以後不再在字幕裡重複最後一句。
     const creditsRecentCompletedLine = recentCompletedLine === finalLine ? null : recentCompletedLine;
 
     return (

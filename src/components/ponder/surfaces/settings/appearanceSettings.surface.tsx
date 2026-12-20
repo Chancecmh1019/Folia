@@ -17,12 +17,12 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/settings/appearanceSettings.surface.tsx
-// 设置里管「卡片和海报长什么样」的三组：主页与歌单 · 主页，主页与歌单 · 网格卡片，播放页 · 视图。
+// 設定裡管「卡片和海報長什麼樣」的三組：主頁與歌單 · 主頁，主頁與歌單 · 網格卡片，播放頁 · 檢視。
 //
-// 三组都是一行小标题加一张卡，卡里一行一个名字加一个控件；开关、滑杆、标题和一行名字的画法
-// 来自 ponderSettingsParts。
+// 三組都是一行小標題加一張卡，卡里一行一個名字加一個控制元件；開關、滑桿、標題和一行名字的畫法
+// 來自 ponderSettingsParts。
 
-/** 一条滑杆：左边名字和一句说明，右边滑杆和数值。 */
+/** 一條滑桿：左邊名字和一句說明，右邊滑桿和數值。 */
 const SliderRow: React.FC<{
     rect: PonderRelativeRect;
     line: string;
@@ -46,13 +46,13 @@ const SliderRow: React.FC<{
     </div>
 );
 
-/** 滑块把手的描边跟着强调色走，省一个只为它存在的 prop。 */
+/** 滑塊把手的描邊跟著強調色走，省一個只為它存在的 prop。 */
 const outlineOf = (accent: string) => `${accent}88`;
 
 /**
- * 两张小图里选一张的那种选项：一张小图，下面是它的名字，选中的那张描着边。
- * cards 是小图里画什么：一排整张都是封面的卡片，一排封面下面留一条边的卡片，几行歌词，一面海报墙。
- * 给了 rect 就按它摆（教程要单独指住这一张的时候）；不给就排在所在的那一行里。
+ * 兩張小圖裡選一張的那種選項：一張小圖，下面是它的名字，選中的那張描著邊。
+ * cards 是小圖裡畫什麼：一排整張都是封面的卡片，一排封面下面留一條邊的卡片，幾行歌詞，一面海報牆。
+ * 給了 rect 就按它擺（教程要單獨指住這一張的時候）；不給就排在所在的那一行裡。
  */
 const PictureOption: React.FC<{
     rect?: PonderRelativeRect;
@@ -94,8 +94,8 @@ const PictureOption: React.FC<{
 );
 
 /**
- * 主页与歌单 · 主页：顶部胶囊入口（五个带勾的小块，平台没有探索页时“探索”那块是暗的）、歌单卡片样式（两张小图）、记住主页卡片位置（开关）。
- * 默认选中的是「拍立得卡片」。
+ * 主頁與歌單 · 主頁：頂部膠囊入口（五個帶勾的小塊，平臺沒有探索頁時“探索”那塊是暗的）、歌單卡片樣式（兩張小圖）、記住主頁卡片位置（開關）。
+ * 預設選中的是「拍立得卡片」。
  */
 const PonderGrid3dCardStyleSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-grid3d-card-style-structure>
@@ -123,16 +123,16 @@ const PonderGrid3dCardStyleSurface: React.FC<SurfaceProps> = ({ accent, line, ou
     </div>
 );
 
-/** 预览那一条里每张卡片有多大（占这一条高度的几成）和多淡：离中间越远越小越淡。 */
+/** 預覽那一條裡每張卡片有多大（佔這一條高度的幾成）和多淡：離中間越遠越小越淡。 */
 const PREVIEW_CARDS = [
     [0.34, 0.35], [0.46, 0.6], [0.62, 0.85], [0.76, 1], [0.62, 0.85], [0.46, 0.6], [0.34, 0.35],
 ] as const;
 
 /**
- * 主页与歌单 · 网格卡片：标题那一行右端是「恢复默认衰减」；卡顶上一条预览，下面全画幅封面的开关
- * 和两条衰减滑杆。
+ * 主頁與歌單 · 網格卡片：標題那一行右端是「恢復預設衰減」；卡頂上一條預覽，下面全畫幅封面的開關
+ * 和兩條衰減滑桿。
  *
- * 「正方形卡片」画在结果层里：真实界面里它要等「全画幅封面」打开才渲染出来。
+ * 「正方形卡片」畫在結果層裡：真實介面裡它要等「全畫幅封面」開啟才渲染出來。
  */
 const PonderGridViewCardSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-grid-view-card-structure>
@@ -161,7 +161,7 @@ const PonderGridViewCardSurface: React.FC<SurfaceProps> = ({ accent, line, outli
             <SliderRow marker="data-ponder-grid-view-min-opacity" rect={V.minOpacity} line={line} accent={accent} fill={0.42} />
         </PonderSurfaceBase>
 
-        {/* 开了全画幅封面，缩进一级的「正方形卡片」那一行才长出来。纯叠加：底下那屏要留着。 */}
+        {/* 開了全畫幅封面，縮排一級的「正方形卡片」那一行才長出來。純疊加：底下那屏要留著。 */}
         <PonderSurfaceStateLayer state="full-bleed-on" registerStateNode={registerStateNode}>
             <ToggleRow marker="data-ponder-grid-view-full-bleed-on" rect={V.fullBleed} line={line} accent={accent} on />
             <ToggleRow marker="data-ponder-grid-view-square" rect={V.square} line={line} accent={accent} />
@@ -170,10 +170,10 @@ const PonderGridViewCardSurface: React.FC<SurfaceProps> = ({ accent, line, outli
 );
 
 /**
- * 播放页 · 视图：播放后进入的视图（两张小图），边缘暗角，加一组层层解锁的海报聚焦叠色。
+ * 播放頁 · 檢視：播放後進入的檢視（兩張小圖），邊緣暗角，加一組層層解鎖的海報聚焦疊色。
  *
- * 叠色关着时下面什么都没有；开了才有缩进的自定义颜色和强度；开了自定义颜色才有取色器。
- * 两层结果层照这个顺序叠。
+ * 疊色關著時下面什麼都沒有；開了才有縮排的自定義顏色和強度；開了自定義顏色才有取色器。
+ * 兩層結果層照這個順序疊。
  */
 const PonderLatticeStyleSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-lattice-style-structure>
@@ -192,14 +192,14 @@ const PonderLatticeStyleSurface: React.FC<SurfaceProps> = ({ accent, line, outli
             <ToggleRow marker="data-ponder-lattice-tint" rect={L.tint} line={line} accent={accent} withDesc={false} />
         </PonderSurfaceBase>
 
-        {/* 开了叠色：自定义颜色开关和强度滑杆出现。 */}
+        {/* 開了疊色：自定義顏色開關和強度滑桿出現。 */}
         <PonderSurfaceStateLayer state="tint-on" registerStateNode={registerStateNode}>
             <ToggleRow marker="data-ponder-lattice-tint-on" rect={L.tint} line={line} accent={accent} withDesc={false} on />
             <ToggleRow marker="data-ponder-lattice-custom-color" rect={L.customColor} line={line} accent={accent} />
             <SliderRow marker="data-ponder-lattice-intensity" rect={L.intensity} line={line} accent={accent} fill={0.5} />
         </PonderSurfaceStateLayer>
 
-        {/* 再开自定义颜色：取色器占掉中间那块。 */}
+        {/* 再開自定義顏色：取色器佔掉中間那塊。 */}
         <PonderSurfaceStateLayer state="custom-color-on" registerStateNode={registerStateNode}>
             <ToggleRow marker="data-ponder-lattice-custom-color-on" rect={L.customColor} line={line} accent={accent} on />
             <div

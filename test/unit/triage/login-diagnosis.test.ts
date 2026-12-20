@@ -9,11 +9,11 @@ import { formatLoginDiagnosticReport as formatQrLoginDiagnosticReport } from '@/
 import { config, makeIssue, NOW, templateLines } from './helpers';
 
 // test/unit/triage/login-diagnosis.test.ts
-// 扫码登录诊断：报告提取、已知原因规则、LLM 输出校验与合并，以及在 triage 流程里的接入。
+// 掃碼登入診斷：報告提取、已知原因規則、LLM 輸出校驗與合併，以及在 triage 流程裡的接入。
 
 const playbook = config.loginPlaybook;
 
-// 用应用里真实的格式化函数拼一份报告；providerLines 模拟主进程排好的 details 行。
+// 用應用裡真實的格式化函式拼一份報告；providerLines 模擬主程序排好的 details 行。
 const report = (providerId: 'qq' | 'netease' | 'kugou', { appVersion = '0.7.17', userAgent = 'Mozilla/5.0 Folia/0.7.17 Electron/43.7.5', timeline = [] as { at: number; event: string; detail: Record<string, unknown> }[], providerLines = [] as string[] } = {}) => formatQrLoginDiagnosticReport({
     generatedAt: NOW, appVersion, userAgent, providerId, methodId: providerId, failure: 'check-error', timeline, providerLines: providerLines as unknown as LoginDiagnosticLine[],
 });
@@ -39,7 +39,7 @@ const webFetchFailedReport = (userAgent: string) => report('kugou', {
     timeline: [{ at: NOW, event: 'start:error', detail: { name: 'TypeError', message: 'Failed to fetch' } }],
 });
 
-// #573 的原始报告：照抄 .env.example 的 localhost:3000 打包进安卓 App，自检的 no-cors 探测还被当成了可达。
+// #573 的原始報告：照抄 .env.example 的 localhost:3000 打包進安卓 App，自檢的 no-cors 探測還被當成了可達。
 const loopbackWebViewReport = report('netease', {
     userAgent: 'Mozilla/5.0 (Linux; Android 16; 24117RK2CC Build/BP2A.250605.031.A3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/153.0.8010.39 Mobile Safari/537.36',
     timeline: [{ at: NOW, event: 'state', detail: { state: 'error', message: 'code 404: Not Found' } }],
@@ -132,7 +132,7 @@ describe('mergeDiagnosis', () => {
     });
 });
 
-// 不联网的 runIssueTriage：评论、时间线、汇总 issue 都用 overrides 注入，LLM 用假的客户端。
+// 不聯網的 runIssueTriage：評論、時間線、彙總 issue 都用 overrides 注入，LLM 用假的客戶端。
 function run(issuePatch: Record<string, unknown>, { llmReply, comments = [], trigger = 'opened' }: { llmReply?: unknown; comments?: unknown[]; trigger?: string } = {}) {
     const completeJson = vi.fn(async () => llmReply);
     const llmClient = llmReply === undefined ? null : { completeJson, usage: { promptTokens: 0, completionTokens: 0 }, callsUsed: 0 };
@@ -185,14 +185,14 @@ describe('login diagnosis in issue triage', () => {
         expect(plan.close).toEqual({ reason: 'web-deployment', stateReason: 'not_planned' });
         expect(plan.comments[0]).toContain('网页版的 API 地址指向本机');
 
-        // 本机开发（页面和 API 都在本机、桌面浏览器）不算。
+        // 本機開發（頁面和 API 都在本機、桌面瀏覽器）不算。
         const localDev = formatQrLoginDiagnosticReport({
             generatedAt: NOW, appVersion: '0.7.18', userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/150 Safari/537.36',
             origin: 'http://localhost:5173', providerId: 'netease', methodId: null, failure: 'check-error', timeline: [],
             providerLines: ['runtime: web (remote API http local)'] as unknown as LoginDiagnosticLine[],
         });
         expect(matchPlaybook(localDev, 'netease', playbook)).not.toContain('web-api-loopback');
-        // 桌面版内置后端也在 127.0.0.1，不能误伤。
+        // 桌面版內建後端也在 127.0.0.1，不能誤傷。
         const desktop = report('netease', { providerLines: ['runtime: electron (local API)', 'local api: running 127.0.0.1:62598'] });
         expect(matchPlaybook(desktop, 'netease', playbook)).not.toContain('web-api-loopback');
     });

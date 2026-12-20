@@ -3,8 +3,8 @@ import { buildPerfJobs, describeLook, readPerfDefaults } from '../../../../dev/p
 import { aggregateResults, formatPerfTable, median, summarizePhase, type PerfResult } from '../../../../dev/probes/bravais-perf/perfStats';
 
 // test/unit/library/bravais/bravaisPerfProbe.test.ts
-// bravais 性能探针（dev/probes/bravais-perf）的参数与汇总规则：换机实测靠手敲 URL 参数跑矩阵，参数解析与任务展开
-// 错了，跑半小时得到的是另一组东西。
+// bravais 效能探針（dev/probes/bravais-perf）的引數與彙總規則：換機實測靠手敲 URL 引數跑矩陣，引數解析與任務展開
+// 錯了，跑半小時得到的是另一組東西。
 
 describe('bravais perf probe config', () => {
     it('defaults to the full matrix: 500 / 5000 × five scenarios × six look variants', () => {

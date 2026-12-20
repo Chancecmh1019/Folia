@@ -5,9 +5,9 @@ import type { CommandSurfaceArgs } from '../../../src/components/command-palette
 import type { GridSurfaceState } from '../../../src/types/gridCommandSurface';
 
 // test/unit/command-palette/filterViewSurface.test.ts
-// 筛选框接的是「谁注册了 filter」，而 --play / --add 打的是「曲目网格的那两个按钮」——
-// 这两者不是同一批界面。三个网格都注册筛选，只有 GridView 有那两个按钮，所以「flag 在没有
-// 网格的地方该不存在」不是边角情况，是这条方言的作用域本身。
+// 篩選框接的是「誰註冊了 filter」，而 --play / --add 打的是「曲目網格的那兩個按鈕」——
+// 這兩者不是同一批介面。三個網格都註冊篩選，只有 GridView 有那兩個按鈕，所以「flag 在沒有
+// 網格的地方該不存在」不是邊角情況，是這條方言的作用域本身。
 
 const gridState = (): GridSurfaceState => ({
     availableActions: ['play-filtered', 'enqueue-filtered'],
@@ -67,14 +67,14 @@ describe('filter view surface', () => {
         filterViewSurface.onQueryChange?.(args);
         filterViewSurface.onSubmit?.(args);
 
-        // 不剥、不动作：那些界面上根本没有这条方言，悄悄吃掉几个字符只会让筛选结果对不上框里写的。
+        // 不剝、不動作：那些介面上根本沒有這條方言，悄悄吃掉幾個字元只會讓篩選結果對不上框裡寫的。
         expect(setFilterQuery).toHaveBeenCalledWith('midnight --play');
         expect(setQuery).not.toHaveBeenCalled();
     });
 });
 
-// B7：bravais 的过滤框里按 ↓，把键盘焦点交给墙上的 rank 0（过滤词保留）；处理了才吞掉这次按键并停止冒泡，
-// 否则同一次按键还会落到墙的方向键上多走一格。没提供 focusResults 的 surface（网格）保持原样。
+// B7：bravais 的過濾框裡按 ↓，把鍵盤焦點交給牆上的 rank 0（過濾詞保留）；處理了才吞掉這次按鍵並停止冒泡，
+// 否則同一次按鍵還會落到牆的方向鍵上多走一格。沒提供 focusResults 的 surface（網格）保持原樣。
 describe('filter view surface: arrow down into the results', () => {
     const keyEvent = (key: string, modifiers: Partial<KeyboardEvent> = {}) => ({
         key,

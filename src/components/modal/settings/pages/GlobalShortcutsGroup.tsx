@@ -22,7 +22,7 @@ import { useInteractionSettingsStore } from '../../../../stores/useInteractionSe
 import { Button, Group, KeyCapture, Keys, Row, Select, Status, option, type SettingsGroupDef } from '../kit';
 
 // src/components/modal/settings/pages/GlobalShortcutsGroup.tsx
-// The 全局快捷键 group of the 快捷操作 page: five system-wide shortcuts of the desktop app, each a
+// The 全域性快捷鍵 group of the 快捷操作 page: five system-wide shortcuts of the desktop app, each a
 // combination of modifiers and one key, run against one playback command. The listener records the
 // combination by pressing it, so the modifiers are theirs to choose. Which combinations are allowed
 // is globalShortcutRules' answer; whether the system took a combination is the main process's, read

@@ -1,18 +1,18 @@
-/* src/library/suites/bravais/bravaisSeamLooks.css — 信息条（缝）的材质（2026-10-09，设计稿 §5「缝的材质」）：
-   「始终透明」的缝（has-clear-seam）与实色模式的预设（data-bravais-seam-style）。缝、书脊、面板、表单与边缘标签
-   （.bravais-seam / .bravais-seam-tab）都在这里换材质；叠色 / 熄灯的两层（::before / ::after，bravaisAppearance.css）
-   画在材质之上，照常生效。
+/* src/library/suites/bravais/bravaisSeamLooks.css — 資訊條（縫）的材質（2026-10-09，設計稿 §5「縫的材質」）：
+   「始終透明」的縫（has-clear-seam）與實色模式的預設（data-bravais-seam-style）。縫、書脊、面板、表單與邊緣標籤
+   （.bravais-seam / .bravais-seam-tab）都在這裡換材質；疊色 / 熄燈的兩層（::before / ::after，bravaisAppearance.css）
+   畫在材質之上，照常生效。
 
-   - 背景：.bravais-seam / .bravais-seam-tab 画 var(--bravais-seam-surface, var(--bravais-seam-paper))（bravais.css）。
-     主题纸色（paper，默认）不写变量，沿用 bravais.css 的现状（透光档下 80% 的半透明纸）；其余预设由 stage 把
-     utils/libraryWallSeamStyle 的材质写成根节点上的 --bravais-seam-paper / --bravais-seam-surface（内联样式，压过
-     .is-see-through 的半透明纸——预设不随透光档变）。全是静态背景，不做动画。
-   - 印刷系（white / black）：缝里的主题变量换成固定的墨与纸（强调色也换成墨：单色印刷），菜单、勾选框、下拉框等
-     用主题变量画的控件随之成立；对比度约 17:1。主题系（frost 与四种图案）文字照旧是主题主色。
-   - 透明的缝：stage 不写预设变量（互斥：预设不生效），这里给一层主题底色的半透明纱（64%，透出的画面开了模糊时 50%）。
-     选择器多带一个 .lattice-root，压过同权重的 .bravais-root.is-see-through（全透明档的 80% 纸）。 */
+   - 背景：.bravais-seam / .bravais-seam-tab 畫 var(--bravais-seam-surface, var(--bravais-seam-paper))（bravais.css）。
+     主題紙色（paper，預設）不寫變數，沿用 bravais.css 的現狀（透光檔下 80% 的半透明紙）；其餘預設由 stage 把
+     utils/libraryWallSeamStyle 的材質寫成根節點上的 --bravais-seam-paper / --bravais-seam-surface（內聯樣式，壓過
+     .is-see-through 的半透明紙——預設不隨透光檔變）。全是靜態背景，不做動畫。
+   - 印刷系（white / black）：縫裡的主題變數換成固定的墨與紙（強調色也換成墨：單色印刷），選單、勾選框、下拉框等
+     用主題變數畫的控制元件隨之成立；對比度約 17:1。主題系（frost 與四種圖案）文字照舊是主題主色。
+   - 透明的縫：stage 不寫預設變數（互斥：預設不生效），這裡給一層主題底色的半透明紗（64%，透出的畫面開了模糊時 50%）。
+     選擇器多帶一個 .lattice-root，壓過同權重的 .bravais-root.is-see-through（全透明檔的 80% 紙）。 */
 
-/* ---------- 印刷系：缝里换墨色 ---------- */
+/* ---------- 印刷系：縫裡換墨色 ---------- */
 
 .bravais-root:is([data-bravais-seam-style='white'], [data-bravais-seam-style='black']) :is(.bravais-seam, .bravais-seam-tab) {
     --text-primary: var(--bravais-seam-print-ink);
@@ -22,9 +22,9 @@
     --bravais-seam-ink-soft: var(--bravais-seam-print-ink-soft);
 }
 
-/* ---------- 透明的缝：一层半透明纱，透出后面的 visualizer ----------
-   文字可读性（不模糊时 64%）：午夜主题主色字对「纱 + 纯白画面」最坏约 6:1，次级字约 3:1；日光主题对纯黑画面约 6:1。
-   透出的画面开了模糊时画面只剩低频的色块，纱降到 50%，更通透。上沿一道很淡的主色渐变，把纸条的边界交代出来。 */
+/* ---------- 透明的縫：一層半透明紗，透出後面的 visualizer ----------
+   文字可讀性（不模糊時 64%）：午夜主題主色字對「紗 + 純白畫面」最壞約 6:1，次級字約 3:1；日光主題對純黑畫面約 6:1。
+   透出的畫面開了模糊時畫面只剩低頻的色塊，紗降到 50%，更通透。上沿一道很淡的主色漸變，把紙條的邊界交代出來。 */
 .lattice-root.bravais-root.has-clear-seam {
     --bravais-seam-paper: color-mix(in srgb, var(--bg-color, #070707) 64%, transparent);
     --bravais-seam-surface:

@@ -25,23 +25,23 @@ import { readMusicNotesModRecords } from './musicNotesModDatabase';
 import { importSongNotes, listSongNoteKeys, readAllSongNotesForExport, type SongNoteResult, type SongNotesImportResult } from './songNotesService';
 
 // src/components/song-notes/songNotesFileIo.ts
-// 「时刻」的导出、导入接上存储与界面：下载文件、读文件、只读地打开「音乐笔记」模组的库、在曲库里认本地歌、补在线歌的快照。
-// 规则在 songNotesFile.ts（纯函数），写库在 songNotesService.importSongNotes。设置 · 存储与备份「备份与导入」里的几行用它。
+// 「時刻」的匯出、匯入接上儲存與介面：下載檔案、讀檔案、只讀地開啟「音樂筆記」模組的庫、在曲庫裡認本地歌、補線上歌的快照。
+// 規則在 songNotesFile.ts（純函式），寫庫在 songNotesService.importSongNotes。設定 · 儲存與備份「備份與匯入」裡的幾行用它。
 //
-// 导入分两步：先读、认歌（不碰网络，给确认框里的数），确认之后才补快照、写库。
+// 匯入分兩步：先讀、認歌（不碰網路，給確認框裡的數），確認之後才補快照、寫庫。
 
-/** 导出全部时刻并下载。读不出库回 null。 */
+/** 匯出全部時刻並下載。讀不出庫回 null。 */
 export const exportSongNotesFile = async (): Promise<SongNotesFileExport | 'too-large' | null> => {
     const data = await readAllSongNotesForExport();
     if (!data) return null;
     const exported = serializeSongNotesFile(data, data.rows.some(row => row.key.startsWith('local:')) ? await getLocalSongs() : []);
-    // 读不回来的文件不导出（读入有上限）。
+    // 讀不回來的檔案不匯出（讀入有上限）。
     if (exported.exportedCount > SONG_NOTES_FILE_MAX_SONGS || exported.content.length > SONG_NOTES_FILE_MAX_BYTES) return 'too-large';
     downloadText(exported.content, `folia-notes-${formatLocalDateTimeStamp()}${SONG_NOTES_FILE_EXTENSION}`, 'application/json;charset=utf-8');
     return exported;
 };
 
-/** 准备好、等确认的一次导入。`fromMod`：在线歌只有身份和歌名，写库前要补快照。 */
+/** 準備好、等確認的一次匯入。`fromMod`：線上歌只有身份和歌名，寫庫前要補快照。 */
 export type PreparedSongNotesImport = ResolvedSongNotesImport & { fromMod: boolean };
 
 const mergeDuplicates = (songs: ReadonlyArray<SongNotesImportSong<SongResult>>): SongNotesImportSong<SongResult>[] => {
@@ -75,7 +75,7 @@ const resolveFolia = (data: SongNotesImport<FoliaFileSong>, localSongs: readonly
     return { ...data, songs: mergeDuplicates(songs), unmatched, unmatchedTitles, fromMod: false };
 };
 
-/** 模组的在线歌只有身份和名字：先拼一个最小的快照（播放时按来源再解析），写库前再试着补全。 */
+/** 模組的線上歌只有身份和名字：先拼一個最小的快照（播放時按來源再解析），寫庫前再試著補全。 */
 const minimalOnlineSong = (song: Extract<MusicNotesSong, { kind: 'online' }>): SongResult => ({
     id: song.mediaId,
     name: song.title,
@@ -91,7 +91,7 @@ const resolveMod = (data: SongNotesImport<MusicNotesSong>, localSongs: readonly 
     let unmatched = 0;
     const songs = data.songs.flatMap((item) => {
         if (item.song.kind === 'online') return [{ ...item, song: minimalOnlineSong(item.song) }];
-        // 模组记本地歌用的就是曲库里的 id（sourceRef.mediaId 与 localRef.songId 是同一个），只在这台设备上认得。
+        // 模組記本地歌用的就是曲庫裡的 id（sourceRef.mediaId 與 localRef.songId 是同一個），只在這臺裝置上認得。
         const local = byId.get(item.song.songId);
         if (local) return [{ ...item, song: buildLocalEntrySong(local) }];
         unmatched += 1;
@@ -105,7 +105,7 @@ const localSongsFor = async (needed: boolean): Promise<LocalSong[]> => (needed ?
 
 export type SongNotesFileRead = { ok: true; prepared: PreparedSongNotesImport } | { ok: false; error: SongNotesFileError | 'unreadable' };
 
-/** 读一个文件（自己的格式或模组导出的 JSON），认好歌，等确认。不写任何东西。 */
+/** 讀一個檔案（自己的格式或模組匯出的 JSON），認好歌，等確認。不寫任何東西。 */
 export const readSongNotesFile = async (file: File): Promise<SongNotesFileRead> => {
     if (file.size > SONG_NOTES_FILE_MAX_BYTES) return { ok: false, error: 'too-large' };
     try {
@@ -123,9 +123,9 @@ export const readSongNotesFile = async (file: File): Promise<SongNotesFileRead> 
     }
 };
 
-// ---- 模组的库 ----
+// ---- 模組的庫 ----
 
-/** 读模组的库，认好歌，等确认。库不在回 null。 */
+/** 讀模組的庫，認好歌，等確認。庫不在回 null。 */
 export const readMusicNotesModDatabase = async (): Promise<PreparedSongNotesImport | null> => {
     const read = await readMusicNotesModRecords();
     if (!read) return null;
@@ -133,13 +133,13 @@ export const readMusicNotesModDatabase = async (): Promise<PreparedSongNotesImpo
     return resolveMod(data, await localSongsFor(data.songs.some(item => item.song.kind === 'local')));
 };
 
-// ---- 确认之后 ----
+// ---- 確認之後 ----
 
-/** 补快照的时限：一次请求最多等这么久，整次导入一共最多花这么久。过了时限没问到的留着最小快照（播放时再解析）。 */
+/** 補快照的時限：一次請求最多等這麼久，整次匯入一共最多花這麼久。過了時限沒問到的留著最小快照（播放時再解析）。 */
 const DETAIL_REQUEST_TIMEOUT_MS = 15_000;
 const DETAIL_TOTAL_BUDGET_MS = 60_000;
 
-/** 给 omni 的请求加时限：单次超时，总时长用完以后的请求一律不发。 */
+/** 給 omni 的請求加時限：單次超時，總時長用完以後的請求一律不發。 */
 const boundedRunner = (deadline: number): OmniRequestRunner => async (work) => {
     const left = Math.min(DETAIL_REQUEST_TIMEOUT_MS, deadline - Date.now());
     if (left <= 0) throw new Error('song notes import: lookup budget used up');
@@ -157,8 +157,8 @@ const boundedRunner = (deadline: number): OmniRequestRunner => async (work) => {
 };
 
 /**
- * 模组的在线歌按音源分批补快照（omni.getSongDetails）。补回来的歌 key 对不上的不用（有的音源换了 id）；
- * 音源没装、请求失败、超时的留着最小快照。`skip` 里的歌（本体已经有了，留着自己的快照）不去问。
+ * 模組的線上歌按音源分批補快照（omni.getSongDetails）。補回來的歌 key 對不上的不用（有的音源換了 id）；
+ * 音源沒裝、請求失敗、超時的留著最小快照。`skip` 裡的歌（本體已經有了，留著自己的快照）不去問。
  */
 const fillOnlineDetails = async (songs: SongNotesImportSong<SongResult>[], skip: ReadonlySet<string>): Promise<void> => {
     const run = boundedRunner(Date.now() + DETAIL_TOTAL_BUDGET_MS);
@@ -184,7 +184,7 @@ const fillOnlineDetails = async (songs: SongNotesImportSong<SongResult>[], skip:
     }
 };
 
-/** 确认之后：模组来的先补快照，再写库。 */
+/** 確認之後：模組來的先補快照，再寫庫。 */
 export const applySongNotesImport = async (prepared: PreparedSongNotesImport): Promise<SongNoteResult<SongNotesImportResult>> => {
     const songs = prepared.songs.map(item => ({ ...item }));
     if (prepared.fromMod) await fillOnlineDetails(songs, await listSongNoteKeys());

@@ -28,8 +28,8 @@ test('switches between clouds and corridor mode and keeps particle controls inte
         useSettingsModalStore.getState().openSettings('options', 'visualizer', 'visualizer');
     });
 
-    // 不能用 getByText：fieldset 的 sr-only <legend> 也叫这个名字，会撞上 strict mode。
-    // 这里要断言的本来就是那个可见的控件本身。
+    // 不能用 getByText：fieldset 的 sr-only <legend> 也叫這個名字，會撞上 strict mode。
+    // 這裡要斷言的本來就是那個可見的控制元件本身。
     const particleLabel = page.getByRole('button', { name: 'Background Particles' });
     const expander = page.getByRole('button', { name: /Particle Geometry/ });
     const parentSwitch = page.getByRole('switch', { name: 'Particle Geometry' });
@@ -98,7 +98,7 @@ test('switches between clouds and corridor mode and keeps particle controls inte
     await expect(page.getByRole('slider', { name: 'Point Cloud Density' })).toBeVisible();
     await expect(page.getByRole('switch', { name: 'Cloud Aura' })).toBeVisible();
 
-    // 关键字着色 is a plain on/off with no strength tier, so it has no expander of its own - the colours
+    // 關鍵字著色 is a plain on/off with no strength tier, so it has no expander of its own - the colours
     // are the theme's keyword list, not a slider. Defaults on, and persists through the store.
     const keywordSwitch = page.getByRole('switch', { name: 'Keyword Coloring' });
     await expect(keywordSwitch).toBeVisible();

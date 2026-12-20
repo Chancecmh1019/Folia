@@ -147,7 +147,7 @@ export function buildUnifiedLocalSong({
     coverUrl: string | null;
     preferOnlineMetadata: boolean;
 }): UnifiedSong {
-    // 与 selectLocalSongLyricsSource 同一条规则：标记为纯音乐的歌在自动来源下也用在线判定（纯音乐）。
+    // 與 selectLocalSongLyricsSource 同一條規則：標記為純音樂的歌在自動來源下也用線上判定（純音樂）。
     const useMatchedLyrics =
         localSong.lyricsSource === 'online'
         || (!localSong.lyricsSource && (Boolean(localSong.markedPureMusic) || (!localSong.hasLocalLyrics && !localSong.hasEmbeddedLyrics)));

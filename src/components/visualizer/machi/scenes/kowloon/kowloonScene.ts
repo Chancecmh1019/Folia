@@ -21,11 +21,11 @@ import { BAR, BAR_SIGN, BLOCKS, HOLOGRAM, KOWLOON_VIEW, LEVEL, SCREEN, STALL, TI
 import { buildKowloonStreet, kowloonFramingPoints, kowloonScreenFront, kowloonWindowAvoid } from './street';
 
 // src/components/visualizer/machi/scenes/kowloon/kowloonScene.ts
-// 城寨酒吧（香港九龙城寨，赛博朋克）：左边、后排是高低错落的城寨楼（铁窗笼、冷气机、晾衫竹、加建小间，楼顶的
-// 水箱、天线、锅盖），后排正中一楼是酒吧（门头霓虹写曲名），楼面上挂着歌词大屏（当前行逐字点亮）与屏幕下沿的
-// 跑马灯（译文 / 曲名）；左边楼面伸出一串霓虹店招悬在巷子上空（一块竖灯箱写歌手），巷子里一台全息投影写下一句；
-// 右前是大排档和电线杆。会动的：坏灯管闪、日光灯管闪、点唱机随音乐明暗、全息的扫描线、镬气与沙井的白气。
-// 夜里霓虹的粉、青映在湿地上。
+// 城寨酒吧（香港九龍城寨，賽博朋克）：左邊、後排是高低錯落的城寨樓（鐵窗籠、冷氣機、晾衫竹、加建小間，樓頂的
+// 水箱、天線、鍋蓋），後排正中一樓是酒吧（門頭霓虹寫曲名），樓面上掛著歌詞大屏（當前行逐字點亮）與螢幕下沿的
+// 跑馬燈（譯文 / 曲名）；左邊樓面伸出一串霓虹店招懸在巷子上空（一塊豎燈箱寫歌手），巷子裡一臺全息投影寫下一句；
+// 右前是大排檔和電線杆。會動的：壞燈管閃、日光燈管閃、點唱機隨音樂明暗、全息的掃描線、鑊氣與沙井的白氣。
+// 夜裡霓虹的粉、青映在溼地上。
 
 const KOWLOON_ART = {
     wallA: '#6b6660',
@@ -86,7 +86,7 @@ const KOWLOON_ART = {
 
 const resolveKowloonArt: MachiArtResolver = (_theme, _seed, base) => ({
     ...KOWLOON_ART,
-    // 酒架的背光跟主题走；店里的灯暖里带粉；全息是青色，向主题的 LED 色偏一点。
+    // 酒架的背光跟主題走；店裡的燈暖裡帶粉；全息是青色，向主題的 LED 色偏一點。
     barBack: vivid(base.brand[0], 0.7, 0.55, 0.66),
     barLight: mixHexColors('#ff9fd0', base.interiorLight, 0.45),
     holo: mixHexColors('#62f2ff', base.led, 0.3),
@@ -113,7 +113,7 @@ const KOWLOON_GLOWS: Record<string, MachiGlowSpec> = {
 
 const blockOf = (name: string) => BLOCKS.find(block => block.name === name)!;
 
-/** 屋顶（雨停在上面、下面不积雪）：最多 4 块，几栋楼并成一块，高度取那几栋里最矮的。 */
+/** 屋頂（雨停在上面、下面不積雪）：最多 4 塊，幾棟樓併成一塊，高度取那幾棟裡最矮的。 */
 const kowloonRoofs = () => {
     const span = (names: string[]) => {
         const blocks = names.map(blockOf);
@@ -175,7 +175,7 @@ class KowloonScene implements MachiScene {
         this.windows = blocks.litWindows;
         this.world.name = 'Kowloon/world';
         this.world.add(street.group, blocks.group, bar.group);
-        // 亮的东西进倒影图层（湿地上映得出霓虹、窗、屏幕）；楼身当遮挡（倒影镜头里是全黑的）。
+        // 亮的東西進倒影圖層（溼地上映得出霓虹、窗、螢幕）；樓身當遮擋（倒影鏡頭裡是全黑的）。
         this.world.traverse(object => {
             if (!(object instanceof THREE.Mesh) || Array.isArray(object.material)) return;
             const isGlow = object.material.name.startsWith('machi:glow');
@@ -209,7 +209,7 @@ class KowloonScene implements MachiScene {
         ], 'lampCool');
         this.root.add(this.world, this.signs.group, this.lights.group, this.steam.mesh, this.lightCones.mesh);
 
-        // 滴水：冷气机、大排档的帆布篷前沿、酒吧门头。
+        // 滴水：冷氣機、大排檔的帆布篷前沿、酒吧門頭。
         const drips: MachiDrip[] = [...blocks.drips];
         for (let x = STALL.x0; x <= STALL.x1 + 0.1; x += 0.45) {
             drips.push({ x: x + (random() - 0.5) * 0.1, z: STALL.z1 + 0.62, from: 1.95, to: LEVEL.ground, period: 1.0 + random() * 1.4, phase: random() });
@@ -222,7 +222,7 @@ class KowloonScene implements MachiScene {
             groundY: LEVEL.ground,
             roofs: kowloonRoofs(),
             drips,
-            // 落进灯光里的雨丝被照亮：招牌那一角、酒吧门前、街灯下。
+            // 落進燈光裡的雨絲被照亮：招牌那一角、酒吧門前、街燈下。
             glints: [
                 { position: new THREE.Vector3(-2.0, 3.0, 1.0), radius: 2.0 },
                 { position: new THREE.Vector3(SCREEN.x, 1.9, BAR.front + 1.0), radius: 2.0 },
@@ -232,7 +232,7 @@ class KowloonScene implements MachiScene {
             windSlant: 0.06 + random() * 0.12,
         };
         this.framing = { points: kowloonFramingPoints(), view: { ...KOWLOON_VIEW } };
-        // 雾里的两处灯：招牌那一角、酒吧门前。
+        // 霧裡的兩處燈：招牌那一角、酒吧門前。
         this.glowA = new THREE.Vector4(-2.0, 0, 1.0, 3.4);
         this.glowB = new THREE.Vector4(SCREEN.x, 0, BAR.front + 0.8, 3.0);
         this.syncColors();
@@ -243,7 +243,7 @@ class KowloonScene implements MachiScene {
         this.signs.setContent(content);
     }
 
-    /** 换歌（seed 不变）：只重画招牌；seed 变了运行时会重建整个场景（rebuildsForSeed）。 */
+    /** 換歌（seed 不變）：只重畫招牌；seed 變了執行時會重建整個場景（rebuildsForSeed）。 */
     swapSong(_song: MachiSongContext, content: MachiSceneContent) {
         this.setContent(content);
     }
@@ -257,8 +257,8 @@ class KowloonScene implements MachiScene {
         const lampFlicker = staticMode ? 1 : resolveMachiFlicker(ambientTime + 4.2, `${frame.seed}:lamp`, 0.45);
         const tubeFlicker = staticMode ? 1 : resolveMachiFlicker(ambientTime + 0.6, `${frame.seed}:tube`, 2.2);
         const lamp = look.streetLamps * (0.75 + 0.25 * lampFlicker);
-        // 霓虹随拍（智能动感模式）：店里的灯（连同它投在地上的光斑）、亮窗跟着小节慢慢涨落；粉、青两条霓虹灯带是第二、三组，
-        // 照到四周的霓虹光与雾里的灯晕跟三组的平均；地面干时光斑跟鼓点跳（城寨的环境光按光斑的亮度走，也跟着跳）。
+        // 霓虹隨拍（智慧動感模式）：店裡的燈（連同它投在地上的光斑）、亮窗跟著小節慢慢漲落；粉、青兩條霓虹燈帶是第二、三組，
+        // 照到四周的霓虹光與霧裡的燈暈跟三組的平均；地面干時光斑跟鼓點跳（城寨的環境光按光斑的亮度走，也跟著跳）。
         const { beat } = frame;
         const artificial = look.artificial * beat.warm;
         const neon = (0.25 + 0.75 * night) * (0.85 + 0.15 * frame.flicker);
@@ -288,7 +288,7 @@ class KowloonScene implements MachiScene {
         materials.setGlowLevel('lampHead', 0.15 + 0.85 * look.streetLamps);
         materials.setGlowLevel('vending', artificial);
         materials.setGlowLevel('holoLens', 0.4 + 0.6 * night);
-        // 亮着的窗：白天只是一点点亮。
+        // 亮著的窗：白天只是一點點亮。
         this.windows.material.color.setScalar((0.28 + 0.6 * smoothNight(daylight)) * beat.warm);
         this.signs.update({
             songTime,

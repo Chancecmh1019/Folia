@@ -8,7 +8,7 @@ import {
 import { parseLyricsByFormat } from '@/utils/lyrics/parserCore';
 
 // test/unit/lyrics/amllDbProvider.test.ts
-// 响应结构取自 2026-10-08 对 https://api.amll.dev 的真实请求。
+// 響應結構取自 2026-10-08 對 https://api.amll.dev 的真實請求。
 
 vi.mock('@/utils/lyrics/parserCore', () => ({
     parseLyricsByFormat: vi.fn()
@@ -82,7 +82,7 @@ describe('amllDbProvider', () => {
                 signal: expect.any(AbortSignal),
             })
         );
-        // 浏览器直连不能带自定义请求头：会触发 CORS 预检，浏览器也不允许改 UA
+        // 瀏覽器直連不能帶自定義請求頭：會觸發 CORS 預檢，瀏覽器也不允許改 UA
         expect(fetchMock.mock.calls[0][1]).not.toHaveProperty('headers');
         expect(parseLyricsByFormatMock).toHaveBeenCalledWith('ttml', TTML);
         expect(result?.isWordByWord).toBe(true);
@@ -170,7 +170,7 @@ describe('amllDbProvider', () => {
     it('sends the Folia UA through the electron proxy', async () => {
         vi.stubGlobal('__APP_VERSION__', '0.7.16');
         vi.stubGlobal('__BUILD_COMMIT__', '537fa57');
-        vi.stubGlobal('__BUILD_REPO__', 'chthollyphile/folia-major');
+        vi.stubGlobal('__BUILD_REPO__', 'example/Folia');
         const fetchLyricProxy = vi.fn().mockResolvedValue({
             ok: true, status: 200, statusText: 'OK', headers: {},
             bodyText: JSON.stringify({ status: 200, data: songItem({ lyrics: TTML }) }),
@@ -181,7 +181,7 @@ describe('amllDbProvider', () => {
         await expect(fetchAmllDbLyrics('ncm', 2048982668)).resolves.toBe(parsedLyrics);
         expect(fetchLyricProxy).toHaveBeenCalledWith(
             'https://api.amll.dev/v1/lyrics/get?ncmMusicId=2048982668',
-            { method: 'GET', headers: { 'User-Agent': 'Folia/0.7.16-537fa57 (chthollyphile/folia-major)' } },
+            { method: 'GET', headers: { 'User-Agent': 'Folia/0.7.16-537fa57' } },
         );
     });
 

@@ -4,7 +4,7 @@ import type { RecentPlay } from '@/components/app/home/explore/recentPlays';
 import { groupPlaysByDay, mergeRecentPlays } from '@/components/app/scratchpad/historyDays';
 
 // test/unit/scratchpad/historyDays.test.ts
-// 速记簿「播放历史」页：几个平台的记录合成一条（新的在前、同一首只留一次），按本地日历的天分段。
+// 速記簿「播放歷史」頁：幾個平臺的記錄合成一條（新的在前、同一首隻留一次），按本地日曆的天分段。
 
 const play = (id: string, at: number): RecentPlay => ({ song: { id, name: id } as unknown as SongResult, at });
 const keyOf = (entry: RecentPlay) => String(entry.song.id);

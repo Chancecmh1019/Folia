@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 // dev/dedicatus/appearanceCodecKeys.mjs
-// 从 src/utils/appearanceCodec.ts 读出外观配置码的“字段 → 短键”对照（D512），和 visualConfigTransfer 导入时认的字段（D511）。
-// 按文本读：`minified.vm = config.visualizerMode`、`n: t.name`（compressX 函数里）、`lightIntensity: 'li'`（*_SHORT_KEYS 表）。
+// 從 src/utils/appearanceCodec.ts 讀出外觀配置碼的“欄位 → 短鍵”對照（D512），和 visualConfigTransfer 匯入時認的欄位（D511）。
+// 按文本讀：`minified.vm = config.visualizerMode`、`n: t.name`（compressX 函數里）、`lightIntensity: 'li'`（*_SHORT_KEYS 表）。
 
 const CODEC = 'src/utils/appearanceCodec.ts';
 const TRANSFER = 'src/components/modal/settings/pages/storage/visualConfigTransfer.ts';
 
 /**
- * 每一对写成 `<作用域>.<字段>=<短键>`：作用域是 config（顶层）、compress 函数名，或 *_SHORT_KEYS 表名。
+ * 每一對寫成 `<作用域>.<欄位>=<短鍵>`：作用域是 config（頂層）、compress 函式名，或 *_SHORT_KEYS 表名。
  * @returns {string[]} 排好序
  */
 export function readCodecShortKeys(root) {
@@ -19,7 +19,7 @@ export function readCodecShortKeys(root) {
         const opens = /^(?:export )?const (compress\w+|\w+_SHORT_KEYS) = /.exec(line);
         if (opens) scope = opens[1];
         else if (/^(?:export )?(?:const|function) /.test(line)) scope = null;
-        // 新字段按类型写成 `(minified as ConfigFields).x = (config as ConfigFields).y`，一样认
+        // 新欄位按型別寫成 `(minified as ConfigFields).x = (config as ConfigFields).y`，一樣認
         const top = /\bminified(?: as \w+\))?\.(\w+) = .*?\bconfig(?: as \w+\))?\.(\w+)/.exec(line);
         if (top) {
             pairs.add(`config.${top[2]}=${top[1]}`);
@@ -30,16 +30,16 @@ export function readCodecShortKeys(root) {
             ? /^\s+(\w+): '(\w+)',?$/.exec(line)
             : /^\s+(\w+): \w+\??\.(\w+)\b/.exec(line);
         if (!field) continue;
-        // *_SHORT_KEYS 是“字段: 短键”，compress 函数里是“短键: 来源.字段”
+        // *_SHORT_KEYS 是“欄位: 短鍵”，compress 函數里是“短鍵: 來源.欄位”
         pairs.add(scope.endsWith('_SHORT_KEYS') ? `${scope}.${field[1]}=${field[2]}` : `${scope}.${field[2]}=${field[1]}`);
     }
     return [...pairs].sort();
 }
 
-/** compressConfig 顶层编码的字段。 */
+/** compressConfig 頂層編碼的欄位。 */
 export const readEncodedConfigFields = root => new Set(readCodecShortKeys(root)
     .filter(pair => pair.startsWith('config.'))
     .map(pair => pair.slice('config.'.length, pair.indexOf('='))));
 
-/** applyImportedConfig 认的字段（`has('字段')`）。 */
+/** applyImportedConfig 認的欄位（`has('欄位')`）。 */
 export const readImportedConfigFields = root => new Set([...fs.readFileSync(path.join(root, TRANSFER), 'utf8').matchAll(/\bhas\('(\w+)'\)/g)].map(match => match[1]));

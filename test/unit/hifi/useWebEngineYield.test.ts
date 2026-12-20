@@ -4,8 +4,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/hifi/useWebEngineYield.test.ts
-// 路线切到 HiFi 的那一下 Web 引擎让位（finding #28）：在 setState 里同步停掉过渡、暂停并卸空两个 deck、挂起 AudioContext；
-// 切回 Web 恢复 AudioContext。
+// 路線切到 HiFi 的那一下 Web 引擎讓位（finding #28）：在 setState 裡同步停掉過渡、暫停並卸空兩個 deck、掛起 AudioContext；
+// 切回 Web 恢復 AudioContext。
 
 const { installWebEngineYield, findPlaybackDecks, useWebEngineYield, PLAYBACK_DECK_ATTRIBUTE } = await import('@/components/hifi/useWebEngineYield');
 const { usePlaybackStore, setAudioSrc, setPlaybackRoute } = await import('@/stores/usePlaybackStore');
@@ -21,7 +21,7 @@ const fakeContext = (state: AudioContextState = 'running'): FakeContext => {
     return context;
 };
 
-/** 一个“正在放”的 deck：jsdom 的媒体元素不会真的放，pause / load 换成记录调用的假实现。 */
+/** 一個“正在放”的 deck：jsdom 的媒體元素不會真的放，pause / load 換成記錄呼叫的假實現。 */
 const playingDeck = (deck: string, log: string[]) => {
     const element = document.createElement('audio');
     element.setAttribute(PLAYBACK_DECK_ATTRIBUTE, deck);

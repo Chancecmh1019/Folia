@@ -10,8 +10,8 @@ import {
 } from '@/stores/usePlaybackEntryViewStore';
 
 // test/unit/stores/playbackEntryViewStore.test.ts
-// 「播放后进入的视图」的第三个值「留在原处」（fb3）：存储读回（旧值兼容、未知值回退 player）、持久化、显式进入播放视图时
-// stay 去播放页；三条选项命令的 isAvailable / 执行与当前值互斥。store 在 import 时读存储，所以每个用例重新 import 一份。
+// 「播放後進入的檢視」的第三個值「留在原處」（fb3）：儲存讀回（舊值相容、未知值回退 player）、持久化、顯式進入播放檢視時
+// stay 去播放頁；三條選項命令的 isAvailable / 執行與當前值互斥。store 在 import 時讀儲存，所以每個用例重新 import 一份。
 
 const ENTRY_VIEW_KEY = 'playback_entry_view';
 
@@ -58,8 +58,8 @@ describe('playback entry view store', () => {
         expect((await loadStore(Object.fromEntries(storage))).getState().playbackEntryView).toBe('stay');
     });
 
-    // 2026-10-10：首启提问分两页。「资料库界面」那一页每个安装问一次（自己的标记 library_suite_prompt_seen，不看版本）——
-    // 回答过旧版单页提问的安装只剩这一页；播放视图那一页仍只看 playback_entry_view_chosen。
+    // 2026-10-10：首啟提問分兩頁。「資料庫介面」那一頁每個安裝問一次（自己的標記 library_suite_prompt_seen，不看版本）——
+    // 回答過舊版單頁提問的安裝只剩這一頁；播放檢視那一頁仍只看 playback_entry_view_chosen。
     it('opens with the pages still owed, and records both as answered when it closes', async () => {
         const fresh = await loadStore();
         expect(fresh.getState().requestPlaybackEntryViewPrompt({ withLibrarySuite: true })).toBe(true);
@@ -73,13 +73,13 @@ describe('playback entry view store', () => {
         expect(answeredBefore.getState().requestPlaybackEntryViewPrompt({ withLibrarySuite: true })).toBe(true);
         expect(answeredBefore.getState().promptPages).toEqual(['library-suite']);
 
-        // 只有一套 suite 的构建不问界面：答过播放视图就什么都不问。
+        // 只有一套 suite 的建置不問介面：答過播放檢視就什麼都不問。
         const singleSuite = await loadStore({ playback_entry_view_chosen: 'true' });
         expect(singleSuite.getState().requestPlaybackEntryViewPrompt({ withLibrarySuite: false })).toBe(false);
         expect((await loadStore()).getState().requestPlaybackEntryViewPrompt()).toBe(true);
     });
 
-    // Folium 2.0 S8：全新安装欠的音源那一页排在最前；答过与否记在主进程，这里只按调用方说的加不加。
+    // Folium 2.0 S8：全新安裝欠的音源那一頁排在最前；答過與否記在主程序，這裡只按呼叫方說的加不加。
     it('puts the sources page first when the caller says it is owed', async () => {
         const fresh = await loadStore();
         expect(fresh.getState().requestPlaybackEntryViewPrompt({ withSources: true, withLibrarySuite: true })).toBe(true);

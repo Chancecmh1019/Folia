@@ -1,6 +1,6 @@
 // .github/scripts/triage/io/github.mjs
-// 基于 Node 内置 fetch 的最小 GitHub REST 客户端。readOnly 模式下任何非 GET 请求直接 throw，
-// 从结构上保证 dry-run 和本地回放不会写入仓库（包括不会创建标签）。
+// 基於 Node 內建 fetch 的最小 GitHub REST 客戶端。readOnly 模式下任何非 GET 請求直接 throw，
+// 從結構上保證 dry-run 和本地回放不會寫入儲存庫（包括不會建立標籤）。
 
 export class GitHubError extends Error {
     constructor(status, message) {
@@ -34,7 +34,7 @@ export function createGitHub({ token, repo, readOnly, apiUrl = 'https://api.gith
         return { data, headers: response.headers };
     }
 
-    // 跟随 Link 头翻页，limit 防止异常仓库把运行拖死。
+    // 跟隨 Link 頭翻頁，limit 防止異常儲存庫把執行拖死。
     async function paginate(path, limit = 1000) {
         const items = [];
         let next = `${path}${path.includes('?') ? '&' : '?'}per_page=100`;
@@ -57,7 +57,7 @@ export function createGitHub({ token, repo, readOnly, apiUrl = 'https://api.gith
         listTimeline: number => paginate(`/issues/${number}/timeline`),
         listPrFiles: number => paginate(`/pulls/${number}/files`, 3000),
         getUser: login => request('GET', `/users/${encodeURIComponent(login)}`).then(result => result.data),
-        // search API 每分钟 30 次；这里只取 total_count，不翻页。
+        // search API 每分鐘 30 次；這裡只取 total_count，不翻頁。
         searchCount: query => request('GET', `/search/issues?q=${encodeURIComponent(`repo:${repo} ${query}`)}&per_page=1`).then(result => result.data.total_count),
         searchIssues: (query, limit = 100) => paginate(`/search/issues?q=${encodeURIComponent(`repo:${repo} ${query}`)}`, limit),
     };

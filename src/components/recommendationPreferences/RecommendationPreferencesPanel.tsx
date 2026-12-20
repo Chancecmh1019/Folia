@@ -20,11 +20,11 @@ import { changesOf, ratioSide, snapRatio } from './preferenceDraft';
 import { selectPreferencesAccountKey, useRecommendationPreferencesStore } from './useRecommendationPreferencesStore';
 
 // src/components/recommendationPreferences/RecommendationPreferencesPanel.tsx
-// 命令面板里「偏好设置」的面板：最上面一行平台给的说明（这份偏好保存在账号上、影响到哪里），下面每一项一行——
-// 选项式用胶囊（选项多于四个时用下拉），比例用滑杆，拖动时显示百分比。
-// 打开就读一次；「重置」直接保存默认值。不认平台：偏好项和说明都是平台交来、omni 整理过的。
+// 命令面板裡「偏好設定」的面板：最上面一行平臺給的說明（這份偏好儲存在賬號上、影響到哪裡），下面每一項一行——
+// 選項式用膠囊（選項多於四個時用下拉），比例用滑桿，拖動時顯示百分比。
+// 開啟就讀一次；「重置」直接儲存預設值。不認平臺：偏好項和說明都是平臺交來、omni 整理過的。
 
-/** Segmented 放得下的选项数；更多的用下拉。 */
+/** Segmented 放得下的選項數；更多的用下拉。 */
 const MAX_SEGMENTED_OPTIONS = 4;
 const CONTROL_KEYS = new Set(['Enter', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
@@ -58,7 +58,7 @@ export default function RecommendationPreferencesPanel({ isDaylight, theme, onCl
 
     useLayoutEffect(() => {
         if (!draggedSlider) return;
-        // 用控件实际显示的值，百分比和拇指都跟着步进、吸附后的结果走。
+        // 用控制元件實際顯示的值，百分比和拇指都跟著步進、吸附後的結果走。
         const min = Number(draggedSlider.min);
         const max = Number(draggedSlider.max);
         setSliderPosition((draggedSlider.valueAsNumber - min) / (max - min));
@@ -66,8 +66,8 @@ export default function RecommendationPreferencesPanel({ isDaylight, theme, onCl
 
     const closeRef = useRef(onClose);
     closeRef.current = onClose;
-    // 打开时读一次；开着的时候换了平台或账号，就按新的账号重读（旧的答复由 store 作废）。
-    // 登出了、或换到没有偏好的平台，这份偏好就没有主人了：面板留着只剩一行说明，直接收起。
+    // 開啟時讀一次；開著的時候換了平臺或賬號，就按新的賬號重讀（舊的答覆由 store 作廢）。
+    // 登出了、或換到沒有偏好的平臺，這份偏好就沒有主人了：面板留著只剩一行說明，直接收起。
     useEffect(() => {
         void open();
         if (useRecommendationPreferencesStore.getState().owner === null) closeRef.current();
@@ -87,7 +87,7 @@ export default function RecommendationPreferencesPanel({ isDaylight, theme, onCl
         } else if (outcome === 'failed') {
             setStatusMessage({ type: 'error', text: t('recommendationPreferences.saveFailed') });
         }
-        // 提示照常发。只有发起保存的那次面板读取可以关闭面板。
+        // 提示照常發。只有發起儲存的那次面板讀取可以關閉面板。
         const shouldClose = outcome === 'confirmed' || outcome === 'unconfirmed' || (intent === 'reset' && outcome === 'unchanged');
         if (
             shouldClose && panelRef.current
@@ -100,13 +100,13 @@ export default function RecommendationPreferencesPanel({ isDaylight, theme, onCl
 
     const keepControlKeys = (event: KeyboardEvent<HTMLDivElement>) => {
         if (CONTROL_KEYS.has(event.key) && event.target instanceof Element && event.target.matches('button, input[type="range"]')) {
-            // 让控件和浏览器先处理，别再交给 window 上的命令面板按键监听。
+            // 讓控制元件和瀏覽器先處理，別再交給 window 上的命令面板按鍵監聽。
             event.stopPropagation();
         }
     };
 
     const closeFromOpenSelect = (event: KeyboardEvent<HTMLDivElement>) => {
-        // 下拉展开时焦点仍在触发按钮上；它会拦住 Escape，所以在捕获阶段关闭面板。
+        // 下拉展開時焦點仍在觸發按鈕上；它會攔住 Escape，所以在捕獲階段關閉面板。
         if (event.key === 'Escape' && event.target instanceof Element && event.target.matches('button[role="combobox"][aria-expanded="true"]')) {
             event.preventDefault();
             event.stopPropagation();
@@ -162,7 +162,7 @@ export default function RecommendationPreferencesPanel({ isDaylight, theme, onCl
             }}
             onKeyDown={keepControlKeys}
             onKeyDownCapture={closeFromOpenSelect}
-            // 和字幕调节一样，是命令面板里的一个小设置窗：kit 的颜色、动效和焦点框都挂在 st-window 上。
+            // 和字幕調節一樣，是命令面板裡的一個小設定窗：kit 的顏色、動效和焦點框都掛在 st-window 上。
             className="st-window flex h-full justify-center overflow-y-auto px-4 py-6 text-[color:var(--st-t1)]"
             style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(reducedMotion) }}
             data-testid="recommendation-preferences-surface"
@@ -195,7 +195,7 @@ export default function RecommendationPreferencesPanel({ isDaylight, theme, onCl
                         <div className={GROUP_CARD_CLASS} data-testid="recommendation-preferences-items">
                             {items.map(item => (item.kind === 'choice' ? choiceRow(item) : ratioRow(item)))}
                         </div>
-                        {/* 气泡跟着滑杆的轨道走，和默认刻度一样各留半个拇指的宽度。 */}
+                        {/* 氣泡跟著滑桿的軌道走，和預設刻度一樣各留半個拇指的寬度。 */}
                         {draggedSlider?.parentElement && !state.saving && createPortal(
                             <span aria-hidden className="pointer-events-none absolute inset-x-2 top-0 z-10">
                                 <span

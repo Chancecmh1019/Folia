@@ -23,7 +23,7 @@ import { O } from './options';
 import { applyImportedConfig, buildCurrentConfig, planConfigImport, type ExportThemeChoice } from './visualConfigTransfer';
 
 // src/components/modal/settings/pages/storage/AllSettingsTransferRows.tsx
-// The rows of the 全部设置 group: saving every portable setting as one JSON file, and taking one.
+// The rows of the 全部設定 group: saving every portable setting as one JSON file, and taking one.
 //
 // This is not the visual config code beside it. That shortcode is shared with the web build's OBS
 // quick import and keeps its shape; this file is a wider document that also carries the functional

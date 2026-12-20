@@ -3,33 +3,33 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // test/unit/dedicatus/contracts/packageIndependence.test.ts
-// D308：packages/ 下的包（现在只有 Coven harness，packages/coven/）以后要原样拆成独立仓库，
-// 所以只能 import 包内的文件和 Node 内置模块（`node:` 开头），运行时也不能有依赖。项目的东西走适配层，
-// 由宿主仓库在配置里指过去，包自己不知道。包的 test/ 目录例外：测试可以用 vitest。
-// 一个例外登记在 KIT_USERS：宿主的匿名歌词保底（packages/lyric-fallback）从 kit 取解密，解密是歌词格式本身，和音源模组共用一份。
-// 动态 import 只在两处出现：host.mjs 按配置加载适配层，bin/coven.mjs 按命令加载模块。
+// D308：packages/ 下的包（現在只有 Coven harness，packages/coven/）以後要原樣拆成獨立儲存庫，
+// 所以只能 import 包內的檔案和 Node 內建模組（`node:` 開頭），執行時也不能有依賴。專案的東西走適配層，
+// 由宿主儲存庫在配置裡指過去，包自己不知道。包的 test/ 目錄例外：測試可以用 vitest。
+// 一個例外登記在 KIT_USERS：宿主的匿名歌詞保底（packages/lyric-fallback）從 kit 取解密，解密是歌詞格式本身，和音源模組共用一份。
+// 動態 import 只在兩處出現：host.mjs 按配置載入適配層，bin/coven.mjs 按命令載入模組。
 
 const ROOT = path.resolve(__dirname, '../../../..');
 const PACKAGES = path.join(ROOT, 'packages');
 const SOURCE = /\.(mjs|js|cjs|ts|mts|cts)$/;
-/** 静态的 import / export from / 字面量的 import() / require()。 */
+/** 靜態的 import / export from / 字面量的 import() / require()。 */
 const SPECIFIERS = [
     /(?<![\w.'"`])import\s*(?:[^'"`;()]*?\bfrom\s*)?['"]([^'"]+)['"]/g,
     /(?<![\w.'"`])export\s*[^'"`;]*?\bfrom\s*['"]([^'"]+)['"]/g,
     /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
     /\brequire\(\s*['"]([^'"]+)['"]\s*\)/g,
 ];
-/** 读文件时用 new URL('…', import.meta.url) 拼出的路径也不能出包。 */
+/** 讀檔案時用 new URL('…', import.meta.url) 拼出的路徑也不能出包。 */
 const URL_PATHS = /\bnew\s+URL\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url\s*\)/g;
-/** 绕过上面这些检查的写法：一律不许。 */
+/** 繞過上面這些檢查的寫法：一律不許。 */
 const FORBIDDEN = [
     { pattern: /\bcreateRequire\b/, why: 'createRequire（能 require 任何东西）' },
     { pattern: /\bimport\.meta\.resolve\b/, why: 'import.meta.resolve' },
     { pattern: /\bimport\s*\(\s*`/, why: '模板字符串的 import()' },
 ];
-/** 包名导入的另一个包：只有这里登记的包可以，只能是列出的入口。 */
+/** 包名匯入的另一個包：只有這裡登記的包可以，只能是列出的入口。 */
 const KIT_USERS: Record<string, readonly string[]> = { 'lyric-fallback': ['@folia/folium-source-kit'] };
-/** 动态的 import(变量) 只允许出现在这两个文件里。 */
+/** 動態的 import(變數) 只允許出現在這兩個檔案裡。 */
 const DYNAMIC_IMPORT_ALLOWED = ['src/host.mjs', 'bin/coven.mjs'];
 
 function filesUnder(dir: string, packageDir: string): string[] {
@@ -40,7 +40,7 @@ function filesUnder(dir: string, packageDir: string): string[] {
     });
 }
 
-/** 一个源文件里引用了包外东西的地方。 */
+/** 一個原始檔裡引用了包外東西的地方。 */
 function escapes(file: string, packageDir: string, text: string, allowed: readonly string[] = []): string[] {
     const found: string[] = [];
     const outside = (specifier: string) => !path.resolve(path.dirname(file), specifier).startsWith(packageDir + path.sep);

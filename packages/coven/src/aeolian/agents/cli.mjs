@@ -1,20 +1,20 @@
 import { approxTokens } from './output.mjs';
 import { exited, killTree, spawnAgent, tail } from './spawn.mjs';
 // packages/coven/src/aeolian/agents/cli.mjs
-// 不走 ACP、直接跑代理命令行的退路：`claude -p`、`codex exec`、`agy -p` 这类“读 stdin 的提示、打印结果”的程序。
-// 权限只能靠各自的命令行参数（配置里按角色的访问级别给不同的参数），编排器看不到每一次工具调用，所以 ACP 是首选。
-// parse 说明怎么从输出里取最终回复和用量：
-//   claude-json：`claude -p --output-format json` 的单个结果对象
-//   codex-jsonl：`codex exec --json` 一行一个事件
-//   json：一个对象，回复在 result / response / text / output 里（agy -p --output-format json 等）
-//   text：整段输出就是回复
+// 不走 ACP、直接跑代理命令列的退路：`claude -p`、`codex exec`、`agy -p` 這類“讀 stdin 的提示、列印結果”的程式。
+// 許可權只能靠各自的命令列引數（配置裡按角色的訪問級別給不同的引數），編排器看不到每一次工具呼叫，所以 ACP 是首選。
+// parse 說明怎麼從輸出裡取最終回覆和用量：
+//   claude-json：`claude -p --output-format json` 的單個結果物件
+//   codex-jsonl：`codex exec --json` 一行一個事件
+//   json：一個物件，回覆在 result / response / text / output 裡（agy -p --output-format json 等）
+//   text：整段輸出就是回覆
 
 export const PARSERS = ['claude-json', 'codex-jsonl', 'json', 'text'];
 
 const sumTokens = (...values) => values.reduce((sum, value) => sum + (Number.isFinite(Number(value)) ? Number(value) : 0), 0);
 
 /**
- * 按 parse 取出回复和用量。
+ * 按 parse 取出回覆和用量。
  * @param {string} parse
  * @param {string} stdout
  * @returns {{ text: string, tokens: number|null, error: string|null }}
@@ -26,7 +26,7 @@ export function parseCliOutput(parse, stdout) {
         const usage = result.usage ?? {};
         return {
             text: String(result.result ?? ''),
-            // 读缓存的 token 不计：一次调用会反复读几十万 token 的缓存，算进来预算就没有意义了
+            // 讀快取的 token 不計：一次呼叫會反覆讀幾十萬 token 的快取，算進來預算就沒有意義了
             tokens: sumTokens(usage.input_tokens, usage.output_tokens, usage.cache_creation_input_tokens) || null,
             error: result.is_error ? String(result.result ?? result.subtype ?? 'claude 报错') : null,
         };
@@ -59,7 +59,7 @@ export function parseCliOutput(parse, stdout) {
 }
 
 /**
- * 跑一次命令行代理：提示写进 stdin，等它退出。
+ * 跑一次命令列代理：提示寫進 stdin，等它退出。
  * @param {{ command: string, args?: string[], env?: Record<string, string>, cwd: string, prompt: string, parse: string, timeoutMs: number }} options
  * @returns {Promise<{ text: string, stopReason: string, usage: { tokens: number, approx: boolean }, denied: [] }>}
  */

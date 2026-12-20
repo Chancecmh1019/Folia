@@ -35,35 +35,35 @@ import './scratchpad.css';
 import './comments.css';
 
 // src/components/app/scratchpad/ScratchpadHost.tsx
-// 速记簿的界面：左缘的把手和从左边滑出的抽屉（设计稿 plan/scratchpad-spec.md）。抽屉非模态——不加遮罩、不抢焦点，
-// 开着时背后照常能逛、能往里收。内容与开合在 useScratchpadStore；播放动作由 App 交进来（和资料库同一个播放端口），
-// 这里只决定什么按钮做什么：单条的「播放」插进当前队列，不换队列；唯一会换掉队列的是底部明写了的「替换队列播放」。
-// 抽屉平时是左缘的面板（ScratchpadPanel：顶上这一页的米白信息条、底部另外两页的细纸带、放大的问候，Bravais 样式，计划见 plan/scratchpad-bravais-plan.md），
-// 里面是按来源分组的列表（ScratchpadList）；展开整页（ScratchpadSheet，设计稿 F：倾斜的纸、横贯的信息条）后
-// 是卡片画布（ScratchpadCanvas），每首是一张能拖动整理、能框选的笔记本卡。
-// 另外两页：播放历史（ScratchpadHistory）与当前的播放队列（ScratchpadQueue）；展开后也是卡片画布（框选、多选），
-// 历史上穿一条时间轴、能删记录，队列上穿一条带箭头的线、能选中几张一起拖动换位置。
+// 速記簿的介面：左緣的把手和從左邊滑出的抽屜（設計稿 plan/scratchpad-spec.md）。抽屜非模態——不加遮罩、不搶焦點，
+// 開著時背後照常能逛、能往裡收。內容與開合在 useScratchpadStore；播放動作由 App 交進來（和資料庫同一個播放埠），
+// 這裡只決定什麼按鈕做什麼：單條的「播放」插進當前佇列，不換佇列；唯一會換掉佇列的是底部明寫了的「替換佇列播放」。
+// 抽屜平時是左緣的面板（ScratchpadPanel：頂上這一頁的米白資訊條、底部另外兩頁的細紙帶、放大的問候，Bravais 樣式，計劃見 plan/scratchpad-bravais-plan.md），
+// 裡面是按來源分組的列表（ScratchpadList）；展開整頁（ScratchpadSheet，設計稿 F：傾斜的紙、橫貫的資訊條）後
+// 是卡片畫布（ScratchpadCanvas），每首是一張能拖動整理、能框選的筆記本卡。
+// 另外兩頁：播放歷史（ScratchpadHistory）與當前的播放佇列（ScratchpadQueue）；展開後也是卡片畫布（框選、多選），
+// 歷史上穿一條時間軸、能刪記錄，佇列上穿一條帶箭頭的線、能選中幾張一起拖動換位置。
 
-/** App 交给速记簿的播放动作。 */
+/** App 交給速記簿的播放動作。 */
 export type ScratchpadPlayback = {
-    /** 插进当前队列并播放（已在队列里就直接跳过去），不换队列。 */
+    /** 插進當前佇列並播放（已在佇列裡就直接跳過去），不換佇列。 */
     playNow: (song: SongResult) => void;
-    /** 按应用的入队规则加一首（本地 / Navidrome / 在线各走各的入队路径）。 */
+    /** 按應用的入隊規則加一首（本地 / Navidrome / 線上各走各的入隊路徑）。 */
     enqueue: (song: SongResult) => void;
     enqueueAll: (songs: SongResult[]) => void;
-    /** 换掉队列，从第一首播起。 */
+    /** 換掉佇列，從第一首播起。 */
     replaceQueue: (songs: SongResult[]) => void;
-    /** 跳到正在播的这首的某个位置（秒）：「评论」页点时间轴注释。 */
+    /** 跳到正在播的這首的某個位置（秒）：「評論」頁點時間軸註釋。 */
     seek: (time: number) => void;
 };
 
-/** App 交给速记簿「播放队列」页的动作（身份稳定，执行时读最新的队列）。 */
+/** App 交給速記簿「播放佇列」頁的動作（身份穩定，執行時讀最新的佇列）。 */
 export type ScratchpadQueuePort = {
-    /** 播放队列里的这一首（不换队列、不跳页）。 */
+    /** 播放佇列裡的這一首（不換佇列、不跳頁）。 */
     playSong: (song: SongResult) => void;
-    /** 整个换成这个顺序（拖动排序、批量的下一首播放 / 移到末尾 / 移除）：写 store、持久化、按需重新预取。 */
+    /** 整個換成這個順序（拖動排序、批次的下一首播放 / 移到末尾 / 移除）：寫 store、持久化、按需重新預取。 */
     setOrder: (order: SongResult[]) => void;
-    /** 打乱队列（与命令「打乱播放队列」同一个动作：正在播的那首留在最前；私人 FM、外部舞台时不做）。 */
+    /** 打亂佇列（與命令「打亂播放佇列」同一個動作：正在播的那首留在最前；私人 FM、外部舞臺時不做）。 */
     shuffle: () => void;
 };
 
@@ -71,33 +71,33 @@ type ScratchpadHostProps = {
     isDaylight: boolean;
     playback: ScratchpadPlayback;
     queue: ScratchpadQueuePort;
-    /** 播放页「隐藏 UI」时（与底部播放条同一个条件）：左缘的把手与感应带藏起来。开着的抽屉不受影响，Ctrl / ⌘ + J 照常能开合。 */
+    /** 播放頁「隱藏 UI」時（與底部播放條同一個條件）：左緣的把手與感應帶藏起來。開著的抽屜不受影響，Ctrl / ⌘ + J 照常能開合。 */
     isHandleHidden?: boolean;
 };
 
-/** 页签的先后（换页动画的方向、方向键换页都按它）。 */
+/** 頁籤的先後（換頁動畫的方向、方向鍵換頁都按它）。 */
 const TABS = SCRATCHPAD_TABS;
 
-/** 各页的全名（展开整页里那一页区域的名字）。 */
+/** 各頁的全名（展開整頁裡那一頁區域的名字）。 */
 const PAGE_TITLE_KEYS: Record<ScratchpadTab, string> = { notes: 'scratchpad.title', history: 'scratchpad.history', queue: 'scratchpad.queue', comments: 'songNotes.title' };
 
-/** 清空的第二下要在这么久之内点，过了就复原。 */
+/** 清空的第二下要在這麼久之內點，過了就復原。 */
 const CLEAR_CONFIRM_MS = 3000;
 
-/** 焦点在抽屉里时这些键归抽屉：不让它们冒到 window 上被资料库墙（方向键移焦、Enter 打开）或播放页（方向键快进）接走。
- *  只拦冒泡，不 preventDefault：按钮照常响应 Enter / 空格，画布照常翻页滚动。 */
+/** 焦點在抽屜裡時這些鍵歸抽屜：不讓它們冒到 window 上被資料庫牆（方向鍵移焦、Enter 開啟）或播放頁（方向鍵快進）接走。
+ *  只攔冒泡，不 preventDefault：按鈕照常響應 Enter / 空格，畫布照常翻頁滾動。 */
 const DRAWER_KEYS = new Set([
     'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' ', 'Home', 'End', 'PageUp', 'PageDown', 'Delete', 'Backspace',
 ]);
 
-/** 抽屉里换页签的键：Tab 往后、Shift + Tab 往前（带 Ctrl / Alt / ⌘ 的留给系统和应用）。 */
+/** 抽屜裡換頁籤的鍵：Tab 往後、Shift + Tab 往前（帶 Ctrl / Alt / ⌘ 的留給系統和應用）。 */
 const isTabCycleKey = (event: KeyboardEvent | React.KeyboardEvent) => (
     event.key === 'Tab' && !event.ctrlKey && !event.altKey && !event.metaKey
 );
 
 /**
- * 墙上不算空白的地方：点它们照旧是它们的事，左缘面板不收（见「点空白处收起」）。海报与 Bravais 的瓷砖是 article；
- * 弹窗、菜单、列表框里的点击也不算。
+ * 牆上不算空白的地方：點它們照舊是它們的事，左緣面板不收（見「點空白處收起」）。海報與 Bravais 的瓷磚是 article；
+ * 彈窗、選單、列表框裡的點選也不算。
  */
 const NOT_BLANK_SELECTOR = [
     'button', 'a[href]', 'input', 'textarea', 'select', 'label', 'summary', 'video', 'audio', 'article',
@@ -107,19 +107,19 @@ const NOT_BLANK_SELECTOR = [
     '[role="treeitem"]', '[role="dialog"]', '[role="alertdialog"]', '[role="menu"]', '[role="listbox"]', '[aria-modal="true"]',
 ].join(', ');
 
-/** 焦点在这些里面时 Esc 归它们（输入框里撤销输入法、弹窗与菜单自己关）。 */
+/** 焦點在這些裡面時 Esc 歸它們（輸入框裡撤銷輸入法、彈窗與選單自己關）。 */
 const OWNS_ESCAPE_SELECTOR = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [aria-modal="true"]';
 
-/** 按下到松开挪了这么多就是拖（平移墙、拖东西），不算点。 */
+/** 按下到鬆開挪了這麼多就是拖（平移牆、拖東西），不算點。 */
 const CLICK_SLOP_PX = 6;
 
 const hasOpenModal = () => document.querySelector('[aria-modal="true"]') !== null;
 
 /**
- * 左缘面板的进出（custom：toSheet 这一次是不是去展开整页，returning 是不是从展开整页回来）。
- * 去展开整页：纱淡上来时它一起淡掉，不往左滑（整页那条正从它顶上那条长出来），整页的卡片浮上来之前就没了。
- * 从展开整页回来：在原位、晚一点淡入（整页的卡片先淡掉、纱淡下去，信息条快落回它顶上那条时它才出来），
- * 不和还没收起的整页叠在一起（用户看到过的中间状态）。平时开合是从左边滑进滑出。
+ * 左緣面板的進出（custom：toSheet 這一次是不是去展開整頁，returning 是不是從展開整頁回來）。
+ * 去展開整頁：紗淡上來時它一起淡掉，不往左滑（整頁那條正從它頂上那條長出來），整頁的卡片浮上來之前就沒了。
+ * 從展開整頁回來：在原位、晚一點淡入（整頁的卡片先淡掉、紗淡下去，資訊條快落回它頂上那條時它才出來），
+ * 不和還沒收起的整頁疊在一起（使用者看到過的中間狀態）。平時開合是從左邊滑進滑出。
  */
 type PanelMotionCustom = { toSheet: boolean; returning?: boolean };
 const PANEL_EASE = [0.22, 1, 0.36, 1] as const;
@@ -137,8 +137,8 @@ const PANEL_VARIANTS = {
 };
 
 /**
- * 换页时新旧两页往上走多远，以及进场 / 退场的缓动（进场与抽屉滑出同一条曲线）。和纸一样朝上走（用户要的，2026-11-07：
- * 纸带从底部升上来时列表还左右滑，对不上）：旧的一页往上淡出，新的一页从下面升上来。
+ * 換頁時新舊兩頁往上走多遠，以及進場 / 退場的緩動（進場與抽屜滑出同一條曲線）。和紙一樣朝上走（使用者要的，2026-11-07：
+ * 紙帶從底部升上來時列表還左右滑，對不上）：舊的一頁往上淡出，新的一頁從下面升上來。
  */
 const PAGE_RISE_PX = 24;
 const PAGE_LEAVE_PX = 14;
@@ -167,25 +167,25 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
     })));
     const groups = useMemo(() => groupScratchpadEntries(entries), [entries]);
     const queueLength = usePlaybackStore(state => state.playQueue.length);
-    // 「评论」页的计数：写过评论或打过标签的歌有几首（库里读，抽屉关着也读——把手不显示它，只在纸上用）。
+    // 「評論」頁的計數：寫過評論或打過標籤的歌有幾首（庫裡讀，抽屜關著也讀——把手不顯示它，只在紙上用）。
     const commentsCount = useSongNotesCount();
-    // 设置里能把把手整个藏起来（抽屉照常用 Ctrl / ⌘ + J、命令面板开合），也能把它挪到左缘的别的高度。
+    // 設定裡能把把手整個藏起來（抽屜照常用 Ctrl / ⌘ + J、命令面板開合），也能把它挪到左緣的別的高度。
     const showHandle = useScratchpadSettingsStore(state => state.showHandle);
     const handlePosition = useScratchpadSettingsStore(state => state.handlePosition);
-    // 标签上长按拖动松手后提交的新高度（ScratchpadEdge 拖完只算一次，写进设置持久化）。
+    // 標籤上長按拖動鬆手後提交的新高度（ScratchpadEdge 拖完只算一次，寫進設定持久化）。
     const setHandlePosition = useScratchpadSettingsStore(state => state.setHandlePosition);
-    // 把手常驻时的样子（米白小条 / 细竖线 / 小圆点 / 几何体），指针进来一律展开成完整的米白标签。
+    // 把手常駐時的樣子（米白小條 / 細豎線 / 小圓點 / 幾何體），指標進來一律展開成完整的米白標籤。
     const handleStyle = useScratchpadSettingsStore(state => state.handleStyle);
     const listRef = useRef<HTMLDivElement>(null);
     const [confirmingClear, setConfirmingClear] = useState(false);
-    // 卡片、行上那一小行标签与评论数（抽屉开着才读）。
+    // 卡片、行上那一小行標籤與評論數（抽屜開著才讀）。
     const noteLines = useSongNoteChipLines(isOpen);
-    // 标签小浮层跟着抽屉：换页、展开收回、关掉抽屉时收起。
+    // 標籤小浮層跟著抽屜：換頁、展開收回、關掉抽屜時收起。
     useEffect(() => {
         closeTagPopover();
     }, [isExpanded, isOpen, tab]);
 
-    // 新收进来的行：和上一批条目比出来，闪一下底色；列表开着时滚到第一条新行。
+    // 新收進來的行：和上一批條目比出來，閃一下底色；列表開著時滾到第一條新行。
     const seenKeysRef = useRef<Set<string>>(new Set(entries.map(entry => entry.key)));
     const [freshKeys, setFreshKeys] = useState<ReadonlySet<string>>(() => new Set());
     useEffect(() => {
@@ -194,13 +194,13 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
         seenKeysRef.current = new Set(entries.map(entry => entry.key));
         if (fresh.size > 0) setFreshKeys(fresh);
     }, [entries]);
-    // 高亮的时钟跟着这一批走，不跟着条目：期间又删、又挪也照样到点清掉。
+    // 高亮的時鐘跟著這一批走，不跟著條目：期間又刪、又挪也照樣到點清掉。
     useEffect(() => {
         if (freshKeys.size === 0) return;
         const timer = window.setTimeout(() => setFreshKeys(new Set()), 1400);
         return () => window.clearTimeout(timer);
     }, [freshKeys]);
-    // 只在来了新的一批时滚过去（不因为之后的删除、挪动再跳回来）。
+    // 只在來了新的一批時滾過去（不因為之後的刪除、挪動再跳回來）。
     useEffect(() => {
         if (!isOpen || isExpanded || freshKeys.size === 0) return;
         const first = useScratchpadStore.getState().entries.find(entry => freshKeys.has(entry.key));
@@ -208,7 +208,7 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
         listRef.current?.querySelector(`[data-scratchpad-key="${CSS.escape(first.key)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }, [freshKeys, isExpanded, isOpen]);
 
-    // 把手闪一下：每收进一批（addNonce 变了）都闪。
+    // 把手閃一下：每收進一批（addNonce 變了）都閃。
     const [pulsing, setPulsing] = useState(false);
     useEffect(() => {
         if (addNonce === 0) return;
@@ -226,7 +226,7 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
         if (!isOpen) setConfirmingClear(false);
     }, [isOpen]);
 
-    // 动作身份稳定（行与卡片 memo 着）：执行时读最新的播放动作与翻译。
+    // 動作身份穩定（行與卡片 memo 著）：執行時讀最新的播放動作與翻譯。
     const latest = useRef({ playback, t });
     latest.current = { playback, t };
     const actions = useMemo<ScratchpadPanelActions>(() => ({
@@ -236,7 +236,7 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
             else if (list.length > 1) latest.current.playback.enqueueAll(list.map(entry => entry.song));
         },
         addToPlaylist: list => {
-            // 速记簿交出去的一批（一行、一组、选中的、整本）：保存是复制，成功提示里带「清空速记簿」。
+            // 速記簿交出去的一批（一行、一組、選中的、整本）：儲存是複製，成功提示裡帶「清空速記簿」。
             if (list.length > 0) openAddSongsToPlaylist(list.map(entry => entry.song), 'scratchpad');
         },
         remove: keys => useScratchpadStore.getState().remove(keys),
@@ -245,14 +245,14 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
         canAddToPlaylist: canAddScratchpadSongToPlaylist,
     }), []);
 
-    // 画布上的组：来源一组，组头是整组入队、整组加入歌单。
+    // 畫布上的組：來源一組，組頭是整組入隊、整組加入歌單。
     const canvasGroups = useMemo<CanvasGroup<ScratchpadEntry>[]>(() => groups.map(group => {
         const sample = group.entries[0].song;
         return {
             key: group.key,
             label: actions.sourceLabel(sample),
             mark: 'circle',
-            // 笔记本卡的第二行：歌手 · 从哪收来的（斜体，scratchpad.css）。
+            // 筆記本卡的第二行：歌手 · 從哪收來的（斜體，scratchpad.css）。
             entries: group.entries.map(entry => ({
                 ...entry,
                 meta: [getSongArtistLabel(entry.song), entry.origin?.label].filter(Boolean).join(' · '),
@@ -262,7 +262,7 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
         };
     }), [actions, groups, noteLines, t]);
     const removeEntries = useCallback((list: ScratchpadEntry[]) => actions.remove(list.map(entry => entry.key)), [actions]);
-    // 选中后的菜单：入队、加入歌单（来源不同也行，收藏框的 Folia 栏收任何来源）、移出速记簿。
+    // 選中後的選單：入隊、加入歌單（來源不同也行，收藏框的 Folia 欄收任何來源）、移出速記簿。
     const notesSelectionActions = useCallback((list: ScratchpadEntry[]): ScratchpadAction[] => {
         return [
             { id: 'enqueue', label: t('scratchpad.enqueue'), icon: ListPlus, run: () => actions.enqueue(list) },
@@ -279,7 +279,7 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
     }, [actions, t]);
     const commentOn = useCallback((entry: { song: SongResult }) => openSongComments(entry.song), []);
 
-    // 「全部」按界面上看到的顺序（按组），与画布里全选后入队一致。
+    // 「全部」按介面上看到的順序（按組），與畫布裡全選後入隊一致。
     const songs = useMemo(() => groups.flatMap(group => group.entries.map(entry => entry.song)), [groups]);
     const handleClear = () => {
         if (!confirmingClear) {
@@ -290,18 +290,18 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
         clear();
     };
 
-    // Esc 收起：焦点在抽屉里的时候在这里（焦点在外面时见下面「左缘面板浮在墙上」那一段）。画布开着时先收回列表（画布自己先处理
-    // 选择与拖动）；焦点交还给把手，别掉到 body 上。
+    // Esc 收起：焦點在抽屜裡的時候在這裡（焦點在外面時見下面「左緣面板浮在牆上」那一段）。畫布開著時先收回列表（畫布自己先處理
+    // 選擇與拖動）；焦點交還給把手，別掉到 body 上。
     const focusHandleRef = useRef(false);
-    // 画布被 Esc 收回列表时，焦点落到展开按钮上（画布一卸载焦点就掉到 body，下一下 Esc 就没人接了）。
+    // 畫布被 Esc 收回列表時，焦點落到展開按鈕上（畫布一解除安裝焦點就掉到 body，下一下 Esc 就沒人接了）。
     const toggleCanvasRef = useRef<HTMLButtonElement>(null);
     const collapseCanvas = useCallback(() => {
         setExpanded(false);
         requestAnimationFrame(() => toggleCanvasRef.current?.focus());
     }, [setExpanded]);
     /**
-     * Tab / Shift + Tab 换到下一页 / 上一页（首尾相接）。左缘面板里焦点落到这一页上（#scratchpad-panel，读屏念出页名）：
-     * 原来那页的按钮卸掉以后焦点不至于掉到 body。展开整页里新挂上的画布自己接焦点；三行总览开着时不换（总览里三页都在，换了也看不出来）。
+     * Tab / Shift + Tab 換到下一頁 / 上一頁（首尾相接）。左緣面板裡焦點落到這一頁上（#scratchpad-panel，讀屏念出頁名）：
+     * 原來那頁的按鈕卸掉以後焦點不至於掉到 body。展開整頁裡新掛上的畫布自己接焦點；三行總覽開著時不換（總覽裡三頁都在，換了也看不出來）。
      */
     const showOverviewRef = useRef(false);
     const cycleTab = useCallback((direction: 1 | -1) => {
@@ -311,8 +311,8 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
         setTab(next);
         if (!expanded) requestAnimationFrame(() => document.getElementById('scratchpad-panel')?.focus({ preventScroll: true }));
     }, [setTab]);
-    // 抽屉开着、焦点不在任何地方（刚用把手或 Ctrl / ⌘ + J 打开，把手一卸掉焦点就落在 body）时，Tab 也归抽屉换页；
-    // 焦点在别处（资料库、输入框）时 Tab 照常走焦点。
+    // 抽屜開著、焦點不在任何地方（剛用把手或 Ctrl / ⌘ + J 開啟，把手一卸掉焦點就落在 body）時，Tab 也歸抽屜換頁；
+    // 焦點在別處（資料庫、輸入框）時 Tab 照常走焦點。
     useEffect(() => {
         if (!isOpen || isCovered) return;
         const onKeyDown = (event: KeyboardEvent) => {
@@ -325,9 +325,9 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [cycleTab, isCovered, isOpen]);
-    // 展开整页盖住了墙：点的那颗按钮跟着浮动板、跟着删空的那一页一起卸掉，焦点落到 body 时，按键也归速记簿——
-    // Esc 收回侧栏，其余抽屉键把焦点交还给这一页（画布、总览或整页本身），不让它们落到墙上（墙的键盘在 window 上听，
-    // 所以这里在捕获阶段先接住）。Tab 交给上面那个换页。
+    // 展開整頁蓋住了牆：點的那顆按鈕跟著浮動板、跟著刪空的那一頁一起卸掉，焦點落到 body 時，按鍵也歸速記簿——
+    // Esc 收回側欄，其餘抽屜鍵把焦點交還給這一頁（畫布、總覽或整頁本身），不讓它們落到牆上（牆的鍵盤在 window 上聽，
+    // 所以這裡在捕獲階段先接住）。Tab 交給上面那個換頁。
     const drawerRef = useRef<HTMLElement>(null);
     useEffect(() => {
         if (!isOpen || !isExpanded || isCovered) return;
@@ -348,11 +348,11 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
         window.addEventListener('keydown', onKeyDown, true);
         return () => window.removeEventListener('keydown', onKeyDown, true);
     }, [collapseCanvas, isCovered, isExpanded, isOpen]);
-    // 左缘面板浮在墙上（用户要的，2026-11-06）：Esc 先收起它，点墙上的空白处也收起它。
-    // Esc：焦点在面板里由 handleKeyDown 管（收起后焦点交还把手）；这里管焦点在面板外的时候——刚用把手或 Ctrl / ⌘ + J 打开
-    // （焦点落在 body）、点过墙上别处。焦点在输入框、弹窗、菜单里，或有模态弹窗开着时，Esc 是它们的。捕获阶段先接住，墙不再收到这一下。
-    // 空白处：按下时就看准（处理函数可能在点击里把节点换掉），不在速记簿里、不是墙上可以点的东西（NOT_BLANK_SELECTOR）；
-    // 松开时没挪开、没被谁接走（点击冒到 window 上、没 preventDefault）才收。
+    // 左緣面板浮在牆上（使用者要的，2026-11-06）：Esc 先收起它，點牆上的空白處也收起它。
+    // Esc：焦點在面板裡由 handleKeyDown 管（收起後焦點交還把手）；這裡管焦點在面板外的時候——剛用把手或 Ctrl / ⌘ + J 開啟
+    // （焦點落在 body）、點過牆上別處。焦點在輸入框、彈窗、選單裡，或有模態彈窗開著時，Esc 是它們的。捕獲階段先接住，牆不再收到這一下。
+    // 空白處：按下時就看準（處理函式可能在點選裡把節點換掉），不在速記簿裡、不是牆上可以點的東西（NOT_BLANK_SELECTOR）；
+    // 鬆開時沒挪開、沒被誰接走（點選冒到 window 上、沒 preventDefault）才收。
     useEffect(() => {
         if (!isOpen || isExpanded || isCovered) return;
         const onKeyDown = (event: KeyboardEvent) => {
@@ -388,7 +388,7 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
     }, [isCovered, isExpanded, isOpen, setOpen]);
 
     const handleKeyDown = (event: React.KeyboardEvent) => {
-        // 抽屉里 Tab 不走焦点，换页签（用户定，2026-11-05）；按钮之间用方向键和鼠标。
+        // 抽屜裡 Tab 不走焦點，換頁籤（使用者定，2026-11-05）；按鈕之間用方向鍵和滑鼠。
         if (isTabCycleKey(event)) {
             event.preventDefault();
             event.stopPropagation();
@@ -416,11 +416,11 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
     }, []);
 
     const handleLabel = isOpen ? t('scratchpad.close') : t('scratchpad.open');
-    // 悬停提示带上开合的快捷键（命令面板的 scratchpad-toggle，Ctrl / ⌘ + J）。
+    // 懸停提示帶上開合的快捷鍵（命令面板的 scratchpad-toggle，Ctrl / ⌘ + J）。
     const handleTitle = `${handleLabel} (${PRIMARY_MODIFIER_LABEL} + J)`;
     const expandLabel = isExpanded ? t('scratchpad.collapseCanvas') : t('scratchpad.expandCanvas');
 
-    // 底部按钮是 F 的方角描边按钮：最常用的「全部入队」实心，清空单独靠右（点两下才清，第二下前写明）。
+    // 底部按鈕是 F 的方角描邊按鈕：最常用的「全部入隊」實心，清空單獨靠右（點兩下才清，第二下前寫明）。
     const footer = entries.length > 0 && (
         <footer className="scratchpad-footer">
             <button type="button" className="scratchpad-pill is-solid" onClick={() => playback.enqueueAll(songs)}>
@@ -431,7 +431,7 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
                 <Play aria-hidden="true" />
                 <span>{t('scratchpad.replaceQueue')}</span>
             </button>
-            {/* 整本存成歌单：交给收藏框的 Folia 栏（新建一张是第一次保存，选已有的只追加）。 */}
+            {/* 整本存成歌單：交給收藏框的 Folia 欄（新建一張是第一次儲存，選已有的只追加）。 */}
             <button
                 type="button"
                 className="scratchpad-pill is-icon"
@@ -458,15 +458,15 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
     );
 
     const calm = useReducedMotionFor('uiMicroMotion');
-    // 展开整页那张纸转 4°（设计稿 6°，用户嫌斜改小，2026-11-06）；降低动态效果时不转（同歌手页）。
+    // 展開整頁那張紙轉 4°（設計稿 6°，使用者嫌斜改小，2026-11-06）；降低動態效果時不轉（同歌手頁）。
     const tilt = calm ? 0 : SCRATCHPAD_TILT_DEG;
-    // 面板这一次是怎么来、怎么走的（PANEL_VARIANTS）：从展开整页收回来时在原位晚一点淡入，去展开整页时淡掉，都不滑。
+    // 面板這一次是怎麼來、怎麼走的（PANEL_VARIANTS）：從展開整頁收回來時在原位晚一點淡入，去展開整頁時淡掉，都不滑。
     const wasExpandedRef = useRef(isExpanded);
     const panelReturns = wasExpandedRef.current && !isExpanded;
     useEffect(() => {
         wasExpandedRef.current = isExpanded;
     }, [isExpanded]);
-    // 展开整页的信息条上「‹ 三行总览」换到三行总览；收回侧栏之后再展开，回到这一页（不回总览）。
+    // 展開整頁的資訊條上「‹ 三行總覽」換到三行總覽；收回側欄之後再展開，回到這一頁（不回總覽）。
     const [showOverview, setShowOverview] = useState(false);
     showOverviewRef.current = isExpanded && showOverview;
     useEffect(() => {
@@ -482,24 +482,24 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
         mark: 'circle',
         tips: scratchpadTips('notes', t, PRIMARY_MODIFIER_LABEL),
     }), [t]);
-    // 构成主义的纸、墨与跟主题强调色走的点缀色（scratchpadLook）交给样式表：边缘标签、面板与展开页都读这些变量。
-    // 不接墙上的「海报聚焦叠色」（2026-11-06 接过，11-07 用户让展开整页与面板都去掉）。
+    // 構成主義的紙、墨與跟主題強調色走的點綴色（scratchpadLook）交給樣式表：邊緣標籤、面板與展開頁都讀這些變數。
+    // 不接牆上的「海報聚焦疊色」（2026-11-06 接過，11-07 使用者讓展開整頁與面板都去掉）。
     const lookVars = useMemo(() => scratchpadLookVars(isDaylight) as React.CSSProperties, [isDaylight]);
-    // 底部两条细纸带的上下次序：面板与展开整页共用，展开、收起时每条落在对面同一格。
+    // 底部兩條細紙帶的上下次序：面板與展開整頁共用，展開、收起時每條落在對面同一格。
     const slimOrder = useSlimOrder(TABS, tab);
 
-    // 页签下面的那一页（列表、画布或播放历史）：左缘面板与展开后的画布共用。
+    // 頁簽下面的那一頁（列表、畫布或播放歷史）：左緣面板與展開後的畫布共用。
     const tabPanel = (
         <div
             className="scratchpad-panel"
-            // 一块有名字的区域（没有页签：信息条与细纸带换页）。Tab 换页后焦点落在这里（cycleTab）。
+            // 一塊有名字的區域（沒有頁籤：資訊條與細紙帶換頁）。Tab 換頁後焦點落在這裡（cycleTab）。
             role="region"
             id="scratchpad-panel"
             tabIndex={-1}
             aria-label={t(PAGE_TITLE_KEYS[tab])}
         >
-            {/* 换页：旧的一页往上淡出，新的一页从下面升上来（PAGE_VARIANTS）。先退后进（mode wait），
-                两页不同时在场，列表与画布各自的尺寸量得准。降级动效时只淡入淡出。 */}
+            {/* 換頁：舊的一頁往上淡出，新的一頁從下面升上來（PAGE_VARIANTS）。先退後進（mode wait），
+                兩頁不同時在場，列表與畫布各自的尺寸量得準。降級動效時只淡入淡出。 */}
             <AnimatePresence initial={false} mode="wait" custom={calm}>
                 <motion.div
                     key={tab}
@@ -585,9 +585,9 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
                 />
             )}
 
-            {/* 左缘的面板与展开整页各是一层：展开、收回时两层同时在场——展开时纱淡上来，这一页的信息条从面板顶上那条长出来、
-                纸转过去，面板在纱底下待一会儿再淡掉；收回时信息条缩回面板顶上那条、纸转回来、纱淡掉，面板已经在原位等着
-                （ScratchpadSheet 的文件头）。 */}
+            {/* 左緣的面板與展開整頁各是一層：展開、收回時兩層同時在場——展開時紗淡上來，這一頁的資訊條從面板頂上那條長出來、
+                紙轉過去，面板在紗底下待一會兒再淡掉；收回時資訊條縮回面板頂上那條、紙轉回來、紗淡掉，面板已經在原位等著
+                （ScratchpadSheet 的檔案頭）。 */}
             <AnimatePresence custom={{ toSheet: isExpanded } satisfies PanelMotionCustom}>
                 {isOpen && !isExpanded && (
                     <motion.aside
@@ -623,7 +623,7 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
                     </motion.aside>
                 )}
             </AnimatePresence>
-            {/* 标签小浮层（整理标签、批量打标签）：贴着打开它的按钮，fixed。 */}
+            {/* 標籤小浮層（整理標籤、批次打標籤）：貼著開啟它的按鈕，fixed。 */}
             {isOpen && <ScratchpadTagPopovers />}
             <AnimatePresence>
                 {isOpen && isExpanded && (
@@ -635,8 +635,8 @@ const ScratchpadHost: React.FC<ScratchpadHostProps> = ({ isDaylight, playback, q
                         data-testid="scratchpad-drawer"
                         data-ponder="scratchpad"
                         aria-label={t('scratchpad.title')}
-                        // 整页自己不淡入：纱、纸、信息条各管各的（ScratchpadSheet）。收回时等信息条落回面板顶上那条、纸转回来，
-                        // 最后一下才淡掉（那时条与面板那条叠在一处，看不出来）；也给里面各层的退场兜个底。
+                        // 整頁自己不淡入：紗、紙、資訊條各管各的（ScratchpadSheet）。收回時等資訊條落回面板頂上那條、紙轉回來，
+                        // 最後一下才淡掉（那時條與面板那條疊在一處，看不出來）；也給裡面各層的退場兜個底。
                         exit={{ opacity: 0, transition: { duration: calm ? 0.12 : 0.08, delay: calm ? 0 : 0.42 } }}
                         onKeyDown={handleKeyDown}
                     >

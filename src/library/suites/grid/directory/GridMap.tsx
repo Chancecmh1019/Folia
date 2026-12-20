@@ -38,23 +38,23 @@ import { hasBlockingWindow, isTextEntryTarget } from '../../../../utils/keyboard
 // Click on any collection card to select it and jump/center to it in Grid3D view.
 
 /**
- * GridMap 的一张卡：目录条目的契约（core/directory/directory.contract）加上网格自己随卡带回的原对象。
- * rawCollection 只在网格内部流转（点卡时原样交回 onSelectCollection），core 不认识它。
+ * GridMap 的一張卡：目錄條目的契約（core/directory/directory.contract）加上網格自己隨卡帶回的原物件。
+ * rawCollection 只在網格內部流轉（點卡時原樣交回 onSelectCollection），core 不認識它。
  */
 export interface GridMapItem extends LibraryDirectoryItem {
     rawCollection?: unknown;
 }
 
-/** 旧名：批量配置与批量范围的契约在 core/directory/directory.contract。 */
+/** 舊名：批次配置與批次範圍的契約在 core/directory/directory.contract。 */
 export type GridMapBatchConfig = LibraryDirectoryBatchConfig;
 export type GridMapBatchContext = LibraryDirectoryBatchContext<GridMapItem>;
 
 interface GridMapProps {
-    /** 目录会话 key（core/directory/directorySession 的 directoryKey）：筛选词、批选、隐藏视图都存在会话里。 */
+    /** 目錄會話 key（core/directory/directorySession 的 directoryKey）：篩選詞、批選、隱藏檢視都存在會話裡。 */
     directoryKey?: string;
     /**
-     * 网格 suite 在 entry 里声明的首页动作。目录 surface 发布的命令 = core 判定 ∩ 声明（与 TUI 的目录相同）；
-     * 不给时（单独挂 GridMap 的地方）只按 core 判定。
+     * 網格 suite 在 entry 裡宣告的首頁動作。目錄 surface 釋出的命令 = core 判定 ∩ 宣告（與 TUI 的目錄相同）；
+     * 不給時（單獨掛 GridMap 的地方）只按 core 判定。
      */
     declaredHomeActions?: LibraryDeclaredActions;
     title: string;
@@ -67,7 +67,7 @@ interface GridMapProps {
     theme: Theme;
     isDaylight: boolean;
     isInteractive?: boolean;
-    /** 当前作用域里隐藏的条目 id（来自 core 的隐藏 store，由外层按作用域取好）。 */
+    /** 當前作用域裡隱藏的條目 id（來自 core 的隱藏 store，由外層按作用域取好）。 */
     hiddenIds?: ReadonlySet<string>;
     onTogglePlaylistHidden?: (item: GridMapItem) => void;
     batchConfig?: GridMapBatchConfig;
@@ -112,7 +112,7 @@ const MapCard = React.memo<{
     }) => {
         const { t } = useTranslation();
         const isPlaylistSelectionDisabled = isPlaylistEditMode && isHideableDirectoryItem(item);
-        // 文件夹卡（含虚拟的「全部歌曲」）的标题、描述行数、「本目录 N 首」都按 folderLabel 判断，见 gridMapCardText。
+        // 資料夾卡（含虛擬的「全部歌曲」）的標題、描述行數、「本目錄 N 首」都按 folderLabel 判斷，見 gridMapCardText。
         const folderLabel = resolveGridMapFolderLabel(item);
         const displayName = resolveGridMapCardTitle(item);
 
@@ -278,7 +278,7 @@ export const GridMap: React.FC<GridMapProps> = ({
     const suppressSelectionRef = useRef(false);
     const wheelTargetRef = useRef({ x: 0, y: 0 });
 
-    // 筛选词、批选与隐藏视图在 core 的目录会话里（换 suite 不丢；关地图时由外层清掉）。
+    // 篩選詞、批選與隱藏檢視在 core 的目錄會話裡（換 suite 不丟；關地圖時由外層清掉）。
     const { query: searchQuery, setQuery: setSearchQuery, port: queryPort } = useLibraryDirectoryQuery(directoryKey);
     // The filter box is the command palette now; this grid only says who owns typing and where the
     // box belongs. See useGridCommandFilter for why all three grids stopped carrying their own.
@@ -291,15 +291,15 @@ export const GridMap: React.FC<GridMapProps> = ({
     const deferredSearchQuery = useDeferredValue(searchQuery);
 
     const [showSidePanel, setShowSidePanel] = useState(false);
-    // 侧面板（批量面板或隐藏管理面板）一般从关着开始；但目录会话跨 suite 保留：会话里已经有选择或管理隐藏视图时
-    // （例如刚从 TUI 切过来），挂载时面板直接开着把它们显示出来——不是「打开面板」，所以不清选择。
-    // 用户自己打开 / 关闭面板时清掉选择与隐藏视图仍是网格的规则（openCutInPanel / closeCutInPanel）。
+    // 側面板（批次面板或隱藏管理面板）一般從關著開始；但目錄會話跨 suite 保留：會話裡已經有選擇或管理隱藏檢視時
+    // （例如剛從 TUI 切過來），掛載時面板直接開著把它們顯示出來——不是「打開面板」，所以不清選擇。
+    // 使用者自己開啟 / 關閉面板時清掉選擇與隱藏檢視仍是網格的規則（openCutInPanel / closeCutInPanel）。
     const [showCutInPanel, setShowCutInPanel] = useState(() => {
         const session = getLibraryDirectorySession(directoryKey);
         const restorable = session.selectedIds.length > 0 || session.visibilityMode !== 'browse';
         return restorable && (Boolean(batchConfig) || items.some(isHideableDirectoryItem));
     });
-    // 批量面板「从曲库删除」的确认框；放在这里而不是面板里，命令面板的删除命令也只是把它打开。
+    // 批次面板「從曲庫刪除」的確認框；放在這裡而不是面板裡，命令面板的刪除命令也只是把它開啟。
     const [isRemoveConfirmOpen, setRemoveConfirmOpen] = useState(false);
     const {
         selectedIds: selectedBatchItemIds,
@@ -308,7 +308,7 @@ export const GridMap: React.FC<GridMapProps> = ({
         replaceSelection: replaceBatchSelection,
         resetSelection: resetBatchSelection,
     } = useLibraryDirectorySelection(directoryKey);
-    // 隐藏编辑模式就是「管理隐藏」视图：显示全部并标出隐藏的（manage），或只看隐藏的（manage-hidden-only）。
+    // 隱藏編輯模式就是「管理隱藏」檢視：顯示全部並標出隱藏的（manage），或只看隱藏的（manage-hidden-only）。
     const {
         visibilityMode,
         setVisibilityMode,
@@ -329,7 +329,7 @@ export const GridMap: React.FC<GridMapProps> = ({
         (onActivateCollection || onSelectCollection)(item.rawCollection || item, sourceIndex);
     }, [items, onActivateCollection, onSelectCollection]);
 
-    // 范围 = 可见（隐藏视图）→ 筛选 → 选中；选中的按卡片顺序排（core/directory/directoryBatch）。
+    // 範圍 = 可見（隱藏檢視）→ 篩選 → 選中；選中的按卡片順序排（core/directory/directoryBatch）。
     const { displayItems, context: batchContext } = useLibraryDirectoryScope({
         items,
         hiddenIds,
@@ -338,7 +338,7 @@ export const GridMap: React.FC<GridMapProps> = ({
         selectedIds: selectedBatchItemIds,
     });
 
-    // 打开与关闭侧面板都从空选择、浏览视图开始（原先的组件状态语义）。
+    // 開啟與關閉側面板都從空選擇、瀏覽檢視開始（原先的元件狀態語義）。
     const openCutInPanel = useCallback(() => {
         resetBatchSelection();
         setRemoveConfirmOpen(false);
@@ -350,8 +350,8 @@ export const GridMap: React.FC<GridMapProps> = ({
         resetBatchSelection();
     }, [resetBatchSelection]);
 
-    // 命令面板的目录 surface：只在地图可交互时注册；动作能不能做读 core 的批量能力（与面板按钮同源），
-    // 再与网格 suite 声明的首页动作取交集（与 TUI 的目录同一条规则：没声明的动作不出现在命令面板里）。
+    // 命令面板的目錄 surface：只在地圖可互動時註冊；動作能不能做讀 core 的批次能力（與面板按鈕同源），
+    // 再與網格 suite 宣告的首頁動作取交集（與 TUI 的目錄同一條規則：沒宣告的動作不出現在命令面板裡）。
     const { capabilities: batchCapabilities, run: runBatchAction } = useLibraryDirectoryActions(batchConfig, batchContext);
     useLibraryDirectorySurfaceRegistration({
         isInteractive,
@@ -389,7 +389,7 @@ export const GridMap: React.FC<GridMapProps> = ({
                     return true;
                 }
                 case 'remove-selection':
-                    // 与面板按钮一样先确认；确认框在批量面板里（有选中时面板一定开着）。
+                    // 與面板按鈕一樣先確認；確認框在批次面板裡（有選中時面板一定開著）。
                     setRemoveConfirmOpen(true);
                     return true;
                 case 'select-all':
@@ -1034,10 +1034,10 @@ export const GridMap: React.FC<GridMapProps> = ({
             <div
                 ref={containerRef}
                 onPointerDown={(event) => {
-                    if (event.button !== 0) return; // 仅限鼠标左键或主要指针拖动
+                    if (event.button !== 0) return; // 僅限滑鼠左鍵或主要指標拖動
 
                     const target = event.target as HTMLElement;
-                    // 如果点击了按钮、输入框、链接等，则不触发拖动
+                    // 如果點選了按鈕、輸入框、連結等，則不觸發拖動
                     if (
                         target.closest('button') ||
                         target.closest('input') ||

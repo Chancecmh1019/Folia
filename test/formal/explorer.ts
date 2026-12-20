@@ -1,49 +1,49 @@
 // test/formal/explorer.ts
-// 有界穷举检查器：把一个模块的真实代码当成状态机，按动作表穷举到给定深度内所有能走到的状态，逐个核对不变量。
-// 和单测的区别：单测走作者想到的几条顺序，这里走全部顺序（含作者没想到的交错），出错时给出最短的那条动作序列。
+// 有界窮舉檢查器：把一個模組的真實程式碼當成狀態機，按動作表窮舉到給定深度內所有能走到的狀態，逐個核對不變數。
+// 和單測的區別：單測走作者想到的幾條順序，這裡走全部順序（含作者沒想到的交錯），出錯時給出最短的那條動作序列。
 //
-// 被检查的模块多半把状态藏在闭包和模块变量里，克隆不了，所以每条路径都从头重放：setup() 建一份新的，再把路径上的
-// 动作依次做一遍。observe() 给出的观察值相同的两个状态当成同一个状态，只展开一次；按广度优先走，第一次到达时路径最短，
-// 所以在深度上限内不会漏状态。观察值要包含所有影响后续行为的东西（漏了会少查），又不能包含只增不减的计数（多了查不完）。
-// 模块把状态藏起来、观察值只能靠模型自己记账时，一次“按说什么都不该变”的调用若改坏了藏着的状态，会被并回调用前的
-// 状态而不展开：这种模型在观察值里再记上最近一次调用的动作名（见 syncCoordinator 的模型）。
+// 被檢查的模組多半把狀態藏在閉包和模組變數裡，克隆不了，所以每條路徑都從頭重放：setup() 建一份新的，再把路徑上的
+// 動作依次做一遍。observe() 給出的觀察值相同的兩個狀態當成同一個狀態，只展開一次；按廣度優先走，第一次到達時路徑最短，
+// 所以在深度上限內不會漏狀態。觀察值要包含所有影響後續行為的東西（漏了會少查），又不能包含只增不減的計數（多了查不完）。
+// 模組把狀態藏起來、觀察值只能靠模型自己記賬時，一次“按說什麼都不該變”的呼叫若改壞了藏著的狀態，會被並回呼叫前的
+// 狀態而不展開：這種模型在觀察值裡再記上最近一次呼叫的動作名（見 syncCoordinator 的模型）。
 //
-// 怎么写一个模型、哪些模块必须有模型，见 docs/repository-layout.md 的“形式化检查”和 dev/dedicatus/formalModels.mjs。
+// 怎麼寫一個模型、哪些模組必須有模型，見 docs/repository-layout.md 的“形式化檢查”和 dev/dedicatus/formalModels.mjs。
 
 export interface FormalAction<S> {
-    /** 动作的名字。同一个状态下不能重名；重放时按名字找回这个动作。 */
+    /** 動作的名字。同一個狀態下不能重名；重放時按名字找回這個動作。 */
     label: string;
     run: (system: S) => void | Promise<void>;
 }
 
 export interface FormalModel<S, O> {
     name: string;
-    /** 建一份全新的被检查对象。每条路径重放前调用一次，模块级状态要在这里清掉（vi.resetModules 后重新 import）。 */
+    /** 建一份全新的被檢查物件。每條路徑重放前呼叫一次，模組級狀態要在這裡清掉（vi.resetModules 後重新 import）。 */
     setup: () => S | Promise<S>;
     teardown?: (system: S) => void | Promise<void>;
-    /** 当前状态下能做的动作。顺序和名字必须只取决于状态。 */
+    /** 當前狀態下能做的動作。順序和名字必須只取決於狀態。 */
     actions: (system: S) => FormalAction<S>[];
-    /** 能决定后续行为的观察值，必须能 JSON.stringify。 */
+    /** 能決定後續行為的觀察值，必須能 JSON.stringify。 */
     observe: (system: S) => O;
-    /** 每个到达的状态都要成立。返回一句话说明哪里不对，成立时返回 null。 */
+    /** 每個到達的狀態都要成立。返回一句話說明哪裡不對，成立時返回 null。 */
     invariants: Record<string, (observed: O, system: S) => string | null>;
-    /** 每一步都要成立：做动作之前和之后的观察值。 */
+    /** 每一步都要成立：做動作之前和之後的觀察值。 */
     transitions?: Record<string, (before: O, label: string, after: O) => string | null>;
     /**
-     * 活性：从每个到达的状态出发，不再有外部动作、只让它自己跑完（drive：放完计时器、等完挂起的 promise），
-     * 最后必须停在 holds 认可的状态。用来抓“卡住不动”“永远忙”这一类。
+     * 活性：從每個到達的狀態出發，不再有外部動作、只讓它自己跑完（drive：放完計時器、等完掛起的 promise），
+     * 最後必須停在 holds 認可的狀態。用來抓“卡住不動”“永遠忙”這一類。
      */
     eventually?: Record<string, { drive: (system: S) => void | Promise<void>; holds: (observed: O, system: S) => string | null }>;
-    /** 路径最长多少步。 */
+    /** 路徑最長多少步。 */
     maxDepth: number;
-    /** 状态数上限，超过就报错：多半是观察值里混进了只增不减的东西。默认 20000。 */
+    /** 狀態數上限，超過就報錯：多半是觀察值裡混進了只增不減的東西。預設 20000。 */
     maxStates?: number;
 }
 
 export interface FormalResult {
     states: number;
     transitions: number;
-    /** 深度上限内是不是已经没有新状态了（true 时结论对任意长的序列都成立）。 */
+    /** 深度上限內是不是已經沒有新狀態了（true 時結論對任意長的序列都成立）。 */
     exhausted: boolean;
 }
 
@@ -54,7 +54,7 @@ export class FormalViolation extends Error {
     }
 }
 
-/** 穷举模型在 maxDepth 步以内能到达的所有状态；有性质不成立就抛 FormalViolation，带上最短的动作序列。 */
+/** 窮舉模型在 maxDepth 步以內能到達的所有狀態；有性質不成立就拋 FormalViolation，帶上最短的動作序列。 */
 export const explore = async <S, O>(model: FormalModel<S, O>): Promise<FormalResult> => {
     const maxStates = model.maxStates ?? 20000;
     const seen = new Set<string>();
@@ -62,7 +62,7 @@ export const explore = async <S, O>(model: FormalModel<S, O>): Promise<FormalRes
     let exhausted = true;
     let frontier: string[][] = [[]];
 
-    /** 重放一条路径，交回最后一步之前和之后的观察值，以及停在那里的对象。 */
+    /** 重放一條路徑，交回最後一步之前和之後的觀察值，以及停在那裡的物件。 */
     const replay = async (path: string[]) => {
         const system = await model.setup();
         let before = model.observe(system);
@@ -113,7 +113,7 @@ export const explore = async <S, O>(model: FormalModel<S, O>): Promise<FormalRes
             } finally {
                 await model.teardown?.(system);
             }
-            // 活性另起一份重放：drive 会把对象推走，不能和上面展开用的那份混用。
+            // 活性另起一份重放：drive 會把物件推走，不能和上面展開用的那份混用。
             for (const [name, { drive, holds }] of Object.entries(model.eventually ?? {})) {
                 const fresh = await replay(path);
                 try {
@@ -128,6 +128,6 @@ export const explore = async <S, O>(model: FormalModel<S, O>): Promise<FormalRes
         }
         frontier = next;
     }
-    // 最后一层出现过还能继续做动作的新状态，就是没走完；最后一层全是见过的状态（或循环提前结束）才算穷尽。
+    // 最後一層出現過還能繼續做動作的新狀態，就是沒走完；最後一層全是見過的狀態（或迴圈提前結束）才算窮盡。
     return { states: seen.size, transitions, exhausted };
 };

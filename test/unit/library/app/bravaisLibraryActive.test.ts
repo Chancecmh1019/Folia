@@ -10,10 +10,10 @@ import { buildLibrarySuiteIndex, isLibrarySuiteChoiceAvailable, LIBRARY_ACCOUNT_
 import type { LibrarySuiteManifest } from '@/library/core/suite/suite.contract';
 
 // test/unit/library/app/bravaisLibraryActive.test.ts
-// 「当前是 bravais」的共享谓词（B6b②）：透光设置分区与两条命令都用它。比较的是生效 suite，不是 store 原值——
-// B6 之前真实 registry 里还没有 bravais，store 存着 bravais 时生效的是 grid，谓词为假；B6 起 bravais 进了 registry，
-// 存着 bravais 就生效、谓词为真（替身 registry 的用例仍钉住「跟着生效 suite 走」）。另钉住结构前提：bravais 能生效时一定「有得选」，
-// 所以 LibrarySuiteSection 的 hasLibrarySuiteChoice 门控不会把透光设置一起藏掉。
+// 「當前是 bravais」的共享謂詞（B6b②）：透光設定分割槽與兩條命令都用它。比較的是生效 suite，不是 store 原值——
+// B6 之前真實 registry 裡還沒有 bravais，store 存著 bravais 時生效的是 grid，謂詞為假；B6 起 bravais 進了 registry，
+// 存著 bravais 就生效、謂詞為真（替身 registry 的用例仍釘住「跟著生效 suite 走」）。另釘住結構前提：bravais 能生效時一定「有得選」，
+// 所以 LibrarySuiteSection 的 hasLibrarySuiteChoice 門控不會把透光設定一起藏掉。
 
 afterEach(() => {
     useLibrarySuiteStore.setState({ suite: 'grid' });
@@ -54,7 +54,7 @@ describe('isBravaisLibraryActive once bravais is available', () => {
             const actual = await importOriginal<typeof import('@/library/registry')>();
             return {
                 ...actual,
-                // 替身：bravais 可用，其余照真实 registry 解析。
+                // 替身：bravais 可用，其餘照真實 registry 解析。
                 resolveActiveLibrarySuiteId: (id: string) => (id === 'bravais' ? 'bravais' : actual.resolveActiveLibrarySuiteId(id)),
             };
         });
@@ -89,12 +89,12 @@ describe('the library suite section gate', () => {
     };
 
     it('always offers a choice when bravais can be the effective suite', () => {
-        // 默认 suite（grid）总在，bravais 能生效就至少两套：hasLibrarySuiteChoice 为真，分区照常渲染。
+        // 預設 suite（grid）總在，bravais 能生效就至少兩套：hasLibrarySuiteChoice 為真，分割槽照常渲染。
         const index = buildLibrarySuiteIndex([grid, bravais]);
         expect(isBravaisLibrarySuite(index.resolveId('bravais'))).toBe(true);
         expect(isLibrarySuiteChoiceAvailable(index.suites)).toBe(true);
 
-        // bravais 不可用时它不会生效，此时分区藏不藏都与透光设置无关。
+        // bravais 不可用時它不會生效，此時分割槽藏不藏都與透光設定無關。
         const withoutBravais = buildLibrarySuiteIndex([grid, { ...bravais, available: false }]);
         expect(isBravaisLibrarySuite(withoutBravais.resolveId('bravais'))).toBe(false);
         expect(isLibrarySuiteChoiceAvailable(withoutBravais.suites)).toBe(false);

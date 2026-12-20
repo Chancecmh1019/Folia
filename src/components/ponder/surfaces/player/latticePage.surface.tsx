@@ -6,7 +6,7 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/player/latticePage.surface.tsx
-// 位置一律来自 latticePage.geometry —— 这里和 latticePage.target.ts 的锚点是同一组数。
+// 位置一律來自 latticePage.geometry —— 這裡和 latticePage.target.ts 的錨點是同一組數。
 
 type PonderLatticePageSurfaceProps = {
     accent: string;
@@ -28,7 +28,7 @@ const PosterWall: React.FC<{ accent: string; line: string; outline: string; focu
         className="overflow-hidden"
         style={{
             ...relativeRectStyle(G.wall),
-            // 百分比 translate 以自身尺寸为基准，所以位移和 LATTICE_PAN 的 wall 比例一致。
+            // 百分比 translate 以自身尺寸為基準，所以位移和 LATTICE_PAN 的 wall 比例一致。
             ...(panned ? { transform: `translate(${LATTICE_PAN.x * 100}%, ${LATTICE_PAN.y * 100}%)` } : {}),
         }}
     >
@@ -109,7 +109,7 @@ const PonderLatticePageSurface: React.FC<PonderLatticePageSurfaceProps> = ({
                 style={{ ...relativeRectStyle(G.tools), borderColor: outline, backgroundColor: line }}
             >
                 <Settings2 className="h-1/2 w-1/2 opacity-60" />
-                {/* 工具按钮上方的“定位正在播放的歌”，和歌单页右下角的是同一个按钮。位置跟着工具按钮走，不另设锚点。 */}
+                {/* 工具按鈕上方的“定位正在播放的歌”，和歌單頁右下角的是同一個按鈕。位置跟著工具按鈕走，不另設錨點。 */}
                 <span
                     data-ponder-lattice-locate
                     className="absolute bottom-[125%] left-[8%] flex aspect-square w-[84%] items-center justify-center rounded-full border"
@@ -120,17 +120,17 @@ const PonderLatticePageSurface: React.FC<PonderLatticePageSurfaceProps> = ({
             </span>
         </PonderSurfaceBase>
 
-        {/* 平移和聚焦都是把整面墙重画一遍，必须替换基础层，否则两面墙会差着位移同时在屏幕上。 */}
+        {/* 平移和聚焦都是把整面牆重畫一遍，必須替換基礎層，否則兩面牆會差著位移同時在螢幕上。 */}
         <PonderSurfaceStateLayer state="wall-panned" registerStateNode={registerStateNode} replaces>
             <PosterWall accent={accent} line={line} outline={outline} panned />
         </PonderSurfaceStateLayer>
 
-        {/* 聚焦沿用同一个平移，两层只差一圈焦点描边，交叉淡入时不会出现两面错开的墙。 */}
+        {/* 聚焦沿用同一個平移，兩層只差一圈焦點描邊，交叉淡入時不會出現兩面錯開的牆。 */}
         <PonderSurfaceStateLayer state="poster-focused" registerStateNode={registerStateNode} replaces>
             <PosterWall accent={accent} line={line} outline={outline} panned focused />
         </PonderSurfaceStateLayer>
 
-        {/* 展开的海报是压在墙上的一张卡，底下那面墙要透出来，所以不替换。 */}
+        {/* 展開的海報是壓在牆上的一張卡，底下那面牆要透出來，所以不替換。 */}
         <PonderSurfaceStateLayer state="poster-expanded" registerStateNode={registerStateNode} className="bg-zinc-950/55">
             <ExpandedPoster accent={accent} line={line} outline={outline} />
         </PonderSurfaceStateLayer>
@@ -141,7 +141,7 @@ const PonderLatticePageSurface: React.FC<PonderLatticePageSurfaceProps> = ({
                 className="flex flex-col gap-[3%] rounded-[7%] border bg-zinc-950/95 p-[4%]"
                 style={{ ...relativeRectStyle(G.toolsPanel), borderColor: outline }}
             >
-                {/* 与资料库墙同一套：一排纯图标（聚焦、洗牌、主题、队列、主页、播放页）、音量、切歌自动聚焦。 */}
+                {/* 與資料庫牆同一套：一排純圖示（聚焦、洗牌、主題、佇列、主頁、播放頁）、音量、切歌自動聚焦。 */}
                 <div className="grid min-h-0 flex-1 grid-cols-6 gap-[3%]">
                     {[Crosshair, Shuffle, Sparkles, ListMusic, House, Disc3].map((Icon, index) => (
                         <span key={index} className="flex items-center justify-center rounded-[6px]" style={{ backgroundColor: line }}>
@@ -167,7 +167,7 @@ const PonderLatticePageSurface: React.FC<PonderLatticePageSurfaceProps> = ({
             </div>
         </PonderSurfaceStateLayer>
 
-        {/* 关灯也是整面墙换一次配色，同样替换。 */}
+        {/* 關燈也是整面牆換一次配色，同樣替換。 */}
         <PonderSurfaceStateLayer state="lights-off" registerStateNode={registerStateNode} replaces>
             <div className="absolute inset-0 bg-black/70" />
             <PosterWall accent={accent} line="rgba(255,255,255,0.035)" outline="rgba(255,255,255,0.08)" />
@@ -175,7 +175,7 @@ const PonderLatticePageSurface: React.FC<PonderLatticePageSurfaceProps> = ({
 
         <PonderSurfaceStateLayer state="command-open" registerStateNode={registerStateNode}>
             <div className="rounded-[5%] border bg-zinc-950/95 p-[5%]" style={{ ...relativeRectStyle(G.command), borderColor: outline }}>
-                {/* 从控制条长出来的样子：结果在上，搜索行在底。 */}
+                {/* 從控制條長出來的樣子：結果在上，搜尋行在底。 */}
                 <div className="flex h-[82%] flex-col justify-evenly">
                     {[70, 86, 58, 76].map(width => <span key={width} className="h-2 rounded-full" style={{ width: `${width}%`, backgroundColor: line }} />)}
                 </div>

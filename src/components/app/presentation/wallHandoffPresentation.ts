@@ -1,25 +1,25 @@
 import type { WallHandoffSession } from '../../../stores/useWallHandoffStore';
 
 // src/components/app/presentation/wallHandoffPresentation.ts
-// 翻牌交接（资料库墙 ↔ Lattice，useWallHandoffStore）期间 App 的两个挂载点与 visualizer 怎么摆（纯计算）：
-// - 进 Lattice：首页层留着、保持完全显示（不跑自己的 0.25s 淡出），Lattice 叠在上面落下来；会话结束时首页层才卸载。
-// - 回资料库墙：Lattice 留到翻牌放完（waiting / flipping），首页层不跑自己的淡入（下面的墙要在 Lattice 变透明之前画实）。
-// - visualizer：进 Lattice 时窗关上之前一直垫着（closing；淡入淡出交叉时整段都垫着），回资料库墙时首页墙一报「有窗」就装上，
-//   赶在窗打开之前。实色档（没有窗）不碰它，照旧由遮挡规则决定。
-// 两边的层在交接期间都不接指针（交接由动画决定，翻完才交给接手的那一面）。
+// 翻牌交接（資料庫牆 ↔ Lattice，useWallHandoffStore）期間 App 的兩個掛載點與 visualizer 怎麼擺（純計算）：
+// - 進 Lattice：首頁層留著、保持完全顯示（不跑自己的 0.25s 淡出），Lattice 疊在上面落下來；會話結束時首頁層才解除安裝。
+// - 回資料庫牆：Lattice 留到翻牌放完（waiting / flipping），首頁層不跑自己的淡入（下面的牆要在 Lattice 變透明之前畫實）。
+// - visualizer：進 Lattice 時窗關上之前一直墊著（closing；淡入淡出交叉時整段都墊著），回資料庫牆時首頁牆一報「有窗」就裝上，
+//   趕在窗開啟之前。實色檔（沒有窗）不碰它，照舊由遮擋規則決定。
+// 兩邊的層在交接期間都不接指標（交接由動畫決定，翻完才交給接手的那一面）。
 
 export type WallHandoffPresentation = {
-    /** 首页层因为交接留着（进 Lattice）。 */
+    /** 首頁層因為交接留著（進 Lattice）。 */
     keepsHome: boolean;
-    /** Lattice 因为交接留着（回资料库墙，翻牌放完之前）。 */
+    /** Lattice 因為交接留著（回資料庫牆，翻牌放完之前）。 */
     keepsLattice: boolean;
-    /** 交接期间：两层的整层淡入淡出关掉（首页层 opacity 直接到位，Lattice 卸载时不淡出）、都不接指针。 */
+    /** 交接期間：兩層的整層淡入淡出關掉（首頁層 opacity 直接到位，Lattice 解除安裝時不淡出）、都不接指標。 */
     active: boolean;
-    /** 交接要求 visualizer 挂着（窗还开着 / 马上要开）。 */
+    /** 交接要求 visualizer 掛著（窗還開著 / 馬上要開）。 */
     keepsVisualizer: boolean;
-    /** 降低动态效果的淡入淡出交叉：Lattice 挂上时从 0 淡入（进），或淡到 0 再卸载（出）。 */
+    /** 降低動態效果的淡入淡出交叉：Lattice 掛上時從 0 淡入（進），或淡到 0 再解除安裝（出）。 */
     latticeOpacity: { initial: number | false; animate: number } | null;
-    /** 淡入淡出交叉的时长（秒）。 */
+    /** 淡入淡出交叉的時長（秒）。 */
     fadeSeconds: number;
 };
 
@@ -34,7 +34,7 @@ export const resolveWallHandoffPresentation = (session: WallHandoffSession | nul
     );
     let latticeOpacity: WallHandoffPresentation['latticeOpacity'] = null;
     if (fade) {
-        // 进：挂上时透明，等 Lattice 量好（closing 结束）才淡入；出：首页墙画好（waiting 结束）才淡出。
+        // 進：掛上時透明，等 Lattice 量好（closing 結束）才淡入；出：首頁牆畫好（waiting 結束）才淡出。
         latticeOpacity = toLattice
             ? { initial: 0, animate: session.phase === 'closing' ? 0 : 1 }
             : { initial: false, animate: session.phase === 'waiting' ? 1 : 0 };

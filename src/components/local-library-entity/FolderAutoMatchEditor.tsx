@@ -15,7 +15,7 @@ import { folderAutoMatchOutcome, partitionFolderAutoMatchSongs, type FolderAutoM
 // src/components/local-library-entity/FolderAutoMatchEditor.tsx
 // Runs and reports the metadata-and-cover folder batch while keeping manual song matching available. Each song says
 // what really happened (filled, nothing to add, nothing missing, not found); with no metadata switch on or no source to
-// ask, nothing runs and the editor says why, with the way to the 本地曲库 settings.
+// ask, nothing runs and the editor says why, with the way to the 本地曲庫 settings.
 
 interface FolderAutoMatchEditorProps {
     songs: LocalSong[];
@@ -23,7 +23,7 @@ interface FolderAutoMatchEditorProps {
     isDaylight: boolean;
     onManualMatch: (song: LocalSong) => void;
     onChanged: () => Promise<void>;
-    /** Leaves the folder panel for the 本地曲库 settings page, where the online fill switches are. */
+    /** Leaves the folder panel for the 本地曲庫 settings page, where the online fill switches are. */
     onOpenLocalLibrarySettings: () => void;
 }
 

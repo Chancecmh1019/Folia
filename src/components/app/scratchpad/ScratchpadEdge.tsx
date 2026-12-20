@@ -4,37 +4,37 @@ import ScratchpadHandleRest from './ScratchpadHandleRest';
 import ScratchpadShape from './ScratchpadShape';
 
 // src/components/app/scratchpad/ScratchpadEdge.tsx
-// 左缘的热区：常驻时只露一点点（ScratchpadHandleRest，样式在设置里选，小而半透明，不打扰页面）；指针进来或键盘聚焦时，
-// 完整的标签从左边滑出来——一条竖着的米白小信息条：红顶边、圆形记号、竖排「速记簿」、红色计数斜块、网点纹理，方正的长方形。
-// 位置不变（左上 72px 起，沿用「悬浮标签高度」）。收进新歌时常驻的那一点闪一下。展开与否全由 CSS 的 :hover / :focus-within 管。
-// 标签可以长按拖动上下挪：按住 LONG_PRESS_DRAG_MS 不动（或按下后拖过 SLOP）进入拖动，指针的位置实时换算成
-// 「悬浮标签高度」（0..1，与 scratchpad.css 的 top 公式同一条），松手才写进设置；拖完的这一下不算点击，抽屉不展开。
+// 左緣的熱區：常駐時只露一點點（ScratchpadHandleRest，樣式在設定裡選，小而半透明，不打擾頁面）；指標進來或鍵盤聚焦時，
+// 完整的標籤從左邊滑出來——一條豎著的米白小資訊條：紅頂邊、圓形記號、豎排「速記簿」、紅色計數斜塊、網點紋理，方正的長方形。
+// 位置不變（左上 72px 起，沿用「懸浮標籤高度」）。收進新歌時常駐的那一點閃一下。展開與否全由 CSS 的 :hover / :focus-within 管。
+// 標籤可以長按拖動上下挪：按住 LONG_PRESS_DRAG_MS 不動（或按下後拖過 SLOP）進入拖動，指標的位置即時換算成
+// 「懸浮標籤高度」（0..1，與 scratchpad.css 的 top 公式同一條），鬆手才寫進設定；拖完的這一下不算點選，抽屜不展開。
 
 type ScratchpadEdgeProps = {
     handleStyle: ScratchpadHandleStyle;
-    /** 0..1：设置里的「悬浮标签高度」。 */
+    /** 0..1：設定裡的「懸浮標籤高度」。 */
     position: number;
     count: number;
     pulsing: boolean;
     title: string;
     label: string;
-    /** 悬停提示（带开合的快捷键）。 */
+    /** 懸停提示（帶開合的快捷鍵）。 */
     hint: string;
     onToggle: () => void;
-    /** 拖动结束时交给设置保存（dragPositionRef 里的终值）。 */
+    /** 拖動結束時交給設定儲存（dragPositionRef 裡的終值）。 */
     onPositionCommit: (position: number) => void;
     handleRef: React.Ref<HTMLButtonElement>;
 };
 
-/** 按住这么久不松手就算要拖（太短会跟「点一下展开」打架，太长像没反应）。 */
+/** 按住這麼久不鬆手就算要拖（太短會跟「點一下展開」打架，太長像沒反應）。 */
 const LONG_PRESS_DRAG_MS = 260;
-/** 按下之后先划开这么远：不用等长按，直接进入拖动（用户明确在拖，不用他等）。 */
+/** 按下之後先劃開這麼遠：不用等長按，直接進入拖動（使用者明確在拖，不用他等）。 */
 const DRAG_SLOP_PX = 14;
-/** 与 scratchpad.css 的 .scratchpad-edge 同一条公式的常数：top = TOP + position * (100vh - TOP - BOTTOM - height)。 */
+/** 與 scratchpad.css 的 .scratchpad-edge 同一條公式的常數：top = TOP + position * (100vh - TOP - BOTTOM - height)。 */
 const EDGE_TOP_PX = 72;
 const EDGE_BOTTOM_GAP_PX = 24;
 
-/** 把指针的 Y 换算成「悬浮标签高度」0..1（与 CSS 的 top 公式互逆；把手高度用 CSS 的 clamp 同款）。 */
+/** 把指標的 Y 換算成「懸浮標籤高度」0..1（與 CSS 的 top 公式互逆；把手高度用 CSS 的 clamp 同款）。 */
 const positionFromPointerY = (clientY: number): number => {
     const edgeHeight = Math.min(168, Math.max(96, window.innerHeight * 0.2 - 76));
     const span = window.innerHeight - EDGE_TOP_PX - EDGE_BOTTOM_GAP_PX - edgeHeight;
@@ -43,7 +43,7 @@ const positionFromPointerY = (clientY: number): number => {
 };
 
 const ScratchpadEdge: React.FC<ScratchpadEdgeProps> = ({ handleStyle, position, count, pulsing, title, label, hint, onToggle, onPositionCommit, handleRef }) => {
-    // 拖动中的实时位置走 ref + CSS 变量（不经过 React），松手才提交设置；press 在 ref 里跨事件读。
+    // 拖動中的即時位置走 ref + CSS 變數（不經過 React），鬆手才提交設定；press 在 ref 裡跨事件讀。
     const [dragging, setDragging] = useState(false);
     const pressRef = useRef<{ pointerId: number; startY: number; timer: number | undefined; moved: boolean } | null>(null);
     const dragPositionRef = useRef(position);
@@ -65,12 +65,12 @@ const ScratchpadEdge: React.FC<ScratchpadEdgeProps> = ({ handleStyle, position, 
         onPositionCommit(dragPositionRef.current);
     }, [onPositionCommit]);
 
-    // 拖动中位置走行内变量，松手后回到由 props（设置值）接管的同一变量：组件重渲染时写回 props 的值。
+    // 拖動中位置走行內變數，鬆手後回到由 props（設定值）接管的同一變數：元件重渲染時寫回 props 的值。
     useEffect(() => {
         if (!dragging) edgeRef.current?.style.setProperty('--scratchpad-edge-position', String(position));
     }, [dragging, position]);
 
-    // 卸载时（藏起把手、换页）还在按着：长按计时器别在卸载后再进拖动。
+    // 解除安裝時（藏起把手、換頁）還在按著：長按計時器別在解除安裝後再進拖動。
     useEffect(() => () => {
         const timer = pressRef.current?.timer;
         if (timer !== undefined) window.clearTimeout(timer);
@@ -80,11 +80,11 @@ const ScratchpadEdge: React.FC<ScratchpadEdgeProps> = ({ handleStyle, position, 
         if (event.button !== 0 && event.pointerType === 'mouse') return;
         const press = { pointerId: event.pointerId, startY: event.clientY, timer: undefined as number | undefined, moved: false };
         pressRef.current = press;
-        // 按下就把指针抓到标签上（capture 只在按住期间改道路由，松手的 click 照常落在标签上）：
-        // 之后指针跑出标签，move / up 仍到得了这里，长按计时器也从这里出发。计时器回调是事件派发之外
-        // 跑的，那时候 setPointerCapture 会因为指针不在活跃事件里而失败，所以在这里抓。
+        // 按下就把指標抓到標籤上（capture 只在按住期間改道路由，鬆手的 click 照常落在標籤上）：
+        // 之後指標跑出標籤，move / up 仍到得了這裡，長按計時器也從這裡出發。計時器回撥是事件派發之外
+        // 跑的，那時候 setPointerCapture 會因為指標不在活躍事件裡而失敗，所以在這裡抓。
         event.currentTarget.setPointerCapture(event.pointerId);
-        // 按住不动到点：进入拖动。移动超过 SLOP 的情形在 move 里提前进入，不等计时器。
+        // 按住不動到點：進入拖動。移動超過 SLOP 的情形在 move 裡提前進入，不等計時器。
         press.timer = window.setTimeout(() => {
             if (pressRef.current !== press) return;
             beginDrag(event.clientY);
@@ -95,7 +95,7 @@ const ScratchpadEdge: React.FC<ScratchpadEdgeProps> = ({ handleStyle, position, 
         const press = pressRef.current;
         if (!press || press.pointerId !== event.pointerId) return;
         if (!dragging) {
-            // 按住还没到长按时间就划开这么远：明确是在拖，直接拿起来，不等计时器。
+            // 按住還沒到長按時間就劃開這麼遠：明確是在拖，直接拿起來，不等計時器。
             if (Math.abs(event.clientY - press.startY) >= DRAG_SLOP_PX) {
                 if (press.timer !== undefined) window.clearTimeout(press.timer);
                 press.moved = true;
@@ -114,8 +114,8 @@ const ScratchpadEdge: React.FC<ScratchpadEdgeProps> = ({ handleStyle, position, 
         if (press.timer !== undefined) window.clearTimeout(press.timer);
         if (dragging) {
             endDrag();
-            // 拖完的这一下不算点击：onClick 看到记号就不开抽屉。被取消的指针后面没有 click，不留记号，
-            // 否则会吞掉下一次真正的点击。
+            // 拖完的這一下不算點選：onClick 看到記號就不開抽屜。被取消的指標後面沒有 click，不留記號，
+            // 否則會吞掉下一次真正的點選。
             if (!cancelled) event.currentTarget.dataset.scratchpadDragged = 'true';
             return;
         }
@@ -125,7 +125,7 @@ const ScratchpadEdge: React.FC<ScratchpadEdgeProps> = ({ handleStyle, position, 
     const handlePointerCancel = (event: React.PointerEvent<HTMLButtonElement>) => releasePress(event, true);
 
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-        // 长按拖完的松手会带一次 click：刚拖过就不展开抽屉。
+        // 長按拖完的鬆手會帶一次 click：剛拖過就不展開抽屜。
         if (event.currentTarget.dataset.scratchpadDragged === 'true') {
             delete event.currentTarget.dataset.scratchpadDragged;
             return;
@@ -137,8 +137,8 @@ const ScratchpadEdge: React.FC<ScratchpadEdgeProps> = ({ handleStyle, position, 
         <div
             ref={edgeRef}
             className={`scratchpad-edge is-${handleStyle}${count > 0 ? ' has-entries' : ''}${pulsing ? ' is-pulsing' : ''}${dragging ? ' is-dragging' : ''}`}
-            /* 拖动中行内写的是实时位置（拖动不经过 React，重渲染也不能把它抹回设置值）；
-               平时写的才是设置值。 */
+            /* 拖動中行內寫的是即時位置（拖動不經過 React，重渲染也不能把它抹回設定值）；
+               平時寫的才是設定值。 */
             style={{ '--scratchpad-edge-position': dragging ? dragPositionRef.current : position } as React.CSSProperties}
             data-ponder="scratchpad"
         >

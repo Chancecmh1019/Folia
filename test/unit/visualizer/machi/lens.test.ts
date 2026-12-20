@@ -10,10 +10,10 @@ import {
 import { MACHI_APERTURE_STOPS } from '@/components/visualizer/machi/types';
 
 // test/unit/visualizer/machi/lens.test.ts
-// 町景的景深：f/8、强度 1 是原来的微缩感；光圈每大一档清晰的那一层变薄、离焦圆变大，过渡收得比清晰的那一层慢，
-// 拉近时清晰的那一层变浅；
-// 强度 0 时没有离焦但移轴还在；散景按离焦圆的大小降到够低的分辨率，那一层里的圆不超过 8 个像素、取样够密又不贵；
-// 光圈滑块往右光圈越大，存的是 f 值，不在档上的值落到最近的一档。
+// 町景的景深：f/8、強度 1 是原來的微縮感；光圈每大一檔清晰的那一層變薄、離焦圓變大，過渡收得比清晰的那一層慢，
+// 拉近時清晰的那一層變淺；
+// 強度 0 時沒有離焦但移軸還在；散景按離焦圓的大小降到夠低的解析度，那一層裡的圓不超過 8 個畫素、取樣夠密又不貴；
+// 光圈滑塊往右光圈越大，存的是 f 值，不在檔上的值落到最近的一檔。
 
 const lens = (patch: Partial<{ aperture: number; dof: number; dofRange: number; tiltShift: number }>, zoom = 1) => (
     resolveMachiLens({ aperture: 8, dof: 1, dofRange: 1, tiltShift: 0.3, ...patch }, zoom)
@@ -32,10 +32,10 @@ describe('resolveMachiLens', () => {
         expect(f14.focusBand).toBeLessThan(f28.focusBand);
         expect(f14.coc).toBeCloseTo(MACHI_BASE_COC * 8 / 1.4);
         expect(lens({ aperture: 16 }).coc).toBeCloseTo(MACHI_BASE_COC / 2);
-        // 过渡比清晰的那一层收得慢：大光圈下仍是一路渐渐虚上去。
+        // 過渡比清晰的那一層收得慢：大光圈下仍是一路漸漸虛上去。
         expect(f14.focusFalloff).toBeCloseTo(7.5 / Math.sqrt(8 / 1.4));
         expect(f14.focusFalloff / f8.focusFalloff).toBeGreaterThan(f14.focusBand / f8.focusBand);
-        // 移轴不随光圈变。
+        // 移軸不隨光圈變。
         expect(f14.tilt).toBeCloseTo(f8.tilt);
     });
 
@@ -53,7 +53,7 @@ describe('resolveMachiLens', () => {
 
 describe('resolveMachiBokehLevel', () => {
     it('works at half resolution for small blurs', () => {
-        // 默认的 f/8 在 1080p 上（离焦圆约 13 像素）。
+        // 預設的 f/8 在 1080p 上（離焦圓約 13 畫素）。
         expect(resolveMachiBokehLevel(13)).toMatchObject({ level: 0, scale: 2, levelCoc: 6.5 });
         expect(resolveMachiBokehLevel(13).taps).toBeLessThanOrEqual(34);
         // 1440p 上降到四分之一分辨率。
@@ -70,7 +70,7 @@ describe('resolveMachiBokehLevel', () => {
         });
         expect(resolveMachiBokehLevel(60).level).toBe(2);
         expect(resolveMachiBokehLevel(60).levelCoc).toBeCloseTo(7.5);
-        // 最虚的设置（强度 2、f/1.4）在 4K 屏上：离焦圆约是画面高度的 13.7%。
+        // 最虛的設定（強度 2、f/1.4）在 4K 屏上：離焦圓約是畫面高度的 13.7%。
         expect(resolveMachiBokehLevel(MACHI_BASE_COC * 2 * (8 / 1.4) * 2160).levelCoc).toBeLessThanOrEqual(10);
         expect(resolveMachiBokehLevel(4000).level).toBe(4);
     });

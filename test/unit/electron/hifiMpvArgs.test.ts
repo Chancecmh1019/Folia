@@ -1,7 +1,7 @@
 import { createRequire } from 'module';
 import { describe, expect, it } from 'vitest';
 
-// 钉住 mpv 的启动参数（顺序、位精确要的开关、不上命令行的东西）、设备名清洗、各平台实际下发的独占开关、管道名和 loadfile 命令。
+// 釘住 mpv 的啟動引數（順序、位精確要的開關、不上命令列的東西）、裝置名清洗、各平臺實際下發的獨佔開關、管道名和 loadfile 命令。
 
 type MpvArgsOptions = {
     platform?: string;
@@ -133,7 +133,7 @@ describe('sanitizeAudioDevice', () => {
     it('keeps real device names', () => {
         expect(sanitizeAudioDevice('pipewire/alsa_output.usb-Topping_D10-00.analog-stereo')).toBe('pipewire/alsa_output.usb-Topping_D10-00.analog-stereo');
         expect(sanitizeAudioDevice('auto')).toBe('auto');
-        // mpv 0.41.0 在这台机器上列出的设备（节选），加上 Windows 和 macOS 的样子。
+        // mpv 0.41.0 在這臺機器上列出的裝置（節選），加上 Windows 和 macOS 的樣子。
         for (const name of [
             'pipewire',
             'pipewire/effect_input.eq6',
@@ -160,7 +160,7 @@ describe('sanitizeAudioDevice', () => {
 
     it('turns names mpv never lists into auto: shell characters, and ALSA plugins that write files or run commands', () => {
         for (const name of [
-            // ALSA 的 file 插件把 | 开头的文件名交给 shell 执行。
+            // ALSA 的 file 外掛把 | 開頭的檔名交給 shell 執行。
             'alsa/file:|touch /tmp/x,raw',
             'alsa/file:/tmp/x,raw',
             'alsa/file',
@@ -170,7 +170,7 @@ describe('sanitizeAudioDevice', () => {
             'alsa/shm:sock,hw',
             'alsa/ladspa:x',
             'ALSA/File:x',
-            // 花括号能在 ALSA 的参数里写一段配置；路径和空格 ALSA 的设备名里都没有。
+            // 花括號能在 ALSA 的引數裡寫一段配置；路徑和空格 ALSA 的裝置名裡都沒有。
             'alsa/plug:{SLAVE x}',
             'alsa/hw:CARD=D10/../x',
             'alsa/hw:CARD=D10 ,DEV=0',
@@ -186,7 +186,7 @@ describe('sanitizeAudioDevice', () => {
         ]) {
             expect(sanitizeAudioDevice(name), name).toBe('auto');
         }
-        // 只是名字里带着这几个字母的不算。
+        // 只是名字裡帶著這幾個字母的不算。
         expect(sanitizeAudioDevice('alsa/hw:CARD=filer,DEV=0')).toBe('alsa/hw:CARD=filer,DEV=0');
         expect(sanitizeAudioDevice('pipewire/file_sink')).toBe('pipewire/file_sink');
     });

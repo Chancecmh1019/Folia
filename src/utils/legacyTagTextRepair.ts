@@ -1,7 +1,7 @@
 // src/utils/legacyTagTextRepair.ts
 // Old Chinese rippers wrote GBK bytes into ID3v1 tags and into ID3v2 frames that declare
 // ISO-8859-1 (encoding byte 0). music-metadata decodes those bytes as Latin-1, which shows up as
-// "¸ÃËÀµÄÎÂÈá" instead of "该死的温柔". This recovers the original bytes and decodes them as GBK.
+// "¸ÃËÀµÄÎÂÈá" instead of "該死的溫柔". This recovers the original bytes and decodes them as GBK.
 //
 // Real Latin-1 text must survive untouched, so the gate is strict: every non-ASCII byte has to sit
 // in a pair that lies entirely in the GB2312 range 0xA1–0xFE. "Björk" fails it (0xF6 is followed by

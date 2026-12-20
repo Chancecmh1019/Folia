@@ -13,7 +13,7 @@ declare module '../tuningDefinition' {
 
 /** The tuning `values` ask for, with `base` where they say nothing or something that cannot be: every number inside its range. */
 const resolve = (values: Partial<PendoloTuning>, base: PendoloTuning): PendoloTuning => ({
-    // 分辨率与抗锯齿（#929）：旧存档没有这一项，就是全跟随全局；不认识的值回到「跟随全局」。
+    // 解析度與抗鋸齒（#929）：舊存檔沒有這一項，就是全跟隨全域性；不認識的值回到「跟隨全域性」。
     render: values.render === undefined ? base.render ?? DEFAULT_PENDOLO_TUNING.render : normalizeLyricRenderOverride(values.render),
     arcRadius: numberWithin(values.arcRadius, base.arcRadius, 0.25, 0.80),
     arcAngleDeg: numberWithin(values.arcAngleDeg, base.arcAngleDeg, 40, 160),

@@ -23,15 +23,15 @@ import { useBravaisPlaybackMarks } from './useBravaisPlaybackMarks';
 import { useBravaisSessionFocus } from './useBravaisSessionFocus';
 
 // src/library/suites/bravais/BravaisArtist.tsx
-// 歌手页 surface（B8，设计稿 §10.4：全部 10 个动作，#918 起 11 个）。它不画墙：订阅宿主交来的歌手资源，把热门歌曲与专辑混排成层描述
-// 推进 stage store（热门歌曲在前、专辑在后），再向命令面板注册歌手页动作（useLibraryArtistSurfaceRegistration，
-// core 能力 ∩ entry 的声明）。画面上只有一个不可见、铺满的锚点（页面教程的 none 标记与探针要的语义属性）。
-// - 歌曲磁贴 → 聚焦卡（播放 / 入队，专辑与其他歌手的链接推入下一层）；专辑磁贴单击进入专辑（被点的专辑是起点磁贴）。
-// - 过滤只筛专辑名（core 约定），热门歌曲不参与；过滤生效时退化为有限拼贴，热门歌曲的 rank 离缝最近。
-// - 「加入热门歌曲」的条数提示显示在缝底（不走 toast）；本地歌手的实体编辑在缝的「⋯ 更多」，用宿主对话框。
-// - #918「全部歌曲」：在线歌手热门歌曲之外还有歌时，倾斜信息条（BravaisSeamPoster）的按钮排里多一个「全部歌曲」，
-//   由宿主压进那一层在线集合（type 'artist_songs'，由集合页渲染）。
-// 缝与墙的投影在 useBravaisArtistSeam，聚焦卡上的链接在 useBravaisArtistLinks。
+// 歌手頁 surface（B8，設計稿 §10.4：全部 10 個動作，#918 起 11 個）。它不畫牆：訂閱宿主交來的歌手資源，把熱門歌曲與專輯混排成層描述
+// 推進 stage store（熱門歌曲在前、專輯在後），再向命令面板註冊歌手頁動作（useLibraryArtistSurfaceRegistration，
+// core 能力 ∩ entry 的宣告）。畫面上只有一個不可見、鋪滿的錨點（頁面教程的 none 標記與探針要的語義屬性）。
+// - 歌曲磁貼 → 聚焦卡（播放 / 入隊，專輯與其他歌手的連結推入下一層）；專輯磁貼單擊進入專輯（被點的專輯是起點磁貼）。
+// - 過濾只篩專輯名（core 約定），熱門歌曲不參與；過濾生效時退化為有限拼貼，熱門歌曲的 rank 離縫最近。
+// - 「加入熱門歌曲」的條數提示顯示在縫底（不走 toast）；本地歌手的實體編輯在縫的「⋯ 更多」，用宿主對話方塊。
+// - #918「全部歌曲」：線上歌手熱門歌曲之外還有歌時，傾斜資訊條（BravaisSeamPoster）的按鈕排裡多一個「全部歌曲」，
+//   由宿主壓進那一層線上集合（type 'artist_songs'，由集合頁渲染）。
+// 縫與牆的投影在 useBravaisArtistSeam，聚焦卡上的連結在 useBravaisArtistLinks。
 
 const NO_KEYS: ReadonlySet<string> = new Set();
 
@@ -54,7 +54,7 @@ const BravaisArtist: React.FC<LibraryArtistSurfaceProps> = ({
     const isActive = isInteractive && isPresent;
     const { snapshot } = useArtistResourceState(resource);
     const notice = useBravaisMutationNotice();
-    // 「加入热门歌曲」的结果（core 交来的 StatusMessage）显示在缝底，不走应用的 toast。
+    // 「加入熱門歌曲」的結果（core 交來的 StatusMessage）顯示在縫底，不走應用的 toast。
     const noticeRef = useRef(notice);
     noticeRef.current = notice;
     const setStatus = useMemo(() => (message: StatusMessage) => {
@@ -75,7 +75,7 @@ const BravaisArtist: React.FC<LibraryArtistSurfaceProps> = ({
     const popTo = useBravaisPopTo(onPopTo);
     useLibraryArtistSurfaceRegistration({ isInteractive: isActive, getState: view.surfaceState, run: view.runSurface });
 
-    // 过滤：缝里自己的输入位（墙上直接打字，useBravaisCollectionFilter），墙用防抖、组词按住之后的过滤词，只筛专辑名。
+    // 過濾：縫裡自己的輸入位（牆上直接打字，useBravaisCollectionFilter），牆用防抖、組詞按住之後的過濾詞，只篩專輯名。
     const filter = useBravaisCollectionFilter({ sessionKey, isActive });
     const hasDetail = snapshot?.status === 'ready' && Boolean(snapshot.detail);
     const topSongs = hasDetail ? view.topSongs : NO_SONGS;
@@ -140,7 +140,7 @@ const BravaisArtist: React.FC<LibraryArtistSurfaceProps> = ({
     const playScopeEnabled = offers('play-scope') && capabilities['play-scope'].enabled;
     const shuffleScopeEnabled = offers('shuffle-scope') && capabilities['shuffle-scope'].enabled;
     const enqueueScopeEnabled = offers('enqueue-scope') && capabilities['enqueue-scope'].enabled;
-    // #918：不可用（详情没到、热门之外没有歌）时不给，与播放 / 入队按钮一样。
+    // #918：不可用（詳情沒到、熱門之外沒有歌）時不給，與播放 / 入隊按鈕一樣。
     const allSongsEnabled = offers('open-all-songs') && capabilities['open-all-songs'].enabled;
     const openAllSongs = view.actions.openAllSongs;
     const title = snapshot?.detail?.name || collection.name;
@@ -190,7 +190,7 @@ const BravaisArtist: React.FC<LibraryArtistSurfaceProps> = ({
     }), [callbacks, entries, focus.initialKey, isActive, items, mode, popTo, nowPlayingKey, queuedKeys, seam, sessionKey, wall]);
     useBravaisLayerRegistration('top', layer, isPresent);
 
-    // 不可见的锚点：铺满但不接指针，画面全在 stage 里。Ponder 的页面标记（bravais-wall）要有尺寸才参与解析。
+    // 不可見的錨點：鋪滿但不接指標，畫面全在 stage 裡。Ponder 的頁面標記（bravais-wall）要有尺寸才參與解析。
     return (
         <div
             data-library-renderer="bravais"

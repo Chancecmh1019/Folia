@@ -3,21 +3,21 @@ import { useVisualizerSettingsStore } from '../../../stores/useVisualizerSetting
 import type { LyricRenderQuality } from '../../../types';
 
 // src/components/visualizer/renderQuality/lyricRenderQualityPin.ts
-// 把歌词画布的分辨率与抗锯齿钉在一组固定值上：视频导出（mods/export/modExportPage.tsx）用它按 1×、各样式默认的抗锯齿画，
-// 不跟全局挡位和样式自己的覆盖（为流畅调低的设置不该让导出的视频发糊）。不在它里面时什么也不钉。
+// 把歌詞畫布的解析度與抗鋸齒釘在一組固定值上：影片匯出（mods/export/modExportPage.tsx）用它按 1×、各樣式預設的抗鋸齒畫，
+// 不跟全域性擋位和樣式自己的覆蓋（為流暢調低的設定不該讓匯出的影片發糊）。不在它裡面時什麼也不釘。
 
 export const LyricRenderQualityPinContext = createContext<LyricRenderQuality | null>(null);
 
-/** 钉住的那一组（导出时），没钉时是 null。 */
+/** 釘住的那一組（匯出時），沒釘時是 null。 */
 export const useLyricRenderQualityPin = (): LyricRenderQuality | null => useContext(LyricRenderQualityPinContext);
 
 /**
- * 全局挡位从外面给（OBS 页面：本机的设置在 OBS 的浏览器里读不到，经外观配置码带过来）。
- * 和钉住不同，它只替换全局挡位，样式自己的覆盖照常生效。不在它里面时用「动画与性能」里的设置。
+ * 全域性擋位從外面給（OBS 頁面：本機的設定在 OBS 的瀏覽器裡讀不到，經外觀配置碼帶過來）。
+ * 和釘住不同，它只替換全域性擋位，樣式自己的覆蓋照常生效。不在它裡面時用「動畫與效能」裡的設定。
  */
 export const LyricRenderQualityGlobalContext = createContext<LyricRenderQuality | null>(null);
 
-/** 全局挡位：钉住时用钉住的值，外面给了就用给的，否则是「动画与性能」里的设置。 */
+/** 全域性擋位：釘住時用釘住的值，外面給了就用給的，否則是「動畫與效能」裡的設定。 */
 export const useGlobalLyricRenderQuality = (): LyricRenderQuality => {
     const pinned = useLyricRenderQualityPin();
     const provided = useContext(LyricRenderQualityGlobalContext);

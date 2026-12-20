@@ -19,8 +19,8 @@ import { castShot, DEFAULT_LUMIERE_PARAMS, LUMIERE_TRANSITION_KINDS, planShots }
 import { syntheticSong } from './lumiereFixtures';
 
 // test/unit/visualizer/lumiere/lumiereProgram.test.ts
-// 绘光的编译：切块、选光位（移植自 lumisynth test/unit/packs/lumiereProgram.test.ts），以及 folia 侧的整首编译
-// compileLumiereProgram：确定性、段落按序覆盖所有行并首尾相接、间奏与纯音乐、转场与开场。
+// 繪光的編譯：切塊、選光位（移植自 lumisynth test/unit/packs/lumiereProgram.test.ts），以及 folia 側的整首編譯
+// compileLumiereProgram：確定性、段落按序覆蓋所有行並首尾相接、間奏與純音樂、轉場與開場。
 const fakeLine = (index: number, start: number, end: number): StructureLine => ({
     sourceIndex: index,
     line: { fullText: 'x', startTime: start, endTime: end, words: [] },
@@ -99,7 +99,7 @@ describe('compileLumiereProgram', () => {
         const other = compileLumiereProgram(lines, 'other');
         const kinds = (value: typeof program) => value.paragraphs.flatMap(paragraph => paragraph.shots.map(shot => shot.kind));
         expect(kinds(other)).not.toEqual(kinds(program));
-        // 数字种子与它的字符串形式相同。
+        // 數字種子與它的字串形式相同。
         expect(compileLumiereProgram(lines, 42)).toEqual(compileLumiereProgram(lines, '42'));
     });
 
@@ -119,12 +119,12 @@ describe('compileLumiereProgram', () => {
             expect(shots.at(-1)!.endTime).toBeGreaterThanOrEqual(paragraph.endTime - 1e-9);
             shots.slice(1).forEach((shot, shotIndex) => expect(shot.startTime).toBeCloseTo(shots[shotIndex]!.endTime, 6));
             shots.forEach(shot => expect(shot.lineIndices.length).toBeLessThanOrEqual(DEFAULT_LUMIERE_PARAMS.maxLinesPerShot));
-            // 每一行都落在某个镜头里。
+            // 每一行都落在某個鏡頭裡。
             const inShots = new Set(shots.flatMap(shot => shot.lineIndices));
             paragraph.lineIndices.forEach(lineIndex => expect(inShots.has(lineIndex)).toBe(true));
         });
         expect(program.duration).toBeCloseTo(program.paragraphs.at(-1)!.endTime, 9);
-        // 最后一行的视觉结束时间（可能带尾迹，长于 endTime）。
+        // 最後一行的視覺結束時間（可能帶尾跡，長於 endTime）。
         expect(program.lyricEndTime).toBeCloseTo(getLineRenderEndTime(lines.at(-1)!), 6);
         expect(program.instrumental).toBe(false);
     });
@@ -133,7 +133,7 @@ describe('compileLumiereProgram', () => {
         const shots = program.paragraphs.flatMap(paragraph => paragraph.shots);
         shots.forEach(shot => expect(hasProfile(shot.kind), shot.kind).toBe(true));
         shots.filter(shot => shot.isBridge).forEach(shot => expect(profileOf(shot.kind).mood).not.toBe('loud'));
-        // 相邻镜头不重复同一个光位。
+        // 相鄰鏡頭不重複同一個光位。
         shots.slice(1).forEach((shot, index) => expect(shot.kind).not.toBe(shots[index]!.kind));
     });
 
@@ -203,7 +203,7 @@ describe('compileLumiereProgram', () => {
             });
         });
         expect(compileLumiereProgram([], 'song-1', {}, { duration: 200 })).toEqual(instrumental);
-        // 不给时长时用缺省的 480 秒。
+        // 不給時長時用預設的 480 秒。
         expect(compileLumiereProgram([], undefined).duration).toBe(480);
     });
 

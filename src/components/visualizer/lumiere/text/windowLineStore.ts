@@ -11,11 +11,11 @@ import type { TextMeasurer } from './lineWrap';
 import type { WordColorMatcher } from '../../wordColoring';
 
 // src/components/visualizer/lumiere/text/windowLineStore.ts
-// 歌词窗口里按需构建的行：建（按行号插进各层）、藏、释放、往后预建，以及关键字在当前光色下的着色。
-// 构建结果只由（行、种子）决定，与构建顺序无关。
+// 歌詞窗口裡按需建置的行：建（按行號插進各層）、藏、釋放、往後預建，以及關鍵字在當前光色下的著色。
+// 建置結果只由（行、種子）決定，與建置順序無關。
 type PixiModule = typeof import('pixi.js');
 
-/** 按需构建：当前行前后各画几行、往后预先建几行、离开窗口多远才释放。 */
+/** 按需建置：當前行前後各畫幾行、往後預先建幾行、離開視窗多遠才釋放。 */
 const PREBUILD = 2;
 const KEEP_MARGIN = 2;
 
@@ -27,7 +27,7 @@ export interface WindowLineStoreDeps {
     limits: { horizontal: number; vertical: number };
     keywords: readonly WordColorMatcher[] | undefined;
     nextAlpha: number;
-    /** 各层：字、光晕、闪点、光斑；每个已构建的行在每层各有一个子节点，按行号排。 */
+    /** 各層：字、光暈、閃點、光斑；每個已建置的行在每層各有一個子節點，按行號排。 */
     glyphLayer: Container;
     halos: Container;
     stars: Container;
@@ -36,14 +36,14 @@ export interface WindowLineStoreDeps {
 
 export type WindowLineStore = ReturnType<typeof createWindowLineStore>;
 
-/** 歌词窗口的行仓库：metas 每行都有，LineView 按需构建、离开窗口后释放。 */
+/** 歌詞視窗的行儲存庫：metas 每行都有，LineView 按需建置、離開視窗後釋放。 */
 export const createWindowLineStore = ({
     pixi, options, lineCount, measurer, limits, keywords: KEYWORDS, nextAlpha, glyphLayer, halos, stars, spots,
 }: WindowLineStoreDeps) => {
     const { region, heroPx, sprites } = options;
     const spacing = options.letterSpacing ?? 0;
     const metas = buildLineMetas(options.lines);
-    /** 已构建的行（没建的是 null）与它们的行号（升序）：各层里的子节点按行号排，画的先后与构建顺序无关。 */
+    /** 已建置的行（沒建的是 null）與它們的行號（升序）：各層裡的子節點按行號排，畫的先後與建置順序無關。 */
     const views: Array<LineView | null> = new Array<LineView | null>(lineCount).fill(null);
     const built: number[] = [];
     const buildContext = {
@@ -62,12 +62,12 @@ export const createWindowLineStore = ({
         placementsOf: (lineIndex: number) => freePlacements(createRng(`${options.seed}:placements:${lineIndex}`), region, nextAlpha),
     };
     let tintedFor: Rgb | null = null;
-    /** 把 child 插到 parent 里行号 lineIndex 该在的位置（parent 里每个已构建的行各有一个子节点）。 */
+    /** 把 child 插到 parent 裡行號 lineIndex 該在的位置（parent 裡每個已建置的行各有一個子節點）。 */
     const insertByLine = (parent: Container, child: Container, position: number) => {
         if (position >= parent.children.length) parent.addChild(child);
         else parent.addChildAt(child, position);
     };
-    /** 构建第 index 行：随机流跳到这一行的起点，结果与从第一行起顺序构建时一样。 */
+    /** 建置第 index 行：隨機流跳到這一行的起點，結果與從第一行起順序建置時一樣。 */
     const buildLine = (index: number): LineView => {
         const meta = metas[index]!;
         const lineView = buildLineView(buildContext, index, meta, createRngAt(`${options.seed}:window`, meta.randomOffset));
@@ -95,7 +95,7 @@ export const createWindowLineStore = ({
     };
     const lineOf = (index: number): LineView => views[index] ?? buildLine(index);
 
-    /** 关键字在当前光色下的颜色：光色不变时（通常整个单元都不变）只算一次；之后新建的行在构建时按它上色。 */
+    /** 關鍵字在當前光色下的顏色：光色不變時（通常整個單元都不變）只算一次；之後新建的行在建置時按它上色。 */
     const refreshKeywordTints = (litColor: Rgb) => {
         if (tintedFor && tintedFor[0] === litColor[0] && tintedFor[1] === litColor[1] && tintedFor[2] === litColor[2]) return;
         tintedFor = [litColor[0], litColor[1], litColor[2]];
@@ -104,7 +104,7 @@ export const createWindowLineStore = ({
         }
     };
 
-    /** 窗口外的行藏起来，离得更远的释放（留一点余量，来回拖动进度时不反复重建）。 */
+    /** 視窗外的行藏起來，離得更遠的釋放（留一點餘量，來回拖動進度時不反覆重建）。 */
     const syncBuilt = (low: number, high: number) => {
         for (let k = built.length - 1; k >= 0; k -= 1) {
             const index = built[k]!;
@@ -120,7 +120,7 @@ export const createWindowLineStore = ({
             lineView.spot.visible = false;
         }
     };
-    /** 往后预先建几行（每帧最多一行），当前行换过去时不用当场构建。 */
+    /** 往後預先建幾行（每幀最多一行），當前行換過去時不用當場建置。 */
     const prebuild = (high: number) => {
         for (let index = high + 1; index <= Math.min(lineCount - 1, high + PREBUILD); index += 1) {
             if (views[index]) continue;
@@ -137,12 +137,12 @@ export const createWindowLineStore = ({
     return {
         metas,
         lineOf,
-        /** 已构建的第 index 行（没建的是 null）。 */
+        /** 已建置的第 index 行（沒建的是 null）。 */
         viewAt: (index: number) => views[index],
         refreshKeywordTints,
         syncBuilt,
         prebuild,
-        /** 释放全部已构建的行。 */
+        /** 釋放全部已建置的行。 */
         releaseAll: () => {
             for (let k = built.length - 1; k >= 0; k -= 1) releaseLine(built[k]!);
         },

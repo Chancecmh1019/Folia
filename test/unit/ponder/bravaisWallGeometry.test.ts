@@ -17,7 +17,7 @@ import {
 import type { PonderRelativeRect } from '@/types/ponder';
 
 // test/unit/ponder/bravaisWallGeometry.test.ts
-// bravais 墙教程的合成界面是按真实结构算出来的（块、模板、翻牌的圈），写错了不会报错，只会画出一面叠在一起或缺一块的墙。
+// bravais 牆教程的合成介面是按真實結構算出來的（塊、模板、翻牌的圈），寫錯了不會報錯，只會畫出一面疊在一起或缺一塊的牆。
 
 const box = (rect: PonderRelativeRect) => ({
     left: rect.left ?? 0,
@@ -90,7 +90,7 @@ describe('bravais wall geometry', () => {
             expect(windows.length, `${key} 没有窗`).toBeGreaterThan(0);
             const shown = slots.map(bravaisWindowedItem).filter(Boolean);
             const original = slots.map(bravaisHomeItem);
-            // 前面的内容一项不少地挪到非窗格子上（只有排到块尾放不下的才挤出这一块）。
+            // 前面的內容一項不少地挪到非窗格子上（只有排到塊尾放不下的才擠出這一塊）。
             expect(shown).toEqual(original.slice(0, slots.length - windows.length));
         });
     });

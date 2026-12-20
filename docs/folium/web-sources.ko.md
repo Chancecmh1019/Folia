@@ -25,7 +25,7 @@ export const locales = { en: { /* ... */ } };
 export function createSource(env) { /* FoliumSourceDef or FoliumSourceDef[] */ }
 ```
 
-매니페스트는 데스크톱 `mod.json`과 같습니다. `id`, `name`, `version`, 한 개 이상의 `sources` 항목을 지정합니다. 모듈 ID는 `[a-z0-9][a-z0-9-]*`, 음원 ID는 `[A-Za-z0-9][A-Za-z0-9_-]{0,63}` 형식이며 모듈 접두사를 붙이지 않습니다. 음원 이름은 문자열 또는 언어별 매핑이며 `requires`, `keepForMatching`은 선택 사항입니다. 간체에서 번체를 자동 생성하지 않으므로 언어 데이터를 따로 넣으세요.
+매니페스트는 데스크톱 `mod.json`과 같습니다. `id`, `name`, `version`, 한 개 이상의 `sources` 항목을 지정합니다. 모듈 ID는 `[a-z0-9][a-z0-9-]*`, 음원 ID는 `[A-Za-z0-9][A-Za-z0-9_-]{0,63}` 형식이며 모듈 접두사를 붙이지 않습니다. 음원 이름은 문자열 또는 언어별 매핑이며 `requires`, `keepForMatching`은 선택 사항입니다. 언어 데이터를 따로 넣으세요.
 
 `createSource(env)`는 단일 정의 또는 배열을 반환합니다. 각 ID가 매니페스트에 있어야 하며 하나라도 유효하지 않으면 해당 모듈은 등록되지 않습니다. `env`는 `modId`, `text`, `translate`, `error`, `isPureMusicText`, `pageStore`, `web.apiBase`를 제공합니다. 데스크톱 메인 프로세스가 없어 `env.call`은 사용할 수 없습니다.
 

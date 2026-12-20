@@ -11,10 +11,10 @@ import { buildCoreSurfaceParams, buildGridSurfaceState } from '@/library/core/co
 import { LIBRARY_ACTION_MUTATION_CAPABILITY } from '@/library/core/suite/librarySuites';
 
 // test/unit/library/core/foliaTransferCapabilities.test.ts
-// Folia 聚合歌单的两个集合动作在哪些集合上出现：
-// - 「存成 Folia 歌单」：在线音源的歌单与专辑、Navidrome 的歌单与专辑；云盘、每日推荐、电台、本地集合都没有；
-// - 「从原歌单更新」：转存来的 Folia 歌单（宿主说它记着出处）才有。
-// 两个都要宿主给了对应的端口才算支持。
+// Folia 聚合歌單的兩個集合動作在哪些集合上出現：
+// - 「存成 Folia 歌單」：線上音源的歌單與專輯、Navidrome 的歌單與專輯；雲盤、每日推薦、電臺、本地集合都沒有；
+// - 「從原歌單更新」：轉存來的 Folia 歌單（宿主說它記著出處）才有。
+// 兩個都要宿主給了對應的端口才算支援。
 
 const IDLE: CollectionMutationCapabilityState = {
     hasResource: true,
@@ -96,7 +96,7 @@ describe('update from the original', () => {
         const port = portWith(['saved']);
         expect(capabilitiesOf(foliaPlaylist('saved'), port).refreshFromOrigin).toMatchObject({ supported: true, enabled: true });
         expect(capabilitiesOf(foliaPlaylist('own'), port).refreshFromOrigin.supported).toBe(false);
-        // 「我喜欢的音乐」不是转存来的，宿主说有出处也不给。
+        // 「我喜歡的音樂」不是轉存來的，宿主說有出處也不給。
         expect(capabilitiesOf(foliaPlaylist('saved', true), port).refreshFromOrigin.supported).toBe(false);
         expect(capabilitiesOf(online('playlist'), port).refreshFromOrigin.supported).toBe(false);
     });

@@ -1,7 +1,7 @@
 // src/library/suites/grid/transitions/morphGeometry.ts
-// 「移形换影」的共享词汇表：它搬运的矩形、各阶段交换的载荷，以及卡片级联入场背后的纯几何。
+// 「移形換影」的共享詞彙表：它搬運的矩形、各階段交換的載荷，以及卡片級聯入場背後的純幾何。
 //
-// 这个文件不碰 DOM 也不碰 store，所以可以单独单测。封面那一段飞行的关键帧在 morphFlight.ts。
+// 這個檔案不碰 DOM 也不碰 store，所以可以單獨單測。封面那一段飛行的關鍵幀在 morphFlight.ts。
 
 export interface CollectionMorphRect {
     x: number;
@@ -86,12 +86,12 @@ export interface CollectionMorphPending extends CollectionMorphCard {
 }
 
 /**
- * 交给 GridView / ArtistGridView 的入场计划：
+ * 交給 GridView / ArtistGridView 的入場計劃：
  *
- * - `morph`：一张卡片正飞向这一页。GridView 在 hero 的槽位上放一张替身卡，画着飞来的那张图
- *   （`coverUrl`）和那行标题（`title`），卡片就落在它上面；曲目到了之后替身交给 hero 卡：
- *   两张图不同就翻面换成它，相同就淡出（standInHandover.ts）。
- * - `cascade`：只有卡片级联，没有卡片飞来（从搜索/播放器进来的打开）。hero 立刻可见。
+ * - `morph`：一張卡片正飛向這一頁。GridView 在 hero 的槽位上放一張替身卡，畫著飛來的那張圖
+ *   （`coverUrl`）和那行標題（`title`），卡片就落在它上面；曲目到了之後替身交給 hero 卡：
+ *   兩張圖不同就翻面換成它，相同就淡出（standInHandover.ts）。
+ * - `cascade`：只有卡片級聯，沒有卡片飛來（從搜尋/播放器進來的開啟）。hero 立刻可見。
  */
 export interface CollectionMorphPlan {
     kind: 'morph' | 'cascade';
@@ -119,7 +119,7 @@ export interface CollectionMorphExit {
     armedAt: number;
 }
 
-/** 确定性抖动的输入：一次飞入里同时给位移、旋转和延迟用。 */
+/** 確定性抖動的輸入：一次飛入裡同時給位移、旋轉和延遲用。 */
 export interface CollectionMorphFlyIn {
     x: number;
     y: number;
@@ -145,17 +145,17 @@ export const COLLECTION_MORPH_OBSERVATION_WINDOW_MS = 450;
 export const COLLECTION_MORPH_PLAN_TTL_MS = 2400;
 
 /**
- * 级联入场的推进距离。**刻意比视口对角线短得多。**
+ * 級聯入場的推進距離。**刻意比視口對角線短得多。**
  *
- * Apple 的网格入场是「就位」，不是「从屏幕外飞进来」：短距离 + 轻微缩放 + 紧错峰，读起来是
- * 被安排好的；把几十张卡从屏幕外甩进来则是爆炸感，而且要同时喂饱几十条长距离运动。上限 260px
- * 同时压掉两件事：观感（不再是爆炸）和单帧成本（并发的动画量与总时长都下来了）。
+ * Apple 的網格入場是「就位」，不是「從螢幕外飛進來」：短距離 + 輕微縮放 + 緊錯峰，讀起來是
+ * 被安排好的；把幾十張卡從螢幕外甩進來則是爆炸感，而且要同時餵飽幾十條長距離運動。上限 260px
+ * 同時壓掉兩件事：觀感（不再是爆炸）和單幀成本（併發的動畫量與總時長都下來了）。
  */
 export const collectionMorphEntranceTravel = (viewport: { width: number; height: number }): number => (
     Math.min(Math.min(viewport.width, viewport.height) * 0.32, 260)
 );
 
-/** 确定性的字符串种子（0..1），跨 render 稳定，所以卡片不会每次重渲染都换一个歪角。 */
+/** 確定性的字串種子（0..1），跨 render 穩定，所以卡片不會每次重渲染都換一個歪角。 */
 export const collectionMorphSeed = (key: string): number => {
     let hash = 0;
     for (let i = 0; i < key.length; i += 1) {
@@ -165,12 +165,12 @@ export const collectionMorphSeed = (key: string): number => {
 };
 
 /**
- * 一张卡片推进到网格槽位所需的 transform 与错峰。
+ * 一張卡片推進到網格槽位所需的 transform 與錯峰。
  *
- * 三条都是 Apple 那套「就位」的语言：
- * - **不倾斜**：网格入场让每一格各自歪一个角度，读起来是「随机」而不是「被安排好的」；
- * - 距离越远启动越晚（ease-out 归一化），但错峰上限收在 0.32s 内，整片网格是一起到达的；
- * - 只留 0.04s 的确定性抖动做呼吸感，不给「机械横扫」留余地。
+ * 三條都是 Apple 那套「就位」的語言：
+ * - **不傾斜**：網格入場讓每一格各自歪一個角度，讀起來是「隨機」而不是「被安排好的」；
+ * - 距離越遠啟動越晚（ease-out 歸一化），但錯峰上限收在 0.32s 內，整片網格是一起到達的；
+ * - 只留 0.04s 的確定性抖動做呼吸感，不給「機械橫掃」留餘地。
  */
 export const collectionMorphFlyIn = (
     card: { x: number; y: number },

@@ -3,18 +3,18 @@ import { playerBottomBarLiveOffset } from './motionSignals';
 import { PLAYER_BOTTOM_BAR_BASE_OFFSET_PX, clampPlayerBottomBarOffset } from '../utils/playerBottomBarLayout';
 
 // src/stores/usePlayerBottomBarLayoutStore.ts
-// Player 页底部基线的离散定位状态；pointer-move 频率的值留在 motionSignals。
+// Player 頁底部基線的離散定位狀態；pointer-move 頻率的值留在 motionSignals。
 
 type PlayerBottomBarLayoutState = {
-    /** 定位模式：胶囊维持展开、不响应普通控制、可垂直拖动。 */
+    /** 定位模式：膠囊維持展開、不響應普通控制、可垂直拖動。 */
     isPositioning: boolean;
-    /** 进入定位模式前的偏移量，用于取消时回滚。 */
+    /** 進入定位模式前的偏移量，用於取消時回滾。 */
     positioningStartOffset: number;
-    /** 跨设置页和命令入口发送定位请求；对象身份保证重复请求也会触发。 */
+    /** 跨設定頁和命令入口傳送定位請求；物件身份保證重複請求也會觸發。 */
     positioningRequest: { seq: number };
     requestPositioning: () => void;
     startPositioning: () => void;
-    /** 提交当前共享 motion signal 的值，并返回应持久化的偏移量。 */
+    /** 提交當前共享 motion signal 的值，並返回應持久化的偏移量。 */
     commitPositioning: () => number;
     cancelPositioning: () => void;
 };

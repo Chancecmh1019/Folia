@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 // test/component/subtitleOverlayRows.spec.ts
 
-// 共用底部字幕的行布局：行按布局从上到下排、第一行之后小一档；缺哪一种就少哪一行，不留空行占位。
+// 共用底部字幕的行佈局：行按佈局從上到下排、第一行之後小一檔；缺哪一種就少哪一行，不留空行佔位。
 
 test('三行布局按 当前句、罗马音、翻译 从上到下排，后两行字号小一档', async ({ mount, page }) => {
     await mount('subtitleOverlayRows');

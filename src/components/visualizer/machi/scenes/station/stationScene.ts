@@ -32,14 +32,14 @@ import {
 import { buildAdTruck, buildParkedCar } from './vehicles';
 
 // src/components/visualizer/machi/scenes/station/stationScene.ts
-// 加油站停车场：前面一条路，后排左边停着一辆アドトラック（货厢侧面的 LED 屏逐字点亮当前行），后排右边是加油站罩棚，
-// 前排车位停着出租车（顶灯滚下一句、曲名与歌手）和私家车，路边一根价格立柱（播放进度），左前角一根汽车旅馆的高立牌
-// （名字是曲名，副歌时 NO VACANCY）。会动的：路过的车、走马灯泡、出租车顶灯、价格数字、偶尔打双闪的车、货车排气、
-// 加油站的のぼり旗。按歌变的：车位停什么、车色、出租车配色、风向、水洼（stationSeed.ts）。
+// 加油站停車場：前面一條路，後排左邊停著一輛アドトラック（貨廂側面的 LED 屏逐字點亮當前行），後排右邊是加油站罩棚，
+// 前排車位停著計程車（頂燈滾下一句、曲名與歌手）和私家車，路邊一根價格立柱（播放進度），左前角一根汽車旅館的高立牌
+// （名字是曲名，副歌時 NO VACANCY）。會動的：路過的車、走馬燈泡、計程車頂燈、價格數字、偶爾打雙閃的車、貨車排氣、
+// 加油站的のぼり旗。按歌變的：車位停什麼、車色、計程車配色、風向、水窪（stationSeed.ts）。
 
-/** 车身颜色（白、银、黑、藏青、红、深绿、米色）。 */
+/** 車身顏色（白、銀、黑、藏青、紅、深綠、米色）。 */
 const CAR_COLORS = ['#e8eaee', '#aeb5bf', '#25292f', '#22385f', '#b8322e', '#2f5a48', '#d8cdb4'];
-/** 出租车配色：车身与腰线 / 顶灯色。 */
+/** 計程車配色：車身與腰線 / 頂燈色。 */
 const TAXI_LIVERIES: [string, string][] = [
     ['#f1c232', '#2b2f36'],
     ['#2a2d33', '#e8a23a'],
@@ -66,7 +66,7 @@ const resolveStationArt: MachiArtResolver = (_theme, seed, base) => {
     const livery = TAXI_LIVERIES[variation.taxiLivery]!;
     return {
         ...STATION_ART,
-        // 货车的车头用主题的副色，像一家运输公司的涂装。
+        // 貨車的車頭用主題的副色，像一家運輸公司的塗裝。
         truckCab: vivid(base.brand[2], 0.5, 0.38, 0.5),
         taxiBody: livery[0],
         taxiTrim: livery[1],
@@ -91,14 +91,14 @@ const STATION_GLOWS: Record<string, MachiGlowSpec> = {
     motelNeon: { key: 'neon', level: 1.6 },
 };
 
-/** 两条车道（靠左行驶）：近的往 +x，远的往 -x。两端伸出底座，车由裁切面从底座边缘“开出来”。 */
+/** 兩條車道（靠左行駛）：近的往 +x，遠的往 -x。兩端伸出底座，車由裁切面從底座邊緣“開出來”。 */
 const LANE_REACH = 8;
 const STATION_LANES: readonly MachiLane[] = [
     { from: [-LANE_REACH, ROAD.lanes[0]], to: [LANE_REACH, ROAD.lanes[0]] },
     { from: [LANE_REACH, ROAD.lanes[1]], to: [-LANE_REACH, ROAD.lanes[1]] },
 ];
 
-/** 双闪：每 18 秒一个窗口，按哈希决定这个窗口里那辆车打不打双闪（打的话闪 6 秒）。 */
+/** 雙閃：每 18 秒一個視窗，按雜湊決定這個窗口裡那輛車打不打雙閃（打的話閃 6 秒）。 */
 const hazardOn = (time: number, seed: string | number) => {
     const window = 18;
     const index = Math.floor(time / window);
@@ -160,7 +160,7 @@ class StationScene implements MachiScene {
             const motel = buildMotelSign(materials);
             const lamp = buildLotLamp(materials);
             const truck = buildAdTruck(materials, shadow);
-            // 前排车位：出租车车头朝 +z（顶灯朝镜头），轿车也一样停。
+            // 前排車位：計程車車頭朝 +z（頂燈朝鏡頭），轎車也一樣停。
             const andons: { position: THREE.Vector3; rotationY: number; width: number; height: number; role: 'ticker' | 'credits' }[] = [];
             const cars: THREE.Object3D[] = [];
             variation.stalls.forEach((kind, index) => {
@@ -206,7 +206,7 @@ class StationScene implements MachiScene {
         const { ground, canopy, pylon, motel, lamp, truck, andons } = built;
         this.world.name = 'Station/world';
         this.world.add(ground.group, canopy.group, built.islands, pylon.group, motel.group, lamp.group, truck.group, built.cars, built.props);
-        // 亮的东西进倒影图层；罩棚和货厢也进：倒影镜头里它们是全黑的，正好当遮挡。
+        // 亮的東西進倒影圖層；罩棚和貨廂也進：倒影鏡頭裡它們是全黑的，正好當遮擋。
         this.world.traverse(object => {
             if (!(object instanceof THREE.Mesh) || Array.isArray(object.material)) return;
             const isGlow = object.material.name.startsWith('machi:glow');
@@ -231,7 +231,7 @@ class StationScene implements MachiScene {
 
         const clipping = createBaseClippingPlanes(MACHI_BASE.half);
         this.traffic = withGeometryCache(geometryCache, () => new MachiTraffic(materials, blend, clipping, STATION_LANES, LEVEL.road));
-        // 加油区前沿三面旗：セルフ、洗車、灯油。
+        // 加油區前沿三面旗：セルフ、洗車、燈油。
         this.nobori = new MachiNobori(materials, [1.45, 1.95, 2.45].map(x => ({ x, y: LEVEL.apron, z: 0.15, rotationY: 0.4 })));
         this.lightCones = new MachiLightCones(materials, blend, [
             { apex: lamp.head, target: new THREE.Vector3(lamp.head.x - 0.4, LEVEL.road, lamp.head.z - 0.6), radius: 1.6, gain: 1 },
@@ -251,7 +251,7 @@ class StationScene implements MachiScene {
                 { x0: TRUCK.cabBack, z0: TRUCK.z0, x1: TRUCK.front, z1: TRUCK.z1, y: TRUCK.cabTop },
             ],
             drips: stationDrips(),
-            // 落进灯光里的雨丝被照亮：场地灯下、罩棚前、旅馆立牌旁。
+            // 落進燈光裡的雨絲被照亮：場地燈下、罩棚前、旅館立牌旁。
             glints: [
                 { position: new THREE.Vector3(lamp.head.x - 0.3, 2.4, lamp.head.z - 0.5), radius: 1.7 },
                 { position: new THREE.Vector3((CANOPY.x0 + CANOPY.x1) / 2, 2.0, CANOPY.z1 + 0.6), radius: 2.2 },
@@ -261,7 +261,7 @@ class StationScene implements MachiScene {
             windSlant: variation.windSlant,
         };
         this.framing = { points: stationFramingPoints(), view: { ...STATION_VIEW } };
-        // 雾里的两处灯：罩棚下、场地灯下。
+        // 霧裡的兩處燈：罩棚下、場地燈下。
         this.glowA = new THREE.Vector4((CANOPY.x0 + CANOPY.x1) / 2, 0, (CANOPY.z0 + CANOPY.z1) / 2 + 1, 3.6);
         this.glowB = new THREE.Vector4(lamp.head.x - 0.4, 0, lamp.head.z - 0.6, 2.3);
         this.syncColors();
@@ -282,7 +282,7 @@ class StationScene implements MachiScene {
         });
     }
 
-    /** 换歌（seed 不变）：只重画招牌；seed 变了运行时会重建整个场景（rebuildsForSeed）。 */
+    /** 換歌（seed 不變）：只重畫招牌；seed 變了執行時會重建整個場景（rebuildsForSeed）。 */
     swapSong(_song: MachiSongContext, content: MachiSceneContent) {
         this.setContent(content);
     }
@@ -294,8 +294,8 @@ class StationScene implements MachiScene {
         const flicker = staticMode ? 1 : resolveMachiFlicker(ambientTime + 1.7, `${frame.seed}:canopy`, 0.4);
         const lampFlicker = staticMode ? 1 : resolveMachiFlicker(ambientTime + 4.2, `${frame.seed}:lamp`, 0.45);
         const lamp = look.streetLamps * (0.75 + 0.25 * lampFlicker);
-        // 霓虹随拍（智能动感模式）：罩棚的灯（连同它投在地上的光斑）跟着小节慢慢涨落；旅馆的霓虹灯管是第三组，照到四周的
-        // 霓虹光跟三组的平均；地面干时光斑跟鼓点跳。
+        // 霓虹隨拍（智慧動感模式）：罩棚的燈（連同它投在地上的光斑）跟著小節慢慢漲落；旅館的霓虹燈管是第三組，照到四周的
+        // 霓虹光跟三組的平均；地面干時光斑跟鼓點跳。
         const { beat } = frame;
         const canopyLevel = (0.85 + 0.15 * flicker) * (1 + 0.08 * chorus) * look.artificial * beat.warm;
         const motelNeon = look.artificial * (0.8 + 0.2 * frame.flicker);
@@ -311,11 +311,11 @@ class StationScene implements MachiScene {
         materials.setGlowLevel('lampHead', 0.15 + 0.85 * look.streetLamps);
         materials.setGlowLevel('motelNeon', motelNeon * machiNeonGroup(beat, 2));
         materials.setGlowLevel('marker', 0.5 + 0.5 * look.artificial);
-        // 停着的车白天不开灯，夜里出租车的灯亮着（等客）。
+        // 停著的車白天不開燈，夜裡計程車的燈亮著（等客）。
         materials.setGlowLevel('carHead', 0.12 + 0.88 * (1 - environment.daylight));
         materials.setGlowLevel('carTail', 0.3 + 0.7 * (1 - environment.daylight));
         materials.setGlowLevel('hazard', !staticMode && this.variation.hazardStall >= 0 && hazardOn(ambientTime, frame.seed) ? 1 : 0.06);
-        // 会动的东西：车按氛围时钟，旗随风飘，排气与井盖的白气、场地灯的光柱慢慢流。静态模式下路上没有车。
+        // 會動的東西：車按氛圍時鐘，旗隨風飄，排氣與井蓋的白氣、場地燈的光柱慢慢流。靜態模式下路上沒有車。
         this.traffic.group.visible = !staticMode;
         this.traffic.update(ambientTime, frame.seed, frame.trafficChance);
         this.nobori.update(ambientTime, 0.35 + 0.65 * Math.min(1, frame.rain));

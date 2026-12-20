@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FoliumSourceDef } from '@/mods/folium/sources/contract';
 
 // test/unit/onlineMusic/qqSessionRefresh.test.ts
-// 网页版接 Serverless 后端时的续期：真的模组 core 与 transport（createQqCore 现载，网页版），只有 fetch 和 localStorage 是替身。
-// 会话在页面存储的 online_provider:qq:cookie。
+// 網頁版接 Serverless 後端時的續期：真的模組 core 與 transport（createQqCore 現載，網頁版），只有 fetch 和 localStorage 是替身。
+// 會話在頁面儲存的 online_provider:qq:cookie。
 
 const storage = new Map<string, string>();
 const HOUR = 60 * 60 * 1000;
@@ -13,7 +13,7 @@ type Backend = {
     refresh?: (token: string) => Response | Promise<Response>;
 };
 
-// 照路径回答的后端：/login/channels 宣告会话存法，/login/status 认得会话，/login/refresh 按用例回答。
+// 照路徑回答的後端：/login/channels 宣告會話存法，/login/status 認得會話，/login/refresh 按用例回答。
 const serve = ({ sessionMode = 'sealed', refresh }: Backend) => {
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
         const path = new URL(url, 'https://folia.example.test').pathname;
@@ -96,7 +96,7 @@ describe('QQ session refresh on a serverless backend', () => {
     });
 
     it('asks a backend that keeps its sessions itself (desktop, Docker) once an hour too, keeping the token', async () => {
-        // stored 后端只在离到期不到 6 小时、又有请求进来时续：Folia 开着就每小时给它一个请求。
+        // stored 後端只在離到期不到 6 小時、又有請求進來時續：Folia 開著就每小時給它一個請求。
         vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
         const fetchMock = serve({ sessionMode: 'stored', refresh: () => Response.json({ code: 200, data: { token: 'old-token', rotated: false } }) });
         const qq = await load();
@@ -133,8 +133,8 @@ describe('QQ session refresh on a serverless backend', () => {
 
         await qq.signedIn();
         await vi.waitFor(() => expect(refreshCalls(fetchMock)).toHaveLength(1));
-        // 回到窗口又读一次账号：一小时内不再问。读账号之后续期是在后台接着走的（探测 → keepQqSessionFresh → 请求），
-        // 等它走完再数。
+        // 回到視窗又讀一次賬號：一小時內不再問。讀賬號之後續期是在後臺接著走的（探測 → keepQqSessionFresh → 請求），
+        // 等它走完再數。
         await qq.signedIn();
         await new Promise(resolve => setTimeout(resolve, 0));
         expect(refreshCalls(fetchMock)).toHaveLength(1);
@@ -143,7 +143,7 @@ describe('QQ session refresh on a serverless backend', () => {
         await vi.waitFor(() => expect(refreshCalls(fetchMock)).toHaveLength(2));
 
         await qq.logout();
-        // 退出时就停掉定时器，不等下一次到点时自己发现会话没了。
+        // 退出時就停掉定時器，不等下一次到點時自己發現會話沒了。
         expect(vi.getTimerCount()).toBe(0);
         await vi.advanceTimersByTimeAsync(3 * HOUR);
         expect(refreshCalls(fetchMock)).toHaveLength(2);
@@ -155,7 +155,7 @@ describe('QQ session refresh on a serverless backend', () => {
         await load();
         const { keepQqSessionFresh } = await import('../../../sources/qq/core/qqSessionRefresh');
 
-        // 通道探测失败了，会话存法还不知道：存法不影响要不要问，照样问、照样起定时器。
+        // 通道探測失敗了，會話存法還不知道：存法不影響要不要問，照樣問、照樣起定時器。
         keepQqSessionFresh();
         expect(vi.getTimerCount()).toBe(1);
         await vi.waitFor(() => expect(refreshCalls(fetchMock)).toHaveLength(1));

@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { installBaseState, mockKugouApi, openApp } from './helpers/appFixtures';
 
 // test/ui/bravaisNowPlayingCard.spec.ts
-// 左下角的正在播放卡片（NowPlayingToast）：首页默认不显示（「在首页显示」开关管网格），但资料库界面是 bravais 时，
-// 墙与 Lattice 同类，卡片在墙上常在、不看那个开关（2026-10-10）。
+// 左下角的正在播放卡片（NowPlayingToast）：首頁預設不顯示（「在首頁顯示」開關管網格），但資料庫介面是 bravais 時，
+// 牆與 Lattice 同類，卡片在牆上常在、不看那個開關（2026-10-10）。
 
 const seedSong = (page: Page) => page.evaluate(async () => {
     const path = '/src/stores/usePlaybackStore.ts';

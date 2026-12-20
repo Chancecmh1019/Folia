@@ -6,17 +6,17 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations, PonderSurfaceProps as SurfaceProps } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/panel/audioEqualizer.surface.tsx
-// 音频效果器窗口：标题和右上角的总开关，一排预设，「频段增益」十根推子，「效果链」九项。
+// 音訊效果器視窗：標題和右上角的總開關，一排預設，「頻段增益」十根推子，「效果鏈」九項。
 //
-// 这张图要讲的只有一件会改用户数据的事：拖任何一根推子，选中的预设就从内置那颗跳到
-// 自定义槽，值也写进那个槽。所以预设排和推子排必须同屏，换槽是一整层结果。
+// 這張圖要講的只有一件會改使用者資料的事：拖任何一根推子，選中的預設就從內建那顆跳到
+// 自定義槽，值也寫進那個槽。所以預設排和推子排必須同屏，換槽是一整層結果。
 
 type Paint = Pick<SurfaceProps, 'accent' | 'line' | 'outline'>;
 
-/** 预设那一排、复位和十根推子在登记表里的名字：拖过之后那一层替换的是它。 */
+/** 預設那一排、復位和十根推子在登記表裡的名字：拖過之後那一層替換的是它。 */
 const EQ_CONTROLS_STATE = 'eq-controls';
 
-/** 一颗预设。选中的那颗是实心的。 */
+/** 一顆預設。選中的那顆是實心的。 */
 const PresetChip: React.FC<Paint & { selected?: boolean }> = ({ line, outline, accent, selected }) => (
     <span
         data-ponder-eq-chip
@@ -28,18 +28,18 @@ const PresetChip: React.FC<Paint & { selected?: boolean }> = ({ line, outline, a
     </span>
 );
 
-/** 推子的轨道从这一格的百分之几到百分之几。上面留给数值，下面留给频点。 */
+/** 推子的軌道從這一格的百分之幾到百分之幾。上面留給數值，下面留給頻點。 */
 const TRACK_TOP = 12;
 const TRACK_SPAN = 76;
 const knobTop = (fill: number): number => TRACK_TOP + (1 - fill) * TRACK_SPAN;
 
 const BAND_FILLS = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
-/** 拖过之后那一根的位置。只有第四根动，其余不动 —— 换槽是拖一根就发生的。 */
+/** 拖過之後那一根的位置。只有第四根動，其餘不動 —— 換槽是拖一根就發生的。 */
 const DRAGGED_BAND_FILLS = BAND_FILLS.map((fill, index) => (index === 3 ? 0.92 : fill));
 
 /**
- * 十根推子：每根上面一个数值、中间一条轨道加把手、下面一个频点，一条曲线穿过十个把手。
- * `marker` 挂在第四根上：教程拖的是那一根，锚点也要落在它身上。
+ * 十根推子：每根上面一個數值、中間一條軌道加把手、下面一個頻點，一條曲線穿過十個把手。
+ * `marker` 掛在第四根上：教程拖的是那一根，錨點也要落在它身上。
  */
 const Bands: React.FC<Paint & { fills: number[]; activeIndex?: number; marker: string }> = ({ line, outline, accent, fills, activeIndex, marker }) => (
     <div className="flex items-stretch" style={relativeRectStyle(G.bands)}>
@@ -72,7 +72,7 @@ const Bands: React.FC<Paint & { fills: number[]; activeIndex?: number; marker: s
     </div>
 );
 
-/** 预设那一排、复位、十根推子。selected 是选中的第几颗（0 到 5 是内置，6、7 是两个自定义槽）。 */
+/** 預設那一排、復位、十根推子。selected 是選中的第幾顆（0 到 5 是內建，6、7 是兩個自定義槽）。 */
 const Controls: React.FC<Paint & { selected: number; fills: number[]; activeBand?: number; after?: boolean }> = ({
     selected, fills, activeBand, after, ...paint
 }) => (
@@ -91,7 +91,7 @@ const Controls: React.FC<Paint & { selected: number; fills: number[]; activeBand
         >
             {[6, 7].map(index => <PresetChip key={index} selected={index === selected} {...paint} />)}
         </div>
-        {/* 内置预设不可编辑，所以停在内置上时这颗是灰的。 */}
+        {/* 內建預設不可編輯，所以停在內建上時這顆是灰的。 */}
         <span
             {...{ [after ? 'data-ponder-eq-reset-on' : 'data-ponder-eq-reset']: true }}
             className={`flex items-center justify-center ${after ? '' : 'opacity-35'}`}
@@ -104,10 +104,10 @@ const Controls: React.FC<Paint & { selected: number; fills: number[]; activeBand
 );
 
 /**
- * 音频效果器窗口。
+ * 音訊效果器視窗。
  *
- * 结果层只有一个 `custom-written`：拖过之后，选中的预设从内置那颗跳到自定义槽 1，
- * 而且那一根推子停在新位置上 —— 这就是「静默换槽并覆写」的全部证据。
+ * 結果層只有一個 `custom-written`：拖過之後，選中的預設從內建那顆跳到自定義槽 1，
+ * 而且那一根推子停在新位置上 —— 這就是「靜默換槽並覆寫」的全部證據。
  */
 const PonderAudioEqualizerSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => {
     const paint = { accent, line, outline };
@@ -118,7 +118,7 @@ const PonderAudioEqualizerSurface: React.FC<SurfaceProps> = ({ accent, line, out
                     <span className="h-[34%] w-[36%] rounded-full" style={{ backgroundColor: line, opacity: 0.95 }} />
                     <span className="h-[20%] w-[48%] rounded-full opacity-55" style={{ backgroundColor: line }} />
                 </span>
-                {/* 总开关：左边一行字写着开没开，右边一颗开关。 */}
+                {/* 總開關：左邊一行字寫著開沒開，右邊一顆開關。 */}
                 <span data-ponder-eq-enable className="flex items-center justify-end gap-[8%]" style={relativeRectStyle(G.enable)}>
                     <span className="h-[14%] w-[52%] rounded-full" style={{ backgroundColor: line, opacity: 0.95 }} />
                     <span className="relative h-[78%] w-[26%] shrink-0 rounded-full" style={{ backgroundColor: accent }}>
@@ -129,12 +129,12 @@ const PonderAudioEqualizerSurface: React.FC<SurfaceProps> = ({ accent, line, out
                     <X className="h-full w-full" />
                 </span>
 
-                {/* 六个内置预设，当前选中的是其中一个 —— 拖推子之前，选中的就不该是自定义槽。 */}
+                {/* 六個內建預設，當前選中的是其中一個 —— 拖推子之前，選中的就不該是自定義槽。 */}
                 <PonderSurfaceStateLayer state={EQ_CONTROLS_STATE} registerStateNode={registerStateNode} visible>
                     <Controls selected={2} fills={BAND_FILLS} {...paint} />
                 </PonderSurfaceStateLayer>
 
-                {/* 「频段增益」：一行小标题，下面一张卡；卡的左边是 +12、0、-12 三道刻度，右下角一个 Hz。 */}
+                {/* 「頻段增益」：一行小標題，下面一張卡；卡的左邊是 +12、0、-12 三道刻度，右下角一個 Hz。 */}
                 <span
                     className="rounded-full opacity-55"
                     style={{ ...relativeRectStyle({ left: 0.03, top: 0.19, width: 0.06, height: 0.008 }), backgroundColor: line }}
@@ -150,7 +150,7 @@ const PonderAudioEqualizerSurface: React.FC<SurfaceProps> = ({ accent, line, out
                     <span className="absolute bottom-[4%] right-[2.5%] h-0.5 w-[2%] rounded-full opacity-60" style={{ backgroundColor: line }} />
                 </div>
 
-                {/* 「效果链」：左边小标题，右端一句「在频段之后处理」；卡里三列三排九项，各是名字、数值、一条滑杆。 */}
+                {/* 「效果鏈」：左邊小標題，右端一句「在頻段之後處理」；卡里三列三排九項，各是名字、數值、一條滑桿。 */}
                 <span
                     className="rounded-full opacity-55"
                     style={{ ...relativeRectStyle({ left: 0.03, top: 0.69, width: 0.05, height: 0.008 }), backgroundColor: line }}
@@ -159,7 +159,7 @@ const PonderAudioEqualizerSurface: React.FC<SurfaceProps> = ({ accent, line, out
                     className="rounded-full opacity-40"
                     style={{ ...relativeRectStyle({ right: 0.03, top: 0.69, width: 0.1, height: 0.008 }), backgroundColor: line }}
                 />
-                {/* 描边走 inset box-shadow：border 会把里面那两枚徽章的百分比挪掉 1px。 */}
+                {/* 描邊走 inset box-shadow：border 會把裡面那兩枚徽章的百分比挪掉 1px。 */}
                 <div
                     data-ponder-eq-effects
                     className="rounded-xl"
@@ -181,7 +181,7 @@ const PonderAudioEqualizerSurface: React.FC<SurfaceProps> = ({ accent, line, out
                             </span>
                         ))}
                     </div>
-                    {/* 「会加噪」的徽章：推没推上去它都在，为的是在打开之前就回答噪声从哪来。 */}
+                    {/* 「會加噪」的徽章：推沒推上去它都在，為的是在開啟之前就回答噪聲從哪來。 */}
                     {[G.noiseBadge, G.noiseBadgeSecond].map((rect, index) => (
                         <span
                             key={index}
@@ -196,7 +196,7 @@ const PonderAudioEqualizerSurface: React.FC<SurfaceProps> = ({ accent, line, out
                 </div>
             </PonderSurfaceBase>
 
-            {/* 拖过一根之后：选中态从内置那颗跳到自定义槽 1，复位也跟着亮起来。 */}
+            {/* 拖過一根之後：選中態從內建那顆跳到自定義槽 1，復位也跟著亮起來。 */}
             <PonderSurfaceStateLayer state="custom-written" registerStateNode={registerStateNode} replaces={EQ_CONTROLS_STATE}>
                 <Controls selected={6} fills={DRAGGED_BAND_FILLS} activeBand={3} after {...paint} />
             </PonderSurfaceStateLayer>

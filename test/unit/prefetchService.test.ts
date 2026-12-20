@@ -86,11 +86,11 @@ describe('prefetch window key', () => {
     it('changes only when the songs around the playing one change', () => {
         const current = queue[2];
         const window = getPrefetchWindowKey(current, queue);
-        // 窗口（b c d e）外的编辑（把 g 挪到 f 前面）不需要重新预取。
+        // 視窗（b c d e）外的編輯（把 g 挪到 f 前面）不需要重新預取。
         expect(getPrefetchWindowKey(current, [queue[0], queue[1], queue[2], queue[3], queue[4], queue[6], queue[5]])).toBe(window);
-        // 下一首换了（把 f 挪到正在播放的下一首）就要。
+        // 下一首換了（把 f 挪到正在播放的下一首）就要。
         expect(getPrefetchWindowKey(current, [queue[0], queue[1], queue[2], queue[5], queue[3], queue[4], queue[6]])).not.toBe(window);
-        // 上一首换了也要（「上一首」是预取的）。
+        // 上一首換了也要（「上一首」是預取的）。
         expect(getPrefetchWindowKey(current, [queue[1], queue[0], queue[2], queue[3], queue[4], queue[5], queue[6]])).not.toBe(window);
     });
 
@@ -116,7 +116,7 @@ describe('prefetch refresh after an in-place queue edit', () => {
     });
 
     it('leaves the prefetch alone when the playing song was removed from the queue', () => {
-        // 新窗口键为空：invalidateAndRefetch 会删掉当前歌的预取、中止邻近预取又不重启，所以不刷新。
+        // 新視窗鍵為空：invalidateAndRefetch 會刪掉當前歌的預取、中止鄰近預取又不重啟，所以不重新整理。
         expect(shouldRefreshPrefetchAfterQueueEdit(current, queue, queue.filter(item => item !== current))).toBe(false);
     });
 
@@ -125,7 +125,7 @@ describe('prefetch refresh after an in-place queue edit', () => {
     });
 });
 
-// 预取只在成功时写；失败、冷却和被新队列取代的结果都返回 null，调用方什么都不写。
+// 預取只在成功時寫；失敗、冷卻和被新佇列取代的結果都返回 null，呼叫方什麼都不寫。
 describe('resolvePrefetchAudioUrl', () => {
     const signal = () => new AbortController().signal;
 

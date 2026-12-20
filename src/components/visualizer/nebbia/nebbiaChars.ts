@@ -5,12 +5,12 @@ import { segmentLyricWords } from '../../../utils/lyrics/wordSegmentation';
 import { createVisualizerRng, hashVisualizerSeed } from '../visualizerSeedHash';
 
 // src/components/visualizer/nebbia/nebbiaChars.ts
-// 把 Folia 的歌词行整理成雾笺要写的逐字序列：每个字 { ch, t, d }，时间来自 Line.words（逐字时间轴），
-// 认得的 emoji 换成 lucide 图标记号 `icon:<名字>`（线稿可以直接当笔画写）；词的分组走共用的分词
-// （用户保存的分词优先），排版据此挑主词。有的句子写完顺手画一个主题图标。
+// 把 Folia 的歌詞行整理成霧箋要寫的逐字序列：每個字 { ch, t, d }，時間來自 Line.words（逐字時間軸），
+// 認得的 emoji 換成 lucide 圖示記號 `icon:<名字>`（線稿可以直接當筆畫寫）；詞的分組走共用的分詞
+// （使用者儲存的分詞優先），排版據此挑主詞。有的句子寫完順手畫一個主題圖示。
 
 export interface NebbiaChar {
-    /** 一个字素，或 `icon:<lucide 名>`。 */
+    /** 一個字素，或 `icon:<lucide 名>`。 */
     ch: string;
     t: number;
     d: number;
@@ -18,30 +18,30 @@ export interface NebbiaChar {
 
 export interface NebbiaSourceLine {
     chars: NebbiaChar[];
-    /** 一个词一组字的下标，按顺序；空格不在任何一组里。 */
+    /** 一個詞一組字的下標，按順序；空格不在任何一組裡。 */
     words: number[][];
     t: number;
     end: number;
-    /** 下一句开始的时间，最后一句是 Infinity。 */
+    /** 下一句開始的時間，最後一句是 Infinity。 */
     next: number;
-    /** 片尾的曲名、歌手（nebbiaCredits.ts），歌词没有。 */
+    /** 片尾的曲名、歌手（nebbiaCredits.ts），歌詞沒有。 */
     credits?: 'title' | 'artist';
 }
 
 export const ICON_PREFIX = 'icon:';
 export const isIconChar = (ch: string) => ch.startsWith(ICON_PREFIX);
 
-// emoji → lucide 图标（和商籁同一套线稿图标）
+// emoji → lucide 圖示（和商籟同一套線稿圖示）
 const EMOJI_ICON: Record<string, string> = {
     '❤': 'Heart', '♥': 'Heart', '💗': 'Heart', '⭐': 'Star', '★': 'Star', '☆': 'Star', '🌙': 'Moon', '☀': 'Sun', '🌞': 'Sun',
     '🎵': 'Music', '♪': 'Music2', '🎶': 'Music', '🌸': 'Flower', '✿': 'Flower2', '🌷': 'Flower2', '✨': 'Sparkles',
     '☁': 'Cloud', '🌧': 'CloudRain', '☂': 'Umbrella', '☔': 'Umbrella', '🐱': 'Cat', '😊': 'Smile', '🙂': 'Smile',
     '❄': 'Snowflake', '🍃': 'Leaf', '🌿': 'Leaf', '🪶': 'Feather',
 };
-/** 主题没有给图标时，句尾随手画的图标从这里挑。 */
+/** 主題沒有給圖示時，句尾隨手畫的圖示從這裡挑。 */
 export const NEBBIA_DEFAULT_DOODLES = ['Heart', 'Star', 'Moon', 'Music', 'Flower', 'Sparkles', 'CloudRain', 'Umbrella', 'Smile', 'Leaf'];
 
-/** 歌词里出现的 emoji 要用到的图标名（换歌前先加载好）。 */
+/** 歌詞裡出現的 emoji 要用到的圖示名（換歌前先載入好）。 */
 export const collectEmojiIcons = (lines: Line[]): string[] => {
     const out = new Set<string>();
     for (const line of lines) for (const ch of line.fullText.replace(/[️‍]/g, '')) if (EMOJI_ICON[ch]) out.add(EMOJI_ICON[ch]);
@@ -53,7 +53,7 @@ const toChar = (grapheme: string) => {
     return EMOJI_ICON[bare] ? ICON_PREFIX + EMOJI_ICON[bare] : bare;
 };
 
-// 分词结果（按 UTF-16 偏移）对到字素下标上；纯空白的段不成词，每个图标单独成词
+// 分詞結果（按 UTF-16 偏移）對到字素下標上；純空白的段不成詞，每個圖示單獨成詞
 const groupWords = (line: Line, graphemes: string[], chars: NebbiaChar[]): number[][] => {
     const starts: number[] = [];
     let offset = 0;
@@ -78,8 +78,8 @@ const groupWords = (line: Line, graphemes: string[], chars: NebbiaChar[]): numbe
 };
 
 /**
- * 整首歌的逐字序列。seed 决定哪些句子句尾画图标、画哪个；doodle 是概率；doodles 是可用的图标名
- * （主题的，或默认的），空的时候不画。
+ * 整首歌的逐字序列。seed 決定哪些句子句尾畫圖示、畫哪個；doodle 是機率；doodles 是可用的圖示名
+ * （主題的，或預設的），空的時候不畫。
  */
 export const buildNebbiaLines = (
     lines: Line[],

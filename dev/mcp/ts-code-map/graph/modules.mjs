@@ -5,31 +5,31 @@ import { scanModuleSpecifiers } from './specifiers.mjs';
 // dev/mcp/ts-code-map/graph/modules.mjs
 
 /**
- * 模块依赖图。
+ * 模組依賴圖。
  *
- * 每次调用都整个重建，不做缓存也不落盘：全仓约 3500 个文件按词扫一遍 import 约 0.3s（冷启动约 0.4s），
- * 比任何失效策略都便宜，而且**结构上不可能过期** —— 摆脱手维护索引正是这个 server 的目的。
+ * 每次呼叫都整個重建，不做快取也不落盤：全倉約 3500 個檔案按詞掃一遍 import 約 0.3s（冷啟動約 0.4s），
+ * 比任何失效策略都便宜，而且**結構上不可能過期** —— 擺脫手維護索引正是這個 server 的目的。
  */
 
 const SOURCE_EXT = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
 const RESOLVE_ORDER = ['', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '/index.ts', '/index.tsx', '/index.js'];
 /**
- * Vite 的 `import.meta.glob('./x/*.ts')`。visualizer 模式、background、dev probe 全靠它自动注册，
- * 不展开的话依赖图会在 registry 这里整个断掉——而这正是最需要看清依赖的地方。
+ * Vite 的 `import.meta.glob('./x/*.ts')`。visualizer 模式、background、dev probe 全靠它自動註冊，
+ * 不展開的話依賴圖會在 registry 這裡整個斷掉——而這正是最需要看清依賴的地方。
  */
 const GLOB_CALL = /import\.meta\.glob(?:<[^>]*>)?\(\s*(\[[^\]]*\]|['"][^'"]+['"])/g;
 
 /**
- * UI 层的种子。值导入了这些包就是 UI 模块，由此沿依赖边向上传染。
- * 用途：分层检查不能只看路径——`components/visualizer/colorMix.ts` 零依赖纯数学，
+ * UI 層的種子。值匯入了這些包就是 UI 模組，由此沿依賴邊向上傳染。
+ * 用途：分層檢查不能只看路徑——`components/visualizer/colorMix.ts` 零依賴純數學，
  * 住在 components 下面不代表它是 UI。
  */
 const UI_PACKAGES = /^(react|react-dom)(\/|$)/;
 export const edgeKey = (from, to) => `${from}\u0000${to}`;
 
 /**
- * 仓库里的别名（tsconfig paths 与 vite alias 一致）：`@` -> `src`；音源模组共用的纯函数包 `@folia/folium-source-kit`
- * 与宿主的匿名歌词保底包 `@folia/lyric-fallback` 只从入口取（packages/<包>/src/index.ts），所以整个说明符就是键，不带子路径。
+ * 儲存庫裡的別名（tsconfig paths 與 vite alias 一致）：`@` -> `src`；音源模組共用的純函式包 `@folia/folium-source-kit`
+ * 與宿主的匿名歌詞保底包 `@folia/lyric-fallback` 只從入口取（packages/<包>/src/index.ts），所以整個說明符就是鍵，不帶子路徑。
  */
 const ALIAS = {
     '@/': 'src/',
@@ -48,7 +48,7 @@ function resolveSpecifier(spec, fromFile, fileSet) {
         base = path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), spec));
     } else {
         const alias = Object.keys(ALIAS).find(prefix => (prefix.endsWith('/') ? spec.startsWith(prefix) : spec === prefix));
-        if (!alias) return null; // 裸包名 = 外部依赖，不进图
+        if (!alias) return null; // 裸包名 = 外部依賴，不進圖
         base = ALIAS[alias] + spec.slice(alias.length);
     }
 
@@ -56,7 +56,7 @@ function resolveSpecifier(spec, fromFile, fileSet) {
         const candidate = base + suffix;
         if (fileSet.has(candidate)) return candidate;
     }
-    // `./x.js` 在 bundler 解析下常常实际指向 `./x.ts`
+    // `./x.js` 在 bundler 解析下常常實際指向 `./x.ts`
     const swapped = base.replace(/\.(js|mjs|cjs)$/, '');
     if (swapped !== base) {
         for (const suffix of RESOLVE_ORDER) {
@@ -66,7 +66,7 @@ function resolveSpecifier(spec, fromFile, fileSet) {
     return null;
 }
 
-/** 把 glob 模式转成正则。只需支持 `*`（不跨目录）和 `**`（跨目录）。 */
+/** 把 glob 模式轉成正則。只需支援 `*`（不跨目錄）和 `**`（跨目錄）。 */
 function globToRegExp(pattern) {
     let out = '';
     for (let i = 0; i < pattern.length; i++) {
@@ -81,7 +81,7 @@ function globToRegExp(pattern) {
     return new RegExp(`^${out}$`);
 }
 
-/** 展开一个文件里的所有 import.meta.glob，返回它实际会拉进来的文件。 */
+/** 展開一個檔案裡的所有 import.meta.glob，返回它實際會拉進來的檔案。 */
 function resolveGlobs(text, fromFile, files) {
     const targets = [];
     GLOB_CALL.lastIndex = 0;
@@ -124,13 +124,13 @@ export function buildModuleGraph(root) {
         } catch {
             continue;
         }
-        // `import type { X } from` 只在编译期存在，运行时没有这条依赖，不该和值导入混为一谈。
-        // 动态 import() 在依赖上同样成立，但只有静态那条是**急切**的：动态的那条由 bundler 切成独立 chunk，
-        // 不进首屏。区分它才能回答「这个模块开机要拉多少」。
-        // 一对文件之间全是 `import type`（类型位置的 import() 也算）才算仅类型：同一个模块既 `import type`
-        // 又值导入（含动态 import()、glob）很常见，那条边在运行时照样成立，标成仅类型的话分层检查和 UI 传染都会跳过它。
-        // `dynamic` 同理只标“全是动态 import()”的边：同一个模块另有静态值导入（或经 glob 急切拉进来）时，
-        // 这条边在加载期照样执行，循环依赖检查（dev/dedicatus/checks/cycles.mjs）不能把它当成懒加载跳过。
+        // `import type { X } from` 只在編譯期存在，執行時沒有這條依賴，不該和值匯入混為一談。
+        // 動態 import() 在依賴上同樣成立，但只有靜態那條是**急切**的：動態的那條由 bundler 切成獨立 chunk，
+        // 不進首屏。區分它才能回答「這個模組開機要拉多少」。
+        // 一對檔案之間全是 `import type`（型別位置的 import() 也算）才算僅型別：同一個模組既 `import type`
+        // 又值匯入（含動態 import()、glob）很常見，那條邊在執行時照樣成立，標成僅型別的話分層檢查和 UI 傳染都會跳過它。
+        // `dynamic` 同理只標“全是動態 import()”的邊：同一個模組另有靜態值匯入（或經 glob 急切拉進來）時，
+        // 這條邊在載入期照樣執行，迴圈依賴檢查（dev/dedicatus/checks/cycles.mjs）不能把它當成懶載入跳過。
         const valueTargets = new Set();
         const eagerTargets = new Set();
         for (const { specifier: spec, typeOnly: isTypeImport, dynamic: isDynamic } of scanModuleSpecifiers(text, file)) {
@@ -156,7 +156,7 @@ export function buildModuleGraph(root) {
             addEdge(reverse, target, file);
             globEdges.add(edgeKey(file, target));
             valueTargets.add(target);
-            // 仓库里的 import.meta.glob 都是 eager 的，按急切加载算。
+            // 儲存庫裡的 import.meta.glob 都是 eager 的，按急切載入算。
             eagerTargets.add(target);
         }
         for (const target of valueTargets) typeOnly.delete(edgeKey(file, target));
@@ -166,7 +166,7 @@ export function buildModuleGraph(root) {
     return { files: tracked, fileSet, forward, reverse, typeOnly, dynamic, globEdges, uiSeeds, unresolved };
 }
 
-/** 从一组起点沿 forward 或 reverse 走 depth 层，返回 rel -> 命中层数。 */
+/** 從一組起點沿 forward 或 reverse 走 depth 層，返回 rel -> 命中層數。 */
 export function closure(graph, starts, direction, depth) {
     const edges = direction === 'reverse' ? graph.reverse : graph.forward;
     const seen = new Map();

@@ -6,12 +6,12 @@ import type { RowStatus } from '../platformRows';
 import { LOGIN_CASE_TEXTS } from './loginCaseTexts';
 
 // src/components/login/window/loginView.ts
-// 登录窗口里看不出来、要靠规则定的那几件事：选中一行之后右边是什么，窗口此刻是哪一种样子、它的标题
-// 是哪一句，失败时第二行说哪一句、引谁的话，步骤标记走到哪一步。都是纯函数。登录走到哪一步、能不能重来、
-// 等待再试等到什么时候在账户 controller 的快照和 library/core/account/accountRules 里。
-// 一行的状态和那一列的顺序在 ../platformRows.ts：主页的按钮和切换器也用它们。
+// 登入窗口裡看不出來、要靠規則定的那幾件事：選中一行之後右邊是什麼，視窗此刻是哪一種樣子、它的標題
+// 是哪一句，失敗時第二行說哪一句、引誰的話，步驟標記走到哪一步。都是純函式。登入走到哪一步、能不能重來、
+// 等待再試等到什麼時候在賬戶 controller 的快照和 library/core/account/accountRules 裡。
+// 一行的狀態和那一列的順序在 ../platformRows.ts：主頁的按鈕和切換器也用它們。
 
-/** 搜索框里的字筛出的行：名字、短名或界面上显示的名字（可能是翻译过的）里有它，不分大小写。 */
+/** 搜尋框裡的字篩出的行：名字、短名或介面上顯示的名字（可能是翻譯過的）裡有它，不分大小寫。 */
 export const filterRows = (
     rows: readonly ProviderAccountSummary[],
     query: string,
@@ -24,8 +24,8 @@ export const filterRows = (
 };
 
 /**
- * 选中一行之后右边是什么：账号；不用登录；或者登录（先选登录方式、浏览器登录先等用的人点按钮、扫码登录当场取
- * 二维码，由账户 controller 按平台定）。不能选的行是 null。
+ * 選中一行之後右邊是什麼：賬號；不用登入；或者登入（先選登入方式、瀏覽器登入先等用的人點按鈕、掃碼登入當場取
+ * 二維碼，由賬戶 controller 按平臺定）。不能選的行是 null。
  */
 export type RowLead = 'account' | 'accountless' | 'sign-in';
 
@@ -36,53 +36,54 @@ export const rowLeadsTo = (status: RowStatus): RowLead | null => {
     return 'sign-in';
 };
 
-/** 窗口右边此刻的样子。 */
+/** 視窗右邊此刻的樣子。 */
 export type LoginScene =
-    | 'none'            // 还没有选平台
+    | 'none'            // 還沒有選平臺
     | 'account'
     | 'accountless'
-    | 'methods'         // 等用的人选登录方式
-    | 'form'            // 账号密码类平台：表单式登录（字段按 provider 声明的 getLoginForm 渲染）
-    | 'browser-ready'   // 浏览器登录，等用的人点按钮
-    | 'preparing'       // 正在取二维码，或者正在打开浏览器
-    | 'code'            // 二维码等着扫
-    | 'browser'         // 等浏览器里确认
+    | 'methods'         // 等用的人選登入方式
+    | 'form'            // 表單式登入：賬號密碼類平臺（getLoginForm），或者選中的那一種方式自帶表單（LoginMethod.form）
+    | 'browser-ready'   // 瀏覽器登入，等用的人點按鈕
+    | 'preparing'       // 正在取二維碼，或者正在開啟瀏覽器
+    | 'code'            // 二維碼等著掃
+    | 'browser'         // 等瀏覽器裡確認
     | 'scanned'
-    | 'reading'         // 确认了，正在读账号
-    | 'checking'        // 账号读到了，正在做平台的登录后检查
-    | 'setup'           // 平台的配置清单（登录之后的检查给的，或者从账号那一幅打开的）
+    | 'reading'         // 確認了，正在讀賬號
+    | 'checking'        // 賬號讀到了，正在做平臺的登入後檢查
+    | 'setup'           // 平臺的配置清單（登入之後的檢查給的，或者從賬號那一幅開啟的）
     | 'failed';
 
 /**
- * 账号那一幅画的是什么：有资料的账号；已登录、却没有资料（只有平台的名字，照样能切换和退出）；
- * 或者这一幅开着的时候登录没有了（'gone'：留一个重新登录的按钮）。
+ * 賬號那一幅畫的是什麼：有資料的賬號；已登入、卻沒有資料（只有平臺的名字，照樣能切換和退出）；
+ * 或者這一幅開著的時候登入沒有了（'gone'：留一個重新登入的按鈕）。
  */
 export const accountView = (status: RowStatus | null, hasUser: boolean): 'user' | 'nameless' | 'gone' => (
     status !== 'signed-in' ? 'gone' : hasUser ? 'user' : 'nameless'
 );
 
 export const loginScene = ({ lead, phase, inBrowser, failed, providerId, setup = false }: {
-    /** 选中的那一行通向什么；null 是没有选。 */
+    /** 選中的那一行通向什麼；null 是沒有選。 */
     lead: RowLead | null;
-    /** 这一行的登录走到哪一步；还没有登录会话（正在开始）是 null。 */
+    /** 這一行的登入走到哪一步；還沒有登入會話（正在開始）是 null。 */
     phase: LibraryLoginPhase | null;
     inBrowser: boolean;
-    /** 登录交出了一种失败。「浏览器没有打开」时登录还在等，也算。 */
+    /** 登入交出了一種失敗。「瀏覽器沒有開啟」時登入還在等，也算。 */
     failed: boolean;
-    /** 选中的平台；null 是没有选。表单式登录平台（账号密码类）不自动开始登录，直接给表单。 */
+    /** 選中的平臺；null 是沒有選。表單式登入平臺（賬號密碼類）不自動開始登入，直接給表單。 */
     providerId?: OnlineProviderId | null;
-    /** 选中的平台开着一份配置清单：不管这一行通向什么，都画清单。 */
+    /** 選中的平臺開著一份配置清單：不管這一行通向什麼，都畫清單。 */
     setup?: boolean;
 }): LoginScene => {
     if (lead === null) return 'none';
     if (setup) return 'setup';
     if (lead === 'account' || lead === 'accountless') return lead;
     if (failed) return 'failed';
-    // 表单式登录平台：弹窗右侧直接给账号密码表单，不在弹窗里自动开始登录。
+    // 表單式登入平臺：彈窗右側直接給賬號密碼錶單，不在彈窗裡自動開始登入。
     if (lead === 'sign-in' && providerId && omni.getLoginForm(providerId)) return 'form';
     switch (phase) {
         case 'choosing-method': return 'methods';
         case 'ready': return 'browser-ready';
+        case 'form': return 'form';
         case 'waiting': return inBrowser ? 'browser' : 'code';
         case 'scanned': return 'scanned';
         case 'confirmed': return 'reading';
@@ -92,8 +93,8 @@ export const loginScene = ({ lead, phase, inBrowser, failed, providerId, setup =
 };
 
 /**
- * 一种样子的标题是哪一句（i18n key）。'title' 是平台自己的登录标题，'name' 是平台或账号的名字，
- * 'case' 是失败的那一种情况的标题。
+ * 一種樣子的標題是哪一句（i18n key）。'title' 是平臺自己的登入標題，'name' 是平臺或賬號的名字，
+ * 'case' 是失敗的那一種情況的標題。
  */
 export const sceneHeadline = (scene: LoginScene, inBrowser: boolean): string => {
     switch (scene) {
@@ -112,16 +113,16 @@ export const sceneHeadline = (scene: LoginScene, inBrowser: boolean): string => 
 };
 
 /**
- * 失败标题下面的第二行是哪一句（i18n key）：平台对这一种情况说的那一句（LoginTexts.caseNotes），没有就是
- * 共用的那一句；都没有就没有第二行。
+ * 失敗標題下面的第二行是哪一句（i18n key）：平臺對這一種情況說的那一句（LoginTexts.caseNotes），沒有就是
+ * 共用的那一句；都沒有就沒有第二行。
  */
 export const failureNoteKey = (failure: LoginFailure, caseNotes: LoginTexts['caseNotes']): string | undefined => (
     caseNotes?.[failure.case.id] || LOGIN_CASE_TEXTS[failure.case.id].note
 );
 
 /**
- * 安静的框里引的话：平台的原话，带着它的码；只有码就引码。平台什么都没说、而这一种情况要重启本地服务时，
- * 引那个服务自己的错误原话。都没有就不引。
+ * 安靜的框裡引的話：平臺的原話，帶著它的碼；只有碼就引碼。平臺什麼都沒說、而這一種情況要重啟本地服務時，
+ * 引那個服務自己的錯誤原話。都沒有就不引。
  */
 export const failureQuote = (failure: LoginFailure, serviceError: string | null): { text: string; code?: string } | undefined => {
     const { message, code } = failure.facts;
@@ -134,8 +135,8 @@ export const failureQuote = (failure: LoginFailure, serviceError: string | null)
 export type StepMark = 'code' | 'browser' | 'phone' | 'account' | 'check';
 
 /**
- * 步骤标记：有哪几个、现在在第几个。不在登录途中就没有。平台读到账号之后还要多查一步（`checks`）时，
- * 最后多一格「检查」。
+ * 步驟標記：有哪幾個、現在在第幾個。不在登入途中就沒有。平臺讀到賬號之後還要多查一步（`checks`）時，
+ * 最後多一格「檢查」。
  */
 export const stepMarks = (scene: LoginScene, inBrowser: boolean, checks = false): { marks: StepMark[]; current: number } | null => {
     const marks: StepMark[] = inBrowser ? ['browser', 'account'] : ['code', 'phone', 'account'];

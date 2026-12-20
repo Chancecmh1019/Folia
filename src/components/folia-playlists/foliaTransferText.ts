@@ -11,11 +11,11 @@ import { onlineMutationFailureText } from '../../services/onlineMusic/failure/on
 import type { FoliaNothingToSaveError } from '../../utils/foliaPlaylistTransfer';
 
 // src/components/folia-playlists/foliaTransferText.ts
-// 转存与「从原歌单更新」要说的话：来源的称呼、歌单详情里的出处、做完之后的提示。只有字，不用任何平台的商标。
+// 轉存與「從原歌單更新」要說的話：來源的稱呼、歌單詳情裡的出處、做完之後的提示。只有字，不用任何平臺的商標。
 
 export type FoliaTransferMessage = { type: 'success' | 'info' | 'error'; text: string; note?: string };
 
-/** 出处里一个来源的称呼：音源的名字（没装时只剩它的 id），Navidrome。 */
+/** 出處裡一個來源的稱呼：音源的名字（沒裝時只剩它的 id），Navidrome。 */
 export const getFoliaSourceLabel = (sourceId: string, t: TFunction): string => (
     sourceId === FOLIA_ORIGIN_NAVIDROME ? t('navidrome.title') : omni.getProviderLabel(sourceId)
 );
@@ -29,7 +29,7 @@ const formatMoment = (timestamp: number, language: string | undefined): string =
 };
 
 /**
- * 转存来的歌单在详情页的出处：来自哪个来源的哪张歌单（或专辑）、上次更新时间（没更新过就是转存的时间）、现在改由谁播放。
+ * 轉存來的歌單在詳情頁的出處：來自哪個來源的哪張歌單（或專輯）、上次更新時間（沒更新過就是轉存的時間）、現在改由誰播放。
  */
 export const describeFoliaProvenance = (origin: FoliaPlaylistOrigin, t: TFunction, language?: string): string => {
     const source = getFoliaSourceLabel(origin.sourceId, t);
@@ -43,7 +43,7 @@ export const describeFoliaProvenance = (origin: FoliaPlaylistOrigin, t: TFunctio
     return [from, when, via].filter(Boolean).join(' · ');
 };
 
-/** 目标音源现在问不了的原因（选择里置灰的那一行、结果提示里都用）。 */
+/** 目標音源現在問不了的原因（選擇裡置灰的那一行、結果提示裡都用）。 */
 export const describePlayViaUnavailable = (reason: FoliaPlayViaUnavailable, t: TFunction): string => {
     switch (reason) {
         case 'not-registered': return t('foliaTransfer.targetNotRegistered');
@@ -70,8 +70,8 @@ const playViaAskedNote = (
 );
 
 /**
- * 转存完的提示。要紧的数都写在主句里（提示条的附注放不下会被截掉）：存了几首；选了目标音源的，
- * 其中几首换了、几首没有对应的保持原样；目标音源问不成时照实说，只问成一部分时说出没问成的有几首。
+ * 轉存完的提示。要緊的數都寫在主句裡（提示條的附註放不下會被截掉）：存了幾首；選了目標音源的，
+ * 其中幾首換了、幾首沒有對應的保持原樣；目標音源問不成時照實說，只問成一部分時說出沒問成的有幾首。
  */
 export const describeFoliaSaveResult = (
     result: FoliaSaveCollectionResult,
@@ -118,8 +118,8 @@ export const describeFoliaSaveResult = (
 };
 
 /**
- * 更新完的提示：主句里是加了几首、几首已不在原歌单里（留在歌单里）；这次换了几首在附注；原歌单读回来是空的就说没动。
- * 目标音源只问成一部分时，没问成的有几首排在附注的最前面（附注放不下时先截后面的）。
+ * 更新完的提示：主句裡是加了幾首、幾首已不在原歌單裡（留在歌單裡）；這次換了幾首在附註；原歌單讀回來是空的就說沒動。
+ * 目標音源只問成一部分時，沒問成的有幾首排在附註的最前面（附註放不下時先截後面的）。
  */
 export const describeFoliaRefreshResult = (
     result: FoliaRefreshFromOriginResult,
@@ -145,14 +145,14 @@ export const describeFoliaRefreshResult = (
     };
 };
 
-/** 集合里的歌一首都放不进歌单（全是舞台歌）：没有建歌单，照实说有几首不收。 */
+/** 集合裡的歌一首都放不進歌單（全是舞臺歌）：沒有建歌單，照實說有幾首不收。 */
 export const describeFoliaNothingSavable = (error: FoliaNothingToSaveError, t: TFunction): FoliaTransferMessage => ({
     type: 'error',
     text: t('foliaTransfer.nothingSavable', { count: error.rejected }),
     note: t('foliaTransfer.noPlaylistCreated'),
 });
 
-/** 读不到原歌单时的提示：来源不在的说来源，读失败的带上能说清的原因（没登录、歌单不存在之类由音源的错给）。 */
+/** 讀不到原歌單時的提示：來源不在的說來源，讀失敗的帶上能說清的原因（沒登入、歌單不存在之類由音源的錯給）。 */
 export const describeFoliaOriginUnreadable = (error: unknown, sourceId: string, t: TFunction): FoliaTransferMessage => {
     const source = getFoliaSourceLabel(sourceId, t);
     if (error instanceof FoliaOriginUnreadableError) {

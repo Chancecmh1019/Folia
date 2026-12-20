@@ -9,10 +9,10 @@ import {
 } from '@/utils/libraryWallSeamDirection';
 
 // test/unit/utils/libraryWallSeamDirection.test.ts
-// bravais 信息条方向的取值规则：四个取值、默认自动、非法值回默认；自动时只有明显竖着的视口（高 ≥ 宽 × 1.1）开横条，
-// 自动（反向）正好反过来。
+// bravais 資訊條方向的取值規則：四個取值、預設自動、非法值回預設；自動時只有明顯豎著的視口（高 ≥ 寬 × 1.1）開橫條，
+// 自動（反向）正好反過來。
 
-/** 按 CSS 的 max-aspect-ratio 语义算这条查询在某个视口上命不命中（宽 / 高 ≤ 比值）。 */
+/** 按 CSS 的 max-aspect-ratio 語義算這條查詢在某個視口上命不命中（寬 / 高 ≤ 比值）。 */
 const matchesPortraitQuery = (width: number, height: number) => {
     const ratio = /max-aspect-ratio:\s*(\d+)\s*\/\s*(\d+)/.exec(LIBRARY_WALL_PORTRAIT_QUERY);
     if (!ratio) throw new Error('portrait query is not a max-aspect-ratio query');

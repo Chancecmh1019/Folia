@@ -66,16 +66,16 @@ const VisualizerSonnet: React.FC<VisualizerSharedProps> = (props) => {
     pausedRef.current = paused;
     const sonnetTuningRef = useRef(sonnetTuning);
     sonnetTuningRef.current = sonnetTuning;
-    // 分辨率与抗锯齿（#929）：全局挡位叠上本样式的覆盖。倍数乘在 textureResolution 上；抗锯齿「自动」是原来的
-    // !postProcessEnabled（开了后处理画面画进滤镜自己的多重采样目标，画布 MSAA 只剩画框边缘受益）。
-    // 预览（样式架小图、样式窗口、主题乐园）保持原来的密度和抗锯齿，不跟这两个设置。
+    // 解析度與抗鋸齒（#929）：全域性擋位疊上本樣式的覆蓋。倍數乘在 textureResolution 上；抗鋸齒「自動」是原來的
+    // !postProcessEnabled（開了後處理畫面畫進濾鏡自己的多重取樣目標，畫布 MSAA 只剩畫框邊緣受益）。
+    // 預覽（樣式架小圖、樣式視窗、主題樂園）保持原來的密度和抗鋸齒，不跟這兩個設定。
     const renderQuality = useLyricRenderQuality(sonnetTuning.render);
     const renderScale = isPreviewMode ? 1 : renderQuality.scale;
     const antialiasMode = isPreviewMode ? 'auto' : renderQuality.antialias;
     const antialias = resolveLyricAntialias(antialiasMode, !sonnetTuning.postProcessEnabled);
     const renderScaleRef = useRef(renderScale);
     renderScaleRef.current = renderScale;
-    // 智能动感模式 is one setting for every visualizer, so it is not part of the Sonnet tuning prop.
+    // 智慧動感模式 is one setting for every visualizer, so it is not part of the Sonnet tuning prop.
     const smartBeatEnabled = useVisualizerSettingsStore(state => smartBeatActive(state.smartBeat));
     const smartBeatEnabledRef = useRef(smartBeatEnabled);
     smartBeatEnabledRef.current = smartBeatEnabled;
@@ -145,7 +145,7 @@ const VisualizerSonnet: React.FC<VisualizerSharedProps> = (props) => {
         // Only inputs that genuinely need a new WebGL context. The song is handed to the live
         // runtime instead - see SonnetPixiRuntime.swapSong.
         // Of the tuning, only what shapes the canvas or the icon textures (whether the canvas is
-        // antialiased - post-processing decides that unless the 抗锯齿 setting forces it); the rest
+        // antialiased - post-processing decides that unless the 抗鋸齒 setting forces it); the rest
         // goes through setTuning, which rebuilds the scenes on the live context. The 分辨率 multiplier
         // is pushed in place through setRenderScale.
         rebuildKey: [
@@ -153,7 +153,7 @@ const VisualizerSonnet: React.FC<VisualizerSharedProps> = (props) => {
             lyricsFontScale,
             sonnetTuning.textureResolution,
             antialias,
-            // 场景上的滤镜按设置本身（自动 / 开 / 关）决定要不要多重采样，画布的开关分不出「自动」。
+            // 場景上的濾鏡按設定本身（自動 / 開 / 關）決定要不要多重取樣，畫布的開關分不出「自動」。
             antialiasMode,
             sonnetTuning.showOnlyText,
             sonnetTuning.showBackgroundDecor,

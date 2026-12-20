@@ -50,6 +50,6 @@ npm run preview
 | 로컬 음악, 전환, 음원 서비스 | `src/services/localMusicService.ts`, `src/services/automix/`, `sources/` |
 | 데스크톱 프로세스 및 패키징 | `electron/`, `build/`, `packaging/` |
 
-문서는 네 언어로 관리합니다. 앱의 언어 리소스는 별도로 유지하며, 문서 현지화를 이유로 앱의 간체 중국어 리소스를 삭제하지 않습니다.
+앱과 주요 문서는 번체 중국어, 영어, 일본어, 한국어를 지원합니다.
 
 [이전 개발 문서](https://github.com/Chancecmh1019/Folia/blob/360aeedd3720ed716789c8d6c0cdaa201e1e0f86/docs/technical.md)에서 원본 프로젝트 연동 및 Linux 창 규칙 관련 기록을 확인할 수 있습니다. 이 배포판의 현재 다운로드, 업데이트, 배포 지침은 아닙니다.

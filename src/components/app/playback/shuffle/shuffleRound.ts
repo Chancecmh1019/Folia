@@ -1,12 +1,12 @@
 import { shuffledCopy } from '../../../../utils/shuffledCopy';
 
 // src/components/app/playback/shuffle/shuffleRound.ts
-// 「一轮不重复」的洗牌规则（纯函数）。开关打开时，打乱队列、合集与歌手页的随机播放都按轮洗：一轮里听过的歌排到
-// 没听过的后面，整轮都听过了就清零重来。「这一轮」认的是一队歌本身：洗的时候记下这队歌的集合（指纹）和洗出来的
-// 顺序（顺序的哈希），之后只有队列还是这个顺序时才接着记听过哪些（见 useShuffleRoundTracking）；同一批歌再洗一次
-// （再点一次随机播放同一个歌单）就接着上一轮。
+// 「一輪不重複」的洗牌規則（純函式）。開關開啟時，打亂佇列、合集與歌手頁的隨機播放都按輪洗：一輪裡聽過的歌排到
+// 沒聽過的後面，整輪都聽過了就清零重來。「這一輪」認的是一隊歌本身：洗的時候記下這隊歌的集合（指紋）和洗出來的
+// 順序（順序的雜湊），之後只有佇列還是這個順序時才接著記聽過哪些（見 useShuffleRoundTracking）；同一批歌再洗一次
+// （再點一次隨機播放同一個歌單）就接著上一輪。
 
-/** 记着的那一轮：哪批歌（指纹）、洗出来的顺序（哈希）、这一轮已经听过的（playback key）。 */
+/** 記著的那一輪：哪批歌（指紋）、洗出來的順序（雜湊）、這一輪已經聽過的（playback key）。 */
 export type ShuffleRoundState = {
     fingerprint: string;
     orderHash: string;
@@ -17,26 +17,26 @@ const FNV_OFFSET = 0x811c9dc5;
 const fnv = (hash: number, key: string): number => {
     let next = hash;
     for (let index = 0; index < key.length; index += 1) next = Math.imul(next ^ key.charCodeAt(index), 0x01000193);
-    // 分隔符：["ab", "c"] 与 ["a", "bc"] 不撞。
+    // 分隔符：["ab", "c"] 與 ["a", "bc"] 不撞。
     return Math.imul(next ^ 0xff, 0x01000193);
 };
 const hashKeys = (keys: readonly string[]): string => `${keys.length}:${(keys.reduce(fnv, FNV_OFFSET) >>> 0).toString(16)}`;
 
-/** 一批歌的指纹：与顺序无关，歌多一首、少一首、换一首都会变。 */
+/** 一批歌的指紋：與順序無關，歌多一首、少一首、換一首都會變。 */
 export const queueFingerprint = (keys: readonly string[]): string => hashKeys([...keys].sort());
 
-/** 一队歌的顺序哈希：同一批歌换了顺序也会变。存它而不是整份顺序，免得长队列每次切歌都写一大串。 */
+/** 一隊歌的順序雜湊：同一批歌換了順序也會變。存它而不是整份順序，免得長佇列每次切歌都寫一大串。 */
 export const queueOrderHash = (keys: readonly string[]): string => hashKeys(keys);
 
-/** 这队歌是不是记着的那一轮洗出来的、而且还是洗出来的顺序（拖动、增删过就不再算，等下一次洗）。 */
+/** 這隊歌是不是記著的那一輪洗出來的、而且還是洗出來的順序（拖動、增刪過就不再算，等下一次洗）。 */
 export const isRoundQueue = (state: ShuffleRoundState | null, keys: readonly string[]): state is ShuffleRoundState => (
     state !== null && state.orderHash === queueOrderHash(keys)
 );
 
 /**
- * 按轮洗一队歌。`pinnedIndex` 那一首（正在播的）钉在最前、算作已听；没有就传 -1（合集的随机播放：新队列从
- * 随机的一首开始）。同一批歌接着 `state` 那一轮，没听过的洗在前、听过的洗在后；整轮都听过（或换了一批歌）就从
- * 新的一轮开始，全部均匀洗。「整轮」只算 `counts` 说算的歌（能播的；播不了的永远轮不到，不能拦住一轮）。
+ * 按輪洗一隊歌。`pinnedIndex` 那一首（正在播的）釘在最前、算作已聽；沒有就傳 -1（合集的隨機播放：新佇列從
+ * 隨機的一首開始）。同一批歌接著 `state` 那一輪，沒聽過的洗在前、聽過的洗在後；整輪都聽過（或換了一批歌）就從
+ * 新的一輪開始，全部均勻洗。「整輪」只算 `counts` 說算的歌（能播的；播不了的永遠輪不到，不能攔住一輪）。
  */
 export const shuffleForRound = <T>({
     songs,
@@ -82,9 +82,9 @@ export const shuffleForRound = <T>({
 };
 
 /**
- * 切歌时这一轮该做什么：不是记着的那一队（或这首不在队里）就什么都不做；记下这首听过了，能播的都听过了且是列表
- * 循环，就整队重洗；否则只在有变化时写回。`countedKeys` 是这队里能播的歌。除了正在播的这首再没有能播的歌时不重洗：
- * 重洗出的新一轮也只有这首算听过，一洗完又是「整轮听完」，会无限重洗下去。
+ * 切歌時這一輪該做什麼：不是記著的那一隊（或這首不在隊裡）就什麼都不做；記下這首聽過了，能播的都聽過了且是列表
+ * 迴圈，就整隊重洗；否則只在有變化時寫回。`countedKeys` 是這隊裡能播的歌。除了正在播的這首再沒有能播的歌時不重洗：
+ * 重洗出的新一輪也只有這首算聽過，一洗完又是「整輪聽完」，會無限重洗下去。
  */
 export const decideRoundStep = ({
     state,

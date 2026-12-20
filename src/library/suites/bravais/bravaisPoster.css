@@ -1,22 +1,22 @@
 /* src/library/suites/bravais/bravaisPoster.css
- * 歌手页海报（BravaisSeamPoster），凝彩（Tempera）的视觉语言：灰色胶片颗粒纸底、四周压暗；装着定妆照的斜切色块（白色
- * 发丝描边 + 错开的虚影 + 网点）；超粗黑体、白到灰渐变、带错开立体残影的大字；贯穿线、取景角标、斜线小方块、碎字。
- * 海报有自己的底色，不跟缝的材质预设、透明缝、叠色与熄灯走（见文件后面的覆盖）。
- * 尺寸按海报自己（container: size）算：名字的字号 = min(200px, 21% 高, 可用宽度 / 字数)。 */
+ * 歌手頁海報（BravaisSeamPoster），凝彩（Tempera）的視覺語言：灰色膠片顆粒紙底、四周壓暗；裝著定妝照的斜切色塊（白色
+ * 髮絲描邊 + 錯開的虛影 + 網點）；超粗黑體、白到灰漸變、帶錯開立體殘影的大字；貫穿線、取景角標、斜線小方塊、碎字。
+ * 海報有自己的底色，不跟縫的材質預設、透明縫、疊色與熄燈走（見檔案後面的覆蓋）。
+ * 尺寸按海報自己（container: size）算：名字的字號 = min(200px, 21% 高, 可用寬度 / 字數)。 */
 
 .bravais-poster {
-    /* 颜色从最火的三张专辑封面取（bravaisPosterPalette，变量写在 stage 根节点上）；没取到时是这里的灰。 */
+    /* 顏色從最火的三張專輯封面取（bravaisPosterPalette，變數寫在 stage 根節點上）；沒取到時是這裡的灰。 */
     --bravais-poster-ink: #f6f6f6;
     --bravais-poster-pad: 48px;
     --bravais-poster-name-size: min(200px, 21cqh, calc((100cqw - 2 * var(--bravais-poster-pad)) / (var(--bravais-poster-name-columns, 2) + 0.6)));
-    /* 立体残影：同一个字往右下错开几层，一层比一层深。 */
+    /* 立體殘影：同一個字往右下錯開幾層，一層比一層深。 */
     --bravais-poster-extrude:
         0.025em 0.025em 0 var(--bravais-poster-extrude-1, #9a9a9c),
         0.05em 0.05em 0 var(--bravais-poster-extrude-2, #7d7d80),
         0.075em 0.075em 0 var(--bravais-poster-extrude-3, #626265),
         0.1em 0.1em 0 var(--bravais-poster-extrude-4, #4b4b4e),
         0.14em 0.16em 0.12em rgba(0, 0, 0, 0.35);
-    /* 缝里复用的控件（面包屑、关于、状态行、⋯ 更多）在灰底上用浅色。 */
+    /* 縫裡複用的控制元件（麵包屑、關於、狀態行、⋯ 更多）在灰底上用淺色。 */
     --text-primary: var(--bravais-poster-ink);
     --text-secondary: rgba(246, 246, 246, 0.72);
     --bravais-seam-ink-soft: rgba(246, 246, 246, 0.6);
@@ -39,14 +39,14 @@
     pointer-events: none;
 }
 
-/* 色块外的定妆照垫底：与块里那张严格对齐（同样 cover、同样的取景点、不模糊不放大），去色、压暗、很淡，再盖调色板的
- * 颜色；往下渐隐，名字、热门歌与按钮那一片底下几乎没有。 */
+/* 色塊外的定妝照墊底：與塊裡那張嚴格對齊（同樣 cover、同樣的取景點、不模糊不放大），去色、壓暗、很淡，再蓋調色盤的
+ * 顏色；往下漸隱，名字、熱門歌與按鈕那一片底下幾乎沒有。 */
 .bravais-poster-backdrop {
     position: absolute;
     inset: 0;
     overflow: hidden;
     opacity: 0.16;
-    /* 上缘也渐入：照片在海报上缘就到头了，出血那一截里没有它。 */
+    /* 上緣也漸入：照片在海報上緣就到頭了，出血那一截裡沒有它。 */
     -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 34%, transparent 70%);
     mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 34%, transparent 70%);
 }
@@ -70,8 +70,8 @@
     opacity: 0.55;
 }
 
-/* 装着定妆照的几何形（形状、朝向与虚影错开的方向按构图给，见 bravaisPosterComposition），虚影颜色更深。
- * 框往上多出一整个海报高度（BRAVAIS_POSTER_SHAPE_RISE）：贴着上缘的形状顺着侧边延伸进缝上方的出血，倾斜时看不出海报的上边。 */
+/* 裝著定妝照的幾何形（形狀、朝向與虛影錯開的方向按構圖給，見 bravaisPosterComposition），虛影顏色更深。
+ * 框往上多出一整個海報高度（BRAVAIS_POSTER_SHAPE_RISE）：貼著上緣的形狀順著側邊延伸進縫上方的出血，傾斜時看不出海報的上邊。 */
 .bravais-poster-shape,
 .bravais-poster-shape-ghost,
 .bravais-poster-shape-edge {
@@ -87,7 +87,7 @@
     opacity: 0.85;
 }
 
-/* 圆窗的描边（多边形的描边是 SVG）：直径与 clip-path 的圆一致。 */
+/* 圓窗的描邊（多邊形的描邊是 SVG）：直徑與 clip-path 的圓一致。 */
 .bravais-poster-shape-ring {
     position: absolute;
     width: min(68cqw, 54cqh);
@@ -101,7 +101,7 @@
     background: var(--bravais-poster-shape-fill, #1d1d1f);
 }
 
-/* 照片仍按海报本身的框取景；它的上缘在延伸出来的色块里渐隐成块的底色，没有一道横线。 */
+/* 照片仍按海報本身的框取景；它的上緣在延伸出來的色塊裡漸隱成塊的底色，沒有一道橫線。 */
 .bravais-poster-portrait {
     position: absolute;
     top: 100cqh;
@@ -122,7 +122,7 @@
     filter: grayscale(1) contrast(1.08) brightness(0.72);
 }
 
-/* 定妆照也过一遍调色板：去色之后盖一层同样的颜色（与墙上封面那层色调同一个变量）。 */
+/* 定妝照也過一遍調色盤：去色之後蓋一層同樣的顏色（與牆上封面那層色調同一個變數）。 */
 .bravais-poster-shape::before {
     content: "";
     position: absolute;
@@ -133,7 +133,7 @@
     opacity: 0.55;
 }
 
-/* 块里的网点。 */
+/* 塊裡的網點。 */
 .bravais-poster-shape::after {
     content: "";
     position: absolute;
@@ -155,18 +155,18 @@
     vector-effect: non-scaling-stroke;
 }
 
-/* 胶片颗粒（一张静态的噪点图，不随帧变）。上下各多铺一个海报高度：缝上下的出血也有颗粒，与海报接得上。 */
+/* 膠片顆粒（一張靜態的噪點圖，不隨幀變）。上下各多鋪一個海報高度：縫上下的出血也有顆粒，與海報接得上。 */
 .bravais-poster-grain {
     position: absolute;
     inset: -100cqh 0;
-    /* 普通叠加，不用 overlay：倾斜落定后缝的旋转是画进轨道那一层的（bravaisFrame 的 seamTransforms），混合模式在旋转
-     * 底下没法并进那一层，会连同后面画的字一起拆成单独的层、被合成器整块转糊。原来是 overlay 0.22，纯色上量过，
-     * 这样亮度差不到 3 个色阶、颗粒粗细相当。 */
+    /* 普通疊加，不用 overlay：傾斜落定後縫的旋轉是畫進軌道那一層的（bravaisFrame 的 seamTransforms），混合模式在旋轉
+     * 底下沒法並進那一層，會連同後面畫的字一起拆成單獨的層、被合成器整塊轉糊。原來是 overlay 0.22，純色上量過，
+     * 這樣亮度差不到 3 個色階、顆粒粗細相當。 */
     opacity: 0.055;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* 贯穿线：两条斜穿整幅的白色细线。 */
+/* 貫穿線：兩條斜穿整幅的白色細線。 */
 .bravais-poster-through {
     position: absolute;
     left: -20%;
@@ -176,7 +176,7 @@
 }
 .bravais-poster-through.is-1 { background: rgba(255, 255, 255, 0.3); }
 
-/* 四角的取景角标。 */
+/* 四角的取景角標。 */
 .bravais-poster-corners i {
     position: absolute;
     width: 14px;
@@ -189,7 +189,7 @@
 .bravais-poster-corners .is-bl { left: 22px; bottom: 22px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
 .bravais-poster-corners .is-br { right: 22px; bottom: 22px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
 
-/* 两侧的大取景框（只画竖边和两端的短横）。 */
+/* 兩側的大取景框（只畫豎邊和兩端的短橫）。 */
 .bravais-poster-finder i {
     position: absolute;
     top: 30%;
@@ -201,7 +201,7 @@
 .bravais-poster-finder .is-l { left: 12px; border-left-width: 1.5px; }
 .bravais-poster-finder .is-r { right: 12px; border-right-width: 1.5px; }
 
-/* 斜线填充的小方块。 */
+/* 斜線填充的小方塊。 */
 .bravais-poster-hatch {
     position: absolute;
     left: var(--bravais-poster-pad);
@@ -227,7 +227,7 @@
     color: rgba(255, 255, 255, 0.7);
 }
 
-/* 碎字：灰色、粗体、各自歪一点（位置、字号、角度与透明度按构图给）。 */
+/* 碎字：灰色、粗體、各自歪一點（位置、字號、角度與透明度按構圖給）。 */
 .bravais-poster-scrap {
     position: absolute;
     font-weight: 900;
@@ -278,7 +278,7 @@
     height: 15px;
 }
 
-/* 名字：小词「歌手」与大字错落在一行（凝彩一行里一个 hero 词、其余压小）。 */
+/* 名字：小詞「歌手」與大字錯落在一行（凝彩一行裡一個 hero 詞、其餘壓小）。 */
 .bravais-poster-title {
     position: relative;
     z-index: 2;
@@ -302,12 +302,12 @@
     transform: rotate(-3deg);
 }
 
-/* 大字：白到灰的渐变填充；立体残影画在同一个字的副本上（渐变字是透明填充，残影不能直接用 text-shadow 叠在它下面）。 */
+/* 大字：白到灰的漸變填充；立體殘影畫在同一個字的副本上（漸變字是透明填充，殘影不能直接用 text-shadow 疊在它下面）。 */
 .bravais-poster-name {
     position: relative;
     margin: 0;
     min-width: 0;
-    /* --bravais-poster-name-fit：渲染后量出来放不下时的缩小比例（BravaisSeamPoster）。 */
+    /* --bravais-poster-name-fit：渲染後量出來放不下時的縮小比例（BravaisSeamPoster）。 */
     font-size: calc(1em * var(--bravais-poster-name-fit, 1));
     font-weight: 900;
     line-height: 1;
@@ -349,7 +349,7 @@
     color: rgba(255, 255, 255, 0.8);
 }
 
-/* 「全部歌曲」变体（#918）：热门三首的位置换成一个超大的歌曲总数，与名字同一套渐变填充与立体残影，单位压小跟在后面。 */
+/* 「全部歌曲」變體（#918）：熱門三首的位置換成一個超大的歌曲總數，與名字同一套漸變填充與立體殘影，單位壓小跟在後面。 */
 .bravais-poster-count {
     display: flex;
     align-items: baseline;
@@ -493,11 +493,11 @@
     outline-offset: 4px;
 }
 
-/* 海报这条缝：材质（预设、透明缝的半透明纸条）、叠色与熄灯都不作用到它。
- * 海报是墙上裂开的一列，跟两半墙一起倾斜：缝上下各多出 --bravais-poster-bleed，转过去之后视口的四个角也盖得住；
- * 内容层仍是视口那么高（缝的 transform-origin 跟着挪，仍对准屏幕原点，见 useBravaisFrame）。
- * 海报的底（中心偏亮、四周压暗，右缘往墙那边再压暗一道）画在整条缝上，不画在海报里：倾斜时海报内容缩进安全区，
- * 缩出来的那一圈和多出来的上下两截是同一片底，看不出边。缝的内容层在播放条安全区之上结束，安全区那一段也是这片底。 */
+/* 海報這條縫：材質（預設、透明縫的半透明紙條）、疊色與熄燈都不作用到它。
+ * 海報是牆上裂開的一列，跟兩半牆一起傾斜：縫上下各多出 --bravais-poster-bleed，轉過去之後視口的四個角也蓋得住；
+ * 內容層仍是視口那麼高（縫的 transform-origin 跟著挪，仍對準螢幕原點，見 useBravaisFrame）。
+ * 海報的底（中心偏亮、四周壓暗，右緣往牆那邊再壓暗一道）畫在整條縫上，不畫在海報裡：傾斜時海報內容縮排安全區，
+ * 縮出來的那一圈和多出來的上下兩截是同一片底，看不出邊。縫的內容層在播放條安全區之上結束，安全區那一段也是這片底。 */
 .bravais-seam[data-bravais-seam="poster"] {
     --bravais-poster-bleed: 40vh;
     --bravais-poster-fade-color: color-mix(in srgb, var(--bravais-poster-edge, #3a3a3d) 70%, #000);
@@ -525,11 +525,11 @@
     bottom: var(--bravais-poster-bleed);
 }
 
-/* 倾斜时海报的四个角会转出屏幕：文字与按钮（bravais-poster-ui）贴着缝的右缘缩进安全区（比例与上下位置由 stage 每帧写，
- * posterSafeArea）；色块、颗粒、细线这些底子不缩。 */
+/* 傾斜時海報的四個角會轉出螢幕：文字與按鈕（bravais-poster-ui）貼著縫的右緣縮排安全區（比例與上下位置由 stage 每幀寫，
+ * posterSafeArea）；色塊、顆粒、細線這些底子不縮。 */
 .bravais-seam[data-bravais-seam="poster"] .bravais-poster {
     background: none;
-    /* 上下不裁：底子（颗粒、色块、专辑的纸）延伸进出血，由缝自己裁；左右仍裁在海报里。 */
+    /* 上下不裁：底子（顆粒、色塊、專輯的紙）延伸進出血，由縫自己裁；左右仍裁在海報裡。 */
     overflow-x: clip;
     overflow-y: visible;
 }
@@ -545,10 +545,10 @@
     transform-origin: 100% 0;
 }
 
-/* 歌手海报旁的墙（根节点 has-poster-wall）：磁贴像一张张贴上去的海报。
- * - 每张往里收 --bravais-poster-wall-inset，相邻两张之间的缝从 8 拉到 8 + 2×inset（世界单位）；
- * - 封面与其他页面一样铺满裁切（.lattice-poster 的 cover）：宽、高的磁贴不再留一段墨色标签；
- * - 聚焦卡（is-expanded）不变。墙的排布（block 模板、rank、聚焦卡让位）一概不动，只换画法。 */
+/* 歌手海報旁的牆（根節點 has-poster-wall）：磁貼像一張張貼上去的海報。
+ * - 每張往裡收 --bravais-poster-wall-inset，相鄰兩張之間的縫從 8 拉到 8 + 2×inset（世界單位）；
+ * - 封面與其他頁面一樣鋪滿裁切（.lattice-poster 的 cover）：寬、高的磁貼不再留一段墨色標籤；
+ * - 聚焦卡（is-expanded）不變。牆的排布（block 模板、rank、聚焦卡讓位）一概不動，只換畫法。 */
 .bravais-root.has-poster-wall {
     --bravais-poster-wall-inset: 10px;
 }
@@ -557,8 +557,8 @@
     inset: var(--bravais-poster-wall-inset);
 }
 
-/* 墙上的封面与海报部分统一（凝彩把画面里的图都过一遍调色板）：饱和度降到六成，再盖一层调色板的颜色（color 混合，
- * 只换色相与饱和度、不动明暗），还认得出是哪张专辑。悬停、聚焦、正在播放的那张不盖，与叠色设置一样。 */
+/* 牆上的封面與海報部分統一（凝彩把畫面裡的圖都過一遍調色盤）：飽和度降到六成，再蓋一層調色盤的顏色（color 混合，
+ * 只換色相與飽和度、不動明暗），還認得出是哪張專輯。懸停、聚焦、正在播放的那張不蓋，與疊色設定一樣。 */
 .bravais-root.has-poster-wall .lattice-poster.bravais-tile-face:not(.is-wall):not(.is-window):not(.is-expanded) {
     filter: saturate(0.6);
 }

@@ -16,34 +16,34 @@ import '../../dev/probes/accountBehavior/probeApi';
 import { BRAVAIS_NARROW_SEAM_VIEWPORT } from './bravaisHomeNav';
 
 // test/component/accountBehavior.spec.ts
-// 在线账户的行为回归闸门（Library v2 账户重构 A0 起每一步都跑）：扫码登录、选平台、切换、登出。
+// 線上賬戶的行為迴歸閘門（Library v2 賬戶重構 A0 起每一步都跑）：掃碼登入、選平臺、切換、登出。
 //
-// 断言的是语义：调用账（要码 / 轮询 / keyed 取消 / 读账号 / 宿主登出 / 切换清理，见 dev/probes/accountBehavior/probeApi.ts）、
-// 账户 store、当前平台，再加上界面上用户能看到的结果（登录窗口的标题与那一句话、重试、详情里的诊断入口）。
+// 斷言的是語義：呼叫賬（要碼 / 輪詢 / keyed 取消 / 讀賬號 / 宿主登出 / 切換清理，見 dev/probes/accountBehavior/probeApi.ts）、
+// 賬戶 store、當前平臺，再加上介面上使用者能看到的結果（登入視窗的標題與那一句話、重試、詳情裡的診斷入口）。
 //
-// 登录、切换、退出登录都在共用的登录窗口里（src/components/login：App 挂一个 LoginHost，探针照着挂；窗口左边是平台那一列
-// `listbox "Online music provider"`，右边是选中那一行的账号 / 登录）。各 suite 只是进这个窗口的门不同，用例按 suite 参数化的
-// 就是这道门，集中在下面的驱动里：
-// - grid：右下角的切换器（data-testid="online-provider-switcher"）只是一个按钮，点了打开登录窗口、开在正在用的平台上；
-//   当前平台未登录时首页还有一个「Login」按钮，打开窗口但不替用的人选平台。选一行：已登录 / 不用登录的平台给「Switch to …」，
-//   未登录的平台当场开始登录。全部用鼠标点。
-// - tui：首页在线页签的平台列表（未登录时就是页签内容，已登录时 F2 打开），用按键（↑↓ / Home 移动、Enter 选、Delete 登出）。
-//   选已登录的平台直接切；选未登录的平台打开同一个登录窗口。TUI 自己的登录框已经没有了。
-// 标题前缀 `[grid]` / `[tui]` 的用例对两个 suite 各跑一遍（看的是「从这道门进去之后」的切换、登录、关窗、登出）；
-// `[login-window]` 的用例只看窗口里面（二维码寿命、失败的情况与诊断、登录方式、本地后端），两个 suite 是同一个窗口，
-// 只从网格进一遍；`[switch]` 在两套之间切换。
-// bravais 没有自己的账户界面：首页窄缝里的账户入口只打开同一个登录窗口，最后的 `[bravais]` 用例只看入口在、点了窗口打开、
-// 没有替用的人选平台。
+// 登入、切換、退出登入都在共用的登入窗口裡（src/components/login：App 掛一個 LoginHost，探針照著掛；視窗左邊是平臺那一列
+// `listbox "Online music provider"`，右邊是選中那一行的賬號 / 登入）。各 suite 只是進這個視窗的門不同，用例按 suite 引數化的
+// 就是這道門，集中在下面的驅動裡：
+// - grid：右下角的切換器（data-testid="online-provider-switcher"）只是一個按鈕，點了開啟登入視窗、開在正在用的平臺上；
+//   當前平臺未登入時首頁還有一個「Login」按鈕，開啟視窗但不替用的人選平臺。選一行：已登入 / 不用登入的平臺給「Switch to …」，
+//   未登入的平臺當場開始登入。全部用滑鼠點。
+// - tui：首頁線上頁籤的平臺列表（未登入時就是頁籤內容，已登入時 F2 開啟），用按鍵（↑↓ / Home 移動、Enter 選、Delete 登出）。
+//   選已登入的平臺直接切；選未登入的平臺開啟同一個登入視窗。TUI 自己的登入框已經沒有了。
+// 標題字首 `[grid]` / `[tui]` 的用例對兩個 suite 各跑一遍（看的是「從這道門進去之後」的切換、登入、關窗、登出）；
+// `[login-window]` 的用例只看窗口裡面（二維碼壽命、失敗的情況與診斷、登入方式、本地後端），兩個 suite 是同一個視窗，
+// 只從網格進一遍；`[switch]` 在兩套之間切換。
+// bravais 沒有自己的賬戶介面：首頁窄縫裡的賬戶入口只打開同一個登入視窗，最後的 `[bravais]` 用例只看入口在、點了視窗開啟、
+// 沒有替用的人選平臺。
 //
-// 时序：二维码每 2 秒轮询一次（core/account/providerLoginSession.service 的 PROVIDER_LOGIN_POLL_INTERVAL_MS），探针用真实时钟，所以
-// 编排的状态要在要码之前排好，每一步最多等一个轮询周期。登录确认、账号读到之后窗口放一段登录成功的动画才关。
+// 時序：二維碼每 2 秒輪詢一次（core/account/providerLoginSession.service 的 PROVIDER_LOGIN_POLL_INTERVAL_MS），探針用真即時鍾，所以
+// 編排的狀態要在要碼之前排好，每一步最多等一個輪詢週期。登入確認、賬號讀到之後視窗放一段登入成功的動畫才關。
 
 const SUITES = ['grid', 'tui'] as const;
 type Suite = (typeof SUITES)[number];
 
 const shortName = (providerId: string) => accountRule(providerId)!.shortName;
 
-// ---- 探针接口 ----
+// ---- 探針介面 ----
 const calls = (page: Page, op?: AccountCallOp, providerId?: string): Promise<AccountCall[]> => page.evaluate(
     ([callOp, callProvider]) => window.__accountProbe!.calls().filter(call => (
         (callOp === null || call.op === callOp) && (callProvider === null || call.providerId === callProvider)
@@ -76,16 +76,16 @@ const setActive = (page: Page, providerId: string) => page.evaluate(id => window
 const requestSwitch = (page: Page, providerId: string) => page.evaluate(id => window.__accountProbe!.requestSwitch(id), providerId);
 const switchResult = (page: Page) => page.evaluate(() => window.__accountProbe!.switchResult());
 
-// ---- 登录窗口（两个 suite 共用）：role=dialog，accessible name = 标题（选中平台后是「Log in to 平台名」） ----
+// ---- 登入視窗（兩個 suite 共用）：role=dialog，accessible name = 標題（選中平臺後是「Log in to 平臺名」） ----
 const loginDialog = (page: Page) => page.getByRole('dialog');
-/** 平台那一列是 listbox，每个平台一行 option（data-row = 平台 id，选中的那一行 aria-selected）。 */
+/** 平臺那一列是 listbox，每個平臺一行 option（data-row = 平臺 id，選中的那一行 aria-selected）。 */
 const loginWindowPlatforms = (page: Page) => loginDialog(page).getByRole('listbox', { name: 'Online music provider' });
 const platformRow = (page: Page, providerId: string) => loginWindowPlatforms(page).locator(`[role="option"][data-row="${providerId}"]`);
-/** 右边那一句标题：现在怎么了（等着扫、扫过了、哪一种失败）。 */
+/** 右邊那一句標題：現在怎麼了（等著掃、掃過了、哪一種失敗）。 */
 const headline = (page: Page) => loginDialog(page).getByRole('heading', { level: 3 });
-/** 二维码图片（探针的假二维码把会话 key 写在图片里）；过期之后它淡淡地留在刷新按钮里。 */
+/** 二維碼圖片（探針的假二維碼把會話 key 寫在圖片裡）；過期之後它淡淡地留在重新整理按鈕裡。 */
 const qrImage = (page: Page) => loginDialog(page).locator('img[src*="data-qr-key"]');
-/** 等着扫的那一张：不在刷新按钮里。 */
+/** 等著掃的那一張：不在重新整理按鈕裡。 */
 const liveQrImage = (page: Page) => loginDialog(page).locator(':not(button) > img[src*="data-qr-key"]');
 const expectQrKey = async (page: Page, key: string | undefined) => {
     expect(key).toBeTruthy();
@@ -93,23 +93,23 @@ const expectQrKey = async (page: Page, key: string | undefined) => {
 };
 const HEADLINE = {
     scanned: 'Scanned! Confirm on your phone.',
-    /** 没扫就过期：不算失败，没有详情。 */
+    /** 沒掃就過期：不算失敗，沒有詳情。 */
     expired: 'The QR code has expired',
-    /** 扫过才过期：算失败，第二行才是「The QR code has expired」。 */
+    /** 掃過才過期：算失敗，第二行才是「The QR code has expired」。 */
     expiredAfterScan: 'Not confirmed on the phone',
-    /** 平台什么都没说的失败。 */
+    /** 平臺什麼都沒說的失敗。 */
     failed: 'Sign-in failed',
     accountNotRead: 'Failed to read the account',
     chooseMethod: 'Choose sign-in method',
 } as const;
-/** 等着扫码：二维码在，标题是平台的登录标题（假 provider 没有自己的登录文案，就是「Log in to 平台名」）。 */
+/** 等著掃碼：二維碼在，標題是平臺的登入標題（假 provider 沒有自己的登入文案，就是「Log in to 平臺名」）。 */
 const expectWaitingForScan = async (page: Page, providerId: string) => {
     await expect(liveQrImage(page)).toBeVisible();
     await expect(headline(page)).toHaveText(`Log in to ${shortName(providerId)}`);
 };
-/** 重试：消息里的那个按钮。没扫就过期时二维码那一块上还有一个同名的刷新钮（在它前面），所以取最后一个。 */
+/** 重試：訊息裡的那個按鈕。沒掃就過期時二維碼那一塊上還有一個同名的重新整理鈕（在它前面），所以取最後一個。 */
 const retryButton = (page: Page) => loginDialog(page).getByRole('button', { name: 'Refresh QR code' }).last();
-/** 失败的详情（事实、自检结论、复制诊断与反馈）收在「Details」下面；有它就是「这一次给诊断」。 */
+/** 失敗的詳情（事實、自檢結論、複製診斷與意見回饋）收在「Details」下面；有它就是「這一次給診斷」。 */
 const detailsToggle = (page: Page) => loginDialog(page).getByRole('button', { name: 'Details' });
 const diagnosticsButton = (page: Page) => loginDialog(page).getByRole('button', { name: 'Copy diagnostics' });
 const methodButton = (page: Page, label: 'QQ scan' | 'WeChat scan') => loginDialog(page).getByRole('button', { name: label });
@@ -121,7 +121,7 @@ const windowLogoutButton = (page: Page) => loginDialog(page).getByRole('button',
 const closeLogin = async (page: Page) => {
     await loginDialog(page).getByRole('button', { name: 'Close', exact: true }).click();
 };
-/** 换掉剪贴板写入，之后用 copiedText 读回写进去的内容。 */
+/** 換掉剪貼簿寫入，之後用 copiedText 讀回寫進去的內容。 */
 const captureClipboard = (page: Page) => page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {
         configurable: true,
@@ -130,29 +130,29 @@ const captureClipboard = (page: Page) => page.evaluate(() => {
 });
 const copiedText = (page: Page) => page.evaluate(() => (window as unknown as { __copied?: string }).__copied ?? '');
 
-// ---- grid 的门：右下角的切换器（一个按钮）与未登录首页的「Login」按钮 ----
+// ---- grid 的門：右下角的切換器（一個按鈕）與未登入首頁的「Login」按鈕 ----
 const switcher = (page: Page) => page.getByTestId('online-provider-switcher');
 const switcherToggle = (page: Page) => switcher(page).getByRole('button', { name: 'Switch online music provider' });
-/** 切换器上画的平台（正在用的那个）。 */
+/** 切換器上畫的平臺（正在用的那個）。 */
 const switcherPill = (page: Page) => switcher(page).locator('[data-login-pill]');
 const gridGuestLogin = (page: Page) => page.getByRole('button', { name: 'Login', exact: true });
-/** 打开登录窗口（已经开着就不动）：点切换器，窗口开在正在用的平台上。 */
+/** 開啟登入視窗（已經開著就不動）：點切換器，視窗開在正在用的平臺上。 */
 const openLoginFromSwitcher = async (page: Page) => {
     if (await loginDialog(page).count() === 0) await switcherToggle(page).click();
     await expect(loginWindowPlatforms(page)).toBeVisible();
 };
 
-// ---- tui 的门：首页在线页签的平台列表 ----
+// ---- tui 的門：首頁線上頁籤的平臺列表 ----
 const tuiHome = (page: Page) => page.locator('[data-library-home="tui"]');
 const tuiAccounts = (page: Page) => page.locator('[data-tui-accounts]');
 const tuiAccountRow = (page: Page, providerId: string) => tuiAccounts(page).locator(`[data-tui-account-provider="${providerId}"]`);
 const tuiLogoutButtons = (page: Page) => tuiAccounts(page).locator('[data-tui-account-logout]');
-/** 打开平台列表：未登录时它就是在线页签的内容，已登录时按 F2。 */
+/** 開啟平臺列表：未登入時它就是線上頁籤的內容，已登入時按 F2。 */
 const tuiOpenAccounts = async (page: Page) => {
     if (await tuiAccounts(page).count() === 0) await page.keyboard.press('F2');
     await expect(tuiAccounts(page)).toBeVisible();
 };
-/** 平台列表里把焦点移到某个平台上：Home 回到第一行，再按 ↓。 */
+/** 平臺列表裡把焦點移到某個平臺上：Home 回到第一行，再按 ↓。 */
 const tuiFocusProvider = async (page: Page, providerId: string) => {
     await tuiOpenAccounts(page);
     const ids = await tuiAccounts(page).locator('[data-tui-account-provider]')
@@ -164,36 +164,36 @@ const tuiFocusProvider = async (page: Page, providerId: string) => {
     await expect(tuiAccountRow(page, providerId)).toHaveAttribute('data-focused', 'true');
 };
 
-// ---- 切换确认：现在切换不再先问，哪个 suite 都不该出现（网格的 ConfirmDialog 与 TUI 的确认层标题都是这一句） ----
+// ---- 切換確認：現在切換不再先問，哪個 suite 都不該出現（網格的 ConfirmDialog 與 TUI 的確認層標題都是這一句） ----
 const switchConfirm = (page: Page) => page.getByRole('heading', { name: 'Switch online music provider' });
 
-// ---- bravais：首页窄缝里的账户入口（未登录时是「连接在线平台」），点了打开共用的登录窗口 ----
+// ---- bravais：首頁窄縫裡的賬戶入口（未登入時是「連線線上平臺」），點了開啟共用的登入視窗 ----
 const bravaisStage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const bravaisSwitcher = (page: Page) => page.locator('[data-bravais-account-slot] [data-bravais-account]');
 const bravaisConnect = (page: Page) => page.locator('[data-bravais-account-toggle="connect"]');
 
 type AccountDriver = {
     suite: Suite;
-    /** 首页挂好、账户入口可用。 */
+    /** 首頁掛好、賬戶入口可用。 */
     ready: (page: Page) => Promise<void>;
     /**
-     * 从首页的入口选一个平台，走到头：能直接切的（已登录、不用登录）切过去，要登录的停在登录窗口里那个平台的登录上。
-     * 网格：切换器 → 登录窗口里点那一行，给了「Switch to …」就点它；TUI：平台列表 + Enter。
+     * 從首頁的入口選一個平臺，走到頭：能直接切的（已登入、不用登入）切過去，要登入的停在登入窗口裡那個平臺的登入上。
+     * 網格：切換器 → 登入窗口裡點那一行，給了「Switch to …」就點它；TUI：平臺列表 + Enter。
      */
     selectProvider: (page: Page, providerId: string) => Promise<void>;
-    /** 当前平台未登录时首页上的入口（网格：「Login」按钮；TUI：在线页签就是平台列表）。 */
+    /** 當前平臺未登入時首頁上的入口（網格：「Login」按鈕；TUI：線上頁籤就是平臺列表）。 */
     guestEntry: (page: Page) => Locator;
-    /** 从未登录的入口选一个平台（网格的「Login」打开窗口但不替用的人选平台）。 */
+    /** 從未登入的入口選一個平臺（網格的「Login」開啟視窗但不替用的人選平臺）。 */
     selectFromGuestEntry: (page: Page, providerId: string) => Promise<void>;
-    /** 入口上标着某个平台为当前平台（网格：切换器上画的；TUI：平台列表里的当前标记）。 */
+    /** 入口上標著某個平臺為當前平臺（網格：切換器上畫的；TUI：平臺列表裡的當前標記）。 */
     expectCurrent: (page: Page, providerId: string) => Promise<void>;
-    /** 打开入口，回里面的登出按钮（网格：登录窗口里选中那一行的「Logout」；TUI：平台列表里的）。 */
+    /** 開啟入口，回里面的登出按鈕（網格：登入窗口裡選中那一行的「Logout」；TUI：平臺列表裡的）。 */
     openLogoutEntries: (page: Page) => Promise<Locator>;
-    /** 登出按钮是哪个平台的。 */
+    /** 登出按鈕是哪個平臺的。 */
     expectLogoutOn: (page: Page, providerId: string) => Promise<void>;
-    /** 登出当前平台。 */
+    /** 登出當前平臺。 */
     logoutCurrent: (page: Page, providerId: string) => Promise<void>;
-    /** 收起入口（网格的登录窗口；TUI 的 F2 列表——未登录时它是页签内容，留着）。 */
+    /** 收起入口（網格的登入視窗；TUI 的 F2 列表——未登入時它是頁籤內容，留著）。 */
     closeEntry: (page: Page) => Promise<void>;
 };
 
@@ -205,10 +205,10 @@ const GRID_DRIVER: AccountDriver = {
     selectProvider: async (page, providerId) => {
         await openLoginFromSwitcher(page);
         const row = platformRow(page, providerId);
-        // 已经选中的那一行不再点：窗口开在它上面时登录已经开始了。
+        // 已經選中的那一行不再點：視窗開在它上面時登入已經開始了。
         if (await row.getAttribute('aria-selected') !== 'true') await row.click();
         await expect(row).toHaveAttribute('aria-selected', 'true');
-        // 选中的行和右边那一幅是同一次渲染：有「Switch to …」就是能直接切的平台，切成了窗口自己关。
+        // 選中的行和右邊那一幅是同一次渲染：有「Switch to …」就是能直接切的平臺，切成了視窗自己關。
         const switchTo = switchToButton(page, providerId);
         if (await switchTo.count() > 0) {
             await switchTo.click();
@@ -219,7 +219,7 @@ const GRID_DRIVER: AccountDriver = {
     selectFromGuestEntry: async (page, providerId) => {
         await gridGuestLogin(page).click();
         await expect(loginWindowPlatforms(page)).toBeVisible();
-        // 不替用的人选平台：没有哪一行被选中，也没有开始登录。
+        // 不替用的人選平臺：沒有哪一行被選中，也沒有開始登入。
         await expect(loginWindowPlatforms(page).locator('[role="option"][aria-selected="true"]')).toHaveCount(0);
         expect(await countCalls(page, 'create')).toBe(0);
         await GRID_DRIVER.selectProvider(page, providerId);
@@ -236,7 +236,7 @@ const GRID_DRIVER: AccountDriver = {
     },
     logoutCurrent: async page => {
         await windowLogoutButton(page).click();
-        // 真的退出了窗口才关。
+        // 真的退出了窗口才關。
         await expect(loginDialog(page)).toHaveCount(0);
     },
     closeEntry: async page => {
@@ -290,7 +290,7 @@ const setSuite = async (page: Page, suite: Suite) => {
     await DRIVERS[suite].ready(page);
 };
 
-/** 挂探针、等网格首页（切换器）出现；要 TUI 时再换过去（与 DEV 浮层同一个 store）。 */
+/** 掛探針、等網格首頁（切換器）出現；要 TUI 時再換過去（與 DEV 浮層同一個 store）。 */
 const mountAccount = async (mount: (id: string) => Promise<unknown>, page: Page, suite: Suite = 'grid') => {
     await mount('accountBehavior');
     await expect.poll(() => page.evaluate(() => window.__accountProbe?.ready() ?? false), { timeout: 30_000 }).toBe(true);
@@ -298,7 +298,7 @@ const mountAccount = async (mount: (id: string) => Promise<unknown>, page: Page,
     if (suite !== 'grid') await setSuite(page, suite);
 };
 
-/** 切换不先问：没有确认框、没有待确认请求，当前平台直接换过去。 */
+/** 切換不先問：沒有確認框、沒有待確認請求，當前平臺直接換過去。 */
 const expectSwitchedWithoutAsking = async (page: Page, providerId: string) => {
     await expect.poll(() => activeProvider(page)).toBe(providerId);
     await expect(switchConfirm(page)).toHaveCount(0);
@@ -316,18 +316,18 @@ test.describe(`[${suite}] switching`, () => {
     test(`[${suite}] switching to a signed-in provider switches at once and leaves the old provider once`, async ({ page }) => {
         const generation = await requestGeneration(page);
 
-        // 选当前平台：同一个 provider，不问也不清理（网格：登录窗口开在它的账号那一幅上，没有「Switch to …」）。
+        // 選當前平臺：同一個 provider，不問也不清理（網格：登入視窗開在它的賬號那一幅上，沒有「Switch to …」）。
         await driver.selectProvider(page, ACCOUNT_ALPHA);
         await expect(switchConfirm(page)).toHaveCount(0);
         expect(await pendingSwitch(page)).toBeNull();
         expect(await countCalls(page, 'switch-cleanup')).toBe(0);
 
         await driver.selectProvider(page, ACCOUNT_BETA);
-        // 能直接切的平台：不问（队列留着，切换不拿走什么），不开始登录，登录窗口不留着。
+        // 能直接切的平臺：不問（佇列留著，切換不拿走什麼），不開始登入，登入視窗不留著。
         await expectSwitchedWithoutAsking(page, ACCOUNT_BETA);
         await expect(loginDialog(page)).toHaveCount(0);
         expect(await countCalls(page, 'create')).toBe(0);
-        // 离开旧平台恰好一次、目标是新平台；提交前作废一次在途请求；提交后读一次新平台的账号。
+        // 離開舊平臺恰好一次、目標是新平臺；提交前作廢一次在途請求；提交後讀一次新平臺的賬號。
         expect((await calls(page, 'switch-cleanup')).map(call => call.providerId)).toEqual([ACCOUNT_BETA]);
         expect(await requestGeneration(page)).toBe(generation + 1);
         await expect.poll(() => calls(page, 'refresh')).toEqual([expect.objectContaining({ providerId: ACCOUNT_BETA, ok: true })]);
@@ -341,12 +341,12 @@ test.describe(`[${suite}] switching`, () => {
         expect(await countCalls(page, 'resolve-methods')).toBe(0);
         expect(await countCalls(page, 'create')).toBe(0);
         expect((await calls(page, 'switch-cleanup')).map(call => call.providerId)).toEqual([ACCOUNT_MODO]);
-        // 没有账户的源没有人可问：不读账号。
+        // 沒有賬戶的源沒有人可問：不讀賬號。
         expect(await countCalls(page, 'refresh')).toBe(0);
     });
 
     test(`[${suite}] the signed-out home entry follows the same rules as the switcher`, async ({ page }) => {
-        // 当前平台未登录时首页上的入口（网格：「Login」按钮，打开登录窗口、不替用的人选平台；TUI：在线页签就是平台列表）。
+        // 當前平臺未登入時首頁上的入口（網格：「Login」按鈕，開啟登入視窗、不替用的人選平臺；TUI：線上頁籤就是平臺列表）。
         await setActive(page, ACCOUNT_GAMMA);
         await expect(driver.guestEntry(page)).toBeVisible();
 
@@ -377,7 +377,7 @@ test.describe(`[${suite}] signing in`, () => {
         await scriptQr(page, ACCOUNT_GAMMA, ['scanned', 'confirmed']);
         await driver.selectProvider(page, ACCOUNT_GAMMA);
 
-        // 未登录的平台：先登录，不确认；登录窗口开在这个平台上（TUI 打开的也是这一个窗口）。
+        // 未登入的平臺：先登入，不確認；登入視窗開在這個平臺上（TUI 開啟的也是這一個視窗）。
         await expect(loginDialog(page)).toBeVisible();
         await expect(platformRow(page, ACCOUNT_GAMMA)).toHaveAttribute('aria-selected', 'true');
         await expect(switchConfirm(page)).toHaveCount(0);
@@ -391,14 +391,14 @@ test.describe(`[${suite}] signing in`, () => {
         await expectQrKey(page, key);
 
         await expect(headline(page)).toHaveText(HEADLINE.scanned);
-        // 确认后：读账号（账户先写进 store）→ 不是当前平台，直接切过去（不问）→ 窗口放完登录成功的动画关掉。
+        // 確認後：讀賬號（賬戶先寫進 store）→ 不是當前平臺，直接切過去（不問）→ 視窗放完登入成功的動畫關掉。
         await expectSwitchedWithoutAsking(page, ACCOUNT_GAMMA);
         await expect(loginDialog(page)).toHaveCount(0);
         expect(await accountStatus(page, ACCOUNT_GAMMA)).toBe('authenticated');
-        // 离开旧平台恰好一次；激活这一步不再读账号：登录事务里的那一次就是全部。
+        // 離開舊平臺恰好一次；啟用這一步不再讀賬號：登入事務裡的那一次就是全部。
         expect((await calls(page, 'switch-cleanup')).map(call => call.providerId)).toEqual([ACCOUNT_GAMMA]);
         expect((await calls(page, 'refresh')).map(call => call.providerId)).toEqual([ACCOUNT_GAMMA]);
-        // 已确认的会话换成了登录凭据，不再取消。
+        // 已確認的會話換成了登入憑據，不再取消。
         expect(await countCalls(page, 'cancel', ACCOUNT_GAMMA)).toBe(0);
         await driver.expectCurrent(page, ACCOUNT_GAMMA);
     });
@@ -445,11 +445,11 @@ test.describe(`[${suite}] logout`, () => {
 
     test(`[${suite}] logging out runs that provider's injected logout and leaves the other providers signed in`, async ({ page }) => {
         const logoutEntries = await driver.openLogoutEntries(page);
-        // 入口打开时登出按钮只有一个，是当前平台的（TUI 的平台列表只在当前平台那一行放它；登录窗口开在当前平台上）。
+        // 入口開啟時登出按鈕只有一個，是當前平臺的（TUI 的平臺列表只在當前平臺那一行放它；登入視窗開在當前平臺上）。
         await expect(logoutEntries).toHaveCount(1);
         await driver.expectLogoutOn(page, ACCOUNT_ALPHA);
         if (suite === 'grid') {
-            // 登录窗口里选中的任何一个已登录的平台都能退出（不只是当前平台）：选 beta，这一幅也有「Logout」，外加「Switch to」。
+            // 登入窗口裡選中的任何一個已登入的平臺都能退出（不只是當前平臺）：選 beta，這一幅也有「Logout」，外加「Switch to」。
             await platformRow(page, ACCOUNT_BETA).click();
             await expect(switchToButton(page, ACCOUNT_BETA)).toBeVisible();
             await expect(logoutEntries).toHaveCount(1);
@@ -461,21 +461,21 @@ test.describe(`[${suite}] logout`, () => {
         await driver.logoutCurrent(page, ACCOUNT_ALPHA);
         await expect.poll(() => calls(page, 'host-logout')).toEqual([expect.objectContaining({ providerId: ACCOUNT_ALPHA })]);
         await expect.poll(() => calls(page, 'auth-logout')).toEqual([expect.objectContaining({ providerId: ACCOUNT_ALPHA })]);
-        // 退出只把这个平台的歌移出播放器，一次。
+        // 退出只把這個平臺的歌移出播放器，一次。
         expect((await calls(page, 'drop-songs')).map(call => call.providerId)).toEqual([ACCOUNT_ALPHA]);
         await expect.poll(() => accountStatus(page, ACCOUNT_ALPHA)).toBe('anonymous');
         expect(await activeProvider(page)).toBe(ACCOUNT_ALPHA);
         expect(await accountStatus(page, ACCOUNT_BETA)).toBe('authenticated');
         await expect(switchConfirm(page)).toHaveCount(0);
 
-        // 当前平台登出后（未登录）：入口里没有任何登出按钮（网格的窗口开在它的登录上）。
+        // 當前平臺登出後（未登入）：入口裡沒有任何登出按鈕（網格的視窗開在它的登入上）。
         await expect(await driver.openLogoutEntries(page)).toHaveCount(0);
         await driver.closeEntry(page);
     });
 });
 }
 
-// 登录窗口里面的事：两个 suite 是同一个窗口，只从网格的切换器进一遍。
+// 登入窗口裡面的事：兩個 suite 是同一個視窗，只從網格的切換器進一遍。
 test.describe('[login-window] signing in', () => {
     test.beforeEach(async ({ page, mount }) => {
         await mountAccount(mount, page, 'grid');
@@ -492,7 +492,7 @@ test.describe('[login-window] signing in', () => {
         await expect(detailsToggle(page)).toBeVisible();
         await expect(retryButton(page)).toBeVisible();
         await expect(switchConfirm(page)).toHaveCount(0);
-        // 没读到账号：不算登录上（账户 store 记下这一次没读成，平台那一行仍是未登录），也不切过去。
+        // 沒讀到賬號：不算登入上（賬戶 store 記下這一次沒讀成，平臺那一行仍是未登入），也不切過去。
         expect(await accountStatus(page, ACCOUNT_GAMMA)).toBe('error');
         await expect(platformRow(page, ACCOUNT_GAMMA)).toContainText('Not signed in');
         expect(await activeProvider(page)).toBe(ACCOUNT_ALPHA);
@@ -502,7 +502,7 @@ test.describe('[login-window] signing in', () => {
     test('[login-window] several sign-in methods: no QR before a choice, one live session across choices', async ({ page }) => {
         await GRID_DRIVER.selectProvider(page, ACCOUNT_QUILL);
         await expect(loginDialog(page)).toBeVisible();
-        // 步骤一：占位框，不要码，没有重试。
+        // 步驟一：佔位框，不要碼，沒有重試。
         await expect(headline(page)).toHaveText(HEADLINE.chooseMethod);
         await expect(loginDialog(page).getByText('Pick a sign-in method to generate the QR code')).toBeVisible();
         await expect.poll(() => countCalls(page, 'resolve-methods', ACCOUNT_QUILL)).toBe(1);
@@ -515,12 +515,12 @@ test.describe('[login-window] signing in', () => {
         await expect.poll(() => calls(page, 'create', ACCOUNT_QUILL)).toEqual([expect.objectContaining({ methodId: 'qq' })]);
         const first = await lastKey(page, ACCOUNT_QUILL);
         await expectQrKey(page, first);
-        // 选了之后登录方式还留着，可以再换。
+        // 選了之後登入方式還留著，可以再換。
         await expect(methodButton(page, 'QQ scan')).toHaveAttribute('aria-pressed', 'true');
         await expect(methodButton(page, 'WeChat scan')).toHaveAttribute('aria-pressed', 'false');
         await expectWaitingForScan(page, ACCOUNT_QUILL);
 
-        // 换方式：旧会话按自己的 provider 取消，再要新码；任何时候只有一个活跃会话。
+        // 換方式：舊會話按自己的 provider 取消，再要新碼；任何時候只有一個活躍會話。
         await methodButton(page, 'WeChat scan').click();
         await expect.poll(() => calls(page, 'create', ACCOUNT_QUILL)).toHaveLength(2);
         const second = await lastKey(page, ACCOUNT_QUILL);
@@ -528,7 +528,7 @@ test.describe('[login-window] signing in', () => {
         await expect.poll(() => calls(page, 'cancel')).toEqual([expect.objectContaining({ providerId: ACCOUNT_QUILL, key: first })]);
         await expectQrKey(page, second);
 
-        // 后端报过期（没扫过）：不算失败，没有详情；重试沿用已选的方式，并取消过期的那个会话。
+        // 後端報過期（沒掃過）：不算失敗，沒有詳情；重試沿用已選的方式，並取消過期的那個會話。
         await scriptQr(page, ACCOUNT_QUILL, ['expired']);
         await expect(headline(page)).toHaveText(HEADLINE.expired);
         await expect(detailsToggle(page)).toHaveCount(0);
@@ -544,21 +544,21 @@ test.describe('[login-window] signing in', () => {
     });
 
     test('[login-window] choosing another platform stops the previous session first, keyed to the provider that started it', async ({ page }) => {
-        // 先给 gamma 要了码，再在平台那一列选 quill（多方式，停在选方式、不要码）。
+        // 先給 gamma 要了碼，再在平臺那一列選 quill（多方式，停在選方式、不要碼）。
         await GRID_DRIVER.selectProvider(page, ACCOUNT_GAMMA);
         await expectWaitingForScan(page, ACCOUNT_GAMMA);
         const key = await lastKey(page, ACCOUNT_GAMMA);
         await GRID_DRIVER.selectProvider(page, ACCOUNT_QUILL);
-        // 单一在途登录：开始新的登录时先停掉旧会话——取消的是 gamma 的会话、交给 gamma，而不是等到关窗。
+        // 單一在途登入：開始新的登入時先停掉舊會話——取消的是 gamma 的會話、交給 gamma，而不是等到關窗。
         await expect.poll(() => calls(page, 'cancel')).toEqual([expect.objectContaining({ providerId: ACCOUNT_GAMMA, key })]);
         await expect(loginDialog(page).getByText('Pick a sign-in method to generate the QR code')).toBeVisible();
         expect(await countCalls(page, 'create', ACCOUNT_QUILL)).toBe(0);
-        // 旧会话停了就不再轮询。
+        // 舊會話停了就不再輪詢。
         const checks = await countCalls(page, 'check', ACCOUNT_GAMMA);
         await page.waitForTimeout(2_500);
         expect(await countCalls(page, 'check', ACCOUNT_GAMMA)).toBe(checks);
 
-        // 关窗时没有活着的会话可取消：取消记录仍只有 gamma 那一条。
+        // 關窗時沒有活著的會話可取消：取消記錄仍只有 gamma 那一條。
         await closeLogin(page);
         await expect(loginDialog(page)).toHaveCount(0);
         await page.waitForTimeout(300);
@@ -581,7 +581,7 @@ test.describe('[login-window] QR lifetime', () => {
         await expect.poll(() => calls(page, 'cancel')).toEqual([expect.objectContaining({ providerId: ACCOUNT_GAMMA, key })]);
         await expect(retryButton(page)).toBeVisible();
         await expect(detailsToggle(page)).toHaveCount(0);
-        // 到点即停：之后不再轮询。
+        // 到點即停：之後不再輪詢。
         const checks = await countCalls(page, 'check');
         await page.waitForTimeout(2_500);
         expect(await countCalls(page, 'check')).toBe(checks);
@@ -594,7 +594,7 @@ test.describe('[login-window] QR lifetime', () => {
     });
 
     test('[login-window] expiring after a scan counts as a failure and offers diagnostics', async ({ page }) => {
-        // TTL 计时：第一次轮询（约 2 秒）报已扫码，3.5 秒到点。
+        // TTL 計時：第一次輪詢（約 2 秒）報已掃碼，3.5 秒到點。
         await setQrTtl(page, ACCOUNT_GAMMA, 3_500);
         await scriptQr(page, ACCOUNT_GAMMA, ['scanned']);
         await GRID_DRIVER.selectProvider(page, ACCOUNT_GAMMA);
@@ -602,7 +602,7 @@ test.describe('[login-window] QR lifetime', () => {
         await expect(headline(page)).toHaveText(HEADLINE.scanned);
         await expect(headline(page)).toHaveText(HEADLINE.expiredAfterScan);
         await expect(loginDialog(page).getByText(HEADLINE.expired, { exact: true })).toBeVisible();
-        // 扫过码才过期算失败：有详情，展开是这一次的事实和复制诊断。
+        // 掃過碼才過期算失敗：有詳情，展開是這一次的事實和複製診斷。
         await expect(detailsToggle(page)).toBeVisible();
         await expect(diagnosticsButton(page)).toHaveCount(0);
         await detailsToggle(page).click();
@@ -610,7 +610,7 @@ test.describe('[login-window] QR lifetime', () => {
         await expect(diagnosticsButton(page)).toBeVisible();
         expect((await calls(page, 'cancel')).map(call => call.key)).toEqual([key]);
 
-        // 后端报的过期同理：扫过才算失败。
+        // 後端報的過期同理：掃過才算失敗。
         await setQrTtl(page, ACCOUNT_GAMMA, null);
         await scriptQr(page, ACCOUNT_GAMMA, ['scanned', 'expired']);
         await retryButton(page).click();
@@ -626,22 +626,22 @@ test.describe('[login-window] failures and diagnostics', () => {
         await mountAccount(mount, page, 'grid');
     });
 
-    // 各平台的扫码失败走同一套规则（对照组 gamma，QQ 不例外）：标题说是哪一种情况，「Details」下面是事实、自检结论、
-    // 复制诊断与反馈。失败后由会话自动跑一次自检。
+    // 各平臺的掃碼失敗走同一套規則（對照組 gamma，QQ 不例外）：標題說是哪一種情況，「Details」下面是事實、自檢結論、
+    // 複製診斷與意見回饋。失敗後由會話自動跑一次自檢。
     test('[login-window] a failure the platform asks to wait on holds the retry until the wait ends', async ({ page }) => {
-        // 用户在手机上取消：平台报错并要求等一会儿（探针缩短到 ACCOUNT_CANCEL_COOLDOWN_MS）才能再要码。
+        // 使用者在手機上取消：平臺報錯並要求等一會兒（探針縮短到 ACCOUNT_CANCEL_COOLDOWN_MS）才能再要碼。
         await scriptQr(page, ACCOUNT_GAMMA, ['canceled']);
         await GRID_DRIVER.selectProvider(page, ACCOUNT_GAMMA);
         await expect(headline(page)).toHaveText(`${shortName(ACCOUNT_GAMMA)}: try again later`);
-        // 平台的原话引在标题下面。
+        // 平臺的原話引在標題下面。
         await expect(loginDialog(page).getByText('probe: canceled on device', { exact: true })).toBeVisible();
-        // 等的时候重试是一个倒数的占位，不是按钮；这期间不要码。
+        // 等的時候重試是一個倒數的佔位，不是按鈕；這期間不要碼。
         const countdown = loginDialog(page).getByText(/^Try again in \d+ s$/);
         await expect(countdown).toBeVisible();
         await expect(retryButton(page)).toHaveCount(0);
         expect(await countCalls(page, 'create', ACCOUNT_GAMMA)).toBe(1);
 
-        // 等完：倒数换成重试按钮。
+        // 等完：倒數換成重試按鈕。
         await expect(retryButton(page)).toBeVisible({ timeout: ACCOUNT_CANCEL_COOLDOWN_MS + 2_000 });
         await expect(countdown).toHaveCount(0);
         expect(await countCalls(page, 'create', ACCOUNT_GAMMA)).toBe(1);
@@ -665,14 +665,14 @@ test.describe('[login-window] failures and diagnostics', () => {
         await expect(headline(page)).toHaveText(HEADLINE.failed);
         await expect(retryButton(page)).toBeVisible();
         await expect(detailsToggle(page)).toBeVisible();
-        // 复制 QQ 的诊断报告：换掉剪贴板写入，读回写进去的内容。
+        // 複製 QQ 的診斷報告：換掉剪貼簿寫入，讀回寫進去的內容。
         await captureClipboard(page);
         await detailsToggle(page).click();
         await diagnosticsButton(page).click();
         await expect.poll(() => copiedText(page)).toContain('### Folia QR login diagnostics');
         expect(await copiedText(page)).toContain(`provider: ${ACCOUNT_QQ}`);
 
-        // 重试后新会话失败同样给诊断。
+        // 重試後新會話失敗同樣給診斷。
         await scriptQr(page, ACCOUNT_QQ, ['error']);
         await retryButton(page).click();
         await expect.poll(() => countCalls(page, 'create', ACCOUNT_QQ)).toBe(2);
@@ -687,18 +687,18 @@ test.describe('[login-window] failures and diagnostics', () => {
         await expect(headline(page)).toHaveText(HEADLINE.failed);
         await expect.poll(() => countCalls(page, 'self-check', ACCOUNT_GAMMA)).toBe(1);
 
-        // 详情一开始收着：展开之后才有自检结论、复制与反馈。
+        // 詳情一開始收著：展開之後才有自檢結論、複製與意見回饋。
         const verdict = loginDialog(page).getByText(/The connection to the Gamma servers was cut during the encryption handshake \(probe\.example 203\.0\.113\.7 \(IPv4\): ECONNRESET\)/);
         await expect(detailsToggle(page)).toHaveAttribute('aria-expanded', 'false');
         await expect(diagnosticsButton(page)).toHaveCount(0);
         await detailsToggle(page).click();
         await expect(loginDialog(page).getByText('Automatic check', { exact: true })).toBeVisible();
         await expect(verdict).toBeVisible();
-        // 官方构建、不是一开始就失败：照常去 GitHub 反馈。
+        // 官方建置、不是一開始就失敗：照常去 GitHub 意見回饋。
         await expect(loginDialog(page).getByRole('button', { name: 'Report on GitHub' })).toBeVisible();
         expect(await countCalls(page, 'self-check', ACCOUNT_GAMMA)).toBe(1);
 
-        // 报告里带着同一个结论与逐层的结果。
+        // 報告裡帶著同一個結論與逐層的結果。
         await captureClipboard(page);
         await diagnosticsButton(page).click();
         await expect.poll(() => copiedText(page)).toContain('verdict: tls-reset');
@@ -731,7 +731,7 @@ test.describe('[login-window] NetEase backend', () => {
             error: 'probe: xeapi key missing',
         }));
 
-        // 只有网易带着本地服务：别的平台照常出码。
+        // 只有網易帶著本地服務：別的平臺照常出碼。
         await GRID_DRIVER.selectProvider(page, ACCOUNT_GAMMA);
         await expectWaitingForScan(page, ACCOUNT_GAMMA);
         await expect(restartButton(page)).toHaveCount(0);
@@ -741,17 +741,17 @@ test.describe('[login-window] NetEase backend', () => {
         await GRID_DRIVER.selectProvider(page, ACCOUNT_NETEASE);
         await expect(loginDialog(page)).toHaveAccessibleName(`Log in to ${shortName(ACCOUNT_NETEASE)}`);
         await expect(headline(page)).toHaveText(serviceDown);
-        // 平台没说话时引本地服务自己的错误原话。
+        // 平臺沒說話時引本地服務自己的錯誤原話。
         await expect(loginDialog(page).getByText('probe: xeapi key missing')).toBeVisible();
         await expect(restartButton(page)).toHaveText('Restart backend');
-        // 要码照常发出（后端没起来所以失败）：重试被「重启后端」换掉，诊断照样给——
-        // 报告里有拉起的每一步与错误原文，重启解决不了时用户可以直接反馈。
+        // 要碼照常發出（後端沒起來所以失敗）：重試被「重啟後端」換掉，診斷照樣給——
+        // 報告裡有拉起的每一步與錯誤原文，重啟解決不了時使用者可以直接意見回饋。
         await expect.poll(() => countCalls(page, 'create', ACCOUNT_NETEASE)).toBe(1);
         await expect(retryButton(page)).toHaveCount(0);
         await expect(detailsToggle(page)).toBeVisible();
         await expect(qrImage(page)).toHaveCount(0);
 
-        // 重启失败：故障留着，不要码。
+        // 重啟失敗：故障留著，不要碼。
         await page.evaluate(() => window.__accountProbe!.setBackendRestart('error', 300));
         await restartButton(page).click();
         await expect.poll(() => countCalls(page, 'backend-restart')).toBe(1);
@@ -760,7 +760,7 @@ test.describe('[login-window] NetEase backend', () => {
         await expect(headline(page)).toHaveText(serviceDown);
         expect(await countCalls(page, 'create', ACCOUNT_NETEASE)).toBe(1);
 
-        // 重启成功：故障消失，自动要码。
+        // 重啟成功：故障消失，自動要碼。
         await page.evaluate(() => window.__accountProbe!.setBackendRestart('running', 600));
         await restartButton(page).click();
         await expect(restartButton(page)).toHaveText('Restarting…');
@@ -773,8 +773,8 @@ test.describe('[login-window] NetEase backend', () => {
     });
 });
 
-// 登录窗口挂在首页外面（App 最外层，探针照着挂），登录会话在账户 controller 里（宿主持有，换 suite 不重建）：
-// 换 suite 只换首页，窗口与会话都留着。TUI 没有自己的登录框；切换不先问，哪个 suite 都不出确认框。
+// 登入視窗掛在首頁外面（App 最外層，探針照著掛），登入會話在賬戶 controller 裡（宿主持有，換 suite 不重建）：
+// 換 suite 只換首頁，視窗與會話都留著。TUI 沒有自己的登入框；切換不先問，哪個 suite 都不出確認框。
 test.describe('[switch] grid and TUI share the login window', () => {
     test.beforeEach(async ({ page, mount }) => {
         await mountAccount(mount, page, 'grid');
@@ -784,7 +784,7 @@ test.describe('[switch] grid and TUI share the login window', () => {
         await setSuite(page, 'tui');
         await expect(switcher(page)).toHaveCount(0);
 
-        // 登录：TUI 的平台列表打开共用的登录窗口（有平台那一列，不是 TUI 自己的登录框），扫码确认后直接切到登录的平台。
+        // 登入：TUI 的平臺列表開啟共用的登入視窗（有平臺那一列，不是 TUI 自己的登入框），掃碼確認後直接切到登入的平臺。
         await scriptQr(page, ACCOUNT_GAMMA, ['scanned', 'confirmed']);
         await TUI_DRIVER.selectProvider(page, ACCOUNT_GAMMA);
         await expect(loginDialog(page)).toBeVisible();
@@ -798,7 +798,7 @@ test.describe('[switch] grid and TUI share the login window', () => {
         expect((await calls(page, 'switch-cleanup')).map(call => call.providerId)).toEqual([ACCOUNT_GAMMA]);
         expect(await accountStatus(page, ACCOUNT_GAMMA)).toBe('authenticated');
 
-        // 切换（直接调 controller）：不问，直接切过去，离开旧平台一次。
+        // 切換（直接調 controller）：不問，直接切過去，離開舊平臺一次。
         await requestSwitch(page, ACCOUNT_ALPHA);
         await expect.poll(() => switchResult(page)).toBe('switched');
         await expectSwitchedWithoutAsking(page, ACCOUNT_ALPHA);
@@ -813,7 +813,7 @@ test.describe('[switch] grid and TUI share the login window', () => {
         const key = await lastKey(page, ACCOUNT_GAMMA);
         await expectQrKey(page, key);
 
-        // 换到 TUI：网格首页卸载，登录窗口留着，还是同一个二维码会话，不取消、不重新要码。
+        // 換到 TUI：網格首頁解除安裝，登入視窗留著，還是同一個二維碼會話，不取消、不重新要碼。
         await setSuite(page, 'tui');
         await expect(switcher(page)).toHaveCount(0);
         await expect(platformRow(page, ACCOUNT_GAMMA)).toHaveAttribute('aria-selected', 'true');
@@ -821,13 +821,13 @@ test.describe('[switch] grid and TUI share the login window', () => {
         expect(await countCalls(page, 'cancel', ACCOUNT_GAMMA)).toBe(0);
         expect(await countCalls(page, 'create', ACCOUNT_GAMMA)).toBe(1);
 
-        // 回到网格：会话仍是同一个。
+        // 回到網格：會話仍是同一個。
         await setSuite(page, 'grid');
         await expect(loginDialog(page)).toBeVisible();
         await expectQrKey(page, key);
         expect(await countCalls(page, 'cancel', ACCOUNT_GAMMA)).toBe(0);
 
-        // 再到 TUI 扫码确认：直接切到登录的平台；整个过程只有一次要码、没有取消。
+        // 再到 TUI 掃碼確認：直接切到登入的平臺；整個過程只有一次要碼、沒有取消。
         await setSuite(page, 'tui');
         await expectQrKey(page, key);
         await scriptQr(page, ACCOUNT_GAMMA, ['confirmed']);
@@ -840,17 +840,17 @@ test.describe('[switch] grid and TUI share the login window', () => {
 });
 
 test.describe('[bravais] the seam account entry opens the shared login window', () => {
-    // 按首页窄缝写的：视口钉在宽信息条的阈值以下（宽信息条的腰封见 bravaisHomeWide.spec.ts）。
+    // 按首頁窄縫寫的：視口釘在寬資訊條的閾值以下（寬資訊條的腰封見 bravaisHomeWide.spec.ts）。
     test.use({ viewport: BRAVAIS_NARROW_SEAM_VIEWPORT });
     test.beforeEach(async ({ page, mount }) => {
         await mountAccount(mount, page, 'grid');
         await page.evaluate(() => window.__accountProbe!.setSuite('bravais'));
-        // bravais 的首页与 stage 是 lazy chunk：等墙上出现首页层。
+        // bravais 的首頁與 stage 是 lazy chunk：等牆上出現首頁層。
         await expect(bravaisStage(page)).toHaveAttribute('data-bravais-layer', /^home:/);
     });
 
-    // fb3 / fb8：未登录时首页窄缝里只有一个「连接在线平台」入口：连接图标 + 文案，状态只在可访问名里；
-    // 「先搜几首喜欢的歌试试看」那行在 bravais 里不显示。点了打开登录窗口，不替用的人选平台。
+    // fb3 / fb8：未登入時首頁窄縫裡只有一個「連線線上平臺」入口：連線圖示 + 文案，狀態只在可訪問名裡；
+    // 「先搜幾首喜歡的歌試試看」那行在 bravais 裡不顯示。點了開啟登入視窗，不替用的人選平臺。
     test('[bravais] signed out, the seam shows one connect entry that opens the login window without a platform', async ({ page }) => {
         await setActive(page, ACCOUNT_GAMMA);
         await expect(bravaisSwitcher(page)).toHaveAttribute('data-bravais-account', 'guest');
@@ -862,14 +862,14 @@ test.describe('[bravais] the seam account entry opens the shared login window', 
 
         await bravaisConnect(page).click();
         await expect(loginWindowPlatforms(page)).toBeVisible();
-        // 不替用的人选平台：没有哪一行被选中，也没有开始登录。
+        // 不替用的人選平臺：沒有哪一行被選中，也沒有開始登入。
         await expect(loginWindowPlatforms(page).locator('[role="option"][aria-selected="true"]')).toHaveCount(0);
         expect(await countCalls(page, 'create')).toBe(0);
     });
 });
 
-// 宽信息条（视口 ≥ 1100px，默认 1440）：没登录时入口是横跨书背与目录页的腰封（「连接在线平台」+ 平台 · 未登录），
-// 在线与 Folia 页签都有；点了一样打开登录窗口、不替用的人选平台。
+// 寬資訊條（視口 ≥ 1100px，預設 1440）：沒登入時入口是橫跨書背與目錄頁的腰封（「連線線上平臺」+ 平臺 · 未登入），
+// 線上與 Folia 頁籤都有；點了一樣開啟登入視窗、不替用的人選平臺。
 test.describe('[bravais] the wide seam shows the connect obi when signed out', () => {
     test.beforeEach(async ({ page, mount }) => {
         await mountAccount(mount, page, 'grid');
@@ -883,7 +883,7 @@ test.describe('[bravais] the wide seam shows the connect obi when signed out', (
         await expect(obi).toHaveAttribute('data-bravais-account', 'guest');
         await expect(bravaisConnect(page)).toHaveAccessibleName(/^Connect a streaming service · .+ · Not signed in$/);
         await expect(bravaisConnect(page)).toContainText('Connect a streaming service');
-        // 横跨两栏：和整条信息条一样宽。
+        // 橫跨兩欄：和整條資訊條一樣寬。
         const seamBox = (await page.locator('[data-library-stage="bravais"] [data-bravais-seam]').boundingBox())!;
         const obiBox = (await obi.boundingBox())!;
         expect(Math.abs(obiBox.width - seamBox.width)).toBeLessThanOrEqual(1);
@@ -918,8 +918,8 @@ test.describe('account tab', () => {
         await expect.poll(() => accountStatus(page, ACCOUNT_ALPHA)).toBe('anonymous');
     });
 
-    // A0 记下的缺陷：AccountTab 的非网易登出直接 omni.logout + clearAccount，绕过了平台注入的 per-provider 登出
-    // （酷狗的 clearAuthState 等），与切换器的登出路径不一致。A4 让 AccountTab 改走账户 controller 的 logout 后转正。
+    // A0 記下的缺陷：AccountTab 的非網易登出直接 omni.logout + clearAccount，繞過了平臺注入的 per-provider 登出
+    // （酷狗的 clearAuthState 等），與切換器的登出路徑不一致。A4 讓 AccountTab 改走賬戶 controller 的 logout 後轉正。
     test('[account-tab] non-NetEase logout runs that provider\'s injected logout, like the switcher', async ({ page }) => {
         await page.evaluate(() => window.__accountProbe!.showAccountTab(true));
         await accountTab(page).getByRole('button', { name: 'Logout' }).click();

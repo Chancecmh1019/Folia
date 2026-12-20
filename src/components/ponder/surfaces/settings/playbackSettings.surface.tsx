@@ -21,17 +21,17 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/settings/playbackSettings.surface.tsx
-// 播放与交互那几组设置：过渡与自动混音、本地文件夹监视、加入队列的默认行为、
-// 歌词来源、网格上的 S 归谁、音频增益。
+// 播放與互動那幾組設定：過渡與自動混音、本地資料夾監視、加入佇列的預設行為、
+// 歌詞來源、網格上的 S 歸誰、音訊增益。
 //
-// 放一个文件，因为它们是同一类形状 —— 分组标题加一张卡，卡里几行开关和分段选项。
-// 形状本身来自 ponderSettingsParts；各拆一个文件只会多出五个几十行的模块。
+// 放一個檔案，因為它們是同一類形狀 —— 分組標題加一張卡，卡里幾行開關和分段選項。
+// 形狀本身來自 ponderSettingsParts；各拆一個檔案只會多出五個幾十行的模組。
 
 /**
- * 过渡与自动混音。
+ * 過渡與自動混音。
  *
- * 要讲的是那枚徽章：选中 automix 不等于它真的在跑 —— 缺条件时会悄悄退回淡化，
- * 而唯一的提示就是「过渡模式」那一行两段左边那一小块字变成「已退回淡化」。
+ * 要講的是那枚徽章：選中 automix 不等於它真的在跑 —— 缺條件時會悄悄退回淡化，
+ * 而唯一的提示就是「過渡模式」那一行兩段左邊那一小塊字變成「已退回淡化」。
  */
 const PonderTransitionSettingsSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-transition-settings-structure>
@@ -41,7 +41,7 @@ const PonderTransitionSettingsSurface: React.FC<SurfaceProps> = ({ accent, line,
                 <span className="absolute inset-x-0 top-[16%] h-px" style={{ backgroundColor: outline }} />
             </div>
             <ToggleRow marker="data-ponder-transition-enable" rect={T.enable} line={line} accent={accent} withDesc={false} on />
-            {/* 「过渡模式」一行：左边名字，右端先是状态徽章，再是淡化 / 自动混音两段。 */}
+            {/* 「過渡模式」一行：左邊名字，右端先是狀態徽章，再是淡化 / 自動混音兩段。 */}
             <span className="rounded-full" style={{ ...relativeRectStyle(T.modeLabel), backgroundColor: line }} />
             <span className="rounded-lg" style={{ ...relativeRectStyle(T.modeTrack), backgroundColor: line }} />
             <Segment marker="data-ponder-transition-crossfade" rect={T.modeCrossfade} outline={outline} accent={accent} />
@@ -64,7 +64,7 @@ const PonderTransitionSettingsSurface: React.FC<SurfaceProps> = ({ accent, line,
                 </span>
             </div>
 
-            {/* automix 缺条件时那条提示，右端一颗就地开启歌曲缓存的按钮。 */}
+            {/* automix 缺條件時那條提示，右端一顆就地開啟歌曲快取的按鈕。 */}
             <div
                 data-ponder-transition-notice
                 className="flex items-center gap-[4%] rounded-xl px-[4%]"
@@ -88,10 +88,10 @@ const PonderTransitionSettingsSurface: React.FC<SurfaceProps> = ({ accent, line,
 );
 
 /**
- * 本地文件夹监视。
+ * 本地資料夾監視。
  *
- * 开关打开之后才展开监视列表，而列表里每一行的图标有两种：正常的眼睛，和警告的三角 ——
- * 后者意味着这个文件夹的监视已经失效，但不点开看根本分辨不出来。
+ * 開關開啟之後才展開監視列表，而列表裡每一行的圖示有兩種：正常的眼睛，和警告的三角 ——
+ * 後者意味著這個資料夾的監視已經失效，但不點開看根本分辨不出來。
  */
 const PonderLibraryWatchSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-library-watch-structure>
@@ -101,7 +101,7 @@ const PonderLibraryWatchSurface: React.FC<SurfaceProps> = ({ accent, line, outli
             <ToggleRow marker="data-ponder-watch-enable" rect={W.enable} line={line} accent={accent} />
         </PonderSurfaceBase>
 
-        {/* 打开之后下面才长出监视列表、上次扫描时间和重新检查。 */}
+        {/* 開啟之後下面才長出監視列表、上次掃描時間和重新檢查。 */}
         <PonderSurfaceStateLayer state="watch-on" registerStateNode={registerStateNode}>
             <ToggleRow marker="data-ponder-watch-enable-on" rect={W.enable} line={line} accent={accent} on />
             <div data-ponder-watch-roots className="flex flex-col justify-evenly" style={relativeRectStyle(W.roots)}>
@@ -137,7 +137,7 @@ const PonderLibraryWatchSurface: React.FC<SurfaceProps> = ({ accent, line, outli
     </div>
 );
 
-/** 加入队列的默认位置：一行，左边名字，右端两段。 */
+/** 加入佇列的預設位置：一行，左邊名字，右端兩段。 */
 const PonderQueueSettingsSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-queue-settings-structure>
         <PonderSurfaceBase registerStateNode={registerStateNode}>
@@ -151,7 +151,7 @@ const PonderQueueSettingsSurface: React.FC<SurfaceProps> = ({ accent, line, outl
     </div>
 );
 
-/** 歌词来源：自动择优开关、本地 / 在线优先两段、全局时间偏移入口。 */
+/** 歌詞來源：自動擇優開關、本地 / 線上優先兩段、全域性時間偏移入口。 */
 const PonderLyricsSourceSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-lyrics-source-structure>
         <PonderSurfaceBase registerStateNode={registerStateNode}>
@@ -180,7 +180,7 @@ const PonderLyricsSourceSurface: React.FC<SurfaceProps> = ({ accent, line, outli
     </div>
 );
 
-/** 快捷操作 · 海报墙：向左滑动打开（两段），下面是 S 归谁的那一行开关。 */
+/** 快捷操作 · 海報牆：向左滑動開啟（兩段），下面是 S 歸誰的那一行開關。 */
 const PonderGridHotkeySurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-grid-hotkey-structure>
         <PonderSurfaceBase registerStateNode={registerStateNode}>
@@ -194,7 +194,7 @@ const PonderGridHotkeySurface: React.FC<SurfaceProps> = ({ accent, line, outline
             <ToggleRow marker="data-ponder-grid-hotkey-toggle" rect={H.toggle} line={line} accent={accent} />
         </PonderSurfaceBase>
 
-        {/* 打开之后 S 改归命令窗口；其余字符还是进筛选框。 */}
+        {/* 開啟之後 S 改歸命令視窗；其餘字元還是進篩選框。 */}
         <PonderSurfaceStateLayer state="hotkey-on" registerStateNode={registerStateNode}>
             <ToggleRow marker="data-ponder-grid-hotkey-toggle-on" rect={H.toggle} line={line} accent={accent} on />
         </PonderSurfaceStateLayer>
@@ -202,10 +202,10 @@ const PonderGridHotkeySurface: React.FC<SurfaceProps> = ({ accent, line, outline
 );
 
 /**
- * 音频增益（ReplayGain）：一行，左边名字，右端关闭、单曲、专辑三段。
+ * 音訊增益（ReplayGain）：一行，左邊名字，右端關閉、單曲、專輯三段。
  *
- * 结果层画的是控制面板来源页上那一小块同名控件 —— 同一个值的另一处开关。两处摆在
- * 同一张图上才说得清「改一处两处都变」；各画一张图就又成了两个互不相干的设置。
+ * 結果層畫的是控制面板來源頁上那一小塊同名控制元件 —— 同一個值的另一處開關。兩處擺在
+ * 同一張圖上才說得清「改一處兩處都變」；各畫一張圖就又成了兩個互不相干的設定。
  */
 const PonderReplayGainSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-replay-gain-structure>
@@ -223,11 +223,11 @@ const PonderReplayGainSurface: React.FC<SurfaceProps> = ({ accent, line, outline
             ))}
         </PonderSurfaceBase>
 
-        {/* 控制面板来源页上那一小块：同样三选一，外加这首歌自己那串 T / A 分贝。 */}
+        {/* 控制面板來源頁上那一小塊：同樣三選一，外加這首歌自己那串 T / A 分貝。 */}
         <PonderSurfaceStateLayer state="panel-mirror" registerStateNode={registerStateNode} replaces>
-            {/* 分贝那一行和三选一的几何都是「相对 panelTab」的，所以要画在这个框**里面**；
-                摆到外面去就按整块面板算，两块都会比这一小格还宽。
-                描边走 inset box-shadow：1px 的 border 会把里面的百分比整体挪掉 1px。 */}
+            {/* 分貝那一行和三選一的幾何都是「相對 panelTab」的，所以要畫在這個框**裡面**；
+                擺到外面去就按整塊面板算，兩塊都會比這一小格還寬。
+                描邊走 inset box-shadow：1px 的 border 會把裡面的百分比整體挪掉 1px。 */}
             <div
                 data-ponder-replay-gain-panel
                 className="rounded-2xl"

@@ -7,7 +7,7 @@ import { createFoliaPlaylistFromLocalSongs } from './foliaPlaylistService';
 
 // src/services/foliaPlaylist/foliaPlaylistM3u.ts
 // Parses, matches, imports, and exports portable M3U playlists for the indexed local library.
-// M3U 只装得下本地文件：导入建出来的歌单全是本地歌；导出只写歌单里本地歌的条目，别的来源的跳过并报出跳过了几首。
+// M3U 只裝得下本地檔案：匯入建出來的歌單全是本地歌；匯出只寫歌單裡本地歌的條目，別的來源的跳過並報出跳過了幾首。
 
 export interface ParsedM3uPlaylist {
     name?: string;
@@ -199,7 +199,7 @@ const getExportPath = (song: LocalSong, sharedRoot: string | null): string => {
 export interface FoliaPlaylistM3uExport {
     content: string;
     exportedCount: number;
-    /** 没写进去的条目：别的来源的歌，和曲库里找不到的本地歌。 */
+    /** 沒寫進去的條目：別的來源的歌，和曲庫裡找不到的本地歌。 */
     skippedCount: number;
 }
 
@@ -233,7 +233,7 @@ export const serializeFoliaPlaylistToM3u8 = (
     };
 };
 
-/** 下载歌单的 .m3u8；返回写进去几首、跳过了几首。 */
+/** 下載歌單的 .m3u8；返回寫進去幾首、跳過了幾首。 */
 export const downloadFoliaPlaylistM3u8 = (playlist: FoliaPlaylist, localSongs: LocalSong[]): FoliaPlaylistM3uExport => {
     const exported = serializeFoliaPlaylistToM3u8(playlist, localSongs);
     const blob = new Blob([exported.content], { type: 'application/vnd.apple.mpegurl;charset=utf-8' });

@@ -38,27 +38,27 @@ import type { HomeBatchAction, HomeHiddenView, HomeTabKey } from '../../dev/prob
 import '../../dev/probes/homeBehavior/probeApi';
 
 // test/component/homeBehavior.spec.ts
-// 首页与目录（GridMap）的行为回归闸门（Library Core P3 期间每一步都跑，和 libraryBehavior 一起）。
+// 首頁與目錄（GridMap）的行為迴歸閘門（Library Core P3 期間每一步都跑，和 libraryBehavior 一起）。
 //
-// 断言的是语义：宿主收到的集合描述（provider-aware key）、上游请求账、播放 / 入队回调、本地曲库服务调用账
-// （经 serviceStubModule 的转接模块记下）、隐藏表。探针接口（window.__homeProbe）按语义命名，网格与 TUI 首页
-// 各实现一套（网格专属概念——地图、批量面板——在 TUI 上的对应见 dev/probes/homeBehavior/homeProbeApi.ts 的文件头）；
-// 标题前缀为 `[grid]` / `[tui]` / `[bravais]` 的那批用例对三个 suite 各跑一遍（B9 起 bravais 也实现首页；它的对应见
-// dev/probes/homeBehavior/bravaisHomeProbe.ts：墙就是目录，筛选与批量是本地的目录树面板，在线页签没有目录过滤）。`[grid-only]` 的用例点的是网格专属的 DOM
-// （地图按钮、卡片、批量面板按钮、确认框、Escape 阶梯），`[tui-only]` 的按 TUI 的键；`[switch]` 的在两套之间切换。
+// 斷言的是語義：宿主收到的集合描述（provider-aware key）、上游請求賬、播放 / 入隊回撥、本地曲庫服務呼叫賬
+// （經 serviceStubModule 的轉接模組記下）、隱藏表。探針介面（window.__homeProbe）按語義命名，網格與 TUI 首頁
+// 各實現一套（網格專屬概念——地圖、批次面板——在 TUI 上的對應見 dev/probes/homeBehavior/homeProbeApi.ts 的檔案頭）；
+// 標題字首為 `[grid]` / `[tui]` / `[bravais]` 的那批用例對三個 suite 各跑一遍（B9 起 bravais 也實現首頁；它的對應見
+// dev/probes/homeBehavior/bravaisHomeProbe.ts：牆就是目錄，篩選與批次是本地的目錄樹面板，線上頁籤沒有目錄過濾）。`[grid-only]` 的用例點的是網格專屬的 DOM
+// （地圖按鈕、卡片、批次面板按鈕、確認框、Escape 階梯），`[tui-only]` 的按 TUI 的鍵；`[switch]` 的在兩套之間切換。
 //
-// 探针页开着 StrictMode：首页挂载时的请求会出现两次，分页断言看去重后的 offset 序列。
-// test.fixme 记录的是现状缺陷，注释里写明由哪一步转正。
+// 探針頁開著 StrictMode：首頁掛載時的請求會出現兩次，分頁斷言看去重後的 offset 序列。
+// test.fixme 記錄的是現狀缺陷，註釋裡寫明由哪一步轉正。
 //
-// 首页两级页签之后：页的 key 多了 folia（聚合歌单；本地歌单并进了它，本地页签只剩文件夹 / 专辑 / 歌手三个 section）。
-// Folia 组只在两级页签的首页（网格、Bravais）里有，冻结的 TUI 没有这一页——原先在本地「歌单」section 上验证的行为
-// 改到 Folia 页上验证，只对 grid / bravais 跑（hasFolia）；TUI 上那几条只留下与页面无关的断言（存储里的歌单）。
+// 首頁兩級頁籤之後：頁的 key 多了 folia（聚合歌單；本地歌單並進了它，本地頁籤只剩資料夾 / 專輯 / 歌手三個 section）。
+// Folia 組只在兩級頁籤的首頁（網格、Bravais）裡有，凍結的 TUI 沒有這一頁——原先在本地「歌單」section 上驗證的行為
+// 改到 Folia 頁上驗證，只對 grid / bravais 跑（hasFolia）；TUI 上那幾條只留下與頁面無關的斷言（儲存裡的歌單）。
 
 const SUITES = ['grid', 'tui', 'bravais'] as const;
 type Suite = (typeof SUITES)[number];
 const A = PROBE_PROVIDER_A;
 const B = PROBE_PROVIDER_B;
-/** 这套首页有没有 Folia 页（聚合歌单）：网格与 Bravais 有，TUI 没有。 */
+/** 這套首頁有沒有 Folia 頁（聚合歌單）：網格與 Bravais 有，TUI 沒有。 */
 const hasFolia = (suite: Suite) => suite !== 'tui';
 
 const playlistIds = (providerId: string) => HOME_PLAYLIST_FIXTURES[providerId].map(id => ONLINE_FIXTURES[id].collectionId);
@@ -69,7 +69,7 @@ const localFilePath = (index: number) => {
 };
 
 const mountHome = async (mount: (id: string) => Promise<unknown>, page: Page, suite: Suite = 'grid') => {
-    // 本地曲库服务换成转接模块：需要目录句柄的函数走探针替身，其余放行到真实现（都记账）。
+    // 本地曲庫服務換成轉接模組：需要目錄控制程式碼的函式走探針替身，其餘放行到真實現（都記賬）。
     await page.route(LOCAL_MUSIC_SERVICE_ROUTE, route => route.fulfill({
         contentType: 'text/javascript',
         body: buildServiceStubModule(),
@@ -80,12 +80,12 @@ const mountHome = async (mount: (id: string) => Promise<unknown>, page: Page, su
     if (suite !== 'grid') await setSuite(page, suite);
 };
 
-/** 换 suite（与首页上 DEV 浮层同一条路径），等新 suite 的首页挂上、列表交给首页 surface 句柄。 */
+/** 換 suite（與首頁上 DEV 浮層同一條路徑），等新 suite 的首頁掛上、列表交給首頁 surface 控制程式碼。 */
 const setSuite = async (page: Page, suite: Suite) => {
     await page.evaluate(id => window.__homeProbe!.setSuite(id), suite);
     await expect.poll(() => page.evaluate(() => window.__homeProbe!.homeSuite())).toBe(suite);
     await expect(page.locator('[data-library-home="tui"]')).toHaveCount(suite === 'tui' ? 1 : 0);
-    // bravais 的首页与 stage 是 lazy chunk：加载完之前网格的首页还在，等墙上出现首页层。
+    // bravais 的首頁與 stage 是 lazy chunk：載入完之前網格的首頁還在，等牆上出現首頁層。
     await expect(page.locator('[data-library-home="bravais"]')).toHaveCount(suite === 'bravais' ? 1 : 0);
     if (suite === 'bravais') await expect(page.locator('[data-library-stage="bravais"]')).toHaveAttribute('data-bravais-layer', /^home:/);
 };
@@ -151,8 +151,8 @@ const localSongIds = (page: Page) => page.evaluate(() => window.__homeProbe!.loc
 const localPlaylists = (page: Page) => page.evaluate(() => window.__homeProbe!.localPlaylists());
 
 /**
- * 关掉打开的集合，并等集合 surface 真正卸载（AnimatePresence 退场期间同一个 key 再进场会复用旧实例）。
- * 集合层一挂上就可以关（打开后马上关掉不会再留下卡住的透明层，见「closing a collection right after it opened」）。
+ * 關掉開啟的集合，並等集合 surface 真正解除安裝（AnimatePresence 退場期間同一個 key 再進場會複用舊例項）。
+ * 集合層一掛上就可以關（開啟後馬上關掉不會再留下卡住的透明層，見「closing a collection right after it opened」）。
  */
 const closeCollection = async (page: Page) => {
     await expect(page.locator('[data-library-renderer]')).toHaveCount(1);
@@ -160,7 +160,7 @@ const closeCollection = async (page: Page) => {
     await expect(page.locator('[data-library-renderer]')).toHaveCount(0);
 };
 
-/** 打开某个页签 / section 并等列表到位。 */
+/** 開啟某個頁籤 / section 並等列表到位。 */
 const showList = async (page: Page, tab: HomeTabKey, section?: string) => {
     await setTab(page, tab);
     if (section) {
@@ -170,7 +170,7 @@ const showList = async (page: Page, tab: HomeTabKey, section?: string) => {
     await expect.poll(async () => (await items(page)).length).toBeGreaterThan(0);
 };
 
-/** 打开 GridMap 并等它在场；有批量配置时再打开批量面板。 */
+/** 開啟 GridMap 並等它在場；有批次配置時再開啟批次面板。 */
 const showMap = async (page: Page) => {
     await expect.poll(() => openMap(page)).toBe(true);
     await expect.poll(() => isMapOpen(page)).toBe(true);
@@ -183,8 +183,8 @@ const showBatch = async (page: Page) => {
 };
 
 /**
- * 关闭目录：网格是关掉 GridMap（地图退场、会话丢掉，getQuery 变成 null）；TUI 的目录视图一直开着，
- * 关闭就是丢掉会话再打开一个空的（getQuery 是 ''）。bravais 与 TUI 一样（墙一直是目录），另外收起目录树面板。
+ * 關閉目錄：網格是關掉 GridMap（地圖退場、會話丟掉，getQuery 變成 null）；TUI 的目錄檢視一直開著，
+ * 關閉就是丟掉會話再開啟一個空的（getQuery 是 ''）。bravais 與 TUI 一樣（牆一直是目錄），另外收起目錄樹面板。
  */
 const hideMap = async (page: Page) => {
     expect(await closeMap(page)).toBe(true);
@@ -201,8 +201,8 @@ const expectDirectoryClosed = async (page: Page) => {
 };
 
 /**
- * 只作用于焦点那一项的目录命令（隐藏焦点歌单、导入根上的重扫 / 移除、恢复忽略目录）：只有有焦点的目录（TUI）
- * 发布，取决于焦点落在哪一行。语义用例比的是其余的命令（两套 suite 一样）。
+ * 只作用於焦點那一項的目錄命令（隱藏焦點歌單、匯入根上的重掃 / 移除、恢復忽略目錄）：只有有焦點的目錄（TUI）
+ * 釋出，取決於焦點落在哪一行。語義用例比的是其餘的命令（兩套 suite 一樣）。
  */
 const FOCUSED_DIRECTORY_COMMANDS = ['directory-toggle-hidden', 'directory-rescan-root', 'directory-remove-root', 'directory-clear-ignore'];
 const scopeCommands = async (page: Page) => (await directoryCommands(page)).filter(id => !FOCUSED_DIRECTORY_COMMANDS.includes(id));
@@ -223,7 +223,7 @@ test.describe(`[${suite}] online tabs`, () => {
         expect(await scope(page)).toBe(`online:${A}`);
         expect(await distinctPages(page, 'userPlaylists', `${A}:userPlaylists`)).toEqual(['0+50']);
         expect((await requests(page, 'cloudCollection', `${A}:cloud`)).length).toBeGreaterThan(0);
-        // 全部的页（各组的页按页签条的顺序排成一排）：Folia 在最前，只在有 Folia 组的首页里出现。
+        // 全部的頁（各組的頁按頁籤條的順序排成一排）：Folia 在最前，只在有 Folia 組的首頁裡出現。
         expect(await page.evaluate(() => window.__homeProbe!.tabs().map(tab => [tab.key, tab.disabled]))).toEqual([
             ...(hasFolia(suite) ? [['folia', false]] : []),
             ['playlist', false],
@@ -306,11 +306,11 @@ test.describe(`[${suite}] online tabs`, () => {
         expect(await stack(page)).toEqual([]);
     });
 
-    // P3.0 记下的缺陷，P3.5 修复后转正：从首页打开集合后马上关掉（导航栈刚出现就清掉），首屏曲目的提交落在
-    // 退场开始之后，网格右下角的列表按钮（带 exit 的 motion 元素）在集合层退场中途才挂上；framer 把它登记为
-    // 「退场未完成」却不会给它播退场，集合层于是停在 opacity 0、仍是 fixed inset-0 z-[110]，挡住首页。
-    // 现在按钮在父层已退场时不挂（GridListSearchButton）。owned / public / cloud 原先必现，big 首屏慢、不复现；
-    // 本地歌手页（ArtistGridView，专辑到达后挂同一个按钮）也同样复现。
+    // P3.0 記下的缺陷，P3.5 修復後轉正：從首頁開啟集合後馬上關掉（導航棧剛出現就清掉），首屏曲目的提交落在
+    // 退場開始之後，網格右下角的列表按鈕（帶 exit 的 motion 元素）在集合層退場中途才掛上；framer 把它登記為
+    // 「退場未完成」卻不會給它播退場，集合層於是停在 opacity 0、仍是 fixed inset-0 z-[110]，擋住首頁。
+    // 現在按鈕在父層已退場時不掛（GridListSearchButton）。owned / public / cloud 原先必現，big 首屏慢、不復現；
+    // 本地歌手頁（ArtistGridView，專輯到達後掛同一個按鈕）也同樣復現。
     test('closing a collection right after it opened does not leave an invisible layer over the home', async ({ mount, page }) => {
         await mountHome(mount, page, suite);
         for (const id of ['owned', 'public', 'cloud', 'big']) {
@@ -320,7 +320,7 @@ test.describe(`[${suite}] online tabs`, () => {
             await expect(page.locator('[data-library-renderer]'), id).toHaveCount(0);
             expect(await stack(page)).toEqual([]);
         }
-        // 歌手页（ArtistGridView）同理：专辑到达后才挂列表按钮。
+        // 歌手頁（ArtistGridView）同理：專輯到達後才掛列表按鈕。
         await showList(page, 'local', 'artists');
         for (const { id } of (await items(page)).slice(0, 3)) {
             expect(await open(page, id), id).toBe(true);
@@ -330,7 +330,7 @@ test.describe(`[${suite}] online tabs`, () => {
         }
         await setTab(page, 'playlist');
         await expect.poll(() => itemIds(page)).toEqual(['public', 'cloud', 'owned', 'big', 'same']);
-        // 同一个任务里开了就关（集合层与导航栈同一帧出现又清掉）也一样。
+        // 同一個任務裡開了就關（集合層與導航棧同一幀出現又清掉）也一樣。
         await page.evaluate(() => {
             window.__homeProbe!.open('owned');
             window.__homeProbe!.closeCollection();
@@ -338,7 +338,7 @@ test.describe(`[${suite}] online tabs`, () => {
         await expect(page.locator('[data-library-renderer]')).toHaveCount(0);
         expect(await stack(page)).toEqual([]);
         if (suite === 'grid') {
-            // 关掉后马上再打开同一个集合（AnimatePresence 复用正在退场的那层网格）：列表按钮照常在。
+            // 關掉後馬上再開啟同一個集合（AnimatePresence 複用正在退場的那層網格）：列表按鈕照常在。
             expect(await open(page, 'owned')).toBe(true);
             await expect.poll(async () => (await stack(page)).length).toBe(1);
             await page.evaluate(() => window.__homeProbe!.closeCollection());
@@ -373,15 +373,15 @@ test.describe(`[${suite}] provider switch`, () => {
 
         expect(await switchProvider(page, B)).toBe(true);
         await expect.poll(() => itemIds(page)).toEqual(homeFavoriteAlbumIds(B));
-        // A 的首页应答在切换之后才回来（omni 按 provider / generation 丢弃它）；之后列表仍是 B 的。
+        // A 的首頁應答在切換之後才回來（omni 按 provider / generation 丟棄它）；之後列表仍是 B 的。
         await expect.poll(() => requests(page, 'userAlbums', `${A}:userAlbums`), { timeout: 5_000 }).toHaveLength(1);
         await page.waitForTimeout(500);
         expect(await itemIds(page)).toEqual(homeFavoriteAlbumIds(B));
     });
 
-    // P3.0 记下的缺陷，P3.3 修复后转正：原先收藏专辑 / 电台的加载 effect 先于「切 provider 清空」的 effect 执行，
-    // 判断 `favoriteAlbums.length === 0` 时读到的还是上一个 provider 的列表，于是不加载，新 provider 的收藏专辑
-    // 一直不出现。现在两份数据是首页资源（core/home/online/onlineHomeFeeds.service），绑定在同一个 effect 里先换归属再 ensure。
+    // P3.0 記下的缺陷，P3.3 修復後轉正：原先收藏專輯 / 電臺的載入 effect 先於「切 provider 清空」的 effect 執行，
+    // 判斷 `favoriteAlbums.length === 0` 時讀到的還是上一個 provider 的列表，於是不載入，新 provider 的收藏專輯
+    // 一直不出現。現在兩份資料是首頁資源（core/home/online/onlineHomeFeeds.service），繫結在同一個 effect 裡先換歸屬再 ensure。
     test('switching provider after the albums tab has loaded shows the new provider\'s albums', async ({ mount, page }) => {
         await mountHome(mount, page, suite);
         await setTab(page, 'albums');
@@ -391,7 +391,7 @@ test.describe(`[${suite}] provider switch`, () => {
         await expect.poll(() => itemIds(page)).toEqual(homeFavoriteAlbumIds(B));
     });
 
-    // 同一个缺陷的电台版本（P3.3 修复后转正）。
+    // 同一個缺陷的電臺版本（P3.3 修復後轉正）。
     test('switching provider after the radio tab has loaded shows the new provider\'s feed', async ({ mount, page }) => {
         await mountHome(mount, page, suite);
         await setTab(page, 'radio');
@@ -417,7 +417,7 @@ test.describe(`[${suite}] local tab`, () => {
         const folders = await items(page);
         expect(folders.map(item => item.id)).toEqual(HOME_LOCAL_FOLDER_IDS);
         expect(folders.every(item => item.type === 'folder' && !item.hideable)).toBe(true);
-        // 「全部歌曲」作为虚拟条目交给目录（P3.1 起滑条条目保留 isVirtual，删除守卫按它判断）。
+        // 「全部歌曲」作為虛擬條目交給目錄（P3.1 起滑條條目保留 isVirtual，刪除守衛按它判斷）。
         expect(folders.filter(item => item.isVirtual).map(item => item.id)).toEqual([HOME_ALL_SONGS_ID]);
         expect(folders[0].trackIds).toEqual(homeLocalSongIds(HOME_LOCAL_SONGS.map(song => song.index)));
         for (const folder of ['Extra', 'Music/Alpha', 'Music/Alpha/Live', 'Music/Beta']) {
@@ -443,7 +443,7 @@ test.describe(`[${suite}] local tab`, () => {
         await showList(page, 'local', 'artists');
         expect((await items(page)).every(item => item.type === 'artist' && !item.hideable)).toBe(true);
         expect(grouped(await items(page))).toEqual(byField('artist'));
-        // 本地不再有「歌单」这一页（歌单在 Folia 页，见下面的 folia tab）。
+        // 本地不再有「歌單」這一頁（歌單在 Folia 頁，見下面的 folia tab）。
         expect(await setSection(page, 'playlists')).toBe(false);
     });
 
@@ -473,7 +473,7 @@ test.describe(`[${suite}] local tab`, () => {
     });
 });
 
-// 原先本地页签「歌单」section 上的两条（列出歌单、打开歌单）：本地歌单并进了 Folia 聚合歌单，改在 Folia 页上验证。
+// 原先本地頁籤「歌單」section 上的兩條（列出歌單、開啟歌單）：本地歌單並進了 Folia 聚合歌單，改在 Folia 頁上驗證。
 if (hasFolia(suite)) {
 test.describe(`[${suite}] folia tab`, () => {
     test('the Folia tab lists the aggregate playlists with Liked Songs first, without sections', async ({ mount, page }) => {
@@ -481,10 +481,10 @@ test.describe(`[${suite}] folia tab`, () => {
         await showList(page, 'folia');
         expect(await page.evaluate(() => window.__homeProbe!.tab())).toBe('folia');
         expect(await page.evaluate(() => window.__homeProbe!.sections())).toEqual([]);
-        // 歌单的隐藏沿用本地那一个作用域（从本地歌单迁来，卡片 id 没变）。
+        // 歌單的隱藏沿用本地那一個作用域（從本地歌單遷來，卡片 id 沒變）。
         expect(await scope(page)).toBe('local');
         const playlists = await items(page);
-        // 「我喜欢」是自带的收藏歌单（读歌单时自动建出），排在自建歌单前面。
+        // 「我喜歡」是自帶的收藏歌單（讀歌單時自動建出），排在自建歌單前面。
         expect(playlists.map(item => [item.name, item.type, item.hideable])).toEqual([
             ['Liked Songs', 'playlist', true],
             [HOME_LOCAL_PLAYLIST.name, 'playlist', true],
@@ -528,7 +528,7 @@ test.describe(`[${suite}] navidrome tab`, () => {
             ['navi-pl-1', 'playlist', true],
             ['navi-pl-2', 'playlist', true],
         ]);
-        // 「随机」「收藏」是虚拟歌单（P3.3 起带 isVirtual），服务器上的歌单不是。
+        // 「隨機」「收藏」是虛擬歌單（P3.3 起帶 isVirtual），伺服器上的歌單不是。
         expect(playlists.map(item => Boolean(item.isVirtual))).toEqual([true, true, false, false]);
         expect(playlists[0].trackCount).toBe(NAVIDROME_RANDOM_SONGS.length);
         expect(playlists[1].trackCount).toBe(NAVIDROME_STARRED_SONGS.length);
@@ -575,11 +575,11 @@ test.describe(`[${suite}] directory filter`, () => {
         await showList(page, 'local');
         await showMap(page);
         expect(await mapIds(page)).toEqual(HOME_LOCAL_FOLDER_IDS);
-        // 虚拟的「全部歌曲」不是文件夹：地图上没有路径（不按路径匹配、不进目录树的路径规则）。
+        // 虛擬的「全部歌曲」不是資料夾：地圖上沒有路徑（不按路徑匹配、不進目錄樹的路徑規則）。
         const allSongs = (await mapItems(page)).find(item => item.id === HOME_ALL_SONGS_ID);
         expect(allSongs?.isVirtual).toBe(true);
         expect(allSongs?.path).toBeUndefined();
-        // 可见文字不变：描述行仍是名称「All Songs」，不是「Folder」（local-library 截图基线锁着它）。
+        // 可見文字不變：描述行仍是名稱「All Songs」，不是「Folder」（local-library 截圖基線鎖著它）。
         expect(allSongs?.description).toBe('All Songs');
 
         expect(await setQuery(page, 'alpha')).toBe(true);
@@ -590,19 +590,19 @@ test.describe(`[${suite}] directory filter`, () => {
         await expect.poll(() => mapIds(page)).toEqual([]);
         expect(await setQuery(page, '')).toBe(true);
         await expect.poll(() => mapIds(page)).toEqual(HOME_LOCAL_FOLDER_IDS);
-        // 筛选只作用于地图：滑条上的列表不变。
+        // 篩選只作用於地圖：滑條上的列表不變。
         expect(await visibleIds(page)).toEqual(HOME_LOCAL_FOLDER_IDS);
     });
 
     test('closing the map drops the query; reopening starts unfiltered', async ({ mount, page }) => {
         await mountHome(mount, page, suite);
         if (suite === 'bravais') {
-            // 每面墙都注册了当前页过滤（设计稿 §7.6）：在线页签上也能过滤，过滤词是目录会话的 query；关闭目录丢掉它。
+            // 每面牆都註冊了當前頁過濾（設計稿 §7.6）：線上頁簽上也能過濾，過濾詞是目錄會話的 query；關閉目錄丟掉它。
             expect(await setQuery(page, 'owned')).toBe(true);
             await expect.poll(() => mapIds(page)).toEqual(['owned']);
             await hideMap(page);
             expect(await mapIds(page)).toEqual(['public', 'cloud', 'owned', 'big', 'same']);
-            // 本地的目录树面板里是同一个过滤（同一个目录 query）。
+            // 本地的目錄樹面板裡是同一個過濾（同一個目錄 query）。
             await showList(page, 'local');
             await showMap(page);
             expect(await setQuery(page, 'beta')).toBe(true);
@@ -700,7 +700,7 @@ test.describe(`[${suite}] directory batch`, () => {
             .toEqual(homeLocalSongIds([...homeLocalSongsIn('Extra'), ...homeLocalSongsIn('Music/Beta')]));
 
         await hideMap(page);
-        // 新建的歌单出现在 Folia 页（TUI 没有这一页：只看上面存储里的歌单）。
+        // 新建的歌單出現在 Folia 頁（TUI 沒有這一頁：只看上面儲存裡的歌單）。
         if (hasFolia(suite)) {
             await showList(page, 'folia');
             await expect.poll(async () => (await items(page)).map(item => item.name)).toContain('Batch Mix');
@@ -716,7 +716,7 @@ test.describe(`[${suite}] directory batch`, () => {
             expect(await page.evaluate(() => window.__homeProbe!.directoryNodes())).toEqual([]);
             await hideMap(page);
         }
-        // 歌单（Folia 页；TUI 没有这一页）没有批量。
+        // 歌單（Folia 頁；TUI 沒有這一頁）沒有批次。
         if (hasFolia(suite)) {
             await showList(page, 'folia');
             expect(await page.evaluate(() => window.__homeProbe!.batchAvailable())).toBe(false);
@@ -757,7 +757,7 @@ test.describe(`[${suite}] directory batch`, () => {
             { name: 'deleteSongsByIds', args: [homeLocalSongIds([1, 2, 3, 4, 5])] },
         ]);
         await expect.poll(() => localSongIds(page)).toEqual(homeLocalSongIds([6, 7, 8]));
-        // 删掉的子目录在扫描快照里记为忽略，目录树里能「恢复并重扫」。
+        // 刪掉的子目錄在掃描快照裡記為忽略，目錄樹裡能「恢復並重掃」。
         await expect.poll(async () => (await page.evaluate(() => window.__homeProbe!.directoryNodes()))
             .find(node => node.path === 'Music/Alpha')?.ignored).toBe(true);
     });
@@ -823,14 +823,14 @@ test.describe(`[${suite}] directory batch`, () => {
 });
 
 test.describe(`[${suite}] directory commands`, () => {
-    // 目录命令只在目录可交互时出现（网格：GridMap 打开时注册 directory surface；TUI 的目录列表一直注册），
-    // 能不能做与批量面板的按钮同源。
+    // 目錄命令只在目錄可互動時出現（網格：GridMap 開啟時註冊 directory surface；TUI 的目錄列表一直註冊），
+    // 能不能做與批次面板的按鈕同源。
     test('directory commands exist only while the directory is open and follow what the section supports', async ({ mount, page }) => {
         await mountHome(mount, page, suite);
         const closedCommands = suite === 'grid' ? [] : ['directory-manage-hidden'];
         await expect.poll(() => scopeCommands(page)).toEqual(closedCommands);
         await showMap(page);
-        // 在线歌单没有批量，可隐藏：只有「管理隐藏」。
+        // 線上歌單沒有批次，可隱藏：只有「管理隱藏」。
         await expect.poll(() => scopeCommands(page)).toEqual(['directory-manage-hidden']);
         await hideMap(page);
         await expect.poll(() => scopeCommands(page)).toEqual(closedCommands);
@@ -849,7 +849,7 @@ test.describe(`[${suite}] directory commands`, () => {
         await hideMap(page);
         await expect.poll(() => scopeCommands(page)).toEqual(suite === 'grid' ? [] : ['directory-select-all']);
 
-        // 专辑：没有删除。
+        // 專輯：沒有刪除。
         await showList(page, 'local', 'albums');
         await showBatch(page);
         const [firstAlbum] = await mapIds(page);
@@ -861,7 +861,7 @@ test.describe(`[${suite}] directory commands`, () => {
         ]);
         await hideMap(page);
 
-        // 歌单（Folia 页；TUI 没有这一页）：没有批量，可隐藏。
+        // 歌單（Folia 頁；TUI 沒有這一頁）：沒有批次，可隱藏。
         if (hasFolia(suite)) {
             await showList(page, 'folia');
             await showMap(page);
@@ -926,7 +926,7 @@ test.describe(`[${suite}] hidden items`, () => {
         expect(await itemById(page, 'owned')).toMatchObject({ hidden: true, hideable: true });
         await expect.poll(() => mapIds(page)).toEqual(['public', 'cloud', 'big', 'same']);
         expect(await storedHidden(page)).toEqual({ [`online:${A}`]: ['owned'] });
-        // bravais 的在线页签没有目录过滤（首页不注册过滤）。
+        // bravais 的線上頁籤沒有目錄過濾（首頁不註冊過濾）。
         if (suite !== 'bravais') {
             await setQuery(page, 'owned');
             await expect.poll(() => mapIds(page)).toEqual([]);
@@ -982,7 +982,7 @@ test.describe(`[${suite}] hidden items`, () => {
         expect(await visibleIds(page)).toEqual(['same']);
         expect(await itemById(page, 'same')).toMatchObject({ hidden: false });
 
-        // 本地这一个作用域里可隐藏的只有歌单，它们现在在 Folia 页（沿用 local 作用域）；TUI 没有这一页，这一段不走。
+        // 本地這一個作用域裡可隱藏的只有歌單，它們現在在 Folia 頁（沿用 local 作用域）；TUI 沒有這一頁，這一段不走。
         let localPlaylistId: string | null = null;
         if (hasFolia(suite)) {
             await showList(page, 'folia');
@@ -1068,21 +1068,21 @@ test.describe(`[${suite}] imports`, () => {
         await expect.poll(() => calls(page, 'refreshLocalSongs')).toHaveLength(1);
     });
 
-    // 导入先开预览对话框（读文件、说出认回几首），点了「导入」才写歌单；结果由对话框自己在全局提示通道上报。
+    // 匯入先開預覽對話方塊（讀檔案、說出認回幾首），點了「匯入」才寫歌單；結果由對話方塊自己在全域性提示通道上報。
     test('a playlist file import previews the file, then creates a playlist from matching paths and reports the result', async ({ mount, page }) => {
         await mountHome(mount, page, suite);
-        // 导入歌单文件搬到了 Folia 页；TUI 没有这一页，它的本地列表仍接这个文件。
+        // 匯入歌單檔案搬到了 Folia 頁；TUI 沒有這一頁，它的本地列表仍接這個檔案。
         await showList(page, hasFolia(suite) ? 'folia' : 'local');
         await clearLog(page);
         const dialog = page.locator('[data-folia-file-dialog="import"]');
-        // 与在文件选择框里选中这个文件一样；对话框关掉之前这次导入不返回，所以不在这里等它。
+        // 與在檔案選擇框裡選中這個檔案一樣；對話方塊關掉之前這次匯入不返回，所以不在這裡等它。
         const startImport = async (name: string, lines: string[]) => {
             const done = page.evaluate(
                 ([fileName, text]) => window.__homeProbe!.importPlaylistFile(fileName, text),
                 [name, ['#EXTM3U', ...lines].join('\n')] as const,
             );
             await expect(dialog).toHaveAttribute('data-folia-file-state', 'm3u');
-            // 包一层：async 函数直接返回 Promise 会被一并等掉。
+            // 包一層：async 函式直接返回 Promise 會被一併等掉。
             return { done };
         };
         const confirm = page.locator('[data-folia-file-action="confirm"]');
@@ -1091,13 +1091,13 @@ test.describe(`[${suite}] imports`, () => {
         const road = await startImport('road.m3u8', ['#PLAYLIST:Road Trip', localFilePath(6), localFilePath(1)]);
         await expect(dialog.getByRole('textbox')).toHaveValue('Road Trip');
         await expect(dialog).toContainText('The file has 2 paths; 2 match a song in the library');
-        // 点确认之前什么都没写。
+        // 點確認之前什麼都沒寫。
         expect((await localPlaylists(page)).some(playlist => playlist.name === 'Road Trip')).toBe(false);
         await confirm.click();
         expect(await road.done).toBe(true);
         await expect(dialog).toHaveCount(0);
         expect(await toasts()).toEqual([{ status: 'success', text: 'Imported playlist "Road Trip": 2 in total' }]);
-        // 首页动作不再另发一条。
+        // 首頁動作不再另發一條。
         expect(await calls(page, 'statusMessage')).toEqual([]);
         expect(await calls(page, 'refreshLocalSongs')).toHaveLength(1);
         await expect.poll(async () => (await localPlaylists(page)).find(playlist => playlist.name === 'Road Trip')?.songIds)
@@ -1105,7 +1105,7 @@ test.describe(`[${suite}] imports`, () => {
         if (hasFolia(suite)) await expect.poll(async () => (await items(page)).map(item => item.name)).toContain('Road Trip');
         await clearLog(page);
 
-        // 只认回一部分：预览里说出几条认不回，导入的是认回的那几首。
+        // 只認回一部分：預覽裡說出幾條認不回，匯入的是認回的那幾首。
         const partial = await startImport('partial.m3u8', ['#PLAYLIST:Partial', localFilePath(2), 'Missing/nowhere.mp3']);
         await expect(dialog).toContainText('The file has 2 paths; 1 match a song in the library');
         await expect(dialog).toContainText('1 paths match nothing, or more than one song, and will not be imported.');
@@ -1116,7 +1116,7 @@ test.describe(`[${suite}] imports`, () => {
             .toEqual(homeLocalSongIds([2]));
         await clearLog(page);
 
-        // 一首都认不回：预览照实说，不让导入；关掉之后什么都没写、也不报结果。
+        // 一首都認不回：預覽照實說，不讓匯入；關掉之後什麼都沒寫、也不報結果。
         const none = await startImport('none.m3u8', ['Missing/nowhere.mp3']);
         await expect(dialog).toContainText('There is nothing to import.');
         await expect(confirm).toBeDisabled();
@@ -1133,7 +1133,7 @@ test.describe(`[${suite}] imports`, () => {
 }
 
 test.describe('[grid-only] directory interactions', () => {
-    // P3.1 保留 isVirtual 后这张卡的第二行一度变成「Folder」、地图卡丢了「本目录 N 首」；这条把可见文字钉住。
+    // P3.1 保留 isVirtual 後這張卡的第二行一度變成「Folder」、地圖卡丟了「本目錄 N 首」；這條把可見文字釘住。
     test('the virtual All Songs card reads "All Songs" under its title on the slider and in the map', async ({ mount, page }) => {
         await mountHome(mount, page);
         await showList(page, 'local');
@@ -1176,7 +1176,7 @@ test.describe('[grid-only] directory interactions', () => {
 
         await page.locator('button[role="checkbox"][title="Music/Beta"]').click();
         await expect.poll(async () => (await batchScope(page))?.itemIds).toEqual([homeFolderId('Music/Beta')]);
-        // 卡片在批量面板下面露出的部分不一定能点到中心：直接派发 click（卡片的 onClick 就是批选切换）。
+        // 卡片在批次面板下面露出的部分不一定能點到中心：直接派發 click（卡片的 onClick 就是批選切換）。
         await page.locator('[data-ponder-page-scope="local-grid-map-page"] .theme-polaroid-card', { hasText: 'Extra' }).dispatchEvent('click');
         await expect.poll(async () => (await batchScope(page))?.itemIds).toEqual([homeFolderId('Extra'), homeFolderId('Music/Beta')]);
 
@@ -1260,9 +1260,9 @@ test.describe('[grid-only] directory interactions', () => {
     });
 });
 
-// ---- 在两套 suite 之间切换（P3.4） ----
-// 首页数据与目录会话的寿命跟语义走：换 suite 不重新请求；目录会话（筛选词、选择、管理隐藏视图）跟着
-// 「目录打开 / 关闭」，换 suite 不丢，关闭目录在两套里都丢掉会话。
+// ---- 在兩套 suite 之間切換（P3.4） ----
+// 首頁資料與目錄會話的壽命跟語義走：換 suite 不重新請求；目錄會話（篩選詞、選擇、管理隱藏檢視）跟著
+// 「目錄開啟 / 關閉」，換 suite 不丟，關閉目錄在兩套裡都丟掉會話。
 const tuiHome = (page: Page) => page.locator('[data-library-home="tui"]');
 const tuiRows = (page: Page) => tuiHome(page).locator('[data-tui-home-row]');
 const tuiRowOf = (page: Page, itemId: string) => tuiHome(page).locator(`[data-library-entry="${itemId}"]`);
@@ -1296,7 +1296,7 @@ test.describe('[switch] grid and TUI share the home', () => {
         expect(await mapIds(page)).toEqual([ALPHA, LIVE, BETA]);
         await expect(tuiHome(page).locator('[data-tui-filter]')).toContainText('music');
         expect(await runBatch(page, 'play')).toBe(true);
-        // TUI 的键：Ctrl+Enter 播放选中的范围，与网格的面板按钮同一份歌。
+        // TUI 的鍵：Ctrl+Enter 播放選中的範圍，與網格的面板按鈕同一份歌。
         await blur(page);
         await page.keyboard.press('Control+Enter');
         await expect.poll(() => playAllIds(page)).toEqual([...gridPlay, ...gridPlay]);
@@ -1304,7 +1304,7 @@ test.describe('[switch] grid and TUI share the home', () => {
         expect(await serviceCalls(page)).toEqual([]);
 
         await setSuite(page, 'grid');
-        // 网格挂载时目录还开着、会话有筛选与选择：GridMap 与批量面板直接开着把它们显示出来。
+        // 網格掛載時目錄還開著、會話有篩選與選擇：GridMap 與批次面板直接開著把它們顯示出來。
         await expect.poll(() => isMapOpen(page)).toBe(true);
         await expect.poll(async () => (await batchScope(page))?.itemIds).toEqual([ALPHA, BETA]);
         expect(await getQuery(page)).toBe('music');
@@ -1340,7 +1340,7 @@ test.describe('[switch] grid and TUI share the home', () => {
         await hideMap(page);
         expect((await batchScope(page))?.itemIds).toEqual([]);
 
-        // 关掉之后还是空会话：切到网格时地图不会自己打开。
+        // 關掉之後還是空會話：切到網格時地圖不會自己開啟。
         await setSuite(page, 'grid');
         await page.waitForTimeout(200);
         expect(await isMapOpen(page)).toBe(false);
@@ -1366,7 +1366,7 @@ test.describe('[tui-only] directory keys', () => {
 
         await page.keyboard.press('Insert');
         await expect.poll(async () => (await batchScope(page))?.itemIds).toEqual([EXTRA]);
-        // 下一行是没有直属歌曲的 Music：Insert 选中它下面显示着的全部文件夹。
+        // 下一行是沒有直屬歌曲的 Music：Insert 選中它下面顯示著的全部資料夾。
         await expect(focusedTuiRow(page)).toHaveAttribute('data-tui-home-key', /^node:/);
         await page.keyboard.press('Insert');
         await expect.poll(async () => (await batchScope(page))?.itemIds).toEqual([EXTRA, ALPHA, LIVE, BETA]);
@@ -1380,7 +1380,7 @@ test.describe('[tui-only] directory keys', () => {
         await page.keyboard.press('Control+a');
         await expect.poll(async () => (await batchScope(page))?.itemIds).toEqual(HOME_LOCAL_FOLDER_IDS);
 
-        // Esc（没有筛选词时）关闭目录：选择丢掉。之后 Ctrl+Enter 播放焦点那一行，Ctrl+Shift+Enter 入队。
+        // Esc（沒有篩選詞時）關閉目錄：選擇丟掉。之後 Ctrl+Enter 播放焦點那一行，Ctrl+Shift+Enter 入隊。
         await page.keyboard.press('Escape');
         await expect.poll(async () => (await batchScope(page))?.itemIds).toEqual([]);
         await tuiRowOf(page, BETA).click();
@@ -1388,7 +1388,7 @@ test.describe('[tui-only] directory keys', () => {
         await clearLog(page);
         await page.keyboard.press('Control+Enter');
         await expect.poll(() => playAllIds(page)).toEqual([localKeys(homeLocalSongsIn('Music/Beta'))]);
-        // 批量动作同一时间只做一个：等播放做完（批量控制器不再忙）再入队。
+        // 批次動作同一時間只做一個：等播放做完（批次控制器不再忙）再入隊。
         await expect(tuiHome(page).locator('[data-tui-busy]')).toHaveCount(0);
         await page.keyboard.press('Control+Shift+Enter');
         await expect.poll(async () => (await calls(page, 'addAllToQueue')).map(call => call.ids)).toEqual([localKeys(homeLocalSongsIn('Music/Beta'))]);
@@ -1438,7 +1438,7 @@ test.describe('[tui-only] directory keys', () => {
         expect(await runDirectoryCommand(page, 'directory-clear-ignore')).toBe(true);
         await expect.poll(() => serviceCalls(page)).toEqual([{ name: 'clearFolderIgnore', args: [HOME_LOCAL_IGNORED_FOLDER] }]);
 
-        // 新建歌单的行内输入；从曲库删除选中的先确认。
+        // 新建歌單的行內輸入；從曲庫刪除選中的先確認。
         await tuiRowOf(page, BETA).click();
         await blur(page);
         await page.keyboard.press('Insert');

@@ -5,7 +5,7 @@ import claddaghTuning from '@/components/visualizer/claddagh/tuning';
 import { compressConfig, decompressConfig } from '@/utils/appearanceCodec';
 
 // test/unit/visualizer/monetLayoutOptions.test.ts
-// #1124 的布局选项：莫奈的镜像、关闭肖像、自定义描述、描述与拖动按钮三态显示；回环的位置与翻译。
+// #1124 的佈局選項：莫奈的映象、關閉肖像、自定義描述、描述與拖動按鈕三態顯示；迴環的位置與翻譯。
 
 const mergeMonet = (held: MonetTuning, patch: Partial<MonetTuning>) => monetTuning.storage!.merge(held, patch);
 const mergeCladdagh = (held: CladdaghTuning, patch: Partial<CladdaghTuning>) => claddaghTuning.storage!.merge(held, patch);

@@ -20,23 +20,23 @@ import {
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../types/ponder';
 
 // src/components/ponder/targets/bravaisSeam.target.ts
-// bravais 资料库中间那道缝（信息条）。和 bravais-wall 的分工：那一篇讲墙本身（平移、翻牌换层、磁贴、聚焦卡、透光），
-// 这一篇只讲缝里的东西 —— 三档开合、集合 / 歌手页的信息条、首页的宽信息条（书背上的页签、账户与 app 工具，
-// 目录页里的二级切换、直达与本页工具，没登录时的腰封）、当前页过滤与搜索的区分，以及右下角那颗墙面工具。
+// bravais 資料庫中間那道縫（資訊條）。和 bravais-wall 的分工：那一篇講牆本身（平移、翻牌換層、磁貼、聚焦卡、透光），
+// 這一篇只講縫裡的東西 —— 三檔開合、集合 / 歌手頁的資訊條、首頁的寬資訊條（書背上的頁籤、賬戶與 app 工具，
+// 目錄頁裡的二級切換、直達與本頁工具，沒登入時的腰封）、當前頁過濾與搜尋的區分，以及右下角那顆牆面工具。
 //
-// 收进来的都是「看不出来、但一定会撞上」的：标题本身是收起按钮、折叠藏在「⋯ 更多」最后一项、
-// 「过滤当前页」排在本页工具最前、在墙上打字就是过滤而放大镜才是联网搜索。
+// 收進來的都是「看不出來、但一定會撞上」的：標題本身是收起按鈕、摺疊藏在「⋯ 更多」最後一項、
+// 「過濾當前頁」排在本頁工具最前、在牆上打字就是過濾而放大鏡才是聯網搜尋。
 //
-// 指针停在缝上（任何一档，包括折叠后侧边那枚标签）长按 G 进这里。墙上其它地方归 bravais-wall。
+// 指標停在縫上（任何一檔，包括摺疊後側邊那枚標籤）長按 G 進這裡。牆上其它地方歸 bravais-wall。
 
-/** 页面里的一块区域：只提供几何，框不画出来 —— 合成界面已经把真实控件画在同一位置了。 */
+/** 頁面裡的一塊區域：只提供幾何，框不畫出來 —— 合成介面已經把真實控制元件畫在同一位置了。 */
 const region = (from: string, rect: PonderRelativeRect, labelKey: string): PonderAnchorSource => (
     { kind: 'relative', from, rect, role: 'region', labelKey }
 );
 
 const label = (key: string) => `ponder.anchors.bravaisSeam.${key}`;
 
-/** 集合 / 歌手页：300px 的完整信息条，以及书脊、折叠、列表面板几档。 */
+/** 集合 / 歌手頁：300px 的完整資訊條，以及書脊、摺疊、列表面板幾檔。 */
 const stripAnchors = {
     page: {
         kind: 'synthetic',
@@ -65,7 +65,7 @@ const stripAnchors = {
     ),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 首页：272px 的宽信息条（书背 + 目录页），以及搜索态、右下角的工具面板。 */
+/** 首頁：272px 的寬資訊條（書背 + 目錄頁），以及搜尋態、右下角的工具面板。 */
 const homeAnchors = {
     page: {
         kind: 'synthetic',
@@ -79,7 +79,7 @@ const homeAnchors = {
     homeContents: region('homeSeam', H.contents, label('homeContents')),
     tabs: region('homeSeam', H.tabs, label('tabs')),
     tabLocal: region('homeSeam', H.tab[2], label('tabLocal')),
-    /** 目录、直达、本页工具都按本地那一页取：导航那一章切到本地之后才讲它们。 */
+    /** 目錄、直達、本頁工具都按本地那一頁取：導航那一章切到本地之後才講它們。 */
     sections: region('homeSeam', H.sections, label('sections')),
     shortcuts: region('homeSeam', H.shortcuts, label('shortcuts')),
     pageTools: region('homeSeam', H.pageTools, label('pageTools')),
@@ -91,7 +91,7 @@ const homeAnchors = {
     menuPopup: region('homeSeam', H.menuPopup, label('menuPopup')),
     stageRow: region('homeSeam', BRAVAIS_HOME_DOCK_STAGE.stage, label('stageRow')),
     filter: region('homeSeam', H.filter, label('filter')),
-    /** 缝右边那半面墙（打字落在墙上）。 */
+    /** 縫右邊那半面牆（打字落在牆上）。 */
     wall: region('page', { left: 0.5 + BRAVAIS_SEAM_WIDTHS.home / 2 + BRAVAIS_WALL_GAP_X, right: 0, top: 0, bottom: 0 }, label('wall')),
     searchSeam: region('page', bravaisSeamRect('full'), label('searchSeam')),
     searchBox: region('searchSeam', S.box, label('searchBox')),
@@ -104,7 +104,7 @@ const homeAnchors = {
 
 const caption = (key: string) => `ponder.captions.bravaisSeam.${key}`;
 
-/** 第一章：三档开合。标题区域本身就是「收起」，「折叠」在「⋯ 更多」的最后一项。 */
+/** 第一章：三檔開合。標題區域本身就是「收起」，「摺疊」在「⋯ 更多」的最後一項。 */
 const levels: PonderSceneScript = {
     id: 'bravais-seam-levels',
     titleKey: 'ponder.scenes.bravaisSeamLevels',
@@ -137,7 +137,7 @@ const levels: PonderSceneScript = {
     ],
 };
 
-/** 第二章：集合 / 歌手页的完整信息条，和它加宽成的列表面板。 */
+/** 第二章：集合 / 歌手頁的完整資訊條，和它加寬成的列表面板。 */
 const collection: PonderSceneScript = {
     id: 'bravais-seam-collection',
     titleKey: 'ponder.scenes.bravaisSeamCollection',
@@ -167,7 +167,7 @@ const collection: PonderSceneScript = {
     ],
 };
 
-/** 第三章：首页宽信息条的导航 —— 书背与目录页两栏、竖排页签、目录式的二级切换、直达、本页工具。 */
+/** 第三章：首頁寬資訊條的導航 —— 書背與目錄頁兩欄、豎排頁籤、目錄式的二級切換、直達、本頁工具。 */
 const homeNavigation: PonderSceneScript = {
     id: 'bravais-seam-home-navigation',
     titleKey: 'ponder.scenes.bravaisSeamHomeNavigation',
@@ -205,7 +205,7 @@ const homeNavigation: PonderSceneScript = {
     ],
 };
 
-/** 第四章：书背底部 —— 账户头像、app 工具一列、「⋯」菜单、舞台开着时多出来的那一颗，以及没登录时的腰封。 */
+/** 第四章：書背底部 —— 賬戶頭像、app 工具一列、「⋯」選單、舞臺開著時多出來的那一顆，以及沒登入時的腰封。 */
 const homeDock: PonderSceneScript = {
     id: 'bravais-seam-home-dock',
     titleKey: 'ponder.scenes.bravaisSeamHomeDock',
@@ -237,7 +237,7 @@ const homeDock: PonderSceneScript = {
     ],
 };
 
-/** 第五章：在墙上打字是过滤当前页；放大镜才是联网搜索。两者的入口、样子、语义都不同。 */
+/** 第五章：在牆上打字是過濾當前頁；放大鏡才是聯網搜尋。兩者的入口、樣子、語義都不同。 */
 const filterAndSearch: PonderSceneScript = {
     id: 'bravais-seam-filter',
     titleKey: 'ponder.scenes.bravaisSeamFilter',
@@ -259,7 +259,7 @@ const filterAndSearch: PonderSceneScript = {
     ],
 };
 
-/** 第六章：右下角那颗墙面工具（与 Lattice 同一颗）。透光本身怎么回事归 bravais-wall 讲，这里只说它在哪。 */
+/** 第六章：右下角那顆牆面工具（與 Lattice 同一顆）。透光本身怎麼回事歸 bravais-wall 講，這裡只說它在哪。 */
 const tools: PonderSceneScript = {
     id: 'bravais-seam-tools',
     titleKey: 'ponder.scenes.bravaisSeamTools',
@@ -286,7 +286,7 @@ export default {
     titleKey: 'ponder.targets.bravaisSeam',
     category: 'browsing',
     summaryKey: 'ponder.summaries.bravais_seam',
-    // 缝本身（任何一档、任何内容）与折叠后侧边那枚标签。都是 bravais 自己挂的属性，不为教程另加标记。
+    // 縫本身（任何一檔、任何內容）與摺疊後側邊那枚標籤。都是 bravais 自己掛的屬性，不為教程另加標記。
     hoverSelector: '[data-bravais-seam], [data-bravais-seam-tab]',
     relatedTargetIds: ['bravais-wall'],
     scenes: [levels, collection, homeNavigation, homeDock, filterAndSearch, tools],

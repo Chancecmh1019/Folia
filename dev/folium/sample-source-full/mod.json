@@ -1,10 +1,10 @@
 {
   "folium": 2,
   "id": "sample-source-full",
-  "name": "契约测试音源（样例）",
+  "name": "契約測試音源（樣例）",
   "version": "1.0.0",
   "author": "Folia Mod Samples",
-  "description": "Folium 2.0 示范与契约测试：一个实现了每个标准能力族的音源（搜索、取歌、播放地址、外部播放、上报、歌词、登录、曲库、目录、推荐、探索、歌单改动、封面规则、原始接口）和一个自定义能力。数据全是假的，歌曲的声音是模组自己生成的音调，不连任何真实平台。",
+  "description": "Folium 2.0 示範與契約測試：一個實現了每個標準能力族的音源（搜索、取歌、播放地址、外部播放、上報、歌詞、登入、曲庫、目錄、推荐、探索、歌單改動、封面規則、原始接口）和一個自定義能力。資料全是假的，歌曲的聲音是模組自己生成的音調，不連任何真實平臺。",
   "client": "client.mjs",
   "main": "index.cjs",
   "locales": "locales",
@@ -12,12 +12,12 @@
   "sources": [
     {
       "id": "fixture",
-      "name": { "zh-CN": "契约测试音源", "en": "Contract test source" },
+      "name": { "zh-TW": "契約測試音源", "en": "Contract test source" },
       "requires": ["search@1", "songs@1", "playback.audio@1", "lyrics@1"]
     },
     {
       "id": "fixture-external",
-      "name": { "zh-CN": "契约测试音源（外部播放器）", "en": "Contract test source (external player)" },
+      "name": { "zh-TW": "契約測試音源（外部播放器）", "en": "Contract test source (external player)" },
       "requires": ["playback.external@1"]
     }
   ]

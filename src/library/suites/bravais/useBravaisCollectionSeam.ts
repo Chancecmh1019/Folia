@@ -21,10 +21,10 @@ import type { useBravaisMutationNotice } from './useBravaisMutationNotice';
 import { openRecommendationPreferences, useRecommendationPreferencesEntry } from '../../../components/recommendationPreferences/recommendationPreferencesEntry';
 
 // src/library/suites/bravais/useBravaisCollectionSeam.ts
-// 集合层在缝与墙上的投影（设计稿 §10.2 / §10.6）：缝里标题下的描述、收藏星标、补页进度 / 续传、状态行、过滤输入位、每日推荐的日期步进、
-// 「⋯ 更多」与表单态；墙的内容规则（补页期间的循环周期、有限拼贴的规划条目数、过滤身份、首屏呼吸）；列表面板的排序
-// 与聚焦卡「⋯」的条目动作。入口只在「suite 声明 ∩ 控制器能力」时出现（与 TUI、网格同一条规则）。
-// 回调一律经 latest ref 读最新的视图、动作与控制器，层描述只在显示的东西变了时换身份。
+// 集合層在縫與牆上的投影（設計稿 §10.2 / §10.6）：縫裡標題下的描述、收藏星標、補頁進度 / 續傳、狀態行、過濾輸入位、每日推薦的日期步進、
+// 「⋯ 更多」與表單態；牆的內容規則（補頁期間的迴圈週期、有限拼貼的規劃條目數、過濾身份、首屏呼吸）；列表面板的排序
+// 與聚焦卡「⋯」的條目動作。入口只在「suite 宣告 ∩ 控制器能力」時出現（與 TUI、網格同一條規則）。
+// 回撥一律經 latest ref 讀最新的檢視、動作與控制器，層描述只在顯示的東西變了時換身份。
 
 type Forms = ReturnType<typeof useBravaisCollectionForms>;
 type Notice = ReturnType<typeof useBravaisMutationNotice>;
@@ -36,14 +36,14 @@ export type BravaisCollectionSeamInput = {
     mutationSnapshot: CollectionMutationSnapshot;
     view: CollectionView;
     actions: CollectionActions;
-    /** 「声明 ∩ 能力」的变更动作，与只看声明的动作。 */
+    /** 「宣告 ∩ 能力」的變更動作，與只看宣告的動作。 */
     offers: (action: LibraryActionId) => boolean;
     declares: (action: LibraryActionId) => boolean;
     displayTitle: string;
     itemCount: number;
     matchCount: number;
     query: string;
-    /** 墙与范围实际用的过滤词（防抖、组词按住之后）。 */
+    /** 牆與範圍實際用的過濾詞（防抖、組詞按住之後）。 */
     committedQuery: string;
     setQuery: (query: string) => void;
     sort: {
@@ -56,7 +56,7 @@ export type BravaisCollectionSeamInput = {
     trackByKey: ReadonlyMap<string, SongResult>;
     forms: Forms;
     notice: Notice;
-    /** Folia 歌单的删除模式（useBravaisDeleteMode）；不能进的集合不给。 */
+    /** Folia 歌單的刪除模式（useBravaisDeleteMode）；不能進的集合不給。 */
     deleteMode?: { active: boolean; toggle: () => void; model: BravaisDeleteMode | undefined };
 };
 
@@ -75,7 +75,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
     const totalCount = snapshot?.detail?.trackCount ?? collection.trackCount;
     const sync = snapshot?.sync ?? { status: 'none' as const };
 
-    // 状态行与补页进度（错误与空分开；中断时整行是「续传」）。
+    // 狀態行與補頁進度（錯誤與空分開；中斷時整行是「續傳」）。
     const counts = resolveCollectionSyncCounts(snapshot?.tracks.length ?? 0, totalCount);
     const projection = projectCollectionStatus(
         {
@@ -111,7 +111,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
     const status = projection.status;
     const syncLine = projection.sync && (projection.sync.onResume && !declares('resume-sync') ? { ...projection.sync, onResume: undefined } : projection.sync);
 
-    // 重新拉取：画在元数据行（「N 首」）上，不进「⋯ 更多」。
+    // 重新拉取：畫在後設資料行（「N 首」）上，不進「⋯ 更多」。
     const reloadCapability = actions.capabilities.reload;
     const reload = useMemo<BravaisSeamReload | undefined>(() => (declares('reload') && reloadCapability.supported ? {
         label: t('playlist.reload'),
@@ -120,8 +120,8 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
         run: () => latest.current.actions.reload(),
     } : undefined), [declares, reloadCapability, t]);
 
-    // 集合动作（改名、加入歌单、收进速记簿、重扫、整理、导出、实体信息、设置封面、删除）。方案 C：带图标与优先级的项
-    // 在按钮行下面的动作格放得下时直接成一格（BravaisSeamCollectionMenu），放不下的和删除留在「⋯ 更多」里。
+    // 集合動作（改名、加入歌單、收進速記簿、重掃、整理、匯出、實體資訊、設定封面、刪除）。方案 C：帶圖示與優先順序的項
+    // 在按鈕行下面的動作格放得下時直接成一格（BravaisSeamCollectionMenu），放不下的和刪除留在「⋯ 更多」裡。
     const deleteModeOffered = Boolean(input.deleteMode);
     const deleteModeActive = Boolean(input.deleteMode?.active);
     const menu = useMemo<BravaisSeamMenuItem[]>(() => {
@@ -140,7 +140,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
                 run: () => latest.current.forms.openPick({ kind: 'collection' }),
             });
         }
-        // 收进速记簿（core 的 collect-scope）：当前范围，过滤时只收匹配项，不动队列。
+        // 收進速記簿（core 的 collect-scope）：當前範圍，過濾時只收匹配項，不動佇列。
         if (declares('collect-scope') && actions.capabilities.collect) {
             items.push({
                 ...quick('collect-scratchpad', NotebookPen),
@@ -149,14 +149,14 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
                 run: () => latest.current.actions.collectScope(),
             });
         }
-        // 平台歌单 / 专辑存成 Folia 歌单；转存来的歌单从原歌单更新。都只是打开宿主的对话框。
+        // 平臺歌單 / 專輯存成 Folia 歌單；轉存來的歌單從原歌單更新。都只是開啟宿主的對話方塊。
         if (offers('save-to-folia')) items.push({ ...quick('save-to-folia', ListPlus), label: t('foliaTransfer.saveAction'), run: runMutation(c => c.saveToFolia()) });
         if (offers('refresh-from-origin')) items.push({ ...quick('refresh-from-origin', RefreshCw), label: t('foliaTransfer.refreshAction'), run: runMutation(c => c.refreshFromOrigin()) });
         if (offers('resync-folder')) items.push({ ...quick('resync-folder', FolderSync), label: t('localMusic.reimport'), disabled: pending, run: runMutation(c => c.resyncFolder()) });
         if (offers('resync-all-folders')) items.push({ ...quick('resync-all-folders', FolderSync), label: t('localMusic.reimport'), disabled: pending, run: runMutation(c => c.resyncAllFolders()) });
         if (offers('organize-song-info')) items.push({ ...quick('organize-song-info', WandSparkles), label: t('localMusic.organizeSongInfo'), run: runMutation(c => c.organizeSongInfo()) });
         if (offers('reorder-playlist')) items.push({ ...quick('reorder-playlist', ListOrdered), label: t('localPlaylistOrder.edit'), run: runMutation(c => c.reorderPlaylist()) });
-        // 删除模式紧跟在「调整歌曲顺序」后面（同是编辑歌单里的歌）；开着时这一项是退出。
+        // 刪除模式緊跟在「調整歌曲順序」後面（同是編輯歌單裡的歌）；開著時這一項是退出。
         if (deleteModeOffered) {
             items.push({
                 ...quick('delete-mode', ListX),
@@ -186,9 +186,9 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
         return items;
     }, [actions.capabilities.collect, collection.type, declares, deleteModeActive, deleteModeOffered, forms.openDelete, forms.openRename, isLocalFolder, offers, pending, t, view.contextTracks.length, view.displayTracks.length, view.playableTracks.length]);
 
-    // 每日推荐的日期步进：‹ 更早 · 日期 · 更近 ›，今天还能「刷新今天」。换日期就是换内容：整面翻牌，不换层。
-    // 平台有风格推荐（#938）时上面多一行「默认推荐 / 风格推荐」；看风格推荐时步进换成选中的风格，点它翻出风格选择。
-    // 平台声明了每日推荐的偏好入口时，那个位置是「偏好设置」（两样都有就都在）。
+    // 每日推薦的日期步進：‹ 更早 · 日期 · 更近 ›，今天還能「重新整理今天」。換日期就是換內容：整面翻牌，不換層。
+    // 平臺有風格推薦（#938）時上面多一行「預設推薦 / 風格推薦」；看風格推薦時步進換成選中的風格，點它翻出風格選擇。
+    // 平臺聲明瞭每日推薦的偏好入口時，那個位置是「偏好設定」（兩樣都有就都在）。
     const dailyStyleLabel = describeDailyStyle(mutation.dailyStyleGroups, mutation.dailyStyleSelection);
     const offersPreferences = useRecommendationPreferencesEntry('daily');
     const daily = useMemo<BravaisSeamCollection['daily']>(() => {
@@ -243,7 +243,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
     }, [branches.isOnlineAlbum, mutation.subscribed, mutation.subscribing, offers, t]);
 
     const matchLabel = t('libraryBravaisCollection.matchCount', { matches: input.matchCount, total: input.itemCount });
-    // 缝里的过滤输入位（「过滤当前页」）：读写的就是浏览会话的 query。
+    // 縫裡的過濾輸入位（「過濾當前頁」）：讀寫的就是瀏覽會話的 query。
     const filter = useMemo<BravaisSeamFilter | undefined>(() => (declares('filter') ? {
         query: input.query,
         placeholder: t('libraryBravais.filterPlaceholder'),
@@ -252,7 +252,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
         setQuery: (query: string) => latest.current.setQuery(query),
     } : undefined), [declares, input.query, matchLabel, t]);
 
-    // 表单态（改名、删除确认、加入歌单选择 / 新建）。
+    // 表單態（改名、刪除確認、加入歌單選擇 / 新建）。
     const formState = forms.state;
     const playlists = mutation.availablePlaylists;
     const { dailyStyleGroups, dailyStyleGroupsFailed, dailyStyleSelection } = mutation;
@@ -285,7 +285,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
                 },
                 onPickDailyStyle: (selection: DailyStyleSelection) => {
                     const current = latest.current.mutationSnapshot;
-                    // 选的就是正在看的风格：不再存一遍，直接收起。
+                    // 選的就是正在看的風格：不再存一遍，直接收起。
                     if (current.dailyStyleShown && sameDailyStyle(current.dailyStyleSelection, selection)) {
                         forms.cancel();
                         return;
@@ -325,7 +325,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
         };
     }, [collection.name, dailyPending, dailyStyleGroups, dailyStyleGroupsFailed, dailyStyleSelection, formState, forms, input.displayTitle, isLocalFolder, offers, pending, playlists, t]);
 
-    // 标题下的描述：详情盖在集合描述上（与网格信息面板同一条规则），空的不给。
+    // 標題下的描述：詳情蓋在集合描述上（與網格資訊面板同一條規則），空的不給。
     const description = resolveCollectionDescription(collection, snapshot?.detail);
     const seamCollection = useMemo<BravaisSeamCollection>(() => ({
         description,
@@ -339,11 +339,11 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
         moreLabel: t('libraryBravaisCollection.more'),
         listLabel: t('libraryBravaisCollection.list'),
         form,
-    // status / syncLine 是每次渲染新算的小对象：按它们的文案比较，免得层描述白换身份。
+    // status / syncLine 是每次渲染新算的小物件：按它們的文案比較，免得層描述白換身份。
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [daily, description, form, menu, notice.notice, reload, status?.tone, status?.text, subscribe, syncLine?.state, syncLine?.label, t]);
 
-    // 墙的内容规则：补页期间的循环周期（新页只翻新 slot）、有限拼贴的规划条目数、过滤身份、首屏呼吸。
+    // 牆的內容規則：補頁期間的迴圈週期（新頁只翻新 slot）、有限拼貼的規劃條目數、過濾身份、首屏呼吸。
     const periodCount = resolveWallPeriodCount({ itemCount: input.itemCount, totalCount, sync });
     const wall = useMemo<BravaisLayerWall>(() => ({
         periodCount,
@@ -352,7 +352,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
         loading: projection.loading,
     }), [input.committedQuery, periodCount, projection.loading, view.isFilterActive]);
 
-    // 列表面板与聚焦卡「⋯」。
+    // 列表面板與聚焦卡「⋯」。
     const sortInput = input.sort;
     const deleteModel = input.deleteMode?.model;
     const entries = useMemo<BravaisLayerEntries>(() => ({

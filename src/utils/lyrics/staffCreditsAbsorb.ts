@@ -4,11 +4,11 @@ import type { StaffCreditBlock } from './staffCredits';
 import type { LyricStaffAbsorbMode } from './types';
 
 // src/utils/lyrics/staffCreditsAbsorb.ts
-// 把前奏块相邻的持续时间短的行并入块。
+// 把前奏塊相鄰的持續時間短的行併入塊。
 
 export interface StaffAbsorbOptions {
     mode: LyricStaffAbsorbMode;
-    /** 单行耗时的上限（秒），取自「每行最少停留」。低于它才算过短。 */
+    /** 單行耗時的上限（秒），取自「每行最少停留」。低於它才算過短。 */
     maxDuration: number;
 }
 
@@ -17,8 +17,8 @@ const isShortLine = (line: Line, maxDuration: number): boolean =>
 
 const sortAscending = (values: number[]): number[] => [...values].sort((a, b) => a - b);
 
-// 从 start 起按 step 方向连续取耗时过短的行，遇到块内行、分隔符行或耗时达标的行就停。
-// 不设行数上限：边界只由「耗时过短」这一个判据决定，多一道行数上限只会让用户看不出为什么第 N+1 行没被带走。
+// 從 start 起按 step 方向連續取耗時過短的行，遇到塊內行、分隔符行或耗時達標的行就停。
+// 不設行數上限：邊界只由「耗時過短」這一個判據決定，多一道行數上限只會讓使用者看不出為什麼第 N+1 行沒被帶走。
 const collectShortRun = (
     lines: Line[],
     start: number,
@@ -40,7 +40,7 @@ const collectShortRun = (
 };
 
 /**
- * 把前奏块相邻的行并入块：before 只向前（索引更小）扫，both 前后都扫。
+ * 把前奏塊相鄰的行併入塊：before 只向前（索引更小）掃，both 前後都掃。
  */
 export const absorbAdjacentLines = (
     lines: Line[],
@@ -58,7 +58,7 @@ export const absorbAdjacentLines = (
     const absorbed = collectShortRun(lines, blockStart - 1, -1, memberSet, options.maxDuration);
 
     if (options.mode === 'both') {
-        // 留最后一行：把整首都吸进去之后没有「第一句歌词」可言，判定会退化成原样显示。
+        // 留最後一行：把整首都吸進去之後沒有「第一句歌詞」可言，判定會退化成原樣顯示。
         const lastIndex = lines.length - 1;
         const backward = collectShortRun(
             lines,
@@ -86,8 +86,8 @@ export const absorbAdjacentLines = (
         memberIndexes.push(index);
     }
 
-    // 收走块尾 filler 之后，紧邻块尾的就是实词行，第一句歌词直接取下一位。
-    // 块吃到数组末尾时取不到，判定退化成原样显示，与检测器自身的处理一致。
+    // 收走塊尾 filler 之後，緊鄰塊尾的就是實詞行，第一句歌詞直接取下一位。
+    // 塊吃到陣列末尾時取不到，判定退化成原樣顯示，與檢測器自身的處理一致。
     const nextIndex = memberIndexes[memberIndexes.length - 1] + 1;
     const firstLyricIndex = nextIndex < lines.length ? nextIndex : null;
 

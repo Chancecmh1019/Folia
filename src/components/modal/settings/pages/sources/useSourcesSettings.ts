@@ -146,7 +146,7 @@ export const useSourcesSettings = () => {
         await Promise.all([useModsStore.getState().refresh(), refreshStates()]);
     }), [withPending, reportError, refreshStates]);
 
-    // 「从 zip 安装音源模组」: the main process asks for the file and decides (community mods off: official source mods
+    // 「從 zip 安裝音源模組」: the main process asks for the file and decides (community mods off: official source mods
     // only); a cancelled picker says nothing. The loader's error codes are the mods page's (mods.errors.*).
     const installZip = useCallback(() => withPending('install-zip', async () => {
         const result = await useModsStore.getState().installModFromPickedZip();

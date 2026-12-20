@@ -3,14 +3,14 @@ import { withLoginRequestLimit } from '@folia/folium-source-kit';
 import { buildKugouAnonymousSearch, buildKugouLegacyPlayInfo, type KugouPlainAnswer } from './kugouRequests';
 
 // sources/kugou/core/kugouTransport.ts
-// 酷狗的请求怎么发。两条路，createSource 按 env 选一条：
-//   - 桌面版（模组的 client）：经 folium.rpc 交给 main 入口（main/index.ts 登记的 `request`），那边的 kugouApiBridge.cjs
-//     调 KuGouMusicApi；凭据只在主进程里（加密存着），窗口这边只留一个账号 id 的提示（页面存储的 userid，D604 登记的写入口）。
-//     匿名搜索和旧的播放信息接口也由 main 去问（`anonymousSearch`、`legacyPlayInfo`）：main 自己拼地址，不开任意地址的中转。
-//   - 网页版（src/services/onlineMusic/web/kugou.ts）：直接问配好的 KuGouMusicApi（VITE_KUGOU_API_BASE），会话放在页面存储里
-//     （online_provider:kugou:*，和迁之前同一组键），匿名搜索和旧接口经歌词代理去问。
-// 错误一律是宿主的错（env.error）；酷狗自己说了什么写在错的那句话和 cause 里，kugouFailure.ts 按结构读回来
-// （宿主给错换上音源名时换的是一个新对象，留着 message、cause、httpStatus）。
+// 酷狗的請求怎麼發。兩條路，createSource 按 env 選一條：
+//   - 桌面版（模組的 client）：經 folium.rpc 交給 main 入口（main/index.ts 登記的 `request`），那邊的 kugouApiBridge.cjs
+//     調 KuGouMusicApi；憑據只在主程序裡（加密存著），視窗這邊只留一個賬號 id 的提示（頁面儲存的 userid，D604 登記的寫入口）。
+//     匿名搜尋和舊的播放資訊介面也由 main 去問（`anonymousSearch`、`legacyPlayInfo`）：main 自己拼地址，不開任意地址的中轉。
+//   - 網頁版（src/services/onlineMusic/web/kugou.ts）：直接問配好的 KuGouMusicApi（VITE_KUGOU_API_BASE），會話放在頁面儲存裡
+//     （online_provider:kugou:*，和遷之前同一組鍵），匿名搜尋和舊介面經歌詞代理去問。
+// 錯誤一律是宿主的錯（env.error）；酷狗自己說了什麼寫在錯的那句話和 cause 裡，kugouFailure.ts 按結構讀回來
+// （宿主給錯換上音源名時換的是一個新物件，留著 message、cause、httpStatus）。
 
 export const KUGOU_OPERATIONS = [
     'register_dev', 'login_qr_key', 'login_qr_create', 'login_qr_check', 'logout',

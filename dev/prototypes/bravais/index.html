@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bravais 原型</title>
-<!-- Bravais suite 交互原型：翻牌墙 + 墙面裂缝信息条；假数据、单文件、不依赖构建。设计见 bravais 设计稿（不在仓库里） -->
+<!-- Bravais suite 互動原型：翻牌牆 + 牆面裂縫資訊條；假資料、單檔案、不依賴建置。設計見 bravais 設計稿（不在儲存庫裡） -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;650;700;800&family=Noto+Serif+JP:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +53,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .is-wall .wall-rank { position: absolute; left: 14px; top: 10px; font-size: 22px; font-weight: 700; color: rgba(255,255,255,.14);
     font-variant-numeric: tabular-nums; }
 
-/* 裂缝 */
+/* 裂縫 */
 #seam { position: absolute; top: 0; bottom: 0; overflow: hidden; background: var(--paper); color: var(--ink);
     box-shadow: 0 0 22px rgba(0,0,0,.5), 0 0 4px rgba(0,0,0,.35); z-index: 5; cursor: default; }
 #seam.closed { visibility: hidden; }
@@ -76,7 +76,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .input-slot input { width: 100%; border: 0; border-bottom: 1.5px solid var(--ink); background: transparent; padding: 8px 2px; font: inherit;
     font-size: 14px; color: var(--ink); outline: none; }
 .input-slot input::placeholder { color: #9a9993; }
-/* 窄缝（首页） */
+/* 窄縫（首頁） */
 .seam-inner.narrow { align-items: center; padding: 22px 10px; gap: 18px; }
 .narrow .vtitle { font-size: 40px; }
 .vtabs { display: flex; flex-direction: column; gap: 8px; align-items: center; }
@@ -85,7 +85,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .vtabs button.on { color: var(--ink); background: rgba(0,0,0,.07); }
 .icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(0,0,0,.18); background: none; display: grid; place-items: center; font-size: 16px; }
 
-/* 浮层 UI */
+/* 浮層 UI */
 .ui { position: fixed; z-index: 20; }
 #floating-back { left: 20px; top: 20px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45);
     backdrop-filter: blur(8px); font-size: 20px; display: none; }
@@ -153,11 +153,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fp-label { font-size: 12px; letter-spacing: .2em; opacity: .5; }
 .fp-title { font-family: "Noto Serif JP", serif; font-size: 34px; font-weight: 700; }
 #fpClose { margin-top: 18px; border: 1px solid rgba(255,255,255,.25); background: none; border-radius: 999px; padding: 8px 18px; }
-/* 键盘聚焦 = .lattice-poster.is-focused（Lattice.css 139-189）：
-   - 环是「发丝线 + 4px 主色环 + 发丝线」再叠抬升投影，画在海报自身外侧。原型的环在内层上，所以聚焦时要解除外框的
-     paint containment，否则外扩的环被裁掉（Lattice 把环画在被 contain 的元素自身上，不受影响）。
-   - 正在播放的卡已经有强调色描边，不叠第二道环，只加强内发光。
-   - 顶部 10% 白色渐变高光（.lattice-poster::after）。原型里 ::after 被批量勾标占用，放到 .shade::before。 */
+/* 鍵盤聚焦 = .lattice-poster.is-focused（Lattice.css 139-189）：
+   - 環是「髮絲線 + 4px 主色環 + 髮絲線」再疊抬升投影，畫在海報自身外側。原型的環在內層上，所以聚焦時要解除外框的
+     paint containment，否則外擴的環被裁掉（Lattice 把環畫在被 contain 的元素自身上，不受影響）。
+   - 正在播放的卡已經有強調色描邊，不疊第二道環，只加強內發光。
+   - 頂部 10% 白色漸變高光（.lattice-poster::after）。原型里 ::after 被批次勾標占用，放到 .shade::before。 */
 .tile.is-kbfocus { z-index: 4; contain: layout; }
 .is-kbfocus .tint { opacity: 0; }
 .is-kbfocus:not(.is-playing) .tile-inner { box-shadow: 0 0 0 1px rgb(0 0 0 / 62%), 0 0 0 4px var(--text-primary), 0 0 0 5px rgb(0 0 0 / 38%), var(--lattice-poster-elevation, var(--lattice-focus-lift)); }
@@ -205,9 +205,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .seg button.on { background: #fff; color: #111; border-color: #fff; }
 .vignette { position: fixed; inset: 0; pointer-events: none; z-index: 4;
     background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.45)); }
-/* ═════════ 对齐 folia Lattice 设计风格（以下规则覆盖上面的原型样式） ═════════
-   主题变量与 buildAppStyle 一致：--bg-color / --text-primary / --text-secondary / --text-accent；
-   派生量与 Lattice.css 的 .lattice-root 一致。 */
+/* ═════════ 對齊 folia Lattice 設計風格（以下規則覆蓋上面的原型樣式） ═════════
+   主題變數與 buildAppStyle 一致：--bg-color / --text-primary / --text-secondary / --text-accent；
+   派生量與 Lattice.css 的 .lattice-root 一致。 */
 :root {
     --bg-color: #09090b; --text-primary: #f4f4f5; --text-secondary: #71717a; --text-accent: #f4f4f5;
     --lattice-poster-ink: var(--text-primary);
@@ -233,14 +233,14 @@ html, body { font-family: Inter, "Noto Sans JP", system-ui, sans-serif; color: v
         radial-gradient(circle at 14% 12%, color-mix(in srgb, var(--text-accent) 16%, transparent), transparent 29%),
         radial-gradient(circle at 86% 82%, color-mix(in srgb, var(--text-secondary) 20%, transparent), transparent 32%),
         var(--bg-color); }
-/* 颗粒 + 浅暗角（Lattice: ::after 噪点 soft-light .13；has-vignette 78% → 52%） */
+/* 顆粒 + 淺暗角（Lattice: ::after 噪點 soft-light .13；has-vignette 78% → 52%） */
 .vignette { z-index: 4; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 78%, rgba(0,0,0,.52) 100%); }
 :root.is-daylight .vignette { background: radial-gradient(ellipse at center, rgba(0,0,0,0) 78%, rgba(0,0,0,.16) 100%); }
 .vignette::after { content: ''; position: absolute; inset: 0; opacity: .13; mix-blend-mode: soft-light;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); }
 :root.is-daylight .vignette::after { opacity: .07; }
 
-/* 海报：直角、主题底色、底部压暗、主题染色压住背景卡 */
+/* 海報：直角、主題底色、底部壓暗、主題染色壓住背景卡 */
 .tile { transition: z-index 0s; }
 .tile:not(.is-wall):hover { z-index: 3; }
 .tile-inner { border-radius: 0; color: var(--lattice-poster-ink); background: var(--lattice-poster-background);
@@ -260,21 +260,21 @@ html, body { font-family: Inter, "Noto Sans JP", system-ui, sans-serif; color: v
 .copy .t { margin-block: -.14em; padding-block: .14em; font-size: clamp(22px, 2vw, 36px); line-height: .96; letter-spacing: -.045em; font-weight: 800; }
 .copy .a { margin-top: 0; font-size: 13px; font-weight: 650; opacity: .78; }
 .glyph { color: color-mix(in srgb, var(--lattice-poster-ink) 14%, transparent); }
-/* 正在播放：强调色内描边 + 内发光（.lattice-poster.is-current::before），徽标只借颜色 */
+/* 正在播放：強調色內描邊 + 內發光（.lattice-poster.is-current::before），徽標只借顏色 */
 .is-playing .tile-inner { box-shadow: var(--lattice-poster-elevation, 0 12px 32px transparent); }
 .is-playing .tile-inner::before { content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none; border: 2px solid var(--text-accent);
     box-shadow: inset 0 0 0 1px rgb(var(--lattice-shade-rgb) / 52%), inset 0 0 15px -7px color-mix(in srgb, var(--text-accent) 46%, transparent); }
 .is-playing .badge { color: var(--text-accent); background: rgb(var(--lattice-shade-rgb) / 78%); }
-/* 列表悬停联动 = Lattice 的键盘聚焦环（发丝线 + 4px 环 + 发丝线） */
+/* 列表懸停聯動 = Lattice 的鍵盤聚焦環（髮絲線 + 4px 環 + 髮絲線） */
 .tile.is-linked, .tile.is-selected { contain: layout; }
 .is-linked .tile-inner, .is-selected .tile-inner { box-shadow: 0 0 0 1px rgb(0 0 0 / 62%), 0 0 0 4px var(--text-primary), 0 0 0 5px rgb(0 0 0 / 38%), var(--lattice-focus-lift); }
 :root.is-daylight .is-linked .tile-inner, :root.is-daylight .is-selected .tile-inner { box-shadow: 0 0 0 1px rgb(255 255 255 / 78%), 0 0 0 4px var(--text-primary), 0 0 0 5px rgb(255 255 255 / 45%), var(--lattice-focus-lift); }
 .is-selected .tile-inner::after { content: "✓"; right: 14px; top: 14px; width: auto; height: auto; padding: 5px 9px; border-radius: 0; font-size: 13px;
     background: var(--text-accent); color: var(--bg-color); }
-/* 空画框：墙面上的一道发丝线 */
+/* 空畫框：牆面上的一道髮絲線 */
 .is-wall .tile-inner { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 7%, transparent); }
 .is-wall .wall-rank { color: color-mix(in srgb, var(--text-primary) 18%, transparent); }
-/* 聚焦卡 = Lattice 的 .is-expanded：深投影、左 + 底双向压暗、大标题 */
+/* 聚焦卡 = Lattice 的 .is-expanded：深投影、左 + 底雙向壓暗、大標題 */
 .is-focused .tile-inner { --lattice-poster-elevation: 0 42px 110px var(--lattice-expanded-shadow); filter: none; box-shadow: var(--lattice-poster-elevation); }
 .tile.is-focused:hover .tile-inner { transform: none; }
 .is-focused .shade { background:
@@ -285,7 +285,7 @@ html, body { font-family: Inter, "Noto Sans JP", system-ui, sans-serif; color: v
 .f-links { margin-top: 7px; font-size: 17px; font-weight: 650; opacity: .85; }
 .f-links [data-fact] { text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
 .f-links [data-fact]:hover { text-decoration-color: currentColor; }
-/* 聚焦卡按钮 = LatticeChrome：无卡片底，静止时无描边，悬停才出现 12px 圆角框 */
+/* 聚焦卡按鈕 = LatticeChrome：無卡片底，靜止時無描邊，懸停才出現 12px 圓角框 */
 .f-btns { gap: 8px; margin-top: 26px; filter: drop-shadow(0 1px 3px var(--lattice-chrome-shadow)); }
 .f-btns button, .f-btns button.ghost { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent; font-size: 15px; font-weight: 700;
     background: transparent; color: inherit; box-shadow: none; }
@@ -293,7 +293,7 @@ html, body { font-family: Inter, "Noto Sans JP", system-ui, sans-serif; color: v
 .f-btns button.ghost { opacity: .65; }
 .f-btns button:hover { opacity: 1; filter: none; border-color: color-mix(in srgb, currentColor 26%, transparent); background: color-mix(in srgb, currentColor 16%, transparent); }
 
-/* 缝：Lattice 材质（主题底色、直角、按钮走 LatticeChrome 的悬停框）。纸张材质保留为对照（.skin-paper） */
+/* 縫：Lattice 材質（主題底色、直角、按鈕走 LatticeChrome 的懸停框）。紙張材質保留為對照（.skin-paper） */
 #seam.skin-lattice { --paper: color-mix(in srgb, var(--bg-color) 90%, var(--text-primary)); --ink: var(--text-primary);
     --ink-soft: color-mix(in srgb, var(--text-primary) 55%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-primary) 6%, transparent), 0 24px 64px rgb(0 0 0 / 42%); }
 #seam.skin-lattice .vtitle { font-family: Inter, "Noto Sans JP", sans-serif; font-weight: 800; letter-spacing: .04em; }
@@ -324,7 +324,7 @@ html, body { font-family: Inter, "Noto Sans JP", system-ui, sans-serif; color: v
 #seam-tab.skin-lattice { background: color-mix(in srgb, var(--bg-color) 90%, var(--text-primary)); color: var(--text-primary);
     font-family: Inter, "Noto Sans JP", sans-serif; font-weight: 800; box-shadow: 0 24px 64px rgb(0 0 0 / 42%); }
 
-/* 浮层控件：返回 = .lattice-back；选项 = .lattice-tools 面板 */
+/* 浮層控制元件：返回 = .lattice-back；選項 = .lattice-tools 面板 */
 #floating-back { width: 40px; height: 40px; top: 20px; left: 24px; background: rgb(255 255 255 / 8%); box-shadow: 0 10px 30px rgb(0 0 0 / 24%);
     backdrop-filter: blur(8px); color: inherit; transition: transform .2s ease; }
 #floating-back:hover { transform: scale(1.05); }
@@ -336,11 +336,11 @@ html, body { font-family: Inter, "Noto Sans JP", system-ui, sans-serif; color: v
 .seg button { border-radius: 10px; border-color: color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
 .seg button.on { background: var(--text-primary); color: var(--bg-color); border-color: var(--text-primary); }
 #now { background: rgb(0 0 0 / 40%); border: 1px solid rgb(255 255 255 / 8%); backdrop-filter: blur(24px); color: var(--text-primary); }
-/* 键盘聚焦 = .lattice-poster.is-focused（Lattice.css 139-189）：
-   - 环是「发丝线 + 4px 主色环 + 发丝线」再叠抬升投影，画在海报自身外侧。原型的环在内层上，所以聚焦时要解除外框的
-     paint containment，否则外扩的环被裁掉（Lattice 把环画在被 contain 的元素自身上，不受影响）。
-   - 正在播放的卡已经有强调色描边，不叠第二道环，只加强内发光。
-   - 顶部 10% 白色渐变高光（.lattice-poster::after）。原型里 ::after 被批量勾标占用，放到 .shade::before。 */
+/* 鍵盤聚焦 = .lattice-poster.is-focused（Lattice.css 139-189）：
+   - 環是「髮絲線 + 4px 主色環 + 髮絲線」再疊抬升投影，畫在海報自身外側。原型的環在內層上，所以聚焦時要解除外框的
+     paint containment，否則外擴的環被裁掉（Lattice 把環畫在被 contain 的元素自身上，不受影響）。
+   - 正在播放的卡已經有強調色描邊，不疊第二道環，只加強內發光。
+   - 頂部 10% 白色漸變高光（.lattice-poster::after）。原型里 ::after 被批次勾標占用，放到 .shade::before。 */
 .tile.is-kbfocus { z-index: 4; contain: layout; }
 .is-kbfocus .tint { opacity: 0; }
 .is-kbfocus:not(.is-playing) .tile-inner { box-shadow: 0 0 0 1px rgb(0 0 0 / 62%), 0 0 0 4px var(--text-primary), 0 0 0 5px rgb(0 0 0 / 38%), var(--lattice-poster-elevation, var(--lattice-focus-lift)); }
@@ -381,41 +381,41 @@ html, body { font-family: Inter, "Noto Sans JP", system-ui, sans-serif; color: v
     <div id="seam"><div class="seam-inner" id="seamInner"></div></div>
 </div>
 <div class="ui" id="fakebar"><div class="fb-row"><span class="fb-btn">▶</span><span class="fb-title">雨上がりのロケット — 夜野ミナト</span></div><div class="fb-progress"><span></span></div></div>
-<div class="ui" id="fakeplayer"><div class="fp-label">可视化播放页（模拟）</div><div class="fp-title" id="fpTitle"></div><button id="fpClose">‹ 返回资料库</button></div>
+<div class="ui" id="fakeplayer"><div class="fp-label">視覺化播放頁（模擬）</div><div class="fp-title" id="fpTitle"></div><button id="fpClose">‹ 返回資料庫</button></div>
 <div class="ui" id="kbToast"></div>
-<div class="ui" id="palette"><div class="pal-box"><input id="palInput" placeholder="输入命令… 「:」进入执行模式" spellcheck="false"><div id="palList"></div>
-    <div class="pal-foot">bravais = suite 外观动作（suite-chrome）· 页面 = 当前页面注册的资料命令</div></div></div>
-<button class="ui" id="seam-tab" title="在这里裂开"></button>
+<div class="ui" id="palette"><div class="pal-box"><input id="palInput" placeholder="輸入命令… 「:」進入執行模式" spellcheck="false"><div id="palList"></div>
+    <div class="pal-foot">bravais = suite 外觀動作（suite-chrome）· 頁面 = 當前頁面註冊的資料命令</div></div></div>
+<button class="ui" id="seam-tab" title="在這裡裂開"></button>
 <button class="ui" id="floating-back" title="返回 (Esc)">‹</button>
 <div class="ui" id="hud"></div>
-<div class="ui" id="now"><span class="dot"></span><span class="txt" id="nowTxt"></span><button id="nowQueue">队列</button></div>
-<button class="ui" id="opts-btn" title="原型选项">⚙</button>
+<div class="ui" id="now"><span class="dot"></span><span class="txt" id="nowTxt"></span><button id="nowQueue">佇列</button></div>
+<button class="ui" id="opts-btn" title="原型選項">⚙</button>
 <div class="ui" id="opts"></div>
 
 <script>
 'use strict';
 
-/* ───────────── 假数据 ───────────── */
+/* ───────────── 假資料 ───────────── */
 
-// 带种子的伪随机，保证每次打开数据一致
+// 帶種子的偽隨機，保證每次開啟資料一致
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
     t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const rnd = mulberry32(20261005);
 const pick = arr => arr[Math.floor(rnd() * arr.length)];
-const WA = ['光', '夜明け', '青い', '硝子', '月下', '雨上がり', '白昼', '星屑', '花', '透明', '残響', '海辺', '微熱', '秒針', '銀河', '向日葵', '蜃気楼', '午前零時', '一世', '童話'];
+const WA = ['光', '夜明け', '青い', '硝子', '月下', '雨上がり', '白晝', '星屑', '花', '透明', '殘響', '海辺', '微熱', '秒針', '銀河', '向日葵', '蜃気樓', '午前零時', '一世', '童話'];
 const WB = ['の劇場', 'のワルツ', '少女', 'フィルム', 'ロケット', 'アンサー', 'の行方', 'ノスタルジア', 'シグナル', 'パレード', 'の庭', 'ランデブー', 'ステラ', 'メモリー', 'トワイライト', '風靡'];
 const EN = ['Henceforth', 'Digital Girl', 'Parallel', 'Afterglow', 'Monochrome', 'Satellite', 'Lumen', 'Overture', 'Static', 'Polaris', 'Grokmas', 'Stallone'];
 const songTitle = () => rnd() < .72 ? pick(WA) + pick(WB) : pick(EN) + (rnd() < .3 ? ' (Cover)' : '');
 const ARTISTS = [
     ['花鳥', 'Kachō'], ['夜野ミナト', 'Yoruno Minato'], ['結城あおい', 'Yūki Aoi'], ['青海', 'Seikai'], ['霧島レイ', 'Kirishima Rei'],
-    ['Skyline', 'Skyline'], ['白昼夢', 'Hakuchūmu'], ['柊', 'Hiiragi'], ['透明少女', 'Tōmei Shōjo'], ['朝凪', 'Asanagi'],
+    ['Skyline', 'Skyline'], ['白晝夢', 'Hakuchūmu'], ['柊', 'Hiiragi'], ['透明少女', 'Tōmei Shōjo'], ['朝凪', 'Asanagi'],
     ['月下美人', 'Gekka Bijin'], ['Nova', 'Nova'],
 ];
 let trackSeq = 0;
 const allTracks = [], allAlbums = [], allArtists = [];
 ARTISTS.forEach(([name, roman], ai) => {
     const artist = { key: 'r:' + ai, kind: 'artist', title: name, roman, hue: Math.floor(rnd() * 360), albums: [], tracks: [],
-        bio: `${name}（${roman}）是一位以${pick(['合成器', '钢琴', '吉他', '弦乐'])}与${pick(['城市夜景', '童话意象', '季节感', '电子噪音'])}为核心的创作者。出道以来发表 ${2 + Math.floor(rnd() * 3)} 张专辑，作品常出现在${pick(['动画', '游戏', '广播剧'])}的片尾。` };
+        bio: `${name}（${roman}）是一位以${pick(['合成器', '鋼琴', '吉他', '絃樂'])}與${pick(['城市夜景', '童話意象', '季節感', '電子噪音'])}為核心的創作者。出道以來發表 ${2 + Math.floor(rnd() * 3)} 張專輯，作品常出現在${pick(['動畫', '遊戲', '廣播劇'])}的片尾。` };
     allArtists.push(artist);
     const albumCount = 2 + Math.floor(rnd() * 2);
     for (let b = 0; b < albumCount; b++) {
@@ -430,18 +430,18 @@ ARTISTS.forEach(([name, roman], ai) => {
         artist.albums.push(album); allAlbums.push(album);
     }
 });
-// 刻意放 3 首「灯台」，用来测试「结果很少」
-['灯台守', '灯台と少女', '灯台の夜'].forEach((title, i) => {
+// 刻意放 3 首「燈臺」，用來測試「結果很少」
+['燈臺守', '燈臺と少女', '燈臺の夜'].forEach((title, i) => {
     const artist = allArtists[i * 4];
     const t = { key: 't:' + (trackSeq++), kind: 'track', title, artist: artist.title, artistKey: artist.key, album: artist.albums[0].title,
         hue: 40 + i * 20, dur: 200 };
     artist.albums[0].tracks.push(t); artist.tracks.push(t); allTracks.push(t);
 });
-// 本地曲库：前 72 首挂到两个根目录下，按 根/歌手/专辑 三层组织，供「本地」tab 和目录树使用
+// 本地曲庫：前 72 首掛到兩個根目錄下，按 根/歌手/專輯 三層組織，供「本地」tab 和目錄樹使用
 const LOCAL_ROOTS = ['D:/Music', 'E:/Anime OST'];
 const localTracks = allTracks.slice(0, 72).map((t, i) => ({ ...t, key: 'l' + t.key, local: true,
     path: `${LOCAL_ROOTS[i % 2]}/${t.artist}/${t.album}` }));
-// 由路径建目录树：节点 {id, name, path, children, trackKeys(含子树)}
+// 由路徑建目錄樹：節點 {id, name, path, children, trackKeys(含子樹)}
 function buildFolderTree(tracks) {
     const roots = [];
     const byPath = new Map();
@@ -465,7 +465,7 @@ function buildFolderTree(tracks) {
     return roots;
 }
 const localTree = buildFolderTree(localTracks);
-// 叶子目录（专辑级）作为墙上的文件夹卡片；目录树节点记录其子树下的文件夹卡片 key（勾选单位是文件夹，和 GridMap 一致）
+// 葉子目錄（專輯級）作為牆上的資料夾卡片；目錄樹節點記錄其子樹下的資料夾卡片 key（勾選單位是資料夾，和 GridMap 一致）
 const localFolders = [];
 (function collectFolders(nodes) {
     for (const node of nodes) {
@@ -485,7 +485,7 @@ const localFolders = [];
 })(localTree);
 localFolders.unshift({ key: 'f:__all__', kind: 'folder', virtual: true, title: '全部歌曲', artist: '本地', album: '', path: null,
     hue: localTracks[0].hue, tracks: localTracks });
-const PLAYLISTS = ['深夜の作業用', '通勤 BGM', '雨の日', 'Vocaloid 精选', '2026 年度', '冬の歌', '抒情', '跑步', 'Lo-fi', '随便听听', 'Henceforth 收藏', '私藏'];
+const PLAYLISTS = ['深夜の作業用', '通勤 BGM', '雨の日', 'Vocaloid 精選', '2026 年度', '冬の歌', '抒情', '跑步', 'Lo-fi', '隨便聽聽', 'Henceforth 收藏', '私藏'];
 const allPlaylists = PLAYLISTS.map((title, i) => {
     const n = i === 10 ? 6 : 18 + Math.floor(rnd() * 28);
     const pool = allTracks.slice().sort(() => rnd() - .5);
@@ -500,7 +500,7 @@ const matches = (item, q) => {
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(term => hay.includes(term));
 };
 
-/* ───────────── 墙的几何（沿用 Lattice 的块模板思路，简化版） ───────────── */
+/* ───────────── 牆的幾何（沿用 Lattice 的塊模板思路，簡化版） ───────────── */
 
 const CELL = 128, GAP = 8, P = CELL + GAP, BCOLS = 12, BROWS = 8, BW = BCOLS * P, BH = BROWS * P;
 const TEMPLATES = [
@@ -509,13 +509,13 @@ const TEMPLATES = [
     [[0,0,6,4],[6,0,6,3],[6,3,4,3],[10,3,2,2],[0,4,4,2],[4,4,2,2],[10,5,2,3],[0,6,2,2],[2,6,2,2],[4,6,2,2],[6,6,2,2],[8,6,2,2]],
     [[0,0,2,2],[2,0,2,2],[4,0,4,3],[8,0,2,4],[10,0,2,4],[0,2,2,3],[2,2,2,2],[4,3,4,3],[2,4,2,2],[8,4,4,4],[0,5,2,3],[2,6,6,2]],
 ];
-// Lattice 的块内让位表（src/components/wall/blockReflows.ts 生成数据的紧凑拷贝）：
-// REFLOWS[模板][被展开的槽位][槽位] = [x, y, cols, rows]，展开的那张占 6×6，其余 11 张换成更小的尺寸恰好铺满整块
+// Lattice 的塊內讓位表（src/components/wall/blockReflows.ts 生成資料的緊湊複製）：
+// REFLOWS[模板][被展開的槽位][槽位] = [x, y, cols, rows]，展開的那張佔 6×6，其余 11 張換成更小的尺寸恰好鋪滿整塊
 const REFLOWS = [[[[0,0,6,6],[6,0,4,4],[10,0,2,2],[2,6,2,2],[10,2,2,4],[0,6,2,2],[4,6,2,2],[6,4,2,2],[6,6,2,2],[8,6,2,2],[8,4,2,2],[10,6,2,2]],[[0,0,3,2],[3,0,6,6],[9,0,3,2],[0,2,3,2],[9,2,3,2],[0,4,3,2],[3,6,3,2],[6,6,2,2],[0,6,3,2],[8,6,2,2],[10,6,2,2],[9,4,3,2]],[[0,0,3,2],[3,0,3,4],[6,0,6,6],[0,2,3,2],[10,6,2,2],[0,4,2,4],[4,4,2,2],[6,6,2,2],[4,6,2,2],[8,6,2,2],[2,6,2,2],[2,4,2,2]],[[2,0,2,2],[4,0,6,2],[8,2,2,2],[0,2,6,6],[10,0,2,6],[0,0,2,2],[6,2,2,2],[6,4,2,2],[6,6,2,2],[8,6,2,2],[8,4,2,2],[10,6,2,2]],[[0,0,3,2],[3,0,4,2],[10,0,2,2],[0,2,2,3],[6,2,6,6],[0,5,2,3],[2,4,2,2],[4,4,2,2],[4,6,2,2],[2,6,2,2],[7,0,3,2],[2,2,4,2]],[[0,0,3,2],[5,0,4,2],[9,0,3,2],[3,0,2,2],[8,2,4,2],[0,2,6,6],[6,2,2,2],[6,4,2,2],[6,6,2,2],[8,4,2,4],[10,6,2,2],[10,4,2,2]],[[0,0,4,2],[4,0,3,2],[9,0,3,2],[0,2,2,3],[10,2,2,2],[0,5,2,3],[4,2,6,6],[10,4,2,2],[2,6,2,2],[10,6,2,2],[7,0,2,2],[2,2,2,4]],[[0,0,4,2],[4,0,4,2],[8,0,2,2],[0,2,2,3],[10,0,2,2],[0,5,2,3],[4,4,2,2],[6,2,6,6],[4,6,2,2],[2,6,2,2],[2,4,2,2],[2,2,4,2]],[[0,0,4,2],[4,0,3,2],[9,0,3,2],[0,2,2,3],[10,2,2,2],[0,5,2,3],[2,2,2,4],[10,4,2,2],[4,2,6,6],[2,6,2,2],[10,6,2,2],[7,0,2,2]],[[0,0,4,2],[4,0,4,2],[8,0,2,2],[0,2,2,3],[10,0,2,2],[0,5,2,3],[2,4,2,2],[4,4,2,2],[4,6,2,2],[6,2,6,6],[2,6,2,2],[2,2,4,2]],[[0,0,4,2],[4,0,4,2],[8,0,2,2],[0,2,2,3],[10,0,2,2],[0,5,2,3],[2,4,2,2],[4,4,2,2],[4,6,2,2],[2,6,2,2],[6,2,6,6],[2,2,4,2]],[[0,0,4,2],[4,0,4,2],[8,0,2,2],[0,2,2,3],[10,0,2,2],[0,5,2,3],[2,4,2,2],[4,4,2,2],[4,6,2,2],[2,6,2,2],[2,2,4,2],[6,2,6,6]]],[[[0,0,6,6],[6,0,2,2],[6,2,2,2],[8,0,4,4],[2,6,2,2],[6,4,2,4],[8,4,2,2],[10,4,2,2],[0,6,2,2],[4,6,2,2],[8,6,2,2],[10,6,2,2]],[[0,0,2,3],[2,0,6,6],[8,2,4,2],[8,0,4,2],[0,3,2,2],[6,6,2,2],[8,4,2,4],[10,4,2,2],[0,5,2,3],[2,6,2,2],[4,6,2,2],[10,6,2,2]],[[0,0,2,3],[2,0,2,3],[4,0,6,6],[10,0,2,4],[0,3,4,2],[6,6,2,2],[8,6,2,2],[10,4,2,2],[0,5,2,3],[2,5,2,3],[4,6,2,2],[10,6,2,2]],[[0,0,2,3],[2,0,2,3],[4,0,2,4],[6,0,6,6],[0,3,4,2],[6,6,2,2],[8,6,2,2],[10,6,2,2],[0,5,2,3],[2,5,2,3],[4,6,2,2],[4,4,2,2]],[[0,0,2,2],[2,0,2,2],[4,0,4,2],[8,0,4,4],[0,2,6,6],[6,4,2,2],[8,4,2,2],[10,4,2,2],[6,6,2,2],[6,2,2,2],[8,6,2,2],[10,6,2,2]],[[0,0,2,4],[2,0,2,3],[4,0,4,2],[8,0,2,2],[2,3,2,2],[6,2,6,6],[4,4,2,2],[10,0,2,2],[0,4,2,4],[2,5,2,3],[4,6,2,2],[4,2,2,2]],[[0,0,2,4],[2,0,2,3],[4,0,4,2],[8,0,2,2],[2,3,2,2],[4,4,2,2],[6,2,6,6],[10,0,2,2],[0,4,2,4],[2,5,2,3],[4,6,2,2],[4,2,2,2]],[[0,0,2,4],[2,0,2,3],[4,0,4,2],[8,0,2,2],[2,3,2,2],[4,4,2,2],[4,6,2,2],[6,2,6,6],[0,4,2,4],[2,5,2,3],[4,2,2,2],[10,0,2,2]],[[0,0,2,2],[4,0,2,2],[6,0,2,3],[8,0,4,4],[2,0,2,2],[6,6,2,2],[8,4,2,2],[10,4,2,2],[0,2,6,6],[6,3,2,3],[8,6,2,2],[10,6,2,2]],[[0,0,2,2],[2,0,2,2],[4,0,4,2],[8,0,4,4],[0,2,2,2],[8,4,2,2],[8,6,2,2],[10,4,2,2],[0,6,2,2],[2,2,6,6],[0,4,2,2],[10,6,2,2]],[[0,0,2,3],[2,0,2,4],[4,0,4,2],[8,0,4,2],[0,3,2,3],[2,4,2,2],[10,4,2,2],[10,2,2,2],[0,6,2,2],[2,6,2,2],[4,2,6,6],[10,6,2,2]],[[0,0,2,4],[2,0,2,3],[4,0,4,2],[8,0,2,2],[2,3,2,2],[4,4,2,2],[4,6,2,2],[10,0,2,2],[0,4,2,4],[2,5,2,3],[4,2,2,2],[6,2,6,6]]],[[[0,0,6,6],[6,0,6,2],[8,2,2,4],[10,2,2,3],[0,6,2,2],[6,4,2,2],[10,5,2,3],[2,6,2,2],[4,6,2,2],[6,6,2,2],[8,6,2,2],[6,2,2,2]],[[0,0,4,4],[6,0,6,6],[6,6,2,2],[8,6,2,2],[0,4,2,2],[4,4,2,2],[10,6,2,2],[0,6,2,2],[2,6,2,2],[4,6,2,2],[2,4,2,2],[4,0,2,4]],[[0,0,4,4],[8,0,2,2],[6,2,6,6],[6,0,2,2],[0,4,2,2],[4,4,2,2],[10,0,2,2],[0,6,2,2],[2,6,2,2],[4,6,2,2],[2,4,2,2],[4,0,2,4]],[[0,0,4,4],[8,0,2,2],[4,4,2,2],[6,2,6,6],[0,4,2,2],[4,2,2,2],[10,0,2,2],[0,6,2,2],[2,6,2,2],[4,6,2,2],[2,4,2,2],[4,0,4,2]],[[2,0,4,2],[6,0,6,2],[6,4,2,2],[10,4,2,2],[0,2,6,6],[6,2,2,2],[10,6,2,2],[0,0,2,2],[6,6,2,2],[8,6,2,2],[8,4,2,2],[8,2,4,2]],[[0,0,4,4],[8,0,2,2],[10,4,2,2],[10,2,2,2],[0,4,2,2],[4,2,6,6],[10,6,2,2],[0,6,2,2],[2,6,2,2],[2,4,2,2],[4,0,4,2],[10,0,2,2]],[[0,0,4,4],[8,0,2,2],[4,4,2,2],[10,0,2,2],[0,4,2,2],[4,2,2,2],[6,2,6,6],[0,6,2,2],[2,6,2,2],[4,6,2,2],[2,4,2,2],[4,0,4,2]],[[0,0,4,2],[6,0,6,2],[6,4,2,2],[10,2,2,3],[4,0,2,2],[6,2,2,2],[10,5,2,3],[0,2,6,6],[6,6,2,2],[8,6,2,2],[8,4,2,2],[8,2,2,2]],[[0,0,6,2],[6,0,6,2],[8,4,2,2],[10,2,2,2],[0,4,2,2],[0,2,2,2],[10,6,2,2],[0,6,2,2],[2,2,6,6],[8,6,2,2],[8,2,2,2],[10,4,2,2]],[[0,0,4,4],[8,0,2,2],[10,4,2,2],[10,2,2,2],[0,4,2,2],[2,4,2,2],[10,6,2,2],[0,6,2,2],[2,6,2,2],[4,2,6,6],[4,0,4,2],[10,0,2,2]],[[0,0,4,4],[8,0,2,2],[4,4,2,2],[6,0,2,2],[0,4,2,2],[2,4,2,2],[10,0,2,2],[0,6,2,2],[2,6,2,2],[4,6,2,2],[6,2,6,6],[4,0,2,4]],[[0,0,4,4],[8,0,2,2],[4,4,2,2],[4,0,4,2],[0,4,2,2],[4,2,2,2],[10,0,2,2],[0,6,2,2],[2,6,2,2],[4,6,2,2],[2,4,2,2],[6,2,6,6]]],[[[0,0,6,6],[6,2,2,2],[6,0,2,2],[8,0,2,6],[10,0,2,2],[0,6,2,2],[6,6,2,2],[6,4,2,2],[8,6,2,2],[10,2,2,6],[2,6,2,2],[4,6,2,2]],[[0,0,2,2],[2,0,6,6],[8,0,2,3],[8,3,2,3],[10,0,2,4],[0,2,2,2],[6,6,2,2],[4,6,2,2],[8,6,2,2],[10,4,2,4],[0,4,2,4],[2,6,2,2]],[[0,0,2,2],[2,0,2,3],[4,0,6,6],[10,0,2,2],[10,2,2,3],[0,2,2,2],[2,3,2,2],[4,6,6,2],[0,4,2,2],[10,5,2,3],[0,6,2,2],[2,5,2,3]],[[0,0,2,2],[2,0,2,2],[4,0,2,4],[6,0,6,6],[7,6,2,2],[0,2,2,4],[2,2,2,2],[4,4,2,2],[2,4,2,4],[9,6,3,2],[0,6,2,2],[4,6,3,2]],[[0,0,2,2],[2,0,2,2],[4,0,2,4],[7,6,2,2],[6,0,6,6],[0,2,2,4],[2,2,2,2],[4,4,2,2],[2,4,2,4],[9,6,3,2],[0,6,2,2],[4,6,3,2]],[[3,0,2,2],[6,2,2,2],[5,0,2,2],[8,2,2,3],[9,0,3,2],[0,2,6,6],[7,0,2,2],[6,4,2,2],[8,5,2,3],[10,2,2,6],[0,0,3,2],[6,6,2,2]],[[0,0,2,2],[2,0,2,2],[4,0,6,2],[8,2,2,2],[10,0,2,3],[0,2,2,3],[2,2,6,6],[8,4,2,2],[10,3,2,2],[10,5,2,3],[0,5,2,3],[8,6,2,2]],[[0,0,2,3],[2,0,2,2],[4,0,3,2],[7,0,3,2],[10,0,2,6],[0,3,2,2],[2,2,2,2],[4,2,6,6],[2,4,2,2],[10,6,2,2],[0,5,2,3],[2,6,2,2]],[[0,0,2,2],[2,0,2,2],[4,0,6,2],[8,2,2,2],[10,0,2,3],[0,2,2,3],[10,3,2,2],[8,4,2,2],[2,2,6,6],[10,5,2,3],[0,5,2,3],[8,6,2,2]],[[0,0,2,2],[2,0,3,2],[5,0,3,2],[8,0,2,2],[10,0,2,2],[0,2,2,3],[2,2,2,2],[4,2,2,6],[2,4,2,2],[6,2,6,6],[0,5,2,3],[2,6,2,2]],[[2,0,3,2],[6,2,2,2],[5,0,3,2],[8,0,4,3],[10,3,2,2],[0,0,2,2],[8,3,2,3],[6,4,2,2],[8,6,2,2],[10,5,2,3],[0,2,6,6],[6,6,2,2]],[[0,0,2,2],[2,0,4,2],[6,0,2,2],[8,0,2,4],[10,0,2,3],[0,2,2,2],[0,4,2,2],[8,4,2,2],[10,3,2,3],[8,6,4,2],[0,6,2,2],[2,2,6,6]]]];
 const mod = (a, n) => ((a % n) + n) % n;
 const hash2 = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return (h ^ h >>> 16) >>> 0; };
 const blockCache = new Map();
-// 一个 12×8 块的 12 个 slot（世界坐标）；模板按 (bx+2by) 轮换，再按哈希镜像，避免相邻块重复
+// 一個 12×8 塊的 12 個 slot（世界座標）；模板按 (bx+2by) 輪換，再按雜湊映象，避免相鄰塊重複
 function getBlock(bx, by) {
     const k = bx + ',' + by;
     let slots = blockCache.get(k);
@@ -530,7 +530,7 @@ function getBlock(bx, by) {
     blockCache.set(k, slots);
     return slots;
 }
-// 无限层：队列铺满一个周期后二维重复（同 Lattice 的 cellSlot % n）
+// 無限層：佇列鋪滿一個週期後二維重複（同 Lattice 的 cellSlot % n）
 function wrapIndex(slot, n) {
     const blocks = Math.ceil(n / BCOLS);
     const px = Math.max(1, Math.round(Math.sqrt(blocks * 2.2)));
@@ -538,10 +538,10 @@ function wrapIndex(slot, n) {
     return mod((mod(slot.by, py) * px + mod(slot.bx, px)) * 12 + slot.s, n);
 }
 
-/* ───────────── 状态 ───────────── */
+/* ───────────── 狀態 ───────────── */
 
 const opts = { seamCut: 'split', pushMode: 'B', stability: 'strict', seamPos: .5, showRank: false, coupling: 'follow', fallback: 'squeeze', seamPick: 'block', listMode: 'dual', playerBar: true, entryView: 'lattice', theme: 'midnight', seamSkin: 'lattice', posterTint: true };
-// 主题预设：folia 的两套默认主题（services/baseThemes.ts），外加一套接近图 2 截图的自定义主题
+// 主題預設：folia 的兩套預設主題（services/baseThemes.ts），外加一套接近圖 2 截圖的自定義主題
 const THEMES = {
     midnight: { bg: '#09090b', primary: '#f4f4f5', accent: '#f4f4f5', secondary: '#71717a', daylight: false },
     daylight: { bg: '#f5f5f4', primary: '#1c1917', accent: '#ea580c', secondary: '#44403c', daylight: true },
@@ -556,11 +556,11 @@ function applyTheme() {
     document.getElementById('seam').className = 'skin-' + opts.seamSkin;
     document.getElementById('seam-tab').classList.toggle('skin-lattice', opts.seamSkin === 'lattice');
 }
-// listMode：歌单/歌手页 dual = 普通打开无限拼贴，过滤时退化为以当前缝为中心的有限拼贴；finite = 始终有限
-// seamPick：block = 裂缝只开在 12×8 块之间的天然缝隙上，放不下时相机让位；nearest = 视口内就近找线，找不到再挤压/切开（fallback）
-// fallback：找不到不切断磁贴的裂缝线时怎么处理被切到的磁贴 —— squeeze = 挤压（靠缝一侧的边被推回到缝边），cut = 切开（撕成两半）
-// 缝与墙的耦合：fixed = 缝钉在屏幕上；follow = 缝属于墙、横移时跟着走并在屏幕边缘停靠；
-// axis = 缝张开时只能沿缝（纵向）滑动；hybrid = 有限层 axis、无限层 follow
+// listMode：歌單/歌手頁 dual = 普通開啟無限拼貼，過濾時退化為以當前縫為中心的有限拼貼；finite = 始終有限
+// seamPick：block = 裂縫只開在 12×8 塊之間的天然縫隙上，放不下時相機讓位；nearest = 視口內就近找線，找不到再擠壓/切開（fallback）
+// fallback：找不到不切斷磁貼的裂縫線時怎麼處理被切到的磁貼 —— squeeze = 擠壓（靠縫一側的邊被推回到縫邊），cut = 切開（撕成兩半）
+// 縫與牆的耦合：fixed = 縫釘在螢幕上；follow = 縫屬於牆、橫移時跟著走並在螢幕邊緣停靠；
+// axis = 縫張開時只能沿縫（縱向）滑動；hybrid = 有限層 axis、無限層 follow
 const couplingFor = layer => opts.coupling === 'hybrid' ? (layer && layer.mode === 'finite' ? 'axis' : 'follow') : opts.coupling;
 const state = {
     vw: innerWidth, vh: innerHeight, scale: .62,
@@ -580,19 +580,19 @@ const seamInput = document.createElement('input');
 seamInput.type = 'text';
 seamInput.spellcheck = false;
 
-// 播放条安全区：和播放页字幕同一套几何 —— 基线 32 + 胶囊之上的净空 80（PLAYER_BOTTOM_BAR_SUBTITLE_CLEARANCE_PX）+ 8 间隙
+// 播放條安全區：和播放頁字幕同一套幾何 —— 基線 32 + 膠囊之上的淨空 80（PLAYER_BOTTOM_BAR_SUBTITLE_CLEARANCE_PX）+ 8 間隙
 const PLAYER_BAR_SAFE_PX = 32 + 80 + 8;
-// 第四级「面板」：缝继续加宽，承载 grid 的两个列表型面板 —— 歌单/歌手页的歌曲列表（含排序）、本地文件夹总览的目录树
+// 第四級「面板」：縫繼續加寬，承載 grid 的兩個列表型面板 —— 歌單/歌手頁的歌曲列表（含排序）、本地資料夾總覽的目錄樹
 const panelWidth = () => Math.min(420, state.vw - 2 * 14 - 24);
 const panelKind = layer => !layer ? null
     : (layer.kind === 'collection' || layer.kind === 'artist') ? 'tracks'
     : (layer.kind === 'home' && layer.tab === 'local' && !layer.searchOpen) ? 'tree' : null;
-// 与 src/components/app/lattice/PosterWall.tsx 的 getScale 一致
+// 與 src/components/app/lattice/PosterWall.tsx 的 getScale 一致
 const getLatticeScale = w => w < 640 ? .52 : w < 1100 ? .64 : .76;
 const SEAM_WIDE = 300, SEAM_NARROW = 120, SPINE_W = 64, NARROW_VW = 900;
 const isNarrow = () => state.vw < NARROW_VW;
-// 层的缝开口宽度由全局等级 state.seamLevel 决定：full = 完整信息条，spine = 书脊，hidden = 完全收起（只剩侧边悬浮按钮）。
-// 首页展开的搜索框和搜索层需要输入框，除非手动完全收起，否则总是完整宽度
+// 層的縫開口寬度由全域性等級 state.seamLevel 決定：full = 完整資訊條，spine = 書脊，hidden = 完全收起（只剩側邊懸浮按鈕）。
+// 首頁展開的搜尋框和搜尋層需要輸入框，除非手動完全收起，否則總是完整寬度
 function withSeam(layer, full) {
     layer.seamFull = full;
     Object.defineProperty(layer, 'seamTarget', {
@@ -609,7 +609,7 @@ function withSeam(layer, full) {
     return layer;
 }
 
-/* ───────────── 层 ───────────── */
+/* ───────────── 層 ───────────── */
 
 let homeTab = 'playlist';
 function homeLayer(tab) {
@@ -631,17 +631,17 @@ function searchLayer(q) {
     return withSeam({ kind: 'search', mode: 'finite', items: searchItems(q), query: q, crumb: '搜索', forceFull: true }, SEAM_WIDE);
 }
 function queueLayer() {
-    return withSeam({ kind: 'queue', mode: 'infinite', items: state.queue, crumb: '队列' }, 0);
+    return withSeam({ kind: 'queue', mode: 'infinite', items: state.queue, crumb: '佇列' }, 0);
 }
 const layerItems = layer => layer.mode === 'finite' && layer.kind !== 'search' && layer.query
     ? layer.items.filter(it => matches(it, layer.query)) : layer.items;
 
-// 被缝遮挡的世界带宽（只有遮挡模式下才会吃掉 slot）
+// 被縫遮擋的世界頻寬（只有遮擋模式下才會吃掉 slot）
 const hiddenHalfBand = (w, layer) => useSplit(layer) ? 0 : (w / 2) / state.scale + GAP;
 
-// 有限层的 slot 优先级：离缝（锚点竖线）越近、面积越大越优先；跨缝的 slot 不参与
-// axis 模式下内容被限制在一屏宽度内，只向纵向延展（相机不横移）
-// 有起点磁贴（push 时被点的那张）时：它固定为 rank 0，其余按离它的距离向外展开；否则以缝为中心
+// 有限層的 slot 優先順序：離縫（錨點豎線）越近、面積越大越優先；跨縫的 slot 不參與
+// axis 模式下內容被限制在一屏寬度內，只向縱向延展（相機不橫移）
+// 有起點磁貼（push 時被點的那張）時：它固定為 rank 0，其餘按離它的距離向外展開；否則以縫為中心
 function computeOrder(anchor, need, seamW, layer) {
     const band = hiddenHalfBand(seamW, layer);
     const from = (layer && layer.rankFrom) || anchor;
@@ -671,7 +671,7 @@ function computeOrder(anchor, need, seamW, layer) {
         }
     }
 }
-// 把（过滤后的）条目按 rank 分进 slot；粘滞模式下仍匹配的条目尽量留在原位置
+// 把（過濾後的）條目按 rank 分進 slot；粘滯模式下仍匹配的條目儘量留在原位置
 function assignFinite(layer) {
     const items = layerItems(layer);
     const N = Math.min(items.length, layer.order.length);
@@ -719,9 +719,9 @@ function contentFor(slot, layer = cur()) {
     return layer.assign.get(slot.key) || null;
 }
 
-/* ───────────── 磁贴渲染 ───────────── */
+/* ───────────── 磁貼渲染 ───────────── */
 
-const KIND_LABEL = { playlist: '歌单', album: '专辑', artist: '歌手', folder: '文件夹', track: '' };
+const KIND_LABEL = { playlist: '歌單', album: '專輯', artist: '歌手', folder: '資料夾', track: '' };
 function tileHTML(item, slot, layer, focused = false) {
     if (!item) {
         const rank = layer && layer.rankOfSlot ? layer.rankOfSlot.get(slot.key) : undefined;
@@ -742,11 +742,11 @@ function tileHTML(item, slot, layer, focused = false) {
         <div class="shade"></div><div class="tint"></div><div class="badge">${badge}</div>
         <div class="copy"><div class="t">${item.title}</div>${focused ? focusHTML(item) : `<div class="a">${sub}</div>`}</div>`;
 }
-// 聚焦卡底部：可点击的歌手 / 专辑链接 + 时长，以及「立即播放」「加入队列」两个按钮（对齐 GridView 聚焦卡的按钮排）
+// 聚焦卡底部：可點選的歌手 / 專輯連結 + 時長，以及「立即播放」「加入佇列」兩個按鈕（對齊 GridView 聚焦卡的按鈕排）
 function focusHTML(item) {
     const queued = state.queue.some(t => t.key === item.key);
     return `<div class="f-links"><span data-fact="artist">${item.artist}</span><i>·</i><span data-fact="album">${item.album}</span><i>·</i>${fmtDur(item.dur)}</div>
-        <div class="f-btns"><button data-fact="play">▶ 立即播放</button><button data-fact="enqueue" class="ghost">${queued ? '✓ 已在队列' : '＋ 加入队列'}</button></div>`;
+        <div class="f-btns"><button data-fact="play">▶ 立即播放</button><button data-fact="enqueue" class="ghost">${queued ? '✓ 已在佇列' : '＋ 加入佇列'}</button></div>`;
 }
 function setContent(rec, item) {
     const layer = cur();
@@ -766,8 +766,8 @@ function setContent(rec, item) {
     rec.shownKey = item ? item.key : 'wall';
 }
 const squeezing = (layer = cur()) => !!(layer && layer.cutThrough && layer.anchor && opts.fallback === 'squeeze');
-// 磁贴的实际矩形：挤压模式下跨缝的磁贴按中心归属保留在一侧，靠缝的那条边退到缝边（至少保留一半宽度）
-// 聚焦（放大）状态：{ key: 槽位 key, bx, by, s }。同一时间全局只有一张；块外的磁贴不受影响
+// 磁貼的實際矩形：擠壓模式下跨縫的磁貼按中心歸屬保留在一側，靠縫的那條邊退到縫邊（至少保留一半寬度）
+// 聚焦（放大）狀態：{ key: 槽位 key, bx, by, s }。同一時間全域性只有一張；塊外的磁貼不受影響
 let focus = null;
 function focusRect(slot) {
     if (!focus || slot.bx !== focus.bx || slot.by !== focus.by) return null;
@@ -788,7 +788,7 @@ function tileRect(slot, layer = cur()) {
     const nx = X + GAP / 2;
     return { x: nx, y: slot.y, w: slot.x + slot.w - nx, h: slot.h };
 }
-// 把矩形变化写到两份 DOM 上；animate 时用接近 Lattice 展开弹簧的过渡
+// 把矩形變化寫到兩份 DOM 上；animate 時用接近 Lattice 展開彈簧的過渡
 function applyRect(rec, animate) {
     const r = tileRect(rec.slot), key = [r.x, r.y, r.w, r.h].join(',');
     if (rec.rectKey === key) return false;
@@ -809,7 +809,7 @@ function applyRect(rec, animate) {
     }
     return true;
 }
-// 切换聚焦：新旧两个块里的磁贴重新取矩形（带过渡）并按新尺寸重排内容；随后让相机最小平移，保证聚焦卡完整可见
+// 切換聚焦：新舊兩個塊裡的磁貼重新取矩形（帶過渡）並按新尺寸重排內容；隨後讓相機最小平移，保證聚焦卡完整可見
 function setFocus(slot) {
     const blocks = new Set();
     if (focus) blocks.add(focus.bx + ',' + focus.by);
@@ -823,7 +823,7 @@ function setFocus(slot) {
     if (focus) revealRect(focusRect(slot));
 }
 const clearFocus = () => { if (focus) setFocus(null); };
-// 相机最小平移让一个矩形完整可见，同时尽量让缝留在屏内（避免信息条被挤出屏自动收起）
+// 相機最小平移讓一個矩形完整可見，同時儘量讓縫留在屏內（避免資訊條被擠出屏自動收起）
 function revealRect(rect) {
     const layer = cur(), s = state.scale, line = seamLineX(), pad = 24;
     const a = layer.anchor || { x: state.cam.x };
@@ -864,11 +864,11 @@ function removeTile(rec) {
     tiles.delete(rec.slot.key);
 }
 
-/* ───────────── 相机与裁剪 ───────────── */
+/* ───────────── 相機與裁剪 ───────────── */
 
 const seamLineX = () => state.vw * opts.seamPos;
 const useSplit = (layer = cur()) => opts.seamCut === 'split' || !!(layer && layer.cutThrough);
-// 断开模式下两半各让出 w/2，再多让半个 GAP：裂缝停在块间隙中线上，这样纸条两侧到磁贴的距离正好等于磁贴间距
+// 斷開模式下兩半各讓出 w/2，再多讓半個 GAP：裂縫停在塊間隙中線上，這樣紙條兩側到磁貼的距離正好等於磁貼間距
 function halfOffsets() {
     const w = seamGeom().w;
     if (!useSplit()) return [0, 0];
@@ -887,8 +887,8 @@ function cameraRange(layer = cur()) {
     return { xlo: Math.min(xlo, a.x - half), xhi: Math.max(xhi, a.x + half), ylo: Math.min(ylo, a.y), yhi: Math.max(yhi, a.y) };
 }
 const clampToRange = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-// 缝的屏幕几何：follow 模式下缝锚定在层锚点（世界坐标）上随墙移动；
-// 靠近屏幕边缘时外缘贴住边距逐渐被挤窄，出屏即完全收起（w = 0）
+// 縫的螢幕幾何：follow 模式下縫錨定在層錨點（世界座標）上隨牆移動；
+// 靠近螢幕邊緣時外緣貼住邊距逐漸被擠窄，出屏即完全收起（w = 0）
 const SEAM_EDGE = 14;
 function seamGeom(layer = cur()) {
     const line = seamLineX();
@@ -899,12 +899,12 @@ function seamGeom(layer = cur()) {
 }
 const seamScreenX = layer => seamGeom(layer).x;
 const seamCollapsed = (layer = cur()) => !!layer && layer.seamTarget > 0 && state.seamW > 1 && seamGeom(layer).w < 2;
-// 离视口中心最近的块边界（块之间的缝隙没有磁贴跨过，新缝裂在这里不会切断磁贴）
+// 離視口中心最近的塊邊界（塊之間的縫隙沒有磁貼跨過，新縫裂在這裡不會切斷磁貼）
 const nearestBoundaryX = () => Math.round((state.cam.x + GAP / 2) / BW) * BW - GAP / 2;
-// 在当前视口里找一条裂缝线：候选是块边界和屏内磁贴的边缘，只接受放得下整条缝且不切断磁贴的线，取离缝基准线最近的；
-// 一条都没有时直接在基准线处从磁贴中切开（cut = true，强制按「断开」处理）
-// 一条裂缝线的代价：被切到的有内容磁贴「空出来的面积」之和（挤压时保留较大的一侧，空出较小的一侧；切开时较小的一侧成为碎片），
-// 保留部分不足一格的再加重罚；屏外 overscan 里的磁贴按较低权重计入（上下拖动时会露出来）；空画框不计
+// 在當前視口裡找一條裂縫線：候選是塊邊界和屏內磁貼的邊緣，只接受放得下整條縫且不切斷磁貼的線，取離縫基準線最近的；
+// 一條都沒有時直接在基準線處從磁貼中切開（cut = true，強制按「斷開」處理）
+// 一條裂縫線的代價：被切到的有內容磁貼「空出來的面積」之和（擠壓時保留較大的一側，空出較小的一側；切開時較小的一側成為碎片），
+// 保留部分不足一格的再加重罰；屏外 overscan 裡的磁貼按較低權重計入（上下拖動時會露出來）；空畫框不計
 function seamLineCost(X) {
     let cost = 0;
     for (const rec of tiles.values()) {
@@ -915,8 +915,8 @@ function seamLineCost(X) {
     }
     return cost;
 }
-// 在当前视口里找一条裂缝线。候选是块边界和磁贴的左右边缘（代价函数分段线性，极小值只会落在这些断点上），且必须放得下整条缝。
-// 先找不切断任何磁贴的线，取离基准线最近的；没有（或 forceCut）时取「空出面积 + 离基准线距离」最小的线，cut = true
+// 在當前視口裡找一條裂縫線。候選是塊邊界和磁貼的左右邊緣（代價函式分段線性，極小值只會落在這些斷點上），且必須放得下整條縫。
+// 先找不切斷任何磁貼的線，取離基準線最近的；沒有（或 forceCut）時取「空出面積 + 離基準線距離」最小的線，cut = true
 function findSeamLineX(target, { forceCut = false } = {}) {
     const s = state.scale, line = seamLineX(), need = target / 2 + SEAM_EDGE;
     const all = [...tiles.values()].map(r => r.slot), vis = all.filter(isOnScreen);
@@ -941,9 +941,9 @@ function findSeamLineX(target, { forceCut = false } = {}) {
     }
     return { x: best ? best.x : state.cam.x, cut: true };
 }
-// 新层的锚点：缝可见时继承它的世界位置，收起时在当前视口里另找一条
-// 块边界方案：候选是相机两侧的几条块边界（或指定的 preferX）；某条边界放不下整条缝时，算出让它刚好放下所需的最小相机平移，
-// 取「平移量 + 离缝基准线距离」最小的那条。返回裂缝的世界 x 和目标相机 x
+// 新層的錨點：縫可見時繼承它的世界位置，收起時在當前視口裡另找一條
+// 塊邊界方案：候選是相機兩側的幾條塊邊界（或指定的 preferX）；某條邊界放不下整條縫時，算出讓它剛好放下所需的最小相機平移，
+// 取「平移量 + 離縫基準線距離」最小的那條。返回裂縫的世界 x 和目標相機 x
 function blockSeamPlan(target, preferX) {
     const s = state.scale, line = seamLineX(), need = target / 2 + SEAM_EDGE;
     const base = Math.round((state.cam.x + GAP / 2) / BW);
@@ -958,13 +958,13 @@ function blockSeamPlan(target, preferX) {
     }
     return { x: best.x, camX: best.camX, cut: false };
 }
-// 新层/新缝的锚点。block：缝可见时沿用它所在的边界（只在放不下新宽度时让位），收起时取最近的边界；
-// nearest：缝可见时继承它的世界位置，收起时在当前视口里另找一条
+// 新層/新縫的錨點。block：縫可見時沿用它所在的邊界（只在放不下新寬度時讓位），收起時取最近的邊界；
+// nearest：縫可見時繼承它的世界位置，收起時在當前視口裡另找一條
 function pickAnchor(target) {
     if (opts.seamPick === 'block') return blockSeamPlan(target, seamCollapsed() ? undefined : seamWorldX());
     return seamCollapsed() ? findSeamLineX(target) : { x: seamWorldX(), cut: !!(cur() && cur().cutThrough) };
 }
-// 把缝当前所在的屏幕位置换算回世界 x（新层锚点从这里继承，避免缝跳位）
+// 把縫當前所在的螢幕位置換算回世界 x（新層錨點從這裡繼承，避免縫跳位）
 const seamWorldX = () => state.cam.x + (seamScreenX() - seamLineX()) / state.scale;
 function applyTransforms() {
     const s = state.scale, line = seamLineX(), split = seamScreenX(), [offL, offR] = halfOffsets();
@@ -977,15 +977,15 @@ function applyTransforms() {
     seamEl.style.left = (split - sw / 2) + 'px';
     seamEl.style.width = sw + 'px';
     seamEl.classList.toggle('closed', sw < 1);
-    // 内容的排版宽度跟「当前渲染的是哪一级的内容」走，不跟目标宽度走：
-    // 翻转前半段显示的仍是旧内容，必须保持旧宽度排版，只被变窄的缝裁掉；翻到 90° 换内容时才切到新宽度
+    // 內容的排版寬度跟「當前渲染的是哪一級的內容」走，不跟目標寬度走：
+    // 翻轉前半段顯示的仍是舊內容，必須保持舊寬度排版，只被變窄的縫裁掉；翻到 90° 換內容時才切到新寬度
     const target = Math.max(renderedSeamW, 1);
     seamInner.style.width = target + 'px';
-    // 播放条在场时，缝的底部整体让出安全区，关键按钮（播放、展开、输入框）不会被胶囊挡住
+    // 播放條在場時，縫的底部整體讓出安全區，關鍵按鈕（播放、展開、輸入框）不會被膠囊擋住
     seamInner.style.paddingBottom = (opts.playerBar ? PLAYER_BAR_SAFE_PX : 20) + 'px';
     $('fakebar').classList.toggle('off', !opts.playerBar);
     seamInner.style.opacity = Math.max(0, Math.min(1, (sw / target - .35) / .65));
-    // 收起后在缝离开的那一侧边缘留一个标签，点击在当前视口里裂开新缝
+    // 收起後在縫離開的那一側邊緣留一個標籤，點選在當前視口裡裂開新縫
     const collapsed = seamCollapsed() || seamHidden();
     seamTab.style.display = collapsed ? 'block' : 'none';
     if (collapsed) {
@@ -1027,7 +1027,7 @@ function isOnScreen(slot) {
 const tweens = new Map();
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-// 具名 tween：同名新 tween 会顶掉旧的
+// 具名 tween：同名新 tween 會頂掉舊的
 function tween(name, from, to, dur, apply, ease = easeInOut) {
     return new Promise(resolve => {
         const prev = tweens.get(name);
@@ -1048,10 +1048,10 @@ function stepTweens(now) {
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ───────────── 翻牌与整墙转场 ───────────── */
+/* ───────────── 翻牌與整牆轉場 ───────────── */
 
 const PERSP = 'perspective(1400px) ';
-// 单张磁贴：先转到 90°，在侧面换内容，再转回来
+// 單張磁貼：先轉到 90°，在側面換內容，再轉回來
 function flipTile(rec, item, delay, dir) {
     const tok = ++rec.token;
     rec.anims.forEach(a => a.cancel());
@@ -1067,7 +1067,7 @@ function flipTile(rec, item, delay, dir) {
             { duration: 240, easing: 'cubic-bezier(.2,.7,.25,1)' }));
     };
 }
-// 从 origin（世界坐标）向外按距离错开翻牌；只翻屏幕内且内容变化的磁贴
+// 從 origin（世界座標）向外按距離錯開翻牌；只翻螢幕內且內容變化的磁貼
 function flipWall(origin) {
     clearFocus();
     let maxDelay = 0;
@@ -1083,7 +1083,7 @@ function flipWall(origin) {
     }
     return maxDelay + 410;
 }
-// 整墙出场 → 换内容 → 入场（沿用 Lattice 的 lift wave：从视口左上角扩散）
+// 整牆出場 → 換內容 → 入場（沿用 Lattice 的 lift wave：從視口左上角擴散）
 function swapWall() {
     clearFocus();
     const s = state.scale;
@@ -1112,7 +1112,7 @@ function refreshTile(rec) {
     const playing = !!rec.item && rec.item.key === state.nowKey;
     if (rec.elL.classList.contains('is-playing') !== playing || opts.showRank) setContent(rec, rec.item);
 }
-// 缝内容翻转（push 模式 B：缝保持张开，只翻里面的内容）
+// 縫內容翻轉（push 模式 B：縫保持張開，只翻裡面的內容）
 function flipSeamContent(render) {
     const a = seamInner.animate([{ transform: 'translateX(-50%) ' + PERSP + 'rotateY(0deg)' }, { transform: 'translateX(-50%) ' + PERSP + 'rotateY(90deg)' }],
         { duration: 160, easing: 'ease-in', fill: 'forwards' });
@@ -1124,7 +1124,7 @@ function flipSeamContent(render) {
     };
 }
 
-/* ───────────── 导航 ───────────── */
+/* ───────────── 導航 ───────────── */
 
 let busy = false;
 const seamPoint = () => ({ x: seamWorldX(), y: state.cam.y });
@@ -1136,12 +1136,12 @@ async function push(layer, originSlot) {
     parent.savedKb = kbKey;
     if (originSlot) layer.originKey = originSlot.key;
     if (layer.mode === 'finite' || layer.dual) {
-        // 锚点继承缝当前所在的世界位置；axis 模式下相机横向对齐到锚点
+        // 錨點繼承縫當前所在的世界位置；axis 模式下相機橫向對齊到錨點
         const pick = pickAnchor(layer.seamTarget);
         layer.cutThrough = pick.cut;
         if (layer.mode === 'finite') prepareFinite(layer, { x: pick.x, y: state.cam.y }, originSlot);
         else {
-            // 双模式的无限态：循环偏移让起点磁贴正好落在第 1 项
+            // 雙模式的無限態：迴圈偏移讓起點磁貼正好落在第 1 項
             layer.anchor = { x: pick.x, y: state.cam.y };
             layer.wrapOffset = originSlot ? -wrapIndex(originSlot, layer.items.length) : 0;
         }
@@ -1151,8 +1151,8 @@ async function push(layer, originSlot) {
     const origin = originSlot ? { x: originSlot.cx, y: originSlot.cy } : seamPoint();
     await enterLayer(() => state.stack.push(layer), origin, layer.kind === 'search' && parent.kind === 'home' ? 'inplace' : opts.pushMode);
 }
-// 打开面板 = 往导航栈推一层（正式实现里同时写一条 history 记录，浏览器后退也能关）。
-// 目录树面板就是 GridMap 的批量模式：进入时退化为有限拼贴，未选中的卡片变灰
+// 打開面板 = 往導航棧推一層（正式實現裡同時寫一條 history 記錄，瀏覽器後退也能關）。
+// 目錄樹面板就是 GridMap 的批量模式：進入時退化為有限拼貼，未選中的卡片變灰
 async function openPanel() {
     const layer = cur();
     if (busy || !panelKind(layer) || layer.panelOpen) return;
@@ -1170,7 +1170,7 @@ async function closePanel() {
     const layer = cur();
     layer.panelOpen = false;
     if (panelKind(layer) === 'tree') {
-        // 退出批量模式：清掉选择和目录过滤，翻回无限拼贴
+        // 退出批量模式：清掉選擇和目錄過濾，翻回無限拼貼
         state.selected.clear();
         layer.query = '';
         seamInput.value = '';
@@ -1184,17 +1184,17 @@ async function back() {
     if (state.stack.length <= 1 || busy) return;
     const leaving = cur(), parent = state.stack[state.stack.length - 2];
     if (parent.mode === 'finite') {
-        // 选项可能已切换（遮挡/断开），父层按当时的锚点重算 slot 顺序
+        // 選項可能已切換（遮擋/斷開），父層按當時的錨點重算 slot 順序
         if (parent.orderCut !== orderSig()) { parent.order = computeOrder(parent.anchor, parent.items.length, parent.seamTarget, parent); parent.positions = null; }
         assignFinite(parent);
         tweenCam(parent.savedCam || parent.anchor, 380);
     } else if (parent.savedCam) tweenCam(parent.savedCam, 380);
     const style = leaving.kind === 'search' && parent.kind === 'home' ? 'inplace' : opts.pushMode;
     await enterLayer(() => state.stack.pop(), seamPoint(), style);
-    // 返回时键盘焦点回到当初被点的那张（正式实现用 core 会话的 focusedEntryKey 按条目 key 恢复）
+    // 返回時鍵盤焦點回到當初被點的那張（正式實現用 core 會話的 focusedEntryKey 按條目 key 恢復）
     if (parent.savedKb) { const sl = slotByKey(parent.savedKb); if (sl && contentFor(sl)) setKb(sl, { reveal: false }); }
 }
-// 换层的统一编排：A = 缝合拢→翻牌→缝裂开；B = 缝保持张开，缝里内容翻转；inplace = 只更新缝里的文字
+// 換層的統一編排：A = 縫合攏→翻牌→縫裂開；B = 縫保持張開，縫裡內容翻轉；inplace = 只更新縫裡的文字
 async function enterLayer(mutate, origin, style) {
     busy = true;
     const before = cur();
@@ -1239,7 +1239,7 @@ function onTileClick(rec, fact) {
     else if (item.kind === 'artist') push(artistLayer(item), rec.slot);
     else if (item.kind === 'track') play(item);
 }
-// 聚焦卡上的操作。「立即播放」沿用 folia 的「播放后进入的视图」设置（usePlaybackEntryViewStore：player | lattice）
+// 聚焦卡上的操作。「立即播放」沿用 folia 的「播放後進入的檢視」設定（usePlaybackEntryViewStore：player | lattice）
 function onFocusAction(fact, rec) {
     const item = rec.item;
     if (fact === 'play') {
@@ -1278,10 +1278,10 @@ async function openQueue() {
     busy = false;
 }
 
-/* ───────────── 过滤 / 搜索（翻牌重排） ───────────── */
+/* ───────────── 過濾 / 搜索（翻牌重排） ───────────── */
 
 let inputTimer = 0;
-// 输入法组词期间不触发查询（组词中的重渲染会打断 IME），组词结束后再补一次
+// 輸入法組詞期間不觸發查詢（組詞中的重渲染會打斷 IME），組詞結束後再補一次
 let composing = false;
 const scheduleQuery = () => { clearTimeout(inputTimer); inputTimer = setTimeout(onQuery, 90); };
 seamInput.addEventListener('compositionstart', () => { composing = true; clearTimeout(inputTimer); });
@@ -1293,7 +1293,7 @@ seamInput.addEventListener('input', e => {
 async function onQuery() {
     const q = seamInput.value.trim();
     const layer = cur();
-    // 缝在别处重新裂开过：围绕新缝重排
+    // 縫在別處重新裂開過：圍繞新縫重排
     if (layer.mode === 'finite' && layer.orderStale) {
         layer.order = computeOrder(layer.anchor, layer.items.length, layer.seamTarget, layer);
         layer.positions = null;
@@ -1314,7 +1314,7 @@ async function onQuery() {
         layer.items = searchItems(q);
         if (layer.items.length > layer.order.length) layer.order = computeOrder(layer.anchor, layer.items.length, layer.seamTarget, layer);
     } else if (layer.dual && q && layer.mode === 'infinite') {
-        // 数量敏感操作：退化为以当前缝为中心的有限拼贴（不再以起点磁贴为中心）
+        // 數量敏感操作：退化為以當前縫為中心的有限拼貼（不再以起點磁貼為中心）
         layer.query = q;
         layer.mode = 'finite';
         layer.rankFrom = null;
@@ -1323,7 +1323,7 @@ async function onQuery() {
         layer.order = computeOrder(layer.anchor, layer.items.length, layer.seamTarget, layer);
         layer.positions = null;
     } else if (layer.dual && !q && layer.mode === 'finite') {
-        // 清空过滤：翻回无限拼贴（起点偏移保留）
+        // 清空過濾：翻回無限拼貼（起點偏移保留）
         layer.query = '';
         layer.mode = 'infinite';
         flipWall({ x: seamWorldX(), y: state.cam.y });
@@ -1340,9 +1340,9 @@ async function onQuery() {
     updateChrome();
 }
 
-/* ───────────── 裂缝内容 ───────────── */
+/* ───────────── 裂縫內容 ───────────── */
 
-// 重渲染缝之前记下的输入框焦点与选区；非空时说明用户正在输入，不能改写输入框的值
+// 重渲染縫之前記下的輸入框焦點與選區；非空時說明使用者正在輸入，不能改寫輸入框的值
 let seamInputFocus = null;
 function attachInput(placeholder, value) {
     const slot = seamInner.querySelector('.input-slot');
@@ -1354,14 +1354,14 @@ function attachInput(placeholder, value) {
 const vtitleSize = (text, base) => Math.max(26, Math.min(base, (state.vh * .4) / Math.max(1, [...text].length)));
 function crumbsHTML(inPanel = false) {
     const names = state.stack.map(l => l.crumb);
-    // 打开的面板是导航栈里的一层：面包屑多一级，返回先关它
-    if (cur().panelOpen && panelKind(cur())) names.push(panelKind(cur()) === 'tree' ? '目录' : '列表');
-    // 搜索态需要输入框，不能收成书脊，只能折叠
+    // 開啟的面板是導航棧裡的一層：麵包屑多一級，返回先關它
+    if (cur().panelOpen && panelKind(cur())) names.push(panelKind(cur()) === 'tree' ? '目錄' : '列表');
+    // 搜尋態需要輸入框，不能收成書脊，只能摺疊
     const needsInput = !!(cur().forceFull || (cur().kind === 'home' && cur().searchOpen));
     return `<button class="back" data-act="back" title="返回 (Esc)">‹</button>${names.map(n => `<span>${n}</span>`).join('<span>›</span>')}
-        <span style="flex:1"></span>${needsInput || inPanel ? '' : '<button class="lvl" data-act="to-spine" title="收起为书脊">收起</button>'}<button class="lvl" data-act="hide" title="折叠到屏幕侧边">折叠</button>`;
+        <span style="flex:1"></span>${needsInput || inPanel ? '' : '<button class="lvl" data-act="to-spine" title="收起為書脊">收起</button>'}<button class="lvl" data-act="hide" title="摺疊到螢幕側邊">摺疊</button>`;
 }
-// 缝内容整体重渲染。innerHTML 会把输入框移出 DOM 并让它失焦，所以必须在清空之前记下焦点和选区，渲染完再还原
+// 縫內容整體重渲染。innerHTML 會把輸入框移出 DOM 並讓它失焦，所以必須在清空之前記下焦點和選區，渲染完再還原
 let renderedSeamW = 0;
 function renderSeam() {
     seamInputFocus = document.activeElement === seamInput ? [seamInput.selectionStart, seamInput.selectionEnd] : null;
@@ -1377,40 +1377,40 @@ function renderSeam() {
 function renderSeamContent() {
     const layer = cur();
     seamInner.classList.remove('narrow', 'spine', 'panel');
-    // 面板等级优先于首页窄缝：首页「本地」tab 的面板态也走这里
+    // 面板等級優先於首頁窄縫：首頁「本地」tab 的面板態也走這裡
     if (layer.panelOpen && panelKind(layer) && layer.seamTarget > SPINE_W) { renderPanel(layer); return; }
     if (layer.kind === 'home' && !layer.searchOpen) {
         seamInner.classList.add('narrow');
-        seamInner.innerHTML = `<button class="icon-btn sm" data-act="hide" title="折叠到屏幕侧边" aria-label="折叠"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h6"/><path d="M22 12h-6"/><path d="M12 2v2"/><path d="M12 8v2"/><path d="M12 14v2"/><path d="M12 20v2"/><path d="m19 9-3 3 3 3"/><path d="m5 15 3-3-3-3"/></svg></button>
+        seamInner.innerHTML = `<button class="icon-btn sm" data-act="hide" title="摺疊到螢幕側邊" aria-label="摺疊"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h6"/><path d="M22 12h-6"/><path d="M12 2v2"/><path d="M12 8v2"/><path d="M12 14v2"/><path d="M12 20v2"/><path d="m19 9-3 3 3 3"/><path d="m5 15 3-3-3-3"/></svg></button>
             <div class="vtitle">書庫</div>
-            <div class="vtabs">${[['playlist', '歌单'], ['album', '专辑'], ['artist', '歌手'], ['local', '本地']].map(([k, l]) =>
+            <div class="vtabs">${[['playlist', '歌單'], ['album', '專輯'], ['artist', '歌手'], ['local', '本地']].map(([k, l]) =>
                 `<button data-tab="${k}" class="${layer.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
             <div style="flex:1"></div>
-            ${layer.tab === 'local' ? '<button class="icon-btn" data-act="panel" title="目录树">▤</button>' : ''}
+            ${layer.tab === 'local' ? '<button class="icon-btn" data-act="panel" title="目錄樹">▤</button>' : ''}
             <button class="icon-btn" data-act="search" title="搜索 (/)">⌕</button>
-            ${state.queue.length ? '<button class="icon-btn" data-act="queue" title="队列">≡</button>' : ''}`;
+            ${state.queue.length ? '<button class="icon-btn" data-act="queue" title="佇列">≡</button>' : ''}`;
         return;
     }
     if (layer.kind === 'queue') { seamInner.innerHTML = ''; return; }
     if (layer.seamTarget === SPINE_W) { renderSpine(layer); return; }
-    let title, sub = '', bio = '', actions = '', placeholder = '过滤…', value = layer.query;
+    let title, sub = '', bio = '', actions = '', placeholder = '過濾…', value = layer.query;
     if (layer.kind === 'home' || layer.kind === 'search') {
         title = layer.kind === 'search' ? layer.query : '搜索';
-        sub = layer.kind === 'search' ? '' : '输入关键词，墙会就地翻成结果。';
-        placeholder = '搜索歌曲、歌手、歌单…';
+        sub = layer.kind === 'search' ? '' : '輸入關鍵詞，牆會就地翻成結果。';
+        placeholder = '搜索歌曲、歌手、歌單…';
         value = layer.kind === 'search' ? layer.query : seamInput.value.trim();
-        actions = `<button data-act="close-search">关闭搜索</button>`;
+        actions = `<button data-act="close-search">關閉搜尋</button>`;
     } else if (layer.kind === 'collection') {
         const src = layer.source;
         title = src.title;
         sub = src.kind === 'album' ? `${src.artist} · Album` : src.kind === 'folder' ? `Folder · ${src.virtual ? '全部本地文件' : src.path}` : `Playlist · by ${src.artist}`;
-        actions = `<button class="primary" data-act="play-all">▶ 播放全部</button><button data-act="shuffle">随机</button><button data-act="queue">队列</button><button data-act="panel">列表</button>`;
+        actions = `<button class="primary" data-act="play-all">▶ 播放全部</button><button data-act="shuffle">隨機</button><button data-act="queue">佇列</button><button data-act="panel">列表</button>`;
     } else if (layer.kind === 'artist') {
         const a = layer.source;
         title = a.title;
         sub = a.roman;
         bio = a.bio;
-        actions = `<button class="primary" data-act="play-all">▶ 热门</button><button data-act="shuffle">随机</button><button data-act="queue">队列</button><button data-act="panel">列表</button>`;
+        actions = `<button class="primary" data-act="play-all">▶ 熱門</button><button data-act="shuffle">隨機</button><button data-act="queue">佇列</button><button data-act="panel">列表</button>`;
     }
     seamInner.innerHTML = `<div class="crumbs">${crumbsHTML()}</div>
         <div class="quote">”</div>
@@ -1425,30 +1425,30 @@ function renderSeamContent() {
     attachInput(placeholder, value);
     renderSeamMeta();
 }
-// 书脊形态：返回、竖排标题、计数、播放、展开；过滤中时计数显示为 匹配/总数
+// 書脊形態：返回、豎排標題、計數、播放、展開；過濾中時計數顯示為 匹配/總數
 function renderSpine(layer) {
     seamInner.classList.add('spine');
     const title = layer.kind === 'search' ? layer.query : layer.source.title;
     const tracks = layerItems(layer).filter(it => it.kind === 'track');
     const count = layer.query ? `${layer.count}/${layer.items.length}` : `${tracks.length}首`;
     seamInner.innerHTML = `<button class="icon-btn sm" data-act="back" title="返回 (Esc)">‹</button>
-        <button class="icon-btn sm" data-act="hide" title="折叠到屏幕侧边" aria-label="折叠"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h6"/><path d="M22 12h-6"/><path d="M12 2v2"/><path d="M12 8v2"/><path d="M12 14v2"/><path d="M12 20v2"/><path d="m19 9-3 3 3 3"/><path d="m5 15 3-3-3-3"/></svg></button>
-        <div class="vtitle spine-title" data-act="expand" title="展开" style="font-size:${Math.max(18, Math.min(30, (state.vh * .42) / Math.max(1, [...title].length)))}px">${title}</div>
+        <button class="icon-btn sm" data-act="hide" title="摺疊到螢幕側邊" aria-label="摺疊"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h6"/><path d="M22 12h-6"/><path d="M12 2v2"/><path d="M12 8v2"/><path d="M12 14v2"/><path d="M12 20v2"/><path d="m19 9-3 3 3 3"/><path d="m5 15 3-3-3-3"/></svg></button>
+        <div class="vtitle spine-title" data-act="expand" title="展開" style="font-size:${Math.max(18, Math.min(30, (state.vh * .42) / Math.max(1, [...title].length)))}px">${title}</div>
         <div class="spine-count">${count}</div>
         <div style="flex:1"></div>
         <button class="icon-btn sm" data-act="play-all" title="播放全部">▶</button>
-        <button class="icon-btn sm" data-act="expand" title="展开 / 过滤">⌕</button>`;
+        <button class="icon-btn sm" data-act="expand" title="展開 / 過濾">⌕</button>`;
 }
 const seamHidden = (layer = cur()) => !!layer && layer.seamFull > 0 && layer.kind !== 'queue' && state.seamLevel === 'hidden';
-// 手动切换缝的等级（完整 → 书脊 → 完全收起，或反向恢复）。变宽时：锚点还在屏内就沿用它的块边界，
-// 相机只做放下整条缝所需的最小让位；锚点已经不在屏内就在当前视口里另取最近的块边界
+// 手動切換縫的等級（完整 → 書脊 → 完全收起，或反向恢復）。變寬時：錨點還在屏內就沿用它的塊邊界，
+// 相機只做放下整條縫所需的最小讓位；錨點已經不在屏內就在當前視口裡另取最近的塊邊界
 async function setSeamLevel(level, { focus = false } = {}) {
     const layer = cur();
     if (!layer || !layer.seamFull || layer.kind === 'queue' || busy) return;
     if (state.seamLevel === level && !(layer.kind === 'home' && layer.searchOpen)) return;
     const from = state.seamLevel;
     if (level === 'hidden') state.seamRestore = from;
-    // 收窄时顺带关掉首页的搜索框（它只能以完整宽度存在）
+    // 收窄時順帶關掉首頁的搜尋框（它只能以完整寬度存在）
     if (level !== 'full' && layer.kind === 'home' && layer.searchOpen) {
         layer.searchOpen = false;
         layer.seamTarget = SEAM_NARROW;
@@ -1469,18 +1469,18 @@ async function setSeamLevel(level, { focus = false } = {}) {
     await tweenSeam(layer.seamTarget, 340);
     if (focus) seamInput.focus();
 }
-// 悬浮按钮：手动收起时恢复到收起前的等级；自动出屏收起时在当前视口裂开新缝
+// 懸浮按鈕：手動收起時恢復到收起前的等級；自動出屏收起時在當前視口裂開新縫
 function onSeamTab() {
     if (seamHidden()) setSeamLevel(state.seamRestore === 'hidden' ? 'spine' : state.seamRestore);
     else reopenSeamHere();
 }
-// 面板形态：标题横排压在顶部，下面是工具行（过滤 + 排序）、可滚动列表、底部批量操作（在播放条安全区之上）
+// 面板形態：標題橫排壓在頂部，下面是工具行（過濾 + 排序）、可滾動列表、底部批量操作（在播放條安全區之上）
 const listSort = { field: 'default', dir: 1 };
-const SORT_FIELDS = [['default', '默认'], ['title', '标题'], ['artist', '歌手'], ['dur', '时长']];
+const SORT_FIELDS = [['default', '預設'], ['title', '標題'], ['artist', '歌手'], ['dur', '時長']];
 function renderPanel(layer) {
     seamInner.classList.add('panel');
     const kind = panelKind(layer);
-    const title = kind === 'tree' ? '本地文件夹' : layer.source.title;
+    const title = kind === 'tree' ? '本地資料夾' : layer.source.title;
     const sortable = kind === 'tracks' && layer.kind === 'collection';
     seamInner.innerHTML = `<div class="crumbs">${crumbsHTML(true)}</div>
         <div class="pnl-title">${title}</div>
@@ -1490,7 +1490,7 @@ function renderPanel(layer) {
             <button class="pnl-dir" data-act="sort-dir" title="升降序">${listSort.dir > 0 ? '↑' : '↓'}</button>` : ''}</div>
         <div class="pnl-list" id="pnlList"></div>
         ${kind === 'tree' ? `<div class="pnl-foot" id="pnlFoot"></div>` : ''}`;
-    attachInput(kind === 'tree' ? '过滤本地文件…' : '过滤…', layer.query);
+    attachInput(kind === 'tree' ? '過濾本地檔案…' : '過濾…', layer.query);
     renderSeamMeta();
     renderPanelBody();
 }
@@ -1502,9 +1502,9 @@ function renderPanelBody() {
     list.innerHTML = rows.map(it => `<div class="row ${it.key === state.nowKey ? 'playing' : ''}" data-key="${it.key}">
         <span class="r-idx">${String(layer.items.indexOf(it) + 1).padStart(2, '0')}</span>
         <span class="r-main"><span class="r-t">${it.kind !== 'track' ? KIND_LABEL[it.kind] + ' · ' : ''}${it.title}</span><span class="r-a">${it.artist || it.roman || ''}</span></span>
-        <span class="r-d">${it.kind === 'track' ? fmtDur(it.dur) : it.tracks ? it.tracks.length + ' 首' : ''}</span></div>`).join('') || '<div class="pnl-empty">没有匹配的条目</div>';
+        <span class="r-d">${it.kind === 'track' ? fmtDur(it.dur) : it.tracks ? it.tracks.length + ' 首' : ''}</span></div>`).join('') || '<div class="pnl-empty">沒有匹配的條目</div>';
 }
-// 换排序：重排层的条目顺序后整面翻牌（无限态保持起点偏移，起点磁贴变成新的第 1 项；有限态按新顺序重新 rank）
+// 換排序：重排層的條目順序後整面翻牌（無限態保持起點偏移，起點磁貼變成新的第 1 項；有限態按新順序重新 rank）
 function applySort() {
     const layer = cur();
     if (layer.kind !== 'collection') return;
@@ -1516,10 +1516,10 @@ function applySort() {
     flipWall({ x: seamWorldX(), y: state.cam.y });
     renderSeam();
 }
-/* 目录树：三态勾选（全选 / 部分 / 未选），点选整棵子树；勾选即多选 → 首页退化为有限拼贴 */
+/* 目錄樹：三態勾選（全選 / 部分 / 未選），點選整棵子樹；勾選即多選 → 首頁退化為有限拼貼 */
 const treeOpen = new Set(localTree.map(n => n.id));
 const isBatchMode = (layer = cur()) => !!layer && layer.kind === 'home' && layer.tab === 'local' && !!layer.panelOpen;
-// 勾选单位是文件夹卡片：节点状态 = 子树下文件夹卡片的选中情况
+// 勾選單位是資料夾卡片：節點狀態 = 子樹下資料夾卡片的選中情況
 function treeState(node) {
     const n = node.folderKeys.filter(k => state.selected.has(k)).length;
     return n === 0 ? 'none' : n === node.folderKeys.length ? 'all' : 'partial';
@@ -1544,10 +1544,10 @@ function renderFoot() {
     const foot = $('pnlFoot');
     if (!foot) return;
     const n = state.selected.size, tracks = selectedTracks();
-    foot.innerHTML = n ? `<div class="meta"><strong>${n}</strong> 个文件夹 · ${tracks.length} 首已选</div><div class="actions">
-        <button class="primary" data-act="sel-play">▶ 播放所选</button><button data-act="sel-enqueue">加入队列</button>
-        <button data-act="sel-playlist">建歌单</button><button data-act="sel-remove">移除</button><button data-act="sel-clear">清空</button></div>
-        <div class="meta" id="pnlToast"></div>` : '<div class="meta">勾选文件夹，或点击墙上的文件夹卡片来多选</div>';
+    foot.innerHTML = n ? `<div class="meta"><strong>${n}</strong> 個資料夾 · ${tracks.length} 首已選</div><div class="actions">
+        <button class="primary" data-act="sel-play">▶ 播放所選</button><button data-act="sel-enqueue">加入佇列</button>
+        <button data-act="sel-playlist">建歌單</button><button data-act="sel-remove">移除</button><button data-act="sel-clear">清空</button></div>
+        <div class="meta" id="pnlToast"></div>` : '<div class="meta">勾選資料夾，或點選牆上的資料夾卡片來多選</div>';
 }
 function findNode(id, nodes = localTree) {
     for (const n of nodes) { if (n.id === id) return n; const c = findNode(id, n.children); if (c) return c; }
@@ -1557,7 +1557,7 @@ function toggleSelection(keys, on) {
     keys.forEach(k => on ? state.selected.add(k) : state.selected.delete(k));
     syncLocalMode();
 }
-// 首页「本地」：有选择或有过滤时是有限拼贴（以当前缝为中心），否则无限
+// 首頁「本地」：有選擇或有過濾時是有限拼貼（以當前縫為中心），否則無限
 function syncLocalMode() {
     const layer = cur();
     if (layer.kind !== 'home' || layer.tab !== 'local') return;
@@ -1583,7 +1583,7 @@ function syncLocalMode() {
     renderPanelBody();
     renderSeamMeta();
 }
-// 选中文件夹展开成曲目（去重：「全部歌曲」和具体文件夹可能同时选中）
+// 選中資料夾展開成曲目（去重：「全部歌曲」和具體資料夾可能同時選中）
 function selectedTracks() {
     const seen = new Set(), out = [];
     for (const f of localFolders) if (state.selected.has(f.key)) for (const t of f.tracks) if (!seen.has(t.key)) { seen.add(t.key); out.push(t); }
@@ -1594,11 +1594,11 @@ function selectionAction(a) {
     const toast = msg => { const el = $('pnlToast'); if (el) el.textContent = msg; };
     if (a === 'sel-clear') { state.selected.clear(); syncLocalMode(); return; }
     if (a === 'sel-play') { const first = localTracks.find(t => t.key === keys[0]); state.queue = selectedTracks(); if (first) { state.nowKey = first.key; refreshMarks(); updateChrome(); } toast(`已播放 ${keys.length} 首`); return; }
-    if (a === 'sel-enqueue') { state.queue = [...state.queue, ...selectedTracks()]; toast(`已加入队列 ${keys.length} 首`); return; }
-    if (a === 'sel-playlist') { toast(`（原型）已用 ${keys.length} 首新建歌单`); return; }
-    if (a === 'sel-remove') { toast(`（原型）已从曲库移除 ${keys.length} 首`); return; }
+    if (a === 'sel-enqueue') { state.queue = [...state.queue, ...selectedTracks()]; toast(`已加入佇列 ${keys.length} 首`); return; }
+    if (a === 'sel-playlist') { toast(`（原型）已用 ${keys.length} 首新建歌單`); return; }
+    if (a === 'sel-remove') { toast(`（原型）已從曲庫移除 ${keys.length} 首`); return; }
 }
-// 列表与墙的联动标记：is-linked = 列表悬停的条目，is-selected = 多选中的本地曲目，is-playing = 正在播放
+// 列表與牆的聯動標記：is-linked = 列表懸停的條目，is-selected = 多選中的本地曲目，is-playing = 正在播放
 let linkedKey = null;
 function refreshMarks() {
     stage.classList.toggle('batch-mode', isBatchMode());
@@ -1612,7 +1612,7 @@ function refreshMarks() {
         }
     }
 }
-// 列表行 → 墙：相机飞到「离缝最近」的那一份（无限态有很多份）；同时尽量让缝留在屏内，避免面板被挤出屏收起
+// 列表行 → 牆：相機飛到「離縫最近」的那一份（無限態有很多份）；同時儘量讓縫留在屏內，避免面板被擠出屏收起
 function locateItem(key) {
     const layer = cur(), s = state.scale, line = seamLineX();
     const a = layer.anchor || { x: state.cam.x, y: state.cam.y };
@@ -1629,7 +1629,7 @@ function locateItem(key) {
     if (!best) return;
     const slot = best.slot, w = seamGeom().w || layer.seamTarget, need = w / 2 + SEAM_EDGE, pad = 40;
     const [offL, offR] = halfOffsets(), off = slot.cx < a.x ? offL : offR;
-    // 相机 x 的两个可行区间：缝完整在屏内 / 磁贴中心在屏内（避开安全边距），取交集里离当前最近的值
+    // 相機 x 的兩個可行區間：縫完整在屏內 / 磁貼中心在屏內（避開安全邊距），取交集裡離當前最近的值
     const seamLo = a.x - (state.vw - need - line) / s, seamHi = a.x + (line - need) / s;
     const tileLo = slot.cx - (state.vw - pad - line - off) / s, tileHi = slot.cx + (line + off - pad) / s;
     const lo = Math.max(seamLo, tileLo), hi = Math.min(seamHi, tileHi);
@@ -1648,15 +1648,15 @@ function renderSeamMeta() {
     if (!el) return;
     const layer = cur();
     if (layer.kind === 'home') {
-        el.innerHTML = layer.tab === 'local' ? `<strong>${localFolders.length - 1}</strong> 个文件夹 · ${localTracks.length} 首 · ${LOCAL_ROOTS.length} 个根目录${layer.query ? ` · 过滤「${layer.query}」匹配 ${layer.count}` : ''}` : '';
+        el.innerHTML = layer.tab === 'local' ? `<strong>${localFolders.length - 1}</strong> 個資料夾 · ${localTracks.length} 首 · ${LOCAL_ROOTS.length} 個根目錄${layer.query ? ` · 過濾「${layer.query}」匹配 ${layer.count}` : ''}` : '';
         return;
     }
     if (layer.kind === 'search') {
         const groups = {};
         layer.items.forEach(it => { groups[it.kind] = (groups[it.kind] || 0) + 1; });
         el.innerHTML = layer.items.length
-            ? `<strong>${layer.items.length}</strong> 条结果 · ${Object.entries(groups).map(([k, n]) => `${KIND_LABEL[k] || '歌曲'} ${n}`).join(' · ')}`
-            : '<strong>没有结果</strong> · 墙上只剩留白';
+            ? `<strong>${layer.items.length}</strong> 條結果 · ${Object.entries(groups).map(([k, n]) => `${KIND_LABEL[k] || '歌曲'} ${n}`).join(' · ')}`
+            : '<strong>沒有結果</strong> · 牆上只剩留白';
         const vt = seamInner.querySelector('.vtitle');
         if (vt) { vt.textContent = layer.query; vt.style.fontSize = vtitleSize(layer.query, 52) + 'px'; }
         return;
@@ -1664,8 +1664,8 @@ function renderSeamMeta() {
     const all = layer.items, shown = layer.count;
     const tracks = layerItems(layer).filter(it => it.kind === 'track');
     el.innerHTML = layer.query
-        ? `<strong>${shown}</strong> / ${all.length} 项匹配「${layer.query}」`
-        : `<strong>${tracks.length}</strong> 首 · ${totalDur(tracks)}${layer.kind === 'artist' ? ` · ${layer.source.albums.length} 张专辑` : ''}`;
+        ? `<strong>${shown}</strong> / ${all.length} 項匹配「${layer.query}」`
+        : `<strong>${tracks.length}</strong> 首 · ${totalDur(tracks)}${layer.kind === 'artist' ? ` · ${layer.source.albums.length} 張專輯` : ''}`;
 }
 seamInner.addEventListener('change', e => {
     if (e.target.matches('[data-sort]')) { listSort.field = e.target.value; applySort(); }
@@ -1732,7 +1732,7 @@ async function closeSearch() {
     await tweenSeam(layer.seamTarget, 300);
 }
 
-/* ───────────── 指针拖拽（有限层带边界回弹） ───────────── */
+/* ───────────── 指標拖拽（有限層帶邊界回彈） ───────────── */
 
 const stage = $('stage');
 let drag = null, vel = { x: 0, y: 0 }, inertia = false;
@@ -1797,7 +1797,7 @@ stage.addEventListener('wheel', e => {
     stage._wt = setTimeout(settleCamera, 140);
 }, { passive: false });
 
-/* ───────────── 帧循环 ───────────── */
+/* ───────────── 幀迴圈 ───────────── */
 
 let lastT = performance.now();
 function frame(now) {
@@ -1823,13 +1823,13 @@ function frame(now) {
     requestAnimationFrame(frame);
 }
 
-/* ───────────── 浮层 UI ───────────── */
+/* ───────────── 浮層 UI ───────────── */
 
 function updateHud() {
     const l = cur();
     if (!l) return;
-    const mode = l.mode === 'finite' ? `有限 · ${l.count} 项 / ${l.order.length} slot 候选` : `无限 · ${l.items.length} 项（重复铺满）`;
-    $('hud').textContent = `${state.stack.map(x => x.crumb).join(' › ')}  ·  ${mode}  ·  DOM 磁贴 ${tiles.size}×2  ·  缝 ${Math.round(seamGeom().w)}px${cur().seamTarget === SPINE_W ? '（书脊）' : ''}${cur().cutThrough ? (opts.fallback === 'squeeze' ? '（挤压磁贴）' : '（切开磁贴）') : ''}${seamCollapsed() ? '（已收起）' : ''}`;
+    const mode = l.mode === 'finite' ? `有限 · ${l.count} 項 / ${l.order.length} slot 候選` : `無限 · ${l.items.length} 項（重複鋪滿）`;
+    $('hud').textContent = `${state.stack.map(x => x.crumb).join(' › ')}  ·  ${mode}  ·  DOM 磁貼 ${tiles.size}×2  ·  縫 ${Math.round(seamGeom().w)}px${cur().seamTarget === SPINE_W ? '（書脊）' : ''}${cur().cutThrough ? (opts.fallback === 'squeeze' ? '（擠壓磁貼）' : '（切開磁貼）') : ''}${seamCollapsed() ? '（已收起）' : ''}`;
 }
 function updateChrome() {
     $('floating-back').style.display = cur().kind === 'queue' ? 'block' : 'none';
@@ -1853,7 +1853,7 @@ $('floating-back').onclick = async () => {
 };
 $('nowQueue').onclick = openQueue;
 $('fpClose').onclick = () => $('fakeplayer').classList.remove('open');
-// 缝收起后不拉回原锚点：在当前视口里裂开一道新缝（内容不重排，只在下次过滤时围绕新缝排）
+// 縫收起後不拉回原錨點：在當前視口裡裂開一道新縫（內容不重排，只在下次過濾時圍繞新縫排）
 async function reopenSeamHere() {
     const layer = cur();
     if (busy || !seamCollapsed(layer)) return;
@@ -1863,16 +1863,16 @@ async function reopenSeamHere() {
     if (layer.mode === 'finite') layer.orderStale = true;
     state.seamW = 0;
     dirty = true;
-    // 相机让位和裂开同时进行：边界滑到放得下的位置，缝在它上面张开
+    // 相機讓位和裂開同時進行：邊界滑到放得下的位置，縫在它上面張開
     if (pick.camX !== undefined && Math.abs(pick.camX - state.cam.x) > .5) tweenCam({ x: pick.camX, y: state.cam.y }, 420);
     await tweenSeam(layer.seamTarget, 420);
 }
 seamTab.onclick = onSeamTab;
-// 对比用：假装视口里没有干净的线，按兜底代价函数选一条必然切到磁贴的线重新裂开
+// 對比用：假裝視口裡沒有乾淨的線，按兜底代價函式選一條必然切到磁貼的線重新裂開
 async function forceCutHere() {
     const layer = cur();
     if (busy || !layer.seamTarget) return;
-    // 和真实兜底走同一个代价函数，只是排除不切断磁贴的线
+    // 和真實兜底走同一個代價函式，只是排除不切斷磁貼的線
     const X = findSeamLineX(layer.seamTarget, { forceCut: true }).x;
     state.seamW = 0;
     dirty = true;
@@ -1885,33 +1885,33 @@ async function forceCutHere() {
 }
 
 const OPTS = [
-    ['跨缝处理', 'seamCut', [['split', '断开（墙两半滑开）'], ['occlude', '遮挡（缝盖住墙）']]],
-    ['push 时缝', 'pushMode', [['A', 'A 合拢再裂开'], ['B', 'B 保持张开']]],
-    ['过滤稳定性', 'stability', [['strict', '严格 rank'], ['sticky', '粘滞']]],
-    ['缝与墙耦合', 'coupling', [['follow', '随墙移动（边缘收起）'], ['hybrid', '混合'], ['axis', '沿缝滑动'], ['fixed', '固定']]],
-    ['缝位置', 'seamPos', [[.5, '中央'], [.36, '偏左']]],
-    ['裂缝选线', 'seamPick', [['block', '块边界（相机让位）'], ['nearest', '就近（挤压/切开兜底）']]],
-    ['主题', 'theme', [['midnight', '午夜墨染'], ['daylight', '日光素白'], ['sample', '示例自定义']]],
-    ['信息条材质', 'seamSkin', [['lattice', 'Lattice 主题'], ['paper', '纸张（图 1）']]],
-    ['海报染色（Lattice 设置）', 'posterTint', [[true, '开'], [false, '关']]],
-    ['立即播放后进入（folia 设置）', 'entryView', [['lattice', 'Lattice'], ['player', '可视化播放页']]],
-    ['播放条', 'playerBar', [[true, '模拟显示（留安全区）'], [false, '隐藏']]],
-    ['歌单/歌手页', 'listMode', [['dual', '双模式（过滤时有限）'], ['finite', '始终有限']]],
-    ['找不到位置时（仅就近）', 'fallback', [['squeeze', '挤压磁贴'], ['cut', '切开磁贴']]],
-    ['调试', 'showRank', [[false, '隐藏 slot 序号'], [true, '显示 slot 序号']]],
+    ['跨縫處理', 'seamCut', [['split', '斷開（牆兩半滑開）'], ['occlude', '遮擋（縫蓋住牆）']]],
+    ['push 時縫', 'pushMode', [['A', 'A 合攏再裂開'], ['B', 'B 保持張開']]],
+    ['過濾穩定性', 'stability', [['strict', '嚴格 rank'], ['sticky', '粘滯']]],
+    ['縫與牆耦合', 'coupling', [['follow', '隨牆移動（邊緣收起）'], ['hybrid', '混合'], ['axis', '沿縫滑動'], ['fixed', '固定']]],
+    ['縫位置', 'seamPos', [[.5, '中央'], [.36, '偏左']]],
+    ['裂縫選線', 'seamPick', [['block', '塊邊界（相機讓位）'], ['nearest', '就近（擠壓/切開兜底）']]],
+    ['主題', 'theme', [['midnight', '午夜墨染'], ['daylight', '日光素白'], ['sample', '示例自定義']]],
+    ['資訊條材質', 'seamSkin', [['lattice', 'Lattice 主題'], ['paper', '紙張（圖 1）']]],
+    ['海報染色（Lattice 設定）', 'posterTint', [[true, '開'], [false, '關']]],
+    ['立即播放後進入（folia 設定）', 'entryView', [['lattice', 'Lattice'], ['player', '視覺化播放頁']]],
+    ['播放條', 'playerBar', [[true, '模擬顯示（留安全區）'], [false, '隱藏']]],
+    ['歌單/歌手頁', 'listMode', [['dual', '雙模式（過濾時有限）'], ['finite', '始終有限']]],
+    ['找不到位置時（僅就近）', 'fallback', [['squeeze', '擠壓磁貼'], ['cut', '切開磁貼']]],
+    ['除錯', 'showRank', [[false, '隱藏 slot 序號'], [true, '顯示 slot 序號']]],
 ];
 function renderOpts() {
     $('opts').innerHTML = OPTS.map(([label, key, choices]) => `<h4>${label}</h4><div class="seg">${choices.map(([v, l]) =>
         `<button data-k="${key}" data-v="${v}" class="${opts[key] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`).join('') +
-        `<h4>场景快捷</h4><div class="seg">
-            <button data-scene="few">搜索「灯台」(3 条)</button><button data-scene="none">搜索「zzz」(0 条)</button>
-            <button data-scene="big">打开最大歌单</button><button data-scene="small">6 首歌单</button><button data-scene="home">回首页</button></div>
-        <h4>键盘（§7.6）</h4><div class="kb-help">
-            <kbd>←↑→↓</kbd> 移动 · <kbd>Enter</kbd> 聚焦/播放/进入 · <kbd>Shift+Enter</kbd> 入队 · <kbd>Alt(+Shift)+Enter</kbd> 专辑/歌手<br>
-            <kbd>Home</kbd>/<kbd>End</kbd> 首尾 · <kbd>PgUp</kbd>/<kbd>PgDn</kbd> 翻屏 · <kbd>Tab</kbd> 墙↔缝 · <kbd>F6</kbd> 首页 tab · <kbd>Esc</kbd> 逐级退出<br>
-            打字 = 过滤（歌单/歌手/批量）· 过滤框内 <kbd>↓</kbd> 回到墙 · <kbd>Ctrl+K</kbd> / 首页 <kbd>s</kbd> palette · <kbd>:c</kbd> 定位正在播放<br>
-            批量：<kbd>Insert</kbd> 选中并下移 · <kbd>Ctrl+A</kbd> 全选 · <kbd>Ctrl(+Shift)+Enter</kbd> 播放/入队所选 · <kbd>Del</kbd> 移除</div>
-        <h4>对比</h4><div class="seg"><button data-act2="force-cut">强制无位置裂缝（当前视口）</button></div>`;
+        `<h4>場景快捷</h4><div class="seg">
+            <button data-scene="few">搜索「燈臺」(3 條)</button><button data-scene="none">搜索「zzz」(0 條)</button>
+            <button data-scene="big">開啟最大歌單</button><button data-scene="small">6 首歌單</button><button data-scene="home">回首頁</button></div>
+        <h4>鍵盤（§7.6）</h4><div class="kb-help">
+            <kbd>←↑→↓</kbd> 移動 · <kbd>Enter</kbd> 聚焦/播放/進入 · <kbd>Shift+Enter</kbd> 入隊 · <kbd>Alt(+Shift)+Enter</kbd> 專輯/歌手<br>
+            <kbd>Home</kbd>/<kbd>End</kbd> 首尾 · <kbd>PgUp</kbd>/<kbd>PgDn</kbd> 翻屏 · <kbd>Tab</kbd> 牆↔縫 · <kbd>F6</kbd> 首頁 tab · <kbd>Esc</kbd> 逐級退出<br>
+            打字 = 過濾（歌單/歌手/批量）· 過濾框內 <kbd>↓</kbd> 回到牆 · <kbd>Ctrl+K</kbd> / 首頁 <kbd>s</kbd> palette · <kbd>:c</kbd> 定位正在播放<br>
+            批量：<kbd>Insert</kbd> 選中並下移 · <kbd>Ctrl+A</kbd> 全選 · <kbd>Ctrl(+Shift)+Enter</kbd> 播放/入隊所選 · <kbd>Del</kbd> 移除</div>
+        <h4>對比</h4><div class="seg"><button data-act2="force-cut">強制無位置裂縫（當前視口）</button></div>`;
 }
 $('opts').addEventListener('click', async e => {
     const b = e.target.closest('button');
@@ -1947,7 +1947,7 @@ $('opts').addEventListener('click', async e => {
     if (scene === 'home') { if (cur().searchOpen) await closeSearch(); return; }
     if (scene === 'few' || scene === 'none') {
         if (!cur().searchOpen) await openSearch();
-        seamInput.value = scene === 'few' ? '灯台' : 'zzz';
+        seamInput.value = scene === 'few' ? '燈臺' : 'zzz';
         await onQuery();
     } else {
         const list = allPlaylists.slice().sort((a, b) => b.tracks.length - a.tracks.length);
@@ -1956,19 +1956,19 @@ $('opts').addEventListener('click', async e => {
 });
 $('opts-btn').onclick = () => $('opts').classList.toggle('open');
 
-/* ═════════ 键盘（设计稿 §7.6）：沿用 Lattice / TUI 约定，不新增全局键 ═════════ */
+/* ═════════ 鍵盤（設計稿 §7.6）：沿用 Lattice / TUI 約定，不新增全域性鍵 ═════════ */
 let kbKey = null;
 const slotByKey = key => { if (!key) return null; const [bx, by, si] = key.split(',').map(Number); return getBlock(bx, by)[si]; };
 const drawnRect = slot => { const r = tileRect(slot); return { x: r.x, y: r.y, w: r.w, h: r.h }; };
-// 设置键盘焦点：只换标记，不放大；reveal 时相机最小平移（同聚焦卡），尽量让缝留在屏内
+// 設定鍵盤焦點：只換標記，不放大；reveal 時相機最小平移（同聚焦卡），儘量讓縫留在屏內
 function setKb(slot, { reveal = true } = {}) {
     kbKey = slot ? slot.key : null;
     refreshMarks();
     if (slot && reveal) { const r = tileRect(slot); revealRect({ ...r, cx: r.x + r.w / 2, cy: r.y + r.h / 2 }); }
 }
 const AXES = { ArrowRight: ['x', 'y', 'w', 'h', 1], ArrowLeft: ['x', 'y', 'w', 'h', -1], ArrowDown: ['y', 'x', 'h', 'w', 1], ArrowUp: ['y', 'x', 'h', 'w', -1] };
-// 照搬 wall/wallNavigation.findAdjacentInstance：候选必须整个在前进方向上；分数 = 步长 + 不共带时的偏移惩罚；
-// 平分时取横向中心更近的。用聚焦后的实际矩形；有限墙跳过空画框，3×3 块内找不到再向外扩一圈
+// 照搬 wall/wallNavigation.findAdjacentInstance：候選必須整個在前進方向上；分數 = 步長 + 不共帶時的偏移懲罰；
+// 平分時取橫向中心更近的。用聚焦後的實際矩形；有限牆跳過空畫框，3×3 塊內找不到再向外擴一圈
 function findAdjacent(from, key) {
     const [along, cross, aS, cS, sign] = AXES[key];
     const src = drawnRect(from), miss = CELL + GAP;
@@ -1990,7 +1990,7 @@ function findAdjacent(from, key) {
     }
     return null;
 }
-// 第一次按方向键：落在离缝最近的有内容磁贴（屏内）
+// 第一次按方向鍵：落在離縫最近的有內容磁貼（屏內）
 function seedKb() {
     const p = { x: seamWorldX(), y: state.cam.y };
     let best = null, bd = Infinity;
@@ -2011,9 +2011,9 @@ const kbRec = () => kbKey && tiles.get(kbKey);
 const isTextEntry = el => !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
 const inSeam = el => !!el && !!el.closest && !!el.closest('#seam');
 const seamFocusables = () => [...seamInner.querySelectorAll('button, input, select, [data-tab]')].filter(el => el.offsetParent !== null);
-// 可过滤页面（模拟 palette 的分发：注册了过滤 → 可打印字符打开过滤框）
+// 可過濾頁面（模擬 palette 的分發：註冊了過濾 → 可列印字元開啟過濾框）
 const hasFilterSurface = () => { const l = cur(); return l.kind === 'collection' || l.kind === 'artist' || isBatchMode(l); };
-// 在墙上打字：缝临时展开成完整信息条，把字符交给缝里的过滤框（正式实现是 palette 的 filter-view 内联框）
+// 在牆上打字：縫臨時展開成完整資訊條，把字元交給縫裡的過濾框（正式實現是 palette 的 filter-view 內聯框）
 let filterRestoreLevel = null;
 async function openFilterWith(ch) {
     if (state.seamLevel !== 'full') { filterRestoreLevel = state.seamLevel; await setSeamLevel('full'); }
@@ -2024,13 +2024,13 @@ async function openFilterWith(ch) {
 seamInput.addEventListener('blur', () => {
     if (filterRestoreLevel && !seamInput.value) { const lv = filterRestoreLevel; filterRestoreLevel = null; setTimeout(() => setSeamLevel(lv), 0); }
 });
-// 过滤框里按 ↓：焦点交给墙上 rank 0，过滤内容保留
+// 過濾框裡按 ↓：焦點交給牆上 rank 0，過濾內容保留
 seamInput.addEventListener('keydown', e => {
     if (e.key !== 'ArrowDown' || cur().kind === 'home') return;
     const sl = rankSlot(0) || seedKb();
     if (!sl) return;
     e.preventDefault();
-    e.stopPropagation(); // 别让同一次 ↓ 再冒泡到墙的方向键处理，否则焦点会多走一格
+    e.stopPropagation(); // 別讓同一次 ↓ 再冒泡到牆的方向鍵處理，否則焦點會多走一格
     seamInput.blur();
     stage.focus({ preventScroll: true });
     setKb(sl);
@@ -2042,14 +2042,14 @@ function kbEnter(e) {
     if (isBatchMode() && item.kind === 'folder') { toggleSelection([item.key], !state.selected.has(item.key)); return; }
     if (item.kind !== 'track') { onTileClick(rec); return; }
     if (e.altKey) { onFocusAction(e.shiftKey ? 'artist' : 'album', rec); return; }
-    if (e.shiftKey) { onFocusAction('enqueue', rec); flashKb('已加入队列'); return; }
+    if (e.shiftKey) { onFocusAction('enqueue', rec); flashKb('已加入佇列'); return; }
     if (focus && focus.key === rec.slot.key) onFocusAction('play', rec); else setFocus(rec.slot);
 }
 function flashKb(msg) { const el = $('kbToast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1100); }
 addEventListener('keydown', e => {
     const t = document.activeElement;
-    if (palOpen) return; // 模拟 palette 打开时由它自己处理
-    // Ctrl/Cmd+K：command palette（全局约定）
+    if (palOpen) return; // 模擬 palette 開啟時由它自己處理
+    // Ctrl/Cmd+K：command palette（全域性約定）
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
     if (e.key === 'Escape') {
         if (e.repeat) return;
@@ -2063,7 +2063,7 @@ addEventListener('keydown', e => {
         back();
         return;
     }
-    // Tab：墙 ↔ 缝。进入缝后按 DOM 顺序走，走出首尾回到墙
+    // Tab：牆 ↔ 縫。進入縫後按 DOM 順序走，走出首尾回到牆
     if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
         const f = seamFocusables();
         if (!inSeam(t)) {
@@ -2078,7 +2078,7 @@ addEventListener('keydown', e => {
         }
         return;
     }
-    if (isTextEntry(t) || inSeam(t)) return; // 输入框和缝里的控件保留自己的按键
+    if (isTextEntry(t) || inSeam(t)) return; // 輸入框和縫裡的控制元件保留自己的按鍵
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         if (cur().kind === 'home' && !cur().searchOpen) openSearch(); else seamInput.focus();
@@ -2092,7 +2092,7 @@ addEventListener('keydown', e => {
         return;
     }
     if (e.key === 'Enter' && !e.repeat) {
-        if (isBatchMode() && (e.ctrlKey || e.metaKey)) { e.preventDefault(); selectionAction(e.shiftKey ? 'sel-enqueue' : 'sel-play'); flashKb(e.shiftKey ? '所选已加入队列' : '播放所选'); return; }
+        if (isBatchMode() && (e.ctrlKey || e.metaKey)) { e.preventDefault(); selectionAction(e.shiftKey ? 'sel-enqueue' : 'sel-play'); flashKb(e.shiftKey ? '所選已加入佇列' : '播放所選'); return; }
         if (e.ctrlKey || e.metaKey) return;
         e.preventDefault();
         kbEnter(e);
@@ -2103,7 +2103,7 @@ addEventListener('keydown', e => {
             e.preventDefault();
             toggleSelection(localFolders.filter(f => !f.virtual).map(f => f.key), true);
         }
-        return; // 其余带修饰键的组合一律放行
+        return; // 其餘帶修飾鍵的組合一律放行
     }
     if (e.key === 'Home' || e.key === 'End') {
         e.preventDefault();
@@ -2133,10 +2133,10 @@ addEventListener('keydown', e => {
     }
     if (e.key === 'Delete' && isBatchMode() && state.selected.size) {
         e.preventDefault();
-        if (confirm(`（原型）从曲库移除所选 ${selectedTracks().length} 首？`)) selectionAction('sel-remove');
+        if (confirm(`（原型）從曲庫移除所選 ${selectedTracks().length} 首？`)) selectionAction('sel-remove');
         return;
     }
-    // 可打印字符：可过滤页面 → 打开过滤框；首页 → s 打开 palette（模拟 useCommandPalette 的分发顺序）
+    // 可打印字符：可過濾頁面 → 開啟過濾框；首頁 → s 開啟 palette（模擬 useCommandPalette 的分發順序）
     if (e.key.length === 1 && e.key !== ' ') {
         if (hasFilterSurface()) { e.preventDefault(); openFilterWith(e.key); return; }
         if (e.key.toLowerCase() === 's') { e.preventDefault(); openPalette(); return; }
@@ -2144,29 +2144,29 @@ addEventListener('keydown', e => {
     }
 });
 
-/* ═════════ 模拟 command palette：展示「suite 外观动作」（§8.3 第 4 条）生成的命令 ═════════ */
+/* ═════════ 模擬 command palette：展示「suite 外觀動作」（§8.3 第 4 條）生成的命令 ═════════ */
 let palOpen = false, palIndex = 0;
-// 当前 suite 注册的外观动作（LibrarySuiteChromeAction 的原型版）：id 带 bravais- 前缀，执行键在同时可用的命令间无前缀冲突
+// 當前 suite 註冊的外觀動作（LibrarySuiteChromeAction 的原型版）：id 帶 bravais- 字首，執行鍵在同時可用的命令間無字首衝突
 function chromeActions() {
     const layer = cur(), hasSeam = layer.seamFull > 0 && layer.kind !== 'queue';
     return [
-        { id: 'bravais-seam-full', label: '展开信息条', kw: 'seam expand xinxitiao', key: null, ok: hasSeam && state.seamLevel !== 'full', run: () => setSeamLevel('full') },
-        { id: 'bravais-seam-spine', label: '收起信息条（书脊）', kw: 'collapse spine shouqi shuji', key: null, ok: hasSeam && state.seamLevel !== 'spine' && !layer.forceFull, run: () => setSeamLevel('spine') },
-        { id: 'bravais-seam-hide', label: '折叠信息条', kw: 'fold hide zhedie', key: null, ok: hasSeam && state.seamLevel !== 'hidden', run: () => setSeamLevel('hidden') },
-        { id: 'bravais-seam-here', label: '在这里裂开缝', kw: 'reopen here liekai', key: null, ok: seamCollapsed(), run: () => reopenSeamHere() },
-        { id: 'bravais-panel', label: panelKind(layer) === 'tree' ? '打开目录' : '打开列表', kw: 'panel list tree liebiao mulu', key: 'l', ok: !!panelKind(layer) && !layer.panelOpen, run: () => openPanel() },
+        { id: 'bravais-seam-full', label: '展開資訊條', kw: 'seam expand xinxitiao', key: null, ok: hasSeam && state.seamLevel !== 'full', run: () => setSeamLevel('full') },
+        { id: 'bravais-seam-spine', label: '收起資訊條（書脊）', kw: 'collapse spine shouqi shuji', key: null, ok: hasSeam && state.seamLevel !== 'spine' && !layer.forceFull, run: () => setSeamLevel('spine') },
+        { id: 'bravais-seam-hide', label: '摺疊資訊條', kw: 'fold hide zhedie', key: null, ok: hasSeam && state.seamLevel !== 'hidden', run: () => setSeamLevel('hidden') },
+        { id: 'bravais-seam-here', label: '在這裡裂開縫', kw: 'reopen here liekai', key: null, ok: seamCollapsed(), run: () => reopenSeamHere() },
+        { id: 'bravais-panel', label: panelKind(layer) === 'tree' ? '開啟目錄' : '開啟列表', kw: 'panel list tree liebiao mulu', key: 'l', ok: !!panelKind(layer) && !layer.panelOpen, run: () => openPanel() },
         { id: 'bravais-focus-current', label: '定位正在播放', kw: 'focus current now playing dingwei', key: 'c', ok: !!state.nowKey, run: () => locateNowPlaying() },
     ].filter(a => a.ok);
 }
-// 页面自身注册的资料命令（grid-surface / artist-surface / directory-surface 的代表），只为展示混排效果
+// 頁面自身註冊的資料命令（grid-surface / artist-surface / directory-surface 的代表），只為展示混排效果
 function surfaceCommands() {
     const layer = cur(), out = [];
     if (layer.kind === 'collection' || layer.kind === 'artist') {
         out.push({ id: 'grid-play-all', label: '播放全部', kw: 'play all', key: null, run: () => { const tr = layerItems(layer).filter(i => i.kind === 'track'); if (tr[0]) play(tr[0]); } });
-        out.push({ id: 'filter-view', label: '过滤当前视图', kw: 'filter guolv', key: null, hot: 'Ctrl+F', run: () => openFilterWith('') });
+        out.push({ id: 'filter-view', label: '過濾當前檢視', kw: 'filter guolv', key: null, hot: 'Ctrl+F', run: () => openFilterWith('') });
     }
-    if (isBatchMode()) out.push({ id: 'directory-select-all', label: '全选文件夹', kw: 'select all', key: null, hot: 'Ctrl+A', run: () => toggleSelection(localFolders.filter(f => !f.virtual).map(f => f.key), true) });
-    out.push({ id: 'navigate-lattice', label: '进入 Lattice', kw: 'lattice queue', key: 'w', hot: 'Ctrl+B', run: () => openQueue() });
+    if (isBatchMode()) out.push({ id: 'directory-select-all', label: '全選資料夾', kw: 'select all', key: null, hot: 'Ctrl+A', run: () => toggleSelection(localFolders.filter(f => !f.virtual).map(f => f.key), true) });
+    out.push({ id: 'navigate-lattice', label: '進入 Lattice', kw: 'lattice queue', key: 'w', hot: 'Ctrl+B', run: () => openQueue() });
     return out;
 }
 function locateNowPlaying() {
@@ -2179,7 +2179,7 @@ function locateNowPlaying() {
         const d = Math.hypot(sl.cx - p.x, sl.cy - p.y);
         if (d < bd) { bd = d; best = sl; }
     }
-    if (best) setKb(best); else flashKb('正在播放的歌不在这一层');
+    if (best) setKb(best); else flashKb('正在播放的歌不在這一層');
 }
 function palCommands() {
     const q = $('palInput').value.trim();
@@ -2192,9 +2192,9 @@ function renderPalette() {
     const list = palCommands();
     palIndex = Math.max(0, Math.min(palIndex, list.length - 1));
     $('palList').innerHTML = list.map((a, i) => `<div class="pal-row ${i === palIndex ? 'on' : ''}" data-i="${i}">
-        <span class="pal-scope">${a.scope === 'suite-chrome' ? 'bravais' : '页面'}</span><span class="pal-label">${a.label}</span>
-        <span class="pal-id">${a.id}</span>${a.key ? `<kbd>: ${a.key}</kbd>` : ''}${a.hot ? `<kbd>${a.hot}</kbd>` : ''}</div>`).join('') || '<div class="pal-empty">没有匹配的命令</div>';
-    // 执行模式：「:」+ 执行键唯一命中时立即执行
+        <span class="pal-scope">${a.scope === 'suite-chrome' ? 'bravais' : '頁面'}</span><span class="pal-label">${a.label}</span>
+        <span class="pal-id">${a.id}</span>${a.key ? `<kbd>: ${a.key}</kbd>` : ''}${a.hot ? `<kbd>${a.hot}</kbd>` : ''}</div>`).join('') || '<div class="pal-empty">沒有匹配的命令</div>';
+    // 執行模式：「:」+ 執行鍵唯一命中時立即執行
     const q = $('palInput').value.trim();
     if (q.startsWith(':') && q.length > 1 && list.length === 1 && list[0].key === q.slice(1)) runPal(list[0]);
 }
@@ -2221,7 +2221,7 @@ $('palette').addEventListener('click', e => { if (e.target.id === 'palette') clo
 addEventListener('resize', () => {
     const wasNarrow = isNarrow();
     state.vw = innerWidth; state.vh = innerHeight;
-    // 跨过窄屏阈值时，非隐藏的等级回到该宽度下的默认值
+    // 跨過窄屏閾值時，非隱藏的等級回到該寬度下的預設值
     if (wasNarrow !== isNarrow() && cur()) {
         if (state.seamLevel !== 'hidden') state.seamLevel = isNarrow() ? 'spine' : 'full';
         renderSeam();
@@ -2231,7 +2231,7 @@ addEventListener('resize', () => {
     dirty = true;
 });
 
-/* ───────────── 启动 ───────────── */
+/* ───────────── 啟動 ───────────── */
 
 state.scale = getLatticeScale(state.vw);
 applyTheme();

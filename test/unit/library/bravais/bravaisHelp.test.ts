@@ -8,9 +8,9 @@ import en from '@/i18n/locales/en';
 import zhTW from '@/i18n/locales/zh-TW';
 
 // test/unit/library/bravais/bravaisHelp.test.ts
-// 工具面板「操作提示」的行与实际键位一致：墙上的键过一遍 bravaisKeyboardModel / bravaisHomeKeys 的规则，
-// 「定位正在播放」核对执行模式的 `:` 与外观动作的执行键，「队列洗牌」「前往 Lattice」核对命令的执行键与全局键，
-// 三种语言都有每行的文案。
+// 工具面板「操作提示」的行與實際鍵位一致：牆上的鍵過一遍 bravaisKeyboardModel / bravaisHomeKeys 的規則，
+// 「定位正在播放」核對執行模式的 `:` 與外觀動作的執行鍵，「佇列洗牌」「前往 Lattice」核對命令的執行鍵與全域性鍵，
+// 三種語言都有每行的文案。
 
 const press = (input: Partial<BravaisKeyInput> & { key: string }): BravaisKeyInput => ({
     shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, repeat: false, ...input,

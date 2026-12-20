@@ -15,10 +15,10 @@ import { FoliaPlaylistExportDialog, FoliaPlaylistImportDialog } from './FoliaPla
 import FoliaTransferDialog from './FoliaTransferDialog';
 
 // src/components/folia-playlists/FoliaPlaylistDialogsHost.tsx
-// Folia 页的两个对话框：新建歌单（只要一个名字，建出来是空的）、调整歌单顺序（歌单本身的先后，用排歌的那个编辑器，
-// 一行一张歌单）。「我喜欢的音乐」固定在最前，不进编辑器。
-// 另有集合页上的转存对话框（把平台歌单 / 专辑存成 Folia 歌单、从原歌单更新）：FoliaTransferDialog；
-// 歌单文件的导出（选 JSON 或 M3U8）与导入（两种都认，先预览）：FoliaPlaylistFileDialogs。
+// Folia 頁的兩個對話方塊：新建歌單（只要一個名字，建出來是空的）、調整歌單順序（歌單本身的先後，用排歌的那個編輯器，
+// 一行一張歌單）。「我喜歡的音樂」固定在最前，不進編輯器。
+// 另有集合頁上的轉存對話方塊（把平臺歌單 / 專輯存成 Folia 歌單、從原歌單更新）：FoliaTransferDialog；
+// 歌單檔案的匯出（選 JSON 或 M3U8）與匯入（兩種都認，先預覽）：FoliaPlaylistFileDialogs。
 
 type Props = {
     playlists: readonly FoliaPlaylistSummary[];
@@ -26,11 +26,11 @@ type Props = {
     isDaylight: boolean;
 };
 
-/** 调整歌单顺序：打开那一刻的歌单是一份草稿，保存时歌单增减过就不写（编辑器提示重新打开）。 */
+/** 調整歌單順序：開啟那一刻的歌單是一份草稿，儲存時歌單增減過就不寫（編輯器提示重新開啟）。 */
 const ReorderPlaylists: React.FC<Props & { onClose: () => void }> = ({ playlists, localSongs, isDaylight, onClose }) => {
     const { t } = useTranslation();
     const folia = useLibraryHomeFolia({ playlists, localSongs });
-    // 只在打开时取一次：编辑期间歌单变了由保存时的校验说。
+    // 只在開啟時取一次：編輯期間歌單變了由儲存時的校驗說。
     const [rows] = useState<OrderSong[]>(() => folia.groups.filter(group => !group.isVirtual).map(group => ({
         id: group.playlistId ?? group.id,
         title: group.name,
@@ -63,9 +63,9 @@ const FoliaPlaylistDialogsHost: React.FC<Props> = (props) => {
     const exportPlaylistId = useFoliaPlaylistDialogStore(state => state.exportPlaylistId);
     const closeExport = useFoliaPlaylistDialogStore(state => state.closeExport);
     const importRequest = useFoliaPlaylistDialogStore(state => state.importRequest);
-    // 导出要这张歌单的全部条目：窗口要开的时候才读，读到了再画。
+    // 匯出要這張歌單的全部條目：視窗要開的時候才讀，讀到了再畫。
     const { playlist: exportPlaylist } = useFoliaPlaylistContent(exportPlaylistId);
-    // 这两个对话框和首页层在同一个层叠上下文里，盖不过左边的速记簿：开着时让它藏起来。
+    // 這兩個對話方塊和首頁層在同一個層疊上下文裡，蓋不過左邊的速記簿：開著時讓它藏起來。
     useEffect(() => {
         if (dialog !== 'reorder') return;
         useScratchpadStore.getState().setCovered(true);
@@ -97,7 +97,7 @@ const FoliaPlaylistDialogsHost: React.FC<Props> = (props) => {
             {dialog === 'reorder' && <ReorderPlaylists {...props} onClose={close} />}
             {transfer && (
                 <FoliaTransferDialog
-                    // 换了一张就是另一个对话框：名字、选择、进行中的状态都从头来。
+                    // 換了一張就是另一個對話方塊：名字、選擇、進行中的狀態都從頭來。
                     key={transfer.mode === 'save' ? `save:${transfer.collection.source}:${transfer.collection.id}` : `refresh:${transfer.playlistId}`}
                     request={transfer}
                     playlists={props.playlists}

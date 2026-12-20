@@ -4,8 +4,8 @@ import { OWN_STREAM_MARK, SYSTEM_DEVICE_UNKNOWN, isSystemDeviceUnknown, listsOwn
 import { formatChannels, formatSampleRate } from './hifiSignalText';
 
 // src/components/hifi/hifiSystemText.ts
-// 信号链路面板里 PipeWire 那一级（Linux）的文字：每项检查一行，PipeWire 没把设备切到 mpv 的采样率时按报来的数据推的原因，
-// 和要放进 PipeWire 配置的那一行（issue #835）或要在终端运行的命令。这些只复述 PipeWire 报的状态，从不说逐位直通。
+// 訊號鏈路面板裡 PipeWire 那一級（Linux）的文字：每項檢查一行，PipeWire 沒把裝置切到 mpv 的取樣率時按報來的資料推的原因，
+// 和要放進 PipeWire 配置的那一行（issue #835）或要在終端執行的命令。這些只複述 PipeWire 報的狀態，從不說逐位直通。
 
 const stageFormat = (path: HifiSignalPath, id: HifiSignalStageId): HifiSignalFormat | null => (
     path.stages.find(stage => stage.id === id)?.format ?? null
@@ -15,10 +15,10 @@ const findCheck = (path: HifiSignalPath, id: HifiSystemCheckId): HifiSystemCheck
     path.system?.checks.find(check => check.id === id) ?? null
 );
 
-/** 一路 Folia 自己的流的名字：本来就叫 Folia 的（Chromium 报的是应用名）照写，别的名字后面注明来自 Folia。 */
+/** 一路 Folia 自己的流的名字：本來就叫 Folia 的（Chromium 報的是應用名）照寫，別的名字後面註明來自 Folia。 */
 const ownStreamName = (name: string, t: TFunction) => (/folia/i.test(name) ? name : t('hifi.signal.system.ownStream', { name }));
 
-/** 「同设备上别的流」那串名字：Folia 自己的流（signalPathSystem 在名字后面标了 OWN_STREAM_MARK）换成翻译过的说法。 */
+/** 「同裝置上別的流」那串名字：Folia 自己的流（signalPathSystem 在名字後面標了 OWN_STREAM_MARK）換成翻譯過的說法。 */
 const streamNames = (detail: string | null, t: TFunction): string => (detail ?? '')
     .split(', ')
     .filter(Boolean)
@@ -26,15 +26,15 @@ const streamNames = (detail: string | null, t: TFunction): string => (detail ?? 
     .join(', ');
 
 /**
- * PipeWire 那一级的一项检查写成一行，ok 时说没问题的那一面，不 ok 时说它改了什么。
- * 采样率和声道用 mpv 交出的（输出级）和设备的（system 级）格式写，别的项把检查里不翻译的补充（节点名、百分比）嵌进去。
+ * PipeWire 那一級的一項檢查寫成一行，ok 時說沒問題的那一面，不 ok 時說它改了什麼。
+ * 取樣率和聲道用 mpv 交出的（輸出級）和裝置的（system 級）格式寫，別的項把檢查裡不翻譯的補充（節點名、百分比）嵌進去。
  */
 export const describeSystemCheck = (check: HifiSystemCheck, path: HifiSignalPath, t: TFunction, locale: string): string => {
     const output = stageFormat(path, 'output');
     const device = stageFormat(path, 'system');
     switch (check.id) {
         case 'rate': {
-            // 链路停在虚拟设备上：说到那里为止，不说设备以什么采样率运行。
+            // 鏈路停在虛擬裝置上：說到那裡為止，不說裝置以什麼取樣率執行。
             if (check.detail === SYSTEM_DEVICE_UNKNOWN) {
                 return t('hifi.signal.system.rateVirtual', { name: path.stages.find(stage => stage.id === 'system')?.detail ?? '' });
             }
@@ -60,36 +60,36 @@ export const describeSystemCheck = (check: HifiSystemCheck, path: HifiSignalPath
     }
 };
 
-/** issue #835 里那份 PipeWire 配置要列的采样率；mpv 交出的不在里面时（DSD 转出的 352.8 kHz 这类）补上。 */
+/** issue #835 裡那份 PipeWire 配置要列的取樣率；mpv 交出的不在裡面時（DSD 轉出的 352.8 kHz 這類）補上。 */
 const SNIPPET_RATES = [44100, 48000, 88200, 96000, 176400, 192000];
 
-/** 放进 ~/.config/pipewire/pipewire.conf.d/ 的那一行，让 PipeWire 可以把设备切到这些采样率。 */
+/** 放進 ~/.config/pipewire/pipewire.conf.d/ 的那一行，讓 PipeWire 可以把裝置切到這些取樣率。 */
 export const pipewireAllowedRatesSnippet = (rate: number | null = null): string => {
     const rates = typeof rate === 'number' && Number.isFinite(rate) && rate > 0 && !SNIPPET_RATES.includes(rate) ? [...SNIPPET_RATES, rate].sort((a, b) => a - b) : SNIPPET_RATES;
     return `context.properties = { default.clock.allowed-rates = [ ${rates.join(' ')} ] }`;
 };
 
-/** 取消 clock.force-rate 的命令：0 表示不强制。 */
+/** 取消 clock.force-rate 的命令：0 表示不強制。 */
 export const PIPEWIRE_UNFORCE_RATE_COMMAND = 'pw-metadata -n settings 0 clock.force-rate 0';
 
 export type HifiSystemHint = {
     /**
-     * forced：clock.force-rate 把采样率固定在了别的值上；notAllowed：allowed-rates 里没有 mpv 的采样率；
-     * busy：允许，但设备上还有别的流在放（PipeWire 只在设备空闲时切）；noSwitch：看不出原因（允许、也没别的流，
-     * 或者读不到 allowed-rates）。
+     * forced：clock.force-rate 把取樣率固定在了別的值上；notAllowed：allowed-rates 裡沒有 mpv 的取樣率；
+     * busy：允許，但裝置上還有別的流在放（PipeWire 只在裝置空閒時切）；noSwitch：看不出原因（允許、也沒別的流，
+     * 或者讀不到 allowed-rates）。
      */
     id: 'forced' | 'notAllowed' | 'busy' | 'noSwitch';
     text: string;
-    /** 要用户放进 PipeWire 配置的那一行；没有时为 null。 */
+    /** 要使用者放進 PipeWire 配置的那一行；沒有時為 null。 */
     snippet: string | null;
-    /** 要用户在终端运行的命令；没有时为 null。 */
+    /** 要使用者在終端執行的命令；沒有時為 null。 */
     command: string | null;
 };
 
 /**
- * PipeWire 没把设备切到 mpv 的采样率时，从报来的数据推一个最可能的原因和办法。采样率对上了、或者没有探测时为空。
- * 只给一条：先是 clock.force-rate 强制了别的采样率（不取消它别的都没用），再是配置不允许，再是别的流占着设备，
- * 最后是看不出原因。链路停在虚拟设备上时只看 force-rate：别的几条要看设备，而设备看不见。
+ * PipeWire 沒把裝置切到 mpv 的取樣率時，從報來的資料推一個最可能的原因和辦法。取樣率對上了、或者沒有探測時為空。
+ * 只給一條：先是 clock.force-rate 強制了別的取樣率（不取消它別的都沒用），再是配置不允許，再是別的流佔著裝置，
+ * 最後是看不出原因。鏈路停在虛擬裝置上時只看 force-rate：別的幾條要看裝置，而裝置看不見。
  */
 export const systemRateHints = (path: HifiSignalPath, t: TFunction, locale: string): HifiSystemHint[] => {
     const report = path.system;
@@ -105,7 +105,7 @@ export const systemRateHints = (path: HifiSignalPath, t: TFunction, locale: stri
             command: PIPEWIRE_UNFORCE_RATE_COMMAND,
         }];
     }
-    // 链路停在虚拟设备上，或 PipeWire 没报设备的采样率：不知道设备以什么采样率运行，不猜原因。
+    // 鏈路停在虛擬裝置上，或 PipeWire 沒報裝置的取樣率：不知道裝置以什麼取樣率執行，不猜原因。
     if (isSystemDeviceUnknown(report) || report.deviceRate === null) return [];
     if (mpvRate !== null && report.allowedRates.length > 0 && !report.allowedRates.includes(mpvRate)) {
         return [{ id: 'notAllowed', text: t('hifi.signal.system.hintNotAllowed', { rate }), snippet: pipewireAllowedRatesSnippet(mpvRate), command: null }];
@@ -125,7 +125,7 @@ export const systemRateHints = (path: HifiSignalPath, t: TFunction, locale: stri
     return [{
         id: 'noSwitch',
         text: t('hifi.signal.system.hintNoSwitch', { rate }),
-        // 读不到 allowed-rates 时不知道配置允不允许：把配置也给出来。
+        // 讀不到 allowed-rates 時不知道配置允不允許：把配置也給出來。
         snippet: report.allowedRates.length === 0 ? pipewireAllowedRatesSnippet(mpvRate) : null,
         command: null,
     }];

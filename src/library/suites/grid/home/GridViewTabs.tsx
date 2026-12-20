@@ -10,7 +10,7 @@ import { pillChromeClassesFor as gridChromeClassesFor } from '../../../../compon
 // active one shows its label, the rest shrink to their icon. It used to collapse to the active
 // type behind a small chevron, styled like the action buttons, and listeners never found the rest.
 
-// 保留网格现有导出名；平台连接入口从共享配色模块读取，不反向 import suite。
+// 保留網格現有匯出名；平臺連線入口從共享配色模組讀取，不反向 import suite。
 export { pillChromeClassesFor as gridChromeClassesFor } from '../../../../components/shared/pillChrome';
 
 export type GridViewTab = {

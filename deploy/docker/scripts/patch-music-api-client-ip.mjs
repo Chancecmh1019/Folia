@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 
-// 当前文件：限制 Docker 音乐 API 将浏览器或容器私网地址伪装成音乐平台请求来源。
+// 當前檔案：限制 Docker 音樂 API 將瀏覽器或容器私網地址偽裝成音樂平臺請求來源。
 const provider = process.argv[2];
 const patches = {
   kugou: {

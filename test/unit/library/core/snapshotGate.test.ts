@@ -3,9 +3,9 @@ import { createSnapshotGate, type GateApplyMode } from '@/library/core/shared/sn
 import { resolveReloadCapability, resolveScopeCapability } from '@/library/core/collection/collectionCapabilities';
 
 // test/unit/library/core/snapshotGate.test.ts
-// 快照门：紧急更新立即提交，后台更新走 transition；拖拽中暂存最新的一份，放手再提交。
-// 展示保持：按住期间一切更新（紧急的也算）只留最新的一份，最后一个 token 放开时提交。
-// 能力判定：重新拉取只给能分页的在线集合；空范围要说明是在加载还是确实没有。
+// 快照門：緊急更新立即提交，後臺更新走 transition；拖拽中暫存最新的一份，放手再提交。
+// 展示保持：按住期間一切更新（緊急的也算）只留最新的一份，最後一個 token 放開時提交。
+// 能力判定：重新拉取只給能分頁的線上集合；空範圍要說明是在載入還是確實沒有。
 
 type Snap = { id: number; hint: 'urgent' | 'background' };
 
@@ -60,7 +60,7 @@ describe('snapshot gate: presentation hold', () => {
         expect(gate.isPresentationHeld()).toBe(true);
 
         gate.releasePresentation('remove:a');
-        // 最新的那份赢；期间到过紧急更新，所以同步提交。
+        // 最新的那份贏；期間到過緊急更新，所以同步提交。
         expect(applied).toEqual([[3, 'sync']]);
         expect(gate.isPresentationHeld()).toBe(false);
         expect(gate.hasHeld()).toBe(false);
@@ -113,7 +113,7 @@ describe('snapshot gate: presentation hold', () => {
         gate.holdPresentation('t');
         gate.offer({ id: 1, hint: 'background' });
         gate.releasePresentation('t');
-        // 还在拖：后台页继续暂存，松手 flush 时再提交。
+        // 還在拖：後臺頁繼續暫存，鬆手 flush 時再提交。
         expect(applied).toEqual([]);
         expect(gate.hasHeld()).toBe(true);
         holding.value = false;

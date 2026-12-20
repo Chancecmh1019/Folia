@@ -5,8 +5,8 @@ import { buildModuleGraph, closure, edgeKey } from '../graph/modules.mjs';
 const PER_LEVEL = 25;
 
 /**
- * 只有直连那一层能确定判断纯类型依赖。多个起点（目录模式）时，所有连到它的边都是
- * 类型边才算；只要有一条是值导入，就是真的运行时依赖。
+ * 只有直連那一層能確定判斷純型別依賴。多個起點（目錄模式）時，所有連到它的邊都是
+ * 型別邊才算；只要有一條是值匯入，就是真的執行時依賴。
  */
 function typeOnlyAtLevel1(graph, starts, rel, direction) {
     let seen = 0;

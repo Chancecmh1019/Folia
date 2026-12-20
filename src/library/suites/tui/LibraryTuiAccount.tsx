@@ -5,18 +5,18 @@ import { useLibraryAccountPendingSwitch, type LibraryProviderSwitchView } from '
 import { useLibraryTuiAccountKeys } from './useLibraryTuiAccountKeys';
 
 // src/library/suites/tui/LibraryTuiAccount.tsx
-// TUI 的 account surface（Library v2 · A6，开发版）：平台切换确认，叠在 TUI 首页（以及集合层）之上。登录不在这里：
-// 选未登录的平台打开共用的登录窗口（src/components/login）。数据来自账户 controller 的绑定（useLibraryAccountPendingSwitch），
-// 动作调 controller；不碰 omni 与账户 store。待确认切换在 controller 里，换 suite 会重挂这个组件，接着显示同一个请求。
-// - 层：自己渲染一个 fixed 全屏层（z-200，与网格的确认框同层），
-//   挂 data-folia-keyboard-window（可交互时）让 TUI 首页 / 集合层的按键与全局热键让路，按键由捕获监听独占
-//   （useLibraryTuiAccountKeys）；data-ponder-page-scope="none" 与其它 TUI surface 一致。
-// - 切换确认（account-switch-confirm）：Enter 确认、Esc 取消；不等 confirmSwitch 走完，controller 同步清掉待确认
-//   请求，层随之收起。
+// TUI 的 account surface（Library v2 · A6，開發版）：平臺切換確認，疊在 TUI 首頁（以及集合層）之上。登入不在這裡：
+// 選未登入的平臺開啟共用的登入視窗（src/components/login）。資料來自賬戶 controller 的繫結（useLibraryAccountPendingSwitch），
+// 動作調 controller；不碰 omni 與賬戶 store。待確認切換在 controller 裡，換 suite 會重掛這個元件，接著顯示同一個請求。
+// - 層：自己渲染一個 fixed 全屏層（z-200，與網格的確認框同層），
+//   掛 data-folia-keyboard-window（可互動時）讓 TUI 首頁 / 集合層的按鍵與全域性熱鍵讓路，按鍵由捕獲監聽獨佔
+//   （useLibraryTuiAccountKeys）；data-ponder-page-scope="none" 與其它 TUI surface 一致。
+// - 切換確認（account-switch-confirm）：Enter 確認、Esc 取消；不等 confirmSwitch 走完，controller 同步清掉待確認
+//   請求，層隨之收起。
 
 /**
- * 方框（及嵌在上边框里的标题）的底色：跟随应用的 --bg-color，没定义时（例如探针页）回落到主题背景色，
- * 否则底色透明，上边框会从标题文字中间穿过。
+ * 方框（及嵌在上邊框裡的標題）的底色：跟隨應用的 --bg-color，沒定義時（例如探針頁）回落到主題背景色，
+ * 否則底色透明，上邊框會從標題文字中間穿過。
  */
 const resolveTuiBoxBackground = (themeBackground: string | undefined) => (
     themeBackground ? `var(--bg-color, ${themeBackground})` : 'var(--bg-color, Canvas)'
@@ -70,7 +70,7 @@ const LibraryTuiAccount: React.FC<LibraryAccountSurfaceProps> = ({ account, them
     const containerRef = useRef<HTMLDivElement>(null);
     const visible = Boolean(pendingSwitch);
 
-    // 显示出来时把焦点拿进层里：首页上开着的行内输入框不该继续接收按键。
+    // 顯示出來時把焦點拿進層裡：首頁上開著的行內輸入框不該繼續接收按鍵。
     useEffect(() => {
         if (visible && isInteractive) containerRef.current?.focus({ preventScroll: true });
     }, [visible, isInteractive, pendingSwitch?.request.id]);
@@ -81,7 +81,7 @@ const LibraryTuiAccount: React.FC<LibraryAccountSurfaceProps> = ({ account, them
         onKey: (key) => {
             if (!pendingSwitch) return false;
             const requestId = pendingSwitch.request.id;
-            // 不 await：controller 同步清掉待确认请求，层随之收起；离开旧平台与读账号在后台走完。
+            // 不 await：controller 同步清掉待確認請求，層隨之收起；離開舊平臺與讀賬號在後臺走完。
             if (key === 'Enter') void account.confirmSwitch(requestId);
             else if (key === 'Escape') account.cancelSwitch(requestId);
             else return false;
@@ -99,7 +99,7 @@ const LibraryTuiAccount: React.FC<LibraryAccountSurfaceProps> = ({ account, them
             data-ponder-page-scope="none"
             data-folia-keyboard-window={isInteractive ? 'true' : undefined}
             className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4 font-mono outline-none"
-            // 点在遮罩上不把焦点交出去（按键照样归这一层，这里只是别让首页的元素拿到焦点）。
+            // 點在遮罩上不把焦點交出去（按鍵照樣歸這一層，這裡只是別讓首頁的元素拿到焦點）。
             onMouseDown={event => {
                 if (event.target === event.currentTarget) event.preventDefault();
             }}

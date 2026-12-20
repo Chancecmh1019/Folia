@@ -15,8 +15,8 @@ import { createLyricWindow } from '@/components/visualizer/lumiere/text/lyricWin
 import { installFakeTextMeasure } from './lumiereFixtures';
 
 // test/unit/visualizer/lumiere/lumiereKeywordColors.test.ts
-// 绘光的关键字着色：主题 wordColors 经共用的 wordColoring 匹配到逐字颜色（中日韩短语、英文按词、重复出现、
-// 无匹配、开关关闭），与光色的比例混合保持发光观感，歌词窗口里只有点亮后的关键字带色，背景碎片带一点色。
+// 繪光的關鍵字著色：主題 wordColors 經共用的 wordColoring 匹配到逐字顏色（中日韓短語、英文按詞、重複出現、
+// 無匹配、開關關閉），與光色的比例混合保持發光觀感，歌詞窗口裡只有點亮後的關鍵字帶色，背景碎片帶一點色。
 vi.mock('@/components/visualizer/lumiere/text/glyphLine', async importOriginal => {
     const actual = await importOriginal<typeof import('@/components/visualizer/lumiere/text/glyphLine')>();
     return {
@@ -64,7 +64,7 @@ class FakeGraphics extends FakeContainer {
     stroke() { return this; }
 }
 const pixi = { Container: FakeContainer, Sprite: FakeSprite, Graphics: FakeGraphics } as unknown as typeof import('pixi.js');
-// 歌词窗口折行时用 pretext 量字宽，node 里给它一个假的 OffscreenCanvas。
+// 歌詞視窗折行時用 pretext 量字寬，node 裡給它一個假的 OffscreenCanvas。
 installFakeTextMeasure();
 const sprites = { dot: {}, star: {}, bokeh: {}, streak: {}, destroy: () => undefined } as unknown as LightSprites;
 
@@ -129,10 +129,10 @@ describe('关键字色与光色的混合', () => {
         const red: Rgb = [1, 0.1, 0.2];
         const mixed = keywordLight(light, red, 0.6);
         expect(Math.max(...mixed)).toBeCloseTo(1, 5);
-        // 带上了关键字的色相，又不是纯色块。
+        // 帶上了關鍵字的色相，又不是純色塊。
         expect(mixed[1]).toBeLessThan(light[1]);
         expect(mixed[1]).toBeGreaterThan(red[1]);
-        // 暗色的关键字不会变暗：峰值仍是光色的峰值。
+        // 暗色的關鍵字不會變暗：峰值仍是光色的峰值。
         const navy = keywordLight(light, [0.05, 0.1, 0.25], 0.6);
         expect(Math.max(...navy)).toBeCloseTo(1, 5);
         expect(navy[2]).toBeGreaterThan(navy[0]);
@@ -174,7 +174,7 @@ describe('歌词窗口里的关键字', () => {
         sprites,
         keywords: prepareLumiereKeywords(WORD_COLORS, enabled),
     });
-    /** 第 lineIndex 行第 glyphIndex 个字的精灵（view → 字层 → 行 → 字）。 */
+    /** 第 lineIndex 行第 glyphIndex 個字的精靈（view → 字層 → 行 → 字）。 */
     const glyphSprite = (window: ReturnType<typeof build>, lineIndex: number, glyphIndex: number) => (
         (window.view as unknown as FakeContainer).children[3]!.children[lineIndex]!.children[glyphIndex]!
     );
@@ -197,7 +197,7 @@ describe('歌词窗口里的关键字', () => {
         const keyword = glyphSprite(window, 0, 0).tint;
         const plain = glyphSprite(window, 0, 4).tint;
         expect(keyword).not.toBe(plain);
-        // 红色关键字：红通道高、绿通道比普通点亮色低。
+        // 紅色關鍵字：紅通道高、綠通道比普通點亮色低。
         expect((keyword >> 8) & 255).toBeLessThan((plain >> 8) & 255);
         expect(plain).toBe(hexOf(palette.lit));
         expect(keyword).not.toBe(hexOf(WHITE));
@@ -229,10 +229,10 @@ describe('背景碎片里的关键字', () => {
         echo.update({ time: 4, beams: [], color: light, intensity: 1 });
         const holders = (echo.view as unknown as FakeContainer).children;
         const tints = holders.map(holder => holder.children.map(sprite => sprite.tint));
-        // 第一个词是「花火」，最后一个词「照亮」不是关键字。
+        // 第一個詞是「花火」，最後一個詞「照亮」不是關鍵字。
         expect(tints[0]!.every(tint => tint !== light)).toBe(true);
         expect(tints[tints.length - 1]!.every(tint => tint === light)).toBe(true);
-        // 只带一点色：与光色的差别有限。
+        // 只帶一點色：與光色的差別有限。
         const red = (tints[0]![0]! >> 16) & 255;
         const green = (tints[0]![0]! >> 8) & 255;
         expect(red).toBeGreaterThan(green);

@@ -14,8 +14,8 @@ import type {
 } from './types';
 
 // src/utils/lyrics/staffCreditsPolicy.ts
-// 按前奏时间预算决定开头 staff 块的去留：够长就保留（必要时重排），
-// 勉强就压缩成几张卡，塞不下就整块隐藏。
+// 按前奏時間預算決定開頭 staff 塊的去留：夠長就保留（必要時重排），
+// 勉強就壓縮成幾張卡，塞不下就整塊隱藏。
 
 export type {
     LyricStaffAbsorbMode,
@@ -70,11 +70,11 @@ const analyze = (
     const detected = detectLeadingStaffBlock(lines, createStaffCreditMatcher(options.pattern), {
         meta: { title: lyrics.title, artist: lyrics.artist },
     });
-    // 吸收必须发生在判定之前：吸收行进块后前奏窗口和停留预算都要跟着变，
-    // 先判定再吸收会让「够不够放得下」这个问题算在错误的块上。
+    // 吸收必須發生在判定之前：吸收行進塊後前奏視窗和停留預算都要跟著變，
+    // 先判定再吸收會讓「夠不夠放得下」這個問題算在錯誤的塊上。
     //
-    // hide 不吸收：它不参与判定，吸收在这里唯一的作用就是让一起删掉的行变多，
-    // 而它依赖的「每行最少停留」在这个策略下并不显示，用户无从得知边界在哪。
+    // hide 不吸收：它不參與判定，吸收在這裡唯一的作用就是讓一起刪掉的行變多，
+    // 而它依賴的「每行最少停留」在這個策略下並不顯示，使用者無從得知邊界在哪。
     const block = detected && (policy === 'hide'
         ? detected
         : absorbAdjacentLines(lines, detected, {

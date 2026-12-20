@@ -2,32 +2,32 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKe
 import type { CustomSelectOption } from './CustomSelectMenu';
 
 // src/components/shared/useCustomSelectNavigation.ts
-// CustomSelect 的开合状态、外部点击收起与键盘操作。下面这些行为对全仓所有 CustomSelect 用法都生效，
-// 不受任何参数控制。
+// CustomSelect 的開合狀態、外部點選收起與鍵盤操作。下面這些行為對全倉所有 CustomSelect 用法都生效，
+// 不受任何引數控制。
 //
-// 焦点一直留在触发按钮上（菜单在 mousedown 上 preventDefault），所以键都从触发按钮的 onKeyDown 来：
-// - 菜单关着：Enter、空格、↑↓ 打开（stopPropagation，命令面板的 Enter 不会把它当成「执行当前命令」，
-//   播放页的空格也不会跟着暂停）；空格抬起时不让按钮再补发一次 click。
-// - 菜单开着：↑↓ / Home / End / PageUp / PageDown 与打字查找移动高亮；Enter（以及不在打字中的空格）选中
-//   高亮项；Escape 只关菜单；Tab 收起、焦点照常移走；输入法组字时的键留给输入法，也不往外传。用到的键
-//   都 stopPropagation：命令面板和设置弹窗都在 window 的冒泡阶段听 Escape，不拦下会连外层一起关掉。
-//   window 捕获阶段更早挂上的监听仍先于这里；收裸字母的那几个问 isTextEntryTarget，它认得开着的列表。
-// - 焦点离开触发按钮即收起（同原生 select 失焦即收）。
-// - 菜单开着时在 document 的捕获阶段听 mousedown：命令面板的面板根节点写了 onMouseDown stopPropagation，
-//   冒泡阶段的监听收不到面板内的点击，菜单就关不掉（还会和另一个下拉同时开着）。
-// - 菜单开着时被禁用即收起：它不再读键，Escape 也不读。
+// 焦點一直留在觸發按鈕上（選單在 mousedown 上 preventDefault），所以鍵都從觸發按鈕的 onKeyDown 來：
+// - 選單關著：Enter、空格、↑↓ 開啟（stopPropagation，命令面板的 Enter 不會把它當成「執行當前命令」，
+//   播放頁的空格也不會跟著暫停）；空格抬起時不讓按鈕再補發一次 click。
+// - 選單開著：↑↓ / Home / End / PageUp / PageDown 與打字查詢移動高亮；Enter（以及不在打字中的空格）選中
+//   高亮項；Escape 只關選單；Tab 收起、焦點照常移走；輸入法組字時的鍵留給輸入法，也不往外傳。用到的鍵
+//   都 stopPropagation：命令面板和設定彈窗都在 window 的冒泡階段聽 Escape，不攔下會連外層一起關掉。
+//   window 捕獲階段更早掛上的監聽仍先於這裡；收裸字母的那幾個問 isTextEntryTarget，它認得開著的列表。
+// - 焦點離開觸發按鈕即收起（同原生 select 失焦即收）。
+// - 選單開著時在 document 的捕獲階段聽 mousedown：命令面板的面板根節點寫了 onMouseDown stopPropagation，
+//   冒泡階段的監聽收不到面板內的點選，選單就關不掉（還會和另一個下拉同時開著）。
+// - 選單開著時被停用即收起：它不再讀鍵，Escape 也不讀。
 //
-// 高亮按值记，不按下标：调用方可以在 onOpen 里才去填选项（播放设置的音频输出设备就是打开时才枚举），
-// 菜单开着选项就变了。按下标记的高亮会停在同一位置上换进来的别的项，Enter 选中的就不是看着的那一项。
+// 高亮按值記，不按下標：呼叫方可以在 onOpen 裡才去填選項（播放設定的音訊輸出裝置就是開啟時才列舉），
+// 選單開著選項就變了。按下標記的高亮會停在同一位置上換進來的別的項，Enter 選中的就不是看著的那一項。
 //
-// 高亮停在当前值上按 Enter 只收起菜单，不调用 onChange：原生 select 不为没变的值发 change，
-// 「Enter 打开、Enter 关闭」也从不调用 onChange（GridView 换每日推荐日期、播放设置换输出设备这些
-// onChange 都有副作用）。鼠标点当前项照旧报告——FoliumSelectField 靠它把陈旧的存储值写成显示出来的回退值。
+// 高亮停在當前值上按 Enter 只收起選單，不呼叫 onChange：原生 select 不為沒變的值發 change，
+// 「Enter 開啟、Enter 關閉」也從不呼叫 onChange（GridView 換每日推薦日期、播放設定換輸出裝置這些
+// onChange 都有副作用）。滑鼠點當前項照舊報告——FoliumSelectField 靠它把陳舊的儲存值寫成顯示出來的回退值。
 
 /**
- * 高亮项。value 为 null 表示没有高亮；value 不在选项里时也不高亮任何一行，等选项里出现它再高亮。
- * fromKeyboard 为 true 时菜单要把它滚进视野（键盘移动高亮，或用键盘打开菜单）；指针悬停产生的
- * 高亮不滚动，免得列表在鼠标下面跑。
+ * 高亮項。value 為 null 表示沒有高亮；value 不在選項裡時也不高亮任何一行，等選項裡出現它再高亮。
+ * fromKeyboard 為 true 時選單要把它滾進視野（鍵盤移動高亮，或用鍵盤開啟選單）；指標懸停產生的
+ * 高亮不滾動，免得列表在滑鼠下面跑。
  */
 export interface CustomSelectActiveOption {
     value: string | null;
@@ -50,14 +50,14 @@ interface UseCustomSelectNavigationArgs {
 /** Letters typed further apart than this start a new search. */
 const TYPEAHEAD_RESET_MS = 600;
 
-/** 键盘移动一格后的高亮下标：没有高亮时 ↓ 落到第一项、↑ 落到最后一项；其余夹在两端，不循环（同原生 select）。 */
+/** 鍵盤移動一格後的高亮下標：沒有高亮時 ↓ 落到第一項、↑ 落到最後一項；其餘夾在兩端，不迴圈（同原生 select）。 */
 export const stepCustomSelectIndex = (current: number, delta: 1 | -1, count: number): number => {
     if (count <= 0) return -1;
     if (current < 0 || current >= count) return delta > 0 ? 0 : count - 1;
     return Math.min(count - 1, Math.max(0, current + delta));
 };
 
-/** 某个值在当前选项里的下标；null 或不在选项里为 -1。 */
+/** 某個值在當前選項裡的下標；null 或不在選項裡為 -1。 */
 const findOptionIndex = (options: CustomSelectOption[], value: string | null) => (
     value === null ? -1 : options.findIndex((option) => option.value === value)
 );
@@ -80,7 +80,7 @@ export const useCustomSelectNavigation = ({
     const [isOpen, setIsOpen] = useState(false);
     const [active, setActive] = useState<CustomSelectActiveOption>({ value: null, fromKeyboard: false });
     const typeaheadRef = useRef({ text: '', at: 0 });
-    // 每次渲染按最新的选项换算，选项在菜单开着时变了也落在同一项上。
+    // 每次渲染按最新的選項換算，選項在選單開著時變了也落在同一項上。
     const activeIndex = findOptionIndex(options, active.value);
 
     const close = useCallback(() => setIsOpen(false), []);
@@ -91,8 +91,8 @@ export const useCustomSelectNavigation = ({
         setIsOpen(false);
     }, [onChange, options]);
 
-    // 每次打开都从当前选中项开始高亮，打字查找重新开始。用键盘打开时把它滚进视野：长列表里当前项
-    // 可能在视口以下，虚拟化分支里那一行甚至还没渲染。
+    // 每次開啟都從當前選中項開始高亮，打字查詢重新開始。用鍵盤開啟時把它滾進視野：長列表裡當前項
+    // 可能在視口以下，虛擬化分支裡那一行甚至還沒渲染。
     const open = (fromKeyboard: boolean) => {
         if (disabled) return;
         onOpen?.();
@@ -101,7 +101,7 @@ export const useCustomSelectNavigation = ({
         setIsOpen(true);
     };
 
-    // 空格（以及读屏的默认动作）激活按钮时，浏览器补发的 click 的 detail 为 0；真实的指针点击至少为 1。
+    // 空格（以及讀屏的預設動作）啟用按鈕時，瀏覽器補發的 click 的 detail 為 0；真實的指標點選至少為 1。
     const handleTriggerClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
         if (disabled) return;
         // Not every browser focuses a button it is clicked on, and the keys are read from the trigger.
@@ -110,14 +110,14 @@ export const useCustomSelectNavigation = ({
         else open(event.detail === 0);
     };
 
-    // 指针移到某一项上：高亮跟着指针走。
+    // 指標移到某一項上：高亮跟著指標走。
     const activateFromPointer = useCallback((optionValue: string) => {
         setActive((previous) => (
             previous.value === optionValue && !previous.fromKeyboard ? previous : { value: optionValue, fromKeyboard: false }
         ));
     }, []);
 
-    // 指针离开菜单：指针留下的高亮退回选中项；键盘高亮保留。
+    // 指標離開選單：指標留下的高亮退回選中項；鍵盤高亮保留。
     const releasePointer = useCallback(() => {
         setActive((previous) => (
             previous.fromKeyboard || previous.value === value
@@ -159,7 +159,7 @@ export const useCustomSelectNavigation = ({
             // A held Enter acts once.
             if (!event.repeat) {
                 const option = options[activeIndex];
-                // 停在当前值上只收起，不报告没变的值（见文件头）。
+                // 停在當前值上只收起，不報告沒變的值（見檔案頭）。
                 if (option?.disabled) {
                     event.preventDefault();
                     event.stopPropagation();
@@ -180,7 +180,7 @@ export const useCustomSelectNavigation = ({
                 ? Math.min(lastIndex, activeIndex + page)
                 : activeIndex < 0 ? lastIndex : Math.max(0, activeIndex - page));
         } else if (key === 'Tab') {
-            // 焦点照常移走，菜单跟着收起。
+            // 焦點照常移走，選單跟著收起。
             close();
             return;
         } else if (key.length === 1 && count > 0) {

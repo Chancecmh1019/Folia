@@ -6,16 +6,16 @@ const os = require('os');
 const { runLoginSelfCheck } = require('./loginSelfCheck.cjs');
 
 // electron/loginBackendIpc.cjs
-// 内嵌后端对渲染进程的 IPC：诊断快照、主动自检。两条都按登记表找后端（createLoginDiagnosticsRegistry，音源模组的
-// api.diagnostics 登记在这里）。端口、状态、重启原来是网易自己的通道，S5 随平台迁走：迁走的平台由模组的 main 入口经 rpc 答。
-// 诊断快照 = 应用与系统环境 + 凭据加密后端 + 那个后端自己的 getDiagnostics()（拉起步骤、请求与连接记录等）。
-// 报告会原样贴进 GitHub issue，界面上已告知用户其中包含哪些数据；登录凭据（cookie、token）的值不在其中。
+// 內嵌後端對渲染程序的 IPC：診斷快照、主動自檢。兩條都按登記表找後端（createLoginDiagnosticsRegistry，音源模組的
+// api.diagnostics 登記在這裡）。埠、狀態、重啟原來是網易自己的通道，S5 隨平臺遷走：遷走的平臺由模組的 main 入口經 rpc 答。
+// 診斷快照 = 應用與系統環境 + 憑據加密後端 + 那個後端自己的 getDiagnostics()（拉起步驟、請求與連線記錄等）。
+// 報告會原樣貼進 GitHub issue，介面上已告知使用者其中包含哪些資料；登入憑據（cookie、token）的值不在其中。
 
 const describeCredentialStore = (safeStorage) => {
   try {
     return {
       encryptionAvailable: Boolean(safeStorage?.isEncryptionAvailable?.()),
-      // 只有 Linux 有可选后端；basic_text 意味着没有系统钥匙串，要加密保存登录的凭据仓库会拒绝保存（音源模组的 api.seal 这时不可用）。
+      // 只有 Linux 有可選後端；basic_text 意味著沒有系統鑰匙串，要加密儲存登入的憑據儲存庫會拒絕儲存（音源模組的 api.seal 這時不可用）。
       backend: process.platform === 'linux' ? safeStorage?.getSelectedStorageBackend?.() ?? null : null,
     };
   } catch (error) {
@@ -42,12 +42,12 @@ const describeApp = ({ app, safeStorage }) => {
 };
 
 /**
- * 登录诊断的登记表：哪个音源有内嵌后端可以交诊断快照、跑自检。登记的是一个对象，要有 getStatus()、
- * getDiagnostics()（同步、异步都行）和 selfCheckHosts。register 回一个撤销函数。`initial` 是一开始就登记的
- * { 音源 id: 后端 }。
+ * 登入診斷的登記表：哪個音源有內嵌後端可以交診斷快照、跑自檢。登記的是一個物件，要有 getStatus()、
+ * getDiagnostics()（同步、非同步都行）和 selfCheckHosts。register 回一個撤銷函式。`initial` 是一開始就登記的
+ * { 音源 id: 後端 }。
  *
- * Folium 2.0：内嵌后端都已随平台搬进音源模组，由模组的 api.diagnostics.register 登记到这张表；
- * get-login-diagnostics、run-login-self-check 两个通道按它找。
+ * Folium 2.0：內嵌後端都已隨平臺搬進音源模組，由模組的 api.diagnostics.register 登記到這張表；
+ * get-login-diagnostics、run-login-self-check 兩個通道按它找。
  */
 function createLoginDiagnosticsRegistry(initial = {}) {
   const backends = new Map(Object.entries(initial).filter(([, backend]) => Boolean(backend)));
@@ -65,8 +65,8 @@ function createLoginDiagnosticsRegistry(initial = {}) {
 }
 
 /**
- * 注册内嵌后端的 IPC。getDefaultSession() 返回 Electron 的默认 session（app ready 之后才可用），自检用它解析系统代理。
- * isTrustedSender(event) 由宿主注入（见 electron/main.cjs）：只有第一方窗口的请求才回真实数据。
+ * 註冊內嵌後端的 IPC。getDefaultSession() 返回 Electron 的預設 session（app ready 之後才可用），自檢用它解析系統代理。
+ * isTrustedSender(event) 由宿主注入（見 electron/main.cjs）：只有第一方視窗的請求才回真實資料。
  */
 function registerLoginBackendIpc({
   ipcMain,
@@ -78,15 +78,15 @@ function registerLoginBackendIpc({
   runSelfCheck = runLoginSelfCheck,
   isTrustedSender,
 }) {
-    // 诊断与自检按音源 id 查登记表（createLoginDiagnosticsRegistry）。没给登记表时建一张空的，并交回去。
+    // 診斷與自檢按音源 id 查登記表（createLoginDiagnosticsRegistry）。沒給登記表時建一張空的，並交回去。
     const registry = diagnostics ?? createLoginDiagnosticsRegistry();
   const backendOf = (providerId) => registry.get(providerId);
 
-  // 来源校验：与既有的 IPC 来源校验通道同一个边界、同一个工厂（electron/ipcAccessGuard.cjs）。比 event.sender 的
-  // webContents 身份，挡得住其它窗口——包括 window.open 出来的、带着同一个 preload 的那些；挡不住
-  // 已经注入第一方窗口的脚本，那是 CSP/preload 层的事，不在这个校验的职责内。
-  // 未注入 isTrustedSender 时按不信任处理（fail closed）：读通道回 null，调用方走 unavailable 分支。
-  // 诊断快照不该被任何窗口免费问走。
+  // 來源校驗：與既有的 IPC 來源校驗通道同一個邊界、同一個工廠（electron/ipcAccessGuard.cjs）。比 event.sender 的
+  // webContents 身份，擋得住其它視窗——包括 window.open 出來的、帶著同一個 preload 的那些；擋不住
+  // 已經注入第一方視窗的指令碼，那是 CSP/preload 層的事，不在這個校驗的職責內。
+  // 未注入 isTrustedSender 時按不信任處理（fail closed）：讀通道回 null，呼叫方走 unavailable 分支。
+  // 診斷快照不該被任何視窗免費問走。
   const guarded = (channel, handler, onUntrusted) => createSenderGuardedHandler({
     channel,
     isTrusted: (event) => typeof isTrustedSender === 'function' && isTrustedSender(event),
@@ -94,9 +94,9 @@ function registerLoginBackendIpc({
     ...(onUntrusted ? { onUntrusted } : {}),
   });
 
-    // 诊断快照：应用与系统环境 + 那个后端自己的 getDiagnostics()（同步、异步都行，有的要问工作线程）。没有内嵌后端的
-    // provider 回 null。音源模组的后端在模组里，拿不到主进程的网络记录：它没交 connections 时宿主按音源 id 补上
-    // （networkRecorder.cjs 按域名认出是哪家）。
+    // 診斷快照：應用與系統環境 + 那個後端自己的 getDiagnostics()（同步、非同步都行，有的要問工作執行緒）。沒有內嵌後端的
+    // provider 回 null。音源模組的後端在模組裡，拿不到主程序的網路記錄：它沒交 connections 時宿主按音源 id 補上
+    // （networkRecorder.cjs 按域名認出是哪家）。
     const snapshot = async (providerId) => {
         const backend = backendOf(providerId);
         if (!backend) return null;
@@ -114,7 +114,7 @@ function registerLoginBackendIpc({
         };
     };
 
-    // 自检：后端的状态、它声明的域名，宿主补系统代理（默认 session 解析）和凭据加密后端。
+    // 自檢：後端的狀態、它宣告的域名，宿主補系統代理（預設 session 解析）和憑據加密後端。
     const selfCheck = async (providerId) => {
         const backend = backendOf(providerId);
         if (!backend) return null;
@@ -128,12 +128,12 @@ function registerLoginBackendIpc({
         return { ...result, credentialStore: describeCredentialStore(safeStorage) };
     };
 
-    // 扫码登录失败后渲染进程用它生成可以直接贴进 issue 的诊断报告。
+    // 掃碼登入失敗後渲染程序用它生成可以直接貼進 issue 的診斷報告。
     ipcMain.handle('get-login-diagnostics', guarded('get-login-diagnostics', (_event, providerId) => snapshot(providerId), () => null));
     ipcMain.handle('run-login-self-check', guarded('run-login-self-check', (_event, providerId) => selfCheck(providerId), () => null));
 
-    // 交回登记表：别处（S2 起是音源模组的 api.diagnostics）往里登记后端；快照与自检同 IPC 两个通道一样，
-    // 也交给音源模组（api.diagnostics.snapshot / selfCheck），模组的界面一侧经自己的 main 入口取。
+    // 交回登記表：別處（S2 起是音源模組的 api.diagnostics）往裡登記後端；快照與自檢同 IPC 兩個通道一樣，
+    // 也交給音源模組（api.diagnostics.snapshot / selfCheck），模組的介面一側經自己的 main 入口取。
     return { diagnostics: registry, snapshot, selfCheck };
 }
 

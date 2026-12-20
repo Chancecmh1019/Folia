@@ -18,7 +18,7 @@ import { LyricFallbackToggleRow } from './sources/LyricFallbackToggleRow';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/LyricsPage.tsx
-// The 歌词 page: where a song's lyrics come from, the two tools that shift and filter them (their
+// The 歌詞 page: where a song's lyrics come from, the two tools that shift and filter them (their
 // rows open the existing dialogs), the switch that segments lyrics into words with AI by itself, and
 // a folded group with the order in which lyric files beside a local song are preferred. On the web,
 // which has no 音源 page, the source group also holds the anonymous lyric fallback's master switch.
@@ -130,7 +130,7 @@ const LyricsPage: React.FC = () => {
             });
         } catch (error) {
             console.error('[LocalLyricFormatOrder] Failed to resync local folders:', error);
-            // 文件夹读不到时扫描自己已经说过原因了，不拿笼统的「失败」把它盖掉。
+            // 資料夾讀不到時掃描自己已經說過原因了，不拿籠統的「失敗」把它蓋掉。
             if (!(error instanceof LocalFolderUnavailableError)) {
                 setStatusMessage({ type: 'error', text: t('options.localLyricFormatResyncFailed') });
             }

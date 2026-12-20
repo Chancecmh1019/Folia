@@ -17,8 +17,8 @@ import {
 import { recordProbeRequest } from './probeLog';
 
 // dev/probes/libraryBehavior/navidromeShim.ts
-// 只在沙盒模式安装的 fetch 垫片：把发往 http://navidrome.probe 的 Subsonic 请求就地应答。
-// 放在探针里而不是 Playwright 的 page.route，是为了手动打开探针时也能用同一份数据。
+// 只在沙盒模式安裝的 fetch 墊片：把發往 http://navidrome.probe 的 Subsonic 請求就地應答。
+// 放在探針裡而不是 Playwright 的 page.route，是為了手動開啟探針時也能用同一份資料。
 
 export const NAVIDROME_PROBE_CONFIG = {
     serverUrl: NAVIDROME_PROBE_SERVER,
@@ -68,7 +68,7 @@ const albumsById = (ids: string[]) => ids
     .filter((album): album is typeof NAVIDROME_HOME_ALBUMS[number] => Boolean(album))
     .map(makeSubsonicAlbum);
 
-// 首页概览的列表端点（getAlbumList2 按 type 分三种顺序，分页按 size / offset 切）。
+// 首頁概覽的列表端點（getAlbumList2 按 type 分三種順序，分頁按 size / offset 切）。
 const handleOverview = (endpoint: string, url: URL): Response | null => {
     if (endpoint === 'getAlbumList2') {
         const type = url.searchParams.get('type');
@@ -93,9 +93,9 @@ const handleOverview = (endpoint: string, url: URL): Response | null => {
     return null;
 };
 
-/** 歌单 id → 名字与条目（含重复）。安装垫片时重置。 */
+/** 歌單 id → 名字與條目（含重複）。安裝墊片時重置。 */
 let playlists = new Map<string, ShimPlaylist>();
-/** 歌手 id → 名字（用例可以在上游改名，制造「请求发出之后上游变了」）。安装垫片时重置。 */
+/** 歌手 id → 名字（用例可以在上游改名，製造「請求發出之後上游變了」）。安裝墊片時重置。 */
 let artistNames = new Map<string, string>();
 
 const artistOfAlbum = (albumId: string): { id: string; name: string } => {
@@ -103,14 +103,14 @@ const artistOfAlbum = (albumId: string): { id: string; name: string } => {
     return { id: artistId, name: artistNames.get(artistId) ?? artistId };
 };
 
-/** 上游给歌手改名：之后的 getArtist / getAlbum 应答用新名字（已经发出的请求不受影响）。 */
+/** 上游給歌手改名：之後的 getArtist / getAlbum 應答用新名字（已經發出的請求不受影響）。 */
 export const renameNavidromeArtist = (artistId: string, name: string): void => {
     artistNames.set(artistId, name);
 };
 
 /**
- * 按住某个端点的应答：应答在请求那一刻就按当时的上游数据生成，按住期间排队，放行时可以只放最新的一个
- * （制造「后发的请求先回来、先发的晚到」），或者全部放行。
+ * 按住某個端點的應答：應答在請求那一刻就按當時的上游資料生成，按住期間排隊，放行時可以只放最新的一個
+ * （製造「後發的請求先回來、先發的晚到」），或者全部放行。
  */
 const heldEndpoints = new Map<string, Array<() => void>>();
 
@@ -118,7 +118,7 @@ export const holdNavidromeEndpoint = (endpoint: string): void => {
     if (!heldEndpoints.has(endpoint)) heldEndpoints.set(endpoint, []);
 };
 
-/** 放行：'newest' 只放最后一个排队的应答（仍然按住），'all' 全部放行并解除按住。返回放行的个数。 */
+/** 放行：'newest' 只放最後一個排隊的應答（仍然按住），'all' 全部放行並解除按住。返回放行的個數。 */
 export const releaseNavidromeEndpoint = (endpoint: string, which: 'newest' | 'all' = 'all'): number => {
     const queue = heldEndpoints.get(endpoint);
     if (!queue) return 0;
@@ -132,7 +132,7 @@ export const releaseNavidromeEndpoint = (endpoint: string, which: 'newest' | 'al
     return queue.length;
 };
 
-/** 某个端点此刻排队等放行的应答数。 */
+/** 某個端點此刻排隊等放行的應答數。 */
 export const heldNavidromeResponses = (endpoint: string): number => heldEndpoints.get(endpoint)?.length ?? 0;
 
 const resetArtists = () => {
@@ -154,7 +154,7 @@ const respond = (body: unknown) => new Response(JSON.stringify({ 'subsonic-respo
 
 const coverSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#7c3aed"/></svg>';
 
-// 应答一条 Subsonic 请求；未知端点按空的 ok 应答，和真实服务器的宽松程度一致。
+// 應答一條 Subsonic 請求；未知端點按空的 ok 應答，和真實伺服器的寬鬆程度一致。
 const handle = (url: URL): Response => {
     const endpoint = url.pathname.replace('/rest/', '');
     if (endpoint === 'getCoverArt') {
@@ -166,7 +166,7 @@ const handle = (url: URL): Response => {
     recordProbeRequest({
         provider: 'navidrome',
         op: endpoint,
-        // 列表端点没有 id：用 getAlbumList2 的 type 当 target，并记下分页参数。
+        // 列表端點沒有 id：用 getAlbumList2 的 type 當 target，並記下分頁引數。
         target: id ?? url.searchParams.get('type') ?? undefined,
         ...(url.searchParams.has('offset') ? { offset: Number(url.searchParams.get('offset')) } : {}),
         ...(url.searchParams.has('size') ? { limit: Number(url.searchParams.get('size')) } : {}),
@@ -205,7 +205,7 @@ const handle = (url: URL): Response => {
                     ...album,
                     artist: owner.name,
                     artistId: owner.id,
-                    // 不带 coverArt：封面 URL 会让 <img> 绕过 fetch 垫片直接上网，探针保持封闭。
+                    // 不帶 coverArt：封面 URL 會讓 <img> 繞過 fetch 墊片直接上網，探針保持封閉。
                     year: 2020,
                 })),
             },
@@ -245,7 +245,7 @@ const handle = (url: URL): Response => {
     return respond({});
 };
 
-/** 安装垫片，返回卸载函数。 */
+/** 安裝墊片，返回解除安裝函式。 */
 export const installNavidromeShim = (): (() => void) => {
     resetPlaylists();
     resetArtists();

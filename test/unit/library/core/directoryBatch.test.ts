@@ -15,8 +15,8 @@ import {
 import type { LibraryDirectoryBatchConfig, LibraryDirectoryBatchController, LibraryDirectoryItem, LibraryDirectoryNode } from '@/library/core/directory/directory.contract';
 
 // test/unit/library/core/directoryBatch.test.ts
-// 目录批量的纯规则：范围 = 可见（去隐藏）→ 筛选 → 选中（按稳定 id，不是排除集合）；选中的条目按卡片顺序、
-// 歌按条目顺序去重并保留第一次出现的位置；目录树三态选择；section 的批量动作、能力与分派。
+// 目錄批次的純規則：範圍 = 可見（去隱藏）→ 篩選 → 選中（按穩定 id，不是排除集合）；選中的條目按卡片順序、
+// 歌按條目順序去重並保留第一次出現的位置；目錄樹三態選擇；section 的批次動作、能力與分派。
 
 describe('directory batch scope', () => {
     const items: LibraryDirectoryItem[] = [

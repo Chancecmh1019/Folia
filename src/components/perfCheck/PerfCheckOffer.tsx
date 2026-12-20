@@ -14,7 +14,7 @@ import type { PerfCheckSettings } from './perfCheckTypes';
 
 // src/components/perfCheck/PerfCheckOffer.tsx
 // The performance check's half in the main window, mounted with the app's dialogs: the first time
-// automix or 智能动感 (its 'on' setting, the one that analyses) is switched on, it offers the check
+// automix or 智慧動感 (its 'on' setting, the one that analyses) is switched on, it offers the check
 // once per device; the settings chosen in the check window arrive here, to be applied through the
 // stores' own actions like any change made in the settings window; and while the check window is
 // open this window holds its lyric animation and its GPU analysis, so the check measures the computer

@@ -10,7 +10,7 @@ export default function activate(folium) {
             const count = counts.get(key) ?? 0;
             return [
                 {
-                    id: 'like', label: { 'zh-CN': '示例点赞', en: 'Demo like' }, icon: 'thumbs-up',
+                    id: 'like', label: { 'zh-TW': '示例點贊', en: 'Demo like' }, icon: 'thumbs-up',
                     disabled: !song, pressed: count > 0, count,
                     run() {
                         const next = (counts.get(key) ?? 0) + 1;
@@ -20,7 +20,7 @@ export default function activate(folium) {
                     },
                 },
                 {
-                    id: 'stop-preview', label: { 'zh-CN': '停止示例试听', en: 'Stop demo preview' },
+                    id: 'stop-preview', label: { 'zh-TW': '停止示例試聽', en: 'Stop demo preview' },
                     icon: 'square', scope: 'session', tone: 'alert', disabled: !previewActive,
                     run() {
                         previewActive = false;

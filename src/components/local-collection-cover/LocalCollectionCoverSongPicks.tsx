@@ -4,10 +4,10 @@ import { buildCoverPicks, type CollectionCoverSong } from '../../library/core/co
 import { getSizedCoverUrl } from '../../utils/coverUrl';
 
 // src/components/local-collection-cover/LocalCollectionCoverSongPicks.tsx
-// 集合封面对话框里「用一首歌的封面」的列表：集合里每张不同的歌曲封面一行（同一张封面的歌合成一行，记着几首），
-// 点一行就用那首歌的封面。没有封面的歌不列。候选歌由对话框给（本地集合是曲库的歌，Folia 聚合歌单还带着别的来源的条目）。
+// 集合封面對話方塊裡「用一首歌的封面」的列表：集合裡每張不同的歌曲封面一行（同一張封面的歌合成一行，記著幾首），
+// 點一行就用那首歌的封面。沒有封面的歌不列。候選歌由對話方塊給（本地集合是曲庫的歌，Folia 聚合歌單還帶著別的來源的條目）。
 
-/** 列表里缩略图的边长（对话框准备本地歌的候选时也用它）。 */
+/** 列表裡縮圖的邊長（對話方塊準備本地歌的候選時也用它）。 */
 export const COVER_PICK_THUMBNAIL_SIZE = 256;
 const THUMBNAIL_SIZE = COVER_PICK_THUMBNAIL_SIZE;
 

@@ -2,13 +2,13 @@ import { THEME_SETTINGS_GEOMETRY as G } from '../../surfaces/settings/settingsSe
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/themeSettings.target.ts
-// 设置 · 外观里的「主题」和「歌曲主题」两组。
+// 設定 · 外觀裡的「主題」和「歌曲主題」兩組。
 //
-// 容易被当成「只有两个预设可选」就翻过去了，其实有四层：预设、自定义、决定歌曲主题从哪来的
-// 生成来源，再加几个决定「配色什么时候自己变」的开关。
-// Theme Park 又是另一件事 —— 它不是配色库，是一个配色编辑窗口。
+// 容易被當成「只有兩個預設可選」就翻過去了，其實有四層：預設、自定義、決定歌曲主題從哪來的
+// 生成來源，再加幾個決定「配色什麼時候自己變」的開關。
+// Theme Park 又是另一件事 —— 它不是配色庫，是一個配色編輯視窗。
 //
-// 几何来自 settingsSections.geometry，和 settingsSections.surface.tsx 画的是同一组数。
+// 幾何來自 settingsSections.geometry，和 settingsSections.surface.tsx 畫的是同一組數。
 
 const panel = {
     kind: 'synthetic',
@@ -33,7 +33,7 @@ const anchors = {
     autoSwitch: region(G.autoSwitch, 'ponder.anchors.themeSettings.autoSwitch'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：预设那两段分别是什么。 */
+/** 第一章：預設那兩段分別是什麼。 */
 const presets: PonderSceneScript = {
     id: 'theme-settings-presets',
     titleKey: 'ponder.scenes.themeSettingsPresets',
@@ -62,7 +62,7 @@ const presets: PonderSceneScript = {
     ],
 };
 
-/** 第二章：歌曲主题从哪来，以及「打开 Theme Park」那一行打开的编辑窗口。 */
+/** 第二章：歌曲主題從哪來，以及「開啟 Theme Park」那一行開啟的編輯視窗。 */
 const sourceAndPark: PonderSceneScript = {
     id: 'theme-settings-source',
     titleKey: 'ponder.scenes.themeSettingsSource',
@@ -77,7 +77,7 @@ const sourceAndPark: PonderSceneScript = {
         { kind: 'pause', id: 'readSource' },
 
         { kind: 'cursor', id: 'openPark', to: { anchor: 'themePark' }, press: 'tap', durationMs: 660, keyframe: true },
-        // 同上：Theme Park 铺上来之后，留在底下的高亮要熄掉。
+        // 同上：Theme Park 鋪上來之後，留在底下的高亮要熄掉。
         { kind: 'highlight', id: 'dimSource', anchor: 'source', intensity: [0.8, 0], durationMs: 420, withPrevious: true },
         { kind: 'surfaceState', id: 'parkOpens', anchor: 'panel', state: 'theme-park-open', transition: 'zoom', durationMs: 560 },
         {
@@ -97,10 +97,10 @@ const sourceAndPark: PonderSceneScript = {
 };
 
 /**
- * 第三章：明暗模式，和「歌曲主题」里那两个开关。
+ * 第三章：明暗模式，和「歌曲主題」裡那兩個開關。
  *
- * 它们是「配色什么时候自己变」的全部答案，却最容易被漏掉 —— 前两章讲完预设和来源，
- * 屏幕已经翻过去了，而真正让人困惑的「为什么换首歌颜色就变了」在这里。
+ * 它們是「配色什麼時候自己變」的全部答案，卻最容易被漏掉 —— 前兩章講完預設和來源，
+ * 螢幕已經翻過去了，而真正讓人困惑的「為什麼換首歌顏色就變了」在這裡。
  */
 const autoSwitching: PonderSceneScript = {
     id: 'theme-settings-auto',
@@ -115,7 +115,7 @@ const autoSwitching: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readFollow' },
 
-        // 照画面从上到下的次序：先讲「主题自动切换」，再讲会把它关掉的「优先使用自定义主题」。
+        // 照畫面從上到下的次序：先講「主題自動切換」，再講會把它關掉的「優先使用自定義主題」。
         { kind: 'highlight', id: 'dimFollow', anchor: 'brightness', intensity: [0.85, 0], durationMs: 400, keyframe: true },
         { kind: 'highlight', id: 'markAuto', anchor: 'autoSwitch', intensity: [0, 0.85], durationMs: 420, withPrevious: true },
         {

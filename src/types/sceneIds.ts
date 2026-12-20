@@ -1,18 +1,18 @@
 // src/types/sceneIds.ts
-// 场景 id 的规矩和内建场景清单。store、导入导出只需要判断「这个字符串是不是合法场景 id」时用这里，
-// 不 import 场景名单（components/scenes/registry.ts 会拉进全部内建场景的清单）。
+// 場景 id 的規矩和內建場景清單。store、匯入匯出只需要判斷「這個字串是不是合法場景 id」時用這裡，
+// 不 import 場景名單（components/scenes/registry.ts 會拉進全部內建場景的清單）。
 //
-// 三种来源三种写法，第三方永远盖不掉内建场景：
-//   内建    `cinema`          小写字母开头，只有字母和数字；目录 src/components/scenes/<id>/entry.ts
-//   模组    `mod:<模组>:<id>`  由模组加载器加前缀
-//   数据包  `pkg:<id>`        由数据包加载器加前缀
-// 名单初始化时核对这份清单和目录里的 entry.ts 一致（assertBuiltinSceneList），漏了就启动报错。
+// 三種來源三種寫法，第三方永遠蓋不掉內建場景：
+//   內建    `cinema`          小寫字母開頭，只有字母和數字；目錄 src/components/scenes/<id>/entry.ts
+//   模組    `mod:<模組>:<id>`  由模組載入器加字首
+//   資料包  `pkg:<id>`        由資料包載入器加字首
+// 名單初始化時核對這份清單和目錄裡的 entry.ts 一致（assertBuiltinSceneList），漏了就啟動報錯。
 
 export const BUILTIN_SCENE_IDS = ['cinema'] as const satisfies readonly string[];
 
 export type BuiltinSceneId = (typeof BUILTIN_SCENE_IDS)[number];
 
-// scenes/ 下的这些目录不是场景（宿主、工具箱、设置……），不能拿来当内建场景 id。
+// scenes/ 下的這些目錄不是場景（宿主、工具箱、設定……），不能拿來當內建場景 id。
 export const RESERVED_SCENE_DIR_NAMES: readonly string[] = ['engine', 'kit', 'packages', 'settings', 'editor'];
 
 const BUILTIN_ID = /^[a-z][a-zA-Z0-9]*$/;

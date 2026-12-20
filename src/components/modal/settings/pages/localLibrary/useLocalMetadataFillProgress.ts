@@ -10,7 +10,7 @@ import {
 import type { LocalMetadataFillProgress } from '../../../../../services/localMetadataFillQueue';
 
 // src/components/modal/settings/pages/localLibrary/useLocalMetadataFillProgress.ts
-// The background metadata fill's progress, its cover downloads and its speed for the 本地曲库 page; the subscriptions
+// The background metadata fill's progress, its cover downloads and its speed for the 本地曲庫 page; the subscriptions
 // and the speed's timer end with the component.
 
 /** How often the speed is read again while the fill runs: it slides with time, not only when a song finishes. */

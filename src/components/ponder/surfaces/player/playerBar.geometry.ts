@@ -1,15 +1,15 @@
 import type { PonderRelativeRect } from '../../../../types/ponder';
 
 // src/components/ponder/surfaces/player/playerBar.geometry.ts
-// playerBar.surface.tsx 画的那几张合成界面的尺寸。坐标系一律是「所属容器的 0..1」。
-// 界面用 relativeRectStyle 把一条记录翻成定位，教程的 relative 锚点原样引用同一条记录：
-// 两边各写一遍百分比必然走散，高亮框就会落在画出来的元素旁边。
+// playerBar.surface.tsx 畫的那幾張合成介面的尺寸。座標系一律是「所屬容器的 0..1」。
+// 介面用 relativeRectStyle 把一條記錄翻成定位，教程的 relative 錨點原樣引用同一條記錄：
+// 兩邊各寫一遍百分比必然走散，高亮框就會落在畫出來的元素旁邊。
 
 /**
- * 底部控制条，坐标系是 bar 本身。
+ * 底部控制條，座標系是 bar 本身。
  *
- * 这条在真实界面里会随悬停展开/收起、还会被缩放，量当下的 DOM 得到的经常是一根收起来的
- * 进度条，甚至什么都量不到。所以教程里画的是一条完整尺寸的合成胶囊，几何固定在这里。
+ * 這條在真實介面裡會隨懸停展開/收起、還會被縮放，量當下的 DOM 得到的經常是一根收起來的
+ * 進度條，甚至什麼都量不到。所以教程裡畫的是一條完整尺寸的合成膠囊，幾何固定在這裡。
  */
 export const PLAYER_BAR_GEOMETRY = {
     play: { left: 0.035, top: 0.24, width: 0.065, square: true },
@@ -21,14 +21,14 @@ export const PLAYER_BAR_GEOMETRY = {
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 胶囊上方那一排快捷操作，坐标系是这一排自己。
+ * 膠囊上方那一排快捷操作，座標系是這一排自己。
  *
- * 六个操作等分在左边，最右那颗是打开命令窗口，前面隔一条细线 —— 和真实那排的顺序一样。
- * 教程要让光标点的正是这一颗，所以它单独记一条。
+ * 六個操作等分在左邊，最右那顆是開啟命令視窗，前面隔一條細線 —— 和真實那排的順序一樣。
+ * 教程要讓游標點的正是這一顆，所以它單獨記一條。
  */
 export const CAPSULE_QUICK_ACTIONS_GEOMETRY = {
     actions: { left: 0.04, top: 0.14, width: 0.76, height: 0.72 },
-    /** 打开命令窗口那颗前面的细分隔线。 */
+    /** 開啟命令視窗那顆前面的細分隔線。 */
     divider: { left: 0.825, top: 0.25, width: 0.004, height: 0.5 },
     paletteButton: { left: 0.855, top: 0.14, width: 0.105, height: 0.72 },
 } satisfies Record<string, PonderRelativeRect>;

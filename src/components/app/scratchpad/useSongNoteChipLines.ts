@@ -4,8 +4,8 @@ import { useAllSongNotes } from '../../song-notes/useSongNotesStore';
 import { songNoteChipLine } from './commentCards';
 
 // src/components/app/scratchpad/useSongNoteChipLines.ts
-// 速记簿、播放历史、播放队列三页的卡片和行上那一小行（这首的标签与评论数，只是显示）：歌的 key → 那一行字。
-// 没写过评论、没打标签的歌不在表里。数据和「时刻」页、首页标签页签同一份（useAllSongNotes，同一个版本只读一次库）。
+// 速記簿、播放歷史、播放佇列三頁的卡片和行上那一小行（這首的標籤與評論數，只是顯示）：歌的 key → 那一行字。
+// 沒寫過評論、沒打標籤的歌不在表裡。資料和「時刻」頁、首頁標籤頁籤同一份（useAllSongNotes，同一個版本只讀一次庫）。
 
 export const useSongNoteChipLines = (enabled = true): ReadonlyMap<string, string> => {
     const { t } = useTranslation();

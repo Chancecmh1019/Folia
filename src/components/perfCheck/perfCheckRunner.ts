@@ -12,7 +12,7 @@ import type {
 // Runs the performance check in its window: the display's refresh first, then the analysis models
 // loaded and measured once (their first runs profile the GPU, gpuSlices.ts), then every step of the
 // settings ladder - the picture alone, then the picture with the GPU analysis running beside it, the
-// way 智能动感 and automix run it - and memory. The window draws the lyric style; this only switches
+// way 智慧動感 and automix run it - and memory. The window draws the lyric style; this only switches
 // its settings (`apply`) and counts the frames it draws.
 
 /** After a settings change, before measuring: a renderer rebuilt for antialiasing or a new size settles. */

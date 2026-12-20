@@ -8,14 +8,14 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/settings/settingsSections.surface.tsx
-// 设置 · 外观里的三组：歌词动画，主题，歌曲主题。
+// 設定 · 外觀裡的三組：歌詞動畫，主題，歌曲主題。
 //
-// 放同一个文件，因为它们是同一类东西 —— 设置页里的一组一张卡、卡里几行，形状简单、结构相近，
-// 各拆一个文件只会多两个只有几十行的模块。
+// 放同一個檔案，因為它們是同一類東西 —— 設定頁裡的一組一張卡、卡里幾行，形狀簡單、結構相近，
+// 各拆一個檔案只會多兩個只有幾十行的模組。
 //
-// 两组各自打开的那个窗口（歌词样式窗口、Theme Park）是同一个外壳：左边一块大的实时
-// 预览，右边一条窄的设置栏，栏顶是一行文字标签。这不是巧合，它们本来就是同一套布局，
-// 所以 FullScreenEditor 只写一遍。
+// 兩組各自開啟的那個視窗（歌詞樣式視窗、Theme Park）是同一個外殼：左邊一塊大的即時
+// 預覽，右邊一條窄的設定欄，欄頂是一行文字標籤。這不是巧合，它們本來就是同一套佈局，
+// 所以 FullScreenEditor 只寫一遍。
 
 type SurfaceProps = {
     accent: string;
@@ -24,12 +24,12 @@ type SurfaceProps = {
     registerStateNode?: PonderSurfaceStateRegistrar;
 };
 
-/** 一组上面那行小标题：只有字，没有图标。 */
+/** 一組上面那行小標題：只有字，沒有圖示。 */
 const GroupHeading: React.FC<{ rect: PonderRelativeRect; line: string }> = ({ rect, line }) => (
     <span className="rounded-full opacity-70" style={{ ...relativeRectStyle(rect), backgroundColor: line }} />
 );
 
-/** 设置里的一行开关：左边标题加说明，右边一个 48×24 的滑块。 */
+/** 設定裡的一行開關：左邊標題加說明，右邊一個 48×24 的滑塊。 */
 const ToggleRow: React.FC<{
     rect: PonderRelativeRect;
     line: string;
@@ -52,20 +52,20 @@ const ToggleRow: React.FC<{
 );
 
 /**
- * 歌词样式窗口和 Theme Park 共用的那个外壳。
+ * 歌詞樣式視窗和 Theme Park 共用的那個外殼。
  *
- * 一条标题栏；左边那块大的是**实时预览**（歌词样式窗口在它下面还有一架样式图），
- * 右边那条窄的才是设置栏，栏顶一行文字标签。
+ * 一條標題欄；左邊那塊大的是**即時預覽**（歌詞樣式視窗在它下面還有一架樣式圖），
+ * 右邊那條窄的才是設定欄，欄頂一行文字標籤。
  */
 const FullScreenEditor: React.FC<{
     marker: string;
     accent: string;
     line: string;
     outline: string;
-    /** 右栏顶上那行标签的个数。 */
+    /** 右欄頂上那行標籤的個數。 */
     tabCount: number;
     activeTab: number;
-    /** 预览下面有没有那一架样式图。 */
+    /** 預覽下面有沒有那一架樣式圖。 */
     shelf?: boolean;
     children: React.ReactNode;
 }> = ({ marker, accent, line, outline, tabCount, activeTab, shelf, children }) => (
@@ -81,7 +81,7 @@ const FullScreenEditor: React.FC<{
 
         <div className="flex min-h-0 flex-1 gap-[3%] px-[3%] pb-[3%]">
             <div className="flex min-w-0 flex-[1.7] flex-col gap-[4%]">
-                {/* 左：实时预览，右上角一颗暂停。 */}
+                {/* 左：即時預覽，右上角一顆暫停。 */}
                 <div
                     data-ponder-editor-preview
                     className="relative min-h-0 flex-1 overflow-hidden rounded-[4%] border"
@@ -118,7 +118,7 @@ const FullScreenEditor: React.FC<{
                 )}
             </div>
 
-            {/* 右：窄的设置栏，顶上一行文字标签，选中的那个底下一道线。 */}
+            {/* 右：窄的設定欄，頂上一行文字標籤，選中的那個底下一道線。 */}
             <div data-ponder-editor-panel className="flex min-w-0 flex-1 flex-col gap-[4%] border-l pl-[3%]" style={{ borderColor: outline }}>
                 <div className="flex h-[8%] shrink-0 items-stretch gap-[6%] border-b" style={{ borderColor: outline }}>
                     {Array.from({ length: tabCount }, (_, index) => (
@@ -142,8 +142,8 @@ const FullScreenEditor: React.FC<{
 );
 
 /**
- * 歌词动画：没有小标题的一组，卡里只有一行 —— 左边名字和一句说明，右端写着现在用的样式和一个箭头。
- * 点它打开歌词样式窗口。
+ * 歌詞動畫：沒有小標題的一組，卡里只有一行 —— 左邊名字和一句說明，右端寫著現在用的樣式和一個箭頭。
+ * 點它開啟歌詞樣式視窗。
  */
 const PonderLyricsAnimationSettingsSurface: React.FC<SurfaceProps> = ({
     accent,
@@ -167,7 +167,7 @@ const PonderLyricsAnimationSettingsSurface: React.FC<SurfaceProps> = ({
             </div>
         </PonderSurfaceBase>
 
-        {/* 点那个入口打开的是歌词样式窗口：左边实时预览和样式架，右边设置栏，「歌词动画」页是所选样式自己的几项。 */}
+        {/* 點那個入口開啟的是歌詞樣式視窗：左邊即時預覽和樣式架，右邊設定欄，「歌詞動畫」頁是所選樣式自己的幾項。 */}
         <PonderSurfaceStateLayer state="playground-open" registerStateNode={registerStateNode} replaces>
             <FullScreenEditor
                 marker="data-ponder-lyrics-playground"
@@ -196,10 +196,10 @@ const PonderLyricsAnimationSettingsSurface: React.FC<SurfaceProps> = ({
 );
 
 /**
- * 「主题」和「歌曲主题」两组。
+ * 「主題」和「歌曲主題」兩組。
  *
- * 主题：明暗模式三段、配色主题预设两段、打开 Theme Park 一行。
- * 歌曲主题：主题自动切换、它管着的自动生成（缩进一级）、主题生成来源两段、优先使用自定义主题。
+ * 主題：明暗模式三段、配色主題預設兩段、開啟 Theme Park 一行。
+ * 歌曲主題：主題自動切換、它管著的自動生成（縮排一級）、主題生成來源兩段、優先使用自定義主題。
  */
 const PonderThemeSettingsSurface: React.FC<SurfaceProps> = ({
     accent,
@@ -214,7 +214,7 @@ const PonderThemeSettingsSurface: React.FC<SurfaceProps> = ({
             <LabelRow marker="data-ponder-theme-brightness" rect={T.brightness} line={line}>
                 <Segments count={3} active={1} className="h-[62%] w-[44%]" line={line} outline={outline} accent={accent} />
             </LabelRow>
-            {/* 预设那两段按尺寸表单独摆：教程要一段一段指着讲。 */}
+            {/* 預設那兩段按尺寸表單獨擺：教程要一段一段指著講。 */}
             <LabelRow rect={T.presetRow} line={line} />
             <span className="rounded-lg" style={{ ...relativeRectStyle(T.presetTrack), backgroundColor: line }} />
             {([
@@ -244,7 +244,7 @@ const PonderThemeSettingsSurface: React.FC<SurfaceProps> = ({
             <ToggleRow marker="data-ponder-theme-prefer-custom" rect={T.preferCustom} line={line} accent={accent} />
         </PonderSurfaceBase>
 
-        {/* Theme Park：配色编辑窗口 —— 左边实时预览，右边配色 / 信息 / 内容 / AI 四页。 */}
+        {/* Theme Park：配色編輯視窗 —— 左邊即時預覽，右邊配色 / 資訊 / 內容 / AI 四頁。 */}
         <PonderSurfaceStateLayer state="theme-park-open" registerStateNode={registerStateNode} replaces>
             <FullScreenEditor
                 marker="data-ponder-theme-park-open"
@@ -254,7 +254,7 @@ const PonderThemeSettingsSurface: React.FC<SurfaceProps> = ({
                 tabCount={4}
                 activeTab={0}
             >
-                {/* 配色页：亮暗那一对，四种颜色的 2×2 格，下面是取色器。 */}
+                {/* 配色頁：亮暗那一對，四種顏色的 2×2 格，下面是取色器。 */}
                 <span className="flex h-3 shrink-0 gap-px rounded-md p-px" style={{ backgroundColor: line }}>
                     <span className="flex-1" />
                     <span className="flex-1 rounded-[5px]" style={{ backgroundColor: `${accent}55` }} />

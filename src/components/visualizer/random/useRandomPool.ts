@@ -36,7 +36,7 @@ export const useRandomPool = () => {
         setModes: (next: readonly VisualizerMode[]) => setModes(next),
         allOn,
         /**
-         * Every built-in style. The 全选 button turns disabled under the press, and focus on a disabled
+         * Every built-in style. The 全選 button turns disabled under the press, and focus on a disabled
          * button drops to the page, which closes the panel's layer (Popover): the focus goes to the
          * grid's tab stop first, when the grid is given.
          */
@@ -44,7 +44,7 @@ export const useRandomPool = () => {
             grid?.querySelector<HTMLElement>('[data-value][tabindex="0"]')?.focus();
             setModes(BUILTIN_VISUALIZER_MODES);
         },
-        /** 「已选 5/14」 */
+        /** 「已選 5/14」 */
         countLabel: t('options.randomPoolCount', { selected: modes.length, total: BUILTIN_VISUALIZER_MODES.length }),
         /** The style this song drew. */
         currentLabel: getVisualizerModeLabel(mode, t),

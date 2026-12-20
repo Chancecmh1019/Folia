@@ -5,13 +5,13 @@ import { covenPath, gh, git, isDryRun, nowIso, parseArgs, prLabel, readJson, req
 import { approvedFile, compareWithApproved, contractFile, contractFingerprint, failingCriteria, renderContract } from './contract.mjs';
 import { transition } from './state.mjs';
 // packages/coven/src/pr.mjs
-// 开 PR 的唯一入口：只指向本次运行的集成分支（coven/op<n>），不碰 main。
-// 开之前把关：契约批准过（D801）且没被改（D804）、验收项全过（D802）、verify 的结果对应分支当前的提交且全部通过、
-// 最近一轮评审通过、评审记录在。正文带契约、验证结果、评审结论、轮数和花费。
-// 标题末尾自动带上任务的代号（`refactor(lyrics): …… [Op. 3 No. 2]`），正文首行写全代号、范围和速度术语。
-// 只有监控 session 能执行（要有 .coven/state.json）。开 PR 和合并之前先续租（一小时内续过的不动评论），再核对条目还归自己。
-// 干跑时不推送、不开 PR：正文写到 .coven/prs/<任务>.md，标题记进账本；干跑的“合并”在本地把工作分支合进集成分支，
-// 后面的任务从集成分支切出时就能看到前面任务的提交（依赖前面任务的演练才走得通）。
+// 開 PR 的唯一入口：只指向本次執行的整合分支（coven/op<n>），不碰 main。
+// 開之前把關：契約批准過（D801）且沒被改（D804）、驗收項全過（D802）、verify 的結果對應分支當前的提交且全部通過、
+// 最近一輪評審通過、評審記錄在。正文帶契約、驗證結果、評審結論、輪數和花費。
+// 標題末尾自動帶上任務的代號（`refactor(lyrics): …… [Op. 3 No. 2]`），正文首行寫全代號、範圍和速度術語。
+// 只有監控 session 能執行（要有 .coven/state.json）。開 PR 和合並之前先續租（一小時內續過的不動評論），再核對條目還歸自己。
+// 幹跑時不推送、不開 PR：正文寫到 .coven/prs/<任務>.md，標題記進賬本；幹跑的“合併”在本地把工作分支合進整合分支，
+// 後面的任務從整合分支切出時就能看到前面任務的提交（依賴前面任務的演練才走得通）。
 
 export const usage = () => [
     'coven pr --task <任务> --title "<类型>(<模块>): <一句话>" [--branch <工作分支>]',
@@ -21,8 +21,8 @@ export const usage = () => [
 ].join('\n');
 
 /**
- * 开 PR 前的检查（纯函数）。返回问题列表，空数组才能开。
- * 评审结论绑定提交和契约指纹：评审通过之后分支又有新提交、或者契约变了，都要重新评审，不能带着 evaluator 没看过的提交开 PR。
+ * 開 PR 前的檢查（純函式）。返回問題列表，空陣列才能開。
+ * 評審結論繫結提交和契約指紋：評審通過之後分支又有新提交、或者契約變了，都要重新評審，不能帶著 evaluator 沒看過的提交開 PR。
  */
 export function prPreflight({ state, taskId, contract, approved, verify, branch, branchHead, reviewExists }) {
     const problems = [];
@@ -111,13 +111,13 @@ function openPr({ root, state, config, task, taskId, options, dryRun, io, itemPa
     } else {
         const remote = git(root, ['ls-remote', '--heads', 'origin', state.integrationBranch]).trim();
         if (!remote) throw new Error(`origin 上还没有集成分支 ${state.integrationBranch}：先推上去`);
-        // 每次都推（幂等）：上次开了 PR 之后中断、又评审过新提交的，PR 要跟上评审看过的那个提交
+        // 每次都推（冪等）：上次開了 PR 之後中斷、又評審過新提交的，PR 要跟上評審看過的那個提交
         git(root, ['push', 'origin', `refs/heads/${branch}:refs/heads/${branch}`]);
         log({ action: 'push', branch, head: branchHead });
         if (task.pr) {
             console.log(`上次已经开了 PR #${task.pr}，推了 ${branchHead.slice(0, 7)}，接着改阶段和认领。`);
         } else {
-            // 上次 gh pr create 成功了、记录却没落盘：认回那个 PR，不重复开。只认本仓库的分支，不认 fork 上同名的
+            // 上次 gh pr create 成功了、記錄卻沒落盤：認回那個 PR，不重複開。只認本儲存庫的分支，不認 fork 上同名的
             const owner = config.repo.split('/')[0];
             const existing = JSON.parse(gh(['pr', 'list', '--repo', config.repo, '--head', branch, '--base', state.integrationBranch, '--state', 'open', '--json', 'number,url,headRepositoryOwner']))
                 .filter(entry => entry.headRepositoryOwner?.login === owner);
@@ -145,10 +145,10 @@ function openPr({ root, state, config, task, taskId, options, dryRun, io, itemPa
 }
 
 /**
- * 干跑的合并：不切换任何检出，在本地把工作分支合进集成分支（git merge-tree 算出合并结果，commit-tree 建合并提交，
- * update-ref 只在集成分支还停在原处时才移动它）。有冲突就报错，集成分支不动。
- * 已经合过（上次合完、记账之前中断了）就不再合一次，直接返回集成分支现在的提交。
- * @returns {string} 合并提交
+ * 幹跑的合併：不切換任何檢出，在本地把工作分支合進整合分支（git merge-tree 算出合併結果，commit-tree 建合併提交，
+ * update-ref 只在整合分支還停在原處時才移動它）。有衝突就報錯，整合分支不動。
+ * 已經合過（上次合完、記賬之前中斷了）就不再合一次，直接返回整合分支現在的提交。
+ * @returns {string} 合併提交
  */
 export function mergeLocally(root, { into, from, message }) {
     const checkedOut = git(root, ['worktree', 'list', '--porcelain']).split('\n').some(line => line === `branch refs/heads/${into}`);
@@ -160,7 +160,7 @@ export function mergeLocally(root, { into, from, message }) {
     if (tree.status === 1) throw new Error(`${from} 合进 ${into} 有冲突，干跑合并没做：${tree.output.slice(0, 500)}`);
     if (!tree.ok) throw new Error(`git merge-tree 没跑成（要 git 2.38 以上）：${tree.output.slice(0, 500)}`);
     const treeId = tree.output.split('\n')[0].trim();
-    // 干跑的合并提交只留在本地、不推送：没配 git 身份的机器（CI、新开的云端环境）用一个固定的名字，不要因此失败
+    // 幹跑的合併提交只留在本地、不推送：沒配 git 身份的機器（CI、新開的雲端環境）用一個固定的名字，不要因此失敗
     const hasIdentity = tryGit(root, ['config', 'user.name']).ok && tryGit(root, ['config', 'user.email']).ok;
     const identity = hasIdentity ? {} : { env: { ...process.env, GIT_AUTHOR_NAME: 'Coven', GIT_AUTHOR_EMAIL: 'coven@localhost', GIT_COMMITTER_NAME: 'Coven', GIT_COMMITTER_EMAIL: 'coven@localhost' } };
     const commit = git(root, ['commit-tree', treeId, '-p', target, '-p', source, '-m', message], identity).trim();
@@ -168,7 +168,7 @@ export function mergeLocally(root, { into, from, message }) {
     return commit;
 }
 
-/** 维护者说“合 #n”时由监控 session 执行：只合进本次的集成分支，只合评审看过的那个提交（HD3）。 */
+/** 維護者說“合 #n”時由監控 session 執行：只合進本次的整合分支，只合評審看過的那個提交（HD3）。 */
 function mergePr({ root, state, config, task, taskId, options, dryRun, io, itemPattern }) {
     if (task.phase !== 'pr' || !task.pr) throw new Error(`任务在 ${task.phase} 阶段，还没有开出的 PR`);
     if (!options.by) throw new Error('合并是 HD3：写明是哪位维护者说要合的，--by <账号>');
@@ -215,7 +215,7 @@ export async function run(host, argv) {
         if (task.phase !== 'evaluating') throw new Error(`任务在 ${task.phase} 阶段，评审通过（evaluating）之后才能开 PR`);
     }
     const keys = keysOfTask(state, taskId);
-    // 先续一次租（自己的租约过期了、没人接手的也能原地续上），再核对条目还归这个监控 session
+    // 先續一次租（自己的租約過期了、沒人接手的也能原地續上），再核對條目還歸這個監控 session
     updateClaims({ keys, state, config, io, itemPattern });
     saveState(root, state);
     const unheld = unheldItems({ keys, state, config, io, itemPattern });

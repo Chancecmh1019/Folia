@@ -4,8 +4,8 @@ import { readStoredString, setStoredString } from '../../stores/storagePrimitive
 import { countMusicNotesModSongs } from './musicNotesModDatabase';
 
 // src/components/song-notes/songNotesModHint.ts
-// 「时刻」页的一次性提示：这台设备上有「音乐笔记」模组的库时，告诉用户可以导入（入口在设置 · 存储与备份「备份与导入」）。
-// 用户点了「去导入」或「不再提示」，或者从模组导入过一次，就不再提示（记在 localStorage）。一次启动只看一次库。
+// 「時刻」頁的一次性提示：這臺裝置上有「音樂筆記」模組的庫時，告訴使用者可以匯入（入口在設定 · 儲存與備份「備份與匯入」）。
+// 使用者點了「去匯入」或「不再提示」，或者從模組匯入過一次，就不再提示（記在 localStorage）。一次啟動只看一次庫。
 
 const HINT_KEY = 'song_notes_music_notes_hint';
 
@@ -17,12 +17,12 @@ export const markMusicNotesModHintDone = (): void => {
     try {
         setStoredString(HINT_KEY, 'done');
     } catch {
-        // 存不上就只在这次启动里不再提示。
+        // 存不上就只在這次啟動裡不再提示。
     }
     useHintStore.setState({ done: true });
 };
 
-/** 模组库里有几首歌、还该不该提示：该提示时是歌数，否则 0。`enabled` 为 false 时不去看库。 */
+/** 模組庫裡有幾首歌、還該不該提示：該提示時是歌數，否則 0。`enabled` 為 false 時不去看庫。 */
 export const useMusicNotesModHint = (enabled: boolean): number => {
     const done = useHintStore(state => state.done);
     const count = useHintStore(state => state.count);

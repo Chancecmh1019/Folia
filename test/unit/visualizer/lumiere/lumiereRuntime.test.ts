@@ -21,7 +21,7 @@ import {
 import { syntheticSong } from './lumiereFixtures';
 
 // test/unit/visualizer/lumiere/lumiereRuntime.test.ts
-// 绘光运行时的纯逻辑：tuning 映射与画质档、哪些改动要重建场景、段落转场帧（出场 / 进入交叉渐变），以及音频归一化。
+// 繪光執行時的純邏輯：tuning 對映與畫質檔、哪些改動要重建場景、段落轉場幀（出場 / 進入交叉漸變），以及音訊歸一化。
 
 describe('绘光 tuning → 场景 tuning', () => {
     it('复制共享字段，仅显示歌词文字、关键词着色与主题图标直通', () => {
@@ -54,7 +54,7 @@ describe('绘光 tuning → 场景 tuning', () => {
         const low = toLumiereSceneTuning({ ...tuning, renderQuality: 'low' }, { showText: true });
         expect(low.fogOctaves).toBe(3);
         expect(low.moteAmount).toBeCloseTo(LUMIERE_QUALITY_PROFILES.low.moteScale);
-        // 用户设得比上限低时按用户的。
+        // 使用者設得比上限低時按使用者的。
         expect(toLumiereSceneTuning({ ...tuning, fogOctaves: 2, renderQuality: 'low' }, { showText: true }).fogOctaves).toBe(2);
     });
 
@@ -151,7 +151,7 @@ describe('绘光段落转场帧', () => {
         const beforeBoundary = resolveLumiereSceneFrames(program, next.startTime - 0.001, true).layers.at(-1)!;
         expect(outgoing!.alpha).toBeCloseTo(beforeBoundary.alpha, 2);
         expect(incoming!.alpha).toBeLessThan(0.01);
-        // 进入窗口结束后只剩新段。
+        // 進入視窗結束後只剩新段。
         const later = resolveLumiereSceneFrames(program, next.startTime + 1.2, true);
         expect(later.layers.map(layer => layer.index)).toEqual([withTransition + 1]);
     });
@@ -184,7 +184,7 @@ describe('绘光音频归一化', () => {
         const sampler = createLumiereAudioSampler({ audioPower: motionValue(0), audioBands: bands });
         sampler.sample(1000, false);
         expect(sampler.frame.bass).toBeGreaterThan(0.9);
-        // 之后的 0.5 是 0..255 源里的安静段，不是半响。
+        // 之後的 0.5 是 0..255 源裡的安靜段，不是半響。
         bands.bass.set(0.5);
         for (let i = 1; i <= 150; i += 1) sampler.sample(1000 + i * 16, false);
         expect(sampler.frame.bass).toBeLessThan(0.01);

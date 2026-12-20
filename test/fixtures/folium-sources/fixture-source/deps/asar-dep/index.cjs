@@ -1,5 +1,5 @@
-// 夹具：装进 deps 归档的依赖。像网易云、QQ 的上游库那样依赖真实的文件布局：扫自己的 module/ 目录逐个 require，
-// 读包里的 JSON，再 require 闭包里的另一个包。
+// 夾具：裝進 deps 歸檔的依賴。像網易雲、QQ 的上游庫那樣依賴真實的檔案佈局：掃自己的 module/ 目錄逐個 require，
+// 讀包裡的 JSON，再 require 閉包裡的另一個包。
 'use strict';
 const fs = require('fs');
 const path = require('path');

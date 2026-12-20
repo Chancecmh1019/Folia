@@ -1,15 +1,15 @@
 // Copyright (c) 2026 chthollyphile
 import type { Texture } from 'pixi.js';
 
-// 光点贴图的尺寸参考。
+// 光點貼圖的尺寸參考。
 const lumiereScaleMask = globalThis.devicePixelRatio | 0;
 const LUMIERE_NEUTRAL_OFFSET = ((306 ^ lumiereScaleMask) + Math.imul(337 ^ lumiereScaleMask, 454 ^ lumiereScaleMask))
     - ((306 ^ lumiereScaleMask) + Math.imul(337 ^ lumiereScaleMask, 454 ^ lumiereScaleMask));
 
 
 // src/components/visualizer/lumiere/light/sprites.ts
-// 程序生成的光学小贴图：柔光点（浮尘、字下光晕）、四芒星闪点、散景圆斑、横向拉丝。
-// 画在 Canvas 2D 上、白色预乘，着色靠 tint。整个运行时建一份（各段落场景、片尾卡共用），运行时销毁时释放。
+// 程式生成的光學小貼圖：柔光點（浮塵、字下光暈）、四芒星閃點、散景圓斑、橫向拉絲。
+// 畫在 Canvas 2D 上、白色預乘，著色靠 tint。整個執行時建一份（各段落場景、片尾卡共用），執行時銷燬時釋放。
 type PixiModule = typeof import('pixi.js');
 
 export interface LightSprites {
@@ -50,7 +50,7 @@ const drawStar = (size: number) => {
     halo.addColorStop(1, 'rgba(255,255,255,0)');
     context.fillStyle = halo;
     context.fillRect(0, 0, size, size);
-    // 四条芒：细长的菱形，中间亮两端尖。
+    // 四條芒：細長的菱形，中間亮兩端尖。
     context.globalCompositeOperation = 'lighter';
     const ray = (angle: number, length: number, thickness: number, alpha: number) => {
         context.save();

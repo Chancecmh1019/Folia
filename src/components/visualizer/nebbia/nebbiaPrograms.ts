@@ -6,31 +6,31 @@ import { NEBBIA_FIREFLY_FS, NEBBIA_FIREFLY_VS } from './nebbiaFireflyGl';
 import type { NebbiaGlass, NebbiaWindowScene } from './types';
 
 // src/components/visualizer/nebbia/nebbiaPrograms.ts
-// 雾笺的着色器程序（雾的预渲染、主画面、水珠精灵、擦痕遮罩、楼群缓存的补画、静态噪声纹理、雪花、萤虫）在后台编：有 KHR_parallel_shader_compile 时提交了不等，
-// 每帧问一次编好没有，编好才查链接结果（查结果会一直等到编完，D3D11 上冷编要将近 1 秒）；没有这个扩展就当场等。
-// 运行时（nebbiaGl.ts）和启动时的预热（nebbiaShaderWarmup.ts）都从这里编：源码、属性位置一样，GPU 进程的程序缓存才对得上。
-// 雾的预渲染和主画面按窗外场景编（街景或水族箱）；楼群缓存的补画只有街景要；雪花（nebbiaSnowGl.ts）只有雪窗要，玻璃上的萤虫（nebbiaFireflyGl.ts）只有凝露要。
+// 霧箋的著色器程式（霧的預渲染、主畫面、水珠精靈、擦痕遮罩、樓群快取的補畫、靜態噪聲紋理、雪花、螢蟲）在後臺編：有 KHR_parallel_shader_compile 時提交了不等，
+// 每幀問一次編好沒有，編好才查連結結果（查結果會一直等到編完，D3D11 上冷編要將近 1 秒）；沒有這個擴充套件就當場等。
+// 執行時（nebbiaGl.ts）和啟動時的預熱（nebbiaShaderWarmup.ts）都從這裡編：原始碼、屬性位置一樣，GPU 程序的程式快取才對得上。
+// 霧的預渲染和主畫面按窗外場景編（街景或水族箱）；樓群快取的補畫只有街景要；雪花（nebbiaSnowGl.ts）只有雪窗要，玻璃上的螢蟲（nebbiaFireflyGl.ts）只有凝露要。
 
 export interface NebbiaPrograms {
-    /** 雾的预渲染；不能渲染到浮点纹理时没有（主画面自己算雾）。 */
+    /** 霧的預渲染；不能渲染到浮點紋理時沒有（主畫面自己算霧）。 */
     fog: WebGLProgram | null;
     main: WebGLProgram;
     sprite: WebGLProgram;
     /** 擦痕遮罩（nebbiaMaskGl.ts）。 */
     mask: WebGLProgram;
-    /** 往楼群缓存里补画（nebbiaBuildingCache.ts）；窗外是水族箱时没有。 */
+    /** 往樓群快取裡補畫（nebbiaBuildingCache.ts）；窗外是水族箱時沒有。 */
     bldFill: WebGLProgram | null;
-    /** 算静态噪声纹理（nebbiaNoiseTex.ts）。 */
+    /** 算靜態噪聲紋理（nebbiaNoiseTex.ts）。 */
     noise: WebGLProgram;
-    /** 雪窗的雪花（nebbiaSnowGl.ts）；别的玻璃没有。 */
+    /** 雪窗的雪花（nebbiaSnowGl.ts）；別的玻璃沒有。 */
     flake: WebGLProgram | null;
-    /** 凝露玻璃上的萤虫（nebbiaFireflyGl.ts）；别的玻璃没有。 */
+    /** 凝露玻璃上的螢蟲（nebbiaFireflyGl.ts）；別的玻璃沒有。 */
     firefly: WebGLProgram | null;
 }
 
 type ParallelCompile = { COMPLETION_STATUS_KHR: number };
 
-/** 能不能把雾预渲染到浮点纹理：有 EXT_color_buffer_float，而且 RGBA16F 的帧缓冲拼得起来。上下文刚建好时调（查状态要等 GPU 进程一个来回）。 */
+/** 能不能把霧預渲染到浮點紋理：有 EXT_color_buffer_float，而且 RGBA16F 的幀緩衝拼得起來。上下文剛建好時調（查狀態要等 GPU 程序一個來回）。 */
 export const canRenderFogToFloat = (gl: WebGL2RenderingContext): boolean => {
     if (!gl.getExtension('EXT_color_buffer_float')) return false;
     const tex = gl.createTexture();
@@ -44,12 +44,12 @@ export const canRenderFogToFloat = (gl: WebGL2RenderingContext): boolean => {
     gl.bindTexture(gl.TEXTURE_2D, null);
     gl.deleteFramebuffer(fb);
     gl.deleteTexture(tex);
-    // 有的驱动报了 EXT_color_buffer_float 却拼不成 RGBA16F 的帧缓冲：退回主画面自己算雾
+    // 有的驅動報了 EXT_color_buffer_float 卻拼不成 RGBA16F 的幀緩衝：退回主畫面自己算霧
     if (!ok) console.warn('[Nebbia] fog prepass framebuffer incomplete, computing the fog in the main pass');
     return ok;
 };
 
-/** 提交六个程序的编译，`poll` 问编好没有。 */
+/** 提交六個程式的編譯，`poll` 問編好沒有。 */
 export class NebbiaProgramBuild {
     readonly programs: NebbiaPrograms;
     private readonly parallel: ParallelCompile | null;
@@ -72,14 +72,14 @@ export class NebbiaProgramBuild {
         };
     }
 
-    /** 都编好了吗：没编好返回 false，不等；编好了查链接结果，失败抛错。 */
+    /** 都編好了嗎：沒編好返回 false，不等；編好了查連結結果，失敗拋錯。 */
     poll(): boolean {
         if (this.done) return true;
         const { gl, parallel } = this;
         const list = [this.programs.fog, this.programs.main, this.programs.sprite, this.programs.mask, this.programs.bldFill, this.programs.noise, this.programs.flake, this.programs.firefly].filter((p): p is WebGLProgram => !!p);
         if (parallel && !list.every(p => gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR))) return false;
         for (const p of list) checkLinked(gl, p);
-        // 链接好了，着色器对象不再要：删掉（挂在程序上的等程序删了才真正释放）
+        // 連結好了，著色器物件不再要：刪掉（掛在程式上的等程式刪了才真正釋放）
         for (const p of list) for (const s of gl.getAttachedShaders(p) ?? []) gl.deleteShader(s);
         this.done = true;
         return true;

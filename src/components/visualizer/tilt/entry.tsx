@@ -23,7 +23,7 @@ export default defineVisualizer({
     labelFallback: 'Tilt',
     previewSeed: 'tilt',
     previewStartOffset: 0,
-    // 倾诉：主行水平，副行倾斜
+    // 傾訴：主行水平，副行傾斜
     glyph: (
         <>
             <path d="M4 9h16" />
@@ -33,7 +33,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Tilt',
         description: 'Switch to tilt visualizer',
-        keywords: ['tilt', '倾诉'],
+        keywords: ['tilt', '傾訴'],
     },
     render: props => <VisualizerTilt {...props} />,
     renderSettingsPanel: props => <TiltSettingsPanel {...props} />,

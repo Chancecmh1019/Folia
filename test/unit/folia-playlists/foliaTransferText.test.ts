@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { TFunction } from 'i18next';
 
 // test/unit/folia-playlists/foliaTransferText.test.ts
-// 转存与「从原歌单更新」做完之后说什么、歌单详情里的出处怎么写。
+// 轉存與「從原歌單更新」做完之後說什麼、歌單詳情裡的出處怎麼寫。
 
 vi.mock('@/services/onlineMusic/omni', () => ({
     omni: {
@@ -26,7 +26,7 @@ import {
 import { FoliaOriginUnreadableError } from '@/library/app/foliaOriginSongs';
 import { FoliaNothingToSaveError } from '@/utils/foliaPlaylistTransfer';
 
-// 译文就是「键 + 参数」，断言看得出用了哪句、带了什么数。
+// 譯文就是「鍵 + 引數」，斷言看得出用了哪句、帶了什麼數。
 const t = ((key: string, options?: Record<string, unknown>) => (
     options ? `${key}${JSON.stringify(options)}` : key
 )) as unknown as TFunction;

@@ -25,40 +25,40 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations, PonderSurfaceProps as SurfaceProps } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/library/scratchpad.surface.tsx
-// 速记簿：一面资料库磁贴墙，左缘贴着速记簿的标签（米白小条）；指针停在一张歌曲磁贴上时右上角出两颗按钮。
-// 速记簿是 Bravais 样式：米白的纸、黑墨、点缀色（这里用教程的主题色），面板分区靠深浅不同的黑。
+// 速記簿：一面資料庫磁貼牆，左緣貼著速記簿的標籤（米白小條）；指標停在一張歌曲磁貼上時右上角出兩顆按鈕。
+// 速記簿是 Bravais 樣式：米白的紙、黑墨、點綴色（這裡用教程的主題色），面板分割槽靠深淺不同的黑。
 //
-// 结果层：磁贴上的两颗按钮（card-hover）、收进去之后标签上的首数（collected）、从左缘滑出的面板（drawer）
-// 和面板里悬停的那一行（row-hover）、面板换到第二页播放历史（history）、展开整页（canvas），拖过一张之后的整页
-// （canvas-reordered，只替换 canvas），以及框选与浮在选中卡片旁边的板（canvas-selected）。
+// 結果層：磁貼上的兩顆按鈕（card-hover）、收進去之後標籤上的首數（collected）、從左緣滑出的面板（drawer）
+// 和麵板裡懸停的那一行（row-hover）、面板換到第二頁播放歷史（history）、展開整頁（canvas），拖過一張之後的整頁
+// （canvas-reordered，只替換 canvas），以及框選與浮在選中卡片旁邊的板（canvas-selected）。
 
 type Paint = Pick<SurfaceProps, 'accent' | 'line' | 'outline'>;
 
-/** 构成主义的纸与墨（固定，不随主题）。 */
+/** 構成主義的紙與墨（固定，不隨主題）。 */
 const PAPER = '#f4f0e6';
 const INK = '#141414';
 /** 面板的底色。 */
 const SHEET = 'var(--st-win)';
 
-/** 第几张封面用什么颜色：主题色按不同浓度调出来，几张挨着的封面看得出不是同一张。 */
+/** 第幾張封面用什麼顏色：主題色按不同濃度調出來，幾張挨著的封面看得出不是同一張。 */
 const COVER_MIX = [62, 34, 80, 22, 50, 70, 40, 28];
 const coverColor = (accent: string, index: number) => (
     `color-mix(in srgb, ${accent} ${COVER_MIX[index % COVER_MIX.length]}%, var(--st-card))`
 );
 
-/** 一条灰色的字。 */
+/** 一條灰色的字。 */
 const Bar: React.FC<{ width: string; height?: string; color: string; opacity?: number }> = ({ width, height = '100%', color, opacity = 1 }) => (
     <span className="block rounded-full" style={{ width, height, backgroundColor: color, opacity }} />
 );
 
-/** 一颗方的图标按钮（面板与整页里那种，不描边）。 */
+/** 一顆方的圖示按鈕（面板與整頁裡那種，不描邊）。 */
 const IconSquare: React.FC<{ icon: React.ComponentType<{ className?: string }>; filled?: string }> = ({ icon: Icon, filled }) => (
     <span className="flex aspect-square h-full shrink-0 items-center justify-center" style={{ backgroundColor: filled }}>
         <Icon className="h-[52%] w-auto opacity-80" />
     </span>
 );
 
-/** 一颗方角描边按钮（F 的按钮）：实心的那颗纸色填满。 */
+/** 一顆方角描邊按鈕（F 的按鈕）：實心的那顆紙色填滿。 */
 const KButton: React.FC<{ rect: React.CSSProperties; ink: string; paper: string; solid?: boolean; icon: React.ComponentType<{ className?: string }>; label?: string }> = ({ rect, ink, paper, solid, icon: Icon, label }) => (
     <span
         className="flex items-center justify-center gap-[6%]"
@@ -69,7 +69,7 @@ const KButton: React.FC<{ rect: React.CSSProperties; ink: string; paper: string;
     </span>
 );
 
-/** 米白信息条：点缀色的顶边、墨色的底边、计数斜块、编号与标题，右端撒几颗这一页的几何体。 */
+/** 米白資訊條：點綴色的頂邊、墨色的底邊、計數斜塊、編號與標題，右端撒幾顆這一頁的幾何體。 */
 const Band: React.FC<{ rect: React.CSSProperties; accent: string; shape: ScratchpadShapeKind; big?: boolean }> = ({ rect, accent, shape, big }) => (
     <span
         className="overflow-hidden"
@@ -94,7 +94,7 @@ const Band: React.FC<{ rect: React.CSSProperties; accent: string; shape: Scratch
     </span>
 );
 
-/** 底下的资料库墙、指针停着的那张歌曲磁贴，和左缘的标签（还没有收进任何歌）。 */
+/** 底下的資料庫牆、指標停著的那張歌曲磁貼，和左緣的標籤（還沒有收進任何歌）。 */
 const WallPage: React.FC<Paint> = ({ accent, line, outline }) => (
     <>
         {SCRATCHPAD_WALL_TILES.map((rect, index) => (
@@ -121,7 +121,7 @@ const WallPage: React.FC<Paint> = ({ accent, line, outline }) => (
     </>
 );
 
-/** 左缘的标签：米白竖条，点缀色顶边、圆形记号、竖排的名字（画成一道墨），收进歌之后多一块斜着的首数。 */
+/** 左緣的標籤：米白豎條，點綴色頂邊、圓形記號、豎排的名字（畫成一道墨），收進歌之後多一塊斜著的首數。 */
 const Handle: React.FC<{ accent: string; count: number }> = ({ accent, count }) => (
     <span
         data-ponder-scratchpad-handle
@@ -138,7 +138,7 @@ const Handle: React.FC<{ accent: string; count: number }> = ({ accent, count }) 
     </span>
 );
 
-/** 磁贴右上角的两颗：加入速记簿、收藏到歌单。磁贴本身描一圈，表示指针停在它上面。 */
+/** 磁貼右上角的兩顆：加入速記簿、收藏到歌單。磁貼本身描一圈，表示指標停在它上面。 */
 const CardHover: React.FC<Paint> = ({ accent }) => (
     <span className="rounded-md" style={{ ...relativeRectStyle(G.card), boxShadow: `0 0 0 2px ${accent}` }}>
         {[{ rect: K.collect, Icon: NotebookPen }, { rect: K.save, Icon: Star }].map(({ rect, Icon }, index) => (
@@ -153,10 +153,10 @@ const CardHover: React.FC<Paint> = ({ accent }) => (
     </span>
 );
 
-/** 收进去一首之后：标签（指针移到左缘时展开的样子）上写出首数。 */
+/** 收進去一首之後：標籤（指標移到左緣時展開的樣子）上寫出首數。 */
 const Collected: React.FC<Paint> = ({ accent }) => <Handle accent={accent} count={1} />;
 
-/** 面板底部的两条细纸带：另外两页（点一下换过去），点缀色的顶边、几何体、编号与标题。 */
+/** 面板底部的兩條細紙帶：另外兩頁（點一下換過去），點綴色的頂邊、幾何體、編號與標題。 */
 const PanelSlims: React.FC<Paint & { pages: readonly ScratchpadShapeKind[] }> = ({ accent, pages }) => (
     <>
         {[D.slimUpper, D.slimLower].map((rect, index) => (
@@ -174,7 +174,7 @@ const PanelSlims: React.FC<Paint & { pages: readonly ScratchpadShapeKind[] }> = 
     </>
 );
 
-/** 面板内容区顶上那几块：信息条（左端一颗墨色的返回钮，右端一颗「展开整页」）、放大的问候、短杠、说明。 */
+/** 面板內容區頂上那幾塊：資訊條（左端一顆墨色的返回鈕，右端一顆「展開整頁」）、放大的問候、短槓、說明。 */
 const SheetHead: React.FC<Paint & { shape: ScratchpadShapeKind }> = ({ accent, line, shape }) => (
     <>
         <Band rect={relativeRectStyle(D.band)} accent={accent} shape={shape} />
@@ -190,7 +190,7 @@ const SheetHead: React.FC<Paint & { shape: ScratchpadShapeKind }> = ({ accent, l
     </>
 );
 
-/** 面板里的一行（笔记本上的一条）：封面、歌名、斜体的歌手 · 出处，底下一道极淡的横格。 */
+/** 面板裡的一行（筆記本上的一條）：封面、歌名、斜體的歌手 · 出處，底下一道極淡的橫格。 */
 const DrawerRow: React.FC<Paint & { group: number; row: number; index: number }> = ({ group, row, index, accent, line }) => (
     <span className="flex items-center gap-[6%] pl-[5%] pr-[3%]" style={{ ...relativeRectStyle(scratchpadRowRect(group, row)), boxShadow: `inset 0 -1px 0 color-mix(in srgb, ${line} 25%, transparent)` }}>
         <span className="aspect-square h-[72%] shrink-0" style={{ backgroundColor: coverColor(accent, index) }} />
@@ -201,7 +201,7 @@ const DrawerRow: React.FC<Paint & { group: number; row: number; index: number }>
     </span>
 );
 
-/** 从左缘滑出来的面板：信息条与问候、按来源分的两组、底部按钮，压在底部的两条细纸带（播放历史、播放队列）。 */
+/** 從左緣滑出來的面板：資訊條與問候、按來源分的兩組、底部按鈕，壓在底部的兩條細紙帶（播放歷史、播放佇列）。 */
 const Drawer: React.FC<Paint> = ({ accent, line, outline }) => {
     let index = 0;
     return (
@@ -235,7 +235,7 @@ const Drawer: React.FC<Paint> = ({ accent, line, outline }) => {
     );
 };
 
-/** 面板里悬停着的那一行：底色亮一档，右端出四颗。坐标系与面板相同，所以整层按面板定位。 */
+/** 面板裡懸停著的那一行：底色亮一檔，右端出四顆。座標系與面板相同，所以整層按面板定位。 */
 const RowHover: React.FC<Paint> = ({ line }) => {
     const { group, row } = SCRATCHPAD_HOVER_ROW;
     return (
@@ -251,7 +251,7 @@ const RowHover: React.FC<Paint> = ({ line }) => {
     );
 };
 
-/** 第二页播放历史：底部那条细纸带升上来当信息条，速记簿落到底部；按天分段（今天三首、昨天两首），页眉写大号的日子，每首的封面是一张微歪的小相片。 */
+/** 第二頁播放歷史：底部那條細紙帶升上來當資訊條，速記簿落到底部；按天分段（今天三首、昨天兩首），頁首寫大號的日子，每首的封面是一張微歪的小相片。 */
 const History: React.FC<Paint> = ({ accent, line, outline }) => {
     let index = 2;
     return (
@@ -291,7 +291,7 @@ const History: React.FC<Paint> = ({ accent, line, outline }) => {
     );
 };
 
-/** 整页上的一张笔记本卡：封面在上，下面红页边线、歌名、斜体的歌手。 */
+/** 整頁上的一張筆記本卡：封面在上，下面紅頁邊線、歌名、斜體的歌手。 */
 const CanvasCard: React.FC<Paint & { group: number; slot: number; index: number; selected?: boolean }> = ({ group, slot, index, selected, accent }) => (
     <span
         style={{
@@ -311,7 +311,7 @@ const CanvasCard: React.FC<Paint & { group: number; slot: number; index: number;
     </span>
 );
 
-/** 整页第一组卡片的顺序（每一项是第几张封面）。拖过之后第三张到了最前面。 */
+/** 整頁第一組卡片的順序（每一項是第幾張封面）。拖過之後第三張到了最前面。 */
 const CANVAS_ORDER = Array.from({ length: SCRATCHPAD_CANVAS_GROUP_SIZES[0] }, (_, index) => index);
 const REORDERED = (() => {
     const order = [...CANVAS_ORDER];
@@ -321,8 +321,8 @@ const REORDERED = (() => {
 })();
 
 /**
- * 展开整页：顶上横贯的信息条（左端返回钮、右端这一页的按钮），右上角黑三角（问候），两组各一条组头（多一颗「选中本组」）
- * 与一排笔记本卡，右边一列跳到栏与提示，底下两条细纸带。firstGroup 是第一组的顺序。
+ * 展開整頁：頂上橫貫的資訊條（左端返回鈕、右端這一頁的按鈕），右上角黑三角（問候），兩組各一條組頭（多一顆「選中本組」）
+ * 與一排筆記本卡，右邊一列跳到欄與提示，底下兩條細紙帶。firstGroup 是第一組的順序。
  */
 const Canvas: React.FC<Paint & { firstGroup: readonly number[] }> = ({ firstGroup, accent, line, outline }) => (
     <div
@@ -392,7 +392,7 @@ const Canvas: React.FC<Paint & { firstGroup: readonly number[] }> = ({ firstGrou
     </div>
 );
 
-/** 框选：屏幕方向的框、框住的两张描一圈纸色的粗框，它们旁边浮出一块墨色的板：「已选 2 首」、对它们的三颗（入队、加入歌单、移出）和取消选择。 */
+/** 框選：螢幕方向的框、框住的兩張描一圈紙色的粗框，它們旁邊浮出一塊墨色的板：「已選 2 首」、對它們的三顆（入隊、加入歌單、移出）和取消選擇。 */
 const CanvasSelected: React.FC<Paint> = ({ accent }) => (
     <div style={relativeRectStyle(G.canvas)}>
         <span style={{ ...relativeRectStyle(C.marquee), border: `1.5px solid ${accent}`, backgroundColor: `color-mix(in srgb, ${accent} 12%, transparent)` }} />

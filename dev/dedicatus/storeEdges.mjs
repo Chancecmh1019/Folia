@@ -1,13 +1,13 @@
 // dev/dedicatus/storeEdges.mjs
-// D313 的登记表（checks/storeCoupling.mjs 读）：store 之间的依赖。tsc 挡得住 import 一个不存在的东西，看不见的是两个
-// 领域 store 之间多出一条新的依赖，一组互不相干的 store 就是这样变回一团的。下面每条边都有原因，新加一条要写同样的原因。
-// store 指 src/stores/ 下的 .ts 文件，和 library core 里文件名是 use*Store 的（libraryLayers.mjs 的 state 层）；
-// 名字是文件名去掉扩展名，在这些目录里不重复。
+// D313 的登記表（checks/storeCoupling.mjs 讀）：store 之間的依賴。tsc 擋得住 import 一個不存在的東西，看不見的是兩個
+// 領域 store 之間多出一條新的依賴，一組互不相干的 store 就是這樣變回一團的。下面每條邊都有原因，新加一條要寫同樣的原因。
+// store 指 src/stores/ 下的 .ts 檔案，和 library core 裡檔名是 use*Store 的（libraryLayers.mjs 的 state 層）；
+// 名字是檔名去掉副檔名，在這些目錄裡不重複。
 
-/** 谁都可以依赖的基础设施；它们自己依赖谁也不查。 */
+/** 誰都可以依賴的基礎設施；它們自己依賴誰也不查。 */
 export const STORE_INFRASTRUCTURE = ['storagePrimitives', 'useStatusMessageStore', 'visualizerSettingsPersistence', 'motionSignals'];
 
-/** 经各样式、各背景的 tuning.ts / settings.ts 才够得着 store 的那个 store（它的字段由这些文件拼出来），和这些文件所在的目录。 */
+/** 經各樣式、各背景的 tuning.ts / settings.ts 才夠得著 store 的那個 store（它的欄位由這些檔案拼出來），和這些檔案所在的目錄。 */
 export const TUNING_STORE = 'useVisualizerSettingsStore';
 export const TUNING_DIR = 'src/components/visualizer/';
 export const TUNING_FILE = /(^|\/)(tuning|settings)\.ts$/;

@@ -8,30 +8,30 @@ const { spawnSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
 // test/manual/folium2DepsAsarProbe.cjs
-// Folium 2.0 方案 §6.2 / §13 的前提验证：模组目录里的 deps.asar 能不能在 Electron 主进程里被
-// createRequire 和 worker_threads 读到。用法（仓库根目录）：
+// Folium 2.0 方案 §6.2 / §13 的前提驗證：模組目錄裡的 deps.asar 能不能在 Electron 主程序裡被
+// createRequire 和 worker_threads 讀到。用法（儲存庫根目錄）：
 //
 //   node test/manual/folium2DepsAsarProbe.cjs
 //
-// 脚本先用 @electron/asar 把一个小 CommonJS 包打成 deps.asar，再用仓库自己的 Electron 把本文件当主进程
-// 跑一遍（隔离的 --user-data-dir，不开窗口，关硬件加速）。两个位置各验一遍：
-//   in-app   模组目录在应用目录里面（test-results/ 下临时搭的一个应用目录，模拟随包的内置模组）
-//   outside  模组目录在应用目录外面（系统临时目录里的 userData/mods/，模拟用户模组目录）
-// 每个位置三项必验：createRequire 加载、从 asar 里的路径起 Worker、清 require.cache 后重新加载；
-// outside 那一遍通过就是「应用目录之外同样可以」那一项。另有四项不在方案前提里的补充观察：
-// Worker 入口在磁盘上、依赖在 asar 里；主进程的 fs 把 deps.asar 看成什么；deps.asar 在原路径被换成
-// 新内容之后再加载；同样的新内容换一个文件名再加载。
-// 退出码 0 表示必验的各项都通过；补充项不影响退出码。
+// 指令碼先用 @electron/asar 把一個小 CommonJS 包打成 deps.asar，再用儲存庫自己的 Electron 把本檔案當主程序
+// 跑一遍（隔離的 --user-data-dir，不開視窗，關硬體加速）。兩個位置各驗一遍：
+//   in-app   模組目錄在應用目錄裡面（test-results/ 下臨時搭的一個應用目錄，模擬隨包的內建模組）
+//   outside  模組目錄在應用目錄外面（系統臨時目錄裡的 userData/mods/，模擬使用者模組目錄）
+// 每個位置三項必驗：createRequire 載入、從 asar 裡的路徑起 Worker、清 require.cache 後重新載入；
+// outside 那一遍通過就是「應用目錄之外同樣可以」那一項。另有四項不在方案前提裡的補充觀察：
+// Worker 入口在磁碟上、依賴在 asar 裡；主程序的 fs 把 deps.asar 看成什麼；deps.asar 在原路徑被換成
+// 新內容之後再載入；同樣的新內容換一個檔名再載入。
+// 退出碼 0 表示必驗的各項都通過；補充項不影響退出碼。
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const IS_ELECTRON_MAIN = Boolean(process.versions.electron) && process.type === 'browser';
 const PACKAGE_NAME = 'folium-probe-dep';
 
-// ---- 样例包：多个文件、带子目录、用 require 读自己目录下的别的文件 ----
+// ---- 樣例包：多個檔案、帶子目錄、用 require 讀自己目錄下的別的檔案 ----
 
 const fixtureFiles = (version) => ({
     'node_modules/folium-probe-dep/package.json': JSON.stringify({ name: PACKAGE_NAME, version: `${version}.0.0`, main: 'index.js' }),
-    // 入口：相对 require、按目录扫 module/（有的上游库就是这样加载接口的）、读数据文件、再往里一层的依赖。
+    // 入口：相對 require、按目錄掃 module/（有的上游庫就是這樣載入介面的）、讀資料檔案、再往裡一層的依賴。
     'node_modules/folium-probe-dep/index.js': [
         "'use strict';",
         "const fs = require('fs');",
@@ -62,7 +62,7 @@ const fixtureFiles = (version) => ({
     'node_modules/folium-probe-dep/module/alpha.js': "'use strict';\nmodule.exports = () => 'alpha';\n",
     'node_modules/folium-probe-dep/module/beta.js': "'use strict';\nconst { add } = require('../lib/math');\nmodule.exports = () => `beta:${add(20, 22)}`;\n",
     'node_modules/folium-probe-dep/data/table.json': JSON.stringify({ rows: [1, 2, 3], version }),
-    // Worker 入口在 asar 里：同样 require 自己目录下的文件和里一层的依赖。
+    // Worker 入口在 asar 裡：同樣 require 自己目錄下的檔案和裡一層的依賴。
     'node_modules/folium-probe-dep/worker.js': [
         "'use strict';",
         "const { parentPort, workerData } = require('worker_threads');",
@@ -72,7 +72,7 @@ const fixtureFiles = (version) => ({
     ].join('\n'),
     'node_modules/folium-probe-inner/package.json': JSON.stringify({ name: 'folium-probe-inner', version: '1.0.0', main: 'index.js' }),
     'node_modules/folium-probe-inner/index.js': "'use strict';\nexports.name = 'inner-dep';\n",
-    // 第二版多一个文件、一个文件变长：归档里各文件的位置都变了，读到旧的文件表就会出错或读到旧内容。
+    // 第二版多一個檔案、一個檔案變長：歸檔裡各檔案的位置都變了，讀到舊的檔案表就會出錯或讀到舊內容。
     ...(version >= 2 ? {
         'node_modules/folium-probe-dep/module/gamma.js': `'use strict';\n// ${'padding '.repeat(200)}\nmodule.exports = () => 'gamma';\n`,
         'node_modules/folium-probe-dep/lib/math.js': `'use strict';\n// ${'longer '.repeat(300)}\nexports.add = (a, b) => a + b;\n`,
@@ -88,7 +88,7 @@ const writeFixture = (directory, version) => {
     }
 };
 
-// 模组目录的布局：<modDir>/deps.asar（依赖闭包）、<modDir>/worker.cjs（磁盘上的 Worker 入口）。
+// 模組目錄的佈局：<modDir>/deps.asar（依賴閉包）、<modDir>/worker.cjs（磁碟上的 Worker 入口）。
 const packMod = async (modDir, stagingDir, version) => {
     const asar = require('@electron/asar');
     writeFixture(stagingDir, version);
@@ -106,7 +106,7 @@ const packMod = async (modDir, stagingDir, version) => {
     ].join('\n'));
 };
 
-// ---- 外层：普通 Node 里准备目录、打包、拉起 Electron ----
+// ---- 外層：普通 Node 裡準備目錄、打包、拉起 Electron ----
 
 const runOuter = async () => {
     const electronPath = require('electron');
@@ -114,7 +114,7 @@ const runOuter = async () => {
         console.error('找不到 Electron 二进制；先跑 `node node_modules/electron/install.js`。');
         process.exit(2);
     }
-    // 应用目录：只有一个转到本文件的入口，内置模组放在它下面。
+    // 應用目錄：只有一個轉到本檔案的入口，內建模組放在它下面。
     const inAppRoot = path.join(REPO_ROOT, 'test-results', 'folium2-deps-asar');
     const appDir = path.join(inAppRoot, 'app');
     const outsideRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'folium2-deps-asar-'));
@@ -132,7 +132,7 @@ const runOuter = async () => {
         for (const [name, modDir] of Object.entries(locations)) {
             await packMod(modDir, path.join(outsideRoot, `staging-${name}`), 1);
         }
-        // 「换成新内容」那一项用的第二版，先打好放在旁边，Electron 里只做替换。
+        // 「換成新內容」那一項用的第二版，先打好放在旁邊，Electron 裡只做替換。
         const nextAsar = path.join(outsideRoot, 'next', 'deps.asar');
         await packMod(path.dirname(nextAsar), path.join(outsideRoot, 'staging-next'), 2);
 
@@ -155,7 +155,7 @@ const runOuter = async () => {
     }
 };
 
-// ---- 里层：Electron 主进程里的检查 ----
+// ---- 裡層：Electron 主程序裡的檢查 ----
 
 const runWorker = (file, workerData) => new Promise((resolve, reject) => {
     const { Worker } = require('node:worker_threads');
@@ -175,7 +175,7 @@ const runWorker = (file, workerData) => new Promise((resolve, reject) => {
     });
 });
 
-// 和 modSystem 的 purgeModuleCache 同一个做法：按目录前缀删 require.cache。
+// 和 modSystem 的 purgeModuleCache 同一個做法：按目錄字首刪 require.cache。
 const purgeModuleCache = (directory) => {
     const prefix = directory.endsWith(path.sep) ? directory : directory + path.sep;
     let removed = 0;
@@ -241,11 +241,11 @@ const probeLocation = async (name, modDir, nextAsar) => {
         return `清掉 ${removed} 条后重新加载，得到新实例`;
     });
     await step('asar-seen-by-fs', false, () => {
-        // 主进程里打过补丁的 fs 把 .asar 当目录：扫模组目录的代码（摘要、占用、安装）会走进去。
+        // 主程序裡打過補丁的 fs 把 .asar 當目錄：掃模組目錄的程式碼（摘要、佔用、安裝）會走進去。
         const patched = fs.statSync(path.join(modDir, 'deps.asar'));
         const original = require('original-fs').statSync(path.join(modDir, 'deps.asar'));
         const inside = fs.readdirSync(path.join(modDir, 'deps.asar', 'node_modules')).sort().join(',');
-        // 模组系统算摘要、装 zip 时的两步：列模组目录，再把每个文件整个读进来。
+        // 模組系統算摘要、裝 zip 時的兩步：列模組目錄，再把每個檔案整個讀進來。
         const listed = fs.readdirSync(modDir, { withFileTypes: true }).find(entry => entry.name === 'deps.asar');
         let whole;
         try {
@@ -259,8 +259,8 @@ const probeLocation = async (name, modDir, nextAsar) => {
             + `fs.readFileSync(deps.asar) ${whole}；original-fs.readFileSync 读到 ${wholeOriginal} 字节`;
     });
     await step('replace-reload', false, () => {
-        // 覆盖副本、开发时重建都会把 deps.asar 换成新内容。这里原地替换文件，再清缓存、重新加载。
-        // 复制 .asar 文件本身要用 original-fs：打过补丁的 fs 会把源路径当成归档里的路径。
+        // 覆蓋副本、開發時重建都會把 deps.asar 換成新內容。這裡原地替換檔案，再清快取、重新載入。
+        // 複製 .asar 檔案本身要用 original-fs：打過補丁的 fs 會把源路徑當成歸檔裡的路徑。
         require('original-fs').copyFileSync(nextAsar, path.join(modDir, 'deps.asar'));
         const removed = purgeModuleCache(modDir);
         const replaced = requireDep();
@@ -268,7 +268,7 @@ const probeLocation = async (name, modDir, nextAsar) => {
         return `替换文件、清掉 ${removed} 条后读到新内容（version ${replaced.version}，module/ 下 ${Object.keys(replaced.modules).join(',')}）`;
     });
     await step('new-name-reload', false, () => {
-        // 同一份新内容换一个文件名：Electron 没读过这个路径，不会用到旧归档的文件表。
+        // 同一份新內容換一個檔名：Electron 沒讀過這個路徑，不會用到舊歸檔的檔案表。
         require('original-fs').copyFileSync(nextAsar, path.join(modDir, 'deps.v2.asar'));
         const renamed = createRequire(path.join(modDir, 'deps.v2.asar', 'node_modules', '_'))(PACKAGE_NAME);
         expectDep(renamed, 2);

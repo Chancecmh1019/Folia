@@ -8,9 +8,9 @@ import type { PlayerControlSlotSide } from './PlayerControlSlotPicker';
 import { usePlayerControlSlotSuggestionStore } from './playerControlSlotSuggestionStore';
 
 // src/components/floating-player/PlayerControlSlotSuggestion.tsx
-// 胶囊上方的一次性提示：「常用『睡眠定时』，放到进度条上？」，点一个现有按钮就把它换掉。
+// 膠囊上方的一次性提示：「常用『睡眠定時』，放到進度條上？」，點一個現有按鈕就把它換掉。
 
-/** 没人理会就自己收起；指针停在上面时不计时。 */
+/** 沒人理會就自己收起；指標停在上面時不計時。 */
 const AUTO_DISMISS_MS = 12_000;
 
 interface PlayerControlSlotSuggestionProps {
@@ -81,13 +81,13 @@ const PlayerControlSlotSuggestion: React.FC<PlayerControlSlotSuggestionProps> = 
         <motion.div
             data-testid="player-control-slot-suggestion"
             role="status"
-            // 窄屏上一行放不下问句和三个按钮：问句独占第一行、可换行，按钮挪到第二行；sm 起才并成一条胶囊。
+            // 窄屏上一行放不下問句和三個按鈕：問句獨佔第一行、可換行，按鈕挪到第二行；sm 起才併成一條膠囊。
             className={`pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1.5 rounded-3xl px-3 py-2 ${capsuleGlassClass(isDaylight)} sm:flex-nowrap sm:rounded-full sm:py-1.5 sm:pl-3 sm:pr-1.5`}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            // 和进度条胶囊同一层玻璃。
+            // 和進度條膠囊同一層玻璃。
             style={capsuleGlassStyle(isDaylight)}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}

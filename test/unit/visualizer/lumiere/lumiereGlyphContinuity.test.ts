@@ -6,9 +6,9 @@ import { installFakeTextMeasure } from './lumiereFixtures';
 import { fakePixi, fakeSprites } from './lumiereWindowFakes';
 
 // test/unit/visualizer/lumiere/lumiereGlyphContinuity.test.ts
-// 字的飞行连续：两次换行挨得很近（不到 2 秒，两次滑动重叠）时，新一次换位从字此刻在上一条曲线上的位置
-// 起飞（依次叠上还在进行的换位），不会跳回起点。判据是「尖峰」：某一帧（1/60 秒）的位移比前后两帧都多出
-// 几个像素——平滑运动相邻两帧只差零点几到一两像素，跳变那一帧等于跳的距离（改之前实测几十到上百像素）。
+// 字的飛行連續：兩次換行捱得很近（不到 2 秒，兩次滑動重疊）時，新一次換位從字此刻在上一條曲線上的位置
+// 起飛（依次疊上還在進行的換位），不會跳回起點。判據是「尖峰」：某一幀（1/60 秒）的位移比前後兩幀都多出
+// 幾個畫素——平滑運動相鄰兩幀只差零點幾到一兩畫素，跳變那一幀等於跳的距離（改之前實測幾十到上百畫素）。
 vi.mock('@/components/visualizer/lumiere/text/glyphLine', async importOriginal => (
     (await import('./lumiereWindowFakes')).fakeGlyphLineModule(await importOriginal())
 ));
@@ -17,7 +17,7 @@ installFakeTextMeasure();
 const DT = 1 / 60;
 const MAX_SPIKE = 6;
 
-/** 短句接短句：行距 1.1–1.9 秒，每行的滑动（1.5 秒 + 错开）都和下一次重叠。 */
+/** 短句接短句：行距 1.1–1.9 秒，每行的滑動（1.5 秒 + 錯開）都和下一次重疊。 */
 const TEXTS = ['光落在晨雾里', '风吹过', '晚安', '我们慢慢走回去', '回去', 'hello again', '星河与风', '夜色', '把名字写进雾里', '走吧'];
 const LINES: Line[] = (() => {
     let time = 2;

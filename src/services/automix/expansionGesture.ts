@@ -40,7 +40,7 @@ const SPINBACK_DECAY = 0.35;
  * A HALF beat, the correction a listening report bought. The first version started at a whole beat,
  * which on real transitions came out as "0.89 to 1.18 beats, two or three times" - not a roll, a skip.
  * Two repetitions are too few to read as an effect, so the ear calls "the beat I just heard is here
- * again" a rewind. Reported as 倒带感 / 重播感, arriving BEFORE the rush rather than as part of it,
+ * again" a rewind. Reported as 倒帶感 / 重播感, arriving BEFORE the rush rather than as part of it,
  * which located it exactly: the top of the build.
  *
  * A DJ roll never repeats a whole beat for the same reason. Below half a beat the repetition is heard

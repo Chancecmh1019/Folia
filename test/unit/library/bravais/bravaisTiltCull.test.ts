@@ -24,11 +24,11 @@ import { useBravaisSeam } from '@/library/suites/bravais/useBravaisSeam';
 import { useBravaisTilt } from '@/library/suites/bravais/useBravaisTilt';
 
 // test/unit/library/bravais/bravaisTiltCull.test.ts
-// 整层倾斜着时的裁剪（首页、集合页给了倾斜角时与海报同一条路）：屏幕上每一点对应的世界点都在可见范围里（墙没有空着的
-// 角）；缝被拖到几屏之外、支点走远时范围整块跟着挪而不是越变越大；按「相机到了别处」问到的范围（补间的目的地、拖动的
-// 下一步）同样按倾斜算——不然飞行途中墙是空的、拖动时每一帧都重新裁剪。
-// 后半（「wiring」）挂真的 useBravaisCamera / useBravaisTilt：钉住相机补间、拖动与倾斜补间确实走了按倾斜算的那条路
-// （framer 的 animate 换成记下参数的替身，补间不真的跑）。
+// 整層傾斜著時的裁剪（首頁、集合頁給了傾斜角時與海報同一條路）：螢幕上每一點對應的世界點都在可見範圍裡（牆沒有空著的
+// 角）；縫被拖到幾屏之外、支點走遠時範圍整塊跟著挪而不是越變越大；按「相機到了別處」問到的範圍（補間的目的地、拖動的
+// 下一步）同樣按傾斜算——不然飛行途中牆是空的、拖動時每一幀都重新裁剪。
+// 後半（「wiring」）掛真的 useBravaisCamera / useBravaisTilt：釘住相機補間、拖動與傾斜補間確實走了按傾斜算的那條路
+// （framer 的 animate 換成記下引數的替身，補間不真的跑）。
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -62,7 +62,7 @@ const stateAt = (patch: Partial<BravaisFrameState> = {}): BravaisFrameState => (
     ...patch,
 });
 
-/** 屏幕上的一点此刻画的是哪个世界点（按帧反算：先把倾斜转回去，再减掉那半面墙的平移）；落在缝里时是 null。 */
+/** 螢幕上的一點此刻畫的是哪個世界點（按幀反算：先把傾斜轉回去，再減掉那半面牆的平移）；落在縫裡時是 null。 */
 const worldAt = (state: BravaisFrameState, screenX: number, screenY: number) => {
     const frame = computeBravaisFrame({
         center: state.center,
@@ -83,7 +83,7 @@ const worldAt = (state: BravaisFrameState, screenX: number, screenY: number) => 
     return { x: (flat.x - half.x) / frame.scale, y: (flat.y - half.y) / frame.scale };
 };
 
-/** 视口上一圈加里面一张网的采样点。 */
+/** 視口上一圈加里面一張網的取樣點。 */
 const screenPoints = () => {
     const points: Array<[number, number]> = [];
     for (let x = 0; x <= view.width; x += view.width / 12) {
@@ -111,7 +111,7 @@ const size = (bounds: { left: number; right: number; top: number; bottom: number
 
 describe('culling a tilted wall', () => {
     const tilts = [-10, -6, 6];
-    // 相机离缝多远（世界单位）：缝在屏上、贴边、被拖到好几屏之外（两边）。
+    // 相機離縫多遠（世界單位）：縫在屏上、貼邊、被拖到好幾屏之外（兩邊）。
     const cameras = [0, 700, -700, 3000, -3000, 9000, -9000];
     const seams = [BRAVAIS_SEAM_FULL_WIDTH, BRAVAIS_SEAM_HOME_WIDTH];
 
@@ -140,17 +140,17 @@ describe('culling a tilted wall', () => {
             expect(far.width).toBeCloseTo(near.width, 3);
             expect(far.height).toBeCloseTo(near.height, 3);
         }
-        // 倾斜 10° 时只多出转出来的那一圈：宽、高各不到没倾斜时的 1.3 倍。
+        // 傾斜 10° 時只多出轉出來的那一圈：寬、高各不到沒傾斜時的 1.3 倍。
         expect(near.width).toBeLessThan(flat.width * 1.3);
         expect(near.height).toBeLessThan(flat.height * 1.3);
-        // 支点在 9000 之外时范围整块偏开（约 9000 × sin10°），没倾斜的范围根本盖不住屏幕。
+        // 支點在 9000 之外時範圍整塊偏開（約 9000 × sin10°），沒傾斜的範圍根本蓋不住螢幕。
         const far = getVisibleWorldBounds(stateAt({ center: { x: 9000, y: 0 } }))!;
         const untilted = getVisibleWorldBounds(stateAt({ center: { x: 9000, y: 0 }, tiltDeg: 0 }))!;
         expect(Math.abs(far.top - untilted.top)).toBeGreaterThan(1000);
     });
 
     it('follows the wall while it is held back after a re-anchor', () => {
-        // 倾斜着换锚点时两半墙垫了一截（tiltLiftY，屏幕 px）：看到的世界范围跟着挪，屏幕仍然盖得住。
+        // 傾斜著換錨點時兩半牆墊了一截（tiltLiftY，螢幕 px）：看到的世界範圍跟著挪，螢幕仍然蓋得住。
         for (const tiltLiftY of [-180, 240]) {
             const state = stateAt({ center: { x: 400, y: 0 }, tiltLiftY });
             expectScreenCovered(state);
@@ -166,7 +166,7 @@ describe('culling a tilted wall', () => {
         const full = getVisibleWorldBounds(state)!;
         const plain = getVisibleWorldBounds(state, undefined, { seam: false })!;
         const wide = getVisibleWorldBounds(state, undefined, { overscan: 300 })!;
-        // 不按缝放宽：左右各少一个开口宽，上下不变；仍然是倾斜后的范围（与没倾斜的差着近千）。
+        // 不按縫放寬：左右各少一個開口寬，上下不變；仍然是傾斜後的範圍（與沒傾斜的差著近千）。
         expect(plain.left - full.left).toBeCloseTo(BRAVAIS_SEAM_FULL_WIDTH / view.scale);
         expect(full.right - plain.right).toBeCloseTo(BRAVAIS_SEAM_FULL_WIDTH / view.scale);
         expect(plain.top).toBeCloseTo(full.top);
@@ -176,7 +176,7 @@ describe('culling a tilted wall', () => {
     });
 
     it('gives the flip, wave and entrance ranges on the tilted view', () => {
-        // 缝在 9000 之外：倾斜的视口整块偏开近千，翻牌的范围得跟着走（按没倾斜的算，屏上的磁贴会被当成屏外的硬切）。
+        // 縫在 9000 之外：傾斜的視口整塊偏開近千，翻牌的範圍得跟著走（按沒傾斜的算，屏上的磁貼會被當成屏外的硬切）。
         const state = stateAt({ center: { x: 9000, y: 0 } });
         const ranges = getFlipRanges(state, 160)!;
         expectScreenCovered(state, ranges.visible);
@@ -189,7 +189,7 @@ describe('culling a tilted wall', () => {
 
     it('finds the slots on the tilted screen for the first arrow key', () => {
         const state = stateAt({ center: { x: 9000, y: 0 } });
-        // 屏幕正中画着的世界点周围放一个 slot（在屏上），再在「没倾斜时的屏幕正中」放一个（倾斜后早就不在屏上了）。
+        // 螢幕正中畫著的世界點周圍放一個 slot（在屏上），再在「沒傾斜時的螢幕正中」放一個（傾斜後早就不在屏上了）。
         const middle = worldAt(state, view.width / 2, view.height / 2)!;
         const onScreen = { key: 'on', x: middle.x - 50, y: middle.y - 50, width: 100, height: 100 };
         const flatMiddle = worldAt({ ...state, tiltDeg: 0 }, view.width / 2, view.height / 2)!;
@@ -206,14 +206,14 @@ describe('culling a tilted wall', () => {
             for (const target of [{ x: from.x + 60, y: from.y }, { x: from.x - 2500, y: from.y + 1800 }]) {
                 const asked = getVisibleWorldBounds(state, target);
                 expect(asked).toEqual(getVisibleWorldBounds({ ...state, center: target }));
-                // 相机到了那里时，屏幕上每一点都在预留的范围里。
+                // 相機到了那裡時，螢幕上每一點都在預留的範圍裡。
                 expectScreenCovered({ ...state, center: target }, asked);
             }
         }
     });
 
     it('does not ask for a re-cull on every small drag step while the seam is far away', () => {
-        // 已裁剪的范围是出发时的可见范围；墙渲染它外扩 overscan。一小步一小步拖，只有攒够一截才重新裁剪。
+        // 已裁剪的範圍是出發時的可見範圍；牆渲染它外擴 overscan。一小步一小步拖，只有攢夠一截才重新裁剪。
         const state = stateAt({ center: { x: 9000, y: 0 } });
         let culled = getVisibleWorldBounds(state)!;
         let reculls = 0;
@@ -226,7 +226,7 @@ describe('culling a tilted wall', () => {
                 culled = visible;
                 reculls += 1;
             }
-            // 每一步屏幕都在「已裁剪范围 + overscan」里（渲染出来的那一片）。
+            // 每一步螢幕都在「已裁剪範圍 + overscan」裡（渲染出來的那一片）。
             const rendered = { left: culled.left - BRAVAIS_OVERSCAN, right: culled.right + BRAVAIS_OVERSCAN, top: culled.top - BRAVAIS_OVERSCAN, bottom: culled.bottom + BRAVAIS_OVERSCAN };
             expectScreenCovered({ ...state, center }, rendered);
         }
@@ -254,10 +254,10 @@ describe('culling a tilted wall: wiring', () => {
         vi.useRealTimers();
     });
 
-    /** 走一帧（裁剪的 setState 合并在下一帧）。 */
+    /** 走一幀（裁剪的 setState 合併在下一幀）。 */
     const frame = () => act(() => { vi.advanceTimersByTime(17); });
 
-    /** 挂相机：缝在 9000 世界单位之外（支点走远）、整层 −10°，先裁剪一次。 */
+    /** 掛相機：縫在 9000 世界單位之外（支點走遠）、整層 −10°，先裁剪一次。 */
     const mountCamera = () => {
         const frameRef: MutableRefObject<BravaisFrameState> = { current: stateAt({ center: { x: 9000, y: 0 } }) };
         const fieldRef = { current: document.createElement('div') };
@@ -280,7 +280,7 @@ describe('culling a tilted wall: wiring', () => {
         const { frameRef, camera } = mountCamera();
         for (const target of [{ x: 9000 - 700, y: 0 }, { x: 9000 + 6000, y: 2500 }]) {
             act(() => camera().tweenTo(target));
-            // 补间还没走（animate 是替身）：此刻已裁剪的范围里已经有相机到了那里时屏幕上的每一点。
+            // 補間還沒走（animate 是替身）：此刻已裁剪的範圍裡已經有相機到了那裡時螢幕上的每一點。
             expectScreenCovered({ ...frameRef.current, center: target }, camera().bounds);
         }
     });
@@ -298,13 +298,13 @@ describe('culling a tilted wall: wiring', () => {
             currentTarget: { setPointerCapture: () => undefined, hasPointerCapture: () => false, releasePointerCapture: () => undefined },
         }) as unknown as PointerEvent<HTMLDivElement>;
         act(() => camera().pointer.onPointerDown(event(800, 0)));
-        // 30 步、每步 4px：一共 120px（约 158 世界单位），不到「快到边缘」的那一截（overscan − 边距 = 260）。
+        // 30 步、每步 4px：一共 120px（約 158 世界單位），不到「快到邊緣」的那一截（overscan − 邊距 = 260）。
         for (let step = 1; step <= 30; step += 1) {
             act(() => camera().pointer.onPointerMove(event(800 - step * 4, step * 16)));
             frame();
         }
         expect(seen).toHaveLength(1);
-        // 再拖远（一共 800px）才重新裁剪，次数按走过的距离算，不是按帧算。
+        // 再拖遠（一共 800px）才重新裁剪，次數按走過的距離算，不是按幀算。
         for (let step = 31; step <= 200; step += 1) {
             act(() => camera().pointer.onPointerMove(event(800 - step * 4, step * 16)));
             frame();
@@ -354,14 +354,14 @@ describe('culling a tilted wall: wiring', () => {
         expect(animateCalls).toHaveLength(1);
         const turn = animateCalls[0]!;
         expect([turn.from, turn.to]).toEqual([0, -10]);
-        // 一开始转就记下要转到的角度（让位、缝的出血与内容缩进按它给），补间中缝交给合成器转。
+        // 一開始轉就記下要轉到的角度（讓位、縫的出血與內容縮排按它給），補間中縫交給合成器轉。
         expect(frameRef.current.tiltTargetDeg).toBe(-10);
         expect(frameRef.current.tiltSettled).toBe(false);
         const before = renderFrame.mock.calls.length;
         turn.options.onUpdate?.(-4);
         expect(frameRef.current.tiltDeg).toBe(-4);
         expect(renderFrame).toHaveBeenCalledTimes(before + 1);
-        // 途中只问「快到边缘了吗」，不强制裁剪。
+        // 途中只問「快到邊緣了嗎」，不強制裁剪。
         expect(checkCull.mock.calls).toEqual([[]]);
         turn.options.onUpdate?.(-10);
         turn.options.onComplete?.();
@@ -403,7 +403,7 @@ describe('straightening and re-anchoring a tilted wall: wiring', () => {
         expect(BRAVAIS_SEAM_TWEEN_S).toBeLessThan(BRAVAIS_TILT_OUT_S);
     });
 
-    /** 挂真的缝（没有层：只用它换锚点、排开口）。 */
+    /** 掛真的縫（沒有層：只用它換錨點、排開口）。 */
     const mountSeam = (frameRef: MutableRefObject<BravaisFrameState>, checkCull: (force?: boolean) => void = () => undefined) => {
         const handle: { seam: ReturnType<typeof useBravaisSeam> | null } = { seam: null };
         const contentRef = { current: document.createElement('div') };
@@ -427,15 +427,15 @@ describe('straightening and re-anchoring a tilted wall: wiring', () => {
         act(() => root.render(createElement(Probe)));
         return () => handle.seam!;
     };
-    /** 换锚点（连同同一轮同步代码里紧跟着做的事），再让微任务跑完——垫多少是那时量的。 */
+    /** 換錨點（連同同一輪同步程式碼裡緊跟著做的事），再讓微任務跑完——墊多少是那時量的。 */
     const reanchor = (run: () => void) => act(async () => { run(); });
 
     it('holds the wall in place when the anchor jumps under a tilt, then lets it slide', async () => {
-        // 缝在 3000 世界单位外（收起了），整层 −4°；换到视口里的一条块边界上。
+        // 縫在 3000 世界單位外（收起了），整層 −4°；換到視口裡的一條塊邊界上。
         const frameRef: MutableRefObject<BravaisFrameState> = { current: stateAt({ anchorX: null, center: { x: 0, y: 0 }, openWidth: 0, tiltDeg: -4, tiltTargetDeg: -4 }) };
         const checkCull = vi.fn();
         const seam = mountSeam(frameRef, checkCull);
-        // 第一次给锚点：之前没有缝，不用垫。
+        // 第一次給錨點：之前沒有縫，不用墊。
         await reanchor(() => seam().setAnchor(columnAnchor(3000)));
         expect(frameRef.current.tiltLiftY).toBe(0);
         expect(animateCalls).toHaveLength(0);
@@ -444,7 +444,7 @@ describe('straightening and re-anchoring a tilted wall: wiring', () => {
         await reanchor(() => seam().setAnchor(columnAnchor(0)));
         expect(frameRef.current.anchorX).toBe(0);
         expect(frameRef.current.tiltLiftY).toBeCloseTo(expected);
-        // 垫上的那一截补间回 0，途中补裁剪，落定时再裁剪一次。
+        // 墊上的那一截補間回 0，途中補裁剪，落定時再裁剪一次。
         expect(animateCalls).toHaveLength(1);
         const slide = animateCalls[0]!;
         expect(slide.from).toBeCloseTo(expected);
@@ -459,7 +459,7 @@ describe('straightening and re-anchoring a tilted wall: wiring', () => {
     });
 
     it('holds nothing when the camera jumps along with the anchor (the seam stays put on screen)', async () => {
-        // 换形状时锚点吸到新形状的块边界、相机瞬移同样的距离：缝在屏幕上没动，支点没动，墙不用垫。
+        // 換形狀時錨點吸到新形狀的塊邊界、相機瞬移同樣的距離：縫在螢幕上沒動，支點沒動，牆不用墊。
         const frameRef: MutableRefObject<BravaisFrameState> = { current: stateAt({ anchorX: 600, center: { x: 400, y: 0 }, openWidth: 0, tiltDeg: -4, tiltTargetDeg: -4 }) };
         const seam = mountSeam(frameRef);
         await reanchor(() => {
@@ -484,7 +484,7 @@ describe('straightening and re-anchoring a tilted wall: wiring', () => {
         const frameRef: MutableRefObject<BravaisFrameState> = { current: stateAt({ anchorX: null, center: { x: 0, y: 0 }, openWidth: 0, tiltDeg: 0, tiltTargetDeg: 0 }) };
         const seam = mountSeam(frameRef);
         const width = BRAVAIS_SEAM_FULL_WIDTH;
-        // 想沿用的锚点画在屏幕 x = 60：离左边太近，相机得让位。
+        // 想沿用的錨點畫在螢幕 x = 60：離左邊太近，相機得讓位。
         const prefer = columnAnchor((60 - getViewLineX(view)) / view.scale);
         const leftEdgeOf = (tiltDeg: number, state = frameRef.current) => {
             const plan = seam().planOpening({ x: 0, y: 0 }, width, prefer, false, BRAVAIS_BLOCK_SHAPE, 'x', tiltDeg);
@@ -492,7 +492,7 @@ describe('straightening and re-anchoring a tilted wall: wiring', () => {
         };
         expect(leftEdgeOf(0)).toBeCloseTo(SEAM_EDGE_MARGIN);
         expect(leftEdgeOf(-4)).toBeCloseTo(SEAM_EDGE_MARGIN + tiltEdgeRoom(view.height, -4));
-        // 视口窄到放不下「开口 + 两边都多留」：不多留，与不倾斜时一样排。
+        // 視口窄到放不下「開口 + 兩邊都多留」：不多留，與不傾斜時一樣排。
         const narrow = { width: width + 2 * SEAM_EDGE_MARGIN + 20, height: view.height, scale: view.scale };
         frameRef.current.view = narrow;
         const flatLeft = leftEdgeOf(0);
@@ -501,13 +501,13 @@ describe('straightening and re-anchoring a tilted wall: wiring', () => {
 
     it('waits for the wall to straighten before a handoff measures the tiles', () => {
         const seamMs = BRAVAIS_SEAM_TWEEN_S * 1000;
-        // 没倾斜：只等缝合上（与改动前一样）；倾斜着：回正与缝合上同一个时长，再多等不到三帧。
+        // 沒傾斜：只等縫合上（與改動前一樣）；傾斜著：回正與縫合上同一個時長，再多等不到三幀。
         expect(handoffCloseWaitMs({ openWidth: 300, tiltDeg: 0, seeThrough: false, reducedMotion: false })).toBe(seamMs);
         const tilted = handoffCloseWaitMs({ openWidth: 300, tiltDeg: -4, seeThrough: false, reducedMotion: false });
         expect(tilted).toBeGreaterThan(seamMs);
         expect(tilted).toBeLessThanOrEqual(seamMs + 50);
         expect(handoffCloseWaitMs({ openWidth: 300, tiltDeg: -10, seeThrough: false, reducedMotion: false })).toBe(tilted);
-        // 缝已经合上、也没倾斜：不等；降低动态效果：都不等。
+        // 縫已經合上、也沒傾斜：不等；降低動態效果：都不等。
         expect(handoffCloseWaitMs({ openWidth: 0, tiltDeg: 0, seeThrough: false, reducedMotion: false })).toBe(0);
         expect(handoffCloseWaitMs({ openWidth: 300, tiltDeg: -4, seeThrough: true, reducedMotion: true })).toBe(0);
     });
@@ -529,7 +529,7 @@ describe('dressing a tilted seam', () => {
         container.remove();
     });
 
-    /** 挂真的帧与倾斜：缝与内容层是两个真节点，读写它们身上的属性与变量。 */
+    /** 掛真的幀與傾斜：縫與內容層是兩個真節點，讀寫它們身上的屬性與變數。 */
     const mount = () => {
         const seam = document.createElement('div');
         const content = document.createElement('div');
@@ -542,7 +542,7 @@ describe('dressing a tilted seam', () => {
         const Probe = ({ deg, follows }: { deg: number; follows: boolean }) => {
             const frame = useBravaisFrame(refs);
             handle.frame = frame;
-            // 第一次渲染就把视口与缝放进帧状态（stage 在量到视口后写）。
+            // 第一次渲染就把視口與縫放進幀狀態（stage 在量到視口後寫）。
             if (!frame.stateRef.current.view) Object.assign(frame.stateRef.current, stateAt({ tiltDeg: 0, tiltTargetDeg: 0 }));
             useBravaisTilt({ frameRef: frame.stateRef, renderFrame: frame.renderFrame, checkCull: () => undefined, deg, seamFollowsTilt: follows, reducedMotion: false });
             return null;
@@ -552,7 +552,7 @@ describe('dressing a tilted seam', () => {
             tilted: seam.dataset.bravaisSeamTilted !== undefined,
             bottom: parseFloat(content.style.getPropertyValue('--bravais-seam-tilt-bottom')),
         });
-        /** 最近一次起的倾斜补间走到 value（落定时连 onComplete 一起）。 */
+        /** 最近一次起的傾斜補間走到 value（落定時連 onComplete 一起）。 */
         const turnTo = (value: number, land = false) => {
             const turn = animateCalls[animateCalls.length - 1]!;
             turn.options.onUpdate?.(value);
@@ -562,12 +562,12 @@ describe('dressing a tilted seam', () => {
     };
 
     it('lets the strip content follow the turn, in whole pixels, and keeps the bleed until the wall is upright again', () => {
-        // 歌单页的信息条（跟着倾斜的内容）：转过去时内容顺着缩进，落定后不再变。
+        // 歌單頁的資訊條（跟著傾斜的內容）：轉過去時內容順著縮排，落定後不再變。
         const { render, dressed, turnTo } = mount();
         render(0, true);
         expect(dressed()).toEqual({ tilted: false, bottom: 0 });
         render(-4, true);
-        // 还没开始转（延迟、缓入起点）：没有出血、不缩进——内容不在转之前先跳一下。
+        // 還沒開始轉（延遲、緩入起點）：沒有出血、不縮排——內容不在轉之前先跳一下。
         expect(dressed()).toEqual({ tilted: false, bottom: 0 });
         turnTo(-2);
         const half = dressed();
@@ -578,7 +578,7 @@ describe('dressing a tilted seam', () => {
         expect(landed.tilted).toBe(true);
         expect(landed.bottom).toBeGreaterThan(half.bottom);
         expect(Number.isInteger(landed.bottom)).toBe(true);
-        // 过滤生效、进 Lattice（目标回到 0，画着的还是这条信息条）：回正途中出血还在、内容顺着放回去，到 0 才撤掉。
+        // 過濾生效、進 Lattice（目標回到 0，畫著的還是這條資訊條）：回正途中出血還在、內容順著放回去，到 0 才撤掉。
         render(0, true);
         expect(dressed()).toEqual(landed);
         turnTo(-2);
@@ -589,16 +589,16 @@ describe('dressing a tilted seam', () => {
 
     it('leaves panels, forms and the content flipping away to a poster without the inset, but still bleeds while tilted', () => {
         const { render, dressed, turnTo } = mount();
-        // 首页（不倾斜）翻到海报：目标 −10°，缝里画着的还是首页的内容。翻出的那 160ms 里角度几乎还是 0，内容不动。
+        // 首頁（不傾斜）翻到海報：目標 −10°，縫裡畫著的還是首頁的內容。翻出的那 160ms 裡角度幾乎還是 0，內容不動。
         render(0, true);
         render(-10, true);
         turnTo(-0.2);
         expect(dressed().bottom).toBeLessThanOrEqual(1);
-        // 换成不跟着倾斜的内容（面板、表单、搜索框；海报的样式不读这个变量）：不缩进；整层还倾斜着，出血照旧。
+        // 換成不跟著傾斜的內容（面板、表單、搜尋框；海報的樣式不讀這個變數）：不縮排；整層還傾斜著，出血照舊。
         render(-10, false);
         turnTo(-10, true);
         expect(dressed()).toEqual({ tilted: true, bottom: 0 });
-        // 面板开着回正：途中出血还在（纸条两头不露楔形），内容始终不缩进。
+        // 面板開著回正：途中出血還在（紙條兩頭不露楔形），內容始終不縮排。
         render(0, false);
         turnTo(-5);
         expect(dressed()).toEqual({ tilted: true, bottom: 0 });

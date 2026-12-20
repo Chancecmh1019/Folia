@@ -4,7 +4,7 @@ import { LocalFolderUnavailableError, previewFoliaIgnoreExclusions, querySavedHa
 import { countLocalSongsLeavingFoliaPlaylists } from './foliaPlaylist/foliaPlaylistService';
 
 // src/services/localLibraryIgnoreFiles.ts
-// The .foliaignore files of each imported folder, for the 本地曲库 settings page: which ones the last scan read
+// The .foliaignore files of each imported folder, for the 本地曲庫 settings page: which ones the last scan read
 // (LocalLibrarySnapshot.ignoreFilePaths), what one says, and writing one back to disk. A write asks for read-write
 // access to the imported folder first (the import itself only asked to read); refused, nothing is written. A saved
 // file only takes effect on a scan, so the folder is rescanned right after. Before a save the page works out, without

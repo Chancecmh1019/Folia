@@ -2,16 +2,16 @@ import { SIDE_PANEL_FM_ANCHORS, sidePanelTabRelatedIds, sidePanelTabScene } from
 import type { PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/panel/panelQueueTab.target.ts
-// 控制面板里的「队列」标签页。
+// 控制面板裡的「佇列」標籤頁。
 //
-// 一页一个目标：指针停在哪一格上，讲的就是那一页。四页各是一整套设置，
-// 合成一章只会变成罗列名词，而读者手上正好停在其中一页。
+// 一頁一個目標：指標停在哪一格上，講的就是那一頁。四頁各是一整套設定，
+// 合成一章只會變成羅列名詞，而讀者手上正好停在其中一頁。
 //
-// 第二章讲这一格的另一副面孔：私人 FM 打开时，同一格标签整格换成电台面板 ——
-// 名字从「播放列表」变成「电台」，而队列本身就不在了。
-// 「我的队列呢」在这种时候是找不到答案的，因为电台根本没有队列。
+// 第二章講這一格的另一副面孔：私人 FM 開啟時，同一格標籤整格換成電臺面板 ——
+// 名字從「播放列表」變成「電臺」，而佇列本身就不在了。
+// 「我的佇列呢」在這種時候是找不到答案的，因為電臺根本沒有佇列。
 
-/** 第二章：私人 FM 打开时，这一格是电台而不是队列。 */
+/** 第二章：私人 FM 開啟時，這一格是電臺而不是佇列。 */
 const radio: PonderSceneScript = {
     id: 'panel-queue-tab-radio',
     titleKey: 'ponder.scenes.sidePanelQueueRadio',

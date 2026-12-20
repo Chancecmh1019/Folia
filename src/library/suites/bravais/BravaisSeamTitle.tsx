@@ -2,13 +2,13 @@ import React, { useCallback, useId, useRef } from 'react';
 import { shouldToggleSeamFromTitle } from './bravaisSeamTitleClick';
 
 // src/library/suites/bravais/BravaisSeamTitle.tsx
-// 缝里可点的竖排标题（设计稿 §5「开口等级」）：完整信息条的标题区域（上下一对引号 + 竖排大标题）点一下收成书脊，
-// 书脊上的竖排标题点一下展开回完整信息条——取代原来面包屑行右侧的「收起」按钮，让面包屑拿到整行宽度。
-// 两者都是原生 <button>：Enter / Space 激活、进缝里的方向键序列（fb8a），读屏名是「收起信息条」/「展开信息条」，
-// 标题文字经 aria-describedby 仍读得到。拖了一段再松手（像是想拖选文字）不算点击（bravaisSeamTitleClick）。
-// 两者都挂 data-bravais-seam-toggle：键盘切换时缝整条翻，转完焦点交给新内容里的那一个（useBravaisSeam）。
+// 縫裡可點的豎排標題（設計稿 §5「開口等級」）：完整資訊條的標題區域（上下一對引號 + 豎排大標題）點一下收成書脊，
+// 書脊上的豎排標題點一下展開回完整資訊條——取代原來麵包屑行右側的「收起」按鈕，讓麵包屑拿到整行寬度。
+// 兩者都是原生 <button>：Enter / Space 啟用、進縫裡的方向鍵序列（fb8a），讀屏名是「收起資訊條」/「展開資訊條」，
+// 標題文字經 aria-describedby 仍讀得到。拖了一段再鬆手（像是想拖選文字）不算點選（bravaisSeamTitleClick）。
+// 兩者都掛 data-bravais-seam-toggle：鍵盤切換時縫整條翻，轉完焦點交給新內容裡的那一個（useBravaisSeam）。
 
-/** 点标题的指针处理：记下按下的位置，click 时按 shouldToggleSeamFromTitle 决定要不要切换。 */
+/** 點標題的指標處理：記下按下的位置，click 時按 shouldToggleSeamFromTitle 決定要不要切換。 */
 export const useBravaisSeamTitleClick = (onToggle: () => void) => {
     const downRef = useRef<{ x: number; y: number } | null>(null);
     const onPointerDown = useCallback((event: React.PointerEvent<HTMLElement>) => {
@@ -28,14 +28,14 @@ export const useBravaisSeamTitleClick = (onToggle: () => void) => {
 type BravaisSeamTitleAreaProps = {
     title: string;
     fontSize: number;
-    /** 「收起信息条」（读屏名与悬停提示）。 */
+    /** 「收起資訊條」（讀屏名與懸停提示）。 */
     label: string;
     onCollapse: () => void;
-    /** 横的信息条（BravaisSeamRow）：标题横排，引号按横排的方向——前面「“」、后面「”」（竖排时是右上「”」、左下「“」）。 */
+    /** 橫的資訊條（BravaisSeamRow）：標題橫排，引號按橫排的方向——前面「“」、後面「”」（豎排時是右上「”」、左下「“」）。 */
     row?: boolean;
 };
 
-/** 完整信息条的标题区域：引号 + 竖排大标题整块是一个按钮，点它收成书脊。 */
+/** 完整資訊條的標題區域：引號 + 豎排大標題整塊是一個按鈕，點它收成書脊。 */
 export const BravaisSeamTitleArea: React.FC<BravaisSeamTitleAreaProps> = ({ title, fontSize, label, onCollapse, row = false }) => {
     const titleId = useId();
     const handlers = useBravaisSeamTitleClick(onCollapse);
@@ -62,12 +62,12 @@ export const BravaisSeamTitleArea: React.FC<BravaisSeamTitleAreaProps> = ({ titl
 type BravaisSeamSpineTitleProps = {
     title: string;
     fontSize: number;
-    /** 「展开信息条」（读屏名与悬停提示）。 */
+    /** 「展開資訊條」（讀屏名與懸停提示）。 */
     label: string;
     onExpand: () => void;
 };
 
-/** 书脊上的竖排标题：点它展开回完整信息条。 */
+/** 書脊上的豎排標題：點它展開回完整資訊條。 */
 export const BravaisSeamSpineTitle: React.FC<BravaisSeamSpineTitleProps> = ({ title, fontSize, label, onExpand }) => {
     const titleId = useId();
     const handlers = useBravaisSeamTitleClick(onExpand);

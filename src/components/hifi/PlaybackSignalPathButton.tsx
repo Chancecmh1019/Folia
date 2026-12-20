@@ -7,7 +7,7 @@ import { playbackRouteSummary } from './playbackRouteSummary';
 import { useHifiSignalPath } from './useHifiSignalPath';
 import { useWebAudioSignal } from './useWebAudioSignal';
 
-// 音质页复用控制页的信号链路卡片样式；名字后面带上当前链路的一词概括，细节在打开的弹窗中展示。
+// 音質頁複用控制頁的訊號鏈路卡片樣式；名字後面帶上當前鏈路的一詞概括，細節在開啟的彈窗中展示。
 
 export const PlaybackSignalPathButton: React.FC = () => {
     const { t } = useTranslation();

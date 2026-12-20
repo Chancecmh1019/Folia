@@ -58,7 +58,7 @@ describe('planExpansion', () => {
 
     // The correction a listening report bought. The first version's shallowest division was a whole
     // beat repeated two or three times, which is too few to read as an effect - so the ear called it
-    // a rewind (reported as 倒带感 / 重播感, arriving BEFORE the rush, which is where the top of the
+    // a rewind (reported as 倒帶感 / 重播感, arriving BEFORE the rush, which is where the top of the
     // build is). Never repeat a slice long enough to be recognised as musical content.
     it('never repeats a whole beat, at any strength or tempo', () => {
         const beat = BAR / 4;

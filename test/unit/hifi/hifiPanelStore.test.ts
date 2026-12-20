@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { closeHifiSignalPath, openHifiSignalPath, useHifiPanelStore } from '../../../src/components/hifi/hifiPanelStore';
 
 // test/unit/hifi/hifiPanelStore.test.ts
-// 信号链路面板的开关：模块级的 open / close 和 store 自己的方法改的是同一份状态。
+// 訊號鏈路面板的開關：模組級的 open / close 和 store 自己的方法改的是同一份狀態。
 
 afterEach(() => {
     closeHifiSignalPath();

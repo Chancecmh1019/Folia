@@ -39,12 +39,12 @@ import { installHomeProbeApi } from './homeProbeApi';
 import type { HomeProbeDescriptor } from './probeApi';
 
 // dev/probes/homeBehavior/useHomeProbeHarness.ts
-// 首页探针的「假 App」，分两段：
-// - useHomeProbeEnvironment：挂载时装好假 provider（首页档）、两个已登录账户、Navidrome 配置与垫片、
-//   本地曲库种子和服务钩子，卸载时全部拆掉；就绪前不渲染首页（平台 hook 要在 provider 注册之后才第一次跑，
-//   否则它会把选中的 provider 回退成 netease 并写进 localStorage）。
-// - useHomeProbeModel：按 App 的方式装出 HomeViewModel（真实的账户 controller、本地曲库状态、
-//   只记账的播放回调），交给真实的 Home 组件；同时安装 window.__homeProbe。
+// 首頁探針的「假 App」，分兩段：
+// - useHomeProbeEnvironment：掛載時裝好假 provider（首頁檔）、兩個已登入賬戶、Navidrome 配置與墊片、
+//   本地曲庫種子和服務鉤子，解除安裝時全部拆掉；就緒前不渲染首頁（平臺 hook 要在 provider 註冊之後才第一次跑，
+//   否則它會把選中的 provider 回退成 netease 並寫進 localStorage）。
+// - useHomeProbeModel：按 App 的方式裝出 HomeViewModel（真實的賬戶 controller、本地曲庫狀態、
+//   只記賬的播放回調），交給真實的 Home 元件；同時安裝 window.__homeProbe。
 
 const NAVIDROME_CONFIG_KEY = 'navidrome_config';
 const ACTIVE_PROVIDER_STORAGE_KEY = 'active_online_provider_id';
@@ -53,7 +53,7 @@ const PAGE_LIMIT = 50;
 
 export type HomeProbeLibrary = { songs: LocalSong[]; playlists: FoliaPlaylistSummary[] };
 
-// 一个 provider 的账户：按 App 刷新歌单的方式翻页取用户歌单，再取云盘；请求都经假 provider 记账。
+// 一個 provider 的賬戶：按 App 重新整理歌單的方式翻頁取使用者歌單，再取雲盤；請求都經假 provider 記賬。
 const loadProbeAccount = async (providerId: string): Promise<void> => {
     const user = { id: homeUserId(providerId), nickname: homeUserName(providerId) };
     const store = useOnlineProviderAccountStore.getState();
@@ -72,7 +72,7 @@ const loadProbeAccount = async (providerId: string): Promise<void> => {
 
 const loadProbeAccounts = () => Promise.all(PROBE_PROVIDERS.map(loadProbeAccount));
 
-/** 装好探针环境；返回就绪后的本地曲库（未就绪为 null）。 */
+/** 裝好探針環境；返回就緒後的本地曲庫（未就緒為 null）。 */
 export const useHomeProbeEnvironment = (sandbox: boolean): HomeProbeLibrary | null => {
     const [library, setLibrary] = useState<HomeProbeLibrary | null>(null);
 
@@ -85,7 +85,7 @@ export const useHomeProbeEnvironment = (sandbox: boolean): HomeProbeLibrary | nu
         const previousProviderId = accountStore.activeProviderId;
         const previousStoredProviderId = localStorage.getItem(ACTIVE_PROVIDER_STORAGE_KEY);
         const previousAccounts = accountStore.accounts;
-        // 直接 setState，不走 setActiveProviderId：后者写 localStorage（切换 provider 时平台照常会写，卸载时还原）。
+        // 直接 setState，不走 setActiveProviderId：後者寫 localStorage（切換 provider 時平臺照常會寫，解除安裝時還原）。
         useOnlineProviderAccountStore.setState({ activeProviderId: PROBE_PROVIDER_A });
         useCollectionNavigationStore.getState().clear();
         useLibrarySuiteStore.setState({ suite: DEFAULT_LIBRARY_SUITE_ID });
@@ -95,7 +95,7 @@ export const useHomeProbeEnvironment = (sandbox: boolean): HomeProbeLibrary | nu
         localStorage.setItem(NAVIDROME_CONFIG_KEY, JSON.stringify(NAVIDROME_PROBE_CONFIG));
         const uninstallShim = installNavidromeShim();
         const uninstallServiceHook = installHomeServiceHook();
-        // 全局 toast 通道上的每一条都记账：歌单文件的导入对话框自己在这条通道上报结果，不经过 onStatusMessage。
+        // 全域性 toast 通道上的每一條都記賬：歌單檔案的匯入對話方塊自己在這條通道上報結果，不經過 onStatusMessage。
         useStatusMessageStore.getState().setMessage(null);
         const unsubscribeToasts = useStatusMessageStore.subscribe((state, previous) => {
             if (!state.message || state.message === previous.message) return;
@@ -137,15 +137,15 @@ const INITIAL_LOCAL_STATE: HomeLocalMusicState = {
     focusedPlaylistIndex: 0,
 };
 
-// 账户 controller 的宿主表：探针不登出，切换时也不清播放、不问（与原先不带 prepare 的平台一样），
-// 常量保证身份稳定。
+// 賬戶 controller 的宿主表：探針不登出，切換時也不清播放、不問（與原先不帶 prepare 的平臺一樣），
+// 常量保證身份穩定。
 const PROBE_ACCOUNT_TABLES: LibraryAccountHostTables = {
     logout: async () => {},
     confirmLogout: async () => true,
     switchCleanup: { leaveProvider: () => {}, holdsSongsOf: () => false, dropSongsOf: () => {} },
 };
 
-/** 切换平台并当场确认（首页用例只关心切换之后的数据，不经确认框）；返回是否切了过去。 */
+/** 切換平臺並當場確認（首頁用例只關心切換之後的資料，不經確認框）；返回是否切了過去。 */
 const switchAndConfirm = async (account: LibraryAccountController, providerId: string): Promise<boolean> => {
     const request = account.requestSwitch(providerId);
     const pending = account.getSnapshot().pendingSwitch;
@@ -153,7 +153,7 @@ const switchAndConfirm = async (account: LibraryAccountController, providerId: s
     return (await request).status === 'switched';
 };
 
-// 宿主收到的集合描述，只留可序列化、用例要断言的字段。
+// 宿主收到的集合描述，只留可序列化、用例要斷言的欄位。
 const summarizeDescriptor = (collection: GridViewCollectionDescriptor): HomeProbeDescriptor => {
     const raw = collection as unknown as Record<string, unknown>;
     return {
@@ -170,7 +170,7 @@ const summarizeDescriptor = (collection: GridViewCollectionDescriptor): HomeProb
     };
 };
 
-/** 首页模型（交给真实的 Home）与 Home 的挂载 key（remount 时变）。 */
+/** 首頁模型（交給真實的 Home）與 Home 的掛載 key（remount 時變）。 */
 export const useHomeProbeModel = (initial: HomeProbeLibrary): { model: HomeViewModel; mountKey: number } => {
     const [localSongs, setLocalSongs] = useState<LocalSong[]>(initial.songs);
     const [localPlaylists, setLocalPlaylists] = useState<FoliaPlaylistSummary[]>(initial.playlists);
@@ -207,7 +207,7 @@ export const useHomeProbeModel = (initial: HomeProbeLibrary): { model: HomeViewM
     }, []);
 
     const activeCollections = activeProvider?.collections;
-    // 前往 Lattice（首页工具格「队列拼贴」、bravais 工具面板）：只记账。缺省不给（首页工具格与原来一样），用例经 setLattice 打开。
+    // 前往 Lattice（首頁工具格「佇列拼貼」、bravais 工具面板）：只記賬。預設不給（首頁工具格與原來一樣），用例經 setLattice 開啟。
     const [latticeEnabled, setLatticeEnabled] = useState(false);
     const openLattice = useCallback(() => recordProbeCall({ kind: 'openLattice', ids: [] }), []);
     const surfaceProps = useMemo<HomeSurfaceProps>(() => ({
@@ -267,7 +267,7 @@ export const useHomeProbeModel = (initial: HomeProbeLibrary): { model: HomeViewM
         localPlaylists: () => latestRef.current.localPlaylists.map(playlist => ({
             id: playlist.id,
             name: playlist.name,
-            // 摘要里记着歌单开头那一段的本地歌；探针的歌单都很短，就是全部。
+            // 摘要裡記著歌單開頭那一段的本地歌；探針的歌單都很短，就是全部。
             songIds: playlist.coverLocalSongIds ?? [],
         })),
         providers: () => latestRef.current.account.getSnapshot().providers.map(provider => provider.providerId),

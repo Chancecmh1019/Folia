@@ -5,14 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { dependencyClosure, packageNameOf, readSourcePackage } from './dependencies.mjs';
 import { listSourceIds } from './selection.mjs';
 // dev/sources/packaging.mjs
-// 安装包里怎么带内置音源（Folium 2.0 方案 §6.2「打包」）：各音源自己带着上游库（deps 归档、打进 bundle、vendor），
-// app.asar 里不该再有一份。根 package.json 的 dependencies 仍然留着这些包（sources:build 从仓库根的 node_modules 取它们，
-// previous host 与 Cloudflare 的 QQ 入口也在用），所以由这里算出要从 app.asar 排除的包，交给 electron-builder 的上层配置
-// （build/bundledSources.mjs）写成 `files` 的排除规则。
+// 安裝包裡怎麼帶內建音源（Folium 2.0 方案 §6.2「打包」）：各音源自己帶著上游庫（deps 歸檔、打進 bundle、vendor），
+// app.asar 裡不該再有一份。根 package.json 的 dependencies 仍然留著這些包（sources:build 從儲存庫根的 node_modules 取它們，
+// previous host 與 Cloudflare 的 QQ 入口也在用），所以由這裡算出要從 app.asar 排除的包，交給 electron-builder 的上層配置
+// （build/bundledSources.mjs）寫成 `files` 的排除規則。
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-// 宿主自己在主进程里用的代码：electron-builder 照 package.json 的 files 放进 app.asar 的目录。
+// 宿主自己在主程序裡用的程式碼：electron-builder 照 package.json 的 files 放進 app.asar 的目錄。
 const HOST_CODE_DIRS = ['electron', 'shared'];
 const HOST_CODE_FILE = /\.(c|m)?js$/;
 // require('x')、import('x')、import … from 'x'、export … from 'x'。
@@ -33,8 +33,8 @@ const walkFiles = (dir) => {
 };
 
 /**
- * 宿主主进程代码（electron/、shared/）里 require / import 的、装在仓库根 node_modules 里的包名。Node 内置模块、electron、
- * 相对路径不算。根 dependencies 没写、靠提升才拿得到的包也会被找出来，排除时不会误伤。
+ * 宿主主程序程式碼（electron/、shared/）裡 require / import 的、裝在儲存庫根 node_modules 裡的包名。Node 內建模組、electron、
+ * 相對路徑不算。根 dependencies 沒寫、靠提升才拿得到的包也會被找出來，排除時不會誤傷。
  */
 export const hostRequiredPackages = (root = ROOT) => {
     const names = new Set();
@@ -52,7 +52,7 @@ export const hostRequiredPackages = (root = ROOT) => {
     return [...names].sort();
 };
 
-/** `sources/` 下每个音源目录声明的依赖：包名 → [{ sourceId, mode }]。 */
+/** `sources/` 下每個音源目錄宣告的依賴：包名 → [{ sourceId, mode }]。 */
 export const sourceDeclaredPackages = (root = ROOT) => {
     const declared = new Map();
     for (const sourceId of listSourceIds(path.join(root, 'sources'))) {
@@ -63,10 +63,10 @@ export const sourceDeclaredPackages = (root = ROOT) => {
 };
 
 /**
- * app.asar 里不放的包名（排好序）：音源自己带着的上游库（`sources/<id>/package.json` 声明的依赖），连同只有它们才用到的
- * 那部分依赖闭包。留下的是宿主要的：根 dependencies 与 optionalDependencies 里音源没声明的、宿主主进程代码 require 的
- * （例如 Spotify 声明了 ws，宿主的 stageApi 也用它），和 `keepNative` 列的原生件（native 做法的包随应用带，经
- * api.native.load 由宿主加载）。按包名比：宿主的闭包里出现过的名字一律不排除，不管哪个版本。
+ * app.asar 裡不放的包名（排好序）：音源自己帶著的上游庫（`sources/<id>/package.json` 宣告的依賴），連同只有它們才用到的
+ * 那部分依賴閉包。留下的是宿主要的：根 dependencies 與 optionalDependencies 裡音源沒宣告的、宿主主程序程式碼 require 的
+ * （例如 Spotify 聲明瞭 ws，宿主的 stageApi 也用它），和 `keepNative` 列的原生件（native 做法的包隨應用帶，經
+ * api.native.load 由宿主載入）。按包名比：宿主的閉包裡出現過的名字一律不排除，不管哪個版本。
  * @param {{ root?: string, keepNative?: (name: string, owners: { sourceId: string, mode: string }[]) => boolean }} [options]
  */
 export const upstreamPackageExclusions = ({ root = ROOT, keepNative = () => true } = {}) => {
@@ -89,5 +89,5 @@ export const upstreamPackageExclusions = ({ root = ROOT, keepNative = () => true
     return [...namesOf(dependencyClosure(sourceRoots, specs, root))].filter((name) => !hostNames.has(name)).sort();
 };
 
-/** electron-builder `files` 里排除一个包（装在 app.asar 的任何一层 node_modules 里都算）的规则。 */
+/** electron-builder `files` 裡排除一個包（裝在 app.asar 的任何一層 node_modules 裡都算）的規則。 */
 export const packageExclusionPattern = (name) => `!**/node_modules/${name}{,/**/*}`;

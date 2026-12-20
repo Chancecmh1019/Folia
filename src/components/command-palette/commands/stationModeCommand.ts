@@ -18,7 +18,7 @@ export const stationModeCommand: CommandPaletteCommand = defineCommand({
     title: 'Radio mode',
     description: 'Switch the mode or scene of the radio on air',
     // Same rule as the Personal FM mode command: no keyword is a space-separated prefix of another.
-    keywords: ['station mode', 'radio scene', '电台场景', '切换电台模式', 'diantai'],
+    keywords: ['station mode', 'radio scene', '電臺場景', '切換電臺模式', 'diantai'],
     icon: Radio,
     surface: fmModeSurface,
     requiresInput: true,

@@ -3,19 +3,19 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 // dev/dedicatus/eslint/sourcePlatforms.mjs
-// 内置平台的 id 和名字，在读 lint 配置时从 sources/*/mod.json 取（D124 用）：加一家平台不用改任何名单。
-// id 是模组 id 和它声明的音源 id；名字是 mod.json 里各语言的名字，去掉末尾的通称（“音乐”“Music”……），
-// 这样“网易云音乐”也拦得住“网易云”。去掉以后太短（拉丁字母不到 3 个、汉字不到 2 个）的用全名，免得拦住普通的词。
-// 受信表（electron/modSystem/builtinSources.cjs）里不随包的行（retired、external）没有目录，只有它们的音源 id 算进来：
-// 接管它们的模组仍用这个 id，宿主照样不该点名。
+// 內建平臺的 id 和名字，在讀 lint 配置時從 sources/*/mod.json 取（D124 用）：加一家平臺不用改任何名單。
+// id 是模組 id 和它宣告的音源 id；名字是 mod.json 裡各語言的名字，去掉末尾的通稱（“音樂”“Music”……），
+// 這樣“網易雲音樂”也攔得住“網易雲”。去掉以後太短（拉丁字母不到 3 個、漢字不到 2 個）的用全名，免得攔住普通的詞。
+// 受信表（electron/modSystem/builtinSources.cjs）裡不隨包的行（retired、external）沒有目錄，只有它們的音源 id 算進來：
+// 接管它們的模組仍用這個 id，宿主照樣不該點名。
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
-/** 名字末尾的通称：不是哪一家平台自己的词。 */
+/** 名字末尾的通稱：不是哪一家平臺自己的詞。 */
 const GENERIC_TAIL = /\s*(?:音乐|音源|Music Source|Music|Source)$/i;
 
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** 不带 i 标志的“不分大小写”：后面那个“不跟小写字母”的判断要分大小写。 */
+/** 不帶 i 標誌的“不分大小寫”：後面那個“不跟小寫字母”的判斷要分大小寫。 */
 const anyCase = text => [...text].map(char => (/[a-z]/i.test(char) ? `[${char.toLowerCase()}${char.toUpperCase()}]` : escapeRegExp(char))).join('');
 
 const distinctivePart = name => {
@@ -25,7 +25,7 @@ const distinctivePart = name => {
 };
 
 /**
- * sources/ 下每个模组的 id、音源 id 和名字。
+ * sources/ 下每個模組的 id、音源 id 和名字。
  * @returns {{ ids: string[], names: string[] }}
  */
 export function readSourcePlatforms(root = REPO) {
@@ -53,8 +53,8 @@ export function readSourcePlatforms(root = REPO) {
 }
 
 /**
- * 认出平台 id 或名字的正则源码（给 esquery 的 `/…/` 用，里面不能有 `/`）。id 和名字都不分大小写、前面不挨着字母；
- * 后面不跟小写字母（`netease`、`NETEASE_X`、`neteaseLogin` 都算，`spotifyish` 不算）。汉字的名字出现就算。
+ * 認出平臺 id 或名字的正則原始碼（給 esquery 的 `/…/` 用，裡面不能有 `/`）。id 和名字都不分大小寫、前面不挨著字母；
+ * 後面不跟小寫字母（`netease`、`NETEASE_X`、`neteaseLogin` 都算，`spotifyish` 不算）。漢字的名字出現就算。
  */
 export function platformWordPattern({ ids, names }) {
     const latin = [...new Set([...ids, ...names.filter(name => /^[\x20-\x7e]+$/.test(name))].map(word => word.toLowerCase()))]

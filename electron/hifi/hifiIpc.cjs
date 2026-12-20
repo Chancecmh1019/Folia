@@ -6,7 +6,7 @@ const { createSenderGuardedHandler } = require('../ipcAccessGuard.cjs');
 const { createHifiError } = require('./hifiErrors.cjs');
 const { sanitizeAudioDevice } = require('./mpvArgs.cjs');
 
-// HiFi 的 IPC 层：只认主窗口的调用并校验每个载荷，把状态推回主窗口，替来源桥向持有 File 的渲染进程要字节。
+// HiFi 的 IPC 層：只認主視窗的呼叫並校驗每個載荷，把狀態推回主視窗，替來源橋向持有 File 的渲染程序要位元組。
 
 const MAX_TEXT_CHARS = 4096;
 const MAX_KEY_CHARS = 256;
@@ -44,7 +44,7 @@ const PUSH_CHANNELS = Object.freeze({
 
 const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isText = value => typeof value === 'string' && value.length <= MAX_TEXT_CHARS;
-// trackKey 是 `${songKey}#${随机}`，songKey 里是任意的曲目 id：只限长度和控制字符。
+// trackKey 是 `${songKey}#${隨機}`，songKey 裡是任意的曲目 id：只限長度和控制字元。
 const isKeyLabel = value => typeof value === 'string'
     && value.length > 0
     && value.length <= MAX_KEY_CHARS
@@ -78,7 +78,7 @@ const validateSource = source => {
     return null;
 };
 
-/** HifiLoadRequest 的校验；不合格时为 null。返回的是只含已知字段的副本。 */
+/** HifiLoadRequest 的校驗；不合格時為 null。返回的是隻含已知欄位的副本。 */
 const validateLoadRequest = request => {
     if (!isPlainObject(request)) return null;
     const { trackKey, songKey, startSec, paused, loopFile } = request;
@@ -91,8 +91,8 @@ const validateLoadRequest = request => {
 };
 
 /**
- * HifiEngineConfig 的校验；不合格时为 null。设备名不像 mpv 列得出的（带 |、引号、$ 这些，或会写文件、跑命令的 ALSA 插件）
- * 换成 'auto'，其余设置照用：存着的旧设备名不该让整条设置下发不了。会话还会再核对一次 mpv 的设备表。
+ * HifiEngineConfig 的校驗；不合格時為 null。裝置名不像 mpv 列得出的（帶 |、引號、$ 這些，或會寫檔案、跑命令的 ALSA 外掛）
+ * 換成 'auto'，其餘設定照用：存著的舊裝置名不該讓整條設定下發不了。會話還會再核對一次 mpv 的裝置表。
  */
 const validateEngineConfig = config => {
     if (!isPlainObject(config)) return null;
@@ -121,7 +121,7 @@ const toUint8Array = data => {
     return null;
 };
 
-/** 渲染端的读回应收成 HifiReadResponse；多给的字节截掉，认不出的一律算 failed。 */
+/** 渲染端的讀回應收成 HifiReadResponse；多給的位元組截掉，認不出的一律算 failed。 */
 const normalizeReadResponse = (response, length) => {
     if (isPlainObject(response) && response.status === 'ok') {
         const data = toUint8Array(response.data);
@@ -132,20 +132,20 @@ const normalizeReadResponse = (response, length) => {
     return { status: 'failed' };
 };
 
-/** macOS 上选中的是 mpv.app 时换成包里的可执行文件。 */
+/** macOS 上選中的是 mpv.app 時換成包裡的執行檔。 */
 const resolvePickedRuntimePath = (picked, platform) => {
     if (platform !== 'darwin' || !/\.app\/?$/i.test(picked)) return picked;
     return path.posix.join(picked.replace(/\/+$/, ''), 'Contents', 'MacOS', 'mpv');
 };
 
-// Windows 上两个分隔符开头的路径：UNC（\\server\share、//server/share）和 \\?\UNC\…、\\.\UNC\… 都走网络，
-// 只放行指向本机盘符的 \\?\C:\…、\\.\C:\…。
+// Windows 上兩個分隔符開頭的路徑：UNC（\\server\share、//server/share）和 \\?\UNC\…、\\.\UNC\… 都走網路，
+// 只放行指向本機磁碟機代號的 \\?\C:\…、\\.\C:\…。
 const WINDOWS_DOUBLE_SEPARATOR = /^[\\/]{2}/;
 const WINDOWS_LOCAL_DEVICE_PATH = /^[\\/]{2}[?.][\\/][A-Za-z]:[\\/]/;
 
 /**
- * 手动 mpv 路径能不能拿去运行：绝对路径、不带控制字符，Windows 上不在网络共享上
- * （UNC / WebDAV 路径也能 stat，执行它就是运行别人机器上的程序）。
+ * 手動 mpv 路徑能不能拿去執行：絕對路徑、不帶控制字元，Windows 上不在網路共享上
+ * （UNC / WebDAV 路徑也能 stat，執行它就是執行別人機器上的程式）。
  */
 const isAllowedRuntimePath = (value, platform) => {
     if (typeof value !== 'string' || value === '' || value.length > MAX_TEXT_CHARS || CONTROL_CHARS.test(value)) return false;
@@ -196,20 +196,20 @@ const registerHifiIpc = ({
     };
 
     /**
-     * 主进程自己从系统文件框拿到的手动 mpv 路径（主进程单独存的一个文件，跨重启保留，通用的 save-settings
-     * 写不到）。渲染端经 configure 只能选用它或清掉它，不能自己指定一个路径让主进程去运行：主窗口里被注入的
-     * 脚本也拿不到执行任意程序的能力。
+     * 主程序自己從系統檔案框拿到的手動 mpv 路徑（主程序單獨存的一個檔案，跨重啟保留，通用的 save-settings
+     * 寫不到）。渲染端經 configure 只能選用它或清掉它，不能自己指定一個路徑讓主程序去執行：主窗口裡被注入的
+     * 指令碼也拿不到執行任意程式的能力。
      */
     let approvedPath = readApprovedPath();
-    /** 检测和拉起实际用的手动路径：null，或 configure 时与 approvedPath 一致的那个。启动时先按已批准的路径测。 */
+    /** 檢測和拉起實際用的手動路徑：null，或 configure 時與 approvedPath 一致的那個。啟動時先按已批准的路徑測。 */
     let manualPath = approvedPath;
-    /** 运行时缓存是按哪个手动路径测出来的；undefined 表示还没测过。 */
+    /** 執行時快取是按哪個手動路徑測出來的；undefined 表示還沒測過。 */
     let detectedFor;
-    /** 正在跑的检测：{ forPath, promise }；顺带的检测（状态查询、拉起、改路径）叠在一起时共用它。 */
+    /** 正在跑的檢測：{ forPath, promise }；順帶的檢測（狀態查詢、拉起、改路徑）疊在一起時共用它。 */
     let detecting = null;
     /** readId → { webContentsId, length, settle } */
     const pendingReads = new Map();
-    /** 上次换成 auto 的设备名：音量一变渲染端就重发设置，同一个名字只记一次。 */
+    /** 上次換成 auto 的裝置名：音量一變渲染端就重發設定，同一個名字只記一次。 */
     let ignoredAudioDevice = null;
 
     const handle = (channel, handler, onUntrusted) => {
@@ -229,7 +229,7 @@ const registerHifiIpc = ({
         }
     };
 
-    // fresh：用户点了重新检测、或刚装完，要一次从现在开始的探测，不接在装之前就开始的那次后面。
+    // fresh：使用者點了重新檢測、或剛裝完，要一次從現在開始的探測，不接在裝之前就開始的那次後面。
     const detect = ({ fresh = false } = {}) => {
         const forPath = manualPath;
         if (!fresh && detecting && detecting.forPath === forPath) return detecting.promise;
@@ -251,8 +251,8 @@ const registerHifiIpc = ({
     };
 
     /**
-     * 渲染端设置里的 mpvPath 换成实际用的手动路径：null 清掉批准，与已批准的路径一模一样才用它，
-     * 别的一律不用（当成 null 去检测，批准留着）。
+     * 渲染端設定裡的 mpvPath 換成實際用的手動路徑：null 清掉批准，與已批准的路徑一模一樣才用它，
+     * 別的一律不用（當成 null 去檢測，批准留著）。
      */
     const effectiveManualPath = requested => {
         if (requested === null) {
@@ -274,7 +274,7 @@ const registerHifiIpc = ({
         return detect();
     };
 
-    /** 给会话拉起 mpv 用：每次重新检测，路径换过、文件删了都能及时知道。 */
+    /** 給會話拉起 mpv 用：每次重新檢測，路徑換過、檔案刪了都能及時知道。 */
     const resolveRuntime = async () => {
         const status = await detect();
         return status?.available && status.path ? { path: status.path, version: status.version ?? null } : null;
@@ -292,7 +292,7 @@ const registerHifiIpc = ({
         }
     };
 
-    // 读请求发给登记这个源的那个渲染进程；它已经没了（窗口重建）就发给现在的主窗口。
+    // 讀請求發給登記這個源的那個渲染程序；它已經沒了（視窗重建）就發給現在的主視窗。
     const resolveReadTarget = ownerId => {
         let owner = null;
         try {
@@ -306,7 +306,7 @@ const registerHifiIpc = ({
         return contents && !contents.isDestroyed() ? contents : null;
     };
 
-    /** 向渲染端要本地源的一段字节；10 秒不回算 failed，目标页面没了算 unknown-source（来源桥会改问新窗口）。 */
+    /** 向渲染端要本地源的一段位元組；10 秒不回算 failed，目標頁面沒了算 unknown-source（來源橋會改問新視窗）。 */
     const requestRead = (ownerId, request) => new Promise(resolve => {
         const target = resolveReadTarget(ownerId);
         if (!target) {
@@ -344,7 +344,7 @@ const registerHifiIpc = ({
 
     handle('hifi:get-runtime-status', () => currentRuntimeStatus(), () => null);
     handle('hifi:detect-runtime', () => detect({ fresh: true }));
-    // 用户在系统文件框里选的路径记成已批准；configure 之后传回同一个路径才真的用它。
+    // 使用者在系統檔案框裡選的路徑記成已批准；configure 之後傳回同一個路徑才真的用它。
     handle('hifi:pick-runtime-path', async () => {
         const win = getMainWindow();
         const options = { properties: ['openFile'] };
@@ -384,7 +384,7 @@ const registerHifiIpc = ({
         manualPath = effective;
         await session.configure({ ...valid, mpvPath: effective });
         if (!changed) return;
-        // 实际用的手动路径变了：当场重测，之后的状态查询和拉起直接用新结果。
+        // 實際用的手動路徑變了：當場重測，之後的狀態查詢和拉起直接用新結果。
         try {
             await detect();
         } catch (error) {
@@ -430,7 +430,7 @@ const registerHifiIpc = ({
         await session.clearNext();
     });
     handle('hifi:get-snapshot', () => session.getSnapshot(), () => null);
-    // Linux 上 PipeWire 报的 mpv 那路流的去向（pipewireProbe.cjs）；别的平台、没有探测器或读不出来时为 null。
+    // Linux 上 PipeWire 報的 mpv 那路流的去向（pipewireProbe.cjs）；別的平臺、沒有探測器或讀不出來時為 null。
     handle('hifi:probe-output', async () => {
         if (platform !== 'linux' || !outputProbe) return null;
         try {
@@ -441,7 +441,7 @@ const registerHifiIpc = ({
         }
     }, () => null);
 
-    // 读回应不看主窗口，只认这次读请求发去的那个页面：窗口重建时旧窗口还在回它手里那个 File 的字节。
+    // 讀回應不看主視窗，只認這次讀請求發去的那個頁面：視窗重建時舊視窗還在回它手裡那個 File 的位元組。
     ipcMain.handle(READ_RESULT_CHANNEL, (event, readId, response) => {
         if (typeof readId !== 'string') throw createHifiError('INVALID_REQUEST', 'read-result');
         const read = pendingReads.get(readId);

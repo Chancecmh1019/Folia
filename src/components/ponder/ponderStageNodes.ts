@@ -1,36 +1,36 @@
 // src/components/ponder/ponderStageNodes.ts
-// 教程层各子层把自己的 DOM 节点登记到这里，时间线直接对着这些节点写属性。
+// 教程層各子層把自己的 DOM 節點登記到這裡，時間線直接對著這些節點寫屬性。
 //
-// 走一个可变的登记表而不是一层层传 ref，是因为时间线要按 step.id / 锚点名去找演员，
-// 而演员分散在骨架层、字幕层、光标层里；这张表是它们之间唯一的接触面。
+// 走一個可變的登記表而不是一層層傳 ref，是因為時間線要按 step.id / 錨點名去找演員，
+// 而演員分散在骨架層、字幕層、游標層裡；這張表是它們之間唯一的接觸面。
 
 export type PonderSurfaceStateNode = { node: HTMLElement; replaces: boolean | string };
 
 export type PonderStageNodes = {
-    /** 光标本体，时间线对它写 x/y。 */
+    /** 游標本體，時間線對它寫 x/y。 */
     cursor: HTMLElement | null;
-    /** 按下时扩散的那个圈。 */
+    /** 按下時擴散的那個圈。 */
     cursorRing: HTMLElement | null;
-    /** 字幕：一个 caption 步骤一个节点，预渲染在 opacity 0。 */
+    /** 字幕：一個 caption 步驟一個節點，預渲染在 opacity 0。 */
     captions: Map<string, HTMLElement>;
-    /** 按键胶片：一个 keypress 步骤一个节点。 */
+    /** 按鍵膠片：一個 keypress 步驟一個節點。 */
     keyChips: Map<string, HTMLElement>;
-    /** 骨架框本身，按锚点名索引。startsHidden 的框由 reveal 步骤对着它写 opacity。 */
+    /** 骨架框本身，按錨點名索引。startsHidden 的框由 reveal 步驟對著它寫 opacity。 */
     boxes: Map<string, HTMLElement>;
-    /** 骨架框的高亮填充，按锚点名索引。 */
+    /** 骨架框的高亮填充，按錨點名索引。 */
     highlights: Map<string, HTMLElement>;
-    /** 聚焦框：画面上唯一的那个描边框，时间线对它写位置、大小、圆角和透明度。 */
+    /** 聚焦框：畫面上唯一的那個描邊框，時間線對它寫位置、大小、圓角和透明度。 */
     frame: HTMLElement | null;
-    /** 聚焦框上的名字标签，按锚点名索引；框走到哪个锚点，就亮哪一个。 */
+    /** 聚焦框上的名字標籤，按錨點名索引；框走到哪個錨點，就亮哪一個。 */
     frameTags: Map<string, HTMLElement>;
     /**
-     * synthetic surface 的操作结果层，先按锚点名、再按 state 名索引。
-     * replaces 决定时间线揭开它的时候要不要把上一层淡出，见 PonderSurfaceStateLayer。
+     * synthetic surface 的操作結果層，先按錨點名、再按 state 名索引。
+     * replaces 決定時間線揭開它的時候要不要把上一層淡出，見 PonderSurfaceStateLayer。
      */
     surfaceStates: Map<string, Map<string, PonderSurfaceStateNode>>;
-    /** 时间线上当前这一章的填充，时间线每帧写它的 scaleX。 */
+    /** 時間線上當前這一章的填充，時間線每幀寫它的 scaleX。 */
     progressFill: HTMLElement | null;
-    /** 当前这一章的关键帧点，按序号索引；走过的靠 data-done 属性标记。 */
+    /** 當前這一章的關鍵幀點，按序號索引；走過的靠 data-done 屬性標記。 */
     ticks: (HTMLElement | null)[];
 };
 

@@ -75,9 +75,9 @@ export const usePlayerPanelModel = ({
     const displayCoverUrl = usePlaybackStore(selectDisplayCoverUrl);
     const displayLyrics = traditionalDisplayLyrics(usePlaybackStore(selectDisplayLyrics));
 
-    // 冗余但保留的订阅：`omni.isSongLiked` 走 getState 读账号 store，读不到变化。今天 App 已经
-    // 订阅了整张 accounts 表，所以这里其实总会被重渲染带到；
-    // 万一哪天那条链断了，这一行仍能保证收藏成功后心形当场更新。取值没有用处。
+    // 冗餘但保留的訂閱：`omni.isSongLiked` 走 getState 讀賬號 store，讀不到變化。今天 App 已經
+    // 訂閱了整張 accounts 表，所以這裡其實總會被重渲染帶到；
+    // 萬一哪天那條鏈斷了，這一行仍能保證收藏成功後心形當場更新。取值沒有用處。
     const currentSongProviderId = getOnlineProviderIdForSong(currentSong);
     useOnlineProviderAccountStore(state => (
         currentSongProviderId ? state.accounts[currentSongProviderId]?.likedSongIds : undefined

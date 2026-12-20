@@ -1,37 +1,37 @@
 import type { PonderRelativeRect } from '../../../../types/ponder';
 
 // src/components/ponder/surfaces/library/gridView.geometry.ts
-// gridView.surface.tsx 画的那几张合成界面的尺寸。坐标系一律是「所属容器的 0..1」。
-// 界面用 relativeRectStyle 把一条记录翻成定位，教程的 relative 锚点原样引用同一条记录：
-// 两边各写一遍百分比必然走散，高亮框就会落在画出来的元素旁边。
+// gridView.surface.tsx 畫的那幾張合成介面的尺寸。座標系一律是「所屬容器的 0..1」。
+// 介面用 relativeRectStyle 把一條記錄翻成定位，教程的 relative 錨點原樣引用同一條記錄：
+// 兩邊各寫一遍百分比必然走散，高亮框就會落在畫出來的元素旁邊。
 
 /**
- * 海报墙右下角那颗操作按钮，坐标系是 page。
+ * 海報牆右下角那顆操作按鈕，座標系是 page。
  *
- * 它和播放页那颗侧边手柄是同一个手势（都走 SlideActionButton 或它的同形实现），
- * 所以画法也照那边：按钮贴右下角，背后一条向左的滑轨画成虚线 —— 它在那里，只是没显出来。
+ * 它和播放頁那顆側邊手柄是同一個手勢（都走 SlideActionButton 或它的同形實現），
+ * 所以畫法也照那邊：按鈕貼右下角，背後一條向左的滑軌畫成虛線 —— 它在那裡，只是沒顯出來。
  */
 export const GRID_ACTION_BUTTON_GEOMETRY = {
     shelf: { left: 0.06, right: 0.06, top: 0.12, bottom: 0.26 },
     button: { right: 0.05, bottom: 0.07, width: 0.07, square: true },
     track: { right: 0.05, bottom: 0.07, width: 0.32, height: 0.135 },
-    /** 滑轨左端那枚图标要停在轨道**里**：right 比轨道左沿再往里收一点点。 */
+    /** 滑軌左端那枚圖示要停在軌道**裡**：right 比軌道左沿再往裡收一點點。 */
     trackEnd: { right: 0.31, bottom: 0.082, width: 0.055, square: true },
     listPanel: { right: 0.04, top: 0.08, width: 0.30, bottom: 0.06 },
     filterBar: { left: 0.22, right: 0.22, top: 0.06, height: 0.10 },
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 集合页那片网格里的卡片，坐标系是 page。
+ * 集合頁那片網格里的卡片，座標系是 page。
  *
- * 编辑模式和「手动匹配歌曲信息」共用这一张：两件事讲的都是同一张卡上按钮的增减，
- * 各画一份只会让两边的卡长得不一样。
+ * 編輯模式和「手動匹配歌曲資訊」共用這一張：兩件事講的都是同一張卡上按鈕的增減，
+ * 各畫一份只會讓兩邊的卡長得不一樣。
  */
 export const GRID_VIEW_CARDS_GEOMETRY = {
     cards: { left: 0.06, right: 0.06, top: 0.16, bottom: 0.16 },
-    /** 相对 cards：中间那张。 */
+    /** 相對 cards：中間那張。 */
     card: { left: 0.36, top: 0, width: 0.28, height: 1 },
-    /** 以下都相对 card。 */
+    /** 以下都相對 card。 */
     title: { left: 0.08, right: 0.20, bottom: 0.30, height: 0.07 },
     pencil: { right: 0.06, bottom: 0.295, width: 0.12, square: true },
     actions: { left: 0.12, right: 0.12, bottom: 0.07, height: 0.14 },
@@ -39,9 +39,9 @@ export const GRID_VIEW_CARDS_GEOMETRY = {
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 信息面板底部那一列来源专属动作，坐标系是那一列自身。
+ * 資訊面板底部那一列來源專屬動作，座標系是那一列自身。
  *
- * 最后一颗是删除，红的。它和上面几颗长得一样只差颜色，这正是要单独讲的理由。
+ * 最後一顆是刪除，紅的。它和上面幾顆長得一樣只差顏色，這正是要單獨講的理由。
  */
 export const LOCAL_FOLDER_ACTIONS_GEOMETRY = {
     playAll: { left: 0.04, right: 0.04, top: 0.04, height: 0.15 },
@@ -51,7 +51,7 @@ export const LOCAL_FOLDER_ACTIONS_GEOMETRY = {
     remove: { left: 0.04, right: 0.04, top: 0.76, height: 0.15 },
 } satisfies Record<string, PonderRelativeRect>;
 
-/** 曲目列表侧板，坐标系是那块面板。排序那两颗只在本地文件夹里出现。 */
+/** 曲目列表側板，座標系是那塊面板。排序那兩顆只在本地資料夾裡出現。 */
 export const LOCAL_TRACK_LIST_GEOMETRY = {
     header: { left: 0.04, right: 0.04, top: 0.03, height: 0.09 },
     direction: { left: 0.05, top: 0.035, width: 0.085, square: true },

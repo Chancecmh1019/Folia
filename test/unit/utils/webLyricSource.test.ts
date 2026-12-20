@@ -3,7 +3,7 @@ import { currentWebLyricTimeSec } from '@/utils/webLyricSource';
 import type { WebLyricClock } from '@/types/webLyricSource';
 
 // test/unit/utils/webLyricSource.test.ts
-// 通用时钟外推：播放中按墙钟推进、暂停冻结、有时长则夹取。
+// 通用時鐘外推：播放中按牆鍾推進、暫停凍結、有時長則夾取。
 
 describe('currentWebLyricTimeSec', () => {
     const base: WebLyricClock = { positionSec: 10, durationSec: 200, anchoredAtMs: 1000, playing: true };

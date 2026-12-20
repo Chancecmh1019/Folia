@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 // test/unit/analysis/vocalStemRun.test.ts
-// 雾笺's vocal envelope as a task on the track's stem run (analysis/vocalStemRun.ts), beside the drum
+// 霧箋's vocal envelope as a task on the track's stem run (analysis/vocalStemRun.ts), beside the drum
 // hits': a track whose hits are stored is separated again for the voice alone, the hits untouched;
 // from the playhead on when switched to mid-track; joining the drums' run mid-way without running
 // the track twice, and let go with the drums carrying on.
@@ -66,7 +66,7 @@ const { getVocalEnvelope } = await import('@/services/analysis/vocalEnvelope');
 const { loadTrackVocalEnvelope, releaseTrackVocals, vocalSegmentAt } = await import('@/services/analysis/vocalStemRun');
 const { stemWholeFrom } = await import('@/services/analysis/stemPass');
 
-/** 雾笺's ask: the drum hits and the voice, side by side, as beatFxSource.ts asks them. */
+/** 霧箋's ask: the drum hits and the voice, side by side, as beatFxSource.ts asks them. */
 const both = (key: string, bytes: () => Promise<ArrayBuffer | null>, options: { at?: () => number; seconds?: number } = {}) =>
     Promise.all([loadTrackDrumHits(key, bytes), loadTrackVocalEnvelope(key, bytes, options)]).then(([hits]) => hits);
 
@@ -186,7 +186,7 @@ describe('the vocal envelope on the stem run', () => {
         const through = store.get(`${DRUM_HITS_PREFIX}through`) as { drumEnergy: Float32Array };
         const whole = runHtdemucsGpu.mock.calls.length;
 
-        // 时计 separating; after 30 segments the picture switches to 雾笺, the playhead at 5 s.
+        // 時計 separating; after 30 segments the picture switches to 霧箋, the playhead at 5 s.
         runHtdemucsGpu.mockClear();
         let joined: Promise<unknown> | null = null;
         runHtdemucsGpu.mockImplementation(async (left: Float32Array, right: Float32Array) => {
@@ -220,7 +220,7 @@ describe('the vocal envelope on the stem run', () => {
         const through = store.get(`${DRUM_HITS_PREFIX}back`) as { drumEnergy: Float32Array };
         const whole = runHtdemucsGpu.mock.calls.length;
 
-        // 雾笺 separating with the voice; after 30 segments back to 时计, then a second 时计 caller at once.
+        // 霧箋 separating with the voice; after 30 segments back to 時計, then a second 時計 caller at once.
         runHtdemucsGpu.mockClear();
         const joined: Promise<unknown>[] = [];
         runHtdemucsGpu.mockImplementation(async (left: Float32Array, right: Float32Array) => {

@@ -1,7 +1,7 @@
 // src/utils/hexCardFalloff.ts
-// 六边形卡片距离衰减的两个下限（缩放、不透明度）的出厂值与可调范围。网格的 hexCardTransform 拿它们
-// 当默认值，网格外观设置的 store 与设置页拿它们做夹取和「恢复默认」——后两者不能 import 网格 suite，
-// 所以这几个常量单独放在这里。
+// 六邊形卡片距離衰減的兩個下限（縮放、不透明度）的出廠值與可調範圍。網格的 hexCardTransform 拿它們
+// 當預設值，網格外觀設定的 store 與設定頁拿它們做夾取和「恢復預設」——後兩者不能 import 網格 suite，
+// 所以這幾個常量單獨放在這裡。
 
 export const HEX_CARD_MIN_SCALE_DEFAULT = 0.45;
 export const HEX_CARD_MIN_OPACITY_DEFAULT = 0.4;

@@ -15,7 +15,7 @@ const openHelp = async (page: Page) => {
         localStorage.setItem('folia_app_language', 'en');
         localStorage.setItem('static_mode', 'true');
         localStorage.setItem(guideKey, version);
-        // 记下 window.open 打开的地址，不真的开新页。
+        // 記下 window.open 開啟的地址，不真的開新頁。
         const opened: string[] = [];
         (window as unknown as { __opened: string[] }).__opened = opened;
         window.open = ((url?: string | URL) => {

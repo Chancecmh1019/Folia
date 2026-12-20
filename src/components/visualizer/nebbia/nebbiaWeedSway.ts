@@ -1,15 +1,15 @@
 // src/components/visualizer/nebbia/nebbiaWeedSway.ts
-// 舞潮踏拍的水草一项（nebbiaAquarium.ts 每帧调）：水草梢的横向偏移是一个欠阻尼的弹簧，每拍推一下（左右交替），
-// 摇过去再弹回来、慢慢停。每拍直接换成新的摆动速度，不和上一下叠加（反着叠会互相抵掉、那一拍看不出），位置照旧连续，不会跳。着色器从根到梢按高度取弹簧前 0–0.15 秒的位置，
-// 梢比根晚到，看起来是一道从根往上传的波；所以这里留着最近 0.15 秒每 1/120 秒的位置。
+// 舞潮踏拍的水草一項（nebbiaAquarium.ts 每幀調）：水草梢的橫向偏移是一個欠阻尼的彈簧，每拍推一下（左右交替），
+// 搖過去再彈回來、慢慢停。每拍直接換成新的擺動速度，不和上一下疊加（反著疊會互相抵掉、那一拍看不出），位置照舊連續，不會跳。著色器從根到梢按高度取彈簧前 0–0.15 秒的位置，
+// 梢比根晚到，看起來是一道從根往上傳的波；所以這裡留著最近 0.15 秒每 1/120 秒的位置。
 
-/** 弹簧：约每秒摆 2 下，阻尼比 0.3。 */
+/** 彈簧：約每秒擺 2 下，阻尼比 0.3。 */
 const OMEGA = 2 * Math.PI * 2;
 const DAMP = 2 * 0.3 * OMEGA;
-/** 推一下给的速度：一下满力的推，最大偏到约 ±1。 */
+/** 推一下給的速度：一下滿力的推，最大偏到約 ±1。 */
 const KICK_V = OMEGA * 1.25;
 const STEP = 1 / 120;
-/** 历史：着色器取现在、0.05、0.1、0.15 秒前（每隔 SPACING 步）。 */
+/** 歷史：著色器取現在、0.05、0.1、0.15 秒前（每隔 SPACING 步）。 */
 const SPACING = 6;
 const HISTORY = SPACING * 3 + 1;
 
@@ -21,13 +21,13 @@ export class NebbiaWeedSway {
     private readonly history = new Float32Array(HISTORY);
     private head = 0;
 
-    /** 推一下：amount 是这一拍的力度乘强度（0..2）。 */
+    /** 推一下：amount 是這一拍的力度乘強度（0..2）。 */
     kick(amount: number) {
         this.side = -this.side;
         this.v = this.side * amount * KICK_V;
     }
 
-    /** 走 dt 秒（暂停时 0），把现在、0.05、0.1、0.15 秒前的位置写进 out。 */
+    /** 走 dt 秒（暫停時 0），把現在、0.05、0.1、0.15 秒前的位置寫進 out。 */
     step(dt: number, out: Float32Array) {
         this.carry += Math.min(dt, 0.1);
         while (this.carry >= STEP) {

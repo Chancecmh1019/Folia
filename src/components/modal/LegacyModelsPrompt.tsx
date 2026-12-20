@@ -5,7 +5,7 @@ import ThemedDialog from '../shared/ThemedDialog';
 
 // src/components/modal/LegacyModelsPrompt.tsx
 // Asks once whether to delete the old automix models in the folder an earlier version (up to 0.7.20)
-// let the listener choose (模型目录). The models ship with the app now and those files are never read
+// let the listener choose (模型目錄). The models ship with the app now and those files are never read
 // again; the app's own download folder is cleaned without asking (electron/main.cjs), but this one is
 // the listener's, so it is theirs to say.
 //

@@ -24,8 +24,8 @@ import {
 } from '@/library/suites/bravais/bravaisLook';
 
 // test/unit/library/bravais/bravaisLook.test.ts
-// 透光（B6b③，设计稿 §11）的纯规则：三档下 slot 是什么、窗是插入的结构位（rank→slot 跳过它、k 单调、起点不落在窗上）、
-// 换挡只翻开窗 / 关窗与内容挪了的 slot、外观动作的换挡、遮挡上报的取值。
+// 透光（B6b③，設計稿 §11）的純規則：三檔下 slot 是什麼、窗是插入的結構位（rank→slot 跳過它、k 單調、起點不落在窗上）、
+// 換擋只翻開窗 / 關窗與內容挪了的 slot、外觀動作的換擋、遮擋上報的取值。
 
 const metrics = { cellSize: 128, gap: 8 };
 const items = (prefix: string, count: number): BravaisItem[] => Array.from({ length: count }, (_, index) => ({
@@ -60,10 +60,10 @@ describe('look rules', () => {
 
     it('tells windows from bare wall for empty slots', () => {
         expect(resolveEmptySlotKind('partial', true, 'infinite')).toBe('window');
-        // 无限墙没有内容只会是还没加载到：画空画框，免得整面墙透成一片。
+        // 無限牆沒有內容只會是還沒載入到：畫空畫框，免得整面牆透成一片。
         expect(resolveEmptySlotKind('partial', false, 'infinite')).toBe('wall');
         expect(resolveEmptySlotKind('clear', false, 'infinite')).toBe('wall');
-        // 有限墙剩下的空 slot 在透明档也是窗。
+        // 有限牆剩下的空 slot 在透明檔也是窗。
         expect(resolveEmptySlotKind('partial', false, 'finite')).toBe('window');
         expect(resolveEmptySlotKind('clear', false, 'finite')).toBe('window');
         expect(resolveEmptySlotKind('solid', false, 'finite')).toBe('wall');
@@ -103,7 +103,7 @@ describe('look rules', () => {
         expect(occludesPlayerFor('clear')).toBe(false);
     });
 
-    // 2026-10-09：透明的缝也是透光处——实色墙 + 透明缝不算完全遮挡，visualizer 不能卸载；墙后画面的开关只在透着时报。
+    // 2026-10-09：透明的縫也是透光處——實色牆 + 透明縫不算完全遮擋，visualizer 不能解除安裝；牆後畫面的開關只在透著時報。
     it('counts a clear seam as a way through to the player', () => {
         expect(occludesPlayerFor('solid', true)).toBe(false);
         expect(occludesPlayerFor('solid', false)).toBe(true);
@@ -130,7 +130,7 @@ describe('windows are inserted structural slots', () => {
                 expect(face.kind).toBe('content');
             }
         });
-        // 块内的非窗 slot 按序号依次拿到连续的条目（插入，不替换）。
+        // 塊內的非窗 slot 按序號依次拿到連續的條目（插入，不替換）。
         const indices = content.map(slot => Number(resolveSlotItem(display, slot)!.key.slice(1)));
         indices.slice(1).forEach((index, at) => expect(index).toBe(indices[at] + 1));
     });
@@ -157,7 +157,7 @@ describe('windows are inserted structural slots', () => {
         expect(start.row).toBe(-2);
         expect(isReservedSlot(3, -2, start.slotIndex, 6)).toBe(false);
         expect(resolveSlotItem(display, getWallSlot(start.column, start.row, start.slotIndex, metrics)!)?.key).toBe('t0');
-        // 非窗的起点原样保留。
+        // 非窗的起點原樣保留。
         const kept = slots.find(slot => !isReservedSlot(3, -2, slot.slotIndex, 6))!;
         expect(resolveStartSlotKey(kept.key, 6)).toBe(kept.key);
     });
@@ -180,9 +180,9 @@ describe('changing the look flips only what changed', () => {
         const changes = diffDisplays(before, after, field());
         const opened = changes.filter(change => change.from !== 'window' && change.to === 'window');
         expect(opened).toHaveLength(4);
-        // 原来的窗不动，不翻。
+        // 原來的窗不動，不翻。
         changes.filter(change => change.from === 'window').forEach(change => expect(change.to).toBe('window'));
-        // 翻的只有面变了的 slot（开窗的，加上内容因跳过窗位而挪了的）。
+        // 翻的只有面變了的 slot（開窗的，加上內容因跳過窗位而挪了的）。
         changes.forEach((change) => {
             const flips = change.from !== change.to;
             expect(flips).toBe(resolveSlotFace(before, change.slot).item?.key !== resolveSlotFace(after, change.slot).item?.key

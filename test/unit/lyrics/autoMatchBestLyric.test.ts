@@ -542,7 +542,7 @@ describe('autoMatchBestLyric', () => {
         expect(searchKugouLyricsMock).not.toHaveBeenCalled();
     });
 
-    // 中-2（维护者定）：本地歌、「自动使用最佳歌词」关、没有已选身份 → 只问一个源，同一套打分，不跨源、不挑逐字、不探 AMLL。
+    // 中-2（維護者定）：本地歌、「自動使用最佳歌詞」關、沒有已選身份 → 只問一個源，同一套打分，不跨源、不挑逐字、不探 AMLL。
     describe('asking one source only', () => {
         const qqSong = {
             id: 201,
@@ -1025,7 +1025,7 @@ describe('autoMatchBestLyric', () => {
             resetArtistAliasCache();
             hadMember = 'getArtistAliases' in lyricsOfQq();
             original = lyricsOfQq().getArtistAliases;
-            // QQ lists 天门 as てんもん (the alias calibration of #1395), not as TENMON.
+            // QQ lists 天門 as てんもん (the alias calibration of #1395), not as TENMON.
             aliases = vi.fn(async () => ({ 'tenmon-1': ['てんもん'] }));
             lyricsOfQq().getArtistAliases = aliases;
             cloudSearchMock.mockResolvedValue({ result: { songs: [] } });
@@ -1886,6 +1886,18 @@ describe('autoMatchBestLyric', () => {
             const result = await autoMatchBestLyric(song.name, 'YOASOBI', 200000, { searchAlias: alias });
             expect(result).toMatchObject({ source: 'qq', id: 201 });
             expect(alias).toHaveBeenCalledOnce();
+        });
+
+        it('retries QQ with a localized artist on a YouTube Music recording with the same title', async () => {
+            const song = { id: 'm9SMT5ipbxk', name: 'Lemon', durationMs: 214000,
+                artists: [{ id: '', name: 'Kenshi Yonezu' }], album: { id: '', name: '' },
+                sourceRef: { kind: 'online' as const, providerId: 'ytm', mediaId: 'm9SMT5ipbxk' } };
+            const searchAlias = async () => ({ song, title: 'Lemon', artist: '米津玄師' });
+            searchQQLyricsMock.mockImplementation(async query => query.includes('米津玄師')
+                ? [qqSong('Lemon', '米津玄師', 214100)] : []);
+            fetchQQLyricsMock.mockResolvedValue(createLyrics(true));
+            await expect(autoMatchBestLyric(song.name, 'Kenshi Yonezu', song.durationMs, { searchAlias, automaticSourceMode: 'qq-only' }))
+                .resolves.toMatchObject({ source: 'qq', id: 201, lyrics: { isWordByWord: true } });
         });
 
         it('uses a YouTube Music Japanese alias without taking a live, cover or unknown-duration candidate', async () => {

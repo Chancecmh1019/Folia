@@ -137,7 +137,7 @@ export const isLocalSongLyricSearchStopped = async (song: LocalSong): Promise<bo
 const prepareLocalSongLyricMatch = async (song: LocalSong): Promise<PreparedLocalLyricMatch | null> => {
     // The lyric switch off: no lyric source is asked at all.
     if (!useLocalLibrarySettingsStore.getState().autoMatchLyrics) return null;
-    // 用户标记的纯音乐不再自动匹配。下面的写回带 skipIfMarkedPureMusic：匹配途中才标上的，写回时在事务里按库里的最新记录放弃。
+    // 使用者標記的純音樂不再自動匹配。下面的寫回帶 skipIfMarkedPureMusic：匹配途中才標上的，寫回時在事務裡按庫裡的最新記錄放棄。
     if (song.markedPureMusic || (song.matchedIsPureMusic && !shouldRefreshLocalSongLyricsFromMetadata(song))) {
         return null;
     }

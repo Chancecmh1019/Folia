@@ -325,7 +325,7 @@ export const planVocalExit = (
     // it - so every moment under it is equally painless AS AN EDIT, and ranking them by depth answers a
     // question already answered. What separates them is what comes AFTER: a rest at 3.95s and one at
     // 5.20s are both silent, and choosing the first deletes every word sung in between. The listener's
-    // phrase for that is 吞了一句歌词.
+    // phrase for that is 吞了一句歌詞.
     //
     // This does not re-open the free-versus-snapped result. That measured a snapped cut landing on a
     // -12dB moment where the free search found -28dB, and -12dB is not under the threshold at all - it
@@ -582,7 +582,7 @@ export const planStemHandover = (
     // a deadline on behalf of a voice that never arrives. Measured: a 6.57s window against a track whose
     // first section starts at 8.19s, with the outgoing singer faded from 1.99s to 4.41s and her last held
     // note, which begins at 5.32s, pushed to silence under a fader with nothing else moving. The
-    // listener's word for that is 压音, and the whole of it was spent making room for nobody.
+    // listener's word for that is 壓音, and the whole of it was spent making room for nobody.
     const noOneWaiting = incoming.sings === false;
     const entry = noOneWaiting ? windowSec : Math.min(windowSec - 0.6, swap + inBar);
     // `windowSec - 0.4` says nothing should still be moving as the window closes, a statement about a

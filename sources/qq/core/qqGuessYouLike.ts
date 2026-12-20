@@ -5,10 +5,10 @@ import { normalizeQqSong } from './qqNormalize';
 import { hasUsableQqSession, requestQq } from './qqTransport';
 
 // sources/qq/core/qqGuessYouLike.ts
-// 猜你喜欢（QQ 的电台 99）作为 QQ 的额外电台（station）：电台页多一张卡，点了开 FM；FM 模式选择器在它播的时候
-// 换成它自己的「听歌模式」。手机上排的探索、默认、熟悉对上同名的模式，下面那一格（R&B、助眠、动感 DJ……）当场景，
-// 场景的 id 就是模式的 poolId。取歌只带 poolId，不写账号的模式设置；模式选择只在内存里，换台、FM 结束、重开都回默认。
-// 默认模式照官方 Android 带 pool 1000 取歌；认不出的模式、或按 pool 取不到时读 `/user/guess-you-like` 的默认一批。
+// 猜您喜歡（QQ 的電臺 99）作為 QQ 的額外電臺（station）：電臺頁多一張卡，點了開 FM；FM 模式選擇器在它播的時候
+// 換成它自己的「聽歌模式」。手機上排的探索、預設、熟悉對上同名的模式，下面那一格（R&B、助眠、動感 DJ……）當場景，
+// 場景的 id 就是模式的 poolId。取歌只帶 poolId，不寫賬號的模式設定；模式選擇只在記憶體裡，換臺、FM 結束、重開都回預設。
+// 預設模式照官方 Android 帶 pool 1000 取歌；認不出的模式、或按 pool 取不到時讀 `/user/guess-you-like` 的預設一批。
 
 export const QQ_GUESS_YOU_LIKE_STATION = 'guess-you-like';
 
@@ -16,8 +16,8 @@ const FAMILIAR_NAME = '熟悉';
 const EXPLORE_NAME = '探索';
 const OTHER_CATEGORY = 'qq-other';
 const SUGGESTED_CATEGORY = 'qq-suggested';
-// 场景照默认私人 FM 目录的样子分成情绪、场景、曲风、语种几行，名字对不上的放「其他」；同一行里还是手机给的顺序。
-// 名字取自手机上的那一格，比对时不分大小写、不看空格。行名是模组自己的文字（fm.category.*）。
+// 場景照預設私人 FM 目錄的樣子分成情緒、場景、曲風、語種幾行，名字對不上的放「其他」；同一行裡還是手機給的順序。
+// 名字取自手機上的那一格，比對時不分大小寫、不看空格。行名是模組自己的文字（fm.category.*）。
 const SCENE_ROWS: { id: string; names: string[] }[] = [
     { id: 'mood', names: ['深夜emo', '放松', '提神'] },
     { id: 'activity', names: ['宅家', '助眠', '暴汗时刻', '专注', '放假', '散步', '旅行', '起床', '通勤'] },
@@ -39,17 +39,17 @@ type QqFmMode = 'DEFAULT' | 'FAMILIAR' | 'EXPLORE' | 'SCENE_RCMD';
 const modesOf = (ids: readonly QqFmMode[]) => personalFmModes(ids, id => qqTextKey(`fm.mode.${id}`));
 const sceneKey = (name: string): string => name.toLowerCase().replace(/\s+/g, '');
 const ROW_OF_SCENE = new Map(SCENE_ROWS.flatMap(row => row.names.map(name => [sceneKey(name), row.id] as const)));
-// 目录里的名字可能带「模式」（「探索模式」），比对时去掉。
+// 目錄裡的名字可能帶「模式」（「探索模式」），比對時去掉。
 const modeNameOf = (entry: any): string => (typeof entry?.name === 'string' ? entry.name.trim().replace(/模式$/, '') : '');
 const CATALOG_TTL_MS = 10 * 60_000;
 
 interface QqStationPools { familiar?: string; explore?: string }
 interface QqStationCatalog { catalog: FoliumSourceFmCatalog; pools: QqStationPools; cover?: string }
 
-// 模式选择器和命令面板的标签用电台自己的名字：「猜你喜欢模式」。
+// 模式選擇器和命令面板的標籤用電臺自己的名字：「猜您喜歡模式」。
 const stationName = () => qqTextKey('guessYouLike.name');
 
-/** 只有默认一种模式：读不到目录（旧后端、读失败）时电台照样能放默认的一批。 */
+/** 只有預設一種模式：讀不到目錄（舊後端、讀失敗）時電臺照樣能放預設的一批。 */
 const defaultOnly = (): QqStationCatalog => ({
     catalog: { name: stationName(), modes: modesOf(['DEFAULT']), scenes: [], categories: [] },
     pools: {},
@@ -57,14 +57,14 @@ const defaultOnly = (): QqStationCatalog => ({
 
 let catalogTask: Promise<QqStationCatalog> | null = null;
 let catalogAt = 0;
-// 为卡片封面读的那一批默认歌：猜你喜欢是动态推荐，封面用它第一首的图；点卡片开播（默认模式）时先放这一批，
-// 不白白多耗一批。只留几分钟，过了就不用。
+// 為卡片封面讀的那一批預設歌：猜您喜歡是動態推薦，封面用它第一首的圖；點卡片開播（預設模式）時先放這一批，
+// 不白白多耗一批。只留幾分鐘，過了就不用。
 const COVER_BATCH_TTL_MS = 5 * 60_000;
 let coverBatch: { songs: FoliumSourceSong[]; at: number } | null = null;
-// 清掉的次数：清掉之前就在路上的封面那一批，回来时不再记下（不让上一个账号的歌留给下一个账号）。
+// 清掉的次數：清掉之前就在路上的封面那一批，回來時不再記下（不讓上一個賬號的歌留給下一個賬號）。
 let generation = 0;
 
-/** 换账号、登出时清掉：模式目录和封面那一批都跟着账号。 */
+/** 換賬號、登出時清掉：模式目錄和封面那一批都跟著賬號。 */
 export const clearQqGuessYouLikeCatalog = (): void => {
     generation += 1;
     catalogTask = null;
@@ -83,7 +83,7 @@ const readCatalog = async (): Promise<QqStationCatalog> => {
     const pools: QqStationPools = {};
     let cover: string | undefined;
     let defaultCover: string | undefined;
-    // 上排先认：熟悉、探索变成同名模式，它们的 pool 不再在场景里出现第二次（推荐那一格常常就是它们）。
+    // 上排先認：熟悉、探索變成同名模式，它們的 pool 不再在場景裡出現第二次（推薦那一格常常就是它們）。
     const seen = new Set<string>();
     for (const entry of listOf(answer?.primaryModes)) {
         const name = modeNameOf(entry);
@@ -95,7 +95,7 @@ const readCatalog = async (): Promise<QqStationCatalog> => {
         else if (name === EXPLORE_NAME && !pools.explore) { pools.explore = pool; seen.add(pool); }
     }
     const others = listOf(answer?.primaryModes).filter(entry => ![FAMILIAR_NAME, EXPLORE_NAME, '默认'].includes(modeNameOf(entry)));
-    // 场景按名字分行（上排其余的模式也算场景）；手机给的建议另排一行，和场景重复的不再出现，去完是空的就没有这一行。
+    // 場景按名字分行（上排其餘的模式也算場景）；手機給的建議另排一行，和場景重複的不再出現，去完是空的就沒有這一行。
     const scenes: FoliumSourceFmCatalog['scenes'] = [];
     const add = (entries: any[], categoryOf: (name: string) => string) => {
         for (const entry of entries) {
@@ -109,7 +109,7 @@ const readCatalog = async (): Promise<QqStationCatalog> => {
     add([...listOf(answer?.scenes), ...others], name => ROW_OF_SCENE.get(sceneKey(name)) ?? OTHER_CATEGORY);
     add(listOf(answer?.recommended), () => SUGGESTED_CATEGORY);
     const rows = [...SCENE_ROWS, OTHER_ROW, SUGGESTED_ROW].filter(row => scenes.some(scene => scene.category === row.id));
-    // 选择器按目录里场景的先后排；先按行排好，同一行里保持原来的顺序。
+    // 選擇器按目錄裡場景的先後排；先按行排好，同一行裡保持原來的順序。
     scenes.sort((a, b) => rows.findIndex(row => row.id === a.category) - rows.findIndex(row => row.id === b.category));
     const modes = modesOf([
         'DEFAULT',
@@ -130,7 +130,7 @@ const readCatalog = async (): Promise<QqStationCatalog> => {
     };
 };
 
-/** 模式目录，十分钟内共用一份。读不到就只有默认：电台照样能放，只是不能换模式。 */
+/** 模式目錄，十分鐘內共用一份。讀不到就只有預設：電臺照樣能放，只是不能換模式。 */
 const stationCatalog = (): Promise<QqStationCatalog> => {
     if (!catalogTask || Date.now() - catalogAt > CATALOG_TTL_MS) {
         catalogAt = Date.now();
@@ -138,7 +138,7 @@ const stationCatalog = (): Promise<QqStationCatalog> => {
             if (!isQqError(error, 'unsupported')) {
                 console.warn('[QQProvider] guess-you-like-modes:failed', error);
             }
-            // 失败的不留着：下一次再读。
+            // 失敗的不留著：下一次再讀。
             if (catalogTask === task) catalogTask = null;
             return defaultOnly();
         });
@@ -152,10 +152,10 @@ export const getQqGuessYouLikeCatalog = async (): Promise<FoliumSourceFmCatalog>
 /** What getPersonalFm is asked with. */
 export interface QqFmRequest { mode?: string; submode?: string | null; station?: string | null }
 
-/** 官方 Android 选「默认模式」时取歌带的 poolId（3.3.6 抓包）。 */
+/** 官方 Android 選「預設模式」時取歌帶的 poolId（3.3.6 抓包）。 */
 const DEFAULT_MODE_POOL = '1000';
 
-/** 选中的模式对应哪个 poolId；默认模式是 DEFAULT_MODE_POOL；认不出或目录读不到时是 null，读默认的一批。 */
+/** 選中的模式對應哪個 poolId；預設模式是 DEFAULT_MODE_POOL；認不出或目錄讀不到時是 null，讀預設的一批。 */
 const poolOfSelection = async (selected: QqFmRequest): Promise<string | null> => {
     if (selected.mode === 'DEFAULT' || selected.mode === undefined) return DEFAULT_MODE_POOL;
     if (selected.mode === 'SCENE_RCMD') {
@@ -172,13 +172,13 @@ const songsOf = (response: any): FoliumSourceSong[] => (Array.isArray(response?.
     .filter((song: FoliumSourceSong) => Boolean(song.lyricIds?.qq));
 
 /**
- * 这个电台的一批：选了模式按 poolId 取。按模式取不到（后端没有这条路由、这个 pool 没给歌、请求失败）都退回默认的
- * 一批：场景的 poolId 是先前从目录记下的，目录或 pool 后来读不到时，电台照样接着放，不变成没歌。
+ * 這個電臺的一批：選了模式按 poolId 取。按模式取不到（後端沒有這條路由、這個 pool 沒給歌、請求失敗）都退回預設的
+ * 一批：場景的 poolId 是先前從目錄記下的，目錄或 pool 後來讀不到時，電臺照樣接著放，不變成沒歌。
  */
 export const getQqGuessYouLikeBatch = async (selected: QqFmRequest): Promise<FoliumSourceSong[]> => {
     if (!hasUsableQqSession()) return [];
     const pool = await poolOfSelection(selected);
-    // 点卡片开播（默认模式）时先放卡片封面那一批，不白白多耗一批；之后照默认模式的 pool 要。
+    // 點卡片開播（預設模式）時先放卡片封面那一批，不白白多耗一批；之後照預設模式的 pool 要。
     if ((!pool || pool === DEFAULT_MODE_POOL) && coverBatch && Date.now() - coverBatch.at < COVER_BATCH_TTL_MS) {
         const kept = coverBatch.songs;
         coverBatch = null;
@@ -199,8 +199,8 @@ export const getQqGuessYouLikeBatch = async (selected: QqFmRequest): Promise<Fol
 };
 
 /**
- * 电台页上这个电台的卡片：登录了才有。猜你喜欢是动态推荐，封面用默认一批第一首的图（这一批留给开播用），
- * 读不到歌才借默认模式的图。
+ * 電臺頁上這個電臺的卡片：登入了才有。猜您喜歡是動態推薦，封面用預設一批第一首的圖（這一批留給開播用），
+ * 讀不到歌才借預設模式的圖。
  */
 export const getQqGuessYouLikeCard = async (): Promise<FoliumSourceCollection | null> => {
     if (!hasUsableQqSession()) return null;

@@ -6,7 +6,7 @@ import { getSizedCoverUrl } from '../../../utils/coverUrl';
 import { traditionalMusicText } from '../../../utils/traditionalMusicDisplay';
 
 // src/components/app/search/SearchCollectionRow.tsx
-// 搜索结果里的一张专辑或一个歌单：整行是一个按钮，点开集合页。专辑封面后面藏着一张唱片，歌单封面后面错开一层色块（search.css）。
+// 搜尋結果裡的一張專輯或一個歌單：整行是一個按鈕，點開集合頁。專輯封面後面藏著一張唱片，歌單封面後面錯開一層色塊（search.css）。
 
 type SearchCollectionRowProps = {
     collection: SearchCollectionResult;

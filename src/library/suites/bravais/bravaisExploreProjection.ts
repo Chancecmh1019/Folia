@@ -6,9 +6,9 @@ import type { BravaisItem, BravaisItemKind } from './bravaisLayer';
 import { formatDuration } from './bravaisProjection';
 
 // src/library/suites/bravais/bravaisExploreProjection.ts
-// 探索页签的纯投影：网格探索墙的条目（lattice/exploreWall 的 buildExploreTiles，经 useExploreWall 交来，同一份数据、同一个
-// 去重与顺序）→ 墙上的磁贴；每个有条目的 section → 一张标题磁贴（序号「01 / 12」、标题、「12 · 专辑 · 歌曲」，与网格的
-// 标题磁贴 LatticeHeading 同样的字）。排法不在这里：层带上 sections，墙按探索形状铺（bravaisWallShape）。
+// 探索頁籤的純投影：網格探索牆的條目（lattice/exploreWall 的 buildExploreTiles，經 useExploreWall 交來，同一份資料、同一個
+// 去重與順序）→ 牆上的磁貼；每個有條目的 section → 一張標題磁貼（序號「01 / 12」、標題、「12 · 專輯 · 歌曲」，與網格的
+// 標題磁貼 LatticeHeading 同樣的字）。排法不在這裡：層帶上 sections，牆按探索形狀鋪（bravaisWallShape）。
 
 const KIND_OF_ENTRY: Record<WallEntryKind, BravaisItemKind> = {
     album: 'album',
@@ -19,8 +19,8 @@ const KIND_OF_ENTRY: Record<WallEntryKind, BravaisItemKind> = {
 };
 
 /**
- * 探索条目 → 磁贴。key 是条目的 id（歌曲是播放键，集合是 `collection:<类型>:<id>`，本机两组里的歌是 `<组 id>:<播放键>`，
- * 见 buildExploreTiles）；playbackKey 总是歌曲自己的播放键；徽标是种类（探索页的词）。
+ * 探索條目 → 磁貼。key 是條目的 id（歌曲是播放鍵，集合是 `collection:<型別>:<id>`，本機兩組裡的歌是 `<組 id>:<播放鍵>`，
+ * 見 buildExploreTiles）；playbackKey 總是歌曲自己的播放鍵；徽標是種類（探索頁的詞）。
  */
 export const projectExploreItems = (tiles: readonly LatticeTile[]): BravaisItem[] => tiles.map((tile) => {
     const item: BravaisItem = {
@@ -44,7 +44,7 @@ export const projectExploreItems = (tiles: readonly LatticeTile[]): BravaisItem[
 
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
-/** 每个 section 的标题磁贴（按 section 的序号，与探索形状的 headingAt 对上）。 */
+/** 每個 section 的標題磁貼（按 section 的序號，與探索形狀的 headingAt 對上）。 */
 export const projectExploreHeadings = (sections: readonly WallSection[], t: (key: string) => string): BravaisItem[] => (
     sections.map((section, index) => ({
         key: `heading:${section.key}`,

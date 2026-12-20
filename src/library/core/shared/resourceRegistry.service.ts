@@ -1,15 +1,15 @@
 // src/library/core/shared/resourceRegistry.service.ts
-// 宿主持有的资源（集合资源、歌手资源）共用的生命周期：谁在用、什么时候停、什么时候可以复用。
+// 宿主持有的資源（集合資源、歌手資源）共用的生命週期：誰在用、什麼時候停、什麼時候可以複用。
 //
-// - peekOrCreate 在渲染期调用，只创建对象、不发请求（请求由 ensure 触发）；
-// - retain 在 effect 里调用并返回释放函数。StrictMode 会同步地「挂载 → 卸载 → 挂载」，
-//   所以释放后先等一个宽限期，期间重新 retain 就什么都不发生，不会重复请求；
-// - 只被 peek、一直没被 retain 的实例（渲染被丢弃）过一段时间后销毁；
-// - 最后一个使用者离开后资源先暂停；`retainable` 认可的放进一个有界的 LRU，其余直接销毁。
-//   复用与否由资源自己判断（canReuse），所以复用不会绕过资源自己的「重进时要不要重新读」的规则。
-// 原先只有集合资源用（collectionResourceRegistry），P4.1 起歌手资源用同一套纪律。
+// - peekOrCreate 在渲染期呼叫，只建立物件、不發請求（請求由 ensure 觸發）；
+// - retain 在 effect 裡呼叫並返回釋放函式。StrictMode 會同步地「掛載 → 解除安裝 → 掛載」，
+//   所以釋放後先等一個寬限期，期間重新 retain 就什麼都不發生，不會重複請求；
+// - 只被 peek、一直沒被 retain 的例項（渲染被丟棄）過一段時間後銷燬；
+// - 最後一個使用者離開後資源先暫停；`retainable` 認可的放進一個有界的 LRU，其餘直接銷燬。
+//   複用與否由資源自己判斷（canReuse），所以複用不會繞過資源自己的「重進時要不要重新讀」的規則。
+// 原先只有集合資源用（collectionResourceRegistry），P4.1 起歌手資源用同一套紀律。
 
-/** registry 只要求资源有这几样。 */
+/** registry 只要求資源有這幾樣。 */
 export type RegistryResource<TDescriptor> = {
     readonly key: string;
     pause(): void;
@@ -32,9 +32,9 @@ type LiveEntry<TResource> = {
 
 export type ResourceRegistry<TResource, TDescriptor> = {
     peekOrCreate: (key: string, descriptor: TDescriptor, create: () => TResource) => TResource;
-    /** 返回释放函数（重复调用无害）；资源已被销毁时返回 null，调用方应重新 peek。 */
+    /** 返回釋放函式（重複呼叫無害）；資源已被銷燬時返回 null，呼叫方應重新 peek。 */
     retain: (resource: TResource) => (() => void) | null;
-    /** 测试与诊断用：当前在用的资源数与 LRU 里的资源数。 */
+    /** 測試與診斷用：當前在用的資源數與 LRU 裡的資源數。 */
     size: () => { live: number; retained: number };
 };
 
@@ -44,7 +44,7 @@ export const createResourceRegistry = <TResource extends RegistryResource<TDescr
     maxRetained = 3,
     retainable,
 }: ResourceRegistryOptions & {
-    /** 最后一个使用者离开后这个资源值不值得留在 LRU 里（例如只有在线集合）。 */
+    /** 最後一個使用者離開後這個資源值不值得留在 LRU 裡（例如只有在線集合）。 */
     retainable: (resource: TResource) => boolean;
 }): ResourceRegistry<TResource, TDescriptor> => {
     const live = new Map<string, LiveEntry<TResource>>();
@@ -57,7 +57,7 @@ export const createResourceRegistry = <TResource extends RegistryResource<TDescr
         entry.orphanTimer = undefined;
     };
 
-    // 最后一个使用者走了：暂停，值得留的进 LRU，超出上限的最旧那个销毁。
+    // 最後一個使用者走了：暫停，值得留的進 LRU，超出上限的最舊那個銷燬。
     const settle = (key: string, entry: LiveEntry<TResource>) => {
         if (live.get(key) !== entry || entry.refs > 0) return;
         clearTimers(entry);

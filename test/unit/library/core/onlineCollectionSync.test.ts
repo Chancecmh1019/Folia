@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { syncRemainingCollectionPages, type CollectionSyncPage } from '../../../../src/library/core/collection/resource/onlineCollectionSync.service';
 
 // test/unit/library/core/onlineCollectionSync.test.ts
-// 在线大歌单后台补齐：按上游 offset 收敛、单页失败重试、中断点可续传、作废后不再回调。
+// 線上大歌單後臺補齊：按上游 offset 收斂、單頁失敗重試、中斷點可續傳、作廢後不再回調。
 
 type Item = { id: string };
 

@@ -60,7 +60,8 @@ test('rejects different embedded SHA or edited hash receipts', async t => {
   await assert.rejects(verifyCandidate(candidate), /Artifact digest/);
 });
 test('retired direct publish entry point fails without needing git or GitHub', () => {
-  const checked = spawnSync('/bin/bash', [path.join(__dirname, 'publish-web-preview.sh'), tag], {
+  const bash = process.platform === 'win32' ? path.join(process.env.ProgramFiles, 'Git', 'bin', 'bash.exe') : '/bin/bash';
+  const checked = spawnSync(bash, [path.join(__dirname, 'publish-web-preview.sh'), tag], {
     encoding: 'utf8', env: { PATH: '/does-not-exist' },
   });
   assert.equal(checked.status, 2);

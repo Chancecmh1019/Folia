@@ -10,12 +10,12 @@ import { BEAT_EFFECT_IDS } from '../../../services/beatFx/beatEffects';
 const VisualizerNebbia = React.lazy(() => import('./VisualizerNebbia'));
 
 // src/components/visualizer/nebbia/entry.tsx
-// Registers 雾笺 (Nebbia): writing lyrics with a fingertip on the fogged-up window of a bus on a rainy night.
+// Registers 霧箋 (Nebbia): writing lyrics with a fingertip on the fogged-up window of a bus on a rainy night.
 // Each character is written stroke by stroke in its stroke order and wipes the fog clear onto the city
 // outside; beads gather along the wipe, drops run down, the fog creeps back. Raindrops hit the glass with
 // the vocal, and two spotlights from the street follow the character being sung.
 
-// 播放页的两个小按钮按这几组常用搭配轮换（设置里可以随意组合；不是其中哪一组时显示「自定义」）
+// 播放頁的兩個小按鈕按這幾組常用搭配輪換（設定裡可以隨意組合；不是其中哪一組時顯示「自定義」）
 const APPEAR_PRESETS: { appear: NebbiaTuning['appear']; labelKey: string }[] = [
     { appear: ['write', 'fade'], labelKey: 'options.nebbiaAppearAuto' },
     { appear: ['write'], labelKey: NEBBIA_APPEAR_LABEL_KEYS.write },
@@ -27,7 +27,7 @@ const FADE_PRESETS: { fade: NebbiaTuning['fade']; labelKey: string }[] = [
     { fade: ['fingers'], labelKey: NEBBIA_FADE_LABEL_KEYS.fingers },
     { fade: ['fog', 'fingers'], labelKey: 'options.nebbiaFadeMix' },
 ];
-/** 当前搭配在预设里的位置；不在里面是 -1。 */
+/** 當前搭配在預設裡的位置；不在裡面是 -1。 */
 const presetIndex = (presets: { labelKey: string }[], pick: (i: number) => readonly string[], on: readonly string[]) => (
     presets.findIndex((_, i) => pick(i).join() === on.join())
 );
@@ -39,7 +39,7 @@ export default defineVisualizer({
     labelFallback: '霧箋',
     previewSeed: 'nebbia',
     previewStartOffset: 0,
-    // 雾笺：一扇窗，雾上手指写的一笔，几颗水珠
+    // 霧箋：一扇窗，霧上手指寫的一筆，幾顆水珠
     glyph: (
         <>
             <rect x="3.5" y="4.5" width="17" height="15" rx="1.5" />
@@ -50,21 +50,21 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Nebbia',
         description: 'Switch to the Nebbia fogged-window writing',
-        keywords: ['nebbia', 'rain window', 'fog', 'bus window', 'writing on glass', 'raindrops', '雾笺', '起雾', '玻璃写字', '公交车', '雨夜'],
+        keywords: ['nebbia', 'rain window', 'fog', 'bus window', 'writing on glass', 'raindrops', '霧箋', '起霧', '玻璃寫字', '公交車', '雨夜'],
     },
-    // 画面自己画窗外的夜景时不要共用背景；窗外选了共用背景、或播放页透明时照常画它（nebbiaBehind.ts）。
+    // 畫面自己畫窗外的夜景時不要共用背景；窗外選了共用背景、或播放頁透明時照常畫它（nebbiaBehind.ts）。
     background: nebbiaBackgroundConfig,
     showsBackground: nebbiaShowsBackground,
     usesWordSegmentation: true,
-    // 智能动感模式, 疏雨轻车: one effect, two parts, both off the htdemucs run (`source: 'stems'`).
-    // - rain (雨点强度): the rain follows the vocal stem (analysis/vocalEnvelope.ts) - small drops as
+    // 智慧動感模式, 疏雨輕車: one effect, two parts, both off the htdemucs run (`source: 'stems'`).
+    // - rain (雨點強度): the rain follows the vocal stem (analysis/vocalEnvelope.ts) - small drops as
     //   dense as the voice is loud, a big one on every sung onset; its strength scales the density and
     //   the big drops' size. Until the track is analysed it follows the 1-3.5 kHz band of the mix.
-    // - bump (颠簸强度): the bus jolts on the kicks (nebbiaDrumBumps.ts) instead of at random;
+    // - bump (顛簸強度): the bus jolts on the kicks (nebbiaDrumBumps.ts) instead of at random;
     //   its strength scales the jolts. A drumless or not yet analysed track keeps the random ones.
     // 舞潮踏拍, off Beat This!' beats, the aquarium's own (nebbiaAquarium.ts): the jellyfish pulse, the seaweed
     // sways, a row of big bubbles rises from the sand (no random big bubbles while it is on) and the spotlight's pool swells on each beat, one strength each. Counted only while the
-    // aquarium is chosen (drawn, or refracted in the drops on a see-through page), and 疏雨轻车 only while it is not - the aquarium has no rain on the glass and no bumps
+    // aquarium is chosen (drawn, or refracted in the drops on a see-through page), and 疏雨輕車 only while it is not - the aquarium has no rain on the glass and no bumps
     // (beatEffectOnScreen).
     beatEffects: [
         {

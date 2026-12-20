@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { measurePrefixOffsets, rememberBounded } from '@/utils/textMeasureCache';
 
 // test/unit/visualizer/textMeasureCache.test.ts
-// 共用的前缀偏移循环与有界缓存必须与各模式原来手写的版本逐位一致：前缀按整段测量（保留字距 / 连字），
-// 缓存满时先淘汰最早插入的一项。
+// 共用的字首偏移迴圈與有界快取必須與各模式原來手寫的版本逐位一致：字首按整段測量（保留字距 / 連字），
+// 快取滿時先淘汰最早插入的一項。
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const graphemesOf = (text: string) => Array.from(segmenter.segment(text), ({ segment }) => segment);

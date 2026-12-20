@@ -1,9 +1,9 @@
 /* src/components/app/search/search.css
-   搜索页的至上主义平面构图：几何形（斜切色块、圆、粗横条、贯穿细线、斜线小方块、「· · ·」、竖排的碎字）压在列表底下，
-   按搜的种类（单曲 / 专辑 / 歌单）各有一套站位，换种类时移过去；页面打开时依次飞入；换来源时整幅转到那个来源的站位，
-   一道淡墨宽带和一条强调色细线扫过一次。列表本身是平的：方角、发丝分隔线，
-   悬停时左边长出一道主题色竖条。颜色只有三种：墨色（--search-ink，主题主色）、主题强调色（--search-accent）和纸色
-   （--search-paper，页面底色）。降低动态效果（uiMicroMotion）时动画全部去掉，构图直接落在终点。 */
+   搜尋頁的至上主義平面構圖：幾何形（斜切色塊、圓、粗橫條、貫穿細線、斜線小方塊、「· · ·」、豎排的碎字）壓在列表底下，
+   按搜的種類（單曲 / 專輯 / 歌單）各有一套站位，換種類時移過去；頁面開啟時依次飛入；換來源時整幅轉到那個來源的站位，
+   一道淡墨寬頻和一條強調色細線掃過一次。列表本身是平的：方角、髮絲分隔線，
+   懸停時左邊長出一道主題色豎條。顏色只有三種：墨色（--search-ink，主題主色）、主題強調色（--search-accent）和紙色
+   （--search-paper，頁面底色）。降低動態效果（uiMicroMotion）時動畫全部去掉，構圖直接落在終點。 */
 
 .search-workspace {
     --search-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -14,7 +14,7 @@
 
 .search-workspace > :not(.search-composition) { position: relative; z-index: 1; }
 
-/* ---------- 构图 ---------- */
+/* ---------- 構圖 ---------- */
 
 .search-composition {
     position: absolute;
@@ -24,7 +24,7 @@
     pointer-events: none;
 }
 
-/* 外层管站位（随种类过渡），内层管入场（keyframes），两者不抢同一个 transform。 */
+/* 外層管站位（隨種類過渡），內層管入場（keyframes），兩者不搶同一個 transform。 */
 .search-figure {
     position: absolute;
     transition: transform 900ms var(--search-ease), opacity 600ms ease;
@@ -42,7 +42,7 @@
     from { opacity: 0; transform: translate(var(--search-figure-from-x, 0), var(--search-figure-from-y, 0)) scale(var(--search-figure-from-scale, 1)); }
 }
 
-/* 斜切的主题色块：右上角，下缘斜切。 */
+/* 斜切的主題色塊：右上角，下緣斜切。 */
 .search-figure.is-slab {
     top: -6vh;
     right: -4vw;
@@ -58,7 +58,7 @@
     opacity: 0.92;
 }
 
-/* 墨色的空心圆与圆里偏心的实心小圆。 */
+/* 墨色的空心圓與圓裡偏心的實心小圓。 */
 .search-figure.is-disc {
     bottom: -14vh;
     left: -10vh;
@@ -88,7 +88,7 @@
     opacity: 0.85;
 }
 
-/* 一道粗的墨色横条，斜着压过色块的下缘。 */
+/* 一道粗的墨色橫條，斜著壓過色塊的下緣。 */
 .search-figure.is-bar {
     top: 34vh;
     right: 6vw;
@@ -106,7 +106,7 @@
 
 @keyframes search-bar-in { from { transform: scaleX(0); } }
 
-/* 两条贯穿全页的发丝线。 */
+/* 兩條貫穿全頁的髮絲線。 */
 .search-figure.is-line {
     left: -10vw;
     width: 120vw;
@@ -124,7 +124,7 @@
 .search-figure.is-line.is-first { top: 28vh; transform: rotate(-9deg); }
 .search-figure.is-line.is-second { top: 72vh; transform: rotate(4deg); --search-figure-delay: 520ms; }
 
-/* 斜线小方块。 */
+/* 斜線小方塊。 */
 .search-figure.is-hatch {
     top: 58vh;
     right: 4vw;
@@ -152,7 +152,7 @@
 
 .search-figure.is-dots > i { font-style: normal; }
 
-/* 竖排的碎字：正在搜的词，极淡，贴着左边。 */
+/* 豎排的碎字：正在搜的詞，極淡，貼著左邊。 */
 .search-figure.is-word {
     top: 12vh;
     left: 1.5vw;
@@ -172,7 +172,7 @@
 
 .search-figure.is-word > i { width: auto; height: auto; font-style: normal; }
 
-/* 专辑：色块挪到左下，圆滚到右上像一张唱片，横条竖起来。 */
+/* 專輯：色塊挪到左下，圓滾到右上像一張唱片，橫條豎起來。 */
 .search-composition[data-search-kind='album'] .search-figure.is-slab { transform: translate(-58vw, 62vh) rotate(180deg) scale(0.8); }
 .search-composition[data-search-kind='album'] .search-figure.is-disc { transform: translate(calc(100vw - 30vh), -64vh) scale(1.15); }
 .search-composition[data-search-kind='album'] .search-figure.is-dot { transform: translate(calc(100vw - 26vh), -54vh) scale(1.5); }
@@ -180,7 +180,7 @@
 .search-composition[data-search-kind='album'] .search-figure.is-hatch { transform: translate(0, 26vh); }
 .search-composition[data-search-kind='album'] .search-figure.is-dots { transform: translate(0, 26vh); }
 
-/* 歌单：色块变成右边一根竖条，圆缩小，横条沉到下面，像一列条目。 */
+/* 歌單：色塊變成右邊一根豎條，圓縮小，橫條沉到下面，像一列條目。 */
 .search-composition[data-search-kind='playlist'] .search-figure.is-slab { transform: translate(6vw, 12vh) scale(0.5, 1.5); }
 .search-composition[data-search-kind='playlist'] .search-figure.is-disc { transform: translate(4vh, -4vh) scale(0.55); }
 .search-composition[data-search-kind='playlist'] .search-figure.is-dot { transform: translate(calc(100vw - 52vh), -60vh) scale(0.7); }
@@ -188,7 +188,7 @@
 .search-composition[data-search-kind='playlist'] .search-figure.is-line.is-first { transform: rotate(0deg); }
 .search-composition[data-search-kind='playlist'] .search-figure.is-line.is-second { transform: rotate(0deg) translateY(-6vh); }
 
-/* 换来源：整幅构图绕页面中心转到那个来源的站位（外面这一层，不碰各个几何形自己的 transform）。 */
+/* 換來源：整幅構圖繞頁面中心轉到那個來源的站位（外面這一層，不碰各個幾何形自己的 transform）。 */
 .search-composition-stage {
     position: absolute;
     inset: 0;
@@ -196,7 +196,7 @@
     transition: transform 1100ms var(--search-ease);
 }
 
-/* 同时扫过一次：一道很淡的墨色宽带，后面跟一条强调色细线，斜着从左到右穿过页面，扫完就停在页外。 */
+/* 同時掃過一次：一道很淡的墨色寬頻，後面跟一條強調色細線，斜著從左到右穿過頁面，掃完就停在頁外。 */
 .search-sweep {
     position: absolute;
     inset: 0;
@@ -229,12 +229,12 @@
     to { transform: translateX(130vw) skewX(-18deg); visibility: hidden; }
 }
 
-/* 窄屏上构图压在列表底下：整体淡下去，别跟文字抢。 */
+/* 窄屏上構圖壓在列表底下：整體淡下去，別跟文字搶。 */
 @media (max-width: 1180px) {
     .search-composition { opacity: 0.35; }
 }
 
-/* 手机上只留色块、大圆、细线和碎字：小形状没有页边可放，只会压在页签上。 */
+/* 手機上只留色塊、大圓、細線和碎字：小形狀沒有頁邊可放，只會壓在頁簽上。 */
 @media (max-width: 640px) {
     .search-figure.is-dot,
     .search-figure.is-bar,
@@ -242,7 +242,7 @@
     .search-figure.is-dots { display: none; }
 }
 
-/* ---------- 搜索框、来源与种类 ---------- */
+/* ---------- 搜尋框、來源與種類 ---------- */
 
 .search-field {
     display: flex;
@@ -267,7 +267,7 @@
 
 .search-field input::placeholder { color: var(--search-ink-soft); font-weight: 600; }
 
-/* 输入框前的小方块：搜索中转成菱形并呼吸，代替转圈。 */
+/* 輸入框前的小方塊：搜尋中轉成菱形並呼吸，代替轉圈。 */
 .search-field-mark {
     width: 12px;
     height: 12px;
@@ -335,7 +335,7 @@
     display: flex;
     align-items: flex-end;
     gap: 28px;
-    /* 手机上英文三个页签放不下：横着滚，不被页面裁掉。 */
+    /* 手機上英文三個頁籤放不下：橫著滾，不被頁面裁掉。 */
     overflow-x: auto;
     scrollbar-width: none;
 }
@@ -370,7 +370,7 @@
     letter-spacing: -0.01em;
 }
 
-/* 选中的种类前面的实心方块；换种类时滑过去（framer 的 layoutId）。 */
+/* 選中的種類前面的實心方塊；換種類時滑過去（framer 的 layoutId）。 */
 .search-kind-mark {
     position: absolute;
     top: 50%;
@@ -387,7 +387,7 @@
     .search-kind-label { font-size: 18px; }
 }
 
-/* 状态行：数量 + 一道延伸到右边的细线。 */
+/* 狀態行：數量 + 一道延伸到右邊的細線。 */
 .search-meta {
     display: flex;
     align-items: center;
@@ -407,7 +407,7 @@
 
 /* ---------- 列表 ---------- */
 
-/* 结果区本身也是构图里的一块：一张纸色的平面，几何形从它四周露出来，不压在文字底下。 */
+/* 結果區本身也是構圖裡的一塊：一張紙色的平面，幾何形從它四周露出來，不壓在文字底下。 */
 .search-plane {
     background: color-mix(in srgb, var(--search-paper) 88%, transparent);
 }
@@ -480,7 +480,7 @@
 
 .search-row:hover .search-row-play { opacity: 1; }
 
-/* 集合行的封面大一号；专辑封面后面藏着一张唱片，悬停时滑出来一截。 */
+/* 集合行的封面大一號；專輯封面後面藏著一張唱片，懸停時滑出來一截。 */
 .search-collection-art {
     position: relative;
     width: 58px;
@@ -510,7 +510,7 @@
 
 .search-row:hover .search-collection-disc { transform: translateX(24px) rotate(40deg); }
 
-/* 歌单封面后面错开一层主题色的影子。 */
+/* 歌單封面後面錯開一層主題色的影子。 */
 .search-collection-shadow {
     position: absolute;
     inset: 0;
@@ -544,21 +544,21 @@
 
 .search-row-action:hover { border-color: currentColor; opacity: 1; }
 
-/* 窄屏行尾常显三颗：序号让位，按钮与间距收一点，给歌名留地方。 */
+/* 窄屏行尾常顯三顆：序號讓位，按鈕與間距收一點，給歌名留地方。 */
 @media (max-width: 639px) {
     .search-row { gap: 10px; }
     .search-row-index { display: none; }
     .search-row-action { width: 30px; height: 30px; }
 }
 
-/* 只在真能悬停的设备上藏起来等悬停：宽屏触屏上看不见的按钮会被点到。 */
+/* 只在真能懸停的裝置上藏起來等懸停：寬屏觸屏上看不見的按鈕會被點到。 */
 @media (min-width: 640px) and (hover: hover) {
     .search-row-action { opacity: 0; }
     .search-row:hover .search-row-action,
     .search-row:focus-within .search-row-action { opacity: 0.7; }
 }
 
-/* 新的一组结果从左边依次滑进来（只在结果刚到的那一下：列表挂上 data-search-entered 之后再滚出来的行不动）。 */
+/* 新的一組結果從左邊依次滑進來（只在結果剛到的那一下：列表掛上 data-search-entered 之後再滾出來的行不動）。 */
 .search-list:not([data-search-entered]) .search-row {
     animation: search-row-in 520ms var(--search-ease) backwards;
     animation-delay: calc(min(var(--search-row-order, 0), 12) * 32ms);
@@ -569,9 +569,9 @@
     60% { clip-path: inset(0 0 0 0); }
 }
 
-/* ---------- 加载、空、错误与「加载更多」 ---------- */
+/* ---------- 載入、空、錯誤與「載入更多」 ---------- */
 
-/* 方块、圆、横条三个形依次起落。 */
+/* 方塊、圓、橫條三個形依次起落。 */
 .search-loader {
     display: flex;
     align-items: flex-end;
@@ -594,7 +594,7 @@
     40% { transform: translateY(-14px); opacity: 1; }
 }
 
-/* 空结果与搜索失败：一个空心圆被一根斜杠划过。 */
+/* 空結果與搜尋失敗：一個空心圓被一根斜槓劃過。 */
 .search-void {
     position: relative;
     width: 88px;

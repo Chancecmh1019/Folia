@@ -5,13 +5,13 @@ import { LEVEL, STORE } from './layout';
 import { boxSpan, group, mesh, roundedBox } from '../../engine/geometry/shapes';
 
 // src/components/visualizer/machi/scenes/konbini/interior.ts
-// 店内 Group "Store/Interior"：两排双面货架与商品、后墙的饮料冰柜与瓶子、收银台（收银机、热食柜）、
-// 窗边杂志架、复印机与 ATM、员工门、天花灯。商品、瓶子、天花灯都是 InstancedMesh，商品色走实例色，
-// 换主题时由运行时按 colorIndex 重写。动线：入口 → 收银台在右 → 两排货架 → 后墙冰柜。
+// 店內 Group "Store/Interior"：兩排雙面貨架與商品、後牆的飲料冰櫃與瓶子、收銀臺（收銀機、熱食櫃）、
+// 窗邊雜誌架、影印機與 ATM、員工門、天花燈。商品、瓶子、天花燈都是 InstancedMesh，商品色走例項色，
+// 換主題時由執行時按 colorIndex 重寫。動線：入口 → 收銀臺在右 → 兩排貨架 → 後牆冰櫃。
 
 export interface KonbiniProductBatch {
     mesh: THREE.InstancedMesh;
-    /** 每个实例用调色板第几个商品色，以及明暗抖动。 */
+    /** 每個例項用調色盤第幾個商品色，以及明暗抖動。 */
     colorIndex: Uint8Array;
     shade: Float32Array;
 }
@@ -39,7 +39,7 @@ interface ProductSlot {
     shade: number;
 }
 
-/** 一排双面货架的骨架：底座、中间背板、四层隔板、两头的端板。 */
+/** 一排雙面貨架的骨架：底座、中間背板、四層隔板、兩頭的端板。 */
 const buildGondola = (materials: MachiMaterials, z: number, index: number) => {
     const shelf = materials.toon('shelf');
     const dark = materials.toon('darkMetal');
@@ -59,7 +59,7 @@ const buildGondola = (materials: MachiMaterials, z: number, index: number) => {
     return group(`Shelf${index}`, ...parts);
 };
 
-/** 货架上的商品槽位：每层沿 x 排一串大小不一的盒子，两面都摆。 */
+/** 貨架上的商品槽位：每層沿 x 排一串大小不一的盒子，兩面都擺。 */
 const fillGondola = (z: number, random: () => number, into: ProductSlot[]) => {
     const [xa, xb] = SHELF_X;
     [-1, 1].forEach(side => {
@@ -85,7 +85,7 @@ const fillGondola = (z: number, random: () => number, into: ProductSlot[]) => {
     });
 };
 
-/** 后墙冰柜：柜体、五扇玻璃门、里面的灯板与隔板。 */
+/** 後牆冰櫃：櫃體、五扇玻璃門、裡面的燈板與隔板。 */
 const buildFridge = (materials: MachiMaterials) => {
     const body = materials.toon('fridgeBody');
     const frame = materials.toon('frame');
@@ -98,7 +98,7 @@ const buildFridge = (materials: MachiMaterials) => {
         boxSpan(body, x0, x1, y + height - 0.22, y + height, z0, z1, { radius: 0.015, name: 'Header' }),
         boxSpan(body, x0, x1, y, y + 0.16, z0, z1, { radius: 0.015, name: 'Base' }),
     ];
-    // 冰柜里的灯板：贴着后板的一层自发光。
+    // 冰櫃裡的燈板：貼著後板的一層自發光。
     const glow = mesh(new THREE.PlaneGeometry(x1 - x0 - 0.14, height - 0.42), materials.glow('fridgeGlow'), { name: 'Glow', castShadow: false, receiveShadow: false });
     glow.position.set((x0 + x1) / 2, y + 0.16 + (height - 0.38) / 2, z0 + 0.065);
     parts.push(glow);
@@ -106,7 +106,7 @@ const buildFridge = (materials: MachiMaterials) => {
         const ly = y + 0.16 + level * 0.33;
         parts.push(boxSpan(materials.toon('metal'), x0 + 0.06, x1 - 0.06, ly - 0.012, ly, z0 + 0.06, z1 - 0.05, { radius: 0.004, name: 'Rack' }));
     }
-    // 玻璃门：门框与把手；玻璃整面一块。
+    // 玻璃門：門框與把手；玻璃整面一塊。
     const doorWidth = (x1 - x0) / FRIDGE.doors;
     for (let index = 0; index <= FRIDGE.doors; index += 1) {
         const x = x0 + doorWidth * index;
@@ -136,7 +136,7 @@ const fillFridge = (random: () => number, into: ProductSlot[]) => {
     }
 };
 
-/** 收银台：台身、台面、收银机与小屏、热食柜（暖光）、咖啡机。 */
+/** 收銀臺：臺身、檯面、收銀機與小屏、熱食櫃（暖光）、咖啡機。 */
 const buildCounter = (materials: MachiMaterials) => {
     const counter = materials.toon('counter');
     const dark = materials.toon('darkMetal');
@@ -157,13 +157,13 @@ const buildCounter = (materials: MachiMaterials) => {
     screen.position.set(xa + 0.395, y + 1.22, zb - 0.27);
     screen.rotation.y = -Math.PI / 2;
     parts.push(screen);
-    // 热食柜：一个发暖光的玻璃盒。
+    // 熱食櫃：一個發暖光的玻璃盒。
     parts.push(boxSpan(materials.glow('snackCase'), xa + 0.06, xa + 0.5, y + 0.99, y + 1.3, za + 0.58, za + 1.02, { radius: 0.03, name: 'SnackCase', castShadow: false }));
     parts.push(boxSpan(dark, xa + 0.04, xa + 0.52, y + 1.3, y + 1.34, za + 0.56, za + 1.04, { radius: 0.012, name: 'SnackLid' }));
     return group('Counter', ...parts);
 };
 
-/** 窗边杂志架、复印机、ATM、员工门。 */
+/** 窗邊雜誌架、影印機、ATM、員工門。 */
 const buildFixtures = (materials: MachiMaterials, slots: ProductSlot[], random: () => number) => {
     const shelf = materials.toon('shelf');
     const dark = materials.toon('darkMetal');
@@ -178,14 +178,14 @@ const buildFixtures = (materials: MachiMaterials, slots: ProductSlot[], random: 
     atmScreen.position.set(-4.715, y + 1.12, -1.37);
     atmScreen.rotation.y = Math.PI / 2;
     parts.push(atmScreen);
-    // 杂志：斜靠在架子上沿的一排薄板。
+    // 雜誌：斜靠在架子上沿的一排薄板。
     for (let x = -4.38; x < -1.75; x += 0.2 + random() * 0.04) {
         slots.push({ x, y: y + 0.9, z: 0.15, w: 0.17, h: 0.24, d: 0.02, color: Math.floor(random() * 8), shade: 0.9 + random() * 0.2 });
     }
     return group('Fixtures', ...parts);
 };
 
-/** 天花灯：三排灯条。 */
+/** 天花燈：三排燈條。 */
 const buildCeilingLights = (materials: MachiMaterials) => {
     const positions: [number, number][] = [];
     [-0.7, -2.45, -4.0].forEach(z => {
@@ -202,7 +202,7 @@ const buildCeilingLights = (materials: MachiMaterials) => {
     return lights;
 };
 
-/** 槽位 → 一批 InstancedMesh（单位盒按槽位缩放）。 */
+/** 槽位 → 一批 InstancedMesh（單位盒按槽位縮放）。 */
 const productBatch = (materials: MachiMaterials, slots: ProductSlot[], geometry: THREE.BufferGeometry, name: string, tilt = 0): KonbiniProductBatch => {
     const batch = new THREE.InstancedMesh(geometry, materials.product, slots.length);
     batch.name = name;

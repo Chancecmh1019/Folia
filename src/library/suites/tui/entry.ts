@@ -3,11 +3,11 @@ import type { LibraryAccountActionId } from '../../core/account/account.contract
 import type { LibrarySuiteManifest } from '../../core/suite/suite.contract';
 
 // src/library/suites/tui/entry.ts
-// 终端风格的列表 suite（开发验证专用，默认关闭）。显式设置 VITE_LIBRARY_TUI=true 才在开发版启用；
-// 实现首页、集合、歌手页与账户四个 surface（P4.3 起歌手页不再回退网格，A6 起账户不再回退网格）。
-// 生产构建里 import.meta.env.DEV 是常量 false：组件那一行连同动态 import 一起被摇掉，不会产出 TUI 的 chunk，
-// registry 也因为 available: false 把它当作不存在（浮层不出现、选不到）。
-// A6 起有自己的 account surface（LibraryTuiAccount）：扫码登录框与切换确认不再回退网格的 GridAccountSurface。
+// 終端風格的列表 suite（開發驗證專用，預設關閉）。顯式設定 VITE_LIBRARY_TUI=true 才在開發版啟用；
+// 實現首頁、集合、歌手頁與賬戶四個 surface（P4.3 起歌手頁不再回退網格，A6 起賬戶不再回退網格）。
+// 生產建置裡 import.meta.env.DEV 是常量 false：元件那一行連同動態 import 一起被搖掉，不會產出 TUI 的 chunk，
+// registry 也因為 available: false 把它當作不存在（浮層不出現、選不到）。
+// A6 起有自己的 account surface（LibraryTuiAccount）：掃碼登入框與切換確認不再回退網格的 GridAccountSurface。
 
 const ENABLE_TUI = import.meta.env.DEV && import.meta.env.VITE_LIBRARY_TUI === 'true';
 const LibraryTuiView = ENABLE_TUI ? React.lazy(() => import('./LibraryTuiView')) : null;
@@ -15,12 +15,12 @@ const LibraryTuiHome = ENABLE_TUI ? React.lazy(() => import('./LibraryTuiHome'))
 const LibraryTuiArtist = ENABLE_TUI ? React.lazy(() => import('./LibraryTuiArtist')) : null;
 const LibraryTuiAccount = ENABLE_TUI ? React.lazy(() => import('./LibraryTuiAccount')) : null;
 
-// 账户（LibraryTuiAccount 与首页在线页签的平台列表）：全部 7 个动作都实现。
-// - account-switch-confirm：方框里的切换确认，Enter / Esc（LibraryTuiAccount）。
-// - account-select / account-logout：首页在线页签的平台列表（未登录时就是页签内容，已登录时 F2 打开），Enter 选平台、
-//   Delete 登出当前且已登录的平台。
-// - account-login / account-login-method / account-login-diagnostics / account-backend-restart：选未登录的平台打开共用的
-//   登录窗口（src/components/login），选方式、失败详情与诊断、本地服务重启都在窗口里。
+// 賬戶（LibraryTuiAccount 與首頁線上頁籤的平臺列表）：全部 7 個動作都實現。
+// - account-switch-confirm：方框裡的切換確認，Enter / Esc（LibraryTuiAccount）。
+// - account-select / account-logout：首頁線上頁籤的平臺列表（未登入時就是頁籤內容，已登入時 F2 開啟），Enter 選平臺、
+//   Delete 登出當前且已登入的平臺。
+// - account-login / account-login-method / account-login-diagnostics / account-backend-restart：選未登入的平臺開啟共用的
+//   登入視窗（src/components/login），選方式、失敗詳情與診斷、本地服務重啟都在窗口裡。
 const TUI_ACCOUNT_ACTIONS: readonly LibraryAccountActionId[] = [
     'account-login',
     'account-login-method',
@@ -39,11 +39,11 @@ const tui: LibrarySuiteManifest = {
         ? {
             home: {
                 component: LibraryTuiHome,
-                // 首页（LibraryTuiHome）：命令面板筛选目录、Insert / Ctrl+A 批选、Ctrl+Enter 播放 / 入队选中的，
-                // 新建歌单（命令面板或行内输入）、从曲库删除选中的（行内确认），焦点在导入根 / 被忽略的文件夹上时
-                // 重扫根、移除根（行内确认）、恢复忽略目录，「管理隐藏」视图与焦点歌单的隐藏 / 取消隐藏；
-                // 本地的导入文件夹、刷新、导入歌单文件（隐藏的文件选择框）与 Navidrome 的刷新。
-                // 在线账户的平台列表（选平台、登出）也在首页上，但它的动作声明在 account surface 里（见 TUI_ACCOUNT_ACTIONS）。
+                // 首頁（LibraryTuiHome）：命令面板篩選目錄、Insert / Ctrl+A 批選、Ctrl+Enter 播放 / 入隊選中的，
+                // 新建歌單（命令面板或行內輸入）、從曲庫刪除選中的（行內確認），焦點在匯入根 / 被忽略的資料夾上時
+                // 重掃根、移除根（行內確認）、恢復忽略目錄，「管理隱藏」檢視與焦點歌單的隱藏 / 取消隱藏；
+                // 本地的匯入資料夾、重新整理、匯入歌單檔案（隱藏的檔案選擇框）與 Navidrome 的重新整理。
+                // 線上賬戶的平臺列表（選平臺、登出）也在首頁上，但它的動作宣告在 account surface 裡（見 TUI_ACCOUNT_ACTIONS）。
                 actions: [
                     'directory-filter',
                     'directory-select',
@@ -64,12 +64,12 @@ const tui: LibrarySuiteManifest = {
             },
             collection: {
                 component: LibraryTuiView,
-                // 与 LibraryTuiView 现在做得到的一致：播放 / 入队焦点行与范围、筛选、本地排序、重新拉取、续传；
-                // 变更动作：Delete 删焦点条目（每日推荐是不喜欢）、状态栏的订阅星标 / 改名 / 删除集合 / 每日推荐日期、
-                // 行上的手动匹配，来源维护（重扫、导出、编辑实体、整理）经命令面板。行上的歌手 / 专辑名在能解析出目录引用时
-                // 是按钮（P4.4），Alt+Enter / Alt+Shift+Enter 打开焦点行的专辑 / 歌手（嵌套压栈，返回时焦点回到这一行）。
-                // 不声明 add-to-playlist / create-playlist：Navidrome 加入歌单要一个歌单选择器，TUI 还没有，
-                // 这两个动作只在网格里出现。
+                // 與 LibraryTuiView 現在做得到的一致：播放 / 入隊焦點行與範圍、篩選、本地排序、重新拉取、續傳；
+                // 變更動作：Delete 刪焦點條目（每日推薦是不喜歡）、狀態列的訂閱星標 / 改名 / 刪除集合 / 每日推薦日期、
+                // 行上的手動匹配，來源維護（重掃、匯出、編輯實體、整理）經命令面板。行上的歌手 / 專輯名在能解析出目錄引用時
+                // 是按鈕（P4.4），Alt+Enter / Alt+Shift+Enter 開啟焦點行的專輯 / 歌手（巢狀壓棧，返回時焦點回到這一行）。
+                // 不宣告 add-to-playlist / create-playlist：Navidrome 加入歌單要一個歌單選擇器，TUI 還沒有，
+                // 這兩個動作只在網格里出現。
                 actions: [
                     'play',
                     'enqueue',
@@ -96,10 +96,10 @@ const tui: LibrarySuiteManifest = {
             },
             artist: {
                 component: LibraryTuiArtist,
-                // 歌手页（LibraryTuiArtist）：Enter 播放焦点热门歌曲（以可播放的热门歌曲为队列）、Shift+Enter 入队，
-                // Ctrl+Enter 播放全部、Ctrl+Shift+Enter 加入热门歌曲（状态栏也有按钮，提示报队列实际收下的条数）；
-                // 命令面板筛选专辑；状态栏的重新加载与「重试」（加载失败从头、专辑分页失败从失败处续）；本地歌手的编辑
-                // （宿主的实体对话框）；Enter / 双击打开专辑，歌曲行上的歌手 / 专辑链接打开嵌套的歌手页 / 专辑。
+                // 歌手頁（LibraryTuiArtist）：Enter 播放焦點熱門歌曲（以可播放的熱門歌曲為佇列）、Shift+Enter 入隊，
+                // Ctrl+Enter 播放全部、Ctrl+Shift+Enter 加入熱門歌曲（狀態列也有按鈕，提示報佇列實際收下的條數）；
+                // 命令面板篩選專輯；狀態列的重新載入與「重試」（載入失敗從頭、專輯分頁失敗從失敗處續）；本地歌手的編輯
+                // （宿主的實體對話方塊）；Enter / 雙擊開啟專輯，歌曲行上的歌手 / 專輯連結開啟巢狀的歌手頁 / 專輯。
                 actions: [
                     'play',
                     'enqueue',

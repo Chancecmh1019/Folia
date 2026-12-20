@@ -1,8 +1,8 @@
 // packages/coven/src/aeolian/agents/output.mjs
-// 从代理的最终回复里取出结构化结果。角色模板要求“只输出一个 JSON”，但不同代理会加说明文字或 ```json 围栏：
-// 先认最后一个 ```json 围栏，再从末尾往前找最后一个完整的 {...}。取不出来按 D851 处理，不猜。
+// 從代理的最終回覆裡取出結構化結果。角色模板要求“只輸出一個 JSON”，但不同代理會加說明文字或 ```json 圍欄：
+// 先認最後一個 ```json 圍欄，再從末尾往前找最後一個完整的 {...}。取不出來按 D851 處理，不猜。
 
-/** 从文本末尾往前找最后一个括号配平的 JSON 对象（跳过字符串里的括号）。 */
+/** 從文本末尾往前找最後一個括號配平的 JSON 物件（跳過字串裡的括號）。 */
 function lastBalancedObject(text) {
     for (let end = text.lastIndexOf('}'); end >= 0; end = text.lastIndexOf('}', end - 1)) {
         let depth = 0;
@@ -10,7 +10,7 @@ function lastBalancedObject(text) {
         for (let index = end; index >= 0; index--) {
             const char = text[index];
             if (inString) {
-                // 往回扫时，前面是奇数个反斜杠的引号是转义过的
+                // 往回掃時，前面是奇數個反斜槓的引號是轉義過的
                 if (char === '"') {
                     let slashes = 0;
                     for (let back = index - 1; back >= 0 && text[back] === '\\'; back--) slashes++;
@@ -37,7 +37,7 @@ function lastBalancedObject(text) {
 }
 
 /**
- * 代理回复里的 JSON 对象；没有就抛错。
+ * 代理回覆裡的 JSON 物件；沒有就拋錯。
  * @param {string} text
  * @returns {Record<string, unknown>}
  */
@@ -49,7 +49,7 @@ export function extractJson(text) {
             const parsed = JSON.parse(fence[1]);
             if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
         } catch {
-            // 围栏里不是 JSON（例如说明里贴的命令），接着找
+            // 圍欄裡不是 JSON（例如說明裡貼的命令），接著找
         }
     }
     const found = lastBalancedObject(value);
@@ -57,5 +57,5 @@ export function extractJson(text) {
     throw new Error(`代理的回复里没有 JSON 对象（D851）：${value.trim().slice(-300) || '（空回复）'}`);
 }
 
-/** 拿不到真实用量时按字数估：中英混排大约 3 个字符一个 token。 */
+/** 拿不到真實用量時按字數估：中英混排大約 3 個字元一個 token。 */
 export const approxTokens = (...texts) => Math.ceil(texts.reduce((sum, text) => sum + String(text ?? '').length, 0) / 3);

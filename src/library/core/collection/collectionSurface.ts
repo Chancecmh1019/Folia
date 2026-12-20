@@ -12,13 +12,13 @@ import type { LibraryActionId, LibraryDeclaredActions } from '../suite/suite.con
 // them here rather than in a second set of `isAvailable` predicates is what stops a command from
 // offering something the panel would refuse.
 //
-// 命令分两半（P2.3）：core 动作（播放 / 入队范围、排序、重新拉取、来源维护、订阅……）由
-// buildCoreSurfaceParams 从集合视图、集合动作与变更控制器的快照构建，任何 renderer 对同一集合状态发布同一组；
-// renderer 动作（网格的信息面板、曲目侧栏、编辑模式）由 renderer 自己补。两半都再按 suite 的声明过滤。
+// 命令分兩半（P2.3）：core 動作（播放 / 入隊範圍、排序、重新拉取、來源維護、訂閱……）由
+// buildCoreSurfaceParams 從集合檢視、集合動作與變更控制器的快照建置，任何 renderer 對同一集合狀態釋出同一組；
+// renderer 動作（網格的資訊面板、曲目側欄、編輯模式）由 renderer 自己補。兩半都再按 suite 的宣告過濾。
 
 /**
- * core 那一半，已经解析成平的布尔与回调。renderer 不手写它：用 buildCoreSurfaceParams 从快照构建
- * （单测为了覆盖分支规则会直接构造）。
+ * core 那一半，已經解析成平的布林與回撥。renderer 不手寫它：用 buildCoreSurfaceParams 從快照建置
+ * （單測為了覆蓋分支規則會直接構造）。
  */
 export type CoreSurfaceParams = {
     /** Branch gating — mirrors the conditions the matching buttons render under. */
@@ -28,24 +28,24 @@ export type CoreSurfaceParams = {
     canOrganizeSongInfo: boolean;
     canReorderPlaylist: boolean;
     canExportPlaylist: boolean;
-    /** 平台歌单 / 专辑能存成 Folia 歌单；转存来的 Folia 歌单能从原歌单更新（都只打开对话框）。 */
+    /** 平臺歌單 / 專輯能存成 Folia 歌單；轉存來的 Folia 歌單能從原歌單更新（都只打開對話方塊）。 */
     canSaveToFolia: boolean;
     canRefreshFromOrigin: boolean;
     canEditEntity: boolean;
-    /** 本地文件夹 / 专辑 / 歌单能设自定义封面（只打开对话框，不随来源动作禁用）。 */
+    /** 本地資料夾 / 專輯 / 歌單能設自定義封面（只打開對話方塊，不隨來源動作停用）。 */
     canSetCover: boolean;
-    /** 能订阅 / 取消订阅（在线歌单、专辑）；切换进行中由 isSubscribing 挡掉。 */
+    /** 能訂閱 / 取消訂閱（線上歌單、專輯）；切換進行中由 isSubscribing 擋掉。 */
     canToggleSubscribe: boolean;
     /** Online collection that can be fetched again past its cache; false while a load is running. */
     canReloadOnlineCollection: boolean;
     /** A source action is in flight; the disk and network actions grey out, exactly as the buttons do. */
     isSourceActionPending: boolean;
-    /** 订阅切换进行中（订阅按钮此时禁用）。 */
+    /** 訂閱切換進行中（訂閱按鈕此時停用）。 */
     isSubscribing: boolean;
     /**
-     * 渲染这个 surface 的 suite 声明的动作（见 core/suite/suite.contract）。给了就只发布声明过的——
-     * 分支规则判定「这个集合能不能做」，声明决定「这套 UI 做不做」，命令面板看到的是两者的交集。
-     * 不给（直接挂组件的探针与单测）时不过滤。
+     * 渲染這個 surface 的 suite 宣告的動作（見 core/suite/suite.contract）。給了就只發布宣告過的——
+     * 分支規則判定「這個集合能不能做」，宣告決定「這套 UI 做不做」，命令面板看到的是兩者的交集。
+     * 不給（直接掛元件的探針與單測）時不過濾。
      */
     declaredActions?: LibraryDeclaredActions;
 
@@ -55,10 +55,10 @@ export type CoreSurfaceParams = {
     sortDirection: LocalSongFolderSortDirection;
 
     playFiltered: () => void;
-    /** 随机播放当前范围；没有时（suite 没做这个入口）不发布 shuffle-play-filtered。 */
+    /** 隨機播放當前範圍；沒有時（suite 沒做這個入口）不釋出 shuffle-play-filtered。 */
     shufflePlayFiltered?: () => void;
     enqueueFiltered: () => void;
-    /** 收进速记簿；没有时（宿主没给 collectTracks）不发布 collect-filtered。 */
+    /** 收進速記簿；沒有時（宿主沒給 collectTracks）不釋出 collect-filtered。 */
     collectFiltered?: () => void;
     setSortField: (field: LocalSongFolderSortField) => void;
     setSortDirection: (direction: LocalSongFolderSortDirection) => void;
@@ -75,11 +75,11 @@ export type CoreSurfaceParams = {
     reloadOnlineCollection: () => void;
 };
 
-/** renderer 那一半：suite 自己的局部动作（extraActions）。没有这些面板的 renderer 不给。 */
+/** renderer 那一半：suite 自己的區域性動作（extraActions）。沒有這些面板的 renderer 不給。 */
 export type RendererSurfaceParams = {
     hasInfoPanel: boolean;
     hasTrackList: boolean;
-    /** 编辑模式的开关（= 变更分支的 canEditPlaylist）；编辑模式本身属于 renderer。 */
+    /** 編輯模式的開關（= 變更分支的 canEditPlaylist）；編輯模式本身屬於 renderer。 */
     canEditPlaylist: boolean;
     isInfoPanelOpen: boolean;
     isTrackListOpen: boolean;
@@ -92,10 +92,10 @@ export type RendererSurfaceParams = {
 export type GridSurfaceParams = CoreSurfaceParams & RendererSurfaceParams;
 
 /**
- * core 动作的输入，与渲染形态无关：
- * - 集合视图（useCollectionView）：当前范围有多少首、筛选是否生效；本地排序（视图规则）与当前选择；
- * - 集合动作（useCollectionActions，或网格里等价的播放回调）：播放 / 入队范围、重新拉取及其可用性；
- * - 变更控制器（宿主创建、renderer 订阅）：来源维护与订阅的能力、进行中标记读快照，执行调控制器。
+ * core 動作的輸入，與渲染形態無關：
+ * - 集合檢視（useCollectionView）：當前範圍有多少首、篩選是否生效；本地排序（檢視規則）與當前選擇；
+ * - 集合動作（useCollectionActions，或網格里等價的播放回調）：播放 / 入隊範圍、重新拉取及其可用性；
+ * - 變更控制器（宿主建立、renderer 訂閱）：來源維護與訂閱的能力、進行中標記讀快照，執行調控制器。
  */
 export type CoreSurfaceInputs = {
     declaredActions?: LibraryDeclaredActions;
@@ -111,22 +111,22 @@ export type CoreSurfaceInputs = {
     /** 重新拉取此刻可用（useCollectionActions 的 capabilities.reload.enabled）。 */
     canReloadOnlineCollection: boolean;
     playFiltered: () => void;
-    /** 随机播放当前范围（useCollectionActions 的 shuffleScope）；suite 没有这个入口时不给。 */
+    /** 隨機播放當前範圍（useCollectionActions 的 shuffleScope）；suite 沒有這個入口時不給。 */
     shufflePlayFiltered?: () => void;
     enqueueFiltered: () => void;
-    /** 收进速记簿（useCollectionActions 的 collectScope）；宿主不支持时不给。 */
+    /** 收進速記簿（useCollectionActions 的 collectScope）；宿主不支援時不給。 */
     collectFiltered?: () => void;
     reloadOnlineCollection: () => void;
 
-    /** renderer 订阅到的控制器快照（没有控制器时是 EMPTY_COLLECTION_MUTATION_SNAPSHOT：什么都不支持）。 */
+    /** renderer 訂閱到的控制器快照（沒有控制器時是 EMPTY_COLLECTION_MUTATION_SNAPSHOT：什麼都不支援）。 */
     mutationSnapshot: CollectionMutationSnapshot;
-    /** 控制器本身；null 时变更命令一律不发布，执行也什么都不做。 */
+    /** 控制器本身；null 時變更命令一律不釋出，執行也什麼都不做。 */
     mutations: CollectionMutationController | null;
 };
 
 const noop = () => {};
 
-/** 没有信息面板、曲目侧栏、编辑模式的 renderer（例如 TUI）用的 renderer 部分：一律没有。 */
+/** 沒有資訊面板、曲目側欄、編輯模式的 renderer（例如 TUI）用的 renderer 部分：一律沒有。 */
 export const NO_RENDERER_SURFACE_ACTIONS: RendererSurfaceParams = Object.freeze({
     hasInfoPanel: false,
     hasTrackList: false,
@@ -140,11 +140,11 @@ export const NO_RENDERER_SURFACE_ACTIONS: RendererSurfaceParams = Object.freeze(
 });
 
 /**
- * 集合 surface 的完整参数：core 动作从视图、集合动作与变更控制器快照构建，renderer 只补自己的局部动作
- * （不给就是没有）。同一份集合状态下，任何 renderer 得到的 core 动作完全相同，再各按自己的声明过滤。
+ * 集合 surface 的完整引數：core 動作從檢視、集合動作與變更控制器快照建置，renderer 只補自己的區域性動作
+ * （不給就是沒有）。同一份集合狀態下，任何 renderer 得到的 core 動作完全相同，再各按自己的宣告過濾。
  *
- * 变更命令逐字对应按钮：能力的 supported 决定出不出现，进行中（sourceActionPending / subscribing）由
- * buildGridSurfaceState 统一挡掉——结果与 capabilities.*.enabled 相同。没有控制器时一律不发布。
+ * 變更命令逐字對應按鈕：能力的 supported 決定出不出現，進行中（sourceActionPending / subscribing）由
+ * buildGridSurfaceState 統一擋掉——結果與 capabilities.*.enabled 相同。沒有控制器時一律不釋出。
  */
 export const buildCoreSurfaceParams = (
     inputs: CoreSurfaceInputs,
@@ -184,7 +184,7 @@ export const buildCoreSurfaceParams = (
         setSortField: inputs.setSortField,
         setSortDirection: inputs.setSortDirection,
         reloadOnlineCollection: inputs.reloadOnlineCollection,
-        // 结果不在这里处理，与面板按钮一致（失败由控制器经端口的 statusMessage 报出）。
+        // 結果不在這裡處理，與面板按鈕一致（失敗由控制器經埠的 statusMessage 報出）。
         resyncFolder: () => void mutations?.resyncFolder(),
         resyncAllFolders: () => void mutations?.resyncAllFolders(),
         organizeSongInfo: () => void mutations?.organizeSongInfo(),
@@ -199,8 +199,8 @@ export const buildCoreSurfaceParams = (
 };
 
 /**
- * 每个命令面板动作来自哪里：core 的语义动作（LibraryActionId），或 suite 自己的局部动作。
- * 既有命令 ID 不变；这张表只决定「suite 没声明时不发布」。
+ * 每個命令面板動作來自哪裡：core 的語義動作（LibraryActionId），或 suite 自己的區域性動作。
+ * 既有命令 ID 不變；這張表只決定「suite 沒宣告時不釋出」。
  */
 export const GRID_SURFACE_ACTION_SOURCES: Readonly<Record<GridSurfaceActionId, { action: LibraryActionId } | { extra: string }>> = {
     'play-filtered': { action: 'play-scope' },
@@ -227,7 +227,7 @@ export const GRID_SURFACE_ACTION_SOURCES: Readonly<Record<GridSurfaceActionId, {
     'toggle-subscribe': { action: 'subscribe' },
 };
 
-/** 这个命令面板动作是否在 suite 的声明里。 */
+/** 這個命令面板動作是否在 suite 的聲明裡。 */
 export const isGridSurfaceActionDeclared = (action: GridSurfaceActionId, declared: LibraryDeclaredActions): boolean => {
     const source = GRID_SURFACE_ACTION_SOURCES[action];
     return 'action' in source ? declared.actions.includes(source.action) : declared.extraActions.includes(source.extra);
@@ -285,7 +285,7 @@ export const buildGridSurfaceState = (params: GridSurfaceParams): GridSurfaceSta
     if (params.canReloadOnlineCollection) {
         availableActions.push('reload-online-collection');
     }
-    // 订阅按钮在切换进行中禁用，命令跟着退场。
+    // 訂閱按鈕在切換進行中停用，命令跟著退場。
     if (params.canToggleSubscribe && !params.isSubscribing) {
         availableActions.push('toggle-subscribe');
     }

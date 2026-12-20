@@ -1,18 +1,18 @@
 import { getCoverIdentity, getSizedCoverUrl } from '../../../utils/coverUrl';
 
 // src/library/suites/bravais/bravaisCoverFlight.ts
-// 歌手页 ↔ 专辑页的封面飞行：点开专辑时，被点的那张专辑磁贴的封面飞到专辑海报上封面的位置（连同墙的倾斜，落到海报
-// 封面自己的角度）；从这张专辑返回时，海报上的封面飞回墙上原来那一格。
-// - 飞的是一张盖在最上面的 fixed 图（document.body 里），不碰墙与海报的 DOM 结构；去程时海报自己的封面先藏着，落地才露出来。
-// - 一段到底：飞行的图在路上就变成海报封面的样子（同一张图，墨色硬阴影跟着长出来），落地同一帧换成海报自己的封面。
-// - 两头都可能在动（相机补间、缝张开、倾斜），所以每帧重新量终点（measureQuad：在元素的三个角放零尺寸探针，读出屏幕上的
-//   角点，倾斜与缩放都算在内），起点是出发那一刻量好的。
-// - 去程的起点在点磁贴时记下（noteCoverFlightSource），海报挂载时取走（1.5s 内、封面相同才算）；回程按记下的 slot 找墙上
-//   那一格（返回时墙按记忆恢复，原来那一格还是这张专辑）。
-// - 降低动态效果（lattice）时不飞。
+// 歌手頁 ↔ 專輯頁的封面飛行：點開專輯時，被點的那張專輯磁貼的封面飛到專輯海報上封面的位置（連同牆的傾斜，落到海報
+// 封面自己的角度）；從這張專輯返回時，海報上的封面飛回牆上原來那一格。
+// - 飛的是一張蓋在最上面的 fixed 圖（document.body 裡），不碰牆與海報的 DOM 結構；去程時海報自己的封面先藏著，落地才露出來。
+// - 一段到底：飛行的圖在路上就變成海報封面的樣子（同一張圖，墨色硬陰影跟著長出來），落地同一幀換成海報自己的封面。
+// - 兩頭都可能在動（相機補間、縫張開、傾斜），所以每幀重新量終點（measureQuad：在元素的三個角放零尺寸探針，讀出螢幕上的
+//   角點，傾斜與縮放都算在內），起點是出發那一刻量好的。
+// - 去程的起點在點磁貼時記下（noteCoverFlightSource），海報掛載時取走（1.5s 內、封面相同才算）；回程按記下的 slot 找牆上
+//   那一格（返回時牆按記憶恢復，原來那一格還是這張專輯）。
+// - 降低動態效果（lattice）時不飛。
 
 type Point = { x: number; y: number };
-/** 元素在屏幕上的样子：中心、宽高（元素自己的坐标系里，已乘上缩放）、角度（弧度）。 */
+/** 元素在螢幕上的樣子：中心、寬高（元素自己的座標系裡，已乘上縮放）、角度（弧度）。 */
 export type BravaisQuad = { center: Point; width: number; height: number; angle: number };
 
 const FLIGHT_MS = 640;
@@ -24,9 +24,9 @@ const BASE_PX = 512;
 const reducedMotion = () => (document.documentElement.dataset.reduceMotion ?? '').split(/\s+/).includes('lattice');
 
 /**
- * 元素三个角在屏幕上的位置 → 中心、宽高、角度。元素要是定位元素（探针按 absolute 放）。
- * 三个探针一起挂上、一起读、一起撤：一次测量只强制排一次版（飞行每帧都在量）。read 在探针还挂着、排版刚算完时调，
- * 顺手读的样式与尺寸不会再触发一次排版。
+ * 元素三個角在螢幕上的位置 → 中心、寬高、角度。元素要是定位元素（探針按 absolute 放）。
+ * 三個探針一起掛上、一起讀、一起撤：一次測量只強制排一次版（飛行每幀都在量）。read 在探針還掛著、排版剛算完時調，
+ * 順手讀的樣式與尺寸不會再觸發一次排版。
  */
 const measureQuadWith = <T,>(element: Element, read: () => T): [BravaisQuad | null, T | null] => {
     if (!element.isConnected) return [null, null];
@@ -55,7 +55,7 @@ const measureQuadWith = <T,>(element: Element, read: () => T): [BravaisQuad | nu
 
 export const measureQuad = (element: Element): BravaisQuad | null => measureQuadWith(element, () => null)[0];
 
-/** 两个状态之间插值（角度走最近的那一边）。 */
+/** 兩個狀態之間插值（角度走最近的那一邊）。 */
 export const lerpQuad = (from: BravaisQuad, to: BravaisQuad, t: number): BravaisQuad => {
     let turn = to.angle - from.angle;
     while (turn > Math.PI) turn -= Math.PI * 2;
@@ -74,29 +74,29 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 
 type Flight = { stop: () => void };
 let current: Flight | null = null;
 
-/** 封面下面那道硬阴影（海报封面的墨色阴影，元素自己坐标系里的偏移）。 */
+/** 封面下面那道硬陰影（海報封面的墨色陰影，元素自己座標系裡的偏移）。 */
 export type BravaisHardShadow = { offset: number; color: string };
 const NO_SHADOW: BravaisHardShadow = { offset: 0, color: 'transparent' };
 
 /**
- * 飞一次：from 是固定的起点，target() 每帧给出终点（null = 终点没了，停在最后量到的地方）。
- * 一段到底，没有「飞到 → 再融合」的第二段：硬阴影从 shadow.from 一路变到 shadow.to，飞行中间叠一层抬起的软阴影；
- * - landing = 'swap'（去程）：终点长得和飞行的图一模一样（同一张图、同一道阴影），等终点的图解码好（最多再等 400ms），
- *   onDone 同步把终点露出来，下一帧撤掉飞行的图，中间没有淡入淡出；
- * - landing = 'fade'（回程）：终点是带标题的磁贴，和飞行的图不一样。飞到后等那一格换好内容，onDone 让它直接停在
- *   原位（结束它还没放完的落回），飞行的图再在它上面淡掉——封面就是这一格的入场，之后不会再落一次。
+ * 飛一次：from 是固定的起點，target() 每幀給出終點（null = 終點沒了，停在最後量到的地方）。
+ * 一段到底，沒有「飛到 → 再融合」的第二段：硬陰影從 shadow.from 一路變到 shadow.to，飛行中間疊一層抬起的軟陰影；
+ * - landing = 'swap'（去程）：終點長得和飛行的圖一模一樣（同一張圖、同一道陰影），等終點的圖解碼好（最多再等 400ms），
+ *   onDone 同步把終點露出來，下一幀撤掉飛行的圖，中間沒有淡入淡出；
+ * - landing = 'fade'（回程）：終點是帶標題的磁貼，和飛行的圖不一樣。飛到後等那一格換好內容，onDone 讓它直接停在
+ *   原位（結束它還沒放完的落回），飛行的圖再在它上面淡掉——封面就是這一格的入場，之後不會再落一次。
  */
 const fly = ({ url, from, target, duration, shadow, landing, ready, lost, onDone }: {
     url: string;
     from: BravaisQuad;
     target: () => BravaisQuad | null;
     duration: number;
-    /** 终点那头可以是函数（每帧量：海报刚挂载时还没缩放到位，开始时量的不准）；拿到的是这一帧量好的终点。 */
+    /** 終點那頭可以是函式（每幀量：海報剛掛載時還沒縮放到位，開始時量的不準）；拿到的是這一幀量好的終點。 */
     shadow: { from: BravaisHardShadow; to: BravaisHardShadow | ((quad: BravaisQuad) => BravaisHardShadow) };
     landing: 'swap' | 'fade';
-    /** swap：终点的图解码好了没有；fade：终点（墙上那一格）换好内容了没有。 */
+    /** swap：終點的圖解碼好了沒有；fade：終點（牆上那一格）換好內容了沒有。 */
     ready?: () => boolean;
-    /** 终点没了、不会再回来（去程飞到一半就返回了）：飞行的图就地淡掉，不调 onDone。 */
+    /** 終點沒了、不會再回來（去程飛到一半就返回了）：飛行的圖就地淡掉，不調 onDone。 */
     lost?: () => boolean;
     onDone?: () => void;
 }) => {
@@ -123,16 +123,16 @@ const fly = ({ url, from, target, duration, shadow, landing, ready, lost, onDone
         try {
             onDone?.();
         } catch (error) {
-            // 落地出错也要把飞行的图撤掉（它盖在最上层，留下来就一直挡着）。
+            // 落地出錯也要把飛行的圖撤掉（它蓋在最上層，留下來就一直擋著）。
             console.error(error);
         }
         if (landing === 'fade') {
-            // 终点已经停好（onDone 里结束了它的入场），飞行的图在它上面淡掉。
+            // 終點已經停好（onDone 裡結束了它的入場），飛行的圖在它上面淡掉。
             const fade = image.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
             fade.onfinish = remove;
             return;
         }
-        // 终点已经露出来（同一帧），下一帧再撤，不会空一帧。
+        // 終點已經露出來（同一幀），下一幀再撤，不會空一幀。
         requestAnimationFrame(remove);
     };
     let shadowTo = typeof shadow.to === 'function' ? shadow.from : shadow.to;
@@ -142,7 +142,7 @@ const fly = ({ url, from, target, duration, shadow, landing, ready, lost, onDone
         const hard = shadow.from.offset + (to.offset - shadow.from.offset) * t;
         const color = t < 0.5 ? shadow.from.color : to.color;
         const alpha = Math.round((t < 0.5 ? 1 - t * 2 : t * 2 - 1) * 100);
-        // 宽高直接写（不按比例拉伸）：起点与终点比例不同时封面按 cover 裁切，不变形。
+        // 寬高直接寫（不按比例拉伸）：起點與終點比例不同時封面按 cover 裁切，不變形。
         image.style.width = `${quad.width}px`;
         image.style.height = `${quad.height}px`;
         image.style.transform = `translate(${quad.center.x}px, ${quad.center.y}px) rotate(${quad.angle}rad) scale(${1 + lift * 0.05}) translate(-50%, -50%)`;
@@ -177,7 +177,7 @@ const fly = ({ url, from, target, duration, shadow, landing, ready, lost, onDone
     return flight;
 };
 
-/** 海报封面 ::before 那道硬阴影的偏移（元素自己的像素）与颜色，加上元素的布局宽度（换算成屏幕上的缩放用）。 */
+/** 海報封面 ::before 那道硬陰影的偏移（元素自己的畫素）與顏色，加上元素的佈局寬度（換算成螢幕上的縮放用）。 */
 const readCoverShadowStyle = (cover: HTMLElement) => {
     const before = getComputedStyle(cover, '::before');
     const match = /matrix\(([^)]+)\)/.exec(before.transform);
@@ -189,8 +189,8 @@ const readCoverShadowStyle = (cover: HTMLElement) => {
 };
 
 /**
- * 海报封面的那道硬阴影（::before 的偏移与颜色，按元素此刻在屏幕上的缩放换算）。quad 是已经量好的封面（飞行每帧
- * 刚量过）：直接用它的宽度算缩放，样式也不用再单独排一次版去读；没给就自己量，读样式顺带在量的时候。
+ * 海報封面的那道硬陰影（::before 的偏移與顏色，按元素此刻在螢幕上的縮放換算）。quad 是已經量好的封面（飛行每幀
+ * 剛量過）：直接用它的寬度算縮放，樣式也不用再單獨排一次版去讀；沒給就自己量，讀樣式順帶在量的時候。
  */
 export const readCoverShadow = (cover: HTMLElement, quad?: BravaisQuad | null): BravaisHardShadow => {
     const [measured, style] = quad === undefined
@@ -200,7 +200,7 @@ export const readCoverShadow = (cover: HTMLElement, quad?: BravaisQuad | null): 
     return { offset: (style?.offset ?? 0) * scale, color: style?.color ?? 'transparent' };
 };
 
-/** 键盘焦点在那一格上时它放大一圈（bravais.css 的 --bravais-pop-x / -y）：飞回去落到放大后的大小。 */
+/** 鍵盤焦點在那一格上時它放大一圈（bravais.css 的 --bravais-pop-x / -y）：飛回去落到放大後的大小。 */
 const withFocusPop = (tile: HTMLElement, quad: BravaisQuad | null): BravaisQuad | null => {
     if (!quad || !tile.hasAttribute('data-bravais-focused')) return quad;
     const popX = Number(tile.style.getPropertyValue('--bravais-pop-x')) || 1;
@@ -208,10 +208,10 @@ const withFocusPop = (tile: HTMLElement, quad: BravaisQuad | null): BravaisQuad 
     return { ...quad, width: quad.width * popX, height: quad.height * popY };
 };
 
-/** background-size 的第一层 → 封面在面板里画多大（封面按正方形算）。 */
+/** background-size 的第一層 → 封面在面板裡畫多大（封面按正方形算）。 */
 const drawnCoverSize = (size: string, width: number, height: number): [number, number] => {
     const [a = 'auto', b = 'auto'] = size.split(',')[0].trim().split(/\s+/);
-    // 铺满：画面就是整块面板（飞行层自己也按 cover 铺，同一块框里两边裁得一样）。
+    // 鋪滿：畫面就是整塊面板（飛行層自己也按 cover 鋪，同一塊框裡兩邊裁得一樣）。
     if (a === 'cover') return [width, height];
     if (a === 'contain') return [Math.min(width, height), Math.min(width, height)];
     const length = (token: string, of: number) => (
@@ -225,7 +225,7 @@ const drawnCoverSize = (size: string, width: number, height: number): [number, n
     return [width, height];
 };
 
-/** background-position 的一个分量 → 离面板边多远（剩余空间 free）。 */
+/** background-position 的一個分量 → 離面板邊多遠（剩餘空間 free）。 */
 const coverOffset = (token: string | undefined, free: number) => {
     if (!token || token === 'center') return free / 2;
     if (token === 'left' || token === 'top') return 0;
@@ -235,12 +235,12 @@ const coverOffset = (token: string | undefined, free: number) => {
 };
 
 /**
- * 磁贴上封面实际画出来的那一块：铺满裁切时就是整块面板；封面只占其中一块时（不铺满的 background-size），飞行要从
- * 这一块起飞、落回这一块，不然整格当封面，长宽比一路在变。按面板的 background-size / -position 算（布局尺寸，不含变换），焦点放大另外乘上。
+ * 磁貼上封面實際畫出來的那一塊：鋪滿裁切時就是整塊面板；封面只佔其中一塊時（不鋪滿的 background-size），飛行要從
+ * 這一塊起飛、落回這一塊，不然整格當封面，長寬比一路在變。按面板的 background-size / -position 算（佈局尺寸，不含變換），焦點放大另外乘上。
  */
 const tileCoverQuad = (tile: HTMLElement): BravaisQuad | null => {
     const face = tile.querySelector<HTMLElement>('.bravais-tile-face');
-    // 面板的样式与布局尺寸在探针挂着时一起读（同一次排版）。
+    // 面板的樣式與佈局尺寸在探針掛著時一起讀（同一次排版）。
     const [quad, layout] = measureQuadWith(tile, () => (face ? {
         style: getComputedStyle(face),
         tileW: tile.offsetWidth,
@@ -259,7 +259,7 @@ const tileCoverQuad = (tile: HTMLElement): BravaisQuad | null => {
     const focused = tile.hasAttribute('data-bravais-focused');
     const popX = focused ? Number(tile.style.getPropertyValue('--bravais-pop-x')) || 1 : 1;
     const popY = focused ? Number(tile.style.getPropertyValue('--bravais-pop-y')) || 1 : 1;
-    // 面板绕自己的中心放大：封面中心离面板中心的距离一起放大。
+    // 面板繞自己的中心放大：封面中心離面板中心的距離一起放大。
     const faceCx = faceX + faceW / 2;
     const faceCy = faceY + faceH / 2;
     const cx = faceCx + (coverOffset(px, faceW - w) + w / 2 - faceW / 2) * popX;
@@ -277,19 +277,19 @@ const tileCoverQuad = (tile: HTMLElement): BravaisQuad | null => {
     };
 };
 
-// ---- 去程：点专辑磁贴 → 专辑海报 ----
+// ---- 去程：點專輯磁貼 → 專輯海報 ----
 
 type Source = { cardKey: string; slotKey: string; coverUrl: string; quad: BravaisQuad; at: number };
 let source: Source | null = null;
 
-/** 点了一张专辑磁贴：记下它此刻的样子（真正打开专辑时海报来取）。 */
+/** 點了一張專輯磁貼：記下它此刻的樣子（真正開啟專輯時海報來取）。 */
 export const noteCoverFlightSource = (tile: Element, cardKey: string, slotKey: string, coverUrl: string | undefined) => {
     if (!coverUrl) return;
     const quad = tile instanceof HTMLElement ? tileCoverQuad(tile) : measureQuad(tile);
     source = quad ? { cardKey, slotKey, coverUrl, quad, at: performance.now() } : null;
 };
 
-/** 专辑海报挂载：封面相同、刚点过的，取走它。 */
+/** 專輯海報掛載：封面相同、剛點過的，取走它。 */
 export const takeCoverFlightSource = (coverUrl: string | undefined): Source | null => {
     const taken = source;
     source = null;
@@ -298,7 +298,7 @@ export const takeCoverFlightSource = (coverUrl: string | undefined): Source | nu
     return getCoverIdentity(taken.coverUrl) === getCoverIdentity(coverUrl) ? taken : null;
 };
 
-/** 从起点飞到海报上的封面（每帧量它）；落地时 onLand 同步让海报露出自己的封面。 */
+/** 從起點飛到海報上的封面（每幀量它）；落地時 onLand 同步讓海報露出自己的封面。 */
 export const flyCoverToPoster = (from: Source, cover: HTMLElement, onLand: () => void) => fly({
     url: from.coverUrl,
     from: from.quad,
@@ -314,17 +314,17 @@ export const flyCoverToPoster = (from: Source, cover: HTMLElement, onLand: () =>
     onDone: onLand,
 });
 
-// ---- 回程：专辑海报 → 墙上原来那一格 ----
+// ---- 回程：專輯海報 → 牆上原來那一格 ----
 
 type BackOrigin = { slotKey: string; cardKey: string };
 let parkedBackOrigin: { layerKey: string; origin: BackOrigin } | null = null;
 
-/** 海报卸载了但还在这张专辑上（开过滤、收起缝、开面板）：记下回程的终点，海报回来时接着用。 */
+/** 海報解除安裝了但還在這張專輯上（開過濾、收起縫、開面板）：記下回程的終點，海報回來時接著用。 */
 export const parkCoverBackOrigin = (layerKey: string, origin: BackOrigin) => {
     parkedBackOrigin = { layerKey, origin };
 };
 
-/** 海报挂载：同一张专辑之前记下的回程终点（换了专辑就作废）。 */
+/** 海報掛載：同一張專輯之前記下的回程終點（換了專輯就作廢）。 */
 export const takeParkedCoverBackOrigin = (layerKey: string): BackOrigin | null => {
     const parked = parkedBackOrigin;
     parkedBackOrigin = null;
@@ -332,8 +332,8 @@ export const takeParkedCoverBackOrigin = (layerKey: string): BackOrigin | null =
 };
 
 /**
- * 海报卸载时调。起点用海报事先量好的封面样子（from）——卸载那一刻换层已经开始，海报的布局不可靠。下一帧封面真的不在了
- * （不是开发模式下 effect 重跑）才出发，等墙上那一格出现（换层后 slot 重新渲染），飞回去。
+ * 海報解除安裝時調。起點用海報事先量好的封面樣子（from）——解除安裝那一刻換層已經開始，海報的佈局不可靠。下一幀封面真的不在了
+ * （不是開發模式下 effect 重跑）才出發，等牆上那一格出現（換層後 slot 重新渲染），飛回去。
  */
 export const flyCoverBack = ({ cover, from, shadow, slotKey, cardKey, coverUrl }: {
     cover: Element;
@@ -358,13 +358,13 @@ export const flyCoverBack = ({ cover, from, shadow, slotKey, cardKey, coverUrl }
                 duration: BACK_FLIGHT_MS,
                 shadow: { from: shadow, to: NO_SHADOW },
                 landing: 'fade',
-                // 那一格的内容换成这张专辑了（整墙波次在抬起时换内容）。
+                // 那一格的內容換成這張專輯了（整牆波次在抬起時換內容）。
                 ready: () => tile.dataset.libraryCard === cardKey,
                 onDone: () => {
-                    // 等到超时那一格也没换成这张专辑（去了别的墙）：别动它的动画，飞行的图淡掉就好。
+                    // 等到超時那一格也沒換成這張專輯（去了別的牆）：別動它的動畫，飛行的圖淡掉就好。
                     if (tile.dataset.libraryCard !== cardKey) return;
                     face()?.getAnimations().forEach(animation => {
-                        // 无限循环的动画（加载中的呼吸）finish() 会抛错，跳过。
+                        // 無限迴圈的動畫（載入中的呼吸）finish() 會拋錯，跳過。
                         if (animation.effect?.getComputedTiming().endTime === Infinity) return;
                         animation.finish();
                     });

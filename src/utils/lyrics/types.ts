@@ -10,38 +10,38 @@ export interface LyricProcessingOptions {
     fetchChorusRanges?: (songId: number) => Promise<Array<{ startTime: number; endTime: number }>>;
 }
 
-// 歌词开头制作人员（staff / credits）块的处理契约，跨 utils / store / 设置面板共用。
+// 歌詞開頭製作人員（staff / credits）塊的處理契約，跨 utils / store / 設定面板共用。
 export type LyricStaffPolicy = 'keep' | 'smart' | 'hide';
 export type LyricStaffVerdict = 'none' | 'keep' | 'retime' | 'hide';
 
-// 是否把前奏块相邻的行并入块：off 不吸收，before 只吸收块之前的行，both 前后都吸收。
-// 判据是单行耗时（低于「每行最少停留」），不是字数。
+// 是否把前奏塊相鄰的行併入塊：off 不吸收，before 只吸收塊之前的行，both 前後都吸收。
+// 判據是單行耗時（低於「每行最少停留」），不是字數。
 export type LyricStaffAbsorbMode = 'off' | 'before' | 'both';
 
 export interface LyricStaffPolicyOptions {
     policy?: LyricStaffPolicy;
     minDwellSeconds?: number;
-    /** 自定义识别正则；留空使用内置词表。 */
+    /** 自定義識別正則；留空使用內建詞表。 */
     pattern?: string | null;
-    /** 是否把前奏块相邻的行并入块；缺省 'off' 保证旧调用行为不变。 */
+    /** 是否把前奏塊相鄰的行併入塊；預設 'off' 保證舊呼叫行為不變。 */
     absorbMode?: LyricStaffAbsorbMode;
 }
 
 export interface LyricStaffDecision {
     verdict: LyricStaffVerdict;
-    /** 命中的 staff 行数，不含吸收进来的行。 */
+    /** 命中的 staff 行數，不含吸收進來的行。 */
     blockLineCount: number;
-    /** 从块首到第一句歌词之间的可用秒数。 */
+    /** 從塊首到第一句歌詞之間的可用秒數。 */
     windowSeconds: number;
-    /** 完整展示这些 staff 行所需的秒数，吸收行也算一行。 */
+    /** 完整展示這些 staff 行所需的秒數，吸收行也算一行。 */
     requiredSeconds: number;
-    /** 判定为署名的行下标。 */
+    /** 判定為署名的行下標。 */
     staffIndexes: number[];
-    /** 块占据的全部行下标，含分隔符行与吸收行；隐藏时整组一起去掉。 */
+    /** 塊佔據的全部行下標，含分隔符行與吸收行；隱藏時整組一起去掉。 */
     memberIndexes: number[];
-    /** 吸收进块的相邻行数量。 */
+    /** 吸收進塊的相鄰行數量。 */
     absorbedLineCount: number;
-    /** 吸收进块的行下标，升序；始终是 memberIndexes 的子集。 */
+    /** 吸收進塊的行下標，升序；始終是 memberIndexes 的子集。 */
     absorbedIndexes: number[];
 }
 

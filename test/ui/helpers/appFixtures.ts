@@ -246,17 +246,17 @@ export async function installBaseState(
     localStorage.setItem('folia_app_language', 'en');
     localStorage.setItem('default_theme_daylight', 'true');
     localStorage.setItem('static_mode', 'true');
-    // 动效不再跟随系统偏好（issue #370），所以 emulateMedia({ reducedMotion: 'reduce' }) 自己
-    // 已经冻结不了任何东西了。截图基线要的是静止画面，得把每个动效面显式降级 —— 清单直接取自
-    // MOTION_SURFACE_IDS，新增一面（例如歌单展开转场）不必再回来改这里。
+    // 動效不再跟隨系統偏好（issue #370），所以 emulateMedia({ reducedMotion: 'reduce' }) 自己
+    // 已經凍結不了任何東西了。截圖基線要的是靜止畫面，得把每個動效面顯式降級 —— 清單直接取自
+    // MOTION_SURFACE_IDS，新增一面（例如歌單展開轉場）不必再回來改這裡。
     for (const surface of payload.motionSurfaces) {
       localStorage.setItem(`reduce_motion_${surface}`, 'true');
     }
     localStorage.setItem('last_app_view', 'home');
     localStorage.setItem('last_home_view_tab', 'playlist');
-    // 必须写当前版本：写死旧版本会让用户指引弹窗自动弹出并盖住整页，后续点击全部被拦截
+    // 必須寫當前版本：寫死舊版本會讓使用者指引彈窗自動彈出並蓋住整頁，後續點選全部被攔截
     localStorage.setItem(payload.guideVersionStorageKey, payload.appVersion);
-    // 「资料库界面」那一页每个安装都要问一次、不看版本（2026-10-10），不种就会在每条用例开头弹出来。
+    // 「資料庫介面」那一頁每個安裝都要問一次、不看版本（2026-10-10），不種就會在每條用例開頭彈出來。
     localStorage.setItem('library_suite_prompt_seen', 'true');
 
     if (payload.navidromeEnabled) {
@@ -285,12 +285,12 @@ export async function installBaseState(
         clearAudioCache: async () => {},
         getAudioCacheStats: async () => ({ size: 0, count: 0 }),
         isWindowMaximized: async () => false,
-        // WindowControls 一挂载就订阅全屏变化并查询一次；桩里缺了它们，整个应用在首屏就抛错。
+        // WindowControls 一掛載就訂閱全屏變化並查詢一次；樁裡缺了它們，整個應用在首屏就拋錯。
         isWindowFullscreen: async () => false,
         onWindowFullscreenChanged: () => () => {},
-        // AppShell 一挂载就问窗口带不带系统红绿灯。
+        // AppShell 一掛載就問視窗帶不帶系統紅綠燈。
         hasNativeTrafficLights: async () => false,
-        // useElectronWindowChrome 一挂载就把窗口按钮在哪一侧告诉主进程，调用时不带 `?.`：桩里缺它整个应用也抛错。
+        // useElectronWindowChrome 一掛載就把視窗按鈕在哪一側告訴主程序，呼叫時不帶 `?.`：樁裡缺它整個應用也拋錯。
         setMainWindowClickThroughUnlockHover: async () => false,
       },
     });
@@ -301,9 +301,9 @@ export async function installBaseState(
       return;
     }
 
-    // 这段函数由 Playwright 的 Babel 编译后原样送进浏览器。`#private` 字段会被改写成调用
-    // `_classPrivateFieldInitSpec` 等辅助函数，而浏览器里没有它们，构造时直接 ReferenceError。
-    // 所以这里只能用 TS 的 `private`（编译期擦除）。
+    // 這段函式由 Playwright 的 Babel 編譯後原樣送進瀏覽器。`#private` 欄位會被改寫成呼叫
+    // `_classPrivateFieldInitSpec` 等輔助函式，而瀏覽器裡沒有它們，構造時直接 ReferenceError。
+    // 所以這裡只能用 TS 的 `private`（編譯期擦除）。
     class MockAudio extends EventTarget {
       duration = 126;
       private srcValue = '';
@@ -648,9 +648,9 @@ export async function openApp(page: Page) {
       *, *::before, *::after {
         caret-color: transparent !important;
       }
-      /* 隐藏所有 canvas：shell 背景是 Paper shader（latent 模式），每次加载的相位不同，
-         即使 static_mode 冻结了动画，跨加载依然渲染出不同纹理 —— 实测三次加载得到三个哈希。
-         不中和它就录不出稳定基线。用 visibility 而非 display，保持布局不变。 */
+      /* 隱藏所有 canvas：shell 背景是 Paper shader（latent 模式），每次載入的相位不同，
+         即使 static_mode 凍結了動畫，跨載入依然渲染出不同紋理 —— 實測三次載入得到三個雜湊。
+         不中和它就錄不出穩定基線。用 visibility 而非 display，保持佈局不變。 */
       canvas {
         visibility: hidden !important;
       }

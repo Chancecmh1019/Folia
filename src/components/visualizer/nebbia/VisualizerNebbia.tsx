@@ -17,9 +17,9 @@ import { nebbiaSeesThrough } from './nebbiaBehind';
 import { DEFAULT_NEBBIA_TUNING, type NebbiaTuning } from './types';
 
 // src/components/visualizer/nebbia/VisualizerNebbia.tsx
-// 雾笺的 React 外壳：挂共享 shell / 字幕层，运行时建一次，换歌、tuning、主题、暂停都就地推给它。
-// 每帧的时间只在运行时的循环里读 currentTime，不进 React state。WebGL2 不可用或上下文丢了，就退回只显示当前这句。
-// 窗外换成共用背景（或播放页透明）时画布要带透明通道，只能新建上下文；窗外在街景和水族箱之间换时着色器要按另一套编：都是运行时整个重建。
+// 霧箋的 React 外殼：掛共享 shell / 字幕層，執行時建一次，換歌、tuning、主題、暫停都就地推給它。
+// 每幀的時間只在執行時的迴圈裡讀 currentTime，不進 React state。WebGL2 不可用或上下文丟了，就退回只顯示當前這句。
+// 窗外換成共用背景（或播放頁透明）時畫布要帶透明通道，只能新建上下文；窗外在街景和水族箱之間換時著色器要按另一套編：都是執行時整個重建。
 const EMPTY_LINES: Line[] = [];
 
 type Props = VisualizerSharedProps & { nebbiaTuning?: NebbiaTuning };
@@ -36,20 +36,20 @@ const VisualizerNebbia: React.FC<Props> = (props) => {
     const hostRef = useRef<HTMLDivElement>(null);
     const runtimeRef = useRef<NebbiaRuntime | null>(null);
     const [failed, setFailed] = useState(false);
-    // WebGL 上下文丢了又回来时加一，重建运行时
+    // WebGL 上下文丟了又回來時加一，重建執行時
     const [generation, setGeneration] = useState(0);
-    // 着色器在后台编，第一帧之前画布是空的：拿这一刻做小图的（frozenPicture.ts）等它画出来
+    // 著色器在後臺編，第一幀之前畫布是空的：拿這一刻做小圖的（frozenPicture.ts）等它畫出來
     const [drawn, setDrawn] = useState(false);
     const firstFrameDrawn = useFirstFrameDrawn();
-    // 分辨率（#929）：全屏着色器没有 MSAA，只跟分辨率倍数；预览的小图保持原来的像素密度
+    // 解析度（#929）：全屏著色器沒有 MSAA，只跟解析度倍數；預覽的小圖保持原來的畫素密度
     const renderQuality = useLyricRenderQuality(nebbiaTuning.render);
     const renderScale = isPreviewMode ? 1 : renderQuality.scale;
     const seeThrough = nebbiaSeesThrough(nebbiaTuning, props.background, props.isPreviewMode);
-    // 透出后面时（播放页透明）窗外不画，但选了水族箱时水珠里折射的还是水族箱（水母照样游，车不颠）；选了共用背景就折射街景
+    // 透出後面時（播放頁透明）窗外不畫，但選了水族箱時水珠裡折射的還是水族箱（水母照樣遊，車不顛）；選了共用背景就折射街景
     const scene = nebbiaTuning.behind === 'aquarium' ? 'aquarium' : 'night';
     const glass = nebbiaTuning.glass;
 
-    // 真正在画的歌：切歌时滞后于 props，免得对着还没到的歌词排版（songHandover.ts）
+    // 真正在畫的歌：切歌時滯後於 props，免得對著還沒到的歌詞排版（songHandover.ts）
     const committed = useVisualizerSongCommit({ seed, lines, currentTime, readyGraceMs: 3000 });
     const committedLines = committed.isInstrumental ? EMPTY_LINES : committed.lines;
     const song = useMemo(
@@ -105,7 +105,7 @@ const VisualizerNebbia: React.FC<Props> = (props) => {
     useEffect(() => { runtimeRef.current?.setShowText(showText); }, [showText]);
     useEffect(() => { runtimeRef.current?.setDaylight(isDaylight); }, [isDaylight]);
     useEffect(() => { runtimeRef.current?.setPlayback(paused, staticMode); }, [paused, staticMode]);
-    // 暂停时循环停着，拖动进度要手动补一帧
+    // 暫停時迴圈停著，拖動進度要手動補一幀
     useEffect(() => currentTime.on('change', () => {
         if (paused) runtimeRef.current?.requestFrame();
     }), [currentTime, paused]);

@@ -2,13 +2,13 @@ import { BRAVAIS_PAGE_ASPECT, BRAVAIS_WALL_GEOMETRY as G } from '../surfaces/pon
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../types/ponder';
 
 // src/components/ponder/targets/bravaisWall.target.ts
-// bravais 资料库的墙：页面教程。bravais 的首页、集合页、歌手页都把页面 scope 声明成它（data-ponder-page-scope）。
+// bravais 資料庫的牆：頁面教程。bravais 的首頁、集合頁、歌手頁都把頁面 scope 宣告成它（data-ponder-page-scope）。
 //
-// 讲墙本身：无限墙怎么移动、翻牌换层、怎么认出磁贴的种类、点歌展开的聚焦卡、透光三档与进 Lattice 的翻牌交接。
-// 缝（信息条）里的页签、二级切换、直达入口、打字过滤、工具格与账户归 bravais-seam，这里只一句话带过，
-// 并在「本页可单独思索的组件」里指过去。
+// 講牆本身：無限牆怎麼移動、翻牌換層、怎麼認出磁貼的種類、點歌展開的聚焦卡、透光三檔與進 Lattice 的翻牌交接。
+// 縫（資訊條）裡的頁籤、二級切換、直達入口、打字過濾、工具格與賬戶歸 bravais-seam，這裡只一句話帶過，
+// 並在「本頁可單獨思索的元件」裡指過去。
 //
-// 锚点几何来自 ponderBravaisGeometry —— PonderBravaisWallSurface 用的是同一组数。
+// 錨點幾何來自 ponderBravaisGeometry —— PonderBravaisWallSurface 用的是同一組數。
 
 const page = {
     kind: 'synthetic',
@@ -18,7 +18,7 @@ const page = {
     labelKey: 'ponder.anchors.bravaisWall.page',
 } satisfies PonderAnchorSource;
 
-/** 页面里的一块区域：只提供几何，框不画出来 —— 合成界面已经把真实控件画在同一位置了。 */
+/** 頁面裡的一塊區域：只提供幾何，框不畫出來 —— 合成介面已經把真實控制元件畫在同一位置了。 */
 const region = (from: string, rect: PonderRelativeRect, labelKey: string): PonderAnchorSource => (
     { kind: 'relative', from, rect, role: 'region', labelKey }
 );
@@ -27,7 +27,7 @@ const label = (name: string) => `ponder.anchors.bravaisWall.${name}`;
 
 const anchors = {
     page,
-    // 标签放到墙的下沿：上沿左端是整块合成界面自己的名字，两个标签会叠在一起。
+    // 標籤放到牆的下沿：上沿左端是整塊合成介面自己的名字，兩個標籤會疊在一起。
     wall: { ...region('page', G.wall, label('wall')), labelPlacement: 'below' },
     seam: region('page', G.seam, label('seam')),
     pannedSeam: region('page', G.pannedSeam, label('seam')),
@@ -53,14 +53,14 @@ const anchors = {
 
 const caption = (key: string) => `ponder.captions.bravaisWall.${key}`;
 
-/** 这一章讲的外观设置（叠页边、透光档、窗数）都在「主页与歌单 → Bravais 墙面」里。 */
+/** 這一章講的外觀設定（疊頁邊、透光檔、窗數）都在「主頁與歌單 → Bravais 牆面」裡。 */
 const openBravaisSettings = {
     kind: 'openSettings',
     anchorId: 'bravaisSettings',
     labelKey: 'ponder.actions.openBravaisSettings',
 } as const;
 
-/** 第一章：墙、缝，以及换页签时的整墙出场与入场。 */
+/** 第一章：牆、縫，以及換頁籤時的整牆出場與入場。 */
 const structure: PonderSceneScript = {
     id: 'bravais-wall-structure',
     titleKey: 'ponder.scenes.bravaisWallStructure',
@@ -87,7 +87,7 @@ const structure: PonderSceneScript = {
     ],
 };
 
-/** 第二章：拖动、滚轮，以及过滤时退成有限墙。 */
+/** 第二章：拖動、滾輪，以及過濾時退成有限牆。 */
 const pan: PonderSceneScript = {
     id: 'bravais-wall-pan',
     titleKey: 'ponder.scenes.bravaisWallPan',
@@ -103,14 +103,14 @@ const pan: PonderSceneScript = {
         { kind: 'caption', id: 'wheel', textKey: caption('wheel'), pointTo: { anchor: 'wall' }, durationMs: 6400, withPrevious: true },
         { kind: 'pause', id: 'readWheel', dwellMs: 5500 },
 
-        // 拖过、滚过之后缝已经跟着墙往左挪了一截，指它挪过去的位置。
+        // 拖過、滾過之後縫已經跟著牆往左挪了一截，指它挪過去的位置。
         { kind: 'highlight', id: 'markSeam', anchor: 'pannedSeam', intensity: [0, 0.7], durationMs: 400, keyframe: true },
         { kind: 'caption', id: 'finite', textKey: caption('finite'), pointTo: { anchor: 'pannedSeam' }, durationMs: 6000, withPrevious: true },
         { kind: 'pause', id: 'readFinite', dwellMs: 5600 },
     ],
 };
 
-/** 第三章：歌曲、集合、歌手、特殊卡各长什么样。 */
+/** 第三章：歌曲、集合、歌手、特殊卡各長什麼樣。 */
 const tiles: PonderSceneScript = {
     id: 'bravais-wall-tiles',
     titleKey: 'ponder.scenes.bravaisWallTiles',
@@ -144,7 +144,7 @@ const tiles: PonderSceneScript = {
     ],
 };
 
-/** 第四章：点集合原地翻成新层，返回从缝开始翻回去。 */
+/** 第四章：點集合原地翻成新層，返回從縫開始翻回去。 */
 const open: PonderSceneScript = {
     id: 'bravais-wall-open',
     titleKey: 'ponder.scenes.bravaisWallOpen',
@@ -174,7 +174,7 @@ const open: PonderSceneScript = {
     ],
 };
 
-/** 第五章：聚焦卡 —— 就地展开、块内让位、卡上的按钮、回来时保持展开。 */
+/** 第五章：聚焦卡 —— 就地展開、塊內讓位、卡上的按鈕、回來時保持展開。 */
 const focus: PonderSceneScript = {
     id: 'bravais-wall-focus',
     titleKey: 'ponder.scenes.bravaisWallFocus',
@@ -211,7 +211,7 @@ const focus: PonderSceneScript = {
     ],
 };
 
-/** 第六章：工具面板里的透光三档，以及前往 Lattice 的翻牌交接。 */
+/** 第六章：工具面板裡的透光三檔，以及前往 Lattice 的翻牌交接。 */
 const look: PonderSceneScript = {
     id: 'bravais-wall-look',
     titleKey: 'ponder.scenes.bravaisWallLook',

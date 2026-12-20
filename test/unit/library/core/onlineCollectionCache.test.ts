@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SongResult } from '@/types';
 
 // test/unit/library/core/onlineCollectionCache.test.ts
-// 在线集合曲目缓存：键的格式（前缀被歌词导出、缓存分类、加入歌单后的作废共同依赖）、
-// 旧数据的解析、以及「什么时候能直接用缓存」。
+// 線上集合曲目快取：鍵的格式（字首被歌詞匯出、快取分類、加入歌單後的作廢共同依賴）、
+// 舊資料的解析、以及「什麼時候能直接用快取」。
 
 const store = vi.hoisted(() => new Map<string, unknown>());
 vi.mock('@/services/db', () => ({
@@ -39,7 +39,7 @@ describe('online tracks cache keys', () => {
         expect(resolveOnlineTracksCacheSuffix({ type: 'album', id: 42 })).toBe('playlist_tracks_album_42');
         expect(resolveOnlineTracksCacheSuffix({ type: 'album', id: 42 }))
             .not.toBe(resolveOnlineTracksCacheSuffix({ type: 'playlist', id: 42 }));
-        // 前缀不变：歌词导出与缓存分类按 `playlist_tracks_` 找它们。
+        // 字首不變：歌詞匯出與快取分類按 `playlist_tracks_` 找它們。
         expect(resolveOnlineTracksCacheSuffix({ type: 'daily_recommendations', id: 'daily_recommendations' }))
             .toMatch(/^playlist_tracks_/);
         // An artist's every song (#918) has the artist's id: it must not land on a playlist of the same id.

@@ -7,8 +7,8 @@ import { formatLyricRenderScale, LYRIC_ANTIALIAS_OVERRIDES, LYRIC_RENDER_SCALES 
 import { Row, Segmented, Select } from '../../modal/settings/kit';
 
 // src/components/visualizer/renderQuality/LyricRenderQualityRows.tsx
-// 用 canvas / WebGL 画的歌词样式在自己设置面板里的「分辨率」「抗锯齿」两行（#929）：默认「跟随全局」，说明里写着全局挡位
-// 现在是什么；选了具体值就只改这个样式。全局挡位的那两行在「动画与性能」页（GraphicsPage）。
+// 用 canvas / WebGL 畫的歌詞樣式在自己設定面板裡的「解析度」「抗鋸齒」兩行（#929）：預設「跟隨全域性」，說明裡寫著全域性擋位
+// 現在是什麼；選了具體值就只改這個樣式。全域性擋位的那兩行在「動畫與效能」頁（GraphicsPage）。
 
 export const LYRIC_ANTIALIAS_LABEL_KEYS: Record<LyricAntialias, string> = {
     auto: 'options.lyricAntialiasAuto',
@@ -16,16 +16,16 @@ export const LYRIC_ANTIALIAS_LABEL_KEYS: Record<LyricAntialias, string> = {
     off: 'options.lyricAntialiasOff',
 };
 
-/** 分辨率倍数的选项（全局挡位用；样式面板在最前面多一个「跟随全局」）。 */
+/** 解析度倍數的選項（全域性擋位用；樣式面板在最前面多一個「跟隨全域性」）。 */
 export const lyricRenderScaleChoices = () => LYRIC_RENDER_SCALES.map(scale => ({ value: String(scale), label: formatLyricRenderScale(scale) }));
 
-/** 全局挡位抗锯齿的选项。 */
+/** 全域性擋位抗鋸齒的選項。 */
 export const lyricAntialiasChoices = (t: TFunction) => (['auto', 'on', 'off'] as const).map(mode => ({ value: mode, label: t(LYRIC_ANTIALIAS_LABEL_KEYS[mode]) }));
 
 type LyricRenderQualityRowsProps = {
     value: LyricRenderOverride;
     onChange: (patch: Partial<LyricRenderOverride>) => void;
-    /** 抗锯齿那一行（全屏着色器、2D canvas 的样式没有，只给分辨率）。 */
+    /** 抗鋸齒那一行（全屏著色器、2D canvas 的樣式沒有，只給解析度）。 */
     antialias?: boolean;
 };
 

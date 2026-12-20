@@ -30,10 +30,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 export const TYPES_PATH = path.join(ROOT, 'mods', 'folium.d.ts');
 
 const HEADER = `// mods/folium.d.ts
-// 本文件由 \`npm run folium:types\` 从 src/mods/folium/contract.ts、sources/contract.ts 和 mainContract.ts 生成，请勿手动修改。
+// 本檔案由 \`npm run folium:types\` 從 src/mods/folium/contract.ts、sources/contract.ts 和 mainContract.ts 生成，請勿手動修改。
 //
-// 给模组作者的编辑器提示：Folium 的全部公开类型，不引用任何别的文件。在模组的入口里用 JSDoc 指到它，
-// 编辑器就有补全和每个成员的说明，不需要构建。client 入口：
+// 給模組作者的編輯器提示：Folium 的全部公開型別，不引用任何別的檔案。在模組的入口裡用 JSDoc 指到它，
+// 編輯器就有補全和每個成員的說明，不需要建置。client 入口：
 //
 //   /** @param {import('../folium').FoliumClientApi} folium */
 //   export default function activate(folium) { ... }
@@ -43,8 +43,8 @@ const HEADER = `// mods/folium.d.ts
 //   /** @param {import('../folium').FoliumMainApi} api */
 //   module.exports = function activate(api) { ... };
 //
-// 模组不在本仓库的 mods/ 目录里时，把这个文件拷到模组文件夹的旁边（不要放进模组文件夹里面：
-// 里面的每个文件都算模组的内容），路径改成拷过去的位置。这个文件只给编辑器看，宿主不读它。
+// 模組不在本儲存庫的 mods/ 目錄裡時，把這個檔案拷到模組資料夾的旁邊（不要放進模組資料夾裡面：
+// 裡面的每個檔案都算模組的內容），路徑改成拷過去的位置。這個檔案只給編輯器看，宿主不讀它。
 `;
 
 /*

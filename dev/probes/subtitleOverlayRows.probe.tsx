@@ -7,13 +7,13 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/subtitleOverlayRows.probe.tsx
 
 /**
- * 共用底部字幕的单行 / 双行 / 三行布局（SubtitleOverlayLayout）。
+ * 共用底部字幕的單行 / 雙行 / 三行佈局（SubtitleOverlayLayout）。
  *
- * 挂的是真实的 VisualizerSubtitleOverlay，只把歌词行和行布局交给按钮切换。
- * 要看的是：行按布局从上到下排、第一行之后的行小一档；这一句缺哪种数据就少哪一行、不留空行；
- * 「下一句」依次取接下来的两句；单行布局这一句什么都没有时，照旧改为预览接下来的歌词，
- * 布局以 |only 结尾时不预览、什么都不显示；
- * 第一行不是当前句的多行布局（罗马音 + 翻译）不显示歌词原文。
+ * 掛的是真實的 VisualizerSubtitleOverlay，只把歌詞行和行佈局交給按鈕切換。
+ * 要看的是：行按佈局從上到下排、第一行之後的行小一檔；這一句缺哪種資料就少哪一行、不留空行；
+ * 「下一句」依次取接下來的兩句；單行佈局這一句什麼都沒有時，照舊改為預覽接下來的歌詞，
+ * 佈局以 |only 結尾時不預覽、什麼都不顯示；
+ * 第一行不是當前句的多行佈局（羅馬音 + 翻譯）不顯示歌詞原文。
  */
 
 const LINES: Record<string, Line> = {

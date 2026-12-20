@@ -3,8 +3,8 @@ import path from 'node:path';
 import { scanStorageKeys, storageKeysInFiles } from '../../../../dev/dedicatus/storageKeys/scanStorageKeys.mjs';
 
 // test/unit/dedicatus/contracts/rendererKeysInUse.ts
-// 渲染进程正在用的存储键，供 D507 和全部设置的覆盖率测试共用：D507 的全仓扫描，加上各 store 文件自己的扫描。
-// 后者看得见只在 store 里经 helper 拼出来的键（library_wall_*、reduce_motion_* 等，D501 的快照也管它们）。
+// 渲染程序正在用的儲存鍵，供 D507 和全部設定的覆蓋率測試共用：D507 的全倉掃描，加上各 store 檔案自己的掃描。
+// 後者看得見只在 store 裡經 helper 拼出來的鍵（library_wall_*、reduce_motion_* 等，D501 的快照也管它們）。
 
 const STORE_COMPANION_FILES = [
     // The stores read their persisted visualizer values through this file; several keys are written in it.

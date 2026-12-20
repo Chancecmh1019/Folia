@@ -23,8 +23,8 @@ import { effectiveKeyCode, hasOpenSheet, isCommandPaletteShortcut, isTextEntryTa
 
 // Manages palette state, keyboard opening, and selected autocomplete item.
 
-// 实现已移到 src/utils/keyboardTargets.ts（hooks 层也要用，不能让它依赖命令面板模块）。
-// 这里保留再导出，原有的 import 点不必改。
+// 實現已移到 src/utils/keyboardTargets.ts（hooks 層也要用，不能讓它依賴命令面板模組）。
+// 這裡保留再匯出，原有的 import 點不必改。
 export { isTextEntryTarget };
 
 type UseCommandPaletteParams = {
@@ -75,9 +75,9 @@ export const useCommandPalette = ({
     const [activeCommand, setActiveCommand] = useState<CommandPaletteCommand | null>(null);
     const [isExecuting, setIsExecuting] = useState(false);
     const [recentCommandIds, setRecentCommandIds] = useState<string[]>(() => readRecentCommandIds());
-    // 使用频次，独立于上面那份 MRU 列表。只在命令执行成功后写一次，读取只发生在挂载时。
+    // 使用頻次，獨立於上面那份 MRU 列表。只在命令執行成功後寫一次，讀取只發生在掛載時。
     const [frequencyState, setFrequencyState] = useState<CommandFrequencyState>(() => readCommandFrequencyState());
-    // 哪一次使用算「在面板里常用」，好拿去问要不要放上进度条；规则见 slotSuggestionCandidateTracker。
+    // 哪一次使用算「在面板裡常用」，好拿去問要不要放上進度條；規則見 slotSuggestionCandidateTracker。
     const [slotSuggestionTracker] = useState(createSlotSuggestionCandidateTracker);
     const close = useCallback(() => {
         slotSuggestionTracker.closeSession();

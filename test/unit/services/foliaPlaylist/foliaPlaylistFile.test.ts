@@ -36,8 +36,8 @@ import type { LocalSong, SongResult, UnifiedSong } from '@/types';
 import type { FoliaPlaylist, FoliaPlaylistEntry } from '@/types/foliaPlaylist';
 
 // test/unit/services/foliaPlaylist/foliaPlaylistFile.test.ts
-// Folia 歌单的 JSON 文件：写出去的东西里没有不该出去的、读回来和写出去的对得上、不可信的文件怎么被校验、
-// 本地歌怎么重新认、读入前的预览、两种格式按内容认。
+// Folia 歌單的 JSON 檔案：寫出去的東西里沒有不該出去的、讀回來和寫出去的對得上、不可信的檔案怎麼被校驗、
+// 本地歌怎麼重新認、讀入前的預覽、兩種格式按內容認。
 
 const SECRET = 'tok-SECRET-123';
 const localSong = (id: string, filePath: string, patch: Partial<LocalSong> = {}): LocalSong => {
@@ -119,7 +119,7 @@ describe('serializeFoliaPlaylistFile', () => {
         expect(data).toMatchObject({ format: 'folia-playlist', version: 1, exportedAt: 99, playlist: { name: 'Mixed' } });
         expect(data.playlist.origin).toEqual({ sourceId: 'netease', collectionId: 'c1', name: 'Origin', savedAt: 3, playVia: 'lxmusic', refreshedAt: 4 });
         expect(data.playlist.entries.map(entry => entry.source)).toEqual(['online', 'online', 'navidrome', 'local']);
-        // 曲库里找不到的本地歌没有能让别处认回它的东西：不写，并说出来。
+        // 曲庫裡找不到的本地歌沒有能讓別處認回它的東西：不寫，並說出來。
         expect(exported).toMatchObject({ exportedCount: 4, skippedCount: 1 });
         expect(data.playlist.entries[1]).toMatchObject({ originalKey: 'online:netease:2', fromOrigin: true, addedAt: 10 });
     });
@@ -129,7 +129,7 @@ describe('serializeFoliaPlaylistFile', () => {
         expect(exported.content).not.toContain('blob:');
         expect(exported.content).not.toContain('streamUrl');
         expect(exported.content).not.toContain('navi.example');
-        // 音源自己的数据里别的东西留着；封面地址可以带。
+        // 音源自己的資料裡別的東西留著；封面地址可以帶。
         const first = data.playlist.entries[0].song as UnifiedSong;
         expect(first.sourceRef).toEqual({ kind: 'online', providerId: 'netease', mediaId: '1', providerData: { platform: 'wy', nested: { keep: 3 } } });
         expect(first.album.coverUrl).toBe('https://img.example/c.jpg?param=300y300');
@@ -157,7 +157,7 @@ describe('a file written here reads back the same', () => {
         const preview = previewFoliaPlaylistFile(parsed(exported.content), LIBRARY, allOn, urls, 50);
         expect(preview.entries.map(entry => entry.key)).toEqual(['online:netease:1', 'online:lxmusic:wy:2', 'navidrome:n1', 'local:l1']);
         expect(preview.entries[1]).toMatchObject({ originalKey: 'online:netease:2', fromOrigin: true, addedAt: 10 });
-        // 出处读回来带着「文件说的」记号。
+        // 出處讀回來帶著「檔案說的」記號。
         expect(preview.origin).toEqual({ ...MIXED.origin, fromFile: true });
         expect(preview).toMatchObject({ name: 'Mixed', favorite: false, total: 4, unavailableCount: 0, invalidCount: 0, duplicateCount: 0 });
         expect(preview.local).toMatchObject({ matched: 1, unmatched: 0 });
@@ -167,12 +167,12 @@ describe('a file written here reads back the same', () => {
             { key: 'navidrome', count: 1 },
             { key: 'local', count: 1 },
         ]);
-        // Navidrome 的地址用这台机器的账号现拼。
+        // Navidrome 的地址用這臺機器的賬號現拼。
         const navi = preview.entries[2].song as unknown as { navidromeData: Record<string, unknown>; album: { coverUrl?: string }; isNavidrome: boolean };
         expect(navi.navidromeData).toMatchObject({ id: 'n1', streamUrl: 'https://here/stream?id=n1', coverArtUrl: 'https://here/cover?id=al-n1', suffix: 'flac' });
         expect(navi.album.coverUrl).toBe('https://here/cover?id=al-n1');
         expect(navi.isNavidrome).toBe(true);
-        // 本地歌读回来是这台机器曲库里的那条记录。
+        // 本地歌讀回來是這臺機器曲庫裡的那條記錄。
         expect((preview.entries[3].song as UnifiedSong).localRef).toEqual({ songId: 'l1' });
     });
 });
@@ -266,7 +266,7 @@ describe('parseFoliaPlaylistFile', () => {
         expect(JSON.stringify(file)).not.toContain('evil.example');
         expect(JSON.stringify(file)).not.toContain(SECRET);
         expect(({} as Record<string, unknown>).polluted).toBeUndefined();
-        // 条目的 key 从歌重新算，不信文件写的。
+        // 條目的 key 從歌重新算，不信檔案寫的。
         const preview = previewFoliaPlaylistFile(file, [], allOn, null, 7);
         expect(preview.entries[0]).toEqual({ key: 'online:netease:1', song: entry.source === 'online' ? entry.song : null, addedAt: 7 });
     });
@@ -356,7 +356,7 @@ describe('what the review of untrusted files asked for', () => {
         expect(exported.content).not.toContain('dirId');
         const { collectionData: _collectionData, ...written } = origin;
         expect(parsed(exported.content).origin).toEqual({ ...written, fromFile: true });
-        // 文件里写了也不读：音源读歌单时会按它选路，读的人确认的只是音源和歌单 id。
+        // 檔案裡寫了也不讀：音源讀歌單時會按它選路，讀的人確認的只是音源和歌單 id。
         expect(parsed(fileOf([], { origin: { sourceId: 'x', collectionId: 'c', collectionType: 'radio', collectionData: { dirId: 201 } } })).origin)
             .toEqual({ sourceId: 'x', collectionId: 'c', name: '', savedAt: 0, fromFile: true });
     });
@@ -371,13 +371,13 @@ describe('what the review of untrusted files asked for', () => {
 
     it('does not take a file for another one because it sits at the same place', () => {
         const index = buildFoliaLocalMatchIndex([localSong('r', 'Music/01.mp3', { fileSize: 111, duration: 200_000 }), localSong('d', 'Lib/Album/01.mp3', { fileSize: 222, duration: 100_000 })]);
-        // 文件就在导入的文件夹底下：去掉文件夹名只剩文件名，要证据。
+        // 檔案就在匯入的資料夾底下：去掉資料夾名只剩檔名，要證據。
         expect(matchFoliaLocalSong({ path: 'Other/01.mp3' }, index)).toBeNull();
         expect(matchFoliaLocalSong({ path: '01.mp3' }, index)).toBeNull();
         expect(matchFoliaLocalSong({ path: 'Other/01.mp3', fileSize: 999, durationMs: 5000 }, index)).toBeNull();
         expect(matchFoliaLocalSong({ path: 'Other/01.mp3', fileSize: 111 }, index)?.id).toBe('r');
         expect(matchFoliaLocalSong({ path: 'Music/01.mp3' }, index)?.id).toBe('r');
-        // 路径对上了，可大小和时长都说不是它。
+        // 路徑對上了，可大小和時長都說不是它。
         expect(matchFoliaLocalSong({ path: 'X/Album/01.mp3', fileSize: 999, durationMs: 5000 }, index)).toBeNull();
         expect(matchFoliaLocalSong({ path: 'Music/01.mp3', fileSize: 999, durationMs: 5000 }, index)).toBeNull();
         expect(matchFoliaLocalSong({ path: 'X/Album/01.mp3', fileSize: 999, durationMs: 100_500 }, index)?.id).toBe('d');
@@ -417,7 +417,7 @@ describe('finding a local song again', () => {
         expect(matchFoliaLocalSong({ path: 'Elsewhere/solo.flac', fileSize: 300 }, index)?.id).toBe('c');
         expect(matchFoliaLocalSong({ fileName: 'solo.flac', durationMs: 120_900 }, index)?.id).toBe('c');
         expect(matchFoliaLocalSong({ fileName: 'solo.flac', durationMs: 150_000 }, index)).toBeNull();
-        // 同名的两个文件靠大小或时长分开；分不开就不认。
+        // 同名的兩個檔案靠大小或時長分開；分不開就不認。
         expect(matchFoliaLocalSong({ fileName: 'track.mp3', fileSize: 200 }, index)?.id).toBe('b');
         expect(matchFoliaLocalSong({ fileName: 'track.mp3', durationMs: 60_100 }, index)?.id).toBe('a');
         expect(matchFoliaLocalSong({ fileName: 'track.mp3' }, index)).toBeNull();
@@ -451,7 +451,7 @@ describe('previewFoliaPlaylistFile', () => {
         ]);
         expect(preview.unavailableCount).toBe(3);
         expect(preview.entries).toHaveLength(4);
-        // 没配 Navidrome：没有地址，等配好了再说。
+        // 沒配 Navidrome：沒有地址，等配好了再說。
         expect((preview.entries[2].song as unknown as { navidromeData: { streamUrl: string } }).navidromeData.streamUrl).toBe('');
     });
 
@@ -547,7 +547,7 @@ describe('an online song whose id and source disagree', () => {
         const file = parsed(fileOf([
             entry('1', '1'),
             entry(2, '2'),
-            // 显示的是 3，实际按 mediaId 9 去播。
+            // 顯示的是 3，實際按 mediaId 9 去播。
             entry('3', '9'),
             entry(4, '004abc', { songId: 5 }),
             { source: 'online', song: { name: 'no ref' } },
@@ -562,13 +562,13 @@ describe('an online song whose id and source disagree', () => {
 
     it('takes the second id a source keeps in its own data, and an id the file left out or mangled', () => {
         const file = parsed(fileOf([
-            // 两个 id 的音源：播放用的作 mediaId，另一个是歌的 id，并且也在它自己的数据里。
+            // 兩個 id 的音源：播放用的作 mediaId，另一個是歌的 id，並且也在它自己的資料裡。
             entry(1234, '004abc', { songId: 1234, songMid: '004abc' }),
             entry('1234', '004abd', { songId: 1234 }),
             entry(undefined, 'm1'),
             entry({ nested: true }, 'm2'),
             entry(-5, 'm3'),
-            // 数据里的别的东西（嵌在里面的、不是 id 的）不算。
+            // 資料裡的別的東西（嵌在裡面的、不是 id 的）不算。
             entry(77, 'm4', { nested: { songId: 77 }, flag: true }),
         ]));
         expect(file.entries.map(item => (item.source === 'online' ? [item.song.id, item.song.sourceRef?.mediaId] : null))).toEqual([
@@ -613,9 +613,9 @@ describe('which key names count as credentials', () => {
         }
     });
 
-    // 十家内置音源的歌 / 歌单附带数据里实际写的键（2026-11-22 对着各家的代码逐个核对），加上宿主自己放的那一个。
-    // 歌的那份会进文件：有一个键被删就说明筛的规则动到了播放要用的数据。歌单的那份现在不进文件，
-    // 键名留在这里是为了以后要带它的时候，规则已经对过。
+    // 十家內建音源的歌 / 歌單附帶資料裡實際寫的鍵（2026-11-22 對著各家的程式碼逐個核對），加上宿主自己放的那一個。
+    // 歌的那份會進檔案：有一個鍵被刪就說明篩的規則動到了播放要用的資料。歌單的那份現在不進檔案，
+    // 鍵名留在這裡是為了以後要帶它的時候，規則已經對過。
     const SONG_DATA_KEYS = [
         '@lyricIds', 'qq', 'kugou',
         'resourceType', 'catalogArtistIds', 'playbackAvailable', 'playbackId', 'playbackKind', 'catalogId', 'isLibrary', 'isrc', 'isLive',
@@ -682,7 +682,7 @@ describe('an origin that came from a file', () => {
         const text = fileWithOrigin({ sourceId: 'netease', collectionId: 'c1', name: 'O', confirmedAt: 123 });
         const reading = readPlaylistFileText(text, []);
         if (reading.format !== 'json') throw new Error('expected json');
-        // 就算预览里的出处被塞了「确认过」、去掉了「文件说的」，服务层写进歌单的也是文件说的、没确认的。
+        // 就算預覽裡的出處被塞了「確認過」、去掉了「檔案說的」，服務層寫進歌單的也是檔案說的、沒確認的。
         if (reading.preview.origin) {
             const { fromFile: _fromFile, ...rest } = reading.preview.origin;
             reading.preview.origin = { ...rest, confirmedAt: 5 };
@@ -702,7 +702,7 @@ describe('an origin that came from a file', () => {
         expect(asked).toBe(0);
         expect((await getFoliaPlaylist(playlist.id))?.entries.map(item => item.key)).toEqual(['online:netease:1']);
 
-        // 给用户看的不是歌单上的那个出处：不记。
+        // 給使用者看的不是歌單上的那個出處：不記。
         expect(await confirmFoliaPlaylistOrigin(playlist.id, { sourceId: 'netease', collectionId: 'other' })).toBe(false);
         expect(await confirmFoliaPlaylistOrigin('missing', { sourceId: 'netease', collectionId: 'c1' })).toBe(false);
         await expect(refreshFoliaPlaylistFromOrigin(playlist.id, fetch, noTarget)).rejects.toBeInstanceOf(FoliaOriginUnconfirmedError);
@@ -714,7 +714,7 @@ describe('an origin that came from a file', () => {
         const refreshed = await refreshFoliaPlaylistFromOrigin(playlist.id, fetch, noTarget);
         expect(refreshed?.result).toMatchObject({ added: 1 });
         expect(asked).toBe(1);
-        // 更新之后确认还记着，不再问。
+        // 更新之後確認還記著，不再問。
         expect(foliaOriginNeedsConfirmation(refreshed?.playlist.origin)).toBe(false);
         expect(refreshed?.playlist.origin).toMatchObject({ fromFile: true, sourceId: 'netease', collectionId: 'c1' });
         await refreshFoliaPlaylistFromOrigin(playlist.id, fetch, noTarget);
@@ -731,7 +731,7 @@ describe('an origin that came from a file', () => {
         const { playlist } = await saveCollectionAsFoliaPlaylist({
             name: 'Saved',
             songs: [online('netease', '1')],
-            // 调用方多塞的记号不进歌单。
+            // 呼叫方多塞的記號不進歌單。
             origin: { sourceId: 'netease', collectionId: 'c1', name: 'O', fromFile: true, confirmedAt: 1 } as never,
         }, noTarget);
         expect(playlist.origin?.fromFile).toBeUndefined();

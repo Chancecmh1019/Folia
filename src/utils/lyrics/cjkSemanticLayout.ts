@@ -147,9 +147,9 @@ const stripWhitespace = (text: string) => text.replace(/\s+/g, '');
 // and word up to the next boundary the two share into one unit. Only that span loses its split; the
 // rest of the line still groups by segment (#1367). Example:
 //
-//   words:    海风吹 | 过 | 远 | 方
-//   segments: 海风 | 吹过 | 远方
-//   units:    海风吹过(words=[海风吹, 过]) | 远方(words=[远, 方])
+//   words:    海風吹 | 過 | 遠 | 方
+//   segments: 海風 | 吹過 | 遠方
+//   units:    海風吹過(words=[海風吹, 過]) | 遠方(words=[遠, 方])
 //
 // Alignment compares text with whitespace removed. Word-by-word sources keep a line's spaces inside
 // their timed words (YRC/QRC glue them onto the syllable before: 更 | 迭␣␣ | 都) or time them as

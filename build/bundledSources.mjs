@@ -5,20 +5,20 @@ import { packageExclusionPattern, upstreamPackageExclusions } from '../dev/sourc
 import { bundledSourceIds, listSourceIds, selectSourceIds, sourceModId } from '../dev/sources/selection.mjs';
 import { lyricFallbackStampMismatch, resolveLyricFallbackPlatforms } from '../dev/build/lyricFallbackPlatforms.mjs';
 // build/bundledSources.mjs
-// electron-builder 的上层配置（package.json 的 build.extends 指过来，electron-builder 先读它，再把 package.json 的 build 合上去）：
-// 内置音源在安装包里的样子（Folium 2.0 方案 §6.2「打包」、§11「合规预案」）。随包带哪些由构建参数 FOLIA_BUNDLED_SOURCES 定
-// （dev/sources/selection.mjs：没设是 sources/ 里全部，空是一个都不带，否则是逗号隔开的短 id），它决定：
-//   - extraResources：只放带的那几个 dist-mods/<id> 到 resources/builtin-mods/<id>（sources:build 要用同一个参数先构建）；
-//   - extraMetadata.foliaBundledSources：写进安装包里的 package.json，主进程据此判断「不带」的音源（builtinSources.cjs）；
-//   - files 的排除规则：各音源自己带着的上游库都不进 app.asar（dev/sources/packaging.mjs），不带的音源的原生件也不进；
-//   - Apple Music 的伴侣程序（win / mac 的 extraResources）只在带 Apple Music 时放。
-// 另把匿名歌词保底带哪几家（构建参数 FOLIA_LYRIC_FALLBACK_PLATFORMS，dev/build/lyricFallbackPlatforms.mjs，按桌面版取默认）写进
-// extraMetadata.foliaLyricFallbackPlatforms：主进程的中转照它放行（electron/lyricFallbackRelay.cjs）。真打包时核对它和 dist/ 里
+// electron-builder 的上層配置（package.json 的 build.extends 指過來，electron-builder 先讀它，再把 package.json 的 build 合上去）：
+// 內建音源在安裝包裡的樣子（Folium 2.0 方案 §6.2「打包」、§11「合規預案」）。隨包帶哪些由建置引數 FOLIA_BUNDLED_SOURCES 定
+// （dev/sources/selection.mjs：沒設是 sources/ 裡全部，空是一個都不帶，否則是逗號隔開的短 id），它決定：
+//   - extraResources：只放帶的那幾個 dist-mods/<id> 到 resources/builtin-mods/<id>（sources:build 要用同一個引數先建置）；
+//   - extraMetadata.foliaBundledSources：寫進安裝包裡的 package.json，主程序據此判斷「不帶」的音源（builtinSources.cjs）；
+//   - files 的排除規則：各音源自己帶著的上游庫都不進 app.asar（dev/sources/packaging.mjs），不帶的音源的原生件也不進；
+//   - Apple Music 的伴侶程式（win / mac 的 extraResources）只在帶 Apple Music 時放。
+// 另把匿名歌詞保底帶哪幾家（建置引數 FOLIA_LYRIC_FALLBACK_PLATFORMS，dev/build/lyricFallbackPlatforms.mjs，按桌面版取預設）寫進
+// extraMetadata.foliaLyricFallbackPlatforms：主程序的中轉照它放行（electron/lyricFallbackRelay.cjs）。真打包時核對它和 dist/ 裡
 // vite build 留的戳（窗口注入的那份）一致，不一致就停。
-// 受信表（electron/modSystem/builtinSources.cjs）里每一行都留着，彻底移除的内置音源也一样（汽水，标成 retired，只有官方签名的
-// 存档版能接管；网易云，标成 external，由第三方音源模组经确认接管）：外部模组接管一个不带的音源时，它声明的旧登录（sources[].claims）要拿那一行核对（sourceOwnership.cjs 的
-// claimRefusal），删了那一行接管就拿不到旧登录。
-// electron-builder 合并数组时取并集，所以这里给的 extraResources 接在 package.json 的那些后面。
+// 受信表（electron/modSystem/builtinSources.cjs）裡每一行都留著，徹底移除的內建音源也一樣（汽水，標成 retired，只有官方簽名的
+// 存檔版能接管；網易雲，標成 external，由第三方音源模組經確認接管）：外部模組接管一個不帶的音源時，它宣告的舊登入（sources[].claims）要拿那一行核對（sourceOwnership.cjs 的
+// claimRefusal），刪了那一行接管就拿不到舊登入。
+// electron-builder 合併陣列時取並集，所以這裡給的 extraResources 接在 package.json 的那些後面。
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD_STAMP = 'build.json';
@@ -41,14 +41,14 @@ const MAC_COMPANION = {
     to: 'apple-music/FoliaAppleMusicCompanion.app',
 };
 
-/** 这次带的音源目录名（`bundled` 缺省读 FOLIA_BUNDLED_SOURCES）。 */
+/** 這次帶的音源目錄名（`bundled` 預設讀 FOLIA_BUNDLED_SOURCES）。 */
 export const bundledSourceDirs = ({ root = ROOT, bundled = process.env.FOLIA_BUNDLED_SOURCES } = {}) => (
     selectSourceIds(listSourceIds(path.join(root, 'sources')), bundled)
 );
 
 /**
- * dist-mods/ 和这次的选择对不上时的说明，对得上时是 null：带的每个都要构建过（有 build.json），构建过的不能多出来
- * （没跑 sources:build、或用了另一个 FOLIA_BUNDLED_SOURCES 构建，打出的包会和它的声明不一致）。
+ * dist-mods/ 和這次的選擇對不上時的說明，對得上時是 null：帶的每個都要建置過（有 build.json），建置過的不能多出來
+ * （沒跑 sources:build、或用了另一個 FOLIA_BUNDLED_SOURCES 建置，打出的包會和它的宣告不一致）。
  */
 export const builtModsMismatch = (selected, outRoot) => {
     const built = fs.existsSync(outRoot)
@@ -66,7 +66,7 @@ export const builtModsMismatch = (selected, outRoot) => {
 };
 
 /**
- * 交给 electron-builder 的配置。`checkBuilt` 时核对 dist-mods/ 与选择一致（真打包时；单测不核对）。
+ * 交給 electron-builder 的配置。`checkBuilt` 時核對 dist-mods/ 與選擇一致（真打包時；單測不核對）。
  * @param {{ root?: string, bundled?: string, lyricFallback?: string, checkBuilt?: boolean }} [options]
  */
 export const bundledSourcesConfig = ({
@@ -102,7 +102,7 @@ export const bundledSourcesConfig = ({
     };
 };
 
-/** beforePack / afterPack 用：这次带不带 `sourceId` 这个音源目录。 */
+/** beforePack / afterPack 用：這次帶不帶 `sourceId` 這個音源目錄。 */
 export const bundlesSource = (sourceId, options) => bundledSourceDirs(options).includes(sourceId);
 
 export default () => {

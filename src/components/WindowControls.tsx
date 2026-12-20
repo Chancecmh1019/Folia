@@ -21,7 +21,7 @@ export default function WindowControls({
     const [isMaximized, setIsMaximized] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const useNativeMacFullscreenButton = usePlayerChromeSettingsStore(state => state.useNativeMacFullscreenButton);
-    // 窗口带系统红绿灯时，最小化/最大化/关闭由系统接管，这里只剩遥控和全屏。
+    // 視窗帶系統紅綠燈時，最小化/最大化/關閉由系統接管，這裡只剩遙控和全屏。
     const nativeTrafficLights = useNativeTrafficLights();
     const electron = window.electron;
     const isMac = electron?.platform === 'darwin';

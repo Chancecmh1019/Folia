@@ -3,8 +3,8 @@ import { connectBodianTransport } from './bodianTransport';
 import { createBodianSource } from './bodianProvider';
 
 // sources/bodian/client/index.ts
-// 波点音源模组的 client 入口：请求经 folium.rpc 交给 main 入口，名字和登录窗口的文字来自模组自己的语言表，
-// 在第一个 await 之前注册（方案 §5.4 末尾的约定）。
+// 波點音源模組的 client 入口：請求經 folium.rpc 交給 main 入口，名字和登入視窗的文字來自模組自己的語言表，
+// 在第一個 await 之前註冊（方案 §5.4 末尾的約定）。
 
 /** client 入口。 */
 export default function activate(folium: FoliumClientApi): void {

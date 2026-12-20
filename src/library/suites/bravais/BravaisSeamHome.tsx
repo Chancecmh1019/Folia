@@ -35,54 +35,54 @@ import { openBravaisFilter } from './useBravaisSeamFilter';
 import './bravaisHome.css';
 
 // src/library/suites/bravais/BravaisSeamHome.tsx
-// 首页窄缝 / 首页书脊（设计稿 §5「开合」、§10.5）：折叠、竖排「书库」、页签（五个一级页签，竖排并列成一排书脊）、
-// 二级切换（本地四行、Navidrome 的 section——切换整面翻牌，不换层）、管理隐藏视图的开关、扫描进度、给 B10 留的账户位，
-// 底部一格格的工具按钮（搜索、目录、管理隐藏、Navidrome 刷新、队列 / 播放页 / 舞台 / 设置）与本地「⋯」。
-// 文案都来自层描述（已翻译），回调都是 surface 给的；这里只排版。
-// fb2 重排（用户实测：120px 里太挤、底部图标挤成一团）：
-// - 从上到下：导航区（页头 + 二级切换 + 管理隐藏，唯一可伸缩的一段，放不下时可滚）→ 扫描进度 → 账户位 → 状态
-//   → 工具格（BravaisSeamHomeTools：常驻图标两列，次要的收进「⋯」）。各段是自然高度、互不重叠，
-//   整体在播放条安全区之上（缝内容的底部内边距）。
-// - 页头：页签竖排（writing-mode: vertical-rl，与缝里竖排标题同一套排版语言），一列一个页签。最上面一行是「书库」
-//   小字；折叠按钮单独一行，在标题之下、页签列之上（窄缝与书脊一样）。
-// - 纵向放不下全名时页签缩成一个字（bravaisSeamTabLabels），按测量决定（useBravaisSeamTabsFit），全名留在
+// 首頁窄縫 / 首頁書脊（設計稿 §5「開合」、§10.5）：摺疊、豎排「書庫」、頁籤（五個一級頁籤，豎排並列成一排書脊）、
+// 二級切換（本地四行、Navidrome 的 section——切換整面翻牌，不換層）、管理隱藏檢視的開關、掃描進度、給 B10 留的賬戶位，
+// 底部一格格的工具按鈕（搜尋、目錄、管理隱藏、Navidrome 重新整理、佇列 / 播放頁 / 舞臺 / 設定）與本地「⋯」。
+// 文案都來自層描述（已翻譯），回撥都是 surface 給的；這裡只排版。
+// fb2 重排（使用者實測：120px 裡太擠、底部圖示擠成一團）：
+// - 從上到下：導航區（頁頭 + 二級切換 + 管理隱藏，唯一可伸縮的一段，放不下時可滾）→ 掃描進度 → 賬戶位 → 狀態
+//   → 工具格（BravaisSeamHomeTools：常駐圖示兩列，次要的收進「⋯」）。各段是自然高度、互不重疊，
+//   整體在播放條安全區之上（縫內容的底部內邊距）。
+// - 頁頭：頁籤豎排（writing-mode: vertical-rl，與縫裡豎排標題同一套排版語言），一列一個頁籤。最上面一行是「書庫」
+//   小字；摺疊按鈕單獨一行，在標題之下、頁籤列之上（窄縫與書脊一樣）。
+// - 縱向放不下全名時頁籤縮成一個字（bravaisSeamTabLabels），按測量決定（useBravaisSeamTabsFit），全名留在
 //   title / aria-label。
-// - fb2 第二轮：「书库」是页头最上面一行小字，折叠按钮紧挨在它下面。缩减顺序：先视觉隐藏这行标题（读屏仍读得到，
-//   页签列的 aria-label 也是它）→ 再把页签缩成一个字 → 再不够导航区在里面滚。三级都按测量（useBravaisSeamTabsFit）。
-// fb3（用户实测）：
-// - 导航区分上下两段：页头（标题、折叠、页签）贴顶；中段（扫描进度、二级切换、管理隐藏、状态、在线页签的账户入口）
-//   在页头与工具格之间的剩余空间里竖直居中，不贴着页签。放不下时中段回到自然高度、与页头一起在导航区里滚。
-// - 二级切换（本地的文件夹 / 专辑 / 艺术家 / 歌单，Navidrome 的 section）纵向一项一行，只有激活项显示竖排文字
-//   （图标在上、文字竖写），其余只显示图标（aria-label / title 是全名）。激活项的文字与页签同级退让：short 时缩成
-//   一个字。选中态与页签区分：页签是填色的块，二级切换是强调色 + 侧边一道细线。
-// - 工具格固定四格（搜索、设置、队列、「⋯」），其余进「⋯」；书脊上「⋯」先展开缝再开菜单（BravaisSeamHomeTools）。
-//   方案 C（2026-11-13）：工具格上面多一组本页格（目录、导入文件夹、刷新……），按优先级直接成格，并进页签的高度阶梯
-//   （useBravaisSeamTabsFit 的 pageRows）：入口能留时本页一行行让 → 入口进「⋯」→ 本页一行行进「⋯」→ 页签缩成一个字。
-// - 未登录时账户位只是一个「连接在线平台」入口（BravaisSeamAccountSwitcher）；「先搜几首喜欢的歌」那行不再显示。
-// fb4（用户实测）：账户入口（已登录的切换按钮、未登录的「连接在线平台」、书脊上的图标）不在中段了，挪到导航区与
-// 工具格之间、贴着工具格（自然高度，导航区照旧是唯一可伸缩的一段）。平台列表从入口往上弹出、绝对定位盖在导航区上，
-// 不推挤页签，所以页签的缩减级别与列表开合无关。中段只剩扫描进度、二级切换、管理隐藏、状态，仍按 fb3 竖直居中。
-// 当前页过滤（设计稿 §7.6）：过滤输入位（BravaisSeamFilterField）只在正在输入或有过滤词时出现，排在导航区与账户入口
-// 之间（自然高度，导航区照旧是唯一可伸缩的一段，页签的缩减按剩下的高度重新量）；平时不占窄缝的纵向空间，入口是墙上
-// 直接打字与「⋯」里的「过滤当前页」。书脊（64px）放不下输入框：过滤中只有一个强调色的过滤图标，点它或打字先展开成窄缝。
-// 动效（设计稿 §7「缝内的过渡」）：换页签时整条缝像磁贴一样翻成新页签（useBravaisSeam，2026-10-09 起与原型一致；之前
-// 页签列不动、只翻中段，在线页签的中段常常是空的，看上去是硬切）；换二级切换时各行滑到新位置、新的文字翻进来；缩减
-// 级别变了页头淡入新的样子；扫描进度、管理隐藏的开关淡入 / 淡出；状态文字换了翻进新的一行。降低动效时都只淡入淡出。
-// 直达入口（特殊集合：我喜欢的音乐、私人 FM、全部歌曲…）：二级切换是「换这面墙看什么」（tab，选中态），入口是「打开那张
-// 集合」（普通按钮），所以分开成两组、中间一道线。点它交给 stage 的 openShortcut（与点墙上那张卡同一条打开路径）。放不下时
-// 入口先于二级切换让位，挪进「⋯」菜单（useBravaisSeamTabsFit）。
-// fb11（用户实测：只有图标和窄缝其它部分不统一；入口孤零零浮在中间）：
-// - 入口改成文字：竖排（与页签、激活的二级切换同一套 vertical-rl），各入口并排成几列竖行（一页签最多两个，并排只占
-//   最长那个的高度），显示种类的固定短名（libraryBravaisHome.special.*；provider 给的卡名可能带昵称、长短不一），全名仍在
-//   aria-label / title。字号小一级、字重常规、颜色是副文色——与强调色 + 粗体的激活二级切换分得开，不像又一组页签。
-// - 位置靠下：入口是中段的第二块（.bravais-seam-home-jumps），贴在中段底部（离账户入口 / 工具格一个段间距）；二级切换、
-//   扫描进度、状态仍在上面剩下的空间里竖直居中。
+// - fb2 第二輪：「書庫」是頁頭最上面一行小字，摺疊按鈕緊挨在它下面。縮減順序：先視覺隱藏這行標題（讀屏仍讀得到，
+//   頁籤列的 aria-label 也是它）→ 再把頁籤縮成一個字 → 再不夠導航區在裡面滾。三級都按測量（useBravaisSeamTabsFit）。
+// fb3（使用者實測）：
+// - 導航區分上下兩段：頁頭（標題、摺疊、頁籤）貼頂；中段（掃描進度、二級切換、管理隱藏、狀態、線上頁籤的賬戶入口）
+//   在頁頭與工具格之間的剩餘空間裡豎直居中，不貼著頁籤。放不下時中段回到自然高度、與頁頭一起在導航區裡滾。
+// - 二級切換（本地的資料夾 / 專輯 / 藝術家 / 歌單，Navidrome 的 section）縱向一項一行，只有啟用項顯示豎排文字
+//   （圖示在上、文字豎寫），其餘只顯示圖示（aria-label / title 是全名）。啟用項的文字與頁籤同級退讓：short 時縮成
+//   一個字。選中態與頁籤區分：頁籤是填色的塊，二級切換是強調色 + 側邊一道細線。
+// - 工具格固定四格（搜尋、設定、佇列、「⋯」），其餘進「⋯」；書脊上「⋯」先展開縫再開選單（BravaisSeamHomeTools）。
+//   方案 C（2026-11-13）：工具格上面多一組本頁格（目錄、匯入資料夾、重新整理……），按優先順序直接成格，並進頁籤的高度階梯
+//   （useBravaisSeamTabsFit 的 pageRows）：入口能留時本頁一行行讓 → 入口進「⋯」→ 本頁一行行進「⋯」→ 頁籤縮成一個字。
+// - 未登入時賬戶位只是一個「連線線上平臺」入口（BravaisSeamAccountSwitcher）；「先搜幾首喜歡的歌」那行不再顯示。
+// fb4（使用者實測）：賬戶入口（已登入的切換按鈕、未登入的「連線線上平臺」、書脊上的圖示）不在中段了，挪到導航區與
+// 工具格之間、貼著工具格（自然高度，導航區照舊是唯一可伸縮的一段）。平臺列表從入口往上彈出、絕對定位蓋在導航區上，
+// 不推擠頁籤，所以頁籤的縮減級別與列表開合無關。中段只剩掃描進度、二級切換、管理隱藏、狀態，仍按 fb3 豎直居中。
+// 當前頁過濾（設計稿 §7.6）：過濾輸入位（BravaisSeamFilterField）只在正在輸入或有過濾詞時出現，排在導航區與賬戶入口
+// 之間（自然高度，導航區照舊是唯一可伸縮的一段，頁籤的縮減按剩下的高度重新量）；平時不佔窄縫的縱向空間，入口是牆上
+// 直接打字與「⋯」裡的「過濾當前頁」。書脊（64px）放不下輸入框：過濾中只有一個強調色的過濾圖示，點它或打字先展開成窄縫。
+// 動效（設計稿 §7「縫內的過渡」）：換頁籤時整條縫像磁貼一樣翻成新頁籤（useBravaisSeam，2026-10-09 起與原型一致；之前
+// 頁籤列不動、只翻中段，線上頁籤的中段常常是空的，看上去是硬切）；換二級切換時各行滑到新位置、新的文字翻進來；縮減
+// 級別變了頁頭淡入新的樣子；掃描進度、管理隱藏的開關淡入 / 淡出；狀態文字換了翻進新的一行。降低動效時都只淡入淡出。
+// 直達入口（特殊集合：我喜歡的音樂、私人 FM、全部歌曲…）：二級切換是「換這面牆看什麼」（tab，選中態），入口是「開啟那張
+// 集合」（普通按鈕），所以分開成兩組、中間一道線。點它交給 stage 的 openShortcut（與點牆上那張卡同一條開啟路徑）。放不下時
+// 入口先於二級切換讓位，挪進「⋯」選單（useBravaisSeamTabsFit）。
+// fb11（使用者實測：只有圖示和窄縫其它部分不統一；入口孤零零浮在中間）：
+// - 入口改成文字：豎排（與頁籤、啟用的二級切換同一套 vertical-rl），各入口並排成幾列豎行（一頁籤最多兩個，並排只佔
+//   最長那個的高度），顯示種類的固定短名（libraryBravaisHome.special.*；provider 給的卡名可能帶暱稱、長短不一），全名仍在
+//   aria-label / title。字號小一級、字重常規、顏色是副文色——與強調色 + 粗體的啟用二級切換分得開，不像又一組頁籤。
+// - 位置靠下：入口是中段的第二塊（.bravais-seam-home-jumps），貼在中段底部（離賬戶入口 / 工具格一個段間距）；二級切換、
+//   掃描進度、狀態仍在上面剩下的空間裡豎直居中。
 
 /**
- * B10 账户位：首页在线页签窄缝里的平台切换（account-select / account-logout）放在这里。B9 只给一个空容器，挂着
- * `data-bravais-account-slot=<providerId>`；里面是账户入口，点了打开共用的登录窗口。
- * 容器里是 BravaisSeamAccountSwitcher（书脊上是一个图标按钮）。
- * fb4：容器是首页窄缝的直接子级，排在工具格正上方。
+ * B10 賬戶位：首頁線上頁籤窄縫裡的平臺切換（account-select / account-logout）放在這裡。B9 只給一個空容器，掛著
+ * `data-bravais-account-slot=<providerId>`；裡面是賬戶入口，點了開啟共用的登入視窗。
+ * 容器裡是 BravaisSeamAccountSwitcher（書脊上是一個圖示按鈕）。
+ * fb4：容器是首頁窄縫的直接子級，排在工具格正上方。
  */
 export const BravaisSeamAccountSlot: React.FC<{ account: BravaisHomeAccount; compact: boolean }> = ({ account, compact }) => (
     <div className="bravais-seam-account" data-bravais-account-slot={account.providerId} aria-label={account.providerLabel}>
@@ -92,7 +92,7 @@ export const BravaisSeamAccountSlot: React.FC<{ account: BravaisHomeAccount; com
 
 export const seamTabClassName = (tab: BravaisSeamTab) => `bravais-seam-home-tab${tab.active ? ' is-active' : ''}`;
 
-/** 二级切换的图标（在线组的页、本地四行与 Navidrome 的 section 按 key 取；未知的 key 用 LayoutGrid）。 */
+/** 二級切換的圖示（線上組的頁、本地四行與 Navidrome 的 section 按 key 取；未知的 key 用 LayoutGrid）。 */
 const SECTION_ICONS: Record<string, React.ComponentType<{ 'aria-hidden'?: boolean }>> = {
     playlist: ListMusic,
     radio: Radio,
@@ -103,7 +103,7 @@ const SECTION_ICONS: Record<string, React.ComponentType<{ 'aria-hidden'?: boolea
     playlists: Library,
     'recently-added': CalendarPlus,
     'recently-played': History,
-    // 首页 Folia 的标签页签（速记簿「时刻」里打的标签）。
+    // 首頁 Folia 的標籤頁籤（速記簿「時刻」裡打的標籤）。
     tags: Hash,
 };
 
@@ -113,8 +113,8 @@ export const SectionIcon: React.FC<{ section: BravaisHomeSection }> = ({ section
 };
 
 /**
- * 二级切换（fb3）：纵向一项一行，激活项是图标 + 竖排文字（short 时文字缩成一个字），其余只有图标；全名在
- * aria-label / title。`measure` 是全名测量副本（span，不可聚焦、不进无障碍树）。
+ * 二級切換（fb3）：縱向一項一行，啟用項是圖示 + 豎排文字（short 時文字縮成一個字），其餘只有圖示；全名在
+ * aria-label / title。`measure` 是全名測量副本（span，不可聚焦、不進無障礙樹）。
  */
 export const HomeSeamSections: React.FC<{
     sections: readonly BravaisHomeSection[];
@@ -122,7 +122,7 @@ export const HomeSeamSections: React.FC<{
     short: boolean;
     onSelect?: (key: string) => void;
     measure?: boolean;
-    /** 横的缝（BravaisSeamHomeRow）里排成一行。 */
+    /** 橫的縫（BravaisSeamHomeRow）裡排成一行。 */
     orientation?: 'vertical' | 'horizontal';
 }> = ({ sections, label, short, onSelect, measure = false, orientation = 'vertical' }) => {
     const reduced = useBravaisReducedTransitions();
@@ -144,8 +144,8 @@ export const HomeSeamSections: React.FC<{
     return (
         <div className={`bravais-seam-sections${short ? ' is-short' : ''}`} role="tablist" aria-label={label} aria-orientation={orientation}>
             {sections.map(section => (
-                // 换激活项：文字从旧的一行挪到新的一行，各行滑到新位置（只在激活项变了时量，layoutDependency），新的文字像
-                // 翻牌一样转进来；降低动效时不滑、文字淡入。
+                // 換啟用項：文字從舊的一行挪到新的一行，各行滑到新位置（只在啟用項變了時量，layoutDependency），新的文字像
+                // 翻牌一樣轉進來；降低動效時不滑、文字淡入。
                 <motion.button
                     key={section.key}
                     layout={reduced ? false : 'position'}
@@ -183,12 +183,12 @@ export const HomeSeamSections: React.FC<{
 };
 
 /**
- * 直达入口（特殊集合，fb11）：并排的几列竖排文字按钮，显示种类的短名（`names`），全名在 aria-label / title；`rule` 时上面
- * 一道分隔线（与二级切换隔开）。`measure` 是测量副本（span，不可聚焦、不进无障碍树）。
+ * 直達入口（特殊集合，fb11）：並排的幾列豎排文字按鈕，顯示種類的短名（`names`），全名在 aria-label / title；`rule` 時上面
+ * 一道分隔線（與二級切換隔開）。`measure` 是測量副本（span，不可聚焦、不進無障礙樹）。
  */
 export const HomeSeamShortcuts: React.FC<{
     shortcuts: readonly BravaisHomeShortcut[];
-    /** 排在后面的动作入口（偏好设置这类）：同一列、同样的竖排字，点了直接做事。 */
+    /** 排在後面的動作入口（偏好設定這類）：同一列、同樣的豎排字，點了直接做事。 */
     entries?: readonly BravaisHomeEntry[] | null;
     label?: string;
     rule: boolean;
@@ -235,11 +235,11 @@ export const HomeSeamShortcuts: React.FC<{
 };
 
 /**
- * 页头：标题与竖排页签（真按钮），或它的全名测量副本（span，不可聚焦、不进无障碍树）。`lead` 是页签那一列旁边的
- * 东西（折叠按钮；测量副本里是同尺寸的占位）：单独一行，排在页签列上面（窄缝与书脊一样）。
- * fb2 第二轮（用户看了截图）：「书库」改成页头最上面一行小字（横排），不再与页签列并排占一大块；折叠按钮紧挨在它
- * 下面单独一行（第三轮：不与第一个页签并排），再下面是页签列。空间不够时先隐藏这行标题（`hideTitle`：视觉隐藏，
- * 读屏仍读得到；折叠按钮那一行不隐藏，两份测量副本里都有它），再不够才把页签缩成一个字。
+ * 頁頭：標題與豎排頁籤（真按鈕），或它的全名測量副本（span，不可聚焦、不進無障礙樹）。`lead` 是頁籤那一列旁邊的
+ * 東西（摺疊按鈕；測量副本里是同尺寸的佔位）：單獨一行，排在頁籤列上面（窄縫與書脊一樣）。
+ * fb2 第二輪（使用者看了截圖）：「書庫」改成頁頭最上面一行小字（橫排），不再與頁籤列並排佔一大塊；摺疊按鈕緊挨在它
+ * 下面單獨一行（第三輪：不與第一個頁籤並排），再下面是頁籤列。空間不夠時先隱藏這行標題（`hideTitle`：視覺隱藏，
+ * 讀屏仍讀得到；摺疊按鈕那一行不隱藏，兩份測量副本里都有它），再不夠才把頁籤縮成一個字。
  */
 const HomeSeamHead: React.FC<{
     title: string;
@@ -291,7 +291,7 @@ const BravaisSeamHome: React.FC<{
     layer: BravaisLayer;
     compact: boolean;
     setLevel: (level: BravaisSeamLevel) => void;
-    /** stage 的直达入口打开（墙上找得到那张卡就以它为起点磁贴）。 */
+    /** stage 的直達入口開啟（牆上找得到那張卡就以它為起點磁貼）。 */
     openShortcut?: (shortcut: BravaisHomeShortcut) => void;
 }> = ({ layer, compact, setLevel, openShortcut }) => {
     const { t } = useTranslation();
@@ -301,7 +301,7 @@ const BravaisSeamHome: React.FC<{
     const sections = home?.sections && home.sections.length > 0 ? home.sections : null;
     const shortcuts = home?.shortcuts && home.shortcuts.length > 0 ? home.shortcuts : null;
     const entries = home?.entries && home.entries.length > 0 ? home.entries : null;
-    // 直达入口这一列：特殊集合的入口，后面是动作入口；两样都没有就不画。
+    // 直達入口這一列：特殊集合的入口，後面是動作入口；兩樣都沒有就不畫。
     const hasJumps = shortcuts !== null || entries !== null;
     const navRef = useRef<HTMLDivElement>(null);
     const headRef = useRef<HTMLDivElement>(null);
@@ -320,18 +320,18 @@ const BravaisSeamHome: React.FC<{
     });
     const { level, overflowing } = fit;
     const short = level === 'short';
-    // 直达入口放得下就在中段，否则挪进「⋯」菜单（先于二级切换让位）。
+    // 直達入口放得下就在中段，否則挪進「⋯」選單（先於二級切換讓位）。
     const shortcutsInColumn = hasJumps && fit.shortcuts;
     const labelsKey = tabs.map(tab => tab.label).join('\u0000');
     const shortLabels = useMemo(() => abbreviateSeamTabLabels(labelsKey.split('\u0000')), [labelsKey]);
-    // 元数据行：平时是来源（在线平台名 / 本地 / Navidrome），本地导入 / 重扫时换成扫描进度。
-    // fb2：来源名与账户位（在线平台名）、当前页签（本地 / Navidrome）重复，窄缝里纵向空间最紧，平时不画，只在扫描时
-    // 显示进度；页签缩成一个字时全名在页签的 title / aria-label 里。
+    // 後設資料行：平時是來源（線上平臺名 / 本地 / Navidrome），本地匯入 / 重掃時換成掃描進度。
+    // fb2：來源名與賬戶位（線上平臺名）、當前頁籤（本地 / Navidrome）重複，窄縫裡縱向空間最緊，平時不畫，只在掃描時
+    // 顯示進度；頁籤縮成一個字時全名在頁籤的 title / aria-label 裡。
     const reduced = useBravaisReducedTransitions();
     const reveal = bravaisRevealMotion(reduced);
     const filterEditing = useBravaisUiStore(state => state.filterEditing);
     const meta = home?.scan ? <motion.div key="scan" className="bravais-seam-scan" data-bravais-scan {...reveal}>{home.scan}</motion.div> : null;
-    // 缩减级别变了（标题隐藏、页签缩成一个字、入口挪进 / 挪出菜单）：页头与切换位淡入新的样子，不硬切。
+    // 縮減級別變了（標題隱藏、頁籤縮成一個字、入口挪進 / 挪出選單）：頁頭與切換位淡入新的樣子，不硬切。
     useBravaisSeamFade(`${level}|${shortcutsInColumn}`, headRef, slotRef, jumpsRef);
     const expand = () => setLevel('full');
     const foldButton = (
@@ -349,7 +349,7 @@ const BravaisSeamHome: React.FC<{
                         <HomeSeamHead title={seam.title} hideTitle={level !== 'titled'} tabs={tabs} shorts={short ? shortLabels : null}
                             lead={foldButton} onSelectTab={seam.onSelectTab} />
                     </div>
-                    {/* fb3：中段在页头与工具格之间的剩余空间里竖直居中。 */}
+                    {/* fb3：中段在頁頭與工具格之間的剩餘空間裡豎直居中。 */}
                     <div ref={middleRef} className="bravais-seam-home-middle">
                         <div ref={bodyRef} className="bravais-seam-home-body" data-bravais-home-body>
                             <AnimatePresence initial={false}>{meta}</AnimatePresence>
@@ -372,7 +372,7 @@ const BravaisSeamHome: React.FC<{
                             </AnimatePresence>
                             {seam.status && <BravaisSeamFlipText as="div" axis="y" flipKey={seam.status} className="bravais-seam-vstatus" data-bravais-seam-status>{seam.status}</BravaisSeamFlipText>}
                         </div>
-                        {/* fb11：直达入口贴在中段底部（上面的内容在剩下的空间里居中）。 */}
+                        {/* fb11：直達入口貼在中段底部（上面的內容在剩下的空間裡居中）。 */}
                         <div ref={jumpsRef} className="bravais-seam-home-jumps" data-bravais-home-jumps>
                             {shortcutsInColumn && (
                                 <HomeSeamShortcuts shortcuts={shortcuts ?? []} entries={entries} label={home?.shortcutsLabel} rule={Boolean(sections)} onOpen={openShortcut} />
@@ -381,8 +381,8 @@ const BravaisSeamHome: React.FC<{
                     </div>
                 </div>
             </div>
-            {/* 全名页头的测量副本：与页头同宽、绝对定位不占位（useBravaisSeamTabsFit 量它）。
-                fb2 第二轮：两份——带标题的全名页头、不带标题的全名页头。fb3：再加一份全名二级切换（容器常在）。 */}
+            {/* 全名頁頭的測量副本：與頁頭同寬、絕對定位不佔位（useBravaisSeamTabsFit 量它）。
+                fb2 第二輪：兩份——帶標題的全名頁頭、不帶標題的全名頁頭。fb3：再加一份全名二級切換（容器常在）。 */}
             <div ref={titledHeadRef} className="bravais-seam-home-measure" aria-hidden>
                 <HomeSeamHead title={seam.title} hideTitle={false} tabs={tabs} shorts={null} measure
                     lead={<span className="bravais-seam-icon" />} />
@@ -391,7 +391,7 @@ const BravaisSeamHome: React.FC<{
                 <HomeSeamHead title={seam.title} hideTitle tabs={tabs} shorts={null} measure
                     lead={<span className="bravais-seam-icon" />} />
             </div>
-            {/* 全名二级切换的测量副本；直达入口一列的测量副本（fb11：入口贴在中段底部，单独量）。 */}
+            {/* 全名二級切換的測量副本；直達入口一列的測量副本（fb11：入口貼在中段底部，單獨量）。 */}
             <div ref={fullSlotRef} className="bravais-seam-home-measure" aria-hidden>
                 {sections && (
                     <div className="bravais-seam-sections-slot">
@@ -415,7 +415,7 @@ const BravaisSeamHome: React.FC<{
                     <ListFilter aria-hidden />
                 </button>
             )}
-            {/* fb4：账户入口贴在工具格正上方（不在中段），平台列表从它往上弹出、盖在导航区上。 */}
+            {/* fb4：賬戶入口貼在工具格正上方（不在中段），平臺列表從它往上彈出、蓋在導航區上。 */}
             {home?.account && <BravaisSeamAccountSlot account={home.account} compact={compact} />}
             {home && (
                 <BravaisSeamHomeTools home={home} compact={compact} onExpand={expand}

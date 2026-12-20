@@ -4,9 +4,9 @@
 //
 // Split out of useSettingsUiStore.
 //
-// @note enable_now_playing_stage、enable_playercap_stage、playercap_*（4 个）、obs_keep_main_window_animation、web_obs_theme_mode（主题方式另有链接参数 obsTheme） 是用户明确决定「不进外观配置导入导出」的设置（2026-11-08）：配置码也用于 web 版 OBS 链接，
-// 只加 OBS 页面看得到的，这些在 OBS 页面上看不到。不要按 settings-feature-integration「视觉设置必须进
-// buildCurrentConfig / compressConfig / decompressConfig / validKeys / handleImportConfig」的规则把它们补进短码或 JSON。
+// @note enable_now_playing_stage、enable_playercap_stage、playercap_*（4 個）、obs_keep_main_window_animation、web_obs_theme_mode（主題方式另有連結引數 obsTheme） 是使用者明確決定「不進外觀配置匯入匯出」的設定（2026-11-08）：配置碼也用於 web 版 OBS 連結，
+// 只加 OBS 頁面看得到的，這些在 OBS 頁面上看不到。不要按 settings-feature-integration「視覺設定必須進
+// buildCurrentConfig / compressConfig / decompressConfig / validKeys / handleImportConfig」的規則把它們補進短碼或 JSON。
 
 import { create } from 'zustand';
 import { getStoredBoolean, getStoredString, setStoredBoolean, setStoredString } from './storagePrimitives';
@@ -62,17 +62,17 @@ export type StageSettingsState = {
     playerCapSticky: boolean;
     // Theme mode baked into the copied web OBS URL (static burn-in vs per-song dynamic; see readStoredWebObsThemeMode).
     webObsThemeMode: 'static' | 'builtin' | 'ai';
-    /** 歌词页左下角曲目卡片显示模式：auto=显示一段时间后隐藏，always=常驻，never=不显示 */
+    /** 歌詞頁左下角曲目卡片顯示模式：auto=顯示一段時間後隱藏，always=常駐，never=不顯示 */
     stageTrackPillMode: StageTrackPillMode;
-    /** auto 模式下的显示时长（秒），3-60 */
+    /** auto 模式下的顯示時長（秒），3-60 */
     stageTrackPillTimeoutSec: number;
     stageTrackPillOnHome: boolean;
-    /** 卡片是否也画进 OBS 浏览器源（本地源与网页版链接都算），按上面的模式、时长和位置；默认关 */
+    /** 卡片是否也畫進 OBS 瀏覽器源（本地源與網頁版連結都算），按上面的模式、時長和位置；預設關 */
     stageTrackPillInObs: boolean;
     /** null keeps the original bottom-bar alignment; otherwise coordinates are relative to the available viewport. */
     stageTrackPillPosition: NowPlayingCardPosition | null;
     handleSetStageTrackPillPosition: (position: NowPlayingCardPosition | null) => void;
-    /** OBS 浏览器源有客户端连接时，主窗口是否继续渲染重动画（默认 false = 主窗口切到 still） */
+    /** OBS 瀏覽器源有客戶端連線時，主視窗是否繼續渲染重動畫（預設 false = 主視窗切到 still） */
     obsKeepMainWindowAnimation: boolean;
     // Web stage-source tri-state mutually-exclusive selection: null disables, else one of 'now-playing' or 'playercap'. Electron uses stageStatus.source.
     setWebStageSource: (source: 'now-playing' | 'playercap' | null) => void;

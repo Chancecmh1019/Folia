@@ -69,7 +69,7 @@ export const createStaticBlockSnapshot = (
     fillStyle: string,
     shadowBlur = 0,
     shadowColor = 'transparent',
-    // 快照的光栅密度（每个世界单位几个像素）：舞台传进来的已经乘上了分辨率倍数（#929）；没传就是原来的默认。
+    // 快照的光柵密度（每個世界單位幾個畫素）：舞臺傳進來的已經乘上了解析度倍數（#929）；沒傳就是原來的預設。
     rasterScale = clamp(window.devicePixelRatio || 1, 1, 2),
 ) => {
     if (typeof document === 'undefined') {

@@ -69,36 +69,36 @@ import { setStatusMessage } from '../../../../stores/useStatusMessageStore';
  * Specifically, the artist avatar and editorial newspaper biography card are placed at custom central grid coordinates,
  * while popular tracks and albums are automatically distributed in the nearest and outer hexagonal cells.
  *
- * P4.1 起数据来自宿主持有的歌手资源（core/artist/artistResource.service，经 useArtistResourceState 订阅）：
- * 详情、热门歌曲、专辑与专辑的后台分页、失败与重试都在资源里；这里只负责展示与交互。
+ * P4.1 起資料來自宿主持有的歌手資源（core/artist/artistResource.service，經 useArtistResourceState 訂閱）：
+ * 詳情、熱門歌曲、專輯與專輯的後臺分頁、失敗與重試都在資源裡；這裡只負責展示與互動。
  *
- * P4.2 起筛选词与「看到哪一项」（条目键：song:… / album:…）在浏览会话里（core/artist/useArtistView），
- * 换 suite 不丢；这里另存的 sessionStorage 记录只放网格自己的布局（相机位置与焦点卡的下标），键带版本与完整的
- * collectionKey（folia_artist_grid_state:v2:<key>），旧版只按来源与 id 存的记录不再读取。
- * 动作的能力来自 core（声明 ∩ 能力），并作为 artist surface 发布到命令面板。
+ * P4.2 起篩選詞與「看到哪一項」（條目鍵：song:… / album:…）在瀏覽會話裡（core/artist/useArtistView），
+ * 換 suite 不丟；這裡另存的 sessionStorage 記錄只放網格自己的佈局（相機位置與焦點卡的下標），鍵帶版本與完整的
+ * collectionKey（folia_artist_grid_state:v2:<key>），舊版只按來源與 id 存的記錄不再讀取。
+ * 動作的能力來自 core（宣告 ∩ 能力），並作為 artist surface 釋出到命令面板。
  */
 
 interface ArtistGridViewProps {
     collection: any; // GridViewCollectionDescriptor
-    /** 宿主持有的歌手资源（没有时按加载中处理）。 */
+    /** 宿主持有的歌手資源（沒有時按載入中處理）。 */
     resource: LibraryArtistResource | null;
-    /** 播放端口：单曲播放 / 入队、播放全部与静默整批入队（「加入热门歌曲」）。 */
+    /** 播放埠：單曲播放 / 入隊、播放全部與靜默整批入隊（「加入熱門歌曲」）。 */
     playback: LibraryPlaybackPort;
-    /** 网格在歌手页上声明的动作（entry.ts）；入口与命令面板只给「声明 ∩ core 能力」。 */
+    /** 網格在歌手頁上宣告的動作（entry.ts）；入口與命令面板只給「宣告 ∩ core 能力」。 */
     declaredActions: LibraryDeclaredActions;
     onBack: () => void;
-    /** 返回按钮：看完了（宿主清会话与布局记录再返回）。 */
+    /** 返回按鈕：看完了（宿主清會話與佈局記錄再返回）。 */
     onDone: () => void;
     onSelectAlbum?: (albumId: number | string, album?: any, track?: SongResult) => void;
     onSelectArtist?: (artistId: number | string, artist?: any, track?: SongResult) => void;
     theme: Theme;
     isDaylight: boolean;
     onEditEntity?: (entityId: string) => void;
-    /** 宿主压入一层集合（「全部歌曲」，#918）；没给时没有这个入口。 */
+    /** 宿主壓入一層集合（「全部歌曲」，#918）；沒給時沒有這個入口。 */
     onOpenCollection?: (collection: LibraryCollectionDescriptor) => void;
     isInteractive?: boolean;
     /**
-     * Optional「移形换影」plan (the grid's surface reads it, useGridMorphPlan): every song/album
+     * Optional「移形換影」plan (the grid's surface reads it, useGridMorphPlan): every song/album
      * card settles in from a short push in a distance-staggered cascade, and
      * `kind: 'morph'` additionally means a cover is flying to the round
      * picture, so the bio card beside it fades in meanwhile (with a plain
@@ -119,14 +119,14 @@ interface GridItem {
     rawCollection?: any;
 }
 
-/** 网格自己的布局记录：相机位置与当时焦点卡的下标（语义焦点在浏览会话里）。 */
+/** 網格自己的佈局記錄：相機位置與當時焦點卡的下標（語義焦點在瀏覽會話裡）。 */
 type StoredArtistGridNavigationState = {
     focusedIndex: number;
     dragX: number;
     dragY: number;
 };
 
-/** 挂载时定下的恢复目标：会话里的条目键优先，其次是布局记录里的下标；相机位置只在两者指向同一张卡时沿用。 */
+/** 掛載時定下的恢復目標：會話裡的條目鍵優先，其次是佈局記錄裡的下標；相機位置只在兩者指向同一張卡時沿用。 */
 type ArtistGridRestoreTarget = {
     entryKey: string | null;
     stored: StoredArtistGridNavigationState | null;
@@ -161,7 +161,7 @@ const COMES_UP_FOR_MS = 600;
 /** The round picture alone: what is drawn before the viewport has said which cards to draw. */
 const PICTURE_ONLY = [0];
 
-/** 网格项在浏览会话里的条目键（头像与简介卡没有）。 */
+/** 網格項在瀏覽會話裡的條目鍵（頭像與簡介卡沒有）。 */
 const gridItemEntryKey = (item: GridItem | undefined): string | null => {
     if (!item) return null;
     if (item.rawTrack) return artistSongEntryKey(item.rawTrack);
@@ -361,21 +361,21 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
         height: Math.max(100, window.innerHeight),
     }));
     const pageExit = useMorphPageExit();
-    // 退场动画期间旧歌手页仍挂着：只有在场的那一个接筛选框与命令面板。
+    // 退場動畫期間舊歌手頁仍掛著：只有在場的那一個接篩選框與命令面板。
     const isPresent = useIsPresent();
     const isActive = isInteractive && isPresent;
     const dragControls = useDragControls();
     const isDraggingRef = useRef(false);
 
-    // 歌手数据：宿主的歌手资源。专辑的后台分页在拖拽中先暂存，松手后提交（与集合网格同一道门）。
+    // 歌手資料：宿主的歌手資源。專輯的後臺分頁在拖拽中先暫存，鬆手後提交（與集合網格同一道門）。
     const { snapshot, flushHeld } = useArtistResourceState(resource, { holdBackground: () => isDraggingRef.current });
-    // fb3：「留在原处」时热门歌曲卡片上正在播放的那首切换暂停 / 继续（与集合网格同一个规则，见 useGridStayPlayback）。
+    // fb3：「留在原處」時熱門歌曲卡片上正在播放的那首切換暫停 / 繼續（與集合網格同一個規則，見 useGridStayPlayback）。
     const stayPlayback = useGridStayPlayback(playback.playTrack, playback);
     const stayPort = useMemo<LibraryPlaybackPort>(
         () => ({ ...playback, playTrack: stayPlayback.selectTrack }),
         [playback, stayPlayback.selectTrack],
     );
-    // 筛选词、专辑筛选、能力与动作：与 TUI 歌手页同一份 core 绑定。
+    // 篩選詞、專輯篩選、能力與動作：與 TUI 歌手頁同一份 core 繫結。
     const artistView = useArtistView({
         collection,
         resource,
@@ -389,7 +389,7 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
     });
     const { sessionKey, offers, actions: artistActions, capabilities } = artistView;
     const navigationStorageKey = useMemo(() => artistGridStateStorageKey(sessionKey), [sessionKey]);
-    // 恢复目标在挂载时定下（歌手页按 collectionKey 挂载）：会话里的语义焦点 + 网格自己的布局记录。
+    // 恢復目標在掛載時定下（歌手頁按 collectionKey 掛載）：會話裡的語義焦點 + 網格自己的佈局記錄。
     const [initialRestoreTarget] = useState<ArtistGridRestoreTarget | null>(() => {
         const stored = readStoredArtistGridState(navigationStorageKey);
         const entryKey = getLibraryBrowseSession(sessionKey).focusedEntryKey;
@@ -397,8 +397,8 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
     });
     const pendingRestoreStateRef = useRef<ArtistGridRestoreTarget | null>(initialRestoreTarget);
     const hasRestoredNavigationRef = useRef(false);
-    // 初始定位只做一次：专辑列表是分页追加的，只看 items.length 会在数据落地时把相机从用户
-    // 已经移过去的那张卡上拽回介绍卡。判据见 shouldApplyInitialGridFocus。
+    // 初始定位只做一次：專輯列表是分頁追加的，只看 items.length 會在資料落地時把相機從使用者
+    // 已經移過去的那張卡上拽回介紹卡。判據見 shouldApplyInitialGridFocus。
     const hasAppliedInitialFocusRef = useRef(false);
 
     useEffect(() => {
@@ -459,7 +459,7 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
     const [showFullBio, setShowFullBio] = useState(false);
     const [showSidePanel, setShowSidePanel] = useState(false);
     const [showCutInPanel, setShowCutInPanel] = useState(false);
-    // 筛选词在浏览会话里（换 suite 不丢）；会话里已有筛选时首次可交互就把筛选框带出来。
+    // 篩選詞在瀏覽會話裡（換 suite 不丟）；會話裡已有篩選時首次可互動就把篩選框帶出來。
     const searchQuery = artistView.query;
     const setSearchQuery = artistView.setQuery;
     // The filter box is the command palette now; this grid only says who owns typing and where the
@@ -472,7 +472,7 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
         anchorRef: rootRef,
         reopenIfFiltered: true,
     });
-    // 命令面板的歌手页动作（播放 / 入队热门歌曲、重新加载、续专辑、编辑本地歌手）：声明 ∩ core 能力。
+    // 命令面板的歌手頁動作（播放 / 入隊熱門歌曲、重新載入、續專輯、編輯本地歌手）：宣告 ∩ core 能力。
     useLibraryArtistSurfaceRegistration({
         isInteractive: isActive,
         getState: artistView.surfaceState,
@@ -484,7 +484,7 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
     const status = snapshot?.status ?? 'idle';
     const loading = status === 'idle' || status === 'loading';
     const albumSync = snapshot?.albumSync;
-    // 被暂停的分页（资源刚被复用、ensure 马上会续上）按「还在加载」显示。
+    // 被暫停的分頁（資源剛被複用、ensure 馬上會續上）按「還在載入」顯示。
     const backgroundLoading = albumSync?.state === 'syncing'
         || (albumSync?.state === 'interrupted' && albumSync.reason === 'paused');
     const backgroundLoadFailed = albumSync?.state === 'interrupted' && albumSync.reason === 'failed';
@@ -544,7 +544,7 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
 
     const filteredAlbums = artistView.shownAlbums;
 
-    // 专辑卡带着打开专辑时交给宿主的链接提示（来源与 provider 取自歌手页，见 artistAlbumLink）。
+    // 專輯卡帶著開啟專輯時交給宿主的連結提示（來源與 provider 取自歌手頁，見 artistAlbumLink）。
     const albumGridItems = useMemo<GridItem[]>(() => filteredAlbums.map((album) => ({
         id: album.id,
         name: album.name,
@@ -657,7 +657,7 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
         };
     }, [baseCoords, containerSize, layoutConfig.spacingX, layoutConfig.spacingY]);
 
-    // 「看到哪一项」以条目键写进浏览会话（TUI 也认），网格自己的布局另存一份。
+    // 「看到哪一項」以條目鍵寫進瀏覽會話（TUI 也認），網格自己的佈局另存一份。
     const persistNavigationState = useCallback((index: number) => {
         const safeIndex = Math.max(0, Math.min(index, Math.max(gridItems.length - 1, 0)));
         const state: StoredArtistGridNavigationState = {
@@ -713,13 +713,13 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
         // for once the artist's cards are there.
         if (!pending || !artistInfo || baseCoords.length === 0) return;
 
-        // 会话里的条目键优先（另一个 suite 可能改过它），找不到再用布局记录里的下标。
+        // 會話裡的條目鍵優先（另一個 suite 可能改過它），找不到再用佈局記錄裡的下標。
         const entryIndex = pending.entryKey
             ? gridItems.findIndex(item => gridItemEntryKey(item) === pending.entryKey)
             : -1;
         const storedIndex = pending.stored ? pending.stored.focusedIndex : 1;
         const restoredIndex = Math.max(0, Math.min(entryIndex >= 0 ? entryIndex : storedIndex, gridItems.length - 1));
-        // 相机位置只在布局记录指向的就是这张卡时沿用，否则把这张卡居中。
+        // 相機位置只在佈局記錄指向的就是這張卡時沿用，否則把這張卡居中。
         const stored = pending.stored;
         const keepsStoredCamera = stored !== null && stored.focusedIndex === restoredIndex;
         const restoredX = keepsStoredCamera && Number.isFinite(stored.dragX) ? stored.dragX : -baseCoords[restoredIndex].baseX;
@@ -976,7 +976,7 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
         showSidePanel,
     ]);
 
-    // 切换 suite 之前，切换器会让当前歌手页把焦点写回会话。写的是已提交的焦点，不是拖拽帧循环里的值。
+    // 切換 suite 之前，切換器會讓當前歌手頁把焦點寫回會話。寫的是已提交的焦點，不是拖拽幀迴圈裡的值。
     const committedFocusIndexRef = useRef(focusedIndex);
     committedFocusIndexRef.current = focusedIndex;
     useEffect(() => registerLibrarySessionFlush(sessionKey, () => persistNavigationState(committedFocusIndexRef.current)), [
@@ -984,7 +984,7 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
         sessionKey,
     ]);
 
-    // 「移形换影」artist-page entrance: the round picture stands at its place
+    // 「移形換影」artist-page entrance: the round picture stands at its place
     // from the page's first render, before the artist has been read (a cover
     // flying to the page lands on it; the overlay hides and shows it). The bio
     // card fades in beside it when the artist has been read; every song/album
@@ -1105,8 +1105,8 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{
                                 opacity: { delay: 0.12, duration: 0.3, ease: 'easeOut' },
-                                // 尺度收势走 Apple 惯用的那条 ease，比透明度稍长一点，
-                                // 落定时才「稳」下来。
+                                // 尺度收勢走 Apple 慣用的那條 ease，比透明度稍長一點，
+                                // 落定時才「穩」下來。
                                 scale: { delay: 0.12, duration: 0.42, ease: [0.32, 0.72, 0, 1] },
                             }}
                         >
@@ -1159,10 +1159,10 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
             const isSongCard = !!item.rawTrack;
             const cardMode = isSongCard ? 'tracks' : 'collection';
             const animateEntrance = shouldAnimateItemEntrance(String(item.id));
-            // 「移形换影」fly-in: every non-intro card arrives from outside the
+            // 「移形換影」fly-in: every non-intro card arrives from outside the
             // viewport along its radial from the avatar cluster, staggered with
             // an ease-out distance curve plus a deterministic jitter.
-            // 屏外的卡不参与入场：渲染环带缓冲，那些卡看不见，却要各付一次动画。
+            // 屏外的卡不參與入場：渲染環帶緩衝，那些卡看不見，卻要各付一次動畫。
             const cardOnScreen = initialDist <= clipRadius;
             const isMorphFlyIn = Boolean(entrance && idx >= 2 && cardOnScreen);
             const morphFlyIn = isMorphFlyIn
@@ -1207,8 +1207,8 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
                             rotate: 0,
                         }}
                         transition={isMorphFlyIn
-                            // 一条 Apple 的 ease 补间而不是每张卡一条 spring：观感上整片网格
-                            // 一起落定，成本上每帧只做插值（大页面同时有几十条动画在跑）。
+                            // 一條 Apple 的 ease 補間而不是每張卡一條 spring：觀感上整片網格
+                            // 一起落定，成本上每幀只做插值（大頁面同時有幾十條動畫在跑）。
                             ? { duration: 0.5, ease: [0.32, 0.72, 0, 1], delay: morphFlyIn!.delay }
                             : { duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                     >
@@ -1301,8 +1301,8 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
             className="fixed inset-0 z-50 flex flex-col font-sans select-none overflow-hidden"
             style={{ color: 'var(--text-primary)', backgroundColor: 'var(--bg-color)' }}
         >
-            {/* 「我是当前这层网格」的标记，放在根节点里：移形换影的测量只在这个子树里找落点，
-                否则正在退出的上一层网格会被当成目标。订阅关在子组件里，见 ActiveGridMarker。 */}
+            {/* 「我是當前這層網格」的標記，放在根節點裡：移形換影的測量只在這個子樹裡找落點，
+                否則正在退出的上一層網格會被當成目標。訂閱關在子元件裡，見 ActiveGridMarker。 */}
             <ActiveGridMarker />
 
             {backgroundCoverUrl && (
@@ -1321,8 +1321,8 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
             {/* Header Area */}
             <div className={`absolute ${lowerBackButton ? 'top-6' : 'top-0'} left-0 p-6 z-30 flex items-center gap-4`}>
                 <button
-                    // 返回按钮表示看完了（onDone）：宿主清掉浏览会话、让每套 suite 忘掉布局记录，再返回
-                    // （Escape 与浏览器后退保留）。P4.5 起这条语义在宿主，不在这里清。
+                    // 返回按鈕表示看完了（onDone）：宿主清掉瀏覽會話、讓每套 suite 忘掉佈局記錄，再返回
+                    // （Escape 與瀏覽器後退保留）。P4.5 起這條語義在宿主，不在這裡清。
                     onClick={onDone}
                     className={`w-10 h-10 rounded-full ${closeBtnBg} flex items-center justify-center transition-colors backdrop-blur-md cursor-pointer`}
                     style={{ color: 'var(--text-primary)' }}
@@ -1340,14 +1340,14 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
                     />
                 )}
                 {offers('open-all-songs') && (capabilities['open-all-songs'].enabled || capabilities['open-all-songs'].reason === 'loading') && (
-                    // #918：热门歌曲只有 10 首，不在任何专辑里的单曲只在「全部歌曲」那一层看得到。
-                    // 加载中先画成不可点；读完确定没有更多歌时不出现（与 Bravais 海报上的按钮一致）。
+                    // #918：熱門歌曲只有 10 首，不在任何專輯裡的單曲只在「全部歌曲」那一層看得到。
+                    // 載入中先畫成不可點；讀完確定沒有更多歌時不出現（與 Bravais 海報上的按鈕一致）。
                     <ArtistHeaderPillButton
                         icon={<ListMusic size={16} />}
                         label={t('artistGrid.allSongs')}
                         onClick={() => {
-                            // 不是从卡片打开的：丢掉观察窗口里刚点过的那张卡（例如刚播的热门歌曲），
-                            // 新一层按普通的级联入场，不把那张卡的封面飞过去。
+                            // 不是從卡片開啟的：丟掉觀察窗口裡剛點過的那張卡（例如剛播的熱門歌曲），
+                            // 新一層按普通的級聯入場，不把那張卡的封面飛過去。
                             useCollectionMorphStore.getState().ackPending();
                             artistActions.openAllSongs();
                         }}
@@ -1402,7 +1402,7 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
                 <button
                     type="button"
                     onClick={() => {
-                        // 加载失败：从头重新加载；专辑分页失败：从失败的那一页续（详情与热门歌曲不重新请求）。
+                        // 載入失敗：從頭重新載入；專輯分頁失敗：從失敗的那一頁續（詳情與熱門歌曲不重新請求）。
                         if (loadError) artistActions.reload();
                         else if (backgroundLoadFailed) artistActions.retryAlbums();
                     }}
@@ -1428,7 +1428,7 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
                 style={{ touchAction: 'none' }}
             >
                 {loadError && gridItems.length === 0 ? (
-                    // 失败用集合页同一句文案（「加载失败：…」），重试在右上角的按钮上。
+                    // 失敗用集合頁同一句文案（「載入失敗：…」），重試在右上角的按鈕上。
                     <div className="opacity-40 text-sm">
                         {t('playlist.loadFailed', {
                             error: loadError === 'source-unavailable' ? t('search.sourceNavidrome') : (collection.name || ''),
@@ -1450,7 +1450,7 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
                         onDragEnd={() => {
                             setTimeout(() => {
                                 isDraggingRef.current = false;
-                                // 拖拽期间暂存的专辑分页现在提交。
+                                // 拖拽期間暫存的專輯分頁現在提交。
                                 flushHeld();
                             }, 50);
                         }}

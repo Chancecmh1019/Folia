@@ -20,10 +20,10 @@ import type { CommandPaletteContext } from '@/components/command-palette/types';
 import type { GridViewCollectionDescriptor } from '@/library/core/collection/collection.contract';
 
 // test/unit/library/app/librarySuiteChoice.test.ts
-// 正式 suite 选项（B0）的 app 层：store 里的选择可能不可用（开发阶段的初始选择 bravais 还没合入、旧记录），
-// 展示与比较一律用实际生效的 suite；切换经当前会话 key 走 switchLibrarySuite；只有一套可用时没得选。
-// 真实 registry：测试配置启用了 TUI，B6 起 bravais 也在，所以有 grid、bravais 与 tui 三套。
-// 「不可用的选择」改用一个本构建没有的 id（'retired'）：bravais 已经可用。
+// 正式 suite 選項（B0）的 app 層：store 裡的選擇可能不可用（開發階段的初始選擇 bravais 還沒合入、舊記錄），
+// 展示與比較一律用實際生效的 suite；切換經當前會話 key 走 switchLibrarySuite；只有一套可用時沒得選。
+// 真實 registry：測試配置啟用了 TUI，B6 起 bravais 也在，所以有 grid、bravais 與 tui 三套。
+// 「不可用的選擇」改用一個本建置沒有的 id（'retired'）：bravais 已經可用。
 
 const album = (id: string): GridViewCollectionDescriptor => ({
     source: 'online',
@@ -159,7 +159,7 @@ describe('whether there is a choice', () => {
         it('offers none', async () => {
             vi.resetModules();
             vi.stubEnv('VITE_LIBRARY_TUI', 'false');
-            // B6 起 bravais 总在 registry 里：用替身把它标成不可用，复现「只有 grid」的构建。
+            // B6 起 bravais 總在 registry 裡：用替身把它標成不可用，復現「只有 grid」的建置。
             vi.doMock('@/library/suites/bravais/entry', async importOriginal => {
                 const actual = await importOriginal<typeof import('@/library/suites/bravais/entry')>();
                 return { ...actual, default: { ...actual.default, available: false } };
@@ -167,14 +167,14 @@ describe('whether there is a choice', () => {
             const registry = await import('@/library/registry');
             expect(registry.listLibrarySuites().map(suite => suite.id)).toEqual(['grid']);
             expect(registry.hasLibrarySuiteChoice()).toBe(false);
-            // 初始选择不可用时回退网格（B0 合入时 bravais 不在 registry 里）。
+            // 初始選擇不可用時回退網格（B0 合入時 bravais 不在 registry 裡）。
             expect(registry.resolveActiveLibrarySuiteId('bravais')).toBe('grid');
             vi.doUnmock('@/library/suites/bravais/entry');
         });
     });
 });
 
-// 2026-10-10：首启引导第一页只问网格（经典）与 bravais（无限）；TUI 在测试构建里可用也不出现。
+// 2026-10-10：首啟引導第一頁只問網格（經典）與 bravais（無限）；TUI 在測試建置裡可用也不出現。
 describe('first-run onboarding suite page', () => {
     it('lists grid and bravais, in that order, and leaves the dev TUI out', () => {
         expect(listLibrarySuiteOptions().map(option => option.id)).toContain('tui');

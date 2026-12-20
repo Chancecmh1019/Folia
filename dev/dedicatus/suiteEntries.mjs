@@ -1,23 +1,23 @@
 // dev/dedicatus/suiteEntries.mjs
-// D309 的登记表（checks/suiteEntries.mjs 读）：registry 用 eager glob 发现每套 suite 的 entry.ts，谁碰 registry 谁就加载
-// 全部 entry。所以非默认 suite 的 entry 只能静态 import react，组件和 stage 一律 React.lazy(() => import('./…'))，
-// 否则没选它的人也加载它的整套界面。默认 suite 是唯一的例外（首屏与移形换影，理由写在它的 entry.ts），
-// 而且只限下面这份清单：新加的组件要么 lazy，要么写明原因加进来。
+// D309 的登記表（checks/suiteEntries.mjs 讀）：registry 用 eager glob 發現每套 suite 的 entry.ts，誰碰 registry 誰就載入
+// 全部 entry。所以非預設 suite 的 entry 只能靜態 import react，元件和 stage 一律 React.lazy(() => import('./…'))，
+// 否則沒選它的人也載入它的整套介面。預設 suite 是唯一的例外（首屏與移形換影，理由寫在它的 entry.ts），
+// 而且只限下面這份清單：新加的元件要麼 lazy，要麼寫明原因加進來。
 
 export const SUITES_DIR = 'src/library/suites';
 
-/** 默认 suite 的目录名。 */
+/** 預設 suite 的目錄名。 */
 export const DEFAULT_SUITE = 'grid';
 
-/** 默认 suite 的 entry 可以静态值导入的同目录模块（仓库内路径，不带扩展名）。 */
+/** 預設 suite 的 entry 可以靜態值匯入的同目錄模組（儲存庫內路徑，不帶副檔名）。 */
 export const DEFAULT_SUITE_EAGER_IMPORTS = [
     'src/library/suites/grid/home/Grid3D',
     'src/library/suites/grid/collection/GridCollectionSurface',
     'src/library/suites/grid/artist/GridArtistSurface',
-    // 账户 surface（A5）：登录弹窗与切换确认框，A4 时首页外壳里的账户宿主本来就即时 import 它们。
+    // 賬戶 surface（A5）：登入彈窗與切換確認框，A4 時首頁外殼裡的賬戶宿主本來就即時 import 它們。
     'src/library/suites/grid/account/GridAccountSurface',
     'src/library/suites/grid/transitions/CollectionMorphOverlay',
     'src/library/suites/grid/transitions/gridHostTransitions',
-    // 「完成」时忘掉布局记录（P4.5）：只碰 sessionStorage，依赖的两个键函数所在的模块上面几项本来就即时加载。
+    // 「完成」時忘掉佈局記錄（P4.5）：只碰 sessionStorage，依賴的兩個鍵函式所在的模組上面幾項本來就即時載入。
     'src/library/suites/grid/gridLayout',
 ];

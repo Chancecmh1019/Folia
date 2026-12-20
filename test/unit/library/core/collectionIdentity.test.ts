@@ -7,7 +7,7 @@ import {
 import { collectionKey as adapterCollectionKey } from '@/components/app/home/gridViewCollectionAdapters';
 
 // test/unit/library/core/collectionIdentity.test.ts
-// 集合身份：在线集合必须带 provider，否则两个 provider 下同 id 的歌单会共用网格实例和恢复记录。
+// 集合身份：線上集合必須帶 provider，否則兩個 provider 下同 id 的歌單會共用網格例項和恢復記錄。
 
 describe('collection identity', () => {
     it('keys online collections by provider, type and id', () => {

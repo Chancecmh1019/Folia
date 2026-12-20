@@ -251,17 +251,17 @@ export const getPrefetchedData = (song: SongResult, requiredQuality?: AudioQuali
     return staleLyrics ? { ...cached, lyrics: null, lyricRaw: null } : cached;
 };
 
-/** 预取到的音源：'CACHED_IN_DB' 表示媒体缓存里已有这首歌，否则是 provider 给的地址与它附带的 ReplayGain。 */
+/** 預取到的音源：'CACHED_IN_DB' 表示媒體快取裡已有這首歌，否則是 provider 給的地址與它附帶的 ReplayGain。 */
 export interface PrefetchedAudioUrl {
     audioUrl: string;
     replayGain?: ReplayGainInfo;
 }
 
 /**
- * 预取一首歌的音源地址；拿不到时返回 null，调用方什么都不写。
+ * 預取一首歌的音源地址；拿不到時返回 null，呼叫方什麼都不寫。
  *
- * 平台要求稍后再试的冷却期内不请求（failure/onlineRequestCooldown.ts）；请求失败只在平台要求等时登记冷却，
- * 从不回写预取条目、可用性或缓存。每个 await 之后检查 signal：预取已被新的队列取代时，结果直接丢弃。
+ * 平臺要求稍後再試的冷卻期內不請求（failure/onlineRequestCooldown.ts）；請求失敗只在平臺要求等時登記冷卻，
+ * 從不回寫預取條目、可用性或快取。每個 await 之後檢查 signal：預取已被新的佇列取代時，結果直接丟棄。
  */
 export const resolvePrefetchAudioUrl = async (
     song: SongResult,
@@ -296,7 +296,7 @@ export const resolvePrefetchAudioUrl = async (
         return { audioUrl: url, replayGain: audioSource?.replayGain };
     } catch (e) {
         console.warn(`[Prefetch] Failed to get audio URL for ${song.name}:`, e);
-        // 只有平台要求稍后再试、或它的服务出了错才登记冷却；别的失败在这里什么都不留。
+        // 只有平臺要求稍後再試、或它的服務出了錯才登記冷卻；別的失敗在這裡什麼都不留。
         noteOnlineRequestCooldown(onlineFailureOf({ operation: 'audio', providerId }, { error: e }));
         return null;
     }
@@ -510,6 +510,7 @@ const prefetchSong = async (
                 const shouldAutoMatch = autoUseBest && itemTraits(song).lyrics === 'match' && onlineLyricsState?.lyricsSource !== 'imported' && !onlineLyricsState?.hasOnlineOverride && !keepsOwnWordTiming;
 
                 if (shouldAutoMatch) {
+                    if (automaticSourceMode === 'qq-only' && sourceRef.providerId !== 'qq') finalLyrics = null;
                     try {
                         const metadata = getProviderSongMetadata(song);
                         const artistName = metadata.artists.map(a => a.name).join(', ');
@@ -800,8 +801,8 @@ export const clearPrefetchRuntime = (): void => {
 };
 
 /**
- * 正在播放那首的预取窗口（前 PREFETCH_COUNT_PREV 首、它自己、后 PREFETCH_COUNT_NEXT 首）的身份串；
- * 当前歌不在队列里时是空串。队列被编辑（拖拽排序、下一首播放、移到末尾、移除）前后这个串变了，才需要重新预取。
+ * 正在播放那首的預取視窗（前 PREFETCH_COUNT_PREV 首、它自己、後 PREFETCH_COUNT_NEXT 首）的身份串；
+ * 當前歌不在佇列裡時是空串。佇列被編輯（拖拽排序、下一首播放、移到末尾、移除）前後這個串變了，才需要重新預取。
  */
 export const getPrefetchWindowKey = (currentSong: SongResult, queue: readonly SongResult[]): string => {
     const currentSongKey = getPrefetchSongKey(currentSong);
@@ -814,11 +815,11 @@ export const getPrefetchWindowKey = (currentSong: SongResult, queue: readonly So
 };
 
 /**
- * 队列被就地编辑（拖拽排序、下一首播放、移到末尾、移除、批量操作、Electron 舞台的 move / remove）之后要不要重新预取：
- * 正在播放那首前后的预取窗口变了才要。编辑后当前歌不在队列里（窗口键为空）时不要——prefetchNearbySongs 表达不了
- * 「当前歌不在队列里」：invalidateAndRefetch 会先按新队列清缓存（把当前歌自己的预取删掉）、中止进行中的邻近预取，
- * 然后因为找不到当前歌直接返回、不再重启，setAnalysisScope 还会把原来的下一首踢出分析范围。保留旧窗口的预取更正确：
- * 下一次切歌（handleNextTrack 在当前歌不在队列里时回到队首）会照常按新队列预取。
+ * 佇列被就地編輯（拖拽排序、下一首播放、移到末尾、移除、批次操作、Electron 舞臺的 move / remove）之後要不要重新預取：
+ * 正在播放那首前後的預取視窗變了才要。編輯後當前歌不在佇列裡（視窗鍵為空）時不要——prefetchNearbySongs 表達不了
+ * 「當前歌不在佇列裡」：invalidateAndRefetch 會先按新佇列清快取（把當前歌自己的預取刪掉）、中止進行中的鄰近預取，
+ * 然後因為找不到當前歌直接返回、不再重啟，setAnalysisScope 還會把原來的下一首踢出分析範圍。保留舊視窗的預取更正確：
+ * 下一次切歌（handleNextTrack 在當前歌不在佇列裡時回到隊首）會照常按新佇列預取。
  */
 export const shouldRefreshPrefetchAfterQueueEdit = (
     currentSong: SongResult | null,
@@ -831,9 +832,9 @@ export const shouldRefreshPrefetchAfterQueueEdit = (
 };
 
 /**
- * 队列就地编辑之后：预取窗口变了就与洗牌一样重新预取。automix 与「下一首」提示每次都读 store 里最新的队列，能感知顺序
- * 变化；但下一首的地址与歌词只在切歌与洗牌时预取，不补这一步的话，刚挪到下一首的那首到交叉淡入时还没有预取数据
- * （混音只能盲排、不能预热）。所有就地编辑都经这里（createQueueMutations.updateQueueOrder 与舞台的队列请求）。
+ * 佇列就地編輯之後：預取視窗變了就與洗牌一樣重新預取。automix 與「下一首」提示每次都讀 store 裡最新的佇列，能感知順序
+ * 變化；但下一首的地址與歌詞只在切歌與洗牌時預取，不補這一步的話，剛挪到下一首的那首到交叉淡入時還沒有預取資料
+ * （混音只能盲排、不能預熱）。所有就地編輯都經這裡（createQueueMutations.updateQueueOrder 與舞臺的佇列請求）。
  */
 export const refreshPrefetchAfterQueueEdit = (
     currentSong: SongResult | null,

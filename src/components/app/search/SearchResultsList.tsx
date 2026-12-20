@@ -8,9 +8,9 @@ import SearchCollectionRow from './SearchCollectionRow';
 
 // src/components/app/search/SearchResultsList.tsx
 
-/** 结果到了之后这么久，行的入场动画放完：再滚出来的行不再滑入（search.css 的 data-search-entered）。 */
+/** 結果到了之後這麼久，行的入場動畫放完：再滾出來的行不再滑入（search.css 的 data-search-entered）。 */
 const ROW_REVEAL_MS = 1000;
-/** 看得见的最后一行离列表末尾不到这么多行，就算滚到底了，提前要下一页。 */
+/** 看得見的最後一行離列表末尾不到這麼多行，就算滾到底了，提前要下一頁。 */
 const REACH_END_ROWS = 4;
 
 type SongHandlers = {
@@ -24,15 +24,15 @@ type SongHandlers = {
 };
 
 type SearchResultsListProps = SongHandlers & {
-    /** 单曲结果；搜专辑、歌单时给 collections。 */
+    /** 單曲結果；搜專輯、歌單時給 collections。 */
     tracks?: UnifiedSong[];
     collections?: SearchCollectionResult[];
-    /** 换了这组结果（来源、种类或词变了）就再放一次入场动画。 */
+    /** 換了這組結果（來源、種類或詞變了）就再放一次入場動畫。 */
     revealKey: string;
     scrollTop: number;
     onScrollTopChange: (scrollTop: number) => void;
     onOpenCollection: (collection: SearchCollectionResult) => void;
-    /** 滚到（接近）底了：要下一页。没有下一页或正在加载时不给。 */
+    /** 滾到（接近）底了：要下一頁。沒有下一頁或正在載入時不給。 */
     onReachEnd?: () => void;
 };
 
@@ -66,7 +66,7 @@ const SearchResultsList: React.FC<SearchResultsListProps> = ({
     const listRef = useListRef(null);
     const latestScrollTopRef = useRef(scrollTop);
     const commitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    // 入场放完的是哪一组结果：换组的那一次渲染里就不相等，行从第一帧起带着动画。
+    // 入場放完的是哪一組結果：換組的那一次渲染裡就不相等，行從第一幀起帶著動畫。
     const [enteredKey, setEnteredKey] = useState<string | null>(null);
     const isCollectionList = Boolean(collections);
     const rowCount = collections ? collections.length : tracks?.length ?? 0;
@@ -105,8 +105,8 @@ const SearchResultsList: React.FC<SearchResultsListProps> = ({
         onScrollTopChange(latestScrollTopRef.current);
     }, [onScrollTopChange]);
 
-    // react-window 在可见范围或这个回调换了时回调它：onReachEnd 重新给出（上一页到了）、行数变了，
-    // 都会再看一眼是不是还在底部；其余重渲染保持同一个函数，不重复要。
+    // react-window 在可見範圍或這個回撥換了時回撥它：onReachEnd 重新給出（上一頁到了）、行數變了，
+    // 都會再看一眼是不是還在底部；其餘重渲染保持同一個函式，不重複要。
     const handleRowsRendered = useCallback((visibleRows: { startIndex: number; stopIndex: number }) => {
         if (onReachEnd && rowCount > 0 && visibleRows.stopIndex >= rowCount - REACH_END_ROWS) onReachEnd();
     }, [onReachEnd, rowCount]);

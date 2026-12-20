@@ -16,11 +16,11 @@ import {
 import { checks, requiredKinds, riskRules } from './fixtures/adapter.mjs';
 
 // packages/coven/test/contract.test.mjs
-// 契约：格式、批准后只许翻 passes（D804）、diff 不出范围（D803）、风险级不许下调（D807）、
-// 确定性的验收项以 verify 的结果为准（evaluator 不能把没过的判成过）。
+// 契約：格式、批准後只許翻 passes（D804）、diff 不出範圍（D803）、風險級不許下調（D807）、
+// 確定性的驗收項以 verify 的結果為準（evaluator 不能把沒過的判成過）。
 
 const ITEM = 'D102:src/utils/lyrics/lyricMatchSources.ts->src/stores/useOnlineProviderAccountStore.ts';
-/** 适配层给的验收种类（假的，见 fixtures/adapter.mjs）。 */
+/** 適配層給的驗收種類（假的，見 fixtures/adapter.mjs）。 */
 const kinds = { checks, requiredKinds };
 const LEDGER = ['dev/dedicatus/baseline.json', 'eslint-suppressions.json'];
 
@@ -136,11 +136,11 @@ describe('coven contract gates', () => {
     it('raises the risk floor to what scope.paths can touch (D807)', () => {
         const ciScope = contract({ risk: 'R1', scope: { paths: ['.github/workflows/', 'src/utils/lyrics/'] } });
         expect(validateContract(ciScope, { ...kinds, itemRisks: { [ITEM]: 'R1' }, riskRules })).toEqual([expect.objectContaining({ code: 'D807', message: expect.stringContaining('R4') })]);
-        // 目录型的 scope 看它下面已有的文件：src/utils/ 里有外观配置码（R3）
+        // 目錄型的 scope 看它下面已有的檔案：src/utils/ 裡有外觀配置碼（R3）
         const utils = contract({ risk: 'R2', scope: { paths: ['src/utils/'] } });
         const filesUnder = dir => (dir === 'src/utils/' ? ['src/utils/format.ts', 'src/utils/appearanceCodec.ts'] : []);
         expect(validateContract(utils, { ...kinds, itemRisks: { [ITEM]: 'R2' }, riskRules, filesUnder })[0]).toMatchObject({ code: 'D807', message: expect.stringContaining('R3') });
-        // 规则前缀落在 scope 目录下也算：dev/ 盖住了 dev/coven/
+        // 規則字首落在 scope 目錄下也算：dev/ 蓋住了 dev/coven/
         expect(validateContract(contract({ risk: 'R2', scope: { paths: ['dev/'] } }), { ...kinds, riskRules })[0]).toMatchObject({ code: 'D807' });
         expect(validateContract(contract(), { ...kinds, itemRisks: { [ITEM]: 'R2' }, riskRules })).toEqual([]);
     });
@@ -181,7 +181,7 @@ describe('coven contract gates', () => {
     it('turns an escalated item into a task once the maintainer decides', () => {
         const state = freshState();
         const later = { tasks: [contract({ task: 'op3-no2', title: 'move-y', items: ['D190:x.ts->y.ts'] })] };
-        // 维护者还没决定：不能直接分进任务（否则升级被记成“分进了任务”，HD4 就被绕过了）
+        // 維護者還沒決定：不能直接分進任務（否則升級被記成“分進了任務”，HD4 就被繞過了）
         expect(planImportProblems(state, scope, later, kinds).errors.join('\n')).toContain('在升级 e1 里等维护者决定');
         state.escalations[0].decision = { at: 't', by: 'alice', outcome: 'hold', note: '先放着' };
         expect(planImportProblems(state, scope, later, kinds).errors.join('\n')).toContain('在升级 e1 里等维护者决定');
@@ -190,11 +190,11 @@ describe('coven contract gates', () => {
         expect(errors).toEqual([]);
         expect(fromBlocked).toEqual(['D190:x.ts->y.ts']);
         applyPlanImport(state, later, '2026-11-09T02:00:00.000Z');
-        // 升级不删：记下由哪个任务了结，运行记录里看得到这个任务曾经因为 D812 停过（Op. 1 的问题）
+        // 升級不刪：記下由哪個任務了結，執行記錄裡看得到這個任務曾經因為 D812 停過（Op. 1 的問題）
         expect(state.escalations).toEqual([expect.objectContaining({ id: 'e1', code: 'D812', resolution: { at: '2026-11-09T02:00:00.000Z', how: 'tasks', tasks: ['op3-no2'] } })]);
         expect(state.order).toEqual(['op3-no2']);
         expect(state.tasks['op3-no2'].title).toBe('move-y');
-        // 了结的升级里的条目不再算升级：再导入一次同一条会被拒（它已经分进任务了）
+        // 了結的升級裡的條目不再算升級：再匯入一次同一條會被拒（它已經分進任務了）
         expect(planImportProblems(state, scope, { tasks: [], escalations: [{ items: ['D190:x.ts->y.ts'], code: 'D812' }] }, kinds).errors.join('\n')).toContain('不是这个监控 session 认领着的');
     });
 
@@ -209,7 +209,7 @@ describe('coven contract gates', () => {
         expect(planImportProblems(state, scope, { tasks: [], escalations: [{ code: 'D812' }] }, kinds).errors.join('\n')).toContain('升级项要写 items');
     });
 
-    // 评审发现：e1 [a, b] 决定 replan，planner 只把 a 再升级，b 不能跟着丢掉维护者的决定
+    // 評審發現：e1 [a, b] 決定 replan，planner 只把 a 再升級，b 不能跟著丟掉維護者的決定
     it('keeps the rest of an escalation and its decision when only part of it is escalated again', () => {
         const A = 'D190:a.ts->b.ts';
         const B = 'D190:c.ts->d.ts';
@@ -222,7 +222,7 @@ describe('coven contract gates', () => {
         const plan = { tasks: [], escalations: [{ items: [A], code: 'D812', question: '挪 a 要改测试收集范围' }] };
         const { errors, uncovered } = planImportProblems(state, wide, plan, kinds);
         expect(errors).toEqual([]);
-        // 维护者决定重新规划的 b 没分配：要提示
+        // 維護者決定重新規劃的 b 沒分配：要提示
         expect(uncovered).toEqual([B]);
         applyPlanImport(state, plan, '2026-11-09T03:00:00.000Z');
         expect(state.escalations[0]).toMatchObject({ resolution: null, movedTo: { [A]: 'e2' }, decision: { outcome: 'replan' } });
@@ -242,7 +242,7 @@ describe('coven contract gates', () => {
         expect(errors).toEqual([]);
         expect(numbered.tasks.map(entry => [entry.title, entry.task])).toEqual([['second', 'op3-no2'], ['first', 'op3-no1'], ['loose', 'op3-no3']]);
         expect(numbered.order).toEqual(['op3-no1', 'op3-no2']);
-        // 升级后再导入的任务接着编号，标题不能和已有的撞
+        // 升級後再匯入的任務接著編號，標題不能和已有的撞
         state.tasks = { 'op3-no1': { title: 'first' }, 'op3-no2': { title: 'second' }, 'op3-no3': { title: 'loose' } };
         expect(numberPlan(state, { tasks: [{ ...untitled, title: 'later' }] }).plan.tasks[0].task).toBe('op3-no4');
         const clash = numberPlan(state, { tasks: [{ ...untitled, title: 'first' }], order: ['nope'] }).errors.join('\n');
@@ -261,7 +261,7 @@ describe('coven contract gates', () => {
         expect(renderContract(contract()).split('\n')[0]).toBe('### Op. 3 No. 1 "lyric-match-sources" · Andante（R2） · refactor');
     });
 
-    // 提示里不再另贴一份 JSON：适配层在 verify 里加的字段，表格里也要看得到
+    // 提示裡不再另貼一份 JSON：適配層在 verify 里加的欄位，表格裡也要看得到
     it('renders every verify field in the table, escaping pipes and line breaks', () => {
         const shown = renderContract(contract({
             criteria: [{ id: 'c1', description: '真跑：a | b\n第二行', verify: { kind: 'preview', target: 'home', scenario: '打开首页' }, passes: false }],
@@ -277,7 +277,7 @@ describe('coven contract gates', () => {
         const lowered = { ...base, contract: contract({ risk: 'R1' }) };
         expect(approvalProblems({ ...lowered, alreadyApproved: true, auto: true, by: undefined, reapprove: true }).join('\n')).toMatch(/D807[\s\S]*不能配 --auto/);
         expect(approvalProblems({ ...base, task: { phase: 'building', items: [ITEM] }, alreadyApproved: false, auto: false, by: 'alice', reapprove: false }).join('\n')).toContain('没有批准过的契约');
-        // 批准前改契约，不能顺手换条目或改任务名
+        // 批准前改契約，不能順手換條目或改任務名
         const swapped = { ...base, contract: contract({ items: [ITEM, 'D190:c.ts->d.ts'] }) };
         expect(approvalProblems({ ...swapped, alreadyApproved: false, auto: false, by: 'alice', reapprove: false }).join('\n')).toContain('条目和导入时登记的不一致');
         expect(approvalProblems({ ...base, taskId: 'other', alreadyApproved: false, auto: false, by: 'alice', reapprove: false }).join('\n')).toContain('不是 other');
@@ -291,7 +291,7 @@ describe('coven contract gates', () => {
         expect(verdictProblems({ ...ok, verdict: { ...ok.verdict, round: 1 } }).join('\n')).toContain('第 1 轮');
         expect(verdictProblems({ ...ok, verdict: { ...ok.verdict, task: 'other' } }).join('\n')).toContain('other');
         expect(verdictProblems({ ...ok, task: { ...task, phase: 'building' } }).join('\n')).toContain('building');
-        // evaluator 审的是 abc，审的期间又在 bbb 上跑了 verify：这份结论作废
+        // evaluator 審的是 abc，審的期間又在 bbb 上跑了 verify：這份結論作廢
         expect(verdictProblems({ ...ok, verify: { ...verify, head: 'bbb' } }).join('\n')).toContain('结论作废');
         expect(verdictProblems({ ...ok, verdict: { ...ok.verdict, head: 'bbb' } }).join('\n')).toContain('这一轮要审的是 abc');
         expect(verdictProblems({ ...ok, verify: { task: 'other', head: 'abc' } }).join('\n')).toContain('verify 的结果是任务 other');

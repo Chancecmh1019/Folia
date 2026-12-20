@@ -5,10 +5,10 @@ import { createLxTransport } from './lxTransport';
 import type { LxState } from './lxTransport';
 
 // sources/lxmusic/client/index.ts
-// 洛雪音源模组的 client 入口：在第一个 await 之前注册音源（方案 §5.4 末尾的约定），再登记脚本管理的命令，
-// 然后向 main 入口问一次脚本库的状态。「有没有脚本」「搜哪家平台」记在音源的页面存储里：宿主画行时同步地问
-// getAvailability，等不了一次 rpc。问状态只读模组自己的存储，不联网。当前脚本支持哪些平台也记在那里：
-// 「对应歌曲」能答哪几家（songs@1.counterpartSources）宿主也是同步读的。
+// 洛雪音源模組的 client 入口：在第一個 await 之前註冊音源（方案 §5.4 末尾的約定），再登記指令碼管理的命令，
+// 然後向 main 入口問一次指令碼庫的狀態。「有沒有指令碼」「搜哪家平臺」記在音源的頁面儲存裡：宿主畫行時同步地問
+// getAvailability，等不了一次 rpc。問狀態只讀模組自己的儲存，不聯網。當前指令碼支援哪些平臺也記在那裡：
+// 「對應歌曲」能答哪幾家（songs@1.counterpartSources）宿主也是同步讀的。
 
 /** client 入口。 */
 export default function activate(folium: FoliumClientApi): void {
@@ -16,9 +16,9 @@ export default function activate(folium: FoliumClientApi): void {
         call: <T>(name: string, ...args: unknown[]) => folium.rpc.call<T>(name, ...args),
         error: (code, message, details) => folium.sources.error(code, message, details),
     });
-    // 页面存储只有主窗口有；别处（导出窗口）register 本身也会抛，这里先不让它抢在前面抛。
+    // 頁面儲存只有主視窗有；別處（匯出視窗）register 本身也會拋，這裡先不讓它搶在前面拋。
     let store: FoliumSourcePageStore | null = null;
-    try { store = folium.sources.pageStore('lxmusic'); } catch { /* 下面的 register 会说为什么 */ }
+    try { store = folium.sources.pageStore('lxmusic'); } catch { /* 下面的 register 會說為什麼 */ }
     let configured = store?.get('configured') === '1';
     let platform = store?.get('platform') ?? null;
     let platforms: string[] = (store?.get('platforms') ?? '').split(',').filter(Boolean);
@@ -43,7 +43,7 @@ export default function activate(folium: FoliumClientApi): void {
         store?.set('platform', platform);
         store?.set('platforms', platforms.length > 0 ? platforms.join(',') : null);
         refreshCommands(state);
-        // 宿主同步读的东西（能不能用）变了：让它重读这家音源。
+        // 宿主同步讀的東西（能不能用）變了：讓它重讀這家音源。
         if (changed) handle.changed();
     };
     refreshCommands = createLxCommands({

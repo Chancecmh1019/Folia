@@ -3,15 +3,15 @@ import { isInterludeLine } from './parserCore';
 import { formatLrcTimestamp } from './lrcTimestamp';
 
 // src/utils/lyrics/enhancedLrcSerializer.ts
-// 把 LyricData 写成增强型 LRC（A2 扩展）：`[mm:ss.xx]<mm:ss.xxx>词<mm:ss.xxx>词…<行尾>`。
+// 把 LyricData 寫成增強型 LRC（A2 擴充套件）：`[mm:ss.xx]<mm:ss.xxx>詞<mm:ss.xxx>詞…<行尾>`。
 //
-// 输出要能被 Folia 自己的 LocalFileLyricAdapter 原样读回来：
-// - 翻译、罗马音写成与原文同一个 `[mm:ss.xx]` 的后续行，这是 splitCombinedTimeline 认的合并布局；
-// - 解析器自动插入的间奏行（`......`）不写，否则读回来会多出一行；
-// - 逐行歌词的 words 是解析器按字数均分出来的假时轴，只写行首时间，不把它们冒充成逐字；
-// - 每一行原文的行首标签互不相同，否则读回时同一时间戳的第二行会被当成上一行的翻译吞掉。
+// 輸出要能被 Folia 自己的 LocalFileLyricAdapter 原樣讀回來：
+// - 翻譯、羅馬音寫成與原文同一個 `[mm:ss.xx]` 的後續行，這是 splitCombinedTimeline 認的合併佈局；
+// - 解析器自動插入的間奏行（`......`）不寫，否則讀回來會多出一行；
+// - 逐行歌詞的 words 是解析器按字數均分出來的假時軸，只寫行首時間，不把它們冒充成逐字；
+// - 每一行原文的行首標籤互不相同，否則讀回時同一時間戳的第二行會被當成上一行的翻譯吞掉。
 //
-// 这是有损格式：背景和声、agent、ruby、音节、wordSegments 都没有位置可放，需要无损请用 `.fia`。
+// 這是有損格式：背景和聲、agent、ruby、音節、wordSegments 都沒有位置可放，需要無損請用 `.fia`。
 
 export interface EnhancedLrcMetadata {
     title?: string;
@@ -24,7 +24,7 @@ export interface EnhancedLrcSerializeOptions {
     metadata?: EnhancedLrcMetadata;
     includeTranslation?: boolean;
     includeRomanization?: boolean;
-    /** 'auto' 按 inferLyricWordTiming 判断；显式指定时直接采用。 */
+    /** 'auto' 按 inferLyricWordTiming 判斷；顯式指定時直接採用。 */
     wordTiming?: 'auto' | 'word' | 'line';
 }
 
@@ -45,30 +45,30 @@ const splitTimestamp = (seconds: number) => {
 
 const pad2 = (value: number) => `${value}`.padStart(2, '0');
 
-/** 行首标签 `[mm:ss.xx]`：两位小数，兼容面最广。 */
+/** 行首標籤 `[mm:ss.xx]`：兩位小數，相容面最廣。 */
 export const formatLrcLineTimestamp = (seconds: number): string => formatLrcTimestamp(clampTimestampMs(seconds));
 
-/** 逐字标签 `<mm:ss.xxx>`：三位小数，逐字时轴对 10ms 的误差敏感。 */
+/** 逐字標籤 `<mm:ss.xxx>`：三位小數，逐字時軸對 10ms 的誤差敏感。 */
 export const formatLrcWordTimestamp = (seconds: number): string => {
     const { minutes, seconds: secs, millis } = splitTimestamp(seconds);
     return `<${pad2(minutes)}:${pad2(secs)}.${`${millis}`.padStart(3, '0')}>`;
 };
 
 /**
- * 这份歌词是否真的带逐字时轴，只看 `isWordByWord`。
+ * 這份歌詞是否真的帶逐字時軸，只看 `isWordByWord`。
  *
- * 逐行歌词的 words 是解析器按字数均分出来的占位（estimatedLineTiming 的 buildTimedWords），
- * 从数值上猜不出来：行尾的全角标点、字数多的短行都会让它的结尾偏离任何固定比例。
- * 所以由各个解析器在产出时写明；没有写的旧数据一律按逐行导出，宁可丢掉逐字，也不编造逐字。
+ * 逐行歌詞的 words 是解析器按字數均分出來的佔位（estimatedLineTiming 的 buildTimedWords），
+ * 從數值上猜不出來：行尾的全形標點、字數多的短行都會讓它的結尾偏離任何固定比例。
+ * 所以由各個解析器在產出時寫明；沒有寫的舊資料一律按逐行匯出，寧可丟掉逐字，也不編造逐字。
  */
 export const inferLyricWordTiming = (lyrics: LyricData): 'word' | 'line' => (
     lyrics.isWordByWord === true ? 'word' : 'line'
 );
 
 /**
- * 把一行的 words 对齐回 fullText，拿到每个词之后紧跟的空白和标点。
- * 西文歌词的 words 常常不带空格（空格只在 fullText 里），直接拼接会变成 `HelloWorld`。
- * 对齐失败（words 与 fullText 对不上）时退回 words 自身的文本。
+ * 把一行的 words 對齊回 fullText，拿到每個詞之後緊跟的空白和標點。
+ * 西文歌詞的 words 常常不帶空格（空格只在 fullText 裡），直接拼接會變成 `HelloWorld`。
+ * 對齊失敗（words 與 fullText 對不上）時退回 words 自身的文本。
  */
 const alignWordSegments = (line: Line): Array<{ word: Word; text: string }> => {
     const segments = line.words.map(word => ({ word, text: word.text }));
@@ -105,7 +105,7 @@ const serializeWordTimedBody = (line: Line): string => {
     let previousEnd: number | null = null;
 
     for (const { word, text } of segments) {
-        // 词与词之间有空档时补一个空段：`<上一词结束>` 后面紧跟 `<下一词开始>`，解析器会跳过空段。
+        // 詞與詞之間有空檔時補一個空段：`<上一詞結束>` 後面緊跟 `<下一詞開始>`，解析器會跳過空段。
         if (previousEnd !== null && word.startTime - previousEnd > 0.0005) {
             body += formatLrcWordTimestamp(previousEnd);
         }
@@ -122,12 +122,12 @@ const formatLengthTag = (durationMs: number): string => {
     return `${pad2(Math.floor(totalSeconds / 60))}:${pad2(totalSeconds % 60)}`;
 };
 
-// 元数据值里的 `]` 会提前闭合标签。
+// 後設資料值裡的 `]` 會提前閉合標籤。
 const sanitizeTagValue = (value: string) => value.replace(/[\]\r\n]/g, ' ').trim();
 
 const oneLine = (text: string) => text.replace(/\s*[\r\n]+\s*/g, ' ').trim();
 
-/** 生成增强型 LRC 全文（以换行结尾）。 */
+/** 生成增強型 LRC 全文（以換行結尾）。 */
 export const serializeEnhancedLrc = (lyrics: LyricData, options: EnhancedLrcSerializeOptions = {}): string => {
     const {
         metadata = {},
@@ -152,9 +152,9 @@ export const serializeEnhancedLrc = (lyrics: LyricData, options: EnhancedLrcSeri
         const text = oneLine(line.fullText);
         if (!text) continue;
 
-        // 行首标签只有 10ms 精度。和上一行撞上同一个标签时往后推 10ms：读回时同一标签的
-        // 连续几行会被 splitCombinedTimeline 当成「原文 + 翻译」，第二行就没了。
-        // 超出 99:59.99 的行写不出合法标签，直接停止，不把它们夹到同一个时间上连锁合并。
+        // 行首標籤只有 10ms 精度。和上一行撞上同一個標籤時往後推 10ms：讀回時同一標籤的
+        // 連續幾行會被 splitCombinedTimeline 當成「原文 + 翻譯」，第二行就沒了。
+        // 超出 99:59.99 的行寫不出合法標籤，直接停止，不把它們夾到同一個時間上連鎖合併。
         const tagMs = Math.max(Math.floor(Math.round(Math.max(line.startTime, 0) * 1000) / 10) * 10, previousTagMs + 10);
         if (tagMs > MAX_TIMESTAMP_MS) break;
         previousTagMs = tagMs;

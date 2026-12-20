@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/qq/qqClient.test.ts
-// QQ 音乐音源模组的 client 入口（sources/qq/client/index.ts）交回的 disposer：模组停用时，core 模块里每小时一次的会话
-// 续期定时器跟着停，不再去问已经关掉的端口，也不会把只用于匹配的音源的后端拉起来。folium 是替身。
+// QQ 音樂音源模組的 client 入口（sources/qq/client/index.ts）交回的 disposer：模組停用時，core 模組裡每小時一次的會話
+// 續期定時器跟著停，不再去問已經關掉的埠，也不會把只用於匹配的音源的後端拉起來。folium 是替身。
 
 const HOUR = 60 * 60 * 1000;
 

@@ -21,7 +21,7 @@ import { BRAVAIS_WALL_OPTIONS, BravaisWallGroup } from './BravaisWallGroup';
 import { GridCardsPreview, HomeCardStylePicture, ScratchpadHandleStylePicture } from './pictures';
 
 // src/components/modal/settings/pages/HomePage.tsx
-// The 主页与歌单 page: which library UI the home screen, collections and artists are browsed in
+// The 主頁與歌單 page: which library UI the home screen, collections and artists are browsed in
 // (only where the build has more than one), the bravais wall's own settings while it is the one in
 // effect, which entries the home screen shows, and, while the grid is the one in effect, how its
 // home cards are drawn and the look of the card grid a playlist or album opens into. Every library

@@ -23,9 +23,9 @@ import PlayerControlLayoutEditor from './player/PlayerControlLayoutEditor';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/PlayerPage.tsx
-// The 播放页 page: what the playing screen looks like. Which view play opens and the look of the
+// The 播放頁 page: what the playing screen looks like. Which view play opens and the look of the
 // queue collage, the control bar, the now-playing card, the video behind the lyrics, and a folded
-// group of switches that hide or pin parts of the player. The card's 在首页显示 switch is not drawn
+// group of switches that hide or pin parts of the player. The card's 在首頁顯示 switch is not drawn
 // while the home screen is a wall (bravais): the card is always on the wall, whatever it says.
 
 const VIEW: SettingsGroupDef = { id: 'playbackEntryView', titleKey: 'options.settingsHeadingView' };
@@ -226,8 +226,8 @@ const PlayerPage: React.FC = () => {
                         <Toggle checked={lattice.radioHideUpcoming} onChange={lattice.setRadioHideUpcoming} />
                     </Row>
                 </Reveal>
-                {/* 只有海报墙跟随切歌（PosterWall 的 useLatticePlaybackFocus），但探索页的墙不论墙面形态都是海报墙，所以这一行一直显示。
-                    墙上工具面板与命令面板也能切换同一个设置。 */}
+                {/* 只有海報牆跟隨切歌（PosterWall 的 useLatticePlaybackFocus），但探索頁的牆不論牆面形態都是海報牆，所以這一行一直顯示。
+                    牆上工具面板與命令面板也能切換同一個設定。 */}
                 <Row option={O.autoFocusOnSongChange} note={t('options.latticeAutoFocusOnSongChangeDesc')}>
                     <Toggle checked={lattice.autoFocusOnSongChange} onChange={lattice.setAutoFocusOnSongChange} />
                 </Row>
@@ -299,7 +299,7 @@ const PlayerPage: React.FC = () => {
                     onClick={requestPositioning}
                     disabled={!canReposition}
                 />
-                {/* 右侧两个按钮和胶囊上方浮出的那一排合在一起摆（像 iOS 控制中心那样拖）。 */}
+                {/* 右側兩個按鈕和膠囊上方浮出的那一排合在一起擺（像 iOS 控制中心那樣拖）。 */}
                 <Row
                     option={O.controlSlots}
                     hint={t('options.playerControlSlotsHint')}

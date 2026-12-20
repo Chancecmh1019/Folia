@@ -4,8 +4,8 @@ import type { SongResult } from '../../types';
 
 // src/services/analysis/playingTrackSource.ts
 // The address the player is playing now, and the song it was set for: so what reads a playing track's
-// bytes for analysis (beatFx/beatFxSource.ts `readTrackBytes`: the beats, the drum hits, 雾笺's voice,
-// 分轨调音台) can read the very file the element plays, rather than only what the prefetcher was handed
+// bytes for analysis (beatFx/beatFxSource.ts `readTrackBytes`: the beats, the drum hits, 霧箋's voice,
+// 分軌調音臺) can read the very file the element plays, rather than only what the prefetcher was handed
 // - whose 20-minute expiry is a guess at the provider's, and stays old while the element goes on
 // playing the address it has (a song on single loop, say).
 //

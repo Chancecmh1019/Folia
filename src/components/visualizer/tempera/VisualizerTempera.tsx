@@ -60,9 +60,9 @@ const VisualizerTempera: React.FC<VisualizerSharedProps> = (props) => {
     pausedRef.current = paused;
     const temperaTuningRef = useRef(temperaTuning);
     temperaTuningRef.current = temperaTuning;
-    // 分辨率与抗锯齿（#929）：全局挡位叠上本样式的覆盖。倍数乘在 textureResolution 上；抗锯齿「自动」是原来的
-    // !postProcessEnabled（开了后处理画面画进滤镜自己的多重采样目标，画布 MSAA 只剩画框边缘受益）。
-    // 预览（样式架小图、样式窗口、主题乐园）保持原来的密度和抗锯齿，不跟这两个设置。
+    // 解析度與抗鋸齒（#929）：全域性擋位疊上本樣式的覆蓋。倍數乘在 textureResolution 上；抗鋸齒「自動」是原來的
+    // !postProcessEnabled（開了後處理畫面畫進濾鏡自己的多重取樣目標，畫布 MSAA 只剩畫框邊緣受益）。
+    // 預覽（樣式架小圖、樣式視窗、主題樂園）保持原來的密度和抗鋸齒，不跟這兩個設定。
     const renderQuality = useLyricRenderQuality(temperaTuning.render);
     const renderScale = isPreviewMode ? 1 : renderQuality.scale;
     const antialias = resolveLyricAntialias(isPreviewMode ? 'auto' : renderQuality.antialias, !temperaTuning.postProcessEnabled);
@@ -196,7 +196,7 @@ const VisualizerTempera: React.FC<VisualizerSharedProps> = (props) => {
         // Only inputs that genuinely need a new WebGL context and texture pool. The song is
         // handed to the live runtime instead - see TemperaPixiRuntime.swapSong. Whether the canvas
         // is antialiased is fixed when the context is made: post-processing decides it unless the
-        // 抗锯齿 setting forces it. The 分辨率 multiplier is pushed in place (setRenderScale).
+        // 抗鋸齒 setting forces it. The 解析度 multiplier is pushed in place (setRenderScale).
         rebuildKey: [currentTime, imageBlobs, lyricsFontScale, staticMode, antialias],
         song: songContext,
         create: async (host, song, signal) => {

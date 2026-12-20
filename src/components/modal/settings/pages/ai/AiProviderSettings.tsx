@@ -197,7 +197,7 @@ const AiProviderSettings: React.FC = () => {
                     {t(electronSaveStatus === 'saving' ? 'options.settingsSaving' : 'options.save')}
                 </Button>
             </Row>
-            {/* 这一份是所有 AI 功能共用的，不是某一个风格自己的。 */}
+            {/* 這一份是所有 AI 功能共用的，不是某一個風格自己的。 */}
             <Row notice={t('options.aiServiceDesc')} />
         </Group>
     );

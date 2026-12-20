@@ -2,17 +2,17 @@ import type { CSSProperties } from 'react';
 import { panelEdgeColor } from '../panelTab/shell/panelTheme';
 
 // src/components/floating-player/capsuleGlass.ts
-// 进度条胶囊周围那几样浮在歌词上的东西共用的一层玻璃：换按钮的浮层、上方的浮动命令、
-// 「放到进度条上？」提议条。底色和模糊照展开的进度条胶囊（FloatingPlayerControls 的 glassBgExpanded），
-// 边沿是播放页面板那条 1px 线，投影同一档；胶囊自己保留原来的描边。
-// 形状（胶囊还是圆角块）各自定，这里只管表面。
+// 進度條膠囊周圍那幾樣浮在歌詞上的東西共用的一層玻璃：換按鈕的浮層、上方的浮動命令、
+// 「放到進度條上？」提議條。底色和模糊照展開的進度條膠囊（FloatingPlayerControls 的 glassBgExpanded），
+// 邊沿是播放頁面板那條 1px 線，投影同一檔；膠囊自己保留原來的描邊。
+// 形狀（膠囊還是圓角塊）各自定，這裡只管表面。
 
-/** 表面的底色和模糊，和展开的进度条胶囊同一档。 */
+/** 表面的底色和模糊，和展開的進度條膠囊同一檔。 */
 export const capsuleGlassClass = (isDaylight: boolean) => (
     `backdrop-blur-xl ${isDaylight ? 'bg-white/60' : 'bg-black/40'}`
 );
 
-/** 投影和边沿：边沿画在阴影里，和播放页面板一样不占布局。文字跟歌曲主题色。 */
+/** 投影和邊沿：邊沿畫在陰影裡，和播放頁面板一樣不佔佈局。文字跟歌曲主題色。 */
 export const capsuleGlassStyle = (isDaylight: boolean): CSSProperties => ({
     boxShadow: `0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px ${panelEdgeColor(isDaylight)}`,
     color: 'var(--text-primary)',

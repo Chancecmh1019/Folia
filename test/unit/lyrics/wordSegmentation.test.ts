@@ -179,7 +179,7 @@ describe('cjkSemanticLayout with a saved segmentation', () => {
     });
 
     it('aligns a CJK line whose saved segmentation carries the line’s space inside a word', () => {
-        // The model attaches the space to 「回忆」. Parser words never contain whitespace, so before
+        // The model attaches the space to 「回憶」. Parser words never contain whitespace, so before
         // the edge split this failed to align and dropped the whole line to one unit per word -
         // leaving 拼好 as 拼 + 好, which is worse than having no saved segmentation at all.
         const words = [word('把', 0, 1), word('回', 1, 2), word('忆', 2, 3), word('拼', 3, 4), word('好', 4, 5)];

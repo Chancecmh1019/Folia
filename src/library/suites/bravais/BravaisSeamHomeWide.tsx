@@ -19,25 +19,25 @@ import { useBravaisUiStore } from './bravaisUiStore';
 import './bravaisHomeWide.css';
 
 // src/library/suites/bravais/BravaisSeamHomeWide.tsx
-// 首页的宽信息条（home-wide，视口 ≥ 1100px，272px；2026-12-13 用户选定「书背版」）。窄缝（120px）把页签、二级切换、
-// 直达、本页工具、账户、app 工具竖着叠在一列里，多数只剩图标；宽版拆成两栏：
-// - 左栏是书背：书库、折叠、竖排页签（全名），底部是账户头像（登录后）与 app 工具一列；和右栏同一块扁平的底，不另画底色，两栏之间一道淡细线；
-// - 右栏是目录页：页名（章名）、目录式的二级切换（序号 + 全名 + 图标）、直达、本页工具（图标 + 全名，「过滤当前页」
-//   「有限墙模式」排最前）；
-// - 未登录时账户入口是横跨两栏的「腰封」（强调色整条，「连接在线平台」+ 平台 · 未登录），登录后退回书背里的头像按钮。
-//   在线页签之外，Folia 页签也给（home.wideAccount）；窄缝与横条不画它。
-// 跨 1100px 阈值时整条翻成另一套内容（bravaisSeamTarget 的 home-wide），这里不处理窄 / 宽之间的切换。
+// 首頁的寬資訊條（home-wide，視口 ≥ 1100px，272px；2026-12-13 使用者選定「書背版」）。窄縫（120px）把頁籤、二級切換、
+// 直達、本頁工具、賬戶、app 工具豎著疊在一列裡，多數只剩圖示；寬版拆成兩欄：
+// - 左欄是書背：書庫、摺疊、豎排頁籤（全名），底部是賬戶頭像（登入後）與 app 工具一列；和右欄同一塊扁平的底，不另畫底色，兩欄之間一道淡細線；
+// - 右欄是目錄頁：頁名（章名）、目錄式的二級切換（序號 + 全名 + 圖示）、直達、本頁工具（圖示 + 全名，「過濾當前頁」
+//   「有限牆模式」排最前）；
+// - 未登入時賬戶入口是橫跨兩欄的「腰封」（強調色整條，「連線線上平臺」+ 平臺 · 未登入），登入後退回書背裡的頭像按鈕。
+//   線上頁籤之外，Folia 頁籤也給（home.wideAccount）；窄縫與橫條不畫它。
+// 跨 1100px 閾值時整條翻成另一套內容（bravaisSeamTarget 的 home-wide），這裡不處理窄 / 寬之間的切換。
 
 type PageAction = { id: string; priority?: number } & ({ tool: BravaisHomeTool } | { item: BravaisSeamMenuItem });
 
-/** 本页工具最多几行（不含总在前面的「过滤当前页」「有限墙模式」）。 */
+/** 本頁工具最多幾行（不含總在前面的「過濾當前頁」「有限牆模式」）。 */
 const PAGE_ACTION_ROWS = 4;
-/** 宽版里总是成行、排在本页工具最前面的几项（窄缝里它们在「⋯」）。 */
+/** 寬版裡總是成行、排在本頁工具最前面的幾項（窄縫裡它們在「⋯」）。 */
 const PINNED_PAGE_TOOLS: readonly BravaisHomeToolId[] = ['filter', 'finite-wall'];
 
 /**
- * 本页的动作（本页签的工具 + 本地动作）：按优先级挑前四个直接成行，其余留给「⋯」。「过滤当前页」「有限墙模式」不再留在
- * 「⋯」，排在最前面，不占四行的名额。返回成行的动作，和交给工具格 / 「⋯」的那一份首页模型。
+ * 本頁的動作（本頁籤的工具 + 本地動作）：按優先順序挑前四個直接成行，其餘留給「⋯」。「過濾當前頁」「有限牆模式」不再留在
+ * 「⋯」，排在最前面，不佔四行的名額。返回成行的動作，和交給工具格 / 「⋯」的那一份首頁模型。
  */
 export const splitWidePageActions = (home: BravaisHomeSeam) => {
     const { dock, page, app } = splitHomeTools(home.tools);
@@ -51,7 +51,7 @@ export const splitWidePageActions = (home: BravaisHomeSeam) => {
         ...(home.menu ?? []).map(item => ({ id: item.id, priority: item.priority, item })),
     ];
     const { promoted, rest } = pickQuickCells(candidates, PAGE_ACTION_ROWS + pinned);
-    // 工具格只剩固定的几格与 app 级入口，「⋯」里是没成行的本页动作。
+    // 工具格只剩固定的幾格與 app 級入口，「⋯」裡是沒成行的本頁動作。
     const remaining: BravaisHomeSeam = {
         ...home,
         tools: [...dock, ...rest.flatMap(entry => ('tool' in entry ? [entry.tool] : [])), ...app],
@@ -80,7 +80,7 @@ const ActionRow: React.FC<{ action: PageAction }> = ({ action }) => {
     );
 };
 
-/** 目录式的二级切换：序号 + 全名 + 图标，一项一行；选中项是强调色。 */
+/** 目錄式的二級切換：序號 + 全名 + 圖示，一項一行；選中項是強調色。 */
 const TocSections: React.FC<{ home: BravaisHomeSeam; label?: string }> = ({ home, label }) => (
     <div className="bravais-wide-list" role="tablist" aria-label={label} aria-orientation="vertical">
         {(home.sections ?? []).map((section, index) => (
@@ -95,7 +95,7 @@ const TocSections: React.FC<{ home: BravaisHomeSeam; label?: string }> = ({ home
     </div>
 );
 
-/** 直达入口：图标 + 短名，一项一行。 */
+/** 直達入口：圖示 + 短名，一項一行。 */
 const Jumps: React.FC<{
     shortcuts: readonly BravaisHomeShortcut[];
     entries: readonly BravaisHomeEntry[];
@@ -133,7 +133,7 @@ const Jumps: React.FC<{
     );
 };
 
-/** 书背上的竖排页签：总是全名（宽版不需要窄缝的缩短阶梯）。 */
+/** 書背上的豎排頁籤：總是全名（寬版不需要窄縫的縮短階梯）。 */
 const SpineTabs: React.FC<{ title: string; tabs: readonly BravaisSeamTab[]; onSelect?: (key: string) => void }> = ({ title, tabs, onSelect }) => (
     <div className="bravais-seam-tabs" role="tablist" aria-label={title} aria-orientation="vertical">
         {tabs.map(tab => (
@@ -145,7 +145,7 @@ const SpineTabs: React.FC<{ title: string; tabs: readonly BravaisSeamTab[]; onSe
     </div>
 );
 
-/** 未登录时的腰封：横跨书背与书页的一整条，「连接在线平台」+ 平台 · 状态；点它打开共用的登录窗口。 */
+/** 未登入時的腰封：橫跨書背與書頁的一整條，「連線線上平臺」+ 平臺 · 狀態；點它開啟共用的登入視窗。 */
 const Obi: React.FC<{ account: BravaisHomeAccount }> = ({ account }) => {
     const status = [account.providerLabel, account.detail].filter(Boolean).join(' · ');
     const label = `${account.connectLabel} · ${status}`;
@@ -163,9 +163,9 @@ const Obi: React.FC<{ account: BravaisHomeAccount }> = ({ account }) => {
     );
 };
 
-/** 登录后的账户入口：书背工具列最上面一颗头像按钮，点开同一个登录窗口。 */
+/** 登入後的賬戶入口：書背工具列最上面一顆頭像按鈕，點開同一個登入視窗。 */
 const AccountButton: React.FC<{ account: BravaisHomeAccount }> = ({ account }) => {
-    // 与窄缝的切换器同一个说法：平台 · 状态（无需登录、正在检查……），再接昵称。
+    // 與窄縫的切換器同一個說法：平臺 · 狀態（無需登入、正在檢查……），再接暱稱。
     const label = `${account.toggleLabel} · ${[account.providerLabel, account.detail, account.nickname].filter(Boolean).join(' · ')}`;
     return (
         <div className="bravais-wide-account" data-bravais-account-slot={account.providerId}
@@ -197,7 +197,7 @@ const BravaisSeamHomeWide: React.FC<{
 
     return (
         <div className={`bravais-seam-home bravais-seam-home-wide${account?.guest ? ' has-obi' : ''}`} data-bravais-home-seam data-bravais-home-wide="">
-            {/* 书背一栏与目录页同一块扁平的底；这一层画两栏之间的分隔线与天头细线。地脚细线跟着工具列。 */}
+            {/* 書背一欄與目錄頁同一塊扁平的底；這一層畫兩欄之間的分隔線與天頭細線。地腳細線跟著工具列。 */}
             <div className="bravais-wide-spine" aria-hidden><span className="bravais-wide-spine-head" /></div>
             <div className="bravais-wide-rail">
                 <div className="bravais-seam-home-title">{seam.title}</div>
@@ -249,7 +249,7 @@ const BravaisSeamHomeWide: React.FC<{
                     </div>
                 )}
             </div>
-            {/* 腰封画在最底下（grid 第三行），DOM 也排最后：方向键与 Tab 的顺序跟着画面从上到下。 */}
+            {/* 腰封畫在最底下（grid 第三行），DOM 也排最後：方向鍵與 Tab 的順序跟著畫面從上到下。 */}
             {account?.guest && <Obi account={account} />}
         </div>
     );

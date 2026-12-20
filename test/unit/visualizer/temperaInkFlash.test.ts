@@ -3,7 +3,7 @@ import type { DrumHits } from '@/services/analysis/drumHits';
 import { findLastFlash, flashEnvelope } from '@/components/visualizer/tempera/temperaInkFlash';
 
 // test/unit/visualizer/temperaInkFlash.test.ts
-// Locks how 墨染奥行's ink picks the flash for a moment and how bright that flash is: each frame
+// Locks how 墨染奧行's ink picks the flash for a moment and how bright that flash is: each frame
 // is a function of the time alone, so a seek or a pause shows the same ink.
 const hits = (times: number[]): DrumHits => ({
     times: Float64Array.from(times),

@@ -1,7 +1,7 @@
 import { SegmentationRequestError, readSegmentationLines, segmentLyricLines, } from '../shared/lyricSegmentationService.mjs';
-// 当前文件：Node 歌词分词函数的 TypeScript 源文件。
-// 与主题生成不同，这里只有一个端点：provider 在 shared/lyricSegmentationService.mjs 内部按
-// 部署配置的 env 分支，客户端不需要知道服务端接的是哪家模型。
+// 當前檔案：Node 歌詞分詞函式的 TypeScript 原始檔。
+// 與主題生成不同，這裡只有一個端點：provider 在 shared/lyricSegmentationService.mjs 內部按
+// 部署配置的 env 分支，客戶端不需要知道服務端接的是哪家模型。
 export const config = {
     runtime: 'edge',
 };

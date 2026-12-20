@@ -8,7 +8,7 @@ import type { GridMapItem } from './GridMap';
 
 interface GridMapBatchItemListProps {
     items: GridMapItem[];
-    /** 选中的条目 id（目录会话里的批选）。 */
+    /** 選中的條目 id（目錄會話裡的批選）。 */
     selectedItemIds: ReadonlySet<string>;
     onSetItemsSelected: (itemIds: string[], selected: boolean) => void;
 }

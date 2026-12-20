@@ -4,8 +4,8 @@
 // jiebaLexicon.ts, rather than by touching the pipeline.
 
 /**
- * Chinese function words that belong to the word BEFORE them: structural 的/地/得, aspect 了/着/过,
- * the plural 们, sentence-final particles, and their Cantonese counterparts. Attaching them makes a
+ * Chinese function words that belong to the word BEFORE them: structural 的/地/得, aspect 了/著/過,
+ * the plural 們, sentence-final particles, and their Cantonese counterparts. Attaching them makes a
  * Chinese unit "one content word plus what grammatically hangs off it", which is what a Japanese
  * bunsetsu from BudouX already is (君の, 夜に), so the two languages come out at the same grain.
  *

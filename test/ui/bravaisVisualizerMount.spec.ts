@@ -2,27 +2,27 @@ import { expect, test, type Page } from '@playwright/test';
 import { installBaseState, mockKugouApi, openApp } from './helpers/appFixtures';
 
 // test/ui/bravaisVisualizerMount.spec.ts
-// bravais 透光档与播放页 visualizer 的挂载（B6b③，plan「实色档卸载 visualizer」的验证）：
-// - 没存过档位时默认实色，首页停稳后 visualizer 卸载；
-// - 实色档停在首页时 DOM 里没有 visualizer（canvas 也没有）；
+// bravais 透光檔與播放頁 visualizer 的掛載（B6b③，plan「實色檔解除安裝 visualizer」的驗證）：
+// - 沒存過檔位時預設實色，首頁停穩後 visualizer 解除安裝；
+// - 實色檔停在首頁時 DOM 裡沒有 visualizer（canvas 也沒有）；
 // - 切到部分透明后 visualizer 重新挂上；
-// - 从实色首页回播放页 visualizer 正常出现；
-// - 打开设置弹窗时 visualizer 仍不挂（2026-10-09 起设置盖着时首页照常显示在半透明遮罩下面，透出的是实色墙）；
-// - grid 首页照旧挂着 visualizer（TUI 与切换的完整回归在 libraryRendererSwitch）；
-// - 左上角隐藏式返回在首页根层只在有歌时出现，点它回播放页后 visualizer 挂上（没有歌时播放页是空的，深色主题下就是「黑屏」）。
-// - 2026-10-09：「信息条始终透明」时缝也是透光处——实色墙 + 透明缝不卸载 visualizer，关掉透明后照旧卸载；
-// - 墙后画面的模糊：有透光处时 visualizer 那一层加 CSS 模糊，回播放页撤掉；歌词开关经同一个通道报给 App。
-// 遮挡由 bravais 的 stage 在 effect 里报告，App 在首页完全显示 300ms 后才卸载，所以断言一律轮询。
+// - 從實色首頁回播放頁 visualizer 正常出現；
+// - 開啟設定彈窗時 visualizer 仍不掛（2026-10-09 起設定蓋著時首頁照常顯示在半透明遮罩下面，透出的是實色牆）；
+// - grid 首頁照舊掛著 visualizer（TUI 與切換的完整迴歸在 libraryRendererSwitch）；
+// - 左上角隱藏式返回在首頁根層只在有歌時出現，點它回播放頁後 visualizer 掛上（沒有歌時播放頁是空的，深色主題下就是「黑屏」）。
+// - 2026-10-09：「資訊條始終透明」時縫也是透光處——實色牆 + 透明縫不解除安裝 visualizer，關掉透明後照舊解除安裝；
+// - 牆後畫面的模糊：有透光處時 visualizer 那一層加 CSS 模糊，回播放頁撤掉；歌詞開關經同一個通道報給 App。
+// 遮擋由 bravais 的 stage 在 effect 裡報告，App 在首頁完全顯示 300ms 後才解除安裝，所以斷言一律輪詢。
 
 test.use({ screenshot: 'only-on-failure' });
 
 const surface = (page: Page) => page.getByTestId('player-visual-surface');
-/** visualizer 挂着没有：它是播放页视觉层里唯一的子树。 */
+/** visualizer 掛著沒有：它是播放頁視覺層裡唯一的子樹。 */
 const visualizerMounted = (page: Page) => surface(page).evaluate(element => element.childElementCount > 0);
 
 /**
- * `look` 为 null 时不种透光档位，走 store 的默认档（实色）。信息条始终透明 2026-10-09 起默认开（实色墙 + 透明缝不卸载
- * visualizer），所以验证「实色档卸载」的用例显式种 `seamClear: false`；`seamClear: null` 不种、走默认。
+ * `look` 為 null 時不種透光檔位，走 store 的預設檔（實色）。資訊條始終透明 2026-10-09 起預設開（實色牆 + 透明縫不解除安裝
+ * visualizer），所以驗證「實色檔解除安裝」的用例顯式種 `seamClear: false`；`seamClear: null` 不種、走預設。
  */
 const bootHome = async (page: Page, suite: 'bravais' | 'grid', look: 'solid' | 'partial' | null, { seamClear = false }: { seamClear?: boolean | null } = {}) => {
     await installBaseState(page, { kugouMode: 'guest' });
@@ -30,7 +30,7 @@ const bootHome = async (page: Page, suite: 'bravais' | 'grid', look: 'solid' | '
         localStorage.setItem('library_suite', suiteId as string);
         if (wallLook) localStorage.setItem('library_wall_look', wallLook as string);
         if (clearSeam !== null) localStorage.setItem('library_wall_seam_clear', String(clearSeam));
-        // 打开设置弹窗要这两个桥接方法（与 homeCardPosition 同一份最小桥）。
+        // 開啟設定彈窗要這兩個橋接方法（與 homeCardPosition 同一份最小橋）。
         Object.assign((window as Window & { electron?: Record<string, unknown> }).electron ?? {}, {
             getSettings: async () => ({}),
             getCacheDirectory: async () => ({ path: '', isDefault: true }),
@@ -68,7 +68,7 @@ test('with nothing stored the bravais home is a solid wall with a see-through in
     await bootHome(page, 'bravais', null, { seamClear: null });
     const stage = page.locator('[data-library-stage="bravais"]');
     await expect(stage).toHaveAttribute('data-bravais-look', 'solid');
-    // 信息条始终透明默认开（用户定，2026-10-09）：缝是透光处，visualizer 不卸载。
+    // 資訊條始終透明預設開（使用者定，2026-10-09）：縫是透光處，visualizer 不解除安裝。
     await expect(stage).toHaveClass(/\bhas-clear-seam\b/);
     await page.waitForTimeout(800);
     expect(await visualizerMounted(page)).toBe(true);
@@ -93,18 +93,18 @@ test('the solid bravais home unmounts the visualizer; see-through looks and the 
     await expect(page.locator('[data-library-stage="bravais"]')).toHaveAttribute('data-bravais-look', 'partial');
     await expect.poll(() => visualizerMounted(page)).toBe(true);
 
-    // 回到实色：首页完全显示且 stage 报遮挡后再卸载。
+    // 回到實色：首頁完全顯示且 stage 報遮擋後再解除安裝。
     await setWallLook(page, 'solid');
     await expect.poll(() => visualizerMounted(page)).toBe(false);
 
-    // 从实色首页去播放页：立即挂上。
+    // 從實色首頁去播放頁：立即掛上。
     await setView(page, 'player');
     await expect.poll(() => visualizerMounted(page)).toBe(true);
     await setView(page, 'home');
     await expect(page.locator('[data-library-stage="bravais"]')).toHaveAttribute('data-bravais-look', 'solid');
     await expect.poll(() => visualizerMounted(page)).toBe(false);
 
-    // 设置弹窗盖住首页：首页照常显示在遮罩下面，透出的是实色墙，visualizer 不重新挂上。
+    // 設定彈窗蓋住首頁：首頁照常顯示在遮罩下面，透出的是實色牆，visualizer 不重新掛上。
     await page.evaluate(async () => {
         const path = '/src/stores/useSettingsModalStore.ts';
         const { useSettingsModalStore } = await import(path);
@@ -114,7 +114,7 @@ test('the solid bravais home unmounts the visualizer; see-through looks and the 
     await expect(page.locator('[data-library-stage="bravais"]')).toBeVisible();
     await page.waitForTimeout(600);
     expect(await visualizerMounted(page)).toBe(false);
-    // 设置里换到部分透明：窗里要看得到 visualizer，设置开着也立即挂上。
+    // 設定裡換到部分透明：窗裡要看得到 visualizer，設定開著也立即掛上。
     await setWallLook(page, 'partial');
     await expect.poll(() => visualizerMounted(page)).toBe(true);
 });
@@ -127,8 +127,8 @@ test('the grid home keeps the visualizer mounted whatever the bravais look prefe
     expect(await visualizerMounted(page)).toBe(true);
 });
 
-// 用户实测「首页点左上角返回回到黑屏」：那是没有歌时的空播放页（visualizer 照常挂上，只是没有可画的东西），不是挂载链路的问题。
-// 现在首页根层没有歌时不画这颗按钮；有歌时它回到播放页，实色档卸载过的 visualizer 立即重新挂上。
+// 使用者實測「首頁點左上角返回回到黑屏」：那是沒有歌時的空播放頁（visualizer 照常掛上，只是沒有可畫的東西），不是掛載鏈路的問題。
+// 現在首頁根層沒有歌時不畫這顆按鈕；有歌時它回到播放頁，實色檔解除安裝過的 visualizer 立即重新掛上。
 test('the bravais back button at the home root only shows with a song and brings the visualizer back on the player', async ({ page }) => {
     await bootHome(page, 'bravais', 'solid');
     const stage = page.locator('[data-library-stage="bravais"]');
@@ -159,13 +159,13 @@ test('a see-through info strip keeps the visualizer mounted under the solid wall
     await expect(stage).toHaveAttribute('data-bravais-look', 'solid');
     await expect.poll(() => visualizerMounted(page)).toBe(false);
 
-    // 透明的缝：实色墙不再完全遮挡，visualizer 立即挂回、并且停稳后也不卸载。
+    // 透明的縫：實色牆不再完全遮擋，visualizer 立即掛回、並且停穩後也不解除安裝。
     await patchWallLook(page, { seamClear: true });
     await expect(stage).toHaveClass(/\bhas-clear-seam\b/);
     await expect.poll(() => visualizerMounted(page)).toBe(true);
     await page.waitForTimeout(900);
     expect(await visualizerMounted(page)).toBe(true);
-    // 缝的纸是半透明的纱，根节点不画墙面。
+    // 縫的紙是半透明的紗，根節點不畫牆面。
     const alpha = await stage.locator('.bravais-seam').evaluate((node) => {
         const numbers = (getComputedStyle(node).backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
         return numbers[3] ?? 1;
@@ -173,7 +173,7 @@ test('a see-through info strip keeps the visualizer mounted under the solid wall
     expect(alpha).toBeLessThan(1);
     expect(await stage.evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
 
-    // 关掉透明：回到完全遮挡，visualizer 停稳后卸载。
+    // 關掉透明：回到完全遮擋，visualizer 停穩後解除安裝。
     await patchWallLook(page, { seamClear: false });
     await expect.poll(() => visualizerMounted(page)).toBe(false);
 });
@@ -191,14 +191,14 @@ test('the backdrop blur and lyrics reach the visualizer only while the wall lets
     await expect.poll(() => surface(page).evaluate(node => getComputedStyle(node).filter)).toBe('blur(24px)');
     await expect.poll(() => reportedBackdrop(page)).toEqual({ lyrics: true, blur: true });
 
-    // 播放页不受影响：模糊撤掉。
+    // 播放頁不受影響：模糊撤掉。
     await setView(page, 'player');
     await expect(surface(page)).not.toHaveAttribute('data-library-backdrop-blur', /.*/);
     await expect.poll(() => surface(page).evaluate(node => getComputedStyle(node).filter)).toBe('none');
     await setView(page, 'home');
     await expect(surface(page)).toHaveAttribute('data-library-backdrop-blur', 'true');
 
-    // 墙回到实色（缝也不透明）：没有透光处，开关不再报 true，visualizer 卸载。
+    // 牆回到實色（縫也不透明）：沒有透光處，開關不再報 true，visualizer 解除安裝。
     await setWallLook(page, 'solid');
     await expect.poll(() => reportedBackdrop(page)).toEqual({ lyrics: false, blur: false });
     await expect(surface(page)).not.toHaveAttribute('data-library-backdrop-blur', /.*/);

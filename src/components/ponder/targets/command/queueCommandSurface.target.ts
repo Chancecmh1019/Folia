@@ -2,14 +2,14 @@ import { QUEUE_COMMAND_GEOMETRY as Q } from '../../surfaces/command/queueCommand
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/command/queueCommandSurface.target.ts
-// {{mod}} + P 打开的那扇队列窗口。
+// {{mod}} + P 開啟的那扇佇列視窗。
 //
-// 它长得像命令窗口，做的却是另一件事：输入行是队列的搜索框。两处值得单独讲 ——
+// 它長得像命令視窗，做的卻是另一件事：輸入行是佇列的搜尋框。兩處值得單獨講 ——
 //
-// 1. `@artist:` / `@album:` 是全仓唯一一处没有任何按钮能替代的语法。不打出来就没有
-//    第二条路可以「只看这个歌手的那几首」。
-// 2. `--remove` 作用于**筛出来的全部**，不是列表里选中的某一行。误按能一次清掉几十首，
-//    所以它先给一条写着「将影响 N 首」的预览，而且没有筛选条件时直接拒绝执行。
+// 1. `@artist:` / `@album:` 是全倉唯一一處沒有任何按鈕能替代的語法。不打出來就沒有
+//    第二條路可以「只看這個歌手的那幾首」。
+// 2. `--remove` 作用於**篩出來的全部**，不是列表裡選中的某一行。誤按能一次清掉幾十首，
+//    所以它先給一條寫著「將影響 N 首」的預覽，而且沒有篩選條件時直接拒絕執行。
 
 const panel = {
     kind: 'synthetic',
@@ -31,7 +31,7 @@ const anchors = {
     preview: region(Q.preview, 'ponder.anchors.queueCommand.preview'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：这扇窗口是什么，以及 @ 怎么把范围收窄。 */
+/** 第一章：這扇視窗是什麼，以及 @ 怎麼把範圍收窄。 */
 const facets: PonderSceneScript = {
     id: 'queue-command-facets',
     titleKey: 'ponder.scenes.queueCommandFacets',
@@ -67,9 +67,9 @@ const facets: PonderSceneScript = {
 };
 
 /**
- * 第二章：`--` 的批量操作。
+ * 第二章：`--` 的批次操作。
  *
- * 这一章的全部重点是「它动的是谁」—— 不是列表里高亮的那一行，是筛出来的全部。
+ * 這一章的全部重點是「它動的是誰」—— 不是列表裡高亮的那一行，是篩出來的全部。
  */
 const batchActions: PonderSceneScript = {
     id: 'queue-command-batch',

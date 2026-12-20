@@ -8,42 +8,42 @@ import {
 } from './directorySession';
 
 // src/library/core/directory/useLibraryDirectorySessionStore.ts
-// 首页目录的浏览会话：筛选词、按稳定 id 的批选、隐藏视图（manage / manage-hidden-only）。原来是 GridMap 的
-// 组件状态；提到这里后网格的 GridMap 与 TUI 的目录列表读写同一份，换 suite 不丢。
+// 首頁目錄的瀏覽會話：篩選詞、按穩定 id 的批選、隱藏檢視（manage / manage-hidden-only）。原來是 GridMap 的
+// 元件狀態；提到這裡後網格的 GridMap 與 TUI 的目錄列表讀寫同一份，換 suite 不丟。
 //
-// 会话按目录 key 分开（core/directory/directorySession 的 directoryKey），只在内存里。生命周期跟着「目录被打开 / 关闭」
-// 这个语义动作，不跟某个 suite 的组件挂载：
-// - openDirectory(key)：首页上打开了这个目录（网格打开 GridMap；TUI 的目录视图一直开着，显示哪个目录就打开哪个）。
-//   已经是打开着的那个目录时什么都不做（换 suite 时新 suite 接着用同一份会话）；打开别的目录会先关掉之前打开的那个，
-//   新目录从空会话开始。
-// - closeDirectory(key)：关掉目录（网格关 GridMap——退场动画结束之后才清，地图还在淡出时筛选结果不能先跳回全部；
-//   TUI 在列表里按 Esc 关闭目录；首页整个离开时宿主关掉打开着的那个）。关掉就丢掉整个会话：
-//   「关闭 GridMap 即丢掉筛选」（P3.0 锁定）在两个 suite 里是同一条规则。
-// - 网格打开 / 关闭批量面板时清掉选择与隐藏视图（resetSelection）是网格自己的规则，不属于目录的开关。
+// 會話按目錄 key 分開（core/directory/directorySession 的 directoryKey），只在記憶體裡。生命週期跟著「目錄被開啟 / 關閉」
+// 這個語義動作，不跟某個 suite 的元件掛載：
+// - openDirectory(key)：首頁上打開了這個目錄（網格開啟 GridMap；TUI 的目錄檢視一直開著，顯示哪個目錄就開啟哪個）。
+//   已經是開啟著的那個目錄時什麼都不做（換 suite 時新 suite 接著用同一份會話）；開啟別的目錄會先關掉之前開啟的那個，
+//   新目錄從空會話開始。
+// - closeDirectory(key)：關掉目錄（網格關 GridMap——退場動畫結束之後才清，地圖還在淡出時篩選結果不能先跳回全部；
+//   TUI 在列表裡按 Esc 關閉目錄；首頁整個離開時宿主關掉開啟著的那個）。關掉就丟掉整個會話：
+//   「關閉 GridMap 即丟掉篩選」（P3.0 鎖定）在兩個 suite 裡是同一條規則。
+// - 網格開啟 / 關閉批次面板時清掉選擇與隱藏檢視（resetSelection）是網格自己的規則，不屬於目錄的開關。
 
 type LibraryDirectorySessionState = {
     sessions: Record<string, LibraryDirectorySession>;
-    /** 首页上此刻打开着的目录（没有为 null）。同一时间只开一个。 */
+    /** 首頁上此刻開啟著的目錄（沒有為 null）。同一時間只開一個。 */
     openDirectoryKey: string | null;
-    /** 打开一个目录：已经打开着时保留会话；否则关掉之前打开的那个，从空会话开始。 */
+    /** 開啟一個目錄：已經開啟著時保留會話；否則關掉之前開啟的那個，從空會話開始。 */
     openDirectory: (sessionId: string) => void;
-    /** 关掉一个目录并丢掉它的会话（它是打开着的那个时同时清掉 openDirectoryKey）。 */
+    /** 關掉一個目錄並丟掉它的會話（它是開啟著的那個時同時清掉 openDirectoryKey）。 */
     closeDirectory: (sessionId: string) => void;
     setQuery: (sessionId: string, query: string) => void;
-    /** 选中或取消一批条目。 */
+    /** 選中或取消一批條目。 */
     setSelected: (sessionId: string, itemIds: readonly string[], selected: boolean) => void;
     toggleSelected: (sessionId: string, itemId: string) => void;
-    /** 用一组 id 替换整个选择（全选筛选结果用它）。 */
+    /** 用一組 id 替換整個選擇（全選篩選結果用它）。 */
     replaceSelection: (sessionId: string, itemIds: readonly string[]) => void;
     setVisibilityMode: (sessionId: string, mode: LibraryDirectoryVisibilityMode) => void;
-    /** 清空选择并回到浏览视图（打开 / 关闭批量面板时）。筛选词保留。 */
+    /** 清空選擇並回到瀏覽檢視（開啟 / 關閉批次面板時）。篩選詞保留。 */
     resetSelection: (sessionId: string) => void;
-    /** 丢掉整个会话（不改变哪个目录打开着）。 */
+    /** 丟掉整個會話（不改變哪個目錄開啟著）。 */
     clearSession: (sessionId: string) => void;
 };
 
 export const useLibraryDirectorySessionStore = create<LibraryDirectorySessionState>((set, get) => {
-    // 变换没改动会话（返回同一个对象）就不写、不通知订阅者。
+    // 變換沒改動會話（返回同一個物件）就不寫、不通知訂閱者。
     const update = (sessionId: string, change: (session: LibraryDirectorySession) => LibraryDirectorySession) => {
         const current = get().sessions[sessionId] ?? EMPTY_DIRECTORY_SESSION;
         const next = change(current);
@@ -97,13 +97,13 @@ export const useLibraryDirectorySessionStore = create<LibraryDirectorySessionSta
     };
 });
 
-/** 关掉此刻打开着的目录（首页整个离开时，宿主调）。 */
+/** 關掉此刻開啟著的目錄（首頁整個離開時，宿主調）。 */
 export const closeOpenLibraryDirectory = (): void => {
     const { openDirectoryKey, closeDirectory } = useLibraryDirectorySessionStore.getState();
     if (openDirectoryKey !== null) closeDirectory(openDirectoryKey);
 };
 
-/** 现读一个目录会话（没有就是空会话）。 */
+/** 現讀一個目錄會話（沒有就是空會話）。 */
 export const getLibraryDirectorySession = (sessionId: string): LibraryDirectorySession => (
     useLibraryDirectorySessionStore.getState().sessions[sessionId] ?? EMPTY_DIRECTORY_SESSION
 );

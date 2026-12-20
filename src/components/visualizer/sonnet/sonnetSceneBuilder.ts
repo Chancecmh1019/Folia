@@ -41,7 +41,7 @@ export interface ShotView {
     basePivotX: number;
     basePivotY: number;
     haloLayer: import('pixi.js').Container;
-    /** The halo's alpha as built; 智能动感模式's downbeat flare lifts from it and returns to it. */
+    /** The halo's alpha as built; 智慧動感模式's downbeat flare lifts from it and returns to it. */
     haloBaseAlpha: number;
     mgLayer: import('pixi.js').Container;
     mgBackgroundLayer?: import('pixi.js').Container;
@@ -68,7 +68,7 @@ export interface SonnetSceneBuildOptions {
     host: HTMLDivElement;
     theme: Theme;
     tuning: SonnetTuning;
-    /** 智能动感模式 (`smartBeatActive`: on or cached): builds the MG onset pop and the downbeat tear's filter. */
+    /** 智慧動感模式 (`smartBeatActive`: on or cached): builds the MG onset pop and the downbeat tear's filter. */
     smartBeatEnabled: boolean;
     lyricsFontScale: number;
     staticMode: boolean;
@@ -80,7 +80,7 @@ export interface SonnetSceneBuildOptions {
      */
     renderResolution: number;
     /**
-     * The 抗锯齿 setting as the user left it (global tier with the style's override on top; 'auto'
+     * The 抗鋸齒 setting as the user left it (global tier with the style's override on top; 'auto'
      * in previews). The canvas only carries a yes or no, which cannot tell 'auto' from the other two.
      */
     antialiasMode: LyricAntialias;
@@ -380,7 +380,7 @@ export const buildSonnetScene = (
             // `textureResolution` and the 分辨率 multiplier say.
             sceneFilters.forEach((filter) => {
                 filter.resolution = 'inherit';
-                // The chain asks for multisampling by itself; 抗锯齿 set to 关 takes it away.
+                // The chain asks for multisampling by itself; 抗鋸齒 set to 關 takes it away.
                 if (options.antialiasMode === 'off') filter.antialias = 'off';
             });
             postProcessFilters.push(...sceneFilters);
@@ -410,7 +410,7 @@ export const buildSonnetScene = (
         container.filters = [...(container.filters ?? []), transitionBlurFilter];
         postProcessFilters.push(transitionBlurFilter);
     }
-    // 智能动感模式 reuses this filter for the downbeat tear.
+    // 智慧動感模式 reuses this filter for the downbeat tear.
     const transitionGlitchEffect = (options.tuning.enableTransitions || options.smartBeatEnabled) && !options.staticMode
         ? createSonnetGlitchEffect(pixi)
         : null;

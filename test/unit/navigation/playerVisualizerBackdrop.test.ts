@@ -8,9 +8,9 @@ import {
 } from '../../../src/components/app/presentation/playerVisualizerBackdrop';
 
 // test/unit/navigation/playerVisualizerBackdrop.test.ts
-// 首页墙后面透出来的 visualizer（bravais「墙后的画面」）：歌词文字只在 stage 报了 lyrics 且首页显示着时才在首页画，
-// 播放页照旧；模糊只在首页墙露着（含交接）且 stage 报了 blur 时加，回播放页时撤掉。
-// 设置弹窗盖在首页上时首页仍显示在半透明遮罩下面（2026-10-09），墙后的歌词与模糊都不变。
+// 首頁牆後面透出來的 visualizer（bravais「牆後的畫面」）：歌詞文字只在 stage 報了 lyrics 且首頁顯示著時才在首頁畫，
+// 播放頁照舊；模糊只在首頁牆露著（含交接）且 stage 報了 blur 時加，回播放頁時撤掉。
+// 設定彈窗蓋在首頁上時首頁仍顯示在半透明遮罩下面（2026-10-09），牆後的歌詞與模糊都不變。
 
 describe('visualizer lyrics behind the library wall', () => {
     const showText = (currentView: string, backdropLyrics: boolean, { isSettingsModalOpen = false, isPanelOpen = false } = {}) => (
@@ -26,7 +26,7 @@ describe('visualizer lyrics behind the library wall', () => {
     it('draws text on the home page only when the stage asks for it and no panel covers the home', () => {
         expect(showText('home', false)).toBe(false);
         expect(showText('home', true)).toBe(true);
-        // 设置弹窗盖着：首页仍在遮罩下面显示着，墙后的歌词不变。
+        // 設定彈窗蓋著：首頁仍在遮罩下面顯示著，牆後的歌詞不變。
         expect(showText('home', true, { isSettingsModalOpen: true })).toBe(true);
         expect(showText('home', false, { isSettingsModalOpen: true })).toBe(false);
         expect(showText('home', true, { isPanelOpen: true })).toBe(false);
@@ -49,9 +49,9 @@ describe('visualizer blur behind the library wall', () => {
         expect(blur('home', true)).toBe(true);
         expect(blur('home', false)).toBe(false);
         expect(blur('player', true)).toBe(false);
-        // 设置弹窗盖着首页：墙仍显示在遮罩下面，模糊留着。
+        // 設定彈窗蓋著首頁：牆仍顯示在遮罩下面，模糊留著。
         expect(blur('home', true, false, true)).toBe(true);
-        // 进 Lattice 的交接期间首页墙还露着（窗还开着）：模糊留着。
+        // 進 Lattice 的交接期間首頁牆還露著（窗還開著）：模糊留著。
         expect(blur('lattice', true, true)).toBe(true);
         expect(blur('lattice', true, false)).toBe(false);
     });

@@ -5,9 +5,9 @@ import { createFoliaPlaylistFromLocalSongs } from '../../services/foliaPlaylist/
 import { clearFolderIgnore, deleteFolderSongs, deleteSongsByIds, removeImportedRoot, resyncFolder } from '../../services/localMusicService';
 
 // src/library/app/createLibraryDirectoryBatchPort.ts
-// 把首页 surface 的播放回调与本地曲库服务装配成目录批量动作的端口（照 createLibraryPlaybackPort 的做法）。
-// core 的 localDirectoryActions 只说「播这些歌、删这个文件夹、刷新曲库」；队列怎么建（带曲库实体的显示信息）、
-// 走哪个服务，都在这里。surface 按调用现读：宿主每次渲染都可能换新的曲库与回调。
+// 把首頁 surface 的播放回調與本地曲庫服務裝配成目錄批次動作的埠（照 createLibraryPlaybackPort 的做法）。
+// core 的 localDirectoryActions 只說「播這些歌、刪這個資料夾、刷新曲庫」；佇列怎麼建（帶曲庫實體的顯示資訊）、
+// 走哪個服務，都在這裡。surface 按呼叫現讀：宿主每次渲染都可能換新的曲庫與回撥。
 
 type DirectoryBatchSurface = Pick<
     HomeSurfaceProps,
@@ -15,7 +15,7 @@ type DirectoryBatchSurface = Pick<
 >;
 
 export const createLibraryDirectoryBatchPort = (getSurface: () => DirectoryBatchSurface): LibraryDirectoryBatchPort => {
-    // 队列带上曲库实体（专辑 / 歌手改名、合并）的显示信息；实体还没读好时按原始标签。
+    // 佇列帶上曲庫實體（專輯 / 歌手改名、合併）的顯示資訊；實體還沒讀好時按原始標籤。
     const queueOf = (songs: Parameters<LibraryDirectoryBatchPort['playLocalSongs']>[0]) => {
         const { localLibraryCatalog } = getSurface();
         return buildLocalQueue(songs, undefined, localLibraryCatalog.ready ? localLibraryCatalog : undefined);

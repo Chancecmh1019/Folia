@@ -4,29 +4,29 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { fullscreenMaterial, type MachiSceneTarget } from './postPasses';
 
 // src/components/visualizer/machi/engine/fx/bloomPass.ts
-// 町景的 bloom：沿用 three 的 UnrealBloomPass 的做法（提亮 → 五级逐级降分辨率的高斯模糊 → 按各级权重、色调合成），合成结果
-// 留在自己的低分辨率贴图上（texture），不整屏叠回去；光条、镜头 pass 取样时自己加上（postPasses.ts 的 GLOW_GLSL）。
-// 读的是氛围画好的 scene.lit（不是合成器的读缓冲）。
-// 整条链从 1/scale 分辨率起：scale 为 4 时比 UnrealBloomPass 的一半分辨率再小一半，各级的模糊核半径跟着减半，每一级的光晕
-// 在屏幕上的大小不变；提亮取四个点、各自过门槛再平均，等于原来一半分辨率的提亮再缩小一半（小灯不会随镜头移动一闪一闪）。
-// 模糊：同一分辨率上读同一分辨率的那几道（第一级的横竖两道、每级的竖向那道）成对取样——相邻两个点按各自的高斯权重合成
-// 一次双线性取样，取样点少一半，结果不变；往下降一级的横向那道读的是两倍大的图，取样点不在纹素中心上，照原样逐点取。
-// 合成用 UnrealBloomPass 自己的材质（各级权重、色调、强度、半径）。
+// 町景的 bloom：沿用 three 的 UnrealBloomPass 的做法（提亮 → 五級逐級降解析度的高斯模糊 → 按各級權重、色調合成），合成結果
+// 留在自己的低解析度貼圖上（texture），不整屏疊回去；光條、鏡頭 pass 取樣時自己加上（postPasses.ts 的 GLOW_GLSL）。
+// 讀的是氛圍畫好的 scene.lit（不是合成器的讀緩衝）。
+// 整條鏈從 1/scale 解析度起：scale 為 4 時比 UnrealBloomPass 的一半解析度再小一半，各級的模糊核半徑跟著減半，每一級的光暈
+// 在螢幕上的大小不變；提亮取四個點、各自過門檻再平均，等於原來一半解析度的提亮再縮小一半（小燈不會隨鏡頭移動一閃一閃）。
+// 模糊：同一解析度上讀同一解析度的那幾道（第一級的橫豎兩道、每級的豎向那道）成對取樣——相鄰兩個點按各自的高斯權重合成
+// 一次雙線性取樣，取樣點少一半，結果不變；往下降一級的橫向那道讀的是兩倍大的圖，取樣點不在紋素中心上，照原樣逐點取。
+// 合成用 UnrealBloomPass 自己的材質（各級權重、色調、強度、半徑）。
 
-/** UnrealBloomPass 一半分辨率时各级的模糊核半径。 */
+/** UnrealBloomPass 一半解析度時各級的模糊核半徑。 */
 const KERNEL_SIZES = [6, 10, 14, 18, 22];
 const BLUR_X = new THREE.Vector2(1, 0);
 const BLUR_Y = new THREE.Vector2(0, 1);
 
 type Uniforms = Record<string, THREE.IUniform>;
 
-/** 高斯权重（和 UnrealBloomPass 的算法一样：sigma 是半径的三分之一）。 */
+/** 高斯權重（和 UnrealBloomPass 的演算法一樣：sigma 是半徑的三分之一）。 */
 const gaussian = (kernelRadius: number) => {
     const sigma = kernelRadius / 3;
     return Array.from({ length: kernelRadius }, (_, i) => 0.39894 * Math.exp(-0.5 * i * i / (sigma * sigma)) / sigma);
 };
 
-/** 模糊的取样：paired 时第 i、i+1 个点合成一次，取在两点之间按权重分的位置上（纯函数，单测用）。 */
+/** 模糊的取樣：paired 時第 i、i+1 個點合成一次，取在兩點之間按權重分的位置上（純函式，單測用）。 */
 export const blurTaps = (kernelRadius: number, paired: boolean) => {
     const w = gaussian(kernelRadius);
     const offsets: number[] = [];
@@ -74,8 +74,8 @@ const blurMaterial = (kernelRadius: number, paired: boolean) => {
 };
 
 /**
- * 提亮：亮度过门槛的留下，其余为黑（和 UnrealBloomPass 的 LuminosityHighPass 一样）。MACHI_SPREAD 时取四个点
- * （各是一块 2×2 的平均）各自过门槛再平均。
+ * 提亮：亮度過門檻的留下，其餘為黑（和 UnrealBloomPass 的 LuminosityHighPass 一樣）。MACHI_SPREAD 時取四個點
+ * （各是一塊 2×2 的平均）各自過門檻再平均。
  */
 const HIGH_PASS_FRAGMENT = /* glsl */ `
 #include <common>
@@ -103,14 +103,14 @@ export class MachiBloomPass extends UnrealBloomPass {
     private readonly quad = new FullScreenQuad();
     private readonly oldClearColor = new THREE.Color();
     private readonly highPass: THREE.ShaderMaterial;
-    /** 各级的横向、竖向模糊。 */
+    /** 各級的橫向、豎向模糊。 */
     private readonly blurX: THREE.ShaderMaterial[];
     private readonly blurY: THREE.ShaderMaterial[];
 
-    /** scale：整条链从画面的 1/scale 分辨率起（2 是 UnrealBloomPass 原来的一半分辨率）。 */
+    /** scale：整條鏈從畫面的 1/scale 解析度起（2 是 UnrealBloomPass 原來的一半解析度）。 */
     constructor(private readonly scene: MachiSceneTarget, private readonly scale: number, strength: number, radius: number, threshold: number) {
         super(new THREE.Vector2(2, 2), strength, radius, threshold);
-        // 提亮、模糊换成自己的材质：UnrealBloomPass 的那几个不用，先放掉（也省得预编）。
+        // 提亮、模糊換成自己的材質：UnrealBloomPass 的那幾個不用，先放掉（也省得預編）。
         this.separableBlurMaterials.forEach(material => material.dispose());
         this.separableBlurMaterials = [];
         const kernels = KERNEL_SIZES.slice(0, this.nMips).map(size => Math.max(2, Math.round(size * 2 / scale)));
@@ -130,7 +130,7 @@ export class MachiBloomPass extends UnrealBloomPass {
         this.materialHighPassFilter = this.highPass;
     }
 
-    /** 合成好的 bloom（1/scale 分辨率，已乘强度）。 */
+    /** 合成好的 bloom（1/scale 解析度，已乘強度）。 */
     get texture() {
         return this.renderTargetsHorizontal[0]!.texture;
     }
@@ -139,7 +139,7 @@ export class MachiBloomPass extends UnrealBloomPass {
         let x = Math.max(1, Math.round(width / this.scale));
         let y = Math.max(1, Math.round(height / this.scale));
         this.renderTargetBright.setSize(x, y);
-        // 四个点各在一块 2×2 的中间：离这一级像素的中心四分之一个这一级像素。
+        // 四個點各在一塊 2×2 的中間：離這一級畫素的中心四分之一個這一級畫素。
         (this.highPass.uniforms.uSpread!.value as THREE.Vector2).set(this.scale / 4 / Math.max(1, width), this.scale / 4 / Math.max(1, height));
         for (let i = 0; i < this.nMips; i += 1) {
             this.renderTargetsHorizontal[i]!.setSize(x, y);
@@ -151,7 +151,7 @@ export class MachiBloomPass extends UnrealBloomPass {
         }
     }
 
-    /** UnrealBloomPass.render 去掉最后那道叠回读缓冲（也不支持直接上屏：町景的 bloom 后面总有镜头 pass）。 */
+    /** UnrealBloomPass.render 去掉最後那道疊回讀緩衝（也不支援直接上屏：町景的 bloom 後面總有鏡頭 pass）。 */
     override render(renderer: THREE.WebGLRenderer) {
         renderer.getClearColor(this.oldClearColor);
         const oldClearAlpha = renderer.getClearAlpha();
@@ -190,7 +190,7 @@ export class MachiBloomPass extends UnrealBloomPass {
 
     override dispose() {
         super.dispose();
-        // UnrealBloomPass.dispose() 不放提亮那道（materialHighPassFilter），换成的 highPass 在这里放。
+        // UnrealBloomPass.dispose() 不放提亮那道（materialHighPassFilter），換成的 highPass 在這裡放。
         this.highPass.dispose();
         [...this.blurX, ...this.blurY].forEach(material => material.dispose());
         this.quad.dispose();

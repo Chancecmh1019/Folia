@@ -1,11 +1,11 @@
 import type { LibraryDirectoryItem } from './directory.contract';
 
 // src/library/core/directory/directorySearch.ts
-// 目录的基础筛选语义（原 GridMap 的 gridMapSearch），与具体 UI 无关：GridMap 与以后的 TUI 目录用同一套。
+// 目錄的基礎篩選語義（原 GridMap 的 gridMapSearch），與具體 UI 無關：GridMap 與以後的 TUI 目錄用同一套。
 
 export type DirectorySearchableItem = Pick<LibraryDirectoryItem, 'name' | 'path' | 'description' | 'summary'>;
 
-/** 按空白拆词，每个词都要出现在名称、路径、描述或摘要里（不区分大小写）；空 query 全部通过。 */
+/** 按空白拆詞，每個詞都要出現在名稱、路徑、描述或摘要裡（不區分大小寫）；空 query 全部通過。 */
 export const matchesDirectorySearch = (
     item: DirectorySearchableItem,
     query: string,

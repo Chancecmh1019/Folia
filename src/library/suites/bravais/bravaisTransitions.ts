@@ -5,15 +5,15 @@ import { setBravaisPendingOrigin, useBravaisStageStore } from './bravaisStageSto
 import { useBravaisUiStore } from './bravaisUiStore';
 
 // src/library/suites/bravais/bravaisTransitions.ts
-// manifest 的 transitions 在 stage 一侧的实现（B11，接线见 entry.ts 的 installBravaisTransitionHook）：
-// - reset（切 suite）：丢掉还没用掉的起点磁贴与移除的翻牌起点。它们是给切换前那次换层准备的；留着的话，之后在 bravais
-//   里第一次不经磁贴的打开会把一张早就不相干的磁贴当起点。本模块随 stage 的 chunk 加载时就装上（stage 卸载后照样有效）。
-// - beforePush（宿主真的压栈之前，打开之前读的导航上下文）：墙上点磁贴、聚焦卡的链接已经由 stage 自己记下起点；
-//   没经过墙的打开（命令面板对焦点那一项执行 open-album / open-artist）就用此刻键盘焦点所在的 slot 当起点磁贴。
-//   没有焦点时清掉别的层留下的起点，新层以记忆或离缝最近的 slot 起翻。
-// 不声明 beforeBack：返回由 stage 观察深度变化驱动（一次返回 = 一次深度变浅，只翻一次），见 useBravaisDisplay。
+// manifest 的 transitions 在 stage 一側的實現（B11，接線見 entry.ts 的 installBravaisTransitionHook）：
+// - reset（切 suite）：丟掉還沒用掉的起點磁貼與移除的翻牌起點。它們是給切換前那次換層準備的；留著的話，之後在 bravais
+//   裡第一次不經磁貼的開啟會把一張早就不相干的磁貼當起點。本模組隨 stage 的 chunk 載入時就裝上（stage 解除安裝後照樣有效）。
+// - beforePush（宿主真的壓棧之前，開啟之前讀的導航上下文）：牆上點磁貼、聚焦卡的連結已經由 stage 自己記下起點；
+//   沒經過牆的開啟（命令面板對焦點那一項執行 open-album / open-artist）就用此刻鍵盤焦點所在的 slot 當起點磁貼。
+//   沒有焦點時清掉別的層留下的起點，新層以記憶或離縫最近的 slot 起翻。
+// 不宣告 beforeBack：返回由 stage 觀察深度變化驅動（一次返回 = 一次深度變淺，只翻一次），見 useBravaisDisplay。
 
-/** 切 suite 时丢掉的东西（宿主经 transitions.reset 调用，每套 suite 都会收到）。 */
+/** 切 suite 時丟掉的東西（宿主經 transitions.reset 呼叫，每套 suite 都會收到）。 */
 export const resetBravaisTransitions = () => {
     setBravaisPendingOrigin(null);
     if (useBravaisUiStore.getState().removalOrigin) useBravaisUiStore.setState({ removalOrigin: null });
@@ -22,8 +22,8 @@ export const resetBravaisTransitions = () => {
 installBravaisTransitionHook('reset', resetBravaisTransitions);
 
 /**
- * 宿主压栈之前记下起点磁贴：已经有这一层记下的起点（点了磁贴）就不动；否则取键盘焦点所在的 slot。
- * 纯逻辑（读 / 写 stage store），stage 用 useBravaisBeforePush 装上。
+ * 宿主壓棧之前記下起點磁貼：已經有這一層記下的起點（點了磁貼）就不動；否則取鍵盤焦點所在的 slot。
+ * 純邏輯（讀 / 寫 stage store），stage 用 useBravaisBeforePush 裝上。
  */
 export const recordPushOrigin = (layerKey: string | null, focusedSlotKey: string | null) => {
     if (!layerKey) return;
@@ -32,7 +32,7 @@ export const recordPushOrigin = (layerKey: string | null, focusedSlotKey: string
     setBravaisPendingOrigin(focusedSlotKey ? { fromLayerKey: layerKey, slotKey: focusedSlotKey } : null);
 };
 
-/** stage 挂着时装上 beforePush（卸载时卸下；卸下之后宿主的压栈不记起点，回来时按记忆摆）。 */
+/** stage 掛著時裝上 beforePush（解除安裝時卸下；卸下之後宿主的壓棧不記起點，回來時按記憶擺）。 */
 export const useBravaisBeforePush = (
     displayRef: MutableRefObject<BravaisDisplay | null>,
     getFocusedSlotKey: () => string | null,

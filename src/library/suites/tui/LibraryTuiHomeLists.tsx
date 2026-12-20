@@ -27,12 +27,12 @@ import LibraryTuiAccountList from './LibraryTuiAccountList';
 import type { LibraryTuiPromptRequest } from './LibraryTuiPrompt';
 
 // src/library/suites/tui/LibraryTuiHomeLists.tsx
-// TUI 首页三个来源的列表：在线（账户歌单 / 电台 / 收藏专辑）、本地（四个 section，文件夹是目录树、带批量）、
-// Navidrome（五个 section）。每个来源只在显示时挂载（与网格的 LocalGrid3DView / NavidromeGrid3DView 一样），
-// 数据、section、动作与打开都来自 Library Core 的首页模型与首页资源；列表本身是 LibraryTuiDirectory。
-// 每个来源把自己的列表交给首页 surface 句柄（useLibraryHomeListRegistration），行为探针与以后的命令面板读它。
-// 在线账户未登录时在线页签是平台列表（LibraryTuiAccountList：选平台登录 / 切换），已登录时 F2 打开同一个列表；
-// 无账户、Navidrome 未配置、本地曲库为空时只显示原因文字。
+// TUI 首頁三個來源的列表：線上（賬戶歌單 / 電臺 / 收藏專輯）、本地（四個 section，資料夾是目錄樹、帶批次）、
+// Navidrome（五個 section）。每個來源只在顯示時掛載（與網格的 LocalGrid3DView / NavidromeGrid3DView 一樣），
+// 資料、section、動作與開啟都來自 Library Core 的首頁模型與首頁資源；列表本身是 LibraryTuiDirectory。
+// 每個來源把自己的列表交給首頁 surface 控制程式碼（useLibraryHomeListRegistration），行為探針與以後的命令面板讀它。
+// 線上賬戶未登入時線上頁籤是平臺列表（LibraryTuiAccountList：選平臺登入 / 切換），已登入時 F2 開啟同一個列表；
+// 無賬戶、Navidrome 未配置、本地曲庫為空時只顯示原因文字。
 
 type LibraryTuiListCommonProps = {
     directoryKey: string;
@@ -53,7 +53,7 @@ const LOCAL_ACTION_IDS: Record<string, LibraryHomeActionId> = {
     'import-playlist': 'home-import-playlist',
 };
 
-/** 列表右上角的一排动作（导入、刷新），等宽按钮。 */
+/** 列表右上角的一排動作（匯入、重新整理），等寬按鈕。 */
 const ActionBar: React.FC<{ actions: { id: string; label: string; disabled: boolean; pending: boolean }[]; onRun: (id: string) => void }> = ({ actions, onRun }) => (
     actions.length === 0 ? null : (
         <div className="flex shrink-0 flex-wrap items-center gap-x-3 px-4 py-1 text-[12px]" data-tui-home-actions>
@@ -84,7 +84,7 @@ export const LibraryTuiOnlineList: React.FC<LibraryTuiListCommonProps & {
     online: LibraryHomeOnlineSource;
     list: LibraryHomeOnlineList;
     account: LibraryAccountController;
-    /** F2 打开了平台列表（已登录、无账户、解析中时；未登录时列表总是显示）。 */
+    /** F2 打開了平臺列表（已登入、無賬戶、解析中時；未登入時列表總是顯示）。 */
     accountsOpen: boolean;
     onCloseAccounts: () => void;
 }> = ({ tab, online, list, account, accountsOpen, onCloseAccounts, homeActions, onOpenGridView, directoryKey, hiddenScope, ...common }) => {
@@ -110,7 +110,7 @@ export const LibraryTuiOnlineList: React.FC<LibraryTuiListCommonProps & {
     });
 
     if (showAccounts) {
-        // 未登录：原因 + 「选一个平台登录或切换」；F2 打开的：标题 + 关上的提示。
+        // 未登入：原因 + 「選一個平臺登入或切換」；F2 開啟的：標題 + 關上的提示。
         const heading = isGuest ? (
             <div data-tui-home-status="guest" className="flex flex-col gap-0.5">
                 <span>{online.needsRelogin ? t('status.loginExpired') : t('home.guestTitle')}</span>
@@ -150,7 +150,7 @@ export const LibraryTuiOnlineList: React.FC<LibraryTuiListCommonProps & {
             items={list.items}
             isLoading={list.isLoading}
             emptyMessage={list.emptyMessage}
-            // 私人 FM 直接播放，其余交给宿主打开集合（suite 是 TUI，所以打开的是 TUI 的集合视图）。
+            // 私人 FM 直接播放，其餘交給宿主開啟集合（suite 是 TUI，所以開啟的是 TUI 的集合檢視）。
             onOpen={card => void homeActions.openOnlineCard(card, online.providerId, onOpenGridView)}
         />
     );
@@ -190,7 +190,7 @@ export const LibraryTuiLocalList: React.FC<LibraryTuiListCommonProps & {
     });
     const activeSection = local.activeSection;
 
-    // 三个导入动作都不需要网格的界面：导入文件夹与刷新直接交给首页动作控制器，歌单文件用一个隐藏的文件选择框。
+    // 三個匯入動作都不需要網格的介面：匯入資料夾與重新整理直接交給首頁動作控制器，歌單檔案用一個隱藏的檔案選擇框。
     const localActions = resolveLocalHomeActions(actionState)
         .filter(action => common.declaredActions.actions.includes(LOCAL_ACTION_IDS[action.id]));
     const runAction = (id: string) => {

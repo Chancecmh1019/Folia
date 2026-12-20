@@ -7,12 +7,12 @@ import { useVisualizerSettingsStore } from '../stores/useVisualizerSettingsStore
 import { RANDOM_VISUALIZER_CHOICE, selectLyricStyleChoice } from '../components/visualizer/random/lyricStyleChoices';
 
 // src/hooks/useVisualizerModeStepper.ts
-// 面板里用箭头逐个切换歌词动画。每步都弹一次切换提示会刷屏，
-// 所以步进时静音，停下来之后只提示最终落在哪个模式。
+// 面板裡用箭頭逐個切換歌詞動畫。每步都彈一次切換提示會刷屏，
+// 所以步進時靜音，停下來之後只提示最終落在哪個模式。
 
 const STEP_NOTIFY_DELAY_MS = 700;
 
-/** 在有序模式列表里从 fromMode 沿 direction 走一格，首尾相接。 */
+/** 在有序模式列表裡從 fromMode 沿 direction 走一格，首尾相接。 */
 const stepFrom = (fromMode: VisualizerMode, direction: -1 | 1, modes: VisualizerMode[]) => {
     if (modes.length === 0) {
         return fromMode;

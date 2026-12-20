@@ -3,9 +3,9 @@ import type { LibraryCollectionDescriptor } from '../collection/collection.contr
 import { createResourceRegistry, type ResourceRegistry, type ResourceRegistryOptions } from '../shared/resourceRegistry.service';
 
 // src/library/core/artist/artistResourceRegistry.service.ts
-// 歌手资源的生命周期，与集合资源同一套纪律（resourceRegistry：StrictMode 宽限、孤儿回收、离开即暂停、有界 LRU）。
-// 在线与 Navidrome 歌手进 LRU（最多 3 个）：从歌手页打开专辑再返回、或者很快重开同一个歌手，资源自己认可
-// （详情已到、没有失败）就直接复用，不重新请求；被暂停的专辑分页在复用时续上。本地歌手是同步派生的，离开即销毁。
+// 歌手資源的生命週期，與集合資源同一套紀律（resourceRegistry：StrictMode 寬限、孤兒回收、離開即暫停、有界 LRU）。
+// 線上與 Navidrome 歌手進 LRU（最多 3 個）：從歌手頁開啟專輯再返回、或者很快重開同一個歌手，資源自己認可
+// （詳情已到、沒有失敗）就直接複用，不重新請求；被暫停的專輯分頁在複用時續上。本地歌手是同步派生的，離開即銷燬。
 
 export type ArtistResourceRegistry = ResourceRegistry<LibraryArtistResource, LibraryCollectionDescriptor>;
 
@@ -16,5 +16,5 @@ export const createArtistResourceRegistry = (options: ResourceRegistryOptions = 
     })
 );
 
-/** 应用里共用的那一个。 */
+/** 應用裡共用的那一個。 */
 export const artistResourceRegistry = createArtistResourceRegistry();

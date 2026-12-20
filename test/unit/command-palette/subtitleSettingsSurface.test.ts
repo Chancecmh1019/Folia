@@ -4,7 +4,7 @@ import type { CommandPaletteContext } from '@/components/command-palette/types';
 import type { CommandSurfaceRenderArgs } from '@/components/command-palette/surfaces/types';
 
 // test/unit/command-palette/subtitleSettingsSurface.test.ts
-// The subtitle panel's 「更多选项」 link closes the palette and opens the lyric style window on its
+// The subtitle panel's 「更多選項」 link closes the palette and opens the lyric style window on its
 // subtitle tab, where the settings the panel leaves out live.
 
 describe('the subtitle settings surface', () => {

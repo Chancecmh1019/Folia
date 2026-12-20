@@ -3,12 +3,12 @@ import { settingsPanel, settingsRegion } from './settingsSectionShared';
 import type { PonderAnchorSource, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/transitionSettings.target.ts
-// 设置 · 播放控制里的「Folia 智能过渡」。
+// 設定 · 播放控制裡的「Folia 智慧過渡」。
 //
-// 这一组有一处最容易看走眼：选中 automix 不等于它真的在跑。缺条件时它会悄悄退回
-// 淡化，而唯一的提示是选中那张卡右上角那一小块字 —— 从「使用中」变成「已退回淡化」。
+// 這一組有一處最容易看走眼：選中 automix 不等於它真的在跑。缺條件時它會悄悄退回
+// 淡化，而唯一的提示是選中那張卡右上角那一小塊字 —— 從「使用中」變成「已退回淡化」。
 //
-// 另外它的总开关和控制页音量行右端那颗 14px 的 Blend 图标是同一个值，两处改一个东西。
+// 另外它的總開關和控制頁音量行右端那顆 14px 的 Blend 圖示是同一個值，兩處改一個東西。
 
 const anchors = {
     panel: settingsPanel('transition-settings', 'ponder.anchors.transition.panel', { top: 0.16, width: 0.42, height: 0.5 }),
@@ -20,7 +20,7 @@ const anchors = {
     notice: settingsRegion(G.notice, 'ponder.anchors.transition.notice'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：总开关在哪，以及它和控制页那颗图标是同一个值。 */
+/** 第一章：總開關在哪，以及它和控制頁那顆圖示是同一個值。 */
 const enable: PonderSceneScript = {
     id: 'transition-settings-enable',
     titleKey: 'ponder.scenes.transitionSettingsEnable',
@@ -51,7 +51,7 @@ const enable: PonderSceneScript = {
     ],
 };
 
-/** 第二章：那枚徽章。选了不等于在跑。 */
+/** 第二章：那枚徽章。選了不等於在跑。 */
 const fallback: PonderSceneScript = {
     id: 'transition-settings-fallback',
     titleKey: 'ponder.scenes.transitionSettingsFallback',

@@ -48,7 +48,7 @@ const AppDialogs: React.FC<AppDialogsProps> = ({ model }) => {
             {wallpaperEntryConfirmDialog && <ConfirmDialog {...wallpaperEntryConfirmDialog} />}
             {/* The match window of a local song opened from the player (the cover tab's pencils, the command). */}
             <LocalSongEditHost />
-            {/* The performance check's offer on the first automix / 智能动感 switch-on, and its chosen settings. */}
+            {/* The performance check's offer on the first automix / 智慧動感 switch-on, and its chosen settings. */}
             <PerfCheckOffer />
             {/* A source Folia no longer ships: install its community-maintained third-party mod (opened by the start sequence). */}
             <ExternalSourcesPrompt />

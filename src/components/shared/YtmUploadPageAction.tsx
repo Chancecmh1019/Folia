@@ -1,7 +1,8 @@
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import type { TFunction } from 'i18next';
-import { openOutsideLink, opensThroughDesktopApp } from '../../utils/system/outsideLink';
+import { openUploadPlayer } from '../../services/onlineMusic/ytmUploadPage';
+import { opensThroughDesktopApp } from '../../utils/system/outsideLink';
 
 export function YtmUploadPageAction({ url, t }: { url: string; t: TFunction }) {
     const [failed, setFailed] = React.useState(false);
@@ -19,7 +20,7 @@ export function YtmUploadPageAction({ url, t }: { url: string; t: TFunction }) {
                     if (!opensThroughDesktopApp()) return;
                     event.preventDefault();
                     setFailed(false);
-                    void openOutsideLink(url).catch(() => setFailed(true));
+                    void openUploadPlayer(url).catch(() => setFailed(true));
                 }}
                 className="inline-flex shrink-0 items-center gap-1 rounded px-1 py-1 text-xs underline focus-visible:outline"
             >

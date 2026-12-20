@@ -13,7 +13,7 @@ import { O } from './options';
 import { applyImportedConfig, buildCurrentConfig, planConfigImport, type ExportThemeChoice } from './visualConfigTransfer';
 
 // src/components/modal/settings/pages/storage/ConfigTransferRows.tsx
-// The rows of the 备份与导入 group: copying the visual settings as a config code or as JSON, with
+// The rows of the 備份與匯入 group: copying the visual settings as a config code or as JSON, with
 // or without a theme, and pasting a config to take it over. A pasted config is first shown in the
 // import dialog, which lists what it would change; only what is picked there is applied. The web
 // build also has the OBS link here while its stage mode is on.

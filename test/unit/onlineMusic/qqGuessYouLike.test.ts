@@ -2,9 +2,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/onlineMusic/qqGuessYouLike.test.ts
-// 猜你喜欢作为 QQ 的额外电台：回包形状取自 qq-music-api 3.3.6 的 /user/guess-you-like/modes（primaryModes、scenes、
-// recommended，条目 { id, name, cover, poolId? }）与 /user/guess-you-like/tracks；编号与名字是虚构示例。
-// 经注册着的 QQ 音源模组跑（helpers/qqSource.ts），读到的是宿主的形状。
+// 猜您喜歡作為 QQ 的額外電臺：回包形狀取自 qq-music-api 3.3.6 的 /user/guess-you-like/modes（primaryModes、scenes、
+// recommended，條目 { id, name, cover, poolId? }）與 /user/guess-you-like/tracks；編號與名字是虛構示例。
+// 經註冊著的 QQ 音源模組跑（helpers/qqSource.ts），讀到的是宿主的形狀。
 
 const requestMock = vi.hoisted(() => vi.fn());
 const transportState = vi.hoisted(() => ({ hasSession: true }));
@@ -67,7 +67,7 @@ describe('QQ Guess You Like station', () => {
         expect(card.coverUrl).toContain('cover-album');
     });
 
-    // 卡片封面那一批先放一次；之后照官方 Android 的默认模式带 pool 1000 取。
+    // 卡片封面那一批先放一次；之後照官方 Android 的預設模式帶 pool 1000 取。
     it('plays the batch read for the cover first, once, when the card starts in the default mode', async () => {
         answer();
         await qq.recommendations!.getRecommendedCollections!(10);
@@ -152,7 +152,7 @@ describe('QQ Guess You Like station', () => {
             ['粤语', 'language'],
             ['新歌', 'qq-other'], ['经典再绎', 'qq-other'], ['音乐视频', 'qq-other'],
         ]);
-        // 行名是模组自己的文字。
+        // 行名是模組自己的文字。
         expect(catalog.categories.map(category => [category.id, category.labelKey])).toEqual([
             ['mood', 'folium-mod/qq:fm.category.mood'],
             ['activity', 'folium-mod/qq:fm.category.activity'],
@@ -174,7 +174,7 @@ describe('QQ Guess You Like station', () => {
         expect((await qq.recommendations!.getPersonalFmCatalog!(QQ_GUESS_YOU_LIKE_STATION)).modes).toHaveLength(4);
     });
 
-    // 默认模式照官方 Android 带 pool 1000（API 3.3.6 起有按 pool 取歌）。
+    // 預設模式照官方 Android 帶 pool 1000（API 3.3.6 起有按 pool 取歌）。
     it('reads a batch by the pool of the chosen mode, pool 1000 for the default mode', async () => {
         answer();
         expect((await qq.recommendations!.getPersonalFm!(station())).map(entry => entry.qqMid)).toEqual(['pool1000']);
@@ -211,7 +211,7 @@ describe('QQ Guess You Like station', () => {
 
     it('leaves the Personal FM with the default mode alone, on its own route', async () => {
         answer();
-        // 私人 FM 只有默认一种模式（模组不宣告 personalFmModes）。
+        // 私人 FM 只有預設一種模式（模組不宣告 personalFmModes）。
         expect(await qq.recommendations!.getPersonalFmCatalog!()).toMatchObject({ modes: [{ id: 'DEFAULT' }], scenes: [], categories: [] });
         expect((await qq.recommendations!.getPersonalFm!({ mode: 'EXPLORE', submode: null })).map(entry => entry.qqMid)).toEqual(['fm']);
         await expect(qq.recommendations!.getPersonalFmCatalog!('another-station')).rejects.toThrow('no such station');

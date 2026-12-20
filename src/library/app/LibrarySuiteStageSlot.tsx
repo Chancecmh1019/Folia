@@ -4,11 +4,11 @@ import type { ResolvedLibraryStage } from '../registry';
 import { useLibraryPlayerOcclusionReporter } from './useLibraryPlayerOcclusionReporter';
 
 // src/library/app/LibrarySuiteStageSlot.tsx
-// 集合宿主里 stage 的挂载位（B1）：只挂生效 suite 的 stage（registry.resolveLibraryStage 的结果），没有就什么都不渲染，
-// 也就不会触发任何 lazy chunk。Suspense 按 suite 加 key：换成另一套带 stage 的 suite 时重挂，同一套 suite 下
-// 打开 / 关闭集合（navigation 变化）只是换 props，不重挂。
-// B6b：reportPlayerOcclusion 由挂载位提供（见 useLibraryPlayerOcclusionReporter），挂载位卸载、换 suite 时自动复位；
-// reportPlayerBackdrop（透出画面的歌词 / 模糊）同一个持有者、同样复位。
+// 集合宿主裡 stage 的掛載位（B1）：只掛生效 suite 的 stage（registry.resolveLibraryStage 的結果），沒有就什麼都不渲染，
+// 也就不會觸發任何 lazy chunk。Suspense 按 suite 加 key：換成另一套帶 stage 的 suite 時重掛，同一套 suite 下
+// 開啟 / 關閉集合（navigation 變化）只是換 props，不重掛。
+// B6b：reportPlayerOcclusion 由掛載位提供（見 useLibraryPlayerOcclusionReporter），掛載位解除安裝、換 suite 時自動復位；
+// reportPlayerBackdrop（透出畫面的歌詞 / 模糊）同一個持有者、同樣復位。
 
 type LibrarySuiteStageSlotProps = Omit<LibrarySuiteStageProps, 'reportPlayerOcclusion' | 'reportPlayerBackdrop'> & {
     stage: ResolvedLibraryStage | null;
@@ -25,5 +25,5 @@ const LibrarySuiteStageSlot: React.FC<LibrarySuiteStageSlotProps> = ({ stage, ..
     );
 };
 
-// 宿主随首页数据频繁重渲染；props 不变时不必让整面墙跟着重渲染。
+// 宿主隨首頁資料頻繁重渲染；props 不變時不必讓整面牆跟著重渲染。
 export default React.memo(LibrarySuiteStageSlot);

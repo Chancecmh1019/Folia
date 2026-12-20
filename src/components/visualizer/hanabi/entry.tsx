@@ -20,7 +20,7 @@ export default defineVisualizer({
     labelFallback: '花火',
     previewSeed: 'hanabi',
     previewStartOffset: 0,
-    // 花火：一道升空尾迹，顶上开一朵花
+    // 花火：一道升空尾跡，頂上開一朵花
     glyph: (
         <>
             <path d="M12 21v-8" opacity="0.5" />
@@ -30,9 +30,9 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Hanabi',
         description: 'Switch to Hanabi visualizer',
-        keywords: ['hanabi', '花火', '烟花', 'fireworks', 'lyric pv', 'anime pv'],
+        keywords: ['hanabi', '花火', '煙花', 'fireworks', 'lyric pv', 'anime pv'],
     },
-    // 智能动感模式: beat_this' beat list schedules shells that burst on the beats, and the beat envelopes
+    // 智慧動感模式: beat_this' beat list schedules shells that burst on the beats, and the beat envelopes
     // punch the whole scene (hanabiBeatFx.ts).
     beatEffects: [
         {

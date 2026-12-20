@@ -3,16 +3,16 @@ import type { CollectionResource } from '../../shared/resource.contract';
 import { createResourceRegistry, type ResourceRegistry, type ResourceRegistryOptions } from '../../shared/resourceRegistry.service';
 
 // src/library/core/collection/resource/collectionResourceRegistry.service.ts
-// 资源的生命周期：谁在用、什么时候停、什么时候可以复用。
+// 資源的生命週期：誰在用、什麼時候停、什麼時候可以複用。
 //
-// - peekOrCreate 在渲染期调用，只创建对象、不发请求（请求由 ensure 触发）；
-// - retain 在 effect 里调用并返回释放函数。StrictMode 会同步地「挂载 → 卸载 → 挂载」，
-//   所以释放后先等一个宽限期，期间重新 retain 就什么都不发生，不会重复请求；
-// - 只被 peek、一直没被 retain 的实例（渲染被丢弃）过一段时间后销毁；
-// - 最后一个使用者离开后资源先暂停；能复用的在线资源放进一个有界的 LRU，其余直接销毁。
-//   复用与否由资源自己判断（版本相同、快照有效或无版本集合仍在短时复用期内、已加载完或中断），
-//   所以复用不会绕过原先「重进时按曲目更新时间或内存复用时限校验缓存」的规则。
-// P4.1 起机制本身挪到 resourceRegistry（歌手资源共用），这里只定「只有在线资源进 LRU」。
+// - peekOrCreate 在渲染期呼叫，只建立物件、不發請求（請求由 ensure 觸發）；
+// - retain 在 effect 裡呼叫並返回釋放函式。StrictMode 會同步地「掛載 → 解除安裝 → 掛載」，
+//   所以釋放後先等一個寬限期，期間重新 retain 就什麼都不發生，不會重複請求；
+// - 只被 peek、一直沒被 retain 的例項（渲染被丟棄）過一段時間後銷燬；
+// - 最後一個使用者離開後資源先暫停；能複用的線上資源放進一個有界的 LRU，其餘直接銷燬。
+//   複用與否由資源自己判斷（版本相同、快照有效或無版本集合仍在短時複用期內、已載入完或中斷），
+//   所以複用不會繞過原先「重進時按曲目更新時間或記憶體複用時限校驗快取」的規則。
+// P4.1 起機制本身挪到 resourceRegistry（歌手資源共用），這裡只定「只有在線資源進 LRU」。
 
 export type CollectionResourceRegistryOptions = ResourceRegistryOptions;
 
@@ -25,5 +25,5 @@ export const createCollectionResourceRegistry = (
     retainable: resource => resource.kind === 'online',
 });
 
-/** 应用里共用的那一个。 */
+/** 應用裡共用的那一個。 */
 export const collectionResourceRegistry = createCollectionResourceRegistry();

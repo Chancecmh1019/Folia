@@ -27,10 +27,10 @@ describe('online catalog references', () => {
     });
 });
 
-// #1058：专辑页头的歌手只有真能打开的才可点；各平台拿不到真实 id 时填的占位 id 不当真。
+// #1058：專輯頁頭的歌手只有真能開啟的才可點；各平臺拿不到真實 id 時填的佔位 id 不當真。
 describe('collection artist catalog ids', () => {
     it('opens a provider that keeps catalog refs only through its ref', () => {
-        // QQ 用 catalogRef；没有 mid 的歌手拿下标当 id。
+        // QQ 用 catalogRef；沒有 mid 的歌手拿下標當 id。
         expect(resolveCollectionArtistCatalogId('qq', { id: 'mid', catalogRef: { providerId: 'qq', kind: 'artist', id: 'mid' } })).toBe('mid');
         expect(resolveCollectionArtistCatalogId('qq', { id: 1 })).toBeUndefined();
         expect(resolveCollectionArtistCatalogId('kugou', { id: 'kugou-artist-0-Name' })).toBeUndefined();

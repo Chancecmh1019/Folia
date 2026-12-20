@@ -5,19 +5,19 @@ import '../../dev/probes/homeBehavior/probeApi';
 
 // test/component/foliumHomeTabs.spec.ts
 // Real Home adapters in both suites: owned page lifecycle, full-size layout, and ShadowRoot input isolation.
-// 另外：页头原生页签走首页 surface 的页签句柄（Bravais 收起搜索框）、集合 / 目录图开着时打开的页面画在最上面、
-// 页内 Tab 只在越过首尾时才绕回。
-// 再有：页面开着时显式打开集合会关掉页面、页面不从别的接管键盘的窗口里抢焦点、Bravais 的 F6 在页面里接着循环、
-// TUI 下命令面板重选当前页签也能关掉页面。
-// 首页两级页签之后：两级页签的 suite（网格、Bravais）里，模组页面的页头列的是一级的组（data-home-group：Folia、当前在线
-// 音源、本地、Navidrome），点一个组去它记住的那一页；Bravais 缝里一级那一排同样是组（data-bravais-tab）。Tab / F6 仍按
-// 「页」一个个轮，第一页是 Folia。
+// 另外：頁頭原生頁籤走首頁 surface 的頁籤控制程式碼（Bravais 收起搜尋框）、集合 / 目錄圖開著時開啟的頁面畫在最上面、
+// 頁內 Tab 只在越過首尾時才繞回。
+// 再有：頁面開著時顯式開啟集合會關掉頁面、頁面不從別的接管鍵盤的窗口裡搶焦點、Bravais 的 F6 在頁面裡接著迴圈、
+// TUI 下命令面板重選當前頁籤也能關掉頁面。
+// 首頁兩級頁籤之後：兩級頁籤的 suite（網格、Bravais）裡，模組頁面的頁頭列的是一級的組（data-home-group：Folia、當前線上
+// 音源、本地、Navidrome），點一個組去它記住的那一頁；Bravais 縫裡一級那一排同樣是組（data-bravais-tab）。Tab / F6 仍按
+// 「頁」一個個輪，第一頁是 Folia。
 
 type HomeTabWindow = Window & {
     __homeTabTest: { mounts: number; cleanups: number; unregister: () => void };
 };
 
-/** Bravais 首页缝里的全局搜索框开没开；open 给了就先把它设成这个值。 */
+/** Bravais 首頁縫裡的全域性搜尋框開沒開；open 給了就先把它設成這個值。 */
 const bravaisSearchOpen = (page: Page, open?: boolean) => page.evaluate(async value => {
     const storePath = '/src/library/suites/bravais/bravaisHomeUiStore.ts';
     const { setBravaisSearchOpen, useBravaisHomeUiStore } = await import(storePath);
@@ -25,14 +25,14 @@ const bravaisSearchOpen = (page: Page, open?: boolean) => page.evaluate(async va
     return useBravaisHomeUiStore.getState().searchOpen as boolean;
 }, open);
 
-/** 与 ui.openHomeTab 一样从模组那边打开页面（不经首页上的入口）。 */
+/** 與 ui.openHomeTab 一樣從模組那邊開啟頁面（不經首頁上的入口）。 */
 const openPageFromMod = (page: Page, id = 'home-test:messages') => page.evaluate(async value => {
     const registryPath = '/src/mods/folium/registries/homeTabs.ts';
     const { selectFoliumHomeTab } = await import(registryPath);
     return selectFoliumHomeTab(value) as boolean;
 }, id);
 
-/** 第二个模组页面（同一个模组；id 排在 messages 后面）。 */
+/** 第二個模組頁面（同一個模組；id 排在 messages 後面）。 */
 const registerSecondPage = (page: Page) => page.evaluate(async () => {
     const registryPath = '/src/mods/folium/registries/homeTabs.ts';
     const { homeTabsRegistry } = await import(registryPath);
@@ -83,7 +83,7 @@ for (const suite of ['grid', 'bravais'] as const) {
         const box = (await host.boundingBox())!;
         expect(box.width).toBeGreaterThan(1000);
         expect(box.height).toBeGreaterThan(800);
-        // 桌面版自绘标题栏的拖拽区占窗口最上面 32px（AppShell 的 h-8）：返回按钮与页签整块都要在它下面才点得到。
+        // 桌面版自繪標題欄的拖拽區佔視窗最上面 32px（AppShell 的 h-8）：返回按鈕與頁籤整塊都要在它下面才點得到。
         for (const control of [homePage.getByRole('button', { name: 'Back to library' }), homePage.getByRole('navigation')]) {
             expect((await control.boundingBox())!.y).toBeGreaterThanOrEqual(32);
         }
@@ -101,7 +101,7 @@ for (const suite of ['grid', 'bravais'] as const) {
         expect(await page.evaluate(() => window.__homeProbe!.tab())).toBe(nativeTab);
         await expect(homePage).toBeVisible();
         // Native navigation still wins when it reselects the same source tab.
-        // 首页 surface 挂着：命令交给它的页签句柄，宿主那一支（selectHomeViewTab）不该被用到。
+        // 首頁 surface 掛著：命令交給它的頁籤控制程式碼，宿主那一支（selectHomeViewTab）不該被用到。
         await page.evaluate(async key => {
             const factoryPath = '/src/components/command-palette/commandFactories.ts';
             const { createHomeTabCommand } = await import(factoryPath);
@@ -113,9 +113,9 @@ for (const suite of ['grid', 'bravais'] as const) {
         await expect(homePage).toHaveCount(0);
         await entry.click();
         await expect(homePage.getByText('Owned message page')).toBeVisible();
-        // 页头的原生页签走首页 surface 的页签句柄，而不是直接写 homeViewTab：Bravais 选页签时收起缝里的搜索框，
-        // 这一步不能被绕过（直接写 homeViewTab 时搜索框会一直开着）。
-        // 两级页签的首页，页头列的是一级的组：四个组都在，点「本地」去它那一页。
+        // 頁頭的原生頁籤走首頁 surface 的頁籤控制程式碼，而不是直接寫 homeViewTab：Bravais 選頁籤時收起縫裡的搜尋框，
+        // 這一步不能被繞過（直接寫 homeViewTab 時搜尋框會一直開著）。
+        // 兩級頁籤的首頁，頁頭列的是一級的組：四個組都在，點「本地」去它那一頁。
         await expect(homePage.getByRole('navigation').locator('[data-home-group]')).toHaveCount(4);
         expect(await homePage.getByRole('navigation').locator('[data-home-group]').evaluateAll(
             buttons => buttons.map(button => (button as HTMLElement).dataset.homeGroup),
@@ -138,7 +138,7 @@ test('Grid Tab and Shift+Tab reach contributed pages and then leave native cycli
     await expect.poll(() => page.evaluate(() => window.__homeProbe?.ready() ?? false)).toBe(true);
     await registerPage(page);
     const nativeRoot = page.locator('[data-ponder-page-scope="grid-page"]');
-    // 歌单是在线组的二级页签（顶部胶囊正下方的小胶囊里，role=tab）；点它只是把焦点放进原生首页。
+    // 歌單是線上組的二級頁籤（頂部膠囊正下方的小膠囊裡，role=tab）；點它只是把焦點放進原生首頁。
     await nativeRoot.getByRole('tab', { name: 'Playlists', exact: true }).click();
     expect(await page.evaluate(() => window.__homeProbe!.tab())).toBe('playlist');
     const homePage = page.locator('[data-folium-home-page="home-test:messages"]');
@@ -148,7 +148,7 @@ test('Grid Tab and Shift+Tab reach contributed pages and then leave native cycli
     await page.keyboard.press('Tab');
     await expect(homePage.getByRole('textbox', { name: 'Message draft' })).toBeFocused();
     expect(await page.evaluate(() => window.__homeProbe!.tab())).toBe(nativeTab);
-    // 页头列的是一级的组。回到第一页（Folia），Shift+Tab 从第一页绕到排在最后的模组页面。
+    // 頁頭列的是一級的組。回到第一頁（Folia），Shift+Tab 從第一頁繞到排在最後的模組頁面。
     await homePage.locator('[data-home-group="folia"]').click();
     await expect(homePage).toHaveCount(0);
     expect(await page.evaluate(() => window.__homeProbe!.tab())).toBe('folia');
@@ -168,14 +168,14 @@ test('page focus wraps inside the page through the ShadowRoot and returns to the
     const back = homePage.getByRole('button', { name: 'Back to library' });
     const action = homePage.getByRole('button', { name: 'Draft action' });
     await expect(homePage.getByRole('button', { name: 'Home Messages', exact: true })).toBeFocused();
-    // 模组 ShadowRoot 里的最后一个控件按 Tab 回到页头第一个，页头第一个按 Shift+Tab 回到它；焦点不漏到 inert 的原生首页。
+    // 模組 ShadowRoot 裡的最後一個控制元件按 Tab 回到頁頭第一個，頁頭第一個按 Shift+Tab 回到它；焦點不漏到 inert 的原生首頁。
     await action.focus();
     await page.keyboard.press('Tab');
     await expect(back).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(action).toBeFocused();
-    // 模组把焦点放在页面中段 tabindex=-1 的元素上（常见的焦点管理写法）：Tab 照浏览器的顺序走到紧随其后的控件，
-    // 不跳回页首；Shift+Tab 也照常回到它前面的页签。
+    // 模組把焦點放在頁面中段 tabindex=-1 的元素上（常見的焦點管理寫法）：Tab 照瀏覽器的順序走到緊隨其後的控制元件，
+    // 不跳回頁首；Shift+Tab 也照常回到它前面的頁籤。
     const heading = homePage.getByRole('heading', { name: 'Owned message page' });
     const focusHeading = () => heading.evaluate(element => { (element as HTMLElement).tabIndex = -1; (element as HTMLElement).focus(); });
     await focusHeading();
@@ -196,14 +196,14 @@ test('grid: a page opened over an open collection or the directory map is drawn 
     await registerPage(page);
     const homePage = page.locator('[data-folium-home-page="home-test:messages"]');
     const back = homePage.getByRole('button', { name: 'Back to library' });
-    // 与 ui.openHomeTab 一样从模组那边打开（不经首页上的页签）：集合 / 目录图开着时也能开，它们不会被关掉。
+    // 與 ui.openHomeTab 一樣從模組那邊開啟（不經首頁上的頁籤）：集合 / 目錄圖開著時也能開，它們不會被關掉。
     const openFromMod = () => page.evaluate(async () => {
         const registryPath = '/src/mods/folium/registries/homeTabs.ts';
         const { selectFoliumHomeTab } = await import(registryPath);
         return selectFoliumHomeTab('home-test:messages') as boolean;
     });
-    // 页面是不是画在最上面。inert 的子树不参与命中测试（HTML 规范按 pointer-events: none 处理），盖在页面上面的
-    // 集合层也会被「点穿」、照样点得到返回按钮，所以先摘掉原生首页那一层的 inert 再量，量完放回。
+    // 頁面是不是畫在最上面。inert 的子樹不參與命中測試（HTML 規範按 pointer-events: none 處理），蓋在頁面上面的
+    // 集合層也會被「點穿」、照樣點得到返回按鈕，所以先摘掉原生首頁那一層的 inert 再量，量完放回。
     const pageOnTop = () => back.evaluate(button => {
         const section = button.closest('[data-folium-home-page]')!;
         const layer = section.parentElement!.querySelector<HTMLElement>(':scope > [inert]')!;
@@ -255,10 +255,10 @@ test('bravais: F6 includes contributed pages and aria-selected follows the open 
     const entry = seam.locator('[data-bravais-tab="home-test:messages"]');
     const selected = seam.locator('[data-bravais-tab][aria-selected="true"]');
     await expect(entry).toHaveAttribute('aria-selected', 'false');
-    // 一级那一排是组：歌单页在在线组里。
+    // 一級那一排是組：歌單頁在線上組裡。
     await expect(seam.locator('[data-bravais-tab="online"]')).toHaveAttribute('aria-selected', 'true');
     await expect(selected).toHaveCount(1);
-    // F6 按页轮，第一页是 Folia：先到 Folia。
+    // F6 按頁輪，第一頁是 Folia：先到 Folia。
     await seam.locator('[data-bravais-tab="folia"]').click();
     await expect(stage).toHaveAttribute('data-bravais-layer', 'home:folia');
     await settled();
@@ -285,26 +285,26 @@ test('bravais: F6 includes contributed pages and aria-selected follows the open 
     await expect(seam.locator('[data-bravais-tab="navidrome"]')).toHaveAttribute('aria-selected', 'false');
     expect(await page.evaluate(() => window.__homeProbe!.tab())).toBe('navidrome');
 
-    // 进了页面之后 F6 接着循环：墙的按键监听让出了，页面经首页 surface 的页签句柄转交。
+    // 進了頁面之後 F6 接著迴圈：牆的按鍵監聽讓出了，頁面經首頁 surface 的頁籤控制程式碼轉交。
     await registerSecondPage(page);
     const messagesTab = homePage.getByRole('button', { name: 'Home Messages', exact: true });
     const notesPage = page.locator('[data-folium-home-page="home-test:notes"]');
-    // 在模组的输入框里按的不接（与缝里的过滤框一样）。
+    // 在模組的輸入框裡按的不接（與縫裡的過濾框一樣）。
     await homePage.getByRole('textbox', { name: 'Message draft' }).press('F6');
     await expect(homePage).toBeVisible();
-    // 下一个模组页面：页面换成它，焦点跟到它的页签上。
+    // 下一個模組頁面：頁面換成它，焦點跟到它的頁簽上。
     await messagesTab.press('F6');
     await expect(notesPage.getByText('Owned notes page')).toBeVisible();
     await expect(notesPage.getByRole('button', { name: 'Home Notes', exact: true })).toBeFocused();
     await expect(seam.locator('[data-bravais-tab="home-test:notes"]')).toHaveAttribute('aria-selected', 'true');
-    // 最后一个模组页面再按 F6：绕回第一个原生页签（Folia），页面关掉。
+    // 最後一個模組頁面再按 F6：繞回第一個原生頁籤（Folia），頁面關掉。
     await page.keyboard.press('F6');
     await expect(page.locator('[data-folium-home-page]')).toHaveCount(0);
     await expect(seam.locator('[data-bravais-tab="folia"]')).toHaveAttribute('aria-selected', 'true');
     expect(await page.evaluate(() => window.__homeProbe!.tab())).toBe('folia');
     await expect(stage).toHaveAttribute('data-bravais-layer', 'home:folia');
     await settled();
-    // Shift+F6 反方向：从第一个原生页签绕到最后一个模组页面，再往前是前一个模组页面，再往前回到最后一个原生页签。
+    // Shift+F6 反方向：從第一個原生頁籤繞到最後一個模組頁面，再往前是前一個模組頁面，再往前回到最後一個原生頁籤。
     await page.keyboard.press('Shift+F6');
     await expect(notesPage.getByText('Owned notes page')).toBeVisible();
     await page.keyboard.press('Shift+F6');
@@ -319,7 +319,7 @@ test('grid: explicitly opening a collection while a page is open closes the page
     await mount('homeBehavior');
     await expect.poll(() => page.evaluate(() => window.__homeProbe?.ready() ?? false)).toBe(true);
     await registerPage(page);
-    // 主窗口的 bootstrap 装的规则（探针不经 bootstrap，这里照样装上）。
+    // 主視窗的 bootstrap 裝的規則（探針不經 bootstrap，這裡照樣裝上）。
     await page.evaluate(async () => {
         const dismissalPath = '/src/components/app/home/foliumHomePageDismissal.ts';
         const { installFoliumHomePageDismissal } = await import(dismissalPath);
@@ -327,7 +327,7 @@ test('grid: explicitly opening a collection while a page is open closes the page
     });
     type SavedWindow = Window & { __savedCollection?: unknown };
     const collection = page.locator('[data-library-surface="collection"]');
-    // 先照常打开一次拿到真实的集合描述，再关掉。
+    // 先照常開啟一次拿到真實的集合描述，再關掉。
     await expect.poll(() => page.evaluate(() => window.__homeProbe!.open('owned'))).toBe(true);
     await expect(collection).toBeVisible();
     await page.evaluate(async () => {
@@ -341,7 +341,7 @@ test('grid: explicitly opening a collection while a page is open closes the page
     const homePage = page.locator('[data-folium-home-page="home-test:messages"]');
     expect(await openPageFromMod(page)).toBe(true);
     await expect(homePage.getByText('Owned message page')).toBeVisible();
-    // 与播放页面板、搜索结果里点专辑一样：navigateToCollection 在导航 store 上打开一个根集合。
+    // 與播放頁面板、搜尋結果裡點專輯一樣：navigateToCollection 在導航 store 上開啟一個根集合。
     await page.evaluate(async () => {
         const storePath = '/src/stores/useCollectionNavigationStore.ts';
         const { useCollectionNavigationStore } = await import(storePath);
@@ -358,7 +358,7 @@ test('a page opened from inside another keyboard window leaves focus there until
     await mount('homeBehavior');
     await expect.poll(() => page.evaluate(() => window.__homeProbe?.ready() ?? false)).toBe(true);
     await registerPage(page);
-    // 设置弹窗的替身：接管键盘的窗口，Esc 的监听挂在 window 的冒泡阶段（与 SettingsModal 一样），收到就关掉自己。
+    // 設定彈窗的替身：接管鍵盤的視窗，Esc 的監聽掛在 window 的冒泡階段（與 SettingsModal 一樣），收到就關掉自己。
     type EscapeWindow = Window & { __escapes: number };
     await page.evaluate(() => {
         const modal = document.createElement('div');
@@ -378,12 +378,12 @@ test('a page opened from inside another keyboard window leaves focus there until
     });
     const run = page.getByRole('button', { name: 'Run mod command' });
     await run.focus();
-    // 弹窗里运行一个会打开首页页面的模组命令：页面开在弹窗后面，焦点留在弹窗里。
+    // 彈窗裡執行一個會開啟首頁頁面的模組命令：頁面開在彈窗後面，焦點留在彈窗裡。
     expect(await openPageFromMod(page)).toBe(true);
     const homePage = page.locator('[data-folium-home-page="home-test:messages"]');
     await expect(homePage.getByText('Owned message page')).toBeVisible();
     await expect(run).toBeFocused();
-    // Esc 照常到达弹窗的监听（没被页面拦下），弹窗关掉；焦点空出来之后交给页面的当前页签。
+    // Esc 照常到達彈窗的監聽（沒被頁面攔下），彈窗關掉；焦點空出來之後交給頁面的當前頁籤。
     await page.keyboard.press('Escape');
     expect(await page.evaluate(() => (window as unknown as EscapeWindow).__escapes)).toBe(1);
     await expect(page.locator('#stand-in-settings')).toHaveCount(0);
@@ -396,12 +396,12 @@ test('tui: reselecting the current native tab from the palette closes a page the
     await expect.poll(() => page.evaluate(() => window.__homeProbe?.ready() ?? false)).toBe(true);
     await page.evaluate(() => window.__homeProbe!.setSuite('tui'));
     await registerPage(page);
-    // TUI 不画入口，页面只能由模组打开；它照样盖在 TUI 首页上。
+    // TUI 不畫入口，頁面只能由模組開啟；它照樣蓋在 TUI 首頁上。
     expect(await openPageFromMod(page)).toBe(true);
     const homePage = page.locator('[data-folium-home-page="home-test:messages"]');
     await expect(homePage.getByText('Owned message page')).toBeVisible();
     const nativeTab = await page.evaluate(() => window.__homeProbe!.tab());
-    // 命令面板重选当前页签：TUI 的页签句柄照契约通知宿主（onNativeTabSelected），homeViewTab 不变也能关掉页面。
+    // 命令面板重選當前頁籤：TUI 的頁籤控制程式碼照契約通知宿主（onNativeTabSelected），homeViewTab 不變也能關掉頁面。
     expect(await page.evaluate(async key => {
         const factoryPath = '/src/components/command-palette/commandFactories.ts';
         const surfacePath = '/src/library/core/home/useLibraryHomeSurfaceStore.ts';
@@ -422,7 +422,7 @@ test('the Home shell does not re-render for native tab changes while no page is 
     await mount('homeBehavior');
     await expect.poll(() => page.evaluate(() => window.__homeProbe?.ready() ?? false)).toBe(true);
     type CountWindow = Window & { __renderCounts?: Record<string, number> };
-    // 一个窗口里 Home 渲染了几次（src/dev/renderCount 的探针；arm 之后才计数）。write 为空时是对照窗口。
+    // 一個窗口裡 Home 渲染了幾次（src/dev/renderCount 的探針；arm 之後才計數）。write 為空時是對照視窗。
     const homeRenders = (tab: string | null) => page.evaluate(async key => {
         const searchPath = '/src/stores/useSearchNavigationStore.ts';
         const { useSearchNavigationStore } = await import(searchPath);
@@ -431,11 +431,11 @@ test('the Home shell does not re-render for native tab changes while no page is 
         await new Promise(resolve => setTimeout(resolve, 400));
         return (window as CountWindow).__renderCounts?.Home ?? 0;
     }, tab);
-    // 先等首页静下来（账户、本地曲库种子的异步更新会经首页模型让 Home 重渲染，与要量的写入无关）。
+    // 先等首頁靜下來（賬戶、本地曲庫種子的非同步更新會經首頁模型讓 Home 重渲染，與要量的寫入無關）。
     await expect.poll(() => homeRenders(null), { timeout: 15_000 }).toBe(0);
     expect(await homeRenders('albums')).toBe(0);
     expect(await page.evaluate(() => window.__homeProbe!.tab())).toBe('albums');
-    // 装了模组、页面没开时也一样：外壳只订阅注册表条目与选中态。
+    // 裝了模組、頁面沒開時也一樣：外殼只訂閱登入檔條目與選中態。
     await registerPage(page);
     await expect.poll(() => homeRenders(null), { timeout: 15_000 }).toBe(0);
     expect(await homeRenders('local')).toBe(0);

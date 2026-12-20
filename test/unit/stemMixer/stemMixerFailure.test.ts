@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { stemMixerFailureFinal, stemMixerFailureOf } from '@/services/stemMixer/stemMixerFailure';
 
 // test/unit/stemMixer/stemMixerFailure.test.ts
-// Why 分轨调音台 did not separate a track, as the effects window says it: what the reader noted wins
+// Why 分軌調音臺 did not separate a track, as the effects window says it: what the reader noted wins
 // for a task that never started; a decoded track whose run stopped while the task waited is the GPU's,
 // not a decode; part way, the player refusing a chunk is the player's. A clip or an undecodable file
 // is not retried by itself.

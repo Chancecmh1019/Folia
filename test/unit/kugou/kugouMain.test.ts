@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/kugou/kugouMain.test.ts
-// 酷狗音源模组的 main 入口（sources/kugou/main/index.ts）：迁之前 main.cjs 里的桥、kugou-api-request 通道与 CORS 名单，
-// 现在接在宿主给的 api.* 上。这里用一个替身 api 驱动它，KuGouMusicApi 换成假的包（vi.mock），不问酷狗。
-// 桥本身（会话、凭据、设备号）在 test/unit/electron/kugouApiBridge.test.ts。
+// 酷狗音源模組的 main 入口（sources/kugou/main/index.ts）：遷之前 main.cjs 裡的橋、kugou-api-request 通道與 CORS 名單，
+// 現在接在宿主給的 api.* 上。這裡用一個替身 api 驅動它，KuGouMusicApi 換成假的包（vi.mock），不問酷狗。
+// 橋本身（會話、憑據、裝置號）在 test/unit/electron/kugouApiBridge.test.ts。
 
 // What `import('kugoumusicapi')` gives the next launch: this package, or a load failure while it is null. vi.doMock
 // with vi.resetModules each launch, so every launch loads the package anew.

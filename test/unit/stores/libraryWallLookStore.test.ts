@@ -13,8 +13,8 @@ import {
 import type { useLibraryWallLookStore as StoreHook } from '@/stores/useLibraryWallLookStore';
 
 // test/unit/stores/libraryWallLookStore.test.ts
-// bravais 透光偏好（B6b②）：取值规则（三档、窗数 1–6 的钳制、百分比标注）与 store 的默认值、持久化、
-// 非法 / 越界存储值、存储不可用时的容错；集合叠页边开关（默认开）。store 在 import 时读存储，所以每个用例重新 import 一份。
+// bravais 透光偏好（B6b②）：取值規則（三檔、窗數 1–6 的鉗制、百分比標註）與 store 的預設值、持久化、
+// 非法 / 越界儲存值、儲存不可用時的容錯；集合疊頁邊開關（預設開）。store 在 import 時讀儲存，所以每個用例重新 import 一份。
 
 const LOOK_KEY = 'library_wall_look';
 const WINDOWS_KEY = 'library_wall_windows_per_block';
@@ -31,7 +31,7 @@ type StorageOptions = { throwOnGet?: boolean; throwOnSet?: boolean; noWindow?: b
 
 let storage: Map<string, string>;
 
-/** 按给定的存储内容「重启」一次：重新 import store。 */
+/** 按給定的儲存內容「重啟」一次：重新 import store。 */
 const loadStore = async (initial: Record<string, string> = {}, options: StorageOptions = {}): Promise<typeof StoreHook> => {
     vi.resetModules();
     storage = new Map(Object.entries(initial));
@@ -203,7 +203,7 @@ describe('useLibraryWallLookStore', () => {
         const restarted = await loadStore(Object.fromEntries(storage));
         expect(restarted.getState().collectionStackEdges).toBe(false);
 
-        // 只认 'false' 为关；读不到或别的值按默认（开）。
+        // 只認 'false' 為關；讀不到或別的值按預設（開）。
         expect((await loadStore({ [STACK_EDGES_KEY]: 'nope' })).getState().collectionStackEdges).toBe(true);
         expect((await loadStore({ [STACK_EDGES_KEY]: 'false' }, { throwOnGet: true })).getState().collectionStackEdges).toBe(true);
     });
@@ -218,7 +218,7 @@ describe('useLibraryWallLookStore', () => {
         const restarted = await loadStore(Object.fromEntries(storage));
         expect(restarted.getState().collectionTilt).toBe(false);
 
-        // 只认 'false' 为关；读不到或别的值按默认（开）。
+        // 只認 'false' 為關；讀不到或別的值按預設（開）。
         expect((await loadStore({ [COLLECTION_TILT_KEY]: 'nope' })).getState().collectionTilt).toBe(true);
         expect((await loadStore({ [COLLECTION_TILT_KEY]: 'false' }, { throwOnGet: true })).getState().collectionTilt).toBe(true);
     });
@@ -233,13 +233,13 @@ describe('useLibraryWallLookStore', () => {
         const restarted = await loadStore(Object.fromEntries(storage));
         expect(restarted.getState().homeFinite).toBe(true);
 
-        // 只认 'true' 为开；读不到或别的值按默认（关）。
+        // 只認 'true' 為開；讀不到或別的值按預設（關）。
         expect((await loadStore({ [HOME_FINITE_KEY]: 'yes' })).getState().homeFinite).toBe(false);
         expect((await loadStore({ [HOME_FINITE_KEY]: 'true' }, { throwOnGet: true })).getState().homeFinite).toBe(false);
     });
 
-    // 2026-10-09：信息条的材质与墙后的画面。信息条始终透明默认开（用户定，只认 'false' 为关）；歌词 / 模糊默认关、
-    // 只认 'true'；预设默认主题纸色，非法值回默认。
+    // 2026-10-09：資訊條的材質與牆後的畫面。資訊條始終透明預設開（使用者定，只認 'false' 為關）；歌詞 / 模糊預設關、
+    // 只認 'true'；預設預設主題紙色，非法值回預設。
     it('keeps the info strip clear and the backdrop plain by default, and persists the changes', async () => {
         const store = await loadStore();
         expect(store.getState()).toMatchObject({ seamClear: true, seamStyle: 'paper', backdropLyrics: false, backdropBlur: false });
@@ -259,7 +259,7 @@ describe('useLibraryWallLookStore', () => {
         const restarted = await loadStore(Object.fromEntries(storage));
         expect(restarted.getState()).toMatchObject({ seamClear: true, seamStyle: 'black', backdropLyrics: true, backdropBlur: true });
 
-        // 非法预设回默认后再写；透明只认 'false' 为关，读不到也按默认开。
+        // 非法預設回預設後再寫；透明只認 'false' 為關，讀不到也按預設開。
         restarted.getState().setSeamStyle('neon' as never);
         expect(storage.get(SEAM_STYLE_KEY)).toBe('paper');
         expect((await loadStore({ [SEAM_STYLE_KEY]: 'Dots', [SEAM_CLEAR_KEY]: 'yes' })).getState()).toMatchObject({ seamStyle: 'paper', seamClear: true });
@@ -268,7 +268,7 @@ describe('useLibraryWallLookStore', () => {
         expect((await loadStore({ [BACKDROP_BLUR_KEY]: 'true' }, { throwOnGet: true })).getState().backdropBlur).toBe(false);
     });
 
-    // 信息条方向：默认自动（按视口形状）；三个取值以外的回默认后再写，读不到也按默认。
+    // 資訊條方向：預設自動（按視口形狀）；三個取值以外的回預設後再寫，讀不到也按預設。
     it('opens the info strip by the screen shape by default and persists a fixed direction', async () => {
         const store = await loadStore();
         expect(store.getState().seamDirection).toBe('auto');

@@ -17,7 +17,7 @@ export interface PendoloClockworkFrameInput extends PendoloClockworkLayout {
     phase: number;
     bassOscillation: number;
     secondGearAngle: number;
-    /** 智能动感模式's turn of the transmission gear on the beats, added to its usual one; absent or 0 otherwise. */
+    /** 智慧動感模式's turn of the transmission gear on the beats, added to its usual one; absent or 0 otherwise. */
     transBeatAngle?: number;
     primaryTextColor: string;
     accentTextColor: string;
@@ -27,17 +27,17 @@ export interface PendoloClockworkFrameInput extends PendoloClockworkLayout {
     showCover: boolean;
     coverImage: CanvasImageSource | null;
     /**
-     * 表盘平面到屏幕的 3x3 投影（相对轮心，行主序，pendoloDialProjection.ts），镜像或倾斜时才有；
-     * 没有时按原来的方式画。
+     * 錶盤平面到螢幕的 3x3 投影（相對輪心，行主序，pendoloDialProjection.ts），映象或傾斜時才有；
+     * 沒有時按原來的方式畫。
      */
     projection?: Float32Array | null;
-    /** 投影是不是带透视（倾斜不为 0）；false 时它是仿射的（只有镜像）。 */
+    /** 投影是不是帶透視（傾斜不為 0）；false 時它是仿射的（只有映象）。 */
     projectionPerspective?: boolean;
-    /** 歌词左右镜像：投影里已经翻过，封面贴图要再翻回来，字才不是反的。 */
+    /** 歌詞左右映象：投影裡已經翻過，封面貼圖要再翻回來，字才不是反的。 */
     mirrored?: boolean;
     /**
-     * 分层视差：各层高度（轮盘半径的比例）乘上它就是 CSS px；只在倾斜时大于 0。`parallaxLift` 和
-     * `parallaxInvFocal` 是投影的抬高方向与 1/视距（pendoloDialProjection.ts）。
+     * 分層視差：各層高度（輪盤半徑的比例）乘上它就是 CSS px；只在傾斜時大於 0。`parallaxLift` 和
+     * `parallaxInvFocal` 是投影的抬高方向與 1/視距（pendoloDialProjection.ts）。
      */
     parallaxScalePx?: number;
     parallaxLift?: [number, number, number];
@@ -163,10 +163,10 @@ export const resolvePendoloClockworkBox = (
     mirrored = false,
     tilted = false,
 ): PendoloClockworkBox => {
-    // 倾斜时近侧被透视放大、可能伸到圆外，盒子直接取整个视口
+    // 傾斜時近側被透視放大、可能伸到圓外，盒子直接取整個視口
     if (tilted) return { left: 0, top: 0, width: Math.max(0, viewportWidth), height: Math.max(0, viewportHeight) };
     const reach = resolveClockworkReach(baseRadius, hasCenterGradient);
-    // 焦点轴的箭头伸向歌词那一侧，镜像时那一侧在左
+    // 焦點軸的箭頭伸向歌詞那一側，映象時那一側在左
     const sideReach = Math.max(reach, lyricRingRadius + 16);
     const left = Math.max(0, Math.floor(centerX - (mirrored ? sideReach : reach)));
     const top = Math.max(0, Math.floor(centerY - reach));

@@ -16,8 +16,8 @@ import {
 import { buildFoliaHomeGroups, resolveFoliaHomeActions } from '@/library/core/home/foliaHomeModel';
 
 // test/unit/library/core/localHomeModel.test.ts
-// 本地页签的模型（原 localGrid3DModel 与 LocalGrid3DView 里的 section / 卡片 / 动作）：注入的封面解析、
-// 虚拟「全部歌曲」、section 定义与 activeRow 映射、卡片带歌曲 id 与 isVirtual、批量 section、三个导入动作的状态。
+// 本地頁籤的模型（原 localGrid3DModel 與 LocalGrid3DView 裡的 section / 卡片 / 動作）：注入的封面解析、
+// 虛擬「全部歌曲」、section 定義與 activeRow 對映、卡片帶歌曲 id 與 isVirtual、批次 section、三個匯入動作的狀態。
 
 const t = ((key: string) => key) as unknown as TFunction;
 const song = (id: string, folderName: string, patch: Partial<LocalSong> = {}): LocalSong => ({
@@ -57,7 +57,7 @@ describe('buildFoliaHomeGroups', () => {
     it('lists the favourite first, counts every entry and keeps only local songs on the group', () => {
         const songs = [song('s1', 'A'), song('s2', 'A')];
         const playlists = [
-            // 别的来源的条目算进首数，但分组上的 songs 只有本地歌；曲库里找不到的本地歌不算。
+            // 別的來源的條目算進首數，但分組上的 songs 只有本地歌；曲庫裡找不到的本地歌不算。
             { id: 'p1', name: 'Mine', entries: [...localEntries(['s1', 'missing']), { key: 'online:netease:9', song: { id: 9, album: { coverUrl: 'https://img/9.jpg' } }, addedAt: 1 }, ...localEntries(['s2'])] },
             { id: 'fav', name: 'Liked Songs', entries: localEntries(['s2']), isFavorite: true },
             { id: 'p2', name: 'Online only', entries: [{ key: 'online:netease:9', song: { id: 9, album: { coverUrl: 'https://img/9.jpg' } }, addedAt: 1 }] },

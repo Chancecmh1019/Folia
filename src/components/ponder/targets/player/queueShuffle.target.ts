@@ -7,18 +7,18 @@ import { settingsPanel, settingsRegion } from '../settings/settingsSectionShared
 import type { PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/player/queueShuffle.target.ts
-// 「随机播放在哪」。
+// 「隨機播放在哪」。
 //
-// 别的播放器里随机是一个常驻模式，很多人会去循环按钮上找它 —— 连点几下循环按钮的人，
-// 多半就是在找随机（见 services/ponder/loopShuffleHint，那条提示送人进来的就是这里）。
-// Folia 只有「打乱队列」这一个一次性动作，所以先讲清楚它不是模式，再把四个入口各讲一章：
-// 命令、控制条按钮、队列面板上的按钮、命令窗口底部的固定命令。
+// 別的播放器裡隨機是一個常駐模式，很多人會去迴圈按鈕上找它 —— 連點幾下迴圈按鈕的人，
+// 多半就是在找隨機（見 services/ponder/loopShuffleHint，那條提示送人進來的就是這裡）。
+// Folia 只有「打亂佇列」這一個一次性動作，所以先講清楚它不是模式，再把四個入口各講一章：
+// 命令、控制條按鈕、佇列面板上的按鈕、命令視窗底部的固定命令。
 //
-// 每一章借用那一处本来的合成界面，锚点也沿用对应目标的那一组，不另画一份。
+// 每一章借用那一處本來的合成介面，錨點也沿用對應目標的那一組，不另畫一份。
 
 const QUEUE_TAB_X = sidePanelTabCenterX('queue');
 
-/** 第一章：没有随机模式，只有打乱队列这一下。 */
+/** 第一章：沒有隨機模式，只有打亂佇列這一下。 */
 const noShuffleMode: PonderSceneScript = {
     id: 'queue-shuffle-no-mode',
     titleKey: 'ponder.scenes.queueShuffleNoMode',
@@ -44,7 +44,7 @@ const noShuffleMode: PonderSceneScript = {
 
         { kind: 'highlight', id: 'dimSlots', anchor: 'slots', intensity: [0.7, 0], durationMs: 360, keyframe: true },
         { kind: 'surfaceState', id: 'putShuffle', anchor: 'bar', state: 'slots-shuffle', durationMs: 420, withPrevious: true },
-        // 队列面板默认藏着，得先 reveal 出来，高亮才有东西可亮。
+        // 佇列面板預設藏著，得先 reveal 出來，高亮才有東西可亮。
         { kind: 'reveal', id: 'showQueue', anchor: 'queue', transition: 'zoom', durationMs: 460 },
         { kind: 'highlight', id: 'markQueue', anchor: 'queue', intensity: [0, 0.5], durationMs: 360, withPrevious: true },
         { kind: 'cursor', id: 'press', to: { anchor: 'primarySlot' }, press: 'tap', durationMs: 620 },
@@ -58,13 +58,13 @@ const noShuffleMode: PonderSceneScript = {
     ],
 };
 
-/** 第二章：命令。执行模式里一个 r，或者在命令窗口里搜。 */
+/** 第二章：命令。執行模式裡一個 r，或者在命令窗口裡搜。 */
 const byCommand: PonderSceneScript = {
     id: 'queue-shuffle-command',
     titleKey: 'ponder.scenes.queueShuffleCommand',
     anchors: PLAYER_PAGE_ANCHORS,
     steps: [
-        // 冒号是命令窗口关着时按的那一下，窗口开着时只会打进输入框。见 playerPage 第四章。
+        // 冒號是命令視窗關著時按的那一下，視窗開著時只會打進輸入框。見 playerPage 第四章。
         { kind: 'keypress', id: 'colonR', keys: [':', 'r'], at: { anchor: 'bar', y: 0, offset: { y: -18 } }, durationMs: 1400, keyframe: true },
         { kind: 'surfaceState', id: 'executeMode', anchor: 'page', state: 'execute-mode', durationMs: 460, withPrevious: true },
         {
@@ -76,7 +76,7 @@ const byCommand: PonderSceneScript = {
     ],
 };
 
-/** 第三章：放进控制条右边的按钮位。 */
+/** 第三章：放進控制條右邊的按鈕位。 */
 const bySlot: PonderSceneScript = {
     id: 'queue-shuffle-slot',
     titleKey: 'ponder.scenes.queueShuffleSlot',
@@ -98,7 +98,7 @@ const bySlot: PonderSceneScript = {
     ],
 };
 
-/** 第四章：右侧控制面板的播放列表页，顶上那一行最右端。 */
+/** 第四章：右側控制面板的播放列表頁，頂上那一行最右端。 */
 const byQueuePanel: PonderSceneScript = {
     id: 'queue-shuffle-panel',
     titleKey: 'ponder.scenes.queueShufflePanel',
@@ -119,7 +119,7 @@ const byQueuePanel: PonderSceneScript = {
     ],
 };
 
-/** 第五章：固定命令。设置里放进一个槽位，它就一直在命令窗口底部那一排。 */
+/** 第五章：固定命令。設定裡放進一個槽位，它就一直在命令視窗底部那一排。 */
 const byPinnedCommand: PonderSceneScript = {
     id: 'queue-shuffle-pinned',
     titleKey: 'ponder.scenes.queueShufflePinned',
@@ -159,7 +159,7 @@ export default {
     titleKey: 'ponder.targets.queueShuffle',
     category: 'playback',
     summaryKey: 'ponder.summaries.queue_shuffle',
-    // 没有一颗按钮叫「随机」可以悬停：入口是导航页、命令面板，和连点循环按钮时弹出的那条提示。
+    // 沒有一顆按鈕叫「隨機」可以懸停：入口是導航頁、命令面板，和連點迴圈按鈕時彈出的那條提示。
     hoverSelector: null,
     relatedTargetIds: ['player-bar', 'panel-queue-tab', 'pinned-commands', 'command-palette'],
     scenes: [noShuffleMode, byCommand, bySlot, byQueuePanel, byPinnedCommand],

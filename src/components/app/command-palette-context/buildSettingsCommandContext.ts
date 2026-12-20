@@ -101,9 +101,9 @@ export const buildSettingsCommandContext = (
         activeLibrarySuite: getActiveLibrarySuiteId,
         canChooseLibrarySuite: hasLibrarySuiteChoice,
         chooseLibrarySuite,
-        // bravais 的透光偏好：与设置分区同一个谓词；值与 setter 都现读 store（面板开着时也会变）。
+        // bravais 的透光偏好：與設定分割槽同一個謂詞；值與 setter 都現讀 store（面板開著時也會變）。
         isLibraryWallLookAvailable: isBravaisLibraryActive,
-        // 只有网格界面读的设置（首页卡片、网格卡片、海报墙按钮）：与设置页同一个谓词。
+        // 只有網格介面讀的設定（首頁卡片、網格卡片、海報牆按鈕）：與設定頁同一個謂詞。
         isGridLibraryActive,
         libraryWallLook: () => useLibraryWallLookStore.getState().look,
         setLibraryWallLook: look => useLibraryWallLookStore.getState().setLook(look),
@@ -341,7 +341,7 @@ export const buildSettingsCommandContext = (
         applyStemMixerPreset: (preset) => {
             const mixer = useStemMixerStore.getState();
             mixer.handleApplyStemMixerPreset(preset);
-            // 原样不用开：开了也只是透传。
+            // 原樣不用開：開了也只是透傳。
             if (!mixer.stemMixerEnabled && preset !== 'reset') mixer.handleToggleStemMixer(true);
         },
         canUseStemMixer: () => stemMixerDeviceBlock() === null,

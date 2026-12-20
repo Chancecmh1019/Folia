@@ -4,19 +4,19 @@ import type { AutoMatchBestLyricOptions, AutoMatchOutcome } from '../../src/util
 import { explore, type FormalAction } from './explorer';
 
 // test/formal/localLyricSearchStop.model.test.ts
-// 本地歌连续没搜到就停止自动搜歌词（src/services/localLyricSearchStop.ts）的有界穷举模型：真的播放匹配和预匹配
-// （localLyricsMatch.ts 的 matchLocalSongLyrics、prematchLocalSongLyrics）、真的内存预匹配（lyricPrematch.ts）、
-// 真的计数和解除（localLyricSearchStop.ts，含解除代数、来源集合、最小间隔）。一首歌，动作是：预取发起预匹配、播放、
-// 在跑的某次搜索命中 / 干净没搜到（none）/ 没联系上（unreached）/ 抛错、用户解除（匹配窗口里点搜索）、改歌名（搜的东西
-// 变了）、多开或关掉一个音源（参与歌词匹配的来源 qq ↔ kugou+qq）、时间过去 30 分钟以上。
-// 要保证的是：网络原因（unreached、抛错）不计数也不清零；每一步计数最多加一；有播放在等的干净没搜到按规则计数（同一组
-// 输入、来源没多出来时接着计，离上次计数不到 30 分钟不计也不清零，否则从一开始）；只有播放计数，预匹配自己不写库；计数到
-// 上限、来源没多出来时播放和预匹配都不再发搜索，来源多出来就又会搜；解除之后计数为零，解除前开始的搜索在解除后不计数，
-// 播放拿到解除前的预匹配的没搜到时自己再问；命中时计数清掉；没联系上的预匹配不留给播放；放着不管时每次播放都会了结。
+// 本地歌連續沒搜到就停止自動搜歌詞（src/services/localLyricSearchStop.ts）的有界窮舉模型：真的播放匹配和預匹配
+// （localLyricsMatch.ts 的 matchLocalSongLyrics、prematchLocalSongLyrics）、真的記憶體預匹配（lyricPrematch.ts）、
+// 真的計數和解除（localLyricSearchStop.ts，含解除代數、來源集合、最小間隔）。一首歌，動作是：預取發起預匹配、播放、
+// 在跑的某次搜尋命中 / 乾淨沒搜到（none）/ 沒聯絡上（unreached）/ 拋錯、使用者解除（匹配窗口裡點搜尋）、改歌名（搜的東西
+// 變了）、多開或關掉一個音源（參與歌詞匹配的來源 qq ↔ kugou+qq）、時間過去 30 分鐘以上。
+// 要保證的是：網路原因（unreached、拋錯）不計數也不清零；每一步計數最多加一；有播放在等的乾淨沒搜到按規則計數（同一組
+// 輸入、來源沒多出來時接著計，離上次計數不到 30 分鐘不計也不清零，否則從一開始）；只有播放計數，預匹配自己不寫庫；計數到
+// 上限、來源沒多出來時播放和預匹配都不再發搜尋，來源多出來就又會搜；解除之後計數為零，解除前開始的搜尋在解除後不計數，
+// 播放拿到解除前的預匹配的沒搜到時自己再問；命中時計數清掉；沒聯絡上的預匹配不留給播放；放著不管時每次播放都會了結。
 //
-// 库换成内存里的一条记录，事务按先后排队（和 Dexie 同表读写事务一样一个接一个）；搜索换成替身，由动作来了结；时间
-// （Date.now）只由「过 30 分钟」推进，观察值只看上次计数离现在是否不到 30 分钟。同时在跑的搜索最多 2 个、在等的播放最多
-// 2 个，状态走得完。
+// 庫換成記憶體裡的一條記錄，事務按先後排隊（和 Dexie 同表讀寫事務一樣一個接一個）；搜尋換成替身，由動作來了結；時間
+// （Date.now）只由「過 30 分鐘」推進，觀察值只看上次計數離現在是否不到 30 分鐘。同時在跑的搜尋最多 2 個、在等的播放最多
+// 2 個，狀態走得完。
 
 const SONG_ID = 'quiet';
 const MAX_SEARCHES = 2;
@@ -41,9 +41,9 @@ interface Search {
     title: string;
     /** The sources taking part when it began, joined. */
     sources: string;
-    /** 开始之后用户解除过：它的“没搜到”不能在解除后算数。 */
+    /** 開始之後使用者解除過：它的“沒搜到”不能在解除後算數。 */
     beforeClear: boolean;
-    /** 预匹配的这次有播放加入在等（播放没另发搜索）。 */
+    /** 預匹配的這次有播放加入在等（播放沒另發搜尋）。 */
     joined: boolean;
     settle: (outcome: Outcome) => void;
 }
@@ -57,7 +57,7 @@ const world = vi.hoisted(() => ({
     now: 1_000_000_000,
     plays: 0,
     startedNow: 0,
-    /** 预匹配拿着、还没被播放取走的结果（命中或干净没搜到）；它开始后用户解除过没有。 */
+    /** 預匹配拿著、還沒被播放取走的結果（命中或乾淨沒搜到）；它開始後使用者解除過沒有。 */
     held: null as null | { outcome: string; beforeClear: boolean; title: string; sources: string },
     /** The search behind the prematch entry kept now (a later prematch replaces the entry, not the search). */
     entrySearch: null as null | { joined: boolean },
@@ -65,7 +65,7 @@ const world = vi.hoisted(() => ({
 }));
 
 const clone = <T>(value: T): T => (value === undefined ? value : JSON.parse(JSON.stringify(value)) as T);
-/** 一个接一个地跑，和 Dexie 同一张表上的读写事务一样。 */
+/** 一個接一個地跑，和 Dexie 同一張表上的讀寫事務一樣。 */
 const serially = <T>(work: () => Promise<T>): Promise<T> => {
     const run = world.tx.then(work, work);
     world.tx = run.catch(() => undefined);
@@ -86,7 +86,7 @@ vi.mock('../../src/services/appDatabase', () => ({
 }));
 vi.mock('../../src/services/repositories/localSongRepository', () => ({ sanitizeLocalSongForStorage: (song: LocalSong) => song }));
 vi.mock('../../src/services/db', () => ({ getLocalSong: async (id: string) => (id === SONG_ID ? clone(world.record) : undefined) }));
-// 命中的写回：真函数在事务里读最新记录、合上补丁再写（localLibraryFieldPlanWrites.patchLocalSongLyricMatch）。
+// 命中的寫回：真函式在事務裡讀最新記錄、合上補丁再寫（localLibraryFieldPlanWrites.patchLocalSongLyricMatch）。
 vi.mock('../../src/services/localLibraryFieldPlanWrites', () => ({
     patchLocalSongLyricMatch: (_songId: string, patch: Partial<LocalSong>) => serially(async () => {
         world.record = { ...world.record, ...clone(patch) };
@@ -149,7 +149,7 @@ interface Observed {
     title: string;
     /** The sources taking part now, joined. */
     ready: string;
-    /** 存着的计数：记给哪个歌名、问的哪些来源、几次，上次计数离现在是否不到 30 分钟。 */
+    /** 存著的計數：記給哪個歌名、問的哪些來源、幾次，上次計數離現在是否不到 30 分鐘。 */
     misses: { title: string; sources: string; count: number; fresh: boolean } | null;
     matched: boolean;
     entry: { title: string; state: string; taken: boolean } | null;
@@ -167,7 +167,7 @@ const step = async (act: () => void | Promise<unknown>) => {
     world.startedNow = 0;
     void act();
     await quiesce();
-    // 预匹配那份结果：在库里（view）还拿着就留着它的来历，不在了就忘掉。
+    // 預匹配那份結果：在庫裡（view）還拿著就留著它的來歷，不在了就忘掉。
     const entry = lyricPrematchView().find(view => view.songKey === `local:${SONG_ID}`);
     if (!entry || entry.state !== 'fulfilled' || entry.taken) world.held = null;
 };
@@ -230,8 +230,8 @@ const settle = (index: number, outcome: Outcome) => () => {
     const [search] = world.searches.splice(index, 1);
     const before = lyricPrematchView().find(view => view.songKey === `local:${SONG_ID}`);
     search.settle(outcome);
-    // 没人在等的、库里当前那份预匹配了结：记下结果和它开始后有没有解除过。留不留给播放由预匹配库决定，
-    // step() 看库里还有没有这份；没联系上的留下了就是错（见不变式）。
+    // 沒人在等的、庫裡當前那份預匹配了結：記下結果和它開始後有沒有解除過。留不留給播放由預匹配庫決定，
+    // step() 看庫裡還有沒有這份；沒聯絡上的留下了就是錯（見不變式）。
     if (search === world.entrySearch && before && !before.taken) {
         world.held = { outcome, beforeClear: search.beforeClear, title: search.title, sources: search.sources };
     }

@@ -12,7 +12,7 @@ import { appendScratchpadEntries } from '@/stores/useScratchpadStore';
 import type { SongResult } from '@/types';
 
 // test/unit/utils/foliaPlaylistEntries.test.ts
-// Folia 聚合歌单条目的纯规则。
+// Folia 聚合歌單條目的純規則。
 
 const online = (providerId: string, id: number): SongResult => ({
     id,

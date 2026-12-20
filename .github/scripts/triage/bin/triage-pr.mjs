@@ -1,6 +1,6 @@
 // .github/scripts/triage/bin/triage-pr.mjs
-// triage-pr workflow 的入口。运行在 pull_request_target 下，脚本来自默认分支；
-// 这里只调用 GitHub API 读取 PR 元数据，不读取、不执行 PR 分支上的任何文件。
+// triage-pr workflow 的入口。執行在 pull_request_target 下，指令碼來自預設分支；
+// 這裡只調用 GitHub API 讀取 PR 後設資料，不讀取、不執行 PR 分支上的任何檔案。
 
 import { loadConfig, modeFromEnv, readEvent } from '../io/context.mjs';
 import { executePlan, writeSummary } from '../io/execute.mjs';

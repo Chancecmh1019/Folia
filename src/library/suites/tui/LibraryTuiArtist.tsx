@@ -28,15 +28,15 @@ import { useLibraryTuiArtistFocus } from './useLibraryTuiArtistFocus';
 import { useLibraryTuiArtistKeyboard } from './useLibraryTuiArtistKeyboard';
 
 // src/library/suites/tui/LibraryTuiArtist.tsx
-// 歌手页的 TUI renderer（P4.3）：状态栏（名字、可展开的简介、数量、状态与重试）、热门歌曲与专辑两栏（Tab 切换）。
-// 数据是宿主持有的歌手资源（与网格订阅同一个，换 suite 不重新请求）；筛选词与焦点在浏览会话里（与网格共用），
-// 能力与动作来自 core（useArtistView：声明 ∩ 能力），并向命令面板注册同一个 artist surface。
-// 编辑本地歌手打开宿主挂载的实体对话框（z-[120]/[140]，在 TUI 之上）。这里不引用网格、六边形视口或转场的任何实现。
+// 歌手頁的 TUI renderer（P4.3）：狀態列（名字、可展開的簡介、數量、狀態與重試）、熱門歌曲與專輯兩欄（Tab 切換）。
+// 資料是宿主持有的歌手資源（與網格訂閱同一個，換 suite 不重新請求）；篩選詞與焦點在瀏覽會話裡（與網格共用），
+// 能力與動作來自 core（useArtistView：宣告 ∩ 能力），並向命令面板註冊同一個 artist surface。
+// 編輯本地歌手開啟宿主掛載的實體對話方塊（z-[120]/[140]，在 TUI 之上）。這裡不引用網格、六邊形視口或轉場的任何實現。
 
 const NO_SONGS: SongResult[] = [];
 const NO_ALBUMS: LibraryArtistAlbum[] = [];
 
-/** 状态到文案：idle / loading → 加载中；ready 但没有详情 → 空态；error → 集合页同一句「加载失败」。 */
+/** 狀態到文案：idle / loading → 載入中；ready 但沒有詳情 → 空態；error → 集合頁同一句「載入失敗」。 */
 const useArtistStatusText = (props: Pick<LibraryArtistSurfaceProps, 'collection'>, snapshot: ReturnType<typeof useArtistResourceState>['snapshot']) => {
     const { t } = useTranslation();
     const status = snapshot?.status ?? 'idle';
@@ -87,7 +87,7 @@ const LibraryTuiArtist: React.FC<LibraryArtistSurfaceProps> = ({
     const statusText = useArtistStatusText({ collection }, snapshot);
     const showPanes = statusText === null;
 
-    // 筛选框贴在页面根上；会话里已有筛选时首次可交互就把它带出来（与网格一致）。
+    // 篩選框貼在頁面根上；會話裡已有篩選時首次可互動就把它帶出來（與網格一致）。
     const isFiltering = useGridCommandFilter({
         isInteractive: isActive,
         port: view.queryPort,
@@ -122,11 +122,11 @@ const LibraryTuiArtist: React.FC<LibraryArtistSurfaceProps> = ({
         const album = albums[row];
         if (!album || !canOpenAlbum) return;
         focus.focusRow('albums', row);
-        // 压入下一层之前把焦点写回会话：返回时回到这张专辑。
+        // 壓入下一層之前把焦點寫回會話：返回時回到這張專輯。
         focus.persistFocus(albumKeys[row]);
         actions.openAlbum(album);
     };
-    // 歌曲行上的歌手 / 专辑链接：打开嵌套的歌手页 / 专辑（与网格卡片上的链接同一条规则，core/shared/trackLinks）。
+    // 歌曲行上的歌手 / 專輯連結：開啟巢狀的歌手頁 / 專輯（與網格卡片上的連結同一條規則，core/shared/trackLinks）。
     const openSongArtist = (row: number, link: TrackArtistLink) => {
         const song = songs[row];
         if (!song || link.targetId === undefined) return;
@@ -157,7 +157,7 @@ const LibraryTuiArtist: React.FC<LibraryArtistSurfaceProps> = ({
         onEnqueueScope: () => {
             if (offers('enqueue-scope')) actions.enqueueScope();
         },
-        // 歌曲栏里的 Alt+Enter / Alt+Shift+Enter：打开焦点歌曲的专辑 / 第一个能打开的歌手（与集合视图同一组键）。
+        // 歌曲欄裡的 Alt+Enter / Alt+Shift+Enter：開啟焦點歌曲的專輯 / 第一個能開啟的歌手（與集合檢視同一組鍵）。
         onOpenAlbumFocused: () => {
             const song = focus.pane === 'songs' ? songs[focus.songRow] : undefined;
             if (song && canOpenAlbum) openSongAlbum(focus.songRow, song);
@@ -169,11 +169,11 @@ const LibraryTuiArtist: React.FC<LibraryArtistSurfaceProps> = ({
                 : undefined;
             if (link) openSongArtist(focus.songRow, link);
         },
-        // 与集合视图一致的阶梯：先收起展开的简介，再撤掉筛选，最后离开。
+        // 與集合檢視一致的階梯：先收起展開的簡介，再撤掉篩選，最後離開。
         onEscape: () => (isBioExpanded ? setIsBioExpanded(false) : view.query ? view.setQuery('') : onBack()),
     });
 
-    // 等 react-window 量好视口再定位：刚挂载（例如从网格切过来）时列表还没有高度。
+    // 等 react-window 量好視口再定位：剛掛載（例如從網格切過來）時列表還沒有高度。
     useEffect(() => {
         if (focus.albumRow < 0) return;
         const frame = window.requestAnimationFrame(() => {
@@ -193,7 +193,7 @@ const LibraryTuiArtist: React.FC<LibraryArtistSurfaceProps> = ({
         accentColor,
         onFocusRow: row => focus.focusRow('albums', row),
         onOpenRow: canOpenAlbum ? openAlbumAt : undefined,
-    // openAlbumAt 每次渲染都是新函数，但它只读当前的焦点与视图。
+    // openAlbumAt 每次渲染都是新函式，但它只讀當前的焦點與檢視。
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [accentBackground, accentColor, albumKeys, albums, canOpenAlbum, dimBackground, focus.albumRow, focus.focusRow, focus.pane]);
 
@@ -208,7 +208,7 @@ const LibraryTuiArtist: React.FC<LibraryArtistSurfaceProps> = ({
         </div>
     );
 
-    // 顶上让出桌面版自绘标题栏的拖拽区（h-8），与 TUI 集合视图、首页的 pt-8 一致。
+    // 頂上讓出桌面版自繪標題欄的拖拽區（h-8），與 TUI 集合檢視、首頁的 pt-8 一致。
     return (
         <div
             ref={rootRef}
@@ -228,7 +228,7 @@ const LibraryTuiArtist: React.FC<LibraryArtistSurfaceProps> = ({
                 isBioExpanded={isBioExpanded}
                 accentColor={accentColor}
                 onToggleBio={() => setIsBioExpanded(expanded => !expanded)}
-                // [← Back] = 完成（宿主清会话与布局记录）；Esc 阶梯的最后一步走 onBack，离开但保留。
+                // [← Back] = 完成（宿主清會話與佈局記錄）；Esc 階梯的最後一步走 onBack，離開但保留。
                 onBack={onDone}
                 onReload={actions.reload}
                 onRetryAlbums={actions.retryAlbums}

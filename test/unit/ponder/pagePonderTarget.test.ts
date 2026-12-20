@@ -94,8 +94,8 @@ describe('resolvePagePonderTarget', () => {
     });
 
     /**
-     * 第一次那道门压在首页上，按页面 scope 解析出来的是海报墙 —— 而它要教的是
-     * 「Folia 大致怎么转」。所以这一条必须压过页面 scope。
+     * 第一次那道門壓在首頁上，按頁面 scope 解析出來的是海報牆 —— 而它要教的是
+     * 「Folia 大致怎麼轉」。所以這一條必須壓過頁面 scope。
      */
     it('第一次那道门开的是总览，不是底下那一页', () => {
         useAppViewStore.setState({ view: 'lattice' });
@@ -107,9 +107,9 @@ describe('resolvePagePonderTarget', () => {
     });
 
     /**
-     * 设置窗口是 z-[100]，整个应用里最低的一层浮层：教程层（220）和思索导航页（195）
-     * 都压在它上面。从导航页进的那条路只关教程的话，设置会开在导航页底下 ——
-     * 屏幕上什么都没变，读起来就是「这颗按钮没反应」。
+     * 設定視窗是 z-[100]，整個應用裡最低的一層浮層：教程層（220）和思索導航頁（195）
+     * 都壓在它上面。從導航頁進的那條路只關教程的話，設定會開在導航頁底下 ——
+     * 螢幕上什麼都沒變，讀起來就是「這顆按鈕沒反應」。
      */
     it('「直接去那儿」会把教程层和导航页一起收掉，设置才不会开在它们底下', () => {
         const ponder = usePonderStore.getState();
@@ -123,7 +123,7 @@ describe('resolvePagePonderTarget', () => {
         expect(usePonderStore.getState().isNavigationOpen, '导航页没收掉，设置会被它盖住').toBe(false);
         const settings = useSettingsModalStore.getState().settingsModalState;
         expect(settings.isOpen).toBe(true);
-        // 而且要落在那一章讲的那个锚点上，不是设置面板的首页。
+        // 而且要落在那一章講的那個錨點上，不是設定面板的首頁。
         expect(settings.initialAnchor?.id).toBe('ponderHints');
     });
 });

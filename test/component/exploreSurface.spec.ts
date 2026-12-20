@@ -2,9 +2,9 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // test/component/exploreSurface.spec.ts
-// 首页“探索”分页。整应用测试登录不了带推荐页的平台，所以走组件探针：假平台第一页给六栏
-// （比窗口高），第一栏的“更多”再给三首；滚到底时下一页是空的，再下一页第一次读失败。
-// 每逢第二次读第一页，假平台把头两栏对调着给。
+// 首頁“探索”分頁。整應用測試登入不了帶推薦頁的平臺，所以走元件探針：假平臺第一頁給六欄
+// （比視窗高），第一欄的“更多”再給三首；滾到底時下一頁是空的，再下一頁第一次讀失敗。
+// 每逢第二次讀第一頁，假平臺把頭兩欄對調著給。
 
 // Notes, from now on, how visible each section is at the moment it is put on the page: '0' for
 // one that then arrives, '1' for one that is there at once.

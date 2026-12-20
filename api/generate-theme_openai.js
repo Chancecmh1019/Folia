@@ -4,7 +4,7 @@ import { runAttempts } from '../shared/ai/attemptRunner.mjs';
 import { MAX_ERROR_BODY_CHARS, buildCompatibleBody, exhaustedByReasoning, withErrorHint } from '../shared/ai/compatibleBody.mjs';
 import { getAiAdapter, resolveAiConnection } from '../shared/ai/providerRegistry.mjs';
 import { sanitizeDualTheme } from "../shared/themeSanitizer.mjs";
-// 当前文件：Node OpenAI 兼容主题生成函数的 TypeScript 源文件。
+// 當前檔案：Node OpenAI 相容主題生成函式的 TypeScript 原始檔。
 export const config = {
     runtime: 'edge', // Use edge runtime for fetch support
 };

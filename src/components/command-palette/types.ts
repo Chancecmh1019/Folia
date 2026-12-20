@@ -153,7 +153,7 @@ export type CommandPaletteSearchContext = {
         };
         returnView?: SearchReturnView;
     }) => Promise<boolean>;
-    /** 搜过的词，最近的在前（useSearchNavigationStore 的 searchHistory）；搜索命令把它们列在输入行下面。 */
+    /** 搜過的詞，最近的在前（useSearchNavigationStore 的 searchHistory）；搜尋命令把它們列在輸入行下面。 */
     searchHistory: () => readonly string[];
 };
 
@@ -345,7 +345,7 @@ export type CommandPaletteSettingsContext = {
     setLibraryWallSeamDirection: (direction: LibraryWallSeamDirection) => void;
     ponderHintVisibility: PonderHintVisibility;
     setPonderHintVisibility: (visibility: PonderHintVisibility) => void;
-    /** 触屏上那颗思索按钮显不显示。它是触屏唯一的入口，所以关掉是一个明确的选择。 */
+    /** 觸屏上那顆思索按鈕顯不顯示。它是觸屏唯一的入口，所以關掉是一個明確的選擇。 */
     toggleRememberHomeCardPosition: () => void;
     startPlayerBottomBarPositioning: () => void;
     canStartPlayerBottomBarPositioning: boolean;
@@ -355,9 +355,9 @@ export type CommandPaletteSettingsContext = {
     /** A getter: the full-bleed toggle it gates on flips with nothing re-rendering the context. */
     canUseGridViewSquareCards: () => boolean;
     toggleLatticeVignette: () => void;
-    /** Lattice 的墙面形态在海报墙和电台墙之间切换（useLatticeSettingsStore.latticeWallForm；私人 FM 下总是电台墙）。 */
+    /** Lattice 的牆面形態在海報牆和電臺牆之間切換（useLatticeSettingsStore.latticeWallForm；私人 FM 下總是電臺牆）。 */
     toggleLatticeWallForm: () => void;
-    /** 普通队列的电台墙上，接下来的歌显示为问号卡（useLatticeSettingsStore.latticeRadioHideUpcoming）：翻转存着的值。 */
+    /** 普通佇列的電臺牆上，接下來的歌顯示為問號卡（useLatticeSettingsStore.latticeRadioHideUpcoming）：翻轉存著的值。 */
     toggleLatticeRadioHideUpcoming: () => void;
     /** Number only the playing song on the queue collage and the bravais wall (useLatticeSettingsStore.latticeBadgeCurrentOnly): flips the stored value. */
     toggleLatticeBadgeCurrentOnly: () => void;
@@ -399,7 +399,7 @@ export type CommandPaletteSettingsContext = {
      */
     canAutoScanLocalLibrary: () => boolean;
     toggleLocalLibraryAutoScan: () => void;
-    /** One of the 本地曲库 page's online fill switches (useLocalLibrarySettingsStore): flips the stored value. */
+    /** One of the 本地曲庫 page's online fill switches (useLocalLibrarySettingsStore): flips the stored value. */
     toggleLocalLibraryAutoMatch: (key: LocalSongAutoMatchSettingKey) => void;
     /**
      * Whether "match all missing" can do anything now (a metadata switch on, a source to ask). A getter: switches and
@@ -409,7 +409,7 @@ export type CommandPaletteSettingsContext = {
     /** Queues every local song that misses a switched-on field; resolves to how many were queued. */
     fillMissingLocalMetadata: () => Promise<number>;
     /**
-     * Opens the 本地曲库 page with its "restore all to the file's metadata" confirm dialog up. The restore cannot be
+     * Opens the 本地曲庫 page with its "restore all to the file's metadata" confirm dialog up. The restore cannot be
      * undone, so the palette only asks; the page's dialog runs it.
      */
     requestRestoreLocalMetadata: () => void;
@@ -422,10 +422,10 @@ export type CommandPaletteSettingsContext = {
     /** Whether any source takes listening reports at all: without one the setting is not offered (plan §7.1). */
     offersPlaybackReport: () => boolean;
     togglePlaybackReport: () => void;
-    /** 自动 AI 分词: segment songs with no saved split by themselves (issue #960). */
+    /** 自動 AI 分詞: segment songs with no saved split by themselves (issue #960). */
     toggleAutoAiLyricSegmentation: () => void;
     toggleKeepProviderWordTiming: () => void;
-    /** 匿名歌词与信息保底的总开关（useLyricFallbackSettingsStore）。 */
+    /** 匿名歌詞與資訊保底的總開關（useLyricFallbackSettingsStore）。 */
     toggleLyricFallback: () => void;
     voiceInputPauseSupported: boolean;
     /** The mod system's master switch (on by default since Folium 2.0); gates the `mods` command. */
@@ -434,11 +434,11 @@ export type CommandPaletteSettingsContext = {
     toggleCommunityMods: () => void;
     toggleVoiceInputPause: () => void;
     togglePreventDisplaySleepDuringPlayback: () => void;
-    /** 后台节流: throttle the window and hold the lyric animation while it is minimised or hidden (main process applies it). */
+    /** 後臺節流: throttle the window and hold the lyric animation while it is minimised or hidden (main process applies it). */
     toggleBackgroundThrottling: () => void;
-    /** 界面缩放（#1264）开关：主窗口按选的挡位缩放，关掉是 100%。 */
+    /** 介面縮放（#1264）開關：主視窗按選的擋位縮放，關掉是 100%。 */
     toggleUiZoom: () => void;
-    /** 放大（1）或缩小（-1）一挡，走到 100% 就关掉开关；已经到头时返回 false。 */
+    /** 放大（1）或縮小（-1）一擋，走到 100% 就關掉開關；已經到頭時返回 false。 */
     stepUiZoom: (direction: 1 | -1) => boolean;
     toggleWallpaperMode: () => void;
     /** Close button hides the main window to the tray instead of quitting (main process owns it). */
@@ -477,10 +477,10 @@ export type CommandPaletteSettingsContext = {
     canOpenThemeQuickEditor: boolean;
     themeGenerationSource: ThemeGenerationSource;
     setThemeGenerationSource: (source: ThemeGenerationSource) => void;
-    /** 开头制作人员信息的处理策略；命令只负责在三态之间轮换。 */
+    /** 開頭製作人員資訊的處理策略；命令只負責在三態之間輪換。 */
     lyricStaffPolicy: LyricStaffPolicy;
     cycleLyricStaffPolicy: () => void;
-    /** 署名块是否吸收相邻行；命令只负责在三态之间轮换。 */
+    /** 署名塊是否吸收相鄰行；命令只負責在三態之間輪換。 */
     lyricStaffAbsorbMode: LyricStaffAbsorbMode;
     cycleLyricStaffAbsorbMode: () => void;
     /** The FOLIA smart-transition switches, stated in each command's title the way the pickers do. */
@@ -500,11 +500,11 @@ export type CommandPaletteSettingsContext = {
      * model" for the rest of the session.
      */
     canUseTransitionPerformance: () => boolean;
-    /** 分轨调音台的总开关，读在按下时。 */
+    /** 分軌調音臺的總開關，讀在按下時。 */
     toggleStemMixer: () => void;
-    /** 套一组强度（原样 / 伴奏 / 只听人声），并打开调音台。 */
+    /** 套一組強度（原樣 / 伴奏 / 只聽人聲），並開啟調音臺。 */
     applyStemMixerPreset: (preset: StemMixerPreset) => void;
-    /** 这台机器的 GPU 分得了：与音效窗口给开关置灰是同一个判断（stemMixerAvailability.ts），读在打开面板时。 */
+    /** 這臺機器的 GPU 分得了：與音效視窗給開關置灰是同一個判斷（stemMixerAvailability.ts），讀在打開面板時。 */
     canUseStemMixer: () => boolean;
     /**
      * Whether this desktop build has the HiFi engine (window.electron.hifi). A getter like the
@@ -568,14 +568,14 @@ export type CommandPaletteVisualizerContext = {
     setMonetBackgroundTuning: (patch: Partial<MonetBackgroundTuning>) => void;
     setLatentBackgroundTuning: (patch: Partial<LatentBackgroundTuning>) => void;
     setNomandBackgroundTuning: (patch: Partial<NomandBackgroundTuning>) => void;
-    /** 雾笺: the next window scene (the front glass changes to that scene's usual pair, as in its settings) and the next front glass; each returns what it switched to. */
+    /** 霧箋: the next window scene (the front glass changes to that scene's usual pair, as in its settings) and the next front glass; each returns what it switched to. */
     cycleNebbiaBehind: () => NebbiaBehind;
     cycleNebbiaGlass: () => NebbiaGlass;
     /** The built-in video layer behind the lyrics. */
     toggleVideoLayer: () => void;
-    /** 智能动感模式 (the beat FX in every mode and background that draws them): off, stored results only, or on. */
+    /** 智慧動感模式 (the beat FX in every mode and background that draws them): off, stored results only, or on. */
     setSmartBeatMode: (mode: SmartBeatMode) => void;
-    /** 智能动感模式 on / off, as v0.7.21 shipped it: any mode that plays goes off, off goes fully on. */
+    /** 智慧動感模式 on / off, as v0.7.21 shipped it: any mode that plays goes off, off goes fully on. */
     toggleSmartBeat: () => void;
     /** Opens the file picker for the video layer; resolves to the picked name, or null when cancelled. */
     pickVideoLayerFile: () => Promise<string | null>;

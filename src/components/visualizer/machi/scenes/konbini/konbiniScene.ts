@@ -25,11 +25,11 @@ import { buildKonbiniProps, buildKonbiniSongProps } from './props';
 import { buildKonbiniStore } from './store';
 
 // src/components/visualizer/machi/scenes/konbini/konbiniScene.ts
-// 便利店街角（原来的雨町）：两条路在前右角相交，店占后左象限，屋顶三面广告屏逐字点亮当前行，店招 LED 滚下一句，
-// 店招写曲名、海报写歌手、门口のぼり旗。会动的：段落开头自动门开合、空调风扇、偶尔开过的车、旗、井盖和外机的白气、
-// 路灯光柱。按歌变的：自行车、伞、海报版式、风向、水洼、开门节奏（konbiniSeed.ts）。
+// 便利店街角（原來的雨町）：兩條路在前右角相交，店佔後左象限，屋頂三面廣告屏逐字點亮當前行，店招 LED 滾下一句，
+// 店招寫曲名、海報寫歌手、門口のぼり旗。會動的：段落開頭自動門開合、空調風扇、偶爾開過的車、旗、井蓋和外機的白氣、
+// 路燈光柱。按歌變的：腳踏車、傘、海報版式、風向、水窪、開門節奏（konbiniSeed.ts）。
 
-/** 便利店自己的颜色：店身、店内、空调外机、反光镜；自行车和伞按 seed 选。 */
+/** 便利店自己的顏色：店身、店內、空調外機、反光鏡；腳踏車和傘按 seed 選。 */
 const KONBINI_ART = {
     wall: '#cfc9bd',
     trim: '#7f8898',
@@ -49,16 +49,16 @@ const UMBRELLA_COLORS = ['#e8ecf2', '#2f6db0', '#d24d6e', '#3e4655', '#f0b23e'];
 
 const resolveKonbiniArt: MachiArtResolver = (_theme, seed, base) => ({
     ...KONBINI_ART,
-    // 玻璃外溢出的光：店内暖光与固定的琥珀各一半。
+    // 玻璃外溢位的光：店內暖光與固定的琥珀各一半。
     spillLight: mixHexColors(KONBINI_ART.spillLight, base.interiorLight, 0.5),
     bike: BIKE_COLORS[seedIndex(seed, 'bike', BIKE_COLORS.length)]!,
     umbrella: UMBRELLA_COLORS[seedIndex(seed, 'umbrella', UMBRELLA_COLORS.length)]!,
 });
 
-/** 门开合时阴影图隔多大一段重画一次（开合度 0..1）。 */
+/** 門開合時陰影圖隔多大一段重畫一次（開合度 0..1）。 */
 const DOOR_SHADOW_STEP = 0.06;
 
-/** 自发光件：颜色键与亮度倍数（线性空间，> 1 才会被 bloom 轻轻带出光晕）。 */
+/** 自發光件：顏色鍵與亮度倍數（線性空間，> 1 才會被 bloom 輕輕帶出光暈）。 */
 const KONBINI_GLOWS: Record<string, MachiGlowSpec> = {
     ceilingLight: { key: 'interiorLight', level: 2.4 },
     fridgeGlow: { key: 'vendingLight', level: 1.5 },
@@ -71,7 +71,7 @@ const KONBINI_GLOWS: Record<string, MachiGlowSpec> = {
     neonRim: { key: 'neon', level: 1.4 },
 };
 
-/** 四条车道（靠左行驶）：前路东行 / 西行，右路北行 / 南行。两端伸出底座，车由裁切面从底座边缘“开出来”。 */
+/** 四條車道（靠左行駛）：前路東行 / 西行，右路北行 / 南行。兩端伸出底座，車由裁切面從底座邊緣“開出來”。 */
 const LANE_REACH = 8;
 const KONBINI_LANES: readonly MachiLane[] = [
     { from: [-LANE_REACH, ROAD.inner + 0.92], to: [LANE_REACH, ROAD.inner + 0.92] },
@@ -80,11 +80,11 @@ const KONBINI_LANES: readonly MachiLane[] = [
     { from: [ROAD.outer - 1.12, -LANE_REACH], to: [ROAD.outer - 1.12, LANE_REACH] },
 ];
 
-/** 默认构图要框进去的点：底座顶面四角与两侧厚度、广告塔顶、立柱灯箱顶、店的后角。 */
+/** 預設構圖要框進去的點：底座頂面四角與兩側厚度、廣告塔頂、立柱燈箱頂、店的后角。 */
 const framingPoints = () => {
     const h = BASE.half;
     const points: THREE.Vector3[] = [];
-    // 底座只框顶面四角加两侧的厚度：离镜头最近的底角压在字幕后面，不必框进来。
+    // 底座只框頂面四角加兩側的厚度：離鏡頭最近的底角壓在字幕後面，不必框進來。
     [-h, h].forEach(x => [-h, h].forEach(z => {
         points.push(new THREE.Vector3(x, 0, z));
         if (x !== z || x < 0) points.push(new THREE.Vector3(x, -BASE.depth, z));
@@ -130,7 +130,7 @@ class KonbiniScene implements MachiScene {
     readonly reflectionPlaneY = 0.06;
     readonly surfaces;
     readonly puddles;
-    // 三面塔正对默认镜头那一面的中心：对焦对着字，不是塔心（大光圈下清晰的那一层只有一米来厚，塔心离字面一米六）。
+    // 三面塔正對預設鏡頭那一面的中心：對焦對著字，不是塔心（大光圈下清晰的那一層只有一米來厚，塔心離字面一米六）。
     readonly focusPoint = new THREE.Vector3(
         BOARD.cx + Math.sin(BOARD.azimuth) * BOARD.faceWidth / (2 * Math.sqrt(3)),
         BOARD.y0 + BOARD.faceHeight / 2,
@@ -153,7 +153,7 @@ class KonbiniScene implements MachiScene {
     private song: MachiSongContext;
     private doorEvents: number[];
     private doorOpenness = 0;
-    /** 阴影图上一次按门开到多大画的。 */
+    /** 陰影圖上一次按門開到多大畫的。 */
     private shadowDoorOpenness = 0;
 
     constructor(private readonly context: MachiSceneContext) {
@@ -180,8 +180,8 @@ class KonbiniScene implements MachiScene {
         this.fans = props.fans;
         this.world.name = 'Konbini/world';
         this.world.add(base.group, store.group, props.group, songProps);
-        // 亮的东西进倒影图层（合批前打上，合批按图层分开）。店本身也进：倒影镜头不认灯光，卡通材质在那里是全黑的，
-        // 正好当遮挡，屋顶上的广告塔不会穿过店身映到店前的水洼里。
+        // 亮的東西進倒影圖層（合批前打上，合批按圖層分開）。店本身也進：倒影鏡頭不認燈光，卡通材質在那裡是全黑的，
+        // 正好當遮擋，屋頂上的廣告塔不會穿過店身映到店前的水窪裡。
         this.world.traverse(object => {
             if (!(object instanceof THREE.Mesh) || Array.isArray(object.material)) return;
             const isGlow = object.material.name.startsWith('machi:glow');
@@ -207,7 +207,7 @@ class KonbiniScene implements MachiScene {
 
         const clipping = createBaseClippingPlanes(BASE.half);
         this.traffic = withGeometryCache(geometryCache, () => new MachiTraffic(materials, blend, clipping, KONBINI_LANES, LEVEL.road));
-        // 门口三面旗：门左边的场地边上，避开自行车；布面朝前右（大致对着默认镜头），旗杆在左。
+        // 門口三面旗：門左邊的場地邊上，避開腳踏車；布面朝前右（大致對著預設鏡頭），旗杆在左。
         this.nobori = new MachiNobori(materials, [-3.25, -2.5, -1.78].map(x => ({ x, y: LEVEL.lot, z: 1.9, rotationY: 0.35 })));
         const lamp = props.streetLampHead;
         this.lightCones = new MachiLightCones(materials, blend, [
@@ -225,7 +225,7 @@ class KonbiniScene implements MachiScene {
             groundY: LEVEL.lot * 0.5,
             roofs: [{ x0: STORE.x0 - STORE.overhang, z0: STORE.z0 - STORE.overhang, x1: STORE.x1 + STORE.overhang, z1: STORE.z1 + STORE.overhang, y: STORE.roofTop }],
             drips: konbiniDrips(),
-            // 落进灯光里的雨丝被照亮：路灯光柱、店门口、广告屏前。
+            // 落進燈光裡的雨絲被照亮：路燈光柱、店門口、廣告屏前。
             glints: [
                 { position: new THREE.Vector3(lamp.x - 0.2, 2.4, lamp.z), radius: 1.7 },
                 { position: new THREE.Vector3((STORE.frontPillarEnd + STORE.x1) / 2, 1.5, STORE.z1 + 0.9), radius: 2.0 },
@@ -235,7 +235,7 @@ class KonbiniScene implements MachiScene {
             windSlant: variation.windSlant,
         };
         this.framing = { points: framingPoints(), view: { ...KONBINI_VIEW } };
-        // 雾里的两处灯：店门口、路灯下。
+        // 霧裡的兩處燈：店門口、路燈下。
         this.glowA = new THREE.Vector4((STORE.frontPillarEnd + STORE.x1) / 2 + 0.6, 0, STORE.z1 + 0.9, 3.4);
         this.glowB = new THREE.Vector4(lamp.x, 0, lamp.z, 2.3);
         this.syncColors();
@@ -266,7 +266,7 @@ class KonbiniScene implements MachiScene {
         this.setContent(content);
     }
 
-    /** 换歌：按新 seed 重建自行车和伞（只有这一组跟着歌变几何）。 */
+    /** 換歌：按新 seed 重建腳踏車和傘（只有這一組跟著歌變幾何）。 */
     private rebuildSongProps() {
         const shared = new Set(this.context.geometryCache.values());
         this.songProps.removeFromParent();
@@ -289,26 +289,26 @@ class KonbiniScene implements MachiScene {
         else if (frame.preheat) this.signs.preheat(frame.preheat, frame.lines, frame.showText);
         const { environment, look } = frame;
         const streetFlicker = staticMode ? 1 : resolveMachiFlicker(ambientTime + 3.1, `${frame.seed}:street`, 0.45);
-        // 白天店里的灯弱下去，路灯熄掉；光柱、地上的光斑、雾里的灯跟着。
+        // 白天店裡的燈弱下去，路燈熄掉；光柱、地上的光斑、霧裡的燈跟著。
         const street = look.streetLamps * (0.75 + 0.25 * streetFlicker);
         const openness = resolveKonbiniDoorOpenness(this.doorEvents, songTime, this.variation, this.song.isInstrumental || frame.lines.length === 0);
         if (Math.abs(openness - this.doorOpenness) > 1e-4) {
             this.doorOpenness = openness;
-            // 门动一下就重画整张阴影图太贵：门走过一小段、或者停在全开 / 全关时才重画，门板本身每帧照常走。
+            // 門動一下就重畫整張陰影圖太貴：門走過一小段、或者停在全開 / 全關時才重畫，門板本身每幀照常走。
             const settled = openness === 0 || openness === 1;
             if (Math.abs(openness - this.shadowDoorOpenness) >= DOOR_SHADOW_STEP || (settled && openness !== this.shadowDoorOpenness)) {
                 this.shadowDoorOpenness = openness;
                 this.context.invalidateShadows();
             }
         }
-        // 霓虹随拍（智能动感模式）：店里的灯（连同它投在地上的光斑）跟着小节慢慢涨落，店招上沿的霓虹边是第二组霓虹；
-        // 地面干时光斑跟鼓点跳。
+        // 霓虹隨拍（智慧動感模式）：店裡的燈（連同它投在地上的光斑）跟著小節慢慢漲落，店招上沿的霓虹邊是第二組霓虹；
+        // 地面干時光斑跟鼓點跳。
         const { beat } = frame;
         const interiorLevel = (1 + 0.1 * chorus + 0.06 * this.doorOpenness) * look.artificial * beat.warm;
         this.lights.setLevels({ interior: interiorLevel, street, pools: (1 - 0.85 * environment.daylight) * (1 + beat.thump) });
         this.context.materials.setGlowLevel('neonRim', (0.75 + 0.25 * frame.flicker) * (1 + 0.4 * chorus) * look.artificial * machiNeonGroup(beat, 1));
         this.context.materials.setGlowLevel('lampHead', 0.15 + 0.85 * look.streetLamps);
-        // 会动的东西：车按氛围时钟，旗随风飘，白气、光柱慢慢流。静态模式下街上没有车，场景是一张定格的画。
+        // 會動的東西：車按氛圍時鐘，旗隨風飄，白氣、光柱慢慢流。靜態模式下街上沒有車，場景是一張定格的畫。
         this.traffic.group.visible = !staticMode;
         this.traffic.update(ambientTime, frame.seed, frame.trafficChance);
         this.nobori.update(ambientTime, 0.35 + 0.65 * Math.min(1, frame.rain));
@@ -330,7 +330,7 @@ class KonbiniScene implements MachiScene {
             flicker: frame.flicker,
             beat,
         });
-        // 风扇转、自动门滑开。
+        // 風扇轉、自動門滑開。
         this.fans.forEach((fan, index) => {
             fan.rotation.z = -ambientTime * (this.variation.fanSpeed + index * 0.37) * Math.PI * 2;
         });

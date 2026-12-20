@@ -25,9 +25,9 @@ export const locales = { en: { /* ... */ } };
 export function createSource(env) { /* FoliumSourceDef or FoliumSourceDef[] */ }
 ```
 
-`manifest` 與桌面 `mod.json` 相容；需含 `id`、`name`、`version` 以及至少一項 `sources`。模組 ID 格式為 `[a-z0-9][a-z0-9-]*`；音源 ID 格式為 `[A-Za-z0-9][A-Za-z0-9_-]{0,63}`，使用它本身，不加模組前綴。音源名稱可用字串或語言對照表，可選 `requires`、`keepForMatching`。語言表不會自動把簡體中文轉為繁體中文。
+`manifest` 與桌面 `mod.json` 相容；需含 `id`、`name`、`version` 以及至少一項 `sources`。模組 ID 格式為 `[a-z0-9][a-z0-9-]*`；音源 ID 格式為 `[A-Za-z0-9][A-Za-z0-9_-]{0,63}`，使用它本身，不加模組前綴。音源名稱可用字串或語言對照表，可選 `requires`、`keepForMatching`。請分別提供各語言的資源檔。
 
-`createSource(env)` 可回傳一個定義或一組定義，每個 ID 都須在清單內。一個定義不合格時，同一模組的音源都不登錄。`env` 提供 `modId`、`text`、`translate`、`error`、`isPureMusicText`、`pageStore` 及 `web.apiBase`；網頁沒有桌面主程序，`env.call` 不可用。
+`createSource(env)` 可回傳一個定義或一組定義，每個 ID 都須在清單內。一個定義不合格時，同一模組的音源都不登錄。`env` 提供 `modId`、`text`、`translate`、`error`、`isPureMusicText`、`pageStore`、`folium` 及 `web.apiBase`；網頁沒有桌面主程序，`env.call` 不可用。
 
 [Types](api.md#foliumsourcedef) · [Loader](../../src/services/onlineMusic/web/externalWebSources.ts) · [Configuration parser](../../src/services/onlineMusic/web/externalWebSourceConfig.ts)
 
@@ -37,13 +37,15 @@ export function createSource(env) { /* FoliumSourceDef or FoliumSourceDef[] */ }
 
 模組應自帶依賴。HTTPS 網站請使用 HTTPS 模組；跨來源時，模組與後端都須允許網站來源，模組也須回傳 JavaScript MIME 類型。若站點設有 CSP，僅在 `script-src` 與 `connect-src` 加入實際需要的來源。不要把 ZIP 或強制下載附件當成 ES 模組網址。
 
-外部 ES 模組在網頁自身的執行環境中運作，能存取該網頁可讀的本機儲存資料；並非桌面沙盒。只載入你已審查、信任的模組，且不要把任何金鑰放到前端建置變數。
+外部 ES 模組在網頁自身的執行環境中運作，能存取該網頁可讀的本機儲存資料；並非桌面沙盒。只載入您已審查、信任的模組，且不要把任何金鑰放到前端建置變數。
 
 ## 匿名歌詞備援
 
 網頁使用同網域的 `/api/lyric-proxy` 提供匿名歌詞備援。Cloudflare Pages 將請求交給已綁定的 Folia Worker；純靜態託管不會部署這個端點。網頁端預設 QQ 音樂與酷狗，桌面及 Docker 預設另含網易雲。若設定 `FOLIA_LYRIC_FALLBACK_PLATFORMS`，須讓建置與後端的值相同（逗號分隔；空值停用）。整合同名音源時，請維持曲目 ID 與宿主規格一致。
 
 ## 桌面擴充與網頁的相容性
+
+`env.folium` 自 Folium 2.3 起提供 `{ major, minor }`。如需使用新版介面，請先確認宿主能力；例如，只有支援 `submitLoginMethodForm` 的音源才會顯示個別登入方式的自訂表單。不要以應用程式發行版本取代 API 能力檢查。
 
 - **可共用**：像 QQ 音樂與酷狗，兩端可共用搜尋、資料轉換與音源定義；網頁使用 HTTP 後端，桌面使用 Folium 主程序。共用邏輯不代表登入或完整播放已驗收。
 - **需要改寫接合層**：純 CSS 或 Canvas 視覺效果、控制面板可保留畫面和演算法，但桌面模組的註冊、播放控制與儲存 API 不是網頁音源模組的契約。需透過各自的受限介面整合。

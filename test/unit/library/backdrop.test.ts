@@ -7,7 +7,7 @@ import { getLibrarySuite, resolveLibrarySurface } from '@/library/registry';
 import { useMotionSettingsStore } from '@/stores/useMotionSettingsStore';
 
 // test/unit/library/backdrop.test.ts
-// 背景板契约：网格解析自己的动效设置，宿主使用稳定快照，中性背景板不关闭未来 suite 的转场。
+// 背景板契約：網格解析自己的動效設定，宿主使用穩定快照，中性背景板不關閉未來 suite 的轉場。
 const initialMotion = useMotionSettingsStore.getState();
 const backdrop = getLibrarySuite('grid')!.transitions!.backdrop!;
 beforeEach(() => useMotionSettingsStore.setState({

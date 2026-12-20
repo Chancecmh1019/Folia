@@ -2,18 +2,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 // dev/sources/manifestCheck.mjs
-// 仓库里内置音源（sources/<id>/）的清单校验：签名检查（test/unit/mod-system/sampleMods.test.ts）只扫 mods/，
-// sources/ 不签名（方案 §5.2），所以另有这一份。测试在 test/unit/sources/builtinManifests.test.ts，
-// 它扫 sources/*/mod.json，并用构建夹具证明每条都会报。
+// 儲存庫裡內建音源（sources/<id>/）的清單校驗：簽名檢查（test/unit/mod-system/sampleMods.test.ts）只掃 mods/，
+// sources/ 不簽名（方案 §5.2），所以另有這一份。測試在 test/unit/sources/builtinManifests.test.ts，
+// 它掃 sources/*/mod.json，並用建置夾具證明每條都會報。
 //
-// 一个内置音源目录要满足：
-//   - mod.json 是合法的清单（electron/modSystem/manifest.cjs 的 validateManifest），folium 2，声明了 sources；
-//   - 模组 id 在受信表里（electron/modSystem/builtinSources.cjs），目录名是那一行的一个短音源 id；那一行不是 retired 或
-//     external（这两种没有安装包带，仓库里不该有它的目录）；
-//   - sources[] 的 id 正是那一行的短 id，一个不多一个不少（内置副本按 id 认领短 id，sourceOwnership.cjs）；
-//   - 每个音源的名字（sources[].name）给了四种语言，或者是一个字符串；
+// 一個內建音源目錄要滿足：
+//   - mod.json 是合法的清單（electron/modSystem/manifest.cjs 的 validateManifest），folium 2，聲明瞭 sources；
+//   - 模組 id 在受信表裡（electron/modSystem/builtinSources.cjs），目錄名是那一行的一個短音源 id；那一行不是 retired 或
+//     external（這兩種沒有安裝包帶，儲存庫裡不該有它的目錄）；
+//   - sources[] 的 id 正是那一行的短 id，一個不多一個不少（內建副本按 id 認領短 id，sourceOwnership.cjs）；
+//   - 每個音源的名字（sources[].name）給了四種語言，或者是一個字串；
 //   - locales/ 僅支援 en、ja、ko、zh-TW，四份都必須具備；
-//   - 没有 folium.sig.json（内置副本不签名）。
+//   - 沒有 folium.sig.json（內建副本不簽名）。
 
 const requireHere = createRequire(import.meta.url);
 const { validateManifest } = requireHere('../../electron/modSystem/manifest.cjs');
@@ -21,7 +21,7 @@ const { BUILTIN_SOURCE_TABLE } = requireHere('../../electron/modSystem/builtinSo
 
 import { SOURCE_LANGUAGES } from './locales.mjs';
 
-/** 一个内置音源目录的问题（空的就是没问题）。`table` 给测试换受信表用。 */
+/** 一個內建音源目錄的問題（空的就是沒問題）。`table` 給測試換受信表用。 */
 export const checkBuiltinSourceDir = (dir, { table = BUILTIN_SOURCE_TABLE } = {}) => {
     const problems = [];
     const dirName = path.basename(dir);
@@ -70,8 +70,8 @@ export const checkBuiltinSourceDir = (dir, { table = BUILTIN_SOURCE_TABLE } = {}
 };
 
 /**
- * `root` 下每个子目录的问题：目录名 → 问题。没有问题的不列。sources/ 下的子目录都该是音源目录，没有 mod.json 的
- * 也报（搬到一半的目录不会被构建，也不会被测试夹具注册，悄悄少一家）。
+ * `root` 下每個子目錄的問題：目錄名 → 問題。沒有問題的不列。sources/ 下的子目錄都該是音源目錄，沒有 mod.json 的
+ * 也報（搬到一半的目錄不會被建置，也不會被測試夾具註冊，悄悄少一家）。
  */
 export const checkBuiltinSources = (root, options) => {
     if (!fs.existsSync(root)) return new Map();

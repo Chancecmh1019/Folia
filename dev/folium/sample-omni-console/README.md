@@ -1,81 +1,81 @@
-# 在线音源样例（sample-omni-console）
+# 線上音源樣例（sample-omni-console）
 
-需要 Folium 1.7（桌面版）。在首页加一个「在线音源」页面，经 `folium.omni` 只读宿主的在线音源：列出本机有哪些音源、各自支持什么，
-搜歌并用 `nextCursor` 翻页，看一首歌的详情（`describeSong`）、歌词的前几行和它所在专辑的第一页曲目，
-把存下来的 `{ source, id }` 在重启之后解析回能播放的歌。
+需要 Folium 1.7（桌面版）。在首頁加一個「線上音源」頁面，經 `folium.omni` 只讀宿主的線上音源：列出本機有哪些音源、各自支援什麼，
+搜歌並用 `nextCursor` 翻頁，看一首歌的詳情（`describeSong`）、歌詞的前幾行和它所在專輯的第一頁曲目，
+把存下來的 `{ source, id }` 在重啟之後解析回能播放的歌。
 
-权限：
+許可權：
 
-- `folium.omni` 本身**不需要权限**。但它以你在 Folia 登录的平台账号向平台发请求（读的是公开的目录数据，和你自己在界面上搜歌一样），
-  启用确认窗口里不会为它多写一句，所以这里写清楚。
-- `playback.control`：**只有「加入队列」那一步需要**（`folium.playback.enqueue`）。
-- `filesystem.data`：**只有「存键」需要**（`folium.storage`，存的是 `{ source, id }` 和歌名，不是 `ref`）。
+- `folium.omni` 本身**不需要許可權**。但它以您在 Folia 登入的平臺帳號向平臺發請求（讀的是公開的目錄資料，和您自己在介面上搜歌一樣），
+  啟用確認窗口裡不會為它多寫一句，所以這裡寫清楚。
+- `playback.control`：**只有「加入佇列」那一步需要**（`folium.playback.enqueue`）。
+- `filesystem.data`：**只有「存鍵」需要**（`folium.storage`，存的是 `{ source, id }` 和歌名，不是 `ref`）。
 
-不用实验接口，不需要 main 入口。请求以哪个账号发出、要不要登录由平台定：平台要登录而你没登录时，页面显示对应错误码的说明（`not-signed-in`）。
+不用實驗介面，不需要 main 入口。請求以哪個帳號發出、要不要登入由平臺定：平臺要登入而您沒登入時，頁面顯示對應錯誤碼的說明（`not-signed-in`）。
 
-## 安装
+## 安裝
 
-这个目录**没有签名**，开发版也**不会自动扫描** `dev/folium/`，需要手动安装（装好后在模组面板里显示为「未验证」）：
+這個目錄**沒有簽名**，開發版也**不會自動掃描** `dev/folium/`，需要手動安裝（裝好後在模組面板裡顯示為「未驗證」）：
 
-- **打 zip 拖进去**：把整个目录打成 zip，拖到模组面板上。`mod.json` 在 zip 里唯一的顶层文件夹里也可以：
+- **打 zip 拖進去**：把整個目錄打成 zip，拖到模組面板上。`mod.json` 在 zip 裡唯一的頂層資料夾裡也可以：
 
   ```powershell
   Compress-Archive -Path dev/folium/sample-omni-console -DestinationPath sample-omni-console.zip
   ```
 
-- **复制到用户模组目录**：模组面板右上角「打开模组目录」，把 `sample-omni-console` 目录复制进去，再点「重载」。
-- 开发时也可以临时复制到仓库的 `mods/` 下，享受开发目录「改了文件不用重新确认」的豁免；但不要提交到那里：`mods/` 里的模组必须带官方签名，
-  `test/unit/mod-system/sampleMods.test.ts` 会失败。
+- **複製到使用者模組目錄**：模組面板右上角「開啟模組目錄」，把 `sample-omni-console` 目錄複製進去，再點「過載」。
+- 開發時也可以臨時複製到儲存庫的 `mods/` 下，享受開發目錄「改了檔案不用重新確認」的豁免；但不要提交到那裡：`mods/` 裡的模組必須帶官方簽名，
+  `test/unit/mod-system/sampleMods.test.ts` 會失敗。
 
-然后在模组面板里启用「在线音源（样例）」并确认。
+然後在模組面板裡啟用「線上音源（樣例）」並確認。
 
-## 试用
+## 試用
 
-1. 在 Grid 或 Bravais 首页的导航里选「在线音源」，或在命令面板里运行「打开在线音源」。
-2. **音源**：卡片列出 `listProviders()` 的每一项：名字、`providerId`、是不是宿主选中的、是不是模组注册的（`origin: 'mod'`）、
-   有没有配好（`configured`），以及 `supports` 里的五个标志（划掉的是不支持）。它是同步的、不问平台，所以每次重画都读一遍：
-   在宿主里换一个选中的音源，再动一下页面，「宿主选中」的标记就跟着挪。
-   上面一排按钮选搜索哪个音源：「当前选中的」不传 `providerId`，跟着宿主走；点一个具体的音源就固定传它的 `providerId`。
-3. **搜索**：输入歌名回车。第一页按「每页」选的条数读（`limit` 只在第一页传）；「下一页」只传 `cursor`（和第一页一样的搜索词、音源），
-   接在后面。翻页途中改「每页」不影响这一串结果，下一次新的搜索才按新的页长。
-   - 搜「当前选中的」时，翻页途中在宿主里换了选中的音源，「下一页」回 `account-changed`：这串结果属于原来那个音源，重新搜即可。
-   - 游标只在这次运行里有效，太久不用会失效（`stale-ref`），页面提示后从第一页重新搜。
-   - 每一行有「正在放」的标记：比的是 `source` 和 `id`，不是 `ref`。同一首歌从队列里读和从搜索里读，`ref` 可能不同。
-4. **歌曲**：点一行的「详情」。
-   - `describeSong` 是同步的，不问平台：时长（平台没给时写「平台没给」，不当成 0 秒）、可用性、平台网页地址、封面。
-     可用性的 `playable` 只表示平台没标什么，不保证放得了。
-   - 歌词：先看这个音源的 `supports.lyrics`，不支持就不请求；支持就 `getLyrics` 读平台原样的歌词，列出前 6 行，副歌行前面有「♪」（`isChorus`）。
-     模组的 `omni.lyricsResolved` 钩子不改它；要看屏幕上那一份，用 `folium.lyrics.getLines()`。
-   - 「专辑曲目（第一页）」：`getAlbum` 拿到这首歌的专辑（从歌上取的摘要），再 `getTracks` 读第一页 10 首，写出专辑的键
-     `source:album:id`（存它，下次用 `resolveCollection` 找回来）。音源的 `supports.albums` 为 `false` 时按钮不可用。
-5. **存键与重启**：点几首歌的「存键」，存进 `folium.storage` 的只有 `{ source, id }` 和当时的歌名、歌手。重启 Folia（或在模组面板重载这个模组），
-   再打开页面：第一次打开时把存下的键一次交给 `resolveSongs`，每个键一种结果：
-   - `found`：解析回宿主的歌，带着新的 `ref`，可以「详情」「加入队列」；
-   - `not-found`：平台回答了没有这首（比如没和曲库匹配上的云盘上传）；
-   - `unsupported`：这台宿主现在查不了（这个音源的模组没启用、不是在线音源、或者它不能按 id 查歌）。**键留着**，不删：音源回来之后就又能解析；
-   - `failed`：没拿到回答，写出错误码的说明（`rate-limited`、`network` 等），「重新解析」再试。
-   解析只在打开页面时做，不在模组启动时做：只解析马上要显示的。
-6. **手动解析一个键**：填音源 id（不填就用宿主选中的）和歌曲 id，点「解析」。填一个不存在的音源 id（如 `nope`）会看到 `unsupported`，
-   填 `local` 也是：本地文件、Navidrome、外部 Stage 不是在线音源。
-7. **加入队列**：任何一行的「加入队列」调 `folium.playback.enqueue(song)`。它和宿主自己的「加入队列」一样按你的「加入队列方式」设置加
-   （下一首或最后），已经在队列里的歌挪过去、不加第二遍，提示由宿主弹出。`ref` 已经失效时返回 `false`，页面提示重新搜或重新解析。
-   用它一首一首重建整张队列会走样（设为「下一首」时顺序整个反过来），整表替换队列不在 Folium 1.7 里。
+1. 在 Grid 或 Bravais 首頁的導航裡選「線上音源」，或在命令面板裡執行「開啟線上音源」。
+2. **音源**：卡片列出 `listProviders()` 的每一項：名字、`providerId`、是不是宿主選中的、是不是模組註冊的（`origin: 'mod'`）、
+   有沒有配好（`configured`），以及 `supports` 裡的五個標誌（劃掉的是不支援）。它是同步的、不問平臺，所以每次重畫都讀一遍：
+   在宿主裡換一個選中的音源，再動一下頁面，「宿主選中」的標記就跟著挪。
+   上面一排按鈕選搜尋哪個音源：「當前選中的」不傳 `providerId`，跟著宿主走；點一個具體的音源就固定傳它的 `providerId`。
+3. **搜索**：輸入歌名回車。第一頁按「每頁」選的條數讀（`limit` 只在第一頁傳）；「下一頁」只傳 `cursor`（和第一頁一樣的搜尋詞、音源），
+   接在後面。翻頁途中改「每頁」不影響這一串結果，下一次新的搜尋才按新的頁長。
+   - 搜「當前選中的」時，翻頁途中在宿主裡換了選中的音源，「下一頁」回 `account-changed`：這串結果屬於原來那個音源，重新搜即可。
+   - 游標只在這次執行裡有效，太久不用會失效（`stale-ref`），頁面提示後從第一頁重新搜。
+   - 每一行有「正在放」的標記：比的是 `source` 和 `id`，不是 `ref`。同一首歌從佇列裡讀和從搜尋裡讀，`ref` 可能不同。
+4. **歌曲**：點一行的「詳情」。
+   - `describeSong` 是同步的，不問平臺：時長（平臺沒給時寫「平臺沒給」，不當成 0 秒）、可用性、平臺網頁地址、封面。
+     可用性的 `playable` 只表示平臺沒標什麼，不保證放得了。
+   - 歌詞：先看這個音源的 `supports.lyrics`，不支援就不請求；支援就 `getLyrics` 讀平臺原樣的歌詞，列出前 6 行，副歌行前面有「♪」（`isChorus`）。
+     模組的 `omni.lyricsResolved` 鉤子不改它；要看螢幕上那一份，用 `folium.lyrics.getLines()`。
+   - 「專輯曲目（第一頁）」：`getAlbum` 拿到這首歌的專輯（從歌上取的摘要），再 `getTracks` 讀第一頁 10 首，寫出專輯的鍵
+     `source:album:id`（存它，下次用 `resolveCollection` 找回來）。音源的 `supports.albums` 為 `false` 時按鈕不可用。
+5. **存鍵與重啟**：點幾首歌的「存鍵」，存進 `folium.storage` 的只有 `{ source, id }` 和當時的歌名、歌手。重啟 Folia（或在模組面板過載這個模組），
+   再開啟頁面：第一次開啟時把存下的鍵一次交給 `resolveSongs`，每個鍵一種結果：
+   - `found`：解析回宿主的歌，帶著新的 `ref`，可以「詳情」「加入佇列」；
+   - `not-found`：平臺回答了沒有這首（比如沒和曲庫匹配上的雲盤上傳）；
+   - `unsupported`：這臺宿主現在查不了（這個音源的模組沒啟用、不是線上音源、或者它不能按 id 查歌）。**鍵留著**，不刪：音源回來之後就又能解析；
+   - `failed`：沒拿到回答，寫出錯誤碼的說明（`rate-limited`、`network` 等），「重新解析」再試。
+   解析只在開啟頁面時做，不在模組啟動時做：只解析馬上要顯示的。
+6. **手動解析一個鍵**：填音源 id（不填就用宿主選中的）和歌曲 id，點「解析」。填一個不存在的音源 id（如 `nope`）會看到 `unsupported`，
+   填 `local` 也是：本地文件、Navidrome、外部 Stage 不是線上音源。
+7. **加入佇列**：任何一行的「加入佇列」調 `folium.playback.enqueue(song)`。它和宿主自己的「加入佇列」一樣按您的「加入佇列方式」設定加
+   （下一首或最後），已經在佇列裡的歌挪過去、不加第二遍，提示由宿主彈出。`ref` 已經失效時返回 `false`，頁面提示重新搜或重新解析。
+   用它一首一首重建整張佇列會走樣（設為「下一首」時順序整個反過來），整表替換佇列不在 Folium 1.7 里。
 
 ## 演示了哪些 1.7 接口
 
 | 接口 | 在哪 |
 | --- | --- |
-| `folium.omni.listProviders()` | 「在线音源」卡片，每次重画都读；`supports` 决定搜哪些、歌词和专辑按钮能不能用 |
-| `searchSongs(query, { providerId, limit, signal })` 与 `{ cursor }` | `createDesk` 的 `search` / `more`：第一页定页长，之后只传游标；新的搜索中止旧的 |
-| `describeSong(song)` | `pick`：同步，`null` 时写「宿主不知道这首歌了」 |
+| `folium.omni.listProviders()` | 「線上音源」卡片，每次重畫都讀；`supports` 決定搜哪些、歌詞和專輯按鈕能不能用 |
+| `searchSongs(query, { providerId, limit, signal })` 與 `{ cursor }` | `createDesk` 的 `search` / `more`：第一頁定頁長，之後只傳游標；新的搜尋中止舊的 |
+| `describeSong(song)` | `pick`：同步，`null` 時寫「宿主不知道這首歌了」 |
 | `getLyrics(song, { signal })` | `pick`：先看 `supports.lyrics`，前 6 行，`isChorus`、`isWordByWord`、`isPureMusic` |
-| `getAlbum(song)` → `getTracks(album, { limit })` | `loadAlbum`：专辑的键和第一页曲目 |
-| `resolveSongs(keys, { signal })` | `resolveSaved`（存下的键，每次启动后第一次打开页面时）、`lookup`（手动填的键） |
-| 错误码 | `TEXT.errors`：每个 `FoliumOmniErrorCode` 一句说明，不认识的按 `network`；不认识的解析结果按 `failed` |
-| `folium.playback.enqueue`（需要 `playback.control`） | 每一行的「加入队列」 |
-| `folium.storage`（需要 `filesystem.data`） | 存下的键 |
+| `getAlbum(song)` → `getTracks(album, { limit })` | `loadAlbum`：專輯的鍵和第一頁曲目 |
+| `resolveSongs(keys, { signal })` | `resolveSaved`（存下的鍵，每次啟動後第一次開啟頁面時）、`lookup`（手動填的鍵） |
+| 錯誤碼 | `TEXT.errors`：每個 `FoliumOmniErrorCode` 一句說明，不認識的按 `network`；不認識的解析結果按 `failed` |
+| `folium.playback.enqueue`（需要 `playback.control`） | 每一行的「加入佇列」 |
+| `folium.storage`（需要 `filesystem.data`） | 存下的鍵 |
 
-旧宿主（Folium 1.6，没有 `folium.omni`）上 `activate` 只记一行警告、什么也不注册；导出窗口里什么也不做（那里 `folium.omni` 的每个方法都会报错）。
+舊宿主（Folium 1.6，沒有 `folium.omni`）上 `activate` 只記一行警告、什麼也不註冊；匯出窗口裡什麼也不做（那裡 `folium.omni` 的每個方法都會報錯）。
 
-`test/unit/mod-system/devFoliumSamples.test.ts` 校验清单，并在 jsdom 里用一个替身 `folium` 跑 client：旧宿主和导出窗口里不调用 `folium.omni`，
-搜索翻页、歌曲详情、专辑曲目、存键，以及「重启」之后用 `resolveSongs` 把存下的键解析回来。
+`test/unit/mod-system/devFoliumSamples.test.ts` 校驗清單，並在 jsdom 裡用一個替身 `folium` 跑 client：舊宿主和匯出窗口裡不呼叫 `folium.omni`，
+搜尋翻頁、歌曲詳情、專輯曲目、存鍵，以及「重啟」之後用 `resolveSongs` 把存下的鍵解析回來。

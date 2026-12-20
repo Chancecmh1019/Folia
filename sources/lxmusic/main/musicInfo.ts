@@ -3,9 +3,9 @@ import { LX_QUALITIES } from './scripts.ts';
 import type { LxPlatform, LxQuality } from './scripts.ts';
 
 // sources/lxmusic/main/musicInfo.ts
-// 交给洛雪脚本的东西怎么从宿主的歌和音质档换算出来：音质档的对应、脚本没有那一档时落到哪一档、musicInfo 的字段。
+// 交給洛雪指令碼的東西怎麼從宿主的歌和音質檔換算出來：音質檔的對應、指令碼沒有那一檔時落到哪一檔、musicInfo 的欄位。
 
-// 宿主的音质档 → 洛雪的音质档。
+// 宿主的音質檔 → 洛雪的音質檔。
 export const QUALITY_TO_LX: Record<FoliumSourceAudioQuality, LxQuality> = {
     standard: '128k', high: '320k', ultra: '320k', lossless: 'flac', hires: 'flac24bit',
 };
@@ -13,7 +13,7 @@ export const LX_TO_QUALITY: Record<LxQuality, FoliumSourceAudioQuality> = {
     '128k': 'standard', '320k': 'high', flac: 'lossless', flac24bit: 'hires',
 };
 
-/** 脚本支持的档里离要的那档最近的：先往低找，再往高找。 */
+/** 指令碼支援的檔裡離要的那檔最近的：先往低找，再往高找。 */
 export const pickLxQuality = (wanted: LxQuality, supported: readonly LxQuality[]): LxQuality | null => {
     const at = LX_QUALITIES.indexOf(wanted);
     for (let index = at; index >= 0; index -= 1) if (supported.includes(LX_QUALITIES[index])) return LX_QUALITIES[index];
@@ -27,8 +27,8 @@ const interval = (durationMs: number): string => {
 };
 
 /**
- * 交给脚本的 musicInfo：洛雪自己的字段（name、singer、source、songmid、interval、albumName、img、hash、
- * strMediaMid…），外加各家脚本常读的别名（PR #1177 实测真实脚本后补的那一串）。
+ * 交給指令碼的 musicInfo：洛雪自己的欄位（name、singer、source、songmid、interval、albumName、img、hash、
+ * strMediaMid…），外加各家指令碼常讀的別名（PR #1177 實測真實指令碼後補的那一串）。
  */
 export const buildMusicInfo = (platform: LxPlatform, nativeId: string, song: FoliumSourceSong): Record<string, unknown> => {
     const text = (value: unknown) => (typeof value === 'string' ? value.slice(0, 512) : '');

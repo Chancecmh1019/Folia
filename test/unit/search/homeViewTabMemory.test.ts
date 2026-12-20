@@ -2,8 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/search/homeViewTabMemory.test.ts
-// 首页两级页签存下来的东西：上次停在哪一页（last_home_view_tab，键与取值都是平铺页签时代的）、在线组上次停在哪一页
-// （last_home_online_tab，新键）。旧版本存的六个值升级后原样落在对应的组与页上，一个不丢。
+// 首頁兩級頁籤存下來的東西：上次停在哪一頁（last_home_view_tab，鍵與取值都是平鋪頁籤時代的）、線上組上次停在哪一頁
+// （last_home_online_tab，新鍵）。舊版本存的六個值升級後原樣落在對應的組與頁上，一個不丟。
 
 vi.mock('@/services/navidromeService', () => ({ getNavidromeConfig: vi.fn(() => null), navidromeApi: {} }));
 vi.mock('@/services/onlineMusic/omni', () => ({ omni: {} }));

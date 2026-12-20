@@ -97,7 +97,7 @@ const FIELD_GROUPS: Record<string, ImportGroup> = {
     monetTuning: 'visualizer',
     pendoloTuning: 'visualizer',
     sonnetTuning: 'visualizer',
-    // 智能动感模式: one setting for every visualizer, so not inside any one mode's tuning bundle.
+    // 智慧動感模式: one setting for every visualizer, so not inside any one mode's tuning bundle.
     smartBeat: 'visualizer',
     temperaTuning: 'visualizer',
     lumiereTuning: 'visualizer',
@@ -478,7 +478,7 @@ export function buildImportPlan({
             continue;
         }
 
-        // 智能动感模式 is diffed as the store will hold it (from the PR #750 review): the codec carries
+        // 智慧動感模式 is diffed as the store will hold it (from the PR #750 review): the codec carries
         // the `enabled` switch for builds before the modes, and a mode this build does not know, which
         // the store folds or ignores. Diffed raw, the first showed as a row of its own, and the second
         // as a change that never lands and comes back on every import.

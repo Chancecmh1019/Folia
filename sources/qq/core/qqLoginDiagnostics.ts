@@ -2,22 +2,22 @@ import type { FoliumSourceDiagnosticLine } from '@folia/folium';
 import { isQqDesktop, qqEnv } from './qqEnv';
 
 // sources/qq/core/qqLoginDiagnostics.ts
-// QQ 扫码登录诊断报告里 QQ 这一份（auth@1.getLoginDiagnostics）：页面这边的会话状态，和桌面版 main 入口里内嵌
-// qq-music-api 的快照（main/qqBackend.cjs 的 getDiagnostics，经 rpc `diagnostics` → api.diagnostics.snapshot：包内扫码
-// 服务的失败、qq-auth.* 日志事件、拉起的每一步，宿主补上应用环境和上游连接）。宿主只收 64 行、label 64 字、
-// value 512 字，所以这里按「标签 + 一行值」写，长的列表只留最近几条。Web 端没有 main 入口可问，只报会话状态。
+// QQ 掃碼登入診斷報告裡 QQ 這一份（auth@1.getLoginDiagnostics）：頁面這邊的會話狀態，和桌面版 main 入口裡內嵌
+// qq-music-api 的快照（main/qqBackend.cjs 的 getDiagnostics，經 rpc `diagnostics` → api.diagnostics.snapshot：包內掃碼
+// 服務的失敗、qq-auth.* 日誌事件、拉起的每一步，宿主補上應用環境和上游連線）。宿主只收 64 行、label 64 字、
+// value 512 字，所以這裡按「標籤 + 一行值」寫，長的列表只留最近幾條。Web 端沒有 main 入口可問，只報會話狀態。
 
 type Line = FoliumSourceDiagnosticLine;
 
 export interface QqLoginSession {
     hasSession: boolean;
     channels: readonly string[] | null;
-    // 登录窗口此刻给的方式；只有一种时窗口不显示选择器。没给就不印这一行。
+    // 登入視窗此刻給的方式；只有一種時視窗不顯示選擇器。沒給就不印這一行。
     shownMethods?: readonly string[];
     lastAccountCheck: string | null;
 }
 
-// 列表各留最近几条：64 行要装下前后的几行。
+// 列表各留最近幾條：64 行要裝下前後的幾行。
 const MAX_FAILURES = 8;
 const MAX_AUTH_EVENTS = 12;
 const MAX_STARTUP_RUNS = 3;
@@ -42,8 +42,8 @@ const fieldsText = (fields: unknown): string => (fields && typeof fields === 'ob
         .join(' ')
     : fields == null ? '' : typeof fields === 'string' ? fields : valueText(fields));
 
-// main 入口给的快照（main/qqBackend.cjs 的 getDiagnostics，宿主补 app 与 connections）。经 rpc 来，什么都可能缺：
-// main 入口与页面不同版（开发时只热更了一边）也照样出报告，缺的列表按空的算，缺的一段印 unknown 或 ?。
+// main 入口給的快照（main/qqBackend.cjs 的 getDiagnostics，宿主補 app 與 connections）。經 rpc 來，什麼都可能缺：
+// main 入口與頁面不同版（開發時只熱更了一邊）也照樣出報告，缺的列表按空的算，缺的一段印 unknown 或 ?。
 interface QqAppEnvironment {
     version?: string;
     electron?: string;
@@ -111,13 +111,13 @@ export interface QqBackendSnapshot {
 
 const listOf = <T>(value: readonly T[] | null | undefined): readonly T[] => (Array.isArray(value) ? value as readonly T[] : []);
 
-// 快照里的一个字段印进一行：缺的印 ?。
+// 快照裡的一個欄位印進一行：缺的印 ?。
 const text = (value: unknown): string => {
     if (value == null) return '?';
     return typeof value === 'string' ? value : valueText(value);
 };
 
-// 一份列表：一行总数，后面最近的几条各一行。
+// 一份列表：一行總數，後面最近的幾條各一行。
 const section = <T>(label: string, items: readonly T[], max: number, lineOf: (item: T) => string): Line[] => {
     const recent = items.slice(-max);
     return [
@@ -152,7 +152,7 @@ const startupLine = (run: QqStartupRun): string => {
     ].join('; ');
 };
 
-// 包内一次失败：时刻、类别、停在哪一步；调用栈只留第一行。
+// 包內一次失敗：時刻、類別、停在哪一步；呼叫棧只留第一行。
 const failureLine = (failure: QqBackendFailure): string => {
     const { stack, ...error } = failure.error ?? {};
     const top = Array.isArray(stack) && stack.length > 0 ? ` at ${String(stack[0]).trim().replace(/^at\s+/, '')}` : '';
@@ -184,7 +184,7 @@ const connectionLine = (connection: QqConnection): string => {
         typeof connection.tlsMs === 'number' ? ` tls=${connection.tlsMs}ms` : '',
     ].join('');
     const took = typeof connection.totalMs === 'number' ? ` (${connection.totalMs}ms)` : '';
-    // 连了几个地址才连上（IPv6 不通再试 IPv4 之类）才印。
+    // 連了幾個地址才連上（IPv6 不通再試 IPv4 之類）才印。
     const attempts = listOf(connection.attempts).length > 1
         ? `; attempts: ${listOf(connection.attempts).map(attempt => (
             `${text(attempt.address)} v${attempt.family ?? '?'} ${text(attempt.outcome)}${attempt.error?.code ? ` ${attempt.error.code}` : ''}`
@@ -202,7 +202,7 @@ const sessionLines = (state: QqLoginSession): Line[] => [
         : []),
 ];
 
-/** 报告里 QQ 这一份：会话的几行；有快照时前面是内嵌后端的状态与拉起步骤，后面是包内的失败、qq-auth 事件和上游连接。 */
+/** 報告裡 QQ 這一份：會話的幾行；有快照時前面是內嵌後端的狀態與拉起步驟，後面是包內的失敗、qq-auth 事件和上游連線。 */
 export const formatQqLoginDiagnostics = (
     state: QqLoginSession,
     snapshot: QqBackendSnapshot | null = null,
@@ -238,7 +238,7 @@ export const formatQqLoginDiagnostics = (
     ];
 };
 
-/** 收集 QQ 扫码登录的诊断行。去 main 入口取快照失败时那句错误成为报告的一行（诊断自己不能再失败）。 */
+/** 收集 QQ 掃碼登入的診斷行。去 main 入口取快照失敗時那句錯誤成為報告的一行（診斷自己不能再失敗）。 */
 export const collectQqLoginDiagnostics = async (state: QqLoginSession): Promise<Line[]> => {
     if (!isQqDesktop()) return formatQqLoginDiagnostics(state);
     try {

@@ -2,13 +2,13 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // test/component/bravaisSeamLooks.spec.ts
-// 信息条（缝）的材质（2026-10-09，设计稿 §5「缝的材质」），挂 bravaisKinds 探针（真实 BravaisStage）：
-// - 实色模式的 8 个预设：根节点的 data-bravais-seam-style 与材质变量（主题纸色不写变量），缝与边缘标签换背景；
-//   文字色规则——印刷系固定墨色（白纸 #141414 / 黑纸 #f3f1ec，缝里的主题变量一并换掉），其余沿用主题主色；
-//   三套主题下每个预设的正文对比度 ≥ 4.5；
-// - 与叠色 / 熄灯两层共存：预设只换纸与墨，::before / ::after 照旧（叠色 e、熄灯 60%）；
-// - 「始终透明」：缝是半透明的纱（不画实色纸）、预设不生效（不写材质变量，值保留），按窗处理（不染、熄灯只压内容）；
-//   实色墙下 stage 报「不遮挡」，墙后画面的歌词 / 模糊只在透着时报 true，模糊时纱更淡；墙的透光档不影响预设。
+// 資訊條（縫）的材質（2026-10-09，設計稿 §5「縫的材質」），掛 bravaisKinds 探針（真實 BravaisStage）：
+// - 實色模式的 8 個預設：根節點的 data-bravais-seam-style 與材質變數（主題紙色不寫變數），縫與邊緣標籤換背景；
+//   文字色規則——印刷系固定墨色（白紙 #141414 / 黑紙 #f3f1ec，縫裡的主題變數一併換掉），其餘沿用主題主色；
+//   三套主題下每個預設的正文對比度 ≥ 4.5；
+// - 與疊色 / 熄燈兩層共存：預設只換紙與墨，::before / ::after 照舊（疊色 e、熄燈 60%）；
+// - 「始終透明」：縫是半透明的紗（不畫實色紙）、預設不生效（不寫材質變數，值保留），按窗處理（不染、熄燈只壓內容）；
+//   實色牆下 stage 報「不遮擋」，牆後畫面的歌詞 / 模糊只在透著時報 true，模糊時紗更淡；牆的透光檔不影響預設。
 
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const seam = (page: Page) => page.locator('.bravais-seam');
@@ -27,7 +27,7 @@ type KindsProps = {
     blur?: 'on' | 'off';
     current?: string;
 };
-/** 探针三套主题的底色（与 BravaisKindsProbe 的 THEMES 一致）。 */
+/** 探針三套主題的底色（與 BravaisKindsProbe 的 THEMES 一致）。 */
 const THEME_BG: Record<NonNullable<KindsProps['theme']>, [number, number, number]> = {
     midnight: [0x09, 0x09, 0x0b],
     daylight: [0xf5, 0xf5, 0xf4],
@@ -49,7 +49,7 @@ const channels = (color: string): number[] => {
 };
 const linear = (value: number) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
 const relativeLuminance = ([r, g, b]: number[]) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-/** 把带 alpha 的颜色压到给定底色上。 */
+/** 把帶 alpha 的顏色壓到給定底色上。 */
 const over = (color: number[], base: number[]) => {
     const alpha = color[3] ?? 1;
     return [0, 1, 2].map(index => color[index] * alpha + base[index] * (1 - alpha));
@@ -78,7 +78,7 @@ test.describe('[bravais-only] info strip looks', () => {
     test('every preset paints the strip and the edge label, with theme ink or fixed print ink', async ({ mount, page }) => {
         await mountKinds(mount, page, { theme: 'midnight' });
         await expect(stage(page)).toHaveAttribute('data-bravais-seam-style', 'paper');
-        // 主题纸色：不写材质变量，背景就是主题纸色（不透明、没有图案）。
+        // 主題紙色：不寫材質變數，背景就是主題紙色（不透明、沒有圖案）。
         expect(await stage(page).evaluate(node => node.style.getPropertyValue('--bravais-seam-surface'))).toBe('');
         const paper = await computed(seam(page), 'background-image', 'background-color', 'color');
         expect(paper['background-image']).toBe('none');
@@ -89,7 +89,7 @@ test.describe('[bravais-only] info strip looks', () => {
             await setWallLook(page, { seamStyle: style });
             await expect(stage(page)).toHaveAttribute('data-bravais-seam-style', style);
             const look = await computed(seam(page), 'background-image', 'color', '--text-primary', '--text-accent');
-            // 白 / 黑印刷与磨砂、四种图案都有图案层（细线、纸纹、渐变）。
+            // 白 / 黑印刷與磨砂、四種圖案都有圖案層（細線、紙紋、漸變）。
             expect(look['background-image'], style).not.toBe('none');
             if (style === 'white') {
                 expect(look.color).toBe('rgb(20, 20, 20)');
@@ -101,7 +101,7 @@ test.describe('[bravais-only] info strip looks', () => {
                 expect(look.color, style).toBe('rgb(244, 244, 245)');
             }
         }
-        // 边缘标签同一种材质。
+        // 邊緣標籤同一種材質。
         expect(await page.locator('.bravais-seam-tab').evaluate(node => getComputedStyle(node).backgroundImage)).not.toBe('none');
     });
 
@@ -122,7 +122,7 @@ test.describe('[bravais-only] info strip looks', () => {
     test('the presets keep the tint and lights-out layers on top', async ({ mount, page }) => {
         await mountKinds(mount, page, { seam: 'white', tint: 'on' });
         await expect(stage(page)).toHaveAttribute('data-bravais-seam-style', 'white');
-        // 叠色照旧：内容之上 0.35，纸上补齐到 e（0.5）。
+        // 疊色照舊：內容之上 0.35，紙上補齊到 e（0.5）。
         await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBeCloseTo(0.35, 2);
         expect((await pseudo(seam(page), '::before')).opacity).toBeCloseTo(1 - 0.5 / 0.65, 2);
 
@@ -132,7 +132,7 @@ test.describe('[bravais-only] info strip looks', () => {
             const module = await import(/* @vite-ignore */ path) as { useLatticeSettingsStore: { setState: (value: Record<string, unknown>) => void } };
             module.useLatticeSettingsStore.setState({ latticeLightsOn: false });
         });
-        // 熄灯：整条压 60% 黑，叠色归零。
+        // 熄燈：整條壓 60% 黑，疊色歸零。
         await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBeCloseTo(0.6, 2);
         expect((await pseudo(seam(page), '::after')).background).toBe('rgb(0, 0, 0)');
         expect((await pseudo(seam(page), '::before')).opacity).toBe(0);
@@ -144,7 +144,7 @@ test.describe('[bravais-only] info strip looks', () => {
         expect(channels((await computed(seam(page), 'background-color'))['background-color'])[3]).toBe(1);
         await setWallLook(page, { seamStyle: 'paper' });
         await expect(stage(page)).toHaveAttribute('data-bravais-seam-style', 'paper');
-        // 主题纸色在透光档下是现状的 80% 半透明纸。
+        // 主題紙色在透光檔下是現狀的 80% 半透明紙。
         expect(channels((await computed(seam(page), 'background-color'))['background-color'])[3]).toBeCloseTo(0.8, 2);
     });
 
@@ -154,28 +154,28 @@ test.describe('[bravais-only] info strip looks', () => {
         await expect(stage(page)).toHaveClass(/\bis-backdrop-open\b/);
         await expect(stage(page)).toHaveAttribute('data-bravais-look', 'solid');
         await expect(stage(page)).toHaveAttribute('data-bravais-seam-style', 'clear');
-        // 互斥：预设不写材质变量、文字仍是主题主色。
+        // 互斥：預設不寫材質變數、文字仍是主題主色。
         expect(await stage(page).evaluate(node => node.style.getPropertyValue('--bravais-seam-surface'))).toBe('');
         const veil = await computed(seam(page), 'background-color', 'color');
         expect(channels(veil['background-color'])[3]).toBeCloseTo(0.64, 2);
         expect(veil.color).toBe('rgb(244, 244, 245)');
-        // 根节点不画墙面（块底板铺墙），缝的开口下面透出去。
+        // 根節點不畫牆面（塊底板鋪牆），縫的開口下面透出去。
         expect(await stage(page).evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
         await expect(page.locator('.bravais-block-plate').first()).toBeAttached();
-        // 按窗处理：不染。
+        // 按窗處理：不染。
         await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBe(0);
         expect((await pseudo(seam(page), '::before')).opacity).toBe(0);
 
-        // 实色墙 + 透明缝：报不遮挡；歌词照设置报，模糊没开。
+        // 實色牆 + 透明縫：報不遮擋；歌詞照設定報，模糊沒開。
         await expect.poll(() => reports(page)).toEqual({ occludes: false, backdrop: { lyrics: true, blur: false } });
 
-        // 开模糊：报 blur，纱更淡（50%）。
+        // 開模糊：報 blur，紗更淡（50%）。
         await setWallLook(page, { backdropBlur: true });
         await expect(stage(page)).toHaveClass(/\bhas-backdrop-blur\b/);
         await expect.poll(async () => channels((await computed(seam(page), 'background-color'))['background-color'])[3]).toBeCloseTo(0.5, 2);
         await expect.poll(() => reports(page)).toEqual({ occludes: false, backdrop: { lyrics: true, blur: true } });
 
-        // 关掉透明：实色墙重新完全遮挡，墙后画面的开关不再报 true，预设回来。
+        // 關掉透明：實色牆重新完全遮擋，牆後畫面的開關不再報 true，預設回來。
         await setWallLook(page, { seamClear: false });
         await expect(stage(page)).toHaveAttribute('data-bravais-seam-style', 'white');
         await expect(stage(page)).not.toHaveClass(/\bis-backdrop-open\b/);

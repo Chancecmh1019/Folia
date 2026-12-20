@@ -2,18 +2,18 @@ import type { BravaisDisplay } from './bravaisDisplay';
 import type { BravaisItem } from './bravaisLayer';
 
 // src/library/suites/bravais/bravaisRemoval.ts
-// remove-entry 在墙上的两段翻牌（设计稿 §10.2「remove-entry」）：
-// 1. 被删的那一项（聚焦卡先收起）所在的 slot 翻成墙面——旧帧按住，只把它遮掉；
-// 2. 翻完以后换上新数据，后面的 rank 依次前移一格，从那个 slot 向外错开翻牌（严格 rank 的自然结果）。
-// core 不等动画：控制器确认后立即提交给资源，只是展示层在第一段期间沿用旧的条目列表。这里是判断「这次数据更新是不是
-// 一次移除」与第一段显示的纯规则；同一首的重复条目（在线歌单上游按歌删）会一起消失，每日推荐的「不喜欢」原位换一首。
+// remove-entry 在牆上的兩段翻牌（設計稿 §10.2「remove-entry」）：
+// 1. 被刪的那一項（聚焦卡先收起）所在的 slot 翻成牆面——舊幀按住，只把它遮掉；
+// 2. 翻完以後換上新資料，後面的 rank 依次前移一格，從那個 slot 向外錯開翻牌（嚴格 rank 的自然結果）。
+// core 不等動畫：控制器確認後立即提交給資源，只是展示層在第一段期間沿用舊的條目列表。這裡是判斷「這次資料更新是不是
+// 一次移除」與第一段顯示的純規則；同一首的重複條目（線上歌單上游按歌刪）會一起消失，每日推薦的「不喜歡」原位換一首。
 
-/** 一次更新里最多这么多条消失才算「移除」；再多是重新拉取、换日期一类的整表替换，直接翻。 */
+/** 一次更新裡最多這麼多條消失才算「移除」；再多是重新拉取、換日期一類的整表替換，直接翻。 */
 export const MAX_REMOVED_ENTRIES = 4;
 
 /**
- * 前后两份条目列表之间是不是一次移除：有 1..MAX 条消失，新增的不多于消失的（每日推荐的「不喜欢」会补一首），
- * 留下来的条目相对顺序不变。是就返回消失的条目 key，否则 null。
+ * 前後兩份條目列表之間是不是一次移除：有 1..MAX 條消失，新增的不多於消失的（每日推薦的「不喜歡」會補一首），
+ * 留下來的條目相對順序不變。是就返回消失的條目 key，否則 null。
  */
 export const detectRemovedEntries = (
     before: readonly BravaisItem[],
@@ -32,7 +32,7 @@ export const detectRemovedEntries = (
     return removed;
 };
 
-/** 第一段的显示：还是旧帧，只是消失的条目翻成墙面。 */
+/** 第一段的顯示：還是舊幀，只是消失的條目翻成牆面。 */
 export const maskRemovedEntries = (display: BravaisDisplay, removed: ReadonlySet<string>): BravaisDisplay => ({
     ...display,
     hiddenKeys: removed,

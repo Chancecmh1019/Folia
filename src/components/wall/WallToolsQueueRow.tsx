@@ -9,36 +9,36 @@ import { queueRowShift } from './queueDragGeometry';
 import type { QueueDrag } from './useQueueDragReorder';
 
 // src/components/wall/WallToolsQueueRow.tsx
-// 队列浮岛（WallToolsQueueIsland）的一行（40px）：拖动手柄、主按钮（标题 + 歌手，点了播放、不跳页；当前歌曲有标记，
-// 不可用的歌带标签）、悬停 / 聚焦时出现的三个动作（下一首播放、移到末尾、移除）。外部舞台播放时只读：没有手柄和动作。
-// 正在播放的那一行（显示的那首或内部 currentSong）只有「移到末尾」：不能移除（与 Electron 舞台的 remove 一致），
-// 「下一首播放」对它是空操作。
-// 放在浮岛外面（理由同 panelTab/QueueTab 的 QueueRow）：切歌、拖拽只改 rowProps 里的数据，行不重挂，悬停中的动作按钮不闪。
-// 拖拽中每一行按 rowProps 的 drag（from / to）自己算让开的位移（queueRowShift），自动滚动中途才挂载的行也对得上；
-// 被拖的那一行留在原位但不显示（由浮岛画的幽灵行代替）。
-// 搜索筛选中（matches 不为 null）第 index 行显示队列里第 matches[index] 首，没有手柄（筛选中不拖拽排序）。
+// 佇列浮島（WallToolsQueueIsland）的一行（40px）：拖動手柄、主按鈕（標題 + 歌手，點了播放、不跳頁；當前歌曲有標記，
+// 不可用的歌帶標籤）、懸停 / 聚焦時出現的三個動作（下一首播放、移到末尾、移除）。外部舞臺播放時只讀：沒有手柄和動作。
+// 正在播放的那一行（顯示的那首或內部 currentSong）只有「移到末尾」：不能移除（與 Electron 舞臺的 remove 一致），
+// 「下一首播放」對它是空操作。
+// 放在浮島外面（理由同 panelTab/QueueTab 的 QueueRow）：切歌、拖拽只改 rowProps 裡的資料，行不重掛，懸停中的動作按鈕不閃。
+// 拖拽中每一行按 rowProps 的 drag（from / to）自己算讓開的位移（queueRowShift），自動滾動中途才掛載的行也對得上；
+// 被拖的那一行留在原位但不顯示（由浮島畫的幽靈行代替）。
+// 搜尋篩選中（matches 不為 null）第 index 行顯示佇列裡第 matches[index] 首，沒有手柄（篩選中不拖拽排序）。
 
-/** 行要调的动作（浮岛给一份身份稳定的对象，行不因为它重渲染）。除了 keyDown，参数都是队列下标。 */
+/** 行要調的動作（浮島給一份身份穩定的物件，行不因為它重渲染）。除了 keyDown，引數都是佇列下標。 */
 export type QueueIslandRowActions = {
     play: (index: number) => void;
     playNext: (index: number) => void;
     moveToEnd: (index: number) => void;
     remove: (index: number) => void;
-    /** 主按钮上的按键（Enter / Alt+↑↓ / Delete / ↑↓），由浮岛统一处理；row 是列表里的位置。 */
+    /** 主按鈕上的按鍵（Enter / Alt+↑↓ / Delete / ↑↓），由浮島統一處理；row 是列表裡的位置。 */
     keyDown: (row: number, event: ReactKeyboardEvent<HTMLButtonElement>) => void;
-    /** 手柄上按下指针：交给 useQueueDragReorder。 */
+    /** 手柄上按下指標：交給 useQueueDragReorder。 */
     beginDrag: (index: number, event: ReactPointerEvent<HTMLElement>) => void;
 };
 
 export type QueueIslandRowProps = {
     playQueue: SongResult[];
-    /** 搜索命中的队列下标（列表第 n 行是队列第 matches[n] 首）；不筛选时为 null。 */
+    /** 搜尋命中的佇列下標（列表第 n 行是佇列第 matches[n] 首）；不篩選時為 null。 */
     matches: number[] | null;
-    /** 显示歌曲（selectDisplaySong）的 key：画「当前」标记。 */
+    /** 顯示歌曲（selectDisplaySong）的 key：畫「當前」標記。 */
     currentSongKey: string | null;
-    /** 内部 currentSong 的 key（automix 交叉淡入时是淡入的那首，和显示的那首不同）：它也不能移除。 */
+    /** 內部 currentSong 的 key（automix 交叉淡入時是淡入的那首，和顯示的那首不同）：它也不能移除。 */
     playingSongKey: string | null;
-    /** 外部舞台播放：只能点歌播放，不能编辑队列。 */
+    /** 外部舞臺播放：只能點歌播放，不能編輯佇列。 */
     readOnly: boolean;
     drag: QueueDrag | null;
     actions: QueueIslandRowActions;
@@ -90,7 +90,7 @@ export function WallToolsQueueRow({
     return (
         <div
             {...ariaAttributes}
-            // 让开的位移叠在 react-window 自己的定位（translateY）后面。
+            // 讓開的位移疊在 react-window 自己的定位（translateY）後面。
             style={shift ? { ...style, transform: `${style.transform ?? ''} translateY(${shift}px)` } : style}
             className={className}
             data-queue-row={row}
@@ -134,7 +134,7 @@ export function WallToolsQueueRow({
                             title={label}
                             aria-label={label}
                             onClick={event => {
-                                // 鼠标点的：行的内容马上会变（挪走 / 删掉），焦点别留在这颗按钮上露出聚焦框。
+                                // 滑鼠點的：行的內容馬上會變（挪走 / 刪掉），焦點別留在這顆按鈕上露出聚焦框。
                                 if (event.detail > 0) event.currentTarget.blur();
                                 run(index);
                             }}

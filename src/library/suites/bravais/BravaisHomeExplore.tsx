@@ -24,32 +24,32 @@ import { useBravaisLayerRegistration } from './useBravaisLayerRegistration';
 import { availableLocalTabLabel, onlineWallHint } from './bravaisEmptyWallHint';
 
 // src/library/suites/bravais/BravaisHomeExplore.tsx
-// 探索页签（设计稿 §10.5 之外的第六个页签）：墙本身就是拼贴，所以不另画一面拼贴——探索页的条目直接铺在 bravais 的墙上，
-// 排法与网格的探索拼贴（「探索墙」）完全相同：同一份数据（useExploreFeedStore，经 lattice 的 useExploreWall：去重、顺序、
-// 读后续 section 的规则都是它的），同一个版面（层带上 sections，墙按探索形状铺，见 bravaisWallShape）。
-// - 打开：集合（歌单 / 专辑 / 歌手 / 混音）与网格的探索页一样交给宿主（onOpenGridView），bravais 照常从被点的那张推一层
-//   集合墙；歌曲点了展开聚焦卡，播放时与网格一样连同它所在 section 的歌曲一起放。
-// - 歌曲磁贴与聚焦卡右上角悬浮的「加入速记簿」「收藏到歌单」（explore-collect / explore-save-to-playlist，走首页的
-//   播放端口）：速记簿里的出处是「探索 · section 标题」。
-// - 本机的两组（最近播放、再听一次，ownSections）排在平台的 section 前面，和网格的探索页一样；网格的探索墙不放它们。
-//   这两组是快照：进页签时（换平台、账户、语言就是另一页，也算进页签）与「换一批」时各读一次，之后放歌不跟着变，墙不在听歌时重排；
-//   只有播放记录被纠正（旧的 MV 记录换成正式版）时再读一次。
-// - 缝：标题与面包屑是「探索」，元数据行是平台；读取中 / 读不到 / 空页的说明进状态行（墙上有本机的两组时照样说）；
-//   「⋯」里有「换一批」。平台声明了探索页的偏好入口时，缝中段（直达入口那一列，在线页签原本是空的）多一个「偏好设置」。
-// - 账户：与另外几个在线页签同一套（未登录、解析中时墙空着，缝里说原因；未登录时墙面上有背景说明，bravaisEmptyWallHint）。
-// - 设置「首页只用有限墙」不管探索页：探索页按 section 铺的版面本身就是按块重复的（bravaisWallShape 的探索形状），
-//   没有按 rank 排的有限版面，层照旧是无限拼贴。
-// 这个组件只渲染 null。
+// 探索頁籤（設計稿 §10.5 之外的第六個頁籤）：牆本身就是拼貼，所以不另畫一面拼貼——探索頁的條目直接鋪在 bravais 的牆上，
+// 排法與網格的探索拼貼（「探索牆」）完全相同：同一份資料（useExploreFeedStore，經 lattice 的 useExploreWall：去重、順序、
+// 讀後續 section 的規則都是它的），同一個版面（層帶上 sections，牆按探索形狀鋪，見 bravaisWallShape）。
+// - 開啟：集合（歌單 / 專輯 / 歌手 / 混音）與網格的探索頁一樣交給宿主（onOpenGridView），bravais 照常從被點的那張推一層
+//   集合牆；歌曲點了展開聚焦卡，播放時與網格一樣連同它所在 section 的歌曲一起放。
+// - 歌曲磁貼與聚焦卡右上角懸浮的「加入速記簿」「收藏到歌單」（explore-collect / explore-save-to-playlist，走首頁的
+//   播放埠）：速記簿裡的出處是「探索 · section 標題」。
+// - 本機的兩組（最近播放、再聽一次，ownSections）排在平臺的 section 前面，和網格的探索頁一樣；網格的探索牆不放它們。
+//   這兩組是快照：進頁籤時（換平臺、賬戶、語言就是另一頁，也算進頁籤）與「換一批」時各讀一次，之後放歌不跟著變，牆不在聽歌時重排；
+//   只有播放記錄被糾正（舊的 MV 記錄換成正式版）時再讀一次。
+// - 縫：標題與麵包屑是「探索」，後設資料行是平臺；讀取中 / 讀不到 / 空頁的說明進狀態行（牆上有本機的兩組時照樣說）；
+//   「⋯」裡有「換一批」。平臺聲明瞭探索頁的偏好入口時，縫中段（直達入口那一列，線上頁籤原本是空的）多一個「偏好設定」。
+// - 賬戶：與另外幾個線上頁籤同一套（未登入、解析中時牆空著，縫裡說原因；未登入時牆面上有背景說明，bravaisEmptyWallHint）。
+// - 設定「首頁只用有限牆」不管探索頁：探索頁按 section 鋪的版面本身就是按塊重複的（bravaisWallShape 的探索形狀），
+//   沒有按 rank 排的有限版面，層照舊是無限拼貼。
+// 這個元件只渲染 null。
 
 const NO_KEYS: ReadonlySet<string> = new Set();
 const NO_SECTIONS: OmniExploreSection[] = [];
-// 墙上一块地放一组的至多 13 张（exploreLayout），最近播放七天能有几百首，会把平台的推荐挤到很远：本机每组只上前 30 首
-// （再听一次本来就最多 30 首）。
+// 牆上一塊地放一組的至多 13 張（exploreLayout），最近播放七天能有幾百首，會把平臺的推薦擠到很遠：本機每組只上前 30 首
+// （再聽一次本來就最多 30 首）。
 const OWN_SONGS_ON_WALL = 30;
 
 type OwnSnapshot = { key: string | null; sections: OmniExploreSection[] };
 
-// 本机两组的快照：`key` 是这一页的页键，页签没开（未登录等）时为 null，什么也不读。
+// 本機兩組的快照：`key` 是這一頁的頁鍵，頁籤沒開（未登入等）時為 null，什麼也不讀。
 const snapshotOwnSections = (key: string | null, providerId: OnlineProviderId, accountId: string, t: (key: string) => string): OwnSnapshot => ({
     key,
     sections: key === null ? NO_SECTIONS : readOwnExploreSections(providerId, accountId, t).map(section => (
@@ -71,15 +71,15 @@ const BravaisHomeExplore: React.FC<{
     const isOn = online.accountView === 'authenticated' && online.canUseExplore;
     const providerId = online.providerId as OnlineProviderId;
     const accountId = String(online.user?.id ?? '');
-    // 与网格的探索页（ExploreSurface）同一个页键：换平台、账户或语言就是另一页。
+    // 與網格的探索頁（ExploreSurface）同一個頁鍵：換平臺、賬戶或語言就是另一頁。
     const key = explorePageKey(providerId, accountId, i18n.language);
     const keptKey = useExploreFeedStore(state => state.key);
     useEffect(() => {
         if (isOn) useExploreFeedStore.getState().show(key, listenedSongsOf(providerId, accountId));
     }, [accountId, isOn, keptKey, key, providerId]);
     const feed = useExploreFeedStore(state => (isOn && state.key === key ? state.feed : null));
-    // 换了一页（或页签刚开）就重读快照；在渲染里换，不让墙先按上一页的快照铺一次。播放记录被纠正（旧的 MV 记录换成正式版，
-    // 见 ownSections 的 setRightOnce）也重读：纠正要问平台，在页签打开之后才到。
+    // 換了一頁（或頁籤剛開）就重讀快照；在渲染裡換，不讓牆先按上一頁的快照鋪一次。播放記錄被糾正（舊的 MV 記錄換成正式版，
+    // 見 ownSections 的 setRightOnce）也重讀：糾正要問平臺，在頁籤開啟之後才到。
     const setRightTimes = useSyncExternalStore(watchRecentPlays, recordSetRightTimes);
     const ownKey = isOn ? `${key}#${setRightTimes}` : null;
     const [own, setOwn] = useState(() => snapshotOwnSections(ownKey, providerId, accountId, t));
@@ -93,7 +93,7 @@ const BravaisHomeExplore: React.FC<{
         ownSections: own.sections,
     });
     const { refresh: refreshPage } = wall;
-    // 「换一批」：快照一起重读。墙在换一批的回答到之前留着现在的条目（handedEntriesOf），新快照和新一批一起上墙。
+    // 「換一批」：快照一起重讀。牆在換一批的回答到之前留著現在的條目（handedEntriesOf），新快照和新一批一起上牆。
     const refresh = useCallback(() => {
         setOwn(snapshotOwnSections(ownKey, providerId, accountId, t));
         refreshPage();
@@ -115,9 +115,9 @@ const BravaisHomeExplore: React.FC<{
         const tile = tiles.find(candidate => candidate.id === itemKey);
         if (tile?.kind === 'song') play(tile.song, tile.queue ?? [tile.song], false);
     }, []);
-    // 悬浮的两颗：回调身份稳定，执行时读最新的条目、声明与端口（层描述不因它们换身份）。
+    // 懸浮的兩顆：回撥身份穩定，執行時讀最新的條目、宣告與埠（層描述不因它們換身份）。
     const quickActions = useMemo(() => {
-        // 下架的歌（磁贴不带 unavailable，在这里挡）不给：与搜索页、集合页一致。
+        // 下架的歌（磁貼不帶 unavailable，在這裡擋）不給：與搜尋頁、集合頁一致。
         const songTileOf = (itemKey: string) => {
             const tile = latest.current.tiles.find(candidate => candidate.id === itemKey);
             return tile?.kind === 'song' && !isSongUnavailable(tile.song) ? tile : undefined;
@@ -152,10 +152,10 @@ const BravaisHomeExplore: React.FC<{
         ? (online.needsRelogin ? t('status.loginExpired') : undefined)
         : online.accountView === 'resolving'
             ? t('home.loadingLibrary')
-            // 无账户的平台：与网格对同一状态的说法相同（OnlineProviderAccountlessPanel 的标题）。
+            // 無賬戶的平臺：與網格對同一狀態的說法相同（OnlineProviderAccountlessPanel 的標題）。
             : online.accountView === 'accountless'
                 ? t('home.accountlessTitle', { provider: online.providerLabel })
-                // 平台这一页的状态：墙上只有本机的两组时也要说（和网格探索页在两组下面说一样），空页只在墙上什么也没有时说。
+                // 平臺這一頁的狀態：牆上只有本機的兩組時也要說（和網格探索頁在兩組下面說一樣），空頁只在牆上什麼也沒有時說。
                 : !feed || feed.status === 'loading'
                     ? t('playlist.loading')
                     : feed.status === 'error'

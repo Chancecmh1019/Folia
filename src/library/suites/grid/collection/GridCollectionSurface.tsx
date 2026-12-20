@@ -6,10 +6,10 @@ import { useNavigationPageKey } from '../../../../components/app/playing-song-lo
 import GridView from './GridView';
 
 // src/library/suites/grid/collection/GridCollectionSurface.tsx
-// 网格的集合 surface：把宿主交给任何 suite 的同一份输入（core/suite/suite.contract 的 LibraryCollectionSurfaceProps）
-// 接到 GridView 的旧 props 上。网格专属的部分在这里补：移形换影的入场计划（自己从转场 store 读）。
-// 变更动作（删歌、订阅、改名……）经变更控制器（mutations）；标题、副标题的取法原样搬自 GridViewOverlayHost。
-// fb3：「留在原处」时卡片的播放经 useGridStayPlayback（正在播放的那首切换暂停 / 继续，卡片按播放状态画）。
+// 網格的集合 surface：把宿主交給任何 suite 的同一份輸入（core/suite/suite.contract 的 LibraryCollectionSurfaceProps）
+// 接到 GridView 的舊 props 上。網格專屬的部分在這裡補：移形換影的入場計劃（自己從轉場 store 讀）。
+// 變更動作（刪歌、訂閱、改名……）經變更控制器（mutations）；標題、副標題的取法原樣搬自 GridViewOverlayHost。
+// fb3：「留在原處」時卡片的播放經 useGridStayPlayback（正在播放的那首切換暫停 / 繼續，卡片按播放狀態畫）。
 
 const GridCollectionSurface: React.FC<LibraryCollectionSurfaceProps> = ({
     collection,
@@ -30,9 +30,9 @@ const GridCollectionSurface: React.FC<LibraryCollectionSurfaceProps> = ({
     const morphPlan = useGridMorphPlan();
     const navigationKey = useNavigationPageKey();
     const stayPlayback = useGridStayPlayback(playback.playTrack, playback);
-    // 卡片上的专辑 / 歌手链接只在网格声明了 open-album / open-artist 时出现（声明 ∩ 曲目上能解析出的目录引用）。
+    // 卡片上的專輯 / 歌手鍊接只在網格聲明瞭 open-album / open-artist 時出現（宣告 ∩ 曲目上能解析出的目錄引用）。
     const declares = (action: LibraryActionId) => declaredActions.actions.includes(action);
-    // 速记簿：声明了、宿主也给了 collectTracks 才有入口；出处（改名后的集合名）由 GridView 补。
+    // 速記簿：聲明瞭、宿主也給了 collectTracks 才有入口；出處（改名後的集合名）由 GridView 補。
     const collect = playback.collectTracks;
     const subtitle = (collection as any).creator?.nickname || (collection as any).artists?.[0]?.name || collection.description || '';
 

@@ -6,30 +6,30 @@ import { usePlaybackStore } from '../../../stores/usePlaybackStore';
 import { openSettings } from '../../../stores/useSettingsModalStore';
 
 // src/components/app/wall-tools/useAppWallToolsHost.ts
-// App 给墙面工具（components/wall 的 WallToolsButton，bravais 与 Lattice 共用）的宿主：在这里把应用的动作组装成
-// WallToolsHost，经 WallToolsDockHost 的 Provider 交给两面墙。原先 bravais 经 stage 契约的 tools 端口
-// （library/app/useLibraryStageToolsPort，已删除）拿这些动作，Lattice 拿不到；现在两面墙读同一份 host，stage 契约里不再有 tools。
-// - 生成主题、队列洗牌走命令面板的同一条命令（invokeCommandById），可用性是 canInvokeCommandById 的同一份判定；
-// - 音量预览走应用的 handlePreviewVolume；前往播放器是 navigateToPlayer；打开设置直接开设置弹窗的选项页（与播放页面板的齿轮相同）；
-// - 队列动作：点歌播放（不跳页）、下一首播放、移到末尾、移除、拖拽移动（createQueueMutations）、清空（clearQueue）、
-//   存为歌单（播放页队列页的同一个实现 saveCurrentQueueAsPlaylist）。
-//   就地编辑之后的重新预取在 createQueueMutations.updateQueueOrder 里（播放页队列页、命令面板、浮岛同一条路），这里不再管。
-// host 身份在应用的整个寿命里不变（动作总读最新的依赖）；可用性变了就发一次通知，面板按 getSnapshot 重画。
+// App 給牆面工具（components/wall 的 WallToolsButton，bravais 與 Lattice 共用）的宿主：在這裡把應用的動作組裝成
+// WallToolsHost，經 WallToolsDockHost 的 Provider 交給兩面牆。原先 bravais 經 stage 契約的 tools 埠
+// （library/app/useLibraryStageToolsPort，已刪除）拿這些動作，Lattice 拿不到；現在兩面牆讀同一份 host，stage 契約裡不再有 tools。
+// - 生成主題、佇列洗牌走命令面板的同一條命令（invokeCommandById），可用性是 canInvokeCommandById 的同一份判定；
+// - 音量預覽走應用的 handlePreviewVolume；前往播放器是 navigateToPlayer；開啟設定直接開設定彈窗的選項頁（與播放頁面板的齒輪相同）；
+// - 佇列動作：點歌播放（不跳頁）、下一首播放、移到末尾、移除、拖拽移動（createQueueMutations）、清空（clearQueue）、
+//   存為歌單（播放頁佇列頁的同一個實現 saveCurrentQueueAsPlaylist）。
+//   就地編輯之後的重新預取在 createQueueMutations.updateQueueOrder 裡（播放頁佇列頁、命令面板、浮島同一條路），這裡不再管。
+// host 身份在應用的整個壽命裡不變（動作總讀最新的依賴）；可用性變了就發一次通知，面板按 getSnapshot 重畫。
 
-/** 主题生成与队列洗牌的命令 id（命令面板 settingsCommands / playbackCommands）。 */
+/** 主題生成與佇列洗牌的命令 id（命令面板 settingsCommands / playbackCommands）。 */
 export const WALL_TOOLS_THEME_COMMAND = 'theme-generate-current';
 export const WALL_TOOLS_SHUFFLE_COMMAND = 'playback-shuffle';
 
 export type WallToolsHostDeps = {
-    /** 命令面板的 invokeCommandById / canInvokeCommandById（播放条槽位用的同一对）。 */
+    /** 命令面板的 invokeCommandById / canInvokeCommandById（播放條槽位用的同一對）。 */
     invokeCommandById: (commandId: string) => void;
     canInvokeCommandById: (commandId: string) => boolean;
-    /** 主题正在生成（命令此刻不可用的一种，单独给出来面板才能显示「生成中」）。 */
+    /** 主題正在生成（命令此刻不可用的一種，單獨給出來面板才能顯示「生成中」）。 */
     isGeneratingTheme: boolean;
-    /** 应用的音量预览（只动输出增益）。 */
+    /** 應用的音量預覽（只動輸出增益）。 */
     previewVolume: (volume: number) => void;
     navigateToPlayer: () => void;
-    /** 应用的播放队列（点歌播放时连同队列一起交给 playSong）。 */
+    /** 應用的播放佇列（點歌播放時連同佇列一起交給 playSong）。 */
     playQueue: SongResult[];
     playSong: (song: SongResult, queue: SongResult[], isFmCall: boolean, options: PlaybackNavigationOptions) => unknown;
     moveQueueSongToNext: (index: number) => void;
@@ -40,18 +40,18 @@ export type WallToolsHostDeps = {
     saveCurrentQueueAsPlaylist: (name: string) => Promise<void>;
 };
 
-/** 与洗牌本身（usePlaybackQueueController.shuffleQueue）同一个前提：队列至少两首、不是外部 Stage 播放。FM 由命令的可用性管。 */
+/** 與洗牌本身（usePlaybackQueueController.shuffleQueue）同一個前提：佇列至少兩首、不是外部 Stage 播放。FM 由命令的可用性管。 */
 export const selectQueueShufflable = (state: ReturnType<typeof usePlaybackStore.getState>) => (
     state.playQueue.length > 1 && state.activePlaybackContext !== 'stage'
 );
 
 export type WallToolsHostStore = {
     host: WallToolsHost;
-    /** 发布新的可用性；和上一份相同时不通知。 */
+    /** 釋出新的可用性；和上一份相同時不通知。 */
     publish: (snapshot: WallToolsHostSnapshot) => void;
 };
 
-/** 建一份身份稳定的 host：动作经 latest.current 读最新的依赖，快照去重后才通知订阅者。 */
+/** 建一份身份穩定的 host：動作經 latest.current 讀最新的依賴，快照去重後才通知訂閱者。 */
 export const createWallToolsHostStore = (latest: { current: WallToolsHostDeps }): WallToolsHostStore => {
     let snapshot: WallToolsHostSnapshot = { themeGeneration: 'unavailable', canShuffleQueue: false };
     const listeners = new Set<() => void>();
@@ -67,7 +67,7 @@ export const createWallToolsHostStore = (latest: { current: WallToolsHostDeps })
             previewVolume: volume => latest.current.previewVolume(volume),
             openPlayer: () => latest.current.navigateToPlayer(),
             openSettings: () => openSettings('options'),
-            // 留在墙上：点歌只换歌，不跳播放页（与 Lattice 点海报同一个调用）。
+            // 留在牆上：點歌只換歌，不跳播放頁（與 Lattice 點海報同一個呼叫）。
             playQueueSong: song => {
                 void latest.current.playSong(song, latest.current.playQueue, false, { shouldNavigateToPlayer: false });
             },
@@ -86,7 +86,7 @@ export const createWallToolsHostStore = (latest: { current: WallToolsHostDeps })
     };
 };
 
-/** App 里调一次：返回身份稳定的 host，交给 WallToolsDockHost。 */
+/** App 裡調一次：返回身份穩定的 host，交給 WallToolsDockHost。 */
 export const useAppWallToolsHost = (deps: WallToolsHostDeps): WallToolsHost => {
     const latest = useRef(deps);
     latest.current = deps;

@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SongResult } from '@/types';
 
 // test/unit/hifi/hifiQueuedSongSource.test.ts
-// loadQueuedSongHifiSource（components/app/playback/source/songAudioSource.ts）：无缝接播预载下一首时读它的 HiFi 源。本地歌按曲库里的
-// 记录拿到文件本身（不做封面资源，那归认领它的那次播放），Navidrome 歌按此刻的配置拿原文件的 stream 地址；别的歌、读不到的文件、
-// 没配置的服务器都答 null。文件访问、曲库和服务器都是假的。
+// loadQueuedSongHifiSource（components/app/playback/source/songAudioSource.ts）：無縫接播預載下一首時讀它的 HiFi 源。本地歌按曲庫裡的
+// 記錄拿到檔案本身（不做封面資源，那歸認領它的那次播放），Navidrome 歌按此刻的配置拿原檔案的 stream 地址；別的歌、讀不到的檔案、
+// 沒配置的伺服器都答 null。檔案訪問、曲庫和伺服器都是假的。
 
 const env = vi.hoisted(() => ({
     asked: [] as string[],

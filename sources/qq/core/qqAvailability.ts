@@ -4,16 +4,16 @@ import { normalizeQqSong, qqSongMidOf } from './qqNormalize';
 import { hasUsableQqSession, requestQq } from './qqTransport';
 
 // sources/qq/core/qqAvailability.ts
-// QQ 歌曲的静态可用性（songs@1.getAvailability）与下架歌的替代版本（songs@1.getReplacement）。会员、地区这些限制
-// 照旧在播放时才知道，这里一律 unknown；一次播放失败也不回写到这里。
+// QQ 歌曲的靜態可用性（songs@1.getAvailability）與下架歌的替代版本（songs@1.getReplacement）。會員、地區這些限制
+// 照舊在播放時才知道，這裡一律 unknown；一次播放失敗也不回寫到這裡。
 
 const fieldOf = (value: unknown, key: string): unknown => (
     value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>)[key] : undefined
 );
 
 /**
- * songs@1.getAvailability。下架只认 QQ 歌曲条目的 `action.switch` bit 27（`0x8000000`，qqNormalize 记成 data.takenDown）：
- * 官方各端都放不了（下架，多数只剩 MV）的歌才有，可播的歌都没有。每次交回同样的对象：宿主画行时就问（热路径），每个对象只转一次形状。
+ * songs@1.getAvailability。下架只認 QQ 歌曲條目的 `action.switch` bit 27（`0x8000000`，qqNormalize 記成 data.takenDown）：
+ * 官方各端都放不了（下架，多數只剩 MV）的歌才有，可播的歌都沒有。每次交回同樣的物件：宿主畫行時就問（熱路徑），每個物件只轉一次形狀。
  */
 function qqSongAvailabilityOf(): (song: FoliumSourceSong) => FoliumSourceSongAvailability {
     const takenDown = Object.freeze({ state: 'unavailable', reason: 'taken-down' } as const);
@@ -26,9 +26,9 @@ export const qqSongAvailability = qqSongAvailabilityOf();
 const MID_PATTERN = /^[A-Za-z0-9]{1,64}$/;
 
 /**
- * 下架的歌找一个能放的其他版本（后端 `/song/replacement`，3.3.6 起有，要会话；3.3.9 起下架的歌也会找）。后端以真拿到
- * 链接为准，回包不带链接，播放照常走 getAudioSource。没会话、旧后端（404）、没有能放的版本都回 null；其他失败照抛，
- * 宿主据此说「查不到替代」，而不是「没有替代」。
+ * 下架的歌找一個能放的其他版本（後端 `/song/replacement`，3.3.6 起有，要會話；3.3.9 起下架的歌也會找）。後端以真拿到
+ * 連結為準，回包不帶連結，播放照常走 getAudioSource。沒會話、舊後端（404）、沒有能放的版本都回 null；其他失敗照拋，
+ * 宿主據此說「查不到替代」，而不是「沒有替代」。
  */
 export const getQqSongReplacement = async (
     song: FoliumSourceSong,
@@ -49,7 +49,7 @@ export const getQqSongReplacement = async (
         return null;
     }
     const found = normalizeQqSong(replacement);
-    // 后端跳过了原曲；回来的还是同一首就当没有。
+    // 後端跳過了原曲；回來的還是同一首就當沒有。
     if (!qqSongMidOf(found) || qqSongMidOf(found) === mid) return null;
     const rawLabel = fieldOf(response, 'label');
     const label = typeof rawLabel === 'string' && rawLabel.trim() ? rawLabel.trim() : undefined;

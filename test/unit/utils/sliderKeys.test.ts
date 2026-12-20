@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { isSliderKey, isTextEntryTarget } from '../../../src/utils/keyboardTargets';
 
 // test/unit/utils/sliderKeys.test.ts
-// 面板的音量滑杆是应用自己画的（一个 role="slider" 的 div），不是 <input>，所以不被
-// isTextEntryTarget 挡住。焦点在它上面时按左右方向键，全局快捷键（播放页快退快进 5 秒）
-// 必须让路，否则一下按键既改音量又跳进度。这个错从界面上很难想到去试。
+// 面板的音量滑桿是應用自己畫的（一個 role="slider" 的 div），不是 <input>，所以不被
+// isTextEntryTarget 擋住。焦點在它上面時按左右方向鍵，全域性快捷鍵（播放頁快退快進 5 秒）
+// 必須讓路，否則一下按鍵既改音量又跳進度。這個錯從介面上很難想到去試。
 
 const slider = () => {
     const element = document.createElement('div');
@@ -35,8 +35,8 @@ describe('isSliderKey', () => {
     });
 });
 
-// 面板里打开着的菜单（role="menu"）：焦点在它的一条上时，空格是选这一条，不是播放 / 暂停；
-// 菜单自己不拦空格和回车，靠全局快捷键来问 isTextEntryTarget。
+// 面板裡開啟著的選單（role="menu"）：焦點在它的一條上時，空格是選這一條，不是播放 / 暫停；
+// 選單自己不攔空格和回車，靠全域性快捷鍵來問 isTextEntryTarget。
 describe('菜单里的条目', () => {
     it('算作正在读键盘的控件，菜单外面的按钮不算', () => {
         const menu = document.createElement('div');

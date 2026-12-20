@@ -1,6 +1,6 @@
 // src/components/visualizer/machi/cameraBar.ts
-// 町景的取景控制条开着没有：控制面板里的摄影机按钮和命令面板打开它，播放页上的町景画面（VisualizerMachi，预览里不算）
-// 照着显示。离开播放页、播放页的町景画面拆掉时（换了别的歌词样式）收起来，下次回来不会自己冒出来。
+// 町景的取景控制條開著沒有：控制面板裡的攝影機按鈕和命令面板開啟它，播放頁上的町景畫面（VisualizerMachi，預覽裡不算）
+// 照著顯示。離開播放頁、播放頁的町景畫面拆掉時（換了別的歌詞樣式）收起來，下次回來不會自己冒出來。
 
 let open = false;
 const listeners = new Set<() => void>();

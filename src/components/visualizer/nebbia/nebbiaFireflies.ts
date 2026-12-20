@@ -1,40 +1,40 @@
 import { clamp } from './nebbiaConstants';
 
 // src/components/visualizer/nebbia/nebbiaFireflies.ts
-// 凝露玻璃上的萤虫：从四面八方飞过来（照融雪最早那版雪花，提交 71446614，从糊到清、越近越大），但飞得像虫：
-// 路线忽左忽右地折、一顿一顿忽快忽慢；落到玻璃上停着，尾巴亮完 5～10 次之前一阵一阵地爬几步；再起飞，往随机方向越飞越快、越飞越糊，淡没。
-// 身子淡，被窗外的光照到才看得清；尾巴有一点自己发的光，颜色和窗外的灯一样：主题的三个灯光色，加上路灯的钠黄、车灯的白（每只随机一个），各只按自己的节奏慢慢亮起、暗下，同一时刻只有少数几只亮着。
-// 头朝着它正在走的方向（按这一帧挪了多少算）。样子在 nebbiaFireflyGl.ts。参数在 fireflyParams 里。
+// 凝露玻璃上的螢蟲：從四面八方飛過來（照融雪最早那版雪花，提交 71446614，從糊到清、越近越大），但飛得像蟲：
+// 路線忽左忽右地折、一頓一頓忽快忽慢；落到玻璃上停著，尾巴亮完 5～10 次之前一陣一陣地爬幾步；再起飛，往隨機方向越飛越快、越飛越糊，淡沒。
+// 身子淡，被窗外的光照到才看得清；尾巴有一點自己發的光，顏色和窗外的燈一樣：主題的三個燈光色，加上路燈的鈉黃、車燈的白（每隻隨機一個），各只按自己的節奏慢慢亮起、暗下，同一時刻只有少數幾隻亮著。
+// 頭朝著它正在走的方向（按這一幀挪了多少算）。樣子在 nebbiaFireflyGl.ts。引數在 fireflyParams 裡。
 
-/** 一只萤虫的实例：x、y、半径（CSS 像素）、透明度；对焦（1 = 在玻璃上，清楚）、柔光强弱、头朝向（弧度）、翅膀张开多少（0..1）；尾巴的光（0..1）、光的颜色 RGB。 */
+/** 一隻螢蟲的例項：x、y、半徑（CSS 畫素）、透明度；對焦（1 = 在玻璃上，清楚）、柔光強弱、頭朝向（弧度）、翅膀張開多少（0..1）；尾巴的光（0..1）、光的顏色 RGB。 */
 export const FIREFLY_FLOATS = 12;
 
-/** 屏上大约多少只（画面 1280×720 时）、大小倍数、柔光大小倍数、飞的速度倍数、尾巴光的亮度。 */
+/** 屏上大約多少隻（畫面 1280×720 時）、大小倍數、柔光大小倍數、飛的速度倍數、尾巴光的亮度。 */
 export const fireflyParams = { count: 100, size: 1, halo: 2, speed: 1, glow: 1 };
 
 interface Fly {
-    /** 落点（在玻璃上爬时跟着挪）、半径 */
+    /** 落點（在玻璃上爬時跟著挪）、半徑 */
     x: number; y: number; r: number;
-    /** 飞过来要几秒、从落点偏多远出发、横着折的幅度、折的频率、一顿一顿的相位 */
+    /** 飛過來要幾秒、從落點偏多遠出發、橫著折的幅度、折的頻率、一頓一頓的相位 */
     app: number; ox: number; oy: number; zig: number; zf: number; fp: number;
-    /** 停几秒、飞走要几秒、往哪个方向飞走（弧度）、飞多远、出来了多久 */
+    /** 停幾秒、飛走要幾秒、往哪個方向飛走（弧度）、飛多遠、出來了多久 */
     hold: number; leave: number; dir: number; far: number; age: number;
     /** 在玻璃上爬的方向 */
     crawl: number;
-    /** 尾巴光一亮一暗的周期、相位、用第几个颜色（palette） */
+    /** 尾巴光一亮一暗的週期、相位、用第幾個顏色（palette） */
     blink: number; bp: number; tint: number;
-    /** 上一帧画在哪、头朝哪 */
+    /** 上一幀畫在哪、頭朝哪 */
     px: number; py: number; head: number;
 }
 
 const TAU = Math.PI * 2;
-/** 尾巴光一个周期里亮着的那段到哪结束（周期的几成） */
+/** 尾巴光一個週期裡亮著的那段到哪結束（週期的幾成） */
 const GLOW_END = 0.4;
 /** 平均在玻璃上停几秒：周期平均 4.5 秒 × 平均亮 7.5 次（算出生速度用） */
 const HOLD_AVG = 4.5 * (7.5 - 1 + GLOW_END + 0.05);
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const smooth = (t: number) => t * t * (3 - 2 * t);
-/** a 往 b 转（走近的那边），t 是转了多少（0..1）。 */
+/** a 往 b 轉（走近的那邊），t 是轉了多少（0..1）。 */
 const turn = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
 
 export class NebbiaFireflies {
@@ -42,7 +42,7 @@ export class NebbiaFireflies {
     private out = new Float32Array(0);
     private W = 0; private H = 0; private k = 1;
     private spawnAcc = 0;
-    /** 尾巴光挑的颜色：主题的三个灯光色（nebbiaPalette.ts 的 la、lb、lc），提亮到最亮的通道是 1；后两个固定，是窗外路灯的钠黄（SODIUM）和车灯的白 */
+    /** 尾巴光挑的顏色：主題的三個燈光色（nebbiaPalette.ts 的 la、lb、lc），提亮到最亮的通道是 1；後兩個固定，是窗外路燈的鈉黃（SODIUM）和車燈的白 */
     private palette: number[][] = [[1, 0.81, 0.54], [0.54, 0.8, 1], [0.8, 0.54, 1], [1, 0.68, 0.32], [1, 0.95, 0.85]];
 
     setPalette(la: number[], lb: number[], lc: number[]) {
@@ -56,7 +56,7 @@ export class NebbiaFireflies {
         const sx = W / (this.W || W), sy = H / (this.H || H);
         this.W = W; this.H = H; this.k = H / 1000;
         if (first) {
-            // 一开始就按稳态铺一批，各只随机已经活了一段（不然要半分钟以上才慢慢长满）；上一帧位置不算，免得第一帧头朝错
+            // 一開始就按穩態鋪一批，各只隨機已經活了一段（不然要半分鐘以上才慢慢長滿）；上一幀位置不算，免得第一幀頭朝錯
             const p = fireflyParams, want = Math.round(p.count * W * H / (1280 * 720));
             this.flies = Array.from({ length: want }, () => {
                 const f = this.spawn();
@@ -65,16 +65,16 @@ export class NebbiaFireflies {
             });
             return;
         }
-        // 窗口变了：按比例挪，不清掉（停着的要停半分钟）
+        // 視窗變了：按比例挪，不清掉（停著的要停半分鐘）
         for (const f of this.flies) { f.x *= sx; f.y *= sy; f.px *= sx; f.py *= sy; }
     }
 
     private spawn(): Fly {
         const { k } = this, s = fireflyParams.speed || 1;
-        // 从哪边来都有：随机方向、远近；多数从稍高处过来
+        // 從哪邊來都有：隨機方向、遠近；多數從稍高處過來
         const a = Math.random() * TAU, D = rand(80, 220) * k;
         const x = Math.random() * this.W, y = Math.random() * this.H, ox = Math.cos(a) * D, oy = Math.sin(a) * D - rand(0, 50) * k;
-        // 落上玻璃那一刻尾巴正好开始亮；亮完 5～10 次（最后一次暗下去之后）再飞走
+        // 落上玻璃那一刻尾巴正好開始亮；亮完 5～10 次（最後一次暗下去之後）再飛走
         const app = rand(1.5, 3) / s, blink = rand(3, 6), flashes = 5 + Math.floor(Math.random() * 6);
         return {
             x, y, r: (Math.random() < 0.3 ? rand(4.5, 6) : rand(2.5, 4.5)) * k * fireflyParams.size,
@@ -85,16 +85,16 @@ export class NebbiaFireflies {
         };
     }
 
-    /** 往前走 dt 秒，排好实例：返回 [数据, 只数]。 */
+    /** 往前走 dt 秒，排好例項：返回 [資料, 只數]。 */
     step(dt: number): [Float32Array, number] {
         const p = fireflyParams, { W, H } = this;
         if (!W || !H) return [this.out, 0];
-        // 按一只平均活多久算出生的速度，屏上大约稳定在 count 只（屏幕大了按面积多放）
+        // 按一隻平均活多久算出生的速度，屏上大約穩定在 count 只（螢幕大了按面積多放）
         const want = p.count * W * H / (1280 * 720);
         const life = 3.35 / (p.speed || 1) + HOLD_AVG;
         this.spawnAcc += dt * want / life;
         for (; this.spawnAcc >= 1; this.spawnAcc -= 1) this.flies.push(this.spawn());
-        // 原地剔掉飞走了的（每帧都跑，不新建数组）
+        // 原地剔掉飛走了的（每幀都跑，不新建陣列）
         const flies = this.flies;
         let n = 0;
         for (const f of flies) if ((f.age += dt) < f.app + f.hold + f.leave) flies[n++] = f;
@@ -104,42 +104,42 @@ export class NebbiaFireflies {
         return [this.out, n];
     }
 
-    /** 排一只：飞过来 → 停在玻璃上一阵一阵地爬 → 飞走。 */
+    /** 排一隻：飛過來 → 停在玻璃上一陣一陣地爬 → 飛走。 */
     private pack(f: Fly, o: number, dt: number) {
         const { k } = this;
         let x = f.x, y = f.y, sc = 1, alpha = 0.92, focus = 1, flap = 0;
         const p = Math.min(1, f.age / f.app), lt = (f.age - f.app - f.hold) / f.leave;
         if (p < 1) {
-            // 一顿一顿：进度按正弦扭一下（两头对齐，不往回走，扭到的地方几乎停住），再先快后慢地接近落点
+            // 一頓一頓：進度按正弦扭一下（兩頭對齊，不往回走，扭到的地方几乎停住），再先快後慢地接近落點
             const c = TAU * 2.5, pe = clamp(p + 0.85 * (Math.sin(c * p + f.fp) - Math.sin(f.fp) * (1 - p) - Math.sin(c + f.fp) * p) / c), q = (1 - pe) ** 2;
-            // 横着折：沿路线的垂直方向忽左忽右，越近越小
+            // 橫著折：沿路線的垂直方向忽左忽右，越近越小
             const L = Math.hypot(f.ox, f.oy) || 1, nx = -f.oy / L, ny = f.ox / L;
             const z = f.zig * (1 - pe) * (Math.sin(f.age * f.zf * TAU + f.fp) + 0.5 * Math.sin(f.age * f.zf * 2.7 * TAU + f.fp * 2));
             x += f.ox * q + nx * z; y += f.oy * q + ny * z;
             sc = 0.7 + 0.3 * p; alpha *= 0.45 + 0.55 * p; focus = p;
-            // 飞着：翅膀张开快速扇，快落上时收起来
+            // 飛著：翅膀張開快速扇，快落上時收起來
             flap = (0.6 + 0.4 * Math.abs(Math.sin(f.age * 47 + f.fp))) * (1 - p ** 4);
         } else if (lt < 0) {
-            // 停着（尾巴亮 5～10 次）：一阵一阵地爬（爬的方向慢慢拐），偶尔抖一下翅膀
+            // 停著（尾巴亮 5～10 次）：一陣一陣地爬（爬的方向慢慢拐），偶爾抖一下翅膀
             const st = f.age - f.app, go = smooth(clamp((Math.sin(st * 0.9 + f.fp) - 0.2) / 0.4));
-            // 爬的方向随机拐：按 √dt 走，和帧率无关
+            // 爬的方向隨機拐：按 √dt 走，和幀率無關
             f.crawl += (Math.random() - 0.5) * 0.78 * Math.sqrt(dt);
             f.x += Math.cos(f.crawl) * 7 * k * go * dt; f.y += Math.sin(f.crawl) * 7 * k * go * dt;
             x = f.x; y = f.y;
             flap = 0.35 * Math.max(0, Math.sin(st * 1.7 + f.fp * 3) - 0.94) / 0.06 * Math.abs(Math.sin(st * 40));
         } else {
-            // 飞走：越飞越快（加速），离玻璃越远越小、越糊，最后淡没；路上也折
+            // 飛走：越飛越快（加速），離玻璃越遠越小、越糊，最後淡沒；路上也折
             const d = lt * lt * f.far, w = f.zig * 0.6 * lt * Math.sin(f.age * f.zf * TAU + f.fp);
             x += Math.cos(f.dir) * d - Math.sin(f.dir) * w;
             y += Math.sin(f.dir) * d + Math.cos(f.dir) * w;
             sc = 1 - 0.3 * lt; focus = 1 - lt; alpha *= 1 - lt ** 1.5;
             flap = 0.6 + 0.4 * Math.abs(Math.sin(f.age * 47 + f.fp));
         }
-        // 头朝着正在走的方向，转得有点惯性
+        // 頭朝著正在走的方向，轉得有點慣性
         const mx = x - f.px, my = y - f.py;
         if (mx * mx + my * my > 0.0025 * k * k) f.head = turn(f.head, Math.atan2(my, mx), Math.min(1, dt * 10));
         f.px = x; f.py = y;
-        // 尾巴的光：每个周期里先慢慢亮起（约一成半），再暗下去（约两成半），剩下的时候熄着
+        // 尾巴的光：每個週期裡先慢慢亮起（約一成半），再暗下去（約兩成半），剩下的時候熄著
         const u = (f.age / f.blink + f.bp) % 1;
         const glow = u < 0.15 ? smooth(u / 0.15) : u < GLOW_END ? 1 - smooth((u - 0.15) / (GLOW_END - 0.15)) : 0;
         const out = this.out;

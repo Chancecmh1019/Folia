@@ -7,41 +7,41 @@ import { clamp01, hexToHsl, hslToHex, normalizeHue } from '../../../../utils/the
 import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 
 // src/components/app/overlays/now-playing-toast/NowPlayingToastTransitionBorder.tsx
-// automix 过渡的进度描边，长在 now playing 卡片的边框上。
+// automix 過渡的進度描邊，長在 now playing 卡片的邊框上。
 //
-// 这是 AutomixTransitionAnimation（屏幕正中那个圆环）的替代形态：卡片在场时那个全屏动画不再
-// 挂载，混音的进度改画在卡片周围。两者说的是同一件事——描边从 0 走到 1 的时间就是这次混音的
-// 长度，1:1，不是一个「转一会儿」的装饰。
+// 這是 AutomixTransitionAnimation（螢幕正中那個圓環）的替代形態：卡片在場時那個全屏動畫不再
+// 掛載，混音的進度改畫在卡片周圍。兩者說的是同一件事——描邊從 0 走到 1 的時間就是這次混音的
+// 長度，1:1，不是一個「轉一會兒」的裝飾。
 //
-// 不吃任何输入（pointer-events 一路 none），也不因为点击而消失：全屏那版按任意键消失是因为它
-// 盖在人正在看的东西上，这一版只占卡片那一圈，没挡着谁。
+// 不吃任何輸入（pointer-events 一路 none），也不因為點選而消失：全屏那版按任意鍵消失是因為它
+// 蓋在人正在看的東西上，這一版只佔卡片那一圈，沒擋著誰。
 //
-// 「有没有在混音」由卡片经 useTransitionBorderCue 决定并传进来，这里只负责画。
+// 「有沒有在混音」由卡片經 useTransitionBorderCue 決定並傳進來，這裡只負責畫。
 
-/** 画布比卡片大一圈，留给辉光，否则描边外侧会被画布裁掉 */
+/** 畫布比卡片大一圈，留給輝光，否則描邊外側會被畫布裁掉 */
 const GLOW_PAD = 22;
 /**
- * 描边路径相对卡片边缘的外扩量（px）。
+ * 描邊路徑相對卡片邊緣的外擴量（px）。
  *
- * 0 = 正好压在卡片边框上。之前留了 3px，结果卡片边框和描边之间夹着一圈暗缝，读起来是好几层
- * 边框套在一起——正是要避免的那个。压在边上意味着描边内侧那一半被卡片背景盖掉，看得见的是外
- * 侧和辉光，也就是卡片边框自己在发光。
+ * 0 = 正好壓在卡片邊框上。之前留了 3px，結果卡片邊框和描邊之間夾著一圈暗縫，讀起來是好幾層
+ * 邊框套在一起——正是要避免的那個。壓在邊上意味著描邊內側那一半被卡片背景蓋掉，看得見的是外
+ * 側和輝光，也就是卡片邊框自己在發光。
  */
 const STROKE_OFFSET = 0;
 
 const ENTER_SEC = 0.45;
 
 /**
- * 比探针上调出来的那套再淡一档。
+ * 比探針上調出來的那套再淡一檔。
  *
- * 淡是压在发光的几项上（intensity/bloom/head），不是整层给一个 opacity：整层压下去会把轨道
- * 和已完成段的常亮底色一起压掉，而那两项正是「光斑绕到别处时这段弧不至于看起来坏了」的东西
- * ——压完的结果是描边有一半时间是隐形的。所以底色只轻轻收一点，收的是那圈霓虹。
- * 其余各项（thickness/softness/spots/spotSize/pulse/smoke/fade/speed）保持探针上的值。
+ * 淡是壓在發光的幾項上（intensity/bloom/head），不是整層給一個 opacity：整層壓下去會把軌道
+ * 和已完成段的常亮底色一起壓掉，而那兩項正是「光斑繞到別處時這段弧不至於看起來壞了」的東西
+ * ——壓完的結果是描邊有一半時間是隱形的。所以底色只輕輕收一點，收的是那圈霓虹。
+ * 其餘各項（thickness/softness/spots/spotSize/pulse/smoke/fade/speed）保持探針上的值。
  */
 const TUNING = {
-    // 比探针默认的 0.015 粗一倍：描边压在卡片边框上（STROKE_OFFSET = 0），内侧那一半被卡片背景
-    // 盖掉，能看见的只有外侧——照原来的粗细就只剩边缘上一丝。
+    // 比探針預設的 0.015 粗一倍：描邊壓在卡片邊框上（STROKE_OFFSET = 0），內側那一半被卡片背景
+    // 蓋掉，能看見的只有外側——照原來的粗細就只剩邊緣上一絲。
     thickness: 0.032,
     intensity: 0.3,
     bloom: 0.45,
@@ -51,17 +51,17 @@ const TUNING = {
 };
 
 /**
- * 光斑的色相 / 明度 / 饱和度摆幅。
+ * 光斑的色相 / 明度 / 飽和度擺幅。
  *
- * 三个光斑都用同一个主题色会糊成一条纯色，绕完一圈看不出是三个东西在走；摆开得太多又变成
- * 彩虹，就不是「这个主题的颜色」了。所以只在主题色附近挪一点，读起来是同一个颜色的层次。
- * 灰系主题色（默认回退的 #fafafa / #27272a）转色相没有效果，层次全靠明度那一档撑。
+ * 三個光斑都用同一個主題色會糊成一條純色，繞完一圈看不出是三個東西在走；擺開得太多又變成
+ * 彩虹，就不是「這個主題的顏色」了。所以只在主題色附近挪一點，讀起來是同一個顏色的層次。
+ * 灰系主題色（預設回退的 #fafafa / #27272a）轉色相沒有效果，層次全靠明度那一檔撐。
  */
 const SPOT_HUE_SPREAD = 16;
 const SPOT_LIGHT_SPREAD = 0.07;
 const SPOT_SAT_SPREAD = 0.12;
 
-/** 主题色附近的三档，给三个光斑用。解析不出来就原色照用，不猜。 */
+/** 主題色附近的三檔，給三個光斑用。解析不出來就原色照用，不猜。 */
 const buildSpotColors = (accent: string): string[] => {
     const hsl = hexToHsl(accent);
     if (!hsl) return [accent, accent, accent];
@@ -78,14 +78,14 @@ const buildSpotColors = (accent: string): string[] => {
 };
 
 type NowPlayingToastTransitionBorderProps = {
-    /** 正在进行的混音；调用方保证非空时才挂载本组件 */
+    /** 正在進行的混音；呼叫方保證非空時才掛載本元件 */
     cue: TransitionCue;
-    /** 这次混音已经走过的毫秒数。中途接手时不为 0，描边从对应的进度起步。 */
+    /** 這次混音已經走過的毫秒數。中途接手時不為 0，描邊從對應的進度起步。 */
     startAtMs?: number;
-    /** 卡片的 CSS 尺寸（px）；量出来才知道画布要多大 */
+    /** 卡片的 CSS 尺寸（px）；量出來才知道畫布要多大 */
     cardWidth: number;
     cardHeight: number;
-    /** 卡片圆角（px），描边圆角会在它外面再加 STROKE_OFFSET */
+    /** 卡片圓角（px），描邊圓角會在它外面再加 STROKE_OFFSET */
     cardRadius: number;
     isDaylight: boolean;
     theme?: Theme;
@@ -102,12 +102,12 @@ const NowPlayingToastTransitionBorder: React.FC<NowPlayingToastTransitionBorderP
 }) => {
     const progress = useMotionValue(0);
 
-    // 线性，而且必须线性：这条描边就是这次混音的时钟，缓动会把端点放到音频不在的位置上。
-    // 进度只写 MotionValue 不进 state：逐帧 setState 会把整个 App 重渲染一遍，而
-    // PulsingBorderProgress 是直接把它写进 uniform 的。
+    // 線性，而且必須線性：這條描邊就是這次混音的時鐘，緩動會把端點放到音訊不在的位置上。
+    // 進度只寫 MotionValue 不進 state：逐幀 setState 會把整個 App 重渲染一遍，而
+    // PulsingBorderProgress 是直接把它寫進 uniform 的。
     //
-    // 起点和时长都按 startAtMs 折算：混音中途接手时（比如从首页切到歌词页）要从当前进度接着走，
-    // 从 0 重跑一遍会让描边和听到的音频差一大截。
+    // 起點和時長都按 startAtMs 折算：混音中途接手時（比如從首頁切到歌詞頁）要從當前進度接著走，
+    // 從 0 重跑一遍會讓描邊和聽到的音訊差一大截。
     useEffect(() => {
         const totalMs = cue.seconds * 1000;
         const from = Math.min(100, Math.max(0, (startAtMs / totalMs) * 100));
@@ -122,7 +122,7 @@ const NowPlayingToastTransitionBorder: React.FC<NowPlayingToastTransitionBorderP
     const canvasHeight = cardHeight + GLOW_PAD * 2;
     const calm = useReducedMotionFor('transitionOverlay');
 
-    // 和全屏圆环取同一个颜色和同一个回退，两种形态说的是同一件事，不该是两个颜色。
+    // 和全屏圓環取同一個顏色和同一個回退，兩種形態說的是同一件事，不該是兩個顏色。
     const accent = theme?.accentColor || (isDaylight ? '#27272a' : '#fafafa');
 
     return (
@@ -143,12 +143,12 @@ const NowPlayingToastTransitionBorder: React.FC<NowPlayingToastTransitionBorderP
                 pad={GLOW_PAD - STROKE_OFFSET}
                 cornerRadius={cardRadius + STROKE_OFFSET}
                 colors={buildSpotColors(accent)}
-                // 已完成段的底色走主题色本身，不跟着摆开的那一档：这段是「走过的路」，
-                // 该是这个主题的颜色，层次交给上面跑的光斑。
+                // 已完成段的底色走主題色本身，不跟著擺開的那一檔：這段是「走過的路」，
+                // 該是這個主題的顏色，層次交給上面跑的光斑。
                 baseColor={accent}
-                // 轨道色得跟着宿主翻：发光描边在白底上很容易被冲淡
+                // 軌道色得跟著宿主翻：發光描邊在白底上很容易被沖淡
                 trackColor={isDaylight ? '#000000' : '#ffffff'}
-                // 减弱动效时把着色器的时间停住，只留进度推进这一件必要的事
+                // 減弱動效時把著色器的時間停住，只留進度推進這一件必要的事
                 tuning={calm ? { ...TUNING, speed: 0, pulse: 0, smoke: 0 } : TUNING}
             />
         </motion.div>

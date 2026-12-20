@@ -13,8 +13,8 @@ import type { LibraryDeclaredActions } from '@/library/core/suite/suite.contract
 import { resolveCollectionSyncCounts } from '@/library/core/collection/collectionProgress';
 
 // test/unit/library/core/collectionSurface.test.ts
-// 只有核心动作的 renderer（没有信息面板、侧栏、编辑模式）注册到命令面板时，
-// 面板只能给出它真能做到的那几件事。
+// 只有核心動作的 renderer（沒有資訊面板、側欄、編輯模式）註冊到命令面板時，
+// 面板只能給出它真能做到的那幾件事。
 
 const core = (overrides: Partial<Parameters<typeof buildCoreSurfaceParams>[0]> = {}) => buildCoreSurfaceParams({
     supportsLocalTrackSorting: false,
@@ -83,7 +83,7 @@ describe('core collection surface', () => {
     });
 });
 
-/** 网格那样什么分支都打开的参数：每个命令都可用，好看出声明过滤掉了哪些。 */
+/** 網格那樣什麼分支都開啟的引數：每個命令都可用，好看出宣告過濾掉了哪些。 */
 const everything = (declaredActions?: LibraryDeclaredActions): GridSurfaceParams => ({
     ...core({ supportsLocalTrackSorting: true }),
     hasInfoPanel: true,
@@ -130,7 +130,7 @@ describe('suite-declared actions on the command surface', () => {
             'sort-toggle-direction',
             'reload-online-collection',
         ]);
-        // 声明了但 core 此刻不允许的，照样不出现。
+        // 聲明瞭但 core 此刻不允許的，照樣不出現。
         expect(buildGridSurfaceState({ ...everything(declared), filteredTrackCount: 0 }).availableActions)
             .not.toContain('play-filtered');
     });

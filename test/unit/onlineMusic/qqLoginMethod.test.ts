@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/onlineMusic/qqLoginMethod.test.ts
-// 登录方式选择走 omni 的泛型契约：UI 只认 LoginMethod，不认识任何 QQ 内部概念。
+// 登入方式選擇走 omni 的泛型契約：UI 只認 LoginMethod，不認識任何 QQ 內部概念。
 
 const requestMock = vi.hoisted(() => vi.fn());
 
@@ -24,10 +24,10 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { omni } from '@/services/onlineMusic/omni';
 import { QQ_ICON, QQ_MUSIC_ICON, WECHAT_ICON } from '../../../sources/qq/core/qqLoginIcons';
-// 通道、登录样子与后端宣告都在 resetQqProviderRuntimeCache 里清（迁之前单独的 resetQqLoginChannelCache 并进去了）。
+// 通道、登入樣子與後端宣告都在 resetQqProviderRuntimeCache 裡清（遷之前單獨的 resetQqLoginChannelCache 並進去了）。
 import { resetQqProviderRuntimeCache as resetQqLoginChannelCache } from '../../../sources/qq/core/qqProvider';
 
-// 模组自己的语言文件（sources/qq/locales）：登录窗口的词条都是 folium-mod/qq: 下的键。
+// 模組自己的語言檔案（sources/qq/locales）：登入視窗的詞條都是 folium-mod/qq: 下的鍵。
 const MOD_LOCALES = ['en', 'ja', 'ko', 'zh-TW'].map(name => (
     JSON.parse(readFileSync(resolve(process.cwd(), 'sources/qq/locales', `${name}.json`), 'utf8')) as Record<string, unknown>
 ));
@@ -48,7 +48,7 @@ describe('QQ login method selection', () => {
         resetQqLoginChannelCache();
     });
 
-    // 图标是模组自带的 data: URL（网页版没有模组目录），不是宿主 src/assets 里的文件。
+    // 圖示是模組自帶的 data: URL（網頁版沒有模組目錄），不是宿主 src/assets 裡的檔案。
     it('declares both scan methods with an i18n key and an icon of its own, never a host asset', () => {
         const methods = omni.getLoginMethods('qq');
 
@@ -56,7 +56,7 @@ describe('QQ login method selection', () => {
             { id: 'qq', labelKey: 'folium-mod/qq:login.method.mobile', iconKey: QQ_ICON },
             { id: 'wechat', labelKey: 'folium-mod/qq:login.method.wechat', iconKey: WECHAT_ICON },
         ]);
-        // services 层不 import .svg：图标是模组自带的 data: URL，不是宿主的文件。
+        // services 層不 import .svg：圖示是模組自帶的 data: URL，不是宿主的檔案。
         for (const method of methods) {
             expect(method.iconKey).not.toMatch(/\.svg$/);
         }
@@ -67,17 +67,17 @@ describe('QQ login method selection', () => {
     });
 
     it('declares the QR lifetime only for QQ, whose session TTL we own', () => {
-        // 后端 qq-music-api 的会话寿命是 180 秒，前端要早一步收手才有意义。
+        // 後端 qq-music-api 的會話壽命是 180 秒，前端要早一步收手才有意義。
         expect(omni.getLoginTtlMs('qq')).toBe(175_000);
         expect(omni.getLoginTtlMs('qq')).toBeLessThan(180_000);
-        // kugou 的二维码能活多久我们无从得知，交给它自己的后端去报过期。
+        // kugou 的二維碼能活多久我們無從得知，交給它自己的後端去報過期。
         expect(omni.getLoginTtlMs('kugou')).toBeNull();
     });
 
     it('creates no QR session until a method is chosen', () => {
         omni.getLoginMethods('qq');
 
-        // 读取方式列表只允许探测后端声明的通道，绝不能先去要一个二维码。
+        // 讀取方式列表只允許探測後端宣告的通道，絕不能先去要一個二維碼。
         const operations = requestMock.mock.calls.map(([operation]) => operation);
         expect(operations).not.toContain('login_qr_key');
         expect(operations).not.toContain('login_qr_create');
@@ -113,7 +113,7 @@ describe('QQ login method selection', () => {
         const channels = requestMock.mock.calls
             .filter(([operation]) => operation === 'login_qr_key')
             .map(([, params]) => params.channel);
-        // 模块单例已删除：每次都由调用方明确指定，切换回来不会拿到上一次的残留值。
+        // 模組單例已刪除：每次都由呼叫方明確指定，切換回來不會拿到上一次的殘留值。
         expect(channels).toEqual(['qq', 'wechat', 'qq']);
     });
 });
@@ -124,7 +124,7 @@ describe('QQ login channels declared by the backend', () => {
         resetQqLoginChannelCache();
     });
 
-    // 前端只显示该 runtime 真正支持的通道，不显示点进去必定失败的那个。
+    // 前端只顯示該 runtime 真正支援的通道，不顯示點進去必定失敗的那個。
     const declare = (channels: string[]) => {
         requestMock.mockImplementation(async (operation: string) => (
             operation === 'login_channels'
@@ -138,7 +138,7 @@ describe('QQ login channels declared by the backend', () => {
 
         const methods = await omni.resolveLoginMethods('qq');
 
-        // 登录流程等待能力发现，用这同一份结果决定是否显示选择器与是否直接创建二维码。
+        // 登入流程等待能力發現，用這同一份結果決定是否顯示選擇器與是否直接建立二維碼。
         expect(methods).toEqual([]);
         expect(omni.getLoginMethods('qq')).toEqual([]);
     });
@@ -173,7 +173,7 @@ describe('QQ login channels declared by the backend', () => {
 
         const methods = await omni.resolveLoginMethods('qq');
 
-        // 旧后端没有这条路由，向后兼容的定义就是「行为和今天完全一样」。
+        // 舊後端沒有這條路由，向後相容的定義就是「行為和今天完全一樣」。
         expect(methods.map(method => method.id)).toEqual(['qq', 'wechat']);
     });
 
@@ -223,11 +223,11 @@ describe('QQ login channels declared by the backend', () => {
     });
 
     it('leaves the QQ Music app scan out where the backend does not declare it', async () => {
-        // Serverless 没配中继：后端只有手机 QQ 与微信。
+        // Serverless 沒配中繼：後端只有手機 QQ 與微信。
         declare(['qq', 'wechat']);
         await expect(omni.resolveLoginMethods('qq')).resolves.not.toContainEqual(expect.objectContaining({ id: 'qqmusic' }));
 
-        // 旧后端没有 /login/channels：照旧只有两种，没宣告的通道不显示。
+        // 舊後端沒有 /login/channels：照舊只有兩種，沒宣告的通道不顯示。
         resetQqLoginChannelCache();
         requestMock.mockReset();
         requestMock.mockRejectedValue(new Error('404'));
@@ -259,7 +259,7 @@ describe('QQ login channels declared by the backend', () => {
     });
 
     it('tells a person who scanned with the wrong app what to do here, by the channels the backend has', async () => {
-        // 登录文字在通道问到之前就被拿走了：显示时才按通道说。
+        // 登入文字在通道問到之前就被拿走了：顯示時才按通道說。
         const texts = omni.getLoginTexts('qq');
         expect(texts?.caseNotes?.['wrong-scan-app']).toBe('folium-mod/qq:login.case.wrongScanAppMobileOnly');
 
@@ -272,7 +272,7 @@ describe('QQ login channels declared by the backend', () => {
         await omni.resolveLoginMethods('qq');
         expect(texts?.caseNotes?.['wrong-scan-app']).toBe('folium-mod/qq:login.case.wrongScanAppMobileOnly');
 
-        // 两句在每种语言里都有（模组的语言文件），宿主共用的那两句在宿主的语言包里。
+        // 兩句在每種語言裡都有（模組的語言檔案），宿主共用的那兩句在宿主的語言包裡。
         expectInEveryLanguage('login.case.wrongScanApp', 'login.case.wrongScanAppMobileOnly');
         const locales = await Promise.all(['en', 'zh-TW', 'ja', 'ko'].map(name => import(`@/i18n/locales/${name}.ts`)));
         for (const locale of locales) {
@@ -282,7 +282,7 @@ describe('QQ login channels declared by the backend', () => {
     });
 
     it('tells a person whose account has no device left where to remove one in the QQ Music app', async () => {
-        // 共用那一句只说「在手机上退出不用的设备」；QQ 的设备是在 QQ 音乐 App 的设置最下面「设备管理」里移除。
+        // 共用那一句只說「在手機上退出不用的裝置」；QQ 的裝置是在 QQ 音樂 App 的設定最下面「裝置管理」裡移除。
         expect(omni.getLoginTexts('qq')?.caseNotes?.['device-limit']).toBe('folium-mod/qq:login.case.deviceLimit');
         expectInEveryLanguage('login.case.deviceLimit');
     });
@@ -306,7 +306,7 @@ describe('QQ Music app scan only, where the backend keeps the session', () => {
         resetQqLoginChannelCache();
     });
 
-    // 桌面版、Docker、Node 的后端（3.3.2 起）宣告三个通道、会话存在后端。
+    // 桌面版、Docker、Node 的後端（3.3.2 起）宣告三個通道、會話存在後端。
     const declare = (channels: string[], sessionMode?: string) => {
         requestMock.mockImplementation(async (operation: string) => {
             if (operation === 'login_channels') {
@@ -343,7 +343,7 @@ describe('QQ Music app scan only, where the backend keeps the session', () => {
     });
 
     it('keeps mobile QQ and WeChat where the backend has no QQ Music app scan, or has not answered', async () => {
-        // 3.3.1：会话存在后端，但只有这两个通道。
+        // 3.3.1：會話存在後端，但只有這兩個通道。
         declare(['qq', 'wechat'], 'stored');
         expect((await omni.resolveLoginMethods('qq')).map(method => method.id)).toEqual(['qq', 'wechat']);
         await omni.startLogin('qq', 'wechat');
@@ -359,13 +359,13 @@ describe('QQ Music app scan only, where the backend keeps the session', () => {
         const texts = omni.getLoginTexts('qq');
         expect(texts).toMatchObject({ title: 'folium-mod/qq:login.title', note: 'folium-mod/qq:login.note' });
 
-        // 文字在通道问到之前就被拿走了：显示时才按通道说。
+        // 文字在通道問到之前就被拿走了：顯示時才按通道說。
         declare(['qq', 'wechat', 'qqmusic'], 'stored');
         await omni.resolveLoginMethods('qq');
         expect(texts).toMatchObject({ title: 'folium-mod/qq:login.titleAppScan', note: 'folium-mod/qq:login.noteAppScan' });
 
         resetQqLoginChannelCache();
-        // Serverless 带 QQ 音乐 App 扫码：选择器有三种，说明也说三种。
+        // Serverless 帶 QQ 音樂 App 掃碼：選擇器有三種，說明也說三種。
         declare(['qq', 'wechat', 'qqmusic'], 'sealed');
         await omni.resolveLoginMethods('qq');
         expect(texts).toMatchObject({ title: 'folium-mod/qq:login.title', note: 'folium-mod/qq:login.noteWithApp' });
@@ -396,18 +396,18 @@ describe('QQ Music app scan only, where the backend keeps the session', () => {
     it('keeps the window texts on the methods this login resolved when a later probe finds more', async () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         try {
-            // 打开窗口时探测失败：窗口给的是回落的 QQ 扫码与微信扫码。
+            // 開啟視窗時探測失敗：視窗給的是回落的 QQ 掃碼與微信掃碼。
             requestMock.mockRejectedValue(new Error('temporary network failure'));
             const texts = omni.getLoginTexts('qq');
             expect((await omni.resolveLoginMethods('qq')).map(method => method.id)).toEqual(['qq', 'wechat']);
 
-            // 30 秒后别处的读取重新探测，这次后端宣告了 QQ 音乐 App 扫码。
+            // 30 秒後別處的讀取重新探測，這次後端宣告了 QQ 音樂 App 掃碼。
             declare(['qq', 'wechat', 'qqmusic'], 'stored');
             vi.advanceTimersByTime(31_000);
             omni.getLoginMethods('qq');
             await vi.waitFor(() => expect(omni.getLoginMethods('qq')).toEqual([]));
 
-            // 窗口上还是那个选择器给的码：文字照这一次登录解析出的方式说。
+            // 視窗上還是那個選擇器給的碼：文字照這一次登入解析出的方式說。
             expect(texts).toMatchObject({ title: 'folium-mod/qq:login.title', note: 'folium-mod/qq:login.note' });
             expect(texts?.caseNotes?.['wrong-scan-app']).toBe('folium-mod/qq:login.case.wrongScanAppMobileOnly');
         } finally {

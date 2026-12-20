@@ -1,8 +1,8 @@
 // mods/folium.d.ts
-// 本文件由 `npm run folium:types` 从 src/mods/folium/contract.ts、sources/contract.ts 和 mainContract.ts 生成，请勿手动修改。
+// 本檔案由 `npm run folium:types` 從 src/mods/folium/contract.ts、sources/contract.ts 和 mainContract.ts 生成，請勿手動修改。
 //
-// 给模组作者的编辑器提示：Folium 的全部公开类型，不引用任何别的文件。在模组的入口里用 JSDoc 指到它，
-// 编辑器就有补全和每个成员的说明，不需要构建。client 入口：
+// 給模組作者的編輯器提示：Folium 的全部公開型別，不引用任何別的檔案。在模組的入口裡用 JSDoc 指到它，
+// 編輯器就有補全和每個成員的說明，不需要建置。client 入口：
 //
 //   /** @param {import('../folium').FoliumClientApi} folium */
 //   export default function activate(folium) { ... }
@@ -12,16 +12,16 @@
 //   /** @param {import('../folium').FoliumMainApi} api */
 //   module.exports = function activate(api) { ... };
 //
-// 模组不在本仓库的 mods/ 目录里时，把这个文件拷到模组文件夹的旁边（不要放进模组文件夹里面：
-// 里面的每个文件都算模组的内容），路径改成拷过去的位置。这个文件只给编辑器看，宿主不读它。
+// 模組不在本儲存庫的 mods/ 目錄裡時，把這個檔案拷到模組資料夾的旁邊（不要放進模組資料夾裡面：
+// 裡面的每個檔案都算模組的內容），路徑改成拷過去的位置。這個檔案只給編輯器看，宿主不讀它。
 
 /** The Folium version this host implements; mods read it at runtime as `folium.host.folium`. */
-export declare const FOLIUM_VERSION: { readonly major: 2; readonly minor: 2 };
+export declare const FOLIUM_VERSION: { readonly major: 2; readonly minor: 3 };
 
 /** `modid:name`, like a Forge ResourceLocation. The mod id part is added by the host. */
 export type FoliumId = string;
 
-/** Localized text keyed by locale (`zh-CN`, `zh-TW`, `en`, `in`); the host falls back to `en`, then to any entry. */
+/** Localized text keyed by locale (`zh-TW`, `en`, `ja`, `ko`); the host falls back to `en`, then to any entry. */
 export type FoliumLabel = Record<string, string | undefined>;
 
 /** Undoes a registration, subscription or mount. Safe to call more than once. */
@@ -592,7 +592,7 @@ export interface FoliumMountHelpers {
  * changes (a theme switch, day and night).
  */
 export interface FoliumPanelContext extends FoliumMountHelpers {
-    /** The UI locale, e.g. `zh-CN`. */
+    /** The UI locale, e.g. `zh-TW`. */
     readonly locale: string;
     /** The current theme. */
     getTheme(): FoliumTheme;
@@ -1186,7 +1186,7 @@ export interface FoliumNotificationEvents {
         readonly origin: FoliumVisualizerChangeOrigin;
     };
     /**
-     * Folium 1.8: a beat effect's setting or the 智能动感模式 switch changed (`folium.visualizer.getBeatEffects()`),
+     * Folium 1.8: a beat effect's setting or the 智慧動感模式 switch changed (`folium.visualizer.getBeatEffects()`),
      * whoever changed it. One event for all the changes of one task; its origin is the last of them. Changes
      * that end where they began fire none. Not emitted in the export window.
      */
@@ -2146,7 +2146,7 @@ export type FoliumTuningValue = number | boolean | string;
 export type FoliumVisualizerTuning = Readonly<Record<string, FoliumTuningValue>>;
 
 /**
- * Folium 1.8: what a beat effect of 智能动感模式 plays on. `beats`: the beat list of the track (Beat This!);
+ * Folium 1.8: what a beat effect of 智慧動感模式 plays on. `beats`: the beat list of the track (Beat This!);
  * `drums`: the drum hits (the drum stem); `stems`: the drum hits and the vocal together. Later minors may add
  * sources: read one you do not know as `beats`.
  */
@@ -2160,7 +2160,7 @@ export interface FoliumBeatEffectPartInfo {
     readonly label: string;
 }
 
-/** Folium 1.8: a beat effect a builtin mode draws under 智能动感模式, as `listModes()` describes it. */
+/** Folium 1.8: a beat effect a builtin mode draws under 智慧動感模式, as `listModes()` describes it. */
 export interface FoliumBeatEffectInfo {
     /** Stable, `<mode>.<name>`, e.g. `sonnet.lensTear`. */
     readonly id: string;
@@ -2184,7 +2184,7 @@ export interface FoliumVisualizerModeInfo {
     readonly kind: 'builtin' | 'mod';
     /** The keys of its tuning mods may set with `setTuning`, by key; empty for a mode with none (every mod mode). */
     readonly tuning: Readonly<Record<string, FoliumTuningKeyInfo>>;
-    /** The beat effects it draws under 智能动感模式; empty for a mode with none. */
+    /** The beat effects it draws under 智慧動感模式; empty for a mode with none. */
     readonly beatEffects: readonly FoliumBeatEffectInfo[];
 }
 
@@ -2194,7 +2194,7 @@ export interface FoliumBeatEffectState {
     readonly id: string;
     /** The mode that draws it. */
     readonly mode: string;
-    /** Whether it plays (while 智能动感模式 is not `off`). */
+    /** Whether it plays (while 智慧動感模式 is not `off`). */
     readonly on: boolean;
     /** Its strength, 0..2; 1 is the look it was made for. Unused for an effect with parts. */
     readonly strength: number;
@@ -2203,7 +2203,7 @@ export interface FoliumBeatEffectState {
 }
 
 /**
- * Folium 1.8: the user's 智能动感模式 switch. `off`: no beat effect plays. `cached`: they play on tracks
+ * Folium 1.8: the user's 智慧動感模式 switch. `off`: no beat effect plays. `cached`: they play on tracks
  * already analysed, and nothing new is analysed. `on`: they play, and a track not yet analysed is analysed now
  * on the GPU, for the effects switched on in the mode on screen: an effect on `beats` runs the beat model, one
  * on `drums` or `stems` separates the drums, so switching such an effect on under `on` can start that work for
@@ -2214,7 +2214,7 @@ export type FoliumSmartBeatMode = 'off' | 'cached' | 'on';
 
 /** Folium 1.8: the beat effects of every builtin mode, as `getBeatEffects()` and `visualizer.beatEffectsChanged` give them. Frozen. */
 export interface FoliumBeatEffectsState {
-    /** The user's 智能动感模式 switch; the effects play only while it is not `off`. */
+    /** The user's 智慧動感模式 switch; the effects play only while it is not `off`. */
     readonly smartBeat: FoliumSmartBeatMode;
     /** Every effect, in the order of the mode picker. */
     readonly effects: readonly FoliumBeatEffectState[];
@@ -2237,7 +2237,7 @@ export type FoliumModeWriteResult =
 
 /**
  * Folium 1.8: the outcome of a `setTuning`: `tuning` is the mode's tuning after it (the values as they were
- * kept: clamped, rounded to a step, or changed with a key the mode's settings change together, as 云阶's
+ * kept: clamped, rounded to a step, or changed with a key the mode's settings change together, as 雲階's
  * stagger moved past the other end takes that end along); `ignored` the keys of the patch
  * the mode does not let mods set.
  */
@@ -2283,14 +2283,14 @@ export type FoliumAnimationIntensityWriteResult =
 /**
  * Folium 1.8: `folium.visualizer`, the host's settings of the lyric display that mods may share: the global
  * lyric render quality (FoliumLyricRenderQuality), the lyric animation mode, the tuning of the builtin modes
- * (the keys each declares, FoliumTuningKeyInfo) and the beat effects of 智能动感模式; Folium 1.9 adds the
+ * (the keys each declares, FoliumTuningKeyInfo) and the beat effects of 智慧動感模式; Folium 1.9 adds the
  * background type and the animation intensity. Reading needs no permission; each kind of write needs its
  * own: `setRenderQuality` `visualizer.renderQuality`, `setMode` `visualizer.mode`, `setTuning`
  * `visualizer.tuning`, `setBeatEffects` `visualizer.beatEffects`, `setBackground` `visualizer.background`,
  * `setAnimationIntensity` `visualizer.animationIntensity`. A write is the
  * same as the user making the change in the settings or the player panel: what shows the setting changes with
  * it, the styles follow it (a style may rebuild its renderer for it), and it is kept across restarts. A style's
- * own render override, its picture-cost settings (resolution, render quality) and the 智能动感模式 switch
+ * own render override, its picture-cost settings (resolution, render quality) and the 智慧動感模式 switch
  * (`off` / `cached` / `on`, which decides whether tracks may be analysed on the GPU at all) stay the user's: mods
  * read them at most, and never write them. Under `on`, though, the effects a mod switches on decide which
  * analysis runs (FoliumSmartBeatMode): switch on only the effects you mean the picture to have.
@@ -2349,13 +2349,13 @@ export interface FoliumVisualizerService {
      * `visualizer.tuning`.
      */
     setTuning(mode: string, patch: Readonly<Record<string, FoliumTuningValue>>): FoliumTuningWriteResult;
-    /** The beat effects of every builtin mode now, and the user's 智能动感模式 switch. Follow changes with `visualizer.beatEffectsChanged`. */
+    /** The beat effects of every builtin mode now, and the user's 智慧動感模式 switch. Follow changes with `visualizer.beatEffectsChanged`. */
     getBeatEffects(): FoliumBeatEffectsState;
     /**
      * Changes beat effects, as each mode's settings do: `patch` is FoliumBeatEffectPatch by effect id, the
      * fields given, the others as they are. An id no mode offers is ignored (`ignored`), and so is a part key the
      * effect has no part for; an `on` that is no boolean, a strength that is no finite number, or a patch that
-     * is no object throws a TypeError, and nothing is written. Never changes the 智能动感模式 switch. `{}`
+     * is no object throws a TypeError, and nothing is written. Never changes the 智慧動感模式 switch. `{}`
      * changes nothing. Needs `visualizer.beatEffects`.
      */
     setBeatEffects(patch: Readonly<Record<string, FoliumBeatEffectPatch>>): FoliumBeatEffectsWriteResult;
@@ -2996,7 +2996,7 @@ export type FoliumText = string | FoliumLabel | FoliumTextKey;
 
 /**
  * Folium 2: a key of the mod's own locale files (manifest `locales`: one `<language>.json` each, e.g.
- * `zh-CN.json`, `en.json`), as `folium.i18n.key` makes it. Frozen. `{{name}}` in the text takes `params`.
+ * `zh-TW.json`, `en.json`), as `folium.i18n.key` makes it. Frozen. `{{name}}` in the text takes `params`.
  */
 export interface FoliumTextKey {
     /** The key in the mod's locale files; dots go into nested objects (`login.title`). */
@@ -3817,8 +3817,19 @@ export interface FoliumSourceLoginMethod {
     icon?: string;
     /** A line on what it is. */
     note?: FoliumText;
-    /** The one chosen at first. */
+    /**
+     * The one chosen at first: a sign-in in the browser waits on it for the button. Folium 2.3: a sign-in by code
+     * starts with it at once (shows its form, where it has one), and the others stay there to switch to; a host
+     * before 2.3 has the person choose first in a sign-in by code.
+     */
     preferred?: boolean;
+    /**
+     * Folium 2.3: this way signs in with a form (a token or a cookie the user pastes), not with a code or the
+     * browser: choosing it shows the form and starts nothing, and the form's values go to `submitLoginMethodForm`.
+     * A source without `submitLoginMethodForm` has such a way left out. A host before 2.3 does not read it and would
+     * start the way as any other: offer such a way where `folium.host.folium.minor >= 3`.
+     */
+    form?: FoliumSourceLoginForm;
 }
 
 /** Folium 2: the sign-in window's own words for a source. */
@@ -3951,6 +3962,11 @@ export interface FoliumSourceAuth {
     getLoginForm?(): FoliumSourceLoginForm;
     /** Signs in with the form's values. */
     submitLoginForm?(values: Record<string, string>): Promise<unknown>;
+    /**
+     * Folium 2.3: signs in with the values of the form of the way `methodId` (`FoliumSourceLoginMethod.form`). A
+     * rejection stays on the form, as for `submitLoginForm`; once it resolves the host reads the account.
+     */
+    submitLoginMethodForm?(methodId: string, values: Record<string, string>): Promise<unknown>;
     /** The source's reading of a failed step; null to leave it to the host. Never throws. */
     describeLoginFailure?(step: FoliumSourceLoginStep, error: unknown): FoliumSourceLoginFailure | null;
     /** The picture of a sign-in code (a URL or a data URL). */
@@ -4470,7 +4486,7 @@ export interface FoliumSourceMainApi extends FoliumMainApi {
     readonly shell: { openExternal(url: string): Promise<void> };
     /** A file the user picks, or null. */
     readonly dialog: { pickFile(options?: { filters?: Array<{ name: string; extensions: string[] }>; defaultPath?: string }): Promise<string | null> };
-    /** The host's versions, and its UI language now (`zh-CN`, `en`, …). */
+    /** The host's versions, and its UI language now (`zh-TW`, `en`, …). */
     readonly host: FoliumSourceHostInfo;
     /** Waited for (3 seconds at most) before the source is unloaded; its songs' playback has stopped by then. */
     onBeforeUnload(handler: () => void | Promise<void>): FoliumDisposer;

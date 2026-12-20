@@ -5,9 +5,9 @@ import { getVisualizerRegistryEntry } from '../../../src/components/visualizer/r
 import { DEFAULT_LUMIERE_TUNING, type Line, type LumiereRenderQuality, type VisualizerMode } from '../../../src/types';
 
 // dev/probes/bravais-perf/PerfVisualizer.tsx
-// 墙下面全屏挂一个真实 visualizer（默认绘光 full），喂加速时间轴（4×）与合成频谱，保证它每帧都在重绘——这就是透光档的
-// 窗里露出来、实色档要卸载的那个东西。showText 默认 false：真实首页的 visualizer 不渲染歌词
-// （useVisualizerRendererModel 只在播放页 showText），true 是播放页 / 早先台架的更重的对照。
+// 牆下面全屏掛一個真實 visualizer（預設繪光 full），喂加速時間軸（4×）與合成頻譜，保證它每幀都在重繪——這就是透光檔的
+// 窗裡露出來、實色檔要解除安裝的那個東西。showText 預設 false：真實首頁的 visualizer 不渲染歌詞
+// （useVisualizerRendererModel 只在播放頁 showText），true 是播放頁 / 早先臺架的更重的對照。
 
 const CJK_LINES = [
     '迷失在无边际这幽深的森林',
@@ -55,7 +55,7 @@ const PerfVisualizer: React.FC<PerfVisualizerProps> = ({ mode, quality, showText
     const [lineIndex, setLineIndex] = useState(0);
     const lineIndexRef = useRef(0);
 
-    // 时间轴与频谱：MotionValue 每帧写，React 只在换行时更新一次（离散）。
+    // 時間軸與頻譜：MotionValue 每幀寫，React 只在換行時更新一次（離散）。
     useEffect(() => {
         let raf = 0;
         let last = performance.now();

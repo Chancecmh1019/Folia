@@ -1,9 +1,9 @@
 // src/types/playerControlSlots.ts
-// 进度条胶囊上用户能摆的控件：右侧两个槽位，和指针停在胶囊上时浮出的那一排（浮岛）。
-// 两处共用一个控件池，一个控件只能在一处（槽位或浮岛），不在两处同时出现。
+// 進度條膠囊上使用者能擺的控制元件：右側兩個槽位，和指標停在膠囊上時浮出的那一排（浮島）。
+// 兩處共用一個控制元件池，一個控制元件只能在一處（槽位或浮島），不在兩處同時出現。
 //
-// 只放 id、默认值、校验和摆放规则：store 需要它们来持久化，但不该为此依赖组件层的图标模块。
-// 图标和 handler 解析在 src/components/floating-player/playerControlSlotActions.ts。
+// 只放 id、預設值、校驗和擺放規則：store 需要它們來持久化，但不該為此依賴元件層的圖示模組。
+// 圖示和 handler 解析在 src/components/floating-player/playerControlSlotActions.ts。
 
 export type PlayerControlSlotActionId =
     | 'loop'
@@ -40,14 +40,14 @@ export const PLAYER_CONTROL_SLOT_ACTION_IDS: readonly PlayerControlSlotActionId[
     'lyric-style',
 ];
 
-/** 默认保持改动前的样子：循环模式 + 歌词时间轴。 */
+/** 預設保持改動前的樣子：迴圈模式 + 歌詞時間軸。 */
 export const DEFAULT_PLAYER_CONTROL_SLOT_PRIMARY: PlayerControlSlotActionId = 'loop';
 export const DEFAULT_PLAYER_CONTROL_SLOT_SECONDARY: PlayerControlSlotActionId = 'lyrics-timeline';
 
-/** 浮岛最多放几个（不算最右那个固定的命令面板按钮）。 */
+/** 浮島最多放幾個（不算最右那個固定的命令面板按鈕）。 */
 export const CAPSULE_ISLAND_MAX = 8;
 
-/** 浮岛默认放的：改成用户自己摆之前，命令注册表里声明上浮岛的那七条，按原来的顺序。 */
+/** 浮島預設放的：改成使用者自己擺之前，命令登入檔裡宣告上浮島的那七條，按原來的順序。 */
 export const DEFAULT_CAPSULE_ISLAND: readonly PlayerControlSlotActionId[] = [
     'volume',
     'like',
@@ -62,7 +62,7 @@ export const isPlayerControlSlotActionId = (value: unknown): value is PlayerCont
     typeof value === 'string' && (PLAYER_CONTROL_SLOT_ACTION_IDS as readonly string[]).includes(value)
 );
 
-/** 胶囊上的控件摆成什么样：两个槽位各一个，浮岛一排（有顺序）。 */
+/** 膠囊上的控制元件擺成什麼樣：兩個槽位各一個，浮島一排（有順序）。 */
 export type PlayerControlLayout = {
     primary: PlayerControlSlotActionId;
     secondary: PlayerControlSlotActionId;
@@ -72,11 +72,11 @@ export type PlayerControlLayout = {
 export type PlayerControlSlotSide = 'primary' | 'secondary';
 
 /**
- * 把一个控件放到哪儿：
- * - slot：放进这个槽位；
- * - island：插进浮岛第 index 个位置（index 按拿走它之后的那一排数）；
- * - island-swap：和浮岛第 index 个互换（槽位里的控件拖到浮岛上：槽位不能空着，只能换）；
- * - pool：放回没摆出来的那些（只有浮岛里的能放回去）。
+ * 把一個控制元件放到哪兒：
+ * - slot：放進這個槽位；
+ * - island：插進浮島第 index 個位置（index 按拿走它之後的那一排數）；
+ * - island-swap：和浮島第 index 個互換（槽位裡的控制元件拖到浮島上：槽位不能空著，只能換）；
+ * - pool：放回沒擺出來的那些（只有浮島裡的能放回去）。
  */
 export type PlayerControlPlacement =
     | { kind: 'slot'; slot: PlayerControlSlotSide }
@@ -84,7 +84,7 @@ export type PlayerControlPlacement =
     | { kind: 'island-swap'; index: number }
     | { kind: 'pool' };
 
-/** 存下来的浮岛清单读回来：认不得的、重复的、已经在槽位里的去掉，多的截掉。不是数组时用默认。 */
+/** 存下來的浮島清單讀回來：認不得的、重複的、已經在槽位裡的去掉，多的截掉。不是陣列時用預設。 */
 export const normalizeCapsuleIsland = (
     value: unknown,
     slots: readonly PlayerControlSlotActionId[],
@@ -101,7 +101,7 @@ export const normalizeCapsuleIsland = (
     return island;
 };
 
-/** 这个控件现在在哪儿。 */
+/** 這個控制元件現在在哪兒。 */
 export const locatePlayerControl = (
     layout: PlayerControlLayout,
     id: PlayerControlSlotActionId,
@@ -113,9 +113,9 @@ export const locatePlayerControl = (
 };
 
 /**
- * 把 id 放到 placement 之后的样子；这一步不成立（放回原处、槽位会空、浮岛满了）时得 null。
- * 规则只有一条：一个控件只在一处。放进槽位时，原来那个控件和它互换位置（从另一个槽位、从浮岛来的），
- * 从池子里来的则把原来那个换回池子。
+ * 把 id 放到 placement 之後的樣子；這一步不成立（放回原處、槽位會空、浮島滿了）時得 null。
+ * 規則只有一條：一個控制元件只在一處。放進槽位時，原來那個控制元件和它互換位置（從另一個槽位、從浮島來的），
+ * 從池子裡來的則把原來那個換回池子。
  */
 export const placePlayerControl = (
     layout: PlayerControlLayout,

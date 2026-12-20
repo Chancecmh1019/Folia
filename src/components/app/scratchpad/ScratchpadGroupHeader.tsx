@@ -5,17 +5,17 @@ import ScratchpadShape from './ScratchpadShape';
 import type { ScratchpadShapeKind } from './scratchpadLook';
 
 // src/components/app/scratchpad/ScratchpadGroupHeader.tsx
-// 一组的组头（列表与画布共用）：名字、条数，以及对整组的按钮。速记簿里一组是一个来源（整组入队、整组加入歌单），
-// 播放历史里一组是一天，播放队列只有一组；画布里还会在最前面加一颗「选中本组」。按钮由调用方给。
-// 左缘面板的列表里组名前面有这一页的几何体，条数后面一道点缀色的短杠（mark）。
+// 一組的組頭（列表與畫布共用）：名字、條數，以及對整組的按鈕。速記簿裡一組是一個來源（整組入隊、整組加入歌單），
+// 播放歷史裡一組是一天，播放佇列只有一組；畫布裡還會在最前面加一顆「選中本組」。按鈕由呼叫方給。
+// 左緣面板的列表裡組名前面有這一頁的幾何體，條數後面一道點綴色的短槓（mark）。
 
 type ScratchpadGroupHeaderProps = {
     label: string;
     count: number;
     buttons: ScratchpadAction[];
-    /** 组名前面画这个几何体、条数后面画一道短杠（左缘面板的列表、展开整页）。 */
+    /** 組名前面畫這個幾何體、條數後面畫一道短槓（左緣面板的列表、展開整頁）。 */
     mark?: ScratchpadShapeKind;
-    /** 组名前面大号的字（展开整页里播放历史那一天是几号，像相册的页眉）。 */
+    /** 組名前面大號的字（展開整頁裡播放歷史那一天是幾號，像相簿的頁首）。 */
     lead?: string;
 };
 

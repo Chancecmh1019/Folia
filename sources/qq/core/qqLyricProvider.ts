@@ -6,11 +6,11 @@ import { QQ_MUSICU_CALLS, type QqMusicuCall } from './qqMusicuCalls';
 import { sendQqMusicuPayload } from './qqTransport';
 
 // sources/qq/core/qqLyricProvider.ts
-// QQ 音乐的歌词与匿名搜歌：都发到 QQ 自己的 musicu（精简版客户端的那一套 comm），不经 qq-music-api 后端，不要账号。
-// 桌面版由 main 入口发（`musicu`），网页版经歌词代理（qqTransport.ts 的 sendQqMusicuPayload）。
-// 歌词交回原文（QRC 解密后），由宿主按格式解析、找副歌（迁之前这里自己调宿主的解析器和副歌标注）。
+// QQ 音樂的歌詞與匿名搜歌：都發到 QQ 自己的 musicu（精簡版客戶端的那一套 comm），不經 qq-music-api 後端，不要賬號。
+// 桌面版由 main 入口發（`musicu`），網頁版經歌詞代理（qqTransport.ts 的 sendQqMusicuPayload）。
+// 歌詞交回原文（QRC 解密後），由宿主按格式解析、找副歌（遷之前這裡自己調宿主的解析器和副歌標註）。
 
-// 和迁之前一样没有时限的请求，给一个比 qq-music-api 慢的回答还长的上限：到点是 network 的错。
+// 和遷之前一樣沒有時限的請求，給一個比 qq-music-api 慢的回答還長的上限：到點是 network 的錯。
 const QQ_LYRIC_REQUEST_LIMIT_MS = 30_000;
 
 type Fields = Record<string, unknown>;

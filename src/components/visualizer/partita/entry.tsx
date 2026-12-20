@@ -16,7 +16,7 @@ export default defineVisualizer({
     labelFallback: '雲階',
     previewSeed: 'partita',
     previewStartOffset: 0,
-    // 云阶：逐行向右下错落的阶梯
+    // 雲階：逐行向右下錯落的階梯
     glyph: (
         <>
             <path d="M4 7h7" />
@@ -27,7 +27,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Partita',
         description: 'Switch to partita visualizer',
-        keywords: ['partita', '云阶'],
+        keywords: ['partita', '雲階'],
     },
     usesWordSegmentation: true,
     render: props => <VisualizerPartita {...props} />,

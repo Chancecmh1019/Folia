@@ -3,8 +3,8 @@ import type { WallView } from '../../../components/wall/wallView';
 import { getBravaisScale } from './bravaisConstants';
 
 // src/library/suites/bravais/useBravaisViewport.ts
-// stage 的视口尺寸与相机缩放：ResizeObserver 量出来，只有尺寸真的变了才写 state（离散；缩放档位按宽度断点）。
-// 还没量到之前是 null：墙不画，免得用默认尺寸摆一遍再挪。
+// stage 的視口尺寸與相機縮放：ResizeObserver 量出來，只有尺寸真的變了才寫 state（離散；縮放檔位按寬度斷點）。
+// 還沒量到之前是 null：牆不畫，免得用預設尺寸擺一遍再挪。
 
 export const useBravaisViewport = (rootRef: RefObject<HTMLElement | null>): WallView | null => {
     const [view, setView] = useState<WallView | null>(null);

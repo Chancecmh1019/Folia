@@ -3,12 +3,12 @@ import type { ProviderPage } from '@/types/onlineMusic';
 import { ALIGNED_PAGE_SIZE, readAlignedPages } from '@/services/onlineMusic/alignedPages';
 
 // test/unit/onlineMusic/alignedPages.test.ts
-// 拆页读取（#918 歌手全部歌曲）：一次 { limit, offset } 拆成对齐的小页；按页码翻页与按 offset 翻页的平台都读得对，
-// 集合资源先 150 再 1000 的两次读取首尾相接、不重复。
+// 拆頁讀取（#918 歌手全部歌曲）：一次 { limit, offset } 拆成對齊的小頁；按頁碼翻頁與按 offset 翻頁的平臺都讀得對，
+// 集合資源先 150 再 1000 的兩次讀取首尾相接、不重複。
 
 const ids = (count: number) => Array.from({ length: count }, (_, index) => index);
 
-/** 按页码翻页：page = floor(offset / limit) + 1，读的是那一整页，不看 offset 的零头。 */
+/** 按頁碼翻頁：page = floor(offset / limit) + 1，讀的是那一整頁，不看 offset 的零頭。 */
 const pageNumbered = (total: number) => vi.fn(async (limit: number, offset: number): Promise<ProviderPage<number>> => {
     const page = Math.floor(offset / limit) + 1;
     const items = ids(total).slice((page - 1) * limit, page * limit);
@@ -16,7 +16,7 @@ const pageNumbered = (total: number) => vi.fn(async (limit: number, offset: numb
     return { items, total, hasMore: nextOffset < total, nextOffset };
 });
 
-/** 按 offset 翻页，一次最多回 cap 条（多要也只给这么多），只说还有没有、不给总数。 */
+/** 按 offset 翻頁，一次最多回 cap 條（多要也只給這麼多），只說還有沒有、不給總數。 */
 const offsetCapped = (total: number, cap: number) => vi.fn(async (limit: number, offset: number): Promise<ProviderPage<number>> => {
     const items = ids(total).slice(offset, offset + Math.min(limit, cap));
     const nextOffset = offset + items.length;
@@ -34,7 +34,7 @@ describe('readAlignedPages', () => {
         const third = await readAlignedPages(read, { limit: 1000, offset: second.nextOffset });
         expect(third).toMatchObject({ hasMore: false, nextOffset: 1234 });
         expect(third.items).toEqual(ids(1234).slice(1150));
-        // 每一次都要 50 条，offset 落在 50 的整数倍上。
+        // 每一次都要 50 條，offset 落在 50 的整數倍上。
         for (const [limit, offset] of read.mock.calls) {
             expect(limit).toBe(ALIGNED_PAGE_SIZE);
             expect(offset % ALIGNED_PAGE_SIZE).toBe(0);
@@ -63,7 +63,7 @@ describe('readAlignedPages', () => {
     });
 
     it('steps a whole page on when a page-numbered source gives fewer than asked, so no page is read twice', async () => {
-        // 每页最多给 30 条的按页码翻页的平台：照条数走会落回第 1 页，按整页走每页只读一次（每页的零头读不到）。
+        // 每頁最多給 30 條的按頁碼翻頁的平臺：照條數走會落回第 1 頁，按整頁走每頁只讀一次（每頁的零頭讀不到）。
         const capped = vi.fn(async (limit: number, offset: number): Promise<ProviderPage<number>> => {
             const page = Math.floor(offset / limit) + 1;
             const items = ids(1000).slice((page - 1) * limit, (page - 1) * limit + 30);
@@ -74,7 +74,7 @@ describe('readAlignedPages', () => {
         expect(new Set(page.items).size).toBe(page.items.length);
         expect(page).toMatchObject({ hasMore: true, nextOffset: 150, total: 1000 });
 
-        // 一次给了一条就说没有了：停在它之后。
+        // 一次給了一條就說沒有了：停在它之後。
         const ends = vi.fn(async (_limit: number, offset: number): Promise<ProviderPage<number>> => (
             { items: [offset], hasMore: offset < 50, nextOffset: offset + 1 }
         ));
@@ -82,7 +82,7 @@ describe('readAlignedPages', () => {
     });
 
     it('drops a total smaller than where it has read while the source says there is more', async () => {
-        // 不给总数、拿本页条数充数的平台：total 每页都是 50。
+        // 不給總數、拿本頁條數充數的平臺：total 每頁都是 50。
         const counted = vi.fn(async (limit: number, offset: number): Promise<ProviderPage<number>> => {
             const items = ids(1000).slice(offset, offset + limit);
             return { items, total: items.length, hasMore: items.length === limit, nextOffset: offset + items.length };

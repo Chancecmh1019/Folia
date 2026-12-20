@@ -3,8 +3,8 @@ import type { CollectionSyncPage } from './onlineCollectionSync.service';
 // src/library/core/collection/resource/collectionTrackSnapshot.service.ts
 // Preserve upstream pagination separately from the number of visible, deduplicated tracks.
 
-// 8：补页以前会被集合描述里过期的曲目数提前截断（只剩首页 150 首），并把截断的结果记成读完了；
-// 换版本让这些快照一次作废，打开时重新读。
+// 8：補頁以前會被集合描述裡過期的曲目數提前截斷（只剩首頁 150 首），並把截斷的結果記成讀完了；
+// 換版本讓這些快照一次作廢，開啟時重新讀。
 export const COLLECTION_TRACK_SNAPSHOT_SCHEMA_VERSION = 8;
 
 export type CollectionTrackSnapshot<T> = {

@@ -8,10 +8,10 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/pendoloSubtitleDualRow.probe.tsx
 
 /**
- * 时计（Pendolo）转盘上的副字幕双行（issue #425 第 2 阶段）：罗马音在上、翻译在下。
+ * 時計（Pendolo）轉盤上的副字幕雙行（issue #425 第 2 階段）：羅馬音在上、翻譯在下。
  *
- * 挂的是真实的 VisualizerPendolo（经 registry），时间冻结在第 0 行，只用按钮切换第 0 行的数据变体和内容模式。
- * 要看的是：两种都有时焦点行下两行叠放且罗马音在上、第二行字号更小更淡；缺哪种就少哪行；单来源模式保持单行。
+ * 掛的是真實的 VisualizerPendolo（經 registry），時間凍結在第 0 行，只用按鈕切換第 0 行的資料變體和內容模式。
+ * 要看的是：兩種都有時焦點行下兩行疊放且羅馬音在上、第二行字號更小更淡；缺哪種就少哪行；單來源模式保持單行。
  */
 
 const buildLine = (index: number, extra: Partial<Line> = {}): Line => ({

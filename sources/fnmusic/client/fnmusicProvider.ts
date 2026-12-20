@@ -22,17 +22,17 @@ import {
 } from './fnmusicTransport';
 
 // sources/fnmusic/client/fnmusicProvider.ts
-// 飞牛音乐（飞牛 fnOS 官方音乐服务器）音源的定义（folium.sources.register 收的那份）：每个能力族一组成员，形状是
-// 公开契约的。宿主的开关由实现了哪些能力推导，和迁之前手写的开关表一致：搜索、播放、歌词（Folia 歌词文档）、
-// 账号（表单登录）、曲库（歌单、专辑、红心）、目录（歌单、专辑、歌手）、改动（红心、歌单增删歌、建歌单），没有推荐。
-// 模组只在桌面版的主窗口里跑（模组系统的桥只有 Electron 有），所以没有迁之前「网页版没有桥」的那一支。
+// 飛牛音樂（飛牛 fnOS 官方音樂伺服器）音源的定義（folium.sources.register 收的那份）：每個能力族一組成員，形狀是
+// 公開契約的。宿主的開關由實現了哪些能力推導，和遷之前手寫的開關表一致：搜尋、播放、歌詞（Folia 歌詞文件）、
+// 賬號（表單登入）、曲庫（歌單、專輯、紅心）、目錄（歌單、專輯、歌手）、改動（紅心、歌單增刪歌、建歌單），沒有推薦。
+// 模組只在桌面版的主窗口裡跑（模組系統的橋只有 Electron 有），所以沒有遷之前「網頁版沒有橋」的那一支。
 //
-// 字段映射（见模组 README）：
+// 欄位對映（見模組 README）：
 //  歌曲: guid / title / artists[{guid,name}] / album{guid,name,coverId,artists} /
 //        duration(ms) / coverId / trackNo / discNo / isFavorite / isCue / createdAt(秒)
 //  搜索: GET /music/api/v1/search/track?q=&page=&size= → { total, list }
-//  歌词: GET /music/api/v1/lyric/list?trackGUID= → { list, preferred }
-//  播放: 主进程桥回媒体路由 stream 的地址（转发 /music/api/v1/track/stream?guid=）
+//  歌詞: GET /music/api/v1/lyric/list?trackGUID= → { list, preferred }
+//  播放: 主程序橋回媒體路由 stream 的地址（轉發 /music/api/v1/track/stream?guid=）
 
 /** What the definition needs of the host besides the transport: the mod's own texts, as keys. */
 export interface FnMusicSourceEnv {
@@ -55,14 +55,14 @@ const artistsOf = (raw: unknown): FoliumSourceNamedRef[] => {
         const id = text(typeof entry === 'string' ? entry : (single.guid ?? single.id ?? single.artistId));
         if (!name || seen.has(name)) return [];
         seen.add(name);
-        // 迁之前没有 guid 的歌手也按名字开目录（catalogRef 用名字作 id），照旧。
+        // 遷之前沒有 guid 的歌手也按名字開目錄（catalogRef 用名字作 id），照舊。
         return [{ id: id || name, name }];
     });
 };
 
 const coverOf = (coverId: unknown): string => fnMusicCoverUrl(text(coverId));
 
-/** 归一化一首飞牛音乐歌曲（字段名取自网页端 Sj 映射器）。封面地址由 coverId 生成，coverId 也存在 data 里。 */
+/** 歸一化一首飛牛音樂歌曲（欄位名取自網頁端 Sj 對映器）。封面地址由 coverId 生成，coverId 也存在 data 裡。 */
 export const normalizeFnMusicSong = (raw: unknown): FoliumSourceSong => {
     const item = record(raw);
     const id = text(item.guid ?? item.id ?? item.mediaId ?? '');
@@ -78,7 +78,7 @@ export const normalizeFnMusicSong = (raw: unknown): FoliumSourceSong => {
             id: albumId,
             name: text(album.name ?? item.albumName ?? ''),
             coverUrl: coverOf(coverId),
-            // 没有专辑 guid 的歌，专辑名不开目录（迁之前 catalogRef 只在有 guid 时给）。
+            // 沒有專輯 guid 的歌，專輯名不開目錄（遷之前 catalogRef 只在有 guid 時給）。
             ...(albumId ? {} : { ref: false }),
         },
         durationMs: Math.max(0, Number(item.duration ?? item.durationMs ?? 0)) || 0,
@@ -101,13 +101,13 @@ const songPage = (items: FoliumSourceSong[], total: number, offset: number): Fol
     nextOffset: offset + items.length,
 });
 
-/** 歌词项取文本字段（Folia 歌词文档）。接口字段名做了多候选兼容。 */
+/** 歌詞項取文本欄位（Folia 歌詞文件）。介面欄位名做了多候選相容。 */
 const lyricTextOf = (raw: unknown): string => {
     const item = record(raw);
     return text(item.lyric ?? item.lyrics ?? item.content ?? item.lrc ?? item.text ?? '');
 };
 
-/** 数量字段（网页端可能是 number 或数字字符串）。 */
+/** 數量欄位（網頁端可能是 number 或數字字串）。 */
 const countOf = (value: unknown): number | undefined => {
     const n = Number(value);
     return Number.isFinite(n) && n > 0 ? n : undefined;
@@ -115,7 +115,7 @@ const countOf = (value: unknown): number | undefined => {
 
 type Query = Record<string, string | number | boolean | undefined>;
 
-/** 列表接口信封：可能为 { total, list }，也可能直接是数组。list 缺失按空列表处理，total 缺失按 list 长度。 */
+/** 列表介面信封：可能為 { total, list }，也可能直接是陣列。list 缺失按空列表處理，total 缺失按 list 長度。 */
 const pageList = async (path: string, params: Query | undefined): Promise<{ total: number; list: unknown[] }> => {
     const raw = await fnmusicRequest(path, params);
     if (Array.isArray(raw)) return { total: raw.length, list: raw };
@@ -127,7 +127,7 @@ const pageList = async (path: string, params: Query | undefined): Promise<{ tota
 
 const pageParams = (limit: number, offset: number) => ({ page: Math.floor(offset / limit) + 1, size: limit });
 
-/** 歌单/专辑/歌手列表项 → 收藏卡片（字段名与网页端 bundle 对齐）。 */
+/** 歌單/專輯/歌手列表項 → 收藏卡片（欄位名與網頁端 bundle 對齊）。 */
 const collectionOf = (type: 'playlist' | 'album' | 'artist') => (raw: unknown): FoliumSourceCollection => {
     const item = record(raw);
     const artists = Array.isArray(item.artists)
@@ -152,7 +152,7 @@ const collectionOf = (type: 'playlist' | 'album' | 'artist') => (raw: unknown): 
     };
 };
 
-/** detail 接口响应 → 收藏卡片；没有 id 回 null。 */
+/** detail 介面響應 → 收藏卡片；沒有 id 回 null。 */
 const collectionDetailOf = (type: 'playlist' | 'album' | 'artist') => (raw: unknown): FoliumSourceCollection | null => {
     const item = record(raw);
     return text(item.guid ?? item.id ?? '') ? collectionOf(type)(item) : null;
@@ -172,14 +172,14 @@ const tracksPage = async (path: string, idParam: string, id: string, limit: numb
 const songIdOf = (song: string | FoliumSourceSong): string => (typeof song === 'string' ? song : song.id);
 
 export const fnMusicLibrary: FoliumSourceLibrary = {
-    /** 我的歌单。请求失败抛错（不返回空页）：账号读失败时保留旧数据，避免空列表覆盖账户歌单。 */
+    /** 我的歌單。請求失敗拋錯（不返回空頁）：賬號讀失敗時保留舊資料，避免空列表覆蓋賬戶歌單。 */
     getUserPlaylists: (_userId, limit, offset) => collectionPage('/music/api/v1/playlist/list', 'playlist', limit, offset),
 
-    /** 专辑列表（Folia 的「专辑」页）。请求失败抛错（不返回空页）。 */
+    /** 專輯列表（Folia 的「專輯」頁）。請求失敗拋錯（不返回空頁）。 */
     getUserAlbums: (_userId, limit, offset) => collectionPage('/music/api/v1/album/list', 'album', limit, offset),
 
-    /** 我喜欢的歌曲 id 全量（favorite-track/list 分页循环）。只读到尾才 whole:true，
-     *  中途失败或超过页数上限必须 whole:false（否则未读到的歌会被去掉红心并存进快照）。 */
+    /** 我喜歡的歌曲 id 全量（favorite-track/list 分頁迴圈）。只讀到尾才 whole:true，
+     *  中途失敗或超過頁數上限必須 whole:false（否則未讀到的歌會被去掉紅心並存進快照）。 */
     async getLikedSongIds() {
         const ids: string[] = [];
         const PAGE = 100;
@@ -197,15 +197,15 @@ export const fnMusicLibrary: FoliumSourceLibrary = {
                 if (total > 0 && ids.length >= total) { complete = true; break; }
             }
         } catch (error) {
-            // 日志交错误本体（栈/字段都在），不只 message。
+            // 日誌交錯誤本體（棧/欄位都在），不只 message。
             console.warn('[FnMusic] favorite-track/list failed:', error);
         }
         return { ids, whole: complete };
     },
 };
 
-/** 变更能力：红心（favorite-track create/delete）、添加/移除歌单曲目（playlist add-track/remove-track）、建歌单（playlist create）。
- *  飞牛音乐没有"收藏歌单"接口（网页端无此功能），明确禁用。 */
+/** 變更能力：紅心（favorite-track create/delete）、新增/移除歌單曲目（playlist add-track/remove-track）、建歌單（playlist create）。
+ *  飛牛音樂沒有"收藏歌單"介面（網頁端無此功能），明確停用。 */
 export const fnMusicMutations: FoliumSourceMutations = {
     async likeSong(song, liked) {
         await fnmusicRequest(
@@ -231,10 +231,10 @@ export const fnMusicMutations: FoliumSourceMutations = {
 };
 
 export const fnMusicCatalog: FoliumSourceCatalog = {
-    /** 歌单内歌曲：/music/api/v1/track/playlist-detail/list?playlistGUID=&page=&size= */
+    /** 歌單內歌曲：/music/api/v1/track/playlist-detail/list?playlistGUID=&page=&size= */
     getPlaylistTracks: (id, limit, offset) => tracksPage('/music/api/v1/track/playlist-detail/list', 'playlistGUID', id, limit, offset),
     getPlaylistDetail: async id => collectionDetailOf('playlist')(await fnmusicRequest('/music/api/v1/playlist/detail', { guid: id })),
-    /** 专辑内歌曲：/music/api/v1/track/album-detail/list?albumGUID=&page=&size= */
+    /** 專輯內歌曲：/music/api/v1/track/album-detail/list?albumGUID=&page=&size= */
     getAlbumTracks: (id, limit = 100, offset = 0) => tracksPage('/music/api/v1/track/album-detail/list', 'albumGUID', id, limit, offset),
     getAlbumDetail: async id => collectionDetailOf('album')(await fnmusicRequest('/music/api/v1/album/detail', { guid: id })),
     /** 歌手歌曲：/music/api/v1/track/artist-detail/list?artistGUID=&page=&size= */
@@ -242,7 +242,7 @@ export const fnMusicCatalog: FoliumSourceCatalog = {
     getArtistDetail: async id => collectionDetailOf('artist')(await fnmusicRequest('/music/api/v1/artist/detail', { guid: id })),
 };
 
-/** 歌词：/music/api/v1/lyric/list 的 preferred 那份排第一，取第一份有文字的，按 Folia 歌词文档交给宿主解析。 */
+/** 歌詞：/music/api/v1/lyric/list 的 preferred 那份排第一，取第一份有文字的，按 Folia 歌詞文件交給宿主解析。 */
 const getLyrics = async (song: FoliumSourceSong): Promise<FoliumSourceLyricsResult | null> => {
     const raw = record(await fnmusicRequest('/music/api/v1/lyric/list', { trackGUID: song.id }));
     const items = list(raw.list);
@@ -260,7 +260,7 @@ const getLyrics = async (song: FoliumSourceSong): Promise<FoliumSourceLyricsResu
 
 const toUser = (status: Awaited<ReturnType<typeof fnMusicBridgeStatus>>): FoliumSourceUser | null => {
     if (!status?.authenticated) return null;
-    // 账号 id 用 NAS 上的用户 guid；没有时用「登录名@服务器」，两台 NAS 上同名的账号不会被当成一个。
+    // 賬號 id 用 NAS 上的使用者 guid；沒有時用「登入名@伺服器」，兩臺 NAS 上同名的賬號不會被當成一個。
     const host = status.base ? (() => { try { return new URL(status.base).host; } catch { return status.base; } })() : '';
     const username = status.username || 'fnmusic-user';
     return {
@@ -278,7 +278,7 @@ export const createFnMusicSource = (env: FnMusicSourceEnv): FoliumSourceDef => (
     mark: { letter: '飛', color: '#0891b2' },
     capabilities: {
         'search@1': {
-            // 迁之前「有登录的平台算要账号」：没登录时搜索页不列它（搜什么都要先连上 NAS）。
+            // 遷之前「有登入的平臺算要賬號」：沒登入時搜尋頁不列它（搜什麼都要先連上 NAS）。
             access: 'account',
             async searchSongs(query, limit, offset) {
                 if (!query.trim()) return songPage([], 0, offset);
@@ -296,17 +296,17 @@ export const createFnMusicSource = (env: FnMusicSourceEnv): FoliumSourceDef => (
             },
         },
         'playback.audio@1': {
-            // track/stream 只回 NAS 上的原始文件，没有可选的音质：只列一档，音质选项不给不起作用的档位。
+            // track/stream 只回 NAS 上的原始檔案，沒有可選的音質：只列一檔，音質選項不給不起作用的檔位。
             audioQualityLevels: ['standard'],
             async getAudioSource(song) {
                 return { url: await fnMusicStreamSource(song.id) };
             },
         },
-        // 不是别的歌的歌词来源（迁之前不在歌词来源表里），没有 crossSource。
+        // 不是別的歌的歌詞來源（遷之前不在歌詞來源表裡），沒有 crossSource。
         'lyrics@1': { getLyrics },
         'auth@1': {
             getLoginTexts: () => ({ title: env.text('login.title'), note: env.text('login.note') }),
-            // 表单式登录：登录窗口按声明渲染字段，提交后由本音源完成登录（主进程保存凭据）。
+            // 表單式登入：登入視窗按宣告渲染欄位，提交後由本音源完成登入（主程序儲存憑據）。
             getLoginForm: () => ({
                 fields: [
                     { key: 'base', type: 'url', label: env.text('form.serverUrl'), placeholder: env.text('form.serverUrlPlaceholder'), required: true },
@@ -315,7 +315,7 @@ export const createFnMusicSource = (env: FnMusicSourceEnv): FoliumSourceDef => (
                 ],
                 submitLabel: env.text('form.submit'),
                 note: env.text('form.note'),
-                // 错误按 code 显示（120001 → auth-required；网络失败 → network；地址不成形 → unavailable；其余 → invalid-response）。
+                // 錯誤按 code 顯示（120001 → auth-required；網路失敗 → network；地址不成形 → unavailable；其餘 → invalid-response）。
                 errors: {
                     'auth-required': env.text('error.badCredentials'),
                     network: env.text('error.network'),
@@ -324,22 +324,22 @@ export const createFnMusicSource = (env: FnMusicSourceEnv): FoliumSourceDef => (
                 },
             }),
             async submitLoginForm(values) {
-                // 不传 deviceId：主进程桥复用已保存的值（首次登录才生成），避免每次重新登录都在 NAS 设备列表里新增一台 Folia。
+                // 不傳 deviceId：主程序橋複用已儲存的值（首次登入才生成），避免每次重新登入都在 NAS 裝置列表裡新增一臺 Folia。
                 await fnMusicLogin({ base: text(values.base), username: text(values.username), password: text(values.password) });
             },
             getLoginStatus: async () => toUser(await fnMusicBridgeStatus()),
             async logout() {
                 await fnMusicLogout();
             },
-            // 账号密码登录走表单（登录窗口按声明渲染），没有扫码或网页登录。
+            // 賬號密碼登入走表單（登入視窗按宣告渲染），沒有掃碼或網頁登入。
             startLogin: () => Promise.reject(fnMusicError('auth-required', '請在登入視窗填寫飛牛音樂的伺服器位址與帳號。')),
             async checkLogin() {
                 const status = await fnMusicBridgeStatus();
-                return status?.authenticated ? { state: 'confirmed' } : { state: 'error', message: '登录未完成' };
+                return status?.authenticated ? { state: 'confirmed' } : { state: 'error', message: '登入未完成' };
             },
             describeLoginFailure: (_step, error) => ({
                 case: 'unknown',
-                message: error instanceof Error ? error.message : '登录失败',
+                message: error instanceof Error ? error.message : '登入失敗',
             }),
         },
         'library@1': fnMusicLibrary,

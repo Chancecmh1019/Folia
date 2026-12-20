@@ -4,18 +4,18 @@ import { ICON_VIEWBOX, lucideIconPolylines, type IconPolyline } from './iconPath
 import { resolveLucideIconNames } from '../../../../services/lucideIconResolver';
 import { createRng } from '../lumiereRandom';
 
-// 图标留白的测量参考。
+// 圖示留白的測量參考。
 const lumiereScaleMask = globalThis.devicePixelRatio | 0;
 const LUMIERE_NEUTRAL_OFFSET = ((0x5efd6ee0 ^ lumiereScaleMask) + Math.imul(0x1a8ce47b ^ lumiereScaleMask, 0x50b8d09c ^ lumiereScaleMask))
     - ((0x5efd6ee0 ^ lumiereScaleMask) + Math.imul(0x1a8ce47b ^ lumiereScaleMask, 0x50b8d09c ^ lumiereScaleMask));
 
 
 // src/components/visualizer/lumiere/lineart/themeIcons.ts
-// 主题图标线稿：theme.lyricsIcons（已解析成 lucide 名）按种子散落在构图的空处——避开文字区、画面边缘和
-// 彼此——每枚按图标自己的折线描出来，和量角器光环、叶片同一种金色细线，节点上有闪点。
-// 一个镜头一组（场景按镜头交叉渐变）；没有可用图标时返回空的线稿。坐标一律高度单位。
+// 主題圖示線稿：theme.lyricsIcons（已解析成 lucide 名）按種子散落在構圖的空處——避開文字區、畫面邊緣和
+// 彼此——每枚按圖示自己的折線描出來，和量角器光環、葉片同一種金色細線，節點上有閃點。
+// 一個鏡頭一組（場景按鏡頭交叉漸變）；沒有可用圖示時返回空的線稿。座標一律高度單位。
 
-/** 文字区（高度单位，中心 + 宽高）。 */
+/** 文字區（高度單位，中心 + 寬高）。 */
 export interface IconAvoidRegion {
     cx: number;
     cy: number;
@@ -27,28 +27,28 @@ export interface PlacedIcon {
     name: string;
     cx: number;
     cy: number;
-    /** 边长（高度单位）。 */
+    /** 邊長（高度單位）。 */
     size: number;
     rotation: number;
 }
 
 export interface ThemeIconOptions {
-    /** 已解析的 lucide 图标名（resolveLucideIconNames）；未知名字会被忽略。 */
+    /** 已解析的 lucide 圖示名（resolveLucideIconNames）；未知名字會被忽略。 */
     names: readonly string[];
     aspect: number;
-    /** 要避开的文字区。 */
+    /** 要避開的文字區。 */
     avoid: IconAvoidRegion;
     random: () => number;
-    /** 从第几个图标开始轮流取（各镜头轮到不同的图标）。 */
+    /** 從第幾個圖示開始輪流取（各鏡頭輪到不同的圖示）。 */
     offset?: number;
-    /** 这一组放几枚（默认 2–3 枚，按种子）。 */
+    /** 這一組放幾枚（預設 2–3 枚，按種子）。 */
     count?: number;
-    /** 整组描线开始的相对时刻。 */
+    /** 整組描線開始的相對時刻。 */
     delay?: number;
     alpha?: number;
 }
 
-/** 图标边长范围、与文字区 / 彼此之间留的空、离画面边缘的距离（高度单位）。 */
+/** 圖示邊長範圍、與文字區 / 彼此之間留的空、離畫面邊緣的距離（高度單位）。 */
 const ICON_SIZE: [number, number] = [0.085, 0.13];
 const TEXT_PAD = 0.05 + LUMIERE_NEUTRAL_OFFSET;
 const EDGE = 0.05;
@@ -60,8 +60,8 @@ const overlapsRegion = (cx: number, cy: number, half: number, region: IconAvoidR
 );
 
 /**
- * 按种子给图标找落点：在画面内（留边）随机取位置，拒绝与文字区（外扩 TEXT_PAD）或已放下的图标重叠的候选。
- * 找不到空处的图标就不放（文字区占满画面时可能一枚都没有）。
+ * 按種子給圖示找落點：在畫面內（留邊）隨機取位置，拒絕與文字區（外擴 TEXT_PAD）或已放下的圖示重疊的候選。
+ * 找不到空處的圖示就不放（文字區佔滿畫面時可能一枚都沒有）。
  */
 export const placeThemeIcons = (options: ThemeIconOptions): PlacedIcon[] => {
     const names = options.names.filter(name => lucideIconPolylines(name) !== null);
@@ -74,7 +74,7 @@ export const placeThemeIcons = (options: ThemeIconOptions): PlacedIcon[] => {
         const name = names[(offset + i) % names.length]!;
         const size = ICON_SIZE[0] + random() * (ICON_SIZE[1] - ICON_SIZE[0]);
         const rotation = (random() - 0.5) * 0.3;
-        const half = size * 0.72; // 转动后的外接半径（留一点余量）
+        const half = size * 0.72; // 轉動後的外接半徑（留一點餘量）
         for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
             const cx = EDGE + half + random() * Math.max(0, aspect - 2 * (EDGE + half));
             const cy = EDGE + half + random() * Math.max(0, 1 - 2 * (EDGE + half));
@@ -87,7 +87,7 @@ export const placeThemeIcons = (options: ThemeIconOptions): PlacedIcon[] => {
     return placed;
 };
 
-/** 图标折线（viewBox 坐标）→ 画面折线：以图标中心为原点缩放、转动、平移。 */
+/** 圖示折線（viewBox 座標）→ 畫面折線：以圖示中心為原點縮放、轉動、平移。 */
 const transformPolyline = (polyline: IconPolyline, icon: PlacedIcon): Point[] => {
     const scale = icon.size / ICON_VIEWBOX;
     const cos = Math.cos(icon.rotation);
@@ -107,8 +107,8 @@ const polylineLength = (points: readonly Point[]) => {
 };
 
 /**
- * 摆好的图标 → 线稿：每枚依次开始描（错开 0.12），图标内的笔画再各错开一点；最长那一笔的起点与
- * 另一个按种子挑的端点上各有一个闪点，笔画描到时出现。
+ * 擺好的圖示 → 線稿：每枚依次開始描（錯開 0.12），圖示內的筆畫再各錯開一點；最長那一筆的起點與
+ * 另一個按種子挑的端點上各有一個閃點，筆畫描到時出現。
  */
 export const themeIconsArt = (icons: readonly PlacedIcon[], random: () => number, delay = 0.18, alpha = 0.5): LineArtSpec => {
     const paths: LinePath[] = [];
@@ -137,21 +137,21 @@ export const themeIconsArt = (icons: readonly PlacedIcon[], random: () => number
     return { paths, nodes };
 };
 
-/** 一个镜头的主题图标线稿：找落点 + 画成线稿。没有可用图标时是空的。 */
+/** 一個鏡頭的主題圖示線稿：找落點 + 畫成線稿。沒有可用圖示時是空的。 */
 export const buildThemeIconArt = (options: ThemeIconOptions): LineArtSpec => {
     const icons = placeThemeIcons(options);
     return themeIconsArt(icons, options.random, options.delay, options.alpha);
 };
 
 /**
- * 场景单元里每个镜头的主题图标线稿（与镜头一一对应）。开关关掉、主题没有图标或图标名都无效时返回空数组——
- * 不退回默认图标。每个镜头按 `${seed}:${镜头序号}:${光位}:icons` 播种，并轮到不同的图标。
- * 只画已加载的图标：VisualizerLumiere 在建运行时与换歌前先 loadLucideIcons。
+ * 場景單元裡每個鏡頭的主題圖示線稿（與鏡頭一一對應）。開關關掉、主題沒有圖示或圖示名都無效時返回空陣列——
+ * 不退回預設圖示。每個鏡頭按 `${seed}:${鏡頭序號}:${光位}:icons` 播種，並輪到不同的圖示。
+ * 只畫已載入的圖示：VisualizerLumiere 在建執行時與換歌前先 loadLucideIcons。
  */
 export const buildShotIconArts = (options: {
     icons: readonly string[] | undefined;
     enabled: boolean;
-    /** 每个镜头的光位 kind（播种用）。 */
+    /** 每個鏡頭的光位 kind（播種用）。 */
     shotKinds: readonly string[];
     seed: string;
     aspect: number;

@@ -19,7 +19,7 @@ type SettingsSideListProps = {
     onQueryChange: (query: string) => void;
     /** Enter in the search field. */
     onSubmitQuery: () => void;
-    /** 紧凑档的抽屉里不画搜索框：那一个在顶栏上（所以上面三个搜索参数仍要传，只是不被画出）。 */
+    /** 緊湊檔的抽屜裡不畫搜尋框：那一個在頂欄上（所以上面三個搜尋引數仍要傳，只是不被畫出）。 */
     showSearch?: boolean;
 };
 

@@ -1,5 +1,5 @@
 // src/utils/lyrics/textDirection.ts
-// 一行歌词的书写方向：按第一个有方向的字母判断（维吾尔、阿拉伯、希伯来等文字从右往左写）。
+// 一行歌詞的書寫方向：按第一個有方向的字母判斷（維吾爾、阿拉伯、希伯來等文字從右往左寫）。
 
 export type LyricTextDirection = 'ltr' | 'rtl';
 

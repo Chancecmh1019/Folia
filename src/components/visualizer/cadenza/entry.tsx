@@ -29,7 +29,7 @@ export default defineVisualizer({
     labelFallback: 'Mindscape',
     previewSeed: 'cadenza',
     previewStartOffset: 0,
-    // 心象：字符散落成云，焦点字被光圈套住
+    // 心象：字元散落成雲，焦點字被光圈套住
     glyph: (
         <>
             <circle cx="9.5" cy="12.5" r="3.5" />

@@ -1,77 +1,77 @@
-# Linux 下长时间播放后歌词动画卡死 — 字形缓存 fd 泄漏
+# Linux 下長時間播放後歌詞動畫卡死 — 字形快取 fd 泄漏
 
-> 状态（2026-09-26）：已定位、已修复。修复挂在实验室开关「修复 Linux 歌词动画卡死」（`utils/glowBlurQuantize.ts`，
-> 存储键 `visualizer_glow_blur_quantize`）上，Linux 默认开启，其它平台默认关闭。调查过程和全部实测数据不在仓库里。
+> 狀態（2026-09-26）：已定位、已修復。修復掛在實驗室開關「修復 Linux 歌詞動畫卡死」（`utils/glowBlurQuantize.ts`，
+> 儲存鍵 `visualizer_glow_blur_quantize`）上，Linux 預設開啟，其它平臺預設關閉。調查過程和全部實測資料不在儲存庫裡。
 
-## 1. 现象
+## 1. 現象
 
-Linux 上播放约 30–40 分钟后，歌词动画定格，画面不再更新（音频照常）。renderer 与 GPU 进程的 fd 数随播放线性增长，
-约 0.4–0.9 fd/s；增量全部是 `/dev/shm/.org.chromium.Chromium.*`，每个 4 KiB，并各带一条内存映射。renderer 的
-fd 软上限是 1024，耗尽后共享内存分配失败，合成器停止出帧。Windows / macOS 同样在涨，只是没有这么低的上限，
+Linux 上播放約 30–40 分鐘後，歌詞動畫定格，畫面不再更新（音訊照常）。renderer 與 GPU 程序的 fd 數隨播放線性增長，
+約 0.4–0.9 fd/s；增量全部是 `/dev/shm/.org.chromium.Chromium.*`，每個 4 KiB，並各帶一條記憶體對映。renderer 的
+fd 軟上限是 1024，耗盡後共享記憶體分配失敗，合成器停止出幀。Windows / macOS 同樣在漲，只是沒有這麼低的上限，
 代价是每天几 MB。
 
-排查时看 调试 > 内存监视器：Linux 上会画出 renderer / GPU 进程 fd 数的曲线，按进程表里也有 fd 列。
-播放时两条曲线持续上升，就是这个问题。
+排查時看 除錯 > 記憶體監視器：Linux 上會畫出 renderer / GPU 程序 fd 數的曲線，按程序表裡也有 fd 列。
+播放時兩條曲線持續上升，就是這個問題。
 
 ## 2. 原因
 
-Chromium（GPU 光栅化）按 strike 缓存字形，strike 的 key 包含字体、字号、设备缩放和 mask filter（带模糊的阴影
-就是一个 mask filter，其 sigma 在设备空间里计）。每个新 strike 在 renderer 里拿一个 discardable handle，handle
-按 4 KiB 一块的共享内存分配，块不归还。所以只要动画每帧给出一个新的组合——模糊半径在变，或者设备字号在变——
-就不断新建 strike，大约每一千个新组合多一个 fd。
+Chromium（GPU 光柵化）按 strike 快取字形，strike 的 key 包含字型、字號、裝置縮放和 mask filter（帶模糊的陰影
+就是一個 mask filter，其 sigma 在裝置空間裡計）。每個新 strike 在 renderer 裡拿一個 discardable handle，handle
+按 4 KiB 一塊的共享記憶體分配，塊不歸還。所以只要動畫每幀給出一個新的組合——模糊半徑在變，或者裝置字號在變——
+就不斷新建 strike，大約每一千個新組合多一個 fd。
 
-在本项目里触发它的写法：
+在本專案裡觸發它的寫法：
 
-| 写法 | 出处 |
+| 寫法 | 出處 |
 |---|---|
-| framer-motion 把 `text-shadow` 从 `none` 插值到 `0 0 20px c`（半径逐帧变化） | classic、partita 的逐字发光 |
-| 逐字 `text-shadow`（半径取整也不行）叠加逐帧变化的 `scale()` | claddagh |
-| 固定 40px `text-shadow`，但外层逐帧改 `scale()` 且不是合成层（每帧按新尺寸重画） | cadenza 叠加词 |
-| canvas `shadowBlur` 跟随音频 / 进度连续变化 | fume、cadenza、claddagh 的 canvas 发光 |
+| framer-motion 把 `text-shadow` 從 `none` 插值到 `0 0 20px c`（半徑逐幀變化） | classic、partita 的逐字發光 |
+| 逐字 `text-shadow`（半徑取整也不行）疊加逐幀變化的 `scale()` | claddagh |
+| 固定 40px `text-shadow`，但外層逐幀改 `scale()` 且不是合成層（每幀按新尺寸重畫） | cadenza 疊加詞 |
+| canvas `shadowBlur` 跟隨音訊 / 進度連續變化 | fume、cadenza、claddagh 的 canvas 發光 |
 
-以下写法不触发：半径固定只动颜色 alpha；`steps()` 这类只取有限个值的半径动画；`filter: drop-shadow()` / `blur()`
-（合成器或图层滤镜，不经过字形缓存）；合成层上由合成器执行的 transform 动画。
+以下寫法不觸發：半徑固定只動顏色 alpha；`steps()` 這類只取有限個值的半徑動畫；`filter: drop-shadow()` / `blur()`
+（合成器或圖層濾鏡，不經過字形快取）；合成層上由合成器執行的 transform 動畫。
 
-升级 Electron（44.4.5）或换到上游 Chromium 152 都一样，属于 Chromium 本身的行为。
+升級 Electron（44.4.5）或換到上游 Chromium 152 都一樣，屬於 Chromium 本身的行為。
 
-## 3. 修复
+## 3. 修復
 
-开关开启时：
+開關開啟時：
 
-- **classic、partita**（`visualizer/wordGlow.ts`）：逐字发光改为发光层把字形画成高亮色，再加两层
-  `filter: drop-shadow()`，半径可以连续动画。半径和 alpha 按像素差拟合原来的 `text-shadow`（半径 × 0.4，内层
-  alpha 0.7）。`passed` 变体必须显式保留 `color`：framer 会把新变体没写的键立刻重置成 `initial` 的 transparent，
-  字形透明就没有阴影可投。
-- **claddagh**：逐字发光改成 filter 链 `drop-shadow(...) blur(...)`（先投影再模糊，与原来的绘制顺序一致）。单层
-  取 text-shadow 半径 × 0.5；副歌三层取 × 0.4、中间层 alpha × 0.2（链式 drop-shadow 会互相叠加）。字形本身带
-  alpha，drop-shadow 会再乘一次，所以阴影颜色只带 `shadowFade`。
-- **cadenza**：叠加词外层加 `will-change: transform`，提升为合成层，栅格化缩放不再逐帧变化。这一项后来改为所有平台
-  都开启、不再跟随开关：它不改变外观（与非合成层逐像素对比只有字形边缘抗锯齿的差别），在 120 Hz 的 Mac 上还让
-  光栅化线程从约 150 ms/s 降到约 50 ms/s。
-- **canvas 模糊半径**取整到整数像素（`quantizeShadowBlur`）。
+- **classic、partita**（`visualizer/wordGlow.ts`）：逐字發光改為發光層把字形畫成高亮色，再加兩層
+  `filter: drop-shadow()`，半徑可以連續動畫。半徑和 alpha 按畫素差擬合原來的 `text-shadow`（半徑 × 0.4，內層
+  alpha 0.7）。`passed` 變體必須顯式保留 `color`：framer 會把新變體沒寫的鍵立刻重置成 `initial` 的 transparent，
+  字形透明就沒有陰影可投。
+- **claddagh**：逐字發光改成 filter 鏈 `drop-shadow(...) blur(...)`（先投影再模糊，與原來的繪製順序一致）。單層
+  取 text-shadow 半徑 × 0.5；副歌三層取 × 0.4、中間層 alpha × 0.2（鏈式 drop-shadow 會互相疊加）。字形本身帶
+  alpha，drop-shadow 會再乘一次，所以陰影顏色只帶 `shadowFade`。
+- **cadenza**：疊加詞外層加 `will-change: transform`，提升為合成層，柵格化縮放不再逐幀變化。這一項後來改為所有平臺
+  都開啟、不再跟隨開關：它不改變外觀（與非合成層逐畫素對比只有字形邊緣抗鋸齒的差別），在 120 Hz 的 Mac 上還讓
+  光柵化執行緒從約 150 ms/s 降到約 50 ms/s。
+- **canvas 模糊半徑**取整到整數畫素（`quantizeShadowBlur`）。
 - **fume**：
-  - 当前行的文字发光改用 `ctx.filter = drop-shadow(shadowBlur / 2)`（`setCanvasTextGlow`；canvas 的 shadowBlur
-    是两个 sigma，drop-shadow 是一个，二者都不随 CTM 缩放），并用 `fillGlowText` 把绘制 clip 到文字附近——canvas
-    滤镜按 clip 大小开图层，不 clip 时整行发光每帧对整张画布做滤镜，会从 120 掉到约 90 fps。
-  - 当前行原本在连续缩放的相机变换下 `fillText`，只改发光仍残余约 0.06 fd/s。现在由原来的绘制代码画进离屏 canvas
-    （`fume/fumeLiveRaster.ts`）：只画屏幕内部分，栅格化缩放取当前设备缩放之上的最近一档（每倍频程 48 档），再
-    `drawImage` 到舞台上，缩小不到 1.5%。相机仍然连续，只有纹理的像素密度分档。直接把相机缩放取整（1/32、1/64）
-    也不泄漏，但镜头会明显跳动。
-  - 静态块快照 15 秒未用即释放（不受开关控制）。
+  - 當前行的文字發光改用 `ctx.filter = drop-shadow(shadowBlur / 2)`（`setCanvasTextGlow`；canvas 的 shadowBlur
+    是兩個 sigma，drop-shadow 是一個，二者都不隨 CTM 縮放），並用 `fillGlowText` 把繪製 clip 到文字附近——canvas
+    濾鏡按 clip 大小開圖層，不 clip 時整行發光每幀對整張畫布做濾鏡，會從 120 掉到約 90 fps。
+  - 當前行原本在連續縮放的相機變換下 `fillText`，只改發光仍殘餘約 0.06 fd/s。現在由原來的繪製程式碼畫進離屏 canvas
+    （`fume/fumeLiveRaster.ts`）：只畫螢幕內部分，柵格化縮放取當前裝置縮放之上的最近一檔（每倍頻程 48 檔），再
+    `drawImage` 到舞臺上，縮小不到 1.5%。相機仍然連續，只有紋理的畫素密度分檔。直接把相機縮放取整（1/32、1/64）
+    也不洩漏，但鏡頭會明顯跳動。
+  - 靜態塊快照 15 秒未用即釋放（不受開關控制）。
 
-  曾用 Pixi 重写 fume 的渲染层做对比：同样不泄漏，但比 canvas 版多约 85 MiB 显存（i915 DRM），renderer 主线程
-  只少 4 个百分点、GPU 进程多 10 个百分点，因此没有采用。
+  曾用 Pixi 重寫 fume 的渲染層做對比：同樣不洩漏，但比 canvas 版多約 85 MiB 視訊記憶體（i915 DRM），renderer 主執行緒
+  只少 4 個百分點、GPU 程序多 10 個百分點，因此沒有采用。
 
-默认只在 Linux 开启：drop-shadow 的外观与原来非常接近但不完全相同，而其它平台上这个泄漏的代价很小。
+預設只在 Linux 開啟：drop-shadow 的外觀與原來非常接近但不完全相同，而其它平臺上這個洩漏的代價很小。
 
-不改变任何视觉效果的另一条路是提高上限：systemd 的 `DefaultLimitNOFILE`（用户会话的 FD 软上限）和
-`vm.max_map_count`（每个泄漏的 fd 还带一条内存映射，很多发行版默认 65530，约 30 小时耗尽）。泄漏仍在继续，
-只是远到用不完。面向用户的步骤在文档站的「Chromium FD 耗尽问题」（`guide/chromium-fd-exhaustion`），
-实验室开关的说明链接到那里。
+不改變任何視覺效果的另一條路是提高上限：systemd 的 `DefaultLimitNOFILE`（使用者會話的 FD 軟上限）和
+`vm.max_map_count`（每個洩漏的 fd 還帶一條記憶體對映，很多發行版預設 65530，約 30 小時耗盡）。洩漏仍在繼續，
+只是遠到用不完。面向使用者的步驟在文件站的「Chromium FD 耗盡問題」（`guide/chromium-fd-exhaustion`），
+實驗室開關的說明連結到那裡。
 
-## 4. 实测（renderer fd/s，monet 背景，120 fps，每项 180 秒）
+## 4. 實測（renderer fd/s，monet 背景，120 fps，每項 180 秒）
 
-| 模式 | 修复前 / 开关关闭 | 开关开启 |
+| 模式 | 修復前 / 開關關閉 | 開關開啟 |
 |---|---|---|
 | classic | 0.835 / 0.925 | -0.003 |
 | partita | 0.802 | -0.009 |
@@ -79,16 +79,16 @@ Chromium（GPU 光栅化）按 strike 缓存字形，strike 的 key 包含字体
 | claddagh | 0.558 | -0.003 |
 | fume | 0.575 / 0.609 | -0.001 |
 
-fume 开关开启后，renderer 主线程 CPU 从约 55% 降到约 32%（单核百分比）：原来每帧都要为新尺寸生成带阴影的
-字形遮罩，档位制下字形尺寸有限、缓存可以复用；这部分工作换到了 GPU 进程（多约 20 个百分点）。与改动前相比显存
-少约 22 MiB，renderer PSS 多约 25 MiB。
+fume 開關開啟後，renderer 主執行緒 CPU 從約 55% 降到約 32%（單核百分比）：原來每幀都要為新尺寸生成帶陰影的
+字形遮罩，檔位制下字形尺寸有限、快取可以複用；這部分工作換到了 GPU 程序（多約 20 個百分點）。與改動前相比視訊記憶體
+少約 22 MiB，renderer PSS 多約 25 MiB。
 
-## 5. 写新动画时
+## 5. 寫新動畫時
 
-- 不要逐帧改变文字阴影的模糊半径（`text-shadow`、canvas `shadowBlur`）。要"扩散"效果用 `filter: drop-shadow()`，
-  或者让半径只取有限几个值。
-- 不要让带阴影的文字按连续变化的设备尺寸重新栅格化：DOM 上逐帧改 `scale()` 的文字要么是合成层（`will-change:
-  transform`），要么不带 `text-shadow`；canvas 上不要在连续变化的缩放下画字，先按有限档位栅格化（参照
+- 不要逐幀改變文字陰影的模糊半徑（`text-shadow`、canvas `shadowBlur`）。要"擴散"效果用 `filter: drop-shadow()`，
+  或者讓半徑只取有限幾個值。
+- 不要讓帶陰影的文字按連續變化的裝置尺寸重新柵格化：DOM 上逐幀改 `scale()` 的文字要麼是合成層（`will-change:
+  transform`），要麼不帶 `text-shadow`；canvas 上不要在連續變化的縮放下畫字，先按有限檔位柵格化（參照
   `fumeLiveRaster`）。
-- 新的缓解手段挂到同一个开关上（`isGlowBlurQuantized()`），关闭时保持原样。
-- 验证：Linux 上打开内存监视器，播放几分钟，renderer / GPU 进程的 fd 曲线应当是平的。
+- 新的緩解手段掛到同一個開關上（`isGlowBlurQuantized()`），關閉時保持原樣。
+- 驗證：Linux 上開啟記憶體監視器，播放幾分鐘，renderer / GPU 程序的 fd 曲線應當是平的。

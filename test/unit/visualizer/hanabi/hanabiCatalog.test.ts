@@ -6,8 +6,8 @@ import { contrastRatio, MIN_BLOCK_CONTRAST, PALETTE_ROLES, resolveHanabiPalette 
 import type { ExitFx, OrnamentKind, SingFx, TextLayout } from '@/components/visualizer/hanabi/types';
 
 // test/unit/visualizer/hanabi/hanabiCatalog.test.ts
-// 花火的预设目录（取自 lumisynth 的 hanabiCatalog 单测）：50 个、kind 唯一、每种部件至少两个预设用到、组合互不相同、
-// 文字区在画面内、调色板对比度。
+// 花火的預設目錄（取自 lumisynth 的 hanabiCatalog 單測）：50 個、kind 唯一、每種部件至少兩個預設用到、組合互不相同、
+// 文字區在畫面內、調色盤對比度。
 
 const LAYOUTS: TextLayout[] = ['center', 'left', 'right', 'stagger', 'diagonal', 'scatter', 'vertical', 'vertical-split', 'arc'];
 const SINGS: SingFx[] = ['none', 'bounce', 'flash', 'swell', 'shake', 'jump', 'glow', 'underline', 'color'];

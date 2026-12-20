@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NebbiaSegments, SEGMENT_FLOATS } from '@/components/visualizer/nebbia/nebbiaSegments';
 
 // test/unit/visualizer/nebbiaSegments.test.ts
-// 擦痕遮罩的线段收集器：照画布的路径规则拆成线段（子路径之间不连、单点不画），按当前变换换算坐标和线宽。
+// 擦痕遮罩的線段收集器：照畫布的路徑規則拆成線段（子路徑之間不連、單點不畫），按當前變換換算座標和線寬。
 
 const segs = (s: NebbiaSegments) => Array.from({ length: s.count }, (_, i) => Array.from(s.data.subarray(i * SEGMENT_FLOATS, (i + 1) * SEGMENT_FLOATS)));
 

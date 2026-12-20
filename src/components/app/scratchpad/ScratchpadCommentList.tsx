@@ -5,15 +5,15 @@ import { formatNoteAt, sortComments, type SongNoteComment, type SongNoteSort } f
 import { eraseSongComment, rewriteSongComment } from '../../song-notes/songNoteActions';
 
 // src/components/app/scratchpad/ScratchpadCommentList.tsx
-// 「评论」页收起面板里的评论列表（设计稿 G 组 Comments）：挂着时刻的评论前面一块点缀色的时间块（点了跳过去，只在看的是正在播的那首时能点），
-// 普通评论前面一个「记号。悬停出现编辑、删除；编辑就地换成输入框（Enter 保存、Shift + Enter 换行、Esc 放弃），
-// 删除点两下（第二下前写明）。按时间轴排时，没挂时刻的单列一段，组头「没挂时刻的」。
+// 「評論」頁收起面板裡的評論列表（設計稿 G 組 Comments）：掛著時刻的評論前面一塊點綴色的時間塊（點了跳過去，只在看的是正在播的那首時能點），
+// 普通評論前面一個「記號。懸停出現編輯、刪除；編輯就地換成輸入框（Enter 儲存、Shift + Enter 換行、Esc 放棄），
+// 刪除點兩下（第二下前寫明）。按時間軸排時，沒掛時刻的單列一段，組頭「沒掛時刻的」。
 
 const DELETE_CONFIRM_MS = 3000;
 
 type ItemProps = {
     comment: SongNoteComment;
-    /** 时间块能不能点（看的是正在播的那首）。 */
+    /** 時間塊能不能點（看的是正在播的那首）。 */
     canSeek: boolean;
     onSeek: (at: number) => void;
 };
@@ -24,7 +24,7 @@ const CommentItem: React.FC<ItemProps> = memo(({ comment, canSeek, onSeek }) => 
     const [draft, setDraft] = useState(comment.text);
     const [confirming, setConfirming] = useState(false);
     const inputRef = useRef<HTMLTextAreaElement>(null);
-    // Esc 放弃之后输入框卸掉时可能还会来一下 blur：那一下不存。
+    // Esc 放棄之後輸入框卸掉時可能還會來一下 blur：那一下不存。
     const cancelledRef = useRef(false);
 
     useEffect(() => {
@@ -49,7 +49,7 @@ const CommentItem: React.FC<ItemProps> = memo(({ comment, canSeek, onSeek }) => 
         cancelledRef.current = true;
         setEditing(false);
         const next = draft.trim();
-        // 把一条没挂时刻的评论改空：当作放弃这次修改，不悄悄删掉整条（删要走两下确认的删除钮）。
+        // 把一條沒掛時刻的評論改空：當作放棄這次修改，不悄悄刪掉整條（刪要走兩下確認的刪除鈕）。
         if (!next && comment.at === undefined) return;
         if (next !== comment.text) void rewriteSongComment(comment.id, draft);
     };
@@ -59,7 +59,7 @@ const CommentItem: React.FC<ItemProps> = memo(({ comment, canSeek, onSeek }) => 
             event.preventDefault();
             save();
         } else if (event.key === 'Escape') {
-            // 只放弃这次修改，不收起抽屉。
+            // 只放棄這次修改，不收起抽屜。
             event.preventDefault();
             cancelledRef.current = true;
             setEditing(false);
@@ -139,7 +139,7 @@ type ScratchpadCommentListProps = {
     sort: SongNoteSort;
     canSeek: boolean;
     onSeek: (at: number) => void;
-    /** 新写的那一条：滚过去。 */
+    /** 新寫的那一條：滾過去。 */
     scrollToId: string | null;
 };
 
@@ -150,7 +150,7 @@ const ScratchpadCommentList: React.FC<ScratchpadCommentListProps> = ({ comments,
     const firstUntimed = sort === 'timeline' ? sorted.findIndex(comment => comment.at === undefined) : -1;
     const hasTimed = sorted.some(comment => comment.at !== undefined);
 
-    // 刚写的那条滚到眼前，只滚一次：之后库里别的变动（打标签、改旧评论、别的窗口写入）重读列表，不再把用户拉回去。
+    // 剛寫的那條滾到眼前，只滾一次：之後庫裡別的變動（打標籤、改舊評論、別的視窗寫入）重讀列表，不再把使用者拉回去。
     const scrolledRef = useRef<string | null>(null);
     useEffect(() => {
         if (!scrollToId || scrolledRef.current === scrollToId) return;

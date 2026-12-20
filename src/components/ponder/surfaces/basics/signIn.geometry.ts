@@ -1,15 +1,15 @@
 import type { PonderRelativeRect } from '../../../../types/ponder';
 
 // src/components/ponder/surfaces/basics/signIn.geometry.ts
-// signIn.surface.tsx 画的那张合成界面的尺寸。坐标系一律是「所属容器的 0..1」。
-// 界面用 relativeRectStyle 把一条记录翻成定位，教程的 relative 锚点原样引用同一条记录：
-// 两边各写一遍百分比必然走散，高亮框就会落在画出来的元素旁边。
+// signIn.surface.tsx 畫的那張合成介面的尺寸。座標系一律是「所屬容器的 0..1」。
+// 介面用 relativeRectStyle 把一條記錄翻成定位，教程的 relative 錨點原樣引用同一條記錄：
+// 兩邊各寫一遍百分比必然走散，高亮框就會落在畫出來的元素旁邊。
 
 /**
- * 没有人登录时的主页，坐标系是整页（按 1440 × 900 量的）。
+ * 沒有人登入時的主頁，座標系是整頁（按 1440 × 900 量的）。
  *
- * 中间是一句标题、两行提示和「登录」按钮；右下角那一枚一直都在。登录窗口宽 772、高 420，居中。
- * 按钮和右下角那一枚比真的画大了两成：照原样缩进这张图里，它们只剩二三十像素，看不出是什么。
+ * 中間是一句標題、兩行提示和「登入」按鈕；右下角那一枚一直都在。登入視窗寬 772、高 420，居中。
+ * 按鈕和右下角那一枚比真的畫大了兩成：照原樣縮排這張圖裡，它們只剩二三十畫素，看不出是什麼。
  */
 export const SIGN_IN_GEOMETRY = {
     title: { left: 0.42, top: 0.415, width: 0.16, height: 0.03 },
@@ -20,10 +20,10 @@ export const SIGN_IN_GEOMETRY = {
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 登录窗口里的几块，坐标系是窗口。
+ * 登入窗口裡的幾塊，座標系是視窗。
  *
- * 左边一列是全部平台；右边顶上是「登录到 平台」和关闭，下面左边那一块画（二维码，或者账号的头像），
- * 它右边是标题、一句说明和操作；登录途中右下角有一串步骤标记。
+ * 左邊一列是全部平臺；右邊頂上是「登入到 平臺」和關閉，下面左邊那一塊畫（二維碼，或者賬號的頭像），
+ * 它右邊是標題、一句說明和操作；登入途中右下角有一串步驟標記。
  */
 export const SIGN_IN_WINDOW = {
     column: { left: 0, top: 0, width: 0.275, height: 1 },
@@ -32,18 +32,18 @@ export const SIGN_IN_WINDOW = {
     tile: { left: 0.306, top: 0.31, width: 0.259, square: true },
     message: { left: 0.596, top: 0.33, right: 0.031, height: 0.2 },
     steps: { right: 0.031, top: 0.72, width: 0.172, height: 0.068 },
-    /** 账号那一幅：头像那一块和它右边的名字，合起来是「这个平台的账号」。 */
+    /** 賬號那一幅：頭像那一塊和它右邊的名字，合起來是「這個平臺的賬號」。 */
     account: { left: 0.306, top: 0.31, right: 0.031, height: 0.476 },
     actions: { left: 0.596, top: 0.71, width: 0.262, height: 0.077 },
 } satisfies Record<string, PonderRelativeRect>;
 
-/** 那一列里一共画几行。 */
+/** 那一列裡一共畫幾行。 */
 export const SIGN_IN_ROW_COUNT = 6;
 
-/** 那一列里的第几行（从 0 数），坐标系是窗口。一行高 36，行与行挨着。 */
+/** 那一列裡的第幾行（從 0 數），座標系是視窗。一行高 36，行與行挨著。 */
 export const signInRowRect = (index: number): PonderRelativeRect => (
     { left: 0.0104, top: 0.019 + index * 0.0857, width: 0.254, height: 0.0857 }
 );
 
-/** 已经登录的那一行画在第几行：它的右端有头像，账号那一章点的就是它。 */
+/** 已經登入的那一行畫在第幾行：它的右端有頭像，賬號那一章點的就是它。 */
 export const SIGN_IN_SIGNED_IN_ROW = 1;

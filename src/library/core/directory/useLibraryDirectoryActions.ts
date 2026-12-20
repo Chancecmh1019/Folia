@@ -10,8 +10,8 @@ import type { LibraryMutationResult } from '../collection/mutations/mutations.co
 import { resolveDirectoryBatchCapabilities, runDirectoryBatchAction } from './directoryBatch';
 
 // src/library/core/directory/useLibraryDirectoryActions.ts
-// 目录批量动作的绑定：订阅控制器的快照（哪个动作在进行），给出能力（支持哪些动作、此刻能不能对选中的歌动手）
-// 与一个 run 入口。面板按钮与命令面板都用这里的 capabilities 与 run，同源、不各自判断。
+// 目錄批次動作的繫結：訂閱控制器的快照（哪個動作在進行），給出能力（支援哪些動作、此刻能不能對選中的歌動手）
+// 與一個 run 入口。面板按鈕與命令面板都用這裡的 capabilities 與 run，同源、不各自判斷。
 
 const IDLE: LibraryDirectoryBatchSnapshot = { pending: null };
 const noSubscription = () => () => {};

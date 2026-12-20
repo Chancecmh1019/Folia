@@ -20,7 +20,7 @@ const bridge = (answer: (...args: unknown[]) => unknown) => {
 };
 const someSong = () => hostBodianSong({ id: 1, name: 'Song' });
 
-// 取出 requestBodian 的拒绝值；意外 resolve 时让用例失败。
+// 取出 requestBodian 的拒絕值；意外 resolve 時讓用例失敗。
 const rejectionOf = (promise: Promise<unknown>) => promise.then(
     () => { throw new Error('expected requestBodian to reject'); },
     (caught: unknown) => caught as OnlineProviderError,

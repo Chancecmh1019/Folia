@@ -29,7 +29,7 @@ describe('Apple Music catalog navigation', () => {
         expect(resolved.artists.map(artist => [artist.name, artist.catalogRef?.id])).toEqual([['First', '1'], ['Second', '2']]);
         expect(resolved.album.catalogRef?.id).toBe('456');
     });
-    // #1058：专辑页头的歌手名要能点开歌手页。
+    // #1058：專輯頁頭的歌手名要能點開歌手頁。
     it('gives catalog albums their artists', () => {
         const album = (attributes: Record<string, unknown>) => hostAppleMusicCatalogCollection({ id: '456', type: 'albums', attributes: { name: 'Album', ...attributes } });
         expect(album({ artistName: 'Artist', catalogArtists: [{ id: '789', name: 'Artist' }] }).artists)

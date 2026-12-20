@@ -6,8 +6,8 @@ import LyricRenderQualityRows from '../renderQuality/LyricRenderQualityRows';
 import { METAPHOR_LIMITS, type MetaphorBooleanKey, type MetaphorNumberKey, type MetaphorTuning } from './types';
 
 // src/components/visualizer/metaphor/MetaphorSettingsPanel.tsx
-// 隐喻的参数面板：镜头（切换快慢、运镜、反相镜头、转场）、墨（画面反相、关键字着色、流体、融球、网点、颗粒）、渲染（分辨率）三组，
-// 每组是设置套件的一个 Group；滑块遵循歌词样式窗口的草稿 / 松手提交语义。
+// 隱喻的引數面板：鏡頭（切換快慢、運鏡、反相鏡頭、轉場）、墨（畫面反相、關鍵字著色、流體、融球、網點、顆粒）、渲染（解析度）三組，
+// 每組是設定套件的一個 Group；滑塊遵循歌詞樣式視窗的草稿 / 鬆手提交語義。
 
 const CAMERA_GROUP: SettingsGroupDef = { id: 'vis-metaphor-camera', titleKey: 'options.metaphorCameraSection' };
 const INK_GROUP: SettingsGroupDef = { id: 'vis-metaphor-ink', titleKey: 'options.metaphorInkSection' };

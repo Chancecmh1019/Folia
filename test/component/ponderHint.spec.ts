@@ -2,11 +2,11 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // test/component/ponderHint.spec.ts
-// 思索的进入链路。这里覆盖的全是只有真实浏览器才暴露的东西：600ms/400ms 两个时间门、
-// 胶囊到底能不能被点到、G 在输入框里有没有漏进去，以及光标跟随有没有真的绕开 React。
-// 见 dev/probes/ponderHint.probe.tsx。
+// 思索的進入鏈路。這裡覆蓋的全是只有真實瀏覽器才暴露的東西：600ms/400ms 兩個時間門、
+// 膠囊到底能不能被點到、G 在輸入框裡有沒有漏進去，以及游標跟隨有沒有真的繞開 React。
+// 見 dev/probes/ponderHint.probe.tsx。
 
-/** mount fixture 的结构类型，照 automixTransitionSwitches.spec.ts。 */
+/** mount fixture 的結構型別，照 automixTransitionSwitches.spec.ts。 */
 type Mount = (component: string) => Promise<unknown>;
 
 const STATE = '[data-probe-state]';
@@ -16,7 +16,7 @@ const TOGGLE = '[data-testid="panel-toggle"]';
 
 const hoveredOf = (page: Page) => page.locator(STATE).getAttribute('data-probe-hovered');
 
-/** 把指针放到替身开关中心，并留在那里。 */
+/** 把指標放到替身開關中心，並留在那裡。 */
 async function hoverToggle(page: Page): Promise<{ x: number; y: number }> {
     const box = (await page.locator(TOGGLE).boundingBox())!;
     const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -53,11 +53,11 @@ test.describe('悬停提示', () => {
         const point = await hoverToggle(page);
         await expect(page.locator(CAPSULE)).toBeVisible({ timeout: 2000 });
 
-        // 胶囊在光标右下 12px，所以这一点正落在它身上。
+        // 膠囊在游標右下 12px，所以這一點正落在它身上。
         await page.mouse.click(point.x + 20, point.y + 20);
 
         await expect(page.locator(CAPSULE)).toHaveCSS('pointer-events', 'none');
-        // 点击穿透到了替身开关，计数加一。
+        // 點選穿透到了替身開關，計數加一。
         await expect(page.locator(STATE)).toHaveAttribute('data-probe-clicks', '1');
     });
 
@@ -94,7 +94,7 @@ test.describe('和悬停说明一起', () => {
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
         const tooltip = page.getByRole('tooltip');
         await expect(tooltip).toBeVisible({ timeout: 2000 });
-        // 悬停满 600ms，目标已经认出来了，胶囊仍不出。
+        // 懸停滿 600ms，目標已經認出來了，膠囊仍不出。
         await expect.poll(() => hoveredOf(page), { timeout: 2000 }).toBe('side-panel');
         await page.waitForTimeout(300);
         await expect(page.locator(CAPSULE)).toHaveCount(0);
@@ -110,7 +110,7 @@ test.describe('和悬停说明一起', () => {
         const box = (await anchor.boundingBox())!;
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
         await page.keyboard.down('g');
-        // 说明的悬停延迟是 400ms：过了它还不该出来。
+        // 說明的懸停延遲是 400ms：過了它還不該出來。
         await page.waitForTimeout(700);
         await expect(page.getByRole('tooltip')).toHaveCount(0);
         await page.keyboard.up('g');
@@ -139,7 +139,7 @@ test.describe('长按 G', () => {
         await expect(page.locator(STAGE)).toBeVisible({ timeout: 2000 });
         await page.keyboard.up('g');
 
-        // 教程开着时胶囊必须让位。
+        // 教程開著時膠囊必須讓位。
         await expect(page.locator(CAPSULE)).toHaveCount(0);
     });
 
@@ -161,7 +161,7 @@ test.describe('长按 G', () => {
         await expect(page.locator(STAGE)).toBeVisible({ timeout: 2000 });
         await page.keyboard.up('g');
 
-        // 触屏没有方向键：这对按钮是关键帧跳转唯一按得准的入口，跳完要停在那一拍上。
+        // 觸屏沒有方向鍵：這對按鈕是關鍵幀跳轉唯一按得準的入口，跳完要停在那一拍上。
         await page.locator('[data-testid="ponder-next-keyframe"]').click();
         await page.waitForTimeout(1200);
         const fill = page.locator('[data-testid="ponder-progress-fill"]');
@@ -206,7 +206,7 @@ test.describe('guardrails', () => {
 });
 
 test.describe('章节', () => {
-    /** 打开教程层并停在第一章。 */
+    /** 開啟教程層並停在第一章。 */
     async function openStage(page: Page): Promise<void> {
         await hoverToggle(page);
         await expect(page.locator(CAPSULE)).toBeVisible({ timeout: 2000 });
@@ -226,23 +226,23 @@ test.describe('章节', () => {
         await page.keyboard.press('[');
         await expect(page.locator(STAGE).getByText('1 / 3').first()).toBeVisible();
 
-        // 往回越界绕到最后一章。
+        // 往回越界繞到最後一章。
         await page.keyboard.press('[');
         await expect(page.locator(STAGE).getByText('3 / 3').first()).toBeVisible();
     });
 
     test('一章播完出「下一章」箭头，点它进入下一章', async ({ page }) => {
         await openStage(page);
-        // 切到最短的那一章（键盘那章）再等它播完，省去第一章的十几秒。
+        // 切到最短的那一章（鍵盤那章）再等它播完，省去第一章的十幾秒。
         await page.keyboard.press(']');
         await page.keyboard.press(']');
         await expect(page.locator(STAGE).getByText('3 / 3').first()).toBeVisible();
 
-        // 末章不该有「下一章」箭头，只有一行静默提示。
+        // 末章不該有「下一章」箭頭，只有一行靜默提示。
         await expect(page.locator('[data-testid="ponder-chapters-done"]')).toBeVisible({ timeout: 30000 });
         await expect(page.locator('[data-testid="ponder-next-chapter"]')).toHaveCount(0);
 
-        // 回到第一章，播完应当给出指向第二章的按钮。
+        // 回到第一章，播完應當給出指向第二章的按鈕。
         await page.keyboard.press(']');
         await expect(page.locator(STAGE).getByText('1 / 3').first()).toBeVisible();
         const next = page.locator('[data-testid="ponder-next-chapter"]');

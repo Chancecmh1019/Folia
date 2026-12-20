@@ -1,15 +1,15 @@
 // Copyright (c) 2026 chthollyphile
 // src/components/visualizer/pixiSongSwap.ts
-// 换歌交接的两帧状态机（tempera、lumiere 共用）：第一帧在旧歌还在画的时候把新歌当前段落的场景建好
-// （stage），第二帧切过去（commit）。切的那一帧不做任何重活；中途被取消（abort）或运行时销毁时立即了结，
-// 等交接的 promise 一定会 settle，pixiRuntimeHost 的 drain 循环不会挂住。
+// 換歌交接的兩幀狀態機（tempera、lumiere 共用）：第一幀在舊歌還在畫的時候把新歌當前段落的場景建好
+// （stage），第二幀切過去（commit）。切的那一幀不做任何重活；中途被取消（abort）或執行時銷燬時立即了結，
+// 等交接的 promise 一定會 settle，pixiRuntimeHost 的 drain 迴圈不會掛住。
 
 export interface PixiSongSwapHooks<TSong, TStaged> {
-    /** 离屏建好新歌的场景；没有可建的返回 null。 */
+    /** 離屏建好新歌的場景；沒有可建的返回 null。 */
     stage: (song: TSong) => TStaged | null;
-    /** 切到新歌；staged 为 null 时由调用方自己重建。 */
+    /** 切到新歌；staged 為 null 時由呼叫方自己重建。 */
     commit: (song: TSong, staged: TStaged | null) => void;
-    /** 销毁一个不会再被采用的 staged。 */
+    /** 銷燬一個不會再被採用的 staged。 */
     discard: (staged: TStaged) => void;
 }
 
@@ -32,17 +32,17 @@ export class PixiSongSwap<TSong, TStaged> {
         return this.pending !== null;
     }
 
-    /** 正在交接的新歌（还没切过去）。 */
+    /** 正在交接的新歌（還沒切過去）。 */
     get song() {
         return this.pending?.song ?? null;
     }
 
-    /** 已经建好、还没切过去的场景（tuning / 尺寸变化时需要一起更新或丢弃）。 */
+    /** 已經建好、還沒切過去的場景（tuning / 尺寸變化時需要一起更新或丟棄）。 */
     get staged() {
         return this.pending?.staged ?? null;
     }
 
-    /** 丢掉已建好的 staged（它是按旧的尺寸 / tuning 建的）；交接照常在下一帧切，切的时候重建。 */
+    /** 丟掉已建好的 staged（它是按舊的尺寸 / tuning 建的）；交接照常在下一幀切，切的時候重建。 */
     dropStaged() {
         const pending = this.pending;
         if (!pending?.staged) return;
@@ -50,7 +50,7 @@ export class PixiSongSwap<TSong, TStaged> {
         pending.staged = null;
     }
 
-    /** 开始一次交接，两帧之后 resolve。 */
+    /** 開始一次交接，兩幀之後 resolve。 */
     begin(song: TSong, signal?: AbortSignal): Promise<void> {
         return new Promise<void>(resolve => {
             const onAbort = () => this.settle(true);
@@ -66,7 +66,7 @@ export class PixiSongSwap<TSong, TStaged> {
     }
 
     /**
-     * 每帧开头调用：第一帧 stage，第二帧 commit。
+     * 每幀開頭呼叫：第一幀 stage，第二幀 commit。
      *
      * One frame of the handover. First frame builds the incoming scene while the outgoing song
      * still holds the picture; second frame cuts to it. Nothing is drawn over the change - the
@@ -84,7 +84,7 @@ export class PixiSongSwap<TSong, TStaged> {
     }
 
     /**
-     * 立即了结：commit 为 false（运行时正在销毁）时只丢弃 staged。
+     * 立即了結：commit 為 false（執行時正在銷燬）時只丟棄 staged。
      *
      * Finishes an in-flight handover immediately, committing whatever it was still holding.
      */

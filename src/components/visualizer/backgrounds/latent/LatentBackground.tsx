@@ -21,9 +21,9 @@ import { BEAT_EFFECT_IDS } from '../../../../services/beatFx/beatEffects';
 // src/components/visualizer/backgrounds/latent/LatentBackground.tsx
 // Layers two cover-colored Paper shaders and drives their uniforms without React frame updates.
 //
-// 智能动感模式: once the playing track's beats are in (beatFxLive's `isBeatFxReady`, which is only
+// 智慧動感模式: once the playing track's beats are in (beatFxLive's `isBeatFxReady`, which is only
 // ever true while the switch is on), the speed pulse follows beat_this' beats instead of the band
-// onset guess - the larger of the beat and downbeat envelopes, already scaled by the 轻拍 / 重拍
+// onset guess - the larger of the beat and downbeat envelopes, already scaled by the 輕拍 / 重拍
 // strengths - on top of the same broadband energy. Until then, and with the switch off, the frame is
 // the original one.
 
@@ -284,8 +284,8 @@ const LatentBackground: React.FC<LatentBackgroundProps> = ({
                 : 0;
             previousBeatEnergy = targetBeatEnergy;
             // The beats are the onset, whether or not the band onset was turned on: switching
-            // 智能动感模式 on is asking for the beat response.
-            // Only while 潮汐脉动 plays (retired 2026-10-17: the original pulse even under a mode whose
+            // 智慧動感模式 on is asking for the beat response.
+            // Only while 潮汐脈動 plays (retired 2026-10-17: the original pulse even under a mode whose
             // own effect has the beats in).
             const beatSpeedTarget = !isPaused && isBeatFxReady() && getBeatEffectStrength(BEAT_EFFECT_IDS.latentPulse) > 0
                 ? resolveLatentBeatSpeedTarget(

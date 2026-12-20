@@ -6,13 +6,13 @@ import type { PictureState } from '../../modal/settings/kit';
 import { kitTransition, useKitReducedMotion } from '../../modal/settings/kit/motion';
 
 // src/components/panelTab/controls/ModeStepperRow.tsx
-// 「‹ 字形 说明/当前模式⌄ 主参数 ›」一行，其余参数放在下面一行、靠右和右端箭头对齐。箭头直接换到相邻模式，
-// 点中间那一块才展开全部模式的小图；下拉箭头跟在模式名后面，不和右端的步进箭头挨在一起。
-// 两端的步进箭头贴着内容区左右边，和上面的磁贴、下面各行对齐成同一条线。
-// 行里只画当前模式的字形，不画小图：小图要把样式在窗口大小的舞台上再画一份，只在选择器开着时才值得。
-// 下面那行横向能放下好几枚，放不下就换行；这个模式没有其余参数时整行收起，收放走高度动画，面板不会一下跳开。
-// 切换时字形和模式名按步进方向滑入。这里刻意不做退场动画：连点箭头时退场元素会和新元素抢布局，
-// 只让新内容重新挂载入场，快速连点也不会抖。从小图里直接选则没有方向，退化成淡入。
+// 「‹ 字形 說明/當前模式⌄ 主引數 ›」一行，其餘引數放在下面一行、靠右和右端箭頭對齊。箭頭直接換到相鄰模式，
+// 點中間那一塊才展開全部模式的小圖；下拉箭頭跟在模式名後面，不和右端的步進箭頭挨在一起。
+// 兩端的步進箭頭貼著內容區左右邊，和上面的磁貼、下面各行對齊成同一條線。
+// 行裡只畫當前模式的字形，不畫小圖：小圖要把樣式在視窗大小的舞臺上再畫一份，只在選擇器開著時才值得。
+// 下面那行橫向能放下好幾枚，放不下就換行；這個模式沒有其餘引數時整行收起，收放走高度動畫，面板不會一下跳開。
+// 切換時字形和模式名按步進方向滑入。這裡刻意不做退場動畫：連點箭頭時退場元素會和新元素搶佈局，
+// 只讓新內容重新掛載入場，快速連點也不會抖。從小圖裡直接選則沒有方向，退化成淡入。
 
 const STEP_ENTER_OFFSET_PX = 10;
 
@@ -27,9 +27,9 @@ interface ModeStepperRowProps<Value extends string> {
     renderPicture: (value: Value, state: PictureState) => React.ReactNode;
     /** What the row chooses: the small line over the mode's name, and the row's name for assistive tech. */
     caption: string;
-    /** 放在按钮右侧、步进箭头之前的那一枚参数，例如歌词样式的动画强度。 */
+    /** 放在按鈕右側、步進箭頭之前的那一枚引數，例如歌詞樣式的動畫強度。 */
     aside?: React.ReactNode;
-    /** 该模式其余的参数控件，放在按钮下面一行；没有（null、undefined、false）时这一行收起。 */
+    /** 該模式其餘的引數控制元件，放在按鈕下面一行；沒有（null、undefined、false）時這一行收起。 */
     params?: React.ReactNode;
     moreLabel: string;
     onOpenMore: () => void;
@@ -56,7 +56,7 @@ const ModeStepperRow = <Value extends string>({
     const canStep = options.length > 1;
     const reduced = useKitReducedMotion();
     const triggerRef = useRef<HTMLButtonElement>(null);
-    // 0 表示不是箭头触发的（从小图里选或外部改），此时只淡入不滑动。
+    // 0 表示不是箭頭觸發的（從小圖裡選或外部改），此時只淡入不滑動。
     const [stepDirection, setStepDirection] = useState<-1 | 0 | 1>(0);
     const selectedLabel = options.find(option => option.value === value)?.label ?? value;
 
@@ -112,7 +112,7 @@ const ModeStepperRow = <Value extends string>({
                         </span>
                         <span className="min-w-0">
                             <span className="block text-[11.5px] leading-[15px] text-[color:var(--st-t3)]">{caption}</span>
-                            {/* 下拉箭头跟着模式名走：名字太长时名字截断，箭头留着。 */}
+                            {/* 下拉箭頭跟著模式名走：名字太長時名字截斷，箭頭留著。 */}
                             <span className="flex min-w-0 items-center gap-1">
                                 <span className="truncate text-sm leading-[19px]">{selectedLabel}</span>
                                 <ChevronDown size={13} className={`st-t-move shrink-0 text-[color:var(--st-t3)] transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -136,7 +136,7 @@ const ModeStepperRow = <Value extends string>({
                 {renderStepButton(1)}
             </div>
 
-            {/* 收放的时候才裁掉溢出：放好以后开关抬起的那层阴影要露出来。 */}
+            {/* 收放的時候才裁掉溢位：放好以後開關抬起的那層陰影要露出來。 */}
             <AnimatePresence initial={false}>
                 {hasParams && (
                     <motion.div
@@ -146,8 +146,8 @@ const ModeStepperRow = <Value extends string>({
                         exit={{ height: 0, opacity: 0, overflow: 'hidden' }}
                         transition={kitTransition('move', reduced)}
                     >
-                        {/* 和按钮之间留一道缝：按钮悬停、展开时整块铺底色，贴着或压上去会和参数叠在一起。
-                            按钮和参数的焦点框都画在自己里面（st-focus-inside），不伸进这道缝。 */}
+                        {/* 和按鈕之間留一道縫：按鈕懸停、展開時整塊鋪底色，貼著或壓上去會和引數疊在一起。
+                            按鈕和引數的焦點框都畫在自己裡面（st-focus-inside），不伸進這道縫。 */}
                         <motion.div
                             key={value}
                             initial={{ opacity: 0 }}

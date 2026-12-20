@@ -2,14 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { useLyricFallbackSettingsStore as StoreHook } from '@/stores/useLyricFallbackSettingsStore';
 
 // test/unit/stores/lyricFallbackSettingsStore.test.ts
-// 匿名保底的总开关：默认开、按已发布的键存取、坏值读成关（与旧的读法一致）、经 fallbackSwitch.ts 让保底的路由听到改动，
-// 以及它在全部设置文件里的去向（bundle，歌词一组，布尔值）和读写；用户自己拨的（设置里的开关、命令面板）要有提示。store 在 import 时读存储，所以每个用例重新 import 一份。
+// 匿名保底的總開關：預設開、按已釋出的鍵存取、壞值讀成關（與舊的讀法一致）、經 fallbackSwitch.ts 讓保底的路由聽到改動，
+// 以及它在全部設定檔案裡的去向（bundle，歌詞一組，布林值）和讀寫；使用者自己撥的（設定裡的開關、命令面板）要有提示。store 在 import 時讀儲存，所以每個用例重新 import 一份。
 
 const KEY = 'lyric_fallback_enabled';
 
 let storage: Map<string, string>;
 
-/** 按给定的存储内容「重启」一次：重新 import store。 */
+/** 按給定的儲存內容「重啟」一次：重新 import store。 */
 const loadStore = async (initial: Record<string, string> = {}): Promise<typeof StoreHook> => {
     vi.resetModules();
     storage = new Map(Object.entries(initial));

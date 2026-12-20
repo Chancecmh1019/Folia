@@ -1,17 +1,17 @@
 import { LIBRARY_CORE, libraryLayerOf } from '../mcp/ts-code-map/libraryLayers.mjs';
 // dev/dedicatus/importPins.mjs
-// 点名文件的 import 规矩（checks/importPins.mjs 读）：模块图的边界规则（rules.mjs）说的是“这一片不依赖那一片”，
-// 这里说的是“这几个文件只许 / 不许 import 什么”，而且要看得见图里没有的目标：npm 包（react、framer-motion）和
-// 不是代码的文件（src/assets）。所以按文件里写的说明符查，不走模块图。
+// 點名檔案的 import 規矩（checks/importPins.mjs 讀）：模組圖的邊界規則（rules.mjs）說的是“這一片不依賴那一片”，
+// 這裡說的是“這幾個檔案只許 / 不許 import 什麼”，而且要看得見圖裡沒有的目標：npm 包（react、framer-motion）和
+// 不是程式碼的檔案（src/assets）。所以按檔案裡寫的說明符查，不走模組圖。
 //
-// 每条：
-//   code     报哪个代码
-//   files    管哪些文件：路径数组（文件不在了要报，免得规则悄悄不管事），或者一个判断函数
-//   present  用判断函数选文件时，点名几个一定要被选中的文件（同样防规则落空）
-//   scope    'value' 只看运行时的导入（值导入、re-export、副作用导入、动态 import()）；'all' 连 `import type` 也算
-//   forbidden(target, file)  target 是说明符解析出的仓库内路径（不带 .ts / .tsx），裸包名原样
-//   requires 这个文件必须 import 的目标（同样的写法）
-//   why      报出来的话
+// 每條：
+//   code     報哪個程式碼
+//   files    管哪些檔案：路徑陣列（檔案不在了要報，免得規則悄悄不管事），或者一個判斷函式
+//   present  用判斷函式選檔案時，點名幾個一定要被選中的檔案（同樣防規則落空）
+//   scope    'value' 只看執行時的匯入（值匯入、re-export、副作用匯入、動態 import()）；'all' 連 `import type` 也算
+//   forbidden(target, file)  target 是說明符解析出的儲存庫內路徑（不帶 .ts / .tsx），裸包名原樣
+//   requires 這個檔案必須 import 的目標（同樣的寫法）
+//   why      報出來的話
 
 const layer = target => libraryLayerOf(target);
 const inCore = layers => file => file.startsWith(LIBRARY_CORE) && layers.includes(layer(file));
@@ -32,7 +32,7 @@ const GRID_HOME = 'src/library/suites/grid/home';
  * }[]}
  */
 export const IMPORT_PINS = [
-    // core 里不含 React 的三层。组件目录由 rules.mjs 的 D201 管，这里补上图里看不见的两个包。
+    // core 裡不含 React 的三層。元件目錄由 rules.mjs 的 D201 管，這裡補上圖裡看不見的兩個包。
     {
         code: 'D201',
         files: inCore(['contract', 'model', 'service']),
@@ -55,7 +55,7 @@ export const IMPORT_PINS = [
         forbidden: target => !(target === 'react' || ['contract', 'model'].includes(layer(target) ?? '')),
         why: 'registry 只做发现：除了 React 的类型，只引用 core 的契约和纯规则（suite 的 entry 由 glob 收集）',
     },
-    // 登录弹窗、确认框和它们的展示组件属于渲染 account surface 的那套 suite；宿主只经 registry 解析。
+    // 登入彈窗、確認框和它們的展示元件屬於渲染 account surface 的那套 suite；宿主只經 registry 解析。
     {
         code: 'D209',
         files: ['src/library/app/LibraryAccountHost.tsx'],
@@ -64,7 +64,7 @@ export const IMPORT_PINS = [
         requires: ['src/library/registry'],
         why: '账户宿主不认任何一套 suite 的组件：account surface 经 registry 解析',
     },
-    // 来源 / 页签、在线首页数据、导入、Navidrome 概览、文件夹树都在 core；网格的首页视图只做展示。
+    // 來源 / 頁籤、線上首頁資料、匯入、Navidrome 概覽、資料夾樹都在 core；網格的首頁檢視只做展示。
     {
         code: 'D210',
         files: ['Grid3D.tsx', 'LocalGrid3DView.tsx', 'NavidromeGrid3DView.tsx'].map(name => `${GRID_HOME}/${name}`),
@@ -73,7 +73,7 @@ export const IMPORT_PINS = [
             || target === 'src/hooks/useLocalLibraryCatalog',
         why: '网格的首页视图不直接调本地曲库 / Navidrome 的 service：数据由 core 的首页编排给',
     },
-    // 歌手页的数据是宿主持有的歌手资源（core/artist/artistResource.service），本地歌手由宿主的 catalog 派生。
+    // 歌手頁的資料是宿主持有的歌手資源（core/artist/artistResource.service），本地歌手由宿主的 catalog 派生。
     {
         code: 'D210',
         files: file => file.startsWith('src/library/suites/grid/artist/'),
@@ -83,7 +83,7 @@ export const IMPORT_PINS = [
             || target === 'src/hooks/useLocalLibraryCatalog',
         why: '网格的歌手页自己不加载数据：歌手资源由宿主传入',
     },
-    // 下面三条：service 只用注入的上游，默认装配集中在各自的 *Deps.service.ts，单测不经过它。
+    // 下面三條：service 只用注入的上游，預設裝配集中在各自的 *Deps.service.ts，單測不經過它。
     {
         code: 'D211',
         files: [`${CORE}/artist/artistResource.service.ts`],

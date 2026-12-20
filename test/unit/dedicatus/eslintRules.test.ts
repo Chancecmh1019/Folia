@@ -18,9 +18,9 @@ import { codeForMessage, toFindings } from '../../../dev/dedicatus/eslint/run.mj
 import { platformWordPattern, readSourcePlatforms } from '../../../dev/dedicatus/eslint/sourcePlatforms.mjs';
 
 // test/unit/dedicatus/eslintRules.test.ts
-// Dedicatus 的 ESLint 部分：规则 id 和消息换成代码（不依赖 ESLint，单测任务里照常跑）；
-// 项目约定规则（D412 图标库、D413 日志前缀、D414 只交 message、D604 凭据写入点）用 ESLint 的 RuleTester 跑，
-// 需要隔离的 lint 环境（npm run lint:install），没装时跳过——CI 的 Lint 任务装了它，在那里跑。
+// Dedicatus 的 ESLint 部分：規則 id 和訊息換成程式碼（不依賴 ESLint，單測任務裡照常跑）；
+// 專案約定規則（D412 圖示庫、D413 日誌字首、D414 只交 message、D604 憑據寫入點）用 ESLint 的 RuleTester 跑，
+// 需要隔離的 lint 環境（npm run lint:install），沒裝時跳過——CI 的 Lint 任務裝了它，在那裡跑。
 
 const RUNTIME = path.resolve(__dirname, '../../../dev/dedicatus/lint/package.json');
 type RuleTesterClass = {
@@ -32,8 +32,8 @@ type RuleTesterClass = {
 
 const hasRuntime = existsSync(path.resolve(__dirname, '../../../dev/dedicatus/lint/node_modules/eslint'));
 /**
- * 装了 ESLint 隔离环境才注册这一组。不能用 describe.skipIf：vitest 跳过一组时仍会执行它的回调（为了收集里面的测试），
- * 回调开头解析 eslint 就会抛错。单测任务没装这个环境，这些用例在 CI 的 Lint 任务里跑。
+ * 裝了 ESLint 隔離環境才註冊這一組。不能用 describe.skipIf：vitest 跳過一組時仍會執行它的回撥（為了收集裡面的測試），
+ * 回撥開頭解析 eslint 就會拋錯。單測任務沒裝這個環境，這些用例在 CI 的 Lint 任務裡跑。
  */
 const describeWithLintRuntime = (name: string, body: () => Promise<void>) => {
     if (hasRuntime) describe(name, body);
@@ -45,7 +45,7 @@ describe('dedicatus eslint code mapping', () => {
         expect(codeForMessage({ ruleId: '@typescript-eslint/no-floating-promises', message: 'x' })).toBe('D401');
         expect(codeForMessage({ ruleId: 'no-restricted-syntax', message: 'D410：不用系统 <select>' })).toBe('D410');
         expect(codeForMessage({ ruleId: '@typescript-eslint/no-unnecessary-boolean-literal-compare', message: 'x' })).toBe('D490');
-        // 多余的条件判断单独编号，是 warning（2026-11-08）
+        // 多餘的條件判斷單獨編號，是 warning（2026-11-08）
         expect(codeForMessage({ ruleId: '@typescript-eslint/no-unnecessary-condition', message: 'x' })).toBe('D491');
         expect(codeForMessage({ ruleId: null, message: "Unused eslint-disable directive (no problems were reported from 'x')." })).toBe('D420');
         expect(codeForMessage({ ruleId: 'foo/bar', message: "Definition for rule 'foo/bar' was not found." })).toBe('D420');
@@ -104,7 +104,7 @@ describe('D124 platform ids and names from sources/*/mod.json', () => {
 
 describeWithLintRuntime('dedicatus eslint rules', async () => {
     const eslintEntry = createRequire(RUNTIME).resolve('eslint');
-    // eslint 只装在隔离环境里，根目录的 tsc 解析不到它的类型：这里只描述用到的那一点。
+    // eslint 只裝在隔離環境裡，根目錄的 tsc 解析不到它的型別：這裡只描述用到的那一點。
     const { RuleTester } = await import(pathToFileURL(eslintEntry).href) as { RuleTester: RuleTesterClass };
     RuleTester.describe = describe;
     RuleTester.it = it;
@@ -147,7 +147,7 @@ describeWithLintRuntime('dedicatus eslint rules', async () => {
         ],
     });
 
-    // D604 用真实的登记表跑：#1104 修复前的两段写法（处理每个响应的函数直接改写登录账号）都要被挡住。
+    // D604 用真實的登記表跑：#1104 修復前的兩段寫法（處理每個響應的函式直接改寫登入賬號）都要被擋住。
     const credentialOptions = [{
         keys: CREDENTIAL_KEYS,
         calls: CREDENTIAL_WRITE_CALLS,
@@ -186,20 +186,20 @@ describeWithLintRuntime('dedicatus eslint rules', async () => {
                     '};',
                 ].join('\n'),
             },
-            // 会话对象的名字只在登记的文件里认：别处叫 cookies 的变量和登录会话无关
+            // 會話物件的名字只在登記的檔案裡認：別處叫 cookies 的變數和登入會話無關
             { filename: inRepo('src/utils/cookieParse.ts'), options: credentialOptions, code: 'const parse = (k, v) => { const cookies = {}; cookies[k] = v; cookies.token = v; return cookies; };' },
-            // 音源模组的页面存储里不算凭据的键（设备 id），和别的对象的 set（Map）
+            // 音源模組的頁面儲存裡不算憑據的鍵（裝置 id），和別的物件的 set（Map）
             {
                 filename: inRepo('sources/demo/client/demoTransport.ts'),
                 options: credentialOptions,
                 code: "const f = (folium, id) => { folium.sources.pageStore('demo').set('device_id', id); new Map().set('token', 1); };",
             },
-            // 不算凭据的键（匿名会话、设备 id）哪里都能写
+            // 不算憑據的鍵（匿名會話、裝置 id）哪裡都能寫
             { filename: inRepo('sources/netease/core/netease.ts'), options: credentialOptions, code: "const f = () => writeProviderSessionValue('netease', 'anonymous_cookie', c);" },
         ],
         invalid: [
             {
-                // 整个换掉会话对象，以及先声明后赋值的别名
+                // 整個換掉會話物件，以及先聲明後賦值的別名
                 filename: bridge,
                 options: credentialOptions,
                 code: [
@@ -215,7 +215,7 @@ describeWithLintRuntime('dedicatus eslint rules', async () => {
                 errors: Array.from({ length: 4 }, () => ({ messageId: 'unregistered' })),
             },
             {
-                // #1104 修复前的 kugouTransport：每个响应都把 cookie、token、userid 写进会话（三处都要报）
+                // #1104 修復前的 kugouTransport：每個響應都把 cookie、token、userid 寫進會話（三處都要報）
                 filename: transport,
                 options: credentialOptions,
                 code: [
@@ -229,7 +229,7 @@ describeWithLintRuntime('dedicatus eslint rules', async () => {
                 errors: [{ messageId: 'unregistered' }, { messageId: 'unregistered' }, { messageId: 'unregistered' }],
             },
             {
-                // #1104 修复前的桥接层：mergeResponseSession 处理每一个响应，也直接改写账号
+                // #1104 修復前的橋接層：mergeResponseSession 處理每一個響應，也直接改寫賬號
                 filename: bridge,
                 options: credentialOptions,
                 code: [
@@ -241,28 +241,28 @@ describeWithLintRuntime('dedicatus eslint rules', async () => {
                 errors: [{ messageId: 'unregistered' }, { messageId: 'unregistered' }],
             },
             {
-                // #1104 修复前的桥接层还有一条路：cookie 循环把响应里的 token、userid cookie 原样写进会话
+                // #1104 修復前的橋接層還有一條路：cookie 迴圈把響應裡的 token、userid cookie 原樣寫進會話
                 filename: bridge,
                 options: credentialOptions,
                 code: 'const mergeResponseSession = (result) => { result.cookie.forEach(entry => { const parsed = parse(entry); sessionCookies[parsed[0]] = parsed[1]; }); };',
                 errors: [{ messageId: 'unregistered' }],
             },
             {
-                // #1104 修复前的桌面版账号提示：任何响应里的 userid 都写进去
+                // #1104 修復前的桌面版賬號提示：任何響應裡的 userid 都寫進去
                 filename: transport,
                 options: credentialOptions,
                 code: "const persistElectronAccountHint = (operation, response) => { const userId = response?.data?.userid; if (userId) writeProviderSessionValue('kugou', 'userid', String(userId)); };",
                 errors: [{ messageId: 'unregistered' }],
             },
             {
-                // 登记了 * 的函数照样不能直接写 token
+                // 登記了 * 的函式照樣不能直接寫 token
                 filename: bridge,
                 options: credentialOptions,
                 code: 'const rememberDeviceCookie = (sessionCookies, name, value) => { sessionCookies[name] = value; sessionCookies.token = value; };',
                 errors: [{ messageId: 'unregistered' }],
             },
             {
-                // 会话对象的别名、工厂函数的返回值、Object.assign、没有插值的模板字符串键
+                // 會話物件的別名、工廠函式的返回值、Object.assign、沒有插值的模板字串鍵
                 filename: bridge,
                 options: credentialOptions,
                 code: [
@@ -278,7 +278,7 @@ describeWithLintRuntime('dedicatus eslint rules', async () => {
                 errors: Array.from({ length: 5 }, () => ({ messageId: 'unregistered' })),
             },
             {
-                // 改名导入、直接写 localStorage、类字段
+                // 改名匯入、直接寫 localStorage、類欄位
                 filename: transport,
                 options: credentialOptions,
                 code: [
@@ -290,14 +290,14 @@ describeWithLintRuntime('dedicatus eslint rules', async () => {
                 errors: Array.from({ length: 3 }, () => ({ messageId: 'unregistered' })),
             },
             {
-                // 没登记的文件、键在运行时才知道
+                // 沒登記的檔案、鍵在執行時才知道
                 filename: inRepo('src/services/onlineMusic/qq/qqLists.ts'),
                 options: credentialOptions,
                 code: "const keep = (key, value) => writeProviderSessionValue('qq', key, value);",
                 errors: [{ messageId: 'unregistered' }],
             },
             {
-                // Folium 2.0 S5：音源模组 client 的同步页面存储，直接链着写、存进变量再写，键在运行时才知道
+                // Folium 2.0 S5：音源模組 client 的同步頁面儲存，直接鏈著寫、存進變數再寫，鍵在執行時才知道
                 filename: inRepo('sources/demo/client/demoTransport.ts'),
                 options: credentialOptions,
                 code: [

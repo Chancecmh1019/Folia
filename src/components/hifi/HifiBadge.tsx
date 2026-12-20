@@ -7,15 +7,15 @@ import { formatHifiBadge, isValuePreservingPath, signalPathTone, type HifiVerdic
 import { useHifiSignalPath, useHifiTrackDeferred } from './useHifiSignalPath';
 
 // src/components/hifi/HifiBadge.tsx
-// 播放胶囊进度条旁的 HiFi 小牌子：结论加输出格式，如「HiFi · 原生直通 · 96 kHz / 24 bit」，点一下打开信号链路面板。
-// 只在 HiFi 路线上出现。胶囊在面板外面，--st-* 到不了这里，颜色只用根变量。
+// 播放膠囊進度條旁的 HiFi 小牌子：結論加輸出格式，如「HiFi · 原生直通 · 96 kHz / 24 bit」，點一下開啟訊號鏈路面板。
+// 只在 HiFi 路線上出現。膠囊在面板外面，--st-* 到不了這裡，顏色只用根變數。
 
 type HifiBadgeProps = {
     isDaylight?: boolean;
     disabled?: boolean;
 };
 
-// 日间胶囊是半透明白底，底色要深一点才看得出。
+// 日間膠囊是半透明白底，底色要深一點才看得出。
 const TONE_CLASS: Record<HifiVerdictTone, { day: string; night: string }> = {
     accent: {
         day: 'text-[color:var(--text-accent)] bg-[color-mix(in_srgb,var(--text-accent)_18%,transparent)] enabled:hover:bg-[color-mix(in_srgb,var(--text-accent)_26%,transparent)]',
@@ -28,9 +28,9 @@ const TONE_CLASS: Record<HifiVerdictTone, { day: string; night: string }> = {
 };
 
 /**
- * 最窄的小牌子只写 HiFi，结论靠这个图标（和信号链路面板顶上的同一套）。采样率直通的图标和逐位直通不同：
- * 那只是 PipeWire 报的采样率对得上，不是逐位直通。已转换但只有数值不变的格式转换（isValuePreservingPath）用同一个提示图标，不用警告。颜色见 signalPathTone：PipeWire 那一级每项都过时和逐位直通同为强调色，
- * 有一项没过（滤波器、音量、别的流、声道）就用次要色。
+ * 最窄的小牌子只寫 HiFi，結論靠這個圖示（和訊號鏈路面板頂上的同一套）。取樣率直通的圖示和逐位直通不同：
+ * 那只是 PipeWire 報的取樣率對得上，不是逐位直通。已轉換但只有數值不變的格式轉換（isValuePreservingPath）用同一個提示圖示，不用警告。顏色見 signalPathTone：PipeWire 那一級每項都過時和逐位直通同為強調色，
+ * 有一項沒過（濾波器、音量、別的流、聲道）就用次要色。
  */
 const VERDICT_ICON: Record<HifiSignalVerdict, LucideIcon> = {
     'bit-perfect': BadgeCheck,
@@ -42,8 +42,8 @@ const VERDICT_ICON: Record<HifiSignalVerdict, LucideIcon> = {
 };
 
 /**
- * 小牌子按所在那一行（@container）有多宽换长短，不看窗口宽度：胶囊最宽也就 32rem，窗口再宽这一行也只有三百来像素。
- * 不到 24rem 只写图标加 HiFi，24–28rem 写「HiFi · 结论」，28rem 起才带上格式。读屏软件总是听到全称。
+ * 小牌子按所在那一行（@container）有多寬換長短，不看視窗寬度：膠囊最寬也就 32rem，視窗再寬這一行也只有三百來畫素。
+ * 不到 24rem 只寫圖示加 HiFi，24–28rem 寫「HiFi · 結論」，28rem 起才帶上格式。讀屏軟體總是聽到全稱。
  */
 const HifiBadge: React.FC<HifiBadgeProps> = ({ isDaylight = false, disabled = false }) => {
     const { t, i18n } = useTranslation();
@@ -56,7 +56,7 @@ const HifiBadge: React.FC<HifiBadgeProps> = ({ isDaylight = false, disabled = fa
 
     const { text, shortText, chipText } = formatHifiBadge(path, t, i18n.language, { deferred });
     const tone = TONE_CLASS[signalPathTone(path)][isDaylight ? 'day' : 'night'];
-    // 还没载入的曲目没有结论可画。
+    // 還沒載入的曲目沒有結論可畫。
     const Icon = deferred ? null : isValuePreservingPath(path) ? BadgeInfo : VERDICT_ICON[path.verdict];
 
     return (
@@ -66,7 +66,7 @@ const HifiBadge: React.FC<HifiBadgeProps> = ({ isDaylight = false, disabled = fa
             aria-label={t('hifi.player.badgeAria', { badge: text })}
             disabled={disabled}
             onClick={(event) => {
-                // 胶囊本身点一下会去播放页。
+                // 膠囊本身點一下會去播放頁。
                 event.stopPropagation();
                 openHifiSignalPath();
             }}
@@ -81,17 +81,17 @@ const HifiBadge: React.FC<HifiBadgeProps> = ({ isDaylight = false, disabled = fa
 };
 
 type HifiProgressRowProps = {
-    /** 这一行在胶囊网格里的位置，和 Web 路线那一行一样。 */
+    /** 這一行在膠囊網格里的位置，和 Web 路線那一行一樣。 */
     className: string;
     isDaylight?: boolean;
     disabled?: boolean;
-    /** 进度条（两头的时间加中间的条）。 */
+    /** 進度條（兩頭的時間加中間的條）。 */
     children: React.ReactNode;
 };
 
 /**
- * HiFi 路线上胶囊的进度行：进度条在前、小牌子在后。这一行是小牌子量宽度的容器；进度条至少留 10rem（两头的时间
- * 共 88px，条本身至少 72px），小牌子在更窄的地方自己截断，挤不掉进度条。
+ * HiFi 路線上膠囊的進度行：進度條在前、小牌子在後。這一行是小牌子量寬度的容器；進度條至少留 10rem（兩頭的時間
+ * 共 88px，條本身至少 72px），小牌子在更窄的地方自己截斷，擠不掉進度條。
  */
 export const HifiProgressRow: React.FC<HifiProgressRowProps> = ({ className, isDaylight, disabled, children }) => (
     <div className={`${className} @container flex items-center gap-2`}>

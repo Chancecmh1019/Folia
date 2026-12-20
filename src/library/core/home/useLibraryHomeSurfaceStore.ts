@@ -2,15 +2,15 @@ import { create } from 'zustand';
 import type { LibraryHomeListHandle, LibraryHomeTabsHandle } from './homeModel.contract';
 
 // src/library/core/home/useLibraryHomeSurfaceStore.ts
-// 首页此刻挂着的页签条与列表（任何 suite 的首页都注册，见 core/home/useLibraryHomeSurfaceRegistration）。
-// 读的人（行为探针，以后的命令面板）只经句柄拿首页模型的状态、调首页动作，不读组件树。
-// 与目录 surface（useLibraryDirectorySurfaceStore）同一个做法：注册顶替之前的持有者，旧实例晚一步注销时
-// 不会注销已经接手的新实例。
+// 首頁此刻掛著的頁籤條與列表（任何 suite 的首頁都註冊，見 core/home/useLibraryHomeSurfaceRegistration）。
+// 讀的人（行為探針，以後的命令面板）只經控制程式碼拿首頁模型的狀態、調首頁動作，不讀元件樹。
+// 與目錄 surface（useLibraryDirectorySurfaceStore）同一個做法：註冊頂替之前的持有者，舊例項晚一步登出時
+// 不會登出已經接手的新例項。
 
 type LibraryHomeSurfaceState = {
     tabs: LibraryHomeTabsHandle | null;
     list: LibraryHomeListHandle | null;
-    /** 返回注销函数。 */
+    /** 返回登出函式。 */
     registerTabs: (handle: LibraryHomeTabsHandle) => () => void;
     registerList: (handle: LibraryHomeListHandle) => () => void;
 };

@@ -28,10 +28,10 @@ const PILL_ACCOUNT = probeAccountController([{
 }], 'netease');
 
 /**
- * 底部基线的两件事只在真实浏览器里暴露：
- * 1. 定位模式下 pointer-events 是否真的挡住了进度条的 seek（层叠 + 命中测试）
- * 2. 拖动写 MotionValue 后，胶囊是否由 bottom 真正位移且不触发 React 重渲染
- * 探针把 liveOffset 的当前值镜像到 data 属性上，好让用例断言它。
+ * 底部基線的兩件事只在真實瀏覽器裡暴露：
+ * 1. 定位模式下 pointer-events 是否真的擋住了進度條的 seek（層疊 + 命中測試）
+ * 2. 拖動寫 MotionValue 後，膠囊是否由 bottom 真正位移且不觸發 React 重渲染
+ * 探針把 liveOffset 的當前值映象到 data 屬性上，好讓用例斷言它。
  */
 const PlayerBottomBarProbe: React.FC = () => {
     const isPositioning = usePlayerBottomBarLayoutStore(state => state.isPositioning);
@@ -43,12 +43,12 @@ const PlayerBottomBarProbe: React.FC = () => {
     const [slotPrimary, setSlotPrimary] = useState<PlayerControlSlotActionId>('loop');
     const [slotSecondary, setSlotSecondary] = useState<PlayerControlSlotActionId>('lyrics-timeline');
     const [offsetMirror, setOffsetMirror] = useState(PLAYER_BOTTOM_BAR_BASE_OFFSET_PX);
-    // 控制条自动隐藏：字幕要平滑让位，用例靠采样这段过渡判断有没有动画
+    // 控制條自動隱藏：字幕要平滑讓位，用例靠取樣這段過渡判斷有沒有動畫
     const [chromeHidden, setChromeHidden] = useState(false);
-    // 模拟「命令此刻不可用」（首页、Personal FM 等），界面类槽位应该置灰而不是静默失败
+    // 模擬「命令此刻不可用」（首頁、Personal FM 等），介面類槽位應該置灰而不是靜默失敗
     const [commandsInvocable, setCommandsInvocable] = useState(true);
 
-    // 只在探针里做这种镜像；产品代码不允许把这个值写进 React state。
+    // 只在探針裡做這種映象；產品程式碼不允許把這個值寫進 React state。
     React.useEffect(() => playerBottomBarLiveOffset.on(
         'change',
         value => setOffsetMirror(Math.round(value)),
@@ -72,7 +72,7 @@ const PlayerBottomBarProbe: React.FC = () => {
                 <button type="button" data-probe-action="block-commands" onClick={() => setCommandsInvocable(false)}>block commands</button>
             </div>
 
-            {/* 预览里的字幕：不在 Provider 内，必须始终停在默认位置，不受底栏偏移影响 */}
+            {/* 預覽裡的字幕：不在 Provider 內，必須始終停在預設位置，不受底欄偏移影響 */}
             <div data-probe-subtitle-preview className="absolute inset-0">
                 <VisualizerSubtitleOverlay
                     showText
@@ -85,7 +85,7 @@ const PlayerBottomBarProbe: React.FC = () => {
                 />
             </div>
 
-            {/* 播放页宿主里的字幕：位置跟着同一条基线，控制条进出时走 spring */}
+            {/* 播放頁宿主裡的字幕：位置跟著同一條基線，控制條進出時走 spring */}
             <PlayerBottomBarLayoutContext.Provider value={true}>
             <div data-probe-subtitle-host className="absolute inset-0">
                 <VisualizerSubtitleOverlay
@@ -130,7 +130,7 @@ const PlayerBottomBarProbe: React.FC = () => {
                 onCommitBottomBarOffset={setCommittedOffset}
             />
 
-            {/* 详情页右下操作按钮也消费同一抬升量。 */}
+            {/* 詳情頁右下操作按鈕也消費同一抬升量。 */}
             <GridListSearchButton
                 isDaylight={false}
                 accentColor={DEFAULT_THEME.accentColor}

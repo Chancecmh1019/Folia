@@ -17,12 +17,12 @@
 import type { FoliumI18nService, FoliumSourcesService } from './sources/contract';
 
 /** The Folium version this host implements; mods read it at runtime as `folium.host.folium`. */
-export const FOLIUM_VERSION = Object.freeze({ major: 2, minor: 2 });
+export const FOLIUM_VERSION = Object.freeze({ major: 2, minor: 3 });
 
 /** `modid:name`, like a Forge ResourceLocation. The mod id part is added by the host. */
 export type FoliumId = string;
 
-/** Localized text keyed by locale (`zh-CN`, `zh-TW`, `en`, `in`); the host falls back to `en`, then to any entry. */
+/** Localized text keyed by locale (`zh-TW`, `en`, `ja`, `ko`); the host falls back to `en`, then to any entry. */
 export type FoliumLabel = Record<string, string | undefined>;
 
 /** Undoes a registration, subscription or mount. Safe to call more than once. */
@@ -593,7 +593,7 @@ export interface FoliumMountHelpers {
  * changes (a theme switch, day and night).
  */
 export interface FoliumPanelContext extends FoliumMountHelpers {
-    /** The UI locale, e.g. `zh-CN`. */
+    /** The UI locale, e.g. `zh-TW`. */
     readonly locale: string;
     /** The current theme. */
     getTheme(): FoliumTheme;
@@ -1187,7 +1187,7 @@ export interface FoliumNotificationEvents {
         readonly origin: FoliumVisualizerChangeOrigin;
     };
     /**
-     * Folium 1.8: a beat effect's setting or the 智能动感模式 switch changed (`folium.visualizer.getBeatEffects()`),
+     * Folium 1.8: a beat effect's setting or the 智慧動感模式 switch changed (`folium.visualizer.getBeatEffects()`),
      * whoever changed it. One event for all the changes of one task; its origin is the last of them. Changes
      * that end where they began fire none. Not emitted in the export window.
      */
@@ -2147,7 +2147,7 @@ export type FoliumTuningValue = number | boolean | string;
 export type FoliumVisualizerTuning = Readonly<Record<string, FoliumTuningValue>>;
 
 /**
- * Folium 1.8: what a beat effect of 智能动感模式 plays on. `beats`: the beat list of the track (Beat This!);
+ * Folium 1.8: what a beat effect of 智慧動感模式 plays on. `beats`: the beat list of the track (Beat This!);
  * `drums`: the drum hits (the drum stem); `stems`: the drum hits and the vocal together. Later minors may add
  * sources: read one you do not know as `beats`.
  */
@@ -2161,7 +2161,7 @@ export interface FoliumBeatEffectPartInfo {
     readonly label: string;
 }
 
-/** Folium 1.8: a beat effect a builtin mode draws under 智能动感模式, as `listModes()` describes it. */
+/** Folium 1.8: a beat effect a builtin mode draws under 智慧動感模式, as `listModes()` describes it. */
 export interface FoliumBeatEffectInfo {
     /** Stable, `<mode>.<name>`, e.g. `sonnet.lensTear`. */
     readonly id: string;
@@ -2185,7 +2185,7 @@ export interface FoliumVisualizerModeInfo {
     readonly kind: 'builtin' | 'mod';
     /** The keys of its tuning mods may set with `setTuning`, by key; empty for a mode with none (every mod mode). */
     readonly tuning: Readonly<Record<string, FoliumTuningKeyInfo>>;
-    /** The beat effects it draws under 智能动感模式; empty for a mode with none. */
+    /** The beat effects it draws under 智慧動感模式; empty for a mode with none. */
     readonly beatEffects: readonly FoliumBeatEffectInfo[];
 }
 
@@ -2195,7 +2195,7 @@ export interface FoliumBeatEffectState {
     readonly id: string;
     /** The mode that draws it. */
     readonly mode: string;
-    /** Whether it plays (while 智能动感模式 is not `off`). */
+    /** Whether it plays (while 智慧動感模式 is not `off`). */
     readonly on: boolean;
     /** Its strength, 0..2; 1 is the look it was made for. Unused for an effect with parts. */
     readonly strength: number;
@@ -2204,7 +2204,7 @@ export interface FoliumBeatEffectState {
 }
 
 /**
- * Folium 1.8: the user's 智能动感模式 switch. `off`: no beat effect plays. `cached`: they play on tracks
+ * Folium 1.8: the user's 智慧動感模式 switch. `off`: no beat effect plays. `cached`: they play on tracks
  * already analysed, and nothing new is analysed. `on`: they play, and a track not yet analysed is analysed now
  * on the GPU, for the effects switched on in the mode on screen: an effect on `beats` runs the beat model, one
  * on `drums` or `stems` separates the drums, so switching such an effect on under `on` can start that work for
@@ -2215,7 +2215,7 @@ export type FoliumSmartBeatMode = 'off' | 'cached' | 'on';
 
 /** Folium 1.8: the beat effects of every builtin mode, as `getBeatEffects()` and `visualizer.beatEffectsChanged` give them. Frozen. */
 export interface FoliumBeatEffectsState {
-    /** The user's 智能动感模式 switch; the effects play only while it is not `off`. */
+    /** The user's 智慧動感模式 switch; the effects play only while it is not `off`. */
     readonly smartBeat: FoliumSmartBeatMode;
     /** Every effect, in the order of the mode picker. */
     readonly effects: readonly FoliumBeatEffectState[];
@@ -2238,7 +2238,7 @@ export type FoliumModeWriteResult =
 
 /**
  * Folium 1.8: the outcome of a `setTuning`: `tuning` is the mode's tuning after it (the values as they were
- * kept: clamped, rounded to a step, or changed with a key the mode's settings change together, as 云阶's
+ * kept: clamped, rounded to a step, or changed with a key the mode's settings change together, as 雲階's
  * stagger moved past the other end takes that end along); `ignored` the keys of the patch
  * the mode does not let mods set.
  */
@@ -2284,14 +2284,14 @@ export type FoliumAnimationIntensityWriteResult =
 /**
  * Folium 1.8: `folium.visualizer`, the host's settings of the lyric display that mods may share: the global
  * lyric render quality (FoliumLyricRenderQuality), the lyric animation mode, the tuning of the builtin modes
- * (the keys each declares, FoliumTuningKeyInfo) and the beat effects of 智能动感模式; Folium 1.9 adds the
+ * (the keys each declares, FoliumTuningKeyInfo) and the beat effects of 智慧動感模式; Folium 1.9 adds the
  * background type and the animation intensity. Reading needs no permission; each kind of write needs its
  * own: `setRenderQuality` `visualizer.renderQuality`, `setMode` `visualizer.mode`, `setTuning`
  * `visualizer.tuning`, `setBeatEffects` `visualizer.beatEffects`, `setBackground` `visualizer.background`,
  * `setAnimationIntensity` `visualizer.animationIntensity`. A write is the
  * same as the user making the change in the settings or the player panel: what shows the setting changes with
  * it, the styles follow it (a style may rebuild its renderer for it), and it is kept across restarts. A style's
- * own render override, its picture-cost settings (resolution, render quality) and the 智能动感模式 switch
+ * own render override, its picture-cost settings (resolution, render quality) and the 智慧動感模式 switch
  * (`off` / `cached` / `on`, which decides whether tracks may be analysed on the GPU at all) stay the user's: mods
  * read them at most, and never write them. Under `on`, though, the effects a mod switches on decide which
  * analysis runs (FoliumSmartBeatMode): switch on only the effects you mean the picture to have.
@@ -2350,13 +2350,13 @@ export interface FoliumVisualizerService {
      * `visualizer.tuning`.
      */
     setTuning(mode: string, patch: Readonly<Record<string, FoliumTuningValue>>): FoliumTuningWriteResult;
-    /** The beat effects of every builtin mode now, and the user's 智能动感模式 switch. Follow changes with `visualizer.beatEffectsChanged`. */
+    /** The beat effects of every builtin mode now, and the user's 智慧動感模式 switch. Follow changes with `visualizer.beatEffectsChanged`. */
     getBeatEffects(): FoliumBeatEffectsState;
     /**
      * Changes beat effects, as each mode's settings do: `patch` is FoliumBeatEffectPatch by effect id, the
      * fields given, the others as they are. An id no mode offers is ignored (`ignored`), and so is a part key the
      * effect has no part for; an `on` that is no boolean, a strength that is no finite number, or a patch that
-     * is no object throws a TypeError, and nothing is written. Never changes the 智能动感模式 switch. `{}`
+     * is no object throws a TypeError, and nothing is written. Never changes the 智慧動感模式 switch. `{}`
      * changes nothing. Needs `visualizer.beatEffects`.
      */
     setBeatEffects(patch: Readonly<Record<string, FoliumBeatEffectPatch>>): FoliumBeatEffectsWriteResult;

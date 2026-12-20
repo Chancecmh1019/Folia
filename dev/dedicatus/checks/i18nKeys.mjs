@@ -2,19 +2,19 @@ import vm from 'node:vm';
 import { listFiles } from '../../mcp/ts-code-map/files.mjs';
 import { readText } from './sourceText.mjs';
 // dev/dedicatus/checks/i18nKeys.mjs
-// D448：src/ 里交给 t() 的每个字面量键，在 zh-CN（打进包里的兜底语言）里都有文案。没有的键会原样出现在界面、
-// 系统媒体面板或提示里（"ui.unknownArtist"）。运行时拼出来的键（拼接、模板串）和自己给了 defaultValue 的调用不查。
+// D448：src/ 裡交給 t() 的每個字面量鍵，在 zh-CN（打進包裡的兜底語言）裡都有文案。沒有的鍵會原樣出現在介面、
+// 系統媒體面板或提示裡（"ui.unknownArtist"）。執行時拼出來的鍵（拼接、模板串）和自己給了 defaultValue 的呼叫不查。
 
 export const LOCALE_FILE = 'src/i18n/locales/zh-TW.ts';
 const LOCALES_DIR = 'src/i18n/locales/';
 const SOURCE = /^src\/.*\.tsx?$/;
-// t('a.b') 或 t('a.b', …)：第一个参数整个是一个字面量，至少带一个点。
+// t('a.b') 或 t('a.b', …)：第一個引數整個是一個字面量，至少帶一個點。
 const LITERAL_CALL = /\bt\(\s*'([a-zA-Z][\w-]*(?:\.[\w-]+)+)'\s*([,)])/g;
 
 /**
- * 语言文件是 `export default { … } as const;`，里面是一个只有字符串的对象字面量：取出那个对象。读不出来返回 null。
- * 先按 JSON 读（去掉行尾多出来的逗号；字符串里不会有换行，所以“逗号、换行、收尾括号”只会是多余的逗号）；
- * 写法不是 JSON（单引号、不带引号的键、注释）时放进空的沙箱里当表达式求值。
+ * 語言檔案是 `export default { … } as const;`，裡面是一個只有字串的物件字面量：取出那個物件。讀不出來返回 null。
+ * 先按 JSON 讀（去掉行尾多出來的逗號；字串裡不會有換行，所以“逗號、換行、收尾括號”只會是多餘的逗號）；
+ * 寫法不是 JSON（單引號、不帶引號的鍵、註釋）時放進空的沙箱裡當表示式求值。
  */
 export function parseLocale(text) {
     const start = text.indexOf('{');
@@ -37,10 +37,10 @@ const lookup = (locale, key) => key.split('.').reduce(
     (node, part) => (node !== null && typeof node === 'object' ? node[part] : undefined),
     locale,
 );
-// 复数的键存成 key_one / key_other。
+// 複數的鍵存成 key_one / key_other。
 const hasText = (locale, key) => lookup(locale, key) !== undefined || lookup(locale, `${key}_other`) !== undefined;
 
-/** 一个文件里语言表没有的字面量键，带行号。 */
+/** 一個檔案里語言表沒有的字面量鍵，帶行號。 */
 export function missingKeysIn(text, locale) {
     if (!text.includes('t(')) return [];
     const missing = [];

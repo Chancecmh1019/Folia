@@ -9,7 +9,7 @@ import type * as RepresentationRegistry from '@/services/playbackRecovery/repres
 // stored before them answers at once without, and brings them later. An online track not cached yet
 // is read from the stream URL its playback resolved, and one with none yet says to ask again. The URL
 // the player is playing for it is read first, whatever its age; the prefetch entry's only while young.
-// Under 智能动感模式's `cached` nothing is read or run: a stored list plays as it is, accents or not.
+// Under 智慧動感模式's `cached` nothing is read or run: a stored list plays as it is, accents or not.
 
 const { getTrackBeatGrid, getTrackBeatAccents } = vi.hoisted(() => ({
     getTrackBeatGrid: vi.fn(),

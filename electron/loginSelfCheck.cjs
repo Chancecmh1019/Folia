@@ -6,14 +6,14 @@ const https = require('https');
 const tls = require('tls');
 
 // electron/loginSelfCheck.cjs
-// 扫码登录失败后的主动自检（主进程）：按顺序回答「卡在哪一层」——
-// 1. 本地后端：状态是不是 running，对它发一个 HTTP 请求有没有回应；
-// 2. 代理：环境变量里的代理、系统代理（Electron 按系统设置解析的结果）；内嵌后端的请求不走系统代理，
-//    但 TUN 模式的代理会在网络层接管，表现为 DNS 返回 198.18.0.0/15 的 fake-ip；
-// 3. 每个上游域名：DNS 给了哪些地址 → 对第一个 IPv4、第一个 IPv6 地址各做一次 TCP + TLS 握手（分开测，
-//    才分得清「只有 IPv6 这条路被重置」）→ 一次真实的 HTTPS 请求（用服务器的 Date 头算本机时钟偏差）。
-// 结果是结构化数据，结论（verdict）由渲染进程的 core/account/loginSelfCheckRules 推出，报告里两者都有。
-// 每一项都有超时，各域名并行，整体在十秒左右结束。
+// 掃碼登入失敗後的主動自檢（主程序）：按順序回答「卡在哪一層」——
+// 1. 本地後端：狀態是不是 running，對它發一個 HTTP 請求有沒有回應；
+// 2. 代理：環境變數裡的代理、系統代理（Electron 按系統設定解析的結果）；內嵌後端的請求不走系統代理，
+//    但 TUN 模式的代理會在網路層接管，表現為 DNS 返回 198.18.0.0/15 的 fake-ip；
+// 3. 每個上游域名：DNS 給了哪些地址 → 對第一個 IPv4、第一個 IPv6 地址各做一次 TCP + TLS 握手（分開測，
+//    才分得清「只有 IPv6 這條路被重置」）→ 一次真實的 HTTPS 請求（用伺服器的 Date 頭算本機時鐘偏差）。
+// 結果是結構化資料，結論（verdict）由渲染程序的 core/account/loginSelfCheckRules 推出，報告裡兩者都有。
+// 每一項都有超時，各域名並行，整體在十秒左右結束。
 
 const DEFAULT_TIMEOUT_MS = 5000;
 const BACKEND_TIMEOUT_MS = 3000;
@@ -25,10 +25,10 @@ const errorOf = (error, phase) => ({
   ...(phase ? { phase } : {}),
 });
 
-// 代理地址里的账号密码是凭据，换成 ***；其余原样保留。
+// 代理地址裡的賬號密碼是憑據，換成 ***；其餘原樣保留。
 const maskProxyCredentials = (value) => String(value).replace(/\/\/([^/@\s]+)@/, '//***@');
 
-// 198.18.0.0/15 是基准测试保留段，Clash 等代理的 fake-ip 默认用它：DNS 返回这段地址说明有 TUN 代理在接管连接。
+// 198.18.0.0/15 是基準測試保留段，Clash 等代理的 fake-ip 預設用它：DNS 返回這段地址說明有 TUN 代理在接管連線。
 const isFakeIp = (address) => {
   const match = /^(\d+)\.(\d+)\./.exec(address);
   return Boolean(match) && Number(match[1]) === 198 && (Number(match[2]) === 18 || Number(match[2]) === 19);
@@ -44,7 +44,7 @@ const withTimeout = (promise, timeoutMs, label) => {
   ]).finally(() => clearTimeout(timer));
 };
 
-// 对本地后端发一个 GET /：两个后端在根路径都有回应（静态页或 404 都算活着），拿到任何 HTTP 响应即可。
+// 對本地後端發一個 GET /：兩個後端在根路徑都有回應（靜態頁或 404 都算活著），拿到任何 HTTP 響應即可。
 const probeLocalBackend = ({ port, timeoutMs = BACKEND_TIMEOUT_MS, now = Date.now, httpModule = http }) => new Promise((resolve) => {
   const startedAt = now();
   const request = httpModule.get({ host: '127.0.0.1', port, path: '/', timeout: timeoutMs }, (response) => {
@@ -68,7 +68,7 @@ const lookupHost = async ({ host, lookup, timeoutMs, now }) => {
   }
 };
 
-// 对一个具体地址做 TCP + TLS 握手，记下两段各自的耗时；失败时 phase 说明断在 TCP 还是 TLS。
+// 對一個具體地址做 TCP + TLS 握手，記下兩段各自的耗時；失敗時 phase 說明斷在 TCP 還是 TLS。
 const probeTlsHandshake = ({ host, address, family, timeoutMs, now, tlsModule = tls }) => new Promise((resolve) => {
   const startedAt = now();
   let tcpMs = null;
@@ -94,7 +94,7 @@ const probeTlsHandshake = ({ host, address, family, timeoutMs, now, tlsModule = 
   });
 });
 
-// 一次真实的 HTTPS GET（走 Node 默认的地址选择，与内嵌后端发请求的方式相同）；任何 HTTP 响应都说明这条路通。
+// 一次真實的 HTTPS GET（走 Node 預設的地址選擇，與內嵌後端發請求的方式相同）；任何 HTTP 響應都說明這條路通。
 const probeHttps = ({ host, timeoutMs, now, httpsModule = https }) => new Promise((resolve) => {
   const startedAt = now();
   const request = httpsModule.get({ host, path: '/', timeout: timeoutMs, agent: false }, (response) => {
@@ -108,7 +108,7 @@ const probeHttps = ({ host, timeoutMs, now, httpsModule = https }) => new Promis
         ? { address: response.socket.remoteAddress, family: response.socket.remoteFamily === 'IPv6' ? 6 : 4 }
         : null,
       error: null,
-      // Date 头只到秒；偏差在几秒以内都当作准确，结论只看大偏差。
+      // Date 頭只到秒；偏差在幾秒以內都當作準確，結論只看大偏差。
       clockSkewMs: Number.isFinite(serverDate) ? Math.round(finishedAt - serverDate) : null,
     });
   });
@@ -141,8 +141,8 @@ const readProxyEnv = (env) => {
 };
 
 /**
- * 跑一次自检。backend 是后端此刻的状态（{ status, port, error }）；hosts 是要检查的上游域名；
- * resolveSystemProxy(url) 返回系统代理的解析结果（Electron 的 session.resolveProxy），不可用时为 null。
+ * 跑一次自檢。backend 是後端此刻的狀態（{ status, port, error }）；hosts 是要檢查的上游域名；
+ * resolveSystemProxy(url) 返回系統代理的解析結果（Electron 的 session.resolveProxy），不可用時為 null。
  */
 async function runLoginSelfCheck({
   providerId,

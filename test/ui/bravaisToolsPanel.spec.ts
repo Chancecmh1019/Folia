@@ -2,11 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { installBaseState, mockKugouApi, openApp, svgDataUrl } from './helpers/appFixtures';
 
 // test/ui/bravaisToolsPanel.spec.ts
-// bravais 右下角工具面板在真实应用里的接线（设计稿 §7.5「浮层控件」）：快捷动作经墙面工具宿主（App 的 useAppWallToolsHost）落到命令面板的
-// 同一条命令（队列洗牌 playback-shuffle、生成主题 theme-generate-current，可用性也是命令面板那一份），音量滑条读写
-// 应用的音量 store（与播放条、播放页面板同一份）。前往 Lattice 的翻牌交接在 wallHandoff.spec。
-// 队列浮岛（components/wall/WallToolsQueueIsland）：手柄拖拽经宿主的 moveQueueSong 改的是应用的播放队列；点歌播放不跳页
-// （视图仍是 home，hash 不变——首页启动时 hash 为空）。
+// bravais 右下角工具面板在真實應用裡的接線（設計稿 §7.5「浮層控制元件」）：快捷動作經牆面工具宿主（App 的 useAppWallToolsHost）落到命令面板的
+// 同一條命令（佇列洗牌 playback-shuffle、生成主題 theme-generate-current，可用性也是命令面板那一份），音量滑條讀寫
+// 應用的音量 store（與播放條、播放頁面板同一份）。前往 Lattice 的翻牌交接在 wallHandoff.spec。
+// 佇列浮島（components/wall/WallToolsQueueIsland）：手柄拖拽經宿主的 moveQueueSong 改的是應用的播放佇列；點歌播放不跳頁
+// （檢視仍是 home，hash 不變——首頁啟動時 hash 為空）。
 
 test.use({ screenshot: 'only-on-failure' });
 
@@ -39,7 +39,7 @@ const boot = async (page: Page, preserveNativeMediaQueries = false) => {
     await expect(stage(page)).not.toHaveAttribute('data-bravais-settling', /.*/, { timeout: 15_000 });
 };
 
-/** 播放 store 的队列（12 首、第一首在播、没有歌词）与当前状态。 */
+/** 播放 store 的佇列（12 首、第一首在播、沒有歌詞）與當前狀態。 */
 const seedQueue = (page: Page) => page.evaluate(async (covers) => {
     const path = '/src/stores/usePlaybackStore.ts';
     const { usePlaybackStore } = await import(/* @vite-ignore */ path);
@@ -71,24 +71,24 @@ test('[bravais] the tools panel shuffles the real queue once, gates the theme on
     await page.getByRole('button', { name: 'Wall tools', exact: true }).click();
     await expect(panel(page)).toBeVisible();
 
-    // 空队列：不能洗牌（命令面板同一份可用性 + 队列至少两首）。
+    // 空佇列：不能洗牌（命令面板同一份可用性 + 佇列至少兩首）。
     await expect(quick(page, 'shuffle-queue')).toBeDisabled();
     await seedQueue(page);
     await expect(quick(page, 'shuffle-queue')).toBeEnabled();
     const before = await queueIds(page);
     await quick(page, 'shuffle-queue').click();
-    // 打乱一次：正在播放的那首留在队首，其余换了顺序，同一批歌；面板不收起。
+    // 打亂一次：正在播放的那首留在隊首，其餘換了順序，同一批歌；面板不收起。
     await expect.poll(async () => (await queueIds(page)).join(',')).not.toBe(before.join(','));
     const after = await queueIds(page);
     expect(after[0]).toBe(before[0]);
     expect([...after].sort()).toEqual([...before].sort());
     await expect(panel(page)).toBeVisible();
 
-    // 有歌但没有歌词（也不是纯音乐）：生成主题不可用，写原因（命令 theme-generate-current 的同一个判定）。
+    // 有歌但沒有歌詞（也不是純音樂）：生成主題不可用，寫原因（命令 theme-generate-current 的同一個判定）。
     await expect(quick(page, 'generate-theme')).toBeDisabled();
     await expect(quick(page, 'generate-theme')).toHaveAttribute('aria-description', 'Needs a playing song with lyrics (or pure music)');
 
-    // 音量：方向键改的是应用的音量 store。
+    // 音量：方向鍵改的是應用的音量 store。
     const slider = panel(page).getByRole('slider', { name: 'Volume', exact: true });
     await expect(slider).toHaveAttribute('aria-valuetext', '50%');
     await slider.focus();
@@ -110,7 +110,7 @@ test('[bravais] the queue island reorders the real queue by drag and plays a son
     await expect(island.locator('.lattice-tools-island-heading')).toHaveText('Play queue · 12 songs');
     expect(await page.evaluate(() => localStorage.getItem('wall_tools_queue_island_open'))).toBe('true');
 
-    // 第 2 首（下标 1）拖到第 5 首的位置。
+    // 第 2 首（下標 1）拖到第 5 首的位置。
     const handle = island.locator('[data-queue-index="1"] .lattice-tools-island-handle');
     const box = (await handle.boundingBox())!;
     const x = box.x + box.width / 2;
@@ -125,8 +125,8 @@ test('[bravais] the queue island reorders the real queue by drag and plays a son
     await expect.poll(async () => (await queueIds(page)).slice(0, 6)).toEqual([7000, 7002, 7003, 7004, 7001, 7005]);
     await expect(panel(page)).toBeVisible();
 
-    // 点一首：经应用的 playSong 换歌（这些歌没写平台，按网易云算，网页版已经没有它，解析不出地址，currentSong 不一定换得过去，所以认 playSong 的日志），
-    // 但留在首页（不跳播放页），面板与浮岛都还开着。
+    // 點一首：經應用的 playSong 換歌（這些歌沒寫平臺，按網易雲算，網頁版已經沒有它，解析不出地址，currentSong 不一定換得過去，所以認 playSong 的日誌），
+    // 但留在首頁（不跳播放頁），面板與浮島都還開著。
     const played: string[] = [];
     page.on('console', message => {
         if (message.text().includes('playSong initiated')) played.push(message.text());

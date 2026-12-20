@@ -1,12 +1,12 @@
 # Folia Web Docker 部署
 
-当前目录提供面向 Docker 部署的完整 Web 堆栈：前端网关、Folia Web API、在线音乐接口和独立的 Sync Server。对外只发布 Web 网关与 Sync Server 两个端口，其余服务仅通过 Docker 网络互访。
+當前目錄提供面向 Docker 部署的完整 Web 堆疊：前端閘道器、Folia Web API、線上音樂介面和獨立的 Sync Server。對外只發布 Web 閘道器與 Sync Server 兩個埠，其餘服務僅通過 Docker 網路互訪。
 
-Compose 文件边界：`compose.yaml` 是发布版完整栈，`compose.sync.yaml` 只构建 Sync Server，`compose.build.yaml` 将服务切到本地构建镜像；`backend/`、`kugou-api/`、`qq-api/` 和 `gateway/` 是内部服务实现。Web 服务从 gateway 暴露，客户端的 Sync API 直接连接独立 sync-server，不通过 Web gateway 转发。
+Compose 檔案邊界：`compose.yaml` 是釋出版完整棧，`compose.sync.yaml` 只建置 Sync Server，`compose.build.yaml` 將服務切到本地建置映象；`backend/`、`kugou-api/`、`qq-api/` 和 `gateway/` 是內部服務實現。Web 服務從 gateway 暴露，客戶端的 Sync API 直接連線獨立 sync-server，不通過 Web gateway 轉發。
 
-## 快速启动
+## 快速啟動
 
-要求 Docker Engine 24+ 与 Docker Compose v2。部署不需要下载源码；新建一个空目录，只下载 Compose 和环境变量模板：
+要求 Docker Engine 24+ 與 Docker Compose v2。部署不需要下載原始碼；新建一個空目錄，只下載 Compose 和環境變數模板：
 
 ```bash
 mkdir folia-docker
@@ -20,7 +20,7 @@ curl -fL \
   -o .env
 ```
 
-也可以在浏览器中下载这两个文件并放入同一目录。最终目录只需要：
+也可以在瀏覽器中下載這兩個檔案並放入同一目錄。最終目錄只需要：
 
 ```text
 folia-docker/
@@ -34,16 +34,16 @@ folia-docker/
 openssl rand -hex 32
 ```
 
-编辑 `.env`，把输出填入 `SYNC_TOKEN`。模板默认使用 `papersman` 官方镜像；自建镜像只需修改 `FOLIA_IMAGE_NAMESPACE`。AI 配置可留空，不影响音乐播放。确认至少包含：
+編輯 `.env`，把輸出填入 `SYNC_TOKEN`。模板預設使用 `papersman` 官方映象；自建映象只需修改 `FOLIA_IMAGE_NAMESPACE`。AI 配置可留空，不影響音樂播放。確認至少包含：
 
 ```env
 FOLIA_IMAGE_NAMESPACE=papersman
-SYNC_TOKEN=粘贴至少八位的随机字符串
+SYNC_TOKEN=貼上至少八位的隨機字串
 ```
 
-未填写 `FOLIA_STACK_VERSION` 和 `FOLIA_SYNC_VERSION` 时，Compose 自动使用 `latest`。
+未填寫 `FOLIA_STACK_VERSION` 和 `FOLIA_SYNC_VERSION` 時，Compose 自動使用 `latest`。
 
-验证配置并启动：
+驗證配置並啟動：
 
 ```bash
 docker compose config
@@ -52,52 +52,52 @@ docker compose up -d --wait
 docker compose ps
 ```
 
-默认地址：
+預設地址：
 
 - Web：`http://NAS-IP:18080`
 - Sync Server：`http://NAS-IP:13000/health`
 
-酷狗、QQ 音乐和 Folia Web API 没有宿主机端口，不能绕过 gateway 直接访问。Sync Server 位于独立网络，不与 Web 内部服务互通。
+酷狗、QQ 音樂和 Folia Web API 沒有宿主機埠，不能繞過 gateway 直接訪問。Sync Server 位於獨立網路，不與 Web 內部服務互通。
 
-堆栈自带的在线音源是酷狗和 QQ 音乐。网易云不在堆栈里，要用的话见下方[网易云](#网易云)。
+堆疊自帶的線上音源是酷狗和 QQ 音樂。網易雲不在堆疊裡，要用的話見下方[網易雲](#網易雲)。
 
-当前健康检查入口分别是 gateway 的 `/healthz`、`/api/healthz`、`/runtime-config.js`、`/kugou/`、`/qq/login/status`，以及 Sync Server 的 `/health`。本地镜像验证脚本 `scripts/smoke-test.sh` 会检查这些路径、`/api/segment-lyrics` 的可达性、`FOLIA_EXTRA_SOURCES` 生成的反代和 `webSources`、gateway 拒绝保留前缀，以及网络隔离。
+當前健康檢查入口分別是 gateway 的 `/healthz`、`/api/healthz`、`/runtime-config.js`、`/kugou/`、`/qq/login/status`，以及 Sync Server 的 `/health`。本地映象驗證指令碼 `scripts/smoke-test.sh` 會檢查這些路徑、`/api/segment-lyrics` 的可達性、`FOLIA_EXTRA_SOURCES` 生成的反代和 `webSources`、gateway 拒絕保留字首，以及網路隔離。
 
-## 环境变量
+## 環境變數
 
-| 变量 | 默认值 | 用途 |
+| 變數 | 預設值 | 用途 |
 | --- | --- | --- |
-| `FOLIA_IMAGE_NAMESPACE` | 模板为 `papersman` | Docker Hub 镜像命名空间，缺失时拒绝启动 |
-| `FOLIA_STACK_VERSION` | `latest` | 四个 Web 堆栈镜像的统一版本 |
-| `FOLIA_SYNC_VERSION` | `latest` | Sync Server 独立版本 |
-| `FOLIA_HTTP_BIND` / `FOLIA_HTTP_PORT` | `0.0.0.0` / `18080` | Web 网关监听 |
-| `FOLIA_AI_PROVIDER` | `google` | `google`、`gemini` 或 `openai`；同时决定前端调用哪个主题端点、backend 歌词分词接哪家模型 |
-| `FOLIA_FORWARD_CLIENT_IP` | `false` | 是否把浏览器 IP 转发给音乐平台；保持 `false` 可避免 LAN/Docker 地址出现在登录地点 |
-| `QQ_AUTH_SESSION_PATH` / `QQ_SESSION_SECRET` | 空 | 两项同时设置后，把 QQ 登录态加密保存到 `qq-api-state` 卷；配置方法见 [`qq-api/README.md`](./qq-api/README.md) |
-| `NAVIDROME_URL` / `NAVIDROME_USERNAME` / `NAVIDROME_PASSWORD` | 空 | 三项都填后，任何新打开的浏览器自动登录这个 Navidrome；见下方 [Navidrome 预置账号](#navidrome-预置账号) |
-| `NAVIDROME_PRESET_ALLOW` | `private` | 允许读取 Navidrome 预置凭据的来源：逗号分隔的 IP/CIDR，`private` 表示局域网，`any` 表示不限制 |
-| `FOLIA_TRUSTED_PROXIES` | 空 | Folia 前面还有反向代理时填代理本身的 IP/CIDR（不接受 `private`），gateway 才能从 `X-Forwarded-For` 还原真实来源 |
-| `FOLIA_EXTRA_SOURCES` | 空 | 额外的音源后端，`<id>=<上游>` 逗号分隔；见下方 [接入额外的音源后端](#接入额外的音源后端)，网易云也走这里（[网易云](#网易云)） |
-| `FOLIA_SYNC_BIND` / `FOLIA_SYNC_PORT` | `0.0.0.0` / `13000` | Sync Server 监听 |
-| `FOLIA_SYNC_DATA_DIR` | `./data/sync` | SQLite 持久化目录 |
-| `SYNC_TOKEN` | 无 | Sync 客户端 Bearer Token，至少八位，必填 |
-| `DASHBOARD_TOKEN` | 空 | Sync Server 隐藏看板 Token |
+| `FOLIA_IMAGE_NAMESPACE` | 模板為 `papersman` | Docker Hub 映象名稱空間，缺失時拒絕啟動 |
+| `FOLIA_STACK_VERSION` | `latest` | 四個 Web 堆疊映象的統一版本 |
+| `FOLIA_SYNC_VERSION` | `latest` | Sync Server 獨立版本 |
+| `FOLIA_HTTP_BIND` / `FOLIA_HTTP_PORT` | `0.0.0.0` / `18080` | Web 閘道器監聽 |
+| `FOLIA_AI_PROVIDER` | `google` | `google`、`gemini` 或 `openai`；同時決定前端呼叫哪個主題端點、backend 歌詞分詞接哪家模型 |
+| `FOLIA_FORWARD_CLIENT_IP` | `false` | 是否把瀏覽器 IP 轉發給音樂平臺；保持 `false` 可避免 LAN/Docker 地址出現在登入地點 |
+| `QQ_AUTH_SESSION_PATH` / `QQ_SESSION_SECRET` | 空 | 兩項同時設定後，把 QQ 登入態加密儲存到 `qq-api-state` 卷；配置方法見 [`qq-api/README.md`](./qq-api/README.md) |
+| `NAVIDROME_URL` / `NAVIDROME_USERNAME` / `NAVIDROME_PASSWORD` | 空 | 三項都填後，任何新開啟的瀏覽器自動登入這個 Navidrome；見下方 [Navidrome 預置帳號](#navidrome-預置帳號) |
+| `NAVIDROME_PRESET_ALLOW` | `private` | 允許讀取 Navidrome 預置憑據的來源：逗號分隔的 IP/CIDR，`private` 表示區域網，`any` 表示不限制 |
+| `FOLIA_TRUSTED_PROXIES` | 空 | Folia 前面還有反向代理時填代理本身的 IP/CIDR（不接受 `private`），gateway 才能從 `X-Forwarded-For` 還原真實來源 |
+| `FOLIA_EXTRA_SOURCES` | 空 | 額外的音源後端，`<id>=<上游>` 逗號分隔；見下方 [接入額外的音源後端](#接入額外的音源後端)，網易雲也走這裡（[網易雲](#網易雲)） |
+| `FOLIA_SYNC_BIND` / `FOLIA_SYNC_PORT` | `0.0.0.0` / `13000` | Sync Server 監聽 |
+| `FOLIA_SYNC_DATA_DIR` | `./data/sync` | SQLite 持久化目錄 |
+| `SYNC_TOKEN` | 無 | Sync 客戶端 Bearer Token，至少八位，必填 |
+| `DASHBOARD_TOKEN` | 空 | Sync Server 隱藏看板 Token |
 
-AI 密钥只传给 backend 容器，不会写入前端静态文件。`FOLIA_AI_PROVIDER` 同时被 gateway（注入前端运行时配置）和 backend（歌词分词选 provider）读取，修改后重建这两个容器即可，不需要重新构建镜像：
+AI 金鑰只傳給 backend 容器，不會寫入前端靜態檔案。`FOLIA_AI_PROVIDER` 同時被 gateway（注入前端執行時配置）和 backend（歌詞分詞選 provider）讀取，修改後重建這兩個容器即可，不需要重新建置映象：
 
 ```bash
 docker compose up -d --force-recreate gateway backend
 ```
 
-酷狗镜像默认不把浏览器或 Docker 私网地址写入上游请求，音乐平台会根据连接本身识别 NAS 的公网出口。只有兼容旧部署行为时才应设置 `FOLIA_FORWARD_CLIENT_IP=true`；这可能使登录记录显示为“局域网”或“未知”。QQ 音乐镜像不转发浏览器 IP，因此不受该开关影响。
+酷狗映象預設不把瀏覽器或 Docker 私網地址寫入上游請求，音樂平臺會根據連線本身識別 NAS 的公網出口。只有相容舊部署行為時才應設定 `FOLIA_FORWARD_CLIENT_IP=true`；這可能使登入記錄顯示為“區域網”或“未知”。QQ 音樂映象不轉發瀏覽器 IP，因此不受該開關影響。
 
-## QQ 音乐服务
+## QQ 音樂服務
 
-`qq-api` 由 npm 包 `@yakult-green-tea/qq-music-api` 提供，网页端通过 gateway 的 `/qq/` 访问，支持手机 QQ 扫码、微信扫码和 QQ 音乐 App 扫码三种登录方式。独立部署方式、环境变量表、serverless 支持情况与常见错误见 [`qq-api/README.md`](./qq-api/README.md)。
+`qq-api` 由 npm 包 `@yakult-green-tea/qq-music-api` 提供，網頁端通過 gateway 的 `/qq/` 訪問，支援手機 QQ 掃碼、微信掃碼和 QQ 音樂 App 掃碼三種登入方式。獨立部署方式、環境變量表、serverless 支援情況與常見錯誤見 [`qq-api/README.md`](./qq-api/README.md)。
 
-装置状态存放在具名卷 `qq-api-state`（容器内 `/app/.auth-state/qq-device.json`），只包含 Android device 识别值。配置 `QQ_AUTH_SESSION_PATH` 与 `QQ_SESSION_SECRET` 后，同一个卷还会保存独立的加密登录态文件；默认不保存账号凭证。QIMEI 与 device session 跨容器重启复用，因此正常更新不需要重新注册装置。
+裝置狀態存放在具名卷 `qq-api-state`（容器內 `/app/.auth-state/qq-device.json`），只包含 Android device 識別值。配置 `QQ_AUTH_SESSION_PATH` 與 `QQ_SESSION_SECRET` 後，同一個卷還會儲存獨立的加密登入態檔案；預設不儲存帳號憑證。QIMEI 與 device session 跨容器重啟複用，因此正常更新不需要重新註冊裝置。
 
-需要更换装置身份时删除该卷：
+需要更換裝置身份時刪除該卷：
 
 ```bash
 docker compose down
@@ -105,11 +105,11 @@ docker volume rm folia_qq-api-state
 docker compose up -d --wait
 ```
 
-同一时间只允许一个活跃扫码会话。没有被扫过的旧二维码会被下一次登录请求直接接管，只有正在手机上确认的会话才会让新请求收到 409。上游装置注册失败时服务返回 502 加 `Retry-After`，随后返回 429，属于预期的退避行为。多实例部署不要共用同一个装置状态卷。
+同一時間只允許一個活躍掃碼會話。沒有被掃過的舊二維碼會被下一次登入請求直接接管，只有正在手機上確認的會話才會讓新請求收到 409。上游裝置註冊失敗時服務返回 502 加 `Retry-After`，隨後返回 429，屬於預期的退避行為。多例項部署不要共用同一個裝置狀態卷。
 
-## Navidrome 预置账号
+## Navidrome 預置帳號
 
-Navidrome 凭据默认只保存在各个浏览器自己的 localStorage 里，手机、电视、电脑要各登录一次。在 `.env` 里填上三项后，backend 通过 `/api/navidrome-preset` 下发凭据，新打开的浏览器自动登录并启用 Navidrome：
+Navidrome 憑據預設只儲存在各個瀏覽器自己的 localStorage 裡，手機、電視、電腦要各登入一次。在 `.env` 裡填上三項後，backend 通過 `/api/navidrome-preset` 下發憑據，新開啟的瀏覽器自動登入並啟用 Navidrome：
 
 ```env
 NAVIDROME_URL=http://NAS-IP:4533
@@ -117,52 +117,52 @@ NAVIDROME_USERNAME=folia
 NAVIDROME_PASSWORD=...
 ```
 
-- `NAVIDROME_URL` 由浏览器直接访问，必须是各设备都能连上的地址，不能写 Docker 内部主机名。Folia 走 HTTPS 时它也要是 HTTPS，否则浏览器会拦截混合内容。
-- 这个浏览器以前手动关过 Navidrome 开关的，预置凭据会写入，但开关保持关闭，需要在设置里自己打开。
-- 浏览器里手动填写的配置优先于预置：在设置页填别的服务器并测试成功后，这个浏览器就一直用手动配置，设置页会出现「恢复使用服务器预置」按钮。
-- 在设置页清除配置后，这个浏览器不再自动套用预置，直到点「恢复使用服务器预置」。
-- 修改 `.env` 里的密码或地址后，仍在使用预置的浏览器下次打开时会自动跟上。修改后执行 `docker compose up -d --force-recreate backend`。
-- 只填一两项，或 `NAVIDROME_URL` 不是完整的 http(s) 地址，backend 日志会报警告，预置不生效。
+- `NAVIDROME_URL` 由瀏覽器直接訪問，必須是各裝置都能連上的地址，不能寫 Docker 內部主機名。Folia 走 HTTPS 時它也要是 HTTPS，否則瀏覽器會攔截混合內容。
+- 這個瀏覽器以前手動關過 Navidrome 開關的，預置憑據會寫入，但開關保持關閉，需要在設定裡自己開啟。
+- 瀏覽器裡手動填寫的配置優先於預置：在設定頁填別的伺服器並測試成功後，這個瀏覽器就一直用手動配置，設定頁會出現「恢復使用伺服器預置」按鈕。
+- 在設定頁清除配置後，這個瀏覽器不再自動套用預置，直到點「恢復使用伺服器預置」。
+- 修改 `.env` 裡的密碼或地址後，仍在使用預置的瀏覽器下次開啟時會自動跟上。修改後執行 `docker compose up -d --force-recreate backend`。
+- 只填一兩項，或 `NAVIDROME_URL` 不是完整的 http(s) 地址，backend 日誌會報警告，預置不生效。
 
-### 来源限制
+### 來源限制
 
-Subsonic 协议要在浏览器里用明文密码计算 token，所以端点返回的是明文密码。gateway 默认只把它交给局域网来源：回环、`10/8`、`172.16/12`、`192.168/16`、`100.64/10`（Tailscale 等组网）、链路本地和对应的 IPv6。其他来源收到 403，前端当作没有预置，回到手动登录。
+Subsonic 協議要在瀏覽器裡用明文密碼計算 token，所以端點返回的是明文密碼。gateway 預設只把它交給區域網來源：迴環、`10/8`、`172.16/12`、`192.168/16`、`100.64/10`（Tailscale 等組網）、鏈路本地和對應的 IPv6。其他來源收到 403，前端當作沒有預置，回到手動登入。
 
 ```env
-# 只放行某个网段，可以和 private 混用
+# 只放行某個網段，可以和 private 混用
 NAVIDROME_PRESET_ALLOW=192.168.1.0/24,100.64.0.0/10
 ```
 
-限制按 gateway 看到的来源地址判断，以下两种情况会让它失效，需要自己确认：
+限制按 gateway 看到的來源地址判斷，以下兩種情況會讓它失效，需要自己確認：
 
-- **前面有反向代理**（NAS 自带的 HTTPS 代理、Caddy、Nginx Proxy Manager 等）：gateway 看到的来源都是代理的局域网地址，公网请求也会被放行。把代理本身的地址填进 `FOLIA_TRUSTED_PROXIES`，并确认代理会追加 `X-Forwarded-For`。gateway 只信任这些地址追加的那一段，客户端自己伪造的 `X-Forwarded-For` 不起作用。只填代理的确切地址，不要填整个局域网段：被信任的地址发来的 `X-Forwarded-For` 会被当真，范围填大了，客户端就能自填一个局域网地址冒充。为此这一项不接受 `private`。
-- **Docker 用 userland-proxy 转发端口**（Docker Desktop、rootless Docker、部分 NAS 系统）：所有请求都显示为 Docker 网桥地址 `172.x`，同样会被当成局域网。这种环境如果要暴露到公网，把 `NAVIDROME_PRESET_ALLOW` 收窄到具体地址，或者干脆不填 `NAVIDROME_*`。
+- **前面有反向代理**（NAS 自帶的 HTTPS 代理、Caddy、Nginx Proxy Manager 等）：gateway 看到的來源都是代理的區域網地址，公網請求也會被放行。把代理本身的地址填進 `FOLIA_TRUSTED_PROXIES`，並確認代理會追加 `X-Forwarded-For`。gateway 只信任這些地址追加的那一段，客戶端自己偽造的 `X-Forwarded-For` 不起作用。只填代理的確切地址，不要填整個區域網段：被信任的地址發來的 `X-Forwarded-For` 會被當真，範圍填大了，客戶端就能自填一個區域網地址冒充。為此這一項不接受 `private`。
+- **Docker 用 userland-proxy 轉發埠**（Docker Desktop、rootless Docker、部分 NAS 系統）：所有請求都顯示為 Docker 網橋地址 `172.x`，同樣會被當成區域網。這種環境如果要暴露到公網，把 `NAVIDROME_PRESET_ALLOW` 收窄到具體地址，或者乾脆不填 `NAVIDROME_*`。
 
-修改后执行 `docker compose up -d --force-recreate gateway`。
+修改後執行 `docker compose up -d --force-recreate gateway`。
 
 > [!WARNING]
-> 局域网里能打开 Folia 页面的人都能读到这组凭据。建议在 Navidrome 里单独建一个账号给 Folia 用。
+> 區域網裡能開啟 Folia 頁面的人都能讀到這組憑據。建議在 Navidrome 裡單獨建一個帳號給 Folia 用。
 
-## 接入额外的音源后端
+## 接入額外的音源後端
 
-网页版只带构建时编进去的几家平台，不跑模组。别的平台可以由它的维护者提供一个后端镜像，部署者把它加进这套堆栈，
-gateway 反代它，网页启动时加载它提供的外部网页音源模块（接口见仓库的 `docs/folium/web-sources.md`）。
+網頁版只帶建置時編進去的幾家平臺，不跑模組。別的平臺可以由它的維護者提供一個後端映象，部署者把它加進這套堆疊，
+gateway 反代它，網頁啟動時載入它提供的外部網頁音源模組（介面見儲存庫的 `docs/folium/web-sources.md`）。
 
-约定：后端容器在自己的 `/_folia/web.mjs` 提供这个模块（`Content-Type` 是 JavaScript），其余路径是模块要请求的接口。
+約定：後端容器在自己的 `/_folia/web.mjs` 提供這個模組（`Content-Type` 是 JavaScript），其餘路徑是模組要請求的介面。
 
-`FOLIA_EXTRA_SOURCES` 写 `<id>=<上游>`，多项用逗号分隔：
+`FOLIA_EXTRA_SOURCES` 寫 `<id>=<上游>`，多項用逗號分隔：
 
-- `<id>`：小写字母开头，只含字母和数字，最长 32 个字符。它是 gateway 上的路径前缀 `/<id>/`，不能是 `kugou`、`qq`、`api`、`healthz`、`assets`，也不能和网页静态文件的顶层文件或目录同名。它不是音源的 id，音源 id 由模块的清单决定。
-- `<上游>`：`http://主机[:端口]` 或 `https://主机[:端口]`，不带路径和结尾斜杠。主机通常写 compose 服务名；也可以是别的机器，gateway 转发时把 `Host` 和 TLS 的 SNI 设成这个上游自己的主机名。
+- `<id>`：小寫字母開頭，只含字母和數字，最長 32 個字元。它是 gateway 上的路徑字首 `/<id>/`，不能是 `kugou`、`qq`、`api`、`healthz`、`assets`，也不能和網頁靜態檔案的頂層檔案或目錄同名。它不是音源的 id，音源 id 由模組的清單決定。
+- `<上游>`：`http://主機[:連接埠]` 或 `https://主機[:連接埠]`，不含路徑與結尾斜線。主機通常填入 compose 服務名；也可以是別的機器，gateway 轉發時把 `Host` 和 TLS 的 SNI 設成這個上游自己的主機名。
 
-每一项让 gateway：
+每一項讓 gateway：
 
-- 加一段 `location /<id>/`，反代到 `<上游>/`，头部处理和 `/kugou/` 一样（大 `Set-Cookie` 先缓冲再藏掉，转发 `Host`、`X-Forwarded-*`）；
-- 在 `/runtime-config.js` 里登记 `{module:"/<id>/_folia/web.mjs",apiBase:"/<id>"}`，网页启动时加载这个模块，请求发到 `/<id>/…`。
+- 加一段 `location /<id>/`，反代到 `<上游>/`，頭部處理和 `/kugou/` 一樣（大 `Set-Cookie` 先緩衝再藏掉，轉發 `Host`、`X-Forwarded-*`）；
+- 在 `/runtime-config.js` 裡登記 `{module:"/<id>/_folia/web.mjs",apiBase:"/<id>"}`，網頁啟動時載入這個模組，請求發到 `/<id>/…`。
 
-任何一项格式不对，gateway 拒绝启动并在日志里说明是哪一项。
+任何一項格式不對，gateway 拒絕啟動並在日誌裡說明是哪一項。
 
-服务本身写在一个覆盖文件里，和 `compose.yaml` 放在同一目录。例如 `compose.demo.yaml`：
+服務本身寫在一個覆蓋檔案裡，和 `compose.yaml` 放在同一目錄。例如 `compose.demo.yaml`：
 
 ```yaml
 services:
@@ -175,14 +175,14 @@ services:
     tmpfs:
       - /tmp
     healthcheck:
-      # 按镜像里有的工具写（这里假设有 wget）
+      # 按映象裡有的工具寫（這裡假設有 wget）
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/_folia/web.mjs"]
       interval: 20s
       timeout: 5s
       retries: 15
     networks:
-      - folia-internal   # gateway 经这个网络找到它
-      - folia-egress     # 后端要访问外网时才加
+      - folia-internal   # gateway 經這個網路找到它
+      - folia-egress     # 後端要訪問外網時才加
     security_opt:
       - no-new-privileges:true
 
@@ -198,25 +198,25 @@ services:
 FOLIA_EXTRA_SOURCES=demo=http://demo-api:3000
 ```
 
-启动时带上覆盖文件（以后每次 `pull`、`up` 都要带）：
+啟動時帶上覆蓋檔案（以後每次 `pull`、`up` 都要帶）：
 
 ```bash
 docker compose -f compose.yaml -f compose.demo.yaml up -d --wait
 ```
 
-- gateway 要等它健康再启动（上面的 `depends_on`）：nginx 启动时解析上游主机名，解析不到就起不来。
-- 外部模块在页面里运行，和网页本身同样能读写这个页面的 localStorage（包括其他平台的登录态），只接入你信任的镜像。
-  网页里没有让用户自己填模块地址的入口，只有部署者能配置。
-- 模块声明的音源 id 和网页版自带的平台重复时，网页会拒绝加载它（浏览器控制台里有 `[ExternalWebSources]` 开头的一行）。
+- gateway 要等它健康再啟動（上面的 `depends_on`）：nginx 啟動時解析上游主機名，解析不到就起不來。
+- 外部模組在頁面裡執行，和網頁本身同樣能讀寫這個頁面的 localStorage（包括其他平臺的登入態），只接入您信任的映象。
+  網頁裡沒有讓使用者自己填模組地址的入口，只有部署者能配置。
+- 模組宣告的音源 id 和網頁版自帶的平臺重複時，網頁會拒絕載入它（瀏覽器控制台裡有 `[ExternalWebSources]` 開頭的一行）。
 
-### 网易云
+### 網易雲
 
-网易云不再随 Folia 发布：这套堆栈里没有网易云的服务和镜像，gateway 也不再有 `/netease/`。要在网页版里用网易云，
-接一个提供 Folia 外部网页音源模块的网易云后端进来。
+網易雲不再隨 Folia 釋出：這套堆疊裡沒有網易雲的服務和映象，gateway 也不再有 `/netease/`。要在網頁版裡用網易雲，
+接一個提供 Folia 外部網頁音源模組的網易雲後端進來。
 
-推荐用社区模组 [folium-netease](https://github.com/irtrdr/folium-netease)：它是第三方维护的（不是 Folia 官方项目，问题请到它的仓库反馈），
-同一个仓库同时发桌面版的模组包和 Docker 镜像 `ghcr.io/irtrdr/folium-netease-api`（网易云 API 服务，另在 `/_folia/web.mjs` 提供网页模块），
-还带一份现成的覆盖文件 `docker/compose.netease.yaml`，照上一节的约定写好了服务和 gateway 的配置：
+推薦用社群模組 [folium-netease](https://github.com/irtrdr/folium-netease)：它是第三方維護的（不是 Folia 官方專案，問題請到它的儲存庫意見回饋），
+同一個儲存庫同時發桌面版的模組包和 Docker 映象 `ghcr.io/irtrdr/folium-netease-api`（網易雲 API 服務，另在 `/_folia/web.mjs` 提供網頁模組），
+還帶一份現成的覆蓋檔案 `docker/compose.netease.yaml`，照上一節的約定寫好了服務和 gateway 的配置：
 
 ```bash
 curl -fL \
@@ -226,46 +226,46 @@ docker compose -f compose.yaml -f compose.netease.yaml pull
 docker compose -f compose.yaml -f compose.netease.yaml up -d --wait
 ```
 
-- 以后每次 `pull`、`up` 都带上这个覆盖文件。
-- 它在 gateway 的 `environment` 里直接写了 `FOLIA_EXTRA_SOURCES: netease=http://netease-api:3000`，会盖掉 `.env` 里的值。
-  还接了别的音源后端时，把它们一起写进覆盖文件里的这一行（逗号隔开），不要只写在 `.env` 里。
-- 镜像版本由 `.env` 里的 `FOLIUM_NETEASE_VERSION` 决定，不写是 `latest`；要钉版本就写它 Release 的版本号。
-- 它把 `.env` 里的 `FOLIA_FORWARD_CLIENT_IP` 和 `ENABLE_GENERAL_UNBLOCK`（网易云 API 的通用解锁，默认 `false`）传给网易云容器，
-  含义和以前栈里自带网易云时一样。
+- 以后每次 `pull`、`up` 都帶上這個覆蓋檔案。
+- 它在 gateway 的 `environment` 裡直接寫了 `FOLIA_EXTRA_SOURCES: netease=http://netease-api:3000`，會蓋掉 `.env` 里的值。
+  還接了別的音源後端時，把它們一起寫進覆蓋檔案裡的這一行（逗號隔開），不要只寫在 `.env` 里。
+- 映象版本由 `.env` 里的 `FOLIUM_NETEASE_VERSION` 決定，不寫是 `latest`；要釘版本就寫它 Release 的版本號。
+- 它把 `.env` 里的 `FOLIA_FORWARD_CLIENT_IP` 和 `ENABLE_GENERAL_UNBLOCK`（網易雲 API 的通用解鎖，預設 `false`）傳給網易雲容器，
+  含義和以前棧裡自帶網易雲時一樣。
 
-不用它、换别的网易云后端镜像时，按上一节自己写覆盖文件：服务名、镜像和端口换成那个镜像的，`FOLIA_EXTRA_SOURCES` 写
-`netease=http://<服务名>:<端口>`（前缀可以就叫 `netease`，网页版已经不带这个平台，不会冲突）。
+不用它、換別的網易雲後端映象時，按上一節自己寫覆蓋檔案：服務名、映象和埠換成那個映象的，`FOLIA_EXTRA_SOURCES` 寫
+`netease=http://<服務名>:<連接埠>`（字首可以就叫 `netease`，網頁版已經不帶這個平臺，不會衝突）。
 
-网页里网易云的登录状态能不能接着用，取决于你接进来的那个模块。桌面版不用这些：在模组市场安装网易云的社区音源模组即可。
+網頁裡網易雲的登入狀態能不能接著用，取決於您接進來的那個模組。桌面版不用這些：在模組市場安裝網易雲的社群音源模組即可。
 
-### 从带网易云的旧版本升级
+### 從帶網易雲的舊版本升級
 
-Docker 1.3.x 及更早的堆栈自带 `netease-api`。升级到不带它的版本时：
+Docker 1.3.x 及更早的堆疊自帶 `netease-api`。升級到不帶它的版本時：
 
-1. **重新下载 `compose.yaml`**（命令同[快速启动](#快速启动)）。旧的 `compose.yaml` 还引用 `folia-netease-api` 镜像，
-   这个镜像已经不再发布新版本。
-2. `.env` 里加上 `FOLIA_EXTRA_SOURCES=`（可以对照新的 `.env.example`）；不打算接回网易云时，`ENABLE_GENERAL_UNBLOCK` 可以删掉，
-   用上面的 folium-netease 覆盖文件时它仍然有用。
-3. 要接回网易云，照上面下载覆盖文件；不接就跳过。
-4. 拉取并启动，同时清掉旧的 `netease-api` 容器（新的 `compose.yaml` 里已经没有这个服务）：
+1. **重新下載 `compose.yaml`**（命令同[快速啟動](#快速啟動)）。舊的 `compose.yaml` 還引用 `folia-netease-api` 映象，
+   這個映象已經不再發布新版本。
+2. `.env` 里加上 `FOLIA_EXTRA_SOURCES=`（可以對照新的 `.env.example`）；不打算接回網易雲時，`ENABLE_GENERAL_UNBLOCK` 可以刪掉，
+   用上面的 folium-netease 覆蓋檔案時它仍然有用。
+3. 要接回網易雲，照上面下載覆蓋檔案；不接就跳過。
+4. 拉取並啟動，同時清掉舊的 `netease-api` 容器（新的 `compose.yaml` 裡已經沒有這個服務）：
 
    ```bash
    docker compose pull
    docker compose up -d --wait --remove-orphans
    ```
 
-   用覆盖文件时两条命令都加上 `-f compose.yaml -f compose.netease.yaml`。
+   用覆蓋檔案時兩條命令都加上 `-f compose.yaml -f compose.netease.yaml`。
 
-## 匿名歌词保底
+## 匿名歌詞保底
 
-某个平台没有音源（比如没接网易云）或用不了时，网页自己匿名去平台网页接口取歌词、歌曲信息和副歌，只用于歌词匹配和本地歌、Navidrome 歌的
-信息匹配，不搜歌、不放歌、不登录：发出的是歌名、歌手、时长（酷狗找歌词时带上）和平台的歌曲 id。请求经 gateway 的 `/api/lyric-proxy`（地址上带 `use=fallback`）交给 backend，
-backend 只放行 `shared/lyricFallbackHosts.mjs` 列出的接口，页面带来的 cookie 不转给平台。不用 `FOLIA_EXTRA_SOURCES`，也不需要额外的容器。
-用户可以在网页的「设置 → 歌词」或命令面板里用「匿名歌词与信息保底」整个关掉；Docker 镜像和桌面版一样带三家：网易云、QQ 音乐、酷狗
-（官方公共网页站只带后两家，见 [外部网页音源模块](../../docs/folium/web-sources.md) 的第 4 节）。
+某個平臺沒有音源（比如沒接網易雲）或用不了時，網頁自己匿名去平臺網頁介面取歌詞、歌曲資訊和副歌，只用於歌詞匹配和本地歌、Navidrome 歌的
+資訊匹配，不搜歌、不放歌、不登入：發出的是歌名、歌手、時長（酷狗找歌詞時帶上）和平臺的歌曲 id。請求經 gateway 的 `/api/lyric-proxy`（地址上帶 `use=fallback`）交給 backend，
+backend 只放行 `shared/lyricFallbackHosts.mjs` 列出的介面，頁面帶來的 cookie 不轉給平臺。不用 `FOLIA_EXTRA_SOURCES`，也不需要額外的容器。
+使用者可以在網頁的「設定 → 歌詞」或命令面板裡用「匿名歌詞與資訊保底」整個關掉；Docker 映象和桌面版一樣帶三家：網易雲、QQ 音樂、酷狗
+（官方公共網頁站只帶後兩家，見 [外部網頁音源模組](../../docs/folium/web-sources.md) 的第 4 節）。
 
-只想带其中几家（例如不让这台机器去问网易云）：backend 的中转读容器环境变量 `FOLIA_LYRIC_FALLBACK_PLATFORMS`（逗号隔开的
-`netease`、`qq`、`kugou`；设成空是一家都不放；不设是三家都放）。`compose.yaml` 没有把它从 `.env` 传进去，用一个覆盖文件设，
+只想帶其中幾家（例如不讓這臺機器去問網易雲）：backend 的中轉讀容器環境變數 `FOLIA_LYRIC_FALLBACK_PLATFORMS`（逗號隔開的
+`netease`、`qq`、`kugou`；設成空是一家都不放；不設是三家都放）。`compose.yaml` 沒有把它從 `.env` 傳進去，用一個覆蓋檔案設，
 例如 `compose.lyric-fallback.yaml`：
 
 ```yaml
@@ -279,31 +279,31 @@ services:
 docker compose -f compose.yaml -f compose.lyric-fallback.yaml up -d --wait
 ```
 
-以后每次 `pull`、`up` 都带上这个覆盖文件。中转从此拒绝没列出的那家，不会有请求到那家平台。页面里编进去的仍是三家（镜像构建时定的）：
-没放行的那家网页照样会去问（歌词页照样给它标「匿名」），每次都被中转拒绝、拿不到结果。
+以后每次 `pull`、`up` 都帶上這個覆蓋檔案。中轉從此拒絕沒列出的那家，不會有請求到那家平臺。頁面裡編進去的仍是三家（映象建置時定的）：
+沒放行的那家網頁照樣會去問（歌詞頁照樣給它標「匿名」），每次都被中轉拒絕、拿不到結果。
 
-## HTTPS 与浏览器安全上下文
+## HTTPS 與瀏覽器安全上下文
 
-`http://NAS-IP:18080` 可以使用在线搜索、播放、歌词与大部分可视化，但局域网 IP 上的普通 HTTP 不属于浏览器安全上下文。以下能力会不可用或降级：
+`http://NAS-IP:18080` 可以使用線上搜尋、播放、歌詞與大部分視覺化，但區域網 IP 上的普通 HTTP 不屬於瀏覽器安全上下文。以下能力會不可用或降級：
 
-- File System Access API：本地音乐目录导入、重扫和恢复授权不可用。
-- Service Worker / PWA：不能可靠安装或离线运行。
-- OPFS：封面二进制持久缓存降级。
-- 音频设备枚举和输出设备选择不可用。
-- 标准 Clipboard API 不可用，只有实现旧式回退的复制入口仍可能工作。
+- File System Access API：本機音樂目錄匯入、重掃和恢復授權不可用。
+- Service Worker / PWA：不能可靠安裝或離線執行。
+- OPFS：封面二進位制持久快取降級。
+- 音訊裝置列舉和輸出裝置選擇不可用。
+- 標準 Clipboard API 不可用，只有實現舊式回退的複製入口仍可能工作。
 
-HTTP 与 HTTPS 是不同 origin。改用 HTTPS 后，HTTP 下的 IndexedDB、登录态、设置和本地曲库索引不会自动迁移。
+HTTP 與 HTTPS 是不同 origin。改用 HTTPS 后，HTTP 下的 IndexedDB、登入態、設定和本地曲庫索引不會自動遷移。
 
-正式使用本地音乐时，推荐让 NAS 现有反向代理终止 HTTPS：
+正式使用本機音樂時，推薦讓 NAS 現有反向代理終止 HTTPS：
 
 ```text
 https://folia.example.com/  ->  http://127.0.0.1:18080
 https://sync.example.com/   ->  http://127.0.0.1:13000
 ```
 
-证书必须具有浏览器信任的完整合法证书链。未在客户端安装根证书的自签名证书仍不属于可信安全上下文。建议使用独立根域/子域，不支持将应用挂载在 `/folia/` 子路径。
+證書必須具有瀏覽器信任的完整合法證書鏈。未在客戶端安裝根證書的自簽名證書仍不屬於可信安全上下文。建議使用獨立根域/子域，不支援將應用掛載在 `/folia/` 子路徑。
 
-反向代理应传递：
+反向代理應傳遞：
 
 ```text
 Host
@@ -312,11 +312,11 @@ X-Forwarded-Proto: https
 X-Forwarded-For
 ```
 
-同时把 HTTP 请求重定向到 HTTPS。反向代理在 NAS 宿主机运行时，可将 `FOLIA_HTTP_BIND` 和 `FOLIA_SYNC_BIND` 改为 `127.0.0.1`，避免绕过代理；若反向代理本身位于 Docker，请按 NAS 平台要求连接代理网络或通过受防火墙保护的宿主机端口访问。
+同時把 HTTP 請求重定向到 HTTPS。反向代理在 NAS 宿主機執行時，可將 `FOLIA_HTTP_BIND` 和 `FOLIA_SYNC_BIND` 改為 `127.0.0.1`，避免繞過代理；若反向代理本身位於 Docker，請按 NAS 平臺要求連線代理網路或通過受防火牆保護的宿主機埠訪問。
 
-File System Access API 还取决于浏览器支持；当前应使用桌面版 Chromium 系浏览器。HTTPS 本身不会让 Firefox 或不支持该 API 的 Safari 获得目录选择能力。
+File System Access API 還取決於瀏覽器支援；當前應使用桌面版 Chromium 系瀏覽器。HTTPS 本身不會讓 Firefox 或不支援該 API 的 Safari 獲得目錄選擇能力。
 
-## 更新、回滚和维护
+## 更新、回滾和維護
 
 更新到 `.env` 指定版本：
 
@@ -325,9 +325,9 @@ docker compose pull
 docker compose up -d
 ```
 
-模板默认使用 `latest`，但 Docker 不会自动拉取更新，仍需执行上述 `pull` 命令。回滚时在 `.env` 中加入 `FOLIA_STACK_VERSION` 或 `FOLIA_SYNC_VERSION`，将其设为先前的 `A.B.C` 标签，再重复以上命令。需要严格复现部署时也可以显式固定版本。
+模板預設使用 `latest`，但 Docker 不會自動拉取更新，仍需執行上述 `pull` 命令。回滾時在 `.env` 中加入 `FOLIA_STACK_VERSION` 或 `FOLIA_SYNC_VERSION`，將其設為先前的 `A.B.C` 標籤，再重複以上命令。需要嚴格復現部署時也可以顯式固定版本。
 
-数据库位于 `FOLIA_SYNC_DATA_DIR`。备份前可停止 Sync Server：
+資料庫位於 `FOLIA_SYNC_DATA_DIR`。備份前可停止 Sync Server：
 
 ```bash
 docker compose stop sync-server
@@ -335,7 +335,7 @@ tar -czf folia-sync-backup.tar.gz ./data/sync
 docker compose start sync-server
 ```
 
-常用诊断：
+常用診斷：
 
 ```bash
 docker compose ps
@@ -346,13 +346,13 @@ curl http://127.0.0.1:18080/qq/login/status
 curl http://127.0.0.1:13000/health
 ```
 
-若只开发或运行 Sync Server，可在仓库根目录执行：
+若只開發或執行 Sync Server，可在儲存庫根目錄執行：
 
 ```bash
 docker compose -f deploy/docker/compose.sync.yaml up -d --build
 ```
 
-## 本地镜像验证
+## 本地映象驗證
 
 ```bash
 FOLIA_IMAGE_NAMESPACE=folia-local SYNC_TOKEN=docker-check-token \

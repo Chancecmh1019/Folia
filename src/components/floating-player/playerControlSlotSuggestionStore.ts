@@ -5,15 +5,15 @@ import { isPlayerControlSlotActionId } from '../../types/playerControlSlots';
 import { playerControlSlotActionForCommand, type PlayerControlSlotActionId } from './playerControlSlotActions';
 
 // src/components/floating-player/playerControlSlotSuggestionStore.ts
-// 「把常用的命令放到进度条上？」的一次性提议。
+// 「把常用的命令放到進度條上？」的一次性提議。
 //
-// 命令面板每成功用一次命令就报一次它的使用频次（commandFrequency 的衰减计数）；能放进槽位、
-// 又不在槽位里、用到了门槛次数、以前没提过的，就记成待提议。每个动作一辈子只提一次：
-// 提示真正出现在胶囊上方的那一刻才记下，胶囊不在场时攒着的提议不算提过。
+// 命令面板每成功用一次命令就報一次它的使用頻次（commandFrequency 的衰減計數）；能放進槽位、
+// 又不在槽位裡、用到了門檻次數、以前沒提過的，就記成待提議。每個動作一輩子只提一次：
+// 提示真正出現在膠囊上方的那一刻才記下，膠囊不在場時攢著的提議不算提過。
 
 export const PLAYER_CONTROL_SLOT_SUGGESTION_STORAGE_KEY = 'player_control_slot_suggestions_offered_v1';
 
-/** 衰减后的使用次数到这里才提议：用过一两次的命令不值得占槽位。 */
+/** 衰減後的使用次數到這裡才提議：用過一兩次的命令不值得佔槽位。 */
 export const PLAYER_CONTROL_SLOT_SUGGESTION_MIN_USES = 5;
 
 export type PlayerControlSlotSuggestionInput = {
@@ -23,7 +23,7 @@ export type PlayerControlSlotSuggestionInput = {
     offered: readonly PlayerControlSlotActionId[];
 };
 
-/** 这次使用该不该变成一条提议；该的话返回要提议的槽位动作。 */
+/** 這次使用該不該變成一條提議；該的話返回要提議的槽位動作。 */
 export const resolvePlayerControlSlotSuggestion = ({
     commandId,
     useCount,
@@ -47,11 +47,11 @@ const readOffered = (): PlayerControlSlotActionId[] => {
 };
 
 type PlayerControlSlotSuggestionState = {
-    /** 等着出现在胶囊上方的提议。 */
+    /** 等著出現在膠囊上方的提議。 */
     pending: PlayerControlSlotActionId | null;
     offered: PlayerControlSlotActionId[];
     noteCommandUse: (commandId: string, useCount: number) => void;
-    /** 提示已经画出来了：从此不再提这个动作。 */
+    /** 提示已經畫出來了：從此不再提這個動作。 */
     markShown: (actionId: PlayerControlSlotActionId) => void;
     dismiss: () => void;
 };
@@ -64,7 +64,7 @@ export const usePlayerControlSlotSuggestionStore = create<PlayerControlSlotSugge
         const actionId = resolvePlayerControlSlotSuggestion({
             commandId,
             useCount,
-            // 已经摆在浮岛上的也不提：它已经在胶囊上了。
+            // 已經擺在浮島上的也不提：它已經在膠囊上了。
             slots: [playerControlSlotPrimary, playerControlSlotSecondary, ...playerCapsuleIsland],
             offered: get().offered,
         });

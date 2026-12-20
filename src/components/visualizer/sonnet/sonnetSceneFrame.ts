@@ -9,7 +9,7 @@ import {
 import type { SceneView } from './sonnetSceneBuilder';
 
 // src/components/visualizer/sonnet/sonnetSceneFrame.ts
-// 段落场景级的逐帧决策（纯函数）：场景内哪个 shot 可见，以及这一帧用 shot 转场还是段落入场 / 出场转场。
+// 段落場景級的逐幀決策（純函式）：場景內哪個 shot 可見，以及這一幀用 shot 轉場還是段落入場 / 出場轉場。
 
 /** Strictly determine the single active shot within this scene to avoid intra-scene residues. */
 export const findSonnetActiveShotIndex = (scene: SceneView, time: number) => {

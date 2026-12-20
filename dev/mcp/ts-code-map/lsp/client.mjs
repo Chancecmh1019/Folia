@@ -7,7 +7,7 @@ import { resolveTsgoExe } from './exePath.mjs';
 
 const REQUEST_TIMEOUT_MS = 30_000;
 const MAX_OPEN_DOCS = 40;
-/** 没有任何 didOpen 之前 workspace/symbol 恒返回 []，启动时必须先拿一个文件把 project 拉起来。 */
+/** 沒有任何 didOpen 之前 workspace/symbol 恆返回 []，啟動時必須先拿一個檔案把 project 拉起來。 */
 const SEED_FILES = ['src/types.ts', 'src/App.tsx', 'index.ts'];
 
 const languageIdFor = file =>
@@ -23,7 +23,7 @@ export class TsgoClient {
         this.buffer = Buffer.alloc(0);
         this.nextId = 0;
         this.pending = new Map();
-        /** relPath -> { version, mtimeMs } —— agent 边查边改，靠 mtime 决定是否重推全文。 */
+        /** relPath -> { version, mtimeMs } —— agent 邊查邊改，靠 mtime 決定是否重推全文。 */
         this.open = new Map();
         this.starting = null;
     }
@@ -80,7 +80,7 @@ export class TsgoClient {
         this.notify('initialized', {});
 
         const seed = SEED_FILES.find(f => fs.existsSync(path.join(this.root, f)));
-        // 直接同步文档，不能走 ensureOpen —— 那个会 await start()，而我们就在 start() 里。
+        // 直接同步文件，不能走 ensureOpen —— 那個會 await start()，而我們就在 start() 裡。
         if (seed) this.#syncDoc(seed);
     }
 
@@ -103,14 +103,14 @@ export class TsgoClient {
             try {
                 this.#dispatch(JSON.parse(body));
             } catch {
-                /* 单条消息解析失败不该拖垮整个连接 */
+                /* 單條訊息解析失敗不該拖垮整個連線 */
             }
         }
     }
 
     #dispatch(msg) {
-        // 服务端会在 initialized 之后反过来请求 workspace/configuration 和
-        // client/registerCapability。不应答的话它会一直等，后续所有请求全部挂死。
+        // 服務端會在 initialized 之後反過來請求 workspace/configuration 和
+        // client/registerCapability。不應答的話它會一直等，後續所有請求全部掛死。
         if (msg.method && msg.id !== undefined) {
             const result = msg.method === 'workspace/configuration'
                 ? (msg.params?.items ?? []).map(() => null)
@@ -148,13 +148,13 @@ export class TsgoClient {
         this.#send({ jsonrpc: '2.0', method, params });
     }
 
-    /** 保证文件在服务端是最新的；mtime 变了就整篇重推，没变就什么都不做。 */
+    /** 保證檔案在服務端是最新的；mtime 變了就整篇重推，沒變就什麼都不做。 */
     async ensureOpen(relPath) {
         await this.start();
         return this.#syncDoc(relPath);
     }
 
-    /** ensureOpen 的实体，不 await start()，好让 #boot 能直接调用它推种子文件。 */
+    /** ensureOpen 的實體，不 await start()，好讓 #boot 能直接呼叫它推種子檔案。 */
     #syncDoc(relPath) {
         const abs = path.resolve(this.root, relPath);
         const stat = fs.statSync(abs);
@@ -163,7 +163,7 @@ export class TsgoClient {
 
         if (tracked && tracked.mtimeMs === stat.mtimeMs) {
             this.open.delete(relPath);
-            this.open.set(relPath, tracked); // 触碰一下，维持 LRU 顺序
+            this.open.set(relPath, tracked); // 觸碰一下，維持 LRU 順序
             return uri;
         }
 
@@ -195,15 +195,15 @@ export class TsgoClient {
     }
 
     /**
-     * tsgo 会捕获 SIGTERM 等 LSP 的 exit 通知，光 kill() 会留下孤儿进程（实测跑完一次
-     * 之后它还在，占着 ~19MB）。所以先按协议发 exit，再直接 SIGKILL 兜底。
+     * tsgo 會捕獲 SIGTERM 等 LSP 的 exit 通知，光 kill() 會留下孤兒程序（實測跑完一次
+     * 之後它還在，佔著 ~19MB）。所以先按協議發 exit，再直接 SIGKILL 兜底。
      */
     dispose() {
         if (!this.proc || this.proc.killed) return;
         try {
             this.notify('exit', undefined);
         } catch {
-            /* stdin 可能已经关了，忽略 */
+            /* stdin 可能已經關了，忽略 */
         }
         this.proc.kill('SIGKILL');
     }

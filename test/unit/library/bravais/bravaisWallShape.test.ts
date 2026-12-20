@@ -71,7 +71,7 @@ describe('bravais explore shape', () => {
             const slots = shape.blockSlots(column + origin.column, row + origin.row);
             const dx = origin.column * EXPLORE_BLOCK_SIZE.width;
             const dy = origin.row * EXPLORE_BLOCK_SIZE.height;
-            // 座位 i 是 slot i，标题是最后一个。
+            // 座位 i 是 slot i，標題是最後一個。
             expect(slots).toHaveLength(posters.length + 1);
             for (const poster of posters) {
                 const slot = slots[poster.cellSlot];
@@ -105,7 +105,7 @@ describe('bravais explore shape', () => {
         expect(grown![1].width).toBe(6 * pitch - BRAVAIS_METRICS.gap);
         expect(grown!.at(-1)).toEqual(resting.at(-1));
         expect(shape.grownBlock(0, 0, resting.length - 1)).toBeNull();
-        // 长大的座位与其余座位都还在这块地里（不伸进街）。
+        // 長大的座位與其餘座位都還在這塊地裡（不伸進街）。
         const lot = { right: 12 * pitch - BRAVAIS_METRICS.gap, bottom: 8 * pitch - BRAVAIS_METRICS.gap };
         for (const slot of grown!) {
             expect(slot.x).toBeGreaterThanOrEqual(0);
@@ -154,7 +154,7 @@ describe('bravais explore shape', () => {
         expect(isGrownExploreShape(before, createExploreShape(SECTIONS, { column: 0, row: 0 }))).toBe(false);
         expect(isGrownExploreShape(createExploreShape([SECTIONS[1], SECTIONS[0]], { column: 1, row: 0 }), after)).toBe(false);
         expect(isGrownExploreShape(BRAVAIS_BLOCK_SHAPE, after)).toBe(false);
-        // 原点那一列的前几块地不变：磁贴的挂载身份一样，矩形也一样。
+        // 原點那一列的前幾塊地不變：磁貼的掛載身份一樣，矩形也一樣。
         for (const row of [0, 1]) {
             expect(after.blockKey(1, row)).toBe(before.blockKey(1, row));
             expect(after.blockSlots(1, row)).toEqual(before.blockSlots(1, row));
@@ -164,7 +164,7 @@ describe('bravais explore shape', () => {
 
     it('moves a start key off the previous wall once, and takes a remembered one as it is', () => {
         const explore = { kind: 'explore' as const, sections: SECTIONS, headings: [] };
-        // 记忆已经搬到这一层的形状上：照用（以前又按旧形状搬一次，探索地上没有第 11 个座位，起点丢了）。
+        // 記憶已經搬到這一層的形狀上：照用（以前又按舊形狀搬一次，探索地上沒有第 11 個座位，起點丟了）。
         const fromExplore = createExploreShape(SECTIONS, { column: 0, row: 0 });
         expect(shapeSlotFromKey(fromExplore, '0,0,11')).toBeNull();
         expect(resolveShiftStart({ remembered: '0,0,11' }, fromExplore, undefined)).toEqual({
@@ -172,7 +172,7 @@ describe('bravais explore shape', () => {
             slot: shapeSlotFromKey(BRAVAIS_BLOCK_SHAPE, '0,0,11'),
         });
         expect(resolveShiftStart({ remembered: '1,0,0' }, BRAVAIS_BLOCK_SHAPE, explore).key).toBe('1,0,0');
-        // 旧墙上的 slot：搬到新形状上，翻牌从它在旧墙上的位置开始。
+        // 舊牆上的 slot：搬到新形狀上，翻牌從它在舊牆上的位置開始。
         const moved = resolveShiftStart({ onPrevious: '2,1,3' }, BRAVAIS_BLOCK_SHAPE, explore);
         expect(moved.key).toBe(moveStartSlotKey('2,1,3', BRAVAIS_BLOCK_SHAPE, resolveLayerShape(explore, null)));
         expect(moved.slot).toEqual(shapeSlotFromKey(BRAVAIS_BLOCK_SHAPE, '2,1,3'));
@@ -197,9 +197,9 @@ describe('bravais explore shape', () => {
         expect(remounted.length).toBeGreaterThan(0);
         expect(new Set(kept.map(slot => slot.column))).toEqual(new Set([1]));
         expect(kept.every(slot => before.shape.blockKey(slot.column, slot.row) === same.shape.blockKey(slot.column, slot.row))).toBe(true);
-        // 条目没变：留在原地的磁贴都不翻。
+        // 條目沒變：留在原地的磁貼都不翻。
         expect(diffDisplays(before, same, kept).filter(change => change.from !== change.to)).toEqual([]);
-        // 同一序号换了别的条目：只有那一张要翻。
+        // 同一序號換了別的條目：只有那一張要翻。
         const target = kept.find(slot => resolveSlotItem(before, slot))!;
         const index = before.shape.entryAt!(target)!;
         const changed = createBravaisDisplay(layerWith(SECTIONS, items.map((entry, at) => (at === index ? item(1000) : entry))), '1,0,0');

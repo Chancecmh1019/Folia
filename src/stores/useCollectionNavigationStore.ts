@@ -8,11 +8,11 @@ import { collectionKey } from '../library/core/collection/collectionIdentity';
 import { resolveCollectionPush, type CollectionPushDecision } from '../library/core/collection/collectionNavigation';
 
 // src/stores/useCollectionNavigationStore.ts
-// 集合的导航栈（根集合从哪里打开、压了几层）。弹栈有两条路：应用内返回（宿主先让 suite 安排转场，再走历史后退）
-// 与浏览器后退（popstate 直接恢复历史里的栈）。后者绕过宿主，所以弹栈在这里有一个「将要弹栈」的通知
-// （notifyCollectionPop）：历史后退与没有历史记录时的返回在改 store 之前调用它，宿主据此让 suite 跑 beforeBack。
-// 另有一个「显式打开了集合」的通知（subscribeCollectionOpen）：openRoot 与 push 压了新一层之后发，历史恢复（restore）不发，
-// 盖在首页上的东西（模组的首页页面）据此让开。
+// 集合的導航棧（根集合從哪裡開啟、壓了幾層）。彈棧有兩條路：應用內返回（宿主先讓 suite 安排轉場，再走歷史後退）
+// 與瀏覽器後退（popstate 直接恢復歷史裡的棧）。後者繞過宿主，所以彈棧在這裡有一個「將要彈棧」的通知
+// （notifyCollectionPop）：歷史後退與沒有歷史記錄時的返回在改 store 之前呼叫它，宿主據此讓 suite 跑 beforeBack。
+// 另有一個「顯式打開了集合」的通知（subscribeCollectionOpen）：openRoot 與 push 壓了新一層之後發，歷史恢復（restore）不發，
+// 蓋在首頁上的東西（模組的首頁頁面）據此讓開。
 
 export type { CollectionNavigationOrigin, CollectionNavigationSnapshot, CollectionPushDecision };
 
@@ -20,9 +20,9 @@ type CollectionNavigationState = {
     snapshot: CollectionNavigationSnapshot | null;
     openRoot: (collection: GridViewCollectionDescriptor, origin: CollectionNavigationOrigin) => CollectionNavigationSnapshot;
     /**
-     * 进入一个集合（N1，规则在 core/collection/collectionNavigation 的 resolveCollectionPush）：只有 push 分支改 store；
-     * back 分支（要进入的正好是上一层）不改 store，由导航层走应用内返回的路径（见 hooks/useAppNavigation）；
-     * noop 什么都不做。
+     * 進入一個集合（N1，規則在 core/collection/collectionNavigation 的 resolveCollectionPush）：只有 push 分支改 store；
+     * back 分支（要進入的正好是上一層）不改 store，由導航層走應用內返回的路徑（見 hooks/useAppNavigation）；
+     * noop 什麼都不做。
      */
     push: (collection: GridViewCollectionDescriptor) => CollectionPushDecision;
     restore: (snapshot: CollectionNavigationSnapshot | null) => void;
@@ -38,16 +38,16 @@ export const useCollectionNavigationStore = create<CollectionNavigationState>((s
         return snapshot;
     },
     push: (collection) => {
-        // 已经在看的那一层不再压一份副本。
+        // 已經在看的那一層不再壓一份副本。
         //
-        // 详情页里的卡片带着「自己所属的那个集合」的入口：专辑详情的曲目卡片有专辑链接、
-        // 歌手页的曲目卡片有歌手链接。它们指的就是当前这一层，照旧压栈的话每点一次就多一层
-        // 一模一样的视图 —— 画面看着没变，返回却要按好几次才退得出去（浏览器历史也一起被塞满）。
-        // 拦在这里而不是各个调用点：所有 push 都经过这一处，漏一条分支就会重现。
+        // 詳情頁裡的卡片帶著「自己所屬的那個集合」的入口：專輯詳情的曲目卡片有專輯連結、
+        // 歌手頁的曲目卡片有歌手鍊接。它們指的就是當前這一層，照舊壓棧的話每點一次就多一層
+        // 一模一樣的檢視 —— 畫面看著沒變，返回卻要按好幾次才退得出去（瀏覽器歷史也一起被塞滿）。
+        // 攔在這裡而不是各個呼叫點：所有 push 都經過這一處，漏一條分支就會重現。
         //
-        // N1 起再折叠紧邻往返：要进入的正好是上一层（歌手 ↔ 专辑来回点）时当作一次返回，而不是再压一层；
-        // 这里只给出决定（back），弹栈由导航层走应用内返回完成（有历史就 history.back()，store 随 popstate 恢复）。
-        // 更早的层照常压栈，栈里可以有重复的集合（为什么不无条件去环见 resolveCollectionPush 所在文件的说明）。
+        // N1 起再摺疊緊鄰往返：要進入的正好是上一層（歌手 ↔ 專輯來回點）時當作一次返回，而不是再壓一層；
+        // 這裡只給出決定（back），彈棧由導航層走應用內返回完成（有歷史就 history.back()，store 隨 popstate 恢復）。
+        // 更早的層照常壓棧，棧裡可以有重複的集合（為什麼不無條件去環見 resolveCollectionPush 所在檔案的說明）。
         const decision = resolveCollectionPush(get().snapshot, collection);
         if (decision.kind === 'push') {
             set({ snapshot: decision.snapshot });
@@ -63,14 +63,14 @@ export const getActiveGridViewCollection = (
     snapshot: CollectionNavigationSnapshot | null,
 ): GridViewCollectionDescriptor | null => snapshot?.stack[snapshot.stack.length - 1] || null;
 
-/** 「显式打开了集合」的监听者：snapshot 是打开之后的快照（store 此刻已经是它）。 */
+/** 「顯式打開了集合」的監聽者：snapshot 是開啟之後的快照（store 此刻已經是它）。 */
 export type CollectionOpenListener = (snapshot: CollectionNavigationSnapshot) => void;
 
 const openListeners = new Set<CollectionOpenListener>();
 
 /**
- * 订阅「显式打开了集合」：openRoot（打开一个根集合：首页、搜索结果、播放页面板……）与 push 真的压了新一层之后通知。
- * 历史恢复（restore：浏览器前进后退、应用内返回）、清空、push 的 back / noop 分支都不通知。返回注销函数。
+ * 訂閱「顯式打開了集合」：openRoot（開啟一個根集合：首頁、搜尋結果、播放頁面板……）與 push 真的壓了新一層之後通知。
+ * 歷史恢復（restore：瀏覽器前進後退、應用內返回）、清空、push 的 back / noop 分支都不通知。返回登出函式。
  */
 export const subscribeCollectionOpen = (listener: CollectionOpenListener): (() => void) => {
     openListeners.add(listener);
@@ -83,12 +83,12 @@ function notifyCollectionOpen(snapshot: CollectionNavigationSnapshot) {
     openListeners.forEach(listener => listener(snapshot));
 }
 
-/** 「将要弹栈」的监听者：from 是弹栈前的快照（store 此刻仍是它），to 是弹完之后的（null 表示整个关掉）。 */
+/** 「將要彈棧」的監聽者：from 是彈棧前的快照（store 此刻仍是它），to 是彈完之後的（null 表示整個關掉）。 */
 export type CollectionPopListener = (from: CollectionNavigationSnapshot, to: CollectionNavigationSnapshot | null) => void;
 
 const popListeners = new Set<CollectionPopListener>();
 
-/** 订阅「将要弹栈」，返回注销函数。 */
+/** 訂閱「將要彈棧」，返回登出函式。 */
 export const subscribeCollectionPop = (listener: CollectionPopListener): (() => void) => {
     popListeners.add(listener);
     return () => {
@@ -97,8 +97,8 @@ export const subscribeCollectionPop = (listener: CollectionPopListener): (() => 
 };
 
 /**
- * to 是不是 from 弹掉若干层之后的样子：整个关掉，或者同一个根、更浅、而且每一层都是原来那一层。
- * 前进（压栈）、换成别的集合、只换视图（栈不变）都不算。
+ * to 是不是 from 彈掉若干層之後的樣子：整個關掉，或者同一個根、更淺、而且每一層都是原來那一層。
+ * 前進（壓棧）、換成別的集合、只換檢視（棧不變）都不算。
  */
 export const isCollectionPop = (
     from: CollectionNavigationSnapshot | null,
@@ -112,8 +112,8 @@ export const isCollectionPop = (
 };
 
 /**
- * 在 store 弹栈之前调用（历史后退的 popstate、没有历史记录时的应用内返回、探针的「浏览器后退」）：
- * 当前快照到 to 是一次弹栈时通知监听者。监听者在 store 还没变的时候运行，界面也还是弹栈前的样子。
+ * 在 store 彈棧之前呼叫（歷史後退的 popstate、沒有歷史記錄時的應用內返回、探針的「瀏覽器後退」）：
+ * 當前快照到 to 是一次彈棧時通知監聽者。監聽者在 store 還沒變的時候執行，介面也還是彈棧前的樣子。
  */
 export const notifyCollectionPop = (to: CollectionNavigationSnapshot | null): void => {
     const from = useCollectionNavigationStore.getState().snapshot;

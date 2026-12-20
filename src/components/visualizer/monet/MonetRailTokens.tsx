@@ -9,7 +9,7 @@ import { buildMonetDisplayTokens, measureMonetGraphemeOffsets, resolveMonetSweep
 import type { PositionedMonetLineEntry } from './monetRailLayout';
 
 // src/components/visualizer/monet/MonetRailTokens.tsx
-// 行内的逐词渲染：按时间着色的 token 与当前行的扫字遮罩 / 填充 / glow。
+// 行內的逐詞渲染：按時間著色的 token 與當前行的掃字遮罩 / 填充 / glow。
 
 /** A clock that never moves, for words whose look does not depend on the time. */
 const STILL_TIME = motionValue(0);

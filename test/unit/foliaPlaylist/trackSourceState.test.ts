@@ -15,8 +15,8 @@ import { foliaPlaylistEntryKeyOf } from '@/library/core/collection/mutations/col
 import { getPlaybackSongKey } from '@/utils/appPlaybackGuards';
 
 // test/unit/foliaPlaylist/trackSourceState.test.ts
-// 聚合歌单里一行歌「现在播不播得了」与来源标签：音源停用 / 没装、Navidrome 没配置时置灰并说明原因；
-// 来源标签只是字，颜色由来源身份算出来。
+// 聚合歌單裡一行歌「現在播不播得了」與來源標籤：音源停用 / 沒裝、Navidrome 沒配置時置灰並說明原因；
+// 來源標籤只是字，顏色由來源身份算出來。
 
 const t = ((key: string) => key) as unknown as TFunction;
 const online = (providerId: string, id: string, patch: Partial<SongResult> = {}): SongResult => ({
@@ -54,11 +54,11 @@ describe('track source state', () => {
         expect(getTrackUnplayableLabel(online('alpha', '1'), t, 'gone')).toBe('');
     });
 
-    it('does not include private uploads as in-app playable but leaves public catalog songs alone', () => {
+    it('allows account uploads and public songs through to the player', () => {
         sources({ ytm: 'on' });
         const song = online('ytm', 'upload00001', { itemKind: 'private-upload' });
-        expect(isTrackShownUnplayable(song)).toBe(true);
-        expect(getTrackUnplayableLabel(song, t, 'gone')).toBe('status.openYtmUpload');
+        expect(isTrackShownUnplayable(song)).toBe(false);
+        expect(getTrackUnplayableLabel(song, t, 'gone')).toBe('');
         expect(isTrackShownUnplayable(online('ytm', 'catalog0001'))).toBe(false);
     });
 

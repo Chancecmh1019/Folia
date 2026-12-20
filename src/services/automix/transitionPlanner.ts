@@ -518,8 +518,8 @@ export const planTransition = (
     // against a first section at 3.02s and a first sung cell measured off the incoming vocal stem at
     // 6.25s. Five to nine seconds of Gasoline's own voice held at zero - and the lyric pane turns the
     // page when the blend STARTS, so the words were already scrolling. The listener's verdict on
-    // seventeen transitions with this ceiling was 「几乎没有感受到任何断点」; on the same album without
-    // it, 「连的特别差」. The transition that motivated the lift is real and is not what the lift bought:
+    // seventeen transitions with this ceiling was 「幾乎沒有感受到任何斷點」; on the same album without
+    // it, 「連的特別差」. The transition that motivated the lift is real and is not what the lift bought:
     // a 25.7s blend capped to 3.6s is a short blend, and short blends are what those seventeen were. The
     // cost of the cap is bounded and dull; the cost of removing it is a muted lead vocal.
     //

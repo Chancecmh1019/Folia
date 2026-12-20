@@ -1,7 +1,7 @@
 
 
 // src/components/visualizer/monet/monetRailMasks.ts
-// 行的遮罩：上下裁切渐隐、超宽 token 行尾一侧渐隐（RTL 行在左缘），以及两者的合成。
+// 行的遮罩：上下裁切漸隱、超寬 token 行尾一側漸隱（RTL 行在左緣），以及兩者的合成。
 
 export const getLineMask = (isClipped: boolean, fadePx: number) => (
     isClipped

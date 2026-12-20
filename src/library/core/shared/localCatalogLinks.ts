@@ -4,17 +4,17 @@ import { buildLocalLibraryIndex, followEntityRedirect, type LocalLibraryIndex } 
 import type { LibraryLocalCatalog } from '../artist/artist.contract';
 
 // src/library/core/shared/localCatalogLinks.ts
-// 本地专辑 / 歌手的 catalog 解析：给一个实体 id（或名字），找到它当前的实体（跟随合并重定向）与它的歌。
-// 原先有三份几乎一样的实现：宿主 GridViewOverlayHost 的 handlePushAlbumCollection / handlePushArtistCollection
-// （嵌套打开）、播放器面板的 createPlayerPanelCollectionEntries（打开正在播放的专辑 / 歌手），以及歌手页自己的
-// 本地分支。成员判定统一为「跟随重定向之后指向这个实体」：合并实体时 mergeEntities 会把归属改写到目标上，
-// 所以与歌手页原来的 `artistEntityIds.includes(id)` 在实际数据上等价，只是对没改写干净的旧数据更宽容。
+// 本地專輯 / 歌手的 catalog 解析：給一個實體 id（或名字），找到它當前的實體（跟隨合併重定向）與它的歌。
+// 原先有三份幾乎一樣的實現：宿主 GridViewOverlayHost 的 handlePushAlbumCollection / handlePushArtistCollection
+// （巢狀開啟）、播放器面板的 createPlayerPanelCollectionEntries（開啟正在播放的專輯 / 歌手），以及歌手頁自己的
+// 本地分支。成員判定統一為「跟隨重定向之後指向這個實體」：合併實體時 mergeEntities 會把歸屬改寫到目標上，
+// 所以與歌手頁原來的 `artistEntityIds.includes(id)` 在實際資料上等價，只是對沒改寫乾淨的舊資料更寬容。
 
 export type LocalCatalogEntityKind = 'album' | 'artist';
 
 type CatalogLike = Pick<LibraryLocalCatalog, 'entities' | 'assignments'>;
 
-/** 要解析的实体：优先按 id（跟随重定向）；id 解析不到时才按名字找一个同类、未被合并的实体。 */
+/** 要解析的實體：優先按 id（跟隨重定向）；id 解析不到時才按名字找一個同類、未被合併的實體。 */
 export type LocalCatalogEntityRef = {
     kind: LocalCatalogEntityKind;
     entityId?: string;
@@ -23,7 +23,7 @@ export type LocalCatalogEntityRef = {
 
 export type LocalCatalogLink = {
     entity: LocalLibraryEntity;
-    /** 这个实体的歌，按 songs 参数的顺序。 */
+    /** 這個實體的歌，按 songs 引數的順序。 */
     songs: LocalSong[];
 };
 
@@ -31,7 +31,7 @@ export const buildLocalCatalogIndex = (catalog: CatalogLike): LocalLibraryIndex 
     buildLocalLibraryIndex(catalog.entities, catalog.assignments)
 );
 
-/** 按 id（跟随重定向）或名字找到当前的实体；类型不符时为 null（按 id 找到了但类型不对，不再按名字兜底）。 */
+/** 按 id（跟隨重定向）或名字找到當前的實體；型別不符時為 null（按 id 找到了但型別不對，不再按名字兜底）。 */
 export const resolveLocalCatalogEntity = (
     catalog: CatalogLike,
     ref: LocalCatalogEntityRef,
@@ -48,7 +48,7 @@ export const resolveLocalCatalogEntity = (
     return entity?.kind === ref.kind ? entity : null;
 };
 
-/** 这个实体名下的歌 id（专辑看 albumEntityId，歌手看 artistEntityIds；都跟随重定向）。 */
+/** 這個實體名下的歌 id（專輯看 albumEntityId，歌手看 artistEntityIds；都跟隨重定向）。 */
 export const resolveLocalEntitySongIds = (
     catalog: CatalogLike,
     entity: LocalLibraryEntity,
@@ -64,7 +64,7 @@ export const resolveLocalEntitySongIds = (
     return new Set(catalog.assignments.filter(owns).map(assignment => assignment.songId));
 };
 
-/** 解析实体并取出它的歌（按 songs 的顺序）；实体不存在时为 null。 */
+/** 解析實體並取出它的歌（按 songs 的順序）；實體不存在時為 null。 */
 export const resolveLocalCatalogLink = (
     catalog: CatalogLike,
     songs: readonly LocalSong[],
@@ -77,7 +77,7 @@ export const resolveLocalCatalogLink = (
     return { entity, songs: songs.filter(song => memberIds.has(song.id)) };
 };
 
-/** 一首本地歌在 catalog 里归属的专辑 / 第一位歌手（未跟随重定向的原始 id，交给 resolveLocalCatalogEntity）。 */
+/** 一首本地歌在 catalog 裡歸屬的專輯 / 第一位歌手（未跟隨重定向的原始 id，交給 resolveLocalCatalogEntity）。 */
 export const resolveLocalSongEntityId = (
     index: LocalLibraryIndex,
     songId: string,

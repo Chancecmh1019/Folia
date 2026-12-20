@@ -25,7 +25,7 @@ export default defineVisualizer({
     labelFallback: 'Cappella',
     previewSeed: 'cappella',
     previewStartOffset: 0,
-    // 群唱：左右交替的对话气泡
+    // 群唱：左右交替的對話氣泡
     glyph: (
         <>
             <rect x="3" y="5" width="12" height="6" rx="3" />

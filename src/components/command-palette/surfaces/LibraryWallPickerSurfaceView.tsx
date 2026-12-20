@@ -6,8 +6,8 @@ import type { CommandPaletteMatch } from '../types';
 import { readLibraryWallPick } from './libraryWallLookSurface';
 
 // src/components/command-palette/surfaces/LibraryWallPickerSurfaceView.tsx
-// bravais 透光两个 picker（档位、每块窗数）共用的列表：与资料库界面 picker 同一个外形（标题栏 + 默认样式的行），
-// 打勾的是当前值。行上的 data-library-wall-pick 是取值（solid / partial / clear 或 1–6）。
+// bravais 透光兩個 picker（檔位、每塊窗數）共用的列表：與資料庫介面 picker 同一個外形（標題欄 + 預設樣式的行），
+// 打勾的是當前值。行上的 data-library-wall-pick 是取值（solid / partial / clear 或 1–6）。
 
 type LibraryWallPickerSurfaceViewProps = {
     matches: CommandPaletteMatch[];

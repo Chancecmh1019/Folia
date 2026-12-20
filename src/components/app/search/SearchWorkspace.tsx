@@ -28,11 +28,11 @@ import ThemedDialog from '../../shared/ThemedDialog';
 import './search.css';
 
 // src/components/app/search/SearchWorkspace.tsx
-// 搜索页：搜索框、来源（当前在线平台、已登录与无需登录的在线平台、有歌时的本地、配好了的 Navidrome，见 searchSources）、
-// 种类（单曲 / 专辑 / 歌单，在线平台搜得到几种就有几种），结果是一张列表；底下压着一幅随种类换站位、换来源时整幅
-// 转一下的至上主义构图（SearchComposition）。选着的来源不再可用时回落到当前平台。
-// 单曲行尾悬停出现的「加入速记簿」「收藏到歌单」直接交给速记簿与应用的歌单选择器（与资料库卡片上的同一对），
-// 速记簿里这一组的出处是「搜索「词」」。
+// 搜尋頁：搜尋框、來源（當前線上平臺、已登入與無需登入的線上平臺、有歌時的本地、配好了的 Navidrome，見 searchSources）、
+// 種類（單曲 / 專輯 / 歌單，線上平臺搜得到幾種就有幾種），結果是一張列表；底下壓著一幅隨種類換站位、換來源時整幅
+// 轉一下的至上主義構圖（SearchComposition）。選著的來源不再可用時回落到當前平臺。
+// 單曲行尾懸停出現的「加入速記簿」「收藏到歌單」直接交給速記簿與應用的歌單選擇器（與資料庫卡片上的同一對），
+// 速記簿裡這一組的出處是「搜尋「詞」」。
 
 const WEB_NOTICE_KEYS: Record<SearchSourceNotice, string> = {
     'backend-missing': 'search.webBackendMissing',
@@ -53,15 +53,15 @@ type SearchWorkspaceProps = {
     onAddTrackToQueue: (track: UnifiedSong) => void;
     onOpenArtist: (track: UnifiedSong, artistName: string, artistId?: MediaId, entityId?: string) => void;
     onOpenAlbum: (track: UnifiedSong, albumName: string, albumId?: MediaId, entityId?: string) => void;
-    /** 打开搜到的一张专辑或一个歌单。 */
+    /** 開啟搜到的一張專輯或一個歌單。 */
     onOpenCollection: (collection: SearchCollectionResult) => void;
     /**
-     * 渲染前把结果重新套上当前的展示数据（本地曲目的歌手 / 专辑实体）。store 里的结果是提交那一刻的快照，
-     * 本地曲库的实体目录在导入后要晚一拍才加载完，那之前搜到的行没有专辑、歌手链接是灰的；
-     * 不在这里按当前目录重算，它们会一直停在那个状态，直到重新搜索。
+     * 渲染前把結果重新套上當前的展示資料（本地曲目的歌手 / 專輯實體）。store 裡的結果是提交那一刻的快照，
+     * 本地曲庫的實體目錄在匯入後要晚一拍才載入完，那之前搜到的行沒有專輯、歌手鍊接是灰的；
+     * 不在這裡按當前目錄重算，它們會一直停在那個狀態，直到重新搜尋。
      */
     resolveTrackDisplay?: (track: UnifiedSong) => UnifiedSong;
-    /** 本地曲库里有没有歌：没有就不列「本地」这个来源。 */
+    /** 本地曲庫裡有沒有歌：沒有就不列「本地」這個來源。 */
     hasLocalSongs: boolean;
 };
 
@@ -169,8 +169,8 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         ? String(resultTotal)
         : `${resultCount}${hasMore ? '+' : ''}`;
 
-    // 选着的来源不再可用（退出了它的登录、mod 源关掉、本地曲库清空）：回落到当前平台，搜过词的话在那里再搜一遍。
-    // 只在页面开着时看：启动时本地曲库还没读完，那时的「没有歌」不作数。
+    // 選著的來源不再可用（退出了它的登入、mod 源關掉、本地曲庫清空）：回落到當前平臺，搜過詞的話在那裡再搜一遍。
+    // 只在頁面開著時看：啟動時本地曲庫還沒讀完，那時的「沒有歌」不作數。
     useEffect(() => {
         if (!isSearchOpen) return;
         // The current platform, or the first source listed where the current one has no search.
@@ -332,7 +332,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                         onReachEnd={hasMore && !isLoadingMore && !searchError ? onLoadMore : undefined}
                                     />
                                 </div>
-                                {/* 靠右放：底部正中是播放进度条，居中会被它压住。滚到底也会自己加载下一页，按钮留作手动的那一下。 */}
+                                {/* 靠右放：底部正中是播放進度條，居中會被它壓住。滾到底也會自己載入下一頁，按鈕留作手動的那一下。 */}
                                 {searchError ? (
                                     <div className="flex shrink-0 items-center justify-end gap-4 py-3 text-sm">
                                         <span className="opacity-60">{t(searchFailureLabel(searchError))}</span>

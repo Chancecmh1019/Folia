@@ -2,15 +2,15 @@ import { SIDE_PANEL_CONTROLS_ANCHORS, sidePanelTabRelatedIds, sidePanelTabScene 
 import type { PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/panel/panelControlsTab.target.ts
-// 控制面板里的「控制」标签页。
+// 控制面板裡的「控制」標籤頁。
 //
-// 一页一个目标：指针停在哪一格上，讲的就是那一页。四页各是一整套设置，
-// 合成一章只会变成罗列名词，而读者手上正好停在其中一页。
+// 一頁一個目標：指標停在哪一格上，講的就是那一頁。四頁各是一整套設定，
+// 合成一章只會變成羅列名詞，而讀者手上正好停在其中一頁。
 //
-// 第二章单独讲歌词样式、背景类型那两行：两端的箭头只换到相邻的一个，而点**中间那颗按钮**
-// 才弹出全部样式的一格图。十来个样式只靠箭头，得一次一步地翻。
+// 第二章單獨講歌詞樣式、背景型別那兩行：兩端的箭頭只換到相鄰的一個，而點**中間那顆按鈕**
+// 才彈出全部樣式的一格圖。十來個樣式只靠箭頭，得一次一步地翻。
 
-/** 第二章：两端的箭头只走一格，中间那颗按钮点开才是全部。 */
+/** 第二章：兩端的箭頭只走一格，中間那顆按鈕點開才是全部。 */
 const modeList: PonderSceneScript = {
     id: 'panel-controls-tab-mode-list',
     titleKey: 'ponder.scenes.sidePanelControlsModeList',

@@ -14,18 +14,18 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/lyricStaffSection.probe.tsx
 
 /**
- * 开头制作人员信息的设置区块 + 它驱动的预览。
+ * 開頭製作人員資訊的設定區塊 + 它驅動的預覽。
  *
- * 这里要看的是判定结果会不会随着控件实时变化：策略三态、每行停留滑块和自定义正则
- * 任何一个动了，右边的判定行和左边的预览标记都得跟着改。单测只能证明纯函数算得对，
- * 证明不了这几个受控输入接对了地方——这类接线错误只在真实渲染里暴露。
+ * 這裡要看的是判定結果會不會隨著控制元件即時變化：策略三態、每行停留滑塊和自定義正則
+ * 任何一個動了，右邊的判定行和左邊的預覽標記都得跟著改。單測只能證明純函式算得對，
+ * 證明不了這幾個受控輸入接對了地方——這類接線錯誤只在真實渲染裡暴露。
  *
- * 两段歌词分别对应「前奏够长」和「前奏太短」，可以直接对比同一组设置下的两种判定。
- * 逐行过滤那张卡也挂在这里，是为了确认它的开关长在自己卡里、读起来只管这条正则，
- * 而不是像早先那样浮在面板顶部、被当成整个歌词过滤的总开关。
+ * 兩段歌詞分別對應「前奏夠長」和「前奏太短」，可以直接對比同一組設定下的兩種判定。
+ * 逐行過濾那張卡也掛在這裡，是為了確認它的開關長在自己卡里、讀起來只管這條正則，
+ * 而不是像早先那樣浮在面板頂部、被當成整個歌詞過濾的總開關。
  *
- * 顶部可以切亮色：策略三选一的选中态早先在亮色背景上和未选中看不出区别，
- * 两种配色都要能一眼看出当前选的是哪个。
+ * 頂部可以切亮色：策略三選一的選中態早先在亮色背景上和未選中看不出區別，
+ * 兩種配色都要能一眼看出當前選的是哪個。
  */
 const LONG_INTRO = [
     '[00:00.00]某首歌 - 某歌手',
@@ -37,7 +37,7 @@ const LONG_INTRO = [
     '[00:44.00]第二句歌词',
 ].join('\n');
 
-// 真实文件长这样：词表只认得开头几条，后面是任意乐器/职位，中间还夹着 "#" 分隔行。
+// 真實檔案長這樣：詞表只認得開頭幾條，後面是任意樂器/職位，中間還夾著 "#" 分隔行。
 const SHORT_INTRO = [
     '[00:00.00]作词 Lyricist：A',
     '[00:00.10]#',
@@ -51,8 +51,8 @@ const SHORT_INTRO = [
     '[00:07.00]第二句歌词',
 ].join('\n');
 
-// 块前一条短标题行、块后一条词表认不出来的短行，用来看吸收把块撑大之后的效果。
-// 行尾那句 "Ah~" 是反向对照：字数也很短，但唱足了三秒，按耗时应被放过。
+// 塊前一條短標題行、塊後一條詞表認不出來的短行，用來看吸收把塊撐大之後的效果。
+// 行尾那句 "Ah~" 是反向對照：字數也很短，但唱足了三秒，按耗時應被放過。
 const NEIGHBOURS = [
     '[00:00.00]某首歌 - 某歌手',
     '[00:01.00]作词 : A',
@@ -90,7 +90,7 @@ const LyricStaffSectionProbe: React.FC = () => {
         <div
             data-probe-daylight={String(isDaylight)}
             className={`min-h-screen p-8 ${isDaylight ? 'bg-zinc-100' : 'bg-zinc-950'}`}
-            // 组件读的是主题变量，探针要跟着 baseThemes 一起翻，否则亮色下全是白字白底。
+            // 元件讀的是主題變數，探針要跟著 baseThemes 一起翻，否則亮色下全是白字白底。
             style={{
                 '--text-primary': isDaylight ? DAYLIGHT_THEME.primaryColor : DEFAULT_THEME.primaryColor,
                 '--text-secondary': isDaylight ? DAYLIGHT_THEME.secondaryColor : DEFAULT_THEME.secondaryColor,
@@ -119,7 +119,7 @@ const LyricStaffSectionProbe: React.FC = () => {
                     <div
                         key={id}
                         data-probe-sample={id}
-                        // 这几块是用设置窗口的共用控件画的，颜色和动效变量平时由弹窗外框给，探针里自己给。
+                        // 這幾塊是用設定視窗的共用控制元件畫的，顏色和動效變數平時由彈窗外框給，探針裡自己給。
                         className="st-window rounded-2xl bg-[var(--st-win)] p-4 text-[color:var(--st-t1)]"
                         style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(false) }}
                     >

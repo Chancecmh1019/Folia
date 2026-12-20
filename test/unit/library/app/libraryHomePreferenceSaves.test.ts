@@ -8,8 +8,8 @@ import type { HomeSurfaceProps } from '@/components/app/home/homeSurfaceTypes';
 import type { LibraryHomeResources } from '@/library/core/home/homeModel.contract';
 
 // test/unit/library/app/libraryHomePreferenceSaves.test.ts
-// 账号上的推荐偏好存过：电台页的卡片读过的就按新偏好重读（每日推荐那张的封面跟着换）；别的平台、还没读过的不动；
-// 首页卸载后不再听。
+// 賬號上的推薦偏好存過：電臺頁的卡片讀過的就按新偏好重讀（每日推薦那張的封面跟著換）；別的平臺、還沒讀過的不動；
+// 首頁解除安裝後不再聽。
 
 let root: Root | null = null;
 

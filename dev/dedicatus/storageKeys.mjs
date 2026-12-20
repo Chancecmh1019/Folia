@@ -1,11 +1,11 @@
 // dev/dedicatus/storageKeys.mjs
-// D507 的登记表：主进程 electron-store 的键（main:）和平台会话的键（provider:）。
-// 渲染进程的键（web:，localStorage 等）登记在 src/services/settingsTransfer/settingDestinations.ts，在那里同时写明去向
-// （进全部设置文件、进外观配置码，或留在本机）；D507 的检查把两处合起来读。
-// 已经发布的键不改名、不删：改名不会让任何东西失败，只是用户的设置或登录静默丢了（docs/repository-layout.md“存下来的数据”；#1041）。
-// 新加的键追加进来；确实要废弃一个键（并做了迁移），从这里删掉并在提交里写明迁移。
-// 读法在 dev/dedicatus/storageKeys/scanStorageKeys.mjs，检查在 test/unit/dedicatus/contracts/storageKeys.test.ts。
-// 初始名单是 2026-11-08 的现状（297 个），同日补上渲染进程经 saveSettings 写进主进程的 12 个（扫描原先认不出）。
+// D507 的登記表：主程序 electron-store 的鍵（main:）和平臺會話的鍵（provider:）。
+// 渲染程序的鍵（web:，localStorage 等）登記在 src/services/settingsTransfer/settingDestinations.ts，在那裡同時寫明去向
+// （進全部設定檔案、進外觀配置碼，或留在本機）；D507 的檢查把兩處合起來讀。
+// 已經發布的鍵不改名、不刪：改名不會讓任何東西失敗，只是使用者的設定或登入靜默丟了（docs/repository-layout.md“存下來的資料”；#1041）。
+// 新加的鍵追加進來；確實要廢棄一個鍵（並做了遷移），從這裡刪掉並在提交裡寫明遷移。
+// 讀法在 dev/dedicatus/storageKeys/scanStorageKeys.mjs，檢查在 test/unit/dedicatus/contracts/storageKeys.test.ts。
+// 初始名單是 2026-11-08 的現狀（297 個），同日補上渲染程序經 saveSettings 寫進主程序的 12 個（掃描原先認不出）。
 
 export const STORAGE_KEYS = [
     'main:AI_PROVIDER',
@@ -41,8 +41,8 @@ export const STORAGE_KEYS = [
     'main:OPENAI_API_TEMPERATURE',
     'main:OPENAI_API_URL',
     'main:PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK',
-    // 汽水的两个键：内置汽水音源已移除（2026-12），宿主只剩 electron/qishuiRetiredNotice.cjs 查它在不在、用户没选存档版时删掉；
-    // 模组市场里官方签名的存档版接管后经 api.legacy.store 照旧读写（受信表 builtinSources.cjs 的 retired 行）。
+    // 汽水的兩個鍵：內建汽水音源已移除（2026-12），宿主只剩 electron/qishuiRetiredNotice.cjs 查它在不在、使用者沒選存檔版時刪掉；
+    // 模組市場裡官方簽名的存檔版接管後經 api.legacy.store 照舊讀寫（受信表 builtinSources.cjs 的 retired 行）。
     'main:QISHUI_DEVICE_ID',
     'main:QISHUI_RETIRED_NOTICE_SHOWN',
     'main:QISHUI_SESSION_V1',
@@ -86,16 +86,16 @@ export const STORAGE_KEYS = [
     'provider:kugou:dfid',
     'provider:kugou:token',
     'provider:kugou:userid',
-    // 网易云的两个页面存储键（online_provider:netease:cookie、anonymous_cookie）：内置网易云已移除（2026-12），受信表里那一行是
-    // external，接管它的外部音源模组经页面存储照旧读写，存储本身不变；仓库里不再有写它们的代码，所以从这里拿掉。
+    // 網易雲的兩個頁面儲存鍵（online_provider:netease:cookie、anonymous_cookie）：內建網易雲已移除（2026-12），受信表裡那一行是
+    // external，接管它的外部音源模組經頁面儲存照舊讀寫，儲存本身不變；儲存庫裡不再有寫它們的程式碼，所以從這裡拿掉。
     'provider:qq:cookie',
-    // Folium 2.0 S2（2026-11-14）：各音源的状态（启用 / 只用于匹配 / 停用）和合规预案里被接管的短 id 归谁，都在主进程的 mod-system store 里。
+    // Folium 2.0 S2（2026-11-14）：各音源的狀態（啟用 / 只用於匹配 / 停用）和合規預案裡被接管的短 id 歸誰，都在主程序的 mod-system store 裡。
     'main:mods.sourceStates',
     'main:mods.sourceClaims',
-    // 音源模组用过的自己的分区（persist:folium.<模组 id>.<名>），给“清除数据”用（Electron 列不出分区）。
+    // 音源模組用過的自己的分割槽（persist:folium.<模組 id>.<名>），給“清除資料”用（Electron 列不出分割槽）。
     'main:mods.sourcePartitions',
-    // 确认过覆盖副本的内置模组（内置 id → 覆盖它的模组 id）：建窗口前不先起它，免得起来又被换掉。
+    // 確認過覆蓋副本的內建模組（內建 id → 覆蓋它的模組 id）：建視窗前不先起它，免得起來又被換掉。
     'main:mods.overriddenBuiltins',
-    // Folium 2.0 S8（2026-11-20）：全新 profile 欠开箱引导的「你用哪些平台听歌」一页（'pending'），答过记 'done'；升级来的 profile 没有这条。
+    // Folium 2.0 S8（2026-11-20）：全新 profile 欠開箱引導的「您用哪些平臺聽歌」一頁（'pending'），答過記 'done'；升級來的 profile 沒有這條。
     'main:mods.sourcesOnboarding',
 ];

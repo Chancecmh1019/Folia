@@ -18,15 +18,15 @@ import type { LibraryTuiPromptRequest } from './LibraryTuiPrompt';
 import { useLibraryTuiHomePageKeys } from './useLibraryTuiHomeKeyboard';
 
 // src/library/suites/tui/LibraryTuiHome.tsx
-// 首页 surface 的 TUI 实现（开发版）：顶上两行等宽的页签——来源（在线 / 本地 / Navidrome，可用性与不可用原因来自
-// 首页模型）与来源下的分区（在线的歌单 / 电台 / 专辑，本地四个 section，Navidrome 五个 section）——下面是当前
-// 目录的列表（LibraryTuiDirectory）。来源、页签、在线列表、首页资源与动作都来自 Library Core（与网格的 Grid3D 用
-// 同一套绑定、同一份首页资源，所以切 suite 不重新请求）；页签条交给首页 surface 句柄（useLibraryHomeTabsRegistration）。
-// 在线页签未登录时是平台列表（LibraryTuiAccountList），已登录时 F2 打开它（切换平台、登出）；扫码登录框与切换确认由
-// TUI 的 account surface（LibraryTuiAccount）画。更新徽标、搜索框、舞台入口属于网格的首页外观，这里不做。
-// 这里不引用网格的任何实现。
-// 宿主的扩展页签（extraTabs，模组的首页页面）在 TUI 里不画入口（页面只能经 ui.openHomeTab 打开）；但页面开着时
-// 选原生页签照契约通知宿主（onNativeTabSelected），命令面板重选当前页签也能关掉页面。
+// 首頁 surface 的 TUI 實現（開發版）：頂上兩行等寬的頁籤——來源（線上 / 本地 / Navidrome，可用性與不可用原因來自
+// 首頁模型）與來源下的分割槽（線上的歌單 / 電臺 / 專輯，本地四個 section，Navidrome 五個 section）——下面是當前
+// 目錄的列表（LibraryTuiDirectory）。來源、頁籤、線上列表、首頁資源與動作都來自 Library Core（與網格的 Grid3D 用
+// 同一套繫結、同一份首頁資源，所以切 suite 不重新請求）；頁籤條交給首頁 surface 控制程式碼（useLibraryHomeTabsRegistration）。
+// 線上頁籤未登入時是平臺列表（LibraryTuiAccountList），已登入時 F2 開啟它（切換平臺、登出）；掃碼登入框與切換確認由
+// TUI 的 account surface（LibraryTuiAccount）畫。更新徽標、搜尋框、舞臺入口屬於網格的首頁外觀，這裡不做。
+// 這裡不引用網格的任何實現。
+// 宿主的擴充套件頁籤（extraTabs，模組的首頁頁面）在 TUI 裡不畫入口（頁面只能經 ui.openHomeTab 開啟）；但頁面開著時
+// 選原生頁籤照契約通知宿主（onNativeTabSelected），命令面板重選當前頁籤也能關掉頁面。
 
 type SectionTab = { key: string; label: string; active: boolean; disabledReason?: string };
 
@@ -50,10 +50,10 @@ const LibraryTuiHome: React.FC<LibraryHomeSurfaceProps> = (props) => {
     const isDaylight = useThemeSettingsStore(state => state.isDaylight);
     const accentColor = theme.accentColor || 'currentColor';
     const [prompt, setPrompt] = useState<LibraryTuiPromptRequest | null>(null);
-    // 在线页签的平台列表（F2）：已登录时替换目录列表；未登录时列表总是显示，与这个开关无关。
+    // 線上頁籤的平臺列表（F2）：已登入時替換目錄列表；未登入時列表總是顯示，與這個開關無關。
     const [accountsOpen, setAccountsOpen] = useState(false);
 
-    // 与 Grid3D 同一套首页模型：来源与页签、在线列表（认领首页资源里的在线数据）、目录 key 与隐藏作用域。
+    // 與 Grid3D 同一套首頁模型：來源與頁籤、線上列表（認領首頁資源裡的線上資料）、目錄 key 與隱藏作用域。
     const sources = useLibraryHomeSources({ account, user, playlists, cloudPlaylist, navidromeEnabled });
     const { tab, setTab, online, tabs } = sources;
     const onlineList = useLibraryHomeOnline(homeResources, sources);
@@ -69,7 +69,7 @@ const LibraryTuiHome: React.FC<LibraryHomeSurfaceProps> = (props) => {
     const selectTab = (key: LibraryHomeTabKey) => {
         const target = tabs.find(candidate => candidate.key === key);
         if (!target || target.disabledReason) return false;
-        // 与 Grid3D / BravaisHome 相同：原生页签接手时通知宿主（重选当前页签也通知），开着的模组首页页面随之关掉。
+        // 與 Grid3D / BravaisHome 相同：原生頁籤接手時通知宿主（重選當前頁籤也通知），開著的模組首頁頁面隨之關掉。
         props.onNativeTabSelected?.();
         setPrompt(null);
         if (key !== tab) setAccountsOpen(false);
@@ -88,13 +88,13 @@ const LibraryTuiHome: React.FC<LibraryHomeSurfaceProps> = (props) => {
     );
     const selectSource = (group: LibraryHomeSourceGroup) => {
         if (group.disabledReason) return;
-        // 在线来源回到当前的在线页签（不可用时取第一个可用的）。
+        // 線上來源回到當前的線上頁籤（不可用時取第一個可用的）。
         const current = group.tabs.find(candidate => candidate.key === tab && !candidate.disabledReason);
         const target = current ?? group.tabs.find(candidate => !candidate.disabledReason);
         if (target) selectTab(target.key);
     };
 
-    // 当前来源下的分区：在线是三个在线页签，本地与 Navidrome 是各自的 section。
+    // 當前來源下的分割槽：線上是三個線上頁籤，本地與 Navidrome 是各自的 section。
     const localSectionKey = localHomeSectionOfRow(localMusicState.activeRow).key;
     const sections: SectionTab[] = activeSource === 'online'
         ? (groups.find(group => group.source === 'online')?.tabs ?? []).map(candidate => ({
@@ -127,8 +127,8 @@ const LibraryTuiHome: React.FC<LibraryHomeSurfaceProps> = (props) => {
         }
     };
 
-    // 平台换了（确认切换之后）、或当前平台变成未登录（列表本来就是页签内容）时收起 F2 的平台列表，
-    // 之后登录成功回到的是新平台的内容，而不是一个还开着的列表。
+    // 平臺換了（確認切換之後）、或當前平臺變成未登入（列表本來就是頁籤內容）時收起 F2 的平臺列表，
+    // 之後登入成功回到的是新平臺的內容，而不是一個還開著的列表。
     const isGuest = online.accountView === 'guest';
     useEffect(() => setAccountsOpen(false), [online.providerId, isGuest]);
     const toggleAccounts = () => {
@@ -139,7 +139,7 @@ const LibraryTuiHome: React.FC<LibraryHomeSurfaceProps> = (props) => {
             setAccountsOpen(true);
             return;
         }
-        // 未登录时平台列表本来就是在线页签的内容，F2 不另开一层。
+        // 未登入時平臺列表本來就是線上頁籤的內容，F2 不另開一層。
         if (isGuest) return;
         setAccountsOpen(open => !open);
     };
@@ -171,9 +171,9 @@ const LibraryTuiHome: React.FC<LibraryHomeSurfaceProps> = (props) => {
         onPromptChange: setPrompt,
     };
     const showBatchHints = activeSource === 'local';
-    // 开发版的 suite 切换浮层在首页上贴着左下角：给它留出底部的一行，别盖住按键提示。
+    // 開發版的 suite 切換浮層在首頁上貼著左下角：給它留出底部的一行，別蓋住按鍵提示。
     const devSwitchGutter = import.meta.env.DEV ? 'pb-8' : '';
-    // 顶上让出桌面版自绘标题栏的拖拽区（h-8，盖在整个窗口最上面），否则来源页签点不到；网格的首页页头同样留了 p-8。
+    // 頂上讓出桌面版自繪標題欄的拖拽區（h-8，蓋在整個視窗最上面），否則來源頁籤點不到；網格的首頁頁頭同樣留了 p-8。
 
     return (
         <div

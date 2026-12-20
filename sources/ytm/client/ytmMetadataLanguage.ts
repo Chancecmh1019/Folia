@@ -2,7 +2,7 @@ import type { FoliumClientApi, FoliumSettingAccess } from '@folia/folium';
 
 import languages from '../metadataLanguages.json';
 
-type ExplicitLanguage = Exclude<keyof typeof languages, 'zh-CN'>;
+type ExplicitLanguage = keyof typeof languages;
 export type YtmMetadataLanguage = 'auto' | ExplicitLanguage;
 
 export const metadataLanguageOf = (value: unknown): YtmMetadataLanguage =>
