@@ -980,7 +980,11 @@ describe('YouTube Music mixes and public playlists', () => {
             }));
         } });
         pairing(yt, {});
-        const asks = () => yt.clients.web.actions.execute.mock.calls.filter(([endpoint]: [string]) => endpoint === '/next').length;
+        // Account verification can replace the web client during the first read.
+        const asks = () => yt.created
+            .filter(client => client.kind === 'web')
+            .flatMap(client => client.actions.execute.mock.calls)
+            .filter(([endpoint]: [string]) => endpoint === '/next').length;
         const read = () => bridge.request('mix', { id: MIX });
         expect((await read()).data.items).toHaveLength(videos.length);
         const firstBatch = asks();
@@ -1252,7 +1256,10 @@ describe('YouTube Music mixes and public playlists', () => {
         } });
         const owner = storedUser.id;
         const read = () => bridge.request('user_upload_tracks', { owner });
-        const calls = () => yt.clients.web.actions.execute.mock.calls.filter(([endpoint]: [string]) => endpoint === '/browse').length;
+        const calls = () => yt.created
+            .filter(client => client.kind === 'web')
+            .flatMap(client => client.actions.execute.mock.calls)
+            .filter(([endpoint]: [string]) => endpoint === '/browse').length;
         expect(await read()).toMatchObject({ ok: false, error: { code: 'unavailable', message: 'YouTube Music did not answer as the account' } });
         expect(calls()).toBe(1);
         expect(await bridge.request('verify_upload_owner', { owner })).toEqual({ ok: true, data: true });
