@@ -842,6 +842,14 @@ export const omni = {
         return runLoginStep(auth, 'form', () => auth.submitLoginForm!(values));
     },
 
+    // 提交某一種登入方式自帶的表單（LoginMethod.form）：欄位值連同那一種方式的 id 交給 provider。
+    async submitLoginMethodForm(providerId: OmniProviderId, methodId: string, values: Record<string, string>): Promise<unknown> {
+        const auth = requireOnlineMusicProvider(providerId).auth;
+        const submit = auth?.submitLoginMethodForm?.bind(auth);
+        if (!auth || !submit) return unsupported(providerId, 'form-login');
+        return runLoginStep(auth, 'form', () => submit(methodId, values));
+    },
+
     // 掃碼的 provider 回二維碼圖片；在瀏覽器裡確認的登入沒有圖片，回空串。
     async startLogin(providerId: OmniProviderId, methodId?: string): Promise<{ key: string; imageUrl: string }> {
         const provider = requireOnlineMusicProvider(providerId);

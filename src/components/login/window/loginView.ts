@@ -42,7 +42,7 @@ export type LoginScene =
     | 'account'
     | 'accountless'
     | 'methods'         // 等用的人選登入方式
-    | 'form'            // 賬號密碼類平臺：表單式登入（欄位按 provider 宣告的 getLoginForm 渲染）
+    | 'form'            // 表單式登入：賬號密碼類平臺（getLoginForm），或者選中的那一種方式自帶表單（LoginMethod.form）
     | 'browser-ready'   // 瀏覽器登入，等用的人點按鈕
     | 'preparing'       // 正在取二維碼，或者正在開啟瀏覽器
     | 'code'            // 二維碼等著掃
@@ -83,6 +83,7 @@ export const loginScene = ({ lead, phase, inBrowser, failed, providerId, setup =
     switch (phase) {
         case 'choosing-method': return 'methods';
         case 'ready': return 'browser-ready';
+        case 'form': return 'form';
         case 'waiting': return inBrowser ? 'browser' : 'code';
         case 'scanned': return 'scanned';
         case 'confirmed': return 'reading';

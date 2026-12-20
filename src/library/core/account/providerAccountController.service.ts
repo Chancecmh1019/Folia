@@ -76,7 +76,7 @@ const consoleAccountLogger: LibraryAccountLogger = (level, event, detail) => {
 
 /**
  * controller 內部的登入狀態（快照裡的 login 由它和會話快照派生）。
- * - resolving-methods / choosing-method / ready：還沒開始，sessionId 為 null；
+ * - resolving-methods / choosing-method / ready / form：還沒開始，sessionId 為 null；
  * - session：已經 start 過登入會話，sessionId 是會話回執裡的 id（用來認領會話快照與確認事件）。
  */
 type LoginState = {
@@ -89,7 +89,7 @@ type LoginState = {
     texts: LoginTexts | null;
     checksAfterLogin: boolean;
     /** checking：確認了、賬號讀到了，正在做登入之後的檢查（會話已經走完，sessionId 留著）。 */
-    stage: 'resolving-methods' | 'choosing-method' | 'ready' | 'session' | 'checking';
+    stage: 'resolving-methods' | 'choosing-method' | 'ready' | 'form' | 'session' | 'checking';
     sessionId: number | null;
 };
 
@@ -99,6 +99,11 @@ type SetupState = LibraryProviderSetupSnapshot & {
 };
 
 const NO_METHODS: readonly LoginMethod[] = Object.freeze([]);
+
+/** 這一種方式自帶表單（LoginMethod.form）：選中它只給表單，不開始會話。 */
+const signsInWithForm = (methods: readonly LoginMethod[], methodId: string | null): boolean => (
+    methodId !== null && methods.some(method => method.id === methodId && method.form !== undefined)
+);
 
 // provider 不在了（例如 mod 源剛被關掉）時問它的同步問題會拋錯：當它沒有那一樣。
 const askSafely = <T,>(ask: () => T, fallback: T): T => {
@@ -419,11 +424,22 @@ export const createProviderAccountController = (deps: LibraryAccountControllerDe
         if (methods.length > 0 && resolved.inBrowser) {
             // 在瀏覽器裡確認的幾種方式：先替用的人選上平臺標的那一種（沒標就是第一種），停在「開啟瀏覽器」；按下去之前還能換。
             const first = (methods.find(method => method.preferred) ?? methods[0]).id;
-            batch(() => { login = { ...resolved, stage: 'ready', selectedMethodId: first }; });
-            return { status: 'started', providerId, sessionId: attempt, step: 'ready' };
+            const step = signsInWithForm(methods, first) ? 'form' : 'ready';
+            batch(() => { login = { ...resolved, stage: step, selectedMethodId: first }; });
+            return { status: 'started', providerId, sessionId: attempt, step };
+        }
+        const preferred = methods.find(method => method.preferred);
+        if (preferred) {
+            // 掃碼的幾種方式裡平臺標了先選哪一種：當場用它開始（自帶表單的就給表單），選擇器還在，隨時能換。
+            if (preferred.form !== undefined) {
+                batch(() => { login = { ...resolved, stage: 'form', selectedMethodId: preferred.id }; });
+                return { status: 'started', providerId, sessionId: attempt, step: 'form' };
+            }
+            beginSession(attempt, resolved, preferred.id);
+            return { status: 'started', providerId, sessionId: attempt, step: 'started' };
         }
         if (methods.length > 0) {
-            // 多種方式：停在第一步，選定之前不向平臺要碼。
+            // 多種方式、都沒標先選哪一種：停在第一步，選定之前不向平臺要碼。
             batch(() => { login = { ...resolved, stage: 'choosing-method' }; });
             return { status: 'started', providerId, sessionId: attempt, step: 'choosing-method' };
         }
@@ -441,6 +457,17 @@ export const createProviderAccountController = (deps: LibraryAccountControllerDe
         if (!login.methods.some(method => method.id === methodId)) return { status: 'rejected', reason: 'unknown-method' };
         // 平臺已經確認（正在讀賬號）或賬號已經讀到、正在做登入之後的檢查：這一次登入已經成了，不再換。
         if (login.stage === 'checking' || deriveLogin(null)?.phase === 'confirmed') return { status: 'rejected', reason: 'not-retryable' };
+        if (signsInWithForm(login.methods, methodId)) {
+            // 自帶表單的方式：停下已經開始的那一次，視窗給表單，什麼都不開始；提交走 submitFormLogin。
+            const current = login;
+            if (methodId === current.selectedMethodId && current.stage === 'form') return { status: 'requested', sessionId: current.id };
+            const id = ++loginSeq;
+            batch(() => {
+                if (current.stage === 'session') session.stop();
+                login = { ...current, id, stage: 'form', selectedMethodId: methodId, sessionId: null };
+            });
+            return { status: 'requested', sessionId: id };
+        }
         if (login.inBrowser) {
             // 瀏覽器登入的方式只在開始之前選：換了就停下已經開始的那一次，回到「開啟瀏覽器」，由用的人按下去再開始。
             if (methodId === login.selectedMethodId && login.stage === 'ready') return { status: 'requested', sessionId: login.id };
@@ -506,9 +533,12 @@ export const createProviderAccountController = (deps: LibraryAccountControllerDe
         if (disposed || !login || attempt !== loginSeq) return { status: 'no-session' };
         if (!running) return { status: 'still-down' };
         const current = deriveLogin(null)!;
-        // 這會兒登入自己走下去了（已經在要碼、等著掃，或者確認了正在讀賬號），或者還在等用的人選方式、開啟瀏覽器：
-        // 不再開始一次。
-        if (isLoginUnderWay(current.phase) || isAwaitingLoginMethod(current) || current.phase === 'ready' || current.phase === 'choosing-method') {
+        // 這會兒登入自己走下去了（已經在要碼、等著掃，或者確認了正在讀賬號），或者還在等用的人選方式、開啟瀏覽器、
+        // 填表單：不再開始一次。
+        if (
+            isLoginUnderWay(current.phase) || isAwaitingLoginMethod(current)
+            || current.phase === 'ready' || current.phase === 'choosing-method' || current.phase === 'form'
+        ) {
             return { status: 'resumed', sessionId: login.id };
         }
         // 起來了就把登入重新開始，沿用當前的登入方式，省掉一次手動重新整理。
@@ -773,10 +803,16 @@ export const createProviderAccountController = (deps: LibraryAccountControllerDe
      * 表單式登入完整鏈路（FormLogin 提交時走這裡，不再繞過 controller 直調 omni）：
      * 先提交表單（provider 的 submitLoginForm，失敗拋錯由表單顯示），成功後讀賬號、走和掃碼確認一樣的收尾鏈路。
      * 讀賬號失敗返回 refresh-failed：token 已存，登入視窗據結局顯示提示（FormLogin 不靜默關窗）。
+     * 給了 `methodId`：提交的是那一種登入方式自帶的表單。
      */
-    const submitFormLogin = async (providerId: OnlineProviderId, values: Record<string, string>): Promise<LibraryLoginCompletion> => {
+    const submitFormLogin = async (
+        providerId: OnlineProviderId,
+        values: Record<string, string>,
+        methodId?: string,
+    ): Promise<LibraryLoginCompletion> => {
         if (disposed) return { sessionId: 0, providerId, outcome: 'activation-declined' };
-        await providerAccounts.submitLoginForm(providerId, values);
+        if (methodId === undefined) await providerAccounts.submitLoginForm(providerId, values);
+        else await providerAccounts.submitLoginForm(providerId, values, methodId);
         return completeFormLogin(providerId);
     };
 

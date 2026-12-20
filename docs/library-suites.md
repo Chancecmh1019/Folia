@@ -4,7 +4,7 @@
 
 這份文件講清楚兩件事：
 
-1. 音樂庫瀏覽（首頁、集合詳情、歌手頁）與線上帳戶（掃碼登入、選平臺、切換確認、登出）的程式碼怎麼分成「core」和「UI suite」，它們之間怎麼配合；
+1. 音樂庫瀏覽（首頁、集合詳情、歌手頁）與線上賬戶（掃碼登入、選平臺、切換確認、登出）的程式碼怎麼分成「core」和「UI suite」，它們之間怎麼配合；
 2. 想寫一套新的 UI 時，core 提供了哪些能力、哪些建議實現、哪些可以不做。
 
 程式碼都在 `src/library/` 下。目前有三套 suite：
@@ -38,20 +38,20 @@ flowchart LR
 
 | 角色 | 位置 | 做什麼 | 不做什麼 |
 | --- | --- | --- | --- |
-| core | `src/library/core/` | 定義能力；載入、快取、分頁；判定「此刻能不能做」；執行刪歌、訂閱等動作；儲存篩選詞、選中項、焦點；持有線上帳戶的掃碼登入、待確認切換與登出流程 | 不知道任何 UI 長什麼樣，不 import 任何 suite 或元件 |
-| suite | `src/library/suites/<id>/` | 把 core 的資料畫出來，把按鍵 / 點選對映成 core 的動作；宣告自己實現了哪些能力 | 不自己請求資料，不直接調 Omni / Navidrome / 本地曲庫服務，不讀帳戶 store，不 import 別的 suite |
-| 宿主 | `src/library/app/` | 為當前開啟的頁面建立資源和控制器，接好播放、編輯等埠，掛載共用的對話方塊，通過 registry 渲染當前 suite（以及它的常駐舞臺）；建立線上帳戶 controller（`useLibraryAccountController.ts`），接好切換清理埠（`createLibraryAccountPort.ts`），在首頁外殼裡按 suite 渲染帳戶介面（`LibraryAccountHost.tsx`） | 不畫具體介面 |
+| core | `src/library/core/` | 定義能力；載入、快取、分頁；判定「此刻能不能做」；執行刪歌、訂閱等動作；儲存篩選詞、選中項、焦點；持有線上賬戶的掃碼登入、待確認切換與登出流程 | 不知道任何 UI 長什麼樣，不 import 任何 suite 或元件 |
+| suite | `src/library/suites/<id>/` | 把 core 的資料畫出來，把按鍵 / 點選對映成 core 的動作；宣告自己實現了哪些能力 | 不自己請求資料，不直接調 Omni / Navidrome / 本地曲庫服務，不讀賬戶 store，不 import 別的 suite |
+| 宿主 | `src/library/app/` | 為當前開啟的頁面建立資源和控制器，接好播放、編輯等埠，掛載共用的對話方塊，通過 registry 渲染當前 suite（以及它的常駐舞臺）；建立線上賬戶 controller（`useLibraryAccountController.ts`），接好切換清理埠（`createLibraryAccountPort.ts`），在首頁外殼裡按 suite 渲染賬戶介面（`LibraryAccountHost.tsx`） | 不畫具體介面 |
 | registry | `src/library/registry.ts` | 自動發現 `suites/*/entry.ts`；給定「哪個頁面 + 使用者選了哪套 suite」，返回該渲染的元件和它宣告的動作；給出生效 suite 的 stage | — |
 
-suite 可以 import `src/components/`（共享元件，例如 bravais 用的 wall 引擎 `src/components/wall/`）、`src/hooks/`、`src/stores/` 里的 app 級 store（播放、動效設定等），但不碰 core 的 service（`*.service.ts`）、不讀帳戶與網易後端 store（見「帳戶」與「規則」兩節）。
+suite 可以 import `src/components/`（共享元件，例如 bravais 用的 wall 引擎 `src/components/wall/`）、`src/hooks/`、`src/stores/` 里的 app 級 store（播放、動效設定等），但不碰 core 的 service（`*.service.ts`）、不讀賬戶與網易後端 store（見「賬戶」與「規則」兩節）。
 
 core 按功能分資料夾：`account/`、`artist/`、`collection/`（含 `resource/`、`mutations/`）、`directory/`、`home/`（含 `online/`、`navidrome/`）、`suite/`、`shared/`（幾個功能共用的契約、資源 registry 與會話）。每個檔案屬於哪一層由檔名說，依賴只能從上往下：
 
 | 層 | 文件名 | 內容 |
 | --- | --- | --- |
 | contract | `*.contract.ts` | 只有型別：能力清單、各頁面的 props、資源快照、埠介面 |
-| model | 其它文件 | 純函式：篩選、條目身份、批次範圍、能力判定、帳戶規則（選平臺、可登出、登入文案）、導航棧規則 |
-| service | `*.service.ts` | 資源（載入、分頁、快取、作廢晚到結果）、動作控制器、帳戶 controller 與登入會話 |
+| model | 其它文件 | 純函式：篩選、條目身份、批次範圍、能力判定、賬戶規則（選平臺、可登出、登入文案）、導航棧規則 |
+| service | `*.service.ts` | 資源（載入、分頁、快取、作廢晚到結果）、動作控制器、賬戶 controller 與登入會話 |
 | state | `use*Store.ts` | zustand store：瀏覽會話、目錄會話、隱藏項、當前 suite、外觀動作註冊 |
 | binding | 其余 `use*.ts(x)` | React hooks：訂閱資源、讀寫會話、拿到動作、註冊外觀動作 |
 
@@ -65,17 +65,17 @@ core 按功能分資料夾：`account/`、`artist/`、`collection/`（含 `resou
 
 | 預設裝配入口 | 環境依賴 |
 | --- | --- |
-| `core/collection/resource/createCollectionResource.service.ts` | Omni、應用快取 / IndexedDB、當前 Navidrome 帳號與伺服器作用域；本地集合接收宿主已解析的曲目 |
+| `core/collection/resource/createCollectionResource.service.ts` | Omni、應用快取 / IndexedDB、當前 Navidrome 賬號與伺服器作用域；本地集合接收宿主已解析的曲目 |
 | `core/collection/resource/navidromeCollectionTracks.service.ts` | Navidrome 配置儲存、Subsonic 請求、現有播放佇列轉換 |
 | `core/collection/mutations/collectionMutationDeps.service.ts` | Omni 變更、應用資料庫的快取失效 |
 | `core/artist/artistResourceDeps.service.ts` | Omni / Navidrome、本地封面與佇列轉換、翻譯與等待埠 |
-| `core/home/online/onlineHomeFeedDeps.service.ts` / `onlineHomeProvider.service.ts` | 當前 provider、帳戶與 feed、封面 metadata |
+| `core/home/online/onlineHomeFeedDeps.service.ts` / `onlineHomeProvider.service.ts` | 當前 provider、賬戶與 feed、封面 metadata |
 | `core/home/navidrome/navidromeHomeLibraryDeps.service.ts` / `core/directory/localDirectoryTreesDeps.service.ts` | 當前 Navidrome 配置與概覽、本地匯入根快照 |
 | `app/createLibrary*Port.ts` / `useLibraryHomeResources.ts` | 播放與導航 store、匯入匯出、對話方塊、狀態提示、收藏專輯重新整理事件 |
-| `core/account/providerAccountDeps.service.ts` | Omni 的登入 auth（開始、輪詢、取消、TTL、登入方式、本地服務、診斷、自檢）、讀帳號與 provider 登入檔、`useOnlineProviderAccountStore`（provider 列表與當前平臺）、window 定時器、`__APP_VERSION__` / `navigator` 與建置來源 |
+| `core/account/providerAccountDeps.service.ts` | Omni 的登入 auth（開始、輪詢、取消、TTL、登入方式、本地服務、診斷、自檢）、讀賬號與 provider 登入檔、`useOnlineProviderAccountStore`（provider 列表與當前平臺）、window 定時器、`__APP_VERSION__` / `navigator` 與建置來源 |
 | `app/useLibraryAccountController.ts` / `createLibraryAccountPort.ts` | App 的登出與登出前的問話（`useProviderSignOut`）；切換清理時的播放 store、播放器控制程式碼、歌詞、prefetch / track profile 執行態、搜尋與集合導航 store |
 
-`core/account/providerAccountController.service.ts` 與 `providerLoginSession.service.ts` 本身只經埠工作（auth、帳戶讀寫、重新整理 / 登出、切換清理、時鐘、診斷環境），不 import Omni、store（`use*Store`）或 React，分層測試檢查這一點；單測注入假埠與手動時鐘。帳戶真源仍是 `useOnlineProviderAccountStore`，controller 不建第二份帳戶狀態。
+`core/account/providerAccountController.service.ts` 與 `providerLoginSession.service.ts` 本身只經埠工作（auth、賬戶讀寫、重新整理 / 登出、切換清理、時鐘、診斷環境），不 import Omni、store（`use*Store`）或 React，分層測試檢查這一點；單測注入假埠與手動時鐘。賬戶真源仍是 `useOnlineProviderAccountStore`，controller 不建第二份賬戶狀態。
 
 ## 相容介面與遷移結束點
 
@@ -91,7 +91,7 @@ P5 收尾後，首頁、集合與歌手業務的真源統一為 core 資源、�
 
 線上曲目快取沿用 main 的 schema 7，保留原始 `nextOffset`、`hasMore` 與 `total`。混合分頁的可見歌曲數可能少於上游位置，不能按行數恢復；舊快照缺少安全游標時重新讀取，已完成快照也不按集合估計總數繼續補頁。日推卡片由首頁 feed 的 provider 能力決定，空結果與不支援分別表達。
 
-沒有可靠更新時間的歌單與專輯，已讀取的資源在現有有界 LRU 中最多複用 5 分鐘（從首頁成功讀取時算起，不因再次開啟延長），不把無版本磁碟快照視為有效。此類資源按帳號隔離；歌曲數變化、手動重新整理、刪除曲目或超時後重新讀取，不對每日推薦與私人 FM 啟用此兜底。QQ 自建歌單使用 `/user/playlist` 的秒級 `updateTime` 轉成毫秒作為版本，快取回讀保留毫秒值；空的“我喜歡”實測該值隨讀取變化，不採用它的版本。
+沒有可靠更新時間的歌單與專輯，已讀取的資源在現有有界 LRU 中最多複用 5 分鐘（從首頁成功讀取時算起，不因再次開啟延長），不把無版本磁碟快照視為有效。此類資源按賬號隔離；歌曲數變化、手動重新整理、刪除曲目或超時後重新讀取，不對每日推薦與私人 FM 啟用此兜底。QQ 自建歌單使用 `/user/playlist` 的秒級 `updateTime` 轉成毫秒作為版本，快取回讀保留毫秒值；空的“我喜歡”實測該值隨讀取變化，不採用它的版本。
 
 ## 一次「開啟歌單並刪一首歌」是怎麼走的
 
@@ -109,7 +109,7 @@ P5 收尾後，首頁、集合與歌手業務的真源統一為 core 資源、�
 
 core 把能力分成兩級：
 
-- **surface（頁面）**：`home`（首頁與目錄）、`collection`（集合詳情）、`artist`（歌手頁），以及疊在首頁之上的 `account`（切換確認；登入在共用的登入窗口裡，見「帳戶」一節）。
+- **surface（頁面）**：`home`（首頁與目錄）、`collection`（集合詳情）、`artist`（歌手頁），以及疊在首頁之上的 `account`（切換確認；登入在共用的登入窗口裡，見「賬戶」一節）。
 - **動作**：每個 surface 上的語義動作，例如集合頁的 `play-scope`（播放當前篩選範圍）、`remove-entry`（刪掉一個條目）。
 
 一個動作最終出現在 UI 和命令面板裡，要同時滿足兩條：
@@ -134,8 +134,8 @@ core 之外，suite 還有兩類自己的操作：
 | --- | --- |
 | collection | `collection`（描述）、`resource`（曲目資源）、`mutations`（變更控制器）、`playback`（播放埠）、導航（`onBack` / `onDone` / `onOpenAlbum` / `onOpenArtist` / `onPopTo`）、`declaredActions`、`isInteractive` |
 | artist | `collection`、`resource`（歌手資源：詳情、熱門歌曲、專輯）、`playback`、導航（同上）、`onEditEntity`、`declaredActions`、`isInteractive` |
-| home | 首頁資料（歌單、本地曲庫……）、`account`（線上帳戶 controller：provider 列表、當前平臺、選平臺、登出）、`homeResources`（收藏專輯、電臺 feed、首頁動作、Navidrome 概覽、資料夾樹）、`directoryActions`（目錄批次動作）、`onOpenGridView`、`declaredActions`、`isInteractive` |
-| account | `account`（同一個 controller）、`layer`（首頁 surface 交上來的帳戶層）、`theme`、`isDaylight`、`declaredActions`（帳戶動作）、`isInteractive`（首頁外殼層的值） |
+| home | 首頁資料（歌單、本地曲庫……）、`account`（線上賬戶 controller：provider 列表、當前平臺、選平臺、登出）、`homeResources`（收藏專輯、電臺 feed、首頁動作、Navidrome 概覽、資料夾樹）、`directoryActions`（目錄批次動作）、`onOpenGridView`、`declaredActions`、`isInteractive` |
+| account | `account`（同一個 controller）、`layer`（首頁 surface 交上來的賬戶層）、`theme`、`isDaylight`、`declaredActions`（賬戶動作）、`isInteractive`（首頁外殼層的值） |
 | stage（可選，見「常駐舞臺」） | `isInteractive`、`theme`、`isDaylight`、`navigation`（導航快照：`depth` / `origin` / `activeType` / `trail`）、`reportPlayerOcclusion`、`reportPlayerBackdrop`、`onBackToPlayer?`、`onTogglePlayback?`、`onEnterPlaybackView?`、`onOpenLattice?` |
 
 `isInteractive` 為 false 時（例如另一層蓋在上面、或正在退場），頁面不要接鍵盤、不要往命令面板註冊。
@@ -265,7 +265,7 @@ suite 自己的外觀操作（bravais 的縫等級、打開面板、定位正在
 | `play` | 播放某一首（佇列 = 當前篩選範圍） | 基礎 | `useCollectionActions().playTrack` |
 | `enqueue` | 某一首加入佇列 | 基礎 | `.enqueueTrack` |
 | `play-scope` | 播放當前篩選範圍 | 基礎 | `.playScope` |
-| `shuffle-scope` | 隨機播放當前篩選範圍（打亂後成為佇列，第一首也是隨機的） | 推荐 | `.shuffleScope`（連接埠 `playAll(tracks, { shuffle: true })`，打亂由宿主做）；能力與 `play-scope` 相同；命令面板的 `shuffle-play-filtered` 由 `buildCoreSurfaceParams` 的 `shufflePlayFiltered` 釋出 |
+| `shuffle-scope` | 隨機播放當前篩選範圍（打亂後成為佇列，第一首也是隨機的） | 推荐 | `.shuffleScope`（端口 `playAll(tracks, { shuffle: true })`，打亂由宿主做）；能力與 `play-scope` 相同；命令面板的 `shuffle-play-filtered` 由 `buildCoreSurfaceParams` 的 `shufflePlayFiltered` 釋出 |
 | `enqueue-scope` | 當前篩選範圍加入佇列 | 基礎 | `.enqueueScope` |
 | `collect` / `collect-scope` | 某一首 / 當前篩選範圍收進速記簿（不動佇列的暫存區，出處記集合名） | 推荐 | `.collectTrack` / `.collectScope`（`useCollectionActions` 傳 `collectionName`）；能力 `capabilities.collect`（宿主播放埠給了 `collectTracks`）；命令面板的 `collect-filtered` 由 `buildCoreSurfaceParams` 的 `collectFiltered` 釋出 |
 | `save-to-playlist` | 某一首收藏到歌單：開啟應用的歌單選擇器（按歌自己的來源列歌單，線上歌還有「我喜歡」一行）。與只管 Navidrome 的 `add-to-playlist` 不同 | 推荐 | `.saveTrackToPlaylist`，能不能由 `.canSaveTrackToPlaylist(track)` 說（宿主播放埠給了 `pickPlaylistFor` / `canPickPlaylistFor`） |
@@ -317,7 +317,7 @@ suite 自己的外觀操作（bravais 的縫等級、打開面板、定位正在
 
 隱藏項的規則由 core 統一：只有「歌單類」條目能隱藏；隱藏按來源分作用域；隱藏的條目不出現在瀏覽、篩選和任何批次範圍裡，只在「管理隱藏」視圖裡能看到。UI 只負責顯示和切換。
 
-線上帳戶的入口（選平臺、登出）也在首頁上，但它的動作宣告在 account surface 裡，見下面「帳戶」一節。
+線上賬戶的入口（選平臺、登出）也在首頁上，但它的動作宣告在 account surface 裡，見下面「賬戶」一節。
 
 ### 歌手頁（`artist`）
 
@@ -329,7 +329,7 @@ suite 自己的外觀操作（bravais 的縫等級、打開面板、定位正在
 | `open-album` | 開啟歌手的某張專輯 | 基礎 | `artistAlbumLink(album, collection)` → `onOpenAlbum` |
 | `filter` | 按名字篩選專輯 | 推荐 | `useLibrarySessionQuery` |
 | `play-scope` / `enqueue-scope` | 播放全部熱門歌曲 / 整批加入佇列 | 推荐 | `playback.enqueueAll(tracks, { suppressToast: true })` 返回實際收下的條數 |
-| `shuffle-scope` | 隨機播放熱門歌曲（打亂後成為佇列） | 推荐 | `useArtistView().actions.shuffleScope`（連接埠 `playAll(tracks, { shuffle: true })`）；能力與 `play-scope` 相同；命令面板的 `shuffle-top-songs` |
+| `shuffle-scope` | 隨機播放熱門歌曲（打亂後成為佇列） | 推荐 | `useArtistView().actions.shuffleScope`（端口 `playAll(tracks, { shuffle: true })`）；能力與 `play-scope` 相同；命令面板的 `shuffle-top-songs` |
 | `open-artist` | 開啟歌曲上的其他歌手 | 推荐 | `onOpenArtist` |
 | `reload` / `resume-sync` | 載入失敗時重試、專輯分頁中斷時續頁 | 推荐 | `resource.reload()` / `resource.retryAlbums()` |
 | `edit-entity` | 編輯本地歌手實體 | 可選 | `onEditEntity`（對話方塊由宿主提供） |
@@ -337,9 +337,9 @@ suite 自己的外觀操作（bravais 的縫等級、打開面板、定位正在
 
 歌手資源的狀態：`idle` / `loading` 顯示載入中；`ready` 但沒有 `detail` 是空態；`error` 顯示載入失敗。
 
-## 帳戶：登入、選擇與切換確認
+## 賬戶：登入、選擇與切換確認
 
-線上帳戶的全部流程在 core 的帳戶 controller 里（`core/account/providerAccountController.service.ts`，契約 `core/account/account.contract.ts`，純規則 `core/account/accountRules.ts`）：登入會話（掃碼，或在系統瀏覽器裡確認）、選平臺規則、待確認切換、登出。
+線上賬戶的全部流程在 core 的賬戶 controller 里（`core/account/providerAccountController.service.ts`，契約 `core/account/account.contract.ts`，純規則 `core/account/accountRules.ts`）：登入會話（掃碼，或在系統瀏覽器裡確認）、選平臺規則、待確認切換、登出。
 
 登入只有一個視窗：`src/components/login/LoginHost.tsx`，在 `src/App.tsx` 裡掛一次，換 suite、離開首頁都不解除安裝。任何介面要登入都調 `openLoginWindow(providerId | null, pressedElement)`（`src/components/login/loginWindowStore.ts`；`null` 是不替使用者選平臺；給了按下去的元素，視窗就從它那一邊出來），關窗只有 `closeLoginWindow`。換平臺、登入、選登入方式、失敗說明與診斷、重啟本地服務、登出都在這個窗口裡，經同一個 controller。suite 只畫開啟視窗的入口和切換確認：
 
@@ -347,9 +347,9 @@ suite 自己的外觀操作（bravais 的縫等級、打開面板、定位正在
 | --- | --- |
 | grid 首頁沒人登入時的登入面板 | `components/login/HomeLoginPanel.tsx` |
 | grid 首頁右下角的切換器 | `components/login/SwitcherPill.tsx` |
-| bravais 首頁線上頁籤窄縫的帳戶入口 | `suites/bravais/BravaisSeamAccountSwitcher.tsx`（`useBravaisHomeAccount.ts`） |
+| bravais 首頁線上頁籤窄縫的賬戶入口 | `suites/bravais/BravaisSeamAccountSwitcher.tsx`（`useBravaisHomeAccount.ts`） |
 | TUI 線上頁籤的平臺列表 | `suites/tui/LibraryTuiAccountList.tsx`：調 `selectProvider`，要登入時開啟視窗 |
-| 播放器面板的帳戶頁 | `components/panelTab/AccountTab.tsx` |
+| 播放器面板的賬戶頁 | `components/panelTab/AccountTab.tsx` |
 
 登出先問一句再退。問話框和退出後的提示屬於 App（`components/app/dialogs/useProviderSignOut.ts`，經 `useLibraryAccountController` 的 `confirmLogout` / `logout` 埠接進 controller），所以在播放器面板裡也能彈出。
 
@@ -361,8 +361,8 @@ App 建立一個 controller（`app/useLibraryAccountController.ts`，App 解除�
 
 | 字段 | 內容 |
 | --- | --- |
-| `providers` / `activeProviderId` | provider 列表 × 帳戶 store；當前平臺已回落（存的平臺不在列表裡時是預設平臺，`resolveActiveProviderId`） |
-| `login` | 當前登入會話，同一時間最多一個：`phase`（`resolving-methods` / `choosing-method` / `ready` / `loading`，以及 provider 輪詢回的狀態）、`methods` 與 `selectedMethodId`、`inBrowser`（在瀏覽器裡確認，沒有二維碼）與 `codeImage`、`canReopenLoginPage`、`failure`（分好類的失敗，見下）、`selfCheck`、`localService`（登入要靠的本地服務：可不可用、沒起來、正在重啟）、`texts`（平臺自己的登入標題與說明） |
+| `providers` / `activeProviderId` | provider 列表 × 賬戶 store；當前平臺已回落（存的平臺不在列表裡時是預設平臺，`resolveActiveProviderId`） |
+| `login` | 當前登入會話，同一時間最多一個：`phase`（`resolving-methods` / `choosing-method` / `ready` / `form` / `loading`，以及 provider 輪詢回的狀態）、`methods` 與 `selectedMethodId`、`inBrowser`（在瀏覽器裡確認，沒有二維碼）與 `codeImage`、`canReopenLoginPage`、`failure`（分好類的失敗，見下）、`selfCheck`、`localService`（登入要靠的本地服務：可不可用、沒起來、正在重啟）、`texts`（平臺自己的登入標題與說明） |
 | `pendingSwitch` | 待確認切換 `{ id, from, to, reason }`，`reason` 是 `switch` 或 `activate-after-login`。切換不再先問（佇列可以混著幾個平臺的歌，切換不拿走它們），眼下恆為 `null` |
 | `logout` | 登出進度，同一時間最多一個在途（含問使用者的那一會兒） |
 | `lastLoginCompletion` | 最近一次登入確認的結局（`completed` / `refresh-failed` / `activation-declined`），登入視窗據它放登入成功的動畫 |
@@ -374,17 +374,17 @@ App 建立一個 controller（`app/useLibraryAccountController.ts`，App 解除�
 | `selectProvider(id)` | 選平臺：未配置或不在列表 → 不可用；能直接切（已登入 / 無需登入）→ `requestSwitch`；否則 `startLogin` | `unavailable` / `switch` / `login`，後兩支帶各自的結果 |
 | `requestSwitch(id)` | 同平台直接 `switched`（`changed: false`）；否則不問，直接切 | `switched` / `declined`（`disposed`）/ `unavailable` |
 | `confirmSwitch(requestId)` / `cancelSwitch(requestId)` | 沒有待確認的切換 | 一律 `stale` |
-| `startLogin(id)` | 先停掉舊會話；解析登入方式（帶競態代次），多方式停在 `choosing-method` | `started`（`step` 為 `choosing-method` / `ready` / `started`）/ `superseded` / `unavailable` |
-| `selectLoginMethod(methodId)` / `retryLogin()` | 在當前會話裡重新開始，舊會話的 key 單獨取消；重試保留已選的方式 | `requested` / `no-session` / `rejected`（`unknown-method` / `method-required` / `cooling-down` / `not-retryable`） |
+| `startLogin(id)` | 先停掉舊會話；解析登入方式（帶競態代次），多方式停在 `choosing-method`，標了 `preferred` 的掃碼登入當場用那一種開始 | `started`（`step` 為 `choosing-method` / `ready` / `form` / `started`）/ `superseded` / `unavailable` |
+| `selectLoginMethod(methodId)` / `retryLogin()` | 在當前會話裡重新開始，舊會話的 key 單獨取消；重試保留已選的方式。選中自帶表單的方式（`LoginMethod.form`）時只停下舊會話、停在 `form`，由表單提交（`submitFormLogin` 帶上方式的 id） | `requested` / `no-session` / `rejected`（`unknown-method` / `method-required` / `cooling-down` / `not-retryable`） |
 | `openLoginPage()` | 瀏覽器登入時再開啟一次登入頁 | `opened` / `failed` / `no-session` / `rejected`（`not-reopenable`） |
 | `closeLogin()` | 停輪詢、取消會話、清快照（同步） | `closed` / `no-session` |
 | `restartLocalService()` | 只在本地服務可重啟時（`canRestartLocalService`）；恢復執行且登入沒有自己走下去時重新開始 | `resumed` / `still-down` / `no-session` / `rejected`（`not-restartable`） |
 | `buildLoginDiagnosticReport()` | 診斷報告文本 | `ok` / `no-session` |
 | `logout(id)` | 只對已登入的平臺（`resolveLogoutEligibility`）；先經宿主埠問使用者（播放器裡有這個平臺的歌時說一句它們會被移出），答應後宿主埠 `dropSongsOf(id)` 把這個平臺的歌移出播放器（正在放的是它的就停下，別的歌留著），再走 per-provider logout | `logged-out` / `cancelled` / `rejected`（`unknown-provider` / `not-authenticated`）/ `busy` / `failed` |
 
-切換的順序：宿主埠 `leaveProvider(previous, next)`（退出私人 FM，已經排進佇列的歌留著當普通佇列；收起集合導航；佇列、正在放的歌、搜尋都不動；拋錯只記日誌，照樣切換）→ 作廢上一個平臺的在途請求（預設裝配是 `omni.invalidateActiveRequests()`）→ 寫當前平臺 → `reason` 為 `switch` 時重新整理新帳戶。`requestSwitch` 的 Promise 在刷新之后才 resolve。
+切換的順序：宿主埠 `leaveProvider(previous, next)`（退出私人 FM，已經排進佇列的歌留著當普通佇列；收起集合導航；佇列、正在放的歌、搜尋都不動；拋錯只記日誌，照樣切換）→ 作廢上一個平臺的在途請求（預設裝配是 `omni.invalidateActiveRequests()`）→ 寫當前平臺 → `reason` 為 `switch` 時重新整理新賬戶。`requestSwitch` 的 Promise 在刷新之后才 resolve。
 
-登入確認後的鏈路：會話的確認回撥只重新整理帳戶。重新整理返回 `false` 或拋錯 → 會話回到 `error`，介面重新顯示失敗；成功且登入的不是當前平臺 → 回撥結束後以 `reason: 'activate-after-login'` 直接切過去（不再重新整理）。重新整理期間登入被關掉或換了，不再切換。
+登入確認後的鏈路：會話的確認回撥只重新整理賬戶。重新整理返回 `false` 或拋錯 → 會話回到 `error`，介面重新顯示失敗；成功且登入的不是當前平臺 → 回撥結束後以 `reason: 'activate-after-login'` 直接切過去（不再重新整理）。重新整理期間登入被關掉或換了，不再切換。
 
 單一在途登入：新的 `startLogin` 先停掉舊會話再解析方式，舊會話不會在後臺替舊平臺確認登入；解析方式期間又來一次 `startLogin`，前一次返回 `superseded`。
 
@@ -400,7 +400,7 @@ App 建立一個 controller（`app/useLibraryAccountController.ts`，App 解除�
 
 ### account surface
 
-登入不在 account surface 裡：七個帳戶動作裡的登入、選方式、診斷、重啟本地服務都由登入視窗答覆，與當前 suite 無關。account surface 要答覆的只剩切換確認（眼下切換不再確認，它不會出現；surface 與動作留給以後需要先問一句的切換）。確認會阻塞流程，必須有人答覆，所以 account surface **整體回退**：當前 suite 沒有 `account` surface 就由 grid 的 `GridAccountSurface` 答覆（bravais 就是）；聲明瞭 `account` surface 就必須列全三個基礎動作，缺一個時建 suite 索引直接拋錯（`core/suite/librarySuites.ts` 的 `LIBRARY_ACCOUNT_REQUIRED_ACTION_IDS`）。
+登入不在 account surface 裡：七個賬戶動作裡的登入、選方式、診斷、重啟本地服務都由登入視窗答覆，與當前 suite 無關。account surface 要答覆的只剩切換確認（眼下切換不再確認，它不會出現；surface 與動作留給以後需要先問一句的切換）。確認會阻塞流程，必須有人答覆，所以 account surface **整體回退**：當前 suite 沒有 `account` surface 就由 grid 的 `GridAccountSurface` 答覆（bravais 就是）；聲明瞭 `account` surface 就必須列全三個基礎動作，缺一個時建 suite 索引直接拋錯（`core/suite/librarySuites.ts` 的 `LIBRARY_ACCOUNT_REQUIRED_ACTION_IDS`）。
 
 | 動作 | 是什麼 | 分級 | 誰畫 |
 | --- | --- | --- | --- |
@@ -412,14 +412,14 @@ App 建立一個 controller（`app/useLibraryAccountController.ts`，App 解除�
 | `account-login-diagnostics` | 失敗後的說明、自檢結論、診斷報告 | 可選 | 登入視窗（`buildLoginDiagnosticReport`） |
 | `account-backend-restart` | 本地服務沒起來時重啟 | 可選 | 登入視窗（`restartLocalService`） |
 
-`account-select` / `account-logout` 畫在首頁上，但和其餘帳戶動作一起宣告在 entry 的 `surfaces.account` 里。
+`account-select` / `account-logout` 畫在首頁上，但和其餘賬戶動作一起宣告在 entry 的 `surfaces.account` 里。
 
 account surface 只在 `pendingSwitch` 非空時渲染內容。它不是一頁，疊在首頁之上：
 
 - grid：`GridAccountSurface` 是通用確認框，portal 到 `body`（fixed，z-200，蓋住首頁與切換器）。
 - TUI：自己渲染一個 fixed 全屏層（z-200）裡的確認方框。
 
-寫首頁上的帳戶入口與 account surface 時：
+寫首頁上的賬戶入口與 account surface 時：
 
 - 不要調 Omni 的登入 / 登出介面，也不要讀 `useOnlineProviderAccountStore`，資料和動作都來自 controller；要登入就調 `openLoginWindow`，不要自己畫登入介面。
 - 確認框按下確認後立即收起：`confirmSwitch` 同步清掉 `pendingSwitch`，不要 `await confirmSwitch` 再關框（它要等清理與重新整理走完）。
@@ -433,7 +433,7 @@ account surface 只在 `pendingSwitch` 非空時渲染內容。它不是一頁�
 3. 向命令面板註冊：集合頁用 `useGridSurfaceRegistration` + `buildCoreSurfaceParams`（它會按您的宣告過濾）；目錄用 `useLibraryDirectorySurfaceRegistration`；歌手頁用 `useLibraryArtistSurfaceRegistration`；suite 自己的外觀動作用 `useLibrarySuiteChromeRegistration`。只在 `isInteractive` 為真時註冊。
 4. 鍵盤：可列印字元留給命令面板分發（它先留下自己的 `:` 執行模式與可選的 `s`），空格是全局的播放 / 暫停。您的頁面只用方向鍵、Enter（可帶修飾鍵）、Delete、Insert、Esc、功能鍵這類不可列印的鍵。篩選框預設是命令面板的內聯框（`useGridCommandFilter`）；要用自己畫的輸入框（bravais 的縫），直接 `registerCommandFilter` 並給 `ownInput: { takeKey, open }`（`CommandFilterAnchor`，`src/stores/useAppViewStore.ts`）：命令面板把牆上的打字交給 `takeKey`、把「開啟篩選框」的請求交給 `open`，`filter-view` 命令（列表裡選、Ctrl/Cmd+F）照常開啟它自己的框（沒有錨點時是浮層），讀寫同一個 query。
 5. 在 `entry.ts` 裡如實宣告您做了哪些動作。沒把握的先別宣告：它會自動在命令面板裡消失，使用者切回網格就能做。
-6. 帳戶：登入一律調 `openLoginWindow` 開啟共用的登入視窗。不做 `account` surface 時切換確認由網格答覆；要做就列全三個基礎動作，按上面「帳戶」一節的規則寫。
+6. 賬戶：登入一律調 `openLoginWindow` 開啟共用的登入視窗。不做 `account` surface 時切換確認由網格答覆；要做就列全三個基礎動作，按上面「賬戶」一節的規則寫。
 7. 測試：`test/component/libraryBehavior.spec.ts`、`homeBehavior.spec.ts`、`artistBehavior.spec.ts`、`accountBehavior.spec.ts` 裡的語義用例按 suite 引數化。把您的 suite 加進去，同一批場景會對它再跑一遍；e2e 的 `test/ui/libraryNavigation.spec.ts` 與 `libraryRendererSwitch.spec.ts` 覆蓋真實應用裡的導航與切換。
 
 ## 規則（寫 suite 時不要做的事）
@@ -452,7 +452,7 @@ account surface 只在 `pendingSwitch` 非空時渲染內容。它不是一頁�
 | home | 探索頁卡片上那兩個（`explore-collect` / `explore-save-to-playlist`）之外的 15 個動作；沒人登入時的登入面板與右下角的切換器（都開啟登入視窗） | 全部 17 個動作；六個頁籤各是一面牆（F6 整牆出場 / 入場），探索頁籤的條目照網格的探索拼貼的排法鋪在牆上（`BravaisHomeExplore.tsx`，牆形 `bravaisWallShape.ts`），歌曲卡片懸浮加入速記簿 / 收藏到歌單，本地四行與 Navidrome 分割槽是縫裡的二級切換；每個頁籤都有當前頁過濾（牆上打字進窄縫裡的輸入位，目錄會話的 query）；目錄樹面板（= 批次模式）、管理隱藏檢視、匯入 / 重新整理與 app 入口在首頁窄縫裡 | 探索頁卡片那兩個之外的全部；線上頁籤是可操作的平臺列表（未登入時即頁籤內容，已登入時 F2 開啟） |
 | collection | 全部 23 個，另有資訊面板、曲目側欄、編輯模式三個區域性動作 | 全部 23 個；三個區域性動作改為外觀動作（縫等級、`list`）與改名錶單態 | 除 `add-to-playlist` / `create-playlist` 外全部（行上的歌手 / 專輯可開啟，Alt+Enter / Alt+Shift+Enter） |
 | artist | 全部 10 個 | 全部 10 個；熱門歌曲與專輯混排在一面牆上，資訊在縫裡 | 全部 |
-| account | 全部 7 個動作：通用確認框（portal 到 body）；登入在共用的登入窗口裡 | 不宣告：確認回退到 grid 的確認框；首頁線上頁籤窄縫的帳戶入口開啟登入視窗 | 全部 7 個動作：fixed 全屏層裡的確認方框；線上頁籤的平臺列表要登入時開啟登入視窗 |
+| account | 全部 7 個動作：通用確認框（portal 到 body）；登入在共用的登入窗口裡 | 不宣告：確認回退到 grid 的確認框；首頁線上頁籤窄縫的賬戶入口開啟登入視窗 | 全部 7 個動作：fixed 全屏層裡的確認方框；線上頁籤的平臺列表要登入時開啟登入視窗 |
 | stage | — | `BravaisStage`（牆、相機、縫、翻牌、聚焦卡、鍵盤、面板） | — |
 | transitions | `beforePush` / `beforeBack` / `Overlay`（移形換影）/ `backdrop` | 只有 `beforePush` / `reset` | 無 |
 | 外觀動作 | — | 10 條（見下） | — |
@@ -466,7 +466,7 @@ account surface 只在 `pendingSwitch` 非空時渲染內容。它不是一頁�
 
 - `BravaisStage`（manifest 的 `stage`）擁有畫面：牆（虛擬化的磁貼，最多約 400 張）、相機、縫（資訊條 / 書脊 / 摺疊三級開口，只開在 12×8 塊的邊界上；設定「資訊條方向」為橫向、自動且螢幕豎著、或自動（反向）且螢幕橫著時開在塊行之間）、翻牌、聚焦卡、鍵盤焦點、列表 / 目錄樹面板、表單態，以及外觀動作的註冊。
 - `BravaisHome` / `BravaisCollection` / `BravaisArtist` 訂閱 core 的 binding，把資料投影成**層描述**（`BravaisLayer`：已投影的展示資料 + 身份穩定的回撥，不放資源物件），經 `useBravaisLayerRegistration` 推進 suite 內的 `bravaisStageStore`（首頁一個位、頂層一個位）；照常註冊命令面板；自己只渲染不接指標的錨點（`data-ponder-page-scope="bravais-wall"`）。
-- bravais 不宣告 account surface：切換確認回退到 grid 的確認框，登入在共用的登入窗口裡。首頁線上頁籤窄縫的帳戶入口（`BravaisSeamAccountSwitcher`）是一個按鈕，點了開啟登入視窗（已登入時開在當前平臺上）。
+- bravais 不宣告 account surface：切換確認回退到 grid 的確認框，登入在共用的登入窗口裡。首頁線上頁籤窄縫的賬戶入口（`BravaisSeamAccountSwitcher`）是一個按鈕，點了開啟登入視窗（已登入時開在當前平臺上）。
 - stage 按導航快照的 `depth` 與上次顯示時記下的深度決定換層種類：變深 = push（被點的磁貼成為起點，排序從它向外展開）、變淺 = back（按佈局記憶恢復相機、縫的錨點、起點與焦點）、同深度換層 = replace（首頁換頁籤，整牆出場 / 入場）、`origin` 為 search / player 時 0 ↔ ≥1 是整牆 enter / exit。棧裡有重複的集合時，「同鍵不同深度且正是棧頂」也算換層。stage 根節點的 `data-bravais-shift` / `-seq` 記下每次換層。
 
 **導航**
@@ -521,14 +521,14 @@ account surface 只在 `pendingSwitch` 非空時渲染內容。它不是一頁�
 
 ### TUI：開發驗證 suite
 
-TUI 的帳戶按鍵：
+TUI 的賬戶按鍵：
 
 | 位置 | 按鍵 |
 | --- | --- |
 | 首頁 | F2 開啟 / 關上線上頁籤的平臺列表（不在線上來源時先切過去）；列表裡 ↑↓ / Home / End 移動，Enter 選平臺（`selectProvider`），Delete 登出當前且已登入的平臺，Esc 或 F2 關掉（未登入時列表就是頁籤內容，不關） |
 | 切換確認 | Enter 確認，Esc 取消 |
 
-帳戶層的按鍵在 window 的捕獲階段獨佔：不帶修飾鍵的按鍵一律截住，底下的 TUI 頁面、命令面板的打字即篩選和全域性空格都收不到；帶 Ctrl / Alt / Meta 的組合鍵與 Tab 放過。帳戶層可互動時掛 `data-folia-keyboard-window`，只在層顯示著且首頁外殼 `isInteractive` 為真時裝監聽。
+賬戶層的按鍵在 window 的捕獲階段獨佔：不帶修飾鍵的按鍵一律截住，底下的 TUI 頁面、命令面板的打字即篩選和全域性空格都收不到；帶 Ctrl / Alt / Meta 的組合鍵與 Tab 放過。賬戶層可互動時掛 `data-folia-keyboard-window`，只在層顯示著且首頁外殼 `isInteractive` 為真時裝監聽。
 
 TUI 保留為 Library Core 的又一個消費者和開發驗證 suite。普通開發預設關閉（只有 grid 與 bravais 可用）。要手動驗證，顯式啟用：
 
@@ -558,8 +558,8 @@ entry 用同一個 `import.meta.env.DEV && import.meta.env.VITE_LIBRARY_TUI === 
 - 三套 suite 的宣告：`src/library/suites/grid/entry.ts`、`src/library/suites/bravais/entry.ts`、`src/library/suites/tui/entry.ts`
 - 宿主：`src/library/app/GridViewOverlayHost.tsx`（集合與歌手頁、stage 掛載位）、`src/components/app/Home.tsx`（首頁）
 - 導航棧：`src/stores/useCollectionNavigationStore.ts`（`notifyCollectionPop` / `subscribeCollectionPop`，`push` 返回 `resolveCollectionPush` 的決定）、`src/library/core/collection/collectionNavigation.ts`（`resolveCollectionPush`、`resolveCollectionPopTo`、`projectNavigationTrail`）、`src/hooks/useAppNavigation.ts`（popstate、`popCollectionLayer`、`popCollectionTo`）、`src/hooks/navigationHistoryJournal.ts`（歷史日誌、`findLayerBaseIndex`）；單測 `test/unit/navigation/navigationHistoryJournal.test.ts`、`test/unit/library/bravais/bravaisPanelNavigation.test.ts`
-- 帳戶：契約 `src/library/core/account/account.contract.ts`；規則 `core/account/accountRules.ts`；服務 `core/account/providerAccountController.service.ts`、`providerLoginSession.service.ts`、`providerAccountDeps.service.ts`；繫結 `core/account/useLibraryAccount.ts`；宿主 `src/library/app/useLibraryAccountController.ts`、`createLibraryAccountPort.ts`、`LibraryAccountHost.tsx`；登入視窗 `src/components/login/`（`LoginHost.tsx`、`loginWindowStore.ts`、`loginHostState.ts`、`window/`）；登出問話 `src/components/app/dialogs/useProviderSignOut.ts`；失敗分類 `src/services/onlineMusic/login/loginFailureCase.ts`；grid `suites/grid/account/`；TUI `suites/tui/LibraryTuiAccount*.tsx`、`useLibraryTuiAccountKeys.ts`；bravais `suites/bravais/BravaisSeamAccountSwitcher.tsx`、`useBravaisHomeAccount.ts`
-- 帳戶迴歸：探針 `dev/probes/accountBehavior*` + `test/component/accountBehavior.spec.ts`（`window.__accountProbe`，按 suite 引數化，另有 `[grid-only]`、`[switch]` 與 AccountTab 用例）；單測 `test/unit/library/core/accountRules.test.ts`、`providerLoginSession.test.ts`、`providerAccountController.test.ts`、`useLibraryAccount.test.ts`，`test/unit/library/app/useLibraryAccountController.test.ts`、`libraryAccountPort.test.ts`，登入視窗 `test/unit/login/`；account surface 的回退與基礎動作校驗在 `test/unit/library/core/librarySuites.test.ts`、`test/unit/library/registry.test.ts`
+- 賬戶：契約 `src/library/core/account/account.contract.ts`；規則 `core/account/accountRules.ts`；服務 `core/account/providerAccountController.service.ts`、`providerLoginSession.service.ts`、`providerAccountDeps.service.ts`；繫結 `core/account/useLibraryAccount.ts`；宿主 `src/library/app/useLibraryAccountController.ts`、`createLibraryAccountPort.ts`、`LibraryAccountHost.tsx`；登入視窗 `src/components/login/`（`LoginHost.tsx`、`loginWindowStore.ts`、`loginHostState.ts`、`window/`）；登出問話 `src/components/app/dialogs/useProviderSignOut.ts`；失敗分類 `src/services/onlineMusic/login/loginFailureCase.ts`；grid `suites/grid/account/`；TUI `suites/tui/LibraryTuiAccount*.tsx`、`useLibraryTuiAccountKeys.ts`；bravais `suites/bravais/BravaisSeamAccountSwitcher.tsx`、`useBravaisHomeAccount.ts`
+- 賬戶迴歸：探針 `dev/probes/accountBehavior*` + `test/component/accountBehavior.spec.ts`（`window.__accountProbe`，按 suite 引數化，另有 `[grid-only]`、`[switch]` 與 AccountTab 用例）；單測 `test/unit/library/core/accountRules.test.ts`、`providerLoginSession.test.ts`、`providerAccountController.test.ts`、`useLibraryAccount.test.ts`，`test/unit/library/app/useLibraryAccountController.test.ts`、`libraryAccountPort.test.ts`，登入視窗 `test/unit/login/`；account surface 的回退與基礎動作校驗在 `test/unit/library/core/librarySuites.test.ts`、`test/unit/library/registry.test.ts`
 - 背景板訂閱與網格設定解析：`src/library/app/useLibraryBackdrop.ts`、`src/library/suites/grid/transitions/gridBackdrop.ts`
 - 常駐舞臺：契約 `LibrarySuiteStageProps`（`core/suite/suite.contract.ts`）；解析 `registry.resolveLibraryStage`；掛載位 `src/library/app/LibrarySuiteStageSlot.tsx`；背景板 / 首頁隱藏規則 `core/suite/libraryStage.ts`；單測 `test/unit/library/app/librarySuiteStageSlot.test.ts`（假 suite 的掛載、解除安裝與 lazy）、`test/unit/library/core/libraryStage.test.ts`
 - 遮擋播放頁：store `src/stores/useLibraryPlayerOcclusionStore.ts`、接線 `src/library/app/useLibraryPlayerOcclusionReporter.ts`、掛載條件 `src/components/app/presentation/playerVisualizerMount.ts`、時序 `src/hooks/useLibraryOcclusionSettled.ts`，單測 `test/unit/library/app/libraryPlayerOcclusion.test.ts`（假 suite）、`test/unit/navigation/playerVisualizerMount.test.ts`、`test/unit/hooks/useLibraryOcclusionSettled.test.ts`
@@ -586,11 +586,11 @@ P5 的六項結構與行為條件可由以下入口複查。行為用例同時�
 | Grid 視覺、500 / 5000 首效能與有界資源壽命 | `app.screenshot.spec.ts`；`gridEntrancePerf.spec.ts`；`npm run test:render`；資源 registry 與 suite resolver 單測 |
 | 同業務新 UI 只新增檢視、展示適配與註冊 | TUI 與 bravais 的 surface 與 entry；本頁新增 suite 步驟；生產建置的 manifest / retained modules 檢查 |
 
-帳戶流程進入 core 的驗收入口：
+賬戶流程進入 core 的驗收入口：
 
 | 條件 | 驗證入口 |
 | --- | --- |
-| suite 不直接調掃碼 / 登出介面、不讀帳戶與網易後端 store | `src/library/suites/` 下 rg 無 Omni 掃碼 / 登出呼叫與這兩個 store 的引用；D206、D211 查 suite 不用 core 的 service、帳戶服務只經埠 |
+| suite 不直接調掃碼 / 登出介面、不讀賬戶與網易後端 store | `src/library/suites/` 下 rg 無 Omni 掃碼 / 登出呼叫與這兩個 store 的引用；D206、D211 查 suite 不用 core 的 service、賬戶服務只經埠 |
 | 切換確認由 controller 持有，確認後的清理是宿主埠 | `providerAccountController.test.ts`；`libraryAccountPort.test.ts`；`accountBehavior` 的切換用例 |
 | 各套 suite 經登入視窗完成掃碼登入（含 QQ 兩步）、切換（含確認）、登出 | `accountBehavior.spec.ts` 的引數化用例 |
 | 登入進行中切 suite，會話與待確認切換保持 | `accountBehavior` 的 `[switch]` 用例 |
@@ -610,4 +610,4 @@ bravais 的驗收入口：
 | 設定彈窗蓋著首頁時資料庫原地留著（grid 與 bravais：同一節點、不重新請求、不重新入場，實色牆下 visualizer 不重挂） | `settingsKeepsLibrary.spec.ts`；`homeSurfacePresentation.test.ts`；`playerVisualizerMount.test.ts` |
 | 拖動 / 翻牌 / 聚焦讓位的渲染開銷有界 | `bravaisPerf.spec.ts`；`npm run test:render` |
 
-開發行為與截圖分別驗證。正式三張首頁截圖基線屬於 Linux；Windows 上的同機截圖比較不能替代 Linux / CI 基線。生產門控應以實際 Web 建置確認，而不是僅依賴 entry 註釋：即使建置環境設定 `VITE_LIBRARY_TUI=true`，產物仍不得包含 TUI 元件（含帳戶層 `LibraryTuiAccount*`）、其鍵盤 / 焦點實現（含 `useLibraryTuiAccountKeys`）或 `DevLibraryRendererSwitch`；grid 的 `GridAccountSurface` 應在產物裡。通用 locale 中保留 TUI 文案不表示其 UI 被載入。
+開發行為與截圖分別驗證。正式三張首頁截圖基線屬於 Linux；Windows 上的同機截圖比較不能替代 Linux / CI 基線。生產門控應以實際 Web 建置確認，而不是僅依賴 entry 註釋：即使建置環境設定 `VITE_LIBRARY_TUI=true`，產物仍不得包含 TUI 元件（含賬戶層 `LibraryTuiAccount*`）、其鍵盤 / 焦點實現（含 `useLibraryTuiAccountKeys`）或 `DevLibraryRendererSwitch`；grid 的 `GridAccountSurface` 應在產物裡。通用 locale 中保留 TUI 文案不表示其 UI 被載入。

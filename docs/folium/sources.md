@@ -14,7 +14,7 @@ Folia 的線上平臺（網易雲、QQ 音樂、酷狗……）在 Folium 2 里�
   （二進位制、流式、不設回答上限、時限自己定、可用自己的命名分割槽）；`api.storage` 上限 16 MB；清單 `secrets` 宣告的金鑰槽每個 64 KB。
   音源自己發的請求不算進別的模組經 `folium.omni` 調它時的次數額度。
 - **比普通模組先起來、後離開**：音源一組排在所有普通模組之前啟動，第一屏單獨等這一組（最多 3 秒），晚到的回來後選中的平臺、
-  佇列裡的歌和保留的帳號自動恢復。解除安裝排在普通模組之後，解除安裝前宿主先停掉它正在放的歌，再等它的 `api.onBeforeUnload`（最多 3 秒）。
+  佇列裡的歌和保留的賬號自動恢復。解除安裝排在普通模組之後，解除安裝前宿主先停掉它正在放的歌，再等它的 `api.onBeforeUnload`（最多 3 秒）。
   別的模組啟用、停用、安裝都不會讓它的 main 入口重啟，只有它自己變了才過載。
 - **熱路徑不計時**：宿主在渲染時同步讀的成員（`getAvailability`、`routeOf`、能力的 getter 等）只包一層 try/catch，拋錯時回這個成員的
   保守答覆、記一行日誌；音源方法失敗是平常結果，只記一行、不彈提示，失敗的含義由 `describeFailure` 說。
@@ -41,7 +41,7 @@ Folia 的線上平臺（網易雲、QQ 音樂、酷狗……）在 Folium 2 里�
   "sources": [
     {
       "id": "main",
-      "name": { "zh-TW": "我的音源", "en": "My source" },
+      "name": { "zh-CN": "我的音源", "en": "My source" },
       "requires": ["search@1", "songs@1", "playback.audio@1"]
     }
   ]
@@ -103,7 +103,7 @@ export default function activate(folium) {
   使用者的歌被當成沒有歌詞、不再去找。這是對已有答法的說明，不是新介面：不守這條的舊模組照常能用，宿主不會因此出錯，
   最多是某首歌的自動搜歌詞被提前停下（使用者手動搜一次就恢復）。
 - 渲染時要同步讀的小東西（會話 token、裝置 id）放 `folium.sources.pageStore(id)`，同步讀寫。
-- 能力或成員的答案隨帳號、系統變了（getter 的值變了），調 `handle.changed()`，宿主重新讀。
+- 能力或成員的答案隨賬號、系統變了（getter 的值變了），調 `handle.changed()`，宿主重新讀。
 - 不請自來的提示（自己的本地服務停了）用 `handle.notify(...)`。
 - client 和 main 之間用 `folium.rpc` / `api.rpc`，和普通模組一樣。
 
@@ -121,7 +121,7 @@ export default function activate(folium) {
 | `reports@1` | 聽歌上報 |
 | `lyrics@1` | 自己歌的歌詞；帶 `crossSource` 時也給別的歌、本地歌配歌詞；可選的「歌手別名」（見下面） |
 | `auth@1` | 登入與退出（掃碼、瀏覽器、表單） |
-| `library@1` | 登入帳號自己的歌單、收藏 |
+| `library@1` | 登入賬號自己的歌單、收藏 |
 | `catalog@1` | 專輯、歌手、歌單與其中的歌 |
 | `recommendations@1` | 每日推荐、私人 FM 等 |
 | `explore@1` | 平臺自己的推薦頁 |
@@ -152,7 +152,7 @@ export default function activate(folium) {
   答的不是陣列的那一批全部算「沒有」，
   有一批超時了就不再往下問。雲盤歌和歌以外的條目（影片之類）不拿來問。
 - 拿到的每首歌（[FoliumSourceForeignSong](api.md#foliumsourceforeignsong)）只有公開的東西：來源音源的 id、歌在那邊的 `id` 和
-  `publicId`、歌名、歌手名、專輯名、時長、封面。來源音源的 `data`、帳號、憑據都不給。
+  `publicId`、歌名、歌手名、專輯名、時長、封面。來源音源的 `data`、賬號、憑據都不給。
 - 答出來的歌之後就當作這個音源的歌存進歌單、拿去播，所以要帶上列表裡要顯示的欄位（歌名、歌手、專輯、封面、時長），
   直接用傳進來的那些就行，不必為此聯網。答了別的音源的歌、不成樣子的東西，宿主當成 `null`。
 - 宿主什麼時候不問：音源沒註冊（模組沒裝、沒啟用、還沒載入完）、在「設定 → 音源」裡被停用或只用於匹配（它的歌現在播不了，
@@ -181,6 +181,23 @@ export default function activate(folium) {
   （以及歌的 `translatedTitles`、`aliases`）可以讓歌名算對上，但只在本地寫了歌手、兩邊時長都已知且對上時才用；本地沒寫歌手的歌不用它
   （「Opening」「Theme」這類通用標題太容易撞上）。
 - Folium 2.1 及更早的宿主不認這個成員，也不會問；寫了它的模組在舊宿主上照常載入，不用檢查 `minor`。
+
+### 用表單登入的一種方式（登入方式的 `form`，Folium 2.3）
+
+掃碼或瀏覽器登入之外，有的平臺還能讓用的人貼上一把 token 或 cookie 登入。這種方式和別的方式並列在登入視窗的選擇器裡：
+
+- 在 `getLoginMethods`（或 `resolveLoginMethods`）答的那一種方式上寫 `form`，欄位、按鈕、說明和失敗文字的寫法同 `getLoginForm`；
+  再寫 `auth@1.submitLoginMethodForm(methodId, values)`。沒有 `submitLoginMethodForm` 的音源，帶 `form` 的方式被宿主去掉。
+- 選中這種方式時宿主停下正在進行的掃碼或瀏覽器登入，不向平臺要碼、不開瀏覽器，在選擇器下面畫表單，標題和說明用這種方式的
+  `label`、`note`；換回別的方式照常開始。
+- 掃碼是主要的方式時，給掃碼那一種標 `preferred`：登入視窗一開啟就用它要碼，表單那一種留在選擇器裡。Folium 2.3 起掃碼登入才認
+  `preferred`；更早的宿主在幾種掃碼方式之間先等用的人選。
+- 提交走 `submitLoginMethodForm`：reject 時錯誤留在表單上（按 `errors` 裡的碼顯示）；resolve 之後宿主讀賬號，讀不到時表單上說
+  登入了卻沒讀到賬號，視窗不關。憑據怎麼驗、存在哪，由音源自己決定。
+- 和 `getLoginForm` 的區別：寫了 `getLoginForm` 的音源整個只用表單登入，選中它就給表單，沒有別的方式；`form` 只管那一种方式。
+- Folium 2.2 及更早的宿主不讀 `form`，會把這種方式當成普通方式開始（`startLogin(methodId)`）。所以只在
+  `folium.host.folium.minor >= 3` 時列出它；網頁版的模組沒有 folium API，看 `createSource` 拿到的 `env.folium`
+  （[網頁音源](web-sources.md)，沒有它的是更早的網頁版）。
 
 ## 4. `playback.surface@1`：播放頁上的畫面
 
@@ -277,9 +294,9 @@ id 和版本後按未簽名的模組安裝（啟用時照常要使用者確認�
 
 **模組就緒就用模組，保底只補空。** 每個平臺、每項功能（`lyrics@1.crossSource` 的歌詞匹配、`songs@1.metadataMatch` 的資訊匹配）分別判斷：
 
-- 您的模組啟用（或「只用於匹配」）、聲明瞭這項能力、`getAvailability()` 說配好了、這項要帳號時也登入了：用您的模組，保底不發請求。
+- 您的模組啟用（或「只用於匹配」）、聲明瞭這項能力、`getAvailability()` 說配好了、這項要賬號時也登入了：用您的模組，保底不發請求。
 - 保底只在這幾種情況下頂上：模組沒裝、啟動失敗、還沒註冊；在場但沒宣告這項能力；`getAvailability()` 說沒配好或執行時不可用；
-  這項要帳號卻沒登入（包括「只用於匹配」時要帳號的那幾項）；模組熔斷。
+  這項要賬號卻沒登入（包括「只用於匹配」時要賬號的那幾項）；模組熔斷。
 - **熔斷**：模組就緒，但連續 2 次丟擲 `network`、`invalid-response`，或帶 `httpStatus: 429`、`retryAfterMs` 的錯誤
   （`folium.sources.error(...)`），這一家改走保底 10 分鐘，到期先回到您的模組。只有這幾種錯誤計數；其他結果（包括答「沒有這首」、
   別的錯誤碼）讓計數歸零。

@@ -2,7 +2,7 @@
 
 # Folium API 參考
 
-當前契約版本：**Folium 2.2**。
+當前契約版本：**Folium 2.3**。
 
 本文列出模組能用到的全部公開型別，內容直接來自契約檔案 [`src/mods/folium/contract.ts`](../../src/mods/folium/contract.ts)
 （client 入口）、[`src/mods/folium/sources/contract.ts`](../../src/mods/folium/sources/contract.ts)（音源）與 [`src/mods/folium/mainContract.ts`](../../src/mods/folium/mainContract.ts)（main 入口），
@@ -58,7 +58,7 @@
 
 `folium.*` 是 client 入口的成員，`api.*` 是 main 入口的成員；寫到哪一級就管到哪一級，`folium.storage` 管它下面的全部方法。
 模組沒有在 `mod.json` 的 `permissions` 裡宣告這個許可權就呼叫時，同步的成員拋 `permission-denied:<許可權>`，非同步的成員返回的 promise 以同一個錯誤拒絕。
-`platform.<平台>.read` / `.write` 管的是實驗介面 `platform.raw` 的 `request` 能調這個平臺的哪一類介面：讀介面要 read，改動帳號的介面還要 write（表里的 `request.write` 指這一類介面，不是一個成員）；兩者都要在 `experimental` 裡選用 `platform.raw`，宣告 write 也要同時宣告 read。
+`platform.<平台>.read` / `.write` 管的是實驗介面 `platform.raw` 的 `request` 能調這個平臺的哪一類介面：讀介面要 read，改動賬號的介面還要 write（表里的 `request.write` 指這一類介面，不是一個成員）；兩者都要在 `experimental` 裡選用 `platform.raw`，宣告 write 也要同時宣告 read。
 
 ### FoliumContextKind
 
@@ -572,7 +572,7 @@ interface FoliumPanelContext extends FoliumMountHelpers
 
 | 成員 | 型別 | 說明 |
 | --- | --- | --- |
-| `readonly locale` | `string` | The UI locale, e.g. `zh-TW`. |
+| `readonly locale` | `string` | The UI locale, e.g. `zh-CN`. |
 | `getTheme()` | `(): FoliumTheme` | The current theme. |
 | `onChange()` | `(listener: () => void): FoliumDisposer` | 繼承自 [FoliumMountHelpers](#foliummounthelpers)。Calls `listener` when a value this context reads through a getter changes; each context says which. Read the new values through the getters inside the listener. |
 | `onFrame()` | `(listener: (timestamp: number) => void): FoliumDisposer` | 繼承自 [FoliumMountHelpers](#foliummounthelpers)。Calls `listener` once for every frame the app draws, with the time the app's frame loop began that frame (milliseconds on the `performance.now()` clock; a little later than the number the browser passes to a `requestAnimationFrame` callback). It runs on the app's own frame loop, shared by every mod. A listener runs at most once a frame: one subscribed while a frame runs starts with the next frame. |
@@ -594,7 +594,7 @@ interface FoliumSettingsPanelContext extends FoliumPanelContext
 | 成員 | 型別 | 說明 |
 | --- | --- | --- |
 | `readonly settings` | `FoliumSettingAccess` | Read and write the values the schema describes. |
-| `readonly locale` | `string` | 繼承自 [FoliumPanelContext](#foliumpanelcontext)。The UI locale, e.g. `zh-TW`. |
+| `readonly locale` | `string` | 繼承自 [FoliumPanelContext](#foliumpanelcontext)。The UI locale, e.g. `zh-CN`. |
 | `getTheme()` | `(): FoliumTheme` | 繼承自 [FoliumPanelContext](#foliumpanelcontext)。The current theme. |
 | `onChange()` | `(listener: () => void): FoliumDisposer` | 繼承自 [FoliumMountHelpers](#foliummounthelpers)。Calls `listener` when a value this context reads through a getter changes; each context says which. Read the new values through the getters inside the listener. |
 | `onFrame()` | `(listener: (timestamp: number) => void): FoliumDisposer` | 繼承自 [FoliumMountHelpers](#foliummounthelpers)。Calls `listener` once for every frame the app draws, with the time the app's frame loop began that frame (milliseconds on the `performance.now()` clock; a little later than the number the browser passes to a `requestAnimationFrame` callback). It runs on the app's own frame loop, shared by every mod. A listener runs at most once a frame: one subscribed while a frame runs starts with the next frame. |
@@ -898,7 +898,7 @@ The event bus, as `folium.events`.
 
 ## 服務
 
-`folium.playback` / `folium.ui` / `folium.net`，以及 Folium 1.7 的登入狀態 `folium.account` 和經 Omni 只讀線上音源的 `folium.omni`（兩者都不需要許可權；`folium.omni` 以使用者在 Folia 登入的平臺帳號發請求），以及宿主均衡器 `folium.equalizer`（讀不需要許可權，寫需 `equalizer.control`）；Folium 1.8 加了歌詞顯示設定 `folium.visualizer`：歌詞畫布渲染質量、歌詞動畫模式、內建模式的樣式引數與智慧動感效果（讀不需要許可權，寫分別需 `visualizer.renderQuality`、`visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`）；Folium 1.9 加了返回一層的 `folium.ui.back()`，以及 `folium.visualizer` 的背景型別與動畫強度（寫分別需 `visualizer.background`、`visualizer.animationIntensity`）；Folium 1.10 給 `folium.theme` 加了螢幕上的主題：讀當前主題、按顏色做主題、把模組自己的主題蓋在歌曲主題上（`apply`、`release` 需 `theme.write`）。需要許可權的方法見[許可權一覽](#許可權一覽)；匯出窗口裡呼叫會拋 `*-unavailable-in-export-context`（`ui.icon` 除外）。
+`folium.playback` / `folium.ui` / `folium.net`，以及 Folium 1.7 的登入狀態 `folium.account` 和經 Omni 只讀線上音源的 `folium.omni`（兩者都不需要許可權；`folium.omni` 以使用者在 Folia 登入的平臺賬號發請求），以及宿主均衡器 `folium.equalizer`（讀不需要許可權，寫需 `equalizer.control`）；Folium 1.8 加了歌詞顯示設定 `folium.visualizer`：歌詞畫布渲染質量、歌詞動畫模式、內建模式的樣式引數與智慧動感效果（讀不需要許可權，寫分別需 `visualizer.renderQuality`、`visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`）；Folium 1.9 加了返回一層的 `folium.ui.back()`，以及 `folium.visualizer` 的背景型別與動畫強度（寫分別需 `visualizer.background`、`visualizer.animationIntensity`）；Folium 1.10 給 `folium.theme` 加了螢幕上的主題：讀當前主題、按顏色做主題、把模組自己的主題蓋在歌曲主題上（`apply`、`release` 需 `theme.write`）。需要許可權的方法見[許可權一覽](#許可權一覽)；匯出窗口裡呼叫會拋 `*-unavailable-in-export-context`（`ui.icon` 除外）。
 
 ### FoliumPlaybackService
 
@@ -2383,7 +2383,7 @@ type FoliumText = string | FoliumLabel | FoliumTextKey
 ### FoliumTextKey
 
 Folium 2: a key of the mod's own locale files (manifest `locales`: one `<language>.json` each, e.g.
-`zh-TW.json`, `en.json`), as `folium.i18n.key` makes it. Frozen. `{{name}}` in the text takes `params`.
+`zh-CN.json`, `en.json`), as `folium.i18n.key` makes it. Frozen. `{{name}}` in the text takes `params`.
 
 | 成員 | 型別 | 說明 |
 | --- | --- | --- |
@@ -3072,9 +3072,10 @@ Folium 2: one way to sign in (`auth@1.getLoginMethods`).
 | `label` | `FoliumText` | Its name. |
 | `icon?` | `string` | A picture in the mod's folder (`assets/login.svg`) or an https or data URL. |
 | `note?` | `FoliumText` | A line on what it is. |
-| `preferred?` | `boolean` | The one chosen at first. |
+| `preferred?` | `boolean` | The one chosen at first: a sign-in in the browser waits on it for the button. Folium 2.3: a sign-in by code starts with it at once (shows its form, where it has one), and the others stay there to switch to; a host before 2.3 has the person choose first in a sign-in by code. |
+| `form?` | `FoliumSourceLoginForm` | Folium 2.3: this way signs in with a form (a token or a cookie the user pastes), not with a code or the browser: choosing it shows the form and starts nothing, and the form's values go to `submitLoginMethodForm`. A source without `submitLoginMethodForm` has such a way left out. A host before 2.3 does not read it and would start the way as any other: offer such a way where `folium.host.folium.minor >= 3`. |
 
-相關：[FoliumText](#foliumtext)
+相關：[FoliumText](#foliumtext) · [FoliumSourceLoginForm](#foliumsourceloginform)
 
 ### FoliumSourceLoginTexts
 
@@ -3200,6 +3201,7 @@ Folium 2: `auth@1`. Every member but the first two is optional.
 | `startLogin?()` | `(methodId?: string): Promise<string>` | Starts a sign-in; resolves to its key. |
 | `getLoginForm?()` | `(): FoliumSourceLoginForm` | A form to sign in with, instead of a code. Synchronous. |
 | `submitLoginForm?()` | `(values: Record<string, string>): Promise<unknown>` | Signs in with the form's values. |
+| `submitLoginMethodForm?()` | `(methodId: string, values: Record<string, string>): Promise<unknown>` | Folium 2.3: signs in with the values of the form of the way `methodId` (`FoliumSourceLoginMethod.form`). A rejection stays on the form, as for `submitLoginForm`; once it resolves the host reads the account. |
 | `describeLoginFailure?()` | `(step: FoliumSourceLoginStep, error: unknown): FoliumSourceLoginFailure \| null` | The source's reading of a failed step; null to leave it to the host. Never throws. |
 | `createQr?()` | `(key: string): Promise<string>` | The picture of a sign-in code (a URL or a data URL). |
 | `openLoginPage?()` | `(key: string): Promise<void>` | Opens the sign-in page in the browser, instead of a code. |
@@ -3834,7 +3836,7 @@ interface FoliumSourceMainApi extends FoliumMainApi
 | `readonly windows` | `FoliumSourceWindows` | Hidden windows, and whether the main window is there. |
 | `readonly shell` | `{ openExternal(url: string): Promise<void> }` | Opens an http(s) address in the system's browser. |
 | `readonly dialog` | `{ pickFile(options?: { filters?: Array<{ name: string; extensions: string[] }>; defaultPath?: string }): Promise<string \| null> }` | A file the user picks, or null. |
-| `readonly host` | `FoliumSourceHostInfo` | The host's versions, and its UI language now (`zh-TW`, `en`, …). |
+| `readonly host` | `FoliumSourceHostInfo` | The host's versions, and its UI language now (`zh-CN`, `en`, …). |
 | `onBeforeUnload()` | `(handler: () => void \| Promise<void>): FoliumDisposer` | Waited for (3 seconds at most) before the source is unloaded; its songs' playback has stopped by then. |
 | `onBeforeQuit()` | `(handler: () => void \| Promise<void>): FoliumDisposer` | Waited for (3 seconds at most) when the app quits. |
 | `onPlayersOrphaned()` | `(handler: () => void): FoliumDisposer` | The main window went and no window takes its playback over: pause what plays outside the app. |
@@ -4100,7 +4102,7 @@ Folium 2: `api.windows` of a source mod.
 The Folium version this host implements; mods read it at runtime as `folium.host.folium`.
 
 ```ts
-const FOLIUM_VERSION = Object.freeze({ major: 2, minor: 2 })
+const FOLIUM_VERSION = Object.freeze({ major: 2, minor: 3 })
 ```
 
 ### FoliumId
@@ -4113,7 +4115,7 @@ type FoliumId = string
 
 ### FoliumLabel
 
-Localized text keyed by locale (`zh-TW`, `en`, `ja`, `ko`); the host falls back to `en`, then to any entry.
+Localized text keyed by locale (`zh-CN`, `zh-TW`, `en`, `in`); the host falls back to `en`, then to any entry.
 
 ```ts
 type FoliumLabel = Record<string, string | undefined>

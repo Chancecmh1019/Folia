@@ -18,7 +18,7 @@
 - **模組是可信程式碼，不是沙箱。** `client` 入口執行在主介面的渲染程序裡，`main` 入口執行在主程序裡、擁有完整的 Node.js 許可權。`mod.json` 裡的許可權是功能開關，不是安全邊界。
 - **只在桌面版可用。** 網頁版和 PWA 沒有模組系統。
 - **社群模組受一個開關管。** 官方簽名的音源模組（內建音源和它們的官方覆蓋包）以外的模組——包括本頁教您寫的——都是社群模組，只在「設定 → 模組」裡的「社群模組」開著時能裝、能跑；關著時「從 zip 安裝」會拒絕它們，模組目錄裡已經有的也不載入，列表裡標「需要開啟社群模組」，手動開啟時會確認一次。全新安裝預設開著；升級上來的保持原來的狀態（升級前已經開啟模組系統的視為開，其餘是關）。開發版從儲存庫 `mods/` 載入的模組不受這個開關限制。
-- **每個模組仍要單獨確認。** 社群模組預設停用，啟用時會彈出主程序的原生確認視窗。
+- **每個模組仍要單獨確認。** 社群模組預設停用，啟用時會彈出主程式的原生確認視窗。
 - **確認繫結到檔案內容。** 模組目錄裡任何檔案變化都會讓確認失效，模組被自動停用，需要重新確認。唯一的例外是開發版裡儲存庫 `mods/` 目錄中的模組，見[除錯迴圈](#除錯迴圈)。
 - **簽名只是標識。** 釋出到模組市場的模組帶有 Folium 簽名，安裝後顯示「官方認證」（先行測試渠道顯示「先行測試」），但啟用時同樣要確認，許可權也不會因此變少。
 
@@ -90,7 +90,7 @@ npm run dev:electron
 export default function activate(folium) {
   folium.registries.visualizers.register({
     id: 'hello',
-    label: { 'zh-TW': '您好歌詞', en: 'Hello lyrics' },
+    label: { 'zh-CN': '您好歌詞', en: 'Hello lyrics' },
     mount: (container, ctx) => mountHello(folium, container, ctx),
   });
 }
@@ -152,14 +152,14 @@ function mountHello(folium, container, ctx) {
 | 需要 Node 的工作（檔案、程序、ffmpeg） | `main` 入口 + `folium.rpc` | 視用到的 api 而定 | [main 入口](api.md#main-入口node)，`sample-transparent-mov-export` |
 | main 入口主動通知 client（1.7） | main 入口 `api.rpc.send`，client `folium.rpc.on` | — | [FoliumMainRpc](api.md#foliummainrpc)，[FoliumRpc](api.md#foliumrpc)，`dev/folium/sample-account-console` |
 | 知道誰登入了線上音源、換號時丟掉舊資料（1.7） | `folium.account.getState`，變化看 `account.changed` | — | [FoliumAccountService](api.md#foliumaccountservice)，[FoliumAccountState](api.md#foliumaccountstate)，`dev/folium/sample-account-console` |
-| 讀線上音源：搜歌、按存下的 `{ source, id }` 找回歌、歌詞、專輯與歌手（1.7） | `folium.omni`；放和入隊把拿到的歌交給 `folium.playback.playSong` / `enqueue` | 不需要（以使用者在 Folia 登入的平臺帳號發請求，按模組限額）；放和入隊需 `playback.control` | [FoliumOmniService](api.md#foliumomniservice)，[FoliumSongResolution](api.md#foliumsongresolution)，規範裡的「folium.omni」，`dev/folium/sample-omni-console` |
+| 讀線上音源：搜歌、按存下的 `{ source, id }` 找回歌、歌詞、專輯與歌手（1.7） | `folium.omni`；放和入隊把拿到的歌交給 `folium.playback.playSong` / `enqueue` | 不需要（以使用者在 Folia 登入的平臺賬號發請求，按模組限額）；放和入隊需 `playback.control` | [FoliumOmniService](api.md#foliumomniservice)，[FoliumSongResolution](api.md#foliumsongresolution)，規範裡的「folium.omni」，`dev/folium/sample-omni-console` |
 | 讀當前均衡器、切換使用者的音效、施加自己的曲線（1.7） | `folium.equalizer`，變化看 `equalizer.changed` | 讀不需要；寫需 `equalizer.control` | [FoliumEqualizerService](api.md#foliumequalizerservice)，規範裡的「folium.equalizer」，`dev/folium/sample-equalizer-console` |
 | 讀或改歌詞畫布的全域性解析度與抗鋸齒（1.8） | `folium.visualizer.getRenderQuality` / `setRenderQuality`，變化看 `visualizer.renderQualityChanged` | 讀不需要；寫需 `visualizer.renderQuality` | [FoliumVisualizerService](api.md#foliumvisualizerservice)，規範裡的「folium.visualizer」 |
 | 替使用者切換歌詞動畫模式、改內建模式的樣式引數、開關智慧動感效果（1.8） | `folium.visualizer.listModes` / `setMode` / `setTuning` / `setBeatEffects`，變化看 `visualizer.modeChanged`、`visualizer.tuningChanged`、`visualizer.beatEffectsChanged` 的 `origin` | 讀不需要；寫分別需 `visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects` | [FoliumVisualizerService](api.md#foliumvisualizerservice)，[FoliumVisualizerModeInfo](api.md#foliumvisualizermodeinfo)，規範裡的「folium.visualizer」 |
 | 替使用者切換背景型別、改動畫強度（1.9） | `folium.visualizer.listBackgrounds` / `setBackground` / `setAnimationIntensity`，變化看 `visualizer.backgroundChanged`、`visualizer.animationIntensityChanged` 的 `origin` | 讀不需要；寫分別需 `visualizer.background`、`visualizer.animationIntensity` | [FoliumVisualizerService](api.md#foliumvisualizerservice)，規範裡的「背景型別與動畫強度」 |
 | 把滑鼠按鍵或手勢綁成「返回一層」（1.9） | `folium.ui.back()`，返回宿主有沒有接 | — | [FoliumUiService](api.md#foliumuiservice)，規範裡的「folium.ui.back」 |
 | 讀螢幕上的主題、按顏色做主題、把自己的主題蓋在歌曲主題上（1.10） | `folium.theme.getCurrent` / `fromColors` / `apply` / `release`，變化看 `theme.overrideChanged` 的 `origin` | 讀和 `fromColors` 不需要；`apply`、`release` 需 `theme.write` | [FoliumThemeHelpers](api.md#foliumthemehelpers)，規範裡的「folium.theme」 |
-| 呼叫 Omni 還沒有的平臺專有介面（後備，1.7） | `experimental['platform.raw']`，清單選用 `platform.raw`；`folium.omni` 有的不要用它讀 | `platform.<平台>.read`，改動帳號的介面另要 `.write` | [FoliumPlatformService](api.md#foliumplatformservice)，規範裡的「platform.raw」，`dev/folium/sample-account-console` |
+| 呼叫 Omni 還沒有的平臺專有介面（後備，1.7） | `experimental['platform.raw']`，清單選用 `platform.raw`；`folium.omni` 有的不要用它讀 | `platform.<平台>.read`，改動賬號的介面另要 `.write` | [FoliumPlatformService](api.md#foliumplatformservice)，規範裡的「platform.raw」，`dev/folium/sample-account-console` |
 
 ## 5. 寫好一個模組
 
@@ -271,7 +271,7 @@ const mount = async (container, ctx) => {
 
 ### 讀線上音源
 
-- 用 `folium.omni`（Folium 1.7）：搜歌、按 id 找回歌、歌詞、專輯與歌手，拿到的歌直接交給 `folium.playback.playSong` / `enqueue`。它不需要許可權，但以使用者在 Folia 登入的平臺帳號發請求，啟用確認窗口裡不會提這一句：模組這樣訪問平臺時，在 `description` 裡寫清楚。
+- 用 `folium.omni`（Folium 1.7）：搜歌、按 id 找回歌、歌詞、專輯與歌手，拿到的歌直接交給 `folium.playback.playSong` / `enqueue`。它不需要許可權，但以使用者在 Folia 登入的平臺賬號發請求，啟用確認窗口裡不會提這一句：模組這樣訪問平臺時，在 `description` 裡寫清楚。
 - 存歌存 `{ source, id }`，存專輯、歌手存 `{ source, kind, id }`，不存 `ref`：`ref` 只在這次執行裡有效，同一首歌兩次讀到的 `ref` 也可能不同，判斷是不是同一首歌比 `source` 和 `id`。下次啟動用 `resolveSongs` / `resolveCollection` 找回來；回 `unsupported` 的鍵留著，音源回來就又能查。
 - 只讀要顯示的：宿主每替您問一次平臺，就算進這個模組每分鐘的額度（和 `platform.raw` 共用），超了直接拒絕。翻頁用 `nextCursor`，解析只解析馬上要顯示的那一段。
 - 給每次呼叫傳 `signal`，換了搜尋詞、不再要那份回答時中止舊的（模組停掉時宿主替您中止）；`aborted` 只是丟掉回答，平臺那邊的請求可能還在跑。
@@ -296,6 +296,7 @@ const mount = async (container, ctx) => {
 - 模組更新時提升 `mod.json` 的 `version`（`MAJOR.MINOR.PATCH`）。
 - **`folia` 範圍只寫下界**，例如 `">=0.7.29"`（寫您實際用到的最低版本）。不要寫比 Folium 介面凍結承諾更緊的上界：`folium: 1` 的模組在 2.x 的宿主上照舊能跑，寫了 `<0.8.0` 的模組到 0.8.0 就不會自動載入，使用者只能在模組詳情裡手動「仍然嘗試載入」。`npm run folium:check` 遇到這種上界會提示。
 - 音源模組的 `lyrics@1.getArtistAliases`（歌手別名）是 Folium 2.2 加的，可選：2.1 及更早的宿主不問它，寫了也照常載入，不用檢查 `minor`（見 [sources.md](sources.md) 的「歌手別名」）。
+- 登入方式上的 `form` 和 `auth@1.submitLoginMethodForm`（某一種方式用表單登入）是 Folium 2.3 加的：2.2 及更早的宿主不讀 `form`，會把這種方式當成普通方式開始，所以要在 `folium.host.folium.minor >= 3` 時才列出這種方式（見 [sources.md](sources.md) 的「用表單登入的一種方式」）。
 - **寫上 `repository` 和 `bugs`**（Folium 2.1，只在 `"folium": 2` 的清單裡認）：使用者在「設定 → 模組」的模組詳情裡會直接看到「原始碼儲存庫」「意見回饋問題」，出了問題就去您的儲存庫意見回饋，而不是去 Folia 的儲存庫。兩個都只收 https；沒寫 `bugs` 時，GitHub、GitLab、Codeberg 的儲存庫會推出它的 issues 頁。`folium: 1` 的模組寫不了這兩個欄位，模組市場按 id 用您登記的原始碼儲存庫兜底。
 
 ## 6. 釋出到模組市場
@@ -335,7 +336,7 @@ const mount = async (container, ctx) => {
 
 - 通讀 `main` 與 `client` 的全部程式碼，以及它們能載入的所有檔案，包括 `vendor/` 裡的第三方庫；
 - 宣告的許可權、`embedOrigins`、實驗介面與 issue 裡的說明、與實際用途相符，沒有多餘的許可權；
-- `platform.<平台>.read` / `.write`（實驗介面 `platform.raw`）從嚴審：issue 裡要寫明調哪些介面、讀來做什麼，讀到的帳號資料和其它使用者資料一樣不上傳；Omni 已經提供的能力要改用 Omni。`write` 讓模組能以使用者的帳號點贊、增刪歌單裡的歌、關注，維護者會確認功能確實需要它，而且每次改動都由使用者在介面上明確觸發；
+- `platform.<平台>.read` / `.write`（實驗介面 `platform.raw`）從嚴審：issue 裡要寫明調哪些介面、讀來做什麼，讀到的賬號資料和其它使用者資料一樣不上傳；Omni 已經提供的能力要改用 Omni。`write` 讓模組能以使用者的賬號點贊、增刪歌單裡的歌、關注，維護者會確認功能確實需要它，而且每次改動都由使用者在介面上明確觸發；
 - 不上傳使用者資料，不下載並執行遠端程式碼；只寫 `api.storage.paths.data` 與 `api.storage.paths.cache`，寫別處要在 issue 的模組說明裡申報。
 - 讀線上音源要用 `folium.omni`。用 `folium.internals.omni` 或 `platform.raw` 做 `folium.omni` 已經能做的事（搜尋、按 id 讀歌曲、歌詞、專輯與歌手）算功能問題：不影響先行測試，但攔正式釋出。
 - 系統級熱鍵要用命令的 `globalShortcut` 字段。在 main 入口直接用 Electron 的 `globalShortcut` 註冊算功能問題：不影響先行測試，但攔正式釋出。呼叫 `globalShortcut.unregisterAll()` 會清掉宿主自己的全域性快捷鍵，算改動宿主狀態，必須在 issue 的模組說明裡申報。

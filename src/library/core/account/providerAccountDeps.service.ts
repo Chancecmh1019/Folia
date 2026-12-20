@@ -73,9 +73,10 @@ export const readProviderAccount: LibraryProviderAccountPort['refresh'] = async 
     return outcome === 'read' || outcome === 'not read';
 };
 
-/** 提交表單式登入（FormLogin 渲染的欄位）：轉 omni.submitLoginForm，失敗拋 OnlineProviderError。 */
-export const submitProviderLoginForm: LibraryProviderAccountPort['submitLoginForm'] = async (providerId, values) => {
-    await omni.submitLoginForm(providerId, values);
+/** 提交表單式登入（FormLogin 渲染的欄位）：轉 omni 的 submitLoginForm，某一種方式的表單轉 submitLoginMethodForm；失敗拋 OnlineProviderError。 */
+export const submitProviderLoginForm: LibraryProviderAccountPort['submitLoginForm'] = async (providerId, values, methodId) => {
+    if (methodId === undefined) await omni.submitLoginForm(providerId, values);
+    else await omni.submitLoginMethodForm(providerId, methodId, values);
 };
 
 /** window 定時器（呼叫時才讀 window，模組載入不依賴瀏覽器環境）。 */

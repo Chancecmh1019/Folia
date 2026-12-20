@@ -35,8 +35,11 @@ export interface LoginHostPorts {
     closeLogin(): void;
     /** 這個平臺用表單登入（provider 聲明瞭 getLoginForm）：選中時不自動開始登入，視窗給表單。 */
     hasLoginForm(providerId: OnlineProviderId): boolean;
-    /** 提交表單登入（controller 的 submitFormLogin：提交 → 讀賬號 → 報完成）；提交失敗時 reject。 */
-    submitForm(providerId: OnlineProviderId, values: Record<string, string>): Promise<LibraryLoginCompletion>;
+    /**
+     * 提交表單登入（controller 的 submitFormLogin：提交 → 讀賬號 → 報完成）；提交失敗時 reject。`methodId`：
+     * 提交的是這一種登入方式自帶的表單。
+     */
+    submitForm(providerId: OnlineProviderId, values: Record<string, string>, methodId?: string): Promise<LibraryLoginCompletion>;
     /** 關掉視窗：視窗只有這一個關法（loginWindowStore 的 closeLoginWindow）。 */
     closeWindow(): void;
     /** 讀到賬號之後放不放登入成功的動畫：動效關著就不放，視窗當場關。 */
@@ -158,11 +161,12 @@ export const createLoginHostState = (ports: LoginHostPorts) => {
          * 是這一次登入讀到的賬號，等完成的那一聲（不然 rowsChanged 會先把視窗換成賬號那一幅，完成被丟掉）。
          * 提交失敗、而且還是這一輪，確認作廢。
          */
-        submitForm(providerId: OnlineProviderId, values: Record<string, string>): Promise<LibraryLoginCompletion> {
+        submitForm(providerId: OnlineProviderId, values: Record<string, string>, methodId?: string): Promise<LibraryLoginCompletion> {
             const chosen = state.chosen;
             const asking = turn;
             if (open && chosen?.providerId === providerId && chosen.lead === 'sign-in') confirmedSeen = true;
-            return ports.submitForm(providerId, values).catch((error: unknown) => {
+            const submitted = methodId === undefined ? ports.submitForm(providerId, values) : ports.submitForm(providerId, values, methodId);
+            return submitted.catch((error: unknown) => {
                 if (asking === turn) confirmedSeen = false;
                 throw error;
             });

@@ -1,23 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OnlineProviderError } from '../../../types/onlineMusic';
-import type { OnlineProviderId } from '../../../types/onlineMusic';
+import type { OnlineProviderId, ProviderLoginForm } from '../../../types/onlineMusic';
 import type { LibraryLoginCompletion } from '../../../library/core/account/account.contract';
 import { omni } from '../../../services/onlineMusic/omni';
 import { Button } from '../../modal/settings/kit/Button';
 import { TextField } from '../../modal/settings/kit/TextField';
 
 // src/components/login/window/FormLogin.tsx
-// 通用表單式登入：按 provider 宣告的 ProviderLoginForm（omni.getLoginForm）渲染欄位，
+// 通用表單式登入：按 provider 宣告的 ProviderLoginForm（omni.getLoginForm，或者選中的那一種登入方式自帶的 `form`）渲染欄位，
 // 提交走賬戶 controller 的完整鏈路（submitFormLogin：provider 提交 → 讀賬號 → activate-after-login → 報完成）。
 // 提交是非同步的：提交期間使用者換了平臺/關了窗，元件解除安裝，晚到的回撥不再執行（mounted 檢查）。
 // 錯誤按 OnlineProviderError.code 走 i18n（form.errorKeys），provider 的中文錯誤資訊只進日誌。
 export const FormLogin: React.FC<{
     providerId: OnlineProviderId;
+    /** 選中的那一種登入方式自帶的表單；不給就是平臺的（omni.getLoginForm）。 */
+    form?: ProviderLoginForm;
     onSubmitForm: (values: Record<string, string>) => Promise<LibraryLoginCompletion>;
-}> = ({ providerId, onSubmitForm }) => {
+}> = ({ providerId, form: methodForm, onSubmitForm }) => {
     const { t } = useTranslation();
-    const form = omni.getLoginForm(providerId);
+    const form = methodForm ?? omni.getLoginForm(providerId);
     const [values, setValues] = useState<Record<string, string>>({});
     const [busy, setBusy] = useState(false);
     const [errorKey, setErrorKey] = useState<string | null>(null);
